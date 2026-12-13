@@ -4,7 +4,7 @@
 
 namespace c6::movement_operations { struct World; }
 namespace c6::found_city { struct World; }
-namespace c6::builder { struct World; }
+namespace c6::builder { struct World; struct Planting; struct Routes; }
 namespace c6::harvest { struct World; }
 namespace c6::unit_pillage { struct World; }
 namespace c6::rest_repair { struct Rules; }
@@ -95,6 +95,8 @@ struct Worlds {
     const rest_repair::Rules* rest = nullptr;
     unit_pillage::World* pillage = nullptr;
     const movement_operations::World* movement = nullptr;
+    builder::Planting* planting = nullptr;
+    builder::Routes* routes = nullptr;
 };
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager

@@ -1,0 +1,147 @@
+#pragma once
+
+#include "c6/builder.hpp"
+#include "c6/unit_operations.hpp"
+
+namespace c6 {
+struct ResourceClimate;
+namespace terrain { struct Builder; }
+namespace unit_pillage { struct World; }
+}
+
+namespace c6::builder {
+
+struct Planting {
+    terrain::Builder& terrain;
+    std::map<Id, Id> add_civic{}; // Feature to resolved civic
+    std::map<Id, std::vector<std::pair<Id, Id>>> unlocks{}; // Player to (feature, civic)
+    [[nodiscard]] bool HasFeaturesModifiedUnlock(Id player, Id feature) const;
+    [[nodiscard]] bool CanPlayerAddFeature(Id, const Plot*, Id player, bool visible_only,
+                                           Id* missing_civic = nullptr) const;
+    [[nodiscard]] bool CanUnitAddFeature(Id, const Plot*, const StartingUnit*, bool visible_only,
+                                         Id* missing_civic = nullptr) const;
+    void SetFeatureHasBeenAdded(const Plot&, bool);
+};
+
+struct Route {
+    Hash hash;
+    Id placement, era = -1, tech = -1, charges = 0;
+    bool requires_route = false, owned = false, unit_only = false, bridges = false;
+    std::optional<float> movement_cost{};
+    [[nodiscard]] Id GetPlacementValue() const;
+    [[nodiscard]] bool IsPlacementRequiresRoutePresent() const;
+    [[nodiscard]] bool IsPlacementRequiresOwnedTile() const;
+    [[nodiscard]] bool IsBuildOnlyWithUnit() const;
+    [[nodiscard]] bool IsSupportsBridges() const;
+    [[nodiscard]] Id GetBuildWithUnitChargeCost() const;
+};
+
+struct RouteCost {
+    Id route, resource, cost;
+    [[nodiscard]] Id GetBuildWithUnitCost() const;
+};
+
+struct Routes {
+    unit_pillage::World& map;
+    ResourceClimate& climate;
+    std::vector<Route> definitions{};
+    std::vector<std::pair<Id, Id>> builders{}; // Unit and route, in definition order
+    std::vector<RouteCost> costs{};
+    std::map<Id, Id> improved_level{}; // Trade modifier by tile owner
+    std::map<Id, std::int8_t> route_era{};
+    bool world_builder_active = false;
+    std::function<void(PlotCoord, Id, Id)> route_changed{};
+    [[nodiscard]] Id GetTypeIndex(Hash) const;
+    [[nodiscard]] Id GetIndex(Hash) const;
+    [[nodiscard]] Id GetImprovedRouteLevel(Id owner) const;
+    [[nodiscard]] bool CanHaveRoute(const Plot*, Id) const;
+    [[nodiscard]] bool CanHaveRoute(PlotCoord, Id) const;
+    [[nodiscard]] Id GetBestRouteToBuild(const Plot*, Id owner, Id unit) const;
+    [[nodiscard]] Id GetBestRouteToBuild(PlotCoord, Id owner, Id unit) const;
+    void SetRouteType(const Plot*, Id type, Id player);
+    void SetRouteType(PlotCoord, Id type, Id player);
+    void SetRouteType(Id x, Id y, Id type, Id player);
+};
+
+struct RouteParameters final : skip_turn::Parameters {
+    const Routes& routes;
+    Id route = 0; // MakeParameters zeroes the payload before construction.
+    explicit RouteParameters(const Routes&);
+    bool Read(const unit_operations::Arguments&) override;
+};
+
+struct AdjacentParameters final : skip_turn::Parameters {
+    unit_operations::Improvements definitions;
+    explicit AdjacentParameters(const World&);
+    bool Read(const unit_operations::Arguments&) override;
+};
+
+struct AdjacentPreview {
+    std::vector<Id> improvements{}, plots{};
+    std::vector<plot_yield::Change> yields{};
+    Id missing_tech = -1, missing_civic = -1;
+};
+
+struct PlantForest final : skip_turn::BaseHandler {
+    Planting& rules;
+    explicit PlantForest(Planting&);
+    static std::unique_ptr<PlantForest> Create(Planting&);
+    static bool Register(unit_operations::Registry&, Planting&);
+    [[nodiscard]] static Hash GetOperationHash();
+    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
+    [[nodiscard]] static skip_turn::Request MakeRequest(const skip_turn::Context&);
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only) const override;
+    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+struct RemoveImprovement final : skip_turn::BaseHandler {
+    World& world;
+    explicit RemoveImprovement(World&);
+    static std::unique_ptr<RemoveImprovement> Create(World&);
+    static bool Register(unit_operations::Registry&, World&);
+    [[nodiscard]] static Hash GetOperationHash();
+    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
+    [[nodiscard]] static skip_turn::Request MakeRequest(const skip_turn::Context&);
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only) const override;
+    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+struct BuildRoute final : skip_turn::BaseHandler {
+    Routes& routes;
+    explicit BuildRoute(Routes&);
+    static std::unique_ptr<BuildRoute> Create(Routes&);
+    static bool Register(unit_operations::Registry&, Routes&);
+    [[nodiscard]] static Hash GetOperationHash();
+    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
+    static bool MakeRequest(const unit_operations::Registry&, skip_turn::Request&);
+    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
+    [[nodiscard]] Id GetRequestRouteType(const std::shared_ptr<skip_turn::Parameters>&) const;
+    void SetAsRequestRouteType(const std::shared_ptr<skip_turn::Parameters>&, Id) const;
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only) const override;
+    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
+    World& world;
+    Routes* routes;
+    explicit BuildImprovementAdjacent(World&, Routes* = nullptr);
+    static std::unique_ptr<BuildImprovementAdjacent> Create(World&, Routes*);
+    static bool Register(unit_operations::Registry&, World&, Routes*);
+    [[nodiscard]] static Hash GetOperationHash();
+    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
+    static bool MakeRequest(const unit_operations::Registry&, Id, PlotCoord, skip_turn::Request&);
+    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
+    [[nodiscard]] Id GetImprovementReference(Id) const;
+    void CollectAdjacent(const StartingUnit&, const Plot& source, const Plot& target,
+                         Id type, PlotCoord filter, AdjacentPreview&) const;
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only) const override;
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool visible_only, AdjacentPreview*) const;
+    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+};
+
+} // namespace c6::builder

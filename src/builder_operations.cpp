@@ -1,0 +1,671 @@
+#include "c6/builder_operations.hpp"
+#include "c6/fortify.hpp"
+#include "c6/great_people.hpp"
+#include "c6/pillage.hpp"
+#include "c6/terrain.hpp"
+#include "c6/unit_activation.hpp"
+#include "c6/unit_pillage.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::builder {
+namespace {
+namespace ops = skip_turn;
+using unit_operations::Registry;
+
+bool valid(const auto& rows, Id index) {
+    return static_cast<Hash>(index) < rows.size();
+}
+
+StartingUnit& actor(World& world, const ops::Manager& manager) {
+    auto& player = world.game.grants.players.at(manager.context.owner);
+    auto& unit = player.units.at(manager.context.unit_id);
+    if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
+        throw std::invalid_argument("builder operation requires the live unit and queue");
+    return unit;
+}
+
+void finish_moves(World& world, const StartingUnit& unit) {
+    auto& grants = world.game.grants;
+    grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
+}
+
+void exhaust(World& world, ops::Manager& manager, StartingUnit& unit) {
+    manager.Send({static_cast<ops::EventType>(0xc1300ee7), 0, 0});
+    world.game.DelayedDestroy(&unit);
+}
+
+Id forest(const World& world) {
+    const auto& rows = world.yields.defs.features;
+    const auto it = std::ranges::find(rows, initialization::MakeHash("FEATURE_FOREST"),
+                                      &plot_yield::Feature::hash);
+    return it == rows.end() ? -1 : Id(it - rows.begin());
+}
+
+PlayerResources& account(World& world, Id player) {
+    auto* stock = world.players.at(player).stock;
+    if (!stock) throw std::logic_error("route cost requires the builder's resource account");
+    return *stock;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2a3e290
+bool Improvement::IsRemovable() const { return removable; }
+
+// Linux XP2 RVA 0x2a3e000
+bool Improvement::IsBuildOnAdjacentPlot() const { return adjacent_plot; }
+
+// Linux XP2 RVA 0x2dc5190
+bool Improvement::IsAllowImpassableMovement() const { return allow_impassable_movement; }
+
+// Linux XP2 RVA 0x2a78350
+bool Planting::HasFeaturesModifiedUnlock(Id player, Id feature) const {
+    const auto it = unlocks.find(player);
+    if (it == unlocks.end()) return false;
+    const auto& grants = terrain.world.build.game.grants;
+    for (auto [type, civic] : it->second) {
+        if (type == feature && grants.players.at(player).culture.HasCivic(grants.civics, civic))
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d189f0
+bool Planting::CanPlayerAddFeature(Id type, const Plot* p, Id player, bool, Id* missing) const {
+    if (!p || !terrain.CanHaveFeature(*p, type)) return false;
+    const auto& world = terrain.world.build;
+    const auto& plot = world.yields.plots.at(p->index);
+    if (plot.feature != -1 || plot.improvement != -1 || !valid(world.yields.defs.features, type))
+        return false;
+    const auto civic = add_civic.find(type);
+    if (civic == add_civic.end() || civic->second == -1) return true;
+    const auto& grants = world.game.grants;
+    if (grants.players.at(player).culture.HasCivic(grants.civics, civic->second) ||
+        HasFeaturesModifiedUnlock(player, type)) return true;
+    if (missing) *missing = civic->second;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d18950
+bool Planting::CanUnitAddFeature(Id type, const Plot* p, const StartingUnit* unit, bool,
+                                 Id* missing) const {
+    const auto& world = terrain.world.build;
+    if (!p || !unit || unit->owner != world.yields.plots.at(p->index).owner ||
+        world.tiles.at(p->index).flooded) return false;
+    return CanPlayerAddFeature(type, p, unit->owner, false, missing);
+}
+
+// Linux XP2 RVA 0x2da6680
+void Planting::SetFeatureHasBeenAdded(const Plot& p, bool value) {
+    terrain.world.feature_plots[p.index].added = value;
+}
+
+// Linux XP2 RVA 0x2da62c0
+PlantForest::PlantForest(Planting& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
+
+// Linux XP2 RVA 0x2da6250
+std::unique_ptr<PlantForest> PlantForest::Create(Planting& rules) {
+    return std::make_unique<PlantForest>(rules);
+}
+
+// Linux XP2 RVA 0x2da6220
+bool PlantForest::Register(Registry& registry, Planting& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2da6670
+Hash PlantForest::GetOperationHash() { return 0x2c5b585e; }
+
+// Linux XP2 RVA 0x2da6290
+Id PlantForest::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2da6650
+ops::Request PlantForest::MakeRequest(const ops::Context& context) {
+    return ops::Request{ops::Operation{GetOperationType(context)}};
+}
+
+// Linux XP2 RVA 0x2da62f0
+bool PlantForest::CanStart(const ops::Manager& manager, const ops::Operation&,
+                           std::optional<PlotCoord> location, bool visible_only) const {
+    auto& world = rules.terrain.world.build;
+    const auto& unit = actor(world, manager);
+    if (GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove()) return false;
+    const auto* p = location ? world.yields.map.GetPlot(*location) : nullptr;
+    if (!p) return false;
+    const auto& plot = world.yields.plots.at(p->index);
+    if (plot.GetDistrictType() != -1 ||
+        (unit.owner != -1 && world.yields.GetVisibleResource(unit.owner, plot.resource) != -1) ||
+        plot.improvement != -1 || plot.feature != -1 ||
+        harvest::GetFormationClass(world.game.grants, unit) != 2) return false;
+    const Id type = forest(world);
+    return type != -1 && rules.CanUnitAddFeature(type, p, &unit, visible_only);
+}
+
+// Partial. Observer and local visibility reports omitted.
+// Linux XP2 RVA 0x2da6420
+void PlantForest::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+    auto& harvest = rules.terrain.world;
+    auto& world = harvest.build;
+    auto& unit = actor(world, manager);
+    manager.Send({ops::EventType::started, hash, 0});
+    const auto* p = world.yields.map.GetPlot(unit.operations.location);
+    if (!p) throw std::invalid_argument("Plant Forest requires a placed unit");
+    rules.SetFeatureHasBeenAdded(*p, true);
+    if (harvest.terrain_report) harvest.terrain_report(0x878cd252, unit.operations.location, 0);
+    const Id type = forest(world);
+    if (type == -1) throw std::logic_error("missing FEATURE_FOREST");
+    rules.terrain.SetFeatureType(*p, type, -1);
+    ChangeBuildCharges(unit, -1, manager.effects);
+    if (GetBuildCharges(unit) > 0) finish_moves(world, unit);
+    else exhaust(world, manager, unit);
+    data.action = true;
+}
+
+// Linux XP2 RVA 0x2dc79b0
+RemoveImprovement::RemoveImprovement(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+
+// Linux XP2 RVA 0x2dc7910
+std::unique_ptr<RemoveImprovement> RemoveImprovement::Create(World& world) {
+    return std::make_unique<RemoveImprovement>(world);
+}
+
+// Linux XP2 RVA 0x2dc78e0
+bool RemoveImprovement::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dc7b30
+Hash RemoveImprovement::GetOperationHash() { return 0xb1a33524; }
+
+// Linux XP2 RVA 0x2dc7980
+Id RemoveImprovement::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Inherited request uses the same operation hash.
+// Linux XP2 RVA 0x2daa070
+ops::Request RemoveImprovement::MakeRequest(const ops::Context& context) {
+    return ops::Request{ops::Operation{GetOperationType(context)}};
+}
+
+// Linux XP2 RVA 0x2dc79e0
+bool RemoveImprovement::CanStart(const ops::Manager& manager, const ops::Operation&,
+                                 std::optional<PlotCoord> location, bool) const {
+    const auto* p = location ? world.yields.map.GetPlot(*location) : nullptr;
+    if (!p) return false;
+    const auto& unit = actor(world, manager);
+    if (GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove()) return false;
+    const auto& plot = world.yields.plots.at(p->index);
+    const auto& tile = world.tiles.at(p->index);
+    if (plot.improvement == -1 || !world.definitions.at(plot.improvement).IsRemovable() ||
+        tile.fallout || tile.flooded) return false;
+    if (plot.owner == unit.owner || world.game.plots.at(p->index).improvement_owner == unit.owner)
+        return true;
+    const auto* other = world.yields.players.GetValidPlayer(plot.owner);
+    return plot.owner != -1 && other && other->suzerain == unit.owner;
+}
+
+// Partial. Observer report omitted.
+// Linux XP2 RVA 0x2da9f50
+void RemoveImprovement::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+    auto& unit = actor(world, manager);
+    const auto* p = world.yields.map.GetPlot(unit.operations.location);
+    if (!p) throw std::invalid_argument("Remove Improvement requires a placed unit");
+    const Id old = world.yields.plots.at(p->index).improvement;
+    if (old != -1) {
+        manager.Send({ops::EventType::started, hash, old});
+        world.SetImprovementType(world.yields.map.GetPlot(unit.operations.location), -1, unit.owner, -1, false);
+        finish_moves(world, unit);
+        data.action = true;
+    }
+    data.remove = true;
+}
+
+// Linux XP2 RVA 0x242d630
+Id Route::GetPlacementValue() const { return placement; }
+
+// Linux XP2 RVA 0x2bcea40
+bool Route::IsPlacementRequiresRoutePresent() const { return requires_route; }
+
+// Linux XP2 RVA 0x2bcea50
+bool Route::IsPlacementRequiresOwnedTile() const { return owned; }
+
+// Linux XP2 RVA 0x2bceae0
+bool Route::IsBuildOnlyWithUnit() const { return unit_only; }
+
+// Linux XP2 RVA 0x2bce960
+bool Route::IsSupportsBridges() const { return bridges; }
+
+// Linux XP2 RVA 0x2dc5d40
+Id Route::GetBuildWithUnitChargeCost() const { return charges; }
+
+// Linux XP2 RVA 0x2dc5d90
+Id RouteCost::GetBuildWithUnitCost() const { return cost; }
+
+// Linux XP2 RVA 0x2955df0
+Id Routes::GetTypeIndex(Hash value) const {
+    if (value < definitions.size()) return Id(value);
+    if (!IsHash(value)) return -1;
+    const auto it = std::ranges::find(definitions, value, &Route::hash);
+    return it == definitions.end() ? -1 : Id(it - definitions.begin());
+}
+
+// Linux XP2 RVA 0x2951eb0
+Id Routes::GetIndex(Hash value) const { return GetTypeIndex(value); }
+
+// Linux XP2 RVA 0x2b95f00
+Id Routes::GetImprovedRouteLevel(Id owner) const {
+    const auto it = improved_level.find(owner);
+    return it == improved_level.end() ? 0 : it->second;
+}
+
+// Linux XP2 RVA 0x2bcdb40
+bool Routes::CanHaveRoute(PlotCoord location, Id type) const {
+    return CanHaveRoute(map.build.yields.map.GetPlot(location), type);
+}
+
+// Linux XP2 RVA 0x2bcdb70
+bool Routes::CanHaveRoute(const Plot* p, Id type) const {
+    if (!p) return false;
+    if (type == -1) return true;
+    const auto& yields = map.build.yields;
+    if (yields.plots.at(p->index).IsWater(yields.defs) || !valid(definitions, type)) return false;
+    const auto& row = definitions[type];
+    const auto& route = map.routes.at(p->index);
+    if (row.IsPlacementRequiresRoutePresent() && !route.IsRoute()) return false;
+    const Id old = route.GetRouteType();
+    return !valid(definitions, old) || definitions[old].GetPlacementValue() <= row.GetPlacementValue();
+}
+
+// Linux XP2 RVA 0x2bcdc10
+Id Routes::GetBestRouteToBuild(PlotCoord location, Id owner, Id unit) const {
+    return GetBestRouteToBuild(map.build.yields.map.GetPlot(location), owner, unit);
+}
+
+// Linux XP2 RVA 0x2bcdc40
+Id Routes::GetBestRouteToBuild(const Plot* p, Id owner, Id unit) const {
+    if (!p || owner == -1) return -1;
+    const auto& grants = map.build.game.grants;
+    const auto& game = grants.game;
+    const Id plot_owner = map.build.yields.plots.at(p->index).owner;
+    Id best = -1, value = -1;
+    for (Id i = 0; valid(definitions, i); ++i) {
+        const auto& row = definitions[i];
+        if (row.GetPlacementValue() <= value || !CanHaveRoute(p, i) ||
+            (row.IsPlacementRequiresOwnedTile() && plot_owner != owner)) continue;
+        if (row.era != -1) {
+            const Id current = game.players.at(owner).era;
+            if (current != row.era &&
+                great_people::GetMaxEra(game.config.eras, current, row.era) == row.era) continue;
+        }
+        if ((unit == -1 && row.IsBuildOnlyWithUnit()) ||
+            (row.tech != -1 && !grants.players.at(owner).techs.HasTech(grants.techs, row.tech))) continue;
+        best = i;
+        value = row.GetPlacementValue();
+    }
+    if (plot_owner == -1) return best;
+    const Id level = GetImprovedRouteLevel(plot_owner);
+    if (value < 0 || level <= 0) return best;
+    // The second scan uses exact placement equality and the last non-unit-only match.
+    const Id wanted = Id(Hash(value) + Hash(level));
+    for (Id i = 0; valid(definitions, i); ++i) {
+        const auto& row = definitions[i];
+        if (!row.IsBuildOnlyWithUnit() && row.GetPlacementValue() == wanted) best = i;
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x2bcd420
+void Routes::SetRouteType(Id x, Id y, Id type, Id player) {
+    SetRouteType(map.build.yields.map.GetPlot(x, y), type, player);
+}
+
+// Linux XP2 RVA 0x2bcd5c0
+void Routes::SetRouteType(PlotCoord location, Id type, Id player) {
+    SetRouteType(map.build.yields.map.GetPlot(location), type, player);
+}
+
+// Partial. Visual state and visibility messages omitted.
+// Linux XP2 RVA 0x2bcd460
+void Routes::SetRouteType(const Plot* p, Id type, Id player) {
+    if (!p) throw std::invalid_argument("route placement requires a plot");
+    auto& route = map.routes.at(p->index);
+    if (route.GetRouteType() == type) return;
+    map.SetRoutePillaged(*p, false);
+    route.type = std::int8_t(type);
+    if (type == -1) {
+        route_era[p->index] = -1;
+        route.movement.bridged = false;
+        route.movement.cost.reset();
+    } else {
+        if (!valid(definitions, type)) return;
+        const auto& row = definitions[type];
+        Id era = row.era;
+        if (era == -1) {
+            const auto& eras = map.build.game.grants.game.config.eras;
+            const auto first = std::ranges::min_element(eras, {}, &initialization::Era::chronology);
+            if (first != eras.end()) era = Id(first - eras.begin());
+        }
+        route_era[p->index] = std::int8_t(era);
+        route.movement.bridged = row.IsSupportsBridges();
+        route.movement.cost = row.movement_cost;
+    }
+    if (!world_builder_active && route_changed) route_changed(p->location, type, player);
+}
+
+// Linux XP2 RVA 0x2d992d0
+RouteParameters::RouteParameters(const Routes& routes) : routes(routes) {}
+
+// Linux XP2 RVA 0x2d98db0
+bool RouteParameters::Read(const unit_operations::Arguments& args) {
+    const auto it = args.find(0x27394309);
+    if (it != args.end()) route = routes.GetIndex(it->second);
+    return true;
+}
+
+// Linux XP2 RVA 0x2dc5420
+BuildRoute::BuildRoute(Routes& routes) : BaseHandler(GetOperationHash()), routes(routes) {}
+
+// Linux XP2 RVA 0x2dc5380
+std::unique_ptr<BuildRoute> BuildRoute::Create(Routes& routes) {
+    return std::make_unique<BuildRoute>(routes);
+}
+
+// Linux XP2 RVA 0x2dc5350
+bool BuildRoute::Register(Registry& registry, Routes& routes) {
+    return registry.Register(Create(routes));
+}
+
+// Linux XP2 RVA 0x2dc5d30
+Hash BuildRoute::GetOperationHash() { return 0x06e68aef; }
+
+// Linux XP2 RVA 0x2dc53f0
+Id BuildRoute::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d991f0
+std::shared_ptr<ops::Parameters> BuildRoute::MakeParameters() const {
+    return std::make_shared<RouteParameters>(routes);
+}
+
+// Linux XP2 RVA 0x2d991c0
+Id BuildRoute::GetRequestRouteType(const std::shared_ptr<ops::Parameters>& parameters) const {
+    return parameters ? dynamic_cast<const RouteParameters&>(*parameters).route : -1;
+}
+
+// Linux XP2 RVA 0x2d991e0
+void BuildRoute::SetAsRequestRouteType(const std::shared_ptr<ops::Parameters>& parameters, Id type) const {
+    if (parameters) dynamic_cast<RouteParameters&>(*parameters).route = type;
+}
+
+// Linux XP2 RVA 0x2dc5c90
+bool BuildRoute::MakeRequest(const Registry& registry, ops::Request& out) {
+    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
+    if (!handler) return false;
+    out.runtime_id = handler->GetType();
+    out.parameters = handler->MakeParameters();
+    return true;
+}
+
+// Linux XP2 RVA 0x2dc5450
+bool BuildRoute::CanStart(const ops::Manager& manager, const ops::Operation&,
+                          std::optional<PlotCoord> location, bool visible_only) const {
+    auto& world = routes.map.build;
+    const auto& unit = actor(world, manager);
+    if (!unit.operations.location.IsValid()) return false;
+    const Id type = routes.GetBestRouteToBuild(unit.operations.location, unit.owner, unit.type);
+    if (!visible_only) {
+        const auto* p = location ? world.yields.map.GetPlot(*location) : nullptr;
+        if (type == -1 || !p || routes.map.routes.at(p->index).GetRouteType() == type ||
+            !routes.CanHaveRoute(p, type)) return false;
+    }
+    for (auto [builder, route] : routes.builders) {
+        if (!valid(world.game.grants.types, builder) || !valid(routes.definitions, route) ||
+            builder != unit.type) continue;
+        if (visible_only) return true;
+        if (route != type) continue;
+        const Id charges = GetBuildCharges(unit);
+        const Id cost = routes.definitions[type].GetBuildWithUnitChargeCost();
+        bool affordable = true;
+        for (const auto& row : routes.costs) {
+            if (row.route != type || !valid(world.yields.defs.resources, row.resource)) continue;
+            const auto amount = account(world, unit.owner).GetResourceAmount(row.resource, ResourceOwnership::Owned);
+            if (amount < row.GetBuildWithUnitCost()) affordable = false;
+        }
+        return charges >= cost && affordable;
+    }
+    return false;
+}
+
+// Partial. Observer and local visibility reports omitted.
+// Linux XP2 RVA 0x2dc58f0
+void BuildRoute::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+    auto& world = routes.map.build;
+    auto& unit = actor(world, manager);
+    const Id type = routes.GetBestRouteToBuild(unit.operations.location, unit.owner, unit.type);
+    if (type != -1) {
+        routes.SetRouteType(unit.operations.location, type, unit.owner);
+        manager.Send({ops::EventType::started, hash, type});
+        for (const auto& row : routes.costs) {
+            if (row.route != type || !valid(world.yields.defs.resources, row.resource)) continue;
+            const Id cost = row.GetBuildWithUnitCost();
+            auto& stock = account(world, unit.owner);
+            if (stock.GetResourceAmount(row.resource, ResourceOwnership::Owned) < cost) continue;
+            stock.ChangeResourceAmount(row.resource, ResourceOwnership::Owned, Id(0u - Hash(cost)),
+                                       world.players.at(unit.owner).effects);
+            routes.climate.ConsumeResource(unit.owner, row.resource, cost, 2,
+                                          world.game.grants.game.IsMajor(unit.owner));
+        }
+        const Id charges = routes.definitions[type].GetBuildWithUnitChargeCost();
+        ChangeBuildCharges(unit, Id(0u - Hash(charges)), manager.effects);
+        if (GetBuildCharges(unit) > 0 || fortify::IsCombat(manager.unit)) finish_moves(world, unit);
+        else exhaust(world, manager, unit);
+        data.action = true;
+    }
+    data.remove = true;
+}
+
+// Linux XP2 RVA 0x2dc51a0
+AdjacentParameters::AdjacentParameters(const World& world) : definitions{world} {
+    improvement = 0; // A subsequent Read with no improvement sets -1.
+}
+
+// Linux XP2 RVA 0x2dc3bf0
+bool AdjacentParameters::Read(const unit_operations::Arguments& args) {
+    using namespace unit_operations;
+    const auto it = args.find(key::improvement);
+    improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
+    SingleLocation::Read(args, key::x, key::y, target);
+    return true;
+}
+
+// Linux XP2 RVA 0x2dc3cc0
+BuildImprovementAdjacent::BuildImprovementAdjacent(World& world, Routes* routes)
+    : BaseHandler(GetOperationHash()), world(world), routes(routes) {
+    if (routes && &routes->map.build != &world)
+        throw std::invalid_argument("adjacent construction and routes must share the map");
+}
+
+// Linux XP2 RVA 0x2dc3ae0
+std::unique_ptr<BuildImprovementAdjacent> BuildImprovementAdjacent::Create(World& world, Routes* routes) {
+    return std::make_unique<BuildImprovementAdjacent>(world, routes);
+}
+
+// Linux XP2 RVA 0x2dc3ab0
+bool BuildImprovementAdjacent::Register(Registry& registry, World& world, Routes* routes) {
+    return registry.Register(Create(world, routes));
+}
+
+// Linux XP2 RVA 0x2dc5180
+Hash BuildImprovementAdjacent::GetOperationHash() { return 0x38541ac6; }
+
+// Linux XP2 RVA 0x2dc3b20
+Id BuildImprovementAdjacent::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc4c60
+std::shared_ptr<ops::Parameters> BuildImprovementAdjacent::MakeParameters() const {
+    return std::make_shared<AdjacentParameters>(world);
+}
+
+// Linux XP2 RVA 0x2dc4b70
+bool BuildImprovementAdjacent::MakeRequest(const Registry& registry, Id type, PlotCoord target,
+                                            ops::Request& out) {
+    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
+    if (!handler) return false;
+    out.runtime_id = handler->GetType();
+    out.parameters = handler->MakeParameters();
+    out.parameters->target = target;
+    out.parameters->improvement = type;
+    return true;
+}
+
+// Linux XP2 RVA 0x2dc4690
+Id BuildImprovementAdjacent::GetImprovementReference(Id value) const {
+    return world.GetImprovementReference(value);
+}
+
+// Linux XP2 RVA 0x2dc4e50
+void BuildImprovementAdjacent::CollectAdjacent(const StartingUnit& unit, const Plot& source,
+                                               const Plot& target, Id type, PlotCoord filter,
+                                               AdjacentPreview& result) const {
+    if (filter.IsValid() && filter != target.location) return;
+    const auto& rules = world.yields;
+    const auto append = [](std::vector<Id>& rows, Id id) {
+        if (std::ranges::find(rows, id) == rows.end()) rows.push_back(id);
+    };
+    for (Id i = 0; valid(world.definitions, i); ++i) {
+        if (type != -1 && type != i) continue;
+        if (rules.plots.at(source.index).IsWater(rules.defs) !=
+            rules.plots.at(target.index).IsWater(rules.defs)) continue;
+        const auto& row = world.definitions[i];
+        if (!world.Prerequisites(unit.owner, row.tech, row.civic) ||
+            !std::ranges::any_of(row.units, [&](const BuildUnit& b) { return world.MatchesUnit(b, unit.type); }) ||
+            !row.IsBuildOnAdjacentPlot() || !world.CanBuildImprovement(i, unit.owner, unit.type, false) ||
+            !world.CanHaveImprovement(target, i, unit.owner, false)) continue;
+        append(result.improvements, i);
+        append(result.plots, target.index);
+    }
+}
+
+bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::Operation& op,
+                                         std::optional<PlotCoord> location, bool visible_only) const {
+    return CanStart(manager, op, location, visible_only, nullptr);
+}
+
+// Partial. Keep candidate lists, positive yields and missing prerequisites. Omit description text.
+// Linux XP2 RVA 0x2dc3cf0
+bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::Operation& op,
+                                         std::optional<PlotCoord> location, bool visible_only,
+                                         AdjacentPreview* result) const {
+    const auto& unit = actor(world, manager);
+    if (GetBuildCharges(unit) <= 0 || !manager.unit.CanMove()) return false;
+    const auto& rules = world.yields;
+    const auto& map = rules.map;
+    const auto* source = location ? map.GetPlot(*location) : nullptr;
+    if (!source) return false;
+    if (world.tiles.at(source->index).fallout &&
+        !world.can_work_fallout(rules.plots.at(source->index).owner, source->index)) return false;
+    const Id key = op.parameters ? op.parameters->improvement : -1;
+    const Id type = GetImprovementReference(key);
+    const auto target = op.parameters ? op.parameters->target : PlotCoord{-9999, -9999};
+    if (visible_only && type != -1) return world.definitions.at(type).IsBuildOnAdjacentPlot();
+    if (type == -1 || !target.IsValid()) {
+        if (!result) return false;
+        result->improvements.clear();
+        result->plots.clear();
+        map.IterateRing(source->location.x, source->location.y, 1, [&](const Plot* p) {
+            if (p) CollectAdjacent(unit, *source, *p, type, target, *result);
+        });
+        return !result->improvements.empty() && !result->plots.empty();
+    }
+    const auto* p = map.GetPlot(target);
+    if (!p) return false;
+    const auto& row = world.definitions.at(type);
+    if (result) {
+        const auto& def = rules.defs.improvements.at(type);
+        for (const auto& change : def.changes) {
+            const Id amount = rules.GetYieldFrom(key, change.yield, p, nullptr);
+            if (amount > 0) result->yields.push_back({change.yield, amount});
+        }
+        const Id yield = rules.defs.types.NameToYieldType(def.appeal_yield);
+        if (valid(rules.defs.yields, yield)) {
+            const Id product = Id(Hash(rules.GetAppeal(*p)) * Hash(def.appeal_percent) * 256u);
+            const Id amount = (product / 100) >> 8;
+            if (amount > 0) result->yields.push_back({yield, amount});
+        }
+    }
+    if (!world.Prerequisites(unit.owner, row.tech, -1)) {
+        if (result) result->missing_tech = row.tech;
+        return false;
+    }
+    if (!world.Prerequisites(unit.owner, -1, row.civic)) {
+        if (result) result->missing_civic = row.civic;
+        return false;
+    }
+    const movement::Grid grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()};
+    if (!grid.IsAdjacentPlotCoord(target, unit.operations.location)) return false;
+    if (const auto* current = map.GetPlot(unit.operations.location)) {
+        if (rules.plots.at(current->index).IsWater(rules.defs) != rules.plots.at(p->index).IsWater(rules.defs))
+            return false;
+    }
+    // A fully specified target bypasses the XP2 adjacency flag used in the two preview paths.
+    return std::ranges::any_of(row.units, [&](const BuildUnit& b) { return world.MatchesUnit(b, unit.type); }) &&
+           world.CanHaveImprovement(*p, type, unit.owner, false);
+}
+
+// Partial. Observer, local visibility and city reports omitted.
+// Linux XP2 RVA 0x2dc4730
+void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& node,
+                                     ops::StartData& data) const {
+    auto& unit = actor(world, manager);
+    const Id type = GetImprovementReference(node.parameters ? node.parameters->improvement : -1);
+    if (type != -1) {
+        const auto& row = world.definitions.at(type);
+        if (row.IsAllowImpassableMovement() && !routes)
+            throw std::logic_error("impassable improvement requires a route builder");
+        const auto& map = world.yields.map;
+        const PlotCoord target = node.parameters->target;
+        const Id direction = map.GetDirectionToPlot(target, unit.operations.location);
+        world.SetImprovementType(map.GetPlot(target), type, unit.owner, direction, false);
+        if (row.IsAllowImpassableMovement()) {
+            const Id route = routes->GetBestRouteToBuild(target, unit.owner, unit.type);
+            routes->SetRouteType(target, route, -1);
+        }
+        const auto& bombs = world.State(unit.owner).culture_bombs;
+        if (const auto it = bombs.find(type); it != bombs.end())
+            world.culture_bomb(unit.operations.location, it->second);
+        manager.Send({ops::EventType::started, hash, type});
+        const auto* current = map.GetPlot(unit.operations.location);
+        if (!current) throw std::invalid_argument("adjacent construction requires a placed unit");
+        (void)world.yields.GetVisibleResource(unit.owner, world.yields.plots.at(current->index).resource);
+        if (row.fortification > 0) {
+            auto& grants = world.game.grants;
+            for (auto occupant : grants.occupants.GetUnits(target, 0)) {
+                auto& other = grants.players.at(occupant.owner).units.at(occupant.id);
+                fortify::SetFortifyTurns(other.operations, row.fortification);
+                manager.effects.Send(other.owner, other.id, {static_cast<ops::EventType>(0xf90fc0eb)});
+            }
+        }
+        if (const auto* p = map.GetPlot(target)) {
+            if (auto* city = world.CityAt(*p)) {
+                auto inputs = world.game.workers(*city);
+                inputs.city = city->key;
+                city->citizens.ReallocateCitizens(city->city, inputs);
+            }
+        }
+        ChangeBuildCharges(unit, -1, manager.effects);
+        if (GetBuildCharges(unit) > 0) finish_moves(world, unit);
+        else if (manager.unit.embarked || !fortify::IsCombat(manager.unit)) exhaust(world, manager, unit);
+        data.action = true;
+    }
+    data.remove = true;
+}
+
+} // namespace c6::builder

@@ -51,6 +51,10 @@ struct Improvement {
     bool camp = false, remove_on_entry = false;
     Id dispersal_gold = 0;
     Hash on_remove = 0;
+    bool removable = false, allow_impassable_movement = false;
+    [[nodiscard]] bool IsRemovable() const;
+    [[nodiscard]] bool IsBuildOnAdjacentPlot() const;
+    [[nodiscard]] bool IsAllowImpassableMovement() const;
     [[nodiscard]] bool IsBarbarianCamp() const;
     [[nodiscard]] bool IsRemoveOnEntry() const;
     [[nodiscard]] Id GetDispersalGold() const;
@@ -160,6 +164,7 @@ struct World {
 
 private:
     friend struct BuildImprovement;
+    friend struct BuildImprovementAdjacent;
     [[nodiscard]] bool Prerequisites(Id player, Id tech, Id civic) const;
     [[nodiscard]] bool MatchesUnit(const BuildUnit&, Id unit) const;
     [[nodiscard]] bool Compatible(Id type, Id resource) const;

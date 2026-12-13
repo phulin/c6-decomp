@@ -599,7 +599,7 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
     if (world.tiles.at(p->index).fallout && !world.can_work_fallout(plot.owner, p->index)) return false;
     const Id key = op.parameters ? op.parameters->improvement : -1;
     const Id type = world.GetImprovementReference(key);
-    if (type != -1 && world.definitions.at(type).adjacent_plot) return false;
+    if (type != -1 && world.definitions.at(type).IsBuildOnAdjacentPlot()) return false;
     if (visible_only) return true;
     const auto drought = world.yields.climate.GetActiveDroughtTypeAtPlot(p->index);
     if (drought != -1 && world.IsDroughtRelatedImprovement(drought, key)) return false;
@@ -612,7 +612,7 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
         out->candidates.clear();
         for (Id i = 0; valid(world.definitions, i); ++i) {
             const auto& row = world.definitions[i];
-            if (world.Prerequisites(owner, row.tech, row.civic) && matches(row) && !row.adjacent_plot &&
+            if (world.Prerequisites(owner, row.tech, row.civic) && matches(row) && !row.IsBuildOnAdjacentPlot() &&
                 world.CanBuildImprovement(i, owner, unit.type, false)) out->candidates.push_back(i);
         }
         out->best = GetBestValidImprovement(*p, unit, owner);

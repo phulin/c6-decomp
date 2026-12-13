@@ -1,6 +1,7 @@
 #include "c6/unit_operations.hpp"
 
 #include "c6/builder.hpp"
+#include "c6/builder_operations.hpp"
 #include "c6/found_religion.hpp"
 #include "c6/harvest.hpp"
 #include "c6/movement_operations.hpp"
@@ -207,6 +208,12 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
         Register(std::make_unique<SpreadReligion>(*worlds.spread));
     }
     if (worlds.build) Register(std::make_unique<builder::BuildImprovement>(*worlds.build));
+    if (worlds.planting) builder::PlantForest::Register(*this, *worlds.planting);
+    if (worlds.build) {
+        builder::RemoveImprovement::Register(*this, *worlds.build);
+        builder::BuildImprovementAdjacent::Register(*this, *worlds.build, worlds.routes);
+    }
+    if (worlds.routes) builder::BuildRoute::Register(*this, *worlds.routes);
     if (worlds.harvest) Register(std::make_unique<harvest::HarvestResource>(*worlds.harvest));
     ops::SkipTurn::Register(*this);
     Register(std::make_unique<rest_repair::Sleep>());

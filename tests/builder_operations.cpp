@@ -1,0 +1,605 @@
+#include "c6/builder_operations.hpp"
+#include "c6/terrain.hpp"
+#include "c6/unit_activation.hpp"
+#include "c6/unit_pillage.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using namespace c6::builder;
+namespace init = c6::initialization;
+namespace ops = c6::skip_turn;
+namespace py = c6::plot_yield;
+namespace uo = c6::unit_operations;
+
+constexpr Hash actor = 262146, city_id = 65536;
+constexpr PlotCoord home{0, 6}, next{11, 6};
+constexpr Hash forest_hash = 0x2c5b585e, route_hash = 0x06e68aef, remove_hash = 0xb1a33524,
+               adjacent_hash = 0x38541ac6;
+constexpr auto charges = static_cast<ops::EventType>(0xb2176dc4);
+constexpr auto consumed = static_cast<ops::EventType>(0xc1300ee7);
+
+void check(bool value, const char* why) {
+    if (!value) throw std::runtime_error(why);
+}
+
+struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, combat::HealthEffects,
+                 movement::Reporter, ops::Effects {
+    init::Configuration config;
+    Processor processor;
+    Random gameplay{true}, map_rng;
+    Map map{12, 12, true, false};
+    init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
+    religion::GameReligion religions{map, *this};
+    found_city::World cities{grants, religions};
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    py::Rules yields{map, defs};
+    py::Player viewer;
+    World build{cities, yields};
+    visibility::Manager sight{game};
+    harvest::World harvest{build, sight};
+    wonders::World land{build};
+    terrain::Builder terrain{harvest, land};
+    Planting planting{terrain};
+    unit_pillage::World pillage{build, *this};
+    ResourceClimate climate;
+    Routes routes{pillage, climate};
+    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 1, 50}, std::nullopt}};
+    uo::Definitions operations{{{route_hash}, {forest_hash}, {adjacent_hash}, {remove_hash}}};
+    uo::Registry registry{operations};
+    ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
+    ops::PathCache cache;
+    std::vector<ops::Event> events;
+    std::vector<movement::Event> moves;
+    const Plot& source = *map.GetPlot(home);
+    const Plot& target = *map.GetPlot(next);
+    py::Plot& plot = yields.plots.at(source.index);
+    py::Plot& adjacent = yields.plots.at(target.index);
+
+    Fixture() {
+        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.eras = {{111, 20}, {222, 10}, {333, 30}};
+        game.players[0].era = 0;
+        game.grants = &grants;
+        game.allocation = {0};
+        game.lists.alive = game.lists.ever_alive = {0};
+        game.local_observer = 0;
+        sight.Initialize(12, 12, true, false);
+        processor.players[0].valid = true;
+        techs.definitions = {{25}};
+        techs.nodes = {{0}};
+        culture.definitions.resize(2);
+        culture.nodes = {{0}, {1}};
+        grants.types.resize(2);
+        auto& type = grants.types[0];
+        type.hash = init::MakeHash("UNIT_BUILDER");
+        type.formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+        type.base_moves = 2;
+        type.build_charges = 2;
+        grants.types[1].hash = 0x1234;
+        auto& state = grants.State(0);
+        state.units.emplace(actor, StartingUnit{0, 0, actor});
+        state.movement.units.try_emplace(actor);
+        grants.InitializeUnit(unit());
+        grants.CreateFormation(unit());
+        unit().operations.location = home;
+        grants.occupants.AddUnit({0, actor}, home, 0, map);
+        grants.layer_zero_counts[source.index] = 1;
+        cities.plots.resize(map.GetPlotCount());
+        defs.terrains = {{0x3000}, {0x3001, true}};
+        defs.features = {{0x1000}, {init::MakeHash("FEATURE_FOREST")}};
+        terrain.features.resize(2);
+        terrain.features[1].valid_terrains = {0};
+        defs.districts = {{py::city_center}, {0x7000}};
+        defs.yields = {{py::food}, {py::production}};
+        defs.improvements = {{0x2010, {{1, 2}}}, {0x2011}};
+        defs.resources = {{0x4400, 0x5500, "strategic", 0}, {0x4401, 0x5501, "bonus"}};
+        viewer.techs = &state.techs;
+        viewer.culture = &state.culture;
+        viewer.unlocked.resize(2);
+        yields.techs = &techs;
+        yields.culture = &culture;
+        yields.players.slots[0] = {0, &viewer};
+        for (auto& p : yields.plots) p.terrain = 0;
+        plot.owner = adjacent.owner = 0;
+        build.definitions.resize(2);
+        for (auto& row : build.definitions) {
+            row.units = {{0}};
+            row.terrains = {{0}};
+        }
+        build.definitions[0].adjacent_plot = true;
+        build.players[0].stock = &stock;
+        routes.definitions = {{0x3333, 1}, {0x4444, 3, 0, 0, 1, true, true, true, true, 0.25f}};
+        routes.builders = {{0, 0}, {0, 1}};
+        context.map = &map;
+        context.visible_to_any_human = [](PlotCoord) { return false; };
+        registry.Initialize();
+        registry.RegisterAvailable({.build = &build, .planting = &planting, .routes = &routes});
+        registry.Bind(context);
+        gameplay.Initialize(123456);
+        gameplay.calls = 5;
+        moves.clear();
+        events.clear();
+    }
+
+    init::GrantPlayer& roster() { return grants.players.at(0); }
+    StartingUnit& unit() { return roster().units.at(actor); }
+    ops::Manager manager() {
+        return {roster().movement.units.at(actor), unit().operations, &cache, context, *this};
+    }
+    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+    void ClearOperations(combat::MeleeUnit&) override {}
+    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Run(init::Step, Id, Id) override {}
+    bool AIActive() const override { return false; }
+    std::uint32_t ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return 0; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
+    init::Script ResolveScriptPath() override { return init::Script::lua; }
+    bool GenerateRandomMap() override { return true; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
+    void Send(movement::Event event) override { moves.push_back(event); }
+    bool CanTrain(Hash, Id) override { return false; }
+    bool CanConstruct(Hash, Id) override { return false; }
+    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
+    void Notify(Id, religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+        return 0;
+    }
+    std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
+    void Send(Id, Hash, ops::Event event) override { events.push_back(event); }
+    void ProcessPending() override {}
+    void UpdateEndTurnBlockingState(Id) override {}
+};
+
+void requests() {
+    Fixture f;
+    uo::Definitions empty{{}};
+    uo::Registry missing{empty};
+    ops::Request out{ops::Operation{12}};
+    check(!BuildRoute::MakeRequest(missing, out) && !BuildImprovementAdjacent::MakeRequest(missing, 0, next, out)
+          && out.runtime_id == 12, "missing registrations preserve the output request");
+    check(PlantForest::GetOperationHash() == forest_hash && RemoveImprovement::GetOperationHash() == remove_hash &&
+          BuildRoute::GetOperationHash() == route_hash && BuildImprovementAdjacent::GetOperationHash() == adjacent_hash,
+          "native operation hashes");
+    check(PlantForest::Create(f.planting)->hash == forest_hash && RemoveImprovement::Create(f.build)->hash == remove_hash &&
+          BuildRoute::Create(f.routes)->hash == route_hash &&
+          BuildImprovementAdjacent::Create(f.build, &f.routes)->hash == adjacent_hash, "handler factories");
+    check(BuildRoute::GetOperationType(f.context) == 0 && PlantForest::GetOperationType(f.context) == 1 &&
+          BuildImprovementAdjacent::GetOperationType(f.context) == 2 &&
+          RemoveImprovement::GetOperationType(f.context) == 3, "bound operation IDs");
+    check(PlantForest::MakeRequest(f.context).runtime_id == 1 &&
+          RemoveImprovement::MakeRequest(f.context).runtime_id == 3, "parameterless requests");
+    check(PlantForest::Register(f.registry, f.planting) && RemoveImprovement::Register(f.registry, f.build) &&
+          BuildRoute::Register(f.registry, f.routes) && BuildImprovementAdjacent::Register(f.registry, f.build, &f.routes),
+          "re-register active handlers");
+    f.registry.Bind(f.context);
+    BuildRoute route(f.routes);
+    check(route.GetRequestRouteType({}) == -1, "null route parameters");
+    route.SetAsRequestRouteType({}, 3);
+    auto parameters = route.MakeParameters();
+    route.SetAsRequestRouteType(parameters, 1);
+    check(parameters->Read({}) && route.GetRequestRouteType(parameters) == 1, "absent key preserves route");
+    RouteParameters direct(f.routes);
+    check(direct.Read({{0x27394309, 0x3333}}) && direct.route == 0, "route type from hash");
+    check(f.registry.MakeRequest(route_hash, {{0x27394309, 0x4444}, {uo::key::modifiers, 17}}, out) &&
+          route.GetRequestRouteType(out.parameters) == 1 && out.parameters->modifiers == 17,
+          "inherited route parameter reader");
+    check(route.MakeRequest(f.registry, out) && out.runtime_id == 0 && out.parameters &&
+          route.GetRequestRouteType(out.parameters) == 0, "fresh route parameters");
+    BuildImprovementAdjacent adjacent(f.build);
+    check(adjacent.GetImprovementReference(0x2011) == 1 && adjacent.GetImprovementReference(0) == 0 &&
+          adjacent.GetImprovementReference(-1) == -1, "adjacent reference");
+    auto fresh = adjacent.MakeParameters();
+    check(!fresh->target.IsValid() && fresh->improvement == 0, "default location and zeroed improvement");
+    AdjacentParameters supplied(f.build);
+    check(supplied.Read({{uo::key::improvement, 0x2011}, {uo::key::x, 5}}) &&
+          !supplied.target.IsValid() && supplied.improvement == 1 && supplied.Read({}) &&
+          supplied.improvement == -1, "incomplete coordinates and absent improvement");
+    check(f.registry.MakeRequest(adjacent_hash,
+          {{uo::key::improvement, 0x2010}, {uo::key::x, 11}, {uo::key::y, 6}}, out) &&
+          out.parameters->target == next && out.parameters->improvement == 0, "parsed target");
+    auto before = out.parameters;
+    check(adjacent.MakeRequest(f.registry, 0x2011, home, out) && out.runtime_id == 2 &&
+          out.parameters->target == home && out.parameters->improvement == 0x2011 &&
+          before->improvement == 0, "explicit request preserves supplied key and replaces parameters");
+}
+
+void forest() {
+    Fixture f;
+    PlantForest handler(f.planting);
+    auto m = f.manager();
+    auto& unit = f.unit();
+    auto& b = f.planting;
+    Id missing = -1;
+    b.add_civic[1] = 0;
+    check(!b.CanPlayerAddFeature(1, nullptr, 0, false) &&
+          !b.CanPlayerAddFeature(1, &f.source, 0, true, &missing) && missing == 0, "missing add civic");
+    check(!b.CanUnitAddFeature(1, nullptr, &unit, false) && !b.CanUnitAddFeature(1, &f.source, nullptr, false) &&
+          !handler.CanStart(m, {}, home, true), "unit and visible-only eligibility");
+    b.unlocks[0] = {{0, 1}, {1, 0}, {1, 1}};
+    check(!b.HasFeaturesModifiedUnlock(0, 1), "locked overrides");
+    f.roster().culture.acquired[1] = true;
+    check(b.HasFeaturesModifiedUnlock(0, 1) && b.CanUnitAddFeature(1, &f.source, &unit, true),
+          "later modified civic unlock");
+    f.plot.owner = 1;
+    check(!b.CanUnitAddFeature(1, &f.source, &unit, false), "foreign tile");
+    f.plot.owner = 0;
+    f.build.tiles[f.source.index].flooded = true;
+    check(!handler.CanStart(m, {}, home, false), "flooded tile");
+    f.build.tiles[f.source.index].flooded = false;
+    f.plot.resource = 1;
+    check(!handler.CanStart(m, {}, home, false), "visible resource");
+    f.plot.resource = 0;
+    check(handler.CanStart(m, {}, home, false), "unrevealed resource");
+    f.plot.resource = -1;
+    f.plot.improvement = 1;
+    check(!b.CanPlayerAddFeature(1, &f.source, 0, false), "existing improvement");
+    f.plot.improvement = -1;
+    py::DistrictState district{1};
+    f.plot.district = &district;
+    check(!handler.CanStart(m, {}, home, false), "district");
+    f.plot.district = nullptr;
+    unit.great_person_class = unit.great_person_individual = 0;
+    check(!handler.CanStart(m, {}, home, false), "great person");
+    unit.great_person_class = -1;
+    f.grants.types[0].formation_class = 0;
+    check(!handler.CanStart(m, {}, home, false), "formation");
+    f.grants.types[0].formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+    b.SetFeatureHasBeenAdded(f.source, true);
+    b.SetFeatureHasBeenAdded(f.source, false);
+    check(!f.harvest.feature_plots.at(f.source.index).added, "reset added flag");
+    bool reported = false;
+    f.harvest.terrain_report = [&](Hash event, PlotCoord location, Id value) {
+        if (event == 0x878cd252 && value == 0) {
+            reported = true;
+            check(f.harvest.feature_plots.at(f.source.index).added && f.plot.feature == -1 &&
+                  location == home && f.events.size() == 1, "report after marking and before terrain write");
+        }
+    };
+    ops::StartData data;
+    handler.Start(m, {}, data);
+    check(data.action && !data.remove && reported && f.plot.feature == 1 &&
+          f.cities.plots[f.source.index].feature == 1 && unit.build_charges == 1 && !m.unit.CanMove() &&
+          f.events == std::vector<ops::Event>{{ops::EventType::started, forest_hash, 0}, {charges, 0, 1, 2}},
+          "planting leaves removal flag alone and spends one charge");
+    Fixture g;
+    auto actor = g.manager();
+    g.unit().build_charges = 1;
+    actor.unit.combat = 10;
+    auto request = PlantForest::MakeRequest(g.context);
+    check(actor.CanStart(request), "manager resolves plot");
+    actor.operations.queue.emplace_back(request);
+    actor.Start(data);
+    check(g.unit().operations.delayed_death && g.events.back().type == consumed && g.gameplay.calls == 5,
+          "last planting charge exhausts even combat units without drawing RNG");
+}
+
+void removal() {
+    Fixture f;
+    RemoveImprovement handler(f.build);
+    auto m = f.manager();
+    auto legal = [&] { return handler.CanStart(m, {}, home, true); };
+    check(!legal() && !handler.CanStart(m, {}, {}, false), "no improvement or plot");
+    f.build.SetImprovementType(&f.source, 0, 0, -1, false);
+    auto& row = f.build.definitions[0];
+    check(!row.IsRemovable() && !legal(), "removal definition");
+    row.removable = true;
+    f.unit().build_charges = 0;
+    check(!legal(), "requires at least one charge");
+    f.unit().build_charges = 1;
+    auto& tile = f.build.tiles[f.source.index];
+    tile.fallout = true;
+    check(!legal(), "fallout");
+    tile.fallout = false;
+    tile.flooded = true;
+    check(!legal(), "flooded");
+    tile.flooded = false;
+    f.plot.owner = -1;
+    check(legal(), "improvement owner on unowned tile");
+    f.build.SetImprovementOwner(f.source, -1);
+    check(!legal(), "unowned tile");
+    py::Player other;
+    f.yields.players.slots[1] = {1, &other};
+    f.plot.owner = 1;
+    check(!legal(), "foreign plot");
+    other.suzerain = 0;
+    check(legal(), "suzerain");
+    f.plot.owner = 0;
+    check(legal(), "plot owner");
+    f.build.destroyed = [&](const Plot&, Id, Id type, bool) {
+        check(type == 0 && f.events.size() == 1 && m.unit.CanMove(), "destruction before finishing moves");
+    };
+    ops::StartData data;
+    handler.Start(m, {}, data);
+    check(data.action && data.remove && f.plot.improvement == -1 && !m.unit.CanMove() &&
+          f.unit().build_charges == 1 && f.events == std::vector<ops::Event>{{ops::EventType::started, remove_hash, 0}},
+          "remove without charge cost");
+    data = {};
+    handler.Start(m, {}, data);
+    check(data.remove && !data.action && f.events.size() == 1 && f.gameplay.calls == 5,
+          "already cleared target just removes the node");
+}
+
+void route_selection() {
+    Fixture f;
+    auto& routes = f.routes;
+    auto& road = f.pillage.routes[f.source.index];
+    const auto& rail = routes.definitions[1];
+    check(rail.GetPlacementValue() == 3 && rail.IsBuildOnlyWithUnit() && rail.IsSupportsBridges() &&
+          rail.IsPlacementRequiresRoutePresent() && rail.IsPlacementRequiresOwnedTile() &&
+          rail.GetBuildWithUnitChargeCost() == 1 && RouteCost{1, 0, 5}.GetBuildWithUnitCost() == 5,
+          "route definition fields");
+    check(routes.GetTypeIndex(0) == 0 && routes.GetTypeIndex(0x4444) == 1 &&
+          routes.GetIndex(0x3333) == 0 && routes.GetIndex(77) == -1 && routes.GetIndex(0x9999) == -1,
+          "route indices and definition hashes");
+    check(!routes.CanHaveRoute(nullptr, -1) && !routes.CanHaveRoute(home, 1) &&
+          routes.CanHaveRoute(&f.source, 0) && !routes.CanHaveRoute(home, 2), "presence and bounds");
+    check(routes.GetBestRouteToBuild(nullptr, 0, 0) == -1 &&
+          routes.GetBestRouteToBuild(home, -1, 0) == -1 && routes.GetBestRouteToBuild(home, 0, 0) == 0,
+          "route selection without a base road");
+    std::vector<Id> changed;
+    routes.route_changed = [&](PlotCoord location, Id type, Id owner) {
+        check(location == home && owner == 0 && road.type == type, "signal sees new route");
+        changed.push_back(type);
+    };
+    routes.SetRouteType(home.x, home.y, 0, 0);
+    check(routes.route_era.at(f.source.index) == 1 && routes.GetBestRouteToBuild(&f.source, 0, 0) == 0,
+          "chronological first era and locked upgrade");
+    f.roster().techs.acquired[0] = true;
+    check(routes.GetBestRouteToBuild(home, 0, 0) == 1 && routes.GetBestRouteToBuild(home, 0, -1) == 0,
+          "unit-only route");
+    f.game.players[0].era = 1;
+    check(routes.GetBestRouteToBuild(home, 0, 0) == 0, "era comparisons use chronology");
+    f.game.players[0].era = 2;
+    f.plot.owner = 1;
+    check(routes.GetBestRouteToBuild(home, 0, 0) == 0, "owned placement");
+    f.plot.owner = 0;
+    road.movement.pillaged = true;
+    routes.SetRouteType(home, 0, 0);
+    check(road.IsRoutePillaged() && changed.size() == 1, "same type does not repair");
+    routes.SetRouteType(&f.source, 1, 0);
+    check(!road.IsRoutePillaged() && road.movement.bridged && road.movement.cost == 0.25f &&
+          routes.route_era.at(f.source.index) == 0 && !routes.CanHaveRoute(home, 0) &&
+          routes.CanHaveRoute(home, 1), "upgrade clears pillage and disallows downgrade");
+    routes.SetRouteType(home, -1, 0);
+    check(!road.IsRoute() && !road.movement.bridged && !road.movement.cost &&
+          routes.route_era.at(f.source.index) == -1 && changed == std::vector<Id>{0, 1, -1}, "remove route");
+    routes.world_builder_active = true;
+    routes.SetRouteType(home, 0, 0);
+    check(changed.size() == 3 && road.type == 0, "world builder suppresses route signal");
+    f.plot.owner = 1;
+    routes.definitions.push_back({0x5555, 3, 0, -1, 0, false, true});
+    routes.definitions.push_back({0x6666, 3, 0, -1, 0, false, true});
+    routes.improved_level[1] = 2;
+    check(routes.GetImprovedRouteLevel(0) == 0 && routes.GetImprovedRouteLevel(1) == 2 &&
+          routes.GetBestRouteToBuild(home, 0, 0) == 3, "owner trade upgrade takes last exact match");
+    routes.improved_level[1] = 1;
+    check(routes.GetBestRouteToBuild(home, 0, 0) == 0, "trade upgrade does not round up");
+    f.plot.terrain = 1;
+    check(routes.CanHaveRoute(home, -1) && !routes.CanHaveRoute(home, 0), "water permits removal");
+}
+
+void route_build() {
+    Fixture f;
+    BuildRoute handler(f.routes);
+    auto m = f.manager();
+    ops::Request request;
+    check(handler.MakeRequest(f.registry, request), "build request");
+    handler.SetAsRequestRouteType(request.parameters, 0);
+    const auto legal = [&] { return handler.CanStart(m, request, home, false); };
+    f.unit().type = 1;
+    f.grants.types[1].hash = init::MakeHash("UNIT_WARRIOR");
+    check(!legal() && !handler.CanStart(m, request, home, true) && f.events.empty() &&
+          !f.pillage.routes[f.source.index].IsRoute() && f.gameplay.calls == 5,
+          "Warrior lacks a valid build row after route selection");
+    f.unit().type = 0;
+    f.routes.SetRouteType(home, 0, 0);
+    check(!legal() && handler.CanStart(m, request, home, true) && handler.CanStart(m, request, next, false),
+          "visible-only ignores duplicates and full check uses supplied plot");
+    f.roster().techs.acquired[0] = true;
+    f.routes.builders = {{1, 1}, {0, -1}, {-1, 1}};
+    check(!handler.CanStart(m, request, home, true), "unresolved or wrong unit rows");
+    f.routes.builders.emplace_back(0, 1);
+    f.routes.costs = {{0, 0, 100}, {1, -1, 20}, {1, 0, 2}, {1, 0, 2}, {1, 1, 1}};
+    f.stock.Stock()[0].amounts[0] = 3;
+    f.stock.Stock()[0].reserved = 2;
+    f.stock.Stock()[1].amounts[0] = 1;
+    check(!legal(), "reserved resources unavailable");
+    f.stock.Stock()[0].reserved = 1;
+    f.unit().build_charges = 0;
+    check(!legal(), "route charge shortage");
+    f.unit().build_charges = 1;
+    m.unit.remaining_q8 = 0;
+    check(legal() && f.events.empty() && f.stock.Stock()[0].amounts[0] == 3,
+          "row-wise resource checks and no movement gate");
+    m.unit.remaining_q8 = 512;
+    f.climate.definitions[0] = {2, 3};
+    std::vector<Id> order;
+    f.routes.route_changed = [&](PlotCoord where, Id route, Id owner) {
+        check(where == home && route == 1 && owner == 0 && f.events.empty(), "route before started event");
+        order.push_back(1);
+    };
+    f.build.players[0].effects.amount_changed = [&](Id resource, ResourceOwnership kind, Id delta) {
+        check(kind == ResourceOwnership::Owned && delta == (resource ? -1 : -2) &&
+              f.events.size() == 1 && f.unit().build_charges == 1, "resources before charge");
+        order.push_back(2 + resource);
+    };
+    f.climate.report = [&](Id owner, Id resource, Id amount) {
+        check(owner == 0 && resource == 0 && amount == 2 && f.stock.Stock()[0].amounts[0] == 1,
+              "consumption after stock debit");
+        order.push_back(4);
+    };
+    ops::StartData data;
+    handler.Start(m, request, data);
+    check(data.action && data.remove && f.pillage.routes[f.source.index].type == 1 &&
+          order == std::vector<Id>{1, 2, 4, 3} && f.climate.co2_by_usage[2] == 12 &&
+          f.stock.Stock()[1].amounts[0] == 0 && f.unit().operations.delayed_death &&
+          f.events == std::vector<ops::Event>{{ops::EventType::started, route_hash, 1},
+              {charges, 0, 0, 1}, {consumed, 0, 0}} && f.gameplay.calls == 5,
+          "best route ignores requested type, rechecks each debit and exhausts civilian");
+    Fixture g;
+    BuildRoute road(g.routes);
+    auto other = g.manager();
+    other.unit.combat = 10;
+    other.unit.embarked = true;
+    g.unit().build_charges = 0;
+    check(road.CanStart(other, {}, home, false), "no charge required for basic road");
+    road.Start(other, {}, data);
+    check(!other.unit.CanMove() && !other.operations.delayed_death && g.events.size() == 1,
+          "zero-cost route and embarked combat survivor");
+    g.plot.terrain = 1;
+    data = {};
+    road.Start(other, {}, data);
+    check(data.remove && !data.action && g.events.size() == 1, "missing route at execution");
+}
+
+void adjacency() {
+    Fixture f;
+    BuildImprovementAdjacent handler(f.build, &f.routes);
+    auto m = f.manager();
+    auto& row = f.build.definitions[0];
+    check(row.IsBuildOnAdjacentPlot() && !row.IsAllowImpassableMovement(), "adjacent definition flags");
+    AdjacentPreview preview;
+    handler.CollectAdjacent(f.unit(), f.source, f.target, -1, home, preview);
+    check(preview.improvements.empty(), "target filter");
+    handler.CollectAdjacent(f.unit(), f.source, f.target, -1, next, preview);
+    handler.CollectAdjacent(f.unit(), f.source, f.target, 0, next, preview);
+    check(preview.improvements == std::vector<Id>{0} && preview.plots == std::vector<Id>{f.target.index},
+          "independent preview deduplication");
+    f.build.definitions[1].adjacent_plot = true;
+    check(!handler.CanStart(m, {}, home, false) && handler.CanStart(m, {}, home, false, &preview) &&
+          preview.improvements == std::vector<Id>{0, 1} && preview.plots == std::vector<Id>{f.target.index},
+          "unspecified request scans only ring one");
+    f.build.definitions[1].adjacent_plot = false;
+    ops::Request request;
+    check(handler.MakeRequest(f.registry, 1, next, request) && !handler.CanStart(m, request, home, true) &&
+          handler.CanStart(m, request, home, false), "explicit target bypasses adjacent-only flag");
+    check(handler.MakeRequest(f.registry, 0, next, request), "target request");
+    row.tech = row.civic = 0;
+    f.defs.improvements[0].appeal_yield = py::food;
+    f.defs.improvements[0].appeal_percent = 50;
+    f.adjacent.appeal = 5;
+    check(handler.CanStart(m, request, home, true) && !handler.CanStart(m, request, home, false, &preview) &&
+          preview.missing_tech == 0 && preview.yields.size() == 2 && preview.yields[0].amount == 2 &&
+          preview.yields[1].amount == 2, "preview yields before tech");
+    f.roster().techs.acquired[0] = true;
+    check(!handler.CanStart(m, request, home, false, &preview) && preview.missing_civic == 0, "missing civic");
+    f.roster().culture.acquired[0] = true;
+    check(m.CanStart(request), "across wrapped seam");
+    f.adjacent.terrain = 1;
+    row.domain = Domain::any;
+    row.terrains.push_back({1});
+    check(!m.CanStart(request), "same water state required");
+    f.adjacent.terrain = 0;
+    f.build.tiles[f.source.index].fallout = true;
+    f.build.can_work_fallout = [](Id, Id) { return false; };
+    check(!m.CanStart(request, {}, true), "origin fallout even for visible query");
+    f.build.tiles[f.source.index].fallout = false;
+    request.parameters->target = {8, 6};
+    check(!m.CanStart(request), "not adjacent to actor");
+    request.parameters->target = next;
+    row.units = {{1}};
+    check(!m.CanStart(request), "unit type");
+    row.units = {{0, false}};
+    row.fortification = 2;
+    row.allow_impassable_movement = true;
+    f.build.tiles[f.target.index].mountain = true;
+    const Hash other = actor + 1;
+    f.roster().units.emplace(other, StartingUnit{0, 1, other});
+    f.grants.occupants.AddUnit({0, other}, next, 0, f.map);
+    f.adjacent.city_id = city_id;
+    f.cities.players[0].cities.try_emplace(city_id, WorkerCityID{0, city_id}, f.roster().religion);
+    auto& city = f.cities.players[0].cities.at(city_id);
+    city.city.ChangePopulation(1);
+    city.citizens.plots.resize(2);
+    std::array<WorkerPlot, 2> plots{};
+    std::array<WorkerYield, 2> yields{{{0}, {1}}};
+    plots[0].location = home;
+    plots[1].location = next;
+    std::vector<Id> order;
+    f.cities.workers = [&](found_city::Record& record) {
+        check(&record == &city && f.roster().units.at(other).operations.fortify_turns == 2,
+              "target workers after target fortification");
+        order.push_back(4);
+        WorkerInputs inputs{record.key, plots, yields};
+        inputs.food_surplus_q8 = [] { return 0; };
+        inputs.get_yield = py::WorkerQuery{f.yields, plots};
+        return inputs;
+    };
+    f.build.constructed = [&](const Plot& p, const Parameters& params) {
+        check(p.index == f.target.index && params.direction == f.map.GetDirectionToPlot(next, home),
+              "direction faces actor");
+        order.push_back(1);
+    };
+    f.routes.route_changed = [&](PlotCoord p, Id type, Id owner) {
+        check(p == next && type == 0 && owner == -1, "free route under impassable improvement");
+        order.push_back(2);
+    };
+    f.build.players[0].culture_bombs[0] = true;
+    f.build.culture_bomb = [&](PlotCoord p, bool flag) {
+        check(p == home && flag && f.events.empty(), "culture bomb uses builder location");
+        order.push_back(3);
+    };
+    ops::StartData data;
+    handler.Start(m, request, data);
+    check(data.action && data.remove && f.unit().build_charges == 1 && !m.unit.CanMove() &&
+          f.plot.improvement == -1 && f.adjacent.improvement == 0 && f.unit().operations.fortify_turns == 0 &&
+          order == std::vector<Id>{1, 2, 3, 4} && f.events.size() == 3 &&
+          f.events.front() == ops::Event{ops::EventType::started, adjacent_hash, 0} &&
+          f.events.back().type == charges && f.gameplay.calls == 5, "adjacent effects and unconditional charge");
+    data = {};
+    handler.Start(m, {}, data);
+    check(!data.action && data.remove && f.events.size() == 3, "unknown improvement");
+    for (Id kind = 0; kind < 3; ++kind) {
+        Fixture g;
+        auto other = g.manager();
+        g.unit().build_charges = 1;
+        other.unit.combat = kind ? 20 : 0;
+        other.unit.embarked = kind == 2;
+        BuildImprovementAdjacent h(g.build);
+        ops::Request last;
+        check(h.MakeRequest(g.registry, 0, next, last), "last charge request");
+        h.Start(other, last, data);
+        check(other.operations.delayed_death == (kind != 1) && (kind != 1 || other.unit.CanMove()),
+              "only non-embarked combat units survive with remaining moves");
+    }
+}
+
+} // namespace
+
+int main() {
+    try {
+        requests();
+        forest();
+        removal();
+        route_selection();
+        route_build();
+        adjacency();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

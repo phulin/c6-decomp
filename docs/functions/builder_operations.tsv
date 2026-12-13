@@ -1,0 +1,67 @@
+rva	implementation	test	status	limits
+0x242d630	c6::builder::Route::GetPlacementValue	tests/builder_operations.cpp route_selection	implemented	-
+0x2951eb0	c6::builder::Routes::GetIndex	tests/builder_operations.cpp route_selection	implemented	-
+0x2955df0	c6::builder::Routes::GetTypeIndex	tests/builder_operations.cpp route_selection	implemented	-
+0x2a3e000	c6::builder::Improvement::IsBuildOnAdjacentPlot	tests/builder_operations.cpp adjacency	implemented	-
+0x2a3e290	c6::builder::Improvement::IsRemovable	tests/builder_operations.cpp removal	implemented	-
+0x2a78350	c6::builder::Planting::HasFeaturesModifiedUnlock	tests/builder_operations.cpp forest	implemented	Supplied feature and civic unlock pairs.
+0x2b95f00	c6::builder::Routes::GetImprovedRouteLevel	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcd420	c6::builder::Routes::SetRouteType(Id, Id, Id, Id)	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcd460	c6::builder::Routes::SetRouteType(Plot*, Id, Id)	tests/builder_operations.cpp route_selection	partial	Visual state and visibility messages omitted. Supplied signal subscribers.
+0x2bcd5c0	c6::builder::Routes::SetRouteType(PlotCoord, Id, Id)	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcdb40	c6::builder::Routes::CanHaveRoute(PlotCoord, Id)	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcdb70	c6::builder::Routes::CanHaveRoute(Plot*, Id)	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcdc10	c6::builder::Routes::GetBestRouteToBuild(PlotCoord, Id, Id)	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcdc40	c6::builder::Routes::GetBestRouteToBuild(Plot*, Id, Id)	tests/builder_operations.cpp route_selection	implemented	Loaded era chronology, resolved route rows and tile owner trade modifier.
+0x2bce960	c6::builder::Route::IsSupportsBridges	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcea40	c6::builder::Route::IsPlacementRequiresRoutePresent	tests/builder_operations.cpp route_selection	implemented	-
+0x2bcea50	c6::builder::Route::IsPlacementRequiresOwnedTile	tests/builder_operations.cpp route_selection	implemented	-
+0x2bceae0	c6::builder::Route::IsBuildOnlyWithUnit	tests/builder_operations.cpp route_selection	implemented	-
+0x2d18950	c6::builder::Planting::CanUnitAddFeature	tests/builder_operations.cpp forest	implemented	-
+0x2d189f0	c6::builder::Planting::CanPlayerAddFeature	tests/builder_operations.cpp forest	implemented	Missing prerequisite returned as a civic ID.
+0x2d98db0	c6::builder::RouteParameters::Read	tests/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.
+0x2d991c0	c6::builder::BuildRoute::GetRequestRouteType	tests/builder_operations.cpp requests	implemented	-
+0x2d991e0	c6::builder::BuildRoute::SetAsRequestRouteType	tests/builder_operations.cpp requests	implemented	-
+0x2d991f0	c6::builder::BuildRoute::MakeParameters	tests/builder_operations.cpp requests	implemented	-
+0x2d992d0	c6::builder::RouteParameters::RouteParameters	tests/builder_operations.cpp requests	implemented	-
+0x2da6220	c6::builder::PlantForest::Register	tests/builder_operations.cpp requests	implemented	-
+0x2da6250	c6::builder::PlantForest::Create	tests/builder_operations.cpp requests	implemented	-
+0x2da6290	c6::builder::PlantForest::GetOperationType	tests/builder_operations.cpp requests	implemented	-
+0x2da62c0	c6::builder::PlantForest::PlantForest	tests/builder_operations.cpp requests	implemented	-
+0x2da62f0	c6::builder::PlantForest::CanStart	tests/builder_operations.cpp forest	implemented	No localized output through the manager interface.
+0x2da6420	c6::builder::PlantForest::Start	tests/builder_operations.cpp forest	partial	Observer and local visibility reports omitted.
+0x2da6650	c6::builder::PlantForest::MakeRequest	tests/builder_operations.cpp requests	implemented	-
+0x2da6670	c6::builder::PlantForest::GetOperationHash	tests/builder_operations.cpp requests	implemented	-
+0x2da6680	c6::builder::Planting::SetFeatureHasBeenAdded	tests/builder_operations.cpp forest	implemented	-
+0x2da9f50	c6::builder::RemoveImprovement::Start	tests/builder_operations.cpp removal	partial	Observer report omitted. Destruction uses the existing improvement subscribers.
+0x2daa070	c6::builder::RemoveImprovement::MakeRequest	tests/builder_operations.cpp requests	implemented	-
+0x2dc3ab0	c6::builder::BuildImprovementAdjacent::Register	tests/builder_operations.cpp requests	implemented	-
+0x2dc3ae0	c6::builder::BuildImprovementAdjacent::Create	tests/builder_operations.cpp requests	implemented	-
+0x2dc3b20	c6::builder::BuildImprovementAdjacent::GetOperationType	tests/builder_operations.cpp requests	implemented	-
+0x2dc3bf0	c6::builder::AdjacentParameters::Read	tests/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.
+0x2dc3cc0	c6::builder::BuildImprovementAdjacent::BuildImprovementAdjacent	tests/builder_operations.cpp requests	implemented	-
+0x2dc3cf0	c6::builder::BuildImprovementAdjacent::CanStart	tests/builder_operations.cpp adjacency	partial	Candidate lists, positive yields and prerequisites only. Omits descriptive preview entries.
+0x2dc4690	c6::builder::BuildImprovementAdjacent::GetImprovementReference	tests/builder_operations.cpp requests	implemented	Shares index and hash lookup with BuildImprovement.
+0x2dc4730	c6::builder::BuildImprovementAdjacent::Start	tests/builder_operations.cpp adjacency	partial	Observer, local visibility and city reports omitted. Culture bomb and worker inputs supplied.
+0x2dc4b70	c6::builder::BuildImprovementAdjacent::MakeRequest	tests/builder_operations.cpp requests	implemented	-
+0x2dc4c60	c6::builder::BuildImprovementAdjacent::MakeParameters	tests/builder_operations.cpp requests	implemented	-
+0x2dc4e50	c6::builder::BuildImprovementAdjacent::CollectAdjacent	tests/builder_operations.cpp adjacency	implemented	Ring visitor. Aligned rule collections required.
+0x2dc5180	c6::builder::BuildImprovementAdjacent::GetOperationHash	tests/builder_operations.cpp requests	implemented	-
+0x2dc5190	c6::builder::Improvement::IsAllowImpassableMovement	tests/builder_operations.cpp adjacency	implemented	-
+0x2dc51a0	c6::builder::AdjacentParameters::AdjacentParameters	tests/builder_operations.cpp requests	implemented	-
+0x2dc5350	c6::builder::BuildRoute::Register	tests/builder_operations.cpp requests	implemented	-
+0x2dc5380	c6::builder::BuildRoute::Create	tests/builder_operations.cpp requests	implemented	-
+0x2dc53f0	c6::builder::BuildRoute::GetOperationType	tests/builder_operations.cpp requests	implemented	-
+0x2dc5420	c6::builder::BuildRoute::BuildRoute	tests/builder_operations.cpp requests	implemented	-
+0x2dc5450	c6::builder::BuildRoute::CanStart	tests/builder_operations.cpp route_build	implemented	Resolved builders and resource costs. No localized output.
+0x2dc58f0	c6::builder::BuildRoute::Start	tests/builder_operations.cpp route_build	partial	Observer and local visibility reports omitted. Requires resource and climate accounts.
+0x2dc5c90	c6::builder::BuildRoute::MakeRequest	tests/builder_operations.cpp requests	implemented	-
+0x2dc5d30	c6::builder::BuildRoute::GetOperationHash	tests/builder_operations.cpp requests	implemented	-
+0x2dc5d40	c6::builder::Route::GetBuildWithUnitChargeCost	tests/builder_operations.cpp route_selection	implemented	-
+0x2dc5d90	c6::builder::RouteCost::GetBuildWithUnitCost	tests/builder_operations.cpp route_selection	implemented	-
+0x2dc78e0	c6::builder::RemoveImprovement::Register	tests/builder_operations.cpp requests	implemented	-
+0x2dc7910	c6::builder::RemoveImprovement::Create	tests/builder_operations.cpp requests	implemented	-
+0x2dc7980	c6::builder::RemoveImprovement::GetOperationType	tests/builder_operations.cpp requests	implemented	-
+0x2dc79b0	c6::builder::RemoveImprovement::RemoveImprovement	tests/builder_operations.cpp requests	implemented	-
+0x2dc79e0	c6::builder::RemoveImprovement::CanStart	tests/builder_operations.cpp removal	implemented	-
+0x2dc7b30	c6::builder::RemoveImprovement::GetOperationHash	tests/builder_operations.cpp requests	implemented	-
