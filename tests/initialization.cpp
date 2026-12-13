@@ -441,6 +441,25 @@ void test_player_lifetime() {
     game.DeallocateInstance(2, p);
     expect(retained->era_changed.Empty() && game.GetSignals().players_met.Empty(),
            "retaining a diagnostic handle cannot keep subscriptions alive");
+
+    // Exercise the two native lifetime operations without the allocation wrapper.
+    created.clear();
+    released.clear();
+    lifecycle.destroy = [&](K kind, Player& slot) {
+        expect(slot.id == 2 && slot.game == &game && !slot.modifier && !events.expired(),
+               "direct release still owns events after dropping the modifier");
+        released.push_back(kind);
+    };
+    p->Construct(game, 2);
+    events = p->events;
+    expect(created == order && p->events && p->events->owner == p && !game.GetPlayer(2),
+           "direct construction does not publish the slot");
+    p->SetModifierObject(std::make_shared<modifiers::ModifierObject>(12));
+    handle = p->GetModifierObject();
+    p->Destroy();
+    expect(released == order && events.expired() && handle.expired() && !p->game && !p->events &&
+           !f.gameplay.calls && f.gameplay.seed == 31 && !f.map_random.calls && f.map_random.seed == 93,
+           "direct destruction clears the slot without draws");
 }
 
 void test_player_reset() {
