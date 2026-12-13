@@ -1,4 +1,4 @@
-#include "c6/governor_effects.hpp"
+#include "c6/governor_requirements.hpp"
 #include "c6/requirement_system.hpp"
 
 #include <iostream>
@@ -61,10 +61,6 @@ void identity() {
           "expired component");
 }
 
-struct Gate : req::SimpleRequirement {
-    req::State Test() override { return req::NotMet; }
-};
-
 void attachment() {
     Fixture f;
     auto& m = f.manager;
@@ -77,8 +73,22 @@ void attachment() {
     base->owner_limit = 1;
     auto promotion = std::make_shared<mods::SimpleModifierDefinition>();
     promotion->id = "titles";
+    promotion->owner_limit = 1;
+    GovernorSignals signals;
+    m.events.signal = [&](Signal event, const Instance& source, Site* site, Int promotion) {
+        signals.Dispatch(event, source, site, promotion);
+    };
+    GovernorQueries queries{signals,
+        [&](const req::Object& object) -> std::optional<const Site*> {
+            const auto live = m.game_effects->Find(g);
+            if (!live || object != live) return {};
+            return live->GetCity();
+        },
+        [&](Int player) { return player == f.player.id ? &m : nullptr; }};
     mods::RequirementSystem requirements;
-    requirements.leaf_types[1].create = [] { return std::make_shared<Gate>(); };
+    requirements.leaf_types[1].create = [&] {
+        return std::make_shared<CityHasGovernorWithXTitles>(queries, 2 * 256);
+    };
     requirements.set_types[2] = [] { return std::make_shared<req::TestAll>(); };
     requirements.AddRequirementDefinition(std::make_shared<req::Definition>(
         req::Definition{.id="gate",.type=1}));
@@ -93,16 +103,15 @@ void attachment() {
     m.OnGovernorEstablished(g,f.site);
     check(owner->GetOwnedModifiers().size() == 1, "owner stack limit");
     auto gate = requirements.GetRequirement(owner,owner,"gate");
-    check(gate != nullptr, "cached gate");
-    gate->SetState(req::Met,true);
-    check(g.domestic == 4 && effects.system.GetModifiersAffecting(owner).size() == 1, "gate met");
-    gate->SetState(req::NotMet,true);
-    check(!g.domestic, "gate reversed");
-    gate->SetState(req::Met,true);
-    g.SetPromotion(1);
-    m.OnGovernorPromoted(g,1);
-    check(g.per_title == 2 && g.domestic == 4 && owner->GetOwnedModifiers().size() == 2,
-          "live promoted row");
+    check(gate && !gate->IsMet(), "one title below threshold");
+    check(m.PromoteGovernor(0,1) && gate->IsMet(), "promotion rechecks cached condition");
+    check(g.per_title == 2 && g.domestic == 4 && owner->GetOwnedModifiers().size() == 2 &&
+          effects.system.GetModifiersAffecting(owner).size() == 2, "live promoted row");
+    g.SetEstablished(m,false);
+    signals.removed.Emit(f.site);
+    check(!gate->IsMet() && !g.domestic && g.per_title == 2, "only conditional row reversed");
+    g.SetEstablished(m,true);
+    check(gate->IsMet() && g.domestic == 4, "reestablishment restores pressure once");
     m.OnGovernorRemovedFromCity(g,f.site);
     check(!g.domestic && !g.per_title && !effects.Find(g) && effects.system.GetAllModifiers().empty() &&
           owner->GetOwnedModifiers().empty(), "unwind while assigned");

@@ -144,3 +144,9 @@ mismatch, subject and context lookup, title thresholds and subscription
 differences. Evidence comes from `c6-re/docs/linux-governor-base-effects.md`
 and the XP2 instructions at `0x23b1150`, `0x23b1660` and `0x23b1fc0`
 and their test and callback bodies. No native comparison ran.
+
+The [attachment test](../tests/governor_effects.cpp) puts the two-title
+condition on a domestic pressure modifier. The live promotion signal
+activates the modifier through the cached requirement. A simulated removal
+signal reverses it while the independent per-title effect remains attached.
+Reestablishment restores pressure once, and final detachment clears both.
