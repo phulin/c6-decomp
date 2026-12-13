@@ -1,0 +1,39 @@
+rva	implementation	test	status	limits
+0x208ec60	c6::dismissal_commands::Player::HasSuzerain	tests/dismissal_commands.cpp costs	implemented	-
+0x235eee0	c6::dismissal_commands::CityLevyUnitsInTerritory::Initialize	tests/dismissal_commands.cpp city_effect	implemented	Resolved definition and Q8 duration.
+0x235efa0	c6::dismissal_commands::CityLevyUnitsInTerritory::Apply	tests/dismissal_commands.cpp city_effect	implemented	Requires owner initialization with levy flag.
+0x235f280	c6::dismissal_commands::CityLevyUnitsInTerritory::Remove	tests/dismissal_commands.cpp city_effect	implemented	-
+0x235f290	c6::dismissal_commands::CityLevyUnitsInTerritory::SupportsRemove	tests/dismissal_commands.cpp city_effect	implemented	-
+0x24304b0	c6::dismissal_commands::IsLevied	tests/dismissal_commands.cpp deletion	implemented	-
+0x290b990	c6::dismissal_commands::State::IsPlayerAlive	tests/dismissal_commands.cpp manual_return	implemented	Out-of-range IDs return false.
+0x29d3d70	c6::dismissal_commands::State::IsFoundReligion	tests/dismissal_commands.cpp deletion	implemented	Resolved definition flags.
+0x29eb570	c6::dismissal_commands::Player::HasLevyActive	tests/dismissal_commands.cpp costs	implemented	-
+0x2b207a0	c6::dismissal_commands::State::DoTurn	tests/dismissal_commands.cpp activation, sight	implemented	Supplied suzerain and influence inputs. Calls PlayerInfluence::AccrueTurn.
+0x2b20950	c6::dismissal_commands::Player::GetSuzerain	tests/dismissal_commands.cpp costs	implemented	-
+0x2b20c20	c6::dismissal_commands::State::ManageIndividualLevies	tests/dismissal_commands.cpp individual_expiry	implemented	Uses live ownership transfer and delayed death.
+0x2b20ec0	c6::dismissal_commands::State::IncrementLevyTurnCounter	tests/dismissal_commands.cpp counters	implemented	-
+0x2b21d40	c6::dismissal_commands::State::CanLevyMilitary	tests/dismissal_commands.cpp costs	implemented	Supplied war predicate and civilization level.
+0x2b21f60	c6::dismissal_commands::State::GetLevyMilitaryCost	tests/dismissal_commands.cpp costs	implemented	Buyer production costs and purchase percentage supplied.
+0x2b22120	c6::dismissal_commands::Player::GetLevyDiscountPercent	tests/dismissal_commands.cpp costs	implemented	-
+0x2b221d0	c6::dismissal_commands::State::LevyMilitary	tests/dismissal_commands.cpp military	implemented	Requires levy initialization, production and statistics.
+0x2b22430	c6::dismissal_commands::State::ReturnLeviedMilitary	tests/dismissal_commands.cpp counters	implemented	Uses live owner manager and delayed death.
+0x2b22610	c6::dismissal_commands::State::ResetLevyTurnCounter	tests/dismissal_commands.cpp counters	implemented	-
+0x2b22e70	c6::dismissal_commands::Player::GetLevyTurnCounter	tests/dismissal_commands.cpp costs	implemented	-
+0x2b22e80	c6::dismissal_commands::State::GetLevyTurnLimit	tests/dismissal_commands.cpp counters	implemented	Supplied duration and supported game speeds.
+0x2b24290	c6::dismissal_commands::Player::AddLevyDiscountPercent	tests/dismissal_commands.cpp costs	implemented	-
+0x2b242b0	c6::dismissal_commands::Player::RemoveLevyDiscountPercent	tests/dismissal_commands.cpp costs	implemented	-
+0x2c273d0	c6::dismissal_commands::CanBeLevied	tests/dismissal_commands.cpp costs	implemented	-
+0x2d7f990	c6::dismissal_commands::Delete::Register	tests/dismissal_commands.cpp registration	implemented	-
+0x2d7fa10	c6::dismissal_commands::Delete::Create	tests/dismissal_commands.cpp registration	implemented	-
+0x2d7fa50	c6::dismissal_commands::Delete::GetCommandType	tests/dismissal_commands.cpp registration	implemented	-
+0x2d7fa70	c6::dismissal_commands::Delete::Delete	tests/dismissal_commands.cpp registration	implemented	-
+0x2d7fa90	c6::dismissal_commands::Delete::CanStart	tests/dismissal_commands.cpp deletion	implemented	-
+0x2d7fae0	c6::dismissal_commands::Delete::Start	tests/dismissal_commands.cpp deletion	implemented	Optional Great Person log sink.
+0x2d7fc30	c6::dismissal_commands::Delete::MakeRequest	tests/dismissal_commands.cpp registration	implemented	-
+0x2d91500	c6::dismissal_commands::Unlevy::Register	tests/dismissal_commands.cpp registration	implemented	-
+0x2d91580	c6::dismissal_commands::Unlevy::Create	tests/dismissal_commands.cpp registration	implemented	-
+0x2d915c0	c6::dismissal_commands::Unlevy::GetCommandType	tests/dismissal_commands.cpp registration	implemented	-
+0x2d915e0	c6::dismissal_commands::Unlevy::Unlevy	tests/dismissal_commands.cpp registration	implemented	-
+0x2d91600	c6::dismissal_commands::Unlevy::CanStart	tests/dismissal_commands.cpp manual_return	implemented	-
+0x2d916d0	c6::dismissal_commands::Unlevy::Start	tests/dismissal_commands.cpp manual_return	implemented	Uses live ownership transfer and placement.
+0x2d91740	c6::dismissal_commands::Unlevy::MakeRequest	tests/dismissal_commands.cpp registration	implemented	-

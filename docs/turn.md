@@ -337,8 +337,9 @@ completed during city activation can incur maintenance that turn.
 `test_managed_upkeep` checks these transitions with synthetic inputs.
 Culture uses the live sources and optional tourism and policy bindings in
 `culture_turn`. Keep its policy context on the same game turn as the owner.
-Technology notifications, non-accrual influence effects and the
-other omissions documented by the individual components remain open.
+Bind `levies` for [suzerain sight and levy expiry](dismissal_commands.md)
+around influence accrual. Technology notifications and the other omissions
+documented by the individual components remain open.
 
 ## Turn completion delivery
 

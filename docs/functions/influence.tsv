@@ -3,7 +3,6 @@ rva	implementation	test	status	limits
 0x2423e90	c6::influence::PlayerInfluence::ChangeTokensToGive	tests/influence.cpp:Awards	implemented	-
 0x24287f0	c6::influence::PlayerInfluence::SetNotEarningPoints	tests/influence.cpp:Rates	implemented	-
 0x2aab950	c6::influence::GetEnvoyPointsBonusFromAlliances	tests/influence.cpp:Rates	implemented	Resolved ally and points per tributary supplied
-0x2b207a0	c6::influence::PlayerInfluence::AccrueTurn	tests/influence.cpp:Awards	partial	DoTurn accrual and award segment only
 0x2b20960	c6::influence::CanGiveInfluence	tests/influence.cpp:Eligibility	implemented	-
 0x2b20a00	c6::influence::PlayerInfluence::GetPointsPerTurn	tests/influence.cpp:Rates	implemented	Government bonus and alliance inputs supplied
 0x2b20ae0	c6::influence::PlayerInfluence::CheckForTokensEarned	tests/influence.cpp:Awards	implemented	Wrapped zero Q8 divisor raises domain_error

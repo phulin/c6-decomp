@@ -15,6 +15,7 @@
 namespace c6 {
 
 namespace quests { struct PlayerQuests; }
+namespace dismissal_commands { struct State; }
 namespace deals { class Manager; }
 namespace diplomacy { struct PlayerDiplomacy; }
 namespace congress { struct Player; }
@@ -83,6 +84,7 @@ struct PlayerUpkeep {
     PlayerEspionage* espionage = nullptr;
     stats::Stats* stats = nullptr;
     const PowerNetwork* power = nullptr;
+    dismissal_commands::State* levies = nullptr;
 };
 
 } // namespace c6

@@ -75,6 +75,8 @@ struct StartingUnit {
 
     Id barbarian_tribe = -1;
     unit_sight::State vision{};
+    // Optional unit properties 0xa61b2d8c and 0x22d3a66a for individual levies.
+    std::optional<Id> levy_start{}, levy_duration{};
 
     [[nodiscard]] bool IsBarbarian(const Initializer&) const;
     [[nodiscard]] Id GetBarbarianTribeIndex() const;

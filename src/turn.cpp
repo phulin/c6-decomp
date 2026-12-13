@@ -24,6 +24,7 @@
 #include "c6/heroes.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/dismissal_commands.hpp"
 #include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/production.hpp"
@@ -245,7 +246,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     }
                     break;
                 case influence:
-                    u.influence.AccrueTurn(u.influence_context, u.observe_influence);
+                    if (u.levies) u.levies->DoTurn(u.influence, u.influence_context, u.observe_influence);
+                    else u.influence.AccrueTurn(u.influence_context, u.observe_influence);
                     break;
                 case quests:
                     if (u.quests) u.quests->DoTurn();
