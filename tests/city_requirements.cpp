@@ -7,6 +7,9 @@
 #include "c6/plot_yield.hpp"
 #include "c6/power.hpp"
 #include "c6/production.hpp"
+#include "c6/requirements/game_effects_requirements_city_has_any_wonder.hpp"
+#include "c6/requirements/game_effects_requirements_city_has_resource_type_improved.hpp"
+#include "c6/stockpile.hpp"
 
 #include "construction_fixture.hpp"
 
@@ -255,6 +258,124 @@ struct MapFixture : test::ConstructionFixture {
         return {};
     }, nullptr, nullptr, &transfers, &yields};
 };
+
+void any_wonder() {
+    Fixture f;
+    CityBuildings records;
+    records.entries.resize(3);
+    PlayerBuildingProduction player;
+    player.build_buildings = {2, 1, 0};
+    BuildingView view{records, player};
+    f.city.buildings = &view;
+    BuildingDefinition rows[3]{};
+    rows[2].rules.wonder = true;
+    records.entries[0].location = 1;
+    {
+        CityHasAnyWonder wonder;
+        check(!wonder.Initialize(f.params) && wonder.Test() == NotMet, "unbound wonder");
+        wonder.Bind(f.queries, rows);
+        check(wonder.OnInitialize(f.params) && wonder.Initialize(f.params) && !wonder.IsMet(),
+              "ordinary building does not qualify through a replacement");
+        records.entries[2].location = 0;
+        records.entries[2].pillaged = true;
+        wonder.OnBuildingConstructed(f.other, 2);
+        f.signals.building_constructed.Emit(f.second, 2, 0, false);
+        check(!wonder.IsMet() && wonder.Test() == Met, "component mismatch and pillaged wonder");
+        f.signals.building_constructed.Emit(f.city, 0, 7, true);
+        check(wonder.IsMet(), "any building event in subject city");
+        records.entries[2].location = -1;
+        wonder.OnBuildingDestroyed(f.other, 2);
+        f.signals.building_destroyed.Emit(f.second, 2, 0, false);
+        check(wonder.IsMet() && wonder.Test() == NotMet, "destroyed event compares full component");
+        f.signals.building_destroyed.Emit(f.city, 1, 0, false);
+        check(!wonder.IsMet(), "destruction refreshes the live building list");
+        records.entries[2].location = 1;
+        f.params.context = f.subject;
+        f.params.subject.reset();
+        check(wonder.Initialize(f.params) && wonder.Test() == NotMet, "no context fallback for wonders");
+        f.params.subject = f.no_city;
+        check(wonder.Initialize(f.params) && !wonder.IsMet(), "null city");
+    }
+    check(f.signals.building_constructed.Empty() && f.signals.building_destroyed.Empty(),
+          "wonder subscriptions released");
+}
+
+void improved_resource() {
+    MapFixture f;
+    ResourceQueries resources{f.yields};
+    initialization::Player owner, rival;
+    owner.id = 0;
+    rival.id = 1;
+    PlayerView player{owner}, other{rival};
+    auto def = std::make_shared<Definition>();
+    def->arguments = {{"ResourceType", "RESOURCE_IRON"}};
+    f.params.definition = def;
+    f.defs.resources[1].name = "RESOURCE_IRON";
+    f.defs.conditions = {plot_yield::Condition{401, true}};
+    auto& site = f.cities.plots.at(f.p->index);
+    site.owner = 0;
+    site.SetWorkingCity(0, f.view.id);
+    site.purchased = f.second.key();
+    f.plot.resource = 1;
+    f.plot.improvement = 2;
+    {
+        CityHasResourceTypeImproved improved;
+        check(!improved.Initialize(f.params) && improved.Test() == NotMet, "unbound resource");
+        improved.Bind(f.queries, resources);
+        check(improved.OnInitialize(f.params) && improved.Initialize(f.params) && !improved.IsMet(),
+              "hidden resource");
+        f.viewer.unlocked[1] = true;
+        improved.OnPlayerResourcesChanged(&other, 1);
+        resources.resources.Emit(&player, 0, ResourceOwnership::Owned, 3);
+        check(!improved.IsMet() && improved.Test() == Met, "player and resource must match");
+        resources.resources.Emit(&player, 1, ResourceOwnership::Imported, -2);
+        check(improved.IsMet(), "stock event ignores quantity and ownership kind");
+        f.plot.pillaged = true;
+        improved.OnPlotChanged(nullptr);
+        improved.OnImprovementConstructedOrDestroyed(nullptr);
+        f.signals.plot_annexed.Emit(0, &f.view, f.p, {});
+        resources.pillaged.Emit(&f.plot);
+        check(improved.IsMet() && improved.Test() == NotMet, "unrelated purchased plot");
+        site.purchased = f.view.key();
+        f.signals.plot_annexed.Emit(1, nullptr, f.p, f.other.key());
+        check(!improved.IsMet(), "annexation uses current purchases");
+        f.plot.pillaged = false;
+        resources.repaired.Emit(&f.plot);
+        check(improved.IsMet(), "repaired improvement");
+        f.plot.pillaged = true;
+        resources.pillaged.Emit(&f.plot);
+        check(!improved.IsMet(), "pillaged improvement");
+        f.plot.pillaged = false;
+        resources.constructed.Emit(&f.plot);
+        check(improved.IsMet(), "construction");
+        f.plot.improvement = -1;
+        resources.destroyed.Emit(&f.plot);
+        check(!improved.IsMet(), "destruction");
+        f.plot.improvement = 0;
+        improved.OnCityChanged(nullptr);
+        improved.OnCityChanged(&f.second);
+        check(!improved.IsMet(), "other city ignored");
+        f.signals.city_built.Emit(&f.other, true);
+        check(improved.IsMet(), "city construction compares numeric ID alone");
+        site.SetWorkingCity(0, f.second.id);
+        f.signals.city_destroyed.Emit(&f.view);
+        check(!improved.IsMet(), "purchased but no longer working for the subject");
+        site.SetWorkingCity(0, f.view.id);
+        def->arguments.clear();
+        check(improved.Initialize(f.params) && improved.Test() == NotMet, "missing resource resets index");
+        def->arguments = {{"ResourceType", "unknown"}};
+        check(improved.Initialize(f.params) && !improved.IsMet(), "unknown resource still initializes");
+        def->arguments = {{"ResourceType", "RESOURCE_IRON"}};
+        f.params.context = f.subject;
+        f.params.subject.reset();
+        check(improved.Initialize(f.params) && !improved.IsMet(), "no context fallback for resources");
+        f.params.subject = f.no_city;
+        check(improved.Initialize(f.params) && improved.Test() == NotMet, "no live city");
+    }
+    check(resources.resources.Empty() && resources.constructed.Empty() && resources.destroyed.Empty() &&
+          resources.pillaged.Empty() && resources.repaired.Empty() && f.signals.plot_annexed.Empty() &&
+          f.signals.city_built.Empty() && f.signals.city_destroyed.Empty(), "resource subscriptions released");
+}
 
 void purchased_feature() {
     MapFixture f;
@@ -530,6 +651,8 @@ int main() {
         capital_continent();
         national_park();
         purchased_feature();
+        any_wonder();
+        improved_resource();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

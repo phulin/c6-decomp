@@ -123,3 +123,26 @@ field offsets. The [tests](../tests/city_requirements.cpp) exercise
 synthetic state, including live park designation and power changes.
 The caller resolves definition indices and arguments and supplies the
 signal connections. There was no original-engine comparison.
+
+## Wonders and improved resources
+
+Bind both leaves before initialization and keep the query objects alive.
+The subject alone supplies the city. Neither check falls back to the context.
+
+* `CityHasAnyWonder::Bind` takes city queries and building definitions in
+  collection order. The scan uses each raw building index and counts even
+  pillaged wonders. Construction and destruction of any building in the
+  same owner and city component refresh the result.
+* `CityHasResourceTypeImproved::Bind` takes city queries with the transfer
+  world and resource queries with the yield map. A missing or unknown
+  `ResourceType` resolves to −1 and still subscribes. The test counts visible
+  resources on working plots with an unpillaged improvement. Stock changes
+  must match both owner and resource. City creation and destruction compare
+  only the numeric city ID. Annexation and the four improvement signals
+  inspect the current purchased plots, even when the event concerns another
+  resource. Emit improvement changes with a pointer into the live yield map.
+  The shared resource signals omit unused improvement payload fields.
+
+[Direct tests](../tests/city_requirements.cpp) use synthetic state and the
+pinned Linux XP2 listings. Event delivery and definition names are supplied.
+There is no new original-engine comparison.

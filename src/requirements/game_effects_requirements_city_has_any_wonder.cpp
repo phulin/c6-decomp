@@ -13,20 +13,4 @@ GameEffects::Requirements::CityHasAnyWonder::~CityHasAnyWonder() {
 void GameEffects::Requirements::CityHasAnyWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x2375040";
 }
-// XP2 pending 0x2375050
-bool GameEffects::Requirements::CityHasAnyWonder::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x2375050";
-}
-// XP2 pending 0x2375220
-GameEffects::RequirementState GameEffects::Requirements::CityHasAnyWonder::Test() {
-    throw "TODO: reconstruct 0x2375220";
-}
-// XP2 pending 0x23752d0
-void GameEffects::Requirements::CityHasAnyWonder::OnBuildingConstructed(const GameCore::City::Instance * city, const GameCore::BuildingTypes eBuilding) {
-    throw "TODO: reconstruct 0x23752d0";
-}
-// XP2 pending 0x2375350
-void GameEffects::Requirements::CityHasAnyWonder::OnBuildingDestroyed(const GameCore::City::Instance * city, const GameCore::BuildingTypes eBuilding) {
-    throw "TODO: reconstruct 0x2375350";
-}
 #endif // XP2 scaffold

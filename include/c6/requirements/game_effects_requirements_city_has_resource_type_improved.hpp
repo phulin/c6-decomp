@@ -1,6 +1,7 @@
 #pragma once
 
-#include "c6/requirements.hpp"
+#include "c6/city_requirements.hpp"
+#include "c6/resource_requirements.hpp"
 
 namespace c6::requirements {
 
@@ -10,7 +11,19 @@ public:
     CityHasResourceTypeImproved() = default;
     // Linux XP2 RVA 0x23767d0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED"; }
+    ~CityHasResourceTypeImproved() override;
+    void Bind(CityQueries&, ResourceQueries&);
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnPlayerResourcesChanged(const PlayerView*, std::int32_t);
+    void OnCityChanged(const CityView*);
+    void OnPlotChanged(const Map::Plot*);
+    void OnImprovementConstructedOrDestroyed(const plot_yield::Plot*);
 private:
+    const CityView* Subject() const;
+    void Disconnect();
+    const CityQueries* queries_ = nullptr;
+    ResourceQueries* resources_ = nullptr;
     std::int32_t m_ResourceType{};
     Unsubscribe m_OnPlayerResourcesChangedHandle{};
     Unsubscribe m_OnPlotAnnexedHandle{};
@@ -35,18 +48,6 @@ public:
     // XP2 declaration 0x23767e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x23767f0
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);  // virtual slot 22
-    // XP2 declaration 0x2376e50
-    virtual GameEffects::RequirementState Test();  // virtual slot 23
-    // XP2 declaration 0x2376eb0
-    void OnPlayerResourcesChanged(const GameEffects::PlayerReference & a, GameCore::ResourceTypes b);
-    // XP2 declaration 0x2376f20
-    void OnCityChanged(const GameEffects::CityReference & city);
-    // XP2 declaration 0x2376f80
-    void OnPlotChanged(GameCore::Map::Plot::Instance * plot);
-    // XP2 declaration 0x23770a0
-    void OnImprovementConstructedOrDestroyed(const GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes improvement);
     GameCore::ResourceTypes m_ResourceType;  // offset 0x88
     GameCore::Message::Handle m_OnPlayerResourcesChangedHandle;  // offset 0x90
     GameCore::Message::Handle m_OnPlotAnnexedHandle;  // offset 0xa0

@@ -1,5 +1,9 @@
 rva	implementation	test	status	limits
 0x1fe24b0	c6::DistrictWork::IsComplete	tests/city_requirements.cpp districts	implemented	-
+0x2375050	c6::requirements::CityHasAnyWonder::OnInitialize	tests/city_requirements.cpp any_wonder	implemented	Supply city signals and ordered building definitions.
+0x2375220	c6::requirements::CityHasAnyWonder::Test	tests/city_requirements.cpp any_wonder	implemented	Supply city signals and ordered building definitions.
+0x23752d0	c6::requirements::CityHasAnyWonder::OnBuildingConstructed	tests/city_requirements.cpp any_wonder	implemented	Supply city signals and ordered building definitions.
+0x2375350	c6::requirements::CityHasAnyWonder::OnBuildingDestroyed	tests/city_requirements.cpp any_wonder	implemented	Supply city signals and ordered building definitions.
 0x23753f0	c6::requirements::CityHasBuilding::OnInitialize	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23756f0	c6::requirements::CityHasBuilding::Test	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x2375790	c6::requirements::CityHasBuilding::OnBuildingChanged	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
@@ -11,6 +15,12 @@ rva	implementation	test	status	limits
 0x23765b0	c6::requirements::CityHasNationalPark::OnInitialize	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
 0x23766e0	c6::requirements::CityHasNationalPark::Test	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
 0x2376730	c6::requirements::CityHasNationalPark::OnNationalParkBuilt	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
+0x23767f0	c6::requirements::CityHasResourceTypeImproved::OnInitialize	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x2376e50	c6::requirements::CityHasResourceTypeImproved::Test	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x2376eb0	c6::requirements::CityHasResourceTypeImproved::OnPlayerResourcesChanged	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x2376f20	c6::requirements::CityHasResourceTypeImproved::OnCityChanged	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x2376f80	c6::requirements::CityHasResourceTypeImproved::OnPlotChanged	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x23770a0	c6::requirements::CityHasResourceTypeImproved::OnImprovementConstructedOrDestroyed	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
 0x2377290	c6::requirements::CityIsOwnerCapitalContinent::OnInitialize	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
 0x23773e0	c6::requirements::CityIsOwnerCapitalContinent::Test	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
 0x2377490	c6::requirements::CityIsOwnerCapitalContinent::OnCapitalChanged	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
@@ -45,6 +55,8 @@ rva	implementation	test	status	limits
 0x23f2120	c6::requirements::CityIsPowered::OnInitialize	tests/city_requirements.cpp powered	implemented	Live power, production and building context. Forward city power changes.
 0x23f2250	c6::requirements::CityIsPowered::Test	tests/city_requirements.cpp powered	implemented	Live power, production and building context. Forward city power changes.
 0x23f22a0	c6::requirements::CityIsPowered::OnCityPowerChanged	tests/city_requirements.cpp powered	implemented	Live power, production and building context. Forward city power changes.
+0x23fda00	c6::requirements::CityHasAnyWonder::OnInitialize construction callback	tests/city_requirements.cpp any_wonder	implemented	Supply city signals and ordered building definitions.
+0x23fdae0	c6::requirements::CityHasAnyWonder::OnInitialize destruction callback	tests/city_requirements.cpp any_wonder	implemented	Supply city signals and ordered building definitions.
 0x23fdbc0	c6::requirements::CityHasBuilding::OnInitialize construction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23fdca0	c6::requirements::CityHasBuilding::OnInitialize destruction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23fdd80	c6::requirements::CityHasBuilding::OnInitialize pillage callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
@@ -54,6 +66,13 @@ rva	implementation	test	status	limits
 0x23fe2e0	c6::requirements::CityHasFeature::OnInitialize construction callback	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
 0x23fe3c0	c6::requirements::CityHasFeature::OnInitialize destruction callback	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
 0x23fe4d0	c6::requirements::CityHasNationalPark::OnInitialize callback	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
+0x23fe5d0	c6::requirements::CityHasResourceTypeImproved::OnInitialize stock callback	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x23fe6d0	c6::requirements::CityHasResourceTypeImproved::OnInitialize annexation callback	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x23fe7b0	c6::requirements::CityHasResourceTypeImproved::OnInitialize city construction callback	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x23fe890	c6::requirements::CityHasResourceTypeImproved::OnInitialize city destruction callback	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x23fe970	c6::requirements::CityHasResourceTypeImproved::OnInitialize improvement construction callback	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x23fea50	c6::requirements::CityHasResourceTypeImproved::OnInitialize improvement destruction callback	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
+0x23feb30	c6::requirements::CityHasResourceTypeImproved::OnInitialize pillage and repair callback	tests/city_requirements.cpp improved_resource	implemented	Supply resource names, city records and signals. Improvement events use live yield plot pointers and omit unused fields.
 0x23fec10	c6::requirements::CityIsOwnerCapitalContinent::OnInitialize callback	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
 0x240f410	c6::requirements::CityHasDistrict::OnInitialize construction callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Reads live deletion flags and optional capture state.
 0x240f560	c6::requirements::CityHasDistrict::OnInitialize change callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Reads live deletion flags and optional capture state.

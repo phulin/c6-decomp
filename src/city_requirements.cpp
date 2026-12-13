@@ -3,8 +3,11 @@
 #include "c6/city_yield.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/improvement_capture.hpp"
+#include "c6/modifier_arguments.hpp"
 #include "c6/power.hpp"
 #include "c6/production.hpp"
+#include "c6/requirements/game_effects_requirements_city_has_any_wonder.hpp"
+#include "c6/requirements/game_effects_requirements_city_has_resource_type_improved.hpp"
 #include "c6/teleport_operations.hpp"
 
 namespace c6::requirements {
@@ -45,6 +48,171 @@ bool BuildingView::HasGovernmentTierBuilding(std::uint32_t tier) const {
             return true;
     }
     return false;
+}
+
+const CityView* CityHasAnyWonder::Subject() const {
+    return queries_ ? queries_->city(GetSubject()).value_or(nullptr) : nullptr;
+}
+
+void CityHasAnyWonder::Disconnect() {
+    if (auto stop = std::exchange(m_OnBuildingDestroyedHandle, {})) stop();
+    if (auto stop = std::exchange(m_OnBuildingConstructedHandle, {})) stop();
+}
+
+CityHasAnyWonder::~CityHasAnyWonder() { Disconnect(); }
+
+void CityHasAnyWonder::Bind(CityQueries& queries, std::span<const BuildingDefinition> buildings) {
+    Disconnect();
+    queries_ = &queries;
+    buildings_ = buildings;
+}
+
+// Linux XP2 RVA 0x2375050
+bool CityHasAnyWonder::OnInitialize(const Parameters&) {
+    if (!queries_) return false;
+    Disconnect();
+    m_OnBuildingConstructedHandle = queries_->signals.building_constructed.Subscribe(
+        // Linux XP2 RVA 0x23fda00
+        [this](const CityView& city, std::int32_t type, std::int32_t, bool) {
+            OnBuildingConstructed(city, type);
+        });
+    m_OnBuildingDestroyedHandle = queries_->signals.building_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fdae0
+        [this](const CityView& city, std::int32_t type, std::int32_t, bool) {
+            OnBuildingDestroyed(city, type);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2375220
+State CityHasAnyWonder::Test() {
+    const auto* city = Subject();
+    if (!city || !city->buildings) return NotMet;
+    for (std::int32_t i = 0; i < std::ssize(buildings_); ++i) {
+        if (city->buildings->buildings.HasBuilding(i) && buildings_[i].rules.wonder) return Met;
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23752d0
+void CityHasAnyWonder::OnBuildingConstructed(const CityView& city, std::int32_t) {
+    const auto* subject = Subject();
+    if (subject && subject->key() == city.key()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2375350
+void CityHasAnyWonder::OnBuildingDestroyed(const CityView& city, std::int32_t) {
+    const auto* subject = Subject();
+    if (subject && subject->key() == city.key()) Invalidate();
+}
+
+const CityView* CityHasResourceTypeImproved::Subject() const {
+    return queries_ ? queries_->city(GetSubject()).value_or(nullptr) : nullptr;
+}
+
+void CityHasResourceTypeImproved::Disconnect() {
+    for (auto* handle : {&m_ImprovementRepairedEventHandle, &m_ImprovementPillagedEventHandle,
+                         &m_ImprovementDestroyedEventHandle, &m_ImprovementConstructedEventHandle,
+                         &m_OnCityDestroyedHandle, &m_OnCityBuiltHandle, &m_OnPlotAnnexedHandle,
+                         &m_OnPlayerResourcesChangedHandle}) {
+        if (auto stop = std::exchange(*handle, {})) stop();
+    }
+}
+
+CityHasResourceTypeImproved::~CityHasResourceTypeImproved() { Disconnect(); }
+
+void CityHasResourceTypeImproved::Bind(CityQueries& queries, ResourceQueries& resources) {
+    Disconnect();
+    queries_ = &queries;
+    resources_ = &resources;
+}
+
+// Linux XP2 RVA 0x23767f0
+bool CityHasResourceTypeImproved::OnInitialize(const Parameters& p) {
+    if (!queries_ || !resources_) return false;
+    Disconnect();
+    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    std::string type;
+    m_ResourceType = -1;
+    if (args.TryGetValue("ResourceType", type)) {
+        const auto& rows = resources_->plots.defs.resources;
+        for (std::int32_t i = 0; i < std::ssize(rows); ++i) {
+            if (rows[i].name == type) {
+                m_ResourceType = i;
+                break;
+            }
+        }
+    }
+    m_OnPlayerResourcesChangedHandle = resources_->resources.Subscribe(
+        // Linux XP2 RVA 0x23fe5d0
+        [this](const PlayerView* player, std::int32_t resource, ResourceOwnership, std::int32_t) {
+            OnPlayerResourcesChanged(player, resource);
+        });
+    auto& signals = queries_->signals;
+    m_OnPlotAnnexedHandle = signals.plot_annexed.Subscribe(
+        // Linux XP2 RVA 0x23fe6d0
+        [this](std::int32_t, const CityView*, const Map::Plot* plot, WorkerCityID) { OnPlotChanged(plot); });
+    m_OnCityBuiltHandle = signals.city_built.Subscribe(
+        // Linux XP2 RVA 0x23fe7b0
+        [this](const CityView* city, bool) { OnCityChanged(city); });
+    m_OnCityDestroyedHandle = signals.city_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fe890
+        [this](const CityView* city) { OnCityChanged(city); });
+    m_ImprovementConstructedEventHandle = resources_->constructed.Subscribe(
+        // Linux XP2 RVA 0x23fe970
+        [this](const plot_yield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); });
+    m_ImprovementDestroyedEventHandle = resources_->destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fea50
+        [this](const plot_yield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); });
+    // Linux XP2 RVA 0x23feb30
+    auto changed = [this](const plot_yield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); };
+    m_ImprovementPillagedEventHandle = resources_->pillaged.Subscribe(changed);
+    m_ImprovementRepairedEventHandle = resources_->repaired.Subscribe(changed);
+    return true;
+}
+
+// Linux XP2 RVA 0x2376e50
+State CityHasResourceTypeImproved::Test() {
+    const auto* city = Subject();
+    if (!city || !queries_->world) return NotMet;
+    const auto* record = queries_->world->Find(city->key());
+    if (!record) return NotMet;
+    GrowthPlots area{*record, resources_->plots, queries_->world->cities.plots};
+    return area.CountLocalResourceTypes(m_ResourceType, true) > 0 ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x2376eb0
+void CityHasResourceTypeImproved::OnPlayerResourcesChanged(const PlayerView* player, std::int32_t type) {
+    const auto* city = Subject();
+    if (city && player && city->identity.owner == player->player.id && m_ResourceType == type) Invalidate();
+}
+
+// Linux XP2 RVA 0x2376f20
+void CityHasResourceTypeImproved::OnCityChanged(const CityView* changed) {
+    const auto* city = Subject();
+    if (city && changed && city->id == changed->id) Invalidate();
+}
+
+// Linux XP2 RVA 0x2376f80
+void CityHasResourceTypeImproved::OnPlotChanged(const Map::Plot* plot) {
+    const auto* city = Subject();
+    if (!plot || !city || !queries_->world) return;
+    std::vector<std::int32_t> purchased;
+    queries_->world->GetPurchasedPlots(city->key(), purchased);
+    for (auto index : purchased) {
+        if (index == plot->GetIndex(resources_->plots.map)) Invalidate();
+    }
+}
+
+// Linux XP2 RVA 0x23770a0
+void CityHasResourceTypeImproved::OnImprovementConstructedOrDestroyed(const plot_yield::Plot* plot) {
+    const auto* city = Subject();
+    if (!plot || !city || !queries_->world) return;
+    std::vector<std::int32_t> purchased;
+    queries_->world->GetPurchasedPlots(city->key(), purchased);
+    for (auto index : purchased) {
+        if (&resources_->plots.plots.at(index) == plot) Invalidate();
+    }
 }
 
 // Linux XP2 RVA 0x23753f0
