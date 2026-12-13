@@ -82,3 +82,27 @@ construction. Its events use the subject city owner and the wonder
 definition table. Emit these signals while referenced objects are alive.
 Tests use synthetic districts, a live combat view, city buildings and
 shared plot state.
+
+## Unit and owner plot requirements
+
+The [unit plot records](functions/plot_unit_requirements.tsv) use the same
+factory. Bind the context and subject interfaces separately. Supply signed
+Q8 distance arguments through the range fields, with a default of one.
+The owner pair retains the full integer distances. When both locations
+are fixed, distance by itself gives a permanent result. In-range war
+checks remain mutable and use the live diplomatic pair. Unit movements,
+war and peace refresh different participants.
+
+The unit-city any-district requirement tests the context location but
+filters changes using the subject unit and its location. The same-owner
+variant checks the entire owning city. It passes the functioning argument
+as the completion flag to the city lookup. A completed, pillaged entry
+can therefore pass that test. Friendly territory uses the context unit
+and the movement territory rules, including suzerains and alliances.
+
+The embarked requirement at `0x23c8ef0` checks a signed byte count and
+then passes layer `-1` to the unit container. At `0x2a4e6c0` that ID
+returns the empty vector. The tests preserve the observed call even
+when layer zero has an embarked unit. This path needs a live comparison
+to establish whether a nonempty fallback is possible. The tests use
+synthetic rosters, city state, diplomacy and movement events.

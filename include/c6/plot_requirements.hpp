@@ -8,10 +8,13 @@ namespace c6 { struct TagRepository; struct DistrictWork; }
 namespace c6::found_city { struct PlotYieldObject; }
 namespace c6::modifiers { class RequirementSystem; }
 namespace c6::terrain { struct Builder; }
+namespace c6::initialization { struct StartingUnit; }
+namespace c6::unit_upgrade { struct Territory; }
 
 namespace c6::requirements {
 
 struct DistrictRules;
+struct RelationQueries;
 
 struct PlotArguments {
     std::int32_t min_range_q8 = 256, max_range_q8 = 256;
@@ -50,6 +53,17 @@ struct PlotConditions {
     Signal<Int, Int> building_constructed{}, building_destroyed{}, building_pillage{}; // City owner, type.
     Signal<const DistrictWork&> district_constructed{}, district_destroyed{}, district_pillaged{}, district_repaired{};
 
+    using Unit = initialization::StartingUnit;
+    std::function<const Unit*(const Object&)> unit{};
+    const unit_upgrade::Territory* territory = nullptr;
+    RelationQueries* relations = nullptr;
+    Signal<const Unit&, PlotCoord, PlotCoord> unit_moved{};
+
+    bool HasPlot(const Object&) const;
+    PlotCoord Location(const Object&) const;
+    bool Fixed(const Object&) const;
+    bool SameUnit(const Object&, const Unit&) const;
+    bool RegisterUnitPlot(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name);
     bool SubjectAt(const Object&, const Plot*) const;
     bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name);
 };

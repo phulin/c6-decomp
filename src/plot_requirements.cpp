@@ -1058,7 +1058,7 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<PlotDistrictTypeMatches>(*this); };
     else if (name == PlotHasAnyDistrict::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotHasAnyDistrict>(*this); };
-    else return false;
+    else return RegisterUnitPlot(system, type, name);
     system.leaf_types[type] = std::move(factory);
     return true;
 }

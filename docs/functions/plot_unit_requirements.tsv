@@ -1,0 +1,38 @@
+rva	implementation	test	status	limits
+0x238bdd0	c6::requirements::PlotAdjacentToOwner::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x238bdf0	c6::requirements::PlotAdjacentToOwner::OnInitialize	tests/plot_unit_requirements.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238c1d0	c6::requirements::PlotAdjacentToOwner::Test	tests/plot_unit_requirements.cpp distance	implemented	-
+0x23c4ae0	c6::requirements::PlotAdjacentFriendlyTerritory::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x23c4b00	c6::requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize	tests/plot_unit_requirements.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c4bb0	c6::requirements::PlotAdjacentFriendlyTerritory::OnPlotAnnexed	tests/plot_unit_requirements.cpp territory	implemented	-
+0x23c4bc0	c6::requirements::PlotAdjacentFriendlyTerritory::TestAdjacentPlot	tests/plot_unit_requirements.cpp territory	implemented	Bind territory alliances and suzerain lookup.
+0x23c4f80	c6::requirements::PlotAdjacentToOwnerAtWar::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x23c4fa0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize	tests/plot_unit_requirements.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c53a0	c6::requirements::PlotAdjacentToOwnerAtWar::Test	tests/plot_unit_requirements.cpp war_distance	implemented	-
+0x23c54e0	c6::requirements::PlotAdjacentToOwnerAtWar::OnUnitMoved	tests/plot_unit_requirements.cpp war_distance	implemented	-
+0x23c5590	c6::requirements::PlotAdjacentToOwnerAtWar::OnWarDeclared	tests/plot_unit_requirements.cpp war_distance	implemented	-
+0x23c5600	c6::requirements::PlotAdjacentToOwnerAtWar::OnPeaceDeclared	tests/plot_unit_requirements.cpp war_distance	implemented	-
+0x23c8150	c6::requirements::PlotUnitCityHasAnyDistrict::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x23c81c0	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c85d0	c6::requirements::PlotUnitCityHasAnyDistrict::Test	tests/plot_unit_requirements.cpp unit_districts	implemented	-
+0x23c8680	c6::requirements::PlotUnitCityHasAnyDistrict::OnUnitMoved	tests/plot_unit_requirements.cpp unit_districts	implemented	-
+0x23c86f0	c6::requirements::PlotUnitCityHasAnyDistrict::OnDistrictUpdated	tests/plot_unit_requirements.cpp unit_districts	implemented	-
+0x23c8750	c6::requirements::PlotUnitCityHasDistrictSameOwner::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x23c8850	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c8c40	c6::requirements::PlotUnitCityHasDistrictSameOwner::TestPlot	tests/plot_unit_requirements.cpp unit_districts	implemented	-
+0x23c8d10	c6::requirements::PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated	tests/plot_unit_requirements.cpp unit_districts	implemented	-
+0x23c8da0	c6::requirements::PlotUnitEmbarked::GetTypeName	tests/plot_unit_requirements.cpp registration	implemented	-
+0x23c8dc0	c6::requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize	tests/plot_unit_requirements.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c8ef0	c6::requirements::PlotUnitEmbarked::TestPlot	tests/plot_unit_requirements.cpp embarked	implemented	Ordinary layer -1 resolves the empty vector. Tests cover layer zero and signed plot counts.
+0x23c8fd0	c6::requirements::PlotUnitEmbarked::OnUnitMoved	tests/plot_unit_requirements.cpp embarked	implemented	-
+0x2405e60	c6::requirements::PlotAdjacentToOwner::OnInitialize lambda moved	tests/plot_unit_requirements.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2417150	c6::requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize lambda annexed	tests/plot_unit_requirements.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24173f0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda moved	tests/plot_unit_requirements.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24174d0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda war	tests/plot_unit_requirements.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24175b0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda peace	tests/plot_unit_requirements.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418bb0	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda moved	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418c90	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda constructed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418d70	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda changed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418e50	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda constructed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418f30	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda changed	tests/plot_unit_requirements.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2419010	c6::requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize lambda moved	tests/plot_unit_requirements.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
