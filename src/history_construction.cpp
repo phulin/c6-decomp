@@ -70,10 +70,10 @@ void NationalParkCreatedDispatcher::OnSignal(Id player, PlotCoord plot) const {
     HandleMoment(moment);
 }
 
-// Partial. Only the four space milestones are in scope.
 // Linux XP2 RVA 0x29e69a0
 bool ProjectCompletedMomentDispatcher::Initialize() {
-    constexpr const char* names[] = {"PROJECT_LAUNCH_EARTH_SATELLITE", "PROJECT_LAUNCH_MOON_LANDING",
+    constexpr const char* names[] = {"PROJECT_MANHATTAN_PROJECT", "PROJECT_OPERATION_IVY",
+                                    "PROJECT_LAUNCH_EARTH_SATELLITE", "PROJECT_LAUNCH_MOON_LANDING",
                                     "PROJECT_LAUNCH_MARS_BASE", "PROJECT_LAUNCH_EXOPLANET_EXPEDITION"};
     const ProjectDefinitions definitions(manager.eras.people.projects);
     for (std::size_t i = 0; i < projects.size(); ++i) projects[i] = definitions.FindIndex(names[i]);
@@ -86,7 +86,6 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
     return true;
 }
 
-// Partial. The two non-space project branches are excluded.
 // Linux XP2 RVA 0x29ead00
 void ProjectCompletedMomentDispatcher::OnProjectCompleted(const found_city::Record* city, Id project) const {
     const auto it = std::ranges::find(projects, project);
@@ -104,9 +103,9 @@ void ProjectCompletedMomentDispatcher::OnProjectCompleted(const found_city::Reco
     }
     if (!first_for_owner) return;
     constexpr Hash world[] = {0x29ef36a2, 0x8df27a48, 0xa1c27ccd, 0xd539c8d1};
-    constexpr Hash personal[] = {0x1f577b4e, 0x5a3fd253, 0x8787dc28, 0x709d62a2};
+    constexpr Hash personal[] = {0x92c7dd38, 0x7bd92320, 0x1f577b4e, 0x5a3fd253, 0x8787dc28, 0x709d62a2};
     const auto index = it - projects.begin();
-    Moment moment(first_in_world ? world[index] : personal[index], owner, PlotCoord::Default());
+    Moment moment(first_in_world && index >= 2 ? world[index - 2] : personal[index], owner, PlotCoord::Default());
     moment.SetExtraData(0x6305dd79, project);
     HandleMoment(moment);
 }

@@ -35,7 +35,7 @@ public:
 };
 
 struct ProjectCompletedMomentDispatcher : Dispatcher {
-    std::array<Id, 4> projects{};
+    std::array<Id, 6> projects{};
     bool Initialize();
     void OnProjectCompleted(const found_city::Record*, Id project) const;
 

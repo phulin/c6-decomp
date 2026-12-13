@@ -186,23 +186,25 @@ void projects() {
     for (int i = 0; i < 4; ++i) f.define({world[i], personal[i]});
     ProjectCompletedMomentDispatcher dispatch{{f.history}};
     check(dispatch.Initialize() && f.signals.project_completed.Empty(), "no project definitions");
-    ProjectDefinition defs[5]{};
+    ProjectDefinition defs[7]{};
     defs[0].type = "PROJECT_LAUNCH_EARTH_SATELLITE";
     defs[0].hash = 777;
     defs[1].type = "PROJECT_LAUNCH_EARTH_SATELLITE";
     defs[1].present = false;
     f.people.projects = defs;
     check(dispatch.Initialize() && f.signals.project_completed.Empty() &&
-          dispatch.projects == std::array{-1, -1, -1, -1}, "missing and mismatched project hashes");
+          dispatch.projects == std::array{-1, -1, -1, -1, -1, -1}, "missing and mismatched project hashes");
     defs[1].present = true;
     defs[2].type = "PROJECT_LAUNCH_MOON_LANDING";
     defs[3].hash = init::MakeHash("PROJECT_LAUNCH_MARS_BASE");
     defs[4].type = "PROJECT_LAUNCH_EXOPLANET_EXPEDITION";
+    defs[5].type = "PROJECT_MANHATTAN_PROJECT";
+    defs[6].type = "PROJECT_OPERATION_IVY";
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.project_completed.Empty(), "detached project initialization");
     f.game.game_attached = true;
     check(dispatch.Initialize() && !f.signals.project_completed.Empty() &&
-          dispatch.projects == std::array{1, 2, 3, 4}, "space project indices");
+          dispatch.projects == std::array{5, 6, 1, 2, 3, 4}, "all six project indices");
     city_transfer::World transfers{f.cities};
     city_transfer::Player first{transfers, 0}, second{transfers, 1};
     city_transfer::Roster owner{first}, other{second};
@@ -210,8 +212,8 @@ void projects() {
     stats::Stats current{owner.grants.treasury, a}, previous{other.grants.treasury, b};
     owner.grants.statistics = &current;
     other.grants.statistics = &previous;
-    current.projects.counts.resize(5);
-    previous.projects.counts.resize(5);
+    current.projects.counts.resize(7);
+    previous.projects.counts.resize(7);
     f.processor.players[1].alive = false;
     f.game.InitializeLists();
     f.city.districts.world = &f.cities;
@@ -220,7 +222,7 @@ void projects() {
     dispatch.OnProjectCompleted(&f.city, 1);
     dispatch.OnProjectCompleted(nullptr, 2);
     dispatch.OnProjectCompleted(&f.city, -1);
-    check(!f.queue.PostCreateProject(-1) && !f.queue.PostCreateProject(5) &&
+    check(!f.queue.PostCreateProject(-1) && !f.queue.PostCreateProject(7) &&
           f.queue.PostCreateProject(0) && f.list.empty(), "zero completions and unknown projects");
     std::string order;
     work.player_signal = [&](Id) { order += 'P'; };
@@ -259,10 +261,25 @@ void projects() {
         check(f.list.size() == std::size_t(i) && f.list.back().type == personal[i - 1] &&
               f.list.back().actor == 0, "previously alive rival has completed this project");
     }
+    constexpr Hash additional[] = {0x92c7dd38, 0x7bd92320};
+    f.define({additional[0], additional[1]});
+    for (Id rival : {0, 1}) {
+        f.history.Reset();
+        for (Id i : {5, 6}) {
+            current.projects.counts[i] = 0;
+            previous.projects.counts[i] = rival;
+            check(f.queue.PostCreateProject(i) && f.list.size() == std::size_t(i - 4) &&
+                  f.list.back().type == additional[i - 5] && f.list.back().GetExtraData(0x6305dd79) == i,
+                  "first personal project completion regardless of rival order");
+            check(f.queue.PostCreateProject(i) && f.list.size() == std::size_t(i - 4),
+                  "personal project history ignores repeat completions");
+        }
+    }
+    f.history.Reset();
     f.game.players[0].ever_alive = false;
     f.game.InitializeLists();
     dispatch.OnProjectCompleted(&f.city, 2);
-    check(f.list.size() == 4, "actor absent from ever-alive order");
+    check(f.list.empty(), "actor absent from ever-alive order");
     f.history.UnsubscribeFromSignals();
     check(f.signals.project_completed.Empty(), "disconnect project");
     f.verify_rng();
