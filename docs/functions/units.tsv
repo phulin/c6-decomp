@@ -301,7 +301,7 @@ rva	implementation	test	status	limits
 0x2da24f0	c6::skip_turn::Manager::CalculateTimer	tests/skip_turn.cpp Timers	implemented	-
 0x2da25a0	c6::skip_turn::Manager::UpdateTimer	tests/skip_turn.cpp Timers	implemented	-
 0x2da25e0	c6::skip_turn::Manager::InsertAtEnd	tests/skip_turn.cpp QueueEdits	implemented	-
-0x2da2680	c6::skip_turn::Manager::DeleteNode	tests/skip_turn.cpp QueueEdits	implemented	The caller identifies an owned node by queue index.
+0x2da2680	c6::skip_turn::Manager::DeleteNode	tests/skip_turn.cpp QueueEdits	implemented	Match the original slot even after a handler shifts or empties the queue.
 0x2da2710	c6::skip_turn::Manager::Clear	tests/skip_turn.cpp QueueEdits	implemented	-
 0x2da2790	c6::skip_turn::Manager::Activate	tests/skip_turn.cpp ActivationLoop	implemented	Resolved front handlers and signed push turn. Failure logging omitted.
 0x2da29c0	c6::skip_turn::Manager::Deactivate	tests/skip_turn.cpp StateChanges	implemented	-

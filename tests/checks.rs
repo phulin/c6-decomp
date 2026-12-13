@@ -47,6 +47,7 @@ cpp_checks!(clan_entry);
 cpp_checks!(clan_actions);
 cpp_checks!(ai_cities);
 cpp_checks!(espionage);
+cpp_checks!(spy_operations);
 cpp_checks!(requirements);
 cpp_checks!(relations);
 cpp_checks!(monopolies);

@@ -13,6 +13,8 @@
 
 namespace c6 {
 
+namespace spy_operations { struct Types; }
+
 struct AIControl;
 struct TurnUnit;
 namespace combat { struct MeleeUnit; }
@@ -116,6 +118,14 @@ struct SpyDecisionUnit {
     std::int32_t plot_owner;
 };
 
+struct MissionHistoryRecord {
+    std::int32_t name, operation;
+    std::uint32_t city;
+    std::int32_t target, plot, turn, result, escape_result, level, extra;
+    MissionHistoryRecord();
+    bool operator==(const MissionHistoryRecord&) const = default;
+};
+
 struct PlayerEspionage {
     static constexpr std::uint32_t escape_route = 0x23d49db5, dragnet_priority = 0x652183a2,
                                    mission_aborted = 0xc50ce99b;
@@ -133,6 +143,16 @@ struct PlayerEspionage {
     std::function<void(SpyUnit&, std::uint32_t event, std::uint32_t subtype)> report{};
     // Requests before subclass creation, phase, expiry and duplicate checks.
     std::function<void(std::int32_t, const Notification&)> notify{};
+
+    std::vector<MissionHistoryRecord> history{};
+    // Event type, subtype, owner and index into history.
+    std::function<void(std::uint32_t, std::uint32_t, std::int32_t, std::int32_t)> report_mission{};
+    [[nodiscard]] const std::vector<MissionHistoryRecord>& GetMissionHistories() const;
+    void AddSpyMission(const spy_operations::Types&, std::int32_t turn, std::int32_t name,
+                       std::uint32_t operation, WorkerCityID, std::int32_t plot,
+                       std::int32_t result, std::int32_t level, std::int32_t extra);
+    void UpdateWithEscapeResult(std::int32_t name, std::int32_t operation, WorkerCityID,
+                                std::int32_t result, std::int32_t level);
 
     void DoTurn(std::int32_t turn);
     void TurnStartExpireSources(std::int32_t turn);

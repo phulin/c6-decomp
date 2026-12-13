@@ -1072,13 +1072,14 @@ void Manager::Deactivate() {
 // Linux XP2 RVA 0x2da2680
 void Manager::DeleteNode(std::size_t index) {
     auto& queue = operations.queue;
-    if (index >= queue.size()) {
+    // A handler can shift or empty the queue before returning false. XP2
+    // removes by slot address, which no longer matches anything when empty.
+    if (index < queue.size()) {
+        if (index == 0) Deactivate();
+        queue.erase(queue.begin() + index);
+    } else if (index != 0) {
         throw std::out_of_range("expected a queued operation");
     }
-    if (index == 0) {
-        Deactivate();
-    }
-    queue.erase(queue.begin() + index);
     if (queue.empty() && cache) {
         cache->ClearPathCache();
     }

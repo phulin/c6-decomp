@@ -309,6 +309,24 @@ void QueueEdits() {
     m.Clear();
     m.PopFront();
     Check(f.events.empty() && f.cache.path.size() == 1, "empty pop and clear");
+    struct Shift : BaseHandler {
+        Shift() : BaseHandler(0x10000) {}
+        bool Deactivate(Manager& manager, const Node&) const override {
+            auto& queue = manager.GetQueue();
+            queue.erase(queue.begin());
+            return false;
+        }
+    } shift;
+    Fixture shifted;
+    shifted.ctx.handlers[31] = &shift;
+    shifted.ops.queue = {{Operation{31}}, {shifted.skip}, {shifted.move}};
+    shifted.manager.PopFront();
+    Check(shifted.ops.queue == std::vector<Node>{{shifted.move}} && !shifted.cache.path.empty(),
+          "the shifted node occupies the same slot and is also removed");
+    shifted.ops.queue.front().runtime_id = 31;
+    shifted.manager.PopFront();
+    Check(shifted.ops.queue.empty() && shifted.cache.path.empty() &&
+          shifted.events == std::vector<Event>{{Type::emptied}}, "already empty after deactivation");
     Check(m.InsertAtEnd({f.move}, false) == Result::queued &&
           m.InsertAtEnd({f.skip}, true) == Result::queued && !f.script_calls,
           "only activate on request for the first node");
