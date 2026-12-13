@@ -9,7 +9,7 @@ namespace c6::player_effects { struct Bonuses; }
 
 namespace c6::initialization {
 
-// Each external call must consume or produce one complete native substream.
+// Each component callback handles one native substream or a legacy initialization call.
 // The excluded component at 0x2b4f16b remains entirely host-owned.
 enum class PlayerPart {
     congress, cities, diplomacy, districts, names, culture, espionage, religion,
@@ -17,7 +17,9 @@ enum class PlayerPart {
     quests, excluded_component, improvements, governors, cultural_identity, heroes,
     control, influence_map, planning, city_manager, culture_ai, diplomatic, economic,
     governors_ai, grand_strategic, homeland, military, research, tactical, targets,
-    behavior_trees, properties
+    behavior_trees, properties,
+    // Legacy host calls. Only legacy_flavors has a serialized payload.
+    reset_espionage, update_influence_map, legacy_flavors, initialize_city_manager
 };
 
 struct TreasuryStream;
@@ -102,6 +104,23 @@ struct PlayerStream {
     std::istream& ReadChop(std::istream&, Player::Chop&) const;
     std::ostream& WritePillage(std::ostream&, const Player::Pillage&) const;
     std::istream& ReadPillage(std::istream&, Player::Pillage&) const;
+
+    static player_effects::Bonuses& AssignBonuses(player_effects::Bonuses&, const player_effects::Bonuses&);
+    static std::istream& ReadVersionedBonuses(std::istream&, player_effects::Bonuses&, Id, Id,
+                                              const player_effects::Bonuses&);
+    static std::istream& ReadVersionedEspionage(std::istream&, const PlayerSpyStream&, Id, Id,
+                                                const PlayerSpyStream&);
+    using Values = std::vector<Id>;
+    static std::istream& ReadVisibility(std::istream&, Values&, Id, Id, const Values&);
+    std::istream& ReadPromotionClasses(std::istream&, Values&, Id, Id, const Values&) const;
+    std::istream& ReadNavalDistricts(std::istream&, Values&, Id, Id, const Values&) const;
+    std::istream& ReadProjects(std::istream&, Values&, Id, Id, const Values&) const;
+    std::istream& ReadChops(std::istream&, std::vector<Player::Chop>&, Id, Id,
+                            const std::vector<Player::Chop>&) const;
+    std::istream& ReadPillages(std::istream&, std::vector<Player::Pillage>&, Id, Id,
+                               const std::vector<Player::Pillage>&) const;
+    static std::istream& ReadIntegers(std::istream&, Values&, Id, Id, const Values&);
+    std::istream& ReadReplacements(std::istream&, Values&, Id, Id, const Values&) const;
 
     std::ostream& WritePlayer(std::ostream&, const Player&, const PlayerRecords&, const Writer&) const;
     std::istream& ReadPlayer(std::istream&, Player&, PlayerRecords, const Reader&) const;
