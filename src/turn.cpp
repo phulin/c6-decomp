@@ -1795,6 +1795,11 @@ void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
     if (player.GetPhaseUpdateCount() == 1) {
         player.blocking_state = -1;
     }
+    UpdateEndTurnBlockingState(id, effects);
+}
+
+void Processor::UpdateEndTurnBlockingState(std::int32_t id, TurnEffects& effects) {
+    auto& player = players.at(id);
     if (auto* n = effects.notifications[id]) {
         auto update = n->update;
         update.local_player = local_player;

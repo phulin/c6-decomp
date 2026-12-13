@@ -228,23 +228,7 @@ void Cache::SetGovernmentChangeConsidered(bool value) {
     const auto id = turn.owner;
     auto& turns = world.turns;
     world.Get(id).context.player.SetGovernmentChangeConsidered(value, [&] {
-        auto& player = turns.players.at(id);
-        if (auto* n = world.effects.notifications[id]) {
-            auto decisions = n->decisions;
-            decisions.player = id;
-            decisions.human = player.human;
-            decisions.turn = turns.turn;
-            decisions.strategic_commands = turns.IsAllowStrategicCommands(id);
-            decisions.tactical_commands = turns.IsAllowTacticalCommands(id);
-            auto update = n->update;
-            update.local_player = turns.local_player;
-            update.turn_active = player.IsTurnActive();
-            update.network = turns.network_multiplayer;
-            n->manager.UpdateEndTurnBlockingState(player.blocking_state, !player.IsTurnComplete(),
-                                                  decisions, update, n->effects);
-        } else {
-            player.blocking_state = world.effects.EndTurnBlockingState(id, !player.IsTurnComplete());
-        }
+        turns.UpdateEndTurnBlockingState(id, world.effects);
     });
 }
 

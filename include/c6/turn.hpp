@@ -727,6 +727,7 @@ public:
     void DoTurnActivate(std::int32_t id, TurnEffects& effects);
     void DoTurn(std::int32_t id, TurnEffects& effects);
     void UpdatePlayer(std::int32_t id, TurnEffects& effects);
+    void UpdateEndTurnBlockingState(std::int32_t id, TurnEffects& effects);
     void DeactivatePlayer(std::int32_t id, TurnEffects& effects);
     bool RequestTurnUnready(const PlayerTurn& player, std::uint32_t reason, TurnEffects& effects) const;
     bool RequestTurnUnready(std::int32_t player, std::uint32_t reason, TurnEffects& effects) const;
