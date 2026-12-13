@@ -2,20 +2,21 @@
 
 ## Current implementation estimate
 
-At `b5c1e3f8` there are 16,570 implemented and 42 partial addresses across
-the project. The stock walk reaches 38,450 addresses, including 12,145
-with records. The role screen selects 707 runtime and 2,181 catalog gaps.
-Of these 2,888 addresses, 279 belong to closures or helpers reconstructed
-with their enclosing functions. Their 120 enclosing functions consist of
-89 already in the pending set and 31 already implemented. Review those
-31 for callback behavior. Folding a closure does not prove its behavior.
+At `a2b4df87` the project records 19,530 implemented addresses and 40 partials.
+The stock walk reaches 38,450 addresses, including 14,503 with records and
+14 partials. The role screen selects 607 undocumented addresses, including
+279 closures. After folding closures there are **328 distinct pending
+functions** on the stock path and **603** in the union with both
+sensitivity scenarios. These totals exclude partials.
 
-That leaves **2,609 distinct pending functions** in the stock estimate.
-Taking the union with both sensitivity scenarios gives **3,289**. For
-these counts, select `RUNTIME | CATALOG` rows from `coverage.tsv` where
-`walk` is set, optionally also including `record_roots` or `extra_slots`.
-Replace addresses tagged `lambda` in [the additional address table](scaffold_outside.tsv)
-with their parent RVA, deduplicate, and remove documented addresses.
+Run `python3 tools/graph_scope.py` to refresh the counts in
+`target/graph/scope.json` under `implementation`. In `implementation.tsv`,
+select a mode (`stock` or `broader`), filter `owner_status` to `pending`,
+and deduplicate `owner_rva`. The table retains the original address and
+role so each folded callback can be reviewed alongside its owner.
+The [additional address table](scaffold_outside.tsv) supplies known
+parents. Other closures fold only when the entire enclosing signature
+matches one address. A match alone does not verify callback behavior.
 
 The walk keeps edges through `std` and `eastl` functions, but excludes their
 implementations from the pending count.

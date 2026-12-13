@@ -285,6 +285,43 @@ def sensitivity(names, sizes, graph, status, paths, extended, stop, roles):
     return scenarios, from_record, widened
 
 
+def implementation_work(names, roles, status, paths, extended, widened):
+    """Count distinct C++ tasks and keep each closure linked to its enclosing function."""
+    candidates = {a for a in set(extended) | set(widened) | set(paths)
+                  if a not in status and roles[a] in RUNTIME | CATALOG}
+    parents = {r["rva"]: r["home"].split("#")[1] for r in read("scaffold_outside", ROOT / "docs")
+               if r["disposition"] == "lambda"}
+    # Sensitivity walks can reach closures that were outside the original import.
+    # Match the entire signature, including overloads. Keep ambiguous cases open.
+    signatures = {}
+    for a in candidates - parents.keys():
+        owner = re.split(r"::(?:\$_|\{lambda)", names[a], maxsplit=1)[0]
+        if owner != names[a]:
+            signatures[a] = owner
+    if signatures:
+        matches = {signature: set() for signature in signatures.values()}
+        for row in read("symbols"):
+            if row["symbol"] in matches:
+                matches[row["symbol"]].add(row["rva"])
+        for a, signature in signatures.items():
+            if len(matches[signature]) == 1:
+                parents[a] = next(iter(matches[signature]))
+    rows = []
+    counts = {}
+    for mode, selected in (("stock", candidates.intersection(paths)), ("broader", candidates)):
+        tasks = set()
+        for a in sorted(selected):
+            owner = parents.get(a, a)
+            if owner not in status:
+                tasks.add(owner)
+            rows.append((mode, a, roles[a], owner, status.get(owner, "pending"), names[owner]))
+        counts[mode] = dict(selected=len(selected), closures=len(selected & parents.keys()),
+                            pending=len(tasks), partial_parents=len({parents[a] for a in selected & parents.keys()
+                                                                   if status.get(parents[a]) == "partial"}))
+    table("implementation", "mode rva role owner_rva owner_status owner_symbol", rows)
+    return counts
+
+
 def main():
     require(json.loads((OUT / "summary.json").read_text())["sha256"] == MODULE, "wrong graph")
     names, sizes = {}, {}
@@ -366,7 +403,8 @@ def main():
     require("0x26472e0" not in paths, "optional economy active")
     require("0x2bd5f10" in paths and "0x2842ed0" in paths and "0x2843050" not in paths,
             "stock rule filter changed")
-    summary = dict(records=Counter(status.values()), records_sha256=digest, roots=Counter(roots.values()),
+    work_counts = implementation_work(names, roles, status, paths, extended, widened)
+    summary = dict(implementation=work_counts, records=Counter(status.values()), records_sha256=digest, roots=Counter(roots.values()),
                    old_worklist=Counter(status.get(a, "absent") for a in work),
                    modes=counts, missing_groups=Counter(groups[a] for a in missing),
                    reviewed=Counter(reasons[a] for a in missing & selected.keys()),
