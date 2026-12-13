@@ -1,14 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::SharedParameters::Instance
-// XP2 pending 0x270c0c0
-GameCore::SharedParameters::Instance::Instance(const GameCore::SharedParameters::Instance &) {
-    throw "TODO: reconstruct 0x270c0c0";
-}
-// XP2 pending 0x2861ac0
-GameCore::SharedParameters::Instance & GameCore::SharedParameters::Instance::operator=(const GameCore::SharedParameters::Instance &) {
-    throw "TODO: reconstruct 0x2861ac0";
-}
 // XP2 pending 0x2d51cd0
 GameCore::SharedParameters::Instance::~Instance() {
     throw "TODO: reconstruct 0x2d51cd0";
@@ -16,10 +8,6 @@ GameCore::SharedParameters::Instance::~Instance() {
 // XP2 pending 0x2d51fd0
 GameCore::SharedParameters::Instance::~Instance() {
     throw "TODO: reconstruct 0x2d51fd0";
-}
-// XP2 pending 0x21a3950
-void GameCore::SharedParameters::Instance::SetModifiers(uint uiValue) {
-    throw "TODO: reconstruct 0x21a3950";
 }
 // XP2 pending 0x28199e0
 bool GameCore::SharedParameters::Instance::Write(Data::TypedVariantMap & kParameters) const {

@@ -1,3 +1,4 @@
+#include "c6/utilities.hpp"
 #include "c6/production.hpp"
 #include "c6/project_definitions.hpp"
 #include "c6/civics.hpp"
@@ -3892,10 +3893,8 @@ void CityOperationManager::RegisterParameters() {
 // Linux XP2 RVA 0x2d57b70
 std::optional<std::uint32_t> CityOperationManager::FindVariant(const BuildFields& fields, std::uint32_t key) const {
     if (const auto it = fields.find(key); it != fields.end()) return it->second;
-    if (const auto aliases = aliases_.find(key); aliases != aliases_.end()) {
-        for (auto alias : aliases->second) {
-            if (const auto it = fields.find(alias); it != fields.end()) return it->second;
-        }
+    for (auto alias : GameCore::Utilities::GetAliasArray(aliases_, key)) {
+        if (const auto it = fields.find(alias); it != fields.end()) return it->second;
     }
     return std::nullopt;
 }
@@ -4409,7 +4408,7 @@ bool CityBuildQueue::AddOrder(BuildQueueNode node, BuildInsertMode mode, std::in
     bool check_front = IsEmpty();
     if (check_front) previous_type_hash = 0;
     if (mode == Mode::insert_at || mode == Mode::replace_at) {
-        index = std::clamp(index, 0, count);
+        index = GameCore::Utilities::Range(index, 0, count);
         if (index == count) mode = Mode::back;
     }
     switch (mode) {

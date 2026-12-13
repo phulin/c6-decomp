@@ -29,8 +29,4 @@ bool GameCore::Game::Component::IInstance::RestoreVisualState(GameCore::Game::Co
 bool GameCore::Game::Component::IInstance::InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
     throw "TODO: reconstruct 0x2976da0";
 }
-// XP2 pending 0x2976db0
-void GameCore::Game::Component::IInstance::InitializeNewGame() {
-    throw "TODO: reconstruct 0x2976db0";
-}
 #endif // XP2 scaffold

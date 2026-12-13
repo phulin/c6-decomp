@@ -1,8 +1,10 @@
 #pragma once
 
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2ce7870  stock other-body
-    // DWARF Lua_Utility.cpp:155
-    bool GameCore::luaL_optbool(lua_State*, int, bool);
-#endif // XP2 scaffold
+#include <optional>
+
+namespace GameCore {
+// Linux XP2 RVA 0x2ce7870
+inline bool luaL_optbool(std::optional<bool> converted, bool fallback) {
+    return converted.value_or(fallback);
+}
+}

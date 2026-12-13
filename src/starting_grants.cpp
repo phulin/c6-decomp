@@ -1,3 +1,4 @@
+#include "c6/utilities.hpp"
 #include "c6/heroes.hpp"
 #include "c6/player_events.hpp"
 #include "c6/teleport_operations.hpp"
@@ -104,14 +105,7 @@ void ComponentSlots::ReserveSlot(std::size_t count, Hash id) {
 
 // Linux XP2 RVA 0x2d577c0
 Hash MakeHash(const char* name) {
-    Hash crc = none;
-    while (*name) {
-        crc ^= static_cast<unsigned char>(*name++);
-        for (unsigned bit = 0; bit < 8; ++bit) {
-            crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0u);
-        }
-    }
-    return crc;
+    return GameCore::Utilities::GetLazyHasher().CalcString(name, none);
 }
 
 std::optional<research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {

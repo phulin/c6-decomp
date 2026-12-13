@@ -1,20 +1,30 @@
 #pragma once
 
+#include <cstdint>
+
+namespace GameCore::SharedParameters {
+struct Instance {
+    std::uint32_t modifiers = 0;
+    Instance() = default;
+    virtual ~Instance() = default;
+    // Linux XP2 RVA 0x270c0c0
+    Instance(const Instance&) = default;
+    // Linux XP2 RVA 0x2861ac0
+    Instance& operator=(const Instance&) = default;
+    // Linux XP2 RVA 0x21a3950
+    void SetModifiers(std::uint32_t value) { modifiers = value; }
+};
+}
+
 #if 0 // XP2 scaffold
 // GameCore::SharedParameters::Instance
 namespace GameCore::SharedParameters {
 struct Instance {
 public:
-    // XP2 declaration 0x270c0c0
-    Instance(const GameCore::SharedParameters::Instance &);
-    // XP2 declaration 0x2861ac0
-    GameCore::SharedParameters::Instance & operator=(const GameCore::SharedParameters::Instance &);
     // XP2 declaration 0x2d51cd0
     // XP2 declaration 0x2d51fd0
     virtual ~Instance();  // virtual slot 0
     uint uiModifiers;  // offset 0x8
-    // XP2 declaration 0x21a3950  stock other-body
-    void SetModifiers(uint uiValue);
     // No separate body
     virtual bool Read(Serialization::IStream &) = 0;  // virtual slot 2
     // No separate body

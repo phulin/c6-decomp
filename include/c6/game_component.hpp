@@ -18,8 +18,6 @@ public:
     virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);  // virtual slot 7
     // XP2 declaration 0x2976da0
     virtual bool InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence);  // virtual slot 8
-    // XP2 declaration 0x2976db0  stock other-body
-    virtual void InitializeNewGame();  // virtual slot 9
 };
 }
 #endif // XP2 scaffold

@@ -1,3 +1,4 @@
+#include "c6/lua/lua_utility.hpp"
 #include "c6/map_generation.hpp"
 #include "c6/map_script.hpp"
 #include "c6/trade_operations.hpp"
@@ -275,7 +276,7 @@ bool ScriptMap::CanHaveFeature(const Plot& p, Id feature, const FeatureArgument&
     terrain::FeatureCheckOptions options;
     if (!GetFeatureParameters(argument, param, options)) {
         const bool* skip = std::get_if<bool>(&argument);
-        options.check_multi_tiled = skip && !*skip;
+        options.check_multi_tiled = !GameCore::luaL_optbool(skip ? std::optional{*skip} : std::nullopt, true);
     }
     return world.GetTerrainBuilder().CanHaveFeature(p, param, options);
 }

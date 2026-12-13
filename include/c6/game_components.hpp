@@ -25,6 +25,7 @@ struct Component {
     virtual void Initialize() {}
     virtual void InitializePlayer(Id) { Initialize(); }
     virtual void ResetPlayer() {}
+    // Linux XP2 RVA 0x2976db0
     virtual void InitializeNewGame() {}
     virtual void InitializePostLoad() {}
     virtual void Uninitialize() {}

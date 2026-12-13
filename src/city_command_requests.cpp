@@ -356,7 +356,7 @@ bool CityCommandRegistry::Handler::MakeRequest(const requests::Inputs& in, reque
     if (auto it = in.args.find(requests::key::flags); it != in.args.end()) out.flags = Id(it->second);
     if (out.parameters) {
         if (auto it = in.args.find(requests::key::modifiers); it != in.args.end())
-            out.parameters->modifiers = it->second;
+            out.parameters->SetModifiers(it->second);
         // Native construction succeeds even if a type lookup stops the reader.
         out.parameters->Read(in);
     }

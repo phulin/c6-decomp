@@ -1,5 +1,30 @@
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <map>
+#include <vector>
+
+namespace GameCore::Utilities {
+using Hash = std::uint32_t;
+using AliasArray = std::vector<Hash>;
+using AliasMap = std::map<Hash, AliasArray>;
+
+class CRC {
+    std::array<Hash, 256> table{};
+public:
+    explicit CRC(Hash polynomial);
+    [[nodiscard]] Hash Calc(const void*, std::int32_t length, Hash seed) const;
+    [[nodiscard]] Hash CalcString(const char*, Hash seed) const;
+};
+
+[[nodiscard]] const CRC& GetLazyHasher();
+[[nodiscard]] Hash GetChecksumSeed();
+[[nodiscard]] Hash MakeChecksum(const void*, Hash size, Hash seed);
+[[nodiscard]] int Range(int value, int low, int high);
+[[nodiscard]] const AliasArray& GetAliasArray(const AliasMap&, Hash key);
+} // namespace GameCore::Utilities
+
 #if 0 // XP2 scaffold
 // GameCore::CachedValue<FixedPointT<8> >
 namespace GameCore {
@@ -67,23 +92,4 @@ private:
     bool m_bInitialized;  // offset 0x34
 };
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2d57760  stock game-access
-    // DWARF Utilities.cpp:19
-    Crypto::CRC & GameCore::Utilities::GetLazyHasher();
-    // XP2 declaration 0x2d57820  stock game-access
-    // DWARF Utilities.cpp:61
-    uint GameCore::Utilities::GetChecksumSeed();
-    // XP2 declaration 0x2d57830  stock other-body
-    // DWARF Utilities.cpp:67
-    uint GameCore::Utilities::MakeChecksum(void const*, unsigned int, unsigned int);
-    // XP2 declaration 0x2d578c0  stock other-body
-    // DWARF Utilities.cpp:99
-    int GameCore::Utilities::Range(int, int, int);
-    // XP2 declaration 0x2d57bf0  stock game-access
-    // DWARF Utilities.cpp:301
-    const GameCore::Utilities::AliasArray & GameCore::Utilities::GetAliasArray(unsigned int);
 #endif // XP2 scaffold

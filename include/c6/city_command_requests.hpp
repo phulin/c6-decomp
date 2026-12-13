@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/shared_parameters.hpp"
+
 #include "c6/blocking.hpp"
 #include "c6/city_commands.hpp"
 
@@ -122,8 +124,7 @@ struct Inputs {
     const Definitions& definitions;
 };
 
-struct Parameters {
-    Hash modifiers = 0;
+struct Parameters : GameCore::SharedParameters::Instance {
     virtual ~Parameters() = default;
     virtual bool Read(const Inputs&) = 0;
     virtual bool Write(std::ostream&) const = 0;
