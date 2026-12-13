@@ -675,7 +675,8 @@ void remove_start() {
     auto m = f.manager();
     ops::StartData data;
     auto& player = f.w.players[0];
-    player.faith_percent = 33;
+    f.grants.State(0).religion.ChangeFaithHarvestModifier(33);
+    f.grants.State(0).religion.ChangeFaithChopModifier(60);
     player.behavior = {{forest, false, types.gold, 7}};
     f.w.features[forest].yields = {{types.production, 10}, {types.food, 10}};
     f.remove.Start(m, {}, data);
@@ -723,7 +724,7 @@ void harvest_start() {
           f.events.front().type == ops::EventType::started && f.events.front().subtype == f.harvest.hash,
           "empty deposit still sends start report");
     f.w.SetResourceType(f.p, copper, 4);
-    f.w.players[0].faith_percent = 33;
+    f.grants.State(0).religion.ChangeFaithHarvestModifier(33);
     f.w.players[0].city_bonus[capital] = 50;
     f.w.resources[copper] = {{py::production, 20, mining}, {py::food, 10, 4},
                              {py::gold, 40}, {py::gold, -4}, {py::culture, 0}};

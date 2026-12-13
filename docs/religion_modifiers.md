@@ -43,6 +43,52 @@ and the belief's religion type for envoy and automatic spread effects.
   zero. The indirect call at `0x235b760` uses slot `0x68`, delay true and
   responsible player −1.
 
+## Belief yields, faith and pressure
+
+The two belief yield effects hash `BeliefYieldType` with the existing
+type hash function. The switch at `0x21f1150` returns one of the six
+[belief yield kinds](religion.md) or −1. Application appends the whole
+amount, divisor, district and yield to the player's ordered list. A
+synthetic player turn combines two district awards and three follower
+penalties into a gain of 640 Q8 faith.
+
+The building and unit effects take a resolved religion type and reject
+a missing record. Both append definition indices, retaining duplicates.
+Use `GameReligion::IsUnitEnabledByThisReligion` for the training predicate
+and `IsEnabledByThisReligion` for buildings. The first enabled building
+of the player's founded religion is its worship building. Bind
+`CityYields::worship` to return a fresh `WorshipYields` view for each query
+with the founder ID, `GetWorshipBuilding(game)` and the founder's
+`worship_modifiers`. The view borrows the current rows until the next
+mutation. A domestic city receives founder-only and general rows. The
+building purchase discount reads the founder's separate counter. The
+[tests](../tests/religion_effects.cpp) bind both price and yield queries.
+Training, purchasing and yield managers still need the host's founder
+and definition lookups.
+
+The following effects have unusual return values. The disassembly for
+dispersal also matches the prior annotation at `0x234e730` in
+`c6-re/evidence/linux/pantheon-rites-effects-source.json`.
+
+| Effect | Apply | Direct removal |
+|---|---|---|
+| Dispersal faith | Adds, returns false | Subtracts, returns true |
+| Harvest faith and remove-feature faith | Add to separate counters, return false | Unchanged, return false |
+| Natural wonder relic | Adds, returns false | Subtracts, returns false |
+| Belief yields, enabled units and buildings, worship multiplier | Append, return true on success | Unchanged, return false |
+
+Both [harvest handlers](harvest.md) read the harvest modifier, at
+`0x2d9f8c7` and `0x2dc75ea`. The separate chop counter has no observed
+consumer here. The relic and harvest effects report no removal support.
+Trade pressure adjusts destination before origin, with each flag
+independent. Supply both signed counters to the route pressure queries.
+Holy site and ally capital effects set the inverse configured flag on
+removal. The existing city pressure query reads the flags directly
+through the player getters. The Great Person bonus changes the amount
+used by the [activation listener](religion.md). The same-religion wall
+attack effects increment or decrement the combat manager's counters.
+Use a valid promotion class index for the class-specific effect.
+
 ## Requirement bindings
 
 Keep the `ReligionQueries` instance, world and signals alive for the lifetime

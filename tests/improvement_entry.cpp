@@ -1,4 +1,5 @@
 #include "c6/player_grants.hpp"
+#include "c6/religion_effects.hpp"
 #include "c6/visibility.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/clan_entry.hpp"
@@ -155,6 +156,25 @@ void movement_damage() {
     check(r.UnitTakeMovementDamage(&actor, {0, 0}) == 13 && actor.health.delayed_death &&
           f.trace.back() == -1 && r.UnitTakeMovementDamage(&actor, f.p->location) == 0,
           "lethal damage requests delayed death and rejects later scans");
+}
+
+void initiation_rites() {
+    // Selected rewards in c6-re/evidence/linux/camp-pantheon-accepted.json.
+    Fixture f;
+    auto& def = f.builder.definitions[1];
+    def.camp = def.remove_on_entry = true;
+    def.dispersal_gold = 50;
+    f.place(f.p, 1, 2);
+    f.player.treasury.SetGoldBalance(2560);
+    f.player.dispersal_healing = 100;
+    f.unit->health.damage = 66;
+    religion_effects::AdjustPlayerFaithFromDispersal camp;
+    check(camp.Initialize(50 * 256) && !camp.Apply(f.player.religion) &&
+          f.player.religion.GetFaithFromDispersal() == 50 && !f.faith.players[0].GetFaithBalance(),
+          "Initiation Rites modifier before camp activation");
+    check(f.rules.UnitActivateImprovement(f.unit, f.p) && f.player.religion.GetFaithFromDispersal() == 50 &&
+          f.faith.players[0].GetFaithBalance() == 12800 && f.player.treasury.GetGoldBalance() == 15360 &&
+          !f.unit->health.damage && f.plot.improvement == -1, "camp grants faith, gold and healing");
 }
 
 void activation() {
@@ -550,6 +570,7 @@ int main() {
     try {
         properties();
         movement_damage();
+        initiation_rites();
         activation();
         owner_and_placement();
         live_entry();

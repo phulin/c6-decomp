@@ -32,7 +32,7 @@ struct ChopBehavior {
 };
 
 struct Player {
-    Id prevent_harvest = 0, faith_percent = 0;
+    Id prevent_harvest = 0;
     std::vector<ChopBehavior> behavior{};
     std::map<Hash, Id> city_bonus{};
     const initialization::Player* live = nullptr;

@@ -4,11 +4,22 @@
 #include "c6/growth.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <string>
 #include <vector>
 
-namespace c6 { struct CityYields; }
+namespace c6 {
+struct CityYields;
+struct WorshipModifier {
+    std::int32_t yield, percent;
+    bool founder_only;
+};
+}
+namespace c6::initialization { struct Player; struct StartingUnit; }
+namespace c6::ranged_operations { struct PlayerWalls; }
+namespace c6::religious_actions { struct Rules; }
+namespace c6::requirements { template<class... Args> class Signal; }
 namespace c6::world { struct Religion; }
 
 namespace c6::religion {
@@ -45,6 +56,7 @@ struct ReligionData {
     Id anyone_condemns_favor = 0;
     bool condemn_prohibited = false;
     bool auto_spreads = false;
+    std::vector<Id> enabled_units{};
     [[nodiscard]] bool IsAutoSpreadsToNewCities() const;
     void SetAutoSpreadsToNewCities(bool);
     [[nodiscard]] bool IsAwardsEnvoy() const;
@@ -177,14 +189,16 @@ struct ReligiousAI {
     void ChoosePantheon();
 };
 
+using GreatPersonActivated = requirements::Signal<const initialization::StartingUnit*, Id>;
+
 struct PlayerReligion {
     Id id;
     std::uint32_t level = 0;
     bool is_major = true;
     Id suzerain = none;
     bool adopts_ally_religions = false;
-    bool ally_capital_as_holy_city = false;
-    bool holy_sites_as_holy_cities = false;
+    Id ally_capital_as_holy_city = 0;
+    Id holy_sites_as_holy_cities = 0;
     std::int32_t spread_distance = 10;
     std::int32_t spread_modifier = 0;
     Id spread_tech = none;
@@ -206,6 +220,46 @@ struct PlayerReligion {
     std::vector<Id> strength_by_religion{}; // Indexed by the religion definition collection.
     bool all_follower_beliefs = false;
     bool majority_founder_belief = false;
+    Id faith_harvest = 0, faith_chop = 0, faith_barbarian_plunder = 0;
+    Id building_discount = 0, trade_destination = 0, trade_origin = 0;
+    Id great_person_pressure = 0;
+    std::vector<WorshipModifier> worship_modifiers{};
+
+    initialization::Player* parent = nullptr;
+    const religious_actions::Rules* actions = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+    std::function<void()> unsubscribe{};
+
+    // The player and its action world stay bound until Uninitialize.
+    void Initialize(initialization::Player&, const religious_actions::Rules&, GreatPersonActivated&,
+                    ranged_operations::PlayerWalls&, std::size_t promotion_classes);
+    void Uninitialize();
+    void Reset(ranged_operations::PlayerWalls&, std::size_t promotion_classes);
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] initialization::Player& EditPlayer();
+    [[nodiscard]] bool HasReligiousFoundingUnit(std::span<const bool> can_found) const;
+    [[nodiscard]] Id GetGreatPersonFounder() const;
+    void ChangeReligiousPressurePerGreatPersonActivated(Id delta);
+    [[nodiscard]] Id GetReligiousPressurePerGreatPersonActivated() const;
+    void OnGreatPersonActivated(const initialization::StartingUnit*, Id person) const;
+
+    void ChangeFaithFromDispersal(Id delta);
+    void ChangeFaithHarvestModifier(Id delta);
+    [[nodiscard]] Id GetFaithHarvestModifier() const;
+    void ChangeFaithChopModifier(Id delta);
+    void SetNaturalWonderRelic(Id delta);
+    void ChangeReligionBuildingDiscount(Id delta);
+    [[nodiscard]] Id GetReligionBuildingDiscount() const;
+    [[nodiscard]] Id GetWorshipBuilding(const GameReligion&) const;
+    void AddReligiousBuildingModifier(Id yield, Id percent, bool founder_only);
+    void SetTreatHolySitesAsHolyCities(bool);
+    [[nodiscard]] bool TreatHolySitesAsHolyCities() const;
+    void SetTreatAllyCapitalAsHolyCity(bool);
+    [[nodiscard]] bool TreatAllyCapitalAsHolyCity() const;
+    void ChangeSpreadTradeRoutePressureDestinationModifier(Id delta);
+    void ChangeSpreadTradeRoutePressureOriginModifier(Id delta);
+    [[nodiscard]] Id GetSpreadTradeRoutePressureDestinationModifier() const;
+    [[nodiscard]] Id GetSpreadTradeRoutePressureOriginModifier() const;
     [[nodiscard]] bool GainsAllFollowerBeliefs() const;
     void SetGainsAllFollowerBeliefs(bool);
     [[nodiscard]] bool GainsFounderBeliefOfMajorityReligion() const;
@@ -352,7 +406,10 @@ struct GameReligion {
                        Id turn, FoundingEffects&);
     void AddBelief(Id player, std::uint32_t belief, FoundingEffects&);
     void UpdateCitiesInReligion(Id type) const;
+    void AddBuilding(Id type, Id building);
+    void AddUnit(Id type, Id unit);
     [[nodiscard]] bool IsEnabledByThisReligion(Id type, Id building) const;
+    [[nodiscard]] bool IsUnitEnabledByThisReligion(Id type, Id unit) const;
     [[nodiscard]] bool IsInSomeReligion(Id belief) const;
     [[nodiscard]] bool HasBeliefEachType(Id type, const PlayerReligion&) const;
     [[nodiscard]] bool HasBeliefOfClass(std::uint32_t class_hash, Id type) const;

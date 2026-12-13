@@ -396,13 +396,14 @@ void World::Award(Id player, Record* city, Id yield, Id amount) const {
 }
 
 void World::BonusFaith(Id player, Id amount) const {
-    const Id modifier = State(player).faith_percent;
+    auto& grants = build.game.grants;
+    auto& religion = grants.players.at(player).religion;
+    const Id modifier = religion.GetFaithHarvestModifier();
     if (amount <= 0 || modifier <= 0) return;
     // XP2 divides in Q8 before multiplying by the whole award.
     const auto ratio = whole(modifier) / 100;
     const auto bonus = Id((std::int64_t{whole(amount)} * ratio) >> 8);
-    auto& grants = build.game.grants;
-    grants.players.at(player).religion.ChangeFaithBalance(bonus, grants.faith, grants.faith_effects);
+    religion.ChangeFaithBalance(bonus, grants.faith, grants.faith_effects);
 }
 
 void World::Consume(ops::Manager& manager, StartingUnit& unit, bool retain_combat) const {

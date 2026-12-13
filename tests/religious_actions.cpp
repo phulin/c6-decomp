@@ -505,7 +505,7 @@ void dissent_command() {
 
 int main() {
     registration();
-    modifiers();
+    ::modifiers();
     pressure();
     healing();
     condemnation();

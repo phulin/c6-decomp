@@ -4,6 +4,45 @@
 
 See [religion modifiers](religion_modifiers.md) for the spread effects, founder benefits and requirements that listen for changes in these components.
 
+## Player initialization and Great Person activations
+
+`PlayerReligion::Initialize` at `0x2b5e830` takes the player instance, the
+[religious action rules](religious_actions.md), an activation signal, the
+player's wall attack counters and the promotion class count. It borrows
+the religion manager and shared faith balances from the rules' world.
+The archive ID has player component type 31 and instance zero. The current
+religion hash collection determines the size of the strength vector.
+Initialization clears that vector, subscribes to game signal offset
+`0x7c8` and calls `Reset`.
+
+A standalone reset preserves religion strength. It clears the player's
+faith, rate, pantheon, holy city, founder, belief rows, worship modifiers
+and counters in the order recovered at `0x2b5eaa0`. It reads the current
+adjacent city distance, clears the two same-religion wall attack fields
+in `PlayerWalls` and sizes the class vector to the supplied definition
+count. No faith or pantheon reports fire. The callback and player remain
+bound. Keep the component at a stable address until `Uninitialize`, which
+disconnects it and invalidates the parent, manager and archive ID.
+
+The host schedules these lifecycle calls, supplies initialized definitions
+and forwards the `GreatActivation::activated` callback to
+`GreatPersonActivated::Emit(&unit, individual)`. A valid individual and a
+placed unit belonging to this player are required. Positive pressure uses
+the player's founded religion, falling back to the majority of owned
+cities only for type −1. The existing combat spread path receives the
+victory radius, losing religion −1 and loss −256 in Q8. This can change
+nearby city followers synchronously. The founding-unit query instead
+scans the supplied `FoundReligion` flags in unit definition order and
+looks up live type counts in the player's bound roster.
+
+The [direct checks](../tests/religion_effects.cpp) cover reset versus
+initialization, replaced subscriptions, activation rejections and
+positive pressure across a wrapped edge. The field labels and writes
+come from the pinned constructor at `0x2b5d9b0` and reset instructions.
+The version-20 stream inventory in `c6-re/evidence/linux/player-religion.json`
+provides serialization context. Constructor and destructor bookkeeping,
+archive change tracking and save loading remain external.
+
 ## Player activation
 
 The player turn manager calls `DoReligion` at `0x2ba0c01` between culture and Great People. An `ActivationEffects::Run` implementation can call `player.DoReligion(game, inputs, effects)` for `ActivationStep::religion`. Use `FaithInputs{world.religion}` with the same `c6::world::Religion` that [selects the pantheon player](turn.md). This keeps one balance and pantheon per player. The caller supplies current human and anarchy flags, notification acceptance, city faith in owned city order, diplomacy results for living majors, definitions and external yield terms. All borrowed views must remain valid throughout the call.

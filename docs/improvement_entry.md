@@ -48,9 +48,18 @@ A matching mark blocks healing and resets to −1.
 [Function records](functions/improvement_entry.tsv) link the supplied Linux
 XP2 functions to direct checks. Evidence comes from the local Linux symbol
 list in `c6-re/artifacts/linux-unit-activation-managers`, the pinned instructions
-and relocations. The [entry](../tests/improvement_entry.cpp), [turn](../tests/turn.cpp)
-and [discovery](../tests/discovery.cpp) tests use synthetic state. No engine
-run or recorded end-state comparison covers these paths.
+and relocations. The [entry](../tests/improvement_entry.cpp) check
+`initiation_rites` uses the [dispersal faith effect](religion_modifiers.md)
+and compares selected rewards from
+`c6-re/evidence/linux/camp-pantheon-accepted.json`. It starts after the
+recorded combat damage of 66, with the healing bonus of 100 and a stored
+dispersal bonus of 50 faith. Camp activation clears the improvement and
+heals the unit to zero damage. Faith goes from 0 to 12,800 Q8 and gold
+from 2,560 to 15,360 Q8. The surrounding map and roster are synthetic.
+This check excludes the preceding move, combat, gameplay RNG and other
+subscribers. The other entry, [turn](../tests/turn.cpp) and
+[discovery](../tests/discovery.cpp) checks here use synthetic state.
+No new engine comparison ran.
 
 When the entry rules are bound, founding and annexation activate the
 improvement with the plot owner and a null unit. Ownership updates the

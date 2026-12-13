@@ -1,5 +1,6 @@
 #include "c6/religion_effects.hpp"
 #include "c6/unit_lifetime.hpp"
+#include "c6/ranged_operations.hpp"
 
 namespace c6::religion_effects {
 namespace {
@@ -359,6 +360,337 @@ bool AdjustReligionEnableAutoSpread::Apply(GameReligion& game, Id type) const {
 // Linux XP2 RVA 0x2353970
 bool AdjustReligionEnableAutoSpread::Remove(GameReligion&, Id) const {
     return false;
+}
+
+// Linux XP2 RVA 0x21f1150
+religion::BeliefYieldType NameToBeliefYieldType(std::uint32_t name) {
+    using Kind = religion::BeliefYieldType;
+    switch (name) {
+    case 0x2e0206b3: return Kind::cities;
+    case 0x2bf0aa17: return Kind::followers;
+    case 0x3d8939ca: return Kind::foreign_cities;
+    case 0x4e39e7f2: return Kind::foreign_followers;
+    case 0xa3e7f7d6: return Kind::districts;
+    case 0x1786cfca: return Kind::cities_with_wonders;
+    default: return Kind(-1);
+    }
+}
+
+// Linux XP2 RVA 0x2343e70
+bool AddPlayerBeliefYield::Initialize(Q8 amount_q8, const char* kind, Id district,
+                                       Q8 per_q8, Id yield) {
+    row.amount = amount_q8 >> 8;
+    row.kind = NameToBeliefYieldType(initialization::MakeHash(kind));
+    row.district = district;
+    row.divisor = per_q8 >> 8;
+    row.yield = yield;
+    return true;
+}
+
+// Linux XP2 RVA 0x2344030
+bool AddPlayerBeliefYield::Apply(PlayerReligion& subject) const {
+    subject.AddBeliefYield(row.kind, row.yield, row.amount, row.divisor, row.district);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344060
+bool AddPlayerBeliefYield::Remove(PlayerReligion&) const { return false; }
+
+// Linux XP2 RVA 0x2344070
+bool AddPlayerBeliefYield::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x2344180
+bool AddReligiousBeliefYield::Initialize(Q8 amount_q8, const char* kind, Id district,
+                                          Q8 per_q8, Id yield) {
+    row.amount = amount_q8 >> 8;
+    row.kind = NameToBeliefYieldType(initialization::MakeHash(kind));
+    row.district = district;
+    row.divisor = per_q8 >> 8;
+    row.yield = yield;
+    return true;
+}
+
+// Linux XP2 RVA 0x2344340
+bool AddReligiousBeliefYield::Apply(PlayerReligion& subject) const {
+    subject.AddBeliefYield(row.kind, row.yield, row.amount, row.divisor, row.district);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344370
+bool AddReligiousBeliefYield::Remove(PlayerReligion&) const { return false; }
+
+// Linux XP2 RVA 0x2344380
+bool AddReligiousBeliefYield::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23443b0
+bool AddReligiousBuilding::Initialize(Id index) {
+    building = index;
+    return true;
+}
+
+// Linux XP2 RVA 0x2344420
+bool AddReligiousBuilding::Apply(GameReligion& game, Id type) const {
+    if (!game.EditReligion(type)) return false;
+    game.AddBuilding(type, building);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344470
+bool AddReligiousBuilding::Remove(GameReligion&, Id) const { return false; }
+
+// Linux XP2 RVA 0x2344480
+bool AddReligiousBuilding::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x2344610
+bool AddReligiousUnit::Initialize(Id index) {
+    unit = index;
+    return true;
+}
+
+// Linux XP2 RVA 0x2344680
+bool AddReligiousUnit::Apply(GameReligion& game, Id type) const {
+    if (!game.EditReligion(type)) return false;
+    game.AddUnit(type, unit);
+    return true;
+}
+
+// Linux XP2 RVA 0x23446d0
+bool AddReligiousUnit::Remove(GameReligion&, Id) const { return false; }
+
+// Linux XP2 RVA 0x23446e0
+bool AddReligiousUnit::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23444b0
+bool AddReligiousBuildingMultiplier::Initialize(Q8 multiplier_q8, Id index, bool founder) {
+    percent = multiplier_q8 >> 8;
+    yield = index;
+    founder_only = founder;
+    return true;
+}
+
+// Linux XP2 RVA 0x23445a0
+bool AddReligiousBuildingMultiplier::Apply(PlayerReligion& subject) const {
+    subject.AddReligiousBuildingModifier(yield, percent, founder_only);
+    return true;
+}
+
+// Linux XP2 RVA 0x23445d0
+bool AddReligiousBuildingMultiplier::Remove(PlayerReligion&) const { return false; }
+
+// Linux XP2 RVA 0x23445e0
+bool AddReligiousBuildingMultiplier::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x234e6b0
+bool AdjustPlayerFaithFromDispersal::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x234e730
+bool AdjustPlayerFaithFromDispersal::Apply(PlayerReligion& subject) const {
+    subject.ChangeFaithFromDispersal(amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x234e750
+bool AdjustPlayerFaithFromDispersal::Remove(PlayerReligion& subject) const {
+    subject.ChangeFaithFromDispersal(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23537c0
+bool AdjustReligionBuildingDiscount::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2353840
+bool AdjustReligionBuildingDiscount::Apply(PlayerReligion& subject) const {
+    subject.ChangeReligionBuildingDiscount(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2353860
+bool AdjustReligionBuildingDiscount::Remove(PlayerReligion& subject) const {
+    subject.ChangeReligionBuildingDiscount(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x236bb30
+bool GrantPlayerFaithFromHarvest::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x236bbb0
+bool GrantPlayerFaithFromHarvest::Apply(PlayerReligion& subject) const {
+    subject.ChangeFaithHarvestModifier(amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x236bbd0
+bool GrantPlayerFaithFromHarvest::Remove(PlayerReligion&) const { return false; }
+
+// Linux XP2 RVA 0x236bbe0
+bool GrantPlayerFaithFromHarvest::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236bc10
+bool GrantPlayerFaithFromRemoveFeature::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x236bc90
+bool GrantPlayerFaithFromRemoveFeature::Apply(PlayerReligion& subject) const {
+    subject.ChangeFaithChopModifier(amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x236bcb0
+bool GrantPlayerFaithFromRemoveFeature::Remove(PlayerReligion&) const { return false; }
+
+// Linux XP2 RVA 0x236bcc0
+bool GrantPlayerFaithFromRemoveFeature::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236bed0
+bool GrantPlayerReligiousPressureGreatPersonActivated::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x236bf50
+bool GrantPlayerReligiousPressureGreatPersonActivated::Apply(PlayerReligion& subject) const {
+    subject.ChangeReligiousPressurePerGreatPersonActivated(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236bf70
+bool GrantPlayerReligiousPressureGreatPersonActivated::Remove(PlayerReligion& subject) const {
+    subject.ChangeReligiousPressurePerGreatPersonActivated(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x236fce0
+bool NaturalWonderRelic::Initialize(Q8 amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x236fd60
+bool NaturalWonderRelic::Apply(PlayerReligion& subject) const {
+    subject.SetNaturalWonderRelic(amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x236fd80
+bool NaturalWonderRelic::Remove(PlayerReligion& subject) const {
+    subject.SetNaturalWonderRelic(negate(amount));
+    return false;
+}
+
+// Linux XP2 RVA 0x236fda0
+bool NaturalWonderRelic::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23719b0
+bool TreatCapitalAsHolyCity::Initialize(bool value) {
+    enable = value;
+    return true;
+}
+
+// Linux XP2 RVA 0x2371a10
+bool TreatCapitalAsHolyCity::Apply(PlayerReligion& subject) const {
+    subject.SetTreatAllyCapitalAsHolyCity(enable);
+    return true;
+}
+
+// Linux XP2 RVA 0x2371a30
+bool TreatCapitalAsHolyCity::Remove(PlayerReligion& subject) const {
+    subject.SetTreatAllyCapitalAsHolyCity(!enable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23af780
+bool TreatHolySiteAsHolyCity::Initialize(bool value) {
+    enable = value;
+    return true;
+}
+
+// Linux XP2 RVA 0x23af7e0
+bool TreatHolySiteAsHolyCity::Apply(PlayerReligion& subject) const {
+    subject.SetTreatHolySitesAsHolyCities(enable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23af800
+bool TreatHolySiteAsHolyCity::Remove(PlayerReligion& subject) const {
+    subject.SetTreatHolySitesAsHolyCities(!enable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d57c0
+bool AdjustPlayerTradeRouteReligiousPressure::Initialize(Q8 amount_q8, bool from, bool to) {
+    amount = amount_q8 >> 8;
+    origin = from;
+    destination = to;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d58a0
+bool AdjustPlayerTradeRouteReligiousPressure::Apply(PlayerReligion& subject) const {
+    if (destination) subject.ChangeSpreadTradeRoutePressureDestinationModifier(amount);
+    if (origin) subject.ChangeSpreadTradeRoutePressureOriginModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d58f0
+bool AdjustPlayerTradeRouteReligiousPressure::Remove(PlayerReligion& subject) const {
+    if (destination) subject.ChangeSpreadTradeRoutePressureDestinationModifier(negate(amount));
+    if (origin) subject.ChangeSpreadTradeRoutePressureOriginModifier(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2422760
+void ChangeEnableWallAttackWholeGameSameReligion(PlayerWalls& walls, Id delta) {
+    walls.same_religion = Id(std::uint32_t(walls.same_religion) + delta);
+}
+
+// Linux XP2 RVA 0x2422790
+void ChangeEnableWallAttackWholeGameSameReligionPromotionClass(PlayerWalls& walls, Id delta, Id index) {
+    auto& count = walls.same_religion_by_class.at(index);
+    count = Id(std::uint32_t(count) + delta);
+}
+
+// Linux XP2 RVA 0x2356f10
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Initialize() { return true; }
+
+// Linux XP2 RVA 0x2356f30
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Apply(PlayerWalls& walls) const {
+    ChangeEnableWallAttackWholeGameSameReligion(walls, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356f50
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Remove(PlayerWalls& walls) const {
+    ChangeEnableWallAttackWholeGameSameReligion(walls, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356f90
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Initialize(Id promotion_class) {
+    index = promotion_class;
+    return true;
+}
+
+// Linux XP2 RVA 0x2357000
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Apply(PlayerWalls& walls) const {
+    ChangeEnableWallAttackWholeGameSameReligionPromotionClass(walls, 1, index);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357020
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove(PlayerWalls& walls) const {
+    ChangeEnableWallAttackWholeGameSameReligionPromotionClass(walls, -1, index);
+    return true;
 }
 
 } // namespace c6::religion_effects

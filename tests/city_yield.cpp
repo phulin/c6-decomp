@@ -303,12 +303,16 @@ void CheckModifiers() {
     religion.majority = 1;
     religion.entries = {{0, 5}, {1, 2}};
     y.religion = &religion;
-    WorshipYields worship{0, 0, {{production, 5, true}, {production, 2, false}, {gold, 15, false}}};
+    religion::PlayerReligion founder{0};
+    founder.AddReligiousBuildingModifier(production, 5, true);
+    founder.AddReligiousBuildingModifier(production, 2, false);
+    founder.AddReligiousBuildingModifier(gold, 15, false);
+    WorshipYields worship{0, 0, founder.worship_modifiers};
     Check(worship.GetReligiousBuildingYieldMultiplier(production, true) == 7
         && worship.GetReligiousBuildingYieldMultiplier(production, false) == 2, "founder-only bonuses");
     y.worship = [&](Index type) {
         Check(type == 1, "pass majority to worship provider");
-        return &worship;
+        return worship;
     };
     Check(y.CalculateYield(production).modifier.Value() == 128, "followers apply without worship building");
     f.owned.entries[0] = {502, 0, true};

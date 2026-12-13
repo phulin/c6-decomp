@@ -50,6 +50,8 @@ flags, optional layouts and impassability rules.
   `AddGrowth` with optional population effects. Gold, faith, science and
   culture update the live player. Bonus faith divides the percentage in Q8
   before multiplying, once per resource grant or once per combined chop.
+  Both paths use the live [player religion](religion_modifiers.md)
+  harvest modifier, even when a separate chop modifier is present.
   A positive extra-gold entry credits the entire chop total exactly once.
 
 ## Impassable plots

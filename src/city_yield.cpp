@@ -723,7 +723,7 @@ GameAttribute CityYields::CalculateYield(Index yield, Hash kind) const {
 
     const auto majority = religion ? religion->GetMajorityReligion() : -1;
     if (majority > 0 && worship) {
-        const auto* founder = worship(majority);
+        const auto founder = worship(majority);
         if (founder && founder->building != -1 && state.buildings
             && state.buildings->HasBuilding(founder->building)) {
             const bool domestic = state.key.owner == founder->founder;

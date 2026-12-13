@@ -1,4 +1,25 @@
 rva	implementation	test	status	limits
+0x21f1150	c6::religion_effects::NameToBeliefYieldType	tests/religion_effects.cpp belief_income	implemented	-
+0x2343e70	c6::religion_effects::AddPlayerBeliefYield::Initialize	tests/religion_effects.cpp belief_income	implemented	Resolved argument values
+0x2344030	c6::religion_effects::AddPlayerBeliefYield::Apply	tests/religion_effects.cpp belief_income	implemented	-
+0x2344060	c6::religion_effects::AddPlayerBeliefYield::Remove	tests/religion_effects.cpp belief_income	implemented	-
+0x2344070	c6::religion_effects::AddPlayerBeliefYield::SupportsRemove	tests/religion_effects.cpp belief_income	implemented	-
+0x2344180	c6::religion_effects::AddReligiousBeliefYield::Initialize	tests/religion_effects.cpp belief_income	implemented	Resolved argument values
+0x2344340	c6::religion_effects::AddReligiousBeliefYield::Apply	tests/religion_effects.cpp belief_income	implemented	-
+0x2344370	c6::religion_effects::AddReligiousBeliefYield::Remove	tests/religion_effects.cpp belief_income	implemented	-
+0x2344380	c6::religion_effects::AddReligiousBeliefYield::SupportsRemove	tests/religion_effects.cpp belief_income	implemented	-
+0x23443b0	c6::religion_effects::AddReligiousBuilding::Initialize	tests/religion_effects.cpp worship	implemented	Resolved argument values
+0x2344420	c6::religion_effects::AddReligiousBuilding::Apply	tests/religion_effects.cpp worship	implemented	Resolved belief religion type
+0x2344470	c6::religion_effects::AddReligiousBuilding::Remove	tests/religion_effects.cpp worship	implemented	-
+0x2344480	c6::religion_effects::AddReligiousBuilding::SupportsRemove	tests/religion_effects.cpp worship	implemented	-
+0x23444b0	c6::religion_effects::AddReligiousBuildingMultiplier::Initialize	tests/religion_effects.cpp worship	implemented	Resolved argument values
+0x23445a0	c6::religion_effects::AddReligiousBuildingMultiplier::Apply	tests/religion_effects.cpp worship	implemented	-
+0x23445d0	c6::religion_effects::AddReligiousBuildingMultiplier::Remove	tests/religion_effects.cpp worship	implemented	-
+0x23445e0	c6::religion_effects::AddReligiousBuildingMultiplier::SupportsRemove	tests/religion_effects.cpp worship	implemented	-
+0x2344610	c6::religion_effects::AddReligiousUnit::Initialize	tests/religion_effects.cpp worship	implemented	Resolved argument values
+0x2344680	c6::religion_effects::AddReligiousUnit::Apply	tests/religion_effects.cpp worship	implemented	Resolved belief religion type
+0x23446d0	c6::religion_effects::AddReligiousUnit::Remove	tests/religion_effects.cpp worship	implemented	-
+0x23446e0	c6::religion_effects::AddReligiousUnit::SupportsRemove	tests/religion_effects.cpp worship	implemented	-
 0x23455d0	c6::religion_effects::AdjustBuildingSpreadCharges::Initialize	tests/religion_effects.cpp charges	implemented	Resolved argument values
 0x2345650	c6::religion_effects::AdjustBuildingSpreadCharges::Apply	tests/religion_effects.cpp charges	implemented	-
 0x2345670	c6::religion_effects::AdjustBuildingSpreadCharges::Remove	tests/religion_effects.cpp charges	implemented	-
@@ -11,9 +32,15 @@ rva	implementation	test	status	limits
 0x234cac0	c6::religion_effects::AdjustGainsFounderBeliefMajorityReligion::Initialize	tests/religion_effects.cpp beliefs	implemented	Resolved argument values
 0x234cb20	c6::religion_effects::AdjustGainsFounderBeliefMajorityReligion::Apply	tests/religion_effects.cpp beliefs	implemented	-
 0x234cb40	c6::religion_effects::AdjustGainsFounderBeliefMajorityReligion::Remove	tests/religion_effects.cpp beliefs	implemented	-
+0x234e6b0	c6::religion_effects::AdjustPlayerFaithFromDispersal::Initialize	tests/religion_effects.cpp faith_modifiers	implemented	Resolved argument values
+0x234e730	c6::religion_effects::AdjustPlayerFaithFromDispersal::Apply	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x234e750	c6::religion_effects::AdjustPlayerFaithFromDispersal::Remove	tests/religion_effects.cpp faith_modifiers	implemented	-
 0x23536c0	c6::religion_effects::AdjustReligionAwardsEnvoy::Initialize	tests/religion_effects.cpp beliefs	implemented	Resolved argument values
 0x2353730	c6::religion_effects::AdjustReligionAwardsEnvoy::Apply	tests/religion_effects.cpp beliefs	implemented	Resolved belief religion type
 0x2353790	c6::religion_effects::AdjustReligionAwardsEnvoy::Remove	tests/religion_effects.cpp beliefs	implemented	-
+0x23537c0	c6::religion_effects::AdjustReligionBuildingDiscount::Initialize	tests/religion_effects.cpp faith_modifiers	implemented	Resolved argument values
+0x2353840	c6::religion_effects::AdjustReligionBuildingDiscount::Apply	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x2353860	c6::religion_effects::AdjustReligionBuildingDiscount::Remove	tests/religion_effects.cpp faith_modifiers	implemented	-
 0x23538a0	c6::religion_effects::AdjustReligionEnableAutoSpread::Initialize	tests/religion_effects.cpp beliefs	implemented	Resolved argument values
 0x2353910	c6::religion_effects::AdjustReligionEnableAutoSpread::Apply	tests/religion_effects.cpp beliefs	implemented	Resolved belief religion type
 0x2353970	c6::religion_effects::AdjustReligionEnableAutoSpread::Remove	tests/religion_effects.cpp beliefs	implemented	-
@@ -24,6 +51,12 @@ rva	implementation	test	status	limits
 0x2353c00	c6::religion_effects::AdjustReligiousSpreadStrength::Initialize	tests/religion_effects.cpp pressure	implemented	Resolved argument values
 0x2353d20	c6::religion_effects::AdjustReligiousSpreadStrength::Apply	tests/religion_effects.cpp pressure	implemented	Resolved belief founder
 0x2353d60	c6::religion_effects::AdjustReligiousSpreadStrength::Remove	tests/religion_effects.cpp pressure	implemented	Resolved belief founder
+0x2356f10	c6::religion_effects::AdjustUnitEnableWallAttackWholeGameSameReligion::Initialize	tests/religion_effects.cpp wall_counts	implemented	Resolved argument values
+0x2356f30	c6::religion_effects::AdjustUnitEnableWallAttackWholeGameSameReligion::Apply	tests/religion_effects.cpp wall_counts	implemented	-
+0x2356f50	c6::religion_effects::AdjustUnitEnableWallAttackWholeGameSameReligion::Remove	tests/religion_effects.cpp wall_counts	implemented	-
+0x2356f90	c6::religion_effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Initialize	tests/religion_effects.cpp wall_counts	implemented	Resolved argument values
+0x2357000	c6::religion_effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Apply	tests/religion_effects.cpp wall_counts	implemented	Valid promotion class index
+0x2357020	c6::religion_effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove	tests/religion_effects.cpp wall_counts	implemented	Valid promotion class index
 0x2357310	c6::religion_effects::AdjustUnitEvictPercent::Initialize	tests/religion_effects.cpp unit_modifiers	implemented	Resolved argument values
 0x2357390	c6::religion_effects::AdjustUnitEvictPercent::Apply	tests/religion_effects.cpp unit_modifiers	implemented	-
 0x23573b0	c6::religion_effects::AdjustUnitEvictPercent::Remove	tests/religion_effects.cpp unit_modifiers	implemented	-
@@ -47,13 +80,39 @@ rva	implementation	test	status	limits
 0x235cef0	c6::religion_effects::AdoptAllyFoundedReligions::Initialize	tests/religion_effects.cpp beliefs	implemented	Resolved argument values
 0x235cf50	c6::religion_effects::AdoptAllyFoundedReligions::Apply	tests/religion_effects.cpp beliefs	implemented	-
 0x235cf70	c6::religion_effects::AdoptAllyFoundedReligions::Remove	tests/religion_effects.cpp beliefs	implemented	-
+0x236bb30	c6::religion_effects::GrantPlayerFaithFromHarvest::Initialize	tests/religion_effects.cpp faith_modifiers	implemented	Resolved argument values
+0x236bbb0	c6::religion_effects::GrantPlayerFaithFromHarvest::Apply	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236bbd0	c6::religion_effects::GrantPlayerFaithFromHarvest::Remove	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236bbe0	c6::religion_effects::GrantPlayerFaithFromHarvest::SupportsRemove	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236bc10	c6::religion_effects::GrantPlayerFaithFromRemoveFeature::Initialize	tests/religion_effects.cpp faith_modifiers	implemented	Resolved argument values
+0x236bc90	c6::religion_effects::GrantPlayerFaithFromRemoveFeature::Apply	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236bcb0	c6::religion_effects::GrantPlayerFaithFromRemoveFeature::Remove	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236bcc0	c6::religion_effects::GrantPlayerFaithFromRemoveFeature::SupportsRemove	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236bed0	c6::religion_effects::GrantPlayerReligiousPressureGreatPersonActivated::Initialize	tests/religion_effects.cpp great_person_pressure	implemented	Resolved argument values
+0x236bf50	c6::religion_effects::GrantPlayerReligiousPressureGreatPersonActivated::Apply	tests/religion_effects.cpp great_person_pressure	implemented	-
+0x236bf70	c6::religion_effects::GrantPlayerReligiousPressureGreatPersonActivated::Remove	tests/religion_effects.cpp great_person_pressure	implemented	-
+0x236fce0	c6::religion_effects::NaturalWonderRelic::Initialize	tests/religion_effects.cpp faith_modifiers	implemented	Resolved argument values
+0x236fd60	c6::religion_effects::NaturalWonderRelic::Apply	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236fd80	c6::religion_effects::NaturalWonderRelic::Remove	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x236fda0	c6::religion_effects::NaturalWonderRelic::SupportsRemove	tests/religion_effects.cpp faith_modifiers	implemented	-
+0x23719b0	c6::religion_effects::TreatCapitalAsHolyCity::Initialize	tests/religion_effects.cpp trade_and_sites	implemented	Resolved argument values
+0x2371a10	c6::religion_effects::TreatCapitalAsHolyCity::Apply	tests/religion_effects.cpp trade_and_sites	implemented	-
+0x2371a30	c6::religion_effects::TreatCapitalAsHolyCity::Remove	tests/religion_effects.cpp trade_and_sites	implemented	-
 0x23a3650	c6::religion_effects::AdjustCityReligionIgnorePressure::Initialize	tests/religion_effects.cpp pressure	implemented	Resolved argument values
 0x23a36b0	c6::religion_effects::AdjustCityReligionIgnorePressure::Apply	tests/religion_effects.cpp pressure	implemented	-
 0x23a36d0	c6::religion_effects::AdjustCityReligionIgnorePressure::Remove	tests/religion_effects.cpp pressure	implemented	-
 0x23a3720	c6::religion_effects::AdjustCityReligionPressure::Initialize	tests/religion_effects.cpp pressure	implemented	Resolved argument values
 0x23a37a0	c6::religion_effects::AdjustCityReligionPressure::Apply	tests/religion_effects.cpp pressure	implemented	-
 0x23a37c0	c6::religion_effects::AdjustCityReligionPressure::Remove	tests/religion_effects.cpp pressure	implemented	-
+0x23af780	c6::religion_effects::TreatHolySiteAsHolyCity::Initialize	tests/religion_effects.cpp trade_and_sites	implemented	Resolved argument values
+0x23af7e0	c6::religion_effects::TreatHolySiteAsHolyCity::Apply	tests/religion_effects.cpp trade_and_sites	implemented	-
+0x23af800	c6::religion_effects::TreatHolySiteAsHolyCity::Remove	tests/religion_effects.cpp trade_and_sites	implemented	-
+0x23d57c0	c6::religion_effects::AdjustPlayerTradeRouteReligiousPressure::Initialize	tests/religion_effects.cpp trade_and_sites	implemented	Resolved argument values
+0x23d58a0	c6::religion_effects::AdjustPlayerTradeRouteReligiousPressure::Apply	tests/religion_effects.cpp trade_and_sites	implemented	-
+0x23d58f0	c6::religion_effects::AdjustPlayerTradeRouteReligiousPressure::Remove	tests/religion_effects.cpp trade_and_sites	implemented	-
 0x23d8110	c6::religion_effects::AdjustUnitInitiationYieldPopulation::Initialize	tests/religion_effects.cpp unit_modifiers	implemented	Resolved argument values
 0x23d81d0	c6::religion_effects::AdjustUnitInitiationYieldPopulation::Apply	tests/religion_effects.cpp unit_modifiers	implemented	-
 0x23d81f0	c6::religion_effects::AdjustUnitInitiationYieldPopulation::Remove	tests/religion_effects.cpp unit_modifiers	implemented	-
+0x2422760	c6::religion_effects::ChangeEnableWallAttackWholeGameSameReligion	tests/religion_effects.cpp wall_counts	implemented	-
+0x2422790	c6::religion_effects::ChangeEnableWallAttackWholeGameSameReligionPromotionClass	tests/religion_effects.cpp wall_counts	implemented	Valid promotion class index
 0x24230f0	c6::religion_effects::PlayerUnits::ChangeExtraSpreadCharges	tests/religion_effects.cpp charges	implemented	-

@@ -1,5 +1,8 @@
 #include "c6/religion.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/ranged_operations.hpp"
+#include "c6/religious_actions.hpp"
+#include "c6/requirements.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -78,6 +81,191 @@ const ReligionData* adopted_religion(const PlayerReligion& owner, const GameReli
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2b622f0
+const initialization::Player& PlayerReligion::GetPlayer() const { return *parent; }
+
+// Linux XP2 RVA 0x2b624b0
+initialization::Player& PlayerReligion::EditPlayer() { return *parent; }
+
+// Linux XP2 RVA 0x2b5e830
+void PlayerReligion::Initialize(initialization::Player& owner, const religious_actions::Rules& rules,
+                                GreatPersonActivated& activated, ranged_operations::PlayerWalls& walls,
+                                std::size_t promotion_classes) {
+    parent = &owner;
+    actions = &rules;
+    id = GetPlayer().GetID();
+    archive_id = NotificationTarget{static_cast<std::int16_t>(id), 0x1f, 0}.GetBits();
+    strength_by_religion.assign(actions->lifetime.world.religions.religion_hashes.size(), 0);
+    auto disconnect = activated.Subscribe([this](const initialization::StartingUnit* unit, Id person) {
+        OnGreatPersonActivated(unit, person);
+    });
+    if (unsubscribe) unsubscribe();
+    unsubscribe = std::move(disconnect);
+    Reset(walls, promotion_classes);
+}
+
+// Linux XP2 RVA 0x2b5eaa0
+void PlayerReligion::Reset(ranged_operations::PlayerWalls& walls, std::size_t promotion_classes) {
+    const auto& world = actions->lifetime.world;
+    auto& faith = world.grants.faith.players.at(id);
+    faith.faith_q8 = 0;
+    faith_rate_change = 0;
+    faith.pantheon = none;
+    beliefs_earned = 0;
+    great_person_founder = none;
+    holy_city = PlotCoord::Default();
+    belief_yields.clear();
+    worship_modifiers.clear();
+    building_discount = 0;
+    spread_distance = world.religions.rules.adjacent_distance;
+    combat_loss = 0;
+    faith_harvest = 0;
+    faith_chop = 0;
+    faith_barbarian_plunder = 0;
+    adopts_ally_religions = false;
+    ally_capital_as_holy_city = 0;
+    holy_sites_as_holy_cities = 0;
+    launched_inquisition = 0;
+    all_follower_beliefs = false;
+    majority_founder_belief = false;
+    faith_per_peaceful_founder = 0;
+    spread_modifier = 0;
+    spread_tech = none;
+    tech_modifier = 0;
+    natural_wonder_relic = 0;
+    dispersal_faith = 0;
+    great_person_pressure = 0;
+    walls.same_religion = 0;
+    walls.same_religion_by_class.assign(promotion_classes, 0);
+    start_inquisition_charges = none;
+    trade_destination = 0;
+    trade_origin = 0;
+}
+
+// Linux XP2 RVA 0x2b5edc0
+void PlayerReligion::Uninitialize() {
+    archive_id = UINT32_MAX;
+    parent = nullptr;
+    id = none;
+    actions = nullptr;
+    if (unsubscribe) unsubscribe();
+    unsubscribe = {};
+}
+
+// Linux XP2 RVA 0x2b61050
+bool PlayerReligion::HasReligiousFoundingUnit(std::span<const bool> can_found) const {
+    for (std::size_t index = 0; index < can_found.size(); ++index) {
+        if (can_found[index] && GetPlayer().GetUnits()->GetNumUnitsOfType(Id(index)) > 0) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29ecc30
+Id PlayerReligion::GetGreatPersonFounder() const { return great_person_founder; }
+
+// Linux XP2 RVA 0x2423f50
+void PlayerReligion::ChangeReligiousPressurePerGreatPersonActivated(Id delta) {
+    great_person_pressure = add(great_person_pressure, delta);
+}
+
+// Linux XP2 RVA 0x2b62490
+Id PlayerReligion::GetReligiousPressurePerGreatPersonActivated() const { return great_person_pressure; }
+
+// Linux XP2 RVA 0x2b5e980
+void PlayerReligion::OnGreatPersonActivated(const initialization::StartingUnit* unit, Id person) const {
+    if (!unit || person == none || unit->GetOwner() != GetPlayer().GetID()) return;
+    const auto& game = actions->lifetime.world.religions;
+    if (!unit->GetPlot(game.map) || GetReligiousPressurePerGreatPersonActivated() <= 0) return;
+    Id type = GetReligionTypeCreated(game);
+    if (type == none) type = GetReligionInMajorityOfCities(game);
+    if (type == none) return;
+    actions->SpreadReligiousPressure(type, none, unit->GetLocation(), unit->GetOwner(),
+        GetReligiousPressurePerGreatPersonActivated(), whole(-1), actions->victory_range);
+}
+
+// Linux XP2 RVA 0x2421610
+void PlayerReligion::ChangeFaithFromDispersal(Id delta) {
+    dispersal_faith = add(dispersal_faith, delta);
+}
+
+// Linux XP2 RVA 0x2423ed0
+void PlayerReligion::ChangeFaithHarvestModifier(Id delta) { faith_harvest = add(faith_harvest, delta); }
+
+// Linux XP2 RVA 0x2d9fb70
+Id PlayerReligion::GetFaithHarvestModifier() const { return faith_harvest; }
+
+// Linux XP2 RVA 0x2423f00
+void PlayerReligion::ChangeFaithChopModifier(Id delta) { faith_chop = add(faith_chop, delta); }
+
+// Linux XP2 RVA 0x24243a0
+void PlayerReligion::SetNaturalWonderRelic(Id delta) { natural_wonder_relic = add(natural_wonder_relic, delta); }
+
+// Linux XP2 RVA 0x2422220
+void PlayerReligion::ChangeReligionBuildingDiscount(Id delta) {
+    building_discount = add(building_discount, delta);
+}
+
+// Linux XP2 RVA 0x2889760
+Id PlayerReligion::GetReligionBuildingDiscount() const { return building_discount; }
+
+// Linux XP2 RVA 0x2b60680
+void PlayerReligion::AddReligiousBuildingModifier(Id yield, Id percent, bool founder_only) {
+    worship_modifiers.push_back({yield, percent, founder_only});
+}
+
+// Linux XP2 RVA 0x2b606e0
+Id PlayerReligion::GetWorshipBuilding(const GameReligion& game) const {
+    const auto* founded = game.GetReligionCreatedByPlayer(id);
+    return founded && !founded->enabled_buildings.empty() ? founded->enabled_buildings.front() : none;
+}
+
+// Linux XP2 RVA 0x2b61630
+void PlayerReligion::SetTreatHolySitesAsHolyCities(bool value) { holy_sites_as_holy_cities = value; }
+
+// Linux XP2 RVA 0x28c5340
+bool PlayerReligion::TreatHolySitesAsHolyCities() const { return holy_sites_as_holy_cities != 0; }
+
+// Linux XP2 RVA 0x2b61670
+void PlayerReligion::SetTreatAllyCapitalAsHolyCity(bool value) { ally_capital_as_holy_city = value; }
+
+// Linux XP2 RVA 0x28c5330
+bool PlayerReligion::TreatAllyCapitalAsHolyCity() const { return ally_capital_as_holy_city != 0; }
+
+// Linux XP2 RVA 0x242c9f0
+void PlayerReligion::ChangeSpreadTradeRoutePressureDestinationModifier(Id delta) {
+    trade_destination = add(trade_destination, delta);
+}
+
+// Linux XP2 RVA 0x242ca10
+void PlayerReligion::ChangeSpreadTradeRoutePressureOriginModifier(Id delta) {
+    trade_origin = add(trade_origin, delta);
+}
+
+// Linux XP2 RVA 0x2c0d7e0
+Id PlayerReligion::GetSpreadTradeRoutePressureDestinationModifier() const { return trade_destination; }
+
+// Linux XP2 RVA 0x2c0d7c0
+Id PlayerReligion::GetSpreadTradeRoutePressureOriginModifier() const { return trade_origin; }
+
+// Linux XP2 RVA 0x2a16cc0
+void GameReligion::AddBuilding(Id type, Id building) {
+    if (auto* data = EditReligion(type)) data->enabled_buildings.push_back(building);
+}
+
+// Linux XP2 RVA 0x2a16d60
+void GameReligion::AddUnit(Id type, Id unit) {
+    if (auto* data = EditReligion(type)) data->enabled_units.push_back(unit);
+}
+
+// Linux XP2 RVA 0x2a17290
+bool GameReligion::IsUnitEnabledByThisReligion(Id type, Id unit) const {
+    for (const auto& row : GetReligions()) {
+        if (row.type == type && std::ranges::find(row.enabled_units, unit) != row.enabled_units.end())
+            return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x2a16d90
 const ReligionData* GameReligion::GetReligion(Id type) const {
@@ -844,11 +1032,11 @@ Q8 CityReligion::GetPressureFromCity(const GameReligion& game) const {
     auto pressure = whole(rules.adjacent_per_turn);
     bool holy = parent->location == data->holy_city;
     if (!holy) {
-        if (owner.suzerain != none && owner.ally_capital_as_holy_city) {
+        if (owner.suzerain != none && owner.TreatAllyCapitalAsHolyCity()) {
             const auto* founded = game.GetReligionCreatedByPlayer(owner.suzerain);
             holy = founded && founded->type == type;
         }
-        if (owner.holy_sites_as_holy_cities && HasHolySite()) holy = true;
+        if (owner.TreatHolySitesAsHolyCities() && HasHolySite()) holy = true;
     }
     if (holy) pressure = multiply(pressure, whole(rules.holy_city_multiplier));
     else if (HasHolySite()) pressure = multiply(pressure, whole(rules.holy_site_multiplier));

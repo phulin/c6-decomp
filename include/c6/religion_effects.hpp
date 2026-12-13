@@ -152,4 +152,134 @@ struct AdjustReligionEnableAutoSpread {
     bool Remove(GameReligion& game, Id type) const;
 };
 
+[[nodiscard]] religion::BeliefYieldType NameToBeliefYieldType(std::uint32_t name);
+
+struct AddPlayerBeliefYield {
+    religion::BeliefYield row{religion::BeliefYieldType(-1), -1, 0, 0};
+    bool Initialize(Q8 amount_q8 = 0, const char* kind = "", Id district = -1,
+                    Q8 per_q8 = 0, Id yield = -1);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AddReligiousBeliefYield {
+    religion::BeliefYield row{religion::BeliefYieldType(-1), -1, 0, 0};
+    bool Initialize(Q8 amount_q8 = 0, const char* kind = "", Id district = -1,
+                    Q8 per_q8 = 0, Id yield = -1);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AddReligiousBuilding {
+    Id building = -1;
+    bool Initialize(Id index = -1);
+    bool Apply(GameReligion& game, Id type) const;
+    bool Remove(GameReligion& game, Id type) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AddReligiousUnit {
+    Id unit = -1;
+    bool Initialize(Id index = -1);
+    bool Apply(GameReligion& game, Id type) const;
+    bool Remove(GameReligion& game, Id type) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AddReligiousBuildingMultiplier {
+    Id yield = -1, percent = 0;
+    bool founder_only = false;
+    bool Initialize(Q8 multiplier_q8 = 0, Id index = -1, bool founder = false);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustPlayerFaithFromDispersal {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+};
+
+struct AdjustReligionBuildingDiscount {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+};
+
+struct GrantPlayerFaithFromHarvest {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct GrantPlayerFaithFromRemoveFeature {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct GrantPlayerReligiousPressureGreatPersonActivated {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+};
+
+struct NaturalWonderRelic {
+    Id amount = 0;
+    bool Initialize(Q8 amount_q8 = 0);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct TreatCapitalAsHolyCity {
+    bool enable = false;
+    bool Initialize(bool value = false);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+};
+
+struct TreatHolySiteAsHolyCity {
+    bool enable = false;
+    bool Initialize(bool value = false);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+};
+
+struct AdjustPlayerTradeRouteReligiousPressure {
+    Id amount = 0;
+    bool origin = false, destination = false;
+    bool Initialize(Q8 amount_q8 = 0, bool from = false, bool to = false);
+    bool Apply(PlayerReligion& subject) const;
+    bool Remove(PlayerReligion& subject) const;
+};
+
+// The combat manager already owns both counters used by the matching getters.
+using ranged_operations::PlayerWalls;
+void ChangeEnableWallAttackWholeGameSameReligion(PlayerWalls&, Id delta);
+void ChangeEnableWallAttackWholeGameSameReligionPromotionClass(PlayerWalls&, Id delta, Id index);
+
+struct AdjustUnitEnableWallAttackWholeGameSameReligion {
+    bool Initialize();
+    bool Apply(PlayerWalls&) const;
+    bool Remove(PlayerWalls&) const;
+};
+
+struct AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass {
+    Id index = -1;
+    bool Initialize(Id promotion_class = -1);
+    bool Apply(PlayerWalls&) const;
+    bool Remove(PlayerWalls&) const;
+};
+
 } // namespace c6::religion_effects

@@ -107,14 +107,9 @@ struct HappinessYield {
     std::int32_t yield, percent;
 };
 
-struct WorshipModifier {
-    std::int32_t yield, percent;
-    bool founder_only;
-};
-
 struct WorshipYields {
     std::int32_t founder, building;
-    std::vector<WorshipModifier> modifiers{};
+    std::span<const WorshipModifier> modifiers{};
 
     [[nodiscard]] std::int32_t GetReligiousBuildingYieldMultiplier(
         std::int32_t yield, bool domestic) const;
@@ -158,7 +153,7 @@ struct CityYields {
     std::function<Index(WorkerCityID, Index yield)> outgoing_q8{}, incoming_q8{};
     const religion::CityReligion* religion = nullptr;
     // Resolve majority religion, valid founder and worship building.
-    std::function<const WorshipYields*(Index)> worship{};
+    std::function<std::optional<WorshipYields>(Index)> worship{};
     std::optional<Index> established_governor_titles{};
     Hash project = 0xffffffffu;
     bool locked = false;
