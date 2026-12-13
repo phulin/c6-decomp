@@ -2,6 +2,8 @@
 
 #include "c6/congress.hpp"
 #include "c6/relations.hpp"
+#include "c6/treaty_terms.hpp"
+#include "c6/war_declaration.hpp"
 
 namespace c6::requirements {
 namespace {
@@ -342,6 +344,139 @@ State PlayerHasManyAlliances::Test() {
 void PlayerHasManyAlliances::OnTurnStarted(View player) {
     const auto* a = ResolvePlayer(GetContext());
     if (a && a->player.id == player.player.id) Invalidate();
+}
+
+// Linux XP2 RVA 0x2aaba30
+std::int32_t WarQueries::IsFightingJointWarAgainst(Int actor, Int target) const {
+    for (Int id : wars.treaties().alive) {
+        if (id == actor || id == target || !world.alive(id)) continue;
+        if (world.relations.GetJointWarTarget(actor, id) == target) return id;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2aabb80
+bool WarQueries::IsFightingAnyJointWarWith(Int actor, Int other) const {
+    return world.relations.GetJointWarTarget(actor, other) != -1;
+}
+
+// Linux XP2 RVA 0x23865e0
+bool PlayerIsNeighbor::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = queries_.signals.built.Subscribe(
+        // Linux XP2 RVA 0x2404420
+        [this](const WorkerCityID* city, bool) { if (city) OnCityChanged(*city); });
+    handles_[1] = queries_.signals.destroyed.Subscribe(
+        // Linux XP2 RVA 0x2404510
+        [this](const WorkerCityID* city) { if (city) OnCityChanged(*city); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2386720
+State PlayerIsNeighbor::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    return context && subject && data_.wars.AreAdjacentEmpires(context->player.id, subject->player.id)
+        ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x2386790
+void PlayerIsNeighbor::OnCityChanged(const WorkerCityID& city) {
+    if (Involves(city.owner)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b7ba0
+bool PlayerAtWarWithNeighbor::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x2411c30
+        [this](View a, View b, Int, bool) { OnWarStateChanged(a, b); });
+    handles_[1] = world_.peace.Subscribe(
+        // Linux XP2 RVA 0x2411d10
+        [this](View a, View b) { OnWarStateChanged(a, b); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b7d80
+State PlayerAtWarWithNeighbor::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!context || !subject) return NotMet;
+    const Int player = subject->player.id;
+    for (Int other : world_.majors) {
+        if (!world_.IsAtWarWith(player, other) || !data_.wars.AreAdjacentEmpires(player, other)) continue;
+        if (data_.IsFightingJointWarAgainst(player, other) == context->player.id) continue;
+        const auto* e = data_.emergencies.GetEmergency(other, -1);
+        if (!e || !e->ContainsPlayerID(context->player.id)) return Met;
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23b7ec0
+void PlayerAtWarWithNeighbor::OnWarStateChanged(View a, View b) {
+    if (SubjectInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b9440
+bool PlayerDeclaredWar::OnInitialize(const Parameters&) {
+    Disconnect();
+    type_ = -1;
+    if (options_.war_type == "SURPRISE_WAR") type_ = diplomacy::war::surprise;
+    else if (options_.war_type == "JOINT_WAR") type_ = diplomacy::war::joint;
+    opponent_ = -1;
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x24125d0
+        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+    handles_[1] = world_.peace.Subscribe(
+        // Linux XP2 RVA 0x24126b0
+        [this](View a, View b) { OnPeaceDeclared(a, b); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b97d0
+State PlayerDeclaredWar::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!context || !subject) return NotMet;
+    const Int observer = context->player.id, player = subject->player.id;
+    if (observer == player) return NeverMet;
+    const Int filter = std::exchange(opponent_, -1);
+    const auto& game = world_.relations;
+    if (options_.while_met && !game.player(observer).HasMet(player, game)) return NotMet;
+    for (Int other : data_.wars.treaties().alive) {
+        if (other == player || (filter != -1 && filter != other)) continue;
+        if (type_ != -1 && game.GetWarType(player, other) != type_) continue;
+        if (type_ == diplomacy::war::joint) {
+            if (other != observer && data_.IsFightingAnyJointWarWith(observer, player)) return Met;
+        } else if (game.StartedWarWith(player, other)) {
+            return Met;
+        }
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23b9990
+void PlayerDeclaredWar::OnWarDeclared(View actor, View target, Int type) {
+    const auto* subject = ResolvePlayer(GetSubject());
+    if ((type_ != -1 && type != type_) || !subject || &subject->player != &actor.player) return;
+    opponent_ = target.player.id;
+    if (options_.exclude_emergencies) {
+        const auto* e = data_.emergencies.GetEmergency(opponent_, -1);
+        const auto* context = ResolvePlayer(GetContext());
+        if (e && e->ContainsPlayerID(actor.player.id) && context && e->ContainsPlayerID(context->player.id))
+            return;
+    }
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x23b9a80
+void PlayerDeclaredWar::OnPeaceDeclared(View a, View b) {
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!subject) return;
+    if (&subject->player == &a.player) opponent_ = b.player.id;
+    else if (&subject->player == &b.player) opponent_ = a.player.id;
+    else return;
+    Invalidate();
 }
 
 } // namespace c6::requirements

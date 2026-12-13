@@ -5,8 +5,8 @@
 #include <set>
 #include <span>
 
-namespace c6::congress { struct Emergency; }
-namespace c6::diplomacy { struct DiplomaticRelations; struct PlayerDiplomacy; }
+namespace c6::congress { struct Emergency; struct EmergencyStore; }
+namespace c6::diplomacy { struct DiplomaticRelations; struct PlayerDiplomacy; struct WarContext; }
 
 namespace c6::requirements {
 
@@ -140,6 +140,57 @@ public:
 private:
     Int minimum_;
     bool fewer_;
+};
+
+struct WarQueries {
+    using Int = std::int32_t;
+    RelationQueries& world;
+    const diplomacy::WarContext& wars;
+    const congress::EmergencyStore& emergencies;
+    [[nodiscard]] Int IsFightingJointWarAgainst(Int actor, Int target) const;
+    [[nodiscard]] bool IsFightingAnyJointWarWith(Int actor, Int other) const;
+};
+
+class PlayerIsNeighbor final : public RelationRequirement {
+public:
+    PlayerIsNeighbor(PlayerQueries queries, WarQueries& data)
+        : RelationRequirement(std::move(queries), data.world), data_(data) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnCityChanged(const WorkerCityID&);
+private:
+    WarQueries& data_;
+};
+
+class PlayerAtWarWithNeighbor final : public RelationRequirement {
+public:
+    PlayerAtWarWithNeighbor(PlayerQueries queries, WarQueries& data)
+        : RelationRequirement(std::move(queries), data.world), data_(data) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnWarStateChanged(View, View);
+private:
+    WarQueries& data_;
+};
+
+struct DeclarationOptions {
+    bool while_met = false;
+    bool exclude_emergencies = false;
+    std::string war_type{};
+};
+
+class PlayerDeclaredWar final : public RelationRequirement {
+public:
+    PlayerDeclaredWar(PlayerQueries queries, WarQueries& data, DeclarationOptions options = {})
+        : RelationRequirement(std::move(queries), data.world), data_(data), options_(std::move(options)) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnWarDeclared(View, View, Int);
+    void OnPeaceDeclared(View, View);
+private:
+    WarQueries& data_;
+    DeclarationOptions options_;
+    Int opponent_ = -1, type_ = -1;
 };
 
 } // namespace c6::requirements

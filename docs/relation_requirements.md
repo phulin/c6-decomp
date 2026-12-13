@@ -11,3 +11,14 @@ Bind both modifier interfaces and keep the player roster, game turn and relation
 * The alliance-count comparison uses the absolute owner minimum and the stock argument spelling `ChecKForFewer`. Equality passes when that flag is clear.
 
 The player war query uses the same validity, alive and relation checks as the placement implementation. The host supplies alive status without a placement map. Missing player bindings safely fail checks that assume native player pointers.
+
+## Neighbors and declarations
+
+`WarQueries` uses the same diplomatic relation table as the treaty context. Supply the live player span on the treaties, the living major span for major-only checks, city locations and the active emergency store.
+
+* The neighborhood check tests proximity from context to subject. A city built or destroyed by either side triggers a fresh check.
+* The neighboring war check scans major opponents of the subject. It skips an opponent when the first living joint partner in player order is the context player, or the opponent's emergency includes that player. War and peace signals must involve the subject.
+* The declaration check recognizes `SURPRISE_WAR` and `JOINT_WAR`. Other strings leave the type unrestricted. The joint check excludes the context as opponent and tests for any joint target shared by context and subject. Other types require the subject to have started the war. Self is permanently excluded. The optional contact test reads the context player's contact with the subject.
+* A matching declaration or peace event restricts the next evaluation to its opponent. A declaration involving two members of the opponent's emergency can suppress the immediate refresh. The opponent remains set until a test consumes it. The exclusion does not apply during an ordinary scan.
+
+Tests cover the two roster orders, the first joint partner, event direction, the one-evaluation opponent filter and the distinction between suppressing a refresh and failing the check.

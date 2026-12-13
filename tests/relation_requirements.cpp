@@ -2,6 +2,8 @@
 
 #include "c6/congress.hpp"
 #include "c6/relations.hpp"
+#include "c6/treaty_terms.hpp"
+#include "c6/war_declaration.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -48,6 +50,116 @@ struct Fixture {
     }
     void alliance(Int a, Int b, Int type) { game.alliance_types[game.index(a,b)] = type; }
 };
+
+struct WarFixture : Fixture {
+    Int all[4]{1, 3, 0, 2};
+    deals::Treaties terms{game, {}, {}, all};
+    deals::Context deals;
+    diplomacy::WarContext wars{deals};
+    congress::EmergencyStore emergencies;
+    WarQueries data{r, wars, emergencies};
+    WarFixture() { deals.treaties = &terms; }
+    void declare(Int actor, Int other, Int type) {
+        war(actor, other, type);
+        game.pairs[game.index(actor, other)].aggressor = type == -1 ? -1 : actor;
+    }
+};
+
+void neighbors() {
+    WarFixture f;
+    PlayerIsNeighbor near(f.q, f.data);
+    PlayerAtWarWithNeighbor neighbor_war(f.q, f.data);
+    check(near.Initialize(f.params) && !near.IsMet() && neighbor_war.Initialize(f.params) &&
+          !neighbor_war.IsMet(), "no cities or wars");
+    WorkerCityID a{0, 0}, b{1, 1}, c{2, 2};
+    f.wars.adjacent_cities = 0;
+    f.signals.built.Emit(&c, true);
+    check(!near.IsMet() && near.Test() == Met, "unrelated founder");
+    f.signals.built.Emit(&a, false);
+    check(near.IsMet(), "context founder");
+    f.wars.adjacent_cities = 1;
+    f.signals.destroyed.Emit(&b);
+    check(!near.IsMet(), "subject loses city");
+    f.wars.adjacent_cities = 0;
+    near.OnCityChanged(a);
+    check(near.IsMet(), "owner match");
+    f.war(1, 3, 0);
+    check(neighbor_war.Test() == NotMet, "minor war excluded");
+    f.war(1, 2, 0);
+    f.r.war.Emit(f.a, f.c, 0, true);
+    check(!neighbor_war.IsMet() && neighbor_war.Test() == Met, "war ignores nonsubject event");
+    f.r.war.Emit(f.c, f.b, 0, false);
+    check(neighbor_war.IsMet(), "subject on either side");
+    f.wars.adjacent_cities = 1;
+    check(neighbor_war.Test() == NotMet, "distant major");
+    f.wars.adjacent_cities = 0;
+    f.game.SetJointWarTarget(1, 0, 2, f.turn);
+    check(f.data.IsFightingJointWarAgainst(1, 2) == 0 && neighbor_war.Test() == NotMet,
+          "context is joint participant");
+    f.game.SetJointWarTarget(1, 3, 2, f.turn);
+    check(f.data.IsFightingJointWarAgainst(1, 2) == 3 && neighbor_war.Test() == Met,
+          "first living partner in roster order");
+    f.living[3] = false;
+    check(f.data.IsFightingJointWarAgainst(1, 2) == 0, "dead partner");
+    f.game.SetJointWarTarget(1, 0, -1, f.turn);
+    auto& e = f.emergencies.entries.emplace_back();
+    e.target = 2;
+    e.members = {0};
+    neighbor_war.OnWarStateChanged(f.b, f.c);
+    check(!neighbor_war.IsMet(), "context emergency member");
+    e.members = {1};
+    f.r.peace.Emit(f.a, f.b);
+    check(neighbor_war.IsMet(), "subject membership alone does not exclude");
+    f.war(1, 2, -1);
+    f.r.peace.Emit(f.b, f.c);
+    check(!neighbor_war.IsMet(), "peace recounts all majors");
+}
+
+void declarations() {
+    WarFixture f;
+    namespace war = diplomacy::war;
+    PlayerDeclaredWar any(f.q, f.data, {false, false, "FORMAL_WAR"});
+    PlayerDeclaredWar surprise(f.q, f.data, {true, true, "SURPRISE_WAR"});
+    PlayerDeclaredWar joint(f.q, f.data, {false, false, "JOINT_WAR"});
+    check(any.Initialize(f.params) && surprise.Initialize(f.params) && joint.Initialize(f.params) &&
+          !any.IsMet() && !surprise.IsMet() && !joint.IsMet(), "no declarations");
+    f.declare(2, 1, war::surprise);
+    f.r.war.Emit(f.c, f.b, war::surprise, false);
+    check(!any.IsMet() && any.Test() == NotMet, "defender did not declare");
+    f.declare(1, 2, war::surprise);
+    f.r.war.Emit(f.b, f.c, war::surprise, false);
+    check(any.IsMet() && !surprise.IsMet() && !joint.IsMet(), "unknown type is any and contact required");
+    f.game.SetHasMet(0, 1, f.turn);
+    auto& e = f.emergencies.entries.emplace_back();
+    e.target = 2;
+    e.members = {0, 1};
+    surprise.OnWarDeclared(f.b, f.c, war::surprise);
+    check(!surprise.IsMet() && surprise.Test() == Met, "common emergency suppresses event only");
+    e.members = {1};
+    surprise.OnWarDeclared(f.b, f.c, war::formal);
+    check(!surprise.IsMet(), "ignore mismatched event type");
+    f.r.war.Emit(f.b, f.c, war::surprise, false);
+    check(surprise.IsMet(), "only one member");
+    f.declare(1, 3, war::formal);
+    f.declare(1, 2, -1);
+    f.r.peace.Emit(f.c, f.a);
+    check(surprise.IsMet(), "peace between others");
+    f.r.peace.Emit(f.c, f.b);
+    check(!surprise.IsMet() && !any.IsMet() && any.Test() == Met, "one test restricted to peace opponent");
+    any.OnPeaceDeclared(f.b, f.minor);
+    check(any.IsMet(), "peace with subject first");
+    f.declare(1, 3, -1);
+    f.declare(2, 1, war::joint);
+    check(!f.data.IsFightingAnyJointWarWith(0, 1) && joint.Test() == NotMet, "joint partner missing");
+    f.game.SetJointWarTarget(0, 1, 3, f.turn);
+    check(f.data.IsFightingAnyJointWarWith(0, 1) && joint.Test() == Met,
+          "joint target need not match, subject need not start");
+    f.declare(2, 1, -1);
+    f.declare(1, 0, war::joint);
+    check(joint.Test() == NotMet, "observer cannot be the joint target under test");
+    f.params.context = f.params.subject;
+    check(any.Initialize(f.params) && any.Test() == NeverMet, "self is permanently excluded");
+}
 
 void contact_checks() {
     Fixture f;
@@ -203,6 +315,8 @@ void emergency_level() {
 } // namespace
 
 int main() try {
+    neighbors();
+    declarations();
     contact_checks();
     history();
     peace();
