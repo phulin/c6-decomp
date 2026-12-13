@@ -1,6 +1,7 @@
 #include "c6/melee_operations.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
+#include "c6/npc.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/religious_actions.hpp"
 #include "c6/relics.hpp"
@@ -349,6 +350,200 @@ void siege_archive() {
     }
 }
 
+constexpr Hash class_a = 0x81440001, class_b = 0x81440002;
+
+void wall_modifiers() {
+    Siege f;
+    auto& a = f.a.actor;
+    check(!a.IsBypassWalls() && !a.IsEnableWallAttack() && !a.GetIgnoreRangedVsDistrictPenalty(),
+          "default unit wall modifiers");
+    a.bypass_walls = a.ignore_district_penalty = true;
+    check(a.IsBypassWalls() && !a.IsEnableWallAttack() && a.GetIgnoreRangedVsDistrictPenalty(),
+          "independent bypass and ranged flags");
+    a.bypass_walls = false;
+    a.enable_wall_attack = true;
+    check(a.IsEnableWallAttack() && !a.IsBypassWalls(), "independent melee flag");
+
+    ranged_operations::CityWalls city{f.city};
+    ranged_operations::PlayerWalls player;
+    const ranged_operations::PromotionClasses classes{{class_a, class_b}};
+    check(classes.Find(1) == &classes.hashes[1] && classes.Find(class_a) == &classes.hashes[0] &&
+          !classes.Find(UINT32_MAX), "class reference by index or hash");
+    check(classes.GetTypeIndex(0) == 0 && classes.GetTypeIndex(class_b) == 1 &&
+          classes.GetTypeIndex(2) == -1 && classes.GetTypeIndex(UINT32_MAX) == -1 &&
+          classes.GetIndex(class_a) == 0 && classes.GetIndex(0x7ff) == -1, "promotion class index");
+    player.attack_by_class = {-1, 2};
+    check(!player.GetEnableWallAttackWholeGamePromotionClass(0) &&
+          player.GetEnableWallAttackWholeGamePromotionClass(1), "class uses collection index");
+    player.same_religion_by_class = {1};
+    check(player.GetEnableWallAttackWholeGameSameReligionPromotionClass(class_a, classes) &&
+          !player.GetEnableWallAttackWholeGameSameReligionPromotionClass(class_b, classes) &&
+          !player.GetEnableWallAttackWholeGameSameReligionPromotionClass(UINT32_MAX, classes),
+          "religion class lookup rejects missing and out of range classes");
+    for (Id count : {-1, 0, 1}) {
+        city.prevent_bypass = player.same_religion = player.same_religion_by_class[0] = count;
+        city.prevent_melee = -count;
+        check(city.GetPreventBypassOuterDefenses() == (count > 0) &&
+              city.GetPreventMeleeAttackOuterDefenses() == (count < 0) &&
+              player.GetEnableWallAttackWholeGameSameReligion() == (count > 0) &&
+              player.GetEnableWallAttackWholeGameSameReligionPromotionClass(class_a, classes) == (count > 0),
+              "signed city and religion counts require positive values");
+    }
+}
+
+void adjacent_walls() {
+    Siege f;
+    auto& w = f.combat_world;
+    auto& d = f.district;
+    auto& a = f.a.actor;
+    auto& roster = f.grants.State(0);
+    const auto east = f.grid.GetAdjacentPlot(center, 1)->location;
+    Fighter support(roster, 0, 3, approach, f.promotions, f);
+    Fighter dead(roster, 0, 4, approach, f.promotions, f);
+    Fighter other_layer(roster, 0, 5, approach, f.promotions, f);
+    Fighter next_direction(roster, 0, 6, east, f.promotions, f);
+    dead.unit.operations.delayed_death = true;
+    w.actor = [&](const Unit& u) -> Actor& {
+        for (auto* fighter : {&f.a, &support, &other_layer, &next_direction})
+            if (&u == &fighter->move) return fighter->actor;
+        throw std::runtime_error("ineligible occupant reached support lookup");
+    };
+    auto& map = f.grants.occupants;
+    map.AddUnit({0, 789}, approach, 0, f.grid);
+    map.AddUnit({enemy, defender}, approach, 0, f.grid);
+    map.AddUnit({0, 4}, approach, 0, f.grid);
+    map.AddUnit({0, 3}, approach, 0, f.grid);
+    map.AddUnit({0, 5}, approach, 8, f.grid);
+    map.AddUnit({0, 6}, east, 0, f.grid);
+    std::vector<Hash> visits;
+    const auto visit = [&](const Actor* u) {
+        visits.push_back(u->xp.state.unit.id);
+        return u == &other_layer.actor;
+    };
+    check(w.TestAdjacentEnemyUnits(d, a, visit) && visits == std::vector<Hash>{invader, 3, 5},
+          "direction, layer index, insertion order and early exit");
+    visits.clear();
+    check(!w.TestAdjacentEnemyUnits(d, a, [&](const Actor* u) { visit(u); return false; }) &&
+          visits == std::vector<Hash>{invader, 3, 5, 6}, "skip missing, foreign and delayed units");
+    std::ranges::fill(f.placement.relations.war_types, -1);
+    visits.clear();
+    check(!w.TestAdjacentEnemyUnits(d, a, visit) && visits.empty(), "peace skips the scan");
+    std::ranges::fill(f.placement.relations.war_types, 0);
+
+    w.promotion_classes.hashes = {class_a, class_b};
+    auto& provider = other_layer.actor;
+    provider.bypass_classes = {{class_a, 2}, {UINT32_MAX, 1}};
+    provider.wall_attack_classes = {{class_b, 1}, {UINT32_MAX, 1}};
+    check(provider.HasBypassWallsPromotionClass(0, w.promotion_classes) &&
+          !provider.HasBypassWallsPromotionClass(class_b, w.promotion_classes) &&
+          !provider.HasBypassWallsPromotionClass(UINT32_MAX, w.promotion_classes) &&
+          provider.HasEnableWallAttackPromotionClass(1, w.promotion_classes) &&
+          !provider.HasEnableWallAttackPromotionClass(class_a, w.promotion_classes) &&
+          !provider.HasEnableWallAttackPromotionClass(UINT32_MAX, w.promotion_classes),
+          "defined promotion class and membership required");
+    check(!w.BypassSupport(nullptr, class_a) && !w.MeleeSupport(nullptr, class_b) &&
+          w.BypassSupport(&provider, class_a) && !w.MeleeSupport(&provider, class_a) &&
+          !w.BypassSupport(&provider, class_b) && w.MeleeSupport(&provider, class_b),
+          "distinct class predicates");
+    f.promoted_types[0].promotion_class = 0;
+    check(w.CanBypassOuterDefenses(d, a) && !w.CanMeleeAttackOuterDefenses(d, a),
+          "attacker class grants bypass only");
+    f.promoted_types[0].promotion_class = class_b;
+    check(!w.CanBypassOuterDefenses(d, a) && w.CanMeleeAttackOuterDefenses(d, a),
+          "attacker class grants melee only");
+    f.promoted_types[0].promotion_class = 0x99999999;
+    check(!w.CanBypassOuterDefenses(d, a) && !w.CanMeleeAttackOuterDefenses(d, a),
+          "missing class reference");
+    provider.bypass_walls = provider.enable_wall_attack = true;
+    check(w.BypassSupport(&provider, UINT32_MAX) && w.MeleeSupport(&provider, UINT32_MAX) &&
+          w.CanBypassOuterDefenses(d, a) && w.CanMeleeAttackOuterDefenses(d, a),
+          "general support works without a class reference");
+    map.RemoveUnit({0, 5}, approach, 8);
+    map.AddUnit({0, 5}, center, 8, f.grid);
+    check(!w.CanBypassOuterDefenses(d, a) && !w.CanMeleeAttackOuterDefenses(d, a) &&
+          f.gameplay.calls == 604, "center is excluded and queries consume no draws");
+}
+
+void wall_damage() {
+    Siege f;
+    auto& w = f.combat_world;
+    auto& d = f.district;
+    auto& a = f.a.actor;
+    auto r = f.result();
+    r.attack.strength.base_q8 = r.defense.strength.base_q8 = 20 * 256;
+    f.damage.outer_max = 100;
+    auto& city = f.create();
+    ranged_operations::CityWalls walls{city};
+    d.walls = &walls;
+    a.bypass_walls = a.enable_wall_attack = true;
+    const auto inner = [&] { return w.CalculateDamage(r, TurnDistrict::garrison, nullptr); };
+    const auto outer = [&] { return w.CalculateDamage(r, TurnDistrict::outer, nullptr); };
+    check(inner() == 30 && outer() == 30, "adjacent attacker can supply its own effects");
+    walls.prevent_bypass = 1;
+    check(w.GetDefenseType(d, a) == TurnDistrict::garrison && inner() == 1 && outer() == 30,
+          "bypass prevention affects damage independently of target defense");
+    walls.prevent_bypass = 0;
+    walls.prevent_melee = 1;
+    check(inner() == 30 && outer() == 4, "melee prevention does not prevent bypass");
+    walls.prevent_melee = 0;
+    PlayerBuildingProduction buildings;
+    w.wall_effects[1].buildings = &buildings;
+    buildings.urban_defenses = -1;
+    check(inner() == 1 && outer() == 4, "any nonzero urban value suppresses both effects");
+    d.free_cities = true;
+    FreeCitiesManager free;
+    w.free_cities = &free;
+    d.location = f.grid.GetAdjacentPlot(approach, 1)->location;
+    free.cities.push_back({0, d.location, true, 0, 200});
+    check(inner() == 30 && outer() == 30, "free city missing at city center ignores owner and district values");
+    free.cities[0].location = center;
+    check(inner() == 1 && outer() == 4, "free city defenses queried at owning city");
+    w.religions = &f.religions;
+    auto& player = w.wall_effects[0];
+    w.promotion_classes.hashes = {class_a, class_b};
+    f.promoted_types[0].promotion_class = class_b;
+    player.same_religion_by_class = {0, 1};
+    city.faith.majority = 7;
+    f.religions.religions.Edit() = {{7, 1, center}, {9, 0, from}};
+    check(outer() == 4, "religion grant requires equality with attacker founded religion");
+    city.faith.majority = 9;
+    check(outer() == 30, "class religion grant overrides urban suppression");
+    f.promoted_types[0].promotion_class = class_a;
+    check(outer() == 4, "matching religion with different class");
+    player.same_religion = 1;
+    f.promoted_types[0].promotion_class = UINT32_MAX;
+    check(outer() == 30, "general religion grant works without class");
+    f.religions.religions.Edit().clear();
+    city.faith.majority = religion::none;
+    check(outer() == 30, "absent religions compare equal");
+    d.walls = nullptr;
+    a.enable_wall_attack = false;
+    check(outer() == 4, "missing owning city skips faith and prevention queries");
+    r.type = Type::ranged;
+    check(outer() == 15, "ranged percentage");
+    a.ignore_district_penalty = true;
+    check(outer() == 30, "ranged exemption uses bombard percentage");
+    r.type = Type::bombard;
+    check(outer() == 30, "bombard percentage");
+    r.type = Type::none;
+    check(outer() == 0 && f.gameplay.calls == 604, "unrecognized subtype has zero wall percentage");
+    Random expected;
+    expected = f.gameplay;
+    expected.Get(12);
+    check(w.CalculateDamage(r, TurnDistrict::outer, &f.gameplay) == 0 &&
+          f.gameplay.seed == expected.seed && f.gameplay.calls == 605, "zero percentage still consumes a draw");
+    r.type = Type::religious;
+    check(w.CalculateDamage(r, TurnDistrict::outer, &f.gameplay) == 0 &&
+          f.gameplay.seed == expected.seed && f.gameplay.calls == 605, "rejection consumes no draw");
+    r.type = Type::melee;
+    f.site.owner = -1;
+    check(w.CalculateDamage(r, TurnDistrict::outer, &f.gameplay) == 0, "unowned site rejected");
+    f.site.owner = 1;
+    f.a.move.owner = -1;
+    check(w.CalculateDamage(r, TurnDistrict::garrison, &f.gameplay) == 0 &&
+          f.gameplay.seed == expected.seed && f.gameplay.calls == 605, "missing owners preserve RNG");
+}
+
 void district_generation() {
     Siege f;
     auto& w = f.combat_world;
@@ -363,16 +558,28 @@ void district_generation() {
           "average melee against intact walls");
     auto& d = f.district;
     const auto outer = [&] { return w.CalculateDamage(r, TurnDistrict::outer, nullptr); };
-    d.adjacent_wall_attack = true;
-    check(outer() == 30, "ram support");
-    d.prevent_melee = true;
+    auto& city = f.create();
+    ranged_operations::CityWalls walls{city};
+    d.walls = &walls;
+    f.a.actor.enable_wall_attack = true;
+    check(outer() == 30, "adjacent melee support");
+    walls.prevent_melee = 1;
     check(outer() == 4, "support suppressed");
-    d.permanent_wall_attack = true;
+    w.promotion_classes.hashes = {class_a, class_b};
+    f.promoted_types[0].promotion_class = class_b;
+    auto& player = w.wall_effects[0];
+    player.attack_by_class = {-1, 1};
     check(outer() == 30, "permanent promotion class override");
-    d.permanent_wall_attack = d.prevent_melee = false;
-    d.urban_defenses = true;
+    player.attack_by_class[1] = 0;
+    walls.prevent_melee = 0;
+    PlayerBuildingProduction buildings;
+    buildings.urban_defenses = 400;
+    w.wall_effects[1].buildings = &buildings;
     check(outer() == 4, "urban defense suppresses support");
-    d.matching_religion_wall_attack = true;
+    w.religions = &f.religions;
+    f.religions.religions.Edit() = {{3, 0, from}};
+    player.same_religion = 1;
+    city.faith.majority = 3;
     check(outer() == 30, "matching religion override");
     f.wall = 100;
     f.garrison = 180;
@@ -1165,6 +1372,9 @@ int main() {
         stacked_captures();
         aftermath();
         archive();
+        wall_modifiers();
+        adjacent_walls();
+        wall_damage();
         district_generation();
         siege_archive();
         district_resolution();

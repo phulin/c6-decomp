@@ -3,6 +3,8 @@
 #include "c6/espionage.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/visibility.hpp"
+#include "c6/npc.hpp"
+#include "c6/pillage.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -22,6 +24,12 @@ Id q8(Id value) {
 
 Id ceil_q8(Id value) {
     return (value >> 8) + ((value & 255) != 0);
+}
+
+Hash promotion_class(const Actor& a) {
+    const auto& xp = a.xp.state;
+    const auto type = Hash(xp.unit.GetType());
+    return type < xp.player.types.size() ? xp.player.types[type].promotion_class : UINT32_MAX;
 }
 
 Type physical(const Unit& a, Type fallback) {
@@ -46,6 +54,80 @@ void append_target(const World& world, const Actor& a, const Map::Plot& plot, Ta
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x20e9c60
+const Hash* PromotionClasses::Find(Hash type) const {
+    if (type < hashes.size()) return &hashes[type];
+    const auto it = std::ranges::find(hashes, type);
+    return it == hashes.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x295b170
+Id PromotionClasses::GetTypeIndex(Hash type) const {
+    if (type < hashes.size()) return Id(type);
+    if (!IsHash(type)) return -1;
+    const auto* ref = Find(type);
+    return ref ? Id(ref - hashes.data()) : -1;
+}
+
+// Linux XP2 RVA 0x29538b0
+Id PromotionClasses::GetIndex(Hash type) const {
+    return GetTypeIndex(type);
+}
+
+// Linux XP2 RVA 0x2167880
+bool Actor::IsBypassWalls() const {
+    return bypass_walls;
+}
+
+// Linux XP2 RVA 0x2167890
+bool Actor::IsEnableWallAttack() const {
+    return enable_wall_attack;
+}
+
+// Linux XP2 RVA 0x2be21c0
+bool Actor::GetIgnoreRangedVsDistrictPenalty() const {
+    return ignore_district_penalty;
+}
+
+// Linux XP2 RVA 0x2c29680
+bool Actor::HasBypassWallsPromotionClass(Hash type, const PromotionClasses& classes) const {
+    const auto* ref = classes.Find(type);
+    return ref && bypass_classes.contains(*ref);
+}
+
+// Linux XP2 RVA 0x2c29770
+bool Actor::HasEnableWallAttackPromotionClass(Hash type, const PromotionClasses& classes) const {
+    const auto* ref = classes.Find(type);
+    return ref && wall_attack_classes.contains(*ref);
+}
+
+// Linux XP2 RVA 0x2be2160
+bool PlayerWalls::GetEnableWallAttackWholeGamePromotionClass(Id index) const {
+    return attack_by_class.at(index) > 0;
+}
+
+// Linux XP2 RVA 0x2be2180
+bool PlayerWalls::GetEnableWallAttackWholeGameSameReligion() const {
+    return same_religion > 0;
+}
+
+// Linux XP2 RVA 0x2b5fdb0
+bool PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass(
+    Hash type, const PromotionClasses& classes) const {
+    const Id index = classes.GetIndex(type);
+    return index != -1 && index < std::ssize(same_religion_by_class) && same_religion_by_class[index] > 0;
+}
+
+// Linux XP2 RVA 0x26f92d0
+bool CityWalls::GetPreventBypassOuterDefenses() const {
+    return prevent_bypass > 0;
+}
+
+// Linux XP2 RVA 0x26f92e0
+bool CityWalls::GetPreventMeleeAttackOuterDefenses() const {
+    return prevent_melee > 0;
+}
 
 // Linux XP2 RVA 0x2c289f0
 Id Actor::GetRange() const {
@@ -375,9 +457,59 @@ bool RangeAttack::Update(ops::Manager& manager, const ops::Node& node, ops::Proc
     return false;
 }
 
+// Linux XP2 RVA 0x2be1dc0
+bool World::BypassSupport(const Actor* other, Hash type) const {
+    return other && (other->IsBypassWalls() || other->HasBypassWallsPromotionClass(type, promotion_classes));
+}
+
+// Linux XP2 RVA 0x2be1ed0
+bool World::MeleeSupport(const Actor* other, Hash type) const {
+    return other && (other->IsEnableWallAttack() ||
+                     other->HasEnableWallAttackPromotionClass(type, promotion_classes));
+}
+
+// Linux XP2 RVA 0x2be18e0
+bool World::TestAdjacentEnemyUnits(const District& d, const Actor& a,
+                                   const std::function<bool(const Actor*)>& test) const {
+    const auto& rules = placement(a);
+    const Id owner = a.orders.unit.owner;
+    if (owner == -1 || !rules.IsAtWarWith(owner, d.site.owner)) return false;
+    auto& grants = sight.units;
+    const auto& occupants = grants.occupants;
+    for (Id dir = 0; dir < 6; ++dir) {
+        const auto* adjacent = rules.map.GetAdjacentPlot(d.location, dir);
+        if (!adjacent) continue;
+        for (Id layer = 0; layer < occupants.GetLayerCount(); ++layer) {
+            for (const auto key : occupants.GetUnitsByIndex(adjacent->location, layer)) {
+                const auto player = grants.players.find(key.owner);
+                if (player == grants.players.end()) continue;
+                const auto* unit = player->second.FindByID(key.id);
+                if (!unit || unit->operations.IsDelayedDeath() || unit->owner != owner) continue;
+                if (test(&actor(player->second.movement.units.at(unit->id)))) return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bd9100
+bool World::CanBypassOuterDefenses(const District& d, const Actor& a) const {
+    const auto* ref = promotion_classes.Find(promotion_class(a));
+    const Hash type = ref ? *ref : UINT32_MAX;
+    return TestAdjacentEnemyUnits(d, a, [this, type](const Actor* u) { return BypassSupport(u, type); });
+}
+
+// Linux XP2 RVA 0x2bd9260
+bool World::CanMeleeAttackOuterDefenses(const District& d, const Actor& a) const {
+    const auto* ref = promotion_classes.Find(promotion_class(a));
+    const Hash type = ref ? *ref : UINT32_MAX;
+    return TestAdjacentEnemyUnits(d, a, [this, type](const Actor* u) { return MeleeSupport(u, type); });
+}
+
 // Linux XP2 RVA 0x2be01e0
-Hash District::GetDefenseType() const {
-    return damage.outer_damage == damage.outer_max || bypass ? garrison : outer;
+Hash World::GetDefenseType(const District& d, const Actor& a) const {
+    if (d.damage.outer_damage == d.damage.outer_max || CanBypassOuterDefenses(d, a)) return garrison;
+    return outer;
 }
 
 // Partial, unit attacks against units or districts. The barbarian soft cap
@@ -456,7 +588,7 @@ void World::strengths(Results& r, combat::MeleeContext context) {
         const auto& district = *r.district;
         combat::MeleeUnit opponent;
         opponent.barbarian = district.barbarian;
-        if (ranged && a.domain != 0 && !r.attacker->ignore_district_penalty)
+        if (ranged && a.domain != 0 && !r.attacker->GetIgnoreRangedVsDistrictPenalty())
             context.other_attack_q8 = add(context.other_attack_q8, q8(-17));
         attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, opponent, context);
         defense.base_q8 = district.site.base_defense_q8;
@@ -498,24 +630,65 @@ void World::GenerateBombardUnitVsUnitCombatResults(Results& r, Random* random) c
     generate_unit(r, Type::bombard, random);
 }
 
-// Partial, physical attacks. Adjacent support, player and religion effects are resolved inputs.
 // Linux XP2 RVA 0x2bd8cc0
 Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const {
     const auto& d = *r.district;
     const auto& a = *r.attacker;
     const auto& attack = r.attack.strength;
     const auto& defend = r.defense.strength;
+    Id urban = 0;
+    bool prevent_bypass = false, prevent_melee = false;
+    if (d.site.owner != -1) {
+        if (d.free_cities) {
+            if (d.site.defensible && d.walls && free_cities) {
+                const auto* city = free_cities->GetFreeCityAt(d.walls->city.identity.location);
+                if (city) urban = city->GetUrbanDefenses();
+            }
+        } else if (const auto owner = wall_effects.find(d.site.owner);
+                   owner != wall_effects.end() && owner->second.buildings) {
+            urban = owner->second.buildings->GetCityUrbanDefenses();
+        }
+        if (d.site.defensible && d.walls) {
+            prevent_bypass = d.walls->GetPreventBypassOuterDefenses();
+            prevent_melee = d.walls->GetPreventMeleeAttackOuterDefenses();
+        }
+    }
+    const bool bypass = !urban && CanBypassOuterDefenses(d, a) && !prevent_bypass;
     DamageParameters p{add(attack.base_q8, attack.modifier_q8), add(defend.base_q8, defend.modifier_q8),
                        d.damage.garrison_max, d.damage.outer_damage, d.damage.outer_max, defense,
-                       10, 1, 24, 5, 12, !d.urban_defenses && d.bypass && !d.prevent_bypass};
+                       10, 1, 24, 5, 12, bypass};
     if (!CanAttackTarget(a, d.site, r.type)) return 0;
     const auto value = c6::CalculateDamage(p, random);
     if (defense != outer || value <= 0) return value;
-    Hash percent = 100;
+
+    bool permanent = false, same_religion = false;
+    const Id owner = a.orders.unit.owner;
+    const auto player = wall_effects.find(owner);
+    if (owner != -1 && player != wall_effects.end()) {
+        const auto& effects = player->second;
+        const auto type = promotion_class(a);
+        const auto* ref = promotion_classes.Find(type);
+        if (ref && !effects.attack_by_class.empty()) {
+            const Id index = Id(ref - promotion_classes.hashes.data());
+            permanent = effects.GetEnableWallAttackWholeGamePromotionClass(index);
+        }
+        if (d.walls && (effects.GetEnableWallAttackWholeGameSameReligion() ||
+                        effects.GetEnableWallAttackWholeGameSameReligionPromotionClass(type, promotion_classes))) {
+            if (!religions) throw std::invalid_argument("Wall attack requires the religion manager");
+            const auto& faith = sight.units.players.at(owner).religion;
+            same_religion = faith.GetReligionTypeCreated(*religions) == d.walls->city.faith.GetMajorityReligion();
+        }
+    }
+
+    Hash percent = 0;
     if (r.type == Type::melee) {
-        const bool support = !d.urban_defenses && !d.prevent_melee && d.adjacent_wall_attack;
-        if (!support && !d.permanent_wall_attack && !d.matching_religion_wall_attack) percent = 15;
-    } else if (r.type == Type::ranged && !a.ignore_district_penalty) percent = 50;
+        const bool support = !urban && !prevent_melee && CanMeleeAttackOuterDefenses(d, a);
+        percent = support || permanent || same_religion ? 100 : 15;
+    } else if (r.type == Type::ranged) {
+        percent = a.GetIgnoreRangedVsDistrictPenalty() ? 100 : 50;
+    } else if (r.type == Type::bombard) {
+        percent = 100;
+    }
     return Id(Hash(value) * percent) / 100;
 }
 
@@ -540,7 +713,7 @@ void World::GenerateMeleeUnitVsDistrictCombatResults(Results& r, Random* random)
     r.type = Type::melee;
     r.district_owner = d.site.owner;
     r.district_major = sight.units.game.processor.players.at(r.district_owner).major;
-    r.defense_type = d.GetDefenseType();
+    r.defense_type = GetDefenseType(d, a);
     emit(Step::propose, r);
     strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
     emit(Step::forget, r);
@@ -575,7 +748,7 @@ void World::GenerateMeleeUnitVsDistrictCombatResults(Results& r, Random* random)
 
 void World::generate_district(Results& r, Type type, Random* random) const {
     r.type = type;
-    r.defense_type = r.district->GetDefenseType();
+    r.defense_type = GetDefenseType(*r.district, *r.attacker);
     emit(Step::propose, r);
     strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
     emit(Step::forget, r);

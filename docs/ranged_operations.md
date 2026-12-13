@@ -70,6 +70,45 @@ District attacks generate garrison damage then outer defense damage. Ordinary ra
 
 The host supplies proposal effects, retreat search and movement, capture, relic creation, joint-war awards, notifications, statistics and signal subscribers. The shared [melee and ranged resolver](melee_operations.md) also handles healing after a kill and can apply unit war weariness when diplomacy is bound. The shared combat dispatch and XP routines cover the unit-initiated branches here. Support-member attribution, unrelated combat types, presentation and subsequent removal of dead units are outside these checks.
 
+## District defenses
+
+Bind the district to its owning city through `CityWalls` and share that
+record across the city's districts. Set the unit flags and class tables on
+each `Actor`. Supply the promotion class hashes in collection order through
+`World::promotion_classes` and the class on each unit type through
+`PlayerPromotions::types`. The class tables on a unit use hash keys. The
+player's permanent and religion counters use collection indices. An empty
+permanent counter vector means all zero. A populated one needs an entry
+for every class.
+
+An attacker's player must already be at war with the district owner for
+adjacent effects. The scan visits the six directions in order and reads
+`sight.units.occupants` by layer index, then by stored component order.
+Keep that container synchronized with placement. Missing, delayed and
+foreign units are skipped. The first matching unit ends the search. An
+adjacent attacker can supply the effect itself. Bypass and full melee
+damage have separate flags and separate class tables.
+
+`World::GetDefenseType` selects the garrison when wall damage equals its
+maximum or the bypass scan succeeds. Damage separately checks prevention.
+A nonzero urban value from player buildings or the Free Cities record at
+the owning city suppresses both adjacent effects. Positive city counters
+can suppress either effect independently. A permanent player class grant
+still gives full melee damage. The general or class-specific religion
+grant also gives full melee damage when the attacker's founded religion
+equals the city's current majority, including two absent religions.
+Bind `World::religions` for those grants. The game effect producers that
+populate the counters remain external.
+
+The Linux evidence files `city-melee-generation-leaves.json`,
+`city-melee-resolve-leaves.json` and `city-melee-walls-source.json` identify
+the bypass scan and damage path. The pinned XP2 instructions at
+`0x2bd9260`, `0x2be1ed0` and `0x2bd8f4f` through `0x2bd90eb` confirm the
+second predicate, player allowances and integer percentage selection.
+The new effect combinations, visitation order and draw checks are
+synthetic. The [archived melee cases](melee_operations.md#district-evidence)
+exercise ordinary damage.
+
 ## Evidence
 
 The starting references were the Linux evidence files `ranged-combat-source.json`, `ranged-combat-ghidra-annotation-plan.json`, `ranged-combat-native-41615.json` and `ranged-wounded-native-75317.json` under the local c6-re checkout. The function boundaries, branches, constants and call targets were checked against the pinned Linux XP2 library and stock gameplay parameters.

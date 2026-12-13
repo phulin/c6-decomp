@@ -5,6 +5,11 @@
 #include "c6/unit_operations.hpp"
 #include "c6/village.hpp"
 
+#include <map>
+
+namespace c6 { struct FreeCitiesManager; struct PlayerBuildingProduction; }
+namespace c6::found_city { struct Record; }
+namespace c6::religion { struct GameReligion; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
 namespace c6::unit_pillage { struct World; }
 namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCombat; }
@@ -23,6 +28,14 @@ enum class Type : Hash {
     air = 0x46a0d8c5, bombard = 0x4fc9163d, religious = 0x5e2f7468
 };
 
+// Loaded in collection order. The row's position is its collection index.
+struct PromotionClasses {
+    std::vector<Hash> hashes{};
+    [[nodiscard]] const Hash* Find(Hash index_or_hash) const;
+    [[nodiscard]] Id GetTypeIndex(Hash index_or_hash) const;
+    [[nodiscard]] Id GetIndex(Hash index_or_hash) const;
+};
+
 // Borrow the same unit from all three managers. As in movement::Placement,
 // combat, ranged_combat and bombard_combat on the mover are resolved values.
 struct Actor {
@@ -35,6 +48,14 @@ struct Actor {
     bool cannot_attack = false;
     Id post_combat_heal = 0;
     Id anti_air_modifier = 0;
+    bool bypass_walls = false, enable_wall_attack = false;
+    std::map<Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
+
+    [[nodiscard]] bool IsBypassWalls() const;
+    [[nodiscard]] bool IsEnableWallAttack() const;
+    [[nodiscard]] bool GetIgnoreRangedVsDistrictPenalty() const;
+    [[nodiscard]] bool HasBypassWallsPromotionClass(Hash type, const PromotionClasses& classes) const;
+    [[nodiscard]] bool HasEnableWallAttackPromotionClass(Hash type, const PromotionClasses& classes) const;
 
     [[nodiscard]] Id GetAntiAirCombat() const;
 
@@ -51,6 +72,25 @@ struct Actor {
     void SyncMovesRemaining(movement::Player&, movement::Reporter&) const;
 };
 
+struct PlayerWalls {
+    const PlayerBuildingProduction* buildings = nullptr;
+    std::vector<Id> attack_by_class{}, same_religion_by_class{};
+    Id same_religion = 0;
+
+    [[nodiscard]] bool GetEnableWallAttackWholeGamePromotionClass(Id index) const;
+    [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligion() const;
+    [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligionPromotionClass(
+        Hash type, const PromotionClasses& classes) const;
+};
+
+struct CityWalls {
+    const found_city::Record& city;
+    Id prevent_bypass = 0, prevent_melee = 0;
+
+    [[nodiscard]] bool GetPreventBypassOuterDefenses() const;
+    [[nodiscard]] bool GetPreventMeleeAttackOuterDefenses() const;
+};
+
 struct District {
     const Site& site;
     TurnDistrict& damage;
@@ -58,15 +98,10 @@ struct District {
     Id defense_modifier_q8 = 0, garrison_reduction_percent = 0; // Base modifiers and garrison effect.
     PlotCoord location{-9999, -9999};
     bool free_cities = false, barbarian = false;
-    bool bypass = false, urban_defenses = false, prevent_bypass = false;
-
-    // Resolved district-specific support, promotion class and religion queries.
-    bool prevent_melee = false, adjacent_wall_attack = false;
-    bool permanent_wall_attack = false, matching_religion_wall_attack = false;
+    const CityWalls* walls = nullptr;
     bool capture_removes_defenses = false, capture_removes_buildings = false;
 
     [[nodiscard]] bool HasMaxDamage() const;
-    [[nodiscard]] Hash GetDefenseType() const;
 };
 
 struct AirSupport {
@@ -141,6 +176,19 @@ struct World {
 
     const diplomacy::DiplomaticRelations* relations = nullptr;
     unit_pillage::World* air_pillage = nullptr;
+
+    PromotionClasses promotion_classes{};
+    std::map<Id, PlayerWalls> wall_effects{};
+    const FreeCitiesManager* free_cities = nullptr;
+    const religion::GameReligion* religions = nullptr;
+
+    [[nodiscard]] Hash GetDefenseType(const District&, const Actor&) const;
+    [[nodiscard]] bool BypassSupport(const Actor*, Hash promotion_class) const;
+    [[nodiscard]] bool MeleeSupport(const Actor*, Hash promotion_class) const;
+    [[nodiscard]] bool TestAdjacentEnemyUnits(const District&, const Actor&,
+                                             const std::function<bool(const Actor*)>&) const;
+    [[nodiscard]] bool CanBypassOuterDefenses(const District&, const Actor&) const;
+    [[nodiscard]] bool CanMeleeAttackOuterDefenses(const District&, const Actor&) const;
 
     [[nodiscard]] bool AreTeamsFriendly(const Actor&, Id target) const;
     [[nodiscard]] bool CanAttackPlot(const Actor*, const Map::Plot*) const;

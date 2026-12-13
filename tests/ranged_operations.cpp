@@ -602,18 +602,21 @@ void districts() {
     f.target.district = f.site;
     f.game.players[0].era = 2;
     f.game.players[barbarian].era = 3;
-    check(f.district.GetDefenseType() == outer, "walls first");
-    f.district.bypass = true;
-    check(f.district.GetDefenseType() == garrison, "bypass selects garrison");
-    f.district.bypass = false;
+    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
+    check(w.GetDefenseType(f.district, a.actor) == outer, "walls first");
+    a.actor.bypass_walls = true;
+    check(w.GetDefenseType(f.district, a.actor) == garrison, "bypass selects garrison");
+    a.actor.bypass_walls = false;
     w.GenerateRangedUnitVsDistrictCombatResults(r, nullptr);
     check(r.attack.strength.modifier_q8 == -17 * 256 && r.defense.damage_to == 1 && r.outer == 9 &&
           r.attacker_era == 2 && r.defender_era == 3 && r.defense_type == outer && r.attacker_xp == 3, "ranged district penalty and wall scaling");
     check(w.CalculateDamage(r, garrison, nullptr) == 1 && w.CalculateDamage(r, outer, nullptr) == 9,
           "garrison and wall separately");
-    f.district.bypass = true;
+    a.actor.bypass_walls = true;
     check(w.CalculateDamage(r, garrison, nullptr) == 19, "adjacent bypass");
-    f.district.urban_defenses = true;
+    PlayerBuildingProduction buildings;
+    buildings.urban_defenses = 400;
+    w.wall_effects[barbarian].buildings = &buildings;
     check(w.CalculateDamage(r, garrison, nullptr) == 1, "urban defense prevents bypass");
     a.actor.ignore_district_penalty = true;
     w.GenerateRangedUnitVsDistrictCombatResults(r, nullptr);
@@ -631,7 +634,7 @@ void districts() {
           f.damage_types == std::vector<Hash>{outer, garrison} && a.xp.points == 3, "walls applied first");
     ChangeDamage(nullptr, 9, outer, 0, 5);
     ChangeDamage(&f.district, 200, outer, 0, 5);
-    check(f.wall == 100 && f.damage.last_turn_damaged == 5 && f.district.GetDefenseType() == garrison,
+    check(f.wall == 100 && f.damage.last_turn_damaged == 5 && w.GetDefenseType(f.district, a.actor) == garrison,
           "district manager clamp");
     f.hp = 200;
     w.GenerateBombardUnitVsDistrictCombatResults(r, nullptr);

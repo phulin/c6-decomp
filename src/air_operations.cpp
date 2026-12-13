@@ -425,7 +425,7 @@ void World::GenerateAirUnitVsDistrictCombatResults(Results& r, Random* random) c
     const auto& d = *r.district;
     const auto type = a.ranged_combat > a.bombard_combat ? Type::ranged :
                       a.bombard_combat > a.ranged_combat ? Type::bombard : Type::melee;
-    r.defense_type = d.GetDefenseType();
+    r.defense_type = GetDefenseType(d, *r.attacker);
     generate_air_strike(r, type);
     r.defense.damage_to = CalculateDamage(r, TurnDistrict::garrison, random);
     r.outer = CalculateDamage(r, TurnDistrict::outer, random);

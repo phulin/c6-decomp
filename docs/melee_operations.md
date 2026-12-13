@@ -106,8 +106,8 @@ Bind `World::district` to the live site, its `TurnDistrict` and the same
 `CityEndEffects` used by city upkeep. Keep the placement and combat views
 consistent, including whether a district is the city center. Supply the
 district's base and modifier strengths, the garrison's wound reduction
-modifier, urban defenses, adjacent siege support, promotion class and
-religion allowances. The strength proposal ends before the rolls. XP2
+modifier and the [district defense inputs](ranged_operations.md#district-defenses).
+The strength proposal ends before the rolls. XP2
 rolls district retaliation, garrison damage and outer damage in that order,
 including an outer roll with no walls. The ordinary melee wall multiplier
 is 15 percent with integer truncation. Urban defenses and the city's melee
