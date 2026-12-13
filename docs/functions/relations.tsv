@@ -90,7 +90,7 @@ rva	implementation	test	status	limits
 0x28e12a0	c6::diplomacy::PlayerDiplomacy::GetEnemyWarWearinessMultiplier	tests/relations.cpp TestWarModifiers	implemented	-
 0x28e12b0	c6::diplomacy::PlayerDiplomacy::GetDomesticWarWearinessMultiplier	tests/relations.cpp TestWarModifiers	implemented	-
 0x29826a0	c6::diplomacy::DiplomaticRelations::DoTurn	tests/relations.cpp TestTurn	implemented	Ordered living and ever-alive rosters. Notification delivery external. Research in TestResearch
-0x2983190	c6::diplomacy::DiplomaticRelations::GetAlliancePointsPerTurn	tests/relations.cpp TestPoints	implemented	Gameplay path. Supplied society query and governor modifiers
+0x2983190	c6::diplomacy::DiplomaticRelations::GetAlliancePointsPerTurn	tests/relations.cpp TestPoints	implemented	Gameplay path. Supplied society query. Live governor bonus in TestOccupation
 0x29838a0	c6::diplomacy::DiplomaticRelations::HasDeclaredFriendship	tests/relations.cpp TestRelationships	implemented	Self returns false
 0x29838c0	c6::diplomacy::DiplomaticRelations::GetDeclaredFriendshipTurn	tests/relations.cpp TestRelationships	implemented	Invalid and self return -1
 0x29838e0	c6::diplomacy::DiplomaticRelations::SetHasDeclaredFriendship	tests/relations.cpp TestRelationships	implemented	Signals and event delivery supplied
@@ -111,7 +111,7 @@ rva	implementation	test	status	limits
 0x29850e0	c6::diplomacy::DiplomaticRelations::ChangeGrievanceAndTension	tests/relations.cpp TestScores	implemented	Signed grievances and absolute tension
 0x2985120	c6::diplomacy::DiplomaticRelations::ChangeGrievanceScore	tests/relations.cpp TestScores	implemented	Signed amount with holder crossover
 0x29851e0	c6::diplomacy::DiplomaticRelations::ChangeTensionScore	tests/relations.cpp TestScores	implemented	Positive changes stamp the turn
-0x2985240	c6::diplomacy::DiplomaticRelations::ComputeGrievanceChangePerTurn	tests/relations.cpp TestScores	implemented	Gameplay path. Resolved era rate, occupation cache and governor data. See TestOccupation
+0x2985240	c6::diplomacy::DiplomaticRelations::ComputeGrievanceChangePerTurn	tests/relations.cpp TestScores	implemented	Gameplay path. Resolved era rate, occupation cache and live governor. See TestOccupation
 0x2985b00	c6::diplomacy::DiplomaticRelations::GetGrievanceScore	tests/relations.cpp TestScores	implemented	Holder determines sign. Self and unset return zero
 0x2985b70	c6::diplomacy::DiplomaticRelations::GetTensionScore	tests/relations.cpp TestScores	implemented	Symmetric raw score
 0x2985b90	c6::diplomacy::DiplomaticRelations::GetLastTensionIncreaseTurn	tests/relations.cpp TestScores	implemented	Invalid and self return -1
@@ -123,7 +123,6 @@ rva	implementation	test	status	limits
 0x29887c0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsModifier	tests/relations.cpp TestAllianceModifiers	implemented	-
 0x2988960	c6::diplomacy::PlayerDiplomacy::IsGrievanceDecayDisabled	tests/relations.cpp TestGrievanceModifiers	implemented	-
 0x2988a10	c6::diplomacy::PlayerDiplomacy::GetGrievanceDecayModifier	tests/relations.cpp TestGrievanceModifiers	implemented	-
-0x2a376b0	c6::diplomacy::GovernorModifiers::GetModifiedGrievancePointsCalculated	tests/relations.cpp TestOccupation	implemented	Initialized nonzero intervals
 0x2aa2f80	c6::diplomacy::WearinessDistribution::ApplyWarWeariness	tests/relations.cpp TestWearinessDistribution	implemented	Bound player and city rosters, economic rules and four global parameters
 0x2aa4d40	c6::diplomacy::PlayerDiplomacy::NumMajorCivWars	tests/relations.cpp TestAllianceModifiers	implemented	Requires current living major IDs and war types
 0x2aa7860	c6::diplomacy::PlayerDiplomacy::HasDeclaredFriendship	tests/relations.cpp TestAllianceModifiers	implemented	-

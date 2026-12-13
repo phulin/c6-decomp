@@ -182,18 +182,11 @@ struct AlliancePlayerFaithIncomeFromAllyReligion {
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 };
 
-struct GovernorModifiers {
-    Int alliance_points = 0;
-    std::vector<std::pair<Int, Int>> grievances{}; // Amount and turn interval.
-    [[nodiscard]] Int GetModifiedGrievancePointsCalculated(Int turn) const;
-};
-
 struct RelationSources {
     const found_city::Player* cities = nullptr;
     const initialization::Player* roster = nullptr; // Live city iteration order.
     const city_transfer::Diplomacy* occupation = nullptr;
     const governors::Governors* governors = nullptr;
-    std::map<Id, GovernorModifiers> modifiers{}; // Full recycled governor ID.
     research::PlayerTechs* techs = nullptr;
     research::ResearchEffects research_effects{};
     std::function<Int(Id city)> culture_yield_q8{};

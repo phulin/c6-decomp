@@ -619,17 +619,25 @@ void TestOccupation() {
     governor.id = 0x20002;
     governor.assigned = site.key();
     g.sources[1].governors = &governors;
-    auto& m = g.sources[1].modifiers[governor.id];
-    m = {5, {{7, 2}, {-1, 3}}};
-    check(m.GetModifiedGrievancePointsCalculated(6) == 6 && !m.GetModifiedGrievancePointsCalculated(5),
+    const c6::governors::AdjustGovernorAlliancePoints points{5};
+    const c6::governors::AdjustGovernorGrievenceScore score{7, 2};
+    points.Apply(governors, governor);
+    score.Apply(governors, governor);
+    governor.AddModifiedGrievancePoints(-1, 3);
+    check(governor.GetModifiedGrievancePointsCalculated(6) == 6 &&
+          !governor.GetModifiedGrievancePointsCalculated(5),
           "governor intervals");
     check(g.ComputeGrievanceChangePerTurn(0, 1, 6) == 3 && !g.GetAlliancePointsPerTurn(0, 1, {}),
           "assignment alone has no effect");
     governor.established = true;
     check(g.ComputeGrievanceChangePerTurn(1, 0, 6) == -3 && g.GetAlliancePointsPerTurn(0, 1, {}) == 5,
           "established governor at holder capital");
+    points.Remove(governors, governor);
+    score.Remove(governors, governor);
+    check(g.ComputeGrievanceChangePerTurn(0, 1, 6) == 4 && !g.GetAlliancePointsPerTurn(0, 1, {}),
+          "live removal leaves the independent negative score");
     host.capital = false;
-    m.alliance_points = -2;
+    governor.ChangeAlliancePoints(-2);
     check(g.ComputeGrievanceChangePerTurn(0, 1, 6) == 3 && !g.GetAlliancePointsPerTurn(0, 1, {}),
           "non-capital and nonpositive governor points");
 }

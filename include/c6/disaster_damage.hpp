@@ -44,7 +44,6 @@ struct Manager {
     std::set<Id> resistant{}, retreat_on_capture{}, retreat_xp1{};
     std::map<Id, DistrictWork*> districts{}; // By plot, sharing state with the yield map.
     std::function<const governors::Instance*(WorkerCityID)> assigned{};
-    std::function<bool(const governors::Instance&)> prevents_damage{};
     std::function<const PopulationEffects*(Record&)> population{};
     std::function<void(Id plot)> improvement_pillaged{};
     std::function<Id(const Record&, Id building)> building_cost{};

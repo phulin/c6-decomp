@@ -54,9 +54,7 @@ void established(const RelationSources& src, Int foreign_capital, Apply apply) {
         if (!site || (foreign_capital != -1 &&
             (site->identity.owner != foreign_capital || !site->identity.capital))) continue;
         const auto* assigned = src.governors->GetAssignedGovernor(*site);
-        if (!assigned || !assigned->established) continue;
-        const auto it = src.modifiers.find(assigned->id);
-        if (it != src.modifiers.end()) apply(it->second);
+        if (assigned && assigned->IsEstablished()) apply(*assigned);
     }
 }
 
@@ -358,8 +356,8 @@ Int DiplomaticRelations::GetAlliancePointsPerTurn(Int a, Int b, std::span<const 
     if (effects.same_society && effects.same_society(a, b) != -1) points = add(points, points_society);
     points = add(add(points, first.GetAlliancePointsModifier()), second.GetAlliancePointsModifier());
     for (Int owner : {a, b})
-        established(sources.at(owner), -1, [&](const GovernorModifiers& m) {
-            if (m.alliance_points > 0) points = add(points, m.alliance_points);
+        established(sources.at(owner), -1, [&](const governors::Instance& g) {
+            if (const Int bonus = g.GetAlliancePoints(); bonus > 0) points = add(points, bonus);
         });
     return points;
 }
@@ -436,16 +434,6 @@ bool RelationSources::IsOccupyingOriginalCapital(Int other) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2a376b0
-Int GovernorModifiers::GetModifiedGrievancePointsCalculated(Int turn) const {
-    Int total = 0;
-    for (const auto& [amount, interval] : grievances) {
-        if (interval == 0) throw std::invalid_argument("zero governor grievance interval");
-        if (std::int64_t{turn} % interval == 0) total = add(total, amount);
-    }
-    return total;
-}
-
 // Linux XP2 RVA 0x2985240
 Int DiplomaticRelations::ComputeGrievanceChangePerTurn(Int a, Int b, Int turn) const {
     if (IsAtWar(a, b)) return 0;
@@ -454,8 +442,8 @@ Int DiplomaticRelations::ComputeGrievanceChangePerTurn(Int a, Int b, Int turn) c
     if (player(other).IsGrievanceDecayDisabled()) return 0;
     Int change = pair.grievance ? negate(grievance_decay_rate) : 0;
     if (pair.holder == a || pair.holder == b) {
-        established(sources.at(other), pair.holder, [&](const GovernorModifiers& m) {
-            change = add(change, negate(m.GetModifiedGrievancePointsCalculated(turn)));
+        established(sources.at(other), pair.holder, [&](const governors::Instance& g) {
+            change = add(change, negate(g.GetModifiedGrievancePointsCalculated(turn)));
         });
     }
     auto occupation = [&](Int occupier, Int original) {

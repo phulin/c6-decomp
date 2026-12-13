@@ -239,6 +239,133 @@ void TestTitles() {
     f.expect({blocking}, "no spare city");
 }
 
+void TestInstance() {
+    Rules rules;
+    rules.promotions.resize(3);
+    Instance g(rules);
+    check(g.GetID() == 0xffffffffu && g.GetOwner() == -1 && g.GetType() == -1 &&
+          g.GetName().empty() && g.GetAssignedCityID() == unassigned &&
+          !g.IsEstablished() && !g.IsGovernCityState() && !g.CanAssignToMajorCiv() &&
+          g.promotions == std::vector<std::uint8_t>(3) && g.promotion_count == 3 &&
+          !g.GetIdentityPressure() &&
+          !g.GetAlliancePoints() && !g.GetPreventStructuralDamage() && g.grievances.empty(),
+          "constructor initializes the roster and clears flags");
+    g.SetID(0xffff0003u);
+    g.SetOwner(42);
+    g.SetType(6);
+    std::string name = "Governor";
+    g.SetName(name);
+    name.clear();
+    g.SetGovernCityState(true);
+    g.SetAssignToMajorCiv(true);
+    check(g.GetComponentID() == CityID{42, 0xffff0003u} && g.GetType() == 6 &&
+          g.GetName() == "Governor" && g.IsGovernCityState() && g.CanAssignToMajorCiv(),
+          "full recycled ID and independently stored name and flags");
+    g.SetAssignedCityID(home);
+    g.turns[home] = 4;
+    g.SetPromotion(0);
+    g.SetPromotion(2);
+    g.AddModifiedGrievancePoints(5, 3);
+    g.ChangeAlliancePoints(11);
+    g.ChangePreventStructuralDamage(1);
+    {
+        Instance copy(g);
+        check(copy.GetComponentID() == g.GetComponentID() && copy.GetName() == g.GetName() &&
+              copy.assigned == home && copy.turns == g.turns && copy.promotions == g.promotions &&
+              copy.grievances == g.grievances && copy.GetAlliancePoints() == 11 &&
+              copy.GetPreventStructuralDamage(), "copy owns all governor state");
+        copy.SetName("Replacement");
+        copy.ResetTurnsOnSite(home);
+        copy.SetPromotion(1);
+        copy.RemoveModifiedGrievancePoints(5, 3);
+    }
+    check(g.GetName() == "Governor" && g.GetTurnsOnSite(home) == 4 && !g.HasPromotion(1) &&
+          g.GetModifiedGrievancePointsCalculated(3) == 5, "destroying an edited copy preserves source");
+    rules.promotions.resize(2);
+    g.Initialize(rules);
+    check(g.promotions == std::vector<std::uint8_t>(2) && g.promotion_count == 2 && g.grievances.empty() &&
+          g.GetOwner() == 42 && g.assigned == home && g.GetTurnsOnSite(home) == 4 &&
+          g.GetAlliancePoints() == 11 && g.GetPreventStructuralDamage(),
+          "reinitialization resets only promotion and grievance vectors");
+    g.SetPromotion(1);
+    g.AddModifiedGrievancePoints(9, 4);
+    g.Uninitialize();
+    check(g.turns.empty() && g.promotions.empty() && g.grievances.empty() &&
+          g.promotion_count == 2 && g.GetOwner() == 42 && g.assigned == home && g.GetAlliancePoints() == 11,
+          "uninitialization clears site and modifier collections but retains scalars");
+    g.SetGovernCityState(false);
+    g.SetAssignToMajorCiv(false);
+    check(!g.IsGovernCityState() && !g.CanAssignToMajorCiv(), "clear both assignment permissions");
+}
+
+void TestAlliance() {
+    Fixture f;
+    auto& g = *f.m.Add();
+    constexpr auto max = std::numeric_limits<Int>::max();
+    g.ChangeAlliancePoints(max);
+    AdjustGovernorAlliancePoints effect;
+    check(effect.Initialize(511) && effect.amount == 1 && effect.Apply(f.m, g) &&
+          g.GetAlliancePoints() == std::numeric_limits<Int>::min() &&
+          effect.Remove(f.m, g) && g.GetAlliancePoints() == max, "signed alliance point wrapping");
+    check(effect.Initialize(-257) && effect.amount == -2 && effect.Apply(f.m, g) &&
+          g.GetAlliancePoints() == max - 2 && effect.Remove(f.m, g) && g.GetAlliancePoints() == max,
+          "negative Q8 alliance adjustment");
+    check(effect.Initialize({}) && !effect.amount && f.order.empty(), "zero default and silent edits");
+}
+
+void TestGrievances() {
+    Fixture f;
+    auto& g = *f.m.Add();
+    AdjustGovernorGrievenceScore effect;
+    check(effect.Initialize(-257, 767) && effect.score == -2 && effect.turns == 2 &&
+          effect.Apply(f.m, g), "signed score and turn interval");
+    g.AddModifiedGrievancePoints(5, 2);
+    g.AddModifiedGrievancePoints(-2, 2);
+    g.AddModifiedGrievancePoints(-2, -3);
+    check(g.GetModifiedGrievancePointsCalculated(1) == 0 &&
+          g.GetModifiedGrievancePointsCalculated(2) == 1 &&
+          g.GetModifiedGrievancePointsCalculated(-3) == -2 &&
+          g.GetModifiedGrievancePointsCalculated(0) == -1, "all divisible intervals contribute");
+    check(effect.Remove(f.m, g) &&
+          g.grievances == std::vector<std::pair<Int, Int>>{{5, 2}, {-2, -3}},
+          "drop all exact matches, retain partial matches in order");
+    g.RemoveModifiedGrievancePoints(5, 1);
+    check(g.GetModifiedGrievancePointsCalculated(6) == 3, "missing pair leaves vector unchanged");
+    g.AddModifiedGrievancePoints(std::numeric_limits<Int>::max(), 2);
+    check(g.GetModifiedGrievancePointsCalculated(2) == std::numeric_limits<Int>::min() + 4,
+          "grievance total wraps");
+    check(effect.Initialize({}, {}) && !effect.score && !effect.turns && effect.Apply(f.m, g),
+          "default zero interval accepted on application");
+    bool rejected = false;
+    try {
+        (void)g.GetModifiedGrievancePointsCalculated(3);
+    } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && effect.Remove(f.m, g), "invalid interval only faults during calculation");
+    g.AddModifiedGrievancePoints(2, -1);
+    rejected = false;
+    try {
+        (void)g.GetModifiedGrievancePointsCalculated(std::numeric_limits<Int>::min());
+    } catch (const std::overflow_error&) { rejected = true; }
+    check(rejected && f.order.empty(), "unrepresentable signed quotient and silent edits");
+}
+
+void TestPrevention() {
+    Fixture f;
+    auto& g = *f.m.Add();
+    AdjustPreventStructuralDamage enable, disable;
+    check(enable.Initialize(true) && enable.prevent && disable.Initialize({}) && !disable.prevent,
+          "optional structural protection");
+    check(disable.Apply(f.m, g) && !g.GetPreventStructuralDamage() && g.prevent_structural_damage == -1 &&
+          enable.Apply(f.m, g) && !g.GetPreventStructuralDamage() &&
+          enable.Apply(f.m, g) && g.GetPreventStructuralDamage(), "strictly positive protection count");
+    check(enable.Remove(f.m, g) && !g.GetPreventStructuralDamage() &&
+          disable.Remove(f.m, g) && g.GetPreventStructuralDamage() &&
+          enable.Remove(f.m, g) && !g.prevent_structural_damage, "reverse both protection effects");
+    g.ChangePreventStructuralDamage(std::numeric_limits<Int>::max());
+    g.ChangePreventStructuralDamage(1);
+    check(!g.GetPreventStructuralDamage() && f.order.empty(), "protection count wraps without reports");
+}
+
 void TestSlots() {
     Fixture f;
     auto& m = f.m;
@@ -540,6 +667,9 @@ void TestPressure() {
     g.EditIdentityPressureDomesticOncePerCity(m, 4);
     g.EditIdentityPressureForeign(m, 2);
     g.EditIdentityPressureForeignOncePerCity(m, 3);
+    check(g.GetIdentityPerTitle() == 3 && g.GetIdentityPressureDomestic() == 1 &&
+          g.GetIdentityPressureForeign() == 2 && g.GetIdentityPressureDomesticOncePerCity() == 4 &&
+          g.GetIdentityPressureForeignOncePerCity() == 3, "independent nearby and title values");
     f.expect({changed, changed, changed, changed, changed, changed}, "pressure events");
     other.EditIdentityPressureDomesticOncePerCity(m, 9);
     other.EditIdentityPressureForeignOncePerCity(m, 8);
@@ -671,6 +801,10 @@ int main() {
     try {
         TestCapture();
         TestTitles();
+        TestInstance();
+        TestAlliance();
+        TestGrievances();
+        TestPrevention();
         TestSlots();
         TestSites();
         TestAssignmentReasons();

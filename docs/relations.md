@@ -40,9 +40,10 @@ and modifier removal.
 
 Supply global parameter values, game speed, active era grievance decay
 rate, and player modifiers. A missing XP2 era row contributes zero.
-Optional sources bind the trade graph, governor assignments and modifiers
-by recycled ID, owned cities, city transfer occupation cache and player
-research. Supply the initializer's player roster for city order when
+Optional sources bind the trade graph, [governors](governors.md), owned
+cities, city transfer occupation cache and player research. Both alliance
+points and grievance changes read the established governor's active effects.
+Supply the initializer's player roster for city order when
 displacing spies. Without a roster the city map must already be in order.
 A missing optional source contributes no effect. A research award requires
 both technology stores and the game graph. Supply the resolved research

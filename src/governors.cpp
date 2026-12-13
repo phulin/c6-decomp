@@ -71,7 +71,8 @@ void Governors::sync() {
     for (const auto& [slot, g] : instances) {
         const Site* s = g.GetAssignedCity(*this);
         player.governors.push_back({s ? &s->identity : nullptr, g.GetIgnoreIdentityPressure(),
-            g.domestic, g.foreign, g.domestic_once, g.foreign_once});
+            g.GetIdentityPressureDomestic(), g.GetIdentityPressureForeign(),
+            g.GetIdentityPressureDomesticOncePerCity(), g.GetIdentityPressureForeignOncePerCity()});
     }
     for (auto& site : cities) {
         if (site.identity.owner != player.id) continue;
@@ -105,16 +106,35 @@ void Governors::AddBlock() {
     for (Hash i = 0; i < 8; ++i) free_slots.push_back(capacity++);
 }
 
+// Linux XP2 RVA 0x2a36c30
+void Instance::Initialize(const Rules& rules) {
+    promotions.assign(rules.promotions.size(), false);
+    promotion_count = static_cast<Hash>(promotions.size());
+    grievances.clear();
+}
+
+// Linux XP2 RVA 0x2a36cc0
+void Instance::Uninitialize() {
+    turns.clear();
+    promotions.clear();
+    grievances.clear();
+}
+
+// Linux XP2 RVA 0x2a36b30
+Instance::Instance(const Rules& rules) {
+    Initialize(rules);
+}
+
 // Linux XP2 RVA 0x2b0d610
 Instance* Governors::Add() {
     if (free_slots.empty()) AddBlock();
     if (free_slots.empty()) return nullptr;
     const Hash slot = free_slots.front();
     free_slots.pop_front();
-    auto& g = instances.try_emplace(slot).first->second;
-    g.promotions.resize(rules.promotions.size());
+    auto& g = instances.try_emplace(slot, rules).first->second;
     generation += 0x10000;
-    g.id = generation | slot;
+    // Fold the caller's SetID into the pointer-returning allocation helper.
+    g.SetID(generation | slot);
     return &g;
 }
 
@@ -165,6 +185,27 @@ Hash GovernorCannotAssign::GetGovernorTypeHash() const { return hash; }
 // Linux XP2 RVA 0x21d5c90
 bool GovernorCannotAssign::IsCannotAssign() const { return disabled; }
 
+// Linux XP2 RVA 0x2b0d770
+void Instance::SetID(Hash value) { id = value; }
+
+// Linux XP2 RVA 0x2b0d780
+void Instance::SetOwner(Int value) { owner = value; }
+
+// Linux XP2 RVA 0x2b0d790
+void Instance::SetType(Int value) { type = value; }
+
+// Linux XP2 RVA 0x2b0d7a0
+void Instance::SetName(std::string value) { name = std::move(value); }
+
+// Linux XP2 RVA 0x242fdd0
+std::string Instance::GetName() const { return name; }
+
+// Linux XP2 RVA 0x2b0d7b0
+void Instance::SetGovernCityState(bool value) { city_state = value; }
+
+// Linux XP2 RVA 0x2b0d830
+void Instance::SetAssignToMajorCiv(bool value) { foreign_major = value; }
+
 // Linux XP2 RVA 0x24294d0
 Int Instance::GetOwner() const { return owner; }
 
@@ -214,9 +255,24 @@ Int Instance::GetNumTitles() const {
     return static_cast<Int>(std::ranges::count(promotions, 1));
 }
 
+// Linux XP2 RVA 0x2879470
+Int Instance::GetIdentityPressureDomesticOncePerCity() const { return domestic_once; }
+
+// Linux XP2 RVA 0x2879480
+Int Instance::GetIdentityPressureForeignOncePerCity() const { return foreign_once; }
+
+// Linux XP2 RVA 0x2879490
+Int Instance::GetIdentityPressureDomestic() const { return domestic; }
+
+// Linux XP2 RVA 0x28794a0
+Int Instance::GetIdentityPressureForeign() const { return foreign; }
+
+// Linux XP2 RVA 0x2a37ca0
+Int Instance::GetIdentityPerTitle() const { return per_title; }
+
 // Linux XP2 RVA 0x2a36db0
 Int Instance::GetIdentityPressure() const {
-    return add(pressure, static_cast<Int>(static_cast<Hash>(per_title) * GetNumTitles()));
+    return add(pressure, static_cast<Int>(static_cast<Hash>(GetIdentityPerTitle()) * GetNumTitles()));
 }
 
 // Linux XP2 RVA 0x2a37470
@@ -258,6 +314,45 @@ void Instance::ChangeIgnoreIdentityPressure(Governors& m, Int delta) {
 // Linux XP2 RVA 0x2879160
 bool Instance::GetIgnoreIdentityPressure() const {
     return ignore_pressure > 0;
+}
+
+// Linux XP2 RVA 0x242bbe0
+void Instance::ChangeAlliancePoints(Int delta) {
+    alliance_points = add(alliance_points, delta);
+}
+
+// Linux XP2 RVA 0x29887d0
+Int Instance::GetAlliancePoints() const { return alliance_points; }
+
+// Linux XP2 RVA 0x242cb10
+void Instance::ChangePreventStructuralDamage(Int delta) {
+    prevent_structural_damage = add(prevent_structural_damage, delta);
+}
+
+// Linux XP2 RVA 0x2a137d0
+bool Instance::GetPreventStructuralDamage() const { return prevent_structural_damage > 0; }
+
+// Linux XP2 RVA 0x2a375f0
+void Instance::AddModifiedGrievancePoints(Int score, Int turns) {
+    grievances.emplace_back(score, turns);
+}
+
+// Linux XP2 RVA 0x2a37610
+void Instance::RemoveModifiedGrievancePoints(Int score, Int turns) {
+    // XP2 rebuilds the sequence, dropping every exact match.
+    std::erase(grievances, std::pair{score, turns});
+}
+
+// Linux XP2 RVA 0x2a376b0
+Int Instance::GetModifiedGrievancePointsCalculated(Int turn) const {
+    Int total = 0;
+    for (const auto& [score, turns] : grievances) {
+        if (turns == 0) throw std::invalid_argument("zero governor grievance interval");
+        if (turns == -1 && turn == std::numeric_limits<Int>::min())
+            throw std::overflow_error("governor grievance division overflow");
+        if (turn % turns == 0) total = add(total, score);
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x2d2cee0
@@ -348,12 +443,12 @@ bool Governors::AppointGovernor(Int type) {
     const auto& def = rules.governors[type];
     Instance* g = Add();
     if (!g) throw std::overflow_error("governor slots exhausted");
-    g->owner = player.id;
-    g->type = type;
-    g->name = def.name;
+    g->SetOwner(player.id);
+    g->SetType(type);
+    g->SetName(def.name);
     g->EditIdentityPressure(*this, def.pressure);
-    g->city_state = def.city_state;
-    g->foreign_major = def.foreign_major;
+    g->SetGovernCityState(def.city_state);
+    g->SetAssignToMajorCiv(def.foreign_major);
     for (Int promotion : def.promotions)
         if (rules.promotions.at(promotion).base) PromoteGovernor(type, promotion);
     grant_favor(*this, *g);
@@ -765,6 +860,61 @@ bool AdjustIgnoreIdentityPressure::Apply(Governors& m, Instance& g) const {
 // Linux XP2 RVA 0x23d1ba0
 bool AdjustIgnoreIdentityPressure::Remove(Governors& m, Instance& g) const {
     g.ChangeIgnoreIdentityPressure(m, enabled ? -1 : 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0d90
+bool AdjustGovernorAlliancePoints::Initialize(std::optional<Int> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0e10
+bool AdjustGovernorAlliancePoints::Apply(Governors&, Instance& g) const {
+    g.ChangeAlliancePoints(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0e30
+bool AdjustGovernorAlliancePoints::Remove(Governors&, Instance& g) const {
+    g.ChangeAlliancePoints(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0e70
+bool AdjustGovernorGrievenceScore::Initialize(std::optional<Int> score_q8, std::optional<Int> turns_q8) {
+    score = score_q8.value_or(0) >> 8;
+    turns = turns_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0f40
+bool AdjustGovernorGrievenceScore::Apply(Governors&, Instance& g) const {
+    g.AddModifiedGrievancePoints(score, turns);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0f60
+bool AdjustGovernorGrievenceScore::Remove(Governors&, Instance& g) const {
+    g.RemoveModifiedGrievancePoints(score, turns);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d61f0
+bool AdjustPreventStructuralDamage::Initialize(std::optional<bool> value) {
+    prevent = value.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6250
+bool AdjustPreventStructuralDamage::Apply(Governors&, Instance& g) const {
+    g.ChangePreventStructuralDamage(prevent ? 1 : -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6280
+bool AdjustPreventStructuralDamage::Remove(Governors&, Instance& g) const {
+    g.ChangePreventStructuralDamage(prevent ? -1 : 1);
     return true;
 }
 

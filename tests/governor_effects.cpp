@@ -155,6 +155,40 @@ void selection() {
     m.events.report = {};
 }
 
+void governor_bonuses() {
+    Fixture f;
+    f.world.alive = {&f.player, 1};
+    auto& m = f.manager;
+    auto& g = *f.g;
+    // Archived owner-effect arguments, with three synthetic promotion ordinals.
+    f.rules.promotions.resize(3);
+    g.Initialize(f.rules);
+    g.SetPromotion(0);
+    f.rules.modifiers = {{0, AdjustGovernorAlliancePoints{2}},
+                         {1, AdjustGovernorGrievenceScore{1, 1}},
+                         {2, AdjustPreventStructuralDamage{true}}};
+    auto definition = [](std::string id) {
+        auto def = std::make_shared<mods::SimpleModifierDefinition>();
+        def->id = std::move(id);
+        return def;
+    };
+    GovernorEffects effects(m, {definition("points"), definition("score"), definition("protection")});
+    m.AssignGovernor(&g, &f.site);
+    check(!g.GetAlliancePoints() && g.grievances.empty() && !g.GetPreventStructuralDamage(),
+          "assignment alone grants no promotion effects");
+    g.SetEstablished(m, true);
+    check(g.GetAlliancePoints() == 2 && g.grievances.empty() &&
+          !g.GetPreventStructuralDamage(), "establishment attaches the held bonus");
+    check(m.PromoteGovernor(0, 1) && g.GetModifiedGrievancePointsCalculated(6) == 1 &&
+          g.GetModifiedGrievancePointsCalculated(7) == 1 && g.GetAlliancePoints() == 2 &&
+          !g.GetPreventStructuralDamage(), "first promotion grants a point on every turn");
+    check(m.PromoteGovernor(0, 2) && g.GetPreventStructuralDamage() && g.grievances.size() == 1,
+          "next promotion adds only the protection row");
+    m.UnassignGovernor(g, true, false);
+    check(!g.GetAlliancePoints() && g.grievances.empty() && !g.GetPreventStructuralDamage() &&
+          !effects.Find(g), "unassignment clears governor effects");
+}
+
 void attachment() {
     Fixture f;
     auto& m = f.manager;
@@ -220,6 +254,7 @@ int main() {
     try {
         identity();
         selection();
+        governor_bonuses();
         attachment();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

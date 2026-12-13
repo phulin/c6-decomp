@@ -158,7 +158,7 @@ Record* Manager::city_at(Id plot) const {
 
 bool Manager::protected_city(const Record& city) const {
     const auto* governor = assigned ? assigned(city.key) : nullptr;
-    return governor && governor->established && prevents_damage && prevents_damage(*governor);
+    return governor && governor->IsEstablished() && governor->GetPreventStructuralDamage();
 }
 
 DistrictWork* Manager::district_at(Id plot) const {

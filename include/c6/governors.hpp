@@ -158,6 +158,28 @@ struct GovernorAdjustCityCopyStrategicsForImport {
     bool Remove(Governors&, Instance&) const;
 };
 
+struct AdjustGovernorAlliancePoints {
+    Int amount = 0;
+    bool Initialize(std::optional<Int> amount_q8);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+// Spelling follows the XP2 effect class.
+struct AdjustGovernorGrievenceScore {
+    Int score = 0, turns = 0;
+    bool Initialize(std::optional<Int> score_q8, std::optional<Int> turns_q8);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
+struct AdjustPreventStructuralDamage {
+    bool prevent = false;
+    bool Initialize(std::optional<bool> value);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
 struct Modifier {
     Int promotion;
     std::variant<AdjustCityYieldModifier, AdjustGovernorIdentityPressure,
@@ -167,7 +189,8 @@ struct Modifier {
         AdjustCityYieldModifierPerGovernorTitle, AdjustCityAmenitiesFromGovernors,
         GovernorAdjustCityTokensGranted, GovernorAdjustCityTokensGrantedModifier,
         GovernorAdjustCityCopyLuxuriesForImport, GovernorAdjustCityCopyStrategicsForImport,
-        AdjustExtraHealGovernor> effect;
+        AdjustExtraHealGovernor, AdjustGovernorAlliancePoints, AdjustGovernorGrievenceScore,
+        AdjustPreventStructuralDamage> effect;
     std::string id{}; // Optional explicit join to the modifier library.
 };
 
@@ -215,6 +238,7 @@ struct Instance {
     CityID assigned = unassigned;
     std::map<CityID, Int, CityOrder> turns{};
     std::vector<std::uint8_t> promotions{};
+    Hash promotion_count = 0; // Cached during initialization, retained across Uninitialize.
     std::vector<std::size_t> attached{}; // Indices in Rules::modifiers.
     bool established = false, city_state = false, foreign_major = false;
     Int neutralized = 0, pressure = 0, per_title = 0, ignore_pressure = 0;
@@ -230,6 +254,30 @@ struct Instance {
     void ChangeFeatureNoImprovementAppealModifier(Int delta);
     [[nodiscard]] Int GetFeatureNoImprovementAppealModifier() const;
 
+    Int alliance_points = 0, prevent_structural_damage = 0;
+    std::vector<std::pair<Int, Int>> grievances{}; // Score and turn interval, in application order.
+    void ChangeAlliancePoints(Int delta);
+    [[nodiscard]] Int GetAlliancePoints() const;
+    void ChangePreventStructuralDamage(Int delta);
+    [[nodiscard]] bool GetPreventStructuralDamage() const;
+    void AddModifiedGrievancePoints(Int score, Int turns);
+    void RemoveModifiedGrievancePoints(Int score, Int turns);
+    [[nodiscard]] Int GetModifiedGrievancePointsCalculated(Int turn) const;
+
+    explicit Instance(const Rules& rules = {});
+    // Linux XP2 RVA 0x2b0da30
+    Instance(const Instance&) = default;
+    // Linux XP2 RVA 0x2a36c90
+    ~Instance() = default;
+    void Initialize(const Rules&);
+    void Uninitialize();
+    void SetID(Hash);
+    void SetOwner(Int);
+    void SetType(Int);
+    void SetName(std::string);
+    [[nodiscard]] std::string GetName() const;
+    void SetGovernCityState(bool);
+    void SetAssignToMajorCiv(bool);
     Hash GetID() const;
     Int GetType() const;
     bool IsEstablished() const;
@@ -251,6 +299,11 @@ struct Instance {
     [[nodiscard]] bool HasPromotion(Int promotion) const;
     void SetPromotion(Int promotion);
     [[nodiscard]] Int GetNumTitles() const;
+    [[nodiscard]] Int GetIdentityPerTitle() const;
+    [[nodiscard]] Int GetIdentityPressureDomestic() const;
+    [[nodiscard]] Int GetIdentityPressureForeign() const;
+    [[nodiscard]] Int GetIdentityPressureDomesticOncePerCity() const;
+    [[nodiscard]] Int GetIdentityPressureForeignOncePerCity() const;
     [[nodiscard]] Int GetIdentityPressure() const;
     void EditIdentityPressure(Governors&, Int);
     void EditIdentityPressureDomestic(Governors&, Int);

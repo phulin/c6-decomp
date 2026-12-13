@@ -3,7 +3,7 @@
 Linux XP2 `Player::TurnManager::DoTurnActivate` at `0x2ba0b60` calls the
 governor manager at `0x2ba0cd2`, after unit activation and before trade.
 [Governors::DoTurn](../src/governors.cpp) walks active slots in index order.
-The [manager and effect records](functions/governors.tsv) cover 106
+The [manager and effect records](functions/governors.tsv) cover 139
 addresses. [Tests](../tests/governors.cpp) exercise the manager directly.
 The [modifier object](functions/governor_effects.tsv) and
 [requirements](functions/governor_requirements.tsv) have separate records.
@@ -223,3 +223,51 @@ condition on a domestic pressure modifier. The live promotion signal
 activates the modifier through the cached requirement. A simulated removal
 signal reverses it while the independent per-title effect remains attached.
 Reestablishment restores pressure once, and final detachment clears both.
+
+## Instance state and recurring effects
+
+Construction at `0x2a36b30` sets the invalid ID, owner, type and city,
+clears counters and flags and calls `Initialize` at `0x2a36c30`. The
+initializer sizes and clears the promotion flags and clears grievance
+entries. Calling it again preserves assignment, site time and the other
+counters. The separate `Uninitialize` at `0x2a36cc0` clears site time,
+promotion flags and grievances but retains the cached promotion count.
+The copy constructor and destructor use ordinary C++ ownership.
+The roster helper calls `SetID` immediately before returning the new
+instance. Appointment then sets owner, type and name before reporting
+pressure, followed by both assignment permissions. The XP2 permission
+is supplied on the joined governor definition. Missing rows default to
+false. Identity reads the four nearby pressure fields separately and
+multiplies the per-title amount by the current count.
+
+Three promotion effects operate on the governor's own state. Supply
+resolved numeric arguments in signed Q8. The initializer takes the
+integer part by arithmetic right shift, with zero for a missing value.
+
+* `AdjustGovernorAlliancePoints` changes the signed alliance counter by
+  Amount. [Alliance accrual](relations.md) at `0x2983699` adds only
+  positive values from established governors.
+* `AdjustGovernorGrievenceScore` uses the native spelling. Application
+  appends a Score and Turns pair. Removal drops all matching pairs,
+  preserving the order of the others. Every interval dividing the
+  supplied game turn contributes its score, including duplicates and
+  negative values. At `0x2985529` the grievance calculation subtracts
+  this sum for an established governor at the holder's capital. The
+  simulator throws on zero intervals or signed division overflow where
+  native integer division would fault.
+* `AdjustPreventStructuralDamage` adds one for Prevent=true and
+  subtracts one for false or missing. Removal reverses the change.
+  [Disaster damage](disaster_damage.md) checks establishment and a
+  strictly positive count. The host resolves the city's assigned governor.
+
+These paths were checked against the pinned Linux disassembly and
+`c6-re/evidence/linux/governor-initialize.asm`. The [instance tests](../tests/governors.cpp)
+cover repeated initialization, copy lifetime, wrapped counters, duplicate
+removal and invalid divisions. The [modifier test](../tests/governor_effects.cpp)
+checks establishment, promotion and unassignment using Amount 2, Score 1,
+Turns 1 and Prevent enabled. These are the three COLLECTION_OWNER bonuses
+in the archived `linux-small-trade-route/native-small-trade-route-2/rules/gameplay.sqlite`.
+The test combines the three promotions on one synthetic governor.
+The [relations](../tests/relations.cpp) and [disaster](../tests/disaster_damage.cpp)
+tests check the resulting point changes and damage roll suppression.
+These cases use synthetic inputs. No new original-engine comparison ran.

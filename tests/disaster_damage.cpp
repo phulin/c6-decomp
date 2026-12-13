@@ -85,7 +85,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         damage.buildings = {{4}, {20}, {20}, {80}};
         damage.districts[11] = &work;
         damage.assigned = [&](WorkerCityID) { return &governor; };
-        damage.prevents_damage = [](const governors::Instance&) { return true; };
+        governor.ChangePreventStructuralDamage(1);
         damage.operations = [&](StartingUnit& unit) -> ops::Manager& { return operations.at(unit.id); };
         damage.Bind();
     }
@@ -462,7 +462,7 @@ void defenses() {
     f.governor.established = true;
     check(!d.DamageOuterDefenses(11, 1, 10, 1, owner, f.rng) &&
           !d.DamageGarrison(11, 1, 10, 1, owner, f.rng) && !f.rng.calls, "no rolls on prevention");
-    f.governor.established = false;
+    f.governor.ChangePreventStructuralDamage(-1);
     check(d.DamageGarrison(11, 10, 20, 1, owner, f.rng) && f.garrison == 12 &&
           f.defense.last_turn_damaged == 18 && owner == 77, "garrison roll and output untouched");
     check(d.DamageOuterDefenses(11, 10, 20, 1, owner, f.rng) && f.outer == 15 && owner == 77,
