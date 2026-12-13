@@ -1,6 +1,7 @@
 #include "c6/unit_operations.hpp"
 
 #include "c6/apostle_operations.hpp"
+#include "c6/archaeology.hpp"
 #include "c6/builder.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/culture_operations.hpp"
@@ -222,6 +223,7 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
         apostle_operations::LaunchInquisition::Register(*this, *worlds.apostles);
         apostle_operations::ConvertBarbarians::Register(*this, *worlds.apostles);
     }
+    if (worlds.archaeology) archaeology::Register(*this, *worlds.archaeology);
     if (worlds.build) {
         builder::BuildImprovement::Register(*this, *worlds.build);
         builder::BuildImprovementAdjacent::Register(*this, *worlds.build, worlds.routes);
@@ -255,6 +257,9 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     if (worlds.spies) {
         spy_operations::xp1::SpyGainSources::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyListeningPost::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpySabotageProduction::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpySiphonFunds::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyStealTechBoost::Register(*this, *worlds.spies);
     }
     if (worlds.rest) rest_repair::Alert::Register(*this, *worlds.rest);
     if (worlds.religious) religious_actions::ReligiousHeal::Register(*this, *worlds.religious);

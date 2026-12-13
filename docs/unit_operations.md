@@ -21,7 +21,7 @@ its queue and retains shared parameter objects across request copies.
    Other implemented choices include [Fortify, Rest Repair, Heal and Alert](rest_repair.md),
    [Found City](found_city.md), [Found Religion](found_religion.md),
    [Spread Religion and Remove Heresy](religious_units.md),
-   [apostle operations](apostle_operations.md), [Upgrade](unit_upgrade.md),
+   [apostle operations](apostle_operations.md), [Extract Artifact](archaeology.md), [Upgrade](unit_upgrade.md),
    [Build Improvement](builder.md), [forests, routes and adjacent improvements](builder_operations.md),
    [Harvest Resource and Remove Feature](harvest.md),
    [Pillage and Repair including routes](unit_pillage.md),

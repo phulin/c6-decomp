@@ -669,9 +669,10 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
             enemy_notices.push_back(note);
         };
         for (auto op : {sabotage, siphon, steal}) types.missions[op] = {1, 13, 1, 2, 1};
-        xp1::SpySabotageProduction::Register(registry, missions);
-        xp1::SpySiphonFunds::Register(registry, missions);
-        xp1::SpyStealTechBoost::Register(registry, missions);
+        check(dynamic_cast<xp1::SpySabotageProduction*>(registry.GetHandlerFromHash(sabotage)) &&
+              dynamic_cast<xp1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
+              dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)),
+              "shared registry installs district mission handlers");
         registry.Register(std::make_unique<ops::BaseHandler>(counter));
         registry.Bind(ctx);
     }

@@ -101,7 +101,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         w.unit_name = [](const StartingUnit& u) { return u.id == actor ? "Name" : ""; };
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return true; };
-        Register(registry, w);
+        registry.RegisterAvailable({.archaeology = &w});
         registry.Bind(context);
         gameplay.Initialize(2);
     }
