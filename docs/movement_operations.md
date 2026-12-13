@@ -1,7 +1,7 @@
 # Unit movement operations
 
-[Function records](functions/movement_operations.tsv) cover 76 Linux XP2
-addresses. The six handlers use the [operation registry](unit_operations.md)
+[Function records](functions/movement_operations.tsv) cover 87 Linux XP2
+addresses. The seven handlers use the [operation registry](unit_operations.md)
 and [unit queue](skip_turn.md).
 
 ## Setup
@@ -87,17 +87,59 @@ every member of the selected formation, reads the modifiers again and
 moves that formation to the saved origin. Neither return status gates the
 next effect. There is no rollback.
 
+## Automate Explore
+
+Bind `Worlds::exploration` to a live `movement_operations::Exploration`.
+The caller supplies `find_exploration_point` and `get_influence` for the
+owner, and `can_promote` for the live unit. Set the resolved formation class
+and domain on the movement unit. Movement uses the same formation, path
+cache and placement services as Move To. The path cost queries include
+hills and the count of adjacent unrevealed plots.
+
+Only a human owner with formation class 0 or 3 and domain 2 or 0 passes
+the visibility check. For full admission, CanStart applies the class and
+domain gates, then queries the destination with flags `0x42` and the first
+point flag set. It does this even for a nonhuman owner. Admission requires
+a human owner and a valid coordinate. The handler ignores the location
+payload, modifiers and preview origin.
+
+Attach `Exploration::Preview` only for calls with a result map. The handler
+then rejects and records the first applicable reason for key `0x87150719`.
+It checks the destination for a tribal village, then membership in a group
+of two or more, positive influence at the unit and promotion availability.
+The village report includes the improvement index for the host to resolve.
+The shared manager has no result map parameter, so the host must clear
+`preview` before queue activation. XP2 passes null there at `0x2da282d`.
+
+Update stops on delayed death, exhausted movement, any nonzero influence,
+a promotion or a formation count other than one. Otherwise it queries a
+point with flags `0x1042` and then checks for movement into a zone of
+control. A single scratch vector survives repeated point queries within
+one Update. Each valid point can cause multiple calls to formation MoveTo
+with those same flags. The inner loop repeats while the result is positive
+and the unit changes location.
+
+A stop before the first MoveTo sets the completion flag and preserves any
+remaining moves. A movement attempt clears the completion flag, even if
+the unit stays put. No net progress or an invalid later point triggers
+FinishUnitMoves. Other interruptions preserve the remaining movement.
+Update returns false and changes only the completion field of the processing
+data. CheckComplete returns false without writing it. The ordinary queue
+can therefore retain the order for a later turn, or call Update again if
+the formation can still move.
+
 ## Evidence and limits
 
 The supplied c6-re registry notes and
 `artifacts/linux-operation-registry/native-1.json` (SHA-256
 `d8a43667523e9385bfa9ac35594027609b26d7755551c0bab46d226917899901`)
-give six observed positions among 63 slots. The test supplies these
+give seven observed positions among 63 slots. The test supplies these
 positions and synthetic hashes elsewhere. It checks handler IDs, hashes,
 reverse lookup, class and parameter kind.
 
 | Operation | Slot | Hash | Factory RVA |
 |---|---:|---|---|
+| Automate Explore | 1 | 0x9c0b44c6 | 0x2d963b0 |
 | Disembark | 8 | 0x324e52e7 | 0x2da4d30 |
 | Embark | 9 | 0x1124b3d3 | 0x2da4d30 |
 | Move To Unit | 20 | 0x59047564 | 0x2da5100 |
@@ -117,6 +159,15 @@ assume a matching payload type. Missing required parameters throw at the
 point where XP2 dereferences them. The local adapter passes the derived
 shore hash through a protected constructor and converts the scalar argument
 map for SingleUnit.
+
+For Automate Explore, static checks used the XP2 bodies at `0x2d95da0`
+through `0x2d96480`, the c6-re registry inventory and the active dispatch
+sites at `0x2da2305`, `0x2da1ffe` and `0x2da1e67`. The deleting destructor
+at `0x2d96450` has no gameplay logic and uses normal C++ ownership here.
+The tests exercise two steps toward one external destination, resumption
+after movement restoration, and interruptions before and after movement.
+They omit native logging, string localization and AI choice generation.
+
 The execution tests are synthetic. They include a two-formation exchange,
 rejected orders, path cache changes, ordered placement and movement debits,
 a failed first move and a failed return. The handlers contain no direct

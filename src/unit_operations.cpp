@@ -217,6 +217,7 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
         ranged_operations::RangeAttack::Register(*this, *worlds.ranged);
         ranged_operations::AirAttack::Register(*this, *worlds.ranged);
     }
+    if (worlds.exploration) movement_operations::AutomateExplore::Register(*this, *worlds.exploration);
     if (worlds.coastal_raid) coastal_raid::CoastalRaid::Register(*this, *worlds.coastal_raid);
     if (worlds.deploy) deploy_operations::Deploy::Register(*this, *worlds.deploy);
     if (worlds.teleport) teleport_operations::ReBase::Register(*this, *worlds.teleport);

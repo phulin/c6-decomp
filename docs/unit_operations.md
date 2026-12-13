@@ -19,6 +19,8 @@ its queue and retains shared parameter objects across request copies.
    [Embark and Disembark](movement_operations.md), Skip Turn and Sleep need
    no additional worlds. Route To and Retrain also register and reject admission.
    Bind `movement` for Move To Unit, Wait For and Swap Units.
+   [Automate Explore](movement_operations.md#automate-explore) requires
+   `exploration` with externally supplied destinations and influence.
    Other implemented choices include [Fortify, Rest Repair, Heal and Alert](rest_repair.md),
    [Found City](found_city.md), [Found Religion](found_religion.md),
    [Spread Religion and Remove Heresy](religious_units.md),

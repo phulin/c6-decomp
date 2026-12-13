@@ -1,5 +1,6 @@
 #include "c6/movement_operations.hpp"
 #include "c6/fortify.hpp"
+#include "c6/plot_yield.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -22,7 +23,8 @@ constexpr Hash first = 10, second = 0x80000002, escort = 12, guard = 13;
 
 struct Fixture : ops::Effects, mv::Reporter {
     registry::Definitions rows{{{0x324e52e7}, {0x7fa205d1}, {ops::skip_hash}, {0x59047564},
-                                {0x1124b3d3}, {ops::move_to_hash}, {0x411ac6df}, {0xcbb2f941}}};
+                                {0x1124b3d3}, {ops::move_to_hash}, {0x411ac6df}, {0xcbb2f941},
+                                {0x9c0b44c6}}};
     Registry handlers{rows};
     c6::Map map{8, 8, false, false};
     mv::Player player;
@@ -78,6 +80,8 @@ struct Fixture : ops::Effects, mv::Reporter {
             };
             q.revealed = [](auto) { return true; };
             q.canyon = [](auto) { return false; };
+            q.hills = [](auto) { return false; };
+            q.adjacent_nonrevealed = [](auto) { return 0; };
             q.feature = [](auto) { return std::nullopt; };
             q.edge = services.edge;
             q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
@@ -137,13 +141,15 @@ struct Fixture : ops::Effects, mv::Reporter {
         },
         1};
 
+    Exploration exploration{};
+
     Fixture() {
         for (Id i = 0; i < 64; ++i) {
             tiles[i].location = map.GetPlotXY(i);
             tiles[i].terrain_cost = 1;
         }
         handlers.Initialize();
-        handlers.RegisterAvailable({.movement = &world});
+        handlers.RegisterAvailable({.movement = &world, .exploration = &exploration});
         handlers.Bind(a.context);
         handlers.Bind(b.context);
     }
@@ -160,10 +166,11 @@ struct Fixture : ops::Effects, mv::Reporter {
 };
 
 void archived_registry() {
-    // linux-operation-registry/native-1.json, six observed definition positions.
+    // linux-operation-registry/native-1.json, seven observed definition positions.
     // The other slots have synthetic unregistered hashes.
     std::vector<registry::Definition> rows;
     for (Hash i = 0; i < 63; ++i) rows.push_back({0xbe000000u + i});
+    rows[1].hash = 0x9c0b44c6;
     rows[8].hash = 0x324e52e7;
     rows[9].hash = 0x1124b3d3;
     rows[20].hash = 0x59047564;
@@ -174,13 +181,14 @@ void archived_registry() {
     Fixture f;
     Registry r(definitions);
     r.Initialize();
-    r.RegisterAvailable({.movement = &f.world});
+    r.RegisterAvailable({.movement = &f.world, .exploration = &f.exploration});
     check(RouteTo::Register(r) && WaitFor::Register(r, f.world), "register route and wait");
-    check(r.SlotCount() == 63 && dynamic_cast<Disembark*>(r.GetHandler(8)) &&
+    check(r.SlotCount() == 63 && dynamic_cast<AutomateExplore*>(r.GetHandler(1)) &&
+          dynamic_cast<Disembark*>(r.GetHandler(8)) &&
           dynamic_cast<Embark*>(r.GetHandler(9)) && dynamic_cast<MoveToUnit*>(r.GetHandler(20)) &&
           dynamic_cast<RouteTo*>(r.GetHandler(35)) && dynamic_cast<SwapUnits*>(r.GetHandler(49)) &&
           dynamic_cast<WaitFor*>(r.GetHandler(53)), "archived definition slots");
-    for (const Hash slot : {8, 9, 20, 35, 49, 53}) {
+    for (const Hash slot : {1, 8, 9, 20, 35, 49, 53}) {
         const auto hash = definitions.At(slot)->hash;
         const auto* handler = r.GetHandlerFromHash(hash);
         check(handler == r.GetHandler(slot) && handler->GetType() == Id(slot) &&
@@ -238,6 +246,243 @@ void registration() {
     check(!loc.AsLocation().IsValid(), "initial swap location");
     loc.SetAsLocation(-4, INT32_MAX);
     check(loc.AsLocation() == PlotCoord{-4, INT32_MAX}, "coordinate width");
+}
+
+void explore_registration() {
+    Fixture f;
+    Registry registry(f.rows);
+    registry.Initialize();
+    registry.RegisterAvailable();
+    ops::Context context{};
+    registry.Bind(context);
+    check(AutomateExplore::GetOperationType(context) == -1, "explore needs external queries");
+    check(AutomateExplore::GetOperationHash() == 0x9c0b44c6 &&
+          AutomateExplore{f.exploration}.GetHash() == 0x9c0b44c6 &&
+          AutomateExplore::Create(f.exploration)->GetHash() == 0x9c0b44c6 &&
+          AutomateExplore::Register(registry, f.exploration) &&
+          AutomateExplore::GetOperationType(context) == 8, "explore registration");
+    const auto& handler = dynamic_cast<const AutomateExplore&>(*registry.GetHandler(8));
+    auto params = handler.MakeParameters();
+    auto* location = handler.EditParameters(params.get());
+    check(location && !location->AsLocation().IsValid(), "explore location default");
+    location->SetAsLocation(2, 3);
+    check(handler.GetParameters(params.get()) == location && location->AsLocation() == home &&
+          !handler.GetParameters(nullptr) && !handler.EditParameters(nullptr), "explore payload identity");
+    ops::ProcessingData data{4, 1, away, true, false, true, false};
+    const auto before = data;
+    check(!handler.CheckComplete(f.a.manager, {}, data) && data == before, "explore leaves done set");
+    data.done = false;
+    check(!handler.CheckComplete(f.a.manager, {}, data) && !data.done, "explore never marks completion here");
+}
+
+void explore_admission() {
+    Fixture f;
+    auto& actor = f.a.manager;
+    auto& unit = actor.unit;
+    auto& world = f.exploration;
+    AutomateExplore handler(world);
+    ops::Request order;
+    check(f.handlers.MakeRequest(handler.GetHash(), {}, order) && !order.parameters->target.IsValid(),
+          "explore needs no argument coordinates");
+    for (Id formation : {-1, 0, 1, 2, 3, 4}) {
+        unit.formation_class = formation;
+        for (Id domain : {-1, 0, 1, 2, 3, 4}) {
+            unit.domain = domain;
+            const bool eligible = (formation == 0 || formation == 3) && (domain == 0 || domain == 2);
+            check(handler.CanStart(actor, order, {}, true) == eligible, "explore visibility class and domain");
+            if (!eligible) check(!handler.CanStart(actor, order, home, false), "explore early rejection");
+        }
+    }
+    unit.formation_class = 3;
+    unit.domain = 0;
+    f.a.context.player_human = false;
+    check(!handler.CanStart(actor, order, {}, true), "owner human flag gates visibility");
+    auto target = away;
+    int queries = 0;
+    world.find_exploration_point = [&](const auto& current, Hash flags, auto& points, bool initial) {
+        check(&current == &actor && flags == 0x42 && initial && points.empty() && points.capacity() >= 2,
+              "admission query starts fresh with whole move reserve");
+        ++queries;
+        points.push_back(home);
+        return target;
+    };
+    check(!actor.CanStart(order) && queries == 1, "nonhuman admission still queries target");
+    f.a.context.player_human = true;
+    f.a.context.unit_human = false;
+    f.a.context.disabled = true;
+    check(!actor.CanStart(order) && queries == 1, "disabled before exploration query");
+    f.a.context.disabled = false;
+    f.left.formation.members.push_back(second);
+    check(actor.CanStart(order) && queries == 2, "no results map skips formation and influence checks");
+
+    using Preview = Exploration::Preview;
+    using Reason = Preview::Reason;
+    c6::plot_yield::Definitions definitions{};
+    definitions.improvements.push_back({.hash = 11, .goody = true});
+    c6::plot_yield::Rules plots(f.map, definitions);
+    auto& destination = plots.plots.at(f.map.GetPlotIndex(away));
+    destination.improvement = 0;
+    Preview preview{plots};
+    world.preview = &preview;
+    check(handler.CanStart(actor, order, home, true) && queries == 2 && preview.failures.empty(),
+          "visibility never reports");
+    const auto rejected = [&](Preview::Failure failure) {
+        const auto previous = preview.failures.size();
+        check(!handler.CanStart(actor, order, home, false) && preview.failures.size() == previous + 1 &&
+              preview.failures.back() == failure, "first applicable exploration rejection");
+    };
+    rejected({Reason::goody_hut, 0});
+    destination.improvement = -1;
+    rejected({Reason::formation});
+    f.left.formation.members.pop_back();
+    Id influence = 1;
+    world.get_influence = [&](Id owner, PlotCoord p) {
+        check(owner == 0 && p == home, "check danger at actor");
+        return influence;
+    };
+    rejected({Reason::danger});
+    influence = -1;
+    bool promote = true;
+    world.can_promote = [&](const auto&) { return promote; };
+    rejected({Reason::promotion});
+    promote = false;
+    check(actor.CanStart(order), "negative influence permits admission");
+    target = {50, 50};
+    check(actor.CanStart(order), "coordinate validity alone, no plot required");
+    target = PlotCoord::Default();
+    check(!actor.CanStart(order) && preview.failures.size() == 4, "invalid target has no diagnostic");
+    promote = true;
+    rejected({Reason::promotion});
+    world.preview = nullptr;
+    check(!actor.CanStart(order) && f.searches.empty() && f.movement.empty(), "no target or movement");
+}
+
+void explore_stops() {
+    Fixture f;
+    auto& actor = f.a.manager;
+    auto& world = f.exploration;
+    AutomateExplore handler(world);
+    const auto stopped = [&] {
+        ops::ProcessingData data{8, -2, away, false, true, true, true};
+        auto expected = data;
+        expected.done = true;
+        check(!handler.Update(actor, {}, data) && data == expected && f.movement.empty(),
+              "first exploration guard only writes done");
+    };
+    actor.operations.delayed_death = true;
+    stopped();
+    actor.operations.delayed_death = false;
+    actor.unit.remaining_q8 = 0;
+    stopped();
+    actor.unit.remaining_q8 = 512;
+    Id influence = -1;
+    world.get_influence = [&](auto, auto) { return influence; };
+    stopped();
+    influence = 0;
+    bool promote = true;
+    world.can_promote = [&](const auto&) { return promote; };
+    stopped();
+    promote = false;
+    f.left.formation.members.push_back(second);
+    stopped();
+    f.left.formation.members.pop_back();
+    int queries = 0;
+    auto target = PlotCoord::Default();
+    world.find_exploration_point = [&](const auto&, Hash flags, auto& points, bool initial) {
+        check(flags == 0x1042 && initial && points.empty(), "first update destination");
+        ++queries;
+        return target;
+    };
+    stopped();
+    target = home;
+    f.left.formation.moved_into_zoc = true;
+    stopped();
+    check(queries == 2 && actor.unit.remaining_q8 == 512, "ZOC tested after choosing a valid point");
+    f.left.formation.moved_into_zoc = false;
+    actor.unit.needs_attention = true;
+    ops::ProcessingData data{7, 3, away, true, false, true, false};
+    auto expected = data;
+    expected.done = false;
+    check(!handler.Update(actor, {}, data) && data == expected && queries == 3 &&
+          !actor.unit.CanMove() && !actor.unit.needs_attention && !f.left.formation.CanMove() &&
+          f.movement == std::vector<mv::Event>{{mv::EventType::unit_moves, first, 0},
+              {mv::EventType::unit_exhausted, first, {}}, {mv::EventType::unit_moves, first, 0}} &&
+          f.moved.empty(), "valid point without progress finishes moves and keeps operation");
+}
+
+void explore_retarget() {
+    constexpr PlotCoord step{1, 3};
+    for (const bool interrupted : {false, true}) {
+        Fixture f;
+        auto& actor = f.a.manager;
+        auto& world = f.exploration;
+        AutomateExplore handler(world);
+        int queries = 0;
+        std::vector<PlotCoord> seen;
+        world.get_influence = [&](Id owner, PlotCoord p) {
+            check(owner == 0, "owner influence");
+            seen.push_back(p);
+            return interrupted && p == step ? 1 : 0;
+        };
+        world.can_promote = [](const auto&) { return false; };
+        world.find_exploration_point = [&](const auto& current, Hash flags, auto& points, bool initial) {
+            check(flags == 0x1042 && initial == (queries == 0), "repeat query flag");
+            ++queries;
+            if (initial) {
+                points.push_back(home);
+                return step;
+            }
+            check(current.operations.location == step && points == std::vector{home},
+                  "scratch coordinates persist across destinations");
+            return PlotCoord::Default();
+        };
+        ops::ProcessingData data;
+        data.done = true;
+        check(!handler.Update(actor, {}, data) && !data.done && !data.action &&
+              seen == std::vector{home, step} && f.moved == std::vector{first} &&
+              actor.operations.location == step && actor.unit.remaining_q8 == (interrupted ? 256 : 0) &&
+              queries == (interrupted ? 1 : 2), "danger preserves moves, missing later target spends them");
+    }
+}
+
+void explore_order() {
+    Fixture f;
+    auto& actor = f.a.manager;
+    actor.unit.formation_class = 0;
+    constexpr PlotCoord end{0, 3};
+    std::vector<Hash> flags_seen;
+    auto& world = f.exploration;
+    world.get_influence = [](auto, auto) { return 0; };
+    world.can_promote = [](const auto&) { return false; };
+    auto target = end;
+    world.find_exploration_point = [&](const auto&, Hash flags, auto& points, bool initial) {
+        check(initial && points.empty(), "separate scratch vectors for admission and each update");
+        points.push_back(end);
+        flags_seen.push_back(flags);
+        return target;
+    };
+    ops::Request order;
+    check(f.handlers.MakeRequest(AutomateExplore::GetOperationHash(),
+          {{registry::key::x, 3}, {registry::key::y, 3}, {registry::key::modifiers, 4}}, order) &&
+          order.parameters->target == away, "read location payload");
+    order.from_user = true;
+    check(actor.Execute(order) == ops::Result::continued && actor.operations.queue.size() == 1 &&
+          actor.operations.queue.front().runtime_id == 8 && actor.unit.activity == ops::operation &&
+          actor.operations.GetAutomateType() == -1 && actor.operations.timer == 0 &&
+          f.pending == 1 && f.blocking == 1, "user order waits for next round");
+    check(flags_seen == std::vector<Hash>{0x42, 0x1042} && f.moved == std::vector{first, first} &&
+          f.left.state.location == end && actor.operations.location == end &&
+          !actor.unit.CanMove() && !f.left.formation.CanMove() && !f.searches.empty() &&
+          f.searches.front() == std::pair{first, 0x1142u}, "repeat MoveTo for one supplied destination");
+    ++f.a.context.turn;
+    f.player.RestoreFormationMovement(0, f);
+    target = PlotCoord::Default();
+    check(actor.Activate() == ops::Result::continued && flags_seen == std::vector<Hash>{0x42, 0x1042, 0x1042} &&
+          actor.operations.queue.empty() && actor.unit.activity == ops::awake && actor.unit.remaining_q8 == 512 &&
+          f.emptied == std::vector{first}, "new turn with no first point ends order without spending moves");
+    check(actor.Execute(order) == ops::Result::rejected_removed && actor.operations.queue.empty() &&
+          flags_seen.back() == 0x42 && f.moved.size() == 2 && actor.unit.remaining_q8 == 512,
+          "new order rejects before update when out of targets");
 }
 
 template<class Shore>
@@ -644,6 +889,11 @@ int main() {
     try {
         archived_registry();
         registration();
+        explore_registration();
+        explore_admission();
+        explore_stops();
+        explore_retarget();
+        explore_order();
         shore<Embark>();
         shore<Disembark>();
         move_to_unit();

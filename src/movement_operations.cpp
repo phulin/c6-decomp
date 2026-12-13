@@ -1,6 +1,7 @@
 #include "c6/movement_operations.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/plot_yield.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -34,6 +35,120 @@ void SingleLocation::SetAsLocation(Id x, Id y) {
 } // namespace c6::unit_operations
 
 namespace c6::movement_operations {
+
+// Linux XP2 RVA 0x2d95da0
+bool AutomateExplore::Register(Registry& registry, const Exploration& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2d95dd0
+std::unique_ptr<AutomateExplore> AutomateExplore::Create(const Exploration& world) {
+    return std::make_unique<AutomateExplore>(world);
+}
+
+// Linux XP2 RVA 0x2d95e10
+Id AutomateExplore::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d95e40
+AutomateExplore::AutomateExplore(const Exploration& world) : BaseHandler(GetOperationHash()), world(world) {}
+
+// Linux XP2 RVA 0x2d96440
+Hash AutomateExplore::GetOperationHash() {
+    return 0x9c0b44c6;
+}
+
+// Linux XP2 RVA 0x2d963b0
+std::shared_ptr<ops::Parameters> AutomateExplore::MakeParameters() const {
+    return std::make_shared<unit_operations::SingleLocation>();
+}
+
+// Linux XP2 RVA 0x2d96470
+unit_operations::SingleLocation* AutomateExplore::EditParameters(ops::Parameters* params) const {
+    return dynamic_cast<unit_operations::SingleLocation*>(params);
+}
+
+// Linux XP2 RVA 0x2d96480
+const unit_operations::SingleLocation* AutomateExplore::GetParameters(const ops::Parameters* params) const {
+    return dynamic_cast<const unit_operations::SingleLocation*>(params);
+}
+
+// Linux XP2 RVA 0x2d95e70
+bool AutomateExplore::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    std::vector<PlotCoord> points;
+    points.reserve(actor.unit.GetMovesRemaining() >> 8);
+    const auto owner = actor.context.owner;
+    bool first = true;
+    while (!actor.operations.IsDelayedDeath() && actor.unit.CanMove() &&
+           world.get_influence(owner, actor.operations.location) == 0 && !world.can_promote(actor)) {
+        if (!actor.formation) throw std::invalid_argument("exploration requires a formation");
+        if (formation_commands::GetUnitCount(actor.formation->formation) != 1) break;
+        constexpr Hash flags = 0x1042;
+        const auto target = world.find_exploration_point(actor, flags, points, first);
+        if (!target.IsValid()) {
+            if (!first) actor.moves->player.FinishUnitMoves(actor.context.unit_id, actor.moves->reports);
+            break;
+        }
+        const auto origin = actor.operations.location;
+        if (actor.formation->formation.HasMovedIntoZOC()) break;
+        ops::MoveExecution movement(actor);
+        auto previous = origin;
+        while (movement.MoveTo(target, flags) > 0 && actor.operations.location != previous) {
+            previous = actor.operations.location;
+        }
+        first = false;
+        if (actor.operations.location == origin) {
+            actor.moves->player.FinishUnitMoves(actor.context.unit_id, actor.moves->reports);
+            break;
+        }
+    }
+    data.done = first;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d960d0
+bool AutomateExplore::CanStart(const ops::Manager& actor, const ops::Operation&,
+                               std::optional<PlotCoord>, bool visible_only) const {
+    const auto& unit = actor.unit;
+    if (unit.formation_class != 0 && unit.formation_class != 3) return false;
+    if (unit.GetDomain() != 2 && unit.GetDomain() != 0) return false;
+    if (visible_only) return actor.context.player_human;
+
+    std::vector<PlotCoord> points;
+    points.reserve(unit.GetMovesRemaining() >> 8);
+    const auto target = world.find_exploration_point(actor, 0x42, points, true);
+    // Activation passes a null result map, skipping all four diagnostic checks.
+    if (auto* preview = world.preview) {
+        using Reason = Exploration::Preview::Reason;
+        const auto& plots = preview->plots;
+        if (const auto* location = plots.map.GetPlot(target)) {
+            const auto& plot = plots.plots.at(location->index);
+            if (plot.IsGoodyHut(plots.defs)) {
+                preview->failures.push_back({Reason::goody_hut, plot.GetImprovementType()});
+                return false;
+            }
+        }
+        if (actor.formation && formation_commands::GetUnitCount(actor.formation->formation) >= 2) {
+            preview->failures.push_back({Reason::formation});
+            return false;
+        }
+        if (world.get_influence(actor.context.owner, actor.operations.location) > 0) {
+            preview->failures.push_back({Reason::danger});
+            return false;
+        }
+        if (world.can_promote(actor)) {
+            preview->failures.push_back({Reason::promotion});
+            return false;
+        }
+    }
+    return actor.context.player_human && target.IsValid();
+}
+
+// Linux XP2 RVA 0x2d963a0
+bool AutomateExplore::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const {
+    return false;
+}
 
 // Linux XP2 RVA 0x2d9cca0
 Hash Embark::GetOperationHash() {

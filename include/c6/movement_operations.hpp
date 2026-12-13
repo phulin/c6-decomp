@@ -3,6 +3,8 @@
 #include "c6/formation_commands.hpp"
 #include "c6/unit_operations.hpp"
 
+namespace c6::plot_yield { struct Rules; }
+
 namespace c6::movement_operations {
 
 using unit_operations::Hash;
@@ -22,6 +24,42 @@ struct World {
 [[nodiscard]] bool HasMovedIntoZOC(const ops::Manager&);
 [[nodiscard]] bool IsImmobile(const ops::Manager&);
 [[nodiscard]] bool AreSameFormationClass(const movement::Placement&, Id, Id);
+
+// The host supplies the two AI queries. The scratch vector belongs to one
+// CanStart or Update call and can retain state across successive destinations.
+struct Exploration {
+    struct Preview {
+        const plot_yield::Rules& plots;
+        enum class Reason { goody_hut, formation, danger, promotion };
+        struct Failure {
+            Reason reason;
+            Id improvement = -1;
+            bool operator==(const Failure&) const = default;
+        };
+        std::vector<Failure> failures{}; // Reporting key 0x87150719.
+    };
+
+    std::function<PlotCoord(const ops::Manager&, Hash flags, std::vector<PlotCoord>&, bool first)>
+        find_exploration_point;
+    std::function<Id(Id owner, PlotCoord)> get_influence;
+    std::function<bool(const ops::Manager&)> can_promote;
+    Preview* preview = nullptr; // Attach only for CanStart calls with a results map.
+};
+
+struct AutomateExplore final : ops::BaseHandler {
+    const Exploration& world;
+    explicit AutomateExplore(const Exploration&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<AutomateExplore> Create(const Exploration&);
+    static bool Register(Registry&, const Exploration&);
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    unit_operations::SingleLocation* EditParameters(ops::Parameters*) const;
+    const unit_operations::SingleLocation* GetParameters(const ops::Parameters*) const;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+};
 
 struct Embark final : ops::MoveTo {
     Embark();

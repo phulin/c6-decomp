@@ -8,7 +8,7 @@ namespace c6::cleanup_orders { struct World; }
 namespace c6::coastal_raid { struct World; }
 namespace c6::deploy_operations { struct World; }
 namespace c6::unit_upgrade { struct Manager; }
-namespace c6::movement_operations { struct World; }
+namespace c6::movement_operations { struct Exploration; struct World; }
 namespace c6::found_city { struct World; }
 namespace c6::builder { struct World; struct Planting; struct Routes; }
 namespace c6::harvest { struct World; }
@@ -130,6 +130,7 @@ struct Worlds {
     coastal_raid::World* coastal_raid = nullptr;
     cleanup_orders::World* cleanup = nullptr;
     const deploy_operations::World* deploy = nullptr;
+    const movement_operations::Exploration* exploration = nullptr;
 };
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager

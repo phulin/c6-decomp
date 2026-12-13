@@ -6,6 +6,17 @@ rva	implementation	test	status	limits
 0x2af4a10	c6::skip_turn::node_queue::Front	tests/skip_turn.cpp QueueSlots	implemented	Const overload.
 0x2c12c50	c6::movement_operations::IsImmobile	tests/movement_operations.cpp move_to_unit	implemented	Uses live domain and supplied immobility flag.
 0x2c28e30	c6::movement_operations::HasMovedIntoZOC	tests/movement_operations.cpp swap_candidates	implemented	-
+0x2d95da0	c6::movement_operations::AutomateExplore::Register	tests/movement_operations.cpp explore_registration	implemented	-
+0x2d95dd0	c6::movement_operations::AutomateExplore::Create	tests/movement_operations.cpp explore_registration	implemented	-
+0x2d95e10	c6::movement_operations::AutomateExplore::GetOperationType	tests/movement_operations.cpp explore_registration	implemented	-
+0x2d95e40	c6::movement_operations::AutomateExplore::AutomateExplore	tests/movement_operations.cpp explore_registration	implemented	Borrowed exploration queries.
+0x2d95e70	c6::movement_operations::AutomateExplore::Update	tests/movement_operations.cpp explore_stops, explore_retarget, explore_order	implemented	Supplied influence, promotion and destination queries. Requires live movement services. Omits logging.
+0x2d960d0	c6::movement_operations::AutomateExplore::CanStart	tests/movement_operations.cpp explore_admission	implemented	Resolved formation class and supplied queries. Optional preview reports carry a reason and improvement index before localization.
+0x2d963a0	c6::movement_operations::AutomateExplore::CheckComplete	tests/movement_operations.cpp explore_registration	implemented	-
+0x2d963b0	c6::movement_operations::AutomateExplore::MakeParameters	tests/movement_operations.cpp explore_registration	implemented	-
+0x2d96440	c6::movement_operations::AutomateExplore::GetOperationHash	tests/movement_operations.cpp explore_registration	implemented	-
+0x2d96470	c6::movement_operations::AutomateExplore::EditParameters	tests/movement_operations.cpp explore_registration	implemented	Matching SingleLocation payload.
+0x2d96480	c6::movement_operations::AutomateExplore::GetParameters	tests/movement_operations.cpp explore_registration	implemented	Matching SingleLocation payload.
 0x2d9c430	c6::skip_turn::Parameters::GetModifiers	tests/movement_operations.cpp registration	implemented	-
 0x2d9c9c0	c6::unit_operations::SingleLocation::SetAsLocation	tests/movement_operations.cpp registration	implemented	-
 0x2d9ca10	c6::movement_operations::Disembark::Register	tests/movement_operations.cpp registration	implemented	-
