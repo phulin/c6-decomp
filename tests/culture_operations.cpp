@@ -472,6 +472,39 @@ void rolls() {
           && Tourism::CalculateTourismBonusYield(INT32_MAX, 0) == -1, "signed 32-bit percent product");
 }
 
+void band_initialization() {
+    Fixture f;
+    const PromotionUnitType types[]{{7, 1}};
+    const PromotionType promotions[]{{7}, {7}};
+    PlayerPromotions player{f.gameplay, 5, types, promotions};
+    player.ResetPromotionChoices(f.grants.State(0));
+    bool ready = false, notify = false;
+    UnitExperience xp{f.unit(), f.unit().health, player, ready, notify};
+    auto& band = f.band();
+    band.ChangeLevel(2);
+    band.ChangeMaxPromotions(true);
+    band.ChangeMaxLevel(true);
+    check(band.GetLevel() == 3 && band.IsMaxLevel() && band.IsMaxPromotions(), "independent max flags");
+    band.Initialize(xp);
+    check(band.experience == &xp && band.GetLevel() == 1 && !band.IsMaxLevel() &&
+          !band.IsMaxPromotions(), "bind experience before band reset");
+    band.levels = band.tourism = {{{1,3}}, {{2,4}}, 5, 6};
+    band.sales = band.peace = band.loyalty = band.range = band.range_percent = band.convert = 1;
+    band.yields = {{2, 3}};
+    band.AddConcertPlot(22);
+    band.Reset();
+    check(band.experience == &xp && !band.sales && !band.peace && !band.loyalty && !band.range &&
+          !band.range_percent && !band.convert && band.yields.empty() && band.concerts.empty() &&
+          band.levels.districts.empty() && band.levels.improvements.empty() && !band.levels.natural_wonder &&
+          !band.levels.national_park && band.tourism.districts.empty() && band.tourism.improvements.empty() &&
+          !band.tourism.national_park && !band.tourism.natural_wonder, "all venue state cleared");
+    player.AddUnlimitedPromotionChoiceUnitType(0);
+    f.tourism.LevelUpRockBand(f.unit());
+    check(ready && notify && xp.points == 15 && xp.GetLevel() == 1 && band.GetLevel() == 1 &&
+          player.proposed.size() == 2 && !f.gameplay.calls && xp.GetPromotions().empty(),
+          "unlimited band promotion awaits an external selection without draws");
+}
+
 void additional_effects() {
     Fixture f;
     auto& rules = f.tourism;
@@ -608,6 +641,7 @@ int main() {
         admission();
         venues();
         rolls();
+        band_initialization();
         additional_effects();
         performance();
     } catch (const std::exception& error) {

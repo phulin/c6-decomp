@@ -82,7 +82,7 @@ synthetic test changes the roster and handler eligibility after sending.
 
 ## Promotion
 
-Share `UnitExperience` with the [player promotion manager](espionage.md) and the two readiness flags with `UnitStartActor`. Supply the global healing amount, no-finish-moves modifier count, health effects and any notification or signal subscribers. Bind movement services for finishing movement.
+Share `UnitExperience` with the [player promotion manager](espionage.md) and the two readiness flags with `UnitStartActor`. Supply the global healing amount, health effects and any notification or signal subscribers. [Unit experience](promotions.md) holds the no-finish-moves count. Bind movement services for finishing movement.
 
 Promote requires movement, readiness and no pending orders. With a results map the handler returns all earnable promotion indices in definition order under `0x315247e7`. With no map it checks the selected promotion, read from `0xc8b78a39`. The separate handler `GetResults` checks choices on a copy of the experience view without testing movement, readiness or pending orders. The normal manager gates still apply.
 

@@ -78,10 +78,18 @@ struct Request : Command {
 
 struct Actor;
 
+struct AdjustUnitPromoteNoFinishMoves {
+    bool enabled = false;
+    bool Initialize(std::optional<bool> no_finish_moves);
+    bool Apply(UnitExperience&) const;
+    bool Remove(UnitExperience&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
 struct Promotions {
     UnitExperience& xp;
     combat::HealthEffects& health_effects;
-    Int heal_amount, no_finish_moves = 0;
+    Int heal_amount;
     std::function<PromoteUnit*(Int owner)> find_notification{};
     std::function<void(Int)> level_changed{}, promotion_signal{};
 

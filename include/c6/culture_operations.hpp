@@ -74,6 +74,11 @@ struct RockBand {
     std::vector<Id> concerts{};
     UnitExperience* experience = nullptr;
 
+    void Reset();
+    void Initialize(UnitExperience&);
+    [[nodiscard]] Id GetLevel() const;
+    [[nodiscard]] bool IsMaxLevel() const;
+    [[nodiscard]] bool IsMaxPromotions() const;
     [[nodiscard]] Id GetAlbumSales(Id owner, Id player_modifier) const;
     void ChangeAlbumSales(Id delta);
     void ChangeLevel(Id delta);

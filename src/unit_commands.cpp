@@ -589,8 +589,29 @@ bool Promote::GetResults(const Actor& actor, const Command& cmd, bool, Values* r
     return choices(xp, cmd, results);
 }
 
+// Linux XP2 RVA 0x235a860
+bool AdjustUnitPromoteNoFinishMoves::Initialize(std::optional<bool> no_finish_moves) {
+    enabled = no_finish_moves.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x235a8c0
+bool AdjustUnitPromoteNoFinishMoves::Apply(UnitExperience& xp) const {
+    xp.ChangePromoteNoFinishMoves(enabled ? 1 : -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x235a8f0
+bool AdjustUnitPromoteNoFinishMoves::Remove(UnitExperience& xp) const {
+    xp.ChangePromoteNoFinishMoves(enabled ? -1 : 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x235a920
+bool AdjustUnitPromoteNoFinishMoves::SupportsRemove() const { return true; }
+
 // Linux XP2 RVA 0x2d90160
-bool Promotions::GetPromoteNoFinishMoves() const { return no_finish_moves > 0; }
+bool Promotions::GetPromoteNoFinishMoves() const { return xp.no_finish_moves > 0; }
 
 // Linux XP2 RVA 0x2c184c0
 void Promotions::Promote(const Actor& actor, Int promotion) {

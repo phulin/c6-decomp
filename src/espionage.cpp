@@ -7,7 +7,9 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cmath>
 #include <limits>
+#include <stdexcept>
 #include <utility>
 
 namespace c6 {
@@ -75,7 +77,7 @@ void PlayerEspionage::CheckNotifications() const {
 // Linux XP2 RVA 0x2af25f0
 void PlayerEspionage::MoveSpyOffMap(SpyUnit& spy, UInt type_hash, Int return_turn, PlotCoord destination) {
     const auto& xp = spy.experience;
-    OffMapSpy record{type_hash, xp.unit.citizen_name, xp.GetLevel(), xp.GetExperiencePoints()};
+    OffMapSpy record{type_hash, xp.GetVeteranName(), xp.GetLevel(), xp.GetExperiencePoints()};
     record.promotions = xp.GetPromotions();
     record.return_turn = return_turn;
     record.destination = destination;
@@ -166,6 +168,104 @@ bool PlayerPromotions::IsPromotionOfValidClass(Int type, Int promotion) const {
         && types[type].promotion_class == definitions[promotion].promotion_class;
 }
 
+// Partial. Only the promotion tables from Player::Units::Reset.
+// Linux XP2 RVA 0x2ba4620
+void PlayerPromotions::ResetPromotionChoices(initialization::GrantPlayer& owner) {
+    unlimited.clear();
+    selections.clear();
+    proposed.clear();
+    owner.base_promotions.clear();
+    for (const auto& type : types) {
+        if (type.random_choices <= 0) continue;
+        for (std::size_t i = 0; i < definitions.size(); ++i) {
+            const auto& row = definitions[i];
+            // Reset compares strings. Resolved class IDs suffice for collision-free catalogs.
+            const bool matches = type.class_name.empty() && row.class_name.empty()
+                ? type.promotion_class == row.promotion_class : type.class_name == row.class_name;
+            if (matches) selections.push_back({static_cast<Int>(i), 0});
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2ba6230
+void PlayerPromotions::AddUnlimitedPromotionChoiceUnitType(Int type) {
+    if (!UnitTypeReceievesUnlimitedPromotionChoices(type)) unlimited.push_back(type);
+}
+
+// Linux XP2 RVA 0x2ba62e0
+void PlayerPromotions::RemoveUnlimitedPromotionChoiceUnitType(Int type) {
+    if (UnitTypeReceievesUnlimitedPromotionChoices(type)) std::erase(unlimited, type);
+}
+
+// Linux XP2 RVA 0x236e800
+bool GrantUnitTypeUnlimitedPromotionChoices::Initialize(std::optional<Int> unit_type) {
+    type = unit_type.value_or(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x236e870
+bool GrantUnitTypeUnlimitedPromotionChoices::Apply(PlayerPromotions& player) const {
+    player.AddUnlimitedPromotionChoiceUnitType(type);
+    return true;
+}
+
+// Linux XP2 RVA 0x236e890
+bool GrantUnitTypeUnlimitedPromotionChoices::Remove(PlayerPromotions& player) const {
+    player.RemoveUnlimitedPromotionChoiceUnitType(type);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370e70
+bool PlayerUnitsGrantRandomBasePromotion::Initialize(std::optional<Int> unit_type) {
+    type = unit_type.value_or(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370ee0
+bool PlayerUnitsGrantRandomBasePromotion::Apply(
+        PlayerPromotions& player, initialization::StartingGrants& grants, Int owner) const {
+    player.AddRandomBasePromotion(grants, owner, type);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370f00
+bool PlayerUnitsGrantRandomBasePromotion::Remove() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2ba6e10
+bool PlayerPromotions::AddRandomBasePromotion(initialization::StartingGrants& grants, Int owner, Int type) {
+    if (type == -1) return false;
+    if (static_cast<UInt>(type) >= types.size()) throw std::out_of_range("unknown promotion unit type");
+    auto& state = grants.State(owner);
+    std::vector<Int> eligible;
+    for (std::size_t i = 0; i < definitions.size(); ++i) {
+        const auto index = static_cast<Int>(i);
+        if (types[type].promotion_class == definitions[i].promotion_class &&
+            !state.HasBasePromotion(type, index)) eligible.push_back(index);
+    }
+    const Int promotion = eligible.empty() ? -1
+        : eligible[gameplay.Get(static_cast<std::uint16_t>(eligible.size()))];
+    if (!state.ChangeBasePromotionCount(type, promotion, 1)) return false;
+    grants.AssignBasePromotionsToUnits(owner);
+    return true;
+}
+
+// Linux XP2 RVA 0x2ba8ce0
+bool RandomPromotionSelection::LessByCount(RandomPromotionSelection a, RandomPromotionSelection b) {
+    return a.count < b.count;
+}
+
+// Linux XP2 RVA 0x2ba8f00
+bool ProposedPromotion::Matches(UInt id, Int index) const {
+    return promotion == index && unit == id;
+}
+
+// Linux XP2 RVA 0x2ba8f20
+bool RandomPromotionSelection::Matches(Int index) const {
+    return promotion == index;
+}
+
 // Linux XP2 RVA 0x2ba6270
 bool PlayerPromotions::UnitTypeReceievesUnlimitedPromotionChoices(Int type) const {
     return std::ranges::find(unlimited, type) != unlimited.end();
@@ -185,17 +285,18 @@ RandomPromotionSelection PlayerPromotions::RemoveAtRandom(
 void PlayerPromotions::SortByCount(std::span<RandomPromotionSelection> pool) {
     if (pool.empty()) return;
     using Rows = std::span<RandomPromotionSelection>;
-    const auto heap_sort = [](Rows rows) {
+    constexpr auto less = RandomPromotionSelection::LessByCount;
+    const auto heap_sort = [less](Rows rows) {
         const auto adjust = [&](std::size_t start, std::size_t n) {
             auto pos = start;
             const auto saved = rows[pos];
             while (pos < n / 2) {
                 auto child = 2 * pos + 1;
-                if (child + 1 < n && rows[child + 1].count >= rows[child].count) ++child;
+                if (child + 1 < n && !less(rows[child + 1], rows[child])) ++child;
                 rows[pos] = rows[child];
                 pos = child;
             }
-            while (pos > start && rows[(pos - 1) / 2].count < saved.count) {
+            while (pos > start && less(rows[(pos - 1) / 2], saved)) {
                 rows[pos] = rows[(pos - 1) / 2];
                 pos = (pos - 1) / 2;
             }
@@ -210,13 +311,13 @@ void PlayerPromotions::SortByCount(std::span<RandomPromotionSelection> pool) {
     const auto partition = [&](auto&& self, Rows rows, int depth) -> void {
         if (depth == 0) return heap_sort(rows);
         if (rows.size() <= 28) return;
-        std::array sample{rows.front().count, rows[rows.size() / 2].count, rows.back().count};
-        std::ranges::sort(sample);
+        std::array sample{rows.front(), rows[rows.size() / 2], rows.back()};
+        std::ranges::sort(sample, less);
         const auto pivot = sample[1];
         std::size_t left = 0, right = rows.size();
         for (;;) {
-            while (rows[left].count < pivot) ++left;
-            do { --right; } while (rows[right].count > pivot);
+            while (less(rows[left], pivot)) ++left;
+            do { --right; } while (less(pivot, rows[right]));
             if (left >= right) break;
             std::swap(rows[left++], rows[right]);
         }
@@ -224,7 +325,7 @@ void PlayerPromotions::SortByCount(std::span<RandomPromotionSelection> pool) {
         self(self, rows.first(left), depth - 1);
     };
     partition(partition, pool, 2 * (static_cast<int>(std::bit_width(pool.size())) - 1));
-    std::ranges::stable_sort(pool, {}, &RandomPromotionSelection::count);
+    std::ranges::stable_sort(pool, less);
 }
 
 // Linux XP2 RVA 0x2ba6370
@@ -246,12 +347,12 @@ void PlayerPromotions::GenerateRandomPromotions(Int type, UInt unit) {
 
 // Linux XP2 RVA 0x2ba6680
 bool PlayerPromotions::IsProposedPromotion(UInt unit, Int promotion) const {
-    return std::ranges::find(proposed, ProposedPromotion{promotion, unit}) != proposed.end();
+    return std::ranges::any_of(proposed, [=](const auto& row) { return row.Matches(unit, promotion); });
 }
 
 // Linux XP2 RVA 0x2ba6730
 void PlayerPromotions::SetPromotionSelected(UInt unit, Int promotion, bool clear) {
-    auto it = std::ranges::find(selections, promotion, &RandomPromotionSelection::promotion);
+    auto it = std::ranges::find_if(selections, [=](const auto& row) { return row.Matches(promotion); });
     if (it != selections.end()) it->count = static_cast<Int>(static_cast<UInt>(it->count) + 1);
     if (clear) std::erase_if(proposed, [unit](auto row) { return row.unit == unit; });
 }
@@ -264,6 +365,66 @@ void PlayerPromotions::SwapProposedPromotionUnitID(UInt previous, UInt current) 
 // Linux XP2 RVA 0x2ba6900
 bool PlayerPromotions::HasProposedPromotions(UInt unit) const {
     return std::ranges::find(proposed, unit, &ProposedPromotion::unit) != proposed.end();
+}
+
+// Linux XP2 RVA 0x2c18060
+void UnitExperience::Reset() {
+    can_promote = notify_needed = at_threshold = false;
+    points = 0;
+    level = 1;
+    unit.stored_promotions = no_finish_moves = 0;
+    general_q8 = 256;
+    attacking_q8 = 0;
+    unit.citizen_name = -1;
+    unit.promotions.clear();
+}
+
+// The host binds the parent reference when constructing this view.
+// Linux XP2 RVA 0x2c18100
+void UnitExperience::Initialize() {
+    Reset();
+}
+
+// Linux XP2 RVA 0x213cfe0
+Int UnitExperience::GetVeteranName() const {
+    return unit.citizen_name;
+}
+
+// The XP2 setter increments even for negative arguments.
+// Linux XP2 RVA 0x2422fe0
+void UnitExperience::ChangePromoteNoFinishMoves(Int) {
+    no_finish_moves = static_cast<Int>(static_cast<UInt>(no_finish_moves) + 1);
+}
+
+// Linux XP2 RVA 0x2ce4520
+void UnitExperience::SetExperienceLocked(bool value) {
+    at_threshold = value;
+}
+
+namespace {
+UInt percent_q8(float amount) {
+    const float value = amount * 0.01f;
+    const float whole = std::floor(value);
+    return (static_cast<UInt>(static_cast<Int>(whole)) << 8) |
+           (static_cast<UInt>((value - whole) * 256.0f) & 255u);
+}
+}
+
+// Linux XP2 RVA 0x2c18be0
+Int UnitExperience::GetExperienceModifier(bool attacking, Int government_percent) const {
+    UInt result = static_cast<UInt>(general_q8) + percent_q8(government_percent);
+    if (attacking) result += percent_q8(static_cast<float>(attacking_q8) / 256.0f);
+    return static_cast<Int>(result);
+}
+
+// Linux XP2 RVA 0x2c18cc0
+void UnitExperience::ChangeGeneralExperienceModifier(Int amount) {
+    general_q8 = static_cast<Int>(static_cast<UInt>(general_q8) + percent_q8(amount));
+}
+
+// Linux XP2 RVA 0x2c18d00
+void UnitExperience::ChangeAttackingExperienceModifier(Int amount) {
+    attacking_q8 = static_cast<Int>(static_cast<UInt>(attacking_q8) + (static_cast<UInt>(amount) << 8));
 }
 
 // Linux XP2 RVA 0x2c181d0
@@ -302,9 +463,14 @@ void UnitExperience::GrantPromotion(Int promotion, bool ignore_choices) {
 
 // Linux XP2 RVA 0x2c186f0
 Int UnitExperience::GetExperienceForNextLevel() const {
-    const double square = static_cast<double>(level) * level;
+    return GetExperienceForLevel(level);
+}
+
+// Linux XP2 RVA 0x2c18d80
+Int UnitExperience::GetExperienceForLevel(Int requested_level) const {
+    const double square = static_cast<double>(requested_level) * requested_level;
     const Int truncated = square < 0x1p31 ? static_cast<Int>(square) : std::numeric_limits<Int>::min();
-    const auto count = static_cast<Int>(static_cast<UInt>(truncated) + level) / 2;
+    const auto count = static_cast<Int>(static_cast<UInt>(truncated) + requested_level) / 2;
     return static_cast<Int>(static_cast<UInt>(count) * player.level_multiplier * 3u);
 }
 

@@ -134,6 +134,10 @@ void modifiers() {
     e.attacking_percent_q8 = -10 * 256;
     expect(e.GetExperienceModifier(false) == 345 && e.GetExperienceModifier(true) == 319,
            "government and attack percentages are floored separately");
+    expect(f.xp.general_q8 == 320 && f.xp.attacking_q8 == -2560, "shared unit modifiers");
+    f.xp.Reset();
+    expect(e.GetExperienceModifier(true) == 281 && e.CanEarnExperience(),
+           "reset reaches village and combat view, retaining government bonus");
 }
 
 void eligibility() {

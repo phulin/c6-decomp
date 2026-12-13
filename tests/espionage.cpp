@@ -103,6 +103,74 @@ void promotion_choices() {
           p.proposed == std::vector<ProposedPromotion>{{23, 3}, {0, 3}}, "large shuffled pool");
 }
 
+void promotion_predicates() {
+    const RandomPromotionSelection low{11, INT32_MIN}, high{10, INT32_MAX};
+    check(RandomPromotionSelection::LessByCount(low, high) &&
+          !RandomPromotionSelection::LessByCount(high, low) &&
+          !RandomPromotionSelection::LessByCount(low, {10, INT32_MIN}), "signed order without tie break");
+    check(low.Matches(11) && !low.Matches(10), "selected promotion ignores count");
+    const ProposedPromotion row{3, 0x80000001};
+    check(row.Matches(0x80000001, 3) && !row.Matches(1, 3) && !row.Matches(0x80000001, 2),
+          "match promotion and full recycled ID");
+
+    Fixture f;
+    auto& p = f.player;
+    p.AddUnlimitedPromotionChoiceUnitType(0);
+    p.AddUnlimitedPromotionChoiceUnitType(1);
+    p.AddUnlimitedPromotionChoiceUnitType(0);
+    check(p.unlimited == std::vector{0, 1}, "idempotent append");
+    p.unlimited.push_back(0);
+    p.RemoveUnlimitedPromotionChoiceUnitType(0);
+    p.RemoveUnlimitedPromotionChoiceUnitType(0);
+    check(p.unlimited == std::vector{1}, "remove every occurrence, including duplicate loaded data");
+    GrantUnitTypeUnlimitedPromotionChoices effect;
+    check(effect.Initialize({}) && effect.type == -1 && effect.Apply(p) && p.unlimited.back() == -1 &&
+          effect.Remove(p) && p.unlimited == std::vector{1}, "unresolved unit type uses sentinel");
+    check(effect.Initialize(0) && effect.Apply(p) && effect.Apply(p), "grant unlimited options");
+    f.xp.ChangeExperience(15);
+    check(effect.Remove(p) && !p.UnitTypeReceievesUnlimitedPromotionChoices(0) &&
+          f.rng.calls == 0 && p.proposed.size() == 4 && f.xp.CanEarnPromotion(3, false),
+          "one remove drops duplicate grants and preserves already generated choices");
+}
+
+void reset_experience() {
+    Fixture f;
+    auto& xp = f.xp;
+    int reports = 0;
+    xp.report = [&](auto, auto) { ++reports; };
+    xp.SetLevelAndExperience(3, 90);
+    xp.SetVeteranName(19);
+    xp.SetPromotion(2);
+    check(xp.GetVeteranName() == 19 && xp.GetExperienceForLevel(0) == 0 &&
+          xp.GetExperienceForLevel(2) == 45 && xp.GetExperienceForLevel(3) == 90 &&
+          xp.GetExperienceForLevel(-2) == 15, "name index and level thresholds");
+    xp.ChangePromoteNoFinishMoves(-1);
+    check(xp.no_finish_moves == 1, "negative argument increments");
+    xp.no_finish_moves = INT32_MAX;
+    xp.ChangePromoteNoFinishMoves(0);
+    check(xp.no_finish_moves == INT32_MIN, "zero argument also increments and wraps");
+    f.unit.stored_promotions = 4;
+    xp.ChangeGeneralExperienceModifier(-15);
+    xp.ChangeAttackingExperienceModifier(33);
+    check(xp.GetExperienceModifier(false, 0) == 217 && xp.GetExperienceModifier(true, 0) == 301,
+          "general and attacking modifiers store different scales");
+    xp.Reset();
+    check(!f.ready && !f.notify && !xp.at_threshold && !xp.points && xp.level == 1 &&
+          xp.GetVeteranName() == -1 && !f.unit.stored_promotions && !xp.no_finish_moves &&
+          xp.general_q8 == 256 && !xp.attacking_q8 && f.unit.promotions.empty() &&
+          f.player.proposed.size() == 2 && f.rng.calls == 4 && reports == 3,
+          "reset clears unit state only, without reports or new draws");
+    xp.SetExperienceLocked(true);
+    xp.ChangeExperience(10);
+    check(!xp.points && !f.ready && !f.notify, "lock independently gates experience");
+    xp.SetExperienceLocked(false);
+    xp.ChangeExperience(10);
+    check(xp.points == 10 && reports == 4, "unlock restores accrual");
+    xp.Initialize();
+    check(&xp.unit == &f.unit && xp.points == 0 && reports == 4 && f.player.proposed.size() == 2,
+          "initialization resets the bound parent without touching choices");
+}
+
 void experience() {
     Fixture f;
     auto& xp = f.xp;
@@ -307,6 +375,8 @@ void decisions() {
 int main() {
     sources();
     promotion_choices();
+    promotion_predicates();
+    reset_experience();
     experience();
     transfer();
     returns();

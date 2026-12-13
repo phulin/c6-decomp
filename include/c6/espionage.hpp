@@ -9,6 +9,7 @@
 #include <functional>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace c6 {
@@ -18,7 +19,7 @@ namespace spy_operations { struct Types; }
 struct AIControl;
 struct TurnUnit;
 namespace combat { struct MeleeUnit; }
-namespace initialization { struct StartingUnit; }
+namespace initialization { struct StartingUnit; struct StartingGrants; struct GrantPlayer; }
 
 struct CityWithSources {
     WorkerCityID city;
@@ -40,21 +41,26 @@ struct OffMapSpy {
 struct PromotionUnitType {
     std::uint32_t promotion_class;
     std::int32_t random_choices;
+    std::string_view class_name{};
 };
 
 struct PromotionType {
     std::uint32_t promotion_class;
     std::vector<std::int32_t> prerequisites{};
+    std::string_view class_name{};
 };
 
 struct RandomPromotionSelection {
     std::int32_t promotion, count;
+    static bool LessByCount(RandomPromotionSelection, RandomPromotionSelection);
+    [[nodiscard]] bool Matches(std::int32_t index) const;
     bool operator==(const RandomPromotionSelection&) const = default;
 };
 
 struct ProposedPromotion {
     std::int32_t promotion;
     movement::Id unit;
+    [[nodiscard]] bool Matches(movement::Id, std::int32_t index) const;
     bool operator==(const ProposedPromotion&) const = default;
 };
 
@@ -69,6 +75,10 @@ struct PlayerPromotions {
     std::vector<ProposedPromotion> proposed{};
 
     [[nodiscard]] bool IsPromotionOfValidClass(std::int32_t type, std::int32_t promotion) const;
+    void ResetPromotionChoices(initialization::GrantPlayer&);
+    bool AddRandomBasePromotion(initialization::StartingGrants&, std::int32_t owner, std::int32_t type);
+    void AddUnlimitedPromotionChoiceUnitType(std::int32_t type);
+    void RemoveUnlimitedPromotionChoiceUnitType(std::int32_t type);
     [[nodiscard]] bool UnitTypeReceievesUnlimitedPromotionChoices(std::int32_t type) const;
     static RandomPromotionSelection RemoveAtRandom(std::vector<RandomPromotionSelection>&, Random&);
     static void SortByCount(std::span<RandomPromotionSelection> pool);
@@ -77,6 +87,21 @@ struct PlayerPromotions {
     void SetPromotionSelected(movement::Id unit, std::int32_t promotion, bool clear);
     void SwapProposedPromotionUnitID(movement::Id previous, movement::Id current);
     [[nodiscard]] bool HasProposedPromotions(movement::Id unit) const;
+};
+
+// The argument processor supplies the resolved UnitType index.
+struct GrantUnitTypeUnlimitedPromotionChoices {
+    std::int32_t type = -1;
+    bool Initialize(std::optional<std::int32_t> unit_type);
+    bool Apply(PlayerPromotions&) const;
+    bool Remove(PlayerPromotions&) const;
+};
+
+struct PlayerUnitsGrantRandomBasePromotion {
+    std::int32_t type = -1;
+    bool Initialize(std::optional<std::int32_t> unit_type);
+    bool Apply(PlayerPromotions&, initialization::StartingGrants&, std::int32_t owner) const;
+    bool Remove() const;
 };
 
 // Share the unit's citizen name and promotion set. Bind the two flags to
@@ -93,6 +118,17 @@ struct UnitExperience {
     // Event type and optional promotion index. Floating text is omitted.
     std::function<void(std::uint32_t, std::int32_t)> report{};
 
+    std::int32_t no_finish_moves = 0, general_q8 = 256, attacking_q8 = 0;
+
+    void Reset();
+    void Initialize();
+    [[nodiscard]] std::int32_t GetVeteranName() const;
+    void ChangePromoteNoFinishMoves(std::int32_t amount);
+    void SetExperienceLocked(bool value);
+    [[nodiscard]] std::int32_t GetExperienceModifier(bool attacking, std::int32_t government_percent) const;
+    void ChangeGeneralExperienceModifier(std::int32_t amount);
+    void ChangeAttackingExperienceModifier(std::int32_t amount);
+    [[nodiscard]] std::int32_t GetExperienceForLevel(std::int32_t requested_level) const;
     [[nodiscard]] bool CanEarnPromotion(std::int32_t promotion, bool ignore_choices) const;
     [[nodiscard]] bool HasPromotion(std::int32_t promotion) const;
     [[nodiscard]] std::vector<std::int32_t> GetPromotions() const;

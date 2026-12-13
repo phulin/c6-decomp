@@ -11,6 +11,7 @@
 #include <deque>
 #include <string>
 
+namespace c6 { struct UnitExperience; }
 namespace c6::plot_yield { struct YieldTypes; }
 
 namespace c6::initialization {
@@ -137,6 +138,8 @@ struct GrantPlayer {
     std::uint32_t peak_units = 0;
     std::map<Id, Id> modified_goody{};
     Id dispersal_healing = 0;
+    [[nodiscard]] bool HasBasePromotion(Id type, Id promotion) const;
+    bool ChangeBasePromotionCount(Id type, Id promotion, Id delta);
     [[nodiscard]] Id GetModifiedGoody(Id improvement) const;
     [[nodiscard]] Id GetHealingFromDispersal() const;
 
@@ -255,6 +258,8 @@ struct StartingGrants {
 
     // Bind before creating players. Use FindBoostPlayer for BoostWorld::player.
     research::BoostManager* boost_manager = nullptr;
+    // When bound, allocate on first access and retain the view for the unit's lifetime.
+    std::function<UnitExperience&(StartingUnit&)> experience{};
     [[nodiscard]] std::optional<research::BoostPlayer> FindBoostPlayer(Id owner);
     GrantPlayer& State(Id owner);
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
@@ -282,6 +287,8 @@ struct StartingGrants {
     static Id GetTotalWeight(std::span<const WeightedChoice> choices);
     Id ChooseByWeight(std::span<const WeightedChoice> choices);
     Id GetNextCitizenNameIndex(Id owner, Id source);
+    [[nodiscard]] std::vector<Id> GetUnitBasePromotions(Id owner, Id type);
+    void AssignBasePromotionsToUnits(Id owner);
     void AssignBasePromotions(StartingUnit*);
     bool InitializeUnit(StartingUnit&);
     void CreateFormation(StartingUnit&);

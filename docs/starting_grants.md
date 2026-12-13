@@ -26,6 +26,9 @@ the original synchronous setup callbacks remain available.
   install these inputs, promotion rules, name pools, use counters, research
   effects and policy observers. Bind the resulting movement player, unit
   operations and economic stores to the same player's turn processing.
+* Bind `experience` to retain the [promotion state](promotions.md) of
+  freshly created units. When bound, the promotion and initial experience
+  signals observe effects already applied by the manager.
 * The map generator supplies geometry. Placement needs a pure `plot` query
   returning current terrain, area, visibility, domain validity, defender,
   foreign entry and fortification results for the given unit. The

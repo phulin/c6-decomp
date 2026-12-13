@@ -14,7 +14,6 @@
 #include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 
 namespace c6::village {
@@ -100,17 +99,8 @@ bool Experience::CanEarnExperience() const {
     return xp2_can_earn.value_or(true) && can_earn && !state.at_threshold;
 }
 
-// Linux XP2 RVA 0x2c18be0
 Int Experience::GetExperienceModifier(bool attacking) const {
-    const auto percent = [](float value) {
-        const float fraction = value * 0.01f;
-        const float whole = std::floor(fraction);
-        return (Hash(static_cast<Int>(whole)) << 8) |
-               (static_cast<Int>((fraction - whole) * 256.0f) & 255u);
-    };
-    Hash result = Hash(general_q8) + percent(government_bonus);
-    if (attacking) result += percent(attacking_percent_q8 / 256.0f);
-    return static_cast<Int>(result);
+    return state.GetExperienceModifier(attacking, government_bonus);
 }
 
 // Linux XP2 RVA 0x2b068e0

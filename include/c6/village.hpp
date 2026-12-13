@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/espionage.hpp"
 #include "c6/influence.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/stockpile.hpp"
@@ -13,7 +14,6 @@
 namespace c6 {
 struct CityTraining;
 struct DistrictProduction;
-struct UnitExperience;
 struct UnitTraining;
 namespace builder { struct World; }
 namespace congress { struct Player; }
@@ -36,7 +36,9 @@ struct Experience {
     UnitExperience& state;
     bool can_earn = true;
     std::optional<bool> xp2_can_earn{};
-    Int general_q8 = 256, attacking_percent_q8 = 0, government_bonus = 0;
+    Int& general_q8 = state.general_q8;
+    Int& attacking_percent_q8 = state.attacking_q8;
+    Int government_bonus = 0;
 
     [[nodiscard]] bool CanEarnExperience() const;
     [[nodiscard]] Int GetExperienceModifier(bool attacking) const;

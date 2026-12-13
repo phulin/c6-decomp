@@ -288,13 +288,12 @@ void experience() {
     xp.notify_needed = true;
     ResetCanPromote(xp, false);
     check(!xp.can_promote && !xp.at_threshold && xp.notify_needed, "notification independent");
-    Veteran v;
-    v.attacking_q8 = 25 * 256;
-    v.ChangeGeneralExperienceModifier(33);
-    check(v.general_q8 == 84 && v.GetExperienceModifier(false, 50) == 212 &&
-          v.GetExperienceModifier(true, 50) == 276, "percent conversion and attack gate");
-    v.ChangeGeneralExperienceModifier(-33);
-    check(v.general_q8 == -1, "negative modifier floors");
+    xp.ChangeAttackingExperienceModifier(25);
+    xp.ChangeGeneralExperienceModifier(33);
+    check(xp.general_q8 == 340 && xp.GetExperienceModifier(false, 50) == 468 &&
+          xp.GetExperienceModifier(true, 50) == 532, "base 1.0, percent conversion and attack gate");
+    xp.ChangeGeneralExperienceModifier(-33);
+    check(xp.general_q8 == 255, "negative modifier floors");
 }
 
 void abilities() {
@@ -361,7 +360,7 @@ void base_command() {
     f.lifetime.pairings.AddChild(parent, unit_lifetime::GetComponentID(old));
     m.abilities = {{true, true}, {false, true}, {true, true}, {true, false}};
     auto& state = m.veterans[old_id];
-    state.general_q8 = 257;
+    f.xp(old).general_q8 = 257;
     state.abilities = {2, 1, 1, 1};
     std::vector<Event> events;
     std::vector<Id> earned;
@@ -402,7 +401,7 @@ void base_command() {
     check(earned == std::vector<Id>{2, 7, 9} && next->promotions == std::set<Id>{2, 7, 9},
           "late promotion scan then stable ordered grants");
     check(m.veterans.at(new_id).abilities == std::vector<Id>{1, 0, 2, 0} &&
-          m.veterans.at(new_id).general_q8 == 2, "saved permanent abilities and modifier AsInt");
+          f.xp(*next).general_q8 == 258, "saved permanent abilities and modifier AsInt");
     const auto& mover = movement.units.at(new_id);
     check(mover.embarked && mover.activity == ops::sleep && mover.original_owner == 2,
           "late embarkation, original owner and saved activity");
@@ -593,7 +592,7 @@ void operation() {
     old.build_charges = 3;
     old.promotions = {7};
     f.xp(old).points = 15;
-    m.veterans[old_id].general_q8 = 256;
+    f.xp(old).general_q8 = 512;
     m.abilities = {{true, true}};
     m.AddAbilityCount(old, 0);
     f.grants.dispatch = [&](init::GrantStep step, Id, Unit*, Id) {
@@ -608,7 +607,7 @@ void operation() {
     check(data.remove && data.action && next.build_charges == 5 && next.promotions.contains(7),
           "operation charges, promotions and completion");
     check(!f.xp(next).can_promote && !f.xp(next).at_threshold && f.xp(next).notify_needed &&
-          m.veterans[new_id].general_q8 == 0 && !m.veterans[new_id].HasAbility(0),
+          f.xp(next).general_q8 == 256 && !m.veterans[new_id].HasAbility(0),
           "unconditional reset, no ability or modifier transfer");
     check(f.player.treasury.GetGoldBalance() == 870 * 256 &&
           f.resources.Stock()[0].amounts[0] == 100, "operation prices after creation");

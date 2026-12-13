@@ -183,18 +183,6 @@ void ResetCanPromote(UnitExperience& xp, bool ready) {
     xp.at_threshold = ready;
 }
 
-// Linux XP2 RVA 0x2c18be0
-Id Veteran::GetExperienceModifier(bool attacking, Id government_percent) const {
-    const Id bonus = fraction(static_cast<float>(government_percent) * 0.01f);
-    const Id attack = attacking ? fraction((static_cast<float>(attacking_q8) / 256.0f) * 0.01f) : 0;
-    return static_cast<Id>(Wide{general_q8} + bonus + attack);
-}
-
-// Linux XP2 RVA 0x2c18cc0
-void Veteran::ChangeGeneralExperienceModifier(Id amount) {
-    general_q8 = static_cast<Id>(Wide{general_q8} + fraction(static_cast<float>(amount) * 0.01f));
-}
-
 // Linux XP2 RVA 0x2c291e0
 bool Manager::CanHaveAbility(const Unit& unit, Id index) const {
     if (static_cast<Hash>(unit.type) >= live.grants.types.size() ||
@@ -285,11 +273,11 @@ Manager::Replacement Manager::Replace(Unit& old, Id target, bool operation) {
     auto& movement = player.movement;
     Send(operation ? Event::operation : Event::command, old);
     auto& source = experience(old);
-    const Id name = old.citizen_name;
+    const Id name = source.GetVeteranName();
     const Id damage = old.health.damage;
     const Id formation = old.military_formation;
     const Id points = source.GetExperiencePoints();
-    const Id modifier = operation ? 0 : veterans[old.id].GetExperienceModifier(false, government_percent);
+    const Id modifier = operation ? 0 : source.GetExperienceModifier(false, government_percent);
     const Id level = source.GetLevel();
     const bool ready = source.can_promote;
     const Id charges = operation ? old.build_charges : 0;
@@ -313,7 +301,7 @@ Manager::Replacement Manager::Replace(Unit& old, Id target, bool operation) {
     if (formation != -1) live.SetMilitaryFormation(*next, formation);
     if (level > 0) SetLevel(xp, level);
     if (points > 0) xp.ChangeExperience(points);
-    if (modifier > 0) veterans[next->id].ChangeGeneralExperienceModifier(modifier >> 8);
+    if (modifier > 0) xp.ChangeGeneralExperienceModifier(modifier >> 8);
     if (charges > 0) builder::ChangeBuildCharges(*next, charges, effects);
     SetLevied(*next, levied);
     SetOriginalOwner(*next, original);

@@ -1,0 +1,36 @@
+rva	implementation	test	status	limits
+0x213cfe0	c6::UnitExperience::GetVeteranName	tests/espionage.cpp reset_experience	implemented	Resolved name index.
+0x235a860	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::Initialize	tests/unit_commands.cpp stored_promotions	implemented	Resolved NoFinishMoves argument.
+0x235a8c0	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::Apply	tests/unit_commands.cpp stored_promotions	implemented	-
+0x235a8f0	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::Remove	tests/unit_commands.cpp stored_promotions	implemented	-
+0x235a920	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::SupportsRemove	tests/unit_commands.cpp stored_promotions	implemented	-
+0x236e800	c6::GrantUnitTypeUnlimitedPromotionChoices::Initialize	tests/espionage.cpp promotion_predicates	implemented	Resolved UnitType argument.
+0x236e870	c6::GrantUnitTypeUnlimitedPromotionChoices::Apply	tests/espionage.cpp promotion_predicates	implemented	-
+0x236e890	c6::GrantUnitTypeUnlimitedPromotionChoices::Remove	tests/espionage.cpp promotion_predicates	implemented	-
+0x2370e70	c6::PlayerUnitsGrantRandomBasePromotion::Initialize	tests/starting_grants.cpp test_base_promotions	implemented	Resolved UnitType argument.
+0x2370ee0	c6::PlayerUnitsGrantRandomBasePromotion::Apply	tests/starting_grants.cpp test_base_promotions	implemented	-
+0x2370f00	c6::PlayerUnitsGrantRandomBasePromotion::Remove	tests/starting_grants.cpp test_base_promotions	implemented	-
+0x2422fe0	c6::UnitExperience::ChangePromoteNoFinishMoves	tests/espionage.cpp reset_experience	implemented	-
+0x2808190	c6::culture_operations::RockBand::GetLevel	tests/culture_operations.cpp band_initialization	implemented	-
+0x28081a0	c6::culture_operations::RockBand::IsMaxLevel	tests/culture_operations.cpp band_initialization	implemented	-
+0x28081b0	c6::culture_operations::RockBand::IsMaxPromotions	tests/culture_operations.cpp band_initialization	implemented	-
+0x2ba4620	c6::PlayerPromotions::ResetPromotionChoices	tests/starting_grants.cpp test_base_promotions	partial	Only promotion state. Full reset of unit manager omitted.
+0x2ba6230	c6::PlayerPromotions::AddUnlimitedPromotionChoiceUnitType	tests/espionage.cpp promotion_predicates	implemented	-
+0x2ba62e0	c6::PlayerPromotions::RemoveUnlimitedPromotionChoiceUnitType	tests/espionage.cpp promotion_predicates	implemented	-
+0x2ba6d00	c6::initialization::GrantPlayer::ChangeBasePromotionCount	tests/starting_grants.cpp test_base_promotions	partial	Erase assumes the stack copy lies above vector storage.
+0x2ba6e10	c6::PlayerPromotions::AddRandomBasePromotion	tests/starting_grants.cpp test_base_promotions	implemented	Initialized definition tables, shared gameplay stream and live owner roster.
+0x2ba6f70	c6::initialization::GrantPlayer::HasBasePromotion	tests/starting_grants.cpp test_base_promotions	implemented	-
+0x2ba6fd0	c6::initialization::StartingGrants::AssignBasePromotionsToUnits	tests/starting_grants.cpp test_base_promotions	implemented	Roster remains stable during callbacks.
+0x2ba7120	c6::initialization::StartingGrants::GetUnitBasePromotions	tests/starting_grants.cpp test_base_promotions	implemented	-
+0x2ba8ce0	c6::RandomPromotionSelection::LessByCount	tests/espionage.cpp promotion_predicates	implemented	-
+0x2ba8f00	c6::ProposedPromotion::Matches	tests/espionage.cpp promotion_predicates	implemented	-
+0x2ba8f20	c6::RandomPromotionSelection::Matches	tests/espionage.cpp promotion_predicates	implemented	-
+0x2c18060	c6::UnitExperience::Reset	tests/espionage.cpp reset_experience	implemented	Resolved veteran name and sparse promotion membership.
+0x2c18100	c6::UnitExperience::Initialize	tests/espionage.cpp reset_experience	implemented	Parent bound at view construction.
+0x2c18be0	c6::UnitExperience::GetExperienceModifier	tests/unit_upgrade.cpp experience, tests/espionage.cpp reset_experience	implemented	Supplied government bonus c819e0a3. Also tested through village::Experience.
+0x2c18cc0	c6::UnitExperience::ChangeGeneralExperienceModifier	tests/unit_upgrade.cpp experience, tests/espionage.cpp reset_experience	implemented	-
+0x2c18d00	c6::UnitExperience::ChangeAttackingExperienceModifier	tests/espionage.cpp reset_experience	implemented	-
+0x2c18d80	c6::UnitExperience::GetExperienceForLevel	tests/espionage.cpp reset_experience	implemented	-
+0x2c450d0	c6::culture_operations::RockBand::Reset	tests/culture_operations.cpp band_initialization	implemented	Empty maps represent zeroed definition arrays.
+0x2c451f0	c6::culture_operations::RockBand::Initialize	tests/culture_operations.cpp band_initialization	implemented	Bound to the parent unit through its live experience view.
+0x2ce4520	c6::UnitExperience::SetExperienceLocked	tests/espionage.cpp reset_experience	implemented	-

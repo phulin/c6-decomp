@@ -5,8 +5,6 @@ rva	implementation	test	status	limits
 0x2bf4260	c6::unit_upgrade::Rules::GetUpgradeCost	tests/unit_upgrade.cpp prices	implemented	Standard parameter defaults. Supply current player costs, speed and discounts.
 0x2c12ca0	c6::unit_upgrade::Manager::IsEmbarked	tests/unit_upgrade.cpp setters	implemented	-
 0x2c189f0	c6::unit_upgrade::SetLevel	tests/unit_upgrade.cpp experience	implemented	Optional level report.
-0x2c18be0	c6::unit_upgrade::Veteran::GetExperienceModifier	tests/unit_upgrade.cpp experience	implemented	Supplied government bonus c819e0a3.
-0x2c18cc0	c6::unit_upgrade::Veteran::ChangeGeneralExperienceModifier	tests/unit_upgrade.cpp experience	implemented	-
 0x2c27390	c6::unit_upgrade::Manager::SetLevied	tests/unit_upgrade.cpp setters	implemented	Optional game signal.
 0x2c28a70	c6::unit_upgrade::Manager::SetEmbarked	tests/unit_upgrade.cpp setters	implemented	Optional report.
 0x2c291e0	c6::unit_upgrade::Manager::CanHaveAbility	tests/unit_upgrade.cpp abilities	implemented	Resolved tags and definition indices.

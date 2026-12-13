@@ -1,4 +1,5 @@
 #include "c6/starting_grants.hpp"
+#include "c6/espionage.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/fortify.hpp"
 #include "c6/discovery.hpp"
@@ -732,24 +733,73 @@ Id StartingGrants::GetNextCitizenNameIndex(Id owner, Id source) {
     return index;
 }
 
+// Linux XP2 RVA 0x2ba6f70
+bool GrantPlayer::HasBasePromotion(Id type, Id promotion) const {
+    return std::ranges::any_of(base_promotions, [=](const auto& row) {
+        return row.type == type && row.promotion == promotion;
+    });
+}
+
+// Partial. XP2 edits a stack copy and passes its address to erase. With the
+// stack above the vector storage, erase skips the move and decrements end.
+// Linux XP2 RVA 0x2ba6d00
+bool GrantPlayer::ChangeBasePromotionCount(Id type, Id promotion, Id delta) {
+    if (type == -1 || promotion == -1) return false;
+    bool found = false;
+    for (const auto row : base_promotions) {
+        if (row.type != type || row.promotion != promotion) continue;
+        found = true;
+        if (static_cast<std::int64_t>(row.count) + delta <= 0) {
+            base_promotions.pop_back();
+            return true;
+        }
+    }
+    if (!found && delta > 0) {
+        base_promotions.push_back({type, promotion, delta});
+        return true;
+    }
+    return found;
+}
+
+// Linux XP2 RVA 0x2ba7120
+std::vector<Id> StartingGrants::GetUnitBasePromotions(Id owner, Id type) {
+    std::vector<Id> result;
+    if (Definition(type)) {
+        for (const auto& row : State(owner).base_promotions) {
+            if (row.type == type) result.push_back(row.promotion);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2ba6fd0
+void StartingGrants::AssignBasePromotionsToUnits(Id owner) {
+    for (auto& [id, unit] : State(owner).units) AssignBasePromotions(&unit);
+}
+
 // Linux XP2 RVA 0x2ba71d0
 void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
     if (!unit) return;
+    const Id type = unit->type;
     auto& promotions = State(unit->owner).base_promotions;
     for (std::size_t i = 0; i < promotions.size(); ++i) {
         const auto row = promotions[i];
-        if (row.type == unit->type && row.count > 0 && unit->promotions.insert(row.promotion).second) {
-            Signal(GrantStep::promotion, unit->owner, unit, row.promotion);
-        }
+        if (row.type != type || row.count <= 0 || unit->promotions.contains(row.promotion)) continue;
+        if (experience) experience(*unit).SetPromotion(row.promotion);
+        else unit->promotions.insert(row.promotion);
+        Signal(GrantStep::promotion, unit->owner, unit, row.promotion);
     }
 }
 
-// Partial. Ordinary new units. AI, special unit subsystems and ability,
-// promotion and experience effects are outside the initialized fields here.
+// Partial. Ordinary new units. Special unit subsystems and ability effects
+// still require bindings. The caller can supply live experience views.
 // Linux XP2 RVA 0x2c26ab0
 bool StartingGrants::InitializeUnit(StartingUnit& unit) {
     const auto& type = types.at(unit.type);
     auto& moving = State(unit.owner).movement.units.at(unit.id);
+    auto* xp = experience ? &experience(unit) : nullptr;
+    if (xp) xp->Initialize();
+    unit.health.barbarian = unit.IsBarbarian(game);
     unit.health.combat = type.combat;
     unit.military_formation = type.combat > 0 ? 0 : -1;
     moving.owner = moving.original_owner = unit.owner;
@@ -775,7 +825,10 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit) {
     SetInvalidTerrain(moving, 16);
     Signal(GrantStep::initial_abilities, unit.owner, &unit);
     AssignBasePromotions(&unit);
-    if (type.initial_level >= 2) Signal(GrantStep::initial_experience, unit.owner, &unit);
+    if (type.initial_level >= 2) {
+        if (xp) xp->ChangeExperience(xp->GetExperienceForNextLevel());
+        Signal(GrantStep::initial_experience, unit.owner, &unit);
+    }
     return true;
 }
 

@@ -27,12 +27,10 @@ struct Ability {
 };
 
 struct Veteran {
-    Id discount = 0, general_q8 = 0, attacking_q8 = 0;
+    Id discount = 0;
     std::vector<Id> abilities{};
     [[nodiscard]] std::vector<Id> GetAbilities() const;
     [[nodiscard]] bool HasAbility(Id index) const;
-    [[nodiscard]] Id GetExperienceModifier(bool attacking, Id government_percent) const;
-    void ChangeGeneralExperienceModifier(Id amount);
 };
 
 void SetLevel(UnitExperience&, Id level);

@@ -11,7 +11,10 @@ Bind one `unit_upgrade::Manager` per player. The lifetime world and
 player's `UnitTraining` costs and stockpile, statistics, climate manager, and
 an experience lookup that keeps both the old and newly created units live.
 Use consistent collection indices in all definition views. The manager stores
-the additional discounts, XP modifiers and ability counts by full unit ID.
+the additional discounts and ability counts by full unit ID. The
+[experience view](promotions.md) stores the general and attacking modifiers.
+The command converts a positive combined modifier to a whole percentage
+increment on top of the replacement's initial 256 raw Q8.
 Callers retire those entries and external experience objects after delayed
 cleanup.
 

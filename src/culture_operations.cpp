@@ -321,6 +321,28 @@ void DesignatePark::Start(ops::Manager& manager, const ops::Node& node, ops::Sta
     }
 }
 
+// Linux XP2 RVA 0x2c450d0
+void RockBand::Reset() {
+    const auto parent = experience;
+    *this = RockBand{};
+    experience = parent;
+}
+
+// Linux XP2 RVA 0x2c451f0
+void RockBand::Initialize(UnitExperience& xp) {
+    experience = &xp;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2808190
+Id RockBand::GetLevel() const { return level; }
+
+// Linux XP2 RVA 0x28081a0
+bool RockBand::IsMaxLevel() const { return max_level; }
+
+// Linux XP2 RVA 0x28081b0
+bool RockBand::IsMaxPromotions() const { return max_promotions; }
+
 // Linux XP2 RVA 0x2c45230
 Id RockBand::GetAlbumSales(Id owner, Id player_modifier) const {
     return owner == -1 ? sales : add(sales, player_modifier);
@@ -448,7 +470,7 @@ Id Tourism::CalculateLevel(const StartingUnit& unit, PlotCoord location) const {
     const auto& plot = yields.plots.at(p->index);
     const auto& band = bands.at({unit.owner, unit.id});
     const auto& bonus = band.levels;
-    Id level = band.level;
+    Id level = band.GetLevel();
     if (plot.GetDistrictType() != -1) level = add(level, lookup(bonus.districts, plot.GetDistrictType()));
     if (plot.GetImprovementType() != -1)
         level = add(level, lookup(bonus.improvements, plot.GetImprovementType()));
@@ -553,7 +575,7 @@ void Tourism::ResolveAdditionalTourismBombEffects(Id result, StartingUnit& unit,
     if (row.sales > 0) band.ChangeAlbumSales(row.sales);
     if (row.extra_promotion) LevelUpRockBand(unit);
     if (row.gains_level) {
-        if (band.level < max_level) band.ChangeLevel(1);
+        if (band.GetLevel() < max_level) band.ChangeLevel(1);
         else band.ChangeMaxLevel(true);
     }
     const auto& plot = world.yields.plots.at(p->index);

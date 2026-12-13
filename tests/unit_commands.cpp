@@ -614,7 +614,7 @@ void stored_promotions() {
     PromotionFixture f;
     auto& s = f.state;
     auto& xp = f.xp;
-    s.no_finish_moves = -1;
+    xp.no_finish_moves = -1;
     check(!s.GetPromoteNoFinishMoves(), "negative modifier");
     int signal = 0;
     s.promotion_signal = [&](int id) { signal = id; };
@@ -632,7 +632,14 @@ void stored_promotions() {
     f.unit.stored_promotions = 1;
     f.mover.combat = 0;
     s.find_notification = [](int) -> PromoteUnit* { throw std::logic_error("AI notification"); };
-    xp.promoted = [&](int) { s.no_finish_moves = 1; f.context.player_human = false; };
+    AdjustUnitPromoteNoFinishMoves effect;
+    check(effect.Initialize({}) && !effect.enabled && effect.SupportsRemove() &&
+          effect.Apply(xp) && !s.GetPromoteNoFinishMoves(), "default effect increments to zero");
+    check(effect.Initialize(true) && effect.enabled, "resolved no-finish flag");
+    xp.promoted = [&](int) {
+        check(effect.Apply(xp), "apply during promotion");
+        f.context.player_human = false;
+    };
     f.rng.seed = 9;
     Request r;
     Promote::MakeRequests(f.manager, 7, r);
@@ -644,6 +651,36 @@ void stored_promotions() {
     check(f.player_xp.selections.front().count == 1 && f.rng.calls == 2 &&
           f.player_xp.proposed == std::vector<ProposedPromotion>{{9,10},{9,f.unit.id}},
           "clear proposals, draw again with new counts");
+    check(effect.Remove(xp) && xp.no_finish_moves == 2, "removal passes -1 but setter increments");
+    xp.Reset();
+    check(!s.GetPromoteNoFinishMoves(), "experience reset reaches command modifier");
+}
+
+void external_selection() {
+    PromotionFixture f;
+    auto& p = f.player_xp;
+    f.types[21].random_choices = 1;
+    p.selections = {{7, 0}, {8, 0}, {9, 0}};
+    GrantUnitTypeUnlimitedPromotionChoices grant;
+    grant.Initialize(21);
+    grant.Apply(p);
+    f.xp.SetLevelAndExperience(1, 15);
+    check(p.proposed.size() == 3 && !f.rng.calls && !f.xp.HasPromotion(7),
+          "unlimited choices wait for the order, including a gated candidate");
+    Request r;
+    Values values;
+    Promote::MakeRequests(f.manager, 8, r);
+    check(!f.manager.CanStart(f.actor, r) && p.proposed.size() == 3 && f.xp.can_promote &&
+          f.mover.CanMove() && !f.rng.calls, "unmet prerequisite leaves choices intact");
+    Promote handler;
+    check(handler.GetResults(f.actor, r, false, &values) &&
+          values.arrays.at(0x315247e7) == std::vector{7, 9}, "legal subset in collection order");
+    Promote::MakeRequests(f.manager, 9, r);
+    check(f.manager.CanStart(f.actor, r), "externally supplied valid promotion");
+    handler.Start(f.actor, r);
+    check(f.xp.HasPromotion(9) && !f.xp.HasPromotion(7) && f.xp.level == 2 &&
+          p.selections[2].count == 1 && p.proposed.empty() && !f.rng.calls,
+          "only the requested offer was selected");
 }
 
 } // namespace
@@ -659,5 +696,6 @@ int main() {
     streams();
     battlecry();
     stored_promotions();
+    external_selection();
     std::cout << "unit commands passed\n";
 }

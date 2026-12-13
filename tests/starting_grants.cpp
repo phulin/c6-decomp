@@ -1,4 +1,5 @@
 #include "c6/starting_grants.hpp"
+#include "c6/espionage.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -352,6 +353,97 @@ void test_lookup() {
         s.Find(3) == unit && !s.Find(static_cast<Id>(settler_hash)), "raw unit type comparison");
 }
 
+void test_base_promotions() {
+    Fixture f;
+    auto& g = f.grants;
+    auto& state = g.State(0);
+    const PromotionUnitType types[]{{10, 1, "a"}, {10, 2, "a"}, {8, 0, "b"}, {9, -2, "c"}};
+    const PromotionType defs[]{{10, {}, "a"}, {8, {}, "b"}, {10, {0}, "a"},
+                                {10, {}, "collision"}, {9, {}, "c"}};
+    PlayerPromotions player{f.gameplay, 5, types, defs, {0, 1}, {{4, 1}}, {{4, 6}}};
+    state.base_promotions = {{1, 2, 4}};
+    player.ResetPromotionChoices(state);
+    expect(player.unlimited.empty() && player.proposed.empty() && state.base_promotions.empty() &&
+           player.selections == std::vector<RandomPromotionSelection>{{0, 0}, {2, 0}, {0, 0}, {2, 0}},
+           "reset repeats rows per random unit type, comparing class names");
+    player.SetPromotionSelected(5, 2, false);
+    expect(player.selections[1].count == 1 && player.selections[3].count == 0, "first selection only");
+    expect(!state.ChangeBasePromotionCount(-1, 1, 3) && !state.ChangeBasePromotionCount(0, -1, 3) &&
+           !state.ChangeBasePromotionCount(1, 2, 0) && !state.ChangeBasePromotionCount(1, 2, -1),
+           "invalid and nonpositive inserts");
+    expect(state.ChangeBasePromotionCount(1, 2, 2) && state.ChangeBasePromotionCount(1, 2, 1) &&
+           state.ChangeBasePromotionCount(1, 2, -1) && state.base_promotions.size() == 1 &&
+           state.base_promotions[0].count == 2 && state.HasBasePromotion(1, 2) &&
+           !state.HasBasePromotion(0, 2), "matched count is changed on a temporary copy");
+    state.base_promotions.push_back({1, 0, 0});
+    state.base_promotions.push_back({0, 2, 3});
+    expect(state.HasBasePromotion(1, 0) && g.GetUnitBasePromotions(0, 1) == std::vector{2, 0} &&
+           g.GetUnitBasePromotions(0, -1).empty() && g.GetUnitBasePromotions(0, 22).empty(),
+           "membership and ordered query include zero counts");
+    expect(state.ChangeBasePromotionCount(1, 2, -2) && !state.HasBasePromotion(0, 2) &&
+           state.HasBasePromotion(1, 2), "stack-copy erase decrements end on Linux");
+
+    player.ResetPromotionChoices(state);
+    std::map<Hash, std::pair<bool, bool>> readiness;
+    std::map<Hash, UnitExperience> views;
+    std::vector<std::pair<Hash, Id>> promoted;
+    g.experience = [&](StartingUnit& unit) -> UnitExperience& {
+        auto& flags = readiness[unit.id];
+        auto [it, created] = views.try_emplace(unit.id, unit, unit.health, player, flags.first, flags.second);
+        if (created) it->second.promoted = [&, id = unit.id](int index) {
+            expect(views.at(id).HasPromotion(index), "grant committed before subscriber");
+            promoted.emplace_back(id, index);
+        };
+        return it->second;
+    };
+    auto& a = *g.Create(0, 1);
+    auto& b = *g.Create(0, 2);
+    auto& c = *g.Create(0, 1);
+    c.promotions.insert(3);
+    state.base_promotions = {{2, 1, 1}, {1, 0, 0}};
+    g.AssignBasePromotionsToUnits(0);
+    expect(promoted == decltype(promoted){{b.id, 1}}, "skip nonpositive grant and match unit type");
+    expect(!player.AddRandomBasePromotion(g, 0, -1) && !player.AddRandomBasePromotion(g, 0, 2) &&
+           !f.gameplay.calls, "empty or sentinel skips draw and assignment");
+    expect(player.AddRandomBasePromotion(g, 0, 1) && f.gameplay.calls == 1 &&
+           f.gameplay.seed == 0xaebbbb9a && state.HasBasePromotion(1, 3) &&
+           promoted == decltype(promoted){{b.id, 1}, {a.id, 3}},
+           "draw by class hash, excluding zero counts and skipping owned promotion");
+    PlayerUnitsGrantRandomBasePromotion effect;
+    expect(effect.Initialize({}) && effect.type == -1 && effect.Apply(player, g, 0) && !effect.Remove() &&
+           f.gameplay.calls == 1, "one-way effect succeeds on missing definition");
+    expect(effect.Initialize(1) && effect.Apply(player, g, 0) && f.gameplay.calls == 2 &&
+           f.gameplay.seed == 0xcc33fccb && g.GetUnitBasePromotions(0, 1) == std::vector{0, 3, 2} &&
+           promoted == decltype(promoted){{b.id, 1}, {a.id, 3}, {a.id, 2}, {c.id, 2}},
+           "singleton draws once and assigns in slot order without prerequisites");
+    expect(!player.AddRandomBasePromotion(g, 0, 1) && effect.Apply(player, g, 0) &&
+           f.gameplay.calls == 2 && promoted.size() == 4, "no grant when all candidates exhausted");
+    g.types[1].initial_level = 4;
+    auto& d = *g.Create(0, 1);
+    auto& xp = views.at(d.id);
+    expect(xp.GetPromotions() == std::vector{2, 3} && xp.level == 1 && xp.points == 15 &&
+           xp.can_promote && xp.notify_needed && xp.at_threshold && player.proposed.size() == 2 &&
+           f.gameplay.calls == 6 && !f.map_random.calls,
+           "future units receive base grants then one threshold and a full shuffle");
+    expect(promoted.size() == 6 && promoted[4] == std::pair{d.id, 3} && promoted[5] == std::pair{d.id, 2},
+           "base promotions applied in insertion order");
+
+    Fixture hostile;
+    hostile.processor.players[0].valid = true;
+    hostile.config.slots[0].level = barbarian;
+    hostile.grants.types[1].initial_level = 2;
+    PlayerPromotions barred{hostile.gameplay, 5, types, defs};
+    barred.ResetPromotionChoices(hostile.grants.State(0));
+    std::optional<UnitExperience> rejected;
+    bool ready = false, notify = false;
+    hostile.grants.experience = [&](StartingUnit& unit) -> UnitExperience& {
+        return rejected.emplace(unit, unit.health, barred, ready, notify);
+    };
+    auto* unit = hostile.grants.Create(0, 1);
+    expect(unit && unit->health.barbarian && !ready && !notify && !rejected->points &&
+           !hostile.gameplay.calls && barred.proposed.empty(), "barbarian rejects starting experience");
+}
+
 void test_unit_creation() {
     Fixture f;
     auto& g = f.grants;
@@ -607,6 +699,7 @@ int main() {
         test_upgrade();
         test_minor();
         test_lookup();
+        test_base_promotions();
         test_unit_creation();
         test_layers();
         test_layer_queries();
