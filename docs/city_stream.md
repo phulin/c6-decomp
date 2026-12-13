@@ -73,14 +73,32 @@ The city calculates growth from the workers and buildings. These checks
 cover the city record only. No original engine ran and the archived RNG,
 surrounding player component and world scheduler were outside the comparison.
 
+## Arrays and property maps
+
+The two worker arrays have independent 32-bit counts. Each read fills up
+to the initialized plot count, preserves the remaining workers on short
+arrays and consumes the excess bytes on long arrays. Tests also check
+truncated input and the values that follow the arrays.
+
+The Linux host writes untyped attributes in two tables. The built-in
+adapter reads and writes the scalar table as 32-bit key and value pairs,
+and requires an empty array table. The typed property adapter supports
+inline scalar values and nested maps. City saves request names and emit
+empty key names without a host name registry. Plots use bare hashes.
+The reader retains hashes and skips the optional names. The city and plot
+checks cover these encodings with synthetic data.
+
+The host functions are outside the XP2 module. The relevant executable
+addresses are `0x3967ec0` and `0x3968470` for untyped tables, and
+`0x3961e50`, `0x3971510`, `0x3971580` and `0x3971330` for typed maps.
+These adapters are excluded from XP2 address counts.
+
 ## Limits
 
-Only the empty map encodings have built-in support. Provide callbacks
-for other maps. A nonempty localized building override is rejected.
-Adjacency descriptions are consumed and written back empty. Bind the
-tourism view for its modifiers and the district manager for extra
-district counts. The resource reader requires the matching city ID.
-Worker arrays must match the initialized plot count. Legacy child
-records, missing definitions, nonempty maps and unusual modifiers have
-no archived equivalence claim. The CLI retains its separate snapshot
-format.
+Supply callbacks for attribute arrays and other unsupported values.
+A nonempty localized building override is rejected. Adjacency descriptions
+are consumed and written back empty. Bind the tourism view for its
+modifiers and the district manager for extra district counts. The
+resource reader requires the matching city ID. Legacy child records,
+missing definitions, nonempty maps and unusual modifiers have no
+archived equivalence claim. The CLI retains its separate snapshot format.

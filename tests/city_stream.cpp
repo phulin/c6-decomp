@@ -1,5 +1,6 @@
 #include "c6/city_stream.hpp"
-#include "c6/message_stream.hpp"
+#include "c6/array_stream.hpp"
+#include "c6/property_stream.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -112,6 +113,32 @@ void modifier_rows() {
     check(m.change.yield == 3 && m.change.amount == 9, "class change");
 }
 
+void array_fields() {
+    using namespace message_stream;
+    auto verify = []<class T>(T a, T b, const std::string& payload) {
+        const T values[]{a, b};
+        std::ostringstream out;
+        check(WriteArray(out, values) && out.str() == words({2}) + payload, "raw array byte order");
+        T dest[]{b, a, b};
+        std::istringstream in(out.str() + out.str() + words({0, 123}));
+        check(ReadArray(in, dest) == 2 && dest[0] == a && dest[1] == b && dest[2] == b,
+              "short saved array preserves destination suffix");
+        dest[0] = b;
+        dest[1] = a;
+        check(ReadArray(in, std::span<T>(dest, 1)) == 2 && dest[0] == a && dest[1] == a &&
+              ReadArray(in, dest) == 0 && dest[0] == a && in.peek() == 123, "long saved array skips tail");
+        std::istringstream truncated(out.str().substr(0, out.str().size() - 1));
+        bool failed = false;
+        try { ReadArray(truncated, std::span<T>{}); } catch (const std::runtime_error&) { failed = true; }
+        check(failed, "short discarded payload fails");
+    };
+    verify(0xf1234567u, 0u, words({0xf1234567, 0}));
+    verify(-3, 7, words({Hash(-3), 7}));
+    verify(std::uint16_t(0x9876), std::uint16_t(0x4321), words({0x43219876}));
+    verify(std::int16_t(-2), std::int16_t(5), words({0x0005fffe}));
+    verify(false, true, std::string("\0\1", 2));
+}
+
 void economy() {
     Fixture a, b;
     a.r.districts.ids = {0x20001, 0x10004};
@@ -130,6 +157,16 @@ void economy() {
     check(loaded.assigned == 4 && loaded.unassigned == 2 && loaded.focus[2].favored &&
           loaded.focus[1].disfavored && loaded.plots[8].forced == 3 && !loaded.pending_post_load,
           "workers, locks and focus");
+    loaded.plots.resize(4);
+    c.plots[1] = {-3, 7};
+    load(save(c), loaded);
+    check(loaded.plots.size() == 4 && loaded.plots[1].ordinary == -3 && loaded.plots[1].forced == 7 &&
+          loaded.focus[2].favored && loaded.assigned == 4, "larger saved worker arrays leave focus aligned");
+    loaded.plots[3] = {42, 31};
+    c.plots.resize(2);
+    load(save(c), loaded);
+    check(loaded.plots[3].ordinary == 42 && loaded.plots[3].forced == 31 && loaded.unassigned == 2,
+          "short worker arrays preserve existing counts");
     bytes[0] = 1;
     bytes.pop_back();
     load(bytes, loaded);
@@ -487,9 +524,28 @@ void boundaries() {
     a.r.properties[12].Set(90);
     a.r.attributes[12].Set(19);
     auto stream = codec;
+    std::ostringstream attributes, properties;
+    message_stream::WriteAttributes(attributes, a.r.attributes);
+    message_stream::WriteProperties(properties, a.r.properties, message_stream::PropertyKeys::empty_names);
+    check(attributes.str() == words({1, 12, 19, 0}) &&
+          properties.str() == words({0x80000001, 1, 12, 0x20000, 0, 0}) + std::string(2, '\0') + words({90}),
+          "untagged attributes and option-one typed properties");
+    auto& group = a.r.properties[13];
+    group.type = 10;
+    group.entries = std::make_shared<plot_yield::PropertyMap>();
+    (*group.entries)[8].Set(-1);
+    (*group.entries)[9] = {20, 0x98765432abcdef01ULL, 0x80000000};
+    const auto bytes = save(a.state);
+    load(bytes, b.state);
+    const auto* nested = b.r.properties.at(13).AsMap();
+    check(b.r.attributes.at(12).AsInt() == 19 && b.r.properties.at(12).AsInt() == 90 &&
+          nested && nested->at(8).AsInt() == -1 && nested->at(9).bits == 0x98765432abcdef01ULL &&
+          save(b.state) == bytes, "city properties and nested keys round-trip");
+    a.r.attributes[15] = group;
     bool rejected = false;
     try { save(a.state); } catch (const std::invalid_argument&) { rejected = true; }
-    check(rejected, "nonempty maps require a codec");
+    check(rejected, "attribute maps require a custom codec");
+    a.r.attributes.erase(15);
     using Kind = CityStream::MapKind;
     std::vector<Kind> visits;
     stream.write_map = [&](std::ostream& out, Kind kind, const auto& map) {
@@ -677,6 +733,7 @@ void archived(const std::filesystem::path& root) {
 
 int main(int argc, char** argv) {
     modifier_rows();
+    array_fields();
     economy();
     culture();
     growth();

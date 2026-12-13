@@ -1,5 +1,6 @@
 #include "c6/city_stream.hpp"
-#include "c6/message_stream.hpp"
+#include "c6/array_stream.hpp"
+#include "c6/property_stream.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -114,16 +115,14 @@ std::string read_string(In& in) {
 
 void save_map(const CityStream& codec, Out& out, CityStream::MapKind kind, const plot_yield::PropertyMap& map) {
     if (codec.write_map) return codec.write_map(out, kind, map);
-    if (!map.empty()) throw std::invalid_argument("city property codec required");
-    if (kind == CityStream::MapKind::attributes) put(out, 0);
-    put(out, 0);
+    if (kind == CityStream::MapKind::attributes) return message_stream::WriteAttributes(out, map);
+    message_stream::WriteProperties(out, map, message_stream::PropertyKeys::empty_names);
 }
 
 void load_map(const CityStream& codec, In& in, CityStream::MapKind kind, plot_yield::PropertyMap& map) {
     if (codec.read_map) return codec.read_map(in, kind, map);
-    if ((kind == CityStream::MapKind::attributes && take(in)) || take(in))
-        throw std::invalid_argument("city property codec required");
-    map.clear();
+    if (kind == CityStream::MapKind::attributes) return message_stream::ReadAttributes(in, map);
+    message_stream::ReadProperties(in, map);
 }
 
 NotificationTarget component(WorkerCityID key) { return {std::int16_t(key.owner), 2, key.id}; }
@@ -257,8 +256,11 @@ In& CityStream::Read(In& in, found_city::CityDistricts& districts) const {
 // Linux XP2 RVA 0x286e7b0
 Out& CityStream::Write(Out& out, const CityCitizens& c) const {
     put(out, 2);
-    write_list(out, c.plots, [&](const PlotWorkers& p) { put(out, p.ordinary); });
-    write_list(out, c.plots, [&](const PlotWorkers& p) { put(out, p.forced); });
+    std::vector<Id> counts(c.plots.size());
+    for (auto field : {&PlotWorkers::ordinary, &PlotWorkers::forced}) {
+        std::ranges::transform(c.plots, counts.begin(), field);
+        message_stream::WriteArray(out, counts);
+    }
     write_array(out, yields, c.focus, &WorkerYield::favored);
     write_array(out, yields, c.focus, &WorkerYield::disfavored);
     return put(out, c.unassigned, c.assigned, c.pending_post_load);
@@ -268,9 +270,11 @@ Out& CityStream::Write(Out& out, const CityCitizens& c) const {
 In& CityStream::Read(In& in, CityCitizens& c) const {
     Version v(in);
     if (c.plots.empty()) c.plots.resize(found_city::CityHexspace::GetNumPlots());
+    std::vector<Id> counts(c.plots.size());
     for (auto field : {&PlotWorkers::ordinary, &PlotWorkers::forced}) {
-        if (take<Hash>(in) != c.plots.size()) throw std::invalid_argument("city worker array length");
-        for (auto& p : c.plots) get(in, p.*field);
+        const auto count = message_stream::ReadArray(in, counts);
+        for (std::size_t i = 0; i < std::min<std::size_t>(count, counts.size()); ++i)
+            c.plots[i].*field = counts[i];
     }
     read_array(in, yields, c.focus, &WorkerYield::favored);
     read_array(in, yields, c.focus, &WorkerYield::disfavored);

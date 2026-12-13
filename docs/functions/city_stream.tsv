@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x2862860	c6::CityStream::WriteBuildings	tests/city_stream.cpp buildings_test	partial	Localized name overrides unsupported. Bound Great Work and yield views.
 0x2862c70	c6::CityStream::ReadBuildings	tests/city_stream.cpp buildings_test	partial	Resets first and remaps definitions. Rejects nonempty localized overrides.
 0x286e7b0	c6::CityStream::Write(CityCitizens)	tests/city_stream.cpp economy	implemented	Parallel worker arrays and hash-indexed focus flags.
-0x286e890	c6::CityStream::Read(CityCitizens)	tests/city_stream.cpp economy	partial	Ordinary equal-length arrays only. V1 schedules an appeal refresh.
+0x286e890	c6::CityStream::Read(CityCitizens)	tests/city_stream.cpp economy	implemented	Clips saved worker arrays to the initialized plot count. V1 schedules an appeal refresh.
 0x2871980	c6::CityStream::Write(CityCombat)	tests/city_stream.cpp trade_and_combat	implemented	City defense fields only. Attacks per turn belong to the outer record.
 0x2871a10	c6::CityStream::Read(CityCombat)	tests/city_stream.cpp trade_and_combat	implemented	Versions 2 through 7 add flags and modifiers.
 0x2872120	c6::CityStream::Write(identity::Presence)	tests/city_stream.cpp religion_and_identity	implemented	Player, Q8 amount and rejection flag.
@@ -37,7 +37,7 @@ rva	implementation	test	status	limits
 0x2890e80	c6::CityStream::Read(plot_yield::CityState::ValidTerrain)	tests/city_stream.cpp modifier_rows	implemented	Missing references become -1.
 0x2890eb0	c6::CityStream::Write(plot_yield::TerrainClassModifier)	tests/city_stream.cpp modifier_rows	implemented	Improvement hash and raw yield.
 0x2890ef0	c6::CityStream::Read(plot_yield::TerrainClassModifier)	tests/city_stream.cpp modifier_rows	implemented	Reads the signed change without scaling.
-0x2890f30	c6::CityStream::Write(State)	tests/city_stream.cpp instance, boundaries, archived	partial	Version 51. Nonempty maps require codecs. Localized overrides and adjacency descriptions incomplete.
+0x2890f30	c6::CityStream::Write(State)	tests/city_stream.cpp instance, boundaries, archived	partial	Version 51. Attribute arrays and non-inline property payloads require codecs. Localized overrides and adjacency descriptions incomplete.
 0x28913c0	c6::CityStream::Read(State)	tests/city_stream.cpp instance, boundaries, versions, archived	partial	Outer v1 to v51 gates. Same nested limits. In-place read with supplied views and matching resources parent. No roster insertion.
 0x2891fc0	c6::CityStream::ResetCache	tests/city_stream.cpp instance	implemented	Replaces cached yields with one empty entry per definition.
 0x28bdf70	c6::CityStream::Write(FreePowerSource)	tests/city_stream.cpp power	implemented	Source type, count and plot.

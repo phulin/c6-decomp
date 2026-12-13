@@ -4,6 +4,7 @@
 #include "c6/clan_actions.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/resource_stream.hpp"
+#include "c6/property_stream.hpp"
 #include "c6/trade_operations.hpp"
 
 #include <algorithm>
@@ -155,59 +156,7 @@ bool Stream::ReadAttributes(std::istream& in, found_city::Plot& city, plot_yield
 }
 
 namespace {
-// Host TypedVariantMap, option zero. The plot property model supports
-// immediate values and nested typed maps. Reject unsupported payloads.
 using Properties = plot_yield::PropertyMap;
-constexpr Hash typed_map = 0x05000000, wide = 0x80000000;
-
-void write_properties(std::ostream& out, const Properties& entries, unsigned depth = 0) {
-    if (depth > 64) throw std::invalid_argument("plot property nesting");
-    wire::Write(out, Hash(entries.size()));
-    for (const auto& [hash, value] : entries) {
-        wire::Write(out, hash);
-        wire::Write(out, value.type);
-        wire::Write(out, std::uint16_t{0});
-        if (value.type == 10 && value.entries) {
-            wire::Write(out, typed_map);
-            wire::Write(out, 0u);
-            write_properties(out, *value.entries, depth + 1);
-        } else {
-            if (value.entries || (value.flags & ~wide) || value.type == 10)
-                throw std::invalid_argument("unsupported plot property");
-            wire::Write(out, value.flags);
-            wire::Write(out, 0u);
-            wire::Write(out, Hash(value.bits));
-            if (value.flags & wide) wire::Write(out, Hash(value.bits >> 32));
-        }
-    }
-}
-
-void read_properties(std::istream& in, Properties& entries, unsigned depth = 0) {
-    if (depth > 64) throw std::runtime_error("plot property nesting");
-    entries.clear();
-    const auto header = read<Hash>(in);
-    const auto count = header >> 31 ? read<Hash>(in) : header;
-    for (Hash i = 0; i < count; ++i) {
-        const auto hash = read<Hash>(in);
-        if ((header & 0x80000001) == 0x80000001) in.ignore(read<std::uint16_t>(in));
-        plot_yield::Property value;
-        wire::Read(in, value.type);
-        const auto modifiers = read<std::uint16_t>(in);
-        wire::Read(in, value.flags);
-        const auto width = read<Hash>(in);
-        if (modifiers || width) throw std::runtime_error("unsupported plot property header");
-        if (value.type == 10 && value.flags == typed_map) {
-            value.entries = std::make_shared<Properties>();
-            read_properties(in, *value.entries, depth + 1);
-        } else {
-            if ((value.flags & ~wide) || value.type == 10)
-                throw std::runtime_error("unsupported plot property");
-            value.bits = read<Hash>(in);
-            if (value.flags & wide) value.bits |= std::uint64_t(read<Hash>(in)) << 32;
-        }
-        entries.insert_or_assign(hash, std::move(value));
-    }
-}
 
 // The builders keep these keyed values in their own live views. Merge them
 // into a temporary map, without creating properties on the source plot.
@@ -289,7 +238,7 @@ bool Stream::WritePlot(std::ostream& out, Id index) const {
 
     const auto properties = plot_properties(live, feature, tile);
     wire::Write(out, Hash(properties.size()));
-    if (!properties.empty()) write_properties(out, properties);
+    if (!properties.empty()) wire::WriteProperties(out, properties, wire::PropertyKeys::hashes);
     if (attributes) {
         const auto& data = map.build.game.GetCityAttributes(view.plot);
         static const plot_yield::Plot reserved;
@@ -371,7 +320,7 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     if (version <= 5) live.feature_volatile = false;
 
     if (read<Hash>(in)) {
-        read_properties(in, live.EditDynamicProperties());
+        wire::ReadProperties(in, live.EditDynamicProperties());
         feature.direction.reset();
         tile.directions.reset();
         tile.visibility_count.reset();
