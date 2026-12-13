@@ -50,6 +50,44 @@ center is skipped. The ordered scan makes a Range Attack request with
 empty arguments and calls the live command manager without preview.
 A ready city keeps the notice alive. This notice has no blocker.
 
+## Sending gameplay notifications
+
+Bind [reporting::Recipient](../include/c6/reporting_notification.hpp) to the
+same manager, decision inputs, update flags and events used for refresh. Pass
+the complete definition span and a map when a parameter supplies a plot index.
+Call `reporting::Send` from the gameplay observer. Its result identifies the
+attached record or carries the invalid owner and ID. The plain type overload
+checks the definition before acceptance, creates with player −1 and then
+sends to the recipient. The manager ignores the subtype. All other overloads
+check acceptance first, create for the recipient, apply any target, location,
+message and summary in that order and send. A missing definition on those
+paths still permits creation before rejection and release. Leave
+`NotificationUpdate::create` empty for normal creation. This legacy override
+replaces the entire factory call and receives only the definition and player.
+Use the manager's registered creators for access to the request.
+
+The one, two and four value calls accept signed integers, booleans and a
+location under key `0x8c468e3c`. The supplied stock defeat call at
+`0x2a33236` combines all three. Repeated keys take the last value. For a
+converted parameter map use `NotificationParameters::SetInteger` to retain
+integer keys and set the corresponding gameplay fields. Missing integer
+lookups in the special duplicate checks use zero. The simulation stores
+base strings without parsing or rendering. Automatic initialization skips
+definition text. Null definition fields preserve the current string and
+present empty fields clear it.
+
+The registered technology and civic boost and discovery checks compare
+type and the corresponding index. The two ordered pair checks apply to
+dedication quests and emergency happenings. Reciprocal player events also
+match reversed pairs. Only Pride Moment Recorded calls the base duplicate
+check before comparing its extra key. These checks run on the candidate.
+The [function records](functions/reporting_notification.tsv) and
+[direct tests](../tests/reporting_notification.cpp) cover the 25 send,
+initialization, field and duplicate routines. Tests include research boost
+delivery through the existing observer, city production blocker expiry and a
+synthetic player defeat payload. They use static Linux XP2 instructions and
+synthetic state. No live engine comparison covers these sends.
+
 ## Refresh and ownership
 
 The default manager constructor calls `Initialize()` for existing turn
@@ -172,7 +210,7 @@ Other specialized classes need bindings. Unknown decision initializers throw. Un
 base behavior. A custom activation that immediately selects the same
 unlocked record again throws locally to avoid an infinite loop.
 Out-of-range player indices throw. The simulation uses ordinary C++
-resource lifetimes and omits text, visual state and allocator effects.
+resource lifetimes and omits text rendering, visual state and allocator effects.
 No snapshot or complete match integration is implied.
 
 ## Turn integration

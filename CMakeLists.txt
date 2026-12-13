@@ -89,7 +89,7 @@ list(APPEND components luxury)
 list(APPEND components victory)
 list(APPEND components team_victory)
 list(APPEND components elimination)
-list(APPEND components blocking decision_expiry)
+list(APPEND components blocking decision_expiry reporting_notification)
 list(APPEND components civics)
 list(APPEND components tourism)
 list(APPEND components tourism_effects)
@@ -238,6 +238,15 @@ find_library(C6_SQLITE3 NAMES sqlite3 libsqlite3.so.0 REQUIRED)
 target_link_libraries(c6 PRIVATE ${C6_SQLITE3})
 target_sources(c6 PRIVATE src/definition/definition_i_properties.cpp)
 target_sources(c6 PRIVATE src/turn_stream.cpp)
+target_sources(c6 PRIVATE
+    src/notification_boost_civic.cpp
+    src/notification_boost_tech.cpp
+    src/notification_civic_discovered.cpp
+    src/notification_dedication_quest.cpp
+    src/notification_emergency_happenings.cpp
+    src/notification_pride_moment_recorded.cpp
+    src/notification_reciprocal_player.cpp
+    src/notification_tech_discovered.cpp)
 target_sources(c6 PRIVATE
     src/rules_buildings.cpp
     src/rules_civics_shared.cpp

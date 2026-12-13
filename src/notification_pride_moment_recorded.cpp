@@ -1,3 +1,13 @@
+#include "c6/notification_pride_moment_recorded.hpp"
+
+namespace c6::reporting {
+
+// Linux XP2 RVA 0x2d31640
+bool PrideMomentRecorded::IsDuplicate(const Notification& candidate, const Notification& other) {
+    return candidate.BaseDuplicate(other) && candidate.Integer(0x68081e66) == other.Integer(0x68081e66);
+}
+
+} // namespace c6::reporting
 
 #if 0 // XP2 scaffold
 // GameCore::Reporting::Notification::PrideMomentRecorded
@@ -8,10 +18,6 @@ GameCore::Reporting::Notification::PrideMomentRecorded::~PrideMomentRecorded() {
 // XP2 pending 0x2d31620
 GameCore::Reporting::Notification::PrideMomentRecorded::PrideMomentRecorded() {
     throw "TODO: reconstruct 0x2d31620";
-}
-// XP2 pending 0x2d31640
-bool GameCore::Reporting::Notification::PrideMomentRecorded::IsDuplicate(const GameCore::Reporting::Notification::Instance & kCompareTo) const {
-    throw "TODO: reconstruct 0x2d31640";
 }
 // XP2 pending 0x2d316b0
 void GameCore::Reporting::Notification::PrideMomentRecorded::Register() {

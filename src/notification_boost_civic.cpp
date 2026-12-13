@@ -1,3 +1,13 @@
+#include "c6/notification_boost_civic.hpp"
+
+namespace c6::reporting {
+
+// Linux XP2 RVA 0x2d29090
+bool BoostCivic::IsDuplicate(const Notification& candidate, const Notification& other) {
+    return candidate.type == other.type && candidate.Integer(0xe4d94f18) == other.Integer(0xe4d94f18);
+}
+
+} // namespace c6::reporting
 
 #if 0 // XP2 scaffold
 // GameCore::Reporting::Notification::BoostCivic
@@ -8,10 +18,6 @@ GameCore::Reporting::Notification::BoostCivic::~BoostCivic() {
 // XP2 pending 0x2d29070
 GameCore::Reporting::Notification::BoostCivic::BoostCivic() {
     throw "TODO: reconstruct 0x2d29070";
-}
-// XP2 pending 0x2d29090
-bool GameCore::Reporting::Notification::BoostCivic::IsDuplicate(const GameCore::Reporting::Notification::Instance & kCompareTo) const {
-    throw "TODO: reconstruct 0x2d29090";
 }
 // XP2 pending 0x2d29120
 void GameCore::Reporting::Notification::BoostCivic::Register() {

@@ -1,4 +1,5 @@
 #include "c6/blocking.hpp"
+#include "c6/reporting_notification.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/deal_messages.hpp"
@@ -55,6 +56,48 @@ std::int32_t PlayerDecisions::CommandUnitCount() const {
 // Linux XP2 RVA 0x1fcd080
 std::uint32_t PlayerDecisions::CityCount() const {
     return static_cast<std::uint32_t>(cities.size());
+}
+
+// Linux XP2 RVA 0x2cd1450
+void Notification::SetMessage(const std::string& value) {
+    message = value;
+}
+
+// Linux XP2 RVA 0x2cd1460
+void Notification::SetSummary(const std::string& value) {
+    summary = value;
+}
+
+// Linux XP2 RVA 0x2d28fe0
+void Notification::SetLocation(PlotCoord value) {
+    location = value;
+}
+
+// Linux XP2 RVA 0x2d2dd10
+void Notification::InitializeText(const AutoDecision* definition) {
+    if (!definition || static_cast<std::uint32_t>(definition->kind) != type) return;
+    if (definition->message) message = definition->message->c_str();
+    if (definition->summary) summary = definition->summary->c_str();
+}
+
+// Linux XP2 RVA 0x2d2ef80
+PlayerNotifications NotificationManager::CreatePlayerNotification() {
+    return {.records = {}, .owner = 0};
+}
+
+// Linux XP2 RVA 0x2d2f1f0
+NotificationTarget NotificationManager::Send(DecisionType type, std::uint32_t,
+                                             std::span<const AutoDecision> definitions,
+                                             const PlayerDecisions& player, const NotificationUpdate& update,
+                                             NotificationEffects& effects) {
+    const auto definition = std::ranges::find(definitions, type, &AutoDecision::kind);
+    if (definition == definitions.end() || !AcceptsNotifications(update)) return {-1, 0, UINT32_MAX};
+    const PlayerDecisions detached{};
+    auto record = update.create ? update.create(*definition, detached)
+                                : Create(*definition, detached, update, {.automatic = false});
+    const bool known = record && std::ranges::find(definitions, static_cast<DecisionType>(record->type),
+                                                   &AutoDecision::kind) != definitions.end();
+    return Send(std::move(record), known, player, update, effects);
 }
 
 // Linux XP2 RVA 0x2d2d6a0
@@ -131,6 +174,10 @@ void Notification::Initialize(std::uint32_t hash, const PlayerDecisions& player,
         force_offline_activation = definition->force_offline_activation;
         expire_delta = definition->expires_this_turn ? 1 : definition->expires_next_turn ? 2 : 0;
     }
+    if (!is_automatic) InitializeText(definition);
+    if (parameters.message) message = parameters.message->c_str();
+    if (parameters.summary) summary = parameters.summary->c_str();
+    integers = parameters.integers;
     bypass_severity = parameters.bypass_severity.value_or(false);
     auto_activate = parameters.auto_activate.value_or(parameters.bypass_severity.value_or(auto_activate));
     if (parameters.group) group = *parameters.group;
@@ -722,17 +769,21 @@ bool Notification::IsNeeded(const PlayerDecisions& player) const {
 // Linux XP2 RVA 0x2d31850
 bool Notification::IsDuplicate(const Notification& existing) const {
     if (diplomacy) return false;
+    if (duplicate_check) return duplicate_check(*this, existing);
     if (!base_only && type == static_cast<std::uint32_t>(DecisionType::PlayerDefeated) &&
         defeated_player != existing.defeated_player) return false;
     const bool compare_count = !base_only &&
         (type == static_cast<std::uint32_t>(DecisionType::PromoteUnit) ||
          type == static_cast<std::uint32_t>(DecisionType::CommandUnits) ||
          type == static_cast<std::uint32_t>(DecisionType::CityRangeAttack));
+    return BaseDuplicate(existing) && (!compare_count || count == existing.count);
+}
+
+bool Notification::BaseDuplicate(const Notification& existing) const {
     const auto& current_target = promotion ? promotion->GetTarget() : target;
     const auto& other_target = existing.promotion ? existing.promotion->GetTarget() : existing.target;
     return type == existing.type && location == existing.location && current_target == other_target &&
-           !allow_duplicates && duplicate_key == existing.duplicate_key &&
-           (!compare_count || count == existing.count);
+           !allow_duplicates && duplicate_key == existing.duplicate_key;
 }
 
 // Linux XP2 RVA 0x2d2e3b0
@@ -896,8 +947,10 @@ bool IsNotification(NotificationTarget target) {
 // Linux XP2 RVA 0x2d2ee00
 void NotificationManager::Initialize(bool has_game) {
     game_attached = has_game;
-    players = {};
-    for (std::size_t i = 0; i < players.size(); ++i) players[i].Initialize(static_cast<std::int32_t>(i));
+    for (std::size_t i = 0; i < players.size(); ++i) {
+        players[i] = CreatePlayerNotification();
+        players[i].Initialize(static_cast<std::int32_t>(i));
+    }
     initialized = true;
     base_pool = std::make_shared<NotificationPool>();
     creators.clear();
@@ -923,6 +976,7 @@ void NotificationManager::Initialize(bool has_game) {
         });
     }
     PromoteUnit::Register(*this);
+    reporting::RegisterDuplicateChecks(*this);
 }
 
 // Linux XP2 RVA 0x2d2f7d0
@@ -1798,17 +1852,9 @@ const GameCore::Reporting::Notification::ParameterMap & c6::Notification::GetPar
 Localization::String & c6::Notification::GetMessageA() const {
     throw "TODO: reconstruct 0x2cd0310";
 }
-// XP2 pending 0x2cd1450
-void c6::Notification::SetMessage(const Localization::String & szMessage) {
-    throw "TODO: reconstruct 0x2cd1450";
-}
 // XP2 pending 0x2cd0320
 Localization::String & c6::Notification::GetSummary() const {
     throw "TODO: reconstruct 0x2cd0320";
-}
-// XP2 pending 0x2cd1460
-void c6::Notification::SetSummary(const Localization::String & szSummary) {
-    throw "TODO: reconstruct 0x2cd1460";
 }
 // XP2 pending 0x2cd0650
 bool c6::Notification::IsLocationValid() const {
@@ -1817,10 +1863,6 @@ bool c6::Notification::IsLocationValid() const {
 // XP2 pending 0x2cd02f0
 const GameCore::PlotCoord & c6::Notification::GetLocation() const {
     throw "TODO: reconstruct 0x2cd02f0";
-}
-// XP2 pending 0x2d28fe0
-void c6::Notification::SetLocation(const GameCore::PlotCoord & kLocation) {
-    throw "TODO: reconstruct 0x2d28fe0";
 }
 // XP2 pending 0x2cd0410
 int c6::Notification::GetAddedTurn() const {
@@ -1841,10 +1883,6 @@ bool c6::Notification::Read(Serialization::IStream & loadFrom) {
 // XP2 pending 0x2d2e0b0
 bool c6::Notification::Write(Serialization::OStream & writeTo) const {
     throw "TODO: reconstruct 0x2d2e0b0";
-}
-// XP2 pending 0x2d2dd10
-void c6::Notification::InitializeText() {
-    throw "TODO: reconstruct 0x2d2dd10";
 }
 // XP2 pending 0x2d2e4a0
 void c6::Notification::SetPool(GameCore::Reporting::Notification::PoolType * pkPool) {
@@ -1922,10 +1960,6 @@ void c6::NotificationManager::UnregisterNotifications() {
 GameCore::Player::ComponentID c6::NotificationManager::Send(GameCore::PlayerTypes ePlayer, const GameCore::Reporting::Notification::Instance & kEntry) {
     throw "TODO: reconstruct 0x2d2f040";
 }
-// XP2 pending 0x2d2f1f0
-GameCore::Player::ComponentID c6::NotificationManager::Send(GameCore::PlayerTypes ePlayer, GameCore::Notifications::Types eType, uint uiSubType) {
-    throw "TODO: reconstruct 0x2d2f1f0";
-}
 // XP2 pending 0x2d2f690
 void c6::NotificationManager::RestoreVisualState(GameCore::PlayerTypes ePlayer) {
     throw "TODO: reconstruct 0x2d2f690";
@@ -1941,10 +1975,6 @@ bool c6::NotificationManager::Write(Serialization::OStream & writeTo) {
 // XP2 pending 0x2d2f900
 void c6::NotificationManager::RegisterParameters() {
     throw "TODO: reconstruct 0x2d2f900";
-}
-// XP2 pending 0x2d2ef80
-GameCore::Reporting::Notification::PlayerNotifications * c6::NotificationManager::CreatePlayerNotification() {
-    throw "TODO: reconstruct 0x2d2ef80";
 }
 #endif // XP2 scaffold
 

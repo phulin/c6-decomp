@@ -137,7 +137,7 @@ rva	implementation	test	status	limits
 0x2d2c9f0	c6::Notification::IsNeeded	tests/blocking.cpp test_fill_civic_slot	implemented	Fill Civic Slot jumps to base predicate.
 0x2d2d640	c6::Notification::GetSeverityTypeFromHash	tests/blocking.cpp test_initialization	implemented	Five hashes, direct indices and invalid sentinel.
 0x2d2d6a0	c6::Notification::Construct	tests/blocking.cpp test_initialization	implemented	Typed aggregate construction for gameplay fields.
-0x2d2d7e0	c6::Notification::Initialize	tests/blocking.cpp test_initialization	implemented	Typed inputs after variant conversion and definition lookup. Text omitted.
+0x2d2d7e0	c6::Notification::Initialize	tests/blocking.cpp test_initialization	implemented	Typed inputs after variant conversion and definition lookup. Base strings only.
 0x2d2dd00	c6::Notification::SetPlayerID	tests/blocking.cpp test_initialization	implemented	Preserves component type and numeric ID.
 0x2d2dd80	c6::Notification::Activate	tests/blocking.cpp test_initialization	implemented	Base stores the flag before event delivery.
 0x2d2de30	c6::Notification::Release	tests/blocking.cpp test_pool	implemented	Pooled value move or ordinary C++ destruction by the caller.

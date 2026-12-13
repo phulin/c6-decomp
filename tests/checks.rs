@@ -120,7 +120,7 @@ cpp_checks!(luxury);
 cpp_checks!(victory);
 cpp_checks!(team_victory);
 cpp_checks!(elimination);
-cpp_checks!(blocking, decision_expiry);
+cpp_checks!(blocking, decision_expiry, reporting_notification);
 cpp_checks!(civics);
 cpp_checks!(tourism);
 cpp_checks!(tourism_effects);

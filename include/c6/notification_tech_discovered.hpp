@@ -1,5 +1,15 @@
 #pragma once
 
+#include "c6/blocking.hpp"
+
+namespace c6::reporting {
+
+struct TechDiscovered {
+    static bool IsDuplicate(const Notification& candidate, const Notification& other);
+};
+
+} // namespace c6::reporting
+
 #if 0 // XP2 scaffold
 // GameCore::Reporting::Notification::TechDiscovered
 namespace GameCore::Reporting::Notification {
@@ -9,8 +19,6 @@ public:
     virtual ~TechDiscovered();  // virtual slot 0
     // XP2 declaration 0x2d32070
     TechDiscovered();
-    // XP2 declaration 0x2d32090  stock notification
-    virtual bool IsDuplicate(const GameCore::Reporting::Notification::Instance & kCompareTo) const;  // virtual slot 11
     // XP2 declaration 0x2d32120
     static void Register();
     // XP2 declaration 0x2d32150

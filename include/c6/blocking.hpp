@@ -11,6 +11,7 @@
 #include <map>
 #include <memory>
 #include <span>
+#include <string>
 #include <vector>
 #include <variant>
 
@@ -266,6 +267,9 @@ struct NotificationParameters {
     std::optional<std::int32_t> duplicate_key{};
     std::int32_t defeated_player = -1;
     bool request_defeat_session = false;
+    std::map<std::uint32_t, std::int32_t> integers{};
+    std::optional<std::string> message{}, summary{};
+    void SetInteger(std::uint32_t key, std::int32_t value);
 };
 
 struct NotificationRequest {
@@ -305,6 +309,17 @@ struct Notification {
     std::optional<PromoteUnit> promotion{};
     std::int32_t defeated_player = -1;
     bool request_defeat_session = false, defeat_expired = false;
+
+    std::string message{}, summary{};
+    std::map<std::uint32_t, std::int32_t> integers{};
+    using DuplicateCheck = bool (*)(const Notification&, const Notification&);
+    DuplicateCheck duplicate_check = nullptr;
+    [[nodiscard]] std::int32_t Integer(std::uint32_t key) const;
+    [[nodiscard]] bool BaseDuplicate(const Notification&) const;
+    void SetMessage(const std::string&);
+    void SetSummary(const std::string&);
+    void SetLocation(PlotCoord);
+    void InitializeText(const AutoDecision* definition);
 
     [[nodiscard]] bool IsTargetValid() const;
     [[nodiscard]] bool BaseExpired(const PlayerDecisions&) const;
@@ -448,20 +463,14 @@ public:
     const GameCore::Reporting::Notification::ParameterMap & GetParameters() const;
     // XP2 declaration 0x2cd0310
     Localization::String & GetMessageA() const;
-    // XP2 declaration 0x2cd1450  stock notification
-    void SetMessage(const Localization::String & szMessage);
     // XP2 declaration 0x2cd0320
     Localization::String & GetSummary() const;
-    // XP2 declaration 0x2cd1460  stock notification
-    void SetSummary(const Localization::String & szSummary);
     // No separate body
     int GetLockCount() const;
     // XP2 declaration 0x2cd0650
     bool IsLocationValid() const;
     // XP2 declaration 0x2cd02f0  stock game-access
     const GameCore::PlotCoord & GetLocation() const;
-    // XP2 declaration 0x2d28fe0  stock notification
-    virtual void SetLocation(const GameCore::PlotCoord & kLocation);  // virtual slot 2
     // XP2 declaration 0x2cd0410  stock game-access
     int GetAddedTurn() const;
     // XP2 declaration 0x2cd0490
@@ -472,8 +481,6 @@ public:
     virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 13
     // XP2 declaration 0x2d2e0b0
     virtual bool Write(Serialization::OStream & writeTo) const;  // virtual slot 14
-    // XP2 declaration 0x2d2dd10  stock notification
-    virtual void InitializeText();  // virtual slot 16
     // XP2 declaration 0x2d2e4a0
     void SetPool(GameCore::Reporting::Notification::PoolType * pkPool);
     // XP2 declaration 0x2d2e650
@@ -684,6 +691,7 @@ struct AutoDecision {
     bool auto_notify = true;
     bool expires_this_turn = false, expires_next_turn = false;
     std::uint32_t group = 0xb6fa1284;
+    std::optional<std::string> message{}, summary{};
 };
 
 struct NotificationUpdate {
@@ -721,6 +729,9 @@ struct NotificationManager {
     [[nodiscard]] std::optional<Notification> Create(const AutoDecision&, const PlayerDecisions&,
                                                      const NotificationUpdate&,
                                                      const NotificationRequest& = {}) const;
+    [[nodiscard]] static PlayerNotifications CreatePlayerNotification();
+    NotificationTarget Send(DecisionType type, std::uint32_t subtype, std::span<const AutoDecision> definitions,
+                            const PlayerDecisions&, const NotificationUpdate&, NotificationEffects&);
     NotificationTarget Send(std::optional<Notification>, bool has_definition, const PlayerDecisions&,
                             const NotificationUpdate&, NotificationEffects&);
     void SendAutoNotify(const PlayerDecisions&, const NotificationUpdate&, NotificationEffects&);
@@ -775,8 +786,6 @@ public:
     virtual void UnregisterNotifications();  // virtual slot 12
     // XP2 declaration 0x2d2f040
     virtual GameCore::Player::ComponentID Send(GameCore::PlayerTypes ePlayer, const GameCore::Reporting::Notification::Instance & kEntry);  // virtual slot 14
-    // XP2 declaration 0x2d2f1f0  stock notification
-    virtual GameCore::Player::ComponentID Send(GameCore::PlayerTypes ePlayer, GameCore::Notifications::Types eType, uint uiSubType);  // virtual slot 16
     // XP2 declaration 0x2d2f690
     virtual void RestoreVisualState(GameCore::PlayerTypes ePlayer);  // virtual slot 28
     // XP2 declaration 0x2d2f820
@@ -786,8 +795,6 @@ public:
 protected:
     // XP2 declaration 0x2d2f900
     virtual void RegisterParameters();  // virtual slot 31
-    // XP2 declaration 0x2d2ef80  stock notification
-    virtual GameCore::Reporting::Notification::PlayerNotifications * CreatePlayerNotification();  // virtual slot 32
 #endif // XP2 scaffold
 };
 
