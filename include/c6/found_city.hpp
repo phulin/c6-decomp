@@ -246,6 +246,7 @@ struct Record {
     void UnsubscribeFromSignals(bool has_game);
     void SetAiController(Hash id);
 
+    void ChangeHousingPerDistrict(Id delta);
     [[nodiscard]] Id GetHousingPerDistrict() const;
     void ChangeEspionageDefenseBonus(Id delta);
     [[nodiscard]] Id GetEspionageDefenseBonus() const;

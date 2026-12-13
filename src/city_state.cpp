@@ -180,6 +180,12 @@ auto& effect(CityRecord& city, Id yield) {
 // Linux XP2 RVA 0x288c6c0
 Id Record::GetHousingPerDistrict() const { return growth.housing.housing_per_district; }
 
+// Linux XP2 RVA 0x2428590
+void Record::ChangeHousingPerDistrict(Id delta) {
+    auto& amount = growth.housing.housing_per_district;
+    amount = add(amount, delta);
+}
+
 // Linux XP2 RVA 0x2420490
 void Record::ChangeEspionageDefenseBonus(Id delta) {
     espionage_defense = add(espionage_defense, delta);

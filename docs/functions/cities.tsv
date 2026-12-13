@@ -55,7 +55,7 @@ rva	implementation	test	status	limits
 0x26adb20	c6::ProjectProduction::GetProjectCostGroup	tests/production.cpp CheckProjectCosts	implemented	Valid project and optional property 0x49a686f6 as a string.
 0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
 0x2705c80	c6::PlayerUnitProduction::GetBannedProductionYield	tests/purchase.cpp CheckUnits	implemented	Player field shared by Build and Purchase.
-0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/purchase.cpp CheckUnits	implemented	Resolved city modifier table. Missing rows default to zero.
+0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/purchase.cpp CheckUnits	implemented	Live city record or supplied modifier table. Missing rows default to zero.
 0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/production.cpp CheckBuildingProgress	implemented	Single active production item.
 0x270bb80	c6::BuildQueueNode::GetDistrictType	tests/production.cpp CheckDistrictProgress	implemented	Single active production item.
 0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/treasury.cpp CheckPenalties	implemented	-

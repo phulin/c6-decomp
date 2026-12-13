@@ -80,6 +80,7 @@ cpp_checks!(district_instance);
 cpp_checks!(stockpile);
 cpp_checks!(resource_effects);
 cpp_checks!(power);
+cpp_checks!(growth_effects);
 cpp_checks!(influence);
 cpp_checks!(envoy_orders);
 cpp_checks!(skip_turn);

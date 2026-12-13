@@ -507,6 +507,9 @@ struct UnitTraining {
     [[nodiscard]] std::optional<std::uint32_t> CreateAtCity(std::int32_t unit, std::int32_t formation,
         const DistrictProduction* districts, bool use_replacement = false) const;
 
+    // A bound record supplies the live settler flag and per-unit population changes.
+    const found_city::Record* population_source = nullptr;
+    [[nodiscard]] bool SettlerConsumesPopulation() const;
     [[nodiscard]] std::int32_t GetPopulationUnitCreated(std::int32_t index) const noexcept;
     [[nodiscard]] bool HasPrerequisites(const TrainingDefinition& definition) const;
     [[nodiscard]] std::int32_t GetNextUpgrade(const TrainingDefinition& definition) const;

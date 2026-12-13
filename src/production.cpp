@@ -2545,9 +2545,15 @@ std::int32_t PlayerUnitProduction::GetCost(std::int32_t index) const {
     return entries.at(index).cost;
 }
 
+bool UnitTraining::SettlerConsumesPopulation() const {
+    return population_source ? population_source->GetSettlerConsumePop() : settler_consume_pop;
+}
+
 // Linux XP2 RVA 0x2705c90
 std::int32_t UnitTraining::GetPopulationUnitCreated(std::int32_t index) const noexcept {
-    return Valid(population_unit_created, index) ? population_unit_created[index] : 0;
+    const auto values = population_source ? std::span<const std::int32_t>(population_source->population_unit_created)
+                                          : population_unit_created;
+    return Valid(values, index) ? values[index] : 0;
 }
 
 // Linux XP2 RVA 0x28557c0
@@ -4264,7 +4270,7 @@ bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProg
             }
         }
         if (auto* city = training->city) {
-            if (definition.population_cost && training->settler_consume_pop) {
+            if (definition.population_cost && training->SettlerConsumesPopulation()) {
                 const auto cost = std::min(*definition.population_cost, Subtract(city->GetPopulation(), 1));
                 city->ChangePopulation(Subtract(0, cost), training->population_effects);
             }

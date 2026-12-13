@@ -273,6 +273,38 @@ The stock `CITY_GROWTH_OCCUPATION_MULTIPLIER` is 0.0 in the Granary database.
 `0x288b040` converts that parameter directly to Q8 with the low byte of
 the scaled fractional part. The getter has no city occupation test.
 
+## Growth and power effects
+
+The [effect records](functions/growth_effects.tsv) map the Linux XP2 methods
+to direct checks in `tests/growth_effects.cpp`. The host resolves definition
+indices, numeric arguments in signed Q8 and subject interfaces. It also
+controls modifier lifetimes and supplies population and power subscribers.
+The effects write the same city, player and district components used for
+growth, founding, conquest, regional bonuses and power recalculation.
+
+Bind `UnitTraining::population_source` to the record that owns the training
+city to read current settler and per-unit population modifiers. In XP2 the
+purchase path checks the per-unit adjustment before the settler cost. Normal
+production does this after the cost. Unbound training uses the existing
+standalone fields.
+
+Several effects have observable behavior on removal.
+
+- Growth converts the signed whole percent to a float fraction separately
+  on each path. Adding and removing 10 percent changes stored growth by
+  +25 and −26 Q8 units.
+- City entertainment changes the counter even though both calls return false.
+  The lake wonder counts its own tile and all six neighboring lake tiles.
+  Its removal returns false without changing the counter.
+- Fresh water suppression passes opposite deltas to a callee that increments
+  on both calls. The conquest percentage setter ignores the removal value of zero.
+- Happiness yield removal forwards the original percentage. Positive values
+  leave the row in the shared city happiness list.
+
+These effect checks use synthetic state and expectations from the pinned
+Linux XP2 disassembly. The archived Granary and Tobacco fixtures below cover
+growth inputs and totals independently of these modifier calls.
+
 ## Forecasts
 
 `GetTurnsUntilGrowth` at `0x288ac90` returns −1 for a nonpositive surplus or

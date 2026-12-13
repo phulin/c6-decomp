@@ -151,9 +151,11 @@ struct UnitNearestOwnerCity {
 };
 
 struct AdjustCityPopulation {
-    Int amount;
+    Int amount = 0;
     std::function<const PopulationEffects*(CityRecord&)> effects{};
+    bool Initialize(Int amount_q8 = 0);
     bool operator()(CityRecord&) const;
+    bool Remove(CityRecord&) const;
 };
 
 struct TrainingView {

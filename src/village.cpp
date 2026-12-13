@@ -422,6 +422,18 @@ bool UnitNearestOwnerCity::operator()(GoodyHut&, const Subject& target) const {
     return !items.empty() && apply(*items.front());
 }
 
+// Linux XP2 RVA 0x2347350
+bool AdjustCityPopulation::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23473f0
+bool AdjustCityPopulation::Remove(CityRecord& record) const {
+    record.city.ChangePopulation(-amount, effects ? effects(record) : nullptr);
+    return true;
+}
+
 // Linux XP2 RVA 0x23473d0
 bool AdjustCityPopulation::operator()(CityRecord& record) const {
     record.city.ChangePopulation(amount, effects ? effects(record) : nullptr);

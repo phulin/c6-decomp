@@ -758,7 +758,7 @@ bool PurchaseUnit(const CityPurchase& p, const BuildQueueNode& node, Yield yield
     if (!training || !Valid(training->definitions, index)) return false;
     const auto& def = training->definitions[index];
     Charge(p, yield, node);
-    if (training->city && def.population_cost && (!check_settler_flag || training->settler_consume_pop)) {
+    if (training->city && def.population_cost && (!check_settler_flag || training->SettlerConsumesPopulation())) {
         const auto count = std::min(*def.population_cost, Subtract(training->city->GetPopulation(), 1));
         training->city->ChangePopulation(Subtract(0, count), training->population_effects);
     }
