@@ -13,7 +13,7 @@ This experimental project targets the pinned Linux XP2 build only. Do not implem
 ## Where to resume
 
 1. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 1,167 confirmed XP2 entries and 9,038 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
-2. Extend the [sequential hotseat driver](docs/hotseat.md) in `src/hotseat.cpp`. External choices already drive two capitals through research, civics, building production and end-turn messages. Connect additional unit and world managers through their live owners. Keep unsupported commands explicit and test rejected requests.
+2. Extend the [sequential hotseat driver](docs/hotseat.md) in `src/hotseat.cpp`. External choices already drive two capitals through research, civics, government and policy changes, building production, worker locks, yield preferences, gold purchases and end-turn messages. Connect additional unit and world managers through their live owners. Keep unsupported commands explicit and test rejected requests.
 3. Keep the two sources of test evidence separate. The six-round XP2 recordings verify 54 scheduler handoffs. The 15-turn test in `tests/game.cpp` checks computed city and player state and gameplay RNG on synthetic terrain with supplied rules. Compare gameplay against captures where the starting state and choices are known.
 
 ## Decompile one native function at a time

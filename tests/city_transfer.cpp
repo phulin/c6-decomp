@@ -2075,8 +2075,9 @@ void district_modifiers() {
     f.culture.nodes = {{0}, {1}};
     roster.grants.techs.acquired = {false, true};
     roster.grants.culture.acquired = {true, false};
-    check(instance.GetTechs() == &roster.grants.techs && instance.GetCulture() == &roster.grants.culture,
-          "attached roster owns the grant state before player ID publication");
+    check(instance.GetID() == 0 && instance.GetTechs() == &roster.grants.techs &&
+          instance.GetCulture() == &roster.grants.culture,
+          "publishing the player ID preserves attached roster research");
     check(districts.HaveTechAndCivicToZone(1), "live alternate unlocks reach zoning");
     roster.grants.techs.acquired[1] = false;
     f.culture.nodes[0].active = false;

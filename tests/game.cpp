@@ -464,7 +464,12 @@ void test_hotseat_purchases() {
           city.yields->rules.plots.at(547).city_id == 9 && run(session, "land 0") != land,
           "debit and annex once without raising the next culture threshold");
     run(session, "citizen 0 9 547");
-    check(city.citizens.GetPlotForcedWorkers(1) == 1, "purchased plot immediately workable");
+    const auto& map = city.yields->rules.map;
+    const auto* bought = map.GetPlot(547);
+    check(city.citizens.IsPlotForceWorked(map, bought) &&
+          city.citizens.IsPlotWorked(map, bought->location) && city.yields->GetPlotWorkers(*bought) == 1 &&
+          !session.capital(1).citizens.IsPlotWorked(map, bought),
+          "citizen assignment and yield queries agree on the purchased plot and its owner");
     treasury.SetGoldBalance(240 * 256 - 1);
     reject("buy-building 0 9 0");
     treasury.SetGoldBalance(500 * 256);
