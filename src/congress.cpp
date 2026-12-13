@@ -52,6 +52,29 @@ const T* find_definition(const std::vector<T>& definitions, Int id) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x23dd6c0
+bool PlayerSendOutGoldToEmergenciesOfType::Initialize(Int value_q8, Hash type) {
+    amount_q8 = value_q8;
+    emergency = type;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd780
+bool PlayerSendOutGoldToEmergenciesOfType::Apply(const Player& player, const emergency::Manager& manager,
+                                                const std::function<Treasury&(Int)>& treasury) const {
+    std::vector<const Emergency*> current;
+    manager.congress.emergencies.GetCurrentEmergencies(current, manager.congress.current_turn);
+    for (const auto* e : current) {
+        if (e->GetTarget() == -1 || !e->ContainsPlayerID(player.id) || e->GetTarget() == player.id) continue;
+        if (e->GetType() != manager.FindEmergencyIndex(emergency)) continue;
+        treasury(e->GetTarget()).ChangeGoldBalance(amount_q8);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd8f0
+bool PlayerSendOutGoldToEmergenciesOfType::Remove(const Player&) const { return true; }
+
 // Linux XP2 RVA 0x2a66450
 void Player::Initialize(Int owner, bool participant, BonusTables tables) {
     id = owner;
@@ -1463,33 +1486,155 @@ Int Resolution::CalculateWinningPlayer(const Manager& manager) {
     return winner;
 }
 
+// Linux XP2 RVA 0x2c4e2a0
+Policy::Policy() = default;
+
+// Linux XP2 RVA 0x2038df0
+Int Policy::GetTarget() const { return target; }
+
+// Linux XP2 RVA 0x2c4fee0
+Int Policy::GetPolicyType() const { return -1; }
+
+// Linux XP2 RVA 0x2c4fef0
+bool Policy::IsVotingAllowed(Hash) const { return false; }
+
+// Linux XP2 RVA 0x2c4e3c0
+Discussion::Discussion() = default;
+
+// Linux XP2 RVA 0x2c4e410
+Discussion::Discussion(Int subject, Int requesting) : proposer(requesting) {
+    target = subject;
+}
+
+Discussion::Discussion(Int subject, Int requesting, Int discussion, std::vector<Int> options,
+                       Int applied, Int outcome) : Discussion(subject, requesting) {
+    type = discussion;
+    choices = std::move(options);
+    applied_turn = applied;
+    passed = outcome;
+}
+
+// Linux XP2 RVA 0x2038dc0
+Int Discussion::GetDiscussionType() const { return type; }
+
+// Linux XP2 RVA 0x280cec0
+Int Discussion::GetRequestingPlayer() const { return proposer; }
+
+// Linux XP2 RVA 0x2c4fed0
+Int Discussion::GetPolicyType() const { return 1; }
+
+// Linux XP2 RVA 0x2c4e480
+bool Discussion::IsDiscussionAvailable(Int value) const {
+    return std::ranges::find(choices, value) != choices.end();
+}
+
 // Linux XP2 RVA 0x2c4e570
 bool Discussion::IsVotingAllowed(Hash segment) const {
     return segment == Congress::regular || segment == Congress::special;
 }
 
 // Linux XP2 RVA 0x2c4e310
-bool Discussion::HasPlayerInteractedWith(Int player, Hash segment) const {
+bool Policy::HasPlayerInteractedWith(Int player, Hash segment) const {
     return !IsVotingAllowed(segment) || (in_range(player) && votes[player] != 0);
 }
 
 // Linux XP2 RVA 0x280cf20
-Int Discussion::GetPlayerVotes(Int player) const {
+Int Policy::GetPlayerVotes(Int player) const {
     return in_range(player) ? votes[player] : 0;
 }
 
 // Linux XP2 RVA 0x2c4e380
-bool Discussion::SetPlayerVotes(Int player, Int amount) {
+bool Policy::SetPlayerVotes(Int player, Int amount) {
     if (!in_range(player)) return false;
     votes[player] = amount;
     return true;
 }
 
+// Linux XP2 RVA 0x2c4a330
+void Manager::Initialize(Congress* world) {
+    parent = world;
+    if (!parent) return;
+    // This single world binding routes player activation and both phase signals.
+    EditParent()->manager = this;
+    resolutions.clear();
+    discussions.clear();
+    resolutions_for_injection.clear();
+    history.clear();
+    for (const auto& def : definitions) history.try_emplace(def.id);
+}
+
+// Linux XP2 RVA 0x2c4a520
+Congress* Manager::EditParent() { return parent; }
+
+// Linux XP2 RVA 0x2c4a5f0
+const Congress* Manager::GetParent() const { return parent; }
+
+// Linux XP2 RVA 0x2c4a590
+void Manager::Uninitialize() {
+    if (parent && parent->manager == this) parent->manager = nullptr;
+}
+
+// Linux XP2 RVA 0x2c4a5c0
+void Manager::Reset() {
+    auto* world = parent;
+    Uninitialize();
+    Initialize(world);
+}
+
+// Linux XP2 RVA 0x280d0c0
+Int Manager::GetLastSpecialCongressTurn() const { return last_special; }
+
+// Linux XP2 RVA 0x2c4adb0
+void Manager::OnPlayerTurnStarted(Int player, const Congress& world) {
+    const auto announce = [&](Hash event, Hash notification) {
+        if (report) report(player, event);
+        if (notify) notify(player, notification);
+    };
+    const bool disabled = world.segments.IsTurnSegmentDisabled(Congress::special);
+    const bool reopened = disabled && sub(sub(current_turn, last_special), rules.minimum_special_interval) == 1;
+    std::vector<Hash> types, reasons;
+    std::vector<Int> targets;
+    const bool available = GetDiscussionsToDecideOn(types, targets, reasons, player, world);
+    if (!disabled) {
+        if (available) announce(0xfdc05d8b, 0x35600c64);
+        else if (notify) notify(player, 0x7179594d);
+    } else if (available) {
+        if (reopened) {
+            announce(0x54e4377b, 0xe3fdab07);
+        } else {
+            for (std::size_t i = 0; i < reasons.size(); ++i) {
+                if (reasons[i] != UINT32_MAX) continue;
+                const auto* e = DiscussionToEmergency(static_cast<Int>(types[i]), targets[i]);
+                if (!e) throw std::logic_error("missing emergency for an available proposal");
+                if (add(e->GetStartingTurn(), 1) == current_turn || e->GetStartingTurn() == current_turn)
+                    announce(0x54e4377b, 0x363b8805);
+            }
+        }
+    }
+    if (segment == Congress::regular) announce(0xdabc2341, 0x3b627e38);
+    else if (segment == Congress::special) announce(0x43b572fb, 0x3b627e38);
+    else if (segment == Congress::resolution && report) report(player, 0x34b2426d);
+}
+
+// Linux XP2 RVA 0x2c4b400
+const Emergency* Manager::DiscussionToEmergency(Int type, Int target) const {
+    const auto* def = find_definition(discussion_definitions, type);
+    if (!def || def->emergency == -1) return nullptr;
+    return emergencies.GetEmergency(target, def->emergency);
+}
+
+// Linux XP2 RVA 0x2c4ccc0
+Emergency* Manager::EditDiscussionToEmergency(const Discussion& d) {
+    const auto* def = find_definition(discussion_definitions, d.GetDiscussionType());
+    if (!def || def->emergency == -1) return nullptr;
+    return emergencies.EditEmergency(d.GetTarget(), def->emergency);
+}
+
 // Linux XP2 RVA 0x2c4c250
 const Emergency* Manager::DiscussionToEmergency(const Discussion& d) const {
-    const auto* def = find_definition(discussion_definitions, d.type);
+    const auto* def = find_definition(discussion_definitions, d.GetDiscussionType());
     if (!def || def->emergency == -1) return nullptr;
-    return emergencies.GetEmergency(d.target, def->emergency);
+    return emergencies.GetEmergency(d.GetTarget(), def->emergency);
 }
 
 // Linux XP2 RVA 0x2c4a900
@@ -1602,7 +1747,7 @@ void Manager::GetItemsFromLastSession(std::vector<const Discussion*>& items,
 }
 
 // Linux XP2 RVA 0x2c4e360
-bool Discussion::IsNew(Int turn) const {
+bool Policy::IsNew(Int turn) const {
     return applied_turn == sub(turn, 1);
 }
 
@@ -1777,10 +1922,17 @@ bool Manager::SubmitResolutionVotes(Int player, Int resolution, Int requested) {
     return true;
 }
 
+// Linux XP2 RVA 0x2c4d2f0
+Policy* Manager::EditPolicy(const Policy& policy) {
+    if (policy.GetPolicyType() != 1) return nullptr;
+    for (auto& item : discussions) if (&item == &policy) return &item;
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2c4d1b0
-bool Manager::SubmitVotes(Int player, const Discussion& policy, Int requested) {
-    auto d = std::ranges::find_if(discussions, [&](auto& item) { return &item == &policy; });
-    if (d == discussions.end() || !has_player_manager || !players.contains(player)) return false;
+bool Manager::SubmitVotes(Int player, const Policy& policy, Int requested) {
+    auto* d = EditPolicy(policy);
+    if (!d || !has_player_manager || !players.contains(player)) return false;
     auto& p = players.at(player);
     const Int count = std::min(rules.GetMaxVoteswithFavor(p.favor), magnitude(requested));
     if (!d->IsVotingAllowed(segment) || !d->SetPlayerVotes(player, requested < 0 ? sub(0, count) : count))
@@ -1795,15 +1947,35 @@ bool Manager::SubmitDiscussionDecision(Int player, Int target, Int discussion, c
     const auto* d = find_definition(discussion_definitions, discussion);
     if (!d) return false;
     auto& p = players.at(player);
-    discussions.push_back({target, player, d->id, {d->id}});
+    auto& proposal = discussions.emplace_back(target, player);
+    proposal.type = d->id;
+    proposal.choices.push_back(d->id);
     p.ChangeDiplomaticFavor(sub(0, std::min(p.favor, rules.emergency_cost)), 2);
     return true;
 }
 
 // Linux XP2 RVA 0x2c4dbc0
 const Discussion* Manager::FindDiscussion(Int player, Int target) const {
-    for (const auto& d : discussions) if (d.proposer == player && d.target == target) return &d;
+    for (const auto& d : discussions) if (d.GetRequestingPlayer() == player && d.GetTarget() == target) return &d;
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2c4d880
+void Manager::FilterDiscussionOptions() {
+    // XP2 looks up each definition but unconditionally appends the original
+    // value, including duplicate and unresolved choices.
+    for (auto& d : discussions) {
+        auto original = std::move(d.choices);
+        d.choices.clear();
+        d.choices.reserve(original.size());
+        for (const auto value : original) {
+            if (value >= std::ssize(discussion_definitions))
+                (void)find_definition(discussion_definitions, value);
+            else if (value >= 0)
+                (void)discussion_definitions[value];
+            d.choices.push_back(value);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2c4d6e0
@@ -1831,6 +2003,7 @@ bool Manager::GetDiscussionsToDecideOn(std::vector<Hash>& types, std::vector<Int
                                         std::vector<Hash>& reasons, Int player, const Congress& world) const {
     const bool allowed = CanCallSpecialSession(world);
     if (segment == Congress::regular || segment == Congress::special) return false;
+    if (discussion_definitions.empty()) return false;
     bool available = false;
     for (const auto target : alive_majors) {
         if (!players.at(target).met.contains(player) && target != player) continue;
@@ -2019,8 +2192,9 @@ void Manager::ApplyDiscussion(Discussion& d) {
         for (auto id : found->members) member_support = add(member_support, std::max(0, d.votes.at(id)));
     }
     d.passed = total > 0 && member_support != 0;
-    if (!found) return;
-    auto& e = *emergencies.EditEmergency(found->target, found->type);
+    auto* instance = EditDiscussionToEmergency(d);
+    if (!instance) return;
+    auto& e = *instance;
     if (d.passed) {
         for (Int i = 0; i < 64; ++i) {
             if (d.votes[i] > 0) continue;
@@ -2059,6 +2233,8 @@ void Manager::RefundVotes(const Resolution& r) {
             const Int percent = p.GetResolutionEffectRefundPercent(r.type, r.GetSelectedOption());
             if (percent) p.ChangeDiplomaticFavor(mul(cost(), percent) / 100, 9);
             if (change_victory_points) change_victory_points(p, 1);
+            else if (p.statistics)
+                p.statistics->ChangeDiplomaticVictoryPointsBasedOnTooltip("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
             else p.victory_points_q8 = add(p.victory_points_q8, 256);
         }
     }

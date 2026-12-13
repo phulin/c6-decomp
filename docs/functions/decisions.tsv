@@ -3,6 +3,7 @@ rva	implementation	test	status	limits
 0x1fd0e30	c6::NotificationTarget::GetPlayer	tests/blocking.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
 0x1fd1080	c6::NotificationTarget::GetID	tests/blocking.cpp test_component_fields	implemented	Unsigned 32-bit ID.
 0x1fe6b70	c6::NotificationTarget::GetOwner	tests/blocking.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
+0x2003830	c6::victory::VictoryManager::GetVictoryRequirements() const	tests/victory.cpp CheckSetup, tests/elimination.cpp test_diplomatic_victory	implemented	Live registration order
 0x2003840	c6::NotificationTarget::Reset	tests/blocking.cpp test_component_fields	implemented	Retains the type.
 0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
 0x208e9e0	c6::NotificationTarget::IsValid	tests/discovery.cpp units, tests/blocking.cpp test_component_ids	implemented	Owner and ID validation independent of type

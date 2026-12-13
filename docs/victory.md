@@ -23,6 +23,7 @@ These are instruction-derived observations of `GameCore::Game::VictoryManager`.
 | Registration callbacks | `0x2a34340`, `0x2a34420`, `0x2a34540`, `0x2a34650` | Initialize a player or handle global defeat, team victory or player defeat. A changed set must be present and report that it is met. |
 | CullRequirements | `0x2a32320`, predicates `0x2a346d0`, `0x2a346f0` | Unsubscribe state 3 and check state again during stable removal. Finish defeats before starting victories. |
 | IsDefeatEnabled, IsVictoryEnabled | `0x2a32d40`, `0x2a32d90` | Resolve the definition and read its collection-index bit. |
+| GetVictoryRequirements() const | `0x2003830` | Return the live collection in registration order. Culling, winning and teardown change the collection visible through the same reference. |
 | GetDefeatRequirements, GetVictoryRequirements | `0x2a33ad0`, `0x2a33b80` | Return shared ownership of the first matching owner and collection index. |
 | GetVictoryProgress, Fill | `0x2a33c40`, `0x2a340b0` | A matching live set takes priority over saved progress. A failed read still counts as found with both outputs zero. Fill clears its destination and visits live matches only, in team-map then definition order. |
 | GetWinningTeam, GetWinningVictoryType, SetWinningTeam | `0x2a33790`, `0x2a33ac0`, `0x2a337a0` | The setter rejects −1 arguments and an existing winning team. Otherwise it returns true even when its handler does nothing. |
@@ -110,7 +111,10 @@ binds these definitions. Forward `ActivationStep::begin_signal` to
 
 `tests/elimination.cpp` checks score enablement, the deadline, allocation-order
 global elimination, living teammates with fractional totals, signal filtering
-and the final 1/1 saved by the met set. The tests inject the begin signal and
+and the final 1/1 saved by the met set. Two explicit votes for the same
+target in a [Congress](congress.md) session bring a teammate over the
+threshold. Progress changes immediately and the next begin signal for
+the team records the win. The tests inject the begin signal and
 use inactive players for the all-major defeat. Active shutdown when no major
 survives remains outside the scheduler.
 

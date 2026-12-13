@@ -199,7 +199,6 @@ public:
     void HandleGlobalDefeat(Id defeat);
     void RetirePlayer(Id player);
 
-private:
     struct Binding {
         Id owner;
         Id type;
@@ -208,6 +207,9 @@ private:
         bool requires_multiple_teams;
     };
 
+    [[nodiscard]] const std::vector<Binding>& GetVictoryRequirements() const;
+
+private:
     VictoryEffects& effects_;
     bool initialized_ = false;
     Id winning_team_ = none;

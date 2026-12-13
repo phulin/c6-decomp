@@ -1,6 +1,9 @@
 #include "c6/stats.hpp"
 #include "c6/found_city.hpp"
 #include "c6/tourism.hpp"
+#include "c6/game_stats.hpp"
+#include "c6/player_events.hpp"
+#include "c6/ranged_operations.hpp"
 #include "c6/score.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -73,6 +76,89 @@ bool met_other(const Stats& stats, Int other) {
     return other != stats.congress.id && stats.congress.met.contains(other);
 }
 } // namespace
+
+// Linux XP2 RVA 0x2a1bda0
+void GameStats::Initialize(initialization::GameSignals& signals, std::size_t units, std::size_t count) {
+    archive_id = NotificationTarget{-1, 0xa, 0}.GetBits();
+    if (unsubscribe) unsubscribe();
+    unsubscribe = signals.building_constructed.Subscribe(
+        [this](auto*, Int type, Int plot, bool built) { buildings.OnBuildingConstructed(type, plot, built); });
+    unit_count = units;
+    building_count = count;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2a1beb0
+void GameStats::Uninitialize() {
+    archive_id = UINT32_MAX;
+    if (unsubscribe) unsubscribe();
+    unsubscribe = {};
+}
+
+// Linux XP2 RVA 0x2a1bee0
+void GameStats::Reset() {
+    constructed.assign(unit_count, 0);
+    buildings.counts.assign(building_count, 0);
+    buildings.fallback = 0;
+    alliances = 0;
+    emergency_alliances = 0;
+    free_cities = 0;
+    smallest = 0;
+    largest = 0;
+    average = 0;
+    killed = 0;
+}
+
+// Linux XP2 RVA 0x2a1c010
+void GameStats::DoTurn() {}
+
+// Linux XP2 RVA 0x2a1c020
+void GameStats::UnitConstructed(const initialization::StartingUnit* unit) {
+    if (unit) IncrementNumUnitsConstructed(unit->GetType());
+}
+
+// Linux XP2 RVA 0x2a1c040
+void GameStats::IncrementNumUnitsConstructed(Int type) {
+    if (static_cast<std::size_t>(type) >= unit_count) return;
+    auto& count = constructed.at(type);
+    count = add(count, 1);
+}
+
+// Linux XP2 RVA 0x29c7510
+GameStats::Int GameStats::GetNumUnitsConstructed(Int type) const {
+    return constructed.at(type);
+}
+
+// Linux XP2 RVA 0x2a1c080
+void GameStats::OnCombatOccuredBeforeSignal(const ranged_operations::Results& result) {
+    const auto delayed = [&](ranged_operations::Slot slot) {
+        const auto* unit = result.GetUnit(slot);
+        return unit && unit->orders.operations.IsDelayedDeath();
+    };
+    if (delayed(ranged_operations::Slot::attacker) || delayed(ranged_operations::Slot::defender))
+        killed = add(killed, 1);
+}
+
+// Linux XP2 RVA 0x241f0f0
+GameStats::Int GameStats::GetNumUnitsKilled() const { return killed; }
+
+// Linux XP2 RVA 0x2c88de0
+GameStats::Int GameStats::GetTotalAlliancesFormed() const { return alliances; }
+
+// Linux XP2 RVA 0x2c88df0
+GameStats::Int GameStats::GetTotalEmergencyAlliances() const { return emergency_alliances; }
+
+// Linux XP2 RVA 0x2c88e00
+GameStats::Int GameStats::GetTotalFreeCities() const { return free_cities; }
+
+// Linux XP2 RVA 0x2c88e10
+GameStats::Int GameStats::GetSmallestEmergencyAllianceSize() const { return smallest; }
+
+// Linux XP2 RVA 0x2c88e20
+GameStats::Int GameStats::GetLargestEmergencyAllianceSize() const { return largest; }
+
+// Linux XP2 RVA 0x2c88e30
+float GameStats::GetAverageEmergencyAllianceSize() const { return average; }
 
 // Linux XP2 RVA 0x20a9180
 Int Unit::GetDamage() const {
@@ -247,6 +333,24 @@ Int Stats::GetScienceVictoryPointsTotalNeeded(Int required, const Economic& econ
 void Stats::ChangeScienceVictoryPoints(Int delta_q8) {
     history.science_q8 = add(history.science_q8, delta_q8);
     if (delta_q8 && science_changed) science_changed(congress.id);
+}
+
+// Linux XP2 RVA 0x23d4c80
+bool AdjustPlayerScienceVPPerTurn::Initialize(Int value_q8) {
+    amount_q8 = value_q8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4d10
+bool AdjustPlayerScienceVPPerTurn::Apply(Stats& player) const {
+    player.ChangeScienceVictoryPointsPerTurn(amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4d50
+bool AdjustPlayerScienceVPPerTurn::Remove(Stats& player) const {
+    player.ChangeScienceVictoryPointsPerTurn(subtract(0, amount_q8));
+    return true;
 }
 
 // Linux XP2 RVA 0x2b83810

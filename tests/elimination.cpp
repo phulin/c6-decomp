@@ -516,8 +516,15 @@ void test_diplomatic_victory() {
     check(absent.GetProgress(current, total) && !current && total == 20 &&
           absent.Test() == requirements::NotMet, "empty list has zero progress");
 
-    congress::Player first, second;
+    congress::Manager session;
+    session.alive_majors = {0, 1};
+    auto& first = session.players[0];
+    auto& second = session.players[1];
+    second.id = 1;
+    first.id = 0;
     stats::Stats a{f.grants.State(0).treasury, first}, b{f.grants.State(1).treasury, second};
+    first.statistics = &a;
+    second.statistics = &b;
     points.stats[0] = &a;
     points.stats[1] = &b;
     f.config.slots[1].team = 0;
@@ -555,11 +562,25 @@ void test_diplomatic_victory() {
     manager.InitializePlayer(*host.GetValidPlayer(0));
     check(manager.GetVictoryProgress(0, 0, current, total) && current == 19 && total == 20,
           "stock diplomatic set reads live Congress points");
-    b.ChangeDiplomaticVictoryPoints() += 1;
+    session.segment = world::Congress::regular;
+    session.definitions = {{0, 0x81234567}};
+    auto& resolution = session.resolutions.emplace_back(0);
+    resolution.target->FindResolutionOptions(session);
+    for (const int player : session.alive_majors) {
+        check(session.SubmitResolutionVotes(player, 0, 1) &&
+              session.SubmitResolutionDecisionFromUi(player, 0, congress::TargetKind::player, 1, 1),
+              "explicit votes for the same target");
+    }
+    session.OnPhaseEnded();
+    check(b.GetDiplomaticVictoryPoints() == 21 * 256 - 1 && b.history.diplomatic_steps.size() == 1 &&
+          manager.GetVictoryProgress(0, 0, current, total) && current == 20 && total == 20 &&
+          manager.GetWinningTeam() == -1 && manager.GetVictoryRequirements().size() == 1,
+          "winning ballot updates live progress before the next player begin");
     begin.Emit(3);
     check(manager.GetWinningTeam() == -1, "unrelated activation ignored");
     begin.Emit(0);
     check(manager.GetWinningTeam() == 0 && manager.GetWinningVictoryType() == 0 &&
+          manager.GetVictoryRequirements().empty() &&
           manager.GetVictoryProgress(0, 0, current, total) && current == 1 && total == 1 &&
           !f.gameplay.calls && !f.map_random.calls, "meeting threshold freezes met set progress");
 }

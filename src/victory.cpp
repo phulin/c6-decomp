@@ -380,6 +380,11 @@ std::shared_ptr<RequirementSet> VictoryManager::GetDefeatRequirements(Id type, I
     return Lookup(defeats_, player, Find(effects_.defeats, type));
 }
 
+// Linux XP2 RVA 0x2003830
+const std::vector<VictoryManager::Binding>& VictoryManager::GetVictoryRequirements() const {
+    return victories_;
+}
+
 // Linux XP2 RVA 0x2a33b80
 std::shared_ptr<RequirementSet> VictoryManager::GetVictoryRequirements(Id type, Id team) const {
     return Lookup(victories_, team, Find(effects_.victories, type));

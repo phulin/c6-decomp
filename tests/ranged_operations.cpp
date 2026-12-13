@@ -1,4 +1,5 @@
 #include "c6/combat_strength.hpp"
+#include "c6/game_stats.hpp"
 #include "c6/ranged_operations.hpp"
 #include "c6/melee_operations.hpp"
 #include "c6/espionage.hpp"
@@ -1039,6 +1040,40 @@ void priority_resolution() {
           f.gameplay.seed == 0xb3d48262, "bombard kills unarmed support without a damage draw");
 }
 
+void game_statistics() {
+    Fixture f;
+    stats::GameStats stats;
+    auto result = f.units();
+    f.a.unit.health.damage = 100;
+    stats.OnCombatOccuredBeforeSignal(result);
+    check(!stats.GetNumUnitsKilled(), "damage alone does not count a death");
+    f.a.unit.operations.delayed_death = f.d.unit.operations.delayed_death = true;
+    stats.OnCombatOccuredBeforeSignal(result);
+    check(stats.GetNumUnitsKilled() == 1, "two delayed deaths increment once");
+    result.attacker = nullptr;
+    stats.OnCombatOccuredBeforeSignal(result);
+    result.defender = nullptr;
+    result.interceptor.actor = &f.d.actor;
+    stats.OnCombatOccuredBeforeSignal(result);
+    check(stats.GetNumUnitsKilled() == 2, "missing attacker and ignored support");
+    stats.killed = INT32_MAX;
+    stats.OnCombatOccuredBeforeSignal(f.buildings());
+    check(stats.GetNumUnitsKilled() == INT32_MIN, "attacker alone and wrap");
+
+    Fixture attack;
+    stats.killed = 0;
+    attack.combat_world.game_stats = &stats;
+    attack.d.unit.health.damage = 90;
+    bool observed = false;
+    attack.combat_world.effect = [&](Stage step, const Results&) {
+        check(step != Stage::stats, "bound stats replace host step");
+        if (step == Stage::weariness) check(!stats.killed, "weariness precedes statistics");
+        if (step == Stage::game_signal) observed = stats.killed == 1;
+    };
+    check(attack.a.manager.Execute(attack.request) == ops::Result::continued && observed &&
+          stats.killed == 1 && attack.gameplay.calls == 602, "ordered live combat statistics");
+}
+
 void archive() {
     for (Id initial : {0, 90}) {
         Fixture f;
@@ -1614,6 +1649,7 @@ int main() {
         priority_targets();
         priority_start();
         priority_resolution();
+        game_statistics();
         archive();
         all_members();
         district_strike();

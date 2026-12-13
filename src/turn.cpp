@@ -165,7 +165,7 @@ void PlayerTurnManager::Uninitialize() noexcept {}
 void PlayerTurnManager::Reset() noexcept {}
 
 // Linux XP2 RVA 0x2ba0b60
-void PlayerTurnManager::DoTurnActivate(bool first) {
+void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& on_activation) {
     using enum ActivationStep;
     if (first) {
         effects.Run(begin_signal);
@@ -399,6 +399,7 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
         effects.Run(end_signal);
     }
     effects.Run(activation_signal);
+    if (on_activation) on_activation();
     UpdateInfluenceMap();
     if (ai_control) ai_control->DoTurnActivate(true, Gameplay());
     else effects.ActivateAIControl(true);
@@ -1845,12 +1846,19 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
             if (auto* manager = effects.world->congress.manager->emergency_manager)
                 manager->OnPlayerTurnStarted(id);
         }
+        // XP2 dispatches +0x9c0 on every activation, including another phase in the same turn.
+        const auto on_activation = [&] {
+            if (!effects.world) return;
+            const auto& congress = effects.world->congress;
+            if (congress.manager) congress.manager->OnPlayerTurnStarted(id, congress);
+        };
         if (auto* manager = effects.managers[id]) {
             if (manager->upkeep) manager->upkeep->turn = turn;
             bind_control(effects, player, id);
-            manager->DoTurnActivate(first);
+            manager->DoTurnActivate(first, on_activation);
         } else {
             effects.DoTurnActivate(id, first);
+            on_activation();
         }
         effects.ReportTurn({TurnReport::Type::activated, id, first});
     }

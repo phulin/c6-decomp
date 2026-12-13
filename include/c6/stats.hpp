@@ -85,6 +85,15 @@ enum class Signal { transfer, damage };
 [[nodiscard]] Int GetDiplomaticFavor(const congress::Player& player);
 [[nodiscard]] Int GetYieldFromDistricts(const CityYields& city, Int yield);
 
+struct Stats;
+
+struct AdjustPlayerScienceVPPerTurn {
+    Int amount_q8 = 0;
+    bool Initialize(Int value_q8 = 0);
+    bool Apply(Stats&) const;
+    bool Remove(Stats&) const;
+};
+
 struct Stats {
     const Treasury& treasury;
     congress::Player& congress;

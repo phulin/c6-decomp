@@ -279,7 +279,7 @@ struct PlayerTurnManager {
     void RestoreAttacksRemaining(movement::Id unit);
     void SetProcessedTurn(movement::Id unit, bool processed);
     void UpdateInfluenceMap();
-    void DoTurnActivate(bool first);
+    void DoTurnActivate(bool first, const std::function<void()>& on_activation = {});
     [[nodiscard]] bool IsMajor() const noexcept;
     void DoBeginTurn();
     void DoTurn(const PlayerTurn& owner);

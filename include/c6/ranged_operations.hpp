@@ -19,6 +19,7 @@ namespace c6::plot_yield { struct Plot; }
 namespace c6::great_people { struct GreatPeople; class GreatPeoplePoints; }
 namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCombat; }
 
+namespace c6::stats { struct GameStats; }
 namespace c6::ranged_operations {
 
 namespace ops = skip_turn;
@@ -199,6 +200,8 @@ struct World {
     const PlotDefense* plot_defense = nullptr;
     std::vector<RetreatRule> retreat_rules{};
     std::map<Id, RetreatSites> retreats{};
+
+    stats::GameStats* game_stats = nullptr;
 
     static void Initialize(const std::function<void(Hash)>& register_log);
     [[nodiscard]] static bool IsEnemyOrZOC(Id player, PlotCoord, const movement::Placement&);

@@ -322,6 +322,16 @@ Int Emergency::GetPlayerTier(Int player) const {
 } // namespace c6::congress
 
 namespace c6::emergency {
+
+// Linux XP2 RVA 0x242d850
+Int Manager::FindEmergencyIndex(Hash value) const {
+    const auto id = static_cast<Int>(value);
+    if (definitions.contains(id)) return id;
+    for (const auto& [index, def] : definitions)
+        if (def.hash == value && value != UINT32_MAX) return index;
+    return -1;
+}
+
 namespace {
 constexpr Hash duration_scaling = 0xafc894aa;
 constexpr Hash religious = 0x7088855a, religious_goal = 0xda9861cd;

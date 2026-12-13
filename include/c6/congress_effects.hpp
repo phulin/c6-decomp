@@ -2,6 +2,7 @@
 
 #include "c6/congress.hpp"
 
+namespace c6 { class Treasury; }
 namespace c6::stats { struct Stats; }
 
 namespace c6::congress {
@@ -46,6 +47,15 @@ struct AdjustGovernmentSlotTypeGrantFavor {
     bool Initialize(Int slot_type = -1, Int amount_q8 = 0);
     bool Apply(Player&) const;
     bool Remove(Player&) const;
+};
+
+struct PlayerSendOutGoldToEmergenciesOfType {
+    Int amount_q8 = 0;
+    Hash emergency = UINT32_MAX;
+    bool Initialize(Int value_q8 = 0, Hash type = UINT32_MAX);
+    bool Apply(const Player&, const emergency::Manager&,
+               const std::function<Treasury&(Int target)>& treasury) const;
+    bool Remove(const Player&) const;
 };
 
 struct AdjustPlayerEmergencyFavorModifier {

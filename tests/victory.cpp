@@ -166,6 +166,9 @@ void CheckSetup() {
           "global scope, one team registration and per-player defeats");
     auto global = AsSet(m.GetDefeatRequirements(124, none));
     auto victory = AsSet(m.GetVictoryRequirements(42, 7));
+    const auto& live = m.GetVictoryRequirements();
+    Check(live.size() == 2 && live.front().owner == 7 && live.front().type == 0 &&
+          live.back().type == 1 && live.back().set == victory, "ordered live victory bindings");
     Check(!m.GetVictoryRequirements(42, 0) && !m.GetDefeatRequirements(99, 0), "no match");
     global->state = victory->state = 3;
     global->reads = victory->reads = 0;
@@ -173,9 +176,12 @@ void CheckSetup() {
     m.CullRequirements();
     Check(global->reads == 2 && victory->reads == 2 && !global->callback && !victory->callback &&
           h.log == Log{"drop g-1/1", "drop t7/1"}, "two-pass cull in defeat then victory order");
+    Check(live.size() == 1 && live.front().set == m.GetVictoryRequirements(0, 7),
+          "culling visible through the existing collection reference");
     Check(!m.GetDefeatRequirements(1, none) && !m.GetVictoryRequirements(1, 7), "culled entries");
     m.Uninitialize();
     m.Uninitialize();
+    Check(live.empty(), "uninitialize releases the live entries");
     Check(!m.IsInitialized() && !h.add && h.log == Log{"drop g-1/1", "drop t7/1",
           "unhook", "drop p0/0", "drop p1/0", "drop p3/0", "drop t7/0"}, "teardown ordering");
 }
@@ -721,6 +727,28 @@ void Science() {
     Check(!leaf.Initialize(f.params) && f.events.science_changed.Empty(), "missing player");
 }
 
+void ScienceRate() {
+    Fixture f;
+    PlayerHasScienceVP leaf(f.events);
+    auto& stats = f.stats;
+    stats.history.science_q8 = 76 * 256;
+    c6::stats::AdjustPlayerScienceVPPerTurn effect;
+    Check(leaf.Initialize(f.params) && !leaf.IsMet(), "science threshold starts at 76.5");
+    Check(effect.Initialize() && effect.Apply(stats) && !stats.GetScienceVictoryPointsPerTurn(),
+          "missing amount defaults to zero");
+    Check(effect.Initialize(65) && effect.Apply(stats) && effect.Apply(stats) &&
+          stats.GetScienceVictoryPointsPerTurn() == 130 && !leaf.IsMet(), "stack raw fractions");
+    stats.DoTurnActivate();
+    Check(leaf.IsMet() && stats.GetScienceVictoryPoints() == 76 * 256 + 130,
+          "activation applies the accumulated rate and refreshes the live requirement");
+    Check(effect.Remove(stats) && effect.Remove(stats) && effect.Remove(stats) &&
+          stats.GetScienceVictoryPointsPerTurn() == -65 && leaf.IsMet(), "silent removal");
+    stats.DoTurnActivate();
+    Check(!leaf.IsMet(), "a negative rate can cross back below the threshold");
+    Check(effect.Initialize(INT32_MIN) && effect.Remove(stats) &&
+          stats.GetScienceVictoryPointsPerTurn() == INT32_MAX - 64, "signed negation wraps");
+}
+
 void Ranking() {
     Fixture f;
     f.host.victories.resize(2);
@@ -776,6 +804,7 @@ int main() {
     try {
         leaves::Registration();
         leaves::Tourism();
+        leaves::ScienceRate();
         leaves::Science();
         leaves::Ranking();
         leaves::Threat();

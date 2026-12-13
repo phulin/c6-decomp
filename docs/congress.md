@@ -1,6 +1,6 @@
 # World Congress and diplomatic favor
 
-The [function records](functions/congress.tsv) cover 562 implemented Linux XP2 addresses. The ballot supports all 16 target kinds handled by `Resolution::InitializeTarget`. The 228 addresses for order handling include 49 instances of the same search predicate and 16 empty submission templates. The resource hash helper at `0x2954890` is also covered by [deal messages](functions/deal_messages.tsv). The typed methods share C++ bodies with addresses listed in `TargetKind` declaration order. The records identify the corresponding target class and direct test.
+The [function records](functions/congress.tsv) cover 586 implemented Linux XP2 addresses. The ballot supports all 16 target kinds handled by `Resolution::InitializeTarget`. The 228 addresses for order handling include 49 instances of the same search predicate and 16 empty submission templates. The resource hash helper at `0x2954890` is also covered by [deal messages](functions/deal_messages.tsv). The typed methods share C++ bodies with addresses listed in `TargetKind` declaration order. The records identify the corresponding target class and direct test.
 
 ## State and hooks
 
@@ -8,7 +8,7 @@ Keep one `congress::Manager` across sessions. The existing `world::Congress` own
 
 Player upkeep compares whole diplomatic victory points against the last reported balance. The notification sees the old balance. Favor changes clamp the balance to zero, add only positive requests to cumulative earnings and report the requested delta even on zero or overdraw. Per-turn sources are summed in signed Q8. The detailed view records the source and amount of each addition. The government step is conditional on a government, no anarchy and a strictly positive total. Suzerain percentages truncate separately for each minor. Grievances read the other living majors' balances against the player. CO₂ compares the previous world average with the player's current increment.
 
-Bind the player's `culture`, `visitor_stats` and `building_count` together for live tourism conversion and unpillaged building favor. Bind `current_policies` for the active policy total and slot counts, including unfilled slots. Supply the government, its base favor and the anarchy state separately. The manager accepts `routes` with initialized trade players and `favor_per_partner` for distinct living major partners, and `climate` for the world average and two player snapshots. Each query reads those sources in XP2 order. Unbound sources use the fixture's supplied values. Bind `relations` to the shared [diplomatic relations](relations.md) table for grievances, alliances and incoming missions. Supply influence and city ownership rows. Configure the global parameters and speed explicitly. The zero defaults are empty fixture values. Reports, notifications and modifier application use callbacks. An attached [emergency manager](emergency.md) handles invitation preparation and rejection. The original hooks remain available for standalone Congress fixtures. At a regular close, `RemoveEffects` calls the supplied Congress object destruction handler before tallying. Matching resolution effects then call `attach_modifier` in definition order. The hook receives a modifier ID, one argument name and string value, and the true flag. Players use decimal IDs. Other targets use definition type names. The resolution code snapshots the argument before iterating effects. A matching vote adds one point to the supplied Q8 balance unless a stats hook handles it. Localized strings, logs and general modifier dispatch are outside the model.
+Bind the player's `culture`, `visitor_stats` and `building_count` together for live tourism conversion and unpillaged building favor. Bind `current_policies` for the active policy total and slot counts, including unfilled slots. Supply the government, its base favor and the anarchy state separately. The manager accepts `routes` with initialized trade players and `favor_per_partner` for distinct living major partners, and `climate` for the world average and two player snapshots. Each query reads those sources in XP2 order. Unbound sources use the fixture's supplied values. Bind `relations` to the shared [diplomatic relations](relations.md) table for grievances, alliances and incoming missions. Supply influence and city ownership rows. Configure the global parameters and speed explicitly. The zero defaults are empty fixture values. Reports, notifications and modifier application use callbacks. An attached [emergency manager](emergency.md) handles invitation preparation and rejection. The original hooks remain available for standalone Congress fixtures. At a regular close, `RemoveEffects` calls the supplied Congress object destruction handler before tallying. Matching resolution effects then call `attach_modifier` in definition order. The hook receives a modifier ID, one argument name and string value, and the true flag. Players use decimal IDs. Other targets use definition type names. The resolution code snapshots the argument before iterating effects. Bind `Player::statistics` to the player's live [Stats](stats.md) for matching votes. The point award updates the Q8 balance, the `LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS` breakdown and the victory signal. A supplied `change_victory_points` callback overrides this path. Detached fixtures increment the balance directly. Localized strings, logs and general modifier dispatch are outside the model.
 
 ## Player state and effects
 
@@ -18,6 +18,7 @@ The [favor effects](../include/c6/congress_effects.hpp) take resolved definition
 
 * Numeric arguments convert with an arithmetic right shift by eight. Building and policy effects read the current amount on both application and removal. Tourism effects delegate to the culture conversion list.
 * The emergency effect tests member and target separately. Both removal branches at `0x23d358f` and `0x23d35af` pass the stored amount with the same sign as application. `AddFavor` queries its context on each grant. An emergency uses the player's live member percentage, with signed truncation after multiplication. The village adapter uses the same grant path.
+* `PlayerSendOutGoldToEmergenciesOfType` takes raw Q8 gold and an emergency type hash. It visits current emergencies in store order, including completed multi-turn emergencies that ended one turn ago. The player must be a member and the target must be another player. An existing definition index takes priority over a matching hash. Each matching target's treasury receives the amount. This effect leaves the member's balance unchanged and removal leaves the grants in place.
 * The successful resolution refund initializer scans effects until it finds the specified option. Missing definitions and unmatched options still reach the percentage read at `0x23d3938`. The player keeps raw percentages until the capped query. The bid modifier and route modifier are stored independently. Their downstream consumers remain external.
 * The diplomatic point effect divides whole amounts before converting back to Q8. A zero divisor becomes one on the first read. Nonzero changes merge all top-level [stats](stats.md) steps with the tooltip hash, preserving unrelated rows and appending the new sum with its priority. The victory signal follows the write, including for a zero change that skips step editing. Removal returns false.
 
@@ -45,6 +46,7 @@ Supply the live session's definitions and filtered target lists. Bind [player op
 * A regular session archives the current resolutions by type, sharing their target objects. The manager sends era-eligible hashes to the supplied processor. A successful call replaces the mask with the indices resolved from the returned values. A failed call or absent processor retains the original all-true mask, including out-of-era rows. An empty successful result admits none.
 * The manager draws up to three ordinary resolutions without replacement to fill up to two seats. With a spare draw only the **first** candidate is checked against the prior ballot. A repeat later in the draw can still be accepted. One injection-only resolution and one eligible untargeted discussion can each consume another draw. The delegate resolves to `Game::Instance::GetRandNum` at `0x1fe5240`. Even a singleton pool consumes one gameplay draw.
 * Regular sessions retain pending or passed discussions with a live, incomplete targeted emergency. Special sessions keep the first occurrence of each target and discussion type, then request preparation. Both snapshot each alive major's favor before signaling readiness.
+* The base policy has type −1 and disallows voting. A discussion has type 1 and allows votes in regular and special sessions. `EditPolicy` checks both type and object identity. `FilterDiscussionOptions` probes definitions but retains every raw value, including duplicates and unresolved choices. No calling phase was identified for this method.
 * The query for discussions to vote on clears the discussion list and appends to the supplied restriction reasons. Submitting a discussion vote requires the identity of an entry in the current vector. A detached copy is rejected. Signed discussion votes and nonnegative resolution votes both charge the capped magnitude. The first vote is free. A negative resolution request can consume favor while storing zero. Replacing a vote gives no immediate refund.
 * Supply the option and target before closing a nonzero ballot. All decisions are external. For alive majors with exactly zero votes, closing sets one vote, option one and the first available target. This is consequential gameplay. There is no inferred abstention. Invalid host state such as an empty default list or a positive vote without a valid target can throw.
 * Current and archived resolutions can be queried by index or hash. `GetItemsFromLastSession` lists resolutions only when the regular session is more recent. It includes discussions applied on or after the later session turn and returns empty lists for a tie. Active discussions require a live emergency and a segment outside all three Congress segments.
@@ -61,16 +63,37 @@ Build `check_congress`, `check_player_operations`, `check_player_operation_reque
 
 ## Turn integration
 
-Set `WorldTurnManager::congress.manager` to the live session manager.
-Supply player records and rule data. World upkeep refreshes the turn and
+Supply player records, rule data and resolution definitions before calling
+`Manager::Initialize(&world.congress)` with the world turn manager. A null
+parent skips setup. Initialization clears current ballots and injection
+storage and creates a default history entry per definition. The world
+binding represents the player activation and two phase subscriptions.
+Keep both objects at stable addresses until `Uninitialize`. This clears the
+binding and retains the parent for `Reset`. Reset repeats initialization
+while preserving player state and scalar turn markers.
+
+World upkeep refreshes the turn and
 living major order. It awards favor before selecting the regular or
 special phase. Segment flags, the previous segment hash and the world
 gameplay random stream feed phase entry. Phase end applies the results
 before the next begin signal. Bind the matching player record through
 `PlayerUpkeep::congress` to report changes to victory points.
 
-The synthetic two-player test in `tests/turn.cpp` starts on turn 121.
-Three candidate draws create two resolutions. The first player enters
-with 11 favor and pays 10 for two votes. Both resolutions run before
-the return to the sequential phase. Other phase signal listeners are
-external and their relative order is unverified.
+The player turn manager delivers the Congress handler at the activation
+signal (+0x9c0), before influence updates, including repeat activations
+on the same turn. A host handling its own activation receives the call
+first. Bind `report` and `notify` to receive player IDs and event or
+notification hashes. With the special segment disabled, the first turn
+after the minimum interval can generate one reopening notice. On other
+turns each unrestricted proposal starting this turn or last turn can
+produce a notice. With the segment enabled, availability selects between
+two notifications. Regular and special sessions then request a ballot.
+The resolution phase reports its own event.
+
+The [two-player turn test](../tests/turn.cpp) starts on turn 121.
+Three candidate draws create two resolutions. Two activations leave one
+pending decision. The first player enters with 11 favor and pays 10 for
+two votes via an external operation. Submitting the turn clears the
+blocking state without a draw. Both resolutions run before the return to
+the sequential phase. Other listeners and their relative order remain
+external.

@@ -1,4 +1,5 @@
 #include "c6/ranged_operations.hpp"
+#include "c6/game_stats.hpp"
 #include "c6/combat_strength.hpp"
 #include "city_combat.hpp"
 #include "c6/melee_operations.hpp"
@@ -1198,7 +1199,8 @@ void World::ResolveCombat(Results& r) const {
         d->orders.Clear();
         d->orders.SetActivityType(ops::awake);
     }
-    emit(Step::stats, r);
+    if (game_stats) game_stats->OnCombatOccuredBeforeSignal(r);
+    else emit(Step::stats, r);
     emit(Step::game_signal, r);
     if (a && d) emit(Step::player_signal, r);
 }

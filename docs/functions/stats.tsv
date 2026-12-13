@@ -2,6 +2,10 @@ rva	implementation	test	status	limits
 0x2037a80	c6::stats::GetDiplomaticFavor	tests/stats.cpp TestActivation	implemented	Live Congress favor balance
 0x20a9180	c6::stats::Unit::GetDamage	tests/stats.cpp TestActivation	implemented	Shared melee damage
 0x20e3580	c6::stats::IsMountain	tests/stats.cpp TestPlots	implemented	Stock terrain indices
+0x23d4c80	c6::stats::AdjustPlayerScienceVPPerTurn::Initialize	tests/victory.cpp leaves::ScienceRate	implemented	Amount from resolved Q8 argument
+0x23d4d10	c6::stats::AdjustPlayerScienceVPPerTurn::Apply	tests/victory.cpp leaves::ScienceRate	implemented	-
+0x23d4d50	c6::stats::AdjustPlayerScienceVPPerTurn::Remove	tests/victory.cpp leaves::ScienceRate	implemented	-
+0x241f0f0	c6::stats::GameStats::GetNumUnitsKilled	tests/stats.cpp TestGameStats	implemented	-
 0x2425420	c6::stats::Stats::GetMetCityStateWarCounts	tests/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
 0x2425d20	c6::stats::Stats::GetBarbariansKilled	tests/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
 0x2425d30	c6::stats::Stats::GetBarbarianCampsCleared	tests/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
@@ -14,6 +18,14 @@ rva	implementation	test	status	limits
 0x2849bf0	c6::stats::Stats::ChangeBarbariansKilled	tests/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
 0x2897410	c6::stats::GetYieldFromDistricts	tests/stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
 0x28e0a50	c6::stats::Stats::ChangeNumPillagedTiles	tests/stats.cpp TestHistory, TestLifecycle	implemented	Shared score player
+0x29c7510	c6::stats::GameStats::GetNumUnitsConstructed	tests/stats.cpp TestGameStats	implemented	Valid unit type
+0x2a1bda0	c6::stats::GameStats::Initialize	tests/stats.cpp TestGameStats	implemented	Shared construction signal and supplied definition counts
+0x2a1beb0	c6::stats::GameStats::Uninitialize	tests/stats.cpp TestGameStats	implemented	-
+0x2a1bee0	c6::stats::GameStats::Reset	tests/stats.cpp TestGameStats	implemented	-
+0x2a1c010	c6::stats::GameStats::DoTurn	tests/stats.cpp TestGameStats	implemented	Empty native body
+0x2a1c020	c6::stats::GameStats::UnitConstructed	tests/stats.cpp TestGameStats	implemented	Host supplies construction event
+0x2a1c040	c6::stats::GameStats::IncrementNumUnitsConstructed	tests/stats.cpp TestGameStats	implemented	-
+0x2a1c080	c6::stats::GameStats::OnCombatOccuredBeforeSignal	tests/ranged_operations.cpp game_statistics	implemented	Delayed death flags on live participants
 0x2ab7730	c6::stats::Stats::ChangeMetCityStateWarCounts	tests/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
 0x2ab77d0	c6::stats::Stats::ChangePlayerRevived	tests/stats.cpp TestObservations, TestLifecycle	implemented	64 valid player slots, live met set from Congress
 0x2b7d5b0	c6::stats::Stats::Reset	tests/stats.cpp TestLifecycle	implemented	Resets owned counters and bound player components, excludes archive tracking
@@ -117,3 +129,9 @@ rva	implementation	test	status	limits
 0x2b85320	c6::stats::Stats::GetPlayer	tests/stats.cpp TestKnowledge, TestLifecycle	implemented	Borrowed starting grant player
 0x2c287f0	c6::stats::Unit::GetRangedCombat	tests/stats.cpp TestTraining	implemented	Stock formation bonuses and supplied owner adjustment
 0x2c288d0	c6::stats::Unit::GetBombardCombat	tests/stats.cpp TestTraining	implemented	Stock formation bonuses
+0x2c88de0	c6::stats::GameStats::GetTotalAlliancesFormed	tests/stats.cpp TestGameStats	implemented	-
+0x2c88df0	c6::stats::GameStats::GetTotalEmergencyAlliances	tests/stats.cpp TestGameStats	implemented	-
+0x2c88e00	c6::stats::GameStats::GetTotalFreeCities	tests/stats.cpp TestGameStats	implemented	-
+0x2c88e10	c6::stats::GameStats::GetSmallestEmergencyAllianceSize	tests/stats.cpp TestGameStats	implemented	-
+0x2c88e20	c6::stats::GameStats::GetLargestEmergencyAllianceSize	tests/stats.cpp TestGameStats	implemented	-
+0x2c88e30	c6::stats::GameStats::GetAverageEmergencyAllianceSize	tests/stats.cpp TestGameStats	implemented	-

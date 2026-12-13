@@ -5,6 +5,36 @@ player's statistics step, including the activation call at Linux XP2
 `0x2ba0cf2`. The [function records](functions/stats.tsv) link each body
 to its [direct checks](../tests/stats.cpp).
 
+## Game-wide statistics
+
+[GameStats](../include/c6/game_stats.hpp) holds global unit and building
+construction counts, alliance and free city statistics and a kill count.
+Initialize it with the shared game signals and definition counts. Reset
+zeros all seven scalar statistics and resizes and clears the two tables.
+The turn method at `0x2a1c010` is empty. Uninitializing invalidates the
+archive ID and removes the construction listener.
+
+The building listener consumes `GameSignals::building_constructed` from
+production. When using this signal, leave the completion's direct
+`BuildingStats` hook unset to avoid counting the same event twice.
+The host supplies calls to `UnitConstructed` and producers for the
+alliance and free city statistics.
+
+Bind `ranged_operations::World::game_stats` to update kills after
+weariness and before the game signal. This replaces the host statistics
+step. The [combat test](../tests/ranged_operations.cpp) checks that a
+delayed death on either main participant counts once, including when
+both participants have the flag. Damage alone and support participants
+do not qualify.
+
+## Science victory rate
+
+`AdjustPlayerScienceVPPerTurn` adds the resolved amount in raw signed Q8.
+Removal adds its wrapping inverse. The rate changes silently. Activation
+applies the accumulated rate to the player's points and a nonzero change
+signals the [science requirement](victory.md). The direct test stacks two
+65/256 adjustments and crosses a fractional threshold in both directions.
+
 ## Great Works
 
 At `0x2b83240` the player statistic counts the Great Works returned by
@@ -102,6 +132,6 @@ additional effects. No original-engine run or recorded turn comparison was
 performed for this component.
 
 ```sh
-cmake --build target/cpp --target check_stats
-cargo nextest run --locked -E 'test(=stats)'
+cmake --build target/cpp --target check_stats check_ranged_operations check_victory
+cargo nextest run --locked -E 'test(=stats) | test(=ranged_operations) | test(=victory)'
 ```

@@ -2,6 +2,7 @@
 #include "c6/civics.hpp"
 #include "c6/climate.hpp"
 #include "c6/dismissal_commands.hpp"
+#include "c6/emergency.hpp"
 #include "c6/envoy_orders.hpp"
 #include "c6/policies.hpp"
 #include "c6/starting_grants.hpp"
@@ -28,6 +29,170 @@ Manager fixture() {
     for (auto id : m.alive_majors) m.players[id].id = id;
     m.current_turn = 121;
     return m;
+}
+
+void test_manager_lifecycle() {
+    Congress world;
+    auto m = fixture();
+    m.last_regular = 88;
+    m.last_special = 90;
+    m.definitions = {{0, 0x9001}, {1, 0x9002}};
+    m.resolutions.emplace_back(0);
+    m.discussions.emplace_back();
+    m.resolutions_for_injection.emplace_back(1);
+    m.history.try_emplace(4, 4);
+    m.Initialize(nullptr);
+    check(!m.GetParent() && m.history.contains(4) && !m.discussions.empty(), "null parent skips setup");
+    m.Initialize(&world);
+    check(m.GetParent() == &world && m.EditParent() == &world && world.manager == &m &&
+          m.resolutions.empty() && m.discussions.empty() && m.resolutions_for_injection.empty(),
+          "setup connects the scheduler and clears ballots");
+    check(m.history.size() == 2 && m.FindOldResolution(0x9001)->type == -1 &&
+          !m.FindOldResolution(1)->target && !m.FindOldResolution(4), "history reset per definition");
+    world.elapsed = 51;
+    m.players.at(0).favor = 17;
+    m.resolutions.emplace_back(1);
+    m.discussions.emplace_back(2, 0);
+    m.history.at(0).Copy(m.resolutions.front());
+    m.Uninitialize();
+    check(!world.manager && m.GetParent() == &world && m.FindOldResolution(0)->type == 1,
+          "detach keeps parent and ballot state");
+    m.Reset();
+    check(world.manager == &m && m.resolutions.empty() && m.discussions.empty() &&
+          m.FindOldResolution(0)->type == -1 && m.GetLastSpecialCongressTurn() == 90 &&
+          m.GetLastCongressTurn() == 88 && world.elapsed == 51 && m.players.at(0).favor == 17,
+          "reset reattaches while preserving counters and player state");
+    m.Uninitialize();
+}
+
+void test_policy() {
+    Policy base;
+    check(base.GetTarget() == -1 && base.GetPolicyType() == -1 && !base.IsVotingAllowed(Congress::regular) &&
+          base.HasPlayerInteractedWith(5, Congress::regular) && base.passed == -1 && base.applied_turn == -1 &&
+          base.votes == Slots{}, "base policy defaults");
+    Discussion empty;
+    check(empty.GetDiscussionType() == -1 && empty.GetRequestingPlayer() == -1 &&
+          !empty.IsDiscussionAvailable(-1), "empty discussion");
+    Manager m;
+    m.discussion_definitions = {{0, 0x8111}, {1, 0xf0008888}};
+    auto& row = m.discussions.emplace_back(2, 4);
+    const Policy& policy = row;
+    check(row.GetRequestingPlayer() == 4 && row.GetDiscussionType() == -1 &&
+          policy.GetTarget() == 2 && policy.GetPolicyType() == 1 && policy.IsVotingAllowed(Congress::special),
+          "discussion overrides policy methods");
+    row.type = 1;
+    const std::vector<Int> choices{0, 0x8111, 67, 0, static_cast<Int>(0xf0008888)};
+    row.choices = choices;
+    m.FilterDiscussionOptions();
+    check(row.choices == choices && row.GetDiscussionType() == 1 && row.IsDiscussionAvailable(67) &&
+          !row.IsDiscussionAvailable(1), "raw choices retain duplicates and invalid values");
+    auto detached = row;
+    check(!m.EditPolicy(base) && !m.EditPolicy(detached) && m.EditPolicy(policy) == &row &&
+          !m.SubmitVotes(4, base, 1), "editing requires both a discussion and ballot identity");
+}
+
+void test_activation() {
+    Congress world;
+    world.segments = {{{Congress::special, 1}}, {false, true}};
+    auto m = fixture();
+    c6::diplomacy::Manager people;
+    c6::emergency::Manager events(m, people);
+    m.Initialize(&world);
+    m.rules.minimum_special_interval = 3;
+    m.last_special = 116;
+    m.players[1].met = {0};
+    m.players[2].met = {0};
+    m.discussion_definitions = {{0, 0x89999999, 4}, {1, 0x81234567, -1}};
+    events.definitions[4].hostile = true;
+    for (Int target : {1, 2}) {
+        auto& e = m.emergencies[{target, 4}];
+        e.members = {0};
+        e.start = 122 - target;
+    }
+    Discussion row(1, 0, 0);
+    auto* e = m.EditDiscussionToEmergency(row);
+    check(e && m.DiscussionToEmergency(static_cast<Int>(0x89999999), 1) == e &&
+          !m.DiscussionToEmergency(1, 1) && !m.DiscussionToEmergency(-1, 2) &&
+          !m.EditDiscussionToEmergency(Discussion(1, 0)), "discussion definition and emergency identity");
+    std::vector<Hash> trace;
+    m.report = [&](Int player, Hash event) { check(!player, "event recipient"); trace.push_back(event); };
+    m.notify = [&](Int player, Hash kind) { check(!player, "notice recipient"); trace.push_back(kind); };
+    const auto run = [&](std::vector<Hash> expected) {
+        trace.clear();
+        m.OnPlayerTurnStarted(0, world);
+        check(trace == expected, "Congress activation event and notification order");
+    };
+    run({0x54e4377b, 0x363b8805, 0x54e4377b, 0x363b8805});
+    m.discussions.push_back(row);
+    run({0x54e4377b, 0x363b8805});
+    m.current_turn = 122;
+    run({});
+    m.last_special = 119;
+    run({});
+    m.last_special = 118;
+    run({0x54e4377b, 0xe3fdab07});
+    world.segments.disabled[1] = false;
+    run({0xfdc05d8b, 0x35600c64});
+    m.segment = Congress::special;
+    run({0x7179594d, 0x43b572fb, 0x3b627e38});
+    m.segment = Congress::regular;
+    world.segments.disabled[1] = true;
+    run({0xdabc2341, 0x3b627e38});
+    m.segment = Congress::resolution;
+    m.last_special = 121;
+    run({0x34b2426d});
+    check(m.discussions.size() == 1 && !m.players.at(0).wants_meeting &&
+          m.players.at(0).last_considered == -1, "notification leaves choices external");
+    m.Uninitialize();
+}
+
+void test_emergency_gold() {
+    auto m = fixture();
+    c6::diplomacy::Manager people;
+    c6::emergency::Manager manager(m, people);
+    manager.definitions[1].hash = 0x87776666;
+    manager.definitions[2].hash = 1;
+    check(manager.FindEmergencyIndex(1) == 1 && manager.FindEmergencyIndex(0x87776666) == 1 &&
+          manager.FindEmergencyIndex(99) == -1, "definition index before hash");
+    auto& rows = m.emergencies.entries;
+    auto add = [&](Int target, Int type, Int end, bool complete = false) -> Emergency& {
+        auto& e = rows.emplace_back();
+        e.target = target;
+        e.type = type;
+        e.members = {0};
+        e.start = 109;
+        e.end = end;
+        e.complete = complete;
+        return e;
+    };
+    add(-1, 1, 127);
+    add(0, 1, 127);
+    add(1, 2, 127);
+    add(1, 1, 127).members.clear();
+    add(2, 1, -1);
+    add(2, 1, 119, true);
+    add(2, 1, 127);
+    add(1, 1, 120, true);
+    c6::Treasury gold[] = {c6::Treasury(0), c6::Treasury(1), c6::Treasury(2)};
+    std::vector<Int> credited;
+    const auto treasury = [&](Int target) -> c6::Treasury& {
+        credited.push_back(target);
+        return gold[target];
+    };
+    PlayerSendOutGoldToEmergenciesOfType effect;
+    auto& player = m.players.at(0);
+    check(effect.Initialize() && effect.Apply(player, manager, treasury) && credited.empty(),
+          "missing definition does nothing");
+    check(effect.Initialize(321, 0x87776666) && effect.Apply(player, manager, treasury) &&
+          credited == std::vector<Int>{2, 1} && !gold[0].GetGoldBalance() &&
+          gold[1].GetGoldBalance() == 321 && gold[2].GetGoldBalance() == 321,
+          "credit every current eligible target in store order without debiting the member");
+    check(effect.Remove(player) && gold[1].GetGoldBalance() == 321 && credited.size() == 2,
+          "removal succeeds without reversing grants");
+    ++m.current_turn;
+    check(effect.Initialize(-57, 1) && effect.Apply(player, manager, treasury) &&
+          gold[2].GetGoldBalance() == 264 && gold[1].GetGoldBalance() == 321,
+          "negative Q8 change and completed emergency visibility");
 }
 
 void test_player() {
@@ -861,10 +1026,22 @@ void test_winner() {
           !m.players[0].GetResolutionEffectRefundPercent(8, 3), "unmatched effect still creates refund");
     check(refund.Initialize(m, 8, 2 * 256 + 1, 25 * 256 + 4) && refund.SupportsRemove() &&
           refund.Apply(m.players[0]), "winning option refund modifier");
+    c6::Treasury gold(0);
+    c6::stats::Stats stats{gold, m.players.at(0)};
+    m.players.at(0).statistics = &stats;
+    Int signals = 0;
+    stats.diplomatic_changed = [&](Int id, Int delta, bool resolution) {
+        check(id == 0 && delta == 1 && !resolution && stats.GetDiplomaticVictoryPoints() == 256,
+              "voting point signal sees the new total");
+        ++signals;
+    };
     m.RefundVotes(r);
     check(m.players[0].favor == 27 && m.players[0].victory_points_q8 == 256 &&
           m.players[1].favor == 16 && m.players[2].favor == 60,
           "winning effect, wrong target and wrong option refunds");
+    check(signals == 1 && stats.history.diplomatic_steps.size() == 1 &&
+          stats.history.diplomatic_steps.front().source ==
+              c6::initialization::MakeHash("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS"), "voting point source");
     m.definitions = {{8,108}};
     m.definitions.front().effects = {{2, "first"}, {1, "skip"}, {2, "last"}};
     std::vector<std::string> applied;
@@ -1081,6 +1258,10 @@ void test_injections() {
 
 int main() {
     try {
+        test_manager_lifecycle();
+        test_policy();
+        test_activation();
+        test_emergency_gold();
         test_player();
         test_lifecycle();
         test_favor_effects();

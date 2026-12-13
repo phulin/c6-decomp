@@ -5,6 +5,7 @@ rva	implementation	test	status	limits
 0x208e950	c6::congress::Emergency::IsComplete	tests/emergency.cpp test_instance	implemented	-
 0x208e960	c6::congress::Emergency::GetType	tests/emergency.cpp test_instance	implemented	-
 0x2427f30	c6::congress::Emergency::GetMemberPlayersEnd	tests/emergency.cpp test_instance	implemented	-
+0x242d850	c6::emergency::Manager::FindEmergencyIndex	tests/congress.cpp test_emergency_gold	implemented	Supplied definition indices and unique hashes
 0x2430320	c6::congress::Emergency::GetPlayerScore	tests/emergency.cpp test_scores	implemented	64 score slots
 0x272eb70	c6::congress::Emergency::GetStringData	tests/emergency.cpp test_instance	implemented	-
 0x292a6a0	c6::emergency::Manager::Initialize	tests/emergency.cpp test_listeners	implemented	Supplied synchronous events and definition rows, trigger 0xf4a7407b uses external start

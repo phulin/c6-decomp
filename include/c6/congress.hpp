@@ -17,6 +17,7 @@
 #include <tuple>
 #include <vector>
 
+namespace c6::stats { struct Stats; }
 namespace c6::world { struct Congress; }
 namespace c6::civics { struct PlayerCulture; }
 namespace c6::climate { struct Manager; }
@@ -102,6 +103,8 @@ struct Player {
     bool wants_meeting = false;
     Int last_considered = -1, completed_turn = -1;
     std::function<void(Hash)> report{};
+
+    stats::Stats* statistics = nullptr; // Borrowed, backed by this player.
 
     void Initialize(Int owner, bool participant, BonusTables);
     void Uninitialize();
@@ -252,17 +255,35 @@ struct Resolution {
     Int CalculateWinningPlayer(const Manager&);
 };
 
-struct Discussion {
-    Int target = -1, proposer = -1, type = -1;
-    std::vector<Int> choices{};
-    Int applied_turn = -1, passed = -1;
+struct Policy {
+    Int target = -1, applied_turn = -1, passed = -1;
     Slots votes{};
 
-    [[nodiscard]] bool IsVotingAllowed(Hash segment) const;
+    Policy();
+    virtual ~Policy() = default;
+    [[nodiscard]] Int GetTarget() const;
+    [[nodiscard]] virtual Int GetPolicyType() const;
+    [[nodiscard]] virtual bool IsVotingAllowed(Hash segment) const;
     [[nodiscard]] bool IsNew(Int turn) const;
     [[nodiscard]] bool HasPlayerInteractedWith(Int player, Hash segment) const;
     [[nodiscard]] Int GetPlayerVotes(Int player) const;
     bool SetPlayerVotes(Int player, Int amount);
+};
+
+struct Discussion : Policy {
+    Int proposer = -1, type = -1;
+    std::vector<Int> choices{};
+
+    Discussion();
+    Discussion(Int target, Int proposer);
+    // Convenience for fixtures with a prepopulated ballot.
+    Discussion(Int target, Int proposer, Int type, std::vector<Int> options = {},
+               Int applied = -1, Int passed = -1);
+    [[nodiscard]] Int GetPolicyType() const override;
+    [[nodiscard]] bool IsVotingAllowed(Hash segment) const override;
+    [[nodiscard]] Int GetDiscussionType() const;
+    [[nodiscard]] Int GetRequestingPlayer() const;
+    [[nodiscard]] bool IsDiscussionAvailable(Int type) const;
 };
 
 struct DiscussionDefinition {
@@ -355,6 +376,7 @@ struct Manager {
     std::map<TargetKind, std::vector<TargetDefinition>> target_definitions;
     std::vector<Int> religions; // Live religion indices, in founding order.
     std::vector<Resolution> resolutions;
+    std::vector<Resolution> resolutions_for_injection;
     std::map<Int, Resolution> history;
     std::vector<DiscussionDefinition> discussion_definitions;
     std::vector<Discussion> discussions;
@@ -374,6 +396,17 @@ struct Manager {
                        bool)> attach_modifier;
     std::function<void()> destroy_congress_object;
 
+    std::function<void(Int player, Hash event)> report{};
+    std::function<void(Int player, Hash notification)> notify{};
+
+    // Keep the manager and its world at stable addresses until Uninitialize.
+    void Initialize(world::Congress*);
+    void Uninitialize();
+    void Reset();
+    [[nodiscard]] const world::Congress* GetParent() const;
+    [[nodiscard]] world::Congress* EditParent();
+    void OnPlayerTurnStarted(Int player, const world::Congress&);
+    [[nodiscard]] Int GetLastSpecialCongressTurn() const;
     [[nodiscard]] Int CalculateSuzerainFavor(Int player) const;
     [[nodiscard]] Int CalculateGrievancesFavor(Int player) const;
     [[nodiscard]] Int CalculateCO2Favor(Int player) const;
@@ -405,10 +438,14 @@ struct Manager {
     bool SubmitResolutionDecision(Int player, Int resolution, TargetKind, Int value, Int option);
     bool SubmitResolutionDecisionFromUi(Int player, Int resolution, TargetKind, Int selection, Int option);
     bool SubmitResolutionVotes(Int player, Int resolution, Int votes);
-    bool SubmitVotes(Int player, const Discussion&, Int votes);
+    [[nodiscard]] Policy* EditPolicy(const Policy&);
+    bool SubmitVotes(Int player, const Policy&, Int votes);
     bool SubmitDiscussionDecision(Int player, Int target, Int discussion, const world::Congress&);
     [[nodiscard]] const Discussion* FindDiscussion(Int player, Int target) const;
     [[nodiscard]] const Emergency* DiscussionToEmergency(const Discussion&) const;
+    [[nodiscard]] const Emergency* DiscussionToEmergency(Int type, Int target) const;
+    [[nodiscard]] Emergency* EditDiscussionToEmergency(const Discussion&);
+    void FilterDiscussionOptions();
     void FindDiscussionOptions(Int player, Int target, std::vector<Hash>& result) const;
     bool GetDiscussionsToDecideOn(std::vector<Hash>& types, std::vector<Int>& targets,
                                   std::vector<Hash>& reasons, Int player, const world::Congress&) const;
@@ -419,6 +456,9 @@ struct Manager {
     void ApplyResolution(const Resolution&);
     void RefundVotes(const Discussion&);
     void RefundVotes(const Resolution&);
+
+private:
+    world::Congress* parent = nullptr;
 };
 
 Int RemoveAtRandom(std::vector<Int>& pool, Random& gameplay);

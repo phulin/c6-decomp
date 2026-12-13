@@ -1,4 +1,5 @@
 #include "c6/messages.hpp"
+#include "c6/player_operations.hpp"
 #include "c6/decision_expiry.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/turn.hpp"
@@ -3174,7 +3175,6 @@ void test_bound_congress() {
     congress.segments.indices = {{C::regular, 1}, {C::special, 2}};
     congress.segments.disabled = {false, true, false};
     congress::Manager session;
-    congress.manager = &session;
     for (auto id : w.majors) session.players[id].id = id;
     session.rules.baseline = 2;
     session.players[1].extra_favor = 3;
@@ -3198,6 +3198,7 @@ void test_bound_congress() {
     session.rules.grievances = {7, -5, 0};
     session.players[0].favor = 10;
     session.definitions = {{2, 102}, {16, 116}, {7, 107}};
+    session.Initialize(&congress);
     std::vector<congress::Signal> signals;
     session.signal = [&](auto signal, int) { signals.push_back(signal); };
     s.phases.insert(s.phases.begin(), {TurnPhase::simultaneous, C::regular,
@@ -3218,14 +3219,71 @@ void test_bound_congress() {
     check(signals == std::vector<congress::Signal>{regular_start, regular_ready} &&
           s.active_count == 2 && session.resolutions.size() == 2 && w.manager.gameplay.calls == 3,
           "regular session draws use world gameplay RNG");
-    check(session.SubmitResolutionVotes(0, session.resolutions[0].type, 2) &&
-          session.players[0].favor == 1, "resolution vote debits live favor");
+    Activation local;
+    f.managers[0] = &local.manager;
+    struct Events final : NotificationEffects, player_operations::Effects {
+        std::function<void(int)> refresh;
+        void Added(int, const Notification&) override {}
+        void Activated(int, const Notification&, bool) override {}
+        void Dismissed(int, const Notification&) override {}
+        void LocalBlockingChanged(int, int) override {}
+        void ReportOperation(int, unsigned) override {}
+        void UpdateEndTurnBlockingState(int player) override { refresh(player); }
+    } events;
+    events.refresh = [&](int id) { s.UpdateEndTurnBlockingState(id, f); };
+    NotificationManager notices;
+    DecisionSources sources{.congress = &session, .sessions = &congress};
+    TurnNotifications binding{notices, events};
+    binding.decisions = {.player = 0, .turn = s.turn, .human = true, .sources = &sources};
+    binding.update.configured_human = true;
+    f.notifications[0] = &binding;
+    std::vector<unsigned> requests;
+    session.notify = [&](int player, unsigned type) {
+        check(player == 0 && local.steps.back() == ActivationStep::activation_signal,
+              "Congress notification inside player activation");
+        f.trace.push_back("activate " + std::to_string(player));
+        requests.push_back(type);
+        auto record = notices.Create({DecisionType(type), 3, false}, binding.decisions,
+                                     binding.update, {.automatic = false});
+        notices.Send(std::move(record), true, binding.decisions, binding.update, events);
+    };
+    s.DoTurnActivate(0, f);
+    s.players[0].needs_activation_event = true;
+    s.DoTurnActivate(0, f);
+    check(requests == std::vector<unsigned>{0x3b627e38, 0x3b627e38} && local.scores == 1 &&
+          w.manager.gameplay.calls == 3, "first and repeat Congress activations request external votes");
+    f.managers[0] = nullptr;
+    session.notify = {};
+    s.UpdateEndTurnBlockingState(0, f);
+    check(notices.players[0].records.size() == 1 && unsigned(s.players[0].blocking_state) == 0xb8251565,
+          "one live decision blocks both activations");
+    auto& voter = session.players.at(0);
+    player_operations::Congress state{congress, s.turn, voter.last_considered, voter.completed_turn};
+    player_operations::Registry registry;
+    player_operations::Manager orders{registry, events, 0, true, false, true, false};
+    orders.congress = &state;
+    player_operations::Request request;
+    using enum player_operations::Operation;
+    namespace key = player_operations::key;
+    check(orders.MakeRequest(resolution_vote, {{key::votes, 2u}, {key::selection, 1u},
+          {key::option, 1u}, {key::resolution, unsigned(session.resolutions[0].type)}}, request),
+          "external resolution vote request");
+    orders.Process(request);
+    check(voter.favor == 1 && session.resolutions[0].target->chosen[0] == 0 &&
+          unsigned(s.players[0].blocking_state) == 0xb8251565, "vote charged before ballot completion");
+    check(orders.MakeRequest(submit_turn, {}, request), "external completion request");
+    orders.Process(request);
+    check(voter.completed_turn == s.turn && !s.players[0].blocking_state &&
+          notices.players[0].records.empty() && w.manager.gameplay.calls == 3,
+          "submit operation expires the pending ballot without consuming RNG");
+    f.notifications[0] = nullptr;
     f.complete(0);
     f.complete(1);
     check(s.phase == 1 && s.GetCurrentTurnSegment() == TurnSegment::single_player &&
           session.segment == s.GetCurrentTurnSegment() && s.ActivePlayer() == 0 &&
           std::ranges::count(signals, resolved) == 2 && std::ranges::count(signals, closed) == 1,
           "resolve before reporting Congress closure at the next segment");
+    session.Uninitialize();
 }
 
 void test_phase_catalog() {

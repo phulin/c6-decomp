@@ -34,6 +34,7 @@ struct Definition {
     std::vector<std::string> buffs{};
     std::vector<Reward> rewards{};
     std::string target_requirements{}, member_requirements{};
+    Hash hash = UINT32_MAX;
 };
 
 enum class Relation { peace, end_friendship, end_alliance, war, borders, visibility };
@@ -153,6 +154,7 @@ struct Manager {
 
     // Initialize a supplied emergency in insertion order, including duration
     // and hostility for the existing Congress ballot implementation.
+    [[nodiscard]] Int FindEmergencyIndex(Hash value) const;
     Instance& add(Int target, Int type);
     void StartEmergency(Int target, Int type, Int turn, const std::function<void(Instance&)>& setup);
     void ExpandEmergencyInvitees(Instance*);

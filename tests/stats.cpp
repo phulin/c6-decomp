@@ -1,4 +1,6 @@
 #include "c6/stats.hpp"
+#include "c6/game_stats.hpp"
+#include "c6/player_events.hpp"
 #include "c6/score.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -50,6 +52,52 @@ struct Town {
         rules.players.slots[1] = {1, &player};
     }
 };
+
+void TestGameStats() {
+    initialization::GameSignals signals;
+    GameStats game;
+    game.killed = 9;
+    game.Initialize(signals, 3, 2);
+    Check(game.archive_id == 0xaffff && !signals.building_constructed.Empty() &&
+          !game.GetNumUnitsKilled() && game.constructed == std::vector<Int>(3), "game stats setup");
+    signals.building_constructed.Emit(nullptr, 1, 7, true);
+    signals.building_constructed.Emit(nullptr, 1, 7, false);
+    Check(game.buildings.counts == std::vector<Int>{0, 1}, "construction signal excludes repairs");
+    initialization::StartingUnit unit{1, 2, 19};
+    game.UnitConstructed(nullptr);
+    game.UnitConstructed(&unit);
+    game.IncrementNumUnitsConstructed(-1);
+    game.IncrementNumUnitsConstructed(3);
+    game.IncrementNumUnitsConstructed(2);
+    Check(game.GetNumUnitsConstructed(2) == 2 && game.constructed == std::vector<Int>{0, 0, 2},
+          "global unit counts reject missing and invalid types");
+    game.constructed[1] = INT32_MAX;
+    game.IncrementNumUnitsConstructed(1);
+    game.alliances = 4;
+    game.emergency_alliances = 5;
+    game.free_cities = 6;
+    game.smallest = 2;
+    game.largest = 9;
+    game.average = 4.25f;
+    game.killed = 3;
+    game.DoTurn();
+    Check(game.GetNumUnitsConstructed(1) == INT32_MIN && game.GetTotalAlliancesFormed() == 4 &&
+          game.GetTotalEmergencyAlliances() == 5 && game.GetTotalFreeCities() == 6 &&
+          game.GetSmallestEmergencyAllianceSize() == 2 && game.GetLargestEmergencyAllianceSize() == 9 &&
+          game.GetAverageEmergencyAllianceSize() == 4.25f && game.GetNumUnitsKilled() == 3,
+          "turn leaves game totals and wrapped count unchanged");
+    game.unit_count = 1;
+    game.building_count = 4;
+    game.Reset();
+    Check(game.constructed == std::vector<Int>(1) && game.buildings.counts == std::vector<Int>(4) &&
+          !game.alliances && !game.emergency_alliances && !game.free_cities && !game.smallest &&
+          !game.largest && !game.average && !game.killed, "reset uses current definition counts");
+    signals.building_constructed.Emit(nullptr, 3, 7, true);
+    game.Uninitialize();
+    signals.building_constructed.Emit(nullptr, 3, 7, true);
+    Check(game.archive_id == UINT32_MAX && signals.building_constructed.Empty() &&
+          game.buildings.GetNumBuildingsBuilt(3) == 1, "reset preserves subscription until teardown");
+}
 
 void TestActivation() {
     Fixture f;
@@ -532,6 +580,7 @@ void TestLifecycle() {
 
 int main() {
     try {
+        TestGameStats();
         TestActivation();
         TestYields();
         TestPlots();
