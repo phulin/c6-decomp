@@ -1,7 +1,11 @@
 rva	implementation	test	status	limits
+0x204bb50	c6::congress::Resolution::GetResolutionType	tests/congress.cpp test_targets	implemented	-
 0x280cd40	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
+0x280cdf0	c6::congress::Resolution::GetWinningPlayer	tests/congress.cpp test_targets	implemented	-
 0x280cf20	c6::congress::Discussion::GetPlayerVotes	tests/congress.cpp test_submission	implemented	-
+0x280cf60	c6::congress::Manager::GetLastCongressTurn	tests/congress.cpp test_session_queries	implemented	-
 0x280d040	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
+0x2907860	c6::congress::Resolution::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	-
 0x2a66690	c6::congress::Player::DoTurn	tests/congress.cpp test_player	implemented	Supplied tracked point value and notification hook
 0x2a667f0	c6::congress::Player::ChangeDiplomaticFavor	tests/congress.cpp test_player	implemented	Reporting via callback
 0x2a668c0	c6::congress::Player::GetDiplomaticFavorPerTurn	tests/congress.cpp test_rates	implemented	Other manager sources supplied, numeric breakdown only
@@ -15,12 +19,13 @@ rva	implementation	test	status	limits
 0x2c4ab50	c6::congress::Manager::CalculateCO2Favor	tests/congress.cpp test_rates	implemented	Supplied climate totals
 0x2c4abd0	c6::congress::Manager::CalculateOriginalCapitalFavor	tests/congress.cpp test_rates	implemented	Supplied city ownership records
 0x2c4ad00	c6::congress::Manager::StoreFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
-0x2c4b460	c6::congress::Manager::OnNewPhaseStarted	tests/congress.cpp test_regular	partial	Player targets only, supplied validators and signals, optional emergency manager
+0x2c4ad50	c6::congress::Manager::RemoveEffects	tests/congress.cpp test_target_session	implemented	Modifier system callback for Congress object destruction
+0x2c4b460	c6::congress::Manager::OnNewPhaseStarted	tests/congress.cpp test_regular, test_target_session	implemented	Ordered definitions and live emergency state, stock or supplied validation, signals via callbacks
 0x2c4c250	c6::congress::Manager::DiscussionToEmergency	tests/congress.cpp test_sessions	implemented	Resolved definitions and emergency instances
 0x2c4c2c0	c6::congress::Manager::FindDiscussionInjections	tests/congress.cpp test_injections	implemented	Resolved discussion and emergency definitions
-0x2c4c480	c6::congress::Manager::FindResolutionOptions	tests/congress.cpp test_resolution	implemented	Delegates target validation
-0x2c4c4d0	c6::congress::Manager::OnPhaseEnded	tests/congress.cpp test_regular	implemented	Supplied modifiers and notifications, optional emergency manager
-0x2c4c750	c6::congress::Manager::ApplyResolution	tests/congress.cpp test_winner	implemented	Player target, supplied modifier hook
+0x2c4c480	c6::congress::Manager::FindResolutionOptions	tests/congress.cpp test_resolution, test_target_session	implemented	Supplied definitions, live per-voter targets
+0x2c4c4d0	c6::congress::Manager::OnPhaseEnded	tests/congress.cpp test_regular, test_target_session	implemented	Supplied modifier and notification subscribers, optional emergency manager
+0x2c4c750	c6::congress::Manager::ApplyResolution	tests/congress.cpp test_winner, test_target_session	implemented	Congress modifier hook receives argument name and target type string
 0x2c4c9b0	c6::congress::Manager::RefundVotes	tests/congress.cpp test_winner	implemented	Supplied stats hook or basic point increment
 0x2c4cbd0	c6::congress::Manager::GetDiscussionsToApplyThisTurn	tests/congress.cpp test_sessions	implemented	-
 0x2c4cd30	c6::congress::Manager::ApplyDiscussion	tests/congress.cpp test_sessions	implemented	Bound emergency manager or supplied duration and rejections
@@ -34,23 +39,206 @@ rva	implementation	test	status	limits
 0x2c4db40	c6::congress::Manager::CanCallSpecialSession	tests/congress.cpp test_sessions	implemented	-
 0x2c4dbc0	c6::congress::Manager::FindDiscussion	tests/congress.cpp test_sessions	implemented	-
 0x2c4dc20	c6::congress::Manager::GetDiscussionsToVoteOn	tests/congress.cpp test_sessions	implemented	Supplied contact and emergency membership
+0x2c4dec0	c6::congress::Manager::GetActiveDiscussions	tests/congress.cpp test_session_queries	implemented	-
+0x2c4df90	c6::congress::Manager::FindResolution	tests/congress.cpp test_target_session	implemented	Supplied resolution definitions
+0x2c4e000	c6::congress::Manager::GetResolutionTypeString	tests/congress.cpp test_target_session	implemented	Supplied resolution definitions
 0x2c4e060	c6::congress::Manager::GetTurnsUntilNextNormalSession	tests/congress.cpp test_sessions	implemented	-
+0x2c4e0e0	c6::congress::Manager::GetItemsFromLastSession	tests/congress.cpp test_session_queries	implemented	-
 0x2c4e240	c6::congress::Manager::IsInSession	tests/congress.cpp test_sessions	implemented	-
+0x2c4e260	c6::congress::Manager::FindOldResolution	tests/congress.cpp test_target_session	implemented	Supplied resolution definitions
 0x2c4e310	c6::congress::Discussion::HasPlayerInteractedWith	tests/congress.cpp test_submission	implemented	-
+0x2c4e360	c6::congress::Discussion::IsNew	tests/congress.cpp test_session_queries	implemented	-
 0x2c4e380	c6::congress::Discussion::SetPlayerVotes	tests/congress.cpp test_submission	implemented	-
 0x2c4e570	c6::congress::Discussion::IsVotingAllowed	tests/congress.cpp test_submission	implemented	-
 0x2c4f0d0	c6::congress::Player::StoreDiplomaticFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
 0x2c4f3e0	c6::congress::RemoveAtRandom	tests/congress.cpp test_regular	implemented	-
-0x2c565d0	c6::congress::Resolution::Resolution	tests/congress.cpp test_resolution	partial	Only the player target class is constructed
+0x2c4f950	c6::congress::Resolution::GetTargetTypeString	tests/congress.cpp test_targets	implemented	-
+0x2c55c90	c6::congress::Resolution::InitializeTarget	tests/congress.cpp test_targets	implemented	Uses the supplied definition kind for the sentinel hash
+0x2c56520	c6::congress::Resolution::Resolution	tests/congress.cpp test_targets	implemented	-
+0x2c565d0	c6::congress::Resolution::Resolution	tests/congress.cpp test_resolution, test_targets	implemented	Resolved definition target-kind hash supplied with ID
 0x2c566d0	c6::congress::Resolution::Copy	tests/congress.cpp test_resolution	implemented	-
-0x2c56970	c6::congress::Resolution::FindResolutionOptions	tests/congress.cpp test_resolution	partial	Player targets only, validation processor supplied
+0x2c56970	c6::congress::Resolution::FindResolutionOptions	tests/congress.cpp test_resolution, test_target_session	implemented	Stock filters or supplied processor, ordered hash result models map values
 0x2c56cf0	c6::congress::Resolution::GetPlayerVotes	tests/congress.cpp test_resolution	implemented	-
 0x2c56d10	c6::congress::Resolution::SetPlayerVotes	tests/congress.cpp test_resolution	implemented	-
 0x2c56d40	c6::congress::Resolution::GetTotalVotes	tests/congress.cpp test_resolution	implemented	-
-0x2c56d90	c6::congress::Resolution::CalculateWinningPlayer	tests/congress.cpp test_winner	implemented	Player target indices, assumes valid nonzero ballot choices
+0x2c56d90	c6::congress::Resolution::CalculateWinningPlayer	tests/congress.cpp test_winner, test_target_session	implemented	Valid nonempty collection and ballot choices, per-target tallies sized by definition count
 0x2c58340	c6::congress::Resolution::IsVotingAllowed	tests/congress.cpp test_resolution	implemented	-
+0x2c58350	c6::congress::Resolution::IsBiddingAllowed	tests/congress.cpp test_targets	implemented	-
 0x2c58360	c6::congress::Resolution::Reset	tests/congress.cpp test_resolution	implemented	-
 0x2c583c0	c6::congress::Resolution::DidPlayerChooseWinningTarget	tests/congress.cpp test_resolution	implemented	-
-0x2c58550	c6::congress::PlayerTarget::FindResolutionOptions	tests/congress.cpp test_resolution	implemented	-
-0x2c587a0	c6::congress::PlayerTarget::SetFinalTarget	tests/congress.cpp test_resolution	implemented	-
-0x2c587b0	c6::congress::PlayerTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_resolution	implemented	-
+0x2c58480	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Player target
+0x2c58490	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Player target
+0x2c58550	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Player target, supplied alive majors
+0x2c587a0	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Player target
+0x2c587b0	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Player target, requires nonempty options
+0x2c587f0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Player target
+0x2c58880	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Player target
+0x2c58a00	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Player target
+0x2c58b20	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Religion target
+0x2c58b30	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c58bc0	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Religion target, supplied live religion order
+0x2c58e20	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Religion target
+0x2c58e30	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Religion target, requires nonempty options
+0x2c58e70	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c58f10	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c590c0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c591f0	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Resource target
+0x2c59200	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c592a0	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c59530	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Resource target
+0x2c59540	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Resource target, requires nonempty options
+0x2c59580	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c59620	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c59790	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c598c0	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	UnitPromotion target
+0x2c598d0	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59970	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59c00	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	UnitPromotion target
+0x2c59c10	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	UnitPromotion target, requires nonempty options
+0x2c59c50	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59cf0	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59e60	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59fb0	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	District target
+0x2c59fc0	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a060	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a2f0	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	District target
+0x2c5a300	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	District target, requires nonempty options
+0x2c5a340	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a3e0	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a550	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a6a0	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Policy target
+0x2c5a6b0	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5a750	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5a9e0	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Policy target
+0x2c5a9f0	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Policy target, requires nonempty options
+0x2c5aa30	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5aad0	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5ac40	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5ad90	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Government target
+0x2c5ada0	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5ae40	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b0d0	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Government target
+0x2c5b0e0	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Government target, requires nonempty options
+0x2c5b120	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b1c0	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b330	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b480	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Project target
+0x2c5b490	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5b530	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5b7c0	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Project target
+0x2c5b7d0	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Project target, requires nonempty options
+0x2c5b810	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5b8b0	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5ba20	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5bb70	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	GreatWorkObject target
+0x2c5bb80	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5bc20	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5beb0	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	GreatWorkObject target
+0x2c5bec0	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	GreatWorkObject target, requires nonempty options
+0x2c5bf00	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5bfa0	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5c110	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5c260	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	GreatPersonClass target
+0x2c5c270	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c310	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c5a0	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	GreatPersonClass target
+0x2c5c5b0	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	GreatPersonClass target, requires nonempty options
+0x2c5c5f0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c690	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c800	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c950	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	MinorCivBonus target
+0x2c5c960	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5ca00	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5cc90	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	MinorCivBonus target
+0x2c5cca0	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	MinorCivBonus target, requires nonempty options
+0x2c5cce0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5cd80	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5cef0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5d040	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Governor target
+0x2c5d050	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d0f0	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d380	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Governor target
+0x2c5d390	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Governor target, requires nonempty options
+0x2c5d3d0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d470	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d5e0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d730	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Yield target
+0x2c5d740	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5d7e0	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5da70	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Yield target
+0x2c5da80	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Yield target, requires nonempty options
+0x2c5dac0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5db60	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5dcd0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5de20	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Building target
+0x2c5de30	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5ded0	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e160	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Building target
+0x2c5e170	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Building target, requires nonempty options
+0x2c5e1b0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e250	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e3c0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e510	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	Feature target
+0x2c5e520	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5e5c0	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5e850	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	Feature target
+0x2c5e860	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	Feature target, requires nonempty options
+0x2c5e8a0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5e940	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5eab0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5ec00	c6::congress::ResolutionTarget::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	UnitOperation target
+0x2c5ec10	c6::congress::ResolutionTarget::GetTargetTypeString	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5ecb0	c6::congress::ResolutionTarget::FindResolutionOptions	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5ef40	c6::congress::ResolutionTarget::SetFinalTarget	tests/congress.cpp test_targets	implemented	UnitOperation target
+0x2c5ef50	c6::congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/congress.cpp test_targets	implemented	UnitOperation target, requires nonempty options
+0x2c5ef90	c6::congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5f030	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5f1a0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c61080	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Player target, matching concrete overload with a supplied index
+0x2c61370	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Player target, matching concrete overload
+0x2c61470	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Player target
+0x2c61490	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Religion target, matching concrete overload with a supplied index
+0x2c614c0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Religion target, matching concrete overload
+0x2c614d0	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Religion target
+0x2c614e0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Resource target, matching concrete overload with a supplied index
+0x2c61500	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Resource target, matching concrete overload
+0x2c61510	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Resource target
+0x2c61520	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	UnitPromotion target, matching concrete overload with a supplied index
+0x2c61540	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	UnitPromotion target, matching concrete overload
+0x2c61550	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	UnitPromotion target
+0x2c61560	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	District target, matching concrete overload with a supplied index
+0x2c61580	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	District target, matching concrete overload
+0x2c61590	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	District target
+0x2c615a0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Policy target, matching concrete overload with a supplied index
+0x2c615c0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Policy target, matching concrete overload
+0x2c615d0	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Policy target
+0x2c615e0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Government target, matching concrete overload with a supplied index
+0x2c61600	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Government target, matching concrete overload
+0x2c61610	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Government target
+0x2c61620	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Project target, matching concrete overload with a supplied index
+0x2c61640	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Project target, matching concrete overload
+0x2c61650	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Project target
+0x2c61660	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	GreatWorkObject target, matching concrete overload with a supplied index
+0x2c61680	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	GreatWorkObject target, matching concrete overload
+0x2c61690	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	GreatWorkObject target
+0x2c616a0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	GreatPersonClass target, matching concrete overload with a supplied index
+0x2c616c0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	GreatPersonClass target, matching concrete overload
+0x2c616d0	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	GreatPersonClass target
+0x2c616e0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	MinorCivBonus target, matching concrete overload with a supplied index
+0x2c61700	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	MinorCivBonus target, matching concrete overload
+0x2c61710	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	MinorCivBonus target
+0x2c61720	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Governor target, matching concrete overload with a supplied index
+0x2c61740	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Governor target, matching concrete overload
+0x2c61750	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Governor target
+0x2c61760	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Yield target, matching concrete overload with a supplied index
+0x2c61780	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Yield target, matching concrete overload
+0x2c61790	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Yield target
+0x2c617a0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Building target, matching concrete overload with a supplied index
+0x2c617c0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Building target, matching concrete overload
+0x2c617d0	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Building target
+0x2c617e0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Feature target, matching concrete overload with a supplied index
+0x2c61800	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Feature target, matching concrete overload
+0x2c61810	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Feature target
+0x2c61820	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	UnitOperation target, matching concrete overload with a supplied index
+0x2c61840	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	UnitOperation target, matching concrete overload
+0x2c61850	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	UnitOperation target

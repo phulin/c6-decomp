@@ -167,29 +167,354 @@ Int Rules::GetMaxVoteswithFavor(Int favor) const {
     return static_cast<Int>((std::sqrt(4.0f * favor / cost + 1.0f) + 1.0f) * 0.5f);
 }
 
+namespace {
+std::span<const TargetDefinition> catalog(const Manager& manager, TargetKind kind) {
+    const auto it = manager.target_definitions.find(kind);
+    if (it == manager.target_definitions.end()) return {};
+    return it->second;
+}
+
+// DefinitionCollectionWithTypeIndex::Find accepts a collection index first,
+// then searches by hash. At (used to export options) accepts only indices.
+std::optional<Int> target_index(std::span<const TargetDefinition> rows, Hash value) {
+    if (value < rows.size()) return static_cast<Int>(value);
+    const auto it = std::ranges::find(rows, value, &TargetDefinition::hash);
+    if (it == rows.end()) return std::nullopt;
+    return static_cast<Int>(it - rows.begin());
+}
+} // namespace
+
+// Each block lists the matching concrete methods in TargetKind declaration order.
 // Linux XP2 RVA 0x2c58550
-void PlayerTarget::FindResolutionOptions(const std::vector<Int>& alive) {
-    for (auto id : alive) {
-        possible.at(id) = alive;
-        chosen.at(id) = -1;
+// Linux XP2 RVA 0x2c58bc0
+// Linux XP2 RVA 0x2c592a0
+// Linux XP2 RVA 0x2c59970
+// Linux XP2 RVA 0x2c5a060
+// Linux XP2 RVA 0x2c5a750
+// Linux XP2 RVA 0x2c5ae40
+// Linux XP2 RVA 0x2c5b530
+// Linux XP2 RVA 0x2c5bc20
+// Linux XP2 RVA 0x2c5c310
+// Linux XP2 RVA 0x2c5ca00
+// Linux XP2 RVA 0x2c5d0f0
+// Linux XP2 RVA 0x2c5d7e0
+// Linux XP2 RVA 0x2c5ded0
+// Linux XP2 RVA 0x2c5e5c0
+// Linux XP2 RVA 0x2c5ecb0
+void ResolutionTarget::FindResolutionOptions(const Manager& manager) {
+    const auto& alive = manager.alive_majors;
+    for (Int id : alive) {
+        auto& options = possible.at(id);
+        options.clear();
+        if (kind == TargetKind::player) options = alive;
+        else if (kind == TargetKind::religion) options = manager.religions;
+        else {
+            const auto rows = catalog(manager, kind);
+            for (std::size_t i = 0; i < rows.size(); ++i) options.push_back(static_cast<Int>(i));
+        }
+        chosen[id] = -1;
     }
 }
 
+// Linux XP2 RVA 0x2c61370
+// Linux XP2 RVA 0x2c614c0
+// Linux XP2 RVA 0x2c61500
+// Linux XP2 RVA 0x2c61540
+// Linux XP2 RVA 0x2c61580
+// Linux XP2 RVA 0x2c615c0
+// Linux XP2 RVA 0x2c61600
+// Linux XP2 RVA 0x2c61640
+// Linux XP2 RVA 0x2c61680
+// Linux XP2 RVA 0x2c616c0
+// Linux XP2 RVA 0x2c61700
+// Linux XP2 RVA 0x2c61740
+// Linux XP2 RVA 0x2c61780
+// Linux XP2 RVA 0x2c617c0
+// Linux XP2 RVA 0x2c61800
+// Linux XP2 RVA 0x2c61840
+const std::vector<Int>& ResolutionTarget::GetPossibleResolutionTargetsFor(Int player) const {
+    return possible.at(player);
+}
+
+// Linux XP2 RVA 0x2c587f0
+// Linux XP2 RVA 0x2c58e70
+// Linux XP2 RVA 0x2c59580
+// Linux XP2 RVA 0x2c59c50
+// Linux XP2 RVA 0x2c5a340
+// Linux XP2 RVA 0x2c5aa30
+// Linux XP2 RVA 0x2c5b120
+// Linux XP2 RVA 0x2c5b810
+// Linux XP2 RVA 0x2c5bf00
+// Linux XP2 RVA 0x2c5c5f0
+// Linux XP2 RVA 0x2c5cce0
+// Linux XP2 RVA 0x2c5d3d0
+// Linux XP2 RVA 0x2c5dac0
+// Linux XP2 RVA 0x2c5e1b0
+// Linux XP2 RVA 0x2c5e8a0
+// Linux XP2 RVA 0x2c5ef90
+void ResolutionTarget::GetPossibleResolutionTargetHashesFor(
+        const Manager& manager, Int player, std::vector<Hash>& result) const {
+    result.clear();
+    const auto rows = catalog(manager, kind);
+    for (Hash index : possible.at(player)) {
+        if (kind == TargetKind::player) result.push_back(index);
+        else if (index < rows.size()) result.push_back(rows[index].hash);
+    }
+}
+
+// Linux XP2 RVA 0x2c58880
+// Linux XP2 RVA 0x2c58f10
+// Linux XP2 RVA 0x2c59620
+// Linux XP2 RVA 0x2c59cf0
+// Linux XP2 RVA 0x2c5a3e0
+// Linux XP2 RVA 0x2c5aad0
+// Linux XP2 RVA 0x2c5b1c0
+// Linux XP2 RVA 0x2c5b8b0
+// Linux XP2 RVA 0x2c5bfa0
+// Linux XP2 RVA 0x2c5c690
+// Linux XP2 RVA 0x2c5cd80
+// Linux XP2 RVA 0x2c5d470
+// Linux XP2 RVA 0x2c5db60
+// Linux XP2 RVA 0x2c5e250
+// Linux XP2 RVA 0x2c5e940
+// Linux XP2 RVA 0x2c5f030
+void ResolutionTarget::SetPossibleResolutionTargetsByHashFor(
+        const Manager& manager, Int player, std::span<const Hash> hashes) {
+    auto& options = possible.at(player);
+    options.clear();
+    const auto rows = catalog(manager, kind);
+    for (Hash hash : hashes) {
+        if (kind == TargetKind::player) options.push_back(static_cast<Int>(hash));
+        else if (auto index = target_index(rows, hash)) options.push_back(*index);
+    }
+}
+
+// Linux XP2 RVA 0x2c61080
+// Linux XP2 RVA 0x2c61490
+// Linux XP2 RVA 0x2c614e0
+// Linux XP2 RVA 0x2c61520
+// Linux XP2 RVA 0x2c61560
+// Linux XP2 RVA 0x2c615a0
+// Linux XP2 RVA 0x2c615e0
+// Linux XP2 RVA 0x2c61620
+// Linux XP2 RVA 0x2c61660
+// Linux XP2 RVA 0x2c616a0
+// Linux XP2 RVA 0x2c616e0
+// Linux XP2 RVA 0x2c61720
+// Linux XP2 RVA 0x2c61760
+// Linux XP2 RVA 0x2c617a0
+// Linux XP2 RVA 0x2c617e0
+// Linux XP2 RVA 0x2c61820
+void ResolutionTarget::SubmitTarget(Int player, Int index) {
+    chosen.at(player) = index;
+}
+
 // Linux XP2 RVA 0x2c587b0
-void PlayerTarget::SetPlayerChoiceToDefault(Int player) {
+// Linux XP2 RVA 0x2c58e30
+// Linux XP2 RVA 0x2c59540
+// Linux XP2 RVA 0x2c59c10
+// Linux XP2 RVA 0x2c5a300
+// Linux XP2 RVA 0x2c5a9f0
+// Linux XP2 RVA 0x2c5b0e0
+// Linux XP2 RVA 0x2c5b7d0
+// Linux XP2 RVA 0x2c5bec0
+// Linux XP2 RVA 0x2c5c5b0
+// Linux XP2 RVA 0x2c5cca0
+// Linux XP2 RVA 0x2c5d390
+// Linux XP2 RVA 0x2c5da80
+// Linux XP2 RVA 0x2c5e170
+// Linux XP2 RVA 0x2c5e860
+// Linux XP2 RVA 0x2c5ef50
+void ResolutionTarget::SetPlayerChoiceToDefault(Int player) {
     chosen.at(player) = possible.at(player).at(0);
 }
 
 // Linux XP2 RVA 0x2c587a0
-void PlayerTarget::SetFinalTarget(Hash index) {
+// Linux XP2 RVA 0x2c58e20
+// Linux XP2 RVA 0x2c59530
+// Linux XP2 RVA 0x2c59c00
+// Linux XP2 RVA 0x2c5a2f0
+// Linux XP2 RVA 0x2c5a9e0
+// Linux XP2 RVA 0x2c5b0d0
+// Linux XP2 RVA 0x2c5b7c0
+// Linux XP2 RVA 0x2c5beb0
+// Linux XP2 RVA 0x2c5c5a0
+// Linux XP2 RVA 0x2c5cc90
+// Linux XP2 RVA 0x2c5d380
+// Linux XP2 RVA 0x2c5da70
+// Linux XP2 RVA 0x2c5e160
+// Linux XP2 RVA 0x2c5e850
+// Linux XP2 RVA 0x2c5ef40
+void ResolutionTarget::SetFinalTarget(Hash index) {
     final_target = static_cast<Int>(index);
 }
 
-// Partial. Only player targets are constructed.
-// Linux XP2 RVA 0x2c565d0
-Resolution::Resolution(Int id) : type(id) {
+// Linux XP2 RVA 0x2c61470
+// Linux XP2 RVA 0x2c614d0
+// Linux XP2 RVA 0x2c61510
+// Linux XP2 RVA 0x2c61550
+// Linux XP2 RVA 0x2c61590
+// Linux XP2 RVA 0x2c615d0
+// Linux XP2 RVA 0x2c61610
+// Linux XP2 RVA 0x2c61650
+// Linux XP2 RVA 0x2c61690
+// Linux XP2 RVA 0x2c616d0
+// Linux XP2 RVA 0x2c61710
+// Linux XP2 RVA 0x2c61750
+// Linux XP2 RVA 0x2c61790
+// Linux XP2 RVA 0x2c617d0
+// Linux XP2 RVA 0x2c61810
+// Linux XP2 RVA 0x2c61850
+Hash ResolutionTarget::GetFinalTargetIndex() const {
+    return static_cast<Hash>(final_target);
+}
+
+// Linux XP2 RVA 0x2c58a00
+// Linux XP2 RVA 0x2c590c0
+// Linux XP2 RVA 0x2c59790
+// Linux XP2 RVA 0x2c59e60
+// Linux XP2 RVA 0x2c5a550
+// Linux XP2 RVA 0x2c5ac40
+// Linux XP2 RVA 0x2c5b330
+// Linux XP2 RVA 0x2c5ba20
+// Linux XP2 RVA 0x2c5c110
+// Linux XP2 RVA 0x2c5c800
+// Linux XP2 RVA 0x2c5cef0
+// Linux XP2 RVA 0x2c5d5e0
+// Linux XP2 RVA 0x2c5dcd0
+// Linux XP2 RVA 0x2c5e3c0
+// Linux XP2 RVA 0x2c5eab0
+// Linux XP2 RVA 0x2c5f1a0
+Hash ResolutionTarget::GetChosenTargetIndices(const Manager& manager, Slots& result) const {
+    result = chosen;
+    return kind == TargetKind::player ? 64 : static_cast<Hash>(catalog(manager, kind).size());
+}
+
+// Linux XP2 RVA 0x2c58480
+// Linux XP2 RVA 0x2c58b20
+// Linux XP2 RVA 0x2c591f0
+// Linux XP2 RVA 0x2c598c0
+// Linux XP2 RVA 0x2c59fb0
+// Linux XP2 RVA 0x2c5a6a0
+// Linux XP2 RVA 0x2c5ad90
+// Linux XP2 RVA 0x2c5b480
+// Linux XP2 RVA 0x2c5bb70
+// Linux XP2 RVA 0x2c5c260
+// Linux XP2 RVA 0x2c5c950
+// Linux XP2 RVA 0x2c5d040
+// Linux XP2 RVA 0x2c5d730
+// Linux XP2 RVA 0x2c5de20
+// Linux XP2 RVA 0x2c5e510
+// Linux XP2 RVA 0x2c5ec00
+const char* ResolutionTarget::GetResolutionTypeString() const {
+    switch (kind) {
+        case TargetKind::player: return "PlayerType";
+        case TargetKind::religion: return "ReligionType";
+        case TargetKind::resource: return "ResourceType";
+        case TargetKind::promotion_class: return "UnitPromotionClass";
+        case TargetKind::district: return "DistrictType";
+        case TargetKind::policy: return "PolicyType";
+        case TargetKind::government: return "GovernmentType";
+        case TargetKind::project: return "ProjectType";
+        case TargetKind::great_work_object: return "GreatWorkObjectType";
+        case TargetKind::great_person_class: return "GreatPersonClassType";
+        case TargetKind::minor_civ_bonus: return "MinorCivBonusType";
+        case TargetKind::governor: return "GovernorType";
+        case TargetKind::yield: return "YieldType";
+        case TargetKind::building: return "BuildingType";
+        case TargetKind::feature: return "FeatureType";
+        case TargetKind::unit_operation: return "OperationType";
+        default: return nullptr;
+    }
+}
+
+// Linux XP2 RVA 0x2c58490
+// Linux XP2 RVA 0x2c58b30
+// Linux XP2 RVA 0x2c59200
+// Linux XP2 RVA 0x2c598d0
+// Linux XP2 RVA 0x2c59fc0
+// Linux XP2 RVA 0x2c5a6b0
+// Linux XP2 RVA 0x2c5ada0
+// Linux XP2 RVA 0x2c5b490
+// Linux XP2 RVA 0x2c5bb80
+// Linux XP2 RVA 0x2c5c270
+// Linux XP2 RVA 0x2c5c960
+// Linux XP2 RVA 0x2c5d050
+// Linux XP2 RVA 0x2c5d740
+// Linux XP2 RVA 0x2c5de30
+// Linux XP2 RVA 0x2c5e520
+// Linux XP2 RVA 0x2c5ec10
+std::string ResolutionTarget::GetTargetTypeString(const Manager& manager) const {
+    if (kind == TargetKind::player) return std::to_string(final_target);
+    const auto rows = catalog(manager, kind);
+    if (auto index = target_index(rows, final_target)) return rows[*index].type;
+    return {};
+}
+
+// Linux XP2 RVA 0x2c55c90
+void Resolution::InitializeTarget(TargetKind kind) {
+    if (kind == TargetKind::unspecified) {
+        if (type == -1) return;
+        kind = definition_kind;
+    }
+    switch (kind) {
+        case TargetKind::player:
+        case TargetKind::religion:
+        case TargetKind::resource:
+        case TargetKind::promotion_class:
+        case TargetKind::district:
+        case TargetKind::policy:
+        case TargetKind::government:
+        case TargetKind::project:
+        case TargetKind::great_work_object:
+        case TargetKind::great_person_class:
+        case TargetKind::minor_civ_bonus:
+        case TargetKind::governor:
+        case TargetKind::yield:
+        case TargetKind::building:
+        case TargetKind::feature:
+        case TargetKind::unit_operation:
+            target = std::make_shared<ResolutionTarget>(kind);
+            break;
+        default: break; // Unrecognized hashes leave the previous shared target intact.
+    }
+}
+
+// Linux XP2 RVA 0x2c56520
+Resolution::Resolution() : type(-1) {
     options.fill(-1);
-    if (id != -1) target = std::make_shared<PlayerTarget>();
+}
+
+// Linux XP2 RVA 0x2c565d0
+Resolution::Resolution(Int id, TargetKind kind) : type(id) {
+    options.fill(-1);
+    if (type != -1) definition_kind = kind;
+    InitializeTarget(definition_kind);
+}
+
+// Linux XP2 RVA 0x204bb50
+Int Resolution::GetResolutionType() const {
+    return type;
+}
+
+// Linux XP2 RVA 0x280cdf0
+Int Resolution::GetWinningPlayer() const {
+    return winner;
+}
+
+// Linux XP2 RVA 0x2907860
+const char* Resolution::GetResolutionTypeString() const {
+    return target ? target->GetResolutionTypeString() : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4f950
+std::string Resolution::GetTargetTypeString(const Manager& manager) const {
+    return target ? target->GetTargetTypeString(manager) : std::string{};
+}
+
+// Linux XP2 RVA 0x2c58350
+bool Resolution::IsBiddingAllowed(Hash segment) const {
+    return segment == Congress::special;
 }
 
 // Linux XP2 RVA 0x2c566d0
@@ -238,19 +563,150 @@ Int Resolution::GetSelectedOption(Int player) const {
 
 // Linux XP2 RVA 0x2c583c0
 bool Resolution::DidPlayerChooseWinningTarget(Int player) const {
-    return in_range(player) && target && target->chosen[player] == target->final_target;
+    return in_range(player) && target &&
+           static_cast<Hash>(target->chosen[player]) == target->GetFinalTargetIndex();
 }
 
-// Partial. Only the player-target implementation is available.
+namespace {
+bool map_luxury(const StockValidation& rules, Hash hash) {
+    const auto it = rules.resources.find(hash);
+    if (it == rules.resources.end()) return false;
+    const auto& r = it->second;
+    return r.luxury && (r.frequency > 0 || r.sea_frequency > 0) && r.map_count > 0;
+}
+
+bool named(std::string_view type, std::initializer_list<std::string_view> names) {
+    return std::ranges::find(names, type) != names.end();
+}
+} // namespace
+
+// Gameplay filters from the stock expansion's worldcongress.lua. These are
+// script handlers, separate from the native CallProcessor boundaries below.
+std::vector<Hash> StockValidation::CanUseResolutions(const Manager& manager,
+                                                     std::span<const Hash> input) const {
+    std::vector<Hash> result;
+    for (Hash hash : input) {
+        const auto* def = find_definition(manager.definitions, static_cast<Int>(hash));
+        if (def && def->type == "WC_RES_WORLD_RELIGION" && manager.religions.empty()) continue;
+        if (def && def->type == "WC_RES_DIPLOVICTORY" && !diplomatic_victory) continue;
+        if (def && def->type == "WC_RES_LUXURY" &&
+            std::ranges::none_of(catalog(manager, TargetKind::resource),
+                [&](const auto& row) { return map_luxury(*this, row.hash); })) continue;
+        result.push_back(hash);
+    }
+    return result;
+}
+
+std::optional<std::vector<Hash>> StockValidation::Validate(
+        const Manager& manager, const ResolutionDefinition& d, Int player,
+        const std::vector<Hash>& input) const {
+    const auto& name = d.validator;
+    std::vector<Hash> result;
+    if (named(name, {"WC_Validate_BorderControl", "WC_Validate_MigrationTreaty",
+                     "WC_Validate_ArmsControlTreaty", "WC_Validate_TradeTreaty",
+                     "WC_Validate_DiploVictory"})) {
+        const auto& met = manager.players.at(player).met;
+        for (Int id : manager.alive_majors)
+            if (met.contains(id) || id == player) result.push_back(static_cast<Hash>(id));
+        return result;
+    }
+    if (name == "WC_Validate_GreatWorkObjects") return input;
+    if (name == "WC_Validate_PolicyTreaty") {
+        if (unlocked && obsolete)
+            for (const auto& row : catalog(manager, TargetKind::policy))
+                if (unlocked(player, row.hash) && !obsolete(player, row.hash)) result.push_back(row.hash);
+        return result;
+    }
+    if (name == "WC_Validate_Patronage") {
+        if (!available_class) return input;
+        Int index = 0;
+        for (const auto& row : catalog(manager, TargetKind::great_person_class))
+            if (available_class(index++)) result.push_back(row.hash);
+        return result;
+    }
+
+    // These lists are cached for the script lifetime, even when initially empty.
+    if (!cache.contains(name)) {
+        auto select = [&](TargetKind kind, auto matches) {
+            for (const auto& row : catalog(manager, kind))
+                if (matches(row)) result.push_back(row.hash);
+        };
+        if (name == "WC_Validate_LuxuryBan") {
+            select(TargetKind::resource, [&](const auto& r) { return map_luxury(*this, r.hash); });
+        } else if (name == "WC_Validate_PowerResourceBan") {
+            for (Hash hash : consumption_resources) {
+                auto it = resources.find(hash);
+                if (it != resources.end() && it->second.power_provided != 0) result.push_back(hash);
+            }
+        } else if (name == "WC_Validate_YieldBan") {
+            select(TargetKind::yield, [](const auto& r) {
+                return named(r.type, {"YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_FAITH"});
+            });
+        } else if (name == "WC_Validate_PowerBuilding") {
+            select(TargetKind::building, [](const auto& r) {
+                return named(r.type, {"BUILDING_COAL_POWER_PLANT", "BUILDING_FOSSIL_FUEL_POWER_PLANT",
+                                      "BUILDING_POWER_PLANT"});
+            });
+        } else if (name == "WC_ValidateGovernanceDoctrine") {
+            select(TargetKind::governor, [&](const auto& r) { return !trait_governors.contains(r.hash); });
+        } else if (name == "WC_Validate_WorldIdeology") {
+            select(TargetKind::government, [&](const auto& r) { return wildcard_governments.contains(r.hash); });
+        } else if (name == "WC_Validate_UrbanDevelopment") {
+            select(TargetKind::district, [](const auto& r) {
+                return named(r.type, {"DISTRICT_CITY_CENTER", "DISTRICT_HOLY_SITE", "DISTRICT_CAMPUS",
+                    "DISTRICT_ENCAMPMENT", "DISTRICT_HARBOR", "DISTRICT_AERODROME",
+                    "DISTRICT_COMMERCIAL_HUB", "DISTRICT_ENTERTAINMENT_COMPLEX", "DISTRICT_THEATER",
+                    "DISTRICT_INDUSTRIAL_ZONE", "DISTRICT_GOVERNMENT", "DISTRICT_WATER_ENTERTAINMENT_COMPLEX",
+                    "DISTRICT_DIPLOMATIC_QUARTER", "DISTRICT_PRESERVE"});
+            });
+        } else if (name == "WC_Validate_PublicWorks") {
+            select(TargetKind::project, [&](const auto& r) {
+                return space_projects.contains(r.hash) || wmd_projects.contains(r.hash);
+            });
+        } else if (name == "WC_Validate_DeforestationFeature") {
+            select(TargetKind::feature, [](const auto& r) {
+                return named(r.type, {"FEATURE_MARSH", "FEATURE_FOREST", "FEATURE_JUNGLE"});
+            });
+        } else if (name == "WC_Validate_ESPIONAGE_PACT") {
+            select(TargetKind::unit_operation, [&](const auto& r) {
+                auto it = offensive_spy_probabilities.find(r.hash);
+                return it != offensive_spy_probabilities.end() && it->second > 0;
+            });
+        } else if (name == "WC_Validate_MILITARY_ADVISORY") {
+            select(TargetKind::promotion_class, [](const auto& r) {
+                return named(r.type, {"PROMOTION_CLASS_RECON", "PROMOTION_CLASS_MELEE",
+                    "PROMOTION_CLASS_RANGED", "PROMOTION_CLASS_ANTI_CAVALRY", "PROMOTION_CLASS_LIGHT_CAVALRY",
+                    "PROMOTION_CLASS_HEAVY_CAVALRY", "PROMOTION_CLASS_SIEGE"});
+            });
+        } else return std::nullopt;
+        cache.emplace(name, std::move(result));
+    }
+    result = cache.at(name);
+    if (name == "WC_Validate_UrbanDevelopment") {
+        auto future = [&](const auto& eras, Hash hash) {
+            auto it = eras.find(hash);
+            return it != eras.end() && it->second > manager.chronology;
+        };
+        std::erase_if(result, [&](Hash hash) {
+            return future(district_civic_era, hash) || future(district_tech_era, hash);
+        });
+    }
+    return result;
+}
+
 // Linux XP2 RVA 0x2c56970
 void Resolution::FindResolutionOptions(const Manager& manager, const ResolutionDefinition& d) {
-    if (!d.player_target) throw std::logic_error("unsupported resolution target kind");
-    if (target) target->FindResolutionOptions(manager.alive_majors);
-    if (!d.check_targets) return;
-    if (!target || !manager.validate_targets) throw std::logic_error("missing resolution validator");
-    for (auto player : manager.alive_majors) {
-        auto& choices = target->possible.at(player);
-        if (auto result = manager.validate_targets(type, player, choices)) choices = std::move(*result);
+    if (target) target->FindResolutionOptions(manager);
+    if (d.validator.empty()) return;
+    for (Int player : manager.alive_majors) {
+        if (!target) throw std::logic_error("missing resolution target for validation");
+        std::vector<Hash> choices;
+        target->GetPossibleResolutionTargetHashesFor(manager, player, choices);
+        std::optional<std::vector<Hash>> result;
+        if (manager.validate_targets) result = manager.validate_targets(d, player, choices);
+        else if (manager.stock_validation)
+            result = manager.stock_validation->Validate(manager, d, player, choices);
+        if (result) target->SetPossibleResolutionTargetsByHashFor(manager, player, *result);
     }
 }
 
@@ -258,17 +714,20 @@ namespace {
 struct Option {
     Int total = 0, maximum = 0;
     std::vector<Int> voters;
-    Slots per_target{};
+    std::vector<Int> per_target;
+
+    explicit Option(Hash count) : per_target(count) {}
 
     Int winning_target(const Resolution& r, const Manager& m, const std::vector<Int>& supporters) {
         maximum = *std::max_element(per_target.begin(), per_target.end());
         if (!maximum) return -1;
         std::vector<Int> tied;
-        for (Int i = 0; i < 64; ++i) if (per_target[i] == maximum) tied.push_back(i);
+        for (std::size_t i = 0; i < per_target.size(); ++i)
+            if (per_target[i] == maximum) tied.push_back(static_cast<Int>(i));
         if (tied.size() == 1) return tied.front();
 
-        Slots spent{}, balance{};
-        std::array<float, 64> fraction{};
+        std::vector<Int> spent(per_target.size()), balance(per_target.size());
+        std::vector<float> fraction(per_target.size());
         for (auto t : tied) {
             for (auto id : supporters) {
                 if (r.target->chosen[id] != t) continue;
@@ -300,6 +759,7 @@ struct Option {
 
 // Linux XP2 RVA 0x2c56d90
 Int Resolution::CalculateWinningPlayer(const Manager& manager) {
+    winner = -1;
     if (!target) throw std::logic_error("missing resolution target");
     for (auto id : manager.alive_majors) {
         if (votes.at(id) != 0) continue;
@@ -307,13 +767,16 @@ Int Resolution::CalculateWinningPlayer(const Manager& manager) {
         options[id] = 1;
         target->SetPlayerChoiceToDefault(id);
     }
-    Option first, second;
+    Slots indices;
+    const Hash targets = target->GetChosenTargetIndices(manager, indices);
+    if (!targets) throw std::logic_error("empty resolution target collection");
+    Option first(targets), second(targets);
     for (Int i = 0; i < 64; ++i) {
         if (options[i] != 1 && options[i] != 2) continue;
         auto& side = options[i] == 1 ? first : second;
         side.voters.push_back(i);
         side.total = add(side.total, votes[i]);
-        auto& count = side.per_target.at(target->chosen[i]);
+        auto& count = side.per_target.at(indices[i]);
         count = add(count, votes[i]);
     }
     const auto a = first.winning_target(*this, manager, first.voters);
@@ -383,6 +846,62 @@ Int Manager::GetTurnsUntilNextNormalSession(const Congress& world) const {
 // Linux XP2 RVA 0x2c4e240
 bool Manager::IsInSession() const {
     return segment == Congress::regular || segment == Congress::special;
+}
+
+// Linux XP2 RVA 0x280cf60
+Int Manager::GetLastCongressTurn() const {
+    return last_regular;
+}
+
+// Linux XP2 RVA 0x2c4df90
+const Resolution* Manager::FindResolution(Int type) const {
+    const auto* def = find_definition(definitions, type);
+    const Int id = def ? def->id : -1;
+    for (const auto& r : resolutions) if (r.GetResolutionType() == id) return &r;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c4e260
+const Resolution* Manager::FindOldResolution(Int type) const {
+    const auto* def = find_definition(definitions, type);
+    if (!def || def->id == -1) return nullptr;
+    const auto it = history.find(def->id);
+    return it == history.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2c4e000
+const char* Manager::GetResolutionTypeString(Int type) const {
+    const auto* def = find_definition(definitions, type);
+    return def ? Resolution(def->id, def->kind).GetResolutionTypeString() : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4dec0
+bool Manager::GetActiveDiscussions(std::vector<const Discussion*>& result) const {
+    result.clear();
+    if (IsInSession() || segment == Congress::resolution) return false;
+    for (const auto& d : discussions) {
+        const auto* emergency = DiscussionToEmergency(d);
+        if (emergency && emergency->IsActive()) result.push_back(&d);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4e0e0
+void Manager::GetItemsFromLastSession(std::vector<const Discussion*>& items,
+                                      std::vector<Int>& types) const {
+    items.clear();
+    types.clear();
+    if (last_regular == last_special) return;
+    const auto turn = std::max(last_regular, last_special);
+    if (turn == -1) return;
+    if (turn == last_regular)
+        for (const auto& r : resolutions) types.push_back(r.GetResolutionType());
+    for (const auto& d : discussions) if (d.applied_turn >= turn) items.push_back(&d);
+}
+
+// Linux XP2 RVA 0x2c4e360
+bool Discussion::IsNew(Int turn) const {
+    return applied_turn == sub(turn, 1);
 }
 
 // Linux XP2 RVA 0x2c4d370
@@ -512,7 +1031,6 @@ void Manager::FindResolutionOptions() {
     }
 }
 
-// Partial. Regular sessions reject non-player resolution targets.
 // Linux XP2 RVA 0x2c4b460
 void Manager::OnNewPhaseStarted(Int previous, Random& gameplay) {
     if (!has_player_manager) return;
@@ -534,10 +1052,18 @@ void Manager::OnNewPhaseStarted(Int previous, Random& gameplay) {
         }
         // The engine starts with all bits set. Only a successful processor call
         // replaces that mask with the returned hashes, even for an empty result.
-        const auto allowed = validate_resolutions ? validate_resolutions(candidates) : std::nullopt;
+        std::optional<std::vector<Hash>> allowed;
+        if (validate_resolutions) allowed = validate_resolutions(candidates);
+        else if (stock_validation) allowed = stock_validation->CanUseResolutions(*this, candidates);
+        std::set<Int> admitted;
+        if (allowed) {
+            for (Hash key : *allowed)
+                if (const auto* d = find_definition(definitions, static_cast<Int>(key)))
+                    admitted.insert(d->id);
+        }
         std::vector<Int> pool, injections;
         for (const auto& d : definitions) {
-            if (allowed && std::ranges::find(*allowed, d.hash) == allowed->end()) continue;
+            if (allowed && !admitted.contains(d.id)) continue;
             (d.injection ? injections : pool).push_back(d.id);
         }
         const auto count = std::min<std::size_t>(2, pool.size());
@@ -546,8 +1072,8 @@ void Manager::OnNewPhaseStarted(Int previous, Random& gameplay) {
         for (std::size_t i = 0; i < draws; ++i) drawn.push_back(RemoveAtRandom(pool, gameplay));
         auto append = [&](Int type) {
             const auto* d = find_definition(definitions, type);
-            if (!d || !d->player_target) throw std::logic_error("unsupported resolution target kind");
-            resolutions.emplace_back(type).Reset(false);
+            if (!d) throw std::logic_error("missing resolution definition");
+            resolutions.emplace_back(type, d->kind).Reset(false);
         };
         for (std::size_t i = 0; i < draws && resolutions.size() < count; ++i) {
             if (i == 0 && draws > count && prior.contains(drawn[i])) continue;
@@ -657,15 +1183,21 @@ void Manager::RefundVotes(const Resolution& r) {
     }
 }
 
+// Linux XP2 RVA 0x2c4ad50
+void Manager::RemoveEffects() {
+    emit(*this, Signal::remove_effects);
+    if (destroy_congress_object) destroy_congress_object();
+}
+
 // Linux XP2 RVA 0x2c4c750
 void Manager::ApplyResolution(const Resolution& r) {
     const auto* def = find_definition(definitions, r.type);
-    if (!def || !def->player_target || !r.target)
-        throw std::logic_error("missing resolution effect target");
-    const Int target = r.target->final_target;
+    if (!def) throw std::logic_error("missing resolution definition");
+    const auto* key = r.GetResolutionTypeString();
+    const auto value = r.GetTargetTypeString(*this);
     for (const auto& effect : def->effects) {
         if (r.GetSelectedOption() == effect.option && attach_modifier)
-            attach_modifier(effect.modifier, target, true);
+            attach_modifier(effect.modifier, key, value, true);
     }
 }
 
@@ -673,7 +1205,7 @@ void Manager::ApplyResolution(const Resolution& r) {
 void Manager::OnPhaseEnded() {
     if (!IsInSession()) return;
     if (segment == Congress::regular) {
-        emit(*this, Signal::remove_effects);
+        RemoveEffects();
         for (auto& r : resolutions) r.CalculateWinningPlayer(*this);
         for (auto& r : resolutions) {
             emit(*this, Signal::resolved, r.type);

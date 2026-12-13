@@ -13,6 +13,7 @@
 #include <set>
 #include <span>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <vector>
 
@@ -84,33 +85,91 @@ struct Player {
 
 struct ResolutionEffect { Int option; std::string modifier; };
 
+// Definition target-kind hashes used by InitializeTarget.
+enum class TargetKind : Hash {
+    player = 0x971e421c, religion = 0x2999974a, resource = 0x855d97a5,
+    promotion_class = 0x3fb57bdb, district = 0x080d3734, policy = 0xff7a3d6f,
+    government = 0x5f149060, project = 0xef09d10b, great_work_object = 0x9ecbb9d8,
+    great_person_class = 0xa0ac91ec, minor_civ_bonus = 0x12739664, governor = 0xa886d6d0,
+    yield = 0xb1ee7844, building = 0xd8a30267, feature = 0xdf6d7483,
+    unit_operation = 0x9bccf485, unspecified = 0xffffffff
+};
+
+struct TargetDefinition {
+    Hash hash;
+    std::string type;
+};
+
 struct ResolutionDefinition {
     Int id;
     Hash hash;
     bool injection = false;
     std::optional<Int> earliest{}, latest{}; // Resolved chronology indices.
-    bool check_targets = false;
-    bool player_target = true;
+    std::string validator{};
+    TargetKind kind = TargetKind::player;
     std::vector<ResolutionEffect> effects{};
+    std::string type{};
 };
 
-// Target methods here cover ResolutionPlayerTarget. Other kinds need a host implementation.
-struct PlayerTarget {
-    std::array<std::vector<Int>, 64> possible;
+// All 16 native implementations have the same per-player storage. The kind
+// selects the collection and the modifier argument used by the virtual methods.
+struct ResolutionTarget {
+    TargetKind kind;
+    std::array<std::vector<Int>, 64> possible{};
     Slots chosen{};
-    Int final_target = -1;
+    Int final_target = 0;
 
-    void FindResolutionOptions(const std::vector<Int>& alive);
+    void FindResolutionOptions(const Manager&);
+    [[nodiscard]] const std::vector<Int>& GetPossibleResolutionTargetsFor(Int player) const;
+    void GetPossibleResolutionTargetHashesFor(const Manager&, Int player, std::vector<Hash>&) const;
+    void SetPossibleResolutionTargetsByHashFor(const Manager&, Int player, std::span<const Hash>);
+    void SubmitTarget(Int player, Int index);
     void SetPlayerChoiceToDefault(Int player);
     void SetFinalTarget(Hash index);
+    [[nodiscard]] Hash GetFinalTargetIndex() const;
+    [[nodiscard]] Hash GetChosenTargetIndices(const Manager&, Slots&) const;
+    [[nodiscard]] const char* GetResolutionTypeString() const;
+    [[nodiscard]] std::string GetTargetTypeString(const Manager&) const;
+};
+
+// Inputs to the optional stock expansion script processors. Hash sets represent
+// matching database rows. Dynamic availability and policy checks run per voter.
+struct StockValidation {
+    bool diplomatic_victory = false;
+    struct Resource {
+        bool luxury;
+        Int frequency, sea_frequency, map_count;
+        Int power_provided = 0;
+    };
+    std::map<Hash, Resource> resources;
+    std::vector<Hash> consumption_resources;
+    std::set<Hash> trait_governors, wildcard_governments, space_projects, wmd_projects;
+    std::map<Hash, Int> district_civic_era, district_tech_era;
+    std::map<Hash, Int> offensive_spy_probabilities;
+    std::function<bool(Int player, Hash policy)> unlocked, obsolete;
+    std::function<bool(Int index)> available_class;
+
+    [[nodiscard]] std::vector<Hash> CanUseResolutions(const Manager&, std::span<const Hash>) const;
+    [[nodiscard]] std::optional<std::vector<Hash>> Validate(
+        const Manager&, const ResolutionDefinition&, Int player, const std::vector<Hash>&) const;
+private:
+    mutable std::map<std::string, std::vector<Hash>> cache;
 };
 
 struct Resolution {
     Int type, winner = -1;
     Slots options{}, votes{};
-    std::shared_ptr<PlayerTarget> target;
+    std::shared_ptr<ResolutionTarget> target;
+    TargetKind definition_kind = TargetKind::unspecified;
 
-    explicit Resolution(Int type = -1);
+    Resolution();
+    explicit Resolution(Int type, TargetKind = TargetKind::player);
+    void InitializeTarget(TargetKind kind = TargetKind::unspecified);
+    [[nodiscard]] Int GetResolutionType() const;
+    [[nodiscard]] Int GetWinningPlayer() const;
+    [[nodiscard]] const char* GetResolutionTypeString() const;
+    [[nodiscard]] std::string GetTargetTypeString(const Manager&) const;
+    [[nodiscard]] bool IsBiddingAllowed(Hash segment) const;
     void Copy(const Resolution&);
     void Reset(bool inactive);
     [[nodiscard]] bool IsVotingAllowed(Hash segment) const;
@@ -131,6 +190,7 @@ struct Discussion {
     Slots votes{};
 
     [[nodiscard]] bool IsVotingAllowed(Hash segment) const;
+    [[nodiscard]] bool IsNew(Int turn) const;
     [[nodiscard]] bool HasPlayerInteractedWith(Int player, Hash segment) const;
     [[nodiscard]] Int GetPlayerVotes(Int player) const;
     bool SetPlayerVotes(Int player, Int amount);
@@ -204,6 +264,9 @@ struct Manager {
     Hash segment = 0;
     Int current_turn = 0, chronology = 0, last_regular = -1, last_special = -1;
     std::vector<ResolutionDefinition> definitions;
+    // Dense collection indices are positions in each ordered definition vector.
+    std::map<TargetKind, std::vector<TargetDefinition>> target_definitions;
+    std::vector<Int> religions; // Live religion indices, in founding order.
     std::vector<Resolution> resolutions;
     std::map<Int, Resolution> history;
     std::vector<DiscussionDefinition> discussion_definitions;
@@ -211,15 +274,18 @@ struct Manager {
     EmergencyStore emergencies{};
     emergency::Manager* emergency_manager = nullptr; // Borrowed while the manager is attached.
 
+    std::optional<StockValidation> stock_validation{};
     // nullopt models a failed processor call. A successful empty result removes every entry.
     std::function<std::optional<std::vector<Hash>>(const std::vector<Hash>&)> validate_resolutions;
-    std::function<std::optional<std::vector<Int>>(Int resolution, Int player,
-                                                 const std::vector<Int>&)> validate_targets;
+    std::function<std::optional<std::vector<Hash>>(const ResolutionDefinition&, Int player,
+                                                  const std::vector<Hash>&)> validate_targets;
     std::function<void(Signal, Int)> signal;
     std::function<void(Int target, Int type)> prepare_emergency;
     std::function<void(Int player, Int target, Int type)> reject_emergency;
     std::function<void(Player&, Int)> change_victory_points;
-    std::function<void(const std::string& modifier, Int player_target, bool)> attach_modifier;
+    std::function<void(const std::string& modifier, const char* key, const std::string& value,
+                       bool)> attach_modifier;
+    std::function<void()> destroy_congress_object;
 
     [[nodiscard]] Int CalculateSuzerainFavor(Int player) const;
     [[nodiscard]] Int CalculateGrievancesFavor(Int player) const;
@@ -228,12 +294,19 @@ struct Manager {
     void StoreFavorEnteringCongress();
     [[nodiscard]] bool GetWorldCongressHasDiscussions() const;
     [[nodiscard]] bool CanCallSpecialSession(const world::Congress&) const;
+    [[nodiscard]] Int GetLastCongressTurn() const;
     [[nodiscard]] Int GetTurnsUntilNextNormalSession(const world::Congress&) const;
     [[nodiscard]] bool IsInSession() const;
     void OnNewPhaseStarted(Int previous, Random& gameplay);
     void OnPhaseEnded();
     void FindDiscussionInjections(Random&);
     void FindResolutionOptions();
+    [[nodiscard]] const Resolution* FindResolution(Int type) const;
+    [[nodiscard]] const Resolution* FindOldResolution(Int type) const;
+    [[nodiscard]] const char* GetResolutionTypeString(Int type) const;
+    bool GetActiveDiscussions(std::vector<const Discussion*>& result) const;
+    void GetItemsFromLastSession(std::vector<const Discussion*>&, std::vector<Int>&) const;
+    void RemoveEffects();
 
     bool GetResolutionsToVoteOn(std::vector<Int>& result, Int player) const;
     bool GetResolutionsToDecideOn(std::vector<Int>& result, Int player) const;

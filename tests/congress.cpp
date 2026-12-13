@@ -156,19 +156,21 @@ void test_resolution() {
     check(copy.GetTotalVotes() == 5 && copy.target == r.target, "independent votes, shared target");
 
     auto& t = *r.target;
-    t.FindResolutionOptions({2,0});
+    m.alive_majors = {2,0};
+    t.FindResolutionOptions(m);
+    m.alive_majors = {0,1,2};
     t.SetPlayerChoiceToDefault(0);
     t.SetFinalTarget(2);
     check(t.possible[0] == std::vector<Int>{2,0} && t.chosen[2] == -1 &&
           r.DidPlayerChooseWinningTarget(0) && !r.DidPlayerChooseWinningTarget(-1), "target order");
     ResolutionDefinition d{2,102};
-    d.check_targets = true;
-    m.validate_targets = [](Int type, Int player, const std::vector<Int>& possible)
-        -> std::optional<std::vector<Int>> {
-        check(type == 2 && possible == std::vector<Int>{0,1,2}, "validator input");
+    d.validator = "validate";
+    m.validate_targets = [](const auto& def, Int player, const std::vector<Hash>& possible)
+        -> std::optional<std::vector<Hash>> {
+        check(def.id == 2 && possible == std::vector<Hash>{0,1,2}, "validator input");
         if (player == 0) return std::nullopt;
-        if (player == 1) return std::vector<Int>{2,1};
-        return std::vector<Int>{};
+        if (player == 1) return std::vector<Hash>{2,1};
+        return std::vector<Hash>{};
     };
     r.FindResolutionOptions(m, d);
     check(t.possible[0].size() == 3 && t.possible[1].front() == 2 && t.possible[2].empty(),
@@ -177,6 +179,269 @@ void test_resolution() {
     m.definitions.push_back({2,102});
     m.FindResolutionOptions();
     check(t.possible[2].size() == 3, "rebuild options");
+}
+
+void test_targets() {
+    auto m = fixture();
+    m.alive_majors = {2, 0, 1};
+    m.religions = {2, 1};
+    Resolution empty;
+    check(empty.GetResolutionType() == -1 && empty.GetWinningPlayer() == -1 &&
+          !empty.GetResolutionTypeString() && empty.GetTargetTypeString(m).empty() &&
+          empty.GetSelectedOption(63) == -1 && empty.GetTotalVotes() == 0, "empty resolution");
+    empty.InitializeTarget();
+    check(!empty.target && !Resolution(-1, TargetKind::government).target &&
+          !Resolution(3, static_cast<TargetKind>(0)).target, "no inferred target for missing kind");
+    empty.InitializeTarget(TargetKind::government);
+    auto saved = empty.target;
+    empty.InitializeTarget(static_cast<TargetKind>(0x12345678));
+    check(saved && saved == empty.target, "unrecognized explicit hash leaves existing target");
+
+    struct Case { Hash kind; std::string_view key; };
+    constexpr Case kinds[] = {
+        {0x971e421c, "PlayerType"}, {0x2999974a, "ReligionType"},
+        {0x855d97a5, "ResourceType"}, {0x3fb57bdb, "UnitPromotionClass"},
+        {0x080d3734, "DistrictType"}, {0xff7a3d6f, "PolicyType"},
+        {0x5f149060, "GovernmentType"}, {0xef09d10b, "ProjectType"},
+        {0x9ecbb9d8, "GreatWorkObjectType"}, {0xa0ac91ec, "GreatPersonClassType"},
+        {0x12739664, "MinorCivBonusType"}, {0xa886d6d0, "GovernorType"},
+        {0xb1ee7844, "YieldType"}, {0xd8a30267, "BuildingType"},
+        {0xdf6d7483, "FeatureType"}, {0x9bccf485, "OperationType"},
+    };
+    for (auto [hash, key] : kinds) {
+        const auto kind = static_cast<TargetKind>(hash);
+        const bool player = kind == TargetKind::player;
+        const bool religion = kind == TargetKind::religion;
+        m.target_definitions[kind] = {{501, "A"}, {502, "B"}, {0xf1234567, "C"}};
+        Resolution r(3, kind);
+        check(r.target && r.target->kind == kind && r.GetResolutionType() == 3 &&
+              r.GetWinningPlayer() == -1 && r.IsBiddingAllowed(Congress::special) &&
+              !r.IsBiddingAllowed(Congress::regular), "typed constructor and bidding");
+        auto previous = r.target;
+        r.InitializeTarget();
+        check(r.target && r.target->kind == kind && r.target != previous, "definition kind fallback");
+        auto& t = *r.target;
+        check(t.GetResolutionTypeString() == key && r.GetResolutionTypeString() == key &&
+              t.GetFinalTargetIndex() == 0 && t.chosen[1] == 0, "zeroed concrete target and key");
+        t.possible[63] = t.possible[2] = {44};
+        t.SubmitTarget(63, 17);
+        t.FindResolutionOptions(m);
+        const auto expected = player ? m.alive_majors : religion ? m.religions : std::vector<Int>{0,1,2};
+        check(t.GetPossibleResolutionTargetsFor(2) == expected && t.possible[0] == expected &&
+              t.possible[63] == std::vector<Int>{44} && t.chosen[63] == 17 && t.chosen[2] == -1,
+              "live options rebuilt without touching other slots");
+        t.possible[2].push_back(99);
+        std::vector<Hash> hashes{555};
+        t.GetPossibleResolutionTargetHashesFor(m, 2, hashes);
+        const auto exported = player ? std::vector<Hash>{2,0,1,99} :
+            religion ? std::vector<Hash>{0xf1234567,502} : std::vector<Hash>{501,502,0xf1234567};
+        check(hashes == exported, "hash export resets output and skips invalid definition indices");
+        const Hash returned[] = {0xf1234567, 88, 0, 502, 502};
+        t.SetPossibleResolutionTargetsByHashFor(m, 2, returned);
+        const std::vector<Int> raw{static_cast<Int>(0xf1234567), 88, 0, 502, 502};
+        check(t.possible[2] == (player ? raw : std::vector<Int>{2,0,1,1}) &&
+              t.possible[1] == expected, "ordered lookup, duplicate preservation, raw player IDs");
+        t.SetPlayerChoiceToDefault(2);
+        check(t.chosen[2] == t.possible[2][0], "default uses the first validated value");
+        t.SubmitTarget(2, 1);
+        t.SetFinalTarget(1);
+        Slots indices;
+        indices.fill(123);
+        check(t.GetChosenTargetIndices(m, indices) == (player ? 64u : 3u) && indices == t.chosen &&
+              indices[0] == -1 && indices[2] == 1 && t.GetFinalTargetIndex() == 1 &&
+              r.DidPlayerChooseWinningTarget(2), "copy all voters and return collection capacity");
+        check(t.GetTargetTypeString(m) == (player ? "1" : "B") &&
+              r.GetTargetTypeString(m) == (player ? "1" : "B"), "modifier target type");
+        t.SetFinalTarget(0xf1234567);
+        if (!player) check(t.GetTargetTypeString(m) == "C", "final hash lookup");
+        t.SetFinalTarget(0xffffffff);
+        check(t.GetTargetTypeString(m) == (player ? "-1" : ""), "missing modifier target");
+    }
+}
+
+void test_target_session() {
+    auto m = fixture();
+    Random rng;
+    m.segment = Congress::regular;
+    m.definitions = {{7, 107}, {8, 108, true}};
+    auto& d = m.definitions.front();
+    d.kind = TargetKind::building;
+    d.validator = "custom";
+    d.type = "RES_A";
+    d.effects = {{1, "selected"}, {2, "rejected"}, {1, "second"}};
+    m.definitions.back().kind = TargetKind::religion;
+    m.religions = {2};
+    m.target_definitions[TargetKind::religion] = {{301,"R0"}, {302,"R1"}, {303,"R2"}};
+    auto& buildings = m.target_definitions[TargetKind::building];
+    for (Hash i = 0; i < 80; ++i) buildings.push_back({1000 + i, "B" + std::to_string(i)});
+    std::vector<Int> validators;
+    m.validate_targets = [&](const auto& def, Int player, const std::vector<Hash>& choices)
+        -> std::optional<std::vector<Hash>> {
+        check(def.type == "RES_A" && def.validator == "custom" && choices.size() == 80 &&
+              choices.front() == 1000 && choices.back() == 1079, "named validator and hash arguments");
+        validators.push_back(player);
+        if (player == 1) return std::nullopt;
+        return std::vector<Hash>{1079, 4000, 1078};
+    };
+    m.OnNewPhaseStarted(-1, rng);
+    check(validators == m.alive_majors && rng.calls == 2 && m.resolutions.size() == 2 &&
+          m.resolutions[0].target->possible[0] == std::vector<Int>{79,78} &&
+          m.resolutions[0].target->possible[1].size() == 80 &&
+          m.resolutions[1].target->possible[1] == m.religions, "ordinary and injected target dispatch");
+    auto& r = m.resolutions[0];
+    r.target->SubmitTarget(1, 78);
+    r.options[1] = 1;
+    m.players[1].favor = 100;
+    check(m.SubmitResolutionVotes(1, 107, 2) && m.players[1].favor == 90, "vote by hash");
+    std::vector<std::string> effects;
+    m.destroy_congress_object = [&] {
+        check(r.winner == -1, "previous effects removed before results");
+        effects.push_back("remove");
+    };
+    m.RemoveEffects();
+    check(effects == std::vector<std::string>{"remove"}, "destroy Congress modifier object");
+    effects.clear();
+    m.attach_modifier = [&](const auto& name, std::string_view key, const auto& value, bool flag) {
+        check(flag && key == "BuildingType" && value == "B78" && r.target->final_target == 78,
+              "large collection, favor tie break, typed modifier argument");
+        effects.push_back(name);
+    };
+    m.OnPhaseEnded();
+    check(effects == std::vector<std::string>{"remove","selected","second"} &&
+          r.GetWinningPlayer() == 0 && r.target->chosen[0] == 79 &&
+          m.players[1].victory_points_q8 == 512 && m.players[0].victory_points_q8 == 256 &&
+          m.resolutions[1].target->final_target == 2 && rng.calls == 2,
+          "victory points, defaults and winner without extra draws");
+    check(m.FindResolution(107) == &r && m.FindResolution(8) == &m.resolutions[1] &&
+          !m.FindResolution(99) && !m.FindOldResolution(7) &&
+          std::string_view(m.GetResolutionTypeString(108)) == "ReligionType" &&
+          !m.GetResolutionTypeString(999), "current lookup, type string and empty archive");
+    auto shared = r.target;
+    m.validate_resolutions = [](const auto&) { return std::vector<Hash>{8, 999}; };
+    m.OnNewPhaseStarted(0, rng);
+    check(!m.FindResolution(7) && m.FindResolution(108) && m.FindOldResolution(107) &&
+          m.FindOldResolution(7)->target == shared && !m.FindOldResolution(999) && rng.calls == 3,
+          "archive target sharing and processor index lookup");
+}
+
+void test_session_queries() {
+    auto m = fixture();
+    m.resolutions.emplace_back(2);
+    m.discussion_definitions = {{3,103,9}, {4,104,10}};
+    m.discussions = {{0,1,3,{},8}, {1,1,4,{},9}, {2,0,3,{},10}};
+    m.emergencies[{0,9}] = {0,9,8,15};
+    m.emergencies[{1,10}] = {1,10,9,12,true};
+    std::vector<const Discussion*> items{nullptr};
+    std::vector<Int> ids{44};
+    m.GetItemsFromLastSession(items, ids);
+    check(items.empty() && ids.empty() && m.GetLastCongressTurn() == -1, "no session");
+    m.last_regular = 9;
+    m.GetItemsFromLastSession(items, ids);
+    check(m.GetLastCongressTurn() == 9 && ids == std::vector<Int>{2} &&
+          items == std::vector<const Discussion*>{&m.discussions[1], &m.discussions[2]} &&
+          items[0]->IsNew(10) && !items[1]->IsNew(10), "regular threshold and prior-turn test");
+    m.last_special = 10;
+    m.GetItemsFromLastSession(items, ids);
+    check(ids.empty() && items == std::vector<const Discussion*>{&m.discussions[2]}, "special threshold");
+    m.last_regular = 10;
+    m.GetItemsFromLastSession(items, ids);
+    check(items.empty() && ids.empty(), "same-turn tie reports neither");
+    for (Hash segment : {Congress::regular, Congress::special, Congress::resolution}) {
+        m.segment = segment;
+        items.push_back(nullptr);
+        check(!m.GetActiveDiscussions(items) && items.empty(), "active discussions gated");
+    }
+    m.segment = 0;
+    check(m.GetActiveDiscussions(items) && items == std::vector<const Discussion*>{&m.discussions[0]},
+          "only discussions with active emergencies");
+}
+
+void test_stock_validation() {
+    auto m = fixture();
+    auto& stock = m.stock_validation.emplace();
+    auto& rows = m.target_definitions;
+    rows[TargetKind::resource] = {{401,"A"}, {402,"B"}, {403,"C"}, {404,"D"}};
+    stock.resources = {{401,{true,0,0,1}}, {402,{true,0,1,0}},
+                       {403,{false,1,1,1,4}}, {404,{true,1,0,0}}};
+    stock.consumption_resources = {403,403,401,405};
+    m.definitions = {{0,101}, {1,102}, {2,103}, {3,104}};
+    m.definitions[0].type = "WC_RES_DIPLOVICTORY";
+    m.definitions[1].type = "WC_RES_LUXURY";
+    m.definitions[2].type = "WC_RES_WORLD_RELIGION";
+    m.definitions[3].type = "WC_RES_TRADE_TREATY";
+    m.definitions[3].validator = "WC_Validate_TradeTreaty";
+    m.players[0].met = {2};
+    m.players[2].met = {0};
+    m.segment = Congress::regular;
+    Random rng;
+    m.OnNewPhaseStarted(-1, rng);
+    check(m.resolutions.size() == 1 && rng.calls == 1 && m.FindResolution(3) &&
+          m.FindResolution(3)->target->possible[0] == std::vector<Int>{0,2} &&
+          m.FindResolution(3)->target->possible[1] == std::vector<Int>{1},
+          "stock resolution admission and individual contact checks");
+    m.religions = {1};
+    stock.resources[402].map_count = 1;
+    stock.diplomatic_victory = true;
+    const std::vector<Hash> all{104,102,101,103};
+    check(stock.CanUseResolutions(m, all) == all, "live religion, victory and sea luxury");
+    ResolutionDefinition d{4,105};
+    auto validate = [&](const char* validator, Int player = 0) {
+        d.validator = validator;
+        return stock.Validate(m, d, player, {801,802});
+    };
+    auto expect = [&](const char* validator, const std::vector<Hash>& wanted) {
+        check(validate(validator) == wanted, validator);
+    };
+    expect("WC_Validate_LuxuryBan", {402});
+    stock.resources[402].map_count = 0;
+    stock.resources[404].map_count = 2;
+    expect("WC_Validate_LuxuryBan", {402});
+    expect("WC_Validate_PowerResourceBan", {403,403});
+    for (auto name : {"WC_Validate_BorderControl", "WC_Validate_MigrationTreaty",
+                      "WC_Validate_ArmsControlTreaty", "WC_Validate_DiploVictory"})
+        expect(name, {0,2});
+    expect("WC_Validate_GreatWorkObjects", {801,802});
+    check(!validate("unknown"), "unbound processor fails");
+    rows[TargetKind::district] = {{601,"DISTRICT_CAMPUS"}, {602,"DISTRICT_CITY_CENTER"},
+                                  {603,"DISTRICT_TEST"}, {604,"DISTRICT_GOVERNMENT"}};
+    stock.district_tech_era[601] = 2;
+    stock.district_civic_era[604] = 3;
+    m.chronology = 1;
+    expect("WC_Validate_UrbanDevelopment", {602});
+    m.chronology = 2;
+    expect("WC_Validate_UrbanDevelopment", {601,602});
+    m.chronology = 3;
+    expect("WC_Validate_UrbanDevelopment", {601,602,604});
+    const std::vector<TargetDefinition> trio{{501,"A"}, {502,"B"}, {503,"C"}};
+    for (auto kind : {TargetKind::great_person_class, TargetKind::project, TargetKind::governor,
+                      TargetKind::government, TargetKind::policy, TargetKind::unit_operation})
+        rows[kind] = trio;
+    expect("WC_Validate_Patronage", {801,802});
+    stock.available_class = [](Int i) { return i == 2; };
+    expect("WC_Validate_Patronage", {503});
+    stock.available_class = [](Int i) { return i == 0; };
+    expect("WC_Validate_Patronage", {501});
+    stock.space_projects = {501};
+    stock.wmd_projects = {503};
+    expect("WC_Validate_PublicWorks", {501,503});
+    stock.trait_governors = {502};
+    expect("WC_ValidateGovernanceDoctrine", {501,503});
+    stock.wildcard_governments = {502};
+    expect("WC_Validate_WorldIdeology", {502});
+    stock.offensive_spy_probabilities = {{501,0},{503,2}};
+    expect("WC_Validate_ESPIONAGE_PACT", {503});
+    stock.unlocked = [](Int player, Hash hash) { return !player && hash < 503; };
+    stock.obsolete = [](Int, Hash hash) { return hash == 501; };
+    expect("WC_Validate_PolicyTreaty", {502});
+    check(validate("WC_Validate_PolicyTreaty", 1)->empty(), "policy availability is per player");
+    rows[TargetKind::promotion_class] = {{700,"PROMOTION_CLASS_MELEE"}, {701,"OTHER"}};
+    rows[TargetKind::yield] = {{702,"YIELD_GOLD"}, {703,"YIELD_FOOD"}, {704,"YIELD_FAITH"}};
+    rows[TargetKind::feature] = {{705,"FEATURE_MARSH"}, {706,"OTHER"}};
+    rows[TargetKind::building] = {{707,"OTHER"}, {708,"BUILDING_POWER_PLANT"}};
+    expect("WC_Validate_MILITARY_ADVISORY", {700});
+    expect("WC_Validate_YieldBan", {702,704});
+    expect("WC_Validate_DeforestationFeature", {705});
+    expect("WC_Validate_PowerBuilding", {708});
 }
 
 void test_submission() {
@@ -219,7 +484,7 @@ void test_winner() {
     auto m = fixture();
     Resolution r(8);
     auto& t = *r.target;
-    t.FindResolutionOptions(m.alive_majors);
+    t.FindResolutionOptions(m);
     t.possible[1] = {2};
     check(r.CalculateWinningPlayer(m) == 0 && r.votes[1] == 1 && r.options[1] == 1 &&
           t.chosen[1] == 2 && t.final_target == 0, "zero votes take first available target");
@@ -267,8 +532,8 @@ void test_winner() {
     m.definitions = {{8,108}};
     m.definitions.front().effects = {{2, "first"}, {1, "skip"}, {2, "last"}};
     std::vector<std::string> applied;
-    m.attach_modifier = [&](const auto& id, Int target, bool flag) {
-        check(target == 2 && flag, "modifier target");
+    m.attach_modifier = [&](const auto& id, std::string_view key, const auto& value, bool flag) {
+        check(key == "PlayerType" && value == "2" && flag, "modifier target");
         applied.push_back(id);
     };
     m.ApplyResolution(r);
@@ -447,10 +712,9 @@ void test_regular() {
     check(rng.calls == 7 && m.GetResolutionsToVoteOn(ballot, 0) &&
           ballot == std::vector<Int>{8,2}, "only first draw is compared with prior resolutions");
     m.definitions = {{2,102}};
-    m.definitions.front().player_target = false;
-    bool unsupported = false;
-    try { m.OnNewPhaseStarted(0, rng); } catch (const std::logic_error&) { unsupported = true; }
-    check(unsupported && rng.calls == 8, "explicit target boundary after draw");
+    m.definitions.front().kind = static_cast<TargetKind>(111);
+    m.OnNewPhaseStarted(0, rng);
+    check(!m.resolutions.at(0).target && rng.calls == 8, "unknown target survives an unvalidated draw");
 }
 
 void test_injections() {
@@ -485,6 +749,10 @@ int main() {
         test_rates();
         test_costs();
         test_resolution();
+        test_targets();
+        test_stock_validation();
+        test_target_session();
+        test_session_queries();
         test_submission();
         test_winner();
         test_sessions();
