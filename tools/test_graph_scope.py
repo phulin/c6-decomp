@@ -6,6 +6,14 @@ import graph_scope
 
 
 class ImplementationWork(unittest.TestCase):
+    def test_presentation_only_bodies(self):
+        espionage = "GameCore::Rules::Espionage::Instance::"
+        for symbol in ("GameCore::Tuner::Manager::Initialize()",
+                       espionage + "BuildOperationConfirmationText(GameCore::UnitOperationTypes)"):
+            self.assertEqual(graph_scope.role(symbol, 96, "review"), "output")
+            self.assertFalse(graph_scope.boundary(symbol))
+        self.assertEqual(graph_scope.role(espionage + "GetResultsArray()", 96, "review"), "other-body")
+
     def test_closures_and_overloads(self):
         names = dict(a="F(int)", b="F(float)", c="F(int)::$_0::operator()()",
                      d="F(int)::{lambda()#2}::operator()()", e="F(float)::$_1",

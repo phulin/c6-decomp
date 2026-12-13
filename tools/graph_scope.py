@@ -181,6 +181,11 @@ def role(name, size, reason):
         return "library"
     head = name.partition("(")[0]
     owner, _, method = head.rpartition("::")
+    # These XP2 bodies only open the tuner script context or format confirmation text.
+    # Keep the walk through their callees, including the espionage outcome queries.
+    if head in ("GameCore::Tuner::Manager::Initialize",
+                "GameCore::Rules::Espionage::Instance::BuildOperationConfirmationText"):
+        return "output"
     if head.startswith("GameCore::Game::GlobalParameters::"):
         return "global"
     if head.startswith(("GameCore::Definition::Repository::", "GameCore::Definitions::")):
