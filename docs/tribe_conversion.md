@@ -46,7 +46,8 @@ Conversion checks the name, first reserved slot and site again. It writes
 status 1 and reports that change before initializing the player with the
 slot's handicap ID. Failed initialization leaves the slot consumed. Success
 sets the player alive, assigns the starting plot, initializes listeners,
-sets the era, initializes AI and civilization and records the strongest
+sets the era, invokes the external control hook, calls the empty XP2
+`InitializeCivilization` and records the strongest
 available melee, ranged and bombard values across six tags. The game
 signals the new player and introduces it with reason 0xc6b5c993. Next
 come foreign expulsion, guarded camp removal and creation of an original

@@ -156,6 +156,9 @@ Id PlayerManager::RegisterAIComponent(const char* name, Factory create) {
 // Linux XP2 RVA 0x2b53250
 void PlayerManager::CreateComponents() {}
 
+// Linux XP2 RVA 0x2b532a0
+bool PlayerSlot::HasInstance() const noexcept { return current != nullptr; }
+
 // Linux XP2 RVA 0x2b532b0
 void PlayerSlot::SetInstance(PlayerManager* owned) {
     if (current.get() == owned) return;

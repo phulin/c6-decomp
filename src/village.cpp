@@ -131,7 +131,7 @@ bool GoodyHut::IsValid(const SubType& row, const Unit* unit, const Plot* plot) c
         if (routes.players.at(owner).capacity <= routes.CountOutgoingRoutes(owner)) return false;
     }
     if (!unit) return true;
-    if (row.city_state && !std::ranges::any_of(game.lists.minors, [&](Int minor) {
+    if (row.city_state && !std::ranges::any_of(game.GetAliveMinorIDs(), [&](Int minor) {
         return required(relations).player(player).HasMet(minor, *relations);
     })) return false;
     if (row.strategic_resources) {

@@ -21,7 +21,7 @@ Int PlayerDiplomacy::GetMetTurn(Int other, const DiplomaticRelations& relations)
 // Linux XP2 RVA 0x2aacfd0
 Int PlayerDiplomacy::GetNumMinorsMet(const contact::Manager& contacts) const {
     Int count = 0;
-    for (Int other : contacts.game.lists.ever_minors)
+    for (Int other : contacts.game.GetWasEverAliveMinors())
         if (player != other && HasMet(other, contacts.relations)) ++count;
     return count;
 }

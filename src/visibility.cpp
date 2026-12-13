@@ -434,8 +434,11 @@ bool Instance::HasOutgoingVisibilityBlocker(Id player) const {
         std::ranges::find(blockers_, player, &PlayerCount::player) != blockers_.end();
 }
 
-// The initializer retains allocation order instead of a second player-to-slot array.
 Index Manager::slot(Id player) const {
+    if (static_cast<Index>(player) > initialization::Initializer::scratch_id) return UINT32_MAX;
+    if (game_.IsPlayerManagerInitialized())
+        return static_cast<Index>(game_.GetPlayerToIndex()[player]);
+    // Standalone visibility fixtures can supply allocation order without a player manager.
     const auto& allocation = game_.allocation;
     auto it = std::ranges::find(allocation, player);
     return it == allocation.end() ? UINT32_MAX : static_cast<Index>(it - allocation.begin());
@@ -450,7 +453,7 @@ void Manager::Initialize(Index width, Index height, bool wrap_x, bool wrap_y) {
     wrap_y_ = wrap_y;
     hidden_layers_[0] = initialization::MakeHash("VISIBILITY_LAYER_STEALTH1");
     initialized_ = true;
-    for (Id id : game_.lists.ever_alive) InitializePlayer(id);
+    for (Id id : game_.GetWasEverAliveIDs()) InitializePlayer(id);
     InitializeCachedValues();
 }
 
@@ -475,7 +478,7 @@ void Manager::InitializePlayer(Id player) {
         for (Index layer : content) view->AddLayer(own, layer).Clear(-1);
         for (Group group : {own, combined}) view->AddLayer(group, hidden_layers_[0]);
     }
-    player_count_ = static_cast<Index>(game_.lists.ever_alive.size());
+    player_count_ = game_.GetWasEverAliveCount();
 }
 
 // Linux XP2 RVA 0x2bc1180

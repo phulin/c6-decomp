@@ -36,6 +36,7 @@ rva	implementation	test	status	limits
 0x24243d0	c6::initialization::Player::EditDistricts	tests/city_transfer.cpp player_views	implemented	Supplied district production manager.
 0x263d8e0	c6::initialization::Player::EditEras	tests/city_transfer.cpp player_views	implemented	Bound player era manager.
 0x26b0d20	c6::initialization::Player::EditFormations	tests/city_transfer.cpp player_views	implemented	Movement formation table of the same roster.
+0x27e3600	c6::initialization::Player::GetCulturalIdentity	tests/city_transfer.cpp player_views	implemented	Borrowed from the transfer world, including its inactive roster.
 0x27ffd10	c6::initialization::Player::GetFormations	tests/city_transfer.cpp player_views	implemented	Movement formation table of the same roster.
 0x2907230	c6::initialization::Player::EditScoring	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
 0x299e450	c6::initialization::Player::EditTurnManager	tests/city_transfer.cpp player_views	implemented	Borrowed from the active roster.

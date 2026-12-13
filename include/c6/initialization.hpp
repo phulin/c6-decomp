@@ -23,6 +23,7 @@ namespace c6::unit_operations { class Registry; struct Worlds; }
 namespace c6::visibility { struct Manager; struct Instance; }
 namespace c6::city_transfer { struct Roster; }
 namespace c6::found_city { struct Player; }
+namespace c6::identity { struct Player; }
 namespace c6::modifiers { struct ModifierObject; }
 namespace c6::stats { struct Stats; }
 namespace c6::trade { struct Player; }
@@ -192,6 +193,7 @@ struct PlayerModifiers {
 };
 
 struct GrantPlayer;
+struct Effects;
 
 struct MinorCivBonuses {
     std::map<Hash, std::string> leader_bonus; // Leader_XP2 rows keyed by the base leader hash.
@@ -229,6 +231,8 @@ struct Player : StartingValues {
     city_transfer::Roster* roster = nullptr;
     PlayerDistrictProduction* districts = nullptr;
 
+    void InitializeListeners(Effects&);
+    void InitializeCivilization();
     [[nodiscard]] Id GetID() const noexcept;
     [[nodiscard]] Hash GetLevel(const Configuration&) const noexcept;
     [[nodiscard]] bool IsFreeCities(const Configuration&) const noexcept;
@@ -244,6 +248,7 @@ struct Player : StartingValues {
     [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
     void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
 
+    [[nodiscard]] const identity::Player* GetCulturalIdentity() const;
     [[nodiscard]] const found_city::Player* GetCities() const;
     [[nodiscard]] found_city::Player* EditCities();
     [[nodiscard]] const GrantPlayer* GetUnits() const;
@@ -350,7 +355,7 @@ enum class Step {
     reset_boosts, game_component, analysis, ai_analyzers,
     create_player_components, alive_configuration, player_instance_managers,
     visibility_player, player_report, listeners, player_era_signal, game_era_signal,
-    city_era_report, player_era_report, player_ai, civilization,
+    city_era_report, player_era_report, player_ai,
     barbarian_player, free_cities_player, wait_ai_jobs, player_signal,
     global_ai_systems, ai_post_load, war, historical_agenda,
     create_generator, map_init_data, initialize_map, map_generated, destroy_generator,
@@ -483,6 +488,10 @@ struct Initializer {
 
     // ID 64 participates in manager lookup but has no turn in the processor.
     static constexpr Id scratch_id = 64;
+    using PlayerTable = std::array<Id, scratch_id + 1>;
+    PlayerTable player_to_index{}, player_to_id{};
+    [[nodiscard]] const Id* GetPlayerToIndex() const noexcept;
+    [[nodiscard]] const Id* GetPlayerToID() const noexcept;
     Player scratch_player{};
     PlayerTurn scratch_turn{};
     [[nodiscard]] PlayerTurn& turn_state(Id id);
@@ -493,7 +502,26 @@ struct Initializer {
     [[nodiscard]] const Player* GetPlayer(Id id) const;
     [[nodiscard]] const std::vector<Id>& GetAlive() const noexcept;
     [[nodiscard]] const std::vector<Id>& GetAliveMajors() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveMinors() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveFreeCities() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveBarbarians() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveIDs() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveMajorIDs() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveMinorIDs() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveBarbarianIDs() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAliveFreeCityIDs() const noexcept;
     [[nodiscard]] Hash GetAliveMajorsCount() const noexcept;
+    [[nodiscard]] Hash GetAliveMinorsCount() const noexcept;
+    [[nodiscard]] Hash GetAliveBarbariansCount() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetWasEverAlive() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetWasEverAliveMajors() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetWasEverAliveMinors() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetWasEverAliveIDs() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetWasEverAliveMajorIDs() const noexcept;
+    [[nodiscard]] Hash GetWasEverAliveCount() const noexcept;
+    [[nodiscard]] Hash GetWasEverAliveMajorsCount() const noexcept;
+    [[nodiscard]] Hash GetWasEverAliveMinorsCount() const noexcept;
+    [[nodiscard]] const std::map<Id, std::vector<Id>>& GetTeamPlayersMap() const noexcept;
     Player* GetScratchPlayer(bool refresh);
     void ReleaseScratchPlayer();
     void DeallocateInstance(Id id, Player* instance);

@@ -97,10 +97,11 @@ void Notification::Initialize(std::uint32_t hash, const PlayerDecisions& player,
                               const AutoDecision* definition, const NotificationParameters& parameters,
                               const Map* map) {
     const auto previous_id = GetID();
-    const auto previous_target_type = target.type;
+    auto previous_target = target;
+    previous_target.Reset();
     *this = Notification{.type = hash, .id = previous_id.id, .owner = previous_id.owner,
                          .component_type = previous_id.type, .automatic = is_automatic};
-    target.type = previous_target_type;
+    target = previous_target;
     if (const auto* pair = std::get_if<NotificationParameters::Coordinates>(&parameters.location)) {
         const PlotCoord plot{pair->x.value_or(-9999), pair->y.value_or(-9999)};
         if (plot.IsValid()) location = plot;
@@ -110,7 +111,11 @@ void Notification::Initialize(std::uint32_t hash, const PlayerDecisions& player,
         if (!map) throw std::invalid_argument("notification plot index requires a map");
         location = map->GetPlotXY(*index);
     }
-    if (parameters.target) target = *parameters.target;
+    if (parameters.target) {
+        target.SetPlayer(parameters.target->GetPlayer());
+        target.SetType(parameters.target->GetType());
+        target.SetID(parameters.target->GetID());
+    }
     if (player.player != -1) SetPlayerID(player.player);
     if (definition) {
         const auto level = GetSeverityTypeFromHash(definition->severity);

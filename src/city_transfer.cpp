@@ -1107,9 +1107,8 @@ Int Diplomacy::DisposeOfRebelledCity(const ActivationCity& city) const {
     return relations && relations->allied.at(previous) && !permanent.at(previous) ? 4 : 0;
 }
 
-// Linux XP2 RVA 0x28205f0
 std::span<const Int> World::GetAliveFreeCityIDs() const {
-    return cities.grants.game.lists.free;
+    return cities.grants.game.GetAliveFreeCityIDs();
 }
 
 // Linux XP2 RVA 0x281a1e0

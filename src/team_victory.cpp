@@ -30,9 +30,8 @@ Id TeamWorld::GetScore(Id player) const {
     return GetScoring(player).GetScore(game.processor.turn);
 }
 
-// Linux XP2 RVA 0x2423740
 const std::vector<Id>& TeamWorld::GetWasEverAliveMajorIDs() const {
-    return game.lists.ever_majors;
+    return game.GetWasEverAliveMajorIDs();
 }
 
 // Linux XP2 RVA 0x242a020

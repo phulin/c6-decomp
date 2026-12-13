@@ -29,7 +29,6 @@ rva	implementation	test	status	limits
 0x24193a0	c6::victory::TeamDominationVictory::OnInitialize lambda 559	tests/team_victory.cpp domination	implemented	-
 0x24193b0	c6::victory::TeamDominationVictory::Test lambda 560	tests/team_victory.cpp domination	implemented	-
 0x24193f0	c6::victory::TeamDominationVictory::Test lambda 561	tests/team_victory.cpp domination	implemented	-
-0x2423740	c6::victory::TeamWorld::GetWasEverAliveMajorIDs	tests/team_victory.cpp domination	implemented	-
 0x2427bd0	c6::victory::TeamWorld::GetScoring	tests/team_victory.cpp team_scores	implemented	-
 0x242a020	c6::victory::TeamWorld::HasEverBuiltACity	tests/team_victory.cpp domination	implemented	-
 0x2b31760	c6::victory::TeamWorld::GetScore	tests/team_victory.cpp team_scores	implemented	-

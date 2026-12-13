@@ -28,6 +28,9 @@ editors borrow the same underlying objects.
   `GrantPlayer` and formations use its movement state. Supply the player's
   district production manager in `Player::districts`. The improvement
   view uses the turn manager's capture component.
+* Cultural identity comes from the transfer world's current pressure
+  context, including inactive players. Reacquire the pointer after a
+  roster refresh because the owner can move between those vectors.
 * The turn manager supplies eras and the current `PlayerUpkeep` bindings.
   Bind upkeep to the owner's starting techs, culture, treasury and religion.
   Those four components can also be queried before attaching upkeep.

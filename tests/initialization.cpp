@@ -803,6 +803,110 @@ void test_player_lookup() {
            *g.GetTeamPlayers(5) == Ids{7}, "rebuild with live team for eliminated player");
 }
 
+void test_player_lists() {
+    Fixture f;
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    const auto& alive = g.GetAliveIDs();
+    const auto& teams = g.GetTeamPlayersMap();
+    const auto& ever = g.GetWasEverAliveIDs();
+    expect(alive.empty() && teams.empty() && ever.empty() &&
+           !g.GetAliveMinorsCount() && !g.GetWasEverAliveCount(), "empty roster views");
+    f.slot(9);
+    f.slot(5, 0x7788);
+    f.slot(1, barbarian);
+    f.slot(2);
+    f.slot(3, free_cities);
+    f.slot(4, 0x7788);
+    f.config.slots[2].team = f.config.slots[5].team = f.config.slots[9].team = 11;
+    for (Id id : {9, 5, 1, 2, 3, 4}) g.ManagerInitializePlayer(id, 0);
+    g.InitializeAliveState(5, false);
+    g.InitializeAliveState(9, false);
+    expect(alive == Ids{9, 5, 1, 2, 3, 4} && g.GetAliveMinorsCount() == 2,
+           "life changes await list refresh");
+    g.InitializeLists();
+    expect(alive == Ids{1, 2, 3, 4} && g.GetAliveMajorIDs() == Ids{2} &&
+           g.GetAliveMinorIDs() == Ids{4} && g.GetAliveBarbarianIDs() == Ids{1} &&
+           g.GetAliveFreeCityIDs() == Ids{3}, "alive ID lists preserve allocation order");
+    expect(g.GetAliveMinors() == Ids{4} && g.GetAliveMinorsCount() == 1 &&
+           g.GetAliveBarbarians() == Ids{1} && g.GetAliveBarbariansCount() == 1 &&
+           g.GetAliveFreeCities() == Ids{3}, "living player categories");
+    expect(ever == Ids{9, 5, 1, 2, 3, 4} && g.GetWasEverAlive() == ever &&
+           g.GetWasEverAliveCount() == 6 && g.GetWasEverAliveMajorIDs() == Ids{9, 2} &&
+           g.GetWasEverAliveMajors() == Ids{9, 2} && g.GetWasEverAliveMajorsCount() == 2 &&
+           g.GetWasEverAliveMinors() == Ids{5, 4} && g.GetWasEverAliveMinorsCount() == 2,
+           "historical lists include defeated players");
+    expect(teams.size() == 1 && teams.at(11) == Ids{9, 2} &&
+           g.GetTeamPlayers(11) == &teams.at(11), "team maps include only historical majors");
+    g.ClearLists();
+    expect(teams.empty() && ever.empty() && alive.empty() && f.gameplay.calls == 0,
+           "views follow clearing without consuming randomness");
+}
+
+void test_player_tables() {
+    Fixture f;
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    const Id* index = g.GetPlayerToIndex();
+    const Id* ids = g.GetPlayerToID();
+    for (Id id = 0; id <= 64; ++id)
+        expect(index[id] == -1 && ids[id] == -1, "initial allocation table sentinels");
+    f.slot(52);
+    f.slot(3);
+    f.slot(0);
+    f.observe = [&](Step step) {
+        if (step == create_player_components && f.calls.back().first == 52)
+            expect(index[52] == 0 && ids[52] == 52, "tables precede component attachment");
+    };
+    g.ManagerInitializePlayer(52, 1);
+    g.GetScratchPlayer(false);
+    g.ManagerInitializePlayer(3, 1);
+    expect(index[64] == 1 && ids[64] == 64 && index[3] == 2 && ids[3] == 3 &&
+           index[2] == -1 && ids[2] == -1, "player ID keys include scratch");
+    g.InitializeAliveState(52, false);
+    g.ClearLists();
+    expect(index[52] == 0 && ids[52] == 52, "allocation survives defeat and list clearing");
+    g.ReleaseScratchPlayer();
+    g.ManagerInitializePlayer(0, 1);
+    expect(index[64] == -1 && ids[64] == -1 && index[0] == 1 && ids[0] == 0 &&
+           index[3] == 2 && g.GetPlayerToIndex() == index && g.GetPlayerToID() == ids,
+           "slot reuse keeps both tables and other entries stable");
+    g.UninitializePlayerManager();
+    for (Id id = 0; id <= 64; ++id)
+        expect(index[id] == -1 && ids[id] == -1, "teardown clears borrowed tables");
+}
+
+void test_archived_roster() {
+    // camp-clear-inputs-1, allocation and slot data from before-runtime.
+    Fixture f;
+    f.slot(0);
+    f.slot(1);
+    f.slot(62, free_cities, 1);
+    f.slot(63, barbarian, 1);
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    g.InitializePlayers();
+    // before-combat-players gives the two cached sequences. before-metadata
+    // gives each occupied slot's manager index.
+    expect(g.GetAliveMajorIDs() == Ids{0, 1} && g.GetWasEverAlive() == Ids{0, 1, 62, 63},
+           "archived alive majors and historical order");
+    const auto* slots = g.GetPlayerToIndex();
+    expect(slots[0] == 0 && slots[1] == 1 && slots[62] == 2 && slots[63] == 3 &&
+           f.gameplay.calls == 0, "archived owner mappings and no setup draws");
+}
+
+void test_player_startup() {
+    Fixture f;
+    Player p;
+    p.id = 11;
+    p.initialized = true;
+    p.difficulty = 9;
+    p.InitializeListeners(f);
+    p.InitializeCivilization();
+    expect(f.calls == Calls{{listeners, 11}} && p.initialized && p.difficulty == 9 &&
+           p.GetID() == 11 && f.gameplay.calls == 0, "listener dispatch and empty civilization body");
+}
+
 void test_scratch_player() {
     Fixture f;
     auto& g = f.game;
@@ -981,7 +1085,7 @@ void test_players() {
            f.calls == Calls{{create_player_components, 2}, {alive_configuration, 2},
            {player_instance_managers, 2}, {visibility_player, 2}, {player_report, 2},
            {listeners, 2}, {player_era_signal, 2, 0}, {game_era_signal, 2, -1},
-           {player_era_report, 2, 0}, {player_ai, 2}, {civilization, 2}, {barbarian_player, 2}},
+           {player_era_report, 2, 0}, {player_ai, 2}, {barbarian_player, 2}},
            "minor without leader and game fallbacks");
     f.slot(1, free_cities, 1);
     c.slots[1].handicap = 0x4444;
@@ -1516,6 +1620,10 @@ int main() {
         test_player_ownership();
         test_component_ownership();
         test_player_lookup();
+        test_player_lists();
+        test_player_tables();
+        test_archived_roster();
+        test_player_startup();
         test_scratch_player();
         test_player_removal();
         test_slots();

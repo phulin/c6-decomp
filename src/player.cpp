@@ -145,6 +145,16 @@ trade::Player* trade_manager(PlayerUpkeep* active) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x27e3600
+const identity::Player* Player::GetCulturalIdentity() const {
+    if (!roster) return nullptr;
+    const auto& pressure = roster->player.world.pressure;
+    const auto owner = roster->player.owner;
+    if (const auto* active = pressure.find(owner)) return active;
+    const auto it = std::ranges::find(pressure.inactive, owner, &identity::Player::id);
+    return it == pressure.inactive.end() ? nullptr : &*it;
+}
+
 // Linux XP2 RVA 0x1fccc20
 const found_city::Player* Player::GetCities() const { return city_manager(roster); }
 
@@ -601,6 +611,14 @@ void Initializer::UninitializePlayerInstance(Id id) {
     player.EditStartingValues().Uninitialize();
 }
 
+// Linux XP2 RVA 0x2b30eb0
+void Player::InitializeCivilization() {}
+
+// Linux XP2 RVA 0x2b30ec0
+void Player::InitializeListeners(Effects& game) {
+    game.Run(Step::listeners, GetID());
+}
+
 // Linux XP2 RVA 0x2103ff0
 bool Player::WasEverAlive() const noexcept {
     return ever_alive;
@@ -646,6 +664,111 @@ Hash Initializer::GetAliveMajorsCount() const noexcept {
     return static_cast<Hash>(lists.majors.size());
 }
 
+// Linux XP2 RVA 0x1fe5640
+const std::vector<Id>& Initializer::GetAliveIDs() const noexcept {
+    return lists.alive;
+}
+
+// Linux XP2 RVA 0x2004210
+const std::vector<Id>& Initializer::GetAliveMajorIDs() const noexcept {
+    return lists.majors;
+}
+
+// Linux XP2 RVA 0x208ea10
+const std::vector<Id>& Initializer::GetAliveMinorIDs() const noexcept {
+    return lists.minors;
+}
+
+// Linux XP2 RVA 0x20dfd50
+const std::vector<Id>& Initializer::GetAliveBarbarianIDs() const noexcept {
+    return lists.barbarians;
+}
+
+// Linux XP2 RVA 0x28205f0
+const std::vector<Id>& Initializer::GetAliveFreeCityIDs() const noexcept {
+    return lists.free;
+}
+
+// Linux XP2 RVA 0x20a0d40
+const std::vector<Id>& Initializer::GetAliveMinors() const noexcept {
+    return lists.minors;
+}
+
+// Linux XP2 RVA 0x20b9e20
+const std::vector<Id>& Initializer::GetAliveFreeCities() const noexcept {
+    return lists.free;
+}
+
+// Linux XP2 RVA 0x20b9e30
+const std::vector<Id>& Initializer::GetAliveBarbarians() const noexcept {
+    return lists.barbarians;
+}
+
+// Linux XP2 RVA 0x20e0680
+Hash Initializer::GetAliveMinorsCount() const noexcept {
+    return static_cast<Hash>(lists.minors.size());
+}
+
+// Linux XP2 RVA 0x2cdbbf0
+Hash Initializer::GetAliveBarbariansCount() const noexcept {
+    return static_cast<Hash>(lists.barbarians.size());
+}
+
+// Linux XP2 RVA 0x24273f0
+const std::vector<Id>& Initializer::GetWasEverAlive() const noexcept {
+    return lists.ever_alive;
+}
+
+// Linux XP2 RVA 0x263d5d0
+const std::vector<Id>& Initializer::GetWasEverAliveMajors() const noexcept {
+    return lists.ever_majors;
+}
+
+// Linux XP2 RVA 0x242d200
+const std::vector<Id>& Initializer::GetWasEverAliveMinors() const noexcept {
+    return lists.ever_minors;
+}
+
+// Linux XP2 RVA 0x26a8ed0
+const std::vector<Id>& Initializer::GetWasEverAliveIDs() const noexcept {
+    return lists.ever_alive;
+}
+
+// Linux XP2 RVA 0x2423740
+const std::vector<Id>& Initializer::GetWasEverAliveMajorIDs() const noexcept {
+    return lists.ever_majors;
+}
+
+// Linux XP2 RVA 0x20b9e00
+Hash Initializer::GetWasEverAliveCount() const noexcept {
+    return static_cast<Hash>(lists.ever_alive.size());
+}
+
+// Linux XP2 RVA 0x2118ef0
+Hash Initializer::GetWasEverAliveMajorsCount() const noexcept {
+    return static_cast<Hash>(lists.ever_majors.size());
+}
+
+// Linux XP2 RVA 0x2425460
+Hash Initializer::GetWasEverAliveMinorsCount() const noexcept {
+    return static_cast<Hash>(lists.ever_minors.size());
+}
+
+// Linux XP2 RVA 0x24274a0
+const std::map<Id, std::vector<Id>>& Initializer::GetTeamPlayersMap() const noexcept {
+    return lists.teams;
+}
+
+// Linux XP2 RVA 0x2004680
+const Id* Initializer::GetPlayerToIndex() const noexcept {
+    return player_to_index.data();
+}
+
+// Linux XP2 RVA 0x27aa4e0
+const Id* Initializer::GetPlayerToID() const noexcept {
+    return player_to_id.data();
+}
+
 // Linux XP2 RVA 0x2b529e0
 Player* Initializer::GetScratchPlayer(bool refresh) {
     if (!GetPlayer(scratch_id) || refresh) ManagerInitializePlayer(scratch_id, -1);
@@ -660,9 +783,9 @@ void Initializer::ReleaseScratchPlayer() {
 // Linux XP2 RVA 0x2b51910
 void Initializer::DeallocateInstance(Id id, Player* instance) {
     if (id == -1 || !instance) return;
-    const auto it = std::ranges::find(allocation, id);
-    if (it != allocation.end()) {
-        *it = -1;
+    const Id index = player_to_index.at(id);
+    if (index >= 0) {
+        allocation.at(index) = -1;
         if (auto* manager = components ? components->ActiveManager() : nullptr) {
             manager->roster.at(id).Clear();
             if (id < scratch_id) --manager->allocated;
@@ -670,6 +793,8 @@ void Initializer::DeallocateInstance(Id id, Player* instance) {
     }
     *instance = {};
     turn_state(id) = {};
+    player_to_index.at(id) = -1;
+    player_to_id.at(id) = -1;
 }
 
 // Linux XP2 RVA 0x2b51ec0

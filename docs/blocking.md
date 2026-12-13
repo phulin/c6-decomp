@@ -66,7 +66,11 @@ creator returning no instance falls back to the base pool. The optional
 `NotificationUpdate::create` replaces the entire virtual creation call
 and may itself return no instance. Rejected and cleaned instances return
 to their pools. Reuse pops the last entry, resets gameplay fields and
-retains its component ID and target type. The caller supplies
+retains its component ID and target type. The player component ID stores
+the signed 16-bit owner and type below the unsigned 32-bit ID. `Reset`
+writes -1 to the owner and all ones to the ID. `IsInvalid` requires
+both sentinels, while `IsValid` requires both fields to be populated.
+A half-cleared ID therefore fails both tests. The caller supplies
 converted values in `NotificationParameters`. Pass no expiry delta for
 an array-valued delta parameter. Pass `previously_active_this_turn` for
 the additional turn on a positive base deadline.

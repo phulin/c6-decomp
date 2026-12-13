@@ -96,6 +96,40 @@ struct NotificationTarget {
     std::int16_t owner = -1;
     std::int16_t type = -1;
     std::uint32_t id = UINT32_MAX;
+    // Linux XP2 RVA 0x1fd0e30
+    [[nodiscard]] std::int32_t GetPlayer() const noexcept { return owner; }
+    // Linux XP2 RVA 0x1fe6b70
+    [[nodiscard]] std::int32_t GetOwner() const noexcept { return owner; }
+    // Linux XP2 RVA 0x1fd1080
+    [[nodiscard]] std::uint32_t GetID() const noexcept { return id; }
+    // Linux XP2 RVA 0x2724910
+    void SetOwner(std::int32_t player) noexcept { owner = static_cast<std::int16_t>(player); }
+    // Linux XP2 RVA 0x277c7f0
+    void SetPlayer(std::int32_t player) noexcept { owner = static_cast<std::int16_t>(player); }
+    // Linux XP2 RVA 0x2724930
+    void SetID(std::uint32_t value) noexcept { id = value; }
+    // Linux XP2 RVA 0x2724940
+    void SetType(std::int32_t kind) noexcept { type = static_cast<std::int16_t>(kind); }
+    // Linux XP2 RVA 0x2724990
+    void Set(std::int32_t player, std::uint32_t value) noexcept {
+        owner = static_cast<std::int16_t>(player);
+        id = value;
+    }
+    // Linux XP2 RVA 0x2c9b100
+    void Set(std::int32_t player, std::uint32_t value, std::int32_t kind) noexcept {
+        owner = static_cast<std::int16_t>(player);
+        type = static_cast<std::int16_t>(kind);
+        id = value;
+    }
+    // Linux XP2 RVA 0x2003840
+    void Reset() noexcept {
+        owner = -1;
+        id = UINT32_MAX;
+    }
+    // Linux XP2 RVA 0x21a37d0
+    [[nodiscard]] bool IsInvalid() const noexcept {
+        return owner == -1 && id == UINT32_MAX;
+    }
     // Linux XP2 RVA 0x208e9e0
     [[nodiscard]] bool IsValid() const {
         return owner != -1 && id != UINT32_MAX;

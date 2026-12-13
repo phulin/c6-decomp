@@ -1852,12 +1852,21 @@ void player_views() {
     p.id = 2;
     p.era = 4;
     const auto& view = p;
-    check(!view.GetCities() && !view.GetUnits() && !view.GetFormations() && !view.GetDistricts() &&
-          !view.GetImprovements() && !p.EditTurnManager() && !view.GetEras() && view.GetEra() == 4,
+    check(!view.GetCulturalIdentity() && !view.GetCities() && !view.GetUnits() && !view.GetFormations() &&
+          !view.GetDistricts() && !view.GetImprovements() && !p.EditTurnManager() &&
+          !view.GetEras() && view.GetEra() == 4,
           "unbound player has no manager views");
     {
         Roster roster{source};
         auto& owner = roster.grants;
+        check(view.GetCulturalIdentity() == &f.world.pressure.player(2), "live identity manager");
+        std::erase(f.game.lists.alive, 2);
+        f.world.RefreshViews();
+        check(view.GetCulturalIdentity() == &f.world.inactive.front() &&
+              view.GetCulturalIdentity()->id == 2, "identity survives removal from the living roster");
+        f.game.lists.alive = f.game.lists.ever_alive;
+        f.world.RefreshViews();
+        check(view.GetCulturalIdentity() == &f.world.loyalty.front(), "refreshed identity manager");
         check(p.EditTurnManager() == &roster.manager && view.GetCities() == &f.cities.players.at(2) &&
               p.EditCities() == view.GetCities() && view.GetCities()->cities.contains(key),
               "turn manager and owner city container");
@@ -1943,8 +1952,8 @@ void player_views() {
               !p.EditEspionage() && !p.EditInfluence() && !p.EditGreatPeoplePoints(),
               "detaching upkeep leaves no stale pointers");
     }
-    check(!p.EditTurnManager() && !p.EditCities() && !p.EditUnits() && !p.EditFormations() &&
-          !p.EditEras() && !p.EditImprovements(), "roster destruction unbinds the player");
+    check(!p.GetCulturalIdentity() && !p.EditTurnManager() && !p.EditCities() && !p.EditUnits() &&
+          !p.EditFormations() && !p.EditEras() && !p.EditImprovements(), "roster destruction unbinds the player");
 }
 
 void player_yields() {

@@ -20,7 +20,6 @@ rva	implementation	test	status	limits
 0x281a570	c6::city_transfer::Destroy::UpdatesEndTurnBlockingState	tests/city_transfer.cpp commands	implemented	Always true
 0x281ffc0	c6::city_transfer::Destroy::CanStart	tests/city_transfer.cpp commands, keep_branches	implemented	Only numeric Reject requires a pending rebellion and a valid first Free Cities ID
 0x2820030	c6::city_transfer::Destroy::Start	tests/city_transfer.cpp commands, keep_branches, liberation_commands, naval_displacement, archived_dispositions, tests/elimination.cpp test_liberation_command	implemented	Both encodings of all directives, bound signals, expulsion, transfer and destruction
-0x28205f0	c6::city_transfer::World::GetAliveFreeCityIDs	tests/city_transfer.cpp keep_branches	implemented	Borrowed initialization roster
 0x2820620	c6::city_transfer::SetLiberator	tests/city_transfer.cpp captured_rules	implemented	Live identity field
 0x2863880	c6::city_transfer::World::RemoveAllBuildings	tests/city_transfer.cpp building_and_district_cleanup	implemented	Calls RemoveBuilding in definition order with the live production queue
 0x28730f0	c6::city_transfer::World::DoCityTransferred	tests/city_transfer.cpp loyalty	implemented	Placement and tile expulsion callbacks, logging omitted

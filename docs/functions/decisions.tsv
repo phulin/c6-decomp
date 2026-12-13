@@ -1,8 +1,13 @@
 rva	implementation	test	status	limits
 0x1fcd080	c6::PlayerDecisions::CityCount	tests/blocking.cpp test_fill_civic_slot	implemented	Complete owner roster supplied.
+0x1fd0e30	c6::NotificationTarget::GetPlayer	tests/blocking.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
+0x1fd1080	c6::NotificationTarget::GetID	tests/blocking.cpp test_component_fields	implemented	Unsigned 32-bit ID.
+0x1fe6b70	c6::NotificationTarget::GetOwner	tests/blocking.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
+0x2003840	c6::NotificationTarget::Reset	tests/blocking.cpp test_component_fields	implemented	Retains the type.
 0x2006720	c6::NotificationTarget::operator==	tests/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
 0x208e9e0	c6::NotificationTarget::IsValid	tests/discovery.cpp units, tests/blocking.cpp test_component_ids	implemented	Owner and ID validation independent of type
 0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/victory.cpp CheckRoster	implemented	Resolved damage threshold
+0x21a37d0	c6::NotificationTarget::IsInvalid	tests/blocking.cpp test_component_fields	implemented	Both owner and ID sentinels are required.
 0x237a840	c6::victory::GameTurnMaxReached::IsTurnLimitReached	tests/elimination.cpp test_turn_limit	implemented	Resolved game subject, current and configured end turn
 0x237a8a0	c6::victory::GameTurnMaxReached::OnInitialize	tests/elimination.cpp test_turn_limit	implemented	Player begin signal supplied
 0x237a950	c6::victory::GameTurnMaxReached::~GameTurnMaxReached	tests/elimination.cpp test_turn_limit	implemented	Unsubscribe on release
@@ -29,6 +34,11 @@ rva	implementation	test	status	limits
 0x241aa60	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/elimination.cpp test_diplomatic_victory	implemented	Begin callback takes the resolved player ID
 0x2722dd0	c6::Notification::IsDismissed	tests/blocking.cpp test_initialization	implemented	Dismissal flag.
 0x2722e10	c6::Notification::GetID	tests/blocking.cpp test_initialization	implemented	Component field widths retained.
+0x2724910	c6::NotificationTarget::SetOwner	tests/blocking.cpp test_component_fields	implemented	Low 16 bits.
+0x2724930	c6::NotificationTarget::SetID	tests/blocking.cpp test_component_fields	implemented	-
+0x2724940	c6::NotificationTarget::SetType	tests/blocking.cpp test_component_fields	implemented	Low 16 bits.
+0x2724990	c6::NotificationTarget::Set	tests/blocking.cpp test_component_fields	implemented	Two arguments preserve type.
+0x277c7f0	c6::NotificationTarget::SetPlayer	tests/blocking.cpp test_component_fields	implemented	Low 16 bits.
 0x27a9f20	c6::UnitCounts::UnitCounts	tests/blocking.cpp test_unit_counts	implemented	Zero initialization of all four counters
 0x2907400	c6::victory::Find	tests/victory.cpp CheckSetup	implemented	Victory index or unsigned type hash for dense unique definitions
 0x2913620	c6::DiplomacyNotification::IsStatementTypeInGroup	tests/blocking.cpp test_supersession	implemented	Five groups keyed by statement hash.
@@ -78,6 +88,7 @@ rva	implementation	test	status	limits
 0x2b5c0d0	c6::GetUnitCounts	tests/blocking.cpp test_unit_counts	implemented	Caller supplies stable unit and formation predicates
 0x2c27600	c6::victory::DefeatUnit::GetMaxDamage	tests/victory.cpp CheckRoster	implemented	Caller supplies converted dynamic override and global maximum
 0x2c75900	c6::DiplomacyNotification::OnNotificationAdded	tests/blocking.cpp test_deal_notice	implemented	Null receiver or directed update through the existing deal and notice scans.
+0x2c9b100	c6::NotificationTarget::Set	tests/blocking.cpp test_component_fields	implemented	Three arguments replace all fields.
 0x2cd05c0	c6::Notification::GetSeverity	tests/blocking.cpp test_queries	implemented	Raw 32-bit field. Consumers choose signed or unsigned comparison.
 0x2d29200	c6::Notification::IsValidForPhase	tests/blocking.cpp test_queries	implemented	Base records always qualify
 0x2d297a0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Sets production type on a fresh record

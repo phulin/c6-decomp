@@ -150,10 +150,10 @@ void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
     if (!game.players.at(owner).initialized) return;
     players.SetAlive(owner, true);
     game.SetLocation(owner, camp);
-    game.effects.Run(Step::listeners, owner);
+    game.players.at(owner).InitializeListeners(game.effects);
     game.SetStartingEra(owner, GetCurrentEra());
     game.effects.Run(Step::player_ai, owner);
-    game.effects.Run(Step::civilization, owner);
+    game.players.at(owner).InitializeCivilization();
     PopulatePlayerStatsFromTribe(owner, tribe);
     game.effects.Run(Step::player_signal, owner);
     if (introduced) introduced(owner, 0xc6b5c993);

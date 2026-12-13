@@ -255,10 +255,23 @@ initializes visibility and reports the player. The non-hotseat engine
 selection accepts an allocated ID 64. The scratch entry has no playable
 turn, unit creation path or city roster in this model.
 
-The ID table and allocation order serve different lookups. Removal leaves
-a hole marked -1. The next allocation fills the earliest hole. Native list
-construction scans exactly the first 64 physical slots, including holes
-in this bound. A scratch allocation can therefore put another player
+The manager exposes two 65-entry tables keyed by player ID. A free entry
+is -1 in both. For an allocated player, `GetPlayerToID` holds that player's
+ID and `GetPlayerToIndex` holds its physical slot. Allocation updates both
+before creating components. Visibility uses the index table when the player
+manager is initialized. Standalone visibility setups may provide allocation
+order directly.
+
+The list getters borrow cached vectors. Each category uses one ordered ID
+vector for the native ID and instance views. Resolve IDs with `GetPlayer`
+when instance state is needed. Defeat changes the live flag immediately.
+List changes become visible on `InitializeLists`. Historical lists retain
+defeated players, and the team map includes only historical majors with
+a team. Clearing lists leaves both allocation tables intact.
+
+Removal leaves a hole marked -1. The next allocation fills the earliest
+hole. Native list construction scans exactly the first 64 physical slots,
+including holes. A scratch allocation can therefore put another player
 outside the list scan. Removing one player calls `uninitialize_player`
 while the instance is accessible, clears the slot and rebuilds lists
 before `player_removed` (report `0x45cc4a59`). Whole-manager teardown
@@ -266,11 +279,22 @@ clears the guard first, visits occupied slots in order and clears all
 lists once at the end. Supply external component cleanup in the teardown
 hook. These steps are separate from an in-game defeat.
 
+After assigning a new player, `InitializeListeners` calls the supplied
+event manager through the `listeners` step. `InitializeCivilization`
+returns immediately at `0x2b30eb0`. Both new-game setup and tribe
+conversion follow that sequence around their existing era and control work.
+
 The player lookup, life and team addresses also appear in the local
 `c6-re/tools/linux/skip_turn_handler_query_audit.py` and
 `unit_placement_audit.py`. The scratch, allocation and teardown branches
-come from the pinned XP2 disassembly. The new checks in
-`tests/initialization.cpp` and `tests/elimination.cpp` are synthetic.
+come from the pinned XP2 disassembly. The cached vectors and index table
+also appear in `c6-re/tools/linux/combat_player_snapshot.py` and
+`movement_alliance_layout_audit.py`. The archived roster test supplies
+the four occupied slots from `artifacts/camp-clear-inputs-1/before-runtime.json`.
+It checks two cached sequences from `before-combat-players.json` and
+four allocation indices from `before-metadata.json`. These snapshots
+cover one initial roster. Defeat, hole reuse, scratch and teardown checks
+use synthetic inputs.
 
 ## Boundaries
 

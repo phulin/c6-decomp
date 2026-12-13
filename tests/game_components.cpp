@@ -89,17 +89,17 @@ void base() {
           manager.RegisterAIComponent(nullptr,{}) == -1, "independent player tables");
     manager.CreateComponents();
     check(!manager.entries.front().instance, "player creation deferred");
-    check(!game.players.GetInstance(), "base factory does not set the singleton");
+    check(!game.players.HasInstance() && !game.players.GetInstance(), "base factory does not set the singleton");
     auto* installed = new PlayerManager;
     installed->RegisterComponent("one",{});
     game.players.SetInstance(installed);
     game.players.SetInstance(installed);
-    check(game.players.GetInstance() == installed && installed->entries.size() == 1,
+    check(game.players.HasInstance() && game.players.GetInstance() == installed && installed->entries.size() == 1,
           "setting same manager preserves storage");
     game.players.SetInstance(new PlayerManager);
     check(game.players.GetInstance()->entries.empty(), "new manager replaces old");
     game.players.SetInstance(nullptr);
-    check(!game.players.GetInstance(), "player teardown");
+    check(!game.players.HasInstance() && !game.players.GetInstance(), "player teardown");
     auto map = game.CreateMap();
     map->RegisterComponents();
     check(&map->parent == &game && f.parent.groups == std::vector<Hash>{0xbd0269dd,0x9946ba81} &&

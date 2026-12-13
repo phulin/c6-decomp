@@ -365,6 +365,8 @@ void Initializer::InitializeGameInstance() {
 bool Initializer::InitializePlayerManager() {
     if (manager_initialized) return true;
     allocation.clear();
+    player_to_index.fill(-1);
+    player_to_id.fill(-1);
     if (auto* manager = components ? components->ActiveManager() : nullptr) {
         manager->roster = {};
         manager->allocated = 0;
@@ -394,9 +396,12 @@ void Initializer::InitializeAliveState(Id id, bool alive) {
 Player* Initializer::AllocateInstance(Id id) {
     if (auto* instance = GetPlayer(id)) return instance;
     const auto hole = std::ranges::find(allocation, -1);
+    const Id index = static_cast<Id>(hole - allocation.begin());
     if (hole == allocation.end()) allocation.push_back(id);
     else *hole = id;
     turn_state(id).valid = true;
+    player_to_index.at(id) = index;
+    player_to_id.at(id) = id;
     auto* instance = GetPlayer(id);
     instance->id = id; // The native constructor stores it before component creation.
     if (auto* manager = components ? components->ActiveManager() : nullptr) {
@@ -471,8 +476,9 @@ std::vector<Id>& Initializer::EditTeamPlayers(Id team) {
 
 // Linux XP2 RVA 0x2b52940
 const std::vector<Id>* Initializer::GetTeamPlayers(Id team) const {
-    const auto it = lists.teams.find(team);
-    return it == lists.teams.end() ? nullptr : &it->second;
+    const auto& teams = GetTeamPlayersMap();
+    const auto it = teams.find(team);
+    return it == teams.end() ? nullptr : &it->second;
 }
 
 // Linux XP2 RVA 0x2b529b0
@@ -509,7 +515,7 @@ void Initializer::InitializeLists() {
             lists.ever_minors.push_back(id);
         }
     }
-    processor.alive_order = lists.alive;
+    processor.alive_order = GetAliveIDs();
 }
 
 // Linux XP2 RVA 0x2b52d60
@@ -573,10 +579,10 @@ void Initializer::InitializePlayer(Id id) {
     if (difficulty == -1) difficulty = find_index(config.difficulties, config.handicap);
     ManagerInitializePlayer(id, difficulty);
     if (!players[id].initialized) return;
-    effects.Run(Step::listeners, id);
+    players[id].InitializeListeners(effects);
     SetStartingEra(id, missing(slot.era) ? config.start_era : slot.era);
     effects.Run(Step::player_ai, id);
-    effects.Run(Step::civilization, id);
+    players[id].InitializeCivilization();
     if (config.world_builder) return;
     if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
     else if (slot.level == free_cities) effects.Run(Step::free_cities_player, id);

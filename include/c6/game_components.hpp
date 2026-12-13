@@ -88,6 +88,7 @@ struct PlayerManager {
 // manager releases the old one. Passing the current pointer leaves it alive.
 struct PlayerSlot {
     std::unique_ptr<PlayerManager> current;
+    [[nodiscard]] bool HasInstance() const noexcept;
     void SetInstance(PlayerManager* owned);
     [[nodiscard]] PlayerManager* GetInstance() const;
 };

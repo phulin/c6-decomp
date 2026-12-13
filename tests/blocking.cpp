@@ -492,6 +492,29 @@ void test_refresh() {
            owner.records.empty(), "nonlocal update still dismisses and cleans");
 }
 
+void test_component_fields() {
+    NotificationTarget key;
+    expect(key.IsInvalid() && !key.IsValid(), "empty component");
+    key.SetOwner(0x18001);
+    expect(key.GetOwner() == -32767 && key.GetPlayer() == -32767 &&
+           !key.IsValid() && !key.IsInvalid(), "signed owner with missing ID");
+    key.SetID(0x81234567);
+    key.SetType(0x1abcd);
+    expect(key.IsValid() && !key.IsInvalid() && key.GetID() == 0x81234567 &&
+           key.GetBits() == 0x81234567abcd8001ULL, "independent ID and type stores");
+    key.SetPlayer(0xffff);
+    expect(key.GetOwner() == -1 && !key.IsInvalid() && !key.IsValid() &&
+           key.GetBits() == 0x81234567abcdffffULL, "player alias with missing owner");
+    key.Set(0x10002, 0);
+    expect(key.GetBits() == 0x00000000abcd0002ULL && key.IsValid(),
+           "two-field write preserves type");
+    key.Set(0x20003, 0xfee1dead, 0x10026);
+    expect(key.GetBits() == 0xfee1dead00260003ULL, "three-field write replaces type");
+    key.Reset();
+    expect(key.GetType() == 0x26 && key.GetBits() == 0xffffffff0026ffffULL && key.IsInvalid(),
+           "reset clears owner and ID only");
+}
+
 void test_component_ids() {
     NotificationManager manager;
     Events events;
@@ -884,6 +907,7 @@ int main(int argc, char** argv) {
         test_records();
         test_set_blocker();
         test_refresh();
+        test_component_fields();
         test_component_ids();
         test_manager();
         test_pool();

@@ -157,7 +157,6 @@ struct Fixture : owner_tests::Fixture {
             break;
         case init::Step::player_era_signal: order += 'E'; break;
         case init::Step::player_ai: order += 'A'; break;
-        case init::Step::civilization: order += 'C'; break;
         case init::Step::player_signal:
             check(grants.State(owner).max_melee == 20 && minor_stats->history.max_bombard == 25,
                   "stats before player signal");
@@ -481,7 +480,7 @@ void convert() {
     };
     f.grants.entry = &f.entry;
     c.ConvertTribeToMinorCiv(&t);
-    check(f.order == "BaraLEACSIFUUPTMMNM", "conversion and contact order");
+    check(f.order == "BaraLEASIFUUPTMMNM", "conversion and contact order");
     check(f.game.lists.minors == std::vector<Id>{minor} && f.config.slots[4].status == 5 &&
           f.game.players[minor].difficulty == 7 && f.game.players[minor].era == 2 &&
           f.processor.alive_order.back() == minor && f.game.players[minor].capital == camp,
