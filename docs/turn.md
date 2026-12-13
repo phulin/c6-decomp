@@ -10,11 +10,14 @@ subsequent update.
 
 Fill the 64 slots of `Processor::players` by player ID. Keep valid slots for
 eliminated players. Call `Update` to start the game, then process queued
-messages or call `Update` until `PlayerDecisionReady` permits a human
-decision. That predicate follows the capture driver's decision check, which
-requires the local human's activation to be complete and all six processing
-flags clear. It takes pending-message and AI-processing status from the host.
-It does not test any particular action's legality.
+messages or call `Update` until `messages::Context::PlayerDecisionReady`
+permits a human decision. That helper follows the capture driver's decision
+check, which requires the local human's activation to be complete and all
+six processing flags clear. It reads the live message queue and the
+processor's `IsAiProcessing` query. Individual action checks remain separate.
+`RequestEndTurnIfReady` submits the local human's End Turn through the
+configured broadcast callback. A true return reports submission only.
+Delivery may still reject a paused or duplicate completion.
 
 Use `ExecutePlayerTurnComplete` for a checked local request. It invokes an update
 and pending diplomacy processing, then repeats those steps once if automation
@@ -32,6 +35,42 @@ returns. The processor stores no callback references or RNGs. Callbacks
 must preserve the roster and avoid reentrant scheduler calls. Exceptions from
 effects have no rollback guarantee. Integrating this state and the queue
 into `Game`, snapshots and the CLI is separate work.
+
+## Work and decision readiness
+
+The [readiness records](functions/turn_readiness.tsv) use the pinned XP2
+library. Supply the signed outstanding work count in
+`TurnEffects::global_ai.work_count`. At `0x2667960` only a positive count
+means work is pending. With no work, `IsAiProcessing` returns false immediately.
+A positive count normally returns true, even with no active NPC.
+
+At `0x2661bc0` the single-player exception visits the diplomacy manager's
+`ever_alive` list, including eliminated players. Keep that list and participant
+control types current. The processor synchronizes participants when turns
+activate and deactivate. For each active nonhuman, XP2 first looks for a
+pending statement in either direction or an open session involving **any**
+nonhuman. It then checks actions and deals for the active player. The deal
+query discards the direction and checks outgoing deals and matching
+notifications. Any match returns false without processing diplomacy or
+clearing the work count. Multiplayer skips these checks. Without a bound
+manager the simulation uses valid slots and `TurnEffects` predicates.
+
+`GetFirstTurnActiveHuman` scans living majors in player manager order, even
+before the activation event runs. At `0x2b5c990` the sequential human count
+instead scans turn order. The requested slot ends the scan only when its
+raw activation flag is set. The restricted count includes only other living
+sequential humans who are inactive with that flag clear. At `0x2b5c8f0` the
+timer ignores the requested ID and reads the first living player. For that
+inactive player with wait time enabled it multiplies the base limit by the
+unrestricted count, using one for zero. The product wraps at 32 bits.
+
+The [turn tests](../tests/turn.cpp) inject a pending delegation and deliver
+an invalid response followed by the matching response. The latter queues
+an update that finishes human activation. This single-player case, the
+query edge cases and timer arithmetic use synthetic inputs. The six-round
+hotseat comparison checks the readiness flags against the archived trace
+with the work count supplied by the fixture. The simulation runs no
+decision jobs.
 
 ## Restoring the scheduler
 

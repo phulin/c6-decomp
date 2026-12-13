@@ -286,6 +286,8 @@ struct Notice {
 
 Hash GetNumberOrHash(const player_operations::Value*);
 
+[[nodiscard]] bool IsWorldBuilderActive(const initialization::Configuration*) noexcept;
+
 // Host entry points. Network transport and local notifications are supplied.
 struct Context {
     Manager& manager;
@@ -295,6 +297,10 @@ struct Context {
     bool world_builder = false;
     std::function<void(const action::Notice&)> notify{};
 
+    // Local capture-driver checks. The native request and queue remain independent.
+    [[nodiscard]] bool PlayerDecisionReady(Id player) const;
+    bool RequestEndTurnIfReady(Id player);
+    [[nodiscard]] bool IsWorldBuilderActive() const noexcept;
     void RequestAction(Hash action, Id player);
     void RequestAction(Hash action, Id player, const player_operations::Parameters&);
 

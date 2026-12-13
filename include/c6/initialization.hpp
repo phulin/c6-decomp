@@ -145,6 +145,7 @@ struct Configuration {
     std::map<Hash, std::vector<std::string>> leader_pools{};
     std::vector<std::string> exclude_city_states{};
 
+    [[nodiscard]] bool IsWorldBuilderEditor() const noexcept;
     [[nodiscard]] bool IsPlayByCloud() const noexcept;
     [[nodiscard]] bool IsTeamInUse(Id) const noexcept;
     void UpdateMissingTeams();

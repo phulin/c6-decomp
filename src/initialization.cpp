@@ -91,6 +91,11 @@ Slot& Configuration::EditPlayerConfiguration(Hash index) {
     return slots.at(index);
 }
 
+// Linux XP2 RVA 0x28e4e80
+bool Configuration::IsWorldBuilderEditor() const noexcept {
+    return world_builder;
+}
+
 // Linux XP2 RVA 0x28e5420
 void Configuration::UpdatePlayerLists() {
     participants.clear();

@@ -647,6 +647,17 @@ void Manager::BindRetirement(victory::VictoryManager& victory) {
     BindMessage<PlayerRetire>(PlayerRetire::type, Codec{}, [&victory](const auto& command) { command.Execute(victory); });
 }
 
+bool Context::PlayerDecisionReady(Id player) const {
+    const bool pending = HasPendingMessages();
+    return turns.PlayerDecisionReady(player, pending, turns.IsAiProcessing(effects));
+}
+
+bool Context::RequestEndTurnIfReady(Id player) {
+    if (!PlayerDecisionReady(player) || IsWorldBuilderActive()) return false;
+    RequestAction(action::end_turn, player);
+    return true;
+}
+
 // Linux XP2 RVA 0x2c7d310
 void Context::ReceiveMessage(Id sender, std::istream& in) {
     manager.ReceiveMessage(sender, in);
@@ -715,12 +726,23 @@ Hash GetNumberOrHash(const player_operations::Value* value) {
     return text.empty() ? 0 : initialization::MakeHash(text.c_str());
 }
 
+// Linux XP2 RVA 0x2d5e250
+bool IsWorldBuilderActive(const initialization::Configuration* config) noexcept {
+    return config && config->IsWorldBuilderEditor();
+}
+
+// Linux XP2 RVA 0x2c7d420
+bool Context::IsWorldBuilderActive() const noexcept {
+    const auto* config = effects.autoplay_effects.config;
+    return config ? messages::IsWorldBuilderActive(config) : world_builder;
+}
+
 // Linux XP2 RVA 0x2c7d490
 void Context::RequestAction(Hash type, Id player) { RequestAction(type, player, {}); }
 
 // Linux XP2 RVA 0x2c7d4f0
 void Context::RequestAction(Hash type, Id player, const player_operations::Parameters& parameters) {
-    if (world_builder) return;
+    if (IsWorldBuilderActive()) return;
     const Id supplied = player;
     if (player == -1) player = turns.local_player;
     const auto number = [&](Hash key, Hash fallback = 0) {

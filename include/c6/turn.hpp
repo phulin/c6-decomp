@@ -540,12 +540,19 @@ struct AutoplayEffects {
     bool visibility_messages_disabled = false;
 };
 
+// The caller supplies the outstanding work count. No decision jobs run here.
+struct GlobalAi {
+    std::int32_t work_count = 0;
+    [[nodiscard]] bool IsProcessingAi() const noexcept;
+};
+
 // Required dependencies for the sequential hotseat path. The caller owns the
 // world, policies and message queue. No default upkeep or NPC policy is assumed.
 class TurnEffects {
 public:
     // If bound, the processor runs XP2 upkeep before the BeginWorldTurn signal.
     WorldTurnManager* world = nullptr;
+    GlobalAi global_ai{};
     AutoplayEffects autoplay_effects{};
     // Bind the initializer's scratch_turn separately from the 64 playable slots.
     const PlayerTurn* scratch_turn = nullptr;
@@ -574,6 +581,7 @@ public:
     virtual bool HasPendingControlStatements(std::int32_t, std::int32_t) { return false; }
     virtual bool HasPendingAction(std::int32_t, std::int32_t) { return false; }
     virtual bool HasPendingDeal(std::int32_t, std::int32_t) { return false; }
+    virtual bool HasOpenControlSession(std::int32_t) { return false; }
     virtual bool HasOpenSession(std::int32_t, std::int32_t) { return false; }
     virtual void WaitForJobs() {}
     virtual bool IsAtWarWithHumans(std::int32_t) { return false; }
@@ -726,6 +734,7 @@ public:
     [[nodiscard]] bool PlayerDecisionReady(std::int32_t player, bool pending_messages,
                                            bool ai_processing) const noexcept;
 
+    [[nodiscard]] bool IsAiProcessing(TurnEffects&) const;
     [[nodiscard]] bool IsTurnProcessing() const noexcept;
     [[nodiscard]] bool IsHumanFirstActivated() const noexcept;
     [[nodiscard]] std::uint32_t GetActivePlayerCount() const noexcept;
@@ -737,6 +746,12 @@ public:
     [[nodiscard]] bool NeedsUpdate() const noexcept;
     void SetNeedsUpdate(bool value) noexcept;
     [[nodiscard]] bool AnyNeedTurnActivate() const noexcept;
+    [[nodiscard]] std::int32_t GetPlayerIDForTurnOrder(std::uint32_t index) const;
+    [[nodiscard]] std::int32_t CountSeqHumanTurnsUntilPlayerTurn(std::int32_t player,
+                                                                 bool completed_only) const;
+    [[nodiscard]] std::int32_t GetPhaseTimeLimitForPlayer(std::int32_t player,
+                                                          bool include_wait) const;
+    [[nodiscard]] std::int32_t GetFirstTurnActiveHuman() const;
     [[nodiscard]] std::int32_t GetCurrentPhase() const noexcept;
     void BeginPhaseTurn() noexcept;
     void EndPhaseTurn() noexcept;

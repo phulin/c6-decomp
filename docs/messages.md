@@ -90,7 +90,15 @@ Status kind 1 selects Your Turn, 2 selects Game Ready and other values
 still send a notice with no selected text. Player names, localization
 and notification delivery belong to the host.
 
-Use `HasPendingMessages` when testing player decision readiness.
+Use `Context::PlayerDecisionReady` for the [turn fixture's readiness
+check](turn.md#work-and-decision-readiness). It combines `HasPendingMessages`
+with live turn and diplomacy queries. `RequestEndTurnIfReady` applies that
+check before submitting an order. Raw `RequestAction` and `QueueMessage`
+retain their own XP2 behavior. At `0x2c7d420` and `0x2d5e250` the request
+checks the editor flag from game configuration. Bind the same configuration
+through `TurnEffects::autoplay_effects.config` to observe changes, or supply
+the resolved `Context::world_builder` flag for a standalone fixture.
+
 `Context::Update(false)` invokes only the autoplay update. It does not
 advance gameplay. The six-round [turn fixture](turn.md) submits End Turn
 through `RequestAction` for humans and queues externally supplied NPC

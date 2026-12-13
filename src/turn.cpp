@@ -1497,6 +1497,42 @@ bool Processor::IsAllowTurnUnready(std::int32_t) const {
     return !segment || segment->IsAllowTurnUnready();
 }
 
+// Linux XP2 RVA 0x2a0cac0
+std::int32_t Processor::GetPlayerIDForTurnOrder(std::uint32_t index) const {
+    return turn_order.at(index);
+}
+
+// Linux XP2 RVA 0x2b5c990
+std::int32_t Processor::CountSeqHumanTurnsUntilPlayerTurn(std::int32_t player,
+                                                         bool completed_only) const {
+    std::int32_t count = 0;
+    for (std::uint32_t i = 0; i < turn_order.size(); ++i) {
+        const auto id = GetPlayerIDForTurnOrder(i);
+        if (static_cast<std::uint32_t>(id) >= players.size()) continue;
+        const auto& p = players[id];
+        if (!p.valid) continue;
+        if (id == player) {
+            if (p.needs_activation) break;
+            continue;
+        }
+        if (!p.IsAlive() || !p.human || p.IsSimultaneousTurns(GetPhaseTurnMode())) continue;
+        if (!completed_only || (!p.needs_activation && !p.IsTurnActive())) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b5c8f0
+std::int32_t Processor::GetPhaseTimeLimitForPlayer(std::int32_t, bool include_wait) const {
+    if (IsTurnProcessing() || GetCurrentPhase() == -1) return 0;
+    const auto alive = LivingPlayers();
+    if (alive.empty()) return 0;
+    // XP2 reads only the first living player, ignoring the supplied ID.
+    const auto first = alive.front();
+    if (!include_wait || players.at(first).IsTurnActive()) return GetPhaseTimeLimit();
+    const auto turns = std::max(1, CountSeqHumanTurnsUntilPlayerTurn(first, false));
+    return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(turns) * GetPhaseTimeLimit());
+}
+
 // Linux XP2 RVA 0x2a55370
 std::int32_t Processor::GetPhaseTimeLimit() const noexcept {
     return phase_time_limit;
@@ -1553,6 +1589,15 @@ std::uint32_t Processor::GetActiveAIPlayerCount() const {
         if (!p.human && p.IsTurnActive()) ++count;
     }
     return count;
+}
+
+// Linux XP2 RVA 0x2b52d90
+std::int32_t Processor::GetFirstTurnActiveHuman() const {
+    for (const auto id : LivingPlayers()) {
+        const auto& player = players.at(id);
+        if (player.major && player.human && player.IsTurnActive()) return id;
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x2b5c6a0
@@ -2181,6 +2226,35 @@ bool Processor::SetTurnComplete(std::int32_t id, bool complete, std::uint32_t re
                 } else effects.DoSetTurnComplete(id, reason);
             }
         }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2667960
+bool GlobalAi::IsProcessingAi() const noexcept {
+    return work_count > 0;
+}
+
+// Linux XP2 RVA 0x2661bc0
+bool Processor::IsAiProcessing(TurnEffects& effects) const {
+    if (!effects.global_ai.IsProcessingAi()) return false;
+    const auto waiting = [&](std::int32_t id, auto& diplomacy_state) {
+        const auto& player = id == std::ssize(players) && effects.scratch_turn
+            ? *effects.scratch_turn : players.at(id);
+        if (player.human || !player.IsTurnActive() || any_multiplayer) return false;
+        // The two session tests are global to control type 1, even for another NPC.
+        return diplomacy_state.HasPendingControlStatements(1, diplomacy::either) ||
+               diplomacy_state.HasOpenControlSession(1) ||
+               diplomacy_state.HasPendingAction(id, diplomacy::either) ||
+               diplomacy_state.HasPendingDeal(id, diplomacy::either);
+    };
+    if (auto* manager = effects.diplomacy) {
+        for (auto id : manager->ever_alive)
+            if (waiting(id, *manager)) return false;
+    } else {
+        // Standalone fixtures without a roster manager use occupied slots.
+        for (std::int32_t id = 0; id < std::ssize(players); ++id)
+            if (players[id].valid && waiting(id, effects)) return false;
     }
     return true;
 }

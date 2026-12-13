@@ -79,7 +79,6 @@ struct Fixture : c6::TurnEffects {
     int autoplay_calls = 0;
     bool stop_autoplay = false;
     Id pending = -1;
-    bool ai_processing = false;
     Id unready = -1;
     bool exercise_world_hook = false;
     bool npc_done = false;
@@ -142,7 +141,7 @@ struct Fixture : c6::TurnEffects {
             check(id == 0, "test activation manager bound to another player");
             activation->DoTurnActivate(first);
         }
-        ai_processing = !state.players[id].human;
+        global_ai.work_count = !state.players[id].human;
         trace.push_back("activate " + std::to_string(id));
     }
 
@@ -211,7 +210,7 @@ struct Fixture : c6::TurnEffects {
     }
 
     void DoTurnDeactivate(Id id) override {
-        ai_processing = false;
+        global_ai.work_count = 0;
         trace.push_back("deactivate " + std::to_string(id));
     }
 
@@ -268,8 +267,7 @@ struct QueuedTurns final : Fixture {
     }
 
     void complete(Id id) {
-        check(!context.HasPendingMessages(), "prior action still pending");
-        context.RequestAction(c6::messages::action::end_turn, id);
+        check(context.RequestEndTurnIfReady(id), "human completion must begin at a decision");
         context.ProcessMessages();
     }
 
@@ -2743,6 +2741,263 @@ void test_restored_handoff() {
           "restored decision matches uninterrupted schedule and preserves inert fixture RNGs");
 }
 
+void test_external_work() {
+    c6::GlobalAi work;
+    check(!work.IsProcessingAi(), "zero external work");
+    work.work_count = -1;
+    check(!work.IsProcessingAi(), "signed negative work count");
+    work.work_count = 1;
+    check(work.IsProcessingAi(), "one pending job");
+    work.work_count = std::numeric_limits<Id>::max();
+    check(work.IsProcessingAi(), "positive multi-job count");
+}
+
+void test_busy_diplomacy() {
+    struct Host final : Fixture {
+        std::string calls;
+        char stop = 'd';
+        bool HasPendingControlStatements(Id control, Id direction) override {
+            check(control == 1 && direction == 2, "query for either direction on control 1");
+            calls += 's';
+            return stop == 's';
+        }
+        bool HasOpenControlSession(Id control) override {
+            check(control == 1, "open sessions by control");
+            calls += 'o';
+            return stop == 'o';
+        }
+        bool HasPendingAction(Id id, Id direction) override {
+            check(id == 62 && direction == 2, "action for active NPC");
+            calls += 'a';
+            return stop == 'a';
+        }
+        bool HasPendingDeal(Id id, Id direction) override {
+            check(id == 62 && direction == 2, "deal for active NPC");
+            calls += 'd';
+            return true;
+        }
+    } f;
+    auto& s = f.state;
+    s.players[0].active = true;
+    s.players[62].active = true;
+    check(!s.IsAiProcessing(f) && f.calls.empty(), "zero work bypasses all diplomacy");
+    f.global_ai.work_count = 2;
+    check(s.IsAiProcessing(f) && f.calls.empty(), "multiplayer skips diplomacy");
+    s.any_multiplayer = s.hotseat = false;
+    s.players[62].active = false;
+    check(s.IsAiProcessing(f) && f.calls.empty(), "work with only an active human still counts");
+    s.players[62].active = true;
+    for (const std::string prefix : {"s", "so", "soa", "soad"}) {
+        f.stop = prefix.back();
+        f.calls.clear();
+        check(!s.IsAiProcessing(f) && f.calls == prefix, "diplomatic check order and early exit");
+    }
+
+    c6::diplomacy::Manager d;
+    f.diplomacy = &d;
+    d.players[0].ai = d.players[1].ai = false;
+    d.players[62].ai = d.players[63].ai = true;
+    d.open.emplace_back(63, 0);
+    d.ever_alive = {0, 63};
+    check(s.IsAiProcessing(f), "active slot absent from ever-alive roster");
+    d.ever_alive.push_back(62);
+    check(!s.IsAiProcessing(f), "even an idle session with a different NPC yields");
+    d.open.front().pending.push_back({0, 63, 77});
+    check(!s.IsAiProcessing(f) && d.open.front().pending.size() == 1,
+          "query does not process the statement");
+    d.open.clear();
+    d.open.emplace_back(1, 0);
+    d.open.front().pending.push_back({0, 1, 77});
+    check(s.IsAiProcessing(f), "human-only diplomacy does not yield");
+    d.actions.emplace_back(77, 0, 62);
+    check(!s.IsAiProcessing(f), "incoming action suppresses work");
+    d.actions = {{77, 62, 0}};
+    check(!s.IsAiProcessing(f), "outgoing action suppresses work");
+    d.actions = {{77, 63, 0}};
+    d.pending_deals.emplace_back(0, 62);
+    check(s.IsAiProcessing(f), "unrelated action and incoming deal ignored");
+    d.pending_deals.emplace_back(62, 1);
+    s.players[62].alive = false;
+    check(!s.IsAiProcessing(f) && f.calls == "soad",
+          "active eliminated slot still checks its outgoing deal through the live manager");
+    s.any_multiplayer = true;
+    check(s.IsAiProcessing(f), "multiplayer ignores live pending diplomacy");
+    s.any_multiplayer = false;
+    auto scratch = npc;
+    scratch.active = true;
+    f.scratch_turn = &scratch;
+    d.ever_alive = {64};
+    d.actions.emplace_back(77, 64, 0);
+    check(!s.IsAiProcessing(f), "scratch slot in the bound ever-alive roster");
+}
+
+void test_action_configuration() {
+    c6::initialization::Configuration config;
+    config.map_world_builder = true;
+    check(!config.IsWorldBuilderEditor(), "a saved map does not enable the editor");
+    check(!c6::messages::IsWorldBuilderActive(nullptr) &&
+          !c6::messages::IsWorldBuilderActive(&config), "missing or non-editor configuration");
+    config.world_builder = true;
+    check(c6::messages::IsWorldBuilderActive(&config), "active editor");
+    check(config.IsWorldBuilderEditor(), "editor configuration enabled");
+    QueuedTurns f;
+    f.autoplay_effects.config = &config;
+    check(f.context.IsWorldBuilderActive(), "request sees live editor state");
+    f.context.RequestAction(c6::messages::action::end_turn, 0);
+    check(!f.context.HasPendingMessages(), "editor suppresses the broadcast");
+    config.world_builder = false;
+    f.context.world_builder = true;
+    check(!f.context.IsWorldBuilderActive(), "live configuration takes precedence");
+    f.context.RequestAction(c6::messages::action::end_turn, 0);
+    check(f.context.HasPendingMessages(), "same request can now queue");
+}
+
+void test_turn_order_queries() {
+    Processor s;
+    std::swap(s.turn_order[0], s.turn_order[63]);
+    check(s.GetPlayerIDForTurnOrder(0) == 63 && s.GetPlayerIDForTurnOrder(63) == 0,
+          "turn order lookup at both bounds");
+    s.phase = 0;
+    s.phases[0].mode = c6::TurnPhase::dynamic;
+    s.players[63] = s.players[1] = s.players[2] = s.players[3] = human;
+    s.players[63].active = true;
+    s.players[2].needs_activation = true;
+    s.players[3].simultaneous = true;
+    s.players[4] = human;
+    s.players[4].alive = false;
+    s.players[5] = npc;
+    s.players[6] = human;
+    s.players[6].valid = false;
+    s.players[7] = human;
+    s.players[7].needs_activation = true;
+    s.players[8] = human;
+    check(s.CountSeqHumanTurnsUntilPlayerTurn(7, false) == 3 &&
+          s.CountSeqHumanTurnsUntilPlayerTurn(7, true) == 1,
+          "only living sequential humans before the pending target");
+    s.players[7].needs_activation = false;
+    check(s.CountSeqHumanTurnsUntilPlayerTurn(7, false) == 4 &&
+          s.CountSeqHumanTurnsUntilPlayerTurn(7, true) == 2 &&
+          s.CountSeqHumanTurnsUntilPlayerTurn(-1, false) == 5,
+          "already activated or absent target scans through later humans");
+    s.players[4].needs_activation = true;
+    check(s.CountSeqHumanTurnsUntilPlayerTurn(4, false) == 3,
+          "target uses the raw activation flag before the life test");
+}
+
+void test_player_time_limit() {
+    Processor s;
+    s.phase_time_limit = 60;
+    s.phase = 0;
+    check(!s.GetPhaseTimeLimitForPlayer(0, false), "no living roster");
+    s.players[0] = s.players[1] = s.players[2] = human;
+    s.alive_order = {2, 0, 1};
+    s.players[2].needs_activation = true;
+    s.players[0].active = true;
+    check(s.GetPhaseTimeLimitForPlayer(0, true) == 120 &&
+          s.GetPhaseTimeLimitForPlayer(-1, true) == 120 &&
+          s.GetPhaseTimeLimitForPlayer(2, false) == 60,
+          "timer uses first living ID even for a different requested player");
+    s.players[2].active = true;
+    check(s.GetPhaseTimeLimitForPlayer(1, true) == 60, "active first player uses base time");
+    s.players[2].active = false;
+    s.phase_time_limit = std::numeric_limits<Id>::max();
+    check(s.GetPhaseTimeLimitForPlayer(2, true) == -2, "signed timer product wraps at 32 bits");
+    s.alive_order = {0, 1, 2};
+    s.players[0].active = false;
+    s.players[0].needs_activation = true;
+    check(s.GetPhaseTimeLimitForPlayer(1, true) == s.phase_time_limit,
+          "no prior humans still gives one base limit");
+    s.turn_complete = true;
+    check(!s.GetPhaseTimeLimitForPlayer(1, true), "turn processing suppresses timer");
+    s.turn_complete = false;
+    s.phase = -1;
+    check(!s.GetPhaseTimeLimitForPlayer(1, false), "no phase suppresses timer");
+}
+
+void test_first_active_human() {
+    Fixture f;
+    auto& s = f.state;
+    s.alive_order = {63, 62, 1, 0};
+    s.players[62].major = s.players[63].human = true;
+    s.players[62].active = s.players[63].active = true;
+    check(s.GetFirstTurnActiveHuman() == -1, "exclude nonhuman majors and human minors");
+    s.players[0].active = s.players[1].active = true;
+    s.players[1].needs_activation_event = true;
+    check(s.GetFirstTurnActiveHuman() == 1, "uses living major order even before first update");
+    s.players[1].active = false;
+    check(s.GetFirstTurnActiveHuman() == 0, "first remaining active human major");
+}
+
+void test_queued_readiness() {
+    using namespace c6;
+    QueuedTurns f;
+    auto& s = f.state;
+    auto& context = f.context;
+    const auto snapshot = f.snapshot();
+    s.any_multiplayer = s.hotseat = false;
+    s.local_player = 0;
+    std::swap(s.turn_order[0], s.turn_order[62]);
+    std::swap(s.turn_order[1], s.turn_order[62]);
+    s.players[62].major = true;
+    f.npc_done = true;
+    diplomacy::Manager sessions;
+    sessions.ever_alive = {0, 1, 62, 63};
+    messages::BindDiplomacy(f.manager, sessions, s, f);
+    const auto response = diplomacy::Delegation::CreateAction(0, 62, true);
+    sessions.actions.push_back(response);
+    s.Update(f);
+    check(s.ActivePlayer() == 62 && f.global_ai.IsProcessingAi() && !s.IsAiProcessing(f) &&
+          !context.RequestEndTurnIfReady(0) && !context.HasPendingMessages(),
+          "NPC yields to diplomacy without admitting an inactive human completion");
+
+    std::vector<std::string> events;
+    sessions.process_action = [&](const auto& action) {
+        check(action == response && sessions.actions.empty() && s.IsAiProcessing(f) &&
+              f.manager.IsExecutingMessage() && context.HasPendingMessages(),
+              "matching action removed before execution and scheduler update");
+        events.emplace_back("response");
+        context.RequestAction(messages::action::update, 0);
+    };
+    f.manager.signal = [&](std::uint32_t signal) {
+        if (signal == messages::action::update) {
+            check(f.manager.IsExecutingMessage() && !context.PlayerDecisionReady(0),
+                  "the executing update still occupies the queue");
+            events.emplace_back("update");
+            return;
+        }
+        check(signal == 0x9ea4c222 && !f.manager.IsExecutingMessage(), "queue pop signal");
+        if (s.ActivePlayer() == 62) {
+            check(s.players[62].turn_updates == 2 && !s.IsAiProcessing(f) &&
+                  sessions.actions.size() == 1, "rejected action updates without consuming response");
+            events.emplace_back("rejected");
+        } else {
+            events.emplace_back(context.PlayerDecisionReady(0) ? "ready" : "activating");
+        }
+    };
+    context.QueueMessage(0, messages::Encode(messages::DiplomacyAction{}));
+    check(sessions.SendAction(response) && events.empty(), "both orders deferred");
+    context.ProcessMessages();
+    check(events == std::vector<std::string>{"rejected", "response", "activating", "update", "ready"} &&
+          s.GetFirstTurnActiveHuman() == 0 && !context.HasPendingMessages(),
+          "rejected and accepted orders followed by the appended activation update");
+    f.manager.signal = {};
+
+    const auto before = s;
+    f.global_ai.work_count = 1;
+    check(!context.RequestEndTurnIfReady(0), "busy decision rejected");
+    f.global_ai.work_count = 0;
+    context.world_builder = true;
+    check(!context.RequestEndTurnIfReady(0), "editor decision rejected");
+    context.world_builder = false;
+    check(!context.RequestEndTurnIfReady(1) && !context.HasPendingMessages() && s == before,
+          "rejected choices preserve the processor and queue");
+    check(context.RequestEndTurnIfReady(0) && !context.RequestEndTurnIfReady(0) && s == before,
+          "one pending order prevents a second request before execution");
+    context.ProcessMessages();
+    check(s.ActivePlayer() == 1 && !context.HasPendingMessages() && snapshot == f.snapshot(),
+          "accepted completion advances once without touching RNG or cities");
+}
+
 void test_handoffs() {
     QueuedTurns f;
     auto& state = f.state;
@@ -2773,12 +3028,12 @@ void test_handoffs() {
         check(state.turn == turn && state.phase == phase && state.local_player == local &&
                   state.ActivePlayer() == active, "unexpected turn, phase or owner");
         check(f.context.HasPendingMessages() == pending && (f.pending != -1) == pending &&
-                  f.ai_processing == ai && !state.needs_update &&
+                  state.IsAiProcessing(f) == ai && !state.needs_update &&
                   state.advance_turn == advancing && state.turn_complete == advancing &&
                   state.IsNewTurn() == advancing, "unexpected processing flags");
         const auto& p = state.players[target];
         check(p.human && p.active == (active == target) && p.IsTurnActiveComplete() == ready &&
-                  state.PlayerDecisionReady(target, pending, ai) == ready,
+                  f.context.PlayerDecisionReady(target) == ready,
               "unexpected decision boundary");
         check(f.snapshot() == snapshot, "control-only hooks changed cities or RNG streams");
     };
@@ -2854,7 +3109,9 @@ void test_live_diplomacy() {
         ++seen;
     };
     s.GameUpdate(f);
-    check(seen == 1 && !diplomacy.HasPendingControlStatements(1, 1), "pending delivery");
+    check(seen == 1 && !diplomacy.HasPendingControlStatements(1, 1) &&
+          diplomacy.HasOpenControlSession(1) && f.global_ai.IsProcessingAi() && !s.IsAiProcessing(f),
+          "pending delivery leaves an open session suppressing the busy result");
     s.GameUpdate(f);
     check(s.ActivePlayer() == 1 && !diplomacy.players.at(62).active && diplomacy.players.at(1).active,
           "NPC advances after the response");
@@ -4056,12 +4313,12 @@ void trace_handoffs(std::ostream& trace, bool restore) {
     state.Update(f);
     for (int round = 1; round <= 6; ++round) {
         for (Id owner : {0, 1}) {
-            check(state.PlayerDecisionReady(owner, f.context.HasPendingMessages(), f.ai_processing),
+            check(f.context.PlayerDecisionReady(owner),
                   "human turn did not become ready");
             if (restore) {
                 const auto saved = state;
                 restore_decision(saved, f);
-                check(state.PlayerDecisionReady(owner, false, false), "restored human lost readiness");
+                check(f.context.PlayerDecisionReady(owner), "restored human lost readiness");
             }
             f.complete(owner);
             const Id target = 1 - owner;
@@ -4069,10 +4326,10 @@ void trace_handoffs(std::ostream& trace, bool restore) {
             for (int pass = 0;; ++pass) {
                 check(pass <= 32, "fixture did not progress");
                 const bool pending = f.context.HasPendingMessages();
-                const bool ready = state.PlayerDecisionReady(target, pending, f.ai_processing);
+                const bool ready = f.context.PlayerDecisionReady(target);
                 trace << pass << ' ' << state.turn << ' ' << state.phase << ' '
                           << state.local_player << ' ' << pending << ' ' << state.needs_update
-                          << ' ' << state.advance_turn << ' ' << f.ai_processing << ' '
+                          << ' ' << state.advance_turn << ' ' << state.IsAiProcessing(f) << ' '
                           << state.turn_complete << ' ' << state.IsNewTurn() << ' '
                           << target << ' ' << player.human << ' ' << player.active << ' '
                           << player.IsTurnActiveComplete() << ' ' << ready << ' '
@@ -4150,6 +4407,13 @@ int main(int argc, char** argv) {
         test_processor_stream();
         test_initialize_post_load();
         test_restored_handoff();
+        test_external_work();
+        test_busy_diplomacy();
+        test_action_configuration();
+        test_turn_order_queries();
+        test_player_time_limit();
+        test_first_active_human();
+        test_queued_readiness();
         test_handoffs();
         test_live_diplomacy();
         test_automation_queries();
