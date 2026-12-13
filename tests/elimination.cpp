@@ -986,3 +986,12 @@ void test_0x2bf18f0() {
     throw "TODO: verify 0x2bf18f0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+// XP2 test 0x2bf1370
+void test_0x2bf1370() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bf1370";
+}
+#endif // XP2 scaffold

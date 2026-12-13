@@ -46,8 +46,9 @@ public:
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2be60e0
-// DWARF Rules_Era.cpp:30; GameCore::Rules::Era::Get()
-GameCore::Rules::Era::Instance & GameCore::Rules::Era::Get();
-#endif // XP2 scaffold: outside stock declarations
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2be60e0  stock game-access
+    // DWARF Rules_Era.cpp:30
+    GameCore::Rules::Era::Instance & GameCore::Rules::Era::Get();
+#endif // XP2 scaffold

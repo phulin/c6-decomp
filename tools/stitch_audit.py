@@ -5,7 +5,7 @@ live docs registry keeps those addresses in scope after a scaffold is promoted.
 """
 import argparse
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
@@ -70,13 +70,152 @@ def collect(root):
     return found
 
 
+def resolutions(root, problems):
+    """Require one decision for each finding in the original import."""
+    docs = root / "docs"
+    baseline = read_rows(docs / "scaffold_import.tsv")
+    groups = {
+        "owners": ({"ambiguous-owner", "split-owner"}, "owner"),
+        "tags": ({"multiple-tags"}, "rva"),
+        "shared": ({"shared-native-body", "signature"}, "rva"),
+        "outside": ({"outside-scaffold"}, "rva"),
+    }
+    decisions = {}
+    for name, (categories, column) in groups.items():
+        rows = read_rows(docs / f"scaffold_{name}.tsv")
+        original = Counter(r["owner_or_rva"] for r in baseline if r["review"] in categories)
+        current = Counter(r[column] for r in rows)
+        if original != current or any(count != 1 for count in current.values()):
+            problems.append(f"{name}: import decisions differ, missing {list(original-current)[:5]}, "
+                            f"unexpected {list(current-original)[:5]}")
+        decisions[name] = {r[column]: r for r in rows}
+    if len(baseline) != sum(map(len, decisions.values())):
+        problems.append("unclassified or duplicate import findings")
+    for row in baseline:
+        key = row["owner_or_rva"]
+        if row["review"] == "outside-scaffold":
+            recorded = decisions["outside"].get(key, {}).get("disposition")
+            closure = any(marker in row["other_evidence"] for marker in ("::$_", "::{lambda"))
+            if closure != (recorded == "lambda"):
+                problems.append(f"{key}: disposition disagrees with native symbol")
+        if row["review"] in {"shared-native-body", "signature"}:
+            canonical = decisions["shared"].get(key, {}).get("owner")
+            if canonical not in row["other_evidence"].split(" | "):
+                problems.append(f"{key}: owner absent from native evidence")
+    return decisions
+
+
+def check_owners(root, evidence, owners, shared, found, problems):
+    if not owners:
+        return
+    from stitch_headers import _classes
+
+    classes = {r["owner"]: r for r in read_rows(evidence / "classes.tsv")}
+    methods = read_rows(evidence / "methods.tsv")
+    if not methods:
+        problems.append("missing native method inventory")
+    grouped = defaultdict(dict)
+    for name, row in owners.items():
+        native = classes.get(name)
+        if not native or row["dwarf"] != f"{Path(native['file']).name}:{native['line']}":
+            problems.append(f"{name}: DWARF class location differs")
+        grouped[row["module"]][name] = row["target"]
+
+    # Check the actual enclosing class even for an owner whose methods have
+    # already been promoted. Mask disabled blocks without shifting offsets.
+    guard = re.compile(r"^#if 0 // XP2 scaffold\n// ([^\n]+)\n.*?^#endif // XP2 scaffold$", re.M | re.S)
+    declarations = {}
+    for mod, targets in grouped.items():
+        path = root / "include/c6" / (mod + ".hpp")
+        if not path.exists():
+            problems.append(f"{mod}: missing owner header")
+            continue
+        text = path.read_text()
+        active = guard.sub(lambda m: " " * len(m[0]), text)
+        ends = {name: end for name, _, end in _classes(active, str(path))}
+        for name, target in targets.items():
+            if name != target and target not in ends:
+                problems.append(f"{name}: missing simulator class {target} in {mod}")
+        for match in guard.finditer(text):
+            name = match[1]
+            if name not in targets:
+                continue
+            target = targets[name]
+            if target == name:
+                if not re.search(r"^(?:class|struct|union) ", match[0], re.M):
+                    problems.append(f"{name}: missing native type in {mod}")
+            elif target not in ends or ends[target] < match.end() or active[match.end():ends[target]].strip():
+                problems.append(f"{name}: declaration outside {target} in {mod}")
+            for address in re.findall(r"// XP2 declaration (0x[0-9a-f]+)", match[0]):
+                declarations[address] = name
+
+    for row in methods:
+        name, address = row["owner"], row["rva"]
+        if name not in owners or not address:
+            continue
+        for role, _, mod, *_ in found.get(address, ()):
+            if role != "declaration":
+                continue
+            # The two internal-linkage sparse tables share a single body.
+            canonical = shared.get(address, {}).get("owner", name)
+            if mod != owners[name]["module"] or declarations.get(address) != canonical:
+                problems.append(f"{address}: expected declaration under {name} in {owners[name]['module']}")
+
+
 def audit(root, evidence, output=None):
     root, evidence = Path(root), Path(evidence)
     scaffold, documented = expected_addresses(root, evidence)
-    expected, found = scaffold | set(documented), collect(root)
     problems, rows = [], []
+    decisions = resolutions(root, problems)
+    for address, row in decisions["outside"].items():
+        if row["disposition"] == "scaffold":
+            scaffold.add(address)
+        elif row["disposition"] != "lambda":
+            problems.append(f"{address}: unknown outside-scaffold disposition")
+    expected, found = scaffold | set(documented), collect(root)
+    check_owners(root, evidence, decisions["owners"], decisions["shared"], found, problems)
     if not scaffold:
         problems.append("missing scaffold evidence, check --evidence")
+    parents = {}
+    for address, row in decisions["outside"].items():
+        if row["disposition"] != "lambda":
+            continue
+        path, _, parent = row["home"].partition("#")
+        parents[address] = parent
+        if address in expected or parent not in expected or not any(
+                e[3] == path and e[0] in {"implementation", "pending"} for e in found.get(parent, ())):
+            problems.append(f"{address}: missing or invalid lambda parent {row['home']}")
+    if parents:
+        # An RVA in the correct file can still be the wrong overload. The
+        # compiler embeds the full enclosing signature in the closure name.
+        symbols = defaultdict(set)
+        wanted = set(parents) | set(parents.values())
+        symbol_file = evidence.parent / "graph/symbols.tsv"
+        if not symbol_file.exists():
+            problems.append("missing graph symbols for lambda verification")
+        else:
+            with symbol_file.open(newline="") as stream:
+                for row in csv.DictReader(stream, delimiter="\t"):
+                    if row["rva"] in wanted:
+                        symbols[row["rva"]].add(row["symbol"])
+            for address, parent in parents.items():
+                if not any(name + suffix in closure for name in symbols[parent]
+                           for closure in symbols[address] for suffix in ("::$_", "::{lambda")):
+                    problems.append(f"{address}: lambda parent signature differs at {parent}")
+    for address, row in decisions["shared"].items():
+        if address not in expected:
+            problems.append(f"{address}: missing shared or signature address")
+        elif address not in documented and not any(e[0] == "declaration" and e[3] == row["home"]
+                                                   for e in found.get(address, ())):
+            problems.append(f"{address}: missing canonical declaration in {row['home']}")
+        if row["disposition"] == "signature-confirmed" and address not in documented:
+            for role, _, _, rel, line in found.get(address, ()):
+                if role == "pending":
+                    following = (root / rel).read_text().splitlines()[line:line + 1]
+                    if not following or following[0].lstrip().startswith("//"):
+                        problems.append(f"{address}: missing source signature")
+    for address in decisions["tags"].keys() - documented.keys():
+        problems.append(f"{address}: no record for repeated implementation tags")
     for address in sorted(expected, key=lambda x: int(x, 16)):
         entries = found.get(address, [])
         by_role = defaultdict(list)
@@ -105,12 +244,35 @@ def audit(root, evidence, output=None):
         # Multiple Linux RVA tags are often repeated for declaration/definition
         # or overload records. They are evidence sites, not competing homes.
         home = by_role["implementation"] or by_role["pending"]
+        if address in decisions["outside"] and pending:
+            source = decisions["outside"][address]["home"].partition("#")[0]
+            if not any(e[3] == source for e in home):
+                problems.append(f"{address}: expected pending source in {source}")
+        if address in decisions["tags"]:
+            tag = decisions["tags"][address]
+            sites = [tag["primary"], *tag["other_sites"].split()]
+            if Counter(e[3] for e in home) != Counter(sites):
+                problems.append(f"{address}: implementation sites differ from the recorded primary and aliases")
+            # Overloads sometimes share the same path and address tag.
+            indices = [i for i, e in enumerate(home) if e[3] == tag["primary"]]
+            ordinal = tag.get("primary_occurrence", "")
+            occurrence = int(ordinal) if ordinal.isdecimal() else 0
+            if not 1 <= occurrence <= len(indices):
+                problems.append(f"{address}: invalid primary occurrence")
+            else:
+                home.insert(0, home.pop(indices[occurrence - 1]))
         test = by_role["test"]
         declaration = by_role["declaration"]
         def links(entries):
             return " ".join(f"{e[3]}:{e[4]}" for e in entries)
         state = "pending" if pending else documented.get(address, "implemented" if home else "missing")
         rows.append((address, links(home), links(test), links(declaration), state))
+    # Make folded addresses discoverable by xp2.py without counting them as
+    # independent function bodies or adding separate skeletons.
+    if parents:
+        homes = {r[0]: r[1] for r in rows}
+        rows.extend((a, homes.get(parent, ""), "", "", "folded") for a, parent in parents.items())
+        rows.sort(key=lambda row: int(row[0], 16))
     # Markers are authoritative audit signals. Catch stale or misspelled scope
     # changes instead of letting an out-of-inventory marker pass unnoticed.
     marker_roles = {"pending", "test", "declaration"}
@@ -122,9 +284,13 @@ def audit(root, evidence, output=None):
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
-            writer.writerow(("rva", "home", "test", "declaration", "status"))
-            writer.writerows(rows)
-    return {"expected": len(expected), "pending": sum(r[4] == "pending" for r in rows), "implemented": sum(r[4] == "implemented" for r in rows), "partial": sum(r[4] == "partial" for r in rows), "problems": problems}
+            writer.writerow(("rva", "home", "test", "declaration", "status", "parent_rva"))
+            writer.writerows((*row, parents.get(row[0], "")) for row in rows)
+    counts = Counter(r[4] for r in rows)
+    return {"expected": len(expected), "folded": len(parents),
+            "decisions": sum(map(len, decisions.values())),
+            "pending": counts["pending"], "implemented": counts["implemented"],
+            "partial": counts["partial"], "problems": problems}
 
 
 def main():
@@ -135,6 +301,7 @@ def main():
     from xp2 import evidence as default_evidence
     evidence = args.evidence or default_evidence()
     result = audit(args.root, evidence, args.root / "target/classes/homes.tsv")
+    print(f"checked {result['decisions']:,} import decisions, {result['folded']:,} folded addresses")
     print(f"audited {result['expected']:,} addresses: {result['implemented']:,} implemented, {result['partial']:,} partial, {result['pending']:,} pending, {len(result['problems']):,} problems")
     for problem in result["problems"][:100]:
         print(problem)

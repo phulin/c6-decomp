@@ -386,10 +386,10 @@ void c6::components::PlacementRules::Uninitialize() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock definitions
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 pending 0x2bef0e0
-// DWARF Rules_Placement.cpp:60
 GameCore::Rules::Placement::Instance & GameCore::Rules::Placement::Get() {
     throw "TODO: reconstruct 0x2bef0e0";
 }
-#endif // XP2 scaffold: outside stock definitions
+#endif // XP2 scaffold

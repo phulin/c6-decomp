@@ -778,3 +778,10 @@ private:
 [[nodiscard]] Int CountOutgoingRoutesTo(const trade::Manager&, Int owner, Int other);
 
 } // namespace c6::diplomacy
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2be2670  stock game-access
+    // DWARF Rules_Diplomacy.cpp:38
+    GameCore::Rules::Diplomacy::Instance & GameCore::Rules::Diplomacy::Get();
+#endif // XP2 scaffold

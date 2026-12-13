@@ -552,10 +552,10 @@ c6::appeal::PlotRequirement::~PlotRequirement() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock definitions
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 pending 0x2bd34e0
-// DWARF Rules_Appeal.cpp:47
 GameCore::Rules::Appeal::Instance & GameCore::Rules::Appeal::Get() {
     throw "TODO: reconstruct 0x2bd34e0";
 }
-#endif // XP2 scaffold: outside stock definitions
+#endif // XP2 scaffold

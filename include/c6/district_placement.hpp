@@ -94,9 +94,3 @@ struct Construction {
 };
 
 } // namespace c6::district_placement
-
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2be2c10
-// DWARF Rules_Districts.cpp:30; GameCore::Rules::Districts::Get()
-GameCore::Rules::Districts::Instance & GameCore::Rules::Districts::Get();
-#endif // XP2 scaffold: outside stock declarations

@@ -534,3 +534,16 @@ protected:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2a474e0  stock game-access
+    // DWARF Map_Instance.cpp:149
+    const GameCore::Map::Instance & GameCore::Map::Get();
+    // XP2 declaration 0x2a47570  stock game-access
+    // DWARF Map_Instance.cpp:193
+    GameCore::Map::Instance & GameCore::Map::EditInstance();
+    // XP2 declaration 0x2a47580  stock game-access
+    // DWARF Map_Instance.cpp:201
+    GameCore::Map::Instance & GameCore::Map::Edit();
+#endif // XP2 scaffold

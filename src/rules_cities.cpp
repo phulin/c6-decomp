@@ -75,10 +75,10 @@ const GameCore::City::Instance * GameCore::Rules::Cities::Shared::Instance::GetN
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock definitions
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 pending 0x2bd40d0
-// DWARF Rules_Cities.cpp:64
 GameCore::Rules::Cities::Instance & GameCore::Rules::Cities::Get() {
     throw "TODO: reconstruct 0x2bd40d0";
 }
-#endif // XP2 scaffold: outside stock definitions
+#endif // XP2 scaffold

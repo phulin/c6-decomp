@@ -459,11 +459,3 @@ void UnitStart::TurnStartCheck(movement::Id id) {
 }
 
 }  // namespace c6
-
-#if 0 // XP2 scaffold: outside stock definitions
-// XP2 pending 0x2bf3fa0
-// DWARF Rules_Units.cpp:58
-GameCore::Rules::Units::Instance & GameCore::Rules::Units::Get() {
-    throw "TODO: reconstruct 0x2bf3fa0";
-}
-#endif // XP2 scaffold: outside stock definitions

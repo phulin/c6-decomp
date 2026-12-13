@@ -659,10 +659,11 @@ void test_0x2bef330() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock tests
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 test 0x2bef0e0
-// DWARF Rules_Placement.cpp:60; GameCore::Rules::Placement::Get()
-void test_2bef0e0() {
+void test_0x2bef0e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bef0e0";
 }
-#endif // XP2 scaffold: outside stock tests
+#endif // XP2 scaffold

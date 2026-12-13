@@ -113,15 +113,11 @@ void test_0x28ea3c0() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock tests
-// XP2 test 0x28e5630
-// DWARF Configuration_Game.cpp:530; GameCore::Configuration::Game::GetInstance()
-void test_28e5630() {
-    throw "TODO: verify 0x28e5630";
-}
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 test 0x28eaa30
-// DWARF Configuration_Map.cpp:263; GameCore::Configuration::Map::GetInstance()
-void test_28eaa30() {
+void test_0x28eaa30() {
+    // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28eaa30";
 }
-#endif // XP2 scaffold: outside stock tests
+#endif // XP2 scaffold

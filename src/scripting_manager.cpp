@@ -66,11 +66,3 @@ GameCore::Scripting::Manager::StateEntry::StateEntry() {
     throw "TODO: reconstruct 0x2d4d7e0";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold: outside stock definitions
-// XP2 pending 0x2ce7870
-// DWARF Lua_Utility.cpp:155
-bool GameCore::luaL_optbool(lua_State*, int, bool) {
-    throw "TODO: reconstruct 0x2ce7870";
-}
-#endif // XP2 scaffold: outside stock definitions

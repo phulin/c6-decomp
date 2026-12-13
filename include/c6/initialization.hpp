@@ -1157,3 +1157,10 @@ class Initializer {
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x28e5630  stock configuration
+    // DWARF Configuration_Game.cpp:530
+    const GameCore::Configuration::Game::Instance & GameCore::Configuration::Game::GetInstance();
+#endif // XP2 scaffold

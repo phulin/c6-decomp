@@ -26,7 +26,7 @@ audit. The source tags are authoritative when lines move.
    find addresses selected by the stock graph. The full scaffold includes
    infrastructure, presentation and built-in AI that are outside our goal.
 2. Read the nearby active C++, relevant RE notes, and the assembly. Consult
-   [ownership flags](scaffold_mismatches.tsv) before enabling a split
+   [resolved owners](scaffold_owners.tsv) before enabling a split
    class. DWARF signatures can refer to native aliases or types represented
    differently in the simulator. A class may also have multiple destructor
    entry points or an existing equivalent helper.
@@ -48,17 +48,29 @@ audit. The source tags are authoritative when lines move.
 
 ## Placement evidence
 
-The initial import selected a unique C++ class when the native addresses
-agreed on an owner. It also used explicit homes for shared game objects and
-a majority of at least three method anchors for split objects. Other classes
-went into the module with the most address evidence, or a new module based
-on the original source and type family. Large template families are grouped
-into lexical ranges. The [review list](scaffold_mismatches.tsv) preserves
-ambiguous or split placement, repeated source tags, shared native bodies
-and signatures needing manual work. Rows marked `outside-scaffold` cover the
-334 stock candidates without a generated class method, including free
-functions, template instantiations and lambda cases. No separate scaffold
-is generated for lambda bodies.
+The [original import findings](scaffold_import.tsv) are fixed audit inputs.
+Each entry has a decision in one of four tables. Keep the decisions current
+when moving code. The import records describe the initial tree.
+
+* [Class owners](scaffold_owners.tsv) give the native header and line,
+  simulator module, declaration target and other implementation sites.
+  Follow DWARF for ownership and inheritance. A native target retains its
+  own type when the simulator uses several views of that type or combines
+  distinct classes. A `c6::` target names an existing class. Some classes
+  have no pending methods left.
+* [Repeated addresses](scaffold_tags.tsv) identify the primary implementation
+  and any additional sites for the same native body. When the same file
+  has multiple tags for an address, `primary_occurrence` counts matching
+  tags from one in file order. Count the RVA once.
+* [Shared bodies and signatures](scaffold_shared.tsv) give the declaration
+  home for the two internal-linkage route tables and the city operation
+  handler. Each shared address has one source and one test.
+* [Additional stock addresses](scaffold_outside.tsv) link compiler-generated
+  closures to their enclosing functions. Reconstruct each closure with its
+  parent. The audit checks each parent signature against the demangled
+  symbol and indexes its location with status `folded`. Other entries have
+  their own declaration, definition and test markers. A closure adds no
+  independent implementation or test count.
 
 `tools/stitch.py` was the one-time staging importer. Do not regenerate
 over the working C++. The [offline generator](classes.md) can refresh the

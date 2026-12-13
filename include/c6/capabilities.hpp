@@ -115,8 +115,9 @@ public:
 
 } // namespace c6::capabilities
 
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2965910
-// DWARF Game_Capabilities.cpp:227; GameCore::Game::Capabilities::Get()
-const GameCore::Game::Capabilities::Manager & GameCore::Game::Capabilities::Get();
-#endif // XP2 scaffold: outside stock declarations
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2965910  stock game-access
+    // DWARF Game_Capabilities.cpp:227
+    const GameCore::Game::Capabilities::Manager & GameCore::Game::Capabilities::Get();
+#endif // XP2 scaffold

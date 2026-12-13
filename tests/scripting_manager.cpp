@@ -81,11 +81,3 @@ void test_0x2d4d7e0() {
     throw "TODO: verify 0x2d4d7e0";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold: outside stock tests
-// XP2 test 0x2ce7870
-// DWARF Lua_Utility.cpp:155; GameCore::luaL_optbool(lua_State*, int, bool)
-void test_2ce7870() {
-    throw "TODO: verify 0x2ce7870";
-}
-#endif // XP2 scaffold: outside stock tests

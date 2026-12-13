@@ -1964,3 +1964,11 @@ void c6::initialization::Player::InitializeAgenda(GameCore::AgendaTypes agenda) 
     throw "TODO: reconstruct 0x2b30de0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+// XP2 pending 0x28e5630
+const GameCore::Configuration::Game::Instance & GameCore::Configuration::Game::GetInstance() {
+    throw "TODO: reconstruct 0x28e5630";
+}
+#endif // XP2 scaffold

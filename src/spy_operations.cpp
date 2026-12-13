@@ -4327,10 +4327,10 @@ void c6::spy_operations::KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock definitions
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 pending 0x2be6270
-// DWARF Rules_Espionage.cpp:56
 GameCore::Rules::Espionage::Instance & GameCore::Rules::Espionage::Get() {
     throw "TODO: reconstruct 0x2be6270";
 }
-#endif // XP2 scaffold: outside stock definitions
+#endif // XP2 scaffold

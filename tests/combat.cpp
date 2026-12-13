@@ -1287,10 +1287,11 @@ void test_0x2c2ca60() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock tests
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 test 0x2bd88a0
-// DWARF Rules_Combat.cpp:73; GameCore::Rules::Combat::Get()
-void test_2bd88a0() {
+void test_0x2bd88a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bd88a0";
 }
-#endif // XP2 scaffold: outside stock tests
+#endif // XP2 scaffold

@@ -53,6 +53,56 @@ class StitchAudit(unittest.TestCase):
             self.assertIn("missing implementation", joined)  # 0x50
             self.assertIn("missing pending", joined)  # 0x20 and 0x30
 
+    def test_import_decisions_and_aliases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.setup_tree(root)
+            tsv(root / "docs/scaffold_import.tsv", ["review", "owner_or_rva", "other_evidence"],
+                [["multiple-tags", "0x50", ""], ["outside-scaffold", "0x60", "Native::Call(int)::$_0"],
+                 ["outside-scaffold", "0x70", "free function"]])
+            tsv(root / "target/graph/symbols.tsv", ["rva", "symbol"],
+                [["0x10", "Native::Call(int)"], ["0x20", "Native::Call()"],
+                 ["0x60", "Native::Call(int)::$_0::operator()()"]])
+            tsv(root / "docs/scaffold_tags.tsv", ["rva", "primary", "other_sites", "primary_occurrence"],
+                [["0x50", "src/a.cpp", "src/a.cpp src/b.cpp", "2"]])
+            tsv(root / "docs/scaffold_outside.tsv", ["rva", "disposition", "home"],
+                [["0x60", "lambda", "src/a.cpp#0x10"], ["0x70", "scaffold", "src/a.cpp"]])
+            for folder, suffix, role in [("include/c6", "hpp", "declaration"), ("tests", "cpp", "test"),
+                                         ("src", "cpp", "pending")]:
+                (root / folder / ("a." + suffix)).write_text(
+                    "".join(f"// XP2 {role} {a}\n" for a in ("0x10", "0x20", "0x30", "0x70")))
+            with (root / "src/a.cpp").open("a") as stream:
+                stream.write("// Linux XP2 RVA 0x40 and 0x50\n// Linux XP2 RVA 0x50\n")
+            (root / "src/b.cpp").write_text("// Linux XP2 RVA 0x50\n")
+            report = root / "homes.tsv"
+            result = audit(root, root / "target/classes", report)
+            self.assertEqual(result["problems"], [])
+            self.assertEqual(result["expected"], 6)
+            self.assertIn("0x60\tsrc/a.cpp:1\t\t\tfolded\t0x10", report.read_text())
+            self.assertIn("0x50\tsrc/a.cpp:6 src/a.cpp:5 src/b.cpp:1", report.read_text())
+            (root / "src/b.cpp").write_text("")
+            tsv(root / "docs/scaffold_outside.tsv", ["rva", "disposition", "home"],
+                [["0x60", "lambda", "src/a.cpp#0x20"]])
+            errors = "\n".join(audit(root, root / "target/classes")["problems"])
+            self.assertIn("implementation sites differ", errors)
+            self.assertIn("missing ['0x70']", errors)
+            self.assertIn("lambda parent", errors)
+
+    def test_native_owner_must_match_actual_class(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.setup_tree(root)
+            tsv(root / "docs/scaffold_import.tsv", ["review", "owner_or_rva"], [["split-owner", "Native"]])
+            tsv(root / "docs/scaffold_owners.tsv", ["owner", "module", "target", "dwarf"],
+                [["Native", "a", "Good", "Type.h:9"]])
+            tsv(root / "target/classes/classes.tsv", ["owner", "file", "line"], [["Native", "Type.h", "9"]])
+            tsv(root / "target/classes/methods.tsv", ["owner", "rva"], [["Native", "0x10"]])
+            (root / "include/c6/a.hpp").write_text(
+                "struct Good {};\nstruct Wrong {\n#if 0 // XP2 scaffold\n// Native\n"
+                "// XP2 declaration 0x10\n#endif // XP2 scaffold\n};\n")
+            errors = "\n".join(audit(root, root / "target/classes")["problems"])
+            self.assertIn("declaration outside Good", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

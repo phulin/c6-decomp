@@ -1014,11 +1014,3 @@ int main() {
         return 1;
     }
 }
-
-#if 0 // XP2 scaffold: outside stock tests
-// XP2 test 0x2be2c10
-// DWARF Rules_Districts.cpp:30; GameCore::Rules::Districts::Get()
-void test_2be2c10() {
-    throw "TODO: verify 0x2be2c10";
-}
-#endif // XP2 scaffold: outside stock tests

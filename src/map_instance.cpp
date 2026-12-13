@@ -1512,3 +1512,19 @@ void GameCore::Map::CityContainer::RemoveCity(const GameCore::Player::ComponentI
     throw "TODO: reconstruct 0x2a41810";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+// XP2 pending 0x2a474e0
+const GameCore::Map::Instance & GameCore::Map::Get() {
+    throw "TODO: reconstruct 0x2a474e0";
+}
+// XP2 pending 0x2a47570
+GameCore::Map::Instance & GameCore::Map::EditInstance() {
+    throw "TODO: reconstruct 0x2a47570";
+}
+// XP2 pending 0x2a47580
+GameCore::Map::Instance & GameCore::Map::Edit() {
+    throw "TODO: reconstruct 0x2a47580";
+}
+#endif // XP2 scaffold

@@ -286,9 +286,3 @@ struct CityYields {
 };
 
 } // namespace c6
-
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2bf59f0
-// DWARF Rules_Yield.cpp:66; GameCore::Rules::Yields::Get()
-GameCore::Rules::Yields::Instance & GameCore::Rules::Yields::Get();
-#endif // XP2 scaffold: outside stock declarations

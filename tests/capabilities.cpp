@@ -254,10 +254,11 @@ void test_0x290df70() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock tests
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 test 0x2965910
-// DWARF Game_Capabilities.cpp:227; GameCore::Game::Capabilities::Get()
-void test_2965910() {
+void test_0x2965910() {
+    // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2965910";
 }
-#endif // XP2 scaffold: outside stock tests
+#endif // XP2 scaffold

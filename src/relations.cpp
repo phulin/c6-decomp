@@ -2315,3 +2315,11 @@ void c6::diplomacy::PlayerAdjustFavorFromEmbassies::GetTypeInfo(GameEffects::Typ
     throw "TODO: reconstruct 0x23dd5d0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+// XP2 pending 0x2be2670
+GameCore::Rules::Diplomacy::Instance & GameCore::Rules::Diplomacy::Get() {
+    throw "TODO: reconstruct 0x2be2670";
+}
+#endif // XP2 scaffold

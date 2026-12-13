@@ -154,11 +154,3 @@ void test_0x2b52fe0() {
     throw "TODO: verify 0x2b52fe0";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold: outside stock tests
-// XP2 test 0x2bf1370
-// DWARF Rules_Player.cpp:60; GameCore::Rules::Players::Get()
-void test_2bf1370() {
-    throw "TODO: verify 0x2bf1370";
-}
-#endif // XP2 scaffold: outside stock tests

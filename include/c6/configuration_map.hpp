@@ -58,11 +58,9 @@ protected:
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x28e5630
-// DWARF Configuration_Game.cpp:530; GameCore::Configuration::Game::GetInstance()
-const GameCore::Configuration::Game::Instance & GameCore::Configuration::Game::GetInstance();
-// XP2 declaration 0x28eaa30
-// DWARF Configuration_Map.cpp:263; GameCore::Configuration::Map::GetInstance()
-const GameCore::Configuration::Map::Instance & GameCore::Configuration::Map::GetInstance();
-#endif // XP2 scaffold: outside stock declarations
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x28eaa30  stock configuration
+    // DWARF Configuration_Map.cpp:263
+    const GameCore::Configuration::Map::Instance & GameCore::Configuration::Map::GetInstance();
+#endif // XP2 scaffold

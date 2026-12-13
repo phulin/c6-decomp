@@ -72,10 +72,11 @@ void test_0x26ae150() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock tests
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 test 0x2be60e0
-// DWARF Rules_Era.cpp:30; GameCore::Rules::Era::Get()
-void test_2be60e0() {
+void test_0x2be60e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2be60e0";
 }
-#endif // XP2 scaffold: outside stock tests
+#endif // XP2 scaffold

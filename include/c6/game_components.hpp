@@ -485,3 +485,22 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2be2c10  stock game-access
+    // DWARF Rules_Districts.cpp:30
+    GameCore::Rules::Districts::Instance & GameCore::Rules::Districts::Get();
+    // XP2 declaration 0x2be2dd0  stock game-access
+    // DWARF Rules_Economic.cpp:63
+    GameCore::Rules::Economic::Instance & GameCore::Rules::Economic::Get();
+    // XP2 declaration 0x2bea8b0  stock game-access
+    // DWARF Rules_Improvement.cpp:60
+    GameCore::Rules::Improvements::Instance & GameCore::Rules::Improvements::Get();
+    // XP2 declaration 0x2bf3fa0  stock game-access
+    // DWARF Rules_Units.cpp:58
+    GameCore::Rules::Units::Instance & GameCore::Rules::Units::Get();
+    // XP2 declaration 0x2bf59f0  stock game-access
+    // DWARF Rules_Yield.cpp:66
+    GameCore::Rules::Yields::Instance & GameCore::Rules::Yields::Get();
+#endif // XP2 scaffold

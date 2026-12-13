@@ -1291,8 +1291,9 @@ public:
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2bece60
-// DWARF Rules_Movement.cpp:53; GameCore::Rules::Movement::Get()
-GameCore::Rules::Movement::Instance & GameCore::Rules::Movement::Get();
-#endif // XP2 scaffold: outside stock declarations
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2bece60  stock game-access
+    // DWARF Rules_Movement.cpp:53
+    GameCore::Rules::Movement::Instance & GameCore::Rules::Movement::Get();
+#endif // XP2 scaffold

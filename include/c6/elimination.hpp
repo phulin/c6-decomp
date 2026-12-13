@@ -163,3 +163,10 @@ private:
 };
 
 } // namespace c6::elimination
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2bf1370  stock game-access
+    // DWARF Rules_Player.cpp:60
+    GameCore::Rules::Players::Instance & GameCore::Rules::Players::Get();
+#endif // XP2 scaffold

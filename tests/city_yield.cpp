@@ -562,11 +562,3 @@ void test_0x2195000() {
     throw "TODO: verify 0x2195000";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold: outside stock tests
-// XP2 test 0x2bf59f0
-// DWARF Rules_Yield.cpp:66; GameCore::Rules::Yields::Get()
-void test_2bf59f0() {
-    throw "TODO: verify 0x2bf59f0";
-}
-#endif // XP2 scaffold: outside stock tests

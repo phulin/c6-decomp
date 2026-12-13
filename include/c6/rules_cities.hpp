@@ -55,8 +55,9 @@ public:
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2bd40d0
-// DWARF Rules_Cities.cpp:64; GameCore::Rules::Cities::Get()
-GameCore::Rules::Cities::Instance & GameCore::Rules::Cities::Get();
-#endif // XP2 scaffold: outside stock declarations
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2bd40d0  stock game-access
+    // DWARF Rules_Cities.cpp:64
+    GameCore::Rules::Cities::Instance & GameCore::Rules::Cities::Get();
+#endif // XP2 scaffold

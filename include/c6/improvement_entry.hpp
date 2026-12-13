@@ -45,9 +45,3 @@ struct Rules {
 };
 
 } // namespace c6::improvement_entry
-
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2bea8b0
-// DWARF Rules_Improvement.cpp:60; GameCore::Rules::Improvements::Get()
-GameCore::Rules::Improvements::Instance & GameCore::Rules::Improvements::Get();
-#endif // XP2 scaffold: outside stock declarations

@@ -3903,10 +3903,11 @@ void test_0x23aea50() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock tests
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 test 0x2be6270
-// DWARF Rules_Espionage.cpp:56; GameCore::Rules::Espionage::Get()
-void test_2be6270() {
+void test_0x2be6270() {
+    // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2be6270";
 }
-#endif // XP2 scaffold: outside stock tests
+#endif // XP2 scaffold

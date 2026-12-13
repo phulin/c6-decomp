@@ -1000,11 +1000,3 @@ found_city::Record* DistrictWork::EditCity(district_placement::World& world) {
 }
 
 } // namespace c6
-
-#if 0 // XP2 scaffold: outside stock definitions
-// XP2 pending 0x2be2c10
-// DWARF Rules_Districts.cpp:30
-GameCore::Rules::Districts::Instance & GameCore::Rules::Districts::Get() {
-    throw "TODO: reconstruct 0x2be2c10";
-}
-#endif // XP2 scaffold: outside stock definitions

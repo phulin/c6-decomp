@@ -92,10 +92,11 @@ void test_0x26ac590() {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock tests
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 test 0x2bd40d0
-// DWARF Rules_Cities.cpp:64; GameCore::Rules::Cities::Get()
-void test_2bd40d0() {
+void test_0x2bd40d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bd40d0";
 }
-#endif // XP2 scaffold: outside stock tests
+#endif // XP2 scaffold

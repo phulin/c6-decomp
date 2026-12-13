@@ -258,11 +258,3 @@ void Rules::placed(Id owner, movement::Id unit, PlotCoord previous) {
 
 } // namespace improvement_entry
 } // namespace c6
-
-#if 0 // XP2 scaffold: outside stock definitions
-// XP2 pending 0x2bea8b0
-// DWARF Rules_Improvement.cpp:60
-GameCore::Rules::Improvements::Instance & GameCore::Rules::Improvements::Get() {
-    throw "TODO: reconstruct 0x2bea8b0";
-}
-#endif // XP2 scaffold: outside stock definitions

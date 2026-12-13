@@ -410,3 +410,11 @@ Localization::String c6::elimination::PlayerRules::GetWarmongerLevel(int iWarmon
     throw "TODO: reconstruct 0x2bf18f0";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+// XP2 pending 0x2bf1370
+GameCore::Rules::Players::Instance & GameCore::Rules::Players::Get() {
+    throw "TODO: reconstruct 0x2bf1370";
+}
+#endif // XP2 scaffold

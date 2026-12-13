@@ -51,40 +51,26 @@ const int & GameCore::InitializeOnUse<int>::Get() const {
 }
 #endif // XP2 scaffold
 
-#if 0 // XP2 scaffold: outside stock definitions
-// XP2 pending 0x233d560
-// DWARF GameEffects_Utilities.cpp:109
-std::string GameEffects::StringOrEmpty(char const*) {
-    throw "TODO: reconstruct 0x233d560";
-}
-// XP2 pending 0x244c060
-// DWARF GameEffects_Utilities.h:82
-void GameEffects::MakeHash(unsigned long&) {
-    throw "TODO: reconstruct 0x244c060";
-}
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
 // XP2 pending 0x2d57760
-// DWARF Utilities.cpp:19
 Crypto::CRC & GameCore::Utilities::GetLazyHasher() {
     throw "TODO: reconstruct 0x2d57760";
 }
 // XP2 pending 0x2d57820
-// DWARF Utilities.cpp:61
 uint GameCore::Utilities::GetChecksumSeed() {
     throw "TODO: reconstruct 0x2d57820";
 }
 // XP2 pending 0x2d57830
-// DWARF Utilities.cpp:67
 uint GameCore::Utilities::MakeChecksum(void const*, unsigned int, unsigned int) {
     throw "TODO: reconstruct 0x2d57830";
 }
 // XP2 pending 0x2d578c0
-// DWARF Utilities.cpp:99
 int GameCore::Utilities::Range(int, int, int) {
     throw "TODO: reconstruct 0x2d578c0";
 }
 // XP2 pending 0x2d57bf0
-// DWARF Utilities.cpp:301
 const GameCore::Utilities::AliasArray & GameCore::Utilities::GetAliasArray(unsigned int) {
     throw "TODO: reconstruct 0x2d57bf0";
 }
-#endif // XP2 scaffold: outside stock definitions
+#endif // XP2 scaffold

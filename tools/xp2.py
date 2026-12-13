@@ -35,7 +35,10 @@ def show(folder, addresses):
             print(f"// {a}  " + " | ".join(symbols[a]))
             if a in homes:
                 h = homes[a]
-                print("// Indexed locations", h["declaration"], h["home"], h["test"])
+                if h["status"] == "folded":
+                    print("// Reconstruct with enclosing function", h["parent_rva"], h["home"])
+                else:
+                    print("// Indexed locations", h["declaration"], h["home"], h["test"])
             pos, size = meta["index"][a]
             listing.seek(pos)
             body = listing.read(size).decode()

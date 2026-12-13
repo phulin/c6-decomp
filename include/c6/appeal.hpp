@@ -166,8 +166,9 @@ public:
 };
 } // namespace c6::appeal
 
-#if 0 // XP2 scaffold: outside stock declarations
-// XP2 declaration 0x2bd34e0
-// DWARF Rules_Appeal.cpp:47; GameCore::Rules::Appeal::Get()
-GameCore::Rules::Appeal::Instance & GameCore::Rules::Appeal::Get();
-#endif // XP2 scaffold: outside stock declarations
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+    // XP2 declaration 0x2bd34e0  stock game-access
+    // DWARF Rules_Appeal.cpp:47
+    GameCore::Rules::Appeal::Instance & GameCore::Rules::Appeal::Get();
+#endif // XP2 scaffold

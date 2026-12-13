@@ -754,11 +754,3 @@ void test_0x28890c0() {
     throw "TODO: verify 0x28890c0";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold: outside stock tests
-// XP2 test 0x2be2dd0
-// DWARF Rules_Economic.cpp:63; GameCore::Rules::Economic::Get()
-void test_2be2dd0() {
-    throw "TODO: verify 0x2be2dd0";
-}
-#endif // XP2 scaffold: outside stock tests

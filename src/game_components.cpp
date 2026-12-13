@@ -826,3 +826,27 @@ GameCore::Rules::Units::Shared::Instance::Instance() {
     throw "TODO: reconstruct 0x26ae910";
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// Free functions and template instantiations
+// XP2 pending 0x2be2c10
+GameCore::Rules::Districts::Instance & GameCore::Rules::Districts::Get() {
+    throw "TODO: reconstruct 0x2be2c10";
+}
+// XP2 pending 0x2be2dd0
+GameCore::Rules::Economic::Instance & GameCore::Rules::Economic::Get() {
+    throw "TODO: reconstruct 0x2be2dd0";
+}
+// XP2 pending 0x2bea8b0
+GameCore::Rules::Improvements::Instance & GameCore::Rules::Improvements::Get() {
+    throw "TODO: reconstruct 0x2bea8b0";
+}
+// XP2 pending 0x2bf3fa0
+GameCore::Rules::Units::Instance & GameCore::Rules::Units::Get() {
+    throw "TODO: reconstruct 0x2bf3fa0";
+}
+// XP2 pending 0x2bf59f0
+GameCore::Rules::Yields::Instance & GameCore::Rules::Yields::Get() {
+    throw "TODO: reconstruct 0x2bf59f0";
+}
+#endif // XP2 scaffold
