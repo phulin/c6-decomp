@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2cf1230	c6::regions::Analysis::onSegment	tests/regions.cpp path	implemented	-
 0x2cf1890	c6::regions::Analysis::intersects	tests/regions.cpp path	implemented	-
 0x2cf55b0	c6::regions::Analysis::Initialize	tests/regions.cpp path	implemented	-
-0x2cf55c0	c6::regions::Analysis::Uninitialize	tests/regions.cpp path	partial	Clears points and lines. Triangulation, chain and graph scratch storage external.
+0x2cf55c0	c6::regions::Analysis::Uninitialize	tests/regions.cpp path, marking	implemented	Clears all six lists including chains and graph.
 0x2cfc3e0	c6::regions::Round	tests/regions.cpp lines	implemented	-
 0x2d02980	c6::regions::Instance::Instance	tests/regions.cpp records	implemented	Explicit invalid ID until a pool assigns one.
 0x2d029f0	c6::regions::Instance::Initialize	tests/regions.cpp records	implemented	-
@@ -30,11 +30,11 @@ rva	implementation	test	status	limits
 0x2d04550	c6::regions::Builder::Builder	tests/regions.cpp path	implemented	-
 0x2d04580	c6::regions::Builder::Initialize	tests/regions.cpp path	implemented	Shared pathfinder with region callbacks.
 0x2d04730	c6::regions::Builder::PathDest	tests/regions.cpp path	implemented	-
-0x2d04770	c6::regions::Builder::RegionValid	tests/regions.cpp path	implemented	Supplied map-analysis points and initialized line records. Archived ownership unresolved.
+0x2d04770	c6::regions::Builder::RegionValid	tests/regions.cpp path	implemented	Uses the analysis point list and live line interiors separately.
 0x2d04c60	c6::regions::Builder::JoinRegion	tests/regions.cpp path	implemented	-
 0x2d04ce0	c6::regions::Builder::Uninitialize	tests/regions.cpp path	implemented	-
-0x2d04d20	c6::regions::Builder::Recalculate	tests/regions.cpp calculate	implemented	Uses Calculate with supplied analysis.
-0x2d04d80	c6::regions::Builder::Calculate	tests/regions.cpp calculate, archive	partial	Supplied whole-map analysis. Inferred points yielded 196 regions against 131 saved. See docs/regions.md.
+0x2d04d20	c6::regions::Builder::Recalculate	tests/regions.cpp calculate	implemented	Rebuilds the pools. Analysis retains prior lines.
+0x2d04d80	c6::regions::Builder::Calculate	tests/regions.cpp calculate, archive	implemented	Uses AnalyzeWholeMap by default. Archived ownership and links matched with inferred prior state. See docs/regions.md.
 0x2d050b0	c6::regions::Builder::BuildContinents	tests/regions.cpp continents	implemented	Ordered area rows, shuffled types and terrain setter supplied. Heap fallback tie order unverified.
 0x2d059a0	c6::regions::AreaSplits::AreaSplits	tests/regions.cpp continents	implemented	-
 0x2d05a20	c6::regions::AreaSplits::operator<	tests/regions.cpp continents	implemented	-

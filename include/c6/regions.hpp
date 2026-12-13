@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/map_analysis.hpp"
 #include "c6/movement.hpp"
 #include "c6/wonders.hpp"
 
@@ -9,10 +10,6 @@
 namespace c6::terrain { struct Builder; }
 
 namespace c6::regions {
-
-using Id = std::uint32_t;
-using Int = std::int32_t;
-constexpr Id none = 0xffffffffu;
 
 struct Container;
 
@@ -38,7 +35,6 @@ struct Instance {
     [[nodiscard]] Id GetLink(Id index) const;
 };
 
-using Cube = std::array<float, 3>;
 void RoundArray(std::span<Cube> output, std::span<const Cube> input);
 Cube Round(const Cube&);
 
@@ -117,20 +113,6 @@ struct Container {
     Slots<Chokepoint>& EditChokepoints();
 };
 
-struct Analysis {
-    struct Line { PlotCoord start, end; };
-    std::vector<PlotCoord> points{};
-    std::vector<Line> lines{};
-    bool initialized = false;
-    void Initialize();
-    void Uninitialize();
-    [[nodiscard]] const std::vector<PlotCoord>& GetChokePoints() const;
-    [[nodiscard]] const std::vector<Line>& GetChokePointLines() const;
-    static Int orientation(PlotCoord a, PlotCoord b, PlotCoord c);
-    static bool onSegment(PlotCoord p, PlotCoord a, PlotCoord b);
-    static bool intersects(PlotCoord a, PlotCoord b, PlotCoord c, PlotCoord d);
-};
-
 struct Area {
     Id id;
     Int plots;
@@ -153,7 +135,7 @@ struct Builder : movement::PathCallbacks {
     bool initialized = false;
     std::unique_ptr<movement::TwoLayer> finder{};
     Analysis analysis{};
-    std::function<void(Analysis&)> analyze_whole_map{};
+    std::function<void(Analysis&)> analyze_whole_map{}; // Optional fixture override
     std::function<void(const Map::Plot&, Int)> set_continent_type{};
 
     void Initialize();

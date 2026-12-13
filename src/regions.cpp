@@ -227,12 +227,15 @@ Slots<Chokepoint>& Container::EditChokepoints() { return chokepoints; }
 // Linux XP2 RVA 0x2cf55b0
 void Analysis::Initialize() { initialized = true; }
 
-// Partial. The analyzer owns additional triangulation and graph scratch vectors.
 // Linux XP2 RVA 0x2cf55c0
 void Analysis::Uninitialize() {
     initialized = false;
+    verts.clear();
+    regions.clear();
     points.clear();
     lines.clear();
+    chains.clear();
+    graph.clear();
 }
 
 // Linux XP2 RVA 0x2d07170
@@ -365,11 +368,11 @@ void Builder::Recalculate() {
     Calculate();
 }
 
-// Partial. Map analysis is supplied and replayed ownership is unresolved.
 // Linux XP2 RVA 0x2d04d80
 void Builder::Calculate() {
-    analyze_whole_map(analysis);
-    for (auto line : analysis.GetChokePointLines()) {
+    if (analyze_whole_map) analyze_whole_map(analysis);
+    else analysis.AnalyzeWholeMap(this);
+    for (const auto& line : analysis.GetChokePointLines()) {
         auto* p = container.AddChokepoint();
         p->Initialize(p->GetID(), line.start, line.end);
     }
