@@ -33,7 +33,7 @@ void test_buyable_plots() {
     const Map map(12, 9, false, false);
     const auto center = map.GetPlotIndex(5, 4);
     std::vector<CulturePlot> plots(map.GetPlotCount());
-    PlotInfluence rules{plots, center, 2, 7, 1, 10, 12, 6, -3, -5, -7, -1, 45};
+    PlotInfluence rules{plots, center, 2, 7, {1, 10, 12, 6, -3, -5, -7, -1}, 45};
     CityCulture culture;
     const auto choices = [&] {
         std::vector<std::int32_t> result;
@@ -48,9 +48,9 @@ void test_buyable_plots() {
     const auto west = center - 1, east = center + 1;
     check(choices() == std::vector<int>{west, center + 11, center - 13,
           center + 12, center - 12, east}, "candidate order");
-    rules.distance_multiplier = std::numeric_limits<std::int32_t>::max();
+    rules.costs.distance_multiplier = std::numeric_limits<std::int32_t>::max();
     check(choices().empty(), "signed base score filter");
-    rules.distance_multiplier = 10;
+    rules.costs.distance_multiplier = 10;
     for (auto id : {center + 11, center - 13, center + 12, center - 12}) {
         plots[id].owner = 4;
     }
@@ -74,7 +74,7 @@ void test_buyable_plots() {
     for (auto& plot : plots) {
         plot = {2, 7};
     }
-    rules.max_distance = 4;
+    rules.costs.max_distance = 4;
     plots[center - 4] = {.visible_resource = true, .water = true};
     plots[center + 4] = {.improvement = 4};
     check(choices() == std::vector<int>{center - 4}, "distant resource bypasses ring penalty");
@@ -87,7 +87,7 @@ void test_buyable_plots() {
     plots[2] = {2, 7};
     plots[3] = {};
     rules.plots = plots;
-    rules.max_distance = 1;
+    rules.costs.max_distance = 1;
     rules.center = 2;
     std::vector<int> wrapped{99};
     culture.GetBuyablePlotList(cylinder, rules, wrapped);
@@ -662,7 +662,7 @@ void test_granary() {
     std::vector<CulturePlot> plots(map.GetPlotCount());
     plots[center] = {0, 9};
     plots[503].visible_resource = true;
-    const PlotInfluence influence{plots, center, 0, 9, 1, 10, 12, 6, -3, -5, -7, -1, 45};
+    const PlotInfluence influence{plots, center, 0, 9, {1, 10, 12, 6, -3, -5, -7, -1}, 45};
     border.buyable_plots = [&] {
         std::vector<int> result;
         state.culture.GetBuyablePlotList(map, influence, result);

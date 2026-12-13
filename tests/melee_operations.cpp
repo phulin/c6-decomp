@@ -325,6 +325,20 @@ void siege_archive() {
             f.game.players[0].city_order.push_back(f.city.key.id);
             f.cities.SetAsCapital(f.city, true);
             f.transfers.RefreshViews();
+            // Resolve the archived coast, hills and bonus-resource values on
+            // the same map that receives the old and replacement cities.
+            f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
+                             {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+            f.defs.terrain_changes = {{100, {plot_yield::production, 1}},
+                                      {101, {plot_yield::food, 1}}, {101, {plot_yield::gold, 1}}};
+            f.defs.resources[0].changes = {plot_yield::Change{2, 2}};
+            f.tiles.players.slots[0] = {0, &f.viewer};
+            for (Id index = 0; index < Id(f.tiles.plots.size()); ++index) {
+                const bool water = index != 29 && index != 73 && (index < 116 || index > 118);
+                f.tiles.plots[index].terrain = water ? 1 : 0;
+            }
+            for (Id index : {26, 28, 71, 73, 113, 114}) f.tiles.plots[index].resource = index == 73 ? 1 : 0;
+            f.cities.BindPlotYields(f.tiles);
             check(f.cities.Create(1, {1, true, true}, {28, 16}, false), "defender capital");
             auto& source = f.create();
             check(source.key == WorkerCityID{1, 131073}, "noncapital defender");
@@ -333,24 +347,7 @@ void siege_archive() {
             for (Id i : {71, 117}) f.cities.AnnexPlot(source, f.grid.GetPlot(i)->location);
             f.cities.starting_tiles[initialization::major] = 6;
             f.cities.buyable = [&](const auto& city) {
-                std::vector<CulturePlot> plots(f.grid.GetPlotCount());
-                // Only the first two rings and their adjacent resources
-                // affect these selections. Supply whole yields for scoring.
-                constexpr Id coast[] = {1, 1}, hills[] = {1}, crabs[] = {1, 1, 2};
-                for (Id index = 0; index < Id(plots.size()); ++index) {
-                    const auto& tile = f.cities.plots[index];
-                    auto& row = plots[index];
-                    row.owner = tile.owner;
-                    if (tile.purchased) row.purchased_by_city = tile.purchased->id;
-                    row.water = index != 29 && index != 73 && (index < 116 || index > 118);
-                    row.yields = row.water ? std::span<const Id>(coast) : std::span<const Id>(hills);
-                }
-                for (Id i : {26, 28, 71, 73, 113, 114}) {
-                    plots[i].visible_resource = true;
-                    if (i != 73) plots[i].yields = crabs;
-                }
-                PlotInfluence rules{plots, 29, city.key.owner, city.key.id, 5, 100, 100, 25, -5, -105, -105, -1, 0};
-                city.turn.culture.GetBuyablePlotList(f.grid, rules, candidates.emplace_back());
+                candidates.push_back(f.cities.BuyablePlots(city));
                 return candidates.back();
             };
             f.cities.annex_signal = [&](Id owner, auto&, const Map::Plot& p, auto) {

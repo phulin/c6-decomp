@@ -6,6 +6,7 @@
 #include "c6/city_transfer.hpp"
 #include "c6/visibility.hpp"
 #include "c6/improvement_entry.hpp"
+#include "c6/map_instance.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -900,6 +901,143 @@ void test_territory() {
           "most tokens less acquired surplus, singleton draws");
 }
 
+void test_live_buyable() {
+    Fixture f;
+    auto& world = f.w;
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields.resize(6);
+    defs.terrains = {{101, true}};
+    defs.features = {{102, true}};
+    defs.resources = {{103, 104, "strategic"}};
+    defs.conditions = {plot_yield::Condition{103, true}};
+    defs.improvements = {{105}};
+    plot_yield::Rules rules{f.map, defs};
+    world.buyable = {};
+    world.BindPlotYields(rules);
+    auto& city = *world.Create(0, {}, center, false);
+    const auto choices = [&] { return world.buyable(city); };
+    const std::vector<Id> ring{500, 545, 589, 457, 590, 413, 591, 414, 548, 415, 460, 504};
+    // Without a player resource binding any attempted visibility query would fail.
+    world.plot_influence.max_distance = 1;
+    world.AcquirePlots(city, 2, false);
+    world.plot_influence.max_distance = 5;
+    world.plot_influence.distance_multiplier = 0;
+    check(choices().empty() && f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u,
+          "owned and nonpositive candidates reject before visibility, yield or random calls");
+    world.plot_influence.distance_multiplier = 100;
+    plot_yield::Player viewer;
+    viewer.unlocked = {false};
+    viewer.revealed.emplace(f.map.GetPlotCount(), 0);
+    rules.players.slots[0] = {0, &viewer};
+    check(choices() == ring, "unowned second ring in signed delta order");
+    auto& west = rules.plots[500];
+    auto& east = rules.plots[504];
+    east.terrain = east.resource = 0;
+    west.improvement = 0;
+    check(choices() == std::vector<Id>{500}, "hidden water resource and ordinary improvement");
+    world.barbarian_camp = 0;
+    auto others = ring;
+    others.erase(others.begin());
+    others.pop_back();
+    check(choices() == others, "camp gets the ring penalty");
+    viewer.unlocked[0] = true;
+    check(choices() == std::vector<Id>{504}, "resource visibility refreshed even with unchanged fog");
+    west.improvement = -1;
+    west.feature = 0;
+    check(choices() == std::vector<Id>{500, 504}, "resource bypasses water and ties wonder");
+    rules.plots[505].resource = 0;
+    check(choices() == std::vector<Id>{504}, "unowned resource beyond the candidate discounts its neighbor");
+    rules.plots[505].resource = -1;
+    rules.plots[499].feature = 0;
+    check(choices() == std::vector<Id>{500}, "adjacent third-ring natural wonder");
+    rules.plots[499].feature = -1;
+    east.terrain = east.resource = west.feature = -1;
+    rules.features.changes[500] = {2};
+    plot_yield::PlotYieldData effect{{{5, 2}}};
+    east.effects = &effect;
+    check(choices() == std::vector<Id>{500, 504}, "all yield types and non-natural effects");
+    rules.climate.droughts = {plot_yield::Drought{1, true, {500}}};
+    check(choices() == std::vector<Id>{504}, "active drought changes the ranking");
+    rules.climate.droughts.clear();
+    auto& other = *world.Create(0, {});
+    const auto* neighbor = f.map.GetPlot(501);
+    world.SetPurchasedByCity(neighbor->location, 0, other.GetID());
+    check(world.plots[501].working == city.key && choices() == std::vector<Id>{504},
+          "same owner and working city do not replace the purchasing city");
+    world.SetPurchasedByCity(neighbor->location, 0, city.GetID());
+    check(choices() == std::vector<Id>{500, 504} && f.gameplay.calls == 601,
+          "restored purchases affect ranking without a draw");
+    world.AcquirePlots(city, 2, false);
+    check(f.annexed.size() == 8 && f.annexed[6] == 500 && f.annexed[7] == 504 &&
+          f.gameplay.calls == 603 && f.gameplay.seed == 0x327884b0 && !f.map_random.calls,
+          "first draw breaks a tie and second draw takes the remaining singleton");
+}
+
+void test_founding_bonus_plots() {
+    Fixture f;
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields.resize(6);
+    defs.improvements = {{100}};
+    defs.improvements[0].appeal_yield = plot_yield::faith;
+    defs.improvements[0].appeal_percent = 100;
+    plot_yield::Rules rules{f.map, defs};
+    plot_yield::Player viewer;
+    rules.players.slots[0] = {0, &viewer};
+    rules.features.changes[500] = {2};
+    rules.plots[499].improvement = f.w.plots[499].improvement = 0;
+    std::vector<std::size_t> reads;
+    rules.unowned_appeal = [&](const auto& p) {
+        check(p.index == 499, "third ring improvement query");
+        reads.push_back(f.annexed.size());
+        return 250; // Enough to beat the extra distance once plot 500 is owned.
+    };
+    f.w.starting_tiles[init::major] = 8;
+    f.w.buyable = {};
+    f.w.BindPlotYields(rules);
+    check(f.manager().Execute(ops::Request{{command}}) == ops::Result::started &&
+          f.annexed.size() == 8 && f.annexed[6] == 500 && f.annexed[7] == 499 &&
+          reads == std::vector<std::size_t>{7} && rules.plots[499].GetOwner() == 0 &&
+          f.gameplay.calls == 603 && f.gameplay.seed == 0x327884b0 && !f.map_random.calls,
+          "founding refreshes eligibility and yields between singleton claims");
+}
+
+void test_wrapped_buyable() {
+    Fixture f;
+    Map grid{2, 3, true, false};
+    f.game.map = &grid;
+    auto& world = f.w;
+    world.plots.resize(grid.GetPlotCount());
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields.resize(6);
+    defs.improvements = {{100}};
+    defs.improvements[0].appeal_yield = plot_yield::faith;
+    plot_yield::Rules rules{grid, defs};
+    plot_yield::Player viewer;
+    rules.players.slots[0] = {0, &viewer};
+    world.BindPlotYields(rules);
+    auto& city = *world.Create(0, {});
+    city.identity.location = {0, 1};
+    world.SetOwner(*grid.GetPlot(2), 0, city.GetID());
+    f.grants.State(1);
+    for (Id i : {0, 1, 4, 5}) world.SetOwner(*grid.GetPlot(i), 1, city.GetID());
+    for (auto& plot : rules.plots) plot.improvement = 0;
+    std::vector<Id> reads;
+    rules.unowned_appeal = [&](const auto& plot) { reads.push_back(plot.index); return 0; };
+    const map::CityPlots purchases{world};
+    const PlotInfluence::Live live{rules, purchases};
+    PlotInfluence influence{{}, 2, 0, city.GetID(), {.max_distance = 1}, -1, &live};
+    std::vector<Id> candidates{90};
+    city.GetCulture().GetBuyablePlotList(grid, influence, candidates);
+    check(candidates == std::vector<Id>{3, 3} && reads == candidates && f.gameplay.calls == 601,
+          "each wrapped visit independently evaluates the reached plot");
+    world.SetOwner(*grid.GetPlot(2), 1, city.GetID());
+    reads.clear();
+    candidates.clear();
+    city.GetCulture().GetBuyablePlotList(grid, influence, candidates);
+    check(candidates.empty() && reads.empty() && f.gameplay.calls == 601,
+          "foreign owner with the same city ID cannot enable a yield read");
+}
+
 constexpr PlotCoord target{19, 13};
 constexpr std::uint32_t target_index = 591;
 
@@ -1122,6 +1260,14 @@ void test_annex_transition() {
     w.AnnexPlot(receiving, init::invalid);
     w.AnnexPlot(receiving, center);
     check(trace == "DCNERSP" && f.gameplay.calls == 601, "destruction, reconstruction, expulsion, new and old reports");
+
+    // With only the improvement manager bound, use its map and camp definition.
+    receiving.identity.location = center;
+    rules.plots[501].improvement = 0;
+    check(w.BuyablePlots(receiving) == std::vector<Id>{501}, "builder supplies regular improvement");
+    build.definitions[0].camp = true;
+    check(w.BuyablePlots(receiving) == std::vector<Id>{546, 458, 547, 459, 503} &&
+          f.gameplay.calls == 601, "live camp definition takes precedence and excludes the camp");
 }
 
 void test_placement_effects() {
@@ -1811,6 +1957,9 @@ int main() {
         test_placement();
         test_territory();
         test_culture_acquisitions();
+        test_live_buyable();
+        test_founding_bonus_plots();
+        test_wrapped_buyable();
         test_ownership();
         test_attributes();
         test_annex_transition();

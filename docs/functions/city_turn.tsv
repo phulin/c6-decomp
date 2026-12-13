@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x28804c0	c6::CityCulture::GetCultureCostNextPlot	tests/city_turn.cpp test_border_queries, tests/found_city.cpp test_recorded_plot_purchase, tests/city_stream.cpp culture	implemented	Uses the live culture acquisition count, supplied cost parameters, game speed and host double pow.
 0x2880530	c6::CityCulture::GetNextBuyablePlot	tests/city_turn.cpp test_border_queries	implemented	Supplied live list query and gameplay RNG
 0x2880950	c6::CityCulture::GetTurnsLeft	tests/city_turn.cpp test_border_queries, tests/tourism.cpp culture_binding, tests/found_city.cpp test_culture_acquisitions	implemented	Uses the current culture yield before border modifiers. Rejects an unbound yield source locally.
-0x2881e20	c6::CityCulture::GetBuyablePlotList	tests/city_turn.cpp test_buyable_plots, test_granary	implemented	Valid city, current dense map, resolved visibility and whole per-yield rows
+0x2881e20	c6::CityCulture::GetBuyablePlotList	tests/city_turn.cpp test_buyable_plots, test_granary, tests/found_city.cpp test_live_buyable, test_founding_bonus_plots, test_wrapped_buyable, test_annex_transition, tests/melee_operations.cpp siege_archive	implemented	Live city purchases, owner resource rules and plot yields or supplied rows. Requires initialized map, player and definitions.
 0x2882d30	c6::CityCulture::GetNoCultureBorderExpansion	tests/city_turn.cpp test_border_queries	implemented	-
 0x2882d50	c6::CityCulture::GetBorderExpansionModifier	tests/city_turn.cpp test_border_queries	implemented	-
 0x28be6e0	c6::CityPower::DoTurnActivate	tests/city_turn.cpp test_power_activation	implemented	Delegates to recalculation using the supplied city context

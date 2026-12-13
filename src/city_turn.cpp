@@ -3,6 +3,7 @@
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
 #include "c6/found_city.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -20,6 +21,51 @@ std::int32_t Add(std::int32_t a, std::int32_t b) noexcept {
 std::int32_t FromWhole(std::int32_t value) noexcept {
     return static_cast<std::int32_t>(std::int64_t{value} * 256);
 }
+
+// Local view for the live map and the resolved rows used by isolated callers.
+// Keep each read separate so a neighbor check never evaluates plot yields.
+struct InfluenceTiles {
+    const PlotInfluence& rules;
+    const PlotInfluence::Live* live = rules.live;
+
+    std::size_t size() const {
+        return live ? live->yields.plots.size() : rules.plots.size();
+    }
+    std::int32_t owner(const Map::Plot& plot) const {
+        return live ? live->yields.plots[plot.index].GetOwner() : rules.plots[plot.index].owner;
+    }
+    std::uint32_t purchased_by(const Map::Plot& plot) const {
+        return live ? live->purchases.GetPurchasedByCityID(plot.location).id
+                    : rules.plots[plot.index].purchased_by_city;
+    }
+    bool resource(const Map::Plot& plot) const {
+        if (!live) return rules.plots[plot.index].visible_resource;
+        const auto& yields = live->yields;
+        const auto* player = yields.players.GetValidPlayer(rules.owner);
+        if (!player) throw std::logic_error("border expansion requires the owner's resource state");
+        const auto type = GrowthPlots::GetResourceType(yields.plots[plot.index]);
+        return yields.GetPlayerVisibleResource(*player, type) != -1;
+    }
+    bool water(const Map::Plot& plot) const {
+        return live ? live->yields.plots[plot.index].IsWater(live->yields.defs)
+                    : rules.plots[plot.index].water;
+    }
+    std::int32_t improvement(const Map::Plot& plot) const {
+        return live ? live->yields.plots[plot.index].GetImprovementType() : rules.plots[plot.index].improvement;
+    }
+    bool wonder(const Map::Plot& plot) const {
+        return live ? live->yields.plots[plot.index].IsNaturalWonder(live->yields.defs)
+                    : rules.plots[plot.index].natural_wonder;
+    }
+    void each_yield(const Map::Plot& plot, const auto& visit) const {
+        if (live) {
+            for (std::int32_t i = 0; i < std::ssize(live->yields.defs.yields); ++i)
+                visit(live->yields.GetYield(plot, i, rules.owner, false));
+        } else {
+            for (const auto yield : rules.plots[plot.index].yields) visit(yield);
+        }
+    }
+};
 
 const ProjectPower* ActiveProject(const CityPower& power, const PowerContext& context) {
     const auto& queue = power.parent ? power.GetCity().GetBuildQueue() : context.queue;
@@ -148,24 +194,25 @@ std::int32_t CityCulture::GetTurnsLeft(const BorderExpansion& border, const Econ
 void CityCulture::GetBuyablePlotList(const Map& map, const PlotInfluence& rules,
     std::vector<std::int32_t>& candidates) const {
     const auto* center = map.GetPlot(rules.center);
-    if (!center || rules.plots.size() != map.GetPlotCount()) {
+    const InfluenceTiles tiles{rules};
+    if (!center || tiles.size() != map.GetPlotCount()) {
         throw std::invalid_argument("border expansion requires a city and matching map plots");
     }
+    const auto& costs = rules.costs;
     candidates.reserve(16);
     auto best = std::numeric_limits<std::int32_t>::max();
-    const auto limit = std::int64_t{rules.max_distance};
+    const auto limit = std::int64_t{costs.max_distance};
     for (auto dx = -limit; dx <= limit; ++dx) {
         for (auto dy = -limit; dy <= limit; ++dy) {
             const auto* plot = map.GetPlotFromDeltaWithRangeCheck(center->location,
-                static_cast<std::int32_t>(dx), static_cast<std::int32_t>(dy), rules.max_distance);
-            if (!plot || rules.plots[plot->index].owner != -1) {
+                static_cast<std::int32_t>(dx), static_cast<std::int32_t>(dy), costs.max_distance);
+            if (!plot || tiles.owner(*plot) != -1) {
                 continue;
             }
             bool adjacent = false;
             for (int direction = 0; direction < 6; ++direction) {
                 if (const auto* neighbor = map.GetAdjacentPlot(plot->location, direction)) {
-                    const auto& row = rules.plots[neighbor->index];
-                    if (row.owner == rules.owner && row.purchased_by_city == rules.city) {
+                    if (tiles.owner(*neighbor) == rules.owner && tiles.purchased_by(*neighbor) == rules.city) {
                         adjacent = true;
                         break;
                     }
@@ -174,48 +221,48 @@ void CityCulture::GetBuyablePlotList(const Map& map, const PlotInfluence& rules,
             if (!adjacent) {
                 continue;
             }
-            const auto distance = map.GetPlotDistance(plot->index, rules.center);
+            const auto distance = map.GetPlotDistance(plot->location, center->location);
             auto score = static_cast<std::int32_t>(
-                std::int64_t{distance} * rules.distance_multiplier * 2);
+                std::int64_t{distance} * costs.distance_multiplier * 2);
             if (score <= 0) {
                 continue;
             }
-            const auto& row = rules.plots[plot->index];
-            if (row.visible_resource) {
+            if (tiles.resource(*plot)) {
                 if (distance <= 3) {
-                    score = Add(score, rules.resource_cost);
+                    score = Add(score, costs.resource_cost);
                 }
             } else {
-                if (row.water) {
-                    score = Add(score, rules.water_cost);
+                if (tiles.water(*plot)) {
+                    score = Add(score, costs.water_cost);
                 }
                 if (distance > 3) {
-                    score = Add(score, rules.ring_cost);
+                    score = Add(score, costs.ring_cost);
                 }
             }
-            if (row.improvement != -1) {
-                score = Add(score, row.improvement == rules.barbarian_camp
-                    ? rules.ring_cost : rules.improvement_cost);
+            const auto improvement = tiles.improvement(*plot);
+            if (improvement != -1) {
+                score = Add(score, improvement == rules.barbarian_camp
+                    ? costs.ring_cost : costs.improvement_cost);
             }
-            if (row.natural_wonder) {
-                score = Add(score, rules.natural_wonder_cost);
+            if (tiles.wonder(*plot)) {
+                score = Add(score, costs.natural_wonder_cost);
             }
-            for (const auto yield : row.yields) {
-                score = Add(score, static_cast<std::int32_t>(std::int64_t{yield} * rules.yield_point_cost));
-            }
+            tiles.each_yield(*plot, [&](std::int32_t yield) {
+                score = Add(score, static_cast<std::int32_t>(std::int64_t{yield} * costs.yield_point_cost));
+            });
             bool near_wonder = false;
             for (int direction = 0; direction < 6; ++direction) {
                 const auto* neighbor = map.GetAdjacentPlot(plot->location, direction);
-                if (!neighbor || rules.plots[neighbor->index].owner != -1) {
+                if (!neighbor || tiles.owner(*neighbor) != -1) {
                     continue;
                 }
-                const auto& other = rules.plots[neighbor->index];
-                if (other.visible_resource) {
+                const auto adjacent_distance = map.GetPlotDistance(neighbor->location, center->location);
+                if (tiles.resource(*neighbor)) {
                     score = Add(score, -1);
                 }
-                if (other.natural_wonder) {
+                if (tiles.wonder(*neighbor)) {
                     score = Add(score, -1);
-                    if (map.GetPlotDistance(neighbor->index, rules.center) < 4) {
+                    if (adjacent_distance < 4) {
                         near_wonder = true;
                     }
                 }

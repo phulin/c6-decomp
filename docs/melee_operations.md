@@ -305,8 +305,10 @@ contains four plots. `AcquirePlots` at `0x28800d0` therefore calls
 71. Scoring again leaves snow hills 116, 117 and 118 tied. The second
 draw selects 118. Restoring the former territory adds 117 back.
 
-The test uses the archived gameplay database's influence costs and supplies
-the relevant terrain, visible resources and whole yield totals. The map
+The test uses the stock influence costs and supplies terrain and resource
+definitions for the relevant coast, hills and resource plots. The live
+[border query](city_turn.md#border-choice-and-randomness) reads ownership
+and calculates resource visibility and yields for each selection. The map
 reader in `c6-re/tools/linux/map_state_audit.py` gives the previous seven
 plot IDs and the final eight from the two map records. The recipient owns
 and works 28, 29, 30, 71, 72, 73, 117 and 118. The candidate lists and

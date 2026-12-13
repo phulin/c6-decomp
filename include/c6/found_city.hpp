@@ -453,6 +453,8 @@ struct World {
     std::function<void(const std::string&)> mark_name{};
     std::function<void(Hash, NotificationTarget)> city_report{};
     std::function<WorkerInputs(Record&)> workers{};
+    PlotInfluenceParameters plot_influence{};
+    Id barbarian_camp = -1; // Resolved improvement index when no builder is bound.
     std::function<std::vector<Id>(const Record&)> buyable{};
     // Plot index in the last argument. -1 when no plot is involved.
     std::function<void(Step, Record*, StartingUnit*, Id)> dispatch{};
@@ -508,6 +510,7 @@ struct World {
     void ClearCityAttributes(const Map::Plot&);
     void SetOwner(const Map::Plot&, Id player, Hash city);
     void BindPlotYields(plot_yield::Rules&);
+    [[nodiscard]] std::vector<Id> BuyablePlots(const Record&);
     [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYields(Hash id) const;
     void ReplacePlotYields(const Map::Plot&, const Record&);
     Hash AddPlotYields(const Map::Plot&, const Record&, Id improvement);

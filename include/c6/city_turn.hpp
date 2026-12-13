@@ -11,6 +11,8 @@
 #include <vector>
 
 namespace c6::found_city { struct Record; }
+namespace c6::map { struct CityPlots; }
+namespace c6::plot_yield { struct Rules; }
 namespace c6::unit_lifetime { struct Manager; }
 namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
 
@@ -28,20 +30,31 @@ struct CulturePlot {
     std::span<const std::int32_t> yields{};
 };
 
+// PLOT_INFLUENCE_* global parameters for the standard XP2 rules.
+struct PlotInfluenceParameters {
+    std::int32_t max_distance = 5;
+    std::int32_t distance_multiplier = 100;
+    std::int32_t ring_cost = 100;
+    std::int32_t water_cost = 25;
+    std::int32_t improvement_cost = -5;
+    std::int32_t resource_cost = -105;
+    std::int32_t natural_wonder_cost = -105;
+    std::int32_t yield_point_cost = -1;
+};
+
 struct PlotInfluence {
+    struct Live {
+        const plot_yield::Rules& yields;
+        const map::CityPlots& purchases;
+    };
     std::span<const CulturePlot> plots;
     std::int32_t center;
     std::int32_t owner;
     std::uint32_t city;
-    std::int32_t max_distance;
-    std::int32_t distance_multiplier;
-    std::int32_t ring_cost;
-    std::int32_t water_cost;
-    std::int32_t improvement_cost;
-    std::int32_t resource_cost;
-    std::int32_t natural_wonder_cost;
-    std::int32_t yield_point_cost;
-    std::int32_t barbarian_camp;
+    PlotInfluenceParameters costs{};
+    std::int32_t barbarian_camp = -1;
+    // With a live map, read only the fields reached by the ranking pass.
+    const Live* live = nullptr;
 };
 
 // The list and ownership queries must reflect each completed annexation.

@@ -33,10 +33,13 @@ roster and moves from the movement component.
   with automatic spread by index.
 * The required `workers` query returns [worker inputs](growth.md) in
   stable city index order starting with the center. Refresh current plot
-  ownership and yields on each call. The `buyable` query supplies ordered
-  candidate plot indices for acquisitions beyond the first ring. The
-  host supplies naming and can apply further effects synchronously in
-  `dispatch`. Keep the active objects valid during each call.
+  ownership and yields on each call. `BindPlotYields` installs a live
+  [border query](city_turn.md#border-choice-and-randomness) in `buyable`
+  for acquisitions beyond the first ring. An explicit callback takes
+  precedence. Bind before placement so `SetOwner` updates both the map
+  owner and the purchasing city. The host supplies naming and can apply
+  further effects synchronously in `dispatch`. Keep the active objects
+  valid during each call.
 * Use `Record::turn` with [city activation](city_turn.md), its own
   buildings for production and the starting-era fields in `Record::growth`
   alongside live building, food, housing and amenity sources. Production

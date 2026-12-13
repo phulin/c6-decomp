@@ -12,6 +12,7 @@
 #include "c6/climate.hpp"
 #include "c6/terrain.hpp"
 #include "c6/plot_views.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/resource_effects.hpp"
 #include "c6/visibility.hpp"
 #include "c6/found_city_effects.hpp"
@@ -690,9 +691,25 @@ plot_yield::Rules* World::YieldRules() const {
     return yield_rules ? yield_rules : grants.entry ? &grants.entry->build.yields : nullptr;
 }
 
+std::vector<Id> World::BuyablePlots(const Record& city) {
+    const auto& grid = Geometry();
+    const auto* rules = YieldRules();
+    if (!rules || &rules->map != &grid) throw std::logic_error("border expansion requires matching plot rules");
+    const auto* center = city.GetPlot(grid);
+    if (!center) throw std::logic_error("border expansion requires a placed city");
+    const map::CityPlots purchases{*this};
+    const PlotInfluence::Live live{*rules, purchases};
+    const Id camp = grants.entry ? grants.entry->build.GetBarbarianCampImprovement() : barbarian_camp;
+    const PlotInfluence influence{{}, center->index, city.GetOwner(), city.GetID(), plot_influence, camp, &live};
+    std::vector<Id> candidates;
+    city.GetCulture().GetBuyablePlotList(grid, influence, candidates);
+    return candidates;
+}
+
 void World::BindPlotYields(plot_yield::Rules& rules) {
     if (&rules.map != &Geometry()) throw std::invalid_argument("plot effects require the same map");
     yield_rules = &rules;
+    if (!buyable) buyable = [this](const Record& city) { return BuyablePlots(city); };
     preview_effects.add = [this](const Map::Plot& p, const plot_yield::CityState* city, Id improvement) {
         return AddPlotYields(p, city ? city->key : WorkerCityID{-1, initialization::none}, improvement);
     };
