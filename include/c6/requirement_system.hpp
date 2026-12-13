@@ -1,25 +1,14 @@
 #pragma once
 
-#include "c6/modifiers.hpp"
+#include "c6/game_effects_requirement_library.hpp"
 
 #include <unordered_map>
 
 namespace c6::modifiers {
 
-class RequirementSystem {
+class RequirementSystem : public RequirementLibrary {
 public:
-    using Leaf = requirements::Leaf;
-    using LeafDefinition = std::shared_ptr<const requirements::Definition>;
-    using SetDefinition = std::shared_ptr<const requirements::SetDefinition>;
-    struct Factory {
-        std::function<Leaf()> create;
-        std::function<void(const LeafDefinition&)> registered{};
-    };
-
-    // Initialized type registries. Factory objects construct uninitialized instances.
-    std::map<std::uint32_t, Factory> leaf_types;
-    std::map<std::uint32_t, std::function<Set()>> set_types;
-
+    using RequirementLibrary::RequirementLibrary;
     RequirementSystem();
     void Initialize();
     void AddRequirementDefinition(const LeafDefinition& definition);

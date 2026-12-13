@@ -5,8 +5,6 @@
 namespace GameEffects {
 class DatabaseUtility {
 public:
-    // XP2 declaration 0x23cab80
-    DatabaseUtility(GameEffects::ModifierSystem & modifierSystem, GameEffects::RequirementSystem & requirementSystem);
     // No separate body
     DatabaseUtility(const GameEffects::DatabaseUtility &);
     // No separate body
@@ -20,8 +18,6 @@ public:
 private:
     struct DynamicModifier;
 public:
-    // XP2 declaration 0x2328d60
-    void Initialize();
     // XP2 declaration 0x23cbdc0
     std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> > CreateModifierQuery(const char * szQuery) const;
     // XP2 declaration 0x23cbe00

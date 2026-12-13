@@ -12,31 +12,6 @@ using Id = std::int32_t;
 using Set = std::shared_ptr<requirements::SimpleRequirementSet>;
 using Unsubscribe = requirements::Unsubscribe;
 
-struct ArgumentDefinition {
-    std::string name, value, type, extra, second_extra;
-    ArgumentDefinition();
-    ArgumentDefinition(std::string name, std::string value);
-    ArgumentDefinition(std::string name, std::string value, std::string type,
-                       std::string extra, std::string second_extra);
-    bool operator==(const ArgumentDefinition&) const;
-
-#if 0 // XP2 scaffold
-// GameEffects::ArgumentDefinition
-public:
-    // XP2 declaration 0x2439be0
-    ~ArgumentDefinition();
-    // XP2 declaration 0x24404b0  stock constructor
-    ArgumentDefinition(GameEffects::ArgumentDefinition &&);
-    // XP2 declaration 0x2442100  stock constructor
-    ArgumentDefinition(const GameEffects::ArgumentDefinition &);
-    // XP2 declaration 0x2456060
-    GameEffects::ArgumentDefinition & operator=(GameEffects::ArgumentDefinition &&);
-    // XP2 declaration 0x24d0f70
-    GameEffects::ArgumentDefinition & operator=(const GameEffects::ArgumentDefinition &);
-#endif // XP2 scaffold
-};
-using ModifierArguments = std::vector<ArgumentDefinition>;
-
 struct ModifierFlags {
     bool permanent, run_once, new_only, repeatable;
     ModifierFlags();
@@ -107,6 +82,10 @@ using Objects = std::vector<Object>;
 
 struct ModifierObject : requirements::ModifierObject,
                         std::enable_shared_from_this<ModifierObject> {
+    // Linux XP2 RVA 0x23357f0
+    ModifierObject() : requirements::ModifierObject{0} {}
+    // Linux XP2 RVA 0x2335960
+    bool Equals(const ModifierObject& other) const { return Equal(other); }
     explicit ModifierObject(Id id) : requirements::ModifierObject{id} {}
     virtual ~ModifierObject() = default;
     virtual ObjectTypeId GetTypeId() const { return {}; }
@@ -145,13 +124,9 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Objects::ModifierObject
 public:
-    // XP2 declaration 0x23357f0  stock constructor
-    ModifierObject();
     // XP2 declaration 0x23358c0
     // XP2 declaration 0x2335910
     virtual ~ModifierObject();  // virtual slot 0
-    // XP2 declaration 0x2335960
-    virtual bool Equals(const GameEffects::IModifierObject & rhs) const;  // virtual slot 22
 #endif // XP2 scaffold
 };
 
@@ -253,6 +228,7 @@ class DynamicModifier;
 struct TrackedSubject {
     TrackedSubject(DynamicModifier* modifier, Object object);
     TrackedSubject(const TrackedSubject&) = delete;
+    TrackedSubject(TrackedSubject&&) noexcept;
     ~TrackedSubject();
     Object subject;
     Unsubscribe destroyed;
@@ -263,8 +239,6 @@ struct TrackedSubject {
 #if 0 // XP2 scaffold
 // GameEffects::Modifiers::TrackedSubject
 public:
-    // XP2 declaration 0x23316e0  stock constructor
-    TrackedSubject(GameEffects::Modifiers::TrackedSubject && rhs);
     // No separate body
     TrackedSubject(const GameEffects::Modifiers::TrackedSubject &);
 #endif // XP2 scaffold
@@ -276,6 +250,12 @@ public:
                     Resolve resolve = {}, std::shared_ptr<SimpleCollection> collection = {},
                     std::function<void(Id)> clear_modifier = {});
     ~DynamicModifier();
+    enum class ArchiveField : std::size_t { owner, definition, subjects };
+    using DesyncHandler = void (*)(const DynamicModifier&, ArchiveField);
+    void SubscribeToDesyncCallbacks(DesyncHandler);
+    void ReportDesync(ArchiveField field) const {
+        if (auto handler = desync_.at(static_cast<std::size_t>(field))) handler(*this, field);
+    }
     DynamicModifier(const DynamicModifier&) = delete;
     DynamicModifier& operator=(const DynamicModifier&) = delete;
     const Object& GetOwner() const;
@@ -310,6 +290,7 @@ public:
     void RemoveAllEffects();
 
 private:
+    std::array<DesyncHandler, 3> desync_{};
     void Refresh();
     TrackedSubject& Track(const Object& object, bool ignore);
     void DrainSubjects();
@@ -354,8 +335,6 @@ public:
     // XP2 declaration 0x241bd40
     virtual FAutoArchive & GetAutoArchive();  // virtual slot 23
 private:
-    // XP2 declaration 0x2331da0  stock effect-adapter
-    void SubscribeToDesyncCallbacks();
     // XP2 declaration 0x2333610
     void CheckIntegrity() const;
 #endif // XP2 scaffold

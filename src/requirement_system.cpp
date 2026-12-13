@@ -1,4 +1,5 @@
 #include "c6/requirement_system.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <bit>
 
@@ -75,6 +76,32 @@ Set ModifierObject::GetRequirementSet(const std::string& name, Id context) const
 // Linux XP2 RVA 0x2337d00
 RequirementSystem::RequirementSystem() = default;
 
+// Linux XP2 RVA 0x2336130
+RequirementLibrary::RequirementLibrary(Registry registered) : registered_(std::move(registered)) {
+    leaves_.reserve(registered_.leaves.size());
+    for (const auto& entry : registered_.leaves)
+        leaves_.push_back(initialization::MakeHash(entry.first.c_str()));
+    sets_.reserve(registered_.sets.size());
+    for (const auto& entry : registered_.sets)
+        sets_.push_back(initialization::MakeHash(entry.first.c_str()));
+}
+
+// Linux XP2 RVA 0x23362d0
+const RequirementLibrary::Factory* RequirementLibrary::GetRequirementFactoryByType(std::uint32_t type) const {
+    const auto match = std::ranges::find(leaves_, type);
+    if (match != leaves_.end()) return &registered_.leaves[match - leaves_.begin()].second;
+    const auto it = leaf_types.find(type);
+    return it == leaf_types.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2336380
+const RequirementLibrary::SetFactory* RequirementLibrary::GetRequirementSetFactoryByType(std::uint32_t type) const {
+    const auto match = std::ranges::find(sets_, type);
+    if (match != sets_.end()) return &registered_.sets[match - sets_.begin()].second;
+    const auto it = set_types.find(type);
+    return it == set_types.end() ? nullptr : &it->second;
+}
+
 // Linux XP2 RVA 0x2328d10
 void RequirementSystem::Initialize() {
     definitions_.reserve(500);
@@ -87,8 +114,8 @@ void RequirementSystem::Initialize() {
 void RequirementSystem::AddRequirementDefinition(const LeafDefinition& definition) {
     const auto [it, inserted] = definitions_.emplace(definition->GetId(), definition);
     if (!inserted) return;
-    const auto type = leaf_types.find(definition->GetTypeId());
-    if (type != leaf_types.end() && type->second.registered) type->second.registered(it->second);
+    const auto* type = GetRequirementFactoryByType(definition->GetTypeId());
+    if (type && type->registered) type->registered(it->second);
 }
 
 // Linux XP2 RVA 0x2338530
@@ -123,9 +150,9 @@ requirements::Leaf RequirementSystem::GetRequirement(
     if (auto cached = subject->GetRequirement(name, context->GetInstanceId())) return cached;
     auto definition = GetRequirementDefinition(name);
     if (!definition) return {};
-    const auto type = leaf_types.find(definition->GetTypeId());
-    if (type == leaf_types.end() || !type->second.create) return {};
-    auto leaf = type->second.create();
+    const auto* type = GetRequirementFactoryByType(definition->GetTypeId());
+    if (!type || !type->create) return {};
+    auto leaf = type->create();
     if (!leaf || !leaf->Initialize({definition, context, subject})) return {};
     leaf->SetInstanceId(std::bit_cast<Id>(next_++));
     subject->CacheRequirement(leaf);
@@ -140,9 +167,9 @@ Set RequirementSystem::GetRequirementSet(
     if (auto cached = subject->GetRequirementSet(name, context->GetInstanceId())) return cached;
     auto definition = GetRequirementSetDefinition(name);
     if (!definition) return {};
-    const auto type = set_types.find(definition->GetTypeId());
-    if (type == set_types.end() || !type->second) return {};
-    auto set = type->second();
+    const auto* type = GetRequirementSetFactoryByType(definition->GetTypeId());
+    if (!type || !*type) return {};
+    auto set = (*type)();
     if (!set) return {};
     const auto resolve = [&](const auto&, const auto&, std::string_view id) {
         return GetRequirement(context, subject, std::string(id));

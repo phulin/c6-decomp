@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::TextProvider
-// XP2 test 0x233b940
-void test_0x233b940() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b940";
-}
 // XP2 test 0x233b950
 void test_0x233b950() {
     // Arrange a direct call and check return, state, effects and RNG.

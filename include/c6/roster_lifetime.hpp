@@ -29,8 +29,6 @@ struct UnitValidation {
 #if 0 // XP2 scaffold
 // GameEffects::Validation
 public:
-    // XP2 declaration 0x233d5b0
-    UnitValidation(GameEffects::Instance & gameEffects);
     // XP2 declaration 0x233d5c0
     ~UnitValidation();
     // XP2 declaration 0x2328ad0

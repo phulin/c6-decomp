@@ -1,0 +1,7 @@
+rva	implementation	test	status	limits
+0x23316e0	c6::modifiers::TrackedSubject::TrackedSubject	tests/modifiers.cpp owner_defaults	implemented	-
+0x2331da0	c6::modifiers::DynamicModifier::SubscribeToDesyncCallbacks	tests/modifiers.cpp owner_defaults	implemented	Host reports archive mismatches and supplies the desync logger.
+0x23357f0	c6::modifiers::ModifierObject::ModifierObject	tests/modifiers.cpp owner_defaults	implemented	-
+0x2335960	c6::modifiers::ModifierObject::Equals	tests/modifiers.cpp owner_defaults	implemented	-
+0x233d560	c6::modifiers::StringOrEmpty	tests/modifiers.cpp owner_defaults	implemented	-
+0x244c060	c6::modifiers::MakeHash	tests/modifiers.cpp owner_defaults	implemented	-

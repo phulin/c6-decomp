@@ -170,6 +170,17 @@ TrackedSubject::TrackedSubject(DynamicModifier* modifier, Object object) : subje
     }
 }
 
+// Linux XP2 RVA 0x23316e0
+TrackedSubject::TrackedSubject(TrackedSubject&& other) noexcept
+    : subject(std::move(other.subject)), destroyed(std::exchange(other.destroyed, {})),
+      requirements(std::move(other.requirements)), changed(std::exchange(other.changed, {})),
+      applied(other.applied), ignored(other.ignored) {}
+
+// Linux XP2 RVA 0x2331da0
+void DynamicModifier::SubscribeToDesyncCallbacks(DesyncHandler handler) {
+    desync_.fill(handler);
+}
+
 // Linux XP2 RVA 0x2331780
 TrackedSubject::~TrackedSubject() {
     if (destroyed) destroyed();
@@ -486,29 +497,6 @@ void DynamicModifier::RemoveAllEffects() {
 
 } // namespace c6::modifiers
 
-#if 0 // XP2 scaffold
-// GameEffects::ArgumentDefinition
-// XP2 pending 0x2439be0
-c6::modifiers::ArgumentDefinition::~ArgumentDefinition() {
-    throw "TODO: reconstruct 0x2439be0";
-}
-// XP2 pending 0x24404b0
-c6::modifiers::ArgumentDefinition::ArgumentDefinition(GameEffects::ArgumentDefinition &&) {
-    throw "TODO: reconstruct 0x24404b0";
-}
-// XP2 pending 0x2442100
-c6::modifiers::ArgumentDefinition::ArgumentDefinition(const GameEffects::ArgumentDefinition &) {
-    throw "TODO: reconstruct 0x2442100";
-}
-// XP2 pending 0x2456060
-GameEffects::ArgumentDefinition & c6::modifiers::ArgumentDefinition::operator=(GameEffects::ArgumentDefinition &&) {
-    throw "TODO: reconstruct 0x2456060";
-}
-// XP2 pending 0x24d0f70
-GameEffects::ArgumentDefinition & c6::modifiers::ArgumentDefinition::operator=(const GameEffects::ArgumentDefinition &) {
-    throw "TODO: reconstruct 0x24d0f70";
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::AttachModifierResult
@@ -664,10 +652,6 @@ bool c6::modifiers::DynamicModifier::GetMetaDataValue(const std::__1::string & f
 FAutoArchive & c6::modifiers::DynamicModifier::GetAutoArchive() {
     throw "TODO: reconstruct 0x241bd40";
 }
-// XP2 pending 0x2331da0
-void c6::modifiers::DynamicModifier::SubscribeToDesyncCallbacks() {
-    throw "TODO: reconstruct 0x2331da0";
-}
 // XP2 pending 0x2333610
 void c6::modifiers::DynamicModifier::CheckIntegrity() const {
     throw "TODO: reconstruct 0x2333610";
@@ -704,18 +688,10 @@ bool c6::modifiers::DynamicModifierComparator::operator()(std::__1::pair<const s
 
 #if 0 // XP2 scaffold
 // GameEffects::Modifiers::TrackedSubject
-// XP2 pending 0x23316e0
-c6::modifiers::TrackedSubject::TrackedSubject(GameEffects::Modifiers::TrackedSubject && rhs) {
-    throw "TODO: reconstruct 0x23316e0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::ModifierObject
-// XP2 pending 0x23357f0
-c6::modifiers::ModifierObject::ModifierObject() {
-    throw "TODO: reconstruct 0x23357f0";
-}
 // XP2 pending 0x23358c0
 c6::modifiers::ModifierObject::~ModifierObject() {
     throw "TODO: reconstruct 0x23358c0";
@@ -723,10 +699,6 @@ c6::modifiers::ModifierObject::~ModifierObject() {
 // XP2 pending 0x2335910
 c6::modifiers::ModifierObject::~ModifierObject() {
     throw "TODO: reconstruct 0x2335910";
-}
-// XP2 pending 0x2335960
-bool c6::modifiers::ModifierObject::Equals(const GameEffects::IModifierObject & rhs) const {
-    throw "TODO: reconstruct 0x2335960";
 }
 #endif // XP2 scaffold
 

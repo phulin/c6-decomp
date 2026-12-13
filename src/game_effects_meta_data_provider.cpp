@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::MetaDataProvider
-// XP2 pending 0x232eab0
-GameEffects::MetaDataProvider::MetaDataProvider(GameEffects::Instance & gameEffects) {
-    throw "TODO: reconstruct 0x232eab0";
-}
 // XP2 pending 0x232eac0
 bool GameEffects::MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const std::__1::string & fieldName, GameCore::FixedPoint & value) {
     throw "TODO: reconstruct 0x232eac0";

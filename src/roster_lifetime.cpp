@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Validation
-// XP2 pending 0x233d5b0
-c6::initialization::UnitValidation::UnitValidation(GameEffects::Instance & gameEffects) {
-    throw "TODO: reconstruct 0x233d5b0";
-}
 // XP2 pending 0x233d5c0
 c6::initialization::UnitValidation::~UnitValidation() {
     throw "TODO: reconstruct 0x233d5c0";

@@ -360,7 +360,7 @@ GameCore::Unit::Religion	religious_units	c6::religious_units::UnitReligion	Unit_
 GameCore::Unit::Trade	trade_unit	c6::trade::Unit	Unit_Trade.h:31	trade
 GameCore::Unit::Upgrade::Manager	unit_upgrade	c6::unit_upgrade::Manager	Unit_Upgrade_Manager.h:27	unit_upgrade village
 GameCore::XP2::Game::Instance	game_components	c6::components::XP2Game	Target_Game_Instance.h:19	game_components game_instance initialization turn unit_operations
-GameEffects::ArgumentDefinition	modifiers	c6::modifiers::ArgumentDefinition	GameEffects_Interfaces.h:78	modifier_system
+GameEffects::ArgumentDefinition	argument_definition	c6::modifiers::ArgumentDefinition	GameEffects_Interfaces.h:78	modifier_system
 GameEffects::ArgumentProcessor	modifier_arguments	c6::modifiers::ArgumentProcessor	GameEffects_ArgumentProcessing.h:38	modifier_arguments building_overrides monopolies
 GameEffects::AttachModifierResult	modifiers	c6::modifiers::AttachModifierResult	GameEffects_ModifierSystem.h:108	modifier_system
 GameEffects::Collections::CityPlotYields	found_city_effects	c6::found_city::CityPlotYields	GameEffects_Collections_CityPlotYields.h:19	found_city

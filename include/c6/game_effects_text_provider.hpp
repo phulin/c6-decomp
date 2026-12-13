@@ -5,8 +5,6 @@
 namespace GameEffects {
 class TextProvider {
 public:
-    // XP2 declaration 0x233b940
-    TextProvider(GameEffects::Instance & gameEffects);
     // No separate body
     ~TextProvider();
     // No separate body

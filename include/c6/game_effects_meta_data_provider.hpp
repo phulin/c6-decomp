@@ -5,8 +5,6 @@
 namespace GameEffects {
 class MetaDataProvider {
 public:
-    // XP2 declaration 0x232eab0
-    MetaDataProvider(GameEffects::Instance & gameEffects);
     // No separate body
     ~MetaDataProvider();
     // No separate body

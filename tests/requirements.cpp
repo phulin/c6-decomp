@@ -6,6 +6,34 @@
 
 namespace {
 using namespace c6::requirements;
+
+void definition_values() {
+    using namespace c6::modifiers;
+    ArgumentDefinition value{"key", "data", "kind", "extra", "other"};
+    ArgumentDefinition clone(value);
+    ArgumentDefinition moved(std::move(clone));
+    if (moved != value || !clone.name.empty() || !clone.value.empty() || !clone.type.empty() ||
+        !clone.extra.empty() || !clone.second_extra.empty()) throw std::runtime_error("argument move");
+    ModifierArguments args{value};
+    std::string id = "REQUIREMENT_TEST";
+    auto definition = c6::requirements::Definition::Create(
+        std::move(id), 17, -42, 35, 15, true, false, true, false, std::move(args));
+    if (definition.GetId() != "REQUIREMENT_TEST" || definition.GetTypeId() != 17 ||
+        definition.GetProgressWeight() != 15 || !definition.IsInverse() || definition.IsPersistent() ||
+        definition.IsTriggered() || !definition.IsReverse() || definition.GetImpact() != -42 ||
+        definition.GetLikeliness() != 35 || definition.GetArguments() != args ||
+        id != definition.GetId() || args.size() != 1) throw std::runtime_error("requirement fields");
+    definition.EditArguments().front().name = "changed";
+    if (definition.GetArguments().front().name != "changed" || args.front().name != "key")
+        throw std::runtime_error("independent argument storage");
+    std::vector<std::string> members{id, "NEXT", id};
+    const auto* storage = members.data();
+    auto set = SetDefinition::Create(std::move(id), 9, std::move(members));
+    if (set.GetTypeId() != 9 || set.GetId() != definition.GetId() ||
+        set.GetRequirements().data() != storage || set.members.size() != 3 || set.members[1] != "NEXT" ||
+        set.members.front() != set.members.back()) throw std::runtime_error("set member transfer");
+}
+
 using Changes = std::vector<std::pair<State, State>>;
 
 void Check(bool condition, const char* message) {
@@ -401,6 +429,7 @@ void CheckProgress() {
 } // namespace
 
 int main() {
+    definition_values();
     try {
         CheckConstant();
         CheckLeaf();
@@ -528,11 +557,6 @@ void test_0x233b050() {
 
 #if 0 // XP2 scaffold
 // GameEffects::SimpleRequirementDefinition
-// XP2 test 0x233b5c0
-void test_0x233b5c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b5c0";
-}
 // XP2 test 0x2430c80
 void test_0x2430c80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -543,31 +567,6 @@ void test_0x2430cb0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2430cb0";
 }
-// XP2 test 0x233b690
-void test_0x233b690() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b690";
-}
-// XP2 test 0x233b6a0
-void test_0x233b6a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b6a0";
-}
-// XP2 test 0x233b6b0
-void test_0x233b6b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b6b0";
-}
-// XP2 test 0x233b6c0
-void test_0x233b6c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b6c0";
-}
-// XP2 test 0x233b700
-void test_0x233b700() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b700";
-}
 // XP2 test 0x233b720
 void test_0x233b720() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -577,11 +576,6 @@ void test_0x233b720() {
 
 #if 0 // XP2 scaffold
 // GameEffects::SimpleRequirementSetDefinition
-// XP2 test 0x233b870
-void test_0x233b870() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233b870";
-}
 // XP2 test 0x2430cd0
 void test_0x2430cd0() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::TextProvider
-// XP2 pending 0x233b940
-GameEffects::TextProvider::TextProvider(GameEffects::Instance & gameEffects) {
-    throw "TODO: reconstruct 0x233b940";
-}
 // XP2 pending 0x233b950
 GameEffects::LocalizedString GameEffects::TextProvider::GetDescription(GameEffects::ModifierReference modifier) const {
     throw "TODO: reconstruct 0x233b950";

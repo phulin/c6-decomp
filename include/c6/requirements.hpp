@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/argument_definition.hpp"
+
 #include <algorithm>
 #include <cstdint>
 #include <functional>
@@ -64,6 +66,23 @@ struct Definition {
     bool triggered = false;
     std::string id{};
     std::uint32_t type = 0;
+    std::int32_t impact = 0, likeliness = 0;
+    bool reverse = false;
+    modifiers::ModifierArguments arguments{};
+
+    static Definition Create(std::string&&, std::uint32_t type, std::int32_t impact,
+                             std::int32_t likeliness, std::int32_t weight, bool inverse,
+                             bool persistent, bool reverse, bool triggered, modifiers::ModifierArguments&&);
+    // Linux XP2 RVA 0x233b690
+    const modifiers::ModifierArguments& GetArguments() const { return arguments; }
+    // Linux XP2 RVA 0x233b6a0
+    modifiers::ModifierArguments& EditArguments() { return arguments; }
+    // Linux XP2 RVA 0x233b6b0
+    std::int32_t GetImpact() const { return impact; }
+    // Linux XP2 RVA 0x233b6c0
+    std::int32_t GetLikeliness() const { return likeliness; }
+    // Linux XP2 RVA 0x233b700
+    bool IsReverse() const { return reverse; }
 
     [[nodiscard]] const std::string& GetId() const;
     [[nodiscard]] std::uint32_t GetTypeId() const;
@@ -76,8 +95,6 @@ struct Definition {
 #if 0 // XP2 scaffold
 // GameEffects::SimpleRequirementDefinition
 public:
-    // XP2 declaration 0x233b5c0  stock constructor
-    Definition(GameEffects::RequirementId && id, GameEffects::RequirementTypeId typeId, int impact, int likeliness, int progressweight, bool inverse, bool persistent, bool reverse, bool triggered, GameEffects::ArgumentList && arguments);
     // No separate body
     Definition(const GameEffects::SimpleRequirementDefinition &);
     // No separate body
@@ -89,16 +106,6 @@ public:
     // XP2 declaration 0x2430c80
     // XP2 declaration 0x2430cb0
     virtual ~Definition();  // virtual slot 0
-    // XP2 declaration 0x233b690
-    virtual const GameEffects::ArgumentList & GetArguments() const;  // virtual slot 4
-    // XP2 declaration 0x233b6a0
-    virtual GameEffects::ArgumentList & EditArguments();  // virtual slot 5
-    // XP2 declaration 0x233b6b0
-    virtual int GetImpact() const;  // virtual slot 6
-    // XP2 declaration 0x233b6c0
-    virtual int GetLikeliness() const;  // virtual slot 7
-    // XP2 declaration 0x233b700
-    virtual bool IsReverse() const;  // virtual slot 11
     // XP2 declaration 0x233b720
     virtual bool Matches(GameEffects::IRequirementDefinition * other) const;  // virtual slot 13
 #endif // XP2 scaffold
@@ -235,6 +242,7 @@ public:
 };
 
 struct SetDefinition {
+    static SetDefinition Create(std::string&&, std::uint32_t type, std::vector<std::string>&&);
     std::vector<std::string> members;
     std::string id{};
     std::uint32_t type = 0;
@@ -246,8 +254,6 @@ struct SetDefinition {
 #if 0 // XP2 scaffold
 // GameEffects::SimpleRequirementSetDefinition
 public:
-    // XP2 declaration 0x233b870  stock constructor
-    SetDefinition(GameEffects::RequirementSetId && id, GameEffects::RequirementSetTypeId typeId, std::__1::vector<std::__1::basic_string<char>, GameEffects::Memory::Allocator<std::__1::basic_string<char> > > && requirements);
     // No separate body
     SetDefinition(const GameEffects::SimpleRequirementSetDefinition &);
     // No separate body

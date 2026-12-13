@@ -1,4 +1,5 @@
 #include "c6/modifiers.hpp"
+#include "c6/game_effects_utilities.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/governors.hpp"
 
@@ -344,7 +345,41 @@ void nested_refresh() {
 }
 } // namespace
 
+void owner_defaults() {
+    using namespace c6::modifiers;
+    unsigned long seed = 42;
+    MakeHash(seed);
+    check(seed == 42 && StringOrEmpty(nullptr).empty() && StringOrEmpty("abc\0def") == "abc", "utility inputs");
+    struct Derived : ModifierObject {
+        bool Equal(const ModifierObject&) const override { return true; }
+    };
+    ModifierObject base;
+    check(base.GetInstanceId() == 0 && base.GetOwnedModifiers().empty() && !base.temporary &&
+          !base.Equals(*object(7)) && Derived{}.Equals(*object(7)), "default owner and virtual equality");
+    int detached = 0;
+    {
+        TrackedSubject source(nullptr, {});
+        source.subject = object(42);
+        source.destroyed = [&] { ++detached; };
+        source.changed = [&] { detached += 2; };
+        source.applied = source.ignored = true;
+        TrackedSubject target(std::move(source));
+        check(target.applied && target.ignored && !source.subject && !source.changed && !source.destroyed &&
+              target.subject->GetInstanceId() == 42 && !detached, "move subject and both subscriptions");
+    }
+    check(detached == 3, "detach moved subscriptions once");
+    using Field = DynamicModifier::ArchiveField;
+    static std::vector<Field> reports;
+    DynamicModifier live(object(1), definition(), {});
+    live.SubscribeToDesyncCallbacks([](const DynamicModifier&, Field field) { reports.push_back(field); });
+    for (auto field : {Field::owner, Field::definition, Field::subjects}) live.ReportDesync(field);
+    live.SubscribeToDesyncCallbacks(nullptr);
+    live.ReportDesync(Field::owner);
+    check(reports == std::vector<Field>{Field::owner, Field::definition, Field::subjects}, "archive subscriptions");
+}
+
 int main() {
+    owner_defaults();
     try {
         records();
         city_stack();
@@ -359,34 +394,6 @@ int main() {
     }
 }
 
-#if 0 // XP2 scaffold
-// GameEffects::ArgumentDefinition
-// XP2 test 0x2439be0
-void test_0x2439be0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2439be0";
-}
-// XP2 test 0x24404b0
-void test_0x24404b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24404b0";
-}
-// XP2 test 0x2442100
-void test_0x2442100() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2442100";
-}
-// XP2 test 0x2456060
-void test_0x2456060() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2456060";
-}
-// XP2 test 0x24d0f70
-void test_0x24d0f70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24d0f70";
-}
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::AttachModifierResult
@@ -573,11 +580,6 @@ void test_0x241bd40() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x241bd40";
 }
-// XP2 test 0x2331da0
-void test_0x2331da0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2331da0";
-}
 // XP2 test 0x2333610
 void test_0x2333610() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -621,20 +623,10 @@ void test_0x2331910() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Modifiers::TrackedSubject
-// XP2 test 0x23316e0
-void test_0x23316e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23316e0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::ModifierObject
-// XP2 test 0x23357f0
-void test_0x23357f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23357f0";
-}
 // XP2 test 0x23358c0
 void test_0x23358c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -644,11 +636,6 @@ void test_0x23358c0() {
 void test_0x2335910() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2335910";
-}
-// XP2 test 0x2335960
-void test_0x2335960() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2335960";
 }
 #endif // XP2 scaffold
 

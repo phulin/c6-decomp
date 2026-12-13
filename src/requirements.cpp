@@ -3,6 +3,20 @@
 #include <limits>
 
 namespace c6::requirements {
+
+// Linux XP2 RVA 0x233b5c0
+Definition Definition::Create(std::string&& name, std::uint32_t type, std::int32_t impact,
+                              std::int32_t likeliness, std::int32_t weight, bool inverse,
+                              bool persistent, bool reverse, bool triggered, modifiers::ModifierArguments&& args) {
+    // Both rvalue parameters are copied by the native constructor.
+    return {weight, inverse, persistent, triggered, name, type, impact, likeliness, reverse, args};
+}
+
+// Linux XP2 RVA 0x233b870
+SetDefinition SetDefinition::Create(std::string&& name, std::uint32_t type, std::vector<std::string>&& members) {
+    return {std::move(members), std::move(name), type};
+}
+
 namespace {
 
 bool Matches(const Object& candidate, const Object& object) {
@@ -656,10 +670,6 @@ void c6::requirements::SimpleRequirement::PushTextArguments(GameEffects::Localiz
 
 #if 0 // XP2 scaffold
 // GameEffects::SimpleRequirementDefinition
-// XP2 pending 0x233b5c0
-c6::requirements::Definition::Definition(GameEffects::RequirementId && id, GameEffects::RequirementTypeId typeId, int impact, int likeliness, int progressweight, bool inverse, bool persistent, bool reverse, bool triggered, GameEffects::ArgumentList && arguments) {
-    throw "TODO: reconstruct 0x233b5c0";
-}
 // XP2 pending 0x2430c80
 c6::requirements::Definition::~Definition() {
     throw "TODO: reconstruct 0x2430c80";
@@ -667,26 +677,6 @@ c6::requirements::Definition::~Definition() {
 // XP2 pending 0x2430cb0
 c6::requirements::Definition::~Definition() {
     throw "TODO: reconstruct 0x2430cb0";
-}
-// XP2 pending 0x233b690
-const GameEffects::ArgumentList & c6::requirements::Definition::GetArguments() const {
-    throw "TODO: reconstruct 0x233b690";
-}
-// XP2 pending 0x233b6a0
-GameEffects::ArgumentList & c6::requirements::Definition::EditArguments() {
-    throw "TODO: reconstruct 0x233b6a0";
-}
-// XP2 pending 0x233b6b0
-int c6::requirements::Definition::GetImpact() const {
-    throw "TODO: reconstruct 0x233b6b0";
-}
-// XP2 pending 0x233b6c0
-int c6::requirements::Definition::GetLikeliness() const {
-    throw "TODO: reconstruct 0x233b6c0";
-}
-// XP2 pending 0x233b700
-bool c6::requirements::Definition::IsReverse() const {
-    throw "TODO: reconstruct 0x233b700";
 }
 // XP2 pending 0x233b720
 bool c6::requirements::Definition::Matches(GameEffects::IRequirementDefinition * other) const {
@@ -696,10 +686,6 @@ bool c6::requirements::Definition::Matches(GameEffects::IRequirementDefinition *
 
 #if 0 // XP2 scaffold
 // GameEffects::SimpleRequirementSetDefinition
-// XP2 pending 0x233b870
-c6::requirements::SetDefinition::SetDefinition(GameEffects::RequirementSetId && id, GameEffects::RequirementSetTypeId typeId, std::__1::vector<std::__1::basic_string<char>, GameEffects::Memory::Allocator<std::__1::basic_string<char> > > && requirements) {
-    throw "TODO: reconstruct 0x233b870";
-}
 // XP2 pending 0x2430cd0
 c6::requirements::SetDefinition::~SetDefinition() {
     throw "TODO: reconstruct 0x2430cd0";

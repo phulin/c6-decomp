@@ -1,14 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::DatabaseUtility
-// XP2 pending 0x23cab80
-GameEffects::DatabaseUtility::DatabaseUtility(GameEffects::ModifierSystem & modifierSystem, GameEffects::RequirementSystem & requirementSystem) {
-    throw "TODO: reconstruct 0x23cab80";
-}
-// XP2 pending 0x2328d60
-void GameEffects::DatabaseUtility::Initialize() {
-    throw "TODO: reconstruct 0x2328d60";
-}
 // XP2 pending 0x23cbdc0
 std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> > GameEffects::DatabaseUtility::CreateModifierQuery(const char * szQuery) const {
     throw "TODO: reconstruct 0x23cbdc0";
