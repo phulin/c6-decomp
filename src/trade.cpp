@@ -1,5 +1,6 @@
 #include "c6/trade.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/production.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -60,6 +61,42 @@ void offer_post(Manager& game, CityTrade& target, Int owner) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2c487d0
+bool Unit::IsImmuneToPlunder(Int domain) const {
+    return plunder_immunity.at(domain) > 0;
+}
+
+// Linux XP2 RVA 0x2c487f0
+void Unit::IncrementPlunderImmunity(Int domain) {
+    auto& count = plunder_immunity.at(domain);
+    count = add(count, 1);
+}
+
+// Linux XP2 RVA 0x2c48810
+void Unit::DecrementPlunderImmunity(Int domain) {
+    auto& count = plunder_immunity.at(domain);
+    count = std::max(0, add(count, -1));
+}
+
+// Linux XP2 RVA 0x242b020
+void Player::ChangeAnyoneTradeToFavor(Int delta) {
+    anyone_trade_to_favor = add(anyone_trade_to_favor, delta);
+}
+
+// Linux XP2 RVA 0x2dc6c80
+Int Player::GetAnyoneTradeToFavor() const { return anyone_trade_to_favor; }
+
+// Linux XP2 RVA 0x242aff0
+void Player::ChangeAnyonePlunderFavor(Int delta) {
+    anyone_plunder_favor = add(anyone_plunder_favor, delta);
+}
+
+// Linux XP2 RVA 0x2d940f0
+Int Player::GetAnyonePlunderFavor() const { return anyone_plunder_favor; }
+
+// Linux XP2 RVA 0x2d940e0
+bool Player::IsAnyonePlunder() const { return anyone_plunder_favor > 0; }
 
 // Linux XP2 RVA 0x2c48670
 bool Unit::IsOnActiveRoute(const Manager* game) const {
@@ -399,6 +436,23 @@ bool Manager::CanStartRoute(CityID from, CityID to, bool ignore_capacity) const 
     return IsRouteAllowed(from, to, ignore_capacity) && HasAnyPath(from, to);
 }
 
+// Linux XP2 RVA 0x2c08270
+bool Manager::FindPotentialRouteDestinations(const Unit& unit, std::vector<std::uint32_t>* out) const {
+    if (out) out->clear();
+    if (!unit.definition || !unit.trader) return false;
+    const auto* origin = at_plot(*this, unit.plot);
+    if (!origin || origin->key.owner != unit.key.owner) return false;
+    for (const auto& destination : cities) {
+        const auto& player = players.at(destination.key.owner);
+        if (!player.alive || player.barbarian ||
+            !CanStartRoute(origin->key, destination.key, false) || !map.IsPlot(destination.plot)) continue;
+        if (!out) return true;
+        out->push_back(destination.plot);
+    }
+    // Only the early exit at 0x2c08495 returns true, even for a populated list.
+    return false;
+}
+
 // Linux XP2 RVA 0x2c06120
 bool Manager::CanStartRouteWithResource(CityID from, CityID to, Int resource) const {
     return CanStartRoute(from, to, false) && city(*this, from) && resource == -1;
@@ -481,6 +535,31 @@ void Manager::CancelRoute(CityID from, CityID to) {
     CleanupRemovedRoute(removed, true, 1);
 }
 
+// Linux XP2 RVA 0x2c071a0
+void Manager::PlunderTrader(UnitID actor, Unit& trader, Int recipient) {
+    Int amount = 0;
+    if (trader.IsOnActiveRoute(this)) {
+        const Int plot = trader.plot;
+        const auto from = trader.origin, to = trader.destination;
+        if (!HasOutgoingRoute(from, to)) return;
+        Route removed;
+        graph.RemoveRouteByCityPair(from, to, removed);
+        for (Int i = 0; i < yield_count; ++i) {
+            const Int origin = removed.GetOriginYieldAmount(*this, i);
+            const Int destination = removed.GetDestinationYieldAmount(*this, i);
+            accumulate(amount, add(origin, destination), i == gold ? 1 : gold_equivalent_other_yields);
+        }
+        amount = multiply(amount, whole(AdjustWholeForGameSpeed(economic, base_duration) / 2));
+        CleanupRemovedRoute(removed, false, 2);
+        if (effects.notify_plunder) effects.notify_plunder(trader.key, plot, removed);
+        if (effects.plundered) effects.plundered(actor, trader.key, plot);
+    }
+    amount = whole(std::max(50, amount >> 8));
+    const Int modifier = whole(effects.plunder_modifier ? effects.plunder_modifier(actor) : 0);
+    if (modifier > 0) amount = add(amount, multiply(amount, modifier) / 100);
+    effects.grant_yield(recipient, gold, whole(amount >> 8));
+}
+
 // Linux XP2 RVA 0x2c06c60
 void Manager::CleanupRemovedRoute(const Route& route, bool relocate, Int reason) {
     const auto from = route.origin, to = route.destination;
@@ -549,9 +628,10 @@ CityTrade* Manager::GetNearestPlayerCity(Int owner, Int plot, Int radius) {
 }
 
 // Linux XP2 RVA 0x2c10290
-void Manager::MoveTo(Unit& unit, Int destination) {
+void Manager::MoveTo(Unit& unit, Int destination, const std::function<void()>& finish_formation) {
     if (!map.IsPlot(destination) || !unit.can_move) return;
     place(*this, unit, destination, 2);
+    if (finish_formation) finish_formation();
     unit.can_move = false;
     auto& tile = plots[destination];
     if (place_roads) {
@@ -572,14 +652,14 @@ void Manager::MoveTo(Unit& unit, Int destination) {
 }
 
 // Linux XP2 RVA 0x2da0ae0
-Int MakeTradeRoute::Update(Manager& game, Unit& unit) const {
+Int MakeTradeRoute::Update(Manager& game, Unit& unit, const std::function<void()>& finish_formation) const {
     auto* a = at_plot(game, origin_plot);
     auto* b = at_plot(game, destination_plot);
     if (!a || !b || !unit.formation) return 0;
     auto* edge = game.graph.EditEdge(a->key, b->key);
     if (!edge) return 0;
     const auto* plot = game.map.GetPlot(edge->AdvancePathToNextPlot());
-    if (plot && plot->location.IsValid()) game.MoveTo(unit, plot->index);
+    if (plot && plot->location.IsValid()) game.MoveTo(unit, plot->index, finish_formation);
     return 0;
 }
 

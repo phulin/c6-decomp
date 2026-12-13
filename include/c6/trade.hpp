@@ -3,6 +3,7 @@
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 
+#include <array>
 #include <cstdint>
 #include <deque>
 #include <functional>
@@ -38,6 +39,11 @@ struct Unit {
     bool delayed_death = false, dead = false, definition = true, trader = true;
     bool formation = true, can_move = true;
 
+    std::array<Int, 4> plunder_immunity{};
+
+    bool IsImmuneToPlunder(Int domain) const;
+    void IncrementPlunderImmunity(Int domain);
+    void DecrementPlunderImmunity(Int domain);
     bool IsOnActiveRoute(const Manager* game) const;
     void SetActiveRoute(CityID from, CityID to, const std::function<void(UnitID)>& report);
 };
@@ -177,6 +183,14 @@ struct Player {
     std::set<Int> met{}, war{}, allied{}, dominant{}, revealed{};
     std::map<Int, PlayerRates> rates{};
     std::vector<Unit> units{};
+    bool barbarian = false;
+    Int anyone_trade_to_favor = 0, anyone_plunder_favor = 0;
+
+    void ChangeAnyoneTradeToFavor(Int delta);
+    Int GetAnyoneTradeToFavor() const;
+    void ChangeAnyonePlunderFavor(Int delta);
+    Int GetAnyonePlunderFavor() const;
+    bool IsAnyonePlunder() const;
 };
 
 struct Effects {
@@ -196,6 +210,10 @@ struct Effects {
     std::function<void(Int, CityID, CityID)> resource{};
     std::function<void(const Route&)> started{};
     std::function<void(const Route&, bool)> ended{};
+    std::function<void(UnitID trader, Int plot, const Route&)> notify_plunder{};
+    std::function<void(UnitID actor, UnitID trader, Int plot)> plundered{};
+    std::function<Int(UnitID)> plunder_modifier{};
+    std::function<void(Int player, Int yield, Int amount_q8)> grant_yield{};
 };
 
 struct Manager {
@@ -205,7 +223,7 @@ struct Manager {
     std::optional<Int> era_change{};
     Int science = -1, culture = -1;
     Int gold = -1, dominance_gold = 0, foreign_post_gold = 0, own_post_gold = 0;
-    Int best_road = -1;
+    Int best_road = -1, gold_equivalent_other_yields = 0;
     bool place_roads = false;
     Efficiency efficiency{};
     std::map<Int, Player> players{};
@@ -227,17 +245,19 @@ struct Manager {
     bool IsRouteAllowed(CityID from, CityID to, bool ignore_capacity) const;
     bool HasAnyPath(CityID from, CityID to) const;
     bool CanStartRoute(CityID from, CityID to, bool ignore_capacity) const;
+    bool FindPotentialRouteDestinations(const Unit&, std::vector<std::uint32_t>* plots) const;
     bool CanStartRouteWithResource(CityID from, CityID to, Int resource) const;
     // Return indicates that the native start body ran, even if a second path query failed.
     bool StartRoute(Unit& unit, CityID from, CityID to, Int resource);
     void UpdateCitiesAlongPath(const Path& path, Int owner, Int delta);
     void ExpireRoute(CityID from, CityID to);
     void CancelRoute(CityID from, CityID to);
+    void PlunderTrader(UnitID actor, Unit& trader, Int recipient);
     void CleanupRemovedRoute(const Route& route, bool relocate, Int reason);
     void RelocateTrader(Unit* unit, Int preferred);
     Int GetEarliestEndTurnForRoute(Int start) const;
     CityTrade* GetNearestPlayerCity(Int owner, Int plot, Int radius);
-    void MoveTo(Unit& unit, Int destination);
+    void MoveTo(Unit& unit, Int destination, const std::function<void()>& finish_formation = {});
 
     Route* EditTempRoute(CityID from, CityID to);
     Route& CreateTempRoute(CityID from, CityID to, Int resource);
@@ -266,7 +286,7 @@ struct Manager {
 
 struct MakeTradeRoute {
     Int origin_plot = -1, destination_plot = -1, start_turn = -1;
-    Int Update(Manager& game, Unit& unit) const;
+    Int Update(Manager& game, Unit& unit, const std::function<void()>& finish_formation = {}) const;
     Int CheckComplete(Manager& game, const Unit& unit, bool& complete) const;
 };
 

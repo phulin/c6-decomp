@@ -120,6 +120,7 @@ cpp_checks!(great_grants);
 cpp_checks!(relics);
 cpp_checks!(village);
 cpp_checks!(trade);
+cpp_checks!(trade_operations);
 
 #[test]
 #[ignore = "Requires the original Linux host, GameCore and matching local fixture catalogs"]
