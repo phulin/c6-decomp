@@ -286,9 +286,9 @@ bool CityCommandContext::GetManagedPlots(CityCommandResults* results) const {
         const auto* plot = CityHexspace::GetPlotFromCityIndex(*map, city, i);
         if (!plot || (!citizens.CanWork(i, inputs) && plot->location != city.identity.location)) continue;
         values.plots.push_back(plot->index);
-        values.workers.push_back(citizens.GetPlotIndexWorkers(i));
+        values.workers.push_back(citizens.GetPlotWorkers(*map, plot));
         values.capacities.push_back(citizens.GetPlotWorkerCapacity(i, inputs));
-        values.forced.push_back(citizens.GetPlotForcedWorkers(i));
+        values.forced.push_back(citizens.GetPlotForcedWorkers(*map, plot));
     }
     if (values.plots.empty()) return false;
     if (results) *results = std::move(values);

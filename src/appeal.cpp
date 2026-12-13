@@ -5,6 +5,7 @@
 #include "c6/terrain.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -32,6 +33,27 @@ const Map::Plot* CityHexspace::EditPlotFromCenterLocation(appeal::Instance& rule
 // Linux XP2 RVA 0x28c9370
 const Map::Plot* CityHexspace::EditPlotFromCityIndex(appeal::Instance& rules, const Record& city, Id index) {
     return EditPlotFromCenterLocation(rules, city.GetLocation(), index);
+}
+
+// Linux XP2 RVA 0x28c9590
+const Map::Plot* CityHexspace::EditClosestCityPlot(appeal::Instance& rules, const Record& city,
+    PlotCoord target) {
+    if (!target.IsValid()) return nullptr;
+    const auto& map = rules.Yields().map;
+    const auto count = static_cast<Id>(GetNumPlots());
+    Id best = std::numeric_limits<Id>::max();
+    const Map::Plot* closest = nullptr;
+    // The edit path visits every plot, regardless of ownership or an earlier exact hit.
+    for (Id i = 0; i < count; ++i) {
+        const auto* plot = EditPlotFromCityIndex(rules, city, i);
+        if (!plot) continue;
+        const auto distance = map.GetPlotDistance(target, plot->GetLocation());
+        if (distance < best) {
+            best = distance;
+            closest = plot;
+        }
+    }
+    return closest;
 }
 
 } // namespace found_city

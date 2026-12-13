@@ -69,6 +69,63 @@ void loaded_buildings() {
           "clear only references to missing work types, preserving metadata and counters");
 }
 
+void find_closest_city_plot() {
+    using Hex = found_city::CityHexspace;
+    Fixture f;
+    f.city.identity.location = {0, 0};
+    const auto* center = f.map.GetPlot(0, 0);
+    const auto* east = f.map.GetPlot(1, 0);
+    const auto* west = f.map.GetPlot(15, 0);
+    f.grants.State(1);
+    f.cities.BindPlotYields(f.yields);
+    f.cities.SetOwner(*center, 1, f.city.GetID());
+    check(!Hex::FindClosestCityPlot(f.yields, f.city, {0, 0}), "no eligible plots in the clipped rings");
+    f.cities.SetOwner(*east, 0, f.city.GetID());
+    f.cities.SetOwner(*west, 0, 99);
+    check(!Hex::FindClosestCityPlot(f.yields, f.city, initialization::invalid) &&
+          Hex::FindClosestCityPlot(f.yields, f.city, {0, 0}) == east,
+          "invalid target rejected and foreign center skipped, keeping the first tie");
+    check(Hex::FindClosestCityPlot(f.yields, f.city, {14, 0}) == west,
+          "wrapped distance to another city's plot with the same player");
+    f.cities.SetOwner(*center, 0, f.city.GetID());
+    check(Hex::FindClosestCityPlot(f.yields, f.city, {16, 0}) == center,
+          "a valid coordinate need not resolve to a plot");
+    f.cities.SetOwner(*f.map.GetPlot(4, 0), 0, f.city.GetID());
+    const auto* edge = f.map.GetPlot(3, 0);
+    f.cities.SetOwner(*edge, 0, f.city.GetID());
+    check(Hex::FindClosestCityPlot(f.yields, f.city, {4, 0}) == edge,
+          "third ring is the last candidate even with an owned fourth-ring target");
+    f.city.identity.location = initialization::invalid;
+    check(!Hex::FindClosestCityPlot(f.yields, f.city, {0, 0}) &&
+          !f.gameplay.calls && !f.map_rng.calls && f.yields.plots.at(center->index).owner == 0 &&
+          f.yields.plots.at(west->index).city_id == 99,
+          "missing center gives no result and searches preserve ownership and RNG");
+}
+
+void edit_closest_city_plot() {
+    using Hex = found_city::CityHexspace;
+    Fixture f;
+    int edits = 0;
+    f.rules.track_plot_edit = [&] { ++edits; };
+    check(!Hex::EditClosestCityPlot(f.rules, f.city, {0, -9999}) && !edits,
+          "invalid target skips the edit loop");
+    const auto* center = f.map.GetPlot(f.city.GetLocation());
+    auto& tile = f.yields.plots.at(center->index);
+    tile.owner = 1;
+    check(Hex::EditClosestCityPlot(f.rules, f.city, center->location) == center &&
+          edits == 37 && tile.owner == 1, "edit includes foreign plots and continues after distance zero");
+    f.city.identity.location = {0, 0};
+    edits = 0;
+    check(Hex::EditClosestCityPlot(f.rules, f.city, {15, 0}) == f.map.GetPlot(15, 0) &&
+          edits == 22, "all resolved edits through the seam including unowned plots");
+    edits = 0;
+    check(Hex::EditClosestCityPlot(f.rules, f.city, {3, 2}) == f.map.GetPlot(2, 2) &&
+          edits == 22, "equal third-ring distances retain the earlier city index");
+    f.city.identity.location = initialization::invalid;
+    check(!Hex::EditClosestCityPlot(f.rules, f.city, {0, 0}) && edits == 22 &&
+          !f.gameplay.calls && !f.map_rng.calls, "missing center has no edits and searches consume no RNG");
+}
+
 void loaded_citizens() {
     using Hex = found_city::CityHexspace;
     Fixture f;
@@ -586,6 +643,8 @@ void requirement() {
 int main() {
     try {
         loaded_buildings();
+        find_closest_city_plot();
+        edit_closest_city_plot();
         loaded_citizens();
         loaded_player();
         growth();

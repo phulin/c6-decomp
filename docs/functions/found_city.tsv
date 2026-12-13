@@ -61,6 +61,8 @@ rva	implementation	test	status	limits
 0x28bded0	c6::found_city::Record::ChangeAmenitiesFromStartingEra	tests/found_city.cpp test_rules	implemented	-
 0x28c9230	c6::found_city::CityHexspace::GetPlotFromCityIndex	tests/found_city.cpp test_city_hexspace	implemented	Live city identity location.
 0x28c9260	c6::found_city::CityHexspace::GetPlotFromCenterLocation	tests/found_city.cpp test_city_hexspace	implemented	City offsets computed from adjacent axial corners.
+0x28c94b0	c6::found_city::CityHexspace::FindClosestCityPlot	tests/appeal.cpp find_closest_city_plot	implemented	Live plot owner and map from yield rules. No in-module caller identified.
+0x28c9590	c6::found_city::CityHexspace::EditClosestCityPlot	tests/appeal.cpp edit_closest_city_plot	implemented	Borrowed map handle through appeal edits. No in-module caller identified.
 0x293c5c0	c6::found_city::World::RemoveUnit	tests/found_city.cpp test_removal, test_split_reports	implemented	Bound formation reports and complete movement views for surviving members.
 0x2a41a10	c6::found_city::World::RestoreValidDomainData	tests/found_city.cpp test_attributes	implemented	-
 0x2a41a80	c6::found_city::World::SetValidDomains	tests/found_city.cpp test_plot_domains	implemented	Base domain mask.

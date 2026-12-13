@@ -47,7 +47,10 @@ its direct tests.
   with a recursion guard. Local resource counts contribute quadratically
   at `0x28c6bc0`. The separate query at `0x28c6c70` counts distinct types.
 * `0x2895950` multiplies each worked plot's whole yield by ordinary plus
-  forced workers. The capital checks each outside-territory type against
+  forced workers. A live citizen component reads workers from the city
+  index of the plot's location. Standalone yield inputs without a parent
+  city supply the index through their ordered plot list.
+  The capital checks each outside-territory type against
   the live [builder](builder.md) list bound to `CityYields::improvements`.
   The supplied list is used when this binding is absent. The research note
   `c6-re/docs/linux-player-improvements.md` identifies the ordered signed

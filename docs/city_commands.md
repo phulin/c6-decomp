@@ -66,6 +66,16 @@ can populate all four. Execution converts the plot to a city index. The
 inverse index recognizes four rings, while the ordinary worker array holds
 only three and the center.
 
+`CityCitizens::GetPlotWorkers` reads the parent city's current location
+and the map's wrap flags. Its coordinate overload goes straight to the
+inverse index, even if the target lies outside the map. Its plot overload
+uses the resolved plot's location. Missing worker slots give zero.
+`IsPlotWorked` tests whether the sum of ordinary and forced workers is
+positive. `IsPlotForceWorked` tests the forced count alone. The preview
+queries both counts by plot. On a narrow wrapped map, two visits to the
+same plot read the same worker slot. The simulator returns zero for null
+plot pointers where native callers supply resolved plots.
+
 Subtract forced workers on other present plots from population. With no
 population left for the target, leave workers alone. Otherwise increment
 the forced count or cycle to zero at capacity or the available population.
@@ -102,8 +112,11 @@ The archived action under
 
 The [recorded_citizen test](../tests/city_commands.cpp) uses city 65536
 for owner 0. The target at (19, 12), city index 1, gains one forced worker.
-Index 3 loses its worker. The city yields in food, production, gold, science,
-culture and faith order change from (1024, 1024, 1792, 640, 332, 0) to
+Index 3 loses its worker. The test also checks both coordinates before and
+after the command. The native capture queried workers by plot pointer, so
+the coordinate overload has only synthetic coverage against those counts.
+The city yields in food, production, gold, science, culture and faith order
+change from (1024, 1024, 1792, 640, 332, 0) to
 (1024, 1024, 1280, 640, 332, 0) in Q8. The test uses synthetic terrain
 and city bonuses to realize those rates. It also checks the supplied
 gameplay RNG seed 3017048674, 601 calls, zero resets and locks, and

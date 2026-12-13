@@ -33,9 +33,10 @@ must bind the new district and yield effect before querying them.
 
 Owning and working IDs share one signed player byte. A worker lookup follows
 the working city's occupied roster slot, including a stale generation with
-the same slot. It reads the [city yield](city_yield.md) plot list if bound,
-otherwise the city's hexspace index. Worker counts are signed and only a
-positive count qualifies as worked.
+the same slot. It converts the plot location to an index relative to the
+city's current center, even when a [city yield](city_yield.md) plot list
+is bound. Worker counts are signed and only a positive count qualifies
+as worked.
 
 ## Map queries
 

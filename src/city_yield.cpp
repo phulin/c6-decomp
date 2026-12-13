@@ -75,8 +75,9 @@ GameAttribute zero_yield() {
 
 } // namespace
 
-// Linux XP2 RVA 0x286f450
 Index CityYields::GetPlotWorkers(const Map::Plot& plot) const {
+    if (citizens.parent) return citizens.GetPlotWorkers(rules.map, &plot);
+    // Standalone yield inputs can supply an index list without a parent city.
     const auto found = std::ranges::find(state.plots, plot.index);
     const auto index = found == state.plots.end() ? -1 : static_cast<Index>(found - state.plots.begin());
     return citizens.GetPlotIndexWorkers(index);

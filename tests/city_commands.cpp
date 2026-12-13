@@ -192,11 +192,82 @@ void indexing() {
         for (Int i = 0; i < 37; ++i) {
             const auto* plot = Hex::GetPlotFromCityIndex(f.map, f.city, i);
             check(Hex::GetCityIndexFromPlot(f.map, f.city, *plot) == i, "inverse index through seams");
+            check(Hex::GetCityIndexFromPlot(f.map, f.city, plot->location) == i,
+                  "coordinate lookup follows current city location through seams");
         }
     }
+    f.city.identity.location = {0, 0};
+    Map torus{44, 26, true, true};
+    check(Hex::GetCityIndexFromPlot(torus, f.city, PlotCoord{0, 25}) == 3 &&
+          Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{0, 25}) == -1 &&
+          Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{0, -1}) == 3,
+          "coordinate lookup uses wrap flags without resolving a map plot");
+    check(Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{4, 0}) == 41 &&
+          Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{5, 0}) == -1 &&
+          !f.gameplay.calls && !f.map_rng.calls, "radius four limit without RNG");
     check(Hex::GetCityIndexFromPlot(center, {22, 11}, 44, 26, true, false) == 41 &&
         Hex::GetCityIndexFromPlot(center, {23, 11}, 44, 26, true, false) == -1 &&
         Hex::GetCityIndexFromPlot({0, 0}, {0, 25}, 44, 26, true, true) == 3, "fourth ring and Y seam");
+}
+
+void coordinate_workers() {
+    Fixture f;
+    f.city.identity.location = {0, 10};
+    auto& citizens = f.city.citizens;
+    citizens.plots[5].ordinary = 2;
+    citizens.plots[5].forced = 1;
+    check(citizens.GetPlotWorkers(f.map, {43, 10}) == 3 &&
+          citizens.GetPlotWorkers(f.map, {0, 10}) == 1, "wrapped worker totals and center");
+    check(citizens.IsPlotWorked(f.map, {43, 10}) && !citizens.IsPlotWorked(f.map, {4, 10}),
+          "worked status follows the count");
+    citizens.plots[5].ordinary = -2;
+    check(!citizens.IsPlotWorked(f.map, {43, 10}), "negative totals do not count as worked");
+    check(!citizens.GetPlotWorkers(f.map, {4, 10}) && !citizens.GetPlotWorkers(f.map, {5, 10}) &&
+          !citizens.GetPlotWorkers(f.map, init::invalid) && !f.gameplay.calls && !f.map_rng.calls,
+          "fourth ring has an index but no worker slot, outside and invalid targets have neither");
+}
+
+void plot_workers() {
+    Fixture f;
+    auto& citizens = f.city.citizens;
+    f.city.identity.location = {0, 10};
+    const auto* west = f.map.GetPlot(43, 10);
+    const auto* fourth = f.map.GetPlot(4, 10);
+    const auto* outside = f.map.GetPlot(5, 10);
+    citizens.plots[5] = {2, 1};
+    check(citizens.GetPlotWorkers(f.map, west) == 3 && !citizens.GetPlotWorkers(f.map, fourth) &&
+          !citizens.GetPlotWorkers(f.map, outside) && !citizens.GetPlotWorkers(f.map, nullptr),
+          "resolved worker totals use wrapped city indices and reject missing slots");
+    check(citizens.IsPlotWorked(f.map, west) && !citizens.IsPlotWorked(f.map, fourth),
+          "plot predicate reads both kinds of worker");
+    citizens.plots[5] = {-2, 1};
+    check(!citizens.IsPlotWorked(f.map, west), "negative plot total fails the positive test");
+    check(citizens.GetPlotForcedWorkers(f.map, west) == 1 &&
+          !citizens.GetPlotForcedWorkers(f.map, fourth) && !citizens.GetPlotForcedWorkers(f.map, outside) &&
+          !citizens.GetPlotForcedWorkers(f.map, nullptr), "forced count excludes ordinary workers");
+    check(citizens.IsPlotForceWorked(f.map, west) && !citizens.IsPlotForceWorked(f.map, fourth),
+          "positive forced count despite a negative total");
+    citizens.plots[5] = {2, -1};
+    check(!citizens.IsPlotForceWorked(f.map, west) && citizens.IsPlotWorked(f.map, west),
+          "positive total despite a negative forced count");
+    check(!f.gameplay.calls && !f.map_rng.calls, "plot queries preserve RNG");
+}
+
+void wrapped_preview() {
+    Fixture f;
+    f.map = Map{4, 8, true, false};
+    f.city.identity.location = {0, 3};
+    f.assign({2, 3}, key);
+    auto& slots = f.city.citizens.plots;
+    slots[9] = {0, 1};
+    slots[15] = {2, 0};
+    CityCommandResults results;
+    check(f.at(9) == f.at(15) && f.context.GetManagedPlots(&results) &&
+          results.plots == std::vector<Hash>{12, 14, 14} &&
+          results.workers == std::vector<Int>{1, 1, 1} && results.forced == std::vector<Int>{0, 1, 1},
+          "both visits to one wrapped plot read the same inverse index");
+    check(slots[15].ordinary == 2 && !f.gameplay.calls && !f.map_rng.calls,
+          "preview preserves the other slot and RNG");
 }
 
 void focus() {
@@ -307,6 +378,10 @@ void recorded_citizen() {
         "citizen fields");
     check(ManageCitizen::MakeRequest(f.commands.handlers, target, request) && request.type == 3 &&
         f.at(1) == target && yields() == std::array{1024, 1024, 1792, 640, 332, 0}, "archived before");
+    const auto* requested = f.map.GetPlot(target);
+    const auto* previous = f.map.GetPlot(f.at(3));
+    check(!citizens.IsPlotWorked(f.map, target) && citizens.IsPlotWorked(f.map, f.at(3)) &&
+          !citizens.IsPlotForceWorked(f.map, requested), "worker queries before the switch");
     CityCommandResults results;
     check(ctx.GetManagedPlots(&results) && results.plots == std::vector<Hash>{502, 547, 459} &&
         results.workers == std::vector<Int>{1, 0, 1} && results.capacities == std::vector<Int>{0, 1, 1} &&
@@ -325,6 +400,10 @@ void recorded_citizen() {
     check(f.commands.Start(request) && order == "mc" && citizens.GetPlotIndexWorkers(1) == 1 &&
         citizens.GetPlotForcedWorkers(1) == 1 && citizens.GetPlotIndexWorkers(3) == 0 &&
         yields() == std::array{1024, 1024, 1280, 640, 332, 0}, "archived worker switch and after yields");
+    check(citizens.IsPlotWorked(f.map, target) && !citizens.IsPlotWorked(f.map, f.at(3)) &&
+          citizens.IsPlotForceWorked(f.map, requested) && citizens.GetPlotWorkers(f.map, requested) == 1 &&
+          citizens.GetPlotForcedWorkers(f.map, requested) == 1 && !citizens.GetPlotWorkers(f.map, previous),
+          "plot and coordinate queries see forced assignment and ordinary removal");
     check(f.changes == std::vector<std::pair<PlotCoord, Int>>{{target, 1}, {target, 1}, {f.at(3), 0}},
         "immediate forced change, then ordinary snapshot comparison");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.gameplay.resets &&
@@ -454,6 +533,9 @@ void swaps() {
 int main() {
     registration();
     indexing();
+    coordinate_workers();
+    plot_workers();
+    wrapped_preview();
     focus();
     force();
     recorded_citizen();

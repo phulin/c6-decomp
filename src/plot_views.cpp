@@ -106,10 +106,7 @@ Id World::GetWorkerCount(const Map::Plot& p) const {
     const auto player = players.find(key.owner);
     if (player == players.end()) return 0;
     const auto* city = teleport_operations::FindCity(player->second, key.id);
-    if (!city) return 0;
-    if (city->yields && !city->yields->state.plots.empty()) return city->yields->GetPlotWorkers(p);
-    const Id index = CityHexspace::GetCityIndexFromPlot(Geometry(), *city, p);
-    return city->citizens.GetPlotIndexWorkers(index);
+    return city ? city->citizens.GetPlotWorkers(Geometry(), &p) : 0;
 }
 
 // Linux XP2 RVA 0x1fe2400

@@ -229,7 +229,7 @@ rva	implementation	test	status	limits
 0x286ed80	c6::CityCitizens::RemoveAllCitizenWorkers	tests/growth.cpp CheckWorkerReset	implemented	Resolved city plot order and plot presence.
 0x286f050	c6::CityCitizens::TryAssignAllWorkers	tests/growth.cpp CheckWorkerAssignment	implemented	Surplus, appeal update, yield queries and plot mapping supplied.
 0x286f2b0	c6::CityCitizens::SendPlotIndexWorkerChange	tests/growth.cpp CheckWorkerReports	implemented	Typed event subscribers and resolved plot data supplied.
-0x286f4e0	c6::CityCitizens::GetPlotForcedWorkers	tests/growth.cpp CheckWorkerAssignment	implemented	Resolved city plot index.
+0x286f4e0	c6::CityCitizens::GetPlotForcedWorkers	tests/city_commands.cpp plot_workers, recorded_citizen	implemented	Live plot converted through the parent city. Local null guard.
 0x286f660	c6::CityCitizens::GetPlotWorkerCapacity	tests/growth.cpp CheckWorkerCapacity	implemented	Supplied ownership, permissions, yield lookups, slots and building rows.
 0x286fb30	c6::CityCitizens::ChangeNumCitizens	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies the city and worker query services.
 0x286fb50	c6::CityCitizens::CanWork	tests/growth.cpp CheckWorkerCapacity	implemented	Plot presence supplied.

@@ -72,7 +72,7 @@ rva	implementation	test	status	limits
 0x2bca600	c6::builder::Tile::SetResourceCount	tests/plot_views.cpp resources	implemented	-
 0x2bca610	c6::builder::Tile::ChangeResourceCount	tests/plot_views.cpp resources	implemented	-
 0x2bca670	c6::plot_yield::Plot::IsForcedWorkedState	tests/plot_views.cpp features	implemented	Resolved improvement property map.
-0x2bca6f0	c6::found_city::World::GetWorkerCount	tests/plot_views.cpp workers	implemented	Live roster and citizens. City-index mapping or hexspace center supplied.
+0x2bca6f0	c6::found_city::World::GetWorkerCount	tests/plot_views.cpp workers	implemented	Live roster and citizen counts indexed from the city center.
 0x2bca780	c6::found_city::World::GetCityAttributes	tests/plot_views.cpp attributes, tests/found_city.cpp test_recorded_plot_purchase	implemented	Attribute data lives on the owning plot with a shared default.
 0x2bca7e0	c6::found_city::Plot::InitializeCityAttributes	tests/plot_views.cpp attributes	implemented	-
 0x2bca9a0	c6::plot_views::Instance::GetTerrainClassType	tests/plot_views.cpp terrain_flags	implemented	Initialized terrain-to-class table.

@@ -166,7 +166,11 @@ void workers() {
     check(world.GetWorkerCount(f.p) == 3 && world.IsBeingWorked(f.p), "working city slot at center");
     city.plot_state.plots = {0, f.p.index};
     city.yields.emplace(CityYields{city.city, city.citizens, city.queue, f.yields, city.plot_state});
-    check(world.GetWorkerCount(f.p) == 7, "live worker list");
+    check(world.GetWorkerCount(f.p) == 3 && city.yields->GetPlotWorkers(f.p) == 3,
+          "a bound yield list cannot override the center index");
+    city.identity.location = {7, 1};
+    check(world.GetWorkerCount(f.p) == 7 && city.yields->GetPlotWorkers(f.p) == 7,
+          "both queries use the live city location across the seam");
     city.citizens.plots[1] = {-3, 1};
     check(world.GetWorkerCount(f.p) == -2 && !world.IsBeingWorked(f.p), "signed positive test");
     a.SetWorkingCity(5);

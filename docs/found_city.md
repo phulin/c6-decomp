@@ -182,6 +182,21 @@ cities with passable water of at least one tile next to them. The mask
 also permits air and hover, and permits land on dry plots. This is the
 base pass before district-specific effects.
 
+Both closest-plot searches reject invalid targets. For valid targets they
+scan all 37 city indices, skip clipped positions and keep the first plot at the shortest
+[map distance](geometry.md). `FindClosestCityPlot` checks the live owner in
+the supplied plot yield rules. Plots belonging to another city of the same
+player qualify. Bind the rules with `World::BindPlotYields` so ownership
+changes made by `SetOwner` reach the search.
+`EditClosestCityPlot` visits every resolved plot through the appeal map edit
+hook, including unowned and foreign land, even after finding an exact match.
+The returned handle identifies the plot in the same map and its mutable
+state lives in the parallel plot records.
+
+These searches have direct [synthetic tests](../tests/appeal.cpp). The
+pinned XP2 module showed no direct call, jump or relocation to either
+search. Their use by higher-level gameplay remains unverified.
+
 A player change removes sight from the plot and six neighbors in direction
 order before the ownership report and signal. The new owner gains sight
 afterward. A same-player city change leaves sight alone. Bind the manager

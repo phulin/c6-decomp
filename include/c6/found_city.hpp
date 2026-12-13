@@ -336,7 +336,10 @@ struct CityHexspace {
     [[nodiscard]] static const Map::Plot* EditPlotFromCityIndex(appeal::Instance&, const Record&, Id index);
     [[nodiscard]] static Id GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id width, Id height,
         bool wrap_x, bool wrap_y);
+    [[nodiscard]] static Id GetCityIndexFromPlot(const Map&, const Record&, PlotCoord);
     [[nodiscard]] static Id GetCityIndexFromPlot(const Map&, const Record&, const Map::Plot&);
+    [[nodiscard]] static const Map::Plot* FindClosestCityPlot(const plot_yield::Rules&, const Record&, PlotCoord);
+    [[nodiscard]] static const Map::Plot* EditClosestCityPlot(appeal::Instance&, const Record&, PlotCoord);
 };
 
 struct Player {

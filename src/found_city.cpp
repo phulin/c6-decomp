@@ -21,6 +21,7 @@
 #include "c6/roster_lifetime.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 
 namespace c6::found_city {
@@ -175,6 +176,12 @@ const Map::Plot* CityHexspace::GetPlotFromCityIndex(const Map& map, const Record
     return GetPlotFromCenterLocation(map, city.GetLocation(), index);
 }
 
+// Linux XP2 RVA 0x28c9030
+Id CityHexspace::GetCityIndexFromPlot(const Map& map, const Record& city, PlotCoord target) {
+    return GetCityIndexFromPlot(city.GetLocation(), target, map.GetGridWidth(),
+        map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
+}
+
 // Linux XP2 RVA 0x28c90d0
 Id CityHexspace::GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id width, Id height,
     bool wrap_x, bool wrap_y) {
@@ -197,6 +204,26 @@ Id CityHexspace::GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id wid
 Id CityHexspace::GetCityIndexFromPlot(const Map& map, const Record& city, const Map::Plot& plot) {
     return GetCityIndexFromPlot(city.GetLocation(), plot.location, map.GetGridWidth(),
         map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
+}
+
+// Linux XP2 RVA 0x28c94b0
+const Map::Plot* CityHexspace::FindClosestCityPlot(const plot_yield::Rules& rules, const Record& city,
+    PlotCoord target) {
+    if (!target.IsValid()) return nullptr;
+    const auto owner = city.GetOwner();
+    const auto count = static_cast<Id>(GetNumPlots());
+    Id best = std::numeric_limits<Id>::max();
+    const Map::Plot* closest = nullptr;
+    for (Id i = 0; i < count; ++i) {
+        const auto* plot = GetPlotFromCityIndex(rules.map, city, i);
+        if (!plot || rules.plots.at(plot->index).GetOwner() != owner) continue;
+        const auto distance = rules.map.GetPlotDistance(target, plot->GetLocation());
+        if (distance < best) {
+            best = distance;
+            closest = plot;
+        }
+    }
+    return closest;
 }
 
 const Map& World::Geometry() const {

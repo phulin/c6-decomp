@@ -384,6 +384,12 @@ struct CityCitizens {
     [[nodiscard]] const found_city::Record& GetCity() const;
     [[nodiscard]] std::int32_t GetNumUnassignedCitizens() const noexcept;
 
+    [[nodiscard]] bool IsPlotWorked(const Map&, const PlotCoord&) const;
+    [[nodiscard]] std::int32_t GetPlotWorkers(const Map&, const PlotCoord&) const;
+    [[nodiscard]] bool IsPlotWorked(const Map&, const Map::Plot*) const;
+    [[nodiscard]] std::int32_t GetPlotWorkers(const Map&, const Map::Plot*) const;
+    [[nodiscard]] bool IsPlotForceWorked(const Map&, const Map::Plot*) const;
+    [[nodiscard]] std::int32_t GetPlotForcedWorkers(const Map&, const Map::Plot*) const;
     [[nodiscard]] std::int32_t GetPlotIndexWorkers(std::int32_t index) const noexcept;
     [[nodiscard]] std::int32_t GetPlotForcedWorkers(std::int32_t index) const noexcept;
     [[nodiscard]] static std::int32_t GetPlotWorkerCapacity(

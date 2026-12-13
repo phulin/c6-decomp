@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2865b00	c6::CityYields::GetYieldChangeFromFeature	tests/city_yield.cpp CheckBuildings	implemented	-
 0x2865d10	c6::CityYields::GetYieldChangeCityStates	tests/city_yield.cpp CheckBuildings	implemented	-
 0x2865d50	c6::CityYields::FindYieldChangeCityStates	tests/city_yield.cpp CheckBuildings	implemented	Supplied owner building replacements.
-0x286f450	c6::CityYields::GetPlotWorkers	tests/city_yield.cpp CheckTiles	implemented	Supplied unique city-index to map-index list.
+0x286f450	c6::CityCitizens::GetPlotWorkers	tests/city_commands.cpp plot_workers, recorded_citizen	implemented	Plot overload uses the parent city and map. Local null guard.
 0x2889060	c6::CityYields::GetGoldFromCitizens	tests/city_yield.cpp CheckPopulation	implemented	-
 0x2894950	c6::CityYields::OnGameStateLocked	tests/city_yield.cpp CheckProduction	implemented	Host owns the lock flag and dispatches transitions.
 0x2894ea0	c6::CityYields::CalculateYield	tests/city_yield.cpp CheckProduction	implemented	Current queue kind. Numeric steps only.

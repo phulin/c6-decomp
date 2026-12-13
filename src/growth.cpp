@@ -295,12 +295,23 @@ std::size_t SelectWorkers(std::span<SimpleScoring> candidates,
     return selected.size();
 }
 
-// Linux XP2 RVA 0x286f4e0
+// Local lookup for callers that already hold a city index.
 std::int32_t CityCitizens::GetPlotForcedWorkers(std::int32_t index) const noexcept {
     if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
         return 0;
     }
     return plots[index].forced;
+}
+
+// Linux XP2 RVA 0x286f4d0
+bool CityCitizens::IsPlotForceWorked(const Map& map, const Map::Plot* plot) const {
+    return GetPlotForcedWorkers(map, plot) > 0;
+}
+
+// Linux XP2 RVA 0x286f4e0
+std::int32_t CityCitizens::GetPlotForcedWorkers(const Map& map, const Map::Plot* plot) const {
+    if (!plot) return 0; // Native callers supply a resolved plot.
+    return GetPlotForcedWorkers(found_city::CityHexspace::GetCityIndexFromPlot(map, GetCity(), *plot));
 }
 
 // Linux XP2 RVA 0x286f530
@@ -410,6 +421,27 @@ const found_city::Record& CityCitizens::GetCity() const {
 // Linux XP2 RVA 0x289c470
 std::int32_t CityCitizens::GetNumUnassignedCitizens() const noexcept {
     return unassigned;
+}
+
+// Linux XP2 RVA 0x286f3e0
+bool CityCitizens::IsPlotWorked(const Map& map, const PlotCoord& location) const {
+    return GetPlotWorkers(map, location) > 0;
+}
+
+// Linux XP2 RVA 0x286f3f0
+std::int32_t CityCitizens::GetPlotWorkers(const Map& map, const PlotCoord& location) const {
+    return GetPlotIndexWorkers(found_city::CityHexspace::GetCityIndexFromPlot(map, GetCity(), location));
+}
+
+// Linux XP2 RVA 0x286f440
+bool CityCitizens::IsPlotWorked(const Map& map, const Map::Plot* plot) const {
+    return GetPlotWorkers(map, plot) > 0;
+}
+
+// Linux XP2 RVA 0x286f450
+std::int32_t CityCitizens::GetPlotWorkers(const Map& map, const Map::Plot* plot) const {
+    if (!plot) return 0; // Native callers supply a resolved plot.
+    return GetPlotIndexWorkers(found_city::CityHexspace::GetCityIndexFromPlot(map, GetCity(), *plot));
 }
 
 // Linux XP2 RVA 0x286f480
