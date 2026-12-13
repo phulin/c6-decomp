@@ -67,3 +67,46 @@ rva	implementation	test	status	limits
 0x2c750a0	c6::diplomacy::Manager::RemoveNotifications	tests/diplomacy.cpp TestNotices	implemented	Recipient first if alive, two action hashes
 0x2c75160	c6::diplomacy::Manager::RemovePendingDeal	tests/diplomacy.cpp TestDeals	implemented	Remove first directed pair
 0x2c757c0	c6::diplomacy::Manager::HasPendingDealBetween	tests/diplomacy.cpp TestNotices, TestDeals	implemented	Pending pairs followed by live players' notifications
+0x206f8f0	c6::diplomacy::Action::GetType	tests/diplomacy.cpp TestRecords	implemented	-
+0x206f920	c6::diplomacy::Action::GetSubType	tests/diplomacy.cpp TestRecords	implemented	-
+0x206f930	c6::diplomacy::Action::GetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x208ea80	c6::diplomacy::AiStateInformation::AiStateInformation	tests/diplomacy.cpp TestRecords	implemented	-
+0x2722f70	c6::diplomacy::Session::GetID	tests/diplomacy.cpp TestRecords	implemented	-
+0x27814b0	c6::diplomacy::Session::GetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x27814c0	c6::diplomacy::Session::GetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e120	c6::diplomacy::Action::Action	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e150	c6::diplomacy::Action::Action	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e180	c6::diplomacy::Action::Action	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e1d0	c6::diplomacy::Action::Process	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e1e0	c6::diplomacy::Action::TestProcess	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e8a0	c6::diplomacy::Action::GetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e8c0	c6::diplomacy::Action::SetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x290e8d0	c6::diplomacy::Action::SetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x290f370	c6::diplomacy::Action::GetAiState	tests/diplomacy.cpp TestRecords	implemented	Value copy of three metadata words.
+0x290f380	c6::diplomacy::Action::SetAiState	tests/diplomacy.cpp TestRecords	implemented	-
+0x2910570	c6::diplomacy::Action::SetSubType	tests/diplomacy.cpp TestRecords	implemented	-
+0x29110a0	c6::diplomacy::Statement::GetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x29110b0	c6::diplomacy::Statement::GetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x2915110	c6::diplomacy::Session::SetID	tests/diplomacy.cpp TestRecords	implemented	-
+0x2915120	c6::diplomacy::Session::SetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x2915130	c6::diplomacy::Session::SetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x29151a0	c6::diplomacy::Statement::GetSessionID	tests/diplomacy.cpp TestRecords	implemented	-
+0x29151b0	c6::diplomacy::PendingAction::PendingAction	tests/diplomacy.cpp TestRecords	implemented	-
+0x29151e0	c6::diplomacy::PendingAction::GetType	tests/diplomacy.cpp TestRecords	implemented	-
+0x29151f0	c6::diplomacy::PendingAction::GetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x2915200	c6::diplomacy::PendingAction::GetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x29155a0	c6::diplomacy::Action::GetFlags	tests/diplomacy.cpp TestRecords	implemented	-
+0x29155e0	c6::diplomacy::Action::SetFlags	tests/diplomacy.cpp TestRecords	implemented	-
+0x29156d0	c6::diplomacy::Statement::GetType	tests/diplomacy.cpp TestRecords	implemented	-
+0x29156e0	c6::diplomacy::Statement::GetSubType	tests/diplomacy.cpp TestRecords	implemented	-
+0x2916d10	c6::diplomacy::Session::Session	tests/diplomacy.cpp TestRecords	implemented	Three empty lists. Use sentinels until the endpoint and ID setters run.
+0x2917140	c6::diplomacy::Session::GetPendingStatementCount	tests/diplomacy.cpp TestRecords	implemented	-
+0x2917490	c6::diplomacy::Session::HasQueuedStatement	tests/diplomacy.cpp TestRecords	implemented	-
+0x29175a0	c6::diplomacy::Session::GetQueuedStatementCount	tests/diplomacy.cpp TestRecords	implemented	-
+0x2917d00	c6::diplomacy::Statement::SetSessionID	tests/diplomacy.cpp TestRecords	implemented	-
+0x2918080	c6::diplomacy::Statement::Construct	tests/diplomacy.cpp TestRecords	implemented	-
+0x29180d0	c6::diplomacy::Statement::Construct	tests/diplomacy.cpp TestRecords	implemented	-
+0x2918620	c6::diplomacy::Statement::ProcessResultAction	tests/diplomacy.cpp TestRecords	implemented	Empty base method. First meetings have a separate result override.
+0x2c760b0	c6::diplomacy::PendingDeal::GetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x2c760c0	c6::diplomacy::PendingDeal::GetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
+0x2c760d0	c6::diplomacy::PendingDeal::PendingDeal	tests/diplomacy.cpp TestRecords	implemented	-

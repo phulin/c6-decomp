@@ -400,6 +400,52 @@ void SetRespondingToDealAction(diplomacy::Statement& statement, Action action) {
     statement.responding_to = Id(action);
 }
 
+// Linux XP2 RVA 0x291a930
+MakeDeal::MakeDeal(Id kind) : Statement(Statement::Construct(kind)) {}
+
+// Linux XP2 RVA 0x291af10
+Id MakeDeal::GetActionType() { return make_deal; }
+
+// Linux XP2 RVA 0x291af70
+bool MakeDeal::IsValid() { return true; }
+
+// Linux XP2 RVA 0x291af80
+void MakeDeal::SendNotification(const diplomacy::Statement& s, const diplomacy::Session* owner,
+                                bool delivered, diplomacy::Manager& game) {
+    if (delivered) game.RemoveNotifications(s.GetFromPlayer(), s.GetToPlayer());
+    else s.SendNotification(owner, false, game);
+}
+
+// Linux XP2 RVA 0x291b120
+diplomacy::Statement MakeDeal::Create(Id kind) { return MakeDeal{kind}; }
+
+// Linux XP2 RVA 0x291b200
+diplomacy::Statement MakeDeal::Create(Id kind, Int sender, Int recipient) {
+    auto statement = Create(kind);
+    statement.SetFromPlayer(sender);
+    statement.SetToPlayer(recipient);
+    return statement;
+}
+
+// Linux XP2 RVA 0x291b310
+MakeDemand::MakeDemand(Id kind) : MakeDeal(kind) {}
+
+// Linux XP2 RVA 0x291b330
+diplomacy::Statement MakeDemand::Create(Id kind) { return MakeDemand{kind}; }
+
+// Linux XP2 RVA 0x291b410
+diplomacy::Statement MakeDemand::Create(Id kind, Int sender, Int recipient) {
+    auto statement = Create(kind);
+    statement.SetFromPlayer(sender);
+    statement.SetToPlayer(recipient);
+    return statement;
+}
+
+// Linux XP2 RVA 0x291b440
+void MakeDemand::Register(diplomacy::StatementRegistry& registry) {
+    diplomacy::RegisterStatement(registry, make_demand, Create);
+}
+
 namespace {
 diplomacy::Statement offer(Id type, Int from, Int to, const deals::Instance& proposal,
                            Action action, Action previous) {

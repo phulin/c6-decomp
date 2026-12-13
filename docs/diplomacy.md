@@ -47,15 +47,23 @@ requests, delivery, first meetings, responses and session commands.
 [Proposal handlers](diplomacy_messages.md#proposal-requests-and-replies)
 connect friendship, delegations, embassies, open borders and alliance
 renewal to shared gameplay state.
+[Announcements and warnings](diplomacy_messages.md#announcements-denouncement-and-warnings)
+connect greeting choices, denouncement and promise actions to the same
+manager, Congress favor and grievance state.
 [War declarations and peace proposals](war_declaration.md) bind statement and action delivery
 to treaty legality and bilateral relationship changes. The
 caller supplies the remaining concrete statement validity, processing and
 notification callbacks. Omitted validity accepts the statement. Other empty
 callbacks have no effects. The caller supplies other subclass payloads and
-all player choices. Supply pending actions and deals in native order. Sending
-an action can broadcast or execute it immediately. The observed send path
-does not append a pending action. Processing removes only the first matching
-type and directed pair. Callbacks must keep referenced records alive during
+all player choices. Supply pending actions and deals in native order.
+`PendingAction` stores only the unsigned action type followed by the
+signed sender and recipient. Passing an `Action` extracts those three
+fields. `PendingDeal` stores the two directed endpoints. Session ID and
+endpoint setters are independent. Pending and queued counts use direction
+2 for the entire list, 1 for the sender and other values for the recipient.
+Sending an action can broadcast or execute it immediately. The observed send
+path does not append a pending action. Processing removes only the first
+matching type and directed pair. Callbacks must keep referenced records alive during
 use and preserve the containers being scanned.
 
 ## Deals and notifications
@@ -66,7 +74,7 @@ checked. Otherwise the first living party checks both notification directions
 for action hashes `0x00eb1858` and `0x03d12c08`. Supply the existing
 [notification list](blocking.md) and a payload by record ID with the other
 player, resolved action type, proposal, non-deal response requirement and
-expiry. When ProposeAction parameters are also present in `notice_statements`,
+expiry. When statement parameters are also present in `notice_statements`,
 the pending check and removal derive the other party, action and response
 requirement from those fields. The caller still supplies expiry through
 `notices`. Missing payload means no statement. Inputs to the action conversion

@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x2910620	c6::diplomacy::Action::WarFromVariants	tests/diplomacy_messages.cpp TestActionFields	implemented	Loaded war definitions supplied
 0x2910c60	c6::diplomacy::Action::ResultToVariants	tests/diplomacy_messages.cpp TestActionFields	implemented	Owned nested map, allocation succeeds
 0x2910cf0	c6::diplomacy::Action::ResultFromVariants	tests/diplomacy_messages.cpp TestActionFields	implemented	Retain previous result if missing or wrong type
-0x2910d40	c6::diplomacy::MeetingEffects::ProcessResult	tests/diplomacy_messages.cpp TestMeetings	implemented	Other statement result actions supplied
+0x2910d40	c6::diplomacy::MeetingEffects::ProcessResult	tests/diplomacy_messages.cpp TestMeetings	implemented	Meeting override, empty base result and optional host observer
 0x2910e80	c6::diplomacy::Action::CreateResult	tests/diplomacy_messages.cpp TestActionFields	implemented	Supported statement variants
 0x29124f0	c6::diplomacy::Manager::RestoreSession	tests/diplomacy_messages.cpp TestRestore	implemented	Valid players supplied, sender checked twice
 0x29126f0	c6::diplomacy::Manager::RequestSession	tests/diplomacy_messages.cpp TestRequests	implemented	Valid sender, supported statement factories
@@ -169,3 +169,96 @@ rva	implementation	test	status	limits
 0x290e610	c6::diplomacy::ProposalEffects::ValidRenewal	tests/diplomacy_messages.cpp TestProposalValidity	implemented	Supplied alliance action references and validity callback
 0x2aacdc0	c6::diplomacy::PlayerDiplomacy::SetHasDeclaredFriendship	tests/diplomacy_messages.cpp TestProposalActions	implemented	Live relationship and supplied report
 0x2aab140	c6::diplomacy::PlayerDiplomacy::RenewAlliance	tests/diplomacy_messages.cpp TestProposalActions	implemented	Live relationship and current turn
+0x2423980	c6::diplomacy::PlayerDiplomacy::ChangeNoPromisesOn	tests/diplomacy_messages.cpp TestPromises	implemented	Signed count with wrapping addition.
+0x2429420	c6::diplomacy::PlayerDiplomacy::ChangeNoPledgesOn	tests/diplomacy_messages.cpp TestPromises	implemented	Independent pledge count with wrapping addition.
+0x290e390	c6::diplomacy::MessageRegistry::RegisterActionKeys	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x290e440	c6::diplomacy::MessageRegistry::GetVariantManager	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Default manager represented by the shared ordered list of variant key declarations.
+0x290e880	c6::diplomacy::MessageRegistry::RegisterRenewal	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x290eac0	c6::diplomacy::MessageRegistry::RegisterAlliance	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x290efb0	c6::diplomacy::MessageRegistry::RegisterDelegation	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x290eff0	c6::diplomacy::SetDenounced::SetDenounced	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x290f080	c6::diplomacy::SetDenounced::Process	tests/diplomacy_messages.cpp TestDenouncement	implemented	Shared bilateral state and optional human announcement.
+0x290f160	c6::diplomacy::SetDenounced::IsValid	tests/diplomacy_messages.cpp TestDenouncement	implemented	Valid players and supplied eligibility predicate.
+0x290f220	c6::diplomacy::SetDenounced::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x290f290	c6::diplomacy::SetDenounced::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x290f350	c6::diplomacy::MessageRegistry::RegisterDenouncement	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x290f7c0	c6::diplomacy::MessageRegistry::RegisterEmbassy	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x290fc50	c6::diplomacy::MessageRegistry::RegisterFriendship	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2910110	c6::diplomacy::MessageRegistry::RegisterOpenBorders	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2910150	c6::diplomacy::SetPromise::SetPromise	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2910260	c6::diplomacy::SetPromise::Process	tests/diplomacy_messages.cpp TestPromises	implemented	External promise and log hooks. Uses the action turn for the promise and current turn for grievances.
+0x29103a0	c6::diplomacy::SetPromise::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x29103b0	c6::diplomacy::SetPromise::TestProcess	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x29103c0	c6::diplomacy::SetPromise::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x2910430	c6::diplomacy::SetPromise::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x29104f0	c6::diplomacy::MessageRegistry::RegisterPromise	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2910bc0	c6::diplomacy::MessageRegistry::RegisterWar	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2910c20	c6::diplomacy::StatementResult::StatementResult	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2910df0	c6::diplomacy::StatementResult::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2910e00	c6::diplomacy::StatementResult::TestProcess	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2910e10	c6::diplomacy::StatementResult::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x2910f30	c6::diplomacy::StatementResult::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Copy the supplied variant map and available player fields.
+0x2911000	c6::diplomacy::MessageRegistry::RegisterResult	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2911110	c6::diplomacy::MessageRegistry::RegisterName	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2913950	c6::diplomacy::MessageRegistry::RegisterAction	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2913aa0	c6::diplomacy::IsValidActionType	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2913e40	c6::diplomacy::Manager::TestAction	tests/diplomacy_messages.cpp TestStockStatements	implemented	Report keys only, as for SetWarState.
+0x2913e80	c6::diplomacy::Manager::TestAction	tests/diplomacy_messages.cpp TestStockStatements	implemented	Returns false after probing. Localized report values omitted.
+0x2918640	c6::diplomacy::Statement::SendNotification	tests/diplomacy_messages.cpp TestAnnouncements	implemented	Omit localized notification text and supply the report and post-send manager callbacks.
+0x2918ae0	c6::diplomacy::MessageRegistry::RegisterStatementKeys	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x2919280	c6::diplomacy::Defeat::Defeat	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x29192a0	c6::diplomacy::Defeat::Process	tests/diplomacy_messages.cpp TestAnnouncements	implemented	Fixed reply for an initial statement to an AI, otherwise base processing.
+0x2919350	c6::diplomacy::Defeat::GetActionType	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2919360	c6::diplomacy::Defeat::ActionRequiresResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2919370	c6::diplomacy::Defeat::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2919380	c6::diplomacy::Defeat::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x29193f0	c6::diplomacy::Defeat::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x29194a0	c6::diplomacy::Defeat::Register	tests/diplomacy_messages.cpp TestStockStatements	implemented	Registers the stock type-only factory.
+0x2919720	c6::diplomacy::Denounce::Denounce	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2919740	c6::diplomacy::Denounce::Process	tests/diplomacy_messages.cpp TestDenouncement	implemented	Local initiator sends the action before the fixed AI reply.
+0x2919840	c6::diplomacy::Denounce::GetActionType	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2919850	c6::diplomacy::Denounce::ActionRequiresResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2919860	c6::diplomacy::Denounce::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x2919870	c6::diplomacy::Denounce::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x29198e0	c6::diplomacy::Denounce::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x2919990	c6::diplomacy::Denounce::Register	tests/diplomacy_messages.cpp TestStockStatements	implemented	Registers the stock type-only factory.
+0x2919c20	c6::diplomacy::MeetingStatement::MeetingStatement	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a150	c6::diplomacy::MeetingStatement::GetActionType	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a160	c6::diplomacy::MeetingStatement::ActionRequiresResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a170	c6::diplomacy::MeetingStatement::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a240	c6::diplomacy::MeetingStatement::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291a2b0	c6::diplomacy::MeetingStatement::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Native meeting constructor uses the greeting key. Meeting fields survive until decoding chooses by key.
+0x291a2f0	c6::diplomacy::MeetingStatement::Register	tests/diplomacy_messages.cpp TestStockStatements	implemented	Registers the stock type-only factory.
+0x291a350	c6::diplomacy::MeetingStatement::GetHospitalityCityLocation	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a3c0	c6::diplomacy::Greeting::Greeting	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a3e0	c6::diplomacy::Greeting::Process	tests/diplomacy_messages.cpp TestAnnouncements	implemented	Six externally selected responses, unknown choice ignored.
+0x291a560	c6::diplomacy::Greeting::ToVariants	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a570	c6::diplomacy::Greeting::FromVariants	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a580	c6::diplomacy::Greeting::MakeResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a590	c6::diplomacy::Greeting::GetActionType	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a5a0	c6::diplomacy::Greeting::ActionRequiresResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a5b0	c6::diplomacy::Greeting::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291a5d0	c6::diplomacy::Greeting::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291a640	c6::diplomacy::Greeting::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291a680	c6::diplomacy::Greeting::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291a6b0	c6::diplomacy::Greeting::Register	tests/diplomacy_messages.cpp TestStockStatements	implemented	Registers the stock type-only factory.
+0x291b230	c6::diplomacy::MessageRegistry::RegisterMakeDeal	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
+0x291c040	c6::diplomacy::GenericResponse::GenericResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c060	c6::diplomacy::GenericResponse::Process	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c070	c6::diplomacy::GenericResponse::GetActionType	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c080	c6::diplomacy::GenericResponse::ActionRequiresResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c090	c6::diplomacy::GenericResponse::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c0b0	c6::diplomacy::GenericResponse::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291c120	c6::diplomacy::GenericResponse::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291c1c0	c6::diplomacy::GenericResponse::Register	tests/diplomacy_messages.cpp TestStockStatements	implemented	Registers the stock type-only factory.
+0x291c200	c6::diplomacy::Warning::Warning	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c280	c6::diplomacy::Warning::Process	tests/diplomacy_messages.cpp TestWarnings	implemented	External response required for an AI recipient. First matching cost, distinct reply and action orders.
+0x291c8b0	c6::diplomacy::Warning::GetActionType	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c910	c6::diplomacy::Warning::ActionRequiresResponse	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c920	c6::diplomacy::Warning::IsValid	tests/diplomacy_messages.cpp TestStockStatements	implemented	-
+0x291c930	c6::diplomacy::Warning::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291c9a0	c6::diplomacy::Warning::Create	tests/diplomacy_messages.cpp TestStockStatements	implemented	Typed factory with successful value allocation.
+0x291ca50	c6::diplomacy::Warning::Register	tests/diplomacy_messages.cpp TestStockStatements	implemented	Registers the stock type-only factory.
+0x2aaabf0	c6::diplomacy::PlayerDiplomacy::SetHasDenounced	tests/diplomacy_messages.cpp TestDenouncement	implemented	Bool ignored. Supply signal consumer and grievance amount.
+0x2aaec60	c6::diplomacy::PlayerDiplomacy::AddPromiseData	tests/diplomacy_messages.cpp TestPromises	implemented	Ordered definitions, Congress and grievance bindings. Other promise flag meanings unresolved.
+0x2aaef30	c6::diplomacy::PlayerDiplomacy::RecordLastPromiseData	tests/diplomacy_messages.cpp TestPromises	implemented	Store the turn by directed pair and promise type.

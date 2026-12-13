@@ -45,6 +45,23 @@ void Bind(messages::Context&, diplomacy::Manager&, deals::Manager&);
 inline constexpr Id make_deal = 0x84e9dc8a, make_demand = 0x134ca13e;
 inline bool IsDeal(Id type) { return type == make_deal || type == make_demand; }
 
+struct MakeDeal : diplomacy::Statement {
+    explicit MakeDeal(Id);
+    static diplomacy::Statement Create(Id);
+    static diplomacy::Statement Create(Id, Int from, Int to);
+    static Id GetActionType();
+    static bool IsValid();
+    static void SendNotification(const diplomacy::Statement&, const diplomacy::Session*, bool delivered,
+                                 diplomacy::Manager&);
+};
+
+struct MakeDemand : MakeDeal {
+    explicit MakeDemand(Id);
+    static diplomacy::Statement Create(Id);
+    static diplomacy::Statement Create(Id, Int from, Int to);
+    static void Register(diplomacy::StatementRegistry&);
+};
+
 void ToVariants(const deals::Instance&, diplomacy::DealFields&);
 void FromVariants(deals::Instance&, const diplomacy::DealFields&);
 void PrepareDealFromStatement(diplomacy::Manager&, deals::Manager&, Int, Int, const diplomacy::DealFields&);

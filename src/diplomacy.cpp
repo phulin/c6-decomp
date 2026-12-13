@@ -1,5 +1,6 @@
 #include "c6/diplomacy.hpp"
 #include "c6/diplomacy_messages.hpp"
+#include "c6/deal_messages.hpp"
 #include "c6/war_declaration.hpp"
 
 #include <algorithm>
@@ -10,7 +11,7 @@ namespace c6::diplomacy {
 namespace {
 
 bool Includes(const Session& session, Int player) {
-    return session.from == player || session.to == player;
+    return session.GetFromPlayer() == player || session.GetToPlayer() == player;
 }
 
 bool Alive(const Manager& manager, Int player) {
@@ -29,8 +30,25 @@ Notice ResolveNotice(const Manager& manager, Int owner, Id id, const Notice& met
     auto it = payloads.find(id);
     if (it == payloads.end() || metadata.expired) return metadata;
     const auto s = CreateNoticeStatement(it->second, manager.war_types);
-    if (!s || !IsProposal(s->type)) return metadata;
-    return {NoticeOtherPlayer(it->second, owner), ProposeAction::GetActionType(*s), 0,
+    if (!s) return metadata;
+    const auto other = NoticeOtherPlayer(it->second, owner);
+    if (deal_messages::IsDeal(s->type))
+        return {other, deal_messages::MakeDeal::GetActionType(), Int(s->deal_action)};
+    if (s->type == Defeat::statement_type)
+        return {other, Defeat::GetActionType(), 0, Defeat::ActionRequiresResponse()};
+    if (s->type == Denounce::statement_type)
+        return {other, Denounce::GetActionType(), 0, Denounce::ActionRequiresResponse()};
+    if (s->type == Greeting::statement_type)
+        return {other, Greeting::GetActionType(), 0, Greeting::ActionRequiresResponse()};
+    if (s->type == GenericResponse::statement_type)
+        return {other, GenericResponse::GetActionType(), 0, GenericResponse::ActionRequiresResponse()};
+    if (Warning::Registered(s->type))
+        return {other, Warning::GetActionType(s->type), 0, Warning::ActionRequiresResponse()};
+    if (DeclareWar::Registered(s->type))
+        return {other, DeclareWar::GetActionType(), 0, DeclareWar::ActionRequiresResponse()};
+    if (IsMeeting(s->type))
+        return {other, MeetingStatement::GetActionType(), 0, MeetingStatement::ActionRequiresResponse()};
+    return {other, ProposeAction::GetActionType(*s), 0,
             ProposeAction::ActionRequiresResponse(*s)};
 }
 
@@ -40,6 +58,132 @@ Id ResolveMode(const Manager& manager, Id mode) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x208ea80
+AiStateInformation::AiStateInformation() = default;
+
+// Linux XP2 RVA 0x290e120
+Action::Action() : from(-1), to(-1), type(UINT32_MAX) {}
+
+// Linux XP2 RVA 0x290e150
+Action::Action(Id kind) : from(-1), to(-1), type(kind) {}
+
+// Linux XP2 RVA 0x290e180
+Action::Action(Id kind, Id sub) : from(-1), to(-1), type(kind), subtype(sub) {}
+
+// Linux XP2 RVA 0x290e1d0
+void Action::Process() const {}
+
+// Linux XP2 RVA 0x290e1e0
+bool Action::TestProcess(std::vector<Id>*) const { return true; }
+
+// Linux XP2 RVA 0x290f370
+AiStateInformation Action::GetAiState() const { return {ai_state, reason, ai_auxiliary}; }
+
+// Linux XP2 RVA 0x290f380
+void Action::SetAiState(const AiStateInformation& info) {
+    ai_auxiliary = info.auxiliary;
+    ai_state = info.state;
+    reason = info.reason;
+}
+
+// Linux XP2 RVA 0x2918080
+Statement Statement::Construct() { return {-1, -1, UINT32_MAX, UINT32_MAX}; }
+
+// Linux XP2 RVA 0x29180d0
+Statement Statement::Construct(Id kind) { return {-1, -1, kind, UINT32_MAX}; }
+
+// Linux XP2 RVA 0x2918620
+void Statement::ProcessResultAction() const {}
+
+// Native construction initializes the lists. Use sentinels until the three setters run.
+// Linux XP2 RVA 0x2916d10
+Session::Session() : from(-1), to(-1), id(UINT32_MAX) {}
+
+// Linux XP2 RVA 0x29151b0
+PendingAction::PendingAction(Id kind, Int sender, Int recipient)
+    : type(kind), from(sender), to(recipient) {}
+
+// Linux XP2 RVA 0x2c760d0
+PendingDeal::PendingDeal(Int from, Int to) : first(from), second(to) {}
+
+// Linux XP2 RVA 0x206f8f0
+Id Action::GetType() const { return type; }
+
+// Linux XP2 RVA 0x206f920
+Id Action::GetSubType() const { return subtype; }
+
+// Linux XP2 RVA 0x2910570
+void Action::SetSubType(Id value) { subtype = value; }
+
+// Linux XP2 RVA 0x206f930
+Int Action::GetFromPlayer() const { return from; }
+
+// Linux XP2 RVA 0x290e8c0
+void Action::SetFromPlayer(Int value) { from = value; }
+
+// Linux XP2 RVA 0x290e8a0
+Int Action::GetToPlayer() const { return to; }
+
+// Linux XP2 RVA 0x290e8d0
+void Action::SetToPlayer(Int value) { to = value; }
+
+// Linux XP2 RVA 0x29155a0
+Id Action::GetFlags() const { return flags; }
+
+// Linux XP2 RVA 0x29155e0
+void Action::SetFlags(Id value) { flags = value; }
+
+// Linux XP2 RVA 0x29156d0
+Id Statement::GetType() const { return type; }
+
+// Linux XP2 RVA 0x29156e0
+Id Statement::GetSubType() const { return subtype; }
+
+// Linux XP2 RVA 0x29110a0
+Int Statement::GetFromPlayer() const { return from; }
+
+// Linux XP2 RVA 0x29110b0
+Int Statement::GetToPlayer() const { return to; }
+
+// Linux XP2 RVA 0x29151a0
+Id Statement::GetSessionID() const { return session; }
+
+// Linux XP2 RVA 0x2917d00
+void Statement::SetSessionID(Id value) { session = value; }
+
+// Linux XP2 RVA 0x2722f70
+Id Session::GetID() const { return id; }
+
+// Linux XP2 RVA 0x2915110
+void Session::SetID(Id value) { id = value; }
+
+// Linux XP2 RVA 0x27814b0
+Int Session::GetFromPlayer() const { return from; }
+
+// Linux XP2 RVA 0x2915120
+void Session::SetFromPlayer(Int value) { from = value; }
+
+// Linux XP2 RVA 0x27814c0
+Int Session::GetToPlayer() const { return to; }
+
+// Linux XP2 RVA 0x2915130
+void Session::SetToPlayer(Int value) { to = value; }
+
+// Linux XP2 RVA 0x29151e0
+Id PendingAction::GetType() const { return type; }
+
+// Linux XP2 RVA 0x29151f0
+Int PendingAction::GetFromPlayer() const { return from; }
+
+// Linux XP2 RVA 0x2915200
+Int PendingAction::GetToPlayer() const { return to; }
+
+// Linux XP2 RVA 0x2c760b0
+Int PendingDeal::GetFromPlayer() const { return first; }
+
+// Linux XP2 RVA 0x2c760c0
+Int PendingDeal::GetToPlayer() const { return second; }
 
 // Linux XP2 RVA 0x2917b40
 Id MakeID(Int first, Int second) {
@@ -79,7 +223,7 @@ bool Manager::HasOpenSession(Int player, Int other) const {
 
 // Linux XP2 RVA 0x29116f0
 Session* Manager::FindOpenSession(Id id) {
-    auto it = std::ranges::find(open, id, &Session::id);
+    auto it = std::ranges::find(open, id, &Session::GetID);
     return it == open.end() ? nullptr : &*it;
 }
 
@@ -95,7 +239,7 @@ bool Manager::HasOpenControlSession(Int control) const {
 
 // Linux XP2 RVA 0x29117f0
 bool Manager::HasOpenSession(Id id) const {
-    return std::ranges::find(open, id, &Session::id) != open.end();
+    return std::ranges::find(open, id, &Session::GetID) != open.end();
 }
 
 // Linux XP2 RVA 0x2911800
@@ -115,7 +259,7 @@ Session* Manager::GetOpenSession(Id index) {
 
 // Linux XP2 RVA 0x29118b0
 Session* Manager::FindClosedSession(Id id) {
-    auto it = std::ranges::find(closed, id, &Session::id);
+    auto it = std::ranges::find(closed, id, &Session::GetID);
     return it == closed.end() ? nullptr : &*it;
 }
 
@@ -171,6 +315,26 @@ bool Manager::HasPendingControlStatements(Int control, Int direction) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2917140
+Id Session::GetPendingStatementCount(Int player, Int direction) const {
+    if (direction == either) return pending.size();
+    return std::ranges::count(pending, player, direction == outgoing ? &Statement::from : &Statement::to);
+}
+
+// Linux XP2 RVA 0x2917490
+bool Session::HasQueuedStatement(Int player, Int direction) const {
+    if (direction == either) return !queued.empty();
+    for (const auto& s : queued)
+        if ((direction == outgoing ? s.GetFromPlayer() : s.GetToPlayer()) == player) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x29175a0
+Id Session::GetQueuedStatementCount(Int player, Int direction) const {
+    if (direction == either) return queued.size();
+    return std::ranges::count(queued, player, direction == outgoing ? &Statement::from : &Statement::to);
+}
+
 // Linux XP2 RVA 0x2917470
 bool Session::HasQueuedStatements() const {
     return !queued.empty();
@@ -185,7 +349,7 @@ bool Manager::HasQueuedSession(Int player) const {
 
 // Linux XP2 RVA 0x29176d0
 bool Session::Add(Statement statement, Manager& manager) {
-    statement.session = id;
+    statement.SetSessionID(GetID());
     if (statement.GetInitiator() == -1) statement.SetInitiator(from);
     pending.push_back(statement);
     if (statement.from == manager.local_player && manager.broadcast_statement)
@@ -216,7 +380,7 @@ bool Manager::AddStatement(Id id, Statement statement) {
 
 // Linux XP2 RVA 0x2912c30
 bool Manager::AbandonSession(Id id, Int actor) {
-    auto it = std::ranges::find(open, id, &Session::id);
+    auto it = std::ranges::find(open, id, &Session::GetID);
     if (it == open.end() || !CanClose(*this, actor)) return false;
     if (active_ == id) active_.reset();
     open.erase(it);
@@ -225,7 +389,7 @@ bool Manager::AbandonSession(Id id, Int actor) {
 
 // Linux XP2 RVA 0x2912d70
 bool Manager::HandleCloseSession(Id id, Int actor) {
-    auto it = std::ranges::find(open, id, &Session::id);
+    auto it = std::ranges::find(open, id, &Session::GetID);
     if (it == open.end() || !CanClose(*this, actor)) return false;
     if (active_ == id) active_.reset();
     closed.splice(closed.end(), open, it);
@@ -255,6 +419,13 @@ void Session::Validate(const Manager& manager) {
         else if (IsProposal(it->type) && (it->type == MakePeace::statement_type
                                           ? manager.wars != nullptr : manager.proposals != nullptr))
             valid = ProposeAction::IsValid(*it, manager);
+        else if (it->type == Defeat::statement_type) valid = Defeat::IsValid();
+        else if (it->type == Denounce::statement_type) valid = Denounce::IsValid();
+        else if (it->type == Greeting::statement_type) valid = Greeting::IsValid();
+        else if (it->type == GenericResponse::statement_type) valid = GenericResponse::IsValid();
+        else if (Warning::Registered(it->type)) valid = Warning::IsValid();
+        else if (deal_messages::IsDeal(it->type)) valid = deal_messages::MakeDeal::IsValid();
+        else if (IsMeeting(it->type)) valid = MeetingStatement::IsValid();
         else valid = !manager.valid || manager.valid(*it);
         if (!valid) it = pending.erase(it);
         else ++it;
@@ -319,9 +490,14 @@ bool Session::ProcessQueue(Manager& manager) {
 bool Manager::ProcessStatement(std::optional<Statement> statement) {
     if (!statement) return false;
     const auto& s = *statement;
+    const auto send = [&](bool delivered) {
+        if (deal_messages::IsDeal(s.type)) deal_messages::MakeDeal::SendNotification(s, nullptr, delivered, *this);
+        else s.SendNotification(nullptr, delivered, *this);
+        if (notify) notify(s, delivered);
+    };
     if (local_player != s.from && local_player != s.to) {
         if (any_multiplayer) {
-            if (notify) notify(s, false);
+            send(false);
             AbandonSession(s.session, -1);
         }
         return false;
@@ -334,7 +510,7 @@ bool Manager::ProcessStatement(std::optional<Statement> statement) {
         const bool deliver = mixed ? players.at(local_player).active &&
                                         (s.from == local_player || same_session)
                                    : s.to != local_player || same_session;
-        if (notify) notify(s, deliver && (mixed || s.to == local_player));
+        send(deliver && (mixed || s.to == local_player));
         if (!deliver) {
             AbandonSession(s.session, s.from);
             return true;
@@ -394,17 +570,15 @@ bool Manager::HasPendingActions() const {
 // Linux XP2 RVA 0x2913ef0
 bool Manager::HasPendingAction(Int player, Int direction) const {
     for (const auto& a : actions) {
-        if ((direction == incoming || direction == either) && a.to == player) return true;
-        if ((direction == outgoing || direction == either) && a.from == player) return true;
+        if ((direction == incoming || direction == either) && a.GetToPlayer() == player) return true;
+        if ((direction == outgoing || direction == either) && a.GetFromPlayer() == player) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x29131c0
-void Manager::RemovePendingAction(Action action) {
-    auto it = std::ranges::find_if(actions, [&](const Action& entry) {
-        return entry.from == action.from && entry.to == action.to && entry.type == action.type;
-    });
+void Manager::RemovePendingAction(PendingAction action) {
+    auto it = std::ranges::find(actions, action);
     if (it != actions.end()) actions.erase(it);
 }
 
@@ -418,7 +592,7 @@ bool Manager::ProcessAction(std::optional<Action> decoded) {
 // Linux XP2 RVA 0x2913b70
 bool Manager::SendAction(std::optional<Action> action) {
     if (!action || !IsActionAllowed(action->type, 0)) return false;
-    const Id flags = action->flags;
+    const Id flags = action->GetFlags();
     const Int sender = (flags & 2) ? action->to : action->from;
     const Int recipient = (flags & 2) ? action->from : action->to;
     const auto human = [&](Int player) { return players.contains(player) && !IsAI(player); };
@@ -519,8 +693,8 @@ void Manager::RemovePendingNotificationsForAction(Id action, Int player, Int oth
 
 // Linux XP2 RVA 0x2c757c0
 bool Manager::HasPendingDealBetween(Int from, Int to) const {
-    for (auto [sender, recipient] : pending_deals)
-        if (sender == from && (to == -1 || recipient == to)) return true;
+    for (const auto& pair : pending_deals)
+        if (pair.GetFromPlayer() == from && (to == -1 || pair.GetToPlayer() == to)) return true;
     if (!Alive(*this, from)) {
         if (!Alive(*this, to)) return false;
         std::swap(from, to);
@@ -536,7 +710,7 @@ bool Manager::HasPendingDeal(Int player, Int) const {
 
 // Linux XP2 RVA 0x2c75160
 void Manager::RemovePendingDeal(Int from, Int to) {
-    auto it = std::ranges::find(pending_deals, std::pair{from, to});
+    auto it = std::ranges::find(pending_deals, PendingDeal{from, to});
     if (it != pending_deals.end()) pending_deals.erase(it);
 }
 
@@ -640,9 +814,8 @@ bool PlayerDiplomacy::HasFavorFor(Id reason) const {
 
 static void RequestMessage(PlayerDiplomacy& p, Message message, Id type) {
     if (!p.manager) throw std::logic_error("missing diplomacy manager for warning or kudo");
-    Statement statement{p.player, message.other, type};
-    statement.ai_state = message.kudo ? 3 : 4;
-    statement.reason = message.reason;
+    const AiStateInformation info{message.kudo ? 3 : 4, message.reason};
+    auto statement = Warning::Create(type, p.player, message.other, &info);
     if (!p.manager->RequestSession(statement)) p.messages.push_back(message);
     else if (p.sent) p.sent(message);
 }

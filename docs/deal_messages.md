@@ -31,6 +31,13 @@ An absent key leaves the destination unchanged. On receipt the manager
 removes the pending pair before populating outgoing and incoming working
 slots. The two slots own their terms independently.
 
+Both offer types report the Make Deal action hash. A pending notification
+uses the offer's embedded action to decide whether it requires a reply.
+The multiplayer notification override at `0x291af80` removes matching
+notifications in both directions for an already delivered offer. Otherwise
+the base handler sends the typed fields through the diplomacy notice
+callbacks.
+
 The XP2 response table at `0x2f30610` selects acceptance, rejection,
 adjustment or a default response. The controller type of the replying
 player determines acceptance and rejection subtypes. Queued protocol

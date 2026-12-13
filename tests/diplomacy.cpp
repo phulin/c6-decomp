@@ -22,6 +22,59 @@ Manager Game() {
     return m;
 }
 
+void TestRecords() {
+    Session s;
+    Check(s.history.empty() && s.pending.empty() && s.queued.empty(), "three empty lists");
+    s.SetID(0x87654321);
+    s.SetFromPlayer(15);
+    s.SetToPlayer(-1);
+    Check(s.GetID() == 0x87654321 && s.GetFromPlayer() == 15 && s.GetToPlayer() == -1,
+          "session fields independent of packed ID");
+    auto empty_statement = Statement::Construct();
+    Check(empty_statement.GetType() == UINT32_MAX && empty_statement.GetSessionID() == UINT32_MAX &&
+          empty_statement.GetSubType() == 0xb6fa1284 && empty_statement.to == -1, "blank statement");
+    Check(!s.HasQueuedStatement(1, either) && !s.GetQueuedStatementCount(1, either), "empty queue");
+    s.pending = {{1, 0, 1}, {0, 1, 1}, {0, 1, 2}};
+    s.queued = {{1, 0, 1}, {1, 0, 2}};
+    Check(s.GetPendingStatementCount(0, outgoing) == 2 && s.GetPendingStatementCount(1, -7) == 2 &&
+          s.GetPendingStatementCount(0, incoming) == 1 && s.GetPendingStatementCount(8, either) == 3 &&
+          !s.GetPendingStatementCount(8, outgoing), "pending direction and all rows");
+    Check(s.HasQueuedStatement(1, outgoing) && s.HasQueuedStatement(0, -7) &&
+          s.HasQueuedStatement(8, either) && !s.HasQueuedStatement(0, outgoing) &&
+          !s.HasQueuedStatement(1, incoming) && s.GetQueuedStatementCount(1, outgoing) == 2 &&
+          s.GetQueuedStatementCount(0, incoming) == 2 && !s.GetQueuedStatementCount(2, incoming) &&
+          s.GetQueuedStatementCount(8, either) == 2, "queue directions independent of pending");
+    auto st = Statement::Construct(0x80000000u);
+    Check(st.GetType() == 0x80000000 && st.GetSubType() == 0xb6fa1284 &&
+          st.GetFromPlayer() == -1 && st.GetToPlayer() == -1 && st.GetSessionID() == UINT32_MAX &&
+          st.GetInitiator() == -1 && !st.GetResponseType(), "unset statement fields");
+    st.SetSessionID(s.GetID());
+    st.ProcessResultAction();
+    Check(st.GetSessionID() == s.GetID() && st.GetFromPlayer() == -1, "inert base result");
+
+    Action a, b(9), c(8, 7);
+    AiStateInformation empty;
+    Check(a.GetType() == UINT32_MAX && b.GetType() == 9 && b.GetSubType() == UINT32_MAX &&
+          c.GetType() == 8 && c.GetSubType() == 7 && !c.GetFlags() && b.GetFromPlayer() == -1 &&
+          b.GetToPlayer() == -1 && a.GetAiState() == empty && empty.state == -1 &&
+          empty.reason == UINT32_MAX && empty.auxiliary == UINT32_MAX, "action defaults");
+    c.SetSubType(88);
+    c.SetFlags(0x80000001);
+    c.SetFromPlayer(-1);
+    c.SetToPlayer(4);
+    c.SetAiState({3, 6, 0xdeadbeef});
+    std::vector<Id> fields{1};
+    c.Process();
+    Check(c.TestProcess(&fields) && fields.size() == 1 && c.GetSubType() == 88 &&
+          c.GetFlags() == 0x80000001 && c.GetAiState() == AiStateInformation{3, 6, 0xdeadbeef},
+          "base action does not change fields");
+    PendingAction pending{8, -1, 4};
+    Check(pending == PendingAction(c) && pending.GetType() == 8 && pending.GetFromPlayer() == -1 &&
+          pending.GetToPlayer() == 4, "pending action only stores type and endpoints");
+    PendingDeal deal{4, -1};
+    Check(deal.GetFromPlayer() == 4 && deal.GetToPlayer() == -1, "directed pending deal");
+}
+
 void TestQueries() {
     Manager m = Game();
     Check(MakeID(1, 8) == 0x10008 && MakeID(8, 1) == 0x10008 &&
@@ -240,7 +293,7 @@ void TestActions() {
           !m.HasPendingAction(1, 3), "action directions reject invalid modes");
     m.RemovePendingAction(b);
     m.RemovePendingAction(a);
-    Check(m.actions == std::vector<Action>{c, a}, "remove first exact action only");
+    Check(m.actions == std::vector<PendingAction>{c, a}, "remove first exact action only");
     std::vector<Id> processed, sent;
     m.process_action = [&](Action action) {
         Check(m.actions.size() == 1, "remove action before dispatch");
@@ -515,6 +568,7 @@ void TestTurn() {
 
 int main() {
     try {
+        TestRecords();
         TestQueries();
         TestValidation();
         TestStatements();

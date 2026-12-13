@@ -17,6 +17,7 @@
 namespace c6::city_range_attack { struct Manager; }
 namespace c6::religion { struct CityReligion; struct GameReligion; }
 namespace c6::city_transfer { struct World; }
+namespace c6::congress { struct Player; }
 namespace c6::gossip { struct Manager; }
 namespace c6::contact { struct Manager; struct VisibilitySource; }
 
@@ -66,6 +67,9 @@ struct ProposalEffects;
 struct AiStateInformation {
     Int state = -1;
     Id reason = UINT32_MAX, auxiliary = UINT32_MAX;
+    AiStateInformation();
+    AiStateInformation(Int value, Id why, Id extra = UINT32_MAX)
+        : state(value), reason(why), auxiliary(extra) {}
     bool operator==(const AiStateInformation&) const = default;
 };
 struct WarContext;
@@ -81,6 +85,25 @@ struct Action {
     bool enabled = false, alternate = false;
     Int parameter = -1, duration = -1;
     Fields result{};
+    Id ai_auxiliary = UINT32_MAX;
+    Action();
+    explicit Action(Id type);
+    Action(Id type, Id subtype);
+    Action(Int sender, Int recipient, Id kind, Id sub = UINT32_MAX, Id options = 0)
+        : Action(kind, sub) { from = sender; to = recipient; flags = options; }
+    void Process() const;
+    bool TestProcess(std::vector<Id>*) const;
+    Id GetType() const;
+    Id GetSubType() const;
+    Int GetFromPlayer() const;
+    Int GetToPlayer() const;
+    Id GetFlags() const;
+    AiStateInformation GetAiState() const;
+    void SetAiState(const AiStateInformation&);
+    void SetSubType(Id);
+    void SetFromPlayer(Int);
+    void SetToPlayer(Int);
+    void SetFlags(Id);
     bool operator==(const Action&) const = default;
 
     void ToVariants(ActionFields&) const;
@@ -118,6 +141,20 @@ struct Statement {
 
     Id ai_auxiliary = UINT32_MAX; // Third word is absent from the variant map.
 
+    // A direct FirstMeeting factory can produce a Greeting key. The class
+    // survives in memory, then the receiving factory selects by key again.
+    bool meeting_instance = false;
+
+    static Statement Construct();
+    static Statement Construct(Id type);
+    Id GetType() const;
+    Id GetSubType() const;
+    Int GetFromPlayer() const;
+    Int GetToPlayer() const;
+    Id GetSessionID() const;
+    void SetSessionID(Id);
+    void ProcessResultAction() const;
+    void SendNotification(const Session*, bool delivered, Manager&) const;
     void SetAiInformation(const AiStateInformation&);
     AiStateInformation GetAiInformation() const;
     Id GetResponseType() const;
@@ -150,8 +187,24 @@ struct Session {
     Id id = MakeID(from, to);
     std::list<Statement> pending{}, queued{}, history{};
 
+    Session();
+    Session(Int sender, Int recipient) : Session(sender, recipient, MakeID(sender, recipient)) {}
+    Session(Int sender, Int recipient, Id sid) : Session() {
+        SetID(sid);
+        SetFromPlayer(sender);
+        SetToPlayer(recipient);
+    }
+    Id GetID() const;
+    Int GetFromPlayer() const;
+    Int GetToPlayer() const;
+    void SetID(Id);
+    void SetFromPlayer(Int);
+    void SetToPlayer(Int);
     const Statement* GetResponseStatement(Int player) const;
     Id GetStatementCount(Int player, Int direction) const;
+    Id GetPendingStatementCount(Int player, Int direction) const;
+    Id GetQueuedStatementCount(Int player, Int direction) const;
+    bool HasQueuedStatement(Int player, Int direction) const;
     bool AddStatement(Int actor, Id type, const Fields* fields, Manager&);
     bool AddResponse(Int actor, Id reply, const Fields* fields, Manager&);
     bool AddCommand(Id command, Int actor, const Fields* fields, Manager&);
@@ -168,6 +221,26 @@ struct Session {
     bool ProcessQueue(Manager& manager);
 };
 
+struct PendingAction {
+    Id type;
+    Int from, to;
+    PendingAction(Id type, Int from, Int to);
+    PendingAction(const Action& action)
+        : PendingAction(action.GetType(), action.GetFromPlayer(), action.GetToPlayer()) {}
+    Id GetType() const;
+    Int GetFromPlayer() const;
+    Int GetToPlayer() const;
+    bool operator==(const PendingAction&) const = default;
+};
+
+struct PendingDeal {
+    Int first, second;
+    PendingDeal(Int from, Int to);
+    Int GetFromPlayer() const;
+    Int GetToPlayer() const;
+    bool operator==(const PendingDeal&) const = default;
+};
+
 struct Manager {
     // Supply all valid participants, including eliminated ones, in players.
     std::map<Int, Participant> players;
@@ -176,9 +249,9 @@ struct Manager {
     bool any_multiplayer = false, synchronous = false, hotseat = false, network = false;
     bool diplomacy_enabled = true, deals_enabled = true;
     std::list<Session> open, closed;
-    std::vector<Action> actions;
+    std::vector<PendingAction> actions;
     std::vector<Id> war_types{};
-    std::vector<std::pair<Int, Int>> pending_deals;
+    std::vector<PendingDeal> pending_deals;
 
     // Virtual statement/action behavior and message delivery are synchronous.
     // Validation must not mutate either the session list or its statements.
@@ -186,6 +259,8 @@ struct Manager {
     std::function<void(const Statement&)> broadcast_statement;
     std::function<void(const Statement&, Session*)> process_statement;
     std::function<void(const Statement&, bool)> notify;
+    std::function<void(Int recipient, Id kind, const Fields&)> send_notice{};
+    std::function<void(Int recipient)> after_notice{};
     std::function<void(Id)> report_closed;
     std::function<void(Action, Id)> broadcast_action;
     std::function<void(Action)> process_action;
@@ -241,7 +316,9 @@ struct Manager {
 
     [[nodiscard]] bool HasPendingActions() const;
     [[nodiscard]] bool HasPendingAction(Int player, Int direction) const;
-    void RemovePendingAction(Action action);
+    void RemovePendingAction(PendingAction action);
+    bool TestAction(const Action*, std::vector<Id>* report_keys) const;
+    bool TestAction(Int from, Int to, Id type, const ActionFields*, std::vector<Id>* report_keys) const;
     bool ProcessAction(std::optional<Action> decoded);
     bool ProcessAction(Int from, Int to, const ActionFields&);
     bool SendAction(Int from, Int to, Id type, const ActionFields* fields = nullptr);
@@ -289,6 +366,13 @@ struct VisibilityAddition {
     bool operator==(const VisibilityAddition&) const = default;
 };
 
+struct PromiseData {
+    Int turn = -1;
+    bool refused = false;
+    // Retained on refresh, corresponding to the two flags cleared on insertion.
+    bool flag6 = false, flag7 = false;
+};
+
 struct PlayerDiplomacy {
     Int player = -1;
     Manager* manager = nullptr;
@@ -308,6 +392,15 @@ struct PlayerDiplomacy {
     std::function<void()> update_blackboard{}, apply_weariness{}, update_casus_belli{};
     std::function<void(Int)> denouncement_expired{};
     std::function<void(Message)> sent{};
+
+    std::map<Int, std::map<Id, PromiseData>> promises{};
+    std::map<Int, std::map<Id, Int>> last_promise_turn{};
+    std::array<Int, 64> no_promises{}, no_pledges{};
+    void ChangeNoPromisesOn(Int other, Int amount);
+    void ChangeNoPledgesOn(Int other, Int amount);
+    void RecordLastPromiseData(Int other, Id type, Int turn);
+    void AddPromiseData(Int other, Id type, Int turn, bool refused, const ProposalEffects&);
+    void SetHasDenounced(Int other, bool enabled, const ProposalEffects&);
 
     std::array<Int, 64> tiles_culture_bombed{};
     Int enemy_weariness = 0, domestic_weariness = 0, overall_weariness = 0;

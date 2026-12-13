@@ -1,5 +1,7 @@
 #include "c6/diplomacy_messages.hpp"
 #include "c6/contact.hpp"
+#include "c6/congress.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/visibility.hpp"
 #include "c6/treaty_terms.hpp"
 #include "c6/war_declaration.hpp"
@@ -368,7 +370,7 @@ void TestDelivery() {
     Action incoming{1, 0, delegation};
     incoming.enabled = true;
     incoming.flags = 4;
-    m.actions = {{1, 0, delegation}, {0, 1, delegation}, incoming};
+    m.actions = {{delegation, 1, 0}, {delegation, 0, 1}, incoming};
     Check(!m.ProcessAction(1, 0, {}) && !m.SendAction(1, 0, 7) &&
           m.ProcessAction(8, 9, DiplomacyAction{incoming}.fields) &&
           actions == std::vector{incoming} && m.actions.size() == 2 && m.actions.back() == incoming,
@@ -596,6 +598,380 @@ struct ProposalGame : Game {
         game.proposals = &effects;
     }
 };
+
+template<class T>
+void CheckStatementType(Id kind, Id action) {
+    T blank{kind};
+    auto factory = T::Create(kind);
+    StatementRegistry registry;
+    T::Register(registry);
+    Check(blank.type == kind && factory.type == kind && factory.session == UINT32_MAX &&
+          registry.at(kind)(72).type == 72 && T::GetActionType() == action &&
+          !T::ActionRequiresResponse() && T::IsValid(), "stock statement registration and defaults");
+}
+
+void TestMessageRegistry() {
+    MessageRegistry m;
+    m.RegisterName(nullptr);
+    Check(m.names.empty() && &m.GetVariantManager() == &m.keys, "one default key manager");
+    m.RegisterStatementKeys();
+    m.RegisterMakeDeal();
+    Check(m.keys.size() == 16 && m.keys[2] == VariantKeys::value_type{0x381588cb, 3} &&
+          m.keys.back() == VariantKeys::value_type{0x26f0905f, 5} &&
+          m.statements.at(0x84e9dc8a)(41).type == 41, "statement and deal key declarations");
+    m.RegisterActionKeys();
+    Check(m.keys.size() == 24 && !m.keys.back().second, "name-only action result fields");
+    m.RegisterWar();
+    m.RegisterDelegation();
+    m.RegisterEmbassy();
+    m.RegisterOpenBorders();
+    m.RegisterFriendship();
+    m.RegisterDenouncement();
+    m.RegisterAlliance();
+    m.RegisterResult();
+    m.RegisterPromise();
+    m.RegisterRenewal();
+    Check(m.keys == StockMessages().keys && m.keys.size() == 30 &&
+          m.keys[26] == VariantKeys::value_type{0xdb0ea53b, 2} && m.actions.size() == 10 &&
+          m.names.size() == 10, "ordered shared registrations");
+    for (const auto& [id, name] : m.names) {
+        Check(init::MakeHash(name.c_str()) == id && m.actions.at(id)(id) == CreateAction(id),
+              "factory type matches the registered action name");
+    }
+    m.names[Denounce::statement_type] = "retained";
+    m.RegisterName("DENOUNCE");
+    Check(m.names.at(Denounce::statement_type) == "retained" &&
+          m.RegisterAction(77, nullptr) && m.RegisterAction(77, SetDenounced::Create) &&
+          !m.actions.at(77), "first name and factory remain authoritative");
+}
+
+void TestStockStatements() {
+    CheckStatementType<Defeat>(0x07ad627c, UINT32_MAX);
+    CheckStatementType<Denounce>(0x95fde458, 0x95fde458);
+    CheckStatementType<GenericResponse>(response, UINT32_MAX);
+    CheckStatementType<MeetingStatement>(neutral, UINT32_MAX);
+    CheckStatementType<Greeting>(0x7f2fc718, UINT32_MAX);
+    const auto meeting = MeetingStatement::Create(1, 0);
+    Check(meeting.type == Greeting::statement_type && meeting.from == 1 && meeting.to == 0 &&
+          MeetingStatement::GetHospitalityCityLocation(meeting) == PlotCoord::Default(),
+          "endpoint-only meeting factory uses the greeting key");
+    auto packet = DiplomacyStatement{meeting};
+    Check(packet.fields.size() == 12 && packet.fields.back().first == 0xa005ae08 &&
+          !CreateNoticeStatement(packet.fields)->meeting_instance,
+          "meeting writes the city before the greeting key selects the receiving factory");
+    const auto generic = GenericResponse::Create(1, 0);
+    Session session{1, 0};
+    GenericResponse::Process(generic, &session);
+    Check(generic.type == response && generic.from == 1 && generic.to == 0 && session.pending.empty(),
+          "generic response is inert");
+    const AiStateInformation info{2, 9, 77};
+    const auto defeated = Defeat::Create(0, 1, &info);
+    const auto denounced = Denounce::Create(1, 0, &info);
+    Check(defeated.initiator == 0 && defeated.to == 1 && defeated.GetAiInformation() == info &&
+          denounced.initiator == 1 && denounced.to == 0 && denounced.GetAiInformation() == info,
+          "announcement factories set the initiator");
+    auto greeting = Greeting::Create(1, 0);
+    Fields fields;
+    Greeting::ToVariants(greeting, fields, nullptr);
+    auto copy = Greeting::Create(3, 0, 1);
+    Check(copy.type == 3 && copy.from == 0 && copy.to == 1, "custom greeting type");
+    Greeting::FromVariants(copy, fields);
+    const auto reply = Greeting::MakeResponse(copy, 9, 42, {});
+    Check(fields == DiplomacyStatement{greeting}.fields && copy.type == Greeting::statement_type &&
+          reply.from == 0 && reply.to == 1 && reply.response == 9 && reply.subtype == 42,
+          "greeting uses base fields and reply");
+    StatementRegistry registry;
+    Warning::Register(registry);
+    Warning warning{0x379ac48b};
+    const auto w = Warning::Create(0xbdc2fdab, 1, 0, &info);
+    Check(registry.size() == 9 && Warning::Create(warning.type).from == -1 &&
+          Warning::GetActionType(warning.type) == UINT32_MAX && Warning::GetActionType(w.type) == 0x7a5c1020 &&
+          w.GetAiInformation() == info && w.initiator == -1 && !Warning::ActionRequiresResponse() &&
+          Warning::IsValid(), "nine warning kinds, optional metadata and promise lookup");
+
+    StatementResult result{statement_result};
+    SetPromise promise{SetPromise::action_type};
+    SetDenounced denounce{Denounce::statement_type};
+    Check(result.result.empty() && promise.duration == -1 && promise.parameter == -1 && !denounce.enabled &&
+          StatementResult::Create(statement_result) == result && SetPromise::Create(promise.type) == promise &&
+          SetDenounced::Create(denounce.type) == denounce, "default actions and factories");
+    auto nested = StatementResult::Create(fields);
+    fields.clear();
+    Check(nested.from == 1 && nested.to == 0 && nested.result == DiplomacyStatement{greeting}.fields &&
+          StatementResult::Create(Fields{{0x18383f56, 4}}).from == -1, "result copies fields and sparse endpoints");
+    std::vector<Id> keys;
+    Manager manager;
+    Check(SetPromise::IsValid() && SetPromise::TestProcess(&keys) && StatementResult::IsValid() &&
+          StatementResult::TestProcess(&keys) && keys.empty() && IsValidActionType(promise.type) &&
+          !IsValidActionType(77) && manager.TestAction(&promise, nullptr) &&
+          manager.TestAction(&denounce, nullptr) && manager.TestAction(&result, &keys) &&
+          !manager.TestAction(nullptr, &keys), "base and specialized action probes");
+    const ActionFields war_fields{{0x0a653b30, Int(0x8123)}};
+    Check(!manager.TestAction(0, 1, SetWarState::type, &war_fields, &keys) &&
+          keys == std::vector<Id>{0x9e3cae9f, 0x90d3d457} && !manager.TestAction(0, 1, 77, nullptr, &keys),
+          "typed probe always returns false, preserving output");
+    manager.diplomacy_enabled = false;
+    Check(!manager.TestAction(&result, &keys), "disabled probe");
+}
+
+void TestAnnouncements() {
+    ProposalGame f;
+    auto& m = f.game;
+    auto& session = m.open.emplace_back(0, 1);
+    auto& p = f.effects;
+    std::vector<Id> reported;
+    f.world.report_statement = [&](Id event, const Fields& fields) {
+        Check(event == 0xfc731e25, "local report type");
+        reported.push_back(CreateNoticeStatement(fields)->type);
+    };
+    auto loss = Defeat::Create(0, 1);
+    loss.session = 1;
+    loss.response = initial;
+    loss.subtype = 42;
+    Defeat::Process(loss, &session, m, p);
+    Check(session.pending.size() == 1 && session.pending.front().from == 1 &&
+          session.pending.front().subtype == 0xb6fa1284 && !session.pending.front().response,
+          "defeat resets the subtype on the fixed reply");
+    m.ProcessPending();
+    Check(reported == std::vector<Id>{loss.type}, "local reply reaches report through session dispatch");
+    auto greeting = Greeting::Create(0, 1);
+    greeting.session = 1;
+    greeting.response = initial;
+    greeting.subtype = 17;
+    Greeting::Process(greeting, &session, m, p);
+    Check(session.pending.front().subtype == 17, "greeting retains subtype");
+    m.ProcessPending();
+    Check(reported.back() == greeting.type, "incoming greeting");
+    m.broadcast_statement = {};
+    const std::pair<const char*, Id> choices[] = {
+        {"CHOICE_DECLARE_FRIENDSHIP", 0xc0b4a8bf}, {"CHOICE_DIPLOMATIC_DELEGATION", 0xcb570780},
+        {"CHOICE_RESIDENT_EMBASSY", 0x3ab7164c}, {"CHOICE_OPEN_BORDERS", 0x2b27c6b5},
+        {"CHOICE_DENOUNCE", 0x95fde458}, {"CHOICE_RENEW_ALLIANCE", 0x0f46727f}
+    };
+    for (auto [choice, kind] : choices) {
+        greeting.response = init::MakeHash(choice);
+        Greeting::Process(greeting, &session, m, p);
+        Check(session.pending.size() == 1 && session.pending.front().type == kind &&
+              session.pending.front().from == 0 && session.pending.front().to == 1,
+              "greeting routes a selected response to a statement");
+        session.pending.clear();
+    }
+    greeting.response = 33;
+    Greeting::Process(greeting, &session, m, p);
+    Check(session.pending.empty(), "unknown greeting choice ignored");
+    std::string notice;
+    m.send_notice = [&](Int recipient, Id kind, const Fields& fields) {
+        Check(kind == 0xe661da67 && recipient == 1 && fields == DiplomacyStatement{greeting}.fields,
+              "notice holds the original typed statement");
+        notice += 's';
+    };
+    m.after_notice = [&](Int to) { Check(to == 1, "after-notice target"); notice += 'u'; };
+    greeting.SendNotification(nullptr, true, m);
+    Check(notice.empty(), "already delivered");
+    greeting.SendNotification(nullptr, false, m);
+    m.any_multiplayer = true;
+    m.local_player = 2;
+    Check(!m.ProcessStatement(greeting) && notice == "susu" && m.open.empty(),
+          "send then update before abandoning a nonlocal pair");
+}
+
+void TestDenouncement() {
+    ProposalGame f;
+    auto& m = f.game;
+    auto& p = f.effects;
+    p.grievances_for_denouncement = 15;
+    auto& r = f.relations;
+    const AiStateInformation info{4, 0x1234, 77};
+    const auto action = SetDenounced::Create(0, 1, true, &info);
+    p.valid_action = [](Int from, Id kind, Int to) {
+        return from == 0 && to == 1 && kind == 0xa9b9dcbf;
+    };
+    Check(action.GetAiState() == info && SetDenounced::IsValid(action, p) &&
+          !SetDenounced::IsValid(SetDenounced::Create(1, 0, true), p) &&
+          SetDenounced::IsValid(SetDenounced::Create(1, 0, false), p) &&
+          !SetDenounced::IsValid(SetDenounced::Create(0, 0, false), p) &&
+          !SetDenounced::IsValid(SetDenounced::Create(0, 5, false), p), "directional validity");
+    std::string trace;
+    p.denounced = [&](Int from, Int to) {
+        Check(f.players[from].GetDenouncedTurn(to) == f.context.turn, "turn before denouncement signal");
+        trace += 's';
+    };
+    r.effects.report = [&](Id event, Int, Int, Int) { if (event == 0x7989583f) trace += 'g'; };
+    f.players[1].SetHasDenounced(0, false, p);
+    Check(trace == "sg" && r.GetGrievanceScore(0, 1) == 15, "false still stamps and grants grievances");
+    SetDenounced::Process(SetDenounced::Create(1, 1, true), m, p);
+    SetDenounced::Process(SetDenounced::Create(1, 0, true, &info), m, p);
+    Check(trace == "sgsg" && m.open.front().pending.front().GetAiInformation() == info &&
+          r.grievance_log.size() == 2, "same-player no-op, state before human announcement");
+    m.AbandonSession(1, -1);
+    auto& session = m.open.emplace_back(0, 1);
+    auto announce = Denounce::Create(0, 1, &info);
+    announce.session = 1;
+    announce.response = initial;
+    auto broadcast = m.broadcast_action;
+    m.broadcast_action = [&](const Action& a, Id flags) {
+        Check(flags == 1 && a.GetAiState() == info && session.pending.empty(), "send before reply");
+        broadcast(a, flags);
+    };
+    Denounce::Process(announce, &session, m, p);
+    Check(session.pending.size() == 1 && session.pending.front().from == 1 &&
+          !session.pending.front().response && !f.players[0].HasDenounced(1), "deferred denouncement");
+    f.context.turn = 21;
+    f.queue.ProcessMessages();
+    Check(f.players[0].GetDenouncedTurn(1) == 21 && trace == "sgsgsg" &&
+          r.GetGrievanceScore(0, 1) == 15, "queued action uses delivery turn and opposite grievance direction");
+    auto disabled = SetDenounced::Create(1, 0, false);
+    m.AbandonSession(1, -1);
+    SetDenounced::Process(disabled, m, p);
+    Check(m.open.empty() && trace == "sgsgsgsg", "disabled action still calls setter without a session");
+}
+
+constexpr Id warning_kind = 0xbdc2fdab, promise_kind = 0xfadf5055;
+constexpr Id pledge_warning = 0xfd477c47, pledge = 0x9c55a0d8;
+
+struct PromiseGame : ProposalGame {
+    c6::congress::Player congress[2];
+    PromiseGame() {
+        effects.promise_rules = {{22, 2, 0}, {promise_kind, 8, 12}, {promise_kind, 100, 3}, {pledge, 5, 0}};
+        for (Int id : {0, 1}) {
+            congress[id].id = id;
+            congress[id].favor = players[id].favor = 20;
+            effects.congress[id] = &congress[id];
+        }
+    }
+};
+
+void TestPromises() {
+    PromiseGame f;
+    auto& m = f.game;
+    auto& p = f.effects;
+    auto& sender = f.players[1];
+    sender.ChangeNoPromisesOn(0, INT32_MIN);
+    sender.ChangeNoPromisesOn(0, INT32_MIN);
+    sender.ChangeNoPledgesOn(0, -1);
+    Check(sender.no_promises[0] == 0 && sender.no_pledges[0] == -1, "signed counter changes wrap");
+    sender.RecordLastPromiseData(0, pledge, -3);
+    sender.AddPromiseData(0, 123, 11, false, p);
+    sender.promises[0][123].flag6 = true;
+    sender.AddPromiseData(0, 123, 12, true, p);
+    Check(sender.last_promise_turn[0][pledge] == -3 && sender.last_promise_turn[0][123] == 12 &&
+          sender.promises[0][123].refused && sender.promises[0][123].flag6 &&
+          f.congress[1].favor == 20, "unmapped promise still records and refreshes in place");
+    std::string trace;
+    p.make_promise = [&](Int from, Int to, Id kind) {
+        Check(from == 1 && to == 0 && kind == promise_kind, "external promise side effect");
+        trace += 'm';
+    };
+    p.log_promise = [&](Int, Int, Id, bool refused) { trace += refused ? 'r' : 'a'; };
+    f.congress[0].favor_changed = [&](Int id, Int delta, Int reason) {
+        Check(id == 0 && reason == 10 && delta == 8 &&
+              sender.promises[0].at(promise_kind).turn == 17 &&
+              !sender.last_promise_turn[0].contains(promise_kind), "favor between the two promise records");
+        trace += 'f';
+    };
+    auto action = SetPromise::Create(1, 0, promise_kind, 17, false);
+    Check(action.parameter == Int(promise_kind) && action.subtype == promise_kind &&
+          action.duration == 17 && !action.enabled && CreateAction(DiplomacyAction{action}.fields) == action,
+          "signed promise and separate unsigned subtype survive message");
+    SetPromise::Process(action, m, p);
+    Check(trace == "maf" && f.congress[0].favor == 28 && f.players[0].favor == 28 &&
+          sender.last_promise_turn[0].at(promise_kind) == 17, "accepted promise pays target");
+    action.enabled = true;
+    action.duration = 18;
+    SetPromise::Process(action, m, p);
+    Check(trace == "mafr" && sender.no_promises[0] == 1 && f.congress[1].favor == 28 &&
+          f.relations.GetGrievanceScore(1, 0) == 12 && sender.promises[0][promise_kind].turn == 18 &&
+          f.relations.grievance_log.back().turn == 19, "refusal refunds and applies current-turn grievances");
+    SetPromise::Process(SetPromise::Create(1, 0, pledge, 21, true), m, p);
+    Check(sender.no_pledges[0] == 0 && trace == "mafr" && f.congress[1].favor == 33,
+          "pledge has separate counter and no refusal log");
+    SetPromise::Process(SetPromise::Create(1, 1, promise_kind, 1, true), m, p);
+    SetPromise::Process(SetPromise::Create(1, 0, UINT32_MAX, 1, true), m, p);
+    Check(!sender.promises.contains(1) && !sender.promises[0].contains(UINT32_MAX),
+          "self and invalid promises do nothing");
+}
+
+void TestWarnings() {
+    constexpr Id negative = 0x164480cd, decline_close = 0x355c730d;
+    for (Int answer : {1, 12}) {
+        PromiseGame f;
+        auto& m = f.game;
+        auto& s = m.open.emplace_back(0, 1);
+        auto warning = Warning::Create(warning_kind, 0, 1);
+        warning.initiator = 0;
+        warning.session = 1;
+        warning.response = initial;
+        f.effects.response = [&](const Action& a, Int from) {
+            Check(a.type == SetPromise::action_type && a.from == 0 && a.to == 1 && from == 0 &&
+                  !a.enabled && a.duration == 19 && f.congress[0].favor == 12, "cost precedes choice");
+            return answer;
+        };
+        const auto send = m.broadcast_action;
+        m.broadcast_action = [&](const Action& a, Id flags) {
+            Check(s.pending.size() == 1 && a.enabled == (answer != 1) && flags == 1 &&
+                  s.pending.front().response == (answer == 1 ? positive : negative),
+                  "reply queued before promise action");
+            send(a, flags);
+        };
+        Warning::Process(warning, &s, m, f.effects);
+        f.queue.ProcessMessages();
+        Check(f.players[0].promises[1].at(promise_kind).refused == (answer != 1) &&
+              f.congress[0].favor == (answer == 1 ? 12 : 20) && f.congress[1].favor == (answer == 1 ? 28 : 20) &&
+              f.relations.GetGrievanceScore(0, 1) == (answer == 1 ? 0 : 12),
+              "warning choices reach shared Congress and grievances");
+    }
+    for (Id choice : {positive, negative, decline_close, 7u}) {
+        PromiseGame f;
+        auto& m = f.game;
+        auto& s = m.open.emplace_back(1, 0);
+        auto warning = Warning::Create(warning_kind, 1, 0);
+        warning.initiator = 1;
+        warning.session = 1;
+        warning.response = initial;
+        int reports = 0;
+        f.world.report_statement = [&](Id, const Fields&) { ++reports; };
+        m.Dispatch(warning, &s);
+        Check(reports == 1 && f.congress[1].favor == 12, "human target reported after debit");
+        auto reply = warning.MakeResponse(choice);
+        std::string order;
+        m.broadcast_action = [&](const Action& a, Id flags) {
+            Check(a.from == 1 && a.to == 0 && a.enabled == (choice != positive) && flags == 3 &&
+                  f.players[1].no_promises[0] == Int(choice == negative), "reversed transport authority");
+            order += s.pending.empty() ? 'a' : 'r';
+            m.Dispatch(a);
+        };
+        m.broadcast_command = [&](Id, Id command, Int) {
+            Check(command == close_command, "expected close");
+            order += 'c';
+        };
+        Warning::Process(reply, &s, m, f.effects);
+        if (choice == 7) Check(order.empty() && s.pending.empty(), "unknown response ignored");
+        if (choice == positive) Check(order == "r" && s.pending.front().subtype == positive &&
+                                      f.congress[0].favor == 28, "positive acknowledgment first");
+        if (choice == negative) Check(order == "a" && s.pending.front().subtype == negative &&
+                                      f.players[1].no_promises[0] == 2, "both refusal increments");
+        if (choice == decline_close) Check(order == "ac" && s.pending.empty(), "action before close");
+    }
+    PromiseGame f;
+    auto& m = f.game;
+    auto& s = m.open.emplace_back(1, 0);
+    m.broadcast_statement = {};
+    auto pledge_reply = Warning::Create(pledge_warning, 0, 1);
+    pledge_reply.session = 1;
+    pledge_reply.initiator = 1;
+    pledge_reply.response = negative;
+    Warning::Process(pledge_reply, &s, m, f.effects);
+    Check(s.pending.size() == 1 && s.pending.front().type == 0xeabd49ad &&
+          s.pending.front().response == initial && s.pending.front().initiator == 0 &&
+          !f.queue.HasPendingMessages(), "pledge refusal creates a declaration instead of a promise");
+    int closes = 0;
+    m.broadcast_command = [&](Id, Id, Int) { ++closes; };
+    m.players[1].ai = false;
+    Warning::Process(pledge_reply, &s, m, f.effects);
+    pledge_reply.initiator = 0;
+    Warning::Process(pledge_reply, &s, m, f.effects);
+    Check(closes == 2, "human initiator closes either reply direction");
+}
 
 void TestProposalValidity() {
     ProposalGame f;
@@ -993,6 +1369,12 @@ int main() {
         TestDelivery();
         TestQueuedPeace();
         TestRestore();
+        TestMessageRegistry();
+        TestStockStatements();
+        TestAnnouncements();
+        TestDenouncement();
+        TestPromises();
+        TestWarnings();
         TestProposalValidity();
         TestProposalActions();
         TestQueuedDelegation();

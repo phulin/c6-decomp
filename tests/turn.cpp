@@ -2465,12 +2465,13 @@ void test_live_diplomacy() {
     diplomacy::Manager diplomacy;
     diplomacy.ever_alive = {0, 1, 62, 63};
     f.diplomacy = &diplomacy;
-    diplomacy.actions.push_back({62, 0, 77});
+    const diplomacy::Action pending_action{62, 0, 77};
+    diplomacy.actions.push_back(pending_action);
     s.Update(f);
     check(s.ActivePlayer() == 62 && s.players[62].turn_updates == 1 &&
           diplomacy.players.at(62).active && diplomacy.players.at(62).ai &&
           !diplomacy.players.at(0).active, "pending action holds the active NPC");
-    diplomacy.RemovePendingAction({62, 0, 77});
+    diplomacy.RemovePendingAction(pending_action);
     check(diplomacy.RequestSession({62, 0, 11}), "open NPC diplomacy session");
     int seen = 0;
     diplomacy.process_statement = [&](const auto& statement, auto* session) {

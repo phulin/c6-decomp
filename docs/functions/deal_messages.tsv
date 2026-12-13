@@ -44,3 +44,13 @@ rva	implementation	test	status	limits
 0x291a980	c6::deal_messages::Process	tests/deal_messages.cpp TestOfferDelivery	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
 0x2c755b0	c6::deals::Manager::Read	tests/deal_messages.cpp TestActiveStream	implemented	Caller restores player state independently. Reload also clears stale borrowed views
 0x2c75720	c6::deals::Manager::Write	tests/deal_messages.cpp TestActiveStream	implemented	Version two active deal list only
+0x291a930	c6::deal_messages::MakeDeal::MakeDeal	tests/deal_messages.cpp TestOfferFactories	implemented	-
+0x291af10	c6::deal_messages::MakeDeal::GetActionType	tests/deal_messages.cpp TestOfferFactories	implemented	-
+0x291af70	c6::deal_messages::MakeDeal::IsValid	tests/deal_messages.cpp TestOfferFactories	implemented	-
+0x291af80	c6::deal_messages::MakeDeal::SendNotification	tests/deal_messages.cpp TestOfferFactories	implemented	On delivery remove both directions. Otherwise use the base notification path.
+0x291b120	c6::deal_messages::MakeDeal::Create	tests/deal_messages.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b200	c6::deal_messages::MakeDeal::Create	tests/deal_messages.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b310	c6::deal_messages::MakeDemand::MakeDemand	tests/deal_messages.cpp TestOfferFactories	implemented	-
+0x291b330	c6::deal_messages::MakeDemand::Create	tests/deal_messages.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b410	c6::deal_messages::MakeDemand::Create	tests/deal_messages.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b440	c6::deal_messages::MakeDemand::Register	tests/deal_messages.cpp TestOfferFactories	implemented	Registers the stock type-only factory.

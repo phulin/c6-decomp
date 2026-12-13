@@ -47,8 +47,11 @@ the original statement parameters in `Participant::notice_statements`,
 keyed by notification ID. `ActivateNotice` marks an eligible notice expired
 before enqueueing restore on the local queue. The matching pass snapshots
 IDs before dismissal, comparing both participants, type and subtype.
-Expiry computation, creation of the notices and their subscribers remain
-external.
+Supply `send_notice` to accept a recipient, the type
+`0xe661da67` and the typed statement fields. The post-send manager call
+uses `after_notice`. Multiplayer dispatch passes no session to the writer.
+The existing `notify` callback observes the delivery flag. Expiry computation,
+creation of the records and their subscribers remain external.
 
 ## First meetings
 
@@ -119,6 +122,78 @@ embedded action. Supply `valid_action` for friendship and alliance renewal,
 plus `alliance_actions` in loaded reference order for renewal. The first
 resolved action decides. Full availability checks before issuing an order
 remain external.
+
+## Announcements, denouncement and warnings
+
+Bind `game.proposals` for these statements and actions. Its world supplies
+the current turn, bilateral relations and local statement report callback.
+Supply `game.wars` too when a pledge refusal can lead to a declaration.
+Without these bindings the caller handles the corresponding deliveries.
+
+* An initial Defeat to an AI participant queues a fixed reply with response
+  zero and the default subtype. Defeat itself leaves the player roster
+  alone. Initial Greeting from the local sender also queues a zero reply
+  and keeps its subtype. Six supplied choice hashes select friendship,
+  delegation, embassy, open borders, denouncement or alliance renewal.
+  Unrecognized choices do nothing. Generic Response processing is empty.
+* Initial Denounce sends SetDenounced with flag 1 when the initiator is
+  local, before any fixed reply. The player setter at `0x2aaabf0` ignores
+  its boolean argument. Both values stamp the current turn, signal the
+  denouncement, then apply grievances to the target against the sender.
+  Supply `grievances_for_denouncement` and the optional `denounced`
+  subscriber. The false action skips the follow-up human announcement.
+  Eligibility delegates to `valid_action` for an enabled action.
+* Warning at `0x291c280` uses the first matching XP2 definition to charge
+  the sender before reporting or asking for a choice. Populate
+  `promise_rules` in definition order and `congress` with the live player
+  components. Keep player upkeep's `promise_costs` and initial `favor`
+  current too. Its affordability check sums matching costs. The warning
+  and promise handlers synchronize the changed player's cached favor
+  after each Congress call.
+* Supply `response` for an AI recipient. Only 1 accepts. The reply is
+  queued before sending SetPromise with flag 1. For a human answering
+  an AI initiator the original sender remains the action owner and flags
+  3 assign transport to the respondent. Acceptance queues the reply
+  first. Ordinary refusal increments the initiator's refusal counter,
+  sends the action, then queues a negative reply. The delivered action
+  increments that counter again. A negative reply to `0xfd477c47`
+  queues an initial surprise war declaration instead. Response
+  `0x355c730d` sends a refusal and closes without an acknowledgment.
+* SetPromise stores the action turn on the sender. Refusal refunds the
+  sender with reason 9 and can apply current-turn grievances. Acceptance
+  pays the other player with reason 10. Both paths record the last turn
+  after the favor and grievance calls. Bind `make_promise` and
+  `log_promise` for external promise bookkeeping. Two extra status
+  bytes stay unchanged on refresh. Their meanings and later expiry
+  are outside this reconstruction.
+
+The action probe taking a decoded object returns the virtual test result.
+The typed overload at `0x2913e80` always returns false, even when war
+report keys were appended. The simulation keeps those keys without
+localized values.
+
+## Message registration and results
+
+`StockMessages()` builds the statement and action factories in XP2 order
+and records the ordered key registrations against one shared variant
+manager. A name-only declaration has no type. These declarations do
+not change the field widths written by each message. Dynamic host
+variant management and database name loading are external.
+
+The first-meeting factory taking just two players at `0x291a2b0` uses
+the greeting hash. It still writes a meeting's city field in memory.
+On receipt the hash selects the greeting factory. The statement result
+constructor taking fields copies the nested payload and retains −1
+for absent endpoints. The base result at `0x2918620` returns immediately.
+Only first meetings override it. The optional `other_result` callback
+can observe the other decoded statements.
+
+The new branch and state tests use synthetic inputs. Static evidence
+comes from the pinned Linux XP2 library. The first-contact research in
+`c6-re/native/linux/small_fixture_first_contact.h` also documents the
+pending and history ownership and the independently queued result action.
+No new live or archived comparison covers these paths. No direct RNG
+draw appeared in these handlers. The caller supplies all decisions.
 
 ## Evidence and limits
 

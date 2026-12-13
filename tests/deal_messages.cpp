@@ -282,6 +282,41 @@ void TestActiveStream() {
           future.tellg() == 4, "unsupported version clears before rejecting");
 }
 
+void TestOfferFactories() {
+    MakeDeal deal{deal_type};
+    MakeDemand demand{demand_type};
+    c6::diplomacy::StatementRegistry registry;
+    MakeDemand::Register(registry);
+    Check(registry.at(demand_type)(41).type == 41 && MakeDeal::GetActionType() == deal_type &&
+          MakeDeal::IsValid() && deal.terms.empty() && demand.terms.empty() &&
+          !deal.deal_action && !demand.responding_to && MakeDeal::Create(5).type == 5 &&
+          MakeDemand::Create(7).type == 7, "empty offer defaults and demand registration");
+    auto a = MakeDeal::Create(deal_type, 0, 1);
+    auto b = MakeDemand::Create(demand_type, 1, 0);
+    Check(a.from == 0 && a.to == 1 && b.from == 1 && b.to == 0 && a.initiator == -1 &&
+          b.session == UINT32_MAX, "directed factories leave session state unset");
+    c6::diplomacy::Manager m;
+    c6::PlayerNotifications notices;
+    m.players[0].notifications = &notices;
+    m.players[1].ai = true;
+    b.deal_action = 5;
+    notices.records.emplace_back().type = 0xe661da67;
+    notices.records.front().id = 9;
+    m.players[0].notices[9] = {8, 0};
+    int count = 0;
+    m.send_notice = [&](Int player, Id kind, const c6::diplomacy::Fields& fields) {
+        Check(player == 0 && kind == 0xe661da67 && fields == c6::messages::DiplomacyStatement{b}.fields,
+              "deal uses base notification fields");
+        m.players[0].notice_statements[9] = fields;
+        ++count;
+    };
+    MakeDeal::SendNotification(b, nullptr, false, m);
+    Check(count == 1 && m.HasPendingDealBetween(1, 0), "derive demand action from notice fields");
+    MakeDeal::SendNotification(b, nullptr, true, m);
+    Check(count == 1 && notices.records.front().dismissed && !m.HasPendingDealBetween(1, 0),
+          "already delivered deal removes notifications");
+}
+
 void TestOfferFields() {
     Game g;
     auto& game = g.sessions;
@@ -667,6 +702,7 @@ int main() {
         TestTermStream();
         TestMessageStream();
         TestActiveStream();
+        TestOfferFactories();
         TestOfferFields();
         TestOfferDelivery();
         TestTreatyDelivery();

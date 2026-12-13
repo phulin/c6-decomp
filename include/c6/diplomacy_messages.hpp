@@ -12,6 +12,35 @@ inline constexpr Id close_command = 0x1baabc8b, restore_command = 0x476d2e1a;
 inline constexpr Id statement_result = 0x6ecb4120;
 inline constexpr Id initial = 0x7e9d1c4a, positive = 0x7332f7d6;
 
+// Ordered key declarations made against the shared default variant manager.
+// A missing type is a name-only registration, distinct from the wire value.
+using VariantKeys = std::vector<std::pair<Id, std::optional<Id>>>;
+using ActionFactory = Action (*)(Id);
+struct MessageRegistry {
+    StatementRegistry statements;
+    std::map<Id, ActionFactory> actions;
+    std::map<Id, std::string> names;
+    VariantKeys keys;
+
+    VariantKeys& GetVariantManager();
+    void RegisterName(const char*);
+    bool RegisterAction(Id, ActionFactory);
+    void RegisterStatementKeys();
+    void RegisterActionKeys();
+    void RegisterMakeDeal();
+    void RegisterWar();
+    void RegisterDelegation();
+    void RegisterEmbassy();
+    void RegisterOpenBorders();
+    void RegisterFriendship();
+    void RegisterDenouncement();
+    void RegisterAlliance();
+    void RegisterResult();
+    void RegisterPromise();
+    void RegisterRenewal();
+};
+
+const MessageRegistry& StockMessages();
 Id WarTypeHash(Int, std::span<const Id>);
 Int GetPlayer1FromID(Id);
 Int GetPlayer2FromID(Id);
@@ -19,6 +48,8 @@ bool RegisterStatement(StatementRegistry&, Id, StatementFactory);
 const StatementRegistry& StockStatements();
 bool IsValidStatementType(Id, const StatementRegistry& = StockStatements());
 bool IsProposal(Id);
+bool IsValidActionType(Id);
+bool IsMeeting(Id);
 std::optional<Statement> CreateStatement(Id, const StatementRegistry& = StockStatements());
 std::optional<Statement> CreateNoticeStatement(const Fields&, std::span<const Id> wars = {});
 Int NoticeSender(const Fields&);
@@ -33,6 +64,112 @@ std::optional<Action> CreateAction(Id, Int from, Int to);
 
 void ProcessBase(const Statement&, const Session*, Manager&,
                  const std::function<void(Id, const Fields&)>& report);
+
+struct Defeat : Statement {
+    static constexpr Id statement_type = 0x07ad627c;
+    explicit Defeat(Id);
+    static Statement Create(Id);
+    static Statement Create(Int, Int, const AiStateInformation* = nullptr);
+    static Id GetActionType();
+    static bool ActionRequiresResponse();
+    static bool IsValid();
+    static void Register(StatementRegistry&);
+    static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+};
+
+struct Denounce : Statement {
+    static constexpr Id statement_type = 0x95fde458;
+    explicit Denounce(Id);
+    static Statement Create(Id);
+    static Statement Create(Int, Int, const AiStateInformation* = nullptr);
+    static Id GetActionType();
+    static bool ActionRequiresResponse();
+    static bool IsValid();
+    static void Register(StatementRegistry&);
+    static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+};
+
+struct Greeting : Statement {
+    static constexpr Id statement_type = 0x7f2fc718;
+    explicit Greeting(Id);
+    static Statement Create(Id);
+    static Statement Create(Int, Int);
+    static Statement Create(Id, Int, Int);
+    static void ToVariants(const Statement&, Fields&, const Session*);
+    static void FromVariants(Statement&, const Fields&);
+    static Statement MakeResponse(const Statement&, Id, Id, std::optional<Statement>);
+    static Id GetActionType();
+    static bool ActionRequiresResponse();
+    static bool IsValid();
+    static void Register(StatementRegistry&);
+    static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+};
+
+struct GenericResponse : Statement {
+    static constexpr Id statement_type = 0x07b76848;
+    explicit GenericResponse(Id);
+    static Statement Create(Id);
+    static Statement Create(Int, Int);
+    static Id GetActionType();
+    static bool ActionRequiresResponse();
+    static bool IsValid();
+    static void Register(StatementRegistry&);
+    static void Process(const Statement&, Session*);
+};
+
+struct MeetingStatement : Statement {
+    explicit MeetingStatement(Id);
+    static Statement Create(Id);
+    static Statement Create(Int, Int);
+    static PlotCoord GetHospitalityCityLocation(const Statement&);
+    static Id GetActionType();
+    static bool ActionRequiresResponse();
+    static bool IsValid();
+    static void Register(StatementRegistry&);
+};
+
+struct Warning : Statement {
+    explicit Warning(Id);
+    static Statement Create(Id);
+    static Statement Create(Id, Int, Int, const AiStateInformation* = nullptr);
+    static bool Registered(Id);
+    static Id GetActionType(Id);
+    static bool ActionRequiresResponse();
+    static bool IsValid();
+    static void Register(StatementRegistry&);
+    static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+};
+
+struct SetDenounced : Action {
+    explicit SetDenounced(Id);
+    static Action Create(Id);
+    static Action Create(Int from, Int to, bool enabled, const AiStateInformation* = nullptr);
+    static bool IsValid(const Action&, const ProposalEffects&);
+    static void Process(const Action&, Manager&, const ProposalEffects&);
+};
+
+struct SetPromise : Action {
+    static constexpr Id action_type = 0x7a5c1020;
+    explicit SetPromise(Id);
+    static Action Create(Id);
+    static Action Create(Int from, Int to, Id promise, Int turn, bool refused);
+    static bool IsValid();
+    static bool TestProcess(std::vector<Id>*);
+    static void Process(const Action&, const Manager&, const ProposalEffects&);
+};
+
+struct StatementResult : Action {
+    explicit StatementResult(Id);
+    static Action Create(const Fields&);
+    static Action Create(Id);
+    static bool IsValid();
+    static bool TestProcess(std::vector<Id>*);
+};
+
+struct PromiseRule {
+    Id type;
+    Int cost, grievances_for_refusal;
+};
 
 struct DeclareFriend : ProposeAction {
     static constexpr Id statement_type = 0xc0b4a8bf, action_type = 0xc0b4a8bf;
@@ -109,6 +246,13 @@ struct ProposalEffects {
     std::function<void(const Action&, Int other, Int result)> result{};
     std::function<bool(Int from, Id action, Int to)> valid_action{};
     std::map<Int, std::vector<std::optional<Int>>> alliance_actions{};
+
+    std::optional<Int> grievances_for_denouncement{};
+    std::function<void(Int from, Int to)> denounced{};
+    std::vector<PromiseRule> promise_rules{};
+    std::map<Int, congress::Player*> congress{};
+    std::function<void(Int from, Int to, Id promise)> make_promise{};
+    std::function<void(Int from, Int to, Id promise, bool refused)> log_promise{};
 
     bool ValidDelegation(const Action&) const;
     bool ValidEmbassy() const;
