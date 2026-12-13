@@ -1,7 +1,7 @@
 # Teleport and rebase operations
 
-[Function records](functions/teleport_operations.tsv) cover 47 implemented
-addresses and one adapter to the shared unit placement function. Of these, 46 are new addresses. The city slot lookup also appears
+[Function records](functions/teleport_operations.tsv) cover 54 implemented
+addresses and one adapter to the shared unit placement function. The city slot lookup also appears
 in the harvest and plot yield modules. The handlers connect to the [unit operation registry](unit_operations.md),
 [queue](skip_turn.md), [movement](movement.md) and [rebase manager](improvement_capture.md#rebase-and-relocation).
 
@@ -29,6 +29,31 @@ Empty lists and explicit targets leave the output unchanged.
 The direct water and rebase request helpers preserve existing flags and
 directive fields and allocate fresh single-location parameters. The registry
 also accepts X and Y arguments for all three handlers.
+
+## Bermuda Triangle
+
+Bind `UnitTeleport` through `modifiers::MakeEffectFactory` with the same
+unit resolver and grants as the other unit effects, the ocean handler,
+the live pairing table and a lookup for each unit's operation manager.
+Supply the modifier definition and the event that applies it. The two
+numeric arguments are `MinRange` and `MaxRange`. XP2 converts from signed Q8,
+clamps the minimum to zero and the maximum to at least that minimum.
+The constructor sets `keep_domain` to true. Initialization leaves it alone.
+
+The effect rejects a unit off water. Paired children and followers of
+a multi-unit formation succeed without searching. The center is half
+the grid width east and half the grid height north, modulo each dimension
+even on a map without vertical wrapping. Both inclusive ring bounds saturate
+at the larger of the two half dimensions. The visitor retains up to 37
+valid 16-bit plot indices in encounter order, including repeats.
+
+An empty search succeeds without drawing. A nonempty search uses one
+gameplay draw even for a single option. The operation manager's vtable
+entry at `0x3aff8e8` resolves to `Add`. Insert mode 2 appends the request,
+leaving activation to the queue. A failed insertion still consumes the draw.
+Removing the modifier leaves orders and positions intact. The effect tests
+use synthetic inputs and expected RNG states computed from the XP2 recurrence.
+There is no recorded Bermuda Triangle comparison.
 
 ## Observed behavior
 
@@ -81,7 +106,7 @@ It has a separate registration and test.
 
 Gameplay tests are synthetic. No live engine comparison was run. Tests
 cover rejected requests, placement failure, operation flags, movement,
-pairing, output arrays, callback order and unchanged gameplay RNG calls.
+pairing, output arrays, callback order and RNG consumption.
 Native entry points expect well-formed parameter and plot pointers. Missing
 parameters are treated as invalid coordinates and a missing city origin
 fails full admission. `World::SetUnit` uses [shared placement](starting_grants.md#placement-and-roster-queries)

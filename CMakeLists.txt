@@ -252,6 +252,7 @@ find_library(C6_SQLITE3 NAMES sqlite3 libsqlite3.so.0 REQUIRED)
 target_link_libraries(c6 PRIVATE ${C6_SQLITE3})
 target_sources(c6 PRIVATE src/definition/definition_i_properties.cpp src/definition/definition_converter.cpp)
 target_sources(c6 PRIVATE src/turn_stream.cpp)
+target_sources(c6 PRIVATE src/effects/game_effects_effects_unit_teleport.cpp)
 target_sources(c6 PRIVATE
     src/notification_boost_civic.cpp
     src/notification_boost_tech.cpp

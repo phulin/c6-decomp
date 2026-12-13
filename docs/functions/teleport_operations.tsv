@@ -5,6 +5,13 @@ rva	implementation	test	status	limits
 0x1fe25b0	c6::teleport_operations::IsCity	tests/teleport_operations.cpp lookup	implemented	-
 0x206dfe0	c6::teleport_operations::GetOperation	tests/teleport_operations.cpp city_gates	implemented	-
 0x20b4490	c6::teleport_operations::IsSpy	tests/teleport_operations.cpp city_gates	implemented	-
+0x2371c70	c6::teleport_operations::UnitTeleport::UnitTeleport	tests/teleport_operations.cpp teleport_parameters	implemented	Borrowed unit effect bindings, handler, pairing table and unit-to-manager lookup.
+0x2371ca0	c6::teleport_operations::UnitTeleport::GetTypeName	tests/teleport_operations.cpp teleport_parameters	implemented	-
+0x2371cb0	c6::teleport_operations::UnitTeleport::GetTypeInfo	tests/teleport_operations.cpp teleport_parameters	implemented	-
+0x2371cc0	c6::teleport_operations::UnitTeleport::Initialize	tests/teleport_operations.cpp teleport_parameters	implemented	Uses the shared modifier argument processor with supplied context.
+0x2371dc0	c6::teleport_operations::UnitTeleport::Apply	tests/teleport_operations.cpp teleport_gates, teleport_order, teleport_rejection, teleport_limit	implemented	Uses the bound live operation registry and the shared gameplay RNG. Synthetic map and units.
+0x23720f0	c6::teleport_operations::UnitTeleport::Remove	tests/teleport_operations.cpp teleport_gates, teleport_order	implemented	-
+0x23fcec0	c6::teleport_operations::UnitTeleport::Destinations::operator()	tests/teleport_operations.cpp teleport_limit	implemented	Shared TeleportTo destination checks with supplied placement validation.
 0x286dc40	c6::teleport_operations::World::GetCity	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x286dc80	c6::teleport_operations::World::GetCityAt	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2a416a0	c6::teleport_operations::World::GetCity	tests/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.

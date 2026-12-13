@@ -1,4 +1,6 @@
 #include "c6/teleport_operations.hpp"
+#include "c6/effects/game_effects_effects_unit_teleport.hpp"
+#include "c6/game_effects_type_info.hpp"
 #include "construction_fixture.hpp"
 
 #include <algorithm>
@@ -208,6 +210,156 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
 };
+
+struct Bermuda : Fixture {
+    init::MinorCivBonuses bonuses;
+    ops::Manager& actor = add(0);
+    init::StartingUnit& unit = player.units.at(actor.context.unit_id);
+    modifiers::Object target = std::make_shared<modifiers::ModifierObject>(unit.id);
+    modifiers::AttachmentBindings bindings{nullptr, grants, bonuses, {}, {},
+        [this](const modifiers::Object& object) { return object == target ? &unit : nullptr; }};
+    TeleportTo handler{state};
+    UnitTeleport::Resolve resolve = [this](const init::StartingUnit& u) { return &actors.at(u.id); };
+    UnitTeleport effect{bindings, handler, pairs, resolve};
+    std::shared_ptr<modifiers::SimpleModifierDefinition> def =
+        std::make_shared<modifiers::SimpleModifierDefinition>();
+
+    void water(PlotCoord pos) {
+        const auto index = map.GetPlotIndex(pos);
+        yields.plots.at(index).terrain = 1;
+        tiles[index].water = true;
+    }
+};
+
+void teleport_parameters() {
+    Bermuda f;
+    auto& effect = f.effect;
+    GameEffects::TypeInfo info;
+    info.CommonName("original");
+    UnitTeleport::GetTypeInfo(info);
+    check(UnitTeleport::GetTypeName() == "EFFECT_UNIT_TELEPORT" &&
+          std::string_view(info.GetCommonName()) == "original" && info.GetArguments().empty(),
+          "teleport name and empty type info update");
+    check(effect.min_range == 0 && effect.max_range == 9999 && effect.keep_domain, "constructor");
+    f.def->arguments = {{"MinRange", "3.75"}, {"MaxRange", "1"}, {"KeepDomain", "0"}};
+    check(effect.Initialize(f.def) && effect.min_range == 3 && effect.max_range == 3 &&
+          effect.keep_domain, "Q8 floor, reversed bounds and fixed domain flag");
+    f.def->arguments = {{"MinRange", "-2"}, {"MaxRange", "-0.25"}};
+    check(effect.Initialize(f.def) && !effect.min_range && !effect.max_range, "negative bounds");
+    f.def->arguments.clear();
+    check(effect.Initialize(f.def) && !effect.min_range && effect.max_range == 9999, "restore defaults");
+}
+
+void teleport_gates() {
+    Bermuda f;
+    auto& a = f.actor;
+    check(!f.effect.Apply(f.unit) && !f.effect.Apply(modifiers::Object{}), "land and missing subjects");
+    f.ocean();
+    const auto parent = f.district(f.harbor);
+    const auto child = f.air.units.front().GetComponentID();
+    f.pairs.AddChild(parent, child);
+    check(f.effect.Apply(f.unit) && a.operations.queue.empty(), "paired child is a successful no-op");
+    f.pairs.RemoveChild(parent, child);
+    auto& peer = f.escort(a);
+    check(f.effect.Apply(f.player.units.at(peer.context.unit_id)) && peer.operations.queue.empty() &&
+          f.validations.empty() && !f.gameplay.calls, "only formation member zero searches");
+    f.status = 2;
+    check(f.effect.Apply(f.unit) && f.validations == std::vector<Hash>{0} &&
+          a.operations.queue.empty() && !f.gameplay.calls && f.gameplay.seed == 78,
+          "all destinations rejected, no random draw");
+    f.status = 1;
+    check(f.effect.Apply(f.unit) && a.operations.queue.size() == 1 && f.gameplay.calls == 1 &&
+          f.gameplay.seed == 174855535 && a.operations.queue.front().parameters->target == away,
+          "single candidate still draws once");
+    check(a.Activate() == ops::Result::continued && a.operations.location == away &&
+          peer.operations.location == away && a.operations.queue.empty() && f.gameplay.calls == 1,
+          "activate queued teleport for the formation without a second draw");
+    check(f.effect.Remove(f.unit) && a.operations.location == away && f.gameplay.calls == 1,
+          "removal leaves the unit in place");
+}
+
+void teleport_order() {
+    Bermuda f;
+    f.water(home);
+    const std::vector<PlotCoord> expected{{14,0}, {14,1}, {13,0}, {15,0}, {13,1}};
+    for (auto pos : expected) f.water(pos);
+    f.water({14,2});
+    std::vector<PlotCoord> visited;
+    f.moves.validate = [&](const auto&, PlotCoord dest, Hash, PlotCoord*, Id, auto) {
+        visited.push_back(dest);
+        return 1;
+    };
+    f.def->arguments = {{"MaxRange", "1"}};
+    auto factory = modifiers::MakeEffectFactory(1, [&] {
+        return std::make_shared<UnitTeleport>(f.bindings, f.handler, f.pairs, f.resolve);
+    });
+    auto effect = factory.create(f.def, {});
+    f.gameplay.Initialize(3);
+    auto& queue = f.actor.operations.queue;
+    queue.emplace_back(f.request(city_hash, port));
+    check(effect && effect->apply(f.target, 0) && visited == expected &&
+          f.gameplay.seed == 3310558080u && f.gameplay.calls == 1 && !f.map_rng.calls,
+          "opposite center, clipped ring order, inclusive maximum and gameplay draw");
+    check(queue.size() == 2 && queue.front().parameters->target == port &&
+          queue.back().runtime_id == 2 && queue.back().parameters->target == expected[3] &&
+          queue.back().push_turn == f.actor.context.turn && f.actor.operations.location == home &&
+          f.moved.empty(), "append after existing order without activation");
+    check(effect->remove(f.target, 0) && queue.size() == 2 && f.gameplay.calls == 1,
+          "removal does not cancel the order");
+}
+
+void teleport_rejection() {
+    Bermuda f;
+    f.water(home);
+    f.water({14, 0});
+    f.water({14, 1});
+    f.def->arguments = {{"MinRange", "1"}, {"MaxRange", "1"}};
+    auto& a = f.actor;
+    check(f.effect.Initialize(f.def) && f.effect.Apply(f.unit) && a.operations.queue.size() == 1 &&
+          a.operations.queue.front().parameters->target == PlotCoord{14, 1},
+          "positive minimum excludes the opposite center");
+    f.yields.plots.at(30).feature = 0;
+    check(a.Activate() == ops::Result::rejected_removed && a.operations.queue.empty() &&
+          a.operations.location == home && f.gameplay.calls == 1 && f.gameplay.seed == 174855535,
+          "revalidate when activating, no redraw for newly blocked target");
+    f.yields.plots.at(30).feature = -1;
+    Registry missing(f.rows);
+    missing.Initialize();
+    missing.Bind(f.contexts.at(a.context.unit_id));
+    check(f.effect.Apply(f.unit) && a.operations.queue.empty() && f.gameplay.calls == 2 &&
+          f.moved.empty(), "failed request creation does not roll back the draw");
+}
+
+void teleport_limit() {
+    Bermuda f;
+    for (Hash i = 0; i < f.map.GetPlotCount(); ++i) f.water(f.map.GetPlotXY(i));
+    UnitTeleport::Destinations choices{f.handler, f.actor};
+    choices(nullptr);
+    choices(f.p);
+    choices(f.map.GetPlot(away));
+    choices(f.map.GetPlot(away));
+    check(choices.indices == std::vector<std::uint16_t>{106, 106}, "filter and retain duplicate indices");
+    std::vector<PlotCoord> visited;
+    f.moves.validate = [&](const auto&, PlotCoord dest, Hash, PlotCoord*, Id, auto) {
+        visited.push_back(dest);
+        return 1;
+    };
+    choices.indices.resize(36);
+    choices(f.map.GetPlot(port));
+    choices(f.map.GetPlot(away));
+    check(choices.indices.size() == 37 && choices.indices.back() == f.harbor &&
+          visited == std::vector<PlotCoord>{port}, "stop validating after candidate 37");
+    visited.clear();
+    f.gameplay.Initialize(35);
+    check(f.effect.Apply(f.unit) && visited.size() == 37 && f.gameplay.seed == 4263307552u &&
+          f.gameplay.calls == 1 && f.actor.operations.queue.back().parameters->target == visited[36],
+          "last candidate is reachable with a bound of 37");
+    f.def->arguments = {{"MinRange", "2000"}};
+    visited.clear();
+    check(f.effect.Initialize(f.def) && f.effect.Apply(f.unit) &&
+          !visited.empty() && visited.front() == PlotCoord{2,8} && f.gameplay.calls == 2,
+          "minimum saturates at the half-width, wrapped first point on ring eight");
+}
 
 void archived_registry() {
     // linux-operation-registry/native-1.json. Other slots use synthetic hashes.
@@ -669,6 +821,11 @@ int main() {
         registration();
         lookup();
         ocean_gates();
+        teleport_parameters();
+        teleport_gates();
+        teleport_order();
+        teleport_rejection();
+        teleport_limit();
         placement();
         ocean_start();
         city_gates();
