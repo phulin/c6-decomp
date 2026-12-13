@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/map_generation.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/production.hpp"
 #include "c6/unit_commands.hpp"
@@ -42,6 +43,31 @@ bool Slot::IsParticipant() const noexcept {
     return status == 1 || status == 3;
 }
 
+// Linux XP2 RVA 0x28ec1c0
+bool Slot::IsPossibleParticipant() const noexcept {
+    return status == 0 || status == 1 || status == 3 || status == 5;
+}
+
+// Linux XP2 RVA 0x28ec1e0
+bool Slot::IsAvailable() const noexcept {
+    return status == 0 || status == 5;
+}
+
+// Linux XP2 RVA 0x28ec220
+bool Slot::IsObserver() const noexcept {
+    return status == 4;
+}
+
+// Linux XP2 RVA 0x28ec200
+bool Slot::IsInUse() const noexcept {
+    return IsPossibleParticipant() || IsObserver();
+}
+
+// Linux XP2 RVA 0x28ec350
+bool Slot::IsMinor() const noexcept {
+    return level == religion::minor_level;
+}
+
 // Linux XP2 RVA 0x28ec230
 bool Slot::IsHuman() const noexcept {
     return status == 3;
@@ -50,6 +76,40 @@ bool Slot::IsHuman() const noexcept {
 // Linux XP2 RVA 0x28eb9c0
 bool Slot::IsMajor() const noexcept {
     return level == major;
+}
+
+// Linux XP2 RVA 0x28e5420
+void Configuration::UpdatePlayerLists() {
+    participants.clear();
+    for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) {
+        if (slots[id].IsParticipant()) participants.push_back(id);
+    }
+}
+
+// Linux XP2 RVA 0x28e4fa0
+Id Configuration::GetFirstAvailablePlayer() const noexcept {
+    for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) {
+        if (slots[id].IsAvailable()) return id;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x28e5010
+Id Configuration::GetFirstNotInUsePlayer() const noexcept {
+    for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) {
+        if (!slots[id].IsInUse()) return id;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x29f8530
+Id Configuration::FindMatchingPlayer(const Slot& source) const {
+    for (Id id : participants) {
+        const Slot& slot = slots.at(id);
+        if (slot.level == source.level && slot.civilization == source.civilization &&
+            slot.leader == source.leader) return id;
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x28e4cf0
@@ -382,7 +442,7 @@ bool Initializer::IsMajor(Id id) const {
 
 // Linux XP2 RVA 0x2b52880
 bool Initializer::IsMinor(Id id) const {
-    return allocated(processor, id) && config.slots[id].level == religion::minor_level;
+    return allocated(processor, id) && config.slots[id].IsMinor();
 }
 
 // Linux XP2 RVA 0x2b528c0
@@ -733,9 +793,14 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
     }
     bool success = true;
     if (missing_plot && allow_assignment && initially_empty) {
-        effects.Run(Step::create_generator);
-        success = effects.AssignStartingPositions();
-        effects.Run(Step::destroy_generator);
+        if (map_scripts) {
+            Generator generator(*this, "SetDefaultAssignedStartingPlots.lua");
+            success = generator.AssignStartingPositions();
+        } else {
+            effects.Run(Step::create_generator);
+            success = effects.AssignStartingPositions();
+            effects.Run(Step::destroy_generator);
+        }
     }
     for (Id id : lists.alive) {
         const Hash level = config.slots[id].level;
@@ -792,7 +857,80 @@ bool Initializer::IsGenerating() const noexcept {
     return generating;
 }
 
-// Partial. The serialized World Builder map path is unsupported.
+static Script classify_path(std::string_view path) {
+    const auto dot = path.rfind('.');
+    if (dot == std::string_view::npos) return Script::other;
+    std::string extension(path.substr(dot));
+    for (char& c : extension) {
+        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+    }
+    if (extension == ".lua") return Script::lua;
+    if (extension == ".civ6map") return Script::world_builder_map;
+    return Script::other;
+}
+
+// Linux XP2 RVA 0x29f5390
+bool Initializer::ResolveScriptPath(std::string& path) const {
+    if (!map_files || !map_files->script) return false;
+    path = *map_files->script;
+    if (map_files->resolve) {
+        if (auto resolved = map_files->resolve(path)) path = *resolved;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x29f5480
+bool Initializer::OpenWorldBuilderMap() {
+    if (!map_files) return false;
+    if (map_files->database_open && map_files->database_open()) return true;
+    std::string path;
+    return ResolveScriptPath(path) && classify_path(path) == Script::world_builder_map &&
+           map_files->open && map_files->open(path);
+}
+
+// Linux XP2 RVA 0x29f55c0
+void Initializer::CloseWorldBuilderMap() {
+    effects.Run(Step::close_world_builder_map);
+}
+
+// Linux XP2 RVA 0x29f8300
+bool Initializer::ResolveScriptedValues() {
+    if (!OpenWorldBuilderMap() || !map_files->database_open || !map_files->database_open()) return true;
+    Configuration source;
+    map_files->read_players(source);
+    auto remaining = static_cast<std::uint32_t>(config.city_state_count);
+    for (Id id : source.participants) {
+        if (!remaining) continue;
+        const Slot& slot = source.slots.at(id);
+        if (!slot.IsMinor()) continue;
+        Id destination = config.FindMatchingPlayer(slot);
+        --remaining;
+        if (destination == -1) destination = config.GetFirstAvailablePlayer();
+        if (destination == -1) destination = config.GetFirstNotInUsePlayer();
+        if (destination != -1) map_files->copy_values(config.slots.at(destination), slot);
+    }
+    config.UpdatePlayerLists();
+    return true;
+}
+
+// Linux XP2 RVA 0x29f8640
+bool Initializer::ResolveRandomLeaders(const RandomResolution& resolution) {
+    const auto pool = resolution.all_leaders();
+    bool success = true;
+    for (Id id : config.participants) {
+        success &= resolution.resolve_leader(id, config, pool);
+    }
+    return success;
+}
+
+// Linux XP2 RVA 0x29f8600
+bool Initializer::ResolveRandomValues(const RandomResolution& resolution) {
+    if (config.world_builder) return true;
+    const bool leaders = ResolveRandomLeaders(resolution);
+    const bool states = resolution.city_states(config);
+    return leaders && states;
+}
+
 // Linux XP2 RVA 0x29f6380
 bool Initializer::InitializeNewGame() {
     generating = true;
@@ -807,12 +945,18 @@ bool Initializer::InitializeNewGame() {
     parameters.emplace(0, 0, 90, -90, true, false, none);
     const bool previous = DisableVisibilityUpdateMessages(true);
     bool success = false;
-    const Script script = effects.ResolveScriptPath();
+    std::string path;
+    const Script script = map_files
+        ? (ResolveScriptPath(path) ? classify_path(path) : Script::missing)
+        : effects.ResolveScriptPath();
     if (script == Script::lua) {
-        effects.Run(Step::create_generator);
+        std::optional<Generator> generator;
+        if (map_scripts) generator.emplace(*this, path);
+        else effects.Run(Step::create_generator);
         if (config.world_builder) parameters->wrap_x = config.map_wrap;
-        effects.Run(Step::map_init_data);
-        map_random.Reset(config.map_seed);
+        if (generator) generator->GetMapInitData(*parameters, config.map_size);
+        else effects.Run(Step::map_init_data);
+        Generator::GetRandom(*this).Reset(config.map_seed);
         effects.Run(Step::initialize_map);
         if (grants && map) {
             // Map::Instance::Initialize(parameters) sets up the surface before generation.
@@ -824,14 +968,34 @@ bool Initializer::InitializeNewGame() {
             visibility->Initialize(map->GetGridWidth(), map->GetGridHeight(), map->IsWrapX(), map->IsWrapY());
         }
         DisableVisibilityUpdateMessages(true);
-        if (!effects.GenerateRandomMap()) {
+        const bool generated = generator ? generator->GenerateRandomMap() : effects.GenerateRandomMap();
+        if (!generated) {
             effects.ReportError(Error::generate_map, 0x5c1317d7);
         } else {
             effects.Run(Step::map_generated, 0x1386bf43);
             success = InitializePlayersFromStartPositions(false);
             if (!success) effects.ReportError(Error::initialize_players, 0x5c1317d7);
         }
-        effects.Run(Step::destroy_generator);
+        if (!generator) effects.Run(Step::destroy_generator);
+    } else if (script == Script::world_builder_map) {
+        if (!OpenWorldBuilderMap()) {
+            if (map_files && map_files->report_open_error) {
+                map_files->report_open_error(path, 0xc6e8b941, 0x45f5245b);
+            }
+        } else {
+            effects.Run(Step::resolve_player_remapping);
+            effects.Run(Step::read_required_configuration);
+            effects.Run(Step::read_game_state);
+            effects.Run(Step::map_generated, 0x19a71e52);
+            DisableVisibilityUpdateMessages(true);
+            success = InitializePlayersFromStartPositions(true);
+            if (success) {
+                path.replace(path.rfind('.'), std::string::npos, ".lua");
+                map_files->load_state(path);
+            } else {
+                effects.ReportError(Error::initialize_players, 0x5c1317d7);
+            }
+        }
     }
     if (success) {
         effects.Run(Step::load_gameplay_scripts);
@@ -841,7 +1005,7 @@ bool Initializer::InitializeNewGame() {
             effects.Run(Step::new_game_signal);
         }
     }
-    effects.Run(Step::close_world_builder_map);
+    CloseWorldBuilderMap();
     DisableVisibilityUpdateMessages(previous);
     generating = false;
     return success;

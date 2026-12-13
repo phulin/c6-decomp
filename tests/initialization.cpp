@@ -1,5 +1,6 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
+#include "c6/religion.hpp"
 #include "c6/visibility.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/research_init.hpp"
@@ -658,6 +659,198 @@ void test_visibility_setup() {
            !sight.GetVisibility(2).IsRevealed(0), "late allocation gets fresh sight");
 }
 
+void test_config_participants() {
+    Configuration config;
+    for (Id status = -1; status <= 6; ++status) {
+        Slot slot;
+        slot.status = status;
+        const bool possible = status == 0 || status == 1 || status == 3 || status == 5;
+        expect(slot.IsPossibleParticipant() == possible &&
+               slot.IsAvailable() == (status == 0 || status == 5) &&
+               slot.IsObserver() == (status == 4) &&
+               slot.IsInUse() == (possible || status == 4), "slot status predicates");
+    }
+    auto& slots = config.slots;
+    slots[0].status = 4;
+    slots[2].status = 5;
+    slots[3].status = 0;
+    slots[8] = Slot{1, 100, 200, major};
+    slots[9] = Slot{3, 101, 200, religion::minor_level};
+    slots[10] = Slot{1, 100, 201, religion::minor_level};
+    slots[11] = Slot{1, 100, 200, religion::minor_level};
+    slots[12] = slots[11];
+    expect(!slots[8].IsMinor() && slots[11].IsMinor() && !slots[0].IsMinor(),
+           "only the exact minor level matches");
+    expect(config.FindMatchingPlayer(slots[12]) == -1, "unrefreshed participant IDs");
+    config.UpdatePlayerLists();
+    expect(config.participants == Ids{8, 9, 10, 11, 12} &&
+           config.FindMatchingPlayer(slots[12]) == 11 &&
+           config.GetFirstAvailablePlayer() == 2 && config.GetFirstNotInUsePlayer() == 1,
+           "match level, civilization and leader in cached order");
+    slots.fill(Slot{1});
+    expect(config.GetFirstAvailablePlayer() == -1 && config.GetFirstNotInUsePlayer() == -1,
+           "all slots occupied");
+}
+
+void test_scripted_values() {
+    Fixture f;
+    auto& g = f.game;
+    auto& c = f.config;
+    MapFiles files;
+    g.map_files = &files;
+    std::string path = "unchanged";
+    expect(!g.ResolveScriptPath(path) && path == "unchanged" && !g.OpenWorldBuilderMap() &&
+           g.ResolveScriptedValues(), "missing path is a successful preflight no-op");
+    files.script = "raw.lua";
+    files.resolve = [](std::string_view) -> std::optional<std::string> { return {}; };
+    expect(g.ResolveScriptPath(path) && path == "raw.lua" && !g.OpenWorldBuilderMap(),
+           "failed engine resolution preserves a raw script");
+    files.resolve = [](std::string_view name) {
+        expect(name == "raw.lua", "original path supplied");
+        return "maps/test.Civ6Map";
+    };
+    bool database = false;
+    Id opens = 0;
+    files.database_open = [&] { return database; };
+    files.open = [&](std::string_view file) {
+        expect(file == "maps/test.Civ6Map", "resolved path supplied");
+        ++opens;
+        return true;
+    };
+    expect(g.ResolveScriptedValues() && opens == 1, "database unavailable after open");
+    database = true;
+    expect(g.OpenWorldBuilderMap() && opens == 1, "reuse open serialization database");
+    f.slot(2, religion::minor_level, 1);
+    c.slots[4].status = 0;
+    c.UpdatePlayerLists();
+    files.read_players = [&](Configuration& source) {
+        source.slots[0] = Slot{1, 100, 100, major};
+        source.slots[1] = c.slots[2];
+        source.slots[1].team = 11;
+        source.slots[3] = Slot{1, 102, 201, religion::minor_level};
+        source.slots[5] = Slot{1, 103, 202, religion::minor_level};
+        source.slots[6] = source.slots[5];
+        source.UpdatePlayerLists();
+    };
+    Ids copied;
+    files.copy_values = [&](Slot& destination, const Slot& source) {
+        copied.push_back(static_cast<Id>(&destination - c.slots.data()));
+        destination = source;
+    };
+    c.city_state_count = 0;
+    expect(g.ResolveScriptedValues() && copied.empty(), "zero city state count");
+    c.city_state_count = 2;
+    expect(g.ResolveScriptedValues() && copied == Ids{2, 4} && c.slots[2].team == 11 &&
+           c.slots[4].civilization == 102 && c.participants == Ids{2, 4},
+           "matching slot consumes budget before available slot");
+    copied.clear();
+    c.city_state_count = -1;
+    expect(g.ResolveScriptedValues() && copied == Ids{2, 4, 0, 1} && c.participants == Ids{0, 1, 2, 4},
+           "unbounded copies refresh participants only after the loop");
+    c.slots.fill(Slot{3, 64, 64, major});
+    c.UpdatePlayerLists();
+    copied.clear();
+    expect(g.ResolveScriptedValues() && copied.empty() && c.participants.size() == 64,
+           "exhausted destinations are skipped");
+    g.CloseWorldBuilderMap();
+    expect(f.calls == Calls{{close_world_builder_map}}, "explicit close after setup");
+}
+
+void test_random_resolution() {
+    Fixture f;
+    auto& g = f.game;
+    auto& c = f.config;
+    f.slot(2);
+    f.slot(3, religion::minor_level, 1);
+    c.UpdatePlayerLists();
+    Ids calls;
+    bool leaders = false, states = true;
+    RandomResolution resolution;
+    resolution.all_leaders = [&] {
+        calls.push_back(-1);
+        return RandomResolution::Pool{{"leader", "civilization"}};
+    };
+    resolution.resolve_leader = [&](Id id, Configuration& config, const auto& pool) {
+        expect(&config == &c && pool.size() == 1 && pool[0].first == "leader", "shared leader pool");
+        calls.push_back(id);
+        config.slots[id].team = id;
+        return id != 2 || leaders;
+    };
+    resolution.city_states = [&](Configuration& config) {
+        expect(config.slots[3].team == 3, "all leader effects applied");
+        calls.push_back(-2);
+        return states;
+    };
+    expect(!g.ResolveRandomLeaders(resolution) && calls == Ids{-1, 2, 3},
+           "continue through all participants after failure");
+    for (auto [l, s] : {std::pair{false, true}, {true, false}, {true, true}}) {
+        calls.clear();
+        leaders = l;
+        states = s;
+        expect(g.ResolveRandomValues(resolution) == (l && s) && calls == Ids{-1, 2, 3, -2},
+               "city state resolver always follows leaders");
+    }
+    calls.clear();
+    c.world_builder = true;
+    expect(g.ResolveRandomValues(resolution) && calls.empty() && !f.gameplay.calls && !f.map_random.calls,
+           "editor skips random resolution");
+}
+
+void test_world_builder_map() {
+    for (Id outcome = 0; outcome < 3; ++outcome) {
+        Fixture f;
+        f.slot(0);
+        f.game.visibility_disabled = true;
+        MapFiles files;
+        files.script = "worlds/example.v2.cIv6MaP";
+        f.game.map_files = &files;
+        bool loaded = false, reported = false;
+        files.open = [&](std::string_view path) { return path == *files.script && outcome > 0; };
+        files.report_open_error = [&](std::string_view path, Hash cause, Hash key) {
+            expect(path == *files.script && cause == 0xc6e8b941 && key == 0x45f5245b,
+                   "serialized map error details");
+            reported = true;
+        };
+        files.load_state = [&](std::string_view path) {
+            expect(path == "worlds/example.v2.lua" && f.saw(starting_state) &&
+                   !f.saw(load_gameplay_scripts), "companion loaded between starts and gameplay");
+            loaded = true;
+        };
+        f.observe = [&](Step step) {
+            if (step == read_game_state) f.game.DisableVisibilityUpdateMessages(false);
+            if (step == map_generated) {
+                expect(!f.game.visibility_disabled && f.calls.back().first == 0x19a71e52,
+                       "serialized signal before suppressing visibility again");
+            }
+        };
+        f.assign = [&] {
+            expect(f.game.visibility_disabled, "suppressed before fallback placement");
+            if (outcome == 2) f.game.SetLocation(0, {3, 1});
+        };
+        expect(f.game.InitializeNewGame() == (outcome == 2) && (outcome == 2) == loaded &&
+               reported == (outcome == 0) && f.game.visibility_disabled &&
+               !f.game.IsGenerating() && f.calls.back().step == close_world_builder_map &&
+               f.map_random.resets == 1 && !f.saw(initialize_map), "serialized setup result");
+        if (!outcome) {
+            expect(!f.saw(resolve_player_remapping), "no reads for failed open");
+            continue;
+        }
+        const auto it = std::ranges::find(f.calls, resolve_player_remapping, &Call::step);
+        Calls expected{{resolve_player_remapping}, {read_required_configuration}, {read_game_state},
+                       {map_generated, 0x19a71e52}, {create_generator}};
+        if (loaded) {
+            expected.push_back({plot_start_state, 13, 1});
+            expected.push_back({position_configuration, 0});
+        }
+        expected.push_back({destroy_generator});
+        expect(static_cast<std::size_t>(f.calls.end() - it) >= expected.size() &&
+               std::equal(expected.begin(), expected.end(), it), "serialization and fallback order");
+        expect(f.saw(load_gameplay_scripts) == loaded &&
+               f.errors == (loaded ? std::vector<Error>{} : std::vector{Error::initialize_players}),
+               "serialized start failure blocks gameplay scripts");
+    }
+}
+
 void test_new_game() {
     Fixture f;
     auto& g = f.game;
@@ -739,6 +932,10 @@ int main() {
         test_positioner();
         test_start_selection();
         test_visibility_setup();
+        test_config_participants();
+        test_scripted_values();
+        test_random_resolution();
+        test_world_builder_map();
         test_new_game();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

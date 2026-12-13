@@ -1,7 +1,7 @@
 # Linux XP2 new-game initialization
 
 The [function records](functions/initialization.tsv) link the tests and
-known gaps for the script-map path starting at
+known gaps for the new-game path starting at
 `Game::Initializer::InitializeNewGame` (0x29f6380). The caller supplies the
 configuration and manager dependencies. [PostInitialize](autoplay.md) and subsequent updates
 are separate calls.
@@ -21,6 +21,76 @@ If `Initializer::visibility` is bound, supply the map by the end of the
 both axes and wrapping flags from this map. It initializes existing players,
 then allocates later arrivals after each roster refresh. Generation restores
 the message suppression switch before running the map script.
+
+## Configuration resolution
+
+The exported context calls at 0x2c7d0ea and 0x2c7d13a invoke
+`ResolveScriptedValues` and `ResolveRandomValues` separately. Invoke the
+ones the host requests before new-game initialization. Populate the slot
+array and call `Configuration::UpdatePlayerLists` after external changes.
+
+* Scripted resolution reuses an open World Builder database or opens a
+  resolved `.Civ6Map`. Missing files and unavailable databases are successful
+  no-ops. Supply `MapFiles::read_players` with the deserializer, including
+  the participant list, and `copy_values` with the player variant copy.
+  Each minor in the file consumes one unit of `city_state_count`, even
+  when all slots are occupied. Zero skips all minors. Missing counts use −1.
+  Matching tests level, civilization and leader against the current values
+  of the cached participants. Fallback searches all slots for statuses
+  0 or 5, then a slot outside statuses 0, 1, 3, 4 and 5. Only the final
+  refresh adds newly filled slots to the participant list.
+* World Builder editing bypasses random resolution. Otherwise
+  `RandomResolution` supplies the leader pool, per-participant resolver and
+  city-state resolver. All calls run even after a failed choice. The host
+  owns any random draws in those callees.
+
+## Map generation
+
+The [map generator records](functions/map_generation.tsv) cover the script
+bindings and their callers. Bind `map_files` to provide a script path and
+optionally resolve it through the engine. A failed lookup keeps the original
+path. Use paths within the native buffer limit and ordinary file names.
+Without this binding, `Effects::ResolveScriptPath` supplies the script kind.
+
+Bind `map_scripts` to run the generator against a synchronous Lua host.
+Otherwise the existing generator steps and Effects calls supply its work.
+Provide the path through `map_files` when using the Lua host. Supply map
+definitions in dense collection order with unique hashes.
+
+1. Create one Lua thread and load the script. A failed load frees the
+   thread immediately. A valid thread sets dimensions and the size index
+   from the map definition. An unknown size defaults to 64×32 and index −1.
+2. The optional `GetMapInitData` receives a signed 32-bit map type hash.
+   A callable global with an unresolved map row raises a logic error here.
+   XP2 dereferences the row without a null check. A table result overrides
+   non-nil fields in width, height, horizontal wrap, vertical wrap, top
+   latitude and bottom latitude order. Lua supplies the conversions.
+3. The caller ignores that query's return flag. It resets the map seed,
+   initializes the map and attempts `GenerateMap`. Failed loads still reach
+   the reset and initialization. Supply host map storage at `initialize_map`.
+   Use `Generator::GetRandomNumber` for the terrain builder's Lua RNG call.
+   The host checks both arguments and represents a failed check with
+   `nullopt`. A valid bound narrows to 16 bits before drawing.
+4. Generation and default start assignment observe the map seed without
+   drawing. Both require a non-nil global and a successful call. The host
+   reports missing and failed entry points separately. The generator requests
+   a full collection under the script lock after the protected call, including
+   failed calls. The generator releases the thread before gameplay scripts load.
+
+`GetGameInitialItemsOverrides` is a separate optional query. Start with the
+caller's five arrays of flags. Read each subtable in Lua traversal order,
+applying only numeric keys converted to IDs 0–63 with boolean values. The
+query succeeds for an empty result table. There is no call to this query
+from `InitializeNewGame`.
+
+For serialized maps, bind `MapFiles` with database access. The host performs
+player remapping, required configuration and game state reads at the
+corresponding steps. Supply the restored map and managers by the end of the
+state read. The map signal precedes suppression of visibility messages and
+placement. Only this branch enables the fallback script for missing starts.
+Successful placement loads a sibling `.lua` file before gameplay scripts.
+The serialized path skips the generator seed reset. Both paths close the
+database through `close_world_builder_map` on normal return.
 
 ## Command and operation registration
 
@@ -110,9 +180,9 @@ during callbacks.
 
 The supported roster has 64 gameplay slots. Scratch player 64, reusing freed
 allocation slots, some player instance internals and individual XP2 command
-registrations are missing. Serialized World Builder maps return false.
-Generator path resolution, Lua execution, non-gameplay logging, telemetry and
-engine test harness work are outside this component.
+registrations are missing. World Builder file contents,
+Lua execution, engine path lookup, non-gameplay logging, telemetry and engine
+test harness work are outside this component.
 
 ## Evidence
 
@@ -135,5 +205,12 @@ Control flow comes from static inspection of the pinned Linux XP2
 `libGameCore_XP2.so` and local inventory. The XP2 virtual call at 0x2661396
 resolves through relocation 0x3af9628 to 0x2d77d80. The boost call at
 0x29f5787 resolves through 0x3abba80 to Reset at 0x2842200.
-The remaining checks use synthetic inputs and recorded callback order in
-the C++ test. No live engine comparison was performed.
+The supplied `c6-re/evidence/linux/lua-callback-inventory/gamecore.json`
+identifies the Lua host methods. In `lua-runtime-trace/base30-v6/trace.jsonl`,
+events 990–994 show the two protected callbacks on the same thread, followed
+by a zero-argument `GenerateMap` call. The second case in `test_script_order`
+checks that order with a synthetic missing optional global. The trace does
+not identify the reason the optional Lua function was skipped.
+`native-arena-resident-start-positions/result.json` identifies two independent
+placement failure checks. The C++ tests use synthetic scripts, maps and
+configuration inputs. No live engine comparison was performed.

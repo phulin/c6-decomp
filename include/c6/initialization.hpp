@@ -9,6 +9,8 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace c6::victory { class VictoryManager; }
@@ -39,6 +41,11 @@ struct Slot {
     void SetAsAI() noexcept;
     void SetAsHuman() noexcept;
     [[nodiscard]] bool IsParticipant() const noexcept;
+    [[nodiscard]] bool IsPossibleParticipant() const noexcept;
+    [[nodiscard]] bool IsAvailable() const noexcept;
+    [[nodiscard]] bool IsInUse() const noexcept;
+    [[nodiscard]] bool IsObserver() const noexcept;
+    [[nodiscard]] bool IsMinor() const noexcept;
     [[nodiscard]] bool IsHuman() const noexcept;
     [[nodiscard]] bool IsMajor() const noexcept;
 };
@@ -80,6 +87,14 @@ struct Configuration {
     bool world_builder = false;
     bool map_world_builder = false, map_wrap = true;
     std::array<Slot, 64> slots{};
+    // Configuration caches differ from the live player manager's lists.
+    std::vector<Id> participants{};
+    Id city_state_count = -1;
+
+    void UpdatePlayerLists();
+    [[nodiscard]] Id GetFirstAvailablePlayer() const noexcept;
+    [[nodiscard]] Id GetFirstNotInUsePlayer() const noexcept;
+    [[nodiscard]] Id FindMatchingPlayer(const Slot&) const;
 
     [[nodiscard]] bool IsHotseat() const noexcept;
     [[nodiscard]] bool IsAnyMultiplayer() const noexcept;
@@ -157,7 +172,7 @@ enum class Step {
     plot_start_state, position_configuration, previous_techs, previous_civics,
     starting_state, ai_start_positions, permanent_alliance, recheck_visibility,
     load_gameplay_scripts, global_defeats, player_victory, new_game_lua, new_game_signal,
-    close_world_builder_map
+    close_world_builder_map, resolve_player_remapping, read_required_configuration, read_game_state
 };
 
 enum class Script { missing, lua, world_builder_map, other };
@@ -181,6 +196,27 @@ struct Effects {
 };
 
 struct StartingGrants;
+struct MapScripts;
+
+// Engine path and serialization services. The caller owns any open database.
+// The close_world_builder_map step closes it even on failed initialization.
+struct MapFiles {
+    std::optional<std::string> script;
+    std::function<std::optional<std::string>(std::string_view)> resolve;
+    std::function<bool()> database_open;
+    std::function<bool(std::string_view)> open;
+    std::function<void(Configuration&)> read_players;
+    std::function<void(Slot& target, const Slot& source)> copy_values;
+    std::function<void(std::string_view path, Hash cause, Hash key)> report_open_error;
+    std::function<void(std::string_view)> load_state;
+};
+
+struct RandomResolution {
+    using Pool = std::vector<std::pair<std::string, std::string>>;
+    std::function<Pool()> all_leaders;
+    std::function<bool(Id, Configuration&, const Pool&)> resolve_leader;
+    std::function<bool(Configuration&)> city_states;
+};
 
 // Positions in the host's ordered game component vector.
 struct ResearchComponents {
@@ -224,6 +260,15 @@ struct Initializer {
     unit_operations::Registry* operations = nullptr;
     const unit_operations::Worlds* operation_worlds = nullptr;
     messages::Manager* messages = nullptr;
+    MapFiles* map_files = nullptr;
+    MapScripts* map_scripts = nullptr;
+
+    [[nodiscard]] bool ResolveScriptPath(std::string& path) const;
+    bool OpenWorldBuilderMap();
+    void CloseWorldBuilderMap();
+    bool ResolveScriptedValues();
+    bool ResolveRandomLeaders(const RandomResolution&);
+    bool ResolveRandomValues(const RandomResolution&);
 
     static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;
     [[nodiscard]] Hash GetRandomSeed() const noexcept;
