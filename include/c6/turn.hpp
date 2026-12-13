@@ -494,6 +494,7 @@ struct WorldTurnManager {
     MapSlot<map_turn::FeatureManager> features{};
     MapSlot<map_turn::RiverManager> rivers{};
     monopolies::Manager* economy = nullptr;
+    heroes::Manager* hero_manager = nullptr;
 
     void MapDoTurn(std::int32_t turn);
     std::uint32_t ClearTempRoutes();

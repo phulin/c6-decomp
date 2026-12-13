@@ -1,3 +1,4 @@
+#include "c6/heroes.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/player_events.hpp"
 #include "c6/appeal.hpp"
@@ -135,6 +136,8 @@ const Map& World::Geometry() const {
 }
 
 void World::Signal(Step step, Record* city, StartingUnit* unit, Id plot) {
+    if (step == Step::delayed_death && grants.hero_manager && grants.hero_manager->IsActive())
+        grants.hero_manager->OnUnitDestroyed(unit);
     if (dispatch) dispatch(step, city, unit, plot);
 }
 

@@ -17,6 +17,7 @@
 #include <string>
 
 namespace c6 { struct UnitExperience; struct BarbarianManager; }
+namespace c6::heroes { struct Manager; }
 namespace c6::formation_commands { struct State; }
 namespace c6::stats { struct Stats; }
 namespace c6::plot_yield { struct YieldTypes; }
@@ -137,7 +138,8 @@ struct StartingUnit {
     std::optional<Id> levy_start{}, levy_duration{};
 
     bool attack_after_moving = false;
-    Id hero_class = -1;
+    Id hero_class = -1, hero_ranged_modifier = 0;
+    NotificationTarget hero_origin{};
     std::optional<Id> lifespan{}; // property 0xb16c65f9
     Id barbarian_target = -1;
     bool dominant_on_conquer = false;
@@ -210,7 +212,6 @@ struct StartingUnit {
     bool religious_heal_after_action = false;
     bool ignore_resource_maintenance = false, hidden_visibility_forfeited = false;
     bool hidden_before_forfeit = false;
-    NotificationTarget hero_origin{};
     std::string veteran_name{};
     // A serialized formation ID can outlive its resolved link during load.
     std::optional<Hash> unresolved_formation{};
@@ -445,6 +446,7 @@ struct StartingGrants {
     formation_commands::State* formations = nullptr;
     // Hero class unit hashes in definition order.
     std::vector<Hash> hero_types{};
+    heroes::Manager* hero_manager = nullptr;
     std::size_t feature_count = 0;
     std::size_t person_class_count = 0;
     const eras::Speed* duration_speed = nullptr;

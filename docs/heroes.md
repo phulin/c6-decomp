@@ -1,19 +1,89 @@
-# Hero unit upkeep
+# Heroes and Legends
 
-The [function records](functions/heroes.tsv) follow the hero call inside
-Linux XP2 unit upkeep at `0x2ba79e0`. The individual branches come from
-pinned disassembly. Tests use synthetic unit and city state.
+The [function records](functions/heroes.tsv) follow the pinned Linux XP2
+executable. The local research file
+`evidence/linux/tribal-village-boost-resolved.txt` identifies the village
+listener. Static disassembly supplies the branches, call order, constants and
+RNG bounds below. The tests use synthetic rules and game state. No live hero
+game or archived hero save has been compared.
 
-Supply the capability and player allowances, converted hero class properties
-and a mutable city view for each living player in native order. The end pass
-checks the unit owner's allowance and uses wrapped map distance. It skips
-fully loyal cities even for negative changes. The city applies the signed Q8
-amount through the existing loyalty and conversion logic. Report consumers
-receive the requested whole amount after the city updates.
+## Bindings
 
-The subsequent unit properties affect melee, ranged and fortification
-state independently of the city loop. Melee strength uses the live combat
-record. The ranged modifier is stored for a future ranged combat consumer.
-The host resolves properties, city and unit lifetimes and event recipients.
-The world manager hook at `0x2656140` only collects tracking data and writes
-logs. It remains an optional external step.
+Bind the same stable `heroes::Manager` to `StartingGrants::hero_manager`,
+`WorldTurnManager::hero_manager` and each `PlayerTurnManager::hero_manager`.
+Its `world` borrows the city transfer manager. Use the same gameplay RNG and
+turn processor as the world scheduler. Supply dense class indices, resolved
+unit, project, district and Great Work references, era chronology, integer
+properties and allowances. Reset the manager and each player component after
+loading the rules. Register each valid player with its own existing project
+grants and construction stats. Grants need a city lookup for order removal.
+
+Creation and death listeners run on the game unit initialization and first
+delayed death signals at game signal offsets `0x1440` and `0x1470`. Sight
+feeds first unit encounters, new continents and natural wonders. Village
+rewards use the actual plot improvement after attached effects run. The
+external callbacks at those sites run after the hero listener. Ordering
+relative to unrelated native subscribers is unverified.
+
+The host calls the startup, era, technology, district and conquest handlers
+at those events. Bind `CanTrain` and `CanAdvanceProject` to the respective
+training and project checks. Invoke `CreateHero` from the resolved creation
+effect. Additional discovery and claim decisions are external through
+`attempt` and `claim_allowed`. Supply any required controller-specific
+checks and RNG there. Influence-token discovery, special unit discovery
+properties and other unbound signals remain outside this pass.
+
+## Discovery and world turn
+
+The priority pass visits every undiscovered class in definition order.
+Eligible entries gain 90 plus one gameplay draw bounded by 20. An unavailable
+class stays in the list at weight zero. District and domain eligibility can
+come from separate cities. Stable descending order models the stock insertion
+sort range of up to 28 classes. Larger modded collections may break ties
+differently. The first non-sentinel class can be discovered even at zero
+weight.
+
+Chance checks use the shared inverted speed calculation. A roll equal to the
+whole chance succeeds. A chance of at least 100 skips the draw. A village
+accumulates whole chances on misses, and a forced village reward leaves the
+accumulator intact. Continents require turn two even for forced discovery.
+Discovery removes the first matching entry before checking the existing
+flag or creation project. A successful grant refreshes the discovery project
+before signals and reporting.
+
+At the end of world activation, `0x2656140` aggregates player and class totals
+in alive-major and definition order. It only counts a claim when the claimant
+has discovered the class. Its optional tracking sink replaces native log
+formatting. It consumes no RNG and makes no gameplay changes.
+
+## Claim, lifetime and recall
+
+A valid owning city key commits the claim before unit creation. Allocation
+failure leaves the claim, city property and extra hero slots intact. Supply
+the building replacement and Great Work rules on the city queue, together
+with the resolved hero slot type. Building naming and report delivery use
+callbacks. On success each living major rebuilds discovery order before that
+player loses project progress and permission. Salvage for other players uses
+whole progress and a signed Q8 percentage calculation. An active recipient
+needs production rules for its next order. The test checks an inactive
+recipient and fractional salvage.
+
+The pre-placement signal sets the origin, spends one faith permission,
+applies the first matching progression by era chronology, and scales a
+positive lifespan by a positive combined player and origin-city modifier.
+The current construction count still excludes this unit. A recall updates
+the first matching claim's last appearance era. The first death creates an
+epic and can place a weighted custom antiquity site when the culture and
+archaeology managers are bound. A nonempty candidate list consumes one draw,
+even for one plot. An empty list uses the death location. Death re-enables
+faith purchase in the original city. Cleanup later removes the unit from
+the roster without repeating the rewards.
+
+The unit upkeep pass at `0x2ba79e0` can read the persistent unit properties,
+write the decremented lifespan back before signaling, and retain ranged
+modifiers for the next visit. Host-provided unit views must borrow the
+roster's combat and movement state. The loyalty pass uses wrapped distance
+and checks the unit owner's allowance. Supply mutable city views in living
+player order. It skips fully loyal cities even for negative effects, applies
+the signed Q8 change and then reports the requested whole amount. Melee,
+ranged and fortification effects run independently of that loop.

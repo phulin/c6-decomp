@@ -30,6 +30,7 @@
 #include "c6/relations.hpp"
 #include "c6/fortify.hpp"
 #include "c6/heroes.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/power.hpp"
 #include "c6/city_yield.hpp"
@@ -443,6 +444,20 @@ void test_live_map_turn() {
     w.manager.MapDoTurn(9);
     check(trace == std::vector<std::string>{"map 1"} && !w.manager.gameplay.calls,
           "expiry does not repeat or consume gameplay draws");
+}
+
+void test_world_heroes() {
+    World w;
+    c6::identity::Context context;
+    c6::heroes::Manager heroes{context};
+    w.manager.hero_manager = &heroes;
+    heroes.track = [&](int turn, auto players, auto classes) {
+        check(turn == 8 && players.size() == 2 && players.front().id == 1 && classes.empty() &&
+              w.f.trace.back() == "economy", "bound heroes after economics in alive-major order");
+        w.f.trace.emplace_back("heroes tracked");
+    };
+    w.manager.DoBeginTurn(8);
+    check(w.f.trace.back() == "heroes tracked", "bound heroes replace fallback");
 }
 
 void test_world_dispatch() {
@@ -1719,6 +1734,35 @@ void test_bound_fallout() {
     state.EndPlayerTurns(w.f);
     check(age == 1 && !fallout.HasFallout(41) && unit.health.damage == 13,
           "expired plot supersedes stale unit plot state");
+}
+
+void test_live_hero() {
+    using namespace c6;
+    test::ConstructionFixture f;
+    city_transfer::World transfer{f.cities};
+    heroes::Manager manager{transfer.pressure};
+    manager.world = &transfer;
+    auto& state = f.grants.State(0);
+    auto& hero = *state.CreateAt(2);
+    hero.health.owner = 0;
+    hero.health.id = 2;
+    hero.health.hero = true;
+    hero.hero_class = 3;
+    hero.hero_ranged_modifier = 5;
+    hero.properties[0xb16c65f9].Set(4);
+    hero.properties[0xa5429035].Set(2);
+    auto& moves = state.movement.units.at(2);
+    moves.ranged_combat = 7;
+    EndUnits e;
+    e.roster.manager.hero_manager = &manager;
+    e.roster.unit_order = {2};
+    auto& view = e.units.emplace(2, TurnUnit{moves, hero.health, hero.operations}).first->second;
+    e.roster.manager.UnitsDoEndTurn(3, e);
+    e.roster.manager.UnitsDoEndTurn(4, e);
+    check(view.hero_class == 3 && hero.lifespan == 2 &&
+          hero.properties.at(0xb16c65f9).AsInt() == 2 && hero.hero_ranged_modifier == 9 &&
+          hero.health.combat_modifier == 4 && e.log == std::vector<std::string>{"life 3", "life 2"},
+          "live hero lifespan and strength across turns");
 }
 
 void test_bound_hero() {
@@ -4363,6 +4407,7 @@ int main(int argc, char** argv) {
         check(argc == 1, "expected no arguments or --trace");
         test_world_great_people();
         test_live_map_turn();
+        test_world_heroes();
         test_world_dispatch();
         test_pantheon_rotation();
         test_world_quests();
@@ -4390,6 +4435,7 @@ int main(int argc, char** argv) {
         test_unit_environment();
         test_bound_fallout();
         test_bound_hero();
+        test_live_hero();
         test_unit_lifetime();
         test_unit_waking();
         test_ai_scheduler();

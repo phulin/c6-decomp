@@ -659,10 +659,15 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
             }
         }
 
+        auto* live_hero = hero_manager ? hero_manager->LoadTurnUnit(unit) : nullptr;
         if (unit.lifespan) {
             const auto before = *unit.lifespan;
             if (before > 0) {
                 unit.lifespan = before - 1;
+                if (live_hero) {
+                    live_hero->lifespan = unit.lifespan;
+                    live_hero->EditDynamicProperties()[0xb16c65f9].Set(*unit.lifespan);
+                }
                 end.SignalProperty(id, 0xb16c65f9);
             }
             if (before <= 1) {
@@ -690,6 +695,7 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
         if (unit.health.hero) {
             if (hero_manager) heroes::Hero{&unit, *hero_manager}.DoEndTurn();
             else end.EndHeroTurn(id);
+            if (live_hero) live_hero->hero_ranged_modifier = unit.ranged_modifier;
         }
         unit.Heal(end);
         const auto activity = unit.GetActivityType();
@@ -1218,7 +1224,8 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     }
     congress.DoTurn(effects);
     EconomicDoTurn();
-    effects.Run(heroes);
+    if (hero_manager) hero_manager->DoTurn(turn, effects.AliveMajors());
+    else effects.Run(heroes);
 }
 
 // Linux XP2 RVA 0x1fc94b0

@@ -260,6 +260,13 @@ void CityGold::SetUnitFaithPurchaseByTag(const std::string& tag, bool enable,
     }
 }
 
+// Linux XP2 RVA 0x2887fa0
+void CityGold::SetUnitFaithPurchaseEnabled(Int index, bool enable) {
+    if (index == -1) return;
+    auto& grants = unit_faith.at(index);
+    grants = Add(grants, enable ? 1 : -1);
+}
+
 // Linux XP2 RVA 0x28881d0
 void CityGold::SetBuildingFaithPurchaseEnabled(Int index, bool enable) {
     if (index == -1) return;

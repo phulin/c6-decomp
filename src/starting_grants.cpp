@@ -1,3 +1,4 @@
+#include "c6/heroes.hpp"
 #include "unit_placement.hpp"
 #include "c6/placement_rules.hpp"
 #include "c6/diplomacy.hpp"
@@ -144,6 +145,8 @@ Id StartingGrants::ConfiguredEra() const {
 }
 
 void StartingGrants::Signal(GrantStep step, Id owner, StartingUnit* unit, Id value) {
+    if (step == GrantStep::game_unit && hero_manager && hero_manager->IsActive())
+        hero_manager->OnUnitInitialized(unit, hero_manager->FindCity(owner, static_cast<Hash>(value)));
     if (dispatch) dispatch(step, owner, unit, value);
 }
 
@@ -1254,6 +1257,7 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
     if (type) unit.religion.Reset(moving, *type);
     else unit.religion.Reset(moving, {});
     unit.trade.Reset();
+    unit.hero_ranged_modifier = 0;
     unit.hero_origin = {};
     unit.hero_class = -1;
     unit.health.hero = false;
@@ -1345,9 +1349,14 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
         Signal(GrantStep::initial_experience, unit.owner, &unit);
     }
     const auto hero = std::ranges::find(hero_types, type.hash);
-    if (hero != hero_types.end()) {
-        unit.hero_class = static_cast<Id>(hero - hero_types.begin());
-        unit.health.hero = true;
+    const auto hero_class = hero_manager ? hero_manager->GetUnitHeroClassType(unit.type)
+        : hero == hero_types.end() ? -1 : static_cast<Id>(hero - hero_types.begin());
+    if (hero_class != -1) {
+        if (hero_manager) heroes::RosterHero{&unit}.Set(hero_class, *hero_manager);
+        else {
+            unit.hero_class = hero_class;
+            unit.health.hero = true;
+        }
         if (component) component(UnitComponent::set_hero, unit);
     }
     if (const Id turns = GetUnitBaseLifespan(unit.type); turns > 0) {

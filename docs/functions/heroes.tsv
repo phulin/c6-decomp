@@ -2,8 +2,65 @@ rva	implementation	test	status	limits
 0x2422690	c6::TurnUnit::ChangeCombatStrengthModifier	tests/heroes.cpp test_hero	implemented	-
 0x24226a0	c6::TurnUnit::ChangeRangedStrengthModifier	tests/heroes.cpp test_hero	implemented	Ranged modifier stored on turn unit
 0x2655200	c6::heroes::Manager::IsActive	tests/heroes.cpp test_allowance	implemented	Resolved capability
+0x2655280	c6::heroes::Manager::Reset	tests/heroes.cpp test_order	implemented	Dense class definitions and supplied duration speed
+0x2655ed0	c6::heroes::Manager::InitializePostLoad	tests/heroes.cpp test_order	implemented	Host invokes after restoring the player components
+0x2655ee0	c6::heroes::Manager::RebuildValidHeroClasses	tests/heroes.cpp test_order	implemented	Resolved float property and live player totals
+0x2655fc0	c6::heroes::Manager::ValidatePlayerHeroDiscoveryOrders	tests/heroes.cpp test_order	implemented	Valid players represented by registered hero components
 0x26560b0	c6::heroes::Manager::IsAllowedToUse	tests/heroes.cpp test_allowance	implemented	Resolved allowance and player flags
+0x2656140	c6::heroes::Manager::DoTurn	tests/heroes.cpp test_claims, tests/turn.cpp test_world_heroes	implemented	Tracking totals only, formatting and log delivery excluded
+0x2656770	c6::heroes::Manager::GetHeroClaimPlayer	tests/heroes.cpp test_claims	implemented	-
+0x26567b0	c6::heroes::Manager::OnGameStarted	tests/heroes.cpp test_order	implemented	Supplied startup signal
+0x26567c0	c6::heroes::Manager::OnUnitInitialized	tests/heroes.cpp test_creation	implemented	Resolved progression definitions and external signals, logs omitted
+0x2656bb0	c6::heroes::Manager::OnUnitDestroyed	tests/heroes.cpp test_creation	implemented	Bound culture and archaeology for death rewards
+0x2656cf0	c6::heroes::Manager::OnUnitTriggerGoodyHut	tests/heroes.cpp test_discovery_signals	implemented	Live village plot after modifier execution
+0x2656f70	c6::heroes::Manager::OnEncounterUnit	tests/heroes.cpp test_discovery	implemented	Bound major player
+0x2657010	c6::heroes::Manager::OnCityConquered	tests/heroes.cpp test_claims	implemented	Supplied city conquest signal
+0x26572d0	c6::heroes::Manager::OnPlayerChangedEra	tests/heroes.cpp test_order	implemented	Supplied era signal
+0x2657300	c6::heroes::Manager::OnTechnologyResearched	tests/heroes.cpp test_order	implemented	Supplied research signal
+0x2657320	c6::heroes::Manager::OnDistrictConstructed	tests/heroes.cpp test_order	implemented	Supplied district owner
+0x2657560	c6::heroes::Manager::OnFindWonder	tests/heroes.cpp test_rolls	implemented	First discovery via visibility
+0x26575b0	c6::heroes::Manager::OnFindNewContinent	tests/heroes.cpp test_rolls	implemented	First discovery via visibility
+0x2657b50	c6::heroes::Manager::ApplyHeroClassProgression	tests/heroes.cpp test_creation	implemented	Live combat and charge state
+0x2657f80	c6::heroes::Manager::CreateHeroEpicGreatWork	tests/heroes.cpp test_rewards	implemented	Resolved epic type and live culture
+0x2658020	c6::heroes::Manager::CreateHeroAntiquitySite	tests/heroes.cpp test_rewards	implemented	Bound archaeology and artifact hash
+0x2658540	c6::heroes::Manager::GetUnitHeroClassType	tests/heroes.cpp test_discovery	implemented	Resolved unit indices
+0x2658620	c6::heroes::Manager::GetHeroClassUnitType	tests/heroes.cpp test_discovery	implemented	Resolved unit indices
+0x2658c10	c6::heroes::Manager::CanTrain	tests/heroes.cpp test_claims	implemented	Collection indices, diagnostic key only
+0x2658d70	c6::heroes::Manager::SetHeroClaimPlayer	tests/heroes.cpp test_claims	implemented	Bound player component
+0x2658dd0	c6::heroes::Manager::GetHeroOriginCityID	tests/heroes.cpp test_claims	implemented	Live claimant city roster
+0x2658ed0	c6::heroes::Manager::CreateHero	tests/heroes.cpp test_creation	implemented	Bound city training, building and project state, name override and salvage reporting external
+0x26594f0	c6::heroes::Manager::TryPlaceHeroEpic	tests/heroes.cpp test_rewards	implemented	Bound Great Work rules, slots and report consumer
+0x2659980	c6::heroes::Manager::IsHeroProject	tests/heroes.cpp test_claims	implemented	-
+0x2659990	c6::heroes::Manager::GetProjectHeroClass	tests/heroes.cpp test_claims	implemented	Resolved project indices
+0x2659a30	c6::heroes::Manager::CanAdvanceProject	tests/heroes.cpp test_claims	implemented	External claim decision gate, resolved domain
 0x2659b00	c6::heroes::Manager::CalculateLoyaltyChangePerTurn	tests/heroes.cpp test_hero	implemented	Resolved integer properties and valid locations
+0x2659bf0	c6::heroes::Manager::GetHeroClassBaseCharges	tests/heroes.cpp test_rewards	implemented	Unit mode action charges supplied by type
+0x265a0a0	c6::heroes::Manager::ConsiderAntiquitySite	tests/heroes.cpp test_rewards	implemented	Closure using live tile state
+0x265ae40	c6::heroes::RosterHero::IsHero	tests/heroes.cpp test_rewards	implemented	-
+0x265af90	c6::heroes::RosterHero::GetOriginCityID	tests/heroes.cpp test_rewards	implemented	-
 0x265afc0	c6::heroes::Hero::GetClass	tests/heroes.cpp test_hero	implemented	-
+0x269ba50	c6::heroes::Player::Reset	tests/heroes.cpp test_order	implemented	-
+0x269bb60	c6::heroes::Player::IsAllowedToUse	tests/heroes.cpp test_order	implemented	Manager supplies allowances
+0x269be80	c6::heroes::Player::IsHeroDiscovered	tests/heroes.cpp test_discovery	implemented	Resolved collection indices
+0x269beb0	c6::heroes::Player::SetHeroDiscovered	tests/heroes.cpp test_discovery	implemented	Resolved project references, external signal and report consumers
+0x269c290	c6::heroes::Player::RefreshHeroDiscoveryProject	tests/heroes.cpp test_discovery	implemented	Bound player project grants
+0x269c320	c6::heroes::Player::CanDiscoverHeroes	tests/heroes.cpp test_discovery	implemented	-
+0x269c350	c6::heroes::Player::GetNextHeroClassDiscovery	tests/heroes.cpp test_discovery	implemented	-
+0x269c620	c6::heroes::Player::GetHeroTotalLifespanMod	tests/heroes.cpp test_claims	implemented	Integer dynamic properties
+0x269c6f0	c6::heroes::Player::RebuildHeroDiscoveryOrder	tests/heroes.cpp test_order	implemented	Stable tie order through native insertion range of 28 classes
+0x269c8d0	c6::heroes::Player::GetCurrentEra	tests/heroes.cpp test_order	implemented	GameEras or live city world era and configuration chronology
+0x269c900	c6::heroes::Player::CouldClaimHeroNow	tests/heroes.cpp test_order	implemented	Resolved unit domains, live district and training views
+0x269cc40	c6::heroes::Player::DiscoverHeroOnEncounter	tests/heroes.cpp test_discovery	implemented	Logs omitted
+0x269cd40	c6::heroes::Player::GoodyHutAttemptDiscoverHero	tests/heroes.cpp test_rolls	implemented	External decision gate and resolved chance
+0x269d390	c6::heroes::Player::NewContinentAttemptDiscoverHero	tests/heroes.cpp test_rolls	implemented	External decision gate and resolved chance
+0x269d590	c6::heroes::Player::NaturalWonderAttemptDiscoverHero	tests/heroes.cpp test_rolls	implemented	External decision gate and resolved chance
+0x269d790	c6::heroes::Player::RegisterClaimData	tests/heroes.cpp test_claims	implemented	-
+0x269d8e0	c6::heroes::Player::SetHeroLastAppearanceEra	tests/heroes.cpp test_claims	implemented	-
+0x269d940	c6::heroes::Player::GetHeroLastAppearanceEra	tests/heroes.cpp test_claims	implemented	-
+0x269d990	c6::heroes::Player::IsHeroUnitAlive	tests/heroes.cpp test_creation	implemented	Includes delayed-death roster members
+0x269edc0	c6::heroes::Manager::IsHeroClassValid	tests/heroes.cpp test_order	implemented	Collection indices
+0x2887fa0	c6::CityGold::SetUnitFaithPurchaseEnabled	tests/heroes.cpp test_claims	implemented	Resolved unit index
+0x2c1bca0	c6::heroes::RosterHero::Set	tests/heroes.cpp test_rewards	implemented	Persistent roster component and resolved base charges
 0x2c1bd10	c6::heroes::Hero::GetClassDefinition	tests/heroes.cpp test_hero	implemented	Supplied definitions
-0x2c1bdc0	c6::heroes::Hero::DoEndTurn	tests/heroes.cpp test_hero, tests/turn.cpp test_bound_hero	implemented	Borrowed live city lists, supplied properties and report sink
+0x2c1bd90	c6::heroes::RosterHero::SetOriginCityID	tests/heroes.cpp test_rewards	implemented	-
+0x2c1bdc0	c6::heroes::Hero::DoEndTurn	tests/heroes.cpp test_hero, tests/turn.cpp test_bound_hero, test_live_hero	implemented	Borrowed live city lists, supplied properties and report sink

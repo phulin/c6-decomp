@@ -69,6 +69,7 @@ struct CityGold {
     void ChangeGoldFromCitizens(std::int32_t delta);
     void SetUnitFaithPurchaseByTag(const std::string&, bool enable,
         std::span<const TrainingDefinition>, const TagRepository&, bool heroes_active);
+    void SetUnitFaithPurchaseEnabled(std::int32_t index, bool enable);
     void SetBuildingFaithPurchaseEnabled(std::int32_t index, bool enable);
     void SetBuildingFaithPurchaseByDistrict(std::int32_t district, bool enable,
         std::span<const BuildingDefinition>);

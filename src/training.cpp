@@ -16,7 +16,7 @@ using Unit = CityTraining::Unit;
 stats::Unit View(const initialization::GrantPlayer& player, const Unit& unit) {
     const auto& moving = player.movement.units.at(unit.id);
     return {unit.health, unit.type, moving.domain, moving.ranged_combat, moving.bombard_combat,
-            0, 0, unit.levied, unit.military_formation == -1};
+            unit.hero_ranged_modifier, 0, unit.levied, unit.military_formation == -1};
 }
 
 bool BlockedOnLayer(initialization::StartingGrants& grants, Id type, PlotCoord location, Id layer,
