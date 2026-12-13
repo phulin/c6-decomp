@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/configuration_map.hpp"
 #include "c6/geometry.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/turn.hpp"
@@ -330,22 +331,18 @@ struct GameValues {
     std::optional<Hash> last_turn_phase_type{};
 };
 
-struct MapConfiguration {
-    Hash map_seed = 0, map_size = none;
-    bool map_world_builder = false, map_wrap = true;
-};
-
 using PlayerSlots = std::array<Slot, 64>;
 
 // The typed views share the simulator's decoded fields. The fallback lives
 // outside the ordinary player keys, just as in the native configuration.
 struct ConfigurationRoot {
     PlayerSlots& players;
-    MapConfiguration& map;
+    plot_yield::PropertyMap values{};
+    MapConfiguration map{};
     GameValues* game = nullptr;
 };
 
-struct ConfigurationState : GameValues, MapConfiguration {
+struct ConfigurationState : GameValues {
     PlayerSlots slots{};
     Slot fallback{};
     std::vector<Id> participants{};
@@ -900,7 +897,6 @@ struct MapScripts;
 // Engine path and serialization services. The caller owns any open database.
 // The close_world_builder_map step closes it even on failed initialization.
 struct MapFiles {
-    std::optional<std::string> script;
     std::function<std::optional<std::string>(std::string_view)> resolve;
     std::function<bool()> database_open;
     std::function<bool(std::string_view)> open;

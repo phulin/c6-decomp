@@ -133,6 +133,11 @@ Hash MapConfiguration::GetRandomSeed() const { return lookup(*values, seed_key).
 // Linux XP2 RVA 0x2973e40
 const plot_yield::PropertyMap& MapConfiguration::GetValues() const { return *values; }
 
+// Linux XP2 RVA 0x28eaa30
+const MapConfiguration& map_configuration::GetInstance(const Configuration& configuration) {
+    return configuration.GetMapConfiguration();
+}
+
 } // namespace c6::initialization
 
 #if 0 // XP2 scaffold

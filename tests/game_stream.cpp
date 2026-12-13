@@ -486,7 +486,7 @@ void instance_lifetime() {
     owner.CreateComponents();
     state.gameplay_changed = false;
     game.map = &f.map;
-    f.config.map_seed = 517;
+    f.config.EditMapConfiguration().SetSeedInput(517);
     f.config.start_era = 0x10000;
     f.config.eras = {{0x10000, 0}};
     f.config.start_eras = {{0x10000, -4000}};

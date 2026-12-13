@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x263d8a0	c6::initialization::Configuration::EditRootValues	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
 0x263da90	c6::initialization::Configuration::GetPlayers	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
 0x28e4460	c6::initialization::Configuration::Configuration	tests/initialization.cpp test_configuration_root	implemented	Simulator defaults supply Standard calendar, speed and hotseat. Embedded typed values.
-0x28e4540	c6::initialization::Configuration::Initialize	tests/initialization.cpp test_configuration_root	partial	Fixed player array, separate fallback and embedded map. Native map entry binding remains external.
+0x28e4540	c6::initialization::Configuration::Initialize	tests/initialization.cpp test_configuration_root	implemented	Fixed player array, separate fallback and MAP_ROOT child bound before player-list refresh.
 0x28e46d0	c6::initialization::Configuration::~Configuration	tests/initialization.cpp test_configuration_root	implemented	RAII for owned configuration. Borrowed variant maps outside the default construction path.
 0x28e47b0	c6::initialization::Configuration::GetStoredStartTurn	tests/initialization.cpp test_configuration_options	implemented	Stored StartTurn key. Calendar conversion is 0x29f5680.
 0x28e47d0	c6::initialization::Configuration::GetStoredStartYear	tests/initialization.cpp test_configuration_options	implemented	Stored StartYear key. Era fallback is 0x29f55d0.

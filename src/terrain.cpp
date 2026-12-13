@@ -955,7 +955,8 @@ bool Builder::CanHaveFeature(const Plot& p, FeatureParam param, FeatureCheckOpti
     if (plot.feature != -1 && !options.ignore_existing) return false;
     if (plot.IsCity(rules.defs) || Hash(param.type) >= rules.defs.features.size()) return false;
     const auto& def = features.at(param.type);
-    if (!world.build.game.grants.game.config.map_world_builder || def.follow_rules_in_wb) {
+    const auto& config = initialization::map_configuration::GetInstance(world.build.game.grants.game.config);
+    if (!config.IsWorldBuilder() || def.follow_rules_in_wb) {
         const bool river = plot.river || IsRiverSide(p);
         const bool coast = world.build.game.IsCoastalLand(p, -1);
         if (coast ? def.no_coast : def.coast) return false;
@@ -1172,7 +1173,8 @@ bool Builder::GetMultiTileFeaturePlotList(const Plot& p, FeatureParam param, Fea
     if (!CanHaveFeature(p, param, options)) return false;
     out.push_back(p.index);
     const auto& placement = def.custom_placement;
-    if (param.direction == -1 && !placement.empty() && world.build.game.grants.game.config.map_world_builder) {
+    if (param.direction == -1 && !placement.empty() &&
+        initialization::map_configuration::GetInstance(world.build.game.grants.game.config).IsWorldBuilder()) {
         const Id result = custom_placement(p, param.type, placement, out);
         if (result != 0) return result == 1;
     }

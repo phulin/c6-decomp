@@ -913,7 +913,7 @@ void placement() {
     def.not_adjacent_terrains.clear();
     def.no_adjacent_features = true;
     check(!b.CanHaveFeature(p, 0), "no adjacent features");
-    f.config.map_world_builder = true;
+    f.config.EditMapConfiguration().SetWorldBuilder(true);
     check(b.CanHaveFeature(p, 0), "world builder skips adjacency");
     def.follow_rules_in_wb = true;
     check(!b.CanHaveFeature(p, 0), "world builder respects flag");
@@ -1016,7 +1016,7 @@ void shapes() {
     check(b.CanHaveMultiTiled(p, param, {true, true}), "ignore existing on every part");
     def.tiles = 3;
     def.custom_placement = "PLACEMENT_ZHANGYE_DANXIA";
-    f.config.map_world_builder = true;
+    f.config.EditMapConfiguration().SetWorldBuilder(true);
     b.custom_placement = [&](const Plot&, Id, const std::string&, auto& selected) {
         selected.push_back(right);
         return 1;
@@ -1024,7 +1024,7 @@ void shapes() {
     check(b.GetMultiTileFeaturePlotList(p, FeatureParam(2), {}, out) &&
           out == std::vector{p.index, right}, "custom placement");
     check(!b.GetMultiTileFeaturePlotList(p, param, {}, out), "specified direction bypasses custom");
-    f.config.map_world_builder = false;
+    f.config.EditMapConfiguration().SetWorldBuilder(false);
     def.tiles = 2;
     f.yields.plots[left].feature = 0;
     check(b.GetMultiTileFeaturePlotList(p, FeatureParam(2), {}, out) &&

@@ -185,14 +185,14 @@ array and call `Configuration::UpdatePlayerLists` after external changes.
 ## Map generation
 
 The [map generator records](functions/map_generation.tsv) cover the script
-bindings and their callers. Bind `map_files` to provide a script path and
-optionally resolve it through the engine. A failed lookup keeps the original
+bindings and their callers. Set the path with `config.EditMapConfiguration().SetScript(path)`
+and bind `map_files` to optionally resolve it through the engine. A failed lookup keeps the original
 path. Use paths within the native buffer limit and ordinary file names.
 Without this binding, `Effects::ResolveScriptPath` supplies the script kind.
 
 Bind `map_scripts` to run the generator against a synchronous Lua host.
 Otherwise the existing generator steps and Effects calls supply its work.
-Provide the path through `map_files` when using the Lua host. Supply map
+Use the [map configuration](functions/configuration_map.tsv) for the size, wrap flag and seed. Supply map
 definitions in dense collection order with unique hashes.
 
 1. Create one Lua thread and load the script. A failed load frees the

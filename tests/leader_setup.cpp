@@ -426,9 +426,9 @@ void test_city_state_count() {
     c.world_builder = true;
     expect(f.setup.CITY_STATE_COUNT() && !f.gameplay.calls, "editor bypass");
     c.world_builder = false;
-    c.map_world_builder = true;
+    c.EditMapConfiguration().SetWorldBuilder(true);
     expect(f.setup.CITY_STATE_COUNT() && !f.gameplay.calls, "serialized map defaults to zero");
-    c.map_world_builder = false;
+    c.EditMapConfiguration().SetWorldBuilder(false);
     expect(f.setup.CITY_STATE_COUNT() && c.slots[2].status == 1 && c.slots[3].status == 5 &&
            f.gameplay.calls == 3, "truncate one and a half times visible participation");
     c.city_state_count = 3;

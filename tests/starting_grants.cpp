@@ -48,14 +48,14 @@ struct Fixture : Effects, religion::FaithEffects, movement::Reporter {
         game.grants = &grants;
         config.start_era = ancient;
         config.sync_seed = 591941;
-        config.map_seed = 917431;
+        config.EditMapConfiguration().SetSeedInput(917431);
         config.eras = {{ancient, 0}, {later, 2}, {early, 1}};
         config.start_eras = {{ancient, -4000}, {later, 400}, {early, -1000}};
         config.slots[0] = Slot{3, 0x1234, 0xabcd, major};
         game.players[0].location = center;
         game.players[0].era = 0;
         gameplay.Initialize(config.sync_seed);
-        map_random.Initialize(config.map_seed);
+        map_random.Initialize(config.GetMapConfiguration().GetRandomSeed());
         policies.governments.resize(1);
         techs.definitions = {{40, 0}, {40, 1}, {40, 2}, {40}};
         culture.definitions = {{40, 0}, {40, 1}, {40, 2}, {40}};
@@ -572,7 +572,7 @@ void test_unit_slot_lifetime() {
     try { state.ReleaseUnitSlots(); } catch (const std::length_error&) { rejected = true; }
     expect(rejected && state.unit_slots.released.size() == 65537 && released.size() == 3 &&
            f.gameplay.seed == f.config.sync_seed && !f.gameplay.calls && !f.gameplay.resets &&
-           f.map_random.seed == f.config.map_seed && !f.map_random.calls && !f.map_random.resets,
+           f.map_random.seed == f.config.GetMapConfiguration().GetRandomSeed() && !f.map_random.calls && !f.map_random.resets,
            "reject invalid local slot extent without releases or RNG changes");
 }
 
@@ -668,7 +668,7 @@ void test_unit_manager_lifetime() {
            "fresh allocation initializes constructor-only fields");
     game.UninitializePlayerManager();
     expect(f.gameplay.seed == f.config.sync_seed && !f.gameplay.calls && !f.gameplay.resets &&
-           f.map_random.seed == f.config.map_seed && !f.map_random.calls && !f.map_random.resets,
+           f.map_random.seed == f.config.GetMapConfiguration().GetRandomSeed() && !f.map_random.calls && !f.map_random.resets,
            "construction, reuse, rejection and destruction leave both RNGs unchanged");
 }
 

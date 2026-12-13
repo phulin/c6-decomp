@@ -31,11 +31,9 @@ void binding() {
     MapConfiguration alias;
     alias.Initialize(parent);
     check(&alias.GetValues() == &values && alias.GetMapSize() == -8, "reuse existing MAP_ROOT");
-    struct Game {
-        const MapConfiguration& view;
-        const MapConfiguration& GetMapConfiguration() const { return view; }
-    };
-    check(&map_configuration::GetInstance(Game{alias}) == &alias, "current game configuration");
+    Configuration game;
+    check(&map_configuration::GetInstance(game) == &game.EditMapConfiguration(),
+          "current game configuration");
     alias.Reset();
     check(values.size() == 1 && !map.GetMapSize() && !map.GetRandomSeed() &&
           parent.at(1).AsInt() == 77, "reset clears only the child and restores the default");

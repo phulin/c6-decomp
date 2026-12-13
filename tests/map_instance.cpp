@@ -926,7 +926,7 @@ struct GeneratedGame : Fixture {
         config.eras = {{0x10000, 0}};
         config.start_eras = {{0x10000, -4000}};
         config.sync_seed = 591941;
-        config.map_seed = 917431;
+        config.EditMapConfiguration().SetSeedInput(917431);
         config.slots[0] = config.slots[2] = init::Slot{3, 0x1234, 0xabcd, init::major};
         game.grants = &grants;
         grants.eras.resize(1);
@@ -987,7 +987,7 @@ void script_starts() {
               f.grants.occupants.GetUnits(plot->location, 0).size() == 1,
               "assigned player receives first settler on live map");
     }
-    check(!f.gameplay.calls && !f.map_rng.calls && f.map_rng.seed == f.config.map_seed &&
+    check(!f.gameplay.calls && !f.map_rng.calls && f.map_rng.seed == f.config.GetMapConfiguration().GetRandomSeed() &&
           f.gameplay.seed == f.config.sync_seed,
           "explicit choices avoid draws");
     GeneratedGame rejected;
@@ -995,14 +995,14 @@ void script_starts() {
     check(!rejected.game.InitializeNewGame() && rejected.error == init::Error::initialize_players &&
           rejected.grants.State(0).units.empty() && rejected.game.starts.starting_plots.contains(6) &&
           !rejected.gameplay.calls && !rejected.map_rng.calls &&
-          rejected.gameplay.seed == rejected.config.sync_seed && rejected.map_rng.seed == rejected.config.map_seed,
+          rejected.gameplay.seed == rejected.config.sync_seed && rejected.map_rng.seed == rejected.config.GetMapConfiguration().GetRandomSeed(),
           "missing start keeps edits and prevents all starting grants");
 }
 
 void generation() {
     Fixture f;
     f.config.world_builder = true;
-    f.config.map_seed = 113;
+    f.config.EditMapConfiguration().SetSeedInput(113);
     std::vector<Id> shapes;
     f.world.initialized = [&](Instance& w) { shapes.push_back(w.grid.GetPlotCount()); };
     check(f.game.InitializeNewGame() && shapes == std::vector<Id>{20, 18} &&

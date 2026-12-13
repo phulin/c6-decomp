@@ -38,10 +38,10 @@ struct Host : MapScripts, MapLua, Effects {
         config.start_eras = {{100, -4000}};
         config.start_era = 100;
         config.sync_seed = 123;
-        config.map_seed = 2;
-        config.map_size = 0xfedcba98;
+        config.EditMapConfiguration().SetSeedInput(2);
+        config.EditMapConfiguration().SetMapSize(Id(0xfedcba98));
         definitions = {{1, 44, 26}, {0xfedcba98, 10, 6}};
-        files.script = "maps/test.LuA";
+        config.EditMapConfiguration().SetScript("maps/test.LuA");
         game.map_files = &files;
         game.map_scripts = this;
     }

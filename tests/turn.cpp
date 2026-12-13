@@ -3085,7 +3085,7 @@ void test_busy_diplomacy() {
 
 void test_action_configuration() {
     c6::initialization::Configuration config;
-    config.map_world_builder = true;
+    config.EditMapConfiguration().SetWorldBuilder(true);
     check(!config.IsWorldBuilderEditor(), "a saved map does not enable the editor");
     check(!c6::messages::IsWorldBuilderActive(nullptr) &&
           !c6::messages::IsWorldBuilderActive(&config), "missing or non-editor configuration");

@@ -499,7 +499,7 @@ bool LeaderSetup::CITY_STATE_COUNT() const {
     Id count = config.city_state_count;
     if (count == -1) {
         const auto visible = config.GetParticipatingPlayerCount(false) - config.GetHiddenPlayerCount();
-        count = config.map_world_builder ? 0 : static_cast<Id>(visible * 150u / 100u);
+        count = config.GetMapConfiguration().IsWorldBuilder() ? 0 : static_cast<Id>(visible * 150u / 100u);
     }
     for (const auto& slot : config.slots) {
         if (slot.IsInUse() && slot.IsMinor()) return true;

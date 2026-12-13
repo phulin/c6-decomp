@@ -173,7 +173,7 @@ void test_new_game_defeat() {
     f.config.start_era = 0x10000;
     f.config.eras = {{0x10000, 0}};
     f.config.start_eras = {{0x10000, -4000}};
-    f.config.map_seed = 917431;
+    f.config.EditMapConfiguration().SetSeedInput(917431);
     for (Id id : {0, 1}) {
         auto& slot = f.config.slots[id];
         slot = init::Slot{3, 0x1234, 0xabcd, init::major, id};

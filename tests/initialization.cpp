@@ -57,7 +57,7 @@ struct Fixture : Effects {
 
     Fixture() {
         config.sync_seed = 591941;
-        config.map_seed = 917431;
+        config.EditMapConfiguration().SetSeedInput(917431);
         config.start_era = ancient;
         config.start_eras = {{ancient, -4000}, {classical, -1000}, {medieval, 400}};
         config.eras = {{ancient, 0}, {classical, 1}, {medieval, 2}};
@@ -86,7 +86,7 @@ struct Fixture : Effects {
         return script;
     }
     bool GenerateRandomMap() override {
-        expect(game.visibility_disabled && map_random.seed == config.map_seed, "map reset before generation");
+        expect(game.visibility_disabled && map_random.seed == config.GetMapConfiguration().GetRandomSeed(), "map reset before generation");
         return generated;
     }
     bool AssignStartingPositions() override {
@@ -115,22 +115,27 @@ void test_configuration_root() {
     c.EditPlayers()[7] = Slot{3};
     root.players[2].status = 1;
     c.fallback.status = 3;
-    c.EditMapConfiguration().map_seed = 0xf23456ab;
+    c.EditMapConfiguration().SetSeedInput(0xf23456ab);
     c.AllocateMap();
     c.InitializeGameVariants();
     expect(c.GetParticipantsIDs().empty() && &c.EditRootValues() == &root &&
-           c.GetMapConfiguration().map_seed == 0xf23456ab && c.GetPlayers()[7].GetID() == 7,
+           c.GetMapConfiguration().GetRandomSeed() == 0xf23456ab && c.GetPlayers()[7].GetID() == 7,
            "repeat allocation preserves values and cached list");
     c.Initialize();
     expect(c.GetParticipantsIDs() == Ids{2, 7} && c.fallback.GetSlotStatus() == 3,
            "reinitialization keeps values and rebuilds participants");
     Configuration copy = c;
     copy.EditRootValues().game->sync_seed = 8;
+    copy.EditMapConfiguration().SetSeedInput(99);
     copy.EditPlayers()[7].SetAlive(true);
-    expect(copy.GetSyncRandomSeed() == 8 && c.GetSyncRandomSeed() == 591941 &&
+    expect(copy.GetMapConfiguration().GetRandomSeed() == 99 &&
+           c.GetMapConfiguration().GetRandomSeed() == 0xf23456ab &&
+           copy.GetSyncRandomSeed() == 8 && c.GetSyncRandomSeed() == 591941 &&
            !c.slots[7].alive && copy.GetPlayers()[7].GetID() == 7, "independent copy");
     copy = c;
-    expect(copy.GetSyncRandomSeed() == 591941 && &copy.GetGameValues() != &c.GetGameValues(),
+    expect(copy.GetMapConfiguration().GetRandomSeed() == 0xf23456ab &&
+           &copy.GetMapConfiguration().GetValues() != &c.GetMapConfiguration().GetValues() &&
+           copy.GetSyncRandomSeed() == 591941 && &copy.GetGameValues() != &c.GetGameValues(),
            "assignment retains local views");
 
     std::weak_ptr<int> token;
@@ -2641,7 +2646,7 @@ void test_scripted_values() {
     std::string path = "unchanged";
     expect(!g.ResolveScriptPath(path) && path == "unchanged" && !g.OpenWorldBuilderMap() &&
            g.ResolveScriptedValues(), "missing path is a successful preflight no-op");
-    files.script = "raw.lua";
+    c.EditMapConfiguration().SetScript("raw.lua");
     files.resolve = [](std::string_view) -> std::optional<std::string> { return {}; };
     expect(g.ResolveScriptPath(path) && path == "raw.lua" && !g.OpenWorldBuilderMap(),
            "failed engine resolution preserves a raw script");
@@ -2742,12 +2747,13 @@ void test_world_builder_map() {
         f.slot(0);
         f.game.visibility_disabled = true;
         MapFiles files;
-        files.script = "worlds/example.v2.cIv6MaP";
+        constexpr auto script = "worlds/example.v2.cIv6MaP";
+        f.config.EditMapConfiguration().SetScript(script);
         f.game.map_files = &files;
         bool loaded = false, reported = false;
-        files.open = [&](std::string_view path) { return path == *files.script && outcome > 0; };
+        files.open = [&](std::string_view path) { return path == script && outcome > 0; };
         files.report_open_error = [&](std::string_view path, Hash cause, Hash key) {
-            expect(path == *files.script && cause == 0xc6e8b941 && key == 0x45f5245b,
+            expect(path == script && cause == 0xc6e8b941 && key == 0x45f5245b,
                    "serialized map error details");
             reported = true;
         };
@@ -2849,8 +2855,8 @@ void test_new_game() {
     }
     Fixture builder;
     builder.config.world_builder = true;
-    builder.config.map_wrap = false;
-    expect(builder.game.InitializeNewGame() && builder.config.map_world_builder &&
+    builder.config.EditMapConfiguration().SetMapWorldWrap(false);
+    expect(builder.game.InitializeNewGame() && builder.config.GetMapConfiguration().IsWorldBuilder() &&
            !builder.game.parameters->wrap_x && !builder.saw(global_ai_systems) &&
            builder.saw(load_gameplay_scripts) && !builder.saw(global_defeats) &&
            !builder.saw(new_game_lua), "builder script branch");

@@ -28,12 +28,9 @@ private:
     plot_yield::PropertyMap* values = nullptr;
 };
 
+struct Configuration;
 namespace map_configuration {
-// The simulator supplies the current game configuration explicitly.
-// Linux XP2 RVA 0x28eaa30
-const MapConfiguration& GetInstance(const auto& configuration) {
-    return configuration.GetMapConfiguration();
-}
+[[nodiscard]] const MapConfiguration& GetInstance(const Configuration&);
 } // namespace map_configuration
 } // namespace c6::initialization
 

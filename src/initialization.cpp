@@ -19,6 +19,8 @@
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
+#include <codecvt>
+#include <locale>
 #include <stdexcept>
 #include <utility>
 
@@ -251,17 +253,20 @@ Configuration::~Configuration() = default;
 // Bind the views to this copy without refreshing the cached participants.
 Configuration::Configuration(const Configuration& other) : ConfigurationState(other) {
     AllocateMap();
+    root_->map.Initialize(root_->values);
+    root_->map.EditValues() = other.GetMapConfiguration().GetValues();
     InitializeGameVariants();
 }
 
 Configuration& Configuration::operator=(const Configuration& other) {
     ConfigurationState::operator=(other);
+    root_->map.EditValues() = other.GetMapConfiguration().GetValues();
     return *this;
 }
 
 // Linux XP2 RVA 0x28e5390
 void Configuration::AllocateMap() {
-    if (!root_) root_.emplace(slots, static_cast<MapConfiguration&>(*this));
+    if (!root_) root_.emplace(slots);
 }
 
 // Linux XP2 RVA 0x28e54d0
@@ -275,6 +280,7 @@ void Configuration::Initialize() {
     AllocateMap();
     for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) Slot::Initialize(*this, id);
     Slot::Initialize(*this, -1);
+    root_->map.Initialize(root_->values);
     UpdatePlayerLists();
     InitializeGameVariants();
 }
@@ -1549,9 +1555,12 @@ static Script classify_path(std::string_view path) {
 
 // Linux XP2 RVA 0x29f5390
 bool Initializer::ResolveScriptPath(std::string& path) const {
-    if (!map_files || !map_files->script) return false;
-    path = *map_files->script;
-    if (map_files->resolve) {
+    const auto& map = config.GetMapConfiguration();
+    if (!map.HasScript()) return false;
+    wchar_t buffer[260]{};
+    map.GetScript(buffer, std::size(buffer));
+    path = std::wstring_convert<std::codecvt_utf8<wchar_t>>{}.to_bytes(buffer);
+    if (map_files && map_files->resolve) {
         if (auto resolved = map_files->resolve(path)) path = *resolved;
     }
     return true;
@@ -1612,7 +1621,7 @@ bool Initializer::ResolveRandomValues(const RandomResolution& resolution) {
 // Linux XP2 RVA 0x29f6380
 bool Initializer::InitializeNewGame() {
     generating = true;
-    if (config.world_builder) config.map_world_builder = true;
+    if (config.world_builder) config.EditMapConfiguration().SetWorldBuilder(true);
     InitializeGameInstance();
     InitializePlayers();
     if (!config.world_builder) {
@@ -1631,10 +1640,10 @@ bool Initializer::InitializeNewGame() {
         std::optional<Generator> generator;
         if (map_scripts) generator.emplace(*this, path);
         else effects.Run(Step::create_generator);
-        if (config.world_builder) parameters->wrap_x = config.map_wrap;
-        if (generator) generator->GetMapInitData(*parameters, config.map_size);
+        if (config.world_builder) parameters->wrap_x = config.GetMapConfiguration().GetMapWorldWrap();
+        if (generator) generator->GetMapInitData(*parameters, config.GetMapConfiguration().GetMapSize());
         else effects.Run(Step::map_init_data);
-        Generator::GetRandom(*this).Reset(config.map_seed);
+        Generator::GetRandom(*this).Reset(config.GetMapConfiguration().GetRandomSeed());
         if (map_instance) {
             map_instance->Initialize(*parameters);
         } else {
