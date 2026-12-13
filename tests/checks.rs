@@ -56,6 +56,7 @@ cpp_checks!(espionage);
 cpp_checks!(spy_operations);
 cpp_checks!(requirements);
 cpp_checks!(modifiers);
+cpp_checks!(roster_collections);
 cpp_checks!(modifier_system);
 cpp_checks!(requirement_system);
 cpp_checks!(relations);

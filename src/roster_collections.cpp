@@ -1,0 +1,511 @@
+#include "c6/roster_collections.hpp"
+
+namespace c6::modifiers::collections {
+namespace {
+bool Ready(const District& district) {
+    return district.complete && !district.marked_for_delete;
+}
+}
+
+RosterCollection::~RosterCollection() { Disconnect(); }
+
+void RosterCollection::Disconnect() {
+    for (auto& off : handles_) {
+        if (off) off();
+        off = {};
+    }
+}
+
+const Player* RosterCollection::OwnerPlayer() const {
+    const auto id = data_.player_id(GetOwner());
+    return id ? data_.player(*id) : nullptr;
+}
+
+const City* RosterCollection::LiveCity() const {
+    const auto id = data_.city_id(GetOwner());
+    return id ? data_.city(*id) : nullptr;
+}
+
+// Linux XP2 RVA 0x233e7f0
+std::string_view AllPlayers::GetTypeName() { return "COLLECTION_ALL_PLAYERS"; }
+
+// Linux XP2 RVA 0x233e810
+bool AllPlayers::GetItems(Objects& out) {
+    out.reserve(data_.alive.size());
+    for (const auto* player : data_.alive)
+        if (player->alive) out.push_back(player->object);
+    return true;
+}
+
+// Linux XP2 RVA 0x233e9e0
+bool AllPlayers::OnInitialize() {
+    Disconnect();
+    handles_[0] = data_.player_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fa150
+        [this](const Player& player) {
+            RemoveItem(player.object);
+        });
+    // Linux XP2 RVA 0x23fa270
+    auto add = [this](const Player& player) { AddItem(player.object); };
+    handles_[1] = data_.player_initialized.Subscribe(add);
+    handles_[2] = data_.revived.Subscribe(add);
+    return true;
+}
+
+// Linux XP2 RVA 0x233f3d0
+std::string_view AllUnits::GetTypeName() { return "COLLECTION_ALL_UNITS"; }
+
+// Linux XP2 RVA 0x233f3f0
+bool AllUnits::GetItems(Objects& out) {
+    std::size_t count = 0;
+    for (const auto* player : data_.alive) count += player->units.size();
+    out.reserve(count);
+    for (const auto* player : data_.alive) {
+        for (const auto* row : player->units)
+            if (!row->delayed_death) out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x233f670
+bool AllUnits::OnInitialize() {
+    Disconnect();
+    handles_[0] = data_.unit_created.Subscribe(
+        // Linux XP2 RVA 0x23fa8b0
+        [this](const Unit& row, const City*) {
+            AddItem(row.object);
+        });
+    handles_[1] = data_.unit_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fa9d0
+        [this](const Unit& row) {
+            RemoveItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2340580
+std::string_view MajorPlayers::GetTypeName() { return "COLLECTION_MAJOR_PLAYERS"; }
+
+// Linux XP2 RVA 0x23405a0
+bool MajorPlayers::GetItems(Objects& out) {
+    out.reserve(data_.majors.size());
+    for (const auto* player : data_.majors)
+        if (player->alive) out.push_back(player->object);
+    return true;
+}
+
+// Linux XP2 RVA 0x2340690
+bool MajorPlayers::OnInitialize() {
+    Disconnect();
+    handles_[0] = data_.player_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fb210
+        [this](const Player& player) {
+            if (player.major) RemoveItem(player.object);
+        });
+    // Linux XP2 RVA 0x23fb340
+    auto add = [this](const Player& player) { if (player.major) AddItem(player.object); };
+    handles_[1] = data_.player_initialized.Subscribe(add);
+    handles_[2] = data_.revived.Subscribe(add);
+    return true;
+}
+
+// Linux XP2 RVA 0x2340c00
+std::string_view OwnerCity::GetTypeName() { return "COLLECTION_OWNER_CITY"; }
+
+// Linux XP2 RVA 0x2340c30
+bool OwnerCity::GetItems(Objects& out) {
+    if (!cached_) return false;
+    out.reserve(1);
+    out.push_back(cached_);
+    return true;
+}
+
+// Linux XP2 RVA 0x2340c90
+bool OwnerCity::OnInitialize() {
+    Disconnect();
+    const auto* city = LiveCity();
+    if (!city) return false;
+    cached_ = city->object;
+    return bool(cached_);
+}
+
+// Linux XP2 RVA 0x2340ff0
+std::string_view PlayerCapitalCity::GetTypeName() { return "COLLECTION_PLAYER_CAPITAL_CITY"; }
+
+// Linux XP2 RVA 0x2341010
+bool PlayerCapitalCity::GetItems(Objects& out) {
+    out.reserve(1);
+    if (const auto* player = OwnerPlayer()) {
+        for (const auto* city : player->cities)
+            if (city->capital && !city->delayed_death) out.push_back(city->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2341290
+void PlayerCapitalCity::OnPlayerCapitalCityChanged(const City& city) { if (data_.player_id(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
+
+// Linux XP2 RVA 0x23412e0
+void PlayerCapitalCity::OnCityDestroyed(const City& city) { if (data_.player_id(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
+
+// Linux XP2 RVA 0x2341150
+bool PlayerCapitalCity::OnInitialize() {
+    Disconnect();
+    handles_[0] = data_.capital_changed.Subscribe(
+        // Linux XP2 RVA 0x23fb6f0
+        [this](const City& city) {
+            OnPlayerCapitalCityChanged(city);
+        });
+    handles_[1] = data_.city_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fb7d0
+        [this](const City& city) {
+            if (!city.transferring) OnCityDestroyed(city);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2342050
+std::string_view PlayerUnits::GetTypeName() { return "COLLECTION_PLAYER_UNITS"; }
+
+// Linux XP2 RVA 0x2342070
+bool PlayerUnits::GetItems(Objects& out) {
+    if (const auto* player = OwnerPlayer()) {
+        for (const auto* row : player->units)
+            if (!row->delayed_death) out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23421b0
+bool PlayerUnits::OnInitialize() {
+    Disconnect();
+    const auto id = data_.player_id(GetOwner());
+    if (!id) return false;
+    handles_[0] = data_.unit_created.Subscribe(
+        // Linux XP2 RVA 0x23fc1c0
+        [this, owner = *id](const Unit& row, const City*) {
+            if (row.owner == owner) AddItem(row.object);
+        });
+    handles_[1] = data_.unit_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fc2f0
+        [this, owner = *id](const Unit& row) {
+            if (row.owner == owner) RemoveItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2398bf0
+std::string_view AllCities::GetTypeName() { return "COLLECTION_ALL_CITIES"; }
+
+// Linux XP2 RVA 0x2398c10
+bool AllCities::GetItems(Objects& out) {
+    for (const auto* player : data_.alive) {
+        for (const auto* row : player->cities)
+            if (!row->delayed_death) out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2398d60
+bool AllCities::OnInitialize() {
+    Disconnect();
+    handles_[0] = data_.built.Subscribe(
+        // Linux XP2 RVA 0x240ab80
+        [this](const City& row, bool) {
+            AddItem(row.object);
+        });
+    handles_[1] = data_.city_destroyed.Subscribe(
+        // Linux XP2 RVA 0x240aca0
+        [this](const City& row) {
+            RemoveItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2398f30
+std::string_view AllDistricts::GetTypeName() { return "COLLECTION_ALL_DISTRICTS"; }
+
+// Linux XP2 RVA 0x2398f50
+bool AllDistricts::GetItems(Objects& out) {
+    for (const auto* player : data_.alive) {
+        for (const auto* row : player->districts)
+            if (Ready(*row)) out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23990c0
+bool AllDistricts::OnInitialize() {
+    Disconnect();
+    handles_[0] = data_.constructed.Subscribe(
+        // Linux XP2 RVA 0x240adc0
+        [this](const District& row, bool) {
+            if (Ready(row)) AddItem(row.object);
+        });
+    handles_[1] = data_.district_destroyed.Subscribe(
+        // Linux XP2 RVA 0x240af00
+        [this](const District& row) {
+            RemoveItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239b310
+std::string_view CityDistricts::GetTypeName() { return "COLLECTION_CITY_DISTRICTS"; }
+
+// Linux XP2 RVA 0x239b330
+bool CityDistricts::GetItems(Objects& out) {
+    if (const auto* city = LiveCity()) {
+        for (const auto* row : city->districts)
+            if (row && Ready(*row)) out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x239b4a0
+bool CityDistricts::OnInitialize() {
+    Disconnect();
+    const auto id = data_.city_id(GetOwner());
+    if (!id) return false;
+    handles_[0] = data_.constructed.Subscribe(
+        // Linux XP2 RVA 0x240c080
+        [this, owner = *id](const District& row, bool) {
+            if (row.city == owner && Ready(row)) AddItem(row.object);
+        });
+    handles_[1] = data_.district_destroyed.Subscribe(
+        // Linux XP2 RVA 0x240c220
+        [this, owner = *id](const District& row) {
+            if (row.city == owner) RemoveItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239b770
+std::string_view CityTrainedUnits::GetTypeName() { return "COLLECTION_CITY_TRAINED_UNITS"; }
+
+// Linux XP2 RVA 0x239b790
+bool CityTrainedUnits::IsStreamingCollection() const { return true; }
+
+// Linux XP2 RVA 0x239b7a0
+bool CityTrainedUnits::GetItems(Objects&) { return false; }
+
+// Linux XP2 RVA 0x239b7b0
+bool CityTrainedUnits::OnInitialize() {
+    Disconnect();
+    if (!LiveCity()) return false;
+    handles_[0] = data_.unit_initialized.Subscribe(
+        // Linux XP2 RVA 0x240c370
+        [this](const Unit& unit, const City* city) {
+            if (city && LiveCity() == city) AddItem(unit.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239e550
+std::string_view PlayerBuiltCities::GetTypeName() { return "COLLECTION_PLAYER_BUILT_CITIES"; }
+
+// Linux XP2 RVA 0x239e570
+bool PlayerBuiltCities::IsStreamingCollection() const { return true; }
+
+// Linux XP2 RVA 0x239e580
+bool PlayerBuiltCities::GetItems(Objects&) { return false; }
+
+// Linux XP2 RVA 0x239e670
+void PlayerBuiltCities::OnCityCreated(const City& city, bool transfer) { if (city.key.owner == owner_ && !transfer) AddItem(city.object); }
+
+// Linux XP2 RVA 0x239e590
+bool PlayerBuiltCities::OnInitialize() {
+    Disconnect();
+    if (auto id = data_.player_id(GetOwner())) owner_ = *id;
+    handles_[0] = data_.built.Subscribe([this](const City& city, bool transfer) { OnCityCreated(city, transfer); });
+    return true;
+}
+
+// Linux XP2 RVA 0x239eb80
+std::string_view PlayerCities::GetTypeName() { return "COLLECTION_PLAYER_CITIES"; }
+
+// Linux XP2 RVA 0x239eba0
+bool PlayerCities::GetItems(Objects& out) {
+    if (const auto* player = OwnerPlayer()) {
+        for (const auto* row : player->cities)
+            if (!row->delayed_death) out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x239ece0
+bool PlayerCities::OnInitialize() {
+    Disconnect();
+    const auto id = data_.player_id(GetOwner());
+    if (!id) return false;
+    handles_[0] = data_.built.Subscribe(
+        // Linux XP2 RVA 0x240d970
+        [this, owner = *id](const City& row, bool) {
+            if (row.key.owner == owner && !row.delayed_death) AddItem(row.object);
+        });
+    handles_[1] = data_.city_destroyed.Subscribe(
+        // Linux XP2 RVA 0x240dab0
+        [this, owner = *id](const City& row) {
+            if (row.key.owner == owner) RemoveItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239ef50
+std::string_view PlayerCityStateUnits::GetTypeName() { return "COLLECTION_PLAYER_CITY_STATE_UNITS"; }
+
+// Linux XP2 RVA 0x239ef70
+bool PlayerCityStateUnits::GetItems(Objects& out) {
+    const auto* player = OwnerPlayer();
+    if (!player) return true;
+    for (const auto* minor : data_.minors) {
+        if (minor->suzerain != player->id) continue;
+        for (const auto* unit : minor->units)
+            if (!unit->delayed_death) out.push_back(unit->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x239f120
+bool PlayerCityStateUnits::OnInitialize() {
+    Disconnect();
+    const auto id = data_.player_id(GetOwner());
+    if (!id) return false;
+    handles_[0] = data_.unit_created.Subscribe(
+        // Linux XP2 RVA 0x240dbe0
+        [this, owner = *id](const Unit& unit, const City*) {
+            const auto* player = data_.player(unit.owner);
+            if (player && player->suzerain == owner) AddItem(unit.object);
+        });
+    handles_[1] = data_.unit_destroyed.Subscribe(
+        // Linux XP2 RVA 0x240dd40
+        [this, owner = *id](const Unit& unit) {
+            const auto* player = data_.player(unit.owner);
+            if (player && player->suzerain == owner) RemoveItem(unit.object);
+        });
+    handles_[2] = data_.token.Subscribe(
+        // Linux XP2 RVA 0x240dea0
+        [this, owner = *id](const Player&, const Player& minor, Id, Id previous, bool) {
+            if (minor.suzerain == previous) return;
+            if (previous != owner && minor.suzerain != owner) return;
+            for (const auto* unit : minor.units) {
+                if (unit->delayed_death) continue;
+                if (previous == owner) RemoveItem(unit->object);
+                else AddItem(unit->object);
+            }
+        });
+    // Linux XP2 RVA 0x240e140
+    auto changed = [this](const Player& player) { if (player.minor) Invalidate(); };
+    handles_[3] = data_.player_destroyed.Subscribe(changed);
+    handles_[4] = data_.revived.Subscribe(changed);
+    return true;
+}
+
+// Linux XP2 RVA 0x239f4c0
+std::string_view PlayerDistricts::GetTypeName() { return "COLLECTION_PLAYER_DISTRICTS"; }
+
+// Linux XP2 RVA 0x239f4e0
+bool PlayerDistricts::GetItems(Objects& out) {
+    if (const auto* player = OwnerPlayer()) {
+        for (const auto* row : player->districts)
+            if (Ready(*row)) out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x239f610
+bool PlayerDistricts::OnInitialize() {
+    Disconnect();
+    const auto id = data_.player_id(GetOwner());
+    if (!id) return false;
+    handles_[0] = data_.constructed.Subscribe(
+        // Linux XP2 RVA 0x240e300
+        [this, owner = *id](const District& row, bool) {
+            if (row.city.owner == owner && Ready(row)) AddItem(row.object);
+        });
+    handles_[1] = data_.district_destroyed.Subscribe(
+        // Linux XP2 RVA 0x240e450
+        [this, owner = *id](const District& row) {
+            if (row.city.owner == owner) RemoveItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239f7f0
+std::string_view PlayerGovernors::GetTypeName() { return "COLLECTION_PLAYER_GOVERNORS"; }
+
+// Linux XP2 RVA 0x239f810
+bool PlayerGovernors::GetItems(Objects& out) {
+    if (const auto* player = OwnerPlayer()) {
+        for (const auto* row : player->governors)
+            out.push_back(row->object);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x239f970
+bool PlayerGovernors::OnInitialize() {
+    Disconnect();
+    const auto id = data_.player_id(GetOwner());
+    if (!id) return false;
+    handles_[0] = data_.appointed.Subscribe(
+        // Linux XP2 RVA 0x240e580
+        [this, owner = *id](const Governor& row) {
+            if (row.owner == owner) AddItem(row.object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239fac0
+std::string_view PlayerTrainedUnits::GetTypeName() { return "COLLECTION_PLAYER_TRAINED_UNITS"; }
+
+// Linux XP2 RVA 0x239fae0
+bool PlayerTrainedUnits::IsStreamingCollection() const { return true; }
+
+// Linux XP2 RVA 0x239faf0
+bool PlayerTrainedUnits::GetItems(Objects&) { return false; }
+
+// Linux XP2 RVA 0x239fb00
+bool PlayerTrainedUnits::OnInitialize() {
+    Disconnect();
+    const auto id = data_.player_id(GetOwner());
+    if (!id) return false;
+    handles_[0] = data_.unit_initialized.Subscribe(
+        // Linux XP2 RVA 0x240e6c0
+        [this, owner = *id](const Unit& unit, const City* city) {
+            if (city && city->key.owner == owner) AddItem(unit.object);
+        });
+    return true;
+}
+
+namespace {
+template<class T>
+CollectionFactory MakeFactory(Roster& data, std::uint32_t type) {
+    return {type, [&data](const Object& owner) -> std::shared_ptr<SimpleCollection> {
+        auto collection = std::make_shared<T>(data);
+        return collection->Initialize(owner) ? collection : nullptr;
+    }};
+}
+}
+
+std::optional<CollectionFactory> Roster::Factory(std::uint32_t type, std::string_view name) {
+    if (name == AllPlayers::GetTypeName()) return MakeFactory<AllPlayers>(*this, type);
+    if (name == AllUnits::GetTypeName()) return MakeFactory<AllUnits>(*this, type);
+    if (name == MajorPlayers::GetTypeName()) return MakeFactory<MajorPlayers>(*this, type);
+    if (name == OwnerCity::GetTypeName()) return MakeFactory<OwnerCity>(*this, type);
+    if (name == PlayerCapitalCity::GetTypeName()) return MakeFactory<PlayerCapitalCity>(*this, type);
+    if (name == PlayerUnits::GetTypeName()) return MakeFactory<PlayerUnits>(*this, type);
+    if (name == AllCities::GetTypeName()) return MakeFactory<AllCities>(*this, type);
+    if (name == AllDistricts::GetTypeName()) return MakeFactory<AllDistricts>(*this, type);
+    if (name == CityDistricts::GetTypeName()) return MakeFactory<CityDistricts>(*this, type);
+    if (name == CityTrainedUnits::GetTypeName()) return MakeFactory<CityTrainedUnits>(*this, type);
+    if (name == PlayerBuiltCities::GetTypeName()) return MakeFactory<PlayerBuiltCities>(*this, type);
+    if (name == PlayerCities::GetTypeName()) return MakeFactory<PlayerCities>(*this, type);
+    if (name == PlayerCityStateUnits::GetTypeName()) return MakeFactory<PlayerCityStateUnits>(*this, type);
+    if (name == PlayerDistricts::GetTypeName()) return MakeFactory<PlayerDistricts>(*this, type);
+    if (name == PlayerGovernors::GetTypeName()) return MakeFactory<PlayerGovernors>(*this, type);
+    if (name == PlayerTrainedUnits::GetTypeName()) return MakeFactory<PlayerTrainedUnits>(*this, type);
+    return {};
+}
+
+} // namespace c6::modifiers::collections
