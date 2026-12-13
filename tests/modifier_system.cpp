@@ -1,4 +1,5 @@
 #include "c6/modifiers.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -59,6 +60,62 @@ struct Fixture {
         system.AddModifierDefinition(d);
     }
 };
+
+void registry() {
+    Fixture f;
+    auto& s = f.system;
+    const auto owner = c6::initialization::MakeHash("COLLECTION_OWNER");
+    auto second = std::make_shared<EffectFactory>();
+    second->type = 22;
+    ModifierRegistry types{{}, {f.collection}, {f.effect, second},
+        {{21, 22, 31}, {owner, 22, 32}, {99, 22, 33}, {21, 99, 34}, {owner, 22, 31}, {21, 22, 20}}};
+    s.Initialize(types);
+    auto& lib = s.GetLibrary();
+    auto first = lib.GetModifierFactoryByType(31);
+    auto self = lib.GetModifierFactoryByType(32);
+    check(first && first->collection == f.collection && first->effect == f.effect &&
+          self && !self->collection && self->effect == f.effect, "first match and owner reset per row");
+    std::uint32_t collection = 0, effect = 0;
+    check(s.GetDynamicModifierDetails(32, collection, effect) && collection == owner && effect == 22 &&
+          lib.owner_type == owner && lib.factories.size() == 3, "owner hash and missing rows");
+    check(!lib.Register(100, {}) && !lib.Register(31, f.factory) && lib.Register(35, f.factory),
+          "no null or duplicate registration");
+    lib.Initialize(types);
+    check(lib.GetModifierFactoryByType(31) == first && lib.GetModifierFactoryByType(20) == f.factory,
+          "repeat registration preserves first factory");
+    auto extra = std::make_shared<SimpleModifierDefinition>();
+    extra->id = "second";
+    s.AddModifierDefinition(extra);
+    auto all = s.GetModifierDefinitions();
+    s.ClearAllModifierDefinitions();
+    check(all.size() == 2 && std::ranges::find(all, extra) != all.end() &&
+          std::ranges::find(all, f.d) != all.end() && s.GetModifierDefinitions().empty(), "retained snapshot");
+}
+
+void enumeration() {
+    check(HashSequence("") == 0x811c9dc5 && HashSequence("a") == 0xe40c292c &&
+          HashSequence("i") == 0xec0c35c4, "FNV-1a and initial bucket collision");
+    ModifierSystem system;
+    const auto add = [&](char c) {
+        auto def = std::make_shared<SimpleModifierDefinition>();
+        def->id = c;
+        system.AddModifierDefinition(def);
+    };
+    const auto names = [&] {
+        std::string result;
+        for (const auto& d : system.GetModifierDefinitions()) result += d->id;
+        return result;
+    };
+    for (char c : std::string("aibqcyAI")) add(c);
+    add('b');
+    check(names() == "IAyqiabc", "initial buckets and duplicate suppression");
+    add('Q');
+    add('!');
+    check(names() == "QIAyqi!abc", "rehash at nine and collision in new bucket");
+    system.ClearAllModifierDefinitions();
+    for (char c : std::string("abi")) add(c);
+    check(names() == "iab", "clear restores eight buckets");
+}
 
 void factories() {
     Fixture f;
@@ -178,6 +235,8 @@ void cleanup() {
 
 int main() {
     try {
+        registry();
+        enumeration();
         factories();
         rejected();
         attachment();

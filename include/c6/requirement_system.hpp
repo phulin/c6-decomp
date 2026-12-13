@@ -2,6 +2,8 @@
 
 #include "c6/modifiers.hpp"
 
+#include <unordered_map>
+
 namespace c6::modifiers {
 
 class RequirementSystem {
@@ -19,6 +21,7 @@ public:
     std::map<std::uint32_t, std::function<Set()>> set_types;
 
     RequirementSystem();
+    void Initialize();
     void AddRequirementDefinition(const LeafDefinition& definition);
     void AddRequirementSetDefinition(const SetDefinition& definition);
     void ClearAllRequirementDefinitions();
@@ -44,8 +47,8 @@ public:
 
 private:
     std::uint32_t next_ = 1;
-    std::map<std::string, LeafDefinition> definitions_;
-    std::map<std::string, SetDefinition> set_definitions_;
+    std::unordered_map<std::string, LeafDefinition> definitions_;
+    std::unordered_map<std::string, SetDefinition> set_definitions_;
     std::vector<std::weak_ptr<requirements::SimpleRequirement>> leaves_;
     std::vector<std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     std::vector<Leaf> temporary_;

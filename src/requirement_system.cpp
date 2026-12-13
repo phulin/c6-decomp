@@ -75,6 +75,14 @@ Set ModifierObject::GetRequirementSet(const std::string& name, Id context) const
 // Linux XP2 RVA 0x2337d00
 RequirementSystem::RequirementSystem() = default;
 
+// Linux XP2 RVA 0x2328d10
+void RequirementSystem::Initialize() {
+    definitions_.reserve(500);
+    set_definitions_.reserve(500);
+    sets_.reserve(10000);
+    leaves_.reserve(10000);
+}
+
 // Linux XP2 RVA 0x2337e90
 void RequirementSystem::AddRequirementDefinition(const LeafDefinition& definition) {
     const auto [it, inserted] = definitions_.emplace(definition->GetId(), definition);

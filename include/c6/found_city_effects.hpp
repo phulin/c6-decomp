@@ -47,6 +47,9 @@ struct GrantPlot {
 void ReleaseBuildQueue(CityBuildQueue&);
 
 struct PlotYieldBindings {
+    const std::vector<PlotYieldEffect>& GetCollection(const World&) const;
+    requirements::Signal<const modifiers::Object&>& GetCollectionItemAddedEvent();
+    void RemoveAllPlotYields(World&);
     modifiers::ModifierSystem* system = nullptr;
     requirements::Signal<const modifiers::Object&> added{};
 };

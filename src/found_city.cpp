@@ -502,14 +502,15 @@ PlotYieldCollection::~PlotYieldCollection() {
 bool PlotYieldCollection::Listen(bool valid) {
     if (disconnect) disconnect();
     disconnect = {};
-    if (valid) disconnect = world.PlotModifiers().added.Subscribe([this](const auto& item) { ItemAdded(item); });
+    if (valid) disconnect = world.PlotModifiers().GetCollectionItemAddedEvent().Subscribe([this](const auto& item) { ItemAdded(item); });
     return valid;
 }
 
 bool PlotYieldCollection::AppendItems(modifiers::Objects& out) {
     if (disconnect) {
-        out.reserve(world.yield_effects.size());
-        for (const auto& effect : world.yield_effects) {
+        const auto& items = world.PlotModifiers().GetCollection(world);
+        out.reserve(items.size());
+        for (const auto& effect : items) {
             if (ObjectRelevant(effect.object)) out.push_back(effect.object);
         }
     }
@@ -603,6 +604,33 @@ void World::BindPlotYields(plot_yield::Rules& rules) {
     for (const auto& effect : yield_effects) {
         if (plots.at(effect.plot).yield_effect == effect.id)
             rules.plots.at(effect.plot).effects = &effect.object->data;
+    }
+}
+
+// Linux XP2 RVA 0x233ec90
+const std::vector<PlotYieldEffect>& PlotYieldBindings::GetCollection(const World& world) const {
+    return world.yield_effects;
+}
+
+// Linux XP2 RVA 0x233ed30
+requirements::Signal<const modifiers::Object&>& PlotYieldBindings::GetCollectionItemAddedEvent() {
+    return added;
+}
+
+// Linux XP2 RVA 0x2328850
+void PlotYieldBindings::RemoveAllPlotYields(World& world) {
+    const auto old = std::exchange(world.yield_effects, {});
+    // Release borrowed data views before callbacks can replace them.
+    if (auto* rules = world.YieldRules()) {
+        for (const auto& item : old) {
+            auto& data = rules->plots.at(item.plot).effects;
+            if (data == &item.object->data) data = nullptr;
+        }
+    }
+    for (const auto& item : old) {
+        if (system) system->ObjectDestroyed(item.object);
+        else item.object->GetOnDestroyed().Emit(item.object);
+        if (world.yield_destroyed) world.yield_destroyed(item);
     }
 }
 

@@ -45,6 +45,7 @@ struct Fixture {
 
 void definitions() {
     Fixture f;
+    f.system.Initialize();
     auto& s = f.system;
     check(f.leaf->GetId() == "eligible" && f.leaf->GetTypeId() == 4 &&
           f.set->GetId() == "condition" && f.set->GetTypeId() == 5 &&

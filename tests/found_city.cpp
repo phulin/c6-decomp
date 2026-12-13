@@ -1099,6 +1099,37 @@ void test_yield_objects() {
     check(!w.GetPlotYields(id), "removed handle no longer resolves");
 }
 
+void test_remove_all_yields() {
+    Fixture f;
+    modifiers::ModifierSystem system;
+    auto& w = f.w;
+    auto& registry = w.PlotModifiers();
+    registry.system = &system;
+    const auto& city = *w.Create(0, {});
+    const auto& p = *f.map.GetPlot(center);
+    std::vector<Id> changes;
+    registry.GetCollectionItemAddedEvent().Subscribe([&](const auto& item) {
+        changes.push_back(item->GetInstanceId());
+    });
+    const auto first_id = w.AddPlotYields(p, city, 1);
+    const auto second_id = w.AddPlotYields(p, city, 2);
+    const auto& collection = registry.GetCollection(w);
+    check(collection.size() == 2 && changes == std::vector<Id>{1, 2}, "published collection");
+    collection.front().object->GetOnDestroyed().Subscribe([&](const auto&) {
+        check(collection.empty() && !w.GetPlotYields(first_id) && !w.GetPlotYields(second_id),
+              "all indexes detached before notification");
+        changes.push_back(-1);
+        w.AddPlotYields(p, city, 3);
+    });
+    collection.back().object->GetOnDestroyed().Subscribe([&](const auto&) { changes.push_back(-2); });
+    registry.RemoveAllPlotYields(w);
+    check(changes == std::vector<Id>{1, 2, -1, 3, -2} && collection.size() == 1 && w.GetPlotYields(3),
+          "ordered cleanup preserves new entries and serial");
+    registry.RemoveAllPlotYields(w);
+    registry.RemoveAllPlotYields(w);
+    check(collection.empty() && !w.GetPlotYields(3), "clear empty registry");
+}
+
 void test_yield_collections() {
     Fixture f;
     auto& w = f.w;
@@ -1559,6 +1590,7 @@ int main() {
         test_annex_transition();
         test_placement_effects();
         test_yield_objects();
+        test_remove_all_yields();
         test_yield_collections();
         test_plot_domains();
         test_city_hexspace();

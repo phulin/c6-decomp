@@ -187,3 +187,25 @@ definition hashes, loaded modifier names and component resolution for any
 extra object interfaces. The [tests](../tests/gameplay_events.cpp) exercise
 the modifier system with synthetic entities. They do not cover database
 loading or all native event subscriptions.
+
+## Registration and cleanup
+
+`ModifierSystem::Initialize` builds factories from the loaded collection,
+effect and dynamic modifier rows. Each row takes the first matching factory.
+The owner collection needs no collection factory. A missing dependency skips
+the row and a duplicate type keeps its first registration. The requirement
+system reserves space for 500 definition rows of each kind and 10,000 weak
+references of each kind.
+
+`GetModifierDefinitions` enumerates the XP2 hash table in bucket encounter
+order. The pinned library uses 32-bit FNV-1a at `0x20ea2f0`. The insertion
+path at `0x24416d0` puts collisions first within a bucket. Growth at
+`0x2441a40` and reinsertion at `0x2441c20` preserve the previous traversal
+as the next insertion order. The simulator reproduces that order when
+enumerating. Definition IDs must stay fixed after registration.
+
+Bulk plot cleanup detaches the entire old collection before dispatching
+object destruction. A subscriber may add a new effect while an old one is
+being removed. The new entry survives and its ID continues the sequence.
+The [function records](functions/modifier_registration.tsv) link to tests
+for these paths, including collisions, growth and callback order.

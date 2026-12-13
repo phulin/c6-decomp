@@ -464,6 +464,7 @@ private:
     [[nodiscard]] const Map::Plot* Near(const Map::Plot&, Id dq, Id dr) const;
     void Signal(Step, Record*, StartingUnit* = nullptr, Id plot = -1);
     Hash AddPlotYields(const Map::Plot&, WorkerCityID, Id improvement);
+    friend struct PlotYieldBindings;
     plot_yield::Rules* YieldRules() const;
     void ClearFeature(const Map::Plot&, Record*, StartingUnit*);
     void PublishYield(const PlotYieldEffect&);

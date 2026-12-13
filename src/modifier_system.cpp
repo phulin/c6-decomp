@@ -1,4 +1,5 @@
 #include "c6/modifiers.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <bit>
 #include <unordered_set>
@@ -109,6 +110,80 @@ std::shared_ptr<DynamicModifierFactory> ModifierLibrary::GetModifierFactoryByTyp
     return it == factories.end() ? nullptr : it->second;
 }
 
+// Linux XP2 RVA 0x241b900
+bool ModifierLibrary::Register(std::uint32_t type, const std::shared_ptr<DynamicModifierFactory>& factory) {
+    return factory && factories.emplace(type, factory).second;
+}
+
+// Linux XP2 RVA 0x232eca0
+void ModifierLibrary::Initialize(const ModifierRegistry& registry) {
+    const auto owner = initialization::MakeHash("COLLECTION_OWNER");
+    for (const auto& row : registry.rows) {
+        std::shared_ptr<CollectionFactory> collection;
+        if (row.collection != owner) {
+            const auto found = std::ranges::find_if(registry.collections,
+                // Linux XP2 RVA 0x23f91f0
+                [&row](const auto& item) { return item->type == row.collection; });
+            if (found == registry.collections.end()) continue;
+            collection = *found;
+        }
+        const auto effect = std::ranges::find_if(registry.effects,
+            // Linux XP2 RVA 0x23f9210
+            [&row](const auto& item) { return item->type == row.effect; });
+        if (effect == registry.effects.end()) continue;
+        Register(row.type, std::make_shared<DynamicModifierFactory>(registry.resolve, collection, *effect));
+    }
+}
+
+// Linux XP2 RVA 0x2328cf0
+void ModifierSystem::Initialize(const ModifierRegistry& registry) {
+    library_.Initialize(registry);
+    library_.owner_type = initialization::MakeHash("COLLECTION_OWNER");
+}
+
+// Linux XP2 RVA 0x20ea2f0
+std::uint32_t HashSequence(std::string_view key) {
+    std::uint32_t hash = 0x811c9dc5;
+    for (unsigned char byte : key) hash = (hash ^ byte) * 0x1000193;
+    return hash;
+}
+
+// Linux XP2 RVA 0x232f120
+std::vector<Definition> ModifierSystem::GetModifierDefinitions() const {
+    // Replay the MSVC2012 table order only when enumerating. Each new bucket
+    // goes at the end of the list, each collision at the front of its bucket.
+    std::vector<std::vector<Definition>> buckets(8);
+    std::vector<std::size_t> order;
+    const auto insert = [&](const Definition& def) {
+        const auto key = HashSequence(def->GetId()) & (buckets.size() - 1);
+        auto& bucket = buckets[key];
+        if (bucket.empty()) order.push_back(key);
+        bucket.push_back(def);
+    };
+    std::vector<Definition> result;
+    result.reserve(definitions_.size());
+    const auto collect = [&] {
+        result.clear();
+        for (auto key : order) {
+            const auto& bucket = buckets[key];
+            result.insert(result.end(), bucket.rbegin(), bucket.rend());
+        }
+    };
+    std::size_t size = 0;
+    for (const auto& def : definition_insertion_) {
+        insert(def);
+        if (++size <= buckets.size()) continue;
+        collect();
+        const auto count = buckets.size();
+        buckets.clear();
+        buckets.resize(count * (count < 512 ? 8 : 2));
+        order.clear();
+        for (const auto& entry : result) insert(entry);
+    }
+    collect();
+    return result;
+}
+
 // Linux XP2 RVA 0x232efd0
 ModifierSystem::ModifierSystem() = default;
 
@@ -125,7 +200,8 @@ ModifierLibrary& ModifierSystem::GetLibrary() { return library_; }
 void ModifierSystem::AddModifierDefinition(const Definition& definition) {
     const auto factory = library_.GetModifierFactoryByType(definition->GetTypeId());
     if (factory && factory->extend_arguments) factory->extend_arguments(definition);
-    definitions_.emplace(definition->GetId(), definition);
+    if (definitions_.emplace(definition->GetId(), definition).second)
+        definition_insertion_.push_back(definition);
 }
 
 // Linux XP2 RVA 0x232f1e0
@@ -146,7 +222,10 @@ bool ModifierSystem::GetDynamicModifierDetails(std::uint32_t type, std::uint32_t
 }
 
 // Linux XP2 RVA 0x23289b0
-void ModifierSystem::ClearAllModifierDefinitions() { definitions_.clear(); }
+void ModifierSystem::ClearAllModifierDefinitions() {
+    definition_insertion_.clear();
+    definitions_.clear();
+}
 
 // Linux XP2 RVA 0x232f2d0
 AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const std::string& name,

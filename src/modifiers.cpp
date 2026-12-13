@@ -45,23 +45,33 @@ const std::vector<Id>& ModifierObject::GetOwnedModifiers() const { return owned_
 
 // Linux XP2 RVA 0x2335a30
 void ModifierObject::MarkAsAffected(const std::string& name, Id id) {
-    const auto [first, last] = std::ranges::equal_range(
-        affected_, name, {}, &std::pair<std::string, Id>::first);
+    const auto first = std::lower_bound(affected_.begin(), affected_.end(), name,
+        // Linux XP2 RVA 0x23f9580
+        [](const auto& item, const std::string& key) { return item.first < key; });
+    const auto last = std::upper_bound(first, affected_.end(), name,
+        // Linux XP2 RVA 0x23f9660
+        [](const std::string& key, const auto& item) { return key < item.first; });
     if (std::none_of(first, last, [id](const auto& item) { return item.second == id; }))
         affected_.emplace(first, name, id);
 }
 
 // Linux XP2 RVA 0x2335ac0
 void ModifierObject::ClearAffected(Id id) {
-    std::erase_if(affected_, [id](const auto& item) { return item.second == id; });
+    std::erase_if(affected_,
+        // Linux XP2 RVA 0x23f96c0
+        [id](const auto& item) { return item.second == id; });
 }
 
 // Linux XP2 RVA 0x2335c10
 void ModifierObject::GetModifiersAffecting(const std::string& name, std::vector<Id>& out) const {
-    const auto matches = std::ranges::equal_range(
-        affected_, name, {}, &std::pair<std::string, Id>::first);
-    out.reserve(matches.size());
-    for (const auto& item : matches) out.push_back(item.second);
+    const auto first = std::lower_bound(affected_.begin(), affected_.end(), name,
+        // Linux XP2 RVA 0x23f9760
+        [](const auto& item, const std::string& key) { return item.first < key; });
+    const auto last = std::upper_bound(first, affected_.end(), name,
+        // Linux XP2 RVA 0x23f9840
+        [](const std::string& key, const auto& item) { return key < item.first; });
+    out.reserve(last - first);
+    for (auto it = first; it != last; ++it) out.push_back(it->second);
 }
 
 // Linux XP2 RVA 0x2335cd0

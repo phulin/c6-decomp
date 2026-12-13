@@ -247,15 +247,33 @@ struct DynamicModifierFactory {
     std::function<void(const Definition&)> extend_arguments;
 };
 
+// Collection, effect and modifier type hashes in database iteration order.
+struct DynamicModifierType {
+    std::uint32_t collection, effect, type;
+};
+
+struct ModifierRegistry {
+    Resolve resolve{};
+    std::vector<std::shared_ptr<CollectionFactory>> collections{};
+    std::vector<std::shared_ptr<EffectFactory>> effects{};
+    std::vector<DynamicModifierType> rows{};
+};
+
 struct ModifierLibrary {
+    void Initialize(const ModifierRegistry&);
+    bool Register(std::uint32_t type, const std::shared_ptr<DynamicModifierFactory>&);
     std::map<std::uint32_t, std::shared_ptr<DynamicModifierFactory>> factories;
     std::uint32_t owner_type = 0;
     std::shared_ptr<DynamicModifierFactory> GetModifierFactoryByType(std::uint32_t type) const;
 };
 
+std::uint32_t HashSequence(std::string_view key);
+
 class ModifierSystem {
 public:
     ModifierSystem();
+    void Initialize(const ModifierRegistry&);
+    std::vector<Definition> GetModifierDefinitions() const;
     ModifierSystem(const ModifierSystem&) = delete;
     ModifierSystem& operator=(const ModifierSystem&) = delete;
     Id GetNextModifierId() const;
@@ -288,6 +306,7 @@ public:
 private:
     ModifierLibrary library_;
     std::map<std::string, Definition> definitions_;
+    std::vector<Definition> definition_insertion_;
     Id next_ = 1;
     // Instances returned by AttachModifier can outlive this manager.
     std::shared_ptr<int> lifetime_ = std::make_shared<int>();
