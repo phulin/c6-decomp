@@ -12,6 +12,7 @@
 #include "c6/player_cities_stream.hpp"
 #include "c6/player_economy_stream.hpp"
 #include "c6/player_faith_stream.hpp"
+#include "c6/player_governor_stream.hpp"
 #include "c6/player_stats_stream.hpp"
 #include "c6/player_council_stream.hpp"
 #include "c6/player_grants.hpp"
@@ -559,6 +560,18 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
             (player.GetGreatPeoplePoints() && player.GetGreatPeoplePoints() != &stream.points))
             throw std::invalid_argument("Great Person points belong to another player");
     }
+    if (records.governor_stream) {
+        const auto& manager = records.governor_stream->state;
+        const auto* upkeep = player.active_upkeep();
+        const auto* identity = player.GetCulturalIdentity();
+        const auto* cities = records.cities ? &records.cities->overrides.world :
+                             player.roster ? &player.roster->player.world : nullptr;
+        const auto* city_governors = cities ? cities->city_rules.at(player.id).governors : nullptr;
+        if (manager.player.id != player.id || (manager.player.parent && manager.player.parent != &player) ||
+            (identity && identity != &manager.player) || (city_governors && city_governors != &manager) ||
+            (upkeep && upkeep->governors && upkeep->governors != &manager))
+            throw std::invalid_argument("governors or cultural identity differ from player");
+    }
     if (records.stats_stream) {
         const auto& s = records.stats_stream->state;
         if (s.congress.id != player.id || (player.GetStats() && player.GetStats() != &s) ||
@@ -628,6 +641,10 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
         else if (part == PlayerPart::heroes && records.heroes_stream)
             records.heroes_stream->WriteHeroes(out);
         else if (part == PlayerPart::trade && records.trade_stream) records.trade_stream->WriteTrade(out);
+        else if (part == PlayerPart::governors && records.governor_stream)
+            records.governor_stream->WriteGovernors(out);
+        else if (part == PlayerPart::cultural_identity && records.governor_stream)
+            records.governor_stream->WriteIdentity(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -709,6 +726,10 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         else if (part == PlayerPart::heroes && records.heroes_stream)
             records.heroes_stream->ReadHeroes(in);
         else if (part == PlayerPart::trade && records.trade_stream) records.trade_stream->ReadTrade(in);
+        else if (part == PlayerPart::governors && records.governor_stream)
+            records.governor_stream->ReadGovernors(in);
+        else if (part == PlayerPart::cultural_identity && records.governor_stream)
+            records.governor_stream->ReadIdentity(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };

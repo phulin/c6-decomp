@@ -30,6 +30,7 @@ struct NameManager;
 struct PlayerReligionStream;
 struct GreatPeoplePointsStream;
 struct PlayerStatsStream;
+struct PlayerGovernorStream;
 struct CongressStream;
 struct InfluenceStream;
 struct PlayerHeroesStream;
@@ -56,6 +57,7 @@ struct PlayerRecords {
     const PlayerDiplomacyStream* diplomacy_stream = nullptr;
     const research::GameTechs* tech_rules = nullptr;
     const research::stream::CultureCatalog* culture_catalog = nullptr;
+    const PlayerGovernorStream* governor_stream = nullptr;
 };
 
 struct PlayerStream {

@@ -139,16 +139,45 @@ Int Governors::GetSecretSociety() const {
 void Governors::Reset() {
     if (game_effects) game_effects->Clear();
     points = 0;
-    instances.clear();
-    generation = 0;
-    free_slots.clear();
-    for (Hash i = 0; i < capacity; ++i) free_slots.push_back(i);
+    ClearInstances();
     indefinite = 0;
     considered = false;
     target = -1;
     favor = 0;
     maximum = static_cast<Int>(rules.promotions.size());
     sync();
+}
+
+// Linux XP2 RVA 0x2b0d3b0
+void Governors::ClearInstances() {
+    instances.clear();
+    free_slots.clear();
+    for (Hash i = 0; i < capacity; ++i) free_slots.push_back(i);
+    generation = 0;
+}
+
+// Linux XP2 RVA 0x2b0de20
+void Governors::DestroyInstances() {
+    ClearInstances();
+    free_slots.clear();
+    capacity = 0;
+}
+
+// Linux XP2 RVA 0x2b0de80
+void Governors::Reserve(Hash count) {
+    if (count > 0x10000u) throw std::length_error("governor capacity exceeds 16 bits");
+    while (capacity < count) AddBlock();
+}
+
+// Linux XP2 RVA 0x2b0dee0
+Instance* Governors::AddAt(Hash id) {
+    const Hash slot = id & 0xffffu;
+    Reserve(slot + 1);
+    if (auto it = instances.find(slot); it != instances.end()) return &it->second;
+    const auto vacant = std::ranges::find(free_slots, slot);
+    if (vacant == free_slots.end()) throw std::logic_error("missing free governor slot");
+    free_slots.erase(vacant);
+    return &instances.try_emplace(slot, rules).first->second;
 }
 
 // Linux XP2 RVA 0x2b0e190

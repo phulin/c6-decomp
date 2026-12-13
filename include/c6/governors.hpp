@@ -199,6 +199,7 @@ struct Modifier {
 struct Promotion {
     bool base = false;
     std::vector<Int> prerequisites{}, earliest_eras{};
+    Hash hash = 0;
 };
 
 struct Definition {
@@ -243,6 +244,8 @@ struct Instance {
     Hash promotion_count = 0; // Cached during initialization, retained across Uninitialize.
     std::vector<std::size_t> attached{}; // Indices in Rules::modifiers.
     bool established = false, city_state = false, foreign_major = false;
+    // Saved independently of the established-city map and player-wide counter.
+    Int turns_on_site = 0, neutralized_indefinitely = 0;
     Int neutralized = 0, pressure = 0, per_title = 0, ignore_pressure = 0;
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 
@@ -379,6 +382,10 @@ struct Governors {
     [[nodiscard]] bool IsAwareOfSecretSociety(Int type) const;
     [[nodiscard]] Int GetSecretSociety() const;
     Instance* EditAssignedGovernor(const Site&);
+    void ClearInstances();
+    void DestroyInstances();
+    void Reserve(Hash);
+    Instance* AddAt(Hash);
     void AddBlock();
     Instance* Add();
     [[nodiscard]] bool HasGovernor(Int type) const;
