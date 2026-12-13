@@ -204,93 +204,134 @@ Id Registry::GetTimeToComplete(Id index, const ops::Manager& actor) const {
     return handler->GetTimeToComplete(actor);
 }
 
-// Local subset of the operation registrations in game initialization.
-void Registry::RegisterAvailable(const Worlds& worlds) {
+namespace {
+
+// Preserve the slot and replacement lifetime without accepting a request
+// whose gameplay handler or parameter reader is missing.
+struct UnboundOperation final : ops::BaseHandler {
+    using BaseHandler::BaseHandler;
+    bool MakeRequestFromArguments(const Arguments&, ops::Request&) const override { return false; }
+    std::shared_ptr<ops::Parameters> MakeParameters() const override {
+        throw std::logic_error("missing unit operation parameter factory");
+    }
+};
+
+struct RegistrationPass {
+    Registry& registry;
+    const Worlds& worlds;
+    bool retain_unbound;
+
+    void external(Hash hash, bool replacement = false) const {
+        auto handler = worlds.factory ? worlds.factory(hash, replacement) : nullptr;
+        if (handler && handler->GetHash() != hash)
+            throw std::invalid_argument("unit operation factory hash mismatch");
+        if (!handler && retain_unbound) handler = std::make_unique<UnboundOperation>(hash);
+        if (handler) registry.Register(std::move(handler));
+    }
+
+    template<class Handler, class World, class... Args>
+    void bind(World* world, Args... args) const {
+        if (world) Handler::Register(registry, *world, args...);
+        else external(Handler::GetOperationHash());
+    }
+
+    template<class Handler, class World>
+    void replace(World* world) const {
+        if (world) Handler::Register(registry, *world);
+        else external(Handler::GetOperationHash(), true);
+    }
+
+    // Unit operation portion of InitializeComponents. Registration failure
+    // for one definition does not prevent later calls.
+    void run() const;
+};
+
+// Linux XP2 RVA 0x2d77d80
+void RegistrationPass::run() const {
     using namespace religious_units;
-    ops::MoveTo::Register(*this);
-    if (worlds.movement) movement_operations::MoveToUnit::Register(*this, *worlds.movement);
-    movement_operations::RouteTo::Register(*this);
-    if (worlds.movement) movement_operations::SwapUnits::Register(*this, *worlds.movement);
-    movement_operations::Embark::Register(*this);
-    movement_operations::Disembark::Register(*this);
-    if (worlds.ranged) {
-        if (worlds.pillage) worlds.ranged->air_pillage = worlds.pillage;
-        ranged_operations::RangeAttack::Register(*this, *worlds.ranged);
-        ranged_operations::AirAttack::Register(*this, *worlds.ranged);
-    }
-    if (worlds.exploration) movement_operations::AutomateExplore::Register(*this, *worlds.exploration);
-    if (worlds.coastal_raid) coastal_raid::CoastalRaid::Register(*this, *worlds.coastal_raid);
-    if (worlds.deploy) deploy_operations::Deploy::Register(*this, *worlds.deploy);
-    if (worlds.teleport) teleport_operations::ReBase::Register(*this, *worlds.teleport);
-    if (worlds.cities) found_city::FoundCity::Register(*this, *worlds.cities);
-    if (worlds.founding) FoundReligion::Register(*this, *worlds.founding);
-    if (worlds.spread) {
-        RemoveHeresy::Register(*this, *worlds.spread);
-        SpreadReligion::Register(*this, *worlds.spread);
-    }
-    if (worlds.apostles) {
-        apostle_operations::EvangelizeBelief::Register(*this, *worlds.apostles);
-        apostle_operations::LaunchInquisition::Register(*this, *worlds.apostles);
-        apostle_operations::ConvertBarbarians::Register(*this, *worlds.apostles);
-    }
-    if (worlds.archaeology) archaeology::Register(*this, *worlds.archaeology);
-    if (worlds.movement) movement_operations::WaitFor::Register(*this, *worlds.movement);
-    if (worlds.build) {
-        builder::BuildImprovement::Register(*this, *worlds.build);
-        builder::BuildImprovementAdjacent::Register(*this, *worlds.build, worlds.routes);
-    }
-    if (worlds.routes) builder::BuildRoute::Register(*this, *worlds.routes);
-    if (worlds.harvest) harvest::HarvestResource::Register(*this, *worlds.harvest);
-    if (worlds.planting) builder::PlantForest::Register(*this, *worlds.planting);
-    if (worlds.build) builder::RemoveImprovement::Register(*this, *worlds.build);
-    cleanup_orders::Retrain::Register(*this);
-    ops::SkipTurn::Register(*this);
-    rest_repair::Sleep::Register(*this);
-    if (worlds.upgrades) unit_upgrade::Operation::Register(*this, worlds.upgrades);
-    if (worlds.rest) {
-        rest_repair::Fortify::Register(*this, *worlds.rest);
-        rest_repair::RestRepair::Register(*this, *worlds.rest);
-        rest_repair::Heal::Register(*this, *worlds.rest);
-    }
-    if (worlds.pillage) unit_pillage::PillageRoute::Register(*this, *worlds.pillage);
-    if (worlds.harvest) harvest::RemoveFeature::Register(*this, *worlds.harvest);
-    if (worlds.pillage) {
-        unit_pillage::Repair::Register(*this, *worlds.pillage);
-        unit_pillage::RepairRoute::Register(*this, *worlds.pillage);
-    }
-    if (worlds.trade) trade_operations::XP2MakeTradeRoute::Register(*this, *worlds.trade);
-    if (worlds.teleport) {
-        teleport_operations::TeleportTo::Register(*this, *worlds.teleport);
-        teleport_operations::TeleportToCity::Register(*this, *worlds.teleport);
-    }
-    if (worlds.culture) {
-        culture_operations::DesignatePark::Register(*this, worlds.culture->SharedParks());
-    }
-    if (worlds.spies) {
-        spy_operations::xp1::SpyCounterspy::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyDisruptRocketry::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyGainSources::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyGreatWorkHeist::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyListeningPost::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyRecruitPartisans::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpySabotageProduction::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpySiphonFunds::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyStealTechBoost::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyTravelNewCity::Register(*this, *worlds.spies);
-    }
-    if (worlds.cleanup) cleanup_orders::ClearContamination::Register(*this, *worlds.cleanup);
-    if (worlds.rest) rest_repair::Alert::Register(*this, *worlds.rest);
-    if (worlds.religious) religious_actions::ReligiousHeal::Register(*this, *worlds.religious);
-    if (worlds.spies) {
-        spy_operations::xp1::SpyFabricateScandal::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyFomentUnrest::Register(*this, *worlds.spies);
-        spy_operations::xp1::SpyNeutralizeGovernor::Register(*this, *worlds.spies);
-    }
-    if (worlds.coastal_raid) coastal_raid::xp2::CoastalRaid::Register(*this, *worlds.coastal_raid);
-    if (worlds.pillage) unit_pillage::Pillage::Register(*this, *worlds.pillage);
-    if (worlds.spread) xp2::SpreadReligion::Register(*this, *worlds.spread);
-    if (worlds.culture) culture_operations::TourismBomb::Register(*this, *worlds.culture);
-    if (worlds.spies) spy_operations::xp2::SpyBreachDam::Register(*this, *worlds.spies);
+    ops::MoveTo::Register(registry);
+    bind<movement_operations::MoveToUnit>(worlds.movement);
+    movement_operations::RouteTo::Register(registry);
+    bind<movement_operations::SwapUnits>(worlds.movement);
+    movement_operations::Embark::Register(registry);
+    movement_operations::Disembark::Register(registry);
+    if (worlds.ranged && worlds.pillage) worlds.ranged->air_pillage = worlds.pillage;
+    bind<ranged_operations::RangeAttack>(worlds.ranged);
+    bind<ranged_operations::AirAttack>(worlds.ranged);
+    bind<movement_operations::AutomateExplore>(worlds.exploration);
+    external(0x98eca9ea); // WMDStrike
+    bind<coastal_raid::CoastalRaid>(worlds.coastal_raid);
+    bind<deploy_operations::Deploy>(worlds.deploy);
+    bind<teleport_operations::ReBase>(worlds.teleport);
+    bind<found_city::FoundCity>(worlds.cities);
+    bind<FoundReligion>(worlds.founding);
+    bind<RemoveHeresy>(worlds.spread);
+    bind<SpreadReligion>(worlds.spread);
+    bind<apostle_operations::EvangelizeBelief>(worlds.apostles);
+    bind<apostle_operations::LaunchInquisition>(worlds.apostles);
+    bind<apostle_operations::ConvertBarbarians>(worlds.apostles);
+    if (worlds.archaeology) archaeology::Register(registry, *worlds.archaeology);
+    else external(archaeology::ExtractArtifact::GetOperationHash());
+    bind<movement_operations::WaitFor>(worlds.movement);
+    bind<builder::BuildImprovement>(worlds.build);
+    bind<builder::BuildImprovementAdjacent>(worlds.build, worlds.routes);
+    bind<builder::BuildRoute>(worlds.routes);
+    bind<harvest::HarvestResource>(worlds.harvest);
+    bind<builder::PlantForest>(worlds.planting);
+    external(0xd1fde2e6); // Base RemoveFeature
+    bind<builder::RemoveImprovement>(worlds.build);
+    cleanup_orders::Retrain::Register(registry);
+    ops::SkipTurn::Register(registry);
+    rest_repair::Sleep::Register(registry);
+    if (worlds.upgrades) unit_upgrade::Operation::Register(registry, worlds.upgrades);
+    else external(unit_upgrade::Operation::GetOperationHash());
+    bind<rest_repair::Fortify>(worlds.rest);
+    bind<rest_repair::RestRepair>(worlds.rest);
+    bind<rest_repair::Heal>(worlds.rest);
+    external(0x4885d724); // Base Pillage
+    bind<unit_pillage::PillageRoute>(worlds.pillage);
+    replace<harvest::RemoveFeature>(worlds.harvest);
+    bind<unit_pillage::Repair>(worlds.pillage);
+    bind<unit_pillage::RepairRoute>(worlds.pillage);
+    bind<trade_operations::XP2MakeTradeRoute>(worlds.trade);
+    bind<teleport_operations::TeleportTo>(worlds.teleport);
+    bind<teleport_operations::TeleportToCity>(worlds.teleport);
+    bind<culture_operations::DesignatePark>(worlds.culture ? &worlds.culture->SharedParks() : nullptr);
+    bind<spy_operations::xp1::SpyCounterspy>(worlds.spies);
+    bind<spy_operations::xp1::SpyDisruptRocketry>(worlds.spies);
+    bind<spy_operations::xp1::SpyGainSources>(worlds.spies);
+    bind<spy_operations::xp1::SpyGreatWorkHeist>(worlds.spies);
+    bind<spy_operations::xp1::SpyListeningPost>(worlds.spies);
+    bind<spy_operations::xp1::SpyRecruitPartisans>(worlds.spies);
+    bind<spy_operations::xp1::SpySabotageProduction>(worlds.spies);
+    bind<spy_operations::xp1::SpySiphonFunds>(worlds.spies);
+    bind<spy_operations::xp1::SpyStealTechBoost>(worlds.spies);
+    bind<spy_operations::xp1::SpyTravelNewCity>(worlds.spies);
+    bind<cleanup_orders::ClearContamination>(worlds.cleanup);
+    bind<rest_repair::Alert>(worlds.rest);
+    bind<religious_actions::ReligiousHeal>(worlds.religious);
+    external(0xa590ba46); // ExecuteScript
+    bind<spy_operations::xp1::SpyFabricateScandal>(worlds.spies);
+    bind<spy_operations::xp1::SpyFomentUnrest>(worlds.spies);
+    bind<spy_operations::xp1::SpyNeutralizeGovernor>(worlds.spies);
+    replace<coastal_raid::xp2::CoastalRaid>(worlds.coastal_raid);
+    replace<unit_pillage::Pillage>(worlds.pillage);
+    replace<xp2::SpreadReligion>(worlds.spread);
+    bind<culture_operations::TourismBomb>(worlds.culture);
+    bind<spy_operations::xp2::SpyBreachDam>(worlds.spies);
+    external(0xa92585ad); // XP3 CauseDisaster
+    external(0x6e290af6); // XP3 SacrificeUnit
+    external(0x8c676517); // SpyZombify
+}
+
+} // namespace
+
+void Registry::RegisterXP2(const Worlds& worlds) {
+    RegistrationPass{*this, worlds, true}.run();
+}
+
+void Registry::RegisterAvailable(const Worlds& worlds) {
+    RegistrationPass{*this, worlds, false}.run();
 }
 
 void Registry::Bind(ops::Context& context) const {

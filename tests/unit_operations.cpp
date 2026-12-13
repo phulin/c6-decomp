@@ -94,6 +94,40 @@ void registration() {
     check(registry.SlotCount() == 3 && !registry.GetHandler(2), "empty slots after teardown");
 }
 
+void xp2_registration() {
+    constexpr Hash remove = 0xd1fde2e6, pillage = 0x4885d724, script = 0xa590ba46;
+    const Definitions rows({{pillage}, {remove}, {script}, {custom}});
+    std::vector<int> deaths;
+    Registry registry(rows);
+    registry.Initialize();
+    registry.RegisterAvailable();
+    check(!registry.GetHandler(0) && !registry.GetHandler(1) && !registry.GetHandler(2),
+          "standalone registration omits handlers without worlds");
+    Worlds worlds{};
+    worlds.factory = [&](Hash hash, bool replacement) -> std::unique_ptr<BaseHandler> {
+        if (hash == remove) return std::make_unique<Tracked>(hash, deaths, replacement ? 3 : 1);
+        if (hash == pillage && !replacement) return std::make_unique<Tracked>(hash, deaths, 2);
+        return nullptr;
+    };
+    registry.RegisterXP2(worlds);
+    check(deaths == std::vector{1, 2} && dynamic_cast<Tracked&>(*registry.GetHandler(1)).marker == 3 &&
+          registry.GetHandlerHash(0) == pillage && registry.GetHandlerHash(2) == script &&
+          !registry.GetHandler(3), "both base handlers released, absent definitions stay empty");
+    Request out{};
+    check(!registry.MakeRequest(pillage, {}, out) && out.runtime_id == 0 &&
+          !registry.MakeRequest(script, {}, out) && out.runtime_id == 2,
+          "unbound handler retains definition ID and rejects requests");
+    bool rejected = false;
+    try { (void)registry.MakeParameters(0); } catch (const std::logic_error&) { rejected = true; }
+    check(rejected, "unavailable operation has no parameter reader");
+    registry.Uninitialize();
+    check(deaths == std::vector{1, 2, 3}, "ordered replacement destruction");
+    worlds.factory = [](Hash, bool) { return std::make_unique<BaseHandler>(custom); };
+    rejected = false;
+    try { registry.RegisterXP2(worlds); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && !registry.GetHandlerFromHash(custom), "mismatched external handler rejected");
+}
+
 struct Veto : BaseHandler {
     Veto() : BaseHandler(custom) {}
     bool MakeRequestFromArguments(const Arguments&, Request& out) const override {
@@ -546,6 +580,7 @@ int main() {
     try {
         definitions();
         registration();
+        xp2_registration();
         requests();
         streams();
         queue();

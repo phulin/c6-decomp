@@ -101,15 +101,69 @@ registries through `city_commands` and `commands`, and the operation
 registries through `city_operations` and `operations`. The
 `register_xp2_commands` hook runs before the local registrations.
 `InitializeComponents` installs the eight city command slots, the base
-and XP2 city Build handlers, the available [unit operations](unit_operations.md)
-and finally the XP2 Upgrade command. Replacement preserves the slot.
+and XP2 city Build handlers, all 70 [unit operation](unit_operations.md)
+registrations and finally the XP2 Upgrade command. Replacement preserves the slot.
 The unit command manager must already have run its own `Initialize`.
 
 Supply `operation_worlds` for world-dependent handlers and bind actor
 contexts after registration. The synthetic registration check observes
 the first three registries from the last command factory. Missing operation
-definitions leave empty slots. City commands without an implementation
-retain their IDs and reject execution.
+definitions reject registration. Missing gameplay handlers can come from
+`operation_worlds->factory`. Remaining unbound operations and city commands
+retain their IDs and reject requests.
+
+## Calendar and turn limits
+
+`Configuration` defaults to the Standard calendar and speed. Supply
+`month_count`, `season_count`, `game_speeds`, `eras` and `start_eras` from
+the loaded definitions in collection order. Each speed has a type hash and
+ordered increments containing turns and months per turn. Keep the rows
+dense. The live queries in `c6/calendar.hpp` take the configuration by
+reference. The command line keeps the checked Standard conversions.
+
+`GetStartTurn` converts the configured starting year at month zero. An
+explicit year takes priority over the year of the matching start-era hash.
+The calendar origin is separate. Standard and calendar zero always start at
+−4000. The other calendars resolve an era index to a hash and use the first
+matching start-era row, defaulting to −4000. The optional `turn_from_date`
+hook replaces the conversion. A nonempty `speed_turns` list overrides
+the turn-limit increments for callers that supply those counts separately.
+
+The conversion functions use signed 32-bit wrapping arithmetic. Positive
+turns count from 1. Zero and negative turns pass through without subtraction.
+The month and season definition counts each have a lower bound of one.
+Division truncates toward zero, including when converting a negative month
+to a year. In the table, `t` is elapsed turns, `y` is years since the
+origin after clamping the input year to the origin, `m` and `s` are the
+two counts and `r` is the signed remainder of the input month divided by
+`m`. Add the origin in months to the forward result and one to the inverse.
+
+| Calendar | Elapsed months | Elapsed turns from a date |
+|---|---|---|
+| Zero, Standard or Standard From Start Era | Accumulate the speed increments through `t` | Locate `y * m` in those increments |
+| Years | `t * m` | `y` |
+| Bi-Yearly | `2 * t * m` | `y + r / (m / 2)` for `m >= 2`, otherwise `y` |
+| Months | `t` | `y * m` |
+| Seasons | `(t * m) / s` | `(r / s) * y` |
+| Other | 0 | 0 |
+
+The speed index accepts in-range indices and resolves hashes above 2047.
+A failed conversion selects index zero for dates. Both directions extend
+the last increment beyond its end. For the inverse, a divisor below one
+becomes one after computing the unadjusted segment length. A missing speed
+definition yields turn 1. A speed with no increments uses elapsed years.
+The forward query throws if XP2 would dereference a missing speed or a
+missing final increment. The turn limit looks up the configured speed
+directly and falls back to 500 when the row is missing or the sum of
+turn counts is nonpositive.
+
+The pinned XP2 queries at `0x2964bf0`, `0x2964670` and `0x2964df0`
+supply the arithmetic. In particular, the bi-yearly and season formulas
+are asymmetric. The Linux culture notification research in
+`c6-re/docs/linux-culture-auto-notifications.md` identifies the month-zero
+initializer path. Replaying the archived `b5302ef` Standard fixture through
+`check_rules` matched 1,006 month/year pairs and 25,044 dates. The other
+branches use synthetic tests. No engine ran for this comparison.
 
 ## Team setup
 
@@ -120,11 +174,8 @@ any unrecognized level in the minor list.
 
 Configuration uses slot ID order. Supply definition hashes and collection
 indices, complete lookup tables for the referenced types, and ordered era and
-agenda rows. The default date conversion uses Standard speed and calendar
-with an Ancient start. Supply `turn_from_date` for other rules. The initial
-era needs a valid era row for agenda selection. An invalid reference there
-raises an exception. Supply speed turn increments separately to calculate the
-turn limit. An empty speed table falls back to 500 for speed-based limits.
+agenda rows. The initial era needs a valid era row for agenda selection.
+An invalid reference there raises an exception.
 
 * A context seed uses Random initialization, clearing calls, resets and locks.
   Game initialization locks gameplay RNG while creating managers, setting
@@ -170,7 +221,20 @@ and processor. The manager looks up IDs 0 through 64 directly. For the
 pointer slot. An eliminated player still has a slot. Its current life
 flag belongs to the processor, while the initializer owns its historical
 flag. Team and control queries read the current configuration. An absent
-team is -1. Configuration indices of 64 and above use one fallback slot.
+team is -1. Configuration reads at indices of 64 and above use one fallback slot.
+
+`SetPlayerStartPositionConfig` accepts IDs 0 through 64. It writes the
+configuration, updates starting values for an allocated player and then
+reports the change even when the player was absent. The scratch write
+reaches the fallback through the inline vector on the new-game path.
+`EditPlayerConfiguration` at `0x29fbd20` indexes directly. The vector
+starts at configuration offset `0x90`, with inline data at another `0x28`
+and a stride of `0x20`. Initialization resizes to 64 at `0x28e455e`.
+The capacity comparison at `0x28e62ce` keeps the data inline on equality.
+Index 64 therefore addresses `0x8b8`, where `0x28e45a0` initializes the
+fallback. The model uses an explicit alias here. It throws for direct edits
+above 64, where native indexing is unchecked. The position setter filters
+such IDs before any edit.
 
 ID 64 has its own player and turn fields outside the scheduler. The
 initialization parameters at `0x263d8b0` default the handicap to -1.
@@ -218,7 +282,7 @@ during callbacks.
 
 The host supplies the ordinary and AI component factory passes together.
 Some player instance internals, non-default initialization parameters and
-individual XP2 command registrations are missing. World Builder file contents,
+individual command and operation bodies are missing. World Builder file contents,
 Lua execution, engine path lookup, non-gameplay logging, telemetry and engine
 test harness work are outside this component.
 

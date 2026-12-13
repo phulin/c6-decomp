@@ -79,6 +79,14 @@ bool Slot::IsMajor() const noexcept {
     return level == major;
 }
 
+// XP2 indexes the inline vector directly. The address for index 64
+// coincides with the separately initialized configuration fallback.
+// Linux XP2 RVA 0x29fbd20
+Slot& Configuration::EditPlayerConfiguration(Hash index) {
+    if (index == slots.size()) return fallback;
+    return slots.at(index);
+}
+
 // Linux XP2 RVA 0x28e5420
 void Configuration::UpdatePlayerLists() {
     participants.clear();
@@ -151,7 +159,7 @@ Id Configuration::GetStartYear() const {
 Id Configuration::GetStartTurn() const {
     const Id year = GetStartYear();
     if (turn_from_date) return turn_from_date(calendar, year, 0, speed, start_era);
-    return c6::GetTurnFromDate(year, 0);
+    return c6::GetTurnFromDate(*this, year, 0);
 }
 
 // Linux XP2 RVA 0x2661420
@@ -159,7 +167,11 @@ Id Configuration::CalculateMaxTurn() const noexcept {
     if (turn_limit == none || turn_limit == 0x809925de) return 0;
     if (turn_limit == 0x026a0850) return max_turns > 0 ? max_turns : 500;
     std::uint32_t total = 0;
-    for (const auto& turns : speed_turns) total += turns.value_or(0);
+    if (!speed_turns.empty()) {
+        for (const auto& turns : speed_turns) total += turns.value_or(0);
+    } else if (const Id index = find_index(game_speeds, speed); index != -1) {
+        for (const auto& row : game_speeds[index].increments) total += row.turns;
+    }
     return static_cast<Id>(total) > 0 ? static_cast<Id>(total) : 500;
 }
 
@@ -265,7 +277,6 @@ void Initializer::InitializeBaseComponents() {
     }
 }
 
-// Partial. Unavailable unit handlers and unbound gameplay worlds are skipped.
 // Linux XP2 RVA 0x2d77d80
 void Initializer::InitializeComponents() {
     InitializeBaseComponents();
@@ -276,8 +287,8 @@ void Initializer::InitializeComponents() {
         CityBuildOperation::RegisterXP2(*city_operations);
     }
     if (operations) {
-        if (operation_worlds) operations->RegisterAvailable(*operation_worlds);
-        else operations->RegisterAvailable();
+        if (operation_worlds) operations->RegisterXP2(*operation_worlds);
+        else operations->RegisterXP2();
     }
     if (commands) commands->RegisterXP2Upgrade();
 }
@@ -667,13 +678,12 @@ void Initializer::SetPlotStartPositionState(Id plot, bool starting) {
     effects.Run(Step::plot_start_state, plot, starting);
 }
 
-// Partial. Scratch player 64 is outside the scheduler roster.
 // Linux XP2 RVA 0x2d0f1d0
 void Initializer::SetPlayerStartPositionConfig(Id id, Id plot) {
-    if (id < 0 || id >= 64) return;
+    if (id < 0 || id > scratch_id) return;
     const auto position = map && map->IsPlot(plot) ? map->GetPlotXY(plot) : invalid;
-    config.slots[id].position = position;
-    if (processor.players[id].valid) SetLocation(id, position);
+    config.EditPlayerConfiguration(id).position = position;
+    if (GetPlayer(id)) SetLocation(id, position);
     effects.Run(Step::position_configuration, id);
 }
 
@@ -707,7 +717,8 @@ void Initializer::SetStartPosition(Id plot, StartPosInfo info) {
 
 // Linux XP2 RVA 0x2b2c810
 void Initializer::SetLocation(Id id, PlotCoord location) {
-    const auto configured = config.slots.at(id).position;
+    auto& player = id == scratch_id ? scratch_player : players.at(id);
+    const auto configured = config.GetPlayerConfiguration(id).position;
     if (configured != location) {
         if (!map) throw std::logic_error("setting a start position requires a map");
         if (location.IsValid()) {
@@ -716,7 +727,7 @@ void Initializer::SetLocation(Id id, PlotCoord location) {
             ClearStartPosition(map->GetPlotIndex(configured));
         }
     }
-    players[id].location = location;
+    player.EditStartingValues().location = location;
 }
 
 // Linux XP2 RVA 0x29f62d0

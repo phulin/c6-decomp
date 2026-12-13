@@ -69,14 +69,28 @@ struct RandomAgenda {
     Id visibility;
 };
 
+struct GameSpeedTurn {
+    Id turns, months;
+};
+
+struct GameSpeed {
+    Hash type;
+    std::vector<GameSpeedTurn> increments;
+};
+
+GameSpeed StandardSpeed();
+
 struct Configuration {
     Hash start_era = none;
     std::optional<Id> start_year;
-    Hash calendar = none, speed = none;
-    // No override selects the existing Standard / Ancient date conversion.
+    Hash calendar = 0x32ea8797, speed = 0x138c84f1;
+    Id month_count = 12, season_count = 4;
+    std::vector<GameSpeed> game_speeds{StandardSpeed()};
+    // Optional host override of the live calendar conversion.
     std::function<Id(Hash calendar, Id year, Id month, Hash speed, Hash era)> turn_from_date;
     Hash turn_limit = none;
     Id max_turns = 0;
+    // Optional pre-resolved turn limit input for hosts without full speed rows.
     std::vector<std::optional<Id>> speed_turns;
     Hash handicap = none;
     std::vector<StartEra> start_eras;
@@ -95,6 +109,7 @@ struct Configuration {
 
     Slot fallback{}; // Shared configuration for indices outside the 64 ordinary slots.
     [[nodiscard]] const Slot& GetPlayerConfiguration(Hash index) const noexcept;
+    [[nodiscard]] Slot& EditPlayerConfiguration(Hash index);
     void UpdatePlayerLists();
     [[nodiscard]] Id GetFirstAvailablePlayer() const noexcept;
     [[nodiscard]] Id GetFirstNotInUsePlayer() const noexcept;

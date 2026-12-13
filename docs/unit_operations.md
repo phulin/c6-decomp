@@ -14,7 +14,7 @@ its queue and retains shared parameter objects across request copies.
    does nothing. Resize appends null slots and preserves existing entries.
    Use `Uninitialize` for ordered destruction followed by clearing both tables.
 3. Set `Initializer::operations` and `Initializer::operation_worlds` before
-   component registration or call `RegisterAvailable` directly with the
+   component registration. `RegisterXP2` also runs this pass directly with
    borrowed gameplay worlds. Move To,
    [Embark and Disembark](movement_operations.md), Skip Turn and Sleep need
    no additional worlds. Route To and Retrain also register and reject admission.
@@ -33,11 +33,9 @@ its queue and retains shared parameter objects across request copies.
    [Deploy](deploy_operations.md), [Re-Base and teleport](teleport_operations.md),
    [Make Trade Route](trade_operations.md), [parks and concerts](culture_operations.md),
    [spy operations](spy_operations.md) and [Religious Heal](religious_actions.md).
-   The helper installs the available final implementations in the relative
-   order of the initializer, including the base and XP2 Spread Religion
-   registrations. XP2 installs Breach Dam after Tourism Bomb when the spy
-   world is bound. It omits unimplemented handlers and earlier versions
-   of Remove Feature and Pillage. Use `Register` for individual handlers.
+   Supply `Worlds::factory` for handlers without a bound implementation.
+   Use `RegisterAvailable` on standalone registries to omit unresolved
+   handlers, or `Register` for individual handlers.
 4. Call `Bind` on each actor's `skip_turn::Context` after registration.
    The context borrows the registry and a view for older handler helpers.
    Keep registrations and referenced worlds stable through use. Rebind after
@@ -55,6 +53,28 @@ its queue and retains shared parameter objects across request copies.
    `UnitOperation::Execute` with player validity and live unit lookup.
    Transport, scheduling, scripts, pending diplomacy and blocking updates
    remain host responsibilities.
+
+## XP2 registration order
+
+The 70 calls between `0x2d77db8` and `0x2d77f11` cover 66 hashes.
+The later Remove Feature, Coastal Raid, Pillage and Spread Religion
+registrations replace earlier handlers in that order. A factory receives
+the hash and a flag for these four replacement calls. It runs before
+definition lookup, while the old handler is still owned by the registry.
+A mismatched hash is an error. Registration failure for a missing definition
+leaves subsequent registrations in place.
+
+The factory supplies unbound worlds and seven calls without local gameplay
+implementations. These include the earlier Remove Feature and Pillage
+handlers, WMD Strike, Execute Script, Cause Disaster, Sacrifice Unit and
+Spy Zombify. A null factory result during XP2 startup installs a handler
+that retains the ID, rejects requests and throws on parameter creation.
+Supply the real handler before replaying streams that require it.
+
+The call count agrees with `c6-re/docs/linux-operation-registry.md`.
+Synthetic tests in `tests/initialization.cpp` and `tests/unit_operations.cpp`
+check the registration sequence, four replacements, teardown and missing
+definitions. The tests use synthetic definition order and factory results.
 
 ## Behavior
 

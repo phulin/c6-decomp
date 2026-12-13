@@ -131,6 +131,9 @@ struct Worlds {
     cleanup_orders::World* cleanup = nullptr;
     const deploy_operations::World* deploy = nullptr;
     const movement_operations::Exploration* exploration = nullptr;
+    // Called for unavailable handlers in registration order. The flag marks
+    // the second registration of the same hash in the XP2 startup pass.
+    std::function<std::unique_ptr<ops::BaseHandler>(Hash, bool replacement)> factory{};
 };
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager
@@ -157,6 +160,9 @@ public:
 
     // Local integration. Bind after the final registration and keep the
     // registry and handler set stable while contexts borrow them.
+    // XP2 startup retains IDs for unbound operations. The standalone helper
+    // only installs handlers with a world or a supplied implementation.
+    void RegisterXP2(const Worlds& = {});
     void RegisterAvailable(const Worlds& = {});
     void Bind(ops::Context&) const;
     [[nodiscard]] std::size_t SlotCount() const { return handlers.size(); }

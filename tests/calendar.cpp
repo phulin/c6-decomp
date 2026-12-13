@@ -28,6 +28,17 @@ void expect_invalid(Callable call, std::string_view message) {
     throw std::runtime_error(std::string(message));
 }
 
+void test_calendar_types() {
+    using namespace c6;
+    constexpr initialization::Era eras[]{{0xa000, 0}, {0xb000, 1}};
+    expect(EraHash(eras, 1) == 0xb000 && EraHash(eras, 0x7ff) == initialization::none &&
+           EraHash(eras, 0x800) == 0x800, "era index, missing index and raw hash");
+    const initialization::GameSpeed speeds[]{{0x7ff, {}}, {0x800, {}}};
+    expect(GameSpeedIndex(speeds, 0) == 0 && GameSpeedIndex(speeds, 1) == 1 &&
+           GameSpeedIndex(speeds, 0x7ff) == -1 && GameSpeedIndex(speeds, 0x800) == 1 &&
+           GameSpeedIndex(speeds, 0x801) == -1, "speed index and hash lookup");
+}
+
 void test_start_year() {
     using c6::GetStartYear;
     constexpr c6::initialization::StartEra eras[]{{4, -3200}, {7, 1320}, {7, 1710}};
@@ -37,6 +48,104 @@ void test_start_year() {
            "first matching era in definition order");
     expect(GetStartYear(1, 5, eras) == -4000 && GetStartYear(1, 4, {}) == -4000,
            "missing era fallback");
+}
+
+void test_live_calendar() {
+    using namespace c6;
+    initialization::Configuration config;
+    config.month_count = 10;
+    config.season_count = 3;
+    config.eras = {{0x4000, 0}};
+    config.start_eras = {{0x4000, -3}};
+    config.start_era = 0;
+    config.game_speeds = {{0x5000, {{1, 50}}}, {0x6000, {{2, 13}, {3, 4}}}};
+    config.speed = 0x6000;
+    config.calendar = 0x9e758cfc;
+    expect(GetTurnMonthForGame(-1, config) == -43 && GetTurnMonthForGame(0, config) == -30 &&
+           GetTurnMonthForGame(3, config) == -4 && GetTurnMonthForGame(4, config) == 0 &&
+           GetTurnMonthForGame(9, config) == 20, "era schedule, segment boundary and extrapolation");
+    expect(GetTurnYearForGame(3, config) == 0 && GetTurnYearForGame(-1, config) == -4,
+           "negative month division truncates toward zero");
+    config.speed = 0xdead;
+    expect(GetTurnMonthForGame(2, config) == 20, "missing speed uses first definition");
+    config.speed = 1;
+    for (const auto calendar : {0u, 0x32ea8797u}) {
+        config.calendar = calendar;
+        expect(GetTurnMonthForGame(2, config) == -39987, "fixed origin with speed index");
+    }
+    config.game_speeds.clear();
+    config.calendar = 0xdc276bed;
+    expect(GetTurnMonthForGame(3, config) == -10, "years");
+    config.calendar = 0xfc6001f0;
+    expect(GetTurnMonthForGame(3, config) == 10, "two years per elapsed turn");
+    config.calendar = 0x0b2a46b2;
+    expect(GetTurnMonthForGame(3, config) == -28 && GetTurnYearForGame(3, config) == -2, "months");
+    config.calendar = 0xa4d8e9ac;
+    expect(GetTurnMonthForGame(-2, config) == -36 && GetTurnMonthForGame(4, config) == -20,
+           "season division after multiplication");
+    config.season_count = 0;
+    config.month_count = -2;
+    expect(GetTurnYearForGame(3, config) == -1, "nonpositive counts use one");
+    config.calendar = 0xdead;
+    expect(GetTurnMonthForGame(50, config) == -3, "unknown calendar keeps start");
+    config.calendar = 0;
+    expect_invalid([&] { GetTurnMonthForGame(1, config); }, "missing speed dereference");
+    config.game_speeds = {{0x5000, {}}};
+    expect(GetTurnMonthForGame(1, config) == -4000, "no tail required at origin");
+    expect_invalid([&] { GetTurnMonthForGame(2, config); }, "empty schedule extrapolation");
+    config.calendar = 0xa4d8e9ac;
+    config.month_count = 2;
+    config.season_count = 3;
+    expect(GetTurnMonthForGame(INT32_MAX, config) == -7, "product wraps before season division");
+}
+
+void test_live_inverse() {
+    using namespace c6;
+    initialization::Configuration config;
+    config.month_count = 10;
+    config.season_count = 3;
+    config.start_era = 0x4000;
+    config.start_eras = {{0x4000, -3}};
+    config.calendar = 0x9e758cfc;
+    config.game_speeds = {{0x5000, {{2, 15}, {4, 5}}}, {0x6000, {{3, 10}}}};
+    config.speed = 0x5000;
+    expect(GetTurnFromDate(config, -10, 1) == 1 && GetTurnFromDate(config, -1, 20) == 2 &&
+           GetTurnFromDate(config, 0, -2) == 3 && GetTurnFromDate(config, 1, 8) == 5 &&
+           GetTurnFromDate(config, 2, 5) == 7 && GetTurnFromDate(config, 3, 3) == 9,
+           "clamp, signed division, segment boundaries and tail");
+    config.speed = 1;
+    expect(GetTurnFromDate(config, 0, 9) == 4, "indexed speed");
+    config.speed = 0x7777;
+    expect(GetTurnFromDate(config, 0, 9) == 3, "missing speed uses first row");
+    config.game_speeds.front().increments = {{3, 0}};
+    expect(GetTurnFromDate(config, -2, 9) == 14, "nonpositive tail divisor clamps to one");
+    config.game_speeds.front().increments = {{-10, -2}};
+    expect(GetTurnFromDate(config, -2, 9) == 11, "clamp divisor after computing segment length");
+    config.game_speeds.front().increments.clear();
+    expect(GetTurnFromDate(config, -1, 9) == 3, "empty schedule counts elapsed years");
+    config.game_speeds.clear();
+    expect(GetTurnFromDate(config, -1, 9) == 1, "missing speed definition");
+    config.calendar = 0xdc276bed;
+    expect(GetTurnFromDate(config, 0, 17) == 4 && GetTurnFromDate(config, -4, 9) == 1,
+           "year offset clamps before adding one");
+    config.calendar = 0xfc6001f0;
+    expect(GetTurnFromDate(config, 0, 14) == 4 && GetTurnFromDate(config, 0, 15) == 5 &&
+           GetTurnFromDate(config, -9, -16) == 0, "signed month remainder in bi-yearly inverse");
+    config.month_count = 5;
+    expect(GetTurnFromDate(config, 0, 4) == 6, "odd count uses integer half");
+    config.month_count = 0;
+    expect(GetTurnFromDate(config, 0, 4) == 4, "skip zero half divisor");
+    config.month_count = 10;
+    config.calendar = 0xa4d8e9ac;
+    expect(GetTurnFromDate(config, 0, 0) == 1 && GetTurnFromDate(config, 0, 18) == 7 &&
+           GetTurnFromDate(config, 0, -18) == -5, "season quotient multiplies elapsed years");
+    config.season_count = -1;
+    expect(GetTurnFromDate(config, 0, 18) == 25, "empty season collection");
+    config.calendar = 0x0b2a46b2;
+    expect(GetTurnFromDate(config, 0, 17) == 31 && GetTurnFromDate(config, INT32_MAX, 0) == 21,
+           "month calendar ignores remainder and wraps year offset");
+    config.calendar = 0xdead;
+    expect(GetTurnFromDate(config, 0, 0) == 1, "unknown calendar");
 }
 
 void test_calendar_schedule() {
@@ -167,7 +276,10 @@ void test_new_turn_predicate() {
 
 int main() {
     try {
+        test_calendar_types();
         test_start_year();
+        test_live_calendar();
+        test_live_inverse();
         test_calendar_schedule();
         test_calendar_range();
         test_calendar_command();

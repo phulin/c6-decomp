@@ -88,9 +88,9 @@ rva	implementation	test	status	limits
 0x28cf960	c6::combat::GenerateMeleeDamage	tests/combat.cpp check_melee_damage	partial	Non-air melee damage fields only. No proposals, capture or experience.
 0x28e12c0	c6::Hexspace::Direction::TurnRight	tests/geometry.cpp turns	implemented	-
 0x28e12e0	c6::Hexspace::Direction::TurnLeft	tests/geometry.cpp turns	implemented	-
-0x2964670	c6::GetTurnYearForGame	tests/calendar.cpp test_calendar_schedule, test_calendar_range	partial	Standard calendar and speed, Ancient start. Rejects arithmetic outside signed 32-bit range.
-0x2964bf0	c6::GetTurnMonthForGame	tests/calendar.cpp test_calendar_schedule, test_calendar_range	partial	Standard calendar and speed, Ancient start. Rejects arithmetic outside signed 32-bit range.
-0x2964df0	c6::GetTurnFromDate	tests/calendar.cpp test_calendar_schedule, test_calendar_range	partial	Standard calendar and speed, Ancient start. Rejects arithmetic outside signed 32-bit range.
+0x2964670	c6::GetTurnYearForGame	tests/calendar.cpp test_calendar_schedule, test_calendar_range, test_live_calendar	implemented	Signed month quotient. Standard CLI rejects out-of-range months.
+0x2964bf0	c6::GetTurnMonthForGame	tests/calendar.cpp test_calendar_schedule, test_calendar_range, test_live_calendar	implemented	Dense supplied speed rows. Throws on missing speed or missing required tail.
+0x2964df0	c6::GetTurnFromDate	tests/calendar.cpp test_calendar_schedule, test_calendar_range, test_live_inverse	implemented	Dense supplied speed rows. Standard CLI rejects out-of-range month offsets.
 0x2a41fc0	c6::combat::HealingWorld::GetPurchasedByCity	tests/healing.cpp city_healing	implemented	-
 0x2a447f0	c6::Map::IterateNeighbors(int32_t, int32_t, uint32_t, Visitor)	tests/geometry.cpp traversal, traversal_overloads	implemented	Native UINT32_MAX counter repeats indefinitely. Tests interrupt its initial visits.
 0x2a44850	c6::Hexspace::EnumerateNeighborhood	tests/geometry.cpp enumeration	implemented	Native UINT32_MAX counter repeats indefinitely. Tests interrupt its initial visits.

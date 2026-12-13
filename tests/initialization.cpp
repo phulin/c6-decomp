@@ -5,6 +5,7 @@
 #include "c6/visibility.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/research_init.hpp"
+#include "c6/unit_operations.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -139,6 +140,33 @@ void test_calendar() {
     expect(c.CalculateMaxTurn() == 32, "speed increments");
     c.speed_turns = {std::numeric_limits<Id>::max(), 1};
     expect(c.CalculateMaxTurn() == 500, "signed wrapped total");
+}
+
+void test_calendar_initialization() {
+    Fixture f;
+    auto& c = f.config;
+    c.start_era = classical;
+    c.start_year = -990;
+    c.calendar = 0x9e758cfc;
+    c.speed = 0x6000;
+    c.game_speeds = {{0x5000, {{80, 20}}}, {0x6000, {{3, 20}, {37, 10}}}};
+    c.month_count = 10;
+    c.turn_limit = 0xdef9f0af;
+    f.game.InitializeGameInstance();
+    expect(f.turn.turn == 8 && f.game.max_turns == 40 && f.game.GetGameEndTurn() == 41,
+           "one speed definition supplies initial date and turn limit");
+    c.game_speeds[1].increments[1] = {47, 5};
+    expect(c.GetStartTurn() == 12 && c.CalculateMaxTurn() == 50 && f.turn.turn == 8,
+           "queries use live increments, processor retains initialized turn");
+    c.speed = 0xdead;
+    expect(c.GetStartTurn() == 6 && c.CalculateMaxTurn() == 500,
+           "invalid speed falls back to index zero only for dates");
+    c.speed = 1;
+    c.start_year.reset();
+    expect(c.GetStartTurn() == 1 && c.CalculateMaxTurn() == 50, "start-era origin and speed index");
+    c.calendar = 0x32ea8797;
+    expect(c.GetStartTurn() == 5992, "Standard calendar uses fixed origin with later era");
+    expect(f.gameplay.calls == 0 && f.map_random.calls == 0, "calendar consumes neither random stream");
 }
 
 void test_post_initialize() {
@@ -445,6 +473,57 @@ void test_component_startup() {
     expect(events[88] == "end BoostManager" && events.back() == "end UnitManager", "reverse game cleanup");
     game.rules.Uninitialize();
     expect(events[122] == "end APPEAL" && events.back() == "end YIELDS", "forward rules cleanup");
+}
+
+void test_operation_registration() {
+    Fixture f;
+    f.components = 1;
+    using namespace unit_operations;
+    // These seven operations have no world dependency.
+    const std::set<Hash> builtins{skip_turn::move_to_hash, 0x411ac6df, 0x1124b3d3, 0x324e52e7,
+                                  0x41df0e9f, skip_turn::skip_hash, 0xfd89387a};
+    std::vector<Definition> definitions;
+    for (auto hash : builtins) definitions.push_back({hash});
+    for (Hash hash : {0x4885d724u, 0xd1fde2e6u, 0x5eea3a1au, 0xcfb9b561u, 0x8c676517u})
+        definitions.push_back({hash});
+    const Definitions rows(std::move(definitions));
+    Registry registry(rows);
+    f.game.operations = &registry;
+    Worlds worlds{};
+    f.game.operation_worlds = &worlds;
+    std::vector<Hash> external, replacements;
+    f.observe = [&](Step step) {
+        if (step == initialize_component) registry.Initialize();
+        if (step == register_xp2_commands)
+            expect(registry.SlotCount() == rows.size() && !registry.GetHandler(0),
+                   "registration follows the base manager pass");
+    };
+    worlds.factory = [&](Hash hash, bool replacement) {
+        expect(f.saw(register_xp2_commands) && registry.GetHandlerFromHash(skip_turn::move_to_hash),
+               "first factory follows Move To");
+        if (replacement) {
+            expect(registry.GetHandlerFromHash(hash), "earlier handler still visible during creation");
+            replacements.push_back(hash);
+        }
+        if (hash == 0xd1fde2e6)
+            expect(bool(registry.GetHandlerFromHash(skip_turn::skip_hash)) == replacement,
+                   "Skip Turn falls between both Remove Feature registrations");
+        external.push_back(hash);
+        return std::make_unique<skip_turn::BaseHandler>(hash);
+    };
+    f.game.InitializeComponents();
+    auto hashes = builtins;
+    hashes.insert(external.begin(), external.end());
+    expect(external.size() + builtins.size() == 70 && hashes.size() == 66,
+           "all registrations attempted even when definitions are missing");
+    expect(external[5] == 0x98eca9ea && external[23] == 0xd1fde2e6 && external[29] == 0x4885d724 &&
+           external[51] == 0xa590ba46 && external[60] == 0xa92585ad &&
+           external[61] == 0x6e290af6 && external[62] == 0x8c676517, "external registration order");
+    expect(replacements == std::vector<Hash>{0xd1fde2e6, 0xcfb9b561, 0x4885d724, 0x5eea3a1a},
+           "XP2 override order");
+    for (Hash i = 0; i < rows.size(); ++i)
+        expect(registry.GetHandlerHash(i) == rows.At(i)->hash, "loaded definition order retained");
+    expect(f.gameplay.calls == 0 && f.map_random.calls == 0, "registration has no draws");
 }
 
 void test_game_setup() {
@@ -929,6 +1008,46 @@ void test_positioner() {
     expect(starts.positions.empty() && f.config.slots[2].position == invalid, "clear via player");
 }
 
+void test_scratch_position() {
+    Fixture f;
+    auto& g = f.game;
+    auto& config = f.config;
+    g.InitializePlayerManager();
+    expect(&config.EditPlayerConfiguration(63) == &config.slots[63] &&
+           &config.EditPlayerConfiguration(64) == &config.fallback, "inline edit addresses");
+    bool rejected = false;
+    try {
+        (void)config.EditPlayerConfiguration(65);
+    } catch (const std::out_of_range&) {
+        rejected = true;
+    }
+    expect(rejected, "unsafe edit past scratch rejected");
+    f.calls.clear();
+    g.SetPlayerStartPositionConfig(-1, 8);
+    g.SetPlayerStartPositionConfig(65, 8);
+    expect(f.calls.empty() && config.fallback.position == invalid, "out of range players ignored");
+    g.SetPlayerStartPositionConfig(64, 8);
+    expect(f.calls == Calls{{position_configuration, 64}} && config.GetPlayerConfiguration(64).position ==
+           PlotCoord{8, 0} && !g.GetPlayer(64), "configuration report without scratch instance");
+    auto* scratch = g.GetScratchPlayer(false);
+    expect(scratch && scratch->IsScratch(), "scratch allocated");
+    f.calls.clear();
+    f.observe = [&](Step step) {
+        if (step == position_configuration)
+            expect(scratch->location == config.fallback.position, "position visible before report");
+    };
+    g.SetPlayerStartPositionConfig(64, 24);
+    expect(scratch->location == PlotCoord{4, 2} && g.starts.positions.empty() &&
+           f.calls == Calls{{position_configuration, 64}}, "direct scratch write avoids nested placement");
+    g.SetLocation(64, {6, 3});
+    expect(g.starts.positions.at(36) == StartPosInfo{StartType::player, 64} &&
+           config.fallback.position == PlotCoord{6, 3}, "scratch location installs player marker");
+    g.ClearStartPosition(36);
+    expect(config.fallback.position == invalid && scratch->location == invalid &&
+           config.slots[63].position == invalid && !g.scratch_turn.alive && g.GetAlive().empty(),
+           "clearing a marker reaches scratch only");
+}
+
 void test_start_selection() {
     Fixture f;
     auto& g = f.game;
@@ -1280,6 +1399,7 @@ void test_new_game() {
 int main() {
     try {
         test_calendar();
+        test_calendar_initialization();
         test_post_initialize();
         test_processor();
         test_component_startup();
@@ -1287,6 +1407,7 @@ int main() {
         test_player_lifecycle();
         test_player_parameters();
         test_game_setup();
+        test_operation_registration();
         test_bound_game_components();
         test_roster_queries();
         test_player_lookup();
@@ -1296,6 +1417,7 @@ int main() {
         test_players();
         test_ai_and_teams();
         test_positioner();
+        test_scratch_position();
         test_start_selection();
         test_visibility_setup();
         test_config_participants();
