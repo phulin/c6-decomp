@@ -479,4 +479,92 @@ void PlayerDeclaredWar::OnPeaceDeclared(View a, View b) {
     Invalidate();
 }
 
+// Linux XP2 RVA 0x237d0d0
+std::string_view PlayerDealEnacted::GetTypeName() { return "REQUIREMENT_PLAYER_DEAL_ENACTED"; }
+
+// Linux XP2 RVA 0x237d0f0
+bool PlayerDealEnacted::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.deal_enacted.Subscribe(
+        // Linux XP2 RVA 0x2400430
+        [this](Int a, Int b, const deals::Instance& terms) { OnDealEnacted(a, b, terms); });
+    return true;
+}
+
+// Linux XP2 RVA 0x237d220
+State PlayerDealEnacted::Test() { return Met; }
+
+// Linux XP2 RVA 0x237d230
+void PlayerDealEnacted::OnDealEnacted(Int first, Int second, const deals::Instance&) {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    const Int a = context ? context->player.id : -1;
+    const Int b = subject ? subject->player.id : -1;
+    if (a != b && (a == first || a == second) && (b == first || b == second)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23892a0
+std::string_view PlayerTurnStarted::GetTypeName() { return "REQUIREMENT_PLAYER_TURN_STARTED"; }
+
+// Linux XP2 RVA 0x23892c0
+bool PlayerTurnStarted::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.started.Subscribe(
+        // Linux XP2 RVA 0x2405240
+        [this](const PlayerView* p) { OnPlayerTurnStart(p); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23893f0
+State PlayerTurnStarted::Test() { return Met; }
+
+// Linux XP2 RVA 0x2389400
+void PlayerTurnStarted::OnPlayerTurnStart(const PlayerView* player) {
+    const auto* context = ResolvePlayer(GetContext());
+    (void)ResolvePlayer(GetSubject());
+    if (context && player && context->player.id == player->player.id) Invalidate();
+}
+
+// Linux XP2 RVA 0x23895c0
+std::string_view PlayerWithShieldOrOnIt::GetTypeName() { return "REQUIREMENT_PLAYER_WITH_SHIELD_OR_ON_IT"; }
+
+// Linux XP2 RVA 0x23895e0
+bool PlayerWithShieldOrOnIt::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.deal_enacted.Subscribe(
+        // Linux XP2 RVA 0x2405320
+        [this](Int a, Int b, const deals::Instance& terms) { OnDealEnacted(a, b, terms); });
+    handles_[1] = world_.started.Subscribe(
+        // Linux XP2 RVA 0x2405400
+        [this](const PlayerView* p) { OnPlayerTurnStart(p); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2389840
+State PlayerWithShieldOrOnIt::Test() { return Met; }
+
+// Linux XP2 RVA 0x2389850
+void PlayerWithShieldOrOnIt::OnPlayerTurnStart(const PlayerView* player) {
+    const auto* context = ResolvePlayer(GetContext());
+    (void)ResolvePlayer(GetSubject());
+    if (context && player && context->player.id == player->player.id) Invalidate();
+}
+
+// Linux XP2 RVA 0x23898c0
+void PlayerWithShieldOrOnIt::OnDealEnacted(Int first, Int second, const deals::Instance& terms) {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!context || !subject) return;
+    const Int player = subject->player.id;
+    if (player != first && player != second) return;
+    bool peace = false;
+    Int value = 0;
+    for (const auto& item : terms.GetItems()) {
+        if (item->GetSubType() == deals::Agreements::peace) peace = true;
+        else if (item->GetFromPlayer() == player) value = 10;
+    }
+    if (peace && value > minimum_ && world_.add_incursion)
+        world_.add_incursion(context->player.id, player, 0xc704ab6bu, world_.turn);
+}
+
 } // namespace c6::requirements

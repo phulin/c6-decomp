@@ -1,4 +1,7 @@
 #include "c6/deals.hpp"
+#include "c6/deal_terms.hpp"
+#include "c6/plot_yield.hpp"
+#include "c6/treaty_terms.hpp"
 
 #include <iostream>
 #include <limits>
@@ -432,6 +435,151 @@ struct Probe final : Item {
     }
 };
 
+void TestDealFields() {
+    Game g;
+    auto& c = g.context;
+    Instance deal{c, 1, 0};
+    Check(deal.GetPlayer1() == 1 && deal.GetPlayer2() == 0 && !deal.IsDemand() && !deal.IsGift() &&
+          deal.GetItems().empty() && deal.GetItemCount() == 0, "empty proposal");
+    deal.SetID(0xfffffffe);
+    deal.SetIsDemand(true);
+    deal.SetIsGift(true);
+    Check(deal.GetID() == 0xfffffffe && deal.IsDemand() && deal.IsGift(), "independent flags");
+    deal.SetIsGift(false);
+    Check(deal.IsDemand() && !deal.IsGift(), "gift cleared");
+
+    struct Term : Item {
+        using Item::Item;
+        void DoTurn(Id) override {}
+        bool IsBidirectional() const override { return true; }
+    } item(c, 0, 1, 4, 9);
+    item.SetDeal(&deal);
+    item.SetID(6);
+    item.SetParentID(5);
+    item.SetFromPlayer(3);
+    item.SetToPlayer(2);
+    item.SetSubType(0xff000007);
+    item.SetDuration(-3);
+    item.SetLocked(true);
+    item.SetUnacceptable(true);
+    Check(item.GetDeal() == &deal && item.GetID() == 6 && item.GetParentID() == 5 &&
+          item.GetFromPlayer() == 3 && item.GetToPlayer() == 2 && item.GetSubType() == 0xff000007 &&
+          item.GetDuration() == -3 && item.GetEnactedTurn() == -1 && item.IsLocked() &&
+          item.IsUnacceptable(), "base fields");
+    item.SetUnacceptable(false);
+    Check(!item.IsUnacceptable() && item.IsLocked(), "lock unaffected");
+    item.SetAmount(100);
+    item.SetValueType({44, 3});
+    Check(item.GetAmount() == 0 && item.GetMaxAmount() == 0 && item.GetMinAmount() == 0 &&
+          item.GetValueType() == Parameter{44, 3} && item.GetValueCategory() == 0 &&
+          !item.IsMutuallyExclusiveWith(item) && item.ValidateAssociated(item), "base defaults");
+    std::vector<std::unique_ptr<Item>> result;
+    result.push_back(Gold::Create(c));
+    item.MakeAssociated(result);
+    Check(result.empty(), "base association clears output");
+    struct Validator final : Term {
+        using Term::Term;
+        mutable std::vector<Id> visited;
+        bool ValidateAssociated(Item& term) const override {
+            visited.push_back(term.GetID());
+            return term.GetID() != 6;
+        }
+    } validator(c);
+    Item* children[]{&item, nullptr, &validator};
+    Check(static_cast<Item&>(validator).ValidateAssociated(std::span<Item* const>{}) &&
+          !static_cast<Item&>(validator).ValidateAssociated(children) &&
+          validator.visited == std::vector<Id>{6, 0}, "skip null and keep checking after failure");
+
+    std::vector<Int> events;
+    auto& one = deal.Append<Probe>(0, 2, events, 1);
+    auto& two = deal.Append<Probe>(0, 3, events, 2);
+    auto& three = deal.Append<Term>(0, 1, 4, 0);
+    auto& four = deal.Append<Gold>(0, 1, 0, 4);
+    one.SetSubType(7);
+    two.SetSubType(7);
+    three.SetSubType(8);
+    Check(deal.GetItemCount() == 4 && deal.GetItems().front().get() == &one, "live ordered items");
+    deal.SetUnacceptableItems(std::array<Int, 5>{-1, 4, 1, 1, 2});
+    deal.SetUnacceptableItems({});
+    Check(!one.IsUnacceptable() && two.IsUnacceptable() && three.IsUnacceptable() &&
+          !four.IsUnacceptable(), "valid zero-based positions only and no reset");
+    deal.ClearItemsByType(1, 0, Instance::any_type, 7);
+    Check(deal.GetItemCount() == 4, "one way");
+    deal.ClearItemsByType(0, 1, 0, 7);
+    Check(events == std::vector<Int>{41, 42} && deal.GetItemCount() == 2,
+          "adjacent erases run hooks in order");
+    deal.ClearItemsByType(1, 0, Instance::any_type, 0);
+    Check(deal.GetItemCount() == 1 && deal.GetItems()[0].get() == &four, "bidirectional match");
+    deal.ClearItemsByType(0, 1, Gold::type, 0);
+    Check(deal.GetItems().empty() && deal.IsDemand(), "filter preserves deal state");
+}
+
+void TestSpecificTerms() {
+    Game g;
+    auto& c = g.context;
+    Gold gold{c, 0, 1, 0, 5}, other{c, 0, 1, 0, 1};
+    Resources ore{c, 0, 1, 0, 3, 1}, luxury{c, 0, 1, 12, 3, 2};
+    Favor favor{c, 0, 1, 0, 4}, reverse{c, 1, 0, 0, 5};
+    Item* amounts[]{&gold, &ore, &favor};
+    for (Item* entry : amounts) {
+        entry->SetAmount(-3);
+        Check(entry->GetAmount() == -3 && entry->GetValueCategory() == entry->GetType(),
+              "signed amount and category");
+    }
+    Check(gold.IsMutuallyExclusiveWith(other) && !gold.IsMutuallyExclusiveWith(favor),
+          "immediate gold and different class");
+    other.SetDuration(2);
+    Check(!gold.IsMutuallyExclusiveWith(other), "immediate versus ongoing");
+    gold.SetDuration(9);
+    Check(gold.IsMutuallyExclusiveWith(other), "both ongoing");
+    other.SetToPlayer(0);
+    Check(!gold.IsMutuallyExclusiveWith(other), "gold direction");
+    Check(favor.IsMutuallyExclusiveWith(reverse), "immediate favor regardless of direction");
+    reverse.SetDuration(1);
+    Check(!favor.IsMutuallyExclusiveWith(reverse), "ongoing favor");
+    Check(ore.IsMutuallyExclusiveWith(luxury), "resource checks endpoints and subtype");
+    luxury.SetSubType(10);
+    Check(!ore.IsMutuallyExclusiveWith(luxury), "different resource subtype");
+    luxury.SetSubType(ore.GetSubType());
+    luxury.SetFromPlayer(1);
+    Check(!ore.IsMutuallyExclusiveWith(luxury), "different resource sender");
+    c6::plot_yield::Definitions defs{};
+    defs.resources = {{0x81456789u, 0, "ore"}, {0x82345678u, 0, "salt"}};
+    c.definitions = &defs;
+    ore.SetValueType({0x82345678u, 3});
+    Check(ore.resource == 1 && ore.GetValueType() == Parameter{1} &&
+          Resources::TranslateValueType(defs, 3, 0) == 0, "resource hash and index");
+    ore.SetValueType({UINT32_MAX});
+    Check(ore.resource == -1, "invalid resource");
+    Captive spy(c), another(c);
+    GreatWork art(c), copy(c);
+    Cities city(c), same(c);
+    city.SetValueType({43});
+    same.SetValueType({45});
+    Check(city.IsMutuallyExclusiveWith(same), "unresolved owners yield the same invalid city component");
+    city.SetFromPlayer(0);
+    same.SetFromPlayer(0);
+    city.SetSubType(0);
+    same.SetSubType(0);
+    Agreements research(c, 0, 1, 1, Agreements::research);
+    Check(research.GetValueCategory() == 0x58ff9801u, "research agreements");
+    research.SetAgreementType(Agreements::peace);
+    Check(!research.GetValueCategory(), "peace has no value category");
+    Check(Captive::TranslateValueType(1, 4) == 4 && GreatWork::TranslateValueType(7, 6) == 6 &&
+          Cities::TranslateValueType(0, UINT32_MAX) == UINT32_MAX, "pass-through translations");
+    for (const auto& [a, b] : std::array<std::pair<Item*, Item*>, 3>{
+             {{&spy, &another}, {&art, &copy}, {&city, &same}}}) {
+        a->SetValueType({43, 3});
+        b->SetValueType({43, 2});
+        Check(a->GetValueCategory() == a->GetType() && a->IsMutuallyExclusiveWith(*b),
+              "equivalent items excluded");
+        b->SetValueType({45});
+        Check(!a->IsMutuallyExclusiveWith(*b), "different values");
+    }
+    Check(spy.GetValueType() == Parameter{43} && art.GetValueType() == Parameter{43} &&
+          city.GetValueType() == Parameter{43, 3}, "city uses unsigned tag");
+}
+
 void TestInstance() {
     std::vector<Int> events;
     Game g;
@@ -673,6 +821,8 @@ int main() {
         TestImports();
         TestResourceQuotes();
         TestResources();
+        TestDealFields();
+        TestSpecificTerms();
         TestInstance();
         TestWar();
         TestRegistry();

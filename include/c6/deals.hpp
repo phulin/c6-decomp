@@ -98,6 +98,36 @@ struct Parameter {
 };
 
 struct Item {
+    [[nodiscard]] Id GetID() const;
+    void SetID(Id value);
+    [[nodiscard]] Id GetParentID() const;
+    void SetParentID(Id value);
+    [[nodiscard]] Instance* GetDeal() const;
+    void SetDeal(Instance* value);
+    [[nodiscard]] Int GetFromPlayer() const;
+    void SetFromPlayer(Int value);
+    [[nodiscard]] Int GetToPlayer() const;
+    void SetToPlayer(Int value);
+    [[nodiscard]] Int GetDuration() const;
+    void SetDuration(Int value);
+    [[nodiscard]] Int GetEnactedTurn() const;
+    [[nodiscard]] Id GetSubType() const;
+    void SetSubType(Id value);
+    [[nodiscard]] bool IsLocked() const;
+    void SetLocked(bool value);
+    [[nodiscard]] bool IsUnacceptable() const;
+    void SetUnacceptable(bool value);
+    [[nodiscard]] virtual Int GetAmount() const;
+    [[nodiscard]] virtual Int GetMaxAmount() const;
+    [[nodiscard]] virtual Int GetMinAmount() const;
+    virtual void SetAmount(Int);
+    virtual void SetValueType(const Parameter& value);
+    [[nodiscard]] virtual Id GetValueCategory() const;
+    [[nodiscard]] virtual bool IsMutuallyExclusiveWith(const Item&) const;
+    virtual void MakeAssociated(std::vector<std::unique_ptr<Item>>& out) const;
+    [[nodiscard]] virtual bool ValidateAssociated(Item&) const;
+    [[nodiscard]] bool ValidateAssociated(std::span<Item* const> associated) const;
+
     Context& context;
     Id id = 0;
     Id parent_id = 0;
@@ -139,6 +169,11 @@ struct Item {
 };
 
 struct Gold final : Item {
+    [[nodiscard]] Int GetAmount() const override;
+    void SetAmount(Int value) override;
+    [[nodiscard]] Id GetValueCategory() const override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+
     using Item::Item;
     static constexpr Id type = 0x05eb0df7;
     explicit Gold(Context&);
@@ -149,7 +184,7 @@ struct Gold final : Item {
     Gold& Assign(const Item&) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
-    [[nodiscard]] Int GetMaxAmount() const;
+    [[nodiscard]] Int GetMaxAmount() const override;
     [[nodiscard]] Int IsValid(const Instance* proposal) const override;
     void Enact(Id deal_id) override;
     void DoTransfer();
@@ -163,6 +198,13 @@ private:
 };
 
 struct Resources final : Item {
+    [[nodiscard]] Int GetAmount() const override;
+    void SetAmount(Int value) override;
+    [[nodiscard]] Id GetValueCategory() const override;
+    [[nodiscard]] static Int TranslateValueType(const plot_yield::Definitions& defs, Id, Id value);
+    void SetValueType(const Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+
     static constexpr Id type = 0xc03f9783;
     Int resource; // Live index, the value_key parameter of a resource item.
     explicit Resources(Context&);
@@ -180,7 +222,7 @@ struct Resources final : Item {
     ~Resources() override;
     [[nodiscard]] static Int GetRemainingResourceAmount(const Context& context, Int player,
                                                         Int resource, const Instance* proposal);
-    [[nodiscard]] Int GetMaxAmount() const;
+    [[nodiscard]] Int GetMaxAmount() const override;
     [[nodiscard]] Int IsValid(const Instance* proposal) const override;
     void Enact(Id deal_id) override;
     void DoTurn(Id deal_id) override;
@@ -188,6 +230,19 @@ struct Resources final : Item {
 };
 
 struct Instance {
+    [[nodiscard]] Id GetID() const;
+    void SetID(Id value);
+    [[nodiscard]] Int GetPlayer1() const;
+    [[nodiscard]] Int GetPlayer2() const;
+    [[nodiscard]] bool IsDemand() const;
+    void SetIsDemand(bool value);
+    [[nodiscard]] bool IsGift() const;
+    void SetIsGift(bool value);
+    [[nodiscard]] Int GetItemCount() const;
+    [[nodiscard]] auto GetItems() const -> const std::vector<std::unique_ptr<Item>>&;
+    void SetUnacceptableItems(std::span<const Int> indices);
+    void ClearItemsByType(Int from, Int to, Id type, Id subtype);
+
     Context& context;
     Id id = 0;
     Int first, second;

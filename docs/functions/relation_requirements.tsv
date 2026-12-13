@@ -1,4 +1,8 @@
 rva	implementation	test	status	limits
+0x237d0d0	c6::requirements::PlayerDealEnacted::GetTypeName	tests/relation_requirements.cpp deal_events	implemented	-
+0x237d0f0	c6::requirements::PlayerDealEnacted::OnInitialize	tests/relation_requirements.cpp deal_events	implemented	Host forwards deal and turn signals.
+0x237d220	c6::requirements::PlayerDealEnacted::Test	tests/relation_requirements.cpp deal_events	implemented	-
+0x237d230	c6::requirements::PlayerDealEnacted::OnDealEnacted	tests/relation_requirements.cpp deal_events	implemented	-
 0x23835a0	c6::requirements::PlayerHasMet::OnInitialize	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
 0x23836d0	c6::requirements::PlayerHasMet::Test	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
 0x2383750	c6::requirements::PlayerHasMet::OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
@@ -9,6 +13,15 @@ rva	implementation	test	status	limits
 0x2387d00	c6::requirements::PlayerMetXTurnsAgo::Test	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
 0x2387dc0	c6::requirements::PlayerMetXTurnsAgo::OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
 0x2387e40	c6::requirements::PlayerMetXTurnsAgo::OnPlayerTurnStarted	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x23892a0	c6::requirements::PlayerTurnStarted::GetTypeName	tests/relation_requirements.cpp deal_events	implemented	-
+0x23892c0	c6::requirements::PlayerTurnStarted::OnInitialize	tests/relation_requirements.cpp deal_events	implemented	Host forwards deal and turn signals.
+0x23893f0	c6::requirements::PlayerTurnStarted::Test	tests/relation_requirements.cpp deal_events	implemented	-
+0x2389400	c6::requirements::PlayerTurnStarted::OnPlayerTurnStart	tests/relation_requirements.cpp deal_events	implemented	-
+0x23895c0	c6::requirements::PlayerWithShieldOrOnIt::GetTypeName	tests/relation_requirements.cpp deal_events	implemented	-
+0x23895e0	c6::requirements::PlayerWithShieldOrOnIt::OnInitialize	tests/relation_requirements.cpp deal_events	implemented	Host forwards deal and turn signals.
+0x2389840	c6::requirements::PlayerWithShieldOrOnIt::Test	tests/relation_requirements.cpp deal_events	implemented	-
+0x2389850	c6::requirements::PlayerWithShieldOrOnIt::OnPlayerTurnStart	tests/relation_requirements.cpp deal_events	implemented	-
+0x23898c0	c6::requirements::PlayerWithShieldOrOnIt::OnDealEnacted	tests/relation_requirements.cpp deal_events	implemented	Host supplies promise history writer.
 0x23b6f00	c6::requirements::PlayerAllianceLevelWithPlayer::OnInitialize	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
 0x23b7030	c6::requirements::PlayerAllianceLevelWithPlayer::Test	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
 0x23b7100	c6::requirements::PlayerAllianceLevelWithPlayer::OnAllianceLevelIncreased	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
@@ -42,11 +55,15 @@ rva	implementation	test	status	limits
 0x23bf020	c6::requirements::PlayerIsAtWar::OnInitialize	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
 0x23bf240	c6::requirements::PlayerIsAtWar::Test	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
 0x23bf270	c6::requirements::PlayerIsAtWar::OnWar	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2400430	c6::requirements::PlayerDealEnacted::OnInitialize lambda OnDealEnacted	tests/relation_requirements.cpp deal_events	implemented	-
 0x2403330	c6::requirements::PlayerHasMet::OnInitialize lambda OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
 0x2404420	c6::requirements::PlayerIsNeighbor::OnInitialize lambda OnCityChanged	tests/relation_requirements.cpp neighbors	implemented	-
 0x2404510	c6::requirements::PlayerIsNeighbor::OnInitialize lambda OnCityChanged	tests/relation_requirements.cpp neighbors	implemented	-
 0x2404a60	c6::requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
 0x2404b40	c6::requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayerTurnStarted	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2405240	c6::requirements::PlayerTurnStarted::OnInitialize lambda OnPlayerTurnStart	tests/relation_requirements.cpp deal_events	implemented	-
+0x2405320	c6::requirements::PlayerWithShieldOrOnIt::OnInitialize lambda OnDealEnacted	tests/relation_requirements.cpp deal_events	implemented	-
+0x2405400	c6::requirements::PlayerWithShieldOrOnIt::OnInitialize lambda OnPlayerTurnStart	tests/relation_requirements.cpp deal_events	implemented	-
 0x24116d0	c6::requirements::PlayerAllianceLevelWithPlayer::OnInitialize lambda OnAllianceLevelIncreased	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
 0x24118b0	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnWarDeclared	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
 0x2411990	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnPeaceDeclared	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.

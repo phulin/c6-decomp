@@ -161,6 +161,82 @@ void declarations() {
     check(any.Initialize(f.params) && any.Test() == NeverMet, "self is permanently excluded");
 }
 
+void deal_events() {
+    Fixture f;
+    auto definition = std::make_shared<Definition>();
+    definition->triggered = true;
+    f.params.definition = definition;
+    PlayerDealEnacted enacted(f.q, f.r);
+    PlayerTurnStarted start(f.q, f.r);
+    PlayerWithShieldOrOnIt shield(f.q, f.r, 10 * 256 - 1), high(f.q, f.r, 10 * 256);
+    check(enacted.GetTypeName() == "REQUIREMENT_PLAYER_DEAL_ENACTED" &&
+          start.GetTypeName() == "REQUIREMENT_PLAYER_TURN_STARTED" &&
+          shield.GetTypeName() == "REQUIREMENT_PLAYER_WITH_SHIELD_OR_ON_IT", "trigger names");
+    check(enacted.Initialize(f.params) && start.Initialize(f.params) &&
+          shield.Initialize(f.params) && high.Initialize(f.params) &&
+          enacted.GetState() == NotMet && start.GetState() == NotMet && shield.GetState() == NotMet &&
+          enacted.Test() == Met && start.Test() == Met && shield.Test() == Met, "trigger initialization");
+    int deals_seen = 0, starts = 0, shield_starts = 0;
+    auto watch = [](SimpleRequirement& leaf, int& count) {
+        leaf.GetOnStateChanged().Subscribe([&count](auto*, State, State next) {
+            check(next == MetOnce, "trigger pulse");
+            ++count;
+        });
+    };
+    watch(enacted, deals_seen);
+    watch(start, starts);
+    watch(shield, shield_starts);
+    f.r.started.Emit(&f.b);
+    check(!starts && !shield_starts, "subject turn ignored");
+    f.r.started.Emit(&f.a);
+    start.OnPlayerTurnStart(&f.a);
+    shield.OnPlayerTurnStart(&f.a);
+    check(starts == 2 && shield_starts == 2, "context turn repeats");
+
+    deals::Context game;
+    deals::Instance terms{game, 0, 1};
+    game.enacted = [&](Int a, Int b, const deals::Instance& d) { f.r.deal_enacted.Emit(a, b, d); };
+    game.enacted(0, 2, terms);
+    game.enacted(1, 2, terms);
+    check(!deals_seen, "both parties must match");
+    game.enacted(1, 0, terms);
+    enacted.OnDealEnacted(0, 1, terms);
+    check(deals_seen == 2, "either party order");
+    f.params.context = f.params.subject;
+    check(enacted.Initialize(f.params), "rebind");
+    game.enacted(1, 0, terms);
+    check(deals_seen == 2, "same player suppressed");
+    std::vector<Int> incursions;
+    f.r.add_incursion = [&](Int observer, Int player, std::uint32_t promise, Int turn) {
+        check(observer == 0 && player == 1 && promise == 0xc704ab6bu, "incursion key");
+        incursions.push_back(turn);
+    };
+    terms.Append<deals::Agreements>(1, 0, 5, deals::Agreements::peace);
+    terms.Append<deals::Gold>(0, 1, 0, 50);
+    game.enacted(1, 0, terms);
+    check(incursions.empty(), "peace itself does not contribute value");
+    terms.Append<deals::Gold>(1, 0, 0, 0);
+    terms.Append<deals::Gold>(1, 0, 1, 900);
+    game.enacted(0, 2, terms);
+    check(incursions.empty(), "subject not a participant");
+    game.enacted(2, 1, terms);
+    check(incursions == std::vector<Int>{19} && shield_starts == 2,
+          "observer need not participate, fixed ten once, strict threshold");
+    ++f.turn;
+    shield.OnDealEnacted(1, 0, terms);
+    check(incursions == std::vector<Int>{19, 20}, "live turn");
+    terms.ClearItemsByType(1, 0, deals::Agreements::type, deals::Agreements::peace);
+    game.enacted(1, 0, terms);
+    check(incursions.size() == 2, "no peace");
+    terms.ClearItems();
+    terms.Append<deals::Agreements>(0, 1, 5, deals::Agreements::peace);
+    PlayerWithShieldOrOnIt negative(f.q, f.r, -1);
+    f.params.context = std::make_shared<ModifierObject>(0);
+    check(negative.Initialize(f.params), "negative limit");
+    game.enacted(0, 1, terms);
+    check(incursions.size() == 3, "peace and zero value pass a negative whole threshold");
+}
+
 void contact_checks() {
     Fixture f;
     PlayerHasMet met(f.q, f.r);
@@ -317,6 +393,7 @@ void emergency_level() {
 int main() try {
     neighbors();
     declarations();
+    deal_events();
     contact_checks();
     history();
     peace();

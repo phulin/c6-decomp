@@ -41,6 +41,8 @@ struct Treaties {
 [[nodiscard]] bool IsActionTypeAlliance(Id action);
 
 struct Agreements final : Item {
+    [[nodiscard]] Id GetValueCategory() const override;
+
     static constexpr Id type = 0x8bbf84cc;
     static constexpr Id open_borders = 0xf18dfd9a, defensive_pact = 0x580f9d64;
     static constexpr Id alliance = 0x6932036b, research = 0x607fb415, peace = 0x209afa81;
@@ -56,10 +58,11 @@ struct Agreements final : Item {
     void SetAgreementType(Id action);
     [[nodiscard]] bool IsBidirectional() const override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item&) const;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item&) const override;
     [[nodiscard]] bool IsAssociatedWith(const Item&) const override;
-    bool ValidateAssociated(Item&) const;
-    void MakeAssociated(std::vector<std::unique_ptr<Item>>&) const;
+    using Item::ValidateAssociated;
+    bool ValidateAssociated(Item&) const override;
+    void MakeAssociated(std::vector<std::unique_ptr<Item>>&) const override;
     Agreements& Assign(const Item&) override;
     [[nodiscard]] static const Agreements* Find(const Manager&, Int a, Int b, Id action);
     [[nodiscard]] Int IsValid(const Instance*) const override;

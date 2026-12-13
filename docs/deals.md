@@ -202,3 +202,11 @@ and localization are omitted. These functions make no direct RNG calls.
 [Manager tests](../tests/deals.cpp) and [item tests](../tests/deal_terms.cpp) use instruction-derived expectations and
 synthetic player state. No live engine or archived deal trace comparison was
 performed. Downstream effects and RNG consumption remain unverified.
+
+## Proposal terms
+
+The [direct term tests](../tests/deals.cpp) cover field access, association checks, rejection by item position, value categories, amounts and exclusion between terms. XP2 removes matching items from the front, processing the replacement at the same index after each erase. Bidirectional items can match the reverse order. The type wildcard is `0xc4facbf2`, and subtype zero skips the subtype check. Setting unacceptable indices leaves existing flags intact and ignores negative and out-of-range positions.
+
+Gold checks matching endpoints and the distinction between immediate and ongoing payments. Favor checks for two immediate transfers without testing direction. Resources compare endpoints and subtype. These three classes first require the same type and subtype. City, captive and Great Work terms dispatch to their own equivalence checks. Associated validation visits all non-null items, even after a failure. Research agreements return category `0x58ff9801`. Other agreements return zero.
+
+The value setter takes the same inline signed or unsigned 32-bit parameter as the proposal stream. Captives and Great Works use signed values. Cities use unsigned IDs. Resource values translate through loaded definitions. The resource reader resolves the incoming value once, then passes the result through that setter for XP2's second lookup. Native symbols, virtual slot relocations and disassembly supply the test expectations. No original-engine run was used.

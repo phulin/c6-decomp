@@ -1,6 +1,7 @@
 #include "c6/deals.hpp"
 #include "c6/deal_terms.hpp"
 #include "c6/treaty_terms.hpp"
+#include "c6/trade_operations.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -25,6 +26,251 @@ std::unique_ptr<Instance>& Slot(WorkingDeal& pair, Direction direction) {
 }
 
 }  // namespace
+
+// Linux XP2 RVA 0x2c682c0
+Id Instance::GetID() const { return id; }
+
+// Linux XP2 RVA 0x2c69e80
+void Instance::SetID(Id value) { id = value; }
+
+// Linux XP2 RVA 0x206f470
+Int Instance::GetPlayer1() const { return first; }
+
+// Linux XP2 RVA 0x206f480
+Int Instance::GetPlayer2() const { return second; }
+
+// Linux XP2 RVA 0x206f7d0
+bool Instance::IsDemand() const { return demand; }
+
+// Linux XP2 RVA 0x206f800
+void Instance::SetIsDemand(bool value) { demand = value; }
+
+// Linux XP2 RVA 0x206f820
+bool Instance::IsGift() const { return gift; }
+
+// Linux XP2 RVA 0x206f810
+void Instance::SetIsGift(bool value) { gift = value; }
+
+// Linux XP2 RVA 0x2c6a0d0
+Id Item::GetID() const { return id; }
+
+// Linux XP2 RVA 0x2c6a130
+void Item::SetID(Id value) { id = value; }
+
+// Linux XP2 RVA 0x2c6a220
+Id Item::GetParentID() const { return parent_id; }
+
+// Linux XP2 RVA 0x2c6fe60
+void Item::SetParentID(Id value) { parent_id = value; }
+
+// Linux XP2 RVA 0x2c73a00
+Instance* Item::GetDeal() const { return deal; }
+
+// Linux XP2 RVA 0x2c6a110
+void Item::SetDeal(Instance* value) { deal = value; }
+
+// Linux XP2 RVA 0x206f240
+Int Item::GetFromPlayer() const { return from; }
+
+// Linux XP2 RVA 0x2ca9910
+void Item::SetFromPlayer(Int value) { from = value; }
+
+// Linux XP2 RVA 0x206f250
+Int Item::GetToPlayer() const { return to; }
+
+// Linux XP2 RVA 0x2ca9920
+void Item::SetToPlayer(Int value) { to = value; }
+
+// Linux XP2 RVA 0x206f330
+Int Item::GetDuration() const { return duration; }
+
+// Linux XP2 RVA 0x2c71ff0
+void Item::SetDuration(Int value) { duration = value; }
+
+// Linux XP2 RVA 0x2b9c950
+Int Item::GetEnactedTurn() const { return enacted_turn; }
+
+// Linux XP2 RVA 0x2c6db30
+Id Item::GetSubType() const { return subtype; }
+
+// Linux XP2 RVA 0x2c71db0
+void Item::SetSubType(Id value) { subtype = value; }
+
+// Linux XP2 RVA 0x2c6db50
+bool Item::IsLocked() const { return locked; }
+
+// Linux XP2 RVA 0x2c6db60
+void Item::SetLocked(bool value) { locked = value; }
+
+// Linux XP2 RVA 0x2c6db80
+bool Item::IsUnacceptable() const { return unacceptable; }
+
+// Linux XP2 RVA 0x2c6db90
+void Item::SetUnacceptable(bool value) { unacceptable = value; }
+
+// Linux XP2 RVA 0x208ea60
+Int Instance::GetItemCount() const { return static_cast<Int>(items.size()); }
+
+// Linux XP2 RVA 0x206f070
+auto Instance::GetItems() const -> const std::vector<std::unique_ptr<Item>>& { return items; }
+
+// Linux XP2 RVA 0x2c697c0
+void Instance::SetUnacceptableItems(std::span<const Int> indices) {
+    for (Int index : indices)
+        if (index >= 0 && index < GetItemCount()) items[index]->SetUnacceptable(true);
+}
+
+// Linux XP2 RVA 0x2c69140
+void Instance::ClearItemsByType(Int from, Int to, Id type, Id subtype) {
+    for (std::size_t i = 0; i < items.size();) {
+        const auto& item = *items[i];
+        if ((type == any_type || item.GetType() == type) &&
+            ((item.GetFromPlayer() == from && item.GetToPlayer() == to) ||
+             (item.IsBidirectional() && item.GetOtherPlayer(from) == to)) &&
+            (!subtype || item.GetSubType() == subtype)) {
+            i = RemoveItem(i);
+        } else {
+            ++i;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c71fc0
+Int Item::GetAmount() const { return 0; }
+
+// Linux XP2 RVA 0x2c71fd0
+Int Item::GetMaxAmount() const { return 0; }
+
+// Linux XP2 RVA 0x2c71fe0
+Int Item::GetMinAmount() const { return 0; }
+
+// Linux XP2 RVA 0x2c72000
+void Item::SetAmount(Int) {}
+
+// Linux XP2 RVA 0x2c724f0
+void Item::SetValueType(const Parameter& value) { parameters[value_key] = value; }
+
+// Linux XP2 RVA 0x2c72510
+Id Item::GetValueCategory() const { return 0; }
+
+// Linux XP2 RVA 0x2c725c0
+bool Item::IsMutuallyExclusiveWith(const Item&) const { return false; }
+
+// Linux XP2 RVA 0x2c725d0
+void Item::MakeAssociated(std::vector<std::unique_ptr<Item>>& out) const { out.clear(); }
+
+// Linux XP2 RVA 0x2c72620
+bool Item::ValidateAssociated(Item&) const { return true; }
+
+// Linux XP2 RVA 0x2c72630
+bool Item::ValidateAssociated(std::span<Item* const> associated) const {
+    bool valid = true;
+    for (auto* item : associated)
+        if (item) valid &= ValidateAssociated(*item);
+    return valid;
+}
+
+// Linux XP2 RVA 0x2c70d30
+Int Gold::GetAmount() const { return amount; }
+
+// Linux XP2 RVA 0x2c70d40
+void Gold::SetAmount(Int value) { amount = value; }
+
+// Linux XP2 RVA 0x2c703a0
+Int Favor::GetAmount() const { return amount; }
+
+// Linux XP2 RVA 0x2c703b0
+void Favor::SetAmount(Int value) { amount = value; }
+
+// Linux XP2 RVA 0x2c738c0
+Int Resources::GetAmount() const { return amount; }
+
+// Linux XP2 RVA 0x2c738d0
+void Resources::SetAmount(Int value) { amount = value; }
+
+// Linux XP2 RVA 0x2c70be0
+Id Gold::GetValueCategory() const { return type; }
+
+// Linux XP2 RVA 0x2c73770
+Id Resources::GetValueCategory() const { return type; }
+
+// Linux XP2 RVA 0x2c702a0
+Id Favor::GetValueCategory() const { return type; }
+
+// Linux XP2 RVA 0x2c6e340
+Id Captive::GetValueCategory() const { return type; }
+
+// Linux XP2 RVA 0x2c6f5f0
+Id Cities::GetValueCategory() const { return type; }
+
+// Linux XP2 RVA 0x2c71af0
+Id GreatWork::GetValueCategory() const { return type; }
+
+// Linux XP2 RVA 0x2c6d190
+Id Agreements::GetValueCategory() const { return GetAgreementType() == research ? 0x58ff9801u : 0u; }
+
+// Linux XP2 RVA 0x2c6fe50
+Id Cities::TranslateValueType(Id, Id value) { return value; }
+
+// Linux XP2 RVA 0x2c6f7c0
+void Cities::SetValueType(const Parameter& value) {
+    parameters[value_key] = {TranslateValueType(GetSubType(), value.bits), 3};
+}
+
+// Linux XP2 RVA 0x2c6f6f0
+bool Cities::IsMutuallyExclusiveWith(const Item& other) const { return IsEquivalent(other); }
+
+// Linux XP2 RVA 0x2c71cc0
+Id GreatWork::TranslateValueType(Id, Id value) { return value; }
+
+// Linux XP2 RVA 0x2c71b00
+void GreatWork::SetValueType(const Parameter& value) {
+    parameters[value_key] = {TranslateValueType(GetSubType(), value.bits), 2};
+}
+
+// Linux XP2 RVA 0x2c71730
+bool GreatWork::IsMutuallyExclusiveWith(const Item& other) const { return IsEquivalent(other); }
+
+// Linux XP2 RVA 0x2c6e4b0
+Id Captive::TranslateValueType(Id, Id value) { return value; }
+
+// Linux XP2 RVA 0x2c6e350
+void Captive::SetValueType(const Parameter& value) {
+    parameters[value_key] = {TranslateValueType(GetSubType(), value.bits), 2};
+}
+
+// Linux XP2 RVA 0x2c6dfd0
+bool Captive::IsMutuallyExclusiveWith(const Item& other) const { return IsEquivalent(other); }
+
+// Linux XP2 RVA 0x2c73690
+Int Resources::TranslateValueType(const plot_yield::Definitions& defs, Id, Id value) {
+    return trade_operations::Resources{defs}.GetIndex(value);
+}
+
+// Linux XP2 RVA 0x2c73730
+void Resources::SetValueType(const Parameter& value) {
+    if (!context.definitions) throw std::logic_error("missing deal resource definitions");
+    resource = TranslateValueType(*context.definitions, GetSubType(), value.bits);
+}
+
+// Linux XP2 RVA 0x2c73860
+bool Resources::IsMutuallyExclusiveWith(const Item& other) const {
+    return GetType() == other.GetType() && subtype == other.GetSubType() &&
+           from == other.GetFromPlayer() && to == other.GetToPlayer();
+}
+
+// Linux XP2 RVA 0x2c70350
+bool Favor::IsMutuallyExclusiveWith(const Item& other) const {
+    return GetType() == other.GetType() && subtype == other.GetSubType() &&
+           !duration && !other.GetDuration();
+}
+
+// Linux XP2 RVA 0x2c70ca0
+bool Gold::IsMutuallyExclusiveWith(const Item& other) const {
+    return GetType() == other.GetType() && subtype == other.GetSubType() &&
+           from == other.GetFromPlayer() && to == other.GetToPlayer() &&
+           (duration == 0) == (other.GetDuration() == 0);
+}
 
 bool Context::Valid(Int player) const {
     auto it = players.find(player);
@@ -451,8 +697,8 @@ Item* Instance::AddItem(std::unique_ptr<Item>&& item) {
         RemoveItemByID(old->id);
     items.push_back(std::move(item));
     Item* result = items.back().get();
-    result->deal = this;
-    if (!result->id) result->id = GetNextItemID();
+    result->SetDeal(this);
+    if (!result->GetID()) result->SetID(GetNextItemID());
     return result;
 }
 
@@ -558,7 +804,7 @@ void Instance::ClearItems() {
 std::size_t Instance::RemoveItem(std::size_t index) {
     auto removed = std::move(items.at(index));
     items.erase(items.begin() + index);
-    removed->deal = nullptr;
+    removed->SetDeal(nullptr);
     removed->OnRemoveFromDeal(*this);
     return index;
 }

@@ -125,7 +125,7 @@ void Resources::ReadParameters(std::istream& in) {
     auto node = parameters.extract(value_key);
     const Id value = node ? node.mapped().bits : UINT32_MAX;
     // ReadParameters resolves once, then SetValueType translates that index again.
-    resource = table.GetIndex(Id(table.GetIndex(value)));
+    SetValueType({Id(table.GetIndex(value))});
 }
 
 // Linux XP2 RVA 0x2c72150

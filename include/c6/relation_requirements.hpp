@@ -6,6 +6,7 @@
 #include <span>
 
 namespace c6::congress { struct Emergency; struct EmergencyStore; }
+namespace c6::deals { struct Instance; }
 namespace c6::diplomacy { struct DiplomaticRelations; struct PlayerDiplomacy; struct WarContext; }
 
 namespace c6::requirements {
@@ -26,6 +27,8 @@ struct RelationQueries {
     Signal<const PlayerView&, const PlayerView&, Int, bool> war{};
     Signal<const PlayerView*> started{};
     Alliance allied{}, ended{}, leveled{};
+    Signal<Int, Int, const deals::Instance&> deal_enacted{};
+    std::function<void(Int observer, Int player, std::uint32_t promise, Int turn)> add_incursion{};
 
     [[nodiscard]] bool IsAtWarWith(Int player, Int other) const;
     [[nodiscard]] bool IsAtWarWithAnyMajorCiv(Int player) const;
@@ -191,6 +194,37 @@ private:
     WarQueries& data_;
     DeclarationOptions options_;
     Int opponent_ = -1, type_ = -1;
+};
+
+class PlayerDealEnacted final : public RelationRequirement {
+public:
+    using RelationRequirement::RelationRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnDealEnacted(Int, Int, const deals::Instance&);
+};
+
+class PlayerTurnStarted final : public RelationRequirement {
+public:
+    using RelationRequirement::RelationRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnPlayerTurnStart(const PlayerView*);
+};
+
+class PlayerWithShieldOrOnIt final : public RelationRequirement {
+public:
+    PlayerWithShieldOrOnIt(PlayerQueries queries, RelationQueries& relations, Int agreement_value_q8 = 0)
+        : RelationRequirement(std::move(queries), relations), minimum_(agreement_value_q8 >> 8) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnDealEnacted(Int, Int, const deals::Instance&);
+    void OnPlayerTurnStart(const PlayerView*);
+private:
+    Int minimum_;
 };
 
 } // namespace c6::requirements

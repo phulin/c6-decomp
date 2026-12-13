@@ -10,6 +10,11 @@ namespace c6::relics { struct Buildings; }
 namespace c6::deals {
 
 struct Favor final : Item {
+    [[nodiscard]] Int GetAmount() const override;
+    void SetAmount(Int value) override;
+    [[nodiscard]] Id GetValueCategory() const override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+
     using Item::Item;
     static constexpr Id type = 0x89431d84;
     explicit Favor(Context&);
@@ -17,7 +22,7 @@ struct Favor final : Item {
     [[nodiscard]] Id GetType() const override;
     Favor& Assign(const Item&) override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int GetMaxAmount() const;
+    [[nodiscard]] Int GetMaxAmount() const override;
     [[nodiscard]] Int IsValid(const Instance*) const override;
     void DoTransfer();
     void Enact(Id) override;
@@ -29,6 +34,11 @@ struct Favor final : Item {
 void RemoveOffMapSpy(PlayerEspionage&, const OffMapSpy&);
 
 struct Captive final : Item {
+    [[nodiscard]] Id GetValueCategory() const override;
+    [[nodiscard]] static Id TranslateValueType(Id, Id value);
+    void SetValueType(const Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+
     static constexpr Id type = 0x9cadb110;
     explicit Captive(Context&);
     static std::unique_ptr<Captive> Create(Context&);
@@ -50,6 +60,11 @@ struct Captive final : Item {
 bool ReceiveGreatWork(relics::Player&, Int work);
 
 struct GreatWork final : Item {
+    [[nodiscard]] Id GetValueCategory() const override;
+    [[nodiscard]] static Id TranslateValueType(Id, Id value);
+    void SetValueType(const Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+
     static constexpr Id type = 0x7b595c2d;
     Int retry = -1;
     explicit GreatWork(Context&);
@@ -79,6 +94,11 @@ struct CityTrade {
 };
 
 struct Cities final : Item {
+    [[nodiscard]] Id GetValueCategory() const override;
+    [[nodiscard]] static Id TranslateValueType(Id, Id value);
+    void SetValueType(const Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+
     static constexpr Id type = 0xd384eeb7;
     static constexpr Id cede = 1;
     explicit Cities(Context&);
@@ -95,8 +115,9 @@ struct Cities final : Item {
     void Enact(Id) override;
     void DoTurn(Id) override;
     void OnRemoveFromDeal(Instance&) override;
-    void MakeAssociated(std::vector<std::unique_ptr<Item>>&) const;
-    bool ValidateAssociated(Item&) const;
+    void MakeAssociated(std::vector<std::unique_ptr<Item>>&) const override;
+    using Item::ValidateAssociated;
+    bool ValidateAssociated(Item&) const override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 };
