@@ -154,6 +154,12 @@ struct PlayerEspionage {
     void UpdateWithEscapeResult(std::int32_t name, std::int32_t operation, WorkerCityID,
                                 std::int32_t result, std::int32_t level);
 
+    std::int32_t global_offense = 0, global_defense = 0, extra_boosts = 0;
+    struct CounterYield { std::int32_t yield, amount, divisor; };
+    std::vector<CounterYield> counter_yields{};
+    [[nodiscard]] std::int32_t GetCounterSpyYieldAwardPerLevel(std::int32_t yield) const;
+    [[nodiscard]] std::int32_t GetExtraStealTechBoosts() const;
+
     void DoTurn(std::int32_t turn);
     void TurnStartExpireSources(std::int32_t turn);
     void TurnStartReturnSpies(std::int32_t turn);

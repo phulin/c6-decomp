@@ -1,22 +1,43 @@
 rva	implementation	test	status	limits
+0x20b3dc0	c6::spy_operations::SpyStealTechBoost::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
+0x20b3de0	c6::spy_operations::SpySabotageProduction::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
+0x20b3df0	c6::spy_operations::SpySiphonFunds::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
 0x20b3e00	c6::spy_operations::Types::GetTurns	tests/spy_operations.cpp registration	implemented	-
+0x26ae240	c6::spy_operations::World::AwardCounterYield	tests/spy_operations.cpp casualties	implemented	Loaded yield definitions and gameplay speed. Observer text events excluded.
 0x27048d0	c6::spy_operations::UnitEspionage::GetOperationEndDestination	tests/spy_operations.cpp unit_state	implemented	-
 0x27048f0	c6::spy_operations::UnitEspionage::GetOperationEndTurn	tests/spy_operations.cpp unit_state	implemented	-
 0x2704940	c6::spy_operations::UnitEspionage::IsEscapingSpy	tests/spy_operations.cpp unit_state	implemented	-
 0x27cf250	c6::PlayerEspionage::GetMissionHistories	tests/spy_operations.cpp history	implemented	-
 0x2952c30	c6::spy_operations::Types::GetIndex	tests/spy_operations.cpp registration	implemented	-
 0x29588b0	c6::spy_operations::Types::GetTypeIndex	tests/spy_operations.cpp registration	implemented	-
+0x2aabf20	c6::spy_operations::World::AddIncursionData	tests/spy_operations.cpp casualties	implemented	Promise histories stored on the shared mission world, keyed by defender.
+0x2aaf220	c6::spy_operations::World::AddEspionageIncursion	tests/spy_operations.cpp casualties	implemented	Live war relation and optional incursion signal.
 0x2af1f90	c6::spy_operations::World::GetSpyingOnLevel	tests/spy_operations.cpp spy_visibility	implemented	Live roster and pending queue. First qualifying spy.
+0x2af2160	c6::spy_operations::World::GetPromotionGlobalOffenseBonus	tests/spy_operations.cpp counterspies	implemented	-
+0x2af22d0	c6::spy_operations::World::GetPromotionGlobalDefenseBonus	tests/spy_operations.cpp counterspies	implemented	-
 0x2af2440	c6::spy_operations::World::GetSpyNameIndex	tests/spy_operations.cpp spy_visibility	implemented	Citizen name stored by index.
+0x2af3190	c6::PlayerEspionage::GetCounterSpyYieldAwardPerLevel	tests/spy_operations.cpp casualties	implemented	Resolved yield indices and valid Q8 divisors.
 0x2af39e0	c6::PlayerEspionage::AddSpyMission	tests/spy_operations.cpp history	implemented	Current turn and name index supplied. Reports through a subscriber.
 0x2af3ae0	c6::PlayerEspionage::UpdateWithEscapeResult	tests/spy_operations.cpp history	implemented	Resolved operation index. Reports through a subscriber.
 0x2af5120	c6::MissionHistoryRecord::MissionHistoryRecord	tests/spy_operations.cpp history	implemented	-
 0x2b59760	c6::spy_operations::UnitEspionage::SetEscapeRoute	tests/spy_operations.cpp unit_state	implemented	-
+0x2be6350	c6::spy_operations::World::GetEspionageResult	tests/spy_operations.cpp result_weights	implemented	Gameplay RNG through WeightedVector. No native mission replay.
+0x2be6470	c6::spy_operations::World::GetResultsArray	tests/spy_operations.cpp result_weights	implemented	-
 0x2be6760	c6::spy_operations::World::GetTimeToComplete	tests/spy_operations.cpp timing	implemented	Loaded turn column and dominance parameter. Economic speeds.
-0x2be75c0	c6::spy_operations::World::JumpToCityCenter	tests/spy_operations.cpp abort_mission	implemented	Ordinary deployed placement. Host handles KillSpy when the city is absent.
+0x2be6850	c6::spy_operations::World::GetCounterSpy	tests/spy_operations.cpp counterspies	implemented	Counterspy queue supplied. Live unit roster and map.
+0x2be75c0	c6::spy_operations::World::JumpToCityCenter	tests/spy_operations.cpp abort_mission	implemented	Ordinary deployed placement. Missing city uses KillSpy or a supplied override.
+0x2be7650	c6::spy_operations::World::KillSpy	tests/spy_operations.cpp casualties	implemented	Delayed removal through found_city. Notification and report subscribers supplied.
+0x2be7b20	c6::spy_operations::World::JumpToDistrict	tests/spy_operations.cpp result_weights	implemented	Ordinary deployed placement. Missing district uses KillSpy or a supplied override.
 0x2be7bd0	c6::spy_operations::World::IsCityCenterContaminated	tests/spy_operations.cpp eligibility	implemented	Supply the live city district manager.
+0x2be7c30	c6::spy_operations::World::IsRequiredDistrictContaminated	tests/spy_operations.cpp result_weights	implemented	City district manager supplies replacement rules and fallout.
 0x2be7c90	c6::spy_operations::World::AbortMission	tests/spy_operations.cpp abort_mission	implemented	Notification delivery and event subscribers supplied. Localization excluded.
 0x2be7f20	c6::spy_operations::World::ResetSpyData	tests/spy_operations.cpp unit_state	implemented	-
+0x2be8070	c6::spy_operations::World::ResetFailedSpy	tests/spy_operations.cpp failures	implemented	Ordinary placement and notification subscriber. Localization excluded.
+0x2be82d0	c6::spy_operations::World::CaptureSpy	tests/spy_operations.cpp casualties	implemented	Borrowed captor list and off-map state. Host destroy callback must retain unit through reporting.
+0x2be8800	c6::spy_operations::World::RewardCounterSpy	tests/spy_operations.cpp counterspies	implemented	Live counterspy manager and target city required. Localization excluded.
+0x2be8b40	c6::spy_operations::World::LevelUpSpy	tests/spy_operations.cpp counterspies	implemented	Requires maximum level and initialized promotion definitions.
+0x2be9530	c6::spy_operations::World::ComputeNeededDieRoll	tests/spy_operations.cpp result_weights	implemented	Initialized operation and modifier data. Live spy roster, districts, plot and city ownership.
+0x2be98f0	c6::spy_operations::World::GetNumRollsForResult	tests/spy_operations.cpp result_weights	implemented	-
 0x2be9ff0	c6::spy_operations::World::DoesPlayerHaveMissionUnderwayAt	tests/spy_operations.cpp eligibility	implemented	Deployed unit records in slot order.
 0x2bea220	c6::spy_operations::PopFront	tests/spy_operations.cpp registration	implemented	-
 0x2bea2a0	c6::spy_operations::UnitEspionage::SetIsEscaping	tests/spy_operations.cpp unit_state	implemented	-
@@ -30,6 +51,7 @@ rva	implementation	test	status	limits
 0x2bea320	c6::spy_operations::UnitEspionage::SetOperationEndTurn	tests/spy_operations.cpp unit_state	implemented	-
 0x2bea330	c6::spy_operations::UnitEspionage::SetOperationEndDestination	tests/spy_operations.cpp unit_state	implemented	-
 0x2c160b0	c6::spy_operations::UnitEspionage::SetOperation	tests/spy_operations.cpp unit_state	implemented	-
+0x2c16240	c6::spy_operations::UnitEspionage::GetEspionageBonus	tests/spy_operations.cpp result_weights	implemented	Initialized bonus rows with operation indices.
 0x2c162c0	c6::spy_operations::UnitEspionage::AddEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	-
 0x2c16340	c6::spy_operations::UnitEspionage::RemoveEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	-
 0x2c16420	c6::spy_operations::UnitEspionage::GetEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	First nonmatching index as observed in XP2.
@@ -60,6 +82,48 @@ rva	implementation	test	status	limits
 0x2db1a60	c6::spy_operations::SpyListeningPost::GetTimeToComplete	tests/spy_operations.cpp timing	implemented	Calls the shared duration rule.
 0x2db1b10	c6::spy_operations::SpyListeningPost::Deactivate	tests/spy_operations.cpp post_handler, interrupted	implemented	Ordinary placement or host kill callback.
 0x2db1c10	c6::spy_operations::SpyListeningPost::GetOperationHash	tests/spy_operations.cpp registration	implemented	-
+0x2db24b0	c6::spy_operations::SpySabotageProduction::Register	tests/spy_operations.cpp district_handler	implemented	-
+0x2db24e0	c6::spy_operations::SpySabotageProduction::Create	tests/spy_operations.cpp district_handler	implemented	-
+0x2db2550	c6::spy_operations::SpySabotageProduction::GetOperationType	tests/spy_operations.cpp district_handler	implemented	-
+0x2db2580	c6::spy_operations::SpySabotageProduction::SpySabotageProduction	tests/spy_operations.cpp district_handler	implemented	-
+0x2db25b0	c6::spy_operations::SpySabotageProduction::CanStart	tests/spy_operations.cpp district_handler, sabotage_effects	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2db2800	c6::spy_operations::SpySabotageProduction::Start	tests/spy_operations.cpp district_handler, sabotage_effects	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db2960	c6::spy_operations::SpySabotageProduction::Update	tests/spy_operations.cpp district_handler	implemented	Requires movement services.
+0x2db2980	c6::spy_operations::SpySabotageProduction::CheckComplete	tests/spy_operations.cpp district_handler	implemented	-
+0x2db2990	c6::spy_operations::SpySabotageProduction::TurnStartCheck	tests/spy_operations.cpp district_handler, sabotage_effects	implemented	Deployed actor. Missing city waits.
+0x2db2a90	c6::spy_operations::SpySabotageProduction::GetTimeToComplete	tests/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db2ba0	c6::spy_operations::SpySabotageProduction::ResolveOperation	tests/spy_operations.cpp district_handler, sabotage_effects	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
+0x2db3420	c6::spy_operations::SpySabotageProduction::HasBuildingToPillage	tests/spy_operations.cpp sabotage_effects	implemented	Uses live district and building damage rules.
+0x2db34b0	c6::spy_operations::SpySabotageProduction::PillageAllBuildingsInTile	tests/spy_operations.cpp sabotage_effects	implemented	Requires editable district buildings, current production costs and synchronous pillage effects.
+0x2db3520	c6::spy_operations::SpySabotageProduction::Deactivate	tests/spy_operations.cpp district_handler, sabotage_effects	implemented	Ordinary placement. Escaping spies retain loot and operation.
+0x2db35c0	c6::spy_operations::SpySiphonFunds::Register	tests/spy_operations.cpp district_handler	implemented	-
+0x2db35f0	c6::spy_operations::SpySiphonFunds::Create	tests/spy_operations.cpp district_handler	implemented	-
+0x2db3660	c6::spy_operations::SpySiphonFunds::GetOperationType	tests/spy_operations.cpp district_handler	implemented	-
+0x2db3690	c6::spy_operations::SpySiphonFunds::SpySiphonFunds	tests/spy_operations.cpp district_handler	implemented	-
+0x2db36c0	c6::spy_operations::SpySiphonFunds::CanStart	tests/spy_operations.cpp district_handler, siphoning	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2db3900	c6::spy_operations::SpySiphonFunds::Start	tests/spy_operations.cpp district_handler, siphoning	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db3a60	c6::spy_operations::SpySiphonFunds::Update	tests/spy_operations.cpp district_handler	implemented	Requires movement services.
+0x2db3a80	c6::spy_operations::SpySiphonFunds::CheckComplete	tests/spy_operations.cpp district_handler	implemented	-
+0x2db3a90	c6::spy_operations::SpySiphonFunds::TurnStartCheck	tests/spy_operations.cpp district_handler, siphoning	implemented	Deployed actor. Missing city waits.
+0x2db3c30	c6::spy_operations::SpySiphonFunds::GetTimeToComplete	tests/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db3e20	c6::spy_operations::SpySiphonFunds::ResolveOperation	tests/spy_operations.cpp district_handler, siphoning	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
+0x2db4510	c6::spy_operations::SpySiphonFunds::Deactivate	tests/spy_operations.cpp district_handler, siphoning	implemented	Ordinary placement. Escaping spies retain loot and operation.
+0x2db45b0	c6::spy_operations::SpyStealTechBoost::Register	tests/spy_operations.cpp district_handler	implemented	-
+0x2db45e0	c6::spy_operations::SpyStealTechBoost::Create	tests/spy_operations.cpp district_handler	implemented	-
+0x2db4650	c6::spy_operations::SpyStealTechBoost::GetOperationType	tests/spy_operations.cpp district_handler	implemented	-
+0x2db4680	c6::spy_operations::SpyStealTechBoost::SpyStealTechBoost	tests/spy_operations.cpp district_handler	implemented	-
+0x2db46b0	c6::spy_operations::SpyStealTechBoost::CanStart	tests/spy_operations.cpp district_handler, stealing	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2db49b0	c6::spy_operations::SpyStealTechBoost::Start	tests/spy_operations.cpp district_handler, stealing	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db4b10	c6::spy_operations::SpyStealTechBoost::Update	tests/spy_operations.cpp district_handler	implemented	Requires movement services.
+0x2db4b30	c6::spy_operations::SpyStealTechBoost::CheckComplete	tests/spy_operations.cpp district_handler	implemented	-
+0x2db4b40	c6::spy_operations::SpyStealTechBoost::TurnStartCheck	tests/spy_operations.cpp district_handler, stealing	implemented	Deployed actor. Missing city waits.
+0x2db4c50	c6::spy_operations::SpyStealTechBoost::GetTimeToComplete	tests/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db4ea0	c6::spy_operations::SpyStealTechBoost::ResolveOperation	tests/spy_operations.cpp district_handler, stealing	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
+0x2db52e0	c6::spy_operations::SpyStealTechBoost::FindBestBoostToSteal	tests/spy_operations.cpp stealing	implemented	Dispatch through the active handler.
+0x2db5340	c6::spy_operations::SpyStealTechBoost::BestBoostToSteal	tests/spy_operations.cpp stealing	implemented	Shared version uses technology definition order.
+0x2db5500	c6::spy_operations::SpyStealTechBoost::StealBoosts	tests/spy_operations.cpp stealing	implemented	Live technology graph and research effects. Localized text excluded.
+0x2db5840	c6::spy_operations::SpyStealTechBoost::Deactivate	tests/spy_operations.cpp district_handler, stealing	implemented	Ordinary placement. Escaping spies retain loot and operation.
+0x2db58c0	c6::PlayerEspionage::GetExtraStealTechBoosts	tests/spy_operations.cpp stealing	implemented	-
 0x2dbde90	c6::spy_operations::xp1::SpyGainSources::Register	tests/spy_operations.cpp registration, archived_registry	implemented	-
 0x2dbdec0	c6::spy_operations::xp1::SpyGainSources::Create	tests/spy_operations.cpp registration	implemented	-
 0x2dbdf30	c6::spy_operations::xp1::SpyGainSources::GetOperationType	tests/spy_operations.cpp registration	implemented	-
@@ -72,3 +136,22 @@ rva	implementation	test	status	limits
 0x2dbe6d0	c6::spy_operations::xp1::SpyListeningPost::SpyListeningPost	tests/spy_operations.cpp registration	implemented	-
 0x2dbe700	c6::spy_operations::xp1::SpyListeningPost::CanStart	tests/spy_operations.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
 0x2dbe8a0	c6::spy_operations::xp1::SpyListeningPost::GetOperationHash	tests/spy_operations.cpp registration	implemented	-
+0x2dc08d0	c6::spy_operations::xp1::SpySabotageProduction::Register	tests/spy_operations.cpp district_handler, archived_registry	implemented	-
+0x2dc0900	c6::spy_operations::xp1::SpySabotageProduction::Create	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc0970	c6::spy_operations::xp1::SpySabotageProduction::GetOperationType	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc09a0	c6::spy_operations::xp1::SpySabotageProduction::SpySabotageProduction	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc09d0	c6::spy_operations::xp1::SpySabotageProduction::CanStart	tests/spy_operations.cpp district_handler, sabotage_effects	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2dc0cb0	c6::spy_operations::xp1::SpySabotageProduction::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc0ce0	c6::spy_operations::xp1::SpySiphonFunds::Register	tests/spy_operations.cpp district_handler, archived_registry	implemented	-
+0x2dc0d10	c6::spy_operations::xp1::SpySiphonFunds::Create	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc0d80	c6::spy_operations::xp1::SpySiphonFunds::GetOperationType	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc0db0	c6::spy_operations::xp1::SpySiphonFunds::SpySiphonFunds	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc0de0	c6::spy_operations::xp1::SpySiphonFunds::CanStart	tests/spy_operations.cpp district_handler, siphoning	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2dc10c0	c6::spy_operations::xp1::SpySiphonFunds::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc10f0	c6::spy_operations::xp1::SpyStealTechBoost::Register	tests/spy_operations.cpp district_handler, archived_registry	implemented	-
+0x2dc1120	c6::spy_operations::xp1::SpyStealTechBoost::Create	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc1190	c6::spy_operations::xp1::SpyStealTechBoost::GetOperationType	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc11c0	c6::spy_operations::xp1::SpyStealTechBoost::SpyStealTechBoost	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc11f0	c6::spy_operations::xp1::SpyStealTechBoost::CanStart	tests/spy_operations.cpp district_handler, stealing	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2dc1580	c6::spy_operations::xp1::SpyStealTechBoost::BestBoostToSteal	tests/spy_operations.cpp stealing	implemented	Critical flags supplied. XP1 uses initialized graph iteration through the relations manager.
+0x2dc15b0	c6::spy_operations::xp1::SpyStealTechBoost::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-

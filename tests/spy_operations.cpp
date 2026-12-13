@@ -1,6 +1,9 @@
 #include "c6/spy_operations.hpp"
 
 #include "c6/contact.hpp"
+#include "c6/disaster_damage.hpp"
+#include "c6/elimination.hpp"
+#include "c6/pillage.hpp"
 #include "c6/fortify.hpp"
 #include "c6/teleport_operations.hpp"
 #include "c6/unit_activation.hpp"
@@ -15,6 +18,8 @@ using namespace c6;
 using namespace c6::spy_operations;
 namespace init = initialization;
 constexpr Hash gain = 0xed72b77d, listen = 0xc70c4768, unit_id = 0x10001;
+constexpr Hash sabotage = 0x09c1ecc1, siphon = 0x223eea54, steal = 0xd8687469, counter = 0x886ffcd1;
+constexpr PlotCoord away{5, 6};
 constexpr PlotCoord here{6, 6}, invalid{-9999, -9999};
 constexpr NotificationTarget target{1, 1, unit_id};
 
@@ -40,8 +45,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     UnitExperience xp{record, record.health, promotions, live.can_promote, live.notify_needed};
     SpyUnit spy{xp};
     PlayerEspionage spies{1};
-    unit_operations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen}}};
-    Types types{definitions, {0, 9, 3}};
+    unit_operations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen},
+                                             {sabotage}, {siphon}, {steal}, {counter}}};
+    Types types{definitions, {0, 9, 3, 3, 3, 3, 0}};
     Registry registry{definitions};
     TrainingDistricts training{map, {}};
     teleport_operations::World placement{world, training};
@@ -55,8 +61,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     UnitEspionage& state = missions.units[1].try_emplace(unit_id, spy, types).first->second;
     plot_yield::DistrictState center{0, true};
     DistrictWork district{center, p->index};
-    ZoningDefinition zoning[1]{};
-    PlayerDistrictProduction district_owner{zoning, {0}};
+    ZoningDefinition zoning[3]{};
+    PlayerDistrictProduction district_owner{zoning, {0, 1, 2}};
     DistrictProduction districts{district_owner, yields, {&district}};
     Id fallout = 0, jumps = 0;
     std::vector<Hash> log, kills;
@@ -135,7 +141,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
     void Send(Id owner, Hash id, ops::Event event) override {
-        check(owner == 1 && id == unit_id, "event target");
+        check((owner == 1 && id == unit_id) || (owner == 0 && id == 2), "event target");
         log.push_back(Hash(event.type));
         events.push_back(event);
     }
@@ -191,6 +197,9 @@ void archived_registry() {
     for (Hash i = 0; i < 63; ++i) slots.push_back({0x10000000 + i});
     slots[41].hash = gain;
     slots[43].hash = listen;
+    slots[45].hash = sabotage;
+    slots[46].hash = siphon;
+    slots[47].hash = steal;
     const unit_operations::Definitions rows{std::move(slots)};
     Types types{rows, std::vector<Id>(63)};
     Registry registry{rows};
@@ -198,9 +207,13 @@ void archived_registry() {
     World world{f.placement, f.contacts, types, registry, 10, 3};
     xp1::SpyGainSources::Register(registry, world);
     xp1::SpyListeningPost::Register(registry, world);
+    xp1::SpySabotageProduction::Register(registry, world);
+    xp1::SpySiphonFunds::Register(registry, world);
+    xp1::SpyStealTechBoost::Register(registry, world);
     check(registry.SlotCount() == 63 && dynamic_cast<xp1::SpyGainSources*>(registry.GetHandler(41)) &&
           dynamic_cast<xp1::SpyListeningPost*>(registry.GetHandler(43)), "archive slot and vtable identities");
-    for (auto [index, hash] : std::map<Id, Hash>{{41, gain}, {43, listen}}) {
+    for (auto [index, hash] : std::map<Id, Hash>{{41, gain}, {43, listen}, {45, sabotage},
+                                               {46, siphon}, {47, steal}}) {
         const auto* handler = registry.GetHandler(index);
         check(handler->GetType() == index && handler->GetHash() == hash && !handler->MakeParameters() &&
               registry.GetHandlerFromHash(hash) == handler && registry.GetHandlerIDFromHash(hash) == index,
@@ -563,6 +576,510 @@ void interrupted() {
           tail.events[tail.events.size()-2].first == Id(ops::skip_hash),
           "turn-start success also pops the shifted next order");
 }
+
+struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
+    using Id = init::Id;
+    Id plot_id = map.GetPlotIndex(away);
+    plot_yield::DistrictState zone{1, true};
+    DistrictWork work{zone, plot_id};
+    PillageEffects pillage{map};
+    ResourceClimate resources{};
+    climate::Manager climate{resources, &yields};
+    random_events::Manager disasters{climate};
+    world::RandomEvents disaster_state{};
+    unit_lifetime::Manager lifetime{cities};
+    disaster_damage::Manager damage{disasters, disaster_state, builder, lifetime, *this, *this};
+    PlayerEspionage defender{0};
+    elimination::Captivity prisoners;
+    CityGold gold{7 * 256 + 255};
+    PromotionUnitType promotion_type[1]{{0, 0}};
+    std::vector<Notification> enemy_notices;
+    std::vector<Id> pillaged, boosted;
+    std::vector<Hash> signals, casualties;
+    Id incursions = 0;
+    bool detected = false;
+
+    DistrictFixture() {
+        player.treasury.SetGoldBalance(3 * 256);
+        auto& other = grants.State(0);
+        techs.definitions = {{100}, {100}, {100}, {100, -1, true}};
+        techs.nodes = {{0}, {1}, {2}, {3}};
+        techs.iteration = {2, 1, 0, 3};
+        techs.boosts = {{0, 50}, {1, 50}, {2, 50}};
+        player.techs.Reset(techs);
+        other.techs.Reset(techs);
+        other.techs.acquired = {true, false, true, true};
+        other.techs.boost_triggered[1] = true;
+        relations.technologies = &techs;
+        relations.sources[0].techs = &other.techs;
+        relations.sources[1].techs = &player.techs;
+        relations.critical_techs = {1, 2};
+        player.research_effects.boost = [&](research::BoostReport event, Id tech, Id, Id source) {
+            check(source == 4, "spy Eureka source");
+            if (event == research::BoostReport::triggered) boosted.push_back(tech);
+        };
+        auto& site = yields.plots.at(plot_id);
+        site.owner = 0;
+        site.city_id = city.key.id;
+        site.district = &zone;
+        districts.districts.push_back(&work);
+        districts.fallout_turns = [&](Id index) { return index == plot_id ? fallout : 0; };
+        queue.effects.pillage = &pillage;
+        queue.buildings_q8.resize(4);
+        defs.buildings.resize(4);
+        defs.yields.resize(6);
+        const auto location = std::int16_t(plot_id);
+        city.buildings.entries = {{location}, {location}, {location}, {std::int16_t(p->index)}};
+        damage.buildings = {{20}, {100}, {80}, {100}};
+        pillage.building_changed = [&](Id index, bool value) {
+            check(value && city.buildings.IsPillaged(index), "pillage before report");
+            pillaged.push_back(index);
+        };
+        grants.types[0].hash = 0xabcd;
+        promotions.types = promotion_type;
+        missions.max_level = 4;
+        missions.source_bonus = 2;
+        missions.damage = &damage;
+        missions.city_gold.emplace(&city, gold);
+        missions.players.emplace(0, defender);
+        missions.captivity.emplace(0, prisoners);
+        missions.incursion_signal = [&](Id target, Id owner) {
+            check(target == 0 && owner == 1 && missions.incursions.at(target).at(owner).at(0xc298a89c).back()
+                  == ctx.turn, "incursion data before signal");
+            ++incursions;
+        };
+        missions.signal = [&](Hash operation, Id owner, WorkerCityID key, bool discovered) {
+            check(owner == 1 && key == city.key && operations.location == away, "mission signal before jump");
+            signals.push_back(operation);
+            detected = discovered;
+        };
+        missions.casualty_report = [&](Hash event, Hash type, Id owner, Id target, Id index) {
+            check(event == 0x8282be20 && owner == 1 && operations.IsDelayedDeath(), "delayed before report");
+            if (type == 0x71fac12e) check(index == 0 && target == 0, "capture index");
+            casualties.push_back(type);
+        };
+        spies.city_at = [](PlotCoord) -> std::optional<WorkerCityID> { return {}; };
+        spies.destroy = [&](SpyUnit& victim, bool delayed, Id killer) {
+            check(delayed && killer == -1 && prisoners.spies.size() == 1 && spies.off_map.size() == 1,
+                  "captor and off-map lists before destruction");
+            cities.DelayedDestroy(&victim.experience.unit);
+        };
+        defender.notify = [&](Id owner, const Notification& note) {
+            check(owner == 0, "target notification recipient");
+            enemy_notices.push_back(note);
+        };
+        for (auto op : {sabotage, siphon, steal}) types.missions[op] = {1, 13, 1, 2, 1};
+        xp1::SpySabotageProduction::Register(registry, missions);
+        xp1::SpySiphonFunds::Register(registry, missions);
+        xp1::SpyStealTechBoost::Register(registry, missions);
+        registry.Register(std::make_unique<ops::BaseHandler>(counter));
+        registry.Bind(ctx);
+    }
+
+    void deploy(Hash operation, Hash seed) {
+        gameplay.Initialize(seed);
+        const auto result = actor.Execute(order(operation));
+        check(result == ops::Result::continued && operations.queue.size() == 1 &&
+              operations.location == away && group.location == away && !mover.CanMove() &&
+              !formation.remaining_q8 && state.end_turn == 13 && !gameplay.GetCallCount(),
+              "district mission queued with live placement");
+    }
+
+    void due() {
+        ctx.turn = 13;
+        start.TurnStartCheck(unit_id);
+        check(operations.queue.empty() && !state.end_turn && spies.history.size() == 1 &&
+              spies.history.front().plot == plot_id && spies.history.front().turn == 13 &&
+              gameplay.GetCallCount() == 1, "mission resolved through unit activation");
+    }
+
+    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+    void ClearOperations(combat::MeleeUnit&) override {}
+    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Kill(combat::MeleeUnit&, bool, Id) override {}
+    void StartDestroy(Hash, Id) override {}
+    std::span<const Hash> DistrictOrder(Hash) const override { return {}; }
+    TurnDistrict* FindDistrict(Id, Hash) override { return nullptr; }
+    void SignalBesieged(Hash) override {}
+    void NotifyBesieged(Id, Hash, Hash) override {}
+    Id GarrisonHeal() const override { return 0; }
+    bool IsMajor(Id) const override { return true; }
+    bool CanRaze(Hash, Id) const override { return false; }
+    void ReportDamage(Hash, Hash, Id, Id) override {}
+};
+
+template<class Base, class Active>
+void district_handler(Hash operation, Id index) {
+    DistrictFixture f;
+    Base base(f.missions);
+    Active active(f.missions);
+    Registry registry{f.definitions};
+    check(Base::GetOperationHash() == operation && Active::GetOperationHash() == operation &&
+          Base::Create(f.missions)->GetHash() == operation && Active::Create(f.missions)->GetHash() == operation &&
+          Base::GetOperationType(registry) == -1 && Base::Register(registry, f.missions) &&
+          Base::GetOperationType(registry) == index && Active::Register(registry, f.missions) &&
+          Active::GetOperationType(registry) == index && dynamic_cast<Active*>(registry.GetHandler(index)),
+          "district operation registration");
+    const auto request = f.order(operation);
+    const ops::Node node{request};
+    check(!base.CanStart(nullptr, request, here, true) && !active.CanStart(nullptr, request, here, false) &&
+          !active.CanStart(f.actor, request, invalid, false) &&
+          base.CanStart(f.actor, request, here, false) && active.CanStart(f.actor, request, here, false),
+          "district mission query");
+    f.state.SetOperation(gain);
+    check(base.CanStart(f.actor, request, here, false) && !active.CanStart(f.actor, request, here, true),
+          "only active handler checks idle");
+    f.state.SetOperation(UINT32_MAX);
+    f.config.slots[0].level = contact::minor;
+    check(base.CanStart(f.actor, request, here, false) && !active.CanStart(f.actor, request, here, false),
+          "minor excluded in XP1");
+    f.config.slots[0].level = init::major;
+    f.fallout = 1;
+    check(!active.CanStart(f.actor, request, here, false) &&
+          active.CanStart(f.actor, request, here, true) == (operation == steal), "contamination and preview");
+    f.fallout = 0;
+    f.zone.complete = false;
+    check(!base.CanStart(f.actor, request, here, false) &&
+          active.CanStart(f.actor, request, here, false) == (operation == steal), "XP1 campus can be unfinished");
+    f.zone.complete = true;
+    auto& other = f.player.units.try_emplace(2u, 1, 0, 2u).first->second;
+    other.operations.location = away;
+    other.operations.espionage_operation = index;
+    check(active.CanStart(f.actor, request, here, false) == (operation == siphon), "null result duplicate rule");
+    std::vector<Hash> results{99};
+    f.missions.target_plots = &results;
+    check(!active.CanStart(f.actor, request, here, false) && results.front() == 99, "duplicate with results");
+    other.operations.delayed_death = true;
+    check(active.CanStart(f.actor, request, here, false) && results == std::vector<Hash>{Hash(f.plot_id)} &&
+          !f.gameplay.GetCallCount(), "district output");
+    f.missions.target_plots = nullptr;
+    ops::StartData start;
+    check(base.GetTimeToComplete(f.actor) == 3, "duration");
+    base.Start(f.actor, node, start);
+    check(start.action && !start.remove && f.events.back() == ops::Event{ops::EventType::started, operation} &&
+          f.operations.espionage_operation == index && f.state.end_turn == 13 &&
+          f.operations.location == away && !f.mover.CanMove(), "start jumps and finishes moves");
+    f.mover.remaining_q8 = f.formation.remaining_q8 = 256;
+    ops::ProcessingData data{.done = true, .action = true};
+    check(!base.Update(f.actor, node, data) && !data.done && data.action && !f.mover.CanMove(),
+          "update consumes moves");
+    data.done = true;
+    check(base.CheckComplete(f.actor, node, data) && !data.done && !base.TurnStartCheck(nullptr) &&
+          !base.TurnStartCheck(&f.actor), "not due");
+    f.state.SetIsEscaping(true);
+    check(!base.Deactivate(f.actor, node) && f.state.escaping && f.operations.location == away,
+          "leave escape data intact");
+    f.state.SetIsEscaping(false);
+    check(!base.Deactivate(f.actor, node) && !f.state.end_turn && f.operations.location == here &&
+          f.events.back().type == ops::EventType::deactivated, "ordinary cancellation");
+    f.types.missions.erase(operation);
+    start = {};
+    base.Start(f.actor, node, start);
+    check(start.remove && !start.action && f.operations.location == here, "missing mission row");
+    f.plot.city_id = 999;
+    f.state.SetOperation(operation);
+    f.state.SetOperationEndTurn(8);
+    check(!active.TurnStartCheck(&f.actor), "no city waits");
+    base.ResolveOperation(f.actor);
+    check(f.operations.espionage_operation == -1 && !f.state.end_turn && f.spies.history.empty() &&
+          !f.gameplay.GetCallCount(), "no city resolution");
+}
+
+void result_weights() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    check(!w.IsRequiredDistrictContaminated(nullptr, 1) && !w.IsRequiredDistrictContaminated(&f.city, 1),
+          "no contamination");
+    f.fallout = 3;
+    check(w.IsRequiredDistrictContaminated(&f.city, 1), "district contamination");
+    w.JumpToDistrict(f.actor, 2);
+    check(f.kills == std::vector<Hash>{UINT32_MAX}, "jump lost district");
+    w.JumpToDistrict(f.actor, 1);
+    check(f.operations.location == away, "district jump");
+    check(w.GetNumRollsForResult(8, 7) == 0 && w.GetNumRollsForResult(3, 18) == 216 &&
+          w.GetNumRollsForResult(10, 11) == 54, "inclusive dice counts");
+    check(w.ComputeNeededDieRoll(siphon, f.actor, nullptr, away) == 12 &&
+          w.GetResultsArray(siphon, f.actor, nullptr, away) == std::array<Id, 6>{4,16,36,25,54,81},
+          "six result weights");
+    const Hash seeds[] = {0,4,1,5,2,3}, next[] = {12345,119106029,1103527590,1222621274,2207042835,3310558080};
+    for (Id i = 0; i < 6; ++i) {
+        f.gameplay.Initialize(seeds[i]);
+        check(w.GetEspionageResult(siphon, f.actor, nullptr) == i && f.gameplay.GetCallCount() == 1 &&
+              f.gameplay.GetSeed() == next[i], "one weighted gameplay draw");
+    }
+    f.types.missions.at(siphon).base_probability = -30;
+    check(w.GetResultsArray(siphon, f.actor, nullptr, away) == std::array<Id, 6>{1,3,6,10,15,181},
+          "floor weights");
+    f.types.missions.at(siphon).base_probability = 40;
+    check(w.GetResultsArray(siphon, f.actor, nullptr, away) == std::array<Id, 6>{181,15,10,6,3,1},
+          "ceiling weights");
+    f.types.missions.at(siphon).base_probability = 13;
+    f.state.bonuses = {{4, false, 13}, {4, true, 3}, {4, true, 7}};
+    check(f.state.GetEspionageBonus(siphon, true) == 3 && !f.state.GetEspionageBonus(steal, true),
+          "first matching side and operation");
+    f.spies.sources.push_back({f.city.key, 20});
+    f.spies.global_offense = 1;
+    f.defender.global_defense = 2;
+    w.district_defense[0] = {{&f.work, 2}, {&f.district, 3}, {&f.work, -1}};
+    w.city_defense[&f.city] = 1;
+    check(w.ComputeNeededDieRoll(siphon, f.actor, nullptr, away) == 14, "city, district and source bonuses");
+    f.zone.pillaged = true;
+    check(w.ComputeNeededDieRoll(siphon, f.actor, nullptr, away) == 12, "pillaged district excluded");
+    check(!w.GetCounterSpy(away) && !w.GetCounterSpy(invalid), "no counterspy");
+}
+
+void siphoning() {
+    DistrictFixture f;
+    f.deploy(siphon, 3);
+    xp1::SpySiphonFunds funds(f.missions);
+    f.ctx.turn = 11;
+    check(!funds.TurnStartCheck(&f.actor) && f.state.gold == -24 && !f.gold.siphoned_gold,
+          "whole yield plus one times duration");
+    f.gold.yield_q8 = 3 * 256;
+    f.start.TurnStartCheck(unit_id);
+    check(f.state.gold == -24 && !f.gameplay.GetCallCount(), "falling target leaves amount");
+    f.gold.yield_q8 = 9 * 256;
+    f.start.TurnStartCheck(unit_id);
+    check(f.state.gold == -30, "higher yield replaces amount");
+    f.gold.yield_q8 = 12 * 256;
+    f.due();
+    check(f.player.treasury.GetGoldBalance() == 33 * 256 && f.gold.siphoned_gold == 30 &&
+          f.signals == std::vector<Hash>{siphon} && !f.detected && f.operations.location == here &&
+          f.spies.history.front().result == 5 && f.spies.history.front().extra == 30 &&
+          f.spies.history.front().level == 3 && f.live.can_promote && f.jumps == 3 &&
+          f.notices.front().type == 0x9bb6e2cd && f.enemy_notices.front().type == 0x03147265 &&
+          f.enemy_notices.front().location == here && !f.state.gold, "treasury, debt, level and notifications");
+    TreasuryInputs tax{.cities = {&f.gold, 1}};
+    auto& treasury = f.grants.State(0).treasury;
+    (void)treasury.DoTaxForGold(tax);
+    check(!treasury.GetGoldBalance() && f.gold.siphoned_gold == 18, "debt withheld through treasury");
+
+    DistrictFixture seen;
+    seen.deploy(siphon, 2);
+    seen.state.end_turn = 0;
+    seen.types.turns[4] = 1;
+    seen.gold.yield_q8 = 255;
+    seen.start.TurnStartCheck(unit_id);
+    check(!seen.state.gold && !seen.gameplay.GetCallCount(), "nonpositive deadline and single gold ignored");
+    seen.gold.yield_q8 = 256;
+    seen.start.TurnStartCheck(unit_id);
+    check(seen.state.gold == -2, "two gold counts");
+    seen.state.end_turn = 13;
+    seen.due();
+    check(seen.operations.location == away && seen.state.escaping && seen.state.gold == 2 &&
+          seen.operations.espionage_operation == 4 && seen.spies.history.front().extra == 2 &&
+          !seen.gold.siphoned_gold && seen.player.treasury.GetGoldBalance() == 3 * 256 &&
+          seen.reports.empty() && seen.notices.size() == 2 && seen.signals.empty() &&
+          seen.notices[0].type == PlayerEspionage::escape_route &&
+          seen.notices[1].type == PlayerEspionage::dragnet_priority, "detected funds held until escape");
+}
+
+void stealing() {
+    DistrictFixture f;
+    SpyStealTechBoost base(f.missions);
+    xp1::SpyStealTechBoost active(f.missions);
+    Registry absent{f.definitions};
+    check(base.BestBoostToSteal(1, 0) == 2 && active.BestBoostToSteal(1, 0) == 1 &&
+          !f.spies.GetExtraStealTechBoosts() && active.FindBestBoostToSteal(f.registry, 1, 0) == 1 &&
+          base.FindBestBoostToSteal(absent, 1, 0) == -1 && active.BestBoostToSteal(-1, 0) == -1 &&
+          base.BestBoostToSteal(1, -1) == -1, "last critical in definition versus graph order");
+    f.spies.extra_boosts = 1;
+    f.deploy(steal, 3);
+    f.due();
+    check(f.boosted == std::vector<Id>{1, 2} && f.player.techs.progress_q8[1] == 50 * 256 &&
+          f.player.techs.progress_q8[2] == 50 * 256 && f.spies.history[0].extra == 1 &&
+          f.spies.history[0].level == 3 && f.signals == std::vector<Hash>{steal} &&
+          f.notices.size() == 2 && f.notices[1].type == 0x02166460 &&
+          f.enemy_notices.size() == 2 && f.enemy_notices.front().location == away &&
+          f.enemy_notices.front().type == 0x94c75967, "multiple stolen boosts reselect after each award");
+    check(active.BestBoostToSteal(1, 0) == 0 && active.StealBoosts(f.actor) == 0 &&
+          active.StealBoosts(f.actor) == -1, "ordinary fallback then exhaustion");
+    std::vector<Hash> results;
+    f.missions.target_plots = &results;
+    check(!active.CanStart(f.actor, f.order(steal), here, false) && results.front() == Hash(f.plot_id) &&
+          active.CanStart(f.actor, f.order(steal), here, true), "target written before no-tech rejection");
+    f.player.techs.acquired.assign(4, true);
+    check(!active.CanStart(f.actor, f.order(steal), here, true), "all known blocks preview");
+
+    DistrictFixture seen;
+    seen.deploy(steal, 2);
+    seen.due();
+    check(seen.spies.history.front().result == 4 && seen.spies.history.front().extra == 1 &&
+          seen.state.stolen_boost == 1 && seen.state.escaping && seen.boosted.empty() &&
+          !seen.live.can_promote && seen.signals.empty(), "detected mission carries one pending Eureka");
+    DistrictFixture aborted;
+    aborted.deploy(steal, 3);
+    aborted.player.techs.acquired.assign(4, true);
+    aborted.start.TurnStartCheck(unit_id);
+    check(aborted.operations.queue.empty() && !aborted.gameplay.GetCallCount() &&
+          aborted.notices.front().type == PlayerEspionage::mission_aborted, "new knowledge aborts early");
+}
+
+void sabotage_effects() {
+    DistrictFixture f;
+    xp1::SpySabotageProduction handler(f.missions);
+    check(!handler.HasBuildingToPillage(nullptr) && handler.HasBuildingToPillage(&f.city),
+          "sabotage requires pillageable building");
+    f.deploy(sabotage, 3);
+    f.due();
+    check(f.pillaged == std::vector<Id>{1,2,0} && !f.city.buildings.IsPillaged(3) && !f.zone.pillaged &&
+          f.queue.buildings_q8 == std::vector<Id>{15*256,75*256,60*256,0} &&
+          !handler.HasBuildingToPillage(&f.city) && f.operations.location == here &&
+          f.spies.history[0].extra == -1 && f.notices[0].type == 0x85bb9ff0 &&
+          f.enemy_notices[0].type == 0xb59013a5 && f.enemy_notices[0].location == here &&
+          f.signals == std::vector<Hash>{sabotage} && !f.detected, "district buildings and repair progress");
+    DistrictFixture seen;
+    seen.deploy(sabotage, 2);
+    seen.due();
+    check(seen.detected && seen.state.escaping && seen.live.can_promote && seen.pillaged.size() == 3 &&
+          seen.operations.location == away && seen.notices.size() == 3 &&
+          seen.notices[1].type == PlayerEspionage::escape_route && seen.enemy_notices[0].location == away &&
+          seen.spies.history.front().level == 3, "detected sabotage still damages and promotes");
+    DistrictFixture aborted;
+    aborted.deploy(sabotage, 3);
+    SpySabotageProduction interrupt(aborted.missions);
+    interrupt.PillageAllBuildingsInTile(aborted.actor);
+    check(aborted.pillaged.size() == 3 && interrupt.TurnStartCheck(&aborted.actor) &&
+          aborted.notices[0].type == PlayerEspionage::mission_aborted &&
+          !aborted.gameplay.GetCallCount(), "no eligible buildings aborts before deadline");
+}
+
+void failures() {
+    DistrictFixture f;
+    f.deploy(siphon, 5);
+    f.state.gold = -21;
+    f.due();
+    check(f.operations.location == here && !f.state.gold && !f.state.escaping &&
+          f.notices[0].type == 0xfb7aadb4 && f.spies.history[0].result == 3 &&
+          !f.spies.history[0].extra && !f.live.can_promote, "failed spy resets");
+    f.missions.ResetFailedSpy(steal, f.actor);
+    check(f.notices.size() == 2 && f.events.back().type == ops::EventType(0xfa75d2aa), "failure event");
+    DistrictFixture escape;
+    escape.deploy(steal, 1);
+    escape.due();
+    check(escape.state.escaping && escape.state.stolen_boost == -1 && escape.reports.empty() &&
+          escape.spies.history[0].result == 2 && escape.spies.history[0].extra == -1 &&
+          escape.operations.espionage_operation == 5, "failed and detected");
+    DistrictFixture aborted;
+    aborted.deploy(siphon, 3);
+    aborted.relations.SetIsAllied(1, 0, 0, 10);
+    aborted.start.TurnStartCheck(unit_id);
+    check(aborted.operations.queue.empty() && aborted.notices[0].type == PlayerEspionage::mission_aborted &&
+          !aborted.gameplay.GetCallCount(), "alliance cancels funds");
+}
+
+void casualties() {
+    DistrictFixture killed;
+    killed.deploy(sabotage, 0);
+    killed.defender.counter_yields = {{2,3,1}};
+    killed.due();
+    check(killed.spies.history[0].result == 0 && killed.casualties == std::vector<Hash>{0x2abc3323} &&
+          killed.operations.IsDelayedDeath() && killed.operations.location == invalid &&
+          killed.grants.State(0).treasury.GetGoldBalance() == 6 * 256 &&
+          killed.notices[0].type == 0x97fde83a && killed.enemy_notices[0].type == 0x303db0e1 &&
+          killed.pillaged.empty() && killed.incursions == 1, "death, counter yield and incursion");
+    DistrictFixture captured;
+    captured.deploy(steal, 4);
+    captured.record.promotions.insert(8);
+    captured.due();
+    const auto* prisoner = captured.prisoners.GetCapturedSpy(1, 38);
+    check(prisoner && prisoner->promotions == std::vector<Id>{8} && prisoner->level == 2 &&
+          captured.spies.history[0].result == 1 && captured.casualties == std::vector<Hash>{0x71fac12e} &&
+          captured.spies.off_map[0].return_turn == -1 && captured.spies.off_map[0].destination == invalid &&
+          captured.notices[0].type == 0xfbfbde2b && captured.enemy_notices[0].type == 0xfc87bcf9 &&
+          captured.incursions == 1 && captured.boosted.empty(), "captor and original owner both retain records");
+    DistrictFixture direct;
+    auto& w = direct.missions;
+    direct.defender.counter_yields = {{2,1,2}, {3,2,1}, {2,2,4}, {2,9,0}, {4,-1,3}, {2,9,-1}};
+    check(direct.defender.GetCounterSpyYieldAwardPerLevel(2) == 256 &&
+          direct.defender.GetCounterSpyYieldAwardPerLevel(4) == -85 &&
+          !direct.defender.GetCounterSpyYieldAwardPerLevel(5), "Q8 sum filters invalid divisors");
+    direct.grants.economic = Economic{150};
+    w.AwardCounterYield(nullptr, 0);
+    w.AwardCounterYield(&direct.state, -1);
+    w.AwardCounterYield(&direct.state, 0);
+    check(direct.grants.State(0).treasury.GetGoldBalance() == 3 * 256 &&
+          direct.grants.State(0).techs.overflow_q8 == 6 * 256, "speed before level and research overflow");
+    w.AddIncursionData(0, 1, 0xc298a89c, 8);
+    w.AddIncursionData(0, 1, 7, 9);
+    w.AddEspionageIncursion(0, 1, 10);
+    direct.relations.war_types.at(direct.relations.index(0,1)) = 0;
+    w.AddEspionageIncursion(0, 1, 10);
+    check(direct.incursions == 1 && w.incursions.at(0).at(1).at(0xc298a89c) == std::vector<Id>{8, 10} &&
+          w.incursions.at(0).at(1).at(7) == std::vector<Id>{9}, "distinct promises and wartime suppression");
+    w.KillSpy(siphon, direct.actor, nullptr);
+    check(direct.casualties.size() == 1 && direct.incursions == 1, "wartime loss");
+    DistrictFixture captive;
+    captive.missions.CaptureSpy(steal, captive.actor, nullptr);
+    check(captive.prisoners.GetCapturedSpy(1, 38) && captive.incursions == 1, "direct capture");
+}
+
+void counterspies() {
+    DistrictFixture f;
+    auto& w = f.missions;
+    f.deploy(steal, 3);
+    auto& other = f.grants.State(0);
+    const Hash id = 2;
+    auto& guard = other.units.try_emplace(id, 0, 0, id).first->second;
+    guard.citizen_name = 23;
+    guard.operations.location = here;
+    guard.operations.queue.push_back({f.order(counter)});
+    bool ready = false, notify = false;
+    UnitExperience xp{guard, guard.health, f.promotions, ready, notify};
+    xp.level = 2;
+    SpyUnit spy{xp};
+    auto& state = w.units[0].try_emplace(id, spy, f.types).first->second;
+    state.bonuses = {{5, false, 2}};
+    state.adjacent_level_boost = 1;
+    state.nerf_all_enemies = 2;
+    state.boost_all = 5;
+    check(w.GetPromotionGlobalOffenseBonus(0) == 5 && w.GetPromotionGlobalDefenseBonus(0) == 2 &&
+          w.GetCounterSpy(away) == &state && w.ComputeNeededDieRoll(steal, f.actor, &state, away) == 20,
+          "nearby guard level, promotion and operation defense");
+    guard.operations.location = {9,6};
+    auto& remote = f.yields.plots.at(f.map.GetPlotIndex(guard.operations.location));
+    remote.owner = 0;
+    remote.city_id = 42;
+    check(!w.GetCounterSpy(away), "remote guard inactive");
+    state.counterspy_entire_city = true;
+    check(w.GetCounterSpy(away) == &state && w.ComputeNeededDieRoll(steal, f.actor, &state, away) == 19,
+          "citywide guard loses adjacency bonus");
+    guard.operations.delayed_death = true;
+    check(!w.GetCounterSpy(away) && !w.GetPromotionGlobalDefenseBonus(0), "dying guard ignored");
+    guard.operations.delayed_death = false;
+    guard.operations.location = here;
+    auto& mover = other.movement.units[id];
+    mover.type = 0;
+    mover.owner = 0;
+    mover.domain = 2;
+    auto context = f.ctx;
+    context.owner = 0;
+    context.unit_id = id;
+    auto& effects = static_cast<ops::Effects&>(f);
+    ops::Manager actor{mover, guard.operations, nullptr, context, effects, nullptr, &f.moves};
+    w.max_level = 2;
+    w.LevelUpSpy(actor);
+    check(!ready, "maximum level caps promotion");
+    w.max_level = 4;
+    w.RewardCounterSpy(steal, 0, actor);
+    check(ready && guard.operations.queue.empty() && mover.activity == ops::awake &&
+          f.defender.history.size() == 1 && f.defender.history[0].operation == 6 &&
+          f.defender.history[0].result == 5 && f.defender.history[0].level == 2 &&
+          f.enemy_notices.back().type == 0xdd8850e6, "counterspy rewarded and removed from queue");
+    guard.operations.queue.push_back({f.order(counter)});
+    w.manager = [&](Id owner, Hash key) -> ops::Manager& {
+        check(owner == 0 && key == id && f.operations.IsDelayedDeath() && f.spies.history.empty(),
+              "counterspy rewarded between delayed death and mission history");
+        return actor;
+    };
+    f.gameplay.Initialize(0);
+    context.turn = 13;
+    f.due();
+    check(f.spies.history[0].result == 0 && f.defender.history.size() == 2 &&
+          f.defender.history[1].turn == 13 && guard.operations.queue.empty(),
+          "queued failure resolves both spies in order");
+}
 } // namespace
 
 int main() {
@@ -579,6 +1096,16 @@ int main() {
         abort_mission();
         queued();
         interrupted();
+        district_handler<SpySabotageProduction, xp1::SpySabotageProduction>(sabotage, 3);
+        district_handler<SpySiphonFunds, xp1::SpySiphonFunds>(siphon, 4);
+        district_handler<SpyStealTechBoost, xp1::SpyStealTechBoost>(steal, 5);
+        result_weights();
+        siphoning();
+        stealing();
+        sabotage_effects();
+        failures();
+        casualties();
+        counterspies();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
