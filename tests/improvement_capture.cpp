@@ -1,4 +1,5 @@
 #include "c6/improvement_capture.hpp"
+#include "c6/game_components.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -69,6 +70,12 @@ void test_pairing() {
     check(pairs.AddChild(base, b) && pairs.AddChild(base, a) && !pairs.AddChild(base, b) &&
           pairs.GetNumChildren(base) == 2 && pairs.GetChildren(base) == std::vector{b,a},
           "insertion order and duplicates");
+    components::Context context;
+    components::Game game{context, {}};
+    pairs.Initialize(&game);
+    check(pairs.game == &game && pairs.GetParent(a) == base, "attach without resetting pairs");
+    pairs.Initialize(nullptr);
+    check(!pairs.game && pairs.GetParent(b) == base, "null parent clears binding only");
     pairs.DoTurn();
     check(!pairs.MoveChild(base, b) && pairs.MoveChild(other, b) && pairs.GetChildren(base) == std::vector{a}
           && pairs.GetParent(b) == other && !pairs.RemoveChild(base, b), "move by full key");

@@ -9,6 +9,18 @@
 
 namespace c6::initialization {
 
+// Linux XP2 RVA 0x2c19570
+void StartingUnit::ResetGreatPerson() {
+    great_person_individual = great_person_class = -1;
+    great_person_charges = 0;
+}
+
+// The embedded fields and GetGreatPerson view bind the parent by construction.
+// Linux XP2 RVA 0x2c19580
+void StartingUnit::InitializeGreatPerson() {
+    ResetGreatPerson();
+}
+
 // Linux XP2 RVA 0x203b890
 bool GreatPerson::IsGreatPerson() const {
     return individual != -1 && person_class != -1;

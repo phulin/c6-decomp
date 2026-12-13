@@ -220,7 +220,7 @@ void Disembark::Start(ops::Manager&, const ops::Node&, ops::StartData& data) con
 
 // Linux XP2 RVA 0x2c12c50
 bool IsImmobile(const ops::Manager& actor) {
-    return actor.unit.domain == 3 || actor.context.immobile;
+    return actor.unit.domain == 3 || actor.unit.immobile || actor.context.immobile;
 }
 
 // Local adapters for the shared command-side SingleUnit reader and codec.

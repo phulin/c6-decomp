@@ -429,6 +429,7 @@ struct Unit {
     // Roster units borrow the owner's live embark modifier. Standalone units
     // use the resolved bonus in MovementModifiers.
     const initialization::GrantPlayer* movement_owner = nullptr;
+    bool immobile = false;
 
     [[nodiscard]] std::int32_t GetDomain() const;
     [[nodiscard]] bool IsEmbarked() const;

@@ -6,6 +6,9 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2696740
+void ObjectPairing::Initialize(components::Game* parent) { game = parent; }
+
 // Linux XP2 RVA 0x2696760
 void ObjectPairing::Reset() {
     children.clear();

@@ -62,7 +62,7 @@ private:
 };
 
 struct Disabled {
-    const Definitions& definitions;
+    std::reference_wrapper<const Definitions> definitions;
     std::vector<bool> values;
     [[nodiscard]] bool IsValidIndex(Hash index) const;
     [[nodiscard]] bool IsOperationDisabled(Id value) const;

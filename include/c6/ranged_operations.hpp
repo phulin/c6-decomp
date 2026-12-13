@@ -52,7 +52,8 @@ struct Actor {
     Id post_combat_heal = 0;
     Id anti_air_modifier = 0;
     bool bypass_walls = false, enable_wall_attack = false;
-    std::map<Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
+    std::map<Hash, std::uint8_t>& bypass_classes = xp.state.unit.bypass_classes;
+    std::map<Hash, std::uint8_t>& wall_attack_classes = xp.state.unit.wall_attack_classes;
 
     void AddBypassWallsPromotionClass(Hash type, const PromotionClasses&);
     void RemoveBypassWallsPromotionClass(Hash type, const PromotionClasses&);
@@ -71,7 +72,8 @@ struct Actor {
     [[nodiscard]] bool IsCannotAttack() const;
     [[nodiscard]] bool CanAttack() const;
     [[nodiscard]] bool IsSuicide() const;
-    std::vector<Id> points_per_kill{}, points_per_strength{};
+    std::vector<Id>& points_per_kill = xp.state.unit.points_per_kill;
+    std::vector<Id>& points_per_strength = xp.state.unit.points_per_strength;
     void ChangeBonusPointsPerKill(Id person_class, Id delta);
     void ChangeBonusPointsPerKillStrength(Id person_class, Id delta);
     [[nodiscard]] Id GetBonusPointsPerKill(Id person_class) const;

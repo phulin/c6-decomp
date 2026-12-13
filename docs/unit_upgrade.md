@@ -10,13 +10,17 @@ Bind one `unit_upgrade::Manager` per player. The lifetime world and
 `CityTraining` must refer to the same `StartingGrants` roster. Supply the same
 player's `UnitTraining` costs and stockpile, statistics, climate manager, and
 an experience lookup that keeps both the old and newly created units live.
-Use consistent collection indices in all definition views. The manager stores
-the additional discounts and ability counts by full unit ID. The
+Use consistent collection indices in all definition views. Each roster unit
+owns its discount and ability counts. Initial grants, upgrades and formation
+merges share those counts. The upgrade manager borrows the roster's ability
+definitions, unit tags and signal callback. Gold discounts come from the
+player treasury and the strategic discount from the player's unit store.
+XP2 converts the signed whole percentage to Q8 on each change. Adding and
+removing one percent leaves a raw value of -1. The
 [experience view](promotions.md) stores the general and attacking modifiers.
 The command converts a positive combined modifier to a whole percentage
 increment on top of the replacement's initial 256 raw Q8.
-Callers retire those entries and external experience objects after delayed
-cleanup.
+Callers retire external experience objects after delayed cleanup.
 
 Supply the per-player lookup through `unit_operations::Worlds::upgrades`.
 The operation resolves the manager at start, using the acting owner.

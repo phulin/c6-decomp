@@ -208,10 +208,10 @@ void ability_and_operation() {
     manager.abilities = {{}, {.all_combat_units = true}};
     GrantAbility ability;
     check(ability.Initialize() && ability.ability == -1 && ability.Apply(unit, manager) &&
-          ability.Remove(unit, manager) && manager.veterans.empty(), "missing ability still reports success");
-    check(ability.Initialize(0) && ability.Apply(unit, manager) && !manager.veterans.at(unit.id).HasAbility(0),
+          ability.Remove(unit, manager) && unit.veteran.abilities.empty(), "missing ability still reports success");
+    check(ability.Initialize(0) && ability.Apply(unit, manager) && !unit.veteran.HasAbility(0),
           "ability incompatibility ignored by effect");
-    auto& veteran = manager.veterans.at(unit.id);
+    auto& veteran = unit.veteran;
     check(ability.Initialize(1) && ability.Apply(unit, manager) && ability.Apply(unit, manager) &&
           veteran.abilities[1] == 2 && ability.Remove(unit, manager) && veteran.HasAbility(1) &&
           ability.Remove(unit, manager) && !veteran.HasAbility(1), "stacked ability counts");

@@ -544,6 +544,20 @@ bool AdjustCityPopulation::operator()(CityRecord& record) const {
     return true;
 }
 
+// Linux XP2 RVA 0x236b3a0
+bool GrantFreeUnitInCity::Initialize(Int unit_type, Int amount_q8, bool allow_unique_override) {
+    count = amount_q8 >> 8;
+    type = unit_type;
+    use_replacement = allow_unique_override;
+    return true;
+}
+
+// Linux XP2 RVA 0x236b510
+bool GrantFreeUnitInCity::Remove(CityRecord&) const { return false; }
+
+// Linux XP2 RVA 0x236b520
+bool GrantFreeUnitInCity::SupportsRemove() const { return false; }
+
 // Linux XP2 RVA 0x236b490
 bool GrantFreeUnitInCity::operator()(CityRecord& city) const {
     const auto view = training(city);
@@ -553,6 +567,18 @@ bool GrantFreeUnitInCity::operator()(CityRecord& city) const {
     }
     return true;
 }
+
+// Linux XP2 RVA 0x236b010
+bool GrantFreeUnitByClass::Initialize(Int unit_promotion_class) {
+    promotion_class = unit_promotion_class;
+    return true;
+}
+
+// Linux XP2 RVA 0x236b0e0
+bool GrantFreeUnitByClass::Remove(CityRecord&) const { return false; }
+
+// Linux XP2 RVA 0x236b0f0
+bool GrantFreeUnitByClass::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236b080
 bool GrantFreeUnitByClass::operator()(CityRecord& city) const {

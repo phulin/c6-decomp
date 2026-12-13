@@ -1,4 +1,5 @@
 #include "c6/starting_grants.hpp"
+#include "c6/eras.hpp"
 #include "c6/promotions.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/npc.hpp"
@@ -565,6 +566,131 @@ void test_base_promotions() {
            !hostile.gameplay.calls && barred.proposed.empty(), "barbarian rejects starting experience");
 }
 
+void test_unit_startup() {
+    Fixture f;
+    auto& g = f.grants;
+    StartingUnit u{0, 1, first};
+    auto& moving = g.State(0).movement.units[first];
+    u.operations.location = center;
+    u.processed_turn = true;
+    u.direction = u.ai_type = 3;
+    u.levy_duration = u.levy_start = u.lifespan = 11;
+    u.EditDynamicProperties()[123].Set(6);
+    u.SetAiPlanner(&f);
+    expect(u.InitializeInstance(g, g.types[1].hash) && u.type == 1 && !u.GetLocation().IsValid() &&
+           !u.processed_turn && u.direction == -1 && u.ai_type == -1 && u.ai_planner == &f &&
+           !u.levy_duration && !u.levy_start && !u.lifespan && u.GetDynamicProperties().empty(),
+           "instance initialization clears location and properties while retaining planner binding");
+    u.SetAiPlanner(nullptr);
+    expect(!u.ai_planner && !u.InitializeInstance(g, 80) && !u.GetDefinition(g), "unknown definition");
+    moving.embarked = moving.immobile = u.operations.delayed_death = true;
+    moving.activity = skip_turn::sleep;
+    u.operations.automation = 6;
+    expect(!u.InitializeCommon(g, 80, moving) && moving.domain == -1 && !moving.embarked &&
+           !moving.immobile && !u.operations.IsDelayedDeath() && !u.operations.IsAutomated() &&
+           moving.activity == skip_turn::awake, "common fields initialize even on lookup failure");
+    expect(u.InitializeCommon(g, 1, moving) && moving.domain == 2, "common initialization");
+    constexpr Hash domains[]{0x643eada3, 0x5397d46f, 0xb6e1baac, 0xc03bbd2f, 0x44c22cdb};
+    for (Id i = 0; i < 5; ++i) {
+        g.types[1].domain = static_cast<Id>(domains[i]);
+        u.InitializeDomain(g, moving);
+        expect(moving.domain == i, "map domain hash");
+    }
+    g.types[1].domain = 85;
+    u.InitializeDomain(g, moving);
+    expect(moving.domain == -1, "unknown domain");
+    const auto& combat = u.GetCombatModifiers();
+    const auto& sight = u.GetSightModifiers();
+    u.health.combat_modifier = 12;
+    u.vision.see_hidden = 8;
+    expect(combat.GetCombatStrengthModifier() == 12 && sight.see_hidden == 8, "live modifier views");
+    moving.can_heal_after_action = true;
+    u.health.healing = {4, -2, 1};
+    u.health.religious_healing = {3, -8, 12};
+    u.health.healing.Reset(moving);
+    expect(!moving.can_heal_after_action && u.health.healing == c6::combat::HealingModifiers{} &&
+           u.health.religious_healing.enemy == 3, "independent reset including healing flag");
+    u.health.religious_healing.Reset();
+    expect(u.health.religious_healing == c6::combat::HealthReligionModifiers{}, "religious healing reset");
+}
+
+void test_initial_abilities() {
+    Fixture f;
+    auto& g = f.grants;
+    auto& player = g.State(0);
+    unit_operations::Definitions definitions({{skip_turn::skip_hash}, {skip_turn::move_to_hash}});
+    g.operation_definitions = &definitions;
+    g.operation_overrides = {{skip_turn::skip_hash, true}, {0xfeeeca11, true},
+                             {skip_turn::move_to_hash, true}, {skip_turn::skip_hash, false}};
+    g.abilities = {{.all_units = true}, {.all_combat_units = true}, {.tags = {9}},
+                   {.all_units = true, .inactive = true}, {.tags = {10}}};
+    g.unit_tags[1] = {9};
+    g.person_class_count = 2;
+    g.feature_count = 7;
+    g.types[1].spread_charges = 4;
+    player.base_promotions = {{1, 5, 1}};
+    std::vector<Id> gained;
+    g.ability_signal = [&](StartingUnit& u, Id index, bool active) {
+        expect(u.veteran.HasAbility(index) == active && u.promotions.empty(), "signal precedes promotions");
+        gained.push_back(active ? index : -index);
+    };
+    auto& u = *g.Create(0, 1);
+    auto& moving = player.movement.units.at(u.id);
+    expect(gained == std::vector<Id>{0, 1, 2} && u.promotions.contains(5) &&
+           g.CanHaveAbility(u, 2) && !g.CanHaveAbility(u, 4) &&
+           u.veteran.abilities == std::vector<Id>{1, 1, 1, 0, 0}, "eligible active abilities in order");
+    g.AddInitialAbilities(u);
+    expect(gained.size() == 3 && u.veteran.abilities == std::vector<Id>{2, 2, 2, 0, 0},
+           "duplicate initial count does not signal");
+    u.points_per_kill = u.points_per_strength = {5};
+    u.bypass_classes[0] = u.wall_attack_classes[0] = 2;
+    u.archaeology.home_city = 7;
+    u.operations.espionage_operation = 4;
+    u.great_person_charges = 7;
+    u.hero_class = 4;
+    g.types[1].spread_charges = 3;
+    u.trade.IncrementPlunderImmunity(2);
+    moving.ignore_feature = moving.invalid_terrain = moving.ignore_terrain = {true};
+    u.disabled_operations->SetOperationDisabled(0, true);
+    g.ResetUnit(u);
+    expect(u.veteran.abilities == std::vector<Id>(5) && u.points_per_kill == std::vector<Id>(2) &&
+           u.points_per_strength == std::vector<Id>(2) && u.bypass_classes.empty() &&
+           u.wall_attack_classes.empty() && moving.ignore_feature == std::vector<bool>(7) &&
+           moving.invalid_terrain == std::vector<bool>(17) && moving.ignore_terrain == std::vector<bool>(17),
+           "reset sizes arrays against current definitions");
+    expect(u.archaeology.home_city == none && u.operations.espionage_operation == -1 && u.promotions.empty() &&
+           !u.great_person_charges && !u.trade.IsImmuneToPlunder(2) && u.hero_class == -1 &&
+           u.religion.GetSpreadCharges() == 3 && !u.disabled_operations->IsOperationDisabled(0) &&
+           u.disabled_operations->IsOperationDisabled(1), "component resets and ordered XP2 overrides");
+    f.game.game_attached = false;
+    g.AddInitialAbilities(u);
+    expect(gained.size() == 3 && u.veteran.HasAbility(2) && !f.gameplay.calls, "detached game suppresses signals");
+}
+
+void test_unit_rules() {
+    Fixture f;
+    auto& g = f.grants;
+    g.types[0].replaced_by = {-1, 1};
+    g.types[1].replaced_by = {2};
+    expect(g.AreSameOrReplacement(-1, -1) && g.AreSameOrReplacement(0, 1) &&
+           g.AreSameOrReplacement(1, 0) && !g.AreSameOrReplacement(0, 2) &&
+           !g.AreSameOrReplacement(0, -1) && !g.AreSameOrReplacement(91, 0),
+           "same ID or direct valid replacement in either direction");
+    g.economic = Economic{150};
+    g.types[1].base_lifespan = 11;
+    expect(!g.GetUnitBaseLifespan(-1) && !g.GetUnitBaseLifespan(92) &&
+           !g.GetUnitBaseLifespan(0) && g.GetUnitBaseLifespan(1) == 16, "missing and speed-scaled durations");
+    eras::Speed speed{67, {{0x50b150fa, 75, {{11, 9}}}}};
+    g.duration_speed = &speed;
+    auto& u = *g.Create(0, 1);
+    expect(g.GetUnitBaseLifespan(1) == 9 && u.lifespan == 9 &&
+           u.GetDynamicProperties().at(0xb16c65f9).AsInt() == 9, "duration override written on creation");
+    g.types[1].base_lifespan = -8;
+    auto& other = *g.Create(0, 1);
+    expect(g.GetUnitBaseLifespan(1) == -6 && !other.lifespan && other.GetDynamicProperties().empty() &&
+           !f.gameplay.calls, "nonpositive lifespan leaves property unset");
+}
+
 void test_unit_creation() {
     Fixture f;
     auto& g = f.grants;
@@ -690,13 +816,15 @@ void test_creation_parameters() {
     auto& moving = s.movement.units[50];
     moving.invalid_terrain = {true};
     missing.operations.timer = 2;
+    missing.SetAiPlanner(&f);
+    missing.SetExertsZOC(true);
     missing.health.damage = 20;
     missing.promotions.insert(7);
     missing.trade.IncrementPlunderImmunity(4);
     missing.trade.SetActiveRoute({0, 1}, {1, 2}, {});
     expect(g.InitializeUnit(missing) && missing.sight == 3 && missing.military_formation == -1 &&
            moving.remaining_q8 == 512 && !missing.health.damage && !missing.operations.timer &&
-           missing.promotions.empty() && moving.ignore_feature.size() == 3 &&
+           !missing.ai_planner && !missing.zoc && missing.promotions.empty() && moving.ignore_feature.size() == 3 &&
            !missing.GetTrade().IsImmuneToPlunder(4) && !missing.GetTrade().definition &&
            !missing.GetTrade().trader && missing.GetTrade().GetLastOriginTradeCity() == trade::no_city &&
            !moving.invalid_terrain[0] && !moving.invalid_terrain[16], "definition-less initialization fallback");
@@ -1204,6 +1332,9 @@ int main() {
         test_formation_strength();
         test_unit_reset();
         test_base_promotions();
+        test_unit_startup();
+        test_initial_abilities();
+        test_unit_rules();
         test_unit_creation();
         test_tracked_grants();
         test_creation_parameters();

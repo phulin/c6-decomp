@@ -44,6 +44,10 @@ struct Fixture {
 };
 
 void rules() {
+    UnitRules units;
+    units.last_read_version = UINT32_MAX;
+    units.Initialize();
+    check(!units.last_read_version, "fresh unit rules clear the version");
     EconomicRules economic;
     economic.last_read_version = 42;
     economic.InitializePostLoad();

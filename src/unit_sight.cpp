@@ -51,7 +51,7 @@ void SightModifiers::SetSightRange(Unit& unit, Id range) {
 
 // Linux XP2 RVA 0x2c2c550
 Id SightModifiers::GetSeeHiddenType(const Unit& unit) {
-    return unit.vision.see_hidden;
+    return unit.GetSightModifiers().see_hidden;
 }
 
 // Linux XP2 RVA 0x2c2c560

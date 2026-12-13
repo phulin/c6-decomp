@@ -106,12 +106,30 @@ membership resulted. Movement restoration applies to the resulting
 formation. Destroying an emptied old group releases its slot after the new
 group has been allocated. Ordinary singletons also work without a binding.
 
+The common initializer clears the location, direction, turn flags and
+property stores. It sets the activity to awake even on the missing-definition
+path. Reset at 0x2c23dc0 rebuilds the terrain, feature, ability and Great
+Person class arrays. Supply `feature_count`, `person_class_count` and
+`operation_definitions` before creation. XP2 operation overrides are
+(hash, disabled) pairs in definition order. Unknown hashes are skipped and
+the last row for a given operation wins. Bind the unit's
+`disabled_operations` to the order context when using these rules.
+
+Supply `abilities` in collection order and `unit_tags` by type index.
+At 0x2c27260 each eligible active definition increments its count. A change
+in presence emits `ability_signal` before base promotions when a game is
+attached. The ordinary ability report is absent here. Counts are shared
+with [upgrades](unit_upgrade.md). The unit's embedded archaeology and trade
+stores reset on every initialization, including a missing definition.
+
 On initialization, the component hook receives reset, rock band and hero,
 then archaeology for artifact extractors and espionage for spies. Bind
 subsystem records by owner and full ID. Initial abilities and base promotions
 follow. A scratch player skips the initial level grant and citizen naming.
 The first matching entry in `hero_types` sets the class and emits the
-set-hero hook. A positive resolved base lifespan writes property 0xb16c65f9.
+set-hero hook. Supply the unscaled `base_lifespan` and bind `duration_speed`
+for duration overrides. XP2 uses scaling key 0x50b150fa with a cost percentage
+fallback. A positive result writes property 0xb16c65f9.
 Use these class and lifespan fields when constructing a turn view. The
 direct definition-less initialization branch sets sight to three and raw
 movement to 512. Ordinary creation rejects that case earlier.

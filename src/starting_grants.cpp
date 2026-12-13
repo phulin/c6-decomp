@@ -10,6 +10,7 @@
 #include "c6/stats.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/fortify.hpp"
+#include "c6/eras.hpp"
 #include "c6/discovery.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/resource_reveal.hpp"
@@ -1179,25 +1180,117 @@ void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
     }
 }
 
+// Linux XP2 RVA 0x2c291e0
+bool StartingGrants::CanHaveAbility(const StartingUnit& unit, Id index) const {
+    if (static_cast<Hash>(unit.type) >= types.size() ||
+        static_cast<Hash>(index) >= abilities.size()) return false;
+    const auto& row = types[unit.type];
+    const auto& ability = abilities[index];
+    if (ability.all_units) return true;
+    if (ability.all_combat_units && (row.combat > 0 || row.ranged > 0 || row.bombard > 0)) return true;
+    const auto tags = unit_tags.find(unit.type);
+    if (tags == unit_tags.end()) return false;
+    for (auto tag : tags->second) {
+        if (ability.tags.contains(tag)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c27260
+void StartingGrants::AddInitialAbilities(StartingUnit& unit) {
+    auto& state = unit.veteran;
+    const Id count = static_cast<Id>(state.abilities.size());
+    for (Id i = 0; i < count; ++i) {
+        if (!CanHaveAbility(unit, i) || abilities[i].inactive) continue;
+        const bool before = state.HasAbility(i);
+        state.abilities[i] = static_cast<Id>(static_cast<Hash>(state.abilities[i]) + 1u);
+        const bool after = state.HasAbility(i);
+        if (before != after && game.game_attached && ability_signal)
+            ability_signal(unit, i, after);
+    }
+}
+
+// Linux XP2 RVA 0x26ae920
+bool StartingGrants::AreSameOrReplacement(Id first, Id second) const {
+    if (first == second) return true;
+    const auto* a = Definition(first);
+    const auto* b = Definition(second);
+    return a && b && (std::ranges::find(a->replaced_by, second) != a->replaced_by.end() ||
+                      std::ranges::find(b->replaced_by, first) != b->replaced_by.end());
+}
+
+// Linux XP2 RVA 0x26aea30
+Id StartingGrants::GetUnitBaseLifespan(Id type) const {
+    const auto* row = Definition(type);
+    if (!row || !row->base_lifespan) return 0;
+    if (duration_speed) return duration_speed->AdjustForGameSpeed(*row->base_lifespan, 0x50b150fa);
+    return eras::ScaleByPercentageClamped(*row->base_lifespan, AdjustForGameSpeed(100));
+}
+
+// Linux XP2 RVA 0x2c23dc0
+void StartingGrants::ResetUnit(StartingUnit& unit) {
+    auto& moving = State(unit.owner).movement.units.at(unit.id);
+    unit.veteran.abilities.assign(abilities.size(), 0);
+    moving.invalid_terrain.assign(terrain_count, false);
+    moving.ignore_terrain.assign(terrain_count, false);
+    moving.ignore_feature.assign(feature_count, false);
+    unit.points_per_kill.assign(person_class_count, 0);
+    unit.points_per_strength.assign(person_class_count, 0);
+    unit.bypass_classes.clear();
+    unit.wall_attack_classes.clear();
+    unit.archaeology.Reset();
+    unit.operations.espionage_operation = -1;
+    if (experience) GetExperience(unit).Reset();
+    else {
+        unit.promotions.clear();
+        unit.stored_promotions = 0;
+        unit.citizen_name = -1;
+    }
+    unit.ResetGreatPerson();
+    const auto* type = unit.GetDefinition(*this);
+    if (type) unit.religion.Reset(moving, *type);
+    else unit.religion.Reset(moving, {});
+    unit.trade.Reset();
+    unit.hero_class = -1;
+    unit.health.hero = false;
+    if (component) component(UnitComponent::reset, unit);
+    unit.disabled_operations.reset();
+    if (operation_definitions) {
+        auto& blocked = unit.disabled_operations.emplace(
+            *operation_definitions, std::vector<bool>(operation_definitions->size()));
+        for (const auto& [hash, disabled] : operation_overrides) {
+            const auto index = operation_definitions->FindIndex(hash);
+            if (blocked.IsValidIndex(index)) blocked.values[index] = disabled;
+        }
+    }
+}
+
 // Component callbacks supply separate subsystem stores. AI roles are outside the simulator.
 // Linux XP2 RVA 0x2c26ab0
 bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool scratch) {
-    unit.InitializeDefinition(*this, static_cast<Hash>(unit.GetType()));
-    const auto* definition = unit.GetDefinition(*this);
     auto& player = State(unit.GetOwner());
     auto& moving = player.movement.units.at(unit.GetID());
+    moving = {};
+    unit.InitializeCommon(*this, static_cast<Hash>(unit.GetType()), moving);
+    const auto* definition = unit.GetDefinition(*this);
     unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
     unit.health = {.owner = unit.owner, .id = unit.id};
     unit.health.barbarian = unit.IsBarbarian(game);
     unit.operations.timer = unit.operations.fortify_turns = 0;
     unit.operations.SetNeedsMovementCompletion(false);
-    unit.operations.espionage_operation = -1;
+    unit.SetAiPlanner(nullptr);
+    unit.SetExertsZOC(false);
     unit.barbarian_tribe = -1;
+    unit.barbarian_target = -1;
+    unit.dominant_on_conquer = false;
+    unit.action_charges = 0;
+    unit.veteran.discount = 0;
     unit.levied = starts_levied;
     unit.vision.through_features = unit.vision.through_terrain = false;
+    unit.health.healing.Reset(moving);
+    unit.health.religious_healing.Reset();
     unit_sight::SightModifiers::Reset(unit);
     unit_state::AttackRangeModifiers{unit}.Reset();
-    moving = {};
     moving.movement_owner = &player;
     if (game.player_lifecycle.diplomacy)
         moving.modifiers.diplomacy = game.players.at(unit.owner).GetDiplomacy();
@@ -1205,28 +1298,13 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     moving.type = unit.type;
     moving.attacks_remaining = moving.GetMaxNumAttacks();
     unit.SetCanAttackAfterMoving(true);
-    moving.invalid_terrain.assign(terrain_count, false);
-    moving.ignore_terrain.assign(terrain_count, false);
-    moving.ignore_feature.assign(feature_count, false);
-    unit.great_person_individual = unit.great_person_class = -1;
-    unit.great_person_charges = 0;
-    unit.hero_class = -1;
-    auto* xp = experience ? &GetExperience(unit) : nullptr;
-    if (xp) xp->Reset();
-    else {
-        unit.promotions.clear();
-        unit.stored_promotions = 0;
-        unit.citizen_name = -1;
-    }
-    unit.trade.Reset();
-    if (component) component(UnitComponent::reset, unit);
+    ResetUnit(unit);
     if (!definition) {
         unit_sight::SightModifiers::SetSightRange(unit, 3);
         moving.remaining_q8 = whole(2);
         return true;
     }
     const auto& type = *definition;
-    moving.domain = type.domain;
     moving.combat = unit.health.combat = type.combat;
     moving.ranged_combat = type.ranged;
     moving.bombard_combat = type.bombard;
@@ -1252,10 +1330,14 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit.SetExertsZOC(type.zoc);
     unit.SetActionCharges(type.action_charges);
     SetInvalidTerrain(moving, 16);
+    AddInitialAbilities(unit);
     Signal(GrantStep::initial_abilities, unit.owner, &unit);
     AssignBasePromotions(&unit);
     if (unit_progression::GetInitialLevel(type) >= 2 && !scratch) {
-        if (xp) xp->ChangeExperience(xp->GetExperienceForNextLevel());
+        if (experience) {
+            auto& xp = GetExperience(unit);
+            xp.ChangeExperience(xp.GetExperienceForNextLevel());
+        }
         Signal(GrantStep::initial_experience, unit.owner, &unit);
     }
     const auto hero = std::ranges::find(hero_types, type.hash);
@@ -1264,7 +1346,10 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
         unit.health.hero = true;
         if (component) component(UnitComponent::set_hero, unit);
     }
-    if (type.base_lifespan > 0) unit.lifespan = type.base_lifespan;
+    if (const Id turns = GetUnitBaseLifespan(unit.type); turns > 0) {
+        unit.lifespan = turns;
+        unit.EditDynamicProperties()[0xb16c65f9].Set(turns);
+    }
     return true;
 }
 
@@ -1311,6 +1396,7 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
         if (state.units.contains(id) || roster.units.contains(id))
             throw std::logic_error("unit slot already in use");
         unit = &state.units.emplace(id, StartingUnit{owner, type, id}).first->second;
+        unit->InitializeGreatPerson();
         unit->GetAutoArchive() = unit_lifetime::GetComponentID(*unit).GetBits();
         auto& moving = roster.units.try_emplace(id).first->second;
         if (InitializeUnit(*unit, params.starts_levied, player.IsScratch())) {

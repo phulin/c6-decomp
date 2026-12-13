@@ -11,6 +11,7 @@
 #include "c6/treasury.hpp"
 #include "c6/trade_unit.hpp"
 #include "c6/unit_sight.hpp"
+#include "c6/unit_operations.hpp"
 
 #include <deque>
 #include <string>
@@ -19,6 +20,27 @@ namespace c6 { struct UnitExperience; struct BarbarianManager; }
 namespace c6::formation_commands { struct State; }
 namespace c6::stats { struct Stats; }
 namespace c6::plot_yield { struct YieldTypes; }
+
+namespace c6::eras { struct Speed; }
+namespace c6::unit_upgrade {
+using initialization::Id;
+using initialization::Hash;
+
+struct Ability {
+    bool permanent = false, all_units = false, all_combat_units = false;
+    std::set<Hash> tags{};
+    bool inactive = false;
+};
+
+struct Veteran {
+    Id discount = 0;
+    std::vector<Id> abilities{};
+    [[nodiscard]] Id GetUpgradeDiscount() const;
+    [[nodiscard]] std::vector<Id> GetAbilities() const;
+    [[nodiscard]] bool HasAbility(Id index) const;
+};
+
+} // namespace c6::unit_upgrade
 
 namespace c6::initialization {
 
@@ -61,7 +83,8 @@ struct UnitType {
     std::string promotion_class{};
     bool religious_all = false; // CLASS_RELIGIOUS_ALL tag
     bool team_visibility = false;
-    Id base_lifespan = 0;
+    std::optional<Id> base_lifespan{}; // unscaled property 0xb16c65f9
+    std::vector<Id> replaced_by{}; // resolved direct replacement references
     [[nodiscard]] bool IsMakeTradeRoute() const;
 };
 
@@ -124,6 +147,9 @@ struct StartingUnit {
 
     // The collection index identifies the retained definition. Resolve it against
     // the same roster even if the host has moved its definition storage.
+    bool InitializeInstance(const StartingGrants&, Hash key);
+    bool InitializeCommon(const StartingGrants&, Hash key, movement::Unit&);
+    void InitializeDomain(const StartingGrants&, movement::Unit&) const;
     void InitializeDefinition(const StartingGrants&, Hash key);
     void InitializePostLoad(const StartingGrants&);
     [[nodiscard]] const UnitType* GetDefinition(const StartingGrants&) const;
@@ -164,6 +190,18 @@ struct StartingUnit {
     mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
     [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
     void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
+
+    Id direction = -1, ai_type = -1;
+    const void* ai_planner = nullptr; // opaque, non-owning
+    void SetAiPlanner(const void*);
+    [[nodiscard]] const combat::MeleeUnit& GetCombatModifiers() const;
+    [[nodiscard]] const unit_sight::State& GetSightModifiers() const;
+    void ResetGreatPerson();
+    void InitializeGreatPerson();
+    unit_upgrade::Veteran veteran{};
+    std::vector<Id> points_per_kill{}, points_per_strength{};
+    std::map<Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
+    std::optional<unit_operations::Disabled> disabled_operations{};
 };
 
 struct BasePromotion {
@@ -395,6 +433,18 @@ struct StartingGrants {
     // Hero class unit hashes in definition order.
     std::vector<Hash> hero_types{};
     std::size_t feature_count = 0;
+    std::size_t person_class_count = 0;
+    const eras::Speed* duration_speed = nullptr;
+    const unit_operations::Definitions* operation_definitions = nullptr;
+    std::vector<std::pair<Hash, bool>> operation_overrides{};
+    std::vector<unit_upgrade::Ability> abilities{};
+    std::map<Id, std::vector<Hash>> unit_tags{};
+    std::function<void(StartingUnit&, Id, bool)> ability_signal{};
+    [[nodiscard]] bool CanHaveAbility(const StartingUnit&, Id index) const;
+    void AddInitialAbilities(StartingUnit&);
+    void ResetUnit(StartingUnit&);
+    [[nodiscard]] Id GetUnitBaseLifespan(Id type) const;
+    [[nodiscard]] bool AreSameOrReplacement(Id first, Id second) const;
     std::function<void(UnitComponent, StartingUnit&)> component{};
     // Nullopt means no defender, otherwise the selected defender's embarkation.
     std::function<std::optional<bool>(const StartingUnit&, PlotCoord, Hash)> defender{};

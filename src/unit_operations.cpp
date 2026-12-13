@@ -91,13 +91,13 @@ bool Disabled::IsValidIndex(Hash index) const {
 
 // Linux XP2 RVA 0x2c297e0
 bool Disabled::IsOperationDisabled(Id value) const {
-    const auto index = definitions.FindIndex(value);
+    const auto index = definitions.get().FindIndex(value);
     return IsValidIndex(index) && values[index];
 }
 
 // Linux XP2 RVA 0x2c29830
 void Disabled::SetOperationDisabled(Id value, bool disabled) {
-    const auto index = definitions.FindIndex(value);
+    const auto index = definitions.get().FindIndex(value);
     if (IsValidIndex(index)) values[index] = disabled;
 }
 

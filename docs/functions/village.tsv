@@ -11,8 +11,14 @@ rva	implementation	test	status	limits
 0x2357c50	c6::village::AdjustUnitGrantExperience::operator()	tests/village.cpp experience_grant, archived_entries	implemented	Requires live unit experience
 0x2358100	c6::village::AdjustUnitHeal::operator()	tests/village.cpp healing	implemented	Health effects bound by caller
 0x235bec0	c6::village::AdjustUnitUpgradeGoodyHut::operator()	tests/village.cpp replacement	implemented	Bound upgrade manager
+0x236b010	c6::village::GrantFreeUnitByClass::Initialize	tests/village.cpp free_units	implemented	Resolved promotion class index.
 0x236b080	c6::village::GrantFreeUnitByClass::operator()	tests/village.cpp free_units	implemented	Bound city training manager and eligibility query
+0x236b0e0	c6::village::GrantFreeUnitByClass::Remove	tests/village.cpp free_units	implemented	One-shot effect.
+0x236b0f0	c6::village::GrantFreeUnitByClass::SupportsRemove	tests/village.cpp free_units	implemented	One-shot effect.
+0x236b3a0	c6::village::GrantFreeUnitInCity::Initialize	tests/village.cpp free_units	implemented	Resolved unit type, signed Q8 Amount and AllowUniqueOverride flag.
 0x236b490	c6::village::GrantFreeUnitInCity::operator()	tests/village.cpp free_units	implemented	Bound city training manager
+0x236b510	c6::village::GrantFreeUnitInCity::Remove	tests/village.cpp free_units	implemented	One-shot effect.
+0x236b520	c6::village::GrantFreeUnitInCity::SupportsRemove	tests/village.cpp free_units	implemented	One-shot effect.
 0x236bad0	c6::village::GrantInfluenceToken::operator()	tests/village.cpp envoy	implemented	Bound player influence
 0x236cf60	c6::village::GrantRelic::Initialize	tests/village.cpp relic_grant	implemented	Resolved Amount Q8 and RelicSource string
 0x236d0b0	c6::village::GrantRelic::Apply	tests/village.cpp relic_grant	implemented	Supply capital and live relic manager

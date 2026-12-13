@@ -33,6 +33,39 @@ Id discounted(const initialization::StartingGrants& grants, Id cost_q8, Id perce
 
 } // namespace
 
+// Linux XP2 RVA 0x2c48b80
+void Manager::Initialize(components::Game* parent) {
+    if (parent) game = parent;
+}
+
+// Linux XP2 RVA 0x2c48b90
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2c48ba0
+void Manager::Reset() {
+    auto* parent = game;
+    Uninitialize();
+    Initialize(parent);
+}
+
+// Linux XP2 RVA 0x23d5f10
+bool AdjustPlayerUnitUpgradeResourceCostDiscount::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5f90
+bool AdjustPlayerUnitUpgradeResourceCostDiscount::Apply(initialization::GrantPlayer& player) const {
+    player.ChangeUpgradeCostModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5fb0
+bool AdjustPlayerUnitUpgradeResourceCostDiscount::Remove(initialization::GrantPlayer& player) const {
+    player.ChangeUpgradeCostModifier(-amount);
+    return true;
+}
+
 // Linux XP2 RVA 0x2bf4260
 Id Rules::GetUpgradeCost(const initialization::StartingGrants& grants,
                          const PlayerUnitProduction& costs, Id owner, Id from, Id to,
@@ -44,8 +77,10 @@ Id Rules::GetUpgradeCost(const initialization::StartingGrants& grants,
     const Id net = std::max(0, static_cast<Id>(Wide{delta} * net_percent) / 100);
     cost = static_cast<Id>(Wide{cost} + q8(static_cast<Id>(Wide{net} * gold_per_yield)) - q8(discount));
     if (formation == 1 || formation == 2) cost = multiply(cost, q8(formation + 1));
-    cost = discounted(grants, cost, discount_percent, minimum);
-    if (unit && unit->levied) cost = discounted(grants, cost, levy_discount_percent, levy_minimum);
+    const auto& treasury = grants.players.at(owner).treasury;
+    cost = discounted(grants, cost, treasury.GetUnitUpgradeDiscountPercent(), minimum);
+    if (unit && unit->levied)
+        cost = discounted(grants, cost, treasury.GetLeviedUnitUpgradeDiscountPercent(), levy_minimum);
     if (!divisor) throw std::invalid_argument("zero purchase divisor");
     const Id whole = cost >> 8;
     return whole - whole % divisor;
@@ -72,8 +107,7 @@ Id Manager::GetUpgradeCost(const Unit* unit) const {
     if (!unit) return 0;
     const auto target = GetUpgradeUnitType(unit);
     if (!Valid(unit->owner)) return 0;
-    const auto it = veterans.find(unit->id);
-    const Id discount = it == veterans.end() ? 0 : it->second.GetUpgradeDiscount();
+    const Id discount = unit->veteran.GetUpgradeDiscount();
     return rules.GetUpgradeCost(live.grants, training.player, unit->owner, unit->type, target,
                                 discount, unit->military_formation, unit);
 }
@@ -93,11 +127,13 @@ Id Manager::GetUpgradeResourceCost(const Unit& unit) const {
     if (!target || target->strategic_resource == -1) return 0;
     Id cost = target->strategic_resource == source->strategic_resource ? 0
         : training.player.GetResourceCost(type, unit.military_formation);
+    const auto& owner = live.grants.players.at(unit.owner);
     if (unit.levied) {
-        cost = discounted(live.grants, q8(cost), rules.levy_discount_percent, rules.levy_minimum) >> 8;
+        const Id discount = owner.treasury.GetLeviedUnitUpgradeDiscountPercent();
+        cost = discounted(live.grants, q8(cost), discount, rules.levy_minimum) >> 8;
     }
     if (cost <= 0) return 0;
-    const Id reduction = multiply(rules.resource_discount_q8, q8(cost)) >> 8;
+    const Id reduction = multiply(owner.GetUpgradeCostModifier(), q8(cost)) >> 8;
     return std::max(1, static_cast<Id>(Wide{cost} - reduction));
 }
 
@@ -183,22 +219,6 @@ void ResetCanPromote(UnitExperience& xp, bool ready) {
     xp.at_threshold = ready;
 }
 
-// Linux XP2 RVA 0x2c291e0
-bool Manager::CanHaveAbility(const Unit& unit, Id index) const {
-    if (static_cast<Hash>(unit.type) >= live.grants.types.size() ||
-        static_cast<Hash>(index) >= abilities.size()) return false;
-    const auto& row = live.grants.types[unit.type];
-    const auto& ability = abilities[index];
-    if (ability.all_units) return true;
-    if (ability.all_combat_units && (row.combat > 0 || row.ranged > 0 || row.bombard > 0)) return true;
-    const auto tags = unit_tags.find(unit.type);
-    if (tags == unit_tags.end()) return false;
-    for (auto tag : tags->second) {
-        if (ability.tags.contains(tag)) return true;
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x2c29320
 std::vector<Id> Veteran::GetAbilities() const {
     std::vector<Id> result;
@@ -216,7 +236,7 @@ bool Veteran::HasAbility(Id index) const {
 // Linux XP2 RVA 0x2c29410
 bool Manager::ChangeAbilityCount(Unit& unit, Id index, Id delta) {
     if (static_cast<Hash>(index) >= abilities.size() || !delta) return false;
-    auto& counts = veterans[unit.id].abilities;
+    auto& counts = unit.veteran.abilities;
     counts.resize(abilities.size());
     const Id before = counts[index];
     const bool gained = delta > 0 && before == 0;
@@ -297,7 +317,7 @@ Manager::Replacement Manager::Replace(Unit& old, Id target, bool operation) {
     const auto original = movement.units.at(old.id).GetOriginalOwner();
     const auto parent = lifetime.pairings.GetParent(unit_lifetime::GetComponentID(old));
     const Id quote = operation ? 0 : GetUpgradeCost(&old);
-    const auto carried = operation ? std::vector<Id>{} : veterans[old.id].GetAbilities();
+    const auto carried = operation ? std::vector<Id>{} : old.veteran.GetAbilities();
 
     lifetime.Kill(&old, true, -1);
     Unit* next = grants.InitUnit(old.owner, target, location);
@@ -325,7 +345,7 @@ Manager::Replacement Manager::Replace(Unit& old, Id target, bool operation) {
     }
     for (Id promotion : earned) xp.SetPromotion(promotion);
     for (Id index : carried) {
-        if (!veterans[next->id].HasAbility(index) && abilities.at(index).permanent) {
+        if (!next->veteran.HasAbility(index) && abilities.at(index).permanent) {
             AddAbilityCount(*next, index);
         }
     }

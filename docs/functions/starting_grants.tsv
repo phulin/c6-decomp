@@ -4,6 +4,8 @@ rva	implementation	test	status	limits
 0x1ffc150	c6::initialization::StartingGrants::FindUnitDefinition	tests/starting_grants.cpp test_lookup	implemented	Equivalent collision precedence via reverse traversal.
 0x206dfd0	c6::initialization::StartingUnit::GetEspionage	tests/starting_grants.cpp test_lookup	implemented	Live mission component on Operations. Additional spy data is bound by spy_operations.
 0x2429090	c6::initialization::StartingGrants::SetInvalidTerrain	tests/starting_grants.cpp test_placement	implemented	-
+0x26ae920	c6::initialization::StartingGrants::AreSameOrReplacement	tests/starting_grants.cpp test_unit_rules	implemented	Resolved direct replacement rows.
+0x26aea30	c6::initialization::StartingGrants::GetUnitBaseLifespan	tests/starting_grants.cpp test_unit_rules	implemented	Unscaled definition property and optional duration scaling table supplied.
 0x26aeeb0	c6::initialization::StartingGrants::InitUnitByName	tests/starting_grants.cpp test_lookup	implemented	-
 0x26aef20	c6::initialization::StartingGrants::InitUnit(Id, Id, PlotCoord)	tests/starting_grants.cpp test_unit_creation	implemented	-
 0x26aefa0	c6::initialization::StartingGrants::InitUnit(Id, PlotCoord, Hash, Hash)	tests/starting_grants.cpp test_unit_creation, tests/training.cpp CheckScout	implemented	Initialization parameters reduced to type hash and originating city ID.
@@ -44,7 +46,9 @@ rva	implementation	test	status	limits
 0x2bf4200	c6::initialization::StartingGrants::CheckForUnitUpgradeCycle	tests/starting_grants.cpp test_upgrade	implemented	-
 0x2bf52e0	c6::initialization::StartingGrants::GetNextUpgrade(Id)	tests/starting_grants.cpp test_upgrade	implemented	-
 0x2c1c740	c6::initialization::StartingUnit::IsHuman	tests/starting_grants.cpp test_lookup	implemented	Valid current owner slot.
-0x2c26ab0	c6::initialization::StartingGrants::InitializeUnit	tests/starting_grants.cpp test_creation_parameters, test_base_promotions, test_unit_creation	implemented	Live experience optional. Component reset and special managers use supplied callbacks, hero rows and lifespan are resolved inputs. AI roles excluded.
+0x2c23dc0	c6::initialization::StartingGrants::ResetUnit	tests/starting_grants.cpp test_initial_abilities	implemented	Operation and class tables supplied. External component hook for additional spy, rock band and hero state.
+0x2c26ab0	c6::initialization::StartingGrants::InitializeUnit	tests/starting_grants.cpp test_creation_parameters, test_base_promotions, test_unit_creation	implemented	Live experience optional. Hero rows, duration scaling, ability definitions and special component bindings supplied. AI roles excluded.
+0x2c27260	c6::initialization::StartingGrants::AddInitialAbilities	tests/starting_grants.cpp test_initial_abilities	implemented	Definition indices, tags and game signal subscribers supplied.
 0x2c27c30	c6::initialization::StartingGrants::GetInvalidTerrain	tests/starting_grants.cpp test_placement	implemented	-
 0x2c41520	c6::initialization::StartingGrants::Set(StartingUnit&, PlotCoord, Hash, Hash)	tests/starting_grants.cpp test_placement_reports, test_placement_visibility, test_placement, test_scalar_placement, test_placement_effects, tests/discovery.cpp first_contact, placement_and_resources, tests/improvement_entry.cpp owner_and_placement	implemented	Shares c6::initialization::UnitPlacement::Set with movement, relocation, teleport and rebase. Live or supplied visibility, reports, pairing, identity, siege and rule bindings.
 0x2c424c0	c6::initialization::StartingGrants::IsValidLocation	tests/starting_grants.cpp test_placement_filters, test_water_search, test_placement	implemented	Custom filters, defender flags and live clan bribes. Terrain, border, combat and defender queries supplied.

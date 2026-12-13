@@ -11,8 +11,10 @@ rva	implementation	test	status	limits
 0x20e0900	c6::initialization::StartingUnit::GetReligion	tests/unit_state.cpp unit_identity	implemented	Religion type and strength remain on the corresponding movement record.
 0x213cd10	c6::initialization::StartingUnit::GetX	tests/unit_state.cpp coordinates	implemented	-
 0x213cd20	c6::initialization::StartingUnit::GetY	tests/unit_state.cpp coordinates	implemented	-
+0x213cea0	c6::initialization::StartingUnit::GetCombatModifiers	tests/starting_grants.cpp test_unit_startup	implemented	Borrowed melee modifier view on the live health component.
 0x21a3c40	c6::initialization::StartingUnit::GetLayeredLocation	tests/unit_state.cpp coordinates	implemented	Live unit.
 0x21a3f90	c6::initialization::LayeredPlotCoord::LayeredPlotCoord	tests/unit_state.cpp coordinates	implemented	-
+0x21b9e20	c6::initialization::StartingUnit::SetAiPlanner	tests/starting_grants.cpp test_unit_startup	implemented	Opaque non-owning binding only.
 0x2420460	c6::initialization::StartingUnit::SetDominantOnConquer	tests/unit_state.cpp flags_and_charges	implemented	-
 0x2421a00	c6::initialization::StartingUnit::GetDynamicProperties	tests/unit_state.cpp unit_identity	implemented	Gameplay property map without archive tracking.
 0x2422860	c6::initialization::StartingUnit::SetExertsZOC	tests/unit_state.cpp flags_and_charges	implemented	Placement reads the stored flag through its existing query.
@@ -27,6 +29,9 @@ rva	implementation	test	status	limits
 0x2702c60	c6::movement::Unit::GetMovementModifiers	tests/unit_state.cpp formation	implemented	-
 0x28296f0	c6::initialization::StartingUnit::SetBarbarianTargetPlayer	tests/unit_state.cpp flags_and_charges	implemented	Stores the supplied target.
 0x28bcef0	c6::initialization::StartingUnit::IsDominantOnConquer	tests/unit_state.cpp flags_and_charges	implemented	-
+0x2c12b50	c6::initialization::StartingUnit::InitializeCommon	tests/starting_grants.cpp test_unit_startup	implemented	Shared movement, health and operations fields.
+0x2c12bc0	c6::initialization::StartingUnit::InitializeDomain	tests/starting_grants.cpp test_unit_startup	implemented	Accepts raw domain hashes and the existing resolved index input.
+0x2c1c640	c6::initialization::StartingUnit::InitializeInstance	tests/starting_grants.cpp test_unit_startup	implemented	The two native maps use the modeled dynamic properties and resolved levy fields.
 0x2c1c6e0	c6::initialization::StartingUnit::InitializeDefinition	tests/unit_state.cpp unit_identity	implemented	Uses the supplied collection in native order.
 0x2c1c790	c6::initialization::StartingUnit::GetLocationLayer	tests/unit_state.cpp coordinates	implemented	Live Instance always selects the game map. Cache objects are outside this model.
 0x2c1c820	c6::initialization::StartingUnit::GetPlot	tests/unit_state.cpp coordinates	implemented	-
@@ -44,6 +49,9 @@ rva	implementation	test	status	limits
 0x2c296d0	c6::ranged_operations::Actor::HasAnyBypassWallsPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
 0x2c296f0	c6::ranged_operations::Actor::RemoveEnableWallAttackPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
 0x2c297c0	c6::ranged_operations::Actor::HasAnyEnableWallAttackPromotionClass	tests/unit_modifiers.cpp wall_classes	implemented	-
+0x2c2bfe0	c6::combat::HealingModifiers::Reset	tests/starting_grants.cpp test_unit_startup	implemented	Heal-after-action flag is shared with the movement unit.
+0x2c2bff0	c6::combat::HealthReligionModifiers::Reset	tests/starting_grants.cpp test_unit_startup	implemented	Three religious counters. The trailing reserved byte has no modeled consumer.
 0x2c2c0f0	c6::unit_state::AttackRangeModifiers::Reset	tests/unit_modifiers.cpp attack_state	implemented	-
 0x2c2c530	c6::unit_state::AttackRangeModifiers::ChangeAttackRange	tests/unit_modifiers.cpp attack_state	implemented	-
+0x2c2c540	c6::initialization::StartingUnit::GetSightModifiers	tests/starting_grants.cpp test_unit_startup	implemented	Borrows the live sight state. Range is stored separately on the roster unit.
 0x2c49680	c6::unit_upgrade::Veteran::GetUpgradeDiscount	tests/unit_upgrade.cpp quotes	implemented	-

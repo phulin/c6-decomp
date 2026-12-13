@@ -275,11 +275,8 @@ void combine(State& state, Unit& unit, Component key, Int rank) {
     }
     if (unit.citizen_name == -1 && other->citizen_name != -1)
         xp.SetVeteranName(other->citizen_name);
-    const auto other_veteran = owner.veterans.find(other->id);
-    const auto carried = other_veteran == owner.veterans.end()
-        ? std::vector<Int>{} : other_veteran->second.GetAbilities();
-    for (auto ability : carried) {
-        if (!owner.veterans[unit.id].HasAbility(ability) && owner.abilities.at(ability).permanent)
+    for (auto ability : other->veteran.GetAbilities()) {
+        if (!unit.veteran.HasAbility(ability) && owner.abilities.at(ability).permanent)
             owner.AddAbilityCount(unit, ability);
     }
 

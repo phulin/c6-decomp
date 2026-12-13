@@ -159,23 +159,54 @@ void prices() {
         return rules.GetUpgradeCost(f.grants, f.costs, 0, warrior, sword, discount, formation, &f.old());
     };
     check(quote() == 110 && quote(2, 1) == 215 && quote(7, 2) == 305, "base, corps, army");
-    rules.discount_percent = 33;
+    f.player.treasury.SetUnitUpgradeDiscountPercent(33);
     rules.divisor = 1;
     check(quote() == 73, "truncate Q8 after discount");
-    rules.discount_percent = 0;
+    f.player.treasury.SetUnitUpgradeDiscountPercent(0);
     rules.net_percent = 51;
     check(quote() == 60, "truncate net before gold conversion");
     f.costs.entries[sword].cost = 10;
     f.grants.economic = Economic{150};
     check(quote() == 15 && quote(1) == 22, "raw comparison and adjusted minimum");
     f.old().levied = true;
-    rules.levy_discount_percent = 50;
+    f.player.treasury.SetLeviedUnitUpgradeDiscountPercent(50);
     check(quote(1) == 11, "levy applies after ordinary minimum");
     rules.levy_minimum = 12;
     check(quote(1) == 18, "speed-adjusted levy minimum");
     check(rules.GetUpgradeCost(f.grants, f.costs, 0, warrior, -1, 0, 0, nullptr) == 0, "no target");
     f.config.slots[0].level = init::barbarian;
     check(quote() == 0, "barbarian quote");
+}
+
+void lifecycle_and_discounts() {
+    Fixture f;
+    auto& manager = f.manager;
+    auto& unit = f.old();
+    components::Context context;
+    components::Game game{context, {}};
+    manager.Reset();
+    check(!manager.game, "reset before attachment");
+    manager.Initialize(&game);
+    manager.Initialize(nullptr);
+    manager.Uninitialize();
+    check(manager.game == &game, "null initialization and no-op teardown retain game");
+    unit.veteran.discount = 2;
+    manager.Reset();
+    check(manager.game == &game && unit.veteran.discount == 2, "reset preserves live owner");
+    unit.veteran.discount = 0;
+
+    AdjustPlayerUnitUpgradeResourceCostDiscount resource;
+    check(resource.Initialize() && !resource.amount && resource.Initialize(-1) && resource.amount == -1,
+          "numeric default and signed fractional amount");
+    check(resource.Initialize(25 * 256 + 255) && resource.Apply(f.player) &&
+          f.player.GetUpgradeCostModifier() == 64 && manager.GetUpgradeResourceCost(unit) == 15,
+          "player effect changes the live resource quote");
+    check(resource.Remove(f.player) && manager.GetUpgradeResourceCost(unit) == 20, "resource discount removed");
+    check(resource.Initialize(256) && resource.Apply(f.player) && resource.Remove(f.player) &&
+          f.player.GetUpgradeCostModifier() == -1, "fractional percent loss on opposite signed deltas");
+    AdjustPlayerUnitUpgradeDiscountPercent gold;
+    check(gold.Initialize(50 * 256) && gold.Apply(f.player.treasury) && manager.GetUpgradeCost(&unit) == 55 &&
+          gold.Remove(f.player.treasury) && manager.GetUpgradeCost(&unit) == 110, "treasury feeds live gold quote");
 }
 
 void quotes() {
@@ -190,22 +221,22 @@ void quotes() {
     check(m.GetUpgradeUnitType(&unit) == 34 && m.ResourceForUpgrade(&unit) == -1 &&
           m.GetUpgradeResourceCost(unit) == 0, "furthest upgrade has no resource");
     f.grants.types[sword].upgrades.clear();
-    m.veterans[old_id].discount = -3;
-    check(m.veterans.at(old_id).GetUpgradeDiscount() == -3, "signed unit discount");
-    m.veterans[old_id].discount = 5;
-    check(m.veterans.at(old_id).GetUpgradeDiscount() == 5, "live discount for the quote");
+    unit.veteran.discount = -3;
+    check(unit.veteran.GetUpgradeDiscount() == -3, "signed unit discount");
+    unit.veteran.discount = 5;
+    check(unit.veteran.GetUpgradeDiscount() == 5, "live discount for the quote");
     unit.military_formation = 1;
     check(m.GetUpgradeCost(&unit) == 210 && m.GetUpgradeResourceCost(unit) == 40, "corps");
     unit.levied = true;
-    m.rules.levy_discount_percent = 50;
-    m.rules.resource_discount_q8 = 100;
+    f.player.treasury.SetLeviedUnitUpgradeDiscountPercent(50);
+    f.player.upgrade_cost_q8 = 100;
     check(m.GetUpgradeResourceCost(unit) == 13, "levy discount before truncated reduction");
-    m.rules.resource_discount_q8 = 256;
+    f.player.upgrade_cost_q8 = 256;
     check(m.GetUpgradeResourceCost(unit) == 1, "positive base minimum");
     f.defs[warrior].strategic_resource = 0;
     check(m.GetUpgradeResourceCost(unit) == 0, "same strategic resource");
     m.rules.levy_minimum = 3;
-    m.rules.resource_discount_q8 = 0;
+    f.player.upgrade_cost_q8 = 0;
     check(m.GetUpgradeResourceCost(unit) == 3, "levy floor applies to zero base");
     f.processor.players[0].valid = false;
     check(m.GetUpgradeUnitType(&unit) == -1 && m.GetUpgradeCost(&unit) == 0 &&
@@ -303,7 +334,7 @@ void abilities() {
     Fixture f;
     auto& unit = f.old();
     auto& m = f.manager;
-    auto& state = m.veterans[unit.id];
+    auto& state = unit.veteran;
     m.abilities = {{true, true}, {false, false, true}, {true, false, false, {13}}};
     auto& civilian = f.player.units.at(first);
     check(m.CanHaveAbility(civilian, 0) && !m.CanHaveAbility(civilian, 1) &&
@@ -366,7 +397,7 @@ void base_command() {
     const auto parent = unit_lifetime::GetComponentID(f.player.units.at(first));
     f.lifetime.pairings.AddChild(parent, unit_lifetime::GetComponentID(old));
     m.abilities = {{true, true}, {false, true}, {true, true}, {true, false}};
-    auto& state = m.veterans[old_id];
+    auto& state = old.veteran;
     f.xp(old).general_q8 = 257;
     state.abilities = {2, 1, 1, 1};
     std::vector<Event> events;
@@ -391,7 +422,7 @@ void base_command() {
         check(old.health.delayed_death && !old.operations.location.IsValid(), "kill before creation");
         f.costs.entries[sword].cost = 120;
         state.abilities.clear();
-        m.veterans[unit->id].abilities = {0, 0, 2, 0};
+        unit->veteran.abilities = {0, 0, 2, 0};
         unit->promotions.insert(2);
         f.xp(*unit).promoted = [&](Id index) {
             old.promotions.erase(9);
@@ -407,7 +438,7 @@ void base_command() {
           f.player.max_melee == 45 && f.stats.GetNumUnitsConstructed(sword) == 0, "formation stats");
     check(earned == std::vector<Id>{2, 7, 9} && next->promotions == std::set<Id>{2, 7, 9},
           "late promotion scan then stable ordered grants");
-    check(m.veterans.at(new_id).abilities == std::vector<Id>{1, 0, 2, 0} &&
+    check(next->veteran.abilities == std::vector<Id>{1, 0, 2, 0} &&
           f.xp(*next).general_q8 == 258, "saved permanent abilities and modifier AsInt");
     const auto& mover = movement.units.at(new_id);
     check(mover.embarked && mover.activity == ops::sleep && mover.original_owner == 2,
@@ -600,7 +631,7 @@ void operation() {
     old.promotions = {7};
     f.xp(old).points = 15;
     f.xp(old).general_q8 = 512;
-    m.abilities = {{true, true}};
+    m.abilities = {{.permanent = true, .all_units = true, .inactive = true}};
     m.AddAbilityCount(old, 0);
     f.grants.dispatch = [&](init::GrantStep step, Id, Unit*, Id) {
         if (step == init::GrantStep::game_unit) f.costs.entries[sword].cost = 100;
@@ -614,7 +645,7 @@ void operation() {
     check(data.remove && data.action && next.build_charges == 5 && next.promotions.contains(7),
           "operation charges, promotions and completion");
     check(!f.xp(next).can_promote && !f.xp(next).at_threshold && f.xp(next).notify_needed &&
-          f.xp(next).general_q8 == 256 && !m.veterans[new_id].HasAbility(0),
+          f.xp(next).general_q8 == 256 && !next.veteran.HasAbility(0),
           "unconditional reset, no ability or modifier transfer");
     check(f.player.treasury.GetGoldBalance() == 870 * 256 &&
           f.resources.Stock()[0].amounts[0] == 100, "operation prices after creation");
@@ -666,6 +697,7 @@ void failed_creation() {
 } // namespace
 
 int main() {
+    lifecycle_and_discounts();
     prices();
     quotes();
     legality();

@@ -44,6 +44,7 @@ rva	implementation	test	status	limits
 0x2bec3b0	c6::components::RuleManager::UninitializeRules	tests/game_components.cpp rules	implemented	-
 0x2bec430	c6::components::RuleManager::GetRules	tests/game_components.cpp rules	implemented	-
 0x2bec560	c6::components::RuleManager::Register	tests/game_components.cpp rules	implemented	-
+0x2bf4030	c6::components::UnitRules::Initialize	tests/game_components.cpp rules	implemented	Zeroes the rule version word.
 0x2d76ac0	c6::components::XP2Context::RegisterComponents	tests/game_components.cpp base	implemented	-
 0x2d76b90	c6::components::XP2Game::CreatePlayerManager	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2d76d20	c6::components::XP2Game::RegisterComponents	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.

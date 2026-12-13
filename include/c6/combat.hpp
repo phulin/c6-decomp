@@ -10,6 +10,7 @@
 
 namespace c6 {
 
+namespace movement { struct Unit; }
 namespace initialization { struct UnitContainer; struct GrantPlayer; }
 
 class Random;
@@ -83,6 +84,7 @@ struct HealingModifiers {
     std::int32_t neutral = 0;
     std::int32_t friendly = 0;
 
+    void Reset(movement::Unit&);
     bool operator==(const HealingModifiers&) const = default;
     void ChangeUniversalHealing(std::int32_t delta);
     void ChangeFriendlyTerritoryHeal(std::int32_t delta);
@@ -96,6 +98,7 @@ struct HealingModifiers {
 struct HealthReligionModifiers {
     std::int32_t enemy = 0, neutral = 0, friendly = 0;
 
+    void Reset();
     bool operator==(const HealthReligionModifiers&) const = default;
     void ChangeUniversalHealingReligion(std::int32_t delta);
     void ChangeFriendlyTerritoryHealReligion(std::int32_t delta);

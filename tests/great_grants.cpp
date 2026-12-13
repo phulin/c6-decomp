@@ -148,6 +148,13 @@ void component() {
     auto& people = f.people;
     Unit unit{0, 0, 11};
     const auto view = unit.GetGreatPerson();
+    unit.great_person_individual = unit.great_person_class = unit.great_person_charges = 1;
+    unit.InitializeGreatPerson();
+    check(view.individual == -1 && view.person_class == -1 && !view.charges, "parent-bound initialization");
+    unit.great_person_class = 4;
+    unit.great_person_charges = 3;
+    unit.ResetGreatPerson();
+    check(view.individual == -1 && view.person_class == -1 && !view.charges, "reset updates live component");
     unit.great_person_individual = 0;
     check(!view.IsGreatPerson() && !unit.IsGreatPerson(), "class missing");
     unit.great_person_class = 0;

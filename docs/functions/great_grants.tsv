@@ -19,6 +19,8 @@ rva	implementation	test	status	limits
 0x2b128f0	c6::great_people::GreatPeoplePoints::ChangePatronageDiscountPercent	tests/great_grants.cpp patronage	implemented	-
 0x2b12990	c6::great_people::GreatPeoplePoints::IsNoPatronageWith	tests/great_grants.cpp patronage	implemented	Resolved yield indices
 0x2b129c0	c6::great_people::GreatPeoplePoints::SetNoPatronageWith	tests/great_grants.cpp patronage	implemented	Resolved yield indices
+0x2c19570	c6::initialization::StartingUnit::ResetGreatPerson	tests/great_grants.cpp component	implemented	Embedded fields bind the parent by construction.
+0x2c19580	c6::initialization::StartingUnit::InitializeGreatPerson	tests/great_grants.cpp component	implemented	Embedded fields bind the parent by construction.
 0x2c195c0	c6::great_people::GreatGrants::ChangeActionCharges	tests/great_grants.cpp component	implemented	Report subscriber supplied
 0x2c19610	c6::great_people::GreatGrants::HasUsedActionCharges	tests/great_grants.cpp component	implemented	Resolved individual definition
 0x2c196b0	c6::great_people::GreatGrants::HasPassiveEffect	tests/great_grants.cpp component	implemented	Shared game manager

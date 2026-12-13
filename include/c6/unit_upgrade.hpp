@@ -14,28 +14,20 @@ struct Rules {
     Id base_cost = 10, net_percent = 100, gold_per_yield = 2;
     Id minimum = 15, levy_minimum = 0, divisor = 5;
 
-    // Per-player effects on the treasury and strategic resource quote.
-    Id discount_percent = 0, levy_discount_percent = 0, resource_discount_q8 = 0;
     [[nodiscard]] Id GetUpgradeCost(const initialization::StartingGrants& grants,
         const PlayerUnitProduction&, Id owner, Id from, Id to, Id discount, Id formation,
         const Unit* unit) const;
 };
 
-struct Ability {
-    bool permanent = false, all_units = false, all_combat_units = false;
-    std::set<Hash> tags{};
-};
-
-struct Veteran {
-    Id discount = 0;
-    std::vector<Id> abilities{};
-    [[nodiscard]] Id GetUpgradeDiscount() const;
-    [[nodiscard]] std::vector<Id> GetAbilities() const;
-    [[nodiscard]] bool HasAbility(Id index) const;
-};
-
 void SetLevel(UnitExperience&, Id level);
 void ResetCanPromote(UnitExperience&, bool ready);
+
+struct AdjustPlayerUnitUpgradeResourceCostDiscount {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(initialization::GrantPlayer&) const;
+    bool Remove(initialization::GrantPlayer&) const;
+};
 
 struct Territory {
     std::function<Id(Id)> suzerain{};
@@ -63,12 +55,16 @@ struct Manager {
     std::function<UnitExperience&(Unit&)> experience;
     Rules rules{};
     Territory territory{};
-    std::map<Hash, Veteran> veterans{};
+    components::Game* game = nullptr;
+    void Initialize(components::Game*);
+    void Uninitialize();
+    void Reset();
     Id government_percent = 0;
     bool ignore_strategic = false, ignore_levied = false;
-    std::vector<Ability> abilities{};
-    std::map<Id, std::vector<Hash>> unit_tags{};
-    std::function<void(Unit&, Id, bool)> ability_signal{}, ability_report{};
+    std::vector<Ability>& abilities = live.grants.abilities;
+    std::map<Id, std::vector<Hash>>& unit_tags = live.grants.unit_tags;
+    std::function<void(Unit&, Id, bool)>& ability_signal = live.grants.ability_signal;
+    std::function<void(Unit&, Id, bool)> ability_report{};
     std::function<void(Event, Unit&)> notify{};
     std::function<void(Unit&)> base_start{};
 
@@ -78,7 +74,9 @@ struct Manager {
     [[nodiscard]] Id GetUpgradeResourceCost(const Unit&) const;
     [[nodiscard]] bool CanUpgrade(const Unit*, bool visible_only, Details* = nullptr) const;
     [[nodiscard]] bool CanStart(const Unit*, bool visible_only, Details* = nullptr) const;
-    [[nodiscard]] bool CanHaveAbility(const Unit&, Id index) const;
+    [[nodiscard]] bool CanHaveAbility(const Unit& unit, Id index) const {
+        return live.grants.CanHaveAbility(unit, index);
+    }
     bool ChangeAbilityCount(Unit&, Id index, Id delta);
     bool AddAbilityCount(Unit&, Id index);
     bool RemoveAbilityCount(Unit&, Id index);

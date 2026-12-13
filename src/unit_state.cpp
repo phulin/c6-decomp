@@ -26,6 +26,56 @@ const UnitType* StartingUnit::GetDefinition(const StartingGrants& grants) const 
     return grants.Definition(type);
 }
 
+// Linux XP2 RVA 0x2c1c640
+bool StartingUnit::InitializeInstance(const StartingGrants& grants, Hash key) {
+    operations.location.SetInvalid();
+    direction = ai_type = -1;
+    processed_turn = false;
+    properties.clear();
+    lifespan.reset();
+    levy_start.reset();
+    levy_duration.reset();
+    InitializeDefinition(grants, key);
+    return GetDefinition(grants) != nullptr;
+}
+
+// Linux XP2 RVA 0x2c12bc0
+void StartingUnit::InitializeDomain(const StartingGrants& grants, movement::Unit& moving) const {
+    // The roster normally holds the decoded index. Preserve the native hash
+    // mapping for callers resolving a definition with a raw Domain value.
+    const auto* row = GetDefinition(grants);
+    const Id domain = row ? row->domain : -1;
+    switch (static_cast<Hash>(domain)) {
+    case 0x643eada3: moving.domain = 0; break;
+    case 0x5397d46f: moving.domain = 1; break;
+    case 0xb6e1baac: moving.domain = 2; break;
+    case 0xc03bbd2f: moving.domain = 3; break;
+    case 0x44c22cdb: moving.domain = 4; break;
+    default: moving.domain = domain >= 0 && domain <= 4 ? domain : -1;
+    }
+}
+
+// Linux XP2 RVA 0x2c12b50
+bool StartingUnit::InitializeCommon(const StartingGrants& grants, Hash key, movement::Unit& moving) {
+    const bool valid = InitializeInstance(grants, key);
+    moving.embarked = false;
+    operations.delayed_death = health.delayed_death = false;
+    moving.immobile = false;
+    operations.automation = -1;
+    moving.activity = skip_turn::awake;
+    InitializeDomain(grants, moving);
+    return valid;
+}
+
+// Linux XP2 RVA 0x21b9e20
+void StartingUnit::SetAiPlanner(const void* planner) { ai_planner = planner; }
+
+// Linux XP2 RVA 0x213cea0
+const combat::MeleeUnit& StartingUnit::GetCombatModifiers() const { return health; }
+
+// Linux XP2 RVA 0x2c2c540
+const unit_sight::State& StartingUnit::GetSightModifiers() const { return vision; }
+
 // Linux XP2 RVA 0x2c1c6e0
 void StartingUnit::InitializeDefinition(const StartingGrants& grants, Hash key) {
     const auto* row = grants.FindUnitDefinition(key);

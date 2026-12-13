@@ -27,6 +27,11 @@ struct Component {
     virtual void Uninitialize() {}
 };
 
+struct UnitRules final : Component {
+    Hash last_read_version = 0;
+    void Initialize() override;
+};
+
 struct EconomicRules final : Component {
     Hash last_read_version = 0;
     void Initialize() override;

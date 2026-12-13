@@ -195,15 +195,21 @@ struct TrainingView {
 
 struct GrantFreeUnitInCity {
     std::function<TrainingView(CityRecord&)> training;
-    Int type, count;
-    bool use_replacement;
+    Int type = -1, count = 0;
+    bool use_replacement = true;
+    bool Initialize(Int unit_type = -1, Int amount_q8 = 0, bool allow_unique_override = true);
+    bool Remove(CityRecord&) const;
+    [[nodiscard]] bool SupportsRemove() const;
     bool operator()(CityRecord&) const;
 };
 
 struct GrantFreeUnitByClass {
     std::function<TrainingView(CityRecord&)> training;
     const stats::Training& rules;
-    Int promotion_class;
+    Int promotion_class = -1;
+    bool Initialize(Int unit_promotion_class = -1);
+    bool Remove(CityRecord&) const;
+    [[nodiscard]] bool SupportsRemove() const;
     bool operator()(CityRecord&) const;
 };
 

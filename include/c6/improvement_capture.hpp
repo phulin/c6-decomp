@@ -7,6 +7,8 @@
 #include <span>
 #include <vector>
 
+namespace c6::components { struct Game; }
+
 namespace c6 {
 
 // The same player component key is also used for notification targets.
@@ -15,6 +17,8 @@ struct ObjectPairing {
     static constexpr Key invalid{-1, 0, UINT32_MAX};
     static constexpr std::uint32_t added = 0x9442ce92, removed = 0x67872549;
     std::function<void(std::uint32_t subtype, Key parent, Key child)> report{};
+    components::Game* game = nullptr;
+    void Initialize(components::Game*);
     void Reset();
     void DoTurn() noexcept;
     bool AddChild(Key parent, Key child);

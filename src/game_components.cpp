@@ -26,6 +26,9 @@ Id Install(std::vector<Entry>& entries, const char* name, Factory create) {
 // Linux XP2 RVA 0x2be2e50
 void EconomicRules::Initialize() { last_read_version = 0; }
 
+// Linux XP2 RVA 0x2bf4030
+void UnitRules::Initialize() { last_read_version = 0; }
+
 // Linux XP2 RVA 0x2be2e60
 void EconomicRules::InitializePostLoad() {}
 

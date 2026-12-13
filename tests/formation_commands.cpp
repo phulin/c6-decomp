@@ -397,8 +397,8 @@ void merge_corps() {
     f.promotions[3].prerequisites = {4};
     b.unit.citizen_name = 7;
     f.military.abilities = {{true, true}, {false, true}, {true, true}};
-    f.military.veterans[a.unit.id].abilities = {1};
-    f.military.veterans[b.unit.id].abilities = {1, 2, 2};
+    a.unit.veteran.abilities = {1};
+    b.unit.veteran.abilities = {1, 2, 2};
     f.live.formation_report = [&](Hash event, const Unit& unit) {
         check(event == 0x577efb25 && unit.health.damage == 33, "rank precedes damage");
         f.order.push_back(1);
@@ -421,7 +421,7 @@ void merge_corps() {
           a.unit.health.damage == 22 && a.unit.build_charges == 5 && GetParkCharges(a.unit) == 4,
           "truncated mean and independent maximum charges");
     check(xp.level == 2 && xp.points == 14 && a.unit.promotions == std::set<Int>{0, 1, 2} &&
-          a.unit.citizen_name == 7 && f.military.veterans.at(a.unit.id).abilities ==
+          a.unit.citizen_name == 7 && a.unit.veteran.abilities ==
           std::vector<Int>{1, 0, 1}, "XP, valid grants, name and missing permanent abilities");
     check(b.unit.operations.IsDelayedDeath() && f.grants.occupants.GetUnits(before, 0).empty() &&
           f.player.units.size() == 2 && a.operations.unit.remaining_q8 == 0 && f.gameplay.calls == 0,

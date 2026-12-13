@@ -795,12 +795,24 @@ void free_units() {
     UnitTraining units{types, costs, &f.city.city};
     stats::Training rules{f.techs, f.culture, [](Int) { return true; }};
     auto training = [&](CityRecord&) { return TrainingView{live, &units}; };
-    GrantFreeUnitInCity free{training, 0, 2, true};
+    f.grants.abilities = {{.all_units = true}};
+    GrantFreeUnitInCity free{training};
+    expect(free.Initialize() && free.type == -1 && !free.count && free.use_replacement &&
+           free.Initialize(1, -1, false) && free.count == -1 && !free.use_replacement && free(f.city) &&
+           player.units.empty(), "defaults and negative grant quantity");
+    expect(free.Initialize(0, 2 * 256 + 255) && free.count == 2, "fractional grant quantity");
     expect(free(f.city) && stats.constructed[1] == 2, "grant two replacement units");
-    GrantFreeUnitByClass recon{training, rules, 4};
+    GrantFreeUnitByClass recon{training, rules};
+    expect(recon.Initialize() && recon.promotion_class == -1 && recon.Initialize(4), "resolved class and fallback");
     expect(recon(f.city) && stats.constructed[1] == 3 &&
            player.units.rbegin()->second.operations.location == f.city.identity.location,
            "best by class ignores replacement");
+    for (const auto& [id, member] : player.units) {
+        expect(member.veteran.HasAbility(0) && member.GetTrade().key.id == id,
+               "city grants initialize embedded unit state");
+    }
+    expect(!free.SupportsRemove() && !recon.SupportsRemove() && !free.Remove(f.city) &&
+           !recon.Remove(f.city) && player.units.size() == 3, "one-shot awards cannot be revoked");
     recon.promotion_class = 9;
     expect(recon(f.city) && player.units.size() == 3, "no class match succeeds without creating");
     units.city = nullptr;

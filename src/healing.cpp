@@ -25,6 +25,17 @@ Int negate(Int value) {
 
 namespace combat {
 
+// Linux XP2 RVA 0x2c2bfe0
+void HealingModifiers::Reset(movement::Unit& moving) {
+    enemy = neutral = friendly = 0;
+    moving.can_heal_after_action = false;
+}
+
+// Linux XP2 RVA 0x2c2bff0
+void HealthReligionModifiers::Reset() {
+    enemy = neutral = friendly = 0;
+}
+
 // Linux XP2 RVA 0x2c2c2e0
 void HealingModifiers::ChangeUniversalHealing(Int delta) {
     enemy = add(enemy, delta);
