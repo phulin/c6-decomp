@@ -25,6 +25,12 @@ bool contains(const std::vector<T>& values, T value) {
     return std::ranges::find(values, value) != values.end();
 }
 
+initialization::GameSignals* game_signals(const Governors& roster) {
+    if (roster.societies && roster.societies->EditParent())
+        return &roster.societies->EditParent()->GetSignals();
+    return roster.game_eras ? &roster.game_eras->game.GetSignals() : nullptr;
+}
+
 void report(const Governors& m, Hash event, Int type, CityID city = unassigned, Int promotion = -1) {
     if (m.events.report) m.events.report(event, m.player.id, type, promotion, city);
 }
@@ -505,8 +511,7 @@ bool Governors::AppointGovernor(Int type) {
         if (rules.promotions.at(promotion).base) PromoteGovernor(type, promotion);
     grant_favor(*this, *g);
     report(*this, 0x69356374, type);
-    if (societies && societies->EditParent())
-        societies->EditParent()->GetSignals().governor_appointed.Emit(g);
+    if (auto* signals = game_signals(*this)) signals->governor_appointed.Emit(g);
     if (events.signal) events.signal(Signal::appointed, *g, nullptr, -1);
     notify(*this, 0x22508f03);
     SetTitleConsidered(false);
@@ -553,6 +558,7 @@ bool Governors::PromoteGovernor(Int type, Int promotion) {
         g.SetPromotion(promotion);
         sync();
         grant_favor(*this, g);
+        if (auto* signals = game_signals(*this)) signals->governor_promoted.Emit(&g, promotion);
         if (events.signal) events.signal(Signal::promoted, g, nullptr, promotion);
         OnGovernorPromoted(g, promotion);
         report(*this, 0x8c6b2399, type, unassigned, promotion);

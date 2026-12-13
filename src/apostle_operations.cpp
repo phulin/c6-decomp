@@ -205,8 +205,9 @@ void LaunchInquisition::Start(ops::Manager& manager, const ops::Node&, ops::Star
     report_start(rules, manager, hash, 0x63136d46);
     auto& player = rules.world.grants.players.at(unit.owner).religion;
     player.SetLaunchedInquisition(true);
-    if (rules.inquisition_launched)
-        rules.inquisition_launched(player.id, player.GetReligionTypeCreated(rules.world.religions));
+    const auto type = player.GetReligionTypeCreated(rules.world.religions);
+    rules.world.religions.inquisition_launched.Emit(player.id, type);
+    if (rules.inquisition_launched) rules.inquisition_launched(player.id, type);
     const auto cost = player.GetStartInquisitionCharges();
     if (cost != -1 && cost < unit.religion.GetSpreadCharges()) {
         unit.religion.ChangeSpreadCharges(Id(0u - Hash(cost)), manager.effects);

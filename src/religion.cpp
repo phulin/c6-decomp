@@ -916,6 +916,7 @@ void CityReligion::RecomputeFollowers(Id previous, Id responsible, const GameRel
         const auto* data = game.GetReligion(current);
         if (data && data->IsAwardsEnvoy()) game.effects.GiveFreeTokenToPlayer(data->founder, owner.id);
     }
+    game.city_changed_religion.Emit(this, previous, current);
     game.effects.CityChangedReligion(*this, previous, current);
     if (!initiated) SetInitiated(current, true);
     game.effects.ReportReligion(*this, current);

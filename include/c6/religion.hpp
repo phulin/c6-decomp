@@ -408,6 +408,9 @@ struct GameReligion {
     // Binds the pantheon selector owned by the world turn manager.
     world::Religion* world = nullptr;
     requirements::Signal<Id, Id> pantheon_founded{};
+    requirements::Signal<Id, Id, Id> belief_added{};
+    requirements::Signal<Id, Id> inquisition_launched{}, religion_founded{};
+    requirements::Signal<const CityReligion*, Id, Id> city_changed_religion{};
     void Initialize(world::Religion&);
     void Reset();
     void Uninitialize();

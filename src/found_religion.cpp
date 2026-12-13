@@ -105,6 +105,7 @@ void GameReligion::FoundReligion(const PlayerReligion& player, Hash value, const
         if (city->parent->owner.id == id && city->HasHolySite()) city->DoReligionFounded(type, *this);
     }
     handlers.ReportFounding(id, type);
+    religion_founded.Emit(id, type);
     handlers.ReligionFounded(id, type);
     handlers.FoundedReligionAIEvent(id);
 }
@@ -118,6 +119,7 @@ void GameReligion::AddBelief(Id player, Hash value, FoundingEffects& handlers) {
 
     const auto type = row->type;
     row->beliefs.push_back(belief);
+    belief_added.Emit(player, type, belief);
     handlers.BeliefAdded(player, type, belief);
     handlers.ReportBelief(player, belief);
     UpdateCitiesInReligion(type);

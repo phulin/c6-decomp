@@ -1,6 +1,7 @@
 #include "c6/history.hpp"
 #include "c6/history_cities.hpp"
 #include "c6/history_construction.hpp"
+#include "c6/history_religion.hpp"
 
 #include "c6/capabilities.hpp"
 #include "c6/building_overrides.hpp"
@@ -136,6 +137,13 @@ void Manager::SubscribeToSignals() {
     CityBuiltMomentDispatcher{{*this}}.Initialize();
     CityPopulationChangedMomentDispatcher{{*this}}.Initialize();
     CityTransferredMomentDispatcher{{*this}}.Initialize();
+    ReligionDispatchers faith{{*this}};
+    faith.InitializeBeliefAdded();
+    faith.InitializeInquisitionLaunched();
+    faith.InitializeReligionFounded();
+    faith.InitializeCityChangesReligion();
+    faith.InitializeGovernorAppointed();
+    faith.InitializeGovernorPromoted();
     EraDispatchers events{{*this}};
     events.InitializeCivics();
     CongressDispatchers session{{*this}};

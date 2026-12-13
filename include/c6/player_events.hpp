@@ -65,6 +65,7 @@ struct GameSignals {
     Signal<StartingUnit*, Id, Id, Id> great_person_created;
     Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
     Signal<const governors::Instance*> governor_appointed;
+    Signal<const governors::Instance*, Id> governor_promoted{};
     Signal<Id, Id, PlotCoord> find_wonder;
     Signal<Id, Id> find_new_continent{};
     Signal<Id, PlotCoord> world_circumnavigated{};

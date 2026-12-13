@@ -1,0 +1,13 @@
+rva	implementation	test	status	limits
+0x29e3b60	c6::history::ReligionDispatchers::InitializeBeliefAdded	tests/history_religion.cpp belief_added	implemented	GameReligion::AddBelief emits this signal. Pantheon selection uses a distinct signal.
+0x29e3bd0	c6::history::ReligionDispatchers::OnBeliefAdded	tests/history_religion.cpp belief_added	implemented	HasBeliefEachType reads earned beliefs from the live player in StartingGrants.
+0x29e48a0	c6::history::ReligionDispatchers::InitializeCityChangesReligion	tests/history_religion.cpp city_changes_religion	implemented	CityReligion::RecomputeFollowers emits the city component with its live parent view.
+0x29e4910	c6::history::ReligionDispatchers::OnCityChangesReligion	tests/history_religion.cpp city_changes_religion	implemented	Uses live diplomatic relations, religion rows and city owner and location. The enemy city award precedes the first eligible holy city award.
+0x29e6100	c6::history::ReligionDispatchers::InitializeGovernorPromoted	tests/history_religion.cpp governor_promoted	implemented	Governors::PromoteGovernor uses the game bound through societies or game_eras.
+0x29e6170	c6::history::ReligionDispatchers::OnGovernorPromoted	tests/history_religion.cpp governor_promoted	implemented	Requires the live governor manager in DiplomaticRelations::sources. Promotion references are stored on governor definitions and checked in promotion collection order.
+0x29e6340	c6::history::ReligionDispatchers::InitializeGovernorAppointed	tests/history_religion.cpp governor_appointed	implemented	Governors::AppointGovernor uses the game bound through societies or game_eras.
+0x29e63b0	c6::history::ReligionDispatchers::OnGovernorAppointed	tests/history_religion.cpp governor_appointed	implemented	Uses DiplomaticRelations::sources for the live roster. Supply assignment_rules and trait and replacement references.
+0x29e6770	c6::history::ReligionDispatchers::InitializeInquisitionLaunched	tests/history_religion.cpp inquisition_launched	implemented	LaunchInquisition::Start emits on GameReligion before spending charges.
+0x29e67e0	c6::history::ReligionDispatchers::OnInquisitionLaunched	tests/history_religion.cpp inquisition_launched	implemented	-
+0x29e6cb0	c6::history::ReligionDispatchers::InitializeReligionFounded	tests/history_religion.cpp religion_founded	implemented	GameReligion::FoundReligion emits after the founding report.
+0x29e6d20	c6::history::ReligionDispatchers::OnReligionFounded	tests/history_religion.cpp religion_founded	implemented	Reads the founding individual from the live player in StartingGrants.
