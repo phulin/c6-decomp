@@ -169,6 +169,45 @@ struct StartEra {
     Id year;
     Id district_production_rate = 0;
     bool obsolete_religion = false;
+    std::string era_type{};
+    bool ignore_goody_hut_turn = false;
+    Id faith = 0;
+    Id gold = 0;
+    Id growth_rate = 0;
+    Id production_rate = 0;
+    Id starting_amenities_capital = 0;
+    Id starting_amenities_other_cities = 0;
+    Id starting_housing_capital = 1;
+    Id starting_housing_other_cities = 1;
+    Id starting_melee_strength_major = 0;
+    Id starting_melee_strength_minor = 0;
+    Id starting_population_capital = 1;
+    Id starting_population_other_cities = 1;
+    Id starting_ranged_strength_major = 0;
+    Id starting_ranged_strength_minor = 0;
+    Id tiles = 0;
+
+    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] const char* GetEraType() const;
+    [[nodiscard]] Hash GetEraTypeHash() const;
+    [[nodiscard]] Id GetFaith() const;
+    [[nodiscard]] Id GetGold() const;
+    [[nodiscard]] Id GetGrowthRate() const;
+    [[nodiscard]] bool IsIgnoreGoodyHutTurn() const;
+    [[nodiscard]] bool IsObsoleteReligion() const;
+    [[nodiscard]] Id GetProductionRate() const;
+    [[nodiscard]] Id GetStartingAmenitiesCapital() const;
+    [[nodiscard]] Id GetStartingAmenitiesOtherCities() const;
+    [[nodiscard]] Id GetStartingHousingCapital() const;
+    [[nodiscard]] Id GetStartingHousingOtherCities() const;
+    [[nodiscard]] Id GetStartingMeleeStrengthMajor() const;
+    [[nodiscard]] Id GetStartingMeleeStrengthMinor() const;
+    [[nodiscard]] Id GetStartingPopulationCapital() const;
+    [[nodiscard]] Id GetStartingPopulationOtherCities() const;
+    [[nodiscard]] Id GetStartingRangedStrengthMajor() const;
+    [[nodiscard]] Id GetStartingRangedStrengthMinor() const;
+    [[nodiscard]] Id GetTiles() const;
+    [[nodiscard]] Id GetYear() const;
     [[nodiscard]] Id GetDistrictProductionRate() const;
 
 #if 0 // XP2 scaffold
@@ -195,92 +234,50 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x23065f0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2306b20  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231e570
     const char * GetTypeName() const;
     // XP2 declaration 0x226ee40
     void SetDistrictProductionRate(int32 districtProductionRate);
-    // XP2 declaration 0x2965070  stock definition
-    const char * GetEraType() const;
-    // XP2 declaration 0x28e5c80  stock definition
-    uint32 GetEraTypeHash() const;
     // XP2 declaration 0x22180c0
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x2b2c2d0  stock definition
-    int32 GetFaith() const;
     // XP2 declaration 0x226ee50
     void SetFaith(int32 faith);
     // No separate body
     bool IsFirstTurnCivicChange() const;
     // XP2 declaration 0x226ee60
     void SetIsFirstTurnCivicChange(bool firstTurnCivicChange);
-    // XP2 declaration 0x2b2c2c0  stock definition
-    int32 GetGold() const;
     // XP2 declaration 0x226ee70
     void SetGold(int32 gold);
-    // XP2 declaration 0x2b2c610  stock definition
-    int32 GetGrowthRate() const;
     // XP2 declaration 0x226ee80
     void SetGrowthRate(int32 growthRate);
-    // XP2 declaration 0x2b2c600  stock definition
-    bool IsIgnoreGoodyHutTurn() const;
     // XP2 declaration 0x226ee90
     void SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn);
-    // XP2 declaration 0x29d4480  stock definition
-    bool IsObsoleteReligion() const;
     // XP2 declaration 0x226eea0
     void SetIsObsoleteReligion(bool obsoleteReligion);
-    // XP2 declaration 0x2b2c620  stock definition
-    int32 GetProductionRate() const;
     // XP2 declaration 0x226eeb0
     void SetProductionRate(int32 productionRate);
-    // XP2 declaration 0x2b2c5d0  stock definition
-    int32 GetStartingAmenitiesCapital() const;
     // XP2 declaration 0x226eec0
     void SetStartingAmenitiesCapital(int32 startingAmenitiesCapital);
-    // XP2 declaration 0x2b2c5e0  stock definition
-    int32 GetStartingAmenitiesOtherCities() const;
     // XP2 declaration 0x226eed0
     void SetStartingAmenitiesOtherCities(int32 startingAmenitiesOtherCities);
-    // XP2 declaration 0x2b2c5b0  stock definition
-    int32 GetStartingHousingCapital() const;
     // XP2 declaration 0x226eee0
     void SetStartingHousingCapital(int32 startingHousingCapital);
-    // XP2 declaration 0x2b2c5c0  stock definition
-    int32 GetStartingHousingOtherCities() const;
     // XP2 declaration 0x226eef0
     void SetStartingHousingOtherCities(int32 startingHousingOtherCities);
-    // XP2 declaration 0x2b2c390  stock definition
-    int32 GetStartingMeleeStrengthMajor() const;
     // XP2 declaration 0x226ef00
     void SetStartingMeleeStrengthMajor(int32 startingMeleeStrengthMajor);
-    // XP2 declaration 0x2b2c450  stock definition
-    int32 GetStartingMeleeStrengthMinor() const;
     // XP2 declaration 0x226ef10
     void SetStartingMeleeStrengthMinor(int32 startingMeleeStrengthMinor);
-    // XP2 declaration 0x2b2c590  stock definition
-    int32 GetStartingPopulationCapital() const;
     // XP2 declaration 0x226ef20
     void SetStartingPopulationCapital(int32 startingPopulationCapital);
-    // XP2 declaration 0x2b2c5a0  stock definition
-    int32 GetStartingPopulationOtherCities() const;
     // XP2 declaration 0x226ef30
     void SetStartingPopulationOtherCities(int32 startingPopulationOtherCities);
-    // XP2 declaration 0x2b2c3a0  stock definition
-    int32 GetStartingRangedStrengthMajor() const;
     // XP2 declaration 0x226ef40
     void SetStartingRangedStrengthMajor(int32 startingRangedStrengthMajor);
-    // XP2 declaration 0x2b2c460  stock definition
-    int32 GetStartingRangedStrengthMinor() const;
     // XP2 declaration 0x226ef50
     void SetStartingRangedStrengthMinor(int32 startingRangedStrengthMinor);
-    // XP2 declaration 0x2b2c5f0  stock definition
-    int32 GetTiles() const;
     // XP2 declaration 0x226ef60
     void SetTiles(int32 tiles);
-    // XP2 declaration 0x2965080  stock definition
-    int32 GetYear() const;
     // XP2 declaration 0x226ef70
     void SetYear(int32 year);
     // No separate body
@@ -573,6 +570,7 @@ struct MinorCivBonuses {
 };
 
 struct Player : StartingValues {
+    [[nodiscard]] bool IsAI(const Configuration&) const;
     bool initialized = false, ever_alive = false;
     Id difficulty = -1, era = -1;
     Id game_era = -1; // World era at the end of the last Player::Eras activation.
@@ -729,8 +727,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x2b31ab0
     const char * GetCivilizationDescription() const;
-    // XP2 declaration 0x2b31550  stock other-body
-    bool IsAI() const;
     // No separate body
     bool IsInUse() const;
     // XP2 declaration 0x2974bb0

@@ -174,6 +174,21 @@ void test_rules() {
           w.GetStartingCapitalHousing() == 4 && w.GetStartingOtherHousing() == 5 &&
           w.GetStartingCapitalAmenities() == 6 && w.GetStartingOtherAmenities() == 7 &&
           w.GetNumTiles() == 8, "configured era");
+    w.eras.clear();
+    auto& start = f.config.start_eras.emplace_back(ancient, -4000);
+    start.starting_population_capital = 3;
+    start.starting_population_other_cities = 4;
+    start.starting_housing_capital = 5;
+    start.starting_housing_other_cities = 6;
+    start.starting_amenities_capital = 7;
+    start.starting_amenities_other_cities = 8;
+    start.tiles = 9;
+    check(w.GetStartingCapitalPopulation() == 3 && w.GetStartingOtherPopulation() == 4 &&
+          w.GetStartingCapitalHousing() == 5 && w.GetStartingOtherHousing() == 6 &&
+          w.GetStartingCapitalAmenities() == 7 && w.GetStartingOtherAmenities() == 8 &&
+          w.GetNumTiles() == 9, "live start-era catalog");
+    f.config.start_eras.clear();
+    w.eras[0] = {2, 3, 4, 5, 6, 7, 8};
     Record scratch{{0, 4}, f.roster().religion};
     f.game.SetCurrentGameTurn(14);
     w.Initialize(scratch, {});

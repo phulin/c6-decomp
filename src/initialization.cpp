@@ -460,6 +460,74 @@ bool Configuration::IsHotseat() const noexcept {
     return game_mode == 0x0c67cee3;
 }
 
+// Linux XP2 RVA 0x2306b20
+Hash StartEra::GetTypeHash() const { return type; }
+
+// Linux XP2 RVA 0x2965070
+const char* StartEra::GetEraType() const { return era_type.c_str(); }
+
+// Linux XP2 RVA 0x28e5c80
+Hash StartEra::GetEraTypeHash() const { return type; }
+
+// Linux XP2 RVA 0x2b2c2d0
+Id StartEra::GetFaith() const { return faith; }
+
+// Linux XP2 RVA 0x2b2c2c0
+Id StartEra::GetGold() const { return gold; }
+
+// Linux XP2 RVA 0x2b2c610
+Id StartEra::GetGrowthRate() const { return growth_rate; }
+
+// Linux XP2 RVA 0x2b2c600
+bool StartEra::IsIgnoreGoodyHutTurn() const { return ignore_goody_hut_turn; }
+
+// Linux XP2 RVA 0x29d4480
+bool StartEra::IsObsoleteReligion() const { return obsolete_religion; }
+
+// Linux XP2 RVA 0x2b2c620
+Id StartEra::GetProductionRate() const { return production_rate; }
+
+// Linux XP2 RVA 0x2b2c5d0
+Id StartEra::GetStartingAmenitiesCapital() const { return starting_amenities_capital; }
+
+// Linux XP2 RVA 0x2b2c5e0
+Id StartEra::GetStartingAmenitiesOtherCities() const { return starting_amenities_other_cities; }
+
+// Linux XP2 RVA 0x2b2c5b0
+Id StartEra::GetStartingHousingCapital() const { return starting_housing_capital; }
+
+// Linux XP2 RVA 0x2b2c5c0
+Id StartEra::GetStartingHousingOtherCities() const { return starting_housing_other_cities; }
+
+// Linux XP2 RVA 0x2b2c390
+Id StartEra::GetStartingMeleeStrengthMajor() const { return starting_melee_strength_major; }
+
+// Linux XP2 RVA 0x2b2c450
+Id StartEra::GetStartingMeleeStrengthMinor() const { return starting_melee_strength_minor; }
+
+// Linux XP2 RVA 0x2b2c590
+Id StartEra::GetStartingPopulationCapital() const { return starting_population_capital; }
+
+// Linux XP2 RVA 0x2b2c5a0
+Id StartEra::GetStartingPopulationOtherCities() const { return starting_population_other_cities; }
+
+// Linux XP2 RVA 0x2b2c3a0
+Id StartEra::GetStartingRangedStrengthMajor() const { return starting_ranged_strength_major; }
+
+// Linux XP2 RVA 0x2b2c460
+Id StartEra::GetStartingRangedStrengthMinor() const { return starting_ranged_strength_minor; }
+
+// Linux XP2 RVA 0x2b2c5f0
+Id StartEra::GetTiles() const { return tiles; }
+
+// Linux XP2 RVA 0x2965080
+Id StartEra::GetYear() const { return year; }
+
+// Linux XP2 RVA 0x2b31550
+bool Player::IsAI(const Configuration& config) const {
+    return !config.GetPlayerConfiguration(id).IsHuman();
+}
+
 // Linux XP2 RVA 0x2b2c630
 Id StartEra::GetDistrictProductionRate() const { return district_production_rate; }
 
@@ -475,7 +543,7 @@ Id Initializer::GetDistrictProductionRate(const Configuration& config) {
 // Linux XP2 RVA 0x28e49c0
 void Configuration::SetStartEra(Hash type) {
     const Id index = find_index(start_eras, type);
-    if (index != -1) start_era = start_eras[index].type;
+    if (index != -1) start_era = start_eras[index].GetTypeHash();
 }
 
 // Linux XP2 RVA 0x29f56d0
@@ -490,7 +558,7 @@ Id Configuration::GetStartYear() const {
     if (HasStartYear()) return GetStoredStartYear();
     if (start_era != none) {
         for (const auto& row : start_eras) {
-            if (row.type == start_era) return row.year;
+            if (row.GetEraTypeHash() == start_era) return row.GetYear();
         }
     }
     return -4000;
@@ -1131,7 +1199,7 @@ void Initializer::InitializePlayerRandomAgendas(Id count, const std::vector<Id>&
 
     const Id era = find_index(config.eras, config.start_era);
     const bool obsolete = era >= 0 && static_cast<std::size_t>(era) < config.start_eras.size() &&
-                          config.start_eras[era].obsolete_religion;
+                          config.start_eras[era].IsObsoleteReligion();
     world::EventChoices pool;
     for (Id tag : tags) {
         for (Id agenda : rules.tags.at(tag)) {
@@ -1872,10 +1940,6 @@ void c6::initialization::StartEra::SetDatabaseRowId(int32 rowId) {
 void c6::initialization::StartEra::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x23065f0";
 }
-// XP2 pending 0x2306b20
-uint32 c6::initialization::StartEra::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2306b20";
-}
 // XP2 pending 0x231e570
 const char * c6::initialization::StartEra::GetTypeName() const {
     throw "TODO: reconstruct 0x231e570";
@@ -1884,21 +1948,9 @@ const char * c6::initialization::StartEra::GetTypeName() const {
 void c6::initialization::StartEra::SetDistrictProductionRate(int32 districtProductionRate) {
     throw "TODO: reconstruct 0x226ee40";
 }
-// XP2 pending 0x2965070
-const char * c6::initialization::StartEra::GetEraType() const {
-    throw "TODO: reconstruct 0x2965070";
-}
-// XP2 pending 0x28e5c80
-uint32 c6::initialization::StartEra::GetEraTypeHash() const {
-    throw "TODO: reconstruct 0x28e5c80";
-}
 // XP2 pending 0x22180c0
 void c6::initialization::StartEra::SetEraType(const char * eraType) {
     throw "TODO: reconstruct 0x22180c0";
-}
-// XP2 pending 0x2b2c2d0
-int32 c6::initialization::StartEra::GetFaith() const {
-    throw "TODO: reconstruct 0x2b2c2d0";
 }
 // XP2 pending 0x226ee50
 void c6::initialization::StartEra::SetFaith(int32 faith) {
@@ -1908,137 +1960,69 @@ void c6::initialization::StartEra::SetFaith(int32 faith) {
 void c6::initialization::StartEra::SetIsFirstTurnCivicChange(bool firstTurnCivicChange) {
     throw "TODO: reconstruct 0x226ee60";
 }
-// XP2 pending 0x2b2c2c0
-int32 c6::initialization::StartEra::GetGold() const {
-    throw "TODO: reconstruct 0x2b2c2c0";
-}
 // XP2 pending 0x226ee70
 void c6::initialization::StartEra::SetGold(int32 gold) {
     throw "TODO: reconstruct 0x226ee70";
-}
-// XP2 pending 0x2b2c610
-int32 c6::initialization::StartEra::GetGrowthRate() const {
-    throw "TODO: reconstruct 0x2b2c610";
 }
 // XP2 pending 0x226ee80
 void c6::initialization::StartEra::SetGrowthRate(int32 growthRate) {
     throw "TODO: reconstruct 0x226ee80";
 }
-// XP2 pending 0x2b2c600
-bool c6::initialization::StartEra::IsIgnoreGoodyHutTurn() const {
-    throw "TODO: reconstruct 0x2b2c600";
-}
 // XP2 pending 0x226ee90
 void c6::initialization::StartEra::SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn) {
     throw "TODO: reconstruct 0x226ee90";
-}
-// XP2 pending 0x29d4480
-bool c6::initialization::StartEra::IsObsoleteReligion() const {
-    throw "TODO: reconstruct 0x29d4480";
 }
 // XP2 pending 0x226eea0
 void c6::initialization::StartEra::SetIsObsoleteReligion(bool obsoleteReligion) {
     throw "TODO: reconstruct 0x226eea0";
 }
-// XP2 pending 0x2b2c620
-int32 c6::initialization::StartEra::GetProductionRate() const {
-    throw "TODO: reconstruct 0x2b2c620";
-}
 // XP2 pending 0x226eeb0
 void c6::initialization::StartEra::SetProductionRate(int32 productionRate) {
     throw "TODO: reconstruct 0x226eeb0";
-}
-// XP2 pending 0x2b2c5d0
-int32 c6::initialization::StartEra::GetStartingAmenitiesCapital() const {
-    throw "TODO: reconstruct 0x2b2c5d0";
 }
 // XP2 pending 0x226eec0
 void c6::initialization::StartEra::SetStartingAmenitiesCapital(int32 startingAmenitiesCapital) {
     throw "TODO: reconstruct 0x226eec0";
 }
-// XP2 pending 0x2b2c5e0
-int32 c6::initialization::StartEra::GetStartingAmenitiesOtherCities() const {
-    throw "TODO: reconstruct 0x2b2c5e0";
-}
 // XP2 pending 0x226eed0
 void c6::initialization::StartEra::SetStartingAmenitiesOtherCities(int32 startingAmenitiesOtherCities) {
     throw "TODO: reconstruct 0x226eed0";
-}
-// XP2 pending 0x2b2c5b0
-int32 c6::initialization::StartEra::GetStartingHousingCapital() const {
-    throw "TODO: reconstruct 0x2b2c5b0";
 }
 // XP2 pending 0x226eee0
 void c6::initialization::StartEra::SetStartingHousingCapital(int32 startingHousingCapital) {
     throw "TODO: reconstruct 0x226eee0";
 }
-// XP2 pending 0x2b2c5c0
-int32 c6::initialization::StartEra::GetStartingHousingOtherCities() const {
-    throw "TODO: reconstruct 0x2b2c5c0";
-}
 // XP2 pending 0x226eef0
 void c6::initialization::StartEra::SetStartingHousingOtherCities(int32 startingHousingOtherCities) {
     throw "TODO: reconstruct 0x226eef0";
-}
-// XP2 pending 0x2b2c390
-int32 c6::initialization::StartEra::GetStartingMeleeStrengthMajor() const {
-    throw "TODO: reconstruct 0x2b2c390";
 }
 // XP2 pending 0x226ef00
 void c6::initialization::StartEra::SetStartingMeleeStrengthMajor(int32 startingMeleeStrengthMajor) {
     throw "TODO: reconstruct 0x226ef00";
 }
-// XP2 pending 0x2b2c450
-int32 c6::initialization::StartEra::GetStartingMeleeStrengthMinor() const {
-    throw "TODO: reconstruct 0x2b2c450";
-}
 // XP2 pending 0x226ef10
 void c6::initialization::StartEra::SetStartingMeleeStrengthMinor(int32 startingMeleeStrengthMinor) {
     throw "TODO: reconstruct 0x226ef10";
-}
-// XP2 pending 0x2b2c590
-int32 c6::initialization::StartEra::GetStartingPopulationCapital() const {
-    throw "TODO: reconstruct 0x2b2c590";
 }
 // XP2 pending 0x226ef20
 void c6::initialization::StartEra::SetStartingPopulationCapital(int32 startingPopulationCapital) {
     throw "TODO: reconstruct 0x226ef20";
 }
-// XP2 pending 0x2b2c5a0
-int32 c6::initialization::StartEra::GetStartingPopulationOtherCities() const {
-    throw "TODO: reconstruct 0x2b2c5a0";
-}
 // XP2 pending 0x226ef30
 void c6::initialization::StartEra::SetStartingPopulationOtherCities(int32 startingPopulationOtherCities) {
     throw "TODO: reconstruct 0x226ef30";
-}
-// XP2 pending 0x2b2c3a0
-int32 c6::initialization::StartEra::GetStartingRangedStrengthMajor() const {
-    throw "TODO: reconstruct 0x2b2c3a0";
 }
 // XP2 pending 0x226ef40
 void c6::initialization::StartEra::SetStartingRangedStrengthMajor(int32 startingRangedStrengthMajor) {
     throw "TODO: reconstruct 0x226ef40";
 }
-// XP2 pending 0x2b2c460
-int32 c6::initialization::StartEra::GetStartingRangedStrengthMinor() const {
-    throw "TODO: reconstruct 0x2b2c460";
-}
 // XP2 pending 0x226ef50
 void c6::initialization::StartEra::SetStartingRangedStrengthMinor(int32 startingRangedStrengthMinor) {
     throw "TODO: reconstruct 0x226ef50";
 }
-// XP2 pending 0x2b2c5f0
-int32 c6::initialization::StartEra::GetTiles() const {
-    throw "TODO: reconstruct 0x2b2c5f0";
-}
 // XP2 pending 0x226ef60
 void c6::initialization::StartEra::SetTiles(int32 tiles) {
     throw "TODO: reconstruct 0x226ef60";
-}
-// XP2 pending 0x2965080
-int32 c6::initialization::StartEra::GetYear() const {
-    throw "TODO: reconstruct 0x2965080";
 }
 // XP2 pending 0x226ef70
 void c6::initialization::StartEra::SetYear(int32 year) {
@@ -2071,10 +2055,6 @@ const char * c6::initialization::Player::GetName() const {
 // XP2 pending 0x2b31ab0
 const char * c6::initialization::Player::GetCivilizationDescription() const {
     throw "TODO: reconstruct 0x2b31ab0";
-}
-// XP2 pending 0x2b31550
-bool c6::initialization::Player::IsAI() const {
-    throw "TODO: reconstruct 0x2b31550";
 }
 // XP2 pending 0x2974bb0
 GameCore::Player::NameManager & c6::initialization::Player::EditNameManager() {

@@ -678,6 +678,7 @@ struct World {
 private:
     friend struct FoundCity;
     [[nodiscard]] const Era* StartingEra() const;
+    [[nodiscard]] const initialization::StartEra* ConfiguredStartEra() const;
     [[nodiscard]] const Feature* Removable(const Plot&) const;
     [[nodiscard]] const Map& Geometry() const;
     [[nodiscard]] const Map::Plot* Near(const Map::Plot&, Id dq, Id dr) const;

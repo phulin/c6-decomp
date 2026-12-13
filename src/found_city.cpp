@@ -253,6 +253,12 @@ const Feature* World::Removable(const Plot& plot) const {
     return &it->second;
 }
 
+const initialization::StartEra* World::ConfiguredStartEra() const {
+    const auto& config = grants.game.config;
+    const auto it = std::ranges::find(config.start_eras, config.GetStartEra(), &initialization::StartEra::GetEraTypeHash);
+    return it == config.start_eras.end() ? nullptr : &*it;
+}
+
 const Era* World::StartingEra() const {
     const auto& config = grants.game.config;
     const auto it = std::ranges::find(config.eras, config.start_era, &initialization::Era::type);
@@ -263,44 +269,51 @@ const Era* World::StartingEra() const {
 
 // Linux XP2 RVA 0x2b2bcd0
 Id World::GetStartingCapitalPopulation() const {
-    const auto* era = StartingEra();
-    return era ? era->capital_population : 1;
+    if (const auto* era = StartingEra()) return era->capital_population;
+    const auto* row = ConfiguredStartEra();
+    return row ? row->GetStartingPopulationCapital() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bd10
 Id World::GetStartingOtherPopulation() const {
-    const auto* era = StartingEra();
-    return era ? era->other_population : 1;
+    if (const auto* era = StartingEra()) return era->other_population;
+    const auto* row = ConfiguredStartEra();
+    return row ? row->GetStartingPopulationOtherCities() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bd50
 Id World::GetStartingCapitalHousing() const {
-    const auto* era = StartingEra();
-    return era ? era->capital_housing : 1;
+    if (const auto* era = StartingEra()) return era->capital_housing;
+    const auto* row = ConfiguredStartEra();
+    return row ? row->GetStartingHousingCapital() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bd90
 Id World::GetStartingOtherHousing() const {
-    const auto* era = StartingEra();
-    return era ? era->other_housing : 1;
+    if (const auto* era = StartingEra()) return era->other_housing;
+    const auto* row = ConfiguredStartEra();
+    return row ? row->GetStartingHousingOtherCities() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bdd0
 Id World::GetStartingCapitalAmenities() const {
-    const auto* era = StartingEra();
-    return era ? era->capital_amenities : 0;
+    if (const auto* era = StartingEra()) return era->capital_amenities;
+    const auto* row = ConfiguredStartEra();
+    return row ? row->GetStartingAmenitiesCapital() : 0;
 }
 
 // Linux XP2 RVA 0x2b2be00
 Id World::GetStartingOtherAmenities() const {
-    const auto* era = StartingEra();
-    return era ? era->other_amenities : 0;
+    if (const auto* era = StartingEra()) return era->other_amenities;
+    const auto* row = ConfiguredStartEra();
+    return row ? row->GetStartingAmenitiesOtherCities() : 0;
 }
 
 // Linux XP2 RVA 0x2b2be30
 Id World::GetNumTiles() const {
-    const auto* era = StartingEra();
-    return era ? era->tiles : 0;
+    if (const auto* era = StartingEra()) return era->tiles;
+    const auto* row = ConfiguredStartEra();
+    return row ? row->GetTiles() : 0;
 }
 
 // Linux XP2 RVA 0x28bdec0

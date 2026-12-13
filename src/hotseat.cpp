@@ -136,7 +136,7 @@ constexpr AutoDecision decisions[]{{DecisionType::ChooseCityProduction, 3, false
 // Resolved starter rows for this two-civic scenario. Both owners use the
 // diplomatic-to-wildcard replacement from the archived government fixture.
 constexpr Id chiefdom = 0, autocracy = 1, god_king = 2, urban_planning = 3;
-constexpr influence::Government influence_rows[]{{1, 100, 1}, {3, 100, 1}};
+const influence::Government influence_rows[]{{1, 100, 1}, {3, 100, 1}};
 
 Id required_id(const auto& rows, std::string_view name) {
     const auto row = std::ranges::find_if(rows, [&](const auto& r) { return r.type_name == name; });

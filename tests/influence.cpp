@@ -9,7 +9,7 @@ namespace {
 
 using namespace c6::influence;
 
-constexpr Government governments[] = {{1, 100, 1}, {3, 100, 1}, {5, 150, 2}};
+const Government governments[] = {{1, 100, 1}, {3, 100, 1}, {5, 150, 2}};
 constexpr Player owner{0, true, CivilizationLevel{true, false}};
 
 Context Inputs() {

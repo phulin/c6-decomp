@@ -41,7 +41,7 @@ void test_calendar_types() {
 
 void test_start_year() {
     using c6::GetStartYear;
-    constexpr c6::initialization::StartEra eras[]{{4, -3200}, {7, 1320}, {7, 1710}};
+    const c6::initialization::StartEra eras[]{{4, -3200}, {7, 1320}, {7, 1710}};
     expect(GetStartYear(0, 7, eras) == -4000 && GetStartYear(0x32ea8797, 7, eras) == -4000,
            "calendar bypasses start eras");
     expect(GetStartYear(1, 7, eras) == 1320 && GetStartYear(0xffffffff, 4, eras) == -3200,
