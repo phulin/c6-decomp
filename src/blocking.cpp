@@ -1,4 +1,5 @@
 #include "c6/blocking.hpp"
+#include "c6/unit_activation.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/deal_messages.hpp"
 #include "c6/decision_expiry.hpp"
@@ -11,6 +12,7 @@
 #include <bit>
 #include <ranges>
 #include <stdexcept>
+#include <utility>
 
 namespace c6 {
 
@@ -39,7 +41,8 @@ void GetUnitCounts(std::span<const UnitDecision> units, bool human, UnitCounts& 
 UnitCounts PlayerDecisions::CommandUnitCounts() const {
     UnitCounts counts;
     if (player != -1 && human) {
-        GetUnitCounts(units, human, counts);
+        if (unit_start) unit_start->GetUnitCounts(human, counts);
+        else GetUnitCounts(units, human, counts);
     }
     return counts;
 }
@@ -912,14 +915,20 @@ void NotificationManager::Initialize(bool has_game) {
                             DecisionType::ConsiderDisloyalCity, DecisionType::ForeignCityBecameFreeCity,
                             DecisionType::GiveInfluenceToken, DecisionType::GovernorAppointment,
                             DecisionType::GovernorIdleNotification, DecisionType::GovernorOpportunity,
-                            DecisionType::GovernorPromotionNotification, DecisionType::PlayerDefeated,
-                            DecisionType::PromoteUnit}) {
-        creators.emplace(kind, [pool = std::make_shared<NotificationPool>()](
-                                    const AutoDecision& definition, const PlayerDecisions& player,
-                                    const NotificationRequest& request) {
+                            DecisionType::GovernorPromotionNotification, DecisionType::PlayerDefeated}) {
+        Register(kind, [pool = std::make_shared<NotificationPool>()](
+                           const AutoDecision& definition, const PlayerDecisions& player,
+                           const NotificationRequest& request) {
             return Notification::Create(pool, definition, player, false, request);
         });
     }
+    PromoteUnit::Register(*this);
+}
+
+// Linux XP2 RVA 0x2d2f7d0
+bool NotificationManager::Register(DecisionType kind, Creator creator) {
+    creators.emplace(kind, std::move(creator));
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2eef0
@@ -992,6 +1001,11 @@ bool NotificationManager::Dismiss(NotificationTarget target, NotificationEffects
 // Linux XP2 RVA 0x2d2f480
 const Notification* NotificationManager::FindType(std::uint32_t type, std::int32_t player) const {
     return player == -1 ? nullptr : GetPlayerNotifications(player).FindType(type);
+}
+
+// The same lookup on a mutable manager permits a subclass to update its group.
+Notification* NotificationManager::FindType(std::uint32_t type, std::int32_t player) {
+    return const_cast<Notification*>(std::as_const(*this).FindType(type, player));
 }
 
 // Linux XP2 RVA 0x2d2f430

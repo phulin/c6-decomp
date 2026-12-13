@@ -12,7 +12,8 @@
 #include <span>
 #include <vector>
 
-namespace c6::initialization { struct Initializer; }
+namespace c6::initialization { struct Initializer; struct GrantPlayer; }
+namespace c6::city_transfer { struct Roster; }
 
 namespace c6 {
 
@@ -119,6 +120,13 @@ struct UnitStart {
     std::function<PromoteUnit*(std::int32_t owner)> find_promotion{}, create_promotion{};
     std::function<void(std::int32_t owner, PromoteUnit&)> send_promotion{};
 
+    // The live roster owns the visit order, queues and promotion flags.
+    // Actors borrow the same units and supply operation services and healing queries.
+    initialization::GrantPlayer* roster = nullptr;
+    TurnEffects* effects = nullptr;
+    void Bind(city_transfer::Roster&, TurnEffects&);
+    [[nodiscard]] const UnitStartActor& Actor(movement::Id) const;
+    void GetUnitCounts(bool human, UnitCounts&) const;
     void TurnStartCheck(movement::Id);
     void CheckPromoteNotification(movement::Id);
 };

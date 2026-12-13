@@ -48,6 +48,7 @@ struct CityCommandManager;
 namespace city_command_requests { struct Definitions; }
 
 struct DecisionSources;
+struct UnitStart;
 struct ActivationCity;
 
 struct CityDecision {
@@ -88,6 +89,7 @@ struct PlayerDecisions {
     bool has_era = false, has_start_era = false;
     std::span<const bool> starting_government_changes{};
     const DecisionSources* sources = nullptr;
+    const UnitStart* unit_start = nullptr; // Live activation roster for unit queries.
 
     [[nodiscard]] bool GetStartingGovernmentNotification() const;
     [[nodiscard]] std::uint32_t GetFirstRangedAttackCityID() const;
@@ -156,6 +158,12 @@ struct NotificationTarget {
     }
 };
 
+struct Notification;
+struct NotificationManager;
+struct NotificationPool;
+struct AutoDecision;
+struct NotificationRequest;
+
 struct PromoteUnit {
     NotificationTarget target{-1, 0, UINT32_MAX};
     std::vector<NotificationTarget> units{};
@@ -163,6 +171,9 @@ struct PromoteUnit {
     void SetTarget(const NotificationTarget&) noexcept;
     bool operator==(const PromoteUnit&) const = default;
     void AddPromotableUnit(NotificationTarget unit);
+    static Notification Create(const std::shared_ptr<NotificationPool>&, const AutoDecision&,
+                               const PlayerDecisions&, const NotificationRequest&);
+    static bool Register(NotificationManager&);
 };
 
 enum class DecisionType : std::uint32_t {
@@ -198,9 +209,7 @@ enum class DecisionType : std::uint32_t {
 };
 
 class NotificationEffects;
-struct NotificationPool;
 struct DiplomacyNotification;
-struct AutoDecision;
 
 // Input after variant conversion. Nested coordinates require a valid pair,
 // while a directly typed PlotCoord is assigned even if invalid.
@@ -438,6 +447,7 @@ struct NotificationManager {
 
     // Local convenience for existing turn bindings.
     NotificationManager() { Initialize(); }
+    bool Register(DecisionType, Creator);
     void Initialize(bool has_game = true);
     void Uninitialize();
     // Linux XP2 RVA 0x2d2ef40
@@ -459,6 +469,7 @@ struct NotificationManager {
     bool Activate(NotificationTarget target, NotificationEffects& effects);
     bool Dismiss(NotificationTarget target, NotificationEffects& effects);
     [[nodiscard]] const Notification* FindType(std::uint32_t type, std::int32_t player) const;
+    [[nodiscard]] Notification* FindType(std::uint32_t type, std::int32_t player);
     [[nodiscard]] const Notification* FindEndTurnBlocking(std::int32_t state,
                                                           const PlayerDecisions& player) const;
     [[nodiscard]] bool HasEndTurnBlocking(std::int32_t state, const PlayerDecisions& player) const;

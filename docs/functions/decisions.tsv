@@ -86,7 +86,7 @@ rva	implementation	test	status	limits
 0x2b2bf50	c6::PlayerDecisions::GetStartingGovernmentNotification	tests/blocking.cpp test_government	implemented	Resolved era rows and ordered government change flags supplied.
 0x2b5bd70	c6::NotificationManager::UpdateEndTurnBlockingState	tests/blocking.cpp test_refresh	implemented	Caller passes refresh for an incomplete turn
 0x2b5be10	c6::NotificationManager::SetEndTurnBlockingState	tests/blocking.cpp test_set_blocker	implemented	State change and local event dispatch
-0x2b5c0d0	c6::GetUnitCounts	tests/blocking.cpp test_unit_counts	implemented	Caller supplies stable unit and formation predicates
+0x2b5c0d0	c6::GetUnitCounts, c6::UnitStart::GetUnitCounts	tests/blocking.cpp test_unit_counts, tests/unit_activation.cpp live_counts	implemented	Live slot traversal or supplied predicates. Placement and cycling inputs supplied.
 0x2c27600	c6::victory::DefeatUnit::GetMaxDamage	tests/victory.cpp CheckRoster	implemented	Caller supplies converted dynamic override and global maximum
 0x2c75900	c6::DiplomacyNotification::OnNotificationAdded	tests/blocking.cpp test_deal_notice	implemented	Null receiver or directed update through the existing deal and notice scans.
 0x2c9b100	c6::NotificationTarget::Set	tests/blocking.cpp test_component_fields	implemented	Three arguments replace all fields.

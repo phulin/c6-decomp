@@ -12,15 +12,18 @@ rva	implementation	test	status	limits
 0x2bab2f0	c6::UnitMaintenance::SetFuelStrengthReductionModifier	tests/unit_activation.cpp maintenance	implemented	-
 0x2be2270	c6::UnitMaintenance::GetFuelStrengthReductionModifier	tests/unit_activation.cpp maintenance	implemented	-
 0x2c181c0	c6::UnitStartActor::CanPromote	tests/unit_activation.cpp promotions	implemented	-
-0x2c18a40	c6::UnitStart::CheckPromoteNotification	tests/unit_activation.cpp promotions	implemented	Find, create and send supplied by host. Live human flag.
+0x2c18a40	c6::UnitStart::CheckPromoteNotification	tests/unit_activation.cpp promotions, tests/turn.cpp test_live_unit_orders	implemented	Live XP, owner configuration and grouped manager delivery. Definition and subscribers supplied.
 0x2cd0300	c6::PromoteUnit::GetTarget	tests/unit_activation.cpp promotions	implemented	-
 0x2d28ff0	c6::PromoteUnit::SetTarget	tests/unit_activation.cpp promotions	implemented	Stock PromoteUnit vtable binding.
+0x2d2f7d0	c6::NotificationManager::Register	tests/unit_activation.cpp promotion_creation	implemented	Logical creator map per manager. Duplicate insert keeps the first binding.
 0x2d318c0	c6::PromoteUnit::AddPromotableUnit	tests/unit_activation.cpp promotions	implemented	Gameplay identity and target only. Localization excluded.
+0x2d31b70	c6::PromoteUnit::Create	tests/unit_activation.cpp promotion_creation	implemented	Automatic scan requires the live unit roster and XP provider. Variant arguments ignored.
+0x2d31c70	c6::PromoteUnit::Register	tests/unit_activation.cpp promotion_creation	implemented	Stock creator and per-manager notification pool.
 0x2d95680	c6::UnitStartActor::BaseTurnStartCheck	tests/unit_activation.cpp operations	implemented	-
 0x2d959e0	c6::UnitStartActor::AlertTurnStartCheck	tests/unit_activation.cpp alert_sight	implemented	Visibility and diplomacy inputs supplied.
 0x2d95a70	c6::UnitStartActor::IsEnemyVisible	tests/unit_activation.cpp alert_sight	implemented	Resolved sight indices, layer-zero occupants, visibility and war queries.
 0x2d9fe90	c6::UnitStartActor::HealTurnStartCheck	tests/unit_activation.cpp operations	implemented	-
 0x2d9fee0	c6::UnitStartActor::HealCannotHealThisTerritory	tests/unit_activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.
-0x2da1960	c6::UnitStart::TurnStartCheck	tests/unit_activation.cpp operations	implemented	Registered handlers. Additional overrides via callback. PopFront requires stable nodes during deactivation.
+0x2da1960	c6::UnitStart::TurnStartCheck	tests/unit_activation.cpp operations, live_counts, tests/turn.cpp test_live_unit_orders	implemented	Registry slots and hashes. Additional overrides via callback. PopFront requires stable nodes during deactivation.
 0x2dab0c0	c6::UnitStartActor::RestRepairTurnStartCheck	tests/unit_activation.cpp operations	implemented	XP2 inherited implementation.
 0x2dab130	c6::UnitStartActor::RestRepairCannotHealThisTerritory	tests/unit_activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.

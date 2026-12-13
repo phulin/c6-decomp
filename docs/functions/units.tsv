@@ -124,12 +124,12 @@ rva	implementation	test	status	limits
 0x2983170	c6::movement::Relations::IsAllied	tests/movement.cpp CheckPlacementRelations	implemented	Reverse triangular AllianceTypes array.
 0x2983880	c6::movement::Relations::IsPermanentlyAllied	tests/movement.cpp CheckPlacementRelations	implemented	Separate symmetric bool array.
 0x2983ba0	c6::movement::Relations::IsAtWar	tests/movement.cpp CheckPlacementRelations	implemented	Reverse triangular WarTypes array.
-0x2a0b2e0	c6::Processor::SetInitialAIProcessed	tests/turn.cpp test_player_selection	implemented	Caller supplies ordered unit predicates and receives local engine requests.
+0x2a0b2e0	c6::Processor::SetInitialAIProcessed	tests/turn.cpp test_player_selection	implemented	Live roster or ordered unit predicates. Caller receives local engine requests.
 0x2a0beb0	c6::Processor::SetAIProcessed	tests/turn.cpp test_player_selection	implemented	Engine request delivered by the host.
 0x2a0bef0	c6::Processor::ActivatePlayersAtTurnStart	tests/turn.cpp test_phase_activation	implemented	War predicate supplied by diplomacy host.
 0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/turn.cpp test_phase_activation	implemented	Network priority uses the resolved network flag.
 0x2a0c0c0	c6::Processor::GetPlayersToProcess	tests/turn.cpp test_player_selection	implemented	AI Control supplies out-of-turn work.
-0x2a0c2b0	c6::Processor::GetPlayersToDeactivate	tests/turn.cpp test_deactivation_diplomacy	implemented	Caller supplies AI completion, unit and pending diplomacy queries.
+0x2a0c2b0	c6::Processor::GetPlayersToDeactivate	tests/turn.cpp test_deactivation_diplomacy	implemented	Live roster or supplied unit queries. Caller supplies AI completion and pending diplomacy.
 0x2a0c430	c6::Processor::IsNewTurn	tests/turn.cpp test_handoffs	implemented	-
 0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs, test_world_dispatch, test_scheduler_boundaries, test_rejections_and_direct_end, tests/game_stream.cpp world_registry	implemented	World upkeep and report subscribers use bound managers or host callbacks.
 0x2a0c750	c6::Processor::EndTurn	tests/turn.cpp test_end_broadcast	implemented	Local admission checks require an exhausted phase. Platform logging excluded.
@@ -192,7 +192,7 @@ rva	implementation	test	status	limits
 0x2b5acb0	c6::Processor::DoTurn	tests/turn.cpp test_activation_events	implemented	Player work injected before the live human check.
 0x2b5ad20	c6::Processor::DeactivatePlayer	tests/turn.cpp test_activation_events	implemented	Automation and deactivation effects supplied.
 0x2b5adc0	c6::Processor::SetTurnActive	tests/turn.cpp test_activation_events	implemented	Local player selection uses the configured hotseat flag. Platform logging omitted.
-0x2b5b1a0	c6::Processor::DoAutomation	tests/turn.cpp test_unit_automation, test_phase_automation_and_upkeep	implemented	Stable visited unit prefix. The engine unready query and permission provider are supplied.
+0x2b5b1a0	c6::Processor::DoAutomation	tests/turn.cpp test_unit_automation, test_phase_automation_and_upkeep, test_live_unit_orders	implemented	Live slot traversal or supplied manager list. Retain the current actor. The engine unready query and permission provider are supplied.
 0x2b5b7d0	c6::PlayerTurn::SetNeedsTurnActivate	tests/turn.cpp test_unit_automation	implemented	-
 0x2b5b7f0	c6::Processor::SetPlayerRevived	tests/turn.cpp test_unit_automation	implemented	-
 0x2b5b840	c6::Processor::SetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Bound city queues or supplied synchronous completion hook.

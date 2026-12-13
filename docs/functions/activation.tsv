@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x2ba0b30	c6::PlayerTurnManager::Initialize	tests/city_transfer.cpp activation	implemented	Bind the initialized player by reference.
 0x2ba0b40	c6::PlayerTurnManager::Uninitialize	tests/city_transfer.cpp activation	implemented	Native no-op.
 0x2ba0b50	c6::PlayerTurnManager::Reset	tests/city_transfer.cpp activation	implemented	Native no-op.
-0x2ba0b60	c6::PlayerTurnManager::DoTurnActivate	tests/turn.cpp test_player_activation, test_managed_upkeep, test_power_upkeep, test_barbarian_activation	implemented	Injected managers and live orders, stable visited prefix and formation order, stock virtual dispatch
+0x2ba0b60	c6::PlayerTurnManager::DoTurnActivate	tests/turn.cpp test_player_activation, test_managed_upkeep, test_power_upkeep, test_barbarian_activation, test_live_unit_orders	implemented	Injected managers and live unit cursor or stable visited prefix. Stable formation order, stock virtual dispatch.
 0x2ba16c0	c6::PlayerTurnManager::DoTurn	tests/turn.cpp test_player_end_manager	implemented	Resolved human flag and supplied AI Control.
 0x2ba16f0	c6::PlayerTurnManager::DoTurnDeactivate	tests/turn.cpp test_player_end_manager, test_managed_upkeep, test_visibility_deactivation	implemented	Optional live diplomatic visibility history, AI Control, city and resource bindings.
 0x2ba1750	c6::PlayerTurnManager::DoBeginTurn	tests/turn.cpp test_player_end_manager	implemented	Optional live AI Control.

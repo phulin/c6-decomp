@@ -386,12 +386,7 @@ void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& 
             } else effects.Run(trade_capacity_notification);
         }
 
-        for (std::size_t i = 0;; ++i) {
-            const auto order = effects.UnitOrder();
-            if (i >= order.size()) {
-                break;
-            }
-            const auto id = order[i];
+        const auto activate = [&](movement::Id id) {
             player.RestoreUnitMovement(id, effects);
             RestoreAttacksRemaining(id);
             if (unit_start) {
@@ -402,6 +397,20 @@ void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& 
                 effects.CheckPromoteNotification(id);
             }
             SetProcessedTurn(id, false);
+        };
+        if (unit_start && unit_start->roster) {
+            auto& units = *unit_start->roster;
+            for (auto it = units.Begin(); it != units.End(); ++it) {
+                const auto* unit = units.FindByID(it->second.GetID());
+                if (!unit) throw std::logic_error("missing activation unit");
+                activate(unit->GetID());
+            }
+        } else {
+            for (std::size_t i = 0;; ++i) {
+                const auto order = effects.UnitOrder();
+                if (i >= order.size()) break;
+                activate(order[i]);
+            }
         }
         // Only the formation pass retains its end. Members already ran above.
         for (const auto id : effects.FormationOrder()) {
@@ -2156,6 +2165,12 @@ static bool automation_diplomacy(TurnEffects& effects, std::int32_t id) {
            effects.HasPendingDeal(id, 2) || effects.HasPendingControlStatements(1, 2);
 }
 
+static UnitStart* live_units(TurnEffects& effects, std::int32_t id) {
+    auto* owner = effects.managers.at(id);
+    auto* start = owner ? owner->unit_start : nullptr;
+    return start && start->roster ? start : nullptr;
+}
+
 // Linux XP2 RVA 0x2b5b1a0
 void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
     auto& player = players.at(id);
@@ -2165,9 +2180,10 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
         return;
     }
     const bool human = player.human;
+    auto* live = live_units(effects, id);
     auto* roster = effects.automation[id];
     processing_automation = id;
-    if (!roster) {
+    if (!live && !roster) {
         const bool reactivate = effects.DoAutomation(id);
         processing_automation = -1;
         if (reactivate) SetTurnActive(id, true, effects);
@@ -2175,8 +2191,7 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
         return;
     }
     bool needs_attention = false;
-    for (std::size_t i = 0; i < roster->size(); ++i) {
-        auto& bound = *roster->at(i);
+    auto process = [&](skip_turn::Manager& bound) {
         const bool pending = bound.operations.HasPendingOperations();
         auto ctx = bound.context;
         ctx.turn = turn;
@@ -2184,6 +2199,12 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
         ctx.turn_active = player.active;
         ctx.tactical_commands = true;
         ctx.player_human = human;
+        if (live) {
+            const auto& unit = live->roster->units.at(ctx.unit_id);
+            ctx.unit_human = unit.IsHuman(live->roster->grants->game);
+            ctx.local_player = local_player;
+            if (unit.disabled_operations) ctx.disabled_operations = &*unit.disabled_operations;
+        }
         skip_turn::Manager manager{bound.unit, bound.operations, bound.cache, ctx, bound.effects,
                                    bound.formation, bound.moves};
         manager.UpdateAutomation();
@@ -2193,6 +2214,13 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
             manager.unit.SetNeedsAttention(true);
             needs_attention = true;
         }
+    };
+    if (live) {
+        auto& units = *live->roster;
+        for (auto it = units.Begin(); it != units.End(); ++it)
+            process(live->Actor(it->second.GetID()).operations);
+    } else {
+        for (std::size_t i = 0; i < roster->size(); ++i) process(*roster->at(i));
     }
     processing_automation = -1;
 
@@ -2243,7 +2271,8 @@ void Processor::SetInitialAIProcessed(std::int32_t id, TurnEffects& effects) {
     if (last_initial_ai.at(id) == current) return;
     const auto& player = players[id];
     UnitCounts counts;
-    GetUnitCounts(effects.Decisions(id), player.human, counts);
+    if (auto* live = live_units(effects, id)) live->GetUnitCounts(player.human, counts);
+    else GetUnitCounts(effects.Decisions(id), player.human, counts);
     if (player.active && counts.excluded) return;
     last_initial_ai[id] = current;
     if (id == local_player) effects.EngineRequest(0x91d5ac36);
@@ -2305,7 +2334,8 @@ std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects
             else effects.ValidatePending(id);
             if (pending_diplomacy(effects, id, false) && !any_multiplayer) continue;
             UnitCounts counts;
-            GetUnitCounts(effects.Decisions(id), p.human, counts);
+            if (auto* live = live_units(effects, id)) live->GetUnitCounts(p.human, counts);
+            else GetUnitCounts(effects.Decisions(id), p.human, counts);
         }
         selected.push_back(id);
     }

@@ -1,8 +1,12 @@
 #include "c6/unit_activation.hpp"
 
+#include "c6/city_transfer.hpp"
+#include "c6/espionage.hpp"
 #include "c6/fortify.hpp"
 #include "c6/initialization.hpp"
 #include "c6/religion.hpp"
+#include "c6/spy_operations.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -185,6 +189,34 @@ void UnitActivation::DoTurnActivate(PlayerTurnManager& turn, PlayerResources& re
     if (effects.end_change_block) effects.end_change_block();
 }
 
+// Linux XP2 RVA 0x2d31c70
+bool PromoteUnit::Register(NotificationManager& manager) {
+    return manager.Register(DecisionType::PromoteUnit,
+        [pool = std::make_shared<NotificationPool>()](const AutoDecision& definition,
+                const PlayerDecisions& player, const NotificationRequest& request) {
+            return Create(pool, definition, player, request);
+        });
+}
+
+// Linux XP2 RVA 0x2d31b70
+Notification PromoteUnit::Create(const std::shared_ptr<NotificationPool>& pool,
+                               const AutoDecision& definition, const PlayerDecisions& player,
+                               const NotificationRequest& request) {
+    // XP2 passes null arguments to Instance::Create even for a typed request.
+    auto record = Notification::Create(pool, definition, player, false, {request.automatic});
+    if (!request.automatic) return record;
+
+    if (!player.unit_start || !player.unit_start->roster || !player.unit_start->roster->grants)
+        throw std::invalid_argument("automatic promotion requires live player units");
+    auto& roster = *player.unit_start->roster;
+    for (auto it = roster.Begin(); it != roster.End(); ++it) {
+        auto& unit = it->second;
+        if (roster.grants->GetExperience(unit).can_promote)
+            record.promotion->AddPromotableUnit(unit_lifetime::GetComponentID(unit));
+    }
+    return record;
+}
+
 // Linux XP2 RVA 0x2cd0300
 const NotificationTarget& PromoteUnit::GetTarget() const noexcept {
     return target;
@@ -204,6 +236,61 @@ void PromoteUnit::AddPromotableUnit(NotificationTarget unit) {
     if (current.owner == -1 && current.id == UINT32_MAX) SetTarget(unit);
 }
 
+void UnitStart::Bind(city_transfer::Roster& live, TurnEffects& host) {
+    roster = &live.grants;
+    effects = &host;
+    live.manager.unit_start = this;
+    const auto owner = live.player.owner;
+    host.managers.at(owner) = &live.manager;
+    if (auto* binding = host.notifications.at(owner)) binding->decisions.unit_start = this;
+    find_promotion = [&host](Int player) -> PromoteUnit* {
+        auto* binding = host.notifications.at(player);
+        if (!binding) throw std::invalid_argument("missing promotion notification manager");
+        const auto hash = static_cast<std::uint32_t>(DecisionType::PromoteUnit);
+        auto* record = binding->manager.FindType(hash, player);
+        return record ? &record->promotion.value() : nullptr;
+    };
+}
+
+const UnitStartActor& UnitStart::Actor(movement::Id id) const {
+    const auto& actor = actors.at(id);
+    if (roster) {
+        const auto& record = roster->units.at(id);
+        const auto& manager = actor.operations;
+        if (&actor.unit.health != &record.health || &actor.unit.operations != &record.operations ||
+            &actor.unit.movement != &roster->movement.units.at(id) ||
+            &manager.unit != &actor.unit.movement || &manager.operations != &record.operations ||
+            manager.context.unit_id != id || manager.context.owner != record.owner ||
+            roster->movement.GetFormation(id) != (manager.formation ? &manager.formation->formation : nullptr))
+            throw std::invalid_argument("activation actor must share the live unit");
+    }
+    return actor;
+}
+
+// Linux XP2 RVA 0x2b5c0d0
+void UnitStart::GetUnitCounts(bool human, UnitCounts& counts) const {
+    if (!roster) throw std::invalid_argument("unit counts require a live roster");
+    const auto& units = *roster;
+    for (auto it = units.Begin(); it != units.End(); ++it) {
+        const auto& unit = it->second;
+        ++counts.total;
+        if ((!human && unit.HasProcessedTurn()) || unit.health.delayed_death) continue;
+        const auto& moving = units.movement.units.at(unit.id);
+        if (moving.NeedsAttention()) ++counts.attention;
+        if (!moving.CanMove()) continue;
+        const auto& manager = Actor(unit.id).operations;
+        if (manager.CanCyclePast()) continue;
+        ++counts.movable;
+        if (!manager.IsReadyToMove() || (unit.operations.IsAutomated() && unit.ai_type != -1)) {
+            ++counts.excluded;
+            continue;
+        }
+        const auto* formation = units.movement.GetFormation(unit.id);
+        if (!formation) throw std::invalid_argument("ready unit has no live formation");
+        if (formation->HasMoved() && !moving.NeedsAttention()) ++counts.excluded;
+    }
+}
+
 // Linux XP2 RVA 0x2c181c0
 bool UnitStartActor::CanPromote() const noexcept {
     return can_promote;
@@ -211,6 +298,39 @@ bool UnitStartActor::CanPromote() const noexcept {
 
 // Linux XP2 RVA 0x2c18a40
 void UnitStart::CheckPromoteNotification(movement::Id id) {
+    if (roster) {
+        auto& unit = roster->units.at(id);
+        auto& xp = roster->grants->GetExperience(unit);
+        if (!xp.can_promote || !xp.notify_needed) return;
+        xp.notify_needed = false;
+        const auto& processor = roster->grants->game.processor;
+        if (!unit.IsHuman(roster->grants->game)) return;
+
+        if (auto* existing = find_promotion(unit.owner)) {
+            existing->AddPromotableUnit(unit_lifetime::GetComponentID(unit));
+            return;
+        }
+        auto* binding = effects ? effects->notifications.at(unit.owner) : nullptr;
+        if (!binding) throw std::invalid_argument("missing promotion notification manager");
+        constexpr auto kind = DecisionType::PromoteUnit;
+        auto& manager = binding->manager;
+        const auto& update = binding->update;
+        const auto row = std::ranges::find(update.automatic, kind, &AutoDecision::kind);
+        const bool defined = row != update.automatic.end();
+        const AutoDecision fallback{kind, 0, false};
+        auto player = binding->decisions;
+        player.player = unit.owner;
+        player.human = true;
+        player.turn = processor.turn;
+        player.tactical_commands = processor.IsAllowTacticalCommands(unit.owner);
+        auto record = manager.Create(defined ? *row : fallback, player, update, {false});
+        if (!record) return;
+        record->promotion.value().AddPromotableUnit(unit_lifetime::GetComponentID(unit));
+        player.player = unit.owner;
+        manager.Send(std::move(record), defined, player, update, binding->effects);
+        return;
+    }
+
     auto& actor = actors.at(id);
     if (!actor.CanPromote() || !actor.notify_needed) return;
     actor.notify_needed = false;
@@ -280,17 +400,31 @@ bool UnitStartActor::AlertTurnStartCheck(UnitStartActor* actor, const AlertSight
 
 // Linux XP2 RVA 0x2da1960
 void UnitStart::TurnStartCheck(movement::Id id) {
+    auto& manager = Actor(id).operations;
     auto& actor = actors.at(id);
-    auto& manager = actor.operations;
     manager.SetTimer(0);
     const auto& queue = manager.operations.queue;
     if (queue.empty() || actor.unit.IsDelayedDeath()) return;
 
     const auto runtime = queue.front().runtime_id;
     const auto& context = manager.context;
-    if (runtime < 0) throw std::invalid_argument("invalid front operation");
     std::uint32_t hash;
-    if (runtime == context.skip_id) hash = skip_turn::skip_hash;
+    if (context.registry) {
+        const auto* handler = context.registry->GetHandler(runtime);
+        if (!handler) throw std::invalid_argument("unregistered front operation");
+        if (const auto* spy = dynamic_cast<const spy_operations::SpyBaseHandler*>(handler)) {
+            if (roster) {
+                auto current = context;
+                current.turn = roster->grants->game.processor.turn;
+                skip_turn::Manager live{manager.unit, manager.operations, manager.cache, current,
+                                        manager.effects, manager.formation, manager.moves};
+                if (spy->TurnStartCheck(&live)) live.PopFront();
+            } else if (spy->TurnStartCheck(&manager)) manager.PopFront();
+            return;
+        }
+        hash = handler->GetHash();
+    } else if (runtime < 0) throw std::invalid_argument("invalid front operation");
+    else if (runtime == context.skip_id) hash = skip_turn::skip_hash;
     else if (runtime == context.move_to_id) hash = skip_turn::move_to_hash;
     else {
         const auto it = context.handlers.find(runtime);
@@ -309,6 +443,11 @@ void UnitStart::TurnStartCheck(movement::Id id) {
     case 0x7d63187b: pop = actor.RestRepairTurnStartCheck(); break;
     case 0xe547bc17:
         if (!sight) throw std::invalid_argument("missing alert sight queries");
+        if (roster) {
+            actor.sight_plots.clear();
+            for (const auto& entry : roster->units.at(id).GetSightPlots())
+                actor.sight_plots.push_back(static_cast<Int>(entry.plot));
+        }
         pop = UnitStartActor::AlertTurnStartCheck(&actor, *sight);
         break;
     default:

@@ -1,6 +1,8 @@
 #include "c6/unit_activation.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/rest_repair.hpp"
+#include "unit_owner_fixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -405,6 +407,146 @@ void promotions() {
           "unique full component identity and stable first target");
 }
 
+void promotion_creation() {
+    owner_tests::Fixture f;
+    auto& roster = f.grants.State(0);
+    UnitStart live;
+    live.roster = &roster;
+    const PlayerDecisions player{.player = 0, .human = true, .unit_start = &live};
+    const AutoDecision def{DecisionType::PromoteUnit, 2, false};
+    NotificationManager manager;
+    manager.creators.erase(def.kind);
+    check(PromoteUnit::Register(manager), "register the stock promotion factory");
+    check(manager.Register(def.kind, [](const auto&, const auto&, const auto&) -> std::optional<Notification> {
+        throw std::logic_error("duplicate registration replaced original");
+    }), "duplicate registration reports success");
+
+    const auto pool = std::make_shared<NotificationPool>();
+    NotificationRequest request{.automatic = false, .parameters = {.target = NotificationTarget{2, 1, 48},
+        .severity = 4}};
+    auto manual = PromoteUnit::Create(pool, def, player, request);
+    check(!manual.automatic && manual.promotion && manual.promotion->units.empty() &&
+          manual.promotion->GetTarget().IsInvalid() && manual.severity == 2, "manual ignores variant");
+    manual.promotion->AddPromotableUnit({0, 1, 7});
+    manual.Release();
+    request.automatic = true;
+    auto empty = PromoteUnit::Create(pool, def, player, request);
+    check(pool->available.empty() && empty.automatic && empty.promotion->units.empty() &&
+          empty.promotion->GetTarget().IsInvalid(), "empty roster resets pooled group");
+
+    // Recycled IDs visit the low slot first despite their creation serials.
+    auto add = [&](Id key, bool ready) -> auto& {
+        auto& unit = roster.units.try_emplace(key, 0, owner_tests::warrior, key).first->second;
+        f.xp(unit).can_promote = ready;
+        return unit;
+    };
+    auto& first = add(0x30000, true);
+    add(1, false);
+    auto& last = add(0x20002, true);
+    last.health.delayed_death = true;
+    f.xp(last).notify_needed = true;
+    std::vector<Id> visits;
+    f.grants.experience = [&](initialization::StartingUnit& unit) -> UnitExperience& {
+        visits.push_back(unit.id);
+        if (unit.id == first.id && !roster.units.contains(3)) add(3, true);
+        return f.xp(unit);
+    };
+    const auto result = PromoteUnit::Create(pool, def, player, request);
+    check(visits == std::vector<Id>{first.id, 1, last.id, 3} &&
+          result.promotion->units == std::vector<NotificationTarget>{{0, 1, first.id},
+              {0, 1, last.id}, {0, 1, 3}} && result.promotion->GetTarget().id == first.id &&
+          f.xp(last).notify_needed && !f.xp(first).notify_needed,
+          "automatic roster order refresh, no pending or delayed-death filter");
+    visits.clear();
+    const auto grouped = manager.Create(def, player, {}, request);
+    check(grouped && grouped->promotion == result.promotion && visits.size() == 4,
+          "registered factory resolves the live XP roster");
+    try {
+        (void)PromoteUnit::Create(pool, def, {}, request);
+        check(false, "unbound automatic creation accepted");
+    } catch (const std::invalid_argument&) {}
+    f.unchanged_rng();
+}
+
+void live_counts() {
+    owner_tests::Fixture f;
+    auto& roster = f.grants.State(0);
+    auto& unit = *f.grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
+    auto& moving = f.moving(unit);
+    auto& group = roster.movement.formations.at(*moving.formation);
+    ops::FormationState formation{group, unit.operations.location, {}};
+    ops::Context ctx{0,unit.id,0,-1,1,0,1,true,true,true,false,false,true,true,1,1};
+    ops::Manager manager{moving, unit.operations, &group.cache, ctx, f, &formation};
+    TurnUnit turn{moving, unit.health, unit.operations};
+    UnitStart live;
+    live.roster = &roster;
+    live.actors.emplace(unit.id, UnitStartActor{turn, manager});
+    moving.activity = ops::awake;
+    moving.remaining_q8 = 512;
+    moving.needs_attention = true;
+    group.has_moved = true;
+    unit.processed_turn = true;
+    UnitCounts counts{1, 2, 3, 4};
+    live.GetUnitCounts(false, counts);
+    check(counts == UnitCounts{2, 2, 3, 4}, "nonhuman processed unit only adds to total");
+    live.GetUnitCounts(true, counts);
+    check(counts == UnitCounts{3, 3, 3, 5}, "human attention overrides moved formation");
+    unit.health.delayed_death = true;
+    live.GetUnitCounts(true, counts);
+    check(counts == UnitCounts{4, 3, 3, 5}, "delayed death excludes attention");
+    unit.health.delayed_death = false;
+    moving.needs_attention = false;
+    ctx.map = &f.map;
+    int calls = 0;
+    ctx.adjacent_cost = [&](const Map::Plot&) { ++calls; return 1; };
+    const PlayerDecisions player{.player = 0, .human = true, .unit_start = &live};
+    check(player.CommandUnitCounts() == UnitCounts{1, 1, 1, 0} && calls == 1,
+          "formation moved without attention");
+    group.has_moved = false;
+    unit.operations.queue.emplace_back(ops::Operation{0});
+    check(!player.CommandUnitCount() && calls == 2, "cycling checked before pending order readiness");
+    unit.operations.queue.clear();
+    check(player.CommandUnitCount() == 1 && calls == 3, "unblocked after order removed");
+    moving.remaining_q8 = 0;
+    check(!player.CommandUnitCount() && calls == 3, "no cycling query without movement");
+    moving.remaining_q8 = 512;
+    ctx.unit_id += 1;
+    try {
+        live.GetUnitCounts(true, counts);
+        check(false, "mismatched operation binding accepted");
+    } catch (const std::invalid_argument&) {}
+    check(counts == UnitCounts{5, 3, 3, 5} && calls == 3, "preceding writes survive failed query");
+    ctx.unit_id = unit.id;
+
+    const auto alert_hash = rest_repair::Alert::GetOperationHash();
+    const unit_operations::Definitions definitions({{alert_hash}});
+    unit_operations::Registry registry(definitions);
+    rest_repair::Rules rules{live, {}};
+    registry.Initialize();
+    check(rest_repair::Alert::Register(registry, rules), "register Alert");
+    registry.Bind(ctx);
+    ctx.handlers.clear();
+    Actor enemy{8, 1};
+    std::array<TurnUnit*, 1> occupants{&enemy.unit};
+    const auto tile = f.map.GetPlotIndex(owner_tests::center);
+    AlertSight sight{f.map, [&](PlotCoord plot) -> std::span<TurnUnit* const> {
+        check(plot == owner_tests::center, "live sight plot");
+        return occupants;
+    }, [](int, const TurnUnit&) { return true; }, [](int a, int b) { return a == 0 && b == 4; }};
+    live.sight = &sight;
+    moving.activity = fortify::sentry;
+    unit.operations.queue.emplace_back(ops::Operation{static_cast<int>(alert_hash)});
+    unit.operations.timer = 9;
+    live.TurnStartCheck(unit.id);
+    check(!unit.operations.timer && !unit.operations.queue.empty() && moving.activity == fortify::sentry,
+          "registry hash resolves, no enemy before sight update");
+    unit.vision.plots.emplace_back(tile, 0);
+    live.TurnStartCheck(unit.id);
+    check(unit.operations.queue.empty() && moving.activity == ops::awake,
+          "live sight wakes Alert and deactivates through the same registry");
+    f.unchanged_rng();
+}
+
 }  // namespace
 
 int main() {
@@ -414,6 +556,8 @@ int main() {
         operations();
         alert_sight();
         promotions();
+        promotion_creation();
+        live_counts();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

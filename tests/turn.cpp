@@ -1,4 +1,7 @@
 #include "c6/messages.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/unit_commands.hpp"
+#include "unit_owner_fixture.hpp"
 #include "c6/player_operations.hpp"
 #include "c6/decision_expiry.hpp"
 #include "c6/city_command_requests.hpp"
@@ -1935,6 +1938,191 @@ void test_unit_automation() {
     ops.timer = 3;
     s.DoAutomation(0, f);
     check(p.automation_processed && ops.timer == 3, "dead player bypass");
+}
+
+void test_live_unit_orders() {
+    using namespace c6;
+    namespace ops = skip_turn;
+    struct Host final : Fixture, ops::Effects, NotificationEffects {
+        owner_tests::Fixture units;
+        std::vector<unsigned> attempts, starts;
+        unsigned veto = UINT32_MAX;
+        int unready_count = 0, notices = 0;
+        std::function<void()> on_add;
+        void ReportTurn(TurnReport report) override { reports.push_back(report); }
+        bool ApproveTurnUnready(Id owner, unsigned why) override {
+            check(owner == 0 && why == 0x05006ddau && units.processor.GetPlayerProcessingAutomation() == -1,
+                  "interrupted orders request unready after processing all units");
+            ++unready_count;
+            return true;
+        }
+        std::optional<bool> CanStartOperation(Id owner, Id unit, Id runtime) override {
+            check(units.processor.GetPlayerProcessingAutomation() == owner && !runtime,
+                  "admission during automation");
+            attempts.push_back(unit);
+            return static_cast<unsigned>(unit) != veto;
+        }
+        void Send(Id, unsigned unit, ops::Event event) override {
+            if (event.type == ops::EventType::started) starts.push_back(unit);
+        }
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(Id) override {}
+        void Added(Id, const Notification& record) override {
+            if (!record.promotion) return;
+            check(record.added_turn == 9 && !record.automatic && record.promotion->units.size() == 1,
+                  "first manual promotion attached after adding the unit");
+            ++notices;
+            on_add();
+        }
+        void Activated(Id, const Notification&, bool) override {}
+        void Dismissed(Id, const Notification&) override {}
+        void LocalBlockingChanged(Id, Id) override {}
+    } host;
+    auto& f = host.units;
+    auto& turns = f.processor;
+    turns.phase = 0;
+    turns.turn = 9;
+    auto& player = turns.players[0];
+    player = human;
+    city_transfer::World world{f.cities};
+    city_transfer::Player owner{world, 0};
+    city_transfer::Roster roster{owner};
+    f.grants.experience = f.transfer.experience;
+    NotificationManager notices;
+    TurnNotifications pending{notices, host};
+    const AutoDecision definitions[]{{DecisionType::PromoteUnit, 2, false, false, false},
+                                     {DecisionType::CommandUnits, 3, false}};
+    pending.update.configured_human = true;
+    pending.update.automatic = definitions;
+    host.notifications[0] = &pending;
+    UnitStart live;
+    live.Bind(roster, host);
+    const unit_operations::Definitions operations({{ops::skip_hash}});
+    unit_operations::Registry registry(operations);
+    registry.Initialize();
+    check(ops::SkipTurn::Register(registry), "register queued operation");
+    struct Member {
+        initialization::StartingUnit& unit;
+        TurnUnit record;
+        ops::Context context;
+        ops::FormationState formation;
+        ops::Manager manager;
+        Member(Host& host, UnitStart& live, const unit_operations::Registry& registry, PlotCoord plot)
+            : unit(*host.units.grants.InitUnit(0, owner_tests::warrior, plot)),
+              record{host.units.moving(unit), unit.health, unit.operations},
+              context{0,unit.id,0,-1,8,-1,-1,true,true,true,false,false,true,true,1,1},
+              formation{live.roster->movement.formations.at(*record.movement.formation), plot, {}},
+              manager{record.movement, unit.operations, &formation.formation.cache, context, host, &formation} {
+            registry.Bind(context);
+            context.map = &host.units.map;
+            context.adjacent_cost = [](const Map::Plot&) { return 1; };
+            unit.processed_turn = true;
+            record.movement.activity = ops::awake;
+            record.movement.remaining_q8 = 0;
+            record.movement.attacks_remaining = 0;
+            live.actors.emplace(unit.id, UnitStartActor{record, manager});
+            host.units.xp(unit).ChangeExperience(15);
+        }
+    };
+    Member first{host, live, registry, {0,4}}, second{host, live, registry, {2,4}};
+    auto& a = first.unit;
+    auto& b = second.unit;
+    host.veto = b.id;
+    unit_operations::Cache cache{registry, {}, {}, [&](Id owner, unsigned id) -> ops::Manager* {
+        return owner == 0 && live.roster->units.contains(id) ? &live.Actor(id).operations : nullptr;
+    }};
+    messages::Manager messages;
+    messages.Initialize();
+    messages.BindUnitOperations(cache, [](Id id) { return id == 0; });
+    const auto enqueue = [&](const Member& target) {
+        const auto request = ops::SkipTurn::MakeRequest(target.context);
+        const ops::UnitOperation message{0, target.unit.id, request, ops::InsertMode::append};
+        std::ostringstream packet;
+        message_stream::PutInBuffer(packet, unit_operations::Codec{registry}, message);
+        messages.QueueMessage(0, packet.str());
+    };
+    enqueue(second);
+    enqueue(first);
+    check(a.operations.queue.empty() && b.operations.queue.empty(), "wire messages deferred");
+    messages.ProcessMessages();
+    check(a.operations.queue.size() == 1 && b.operations.queue.size() == 1 && host.attempts.empty(),
+          "external append preserves orders until automation");
+    a.operations.timer = b.operations.timer = 7;
+    host.on_add = [&] {
+        check(a.processed_turn && !a.operations.timer && b.operations.timer == 7 &&
+              first.record.movement.remaining_q8 == 512 && first.record.movement.attacks_remaining == 1 &&
+              !f.xp(a).notify_needed && f.xp(b).notify_needed, "promotion during first actor visit");
+        (void)f.gameplay.Get(10);
+    };
+    player.first_activation = true;
+    turns.SetTurnActive(0, true, host);
+    f.unchanged_rng();
+    turns.DoTurnActivate(0, host);
+    const auto type = static_cast<unsigned>(DecisionType::PromoteUnit);
+    auto* promotion = notices.FindType(type, 0);
+    check(promotion && promotion->promotion->units == std::vector<NotificationTarget>{{0,1,a.id},{0,1,b.id}} &&
+          !a.processed_turn && !b.processed_turn && !b.operations.timer && !f.xp(b).notify_needed &&
+          !live.actors.at(a.id).can_promote && f.xp(a).can_promote && host.notices == 1 &&
+          f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u && !f.map_rng.calls,
+          "live experience grouped once with the subscriber's only RNG draw");
+    turns.UpdateEndTurnBlockingState(0, host);
+    check(!player.blocking_state && host.attempts.empty(), "queued units excluded from command count");
+    player.turn_complete = true;
+    turns.DeactivatePlayer(0, host);
+    check(host.attempts == std::vector{a.id, b.id} && host.starts == std::vector{a.id} &&
+          a.operations.queue.empty() && b.operations.queue.empty() && first.record.movement.activity == ops::hold &&
+          second.record.movement.NeedsAttention() && player.active && !player.turn_complete &&
+          !player.needs_activation_event && host.unready_count == 1, "slot order, script veto and reactivation");
+    turns.UpdateEndTurnBlockingState(0, host);
+    check(player.blocking_state == 0x0169297f && host.notices == 1 && f.gameplay.calls == 1 &&
+          f.gameplay.seed == 2588401304u && !f.map_rng.calls, "only interrupted unit blocks completion");
+
+    unit_commands::Manager commands;
+    commands.Initialize();
+    ops::MoveServices moves{roster.grants.movement, roster};
+    second.manager.moves = &moves;
+    unit_commands::Promotions award{f.xp(b), f, 50, live.find_promotion};
+    unit_commands::Actor recipient{second.manager, b, &award, &turns};
+    unit_commands::Cache command_cache{commands, [&](Id owner, unsigned id) {
+        return owner == 0 && id == b.id ? &recipient : nullptr;
+    }, {}, {}, {}};
+    const std::array<unsigned, 1> promotions{initialization::MakeHash("PROMOTION_BATTLECRY")};
+    unit_commands::Codec codec{commands, promotions};
+    messages.BindUnitCommands(codec, command_cache);
+    unit_commands::Request choice;
+    check(unit_commands::Promote::MakeRequests(commands, 0, choice), "external promotion request");
+    unit_commands::UnitCommand order;
+    order.Init(0, b.id, choice);
+    messages.QueueMessage(0, messages::Encode(order, codec));
+    messages.QueueMessage(0, messages::Encode(order, codec));
+    check(!f.xp(b).HasPromotion(0) && promotion->promotion->units.size() == 2,
+          "selection deferred until message delivery");
+    messages.ProcessMessages();
+    check(f.xp(b).HasPromotion(0) && f.xp(b).GetLevel() == 2 && !f.xp(b).can_promote &&
+          !second.record.movement.CanMove() && f.xp(a).can_promote &&
+          promotion->promotion->units == std::vector<NotificationTarget>{{0,1,a.id}} &&
+          f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u && !f.map_rng.calls,
+          "selected unit removed from live group, duplicate rejected without RNG");
+    turns.UpdateEndTurnBlockingState(0, host);
+    check(!player.blocking_state, "promotion expenditure clears live command blocker");
+
+    notices.players[0].records.clear();
+    pending.update.game_uninitializing = true;
+    f.xp(a).notify_needed = true;
+    live.CheckPromoteNotification(a.id);
+    check(!f.xp(a).notify_needed && !notices.FindType(type, 0), "teardown rejects creation after flag clear");
+    pending.update.game_uninitializing = false;
+    pending.update.configured_human = false;
+    f.xp(a).notify_needed = true;
+    live.CheckPromoteNotification(a.id);
+    check(!f.xp(a).notify_needed && !notices.FindType(type, 0) && f.gameplay.calls == 1,
+          "configured owner rejects send without a subscriber draw");
+    pending.update.configured_human = true;
+    f.config.slots[0].status = 1;
+    f.xp(a).notify_needed = true;
+    live.CheckPromoteNotification(a.id);
+    check(!f.xp(a).notify_needed && !notices.FindType(type, 0) && f.gameplay.calls == 1,
+          "live control change clears the request without creating a notification");
 }
 
 void test_unit_and_trade_upkeep() {
@@ -4503,6 +4691,7 @@ int main(int argc, char** argv) {
         test_power_upkeep();
         test_managed_upkeep();
         test_unit_automation();
+        test_live_unit_orders();
         test_unit_and_trade_upkeep();
         test_barbarian_activation();
         test_unit_resets();
