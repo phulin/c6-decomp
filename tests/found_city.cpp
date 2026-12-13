@@ -1,4 +1,5 @@
 #include "c6/found_city_effects.hpp"
+#include "c6/game_name_manager.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/purchase.hpp"
@@ -794,6 +795,30 @@ void test_founding_reports() {
     check(rejected.events == std::vector<ops::Event>{{Event::started, 0x5733ac6c, 0},
           {Event(0x981a9186), 0x9308ffc2, 0, {}, center}, {Event(0xc1300ee7), 0, 0}} &&
           rejected.unit().operations.delayed_death, "failed placement still reports consumption");
+}
+
+void test_founding_names() {
+    Fixture f;
+    components::NameCatalog catalog;
+    catalog.capitals = {{"A", "L", "Capital"}};
+    catalog.cities = {{"A", {}, {}, "Capital"}, {"A", {}, {}, "Second"}};
+    components::NameManager names{f.w, catalog};
+    names.Initialize();
+    names.BindFounding();
+    f.config.slots[0].SetCivilizationTypeName("A");
+    f.config.slots[0].SetLeaderTypeName("L");
+    auto manager = f.manager();
+    ops::StartData data;
+    f.handler.Start(manager, {}, data);
+    check(data.action && f.w.players.at(0).cities.begin()->second.name == "Capital" &&
+          names.CityNameWasUsed("Capital") && f.gameplay.calls == 601, "founding uses leader capital");
+    const auto* other = f.w.Create(0, {}, second, false);
+    check(other && other->name == "Second" && names.CityNameWasUsed("Second") &&
+          f.gameplay.calls == 602 && f.gameplay.seed == 184651763 && !f.map_random.calls,
+          "second city draws on live gameplay RNG");
+    check(!f.w.Create(0, {.name = "Explicit"}, center, false) &&
+          names.CityNameWasUsed("Explicit") && f.gameplay.calls == 602,
+          "explicit name marked before failed placement");
 }
 
 void test_placement() {
@@ -1955,6 +1980,7 @@ int main() {
         test_opening();
         test_second();
         test_founding_reports();
+        test_founding_names();
         test_placement();
         test_territory();
         test_culture_acquisitions();

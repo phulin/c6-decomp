@@ -37,13 +37,45 @@ roster and moves from the movement component.
   [border query](city_turn.md#border-choice-and-randomness) in `buyable`
   for acquisitions beyond the first ring. An explicit callback takes
   precedence. Bind before placement so `SetOwner` updates both the map
-  owner and the purchasing city. The host supplies naming and can apply
-  further effects synchronously in `dispatch`. Keep the active objects
-  valid during each call.
+  owner and the purchasing city. Bind [city names](#city-names) before
+  creation. The host can apply further effects synchronously in `dispatch`.
+  Keep the active objects valid during each call.
 * Use `Record::turn` with [city activation](city_turn.md), its own
   buildings for production and the starting-era fields in `Record::growth`
   alongside live building, food, housing and amenity sources. Production
   and worker queries still need the appropriate definition tables.
+
+## City names
+
+Construct a [game name manager](../include/c6/game_name_manager.hpp) with
+the founding world and a `components::NameCatalog`. Call `Initialize()` and
+`BindFounding()` before the first settlement. The world borrows the manager
+through its naming callbacks. Keep both the manager and catalog alive.
+`components::LoadNameCatalog` reads an immutable gameplay database through
+`rules::Catalog`. It uses rowid order for civilizations, continents and
+leader links. Supply the actual definition order separately if it differs.
+
+City creation marks explicit names before placement, including on placement
+failure. A new capital first tries the leader's key, then the civilization's
+first key if the leader's key is empty. A used key sends the request to the
+ordinary candidate pool. Empty keys never test as used. With continent rows,
+the manager appends matching local rows, generic rows and then all matching
+civilization rows. Equal text can occupy multiple slots because XP2 compares
+slot addresses. It filters used names before applying the civilization's
+depth limit. A nonempty weighted pool consumes one gameplay draw, even for
+one name. When the pool fails, the manager checks the continent, civilizations
+absent from the ever-alive major list and finally the full list in order.
+
+The [direct checks](../tests/game_name_manager.cpp) use synthetic inputs.
+The [archive check](../tests/game_name_manager.py) loads the Linux second-city
+catalog and the gameplay RNG state recorded before the operation. It compares
+Washington and Baltimore with the keys in the player streams. Assuming naming
+draws first, call 604 selects Baltimore. The recording ends at call 610, so
+the naming boundary is inferred and the remaining six draws are outside
+this comparison. These checks do not run the live engine.
+The [function records](functions/game_name_manager.tsv) cover remaining
+limits including equal-hash unit part order. Rename and destruction callers
+must handle any name releases explicitly.
 
 ## Territory and capture effects
 
@@ -275,7 +307,7 @@ temporary-subject path drops tracking without reversing the discarded data.
   and reporting order, slot reuse, grants, activation, previews and removal.
 * City destruction and placement removal have
   the limits documented for city transfer. Supply expulsion execution,
-  notification delivery, naming, AI hooks,
+  notification delivery, naming data, AI hooks,
   external rules and modifiers. District completion uses a direct state
   change and a supplied callback. Terrain and builder behavior depends on
   their respective bindings. The simulator does not model allocation

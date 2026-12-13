@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x29ffad0	c6::components::NameManager::Initialize	tests/game_name_manager.cpp lifecycle, archived_catalog	implemented	Valid supplied catalog. Equal unit type hashes retain input order locally. Native tie order and database errors unverified.
+0x29ffca0	c6::components::NameManager::Uninitialize	tests/game_name_manager.cpp lifecycle	implemented	-
+0x29ffd10	c6::components::NameManager::Reset	tests/game_name_manager.cpp lifecycle	implemented	Retains the bound world and catalog.
+0x29ffd40	c6::components::NameManager::GenerateCityName(Id, bool, PlotCoord, string&)	tests/game_name_manager.cpp generate, archived_catalog and tests/found_city.cpp test_founding_names	implemented	Supply resolved configuration names, plot continent indices and matching definitions.
+0x29ffe40	c6::components::NameManager::GenerateCityName(civilization, leader, continent, capital, depth, name)	tests/game_name_manager.cpp generate	implemented	Supplied catalog and ever-alive major list.
+0x29fff70	c6::components::NameManager::FindCapitalCityName	tests/game_name_manager.cpp catalog_queries	implemented	First matching row in supplied order. Missing capital can succeed with an empty key.
+0x2a00150	c6::components::NameManager::MarkCityNamedAsUsed	tests/game_name_manager.cpp usage	implemented	-
+0x2a00190	c6::components::NameManager::GetPossibleCityNames	tests/game_name_manager.cpp catalog_queries	implemented	Requires rows in SortIndex order. Ties follow the supplied catalog.
+0x2a00460	c6::components::NameManager::RemoveDuplicates	tests/game_name_manager.cpp usage	implemented	UnsortedUnique compares distinct element addresses, so equal text survives.
+0x2a004b0	c6::components::NameManager::RemoveCityNamesInUse	tests/game_name_manager.cpp usage	implemented	-
+0x2a00500	c6::components::NameManager::PickWeightedRandomName(names, depth, name)	tests/game_name_manager.cpp weighted	implemented	-
+0x2a00560	c6::components::NameManager::CanUseUnusedCivilizationCityNames	tests/game_name_manager.cpp fallback	implemented	-
+0x2a00570	c6::components::NameManager::GetFirstUnusedCivilizationCityName	tests/game_name_manager.cpp fallback	implemented	Supply civilization definition order. SQLite adapter assumes rowid order.
+0x2a00980	c6::components::NameManager::CityNameWasUsed	tests/game_name_manager.cpp usage	implemented	-
+0x2a00aa0	c6::components::NameManager::MarkCityNamedAsUnused	tests/game_name_manager.cpp usage	implemented	Explicit release. Destruction and rename callers remain external.
+0x2a00b40	c6::components::NameManager::PickWeightedRandomName(names, name)	tests/game_name_manager.cpp weighted	implemented	Descending integer weights and one 16-bit gameplay draw. No native logging delegate.

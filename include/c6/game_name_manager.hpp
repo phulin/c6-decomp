@@ -1,5 +1,73 @@
 #pragma once
 
+#include "c6/game_components.hpp"
+#include "c6/geometry.hpp"
+
+#include <optional>
+
+namespace c6::found_city { struct World; }
+namespace c6::rules { class Catalog; }
+
+namespace c6::components {
+
+struct NameCatalog {
+    using Key = std::optional<std::string>;
+    struct City {
+        Key civilization, leader, continent;
+        std::string name;
+    };
+    struct Capital {
+        std::string civilization, leader, name;
+    };
+    struct Civilization {
+        std::string type;
+        Id random_depth;
+    };
+    std::vector<City> cities; // SortIndex order, including ties in query order.
+    std::vector<Capital> capitals;
+    std::vector<Civilization> civilizations; // Definition order.
+    std::vector<std::string> continents; // Indexed by plot continent.
+    std::vector<std::pair<Key, Key>> unit_names; // ID order.
+};
+
+NameCatalog LoadNameCatalog(const rules::Catalog&);
+
+struct NameManager final : Component {
+    using Names = std::vector<std::string>;
+    using Key = NameCatalog::Key;
+
+    NameManager(found_city::World& world, const NameCatalog& catalog) : world(world), catalog(catalog) {}
+    found_city::World& world;
+    const NameCatalog& catalog;
+    bool skip_continent_searches = false;
+    Names used;
+    std::vector<std::pair<Hash, std::string>> unit_parts;
+
+    void Initialize() override;
+    void Uninitialize() override;
+    void Reset();
+    // Both this manager and its catalog must outlive the founding callbacks.
+    void BindFounding();
+    void GenerateCityName(Id owner, bool capital, PlotCoord location, std::string& name);
+    bool GenerateCityName(const Key& civilization, const Key& leader, const Key& continent,
+                          bool capital, Id depth, std::string& name);
+    bool FindCapitalCityName(bool capital, const Key& civilization, const Key& leader,
+                             std::string& name) const;
+    void GetPossibleCityNames(const Key& civilization, const Key& leader, const Key& continent,
+                              Names& names) const;
+    bool GetFirstUnusedCivilizationCityName(const Key& continent, std::string& name) const;
+    bool CanUseUnusedCivilizationCityNames() const;
+    void MarkCityNamedAsUsed(const std::string& name);
+    void MarkCityNamedAsUnused(const std::string& name);
+    bool CityNameWasUsed(const std::string& name) const;
+    void RemoveDuplicates(Names&) const;
+    void RemoveCityNamesInUse(Names&) const;
+    bool PickWeightedRandomName(Names&, Id depth, std::string& name);
+    bool PickWeightedRandomName(const Names&, std::string& name);
+};
+
+} // namespace c6::components
+
 #if 0 // XP2 scaffold
 // GameCore::Game::NameManager
 namespace GameCore::Game {
@@ -22,14 +90,6 @@ public:
     static GameCore::Game::NameManager * CreateComponent();
     // XP2 declaration 0x29ff9a0  stock constructor
     NameManager();
-    // XP2 declaration 0x29ffad0  stock conditional
-    virtual void Initialize(GameCore::Game::IInstance * pkParent);  // virtual slot 2
-    // XP2 declaration 0x29ffca0
-    virtual void Uninitialize();  // virtual slot 3
-    // XP2 declaration 0x29ffd10
-    virtual void Reset();  // virtual slot 4
-    // XP2 declaration 0x29ffd40  stock conditional
-    void GenerateCityName(const GameCore::Player::Instance & player, bool isCapital, const GameCore::PlotCoord & location, GameCore::LocalizationString & name);
     // XP2 declaration 0x2a00c30
     bool GetUnitNamePart(const GameCore::Unit::Instance &, uint uiPart, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn);
     // XP2 declaration 0x2a00d20
@@ -40,31 +100,6 @@ public:
     bool GenerateUnitName(const GameCore::Unit::Instance & unit, uint uiUnitNamePrefix, uint uiUnitNameSuffix, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn);
     // XP2 declaration 0x2a01040
     bool GenerateUnitName(const GameCore::Unit::Instance & unit, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn);
-    // XP2 declaration 0x2a00150  stock conditional
-    void MarkCityNamedAsUsed(const GameCore::LocalizationString & cityName);
-    // XP2 declaration 0x2a00aa0  stock conditional
-    void MarkCityNamedAsUnused(const GameCore::LocalizationString & cityName);
-protected:
-    // XP2 declaration 0x29ffe40  stock conditional
-    bool GenerateCityName(const char * szCivilization, const char * szLeader, const char * szContinent, bool isCapital, int32_t randomDepth, GameCore::LocalizationString & cityName);
-    // XP2 declaration 0x29fff70  stock conditional
-    bool FindCapitalCityName(Database::IDatabaseConnection1 * db, bool isCapital, const char * szCivilization, const char * szLeader, GameCore::LocalizationString & name);
-    // XP2 declaration 0x2a00190  stock conditional
-    void GetPossibleCityNames(Database::IDatabaseConnection1 * db, const char * szCivilization, const char * szLeader, const char * szContinent, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & collection);
-    // XP2 declaration 0x2a00570  stock conditional
-    bool GetFirstUnusedCivilizationCityName(Database::IDatabaseConnection1 * db, const char * szContinent, GameCore::LocalizationString & name);
-    // XP2 declaration 0x2a00560
-    bool CanUseUnusedCivilizationCityNames() const;
-    // XP2 declaration 0x2a00460  stock conditional
-    void RemoveDuplicates(Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & names) const;
-    // XP2 declaration 0x2a004b0  stock conditional
-    void RemoveCityNamesInUse(Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & names) const;
-    // XP2 declaration 0x2a00980  stock conditional
-    bool CityNameWasUsed(const GameCore::LocalizationString & cityName) const;
-    // XP2 declaration 0x2a00500  stock conditional
-    bool PickWeightedRandomName(Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & collection, int32_t maxRandomDepth, GameCore::LocalizationString & name);
-    // XP2 declaration 0x2a00b40  stock conditional
-    bool PickWeightedRandomName(const Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & collection, GameCore::LocalizationString & name);
 private:
     FAutoArchiveClassContainer<GameCore::Game::NameManager> m_syncArchive;  // offset 0x18
     bool m_bSkipContinentSearches;  // offset 0xb0

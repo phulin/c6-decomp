@@ -137,6 +137,7 @@ cpp_checks!(eras);
 cpp_checks!(history);
 cpp_checks!(history_stream);
 cpp_checks!(player_names);
+cpp_checks!(game_name_manager);
 cpp_checks!(history_cities);
 cpp_checks!(history_construction);
 cpp_checks!(history_religion);
@@ -329,4 +330,12 @@ fn captured_unit_stream() {
     run(Command::new("python3")
         .arg("tests/unit_stream.py")
         .arg(build().join("check_unit_stream")));
+}
+
+#[test]
+#[ignore = "Requires the pinned Linux XP2 second-city capture"]
+fn captured_city_names() {
+    run(Command::new("python3")
+        .arg("tests/game_name_manager.py")
+        .arg(build().join("check_game_name_manager")));
 }
