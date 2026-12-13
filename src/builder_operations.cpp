@@ -361,7 +361,7 @@ void Routes::SetRouteType(const Plot* p, Id type, Id player) {
         }
         route_era[p->index] = std::int8_t(era);
         route.movement.bridged = row.IsSupportsBridges();
-        route.movement.cost = row.movement_cost;
+        route.movement.cost = row.movement_cost ? std::optional{row.GetMovementCost()} : std::nullopt;
         RestoreVisualState(*p, true);
     }
     if (!world_builder_active) {
@@ -932,29 +932,13 @@ int32 c6::builder::Route::GetDatabaseRowId() const {
 void c6::builder::Route::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x226d1b0";
 }
-// XP2 pending 0x261fb00
-uint32 c6::builder::Route::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x261fb00";
-}
 // XP2 pending 0x2300a70
 void c6::builder::Route::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2300a70";
 }
-// XP2 pending 0x2300fa0
-uint32 c6::builder::Route::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2300fa0";
-}
-// XP2 pending 0x231e0d0
-const char * c6::builder::Route::GetTypeName() const {
-    throw "TODO: reconstruct 0x231e0d0";
-}
 // XP2 pending 0x2216840
 void c6::builder::Route::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x2216840";
-}
-// XP2 pending 0x2b98630
-float c6::builder::Route::GetMovementCost() const {
-    throw "TODO: reconstruct 0x2b98630";
 }
 // XP2 pending 0x226d1c0
 void c6::builder::Route::SetMovementCost(float movementCost) {
@@ -984,10 +968,6 @@ void c6::builder::Route::SetPlacementValue(int32 placementValue) {
 void c6::builder::Route::SetPrereqEra(const char * prereqEra) {
     throw "TODO: reconstruct 0x2216880";
 }
-// XP2 pending 0x2bcead0
-uint32 c6::builder::Route::GetRouteTypeHash() const {
-    throw "TODO: reconstruct 0x2bcead0";
-}
 // XP2 pending 0x22168e0
 void c6::builder::Route::SetRouteType(const char * routeType) {
     throw "TODO: reconstruct 0x22168e0";
@@ -995,10 +975,6 @@ void c6::builder::Route::SetRouteType(const char * routeType) {
 // XP2 pending 0x226d200
 void c6::builder::Route::SetIsSupportsBridges(bool supportsBridges) {
     throw "TODO: reconstruct 0x226d200";
-}
-// XP2 pending 0x2b98620
-const GameCore::Definition::Era * c6::builder::Route::GetPrereqEraReference() const {
-    throw "TODO: reconstruct 0x2b98620";
 }
 // XP2 pending 0x2320610
 void c6::builder::Route::SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference) {
@@ -1052,17 +1028,9 @@ void c6::builder::RouteCost::SetResourceType(const char * resourceType) {
 void c6::builder::RouteCost::SetRouteType(const char * routeType) {
     throw "TODO: reconstruct 0x2216b00";
 }
-// XP2 pending 0x2dc5d80
-const GameCore::Definition::Resource * c6::builder::RouteCost::GetResourceReference() const {
-    throw "TODO: reconstruct 0x2dc5d80";
-}
 // XP2 pending 0x23209d0
 void c6::builder::RouteCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
     throw "TODO: reconstruct 0x23209d0";
-}
-// XP2 pending 0x2dc5d70
-const GameCore::Definition::Route * c6::builder::RouteCost::GetRouteReference() const {
-    throw "TODO: reconstruct 0x2dc5d70";
 }
 // XP2 pending 0x2320a50
 void c6::builder::RouteCost::SetRouteReference(const GameCore::Definition::Route * routeReference) {
@@ -1104,10 +1072,6 @@ uint32 c6::builder::Route::GetCollectionIndex() const {
 void c6::builder::Route::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x23018a0";
 }
-// XP2 pending 0x2301dd0
-uint32 c6::builder::Route::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2301dd0";
-}
 // XP2 pending 0x231e190
 const char * c6::builder::Route::GetTypeName() const {
     throw "TODO: reconstruct 0x231e190";
@@ -1127,10 +1091,6 @@ void c6::builder::Route::SetPrereqTech(const char * prereqTech) {
 // XP2 pending 0x2216d60
 void c6::builder::Route::SetRouteType(const char * routeType) {
     throw "TODO: reconstruct 0x2216d60";
-}
-// XP2 pending 0x2189e50
-const GameCore::Definition::Technology * c6::builder::Route::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x2189e50";
 }
 // XP2 pending 0x2320af0
 void c6::builder::Route::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
@@ -1171,10 +1131,6 @@ void c6::builder::BuildRoute::Register() {
 // XP2 pending 0x2d98cc0
 GameCore::Unit::Operations::BuildRoute * c6::builder::BuildRoute::Create() {
     throw "TODO: reconstruct 0x2d98cc0";
-}
-// XP2 pending 0x2d99280
-GameCore::Unit::Operations::Types::TypeHash c6::builder::BuildRoute::GetOperationHash() {
-    throw "TODO: reconstruct 0x2d99280";
 }
 // XP2 pending 0x2d98d00
 GameCore::UnitOperationTypes c6::builder::BuildRoute::GetOperationType() {
@@ -1227,10 +1183,6 @@ void c6::builder::RemoveImprovement::Register() {
 // XP2 pending 0x2da9d50
 GameCore::Unit::Operations::RemoveImprovement * c6::builder::RemoveImprovement::Create() {
     throw "TODO: reconstruct 0x2da9d50";
-}
-// XP2 pending 0x2daa090
-GameCore::Unit::Operations::Types::TypeHash c6::builder::RemoveImprovement::GetOperationHash() {
-    throw "TODO: reconstruct 0x2daa090";
 }
 // XP2 pending 0x2da9d90
 GameCore::UnitOperationTypes c6::builder::RemoveImprovement::GetOperationType() {

@@ -381,8 +381,6 @@ private:
     using iterator = std::__1::vector<const GameCore::Definition::Boost *, std::__1::allocator<const GameCore::Definition::Boost *> >::iterator;
     using const_iterator = std::__1::vector<const GameCore::Definition::Boost *, std::__1::allocator<const GameCore::Definition::Boost *> >::const_iterator;
 public:
-    // XP2 declaration 0x2279970
-    DefinitionReferenceCollection();
     // XP2 declaration 0x2279b40
     ~DefinitionReferenceCollection();
     // No separate body
@@ -391,8 +389,6 @@ public:
     GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost> & operator=(const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost> &);
     // No separate body
     DefinitionReferenceCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost> &&);
-    // XP2 declaration 0x2288030
-    GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost> & operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost> && rhs);
     // XP2 declaration 0x2287db0
     void push_back(const GameCore::Definition::Boost * ref);
     // No separate body
@@ -411,8 +407,6 @@ public:
     const GameCore::Definition::Boost * At(uint32 index) const;
     // No separate body
     bool Contains(const GameCore::Definition::Boost *) const;
-    // XP2 declaration 0x1fcca00  stock catalog-lookup
-    uint32 GetCount() const;
 private:
     std::__1::vector<const GameCore::Definition::Boost *, std::__1::allocator<const GameCore::Definition::Boost *> > m_Items;  // offset 0x0
 };
@@ -2032,10 +2026,6 @@ public:
     GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>::const_iterator cend() const;
     // No separate body
     const GameCore::Definition::Feature * At(uint32) const;
-    // XP2 declaration 0x26d1540  stock catalog-lookup
-    bool Contains(const GameCore::Definition::Feature * ref) const;
-    // XP2 declaration 0x2a3e270  stock catalog-lookup
-    uint32 GetCount() const;
 private:
     std::__1::vector<const GameCore::Definition::Feature *, std::__1::allocator<const GameCore::Definition::Feature *> > m_Items;  // offset 0x0
 };
@@ -2370,8 +2360,6 @@ private:
     using iterator = std::__1::vector<const GameCore::Definition::Government *, std::__1::allocator<const GameCore::Definition::Government *> >::iterator;
     using const_iterator = std::__1::vector<const GameCore::Definition::Government *, std::__1::allocator<const GameCore::Definition::Government *> >::const_iterator;
 public:
-    // XP2 declaration 0x2279990
-    DefinitionReferenceCollection();
     // XP2 declaration 0x2279b20
     ~DefinitionReferenceCollection();
     // No separate body
@@ -3525,8 +3513,6 @@ private:
     using iterator = std::__1::vector<const GameCore::Definition::Project *, std::__1::allocator<const GameCore::Definition::Project *> >::iterator;
     using const_iterator = std::__1::vector<const GameCore::Definition::Project *, std::__1::allocator<const GameCore::Definition::Project *> >::const_iterator;
 public:
-    // XP2 declaration 0x227acf0
-    DefinitionReferenceCollection();
     // XP2 declaration 0x227aeb0
     ~DefinitionReferenceCollection();
     // No separate body

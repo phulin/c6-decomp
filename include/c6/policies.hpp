@@ -1,5 +1,9 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+
+namespace GameCore::Definition { class GameSpeed_Scaling; class GameSpeed_Turn; }
+
 #include "c6/civics.hpp"
 
 #include <array>
@@ -53,6 +57,24 @@ struct Government {
 
 struct UnlockSpeed {
     std::int32_t maximum = 100, minimum = 20, per_turn_drop = 10;
+    std::uint32_t collection_index = 0, hash = 0;
+    std::int32_t cost_multiplier = 100;
+    using Scaling = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling>;
+    using Turns = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Turn>;
+    Scaling scaling{};
+    Turns turns{};
+
+    // Linux XP2 RVA 0x295bd60
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
+    // Linux XP2 RVA 0x21e4d50
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
+    // Linux XP2 RVA 0x2973f00
+    [[nodiscard]] std::int32_t GetCostMultiplier() const { return cost_multiplier; }
+    // Linux XP2 RVA 0x2be5990
+    [[nodiscard]] const Scaling& GetGameSpeedScalingCollection() const { return scaling; }
+    // Linux XP2 RVA 0x2667970
+    [[nodiscard]] const Turns& GetGameSpeedTurnCollection() const { return turns; }
+
 
     [[nodiscard]] std::int32_t GetCivicUnlockMaxCost() const;
     [[nodiscard]] std::int32_t GetCivicUnlockMinCost() const;
@@ -78,12 +100,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2235130
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295bd60  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22cddc0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21e4d50  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c110
     const char * GetTypeName() const;
     // XP2 declaration 0x2235140
@@ -92,8 +110,6 @@ public:
     void SetCivicUnlockMinCost(int32 civicUnlockMinCost);
     // XP2 declaration 0x2235160
     void SetCivicUnlockPerTurnDrop(int32 civicUnlockPerTurnDrop);
-    // XP2 declaration 0x2973f00  stock definition
-    int32 GetCostMultiplier() const;
     // XP2 declaration 0x2235170
     void SetCostMultiplier(int32 costMultiplier);
     // No separate body
@@ -110,12 +126,8 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21f9af0
     void SetName(const char * name);
-    // XP2 declaration 0x2be5990  stock definition
-    const GameCore::Definition::GameSpeed_ScalingReferenceCollection & GetGameSpeedScalingCollection() const;
     // XP2 declaration 0x2293d60
     void SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection);
-    // XP2 declaration 0x2667970  stock definition
-    const GameCore::Definition::GameSpeed_TurnReferenceCollection & GetGameSpeedTurnCollection() const;
     // XP2 declaration 0x22940e0
     void SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);
     // XP2 declaration 0x231c0e0

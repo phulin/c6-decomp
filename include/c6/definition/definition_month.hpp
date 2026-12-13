@@ -1,10 +1,12 @@
 #pragma once
 
-#if 0 // XP2 scaffold
+#include "c6/definition/definition_i_properties.hpp"
+
 // GameCore::Definition::Month
 namespace GameCore::Definition {
 class Month : public GameCore::Definition::IProperties {
 public:
+#if 0 // XP2 scaffold
     // XP2 declaration 0x223f480
     Month();
     // XP2 declaration 0x227e130
@@ -48,9 +50,9 @@ private:
     uint32 m_MonthTypeHash;  // offset 0x18
     String::Basic m_Description;  // offset 0x20
     String::Basic m_MonthType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::MonthCollectionBuilder

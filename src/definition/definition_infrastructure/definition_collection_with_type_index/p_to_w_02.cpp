@@ -677,10 +677,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Re
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::end() const {
     throw "TODO: reconstruct 0x20ded30";
 }
-// XP2 pending 0x20e0220
-const GameCore::Definition::Resource_Consumption * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x20e0220";
-}
 // XP2 pending 0x22fdd00
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::size() const {
     throw "TODO: reconstruct 0x22fdd00";
@@ -725,33 +721,9 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Ro
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::end() const {
     throw "TODO: reconstruct 0x261faf0";
 }
-// XP2 pending 0x295bdb0
-const GameCore::Definition::Route * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295bdb0";
-}
 // XP2 pending 0x23209f0
 const GameCore::Definition::Route * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x23209f0";
-}
-// XP2 pending 0x242d5c0
-const GameCore::Definition::Route * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x242d5c0";
-}
-// XP2 pending 0x290b3f0
-int32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::FindIndex(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x290b3f0";
-}
-// XP2 pending 0x2907610
-int32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::FindIndex(const char * t) const {
-    throw "TODO: reconstruct 0x2907610";
-}
-// XP2 pending 0x2300a80
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::size() const {
-    throw "TODO: reconstruct 0x2300a80";
-}
-// XP2 pending 0x295bda0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::GetCount() const {
-    throw "TODO: reconstruct 0x295bda0";
 }
 #endif // XP2 scaffold
 
@@ -792,10 +764,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Ro
 // XP2 pending 0x2189e40
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::end() const {
     throw "TODO: reconstruct 0x2189e40";
-}
-// XP2 pending 0x2bcea60
-const GameCore::Definition::Route_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2bcea60";
 }
 // XP2 pending 0x23018b0
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::size() const {
@@ -976,14 +944,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Se
 // XP2 pending 0x29651d0
 const GameCore::Definition::Season * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Season>::At(uint32_t index) const {
     throw "TODO: reconstruct 0x29651d0";
-}
-// XP2 pending 0x2303c60
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Season>::size() const {
-    throw "TODO: reconstruct 0x2303c60";
-}
-// XP2 pending 0x2965170
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Season>::GetCount() const {
-    throw "TODO: reconstruct 0x2965170";
 }
 #endif // XP2 scaffold
 
@@ -1341,25 +1301,9 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Te
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::end() const {
     throw "TODO: reconstruct 0x20e3220";
 }
-// XP2 pending 0x2194cb0
-const GameCore::Definition::Terrain * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x2194cb0";
-}
 // XP2 pending 0x2282160
 const GameCore::Definition::Terrain * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2282160";
-}
-// XP2 pending 0x20f36d0
-const GameCore::Definition::Terrain * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x20f36d0";
-}
-// XP2 pending 0x2194f90
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::size() const {
-    throw "TODO: reconstruct 0x2194f90";
-}
-// XP2 pending 0x2194f80
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::GetCount() const {
-    throw "TODO: reconstruct 0x2194f80";
 }
 #endif // XP2 scaffold
 
@@ -1517,25 +1461,9 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Tu
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::end() {
     throw "TODO: reconstruct 0x231eb70";
 }
-// XP2 pending 0x295d1a0
-const GameCore::Definition::TurnSegment * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295d1a0";
-}
 // XP2 pending 0x23237b0
 const GameCore::Definition::TurnSegment * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x23237b0";
-}
-// XP2 pending 0x295d1c0
-const GameCore::Definition::TurnSegment * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x295d1c0";
-}
-// XP2 pending 0x230de60
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::size() const {
-    throw "TODO: reconstruct 0x230de60";
-}
-// XP2 pending 0x295d190
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::GetCount() const {
-    throw "TODO: reconstruct 0x295d190";
 }
 #endif // XP2 scaffold
 

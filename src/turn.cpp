@@ -3060,17 +3060,9 @@ int32 c6::TurnSegment::GetDatabaseRowId() const {
 void c6::TurnSegment::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22731b0";
 }
-// XP2 pending 0x295d230
-uint32 c6::TurnSegment::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295d230";
-}
 // XP2 pending 0x230de50
 void c6::TurnSegment::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230de50";
-}
-// XP2 pending 0x230e380
-uint32 c6::TurnSegment::GetTypeHash() const {
-    throw "TODO: reconstruct 0x230e380";
 }
 // XP2 pending 0x231ebb0
 const char * c6::TurnSegment::GetTypeName() const {

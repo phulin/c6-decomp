@@ -1,3 +1,12 @@
+#include "c6/builder_operations.hpp"
+#include "c6/influence.hpp"
+#include "c6/policies.hpp"
+#include "c6/growth.hpp"
+#include "c6/stockpile.hpp"
+#include "c6/definition/definition_belief_class.hpp"
+#include "c6/definition/definition_month.hpp"
+#include "c6/definition/definition_season.hpp"
+#include "c6/definition/definition_diplomatic_state_transition.hpp"
 #include "c6/definition/collections.hpp"
 #include "c6/definition/definition_agenda.hpp"
 #include "c6/definition/definition_ai_operation_type.hpp"
@@ -119,6 +128,105 @@
 #include "c6/definition/definition_yield.hpp"
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22afbb0
+template std::uint32_t DefinitionCollection<Boost>::size() const;
+// Linux XP2 RVA 0x2849970
+template std::uint32_t DefinitionCollection<Boost>::GetCount() const;
+// Linux XP2 RVA 0x206fff0
+template std::uint32_t DefinitionCollection<DiplomaticStateTransition>::size() const;
+// Linux XP2 RVA 0x206ba90
+template std::uint32_t DefinitionCollection<DiplomaticStateTransition>::GetCount() const;
+// Linux XP2 RVA 0x22af0a0
+template std::uint32_t DefinitionCollectionWithTypeIndex<BeliefClass>::size() const;
+// Linux XP2 RVA 0x2a17d40
+template std::uint32_t DefinitionCollectionWithTypeIndex<BeliefClass>::GetCount() const;
+// Linux XP2 RVA 0x20a11f0
+template const Building_XP2* DefinitionCollectionWithTypeIndex<Building_XP2>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x1fe25c0
+template const Feature* DefinitionCollectionWithTypeIndex<Feature>::At(std::uint32_t) const;
+// Linux XP2 RVA 0x1fe7fc0
+template const Feature* DefinitionCollectionWithTypeIndex<Feature>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x1fe8030
+template std::uint32_t DefinitionCollectionWithTypeIndex<Feature>::size() const;
+// Linux XP2 RVA 0x1fe7fa0
+template std::uint32_t DefinitionCollectionWithTypeIndex<Feature>::GetCount() const;
+// Linux XP2 RVA 0x2849bb0
+template const GameSpeed* DefinitionCollectionWithTypeIndex<GameSpeed>::At(std::uint32_t) const;
+// Linux XP2 RVA 0x21e3c60
+template const GameSpeed* DefinitionCollectionWithTypeIndex<GameSpeed>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x22cddd0
+template std::uint32_t DefinitionCollectionWithTypeIndex<GameSpeed>::size() const;
+// Linux XP2 RVA 0x295bd50
+template std::uint32_t DefinitionCollectionWithTypeIndex<GameSpeed>::GetCount() const;
+// Linux XP2 RVA 0x203ba60
+template const Government* DefinitionCollectionWithTypeIndex<Government>::At(std::uint32_t) const;
+// Linux XP2 RVA 0x203d810
+template const Government* DefinitionCollectionWithTypeIndex<Government>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x2052710
+template std::uint32_t DefinitionCollectionWithTypeIndex<Government>::size() const;
+// Linux XP2 RVA 0x203a8f0
+template std::uint32_t DefinitionCollectionWithTypeIndex<Government>::GetCount() const;
+// Linux XP2 RVA 0x2a137e0
+template const Improvement_XP2* DefinitionCollectionWithTypeIndex<Improvement_XP2>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x22e8030
+template std::uint32_t DefinitionCollectionWithTypeIndex<Month>::size() const;
+// Linux XP2 RVA 0x2965160
+template std::uint32_t DefinitionCollectionWithTypeIndex<Month>::GetCount() const;
+// Linux XP2 RVA 0x20e0220
+template const Resource_Consumption* DefinitionCollectionWithTypeIndex<Resource_Consumption>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x295bdb0
+template const Route* DefinitionCollectionWithTypeIndex<Route>::At(std::uint32_t) const;
+// Linux XP2 RVA 0x242d5c0
+template const Route* DefinitionCollectionWithTypeIndex<Route>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x290b3f0
+template std::int32_t DefinitionCollectionWithTypeIndex<Route>::FindIndex(std::uint32_t) const;
+// Linux XP2 RVA 0x2907610
+template std::int32_t DefinitionCollectionWithTypeIndex<Route>::FindIndex(const char*) const;
+// Linux XP2 RVA 0x2300a80
+template std::uint32_t DefinitionCollectionWithTypeIndex<Route>::size() const;
+// Linux XP2 RVA 0x295bda0
+template std::uint32_t DefinitionCollectionWithTypeIndex<Route>::GetCount() const;
+// Linux XP2 RVA 0x2bcea60
+template const Route_XP2* DefinitionCollectionWithTypeIndex<Route_XP2>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x2303c60
+template std::uint32_t DefinitionCollectionWithTypeIndex<Season>::size() const;
+// Linux XP2 RVA 0x2965170
+template std::uint32_t DefinitionCollectionWithTypeIndex<Season>::GetCount() const;
+// Linux XP2 RVA 0x2194cb0
+template const Terrain* DefinitionCollectionWithTypeIndex<Terrain>::At(std::uint32_t) const;
+// Linux XP2 RVA 0x20f36d0
+template const Terrain* DefinitionCollectionWithTypeIndex<Terrain>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x2194f90
+template std::uint32_t DefinitionCollectionWithTypeIndex<Terrain>::size() const;
+// Linux XP2 RVA 0x2194f80
+template std::uint32_t DefinitionCollectionWithTypeIndex<Terrain>::GetCount() const;
+// Linux XP2 RVA 0x295d1a0
+template const TurnSegment* DefinitionCollectionWithTypeIndex<TurnSegment>::At(std::uint32_t) const;
+// Linux XP2 RVA 0x295d1c0
+template const TurnSegment* DefinitionCollectionWithTypeIndex<TurnSegment>::Find(std::uint32_t) const;
+// Linux XP2 RVA 0x230de60
+template std::uint32_t DefinitionCollectionWithTypeIndex<TurnSegment>::size() const;
+// Linux XP2 RVA 0x295d190
+template std::uint32_t DefinitionCollectionWithTypeIndex<TurnSegment>::GetCount() const;
+// Linux XP2 RVA 0x2279970
+template DefinitionReferenceCollection<Boost>::DefinitionReferenceCollection();
+// Linux XP2 RVA 0x2288030
+template DefinitionReferenceCollection<Boost>& DefinitionReferenceCollection<Boost>::operator=(DefinitionReferenceCollection<Boost>&&) noexcept;
+// Linux XP2 RVA 0x1fcca00
+template std::uint32_t DefinitionReferenceCollection<Boost>::GetCount() const;
+// Linux XP2 RVA 0x26d1540
+template bool DefinitionReferenceCollection<Feature>::Contains(const Feature*) const;
+// Linux XP2 RVA 0x2a3e270
+template std::uint32_t DefinitionReferenceCollection<Feature>::GetCount() const;
+// Linux XP2 RVA 0x2279990
+template DefinitionReferenceCollection<Government>::DefinitionReferenceCollection();
+// Linux XP2 RVA 0x227acf0
+template DefinitionReferenceCollection<Project>::DefinitionReferenceCollection();
+// Linux XP2 RVA 0x2a3e0e0
+template bool DefinitionReferenceCollection<Terrain>::Contains(const Terrain*) const;
+// Linux XP2 RVA 0x2a3e2b0
+template std::uint32_t DefinitionReferenceCollection<Terrain>::GetCount() const;
 
 // Linux XP2 RVA 0x22d6c00
 template std::uint32_t DefinitionCollection<GovernorPromotionModifier>::size() const;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+
 #include "c6/builder.hpp"
 #include "c6/routes.hpp"
 #include "c6/unit_operations.hpp"
@@ -30,6 +32,23 @@ struct Route {
     Id placement, era = -1, tech = -1, charges = 0;
     bool requires_route = false, owned = false, unit_only = false, bridges = false;
     std::optional<float> movement_cost{};
+    std::uint32_t collection_index = 0;
+    std::string type{};
+    const GameCore::Definition::Era* prerequisite_era = nullptr;
+
+    // Linux XP2 RVA 0x261fb00
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
+    // Linux XP2 RVA 0x2300fa0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
+    // Linux XP2 RVA 0x231e0d0
+    [[nodiscard]] const char* GetTypeName() const { return type.c_str(); }
+    // Linux XP2 RVA 0x2b98630
+    [[nodiscard]] float GetMovementCost() const { return movement_cost.value(); }
+    // Linux XP2 RVA 0x2bcead0
+    [[nodiscard]] std::uint32_t GetRouteTypeHash() const { return hash; }
+    // Linux XP2 RVA 0x2b98620
+    [[nodiscard]] const GameCore::Definition::Era* GetPrereqEraReference() const { return prerequisite_era; }
+
     [[nodiscard]] Id GetPlacementValue() const;
     [[nodiscard]] bool IsPlacementRequiresRoutePresent() const;
     [[nodiscard]] bool IsPlacementRequiresOwnedTile() const;
@@ -57,20 +76,12 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x226d1b0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x261fb00  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2300a70
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2300fa0  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x231e0d0  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x2216840
     void SetDescription(const char * description);
-    // XP2 declaration 0x2b98630  stock definition
-    float GetMovementCost() const;
     // XP2 declaration 0x226d1c0
     void SetMovementCost(float movementCost);
     // XP2 declaration 0x295bdd0
@@ -89,14 +100,10 @@ public:
     void SetPrereqEra(const char * prereqEra);
     // No separate body
     const char * GetRouteType() const;
-    // XP2 declaration 0x2bcead0  stock definition
-    uint32 GetRouteTypeHash() const;
     // XP2 declaration 0x22168e0
     void SetRouteType(const char * routeType);
     // XP2 declaration 0x226d200
     void SetIsSupportsBridges(bool supportsBridges);
-    // XP2 declaration 0x2b98620  stock definition
-    const GameCore::Definition::Era * GetPrereqEraReference() const;
     // XP2 declaration 0x2320610
     void SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference);
     // No separate body
@@ -106,6 +113,17 @@ public:
     // XP2 declaration 0x231e0a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 #endif // XP2 scaffold
+
+};
+
+struct RouteXP2 {
+    Hash hash = 0;
+    const GameCore::Definition::Technology* prerequisite_tech = nullptr;
+
+    // Linux XP2 RVA 0x2301dd0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
+    // Linux XP2 RVA 0x2189e50
+    [[nodiscard]] const GameCore::Definition::Technology* GetPrereqTechReference() const { return prerequisite_tech; }
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Route_XP2
@@ -131,8 +149,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x23018a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2301dd0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231e190
     const char * GetTypeName() const;
     // XP2 declaration 0x226d9a0
@@ -149,8 +165,6 @@ public:
     uint32 GetRouteTypeHash() const;
     // XP2 declaration 0x2216d60
     void SetRouteType(const char * routeType);
-    // XP2 declaration 0x2189e50  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
     // XP2 declaration 0x2320af0
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // No separate body
@@ -164,6 +178,14 @@ public:
 
 struct RouteCost {
     Id route, resource, cost;
+    const GameCore::Definition::Resource* resource_reference = nullptr;
+    const Route* route_reference = nullptr;
+
+    // Linux XP2 RVA 0x2dc5d80
+    [[nodiscard]] const GameCore::Definition::Resource* GetResourceReference() const { return resource_reference; }
+    // Linux XP2 RVA 0x2dc5d70
+    [[nodiscard]] const Route* GetRouteReference() const { return route_reference; }
+
     [[nodiscard]] Id GetBuildWithUnitCost() const;
 
 #if 0 // XP2 scaffold
@@ -200,12 +222,8 @@ public:
     const char * GetRouteType() const;
     // XP2 declaration 0x2216b00
     void SetRouteType(const char * routeType);
-    // XP2 declaration 0x2dc5d80  stock definition
-    const GameCore::Definition::Resource * GetResourceReference() const;
     // XP2 declaration 0x23209d0
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x2dc5d70  stock definition
-    const GameCore::Definition::Route * GetRouteReference() const;
     // XP2 declaration 0x2320a50
     void SetRouteReference(const GameCore::Definition::Route * routeReference);
     // XP2 declaration 0x231e100
@@ -325,6 +343,13 @@ public:
 #endif // XP2 scaffold
 };
 
+namespace base {
+struct RemoveImprovement {
+    // Linux XP2 RVA 0x2daa090
+    [[nodiscard]] static Hash GetOperationHash() { return 0xb1a33524; }
+};
+}
+
 struct RemoveImprovement final : skip_turn::BaseHandler {
     World& world;
     explicit RemoveImprovement(World&);
@@ -346,8 +371,6 @@ public:
     static void Register();
     // XP2 declaration 0x2da9d50
     static GameCore::Unit::Operations::RemoveImprovement * Create();
-    // XP2 declaration 0x2daa090  stock game-access
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     // XP2 declaration 0x2da9d90
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2da9dc0
@@ -363,6 +386,13 @@ public:
     virtual ~RemoveImprovement();  // virtual slot 0
 #endif // XP2 scaffold
 };
+
+namespace base {
+struct BuildRoute {
+    // Linux XP2 RVA 0x2d99280
+    [[nodiscard]] static Hash GetOperationHash() { return 0x06e68aef; }
+};
+}
 
 struct BuildRoute final : skip_turn::BaseHandler {
     Routes& routes;
@@ -388,8 +418,6 @@ public:
     static void Register();
     // XP2 declaration 0x2d98cc0
     static GameCore::Unit::Operations::BuildRoute * Create();
-    // XP2 declaration 0x2d99280  stock game-access
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     // XP2 declaration 0x2d98d00
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2d98e40

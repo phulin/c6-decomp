@@ -621,14 +621,6 @@ GameCore::Definition::DefinitionCollection<GameCore::Definition::Boost>::const_i
 const GameCore::Definition::Boost * GameCore::Definition::DefinitionCollection<GameCore::Definition::Boost>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2287d60";
 }
-// XP2 pending 0x22afbb0
-uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::Boost>::size() const {
-    throw "TODO: reconstruct 0x22afbb0";
-}
-// XP2 pending 0x2849970
-uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::Boost>::GetCount() const {
-    throw "TODO: reconstruct 0x2849970";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1660,14 +1652,6 @@ const GameCore::Definition::DiplomaticStateTransition * GameCore::Definition::De
 // XP2 pending 0x228c5a0
 const GameCore::Definition::DiplomaticStateTransition * GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStateTransition>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x228c5a0";
-}
-// XP2 pending 0x206fff0
-uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStateTransition>::size() const {
-    throw "TODO: reconstruct 0x206fff0";
-}
-// XP2 pending 0x206ba90
-uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStateTransition>::GetCount() const {
-    throw "TODO: reconstruct 0x206ba90";
 }
 #endif // XP2 scaffold
 

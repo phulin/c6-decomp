@@ -1,10 +1,12 @@
 #pragma once
 
-#if 0 // XP2 scaffold
+#include "c6/definition/definition_i_properties.hpp"
+
 // GameCore::Definition::DiplomaticStateTransition
 namespace GameCore::Definition {
 class DiplomaticStateTransition : public GameCore::Definition::IProperties {
 public:
+#if 0 // XP2 scaffold
     // XP2 declaration 0x222d0d0
     DiplomaticStateTransition();
     // XP2 declaration 0x227a980
@@ -92,9 +94,9 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_OnTransitionAction;  // offset 0x68
     const GameCore::Definition::DiplomaticState * m_BaseStateReference;  // offset 0x78
     const GameCore::Definition::DiplomaticState * m_TransitionStateReference;  // offset 0x80
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticStateTransitionBaseStateReferencePropertyBuilder

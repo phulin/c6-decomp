@@ -1,10 +1,12 @@
 #pragma once
 
-#if 0 // XP2 scaffold
+#include "c6/definition/definition_i_properties.hpp"
+
 // GameCore::Definition::BeliefClass
 namespace GameCore::Definition {
 class BeliefClass : public GameCore::Definition::IProperties {
 public:
+#if 0 // XP2 scaffold
     // XP2 declaration 0x22230c0
     BeliefClass();
     // XP2 declaration 0x2278c20
@@ -58,9 +60,9 @@ private:
     int32 m_MaxInReligion;  // offset 0x20
     String::Basic m_BeliefClassType;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BeliefClassCollectionBuilder

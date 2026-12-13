@@ -1313,10 +1313,6 @@ void c6::builder::Improvement::SetDatabaseRowId(int32 rowId) {
 void c6::builder::Improvement::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e0c10";
 }
-// XP2 pending 0x22e1140
-uint32 c6::builder::Improvement::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22e1140";
-}
 // XP2 pending 0x231cbe0
 const char * c6::builder::Improvement::GetTypeName() const {
     throw "TODO: reconstruct 0x231cbe0";
@@ -1329,25 +1325,13 @@ void c6::builder::Improvement::SetIsAllowImpassableMovement(bool allowImpassable
 void c6::builder::Improvement::SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot) {
     throw "TODO: reconstruct 0x223d600";
 }
-// XP2 pending 0x2a13850
-bool c6::builder::Improvement::IsDisasterResistant() const {
-    throw "TODO: reconstruct 0x2a13850";
-}
 // XP2 pending 0x223d610
 void c6::builder::Improvement::SetIsDisasterResistant(bool disasterResistant) {
     throw "TODO: reconstruct 0x223d610";
 }
-// XP2 pending 0x288c650
-uint32 c6::builder::Improvement::GetImprovementTypeHash() const {
-    throw "TODO: reconstruct 0x288c650";
-}
 // XP2 pending 0x2200f00
 void c6::builder::Improvement::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2200f00";
-}
-// XP2 pending 0x288c640
-bool c6::builder::Improvement::IsPreventsDrought() const {
-    throw "TODO: reconstruct 0x288c640";
 }
 // XP2 pending 0x223d620
 void c6::builder::Improvement::SetIsPreventsDrought(bool preventsDrought) {

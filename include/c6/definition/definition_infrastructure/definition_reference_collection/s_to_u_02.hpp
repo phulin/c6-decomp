@@ -597,10 +597,6 @@ public:
     GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::const_iterator cend() const;
     // No separate body
     const GameCore::Definition::Terrain * At(uint32) const;
-    // XP2 declaration 0x2a3e0e0  stock catalog-lookup
-    bool Contains(const GameCore::Definition::Terrain * ref) const;
-    // XP2 declaration 0x2a3e2b0  stock catalog-lookup
-    uint32 GetCount() const;
 private:
     std::__1::vector<const GameCore::Definition::Terrain *, std::__1::allocator<const GameCore::Definition::Terrain *> > m_Items;  // offset 0x0
 };

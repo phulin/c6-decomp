@@ -785,10 +785,6 @@ public:
     const GameCore::Definition::Boost * At(uint32_t) const;
     // XP2 declaration 0x2287d60
     const GameCore::Definition::Boost * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x22afbb0  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2849970  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Boost *, std::__1::allocator<GameCore::Definition::Boost *> > m_Definitions;  // offset 0x0
 };
@@ -2110,10 +2106,6 @@ public:
     const GameCore::Definition::DiplomaticStateTransition * At(uint32_t index) const;
     // XP2 declaration 0x228c5a0
     const GameCore::Definition::DiplomaticStateTransition * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x206fff0
-    uint32_t size() const;
-    // XP2 declaration 0x206ba90
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::DiplomaticStateTransition *, std::__1::allocator<GameCore::Definition::DiplomaticStateTransition *> > m_Definitions;  // offset 0x0
 };

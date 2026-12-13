@@ -1,5 +1,9 @@
 #pragma once
 
+#include "c6/definition/references.hpp"
+
+namespace GameCore::Definition { class Government_SlotCount; }
+
 #include <bitset>
 #include <cstdint>
 #include <functional>
@@ -15,6 +19,33 @@ struct Government {
     std::int32_t points_per_turn;
     std::int32_t points_threshold;
     std::int32_t tokens_per_threshold;
+    std::uint32_t collection_index = 0, hash = 0;
+    std::string type{};
+    std::optional<std::string> tier{};
+    using Slots = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government_SlotCount>;
+    Slots slots{};
+    const GameCore::Definition::Policy* unlock = nullptr;
+    const GameCore::Definition::Civic* prerequisite = nullptr;
+
+    // Linux XP2 RVA 0x2036410
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
+    // Linux XP2 RVA 0x203c740
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
+    // Linux XP2 RVA 0x231c330
+    [[nodiscard]] const char* GetTypeName() const { return type.c_str(); }
+    // Linux XP2 RVA 0x203afb0
+    [[nodiscard]] const char* GetGovernmentType() const { return type.c_str(); }
+    // Linux XP2 RVA 0x2a80f70
+    [[nodiscard]] std::uint32_t GetGovernmentTypeHash() const { return hash; }
+    // Linux XP2 RVA 0x2849cb0
+    [[nodiscard]] const char* GetTier() const { return tier ? tier->c_str() : nullptr; }
+    // Linux XP2 RVA 0x21d5b70
+    [[nodiscard]] const Slots& GetGovernmentSlotsReference() const { return slots; }
+    // Linux XP2 RVA 0x2a80ee0
+    [[nodiscard]] const GameCore::Definition::Policy* GetPolicyToUnlockReference() const { return unlock; }
+    // Linux XP2 RVA 0x2a80f80
+    [[nodiscard]] const GameCore::Definition::Civic* GetPrereqCivicReference() const { return prerequisite; }
+
 
     [[nodiscard]] std::int32_t GetInfluencePointsPerTurn() const;
     [[nodiscard]] std::int32_t GetInfluencePointsThreshold() const;
@@ -40,14 +71,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2235e50
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2036410  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22d14d0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x203c740  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x231c330  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetAccumulatedBonusDesc() const;
     // XP2 declaration 0x21fa980
@@ -60,10 +85,6 @@ public:
     const char * GetBonusType() const;
     // XP2 declaration 0x21fa9c0
     void SetBonusType(const char * bonusType);
-    // XP2 declaration 0x203afb0  stock definition
-    const char * GetGovernmentType() const;
-    // XP2 declaration 0x2a80f70  stock definition
-    uint32 GetGovernmentTypeHash() const;
     // XP2 declaration 0x21fa9e0
     void SetGovernmentType(const char * governmentType);
     // XP2 declaration 0x2235e60
@@ -90,20 +111,12 @@ public:
     const char * GetPrereqCivic() const;
     // XP2 declaration 0x21faac0
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x2849cb0  stock definition
-    const char * GetTier() const;
     // XP2 declaration 0x21fab20
     void SetTier(const char * tier);
-    // XP2 declaration 0x21d5b70  stock definition
-    const GameCore::Definition::Government_SlotCountReferenceCollection & GetGovernmentSlotsReference() const;
     // XP2 declaration 0x2294ca0
     void SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference);
-    // XP2 declaration 0x2a80ee0  stock definition
-    const GameCore::Definition::Policy * GetPolicyToUnlockReference() const;
     // XP2 declaration 0x2294d60
     void SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference);
-    // XP2 declaration 0x2a80f80  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
     // XP2 declaration 0x2294d90
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
     // No separate body

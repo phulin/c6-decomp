@@ -1,3 +1,12 @@
+#include "c6/builder_operations.hpp"
+#include "c6/influence.hpp"
+#include "c6/policies.hpp"
+#include "c6/growth.hpp"
+#include "c6/stockpile.hpp"
+#include "c6/definition/definition_belief_class.hpp"
+#include "c6/definition/definition_month.hpp"
+#include "c6/definition/definition_season.hpp"
+#include "c6/definition/definition_diplomatic_state_transition.hpp"
 #include "c6/definition/definition_agenda.hpp"
 #include "c6/definition/definition_ai_operation_type.hpp"
 #include "c6/definition/definition_ai_scout_use.hpp"
@@ -140,11 +149,11 @@ void check_indexed(std::uint32_t T::*hash, const char* rva) {
 }
 
 template<class T>
-void check_find_index(std::uint32_t T::*hash, const char* rva) {
+void check_find_index(std::uint32_t T::*hash, std::uint32_t T::*index, const char* rva) {
     DefinitionCollectionWithTypeIndex<T> rows;
     auto& row = rows.m_Definitions.emplace_back(std::make_unique<T>());
     (*row).*hash = c6::initialization::MakeHash("TEST_ROW");
-    row->m_CollectionIndex = 73;
+    (*row).*index = 73;
     rows.m_DefinitionsByHash.push_back(row.get());
     if (rows.FindIndex(0u) != 73 || rows.FindIndex("TEST_ROW") != 73 ||
         rows.FindIndex("MISSING") != -1 || rows.FindIndex(1u) != -1) throw std::runtime_error(rva);
@@ -176,10 +185,106 @@ void check_references(const char* rva) {
 }
 }
 
+namespace {
+void catalog_fields() {
+    {
+        c6::TurnSegment row{};
+        row.collection_index = 47;
+        if (row.GetTypeHash() != row.single_player || row.GetCollectionIndex() != 47)
+            throw std::runtime_error("c6::TurnSegment definition fields");
+    }
+    {
+        c6::policies::UnlockSpeed row{};
+        row.hash = 42; row.collection_index = 2; row.cost_multiplier = 135;
+        if (row.GetCollectionIndex() != 2 || row.GetTypeHash() != 42 || row.GetCostMultiplier() != 135 ||
+            &row.GetGameSpeedScalingCollection() != &row.scaling || &row.GetGameSpeedTurnCollection() != &row.turns)
+            throw std::runtime_error("c6::policies::UnlockSpeed definition fields");
+    }
+    {
+        c6::influence::Government row{};
+        if (row.GetTier()) throw std::runtime_error("absent government tier");
+        row.hash = 51; row.collection_index = 3; row.type = "GOVERNMENT_A"; row.tier = "TIER_1";
+        GameCore::Definition::Civic civic{};
+        row.prerequisite = &civic;
+        if (row.GetCollectionIndex() != 3 || row.GetTypeHash() != 51 || row.GetGovernmentTypeHash() != 51 ||
+            row.GetGovernmentType() != row.type || row.GetTypeName() != row.type || row.GetTier() != *row.tier ||
+            &row.GetGovernmentSlotsReference() != &row.slots || row.GetPolicyToUnlockReference() ||
+            row.GetPrereqCivicReference() != &civic)
+            throw std::runtime_error("c6::influence::Government definition fields");
+    }
+    {
+        c6::builder::Improvement row{};
+        row.improvement_type_hash = 7; row.disaster_resistant = true;
+        if (!row.IsDisasterResistant() || row.IsPreventsDrought()) throw std::runtime_error("independent flags");
+        row.disaster_resistant = false; row.prevents_drought = true;
+        if (row.IsDisasterResistant() || !row.IsPreventsDrought() ||
+            row.GetTypeHash() != 7 || row.GetImprovementTypeHash() != 7)
+            throw std::runtime_error("c6::builder::Improvement definition fields");
+    }
+    {
+        c6::builder::Route row{};
+        row.hash = 17; row.collection_index = 63; row.type = "ROUTE_A"; row.movement_cost = 0.625f;
+        Era era{};
+        row.prerequisite_era = &era;
+        if (row.GetCollectionIndex() != 63 || row.GetTypeHash() != 17 || row.GetRouteTypeHash() != 17 ||
+            row.GetTypeName() != row.type || row.GetMovementCost() != 0.625f || row.GetPrereqEraReference() != &era)
+            throw std::runtime_error("c6::builder::Route definition fields");
+    }
+    {
+        c6::builder::RouteXP2 row{};
+        row.hash = 64;
+        Technology tech{};
+        row.prerequisite_tech = &tech;
+        if (row.GetTypeHash() != 64 || row.GetPrereqTechReference() != &tech)
+            throw std::runtime_error("c6::builder::RouteXP2 definition fields");
+    }
+    {
+        c6::builder::RouteCost row{};
+        Resource resource{};
+        Route route{};
+        row.resource_reference = &resource; row.route_reference = &route;
+        if (row.GetResourceReference() != &resource || row.GetRouteReference() != &route)
+            throw std::runtime_error("c6::builder::RouteCost definition fields");
+    }
+    if (c6::builder::base::RemoveImprovement::GetOperationHash() != 0xb1a33524)
+        throw std::runtime_error("RemoveImprovement base operation hash");
+    if (c6::builder::base::BuildRoute::GetOperationHash() != 0x06e68aef)
+        throw std::runtime_error("BuildRoute base operation hash");
+}
+}
+
 int main() {
     using namespace GameCore::Definition;
-    check_find_index(&Improvement::m_ImprovementTypeHash, "0x28e13f0 0x29ec8c0");
-    check_find_index(&UnitAbility::m_UnitAbilityTypeHash, "0x2929e90 0x2921ad0");
+    catalog_fields();
+    check_find_index(&Route::hash, &Route::collection_index, "0x290b3f0 0x2907610");
+    check_indexed(&Building_XP2::building_type_hash, "0x20a11f0");
+    check_indexed(&Feature::hash, "0x1fe7fc0");
+    check_indexed(&GameSpeed::hash, "0x21e3c60");
+    check_indexed(&Government::hash, "0x203d810");
+    check_indexed(&Improvement_XP2::improvement_type_hash, "0x2a137e0");
+    check_indexed(&Resource_Consumption::type_hash, "0x20e0220");
+    check_indexed(&Route::hash, "0x242d5c0");
+    check_indexed(&Route_XP2::hash, "0x2bcea60");
+    check_indexed(&Terrain::hash, "0x20f36d0");
+    check_indexed(&TurnSegment::hash, "0x295d1c0");
+    check_references<Boost>("0x2279970 0x2288030 0x1fcca00");
+    check_references<Feature>("0x26d1540 0x2a3e270");
+    check_references<Government>("0x2279990");
+    check_references<Project>("0x227acf0");
+    check_references<Terrain>("0x2a3e0e0 0x2a3e2b0");
+    check_rows<DefinitionCollection, Boost>("0x22afbb0 0x2849970");
+    check_rows<DefinitionCollection, DiplomaticStateTransition>("0x206fff0 0x206ba90");
+    check_rows<DefinitionCollectionWithTypeIndex, BeliefClass>("0x22af0a0 0x2a17d40");
+    check_rows<DefinitionCollectionWithTypeIndex, Feature>("0x1fe25c0 0x1fe8030 0x1fe7fa0");
+    check_rows<DefinitionCollectionWithTypeIndex, GameSpeed>("0x2849bb0 0x22cddd0 0x295bd50");
+    check_rows<DefinitionCollectionWithTypeIndex, Government>("0x203ba60 0x2052710 0x203a8f0");
+    check_rows<DefinitionCollectionWithTypeIndex, Month>("0x22e8030 0x2965160");
+    check_rows<DefinitionCollectionWithTypeIndex, Route>("0x295bdb0 0x2300a80 0x295bda0");
+    check_rows<DefinitionCollectionWithTypeIndex, Season>("0x2303c60 0x2965170");
+    check_rows<DefinitionCollectionWithTypeIndex, Terrain>("0x2194cb0 0x2194f90 0x2194f80");
+    check_rows<DefinitionCollectionWithTypeIndex, TurnSegment>("0x295d1a0 0x230de60 0x295d190");
+    check_find_index(&Improvement::m_ImprovementTypeHash, &Improvement::m_CollectionIndex, "0x28e13f0 0x29ec8c0");
+    check_find_index(&UnitAbility::m_UnitAbilityTypeHash, &UnitAbility::m_CollectionIndex, "0x2929e90 0x2921ad0");
     check_indexed(&Agenda::m_AgendaTypeHash, "0x2104040");
     check_indexed(&AiOperationType::m_OperationTypeHash, "0x206dd60");
     check_indexed(&AiScoutUse::m_ScoutUseTypeHash, "0x21512f0");

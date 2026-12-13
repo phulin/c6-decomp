@@ -1,10 +1,12 @@
 #pragma once
 
-#if 0 // XP2 scaffold
+#include "c6/definition/definition_i_properties.hpp"
+
 // GameCore::Definition::Season
 namespace GameCore::Definition {
 class Season : public GameCore::Definition::IProperties {
 public:
+#if 0 // XP2 scaffold
     // XP2 declaration 0x226e1e0
     Season();
     // XP2 declaration 0x2280320
@@ -48,9 +50,9 @@ private:
     uint32 m_SeasonTypeHash;  // offset 0x18
     String::Basic m_Description;  // offset 0x20
     String::Basic m_SeasonType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::SeasonCollectionBuilder

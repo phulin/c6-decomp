@@ -341,14 +341,6 @@ GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrai
 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::const_iterator GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::end() const {
     throw "TODO: reconstruct 0x2d19c60";
 }
-// XP2 pending 0x2a3e0e0
-bool GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::Contains(const GameCore::Definition::Terrain * ref) const {
-    throw "TODO: reconstruct 0x2a3e0e0";
-}
-// XP2 pending 0x2a3e2b0
-uint32 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::GetCount() const {
-    throw "TODO: reconstruct 0x2a3e2b0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold

@@ -997,8 +997,6 @@ public:
     const GameCore::Definition::Resource_Consumption * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Resource_Consumption * AtRow(int32_t) const;
-    // XP2 declaration 0x20e0220  stock catalog-lookup
-    const GameCore::Definition::Resource_Consumption * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Resource_Consumption * Find(const char *) const;
     // No separate body
@@ -1055,22 +1053,10 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::const_iterator cend() const;
-    // XP2 declaration 0x295bdb0  stock catalog-lookup
-    const GameCore::Definition::Route * At(uint32_t index) const;
     // XP2 declaration 0x23209f0
     const GameCore::Definition::Route * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x242d5c0  stock catalog-lookup
-    const GameCore::Definition::Route * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Route * Find(const char *) const;
-    // XP2 declaration 0x290b3f0
-    int32_t FindIndex(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x2907610
-    int32_t FindIndex(const char * t) const;
-    // XP2 declaration 0x2300a80
-    uint32_t size() const;
-    // XP2 declaration 0x295bda0
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Route *, std::__1::allocator<GameCore::Definition::Route *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Route *, std::__1::allocator<GameCore::Definition::Route *> > m_DefinitionsByHash;  // offset 0x18
@@ -1121,8 +1107,6 @@ public:
     const GameCore::Definition::Route_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Route_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2bcea60  stock catalog-lookup
-    const GameCore::Definition::Route_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Route_XP2 * Find(const char *) const;
     // No separate body
@@ -1375,10 +1359,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2303c60  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2965170  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Season *, std::__1::allocator<GameCore::Definition::Season *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Season *, std::__1::allocator<GameCore::Definition::Season *> > m_DefinitionsByHash;  // offset 0x18
@@ -1847,22 +1827,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::const_iterator cend() const;
-    // XP2 declaration 0x2194cb0  stock catalog-lookup
-    const GameCore::Definition::Terrain * At(uint32_t index) const;
     // XP2 declaration 0x2282160
     const GameCore::Definition::Terrain * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x20f36d0  stock catalog-lookup
-    const GameCore::Definition::Terrain * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Terrain * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2194f90  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2194f80  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Terrain *, std::__1::allocator<GameCore::Definition::Terrain *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Terrain *, std::__1::allocator<GameCore::Definition::Terrain *> > m_DefinitionsByHash;  // offset 0x18
@@ -2085,22 +2057,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::const_iterator cend() const;
-    // XP2 declaration 0x295d1a0
-    const GameCore::Definition::TurnSegment * At(uint32_t index) const;
     // XP2 declaration 0x23237b0
     const GameCore::Definition::TurnSegment * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x295d1c0  stock catalog-lookup
-    const GameCore::Definition::TurnSegment * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::TurnSegment * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x230de60  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295d190  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::TurnSegment *, std::__1::allocator<GameCore::Definition::TurnSegment *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::TurnSegment *, std::__1::allocator<GameCore::Definition::TurnSegment *> > m_DefinitionsByHash;  // offset 0x18

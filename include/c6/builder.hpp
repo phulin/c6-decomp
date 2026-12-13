@@ -62,6 +62,18 @@ struct Improvement {
     bool removable = false, allow_impassable_movement = false;
     ImprovementHousingRule housing{};
     Id defense_modifier = 0, air_slots = 0;
+    Hash improvement_type_hash = 0;
+    bool disaster_resistant = false, prevents_drought = false;
+
+    // Linux XP2 RVA 0x22e1140
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return improvement_type_hash; }
+    // Linux XP2 RVA 0x2a13850
+    [[nodiscard]] bool IsDisasterResistant() const { return disaster_resistant; }
+    // Linux XP2 RVA 0x288c650
+    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const { return improvement_type_hash; }
+    // Linux XP2 RVA 0x288c640
+    [[nodiscard]] bool IsPreventsDrought() const { return prevents_drought; }
+
     [[nodiscard]] bool IsRemovable() const;
     [[nodiscard]] bool IsBuildOnAdjacentPlot() const;
     [[nodiscard]] bool IsAllowImpassableMovement() const;
@@ -94,26 +106,18 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e0c10
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22e1140  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231cbe0
     const char * GetTypeName() const;
     // XP2 declaration 0x223d5f0
     void SetIsAllowImpassableMovement(bool allowImpassableMovement);
     // XP2 declaration 0x223d600
     void SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot);
-    // XP2 declaration 0x2a13850  stock definition
-    bool IsDisasterResistant() const;
     // XP2 declaration 0x223d610
     void SetIsDisasterResistant(bool disasterResistant);
     // No separate body
     const char * GetImprovementType() const;
-    // XP2 declaration 0x288c650  stock definition
-    uint32 GetImprovementTypeHash() const;
     // XP2 declaration 0x2200f00
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x288c640  stock definition
-    bool IsPreventsDrought() const;
     // XP2 declaration 0x223d620
     void SetIsPreventsDrought(bool preventsDrought);
     // XP2 declaration 0x231cbb0

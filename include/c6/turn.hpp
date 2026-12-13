@@ -866,6 +866,13 @@ struct TurnSegment {
     std::int32_t base = 30, per_city = 10, per_unit = 5;
     std::optional<std::string> name{};
     [[nodiscard]] const char* GetName() const;
+    std::uint32_t collection_index = 0;
+
+    // Linux XP2 RVA 0x295d230
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
+    // Linux XP2 RVA 0x230e380
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
+
     [[nodiscard]] std::uint32_t GetTurnSegmentTypeHash() const;
     [[nodiscard]] std::int32_t GetTimeLimit_Base() const;
     [[nodiscard]] std::int32_t GetTimeLimit_PerCity() const;
@@ -895,12 +902,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22731b0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295d230  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x230de50
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x230e380  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ebb0
     const char * GetTypeName() const;
     // XP2 declaration 0x22731c0

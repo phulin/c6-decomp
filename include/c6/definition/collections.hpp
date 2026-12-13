@@ -7,7 +7,22 @@
 
 namespace c6::initialization { std::uint32_t MakeHash(const char*); }
 
+namespace c6::research { struct Boost; }
+namespace c6::policies { struct UnlockSpeed; }
+namespace c6 { struct TurnSegment; }
+namespace c6 { struct GrowthBuilding; }
+namespace c6::builder { struct RouteXP2; }
+namespace c6 { struct ResourceConsumption; }
+namespace c6::builder { struct Improvement; }
+
 namespace GameCore::Definition {
+using Boost = c6::research::Boost;
+using GameSpeed = c6::policies::UnlockSpeed;
+using TurnSegment = c6::TurnSegment;
+using Building_XP2 = c6::GrowthBuilding;
+using Route_XP2 = c6::builder::RouteXP2;
+using Resource_Consumption = c6::ResourceConsumption;
+using Improvement_XP2 = c6::builder::Improvement;
 
 template<class T>
 struct DefinitionCollection {

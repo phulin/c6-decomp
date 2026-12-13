@@ -1001,17 +1001,9 @@ int32 c6::policies::UnlockSpeed::GetDatabaseRowId() const {
 void c6::policies::UnlockSpeed::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2235130";
 }
-// XP2 pending 0x295bd60
-uint32 c6::policies::UnlockSpeed::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295bd60";
-}
 // XP2 pending 0x22cddc0
 void c6::policies::UnlockSpeed::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22cddc0";
-}
-// XP2 pending 0x21e4d50
-uint32 c6::policies::UnlockSpeed::GetTypeHash() const {
-    throw "TODO: reconstruct 0x21e4d50";
 }
 // XP2 pending 0x231c110
 const char * c6::policies::UnlockSpeed::GetTypeName() const {
@@ -1028,10 +1020,6 @@ void c6::policies::UnlockSpeed::SetCivicUnlockMinCost(int32 civicUnlockMinCost) 
 // XP2 pending 0x2235160
 void c6::policies::UnlockSpeed::SetCivicUnlockPerTurnDrop(int32 civicUnlockPerTurnDrop) {
     throw "TODO: reconstruct 0x2235160";
-}
-// XP2 pending 0x2973f00
-int32 c6::policies::UnlockSpeed::GetCostMultiplier() const {
-    throw "TODO: reconstruct 0x2973f00";
 }
 // XP2 pending 0x2235170
 void c6::policies::UnlockSpeed::SetCostMultiplier(int32 costMultiplier) {
@@ -1057,17 +1045,9 @@ const char * c6::policies::UnlockSpeed::GetName() const {
 void c6::policies::UnlockSpeed::SetName(const char * name) {
     throw "TODO: reconstruct 0x21f9af0";
 }
-// XP2 pending 0x2be5990
-const GameCore::Definition::GameSpeed_ScalingReferenceCollection & c6::policies::UnlockSpeed::GetGameSpeedScalingCollection() const {
-    throw "TODO: reconstruct 0x2be5990";
-}
 // XP2 pending 0x2293d60
 void c6::policies::UnlockSpeed::SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection) {
     throw "TODO: reconstruct 0x2293d60";
-}
-// XP2 pending 0x2667970
-const GameCore::Definition::GameSpeed_TurnReferenceCollection & c6::policies::UnlockSpeed::GetGameSpeedTurnCollection() const {
-    throw "TODO: reconstruct 0x2667970";
 }
 // XP2 pending 0x22940e0
 void c6::policies::UnlockSpeed::SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection) {
