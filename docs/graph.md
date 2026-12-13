@@ -1,5 +1,31 @@
 # Linux XP2 call graph and simulation coverage
 
+## Current implementation estimate
+
+At `6b84d331` there are 16,511 implemented and 42 partial addresses across
+the project. The stock walk reaches 38,450 addresses, including 12,112
+with records. The role screen selects 728 runtime and 2,196 catalog gaps.
+Of these 2,924 addresses, 281 belong to closures or helpers reconstructed
+with their enclosing functions. Their 121 enclosing functions consist of
+89 already in the pending set and 32 already implemented. Review those
+32 for callback behavior. Folding a closure does not prove its behavior.
+
+That leaves **2,643 distinct pending functions** in the stock estimate.
+Taking the union with both sensitivity scenarios gives **3,321**. For
+these counts, select `RUNTIME | CATALOG` rows from `coverage.tsv` where
+`walk` is set, optionally also including `record_roots` or `extra_slots`.
+Replace addresses tagged `lambda` in [the additional address table](scaffold_outside.tsv)
+with their parent RVA, deduplicate, and remove documented addresses.
+
+These are planning estimates for external player choices and supplied
+catalog inputs. The walk filters 33,439 entries and leaves 106,553
+unvisited. Neither group is proof of irrelevance. Library templates
+can share an implementation, while a single indirect call can hide
+gameplay behavior. The number of indexed addresses is not a measure
+of gameplay fidelity.
+
+## Original graph analysis
+
 At the `db5fd18` function index, budget **about 3,000 unindexed native
 addresses** for stock simulation with external player choices and supplied
 catalog inputs. The role screen finds **742 runtime and 2,294 data** candidates.
