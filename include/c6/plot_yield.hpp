@@ -8,6 +8,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -282,6 +283,22 @@ struct CityState {
     std::vector<TerrainModifier> terrain_modifiers{};
     std::vector<TerrainClassModifier> class_modifiers{};
     std::vector<DynamicAdjacencyBonus> dynamic_adjacency{};
+    Index per_flood_fallback = 0;
+    struct ValidTerrain { Index terrain, improvement; };
+    std::vector<ValidTerrain> valid_terrains{};
+    std::vector<Index> allowed_improvements{};
+
+    void ChangeYieldPerFlood(Index yield, Index amount);
+    void AddCityTerrainModifier(Index terrain, Index improvement, Index yield, Index amount);
+    void RemoveCityTerrainModifier(Index terrain, Index improvement, Index yield, Index amount);
+    void AddYieldPerTerrainClassCitiesImprovement(Index yield, Index improvement, Index amount);
+    void RemoveYieldPerTerrainClassCitiesImprovement(Index yield, Index improvement, Index amount);
+    void AddCityValidTerrainImprovement(Index improvement, Index terrain);
+    void RemoveCityValidTerrainImprovement(Index improvement, Index terrain);
+    [[nodiscard]] bool HasCityValidTerrainImprovement(Index improvement, Index terrain) const;
+    void AddCityAllowedImprovement(Index improvement);
+    void RemoveCityAllowedImprovement(Index improvement);
+    [[nodiscard]] bool GetCityAllowedImprovement(Index improvement) const;
 
     void AddDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
         Index minimum_appeal, bool adjacent_district, Index yield, Index tiles_required, Index amount);
@@ -336,6 +353,8 @@ struct Player {
 
     [[nodiscard]] Index GetRevealedResourceType(Index plot) const;
     [[nodiscard]] bool GetTerrainWorkImpassable(Index terrain) const;
+    void ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
+        Index yield, Index person_class, Index resource, Index amount);
     [[nodiscard]] Index GetYieldChangePerEarnedGreatPersonClassOnResource(
         Index yield, Index person_class, Index resource) const;
 };
@@ -353,6 +372,43 @@ struct Players {
 };
 
 struct Rules;
+struct Plot;
+
+inline constexpr Hash root_properties = 0x7be9ccd7, improvement_properties = 0xd9a34c75,
+    yield_changes = 0x877b95f0, directions = 0xf9fa9bc3;
+
+struct Property;
+using PropertyMap = std::map<Hash, Property>;
+
+// Payload is either scalar bits or a reference to a keyed container.
+struct Property {
+    std::uint16_t type = 0;
+    std::uint64_t bits = 0;
+    Hash flags = 0;
+    std::shared_ptr<PropertyMap> entries{};
+
+    [[nodiscard]] Index AsInt() const;
+    [[nodiscard]] Hash AsUnsigned() const;
+    [[nodiscard]] const PropertyMap* AsMap() const;
+    void Set(Index value);
+    void Clear();
+};
+
+struct ImprovementInstance {
+    explicit ImprovementInstance(const Plot* owner);
+    const Plot* plot;
+    [[nodiscard]] bool IsValid() const;
+    [[nodiscard]] Index GetType() const;
+    [[nodiscard]] bool IsPillaged() const;
+    [[nodiscard]] const PropertyMap& GetProperties() const;
+    [[nodiscard]] Hash GetDirections() const;
+    [[nodiscard]] bool HasDirection(Index direction) const;
+    [[nodiscard]] PropertyMap* EditProperties();
+
+private:
+    friend struct Plot;
+    Plot* editable = nullptr;
+};
 
 struct Plot {
     std::int8_t owner = -1;
@@ -363,9 +419,16 @@ struct Plot {
     bool impassable = false, pillaged = false, river = false;
     const River* floodplain_river = nullptr;
     const PlotYieldData* effects = nullptr;
-    // Resolved integer members of improvement property 0x877b95f0.
-    std::map<Hash, Index> improvement_yields{};
+    std::shared_ptr<PropertyMap> properties{};
     Index continent = -1;
+
+    [[nodiscard]] static bool IsFinalKindOf(Hash type);
+    [[nodiscard]] const PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] const PropertyMap& GetDynamicProperties(Hash key) const;
+    [[nodiscard]] ImprovementInstance GetImprovement() const;
+    [[nodiscard]] ImprovementInstance EditImprovement();
+    [[nodiscard]] PropertyMap& EditDynamicProperties();
+    [[nodiscard]] PropertyMap* EditDynamicProperties(Hash key);
 
     [[nodiscard]] Index GetCachedAppeal() const;
     void SetAppeal(Index value);
@@ -381,6 +444,20 @@ struct Plot {
     [[nodiscard]] bool IsCity(const Definitions& defs) const;
     [[nodiscard]] bool IsWater(const Definitions& defs) const;
     [[nodiscard]] bool IsNaturalWonder(const Definitions& defs) const;
+};
+
+struct CachedPlot {
+    Map::Plot plot;
+    [[nodiscard]] static bool IsFinalKindOf(Hash type);
+};
+
+// Preserve the input plot identity for live queries and the native kind
+// check for views whose location must be resolved against the current map.
+struct PlotInput {
+    const Map::Plot& plot;
+    bool (*is_final_kind_of)(Hash);
+    PlotInput(const Map::Plot& live) : plot(live), is_final_kind_of(Plot::IsFinalKindOf) {}
+    PlotInput(const CachedPlot& cache) : plot(cache.plot), is_final_kind_of(CachedPlot::IsFinalKindOf) {}
 };
 
 struct MapChange {
@@ -419,7 +496,7 @@ struct Rules {
     Index local_observer = -1;
     std::function<Index(const Map::Plot&)> unowned_appeal{};
 
-    [[nodiscard]] Index GetYield(const Map::Plot& plot, Index yield, Index player,
+    [[nodiscard]] Index GetYield(PlotInput input, Index yield, Index player,
         bool natural_only = false) const;
     [[nodiscard]] Index GetPlotYield(const Map::Plot& plot, Index yield, Index player,
         bool natural_only) const;

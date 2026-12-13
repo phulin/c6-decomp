@@ -1,6 +1,6 @@
 # Linux XP2 plot yields
 
-[The function records](functions/plot_yield.tsv) cover 44 implemented addresses and one partial entry. The main query, [Rules::GetYield](../src/plot_yield.cpp), reconstructs the numerical path of `0x2bf5ad0` for concrete map plots. The [header](../include/c6/plot_yield.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
+[The function records](functions/plot_yield.tsv) cover 66 implemented addresses. The main query, [Rules::GetYield](../src/plot_yield.cpp), reconstructs `0x2bf5ad0` for live and cached plots. The [header](../include/c6/plot_yield.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
 
 ## Callers and inputs
 
@@ -9,6 +9,20 @@
 All definition arrays, reference rows, duplicates and class lists must use initialized collection order. Supply the actual six global indices in `YieldTypes`. Only six hashes go through `NameToYieldType`, while resolved yield references use their collection index. Direct-index lookups and small-index-or-hash lookups are distinct. The latter take the most recently registered duplicate hash. The city minima of two food and one production, and the drought loss of one, are defaults from the Granary rules snapshot.
 
 Players have a 65-entry slot mapping and separate player pointers. Supply the actual acquired technology and civic state, global nodes, terrain permission counts, acyclic suzerain links, resource unlock masks and visibility layers. The plot owner is a signed byte. Terrain, feature, resource, improvement, wonder and cached appeal are signed shorts. The district pointer represents a resolved instance. Owning cities resolve by owner and city ID. City centers and district lists must include the full population of the queried registry. Building records, player components, district instances, river history, great people timeline, plot effects and worker coordinates are borrowed and must remain alive during use. Empty collections denote known empty inputs.
+
+## Plot selection and improvement properties
+
+The first virtual call at `0x2bf5b00` tests the final kind against zero. A live plot passes this test. A `CachedPlot` has final kind `0x49ec56a8` and takes the lookup at `0x2bf5b29`. This resolves the input location on the current map before the owner, terrain, index or city attributes are read. An unmappable cached location violates the native input contract and raises an exception here.
+
+Each plot can hold a typed property map. Reads of absent properties return the empty map without creating storage. The root selector `0x7be9ccd7` bypasses the keyed lookup on the const path. The improvement instance borrows its plot. Its validity check tests that pointer even if the improvement type is absent. Only `EditImprovement` returns an editable handle. Keep the owning plot stationary for the lifetime of a handle.
+
+The query reads the following keys in order.
+
+1. The improvement key `0xd9a34c75` accepts a map or keyed vector map (tags 10 and 22).
+2. Its `0x877b95f0` entry requires a typed map (tag 10) with a nonnull payload.
+3. The last key is the requested definition's hash. The integer conversion reads the low 32 bits for tags 1, 2, 3, 5, 20 and 21. Array flag `0x20000000` and all other tags return zero.
+
+The [plot effects](plot_effects.md) write these same maps. They also populate the city and player modifier lists consulted below.
 
 ## Branches and arithmetic
 
@@ -23,6 +37,8 @@ Players have a 65-entry slot mapping and separate player pointers. Supply the ac
 
 The source was checked against local disassembly of Linux `libGameCore_XP2.so`, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. Relevant research in the supplied c6-re workspace includes `docs/linux-plot-yield.md`, `docs/linux-improvement-yield.md`, `docs/linux-yield-prerequisites.md` and `docs/linux-granary-growth.md`. Additional instruction checks covered the adjacency loop at `0x2a3f150`, validity at `0x2a3ff50`, visibility at `0x2b6c6c0`, district replacements at `0x26ad560`, drought protection at `0x288b060` and the supporting queries in the records.
 
-Bind [appeal](appeal.md) for live unowned calculations or supply the unowned callback. The outer entry is partial. Hypothetical plot dispatch and typed property conversions remain external. The caller supplies the already converted integer map under improvement property `0x877b95f0`, initialized feature lists, current effects, resolved floodplain rivers and current drought plot lists. Only the adjacency overload accepts hypothetical district changes. No save importer, effects engine, visibility update, climate evolution or AI strategy calculation is included. The plot path has no random draws. External handlers are responsible for their own state changes.
+The property path follows `docs/linux-reporting-yield-query-closure.md` and the pinned XP2 instructions at `0x2bf6196` through `0x2bf621a`. For imported operations I checked the supplied Civ6 host (SHA-256 `106d4986567cf60aad787dfac990d089e41775e04b5f40e073f59a3a8ffe74f4`). Its const lookups at `0x395f3b0` and `0x395f480` do not insert. The keyed conversions at `0x39673c0` and `0x39673f0` differ from the XP2 map conversion at `0x28e3e40`. The implementation accepts resolved, unique keys for standard containers. It does not decode saves or emulate foreign property implementations, native storage allocation or archive dirty flags.
+
+Bind [appeal](appeal.md) for live unowned calculations or supply the unowned callback. The caller supplies initialized feature lists, current effects, resolved floodplain rivers and current drought plot lists. Only the adjacency overload accepts hypothetical district changes. Effect dispatch, visibility updates and climate evolution are separate. The plot path has no random draws. External handlers are responsible for their own state changes.
 
 [Direct C++ tests](../tests/plot_yield.cpp) exercise all recorded entries. `CheckGranary` uses synthetic terrain, worker coordinates and a supplied building completion transition. It reproduces the archived aggregate sequence in `artifacts/linux-granary-growth/native-1/action/granary-turn-*.json` with initial yield 1,024 Q8, food storage 3,839 → 767 → 1,535 Q8, post-growth yield 1,792 Q8 and housing 6 → 8. The test does not establish native tile-level equivalence. No original engine was executed for this batch.

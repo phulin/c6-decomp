@@ -9,6 +9,21 @@
 namespace c6::plot_yield {
 namespace {
 
+const PropertyMap empty_properties{};
+
+const Property* find_property(const PropertyMap& map, Hash key) {
+    const auto found = map.find(key);
+    return found == map.end() ? nullptr : &found->second;
+}
+
+bool integral_scalar(const Property& value) {
+    if (value.flags & 0x20000000u) return false;
+    switch (value.type) {
+        case 1: case 5: case 3: case 2: case 21: case 20: return true;
+        default: return false;
+    }
+}
+
 Index add(Index a, Index b) {
     return static_cast<Index>(static_cast<std::uint32_t>(a) + b);
 }
@@ -203,6 +218,131 @@ Index Rules::GetVisibleResource(Index player, Index resource) const {
     return player == -1 || player == 1000 ? resource : GetVisibleResource(player_at(player), resource);
 }
 
+// Linux XP2 RVA 0x206f0d0
+Index Property::AsInt() const {
+    return integral_scalar(*this) ? static_cast<Index>(bits) : 0;
+}
+
+// Linux XP2 RVA 0x206f270
+Hash Property::AsUnsigned() const {
+    return integral_scalar(*this) ? static_cast<Hash>(bits) : 0;
+}
+
+// Linux XP2 RVA 0x28e3e40
+const PropertyMap* Property::AsMap() const {
+    return type == 10 ? entries.get() : nullptr;
+}
+
+// Linux XP2 RVA 0x206fd60
+void Property::Set(Index value) {
+    type = 2;
+    bits = (bits & 0xffffffff00000000ULL) | static_cast<Hash>(value);
+    flags = 0;
+    entries.reset();
+}
+
+// Linux XP2 RVA 0x24295b0
+void Property::Clear() {
+    *this = {};
+}
+
+// Linux XP2 RVA 0x2bc8d80
+bool Plot::IsFinalKindOf(Hash type) {
+    return type == 0;
+}
+
+// Linux XP2 RVA 0x27f7e80
+bool CachedPlot::IsFinalKindOf(Hash type) {
+    return type == 0x49ec56a8;
+}
+
+// Linux XP2 RVA 0x2bca7f0
+const PropertyMap& Plot::GetDynamicProperties() const {
+    return properties ? *properties : empty_properties;
+}
+
+// Linux XP2 RVA 0x2bca810
+const PropertyMap& Plot::GetDynamicProperties(Hash key) const {
+    const auto& root = GetDynamicProperties();
+    if (key == root_properties) return root;
+    // The host keyed-container conversion (Civ6 0x39673c0) also accepts tag 22.
+    const auto* value = find_property(root, key);
+    if (value && (value->type == 10 || value->type == 22) && value->entries) {
+        return *value->entries;
+    }
+    return empty_properties;
+}
+
+// Linux XP2 RVA 0x2bca6d0
+ImprovementInstance Plot::GetImprovement() const {
+    return ImprovementInstance(this);
+}
+
+// Linux XP2 RVA 0x2bcaa30
+ImprovementInstance Plot::EditImprovement() {
+    ImprovementInstance result(this);
+    result.editable = this;
+    return result;
+}
+
+// Linux XP2 RVA 0x2bca850
+PropertyMap& Plot::EditDynamicProperties() {
+    if (!properties) properties = std::make_shared<PropertyMap>();
+    return *properties;
+}
+
+// Linux XP2 RVA 0x2bca8d0
+PropertyMap* Plot::EditDynamicProperties(Hash key) {
+    auto [it, inserted] = EditDynamicProperties().try_emplace(key);
+    auto& value = it->second;
+    if (inserted) {
+        value.type = 10;
+        value.entries = std::make_shared<PropertyMap>();
+    }
+    return value.type == 10 || value.type == 22 ? value.entries.get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2bcae70
+ImprovementInstance::ImprovementInstance(const Plot* owner) : plot(owner) {}
+
+// Linux XP2 RVA 0x2421440
+bool ImprovementInstance::IsValid() const {
+    return plot != nullptr;
+}
+
+// Linux XP2 RVA 0x2a3e750
+Index ImprovementInstance::GetType() const {
+    return required(plot).GetImprovementType();
+}
+
+// Linux XP2 RVA 0x2a3e790
+bool ImprovementInstance::IsPillaged() const {
+    return required(plot).IsImprovementPillaged();
+}
+
+// Linux XP2 RVA 0x2a3e7d0
+const PropertyMap& ImprovementInstance::GetProperties() const {
+    return required(plot).GetDynamicProperties(improvement_properties);
+}
+
+// Linux XP2 RVA 0x2a3e8c0
+PropertyMap* ImprovementInstance::EditProperties() {
+    if (!editable) throw std::invalid_argument("improvement is read-only");
+    return editable->EditDynamicProperties(improvement_properties);
+}
+
+// Linux XP2 RVA 0x2a3e7f0
+Hash ImprovementInstance::GetDirections() const {
+    const auto* value = find_property(GetProperties(), directions);
+    return value ? value->AsUnsigned() : 0;
+}
+
+// Linux XP2 RVA 0x2a3e7a0
+bool ImprovementInstance::HasDirection(Index direction) const {
+    const auto* value = find_property(GetProperties(), directions);
+    return value && (value->AsUnsigned() & (1u << (direction & 31)));
+}
+
 // Linux XP2 RVA 0x2bc81b0
 Index Plot::GetDistrictType() const {
     return district ? district->type : -1;
@@ -366,7 +506,7 @@ Index Rules::GetBuildingsAtLocation(const CityBuildings& buildings,
 
 // Linux XP2 RVA 0x2bf6b70
 Index CityState::GetYieldPerFlood(Index yield) const {
-    return lookup(per_flood, yield);
+    return in_range(per_flood, yield) ? per_flood[yield] : per_flood_fallback;
 }
 
 // Linux XP2 RVA 0x2898170
@@ -673,9 +813,10 @@ Index Rules::GetYieldFrom(Index improvement, Index yield, const Map::Plot* plot,
     return owner == -1 ? 0 : GetPlayerYieldFrom(owner, improvement, yield, plot, contributions);
 }
 
-// Concrete map plots. Hypothetical plot dispatch and property conversions are external.
 // Linux XP2 RVA 0x2bf5ad0
-Index Rules::GetYield(const Map::Plot& plot, Index yield, Index player, bool natural_only) const {
+Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_only) const {
+    const auto& plot = input.is_final_kind_of(0) ? input.plot
+        : required(map.GetPlot(input.plot.GetLocation()));
     const auto& data = plots.at(plot.index);
     if (data.owner != -1) {
         player = data.owner;
@@ -764,10 +905,13 @@ Index Rules::GetYield(const Map::Plot& plot, Index yield, Index player, bool nat
                 const auto value = multiply(GetAppeal(plot), type.appeal_percent) / 100;
                 total = add(total, q8(value) >> 8);
             }
-            if (in_range(defs.yields, yield)) {
-                const auto property = data.improvement_yields.find(defs.yields[yield].hash);
-                if (property != data.improvement_yields.end()) {
-                    total = add(total, property->second);
+            const auto instance = data.GetImprovement();
+            if (instance.IsValid() && in_range(defs.yields, yield)) {
+                const auto* changes = find_property(instance.GetProperties(), yield_changes);
+                if (const auto* values = changes ? changes->AsMap() : nullptr) {
+                    if (const auto* property = find_property(*values, defs.yields[yield].hash)) {
+                        total = add(total, property->AsInt());
+                    }
                 }
             }
         }

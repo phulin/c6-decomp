@@ -83,6 +83,99 @@ void CheckNamesAndPlayers() {
         && f.owner.GetRevealedResourceType(-1) == 0, "short resource layer");
 }
 
+void CheckCachedPlot() {
+    Fixture f;
+    Check(Plot::IsFinalKindOf(0) && !Plot::IsFinalKindOf(0x49ec56a8)
+        && !CachedPlot::IsFinalKindOf(0) && CachedPlot::IsFinalKindOf(0x49ec56a8),
+        "live and cached final kinds");
+    // A cached plot's index has no bearing on the live map. Resolve its location
+    // through the horizontal seam, including for the owner and the appeal callback.
+    CachedPlot cached{{f.index(0), {5, 2}}};
+    f.neighbor(0).wonder = 0;
+    f.plot.improvement = 0;
+    f.defs.improvements[0].appeal_yield = food;
+    f.defs.improvements[0].appeal_percent = 100;
+    f.plot.appeal = 3;
+    f.rules.features.changes[f.center.index] = {7};
+    Check(f.rules.GetYield(cached, 0, 63) == 10 && f.rules.GetYield(cached, 0, -1, true) == 7,
+        "cached query resolves owner and feature storage at live coordinates");
+    f.plot.owner = -1;
+    f.rules.unowned_appeal = [&](const c6::Map::Plot& plot) {
+        Check(&plot == &f.center, "canonical map plot passed to appeal");
+        return 4;
+    };
+    Check(f.rules.GetYield(cached, 0, -1) == 11, "cached plot uses live map after owner change");
+    cached.plot.location = {0, -1};
+    bool rejected = false;
+    try {
+        (void)f.rules.GetYield(cached, 0, -1);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    Check(rejected, "missing live plot is an invalid query input");
+}
+
+void CheckProperties() {
+    Fixture f;
+    for (std::uint16_t tag = 0; tag <= 23; ++tag) {
+        Property value{tag, 0x12345678fffffffeULL};
+        const bool accepted = tag == 1 || tag == 2 || tag == 3 || tag == 5 || tag == 20 || tag == 21;
+        Check(value.AsInt() == (accepted ? -2 : 0)
+            && value.AsUnsigned() == (accepted ? 0xfffffffeu : 0u), "scalar conversion uses low word");
+        value.flags = 0x20000000;
+        Check(value.AsInt() == 0 && value.AsUnsigned() == 0, "array conversions return zero");
+    }
+    auto& plot = f.plot;
+    const auto instance = plot.GetImprovement();
+    Check(!ImprovementInstance(nullptr).IsValid() && instance.IsValid() && instance.plot == &plot
+        && instance.GetType() == -1, "improvement validity only needs an owner plot");
+    plot.improvement = 1;
+    Check(instance.GetType() == 1 && !instance.IsPillaged() && !instance.HasDirection(0)
+        && instance.GetDirections() == 0, "improvement reads current plot");
+    Check(plot.GetDynamicProperties().empty() && plot.GetDynamicProperties(99).empty()
+        && instance.GetProperties().empty() && !plot.properties, "empty lookup has no allocation");
+    auto root = std::make_shared<PropertyMap>();
+    plot.properties = root;
+    auto improvement = std::make_shared<PropertyMap>();
+    auto values = std::make_shared<PropertyMap>();
+    const auto result = [&] { return f.rules.GetYield(f.center, 2, -1); };
+    Check(&plot.GetDynamicProperties(root_properties) == root.get()
+        && result() == 0 && root->empty(), "root key and missing improvement");
+    auto& outer = (*root)[improvement_properties];
+    outer = {.type = 5, .entries = improvement};
+    Check(instance.GetProperties().empty() && &instance.GetProperties() != improvement.get(),
+        "noncontainer improvement tag");
+    outer.type = 10;
+    Check(&instance.GetProperties() == improvement.get() && result() == 0 && improvement->empty(),
+        "empty improvement stays empty");
+    (*improvement)[directions] = {3, 0x80000004u};
+    Check(instance.GetDirections() == 0x80000004u && instance.HasDirection(2)
+        && !instance.HasDirection(3) && instance.HasDirection(-1) && instance.HasDirection(34),
+        "direction bit test masks the shift count");
+    auto& changes = (*improvement)[yield_changes];
+    changes.type = 10;
+    Check(!changes.AsMap() && result() == 0, "null map payload");
+    changes.entries = values;
+    Check(changes.AsMap() == values.get() && result() == 0 && values->empty(),
+        "missing yield lookup does not insert");
+    (*values)[2] = {2, 99};
+    (*values)[gold] = {21, 0x100000003ULL};
+    Check(result() == 3 && f.rules.GetYield(f.center, 2, -1, true) == 0,
+        "lookup by hash independent of declared rows and skipped for natural queries");
+    outer.type = 22;
+    Check(result() == 3, "alternate outer keyed container");
+    changes.type = 22;
+    Check(!changes.AsMap() && result() == 0, "inner container must be a map");
+    changes.type = 10;
+    (*values)[gold].flags = 0x20000000;
+    Check(result() == 0, "array yield entry");
+    (*values)[gold] = {2, 0xffffffffu};
+    f.rules.features.changes[f.center.index] = {0, 0, low};
+    Check(result() == limit, "signed property addition wraps");
+    plot.pillaged = true;
+    Check(instance.IsPillaged() && result() == low, "pillage suppresses property lookup");
+}
+
 void CheckVisibility() {
     Fixture f;
     auto& r = f.rules;
@@ -359,7 +452,13 @@ void CheckBonuses() {
           "fallback never substituted for improvement owner");
     type.appeal_yield = culture;
     type.appeal_percent = 75;
-    f.plot.improvement_yields[culture] = 2;
+    auto values = std::make_shared<PropertyMap>();
+    (*values)[culture] = {2, 2};
+    auto improvement = std::make_shared<PropertyMap>();
+    (*improvement)[yield_changes] = {.type = 10, .entries = values};
+    auto root = std::make_shared<PropertyMap>();
+    (*root)[improvement_properties] = {.type = 10, .entries = improvement};
+    f.plot.properties = root;
     bool missing_appeal = false;
     try {
         (void)r.GetYield(f.center, 4, 0);
@@ -556,6 +655,8 @@ void CheckGranary() {
 int main() {
     try {
         CheckNamesAndPlayers();
+        CheckCachedPlot();
+        CheckProperties();
         CheckVisibility();
         CheckBase();
         CheckDistricts();
