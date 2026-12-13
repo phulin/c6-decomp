@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 
 namespace {
 
@@ -32,7 +33,8 @@ Step PlainStep() {
 
 PathSearch PlainSearch() {
     PathSearch search{{44, 26, true, false}, {0, 3}, {43, 3}, 0, 5, 2, -1,
-                      true, false, false, true, false, 1, 512, 2, 4, 4, {}};
+                      true, false, false, true, false, 1, 512, 4, {}};
+    search.base_moves = {4, 0, 2, 0, 0};
     auto& q = search.queries;
     q.visible = q.revealed = [](auto) { return true; };
     q.water = q.mountain = q.impassable = [](auto) { return false; };
@@ -310,7 +312,7 @@ void CheckSlowingQueries() {
           "renewal reads cached domain, layer, religion and immunity");
     PathNode parent{1, 2, nullptr, 0, 1}, child{0, 2};
     parent.cache.revealed = true;
-    s.land_base = 3;
+    s.base_moves[2] = 3;
     s.CalculateMovementPoints(&parent, child);
     Check(s.last.turn == 2 && s.last.cost_q8 == 768 && !s.last.remaining_q8,
           "renewed preview consumes the cached ZOC minimum despite live immunity");
@@ -848,7 +850,7 @@ void CheckPathPreview() {
     from.remaining_q8 = 0;
     from.turn = Limits::max();
     s.queries.renewal_zoc = [](auto, auto) { return false; };
-    s.naval_base = -2;
+    s.base_moves[0] = -2;
     from.exit_q8 = -1;
     s.CalculateMovementPoints(&from, to);
     Check(s.last == PathPreview{&from, &to, 256, 0, 0, Limits::min()},
@@ -1046,6 +1048,405 @@ struct RouteSearch {
     }
 };
 
+void CheckScratchAccessors() {
+    RouteSearch route;
+    auto& f = route.finder;
+    auto& s = f.GetScratchBuffer();
+    Check(&s == &f.path && !f.GetScratchPointer1(), "finder owns one stable formation cache");
+    f.SetScratchPointer1(&route);
+    f.SetScratchPointer2(&s);
+    s.destination = {3, 2};
+    s.origin = {0, 1};
+    s.flags = 0x80000102;
+    f.SetWrap(false, true);
+    Check(f.GetScratchPointer1() == &route && f.GetInfo() == 0x80000102 &&
+          f.GetStartX() == 0 && f.GetStartY() == 1 && f.GetDestX() == 3 && f.GetDestY() == 2 &&
+          !f.IsWrapX() && f.IsWrapY(), "independent scratch, coordinates, unsigned flags and wrap");
+    f.SetAbort(true);
+    Check(s.abort, "set abort");
+    f.SetAbort(false);
+    Check(!s.abort, "clear abort");
+    route.input.tribe = 17;
+    route.formation.remaining_q8 = 255;
+    s.PathInitialize(route.input);
+    Check(s.GetBarbarianTribeIndex() == 17 && s.GetStartingMovementRemaining() == 255 &&
+          s.GetMaxMoves() == 0 && s.GetFinalDestination() == s.destination && !s.GetPlayerVisibility(),
+          "formation cache holds start balance and resolved destination");
+    s.base_moves = {-13, 255, -7, 20, INT32_MAX};
+    for (int i = 0; i < 5; ++i) Check(s.GetBaseMoves(i) == s.base_moves[i], "five domain moves");
+    Check(s.IncludesLandUnit() && !s.IncludesNavalUnit() && !s.IncludesAirUnit() &&
+          !s.IncludesHoverUnit() && !s.CanAttack() && !s.IsAutomated() && s.IsHuman() &&
+          !s.IsEmbarked(), "independent initialized movement flags");
+    s.includes_land = s.human = false;
+    s.includes_naval = s.can_attack = s.automated = s.embarked = true;
+    s.includes_hover = s.includes_air = true;
+    s.maximum = -101;
+    s.final_destination.reset();
+    c6::visibility::Instance sight;
+    s.sight = &sight;
+    Check(!s.IncludesLandUnit() && s.IncludesNavalUnit() && s.IncludesAirUnit() &&
+          s.IncludesHoverUnit() && s.CanAttack() && s.IsAutomated() && !s.IsHuman() &&
+          s.IsEmbarked() && s.GetMaxMoves() == -101 && !s.GetFinalDestination() &&
+          s.GetPlayerVisibility() == &sight, "cached flags and sight are independent of member edits");
+    auto& start = f.normal(s.origin);
+    s.last = {nullptr, &start, -5, INT32_MIN, 383, -2};
+    Check(s.GetLastMovementCost() == -5 && s.GetLastMovementTurns() == -2 &&
+          s.GetLastMovementRemaining() == INT32_MIN && s.GetLastMovementExitCost() == 383,
+          "raw Q8 memo words and signed turns");
+    start.cache.SetNumFriendlyUnitsOfType(0x1234ffff);
+    Check(start.cache.GetNumFriendlyUnitsOfType() == 65535u, "friendly count keeps low sixteen bits");
+    start.cache.SetNumFriendlyUnitsOfType(65536);
+    Check(start.cache.GetNumFriendlyUnitsOfType() == 0, "friendly count truncation");
+    PackedCoord edge{511, 384};
+    Check(edge.value == 0xff80 && edge.GetX() == 255 && edge.GetY() == 128 &&
+          edge.GetCoord() == c6::PlotCoord{255, 128}, "unsigned packed coordinate bytes");
+}
+
+void CheckFinderLifecycle() {
+    using c6::PlotCoord;
+    auto n = PathNode::WorkingNode();
+    Check(n.location() == PlotCoord{-1, -1} && !n.parent && !n.cache.initialized &&
+          n.children.empty() && n.status == PathNode::Status::unseen && n.total_q8 == 0 &&
+          !n.known_q8 && !n.turn && !n.exit_q8 && !n.heuristic && !n.remaining_q8,
+          "working node initial state before assigning plot coordinates");
+    TwoLayer f;
+    InitializationParameters empty;
+    Check(!empty.grid.width && !empty.grid.height && !empty.grid.wrap_x && !empty.grid.wrap_y &&
+          !empty.data && !empty.delegates.notify_list && !empty.delegates.initialize &&
+          !f.GetLastNode() && !f.GetInitializeDelegate() && !f.IsPathDest({0, 0}),
+          "uninitialized finder and empty delegate slots");
+    c6::Map map(4, 2, true, false);
+    InitializationParameters init(map);
+    Check(init.grid.width == 4 && init.grid.height == 2 && init.grid.wrap_x && !init.grid.wrap_y &&
+          !init.delegates.edge_cost && !init.data, "map initialization parameters");
+    init.data = &map;
+    init.delegates.is_path_dest = [&](PlotCoord p, const void* data, TwoLayer& current) {
+        return data == &map && p == current.path.destination;
+    };
+    f.InitializeInstance(init);
+    f.path.map = &map;
+    const PlotCoord from{0, 0}, end{3, 1};
+    Check(f.path.origin == PlotCoord{-1, -1} && f.path.destination == f.path.origin &&
+          !f.GetInfo() && f.normal(end).location() == end && !f.GetPathEndTurnPlot(),
+          "normal layer and invalid start and end before first generation");
+    init.delegates.is_path_dest = nullptr;
+    Check(f.GenerateInstancePath(nullptr, from, end, 24, false) &&
+          f.GetLastNode() == &f.normal(end), "initializer copies the callback and data");
+    auto& last = f.normal(end);
+    auto& first = f.normal(from);
+    auto& middle = f.normal({1, 0});
+    last.parent = &middle;
+    middle.parent = &first;
+    last.turn = 4;
+    middle.turn = first.turn = 1;
+    Check(f.GetPathEndTurnPlot() == map.GetPlot(1, 0), "nearest turn-one parent");
+    last.turn = 1;
+    Check(f.GetPathEndTurnPlot() == map.GetPlot(end), "endpoint on turn one");
+    last.turn = middle.turn = first.turn = 2;
+    Check(!f.GetPathEndTurnPlot(), "nontrivial path without turn one");
+    last.parent = nullptr;
+    Check(f.GetPathEndTurnPlot() == map.GetPlot(end), "parentless endpoint ignores turn");
+    f.ForceReset();
+    f.SetAbort(true);
+    f.Push(last);
+    f.SetScratchPointer1(&init);
+    f.UninitializeInstance();
+    Check(!f.Pop() && !f.GetLastNode() && !f.GetBest(), "release normal storage and borrowed links");
+    f.Initialize(init);
+    auto& partial = f.GetPartialMoveNode(end);
+    Check(!f.force_reset && !f.path.abort && f.GetScratchPointer1() == &init &&
+          !f.GetInfo() && partial.location() == end && &partial != &f.normal(end) &&
+          !partial.turn && !f.IsPathDest(end), "two-layer fresh grids retain external scratch");
+    f.Uninitialize();
+    bool released = false;
+    try { (void)f.GetPartialMoveNode(end); }
+    catch (const std::out_of_range&) { released = true; }
+    Check(released, "release partial layer");
+    MovementPathFinder movement;
+    Check(!movement.formation && !movement.move_flags && !movement.max_turns && !movement.minimum_moves,
+          "movement finder has no bounded request");
+    movement.Initialize(init);
+    Check(movement.GetPartialMoveNode(end).location() == end, "formation initializes both layers");
+    movement.Uninitialize();
+    released = false;
+    try { (void)movement.normal(end); }
+    catch (const std::out_of_range&) { released = true; }
+    Check(released, "formation teardown reaches normal layer");
+}
+
+void CheckDelegateSlots() {
+    using c6::PlotCoord;
+    const PlotCoord from{0, 0}, to{1, 0};
+    TwoLayer f;
+    InitializationParameters parameters;
+    parameters.grid = {2, 1, false, false};
+    f.InitializeInstance(parameters);
+    auto& a = f.normal(from);
+    auto& b = f.normal(to);
+    Check(f.udFunc({}, &a, b, 4) == 256 && f.udFunc({}, a, b, 5) == 256,
+          "missing integer and fixed delegates each default to one point");
+    f.SetData(&parameters);
+    PathDelegates::Node integer = [&](PathNode* p, PathNode& n, int e, const void* d, TwoLayer& finder) {
+        Check(p == &a && &n == &b && e == -6 && d == &parameters && &finder == &f,
+              "integer delegate gets original arguments");
+        return -2;
+    };
+    PathDelegates::Cost fixed = [&](PathNode& p, PathNode& n, int e, const void* d, TwoLayer& finder) {
+        Check(&p == &a && &n == &b && e == 99 && d == &parameters && &finder == &f,
+              "cost delegate gets original arguments");
+        return -2;
+    };
+    Check(f.udFunc(integer, &a, b, -6) == -512 && f.udFunc(fixed, a, b, 99) == -2,
+          "integer callback converted to Q8, fixed cost already in Q8");
+    std::string log;
+    Check(!f.SetInitializeDelegate([&](const void* d, const PathFormation* input, TwoLayer& current) {
+        Check(d == &parameters && !input && &current == &f, "initializer payload");
+        log += 'i';
+    }), "no initializer to replace");
+    auto copy = f.GetInitializeDelegate();
+    auto saved = f.SetInitializeDelegate({});
+    Check(!f.GetInitializeDelegate() && copy && saved, "initializer copy survives clearing");
+    copy(&parameters, nullptr, f);
+    f.SetInitializeDelegate(saved);
+    Check(!f.SetIsPathDestDelegate([&](PlotCoord p, const void* d, TwoLayer& current) {
+        Check(d == &parameters && &current == &f, "path predicate data");
+        log += 'p';
+        return p == to ? -3 : 0;
+    }) && f.IsPathDest(to) && !f.IsPathDest(from) && log == "ipp", "nonzero destination result");
+    auto predicate = f.SetIsPathDestDelegate({});
+    Check(!f.IsPathDest(to) && predicate, "missing destination never matches");
+    f.SetIsPathDestDelegate(predicate);
+    f.SetDestValidDelegate([&](PlotCoord p, const void*, TwoLayer&) {
+        log += 'd';
+        return p == to;
+    });
+    auto validator = f.SetDestValidDelegate({});
+    Check(validator && !f.SetDestValidDelegate(validator), "destination validator replacement");
+    auto heuristic = f.SetHeuristicDelegate([](const auto&, auto, auto, int) { return 7; });
+    Check(!heuristic && f.SetHeuristicDelegate({})(f.path, from, to, 0) == 7,
+          "previous heuristic returned");
+    f.SetNotifyListDelegate([&](PathNode* parent, PathNode&, int e, const void*, TwoLayer&) {
+        Check(!parent, "list notifications always have null parent");
+        log += char('0' + e);
+        return 0;
+    });
+    f.SetNotifyChildDelegate([&](PathNode*, PathNode&, int e, const void*, TwoLayer&) {
+        log += char('A' + e);
+        return 0;
+    });
+    auto list = f.SetNotifyListDelegate({});
+    auto child = f.SetNotifyChildDelegate({});
+    Check(list && child && !f.SetNotifyListDelegate(list) && !f.SetNotifyChildDelegate(child),
+          "child and list callbacks have independent storage");
+    f.SetValidDelegate([&](PathNode*, PathNode&, int, const void*, TwoLayer&) {
+        log += 'v';
+        return -1;
+    });
+    log.clear();
+    Check(!f.GenerateInstancePath(nullptr, from, to, 3, false) && log == "i1vAd23vp" &&
+          b.status == PathNode::Status::unseen, "negative node validity rejects only the edge");
+    auto previous = f.SetValidDelegate({});
+    Check(previous && previous(&a, b, 0, nullptr, f) == -1, "saved validity callback");
+    log.clear();
+    Check(f.GenerateInstancePath(nullptr, from, to, 3, false) && log == "i1Ad23FE1p23Fp" &&
+          b.known_q8 == 256, "delegate removal restores default validation and cost");
+    f.SetNotifyListDelegate([](PathNode*, PathNode&, int e, const void*, TwoLayer& finder) {
+        if (e == 3) finder.SetAbort(true);
+        return 1;
+    });
+    Check(!f.GenerateInstancePath(nullptr, from, to, 3, false) && f.path.abort && !f.GetLastNode(),
+          "callback abort clears the last node");
+}
+
+void CheckFinderOwnership() {
+    c6::Map map(3, 2, false, false);
+    Movement pool{{false, false}};
+    pool.SetMaxPathFinders(2);
+    pool.Initialize(map);
+    auto* a = pool.AcquirePathFinder();
+    Check(a == pool.finders.front().get() && a->TryLock(), "first available and recursive try");
+    a->ReleaseLock();
+    a->GetLock();
+    a->ReleaseLock();
+    MovementPathFinder* other = nullptr;
+    std::thread worker([&] {
+        other = pool.AcquirePathFinder();
+        other->ReleaseLock();
+    });
+    worker.join();
+    Check(other == pool.finders.back().get(), "other thread skips the still-owned first finder");
+    a->ReleaseLock();
+    std::thread next([&] {
+        other = pool.AcquirePathFinder();
+        other->ReleaseLock();
+    });
+    next.join();
+    Check(other == a, "final release restores first choice");
+    pool.Uninitialize();
+    Check(pool.map == &map && pool.finders.empty() && pool.GetMaxPathFinders() == 2,
+          "teardown preserves map and maximum");
+}
+
+void CheckBreadthFirstCallbacks() {
+    using c6::PlotCoord;
+    RouteSearch route;
+    MovementPathFinder f;
+    f.formation = &route.formation;
+    f.max_turns = 1;
+    auto& s = f.path;
+    s.grid = route.s.grid;
+    s.queries = route.s.queries;
+    s.origin = {0, 0};
+    s.destination = PlotCoord::Default();
+    s.flags = 0x800;
+    route.formation.remaining_q8 = 1;
+    f.CustomMovesRemainingPathInitialize(route.input);
+    Check(s.GetStartingMovementRemaining() == 512 && s.GetMaxMoves() == 0 &&
+          !f.BreadthFirstPathDest(s.destination) &&
+          !f.BreadthFirstPathHeuristic(s.origin, s.destination, -256),
+          "custom search starts at the formation maximum and has no destination");
+    PathNode root{0, 0}, parent{1, 0, &root, 512, 1}, child{2, 0};
+    Plot plot{};
+    plot.owner = 6;
+    plot.district_type = 7;
+    Unit enemy{};
+    enemy.ranged_combat = 4;
+    Unit civilian{};
+    std::vector<SearchOccupant> units{{6, nullptr}, {6, &civilian}, {6, &enemy}, {5, &enemy}};
+    int zone = 0, scans = 0, wars = 0;
+    bool controlled = true, occupied = true;
+    s.layer = 8;
+    s.queries.at_war = [&](int a, int b) { ++wars; return a == 5 && b == 6; };
+    f.reach.plot = [&](PlotCoord) { return &plot; };
+    f.reach.district_hit_points = [](int type) { return std::optional<int>{type == 7 ? 2 : 0}; };
+    f.reach.is_unit = [&](PlotCoord) { ++scans; return occupied; };
+    f.reach.units = [&](PlotCoord p, int layer) {
+        Check(p == child.location() && layer == 8, "scan requested location and cached layer");
+        return std::span<const SearchOccupant>(units);
+    };
+    f.reach.in_zoc = [&](PlotCoord p) {
+        Check(p == parent.location(), "check the intermediate source for control");
+        ++zone;
+        return controlled;
+    };
+    parent.cache.enemy_obstructs = true;
+    Check(!f.BreadthFirstPathValid(&parent, child) && child.cache.initialized && s.last.turn == 1 &&
+          s.last.remaining_q8 == 256 && !wars, "obstructing parent rejects after preview");
+    parent.cache.enemy_obstructs = false;
+    s.last.exit_q8 = 88;
+    f.minimum_moves = 1;
+    Check(!f.BreadthFirstPathValid(&parent, child) &&
+          s.last == PathPreview{&parent, &child, 512, 0, 0, 1} && !scans && zone == 1,
+          "enemy district spends movement before the minimum check and skips unit scan");
+    f.minimum_moves = 0;
+    plot.district_type = 8;
+    s.last = {};
+    wars = 0;
+    Check(f.BreadthFirstPathValid(&parent, child) && scans == 1 && wars == 5 && zone == 2 &&
+          s.last.remaining_q8 == 0 && s.last.cost_q8 == 512,
+          "combat unit forces stop, bypasses control and visits all occupants");
+    units.erase(units.begin() + 2);
+    s.last = {};
+    Check(!f.BreadthFirstPathValid(&parent, child) && zone == 3 && s.last.remaining_q8 == 256,
+          "civilian, missing and own units cannot bypass control");
+    f.move_flags = 0x200;
+    f.minimum_moves = 1;
+    f.reach.units = {};
+    Check(f.BreadthFirstPathValid(&parent, child) && zone == 3 && scans == 3,
+          "flag skips unit list and ZOC but retains plot unit query and accepts equality");
+    f.move_flags = 0;
+    f.reach.plot = [](auto) -> const Plot* { return nullptr; };
+    f.max_turns = 0;
+    Check(!f.BreadthFirstPathValid(nullptr, root) && s.last.remaining_q8 == 512,
+          "turn limit applies even to the root predicate");
+    f.max_turns = 2;
+    f.minimum_moves = 999;
+    Check(f.BreadthFirstPathValid(nullptr, root), "minimum applies only on final turn");
+    controlled = false;
+    child.cache.feature_blocks = true;
+    Check(!f.BreadthFirstPathValid(&parent, child), "ordinary path validity remains the last gate");
+
+    PlotsOnly out;
+    out.Initialize(route.units.at(7), true, 2);
+    Check(!out.GetsCombatInfo() && out.require_moves && out.positions.capacity() >= 61,
+          "plot-only radius reserve and filter");
+    out.AddReachablePosition({3, 1}, {}, 2, 0, false);
+    out.AddReachablePosition({3, 1}, {}, 1, 1, true);
+    out.AddReachablePosition({4, 1}, {}, 1, -1, false);
+    out.AddReachablePosition({4, 1}, {3, 1}, 2, 8, false);
+    out.Initialize(route.units.at(7), false, 1);
+    Check(out.positions == std::vector<PlotCoord>{{4, 1}}, "filter exact zero and deduplicate without clearing");
+    f.SetScratchPointer1(&out);
+    child.remaining_q8 = 111;
+    Check(f.BreadthFirstPlanningChildNodeAdd(&parent, child, 5) && child.remaining_q8 == 111 &&
+          f.BreadthFirstPlanningChildNodeAdd(&parent, child, 4) && child.remaining_q8 == 256 &&
+          child.turn == 1, "plot child event five skips copying the movement preview");
+    child.cache.SetNumFriendlyUnitsOfType(1);
+    f.reach.units = [&](auto, int) { return std::span<const SearchOccupant>(units); };
+    Check(f.BreadthFirstPlanningPathNodeAdd(nullptr, child, 3) && out.positions.size() == 1,
+          "first other-owner occupant blocks visible stop");
+    units.front().owner = 5;
+    s.flags = 0x2014;
+    s.queries.placement = [](auto, auto options) {
+        Check(options == 0x89, "reachable placement receives converted flags");
+        return 2;
+    };
+    Check(f.BreadthFirstPlanningPathNodeAdd(&parent, child, 3) && out.positions.size() == 1 &&
+          f.BreadthFirstPlanningPathNodeAdd(&parent, child, 5) && out.positions.back() == child.location(),
+          "event five accepts nonzero placement while close requires null parent");
+    child.x = 3;
+    child.cache.mountain = true;
+    f.BreadthFirstPlanningPathNodeAdd(nullptr, child, 3);
+    Check(out.positions.size() == 2, "visible mountain excluded");
+    child.cache.visible = false;
+    f.BreadthFirstPlanningPathNodeAdd(nullptr, child, 3);
+    Check(out.positions.size() == 3, "hidden node still reaches placement");
+}
+
+void CheckReachablePlots() {
+    using c6::PlotCoord;
+    RouteSearch route;
+    const PlotCoord start{0, 0};
+    c6::Map map(6, 1, false, false);
+    Movement pool{{false, true}};
+    PlotsOnly out;
+    pool.BreadthFirstSearch(route.input, start, out, true, 0, 0);
+    pool.BreadthFirstSearch(route.input, start, out, true, 3, 0);
+    Check(out.positions.empty(), "unsupported turn limits return before acquisition");
+    pool.Initialize(map);
+    auto& finder = *pool.finders.front();
+    finder.path.queries = route.s.queries;
+    finder.path.queries.friendly_count = [&](auto p) { return unsigned(p == start); };
+    finder.reach.plot = [](auto) -> const Plot* { return nullptr; };
+    finder.reach.in_zoc = [](auto) { return false; };
+    route.formation.remaining_q8 = 256;
+    pool.BreadthFirstSearch(route.input, start, out, false, 1, 0);
+    Check(out.positions == std::vector<PlotCoord>{{0, 0}, {1, 0}} &&
+          finder.GetInfo() == 0x900 && !finder.GetLastNode() && !finder.GetScratchPointer1() &&
+          finder.path.destination == PlotCoord::Default() && finder.max_turns == 1,
+          "one turn includes zero balance and exhausts the frontier");
+    route.formation.has_moved = true;
+    out.positions.clear();
+    out.require_moves = true;
+    pool.BreadthFirstSearch(route.input, start, out, true, 2, 0x200);
+    Check(out.positions == std::vector<PlotCoord>{{0, 0}, {1, 0}, {3, 0}} &&
+          finder.GetInfo() == 0xa00 && finder.GetScratchBuffer().GetStartingMovementRemaining() == 512 &&
+          !finder.heuristic && finder.normal({4, 0}).turn == 2,
+          "two full turns with exact-zero balances filtered and prior movement flag");
+    Check(finder.GeneratePath(route.input, start, {2, 0}, 0, false) &&
+          finder.GetLastNode()->turn == 2 && finder.GetPathEndTurnPlot() == map.GetPlot(1, 0) &&
+          finder.path.GetStartingMovementRemaining() == 256,
+          "normal movement restored after bounded traversal");
+    finder.SetHeuristicDelegate(&PathSearch::PathHeuristic);
+    finder.reach.plot = {};
+    bool failed = false;
+    try { pool.BreadthFirstSearch(route.input, start, out, true, 1, 0); }
+    catch (const std::bad_function_call&) { failed = true; }
+    Check(failed && !finder.GetScratchPointer1() && !finder.heuristic &&
+          finder.GeneratePath(route.input, start, {1, 0}, 0, false),
+          "missing world query restores bindings and clears scratch and heuristic");
+}
+
 void CheckPathInitialize() {
     RouteSearch f;
     auto& s = f.s;
@@ -1063,7 +1464,7 @@ void CheckPathInitialize() {
           s.IgnoresZOC() && s.layer == 3, "path cache records control attributes");
     Check(s.domain == 2 && s.includes_land && !s.includes_naval && !s.embarked &&
           !s.automated && !s.can_attack && s.ignores_zoc && s.maximum == 0 &&
-          s.naval_base == 4 && s.land_base == 2 && s.starting_q8 == 135 &&
+          s.base_moves[0] == 4 && s.base_moves[2] == 2 && s.starting_q8 == 135 &&
           s.last == PathPreview{} && s.owner == 5 && s.tribe == -1 && s.human && s.unit_limit == 1,
           "scratch starts with zero max, formation balance and reset memo");
     group.members = {7, 8, 7};
@@ -1087,7 +1488,7 @@ void CheckPathInitialize() {
     Check(s.domain == 4, "hover fallback");
     group.members.clear();
     s.PathInitialize(f.input);
-    Check(s.domain == 4 && s.land_base == Limits::max(), "empty formation retains domain");
+    Check(s.domain == 4 && s.base_moves[2] == Limits::max(), "empty formation retains domain");
 
     // All domain queries succeed before the missing final ID. The later
     // movement reduction performs its own lookup and skips that ID.
@@ -1244,7 +1645,7 @@ void CheckPathOrder() {
     PathNode wide{258, 511};
     a->PushChild(wide);
     a->PushChild(wide);
-    Check(a->children == std::vector<std::uint16_t>{0x2ff, 0x2ff}, "retained byte coordinates");
+    Check(a->children == std::vector<PackedCoord>{{2, 255}, {2, 255}}, "retained byte coordinates");
     a->cache.initialized = a->cache.revealed = true;
     a->parent = b;
     a->turn = 2;
@@ -1334,7 +1735,7 @@ void CheckPathExpansion() {
     Check(!s.PathNodeExtraChildrenCount(root), "naval portal exclusion");
     s.includes_naval = false;
     f.CreateChildren(root);
-    Check(root.children == std::vector<std::uint16_t>{0x202, 0x201, 0x200, 0x100, 1, 0x102, 0x404},
+    Check(root.children == std::vector<PackedCoord>{{2, 2}, {2, 1}, {2, 0}, {1, 0}, {0, 1}, {1, 2}, {4, 4}},
           "odd row directions then valid portal exits");
     Check(f.Step() == 1 && f.last_node == &f.normal(s.destination) &&
           !f.last_node->children.empty(), "expand even the destination before returning success");
@@ -2100,6 +2501,12 @@ int main(int argc, char** argv) {
         CheckPathValid();
         CheckPathTerritory();
         CheckPathCost();
+        CheckScratchAccessors();
+        CheckFinderLifecycle();
+        CheckDelegateSlots();
+        CheckFinderOwnership();
+        CheckBreadthFirstCallbacks();
+        CheckReachablePlots();
         CheckPathInitialize();
         CheckMovementPool();
         CheckPathOrder();

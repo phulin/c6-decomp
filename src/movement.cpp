@@ -9,6 +9,7 @@
 #include <iterator>
 #include <limits>
 #include <stdexcept>
+#include <thread>
 #include <utility>
 
 namespace c6::movement {
@@ -892,10 +893,10 @@ void Placement::BindPath(PathSearch& search) const {
     bind_path_occupancy(*this, q, search.layer);
     q.location_layer = [this](auto pos) { return GetLocationLayer(pos); };
     q.slowed_by_zoc = [this, &search](auto, auto to) {
-        return IsSlowedByZOC(search.FormationLocation(), to, search.final_destination);
+        return IsSlowedByZOC(search.FormationLocation(), to, search.GetFinalDestination());
     };
     q.renewal_zoc = [this, &search](auto, auto to) {
-        return IsSlowedByZOC(to, search.final_destination, search);
+        return IsSlowedByZOC(to, search.GetFinalDestination(), search);
     };
 }
 
@@ -950,6 +951,7 @@ bool PathSearch::PathDest(PlotCoord location) const {
 
 // Linux XP2 RVA 0x2946440
 bool PathSearch::PathDestValid(PlotCoord location, bool has_formation) const {
+    const auto* sight = GetPlayerVisibility();
     if (!has_formation || ((flags & 0x4000) &&
         !(sight ? sight->IsVisible(location) : queries.visible(location)))) {
         return true;
@@ -972,16 +974,17 @@ void PathSearch::PathNodeInitializeCache(const PathNode* parent, PathNode& child
         return;
     }
     const auto to = child.location();
+    const auto* sight = GetPlayerVisibility();
     c.initialized = true;
     c.visible = sight ? sight->IsVisible(to) : queries.visible(to);
-    c.friendly = static_cast<std::uint16_t>(queries.friendly_count(to) - (to == FormationLocation()));
+    c.SetNumFriendlyUnitsOfType(queries.friendly_count(to) - (to == FormationLocation()));
     c.mountain = queries.mountain(to);
     c.impassable = queries.impassable(to) && !c.mountain;
     c.water = queries.water(to);
     c.valid_location = queries.placement(to, 1) == 1;
     c.valid_stop = c.valid_location;
     c.revealed = sight ? sight->IsRevealed(to) : queries.revealed(to);
-    c.full = c.friendly >= unit_limit;
+    c.full = c.GetNumFriendlyUnitsOfType() >= unit_limit;
     c.foreign_city = c.enemy_city = c.foreign_district = c.enemy_district = false;
     c.feature_blocks = false;
     if (c.visible) {
@@ -1003,7 +1006,7 @@ void PathSearch::PathNodeInitializeCache(const PathNode* parent, PathNode& child
             } else {
                 // Danger is skipped when either axis matches.
                 c.feature_blocks = feature->danger > 0 && to.x != destination.x
-                    && to.y != destination.y && (!human || automated);
+                    && to.y != destination.y && (!IsHuman() || IsAutomated());
             }
         }
     } else {
@@ -1019,7 +1022,7 @@ void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode&
         return;
     }
     if (!parent) {
-        last = {nullptr, &child, 0, starting_q8, 0, 1};
+        last = {nullptr, &child, 0, GetStartingMovementRemaining(), 0, 1};
         return;
     }
     const auto from = parent->location();
@@ -1035,14 +1038,14 @@ void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode&
         slowed = queries.renewal_zoc(from, to);
         selector = slowed ? ZoneOfControl::slowed : ZoneOfControl::clear;
         const bool renew_naval = slowed ? queries.water(from) : water;
-        available = q8(renew_naval ? naval_base : land_base);
+        available = q8(GetBaseMoves(renew_naval ? 0 : 2));
     }
     int32_t cost = parent->exit_q8;
     int32_t exit = 0;
     if (revealed) {
         auto step = queries.edge(from, to);
         if (group) step.formation = group;
-        step.moves = {water ? naval_base : land_base, q8(maximum), available};
+        step.moves = {GetBaseMoves(water ? 0 : 2), q8(GetMaxMoves()), available};
         if (selector == ZoneOfControl::query && !(flags & 0x800)) {
             slowed = queries.slowed_by_zoc(from, to);
         }
@@ -1070,9 +1073,9 @@ void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode&
 bool PathSearch::PathAdd(const PathNode* parent, PathNode& child, int32_t event) {
     if (event != 5) {
         CalculateMovementPoints(parent, child);
-        child.remaining_q8 = last.remaining_q8;
-        child.turn = last.turn;
-        child.exit_q8 = last.exit_q8;
+        child.remaining_q8 = GetLastMovementRemaining();
+        child.turn = GetLastMovementTurns();
+        child.exit_q8 = GetLastMovementExitCost();
     }
     return true;
 }
@@ -1091,21 +1094,21 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
     }
     const auto from = parent->location();
     const auto territory = queries.plot_owner(from);
-    const bool manual = human && !automated;
+    const bool manual = IsHuman() && !IsAutomated();
     const bool unrestricted = (flags & 4) != 0;
 
     // Start with the proposed edge. The child may still link to a different parent.
     int32_t next_turn = -1;
     bool obstruction = false;
     const PathNode* node = &child;
-    auto turn = last.turn;
+    auto turn = GetLastMovementTurns();
     bool first = true;
     while (node) {
         const bool destination_node = PathDest(node->location());
         const auto& stop = node->cache;
         if ((next_turn != -1 || destination_node) && (turn != next_turn || obstruction)) {
             if (stop.visible) {
-                if (!(stop.enemy_city && can_attack) && stop.friendly >= unit_limit
+                if (!(stop.enemy_city && CanAttack()) && stop.GetNumFriendlyUnitsOfType() >= unit_limit
                     && !unrestricted && (!(flags & 0x1000) || turn < 2)) {
                     if (destination_node) {
                         abort = true;
@@ -1134,8 +1137,8 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
     }
 
     const auto& p = parent->cache;
-    if (c.revealed && (includes_land || includes_naval)) {
-        if (includes_land && c.water != p.water) {
+    if (c.revealed && (IncludesLandUnit() || IncludesNavalUnit())) {
+        if (IncludesLandUnit() && c.water != p.water) {
             const bool allowed = c.water ? queries.can_embark(from, to)
                 : queries.can_disembark(from, to, (flags & 0x2000) != 0);
             if (!allowed) {
@@ -1145,14 +1148,14 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
             return false;
         }
     }
-    if (domain != 1) {
-        const bool attack = can_attack && ((flags & 0x10)
+    if (GetDomainType() != 1) {
+        const bool attack = CanAttack() && ((flags & 0x10)
             ? destination.x == -9999 || destination.y == -9999 || PathDest(to)
-            : (flags & 0x1000) && last.turn > 1);
+            : (flags & 0x1000) && GetLastMovementTurns() > 1);
         if (!attack && (c.enemy_city || c.enemy_district || c.enemy_unit)) {
             return false;
         }
-        if (can_attack && !unrestricted && c.enemy_unit && grid.IsAdjacentPlotCoord(FormationLocation(), to)
+        if (CanAttack() && !unrestricted && c.enemy_unit && grid.IsAdjacentPlotCoord(FormationLocation(), to)
             && c.enemy_obstructs && p.full) {
             return false;
         }
@@ -1161,11 +1164,12 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
         if ((flags & 2) && queries.at_war(territory, owner)) {
             return false;
         }
-        if (tribe >= 0 && queries.clans_active() && queries.bribe_turns(tribe, territory) > 0) {
+        if (GetBarbarianTribeIndex() >= 0 && queries.clans_active()
+            && queries.bribe_turns(GetBarbarianTribeIndex(), territory) > 0) {
             return false;
         }
     }
-    if (((flags & 8) || automated) && parent->turn <= 1 && queries.influence(to) > 0) {
+    if (((flags & 8) || IsAutomated()) && parent->turn <= 1 && queries.influence(to) > 0) {
         return false;
     }
     if ((flags & 0x8000) && parent->turn <= 1 && c.water && queries.influence(to) > 0) {
@@ -1213,6 +1217,60 @@ int32_t Formation::GetDomain() const {
 bool Formation::IgnoresZOC() const {
     return ignores_zoc;
 }
+
+// Linux XP2 RVA 0x294a980
+int32_t PathSearch::GetLastMovementTurns() const { return last.turn; }
+
+// Linux XP2 RVA 0x294a990
+int32_t PathSearch::GetLastMovementRemaining() const { return last.remaining_q8; }
+
+// Linux XP2 RVA 0x294a9b0
+int32_t PathSearch::GetLastMovementExitCost() const { return last.exit_q8; }
+
+// Linux XP2 RVA 0x294acd0
+int32_t PathSearch::GetLastMovementCost() const { return last.cost_q8; }
+
+// Linux XP2 RVA 0x294ac40
+const visibility::Instance* PathSearch::GetPlayerVisibility() const { return sight; }
+
+// Linux XP2 RVA 0x294ac80
+int32_t PathSearch::GetStartingMovementRemaining() const { return starting_q8; }
+
+// Linux XP2 RVA 0x294aca0
+std::optional<PlotCoord> PathSearch::GetFinalDestination() const { return final_destination; }
+
+// Linux XP2 RVA 0x294acb0
+int32_t PathSearch::GetBaseMoves(int32_t for_domain) const { return base_moves.at(for_domain); }
+
+// Linux XP2 RVA 0x294acc0
+int32_t PathSearch::GetMaxMoves() const { return maximum; }
+
+// Linux XP2 RVA 0x294ad00
+bool PathSearch::IncludesLandUnit() const { return includes_land; }
+
+// Linux XP2 RVA 0x294ade0
+bool PathSearch::IncludesNavalUnit() const { return includes_naval; }
+
+// Linux XP2 RVA 0x294af10
+bool PathSearch::IncludesAirUnit() const { return includes_air; }
+
+// Linux XP2 RVA 0x294af20
+bool PathSearch::IncludesHoverUnit() const { return includes_hover; }
+
+// Linux XP2 RVA 0x294ad10
+bool PathSearch::IsHuman() const { return human; }
+
+// Linux XP2 RVA 0x294ad20
+bool PathSearch::IsAutomated() const { return automated; }
+
+// Linux XP2 RVA 0x294af00
+bool PathSearch::IsEmbarked() const { return embarked; }
+
+// Linux XP2 RVA 0x294adc0
+bool PathSearch::CanAttack() const { return can_attack; }
+
+// Linux XP2 RVA 0x294adf0
+int32_t PathSearch::GetBarbarianTribeIndex() const { return tribe; }
 
 // Linux XP2 RVA 0x294acf0
 int32_t PathSearch::GetOwner() const {
@@ -1284,15 +1342,13 @@ void PathSearch::PathInitialize(const PathFormation& input) {
             if (base_moves[i] >= unit.GetBaseMoves(i)) base_moves[i] = unit.GetBaseMoves(i);
         }
     }
-    land_base = base_moves[2];
-    naval_base = base_moves[0];
-    if (includes_naval || embarked) {
+    if (IncludesNavalUnit() || IsEmbarked()) {
         domain = 0;
-    } else if (includes_land) {
+    } else if (IncludesLandUnit()) {
         domain = 2;
-    } else if (includes_air) {
+    } else if (IncludesAirUnit()) {
         domain = 1;
-    } else if (includes_hover) {
+    } else if (IncludesHoverUnit()) {
         domain = 4;
     }
     layer = queries.location_layer ? queries.location_layer(FormationLocation()) : -1;
@@ -1307,17 +1363,17 @@ int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
     const auto to = child.location();
     const bool water = queries.water(to);
     const bool explore = flags & 0x40;
-    const bool automatic = !human || automated;
+    const bool automatic = !IsHuman() || IsAutomated();
     const bool revealed = child.cache.revealed;
-    auto score = static_cast<int32_t>(static_cast<uint32_t>(last.cost_q8) * 1000u);
+    auto score = static_cast<int32_t>(static_cast<uint32_t>(GetLastMovementCost()) * 1000u);
     const auto charge = [&](int32_t points) { score = add(score, q8(points)); };
-    if (last.remaining_q8 <= 0) {
+    if (GetLastMovementRemaining() <= 0) {
         charge(4);
         if (revealed) {
-            if (includes_land && !queries.water(from) && water && !queries.can_embark(from, to)) {
+            if (IncludesLandUnit() && !queries.water(from) && water && !queries.can_embark(from, to)) {
                 charge(1000000);
             }
-            if (includes_land && queries.water(from) && !water &&
+            if (IncludesLandUnit() && queries.water(from) && !water &&
                 !queries.can_disembark(from, to, flags & 0x2000)) {
                 charge(1000000);
             }
@@ -1340,11 +1396,12 @@ int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
         }
     }
     if (explore) {
+        const auto* sight = GetPlayerVisibility();
         const auto count = sight ? sight->GetAdjacentNonRevealedCount(to) : queries.adjacent_nonrevealed(to);
         const auto unseen = !(sight ? sight->IsRevealed(to) : queries.revealed(to));
         charge(static_cast<int32_t>((7u - static_cast<uint32_t>(count) - unseen) * 10u));
     }
-    if (revealed && includes_land && water && automatic) {
+    if (revealed && IncludesLandUnit() && water && automatic) {
         charge(1000);
     }
     charge(revealed || explore ? 2 : 3);
@@ -1353,7 +1410,7 @@ int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
 
 // Linux XP2 RVA 0x2947510
 int32_t PathSearch::PathNodeExtraChildrenCount(const PathNode& node) const {
-    return includes_naval ? 0 : static_cast<int32_t>(queries.portal_exits(node.location()).size());
+    return IncludesNavalUnit() ? 0 : static_cast<int32_t>(queries.portal_exits(node.location()).size());
 }
 
 // Linux XP2 RVA 0x2947550
@@ -1366,6 +1423,30 @@ bool PathSearch::PathNodeGetExtraChildren(const PathNode& node, int32_t index, P
     return true;
 }
 
+// Linux XP2 RVA 0x294ad40
+void PathNode::Cache::SetNumFriendlyUnitsOfType(uint32_t count) {
+    friendly = static_cast<std::uint16_t>(count);
+}
+
+// Linux XP2 RVA 0x294a940
+uint32_t PathNode::Cache::GetNumFriendlyUnitsOfType() const { return friendly; }
+
+// Linux XP2 RVA 0x2a520d0
+PathNode PathNode::WorkingNode() { return {-1, -1}; }
+
+// Linux XP2 RVA 0x2a52b30
+PackedCoord::PackedCoord(uint32_t x, uint32_t y)
+    : value(static_cast<std::uint16_t>((x << 8) | (y & 255))) {}
+
+// Linux XP2 RVA 0x2a52ee0
+int32_t PackedCoord::GetX() const { return value >> 8; }
+
+// Linux XP2 RVA 0x2a52ef0
+int32_t PackedCoord::GetY() const { return value & 255; }
+
+// Linux XP2 RVA 0x2a525a0
+PlotCoord PackedCoord::GetCoord() const { return {GetX(), GetY()}; }
+
 // Linux XP2 RVA 0x2a52210
 void PathNode::Clear() {
     parent = nullptr;
@@ -1377,26 +1458,281 @@ void PathNode::Clear() {
 
 // Linux XP2 RVA 0x2a51490
 void PathNode::PushChild(const PathNode& child) {
-    children.push_back(static_cast<std::uint16_t>((static_cast<uint32_t>(child.x) << 8)
-                                                 | (child.y & 255)));
+    children.emplace_back(child.x, child.y);
 }
 
-// Local storage for the normal and partial node grids. Keep addresses stable.
-TwoLayer::TwoLayer(Grid grid, Execution host, PathCallbacks* delegates)
-    : execution(host), callbacks(delegates) {
-    if (grid.width < 1 || grid.height < 1 || grid.width > 32768 || grid.height > 32768) {
+namespace {
+
+PathDelegates formation_delegates() {
+    PathDelegates d;
+    d.is_path_dest = [](PlotCoord p, const void*, TwoLayer& f) {
+        return f.path.PathDest(p);
+    };
+    d.dest_valid = [](PlotCoord p, const void* data, TwoLayer& f) {
+        return f.GetScratchBuffer().PathDestValid(p, data != nullptr);
+    };
+    d.edge_cost = [](PathNode& parent, PathNode& child, int, const void*, TwoLayer& f) {
+        return f.GetScratchBuffer().PathCost(parent, child);
+    };
+    d.valid = [](PathNode* parent, PathNode& child, int, const void*, TwoLayer& f) {
+        return f.GetScratchBuffer().PathValid(parent, child);
+    };
+    d.notify_child = [](PathNode* parent, PathNode& child, int event, const void*, TwoLayer& f) {
+        return f.GetScratchBuffer().PathAdd(parent, child, event);
+    };
+    d.notify_list = [](PathNode*, PathNode& node, int event, const void*, TwoLayer& f) {
+        return f.PathNodeAdd(node, event);
+    };
+    d.extra_count = [](const PathNode& node, TwoLayer& f) {
+        return f.GetScratchBuffer().PathNodeExtraChildrenCount(node);
+    };
+    d.extra_child = [](const PathNode& node, int index, PlotCoord& out, TwoLayer& f) {
+        return f.path.PathNodeGetExtraChildren(node, index, out);
+    };
+    d.initialize = [](const void*, const PathFormation* input, TwoLayer& f) {
+        if (!input || !input->formation) throw std::invalid_argument("Missing path formation");
+        f.GetScratchBuffer().PathInitialize(*input);
+    };
+    d.uninitialize = [](TwoLayer& f) { f.path.PathUninitialize(); };
+    return d;
+}
+
+// Adapt the existing trade, map and region callback objects to individual slots.
+PathDelegates bind_callbacks(PathCallbacks& c) {
+    PathDelegates d;
+    d.is_path_dest = [&c](PlotCoord p, const void*, TwoLayer&) { return c.PathDest(p); };
+    d.dest_valid = [&c](PlotCoord p, const void*, TwoLayer&) { return c.PathDestValid(p); };
+    d.edge_cost = [&c](PathNode& a, PathNode& b, int, const void*, TwoLayer&) {
+        return c.PathCost(a, b);
+    };
+    d.valid = [&c](PathNode* a, PathNode& b, int, const void*, TwoLayer&) {
+        return c.PathValid(a, b);
+    };
+    d.notify_child = [&c](PathNode* a, PathNode& b, int event, const void*, TwoLayer&) {
+        return c.PathAdd(a, b, event);
+    };
+    d.notify_list = [&c](PathNode*, PathNode& b, int event, const void*, TwoLayer&) {
+        return c.PathNodeAdd(b, event);
+    };
+    d.extra_count = [&c](const PathNode& n, TwoLayer&) { return c.PathNodeExtraChildrenCount(n); };
+    d.extra_child = [&c](const PathNode& n, int i, PlotCoord& out, TwoLayer&) {
+        return c.PathNodeGetExtraChildren(n, i, out);
+    };
+    d.initialize = [&c](const void*, const PathFormation*, TwoLayer&) { c.PathInitialize(); };
+    d.uninitialize = [&c](TwoLayer&) { c.PathUninitialize(); };
+    return d;
+}
+
+}  // namespace
+
+// Linux XP2 RVA 0x2a501b0
+InitializationParameters::InitializationParameters() = default;
+
+// Linux XP2 RVA 0x2a50260
+InitializationParameters::InitializationParameters(const Map& map)
+    : grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()} {}
+
+// Linux XP2 RVA 0x2a53e50
+TwoLayer::TwoLayer() = default;
+
+// Standalone adapter for an initialized finder. Only the direct formation
+// tests opt in to a heuristic. The movement pool binds the XP2 defaults.
+TwoLayer::TwoLayer(Grid grid, Execution host, PathCallbacks* callbacks) : TwoLayer() {
+    execution = host;
+    InitializationParameters parameters;
+    parameters.grid = grid;
+    if (callbacks) {
+        parameters.delegates = bind_callbacks(*callbacks);
+        InitializeInstance(parameters);
+    } else {
+        parameters.delegates = formation_delegates();
+        parameters.delegates.heuristic = &PathSearch::PathHeuristic;
+        Initialize(parameters);
+    }
+}
+
+// Linux XP2 RVA 0x2a50590
+void TwoLayer::UninitializeInstance() {
+    // Discard references to released nodes. The original never uses them
+    // between destruction of the rows and the next initialization.
+    open.clear();
+    closed.clear();
+    pending.clear();
+    last_node = nullptr;
+    path.last = {};
+    std::vector<PathNode>().swap(normal_nodes);
+}
+
+// Linux XP2 RVA 0x2a540c0
+void TwoLayer::Uninitialize() {
+    UninitializeInstance();
+    std::vector<PathNode>().swap(partial_nodes);
+}
+
+// Linux XP2 RVA 0x2a50650
+void TwoLayer::InitializeInstance(const InitializationParameters& parameters) {
+    const auto grid = parameters.grid;
+    if (grid.width < 0 || grid.height < 0 || grid.width > 32768 || grid.height > 32768) {
         throw std::invalid_argument("Pathfinder dimensions must fit signed node coordinates");
     }
+    Uninitialize();
+    static_cast<PathDelegates&>(*this) = parameters.delegates;
+    data = parameters.data;
     path.grid = grid;
-    path.origin = {-1, -1};
+    path.origin = path.destination = {-1, -1};
+    path.flags = 0;
+    force_reset = false;
+    SetAbort(false);
+    pending.reserve(16);
     normal_nodes.reserve(grid.width * grid.height);
     for (int32_t x = 0; x < grid.width; ++x) {
         for (int32_t y = 0; y < grid.height; ++y) {
-            normal_nodes.push_back({static_cast<std::int16_t>(x), static_cast<std::int16_t>(y)});
+            auto& node = normal_nodes.emplace_back(PathNode::WorkingNode());
+            node.x = static_cast<std::int16_t>(x);
+            node.y = static_cast<std::int16_t>(y);
         }
     }
-    if (callbacks) heuristic = nullptr;
-    else partial_nodes = normal_nodes;
+}
+
+// Linux XP2 RVA 0x2a53ee0
+void TwoLayer::Initialize(const InitializationParameters& parameters) {
+    Uninitialize();
+    InitializeInstance(parameters);
+    partial_nodes = normal_nodes;
+}
+
+// Linux XP2 RVA 0x294b910
+MovementPathFinder::MovementPathFinder() = default;
+
+// Linux XP2 RVA 0x294b970
+void MovementPathFinder::Initialize(const InitializationParameters& parameters) {
+    TwoLayer::Initialize(parameters);
+}
+
+// Linux XP2 RVA 0x294b980
+void MovementPathFinder::Uninitialize() { TwoLayer::Uninitialize(); }
+
+// Linux XP2 RVA 0x2a50910
+void TwoLayer::GetLock() { lock.lock(); }
+
+// Linux XP2 RVA 0x2a50920
+bool TwoLayer::TryLock() { return lock.try_lock(); }
+
+// Linux XP2 RVA 0x2a50930
+void TwoLayer::ReleaseLock() { lock.unlock(); }
+
+// Linux XP2 RVA 0x2945100
+MovementPathFinder* Movement::AcquirePathFinder() {
+    if (finders.empty()) throw std::logic_error("Formation pathfinder pool is not initialized");
+    for (;;) {
+        for (auto& finder : finders) {
+            if (finder->TryLock()) return finder.get();
+        }
+        std::this_thread::yield();
+    }
+}
+
+// Linux XP2 RVA 0x2947620
+void Movement::Uninitialize() {
+    while (!finders.empty()) finders.pop_back();
+}
+
+// Linux XP2 RVA 0x294a930
+void* TwoLayer::GetScratchPointer1() { return scratch1; }
+
+// Linux XP2 RVA 0x294a950
+PathSearch& TwoLayer::GetScratchBuffer() { return path; }
+
+// Linux XP2 RVA 0x294a960
+uint32_t TwoLayer::GetInfo() const { return path.flags; }
+
+// Linux XP2 RVA 0x294abf0
+PathNode* TwoLayer::GetLastNode() { return last_node; }
+
+// Linux XP2 RVA 0x294ac20
+int32_t TwoLayer::GetDestX() const { return path.destination.x; }
+
+// Linux XP2 RVA 0x294ac30
+int32_t TwoLayer::GetDestY() const { return path.destination.y; }
+
+// Linux XP2 RVA 0x2c10d80
+int32_t TwoLayer::GetStartX() const { return path.origin.x; }
+
+// Linux XP2 RVA 0x2c10d90
+int32_t TwoLayer::GetStartY() const { return path.origin.y; }
+
+// Linux XP2 RVA 0x2d063e0
+bool TwoLayer::IsWrapX() const { return path.grid.wrap_x; }
+
+// Linux XP2 RVA 0x2d063f0
+bool TwoLayer::IsWrapY() const { return path.grid.wrap_y; }
+
+// Linux XP2 RVA 0x294add0
+void TwoLayer::SetAbort(bool abort) { path.abort = abort; }
+
+// Linux XP2 RVA 0x2a541a0
+const Map::Plot* TwoLayer::GetPathEndTurnPlot() const {
+    const PathNode* node = last_node;
+    if (!node) return nullptr;
+    if (node->parent) {
+        while (node && node->turn != 1) node = node->parent;
+        if (!node) return nullptr;
+    }
+    if (!path.map) throw std::logic_error("A path end plot requires a bound map");
+    return path.map->GetPlot(node->location());
+}
+
+// Linux XP2 RVA 0x2949c00
+PathDelegates::Destination TwoLayer::SetIsPathDestDelegate(Destination value) {
+    return std::exchange(is_path_dest, std::move(value));
+}
+
+// Linux XP2 RVA 0x2949c60
+PathDelegates::Node TwoLayer::SetValidDelegate(Node value) {
+    return std::exchange(valid, std::move(value));
+}
+
+// Linux XP2 RVA 0x2949ca0
+PathDelegates::Node TwoLayer::SetNotifyListDelegate(Node value) {
+    return std::exchange(notify_list, std::move(value));
+}
+
+// Linux XP2 RVA 0x2949ee0
+PathDelegates::Node TwoLayer::SetNotifyChildDelegate(Node value) {
+    return std::exchange(notify_child, std::move(value));
+}
+
+// Linux XP2 RVA 0x294a080
+PathDelegates::Destination TwoLayer::SetDestValidDelegate(Destination value) {
+    return std::exchange(dest_valid, std::move(value));
+}
+
+// Linux XP2 RVA 0x294a0d0
+PathDelegates::Initializer TwoLayer::GetInitializeDelegate() const { return initialize; }
+
+// Linux XP2 RVA 0x294a0f0
+PathDelegates::Initializer TwoLayer::SetInitializeDelegate(Initializer value) {
+    return std::exchange(initialize, std::move(value));
+}
+
+// Linux XP2 RVA 0x294a1e0
+PathDelegates::Heuristic TwoLayer::SetHeuristicDelegate(Heuristic value) {
+    return std::exchange(heuristic, std::move(value));
+}
+
+// Linux XP2 RVA 0x294ae00
+bool TwoLayer::IsPathDest(PlotCoord p) {
+    return is_path_dest && is_path_dest(p, data, *this) != 0;
+}
+
+// Linux XP2 RVA 0x2a52340
+int32_t TwoLayer::udFunc(const Node& callback, PathNode* parent, PathNode& child, int32_t event) {
+    return q8(callback ? callback(parent, child, event, data, *this) : 1);
+}
+
+// Linux XP2 RVA 0x2a52510
+int32_t TwoLayer::udFunc(const Cost& callback, PathNode& parent, PathNode& child, int32_t event) {
+    return callback ? callback(parent, child, event, data, *this) : q8(1);
 }
 
 // Linux XP2 RVA 0x294aab0
@@ -1430,6 +1766,165 @@ void TwoLayer::SetScratchPointer2(void* value) {
     scratch2 = value;
 }
 
+// Linux XP2 RVA 0x21b78d0
+void PlotsOnly::Initialize(const Unit& unit, bool moves_required, int32_t turns) {
+    require_moves = moves_required;
+    // The separate range read has no effect on the capacity calculation.
+    const uint32_t radius = static_cast<uint32_t>(unit.GetMaxMoves()) * static_cast<uint32_t>(turns);
+    positions.reserve(static_cast<int32_t>(1u + 3u * radius * (radius + 1)));
+}
+
+// Linux XP2 RVA 0x294a9d0
+bool PlotsOnly::GetsCombatInfo() const { return false; }
+
+// Linux XP2 RVA 0x21b7910
+void PlotsOnly::AddReachablePosition(PlotCoord p, PlotCoord, uint32_t, int32_t remaining_q8,
+                                     bool combat) {
+    if (combat || (require_moves && remaining_q8 == 0)) return;
+    if (std::find(positions.begin(), positions.end(), p) == positions.end()) positions.push_back(p);
+}
+
+// Linux XP2 RVA 0x2945150
+bool MovementPathFinder::BreadthFirstPathDest(PlotCoord) const { return false; }
+
+// Linux XP2 RVA 0x2949730
+int32_t MovementPathFinder::BreadthFirstPathHeuristic(PlotCoord, PlotCoord, int32_t) const {
+    return 0;
+}
+
+// Linux XP2 RVA 0x2945570
+void MovementPathFinder::CustomMovesRemainingPathInitialize(const PathFormation& input) {
+    path.PathInitialize(input);
+    GetScratchBuffer().starting_q8 = q8(formation->GetMaxMoves(input.units));
+}
+
+// Linux XP2 RVA 0x2945160
+bool MovementPathFinder::BreadthFirstPathValid(PathNode* parent, PathNode& child) {
+    path.PathNodeInitializeCache(parent, child);
+    path.CalculateMovementPoints(parent, child);
+    auto& cache = GetScratchBuffer();
+    if (parent && parent->cache.enemy_obstructs) return false;
+
+    bool forced_stop = false;
+    const auto to = child.location();
+    if (const auto* plot = reach.plot(to)) {
+        if (plot->district_type != -1 && path.queries.at_war(cache.GetOwner(), plot->owner)) {
+            forced_stop = reach.district_hit_points(plot->district_type).value_or(0) > 0;
+        }
+        if (!forced_stop && reach.is_unit(to) && !(move_flags & 0x200)) {
+            for (const auto& occupant : reach.units(to, cache.layer)) {
+                if (path.queries.at_war(cache.GetOwner(), occupant.owner) && occupant.unit &&
+                    fortify::IsCombat(*occupant.unit)) {
+                    forced_stop = true;
+                }
+            }
+        }
+    }
+    if (forced_stop) {
+        auto& last = cache.last;
+        last.cost_q8 = add(cache.GetLastMovementCost(), cache.GetLastMovementRemaining());
+        last.remaining_q8 = last.exit_q8 = 0;
+    }
+    // Even a forced stop performs the source ZOC query before bypassing rejection.
+    if (parent && !(move_flags & 0x200) && parent->location() != path.FormationLocation() &&
+        reach.in_zoc(parent->location()) && !forced_stop) return false;
+    if (cache.GetLastMovementTurns() > max_turns) return false;
+    if (cache.GetLastMovementTurns() == max_turns &&
+        cache.GetLastMovementRemaining() < q8(minimum_moves)) return false;
+    return path.PathValid(parent, child);
+}
+
+// Linux XP2 RVA 0x294a5c0
+bool MovementPathFinder::BreadthFirstPlanningPathNodeAdd(PathNode* parent, PathNode& node,
+                                                         int32_t event) {
+    auto* out = static_cast<PlotsOnly*>(GetScratchPointer1());
+    if (out && (event == 5 || (!parent && event == 3))) {
+        const auto p = node.location();
+        const auto& c = node.cache;
+        bool allowed = !c.visible || (c.valid_location && !c.mountain && !c.impassable);
+        if (allowed && c.visible && c.GetNumFriendlyUnitsOfType()) {
+            const auto occupants = reach.units(p, GetScratchBuffer().layer);
+            allowed = occupants.empty() || occupants.front().owner == path.GetOwner();
+        }
+        if (allowed && path.queries.placement(p, MoveOptionsToPlacementValidateOptions(GetInfo()))) {
+            out->AddReachablePosition(p, node.parent ? node.parent->location() : p,
+                                      node.turn, node.remaining_q8, false);
+        }
+    }
+    return PathNodeAdd(node, event);
+}
+
+// Linux XP2 RVA 0x294a7c0
+bool MovementPathFinder::BreadthFirstPlanningChildNodeAdd(PathNode* parent, PathNode& child,
+                                                          int32_t event) {
+    auto* out = static_cast<PlotsOnly*>(GetScratchPointer1());
+    if (!out || !out->GetsCombatInfo()) return path.PathAdd(parent, child, event);
+    path.CalculateMovementPoints(parent, child);
+    auto& cache = GetScratchBuffer();
+    const auto p = child.location();
+    out->AddReachablePosition(p, parent ? parent->location() : p, cache.GetLastMovementTurns(),
+                              cache.GetLastMovementRemaining(), true);
+    if (event != 5) {
+        child.remaining_q8 = cache.GetLastMovementRemaining();
+        child.turn = cache.GetLastMovementTurns();
+        child.exit_q8 = cache.GetLastMovementExitCost();
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x294a2a0
+void Movement::BreadthFirstSearch(const PathFormation& input, PlotCoord origin, PlotsOnly& out,
+                                  bool full_moves, int32_t turns, uint32_t flags) {
+    if (turns != 1 && turns != 2) return;
+    if (!input.formation) throw std::invalid_argument("Missing path formation");
+    auto& f = *AcquirePathFinder();
+    f.SetScratchPointer1(&out);
+    auto dest = f.SetIsPathDestDelegate([&f](PlotCoord p, const void*, TwoLayer&) {
+        return f.BreadthFirstPathDest(p);
+    });
+    auto valid = f.SetValidDelegate([&f](PathNode* a, PathNode& b, int, const void*, TwoLayer&) {
+        return f.BreadthFirstPathValid(a, b);
+    });
+    auto list = f.SetNotifyListDelegate([&f](PathNode* a, PathNode& b, int e, const void*, TwoLayer&) {
+        return f.BreadthFirstPlanningPathNodeAdd(a, b, e);
+    });
+    auto child = f.SetNotifyChildDelegate([&f](PathNode* a, PathNode& b, int e, const void*, TwoLayer&) {
+        return f.BreadthFirstPlanningChildNodeAdd(a, b, e);
+    });
+    auto dest_valid = f.SetDestValidDelegate({});
+    auto initialize = f.GetInitializeDelegate();
+    if (full_moves) {
+        initialize = f.SetInitializeDelegate([&f](const void*, const PathFormation* request, TwoLayer&) {
+            f.CustomMovesRemainingPathInitialize(*request);
+        });
+    }
+    const auto restore = [&] {
+        f.SetIsPathDestDelegate(std::move(dest));
+        // XP2 saves an empty heuristic here, even if a caller had installed one.
+        f.SetHeuristicDelegate({});
+        f.SetValidDelegate(std::move(valid));
+        f.SetNotifyListDelegate(std::move(list));
+        f.SetNotifyChildDelegate(std::move(child));
+        f.SetInitializeDelegate(std::move(initialize));
+        f.SetDestValidDelegate(std::move(dest_valid));
+        f.SetScratchPointer1(nullptr);
+        f.ReleaseLock();
+    };
+    f.max_turns = turns;
+    f.minimum_moves = 0;
+    f.formation = input.formation;
+    f.move_flags = flags | 0x800;
+    if (!input.formation->HasMoved()) f.move_flags |= 0x100;
+    try {
+        f.GeneratePath(input, origin, PlotCoord::Default(), f.move_flags, false);
+    } catch (...) {
+        // A missing host query must not leave the borrowed result or callbacks installed.
+        restore();
+        throw;
+    }
+    restore();
+}
+
 // Linux XP2 RVA 0x2947610
 void Movement::SetMaxPathFinders(uint32_t count) {
     maximum = std::max(1u, count);
@@ -1461,11 +1956,12 @@ void Movement::Initialize(const Map& world) {
         finder.ForceReset();
         ++it;
     }
+    InitializationParameters parameters(world);
+    parameters.delegates = formation_delegates();
     while (finders.size() < maximum) {
-        // The formation methods are bound directly in TwoLayer. XP2 explicitly
-        // clears the heuristic delegate at 0x294613b.
-        auto finder = std::make_unique<TwoLayer>(grid, execution);
-        finder->heuristic = nullptr;
+        auto finder = std::make_unique<MovementPathFinder>();
+        finder->execution = execution;
+        finder->Initialize(parameters);
         finders.push_back(std::move(finder));
     }
     for (auto& finder : finders) {
@@ -1483,13 +1979,13 @@ bool TwoLayer::isValid(PlotCoord p) const {
 // Linux XP2 RVA 0x2a523f0
 int32_t TwoLayer::xRange(int32_t x) const {
     const auto width = path.grid.width;
-    return !path.grid.wrap_x ? x : x < 0 ? x % width + width : x % width;
+    return !IsWrapX() ? x : x < 0 ? x % width + width : x % width;
 }
 
 // Linux XP2 RVA 0x2a523c0
 int32_t TwoLayer::yRange(int32_t y) const {
     const auto height = path.grid.height;
-    return !path.grid.wrap_y ? y : y < 0 ? y % height + height : y % height;
+    return !IsWrapY() ? y : y < 0 ? y % height + height : y % height;
 }
 
 PathNode& TwoLayer::normal(PlotCoord p) {
@@ -1503,12 +1999,11 @@ PathNode& TwoLayer::GetPartialMoveNode(PlotCoord p) {
 
 // Linux XP2 RVA 0x29455e0
 bool TwoLayer::PathNodeAdd(PathNode& node, int32_t event) {
-    if (callbacks) return callbacks->PathNodeAdd(node, event);
     const auto to = node.location();
-    if (static_cast<uint32_t>(event) > 1 || node.remaining_q8 <= 0 || path.PathDest(to)) {
+    if (static_cast<uint32_t>(event) > 1 || node.remaining_q8 <= 0 || IsPathDest(to)) {
         return true;
     }
-    if ((path.flags & 4) && !path.queries.mountain(to) && !path.queries.canyon(to)) {
+    if ((GetInfo() & 4) && !path.queries.mountain(to) && !path.queries.canyon(to)) {
         return true;
     }
     auto& partial = GetPartialMoveNode(to);
@@ -1549,7 +2044,7 @@ void TwoLayer::AddToOpen(PathNode& node) {
     }
     const bool at_head = pos == open.begin();
     open.insert(pos, &node);
-    PathNodeAdd(node, at_head ? 1 : 0);
+    udFunc(notify_list, nullptr, node, at_head ? 1 : 0);
 }
 
 // Linux XP2 RVA 0x2a514d0
@@ -1572,10 +2067,10 @@ PathNode* TwoLayer::GetBest() {
     }
     auto* node = open.front();
     open.pop_front();
-    PathNodeAdd(*node, 2);
+    udFunc(notify_list, nullptr, *node, 2);
     node->status = PathNode::Status::closed;
     closed.push_back(node);
-    PathNodeAdd(*node, 3);
+    udFunc(notify_list, nullptr, *node, 3);
     return node;
 }
 
@@ -1596,21 +2091,12 @@ PathNode* TwoLayer::Pop() {
     return result;
 }
 
-int32_t TwoLayer::cost(PathNode& parent, PathNode& child) {
-    return callbacks ? callbacks->PathCost(parent, child) : path.PathCost(parent, child);
-}
-
-void TwoLayer::added(PathNode* parent, PathNode& child, int32_t event) {
-    if (callbacks) callbacks->PathAdd(parent, child, event);
-    else path.PathAdd(parent, child, event);
-}
-
 // Linux XP2 RVA 0x2a515b0
 void TwoLayer::UpdateParents(PathNode& start) {
     for (auto* parent = &start; parent; parent = Pop()) {
         for (const auto packed : parent->children) {
-            auto& child = normal({packed >> 8, packed & 255});
-            const auto known = AddClamped(parent->known_q8, cost(*parent, child));
+            auto& child = normal(packed.GetCoord());
+            const auto known = AddClamped(parent->known_q8, udFunc(edge_cost, *parent, child, 0));
             if (known < child.known_q8 && parent->parent != &child) {
                 child.known_q8 = known;
                 child.total_q8 = AddClamped(known, q8(child.heuristic));
@@ -1618,7 +2104,7 @@ void TwoLayer::UpdateParents(PathNode& start) {
                 if (child.status == PathNode::Status::open) {
                     UpdateOpenNode(child);
                 }
-                added(parent, child, 3);
+                udFunc(notify_child, parent, child, 3);
                 Push(child);
             }
         }
@@ -1627,8 +2113,8 @@ void TwoLayer::UpdateParents(PathNode& start) {
 
 // Linux XP2 RVA 0x2a51150
 void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
-    const auto known = AddClamped(parent.known_q8, cost(parent, child));
-    added(&parent, child, 5);
+    const auto known = AddClamped(parent.known_q8, udFunc(edge_cost, parent, child, 0));
+    udFunc(notify_child, &parent, child, 5);
     if (child.status != PathNode::Status::unseen) {
         parent.PushChild(child);
         if (known >= child.known_q8) {
@@ -1639,9 +2125,9 @@ void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
         child.total_q8 = AddClamped(known, q8(child.heuristic));
         if (child.status == PathNode::Status::open) {
             UpdateOpenNode(child);
-            added(&parent, child, 1);
+            udFunc(notify_child, &parent, child, 1);
         } else {
-            added(&parent, child, 2);
+            udFunc(notify_child, &parent, child, 2);
             UpdateParents(child);
         }
         return;
@@ -1652,7 +2138,7 @@ void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
         ? heuristic(path, child.location(), path.destination, subtract(known, parent.known_q8))
         : 0;
     child.total_q8 = AddClamped(known, q8(child.heuristic));
-    added(&parent, child, 4);
+    udFunc(notify_child, &parent, child, 4);
     AddToOpen(child);
     parent.PushChild(child);
 }
@@ -1662,7 +2148,7 @@ void TwoLayer::CreateChildren(PathNode& parent) {
     const auto visit = [&](PlotCoord p) {
         if (isValid(p)) {
             auto& child = normal(p);
-            if (callbacks ? callbacks->PathValid(&parent, child) : path.PathValid(&parent, child)) {
+            if (udFunc(valid, &parent, child, 0) > 0) {
                 LinkChild(parent, child);
             }
         }
@@ -1677,12 +2163,11 @@ void TwoLayer::CreateChildren(PathNode& parent) {
             return;
         }
     }
-    const auto count = callbacks ? callbacks->PathNodeExtraChildrenCount(parent)
-                                 : path.PathNodeExtraChildrenCount(parent);
+    if (!extra_count || !extra_child) return;
+    const auto count = extra_count(parent, *this);
     for (int32_t i = 0; i < count; ++i) {
         PlotCoord exit;
-        const bool found = callbacks ? callbacks->PathNodeGetExtraChildren(parent, i, exit)
-                                     : path.PathNodeGetExtraChildren(parent, i, exit);
+        const bool found = extra_child(parent, i, exit, *this);
         if (!found) {
             throw std::logic_error("Portal exits changed during path generation");
         }
@@ -1703,7 +2188,7 @@ int32_t TwoLayer::Step() {
         }
     }
     if (!last_node) return -1;
-    return callbacks ? callbacks->PathDest(last_node->location()) : path.PathDest(last_node->location());
+    return IsPathDest(last_node->location());
 }
 
 // Linux XP2 RVA 0x2947500
@@ -1712,16 +2197,14 @@ void PathSearch::PathUninitialize() const {}
 // Linux XP2 RVA 0x2a50940
 bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, PlotCoord to,
                                     uint32_t flags, bool reuse) {
-    reuse = reuse && !force_reset && from == path.origin && flags == path.flags;
+    reuse = reuse && !force_reset && from.x == GetStartX() && from.y == GetStartY()
+        && flags == GetInfo();
     path.destination = to;
     path.origin = from;
     path.flags = flags;
-    if (callbacks) callbacks->PathInitialize();
-    else if (input) path.PathInitialize(*input);
-    else throw std::invalid_argument("Missing pathfinder callbacks");
+    if (initialize) initialize(data, input, *this);
     const auto finish = [&] {
-        if (callbacks) callbacks->PathUninitialize();
-        else path.PathUninitialize();
+        if (uninitialize) uninitialize(*this);
     };
     if (!isValid(from)) {
         finish();
@@ -1742,7 +2225,7 @@ bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, 
         last_node = nullptr;
         pending.clear();
         force_reset = false;
-        path.abort = false;
+        SetAbort(false);
         auto& root = normal(from);
         root.Clear();
         if (heuristic) {
@@ -1752,18 +2235,17 @@ bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, 
             root.total_q8 = root.known_q8;
         }
         open.push_back(&root);
-        PathNodeAdd(root, 1);
-        if (callbacks) callbacks->PathValid(nullptr, root);
-        else (void)path.PathValid(nullptr, root);
-        added(nullptr, root, 0);
+        udFunc(notify_list, nullptr, root, 1);
+        udFunc(valid, nullptr, root, 0);
+        udFunc(notify_child, nullptr, root, 0);
     }
-    if (!(callbacks ? callbacks->PathDestValid(to) : path.PathDestValid(to, true))) {
+    if (dest_valid && !dest_valid(to, data, *this)) {
         finish();
         return false;
     }
     // The validator receives the requested coordinates. The closed-node
     // probe then reloads the destination from the finder.
-    const auto target = path.destination;
+    const PlotCoord target{GetDestX(), GetDestY()};
     if (isValid(target) && normal(target).status == PathNode::Status::closed) {
         last_node = &normal(target);
         finish();
@@ -1778,11 +2260,11 @@ bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, 
 }
 
 // Linux XP2 RVA 0x2a545e0
-void TwoLayer::SetData(const Formation* formation) {
-    if (reset_on_data_change && data != formation) {
-        force_reset = true;
+void TwoLayer::SetData(const void* value) {
+    if (reset_on_data_change && data != value) {
+        ForceReset();
     }
-    data = formation;
+    data = value;
 }
 
 // Linux XP2 RVA 0x2a54220

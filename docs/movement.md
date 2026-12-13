@@ -275,8 +275,8 @@ initializer at `0x29475d0` only applies a nonzero setting. The explicit setter
 clamps to at least one. Map initialization at `0x2945f40` trims the pool
 first, removes incompatible dimensions, updates wrap flags and requests a
 reset on retained finders. It then fills missing slots and clears both
-scratch pointers on every finder. The formation callbacks are direct
-methods in C++. XP2 installs a null heuristic at `0x294613b`. Pool-created
+scratch pointers on every finder. Each new finder receives the
+formation callbacks. XP2 installs a null heuristic at `0x294613b`. Pool-created
 finders therefore search without it. A standalone `TwoLayer` retains the
 optional heuristic for direct callback work. Use a finder from the
 initialized pool in `MoveServices::finder` and rebind after map changes.
@@ -294,8 +294,8 @@ starting with the two Linux path notes cited above. The
 
 * The host gate at `0x2a54220` refuses a null formation or an application
   thread query while the core executes. The standalone caller supplies
-  these two facts. Pool locks, allocation details and checksum logging are
-  excluded. This code draws no random numbers.
+  these two facts. Direct orders borrow a bound finder. Allocation details
+  and checksum logging are excluded. This code draws no random numbers.
 * `PathInitialize` at `0x2947210` rebuilds the movement memo, member
   predicates and domain for every request. The minimum of member maxima
   starts at zero. The five domain minima start at INT_MAX. Escort bonuses
@@ -357,6 +357,73 @@ rejected stops, portal order, early stops before expensive steps, reuse
 and propagation. The [archived adjacent move](skip_turn.md) checks final
 effects only. A same-phase native comparison of the selected chain and
 search order remains open.
+
+## Finder state and reachable plots
+
+The [pathfinder records](functions/pathfinder.tsv) cover the individual
+delegate slots, cache reads and bounded search. The evidence starts with
+the two Linux search notes above. I checked the pinned module's call sites,
+including the changed delegates in the plots-only traversal at
+`0x294a2a0` and their restoration at `0x294a482`.
+
+* `InitializationParameters` starts with empty delegates, null data and
+  either zero or map dimensions. `InitializeInstance` copies the slots and
+  data, sets both coordinate pairs to (-1, -1), clears request flags,
+  abort and forced reset, and constructs normal nodes column by column.
+  `TwoLayer::Initialize` adds independent partial nodes. Reinitialization
+  invalidates borrowed nodes and the preview that references them. External
+  scratch pointers survive until the pool or caller resets them. Storage
+  uses C++ containers and excludes aligned allocation and log output.
+* Each setter returns the previous callback. An empty integer or Q8
+  dispatcher returns 256 raw. The integer dispatcher converts its result
+  to Q8 before the positive edge test. Destination predicates accept any
+  nonzero integer. The separate destination validator admits an empty
+  slot. The list callback always receives a null parent, including when
+  closing a node with a populated parent link.
+* `GetScratchBuffer` exposes the finder's live `PathSearch` for formation
+  callbacks. It shares the five base-move values across preview and
+  renewal. Final destination uses optional map coordinates. The cached
+  visibility pointer borrows its instance. `GetPathEndTurnPlot` follows
+  the result chain back to the nearest turn-one node. A parentless last
+  node resolves immediately regardless of turn.
+* `AcquirePathFinder` retries the initialized pool from the first slot,
+  using a recursive mutex for each finder. Pair acquisition with
+  `ReleaseLock` on the same thread. Keep the pool and world queries stable
+  until release. Calling it before pool initialization throws instead of
+  spinning on an empty array.
+
+`Movement::BreadthFirstSearch` takes a live formation, its current location,
+a `PlotsOnly` result and an external one- or two-turn budget. Other budgets
+return before acquisition. The request adds 0x800 and, for an unmoved
+formation, 0x100. The optional full-movement initializer replaces the
+starting Q8 balance with the whole formation maximum converted to Q8.
+The search uses an invalid destination and expands to exhaustion. It
+restores the saved callbacks, clears the heuristic and the first scratch
+pointer, and releases its finder. The caller chooses any subsequent order.
+
+Bind the ordinary `PathQueries` and each pool finder's `reach` queries
+for the active formation. Supply plot lookup, district definition hit
+points, the layer-zero unit predicate, ordered occupants for the cached
+layer and source ZOC without a destination exception. Include unresolved
+IDs with their owner and a null unit pointer. The live placement method
+`IsSlowedByZOC(formation_location, source, {})` supplies this ZOC check.
+
+The bounded validator at `0x2945160` computes the preview before rejecting
+an obstructing parent. An enemy district with positive definition hit
+points or an enemy combat unit consumes the remaining balance and clears
+the exit charge. The forced stop still checks intermediate source control
+but can pass it. Flag 0x200 skips the unit list and source control check.
+The turn and final-turn movement bounds run before ordinary path validity.
+When a node closes, visible stops require a valid location, passable
+terrain and a compatible first occupant if the cached friendly count is
+nonzero. Hidden stops still run placement. Nonzero placement permits
+reporting. The output retains unique coordinates in encounter order and
+can exclude exactly zero remaining movement. It ignores combat reports.
+
+These new checks use synthetic worlds. The archive below covers movement
+costs and restoration only. Native comparisons of reachable-plot ordering,
+callback replacement and end-turn selection remain open. The search makes
+no direct gameplay RNG draws.
 
 ## Verification
 

@@ -9,6 +9,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -169,6 +170,16 @@ private:
     void CrossShore(Values&) const;
 };
 
+struct PackedCoord {
+    std::uint16_t value;
+
+    PackedCoord(std::uint32_t x, std::uint32_t y);
+    [[nodiscard]] std::int32_t GetX() const;
+    [[nodiscard]] std::int32_t GetY() const;
+    [[nodiscard]] PlotCoord GetCoord() const;
+    bool operator==(const PackedCoord&) const = default;
+};
+
 // One pathfinder search owns the nodes. Parent links and the last edge's
 // identities must stay valid for the duration of the search.
 struct PathNode {
@@ -197,12 +208,17 @@ struct PathNode {
         bool full = false;
         bool feature_blocks = false;
         std::uint16_t friendly = 0;
+
+        void SetNumFriendlyUnitsOfType(std::uint32_t);
+        [[nodiscard]] std::uint32_t GetNumFriendlyUnitsOfType() const;
     } cache{};
 
     enum class Status : std::int16_t { unseen = -1, open, closed };
     Status status = Status::unseen;
     std::int32_t total_q8 = 0, known_q8 = 0, heuristic = 0;
-    std::vector<std::uint16_t> children{};
+    std::vector<PackedCoord> children{};
+
+    [[nodiscard]] static PathNode WorkingNode();
 
     void Clear();
     void PushChild(const PathNode& child);
@@ -276,7 +292,7 @@ struct PathSearch {
     std::int32_t owner, domain, tribe;
     bool human, automated, can_attack, includes_land, includes_naval;
     std::uint32_t unit_limit;
-    std::int32_t starting_q8, land_base, naval_base, maximum;
+    std::int32_t starting_q8, maximum;
     PathQueries queries;
     PathPreview last{};
     bool abort = false;
@@ -295,6 +311,24 @@ struct PathSearch {
     [[nodiscard]] std::int32_t GetDomainType() const;
     [[nodiscard]] std::int32_t GetReligion() const;
     [[nodiscard]] bool IgnoresZOC() const;
+    [[nodiscard]] std::int32_t GetLastMovementTurns() const;
+    [[nodiscard]] std::int32_t GetLastMovementRemaining() const;
+    [[nodiscard]] std::int32_t GetLastMovementExitCost() const;
+    [[nodiscard]] std::int32_t GetLastMovementCost() const;
+    [[nodiscard]] const visibility::Instance* GetPlayerVisibility() const;
+    [[nodiscard]] std::int32_t GetStartingMovementRemaining() const;
+    [[nodiscard]] std::optional<PlotCoord> GetFinalDestination() const;
+    [[nodiscard]] std::int32_t GetBaseMoves(std::int32_t for_domain) const;
+    [[nodiscard]] std::int32_t GetMaxMoves() const;
+    [[nodiscard]] bool IncludesLandUnit() const;
+    [[nodiscard]] bool IncludesNavalUnit() const;
+    [[nodiscard]] bool IncludesAirUnit() const;
+    [[nodiscard]] bool IncludesHoverUnit() const;
+    [[nodiscard]] bool IsHuman() const;
+    [[nodiscard]] bool IsAutomated() const;
+    [[nodiscard]] bool IsEmbarked() const;
+    [[nodiscard]] bool CanAttack() const;
+    [[nodiscard]] std::int32_t GetBarbarianTribeIndex() const;
     void PathInitialize(const PathFormation&);
     void PathUninitialize() const;
     [[nodiscard]] std::int32_t PathCost(const PathNode& parent, const PathNode& child);
@@ -518,23 +552,51 @@ struct PathCallbacks {
     }
 };
 
+struct TwoLayer;
+
+// Formation callbacks borrow PathFormation during initialization. Other
+// delegates receive the current data pointer, also used for reuse checks.
+struct PathDelegates {
+    using Destination = std::function<std::int32_t(PlotCoord, const void*, TwoLayer&)>;
+    using Heuristic = std::function<std::int32_t(const PathSearch&, PlotCoord, PlotCoord, std::int32_t)>;
+    using Node = std::function<std::int32_t(PathNode*, PathNode&, std::int32_t, const void*, TwoLayer&)>;
+    using Cost = std::function<std::int32_t(PathNode&, PathNode&, std::int32_t, const void*, TwoLayer&)>;
+    using Initializer = std::function<void(const void*, const PathFormation*, TwoLayer&)>;
+
+    Destination is_path_dest, dest_valid;
+    Heuristic heuristic;
+    Cost edge_cost;
+    Node valid, notify_child, notify_list;
+    std::function<std::int32_t(const PathNode&, TwoLayer&)> extra_count;
+    std::function<bool(const PathNode&, std::int32_t, PlotCoord&, TwoLayer&)> extra_child;
+    Initializer initialize;
+    std::function<void(TwoLayer&)> uninitialize;
+};
+
+struct InitializationParameters {
+    Grid grid{};
+    PathDelegates delegates{};
+    const void* data = nullptr;
+
+    InitializationParameters();
+    explicit InitializationParameters(const Map&);
+};
+
 // The node arrays own every link, including the chain borrowed by CopyPath.
 // Configure queries for the active formation, layer and final destination.
-struct TwoLayer {
+struct TwoLayer : PathDelegates {
     struct Execution {
         bool app_thread;
         bool core_executing;
     };
 
+    TwoLayer();
     explicit TwoLayer(Grid grid, Execution execution, PathCallbacks* delegates = nullptr);
     TwoLayer(const TwoLayer&) = delete;
     TwoLayer& operator=(const TwoLayer&) = delete;
-    Execution execution;
+    Execution execution{};
     PathSearch path{};
     PathNode* last_node = nullptr;
-    // Standalone callers may use a heuristic. Movement::Initialize binds null.
-    std::function<std::int32_t(const PathSearch&, PlotCoord, PlotCoord, std::int32_t)>
-        heuristic = &PathSearch::PathHeuristic;
     bool reset_on_data_change = false;
     bool force_reset = false;
     void* scratch1 = nullptr;
@@ -546,7 +608,39 @@ struct TwoLayer {
     void ForceReset();
     void SetScratchPointer1(void*);
     void SetScratchPointer2(void*);
-    void SetData(const Formation*);
+    void SetData(const void*);
+    void SetAbort(bool);
+    [[nodiscard]] void* GetScratchPointer1();
+    [[nodiscard]] PathSearch& GetScratchBuffer();
+    [[nodiscard]] PathNode* GetLastNode();
+    [[nodiscard]] const Map::Plot* GetPathEndTurnPlot() const;
+    [[nodiscard]] std::uint32_t GetInfo() const;
+    [[nodiscard]] std::int32_t GetStartX() const;
+    [[nodiscard]] std::int32_t GetStartY() const;
+    [[nodiscard]] std::int32_t GetDestX() const;
+    [[nodiscard]] std::int32_t GetDestY() const;
+    [[nodiscard]] bool IsWrapX() const;
+    [[nodiscard]] bool IsWrapY() const;
+
+    Destination SetIsPathDestDelegate(Destination);
+    Destination SetDestValidDelegate(Destination);
+    Node SetValidDelegate(Node);
+    Node SetNotifyListDelegate(Node);
+    Node SetNotifyChildDelegate(Node);
+    Initializer GetInitializeDelegate() const;
+    Initializer SetInitializeDelegate(Initializer);
+    Heuristic SetHeuristicDelegate(Heuristic);
+    [[nodiscard]] bool IsPathDest(PlotCoord);
+    std::int32_t udFunc(const Node&, PathNode*, PathNode&, std::int32_t event);
+    std::int32_t udFunc(const Cost&, PathNode&, PathNode&, std::int32_t event);
+
+    void InitializeInstance(const InitializationParameters&);
+    void UninitializeInstance();
+    void Initialize(const InitializationParameters&);
+    void Uninitialize();
+    void GetLock();
+    bool TryLock();
+    void ReleaseLock();
 
     bool GeneratePath(const PathFormation&, PlotCoord from, PlotCoord to,
                       std::uint32_t flags, bool reuse);
@@ -573,27 +667,72 @@ struct TwoLayer {
     std::int32_t Step();
 
 private:
-    PathCallbacks* callbacks;
-    std::int32_t cost(PathNode& parent, PathNode& child);
-    void added(PathNode* parent, PathNode& child, std::int32_t event);
-    const Formation* data = nullptr;
+    const void* data = nullptr;
+    std::recursive_mutex lock;
     std::vector<PathNode> normal_nodes, partial_nodes;
     std::list<PathNode*> open;
     std::vector<PathNode*> closed, pending;
 };
 
-// Single-threaded host. A bound finder is borrowed until the pool changes.
+// Occupancy for the bounded search is independent of the visibility cache.
+// Include missing unit IDs with their owner and a null unit pointer.
+struct SearchOccupant {
+    std::int32_t owner;
+    const Unit* unit;
+};
+
+struct ReachabilityQueries {
+    std::function<const Plot*(PlotCoord)> plot;
+    std::function<std::optional<std::int32_t>(std::int32_t)> district_hit_points;
+    std::function<bool(PlotCoord)> is_unit;
+    std::function<std::span<const SearchOccupant>(PlotCoord, std::int32_t)> units;
+    std::function<bool(PlotCoord)> in_zoc;
+};
+
+struct PlotsOnly {
+    std::vector<PlotCoord> positions{};
+    bool require_moves = false;
+
+    void Initialize(const Unit&, bool moves_required, std::int32_t turns);
+    [[nodiscard]] bool GetsCombatInfo() const;
+    void AddReachablePosition(PlotCoord, PlotCoord parent, std::uint32_t turn,
+                              std::int32_t remaining_q8, bool combat);
+};
+
+struct MovementPathFinder final : TwoLayer {
+    MovementPathFinder();
+    void Initialize(const InitializationParameters&);
+    void Uninitialize();
+
+    const Formation* formation = nullptr;
+    std::uint32_t move_flags = 0;
+    std::int32_t max_turns = 0, minimum_moves = 0;
+    ReachabilityQueries reach{};
+
+    [[nodiscard]] bool BreadthFirstPathDest(PlotCoord) const;
+    [[nodiscard]] std::int32_t BreadthFirstPathHeuristic(PlotCoord, PlotCoord, std::int32_t) const;
+    void CustomMovesRemainingPathInitialize(const PathFormation&);
+    bool BreadthFirstPathValid(PathNode*, PathNode&);
+    bool BreadthFirstPlanningPathNodeAdd(PathNode*, PathNode&, std::int32_t event);
+    bool BreadthFirstPlanningChildNodeAdd(PathNode*, PathNode&, std::int32_t event);
+};
+
+// A bound finder is borrowed until the pool changes.
 struct Movement {
     // Linux XP2 RVA 0x2945f10
     explicit Movement(TwoLayer::Execution execution) : execution(execution) {}
     TwoLayer::Execution execution;
     const Map* map = nullptr;
-    std::vector<std::unique_ptr<TwoLayer>> finders{};
+    std::vector<std::unique_ptr<MovementPathFinder>> finders{};
 
     void SetMaxPathFinders(std::uint32_t);
     [[nodiscard]] std::uint32_t GetMaxPathFinders() const;
     void Initialize(const std::function<std::uint32_t(std::uint32_t, std::uint32_t)>& option);
     void Initialize(const Map&);
+    void Uninitialize();
+    MovementPathFinder* AcquirePathFinder();
+    void BreadthFirstSearch(const PathFormation&, PlotCoord origin, PlotsOnly&,
+                            bool full_moves, std::int32_t turns, std::uint32_t flags);
 
 private:
     std::uint32_t maximum = 1;
