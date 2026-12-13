@@ -1049,7 +1049,7 @@ void Player::AddBlock() {
     // Records supplied by a loading fixture may already occupy some slots.
     for (Hash i = first; i < slot_capacity; ++i) {
         if (!teleport_operations::FindSlot(cities, i))
-            free_slots.insert(free_slots.begin(), static_cast<std::uint16_t>(i));
+            free_slots.push_front(static_cast<std::uint16_t>(i));
     }
 }
 
@@ -1059,8 +1059,11 @@ Record* Player::Add(Id owner, const religion::PlayerReligion& faith, initializat
     if (free_slots.empty()) return nullptr;
     const auto slot = free_slots.back();
     free_slots.pop_back();
+    peak_slot = std::max(peak_slot, Hash(slot));
     const auto id = (++serial << 16) | slot;
-    return &cities.try_emplace(id, WorkerCityID{owner, id}, faith, signals).first->second;
+    auto& city = cities.try_emplace(id, WorkerCityID{owner, id}, faith, signals).first->second;
+    RefreshQueues();
+    return &city;
 }
 
 // The native destructor runs gameplay callbacks. Use an explicit release at
@@ -1085,6 +1088,7 @@ void Player::Remove(Hash id) {
     cities.at(key).identity.Uninitialize();
     cities.erase(key);
     free_slots.push_back(slot);
+    RefreshQueues();
 }
 
 // Linux XP2 RVA 0x2a58e10

@@ -1,0 +1,20 @@
+rva	implementation	test	status	limits
+0x1fcda40	c6::found_city::Player::Size	tests/player_cities_stream.cpp slots	implemented	Live size excludes released slots.
+0x20bcfd0	c6::found_city::Player::GetLastIndex	tests/player_cities_stream.cpp slots	implemented	High slot retained after removal.
+0x20bcfe0	c6::found_city::Player::GetAtIndex	tests/player_cities_stream.cpp slots	implemented	Raw slot index with a capacity check.
+0x2a579d0	c6::PlayerCitiesStream::Write	tests/player_cities_stream.cpp versions, player_body, archived	implemented	V15. The child city codec has its own limits.
+0x2a57ac0	c6::PlayerCitiesStream::Read	tests/player_cities_stream.cpp versions, player_body, archived	implemented	Requires initialized player managers, ordered building definitions and traits. Legacy versions tested synthetically.
+0x2a59790	c6::found_city::Player::CreateAt	tests/player_cities_stream.cpp slots	implemented	Supplied owner religion and optional game signals.
+0x2a5b840	c6::PlayerCitiesStream::WriteContainer	tests/player_cities_stream.cpp container, malformed	implemented	Rejects inconsistent slots locally. Iterates stored free order directly.
+0x2a5baa0	c6::PlayerCitiesStream::ReadContainer	tests/player_cities_stream.cpp container, malformed	partial	Loads into a reset roster. Stages city and transfer nodes and rejects inconsistent slots, unsupported tags and widths. No reuse of populated destinations.
+0x2a5c950	c6::found_city::Player::AddAt	tests/player_cities_stream.cpp slots	implemented	Returns an occupied slot unchanged and leaves the serial untouched.
+0x2a5d340	c6::found_city::Player::Capacity	tests/player_cities_stream.cpp slots	implemented	Eight slots per block.
+0x2a5d350	c6::found_city::Player::BeginIndex	tests/player_cities_stream.cpp slots	implemented	Starts the cursor at zero and advances to the first live record.
+0x2a5d360	c6::found_city::Player::NextIndex	tests/player_cities_stream.cpp slots	implemented	Scans holes through the highest allocated index.
+0x2a5d3c0	c6::found_city::Player::FreeSize	tests/player_cities_stream.cpp slots	implemented	Capacity minus live count.
+0x2a5d3e0	c6::found_city::Player::BeginFreeEntryIndex	tests/player_cities_stream.cpp slots	implemented	Free-list head or UINT32_MAX.
+0x2a5d3f0	c6::found_city::Player::NextFreeEntryIndex	tests/player_cities_stream.cpp slots	implemented	Stored deque order. Rejects an occupied or unknown index locally.
+0x2a5d420	c6::found_city::Player::Destroy	tests/player_cities_stream.cpp slots	implemented	Clears live records and releases logical blocks.
+0x2a5d480	c6::found_city::Player::Reserve	tests/player_cities_stream.cpp slots	implemented	Rounds up to whole blocks. Rejects more than 65536 slots.
+0x2a5ff90	c6::PlayerCitiesStream::ReadPair	tests/player_cities_stream.cpp pairs	implemented	Two building types, each resolved independently.
+0x2a60200	c6::PlayerCitiesStream::WritePair	tests/player_cities_stream.cpp pairs	implemented	Base hash precedes the replacement hash.

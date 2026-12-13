@@ -7,6 +7,7 @@
 #include "c6/starting_grants.hpp"
 #include "c6/trade.hpp"
 
+#include <deque>
 #include <string>
 
 namespace c6 { struct PromoteUnit; }
@@ -180,10 +181,13 @@ struct BuildingYieldRow {
 
 // Addresses must remain stable. The city turn, identity and religion components
 // borrow their owning city's population and the live player's religion.
+struct LoadedCity;
+
 struct Record {
     WorkerCityID key;
     City city{0, 0};
     CityBuildQueue queue{};
+    std::shared_ptr<LoadedCity> loaded{}; // Owns production and tourism bindings for a loaded city.
     CityBuildings buildings{};
     CityCitizens citizens{};
     CityTurnState turn{city, queue, citizens};
@@ -326,8 +330,26 @@ struct Player {
     List cities{};
     Hash peak = 0, serial = 0;
     // The back is the free-list head. Blocks append eight ascending slots.
-    Hash slot_capacity = 0;
-    std::vector<std::uint16_t> free_slots{};
+    Hash slot_capacity = 0, peak_slot = 0;
+    std::deque<std::uint16_t> free_slots{};
+    [[nodiscard]] Hash Capacity() const;
+    [[nodiscard]] Hash Size() const;
+    [[nodiscard]] Hash FreeSize() const;
+    [[nodiscard]] Hash BeginFreeEntryIndex() const;
+    [[nodiscard]] Hash NextFreeEntryIndex(Hash index) const;
+    [[nodiscard]] Id GetLastIndex() const;
+    [[nodiscard]] const Record* GetAtIndex(Id index) const;
+    [[nodiscard]] const Record* BeginIndex(Id& cursor) const;
+    [[nodiscard]] const Record* NextIndex(Id& cursor) const;
+    void Destroy();
+    void Reserve(Hash count);
+    Record* AddAt(Hash id, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
+    Record* CreateAt(Hash id, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
+
+    // Storage behind the player production manager's borrowed queue span.
+    std::vector<CityBuildQueue*> queues{};
+    PlayerBuildingProduction* production = nullptr;
+    void RefreshQueues();
     void AddBlock();
     Record* Add(Id owner, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
     void Remove(Hash id);

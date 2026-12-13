@@ -691,8 +691,8 @@ void World::Destroy(Record* city, bool transferring) {
     Remove(*city);
     if (eras) eras->players.at(key.owner).cities.erase(static_cast<Int>(key.id));
     std::erase(game.players.at(key.owner).city_order, static_cast<Int>(key.id));
-    states.at(key.owner).erase(key.id);
     cities.players.at(key.owner).Remove(key.id);
+    states.at(key.owner).erase(key.id);
     RefreshViews();
     if (transferring) return;
 
@@ -1414,7 +1414,8 @@ void CityRules::Clear(found_city::Player& manager) {
     manager.free_slots.clear();
     for (Hash i = manager.slot_capacity; i != 0; --i)
         manager.free_slots.push_back(static_cast<std::uint16_t>(i - 1));
-    manager.serial = 0;
+    manager.peak_slot = manager.serial = 0;
+    manager.RefreshQueues();
     if (manager.owner) manager.owner->city_order.clear();
 }
 

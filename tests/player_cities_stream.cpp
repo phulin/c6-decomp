@@ -1,0 +1,494 @@
+#include "c6/player_cities_stream.hpp"
+#include "c6/player_stream.hpp"
+#include "c6/player_bonuses.hpp"
+#include "c6/message_stream.hpp"
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+namespace init = initialization;
+using init::Id;
+using init::Hash;
+using init::none;
+using Ids = std::vector<Id>;
+using Pairs = std::vector<PlayerCitiesStream::Pair>;
+constexpr Hash buildings[]{0x81345671, 0x82345672, 0x83345673}, districts[]{0x84345674, 0x85345675};
+constexpr Hash projects[]{0x86345676}, units[]{0x87345677}, features[]{0x88345678};
+constexpr Hash continents[]{0xd6058dc5, 0x89345679};
+constexpr Hash yields[]{0x24f057ec, 0xbb19ce0a, 0xb761634a, 0x3a81f8ab, 0xeb3f55e8, 0x7f0f8e76};
+constexpr Hash levels[]{0xaabbccdd, 0xaabbccde, 0xaabbccdf, 0x97585242};
+constexpr Id bases[]{-1, 0, 2};
+
+void check(bool ok, const char* why) {
+    if (!ok) throw std::runtime_error(why);
+}
+
+template<class Exception = std::invalid_argument>
+void rejects(auto action) {
+    try { action(); }
+    catch (const Exception&) { return; }
+    throw std::runtime_error("expected rejection");
+}
+
+std::string words(std::initializer_list<Hash> values) {
+    std::string bytes;
+    for (Hash value : values)
+        for (int i = 0; i < 4; ++i) bytes.push_back(char(value >> (i * 8)));
+    return bytes;
+}
+
+struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movement::Reporter {
+    init::Configuration config;
+    Processor turns;
+    Random gameplay, map_rng;
+    Map map{44, 26, true, false};
+    init::Initializer game{config, turns, gameplay, map_rng, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
+    religion::GameReligion religions{map, *this};
+    found_city::World cities{grants, religions};
+    plot_yield::Definitions defs{{0,1,2,3,4,5}};
+    plot_yield::Rules plots{map, defs};
+    city_transfer::World transfer{cities};
+    PlayerBuildingProduction production;
+    PlayerDistrictProduction zoning{};
+    std::vector<BuildingDefinition> rows;
+    city_transfer::BuildingOverrides overrides;
+    tourism::Rules tourism{cities};
+    CityStream city{{map, {buildings}, {units}, {districts}, {projects}, features}, yields, {}, {}};
+    PlayerCitiesStream codec{city, overrides, continents, &tourism};
+    init::Player& player = game.players[0];
+    found_city::Player& roster = cities.players[0];
+    city_transfer::CityRules& rules = transfer.city_rules[0];
+
+    explicit Fixture(std::size_t count = 3)
+        : rows(count), overrides(transfer, 0, rows, {.leader = std::span<const Id>{}}) {
+        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        player.id = 0;
+        player.game = &game;
+        player.districts = &zoning;
+        zoning.owner = &player;
+        game.lists.alive = game.lists.ever_alive = {0};
+        cities.plots.resize(map.GetPlotCount());
+        cities.yield_rules = &plots;
+        rules.buildings = &production;
+        roster.owner = &player;
+        if (count == 3) rows[1].replaces = bases;
+        gameplay.Initialize(123);
+        map_rng.Initialize(321);
+    }
+
+    void no_draws() const {
+        check(gameplay.seed == 123 && !gameplay.calls && map_rng.seed == 321 && !map_rng.calls,
+              "city archive changed RNG");
+    }
+
+    found_city::Record& add(Hash id) {
+        auto& r = *roster.CreateAt(id, grants.State(0).religion);
+        r.identity.location = {18 + Id(id & 7), 11};
+        r.city.population = 3;
+        r.yields.emplace(CityYields{r.city, r.citizens, r.queue, plots, r.plot_state});
+        r.resources.Initialize(r, cities.plots);
+        r.citizens.Initialize(r, 6);
+        r.queue.Reset({3, 1, 2, 1, 1});
+        r.buildings.entries.resize(3);
+        r.gold.unit_discount = r.gold.unit_faith = {0};
+        r.gold.building_discount = r.gold.building_faith = {0, 0, 0};
+        r.gold.district_discount = {0, 0};
+        r.per_unit = r.per_building = r.per_wonder = r.per_terrain_class = r.plot_state.per_flood = Ids(6);
+        return r;
+    }
+
+    std::string save(bool container = false) {
+        std::ostringstream out;
+        auto& result = container ? codec.WriteContainer(out) : codec.Write(out);
+        check(&result == &out, "writer stream identity");
+        return out.str();
+    }
+
+    void load(const std::string& bytes, bool container = false) {
+        std::istringstream in(bytes + "!");
+        auto& result = container ? codec.ReadContainer(in) : codec.Read(in);
+        check(&result == &in && in.get() == '!', "reader stream identity and alignment");
+    }
+    void Run(init::Step, Id, Id) override {}
+    bool AIActive() const override { return false; }
+    Hash ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return -1; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
+    init::Script ResolveScriptPath() override { return init::Script::missing; }
+    bool GenerateRandomMap() override { return false; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override {}
+    void Send(movement::Event) override {}
+    bool CanTrain(Hash, Id) override { return false; }
+    bool CanConstruct(Hash, Id) override { return false; }
+    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
+    void Notify(Id, religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+        return 0;
+    }
+};
+
+void slots() {
+    Fixture f;
+    auto& roster = f.roster;
+    const auto& faith = f.grants.State(0).religion;
+    Id cursor = -1;
+    check(!roster.Size() && !roster.Capacity() && !roster.GetLastIndex() &&
+          !roster.BeginIndex(cursor) && cursor == 1 && roster.BeginFreeEntryIndex() == none &&
+          roster.NextFreeEntryIndex(none) == none, "empty city container");
+    roster.Reserve(9);
+    roster.Reserve(3);
+    check(roster.Capacity() == 16 && roster.FreeSize() == 16 &&
+          roster.BeginFreeEntryIndex() == 0 && roster.NextFreeEntryIndex(15) == none, "reserve blocks");
+    auto* high = roster.AddAt(0x5000f, faith);
+    auto* low = roster.CreateAt(0x80002, faith);
+    check(roster.CreateAt(2, faith) == low && roster.AddAt(0x9000f, faith) == high &&
+          !roster.serial && roster.Size() == 2 && roster.FreeSize() == 14, "reuse by low bits");
+    check(roster.GetLastIndex() == 15 && roster.NextFreeEntryIndex(1) == 3 &&
+          roster.NextFreeEntryIndex(14) == none && !roster.GetAtIndex(-1) &&
+          !roster.GetAtIndex(16) && !roster.GetAtIndex(1) && roster.GetAtIndex(2) == low,
+          "sparse lookup and free-list tail");
+    check(roster.BeginIndex(cursor) == low && cursor == 3 && roster.NextIndex(cursor) == high &&
+          cursor == 16 && !roster.NextIndex(cursor) && cursor == 16, "live index scan");
+    roster.Remove(15);
+    check(roster.GetLastIndex() == 15 && roster.BeginFreeEntryIndex() == 15 &&
+          roster.NextFreeEntryIndex(15) == 0, "removal retains highest slot");
+    for (Hash i = 0; i < 16; ++i) roster.AddAt(i, faith);
+    check(roster.FreeSize() == 0 && roster.BeginFreeEntryIndex() == none, "all free slots consumed");
+    check(roster.AddAt(31, faith) && roster.Capacity() == 32 && roster.BeginFreeEntryIndex() == 16,
+          "reserve on explicit addition");
+    rejects<std::length_error>([&] { roster.Reserve(65537); });
+    rejects([&] { (void)roster.NextFreeEntryIndex(31); });
+    roster.Destroy();
+    check(!roster.Size() && !roster.Capacity() && !roster.GetLastIndex() &&
+          !roster.FreeSize() && roster.BeginFreeEntryIndex() == none, "destroy releases blocks");
+    f.no_draws();
+}
+
+void pairs() {
+    Fixture f;
+    std::stringstream wire;
+    check(&f.codec.WritePair(wire, {0, 1}) == &wire && wire.str() == words({buildings[0], buildings[1]}),
+          "replacement pair hashes");
+    constexpr Hash swapped[]{buildings[1], buildings[0], buildings[2]};
+    f.city.production.buildings.rows = swapped;
+    PlayerCitiesStream::Pair pair;
+    check(&f.codec.ReadPair(wire, pair) == &wire && pair == PlayerCitiesStream::Pair{1, 0},
+          "replacement pair remap");
+    wire.str(words({2, 0x12345678}));
+    f.codec.ReadPair(wire, pair);
+    check(pair == PlayerCitiesStream::Pair{2, -1}, "ordinal and unknown hash");
+    f.no_draws();
+}
+
+void container() {
+    Fixture a, b;
+    auto& high = a.add(0x10005);
+    auto& low = a.add(0x30000);
+    high.name = "East";
+    high.buildings.entries[0].location = 507;
+    high.queue.entries.push_back({{ProductionKind::building, 2}});
+    low.name = "West";
+    low.identity.capital = true;
+    low.loaded = std::make_shared<found_city::LoadedCity>();
+    low.loaded->expended_person_tiles = 4;
+    low.loaded->plots_from_culture = 7;
+    low.loaded->universal_fresh_water = true;
+    auto& tourism = low.loaded->tourism.emplace(c6::tourism::City{low, a.tourism});
+    tourism.per_feature = 17;
+    low.yields->great_work_source = &tourism;
+    a.transfer.state(low).activation.just_rebelled_from = 7;
+    a.transfer.GreatWorks(low).works.push_back({1, {{5, 8}}});
+    a.roster.serial = 3;
+    std::swap(a.roster.free_slots[0], a.roster.free_slots[5]);
+    const auto wire = a.save(true);
+    check(a.transfer.states[0].size() == 1, "save did not create missing transfer state");
+    check(wire.starts_with(words({0x10001, 16, 8, 2, 0, 51, 0x30000})) &&
+          wire.ends_with(words({0x30000, 6, 7, 1, 7, 2, 3, 4, 6, 1})), "sparse city slot stream");
+    b.roster.Reserve(17);
+    b.load(wire, true);
+    auto& r = b.roster.cities.at(0x30000);
+    check(b.save(true) == wire && r.name == "West" && b.player.city_order == Ids{0x30000, 0x10005} &&
+          b.player.capital == r.GetLocation() && b.roster.Capacity() == 8 &&
+          b.transfer.state(r).activation.just_rebelled_from == 7 && b.transfer.GreatWorks(r).works.size() == 1 &&
+          r.loaded->tourism->per_feature == 17 && r.loaded->plots_from_culture == 7 &&
+          r.loaded->expended_person_tiles == 4 && r.loaded->universal_fresh_water, "city and transfer maps");
+    check(r.queue.parent == &r && r.yields->gold == &r.gold && r.yields->religion == &r.faith &&
+          &r.view.owner == &b.grants.State(0).religion && r.queue.effects.buildings->player == &b.production &&
+          &r.queue.effects.districts->player == &b.zoning && b.production.cities[0] == &r.queue &&
+          b.production.cities[1] == &b.roster.cities.at(0x10005).queue, "live production and yield references");
+    check(b.production.GetNumBuildings(0) == 1 && b.production.GetNumBuildings(2) == 0,
+          "counts use the loaded city buildings");
+    b.production.SetCityProductionBanned(2, true);
+    check(b.roster.cities.at(0x10005).queue.IsEmpty(), "new ban removes an order in a loaded city");
+    rejects<std::logic_error>([&] { b.load(wire, true); });
+    auto* added = b.roster.Add(0, b.grants.State(0).religion);
+    check(added->key.id == 0x40007 && b.production.cities.size() == 3, "restored free order and serial");
+    b.roster.Remove(added->key.id);
+    check(b.production.cities.size() == 2, "queue span follows roster");
+    const auto body = wire.substr(16, wire.size() - 16 - 40);
+    Fixture legacy;
+    legacy.load(words({2}) + body, true);
+    check(!legacy.roster.serial && legacy.roster.BeginFreeEntryIndex() == 1, "untagged city container");
+    legacy.roster.Destroy();
+    legacy.load(words({0x10000, 16, 2}) + body + words({0xa0000}), true);
+    check(legacy.roster.serial == 10 && legacy.roster.BeginFreeEntryIndex() == 1, "first tagged format");
+    a.no_draws();
+    b.no_draws();
+    legacy.no_draws();
+}
+
+void versions() {
+    for (Hash v = 1; v <= 15; ++v) {
+        Fixture f;
+        f.roster.continents = {1};
+        f.production.banned = {2};
+        f.production.district_bans = {1};
+        f.overrides.replacements = {{2, 0}};
+        auto bytes = words({v, 0x10001, 16, 0, 0, 0, 0, none, none});
+        if (v >= 3) bytes += '\1';
+        if (v >= 6) bytes += words({70});
+        if (v >= 4) bytes += words({continents[1], 2, continents[0], continents[1]});
+        if (v >= 9) bytes += words({4});
+        else if (v >= 5) bytes += '\1';
+        if (v >= 7 && v <= 9) bytes += '\1';
+        if (v >= 8) bytes += words({Hash(-7)});
+        if (v >= 13) bytes += words({12});
+        if (v >= 11) {
+            bytes += words({2, buildings[1], buildings[1], 1, districts[1]});
+            if (v >= 12) bytes += words({1, districts[0]});
+            bytes += words({1, projects[0]});
+        }
+        if (v == 14) bytes += words({3, buildings[0], none, buildings[1]});
+        if (v >= 15) bytes += words({2, buildings[0], buildings[1], buildings[0], buildings[1]});
+        f.load(bytes);
+        check(f.roster.fresh_water_housing == (v >= 3) && f.production.urban_defenses == (v >= 6 ? 70 : 0) &&
+              f.roster.home_continent == (v >= 4 ? 1 : -1) &&
+              f.roster.continents == (v >= 4 ? Ids{0, 1} : Ids{1}) &&
+              f.roster.peak == (v >= 9 ? 4u : v >= 5 ? 1u : 0u) &&
+              f.roster.extra_off_continent == (v >= 8 ? -7 : 0) &&
+              f.rules.population_after_conquest == (v >= 13 ? 12 : 0), "historical city fields");
+        check(f.production.banned == (v >= 11 ? Ids{1, 1} : Ids{2}) &&
+              f.production.district_bans == (v >= 12 ? Ids{0} : Ids{1}) &&
+              f.zoning.banned_districts == (v >= 11 ? Ids{1} : Ids{}) &&
+              f.rules.IsProjectProductionBanned(0) == (v >= 11), "ban lists");
+        const Pairs expected = v >= 15 ? Pairs{{0, 1}, {0, 1}} : v == 14 ? Pairs{{2, 0}, {0, 1}} : Pairs{{2, 0}};
+        check(f.overrides.replacements == expected && f.production.GetBuildBuilding(0) == (v >= 14 ? 1 : 0),
+              "override migration and construction table");
+        if (v == 15) {
+            check(f.save() == bytes, "current player city layout");
+            f.overrides.RemoveBuildingReplacementOverride(0, 1);
+            check(f.production.GetBuildBuilding(0) == 1, "duplicate override remains active");
+            f.overrides.RemoveBuildingReplacementOverride(0, 1);
+            check(f.production.GetBuildBuilding(0) == 0, "final override expiry");
+        }
+        f.no_draws();
+    }
+    Fixture a, b;
+    a.add(0x20001);
+    a.add(0x10000);
+    b.load(words({1}) + a.save(true));
+    check(b.roster.peak == 2 && b.transfer.identities.size() == 2 &&
+          b.religions.alive_cities[0] == &b.roster.cities.at(0x10000).faith, "derive peak from loaded cities");
+    a.no_draws();
+    b.no_draws();
+}
+
+void malformed() {
+    Fixture a, b;
+    a.add(0x10001);
+    const auto wire = a.save(true);
+    for (auto [pos, value] : std::initializer_list<std::pair<std::size_t, Hash>>{
+        {0, 0x10002}, {4, 15}, {8, 9}, {12, 9}, {16, 8}, {16, 2}, {24, 0x10002}, {36, 1},
+        {wire.size() - 44, 1}, {wire.size() - 40, 6}, {wire.size() - 36, 5}, {wire.size() - 32, 4},
+        {wire.size() - 24, 0}, {wire.size() - 24, 1}, {wire.size() - 24, 9}}) {
+        auto bad = wire;
+        bad.replace(pos, 4, words({value}));
+        rejects([&] { b.load(bad, true); });
+        check(!b.roster.Size() && b.player.city_order.empty() && b.transfer.states[0].empty(),
+              "invalid container did not publish new cities");
+    }
+    rejects<std::runtime_error>([&] { b.load(wire.substr(0, wire.size() - 2), true); });
+    a.roster.free_slots[0] = 1;
+    rejects([&] { a.save(true); });
+    a.roster.free_slots.pop_back();
+    rejects([&] { a.save(true); });
+    b.rules.buildings = nullptr;
+    rejects<std::logic_error>([&] { b.load(wire, true); });
+    a.no_draws();
+    b.no_draws();
+}
+
+void player_body() {
+    Fixture a, b;
+    a.add(0x10001).city.growth.food_q8 = 111;
+    a.roster.cities.at(0x10001).buildings.entries[0].location = 503;
+    relics::Rules slots;
+    slots.buildings.resize(3);
+    relics::Culture local{b.gameplay, slots};
+    b.transfer.culture = &local;
+    a.roster.peak = 5;
+    using Part = init::PlayerPart;
+    init::PlayerStream codec{a.config};
+    init::Player::Formations src(0), dst(0);
+    Ids goodies;
+    player_effects::Bonuses from{a.player}, to{b.player};
+    init::PlayerRecords source{src, goodies, from, &a.codec}, target{dst, goodies, to, &b.codec};
+    std::stringstream archive;
+    std::vector<Part> parts;
+    codec.WritePlayer(archive, a.player, source, [&](Part part, auto& out, const auto&) {
+        parts.push_back(part);
+        message_stream::Write(out, part);
+        return true;
+    });
+    check(parts[0] == Part::congress && parts[1] == Part::diplomacy &&
+          std::ranges::find(parts, Part::cities) == parts.end(), "player writer binds the city component");
+    codec.ReadPlayer(archive, b.player, target, [&](Part part, auto& in, auto&) {
+        Part marker;
+        message_stream::Read(in, marker);
+        if (part == Part::diplomacy) check(b.roster.peak == 5, "cities precede diplomacy");
+        return part == marker && part != Part::cities;
+    });
+    check(archive.peek() == EOF && b.roster.cities.at(0x10001).city.growth.food_q8 == 111,
+          "player body loads live city");
+    b.overrides.AddBuildingReplacementOverride(0, 1);
+    check(!b.production.GetNumBuildings(0) && b.production.GetNumBuildings(1) == 1 &&
+          b.roster.cities.at(0x10001).buildings.HasBuilding(1), "live replacement after load");
+    target.cities = &a.codec;
+    rejects([&] { codec.WritePlayer(archive, b.player, target, {}); });
+    a.no_draws();
+    b.no_draws();
+}
+
+// The slice boundaries are from the archived player-zero streams. Infer
+// definition order from the first Granary snapshot, as in the city body test.
+void archived(const std::filesystem::path& root) {
+    const auto capture = [&](std::string name, int offset, int size) {
+        std::ifstream in(root / (name + "-player-0-0.bin"), std::ios::binary);
+        std::string bytes(size, 0);
+        if (!in.seekg(offset).read(bytes.data(), size)) throw std::runtime_error("cannot read " + name);
+        Hash next;
+        message_stream::Read(in, next);
+        check(next == 50, "expected next player component");
+        return bytes;
+    };
+    const std::string granary = "linux-granary-growth/native-1/action/";
+    std::istringstream sample(capture(granary + "before", 723, 18786));
+    const auto catalog = [&](int offset, Hash count) {
+        sample.seekg(offset - 723);
+        Hash n;
+        message_stream::Read(sample, n);
+        check(n == count, "archived definition count");
+        std::vector<Hash> rows(n);
+        for (auto& key : rows) {
+            message_stream::Read(sample, key);
+            sample.ignore(4);
+        }
+        return rows;
+    };
+    const auto y = catalog(1080, 6), t = catalog(4416, 17), r = catalog(6837, 52);
+    const auto b = catalog(3312, 109), u = catalog(2380, 116), d = catalog(4188, 28);
+    const auto p = catalog(10539, 34), feat = catalog(7341, 31);
+    int matched = 0;
+    const auto compare = [&](std::string name, int start, int size, Hash count = 1, Hash serial = 1) {
+        Fixture f(b.size());
+        const CityStream city{{f.map, {b}, {u}, {d}, {p}, feat}, y, t, r, {}, {}, {}, {}, {}, levels};
+        PlayerCitiesStream stream{city, f.overrides, continents, &f.tourism};
+        auto bytes = capture(name, start, size);
+        std::istringstream input(bytes);
+        stream.Read(input);
+        std::ostringstream output;
+        stream.Write(output);
+        if (input.peek() != EOF || output.str() != bytes) {
+            const auto actual = output.str();
+            const auto mismatch = std::ranges::mismatch(bytes, actual);
+            throw std::runtime_error(name + " mismatch at " + std::to_string(start + (mismatch.in1 - bytes.begin())));
+        }
+        check(f.roster.Size() == count && f.roster.serial == serial && f.roster.GetPeakCities() == serial &&
+              f.roster.home_continent == (count ? 0 : -1) && f.player.city_order.size() == count,
+              "archived city roster");
+        if (name.starts_with(granary)) {
+            const auto& capital = f.roster.cities.at(0x10000);
+            const bool first = name == granary + "before", middle = name == granary + "granary-round-1/after";
+            check(capital.city.population == (first ? 1 : 2) &&
+                  capital.city.growth.food_q8 == (first ? 3839 : middle ? 767 : 1535) &&
+                  capital.queue.IsEmpty() == middle &&
+                  (first ? capital.queue.buildings_q8[3] == 16639 : capital.buildings.entries[3].location == 502),
+                  "Granary city from complete roster");
+        }
+        auto* next = f.roster.Add(0, f.grants.State(0).religion);
+        check(next && next->GetID() == (((serial + 1) << 16) | count), "next ID after archived roster");
+        f.no_draws();
+        ++matched;
+    };
+    compare(granary + "before", 723, 18786);
+    compare(granary + "granary-round-1/after", 667, 18750);
+    compare(granary + "after", 667, 18786);
+    const std::string founded =
+        "linux-small-found-city/frozen-37ac623/source/artifacts/native-small-found-city-1/action/";
+    compare(founded + "before", 723, 81, 0, 0);
+    compare(founded + "after", 723, 18750);
+    compare("linux-second-city/native-1/action/before", 779, 18750);
+    compare("linux-second-city/native-1/action/after", 667, 37434, 2, 2);
+    compare("linux-produced-settler-expansion/native-1/action/before", 723, 18790);
+    compare("linux-produced-settler-expansion/native-1/action/after", 667, 37433, 2, 2);
+    compare("linux-city-raze/native-city-raze-1/action/before", 779, 37358, 2, 2);
+    compare("linux-city-raze/native-city-raze-1/action/after", 779, 18750, 1, 2);
+    compare("linux-city-keep/native-city-keep-1/action/before", 779, 37358, 2, 2);
+    compare("linux-city-keep/native-city-keep-1/action/after", 779, 37358, 2, 2);
+    const std::string settler = "linux-settler-production/native-1/action/";
+    compare(settler + "before", 723, 18790);
+    compare(settler + "after", 723, 18750);
+    for (const std::string order : {
+        "linux-city-builder/frozen-26d65f2/source/artifacts/native-city-builder-1/action/city-builder-",
+        "linux-city-scout/frozen-5963fb92/source/artifacts/native-city-scout-2/action/city-builder-",
+        "linux-city-scout/frozen-5963fb92/source/artifacts/native-city-warrior-1/action/city-builder-"}) {
+        compare(order + "selected", 723, 18790);
+        compare(order + "completed", 779, 18750);
+    }
+    const std::string monument =
+        "linux-city-production/frozen-0308dce/source/artifacts/native-city-production-1/action/city-monument-";
+    compare(monument + "selected", 723, 18786);
+    compare(monument + "progress", 723, 18786);
+    compare(monument + "completed", 723, 18750);
+    const std::string campus =
+        "linux-small-city-campus/frozen-fc3f6b70/source/artifacts/native-small-city-campus-1/action/city-campus-";
+    compare(campus + "selected", 723, 18790);
+    compare(campus + "completed", 723, 18754);
+    std::cout << "Matched " << matched << " archived player city components\n";
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    slots();
+    pairs();
+    container();
+    versions();
+    malformed();
+    player_body();
+    if (argc == 2) archived(argv[1]);
+}

@@ -2,6 +2,7 @@
 
 #include "c6/message_stream.hpp"
 #include "c6/player_bonuses.hpp"
+#include "c6/player_cities_stream.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -400,6 +401,11 @@ constexpr PlayerPart participant_parts[]{
 };
 
 void check_bindings(const Player& player, const PlayerRecords& records) {
+    if (records.cities) {
+        const auto& bindings = records.cities->overrides;
+        if (bindings.owner != player.id || &bindings.world.cities.grants.game.players.at(player.id) != &player)
+            throw std::invalid_argument("city roster belongs to another player");
+    }
     if (&records.bonuses.player != &player || records.formations.owner != player.id ||
         (player.GetFormations() && player.GetFormations() != &records.formations))
         throw std::invalid_argument("player record bindings differ from player");
@@ -411,7 +417,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
                                        const PlayerRecords& records, const Writer& write) const {
     check_bindings(player, records);
     auto component = [&](PlayerPart part) {
-        if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
+        if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
+        else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
     WritePrefix(out, player);
@@ -462,7 +469,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
                                       const Reader& consume) const {
     check_bindings(player, records);
     auto component = [&](PlayerPart part) {
-        if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
+        if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
+        else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };
     if (ReadPrefix(in, player) != 47) throw std::invalid_argument("unsupported player body version");

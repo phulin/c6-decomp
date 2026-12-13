@@ -3,6 +3,7 @@
 #include "c6/city_operation_requests.hpp"
 #include "c6/initialization.hpp"
 
+namespace c6 { struct PlayerCitiesStream; }
 namespace c6::player_effects { struct Bonuses; }
 
 namespace c6::initialization {
@@ -24,6 +25,7 @@ struct PlayerRecords {
     Player::Formations& formations;
     std::vector<Id>& player_goodies;
     player_effects::Bonuses& bonuses;
+    const PlayerCitiesStream* cities = nullptr; // Otherwise delegated at PlayerPart::cities.
 };
 
 struct PlayerStream {
