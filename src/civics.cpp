@@ -522,7 +522,7 @@ void PlayerCulture::SetGovernmentChangeConsidered(bool value, const std::functio
 }
 
 // Linux XP2 RVA 0x2a7d590
-bool detail::UnitCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.GetCivicTypeHash() == hash; }
+bool detail::UnitCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.GetTypeHash() == hash; }
 
 // Linux XP2 RVA 0x2a77f50
 bool PlayerCulture::HasCivicsForUnit(const GameCulture& game, Int unit) const {
@@ -538,7 +538,7 @@ bool PlayerCulture::HasCivicsForUnit(const GameCulture& game, Int unit) const {
 }
 
 // Linux XP2 RVA 0x2a7d5d0
-bool detail::ImprovementCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.GetCivicTypeHash() == hash; }
+bool detail::ImprovementCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.GetTypeHash() == hash; }
 
 // Linux XP2 RVA 0x2a78150
 bool PlayerCulture::HasCivicsForImprovement(const GameCulture& game, Int improvement) const {
