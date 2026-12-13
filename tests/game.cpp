@@ -302,8 +302,8 @@ void test_hotseat() {
     reject_order("research 0 0");
     check(run(session, "step") == "1 0 0 1 0\n" && session.ready(0) &&
           run(session, "inspect 0") == "9 2 511 -1 0 1280 1 0 0\n" &&
-          city.citizens.assigned == 2 && city.turn.culture.stored_q8 == 409 &&
-          city.turn.culture.next_plot >= 0 && game.gameplay.seed == 3548745448u,
+          city.citizens.assigned == 2 && city.turn.culture.GetCurrentCityCulture() == 409 &&
+          city.turn.culture.GetNextPlot() >= 0 && game.gameplay.seed == 3548745448u,
           "first activation earns gold, grows, reassigns and chooses a border plot");
     check(static_cast<unsigned>(turns.players[0].blocking_state) == 0xe162694fu,
           "empty queue is the first automatic blocker");
@@ -373,7 +373,21 @@ void test_hotseat() {
                               "six rounds of border RNG");
         if (round < 15) finish_round();
     }
-    check(city.buildings.HasBuilding(0) && city.turn.culture.plots_acquired > 0 &&
+    for (const auto* capital : {&city, &other}) {
+        const auto& culture = capital->turn.culture;
+        const auto& tiles = capital->yields->rules.plots;
+        int owned = 0;
+        for (const auto index : capital->plot_state.plots) {
+            const auto& tile = tiles.at(index);
+            if (tile.owner != capital->key.owner) continue;
+            check(tile.city_id == capital->key.id && tile.effects, "owned plots retain city yield effects");
+            ++owned;
+        }
+        check(owned == 3 + culture.plots_from_culture && capital->citizens.plots.size() == 37 && culture.plots_from_culture > 0 &&
+              culture.plots_from_culture == culture.plots_acquired,
+              "each culture expansion annexes one plot in the live city radius");
+    }
+    check(city.buildings.HasBuilding(0) &&
           other.buildings.HasBuilding(2) && other.queue.entries.empty() &&
           other.city.growth.GetFood() == 4096 && other.queue.overflow_q8 > 0 &&
           game.gameplay.calls == 30 && game.gameplay.seed == 4105219685u,

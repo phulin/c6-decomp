@@ -935,7 +935,7 @@ bool GrantPlot::SupportsRemove() const { return false; }
 // remain with the caller, and selection observes each ownership change.
 BorderExpansion World::CultureBorders(Record& city) {
     BorderExpansion border{Geometry(), grants.game.gameplay};
-    border.buyable_plots = [this, &city] { return buyable(city); };
+    border.buyable_plots = [this, &city] { return buyable ? buyable(city) : BuyablePlots(city); };
     border.owner = [this](Id index) { return plots.at(index).owner; };
     border.annex = [this, &city](PlotCoord location) { AnnexPlot(city, location); };
     return border;

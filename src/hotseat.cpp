@@ -139,7 +139,6 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     city_transfer::World owners{cities};
     py::Definitions defs{{0, 1, 2, 3, 4, 5}};
     py::Rules terrain{map, defs};
-    std::vector<CulturePlot> territory = std::vector<CulturePlot>(map.GetPlotCount());
     orders::Registry registry;
     NotificationManager notices;
     Id requested = -1;
@@ -198,7 +197,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         found_city::Record& city;
         Id center;
         py::DistrictState district{0, true};
-        WorkerPlot plots[3]{};
+        std::vector<WorkerPlot> plots = std::vector<WorkerPlot>(found_city::CityHexspace::GetNumPlots());
         GrowthBuilding growth[3]{};
         score::BuildingDefinition buildings[3]{};
         score::CityView view{city.city, city.buildings};
@@ -206,7 +205,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         BuildingCompletion completion{city.buildings, 0, nullptr, 0, Economic{100}, {}, {}, &work};
         BuildingDefinition rows[3]{};
         BuildingProduction production{rows};
-        BorderExpansion border{host.map, host.game.gameplay, true, true, true, 10, 3, 1.5f};
+        BorderExpansion border = host.cities.CultureBorders(city);
         PopulationEffects population{city.citizens, {.city = city.key, .plots = plots, .yields = worker_yields}};
         CityOperationManager builds{host.turns, city.key.owner};
         city_operations::Codec codec{builds, host.map, {building_hashes}};
@@ -215,7 +214,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         religion::FaithCity faith_city{city.key.id};
 
         Capital(Hotseat&, Player&, found_city::Record&, const City&, Id plot);
-        void claim(Id plot);
+        WorkerInputs workers();
         CityTurnInputs inputs(ActivationCity&);
     };
     std::map<Id, Capital> capitals;
@@ -241,15 +240,13 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     void status(std::ostream&) const;
 };
 
-void GameSession::Hotseat::Capital::claim(Id plot) {
-    host.territory.at(plot) = {city.key.owner, city.key.id};
-    auto& tile = host.terrain.plots.at(plot);
-    tile.owner = city.key.owner;
-    tile.city_id = city.key.id;
-    auto& attributes = host.cities.plots.at(plot);
-    attributes.owner = city.key.owner;
-    attributes.purchased = city.key;
-    attributes.working = city.key;
+WorkerInputs GameSession::Hotseat::Capital::workers() {
+    for (std::size_t i = 0; i < plots.size(); ++i) {
+        const auto& tile = host.cities.plots.at(city.plot_state.plots[i]);
+        plots[i].owner = tile.owner;
+        plots[i].working_city_matches = tile.working == city.key;
+    }
+    return population.workers;
 }
 
 GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Record& record,
@@ -263,13 +260,17 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
     city.identity.capital = city.original_capital = true;
     city.faith.entries = {{-1, start.population, start.population * 12800, 0, true}};
     city.plot_state.center = center;
-    city.plot_state.plots = {center, center - 1, center + 1};
-    for (Id i = 0; i < 3; ++i) {
-        auto index = city.plot_state.plots[i];
-        claim(index);
-        host.terrain.plots[index].terrain = i == 0 ? 0 : 1;
-        plots[i].owner = city.key.owner;
-        plots[i].location = host.map.GetPlotXY(index);
+    host.terrain.plots[center].terrain = 0;
+    for (Id index : {center, center - 1, center + 1}) {
+        const auto at = host.map.GetPlotXY(index);
+        host.cities.SetPurchasedByCity(at, city.key.owner, city.key.id);
+        host.cities.SetWorkingCity(at, city.key.owner, city.key.id);
+    }
+    for (Id i = 0; i < static_cast<Id>(plots.size()); ++i) {
+        const auto* plot = found_city::CityHexspace::GetPlotFromCityIndex(host.map, city, i);
+        if (!plot) throw std::logic_error("capital requires a full three-ring neighborhood");
+        city.plot_state.plots.push_back(plot->index);
+        plots[i].location = plot->location;
     }
     host.terrain.plots[center].district = &district;
     city.buildings.entries.resize(3);
@@ -293,7 +294,7 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
     production.city = &city;
     production.game = &host.cities;
     city.queue.effects.buildings = &production;
-    city.citizens.plots.resize(3);
+    city.citizens.plots.resize(plots.size());
     auto& yields = city.yields.emplace(city.city, city.citizens, city.queue, h.terrain, city.plot_state);
     const auto& types = h.defs.types;
     yields.buildings.resize(3);
@@ -312,17 +313,13 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
                                           completion.economic);
     };
     population.religion = [this](City&, Id delta) { city.faith.DoPopulationChange(delta, host.faith); };
-    city.citizens.DoFoundCity(city.city, population.workers);
+    city.citizens.DoFoundCity(city.city, workers());
 
-    border.buyable_plots = [this] {
-        PlotInfluence influence{host.territory, center, city.key.owner, city.key.id,
-                                3, 10, 12, 6, -3, -5, -7, -1, 45};
-        std::vector<Id> choices;
-        city.turn.culture.GetBuyablePlotList(host.map, influence, choices);
-        return choices;
-    };
-    border.owner = [this](Id index) { return host.territory.at(index).owner; };
-    border.annex = [this](PlotCoord at) { claim(host.map.GetPlotIndex(at)); };
+    border.capability = true;
+    border.can_annex = true;
+    border.first_cost = 10;
+    border.later_multiplier = 3;
+    border.later_exponent = 1.5f;
 
     auto& u = owner.upkeep;
     owner.empire.cities = {&view, 1};
@@ -373,6 +370,12 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
     defs.districts = {{py::city_center}};
     cities.plots.resize(map.GetPlotCount());
+    for (auto& plot : terrain.plots) plot.terrain = 1;
+    cities.BindPlotYields(terrain);
+    cities.plot_influence = {3, 10, 12, 6, -3, -5, -7, -1};
+    cities.workers = [this](found_city::Record& record) {
+        return capitals.at(record.key.owner).workers();
+    };
     registry.Initialize();
     for (auto id : {0, 1, 62, 63}) {
         const bool human = id < 2;

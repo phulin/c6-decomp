@@ -8,13 +8,13 @@ Build a fresh, standalone C++20 simulator by reconstructing the simulation-relev
 
 Built-in AI decision-making is out of scope. Supply choices and orders externally for every player. Reconstruct the scheduler, action legality, state changes, and gameplay RNG effects needed to execute those orders. Leave strategy, move selection, and behavior trees to the caller.
 
-This experimental project targets the pinned Linux XP2 build only. Do not implement backwards compatibility, older save formats or migrations. Use existing captures of current gameplay as test evidence. Prioritize simulation behavior, state changes and RNG.
+This experimental project targets the pinned Linux XP2 build only. Do not implement backwards compatibility, older save formats or migrations. An archived comparison uses a previously recorded run of this build as test evidence. Prioritize simulation behavior, state changes and RNG.
 
 ## Where to resume
 
 1. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 1,167 confirmed XP2 entries and 9,038 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
-2. Connect the sequential hotseat scheduler to gameplay one dependency at a time. The current six-round fixture checks the observed handoffs with external decisions. Integrate player and world work, queued messages and the effects on gameplay state and RNG. Preserve a clear boundary between injected inputs and simulated state.
-3. Extend city activation and its effects on the player. Use the two-round Granary test in `tests/city_turn.cpp`. It computes food and production from synthetic terrain, workers and buildings, then applies population and religion callbacks. The separate CLI driver in `tests/game.cpp` still uses supplied inputs. Keep unsupported commands explicit and preserve rejected cases as regressions.
+2. Extend the [sequential hotseat driver](docs/hotseat.md) in `src/hotseat.cpp`. External choices already drive two capitals through research, civics, building production and end-turn messages. Connect additional unit and world managers through their live owners. Keep unsupported commands explicit and test rejected requests.
+3. Keep the two sources of test evidence separate. The six-round XP2 recordings verify 54 scheduler handoffs. The 15-turn test in `tests/game.cpp` checks computed city and player state and gameplay RNG on synthetic terrain with supplied rules. Compare gameplay against captures where the starting state and choices are known.
 
 ## Decompile one native function at a time
 

@@ -12,8 +12,8 @@ serialized.
 The local scenario has one sequential phase, two human majors and two
 cityless slots for Free Cities and Barbarians. It uses a 44×26 horizontal
 cylinder. Each capital starts with fresh water, a Palace, a center and
-two workable plots. The owner can annex territory. The worker catalog stays
-at three plots. The map, terrain rows, faith per population, civic costs
+two workable plots. Each capital tracks all 37 positions within three rings.
+Culture expansion ranks live plots, transfers ownership and reassigns workers. The map, terrain rows, faith per population, civic costs
 (3 and 7), technology costs (5 and 8), prerequisites and building rows are
 synthetic inputs. The starting city IDs must be distinct and exclude the
 invalid ID 4294967295.
