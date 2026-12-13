@@ -367,6 +367,9 @@ void expulsion() {
     Fixture f;
     auto& player = f.owner;
     auto& host = f.players[1];
+    AdjustPlayerEnforceBorders borders;
+    check(borders.Initialize(false) && borders.Remove(host) && host.enforce_borders &&
+          borders.Apply(host) && !host.enforce_borders, "remove writes the inverse, apply writes the setting");
     movement::Player owner;
     movement::Plot tile;
     tile.owner = 1;
@@ -435,14 +438,16 @@ void expulsion() {
         check(type == 0x52e2805c && actor == 1 && !open && notices == 1, "border report after moves");
         ++reports;
     };
-    host.SetCanEnforceBorders(true);
+    check(borders.Initialize() && borders.enable && borders.Apply(host), "default enables borders");
     host.SetCanEnforceBorders(true);
     check(reports == 1 && player.IsEnforcingBorders(1) && placement.players[1].enforces(),
           "changed borders and live placement");
-    host.SetBlockedEntry(2, true);
+    AdjustBlockEntryUnitType block_type;
+    check(block_type.Initialize() && block_type.unit_type == -1 && block_type.Initialize(2) &&
+          block_type.SupportsRemove() && block_type.Apply(host), "resolved unit type expels visitors");
     host.SetBlockedEntry(2, true);
     check(placement.players[1].IsBlockedEntry(2) && notices == 3 && moved == 8, "repeated blocks repeat scan");
-    host.SetBlockedEntry(2, false);
+    check(block_type.Remove(host), "remove unit entry block");
     check(!placement.players[1].IsBlockedEntry(2) && notices == 3, "unblock skips scan");
     territory = false;
     f.state.occupants = [](PlotCoord) { return std::vector<std::pair<Int, Id>>{{1, 1}, {0, 12}, {0, 4}, {0, 7}}; };

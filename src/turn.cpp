@@ -1053,6 +1053,10 @@ void Congress::AwardFavor(Effects& effects) {
     }
 }
 
+std::int32_t Congress::SessionInterval() const {
+    return diplomacy_rules ? diplomacy_rules->GetWorldCongressTurnsBetweenSessions() : turns_between_sessions;
+}
+
 // Linux XP2 RVA 0x2c4a600
 void Congress::DoTurn(Effects& effects) {
     bool normal_session = false;
@@ -1064,7 +1068,7 @@ void Congress::DoTurn(Effects& effects) {
         elapsed = static_cast<std::int32_t>(elapsed + 1u);
         if (current_era >= initial_era) {
             special_session = manager ? manager->GetWorldCongressHasDiscussions() : effects.HasDiscussions();
-            if (!special_session && session_counter >= turns_between_sessions) {
+            if (!special_session && session_counter >= SessionInterval()) {
                 session_counter = 0;
                 normal_session = true;
             }

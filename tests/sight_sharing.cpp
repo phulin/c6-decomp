@@ -323,13 +323,16 @@ void alliance_effects() {
     check(effect.Initialize(owner) && effect.owner == owner && owner.use_count() == 2,
           "retain modifier owner");
     check(effect.Initialize({}) && owner.use_count() == 1, "release previous owner");
-    check(effect.Apply(2, 7, false) && !m.GetVisibility(7).IsVisible(0u), "disabled grant succeeds");
+    f.relations.SetAlliesShareVisFlag(false);
+    check(effect.Apply(2, 7, f.relations) && !m.GetVisibility(7).IsVisible(0u), "disabled grant succeeds");
     std::vector<Id> order;
     m.effects.view_plot_contents = [&](Id player, Id, Id, bool, State, NotificationTarget) {
         order.push_back(player);
     };
-    check(effect.Apply(2, 7, true) && order == std::vector<Id>{7, 2}, "grant both ways in argument order");
-    check(effect.Remove(2, 7, false) && m.GetVisibility(2).IsVisible(1u), "check flag again on removal");
+    f.relations.SetAlliesShareVisFlag(true);
+    check(effect.Apply(2, 7, f.relations) && order == std::vector<Id>{7, 2}, "grant both ways in argument order");
+    f.relations.SetAlliesShareVisFlag(false);
+    check(effect.Remove(2, 7, f.relations) && m.GetVisibility(2).IsVisible(1u), "check flag again on removal");
 
     diplomacy::PlayerDiplomacy a, b;
     a.player = 2;
@@ -343,7 +346,8 @@ void alliance_effects() {
     f.relations.SetIsAllied(2, 7, 0, 1);
     check(m.GetOutgoingVisibility(2).back().count == 2 && m.GetVisibility(7).GetVisibilityCount(0) == 1,
           "player alliance grant and pair modifier stack without duplicating sight");
-    check(effect.Remove(2, 7, true) && m.GetOutgoingVisibility(7).back().count == 1 &&
+    f.relations.SetAlliesShareVisFlag(true);
+    check(effect.Remove(2, 7, f.relations) && m.GetOutgoingVisibility(7).back().count == 1 &&
           m.GetVisibility(2).IsVisible(1u), "pair removal preserves alliance grant");
     f.relations.SetIsAllied(2, 7, -1, 2);
     check(!m.GetVisibility(2).IsVisible(1u) && !m.GetVisibility(7).IsVisible(0u) &&

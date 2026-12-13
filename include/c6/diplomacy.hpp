@@ -15,6 +15,7 @@
 #include <variant>
 #include <vector>
 
+namespace c6 { class TurnEffects; }
 namespace c6::city_range_attack { struct Manager; }
 namespace c6::religion { struct CityReligion; struct GameReligion; }
 namespace c6::city_transfer { struct World; }
@@ -242,7 +243,12 @@ struct PendingDeal {
     bool operator==(const PendingDeal&) const = default;
 };
 
+struct MessageRegistry;
+struct NameRows;
+
 struct Manager {
+    void Initialize(MessageRegistry&, const NameRows&, TurnEffects* game);
+    void Uninitialize(MessageRegistry&, TurnEffects* game);
     // Supply all valid participants, including eliminated ones, in players.
     std::map<Int, Participant> players;
     std::vector<Int> ever_alive;

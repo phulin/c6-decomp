@@ -5,6 +5,38 @@ XP2 message families, their request and delivery paths, and first meetings.
 The [diplomacy manager](diplomacy.md) owns sessions and pending actions.
 The [message queue](messages.md) owns the encoded bytes.
 
+## Session initialization
+
+The [setup records](functions/diplomatic_setup.tsv) cover the registry and
+turn binding. Set `Initializer::diplomacy_setup` to a `SessionSetup` with
+the live session manager, registry and turn effects. Provide the type names
+from DiplomacyMoodTypes, DiplomacyStatementTypes and DiplomacyStatementSubTypes
+in row ID order, followed by modifier IDs whose modifier types carry the
+DIPLOMACY_MODIFIER tag in query order. The caller supplies those four result
+sets. At `0x29112c0` they precede nine fixed keys, statement registrations,
+action registrations and the game turn listener. With no game the last step
+is skipped. The default decoding tables use the same initializer with
+empty database inputs. The database rows add names only. Custom runtime
+factory overrides are outside the stock decoder.
+
+`Manager::Uninitialize` clears names, factories, both session lists,
+pending actions and the active session, then detaches the turn listener.
+Shared variant declarations and pending deals survive. Release message
+receivers before destroying their borrowed managers.
+
+The Linux `diplomacy-manager-source.json` audit in `c6-re/evidence/linux`
+locates the registry lifecycle and pending list reads. The supplied
+`c6-re/docs/linux-first-contact-statement.md` identifies
+the read-only name lookup and diagnostic formatting. `GetKeyName` returns a
+borrowed name or null. The worklist also includes the forwarding lambda at
+`0x2914d10`, a jump to the already modeled `OnGameTurnEnded`. It has no
+independent gameplay body. `GetKeyNameOrNumber` at `0x2911240` and
+`GetWarTypeString` at `0x2984c20` only format names. The remaining candidate
+deal item methods at `0x2c6d1b0`, `0x2c6d230`, `0x2c72520` and `0x2c72540`
+write empty strings or copy action, technology and alliance identifiers
+into text buffers. These formatting paths and the forwarding jump are
+excluded from the implementation count. No engine run was performed.
+
 ## Binding a game
 
 After initializing the queue, call `queue.BindTurns(processor, effects)`

@@ -13,6 +13,7 @@
 #include "c6/game.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
+#include "c6/diplomacy_messages.hpp"
 #include "c6/war_declaration.hpp"
 #include "c6/gossip.hpp"
 #include "c6/congress.hpp"
@@ -870,7 +871,30 @@ void test_congress() {
     c.enabled = true;
     c.era = 1;
     c.initial_era = 2;
-    c.turns_between_sessions = 2;
+    c6::components::Context parent;
+    c6::components::XP2Game components{parent, [](auto, auto) -> c6::components::Factory {
+        return [] { return std::make_unique<c6::components::Component>(); };
+    }};
+    components.RegisterComponents();
+    c6::diplomacy::DiplomaticRelations::RegisterComponent(components, "DiplomaticRelations",
+        c6::diplomacy::DiplomaticRelations::CreateComponent);
+    components.rules.Register("DIPLOMACY", [] {
+        auto rules = std::make_unique<c6::diplomacy::DiplomacyRules>();
+        rules->max_time_between_meetings = 4;
+        rules->speed.cost_percent = 50;
+        return rules;
+    });
+    components.CreateComponents();
+    c6::diplomacy::Manager sessions;
+    c6::diplomacy::MessageRegistry registry;
+    c6::diplomacy::SessionSetup setup{sessions, registry, w.f};
+    c6::test::ConstructionFixture host;
+    host.game.diplomacy_setup = &setup;
+    host.game.components = &components;
+    check(host.game.InitializeGame() && w.f.diplomacy == &sessions &&
+          w.manager.relations == c6::diplomacy::DiplomaticRelations::Edit(components) &&
+          c.diplomacy_rules && w.manager.relations && w.manager.relations->rules == c.diplomacy_rules &&
+          c.SessionInterval() == 2, "session setup binds the registered relations and scaled Congress interval");
     c.DoTurn(w);
     check(c.session_counter == 1 && c.elapsed == 1 && w.favor.size() == 2 &&
               w.discussion_checks == 0, "favor and counters before congress era");

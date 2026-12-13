@@ -249,7 +249,7 @@ struct AIControl;
 namespace world { struct Fallout; }
 namespace heroes { struct Manager; }
 namespace improvement_entry { struct Rules; }
-namespace diplomacy { struct DiplomaticRelations; }
+namespace diplomacy { struct DiplomaticRelations; struct DiplomacyRules; }
 namespace gossip { struct Manager; }
 
 struct PlayerTurnManager {
@@ -444,6 +444,9 @@ struct Congress {
     congress::Manager* manager = nullptr;
     const capabilities::Manager* capabilities = nullptr;
 
+    const diplomacy::DiplomacyRules* diplomacy_rules = nullptr;
+
+    [[nodiscard]] std::int32_t SessionInterval() const;
     void AwardFavor(Effects& effects);
     void DoTurn(Effects& effects);
 };

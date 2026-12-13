@@ -25,7 +25,7 @@ Bind `Discovery::contacts` and `RelationEffects::sight` to run permanent allianc
 
 With these bindings absent, the [team test](../tests/sight_sharing.cpp) connects `Initializer::InitializeTeams` through the existing effects interfaces. Route each `Step::permanent_alliance` to `DiplomaticRelations::SetPermanentAlliance` with the current turn. Bind `RelationEffects::visibility` to the two grant mutators in the direction supplied. When the game setting `allies_share_visibility` is enabled, each permanent alliance call grants both directions. The initializer calls it twice per pair. The result is two references per direction and a single contribution of sight. The rechecks that follow update diplomatic access separately.
 
-The stock alliance modifier keeps its owner's shared reference. Supply the current diplomatic `GetAlliesShareVisFlag` on each application and removal. This script flag is separate from the game setting controlling permanent alliances. The all-alliances player modifier accepts the resolved `ShareVis` argument and writes the inverse on removal. That flag feeds the existing `SetIsAllied` transition. Script dispatch, argument parsing, and registration of diplomacy and modifier callbacks remain host work.
+The stock alliance modifier keeps its owner's shared reference. Pass the live relation table on each application and removal. Both paths call `GetAlliesShareVisFlag`. This script flag is separate from the game setting controlling permanent alliances. The all-alliances player modifier accepts the resolved `ShareVis` argument and writes the inverse on removal. That flag feeds the existing `SetIsAllied` transition. Script dispatch, argument parsing, and registration of diplomacy and modifier callbacks remain host work.
 
 ## Evidence
 

@@ -2,6 +2,7 @@
 
 #include "c6/diplomacy.hpp"
 #include "c6/eras.hpp"
+#include "c6/game_components.hpp"
 #include "c6/growth.hpp"
 #include "c6/movement.hpp"
 #include "c6/research.hpp"
@@ -17,9 +18,29 @@ namespace c6::visibility { struct Manager; }
 
 namespace c6::diplomacy {
 
-struct Relationship {
+struct DiplomacyRules final : components::Component {
+    DiplomacyRules();
+    Id last_read_version;
+    std::function<bool(Id)> game_value{};
+    Int max_time_between_meetings = 0, min_time_between_special_sessions = 0;
+    eras::Speed speed{};
+
+    void Initialize() override;
+    void InitializePostLoad() override;
+    [[nodiscard]] bool AlliesShareVisibility() const;
+    [[nodiscard]] Int GetWorldCongressTurnsBetweenSessions() const;
+    [[nodiscard]] Int GetWorldCongressTurnsBetweenSpecialSessions() const;
+};
+
+// The alliance type is stored in movement::Relations for shared lookups.
+struct AllianceRelationship {
+    Int alliance_turn;
+    AllianceRelationship();
+};
+
+struct Relationship : AllianceRelationship {
     bool friendship = false, defensive_pact = false;
-    Int met_turn = -1, friendship_turn = -1, alliance_turn = -1, permanent_turn = -1, pact_turn = -1;
+    Int met_turn = -1, friendship_turn = -1, permanent_turn = -1, pact_turn = -1;
     Int grievance = 0, holder = -1, grievance_turn = -1;
     Int tension = 0, tension_turn = -1;
     Int research_tech = -1, research_turn = -1;
@@ -31,6 +52,37 @@ struct Relationship {
 };
 
 // Argument values have passed through the effect parameter processor.
+struct AdjustPlayerEnforceBorders {
+    bool enable = true;
+    bool Initialize(bool value = true);
+    bool Apply(PlayerDiplomacy&) const;
+    bool Remove(PlayerDiplomacy&) const;
+};
+
+struct AdjustBlockEntryUnitType {
+    Int unit_type = -1;
+    bool Initialize(Int unit = -1);
+    bool Apply(PlayerDiplomacy&) const;
+    bool Remove(PlayerDiplomacy&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustPlayerOtherGovernmentIntolerance {
+    Int multiplier = 1, flat_bonus = 0;
+    bool Initialize(Int multiplier_q8 = 256, Int flat_bonus_q8 = 0);
+    bool Apply(civics::PlayerCulture&) const;
+    bool Remove(civics::PlayerCulture&) const;
+};
+
+struct AdjustPlayerWarmongerMultiplier {
+    AdjustPlayerWarmongerMultiplier();
+    Int amount_q8;
+    bool Initialize(Int value_q8 = 256);
+    bool Apply(PlayerDiplomacy&) const;
+    bool Remove(PlayerDiplomacy&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
 struct PlayerAdjustFavorFromDelegations {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -198,6 +250,12 @@ struct WearinessDistribution {
     Economic economic{100};
     Int points_per_loss = 0, extra_at_war = 0, extra_nonfounded = 0, extra_founded = 0;
 
+    static bool HigherEnemyWeariness(const PlayerDiplomacy&, Int a, Int b);
+    static bool HigherPeacefulWeariness(const PlayerDiplomacy&, Int a, Int b);
+    static bool LargerEnemyCity(const RelationSources&, Id a, Id b);
+    static bool LargerPeacefulCity(const RelationSources&, Id a, Id b);
+    static bool LargerForeignCity(const RelationSources&, Id a, Id b);
+    static bool LargerFoundedCity(const RelationSources&, Id a, Id b);
     void ApplyWarWeariness(const PlayerDiplomacy&, const RelationSources&);
 };
 
@@ -222,8 +280,15 @@ struct RelationEffects {
     visibility::Manager* sight = nullptr;
 };
 
-struct DiplomaticRelations : movement::Relations {
+struct DiplomaticRelations : movement::Relations, components::Component {
+    struct Uninitialized {};
+    explicit DiplomaticRelations(Uninitialized);
     explicit DiplomaticRelations(Int slots = 64);
+    static const DiplomaticRelations* Get(const components::Game&);
+    static DiplomaticRelations* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<DiplomaticRelations> CreateComponent();
+    std::uint64_t archive_id = UINT32_MAX;
     std::array<PlayerDiplomacy*, 64> players{};
     std::array<RelationSources, 64> sources{};
     std::vector<Int> ever_alive_majors{};
@@ -235,12 +300,20 @@ struct DiplomaticRelations : movement::Relations {
     Int level_two = 0, level_three = 0;
     Int points_multiplier = 0, points_trade = 0, points_society = 0;
     Int grievance_decay_rate = 0, possess_capital = 0, possess_city = 0;
-    bool allies_share_visibility = false;
+    bool allies_share_vis_flag = true;
+    bool allies_share_visibility = false; // Resolved option when no rule component is bound.
+    const DiplomacyRules* rules = nullptr;
     const trade::Manager* trade = nullptr;
     std::optional<Int> research_alliance{}; // Collection index of hash 0xd22c5d65.
     const research::GameTechs* technologies = nullptr;
     std::set<Int> critical_techs{};
 
+    void Initialize() override;
+    void Uninitialize() override;
+    void Reset();
+    void SetAlliesShareVisFlag(bool enabled);
+    [[nodiscard]] bool GetAlliesShareVisFlag() const;
+    [[nodiscard]] Int GetLastTurnPlayerWasOfferedDeal(Int target, std::span<const Int> living) const;
     [[nodiscard]] std::size_t index(Int a, Int b) const;
     [[nodiscard]] bool valid(Int id) const;
     [[nodiscard]] PlayerDiplomacy& player(Int id) const;
@@ -259,6 +332,7 @@ struct DiplomaticRelations : movement::Relations {
     [[nodiscard]] bool StartedWarWith(Int a, Int b) const;
     [[nodiscard]] Int GetWarType(Int a, Int b) const;
     [[nodiscard]] Int GetWarChangedTurn(Int a, Int b) const;
+    Int& EditWarChangedTurn(Int a, Int b);
     void SetSharesSuzerain(Int a, Int b, bool value, Int turn);
     [[nodiscard]] bool SharesSuzerain(Int a, Int b) const;
     [[nodiscard]] Int GetSharesSuzerainTurn(Int a, Int b) const;
@@ -274,6 +348,9 @@ struct DiplomaticRelations : movement::Relations {
     [[nodiscard]] Int GetAllianceModifierType(Int a, Int b) const;
     [[nodiscard]] Int GetAllianceModifierAmount(Int a, Int b) const;
     void AddGrievanceLogEntry(const GrievanceLogItem&, bool flag);
+    [[nodiscard]] Int GetNumGrievanceLogEntries() const;
+    [[nodiscard]] const GrievanceLogItem* GetGrievanceLogEntryByIndex(Int index) const;
+    [[nodiscard]] Int GetGrievanceChangePerTurn(Int a, Int b, Int turn) const;
     [[nodiscard]] Int GetGrievanceScore(Int a, Int b) const;
     [[nodiscard]] Int GetTensionScore(Int a, Int b) const;
     [[nodiscard]] Int GetLastTensionIncreaseTurn(Int a, Int b) const;

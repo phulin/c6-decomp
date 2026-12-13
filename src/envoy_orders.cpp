@@ -402,7 +402,7 @@ void EnvoyOrders::UpdateSuzerain(Id recipient) {
             if (!eligible(id) || !relations.IsAtWar(recipient, id) || id == old) continue;
             if (players.at(id).kind == Kind::major && relations.StartedWarWith(id, recipient)) continue;
             make_peace(recipient, id, false);
-            relations.pairs.at(relations.index(id, recipient)).war_turn = none;
+            relations.EditWarChangedTurn(id, recipient) = none;
         }
         change_visibility(effects, recipient, old, false);
         DecrementOpenBordersCount(recipient, old);

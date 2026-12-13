@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x1fe4810	c6::initialization::Initializer::GetCurrentGameTurn	tests/initialization.cpp test_calendar	implemented	-
 0x1fe5240	c6::initialization::Initializer::GetRandNum	tests/initialization.cpp test_game_setup	implemented	-
-0x2661150	c6::initialization::Initializer::InitializeGame	tests/initialization.cpp test_game_setup, test_bound_game_components, tests/elimination.cpp test_new_game_defeat, tests/map_instance.cpp generation	implemented	Optional map, victory and capability managers. Other managers, subscriptions and component bodies supplied.
+0x2661150	c6::initialization::Initializer::InitializeGame	tests/initialization.cpp test_game_setup, test_bound_game_components, tests/elimination.cpp test_new_game_defeat, tests/map_instance.cpp generation, tests/turn.cpp test_congress	implemented	Optional map, victory, capability and diplomacy managers. Other managers, subscriptions and component bodies supplied.
 0x2661420	c6::initialization::Configuration::CalculateMaxTurn	tests/initialization.cpp test_calendar, test_calendar_initialization	implemented	Dense speed definitions or a supplied pre-resolved turn list.
 0x26614e0	c6::initialization::Initializer::InitializeBaseComponents	tests/initialization.cpp test_game_setup	implemented	Game component bodies supplied.
 0x2661930	c6::initialization::Initializer::InitializeLocalPlayer	tests/initialization.cpp test_slots, test_scratch_player	implemented	Engine player supplied. Checks allocation through ID 64.

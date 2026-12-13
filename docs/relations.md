@@ -8,6 +8,52 @@ and grievance routines. Branches, arithmetic and event order come from
 disassembly at those addresses. The tests use synthetic state. There is no
 live or archived engine comparison for these results.
 
+## Component setup
+
+The [setup records](functions/diplomatic_setup.tsv) include the game and
+rule components, the [session registry](diplomacy_messages.md), player
+modifiers and the six war weariness comparators. The supplied Linux
+research in `c6-re/evidence/linux/movement-alliance-layout.json` identifies
+the alliance value and turn fields. `game-diplomatic-relations14-source.json`
+identifies the reset entry and `civic-borders-spy-effects.json` covers border
+enforcement. The pinned XP2 disassembly supplies the control flow, including
+symbols outside the static worklist. The direct tests use synthetic state.
+
+When creating game components, return `DiplomaticRelations::CreateComponent`
+for the game entry `DiplomaticRelations` and a `DiplomacyRules` factory for
+the rule entry `DIPLOMACY`. The game stores the relation slot and name hash.
+`Get` and `Edit` access the same instance. Supply the game's boolean option
+lookup, session parameters and speed on the rules. The initializer binds
+the rule instance to the table. With a [session setup](diplomacy_messages.md)
+and a world turn manager it also binds the table to world upkeep and the
+rules to Congress. The caller owns the lifetime of all bindings.
+
+* The component factory starts with zero players. Initialization at
+  `0x29819d0` sets archive ID `0x6ffff`, 64 players and 2,016 unordered
+  pairs. It sets the script visibility flag, clears the grievance log
+  and initializes all pair values and stamps. It leaves individual player
+  components alone. The alliance constructor writes only the turn stamp.
+  The modifier pair reuses that native type with a zero amount. The local
+  slot-count constructor provides smaller preinitialized test tables.
+* `Reset` at `0x2982690` returns immediately. Uninitialization detaches the
+  archive and leaves the pairs intact. The eight native event subscriptions
+  feed diagnostic logging only. The callbacks at `0x2986900`, `0x29869e0`,
+  `0x2986ac0`, `0x2986ba0` and `0x2986c80` forward to logging methods.
+  Archive change tracking and these subscriptions are omitted.
+* The [shared sight effect](sight_sharing.md) reads the script flag at
+  application and removal. Permanent alliance formation independently
+  consults game option `0x4c8f8e79` after the alliance report. Without a
+  rule binding the fixture field `allies_share_visibility` supplies that
+  option.
+* Congress checks its regular interval and forecast against the current
+  speed-adjusted maximum. The special interval query also scales its
+  parameter. The legality call at `0x2c4db70` reads the unscaled minimum
+  directly and retains its separate input.
+* The deal history query at `0x2986760` visits the other living majors,
+  discards each last-offer stamp and returns zero. Pass nonnegative
+  grievance log indices. At `0x2985bdd` XP2 checks only the upper bound.
+  The local vector rejects unsafe negative indexing.
+
 ## Bindings
 
 Use one `diplomacy::DiplomaticRelations` per game and bind
@@ -99,6 +145,18 @@ negative amounts. The caller selects the effect and its subjects. No
 modifier registry, requirement evaluation or automatic lifetime management
 is included.
 
+* Border enforcement defaults `Enable` to true and removes by inversion.
+  Blocking entry uses a resolved `UnitType` index. Initialization accepts -1
+  for a missing definition. Application and removal need a valid index.
+  Both modifiers call the player setters so the [territory and placement
+  checks](diplomacy_state.md) see the updated values.
+* `IntoleranceMultiplier` defaults to one and `SameEraIntoleranceFlatBonus`
+  to zero. Apply adds both whole values to player culture in that order.
+  Remove subtracts them. The warmonger multiplier instead replaces its Q8
+  amount after binary32 rounding and rejects removal. The float conversion
+  at `0x1fe2170` and assignment at `0x1fceb70` preserve the eight fractional
+  bits until single-precision rounding loses them. The multiplier is stored
+  for downstream consumers.
 * The `Discount` for allied wars, joint war experience `Range` and joint
   plunder `Multiplier` accumulate. The allied discount is stored for later
   consumers. The warmonger `MaxPercent` starts at INT32_MAX at reset

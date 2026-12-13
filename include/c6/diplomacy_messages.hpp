@@ -16,6 +16,11 @@ inline constexpr Id initial = 0x7e9d1c4a, positive = 0x7332f7d6;
 // A missing type is a name-only registration, distinct from the wire value.
 using VariantKeys = std::vector<std::pair<Id, std::optional<Id>>>;
 using ActionFactory = Action (*)(Id);
+// Query results in database order. Modifier IDs are filtered by DIPLOMACY_MODIFIER.
+struct NameRows {
+    std::vector<std::string> moods, statements, subtypes, modifiers;
+};
+
 struct MessageRegistry {
     StatementRegistry statements;
     std::map<Id, ActionFactory> actions;
@@ -24,6 +29,7 @@ struct MessageRegistry {
 
     VariantKeys& GetVariantManager();
     void RegisterName(const char*);
+    [[nodiscard]] const char* GetKeyName(Id) const;
     bool RegisterAction(Id, ActionFactory);
     void RegisterStatementKeys();
     void RegisterActionKeys();
@@ -38,6 +44,13 @@ struct MessageRegistry {
     void RegisterResult();
     void RegisterPromise();
     void RegisterRenewal();
+};
+
+struct SessionSetup {
+    Manager& sessions;
+    MessageRegistry& registry;
+    TurnEffects& turns;
+    NameRows rows{};
 };
 
 const MessageRegistry& StockMessages();

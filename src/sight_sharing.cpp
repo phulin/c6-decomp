@@ -1,6 +1,6 @@
 #include "c6/visibility.hpp"
 #include "c6/resource_reveal.hpp"
-#include "c6/diplomacy.hpp"
+#include "c6/relations.hpp"
 
 #include <algorithm>
 
@@ -235,8 +235,8 @@ bool AllianceGrantSharedVis::Initialize(const requirements::Object& modifier_own
 }
 
 // Linux XP2 RVA 0x23aa0d0
-bool AllianceGrantSharedVis::Apply(Id first, Id second, bool allies_share_vis_flag) {
-    if (allies_share_vis_flag) {
+bool AllianceGrantSharedVis::Apply(Id first, Id second, const diplomacy::DiplomaticRelations& game) {
+    if (game.GetAlliesShareVisFlag()) {
         manager.AddOutgoingVisibility(first, second);
         manager.AddOutgoingVisibility(second, first);
     }
@@ -244,8 +244,8 @@ bool AllianceGrantSharedVis::Apply(Id first, Id second, bool allies_share_vis_fl
 }
 
 // Linux XP2 RVA 0x23aa150
-bool AllianceGrantSharedVis::Remove(Id first, Id second, bool allies_share_vis_flag) {
-    if (allies_share_vis_flag) {
+bool AllianceGrantSharedVis::Remove(Id first, Id second, const diplomacy::DiplomaticRelations& game) {
+    if (game.GetAlliesShareVisFlag()) {
         manager.RemoveOutgoingVisibility(first, second);
         manager.RemoveOutgoingVisibility(second, first);
     }

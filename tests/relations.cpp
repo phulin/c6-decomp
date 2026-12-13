@@ -48,6 +48,116 @@ struct Fixture {
     }
 };
 
+void TestRelationComponent() {
+    namespace component = c6::components;
+    component::Context context;
+    component::XP2Game world{context, [](auto, auto) -> component::Factory {
+        return [] { return std::make_unique<component::Component>(); };
+    }};
+    world.RegisterComponents();
+    check(world.relations_index == 14 &&
+          world.relations_hash == c6::initialization::MakeHash("DiplomaticRelations") &&
+          !DiplomaticRelations::Get(world) && !DiplomaticRelations::Edit(world),
+          "XP2 registers the relations position and hash before creation");
+    DiplomaticRelations::RegisterComponent(world, "DiplomaticRelations", DiplomaticRelations::CreateComponent);
+    check(world.relations_index == 14 && world.factories.size() == 34, "replace relation factory in place");
+    world.CreateComponents();
+    auto* live = DiplomaticRelations::Edit(world);
+    check(live && DiplomaticRelations::Get(world) == live && world.GetComponentByIndex(14) == live &&
+          !live->player_count && live->pairs.empty(), "factory defers table initialization");
+    DiplomaticRelations empty{DiplomaticRelations::Uninitialized{}};
+    check(!empty.player_count && empty.grievance_log.empty() && empty.permanent.empty() &&
+          !empty.GetAlliesShareVisFlag(), "blank relation store");
+    auto fresh = DiplomaticRelations::CreateComponent();
+    check(fresh && fresh.get() != live && fresh->pairs.empty(), "factory creates independent storage");
+    world.rules.Register("DIPLOMACY", [] { return std::make_unique<DiplomacyRules>(); });
+    c6::test::ConstructionFixture f;
+    f.game.components = &world;
+    check(f.game.InitializeGame() && live->archive_id == 0x6ffff && live->pairs.size() == 2016 &&
+          live->rules && live->rules == world.rules.GetRules(c6::initialization::MakeHash("DIPLOMACY")),
+          "startup connects registered game and rule components");
+    live->EditWarChangedTurn(3, 1) = 12;
+    live->Uninitialize();
+    check(live->archive_id == UINT32_MAX && DiplomaticRelations::Get(world)->GetWarChangedTurn(1, 3) == 12,
+          "detach archive without clearing pair data");
+}
+
+void TestRelationSetup() {
+    check(AllianceRelationship{}.alliance_turn == -1, "alliance constructor stamps no turn");
+    Fixture f;
+    auto& game = f.game;
+    auto& pair = game.pairs.at(game.index(1, 2));
+    pair.friendship = pair.defensive_pact = pair.shares_suzerain = true;
+    pair.alliance_turn = pair.grievance = pair.tension = pair.joint_target = 4;
+    game.war_types.front() = game.alliance_types.front() = 3;
+    game.permanent.front() = true;
+    game.grievance_log.push_back({0, 1, 2, 3, "", ""});
+    game.SetAlliesShareVisFlag(false);
+    game.EditWarChangedTurn(2, 1) = 19;
+    game.Reset();
+    check(game.GetWarChangedTurn(1, 2) == 19 && &game.EditWarChangedTurn(1, 2) == &pair.war_turn &&
+          pair.friendship && !game.GetAlliesShareVisFlag() && game.grievance_log.size() == 1,
+          "war stamp is symmetric and Reset leaves state alone");
+    game.Initialize();
+    check(game.player_count == 64 && game.pairs.size() == 2016 && game.war_types.size() == 2016 &&
+          game.alliance_types.size() == 2016 && game.permanent.size() == 2016 &&
+          game.index(63, 0) == 0 && game.index(1, 0) == 2015 && game.grievance_log.empty() &&
+          game.GetAlliesShareVisFlag() && &game.player(0) == &f.p[0], "all slots initialized, preserve bindings");
+    for (std::size_t i = 0; i < game.pairs.size(); ++i) {
+        const auto& p = game.pairs[i];
+        check(!p.friendship && !p.defensive_pact && !p.shares_suzerain && !game.permanent[i] &&
+              p.met_turn == -1 && p.friendship_turn == -1 && p.pact_turn == -1 && p.permanent_turn == -1 &&
+              p.alliance_turn == -1 && p.shared_turn == -1 && p.war_turn == -1 && p.research_turn == -1 &&
+              p.joint_turn == -1 && p.aggressor_turn == -1 && p.aggressor == -1 && p.joint_target == -1 &&
+              game.war_types[i] == -1 && game.alliance_types[i] == -1 && p.research_tech == -1 &&
+              p.modifier_type == -1 && !p.modifier_amount && !p.grievance && !p.tension && p.holder == -1 &&
+              p.grievance_turn == -1 && p.tension_turn == -1, "initial pair values and stamps");
+    }
+
+    f.p[1].SetLastTurnOfferedDeal(2, 15);
+    f.p[0].SetLastTurnOfferedDeal(2, 7);
+    const Int living[]{1, 2, 0};
+    check(!game.GetLastTurnPlayerWasOfferedDeal(2, living) && !game.GetLastTurnPlayerWasOfferedDeal(2, {}),
+          "deal query discards each turn stamp");
+    DiplomacyRules rules;
+    check(!rules.last_read_version, "rule constructor clears version");
+    rules.last_read_version = 8;
+    rules.Initialize();
+    check(!rules.last_read_version, "initial rule version");
+    rules.last_read_version = 9;
+    rules.InitializePostLoad();
+    check(rules.last_read_version == 9, "post-load leaves version intact");
+    game.rules = &rules;
+    bool enabled = false;
+    rules.game_value = [&](Id option) {
+        check(option == 0x4c8f8e79, "allied visibility configuration key");
+        return enabled;
+    };
+    check(!rules.AlliesShareVisibility(), "configured disabled despite component flag");
+    game.SetPermanentAlliance(0, 1, 3);
+    check(f.visibility.empty(), "permanent alliance reads configuration");
+    enabled = true;
+    game.allies_share_vis_flag = false;
+    game.SetPermanentAlliance(1, 0, 4);
+    check(f.visibility == decltype(f.visibility){{1, 0, true}, {0, 1, true}},
+          "live game option independent of pair effect flag");
+
+    rules.max_time_between_meetings = 24;
+    rules.speed.cost_percent = 150;
+    check(rules.GetWorldCongressTurnsBetweenSessions() == 36, "speed fallback");
+    rules.speed.scaling = {{0xafc894aa, 50, {{24, 15}}}};
+    c6::world::Congress world;
+    c6::congress::Manager manager;
+    world.diplomacy_rules = &rules;
+    world.elapsed = 11;
+    check(rules.GetWorldCongressTurnsBetweenSessions() == 15 && manager.GetTurnsUntilNextNormalSession(world) == 4,
+          "duration override feeds Congress forecast");
+    rules.min_time_between_special_sessions = 8;
+    check(rules.GetWorldCongressTurnsBetweenSpecialSessions() == 4, "special session query uses minimum time");
+    rules.max_time_between_meetings = 20;
+    check(!manager.GetTurnsUntilNextNormalSession(world), "updated interval clamps the forecast");
+}
+
 void TestDiplomaticFavor() {
     Fixture f;
     auto& g = f.game;
@@ -138,6 +248,21 @@ void TestWearinessDistribution() {
     player.weariness[2] = 109;
     player.weariness[3] = 9;
     WearinessDistribution distribution;
+    for (auto higher : {distribution.HigherEnemyWeariness, distribution.HigherPeacefulWeariness}) {
+        check(higher(player, 2, 1) && !higher(player, 1, 2) && !higher(player, 1, 1),
+              "strict descending player scores");
+        player.weariness[2] = -10;
+        check(!higher(player, 2, 1), "signed live points");
+        player.weariness[2] = 109;
+    }
+    for (auto larger : {distribution.LargerEnemyCity, distribution.LargerPeacefulCity,
+                        distribution.LargerForeignCity, distribution.LargerFoundedCity}) {
+        check(larger(source, 12, 11) && !larger(source, 11, 12) && !larger(source, 10, 17),
+              "strict descending population, no ID tiebreak");
+        cities.cities.at(11).city.population = 8;
+        check(larger(source, 11, 12), "lookup uses live population");
+        cities.cities.at(11).city.population = 2;
+    }
     auto& rows = distribution.losses.entries;
     rows.push_back({99, 4});
     distribution.ApplyWarWeariness(player, source);
@@ -175,6 +300,22 @@ void TestWearinessDistribution() {
 
 void TestWarModifiers() {
     PlayerDiplomacy p;
+    AdjustPlayerWarmongerMultiplier scale;
+    check(!scale.amount_q8 && scale.Initialize() && scale.amount_q8 == 256 && scale.Initialize(-257) && scale.Apply(p) &&
+          !scale.SupportsRemove() && !scale.Remove(p) && p.warmonger_scaling_q8 == -257,
+          "warmonger multiplier keeps fraction and rejects removal");
+    check(scale.Initialize(0x1000001) && scale.Apply(p) && p.warmonger_scaling_q8 == 0x1000000 &&
+          scale.Initialize(INT32_MAX) && scale.amount_q8 == INT32_MIN, "binary32 rounding and low word");
+    c6::civics::GameCulture game;
+    c6::civics::PlayerCulture culture{game};
+    AdjustPlayerOtherGovernmentIntolerance intolerance;
+    check(intolerance.Initialize() && intolerance.multiplier == 1 && !intolerance.flat_bonus &&
+          intolerance.Apply(culture) && culture.GetOtherGovernmentIntoleranceMultiplier() == 512,
+          "default intolerance adds one");
+    check(intolerance.Initialize(-257, 511) && intolerance.Apply(culture) &&
+          !culture.GetOtherGovernmentIntoleranceMultiplier() && culture.other_government_intolerance_modifier == 1 &&
+          intolerance.Remove(culture) && culture.GetOtherGovernmentIntoleranceMultiplier() == 512 &&
+          !culture.other_government_intolerance_modifier, "signed floor before applying and undoing culture changes");
     p.ChangeAlliedWarWarmongerDiscount(INT32_MAX);
     p.ChangeJointWarExperienceRange(-1);
     p.ChangeJointWarPlunderMultiplier(2);
@@ -321,6 +462,9 @@ void TestGrievanceModifiers() {
     g.AddGrievanceLogEntry(item, false);
     item.detail.clear();
     check(g.grievance_log.back().detail == "value", "log owns its strings");
+    const Int count = g.GetNumGrievanceLogEntries();
+    check(count == 5 && g.GetGrievanceLogEntryByIndex(count - 1) == &g.grievance_log.back() &&
+          !g.GetGrievanceLogEntryByIndex(count), "live log entry and past-end rejection");
 }
 
 void TestAllianceYields() {
@@ -569,7 +713,7 @@ void TestScores() {
     f.p[1].grievance_decay_disabled = true;
     f.p[1].grievance_decay_modifier = 50;
     check(g.ComputeGrievanceChangePerTurn(1, 2, 8) == -7 &&
-          g.ComputeGrievanceChangePerTurn(2, 1, 8) == -7, "holder percent truncates toward zero");
+          g.GetGrievanceChangePerTurn(2, 1, 8) == -7, "holder percent truncates toward zero");
     f.p[2].grievance_decay_disabled = true;
     check(!g.ComputeGrievanceChangePerTurn(1, 2, 8), "other player disables decay");
     f.p[2].grievance_decay_disabled = false;
@@ -745,6 +889,8 @@ void TestResearch() {
 
 int main() {
     try {
+        TestRelationComponent();
+        TestRelationSetup();
         TestDiplomaticFavor();
         TestWearinessDistribution();
         TestWarModifiers();

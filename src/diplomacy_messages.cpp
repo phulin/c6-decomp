@@ -877,9 +877,19 @@ void MessageRegistry::RegisterRenewal() {
     RegisterAction(RenewAlliance::action_type, PlainAction);
 }
 
-namespace {
-MessageRegistry BuildRegistry() {
-    MessageRegistry m;
+// Linux XP2 RVA 0x29111a0
+const char* MessageRegistry::GetKeyName(Id key) const {
+    auto it = names.find(key);
+    return it == names.end() ? nullptr : it->second.c_str();
+}
+
+// Linux XP2 RVA 0x29112c0
+void Manager::Initialize(MessageRegistry& m, const NameRows& rows, TurnEffects* game) {
+    for (auto* group : {&rows.moods, &rows.statements, &rows.subtypes, &rows.modifiers})
+        for (const auto& name : *group) m.RegisterName(name.c_str());
+    for (const char* name : {"AI", "HUMAN", "CLOSE", "RESTORE", "INITIAL", "ACKNOWLEDGE",
+                             "POSITIVE", "NEGATIVE", "RESPONSE_IGNORE"})
+        m.RegisterName(name);
     auto& statements = m.statements;
     m.RegisterStatementKeys();
     MeetingStatement::Register(statements);
@@ -909,12 +919,27 @@ MessageRegistry BuildRegistry() {
     m.RegisterResult();
     m.RegisterPromise();
     m.RegisterRenewal();
-    return m;
+    if (game) game->diplomacy = this;
 }
-} // namespace
+
+// Linux XP2 RVA 0x29115f0
+void Manager::Uninitialize(MessageRegistry& m, TurnEffects* game) {
+    m.names.clear();
+    m.statements.clear();
+    m.actions.clear();
+    open.clear();
+    closed.clear();
+    actions.clear();
+    active_.reset();
+    if (game && game->diplomacy == this) game->diplomacy = nullptr;
+}
 
 const MessageRegistry& StockMessages() {
-    static const auto registry = BuildRegistry();
+    static const auto registry = [] {
+        MessageRegistry m;
+        Manager{}.Initialize(m, {}, nullptr);
+        return m;
+    }();
     return registry;
 }
 

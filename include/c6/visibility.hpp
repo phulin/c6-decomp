@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-namespace c6::diplomacy { struct PlayerDiplomacy; }
+namespace c6::diplomacy { struct PlayerDiplomacy; struct DiplomaticRelations; }
 
 namespace c6::resource_reveal { struct Builder; }
 
@@ -222,8 +222,8 @@ struct AllianceGrantSharedVis {
     requirements::Object owner{};
 
     bool Initialize(const requirements::Object& modifier_owner);
-    bool Apply(Id first, Id second, bool allies_share_vis_flag);
-    bool Remove(Id first, Id second, bool allies_share_vis_flag);
+    bool Apply(Id first, Id second, const diplomacy::DiplomaticRelations&);
+    bool Remove(Id first, Id second, const diplomacy::DiplomaticRelations&);
 };
 
 struct AdjustPlayerAllAlliancesProvideSharedVis {

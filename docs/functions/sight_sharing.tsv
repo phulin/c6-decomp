@@ -3,8 +3,8 @@ rva	implementation	test	status	limits
 0x23a5a20	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Apply	tests/sight_sharing.cpp alliance_effects	implemented	Live player diplomacy record
 0x23a5a40	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Remove	tests/sight_sharing.cpp alliance_effects	implemented	Live player diplomacy record
 0x23aa070	c6::visibility::AllianceGrantSharedVis::Initialize	tests/sight_sharing.cpp alliance_effects	implemented	Supplied owner reference
-0x23aa0d0	c6::visibility::AllianceGrantSharedVis::Apply	tests/sight_sharing.cpp alliance_effects	implemented	Supplied diplomatic flag and player IDs
-0x23aa150	c6::visibility::AllianceGrantSharedVis::Remove	tests/sight_sharing.cpp alliance_effects	implemented	Supplied diplomatic flag and player IDs
+0x23aa0d0	c6::visibility::AllianceGrantSharedVis::Apply	tests/sight_sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
+0x23aa150	c6::visibility::AllianceGrantSharedVis::Remove	tests/sight_sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
 0x2bc3f90	c6::visibility::Manager::AddOutgoingVisibility	tests/sight_sharing.cpp grants, tests/discovery.cpp team_sight, placement_and_resources	implemented	Optional live discovery and resources. Live map propagation or host override.
 0x2bc43c0	c6::visibility::Manager::RemoveOutgoingVisibility	tests/sight_sharing.cpp grants	implemented	Live map propagation or host override
 0x2bc4670	c6::visibility::Manager::RecalculateOutgoingVisibility	tests/sight_sharing.cpp recalculate	implemented	Requires initialized layers and lists

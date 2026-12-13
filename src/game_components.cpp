@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include "c6/relations.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/eras.hpp"
 
@@ -237,6 +238,8 @@ void XP2Game::RegisterComponents() {
         "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"}) {
         if (std::string_view{name} == "Techs")
             research::GameTechs::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "DiplomaticRelations")
+            diplomacy::DiplomaticRelations::RegisterComponent(*this, name, resolve(Group::game, name));
         else RegisterComponent(name, resolve(Group::game, name));
     }
     for (const char* name : {

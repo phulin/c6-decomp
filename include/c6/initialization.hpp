@@ -29,7 +29,7 @@ namespace c6::stats { struct Stats; }
 namespace c6::trade { struct Player; }
 namespace c6::quests { struct PlayerQuests; }
 namespace c6::score { struct Scoring; }
-namespace c6::diplomacy { struct PlayerDiplomacy; struct DiplomacyState; }
+namespace c6::diplomacy { struct PlayerDiplomacy; struct DiplomacyState; struct SessionSetup; }
 namespace c6::religion { struct PlayerReligion; }
 namespace c6::influence { struct PlayerInfluence; }
 namespace c6::great_people { class GreatPeoplePoints; }
@@ -467,6 +467,7 @@ struct Initializer {
     unit_operations::Registry* operations = nullptr;
     const unit_operations::Worlds* operation_worlds = nullptr;
     messages::Manager* messages = nullptr;
+    diplomacy::SessionSetup* diplomacy_setup = nullptr;
     MapFiles* map_files = nullptr;
     MapScripts* map_scripts = nullptr;
     components::Game* components = nullptr;

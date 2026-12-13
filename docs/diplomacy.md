@@ -125,7 +125,9 @@ extra amount. Remaining losses go to cities of other foreign founders,
 then owner-founded cities. A founder with positive weariness below the
 conversion threshold still excludes its cities from the pooled foreign
 pass. The native comparators at `0x2ab1c60` through `0x2ab3eb0` use
-strict descending comparisons. The implementation reuses the existing
+strict descending comparisons. The [six comparators](functions/diplomatic_setup.tsv)
+read scores or populations from live IDs on each comparison. Ties have no
+ID tiebreak. The implementation reuses the existing
 sort with the same 28-element insertion threshold. Tests use synthetic
 rosters and verify the resulting growth inputs after player upkeep.
 

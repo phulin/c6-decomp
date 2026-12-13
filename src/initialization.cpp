@@ -13,6 +13,7 @@
 #include "c6/victory.hpp"
 #include "c6/discovery.hpp"
 #include "c6/contact.hpp"
+#include "c6/diplomacy_messages.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -322,8 +323,16 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::global_parameters);
     if (capability_manager) capability_manager->Initialize(config);
     else effects.Run(Step::capabilities);
-    if (components) components->rules.Initialize();
-    else effects.Run(Step::rules);
+    if (components) {
+        components->rules.Initialize();
+        auto* rules = dynamic_cast<diplomacy::DiplomacyRules*>(components->rules.GetRules(MakeHash("DIPLOMACY")));
+        auto* relations = diplomacy::DiplomaticRelations::Edit(*components);
+        if (relations && rules) relations->rules = rules;
+        if (auto* world = diplomacy_setup && game_attached ? diplomacy_setup->turns.world : nullptr) {
+            if (rules) world->congress.diplomacy_rules = rules;
+            if (relations) world->relations = relations;
+        }
+    } else effects.Run(Step::rules);
     processor.turn = 1;
     max_turns = config.CalculateMaxTurn();
     InitializePlayerManager();
@@ -337,7 +346,9 @@ bool Initializer::InitializeGame() {
     InitializeProcessor();
     if (messages) messages->Initialize();
     else effects.Run(Step::messages);
-    effects.Run(Step::diplomacy);
+    if (auto* setup = diplomacy_setup)
+        setup->sessions.Initialize(setup->registry, setup->rows, game_attached ? &setup->turns : nullptr);
+    else effects.Run(Step::diplomacy);
     effects.Run(Step::deals);
     effects.Run(Step::operations);
     effects.Run(Step::combat);

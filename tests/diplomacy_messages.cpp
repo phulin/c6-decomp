@@ -610,6 +610,47 @@ void CheckStatementType(Id kind, Id action) {
           !T::ActionRequiresResponse() && T::IsValid(), "stock statement registration and defaults");
 }
 
+void TestSessionSetup() {
+    Game scheduler;
+    Manager sessions;
+    MessageRegistry registry;
+    NameRows rows{{"MOOD"}, {"STATEMENT"}, {"SUBTYPE"}, {"MODIFIER", "MOOD"}};
+    sessions.Initialize(registry, rows, nullptr);
+    Check(scheduler.diplomacy != &sessions && !registry.GetKeyName(0) &&
+          registry.statements == StockStatements() && registry.actions == StockMessages().actions &&
+          registry.keys == StockMessages().keys && registry.names.size() == 23, "registration without a game");
+    for (const char* name : {"MOOD", "STATEMENT", "SUBTYPE", "MODIFIER", "AI", "HUMAN", "CLOSE",
+                             "RESTORE", "INITIAL", "ACKNOWLEDGE", "POSITIVE", "NEGATIVE", "RESPONSE_IGNORE"}) {
+        const auto* value = registry.GetKeyName(init::MakeHash(name));
+        Check(value && std::string_view(value) == name, "name registry includes query and fixed keys");
+    }
+
+    MapSetup effects;
+    init::Configuration config;
+    c6::Random gameplay, map;
+    init::Initializer game{config, scheduler.turns, gameplay, map, effects};
+    MessageRegistry live;
+    SessionSetup setup{sessions, live, scheduler, rows};
+    game.diplomacy_setup = &setup;
+    Check(game.InitializeGame() && scheduler.diplomacy == &sessions && live.names == registry.names &&
+          live.keys == registry.keys && !gameplay.calls && !map.calls, "startup binds live sessions without draws");
+    sessions.open.emplace_back(0, 1);
+    scheduler.diplomacy->OnGameTurnEnded(9);
+    Check(sessions.open.empty() && sessions.closed.size() == 1, "turn listener closes the session");
+    sessions.open.emplace_back(0, 1);
+    sessions.SetActiveSession(1);
+    sessions.actions.emplace_back(7, 0, 1);
+    sessions.pending_deals.emplace_back(1, 0);
+    Check(sessions.GetActiveSession(), "select live session before teardown");
+    sessions.Uninitialize(live, &scheduler);
+    Check(!scheduler.diplomacy && live.names.empty() && live.statements.empty() && live.actions.empty() &&
+          sessions.open.empty() && sessions.closed.empty() && sessions.actions.empty() &&
+          sessions.pending_deals.size() == 1 && live.keys == registry.keys,
+          "teardown leaves pending deals and shared key declarations intact");
+    sessions.open.emplace_back(0, 1);
+    Check(!sessions.GetActiveSession(), "teardown clears the active session independently of its ID");
+}
+
 void TestMessageRegistry() {
     MessageRegistry m;
     m.RegisterName(nullptr);
@@ -1370,6 +1411,7 @@ int main() {
         TestQueuedPeace();
         TestRestore();
         TestMessageRegistry();
+        TestSessionSetup();
         TestStockStatements();
         TestAnnouncements();
         TestDenouncement();

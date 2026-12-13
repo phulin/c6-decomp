@@ -1509,7 +1509,7 @@ bool Manager::CanCallSpecialSession(const Congress& world) const {
 
 // Linux XP2 RVA 0x2c4e060
 Int Manager::GetTurnsUntilNextNormalSession(const Congress& world) const {
-    const Int interval = world.turns_between_sessions;
+    const Int interval = world.SessionInterval();
     if (last_regular == current_turn && last_regular != -1) return 0;
     return std::max(0, sub(interval, last_regular == -1 ? world.elapsed : sub(current_turn, last_regular)));
 }

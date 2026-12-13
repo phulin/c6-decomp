@@ -103,7 +103,7 @@ rva	implementation	test	status	limits
 0x2983e90	c6::diplomacy::DiplomaticRelations::SetIsAllied	tests/relations.cpp TestRelationships	implemented	Bound player state, supplied signal, event and visibility consumers
 0x2984270	c6::diplomacy::DiplomaticRelations::SetIsInDefensivePact	tests/relations.cpp TestRelationships	implemented	Supplied signal. No diagnostics
 0x2984420	c6::diplomacy::DiplomaticRelations::ResetAllianceDuration	tests/relations.cpp TestRelationships	implemented	Updates stamp only on active alliances
-0x2984470	c6::diplomacy::DiplomaticRelations::SetPermanentAlliance	tests/relations.cpp TestRelationships	implemented	Resolved global visibility rule and supplied reporting
+0x2984470	c6::diplomacy::DiplomaticRelations::SetPermanentAlliance	tests/relations.cpp TestRelationships	implemented	Live or resolved global visibility rule and supplied reporting
 0x2984670	c6::diplomacy::DiplomaticRelations::IsInDefensivePact	tests/relations.cpp TestRelationships	implemented	Separate from alliance and permanent flags
 0x2985050	c6::diplomacy::DiplomaticRelations::SetAllianceModifierAmount	tests/relations.cpp TestAllianceModifiers	implemented	-
 0x29850a0	c6::diplomacy::DiplomaticRelations::GetAllianceModifierAmount	tests/relations.cpp TestAllianceModifiers	implemented	-
