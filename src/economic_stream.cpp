@@ -1,0 +1,187 @@
+#include "c6/economic_stream.hpp"
+
+#include "c6/initialization.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/resource_stream.hpp"
+#include "c6/string_stream.hpp"
+
+#include <array>
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::message_stream {
+
+// Linux XP2 RVA 0x264bed0
+std::ostream& WriteString(std::ostream& out, const std::string& value) {
+    if (value.size() > UINT32_MAX) throw std::length_error("string exceeds XP2 size field");
+    Write(out, static_cast<std::uint32_t>(value.size()));
+    if (!out.write(value.data(), value.size())) throw std::runtime_error("string write failed");
+    return out;
+}
+
+// Linux XP2 RVA 0x264d200
+std::istream& ReadString(std::istream& in, std::string& value) {
+    std::uint32_t length;
+    Read(in, length);
+    if (!length) return in;
+    std::array<char, 2048> buffer;
+    std::string text;
+    while (length) {
+        const auto n = std::min<std::size_t>(length, buffer.size());
+        if (!in.read(buffer.data(), n)) throw std::runtime_error("short string body");
+        text.append(buffer.data(), n);
+        length -= n;
+    }
+    value = std::move(text);
+    return in;
+}
+
+} // namespace c6::message_stream
+
+namespace c6::monopolies {
+namespace {
+using message_stream::Read;
+using message_stream::Write;
+constexpr Int version = 2;
+
+std::ostream& write_rows(std::ostream& out, const auto& rows, auto emit) {
+    Write(out, static_cast<Hash>(rows.size()));
+    for (const auto& row : rows) emit(row);
+    return out;
+}
+
+std::istream& read_rows(std::istream& in, auto& rows, auto decode) {
+    rows.clear();
+    Hash count;
+    Read(in, count);
+    for (Hash i = 0; i < count; ++i) decode(rows.emplace_back());
+    return in;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2646140
+std::ostream& Archive::WriteSummary(std::ostream& out, const ResourceMonopolySummary& row) const {
+    Write(out, version);
+    initialization::WritePlayerID(out, row.player);
+    return Write(out, row.count);
+}
+
+// Linux XP2 RVA 0x2646180
+std::istream& Archive::ReadSummary(std::istream& in, ResourceMonopolySummary& row) const {
+    Int stored;
+    Read(in, stored);
+    initialization::ReadPlayerID(in, row.player);
+    return Read(in, row.count);
+}
+
+// Linux XP2 RVA 0x26461c0
+std::ostream& Archive::WriteIndustry(std::ostream& out, const Business& row) const {
+    Write(out, version);
+    initialization::WritePlayerID(out, row.player);
+    WriteResource(out, resources, row.resource);
+    return Write(out, row.deactivated);
+}
+
+// Linux XP2 RVA 0x2646210
+std::istream& Archive::ReadIndustry(std::istream& in, Business& row) const {
+    Int stored;
+    Read(in, stored);
+    initialization::ReadPlayerID(in, row.player);
+    row.resource = ReadResource(in, resources);
+    if (stored >= 2) Read(in, row.deactivated);
+    else row.deactivated = false;
+    return in;
+}
+
+// Linux XP2 RVA 0x2646280
+std::ostream& Archive::WriteCorporation(std::ostream& out, const PlayerCorporation& row) const {
+    Write(out, version);
+    initialization::WritePlayerID(out, row.player);
+    WriteResource(out, resources, row.resource);
+    Write(out, row.deactivated);
+    Write(out, row.location);
+    return message_stream::WriteString(out, row.name);
+}
+
+// Linux XP2 RVA 0x26462e0
+std::istream& Archive::ReadCorporation(std::istream& in, PlayerCorporation& row) const {
+    Int stored;
+    Read(in, stored);
+    initialization::ReadPlayerID(in, row.player);
+    row.resource = ReadResource(in, resources);
+    if (stored >= 2) {
+        Read(in, row.deactivated);
+        Read(in, row.location);
+        message_stream::ReadString(in, row.name);
+    } else {
+        row.deactivated = false;
+        row.location = PlotCoord::Default();
+        row.name.clear();
+    }
+    return in;
+}
+
+// Linux XP2 RVA 0x264e610
+std::ostream& Archive::WriteCounts(std::ostream& out, const Counts& rows) const {
+    return write_rows(out, rows, [&](const auto& row) {
+        write_rows(out, row, [&](Int count) { Write(out, count); });
+    });
+}
+
+// Linux XP2 RVA 0x264e060
+std::istream& Archive::ReadCounts(std::istream& in, Counts& rows) const {
+    return read_rows(in, rows, [&](auto& row) {
+        read_rows(in, row, [&](Int& count) { Read(in, count); });
+    });
+}
+
+// Linux XP2 RVA 0x264f840
+std::ostream& Archive::WriteSummaries(std::ostream& out, const std::vector<ResourceMonopolySummary>& rows) const {
+    return write_rows(out, rows, [&](const auto& row) { WriteSummary(out, row); });
+}
+
+// Linux XP2 RVA 0x264f570
+std::istream& Archive::ReadSummaries(std::istream& in, std::vector<ResourceMonopolySummary>& rows) const {
+    return read_rows(in, rows, [&](auto& row) { ReadSummary(in, row); });
+}
+
+// Linux XP2 RVA 0x2650c10
+std::ostream& Archive::WriteIndustries(std::ostream& out, const std::vector<Business>& rows) const {
+    return write_rows(out, rows, [&](const auto& row) { WriteIndustry(out, row); });
+}
+
+// Linux XP2 RVA 0x2650680
+std::istream& Archive::ReadIndustries(std::istream& in, std::vector<Business>& rows) const {
+    return read_rows(in, rows, [&](auto& row) { ReadIndustry(in, row); });
+}
+
+// Linux XP2 RVA 0x2652110
+std::ostream& Archive::WriteCorporations(std::ostream& out, const std::vector<PlayerCorporation>& rows) const {
+    return write_rows(out, rows, [&](const auto& row) { WriteCorporation(out, row); });
+}
+
+// Linux XP2 RVA 0x2651af0
+std::istream& Archive::ReadCorporations(std::istream& in, std::vector<PlayerCorporation>& rows) const {
+    return read_rows(in, rows, [&](auto& row) { ReadCorporation(in, row); });
+}
+
+// Linux XP2 RVA 0x26463a0
+std::ostream& Archive::WriteManager(std::ostream& out, const Manager& manager) const {
+    Write(out, version);
+    WriteCounts(out, manager.controlled_);
+    WriteSummaries(out, manager.summaries_);
+    WriteIndustries(out, manager.industries);
+    return WriteCorporations(out, manager.corporations);
+}
+
+// Linux XP2 RVA 0x2646400
+std::istream& Archive::ReadManager(std::istream& in, Manager& manager) const {
+    Int stored;
+    Read(in, stored);
+    ReadCounts(in, manager.controlled_);
+    ReadSummaries(in, manager.summaries_);
+    ReadIndustries(in, manager.industries);
+    return ReadCorporations(in, manager.corporations);
+}
+
+} // namespace c6::monopolies

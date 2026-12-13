@@ -44,6 +44,22 @@ its suzerain only if the count for that resource is already positive.
 The minor's improvement and pillage status have no bearing on this step.
 Denied players retain their previous counts.
 
+## Save and reload
+
+The [economic stream](functions/economic_stream.tsv) stores version 2,
+the matrix of controlled resources, the monopoly summaries, industries and
+corporations in that order. The outer arrays use unsigned 32-bit lengths.
+Each business records its resource by hash. Version 1 entries default to
+active. Version 1 corporations also have no location or name. A version 2
+string with zero length leaves the destination unchanged. Reading a list
+starts with freshly constructed entries.
+
+The [archive check](../tests/economic_stream.py) compares four 14,212-byte
+records from the Granary and research batch 8258 Linux captures. Each has
+64 players, 52 resources, no claims and empty business lists. The record
+offsets are specific to these captures. Active businesses and older formats
+use [synthetic byte tests](../tests/economic_stream.cpp).
+
 ## Thresholds and signals
 
 The two queries convert the percentage through single precision into Q8

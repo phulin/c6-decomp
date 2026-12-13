@@ -75,6 +75,7 @@ cpp_checks!(requirement_system);
 cpp_checks!(collection_requirements);
 cpp_checks!(relations);
 cpp_checks!(monopolies);
+cpp_checks!(economic_stream);
 cpp_checks!(plot_yield);
 cpp_checks!(plot_views);
 cpp_checks!(map_instance);
@@ -232,6 +233,14 @@ fn native() {
         .arg(dir.join("c6-decomp"))
         .arg(dir.join("runs"))
         .arg("--focused"));
+}
+
+#[test]
+#[ignore = "Requires the Linux Granary and batch 8258 core records"]
+fn captured_economic_stream() {
+    run(Command::new("python3")
+        .arg("tests/economic_stream.py")
+        .arg(build().join("check_economic_stream")));
 }
 
 #[test]

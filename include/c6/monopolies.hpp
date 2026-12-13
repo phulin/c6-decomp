@@ -156,6 +156,7 @@ struct Manager final : components::Component {
     [[nodiscard]] Int GetTourismFromMonopolies(Int player) const;
 
 private:
+    friend struct Archive;
     std::array<Release, 8> subscriptions_{};
     [[nodiscard]] std::vector<Int> products(Int resource) const;
     std::vector<ResourceMonopolySummary> summaries_{};

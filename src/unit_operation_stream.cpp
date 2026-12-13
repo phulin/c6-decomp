@@ -2,6 +2,7 @@
 
 #include "c6/builder_operations.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/resource_stream.hpp"
 #include "c6/trade_operations.hpp"
 #include "c6/unit_commands.hpp"
 
@@ -226,6 +227,8 @@ Key definition_hash(const Table& table, const Rows& rows, Index value) {
     return table.GetTypeIndex(Key(value)) == -1 ? UINT32_MAX : Key(value);
 }
 
+} // namespace
+
 // Linux XP2 RVA 0x2d4ee10
 void WriteImprovement(std::ostream& out, const unit_operations::Improvements& table, Index index) {
     wire::Write(out, definition_hash(table, table.world.yields.defs.improvements, index));
@@ -261,8 +264,6 @@ Index ReadResource(std::istream& in, const trade_operations::Resources& table) {
     wire::Read(in, hash);
     return table.GetTypeIndex(hash);
 }
-
-} // namespace
 
 // Linux XP2 RVA 0x2dc20c0
 void unit_operations::BuildParameters::WriteStream(std::ostream& out) const {

@@ -1,0 +1,19 @@
+rva	implementation	test	status	limits
+0x2646140	c6::monopolies::Archive::WriteSummary	tests/economic_stream.cpp records	implemented	-
+0x2646180	c6::monopolies::Archive::ReadSummary	tests/economic_stream.cpp records	implemented	-
+0x26461c0	c6::monopolies::Archive::WriteIndustry	tests/economic_stream.cpp records	implemented	-
+0x2646210	c6::monopolies::Archive::ReadIndustry	tests/economic_stream.cpp records	implemented	-
+0x2646280	c6::monopolies::Archive::WriteCorporation	tests/economic_stream.cpp records	implemented	Resolved resource hashes. Version 1 reads use default location and name.
+0x26462e0	c6::monopolies::Archive::ReadCorporation	tests/economic_stream.cpp records	implemented	Resolved resource hashes. Version 1 reads use default location and name.
+0x26463a0	c6::monopolies::Archive::WriteManager	tests/economic_stream.cpp manager, captured, tests/economic_stream.py	implemented	Ordinary XP2 fields. Host supplies the resource catalog and nonserialized map totals.
+0x2646400	c6::monopolies::Archive::ReadManager	tests/economic_stream.cpp manager, captured, tests/economic_stream.py	implemented	Ordinary XP2 fields. Host supplies the resource catalog and nonserialized map totals.
+0x264bed0	c6::message_stream::WriteString	tests/economic_stream.cpp strings	implemented	Byte string with unsigned length. No stream allocator emulation.
+0x264d200	c6::message_stream::ReadString	tests/economic_stream.cpp strings	implemented	Byte string with unsigned length. No stream allocator emulation.
+0x264e060	c6::monopolies::Archive::ReadCounts	tests/economic_stream.cpp sequences	implemented	-
+0x264e610	c6::monopolies::Archive::WriteCounts	tests/economic_stream.cpp sequences	implemented	-
+0x264f570	c6::monopolies::Archive::ReadSummaries	tests/economic_stream.cpp sequences	implemented	-
+0x264f840	c6::monopolies::Archive::WriteSummaries	tests/economic_stream.cpp sequences	implemented	-
+0x2650680	c6::monopolies::Archive::ReadIndustries	tests/economic_stream.cpp sequences	implemented	-
+0x2650c10	c6::monopolies::Archive::WriteIndustries	tests/economic_stream.cpp sequences	implemented	-
+0x2651af0	c6::monopolies::Archive::ReadCorporations	tests/economic_stream.cpp sequences	implemented	-
+0x2652110	c6::monopolies::Archive::WriteCorporations	tests/economic_stream.cpp sequences	implemented	-
