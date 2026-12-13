@@ -529,11 +529,17 @@ void Captive::CreatePossible(const Manager& manager, const Instance*, Int from, 
     }
 }
 
-// Partial. Preserve gameplay fields, omitting Lua and localized text.
 // Linux XP2 RVA 0x2c6e250
 void Captive::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     Item::SetPossibleTableItems(row, viewer);
-    row.for_type = Id(GetCapturedSpyIndex());
+    row.SetForType(Id(GetCapturedSpyIndex()));
+    row.for_type_name.reset();
+    if (context.Valid(from)) {
+        const auto& prison = Require(context.players.at(from).captivity);
+        const auto* spy = prison.GetCapturedSpy(to, GetCapturedSpyIndex());
+        if (spy && spy->name != -1) row.for_type_name = row.citizen_name(to, spy->name);
+    }
+    row.WriteText("ForTypeName", row.for_type_name);
 }
 
 // Linux XP2 RVA 0x2c717f0
@@ -553,13 +559,17 @@ void GreatWork::CreatePossible(const Manager& manager, const Instance*, Int from
     }
 }
 
-// Partial. Preserve gameplay fields, omitting Lua and localized text.
 // Linux XP2 RVA 0x2c71a30
 void GreatWork::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     Item::SetPossibleTableItems(row, viewer);
-    row.for_type = Id(GetGreatWorkIndex());
-    const auto& culture = Require(context.players.at(from).culture).culture;
-    row.description_id = culture.works.at(*row.for_type).type;
+    row.SetForType(Id(GetGreatWorkIndex()));
+    const auto& culture = row.culture ? *row.culture : Require(context.players.at(from).culture).culture;
+    const Int definition = culture.works.at(GetGreatWorkIndex()).type;
+    row.for_type_name.reset();
+    if (definition != -1) row.for_type_name = row.work_name(definition);
+    row.WriteText("ForTypeName", row.for_type_name);
+    row.description_id = definition;
+    row.Write("ForTypeDescriptionID", definition);
 }
 
 namespace {
@@ -623,12 +633,34 @@ void Cities::CreatePossible(const Manager& manager, const Instance* proposal, In
     }
 }
 
-// Partial. Preserve gameplay fields, omitting Lua and localized text.
 // Linux XP2 RVA 0x2c6f270
 void Cities::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
-    if (!context.Valid(from) || !context.Valid(to) || !GetCity()) return;
+    if (!context.Valid(from) || !context.Valid(to)) return;
+    const auto* city = GetCity();
+    if (!city) return;
     Item::SetPossibleTableItems(row, viewer);
-    row.for_type = GetCityID();
+    row.SetForType(GetCityID());
+
+    std::string name, tooltip;
+    const auto format = [&](std::string_view label, std::string_view hint) {
+        const std::string_view args[]{city->name};
+        name = row.localize(label, args);
+        const auto leader = row.leader_name(to);
+        const std::string_view tooltip_args[]{city->name, leader};
+        tooltip = row.localize(hint, tooltip_args);
+    };
+    if (GetSubType() == 0 || GetSubType() == 2) {
+        if (context.city_trade->world.IsOccupied(*city, true))
+            format("LOC_DIPLOMACY_DEAL_RETURN_CITY", "LOC_DIPLOMACY_DEAL_RETURN_CITY_TOOLTIP");
+        else
+            name = city->name;
+    } else if (GetSubType() == cede) {
+        format("LOC_DIPLOMACY_DEAL_CEDE_CITY", "LOC_DIPLOMACY_DEAL_CEDE_CITY_TOOLTIP");
+    }
+    row.for_type_name = name.empty() ? std::nullopt : PossibleTable::Text{std::move(name)};
+    row.WriteText("ForTypeName", row.for_type_name);
+    row.tooltip = tooltip.empty() ? std::nullopt : PossibleTable::Text{std::move(tooltip)};
+    row.WriteText("ForTypeNameToolTip", row.tooltip);
 }
 
 } // namespace c6::deals

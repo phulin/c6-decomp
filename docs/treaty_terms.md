@@ -52,8 +52,9 @@ produce no value list. A listed term can fail proposal validation.
 
 [Candidate and event tests](../tests/treaty_terms.cpp) cover action
 legality, enacting a listed term, active suppression and early boosts.
-[Function records](functions/deal_candidates.tsv) include the partial
-agreement table writer, which preserves the parameter map.
+The [agreement table writer](deals.md#candidate-tables) forwards the
+action name, value IDs and parameter map through supplied bindings.
+See the [function records](functions/deal_candidates.tsv).
 
 ## Proposal rules
 

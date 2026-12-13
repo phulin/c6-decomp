@@ -24,19 +24,19 @@ rva	implementation	test	status	limits
 0x2c69840	c6::deals::Instance::HasUnacceptableItems	tests/deals.cpp TestProposalEditing	implemented	-
 0x2c6a210	c6::deals::Item::IsChild	tests/deals.cpp TestProposalEditing	implemented	-
 0x2c6c0f0	c6::deals::Agreements::CreatePossible	tests/treaty_terms.cpp Candidates	implemented	Agreement-only action list and war rows supplied in definition order, bound action legality and treaty state
-0x2c6cf40	c6::deals::Agreements::SetPossibleTableItems	tests/treaty_terms.cpp Candidates	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c6cf40	c6::deals::Agreements::SetPossibleTableItems	tests/treaty_terms.cpp Candidates	implemented	Bind action lookup, both value ID writers and script sink for integer parameters
 0x2c6d170	c6::deals::Agreements::TranslateValueType	tests/treaty_terms.cpp Candidates	implemented	Research resolves the technology through supplied definitions
 0x2c6d3f0	c6::deals::Agreements::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6d440	c6::deals::Agreements::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6d450	c6::deals::Agreements::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6dab0	c6::deals::Item::SetPlayers	tests/deals.cpp TestProposalEditing	implemented	-
 0x2c6e100	c6::deals::Captive::CreatePossible	tests/deal_terms.cpp TestCaptive	implemented	Bound captivity roster
-0x2c6e250	c6::deals::Captive::SetPossibleTableItems	tests/deal_terms.cpp TestCaptive	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c6e250	c6::deals::Captive::SetPossibleTableItems	tests/deal_terms.cpp TestCaptive	implemented	Bound captor roster and recipient citizen name query
 0x2c6e4e0	c6::deals::Captive::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6e4f0	c6::deals::Captive::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6e500	c6::deals::Captive::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6ed70	c6::deals::Cities::CreatePossible	tests/deal_terms.cpp TestCityCandidates	implemented	Bound city rosters, district damage and supplied delayed death
-0x2c6f270	c6::deals::Cities::SetPossibleTableItems	tests/deal_terms.cpp TestCityCandidates	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c6f270	c6::deals::Cities::SetPossibleTableItems	tests/deal_terms.cpp TestCityCandidates	implemented	Live transfer world, supplied localization and recipient leader name
 0x2c6fe80	c6::deals::Cities::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6fe90	c6::deals::Cities::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c6fea0	c6::deals::Cities::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
@@ -49,18 +49,18 @@ rva	implementation	test	status	limits
 0x2c70c60	c6::deals::Gold::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c70ef0	c6::deals::Gold::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c717f0	c6::deals::GreatWork::CreatePossible	tests/deal_terms.cpp TestWorks	implemented	Live ordered city slots
-0x2c71a30	c6::deals::GreatWork::SetPossibleTableItems	tests/deal_terms.cpp TestWorks	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c71a30	c6::deals::GreatWork::SetPossibleTableItems	tests/deal_terms.cpp TestWorks	implemented	Live game culture and supplied Great Work definition names
 0x2c71ce0	c6::deals::GreatWork::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c71cf0	c6::deals::GreatWork::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c71d00	c6::deals::GreatWork::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c71ec0	c6::deals::Item::SetParent	tests/deals.cpp TestProposalEditing	implemented	-
 0x2c71f00	c6::deals::Item::EditParent	tests/deals.cpp TestProposalEditing	implemented	-
-0x2c72280	c6::deals::Item::SetPossibleTableItems	tests/deals.cpp TestCandidateAmounts	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c72280	c6::deals::Item::SetPossibleTableItems	tests/deals.cpp TestCandidateAmounts	implemented	Typed Lua writes, stock reason vectors, supplied localization and viewer valuation
 0x2c72440	c6::deals::Item::GetParameters	tests/deals.cpp TestProposalEditing	implemented	Inline integer map, resource value is kept separately
 0x2c72450	c6::deals::Item::EditParameters	tests/deals.cpp TestProposalEditing	implemented	Inline integer map, resource value is kept separately
 0x2c72be0	c6::deals::Resources::SetResource	tests/deals.cpp TestCandidateAmounts	implemented	Dense resource definitions, duration flag and consumption rows
 0x2c73480	c6::deals::Resources::CreatePossible	tests/deals.cpp TestCandidateAmounts	implemented	Dense resource definitions, duration flag and consumption rows
-0x2c736a0	c6::deals::Resources::SetPossibleTableItems	tests/deals.cpp TestCandidateAmounts	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c736a0	c6::deals::Resources::SetPossibleTableItems	tests/deals.cpp TestCandidateAmounts	implemented	Loaded resource definitions and names
 0x2c739f0	c6::deals::Resources::GetResource	tests/deals.cpp TestCandidateAmounts	implemented	Dense resource definitions, duration flag and consumption rows
 0x2c73a20	c6::deals::Resources::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
 0x2c73a30	c6::deals::Resources::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-

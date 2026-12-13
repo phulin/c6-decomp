@@ -11,15 +11,17 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace c6 { struct PlayerEspionage; struct WorkerCityID; }
 namespace c6::diplomacy { struct Manager; }
 namespace c6::congress { struct Player; }
 namespace c6::elimination { struct Captivity; }
-namespace c6::relics { struct Player; }
+namespace c6::relics { struct Player; struct Culture; }
 namespace c6::plot_yield { struct Definitions; }
 
 namespace c6::deals {
@@ -110,7 +112,7 @@ struct Parameter {
 
 using Parameters = std::map<Id, Parameter>;
 
-// Gameplay fields of the candidate table. Presentation strings and Lua are external.
+// Mirrors the table and optionally forwards each Lua write to a synchronous sink.
 struct PossibleTable {
     Id type = 0, subtype = 0;
     Int duration = 0, max_amount = 0;
@@ -121,6 +123,32 @@ struct PossibleTable {
     std::optional<Id> for_type{};
     std::optional<Int> description_id{};
     Parameters parameters{};
+    using Text = std::optional<std::string>;
+    std::vector<std::string> validation_messages{}; // Local diagnostics, separate from the Lua field.
+    Text subtype_name{}, for_type_name{}, display_name{}, tooltip{};
+
+    // Views and parameter references are borrowed for the duration of set_field.
+    struct ParameterTable { const Parameters& values; bool flag; };
+    using Field = std::variant<std::monostate, Int, bool, std::string_view, ParameterTable>;
+    std::function<void(std::string_view, Field)> set_field{};
+    std::function<std::string(std::string_view, std::span<const std::string_view>)> localize{};
+    std::function<Text(Id action)> action_name{};
+    std::function<const char*(const Item&, std::span<char>)> value_id{}, value_name_id{};
+    std::function<Text(Int owner, Int name)> citizen_name{};
+    std::function<std::string(Int player)> leader_name{};
+    const relics::Culture* culture = nullptr;
+    std::function<Text(Int definition)> work_name{};
+
+    void Write(std::string_view key, Field value) const {
+        if (set_field) set_field(key, value);
+    }
+    void WriteText(std::string_view key, const Text& value) const {
+        Write(key, value ? Field{std::string_view{*value}} : Field{});
+    }
+    void SetForType(Id value) {
+        for_type = value;
+        Write("ForType", Int(value));
+    }
 };
 
 struct Item {

@@ -121,7 +121,12 @@ void TestCaptive() {
     Items options;
     Captive::CreatePossible(game.manager, nullptr, 0, 1, 0, options);
     PossibleTable row;
+    row.citizen_name = [](Int player, Int name) {
+        Check(player == 1 && name == 6, "recipient citizen names");
+        return "Agent";
+    };
     options.back()->SetPossibleTableItems(row);
+    Check(row.for_type_name == "Agent", "capture name resolved from the recipient");
     Check(options.size() == 2 && options.front()->GetValueType().bits == 3 &&
           row.for_type == 6 && row.valid, "captives in roster order by owner and name");
     auto offer = Captive::Create(c);
@@ -136,6 +141,20 @@ void TestCaptive() {
     term.SetCapturedSpyIndex(4);
     Check(!offer->IsEquivalent(term) && !term.IsValid(nullptr) &&
           game.failures.back() == Reason::captive, "missing captive");
+    term.SetPossibleTableItems(row);
+    Check(!row.for_type_name && row.for_type == 4, "missing capture clears name");
+    prison.spies.push_back({1,5,-1,2});
+    term.SetCapturedSpyIndex(-1);
+    term.SetPossibleTableItems(row);
+    Check(row.valid && !row.for_type_name && row.for_type == UINT32_MAX, "unnamed capture");
+    prison.spies.pop_back();
+    term.SetCapturedSpyIndex(6);
+    c.players.at(0).alive = c.players.at(0).valid = false;
+    term.SetPossibleTableItems(row);
+    Check(!row.for_type_name && !row.valid && row.validation_messages ==
+          std::vector<std::string>{"LOC_DEAL_INVALID_PLAYER", "LOC_DEAL_SPY_NOT_FOUND"},
+          "invalid captor skips the name search but preserves both rejections");
+    c.players.at(0).alive = c.players.at(0).valid = true;
     spies.capital = [] { return std::optional<c6::PlotCoord>{}; };
     offer->Enact(4);
     Check(offer->IsEnacted() && offer->GetCapturedSpyIndex() == 3 && prison.spies.size() == 3,
@@ -183,10 +202,23 @@ void TestWorks() {
     x.works[0].slots.push_back({8, 2});
     GreatWork::CreatePossible(game.manager, nullptr, 0, 1, 0, options);
     PossibleTable row;
+    row.work_name = [](Int definition) {
+        Check(definition == 0, "definition index");
+        return "LOC_ART";
+    };
+    std::vector<std::string_view> fields;
+    row.set_field = [&](std::string_view key, PossibleTable::Field) { fields.push_back(key); };
     options.front()->SetPossibleTableItems(row);
+    Check(row.for_type_name == "LOC_ART" && fields.at(7) == "ForType" &&
+          fields.at(8) == "ForTypeName" && fields.at(9) == "ForTypeDescriptionID",
+          "work name is from the definition and precedes its ID");
     Check(options.size() == 2 && options.back()->GetValueType().bits == 2 && row.for_type == 0 &&
           row.description_id == 0 && row.validation_result == 2 && row.reason == Reason::slots,
           "occupied slots in order, full receiver still gets candidate");
+    row.culture = &culture;
+    options.back()->SetPossibleTableItems(row);
+    Check(!row.for_type_name && row.description_id == -1 && row.for_type == 2,
+          "unknown work clears name and still writes definition sentinel");
     x.works[0].slots.resize(1);
     const Int one[]{1}, zero[]{0};
     Check(IsInCity(x,0) && !IsInCity(y,0) && !ReceiveGreatWork(right,0) &&
@@ -328,8 +360,33 @@ void TestCityCandidates() {
     };
     Check(list() == 2 && terms.front()->subtype == 2, "undamaged with zero-hp outer district");
     PossibleTable row;
+    city.name = "Home";
+    reverse.name = "Away";
+    std::vector<std::string_view> fields;
+    row.set_field = [&](std::string_view key, PossibleTable::Field) { fields.push_back(key); };
     terms.front()->SetPossibleTableItems(row);
+    Check(row.for_type_name == "Home" && !row.tooltip && fields.at(7) == "ForType" &&
+          fields.at(8) == "ForTypeName" && fields.at(9) == "ForTypeNameToolTip",
+          "ordinary city writes a literal name and nil tooltip");
     Check(row.for_type == 42 && row.valid && row.type == Cities::type, "live city table");
+    row.leader_name = [](Int player) {
+        Check(player == 1, "recipient leader");
+        return "Leader";
+    };
+    row.localize = [](std::string_view key, auto args) {
+        std::string result(key);
+        for (const auto argument : args) result += " " + std::string(argument);
+        return result;
+    };
+    terms.back()->SetPossibleTableItems(row);
+    Check(row.for_type_name == "LOC_DIPLOMACY_DEAL_CEDE_CITY Away" &&
+          row.tooltip == "LOC_DIPLOMACY_DEAL_CEDE_CITY_TOOLTIP Away Leader",
+          "cession label and tooltip");
+    terms.front()->SetSubType(0);
+    city.name.clear();
+    terms.front()->SetPossibleTableItems(row);
+    Check(!row.for_type_name && !row.tooltip, "empty literal city name clears both fields");
+    city.name = "Home";
     defense.hit_points = 100;
     Check(list() == 1, "damaged district blocks offer");
     peace.locked = true;
@@ -339,6 +396,18 @@ void TestCityCandidates() {
     city.identity.occupied = true;
     city.identity.owner_before_occupation = 1;
     Check(list() == 2, "return occupied capital to previous owner");
+    terms.front()->SetPossibleTableItems(row);
+    Check(row.for_type_name == "LOC_DIPLOMACY_DEAL_RETURN_CITY Home" &&
+          row.tooltip == "LOC_DIPLOMACY_DEAL_RETURN_CITY_TOOLTIP Home Leader",
+          "occupied transfer uses the return keys");
+    fields.clear();
+    terms.front()->SetSubType(3);
+    terms.front()->SetPossibleTableItems(row);
+    terms.front()->SetSubType(2);
+    c.players.at(1).valid = false;
+    terms.front()->SetPossibleTableItems(row);
+    c.players.at(1).valid = true;
+    Check(fields.empty() && row.for_type == 42, "missing city or invalid recipient writes nothing");
     world.state(city).transferring = true;
     Check(list() == 1, "ongoing transfer");
     world.state(city).transferring = false;

@@ -101,7 +101,39 @@ void Candidates() {
           out[2]->subtype == A::joint_war && out[3]->subtype == A::third_party_war,
           "live action validation, ordered placeholders and speed");
     PossibleTable row;
+    std::vector<std::string_view> fields;
+    row.set_field = [&](std::string_view key, PossibleTable::Field field) {
+        fields.push_back(key);
+        if (key == "Parameters") {
+            const auto map = std::get<PossibleTable::ParameterTable>(field);
+            Check(map.flag && map.values == row.parameters, "parameter push and script flag");
+        }
+        if (key == "ForType" && row.subtype == A::research)
+            Check(std::get<Int>(field) == -1, "signed missing value");
+    };
+    row.action_name = [](Id action) -> PossibleTable::Text {
+        if (action == A::research) return std::nullopt;
+        Check(action == A::third_party_war, "action lookup by subtype");
+        return "LOC_ACTION";
+    };
+    row.value_id = [](const Item& item, std::span<char> buffer) -> const char* {
+        Check(buffer.size() == 512, "XP2 value ID buffer size");
+        if (item.subtype == A::research) return nullptr;
+        buffer[0] = 'A';
+        buffer[1] = 0;
+        return buffer.data();
+    };
+    row.value_name_id = [](const Item& item, std::span<char> buffer) {
+        if (item.subtype == A::research) return "";
+        buffer[0] = 'B';
+        buffer[1] = 0;
+        return static_cast<const char*>(buffer.data());
+    };
     out[1]->SetPossibleTableItems(row);
+    Check(!row.subtype_name && !row.for_type_name && !row.display_name && row.parameters.empty() &&
+          fields.at(7) == "SubTypeName" && fields.at(8) == "ForType" &&
+          fields.at(9) == "ForTypeName" && fields.at(10) == "ForTypeDisplayName" &&
+          fields.at(11) == "Parameters", "missing action, null ID, empty display and script order");
     Check(!row.valid && row.validation_result == 2 && row.for_type == UINT32_MAX,
           "research category needs a specific technology");
     auto* offer = g.manager.GetWorkingDeal(Direction::outgoing, 0, 1);
@@ -133,8 +165,16 @@ void Candidates() {
     A::CreatePossible(g.manager, nullptr, 0, 1, A::third_party_war, out);
     Check(out.size() == 2 && out.front()->GetValueType().bits == 3, "third-party target at war");
     out[0]->SetPossibleTableItems(row);
+    Check(row.subtype_name == "LOC_ACTION" && row.for_type_name == "A" && row.display_name == "B",
+          "copy the ID before the next writer reuses its buffer");
     Check(row.valid && row.parameters.at(A::war_type_key) == Parameter{15, 3} &&
           row.for_type == 3 && row.duration == 30, "war table includes parameter map");
+    row.action_name = [](Id) { return ""; };
+    row.value_id = [](const Item&, std::span<char>) { return ""; };
+    row.value_name_id = [](const Item&, std::span<char>) -> const char* { return nullptr; };
+    out[0]->SetPossibleTableItems(row);
+    Check(row.subtype_name == "" && !row.for_type_name && !row.display_name,
+          "empty action name retained while empty and null value IDs clear reused fields");
     c.players.at(0).alive = false;
     A::CreatePossible(g.manager, nullptr, 0, 1, A::research, out);
     Check(out.size() == 2, "dead sender does not append");

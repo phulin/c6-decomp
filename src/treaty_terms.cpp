@@ -4,6 +4,7 @@
 #include "c6/deal_terms.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/pillage.hpp"
+#include "c6/plot_yield.hpp"
 #include "c6/visibility.hpp"
 #include "c6/war_declaration.hpp"
 
@@ -628,12 +629,27 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
     }
 }
 
-// Partial. Preserve gameplay fields, omitting Lua and localized text.
 // Linux XP2 RVA 0x2c6cf40
 void Agreements::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     Item::SetPossibleTableItems(row, viewer);
-    row.for_type = GetValueType().bits;
-    row.parameters = GetParameters();
+    row.subtype_name = row.action_name(GetSubType());
+    row.WriteText("SubTypeName", row.subtype_name);
+    const auto value = GetValueType();
+    row.SetForType(Id(plot_yield::Property{value.tag, value.bits}.AsInt()));
+
+    char buffer[512]{};
+    const auto read = [&](const auto& resolve) -> PossibleTable::Text {
+        const char* text = resolve(*this, buffer);
+        if (!text || !*text) return std::nullopt;
+        return std::string(text);
+    };
+    row.for_type_name = read(row.value_id);
+    row.WriteText("ForTypeName", row.for_type_name);
+    row.display_name = read(row.value_name_id);
+    row.WriteText("ForTypeDisplayName", row.display_name);
+    const auto& values = GetParameters();
+    row.parameters = values;
+    row.Write("Parameters", PossibleTable::ParameterTable{values, true});
 }
 
 } // namespace c6::deals

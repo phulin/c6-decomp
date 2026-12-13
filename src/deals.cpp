@@ -1378,14 +1378,36 @@ void Manager::DoTurn(Int player) {
     RemoveExpiredDeals();
 }
 
-// Partial. Preserve gameplay fields, omitting Lua and localized text.
+namespace {
+std::string_view ValidationKey(Reason reason) {
+    switch (reason) {
+    case Reason::players: return "LOC_DEAL_INVALID_PLAYER";
+    case Reason::gold:
+    case Reason::favor: return "LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY";
+    case Reason::gold_per_turn: return "LOC_DEAL_GOLD_NOT_ENOUGH_YIELD";
+    case Reason::resources: return "LOC_DEAL_RESOURCES_NOT_ENOUGH";
+    case Reason::captive: return "LOC_DEAL_SPY_NOT_FOUND";
+    case Reason::city: return "LOC_DEAL_CITY_NOT_FOUND";
+    case Reason::duplicate_city: return "LOC_DEAL_CITY_DUPLICATE";
+    case Reason::great_work: return "LOC_DEAL_GREAT_WORK_NOT_FOUND";
+    case Reason::slots: return "LOC_DEAL_NO_SLOT_TO_RECEIVE_WORK";
+    }
+    throw std::logic_error("unknown deal validation reason");
+}
+} // namespace
+
 // Linux XP2 RVA 0x2c72280
 void Item::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     row.type = GetType();
+    row.Write("Type", Int(row.type));
     row.subtype = GetSubType();
+    row.Write("SubType", Int(row.subtype));
     row.duration = GetDuration();
+    row.Write("Duration", row.duration);
     row.max_amount = GetAmount(); // Virtual slot 0x38, despite the table field's name.
+    row.Write("MaxAmount", row.max_amount);
     row.reason.reset();
+    row.validation_messages.clear();
     {
         // The native call passes a fresh output map for the validation reason.
         struct Restore {
@@ -1393,11 +1415,24 @@ void Item::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
             std::function<void(Reason)> previous;
             ~Restore() { context.reject = std::move(previous); }
         } restore{context, std::move(context.reject)};
-        context.reject = [&](Reason reason) { row.reason = reason; };
+        context.reject = [&](Reason reason) {
+            row.reason = reason;
+            const auto key = ValidationKey(reason);
+            row.validation_messages.push_back(row.localize ? row.localize(key, {}) : std::string(key));
+        };
         row.validation_result = IsValid(nullptr);
     }
     row.valid = row.validation_result == 1;
-    if (viewer != -1 && context.desirability) row.desirability = context.desirability(viewer, *this);
+    row.Write("IsValid", row.valid);
+    row.Write("ValidationResult", row.validation_result);
+    // Key 0x87150719 is absent or contains Reporting::AddString's vector.
+    // GetAs<char const>() returns null for a vector, so both paths push nil.
+    row.Write("ValidationReason", {});
+    if (viewer != -1) {
+        if (!context.desirability) throw std::logic_error("missing deal desirability binding");
+        row.desirability = context.desirability(viewer, *this);
+        row.Write("AiDesirability", *row.desirability);
+    }
 }
 
 // Linux XP2 RVA 0x2c709f0
@@ -1445,11 +1480,15 @@ void Resources::CreatePossible(const Manager& manager, const Instance*, Int from
     }
 }
 
-// Partial. Preserve gameplay fields, omitting Lua and localized text.
 // Linux XP2 RVA 0x2c736a0
 void Resources::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     Item::SetPossibleTableItems(row, viewer);
-    row.for_type = Id(GetResource());
+    row.SetForType(Id(GetResource()));
+    if (!context.definitions) throw std::logic_error("missing deal resource definitions");
+    const Int index = trade_operations::Resources{*context.definitions}.GetIndex(Id(GetResource()));
+    row.for_type_name.reset();
+    if (index != -1) row.for_type_name = context.definitions->resources.at(index).name;
+    row.WriteText("ForTypeName", row.for_type_name);
 }
 
 // Linux XP2 RVA 0x2c70ef0

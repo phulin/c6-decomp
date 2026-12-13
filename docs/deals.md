@@ -79,11 +79,46 @@ parameters, transfers ownership with `offer->AddItem(options[i])` and calls
 * [Agreements](treaty_terms.md#listing-agreements) use separate category and
   value queries.
 
-Use a fresh `PossibleTable` per term. The six partial table functions return
-gameplay fields, omitting Lua and localized names. The field `max_amount`
-reads the stored amount through virtual slot `0x38`. Validation uses a null
-proposal and captures its reason locally. A supplied `desirability` callback
-runs afterward when the viewer is specified.
+### Candidate tables
+
+Use a fresh `PossibleTable` per term or expect fields outside the writer's
+scope to survive. The optional synchronous `set_field` callback receives
+each Lua key and typed value in order. A `std::monostate` clears the key.
+Copy any string views or parameter references needed after the callback.
+The simulator supplies no Lua VM, UI or valuation model.
+
+The common writer uses the stored amount for `MaxAmount` (virtual slot
+`0x38`), validates with a null proposal, and writes a boolean and the
+integer result separately. Bind `Context::desirability` for any viewer
+other than −1. It runs after `ValidationReason` and before subclass fields.
+Viewer −1 leaves `AiDesirability` untouched.
+
+Rejections collect localized messages under key `0x87150719` through
+`Reporting::AddString` at `0x2d4c7f0`. The simulator retains the last
+reason and the ordered message list, using keys if `localize` is absent.
+The Lua field `ValidationReason` receives nil even on these rejections.
+The Linux host creates a vector with flags `0x11000000` (host addresses
+`0x3960307` and `0x395e200`). XP2 reads the entry as a character array
+at `0x2c72af0`, which requires flag `0x20000000` at `0x206fd10`.
+The resulting null pointer pushes nil at `0x276d78c`. Missing entries
+push nil directly. This conclusion comes from disassembly.
+
+Supply the relevant name bindings on the row.
+
+* Resources resolve the stored value again for the definition name.
+  Captives call `citizen_name` on the recipient only for a matching named spy.
+* Great Works use the game `culture` or the sender's shared culture view.
+  Bind `work_name` by definition index. An unknown definition writes nil
+  and still sets `ForTypeDescriptionID` to −1.
+* Cities write nothing for invalid participants or missing cities. Ordinary
+  transfers use the city name. Returns and cessions call `localize` for
+  the label and tooltip, passing the city name and, for the tooltip, the
+  recipient's `leader_name`. Empty results clear their respective fields.
+* Agreements use `action_name` by subtype and two supplied value writers,
+  `value_id` and `value_name_id`. Each may return null, a NUL-terminated
+  string or a pointer into the supplied 512-byte buffer. Null and empty
+  value names clear their fields. The final `Parameters` write carries
+  the integer map with the script call's flag set to true.
 
 ## Editing and validating proposals
 
@@ -266,8 +301,8 @@ The peace exemption uses
 the proposal lookup unless overridden. Treaty bindings supply war relations.
 Without war queries or bindings, the default is peace. Valuations, diplomacy
 blackboard changes, visibility and event subscribers are external. Callbacks must preserve
-the lists being visited. Reporting uses callbacks and reason codes. Logging
-and localization are omitted. These functions make no direct RNG calls.
+the lists being visited. Reporting uses callbacks and reason codes. Logging is omitted and
+localization uses host inputs. These functions make no direct RNG calls.
 
 [Manager tests](../tests/deals.cpp) and [item tests](../tests/deal_terms.cpp) use instruction-derived expectations and
 synthetic player state. No live engine or archived deal trace comparison was

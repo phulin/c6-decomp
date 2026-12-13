@@ -63,17 +63,46 @@ void TestCandidateAmounts() {
     m.CreatePossibleDealItems(nullptr, 0, 1, Gold::type, 42, out);
     Check(out.size() == 4 && out[3]->amount == 3, "fractional net income suppressed");
     PossibleTable table;
+    std::vector<std::string_view> fields;
+    table.set_field = [&](std::string_view key, PossibleTable::Field value) {
+        fields.push_back(key);
+        if (key == "Type") Check(std::get<Int>(value) == Int(Gold::type), "signed type");
+        if (key == "IsValid") Check(std::get<bool>(value) == table.valid, "Lua boolean");
+        if (key == "ValidationReason") Check(std::holds_alternative<std::monostate>(value),
+                                               "missing reason and vector both produce nil");
+        if (key == "AiDesirability") Check(std::get<Int>(value) == -77, "signed desirability");
+    };
+    table.localize = [&](std::string_view key, auto args) {
+        Check(fields.back() == "MaxAmount" && key == "LOC_DEAL_GOLD_NOT_ENOUGH_YIELD" &&
+              args.empty(), "localized before validation fields");
+        return "Insufficient income";
+    };
     Int calls = 0;
     c.reject = [&](Reason) { ++calls; };
     c.desirability = [&](Int viewer, const Item& item) {
         Check(viewer == 1 && &item == out[2].get() && table.validation_result == 0, "quote after validation");
         return -77;
     };
-    out[2]->SetPossibleTableItems(table, 1);
+    out[2]->Item::SetPossibleTableItems(table, 1);
+    Check(fields == std::vector<std::string_view>{"Type", "SubType", "Duration", "MaxAmount",
+              "IsValid", "ValidationResult", "ValidationReason", "AiDesirability"} &&
+          table.validation_messages == std::vector<std::string>{"Insufficient income"},
+          "base field order and local validation vector");
     Check(table.type == Gold::type && table.subtype == 0 && table.duration == 30 &&
           table.max_amount == 4 && !table.valid && table.reason == Reason::gold_per_turn &&
           table.desirability == -77 && !calls, "stored amount, local rejection and injected valuation");
     Check(!out[2]->IsValid(nullptr) && calls == 1, "normal rejection callback restored");
+    fields.clear();
+    out[1]->Item::SetPossibleTableItems(table);
+    Check(table.valid && !table.reason && table.validation_messages.empty() &&
+          fields.size() == 7 && fields.back() == "ValidationReason" && table.desirability == -77,
+          "viewer sentinel skips the write and preserves an existing quote");
+    table.localize = {};
+    c.players.at(1).alive = false;
+    out[1]->Item::SetPossibleTableItems(table);
+    Check(table.valid && table.reason == Reason::players && table.validation_messages ==
+          std::vector<std::string>{"LOC_DEAL_INVALID_PLAYER"}, "success register with a rejection");
+    c.players.at(1).alive = true;
     out.clear();
     c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
     defs.resources = {{0x12345678, 0xa9f06a65, ""}, {0x81234567, 0xc163880a, ""}, {12, 17, ""}};
@@ -97,9 +126,29 @@ void TestCandidateAmounts() {
     Check(resource.GetResource() == 1 && m.GetItemValueType(Resources::type, 0, 0x12345678) == 0,
           "resource lookup by hash");
     PossibleTable stock;
+    defs.resources[1].name = "LOC_IRON";
+    std::vector<std::string_view> keys;
+    stock.set_field = [&](std::string_view key, PossibleTable::Field value) {
+        keys.push_back(key);
+        if (key == "ForTypeName" && stock.for_type == 1)
+            Check(std::get<std::string_view>(value) == "LOC_IRON", "raw resource name");
+    };
     out[1]->SetPossibleTableItems(stock);
+    Check(stock.for_type_name == "LOC_IRON" && keys.at(7) == "ForType" && keys.at(8) == "ForTypeName",
+          "resource writes follow common fields");
     Check(stock.for_type == 1 && stock.max_amount == 10 && !stock.valid && !stock.validation_result &&
           !stock.reason && !stock.desirability, "full receiver invalid without output reason");
+    Resources unresolved{c, 0, 1, 0, 0, -1};
+    unresolved.parent_id = 7; // Bypass validation of stock positions.
+    unresolved.SetPossibleTableItems(stock);
+    Check(stock.for_type == UINT32_MAX && !stock.for_type_name, "missing resource clears name");
+    unresolved.resource = Int(0x81234567);
+    unresolved.SetPossibleTableItems(stock);
+    Check(stock.for_type == 0x81234567 && stock.for_type_name == "LOC_IRON",
+          "second index lookup only affects the resource name");
+    unresolved.resource = 0;
+    unresolved.SetPossibleTableItems(stock);
+    Check(stock.for_type_name == "", "empty definition name is still a string");
     resource.SetResource(0);
     auto* live = m.GetWorkingDeal(outgoing, 0, 1);
     live->AddItem(out[0]);
