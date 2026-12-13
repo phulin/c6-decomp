@@ -13,20 +13,31 @@ rva	implementation	test	status	limits
 0x2bc9f10	c6::terrain::Builder::IsRiverAdjacent	tests/terrain.cpp placement	implemented	Live yield plot flags.
 0x2bca080	c6::terrain::Builder::UpdateCliffCrossing	tests/terrain.cpp crossings	implemented	Directional overload.
 0x2bca190	c6::terrain::Builder::UpdateCliffCrossing	tests/terrain.cpp crossings	implemented	All directions.
+0x2bf1a80	c6::terrain::Discovery::OnPlotVisibilityChanged	tests/terrain.cpp discovery	implemented	Host dispatches visibility signal. Bound player, unit, feature, river and territory state.
+0x2bf1f60	c6::terrain::Territory::GetName	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2cc4af0	c6::terrain::Continent::GetBoundaries	tests/terrain.cpp continents	implemented	-
 0x2ccde60	c6::terrain::RiverEdits::SetNEOfRiver	tests/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
 0x2ccdf70	c6::terrain::RiverEdits::SetWOfRiver	tests/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
 0x2cce080	c6::terrain::RiverEdits::SetNWOfRiver	tests/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
 0x2cce650	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Single argument.
 0x2cce680	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Explicit direction.
+0x2cce690	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/terrain.cpp shapes	implemented	Default.
+0x2ccf6f0	c6::terrain::Territory::GetID	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf700	c6::terrain::Territory::GetPrimaryTerrainClass	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf710	c6::terrain::Territory::GetPlotCount	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf740	c6::terrain::Territory::IsLake	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf750	c6::terrain::Territory::IsSea	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2cec430	c6::terrain::Boundaries::Boundaries	tests/terrain.cpp continents	implemented	-
 0x2cec700	c6::terrain::Areas::GetCountOfSize	tests/terrain.cpp stamping	implemented	Supplied area counts.
 0x2cec970	c6::terrain::Areas::GetSizeNthSmallest	tests/terrain.cpp stamping	implemented	Positive rank. Supplied area counts.
 0x2d01890	c6::terrain::Continent::SetBoundaries	tests/terrain.cpp continents	implemented	-
+0x2d04530	c6::terrain::Territory::SetName	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2d14690	c6::terrain::Builder::GetRandom	tests/terrain.cpp corners	implemented	-
 0x2d146a0	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp corners	implemented	Coordinate overload.
 0x2d146e0	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp terrain_changes	implemented	Report and appeal hooks.
 0x2d14770	c6::terrain::Builder::ApplyTerrainType	tests/terrain.cpp terrain_changes, crossings	implemented	Initialized counts, map and edge state. Impassability cleanup remains a harvest callback.
+0x2d15910	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp combined_terrain	implemented	Coordinate overload with continent.
+0x2d15950	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp combined_terrain	implemented	Plot overload with continent. Supplied reporting and appeal.
 0x2d159f0	c6::terrain::Builder::SetContinentType	tests/terrain.cpp continents	implemented	-
 0x2d15af0	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp corners	implemented	Coordinate and direction overload for valid plots.
 0x2d15b30	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features, layouts	implemented	Direction overload.
@@ -34,7 +45,11 @@ rva	implementation	test	status	limits
 0x2d15e60	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features	implemented	Coordinate overload for valid plots.
 0x2d15ea0	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features	implemented	Parameter overload.
 0x2d15eb0	c6::terrain::Builder::SetMultiTiledFeatureType	tests/terrain.cpp layouts	implemented	Origin overload.
+0x2d161c0	c6::terrain::Builder::GetFeaturePlacementPlotList	tests/terrain.cpp feature_lists	implemented	Valid coordinates and multi-tile indices.
+0x2d16210	c6::terrain::Builder::GetFeaturePlacementPlotList	tests/terrain.cpp feature_lists	implemented	Multi-tile features require definition indices.
 0x2d162b0	c6::terrain::Builder::GetMultiTileFeaturePlotList	tests/terrain.cpp shapes	implemented	Custom World Builder placement uses a supplied query.
+0x2d16520	c6::terrain::Builder::GetFeaturePlotList	tests/terrain.cpp feature_lists	implemented	Valid coordinates.
+0x2d16550	c6::terrain::Builder::GetFeaturePlotList	tests/terrain.cpp feature_lists	implemented	Shared layout store.
 0x2d16610	c6::terrain::Builder::SetMultiTiledFeatureType	tests/terrain.cpp layouts	implemented	Valid plot list. Supply recycled allocation order when required.
 0x2d16800	c6::terrain::Builder::GetInlandCorner	tests/terrain.cpp corners	implemented	-
 0x2d16920	c6::terrain::Builder::HasCoastAtSECorner	tests/terrain.cpp corners	implemented	-
@@ -59,17 +74,53 @@ rva	implementation	test	status	limits
 0x2d17e70	c6::terrain::Builder::CanHaveMultiTiled	tests/terrain.cpp shapes	implemented	-
 0x2d17ee0	c6::terrain::Builder::IsNearFeature	tests/terrain.cpp distances	implemented	-
 0x2d18b10	c6::terrain::Builder::TwoAdjacent	tests/terrain.cpp shapes	implemented	-
+0x2d18bd0	c6::terrain::Builder::TryTwoAdjacent	tests/terrain.cpp shapes	implemented	One valid direction.
 0x2d18c70	c6::terrain::Builder::ThreeAdjacent	tests/terrain.cpp shapes	implemented	-
+0x2d18d20	c6::terrain::Builder::TryThreeAdjacent	tests/terrain.cpp shapes	implemented	One valid direction.
 0x2d18e40	c6::terrain::Builder::ThreeTriangle	tests/terrain.cpp shapes	implemented	-
+0x2d18f00	c6::terrain::Builder::TryThreeTriangle	tests/terrain.cpp shapes	implemented	One valid direction.
 0x2d19020	c6::terrain::Builder::FourL	tests/terrain.cpp shapes	implemented	-
+0x2d190d0	c6::terrain::Builder::TryFourL	tests/terrain.cpp shapes	implemented	One valid direction.
 0x2d19260	c6::terrain::Builder::FourParallelogram	tests/terrain.cpp shapes	implemented	-
+0x2d19320	c6::terrain::Builder::TryFourParallelogram	tests/terrain.cpp shapes	implemented	One valid direction.
+0x2d194c0	c6::terrain::Builder::FindClosestPrimaryContinent	tests/terrain.cpp continents	implemented	Supplied landmass centroids.
 0x2d195a0	c6::terrain::Builder::HasAdjacentLake	tests/terrain.cpp shapes	implemented	Logical scan result. Native callers discard it.
 0x2d19770	c6::terrain::Builder::VisitContinent	tests/terrain.cpp continents	implemented	-
 0x2d19880	c6::terrain::Builder::VisitWater	tests/terrain.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
 0x2d19af0	c6::terrain::ShuffleContinents	tests/terrain.cpp stamping	implemented	-
+0x2d19ba0	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/terrain.cpp shapes	implemented	Both flags.
+0x2d1ead0	c6::terrain::Territories::EditAtPlot	tests/terrain.cpp territories	implemented	Initialized territory ID map.
+0x2d1eb20	c6::terrain::Territories::EditAtPlot	tests/terrain.cpp territories	implemented	Initialized territory ID map.
+0x2d1eb50	c6::terrain::Territories::SetAtPlot	tests/terrain.cpp territories	implemented	Initialized territory ID map.
+0x2d1eb90	c6::terrain::Territories::SetAtPlot	tests/terrain.cpp territories	implemented	Initialized territory ID map.
+0x2d1f500	c6::terrain::Territories::Find	tests/terrain.cpp territories	implemented	Supplied active territory slots.
+0x2d1fee0	c6::terrain::Territories::GetParent	tests/terrain.cpp territories	implemented	Initialized territory ID map.
 0x2d57890	c6::terrain::MakeShuffledArray	tests/terrain.cpp corners	implemented	-
 0x2d57e00	c6::terrain::ShuffleArray	tests/terrain.cpp corners	implemented	-
+0x2d73af0	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/terrain.cpp shapes	implemented	One flag.
 0x2dd3dd0	c6::terrain::Builder::AddVolcano	tests/terrain.cpp volcano_sites	implemented	Supply StoreVolcanoData.
+0x2dd3eb0	c6::terrain::Discovery::DiscoverVolcano	tests/terrain.cpp discovery	implemented	Bound normal volcano list.
+0x2dd3f30	c6::terrain::Discovery::ChooseVolcanoName	tests/terrain.cpp discovery	implemented	Resolved links and major roster. Gameplay RNG.
+0x2dd5dd0	c6::terrain::Builder::IsVolcano	tests/terrain.cpp discovery	implemented	-
+0x2dd5ea0	c6::terrain::Builder::GetVolcanoAt	tests/terrain.cpp discovery	implemented	Bound volcano lists and initialized plot lookup.
+0x2dd6c30	c6::terrain::Builder::IsVolcanoInGame	tests/terrain.cpp discovery	implemented	-
 0x2dd6dc0	c6::terrain::Builder::AddNaturalWonderVolcano	tests/terrain.cpp volcano_sites	implemented	Logical list kind and index.
 0x2dd8310	c6::terrain::Builder::OnFeatureChanged	tests/terrain.cpp volcano_sites	implemented	Single plot. Resolved XP2 definition.
 0x2dd8400	c6::terrain::Builder::OnFeatureChanged	tests/terrain.cpp volcano_sites	implemented	Plot list. Resolved XP2 definition.
+0x2df0100	c6::terrain::Manager::Initialize	tests/terrain.cpp territory_names	implemented	-
+0x2df0110	c6::terrain::Manager::Uninitialize	tests/terrain.cpp territory_names	implemented	-
+0x2df0120	c6::terrain::Manager::Reset	tests/terrain.cpp territory_names	implemented	-
+0x2df0340	c6::terrain::Manager::DiscoverTerritory	tests/terrain.cpp territory_names	implemented	Resolved map size, XP2 thresholds, terrain classes and localized names.
+0x2df0820	c6::terrain::Manager::ChooseMountainName	tests/terrain.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df0a20	c6::terrain::Manager::ChooseDesertName	tests/terrain.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df0c20	c6::terrain::Manager::ChooseLakeName	tests/terrain.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df0e20	c6::terrain::Manager::ChooseSeaName	tests/terrain.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df1020	c6::terrain::Manager::ChooseOceanName	tests/terrain.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df1220	c6::terrain::Manager::IsDesertInGame	tests/terrain.cpp territory_names	implemented	-
+0x2df1280	c6::terrain::IsNameUsable	tests/terrain.cpp territory_names	implemented	Resolved references and major roster.
+0x2df1380	c6::terrain::Manager::IsMountainInGame	tests/terrain.cpp territory_names	implemented	-
+0x2df13e0	c6::terrain::Manager::IsLakeInGame	tests/terrain.cpp territory_names	implemented	-
+0x2df13f0	c6::terrain::Manager::IsOceanInGame	tests/terrain.cpp territory_names	implemented	-
+0x2df1400	c6::terrain::Manager::IsSeaInGame	tests/terrain.cpp territory_names	implemented	-
+0x2df1410	c6::terrain::IsNamedTerritoryInList	tests/terrain.cpp territory_names	implemented	-
+0x2df2770	c6::terrain::Manager::GetParent	tests/terrain.cpp territory_names	implemented	-

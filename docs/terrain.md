@@ -66,6 +66,12 @@ builder snapshots such as mountain and coastal land flags. The tests check
 that terrain and feature changes make no direct gameplay or map RNG draws.
 Subscribers can consume RNG.
 
+The combined terrain and continent setter registers the new continent
+only when the terrain changes. The report and appeal update follow both
+writes. A single-plot placement query returns the origin without checking
+legality. A multi-plot query checks the shape and expects a definition
+index. Existing feature lists come from the shared layout in stored order.
+
 ## Rivers, cliffs and sea level
 
 The three river setters store the east, southeast and southwest edge flags
@@ -109,6 +115,33 @@ the area count check later prevents stamping. The fallback size ranking
 uses descending order. Bind region recalculation and continent building
 through `recalculate_regions` and `build_continents`.
 
+## Territory discovery
+
+Bind `terrain::Discovery::OnPlotVisibilityChanged` to the player rules
+visibility signal. The host supplies that signal, the player ID and the
+source component. The routine ignores the origin player and first-reveal
+flag. For a major player it processes volcanic sites, floodplain and
+geothermal reports, rivers, then unnamed territories. Unit signals require
+a source of type 1 that resolves to a unit. The three floodplain definitions
+are checked separately. An additional direct hash comparison cannot match
+the signed 16-bit feature index.
+
+Supply the registered volcano lists, river manager and territory IDs for
+the same map. `Territories::by_plot` holds one ID per plot, with -1 for no
+territory. The lookup resolves the low 16 bits of each valid ID against
+the active slots. Use resolved terrain classes and the current map size's XP2
+label thresholds. Water territories test lake before sea and otherwise
+use ocean rules. Each class has its own list of used names, cleared by
+terrain manager reset. Lowland records survive this reset.
+
+Use definition indices and resolved localized names in each `NamePool`.
+Matching civilization links retain duplicates and their original order.
+An empty preferred list falls back to unused definitions, excluding names
+associated with other majors that were ever alive. Supply their civilization
+hashes. A nonempty list uses one gameplay draw, even for a single option.
+An ordinary volcano records its discoverer even if no name is available.
+A later discovery can retry an unnamed river or territory.
+
 ## Evidence
 
 The harvest dependency notes under `c6-re/evidence/linux/builder-chop-*`
@@ -117,5 +150,6 @@ come from the inventory and disassembly of the Linux XP2 library with
 SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 The lowland ownership evidence also includes
 `c6-re/docs/native-arena-minimal-map-projection.md` and the field descriptions
-in `c6-re/docs/linux-map-state.md`. Tests use synthetic maps and definitions. No original-engine comparison
+in `c6-re/docs/linux-map-state.md`. The discovery and placement tests use
+synthetic maps, definitions and rosters. No original-engine comparison
 was run for these cases.

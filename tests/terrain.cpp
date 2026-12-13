@@ -1,3 +1,4 @@
+#include "c6/climate.hpp"
 #include "c6/terrain.hpp"
 
 #include <algorithm>
@@ -94,6 +95,211 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     }
 };
 
+void combined_terrain() {
+    Fixture f;
+    std::vector<Id> order;
+    f.harvest.terrain_report = [&](Hash event, PlotCoord location, Id terrain) {
+        check(event == 0x13ae3a55 && location == f.p.location && terrain == 1 &&
+              f.tile.continent == 6 && f.cities.plots[f.p.index].continent == 6, "continent before report");
+        order.push_back(1);
+    };
+    f.harvest.update_appeal = [&](const Plot&) { order.push_back(2); };
+    f.b.SetTerrainType(0, 6, 1, 6);
+    f.b.SetTerrainType(&f.p, 1, 9);
+    f.b.SetTerrainType(nullptr, 1, 8);
+    check(f.tile.continent == 6 && order == std::vector<Id>{1, 2}, "unchanged terrain skips continent");
+    f.game.visibility_disabled = true;
+    f.b.SetTerrainType(&f.p, 15, 9);
+    check(f.tile.continent == -1 && !f.b.GetContinentInUse(9) && order.size() == 2,
+          "use new water terrain before visibility gate");
+}
+
+void feature_lists() {
+    Fixture f;
+    auto& b = f.b;
+    std::vector<Id> out{7};
+    check(!b.GetFeaturePlotList(f.p, out) && out.empty(), "empty plot clears output");
+    f.tile.feature = 0;
+    check(b.GetFeaturePlotList(32, 6, out) && out == std::vector{f.p.index}, "single feature");
+    check(!b.GetFeaturePlacementPlotList(f.p, FeatureParam(-1), {}, out) && out.empty() &&
+          !b.GetFeaturePlacementPlotList(f.p, FeatureParam(7000), {}, out), "unset and unknown definition");
+    check(b.GetFeaturePlacementPlotList(32, 6, FeatureParam(5000), {}, out) &&
+          out == std::vector{f.p.index}, "single placement skips legality");
+    b.features[2].tiles = 2;
+    check(!b.GetFeaturePlacementPlotList(f.p, {2, 1}, {}, out) && out.empty() &&
+          b.GetFeaturePlacementPlotList(f.p, {2, 1}, {true, true}, out) &&
+          out == std::vector{f.p.index, f.neighbor(1)}, "shape placement checks origin");
+    const auto targets = out;
+    check(b.SetMultiTiledFeatureType(targets, {2, 1}) &&
+          b.GetFeaturePlotList(*f.map.GetPlot(f.neighbor(1)), out) && out == targets, "live layout order");
+    auto& layout = f.harvest.layouts.at(f.harvest.feature_plots.at(f.p.index).layout);
+    layout = {65535, 0, 65535};
+    check(b.GetFeaturePlotList(f.p, out) && out == std::vector<Id>{65535, 0, 65535},
+          "zero extend layout indices and keep duplicates");
+    layout.clear();
+    check(b.GetFeaturePlotList(f.p, out) && out.empty(), "present empty layout");
+}
+
+void territories() {
+    Fixture f;
+    Territories sites{f.map};
+    sites.by_plot.resize(f.map.GetPlotCount(), -1);
+    auto& t = sites.entries.emplace(19, Territory{19, TerrainClass::water, 8, true, false}).first->second;
+    check(&sites.GetParent() == &f.map && t.GetID() == 19 && t.GetPlotCount() == 8 &&
+          t.GetPrimaryTerrainClass() == TerrainClass::water && t.IsLake() && !t.IsSea(), "territory data");
+    t.SetName("Basin");
+    check(t.GetName() == "Basin" && !sites.EditAtPlot(f.p.index) && !sites.EditAtPlot(-1),
+          "name and empty index");
+    sites.SetAtPlot(f.p.location, t);
+    sites.SetAtPlot(0, t);
+    sites.SetAtPlot(-1, t);
+    check(sites.EditAtPlot(f.p.location) == &t && sites.EditAtPlot(0) == &t &&
+          !sites.EditAtPlot(512), "territory indices");
+    sites.by_plot[0] = 0x10013;
+    check(sites.Find(19) == &t && sites.Find(0x20013) == &t && !sites.Find(-1) &&
+          !sites.Find(40) && sites.EditAtPlot(0) == &t, "lookup ignores recycled ID high word");
+    sites.by_plot[0] = 20;
+    check(!sites.EditAtPlot(0), "missing territory");
+}
+
+void territory_names() {
+    Fixture f;
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    terrain::Manager m{climate};
+    auto& rng = f.gameplay;
+    climate.lowlands = {{0, 1}};
+    m.deserts.push_back({0, 15, 1});
+    m.Initialize(&f.map);
+    check(m.GetParent() == &f.map && m.deserts.empty() && climate.lowlands.size() == 1,
+          "reset names on initialization without clearing lowlands");
+    m.ever_alive_major_civs = {1, 2};
+    m.desert_names.links = {{std::nullopt, 9}, {1, std::nullopt}, {2, 4}, {1, 3}, {1, 3}, {1, 4}};
+    m.desert_names.definitions = {{3, "Sand"}, {4, "Dunes"}, {5, "Reserved", {2}},
+                                  {6, "Salt", {std::nullopt, 1, 3}}};
+    check(!IsNameUsable(m.desert_names.definitions[2].civilizations, m.ever_alive_major_civs, 1) &&
+          IsNameUsable(m.desert_names.definitions[3].civilizations, m.ever_alive_major_civs, 1),
+          "only another ever-alive major reserves a name");
+    rng.Initialize(2);
+    check(m.ChooseDesertName(1, rng) == 3 && rng.calls == 1, "duplicate preferred names retain weight");
+    m.deserts = {{3, 9, 1}, {4, 7, 2}};
+    check(m.ChooseDesertName(1, rng) == 6 && rng.calls == 2, "fallback excludes used and reserved");
+    m.deserts.push_back({6, 8, 1});
+    check(m.ChooseDesertName(1, rng) == -1 && rng.calls == 2 &&
+          !IsNamedTerritoryInList(m.deserts, 8) && IsNamedTerritoryInList(m.deserts, 4),
+          "type lookup and no draw for exhaustion");
+    m.mountain_names.definitions = {{3, "Range"}};
+    m.lake_names.definitions = {{3, "Basin"}};
+    m.sea_names.definitions = {{3, "Sound"}};
+    m.ocean_names.definitions = {{3, "Ocean"}};
+    check(m.IsDesertInGame(3) && !m.IsLakeInGame(3) && m.ChooseMountainName(1, rng) == 3 &&
+          m.ChooseLakeName(1, rng) == 3 && m.ChooseSeaName(1, rng) == 3 &&
+          m.ChooseOceanName(1, rng) == 3 && rng.calls == 6, "independent name pools");
+    m.Reset();
+    Territory site{14, TerrainClass::desert, 3};
+    m.DiscoverTerritory(site, 1, 1, rng);
+    m.thresholds = LabelThresholds{4, 3, 2, 5, 8};
+    site.plots = 2;
+    m.DiscoverTerritory(site, 1, 1, rng);
+    site.primary = TerrainClass::other;
+    site.plots = 9;
+    m.DiscoverTerritory(site, 1, 1, rng);
+    check(site.name.empty() && rng.calls == 6, "missing map, too small or wrong terrain");
+    site = {14, TerrainClass::desert, 3};
+    m.DiscoverTerritory(site, 1, 1, rng);
+    check(!site.name.empty() && m.deserts.size() == 1 && m.deserts[0].territory == 14 &&
+          m.deserts[0].civilization == 1 && m.deserts[0].custom_name.empty(), "name at threshold");
+    site = {15, TerrainClass::mountain, 4};
+    m.DiscoverTerritory(site, 1, 1, rng);
+    check(m.IsMountainInGame(3) && site.name == "Range", "mountain assignment");
+    site = {16, TerrainClass::water, 2, true, true};
+    m.DiscoverTerritory(site, 1, 1, rng);
+    check(m.IsLakeInGame(3) && site.name == "Basin", "lake precedes sea");
+    site = {17, TerrainClass::water, 5, false, true};
+    m.DiscoverTerritory(site, 1, 1, rng);
+    check(m.IsSeaInGame(3) && site.name == "Sound", "sea assignment");
+    site = {18, TerrainClass::water, 8};
+    m.DiscoverTerritory(site, 1, 1, rng);
+    m.DiscoverTerritory(site, 1, 1, rng);
+    m.Uninitialize();
+    check(m.GetParent() == &f.map && m.IsOceanInGame(3) && site.name == "Ocean" &&
+          rng.calls == 11 && !f.map_rng.calls, "ocean assignment, exhaustion and empty uninitialize");
+    m.Reset();
+    check(!m.IsOceanInGame(3) && !m.IsSeaInGame(3) && !m.IsLakeInGame(3) &&
+          !m.IsMountainInGame(3) && m.deserts.empty(), "all five cleared");
+}
+
+void discovery() {
+    Fixture f;
+    f.processor.players[0].valid = f.processor.players[1].valid = true;
+    f.config.slots[1] = init::Slot{3, 2, 2, init::barbarian};
+    f.grants.types = {{.hash = 0x3000}};
+    f.grants.State(0);
+    auto& scout = *f.grants.Create(0, 0x3000);
+    const NotificationTarget source{0, 1, scout.id};
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    terrain::Manager m{climate};
+    m.Initialize(&f.map);
+    m.thresholds = LabelThresholds{1, 1, 1, 1, 1};
+    m.ever_alive_major_civs = {1, 2};
+    m.mountain_names.definitions = {{8, "Peak"}, {9, "Range"}};
+    Territories sites{f.map};
+    sites.by_plot.resize(f.map.GetPlotCount(), -1);
+    auto& site = sites.entries.emplace(17, Territory{17, TerrainClass::mountain, 4}).first->second;
+    sites.SetAtPlot(f.p.index, site);
+    map_turn::RiverManager rivers{f.yields};
+    rivers.names.definitions = {{2, {}, "Brook"}, {3, {}, "Creek"}};
+    RiverEdits{f.b, rivers}.SetWOfRiver(f.p, true, 4, 3);
+    auto* river = rivers.EditRiverByID(3);
+    Discovery listener{f.b, m, rivers, sites};
+    world::Volcanoes volcanoes;
+    f.b.volcanoes = &volcanoes;
+    f.b.store_volcano_data = [](auto&) {};
+    f.b.AddVolcano(f.p.index);
+    f.b.AddNaturalWonderVolcano({4, 5}, 1);
+    check(std::get<const world::Volcano*>(f.b.GetVolcanoAt(f.p.index)) == &volcanoes.normal.front() &&
+          std::get<const world::NaturalWonderVolcano*>(f.b.GetVolcanoAt(5)) == &volcanoes.wonders.front() &&
+          f.b.IsVolcano(4) && !f.b.IsVolcano(6), "volcano lookup by list and index");
+    listener.volcano_names.definitions = {{0, "Reserved", {2}}, {1, "Cone", {1}}};
+    check(listener.ChooseVolcanoName(1) == 1 && f.gameplay.calls == 1, "volcano fallback");
+    listener.volcano_names.links = {{1, 0}};
+    f.gameplay.Initialize(0);
+    auto& volcano = volcanoes.normal.front();
+    f.defs.features[0].hash = init::MakeHash("FEATURE_FLOODPLAINS_PLAINS");
+    f.tile.feature = 0;
+    std::vector<Hash> order;
+    listener.unit_volcano = [&](init::StartingUnit& unit, Id plot) {
+        check(&unit == &scout && plot == f.p.index && f.b.IsVolcanoInGame(0) && !river->discovering_civ,
+              "volcano assigned before unit signal and river");
+        order.push_back(1);
+    };
+    listener.report = [&](Hash event, PlotCoord location, Id player) {
+        check(location == f.p.location && player == 0, "discovery report context");
+        order.push_back(event);
+    };
+    listener.OnPlotVisibilityChanged(f.p, -1, source, 0, false);
+    listener.OnPlotVisibilityChanged(f.p, 1, source, 0, false);
+    check(!volcano.discovering_civ && !f.gameplay.calls && order.empty(), "missing player and non-major");
+    listener.OnPlotVisibilityChanged(f.p, 0, source, -1, false);
+    check(order == std::vector<Hash>{1, 0x7d35ca0c, 0xee846031} &&
+          volcano.discovering_civ == 1 && river->discovering_civ == 1 && river->type == 3 &&
+          site.name == "Range" && f.gameplay.calls == 3 && f.gameplay.seed == 0xa70427df &&
+          !f.map_rng.calls, "ordered discoveries");
+    listener.DiscoverVolcano(f.p.index, 2);
+    f.defs.features[0].hash = init::MakeHash("FEATURE_GEOTHERMAL_FISSURE");
+    listener.OnPlotVisibilityChanged(f.p, 0, {0, 0, scout.id}, 0, true);
+    check(volcano.discovering_civ == 1 && order.size() == 5 && order.back() == 0x8bed8ec4 &&
+          f.gameplay.calls == 3 && m.mountains.size() == 1, "repeat reports without renaming");
+    f.b.AddVolcano(6);
+    listener.volcano_names = {};
+    listener.DiscoverVolcano(6, 1);
+    listener.volcano_names.definitions = {{4, "New"}};
+    listener.DiscoverVolcano(6, 2);
+    check(volcanoes.normal.back().discovering_civ == 1 && volcanoes.normal.back().type == -1 &&
+          !f.b.IsVolcanoInGame(4) && f.gameplay.calls == 3, "unnamed volcano is still discovered");
+}
+
 void corners() {
     Fixture f;
     auto& b = f.b;
@@ -135,6 +341,10 @@ void corners() {
 void continents() {
     Fixture f;
     auto& b = f.b;
+    const std::vector<std::pair<Id, Id>> primary{{0, 4}, {1, 7}, {2, 6}, {3, 3}};
+    check(b.FindClosestPrimaryContinent(f.p.location, primary) == -1, "missing centroids");
+    b.landmass_centroids = {{1, {5, 6}}, {2, {31, 6}}, {3, {1, 6}}};
+    check(b.FindClosestPrimaryContinent(f.p.location, primary) == 6, "first tied wrapped centroid");
     Boundaries unset;
     check(unset.north == -1 && unset.south == -1 && unset.east == -1 && unset.west == -1,
           "empty bounds");
@@ -354,11 +564,34 @@ void shapes() {
     const auto location = p.location;
     const FeatureParam param(2, 1);
     const FeatureCheckOptions single{false, false};
+    const FeatureCheckOptions defaults, ignore{true, true}, no_recursion{false};
+    check(defaults.check_multi_tiled && !defaults.ignore_existing &&
+          !no_recursion.check_multi_tiled && !no_recursion.ignore_existing &&
+          ignore.check_multi_tiled && ignore.ignore_existing, "feature checking flags");
     const Id east = f.neighbor(1), right = f.neighbor(2), left = f.neighbor(0);
     const Id twice = f.map.GetAdjacentPlot(f.map.GetPlotXY(east), 1)->index;
     const Id corner = f.map.GetAdjacentPlot(f.map.GetPlotXY(right), 1)->index;
     std::vector<Id> out;
     def.tiles = 2;
+    check(b.TryTwoAdjacent(location, param, single, out) &&
+          out == std::vector{east}, "fixed TwoAdjacent");
+    out.clear();
+    check(b.TryThreeAdjacent(location, param, single, out) &&
+          out == std::vector{east, twice}, "fixed ThreeAdjacent");
+    out.clear();
+    check(b.TryThreeTriangle(location, param, single, out) &&
+          out == std::vector{east, right}, "fixed ThreeTriangle");
+    out.clear();
+    check(b.TryFourL(location, param, single, out) &&
+          out == std::vector{east, twice, left}, "fixed FourL");
+    out.clear();
+    check(b.TryFourParallelogram(location, param, single, out) &&
+          out == std::vector{east, right, corner}, "fixed FourParallelogram");
+    out.clear();
+    f.yields.plots[corner].feature = 1;
+    check(!b.TryFourParallelogram(location, param, single, out) && out.empty(),
+          "reject before appending any member");
+    f.yields.plots[corner].feature = -1;
     check(b.TwoAdjacent(location, param, single, out) && out == std::vector{east}, "pair");
     out.clear();
     check(b.ThreeAdjacent(location, param, single, out) && out == std::vector{east, twice}, "line");
@@ -709,6 +942,11 @@ void volcano_sites() {
 } // namespace
 
 int main() {
+    discovery();
+    combined_terrain();
+    feature_lists();
+    territories();
+    territory_names();
     continents();
     water_search();
     stamping();

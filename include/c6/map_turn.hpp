@@ -45,6 +45,7 @@ struct Volcano {
     std::int32_t active_since = -1;
     std::vector<Id> affected_plots{};
     std::vector<Eruption> eruptions{};
+    std::uint32_t discovering_civ = 0;
 
     [[nodiscard]] bool IsActive() const noexcept;
     [[nodiscard]] const std::vector<Id>& GetAffectedPlots() const;
