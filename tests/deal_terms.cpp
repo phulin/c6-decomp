@@ -6,6 +6,7 @@
 #include "c6/espionage.hpp"
 #include "c6/relics.hpp"
 #include "c6/treaty_terms.hpp"
+#include "c6/war_declaration.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -76,6 +77,10 @@ void TestFavor() {
     b.favor = 4;
     c.players.at(0).congress = &a;
     c.players.at(1).congress = &b;
+    Items options;
+    Favor::CreatePossible(game.manager, nullptr, 0, 1, 0, options);
+    Check(options.size() == 1 && options.front()->amount == 9 && !options.front()->duration,
+          "offer all favor");
     auto term = Favor::Create(c);
     Check(term->GetType() == 0x89431d84 && !term->amount && !term->GetMaxAmount(), "favor defaults");
     Favor other{c, 0, 1, 0, 10};
@@ -113,6 +118,12 @@ void TestCaptive() {
     spies.off_map = {{8,3}, {4,9}, {1,3}};
     c.players.at(0).captivity = &prison;
     c.players.at(1).espionage = &spies;
+    Items options;
+    Captive::CreatePossible(game.manager, nullptr, 0, 1, 0, options);
+    PossibleTable row;
+    options.back()->SetPossibleTableItems(row);
+    Check(options.size() == 2 && options.front()->GetValueType().bits == 3 &&
+          row.for_type == 6 && row.valid, "captives in roster order by owner and name");
     auto offer = Captive::Create(c);
     Check(offer->GetType() == 0x9cadb110 && offer->GetCapturedSpyIndex() == -1, "captive defaults");
     Captive term{c};
@@ -167,6 +178,16 @@ void TestWorks() {
     c6::relics::Player left{owner0,map,culture,{&x,1}}, right{owner1,map,culture,{&y,1}};
     c.players.at(0).culture = &left;
     c.players.at(1).culture = &right;
+    Items options;
+    x.works[0].slots.push_back({8, -1});
+    x.works[0].slots.push_back({8, 2});
+    GreatWork::CreatePossible(game.manager, nullptr, 0, 1, 0, options);
+    PossibleTable row;
+    options.front()->SetPossibleTableItems(row);
+    Check(options.size() == 2 && options.back()->GetValueType().bits == 2 && row.for_type == 0 &&
+          row.description_id == 0 && row.validation_result == 2 && row.reason == Reason::slots,
+          "occupied slots in order, full receiver still gets candidate");
+    x.works[0].slots.resize(1);
     const Int one[]{1}, zero[]{0};
     Check(IsInCity(x,0) && !IsInCity(y,0) && !ReceiveGreatWork(right,0) &&
           !HasSlotsForGreatWorks(right,{}, {},0) && HasSlotsForGreatWorks(right,{},one,0) &&
@@ -212,6 +233,131 @@ void TestWorks() {
     send.Enact(9);
     send.PostEnact(9);
     Check(send.GetGreatWorkIndex() == 1 && IsInCity(x,1), "city child defers to transfer");
+}
+
+void TestAllCandidates() {
+    c6::test::ConstructionFixture f;
+    c6::city_transfer::World transfers{f.cities};
+    CityTrade trade{transfers};
+    f.game.players.at(0).city_order = {42};
+    c6::plot_yield::DistrictState center{0, true};
+    c6::DistrictWork town{center, f.map.GetPlotIndex(f.city.identity.location)};
+    c6::PlayerDistrictProduction districts{};
+    c6::DistrictProduction production{districts, f.yields, {&town}};
+    f.city.queue.effects.districts = &production;
+    c6::elimination::Captivity prison;
+    prison.spies = {{1, 3, 4, 1}};
+    c6::congress::Player congress;
+    c6::relics::Rules works;
+    c6::relics::Culture culture{f.gameplay, works, 3};
+    c6::relics::Buildings slots{f.city.identity, f.city.buildings, {{0, {{8, 0}}}}};
+    c6::relics::Player author{f.grants.State(0).religion, f.map, culture, {&slots, 1}};
+    c6::PlayerResources resources{c6::Economic{100}, {std::nullopt}};
+    resources.ChangeResourceAmount(0, c6::ResourceOwnership::Owned, 1);
+    f.defs.resources = {{0xa0123456, 0xa9f06a65, ""}};
+    Game g;
+    auto& c = g.c;
+    c.players.erase(0);
+    auto& owner = c.players.emplace(0, Player{g.money, g.gold, resources}).first->second;
+    owner.congress = &congress;
+    owner.captivity = &prison;
+    owner.culture = &author;
+    c.city_trade = &trade;
+    c.definitions = &f.defs;
+    c.resource_duration = true;
+    c6::diplomacy::PlayerDiplomacy actor;
+    c6::diplomacy::DiplomaticRelations relations{2};
+    relations.players[0] = &actor;
+    c6::diplomacy::WarContext actions{c};
+    actions.rules[Agreements::open_borders].index = 5;
+    actions.action_valid = [](Int, Int index, Int, bool, bool, bool, auto*, bool) { return index == 5; };
+    Treaties treaties{relations};
+    const Id types[]{Agreements::open_borders};
+    treaties.agreement_actions = types;
+    treaties.actions = &actions;
+    c.treaties = &treaties;
+
+    const auto calls = f.gameplay.GetCallCount();
+    Items out;
+    g.manager.GetPossibleDealItems(nullptr, 0, 1, Instance::any_type, out);
+    const Id expected[]{Agreements::type, Favor::type, Captive::type, Cities::type,
+                        Gold::type, GreatWork::type, Resources::type};
+    Check(out.size() == 7 && transfers.states[0].empty(), "seven categories without transfer mutations");
+    for (Id i = 0; i < out.size(); ++i)
+        Check(out[i]->GetType() == expected[i] && !out[i]->id && !out[i]->deal &&
+              out[i]->from == 0 && out[i]->to == 1, "ordered, detached wildcard candidates");
+    g.manager.GetPossibleDealItems(nullptr, 0, 1, Instance::any_type, Agreements::open_borders, out);
+    Check(out.size() == 13 && out[7]->GetType() == Favor::type, "wildcard forwards explicit subtype");
+    c.players.at(1).alive = false;
+    g.manager.GetPossibleDealItems(nullptr, 0, 1, Instance::any_type, out);
+    Check(out.size() == 13, "all creators skip dead recipient");
+    Check(f.gameplay.GetCallCount() == calls, "candidate queries consume no gameplay draws");
+}
+
+void TestCityCandidates() {
+    Game g;
+    auto& c = g.c;
+    c6::test::ConstructionFixture f;
+    c6::city_transfer::World world{f.cities};
+    CityTrade trade{world};
+    c.city_trade = &trade;
+    f.game.players.at(0).city_order = {42};
+    f.game.players.at(1).city_order = {9};
+    auto& reverse = f.cities.players[1].cities.try_emplace(9, c6::WorkerCityID{1, 9},
+                                                         f.grants.State(1).religion).first->second;
+    reverse.identity.occupied = true;
+    reverse.identity.owner_before_occupation = 0;
+    auto& city = f.city;
+    city.identity.owner_before_occupation = 0;
+    c6::plot_yield::DistrictState center{0, true}, outer{1, true};
+    c6::DistrictWork town{center, f.map.GetPlotIndex(city.identity.location)}, fort{outer, f.p->index};
+    c6::DistrictCombat defense{0, 3, 0};
+    fort.defenses = &defense;
+    c6::PlayerDistrictProduction player{};
+    c6::DistrictProduction districts{player, f.yields, {&town, nullptr, &fort}};
+    city.queue.effects.districts = &districts;
+    Instance proposal{c, 0, 1};
+    auto& peace = proposal.Append<Agreements>(1, 0, 10, Agreements::peace);
+    Items terms;
+    auto list = [&] {
+        terms.clear();
+        Cities::CreatePossible(g.manager, &proposal, 0, 1, 0, terms);
+        Check(!terms.empty() && terms.back()->subtype == Cities::cede && terms.back()->GetValueType().bits == 9,
+              "receiver occupation follows sender cities, no district requirement");
+        return terms.size();
+    };
+    Check(list() == 2 && terms.front()->subtype == 2, "undamaged with zero-hp outer district");
+    PossibleTable row;
+    terms.front()->SetPossibleTableItems(row);
+    Check(row.for_type == 42 && row.valid && row.type == Cities::type, "live city table");
+    defense.hit_points = 100;
+    Check(list() == 1, "damaged district blocks offer");
+    peace.locked = true;
+    Check(list() == 2, "reverse locked peace bypasses damage check");
+    city.identity.capital = true;
+    Check(list() == 1, "capital blocked");
+    city.identity.occupied = true;
+    city.identity.owner_before_occupation = 1;
+    Check(list() == 2, "return occupied capital to previous owner");
+    world.state(city).transferring = true;
+    Check(list() == 1, "ongoing transfer");
+    world.state(city).transferring = false;
+    trade.delayed_death = [](const auto&) { return true; };
+    Check(list() == 1, "delayed sender death");
+    trade.delayed_death = {};
+    city.identity.capital = city.identity.occupied = false;
+    city.identity.owner_before_occupation = 0;
+    peace.locked = false;
+    defense.damage = 0;
+    world.state(city).outer_damage = 1;
+    Check(list() == 1, "damaged center");
+    world.state(city).outer_damage = 0;
+    districts.districts.clear();
+    Check(list() == 1, "empty sender district roster");
+    c.players.at(0).valid = false;
+    PossibleTable untouched;
+    terms.back()->SetPossibleTableItems(untouched);
+    Check(!untouched.type && !untouched.for_type, "invalid city table remains untouched");
 }
 
 void TestCities() {
@@ -418,6 +564,8 @@ int main() {
         TestFavor();
         TestCaptive();
         TestWorks();
+        TestAllCandidates();
+        TestCityCandidates();
         TestCities();
         TestCityTransfer();
         TestTradeStream();

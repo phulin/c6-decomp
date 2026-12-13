@@ -1,0 +1,91 @@
+rva	implementation	test	status	limits
+0x206f8e0	c6::deals::Instance::~Instance	tests/deals.cpp TestProposalEditing	implemented	Standard vector and unique ownership destruction
+0x2aa1af0	c6::diplomacy::PlayerDiplomacy::StartTradeRouteFrom	tests/treaty_terms.cpp PlayerEvents	implemented	Supply trade origin and destination and shared contact state
+0x2aa1b40	c6::diplomacy::PlayerDiplomacy::EndTradeRouteFrom	tests/treaty_terms.cpp PlayerEvents	implemented	Supply resolved party IDs and shared contact state
+0x2aabdc0	c6::diplomacy::PlayerDiplomacy::CheckForEarlyResearchAgreementTrigger	tests/treaty_terms.cpp PlayerEvents	implemented	Bind to ResearchStep::early_research_agreement with the live relation roster
+0x2aac1a0	c6::diplomacy::PlayerDiplomacy::GetLastTurnOfferedDeal	tests/treaty_terms.cpp PlayerEvents	implemented	-
+0x2aac1c0	c6::diplomacy::PlayerDiplomacy::SetLastTurnOfferedDeal	tests/treaty_terms.cpp PlayerEvents	implemented	-
+0x2c681e0	c6::deals::Instance::RemoveMutuallyExclusiveItems	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c685c0	c6::deals::Instance::AddItems	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c687a0	c6::deals::Instance::RemoveItemIndex	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c68970	c6::deals::Instance::FindItemByValue	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c68b30	c6::deals::Instance::FindEnactedItemByValue	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c68d30	c6::deals::Instance::EditItemByValue	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c68e30	c6::deals::Instance::EditItemByType	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c68ef0	c6::deals::Instance::EditItemByID	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c68fb0	c6::deals::Instance::EditItemParent	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c68ff0	c6::deals::Instance::GetItemParent	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c69030	c6::deals::Instance::ClearItemsByValue	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c69320	c6::deals::Instance::Validate	tests/deals.cpp TestProposalEditing	implemented	Requires association factories to converge, integer parameters and stable proposal observers
+0x2c694f0	c6::deals::Instance::RemoveInvalidItems	tests/deals.cpp TestProposalEditing	implemented	ID snapshot, detached validation then exclusion by address
+0x2c69620	c6::deals::Instance::GetItemIDs	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c69710	c6::deals::Instance::SetUnacceptableItem	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c69760	c6::deals::Instance::SetUnacceptableItemByID	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c69840	c6::deals::Instance::HasUnacceptableItems	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c6a210	c6::deals::Item::IsChild	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c6c0f0	c6::deals::Agreements::CreatePossible	tests/treaty_terms.cpp Candidates	implemented	Agreement-only action list and war rows supplied in definition order, bound action legality and treaty state
+0x2c6cf40	c6::deals::Agreements::SetPossibleTableItems	tests/treaty_terms.cpp Candidates	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c6d170	c6::deals::Agreements::TranslateValueType	tests/treaty_terms.cpp Candidates	implemented	Research resolves the technology through supplied definitions
+0x2c6d3f0	c6::deals::Agreements::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6d440	c6::deals::Agreements::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6d450	c6::deals::Agreements::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6dab0	c6::deals::Item::SetPlayers	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c6e100	c6::deals::Captive::CreatePossible	tests/deal_terms.cpp TestCaptive	implemented	Bound captivity roster
+0x2c6e250	c6::deals::Captive::SetPossibleTableItems	tests/deal_terms.cpp TestCaptive	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c6e4e0	c6::deals::Captive::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6e4f0	c6::deals::Captive::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6e500	c6::deals::Captive::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6ed70	c6::deals::Cities::CreatePossible	tests/deal_terms.cpp TestCityCandidates	implemented	Bound city rosters, district damage and supplied delayed death
+0x2c6f270	c6::deals::Cities::SetPossibleTableItems	tests/deal_terms.cpp TestCityCandidates	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c6fe80	c6::deals::Cities::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6fe90	c6::deals::Cities::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c6fea0	c6::deals::Cities::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c701c0	c6::deals::Favor::CreatePossible	tests/deal_terms.cpp TestFavor	implemented	Bound Congress balance
+0x2c70310	c6::deals::Favor::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c70480	c6::deals::Favor::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c70490	c6::deals::Favor::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c709f0	c6::deals::Gold::CreatePossible	tests/deals.cpp TestCandidateAmounts	implemented	Resolved duration flag and live Q8 treasury
+0x2c70c50	c6::deals::Gold::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c70c60	c6::deals::Gold::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c70ef0	c6::deals::Gold::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c717f0	c6::deals::GreatWork::CreatePossible	tests/deal_terms.cpp TestWorks	implemented	Live ordered city slots
+0x2c71a30	c6::deals::GreatWork::SetPossibleTableItems	tests/deal_terms.cpp TestWorks	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c71ce0	c6::deals::GreatWork::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c71cf0	c6::deals::GreatWork::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c71d00	c6::deals::GreatWork::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c71ec0	c6::deals::Item::SetParent	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c71f00	c6::deals::Item::EditParent	tests/deals.cpp TestProposalEditing	implemented	-
+0x2c72280	c6::deals::Item::SetPossibleTableItems	tests/deals.cpp TestCandidateAmounts	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c72440	c6::deals::Item::GetParameters	tests/deals.cpp TestProposalEditing	implemented	Inline integer map, resource value is kept separately
+0x2c72450	c6::deals::Item::EditParameters	tests/deals.cpp TestProposalEditing	implemented	Inline integer map, resource value is kept separately
+0x2c72be0	c6::deals::Resources::SetResource	tests/deals.cpp TestCandidateAmounts	implemented	Dense resource definitions, duration flag and consumption rows
+0x2c73480	c6::deals::Resources::CreatePossible	tests/deals.cpp TestCandidateAmounts	implemented	Dense resource definitions, duration flag and consumption rows
+0x2c736a0	c6::deals::Resources::SetPossibleTableItems	tests/deals.cpp TestCandidateAmounts	partial	Gameplay fields only, Lua and localized names omitted, optional external desirability
+0x2c739f0	c6::deals::Resources::GetResource	tests/deals.cpp TestCandidateAmounts	implemented	Dense resource definitions, duration flag and consumption rows
+0x2c73a20	c6::deals::Resources::HasPossibleValues	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c73a30	c6::deals::Resources::HasPossibleDurations	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c73a40	c6::deals::Resources::HasPossibleAmounts	tests/deals.cpp TestCandidateFields	implemented	-
+0x2c73b80	c6::deals::Manager::Initialize	tests/deals.cpp TestDealRegistration	implemented	Per-game initialized creator set and key map, logging omitted
+0x2c73e50	c6::deals::Manager::Uninitialize	tests/deals.cpp TestDealRegistration	implemented	Supply shared sessions to clear pending pairs, logging omitted
+0x2c73ed0	c6::deals::Manager::GetParameterManager	tests/deals.cpp TestDealRegistration	implemented	Per-manager integer parameter registry
+0x2c73ee0	c6::deals::Manager::GetItemValueType	tests/deals.cpp TestDealRegistration	implemented	Integer values with supplied definition collections
+0x2c74640	c6::deals::Manager::CreatePossibleDealItems	tests/deals.cpp TestCandidateAmounts	implemented	-
+0x2c75270	c6::deals::Manager::GetPossibleDealItems(with subtype)	tests/deal_terms.cpp TestAllCandidates	implemented	Hash traversal inferred for the seven initialized classes
+0x2c75370	c6::deals::Manager::GetPossibleDealItems(without subtype)	tests/deal_terms.cpp TestAllCandidates	implemented	Hash traversal inferred for the seven initialized classes
+0x2c75550	c6::deals::Manager::CreateDiplomacySession	tests/deals.cpp TestDealRegistration	implemented	Live statement delivery, optional failure report
+0x2c75cb0	c6::deals::PlayerDeals::PlayerDeals()	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c75cc0	c6::deals::PlayerDeals::~PlayerDeals	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c75f10	c6::deals::Favor::TranslateValueType	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c75f20	c6::deals::ItemCreator::ItemCreator	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c75f30	c6::deals::Gold::TranslateValueType	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c76320	c6::deals::WorkingDeal::WorkingDeal()	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c76330	c6::deals::WorkingDeal::~WorkingDeal	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c763d0	c6::deals::PlayerWorkingDeals::PlayerWorkingDeals()	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c763e0	c6::deals::PlayerWorkingDeals::~PlayerWorkingDeals	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c76400	c6::deals::PlayerWorkingDeals::PlayerWorkingDeals(move)	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c76940	c6::deals::WorkingDeal::operator=	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c76ab0	c6::deals::WorkingDeal::WorkingDeal(move)	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c76b50	c6::deals::PlayerWorkingDeals::operator=	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c776c0	c6::deals::PlayerDeals::PlayerDeals(move)	tests/deals.cpp TestDealRegistration	implemented	-
+0x2c77bd0	c6::deals::PlayerDeals::operator=	tests/deals.cpp TestDealRegistration	implemented	-
+0x2ca9930	c6::deals::Instance::EditItems	tests/deals.cpp TestProposalEditing	implemented	-

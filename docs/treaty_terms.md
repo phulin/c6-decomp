@@ -30,6 +30,31 @@ favor deduction. Add a gold term for a negotiated payment. Existing
 `at_war` and `started_war` callbacks override the relation table if supplied.
 Refresh any copied movement views after relation changes.
 
+## Listing agreements
+
+For `Agreements::CreatePossible` at `0x2c6c0f0`, bind `Treaties::actions`
+to the live `WarContext` with action indices, durations and the legality
+callback from `DiplomaticActions::Bind`. Supply `agreement_actions` with
+the rows flagged as agreements and `wars` with war hashes, both in
+definition order. Populate player diplomacy rosters and attach the session
+manager to resolve the human flag. Each candidate uses the action
+duration adjusted by game speed with key `0xafc894aa`.
+
+The zero subtype query skips active agreements and checks action legality.
+It omits the generic alliance. Research and war categories require at least
+one eligible technology or target. The resulting category has no selected
+value. A specific subtype query bypasses the active and action checks.
+Research and alliance queries test collection indices and return unsigned
+hashes. For joint or third-party war the query visits living major targets
+in roster order, skips both participants and tries each war type. The
+output includes both the target and `WarType`. Other explicit subtypes
+produce no value list. A listed term can fail proposal validation.
+
+[Candidate and event tests](../tests/treaty_terms.cpp) cover action
+legality, enacting a listed term, active suppression and early boosts.
+[Function records](functions/deal_candidates.tsv) include the partial
+agreement table writer, which preserves the parameter map.
+
 ## Proposal rules
 
 * The class hash is `0x8bbf84cc`. The action occupies the base subtype.
@@ -103,6 +128,16 @@ even for directed access.
   sets met state. When both players live, expulsion precedes visibility
   blockers. XP2 calls the second-to-first blocker twice, then the
   first-to-second blocker once, for both addition and removal.
+
+## Player events
+
+Dispatch `ResearchStep::early_research_agreement` through the researching
+player's `CheckForEarlyResearchAgreementTrigger` with the live relations
+manager. This visits living majors in order and grants a source 5 boost
+to each matching partner who has yet to receive it. The host connects
+the event. Trade route start and end refresh visibility on the destination
+for the origin player only. Offered-deal turn stamps use 64 player slots.
+Out-of-range reads return zero and out-of-range writes have no effect.
 
 ## Evidence
 

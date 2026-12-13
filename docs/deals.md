@@ -40,6 +40,67 @@ discards the other party's corresponding incoming proposal and evaluates
 diplomacy effects before enactment. The manager rechecks both directions of
 visibility, reports enactment and then removes expired deals.
 
+## Listing and selecting terms
+
+The [candidate records](functions/deal_candidates.tsv) cover registration,
+both query overloads, the seven creators, editing and related player events.
+The manager starts initialized. Calling `Initialize` again clears the owned
+and working deals, restores the creators and registers `Value` and `WarType`.
+Bind `Context::sessions` to clear pending deal pairs on reset. For a new
+session, `CreateDiplomacySession` submits a deal statement, reports failure
+through event `0x34ef1bb7` if supplied and returns 9 in either case.
+
+`GetPossibleDealItems` appends detached terms with no item IDs to the
+caller's `Items`. Zero and unknown types append nothing. Use
+`Instance::any_type` to visit every class. The overload without a subtype
+passes zero. The caller selects a term, supplies any further required
+parameters, transfers ownership with `offer->AddItem(options[i])` and calls
+`offer->Validate()` to reconcile associated terms before submission.
+
+* Cash and favor include the sender's whole balance even at zero. Set
+  `Context::gold_duration` for the additional 30-turn term when net income
+  after maintenance floors to a positive amount.
+* `Context::resource_duration` enables the entire resource list. Each
+  tradable resource uses positive stock after reservations and any sender
+  cap, before proposal deductions or receiver capacity checks. Accumulating
+  resources have duration zero and the others have duration 30.
+* Captives follow capture order and must belong to the recipient. Great
+  Works follow city, building and occupied slot order. Recipient capacity
+  is checked during validation.
+* Cities follow the sender's roster, skipping delayed deaths, transfers
+  in progress and empty district rosters. Supply `CityTrade::delayed_death`
+  and live district combat state. The center can also use damage in the
+  transfer world. Other districts need positive maximum garrison health
+  for damage to count. Occupied or damaged cities require the recipient
+  to be the previous owner. A locked peace term bypasses the damage test.
+  A capital must be occupied and returning to its previous owner. Transfers
+  (subtype 2) precede cessions (subtype 1) for the recipient's occupied
+  cities formerly held by the sender.
+* [Agreements](treaty_terms.md#listing-agreements) use separate category and
+  value queries.
+
+Use a fresh `PossibleTable` per term. The six partial table functions return
+gameplay fields, omitting Lua and localized names. The field `max_amount`
+reads the stored amount through virtual slot `0x38`. Validation uses a null
+proposal and captures its reason locally. A supplied `desirability` callback
+runs afterward when the viewer is specified.
+
+## Editing and validating proposals
+
+Value searches compare the exact type and 32-bit value, accept zero as
+a subtype wildcard and allow reversed bidirectional terms. Clearing by
+value also accepts the type wildcard. Removal by index follows associated
+terms. Bulk addition consumes the input list.
+
+`Instance::Validate` at `0x2c69320` asks each linked term to validate its
+associations, discards the boolean result and removes invalid terms. With
+no existing links, it asks the term to generate associated items. If any
+are generated it adds them, protects those pointers during one removal
+pass and restarts. Removal snapshots IDs, validates against a null proposal
+before checking exclusions and removes connected items recursively. Any
+removal restarts the scan. An isolated invalid item can survive to the
+final `IsValid` check. Enactment calls that status check directly.
+
 ## Copying and comparing proposals
 
 [Deal messages](deal_messages.md) copy and serialize proposals. Use
@@ -190,9 +251,18 @@ ELF relocations for the gold and resource vtables at `0x3aea510` and
 of 10 comes from `GlobalParameters` in the local
 `c6-re/artifacts/linux-granary-growth/native-1/rules/gameplay.sqlite`.
 
-The registered hashes and creators come from `0x2c73b80`. Factory lookup
-uses the initialized set. Negotiation choices, item suggestion generation
-and noninteger variant payloads remain outside this component. The peace exemption uses
+Registration at `0x2c73b80` inserts favor, gold, resources, cities,
+agreements, captives and works. The wildcard query traverses the unsigned
+hash table. The order in `TestAllCandidates` is inferred from XP2 insertion
+at `0x2bb1cb0`, rehash at `0x2bb1e90` and the Linux host's prime rehash
+policy (2, 5 and 11 buckets). The local inventory links the query at
+`0x2c75370` to creator dispatch at `0x2c74640`. The order has no live
+verification. Wildcard tests check the gameplay RNG call count.
+
+Negotiation choices and noninteger variant payloads remain external.
+The internal fixed-offer test at `0x2c75a60`, compiler-generated deleting
+destructor wrappers, presentation functions and logging are excluded.
+The peace exemption uses
 the proposal lookup unless overridden. Treaty bindings supply war relations.
 Without war queries or bindings, the default is peace. Valuations, diplomacy
 blackboard changes, visibility and event subscribers are external. Callbacks must preserve

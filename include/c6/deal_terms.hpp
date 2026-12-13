@@ -10,6 +10,11 @@ namespace c6::relics { struct Buildings; }
 namespace c6::deals {
 
 struct Favor final : Item {
+    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+    [[nodiscard]] bool HasPossibleValues() const override;
+    [[nodiscard]] bool HasPossibleDurations() const override;
+    [[nodiscard]] bool HasPossibleAmounts() const override;
+    [[nodiscard]] static Id TranslateValueType(Id subtype, Id value);
     [[nodiscard]] Int GetAmount() const override;
     void SetAmount(Int value) override;
     [[nodiscard]] Id GetValueCategory() const override;
@@ -34,6 +39,11 @@ struct Favor final : Item {
 void RemoveOffMapSpy(PlayerEspionage&, const OffMapSpy&);
 
 struct Captive final : Item {
+    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+    [[nodiscard]] bool HasPossibleValues() const override;
+    [[nodiscard]] bool HasPossibleDurations() const override;
+    [[nodiscard]] bool HasPossibleAmounts() const override;
+    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
     [[nodiscard]] Id GetValueCategory() const override;
     [[nodiscard]] static Id TranslateValueType(Id, Id value);
     void SetValueType(const Parameter& value) override;
@@ -60,6 +70,11 @@ struct Captive final : Item {
 bool ReceiveGreatWork(relics::Player&, Int work);
 
 struct GreatWork final : Item {
+    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+    [[nodiscard]] bool HasPossibleValues() const override;
+    [[nodiscard]] bool HasPossibleDurations() const override;
+    [[nodiscard]] bool HasPossibleAmounts() const override;
+    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
     [[nodiscard]] Id GetValueCategory() const override;
     [[nodiscard]] static Id TranslateValueType(Id, Id value);
     void SetValueType(const Parameter& value) override;
@@ -85,6 +100,7 @@ struct GreatWork final : Item {
 struct CityTrade {
     using Record = found_city::Record;
     city_transfer::World& world;
+    std::function<bool(const Record&)> delayed_death{};
     std::function<void(Int from, Record&)> ceded{}, transferred{};
     std::function<Int(const Record&, Int major)> penalty{};
     std::function<void(Record&, Int major, Int amount)> set_penalty{};
@@ -94,6 +110,11 @@ struct CityTrade {
 };
 
 struct Cities final : Item {
+    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+    [[nodiscard]] bool HasPossibleValues() const override;
+    [[nodiscard]] bool HasPossibleDurations() const override;
+    [[nodiscard]] bool HasPossibleAmounts() const override;
+    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
     [[nodiscard]] Id GetValueCategory() const override;
     [[nodiscard]] static Id TranslateValueType(Id, Id value);
     void SetValueType(const Parameter& value) override;

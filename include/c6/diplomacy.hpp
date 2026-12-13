@@ -544,6 +544,12 @@ struct PlayerDiplomacy {
     [[nodiscard]] Int GetAllianceTurnsUntilEnd(Int other, const DiplomaticRelations& game, Int turn) const;
     void SetHasDefensivePact(Int other, bool value, DiplomaticRelations& game, Int turn);
     [[nodiscard]] Int GetResearchAgreementTech(Int other, const DiplomaticRelations& game) const;
+    void CheckForEarlyResearchAgreementTrigger(Int tech, const DiplomaticRelations&) const;
+    std::array<Int, 64> last_deal_turn{};
+    [[nodiscard]] Int GetLastTurnOfferedDeal(Int other) const;
+    void SetLastTurnOfferedDeal(Int other, Int turn);
+    void StartTradeRouteFrom(WorkerCityID origin, WorkerCityID destination, const contact::Manager&);
+    void EndTradeRouteFrom(Int origin, Int destination, const contact::Manager&);
     void SetResearchAgreementTech(Int other, Int tech, DiplomaticRelations& game, Int turn);
     void SetFightingJointWar(Int target, Int partner, DiplomaticRelations& game, Int turn);
     [[nodiscard]] Int NumMajorCivWars(const DiplomaticRelations& game) const;

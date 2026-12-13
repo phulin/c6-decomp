@@ -1,6 +1,8 @@
 #include "c6/treaty_terms.hpp"
 
 #include "c6/city_transfer.hpp"
+#include "c6/diplomacy_actions.hpp"
+#include "c6/contact.hpp"
 #include "c6/deal_terms.hpp"
 #include "c6/deal_messages.hpp"
 #include "construction_fixture.hpp"
@@ -45,6 +47,152 @@ struct Game {
         }
     }
 };
+
+void Candidates() {
+    using namespace c6::research;
+    GameTechs graph;
+    graph.nodes = {{0}, {1}};
+    graph.definitions = {{20}, {100}};
+    graph.boosts = {{0, 50}, {1, 40}};
+    PlayerTechs left{graph}, right{graph};
+    Game g;
+    auto& c = g.context;
+    auto& r = g.relations;
+    r.technologies = &graph;
+    r.sources[0].techs = &left;
+    r.sources[1].techs = &right;
+    r.speed.cost_percent = 150;
+    left.acquired[0] = true;
+    c6::diplomacy::Manager sessions;
+    c6::diplomacy::WarContext actions{c};
+    c6::diplomacy::ProposalEffects proposals{actions};
+    c6::diplomacy::DiplomaticActions legality{sessions, proposals};
+    legality.state = [](Int, Int) { return 0; };
+    for (Int actor : g.alive) {
+        sessions.players[actor] = {};
+        actions.players[actor].banned.resize(10);
+        c.players.at(actor).team = actor;
+    }
+    const Id kinds[]{A::alliance, A::open_borders, A::defensive_pact, A::research,
+                     A::joint_war, A::third_party_war};
+    for (Int index = 0; index < 6; ++index) {
+        auto& row = actions.rules[kinds[index]];
+        row.index = index;
+        row.duration = 20;
+        if (index != 2) legality.valid_actions[0].push_back({index});
+    }
+    legality.Bind();
+    g.rules.actions = &actions;
+    g.rules.agreement_actions = kinds;
+    const Id wars[]{15, 12, 18};
+    g.rules.wars = wars;
+    g.rules.war_type_allowed = [](Int, bool, Id war, Int, Int) { return war != 12; };
+    g.rules.can_declare = [](Int, Int, Id, bool, bool, Int) { return true; };
+    r.SetHasMet(0, 2, 1);
+    r.SetHasMet(1, 2, 1);
+    r.SetHasMet(0, 3, 1);
+    r.SetHasMet(1, 3, 1);
+    g.rules.SetAtWar(c, 1, 3, 10);
+
+    Items out;
+    A::CreatePossible(g.manager, nullptr, 0, 1, 0, out);
+    Check(out.size() == 4 && out[0]->subtype == A::open_borders && out[0]->duration == 30 &&
+          out[1]->subtype == A::research && out[1]->parameters.empty() &&
+          out[2]->subtype == A::joint_war && out[3]->subtype == A::third_party_war,
+          "live action validation, ordered placeholders and speed");
+    PossibleTable row;
+    out[1]->SetPossibleTableItems(row);
+    Check(!row.valid && row.validation_result == 2 && row.for_type == UINT32_MAX,
+          "research category needs a specific technology");
+    auto* offer = g.manager.GetWorkingDeal(Direction::outgoing, 0, 1);
+    offer->AddItem(out[0]);
+    Check(g.manager.EnactWorkingDeal(0, 1) == 1, "use generated term in live proposal");
+    out.clear();
+    g.manager.GetPossibleDealItems(nullptr, 0, 1, A::type, out);
+    Check(out.size() == 3 && out[0]->subtype == A::research, "active agreement suppresses category");
+    out.clear();
+    g.manager.GetPossibleDealItems(nullptr, 0, 1, A::type, A::open_borders, out);
+    Check(out.empty(), "ordinary action generates no value list");
+    g.manager.GetPossibleDealItems(nullptr, 0, 1, A::type, A::research, out);
+    Check(out.size() == 1 && out[0]->GetValueType() == Parameter{tech_hash, 3} &&
+          out[0]->IsValid(nullptr) == 1 && A::TranslateValueType(c, A::research, tech_hash) == 1 &&
+          g.manager.GetItemValueType(A::type, A::alliance, alliance_hash) == alliance_hash,
+          "technology trial by index, result by unsigned hash");
+    out.clear();
+    r.SetIsAllied(0, 2, 1, 4);
+    A::CreatePossible(g.manager, nullptr, 0, 1, A::alliance, out);
+    Check(out.size() == 1 && out.front()->GetValueType() == Parameter{alliance_hash, 3} &&
+          !out.front()->IsValid(nullptr), "alliance type filter precedes item friendship check");
+    r.SetIsAllied(0, 2, -1, 5);
+    out.clear();
+    A::CreatePossible(g.manager, nullptr, 0, 1, A::joint_war, out);
+    Check(out.size() == 2 && out[0]->parameters.at(A::war_type_key).bits == 15 &&
+          out[1]->parameters.at(A::war_type_key).bits == 18 && out[1]->GetValueType().bits == 2,
+          "joint target, then war definition order");
+    out.clear();
+    A::CreatePossible(g.manager, nullptr, 0, 1, A::third_party_war, out);
+    Check(out.size() == 2 && out.front()->GetValueType().bits == 3, "third-party target at war");
+    out[0]->SetPossibleTableItems(row);
+    Check(row.valid && row.parameters.at(A::war_type_key) == Parameter{15, 3} &&
+          row.for_type == 3 && row.duration == 30, "war table includes parameter map");
+    c.players.at(0).alive = false;
+    A::CreatePossible(g.manager, nullptr, 0, 1, A::research, out);
+    Check(out.size() == 2, "dead sender does not append");
+}
+
+void PlayerEvents() {
+    using namespace c6::research;
+    GameTechs graph;
+    graph.nodes = {{0}};
+    graph.definitions = {{100}};
+    graph.boosts = {{0, 50}};
+    PlayerTechs left{graph}, right{graph}, third{graph};
+    Game g;
+    auto& r = g.relations;
+    auto& player = g.players[0];
+    player.SetLastTurnOfferedDeal(-1, 77);
+    player.SetLastTurnOfferedDeal(64, 7);
+    player.SetLastTurnOfferedDeal(63, -8);
+    Check(player.GetLastTurnOfferedDeal(64) == 0 && player.GetLastTurnOfferedDeal(-1) == 0 &&
+          player.GetLastTurnOfferedDeal(63) == -8, "offered turn range and signed stamp");
+    r.technologies = &graph;
+    r.sources[0].techs = &left;
+    r.sources[1].techs = &right;
+    r.sources[2].techs = &third;
+    std::vector<Int> triggered;
+    for (Int i : {1, 2}) {
+        r.SetResearchAgreementTech(0, i, 0, 4);
+        r.sources[i].research_effects.boost = [&, i](BoostReport event, Int, Int, Int source) {
+            if (event == BoostReport::triggered) {
+                Check(source == 5, "agreement source");
+                triggered.push_back(i);
+            }
+        };
+    }
+    r.sources[0].research_effects.dispatch = [&](ResearchStep step, Int tech) {
+        if (step == ResearchStep::early_research_agreement)
+            player.CheckForEarlyResearchAgreementTrigger(tech, r);
+    };
+    left.TriggerBoost(graph, 0, 1, r.sources[0].research_effects);
+    player.CheckForEarlyResearchAgreementTrigger(0, r);
+    Check(triggered == std::vector<Int>{2, 1} && right.boost_triggered[0] && third.boost_triggered[0],
+          "research callback triggers only unboosted partners in alive-major order");
+
+    c6::test::ConstructionFixture f;
+    c6::diplomacy::Manager sessions;
+    c6::contact::Manager contacts{f.game, r, sessions, 3};
+    f.config.slots[1].level = c6::initialization::major;
+    player.SetVisibilityOn(1, 2, r);
+    player.StartTradeRouteFrom({2, 4}, {1, 6}, contacts);
+    Check(player.GetVisibilityOn(1) == 2, "skip other origin");
+    player.StartTradeRouteFrom({0, 4}, {1, 6}, contacts);
+    Check(!player.GetVisibilityOn(1), "start refreshes destination visibility");
+    player.SetVisibilityOn(1, 3, r);
+    player.EndTradeRouteFrom(2, 1, contacts);
+    Check(player.GetVisibilityOn(1) == 3, "skip another player's ending route");
+    player.EndTradeRouteFrom(0, 1, contacts);
+    Check(!player.GetVisibilityOn(1), "end refreshes destination visibility");
+}
 
 void Proposal() {
     Game g;
@@ -472,6 +620,8 @@ void Peace() {
 
 int main() {
     try {
+        Candidates();
+        PlayerEvents();
         Proposal();
         Wire();
         Borders();

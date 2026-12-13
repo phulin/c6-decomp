@@ -11,10 +11,12 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-namespace c6 { struct PlayerEspionage; }
+namespace c6 { struct PlayerEspionage; struct WorkerCityID; }
+namespace c6::diplomacy { struct Manager; }
 namespace c6::congress { struct Player; }
 namespace c6::elimination { struct Captivity; }
 namespace c6::relics { struct Player; }
@@ -52,6 +54,8 @@ struct Treaties;
 struct CityTrade;
 struct Item;
 struct Instance;
+class Manager;
+using Items = std::vector<std::unique_ptr<Item>>;
 enum class Reason {
     players, gold, gold_per_turn, resources, favor, captive, city, duplicate_city, great_work, slots
 };
@@ -86,6 +90,13 @@ struct Context {
     // Supply loaded resource rows for the proposal stream.
     const plot_yield::Definitions* definitions = nullptr;
 
+    // IsAllowDurationTrade. A missing definition is equivalent to false.
+    bool gold_duration = false, resource_duration = false;
+    diplomacy::Manager* sessions = nullptr;
+    bool registered = true; // Standalone proposal streams use the initialized factories.
+    std::function<void(Id event, Int from, Int to, Int action)> report_session{};
+    std::function<Int(Int viewer, const Item&)> desirability{};
+
     [[nodiscard]] bool Valid(Int player) const;
     [[nodiscard]] bool Alive(Int player) const;
     [[nodiscard]] bool Accumulates(Int resource) const;
@@ -97,7 +108,33 @@ struct Parameter {
     bool operator==(const Parameter&) const = default;
 };
 
+using Parameters = std::map<Id, Parameter>;
+
+// Gameplay fields of the candidate table. Presentation strings and Lua are external.
+struct PossibleTable {
+    Id type = 0, subtype = 0;
+    Int duration = 0, max_amount = 0;
+    bool valid = false;
+    Int validation_result = 0;
+    std::optional<Reason> reason{};
+    std::optional<Int> desirability{};
+    std::optional<Id> for_type{};
+    std::optional<Int> description_id{};
+    Parameters parameters{};
+};
+
 struct Item {
+    [[nodiscard]] bool IsChild() const;
+    void SetParent(const Item*);
+    [[nodiscard]] Item* EditParent();
+    void SetPlayers(Int sender, Int recipient);
+    [[nodiscard]] const Parameters& GetParameters() const;
+    [[nodiscard]] Parameters& EditParameters();
+    [[nodiscard]] virtual bool HasPossibleValues() const { return false; }
+    [[nodiscard]] virtual bool HasPossibleDurations() const { return false; }
+    [[nodiscard]] virtual bool HasPossibleAmounts() const { return false; }
+    virtual void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const;
+
     [[nodiscard]] Id GetID() const;
     void SetID(Id value);
     [[nodiscard]] Id GetParentID() const;
@@ -135,7 +172,7 @@ struct Item {
     Id stored_type = 0, subtype = 0;
     Int enacted_turn = -1;
     bool from_renewed = false, to_renewed = false, locked = false, unacceptable = false;
-    std::map<Id, Parameter> parameters{};
+    Parameters parameters{};
     static constexpr Id value_key = 0x234988cf;
     Int from, to, duration, amount;
 
@@ -169,6 +206,11 @@ struct Item {
 };
 
 struct Gold final : Item {
+    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+    [[nodiscard]] bool HasPossibleValues() const override;
+    [[nodiscard]] bool HasPossibleDurations() const override;
+    [[nodiscard]] bool HasPossibleAmounts() const override;
+    [[nodiscard]] static Id TranslateValueType(Id subtype, Id value);
     [[nodiscard]] Int GetAmount() const override;
     void SetAmount(Int value) override;
     [[nodiscard]] Id GetValueCategory() const override;
@@ -198,6 +240,13 @@ private:
 };
 
 struct Resources final : Item {
+    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+    [[nodiscard]] bool HasPossibleValues() const override;
+    [[nodiscard]] bool HasPossibleDurations() const override;
+    [[nodiscard]] bool HasPossibleAmounts() const override;
+    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
+    [[nodiscard]] Int GetResource() const;
+    void SetResource(Int index);
     [[nodiscard]] Int GetAmount() const override;
     void SetAmount(Int value) override;
     [[nodiscard]] Id GetValueCategory() const override;
@@ -230,6 +279,26 @@ struct Resources final : Item {
 };
 
 struct Instance {
+    ~Instance();
+    [[nodiscard]] Items& EditItems();
+    [[nodiscard]] Int GetItemIDs(std::vector<Id>& out) const;
+    [[nodiscard]] Item* EditItemByID(Id id);
+    [[nodiscard]] Item* EditItemParent(Item* item);
+    [[nodiscard]] const Item* GetItemParent(const Item* item) const;
+    [[nodiscard]] Item* EditItemByType(Int from, Int to, Id type, Id subtype);
+    [[nodiscard]] Item* EditItemByValue(Int from, Int to, Id type, Id subtype, Id value);
+    [[nodiscard]] const Item* FindItemByValue(Int from, Int to, Id type, Id subtype, Id value) const;
+    [[nodiscard]] const Item* FindEnactedItemByValue(Int from, Int to, Id type, Id subtype, Id value) const;
+    void ClearItemsByValue(Int from, Int to, Id type, Id subtype, Id value);
+    void AddItems(Items& terms);
+    bool RemoveMutuallyExclusiveItems(const Item& keep);
+    bool RemoveItemIndex(Id index);
+    bool RemoveInvalidItems(std::span<Item* const> exclude = {});
+    Int Validate();
+    void SetUnacceptableItem(Int index);
+    void SetUnacceptableItemByID(Id id);
+    [[nodiscard]] bool HasUnacceptableItems() const;
+
     [[nodiscard]] Id GetID() const;
     void SetID(Id value);
     [[nodiscard]] Int GetPlayer1() const;
@@ -294,14 +363,55 @@ struct Instance {
 
 enum class Direction { outgoing, incoming };
 
+struct ItemCreator {
+    using Create = std::unique_ptr<Item> (*)(Context&);
+    using Generate = void (*)(const Manager&, const Instance*, Int, Int, Id, Items&);
+    using Translate = Id (*)(const Context&, Id, Id);
+    Create create;
+    Generate generate;
+    Translate translate;
+    ItemCreator(Create, Generate, Translate);
+};
+
+struct PlayerDeals {
+    Int player = -1;
+    std::vector<Instance*> active{};
+    PlayerDeals();
+    ~PlayerDeals();
+    PlayerDeals(PlayerDeals&&) noexcept;
+    PlayerDeals& operator=(PlayerDeals&&) noexcept;
+};
+
 struct WorkingDeal {
+    WorkingDeal();
+    ~WorkingDeal();
+    WorkingDeal(WorkingDeal&&) noexcept;
+    WorkingDeal& operator=(WorkingDeal&&) noexcept;
     Int other;
     std::unique_ptr<Instance> outgoing{}, incoming{};
 };
 
+struct PlayerWorkingDeals {
+    Int player = -1;
+    std::vector<WorkingDeal> proposals{};
+    PlayerWorkingDeals();
+    ~PlayerWorkingDeals();
+    PlayerWorkingDeals(PlayerWorkingDeals&&) noexcept;
+    PlayerWorkingDeals& operator=(PlayerWorkingDeals&&) noexcept;
+};
+
 class Manager {
 public:
-    explicit Manager(Context& context) : context_(context) {}
+    explicit Manager(Context& context) : context_(context) { Initialize(); }
+    void Initialize();
+    void Uninitialize();
+    using ParameterManager = std::map<Id, std::string_view>;
+    [[nodiscard]] const ParameterManager& GetParameterManager() const;
+    [[nodiscard]] Id GetItemValueType(Id type, Id subtype, Id value) const;
+    void CreatePossibleDealItems(const Instance*, Int from, Int to, Id type, Id subtype, Items&) const;
+    void GetPossibleDealItems(const Instance*, Int from, Int to, Id type, Id subtype, Items&) const;
+    void GetPossibleDealItems(const Instance*, Int from, Int to, Id type, Items&) const;
+    Int CreateDiplomacySession(Int action, const Instance&, Int from, Int to, diplomacy::Manager&) const;
     Id next_id = 1000;
 
     [[nodiscard]] Context& GetContext() const { return context_; }
@@ -337,8 +447,10 @@ public:
 private:
     Context& context_;
     std::vector<std::unique_ptr<Instance>> deals_;
-    std::vector<std::pair<Int, std::vector<Instance*>>> players_;
-    std::vector<std::pair<Int, std::vector<WorkingDeal>>> working_;
+    std::vector<PlayerDeals> players_;
+    std::vector<PlayerWorkingDeals> working_;
+    ParameterManager parameters_;
+    std::vector<Id> candidate_order_;
 };
 
 }  // namespace c6::deals

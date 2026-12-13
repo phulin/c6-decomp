@@ -1,4 +1,5 @@
 #include "c6/diplomacy.hpp"
+#include "c6/contact.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/deal_messages.hpp"
 #include "c6/war_declaration.hpp"
@@ -752,6 +753,38 @@ Int Manager::ProcessDeal(Int action, Int from, Int to, const deals::Instance& pr
         if (action == 1) deals.EnactWorkingDeal(from, to);
     }
     return 8;
+}
+
+// Linux XP2 RVA 0x2aac1a0
+Int PlayerDiplomacy::GetLastTurnOfferedDeal(Int other) const {
+    return Id(other) < last_deal_turn.size() ? last_deal_turn[other] : 0;
+}
+
+// Linux XP2 RVA 0x2aac1c0
+void PlayerDiplomacy::SetLastTurnOfferedDeal(Int other, Int turn) {
+    if (Id(other) < last_deal_turn.size()) last_deal_turn[other] = turn;
+}
+
+// Linux XP2 RVA 0x2aabdc0
+void PlayerDiplomacy::CheckForEarlyResearchAgreementTrigger(Int tech, const DiplomaticRelations& game) const {
+    for (Int other : alive_majors) {
+        if (GetResearchAgreementTech(other, game) != tech) continue;
+        const auto& source = game.sources.at(other);
+        if (!game.technologies || !source.techs) throw std::logic_error("missing agreement research");
+        if (!source.techs->HasBoostBeenTriggered(*game.technologies, tech))
+            source.techs->TriggerBoost(*game.technologies, tech, 5, source.research_effects);
+    }
+}
+
+// Linux XP2 RVA 0x2aa1af0
+void PlayerDiplomacy::StartTradeRouteFrom(WorkerCityID origin, WorkerCityID destination,
+                                          const contact::Manager& contacts) {
+    if (origin.owner == player) RecheckVisibilityOn(destination.owner, contacts);
+}
+
+// Linux XP2 RVA 0x2aa1b40
+void PlayerDiplomacy::EndTradeRouteFrom(Int origin, Int destination, const contact::Manager& contacts) {
+    if (origin == player) RecheckVisibilityOn(destination, contacts);
 }
 
 // Linux XP2 RVA 0x2aa7290

@@ -26,6 +26,10 @@ struct Treaties {
 
     city_transfer::World* transfers = nullptr; // When bound, replaces reset_occupied.
 
+    // Ordered IsAgreement rows, their duration/legality bindings, and ordered war hashes.
+    std::span<const Id> agreement_actions{}, wars{};
+    const diplomacy::WarContext* actions = nullptr;
+
     [[nodiscard]] Int TechIndex(Id value) const;
     [[nodiscard]] Id TechHash(Id value) const;
     [[nodiscard]] Int AllianceIndex(Id value) const;
@@ -42,6 +46,12 @@ struct Treaties {
 [[nodiscard]] bool IsActionTypeAlliance(Id action);
 
 struct Agreements final : Item {
+    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+    [[nodiscard]] bool HasPossibleValues() const override;
+    [[nodiscard]] bool HasPossibleDurations() const override;
+    [[nodiscard]] bool HasPossibleAmounts() const override;
+    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
+    [[nodiscard]] static Id TranslateValueType(const Context&, Id subtype, Id value);
     [[nodiscard]] Id GetValueCategory() const override;
 
     static constexpr Id type = 0x8bbf84cc;

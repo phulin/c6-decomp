@@ -1,4 +1,5 @@
 #include "c6/deal_terms.hpp"
+#include "c6/treaty_terms.hpp"
 
 #include "c6/city_transfer.hpp"
 #include "c6/congress.hpp"
@@ -497,6 +498,131 @@ void Cities::Read(std::istream& in) {
     Item::Read(in);
     Int version;
     wire::Read(in, version);
+}
+
+// Linux XP2 RVA 0x2c701c0
+void Favor::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+    auto& c = manager.GetContext();
+    if (!c.Alive(from) || !c.Alive(to)) return;
+    auto term = Create(c);
+    term->SetPlayers(from, to);
+    term->amount = Require(c.players.at(from).congress).favor;
+    out.push_back(std::move(term));
+}
+
+// Linux XP2 RVA 0x2c6e100
+void Captive::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+    auto& c = manager.GetContext();
+    if (!c.Alive(from) || !c.Alive(to)) return;
+    for (const auto& spy : Require(c.players.at(from).captivity).spies) {
+        if (spy.owner != to) continue;
+        auto term = Create(c);
+        term->SetPlayers(from, to);
+        term->SetCapturedSpyIndex(spy.name);
+        out.push_back(std::move(term));
+    }
+}
+
+// Partial. Preserve gameplay fields, omitting Lua and localized text.
+// Linux XP2 RVA 0x2c6e250
+void Captive::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
+    Item::SetPossibleTableItems(row, viewer);
+    row.for_type = Id(GetCapturedSpyIndex());
+}
+
+// Linux XP2 RVA 0x2c717f0
+void GreatWork::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+    auto& c = manager.GetContext();
+    if (!c.Alive(from) || !c.Alive(to)) return;
+    for (const auto& city : Require(c.players.at(from).culture).cities) {
+        for (const auto& building : city.works) {
+            for (const auto& slot : building.slots) {
+                if (slot.work == -1) continue;
+                auto term = Create(c);
+                term->SetPlayers(from, to);
+                term->SetGreatWorkIndex(slot.work);
+                out.push_back(std::move(term));
+            }
+        }
+    }
+}
+
+// Partial. Preserve gameplay fields, omitting Lua and localized text.
+// Linux XP2 RVA 0x2c71a30
+void GreatWork::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
+    Item::SetPossibleTableItems(row, viewer);
+    row.for_type = Id(GetGreatWorkIndex());
+    const auto& culture = Require(context.players.at(from).culture).culture;
+    row.description_id = culture.works.at(*row.for_type).type;
+}
+
+namespace {
+bool Damaged(const DistrictWork& district, bool center) {
+    if (const auto* combat = district.combat) {
+        return (center || combat->garrison_max > 0) &&
+               (combat->GetDamage(TurnDistrict::garrison) > 0 || combat->GetDamage(TurnDistrict::outer) > 0);
+    }
+    const auto* defenses = district.defenses;
+    return defenses && (center || defenses->GetMaxDamage(Defense::garrison, 0) > 0) &&
+           (defenses->GetDamage(Defense::garrison) > 0 || defenses->GetDamage(Defense::outer) > 0);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2c6ed70
+void Cities::CreatePossible(const Manager& manager, const Instance* proposal, Int from, Int to, Id, Items& out) {
+    auto& c = manager.GetContext();
+    if (!c.Alive(from) || !c.Alive(to)) return;
+    auto& trade = Require(c.city_trade);
+    auto& world = trade.world;
+    const auto* peace = proposal ? proposal->FindItemByType(from, to, Agreements::type, Agreements::peace)
+                                 : nullptr;
+    const bool locked_peace = peace && peace->IsLocked();
+    const auto append = [&](const found_city::Record& city, Id subtype) {
+        auto term = Create(c);
+        term->SetPlayers(from, to);
+        term->SetCityID(city.GetID());
+        term->SetSubType(subtype);
+        out.push_back(std::move(term));
+    };
+    const auto& roster = world.cities.grants.game.players;
+    for (Id key : roster.at(from).city_order) {
+        const auto& city = world.cities.players.at(from).cities.at(key);
+        if (trade.delayed_death && trade.delayed_death(city)) continue;
+        const auto& states = world.states.at(from);
+        const auto existing = states.find(key);
+        const city_transfer::State empty;
+        const auto& state = existing == states.end() ? empty : existing->second;
+        if (state.IsTransferring()) continue;
+        const auto* districts = city.GetDistricts().production;
+        if (!districts || !districts->GetNumDistricts(false, false, false, false, false)) continue;
+        const auto* center = city.GetDistrict();
+        bool damaged = center && (center->combat || center->defenses)
+            ? Damaged(*center, true) : state.garrison_damage > 0 || state.outer_damage > 0;
+        if (!damaged) {
+            for (const auto* district : districts->districts) {
+                if (!district || district == center || district->GetType() == districts->center) continue;
+                damaged |= Damaged(*district, false);
+            }
+        }
+        const bool occupied = world.IsOccupied(city, true);
+        const bool previous = city_transfer::GetOwnerBeforeOccupation(city) == to;
+        if (city.IsCapital() && !(occupied && previous)) continue;
+        if (((damaged && !locked_peace) || occupied) && !previous) continue;
+        append(city, 2);
+    }
+    for (Id key : roster.at(to).city_order) {
+        const auto& city = world.cities.players.at(to).cities.at(key);
+        if (world.IsOccupied(city, true) && city_transfer::GetOwnerBeforeOccupation(city) == from)
+            append(city, cede);
+    }
+}
+
+// Partial. Preserve gameplay fields, omitting Lua and localized text.
+// Linux XP2 RVA 0x2c6f270
+void Cities::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
+    if (!context.Valid(from) || !context.Valid(to) || !GetCity()) return;
+    Item::SetPossibleTableItems(row, viewer);
+    row.for_type = GetCityID();
 }
 
 } // namespace c6::deals

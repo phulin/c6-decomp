@@ -5,6 +5,7 @@
 #include "c6/message_stream.hpp"
 #include "c6/pillage.hpp"
 #include "c6/visibility.hpp"
+#include "c6/war_declaration.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -548,5 +549,91 @@ void Agreements::DoTurn(Id) {
 
 // Linux XP2 RVA 0x2c6b0c0
 Agreements::~Agreements() { Revoke(); }
+
+// Linux XP2 RVA 0x2c6c0f0
+void Agreements::CreatePossible(const Manager& manager, const Instance*, Int from, Int to,
+                                 Id subtype, Items& out) {
+    auto& c = manager.GetContext();
+    if (!c.Alive(from) || !c.Alive(to)) return;
+    if (subtype && subtype != research && subtype != alliance &&
+        subtype != joint_war && subtype != third_party_war) return;
+    if (!c.treaties || !c.treaties->actions) throw std::logic_error("missing agreement actions");
+    auto& treaties = *c.treaties;
+    const auto& actions = *treaties.actions;
+    auto& actor = treaties.relations.player(from);
+    const auto candidate = [&](Id kind) {
+        auto item = Create(c);
+        item->SetPlayers(from, to);
+        item->duration = treaties.relations.speed.AdjustForGameSpeed(actions.rules.at(kind).duration,
+                                                                    0xafc894aa);
+        item->SetAgreementType(kind);
+        return item;
+    };
+    const auto eligible = [&](Agreements& trial, Id value) {
+        trial.SetValueType({value, 3});
+        return treaties.IsDealItemValid(from, trial);
+    };
+
+    if (!subtype) {
+        for (Id kind : treaties.agreement_actions) {
+            if (manager.FindDealItemByType(from, to, type, kind)) continue;
+            const auto& rule = actions.rules.at(kind);
+            const bool human = actor.manager && !actor.manager->IsAI(from);
+            if (!actions.action_valid(from, rule.index, to, human, false, false, nullptr, true)) continue;
+            if (kind == alliance) continue;
+            if (kind == research || kind == joint_war || kind == third_party_war) {
+                Agreements trial{c, from, to, 0, kind};
+                bool found = false;
+                if (kind == research) {
+                    for (Id index = 0; index < treaties.technologies.size(); ++index) {
+                        if (eligible(trial, index)) { found = true; break; }
+                    }
+                } else {
+                    for (Int target : actor.alive_majors) {
+                        if (target != from && target != to && eligible(trial, Id(target))) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                if (!found) continue;
+            }
+            out.push_back(candidate(kind));
+        }
+        return;
+    }
+
+    Agreements trial{c, from, to, 0, subtype};
+    if (subtype == alliance || subtype == research) {
+        const auto hashes = subtype == alliance ? treaties.alliances : treaties.technologies;
+        for (Id index = 0; index < hashes.size(); ++index) {
+            if (!eligible(trial, index)) continue;
+            auto item = candidate(subtype);
+            item->SetValueType({hashes[index], 3});
+            out.push_back(std::move(item));
+        }
+        return;
+    }
+    for (Int target : actor.alive_majors) {
+        if (target == from || target == to) continue;
+        trial.SetValueType({Id(target), 3});
+        for (Id war : treaties.wars) {
+            trial.EditParameters()[war_type_key] = {war, 3};
+            if (!treaties.IsDealItemValid(from, trial)) continue;
+            auto item = candidate(subtype);
+            item->SetValueType({Id(target), 3});
+            item->EditParameters()[war_type_key] = {war, 3};
+            out.push_back(std::move(item));
+        }
+    }
+}
+
+// Partial. Preserve gameplay fields, omitting Lua and localized text.
+// Linux XP2 RVA 0x2c6cf40
+void Agreements::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
+    Item::SetPossibleTableItems(row, viewer);
+    row.for_type = GetValueType().bits;
+    row.parameters = GetParameters();
+}
 
 } // namespace c6::deals

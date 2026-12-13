@@ -1,10 +1,13 @@
 #include "c6/deals.hpp"
 #include "c6/deal_terms.hpp"
+#include "c6/deal_messages.hpp"
+#include "c6/plot_yield.hpp"
 #include "c6/treaty_terms.hpp"
 #include "c6/trade_operations.hpp"
 
 #include <algorithm>
 #include <stdexcept>
+#include <type_traits>
 
 namespace c6::deals {
 namespace {
@@ -26,6 +29,191 @@ std::unique_ptr<Instance>& Slot(WorkingDeal& pair, Direction direction) {
 }
 
 }  // namespace
+
+// Linux XP2 RVA 0x206f8e0
+Instance::~Instance() = default;
+
+// Linux XP2 RVA 0x2c6a210
+bool Item::IsChild() const { return parent_id != 0; }
+
+// Linux XP2 RVA 0x2c71ec0
+void Item::SetParent(const Item* parent) { parent_id = parent ? parent->GetID() : 0; }
+
+// Linux XP2 RVA 0x2c71f00
+Item* Item::EditParent() { return parent_id && deal ? deal->EditItemByID(parent_id) : nullptr; }
+
+// Linux XP2 RVA 0x2c6dab0
+void Item::SetPlayers(Int sender, Int recipient) {
+    from = sender;
+    to = recipient;
+}
+
+// Linux XP2 RVA 0x2c72440
+const Parameters& Item::GetParameters() const { return parameters; }
+
+// Linux XP2 RVA 0x2c72450
+Parameters& Item::EditParameters() { return parameters; }
+
+// Linux XP2 RVA 0x2ca9930
+Items& Instance::EditItems() { return items; }
+
+// Linux XP2 RVA 0x2c69620
+Int Instance::GetItemIDs(std::vector<Id>& out) const {
+    out.clear();
+    out.reserve(items.size());
+    for (const auto& term : items) out.push_back(term->GetID());
+    return Int(out.size());
+}
+
+// Linux XP2 RVA 0x2c68ef0
+Item* Instance::EditItemByID(Id value) {
+    for (auto& term : items)
+        if (term->GetID() == value) return term.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68fb0
+Item* Instance::EditItemParent(Item* term) {
+    return term && term->IsChild() ? EditItemByID(term->GetParentID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x2c68ff0
+const Item* Instance::GetItemParent(const Item* term) const {
+    return term && term->IsChild() ? GetItemByID(term->GetParentID()) : nullptr;
+}
+
+namespace {
+bool Matches(const Item& term, Int from, Int to, Id subtype) {
+    return ((term.GetFromPlayer() == from && term.GetToPlayer() == to) ||
+            (term.IsBidirectional() && term.GetOtherPlayer(from) == to)) &&
+           (!subtype || term.GetSubType() == subtype);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2c68e30
+Item* Instance::EditItemByType(Int from, Int to, Id type, Id subtype) {
+    for (auto& term : items)
+        if (term->GetType() == type && Matches(*term, from, to, subtype)) return term.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68d30
+Item* Instance::EditItemByValue(Int from, Int to, Id type, Id subtype, Id value) {
+    for (auto& term : items)
+        if (term->GetType() == type && Matches(*term, from, to, subtype) &&
+            term->GetValueType().bits == value) return term.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68970
+const Item* Instance::FindItemByValue(Int from, Int to, Id type, Id subtype, Id value) const {
+    for (const auto& term : GetItems())
+        if (term->GetType() == type && Matches(*term, from, to, subtype) &&
+            term->GetValueType().bits == value) return term.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68b30
+const Item* Instance::FindEnactedItemByValue(Int from, Int to, Id type, Id subtype, Id value) const {
+    for (const auto& term : GetItems())
+        if (term->GetType() == type && term->IsEnacted() && !term->IsExpired() &&
+            Matches(*term, from, to, subtype) && term->GetValueType().bits == value) return term.get();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c69030
+void Instance::ClearItemsByValue(Int from, Int to, Id type, Id subtype, Id value) {
+    for (std::size_t i = 0; i < items.size();) {
+        const auto& term = *items[i];
+        if ((type == any_type || term.GetType() == type) && Matches(term, from, to, subtype) &&
+            term.GetValueType().bits == value) i = RemoveItem(i);
+        else ++i;
+    }
+}
+
+// Linux XP2 RVA 0x2c685c0
+void Instance::AddItems(Items& terms) {
+    for (auto& item : terms) AddItem(std::move(item));
+    terms.clear();
+}
+
+// Linux XP2 RVA 0x2c681e0
+bool Instance::RemoveMutuallyExclusiveItems(const Item& keep) {
+    bool removed = false;
+    for (std::size_t i = 0; i < items.size();) {
+        if (items[i].get() != &keep && items[i]->IsMutuallyExclusiveWith(keep)) {
+            i = RemoveItem(i);
+            removed = true;
+        } else ++i;
+    }
+    return removed;
+}
+
+// Linux XP2 RVA 0x2c687a0
+bool Instance::RemoveItemIndex(Id index) {
+    if (index >= items.size()) return false;
+    std::vector<Item*> linked;
+    FindAssociatedItems(*items[index], linked);
+    RemoveItem(index);
+    for (auto* other : linked) RemoveItemByPointer(other);
+    return true;
+}
+
+// Linux XP2 RVA 0x2c694f0
+bool Instance::RemoveInvalidItems(std::span<Item* const> exclude) {
+    std::vector<Id> ids;
+    (void)GetItemIDs(ids);
+    bool removed = false;
+    for (Id key : ids) {
+        auto* item = EditItemByID(key);
+        if (!item || item->IsValid(nullptr) == 1) continue;
+        if (std::ranges::find(exclude, item) != exclude.end()) continue;
+        removed = true;
+        RemoveItemByPointer(item);
+    }
+    return removed;
+}
+
+// Linux XP2 RVA 0x2c69320
+Int Instance::Validate() {
+    for (std::size_t i = 0; i < items.size();) {
+        auto& item = *items[i];
+        std::vector<Item*> linked;
+        if (FindAssociatedItems(item, linked)) {
+            (void)item.ValidateAssociated(linked);
+            i = RemoveInvalidItems() ? 0 : i + 1;
+            continue;
+        }
+        Items generated;
+        item.MakeAssociated(generated);
+        if (generated.empty()) {
+            ++i;
+            continue;
+        }
+        for (const auto& child : generated) linked.push_back(child.get());
+        AddItems(generated);
+        RemoveInvalidItems(linked);
+        i = 0;
+    }
+    return IsValid();
+}
+
+// Linux XP2 RVA 0x2c69710
+void Instance::SetUnacceptableItem(Int index) {
+    if (index >= 0 && index < GetItemCount()) items[index]->SetUnacceptable(true);
+}
+
+// Linux XP2 RVA 0x2c69760
+void Instance::SetUnacceptableItemByID(Id key) {
+    if (auto* term = EditItemByID(key)) term->SetUnacceptable(true);
+}
+
+// Linux XP2 RVA 0x2c69840
+bool Instance::HasUnacceptableItems() const {
+    for (const auto& item : items)
+        if (item && item->IsUnacceptable()) return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2c682c0
 Id Instance::GetID() const { return id; }
@@ -725,19 +913,158 @@ std::unique_ptr<Resources> Resources::Create(Context& context) {
     return std::make_unique<Resources>(context);
 }
 
-// Initialized item registrations from Manager::Initialize at 0x2c73b80.
+// Linux XP2 RVA 0x2c75cb0
+PlayerDeals::PlayerDeals() = default;
+
+// Linux XP2 RVA 0x2c75cc0
+PlayerDeals::~PlayerDeals() = default;
+
+// Linux XP2 RVA 0x2c776c0
+PlayerDeals::PlayerDeals(PlayerDeals&&) noexcept = default;
+
+// Linux XP2 RVA 0x2c77bd0
+PlayerDeals& PlayerDeals::operator=(PlayerDeals&&) noexcept = default;
+
+// Linux XP2 RVA 0x2c76320
+WorkingDeal::WorkingDeal() : other(-1) {}
+
+// Linux XP2 RVA 0x2c76330
+WorkingDeal::~WorkingDeal() = default;
+
+// Linux XP2 RVA 0x2c76ab0
+WorkingDeal::WorkingDeal(WorkingDeal&&) noexcept = default;
+
+// Linux XP2 RVA 0x2c76940
+WorkingDeal& WorkingDeal::operator=(WorkingDeal&&) noexcept = default;
+
+// Linux XP2 RVA 0x2c763d0
+PlayerWorkingDeals::PlayerWorkingDeals() = default;
+
+// Linux XP2 RVA 0x2c763e0
+PlayerWorkingDeals::~PlayerWorkingDeals() = default;
+
+// Linux XP2 RVA 0x2c76400
+PlayerWorkingDeals::PlayerWorkingDeals(PlayerWorkingDeals&&) noexcept = default;
+
+// Linux XP2 RVA 0x2c76b50
+PlayerWorkingDeals& PlayerWorkingDeals::operator=(PlayerWorkingDeals&&) noexcept = default;
+
+// Linux XP2 RVA 0x2c75f20
+ItemCreator::ItemCreator(Create factory, Generate candidates, Translate conversion)
+    : create(factory), generate(candidates), translate(conversion) {}
+
+// Linux XP2 RVA 0x2c75f10
+Id Favor::TranslateValueType(Id, Id value) { return value; }
+
+// Linux XP2 RVA 0x2c75f30
+Id Gold::TranslateValueType(Id, Id value) { return value; }
+
+// Linux XP2 RVA 0x2c6d170
+Id Agreements::TranslateValueType(const Context& context, Id subtype, Id value) {
+    if (subtype != research) return value;
+    if (!context.treaties) throw std::logic_error("missing treaty definitions");
+    return Id(context.treaties->TechIndex(value));
+}
+
+namespace {
+template<class T>
+ItemCreator Creator() {
+    return {
+        [](Context& c) -> std::unique_ptr<Item> { return T::Create(c); },
+        T::CreatePossible,
+        [](const Context& c, Id subtype, Id value) -> Id {
+            if constexpr (std::is_same_v<T, Agreements>) return T::TranslateValueType(c, subtype, value);
+            else if constexpr (std::is_same_v<T, Resources>) {
+                if (!c.definitions) throw std::logic_error("missing deal resource definitions");
+                return Id(T::TranslateValueType(*c.definitions, subtype, value));
+            } else return T::TranslateValueType(subtype, value);
+        }
+    };
+}
+
+const ItemCreator* Lookup(const Context& context, Id type) {
+    if (!context.registered) return nullptr;
+    static const std::pair<Id, ItemCreator> creators[]{
+        {Favor::type, Creator<Favor>()}, {Gold::type, Creator<Gold>()},
+        {Resources::type, Creator<Resources>()}, {Cities::type, Creator<Cities>()},
+        {Agreements::type, Creator<Agreements>()}, {Captive::type, Creator<Captive>()},
+        {GreatWork::type, Creator<GreatWork>()}
+    };
+    for (const auto& [hash, creator] : creators)
+        if (hash == type) return &creator;
+    return nullptr;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2c73e50
+void Manager::Uninitialize() {
+    next_id = 1000;
+    context_.registered = false;
+    candidate_order_.clear();
+    if (context_.sessions) context_.sessions->pending_deals.clear();
+    players_.clear();
+    deals_.clear();
+    working_.clear();
+}
+
+// Linux XP2 RVA 0x2c73b80
+void Manager::Initialize() {
+    Uninitialize();
+    context_.registered = true;
+    // Native unsigned hash table after insertion and rehashing to eleven buckets.
+    candidate_order_ = {Agreements::type, Favor::type, Captive::type, Cities::type,
+                        Gold::type, GreatWork::type, Resources::type};
+    parameters_[Item::value_key] = "Value";
+    parameters_[Agreements::war_type_key] = "WarType";
+}
+
+// Linux XP2 RVA 0x2c73ed0
+const Manager::ParameterManager& Manager::GetParameterManager() const { return parameters_; }
+
+// Linux XP2 RVA 0x2c73ee0
+Id Manager::GetItemValueType(Id type, Id subtype, Id value) const {
+    const auto* entry = Lookup(context_, type);
+    return entry ? entry->translate(context_, subtype, value) : value;
+}
+
 // Linux XP2 RVA 0x2c745c0
 std::unique_ptr<Item> Manager::CreateDealItem(Context& context, Id type) {
-    switch (type) {
-    case Favor::type: return Favor::Create(context);
-    case Gold::type: return Gold::Create(context);
-    case Resources::type: return Resources::Create(context);
-    case Cities::type: return Cities::Create(context);
-    case Agreements::type: return Agreements::Create(context);
-    case Captive::type: return Captive::Create(context);
-    case GreatWork::type: return GreatWork::Create(context);
-    default: return {};
-    }
+    const auto* entry = Lookup(context, type);
+    return entry ? entry->create(context) : nullptr;
+}
+
+// Linux XP2 RVA 0x2c74640
+void Manager::CreatePossibleDealItems(const Instance* offer, Int from, Int to, Id type, Id subtype,
+                                      Items& out) const {
+    const auto* entry = Lookup(context_, type);
+    if (entry && entry->generate) entry->generate(*this, offer, from, to, subtype, out);
+}
+
+// Linux XP2 RVA 0x2c75270
+void Manager::GetPossibleDealItems(const Instance* offer, Int from, Int to, Id type, Id subtype,
+                                   Items& out) const {
+    if (!type) return;
+    if (type == Instance::any_type) {
+        for (Id key : candidate_order_) CreatePossibleDealItems(offer, from, to, key, subtype, out);
+    } else CreatePossibleDealItems(offer, from, to, type, subtype, out);
+}
+
+// Linux XP2 RVA 0x2c75370
+void Manager::GetPossibleDealItems(const Instance* offer, Int from, Int to, Id type, Items& out) const {
+    if (!type) return;
+    if (type == Instance::any_type) {
+        for (Id key : candidate_order_) CreatePossibleDealItems(offer, from, to, key, 0, out);
+    } else CreatePossibleDealItems(offer, from, to, type, 0, out);
+}
+
+// Linux XP2 RVA 0x2c75550
+Int Manager::CreateDiplomacySession(Int action, const Instance& offer, Int from, Int to,
+                                    diplomacy::Manager& sessions) const {
+    using deal_messages::Action;
+    auto statement = deal_messages::CreateDeal(from, to, offer, Action(action), Action::none);
+    if (!sessions.RequestSession(std::move(statement)) && context_.report_session)
+        context_.report_session(0x34ef1bb7, from, to, action);
+    return 9;
 }
 
 // Linux XP2 RVA 0x2c74480
@@ -861,7 +1188,9 @@ std::vector<WorkingDeal>* Manager::EditPlayerWorkingDeals(Int player) {
     if (player < 0) return nullptr;
     for (auto& [id, pairs] : working_)
         if (id == player) return &pairs;
-    return &working_.emplace_back(player, std::vector<WorkingDeal>{}).second;
+    auto& entry = working_.emplace_back();
+    entry.player = player;
+    return &entry.proposals;
 }
 
 // Linux XP2 RVA 0x2c742b0
@@ -870,7 +1199,9 @@ WorkingDeal* Manager::EditPlayerWorkingDeals(Int first, Int second) {
     if (!pairs) return nullptr;
     for (auto& pair : *pairs)
         if (pair.other == second) return &pair;
-    return &pairs->emplace_back(WorkingDeal{second});
+    auto& pair = pairs->emplace_back();
+    pair.other = second;
+    return &pair;
 }
 
 // Linux XP2 RVA 0x2c74210
@@ -978,7 +1309,9 @@ std::vector<Instance*>* Manager::EditPlayerDeals(Int player) {
     if (player < 0) return nullptr;
     for (auto& [id, deals] : players_)
         if (id == player) return &deals;
-    return &players_.emplace_back(player, std::vector<Instance*>{}).second;
+    auto& entry = players_.emplace_back();
+    entry.player = player;
+    return &entry.active;
 }
 
 // Linux XP2 RVA 0x2c740f0
@@ -1044,5 +1377,144 @@ void Manager::DoTurn(Int player) {
         for (auto* deal : *list) deal->DoTurn(player);
     RemoveExpiredDeals();
 }
+
+// Partial. Preserve gameplay fields, omitting Lua and localized text.
+// Linux XP2 RVA 0x2c72280
+void Item::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
+    row.type = GetType();
+    row.subtype = GetSubType();
+    row.duration = GetDuration();
+    row.max_amount = GetAmount(); // Virtual slot 0x38, despite the table field's name.
+    row.reason.reset();
+    {
+        // The native call passes a fresh output map for the validation reason.
+        struct Restore {
+            Context& context;
+            std::function<void(Reason)> previous;
+            ~Restore() { context.reject = std::move(previous); }
+        } restore{context, std::move(context.reject)};
+        context.reject = [&](Reason reason) { row.reason = reason; };
+        row.validation_result = IsValid(nullptr);
+    }
+    row.valid = row.validation_result == 1;
+    if (viewer != -1 && context.desirability) row.desirability = context.desirability(viewer, *this);
+}
+
+// Linux XP2 RVA 0x2c709f0
+void Gold::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+    auto& c = manager.GetContext();
+    if (!c.Alive(from) || !c.Alive(to)) return;
+    const auto& sender = c.players.at(from);
+    auto cash = Create(c);
+    cash->SetPlayers(from, to);
+    cash->amount = sender.treasury.GetGoldBalance() >> 8;
+    out.push_back(std::move(cash));
+    if (!c.gold_duration) return;
+    const Int yield = sender.treasury.GetGoldYield(sender.gold);
+    const Int maintenance = sender.treasury.CalculateTotalMaintenance(sender.gold).Value();
+    const Int net = Add(yield, Negate(maintenance)) >> 8;
+    if (net <= 0) return;
+    auto timed = Create(c);
+    timed->SetPlayers(from, to);
+    timed->duration = 30;
+    timed->amount = net;
+    out.push_back(std::move(timed));
+}
+
+// Linux XP2 RVA 0x2c72be0
+void Resources::SetResource(Int index) { SetValueType({Id(index)}); }
+
+// Linux XP2 RVA 0x2c739f0
+Int Resources::GetResource() const { return Int(GetValueType().bits); }
+
+// Linux XP2 RVA 0x2c73480
+void Resources::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+    auto& c = manager.GetContext();
+    if (!c.resource_duration || !c.Alive(from) || !c.Alive(to)) return;
+    if (!c.definitions) throw std::logic_error("missing deal resource definitions");
+    for (Id i = 0; i < c.definitions->resources.size(); ++i) {
+        if (!CanTrade(*c.definitions, i)) continue;
+        const Int available = GetRemainingResourceAmount(c, from, Int(i), nullptr);
+        if (available <= 0) continue;
+        auto term = Create(c);
+        term->SetPlayers(from, to);
+        term->duration = c.Accumulates(Int(i)) ? 0 : 30;
+        term->SetResource(Int(i));
+        term->amount = available;
+        out.push_back(std::move(term));
+    }
+}
+
+// Partial. Preserve gameplay fields, omitting Lua and localized text.
+// Linux XP2 RVA 0x2c736a0
+void Resources::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
+    Item::SetPossibleTableItems(row, viewer);
+    row.for_type = Id(GetResource());
+}
+
+// Linux XP2 RVA 0x2c70ef0
+bool Gold::HasPossibleValues() const { return false; }
+
+// Linux XP2 RVA 0x2c70c50
+bool Gold::HasPossibleDurations() const { return true; }
+
+// Linux XP2 RVA 0x2c70c60
+bool Gold::HasPossibleAmounts() const { return true; }
+
+// Linux XP2 RVA 0x2c70480
+bool Favor::HasPossibleValues() const { return false; }
+
+// Linux XP2 RVA 0x2c70490
+bool Favor::HasPossibleDurations() const { return false; }
+
+// Linux XP2 RVA 0x2c70310
+bool Favor::HasPossibleAmounts() const { return true; }
+
+// Linux XP2 RVA 0x2c71ce0
+bool GreatWork::HasPossibleValues() const { return false; }
+
+// Linux XP2 RVA 0x2c71cf0
+bool GreatWork::HasPossibleDurations() const { return false; }
+
+// Linux XP2 RVA 0x2c71d00
+bool GreatWork::HasPossibleAmounts() const { return true; }
+
+// Linux XP2 RVA 0x2c6e4e0
+bool Captive::HasPossibleValues() const { return true; }
+
+// Linux XP2 RVA 0x2c6e4f0
+bool Captive::HasPossibleDurations() const { return false; }
+
+// Linux XP2 RVA 0x2c6e500
+bool Captive::HasPossibleAmounts() const { return false; }
+
+// Linux XP2 RVA 0x2c73a20
+bool Resources::HasPossibleValues() const { return false; }
+
+// Linux XP2 RVA 0x2c73a30
+bool Resources::HasPossibleDurations() const { return false; }
+
+// Linux XP2 RVA 0x2c73a40
+bool Resources::HasPossibleAmounts() const { return true; }
+
+// Linux XP2 RVA 0x2c6fe80
+bool Cities::HasPossibleValues() const { return true; }
+
+// Linux XP2 RVA 0x2c6fe90
+bool Cities::HasPossibleDurations() const { return false; }
+
+// Linux XP2 RVA 0x2c6fea0
+bool Cities::HasPossibleAmounts() const { return false; }
+
+// Linux XP2 RVA 0x2c6d3f0
+bool Agreements::HasPossibleValues() const {
+    return subtype == research || subtype == joint_war || subtype == third_party_war || subtype == alliance;
+}
+
+// Linux XP2 RVA 0x2c6d440
+bool Agreements::HasPossibleDurations() const { return false; }
+
+// Linux XP2 RVA 0x2c6d450
+bool Agreements::HasPossibleAmounts() const { return false; }
 
 }  // namespace c6::deals
