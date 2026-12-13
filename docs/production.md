@@ -133,15 +133,15 @@ conversions and independent writes to inactive native parameter fields.
 
 `ProductionDiagnostics` keeps the failure vector under `0x87150719`.
 `AddString` at `0x2d4c7f0` appends and leaves a nonvector field alone.
-The model stores localization keys and integer arguments, including
-definition indices for names. It omits rendering and resource icons.
+The model retains localization keys and integer arguments, including
+definition indices for names and resource icons. Bind `to_utf8` for
+localized strings. The conversion receives a copy after the vector
+lookup succeeds and before insertion.
 CanTrain writes true under `0x3652555a` and `0x5b6ee26b` for available
 corps and armies before the final formation test. An XP2 ban appends
 its failure after those writes. District research checks append both
-missing prerequisites in technology then civic order. District placement
-returns removal warnings and ordered lists of sites. Some training site
-messages, wonder placement warnings and wall cooldown messages remain
-outside this component. The separate
+missing prerequisites in technology then civic order. District and wonder
+placement return removal warnings and ordered lists of sites. The separate
 [city command manager](purchase.md) handles purchases.
 
 ### Insertion and removal
@@ -201,7 +201,11 @@ construction plot. Explicit count callbacks override these completed totals.
 A prerequisite with positive outer defense HP must exist. Damage to the
 outer defenses of any complete district blocks an upgrade. The repair project
 uses the latest damage turn across complete districts at `0x2871e30`.
-The cooldown inside the public building check affects diagnostic text only.
+After the wall repair message, the public check appends the building and
+remaining turns if the cooldown has yet to expire. The upgrade remains
+blocked while defenses are damaged. District occupation writes the same
+result byte as saved-site occupation at offset `0x29`. The wrapper tests
+this after missing building prerequisites at `0x285623b`.
 A pillaged building instead checks its own location first, then the original
 and replacement district. A missing repair district can leave the inner
 return true while preventing selection. A usable saved construction plot
@@ -442,7 +446,7 @@ the city’s gameplay RNG.
 
 ## Unit eligibility
 
-Build, purchase and queue updates now use the same partial `CanTrain` at
+Build, purchase and queue updates now use the same `CanTrain` at
 `0x2851040`. The inputs mirror the native call sites at `0x282457e`,
 `0x27050cd`, `0x285ac40` and `0x284f98b`. The local interface distinguishes
 a queued order from a purchase so the optional execution callback can
@@ -481,8 +485,9 @@ identify the caller. Both set the same final stock bypass in XP2.
   city, and a building with Great Work slots needs a vacant one. Bind
   `UnitTraining::great_works` for slot checks. Building records can also
   come from the queue's building completion catalog or an explicit view.
-* Heroes query an external manager. Units enabled by religion need an
-  enabling majority. With all follower beliefs, XP2 instead requires at
+* Heroes pass preview and the diagnostic map to the supplied manager.
+  Units enabled by religion need an enabling majority.
+  With all follower beliefs, XP2 instead requires at
   least one enabling religion and positive followers of **each** enabling
   religion. Religious strength and inquisition add independent checks.
   Spy capacity includes off-map spies. Both spy and trader counts use
@@ -492,6 +497,7 @@ identify the caller. Both set the same final stock bypass in XP2.
   bypass also returns here, skipping the base research, obsolescence
   rejection and building requirements earlier. Execution then checks
   traders, districts, population, strategic resources and formations.
+  Free Cities reject traders silently before the capacity query.
   A prerequisite district needs the exact completed type. A usable
   required air district must have more slots than paired children.
   Without a required district, combat units test each completed matching
@@ -499,6 +505,9 @@ identify the caller. Both set the same final stock bypass in XP2.
   branch can reject on the district alone. With no matching site the
   center contributes damage and fallout only. At `0x2851eb7` build charges
   permit fallout, and the damage rejection applies only without fallout.
+  Charges suppress center fallback messages even when damage still
+  blocks training. Required districts and matching military districts
+  report damage, fallout and occupation in order, including on a bypass.
 * A population cost can raise the minimum even if consumption is waived.
   The stock check at `0x2851fe4` uses unreserved owned stock for a new
   order with no positive progress. Units without positive melee combat
@@ -665,15 +674,19 @@ the previous front's remaining cost.
 
 ### Projects
 
-* `CanAdvance` at `0x2853600` handles preview, admission and queued work
-  in part. It checks bans, effect unlocks, counts in other cities, player
-  statistics, prerequisites, district replacements, consumed and required
+* `CanAdvance` at `0x2853600` handles preview, admission and queued work.
+  After the production ban, each effect-only row calls the player's
+  `GetSpecialAllowedProject` with the original project index. Base,
+  XP1 and XP2 call separately at `0x28536a9`, `0x28536ed` and `0x285373a`.
+  Use `player_effects::Grants::Bind` to share the player's live counts.
+  The first denial stops the check. The queue next checks other cities,
+  player statistics, prerequisites, district replacements, consumed and required
   buildings, capital eligibility, damage cooldown, pillaging and fallout.
   Bind the player's building replacement table for both building checks.
   A −1 replacement skips the check. Preview returns after the repair
   cooldown and initial product checks, before pillaging and fallout.
-  Supply hero eligibility and the product queries. A product project
-  checks mode permission and its corporation before preview returns.
+  Mark hero projects and supply hero eligibility and the product queries.
+  Product projects check mode permission and the corporation before preview returns.
   Execution checks product capacity, building slots and the corporation
   again with diagnostics, even on an existing order. The queued flag at
   `0x2854097` bypasses resource access, speed-adjusted

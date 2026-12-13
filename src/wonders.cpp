@@ -350,33 +350,83 @@ const Plot* Construction::GetBestWonderLocation(Id building) const {
     return nullptr;
 }
 
-// Partial. Wonder placement branch of CanConstruct, without diagnostic outputs.
 // Linux XP2 RVA 0x2855e60
-bool Construction::Allows(Id building, Id plot) const {
+bool Construction::Allows(Id building, Id plot, ProductionDiagnostics* diagnostics) const {
+    using D = ProductionDiagnostics;
     const auto& rules = world.builder.yields;
     const auto owner = city.key.owner;
-    const auto valid = [&](const Plot& p, bool scan) {
+    const auto& queue = city.queue;
+    const auto permissions = [&](const Plot* p) {
         Permissions flags;
-        flags.valid_feature = city.queue.GetValidFeatureForWonder(rules.plots.at(p.index).feature);
-        flags.remove_feature = world.CanCityRemoveFeature(&p, city, false);
-        flags.harvest = world.CanCityAutoHarvestResource(&p, city, false);
-        if (world.CanHaveWonder(&p, building, owner, flags, &city)) return true;
-        if (scan && rules.plots.at(p.index).owner == owner) {
-            // XP2 also checks potential sites for its diagnostic map, even when not requested.
-            flags.potential = flags.remove_feature = flags.harvest = true;
-            (void)world.CanHaveWonder(&p, building, owner, flags, &city);
-        }
-        return false;
+        flags.valid_feature = queue.GetValidFeatureForWonder(rules.plots.at(p->index).feature);
+        flags.remove_feature = world.CanCityRemoveFeature(p, city, false);
+        flags.harvest = world.CanCityAutoHarvestResource(p, city, false);
+        return flags;
     };
     if (plot != -1) {
         const auto* p = rules.map.GetPlot(plot);
-        return p && valid(*p, false);
+        auto flags = p ? permissions(p) : Permissions{};
+        if (!p || !world.CanHaveWonder(p, building, owner, flags, &city)) {
+            if (diagnostics) diagnostics->values[D::invalid_location] = true;
+            return false;
+        }
+        if (!diagnostics) return true;
+
+        const auto& tile = rules.plots.at(plot);
+        const auto improvement = tile.improvement;
+        const bool remove = flags.remove_feature;
+        flags.remove_feature = false;
+        const bool keep_feature = world.CanHaveWonder(p, building, owner, flags, &city);
+        flags.remove_feature = remove;
+        flags.harvest = false;
+        const bool keep_resource = world.CanHaveWonder(p, building, owner, flags, &city);
+        const auto feature = keep_feature ? -1 : tile.feature;
+        const auto warn = [&](const char* key, Id type) {
+            if (type != -1) diagnostics->AddString(D::warning, {key, {type}});
+        };
+        warn("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE", feature);
+        if (!keep_resource) warn("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE", tile.resource);
+        warn("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT", improvement);
+
+        const auto cost = queue.GetBuildingProductionCost(building, feature);
+        const auto extra = static_cast<Id>(std::int64_t{cost} - queue.GetBuildingProductionCost(building));
+        if (extra > 0) {
+            const auto& catalog = *queue.effects.buildings;
+            const auto turns = [&](Id removal) {
+                const auto yield = catalog.production_yield_q8 ? catalog.production_yield_q8() : 0;
+                return queue.GetTurnsLeft({ProductionKind::building, building}, catalog.definitions[building].rules,
+                    yield, 0, removal);
+            };
+            const auto with_removal = turns(feature);
+            const auto delta = static_cast<Id>(std::int64_t{with_removal} - turns(-1));
+            diagnostics->AddString(D::warning, {"LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION", {delta, extra}});
+        }
+        return true;
     }
-    bool found = false;
+
     using found_city::CityHexspace;
+    D::Plots valid, potential, mountains;
     for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
         const auto* p = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
-        if (p && valid(*p, true)) found = true;
+        if (!p) continue;
+        auto flags = permissions(p);
+        if (world.CanHaveWonder(p, building, owner, flags, &city)) {
+            valid.push_back(p->index);
+        } else if (rules.plots.at(p->index).owner == owner) {
+            if (world.builder.tiles.at(p->index).mountain) mountains.push_back(p->index);
+            flags.potential = flags.remove_feature = flags.harvest = true;
+            if (world.CanHaveWonder(p, building, owner, flags, &city)) potential.push_back(p->index);
+        }
+    }
+    const bool found = !valid.empty();
+    if (diagnostics) {
+        if (!mountains.empty()) diagnostics->values[D::mountains] = std::move(mountains);
+        if (!potential.empty()) diagnostics->values[D::potential_sites] = std::move(potential);
+        if (found) diagnostics->values[D::valid_sites] = std::move(valid);
+        else {
+            diagnostics->AddString(D::failure, {"LOC_BUILDING_CONSTRUCT_NO_SUITABLE_LOCATION"});
+            diagnostics->values[D::invalid_location] = true;
+        }
     }
     return found;
 }

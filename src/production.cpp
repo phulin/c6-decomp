@@ -20,10 +20,12 @@
 
 namespace c6 {
 
-// Partial. Retain untranslated keys and arguments in the vector.
 // Linux XP2 RVA 0x2d4c7f0
 void ProductionDiagnostics::AddString(std::uint32_t key, ProductionDiagnostic message) {
-    if (auto* messages = std::get_if<Messages>(&values[key])) messages->push_back(std::move(message));
+    auto* messages = std::get_if<Messages>(&values[key]);
+    if (!messages) return;
+    if (to_utf8) message.utf8 = to_utf8(message);
+    messages->push_back(std::move(message));
 }
 
 namespace {
@@ -320,11 +322,12 @@ ProductionRules DistrictModifiers(const CityBuildQueue& queue, std::int32_t inde
     return rules;
 }
 
-std::int32_t OrderCost(const CityBuildQueue& queue, ProductionItem item, const ProductionRules& rules) {
+std::int32_t OrderCost(const CityBuildQueue& queue, ProductionItem item, const ProductionRules& rules,
+    std::int32_t feature = -1) {
     if (item.kind == ProductionKind::building && queue.effects.buildings && queue.effects.buildings->costs)
-        return queue.GetBuildingProductionCost(item.index);
+        return queue.GetBuildingProductionCost(item.index, feature);
     if (item.kind == ProductionKind::district && queue.effects.districts)
-        return queue.GetDistrictProductionCost(item.index);
+        return queue.GetDistrictProductionCost(item.index, feature);
     if (item.kind == ProductionKind::project && queue.effects.projects)
         return queue.GetProjectProductionCost(item.index);
     return rules.cost;
@@ -1237,8 +1240,7 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
     return satisfied() && !result.blocked && result.district == -1;
 }
 
-// Partial. Omits placement warnings and wall cooldown text. XP2 reads result
-// fields instead of the return value, including on missing research.
+// XP2 reads result fields instead of the inner return value, including on missing research.
 // Linux XP2 RVA 0x2855e60
 bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview,
     ConstructionOptions options, bool queued, ProductionDiagnostics* diagnostics) const {
@@ -1247,11 +1249,13 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool pr
     ConstructionResults result;
     (void)CanConstruct(index, result, queued, options);
     if (result.blocked) return false;
-    if (preview || result.resumed) return result.district == -1 && result.technology == -1 && result.civic == -1;
+    if (preview || result.resumed) {
+        return (result.technology == -1 || options.ignore_tech) && (result.civic == -1 || options.ignore_civic) &&
+            result.district == -1;
+    }
     if (result.district != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {result.district});
     if (result.pillaged) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
     if (result.contaminated) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
-    if (result.occupied) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
     if (diagnostics && result.adjacent_district != -1)
         diagnostics->AddString(ProductionDiagnostics::failure,
             {"LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT", {result.adjacent_district}});
@@ -1261,14 +1265,28 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool pr
             {required[0], required[1], required[2]});
         if (required[1] != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS",
             {required[0], required[1]});
+        const auto* buildings = effects.buildings;
+        if (Valid(buildings->definitions, required[0]) && buildings->definitions[required[0]].outer_defense_hp > 0) {
+            const auto* defense = buildings->defense ? buildings->defense : effects.projects ? effects.projects->repair : nullptr;
+            if (diagnostics && defense && defense->GetHighestOuterDefenseDamage() > 0) {
+                Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR", {required[0]});
+                const auto ready = Add(defense->GetLastTurnAnyDistrictDamaged(), defense->cooldown);
+                if (defense->turn < ready)
+                    Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_TURNS_UNTIL_CAN_BE_REPAIRED",
+                        {required[0], Subtract(ready, defense->turn)});
+            }
+            return false;
+        }
         return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_BUILDING", {required[0]});
     }
-    if (result.shortage) {
+    // District and saved-site occupation write Results +0x29, checked after prerequisites.
+    if (result.occupied) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+    if (result.shortage && !queued) {
         if (diagnostics) {
             const auto& work = *effects.buildings->definitions[index].completion->work;
             ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
                 const auto owned = stock.GetResourceAmount(resource, ResourceOwnership::Owned);
-                if (owned < amount) Shortage(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
+                if (Subtract(amount, owned) > 0) Shortage(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
                     "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT", resource, amount, owned);
             });
         }
@@ -1279,9 +1297,7 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool pr
     if (!wonder) return false;
     const auto* completion = effects.buildings->definitions[index].completion;
     if (plot == -1 && completion->buildings.HasBuilding(index)) return true;
-    const bool allowed = wonder->Allows(index, plot);
-    if (!allowed && plot < 0) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_NO_SUITABLE_LOCATION");
-    return allowed;
+    return wonder->Allows(index, plot, diagnostics);
 }
 
 // Linux XP2 RVA 0x285ada0
@@ -1606,7 +1622,7 @@ std::int32_t CityBuildQueue::GetProjectProductionMultiplier(std::int32_t index) 
     return value;
 }
 
-// Partial. Hero and product mode queries supplied.
+// Hero and product mode queries supplied.
 // Linux XP2 RVA 0x2853600
 bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     ProductionDiagnostics* diagnostics) const {
@@ -1615,20 +1631,24 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     if (effects.delayed_death || !Valid(work.definitions, index)) return false;
     const auto& def = work.definitions[index];
     if (work.banned && work.banned({ProductionKind::project, index})) return false;
-    if (def.unlocks_from_effect && (!work.allowed || !work.allowed(index))) return false;
-    if (def.simultaneous_limit || def.player_limit) {
-        std::int32_t active = 0;
+    // Base, XP1 and XP2 each query the same live permission independently.
+    for (bool required : {def.unlocks_from_effect, def.xp1_unlocks_from_effect, def.xp2_unlocks_from_effect}) {
+        if (required && (!work.allowed || !work.allowed(index))) return false;
+    }
+    const auto count_others = [&](std::int32_t total) {
         for (const auto* city : work.cities) {
-            if (city != this && city->GetCurrentProduction(ProductionKind::project) == index) ++active;
+            if (city != this && city->GetCurrentProduction(ProductionKind::project) == index) total = Add(total, 1);
         }
-        if (def.simultaneous_limit && active >= *def.simultaneous_limit) return false;
-        if (def.player_limit && Add(active, work.stats.GetNumProjectsAdvanced(index)) >= *def.player_limit)
-            return false;
-    }
-    if (work.hero_requirements && !work.hero_requirements(index, preview, diagnostics)) return false;
+        return total;
+    };
+    if (def.simultaneous_limit && count_others(0) >= *def.simultaneous_limit) return false;
+    if (def.player_limit && count_others(work.stats.GetNumProjectsAdvanced(index)) >= *def.player_limit) return false;
+    if (def.hero && (!work.hero_requirements || !work.hero_requirements(index, preview, diagnostics))) return false;
+    bool satisfied = true;
     for (const auto& row : def.prerequisites) {
-        if (row.project != -1 && work.stats.GetNumProjectsAdvanced(row.project) < row.minimum) return false;
+        if (row.project != -1 && work.stats.GetNumProjectsAdvanced(row.project) < row.minimum) satisfied = false;
     }
+    if (!satisfied) return false;
     if (def.technology != -1 && (!work.has_tech || !work.has_tech(def.technology))) return false;
     if (def.civic != -1 && (!work.has_civic || !work.has_civic(def.civic))) return false;
     auto district_type = def.prerequisite_district;
@@ -1642,7 +1662,8 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
         };
         if (!has_complete(district_type)) {
             for (const auto replacement : def.replacements) {
-                if (replacement != -1 && work.can_ever_zone && work.can_ever_zone(replacement)) {
+                if (replacement != -1 && (work.can_ever_zone ? work.can_ever_zone(replacement)
+                                                               : districts->player.CanEverZone(replacement))) {
                     district_type = replacement;
                     break;
                 }
@@ -1661,8 +1682,11 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
                                            : def.required_building;
         if (type != -1 && !has_building(type)) return false;
     }
-    if (def.create_building != -1 && work.banned && work.banned({ProductionKind::building, def.create_building}))
-        return false;
+    if (def.create_building != -1) {
+        const auto* player = effects.buildings ? effects.buildings->player : nullptr;
+        if (work.banned ? work.banned({ProductionKind::building, def.create_building})
+                        : player && player->IsCityProductionBanned(def.create_building)) return false;
+    }
     if (work.move_capital_project == index && (work.capital || !work.original_owner || !work.owns_original_capital))
         return false;
     if (def.outer_repair) {
@@ -1692,7 +1716,7 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
             if (!work.resources) throw std::invalid_argument("project start cost requires resources");
             const auto amount = AdjustWholeForGameSpeed(work.scaling.economic, row.amount);
             const auto owned = work.resources->GetResourceAmount(row.resource, ResourceOwnership::Owned, true);
-            if (amount > owned) return Shortage(diagnostics, "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
+            if (Subtract(amount, owned) > 0) return Shortage(diagnostics, "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
                 "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", row.resource, amount, owned);
         }
         if (def.prerequisite_building != -1) {
@@ -2043,8 +2067,7 @@ std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionR
                                                          : rules.multiplier_q8), Add(one, adjustment_q8));
         break;
     }
-    const auto cost = item.kind == ProductionKind::district && effects.districts
-        ? GetDistrictProductionCost(item.index, feature) : OrderCost(*this, item, rules);
+    const auto cost = OrderCost(*this, item, rules, feature);
     return Utilities::ComputeTurnsLeft(cost, Add(stored, overflow_q8), rate);
 }
 
@@ -2878,7 +2901,7 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
     ProductionDiagnostics* diagnostics) {
     const auto* work = queue.effects.districts;
     const auto required = def.prerequisite_district;
-    if (!work) return required == -1;
+    if (!work) return required == -1 || Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {required});
     bool pillaged = false, contaminated = false, occupied = false;
     const auto* live = training.creation;
     if (required != -1) {
@@ -2892,13 +2915,11 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
         }
         if (!complete) return Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {required});
         pillaged = work->AreAllPillaged(required);
+        if (pillaged) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
         contaminated = work->IsContaminated(required);
+        if (contaminated) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
         occupied = work->IsOccupiedByEnemy(required);
-        if (diagnostics) {
-            if (pillaged) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
-            if (contaminated) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
-            if (occupied) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY");
-        }
+        if (occupied) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY");
         if (!pillaged && !contaminated && !occupied && def.domain == 1) {
             const auto* district = work->GetDistrict(required);
             if (district) {
@@ -2932,14 +2953,28 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
                     plot.city_domains = tile.valid_domains;
                     inland = tile.city && !plot.IsDomainMaskValid(1);
                 }
-                pillaged |= damaged && (inland || center_pillaged);
-                contaminated |= fallout && (inland || center_contaminated);
-                occupied |= enemy && (inland || center_occupied);
+                if (damaged && (inland || center_pillaged)) {
+                    pillaged = true;
+                    Reject(diagnostics, inland ? "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED"
+                                               : "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED");
+                }
+                if (fallout && (inland || center_contaminated)) {
+                    contaminated = true;
+                    Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
+                }
+                if (enemy && (inland || center_occupied)) {
+                    occupied = true;
+                    Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
+                }
             }
         }
         if (!matched) {
             pillaged = center_pillaged;
             contaminated = center_contaminated;
+            if (def.build_charges <= 0) {
+                if (pillaged) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
+                if (contaminated) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
+            }
         }
     }
     // XP2 tests damage only when fallout is clear. Charges bypass fallout.
@@ -2947,8 +2982,7 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
 }
 } // namespace
 
-// Partial. Some site diagnostics omitted. Hero and religion enablement
-// queries are external. Queued and purchase calls set the same stock bypass.
+// Hero and religion queries are supplied. Queued and purchase calls set the same stock bypass.
 // Linux XP2 RVA 0x2851040
 bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
     bool skip_stock_check, bool preview, bool ignore_prerequisites, ProductionDiagnostics* diagnostics) const {
@@ -2973,7 +3007,7 @@ bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool q
         if (owned >= GetUnitResourceCost(target, formation)) return false;
     }
     if (!ignore_prerequisites && !TrainingBuilding(*this, *training, index, def)) return false;
-    if (def.hero_class != -1 && (!training->hero_can_train || !training->hero_can_train(index, preview)))
+    if (def.hero_class != -1 && (!training->hero_can_train || !training->hero_can_train(index, preview, diagnostics)))
         return false;
     if (!TrainingReligion(*training, index, def)) return false;
     const auto& player = training->player;
@@ -2985,8 +3019,8 @@ bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool q
     }
     if (preview || ignore_prerequisites) return true;
     if (training->requirements && !training->requirements(index, formation, queued)) return false;
-    if (def.trader && (player.free_cities || !player.trade ||
-        player.trade->capacity <= OtherUnits(*this, training->creation, index)))
+    if (def.trader && player.free_cities) return false;
+    if (def.trader && (!player.trade || player.trade->capacity <= OtherUnits(*this, training->creation, index)))
         return Reject(diagnostics, "LOC_UNIT_TRAIN_FULL_TRADE_ROUTE_CAPACITY");
     if (!TrainingSite(*this, *training, def, diagnostics)) return false;
     auto minimum = def.prerequisite_population;

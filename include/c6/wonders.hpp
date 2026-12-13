@@ -111,7 +111,7 @@ struct Construction {
     void PostWonderConstructionComplete(Id building, bool transfer);
 
     // Placement portions of CanConstruct and PreCreateBuilding.
-    [[nodiscard]] bool Allows(Id building, Id plot) const;
+    [[nodiscard]] bool Allows(Id building, Id plot, ProductionDiagnostics* = nullptr) const;
     bool Start(Id building, Id plot, const BuildingWork& work);
 };
 

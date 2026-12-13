@@ -5,6 +5,7 @@
 #include "c6/turn.hpp"
 #include "c6/blocking.hpp"
 #include "c6/pillage.hpp"
+#include "c6/player_grants.hpp"
 
 #include <array>
 #include <cstdint>
@@ -1479,6 +1480,9 @@ void CheckBuildingCosts() {
     f.owner.entries[0].cost = 51;
     Check(q.GetBuildingProductionCost(0, 0, 3) == 28 && q.GetBuildingProductionCost(0, 1, 3) == 53 &&
           q.GetBuildingProductionCost(0, 1, -1) == 53, "half Builder added after scaling only without removal rows");
+    Check(q.GetTurnsLeft(building, f.building_row.rules, 5 * 256) == 5 &&
+          q.GetTurnsLeft(building, f.building_row.rules, 5 * 256, 0, 1) == 10,
+          "building turns use the feature surcharge and include progress and overflow");
     f.owner.entries[0].cost = -3;
     Check(q.GetBuildingProductionCost(0, 1) == 27, "half Builder truncates toward zero");
     rates[1] = 100;
@@ -1784,6 +1788,57 @@ void CheckProjectCosts() {
     f.work.building_multiplier_q8 = [](int index) { return index == 2 ? 307 : 0; };
     Check(q.GetProjectProductionMultiplier(0) == 360 && q.GetTurnsLeft({}, 256) == 26,
           "created building bonus scales project estimate");
+}
+
+void CheckProjectGrants() {
+    ProjectFixture f;
+    auto& row = f.types[0];
+    c6::player_effects::Player player;
+    player.allowed_projects = {1, 0};
+    c6::player_effects::Grants grants{player};
+    grants.Bind(f.work);
+    int lookups = 0, deny = 0;
+    grants.project_index = [&](int index) {
+        Check(index == 0, "all row permissions use the base project type");
+        return ++lookups == deny ? 1 : 0;
+    };
+    row.unlocks_from_effect = row.xp1_unlocks_from_effect = row.xp2_unlocks_from_effect = true;
+    f.work.banned = [](auto) { return true; };
+    Check(!f.q.CanAdvance(0) && !lookups, "production ban precedes all grant lookups");
+    f.work.banned = {};
+    for (deny = 1; deny <= 3; ++deny) {
+        lookups = 0;
+        Check(!f.q.CanAdvance(0, false, true) && lookups == deny, "each denied row ends project preview");
+    }
+    lookups = 0;
+    Check(f.q.CanAdvance(0) && lookups == 3, "queued project repeats all three grant lookups");
+    row.unlocks_from_effect = row.xp1_unlocks_from_effect = false;
+    deny = lookups = 0;
+    Check(f.q.CanAdvance(0, false) && lookups == 1, "XP2 alone can require a grant");
+    player.allowed_projects[0] = 0;
+    Check(!f.q.CanAdvance(0), "grant binding reads current player counts");
+    row.xp2_unlocks_from_effect = false;
+    row.hero = true;
+    Check(!f.q.CanAdvance(0), "hero project needs a manager");
+    row.hero = false;
+    f.work.hero_requirements = [](int, bool, auto*) { return false; };
+    DistrictFixture district;
+    f.q.effects.districts = &district.work;
+    district.state.complete = true;
+    const int replacements[]{1, 0};
+    row.prerequisite_district = 2;
+    row.replacements = replacements;
+    Check(!f.q.CanAdvance(0), "first eligible district replacement is binding");
+    const int table[]{0, -1, 2};
+    district.player.build_districts = table;
+    Check(f.q.CanAdvance(0), "ordinary project uses live district table and skips the hero manager");
+    c6::PlayerBuildingProduction buildings;
+    c6::BuildingProduction catalog{{}};
+    catalog.player = &buildings;
+    f.q.effects.buildings = &catalog;
+    row.create_building = 1;
+    buildings.SetCityProductionBanned(1, true);
+    Check(!f.q.CanAdvance(0), "live player ban on the created building blocks the project");
 }
 
 void CheckProjectEligibility() {
@@ -2337,6 +2392,87 @@ void CheckCanProduce() {
     Check(q.entries.empty() && !q.overflow_q8, "eligibility probes do not enqueue");
 }
 
+void CheckTrainingSiteDiagnostics() {
+    using D = c6::ProductionDiagnostics;
+    TrainingFixture units;
+    DistrictFixture districts;
+    auto& def = units.definitions[0];
+    auto& work = districts.work;
+    units.queue.effects.districts = &work;
+    def.domain = 2;
+    def.hero_class = 0;
+    D out;
+    auto& messages = std::get<D::Messages>(out.values[D::failure]);
+    const auto train = [&](bool preview = false) {
+        messages.clear();
+        return units.queue.CanTrain(0, 0, false, false, preview, false, &out);
+    };
+    units.training.hero_can_train = [&](int type, bool preview, D* results) {
+        Check(!type && results == &out, "hero receives training diagnostics");
+        results->AddString(D::failure, {"hero"});
+        return preview;
+    };
+    Check(!train() && messages.size() == 1 && train(true) && messages.front().key == "hero", "hero preview");
+    def.hero_class = -1;
+    def.trader = true;
+    units.player.free_cities = true;
+    Check(!train() && messages.empty(), "free cities reject traders silently");
+    units.player.free_cities = false;
+    Check(!train() && messages.front().key == "LOC_UNIT_TRAIN_FULL_TRADE_ROUTE_CAPACITY", "capacity failure");
+    def.trader = false;
+    districts.instance.plot = work.center;
+    districts.state.complete = districts.state.pillaged = true;
+    work.fallout_turns = [](int) { return 1; };
+    work.district_occupied = [](int) { return true; };
+    Check(!train() && messages == D::Messages{{"LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED"},
+          {"LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED"}}, "center fallback ignores occupation");
+    def.build_charges = 1;
+    Check(train() && messages.empty(), "charges suppress center fallback messages");
+    work.fallout_turns = {};
+    Check(!train() && messages.empty(), "charges suppress even a blocking center damage message");
+    work.fallout_turns = [](int) { return 1; };
+    def.prerequisite_district = 0;
+    Check(!train() && messages == D::Messages{{"LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED"},
+          {"LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED"}, {"LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY"}},
+          "required district emits each failure even with charges");
+    def.prerequisite_district = -1;
+    def.combat = 5;
+    py::DistrictState state{1};
+    state.complete = state.pillaged = true;
+    c6::DistrictWork site{state, 503};
+    site.military_domain = 2;
+    work.districts.push_back(&site);
+    Check(!train() && messages == D::Messages{{"LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED"},
+          {"LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED"}, {"LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY"}},
+          "combined site failures retain damage, fallout and occupation order");
+    def.domain = site.military_domain = 0;
+    districts.state.pillaged = false;
+    Check(!train() && messages.size() == 3 && messages.front().key == "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED",
+          "inland sea unit damage uses singular district message");
+}
+
+void CheckDiagnosticStrings() {
+    using D = c6::ProductionDiagnostics;
+    D out;
+    int conversions = 0;
+    out.to_utf8 = [&](const c6::ProductionDiagnostic& value) {
+        Check(std::get<D::Messages>(out.values.at(D::warning)).size() == std::size_t(conversions),
+              "lookup and vector creation precede UTF-8 conversion");
+        ++conversions;
+        return value.key + " " + std::to_string(value.arguments.at(0));
+    };
+    c6::ProductionDiagnostic message{"é", {3}};
+    out.AddString(D::warning, message);
+    message.arguments[0] = 4;
+    out.AddString(D::warning, message);
+    out.values[D::army] = false;
+    out.AddString(D::army, message);
+    const auto& messages = std::get<D::Messages>(out.values.at(D::warning));
+    Check(!message.utf8 && conversions == 2 && messages.size() == 2 && messages[0].utf8 == "é 3" &&
+          messages[1].utf8 == "é 4" && !std::get<bool>(out.values.at(D::army)),
+          "append copied messages in order and skip conversion for a scalar field");
+}
+
 void CheckProductionDiagnostics() {
     using D = c6::ProductionDiagnostics;
     D out;
@@ -2401,6 +2537,7 @@ void CheckProductionDiagnostics() {
           messages.back() == c6::ProductionDiagnostic{"LOC_PROJECT_FAILED_PREREQ_PILLAGED", {1}},
           "base project building repair check uses replacement");
     projects.buildings.entries[1].pillaged = false;
+    def.hero = true;
     def.product_resource = 3;
     std::vector<int> calls;
     work.hero_requirements = [&](int index, bool preview, D* target) {
@@ -2647,7 +2784,13 @@ void CheckConstruction() {
     definition.technology = 4;
     Check(q.CanConstruct(0, result) && result.resumed && result.technology == 4 &&
           !q.CanConstruct(0, 502), "saved construction can progress despite missing tech but cannot be selected");
-    definition.technology = -1;
+    definition.civic = 6;
+    Check(!q.CanConstruct(0, 502, true, {.ignore_tech = true}) &&
+          !q.CanConstruct(0, 502, true, {.ignore_civic = true}) &&
+          q.CanConstruct(0, 502, true, {.ignore_tech = true, .ignore_civic = true}) &&
+          q.CanConstruct(0, 502, false, {.ignore_tech = true, .ignore_civic = true}),
+          "research bypass flags apply independently on preview and resume");
+    definition.technology = definition.civic = -1;
     Check(q.CanConstruct(0, -1), "saved site bypasses new-order stock check");
     production.enemy_present = [](int plot) { return plot == 502; };
     Check(!q.CanConstruct(0, result, true), "hostile occupancy blocks saved site");
@@ -2806,6 +2949,20 @@ void CheckBuildingDistricts() {
     Check(!q.CanConstruct(0, result) && result.prerequisites[0] == 1 && !result.blocked &&
           !q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true) &&
           q.CanConstruct(0, result, false, {.ignore_buildings = true}), "damaged wall blocks upgrade");
+    using D = c6::ProductionDiagnostics;
+    D out;
+    auto& messages = std::get<D::Messages>(out.values[D::failure]);
+    combat.SetLastTurnDamaged(19);
+    Check(!q.CanConstruct(0, -1, false, {}, false, &out) &&
+          messages == D::Messages{{"LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR", {1}},
+                                  {"LOC_BUILDING_CONSTRUCT_TURNS_UNTIL_CAN_BE_REPAIRED", {1, 2}}},
+          "wall upgrade reports repair and remaining cooldown in order");
+    messages.clear();
+    defense.turn = 22;
+    Check(!q.CanConstruct(0, -1, false, {}, false, &out) &&
+          messages == D::Messages{{"LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR", {1}}},
+          "cooldown equality suppresses countdown but cannot repair the wall");
+    messages.clear();
     damage = 0;
     def.outer_defense_strength = 1;
     player.urban_defenses = 2;
@@ -2831,6 +2988,18 @@ void CheckBuildingDistricts() {
     f.work.occupied_by_enemy = [](int plot, bool flag) { return flag && plot == 503; };
     Check(!q.CanConstruct(0, result) && result.pillaged && result.contaminated && result.occupied &&
           !q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true), "adjacent conditions accumulate");
+    f.state.pillaged = combat.contaminated = false;
+    def.prerequisites = std::span{needed}.subspan(1);
+    owned.entries[4] = {};
+    Check(!q.CanConstruct(0, -1, false, {}, false, &out) &&
+          messages == D::Messages{{"LOC_BUILDING_CONSTRUCT_REQUIRES_THREE_BUILDINGS", {2, 3, 4}}},
+          "missing prerequisites take precedence over enemy occupation");
+    messages.clear();
+    Check(!q.CanConstruct(0, -1, false, {.ignore_buildings = true}, false, &out) &&
+          messages == D::Messages{{"LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY"}},
+          "bypassing prerequisites exposes the occupation failure");
+    def.prerequisites = needed;
+    f.state.pillaged = combat.contaminated = true;
     def.adjacent_district = -1;
     def.rules.prerequisite_district = 2;
     Check(!q.CanConstruct(0, result) && result.blocked, "no buildable district");
@@ -2957,6 +3126,8 @@ int main() {
         CheckOperationRegistry();
         CheckOperationFields();
         CheckCanProduce();
+        CheckTrainingSiteDiagnostics();
+        CheckDiagnosticStrings();
         CheckProductionDiagnostics();
         CheckBuildEdits();
         CheckConstruction();
@@ -2999,6 +3170,7 @@ int main() {
         CheckDistrictRepair();
         CheckRecordedCampus();
         CheckProjectCosts();
+        CheckProjectGrants();
         CheckProjectEligibility();
         CheckProjectProgress();
         CheckProjectYields();

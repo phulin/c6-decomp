@@ -513,7 +513,7 @@ void CheckTrainingRestrictions() {
     const auto preview = [&] { return q.CanTrain(scout, 0, false, false, true); };
     const auto eligible = [&] { return q.CanTrain(scout, 0, false); };
     def.hero_class = 1;
-    f.training.hero_can_train = [](Id type, bool preview) { return type == scout && preview; };
+    f.training.hero_can_train = [](Id type, bool preview, ProductionDiagnostics*) { return type == scout && preview; };
     Check(!eligible() && preview(), "hero receives preview mode");
     def.hero_class = -1;
     def.enabled_by_religion = true;

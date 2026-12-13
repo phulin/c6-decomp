@@ -58,17 +58,21 @@ using BuildFields = std::map<std::uint32_t, std::uint32_t>;
 struct ProductionDiagnostic {
     std::string key;
     std::vector<std::int32_t> arguments{};
+    std::optional<std::string> utf8{};
     bool operator==(const ProductionDiagnostic&) const = default;
 };
 
 struct ProductionDiagnostics {
     static constexpr std::uint32_t failure = 0x87150719;
     static constexpr std::uint32_t corps = 0x3652555a, army = 0x5b6ee26b;
+    static constexpr std::uint32_t invalid_location = 0x42fe8848;
     static constexpr std::uint32_t warning = 0x65b91e04, mountains = 0x2c755c3a;
     static constexpr std::uint32_t potential_sites = 0xb66e0de5, valid_sites = 0x7341ab55;
     using Plots = std::vector<std::uint32_t>;
     using Messages = std::vector<ProductionDiagnostic>;
     std::map<std::uint32_t, std::variant<Messages, bool, Plots>> values{};
+    // Supply localization to materialize the same string payload as the native vector.
+    std::function<std::string(const ProductionDiagnostic&)> to_utf8{};
     void AddString(std::uint32_t key, ProductionDiagnostic);
 };
 
@@ -422,7 +426,7 @@ struct UnitTraining {
     const religion::CityReligion* city_religion = nullptr;
     std::span<const std::int32_t> religions{};
     std::function<bool(std::int32_t religion, std::int32_t unit)> enabled_by_religion{};
-    std::function<bool(std::int32_t unit, bool preview)> hero_can_train{};
+    std::function<bool(std::int32_t unit, bool preview, ProductionDiagnostics*)> hero_can_train{};
     bool sea_domain_valid = false, train_when_contaminated = false;
     bool corps_command = true, army_command = true;
     void SetCanEverTrain(const TrainingTraits&) const;
@@ -596,6 +600,7 @@ struct BuildingProduction {
     std::span<const std::int32_t> government_tier_sorting{};
     // With this binding the queue derives costs from completion.definition_cost and speed.
     const BuildingCosts* costs = nullptr;
+    std::function<std::int32_t()> production_yield_q8{}; // Building production for removal cost warnings.
     relics::Buildings* great_works = nullptr;
     const relics::Rules* slot_rules = nullptr;
     const CityDefenses* defenses = nullptr;
@@ -847,6 +852,8 @@ struct ProjectDefinition {
     std::span<const ProjectConversion> conversions{};
     std::span<const std::int32_t> consumed_buildings{};
     bool outer_repair = false, unlocks_from_effect = false;
+    bool xp1_unlocks_from_effect = false, xp2_unlocks_from_effect = false;
+    bool hero = false;
     std::optional<std::int32_t> simultaneous_limit{}, player_limit{};
     std::span<const ProjectRequirement> prerequisites{};
     std::int32_t technology = -1, civic = -1, required_building = -1;

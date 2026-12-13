@@ -630,6 +630,81 @@ void selection() {
           !q.HasBuildingBeenPlaced(0), "remove live construction");
 }
 
+void placement_diagnostics() {
+    using D = ProductionDiagnostics;
+    Site f;
+    D out;
+    auto& q = f.queue;
+    const auto probe = [&](int plot) { return q.CanConstruct(0, plot, false, {}, false, &out); };
+    const auto site = [&](int i) {
+        return static_cast<unsigned>(found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, i)->index);
+    };
+    const auto mountain = site(7), potential = site(9), first = site(11), last = site(14);
+    for (auto index : {mountain, potential, first, last}) {
+        auto& tile = f.yields.plots.at(index);
+        tile.owner = 0;
+        tile.city_id = 42;
+        tile.terrain = 0;
+    }
+    f.plot.owner = -1;
+    f.builder.tiles.at(mountain).mountain = true;
+    f.yields.plots.at(potential).city_id = UINT32_MAX;
+    check(probe(-1) && out.values.size() == 3 &&
+          std::get<D::Plots>(out.values.at(D::mountains)) == D::Plots{mountain} &&
+          std::get<D::Plots>(out.values.at(D::potential_sites)) == D::Plots{potential} &&
+          std::get<D::Plots>(out.values.at(D::valid_sites)) == D::Plots{first, last},
+          "city scan partitions sites in city index order");
+    out.values.clear();
+    f.builder.tiles.at(first).flooded = f.builder.tiles.at(last).flooded = true;
+    check(!probe(-1) && std::get<bool>(out.values.at(0x42fe8848)) && !out.values.contains(D::valid_sites) &&
+          std::get<D::Messages>(out.values.at(D::failure)) ==
+              D::Messages{{"LOC_BUILDING_CONSTRUCT_NO_SUITABLE_LOCATION"}},
+          "no legal plots sets both message and invalid location flag");
+    out.values.clear();
+    check(!probe(first) && out.values.size() == 1 && std::get<bool>(out.values.at(D::invalid_location)),
+          "failed explicit plot sets only the invalid location flag");
+
+    out.values.clear();
+    f.plot.owner = 0;
+    f.plot.feature = 1;
+    f.cities.features[1].removable = true;
+    f.plot.resource = 0;
+    f.builder.harvestable.insert(0);
+    f.plot.improvement = 2;
+    f.world.removable_improvements.insert(2);
+    f.config.eras = {{0x901, 0}};
+    f.config.start_eras = {{0x901, -4000}};
+    f.config.start_era = 0;
+    const int rates[]{0};
+    const unsigned removals[]{1, 0};
+    BuildingCosts costs{f.config, rates, removals};
+    f.production.costs = &costs;
+    f.completion.definition_cost = 100;
+    TrainingDefinition builder{.hash = initialization::MakeHash("UNIT_BUILDER")};
+    PlayerUnitProduction owner;
+    owner.entries = {{.cost = 51}};
+    UnitTraining units{{&builder, 1}, owner, nullptr};
+    q.effects.units = &units;
+    q.unit_modifiers.resize(1);
+    int yields = 0;
+    f.production.production_yield_q8 = [&] { ++yields; return 5 * 256; };
+    check(q.CanConstruct(0, f.p->index, true, {}, false, &out) && out.values.empty() && !yields,
+          "preview skips all placement probes");
+    check(probe(f.p->index) && yields == 2 && out.values.size() == 1 &&
+          std::get<D::Messages>(out.values.at(D::warning)) ==
+              D::Messages{{"LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE", {1}},
+                          {"LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE", {0}},
+                          {"LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT", {2}},
+                          {"LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION", {5, 25}}},
+          "ordered removal warnings include turn and production cost differences");
+    out.values.clear();
+    q.SetModifierValidFeatureWonders(1, true);
+    check(probe(f.p->index) && yields == 2 && std::get<D::Messages>(out.values.at(D::warning)).size() == 2 &&
+          f.plot.feature == 1 && f.plot.resource == 0 && f.plot.improvement == 2 &&
+          !q.Front() && !f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(),
+          "retained feature skips surcharge and probes do not alter the site or RNG");
+}
+
 void placement_flags() {
     Site f;
     auto& queue = f.queue;
@@ -1019,6 +1094,7 @@ int main() {
     coastal_sites();
     city_requirements();
     selection();
+    placement_diagnostics();
     placement_flags();
     coastal_completion();
     wonder_race();

@@ -65,8 +65,8 @@ rva	implementation	test	status	limits
 0x28216b0	c6::CityOperationHandler::GetType	tests/production.cpp CheckOperationRegistry	implemented	Runtime ID.
 0x28216c0	c6::CityOperationHandler::GetHash	tests/production.cpp CheckOperationRegistry	implemented	Unsigned hash.
 0x28219a0	c6::CityBuildOperation::RegisterBase	tests/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
-0x2821a30	c6::CityBuildOperation::StartBase	tests/production.cpp CheckOperationRegistry	implemented	Calls partial category checks. Exposes insertion result for testing.
-0x2821b60	c6::CityBuildOperation::CanStartBase	tests/production.cpp CheckOperationRegistry	implemented	Formation zero. Calls partial category checks.
+0x2821a30	c6::CityBuildOperation::StartBase	tests/production.cpp CheckOperationRegistry	implemented	Calls category checks. Exposes insertion result for testing.
+0x2821b60	c6::CityBuildOperation::CanStartBase	tests/production.cpp CheckOperationRegistry	implemented	Formation zero. Calls category checks.
 0x2821c80	c6::CityBuildOperation::GetOperationType	tests/production.cpp CheckOperationRegistry	implemented	Live registry when bound. Standalone constructors assume ID zero.
 0x2821cb0	c6::CityBuildOperation::MakeRequest	tests/production.cpp CheckOperationFields	implemented	Integer fields and aliases. Coordinates resolve through the bound map. Single active target.
 0x2822180	c6::CityBuildOperation::MakeBuilding	tests/production.cpp CheckBuildRequests, CheckRecordedGranary	implemented	Unplaced building. Standalone operation assumes ID zero.
@@ -93,8 +93,8 @@ rva	implementation	test	status	limits
 0x2823110	c6::CityOperationManager::Register	tests/production.cpp CheckOperationRegistry	implemented	Append or replace a matching hash at the existing ID.
 0x2823200	c6::CityOperationManager::RegisterParameters	tests/production.cpp CheckOperationFields	implemented	Aliases local to this manager.
 0x2824300	c6::CityBuildOperation::RegisterXP2	tests/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
-0x28243c0	c6::CityBuildOperation::Start	tests/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls partial category checks. Exposes insertion result for testing.
-0x28244f0	c6::CityBuildOperation::CanStart	tests/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission, CheckCanProduce	implemented	Live production yield ban, diagnostics and preview. Calls partial category checks.
+0x28243c0	c6::CityBuildOperation::Start	tests/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls category checks. Exposes insertion result for testing.
+0x28244f0	c6::CityBuildOperation::CanStart	tests/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission, CheckCanProduce	implemented	Live production yield ban, diagnostics and preview. Calls category checks.
 0x284d880	c6::CityBuildQueue::RemoveAll	tests/production.cpp CheckBuildEdits	implemented	-
 0x284db80	c6::CityBuildQueue::JustPopFront	tests/production.cpp CheckQueueFront	implemented	Checks resource reservation before removing the order.
 0x284dea0	c6::CityBuildQueue::DoBuilds	tests/production.cpp CheckBuilds	implemented	Uses bound city yield and project reset operations.
@@ -104,7 +104,7 @@ rva	implementation	test	status	limits
 0x284e3e0	c6::CityBuildQueue::GetCurrentProductionBuilding	tests/production.cpp CheckBuildingProgress	implemented	-
 0x284e410	c6::CityBuildQueue::CanConstruct	tests/production.cpp CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/wonders.cpp coastal_sites, city_requirements, selection	implemented	Fresh results and resolved definitions. Bind city, world, defense, occupancy, player tables and stockpile for applicable checks.
 0x284f760	c6::CityBuildQueue::GetCurrentBuildProgress	tests/production.cpp CheckQueries	implemented	Requires progress vectors sized for the catalog.
-0x284f8c0	c6::CityBuildQueue::UpdateUnitProgress	tests/production.cpp CheckUnitProgress, CheckUnitUpgrade	implemented	Uses partial CanTrain and mode 2 insertion. Climate and reporting supplied.
+0x284f8c0	c6::CityBuildQueue::UpdateUnitProgress	tests/production.cpp CheckUnitProgress, CheckUnitUpgrade	implemented	Uses CanTrain and mode 2 insertion. Climate and reporting supplied.
 0x284ff30	c6::CityBuildQueue::UpdateBuildingProgress	tests/production.cpp CheckBuildingProgress, tests/wonders.cpp construction	implemented	Definition modifiers supplied. Bound wonders use live river and feature conditions.
 0x28504d0	c6::CityBuildQueue::UpdateDistrictProgress	tests/production.cpp CheckDistrictProgress	implemented	Order plot and enemy query supplied. Occupied order pops and still accumulates progress.
 0x28507e0	c6::CityBuildQueue::UpdateProjectProgress	tests/production.cpp CheckProjectProgress, CheckProjectYields	implemented	Uses queued CanAdvance, live CityYields and stockpile. Climate and signals supplied.
@@ -112,7 +112,7 @@ rva	implementation	test	status	limits
 0x2850f40	c6::CityBuildQueue::AddSalvageProgress	tests/production.cpp CheckSalvageAndFinish	implemented	Owner validity and turn activity supplied.
 0x2850fc0	c6::CityBuildQueue::ClearOverflow	tests/production.cpp CheckModifierOrder, CheckSalvageAndFinish	implemented	-
 0x2850fd0	c6::CityBuildQueue::FinishProgress	tests/production.cpp CheckSalvageAndFinish, CheckDistrictPlacement	implemented	Uses the bound district or project cost when available.
-0x2851040	c6::CityBuildQueue::CanTrain	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckTrainingEligibility, CheckRecordedProduction, tests/training.cpp CheckLiveEligibility, CheckTrainingSites, CheckTrainingRestrictions, CheckSpecialUnits, tests/purchase.cpp CheckUnits	partial	Formation flags and selected diagnostics. Some site messages omitted. Hero and religious enablement, occupation and initialized player flags supplied.
+0x2851040	c6::CityBuildQueue::CanTrain	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckTrainingEligibility, CheckTrainingSiteDiagnostics, CheckRecordedProduction, tests/training.cpp CheckLiveEligibility, CheckTrainingSites, CheckTrainingRestrictions, CheckSpecialUnits, tests/purchase.cpp CheckUnits	implemented	Formation flags, ordered site failures, Free Cities and preview. Hero and religious enablement, occupation and initialized player flags supplied.
 0x2852450	c6::CityBuildQueue::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	-
 0x28524c0	c6::CityBuildQueue::GetUnitResourceCost	tests/production.cpp CheckUnitModifiers	implemented	-
 0x28525e0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckRecordedGranary, CheckRecordedCampus	implemented	Request overload. Uses decoded Build parameters.
@@ -123,7 +123,7 @@ rva	implementation	test	status	limits
 0x2853330	c6::CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder	tests/production.cpp CheckDistrictProgress	implemented	Feature multiplier list and map supplied.
 0x2853480	c6::CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated	tests/production.cpp CheckDistrictProgress	implemented	City edge crossing query supplied.
 0x28535a0	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	District cost supplied.
-0x2853600	c6::CityBuildQueue::CanAdvance	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckProjectEligibility, CheckProjectRepair, CheckProjectAdmission	partial	Preview, new and queued checks. Hero and product predicates supplied. Unlock rows combined. Selected diagnostics use definition indices.
+0x2853600	c6::CityBuildQueue::CanAdvance	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckProjectEligibility, CheckProjectGrants, CheckProjectRepair, CheckProjectAdmission, tests/player_grants.cpp projects	implemented	Separate base, XP1 and XP2 grant checks. Preview, admission and queued checks. Hero and product queries supplied, names represented by indices.
 0x2854680	c6::CityBuildQueue::GetProjectProductionMultiplier	tests/production.cpp CheckProjectCosts	implemented	Created building multiplier supplied.
 0x2854730	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Project cost supplied.
 0x28547f0	c6::CityBuildQueue::SetBuildingPercentComplete	tests/production.cpp CheckPercentSetters	implemented	Caller supplies building cost and catalog size.
@@ -135,7 +135,7 @@ rva	implementation	test	status	limits
 0x2854d30	c6::CityBuildQueue::GetCurrentProductionTypeModifier	tests/production.cpp CheckQueries	implemented	-
 0x2854d60	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckQueries	implemented	Supplied front yield and rules use default formation for units.
 0x2854e80	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder	implemented	Unit yield and formation cost supplied. UnitTraining optionally binds the player and city modifiers.
-0x2854f50	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, tests/wonders.cpp construction	implemented	Cost and yield supplied. Bound wonders use live river and feature conditions.
+0x2854f50	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, CheckBuildingCosts, tests/wonders.cpp construction, placement_diagnostics	implemented	Supplied yield. Bound costs include feature removal. Bound wonders use live river and feature conditions.
 0x2855160	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, CheckDistrictProgress, tests/district_placement.cpp site_diagnostics	implemented	District work supplies cost and plot modifiers. Feature removal affects estimates, resource argument unused.
 0x28552f0	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, CheckProjectCosts	implemented	Project work optionally supplies cost and multiplier. Generic yield supplied.
 0x28553d0	c6::CityBuildQueue::GetUnitProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Resolved type, player cost and city modifiers.
@@ -153,7 +153,7 @@ rva	implementation	test	status	limits
 0x2855cd0	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
 0x2855cf0	c6::CityBuildQueue::IsValidDomainForUnit	tests/training.cpp CheckTrainingSites	implemented	Resolved domain enum. Naval units query city and districts.
 0x2855db0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
-0x2855e60	c6::CityBuildQueue::CanConstruct, c6::wonders::Construction::Allows	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/wonders.cpp selection, construction, city_requirements, tests/purchase.cpp CheckBuildings	partial	Preview, bypass flags, damaged walls, wonder sites and selected failure diagnostics. Omits placement warnings and cooldown messages.
+0x2855e60	c6::CityBuildQueue::CanConstruct, c6::wonders::Construction::Allows	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/wonders.cpp selection, placement_diagnostics, construction, city_requirements, tests/purchase.cpp CheckBuildings	implemented	Preview and bypass flags, prerequisite order, wall cooldown, wonder site lists and removal warnings. Supply placement managers, defense state and building yield.
 0x28570f0	c6::CityBuildQueue::HasBuildingBeenPlaced	tests/production.cpp CheckBuildingPlacement	implemented	-
 0x2857170	c6::CityBuildQueue::CanZoneFront	tests/production.cpp CheckZoningAdmission, tests/district_placement.cpp counts, production, repair, front_results	implemented	Three bypasses and zoning results. Supply unlocks, war relations, and optional location search result.
 0x2857740	c6::CityBuildQueue::HasDistrictBeenPlaced	tests/production.cpp CheckDistrictProgress	implemented	-
@@ -177,10 +177,10 @@ rva	implementation	test	status	limits
 0x285a630	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
 0x285a7c0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckBuildEdits, CheckBuildDispatch, CheckUnitProgress	implemented	All insertion and edit modes. Decoded node and event sinks supplied.
 0x285aad0	c6::CityBuildQueue::Remove	tests/production.cpp CheckBuildEdits	implemented	Queue report and production decision subscribers supplied.
-0x285abd0	c6::CityBuildQueue::OnNewFrontUnit	tests/production.cpp CheckUnitProgress	implemented	Uses partial CanTrain and supplied city event sink.
+0x285abd0	c6::CityBuildQueue::OnNewFrontUnit	tests/production.cpp CheckUnitProgress	implemented	Uses CanTrain and supplied city event sink.
 0x285ada0	c6::CityBuildQueue::OnNewFrontBuilding	tests/production.cpp CheckConstruction, tests/wonders.cpp selection, construction, placement_flags	implemented	Inner queued eligibility, resource reservations, placement checks and automatic site selection. Bind eligibility queries.
 0x285b190	c6::CityBuildQueue::OnNewFrontDistrict	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/district_placement.cpp creation, clearing	implemented	Resolved location. Repeats terrain probes with bound sites. Event uses district category implicitly.
-0x285b3a0	c6::CityBuildQueue::OnNewFrontProject	tests/production.cpp CheckProjectProgress	implemented	Uses partial CanAdvance and PreCreateBuilding.
+0x285b3a0	c6::CityBuildQueue::OnNewFrontProject	tests/production.cpp CheckProjectProgress	implemented	Uses CanAdvance and PreCreateBuilding.
 0x285b610	c6::CityBuildQueue::GetDistrictConstructionPlot	tests/production.cpp CheckDistrictProgress	implemented	Resolved definition index.
 0x285b640	c6::CityBuildQueue::PreCreateDistrict, c6::district_placement::Construction::Probe	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/district_placement.cpp production, creation, clearing	implemented	Live sites and optional harvest manager. Supply citizen reallocation, visibility and signal subscribers.
 0x285bbe0	c6::CityBuildQueue::JustRemoveBuilding	tests/production.cpp CheckBuildingPlacement	implemented	World callbacks and resolved plots.
@@ -346,6 +346,6 @@ rva	implementation	test	status	limits
 0x2bf52e0	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
 0x2bf5460	c6::Treasury::GetUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2bf5480	c6::Treasury::GetLeviedUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2d4c7f0	c6::ProductionDiagnostics::AddString	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics	partial	Typed vectors and wrong-type handling. Retains untranslated keys and numeric arguments.
+0x2d4c7f0	c6::ProductionDiagnostics::AddString	tests/production.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
 0x2d57b70	c6::CityOperationManager::FindVariant	tests/production.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
 0x2dee1e0	c6::BuildingTerrain::EnumerateCityCoastalLowlands	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.

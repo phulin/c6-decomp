@@ -61,6 +61,16 @@ The automatic selector at `0x26ac220` instead takes the first matching existing
 wonder, then the first eligible plot with all five permissions false. A city
 modifier can therefore allow explicit placement while automatic selection fails.
 
+The public construction check at `0x2855e60` records owned mountains and
+potential sites on rejected plots, then valid sites, all in city index
+order. A failed scan writes a failure message and sets `0x42fe8848`.
+A failed explicit site sets only the flag. With diagnostics, a valid
+explicit site is checked again with feature removal disabled, then with
+resource harvest disabled. The resulting warnings list the feature,
+resource, improvement and positive feature surcharge in that order.
+Bind `BuildingProduction::production_yield_q8` for both turn estimates.
+The cost delta uses the same speed, era and Builder costs as production.
+
 PreCreateBuilding at `0x2852980` compares the full query to separate queries
 without feature removal or harvesting. These answers govern clearing. The front
 has already checked eligibility. The rules hook precedes SetWonderType, which
@@ -124,7 +134,7 @@ A losing canal order removes unfinished connections that also exist in
 the losing city’s district list. Bind district destruction for externally
 allocated records.
 
-The diagnostic maps, full terrain and resource subscribers, district ID
+Full terrain and resource subscribers, district ID
 allocation, visibility delivery and additional listeners remain external.
 The race and canal tests use synthetic worlds and local disassembly. No
 native multiplayer execution or full callback RNG comparison ran.
