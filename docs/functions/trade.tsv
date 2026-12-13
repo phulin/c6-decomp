@@ -19,22 +19,22 @@ rva	implementation	test	status	limits
 0x2bf94a0	c6::trade::Edge::AddNewPathFromCacheResult	tests/trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
 0x2bf9ad0	c6::trade::Graph::RemoveRouteByCityPair	tests/trade.cpp graph	implemented	City vertices only. Success flag is local.
 0x2bfa910	c6::trade::Graph::IterateOutgoingRoutes	tests/trade_collections.cpp queries	implemented	City edges in supplied adjacency order.
-0x2bfac10	c6::trade::Graph::CountOutgoingRoutes	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfad40	c6::trade::Graph::CountIncomingRoutes	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfae90	c6::trade::Graph::CountOutgoingRoutesYield	tests/trade.cpp city_yields	implemented	City vertices only.
-0x2bfb010	c6::trade::Graph::CountIncomingRoutesYield	tests/trade.cpp city_yields	implemented	City vertices only.
+0x2bfac10	c6::trade::Graph::CountOutgoingRoutes(Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfad40	c6::trade::Graph::CountIncomingRoutes(Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfae90	c6::trade::Graph::CountOutgoingRoutesYield(Manager&, Vertex, Int)	tests/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb010	c6::trade::Graph::CountIncomingRoutesYield(Manager&, Vertex, Int)	tests/trade.cpp graph_indexes	implemented	City vertices only.
 0x2bfb130	c6::trade::Graph::UpdatePathsFromCity	tests/trade.cpp activation	implemented	City vertices only.
 0x2bfb180	c6::trade::Graph::UpdatePaths	tests/trade.cpp activation and tests/trade_paths.cpp jobs	implemented	City vertices, supplied roster order and local worker scheduling. Includes singleton claim behavior.
 0x2bfb700	c6::trade::Graph::AddRoute	tests/trade.cpp graph	implemented	City vertices only.
 0x2bfb7b0	c6::trade::Graph::HasRoute(CityID, CityID)	tests/trade.cpp graph	implemented	City vertices only.
 0x2bfb850	c6::trade::Graph::HasRoute(CityID, CityID, UnitID)	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfb900	c6::trade::Graph::EditRoute	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfb9a0	c6::trade::Graph::GetRoute	tests/trade.cpp graph	implemented	City vertices only.
+0x2bfb900	c6::trade::Graph::EditRoute(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb9a0	c6::trade::Graph::GetRoute(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
 0x2bfbb70	c6::trade::Graph::AddPath	tests/trade.cpp graph	implemented	City vertices only.
 0x2bfbc50	c6::trade::Graph::GetPath	tests/trade.cpp graph, activation	implemented	City vertices only.
-0x2bfc240	c6::trade::Graph::GetEdge	tests/trade.cpp graph, activation	implemented	City vertices only.
-0x2bfc340	c6::trade::Graph::EditEdge	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfc440	c6::trade::Graph::AddEdge	tests/trade.cpp graph	implemented	City vertices only. Logical edge storage replaces native index maps and allocator.
+0x2bfc240	c6::trade::Graph::GetEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfc340	c6::trade::Graph::EditEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfc440	c6::trade::Graph::AddEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only. Three indexes refer to edge positions in a deque.
 0x2c05140	c6::trade::Features::CalculateTransportationEfficiencyScore	tests/trade.cpp path_yields	implemented	-
 0x2c05a00	c6::trade::Manager::StartRoute	tests/trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
 0x2c06120	c6::trade::Manager::CanStartRouteWithResource	tests/trade.cpp eligibility	implemented	-

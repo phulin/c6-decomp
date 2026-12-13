@@ -735,27 +735,139 @@ Int Edge::AdvancePathToNextPlot() {
     return path.at(cursor);
 }
 
-// Linux XP2 RVA 0x2bfc340
-Edge* Graph::EditEdge(CityID from, CityID to) {
-    for (auto& e : edges) {
-        if (e.origin == from && e.destination == to) return &e;
+// Linux XP2 RVA 0x2bf85f0
+Vertex::Vertex(CityID key) : city(key) {}
+
+// Linux XP2 RVA 0x2bf9740
+Graph::Graph() = default;
+
+// Linux XP2 RVA 0x2bf99c0
+void Graph::Clear() {
+    edges.clear();
+    by_id.clear();
+    outgoing.clear();
+    incoming.clear();
+    next_id = 0;
+}
+
+// Linux XP2 RVA 0x2bf99a0
+void Graph::Initialize() {
+    Clear();
+    jobs.emplace();
+}
+
+// Linux XP2 RVA 0x2bf9aa0
+void Graph::Uninitialize() {
+    Clear();
+    jobs.reset();
+}
+
+namespace {
+std::optional<std::size_t> position(const Graph::Adjacency& index, Vertex from, Vertex to) {
+    const auto row = index.find(from);
+    if (row == index.end()) return {};
+    const auto found = row->second.find(to);
+    if (found == row->second.end()) return {};
+    return found->second;
+}
+
+// Preserve the supplied adjacency order when visiting a single vertex.
+template<class Visit>
+void visit_routes(const Graph& graph, const Graph::Adjacency& index, Vertex vertex, Visit&& visit) {
+    const auto found = index.find(vertex);
+    if (found == index.end()) return;
+    std::vector<std::size_t> order;
+    order.reserve(found->second.size());
+    for (const auto& entry : found->second) order.push_back(entry.second);
+    std::ranges::sort(order);
+    for (const auto i : order) {
+        const auto& edge = graph.edges.at(i);
+        if (edge.active) visit(edge.route);
     }
-    return nullptr;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bfc690
+bool Graph::Validate() const {
+    if (by_id.size() != edges.size()) return false;
+    for (std::size_t i = 0; i < edges.size(); ++i) {
+        const auto& edge = edges[i];
+        const auto found = by_id.find(edge.id);
+        if (found == by_id.end() || found->second != i) return false;
+        const Vertex from(edge.origin), to(edge.destination);
+        if (position(outgoing, from, to) != i || position(incoming, to, from) != i) return false;
+    }
+    auto count = [](const Adjacency& index) {
+        std::size_t n = 0;
+        for (const auto& row : index) n += row.second.size();
+        return n;
+    };
+    return count(outgoing) == by_id.size() && count(incoming) == by_id.size();
+}
+
+// Linux XP2 RVA 0x2bfc5f0
+Edge* Graph::EditEdge(Int id) {
+    const auto found = by_id.find(id);
+    return found == by_id.end() ? nullptr : &edges.at(found->second);
+}
+
+// Linux XP2 RVA 0x2bfc340
+Edge* Graph::EditEdge(Vertex from, Vertex to) {
+    const auto i = position(outgoing, from, to);
+    return i ? &edges.at(*i) : nullptr;
+}
+
+// Linux XP2 RVA 0x2bfc2d0
+Edge* Graph::EditEdge(CityID from, CityID to) {
+    return EditEdge(Vertex(from), Vertex(to));
 }
 
 // Linux XP2 RVA 0x2bfc440
-Edge* Graph::AddEdge(CityID from, CityID to) {
+Edge* Graph::AddEdge(Vertex from, Vertex to) {
     if (GetEdge(from, to)) return nullptr;
-    auto& edge = edges.emplace_back(Edge{next_id, from, to});
+    const auto i = edges.size();
+    auto& edge = edges.emplace_back(Edge{next_id, from.city, to.city});
     next_id = add(next_id, 1);
+    by_id[edge.id] = i;
+    outgoing[from][to] = i;
+    incoming[to][from] = i;
     return &edge;
+}
+
+// Linux XP2 RVA 0x2bfc3d0
+Edge* Graph::AddEdge(CityID from, CityID to) {
+    return AddEdge(Vertex(from), Vertex(to));
+}
+
+// Linux XP2 RVA 0x2bfbe00
+bool Graph::RemoveEdgeByID(Int id) {
+    const auto found = by_id.find(id);
+    if (found == by_id.end()) return false;
+    const auto i = found->second;
+    const auto& edge = edges.at(i);
+    outgoing[Vertex(edge.origin)].erase(Vertex(edge.destination));
+    incoming[Vertex(edge.destination)].erase(Vertex(edge.origin));
+    by_id.erase(found);
+    edges.erase(edges.begin() + i);
+    for (auto j = i; j < edges.size(); ++j) {
+        const auto& shifted = edges[j];
+        by_id[shifted.id] = j;
+        outgoing[Vertex(shifted.origin)][Vertex(shifted.destination)] = j;
+        incoming[Vertex(shifted.destination)][Vertex(shifted.origin)] = j;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2bfbb70
 void Graph::AddPath(CityID from, CityID to, const Path& path) {
-    auto* edge = EditEdge(from, to);
-    if (!edge) edge = AddEdge(from, to);
+    auto* edge = EditEdge(Vertex(from), Vertex(to));
+    if (!edge) edge = AddEdge(Vertex(from), Vertex(to));
     if (edge) edge->path = path;
+}
+
+// Linux XP2 RVA 0x2bfb680
+void Graph::AddRouteToCity(CityID from, CityID to, const Route& route) {
+    AddRoute(from, to, route);
 }
 
 // Linux XP2 RVA 0x2bfb700
@@ -764,30 +876,80 @@ void Graph::AddRoute(CityID from, CityID to, const Route& route) {
     if (edge && !edge->path.empty()) edge->AddNewRoute(route);
 }
 
-// Linux XP2 RVA 0x2bfb900
+// Linux XP2 RVA 0x2bfb890
 Route* Graph::EditRoute(CityID from, CityID to) {
+    return EditRoute(Vertex(from), Vertex(to));
+}
+
+// Linux XP2 RVA 0x2bfb900
+Route* Graph::EditRoute(Vertex from, Vertex to) {
     auto* edge = EditEdge(from, to);
     return edge && edge->active ? &edge->route : nullptr;
 }
 
-// Linux XP2 RVA 0x2bfc240
+// Linux XP2 RVA 0x2bfc1d0
 const Edge* Graph::GetEdge(CityID from, CityID to) const {
-    for (const auto& e : edges) {
-        if (e.origin == from && e.destination == to) return &e;
-    }
-    return nullptr;
+    return GetEdge(Vertex(from), Vertex(to));
+}
+
+// Linux XP2 RVA 0x2bfc240
+const Edge* Graph::GetEdge(Vertex from, Vertex to) const {
+    const auto i = position(outgoing, from, to);
+    return i ? &edges.at(*i) : nullptr;
+}
+
+// Linux XP2 RVA 0x2bfb930
+const Route* Graph::GetRoute(CityID from, CityID to) const {
+    return GetRoute(Vertex(from), Vertex(to));
 }
 
 // Linux XP2 RVA 0x2bfb9a0
-const Route* Graph::GetRoute(CityID from, CityID to) const {
+const Route* Graph::GetRoute(Vertex from, Vertex to) const {
     const auto* edge = GetEdge(from, to);
     return edge && edge->active ? &edge->route : nullptr;
+}
+
+// Linux XP2 RVA 0x2bfb9d0
+Int Graph::CountRouteToCityStarts(CityID from, CityID to) const {
+    return CountRouteStarts(Vertex(from), Vertex(to));
+}
+
+// Linux XP2 RVA 0x2bfba40
+Int Graph::CountRouteStarts(Vertex from, Vertex to) const {
+    const auto* edge = GetEdge(from, to);
+    return edge ? edge->starts : 0;
+}
+
+// Linux XP2 RVA 0x2bfba60
+Int Graph::CountRouteToCityCompletions(CityID from, CityID to) const {
+    return CountRouteCompletions(Vertex(from), Vertex(to));
+}
+
+// Linux XP2 RVA 0x2bfbad0
+Int Graph::CountRouteCompletions(Vertex from, Vertex to) const {
+    const auto* edge = GetEdge(from, to);
+    return edge ? edge->ends : 0;
+}
+
+// Linux XP2 RVA 0x2bfc680
+bool Graph::HasPath(CityID from, CityID to) const {
+    return GetPath(from, to) != nullptr;
 }
 
 // Linux XP2 RVA 0x2bfbc50
 const Path* Graph::GetPath(CityID from, CityID to) const {
     const auto* edge = GetEdge(from, to);
     return edge && !edge->path.empty() ? &edge->path : nullptr;
+}
+
+// Linux XP2 RVA 0x2bfb740
+bool Graph::HasRouteToCity(CityID from, CityID to) const {
+    return HasRoute(from, to);
+}
+
+// Linux XP2 RVA 0x2bfb7c0
+bool Graph::HasRouteToCity(CityID from, CityID to, UnitID trader) const {
+    return HasRoute(from, to, trader);
 }
 
 // Linux XP2 RVA 0x2bfb7b0
@@ -812,14 +974,44 @@ bool Graph::RemoveRouteByCityPair(CityID from, CityID to, Route& removed) {
     return true;
 }
 
+namespace {
+void copy_removed(Edge& edge, Route& removed) {
+    removed = edge.route;
+    removed.origin = edge.origin;
+    removed.destination = edge.destination;
+    edge.RemoveCurrentRoute();
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bf9dc0
+void Graph::RemoveRouteByUnit(UnitID unit, Route& removed) {
+    for (auto& edge : edges) {
+        if (edge.active && edge.route.trader == unit) {
+            copy_removed(edge, removed);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2bf9f00
+void Graph::RemoveRoutesByCity(CityID key, std::vector<Route>& removed) {
+    for (auto& edge : edges)
+        if (edge.active && (edge.origin == key || edge.destination == key))
+            copy_removed(edge, removed.emplace_back());
+}
+
+// Linux XP2 RVA 0x2bfa0c0
+void Graph::RemoveRoutesByPlayer(Int player, std::vector<Route>& removed) {
+    for (auto& edge : edges)
+        if (edge.active && (edge.origin.owner == player || edge.destination.owner == player))
+            copy_removed(edge, removed.emplace_back());
+}
+
 // Linux XP2 RVA 0x2bf9c20
 void Graph::RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed) {
     for (auto& edge : edges) {
         if (edge.origin.owner != from || edge.destination.owner != to || !edge.active) continue;
-        auto& route = removed.emplace_back(edge.route);
-        route.origin = edge.origin;
-        route.destination = edge.destination;
-        edge.RemoveCurrentRoute();
+        copy_removed(edge, removed.emplace_back());
     }
 }
 
@@ -829,11 +1021,82 @@ CityID Route::GetOriginCity() const { return origin; }
 // Linux XP2 RVA 0x20e35b0
 CityID Route::GetDestinationCity() const { return destination; }
 
+// Linux XP2 RVA 0x2bfa270
+bool Graph::HasActiveRoute(Int index) const {
+    for (const auto& edge : edges)
+        if (edge.active && std::ranges::find(edge.path, index) != edge.path.end()) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c0bc00
+bool Manager::HasActiveRoute(const Map::Plot& plot) const {
+    return HasActiveRoute(plot.GetIndex(map));
+}
+
+// Linux XP2 RVA 0x2c0bc20
+bool Manager::HasActiveRoute(Int index) const {
+    return graph.HasActiveRoute(index);
+}
+
+// Linux XP2 RVA 0x2c0bc30
+bool Manager::HasActiveRoute(PlotCoord plot) const {
+    return HasActiveRoute(map.GetPlotIndex(plot));
+}
+
+// Linux XP2 RVA 0x2bfa340
+std::uint64_t Graph::GetPlotRouteConnectivity(const Manager& game, PlotCoord plot) const {
+    const auto& map = game.map;
+    const Int index = map.GetPlotIndex(plot);
+    std::uint64_t bits = 0;
+    auto direction = [&](Int first, Int second) {
+        Int neighbor = first == index ? second : first;
+        if (game.effects.portal_source && map.GetPlotDistance(first, second) != 1 &&
+            lookup(game.plots, first).portal && lookup(game.plots, second).portal) {
+            if (const auto source = game.effects.portal_source(first, second)) neighbor = *source;
+        }
+        return map.GetDirectionToPlot(index, neighbor);
+    };
+    for (const auto& edge : edges) {
+        if (edge.path.size() < 2) continue;
+        for (std::size_t i = 0; i < edge.path.size(); ++i) {
+            if (edge.path[i] != index) continue;
+            if (edge.ends == 0 && (!edge.active || (edge.forward && i >= static_cast<unsigned>(edge.cursor))))
+                continue;
+            if (!i || i + 1 == edge.path.size()) {
+                const auto neighbor = edge.path[i ? i - 1 : 1];
+                const auto code = (map.GetDirectionToPlot(index, neighbor) + 1) & 7;
+                bits |= std::uint64_t(code | (edge.active ? 8 : 0)) << 60;
+                continue;
+            }
+            const Int before = direction(edge.path[i - 1], index);
+            const Int after = direction(index, edge.path[i + 1]);
+            if (before == after) continue;
+            const Int shift = 10 * before + 2 * (after - (before < after));
+            bits |= std::uint64_t(edge.active ? 1 : 3) << (shift & 63);
+        }
+    }
+    return bits;
+}
+
+// Linux XP2 RVA 0x2c0bc60
+std::uint64_t Manager::GetPlotRouteConnectivity(PlotCoord plot) const {
+    return graph.GetPlotRouteConnectivity(*this, plot);
+}
+
+// Linux XP2 RVA 0x2bfa860
+void Graph::IterateRoutes(const std::function<void(const Route&)>& visit) const {
+    for (const auto& edge : edges)
+        if (edge.active) visit(edge.route);
+}
+
+// Linux XP2 RVA 0x2c66d40
+void Manager::IterateRoutes(const std::function<void(const Route&)>& visit) const {
+    graph.IterateRoutes(visit);
+}
+
 // Linux XP2 RVA 0x2bfa910
 void Graph::IterateOutgoingRoutes(CityID city, const std::function<void(const Route&)>& visit) const {
-    // This graph stores city vertices only. Host edge order supplies adjacency order.
-    for (const auto& edge : edges)
-        if (edge.origin == city && edge.active) visit(edge.route);
+    visit_routes(*this, outgoing, Vertex(city), visit);
 }
 
 // Linux XP2 RVA 0x20e0820
@@ -866,8 +1129,7 @@ CityID CityTrade::GetCity() const { return key; }
 
 // Linux XP2 RVA 0x2bfaa70
 void Graph::IterateIncomingRoutes(CityID city, const std::function<void(const Route&)>& visit) const {
-    for (const auto& edge : edges)
-        if (edge.destination == city && edge.active) visit(edge.route);
+    visit_routes(*this, incoming, Vertex(city), visit);
 }
 
 // Linux XP2 RVA 0x20e07c0
@@ -1064,36 +1326,59 @@ void Manager::IterateTempRoutes(const std::function<void(const Route&)>& visit) 
     for (const auto& route : temporary) visit(route);
 }
 
-// Linux XP2 RVA 0x2bfac10
+// Linux XP2 RVA 0x2bfabd0
 Int Graph::CountOutgoingRoutes(CityID city) const {
+    return CountOutgoingRoutes(Vertex(city));
+}
+
+// Linux XP2 RVA 0x2bfac10
+Int Graph::CountOutgoingRoutes(Vertex v) const {
+    const auto row = outgoing.find(v);
+    if (row == outgoing.end()) return 0;
     Int n = 0;
-    for (const auto& e : edges) if (e.origin == city && e.active) ++n;
+    for (const auto& entry : row->second) if (edges.at(entry.second).active) ++n;
     return n;
+}
+
+// Linux XP2 RVA 0x2bfad00
+Int Graph::CountIncomingRoutes(CityID city) const {
+    return CountIncomingRoutes(Vertex(city));
 }
 
 // Linux XP2 RVA 0x2bfad40
-Int Graph::CountIncomingRoutes(CityID city) const {
+Int Graph::CountIncomingRoutes(Vertex v) const {
+    const auto row = incoming.find(v);
+    if (row == incoming.end()) return 0;
     Int n = 0;
-    for (const auto& e : edges) if (e.destination == city && e.active) ++n;
+    for (const auto& entry : row->second) if (edges.at(entry.second).active) ++n;
     return n;
 }
 
-// Linux XP2 RVA 0x2bfae90
+// Linux XP2 RVA 0x2bfae30
 Int Graph::CountOutgoingRoutesYield(Manager& game, CityID city, Int yield) const {
+    return CountOutgoingRoutesYield(game, Vertex(city), yield);
+}
+
+// Linux XP2 RVA 0x2bfae90
+Int Graph::CountOutgoingRoutesYield(Manager& game, Vertex v, Int yield) const {
     Int total = 0;
-    for (const auto& e : edges) {
-        if (e.origin == city && e.active) total = add(total, e.route.GetOriginYieldAmount(game, yield));
-    }
+    visit_routes(*this, outgoing, v, [&](const Route& route) {
+        total = add(total, route.GetOriginYieldAmount(game, yield));
+    });
     return total;
 }
 
-// Linux XP2 RVA 0x2bfb010
+// Linux XP2 RVA 0x2bfafb0
 Int Graph::CountIncomingRoutesYield(Manager& game, CityID city, Int yield) const {
+    return CountIncomingRoutesYield(game, Vertex(city), yield);
+}
+
+// Linux XP2 RVA 0x2bfb010
+Int Graph::CountIncomingRoutesYield(Manager& game, Vertex v, Int yield) const {
     Int total = 0;
-    for (const auto& e : edges) {
-        if (e.destination == city && e.active)
-            total = add(total, e.route.GetDestinationYieldAmount(game, yield));
-    }
+    visit_routes(*this, incoming, v, [&](const Route& route) {
+        total = add(total, route.GetDestinationYieldAmount(game, yield));
+    });
     return total;
 }
 
@@ -1123,6 +1408,111 @@ void CityTrade::SetHasConstructedTradingPost(Int owner, bool value, Manager* gam
 // Linux XP2 RVA 0x28c8830
 void CityTrade::ChangeNumForeignRoutesPassingThrough(Int delta) {
     foreign_routes = std::max(0, add(foreign_routes, delta));
+}
+
+// Linux XP2 RVA 0x2c05300
+Manager::Manager(const Map& world) : map(world) {}
+
+// Linux XP2 RVA 0x2c054f0
+Manager::~Manager() {
+    for (auto it = subscriptions.rbegin(); it != subscriptions.rend(); ++it)
+        if (*it) (*it)();
+}
+
+// Linux XP2 RVA 0x2c05590
+void Manager::Initialize(Signals* game) {
+    if (signals) UnsubscribeFromSignals();
+    signals = game;
+    next_id = 0;
+    graph.Initialize();
+    SubscribeToSignals();
+}
+
+// Linux XP2 RVA 0x2c05670
+void Manager::SubscribeToSignals() {
+    if (!signals || subscriptions.front()) return;
+    subscriptions[0] = signals->unit_destroyed.Subscribe([this](const Unit* u) { OnUnitDestroyed(u); });
+    subscriptions[1] = signals->city_destroyed.Subscribe([this](const CityTrade* c) { OnCityDestroyed(c); });
+    subscriptions[2] = signals->player_destroyed.Subscribe([this](const Player* p) { OnPlayerDestroyed(p); });
+    subscriptions[3] = signals->war_declared.Subscribe(
+        [this](const Player* a, const Player* b, Int type, bool flag) { OnWarDeclared(a, b, type, flag); });
+}
+
+// Linux XP2 RVA 0x2c058a0
+void Manager::Uninitialize() {
+    next_id = 0;
+    graph.Uninitialize();
+    UnsubscribeFromSignals();
+}
+
+// Linux XP2 RVA 0x2c058e0
+void Manager::UnsubscribeFromSignals() {
+    if (!signals) return;
+    for (auto& unsubscribe : subscriptions) {
+        if (unsubscribe) unsubscribe();
+        unsubscribe = {};
+    }
+}
+
+// Linux XP2 RVA 0x2c05930
+void Manager::Reset() {
+    auto* game = signals;
+    Uninitialize();
+    Initialize(game);
+}
+
+// Linux XP2 RVA 0x2c0c1d0
+void Manager::OnUnitDestroyed(const Unit* unit) {
+    if (!unit || !signals || signals->uninitializing) return;
+    const auto& player = players.at(unit->key.owner);
+    if (player.scratch || player.observer || !unit->definition || !unit->trader) return;
+    Route removed;
+    graph.RemoveRouteByUnit(unit->key, removed);
+    CleanupRemovedRoute(removed, false, 3);
+}
+
+// Linux XP2 RVA 0x2c0c2d0
+void Manager::OnCityDestroyed(const CityTrade* destroyed) {
+    if (!destroyed || !signals || signals->uninitializing) return;
+    std::vector<Route> removed;
+    graph.RemoveRoutesByCity(destroyed->key, removed);
+    CleanupRemovedRoutes(removed, true, 4);
+
+    Int best = std::numeric_limits<Int>::max(), target = -1;
+    for (const auto& candidate : cities) {
+        if (candidate.key.owner != destroyed->key.owner || candidate.key == destroyed->key ||
+            candidate.delayed_death) continue;
+        const auto distance = map.GetPlotDistance(destroyed->plot, candidate.plot);
+        if (distance < best) {
+            best = distance;
+            target = candidate.plot;
+        }
+    }
+    if (!map.IsPlot(target)) return;
+    for (auto& unit : players.at(destroyed->key.owner).units) {
+        if (unit.plot != destroyed->plot || !unit.definition || !unit.trader || unit.IsOnActiveRoute(this))
+            continue;
+        place(*this, unit, target, 0);
+        if (effects.reset_operations) effects.reset_operations(unit.key);
+        unit.can_move = false;
+    }
+}
+
+// Linux XP2 RVA 0x2c0c600
+void Manager::OnPlayerDestroyed(const Player* player) {
+    if (!player || !signals || signals->uninitializing) return;
+    std::vector<Route> removed;
+    graph.RemoveRoutesByPlayer(player->GetPlayer(), removed);
+    CleanupRemovedRoutes(removed, true, 5);
+}
+
+// Linux XP2 RVA 0x2c0c690
+void Manager::OnWarDeclared(const Player* first, const Player* second, Int, bool) {
+    if (!first || !second) return;
+    std::vector<Route> removed;
+    graph.RemoveRoutesByPlayerPair(first->GetPlayer(), second->GetPlayer(), removed);
+    graph.RemoveRoutesByPlayerPair(second->GetPlayer(), first->GetPlayer(), removed);
+    CleanupRemovedRoutes(removed, true, 6);
 }
 
 // Linux XP2 RVA 0x2b95c50
@@ -1191,12 +1581,12 @@ Int Manager::CountOutgoingMajorTradingPartners(Int owner) const {
 
 // Linux XP2 RVA 0x2c06c10
 bool Manager::HasOutgoingRoute(CityID from, CityID to) const {
-    return graph.HasRoute(from, to);
+    return graph.HasRouteToCity(from, to);
 }
 
 // Linux XP2 RVA 0x2c0b900
 bool Manager::HasOutgoingRoute(CityID from, CityID to, UnitID unit) const {
-    return graph.HasRoute(from, to, unit);
+    return graph.HasRouteToCity(from, to, unit);
 }
 
 // Linux XP2 RVA 0x2c07e90
@@ -1256,6 +1646,23 @@ bool Manager::CanStartRouteWithResource(CityID from, CityID to, Int resource) co
     return CanStartRoute(from, to, false) && city(*this, from) && resource == -1;
 }
 
+// Linux XP2 RVA 0x2430020
+Route* Manager::EditRoute(CityID from, CityID to) {
+    return graph.EditRoute(from, to);
+}
+
+// Linux XP2 RVA 0x2430070
+const Route* Manager::GetRoute(CityID from, CityID to) const {
+    return graph.GetRoute(from, to);
+}
+
+// Linux XP2 RVA 0x2c0c8d0
+const Route* Manager::GetTempRoute(CityID from, CityID to) const {
+    for (const auto& route : temporary)
+        if (route.GetOriginCity() == from && route.GetDestinationCity() == to) return &route;
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2c064a0
 Route* Manager::EditTempRoute(CityID from, CityID to) {
     for (auto& r : temporary) if (r.origin == from && r.destination == to) return &r;
@@ -1294,7 +1701,7 @@ bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
     next_id = add(next_id, 1);
     route.Initialize(id, turn, unit.key, from, to, yield_count);
     unit.SetActiveRoute(from, to, effects.active_route);
-    graph.AddRoute(from, to, route);
+    graph.AddRouteToCity(from, to, route);
     if (effects.resource) effects.resource(resource, from, to);
     if (auto* temp = EditTempRoute(from, to)) {
         temp->finalizing = true;
@@ -1447,6 +1854,30 @@ void Manager::RelocateTrader(Unit* unit, Int preferred) {
     unit->can_move = false;
 }
 
+// Linux XP2 RVA 0x2c066b0
+bool Manager::IsInstantRoadPlacement(Int) const { return false; }
+
+// Linux XP2 RVA 0x2c0bd40
+Int Manager::CheckRoadAlongPath(const Path& path) const {
+    std::optional<Int> minimum;
+    for (const auto index : path) {
+        if (!map.IsPlot(index)) return 0;
+        const auto road = lookup(plots, index).road;
+        if (road == -1) return 0;
+        const auto found = road_placement.find(road);
+        if (found != road_placement.end() && (!minimum || found->second < *minimum))
+            minimum = found->second;
+    }
+    return minimum.value_or(0);
+}
+
+// Linux XP2 RVA 0x2c0bc90
+Int Manager::BestPathConnectingValue(CityID from, CityID to) const {
+    if (!HasExistingPath(from, to)) return 0;
+    const auto* path = graph.GetPathToCity(from, to);
+    return path ? CheckRoadAlongPath(*path) : 0;
+}
+
 // Linux XP2 RVA 0x2c0be40
 Int Manager::GetEarliestEndTurnForRoute(Int start) const {
     const auto scale = [&](Int n) { return economic.AdjustForGameSpeed(whole(n)) >> 8; };
@@ -1549,6 +1980,26 @@ void Manager::CountTransportationFeaturesAlongPath(const Path& path, Int owner,
     }
 }
 
+namespace {
+Int path_yield(const Manager& game, CityID from, CityID to, const Features& f, Int length, Int yield) {
+    const auto& player = game.players.at(from.owner);
+    Int total = 0;
+    accumulate(total, player.GetYieldPerTradingPostInForeignCity(yield, game), f.foreign_posts);
+    accumulate(total, player.GetYieldPerTradingPostInOwnCity(yield, game), f.own_posts);
+    const Int tile_rate = player.GetYieldPerPathTile(yield);
+    const Int tile_amount = add(multiply(tile_rate, whole(length)), tile_rate / 2);
+    total = add(total, whole(tile_amount >> 8));
+    if (length > 0 && yield == game.gold) {
+        const auto score = f.CalculateTransportationEfficiencyScore(&game.efficiency);
+        const auto ratio = std::min(whole(score) / length, game.efficiency.max_ratio_q8);
+        if (ratio > 0)
+            total = add(total, multiply(game.CalculateOriginYieldFromPotentialRoute(from, to, yield), ratio));
+    }
+    return total;
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x2c08a80
 Int Manager::CalculateOriginYieldFromPath(CityID from, CityID to, Int yield) const {
     if (from.owner == -1 || to.owner == -1) return 0;
@@ -1557,21 +2008,27 @@ Int Manager::CalculateOriginYieldFromPath(CityID from, CityID to, Int yield) con
     if (!path && FindNewPath(from, to, found)) path = &found;
     Features f;
     if (path) CountTransportationFeaturesAlongPath(*path, from.owner, f, false);
+    return path_yield(*this, from, to, f, path ? static_cast<Int>(path->size()) : 0, yield);
+}
+
+// Linux XP2 RVA 0x2c09140
+Amounts Manager::CalculateOriginYieldsFromPath(CityID from, CityID to) const {
+    Amounts result(yield_count);
+    if (from.owner == -1 || to.owner == -1) return result;
+    Path found;
+    auto* path = GetExistingPath(from, to);
+    if (!path && FindNewPath(from, to, found)) path = &found;
+    Features features;
+    if (path) CountTransportationFeaturesAlongPath(*path, from.owner, features, false);
     const auto length = path ? static_cast<Int>(path->size()) : 0;
-    const auto& player = players.at(from.owner);
-    Int total = 0;
-    accumulate(total, player.GetYieldPerTradingPostInForeignCity(yield, *this), f.foreign_posts);
-    accumulate(total, player.GetYieldPerTradingPostInOwnCity(yield, *this), f.own_posts);
-    const Int tile_rate = player.GetYieldPerPathTile(yield);
-    const Int tile_amount = add(multiply(tile_rate, whole(length)), tile_rate / 2);
-    total = add(total, whole(tile_amount >> 8));
-    if (length > 0 && yield == gold) {
-        const auto score = f.CalculateTransportationEfficiencyScore(&efficiency);
-        const auto ratio = std::min(whole(score) / length, efficiency.max_ratio_q8);
-        if (ratio > 0)
-            total = add(total, multiply(CalculateOriginYieldFromPotentialRoute(from, to, yield), ratio));
-    }
-    return total;
+    for (Int i = 0; i < yield_count; ++i)
+        result[i] = path_yield(*this, from, to, features, length, i);
+    return result;
+}
+
+// Linux XP2 RVA 0x2c095c0
+Amounts Manager::CalculateDestinationYieldsFromPath(CityID, CityID) const {
+    return Amounts(yield_count);
 }
 
 // Linux XP2 RVA 0x2c095b0
@@ -1594,6 +2051,37 @@ Int Manager::CalculateOriginYieldFromPotentialRoute(CityID from, CityID to, Int 
     return total;
 }
 
+// Linux XP2 RVA 0x2c08780
+Amounts Manager::CalculateOriginYieldsFromPotentialRoute(CityID from, CityID to) const {
+    Amounts values(yield_count);
+    const auto* a = city(*this, from);
+    const auto* b = city(*this, to);
+    if (!a || !b) return values;
+    for (const auto& row : district_rows) {
+        if (!within(row.yield, yield_count)) continue;
+        auto& value = values[row.yield];
+        value = add(value, fixed(row.origin * lookup(a->districts, row.district)));
+        const auto change = from.owner == to.owner ? row.domestic_destination : row.international_destination;
+        value = add(value, fixed(change * lookup(b->districts, row.district)));
+    }
+    return values;
+}
+
+// Linux XP2 RVA 0x2c089a0
+Amounts Manager::CalculateDestinationYieldsFromPotentialRoute(CityID, CityID) const {
+    return Amounts(yield_count);
+}
+
+// Linux XP2 RVA 0x2c089f0
+Amounts Manager::CalculateOriginYieldsFromAttachingResource(CityID, CityID, Int) const {
+    return Amounts(yield_count);
+}
+
+// Linux XP2 RVA 0x2c08a40
+Amounts Manager::CalculateDestinationYieldsFromAttachingResource(CityID, CityID, Int) const {
+    return Amounts(yield_count);
+}
+
 // Linux XP2 RVA 0x2c08990
 Int Manager::CalculateDestinationYieldFromPotentialRoute(CityID, CityID, Int) const {
     return 0;
@@ -1611,7 +2099,7 @@ Int Manager::CalculateDestinationYieldFromAttachingResource(CityID, CityID, Int,
 
 namespace {
 const Route* resolve_route(Manager& game, CityID from, CityID to, Int resource) {
-    if (auto* route = game.graph.EditRoute(from, to)) return route;
+    if (auto* route = game.EditRoute(from, to)) return route;
     if (auto* route = game.EditTempRoute(from, to)) return route;
     auto& route = game.CreateTempRoute(from, to, resource);
     if (game.effects.preview) game.effects.preview(route);
@@ -1635,8 +2123,17 @@ void add_local(Int& total, const CityTrade& a, const CityTrade& b, const Player&
         }
     }
 }
-void add_resource(Int& total, Int rate, Int count) {
-    if (rate > 0) accumulate(total, rate, count);
+// Native InitializeOnUse<int> objects last for a single modifier calculation.
+auto on_demand(const ModifierCounts& counts, Int (ModifierCounts::*query)() const) {
+    return [&counts, query, value = std::optional<Int>{}]() mutable {
+        if (!value) value = (counts.*query)();
+        return *value;
+    };
+}
+
+template<class Count>
+void add_resource(Int& total, Int rate, Count& count) {
+    if (rate > 0) accumulate(total, rate, count());
 }
 } // namespace
 
@@ -1652,6 +2149,27 @@ Int Manager::GetYieldBonusForProgressDifference(Int owner, Int yield, Int other)
     if (gap <= 0 || divisor == 0) return 0;
     return whole(add(add(gap, divisor), -1) / divisor);
 }
+
+// Linux XP2 RVA 0x2c0ca40
+Int ModifierCounts::DestinationSpecialties() const { return destination.specialties; }
+
+// Linux XP2 RVA 0x2c0cb40
+Int ModifierCounts::DestinationStrategic() const { return destination.strategic; }
+
+// Linux XP2 RVA 0x2c0cc30
+Int ModifierCounts::DestinationLuxury() const { return destination.luxury; }
+
+// Linux XP2 RVA 0x2c0cd20
+Int ModifierCounts::OriginSpecialties() const { return origin.specialties; }
+
+// Linux XP2 RVA 0x2c0ce20
+Int ModifierCounts::OriginBonus() const { return origin.bonus; }
+
+// Linux XP2 RVA 0x2c0cf10
+Int ModifierCounts::OriginLuxury() const { return origin.luxury; }
+
+// Linux XP2 RVA 0x2c0d000
+Int ModifierCounts::OriginStrategic() const { return origin.strategic; }
 
 // Linux XP2 RVA 0x2c096f0
 Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int resource,
@@ -1670,6 +2188,14 @@ Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int 
     const auto& target = players.at(to.owner);
     const bool allied = target.allied.contains(from.owner);
     const bool suzerain = target.suzerain == from.owner || source.suzerain == to.owner;
+    const ModifierCounts counts{*a, *b};
+    auto destination_specialties = on_demand(counts, &ModifierCounts::DestinationSpecialties);
+    auto destination_strategic = on_demand(counts, &ModifierCounts::DestinationStrategic);
+    auto destination_luxury = on_demand(counts, &ModifierCounts::DestinationLuxury);
+    auto origin_specialties = on_demand(counts, &ModifierCounts::OriginSpecialties);
+    auto origin_bonus = on_demand(counts, &ModifierCounts::OriginBonus);
+    auto origin_luxury = on_demand(counts, &ModifierCounts::OriginLuxury);
+    auto origin_strategic = on_demand(counts, &ModifierCounts::OriginStrategic);
     const bool overseas = a->continent != b->continent;
     const auto* route = use_route ? resolve_route(*this, from, to, resource) : nullptr;
     for (Int i = 0; i < yield_count; ++i) {
@@ -1677,15 +2203,15 @@ Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int 
         Int total = source.GetFlatYieldBonus(i);
         if (from.owner == to.owner) {
             accumulate(total, source.GetFlatYieldBonusForDomestic(i, false));
-            accumulate(total, source.GetPerSpecialtyDistrictYieldBonusForDomestic(i), b->specialties);
+            accumulate(total, source.GetPerSpecialtyDistrictYieldBonusForDomestic(i), destination_specialties());
             if (overseas) accumulate(total, source.GetFlatYieldBonusForDomestic(i, true));
             accumulate(total, a->GetFlatYieldBonusForDomestic(i));
             accumulate(total, b->GetFlatYieldBonusToOthersForDomestic(i));
-            add_resource(total, a->GetYieldPerLocalBonusResourceForDomestic(i), a->bonus);
-            add_resource(total, a->GetYieldPerDestinationStrategicResourceForDomestic(i), b->strategic);
+            add_resource(total, a->GetYieldPerLocalBonusResourceForDomestic(i), origin_bonus);
+            add_resource(total, a->GetYieldPerDestinationStrategicResourceForDomestic(i), destination_strategic);
         } else {
             accumulate(total, source.GetFlatYieldBonusForInternational(i, false));
-            accumulate(total, source.GetPerSpecialtyDistrictYieldBonusForInternational(i), b->specialties);
+            accumulate(total, source.GetPerSpecialtyDistrictYieldBonusForInternational(i), destination_specialties());
             accumulate(total, GetYieldBonusForProgressDifference(from.owner, i, to.owner));
             accumulate(total, target.GetFlatYieldBonusToOthers(i));
             const Int city_bonus = b->GetFlatYieldBonusToOthers(i);
@@ -1702,13 +2228,13 @@ Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int 
                 accumulate(total, source.GetFlatYieldBonusForCulturalDominance(i));
             }
             accumulate(total, a->GetFlatYieldBonusForInternational(i));
-            add_resource(total, a->GetYieldPerLocalBonusResourceForInternational(i), a->bonus);
-            add_resource(total, a->GetYieldPerDestinationLuxuryResourceForInternational(i), b->luxury);
-            add_resource(total, a->GetYieldPerDestinationStrategicResourceForInternational(i), b->strategic);
-            add_resource(total, a->GetYieldPerLocalLuxuryResourceForInternational(i), a->luxury);
-            add_resource(total, a->GetYieldPerLocalStrategicResourceForInternational(i), a->strategic);
+            add_resource(total, a->GetYieldPerLocalBonusResourceForInternational(i), origin_bonus);
+            add_resource(total, a->GetYieldPerDestinationLuxuryResourceForInternational(i), destination_luxury);
+            add_resource(total, a->GetYieldPerDestinationStrategicResourceForInternational(i), destination_strategic);
+            add_resource(total, a->GetYieldPerLocalLuxuryResourceForInternational(i), origin_luxury);
+            add_resource(total, a->GetYieldPerLocalStrategicResourceForInternational(i), origin_strategic);
             if (target.city_state) {
-                accumulate(total, source.GetCityStateDistrictTradeRouteBonus(i), a->specialties);
+                accumulate(total, source.GetCityStateDistrictTradeRouteBonus(i), origin_specialties());
                 accumulate(total, source.GetFlatYieldBonusForCityState(i));
             }
         }
@@ -1807,6 +2333,74 @@ Int Manager::CalculateTradeRouteDestinationYield(CityID from, CityID to, Int yie
     // This branch compares complete city IDs, including on domestic routes.
     if (from != to) total = multiply(total, player.GetInternationalYieldModifier(yield));
     return multiply(total, player.GetDestinationYieldModifier(yield));
+}
+
+// Linux XP2 RVA 0x2bf5770
+void Add(Amounts& total, const Amounts& other) {
+    for (std::size_t i = 0; i < std::min(total.size(), other.size()); ++i)
+        total[i] = add(total[i], other[i]);
+}
+
+// Linux XP2 RVA 0x2be3de0
+Amounts Manager::CalculateTradeRouteOriginYields(CityID from, CityID to, Int resource, bool skip_path) {
+    // The native invalid-owner clear falls through to this full buffer assignment.
+    auto total = CalculateOriginYieldsFromPotentialRoute(from, to);
+    Add(total, CalculateOriginYieldsFromAttachingResource(from, to, resource));
+    if (!skip_path) Add(total, CalculateOriginYieldsFromPath(from, to));
+    Add(total, CalculateOriginYieldsFromModifiers(from, to, resource, !skip_path, -1));
+    if (!players.contains(from.owner)) return total;
+    const auto& player = players.at(from.owner);
+    for (Int i = 0; i < yield_count; ++i) {
+        total[i] = multiply(total[i], player.GetOriginYieldModifier(i));
+        if (from.owner != to.owner) total[i] = multiply(total[i], player.GetInternationalYieldModifier(i));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2be4380
+Amounts Manager::CalculateTradeRouteDestinationYields(CityID from, CityID to, Int resource, bool skip_path) {
+    // The native invalid-owner clear falls through to this full buffer assignment.
+    auto total = CalculateDestinationYieldsFromPotentialRoute(from, to);
+    Add(total, CalculateDestinationYieldsFromAttachingResource(from, to, resource));
+    if (!skip_path) Add(total, CalculateDestinationYieldsFromPath(from, to));
+    Add(total, CalculateDestinationYieldsFromModifiers(from, to, resource, !skip_path, -1));
+    if (!players.contains(to.owner)) return total;
+    const auto& player = players.at(to.owner);
+    // Unlike the scalar destination calculation, this checks owners and scales destination first.
+    for (Int i = 0; i < yield_count; ++i) {
+        total[i] = multiply(total[i], player.GetDestinationYieldModifier(i));
+        if (from.owner != to.owner) total[i] = multiply(total[i], player.GetInternationalYieldModifier(i));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2c0b460
+Int Manager::CalculateOriginReligiousPressureFromPotentialRoute(CityID from, CityID to, Int type) const {
+    const auto* source = city(*this, to);
+    if (!source || !source->religion || source->religion->GetMajorityReligion() != type) return 0;
+    const auto base = fixed(pressure_origin);
+    if (from.owner == -1) return base;
+    return add(base, multiply(base, whole(players.at(from.owner).pressure_origin_modifier)) / 100);
+}
+
+// Linux XP2 RVA 0x2c0b570
+Int Manager::CalculateDestinationReligiousPressureFromPotentialRoute(CityID from, CityID, Int type) const {
+    const auto* source = city(*this, from);
+    if (!source || !source->religion || source->religion->GetMajorityReligion() != type) return 0;
+    const auto base = fixed(pressure_destination);
+    if (from.owner == -1) return base;
+    return add(base, multiply(base, whole(players.at(from.owner).pressure_destination_modifier)) / 100);
+}
+
+Int Manager::TradePressure(const religion::CityReligion& source, const religion::CityReligion& target,
+                           Int type, bool reverse) const {
+    auto a = std::ranges::find(cities, &source, &CityTrade::religion);
+    auto b = std::ranges::find(cities, &target, &CityTrade::religion);
+    if (a == cities.end() || b == cities.end()) return 0;
+    if (reverse) std::swap(a, b);
+    if (!HasOutgoingRoute(a->key, b->key)) return 0;
+    return reverse ? CalculateOriginReligiousPressureFromPotentialRoute(a->key, b->key, type)
+                   : CalculateDestinationReligiousPressureFromPotentialRoute(a->key, b->key, type);
 }
 
 // Linux XP2 RVA 0x2c0b670

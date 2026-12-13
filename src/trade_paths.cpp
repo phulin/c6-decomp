@@ -456,11 +456,15 @@ void Graph::UpdatePaths(Manager& game, CityID from, Int owner) {
     const auto count = std::min<std::size_t>(work.size(), maximum) - 1;
     std::vector<PathfinderCachingJob> workers(count, PathfinderCachingJob{game});
     for (auto& worker : workers) worker.Initialize(work, claims);
-    JobSet jobs;
-    for (auto& worker : workers) SubmitJob(jobs, worker);
-    RunJobs(jobs);
+    // Own the async futures in this scope so a throwing host callback joins
+    // all workers before their borrowed claims and path entries are destroyed.
+    JobSet batch;
+    if (jobs) std::swap(batch, *jobs);
+    for (auto& worker : workers) SubmitJob(batch, worker);
+    RunJobs(batch);
     caller.Execute();
-    WaitForJobs(jobs);
+    WaitForJobs(batch);
+    if (jobs) std::swap(batch, *jobs);
 }
 
 // Linux XP2 RVA 0x2bfbaf0

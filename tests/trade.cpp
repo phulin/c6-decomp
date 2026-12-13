@@ -3,6 +3,8 @@
 #include "c6/congress.hpp"
 #include "c6/research_init.hpp"
 #include "c6/religion.hpp"
+#include "c6/treaty_terms.hpp"
+#include "c6/war_declaration.hpp"
 
 #include <iostream>
 #include <limits>
@@ -684,6 +686,449 @@ void graph() {
     check(e.starts == 2 && e.ends == 2 && e.cursor == 0, "replacement resets path index");
 }
 
+void graph_indexes() {
+    Fixture f;
+    auto& game = f.game;
+    auto& g = game.graph;
+    const Vertex a(home), b(foreign);
+    check(a.city == home && b.city == foreign && g.Validate() && !g.jobs && !g.next_id,
+          "city vertex owner and local id survive conversion");
+    auto* edge = g.AddEdge(home, foreign);
+    check(edge && g.EditEdge(0) == edge && !g.EditEdge(-1) && g.EditEdge(a, b) == edge &&
+          g.GetEdge(a, b) == edge && g.EditEdge(home, foreign) == edge && !g.AddEdge(a, b) &&
+          !g.HasPath(home, foreign) && g.Validate(), "both adjacency tables populated once");
+    g.AddPath(home, foreign, {0, 1, 4});
+    g.AddPath(local, abroad, {2, 3, 6});
+    check(g.HasPath(home, foreign) && !g.HasPath(foreign, home), "directed path");
+    Route route;
+    route.Initialize(19, 1, trader, home, foreign, 6);
+    route.AdjustOriginYieldAmount(gold, 131);
+    g.AddRouteToCity(home, foreign, route);
+    link(game, foreign, home, 23);
+    check(g.HasRouteToCity(home, foreign) && g.HasRouteToCity(home, foreign, trader) &&
+          !g.HasRouteToCity(home, foreign, {1, trader.id}) && !g.HasRouteToCity(local, abroad),
+          "route wrappers compare both unit components");
+    check(g.EditRoute(a, b) == &edge->route && g.GetRoute(a, b) == game.EditRoute(home, foreign) &&
+          game.GetRoute(home, foreign) == &edge->route && !game.GetRoute(local, abroad),
+          "all graph and manager views share the live route");
+    auto& preview = game.CreateTempRoute(home, local, -1);
+    check(game.GetTempRoute(home, local) == &preview && !game.GetTempRoute(local, home),
+          "preview lookup is directed");
+    std::vector<Int> seen;
+    auto visit = [&](const Route& r) { seen.push_back(r.id); };
+    g.IterateRoutes(visit);
+    game.IterateRoutes(visit);
+    check(seen == std::vector<Int>{19, 23, 19, 23}, "all active directions without previews or cache");
+    check(g.CountOutgoingRoutes(a) == 1 && g.CountIncomingRoutes(b) == 1 &&
+          g.CountOutgoingRoutes(home) == 1 && g.CountIncomingRoutes(foreign) == 1 &&
+          g.CountOutgoingRoutesYield(game, a, gold) == 131 &&
+          g.CountOutgoingRoutesYield(game, home, gold) == 131 &&
+          g.CountIncomingRoutesYield(game, b, gold) == 131 &&
+          g.CountIncomingRoutesYield(game, foreign, gold) == 131, "city and vertex yield queries");
+    check(g.CountRouteToCityStarts(home, foreign) == 1 && g.CountRouteStarts(a, b) == 1 &&
+          !g.CountRouteToCityCompletions(home, foreign) && !g.CountRouteCompletions(a, b) &&
+          !g.CountRouteToCityStarts(local, home), "start history");
+    edge->RemoveCurrentRoute();
+    check(g.CountRouteToCityCompletions(home, foreign) == 1 && g.CountRouteCompletions(a, b) == 1 &&
+          !g.CountRouteToCityCompletions(local, home), "retained history after cancellation");
+    check(!g.RemoveEdgeByID(8) && g.RemoveEdgeByID(1) && !g.EditEdge(1) && g.EditEdge(2) &&
+          !g.GetEdge(local, abroad) && g.Validate() && g.next_id == 3,
+          "middle removal preserves other indexed records and high water mark");
+    g.by_id[2] = 0;
+    check(!g.Validate(), "wrong id mapping");
+    g.by_id[2] = 1;
+    g.outgoing[a].erase(b);
+    check(!g.Validate(), "missing outgoing edge");
+    g.outgoing[a][b] = 0;
+    g.incoming[b][a] = 1;
+    check(!g.Validate(), "incoming edge points to wrong direction");
+    g.incoming[b][a] = 0;
+    g.incoming[a][a] = 0;
+    check(!g.Validate(), "extra incoming mapping");
+    g.incoming[a].erase(a);
+    g.outgoing[a][a] = 0;
+    check(!g.Validate(), "extra outgoing mapping");
+    g.outgoing[a].erase(a);
+    g.edges.emplace_back();
+    check(!g.Validate(), "unregistered allocation");
+    g.Initialize();
+    check(g.Validate() && !g.next_id && g.edges.empty() && g.jobs, "initialize empty graph and jobs");
+    g.AddEdge(a, b);
+    g.Clear();
+    check(g.jobs && g.edges.empty() && !g.next_id && g.Validate(), "clear keeps job list");
+    g.AddEdge(a, b);
+    g.Uninitialize();
+    check(!g.jobs && g.edges.empty() && !g.next_id && g.Validate(), "uninitialize frees job list");
+}
+
+void graph_removals() {
+    Fixture f;
+    auto& game = f.game;
+    auto& g = game.graph;
+    link(game, home, foreign, 11);
+    link(game, local, abroad, 12);
+    link(game, foreign, home, 13);
+    link(game, abroad, foreign, 14);
+    Route removed;
+    g.RemoveRouteByUnit({2, trader.id}, removed);
+    check(removed.id == -1, "absent trader leaves output untouched");
+    g.RemoveRouteByUnit(trader, removed);
+    check(removed.id == 11 && !g.HasRoute(home, foreign) && g.HasRoute(local, abroad),
+          "unit removes first active match only");
+    std::vector<Route> batch{removed};
+    g.RemoveRoutesByCity(home, batch);
+    check(batch.size() == 2 && batch[1].id == 13 && !g.HasRoute(foreign, home), "remove incoming city match");
+    g.RemoveRoutesByPlayer(0, batch);
+    check(batch.size() == 3 && batch[2].id == 12 && g.HasRoute(abroad, foreign), "player endpoint removal");
+    g.RemoveRoutesByPlayer(1, batch);
+    check(batch.size() == 4 && batch.back().id == 14 && g.HasPath(abroad, foreign) && g.Validate(),
+          "domestic route removed once and paths retained");
+}
+
+void lifecycle() {
+    Signals events;
+    {
+        Fixture f;
+        auto& g = f.game;
+        check(!g.next_id && g.temporary.empty() && !g.signals, "manager constructor");
+        g.Initialize(nullptr);
+        g.SubscribeToSignals();
+        g.UnsubscribeFromSignals();
+        link(g, home, foreign, 1);
+        g.OnUnitDestroyed(&f.p.units[0]);
+        g.OnCityDestroyed(&g.cities[0]);
+        g.OnPlayerDestroyed(&f.p);
+        check(g.HasOutgoingRoute(home, foreign), "no destruction processing without game");
+        g.CreateTempRoute(home, local, -1);
+        g.next_id = 30;
+        g.Initialize(&events);
+        check(g.graph.edges.empty() && g.graph.jobs && !g.next_id && g.CountTempRoutes() == 1 &&
+              !events.war_declared.Empty() && !events.city_destroyed.Empty() &&
+              !events.unit_destroyed.Empty() && !events.player_destroyed.Empty(), "four subscriptions");
+        g.UnsubscribeFromSignals();
+        check(events.war_declared.Empty() && events.unit_destroyed.Empty() &&
+              events.city_destroyed.Empty() && events.player_destroyed.Empty(), "detach all");
+        g.SubscribeToSignals();
+        link(g, foreign, home, 3);
+        link(g, home, foreign, 2);
+        link(g, local, home, 4);
+        std::vector<Int> ended;
+        g.effects.ended = [&](const Route& r, bool complete) {
+            check(!complete && !g.HasOutgoingRoute(foreign, home) && !g.HasOutgoingRoute(home, foreign),
+                  "war deactivates both directions before cleanup");
+            ended.push_back(r.id);
+        };
+        g.OnWarDeclared(nullptr, &f.q, 0, false);
+        g.OnWarDeclared(&f.p, nullptr, 0, false);
+        check(ended.empty(), "missing war participant");
+        events.war_declared.Emit(&f.p, &f.q, 9, true);
+        check(ended == std::vector<Int>{2, 3} && g.HasOutgoingRoute(local, home),
+              "declaring player first, domestic route remains");
+        g.next_id = 88;
+        g.Reset();
+        check(g.signals == &events && !events.war_declared.Empty() && !g.next_id && g.graph.jobs &&
+              g.graph.edges.empty() && g.CountTempRoutes() == 1 && ended.size() == 2,
+              "reset retains game, external roster and previews");
+        g.effects.ended = {};
+        link(g, home, foreign, 5);
+        g.OnWarDeclared(&f.p, &f.q, -1, false);
+        check(!g.HasOutgoingRoute(home, foreign), "direct war dispatch");
+        link(g, home, foreign, 6);
+        g.Uninitialize();
+        check(!g.graph.jobs && !g.next_id && g.graph.edges.empty() && events.war_declared.Empty() &&
+              g.CountTempRoutes() == 1, "teardown preserves previews");
+        g.Initialize(&events);
+    }
+    check(events.war_declared.Empty() && events.city_destroyed.Empty() &&
+          events.player_destroyed.Empty() && events.unit_destroyed.Empty(), "destructor disconnects listeners");
+}
+
+void destruction() {
+    Fixture f;
+    Signals events;
+    auto& g = f.game;
+    g.Initialize(&events);
+    auto& u = f.p.units.front();
+    check(g.StartRoute(u, home, foreign, -1), "start for unit destruction");
+    u.plot = 1;
+    Int ended = 0;
+    g.effects.ended = [&](const Route&, bool complete) {
+        check(!complete, "destruction cancels");
+        ++ended;
+    };
+    events.uninitializing = true;
+    events.unit_destroyed.Emit(&u);
+    events.city_destroyed.Emit(&g.cities[0]);
+    events.player_destroyed.Emit(&f.p);
+    events.uninitializing = false;
+    g.OnUnitDestroyed(nullptr);
+    g.OnCityDestroyed(nullptr);
+    g.OnPlayerDestroyed(nullptr);
+    f.p.scratch = true;
+    g.OnUnitDestroyed(&u);
+    f.p.scratch = false;
+    f.p.observer = true;
+    g.OnUnitDestroyed(&u);
+    f.p.observer = false;
+    u.definition = false;
+    g.OnUnitDestroyed(&u);
+    u.definition = true;
+    u.trader = false;
+    g.OnUnitDestroyed(&u);
+    u.trader = true;
+    check(!ended && u.IsOnActiveRoute(&g), "teardown, missing objects and excluded units ignored");
+    events.unit_destroyed.Emit(&u);
+    g.OnUnitDestroyed(&u);
+    check(ended == 1 && !u.IsOnActiveRoute(&g) && u.plot == 1 && g.cities[2].foreign_routes == 0,
+          "destroyed unit cleaned once without relocation");
+    link(g, home, local, 10);
+    link(g, foreign, home, 11);
+    link(g, abroad, foreign, 12);
+    g.cities[0].delayed_death = true;
+    f.p.units.push_back({{0, 23}, 0});
+    f.p.units.push_back({{0, 24}, 0});
+    f.p.units.back().trader = false;
+    g.cities.push_back({{0, 10}, 42}); // tied with local
+    g.cities.push_back({{0, 11}, 43});
+    g.cities.back().delayed_death = true;
+    std::vector<std::uint32_t> resets;
+    g.effects.reset_operations = [&](UnitID id) { resets.push_back(id.id); };
+    events.city_destroyed.Emit(&g.cities[0]);
+    check(ended == 3 && g.HasOutgoingRoute(abroad, foreign) && f.p.units[0].plot == 2 &&
+          f.p.units[1].plot == 2 && !f.p.units[1].can_move && f.p.units[2].plot == 0 &&
+          resets == std::vector<std::uint32_t>{trader.id, 23},
+          "city cleanup then idle trader evacuation, first closest living city wins");
+    f.p.units[1].plot = 2;
+    g.cities[4].delayed_death = true;
+    g.OnCityDestroyed(&g.cities[1]);
+    check(f.p.units[1].plot == 2 && resets.size() == 2, "no alternate city");
+    events.player_destroyed.Emit(&f.q);
+    check(ended == 4 && !g.HasOutgoingRoute(abroad, foreign), "player cleanup");
+    link(g, local, foreign, 13);
+    g.OnPlayerDestroyed(&f.q);
+    check(ended == 5 && g.graph.Validate(), "direct player destruction removes incoming route");
+}
+
+void recorded_interruption() {
+    namespace dip = c6::diplomacy;
+    Fixture f;
+    auto& game = f.game;
+    Signals events;
+    game.Initialize(&events);
+    auto& u = f.p.units.front();
+    const auto from = f.map.GetPlotIndex(18, 11);
+    const auto to = f.map.GetPlotIndex(16, 7);
+    game.cities = {{home, from}, {foreign, to}};
+    u.plot = from;
+    f.p.capacity = 1;
+    // Open land and range are synthetic. Compare the two unit positions in
+    // linux-trade-war/native-1/action/route-round-{0,1}/after-unit-0-262147.bin.
+    for (unsigned i = 0; i < game.map.GetPlotCount(); ++i) f.p.revealed.insert(i);
+    game.base_range = 8;
+    game.effects.find_path = {};
+    game.effects.has_new_path = {};
+    check(game.StartRoute(u, home, foreign, -1), "international trip for war interruption");
+    MakeTradeRoute order{from, to, 1};
+    order.Update(game, u);
+    check(game.map.GetPlotXY(u.plot) == PlotCoord{18, 10} && u.IsOnActiveRoute(&game),
+          "archived pre-war position");
+
+    c6::Random random;
+    random.Initialize(846759088);
+    random.calls = 603;
+    random.SetSynchronous(true);
+    game.gameplay = &random;
+    c6::Treasury money{0};
+    c6::TreasuryInputs income;
+    c6::PlayerResources stock{c6::Economic{100}, {}};
+    dip::PlayerDiplomacy players[2];
+    dip::DiplomaticRelations relations{2};
+    const std::array<Int, 2> alive{0, 1};
+    c6::deals::Treaties treaties{relations, {}, {}, alive};
+    c6::deals::Context context;
+    context.treaties = &treaties;
+    context.turn = game.turn;
+    for (auto id : alive) {
+        players[id].player = id;
+        relations.players[id] = &players[id];
+        context.players.emplace(id, c6::deals::Player{money, income, stock});
+    }
+    dip::WarContext world{context};
+    world.declared = [&](Int first, Int second, dip::Id type, bool joint) {
+        check(relations.IsAtWar(first, second), "relation established before trade signal");
+        game.players.at(first).war.insert(second);
+        game.players.at(second).war.insert(first);
+        events.war_declared.Emit(&game.players.at(first), &game.players.at(second), Int(type), joint);
+    };
+    players[0].DeclareWarOn(1, dip::war::formal, false, false, false, world);
+    check(u.IsOnActiveRoute(&game), "rejected declaration leaves route active");
+    players[0].DeclareWarOn(1, dip::war::surprise, false, true, false, world);
+    check(game.map.GetPlotXY(u.plot) == PlotCoord{18, 11} && !u.IsOnActiveRoute(&game) &&
+          game.graph.HasPath(home, foreign) && game.cities[1].foreign_routes == 0,
+          "archived post-war position, retained path and passing count cleanup");
+    check(random.seed == 846759088 && random.calls == 603 && random.resets == 0 && random.sync == 1,
+          "unchanged gameplay RNG in both archived stages");
+}
+
+void road_queries() {
+    Fixture f;
+    auto& g = f.game;
+    auto& graph = g.graph;
+    const Path path{0, 1, 2};
+    check(!g.IsInstantRoadPlacement(0) && !g.IsInstantRoadPlacement(-1), "no instant placement");
+    g.road_placement = {{5, 21}, {2, 16}, {6, -5}};
+    g.plots[0].road = 5;
+    g.plots[1].road = 2;
+    g.plots[1].pillaged = true;
+    g.plots[2].road = 4;
+    check(!g.CheckRoadAlongPath({}) && !g.CheckRoadAlongPath({0, -1}) &&
+          !g.CheckRoadAlongPath({0, 3}) && !g.CheckRoadAlongPath({2}) &&
+          g.CheckRoadAlongPath(path) == 16, "missing road stops, missing definition skips, pillage ignored");
+    graph.AddPath(home, local, path);
+    check(g.BestPathConnectingValue(home, local) == 16 && !g.BestPathConnectingValue(local, home),
+          "cached directed path only");
+    g.plots[0].road = 6;
+    check(g.BestPathConnectingValue(home, local) == -5, "signed minimum includes start");
+    check(!graph.HasActiveRoute(1) && !g.GetPlotRouteConnectivity({1, 0}), "untraveled cache");
+    Route route;
+    route.Initialize(4, 1, trader, home, local, 6);
+    graph.AddRouteToCity(home, local, route);
+    auto* e = graph.EditEdge(home, local);
+    check(graph.HasActiveRoute(0) && g.HasActiveRoute(1) && g.HasActiveRoute(*f.map.GetPlot(1)) &&
+          g.HasActiveRoute(PlotCoord{2, 0}) && !g.HasActiveRoute(3) &&
+          !graph.GetPlotRouteConnectivity(g, {0, 0}), "active path ahead of cursor");
+    e->AdvancePathToNextPlot();
+    check(g.GetPlotRouteConnectivity({0, 0}) == (10ull << 60) && !g.GetPlotRouteConnectivity({1, 0}),
+          "first outward leg includes only departed plots");
+    e->AdvancePathToNextPlot();
+    check(graph.GetPlotRouteConnectivity(g, {1, 0}) == (1ull << 42) &&
+          !g.GetPlotRouteConnectivity({2, 0}), "west to east turn encoded");
+    e->AdvancePathToNextPlot();
+    check(g.GetPlotRouteConnectivity({2, 0}) == (13ull << 60), "return path includes destination");
+    e->RemoveCurrentRoute();
+    check(!g.HasActiveRoute(0) && g.GetPlotRouteConnectivity({1, 0}) == (3ull << 42) &&
+          g.GetPlotRouteConnectivity({2, 0}) == (5ull << 60), "inactive route history");
+    e->path = {8, 1, 9};
+    check(!g.GetPlotRouteConnectivity({1, 0}), "identical directions omitted");
+    for (auto index : e->path) g.plots[index].portal.emplace();
+    std::vector<Int> sources;
+    g.effects.portal_source = [&](Int first, Int second) {
+        sources.push_back(first);
+        return second == 1 ? 0 : 2;
+    };
+    check(g.GetPlotRouteConnectivity({1, 0}) == (3ull << 42) && sources == std::vector<Int>{8, 1},
+          "directed portal pairs substitute the first portal's shared-area source");
+}
+
+void batch_yields() {
+    Fixture f;
+    auto& g = f.game;
+    g.yield_count = 3;
+    const Amounts zero(3);
+    g.cities[0].districts[1] = 2;
+    g.cities[1].districts[1] = 1;
+    g.cities[2].districts[1] = 2;
+    g.district_rows = {{1, gold, 0.25f, 0.5f, 1.25f}, {1, production, -0.1f, 1, 2},
+                       {1, production, 0.5f, 0, 0}, {1, -1, 3, 3, 3}, {1, 3, 3, 3, 3}};
+    check(g.CalculateOriginYieldsFromPotentialRoute(home, local) == Amounts{0, 460, 256} &&
+          g.CalculateOriginYieldsFromPotentialRoute(home, foreign) == Amounts{0, 1228, 768} &&
+          g.CalculateOriginYieldsFromPotentialRoute(no_city, local) == zero,
+          "all district yields, duplicate and invalid rows, signed fractions");
+    check(g.CalculateDestinationYieldsFromPotentialRoute(home, foreign) == zero &&
+          g.CalculateOriginYieldsFromAttachingResource(home, foreign, 5) == zero &&
+          g.CalculateDestinationYieldsFromAttachingResource(home, local, -1) == zero &&
+          g.CalculateDestinationYieldsFromPath(home, foreign) == zero &&
+          g.CalculateOriginYieldsFromPath(home, no_city) == zero, "zero vectors sized by definitions");
+    Int searches = 0;
+    g.effects.find_path = [&](CityID, CityID) {
+        ++searches;
+        return Path{0, 1, 2, 3, 4};
+    };
+    g.cities[1].posts[0] = true;
+    g.cities[2].posts[0] = true;
+    f.p.rates[gold].foreign_post = 7;
+    f.p.rates[gold].own_post = 3;
+    f.p.rates[production].path_tile = -47;
+    g.plots[1].water = true;
+    g.efficiency = {0, 0, 0, 2, 256};
+    check(g.CalculateOriginYieldsFromPath(home, foreign) == Amounts{0, -512, 316} && searches == 1,
+          "one cold search shared across path yields");
+    g.graph.AddPathToCity(home, foreign, {0, 1, 2, 3, 4});
+    g.efficiency.max_ratio_q8 = 64;
+    check(g.CalculateOriginYieldsFromPath(home, foreign) == Amounts{0, -512, 202} && searches == 1,
+          "cached path and efficiency cap");
+    Amounts total{std::numeric_limits<Int>::max(), 4, 5};
+    Add(total, {1, -1});
+    check(total == Amounts{std::numeric_limits<Int>::min(), 3, 5}, "add wraps on the common prefix");
+    Add(total, {0, 2, 1, 4});
+    check(total == Amounts{std::numeric_limits<Int>::min(), 5, 6}, "longer source truncated");
+    g.district_rows.clear();
+    f.p.rates.clear();
+    auto& p = f.p.rates[production];
+    auto& q = f.q.rates[production];
+    p.origin_multiplier = 257;
+    p.international_multiplier = 384;
+    q.international_multiplier = 257;
+    q.destination_multiplier = 384;
+    g.effects.preview = [&](Route& r) { r.AdjustOriginYieldAmount(production, 257); };
+    check(g.CalculateTradeRouteOriginYields(home, foreign, -1, true) == zero &&
+          g.CalculateTradeRouteDestinationYields(home, foreign, -1, true) == zero &&
+          g.temporary.empty(), "skip suppresses preview");
+    check(g.CalculateTradeRouteOriginYields(home, foreign, -1, false) == Amounts{0, 387, 0} &&
+          g.CalculateTradeRouteDestinationYields(home, foreign, -1, false) == Amounts{0, 386, 0} &&
+          g.CalculateTradeRouteDestinationYield(home, foreign, production, -1, false) == 387 &&
+          g.CountTempRoutes() == 1, "batch destination factor precedes international factor");
+    check(g.CalculateTradeRouteDestinationYields(home, local, -1, false) == Amounts{0, 257, 0} &&
+          g.CalculateTradeRouteDestinationYield(home, local, production, -1, false) == 385,
+          "batch compares owners, single yield compares complete city ids");
+    p.flat = 100;
+    check(g.CalculateTradeRouteOriginYields(home, no_city, -1, false)[production] == 150 &&
+          g.CalculateTradeRouteDestinationYields(no_city, foreign, -1, false) == zero,
+          "invalid owner clearing falls through to modifier calculation");
+    const ModifierCounts counts{g.cities[0], g.cities[2]};
+    g.cities[0].specialties = 3;
+    g.cities[0].strategic = 4;
+    g.cities[0].luxury = 5;
+    g.cities[0].bonus = 6;
+    g.cities[2].specialties = 7;
+    g.cities[2].strategic = 8;
+    g.cities[2].luxury = 9;
+    check(counts.OriginSpecialties() == 3 && counts.OriginStrategic() == 4 &&
+          counts.OriginLuxury() == 5 && counts.OriginBonus() == 6 && counts.DestinationSpecialties() == 7 &&
+          counts.DestinationStrategic() == 8 && counts.DestinationLuxury() == 9,
+          "seven origin modifier queries distinguish endpoints and resource classes");
+}
+
+void pressure() {
+    Fixture f;
+    auto& g = f.game;
+    c6::religion::CityReligion a, b;
+    a.SetMajorityReligion(3);
+    b.SetMajorityReligion(5);
+    g.cities[0].religion = &a;
+    g.cities[2].religion = &b;
+    g.pressure_origin = 1.25f;
+    g.pressure_destination = 2.5f;
+    f.p.pressure_origin_modifier = 33;
+    f.p.pressure_destination_modifier = -33;
+    f.q.pressure_origin_modifier = 50;
+    check(g.CalculateOriginReligiousPressureFromPotentialRoute(home, foreign, 5) == 425 &&
+          g.CalculateDestinationReligiousPressureFromPotentialRoute(home, foreign, 3) == 429 &&
+          !g.CalculateOriginReligiousPressureFromPotentialRoute(home, foreign, 3) &&
+          !g.CalculateDestinationReligiousPressureFromPotentialRoute(home, foreign, 5),
+          "opposite majority, both modifiers belong to the route owner, signed truncation");
+    check(g.CalculateOriginReligiousPressureFromPotentialRoute(no_city, foreign, 5) == 320 &&
+          !g.CalculateDestinationReligiousPressureFromPotentialRoute(no_city, foreign, 3) &&
+          !g.CalculateOriginReligiousPressureFromPotentialRoute(home, no_city, 3), "missing player or city");
+    check(!g.TradePressure(a, b, 3, false), "no pressure without active edge");
+    link(g, home, foreign, 1);
+    link(g, foreign, home, 2);
+    check(g.TradePressure(a, b, 3, false) == 429 && g.TradePressure(a, b, 3, true) == 480,
+          "two routes can exert pressure in the same direction");
+    a.SetMajorityReligion(5);
+    check(!g.TradePressure(a, b, 3, true), "live majority change");
+}
+
 void activation() {
     Fixture f;
     auto& g = f.game;
@@ -1238,6 +1683,14 @@ int main() {
         player_events();
         post_boosts();
         graph();
+        graph_indexes();
+        graph_removals();
+        lifecycle();
+        destruction();
+        recorded_interruption();
+        road_queries();
+        batch_yields();
+        pressure();
         activation();
         eligibility();
         expiration();

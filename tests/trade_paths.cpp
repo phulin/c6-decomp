@@ -293,6 +293,7 @@ void jobs() {
     Fixture f;
     auto& g = f.game;
     auto& m = g.PathFinders();
+    g.graph.Initialize();
     auto* edge = g.graph.AddEdge(home, mid);
     PathfinderCachingJob::Work work{{0, start, {2, 0}, edge}, {0, start, end, nullptr}};
     PathfinderCachingJob::Claims claims{0, 1};
@@ -323,6 +324,18 @@ void jobs() {
     g.graph.UpdatePaths(g, home, 1);
     check(g.HasExistingPath(home, far) && !g.HasExistingPath(home, last) &&
           g.graph.next_id == 3 && g.graph.edges[1].destination == far, "batch uses requested owner and city order");
+    g.effects.test_path = [](CityID, CityID) -> std::optional<Nodes> {
+        throw std::runtime_error("path unavailable");
+    };
+    bool caught = false;
+    try {
+        g.graph.UpdatePaths(g, home, 1);
+    } catch (const std::runtime_error&) {
+        caught = true;
+    }
+    check(caught && g.graph.jobs->running.empty() && g.graph.jobs->submitted.empty() &&
+          std::ranges::all_of(m.finders, [](const auto& f) { return !f->depth; }),
+          "throwing path query releases finders and clears borrowed work");
     std::array<std::atomic<Int>, 3> calls{};
     g.effects.test_path = [&](CityID, CityID destination) {
         ++calls[destination == mid ? 0 : destination == far ? 1 : 2];
