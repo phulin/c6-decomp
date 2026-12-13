@@ -69,16 +69,24 @@ struct Chances {
     Id percent_q8 = 0, climate_increase_q8 = 0;
 };
 
-struct Damage {
-    Id tiles = 0, population = 0, units = 0, fertility = 0;
+struct DamageTotals {
+    Id tiles = 0, population = 0, units = 0;
+};
+
+struct Damage : DamageTotals {
+    Id fertility = 0;
 };
 
 struct HistoricalEvent {
     HistoricalEvent();
+    HistoricalEvent(const HistoricalEvent&);
+    HistoricalEvent(HistoricalEvent&&) noexcept;
+    HistoricalEvent& operator=(const HistoricalEvent&) = default;
+    HistoricalEvent& operator=(HistoricalEvent&&) noexcept = default;
     Id type = -1, river = -1, volcano = -1, feature = -1;
     Id start_plot = -1, current_plot = -1, direction = -1;
     Id start_turn = -1, end_turn = -1;
-    Damage damage{};
+    DamageTotals damage{};
     Id fertility_added = 0;
     std::string name{};
     bool spread = false;
@@ -90,10 +98,6 @@ public:
     ~HistoricalEvent();
     // XP2 declaration 0x2a13f20
     GameCore::Game::HistoricalEvent & operator=(const GameCore::Game::HistoricalEvent &);
-    // XP2 declaration 0x2a14060  stock constructor
-    HistoricalEvent(const GameCore::Game::HistoricalEvent &);
-    // XP2 declaration 0x2a143a0  stock constructor
-    HistoricalEvent(GameCore::Game::HistoricalEvent &&);
     // XP2 declaration 0x2a14520
     GameCore::Game::HistoricalEvent & operator=(GameCore::Game::HistoricalEvent &&);
 #endif // XP2 scaffold
@@ -237,7 +241,7 @@ struct Component final : components::Component {
 namespace detail {
 const Definition* find_event(const Manager&, Id type);
 plot_yield::Rules& map_rules(const Manager&);
-void accumulate(Damage&, const Damage&);
+void accumulate(DamageTotals&, const Damage&);
 void finish_damage(const Manager&, Id type, const DamageByPlayer&, Damage&);
 void roll_damage(const Manager&, Id rule, Id percent, Id plot, DamageByPlayer&, Random&);
 }

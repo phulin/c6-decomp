@@ -370,6 +370,32 @@ void accidents() {
 }
 
 void application() {
+    HistoricalEvent original;
+    original.type = 1;
+    original.river = 2;
+    original.volcano = 3;
+    original.feature = 4;
+    original.start_plot = 5;
+    original.current_plot = 6;
+    original.direction = 7;
+    original.start_turn = 8;
+    original.end_turn = 9;
+    original.damage = {10, 11, 12};
+    original.fertility_added = 13;
+    original.name = std::string(64, 'A');
+    original.spread = true;
+    auto matches = [](const HistoricalEvent& event) {
+        return event.type == 1 && event.river == 2 && event.volcano == 3 && event.feature == 4 &&
+            event.start_plot == 5 && event.current_plot == 6 && event.direction == 7 &&
+            event.start_turn == 8 && event.end_turn == 9 && event.damage.tiles == 10 &&
+            event.damage.population == 11 && event.damage.units == 12 &&
+            event.fertility_added == 13 && event.name == std::string(64, 'A') && event.spread;
+    };
+    HistoricalEvent copied(original);
+    original.name.front() = 'B';
+    check(matches(copied), "history copy owns an independent name");
+    HistoricalEvent moved(std::move(copied));
+    check(matches(moved) && copied.spread && copied.current_plot == 6, "history move retains source scalars");
     HistoricalEvent blank;
     check(blank.type == -1 && blank.river == -1 && blank.volcano == -1 && blank.feature == -1 &&
           blank.start_plot == -1 && blank.current_plot == -1 && blank.direction == -1 &&
@@ -737,16 +763,6 @@ void test_0x2a137c0() {
 void test_0x2a13f20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a13f20";
-}
-// XP2 test 0x2a14060
-void test_0x2a14060() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a14060";
-}
-// XP2 test 0x2a143a0
-void test_0x2a143a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a143a0";
 }
 // XP2 test 0x2a14520
 void test_0x2a14520() {

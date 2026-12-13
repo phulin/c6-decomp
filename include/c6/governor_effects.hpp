@@ -5,20 +5,36 @@
 
 namespace c6::governors {
 
+struct GovernorInterface : modifiers::events::ObjectInterface {
+    virtual Instance* EditGovernor() = 0;
+    virtual const Instance* GetGovernor() const = 0;
+    virtual CityID GetGovernorComponentId() const = 0;
+    virtual Int GetGovernorType() const = 0;
+};
+
+// The governor manager exposes assigned cities as sites.
+struct AssignedCityInterface : modifiers::events::ObjectInterface {
+    virtual Site* EditCity() = 0;
+    virtual const Site* GetCity() const = 0;
+    virtual CityID GetCityComponentId() const = 0;
+};
+
 // Governor and city IDs each have a fixed component type at this boundary.
-class GovernorObject final : public modifiers::ModifierObject, public modifiers::events::GameInterface,
+class GovernorObject final : public modifiers::ModifierObject, public GovernorInterface,
+        public AssignedCityInterface, public modifiers::events::GameInterface,
         public modifiers::events::PlayerInterface, public modifiers::events::TeamInterface,
         public modifiers::events::PlotInterface {
 public:
     GovernorObject(Governors& manager, const Instance* governor, Int subtype, Int subvalue);
+    modifiers::events::ObjectInterface* QueryInterface(const modifiers::ObjectTypeId&, bool report);
     modifiers::ObjectTypeId GetTypeId() const override;
     bool Less(const modifiers::ModifierObject& other) const override;
     bool Equal(const modifiers::ModifierObject& other) const override;
-    const Instance* GetGovernor() const;
-    Instance* EditGovernor();
-    const Site* GetCity() const;
-    Site* EditCity();
-    Int GetGovernorType() const;
+    const Instance* GetGovernor() const override;
+    Instance* EditGovernor() override;
+    const Site* GetCity() const override;
+    Site* EditCity() override;
+    Int GetGovernorType() const override;
     Int GetGovernorSubType() const;
     Int GetGovernorSubValue() const;
     Int GetPlayerId() const override;
@@ -29,8 +45,8 @@ public:
     Int GetTeam() const override;
     const std::vector<Int>* GetTeamPlayers() const override;
     PlotCoord GetPlotLocation() const override;
-    CityID GetGovernorComponentId() const;
-    CityID GetCityComponentId() const;
+    CityID GetGovernorComponentId() const override;
+    CityID GetCityComponentId() const override;
     bool IsTemporary() const;
     bool IsFixedLocation() const;
     const Map::Plot* GetPlot() const override;
@@ -46,8 +62,6 @@ private:
 public:
     // XP2 declaration 0x23ebc00
     virtual ~GovernorObject();  // virtual slot 0
-    // XP2 declaration 0x23ebd30
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23ebeb0
     virtual std::__1::string ToString() const;  // virtual slot 9
     // XP2 declaration 0x23ebc40
@@ -73,6 +87,7 @@ public:
     void Clear();
     std::shared_ptr<GovernorObject> Find(const Instance& governor) const;
     modifiers::ModifierSystem system;
+    std::function<void(const modifiers::ModifierObject&, modifiers::ObjectTypeId)> unsupported_interface{};
 private:
     Governors& manager_;
     std::shared_ptr<GovernorObject> MakeOwner(const Instance& governor);

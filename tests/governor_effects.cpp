@@ -1,5 +1,6 @@
 #include "c6/governor_requirements.hpp"
 #include "c6/requirement_system.hpp"
+#include "c6/game_effects_interfaces_objects.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -44,6 +45,23 @@ void identity() {
           m.GetGovernorByID(g.id) == &g && m.EditGovernorByID(g.id) == &g, "generation is significant");
     check(!m.GetAssignedCity(nullptr) && !m.EditAssignedCity(nullptr), "missing governor");
     GovernorObject obj(m,&g,1,-2), same(m,&g,1,-2), variant(m,&g,1,0), before(m,&g,0,4);
+    namespace event = mods::events;
+    GovernorEffects effects(m, {});
+    int misses = 0;
+    effects.unsupported_interface = [&](const mods::ModifierObject& owner, mods::ObjectTypeId type) {
+        check(&owner == &obj && type == obj.GetTypeId(), "interface diagnostic arguments");
+        ++misses;
+    };
+    auto* governor = obj.QueryInterface(event::IGovernorInterface::GetInterfaceTypeId(), true);
+    auto* city = obj.QueryInterface(event::ICityInterface::GetInterfaceTypeId(), true);
+    check(governor == static_cast<GovernorInterface*>(&obj) && city == static_cast<AssignedCityInterface*>(&obj) &&
+          obj.QueryInterface(event::IGameInterface::GetInterfaceTypeId(), true) == static_cast<event::GameInterface*>(&obj) &&
+          obj.QueryInterface(event::IPlayerInterface::GetInterfaceTypeId(), true) == static_cast<event::PlayerInterface*>(&obj) &&
+          obj.QueryInterface(event::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<event::PlotInterface*>(&obj) &&
+          obj.QueryInterface(event::ITeamInterface::GetInterfaceTypeId(), true) == static_cast<event::TeamInterface*>(&obj),
+          "governor exposes six distinct interfaces even before assignment");
+    check(!obj.QueryInterface(obj.GetTypeId(), false) && !misses &&
+          !obj.QueryInterface(obj.GetTypeId(), true) && misses == 1, "optional unsupported interface report");
     check(obj.GetGovernorComponentId() == g.GetComponentID() && obj.GetPlayerId() == 0 &&
           obj.GetGovernorSubType() == 1 && obj.GetGovernorSubValue() == -2 &&
           obj.GetGovernorType() == 0 && !obj.IsFixedLocation() && !obj.IsTemporary(), "owner properties");
@@ -72,6 +90,8 @@ void identity() {
           !obj.EditCity() && obj.GetCityComponentId() == unassigned && !obj.GetPlot() &&
           obj.GetPlotIndex() == -1, "unassigned owner");
     g.assigned = f.site.key();
+    check(static_cast<GovernorInterface*>(governor)->EditGovernor() == &g &&
+          static_cast<AssignedCityInterface*>(city)->GetCity() == &f.site, "interfaces follow current assignment");
     check(m.GetAssignedCity(&g) == &f.site && m.EditAssignedCity(&g) == &f.site &&
           obj.GetCity() == &f.site && obj.EditCity() == &f.site && obj.GetCityComponentId() == f.site.key() &&
           obj.GetPlot() == f.map.GetPlot(4,5) && obj.GetPlotIndex() == f.map.GetPlotIndex(4,5),
@@ -299,11 +319,6 @@ int main() {
 void test_0x23ebc00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ebc00";
-}
-// XP2 test 0x23ebd30
-void test_0x23ebd30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ebd30";
 }
 // XP2 test 0x23ebeb0
 void test_0x23ebeb0() {

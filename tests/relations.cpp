@@ -71,10 +71,12 @@ void TestRelationComponent() {
     auto fresh = DiplomaticRelations::CreateComponent();
     check(fresh && fresh.get() != live && fresh->pairs.empty(), "factory creates independent storage");
     world.rules->Register("DIPLOMACY", [] { return std::make_unique<DiplomacyRules>(); });
+    check(!DiplomacyRules::Get(*world.rules), "registration alone creates no diplomacy rules");
     c6::test::ConstructionFixture f;
     f.game.components = &world;
     check(f.game.InitializeGame() && live->archive_id == 0x6ffff && live->pairs.size() == 2016 &&
-          live->rules && live->rules == world.rules->GetRules(c6::initialization::MakeHash("DIPLOMACY")),
+          live->rules && live->rules == DiplomacyRules::Get(*world.rules) &&
+          live->rules == world.rules->GetRules(c6::initialization::MakeHash("DIPLOMACY")),
           "startup connects registered game and rule components");
     live->EditWarChangedTurn(3, 1) = 12;
     live->Uninitialize();
@@ -1745,14 +1747,5 @@ void test_0x23dd5c0() {
 void test_0x23dd5d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23dd5d0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2be2670
-void test_0x2be2670() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be2670";
 }
 #endif // XP2 scaffold

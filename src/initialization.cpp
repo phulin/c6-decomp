@@ -904,7 +904,7 @@ bool Initializer::InitializeGame() {
     else effects.Run(Step::capabilities);
     if (components) {
         components->rules->Initialize();
-        auto* rules = dynamic_cast<diplomacy::DiplomacyRules*>(components->rules->GetRules(MakeHash("DIPLOMACY")));
+        auto* rules = diplomacy::DiplomacyRules::Get(*components->rules);
         auto* relations = diplomacy::DiplomaticRelations::Edit(*components);
         if (relations && rules) relations->rules = rules;
         if (auto* world = diplomacy_setup && game_attached ? diplomacy_setup->turns.world : nullptr) {

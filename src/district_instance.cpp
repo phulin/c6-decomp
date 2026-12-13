@@ -50,6 +50,7 @@ void grant_unit(World& world, found_city::Record& city, const DistrictWork& dist
 }
 } // namespace
 
+// Linux XP2 RVA 0x291d4b0
 district_placement::Placed::Placed(const plot_yield::Rules& rules, const Plot& p, std::size_t classes)
     : state{-1}, work{state, -1}, yields{rules, state, p} {
     state.instance = &work;
@@ -297,10 +298,6 @@ AutoVariableString GameCore::District::AppealYieldChange::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::District::Instance
-// XP2 pending 0x291d4b0
-GameCore::District::Instance::Instance() {
-    throw "TODO: reconstruct 0x291d4b0";
-}
 // XP2 pending 0x291e300
 GameCore::District::Instance::~Instance() {
     throw "TODO: reconstruct 0x291e300";

@@ -617,8 +617,14 @@ void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
 PlotYieldObject::PlotYieldObject(World& world, Id plot, WorkerCityID city, Id improvement)
     : ModifierObject(0), world(world), plot(plot), city(city), improvement(improvement) {
     if (const auto* map = world.grants.game.map) data.plot = map->GetPlot(plot);
-    temporary = true;
+    temporary = IsTemporary();
 }
+
+// Linux XP2 RVA 0x23ee240
+bool PlotYieldObject::IsTemporary() const { return true; }
+
+// Linux XP2 RVA 0x23ee460
+bool PlotYieldObject::IsFixedLocation() const { return true; }
 
 // Linux XP2 RVA 0x23ee1e0
 bool PlotYieldObject::Equal(const modifiers::ModifierObject& other) const {

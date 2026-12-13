@@ -79,8 +79,6 @@ public:
     virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
     // No separate body
     GameCore::Diplomacy::Deal::ProposalAction GetRespondingToDealAction() const;
-    // XP2 declaration 0x2722de0  stock game-access
-    const Data::TypedVariantVectorMap & GetDealData() const;
 #endif // XP2 scaffold
 };
 
@@ -102,6 +100,7 @@ void ToVariants(const deals::Instance&, diplomacy::DealFields&);
 void FromVariants(deals::Instance&, const diplomacy::DealFields&);
 void PrepareDealFromStatement(diplomacy::Manager&, deals::Manager&, Int, Int, const diplomacy::DealFields&);
 void SetDeal(diplomacy::Statement&, const deals::Instance&);
+const diplomacy::DealFields& GetDealData(const diplomacy::Statement&);
 Action GetDealAction(const diplomacy::Statement&);
 void SetDealAction(diplomacy::Statement&, Action);
 void SetRespondingToDealAction(diplomacy::Statement&, Action);

@@ -35,6 +35,7 @@ rva	implementation	test	status	limits
 0x23edd30	c6::found_city::PlotYieldObject::PlotYieldObject	tests/found_city.cpp test_yield_objects	implemented	Logical type and interfaces. Stores the original city key and reads the live plot by index.
 0x23edec0	c6::found_city::PlotYieldObject::QueryInterface	tests/found_city.cpp test_yield_interfaces	implemented	Unsupported requests use the supplied reporting hook.
 0x23ee1e0	c6::found_city::PlotYieldObject::Equal	tests/found_city.cpp test_yield_objects	implemented	-
+0x23ee240	c6::found_city::PlotYieldObject::IsTemporary	tests/found_city.cpp test_yield_objects	implemented	-
 0x23ee250	c6::found_city::PlotYieldObject::EditGame	tests/found_city.cpp test_yield_interfaces	implemented	Live game from starting grants.
 0x23ee270	c6::found_city::PlotYieldObject::GetGame	tests/found_city.cpp test_yield_interfaces	implemented	Live game from starting grants.
 0x23ee290	c6::found_city::PlotYieldObject::EditPlotYields	tests/found_city.cpp test_yield_interfaces	implemented	-
@@ -45,6 +46,7 @@ rva	implementation	test	status	limits
 0x23ee350	c6::found_city::PlotYieldObject::GetPlayerId	tests/found_city.cpp test_yield_objects	implemented	-
 0x23ee3b0	c6::found_city::PlotYieldObject::GetPlayer	tests/found_city.cpp test_yield_interfaces	implemented	Current plot or improvement owner.
 0x23ee400	c6::found_city::PlotYieldObject::GetPlotLocation	tests/found_city.cpp test_yield_interfaces	implemented	-
+0x23ee460	c6::found_city::PlotYieldObject::IsFixedLocation	tests/found_city.cpp test_yield_objects	implemented	-
 0x23ee480	c6::found_city::PlotYieldObject::EditCity	tests/found_city.cpp test_yield_interfaces	implemented	Live city roster keyed by current owner and generation.
 0x23ee4e0	c6::found_city::PlotYieldObject::GetCityComponentId	tests/found_city.cpp test_yield_objects	implemented	-
 0x23ee550	c6::found_city::PlotYieldObject::GetCity	tests/found_city.cpp test_yield_interfaces	implemented	Live city roster keyed by current owner and generation.

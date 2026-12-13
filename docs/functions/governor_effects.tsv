@@ -3,6 +3,7 @@ rva	implementation	test	status	limits
 0x23ebac0	c6::governors::GovernorObject::GovernorObject	tests/governor_effects.cpp identity	implemented	Logical component identity. Runtime interface registration external.
 0x23ebc20	c6::governors::GovernorObject::GetTypeId	tests/governor_effects.cpp identity	implemented	-
 0x23ebce0	c6::governors::GovernorObject::GetCity	tests/governor_effects.cpp identity	implemented	-
+0x23ebd30	c6::governors::GovernorObject::QueryInterface	tests/governor_effects.cpp identity	implemented	Assigned city uses the live Site view. Unsupported interface diagnostics use the supplied hook.
 0x23ec0b0	c6::governors::GovernorObject::Less	tests/governor_effects.cpp identity	implemented	Other concrete objects supply their type GUID.
 0x23ec180	c6::governors::GovernorObject::Equal	tests/governor_effects.cpp identity	implemented	-
 0x23ec200	c6::governors::GovernorObject::GetGovernor	tests/governor_effects.cpp identity	implemented	-

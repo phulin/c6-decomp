@@ -331,14 +331,23 @@ Int Definition::GetTransitionStrength() const { return transition_strength; }
 // Linux XP2 RVA 0x21192f0
 const std::vector<Int>& Definition::GetPromotionCollection() const { return promotions; }
 
+// Linux XP2 RVA 0x2104340
+const char* Definition::GetGovernorType() const { return governor_type.c_str(); }
+
+// Linux XP2 RVA 0x20e98f0
+std::uint32_t Rules::size() const { return static_cast<std::uint32_t>(governors.size()); }
+
+// Linux XP2 RVA 0x20e9840
+std::uint32_t Rules::GetCount() const { return size(); }
+
 // Linux XP2 RVA 0x20e9850
 const Definition* Rules::At(std::uint32_t index) const {
-    return index < governors.size() ? &governors[index] : nullptr;
+    return index < size() ? &governors[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x20e9880
 const Definition* Rules::FindGovernor(Hash type) const {
-    if (type < governors.size()) return &governors[type];
+    if (type < size()) return &governors[type];
     const auto it = std::ranges::find(governors, type, &Definition::GetTypeHash);
     return it == governors.end() ? nullptr : &*it;
 }
@@ -567,9 +576,9 @@ void Governors::HandleGovernorTitleMessaging() {
 bool Governors::CanAppoint() const {
     if (GetGovernorPointsSpent() >= GetGovernorPoints()) return false;
     Int owned = 0;
-    for (Int i = 0; i < static_cast<Int>(rules.governors.size()); ++i)
+    for (Int i = 0; i < static_cast<Int>(rules.GetCount()); ++i)
         if (HasGovernor(i)) ++owned;
-    return owned < static_cast<Int>(rules.governors.size()) && owned <= rules.max_appointments;
+    return owned < static_cast<Int>(rules.GetCount()) && owned <= rules.max_appointments;
 }
 
 // Linux XP2 RVA 0x2b0a300
@@ -584,7 +593,7 @@ bool Governors::CanPromote() const {
 // Linux XP2 RVA 0x2b0a470
 bool Governors::CanEverAppointGovernor(Int type) const {
     // The native missing-definition branch returns true. Appoint checks Find separately.
-    if (static_cast<Hash>(type) >= rules.governors.size()) return true;
+    if (static_cast<Hash>(type) >= rules.GetCount()) return true;
     const auto& def = rules.governors[type];
     for (Int s : def.societies)
         if (!IsAwareOfSecretSociety(s) || (GetSecretSociety() != -1 && GetSecretSociety() != s)) return false;
@@ -605,7 +614,7 @@ bool Governors::CanAppointGovernor(Int type) const {
 
 // Linux XP2 RVA 0x2b0a840
 bool Governors::AppointGovernor(Int type) {
-    if (!CanAppointGovernor(type) || static_cast<Hash>(type) >= rules.governors.size()) return false;
+    if (!CanAppointGovernor(type) || static_cast<Hash>(type) >= rules.GetCount()) return false;
     const auto& def = rules.governors[type];
     Instance* g = Add();
     if (!g) throw std::overflow_error("governor slots exhausted");
@@ -628,7 +637,7 @@ bool Governors::AppointGovernor(Int type) {
 
 // Linux XP2 RVA 0x2b0af80
 bool Governors::CanPromoteGovernor(Int type) const {
-    if (!CanPromote() || static_cast<Hash>(type) >= rules.governors.size()) return false;
+    if (!CanPromote() || static_cast<Hash>(type) >= rules.GetCount()) return false;
     for (Int p : rules.governors[type].GetPromotionCollection())
         if (CanEarnPromotion(type, p)) return true;
     return false;
@@ -1362,14 +1371,6 @@ c6::governors::Rules::const_iterator c6::governors::Rules::end() const {
 const GameCore::Definition::Governor * c6::governors::Rules::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2295660";
 }
-// XP2 pending 0x20e98f0
-uint32_t c6::governors::Rules::size() const {
-    throw "TODO: reconstruct 0x20e98f0";
-}
-// XP2 pending 0x20e9840
-uint32_t c6::governors::Rules::GetCount() const {
-    throw "TODO: reconstruct 0x20e9840";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1409,10 +1410,6 @@ void c6::governors::Definition::SetIsAssignCityState(bool assignCityState) {
 // XP2 pending 0x21fb3e0
 void c6::governors::Definition::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21fb3e0";
-}
-// XP2 pending 0x2104340
-const char * c6::governors::Definition::GetGovernorType() const {
-    throw "TODO: reconstruct 0x2104340";
 }
 // XP2 pending 0x21fb400
 void c6::governors::Definition::SetGovernorType(const char * governorType) {

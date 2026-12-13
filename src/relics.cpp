@@ -40,6 +40,15 @@ void refresh_count(Buildings& city) {
 
 } // namespace
 
+GreatWorkBuilding::GreatWorkBuilding(Int building, std::vector<Slot> slots)
+    : building(building), slots(std::move(slots)) {}
+
+// Linux XP2 RVA 0x2863510
+GreatWorkBuilding::GreatWorkBuilding(const GreatWorkBuilding& rhs) {
+    building = rhs.building;
+    slots = rhs.slots;
+}
+
 // Linux XP2 RVA 0x2002b20
 const std::vector<GreatWorkBuilding>& Buildings::GetGreatWorkBuildings() const {
     return works;

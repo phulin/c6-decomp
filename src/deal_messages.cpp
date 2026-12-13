@@ -389,6 +389,9 @@ void SetDeal(diplomacy::Statement& statement, const deals::Instance& proposal) {
     ToVariants(proposal, statement.terms);
 }
 
+// Linux XP2 RVA 0x2722de0
+const diplomacy::DealFields& GetDealData(const diplomacy::Statement& statement) { return statement.terms; }
+
 // Linux XP2 RVA 0x2722df0
 Action GetDealAction(const diplomacy::Statement& statement) { return Action(statement.deal_action); }
 
@@ -509,8 +512,9 @@ diplomacy::Statement MakeResponse(const diplomacy::Statement& prior, Action acti
 // Linux XP2 RVA 0x291a980
 void Process(const diplomacy::Statement& s, const diplomacy::Session* session,
              diplomacy::Manager& game, deals::Manager& deals) {
+    const auto& terms = GetDealData(s);
     const auto prepare = [&] {
-        if (!s.terms.empty()) PrepareDealFromStatement(game, deals, s.from, s.to, s.terms);
+        if (!terms.empty()) PrepareDealFromStatement(game, deals, s.from, s.to, terms);
     };
     if (s.GetResponseType() == diplomacy::initial) {
         if (game.IsAI(s.to)) {
@@ -527,7 +531,7 @@ void Process(const diplomacy::Statement& s, const diplomacy::Session* session,
         prepare();
         const auto action = GetDealAction(s);
         const bool counter = action >= Action::adjusted && action <= Action::inspect;
-        if (counter ? s.terms.empty() : game.players.contains(s.from) && !game.IsAI(s.from)) {
+        if (counter ? terms.empty() : game.players.contains(s.from) && !game.IsAI(s.from)) {
             game.CloseSession(s.session);
             return;
         }
@@ -691,10 +695,6 @@ c6::deal_messages::MakeDeal::~MakeDeal() {
 // XP2 pending 0x291afc0
 bool c6::deal_messages::MakeDeal::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     throw "TODO: reconstruct 0x291afc0";
-}
-// XP2 pending 0x2722de0
-const Data::TypedVariantVectorMap & c6::deal_messages::MakeDeal::GetDealData() const {
-    throw "TODO: reconstruct 0x2722de0";
 }
 #endif // XP2 scaffold
 

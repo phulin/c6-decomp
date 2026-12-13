@@ -54,3 +54,4 @@ rva	implementation	test	status	limits
 0x291b330	c6::deal_messages::MakeDemand::Create	tests/deal_messages.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
 0x291b410	c6::deal_messages::MakeDemand::Create	tests/deal_messages.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
 0x291b440	c6::deal_messages::MakeDemand::Register	tests/deal_messages.cpp TestOfferFactories	implemented	Registers the stock type-only factory.
+0x2722de0	c6::deal_messages::GetDealData	tests/deal_messages.cpp TestOfferFactories	implemented	Borrowed ordered variant fields on the shared statement representation.

@@ -38,6 +38,7 @@ void slots() {
     Fixture f;
     auto& c = f.cities[0];
     c.works = {{1, {{7, 0}, {7}, {8}}}, {2, {{8}, {7}}}};
+    const GreatWorkBuilding saved(c.GetGreatWorkBuildings().front());
     check(c.GetNumGreatWorkSlots(1) == 3 && c.GetNumGreatWorkSlots(5) == 0, "slot count");
     check(c.GetGreatWorkInSlot(1, 0) == 0 && c.GetGreatWorkInSlot(1, -1) == -1
           && c.GetGreatWorkInSlot(1, 3) == -1 && c.GetGreatWorkInSlot(5, 0) == -1, "work lookup");
@@ -49,6 +50,8 @@ void slots() {
     f.game.works.emplace_back(-1, -1, "", -1);
     c.AddGreatWorkToSlot(1, 1, -3, f.game);
     c.AddGreatWorkToSlot(0, 1, -1, f.game);
+    check(saved.building == 1 && saved.slots == std::vector<Slot>{{7, 0}, {7}, {8}},
+          "building copy preserves slot order and contents across assignment");
     check(c.GetFreeSlot(1) == -1 && c.GetGreatWorkInSlot(1, 1) == 1, "negative selects first empty");
     check(c.GetNumGreatWorks(f.game) == 3 && c.GetNumGreatWorks(f.game, 5) == 2
           && c.GetNumGreatWorks(f.game, 4) == 0, "unfiltered counts missing types");

@@ -62,8 +62,6 @@ public:
     ~GreatWorkBuilding();
     // XP2 declaration 0x28634f0
     GreatWorkBuilding();
-    // XP2 declaration 0x2863510  stock constructor
-    GreatWorkBuilding(const GameCore::City::GreatWorkBuilding & rhs);
     // XP2 declaration 0x2863560
     GameCore::City::GreatWorkBuilding & operator=(const GameCore::City::GreatWorkBuilding & rhs);
     // No separate body

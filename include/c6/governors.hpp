@@ -461,6 +461,9 @@ struct Definition {
     std::uint32_t collection_index = 0;
     std::string short_title{}, title{};
     std::optional<std::string> trait_type{};
+    std::string governor_type{};
+
+    const char* GetGovernorType() const;
 
     std::uint32_t GetCollectionIndex() const;
     Hash GetTypeHash() const;
@@ -504,8 +507,6 @@ public:
     const char * GetDescription() const;
     // XP2 declaration 0x21fb3e0
     void SetDescription(const char * description);
-    // XP2 declaration 0x2104340
-    const char * GetGovernorType() const;
     // XP2 declaration 0x21fb400
     void SetGovernorType(const char * governorType);
     // XP2 declaration 0x2236980
@@ -590,6 +591,8 @@ struct Rules {
     std::vector<std::pair<Int, Int>> replacements{}; // Base and replacement row index.
     Int base_turns = 5, max_appointments = 8;
     std::vector<std::optional<GovernorCannotAssign>> assignment_rules{};
+    std::uint32_t size() const;
+    std::uint32_t GetCount() const;
     const Definition* At(std::uint32_t index) const;
     const Definition* FindGovernor(Hash index_or_hash) const;
 
@@ -634,10 +637,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x20e98f0
-    uint32_t size() const;
-    // XP2 declaration 0x20e9840
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 };
 

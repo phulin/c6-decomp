@@ -35,8 +35,6 @@ class Instance {
 private:
     using ComponentIDArray = Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1, 0> >;
 public:
-    // XP2 declaration 0x291d4b0  stock constructor
-    Instance();
     // XP2 declaration 0x291e300
     ~Instance();
     // XP2 declaration 0x291e680

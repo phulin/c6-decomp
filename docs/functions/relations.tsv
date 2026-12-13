@@ -164,3 +164,4 @@ rva	implementation	test	status	limits
 0x2992700	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/relations.cpp TestGrievanceModifiers	implemented	Initializes the two strings. Caller populates numeric fields before use.
 0x298a490	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/relations.cpp TestGrievanceModifiers	implemented	Copies both string keys.
 0x298a560	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/relations.cpp TestGrievanceModifiers	implemented	Moves the string keys and preserves numeric fields.
+0x2be2670	c6::diplomacy::DiplomacyRules::Get	tests/relations.cpp TestRelationComponent	implemented	Per-game rule manager replaces the global pointer. Returns null before creation.

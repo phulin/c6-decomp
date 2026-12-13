@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x2863510	c6::relics::GreatWorkBuilding::GreatWorkBuilding	tests/relics.cpp slots	implemented	Ordered slot vector uses simulator allocation.
 0x28640c0	c6::relics::Buildings::AddGreatWorkSlots	tests/relics.cpp construction	implemented	Resolved slot rules and caller-managed building lifecycle
 0x2864470	c6::relics::Buildings::RemoveGreatWorkSlots	tests/relics.cpp construction	implemented	Caller-managed building lifecycle
 0x2864ab0	c6::relics::Buildings::ChangeExtraGreatWorkSlots	tests/relics.cpp construction	implemented	Resolved definitions

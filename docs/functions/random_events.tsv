@@ -31,3 +31,5 @@ rva	implementation	test	status	limits
 0x29a91c0	c6::random_events::Manager::PopulatePossibleNuclearAccidents	tests/random_events.cpp accidents	implemented	Resolved settings, building definitions and owning city lookup
 0x29a9690	c6::random_events::Manager::TriggerNuclearAccident	tests/random_events.cpp accidents, tests/turn.cpp test_reactor_timing	implemented	Live building flag or caller-supplied pillage. City lookup, individual damage, reports and notification recipients supplied
 0x29aa690	c6::random_events::Manager::RollAccidentDamage	tests/random_events.cpp accidents	implemented	Gameplay RNG and live map passability, damage callee supplied
+0x2a14060	c6::random_events::HistoricalEvent::HistoricalEvent	tests/random_events.cpp application	implemented	Copy of modeled fields including the name and spread flag.
+0x2a143a0	c6::random_events::HistoricalEvent::HistoricalEvent	tests/random_events.cpp application	implemented	Move of the name and copy of scalar fields. Moved-from string state is unspecified.

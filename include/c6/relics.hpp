@@ -85,6 +85,10 @@ struct Slot {
 };
 
 struct GreatWorkBuilding {
+    GreatWorkBuilding(Int building, std::vector<Slot> slots = {});
+    GreatWorkBuilding(const GreatWorkBuilding&);
+    GreatWorkBuilding& operator=(const GreatWorkBuilding&) = default;
+
     Int building;
     std::vector<Slot> slots{};
 };

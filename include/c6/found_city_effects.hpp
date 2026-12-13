@@ -153,6 +153,8 @@ struct PlotYieldObject final : modifiers::ModifierObject, modifiers::events::Gam
         modifiers::events::PlayerInterface, modifiers::events::PlotInterface,
         modifiers::events::CityInterface, PlotYieldInterface {
     PlotYieldObject(World&, Id plot, WorkerCityID city, Id improvement);
+    [[nodiscard]] bool IsTemporary() const;
+    [[nodiscard]] bool IsFixedLocation() const;
     bool Equal(const modifiers::ModifierObject&) const override;
     modifiers::events::ObjectInterface* QueryInterface(const modifiers::ObjectTypeId&, bool report);
     initialization::Initializer* EditGame() override;
@@ -189,16 +191,12 @@ public:
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;  // virtual slot 2
     // XP2 declaration 0x23ee010
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23ee240
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x23ede40
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x23ede80
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23ee150
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23ee460
-    virtual bool IsFixedLocation() const;  // virtual slot 32
 #endif // XP2 scaffold
 };
 

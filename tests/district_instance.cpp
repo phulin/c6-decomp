@@ -116,6 +116,13 @@ void player_creation() {
 
 void district_identity() {
     Fixture f;
+    dp::Placed blank{f.yields, *f.p, 3};
+    auto& work = blank.work;
+    check(blank.state.instance == &work && work.yields == &blank.yields && work.combat == &blank.damage &&
+          work.GetCombat() == &blank.defenses && blank.defenses.parent == &work && !work.marked_for_delete &&
+          work.GetID() == UINT32_MAX && work.GetCityID() == UINT32_MAX && work.GetLastTurnDamaged() == -100 &&
+          !work.GetLocation(f.map).IsValid() && work.person_points_q8 == std::vector<int>(3) &&
+          work.regional_yields.size() == blank.yields.changes.values.size(), "constructed district owns initialized state");
     bool registered = false, removed = false;
     f.owner.max_ranged = 10;
     f.sites.city_defenses = [](const auto&) { return CityDefenses{.urban_defenses = 80}; };
@@ -549,11 +556,6 @@ void test_0x291d450() {
 
 #if 0 // XP2 scaffold
 // GameCore::District::Instance
-// XP2 test 0x291d4b0
-void test_0x291d4b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x291d4b0";
-}
 // XP2 test 0x291e300
 void test_0x291e300() {
     // Arrange a direct call and check return, state, effects and RNG.

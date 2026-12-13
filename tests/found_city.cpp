@@ -1576,6 +1576,7 @@ void test_yield_objects() {
     const auto& city = *w.Create(0, {});
     tile.improvement_owner = 1;
     auto object = std::make_shared<PlotYieldObject>(w, p.index, city.key, 4);
+    check(object->IsTemporary() && object->IsFixedLocation(), "plot yields use temporary fixed-location objects");
     check(object->temporary && object->plot == 502 && object->city == city.key &&
           object->improvement == 4 && object->data.changes.empty() && object->GetPlayerId() == 1 &&
           object->GetCityComponentId().IsInvalid(), "temporary subject reads improvement owner on unowned land");

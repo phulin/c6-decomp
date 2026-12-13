@@ -50,11 +50,15 @@ Rules definitions() {
 
 void TestGovernorDefinitions() {
     Rules r;
-    check(!r.At(0), "empty governor collection");
+    check(!r.At(0) && !r.size() && !r.GetCount(), "empty governor collection");
     r = definitions();
     check(r.At(0) == &r.governors.front() && r.At(7) == &r.governors.back() &&
           !r.At(8) && !r.At(0xffffffffu) && !r.At(3212767829u), "ordinal lookup excludes hashes");
     auto& d = r.governors[educator];
+    check(r.size() == 8 && r.GetCount() == 8, "governor count excludes promotions and modifiers");
+    d.governor_type = "GOVERNOR_THE_EDUCATOR";
+    check(d.GetGovernorType() == d.governor_type.c_str() && d.governor_type != d.name,
+          "governor type borrows the definition key independently of name");
     check(d.GetCollectionIndex() == educator && d.GetTypeHash() == 3212767829u &&
           d.GetTypeHash() == d.GetGovernorTypeHash(), "governor ordinal and shared type hash");
     check(!d.IsAssignCityState() && r.At(1)->IsAssignCityState(), "city-state assignment flag");
@@ -955,16 +959,6 @@ void test_0x2295660() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2295660";
 }
-// XP2 test 0x20e98f0
-void test_0x20e98f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e98f0";
-}
-// XP2 test 0x20e9840
-void test_0x20e9840() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e9840";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1013,11 +1007,6 @@ void test_0x2236970() {
 void test_0x21fb3e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21fb3e0";
-}
-// XP2 test 0x2104340
-void test_0x2104340() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2104340";
 }
 // XP2 test 0x21fb400
 void test_0x21fb400() {

@@ -291,6 +291,10 @@ void TestOfferFactories() {
           MakeDeal::IsValid() && deal.terms.empty() && demand.terms.empty() &&
           !deal.deal_action && !demand.responding_to && MakeDeal::Create(5).type == 5 &&
           MakeDemand::Create(7).type == 7, "empty offer defaults and demand registration");
+    const auto& fields = GetDealData(deal);
+    deal.terms.emplace_back(iron, Int{-7});
+    Check(&fields == &deal.terms && std::get<Int>(fields.at(0).second) == -7 &&
+          &GetDealData(demand) == &demand.terms && GetDealData(demand).empty(), "borrow each offer's live fields");
     auto a = MakeDeal::Create(deal_type, 0, 1);
     auto b = MakeDemand::Create(demand_type, 1, 0);
     Check(a.from == 0 && a.to == 1 && b.from == 1 && b.to == 0 && a.initiator == -1 &&
@@ -770,11 +774,6 @@ void test_0x291b2e0() {
 void test_0x291afc0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x291afc0";
-}
-// XP2 test 0x2722de0
-void test_0x2722de0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2722de0";
 }
 #endif // XP2 scaffold
 

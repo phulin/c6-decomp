@@ -1,5 +1,7 @@
 #include "c6/governor_effects.hpp"
 
+#include "c6/game_effects_interfaces_objects.hpp"
+
 #include <stdexcept>
 
 namespace c6::governors {
@@ -43,6 +45,20 @@ GovernorObject::GovernorObject(Governors& manager, const Instance* governor, Int
 // Linux XP2 RVA 0x23ebc20
 modifiers::ObjectTypeId GovernorObject::GetTypeId() const {
     return {{0x07,0xc8,0x46,0x19,0xf8,0x04,0x9a,0x48,0x89,0xe6,0x8a,0x7e,0x1b,0x9b,0x33,0x23}};
+}
+
+// Linux XP2 RVA 0x23ebd30
+modifiers::events::ObjectInterface* GovernorObject::QueryInterface(const modifiers::ObjectTypeId& type, bool report) {
+    using namespace modifiers::events;
+    if (type == IGovernorInterface::GetInterfaceTypeId()) return static_cast<GovernorInterface*>(this);
+    if (type == ICityInterface::GetInterfaceTypeId()) return static_cast<AssignedCityInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId()) return static_cast<PlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId()) return static_cast<TeamInterface*>(this);
+    if (report && manager.game_effects && manager.game_effects->unsupported_interface)
+        manager.game_effects->unsupported_interface(*this, type);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23ec0b0
@@ -261,10 +277,6 @@ void GovernorEffects::Clear() {
 // XP2 pending 0x23ebc00
 c6::governors::GovernorObject::~GovernorObject() {
     throw "TODO: reconstruct 0x23ebc00";
-}
-// XP2 pending 0x23ebd30
-GameEffects::IModifierObjectInterface * c6::governors::GovernorObject::QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert) {
-    throw "TODO: reconstruct 0x23ebd30";
 }
 // XP2 pending 0x23ebeb0
 std::__1::string c6::governors::GovernorObject::ToString() const {

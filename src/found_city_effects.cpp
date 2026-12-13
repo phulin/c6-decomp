@@ -213,10 +213,6 @@ GameEffects::ModifierObjectTypeId c6::found_city::PlotYieldObject::GetTypeId() c
 std::__1::string c6::found_city::PlotYieldObject::ToString() const {
     throw "TODO: reconstruct 0x23ee010";
 }
-// XP2 pending 0x23ee240
-bool c6::found_city::PlotYieldObject::IsTemporary() const {
-    throw "TODO: reconstruct 0x23ee240";
-}
 // XP2 pending 0x23ede40
 std::__1::string c6::found_city::PlotYieldObject::GetTypeName() const {
     throw "TODO: reconstruct 0x23ede40";
@@ -228,10 +224,6 @@ std::__1::string c6::found_city::PlotYieldObject::GetName() const {
 // XP2 pending 0x23ee150
 bool c6::found_city::PlotYieldObject::operator<(const GameEffects::IModifierObject & rhs) const {
     throw "TODO: reconstruct 0x23ee150";
-}
-// XP2 pending 0x23ee460
-bool c6::found_city::PlotYieldObject::IsFixedLocation() const {
-    throw "TODO: reconstruct 0x23ee460";
 }
 #endif // XP2 scaffold
 

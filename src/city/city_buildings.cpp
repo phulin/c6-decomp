@@ -57,10 +57,6 @@ GameCore::City::GreatWorkBuilding::~GreatWorkBuilding() {
 GameCore::City::GreatWorkBuilding::GreatWorkBuilding() {
     throw "TODO: reconstruct 0x28634f0";
 }
-// XP2 pending 0x2863510
-GameCore::City::GreatWorkBuilding::GreatWorkBuilding(const GameCore::City::GreatWorkBuilding & rhs) {
-    throw "TODO: reconstruct 0x2863510";
-}
 // XP2 pending 0x2863560
 GameCore::City::GreatWorkBuilding & GameCore::City::GreatWorkBuilding::operator=(const GameCore::City::GreatWorkBuilding & rhs) {
     throw "TODO: reconstruct 0x2863560";

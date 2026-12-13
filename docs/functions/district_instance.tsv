@@ -23,6 +23,7 @@ rva	implementation	test	status	limits
 0x288c770	c6::DistrictWork::GetExtraEntertainment	tests/district_instance.cpp regional	implemented	-
 0x28b9400	c6::district_placement::World::SetComplete	tests/district_instance.cpp production	implemented	Bind route manager for selection, eligibility and placement.
 0x291d3b0	c6::DistrictWork::GetComponentID	tests/district_instance.cpp district_identity	implemented	Signed 16-bit plot owner, district tag and full ID.
+0x291d4b0	c6::district_placement::Placed::Placed	tests/district_instance.cpp district_identity	implemented	Placed owns the district, yields, damage and combat views. Native archive registration is external.
 0x291e020	c6::DistrictWork::Initialize	tests/district_instance.cpp reset	implemented	Live placed component links and definition counts. Archive priority and dirty tracking excluded.
 0x291e670	c6::DistrictWork::GetOwner	tests/district_instance.cpp district_identity	implemented	Valid district location required.
 0x291e6a0	c6::DistrictWork::IsCityCenter	tests/district_instance.cpp district_identity	implemented	Live city and district coordinates.

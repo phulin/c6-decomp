@@ -1,7 +1,10 @@
 rva	implementation	test	status	limits
+0x20e9840	c6::governors::Rules::GetCount	tests/governors.cpp TestGovernorDefinitions	implemented	Delegates to the governor collection size.
 0x20e9850	c6::governors::Rules::At	tests/governors.cpp TestGovernorDefinitions	implemented	Dense value storage assumes populated slots
 0x20e9870	c6::governors::Definition::GetTypeHash	tests/governors.cpp TestGovernorDefinitions	implemented	-
+0x20e98f0	c6::governors::Rules::size	tests/governors.cpp TestGovernorDefinitions	implemented	Dense governor values stand in for native pointer slots.
 0x20e9f30	c6::governors::Definition::GetCollectionIndex	tests/governors.cpp TestGovernorDefinitions	implemented	Supplied collection ordinal
+0x2104340	c6::governors::Definition::GetGovernorType	tests/governors.cpp TestGovernorDefinitions	implemented	Borrowed type key supplied separately from name and hash.
 0x2118f20	c6::governors::Definition::IsAssignCityState	tests/governors.cpp TestGovernorDefinitions	implemented	-
 0x21192f0	c6::governors::Definition::GetPromotionCollection	tests/governors.cpp TestGovernorDefinitions	implemented	References use promotion ordinals in definition order
 0x21d5ca0	c6::governors::Definition::GetIdentityPressure	tests/governors.cpp TestGovernorDefinitions	implemented	-

@@ -17,6 +17,11 @@
 
 namespace c6::diplomacy {
 
+// Linux XP2 RVA 0x2be2670
+DiplomacyRules* DiplomacyRules::Get(const components::RuleManager& rules) {
+    return dynamic_cast<DiplomacyRules*>(rules.GetRules(initialization::MakeHash("DIPLOMACY")));
+}
+
 // Linux XP2 RVA 0x2992700
 GrievanceLogItem::GrievanceLogItem() = default;
 
@@ -2326,13 +2331,5 @@ const char * c6::diplomacy::PlayerAdjustFavorFromEmbassies::GetTypeName() {
 // XP2 pending 0x23dd5d0
 void c6::diplomacy::PlayerAdjustFavorFromEmbassies::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x23dd5d0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2be2670
-GameCore::Rules::Diplomacy::Instance & GameCore::Rules::Diplomacy::Get() {
-    throw "TODO: reconstruct 0x2be2670";
 }
 #endif // XP2 scaffold

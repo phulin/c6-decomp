@@ -1341,8 +1341,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     if (registry) {
         congress.manager = components::CongressComponent::Edit(*registry);
         congress.capabilities = game->capability_manager;
-        congress.diplomacy_rules = dynamic_cast<diplomacy::DiplomacyRules*>(
-            registry->rules->GetRules(initialization::MakeHash("DIPLOMACY")));
+        congress.diplomacy_rules = diplomacy::DiplomacyRules::Get(*registry->rules);
     }
     // Emergency actions can change player state before the favor pass.
     if (auto* session = congress.manager) {

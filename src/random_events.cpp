@@ -120,6 +120,12 @@ void Component::SetRealism(Id setting, const std::function<std::optional<Id>(Id)
 // Linux XP2 RVA 0x2a13760
 HistoricalEvent::HistoricalEvent() = default;
 
+// Linux XP2 RVA 0x2a14060
+HistoricalEvent::HistoricalEvent(const HistoricalEvent&) = default;
+
+// Linux XP2 RVA 0x2a143a0
+HistoricalEvent::HistoricalEvent(HistoricalEvent&&) noexcept = default;
+
 // Linux XP2 RVA 0x2a11fe0
 float Manager::GetFrequency(Id setting, Id type) const {
     const auto* row = find_event(*this, index(event_index, type));
@@ -290,7 +296,7 @@ void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id t
     }
 }
 
-void detail::accumulate(Damage& out, const Damage& incoming) {
+void detail::accumulate(DamageTotals& out, const Damage& incoming) {
     out.tiles = add(out.tiles, incoming.tiles);
     out.population = add(out.population, incoming.population);
     out.units = add(out.units, incoming.units);
@@ -852,14 +858,6 @@ c6::random_events::HistoricalEvent::~HistoricalEvent() {
 // XP2 pending 0x2a13f20
 GameCore::Game::HistoricalEvent & c6::random_events::HistoricalEvent::operator=(const GameCore::Game::HistoricalEvent &) {
     throw "TODO: reconstruct 0x2a13f20";
-}
-// XP2 pending 0x2a14060
-c6::random_events::HistoricalEvent::HistoricalEvent(const GameCore::Game::HistoricalEvent &) {
-    throw "TODO: reconstruct 0x2a14060";
-}
-// XP2 pending 0x2a143a0
-c6::random_events::HistoricalEvent::HistoricalEvent(GameCore::Game::HistoricalEvent &&) {
-    throw "TODO: reconstruct 0x2a143a0";
 }
 // XP2 pending 0x2a14520
 GameCore::Game::HistoricalEvent & c6::random_events::HistoricalEvent::operator=(GameCore::Game::HistoricalEvent &&) {
