@@ -106,6 +106,8 @@ private:
 [[nodiscard]] Id GetFormationClass(const initialization::StartingGrants&, const StartingUnit&);
 
 struct HarvestResource : skip_turn::BaseHandler {
+    static std::unique_ptr<HarvestResource> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     explicit HarvestResource(World&);
     [[nodiscard]] static Hash GetOperationHash();
@@ -115,6 +117,8 @@ struct HarvestResource : skip_turn::BaseHandler {
 };
 
 struct RemoveFeature : skip_turn::BaseHandler {
+    static std::unique_ptr<RemoveFeature> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     explicit RemoveFeature(World&);
     [[nodiscard]] static Hash GetOperationHash();

@@ -123,6 +123,8 @@ private:
 [[nodiscard]] Plunder NameToPlunderType(Hash);
 
 struct Pillage : skip_turn::BaseHandler {
+    static std::unique_ptr<Pillage> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     explicit Pillage(World&);
     std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
@@ -136,6 +138,8 @@ struct Pillage : skip_turn::BaseHandler {
 };
 
 struct Repair : skip_turn::BaseHandler {
+    static std::unique_ptr<Repair> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     explicit Repair(World&);
     std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
@@ -148,6 +152,8 @@ struct Repair : skip_turn::BaseHandler {
 };
 
 struct PillageRoute : skip_turn::BaseHandler {
+    static std::unique_ptr<PillageRoute> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     explicit PillageRoute(World&);
     [[nodiscard]] static Hash GetOperationHash();
@@ -157,6 +163,8 @@ struct PillageRoute : skip_turn::BaseHandler {
 };
 
 struct RepairRoute : skip_turn::BaseHandler {
+    static std::unique_ptr<RepairRoute> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     explicit RepairRoute(World&);
     [[nodiscard]] static Hash GetOperationHash();

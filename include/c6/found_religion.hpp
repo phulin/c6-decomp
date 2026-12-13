@@ -35,6 +35,8 @@ struct FoundingRules {
 };
 
 struct FoundReligion : ops::BaseHandler {
+    static std::unique_ptr<FoundReligion> Create(FoundingRules& rules);
+    static bool Register(unit_operations::Registry&, FoundingRules& rules);
     explicit FoundReligion(FoundingRules&, std::vector<FoundingFailure>* = nullptr);
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] static Id GetOperationType(const ops::Context&);

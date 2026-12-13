@@ -1,5 +1,7 @@
 #include "c6/unit_upgrade.hpp"
 #include "c6/unit_commands.hpp"
+#include "c6/unit_operations.hpp"
+#include "c6/city_commands.hpp"
 
 #include <array>
 #include <stdexcept>
@@ -437,9 +439,30 @@ void archived_command() {
     const auto slot = cmd::Upgrade::GetCommandType(commands);
     check(slot == 15 && dynamic_cast<cmd::Upgrade*>(commands.GetHandler(slot)) &&
           !dynamic_cast<cmd::XP2Upgrade*>(commands.GetHandler(slot)), "base upgrade registered");
+    CityCommandRegistry city_commands;
+    CityOperationManager city_operations(f.processor, 0);
+    city_operations.Uninitialize();
+    city_operations.Initialize();
+    const unit_operations::Definitions rows({{ops::skip_hash}, {ops::move_to_hash}});
+    unit_operations::Registry registry(rows);
+    registry.Initialize();
+    bool checked = false;
+    commands.factory = [&](Hash key, bool xp2) -> std::unique_ptr<cmd::BaseHandler> {
+        const auto* build = city_operations.GetHandler(0);
+        check(key == cmd::upgrade && xp2 && city_commands.GetHandlerIDFromHash(CityCommand::purchase) == 0 &&
+              city_commands.GetHash(7) == 0xd79111d4 && !city_commands.GetHandler(8) &&
+              build && build->xp2 && build->hash == CityBuildOperation::hash && !city_operations.GetHandler(1) &&
+              dynamic_cast<ops::SkipTurn*>(registry.GetHandler(0)) &&
+              dynamic_cast<ops::MoveTo*>(registry.GetHandler(1)), "registries populated before XP2 upgrade");
+        checked = true;
+        return nullptr;
+    };
     f.game.commands = &commands;
+    f.game.city_commands = &city_commands;
+    f.game.city_operations = &city_operations;
+    f.game.operations = &registry;
     f.game.InitializeComponents();
-    check(dynamic_cast<cmd::XP2Upgrade*>(commands.GetHandler(slot)), "XP2 replaces original slot");
+    check(checked && dynamic_cast<cmd::XP2Upgrade*>(commands.GetHandler(slot)), "XP2 replaces original slot");
     ops::Context context{};
     context.unit_id = old_id;
     context.tactical_commands = true;
@@ -534,15 +557,35 @@ void operation() {
     Fixture f;
     auto& old = f.old();
     auto& m = f.manager;
-    Operation handler{m};
-    check(Operation::GetOperationHash() == 0xd25fe9ae && handler.GetHash() == 0xd25fe9ae,
-          "operation constructor");
+    int lookups = 0;
+    const Operation::Resolver resolve = [&](Id owner) -> Manager& {
+        check(owner == 0, "upgrade owner");
+        ++lookups;
+        return m;
+    };
+    const auto prototype = Operation::Create(resolve);
+    check(Operation::GetOperationHash() == 0xd25fe9ae && prototype->GetHash() == 0xd25fe9ae &&
+          prototype->GetType() == -1, "operation factory");
+    const unit_operations::Definitions rows({{ops::skip_hash}, {0xd25fe9ae}});
+    unit_operations::Registry registry(rows);
+    registry.Initialize();
+    check(Operation::Register(registry, resolve) && registry.GetHandler(1) != prototype.get(),
+          "direct operation registration");
+    registry.Uninitialize();
+    registry.Initialize();
+    const unit_operations::Worlds worlds{.upgrades = resolve};
+    f.game.operations = &registry;
+    f.game.operation_worlds = &worlds;
+    f.game.InitializeComponents();
     ops::Context context{};
     context.owner = 0;
     context.unit_id = old_id;
-    context.handlers.emplace(13, &handler);
+    registry.Bind(context);
+    check(Operation::GetOperationType(context) == 1 && context.skip_id == 0 && !lookups,
+          "definition order and deferred manager lookup");
+    auto& handler = dynamic_cast<Operation&>(*registry.GetHandler(1));
     ops::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
-    ops::Node node{13, 1, ops::awake, -1};
+    ops::Node node{Operation::GetOperationType(context), 1, ops::awake, -1};
     check(!handler.CanStart(actor, node, {}, false) && !handler.CanStart(actor, node, center, true),
           "disabled operation");
     f.player.treasury.SetGoldBalance(256000);
@@ -560,6 +603,7 @@ void operation() {
     m.notify = [&](Event e, Unit&) { events.push_back(e); };
     ops::StartData data;
     handler.Start(actor, node, data);
+    check(lookups == 1, "resolve a single acting player at start");
     auto& next = f.player.units.at(new_id);
     check(data.remove && data.action && next.build_charges == 5 && next.promotions.contains(7),
           "operation charges, promotions and completion");

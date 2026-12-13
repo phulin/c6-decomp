@@ -99,6 +99,8 @@ struct Preview {
 };
 
 struct SpreadReligion : ops::BaseHandler {
+    static std::unique_ptr<SpreadReligion> Create(SpreadRules& rules);
+    static bool Register(unit_operations::Registry&, SpreadRules& rules);
     explicit SpreadReligion(SpreadRules&, Preview* = nullptr);
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] static Id GetOperationType(const ops::Context&);
@@ -120,6 +122,8 @@ protected:
 };
 
 struct RemoveHeresy : SpreadReligion {
+    static std::unique_ptr<RemoveHeresy> Create(SpreadRules& rules);
+    static bool Register(unit_operations::Registry&, SpreadRules& rules);
     explicit RemoveHeresy(SpreadRules&, Preview* = nullptr);
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] static Id GetOperationType(const ops::Context&);
@@ -130,6 +134,8 @@ struct RemoveHeresy : SpreadReligion {
 
 namespace xp2 {
 struct SpreadReligion : religious_units::SpreadReligion {
+    static std::unique_ptr<SpreadReligion> Create(SpreadRules& rules);
+    static bool Register(unit_operations::Registry&, SpreadRules& rules);
     explicit SpreadReligion(SpreadRules&, Preview* = nullptr);
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] static Id GetOperationType(const ops::Context&);

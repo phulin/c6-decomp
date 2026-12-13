@@ -13,13 +13,17 @@ its queue and retains shared parameter objects across request copies.
 2. Construct a `Registry` from the definitions and call `Initialize`. Reset
    does nothing. Resize appends null slots and preserves existing entries.
    Use `Uninitialize` for ordered destruction followed by clearing both tables.
-3. Call `RegisterAvailable` with the borrowed gameplay worlds. Move To,
+3. Set `Initializer::operations` and `Initializer::operation_worlds` before
+   component registration or call `RegisterAvailable` directly with the
+   borrowed gameplay worlds. Move To,
    [Embark and Disembark](movement_operations.md), Skip Turn and Sleep need
    no additional worlds. Bind `movement` for Move To Unit and Swap Units.
    Other implemented choices include [Fortify, Rest Repair, Heal and Alert](rest_repair.md),
    [Found City](found_city.md), [Found Religion](found_religion.md),
    [Spread Religion and Remove Heresy](religious_units.md),
-   [Build Improvement](builder.md), [Harvest Resource and Remove Feature](harvest.md)
+   [apostle operations](apostle_operations.md), [Upgrade](unit_upgrade.md),
+   [Build Improvement](builder.md), [forests, routes and adjacent improvements](builder_operations.md),
+   [Harvest Resource and Remove Feature](harvest.md)
    and [Pillage and Repair including routes](unit_pillage.md).
    The helper installs the available final implementations in the relative
    order of the initializer, including the base and XP2 Spread Religion

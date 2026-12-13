@@ -83,6 +83,7 @@ struct CityCommandRegistry {
     [[nodiscard]] const Handler* GetHandlerFromHash(Hash) const;
     bool MakeRequest(Hash, const city_command_requests::Inputs&, city_command_requests::Request&) const;
     bool MakeParameters(Id, city_command_requests::Request&) const;
+    void RegisterXP2();
     void RegisterPurchase();
     void RegisterDestroy();
     void RegisterSetFocus();

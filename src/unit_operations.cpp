@@ -1,5 +1,6 @@
 #include "c6/unit_operations.hpp"
 
+#include "c6/apostle_operations.hpp"
 #include "c6/builder.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/found_religion.hpp"
@@ -8,6 +9,7 @@
 #include "c6/pillage.hpp"
 #include "c6/rest_repair.hpp"
 #include "c6/unit_pillage.hpp"
+#include "c6/unit_upgrade.hpp"
 
 #include <algorithm>
 #include <numeric>
@@ -201,36 +203,42 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     }
     movement_operations::Embark::Register(*this);
     movement_operations::Disembark::Register(*this);
-    if (worlds.cities) Register(std::make_unique<found_city::FoundCity>(*worlds.cities));
-    if (worlds.founding) Register(std::make_unique<FoundReligion>(*worlds.founding));
+    if (worlds.cities) found_city::FoundCity::Register(*this, *worlds.cities);
+    if (worlds.founding) FoundReligion::Register(*this, *worlds.founding);
     if (worlds.spread) {
-        Register(std::make_unique<RemoveHeresy>(*worlds.spread));
-        Register(std::make_unique<SpreadReligion>(*worlds.spread));
+        RemoveHeresy::Register(*this, *worlds.spread);
+        SpreadReligion::Register(*this, *worlds.spread);
     }
-    if (worlds.build) Register(std::make_unique<builder::BuildImprovement>(*worlds.build));
-    if (worlds.planting) builder::PlantForest::Register(*this, *worlds.planting);
+    if (worlds.apostles) {
+        apostle_operations::EvangelizeBelief::Register(*this, *worlds.apostles);
+        apostle_operations::LaunchInquisition::Register(*this, *worlds.apostles);
+        apostle_operations::ConvertBarbarians::Register(*this, *worlds.apostles);
+    }
     if (worlds.build) {
-        builder::RemoveImprovement::Register(*this, *worlds.build);
+        builder::BuildImprovement::Register(*this, *worlds.build);
         builder::BuildImprovementAdjacent::Register(*this, *worlds.build, worlds.routes);
     }
     if (worlds.routes) builder::BuildRoute::Register(*this, *worlds.routes);
-    if (worlds.harvest) Register(std::make_unique<harvest::HarvestResource>(*worlds.harvest));
+    if (worlds.harvest) harvest::HarvestResource::Register(*this, *worlds.harvest);
+    if (worlds.planting) builder::PlantForest::Register(*this, *worlds.planting);
+    if (worlds.build) builder::RemoveImprovement::Register(*this, *worlds.build);
     ops::SkipTurn::Register(*this);
-    Register(std::make_unique<rest_repair::Sleep>());
+    rest_repair::Sleep::Register(*this);
+    if (worlds.upgrades) unit_upgrade::Operation::Register(*this, worlds.upgrades);
     if (worlds.rest) {
-        Register(std::make_unique<rest_repair::Fortify>(*worlds.rest));
-        Register(std::make_unique<rest_repair::RestRepair>(*worlds.rest));
-        Register(std::make_unique<rest_repair::Heal>(*worlds.rest));
+        rest_repair::Fortify::Register(*this, *worlds.rest);
+        rest_repair::RestRepair::Register(*this, *worlds.rest);
+        rest_repair::Heal::Register(*this, *worlds.rest);
     }
-    if (worlds.pillage) Register(std::make_unique<unit_pillage::PillageRoute>(*worlds.pillage));
-    if (worlds.harvest) Register(std::make_unique<harvest::RemoveFeature>(*worlds.harvest));
+    if (worlds.pillage) unit_pillage::PillageRoute::Register(*this, *worlds.pillage);
+    if (worlds.harvest) harvest::RemoveFeature::Register(*this, *worlds.harvest);
     if (worlds.pillage) {
-        Register(std::make_unique<unit_pillage::Repair>(*worlds.pillage));
-        Register(std::make_unique<unit_pillage::RepairRoute>(*worlds.pillage));
+        unit_pillage::Repair::Register(*this, *worlds.pillage);
+        unit_pillage::RepairRoute::Register(*this, *worlds.pillage);
     }
-    if (worlds.rest) Register(std::make_unique<rest_repair::Alert>(*worlds.rest));
-    if (worlds.pillage) Register(std::make_unique<unit_pillage::Pillage>(*worlds.pillage));
-    if (worlds.spread) Register(std::make_unique<xp2::SpreadReligion>(*worlds.spread));
+    if (worlds.rest) rest_repair::Alert::Register(*this, *worlds.rest);
+    if (worlds.pillage) unit_pillage::Pillage::Register(*this, *worlds.pillage);
+    if (worlds.spread) xp2::SpreadReligion::Register(*this, *worlds.spread);
 }
 
 void Registry::Bind(ops::Context& context) const {
@@ -485,6 +493,186 @@ const std::vector<Node>& Manager::GetQueue() const {
 } // namespace c6::skip_turn
 
 namespace c6 {
+
+// Linux XP2 RVA 0x2d9e100
+std::unique_ptr<found_city::FoundCity> found_city::FoundCity::Create(World& world) {
+    return std::make_unique<FoundCity>(world);
+}
+
+// Linux XP2 RVA 0x2d9e0d0
+bool found_city::FoundCity::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2d9e810
+std::unique_ptr<religious_units::FoundReligion> religious_units::FoundReligion::Create(FoundingRules& rules) {
+    return std::make_unique<FoundReligion>(rules);
+}
+
+// Linux XP2 RVA 0x2d9e7e0
+bool religious_units::FoundReligion::Register(unit_operations::Registry& registry, FoundingRules& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2da9780
+std::unique_ptr<religious_units::RemoveHeresy> religious_units::RemoveHeresy::Create(SpreadRules& rules) {
+    return std::make_unique<RemoveHeresy>(rules);
+}
+
+// Linux XP2 RVA 0x2da9750
+bool religious_units::RemoveHeresy::Register(unit_operations::Registry& registry, SpreadRules& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2dacd20
+std::unique_ptr<religious_units::SpreadReligion> religious_units::SpreadReligion::Create(SpreadRules& rules) {
+    return std::make_unique<SpreadReligion>(rules);
+}
+
+// Linux XP2 RVA 0x2daccf0
+bool religious_units::SpreadReligion::Register(unit_operations::Registry& registry, SpreadRules& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2dc2050
+std::unique_ptr<builder::BuildImprovement> builder::BuildImprovement::Create(World& world) {
+    return std::make_unique<BuildImprovement>(world);
+}
+
+// Linux XP2 RVA 0x2dc2020
+bool builder::BuildImprovement::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2d9f060
+std::unique_ptr<harvest::HarvestResource> harvest::HarvestResource::Create(World& world) {
+    return std::make_unique<HarvestResource>(world);
+}
+
+// Linux XP2 RVA 0x2d9f030
+bool harvest::HarvestResource::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dacab0
+std::unique_ptr<rest_repair::Sleep> rest_repair::Sleep::Create() {
+    return std::make_unique<Sleep>();
+}
+
+// Linux XP2 RVA 0x2daca80
+bool rest_repair::Sleep::Register(unit_operations::Registry& registry) {
+    return registry.Register(Create());
+}
+
+// Linux XP2 RVA 0x2db8de0
+std::unique_ptr<unit_upgrade::Operation> unit_upgrade::Operation::Create(Resolver manager) {
+    return std::make_unique<Operation>(std::move(manager));
+}
+
+// Linux XP2 RVA 0x2db8db0
+bool unit_upgrade::Operation::Register(unit_operations::Registry& registry, Resolver manager) {
+    return registry.Register(Create(std::move(manager)));
+}
+
+// Linux XP2 RVA 0x2d9de20
+std::unique_ptr<rest_repair::Fortify> rest_repair::Fortify::Create(const Rules& rules) {
+    return std::make_unique<Fortify>(rules);
+}
+
+// Linux XP2 RVA 0x2d9ddf0
+bool rest_repair::Fortify::Register(unit_operations::Registry& registry, const Rules& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2daaab0
+std::unique_ptr<rest_repair::RestRepair> rest_repair::RestRepair::Create(const Rules& rules) {
+    return std::make_unique<RestRepair>(rules);
+}
+
+// Linux XP2 RVA 0x2daaa80
+bool rest_repair::RestRepair::Register(unit_operations::Registry& registry, const Rules& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2d9fbd0
+std::unique_ptr<rest_repair::Heal> rest_repair::Heal::Create(const Rules& rules) {
+    return std::make_unique<Heal>(rules);
+}
+
+// Linux XP2 RVA 0x2d9fba0
+bool rest_repair::Heal::Register(unit_operations::Registry& registry, const Rules& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2da5e60
+std::unique_ptr<unit_pillage::PillageRoute> unit_pillage::PillageRoute::Create(World& world) {
+    return std::make_unique<PillageRoute>(world);
+}
+
+// Linux XP2 RVA 0x2da5e30
+bool unit_pillage::PillageRoute::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dc72e0
+std::unique_ptr<harvest::RemoveFeature> harvest::RemoveFeature::Create(World& world) {
+    return std::make_unique<RemoveFeature>(world);
+}
+
+// Linux XP2 RVA 0x2dc72b0
+bool harvest::RemoveFeature::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dc7b90
+std::unique_ptr<unit_pillage::Repair> unit_pillage::Repair::Create(World& world) {
+    return std::make_unique<Repair>(world);
+}
+
+// Linux XP2 RVA 0x2dc7b60
+bool unit_pillage::Repair::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2daa890
+std::unique_ptr<unit_pillage::RepairRoute> unit_pillage::RepairRoute::Create(World& world) {
+    return std::make_unique<RepairRoute>(world);
+}
+
+// Linux XP2 RVA 0x2daa860
+bool unit_pillage::RepairRoute::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2d95730
+std::unique_ptr<rest_repair::Alert> rest_repair::Alert::Create(const Rules& rules) {
+    return std::make_unique<Alert>(rules);
+}
+
+// Linux XP2 RVA 0x2d95700
+bool rest_repair::Alert::Register(unit_operations::Registry& registry, const Rules& rules) {
+    return registry.Register(Create(rules));
+}
+
+// Linux XP2 RVA 0x2dc6d00
+std::unique_ptr<unit_pillage::Pillage> unit_pillage::Pillage::Create(World& world) {
+    return std::make_unique<Pillage>(world);
+}
+
+// Linux XP2 RVA 0x2dc6cd0
+bool unit_pillage::Pillage::Register(unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dc8580
+std::unique_ptr<religious_units::xp2::SpreadReligion> religious_units::xp2::SpreadReligion::Create(SpreadRules& rules) {
+    return std::make_unique<SpreadReligion>(rules);
+}
+
+// Linux XP2 RVA 0x2dc8550
+bool religious_units::xp2::SpreadReligion::Register(unit_operations::Registry& registry, SpreadRules& rules) {
+    return registry.Register(Create(rules));
+}
 
 // Linux XP2 RVA 0x2dc38b0
 std::shared_ptr<skip_turn::Parameters> builder::BuildImprovement::MakeParameters() const {

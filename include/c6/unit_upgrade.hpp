@@ -106,8 +106,13 @@ private:
 };
 
 struct Operation : skip_turn::BaseHandler {
-    Manager& manager;
-    explicit Operation(Manager&);
+    using Resolver = std::function<Manager&(Id owner)>;
+    static std::unique_ptr<Operation> Create(Resolver manager);
+    static bool Register(unit_operations::Registry&, Resolver manager);
+    Resolver resolve;
+    explicit Operation(Resolver);
+    explicit Operation(Manager& manager) : Operation([&manager](Id) -> Manager& { return manager; }) {}
+    static Id GetOperationType(const skip_turn::Context&);
     [[nodiscard]] static Hash GetOperationHash();
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool) const override;

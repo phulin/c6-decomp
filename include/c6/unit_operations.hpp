@@ -2,6 +2,8 @@
 
 #include "c6/skip_turn.hpp"
 
+namespace c6::apostle_operations { struct Rules; }
+namespace c6::unit_upgrade { struct Manager; }
 namespace c6::movement_operations { struct World; }
 namespace c6::found_city { struct World; }
 namespace c6::builder { struct World; struct Planting; struct Routes; }
@@ -97,6 +99,8 @@ struct Worlds {
     const movement_operations::World* movement = nullptr;
     builder::Planting* planting = nullptr;
     builder::Routes* routes = nullptr;
+    apostle_operations::Rules* apostles = nullptr;
+    std::function<unit_upgrade::Manager&(Id owner)> upgrades{};
 };
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager

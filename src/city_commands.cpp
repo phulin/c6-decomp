@@ -145,17 +145,21 @@ void CityCommandRegistry::RegisterDestroy() {
 
 // City command registration order from XP2 InitializeComponents (0x2d77d86).
 // Preserve the indices of unsupported handlers without accepting those commands.
+void CityCommandRegistry::RegisterXP2() {
+    RegisterPurchase();
+    Register({0x8abcccc1}); // RangeAttack
+    RegisterSetFocus();
+    RegisterManageCitizen();
+    RegisterDestroy();
+    Register({0x28a1a8d9}); // WMDStrike
+    RegisterSwapTileOwner();
+    Register({0xd79111d4}); // NameCity
+}
+
 const CityCommandRegistry& CityCommandRegistry::XP2() {
     static const CityCommandRegistry stock = [] {
         CityCommandRegistry registry;
-        registry.RegisterPurchase();
-        registry.Register({0x8abcccc1}); // RangeAttack
-        registry.RegisterSetFocus();
-        registry.RegisterManageCitizen();
-        registry.RegisterDestroy();
-        registry.Register({0x28a1a8d9}); // WMDStrike
-        registry.RegisterSwapTileOwner();
-        registry.Register({0xd79111d4}); // NameCity
+        registry.RegisterXP2();
         return registry;
     }();
     return stock;

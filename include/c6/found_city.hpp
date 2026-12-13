@@ -194,6 +194,8 @@ private:
 };
 
 struct FoundCity : skip_turn::BaseHandler {
+    static std::unique_ptr<FoundCity> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     // Optional native preview result map. Only key 0x947248c1 is written.
     std::map<Hash, Id>* results;

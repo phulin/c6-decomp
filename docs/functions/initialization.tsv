@@ -67,4 +67,4 @@ rva	implementation	test	status	limits
 0x2d0f610	c6::initialization::StartPositioner::GetStartPositionCount	tests/initialization.cpp test_positioner	implemented	-
 0x2d0f6a0	c6::initialization::StartPositioner::GetStartPositionByIndex	tests/initialization.cpp test_positioner	implemented	-
 0x2d13500	c6::initialization::StartPosInfo::operator==	tests/initialization.cpp test_positioner	implemented	-
-0x2d77d80	c6::initialization::Initializer::InitializeComponents	tests/initialization.cpp test_game_setup	partial	Live XP2 upgrade registration tested in tests/unit_upgrade.cpp archived_command. Earlier registrations supplied.
+0x2d77d80	c6::initialization::Initializer::InitializeComponents	tests/initialization.cpp test_game_setup, tests/unit_upgrade.cpp archived_command, tests/unit_pillage.cpp operation_requests	partial	City commands, Build replacement, available unit operations and XP2 Upgrade. Skips unbound and missing handlers.

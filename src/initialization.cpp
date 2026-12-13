@@ -1,5 +1,8 @@
 #include "c6/initialization.hpp"
+#include "c6/city_commands.hpp"
+#include "c6/production.hpp"
 #include "c6/unit_commands.hpp"
+#include "c6/unit_operations.hpp"
 #include "c6/calendar.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/victory.hpp"
@@ -199,11 +202,20 @@ void Initializer::InitializeBaseComponents() {
     }
 }
 
-// Partial. The city and unit operation registrations precede the XP2 upgrade replacement.
+// Partial. Unavailable unit handlers and unbound gameplay worlds are skipped.
 // Linux XP2 RVA 0x2d77d80
 void Initializer::InitializeComponents() {
     InitializeBaseComponents();
     effects.Run(Step::register_xp2_commands);
+    if (city_commands) city_commands->RegisterXP2();
+    if (city_operations) {
+        CityBuildOperation::RegisterBase(*city_operations);
+        CityBuildOperation::RegisterXP2(*city_operations);
+    }
+    if (operations) {
+        if (operation_worlds) operations->RegisterAvailable(*operation_worlds);
+        else operations->RegisterAvailable();
+    }
     if (commands) commands->RegisterXP2Upgrade();
 }
 

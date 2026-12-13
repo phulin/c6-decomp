@@ -177,6 +177,8 @@ void SetBuildCharges(StartingUnit&, Id value);
 void ChangeBuildCharges(StartingUnit&, Id delta, skip_turn::Effects&);
 
 struct BuildImprovement : skip_turn::BaseHandler {
+    static std::unique_ptr<BuildImprovement> Create(World& world);
+    static bool Register(unit_operations::Registry&, World& world);
     World& world;
     explicit BuildImprovement(World&);
     std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;

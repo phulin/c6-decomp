@@ -22,6 +22,25 @@ both axes and wrapping flags from this map. It initializes existing players,
 then allocates later arrivals after each roster refresh. Generation restores
 the message suppression switch before running the map script.
 
+## Command and operation registration
+
+The base component pass initializes the managers. Bind the command
+registries through `city_commands` and `commands`, and the operation
+registries through `city_operations` and `operations`. The
+`register_xp2_commands` hook runs before the local registrations.
+`InitializeComponents` installs the eight city command slots, the base
+and XP2 city Build handlers, the available [unit operations](unit_operations.md)
+and finally the XP2 Upgrade command. Replacement preserves the slot.
+The unit command manager must already have run its own `Initialize`.
+
+Supply `operation_worlds` for world-dependent handlers and bind actor
+contexts after registration. The synthetic registration check observes
+the first three registries from the last command factory. Missing operation
+definitions leave empty slots. City commands without an implementation
+retain their IDs and reject execution.
+
+## Team setup
+
 Team lookup reads the first member's current configuration, even if that
 member is dead. Missing and empty teams both give −1. The minor predicate
 requires the exact minor civilization level. Roster construction places

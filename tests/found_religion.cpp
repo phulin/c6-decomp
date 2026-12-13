@@ -1,4 +1,5 @@
 #include "c6/found_religion.hpp"
+#include "c6/unit_operations.hpp"
 #include "c6/found_city.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/visibility.hpp"
@@ -504,6 +505,21 @@ void holy_site() {
     check(!handler.GetEligibleHolyCity(0, plot), "building must occupy tile");
 }
 
+void registration() {
+    Fixture f;
+    const auto handler = ru::FoundReligion::Create(f.rules);
+    const unit_operations::Definitions rows({{0x12345}, {handler->GetHash()}});
+    unit_operations::Registry registry(rows);
+    registry.Initialize();
+    check(handler->GetType() == -1 && ru::FoundReligion::Register(registry, f.rules) &&
+          dynamic_cast<ru::FoundReligion*>(registry.GetHandler(1)), "founder factory and registration");
+    registry.Uninitialize();
+    registry.Initialize();
+    registry.RegisterAvailable({.founding = &f.rules});
+    registry.Bind(f.context);
+    check(ru::FoundReligion::GetOperationType(f.context) == 1, "founder installed by game registration");
+}
+
 void unit_operation() {
     Fixture f;
     auto& h = f.handler;
@@ -606,6 +622,7 @@ int main() {
         player_requests();
         live_operations();
         holy_site();
+        registration();
         unit_operation();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

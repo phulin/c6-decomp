@@ -15,6 +15,12 @@ the additional discounts, XP modifiers and ability counts by full unit ID.
 Callers retire those entries and external experience objects after delayed
 cleanup.
 
+Supply the per-player lookup through `unit_operations::Worlds::upgrades`.
+The operation resolves the manager at start, using the acting owner.
+The direct operation admission check always fails in this build. The
+operation test calls Start explicitly after checking the rejection.
+The command has its own admission path.
+
 Call `CanStart` before issuing a command. It requires movement even for a
 preview. The upgrade manager selects the furthest available replacement using
 the live prerequisite graph. Full admission accumulates gold, territory and

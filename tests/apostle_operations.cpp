@@ -52,6 +52,13 @@ struct Scenario : Fixture {
         handlers.Initialize();
         check(EvangelizeBelief::Register(handlers, rules) && LaunchInquisition::Register(handlers, rules) &&
               ConvertBarbarians::Register(handlers, rules), "register handlers");
+        handlers.Uninitialize();
+        handlers.Initialize();
+        const registry::Worlds worlds{.apostles = &rules};
+        game.operations = &handlers;
+        game.operation_worlds = &worlds;
+        game.InitializeComponents();
+        game.operation_worlds = nullptr;
         handlers.Bind(context);
     }
 

@@ -397,7 +397,12 @@ Hash Operation::GetOperationHash() {
 }
 
 // Linux XP2 RVA 0x2db8e50
-Operation::Operation(Manager& manager) : BaseHandler(GetOperationHash()), manager(manager) {}
+Operation::Operation(Resolver manager) : BaseHandler(GetOperationHash()), resolve(std::move(manager)) {}
+
+// Linux XP2 RVA 0x2db8e20
+Id Operation::GetOperationType(const skip_turn::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
 
 // Linux XP2 RVA 0x2db8e80
 bool Operation::CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
@@ -407,6 +412,7 @@ bool Operation::CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
 
 // Linux XP2 RVA 0x2db8e90
 void Operation::Start(skip_turn::Manager& actor, const skip_turn::Node&, skip_turn::StartData& data) const {
+    auto& manager = resolve(actor.context.owner);
     auto& old = manager.live.grants.players.at(actor.context.owner).units.at(actor.context.unit_id);
     const Id target = manager.GetUpgradeUnitType(&old);
     if (auto* next = manager.Replace(old, target, true).unit) {

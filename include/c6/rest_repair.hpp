@@ -30,6 +30,8 @@ struct Rules {
 };
 
 struct RestRepair final : ops::BaseHandler {
+    static std::unique_ptr<RestRepair> Create(const Rules& rules);
+    static bool Register(unit_operations::Registry&, const Rules& rules);
     const Rules& rules;
     // Linux XP2 RVA 0x2daab20
     explicit RestRepair(const Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
@@ -43,6 +45,8 @@ struct RestRepair final : ops::BaseHandler {
 };
 
 struct Heal final : ops::BaseHandler {
+    static std::unique_ptr<Heal> Create(const Rules& rules);
+    static bool Register(unit_operations::Registry&, const Rules& rules);
     const Rules& rules;
     // Linux XP2 RVA 0x2d9fc40
     explicit Heal(const Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
@@ -54,6 +58,8 @@ struct Heal final : ops::BaseHandler {
 };
 
 struct Sleep final : ops::BaseHandler {
+    static std::unique_ptr<Sleep> Create();
+    static bool Register(unit_operations::Registry&);
     // Linux XP2 RVA 0x2dacb20
     Sleep() : BaseHandler(GetOperationHash()) {}
     static std::uint32_t GetOperationHash();
@@ -63,6 +69,8 @@ struct Sleep final : ops::BaseHandler {
 };
 
 struct Alert final : ops::BaseHandler {
+    static std::unique_ptr<Alert> Create(const Rules& rules);
+    static bool Register(unit_operations::Registry&, const Rules& rules);
     const Rules& rules;
     // Linux XP2 RVA 0x2d957a0
     explicit Alert(const Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
@@ -78,6 +86,8 @@ struct Alert final : ops::BaseHandler {
 
 // Adapt the existing standalone Fortify handler to queue dispatch.
 struct Fortify final : ops::BaseHandler {
+    static std::unique_ptr<Fortify> Create(const Rules& rules);
+    static bool Register(unit_operations::Registry&, const Rules& rules);
     const Rules& rules;
     // Linux XP2 RVA 0x2d9de90
     explicit Fortify(const Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}

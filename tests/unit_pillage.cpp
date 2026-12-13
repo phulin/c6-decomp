@@ -158,6 +158,17 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     void UpdateEndTurnBlockingState(Id) override {}
 };
 
+template<class Handler, class... Args>
+void registration(unit_operations::Registry& registry, Args&... args) {
+    const auto standalone = Handler::Create(args...);
+    check(standalone->GetHash() == Handler::GetOperationHash() && standalone->GetType() == -1,
+          "factory returns an unregistered handler");
+    check(Handler::Register(registry, args...), "definition accepts handler");
+    auto* bound = registry.GetHandlerFromHash(standalone->GetHash());
+    check(dynamic_cast<Handler*>(bound) && bound != standalone.get() &&
+          registry.GetHandler(bound->GetType()) == bound, "registration creates and owns its handler");
+}
+
 void operation_requests() {
     namespace uo = c6::unit_operations;
     Fixture f;
@@ -177,12 +188,33 @@ void operation_requests() {
         {religious_units::RemoveHeresy::GetOperationHash()}, {harvest::HarvestResource::GetOperationHash()},
         {harvest::RemoveFeature::GetOperationHash()}, {rest_repair::Heal::GetOperationHash()},
         {rest_repair::Fortify::GetOperationHash()}, {rest_repair::Alert::GetOperationHash()},
-        {rest_repair::RestRepair::GetOperationHash()}});
+        {rest_repair::RestRepair::GetOperationHash()}, {rest_repair::Sleep::GetOperationHash()}});
 
     uo::Registry registry(definitions);
     registry.Initialize();
-    registry.RegisterAvailable({.cities = &f.cities, .spread = &spread, .build = &f.build,
-                                .harvest = &harvest_world, .rest = &rest, .pillage = &f.w});
+    registration<found_city::FoundCity>(registry, f.cities);
+    registration<religious_units::RemoveHeresy>(registry, spread);
+    registration<religious_units::SpreadReligion>(registry, spread);
+    registration<builder::BuildImprovement>(registry, f.build);
+    registration<harvest::HarvestResource>(registry, harvest_world);
+    registration<rest_repair::Sleep>(registry);
+    registration<rest_repair::Fortify>(registry, rest);
+    registration<rest_repair::RestRepair>(registry, rest);
+    registration<rest_repair::Heal>(registry, rest);
+    registration<unit_pillage::PillageRoute>(registry, f.w);
+    registration<harvest::RemoveFeature>(registry, harvest_world);
+    registration<unit_pillage::Repair>(registry, f.w);
+    registration<unit_pillage::RepairRoute>(registry, f.w);
+    registration<rest_repair::Alert>(registry, rest);
+    registration<unit_pillage::Pillage>(registry, f.w);
+    registration<religious_units::xp2::SpreadReligion>(registry, spread);
+    registry.Uninitialize();
+    registry.Initialize();
+    const uo::Worlds worlds{.cities = &f.cities, .spread = &spread, .build = &f.build,
+                            .harvest = &harvest_world, .rest = &rest, .pillage = &f.w};
+    f.game.operations = &registry;
+    f.game.operation_worlds = &worlds;
+    f.game.InitializeComponents();
     registry.Bind(f.context);
     check(f.context.handlers.size() == definitions.size() && f.context.skip_id == -1 &&
           f.context.move_to_id == -1 && rest_repair::Alert::GetOperationType(f.context) == 12 &&
