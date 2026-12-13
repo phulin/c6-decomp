@@ -338,13 +338,11 @@ void DiplomacyDeal::Execute(diplomacy::Manager& sessions, deals::Manager& manage
 
 void Bind(messages::Context& context, diplomacy::Manager& sessions, deals::Manager& manager) {
     sessions.deal_manager = &manager;
-    std::shared_ptr<DiplomacyDeal> message = DiplomacyDeal::CreateMessage(manager.GetContext());
-    context.manager.Bind(DiplomacyDeal::type, {
-        [message](std::istream& in) { wire::SetFromBuffer(in, messages::Codec{}, *message); },
-        [message, &sessions, &manager, &turns = context.turns, &effects = context.effects] {
-            message->Execute(sessions, manager, turns, effects);
-        }
-    });
+    context.manager.DealMessage(manager.GetContext());
+    context.manager.BindMessage<DiplomacyDeal>(DiplomacyDeal::type, messages::Codec{},
+        [&sessions, &manager, &turns = context.turns, &effects = context.effects](const auto& message) {
+            message.Execute(sessions, manager, turns, effects);
+        });
 }
 
 // Linux XP2 RVA 0x2c69e90

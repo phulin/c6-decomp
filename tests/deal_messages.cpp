@@ -544,8 +544,15 @@ void TestDispatch() {
           !g.recipient.GetAvailableResourceAmount(0), "enacted term expires through existing upkeep");
     time.clear();
     g.sessions.pending_deals.emplace_back(1, 0);
+    auto& slot = g.queue.GetMessage<DiplomacyDeal>(DiplomacyDeal::type);
+    Check(&slot.proposal.context == &g.context, "registered receiver uses live deal context");
+    Bind(g.messages, g.sessions, g.deals);
+    Check(&slot == &g.queue.GetMessage<DiplomacyDeal>(DiplomacyDeal::type),
+          "binding the same manager retains the registered instance");
     g.messages.BroadcastMessage(DiplomacyDeal{closed, 1, 0, Instance{g.context, 1, 0}});
     g.messages.ProcessMessages();
+    Check(slot.action == closed && slot.from == 1 && slot.to == 0 && slot.proposal.items.empty(),
+          "close packet decoded into the registered receiver");
     Check(time == "btps" && g.sessions.pending_deals.empty() && g.deals.next_id == 1001,
           "reused receiver consumes empty close packet");
 }
