@@ -33,13 +33,22 @@ The instance operator omits appeal changes and the deletion flag. The
 property adapter handles scalar and nested maps, skips optional key names
 on input and emits empty names on output.
 
-The public component reader requires an empty initialized roster. It stages
-new placement nodes until it has read the component. It rejects bad slot
-widths, inconsistent capacities, duplicate plots or slots, wrong map
-ownership and malformed free lists locally. These checks and the delayed
-publication are simulator safeguards. The native container may reuse
-occupied slots and does less validation. Primitive readers can leave a
-partially filled destination on failure.
+The [roster reload rules](initialization.md#reloading-a-populated-roster)
+apply to both the container and manager. An empty manager stages new nodes
+until the component has been read. A populated manager edits its placement
+nodes in place. On a capacity change it detaches the old city and plot
+views and releases only that manager's nodes in the shared map. Bind
+`unregister_district` to release external references. New placement nodes
+are not gameplay creations. Supply any additional external registrations
+after loading.
+
+A reused slot preserves omitted fields such as appeal changes and the
+deletion flag. The loader accepts a changed generation on the same plot.
+It rejects a moved occupied slot because the local yield record borrows
+a fixed plot. It also rejects duplicate plots, inconsistent slots, wrong
+map ownership and invalid free lists. Failed populated loads can leave
+partial changes. Tests exercise replacement, stable pointers, retained
+fields, another player's placement, unsafe overlap and a moved record.
 
 ## Verification
 
@@ -52,7 +61,8 @@ binding and unchanged gameplay RNG state. To repeat the offline check, run
 target/cpp/check_district_stream /home/phulin/c6-re/artifacts
 ```
 
-The district components matched **43,327 bytes across 32 player records**.
+The district components matched **43,327 bytes across 32 player records**
+on the first read and again after reloading the same manager.
 The check uses players 0, 1, 62 and 63 in three Granary snapshots and five
 Campus snapshots. The first Granary record supplies the definition order.
 Each file has one matching district header. The 25 empty rosters contain

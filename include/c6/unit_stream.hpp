@@ -74,8 +74,7 @@ struct UnitStream {
 
 private:
     friend struct PlayerUnitStream;
-    // For a container read, allocate the two live entries using the full ID
-    // at the start of the child record, without seeking the stream.
+    // Reset the selected slot, then rekey both live entries from the child ID.
     void ReadSlot(std::istream&, GrantPlayer&, Hash slot) const;
     std::istream& read_body(std::istream&, Id version, StartingUnit&, movement::Unit&) const;
 };
@@ -87,7 +86,8 @@ struct PlayerUnitStream {
     UnitManager& manager;
     const TrainingTraits& traits;
     std::span<const Hash> civics{}, technologies{}, resources{};
-    // Release any external views before dropping a unit with no definition.
+    // Release external views before replacing the allocation or dropping a
+    // unit with no definition. Occupied slots reused in place keep their views.
     std::function<void(StartingUnit&)> discard{};
 
     void WriteSelection(std::ostream&, const RandomPromotionSelection&) const;
@@ -96,6 +96,8 @@ struct PlayerUnitStream {
     void ReadProposed(std::istream&, ProposedPromotion&) const;
     void WriteBase(std::ostream&, const BasePromotion&) const;
     void ReadBase(std::istream&, BasePromotion&) const;
+    void DestroyContainer() const;
+    void Reserve(Hash count) const;
     std::ostream& WriteContainer(std::ostream&) const;
     std::istream& ReadContainer(std::istream&) const;
     std::ostream& Write(std::ostream&) const;

@@ -21,7 +21,7 @@ struct DistrictStream {
     std::ostream& WriteMirror(std::ostream&, const AdjacencyBonusMirror&) const;
     std::istream& ReadMirror(std::istream&, AdjacencyBonusMirror&) const;
     std::ostream& WriteInstance(std::ostream&, const district_placement::Placed&) const;
-    DistrictWork& ReadInstance(std::istream&, Storage&) const;
+    DistrictWork& ReadInstance(std::istream&, Storage&, DistrictWork* occupied = nullptr) const;
     static void DestroyContainer(PlayerDistrictProduction&);
     std::ostream& WriteContainer(std::ostream&) const;
     std::istream& ReadContainer(std::istream&, PlayerDistrictProduction&, Storage&) const;

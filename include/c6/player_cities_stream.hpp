@@ -20,7 +20,7 @@ struct LoadedCity {
 } // namespace found_city
 
 // Bind the owner's actual production rules, including the ordered overrides.
-// Read into a reset player before installing external views of individual cities.
+// Reused cities retain their local production and transfer bindings.
 struct PlayerCitiesStream {
     using Pair = city_transfer::BuildingOverrides::Pair;
     const CityStream& city;

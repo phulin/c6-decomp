@@ -21,6 +21,7 @@ struct ComponentSlots {
     std::uint32_t serial = 0;
     std::vector<std::uint16_t> released{};
     std::uint32_t Allocate(std::size_t count);
+    void Extend(std::size_t count, std::uint32_t capacity);
     void ReserveSlot(std::size_t count, std::uint32_t id);
 };
 

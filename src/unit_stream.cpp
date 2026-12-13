@@ -1,4 +1,5 @@
 #include "c6/unit_stream.hpp"
+#include "c6/roster_lifetime.hpp"
 
 #include "c6/city_operation_requests.hpp"
 #include "c6/espionage.hpp"
@@ -505,12 +506,21 @@ std::istream& UnitStream::Read(std::istream& in, Unit& u, Moving& m) const {
 }
 
 void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot) const {
+    auto& u = *owner.AddUnitSlotAt(slot);
     const auto version = take<Id>(in);
-    const auto id = take<Hash>(in);
-    if ((id & 0xffff) != slot || owner.FindUnitSlot(slot))
-        throw std::invalid_argument("unit ID differs from free slot");
-    auto& u = *owner.AddUnitSlotAt(id);
     grants.ResetUnit(u);
+    const auto id = take<Hash>(in);
+    if ((id & 0xffff) != slot) throw std::invalid_argument("unit ID differs from slot");
+    if (u.id != id) {
+        // Changing the generation updates both local keys without relocating
+        // the unit, its movement state or any borrowed experience references.
+        auto record = owner.units.extract(u.id);
+        auto moving = owner.movement.units.extract(record.key());
+        record.key() = moving.key() = id;
+        owner.units.insert(std::move(record));
+        owner.movement.units.insert(std::move(moving));
+        u.id = u.health.id = u.trade.key.id = u.archaeology.unit = id;
+    }
     read_body(in, version, u, owner.movement.units.at(id));
 }
 
@@ -843,6 +853,7 @@ std::istream& PlayerUnitStream::Read(std::istream& in) const {
             ++it;
         } else {
             if (discard) discard(u);
+            ReleaseUnit(u);
             it = owner.RemoveUnitSlot(it);
         }
     }

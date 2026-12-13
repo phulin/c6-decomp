@@ -217,7 +217,8 @@ void test_formations() {
           "rebinding retains entries, low-word lookup and slot traversal");
     check(list.slots.Allocate(list.size()) == 0x10001, "sparse gaps kept ahead of fresh slots");
     list.Reset();
-    check(list.owner == 5 && list.empty() && !list.slots.serial && list.slots.released.empty(),
+    check(list.owner == 5 && list.empty() && !list.slots.serial && list.Capacity() == 8 &&
+          list.slots.released.size() == 8 && list.slots.released.back() == 0,
           "reset clears slots while retaining parent");
     list.CreateAt(1);
     list.Uninitialize();

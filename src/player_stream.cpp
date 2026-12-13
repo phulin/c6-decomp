@@ -177,37 +177,44 @@ std::ostream& write_slots(std::ostream& out, const ComponentSlots& slots, const 
     return out;
 }
 
-std::istream& read_slots(std::istream& in, ComponentSlots& slots, auto read_entry) {
+// The container never removes unmentioned slots on a capacity match. A
+// current-format free chain covering one would overwrite a live linkage.
+std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& entries,
+                         Hash current, auto replace, auto read_entry) {
     const auto tag = read<Hash>(in);
     if (tag > container_version) throw std::invalid_argument("unknown component container version");
     if (tag >= max_slots && read<Hash>(in) != 16)
         throw std::invalid_argument("unsupported component slot width");
     const Hash capacity = tag == container_version ? read<Hash>(in) : max_slots;
-    const Hash count = tag < max_slots ? tag : read<Hash>(in);
-    if (capacity > max_slots || capacity % 8 != 0 || count > capacity)
+    if (capacity > max_slots || capacity % 8 != 0)
         throw std::invalid_argument("invalid component capacity");
+    if (tag == container_version && current != capacity) replace(capacity);
+    const Hash count = tag < max_slots ? tag : read<Hash>(in);
+    if (count > capacity || (tag == container_version && count < entries.size()))
+        throw std::invalid_argument("invalid component count");
     std::vector<bool> used(capacity);
     for (Hash i = 0; i < count; ++i) {
         const auto slot = read<Hash>(in);
         check_slot(used, slot);
-        read_entry(slot, tag != container_version);
+        read_entry(slot);
     }
     if (tag >= max_slots) Read(in, slots.serial);
     if (tag == container_version) {
         const auto free_count = read<Hash>(in);
         const auto first = read<Hash>(in);
         const auto last = read<Hash>(in);
-        if (free_count != capacity - count || (!free_count && (first != none || last != none)))
+        if (entries.size() != count || free_count != capacity - count ||
+            (!free_count && (first != none || last != none)))
             throw std::invalid_argument("invalid component free list");
-        slots.released.clear();
+        std::vector<std::uint16_t> free;
         for (Hash i = 0; i < free_count; ++i) {
             const auto slot = read<Hash>(in);
             check_slot(used, slot);
             if ((!i && slot != first) || (i + 1 == free_count && slot != last))
                 throw std::invalid_argument("invalid component free list endpoints");
-            slots.released.push_back(static_cast<std::uint16_t>(slot));
+            free.push_back(static_cast<std::uint16_t>(slot));
         }
-        std::ranges::reverse(slots.released);
+        slots.released.assign(free.rbegin(), free.rend());
     }
     return in;
 }
@@ -216,24 +223,21 @@ std::istream& read_slots(std::istream& in, ComponentSlots& slots, auto read_entr
 
 // Linux XP2 RVA 0x2b04f20
 std::ostream& PlayerStream::WriteContainer(std::ostream& out, const Player::Formations& groups) {
-    const auto extent = groups.size() + groups.slots.released.size();
-    return write_slots(out, groups.slots, groups, (Hash(extent) + 7u) & ~7u,
+    return write_slots(out, groups.slots, groups, groups.Capacity(),
                        [&](const auto& group) { WriteFormation(out, group); });
 }
 
-// Load into a fresh roster. Reject inconsistent slot data before publishing it.
+// Partial. Reject saved free chains that would overlap retained objects.
 // Linux XP2 RVA 0x2b050a0
 std::istream& PlayerStream::ReadContainer(std::istream& in, Player::Formations& groups) {
-    Player::Formations next(groups.owner);
-    read_slots(in, next.slots, [&](Hash slot, bool legacy) {
-        movement::Formation group;
+    return read_slots(in, groups.slots, groups, groups.Capacity(), [&](Hash capacity) {
+        groups.Destroy();
+        groups.Reserve(capacity);
+    }, [&](Hash slot) {
+        auto& group = *groups.AddAt(slot);
         ReadFormation(in, group);
-        if ((group.id & 0xffff) != slot) throw std::invalid_argument("formation ID differs from slot");
-        if (legacy) next.slots.ReserveSlot(next.size(), slot);
-        next.try_emplace(group.id, std::move(group));
+        groups.SetSlotID(slot, group.id);
     });
-    groups = std::move(next);
-    return in;
 }
 
 // Linux XP2 RVA 0x2ba8f30
@@ -249,15 +253,37 @@ std::ostream& PlayerUnitStream::WriteContainer(std::ostream& out) const {
     });
 }
 
-// Unit callbacks may retain references, so require an empty destination.
+// External component stores borrow unit addresses and must release them
+// while the old slot and its movement entry are both still live.
+// Linux XP2 RVA 0x2babd80
+void PlayerUnitStream::DestroyContainer() const {
+    auto& owner = manager.owner;
+    if (discard) for (auto& [id, u] : owner.units) discard(u);
+    UnitManager::Clear(owner);
+    owner.unit_slots.released.clear();
+}
+
+// Linux XP2 RVA 0x2babde0
+void PlayerUnitStream::Reserve(Hash count) const {
+    auto& owner = manager.owner;
+    if (count > max_slots) throw std::length_error("unit capacity exceeds 16 bits");
+    if (count > owner.UnitCapacity()) owner.unit_slots.Extend(owner.units.size(), (count + 7u) & ~7u);
+}
+
+// Partial. Host bindings are responsible for external indices and subscriptions.
 // Linux XP2 RVA 0x2ba9220
 std::istream& PlayerUnitStream::ReadContainer(std::istream& in) const {
     auto& owner = manager.owner;
-    if (&unit.grants.players.at(owner.movement.formations.owner) != &owner ||
-        !owner.units.empty() || !owner.movement.units.empty())
-        throw std::invalid_argument("unit load requires a fresh bound roster");
-    owner.unit_slots = {};
-    return read_slots(in, owner.unit_slots, [&](Hash slot, bool) { unit.ReadSlot(in, owner, slot); });
+    const auto player = owner.movement.formations.owner;
+    if (&unit.grants.players.at(player) != &owner || owner.units.size() != owner.movement.units.size())
+        throw std::invalid_argument("unit roster binding mismatch");
+    for (const auto& [id, u] : owner.units)
+        if (u.id != id || u.owner != player || !owner.movement.units.contains(id))
+            throw std::invalid_argument("unit and movement slots differ");
+    return read_slots(in, owner.unit_slots, owner.units, owner.UnitCapacity(), [&](Hash capacity) {
+        DestroyContainer();
+        Reserve(capacity);
+    }, [&](Hash slot) { unit.ReadSlot(in, owner, slot); });
 }
 
 // Linux XP2 RVA 0x2b04d70

@@ -1248,10 +1248,70 @@ void test_formation_stream() {
         message_stream::Write(legacy, 1);
         S::WriteFormation(legacy, group);
         if (tag) message_stream::Write(legacy, 0x30000);
+        Player::Formations fresh(3);
+        S::ReadContainer(legacy, fresh);
+        expect(fresh.at(0x20001).id == group.id &&
+               fresh.slots.Allocate(1) == (tag ? 0x40000u : 0x10000u), "legacy sparse container");
+        legacy.seekg(0);
+        const auto* retained = loaded.Find(0);
         S::ReadContainer(legacy, loaded);
-        expect(loaded.at(0x20001).id == group.id &&
-               loaded.slots.Allocate(1) == (tag ? 0x40000u : 0x10000u), "legacy sparse container");
+        expect(loaded.Find(0) == retained && loaded.size() == 2 &&
+               loaded.slots.serial == (tag ? 0x30000u : 0x50000u) && loaded.slots.released.back() == 4,
+               "legacy load preserves other slots, free order and absent serial");
     }
+}
+
+void test_formation_reload() {
+    Fixture f;
+    f.gameplay.Initialize(71);
+    f.map_random.Initialize(82);
+    Player::Formations groups(4), saved(4);
+    groups.Reserve(10);
+    groups.Reserve(5);
+    auto* existing = groups.AddAt(0x10002);
+    existing->id = 0x10002;
+    existing->members = {111, 222};
+    groups.slots.serial = 0x10000;
+    expect(groups.Capacity() == 16 && groups.AddAt(0x30002) == existing &&
+           groups.slots.released.back() == 0 && groups.slots.released.front() == 15,
+           "formation reserve and occupied AddAt");
+    bool rejected = false;
+    try { groups.Reserve(65537); } catch (const std::length_error&) { rejected = true; }
+    expect(rejected && groups.Capacity() == 16, "invalid formation capacity rejected");
+    auto* group = saved.AddAt(0x50002);
+    group->id = 0x50002;
+    group->owner = 4;
+    group->members = {333};
+    saved.AddAt(0x40009)->id = 0x40009;
+    saved.slots.serial = 0x50000;
+    std::stringstream wire;
+    PlayerStream::WriteContainer(wire, saved);
+    PlayerStream::ReadContainer(wire, groups);
+    expect(&groups.at(group->id) == existing && !groups.contains(0x10002) &&
+           existing->members == group->members && groups.size() == 2 &&
+           groups.slots.released == saved.slots.released && groups.slots.serial == saved.slots.serial,
+           "same capacity rekeys a live formation and fills an empty slot");
+
+    saved.Clear();
+    expect(saved.empty() && saved.Capacity() == 16 && !saved.slots.serial &&
+           saved.slots.released.size() == 16 && !saved.slots.released.back(), "Clear retains blocks");
+    std::stringstream overlap;
+    PlayerStream::WriteContainer(overlap, saved);
+    rejected = false;
+    try { PlayerStream::ReadContainer(overlap, groups); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    expect(rejected && groups.Find(2) == existing, "saved free slots overlap live formations");
+
+    saved.Destroy();
+    expect(!saved.Capacity() && saved.empty() && saved.owner == 4, "Destroy releases blocks");
+    saved.AddAt(0x60001)->id = 0x60001;
+    std::stringstream replacement;
+    PlayerStream::WriteFormations(replacement, saved);
+    PlayerStream::ReadFormations(replacement, groups);
+    expect(groups.Capacity() == 8 && groups.size() == 1 && !groups.Find(2) &&
+           groups.Find(1)->id == 0x60001 && groups.owner == 4, "changed capacity replaces roster");
+    expect(f.gameplay.seed == 71 && !f.gameplay.calls && f.map_random.seed == 82 && !f.map_random.calls,
+           "formation reload draws no RNG");
 }
 
 void test_player_fields() {
@@ -2407,6 +2467,7 @@ int main() {
         test_player_prefix();
         test_historical_player_prefix();
         test_formation_stream();
+        test_formation_reload();
         test_player_fields();
         test_player_body();
         test_player_stream();

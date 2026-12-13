@@ -325,11 +325,82 @@ void districts() {
     dest.stream.WriteDistricts(result);
     check(bytes == result.str(), "re-encode district manager");
     std::istringstream duplicate(bytes);
-    reject([&] { dest.stream.ReadDistricts(duplicate); });
-    check(duplicate.tellg() == 0 && m.GetCount() == 2 && rng.seed == seed && rng.calls == calls &&
-          rng.resets == resets && !src.gameplay.calls, "occupied roster rejection and RNG preservation");
+    district->cost = 1;
+    district->marked_for_delete = true;
+    district->yields->appeal.push_back({2, 3, 4});
+    dest.stream.ReadDistricts(duplicate);
+    check(duplicate.peek() == EOF && m.GetCount() == 2 && dest.sites.EditDistrict(0, 0) == district &&
+          district->cost == 78 && district->marked_for_delete && district->yields->appeal.size() == 1 &&
+          dest.sites.EditDistrict(0, 1) == center && dest.production.districts.at(0) == center &&
+          rng.seed == seed && rng.calls == calls && rng.resets == resets && !src.gameplay.calls,
+          "occupied roster preserves unsaved state, live bindings and RNG");
     district->SetPillaged(false);
     check(!dest.plot.district->pillaged && !dest.production.districts.at(1)->combat->pillaged, "live district repair");
+}
+
+void reload_districts() {
+    Fixture src, dest;
+    src.fill();
+    auto& m = dest.manager;
+    auto* existing = dest.build.Create(dest.p->location, 1, false, false);
+    m.peak_slot = 7;
+    dest.city.districts.ids = {0x20001, 0x60000};
+    auto& storage = dest.sites.placed;
+    const auto* other = dest.map.GetPlot(0, 0);
+    auto& foreign = storage.try_emplace(other->index, dest.yields, *other, 2).first->second;
+    dest.yields.plots.at(other->index).owner = 1;
+    dest.yields.plots.at(other->index).district = &foreign.state;
+    auto source = src.manager.districts.extract(0x10000);
+    source.key() = source.mapped()->id = 0x60000;
+    src.manager.districts.insert(std::move(source));
+    src.manager.district_serial = 0x60000;
+    std::stringstream wire;
+    src.stream.WriteContainer(wire);
+    dest.stream.ReadContainer(wire, m, storage);
+    check(m.GetCount() == 2 && m.districts.at(0x60000) == existing && !m.districts.contains(0x10000) &&
+          m.peak_slot == 7 && m.district_serial == 0x60000 && existing->combat->id == 0x60000 &&
+          existing->archive_id == NotificationTarget{0, 3, 0x60000}.GetBits() &&
+          dest.cities.plots[dest.p->index].district_id == 0x60000 && dest.production.districts[1] == existing &&
+          dest.city.plot_state.districts[1] == &existing->state && dest.sites.EditDistrict(0, 1),
+          "rekey live district, add center and rebuild ordered references");
+    std::stringstream legacy;
+    put(legacy, 0);
+    dest.stream.ReadContainer(legacy, m, storage);
+    check(m.GetCount() == 2 && m.district_serial == 0x60000 && m.districts.at(0x60000) == existing,
+          "legacy omission retains live slots and generation");
+    std::stringstream overlap;
+    put(overlap, 0x10001, 16, 8, 0);
+    reject([&] { dest.stream.ReadContainer(overlap, m, storage); });
+    std::stringstream moved;
+    put(moved, 1, 0, 15, 0x60000, 7, 6);
+    reject([&] { dest.stream.ReadContainer(moved, m, storage); });
+    check(dest.sites.EditDistrict(0, 0) == existing && storage.size() == 3,
+          "unsafe overlap and changed plot reject without removing placement");
+
+    std::vector<Hash> released;
+    dest.sites.unregister_district = [&](Id owner, auto& work) {
+        check(!owner && dest.sites.EditDistrict(0, work.id) == &work, "release still-live placement");
+        released.push_back(work.id);
+    };
+    src.manager.Reserve(9);
+    std::stringstream larger;
+    src.stream.WriteDistricts(larger);
+    dest.stream.ReadDistricts(larger);
+    check(released == std::vector<Hash>{0x60000, 0x20001} && m.slot_capacity == 16 && m.peak_slot == 1 &&
+          m.GetCount() == 2 && dest.plot.district == &dest.production.districts[1]->state &&
+          dest.sites.EditDistrict(0, 1) == dest.production.districts[0], "capacity replacement relinks views");
+    Fixture empty;
+    std::stringstream clear;
+    empty.stream.WriteDistricts(clear);
+    dest.stream.ReadDistricts(clear);
+    check(!m.slot_capacity && m.districts.empty() && !dest.plot.district &&
+          dest.cities.plots[dest.p->index].district_id == init::none && dest.production.districts.empty() &&
+          dest.city.plot_state.districts.empty() && dest.yields.cities[0].districts.empty() &&
+          storage.size() == 1 && &storage.at(other->index) == &foreign &&
+          dest.yields.plots.at(other->index).district == &foreign.state && released.size() == 4,
+          "destroy releases only the current owner's placements and views");
+    check(!dest.gameplay.calls && dest.gameplay.seed == 551 && !dest.map_rng.calls &&
+          !src.gameplay.calls && !empty.gameplay.calls, "district reload uses no RNG");
 }
 
 void player_body() {
@@ -412,6 +483,11 @@ void archived(const std::filesystem::path& root) {
         std::ostringstream output;
         stream.WriteDistricts(output);
         check(input.peek() == EOF && output.str() == body, "archived district bytes");
+        std::istringstream replay(body);
+        stream.ReadDistricts(replay);
+        std::ostringstream repeated;
+        stream.WriteDistricts(repeated);
+        check(replay.peek() == EOF && repeated.str() == body, "archived district reload bytes");
         if (count) {
             const auto& center = *manager.districts.at(0x10000);
             check(center.GetType() == 0 && center.IsComplete() && center.city_id == 0x10000 &&
@@ -446,6 +522,7 @@ int main(int argc, char** argv) try {
     slots();
     manager_versions();
     districts();
+    reload_districts();
     player_body();
     if (argc == 2) archived(argv[1]);
 } catch (const std::exception& e) {

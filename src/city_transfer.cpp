@@ -1,4 +1,5 @@
 #include "c6/city_transfer.hpp"
+#include "c6/roster_lifetime.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/player_events.hpp"
@@ -18,6 +19,25 @@
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+
+namespace c6::found_city {
+
+// Linux XP2 RVA 0x28c65c0
+void UninitializeResources(CityResources&) {}
+
+// Partial. Effect reference validation and the external city controller are
+// outside this teardown. The build queue runs its existing release path.
+// Linux XP2 RVA 0x2893ac0
+void ReleaseCity(Record& city) {
+    city.UnsubscribeFromSignals(true);
+    UninitializeResources(city.resources);
+    city.events.Uninitialize();
+    city.faith.Uninitialize();
+    city.SetModifierObject({});
+    ReleaseBuildQueue(city.queue);
+}
+
+} // namespace c6::found_city
 
 namespace c6 {
 
@@ -1407,11 +1427,12 @@ void Roster::Send(movement::Event event) { player.world.cities.grants.reports.Se
 
 // Linux XP2 RVA 0x2a5c400
 void CityRules::Clear(found_city::Player& manager) {
-    for (auto& [id, city] : manager.cities) {
-        found_city::ReleaseBuildQueue(city.queue);
-        city.identity.Uninitialize();
+    while (!manager.cities.empty()) {
+        auto it = manager.cities.begin();
+        found_city::ReleaseCity(it->second);
+        manager.cities.erase(it);
+        manager.RefreshQueues();
     }
-    manager.cities.clear();
     manager.free_slots.clear();
     for (Hash i = manager.slot_capacity; i != 0; --i)
         manager.free_slots.push_back(static_cast<std::uint16_t>(i - 1));

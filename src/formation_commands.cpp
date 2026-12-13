@@ -587,23 +587,62 @@ Formations::Formations(std::int32_t player) : owner(player) {}
 void Formations::Initialize(std::int32_t player) { owner = player; }
 
 // Linux XP2 RVA 0x2b04df0
-void Formations::Reset() {
-    clear();
+void Formations::Reset() { Clear(); }
+
+// Linux XP2 RVA 0x2b05890
+Id Formations::Capacity() const {
+    const auto extent = size() + slots.released.size();
+    if (extent > 0x10000) throw std::length_error("too many formation slots");
+    return (Id(extent) + 7u) & ~7u;
+}
+
+// Linux XP2 RVA 0x2b05290
+void Formations::Clear() {
+    const auto capacity = Capacity();
+    while (!empty()) erase(begin());
     slots = {};
+    slots.Extend(0, capacity);
+}
+
+// Linux XP2 RVA 0x2b059f0
+void Formations::Destroy() {
+    Clear();
+    slots.released.clear();
+}
+
+// Linux XP2 RVA 0x2b05a50
+void Formations::Reserve(Id count) {
+    if (count > 0x10000) throw std::length_error("formation capacity exceeds 16 bits");
+    if (count > Capacity()) slots.Extend(size(), (count + 7u) & ~7u);
 }
 
 // Linux XP2 RVA 0x2b04e10
 void Formations::Uninitialize() { Reset(); }
 
 // Linux XP2 RVA 0x2b04ed0
-Formation* Formations::CreateAt(Id key) {
+Formation* Formations::CreateAt(Id key) { return AddAt(key); }
+
+// Linux XP2 RVA 0x2b05500
+Formation* Formations::AddAt(Id key) {
     // AddAt returns the occupied slot unchanged. A new instance receives its
     // identity from the subsequent archive load, not from the slot selector.
     const auto slot = key & 0xffff;
+    Reserve(slot + 1);
     auto existing = lower_bound(slot);
     if (existing != end() && (existing->first & 0xffff) == slot) return &existing->second;
     slots.ReserveSlot(size(), key);
     return &try_emplace(key).first->second;
+}
+
+// Local map keys carry the generation as well as the native slot number.
+void Formations::SetSlotID(Id slot, Id id) {
+    auto it = lower_bound(slot);
+    if (it == end() || (it->first & 0xffff) != slot || (id & 0xffff) != slot)
+        throw std::invalid_argument("formation ID differs from slot");
+    if (it->first == id) return;
+    auto node = extract(it);
+    node.key() = id;
+    insert(std::move(node));
 }
 
 // Linux XP2 RVA 0x2b04f10

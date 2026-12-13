@@ -55,10 +55,40 @@ versions here, after applying the historical prefix conversions.
 The formation reader restores slot order, generation counter, free list,
 cached path and archive identity. Bind movement services to the restored
 formation's `cache`. Units are read later, so this pass does not attach them
-or recalculate moves. The native container assumes well-formed input. The
-local reader checks the capacity, occupied slots and free chain before
-replacing the roster. Loading a player as a whole is incremental. Failure
-can leave earlier state changes in place.
+or recalculate moves. Player loading is incremental. Failure can leave
+earlier state changes in place.
+
+### Reloading a populated roster
+
+The pinned Linux XP2 readers for formations (`0x2b050a0`), cities
+(`0x2a5baa0`), districts (`0x2ae3240`) and units (`0x2ba9220`) use
+the same branch order. Version 65537 compares the saved capacity with
+the current allocation before reading the count. A difference calls
+`Destroy` then `Reserve`. This releases live objects in increasing slot
+order and allocates eight-slot blocks, even when the saved count is zero.
+Matching capacity skips both calls. An untagged count and version 65536
+also skip them. Each explicit slot goes through `AddAt`, which reserves
+through the requested low word and returns an existing object unchanged
+or unlinks a free slot and constructs a new one. The child reader then
+fills that object. A new generation rekeys the local map nodes in place.
+
+The untagged form leaves the serial alone. Both tagged forms read it
+after the bodies. Only version 65537 supplies a free chain. Neither legacy
+format removes unmentioned objects. The native free-chain loop writes
+the next index into each previous entry and terminates the last entry
+with the all-ones sentinel. It never removes omitted live entries.
+Consequently a current-format save that marks a retained live slot free
+would overwrite its live linkage. All four local readers reject that case
+and remain partial. They also reject unsupported tags, widths, inconsistent
+IDs and malformed links. A rejected load can already have edited objects.
+
+Formation `Reset` delegates to `Clear` at `0x2b05290`, which keeps the
+blocks and rebuilds an ascending free list. `Destroy` at `0x2b059f0`
+also releases the blocks. The [function records](functions/player_restore.tsv)
+and synthetic tests cover this distinction, matching and changed capacity,
+legacy retention, generation changes, rejected overlap and unchanged RNG.
+This is static and synthetic evidence. The archived comparisons below
+exercise ordinary reads and do not measure native reload behavior.
 
 The player operators include village counters, bonuses and both era fields.
 Optional `PlayerRecords` bindings restore [cities](player_cities_stream.md),

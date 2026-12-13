@@ -24,9 +24,14 @@ rva	implementation	test	status	limits
 0x2aee400	c6::initialization::PlayerStream::WriteEras	tests/initialization.cpp test_player_fields	implemented	Version 2. Configuration supplies era hashes for both player fields.
 0x2aee450	c6::initialization::PlayerStream::ReadEras	tests/initialization.cpp test_player_fields	implemented	Defaults the previous game era to -1 before version 2.
 0x2b04d70	c6::initialization::PlayerStream::WriteFormations	tests/initialization.cpp test_formation_stream	implemented	Version 1 and the recycled ID container.
-0x2b04da0	c6::initialization::PlayerStream::ReadFormations	tests/initialization.cpp test_formation_stream	implemented	Reads the manager version and replaces the roster.
+0x2b04da0	c6::initialization::PlayerStream::ReadFormations	tests/initialization.cpp test_formation_stream, test_formation_reload, tests/player_cities_stream.cpp archived	implemented	Reads the wrapper version and delegates to the recycled container.
 0x2b04f20	c6::initialization::PlayerStream::WriteContainer	tests/initialization.cpp test_formation_stream	implemented	Eight-slot blocks, 16-bit slots, explicit free order. Fresh trailing slots are implicit until written.
-0x2b050a0	c6::initialization::PlayerStream::ReadContainer	tests/initialization.cpp test_formation_stream	implemented	Fresh roster. Supports count-only and both versioned forms. Unknown tags, inconsistent IDs and malformed free lists throw locally.
+0x2b050a0	c6::initialization::PlayerStream::ReadContainer	tests/initialization.cpp test_formation_stream, test_formation_reload, tests/player_cities_stream.cpp archived	partial	Reuses occupied slots and preserves unmentioned legacy rows. Rejects unsafe live/free overlap, malformed links and unsupported headers.
+0x2b05290	c6::movement::Formations::Clear	tests/initialization.cpp test_formation_reload	implemented	Clears live entries in slot order and rebuilds the free chain in retained blocks.
+0x2b05500	c6::movement::Formations::AddAt	tests/initialization.cpp test_formation_reload	implemented	Low-word lookup preserves existing object identity. New records use slot order and retain the serial.
+0x2b05890	c6::movement::Formations::Capacity	tests/initialization.cpp test_formation_reload	implemented	Derived from occupied and released slots rounded up to a whole block.
+0x2b059f0	c6::movement::Formations::Destroy	tests/initialization.cpp test_formation_reload	implemented	Clears entries then releases the logical blocks.
+0x2b05a50	c6::movement::Formations::Reserve	tests/initialization.cpp test_formation_reload	implemented	Extends the free chain in blocks of eight. Rejects more than 65536 slots locally.
 0x2b06130	c6::initialization::PlayerStream::WriteGoodies	tests/initialization.cpp test_player_fields	implemented	Version 1. Supply the live village counts and definition order.
 0x2b06180	c6::initialization::PlayerStream::ReadGoodies	tests/initialization.cpp test_player_fields	implemented	Unknown keys consume their values. Unmatched counts retain initialized values.
 0x2b32be0	c6::initialization::Player::InitializePostLoad	tests/appeal.cpp loaded_player	implemented	Nine external AI callbacks. Requires a bound city and unit roster, sight manager for missing sight, culture for occupied slots and appeal rules for pending updates.

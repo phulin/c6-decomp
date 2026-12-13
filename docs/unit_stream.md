@@ -42,12 +42,21 @@ component with the existing `PlayerPart::units` callback. Share the same
 Supply the player's `UnitManager`, training traits, individual `UnitStream`
 and civic, technology and resource hashes in collection order.
 
-The reader requires an empty roster. It uses the full ID from the child
-record to create both the unit and its movement entry. It rejects repeated
-slots, mismatched owners or low words, inconsistent free links and truncated
-records. Loading is incremental. If it fails, discard the partially loaded
-state and any external views. XP2 also has paths for loading over an existing
-container. Those paths remain open.
+The [roster reload rules](initialization.md#reloading-a-populated-roster)
+apply to both live views. The reader selects the unit by slot, reads the
+child version and calls `ResetUnit` before reading the full ID. A generation
+change rekeys the unit and movement entries without moving either object.
+Experience should be bound by address. Supply any host updates for
+ID-indexed components. Existing operations retain the queue reader's append
+behavior. Loading is incremental. On failure discard the partially loaded
+state and any external views.
+
+On a capacity change, bind `discard` to release borrowed external views
+while the original units are still available. Unit teardown clears the
+modifier and disconnects the archaeology subscription. Native archive
+bookkeeping and reference validation remain external. The loader leaves
+map occupancy to the map stream. Same-capacity and legacy reloads, changed
+generations, teardown order and unsafe overlap have synthetic tests.
 
 The version 22 writer visits live slots in increasing low-word order. It
 writes the generation counter, free count, head, tail and the linked free
@@ -59,8 +68,8 @@ fuel demand, then removes units whose definition is missing. Bind `discard`
 to detach external views before that removal. Restoring the live combat view
 also updates its cached formation strength after reading the player's modifiers.
 
-The [manager records](functions/player_unit_stream.tsv) cover 15 implemented
-addresses and the partial container reader. Native evidence comes from the
+The [manager records](functions/player_unit_stream.tsv) include the
+container and explicit teardown functions. Native evidence comes from the
 pinned XP2 disassembly and the field inventory in
 `c6-re/docs/linux-player-units.md`. Synthetic tests cover Units versions 1
 through 22, the three container formats, slot reuse, missing definitions,
@@ -98,7 +107,10 @@ the embedded units against the separate unit files and the next Eras
 version at the calculated end. All **310,128 bytes outside the child units**
 matched. Including the same 65 child units above, **527,285 of 621,860 bytes**
 matched. The four external child components account for the 94,575 excluded
-bytes. The captures contain no district grants or proposed and base
+bytes. A second read of each of the 48 player components checks the
+restored fields, serial and appended queue sizes. The byte totals count
+only the first write. This exercises replay locally and provides no
+native measurement of loading over occupied slots. The captures contain no district grants or proposed and base
 promotions. Civic and technology tables here use the observed unlock hashes.
 These checks establish wire agreement with supplied definition identities.
 Full game loads and live native turns remain untested by this comparison.

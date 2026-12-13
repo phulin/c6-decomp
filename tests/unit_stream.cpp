@@ -1,4 +1,6 @@
 #include "c6/unit_stream.hpp"
+#include "c6/roster_lifetime.hpp"
+#include "c6/modifiers.hpp"
 
 #include "c6/city_transfer.hpp"
 #include "c6/message_stream.hpp"
@@ -556,7 +558,8 @@ void slot_stream() {
           target.owner.AddUnitSlot()->id == 0x80002, "allocator restored");
     bool rejected = false;
     try { target.list.ReadContainer(saved); } catch (const std::invalid_argument&) { rejected = true; }
-    check(rejected && saved.tellg() == 0, "reject live destination before consuming input");
+    check(rejected && target.owner.GetCount() == 3 && target.owner.FindByID(1) == loaded,
+          "reject free list overlapping existing units");
     for (std::size_t offset : {0ul, 4ul, 8ul, 16ul, 24ul, 60ul, bytes.size() - 40, bytes.size() - 8}) {
         auto changed = bytes;
         changed[offset] ^= 4;
@@ -579,6 +582,89 @@ void slot_stream() {
               f.owner.AddUnitSlot()->id == (with_version ? 0xb0000u : 0x10000u), "legacy sparse table");
         f.unchanged_rng();
     }
+    source.unchanged_rng();
+    target.unchanged_rng();
+}
+
+void release_unit() {
+    Roster f;
+    auto& unit = f.create();
+    int calls = 0;
+    auto& archaeology = unit.archaeology;
+    archaeology.home_city = 15;
+    archaeology.unsubscribe_home = [&] { ++calls; };
+    player_operations::ReleaseArchaeology(archaeology);
+    player_operations::ReleaseArchaeology(archaeology);
+    check(calls == 1 && archaeology.home_city == 15, "release only disconnects the home subscription");
+    unit.SetModifierObject(std::make_shared<modifiers::ModifierObject>(7));
+    archaeology.unsubscribe_home = [&] {
+        check(!unit.GetModifierObject() && f.owner.FindByID(1) == &unit,
+              "modifier released before member teardown in live slot");
+        ++calls;
+    };
+    init::ReleaseUnit(unit);
+    check(calls == 2 && !archaeology.unsubscribe_home, "unit teardown releases archaeology");
+    f.unchanged_rng();
+}
+
+void reload_units() {
+    Roster source, target;
+    auto& u = source.create();
+    u.type = warrior;
+    source.moving(u).remaining_q8 = 531;
+    u.operations.queue.emplace_back(1, 11, ops::hold, 3);
+    source.xp(u).points = 12;
+    auto& owner = target.owner;
+    auto* old = owner.AddUnitSlotAt(0x30001);
+    auto* movement = &target.moving(*old);
+    auto* xp = &target.xp(*old);
+    xp->points = 72;
+    std::vector<Hash> discarded, resets;
+    target.list.discard = [&](auto& entry) {
+        check(owner.FindByID(entry.id) == &entry && owner.movement.units.contains(entry.id),
+              "release while old unit and movement slot remain bound");
+        discarded.push_back(entry.id);
+        target.experience.erase(&entry);
+        target.flags.erase(&entry);
+    };
+    target.grants.component = [&](auto step, auto& entry) {
+        if (step == init::UnitComponent::reset) resets.push_back(entry.id);
+    };
+    std::stringstream wire;
+    source.list.WriteContainer(wire);
+    target.list.ReadContainer(wire);
+    check(owner.FindByID(u.id) == old && old->id == u.id && !owner.units.contains(0x30001) &&
+          &target.moving(*old) == movement && movement->remaining_q8 == 531 &&
+          &target.xp(*old) == xp && xp->points == 12 && old->health.id == u.id &&
+          old->trade.key.id == u.id && old->archaeology.unit == u.id &&
+          resets == std::vector<Hash>{0x30001} && discarded.empty(),
+          "occupied slot resets under old identity and rekeys both nodes with borrowed views");
+    owner.unit_slots.serial = 0x90000;
+    auto* retained = owner.AddUnitSlotAt(0x40003);
+    std::stringstream legacy;
+    put(legacy, 1, 1);
+    source.codec.Write(legacy, u, source.moving(u));
+    target.list.ReadContainer(legacy);
+    check(owner.FindByID(3) == retained && owner.unit_slots.serial == 0x90000 && owner.FindByID(1) == old &&
+          old->operations.queue.size() == 2, "legacy unit read retains omitted slots and appends orders");
+    target.list.Reserve(10);
+    target.list.Reserve(3);
+    check(owner.UnitCapacity() == 16 && owner.unit_slots.released.front() == 15 &&
+          owner.unit_slots.released.back() == 0, "reserve appends blocks behind existing free slots");
+    bool rejected = false;
+    try { target.list.Reserve(65537); } catch (const std::length_error&) { rejected = true; }
+    check(rejected && owner.UnitCapacity() == 16, "invalid unit reserve");
+    bool disconnected = false;
+    old->archaeology.unsubscribe_home = [&] { disconnected = true; };
+    std::stringstream body;
+    source.list.Write(body);
+    target.list.Read(body);
+    check(disconnected && discarded == std::vector<Hash>{0x60001, 0x40003} && owner.UnitCapacity() == 8 &&
+          owner.GetCount() == 1 && !owner.FindByID(3) && target.experience.size() == 1 &&
+          target.xp(*owner.FindByID(1)).points == 12, "capacity change releases old views in slot order");
+    target.list.DestroyContainer();
+    check(!owner.UnitCapacity() && !owner.GetCount() && owner.movement.units.empty() &&
+          target.experience.empty() && discarded.size() == 3, "destroy removes both views");
     source.unchanged_rng();
     target.unchanged_rng();
 }
@@ -669,6 +755,12 @@ void player_units() {
     std::ostringstream saved;
     target.player_stream.WritePlayer(saved, target.parent, target.records, write);
     check(saved.str() == data.str(), "nested player byte round trip");
+    auto* formation = t.movement.formations.Find(group.id);
+    b->health.damage = 45;
+    std::istringstream replay(saved.str());
+    target.player_stream.ReadPlayer(replay, target.parent, target.records, read);
+    check(t.FindByID(a.id) == b && !b->health.damage && t.movement.GetFormation(b->id) == formation &&
+          activation.UnitOrder().front() == a.id, "nested player reload retains unit and formation views");
 
     std::stringstream body;
     source.list.Write(body);
@@ -863,6 +955,11 @@ void captured(bool roster) {
         list.Read(body);
         check(player.unit_slots.serial == serial, "archived unit generation");
         list.Write(result);
+        for (const auto& [id, e] : units)
+            check(player.units.at(id).operations.queue.size() == e.queued, "archived orders on first load");
+        std::istringstream replay(body.str());
+        list.Read(replay);
+        check(replay.peek() == EOF && player.unit_slots.serial == serial, "archived roster reload extent");
     } else {
         auto& u = *player.CreateAt(units.begin()->first);
         codec.Read(body, u, f.moving(u));
@@ -874,7 +971,8 @@ void captured(bool roster) {
         auto& m = f.moving(u);
         check(m.owner == owner && u.type == e.index && m.domain == e.domain &&
               m.formation.value_or(init::none) == e.formation && m.remaining_q8 == e.moves &&
-              u.build_charges == e.charges && u.operations.queue.size() == e.queued, "archived unit fields");
+              u.build_charges == e.charges && u.operations.queue.size() == e.queued * (roster ? 2u : 1u),
+              "archived unit fields and appended orders after roster reload");
         check(m.movement_plot == (e.movement_property ? std::optional<Id>{-1} : std::nullopt),
               "archived movement property");
     }
@@ -897,6 +995,8 @@ int main(int argc, char** argv) {
             slot_operations();
             promotion_records();
             slot_stream();
+            release_unit();
+            reload_units();
             player_units();
             historical_rosters();
         }

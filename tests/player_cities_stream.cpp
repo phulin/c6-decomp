@@ -1,4 +1,6 @@
 #include "c6/player_cities_stream.hpp"
+#include "c6/roster_lifetime.hpp"
+#include "c6/modifiers.hpp"
 #include "c6/player_stream.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/message_stream.hpp"
@@ -244,7 +246,13 @@ void container() {
           "counts use the loaded city buildings");
     b.production.SetCityProductionBanned(2, true);
     check(b.roster.cities.at(0x10005).queue.IsEmpty(), "new ban removes an order in a loaded city");
-    rejects<std::logic_error>([&] { b.load(wire, true); });
+    const auto* production = r.queue.effects.buildings;
+    const auto* state = &b.transfer.state(r);
+    const auto* works = &b.transfer.GreatWorks(r);
+    b.load(wire, true);
+    check(&b.roster.cities.at(0x30000) == &r && &b.transfer.state(r) == state &&
+          &b.transfer.GreatWorks(r) == works && r.queue.effects.buildings == production &&
+          b.save(true) == wire, "occupied city and transfer nodes reused with stable child bindings");
     auto* added = b.roster.Add(0, b.grants.State(0).religion);
     check(added->key.id == 0x40007 && b.production.cities.size() == 3, "restored free order and serial");
     b.roster.Remove(added->key.id);
@@ -259,6 +267,79 @@ void container() {
     a.no_draws();
     b.no_draws();
     legacy.no_draws();
+}
+
+void release_city() {
+    Fixture f;
+    auto& city = f.add(0x40001);
+    city.resources.harvest_bonus = 15;
+    found_city::UninitializeResources(city.resources);
+    check(city.resources.harvest_bonus == 15, "resource teardown retains the component state");
+    city.SetModifierObject(std::make_shared<modifiers::ModifierObject>(4));
+    city.queue.entries.push_back({{ProductionKind::building, 1}});
+    int calls = 0;
+    city.subscriptions[1] = [&] {
+        check(city.GetModifierObject() && !city.queue.IsEmpty(), "signal release precedes member teardown");
+        ++calls;
+    };
+    found_city::ReleaseCity(city);
+    check(calls == 1 && !city.GetModifierObject() && city.queue.IsEmpty(), "city destructor releases queue");
+    f.no_draws();
+}
+
+void reload_cities() {
+    Fixture source, target;
+    auto& original = target.add(0x20001);
+    auto& state = target.transfer.state(original);
+    target.plots.cities.push_back(original.plot_state);
+    target.roster.peak_slot = 6;
+    original.name = "Before";
+    auto& saved = source.add(0x60001);
+    saved.name = "After";
+    saved.identity.capital = true;
+    source.transfer.state(saved).activation.just_conquered_from = 4;
+    source.add(0x30003);
+    source.roster.serial = 6;
+    target.load(source.save());
+    check(&target.roster.cities.at(0x60001) == &original && original.name == "After" &&
+          !target.roster.cities.contains(0x20001) && &target.transfer.state(original) == &state &&
+          !target.transfer.states[0].contains(0x20001) && state.activation.just_conquered_from == 4 &&
+          target.roster.peak_slot == 6 && target.player.city_order == Ids{0x60001, 0x30003} &&
+          target.production.cities[0] == &original.queue && target.player.capital == original.GetLocation() &&
+          target.plots.cities[0].key == original.key && target.transfer.identities[0] == &original.identity &&
+          target.religions.alive_cities[0] == &original.faith, "rekey live city and transfer, fill another slot");
+
+    target.load(words({0}), true);
+    check(target.roster.serial == 6 && target.roster.Size() == 2 && target.roster.peak_slot == 6,
+          "count-only read leaves omitted cities and allocation intact");
+    target.load(words({0x10000, 16, 0, 0x80000}), true);
+    check(target.roster.serial == 8 && target.roster.Size() == 2, "legacy serial replaces generation");
+    rejects([&] { target.load(words({0x10001, 16, 8, 0}), true); });
+    check(target.roster.Size() == 2 && target.production.cities[0] == &original.queue,
+          "unsafe free chain cannot release live cities");
+
+    bool disconnected = false;
+    original.subscriptions[0] = [&] { disconnected = true; };
+    Fixture larger;
+    larger.add(0x5000b).name = "New";
+    target.load(larger.save(true), true);
+    auto& current = target.roster.cities.at(0x5000b);
+    check(disconnected && target.roster.Capacity() == 16 && target.roster.Size() == 1 &&
+          target.roster.peak_slot == 11 && target.transfer.states[0].size() == 1 &&
+          target.player.city_order == Ids{0x5000b} && !target.player.capital &&
+          target.production.cities.size() == 1 && target.production.cities[0] == &current.queue &&
+          target.religions.alive_cities.size() == 1 && target.religions.alive_cities[0] == &current.faith &&
+          target.transfer.identities[0] == &current.identity && target.plots.cities.size() == 1 &&
+          target.plots.cities[0].buildings == &current.buildings, "capacity growth rebuilds live views");
+    Fixture empty;
+    target.load(empty.save());
+    check(!target.roster.Capacity() && target.roster.cities.empty() && target.transfer.states[0].empty() &&
+          target.production.cities.empty() && target.player.city_order.empty() && target.transfer.identities.empty() &&
+          target.religions.alive_cities.empty() && target.plots.cities.empty(), "zero capacity detaches old views");
+    source.no_draws();
+    target.no_draws();
+    larger.no_draws();
+    empty.no_draws();
 }
 
 void versions() {
@@ -418,6 +499,18 @@ void archived(const std::filesystem::path& root) {
         const CityStream city{{f.map, {b}, {u}, {d}, {p}, feat}, y, t, r, {}, {}, {}, {}, {}, levels};
         PlayerCitiesStream stream{city, f.overrides, continents, &f.tourism};
         auto bytes = capture(name, start, size);
+        // These version 47 player records also have a fixed 98-byte prefix.
+        std::ifstream player(root / (name + "-player-0-0.bin"), std::ios::binary);
+        init::Player::Formations groups(0);
+        for (int pass = 0; pass < 2; ++pass) {
+            player.seekg(98);
+            init::PlayerStream::ReadFormations(player, groups);
+            std::ostringstream saved;
+            init::PlayerStream::WriteFormations(saved, groups);
+            std::string original(std::size_t(player.tellg()) - 98, 0);
+            player.seekg(98).read(original.data(), original.size());
+            check(saved.str() == original, "archived formation bytes before and after reuse");
+        }
         std::istringstream input(bytes);
         stream.Read(input);
         std::ostringstream output;
@@ -439,6 +532,11 @@ void archived(const std::filesystem::path& root) {
                   (first ? capital.queue.buildings_q8[3] == 16639 : capital.buildings.entries[3].location == 502),
                   "Granary city from complete roster");
         }
+        std::istringstream replay(bytes);
+        stream.Read(replay);
+        std::ostringstream repeated;
+        stream.Write(repeated);
+        check(replay.peek() == EOF && repeated.str() == bytes, "archived city reload bytes");
         auto* next = f.roster.Add(0, f.grants.State(0).religion);
         check(next && next->GetID() == (((serial + 1) << 16) | count), "next ID after archived roster");
         f.no_draws();
@@ -478,7 +576,7 @@ void archived(const std::filesystem::path& root) {
         "linux-small-city-campus/frozen-fc3f6b70/source/artifacts/native-small-city-campus-1/action/city-campus-";
     compare(campus + "selected", 723, 18790);
     compare(campus + "completed", 723, 18754);
-    std::cout << "Matched " << matched << " archived player city components\n";
+    std::cout << "Matched " << matched << " archived player city and formation components on both reads\n";
 }
 
 } // namespace
@@ -487,6 +585,8 @@ int main(int argc, char** argv) {
     slots();
     pairs();
     container();
+    release_city();
+    reload_cities();
     versions();
     malformed();
     player_body();

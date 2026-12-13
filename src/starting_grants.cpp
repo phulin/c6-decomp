@@ -1,6 +1,7 @@
 #include "c6/heroes.hpp"
 #include "c6/player_events.hpp"
 #include "c6/teleport_operations.hpp"
+#include "c6/roster_lifetime.hpp"
 #include "unit_placement.hpp"
 #include "c6/placement_rules.hpp"
 #include "c6/diplomacy.hpp"
@@ -23,6 +24,16 @@
 #include <limits>
 #include <numeric>
 #include <stdexcept>
+#include <utility>
+
+namespace c6::player_operations {
+
+// Linux XP2 RVA 0x2c12040
+void ReleaseArchaeology(Archaeology& state) {
+    if (auto disconnect = std::exchange(state.unsubscribe_home, {})) disconnect();
+}
+
+} // namespace c6::player_operations
 
 namespace c6::initialization {
 namespace {
@@ -66,6 +77,16 @@ movement::Id ComponentSlots::Allocate(std::size_t count) {
     return serial | slot;
 }
 
+// Materialize the implicit fresh suffix and append new blocks behind it.
+// The head of the free list is at the back of the vector.
+void ComponentSlots::Extend(std::size_t count, Hash capacity) {
+    const auto extent = count + released.size();
+    if (capacity <= extent) return;
+    released.insert(released.begin(), capacity - extent, 0);
+    for (std::size_t i = 0; i < capacity - extent; ++i)
+        released[i] = static_cast<std::uint16_t>(capacity - i - 1);
+}
+
 // Requested slots are unlinked from the free list without advancing the
 // generation. Keep unallocated gaps behind the most recently released slots.
 void ComponentSlots::ReserveSlot(std::size_t count, Hash id) {
@@ -76,9 +97,7 @@ void ComponentSlots::ReserveSlot(std::size_t count, Hash id) {
         if (it == released.end()) throw std::logic_error("occupied component slot");
         released.erase(it);
     } else {
-        released.insert(released.begin(), slot - end, 0);
-        for (std::size_t i = 0; i < slot - end; ++i)
-            released[i] = static_cast<std::uint16_t>(slot - i - 1);
+        Extend(count, slot);
     }
 }
 
@@ -1136,10 +1155,23 @@ void UnitManager::InitializeResourceCosts() {
     }
 }
 
+// Partial. External effect reference validation and archive bookkeeping are
+// outside this model. Keep both unit views alive through the last callback.
+// Linux XP2 RVA 0x2c263f0
+void ReleaseUnit(StartingUnit& unit) {
+    unit.SetModifierObject({});
+    player_operations::ReleaseArchaeology(unit.archaeology);
+}
+
 // Linux XP2 RVA 0x2baa170
 void UnitManager::Clear(GrantPlayer& player) {
     const auto capacity = player.UnitCapacity();
-    while (!player.units.empty()) player.units.erase(player.units.begin());
+    while (!player.units.empty()) {
+        auto it = player.units.begin();
+        ReleaseUnit(it->second);
+        player.movement.units.erase(it->first);
+        player.units.erase(it);
+    }
     player.movement.units.clear();
     auto& free = player.unit_slots.released;
     free.resize(capacity);

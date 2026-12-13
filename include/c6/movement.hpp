@@ -806,6 +806,12 @@ public:
     void Reset();
     void Uninitialize();
     Formation* CreateAt(Id id);
+    [[nodiscard]] Id Capacity() const;
+    void Clear();
+    void Destroy();
+    void Reserve(Id count);
+    Formation* AddAt(Id id);
+    void SetSlotID(Id slot, Id id);
     [[nodiscard]] const Formation* Find(Id id) const;
     [[nodiscard]] List::iterator Begin();
     [[nodiscard]] List::iterator End();

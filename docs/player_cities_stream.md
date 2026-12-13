@@ -20,7 +20,7 @@ the construction table without applying replacement events.
 
 Set `PlayerRecords::cities` to a `PlayerCitiesStream` to handle the city
 component between Congress and diplomacy. An absent binding keeps the
-host callback. Bind a reset roster, the owner's district and building
+host callback. Bind the live roster, the owner's district and building
 production managers, the same map and plot yield rules, continent hashes,
 and the live `BuildingOverrides` with the player definitions and traits.
 Supply tourism rules for saves with tourism modifiers. Supply Great Work
@@ -33,12 +33,19 @@ district IDs. The host supplies any additional placement, resource,
 completion or event bindings and invokes post-load initialization.
 The child city codec's restrictions still apply.
 
-The reader requires a reset roster. XP2 can encounter existing slots
-and reuse them through `AddAt`. The standalone container reader stages
-new records until their IDs and free-list links agree. It rejects
-malformed slot data and unknown container tags locally. A later failure
-in the player fields can leave the loaded roster and earlier fields
-visible.
+The [roster reload rules](initialization.md#reloading-a-populated-roster)
+also apply to cities. Newly allocated rosters stage city and transfer
+nodes until the free chain is valid. Reused cities retain their addresses,
+owned production bindings and transfer nodes through generation changes.
+The loader rejects an externally bound production view that it would
+otherwise replace. Errors during reuse can leave earlier changes visible.
+
+On a capacity change the old city destructor at `0x2893ac0` disconnects
+subscriptions, releases the modifier and tears down the build queue.
+The simulator models these calls explicitly at roster clear. Native
+archive wrappers, reference validation and external controller cleanup
+remain outside the model. Synthetic reload tests check queue, identity,
+transfer and religion views across capacity changes and legacy retention.
 
 ## Evidence
 
@@ -47,7 +54,9 @@ target/cpp/check_player_cities_stream /home/phulin/c6-re/artifacts
 ```
 
 The optional check matched all bytes of 26 archived player-zero city
-components. The slices use capture-specific offsets and definition
+components and their formation components, both on the first read and
+after a second read into the same rosters. The formation reader starts
+after the 98-byte version 47 prefix. The city slices use capture-specific offsets and definition
 order inferred from the Granary save. They include the 16 city captures
 used by the city body test, an empty roster, first and second settlements,
 and cities before and after keeping or razing a settlement. The post-raze
