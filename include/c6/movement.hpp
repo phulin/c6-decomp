@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+namespace c6::visibility { struct Instance; }
+
 namespace c6::movement {
 
 struct Parameters {
@@ -98,9 +100,24 @@ struct Budget {
     std::int32_t remaining_q8;
 };
 
-enum class ZoneOfControl { query, clear, slowed };
+enum class ZoneOfControl : std::int32_t { query, clear, slowed };
+
+struct Formation;
 
 struct Values {
+    Values();
+    Values(const Formation*, const Plot* from, const Plot* to, std::int32_t base,
+           std::int32_t maximum_q8, std::int32_t remaining_q8, std::int32_t exit_moves_q8,
+           ZoneOfControl);
+
+    const Formation* formation = nullptr;
+    const Plot* from = nullptr;
+    const Plot* to = nullptr;
+    std::int32_t base_q8 = 0;
+    std::int32_t maximum_q8 = 0;
+    std::int32_t remaining_q8 = 0;
+    std::int32_t exit_moves_q8 = 0;
+    ZoneOfControl selector = ZoneOfControl::query;
     std::int32_t hard_minimum_q8 = 0;
     std::int32_t soft_maximum_q8 = 0x7fffff00;
     std::int32_t regular_q8 = 0;
@@ -126,6 +143,10 @@ struct Step {
     bool river_in_direction;
     bool portal_has_exit;
     Budget moves;
+    const Formation* formation = nullptr;
+
+    // Query objects borrow this edge's plots and copy its budget.
+    [[nodiscard]] Values CostValues(std::int32_t exit_moves_q8, ZoneOfControl) const &;
 
     [[nodiscard]] bool IsRiverCrossing() const;
     [[nodiscard]] bool IsBridgeBetweenPlots() const;
@@ -141,8 +162,8 @@ struct Step {
     void ApplyMovementRules(Values&) const;
     [[nodiscard]] std::int32_t MovementCostNoZOC() const;
     [[nodiscard]] std::int32_t MovementCost(bool slowed_by_zoc, std::uint32_t flags = 0) const;
-    [[nodiscard]] std::int32_t MovementCost(Values&, std::int32_t exit_moves_q8,
-        ZoneOfControl selector, bool slowed_by_zoc, std::uint32_t flags = 0) const;
+    [[nodiscard]] std::int32_t MovementCost(Values&, bool slowed_by_zoc,
+        std::uint32_t flags = 0) const;
 
 private:
     void CrossShore(Values&) const;
@@ -237,6 +258,9 @@ struct PathQueries {
     std::function<std::span<const PlotCoord>(PlotCoord)> portal_exits;
     std::function<bool(std::uint32_t)> is_automated;
     std::function<std::int32_t(PlotCoord)> location_layer{};
+    // When bound, the search uses the owner's live visibility instead of
+    // the individually supplied visible, revealed and adjacent count queries.
+    std::function<const visibility::Instance&(std::int32_t)> player_visibility{};
 };
 
 [[nodiscard]] std::uint32_t MoveOptionsToPlacementValidateOptions(std::uint32_t flags);
@@ -259,6 +283,13 @@ struct PathSearch {
     std::array<std::int32_t, 5> base_moves{};
     bool embarked = false, ignores_zoc = false;
     std::int32_t religion = -1, layer = -1;
+    bool includes_air = false, includes_hover = false;
+    const Formation* group = nullptr;
+    const visibility::Instance* sight = nullptr;
+    const Map* map = nullptr;
+    std::optional<PlotCoord> formation_location{}, final_destination{};
+
+    [[nodiscard]] PlotCoord FormationLocation() const { return formation_location.value_or(origin); }
 
     [[nodiscard]] std::int32_t GetOwner() const;
     [[nodiscard]] std::int32_t GetDomainType() const;
@@ -433,21 +464,29 @@ struct PathFormation {
     std::int32_t owner, tribe;
     bool human;
     std::uint32_t unit_limit;
+    // GeneratePathTo supplies the formation location as the start. A direct
+    // finder request can start elsewhere.
+    std::optional<PlotCoord> location{};
 };
 
 // Alternate delegates for the shared Instance search. With no delegates the
 // two-layer formation callbacks and partial movement nodes remain enabled.
 struct PathCallbacks {
     virtual ~PathCallbacks() = default;
-    virtual void PathInitialize() = 0;
-    virtual void PathUninitialize() = 0;
-    virtual bool PathValid(PathNode*, PathNode&) = 0;
-    virtual std::int32_t PathCost(PathNode&, PathNode&) = 0;
-    virtual bool PathAdd(PathNode*, PathNode&, std::int32_t event) = 0;
-    virtual bool PathDest(PlotCoord) const = 0;
-    virtual bool PathDestValid(PlotCoord) const = 0;
-    virtual std::int32_t PathNodeExtraChildrenCount(const PathNode&) const = 0;
-    virtual bool PathNodeGetExtraChildren(const PathNode&, std::int32_t, PlotCoord&) const = 0;
+    // Defaults represent absent delegates. In particular the two udFunc
+    // dispatchers return one whole point for a missing cost or predicate.
+    virtual void PathInitialize() {}
+    virtual void PathUninitialize() {}
+    virtual bool PathNodeAdd(PathNode&, std::int32_t) { return true; }
+    virtual bool PathValid(PathNode*, PathNode&) { return true; }
+    virtual std::int32_t PathCost(PathNode&, PathNode&) { return 256; }
+    virtual bool PathAdd(PathNode*, PathNode&, std::int32_t) { return true; }
+    virtual bool PathDest(PlotCoord) const { return false; }
+    virtual bool PathDestValid(PlotCoord) const { return true; }
+    virtual std::int32_t PathNodeExtraChildrenCount(const PathNode&) const { return 0; }
+    virtual bool PathNodeGetExtraChildren(const PathNode&, std::int32_t, PlotCoord&) const {
+        return false;
+    }
 };
 
 // The node arrays own every link, including the chain borrowed by CopyPath.
@@ -465,7 +504,8 @@ struct TwoLayer {
     PathSearch path{};
     PathNode* last_node = nullptr;
     // Standalone callers may use a heuristic. Movement::Initialize binds null.
-    decltype(&PathSearch::PathHeuristic) heuristic = &PathSearch::PathHeuristic;
+    std::function<std::int32_t(const PathSearch&, PlotCoord, PlotCoord, std::int32_t)>
+        heuristic = &PathSearch::PathHeuristic;
     bool reset_on_data_change = false;
     bool force_reset = false;
     void* scratch1 = nullptr;
@@ -492,7 +532,7 @@ struct TwoLayer {
     [[nodiscard]] std::int32_t yRange(std::int32_t y) const;
     PathNode& normal(PlotCoord);
     PathNode& GetPartialMoveNode(PlotCoord);
-    bool PathNodeAdd(const PathNode&, std::int32_t event);
+    bool PathNodeAdd(PathNode&, std::int32_t event);
     void AddToOpen(PathNode&);
     void UpdateOpenNode(PathNode&);
     PathNode* GetBest();

@@ -2,6 +2,7 @@
 
 #include "c6/fortify.hpp"
 #include "c6/terrain.hpp"
+#include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -113,6 +114,19 @@ int32_t Plot::GetMovementCost(int32_t city_cost) const {
     return add(add(*terrain_cost, feature_change.value_or(0)), improvement_change.value_or(0));
 }
 
+// Linux XP2 RVA 0x2945cc0
+Values::Values() = default;
+
+// Linux XP2 RVA 0x2945d40
+Values::Values(const Formation* group, const Plot* source, const Plot* destination,
+               int32_t base, int32_t maximum, int32_t remaining, int32_t exit, ZoneOfControl zoc)
+    : formation(group), from(source), to(destination), base_q8(q8(base)), maximum_q8(maximum),
+      remaining_q8(remaining), exit_moves_q8(exit), selector(zoc) {}
+
+Values Step::CostValues(int32_t exit, ZoneOfControl selector) const & {
+    return {formation, &from, &to, moves.base, moves.maximum_q8, moves.remaining_q8, exit, selector};
+}
+
 void Values::ChangeRegularCost(int32_t delta_q8) {
     regular_q8 = add(regular_q8, delta_q8);
 }
@@ -200,9 +214,8 @@ void Step::CrossShore(Values& values) const {
     if (!free && !ignore.shores) {
         values.ChangeRegularCost(q8(parameters.embark_cost));
     }
-    const auto base = q8(moves.base);
-    if (base < moves.remaining_q8) {
-        values.ChangeToPlotExitCost(subtract(moves.remaining_q8, base));
+    if (values.base_q8 < values.remaining_q8) {
+        values.ChangeToPlotExitCost(subtract(values.remaining_q8, values.base_q8));
     }
 }
 
@@ -230,23 +243,25 @@ void Step::ApplyMovementRules(Values& values) const {
     Disembarking(values);
 }
 
+// Linux XP2 RVA 0x2948430
 int32_t Step::MovementCostNoZOC() const {
-    Values values;
+    auto values = CostValues(0, ZoneOfControl::clear);
     ApplyMovementRules(values);
     return values.GetFinalCost();
 }
 
+// Linux XP2 RVA 0x29484e0
 int32_t Step::MovementCost(bool slowed_by_zoc, uint32_t flags) const {
-    Values values;
-    return MovementCost(values, 0, ZoneOfControl::query, slowed_by_zoc, flags);
+    auto values = CostValues(0, ZoneOfControl::query);
+    return MovementCost(values, slowed_by_zoc, flags);
 }
 
-int32_t Step::MovementCost(Values& values, int32_t exit_moves_q8, ZoneOfControl selector,
-                           bool slowed_by_zoc, uint32_t flags) const {
-    const bool slowed = (flags & (1u << 11)) == 0 && (selector == ZoneOfControl::slowed
-        || (selector == ZoneOfControl::query && slowed_by_zoc));
-    const auto penalty = moves.remaining_q8 > 0 ? moves.remaining_q8 : moves.maximum_q8;
-    values.UpdateHardMinimumCost(slowed ? penalty : exit_moves_q8);
+// Linux XP2 RVA 0x2949170
+int32_t Step::MovementCost(Values& values, bool slowed_by_zoc, uint32_t flags) const {
+    const bool slowed = (flags & (1u << 11)) == 0 && (values.selector == ZoneOfControl::slowed
+        || (values.selector == ZoneOfControl::query && slowed_by_zoc));
+    const auto penalty = values.remaining_q8 > 0 ? values.remaining_q8 : values.maximum_q8;
+    values.UpdateHardMinimumCost(slowed ? penalty : values.exit_moves_q8);
     ApplyMovementRules(values);
     return values.GetFinalCost();
 }
@@ -873,13 +888,14 @@ void bind_path_occupancy(const Placement& rules, PathQueries& q, const int32_t& 
 void Placement::BindPath(PathSearch& search) const {
     auto& q = search.queries;
     BindPath(q);
+    search.map = &map;
     bind_path_occupancy(*this, q, search.layer);
     q.location_layer = [this](auto pos) { return GetLocationLayer(pos); };
     q.slowed_by_zoc = [this, &search](auto, auto to) {
-        return IsSlowedByZOC(search.origin, to, search.destination);
+        return IsSlowedByZOC(search.FormationLocation(), to, search.final_destination);
     };
     q.renewal_zoc = [this, &search](auto, auto to) {
-        return IsSlowedByZOC(to, search.destination, search);
+        return IsSlowedByZOC(to, search.final_destination, search);
     };
 }
 
@@ -934,7 +950,8 @@ bool PathSearch::PathDest(PlotCoord location) const {
 
 // Linux XP2 RVA 0x2946440
 bool PathSearch::PathDestValid(PlotCoord location, bool has_formation) const {
-    if (!has_formation || ((flags & 0x4000) && !queries.visible(location))) {
+    if (!has_formation || ((flags & 0x4000) &&
+        !(sight ? sight->IsVisible(location) : queries.visible(location)))) {
         return true;
     }
     return queries.placement(location, MoveOptionsToPlacementValidateOptions(flags)) == 1;
@@ -956,14 +973,14 @@ void PathSearch::PathNodeInitializeCache(const PathNode* parent, PathNode& child
     }
     const auto to = child.location();
     c.initialized = true;
-    c.visible = queries.visible(to);
-    c.friendly = static_cast<std::uint16_t>(queries.friendly_count(to) - (to == origin));
+    c.visible = sight ? sight->IsVisible(to) : queries.visible(to);
+    c.friendly = static_cast<std::uint16_t>(queries.friendly_count(to) - (to == FormationLocation()));
     c.mountain = queries.mountain(to);
     c.impassable = queries.impassable(to) && !c.mountain;
     c.water = queries.water(to);
     c.valid_location = queries.placement(to, 1) == 1;
     c.valid_stop = c.valid_location;
-    c.revealed = queries.revealed(to);
+    c.revealed = sight ? sight->IsRevealed(to) : queries.revealed(to);
     c.full = c.friendly >= unit_limit;
     c.foreign_city = c.enemy_city = c.foreign_district = c.enemy_district = false;
     c.feature_blocks = false;
@@ -1024,12 +1041,13 @@ void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode&
     int32_t exit = 0;
     if (revealed) {
         auto step = queries.edge(from, to);
+        if (group) step.formation = group;
         step.moves = {water ? naval_base : land_base, q8(maximum), available};
         if (selector == ZoneOfControl::query && !(flags & 0x800)) {
             slowed = queries.slowed_by_zoc(from, to);
         }
-        Values values;
-        cost = add(cost, step.MovementCost(values, 0, selector, slowed, flags));
+        auto values = step.CostValues(0, selector);
+        cost = add(cost, step.MovementCost(values, slowed, flags));
         exit = values.GetToPlotExitCost();
     } else if (cost == 0) {
         cost = q8(1);
@@ -1037,7 +1055,7 @@ void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode&
     auto remaining = subtract(available, cost);
     if (remaining < 0) {
         remaining = exit = 0;
-        if (parent->turn == turn && !(from == origin && (flags & 0x100))) {
+        if (parent->turn == turn && !(from == FormationLocation() && (flags & 0x100))) {
             turn = add(turn, 1);
         } else if (available > 0) {
             cost = available;
@@ -1068,7 +1086,7 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
     }
     const auto to = child.location();
     const auto& c = child.cache;
-    if (to == origin || c.feature_blocks) {
+    if (to == FormationLocation() || c.feature_blocks) {
         return false;
     }
     const auto from = parent->location();
@@ -1134,7 +1152,7 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
         if (!attack && (c.enemy_city || c.enemy_district || c.enemy_unit)) {
             return false;
         }
-        if (can_attack && !unrestricted && c.enemy_unit && grid.IsAdjacentPlotCoord(origin, to)
+        if (can_attack && !unrestricted && c.enemy_unit && grid.IsAdjacentPlotCoord(FormationLocation(), to)
             && c.enemy_obstructs && p.full) {
             return false;
         }
@@ -1153,7 +1171,7 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
     if ((flags & 0x8000) && parent->turn <= 1 && c.water && queries.influence(to) > 0) {
         return false;
     }
-    if (!(flags & 1) || from == origin) {
+    if (!(flags & 1) || from == FormationLocation()) {
         return true;
     }
     return p.revealed && (territory == owner || territory == -1
@@ -1216,22 +1234,39 @@ bool PathSearch::IgnoresZOC() const {
     return ignores_zoc;
 }
 
-// Partial. Visibility and destination-specific world queries are bound by the caller.
-// IncludesUnitOfDomain requires a complete formation.
+// Standalone searches without a Map use the same dense plot lookup on their grid.
+static std::optional<PlotCoord> destination_plot(const PathSearch& path) {
+    if (path.map) {
+        const auto* plot = path.map->GetPlot(path.destination);
+        if (plot) return plot->location;
+        return std::nullopt;
+    }
+    const auto [x, y] = path.destination;
+    if (x == -9999 || y == -9999) return std::nullopt;
+    const auto [width, height, wrap_x, wrap_y] = path.grid;
+    const PlotCoord p{Map::CoordRange(x, width, wrap_x), Map::CoordRange(y, height, wrap_y)};
+    if (p.x < 0 || p.x >= width || p.y < 0 || p.y >= height) return std::nullopt;
+    return p;
+}
+
 // Linux XP2 RVA 0x2947210
 void PathSearch::PathInitialize(const PathFormation& input) {
-    const auto& formation = *input.formation;
+    group = input.formation;
+    const auto& formation = *group;
     owner = input.owner;
     includes_land = formation.IncludesUnitOfDomain(input.units, 2);
     includes_naval = formation.IncludesUnitOfDomain(input.units, 0);
-    const bool air = formation.IncludesUnitOfDomain(input.units, 1);
-    const bool hover = formation.IncludesUnitOfDomain(input.units, 4);
+    includes_air = formation.IncludesUnitOfDomain(input.units, 1);
+    includes_hover = formation.IncludesUnitOfDomain(input.units, 4);
     religion = formation.GetReligionType(input.units);
     ignores_zoc = formation.IgnoresZOC();
     tribe = input.tribe;
     embarked = automated = can_attack = false;
     maximum = 0;
+    sight = queries.player_visibility ? &queries.player_visibility(owner) : nullptr;
     unit_limit = input.unit_limit;
+    formation_location = input.location.value_or(origin);
+    final_destination = destination_plot(*this);
     human = input.human;
     base_moves.fill(INT32_MAX);
     for (const auto id : formation.members) {
@@ -1243,9 +1278,10 @@ void PathSearch::PathInitialize(const PathFormation& input) {
         embarked |= unit.IsEmbarked();
         automated |= queries.is_automated(id);
         can_attack |= unit.can_attack;
-        maximum = std::min(maximum, unit.GetMaxMoves());
+        // Both minima re-query a winning or tied value before storing it.
+        if (maximum >= unit.GetMaxMoves()) maximum = unit.GetMaxMoves();
         for (int32_t i = 0; i < 5; ++i) {
-            base_moves[i] = std::min(base_moves[i], unit.GetBaseMoves(i));
+            if (base_moves[i] >= unit.GetBaseMoves(i)) base_moves[i] = unit.GetBaseMoves(i);
         }
     }
     land_base = base_moves[2];
@@ -1254,12 +1290,12 @@ void PathSearch::PathInitialize(const PathFormation& input) {
         domain = 0;
     } else if (includes_land) {
         domain = 2;
-    } else if (air) {
+    } else if (includes_air) {
         domain = 1;
-    } else if (hover) {
+    } else if (includes_hover) {
         domain = 4;
     }
-    layer = queries.location_layer ? queries.location_layer(origin) : -1;
+    layer = queries.location_layer ? queries.location_layer(FormationLocation()) : -1;
     last = {};
     starting_q8 = formation.GetMovesRemaining();
 }
@@ -1304,8 +1340,8 @@ int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
         }
     }
     if (explore) {
-        const auto count = queries.adjacent_nonrevealed(to);
-        const auto unseen = !queries.revealed(to);
+        const auto count = sight ? sight->GetAdjacentNonRevealedCount(to) : queries.adjacent_nonrevealed(to);
+        const auto unseen = !(sight ? sight->IsRevealed(to) : queries.revealed(to));
         charge(static_cast<int32_t>((7u - static_cast<uint32_t>(count) - unseen) * 10u));
     }
     if (revealed && includes_land && water && automatic) {
@@ -1433,6 +1469,7 @@ void Movement::Initialize(const Map& world) {
         finders.push_back(std::move(finder));
     }
     for (auto& finder : finders) {
+        finder->path.map = map;
         finder->SetScratchPointer1(nullptr);
         finder->SetScratchPointer2(nullptr);
     }
@@ -1465,8 +1502,8 @@ PathNode& TwoLayer::GetPartialMoveNode(PlotCoord p) {
 }
 
 // Linux XP2 RVA 0x29455e0
-bool TwoLayer::PathNodeAdd(const PathNode& node, int32_t event) {
-    if (callbacks) return true;
+bool TwoLayer::PathNodeAdd(PathNode& node, int32_t event) {
+    if (callbacks) return callbacks->PathNodeAdd(node, event);
     const auto to = node.location();
     if (static_cast<uint32_t>(event) > 1 || node.remaining_q8 <= 0 || path.PathDest(to)) {
         return true;
@@ -1612,7 +1649,7 @@ void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
     child.parent = &parent;
     child.known_q8 = known;
     child.heuristic = heuristic
-        ? (path.*heuristic)(child.location(), path.destination, subtract(known, parent.known_q8))
+        ? heuristic(path, child.location(), path.destination, subtract(known, parent.known_q8))
         : 0;
     child.total_q8 = AddClamped(known, q8(child.heuristic));
     added(&parent, child, 4);
@@ -1672,7 +1709,6 @@ int32_t TwoLayer::Step() {
 // Linux XP2 RVA 0x2947500
 void PathSearch::PathUninitialize() const {}
 
-// Partial. Formation and single-layer trade callback configurations.
 // Linux XP2 RVA 0x2a50940
 bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, PlotCoord to,
                                     uint32_t flags, bool reuse) {
@@ -1709,8 +1745,12 @@ bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, 
         path.abort = false;
         auto& root = normal(from);
         root.Clear();
-        root.heuristic = heuristic ? (path.*heuristic)(from, to, q8(-1)) : 0;
-        root.total_q8 = AddClamped(root.known_q8, q8(root.heuristic));
+        if (heuristic) {
+            root.heuristic = heuristic(path, path.origin, path.destination, q8(-1));
+            root.total_q8 = AddClamped(root.known_q8, q8(root.heuristic));
+        } else {
+            root.total_q8 = root.known_q8;
+        }
         open.push_back(&root);
         PathNodeAdd(root, 1);
         if (callbacks) callbacks->PathValid(nullptr, root);
@@ -1721,8 +1761,11 @@ bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, 
         finish();
         return false;
     }
-    if (isValid(to) && normal(to).status == PathNode::Status::closed) {
-        last_node = &normal(to);
+    // The validator receives the requested coordinates. The closed-node
+    // probe then reloads the destination from the finder.
+    const auto target = path.destination;
+    if (isValid(target) && normal(target).status == PathNode::Status::closed) {
+        last_node = &normal(target);
         finish();
         return true;
     }

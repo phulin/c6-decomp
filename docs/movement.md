@@ -19,7 +19,7 @@ to 32 bits. Comparisons use signed values.
 
 | Original entry or family | RVA | Observed behavior |
 |---|---|---|
-| MovementCost values, defaults and parameterized initialization | `2945cc0`, `2945d40` | The C++ API separates query inputs from four accumulator words. The initial soft maximum is 8,388,607 whole points. |
+| MovementCost values, defaults and parameterized initialization | `2945cc0`, `2945d40` | Both constructors initialize a single query and its four cost fields. Only the soft maximum starts nonzero at 8,388,607 whole points. |
 | GetFinalCost, ChangeRegularCost, UpdateHardMinimumCost, UpdateSoftMaximumCost, ChangeToPlotExitCost, GetToPlotExitCost | `2945de0`, `2945e70`, `2945e80`, `2945eb0`, `2945ee0`, `2945ef0` | Cap regular cost, apply the minimum, then replace nonpositive results with one whole point. Keep the destination exit addition separate. |
 | MovementCostNoZOC, MovementCost and its mutable values overload | `2948430`, `29484e0`, `2949170` | The first bypasses minimum selection. A slowed step uses positive remaining points or the maximum as the minimum. Other steps use the input exit amount, including when flag bit 11 suppresses zone of control. |
 | ApplyMovementRules | `2949850` | Run the nine phases below in order. |
@@ -31,6 +31,15 @@ to 32 bits. Comparisons use signed values.
 | Unit terrain and feature ignores | `2c27cc0`, `2c27d00` | Use definition indices. The terrain bound comes from the invalid-terrain vector, then the ignore-terrain vector supplies the value. |
 | Formation GetIgnoreCost without an index | `293d420` | Read the separate member terrain-cost flag at `293e9e0`. Missing members are skipped. Any ignoring escort suffices, otherwise all found members must ignore. The reviewed nine phases use the indexed queries. |
 | Formation terrain, feature, river and shore ignores | `293d4d0`, `293d590`, `293d830`, `293d6d0` | All found units must ignore the cost unless an ignoring escort confers it. |
+
+The XP2 symbols and `c6-re/docs/linux-movement-cost.md` identify both entries
+as `Values` constructors. The default has null identities, zero moves and a
+query selector. Use `step.CostValues(exit_q8, selector)` for the mutable
+cost call and individual rule phases. It borrows the formation and both
+plots, converts whole base moves to Q8, and copies maximum, remaining and
+exit moves in Q8. Keep the same step alive and its resolved facts stable
+while applying rules. The exit input and destination exit addition are
+independent.
 
 The caller supplies resolved definition values, city and district facts, source
 river direction result, portal connectivity and formation embark ability.
@@ -103,7 +112,7 @@ at `0x2945f40` installs PathValid at `0x2946169`. See the
 | PathDestValid | `0x2946440` | Accept absent formation or a nonvisible target under flag 0x4000. Otherwise placement must return exactly one. |
 | IsValidLocation (formation) | `0x2c43140` | Visit members in order, skipping missing units and retaining duplicates. Return the first status other than one unchanged. Empty and all-missing formations succeed. |
 | PathHeuristic | `0x2948fc0` | Multiply wrapped distance by 1000 for negative edge cost, otherwise the smaller of its integer part and 1000. |
-| PathNodeInitializeCache | `0x2949230` | Initialize once. Subtract one friendly at the origin before truncating to 16 bits. Resolve enemies and feature restrictions only when visible. Only the first movement rule counts. With no rule, either matching axis exempts a dangerous feature. |
+| PathNodeInitializeCache | `0x2949230` | Initialize once. Subtract one friendly at the formation location before truncating to 16 bits. Resolve enemies and feature restrictions only when visible. Only the first movement rule counts. With no rule, either matching axis exempts a dangerous feature. |
 | CalculateMovementPoints | `0x2945790` | Memoize the last pair by node identity. Start on turn one. At renewal use actual source water when slowed. Otherwise use destination water if either end is revealed, else remembered source water. A revealed edge adds the parent's exit after movement rules. Hidden travel uses that exit alone or one whole point if zero. |
 | PathAdd | `0x2945c40` | Except for event five, calculate and copy remaining points, turn and exit. Parent linking belongs to search. |
 | PathValid | `0x2946a80` | Initialize the cache and calculate the preview even for the start node and rejected steps. Check destination and turn stops, including stops forced by enemy obstruction. A full friendly destination can set abort. Continue through shore, attack, territory, bribe, influence and border checks in that order. |
@@ -291,8 +300,17 @@ starting with the two Linux path notes cited above. The
   starts at zero. The five domain minima start at INT_MAX. Escort bonuses
   do not replace these reductions. The caller supplies owner, tribe,
   human status, unit limit, automation, visibility and layer lookup.
-  Religion comes from the owner unit map. Domain lookup requires
-  resolvable members.
+  Religion comes from the owner unit map. Each domain scan at
+  `0x293cd80` requires resolvable IDs up to its first match. The later
+  reduction skips missing members. With no matching domain and no
+  embarked member, the previous domain survives.
+* A direct finder request may specify a separate `PathFormation::location`.
+  The search caches the formation location and the map lookup of its
+  final destination. Zone-of-control checks use that resolved plot,
+  including wrapping or an absent plot. The destination predicate still
+  compares raw coordinates. Bind `PathQueries::player_visibility` to
+  borrow the owner's live visibility instance for this search, or supply
+  the three individual visibility queries.
 * In `0x2a50940` reuse requires a matching start and flags with no forced
   reset. The destination may change. Initialization precedes origin
   validation. Fresh searches clear the old lists, invalidate normal-node
@@ -324,8 +342,15 @@ starting with the two Linux path notes cited above. The
   retained children using a unique LIFO stack. Both coordinates truncate
   to eight bits and resolve to the normal layer during propagation.
 
-The implementation covers formation callbacks with or without the
-heuristic. Other generic finder delegates are outside this scope.
+A supplied `PathCallbacks` object selects the generic search. Trade and
+synthetic delegates use this path. Empty callbacks permit the destination
+and each edge, charge one point and never identify a destination during
+expansion. The defaults follow the XP2 dispatchers at `0x2a52340`,
+`0x2a52510` and `0x294ae00`. The root receives the node event, validation
+and addition in that order. Their return values cannot reject the root.
+The optional cleanup runs on rejection, exhaustion and success, including
+a reused closed node.
+
 Synthetic checks exercise tied and cheaper alternatives,
 rejected stops, portal order, early stops before expensive steps, reuse
 and propagation. The [archived adjacent move](skip_turn.md) checks final

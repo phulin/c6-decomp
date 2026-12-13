@@ -1,4 +1,5 @@
 #include "c6/movement.hpp"
+#include "c6/visibility.hpp"
 
 #include <bit>
 #include <functional>
@@ -1087,6 +1088,62 @@ void CheckPathInitialize() {
     group.members.clear();
     s.PathInitialize(f.input);
     Check(s.domain == 4 && s.land_base == Limits::max(), "empty formation retains domain");
+
+    // All domain queries succeed before the missing final ID. The later
+    // movement reduction performs its own lookup and skips that ID.
+    group.members = {7, 8, 9, 10, 11};
+    f.units[9].domain = 2;
+    f.units[10].domain = 0;
+    c6::Map map(5, 5, true, false);
+    c6::visibility::Instance sight;
+    sight.Initialize(nullptr, 5, 5, 5, true, false);
+    sight.SetGroupRevealed(c6::visibility::combined, 7, true);
+    s.map = &map;
+    s.origin = {0, 0};
+    s.destination = {7, 1};
+    f.input.location = c6::PlotCoord{2, 1};
+    s.flags = 0x4000;
+    s.abort = true;
+    std::string order;
+    s.queries.player_visibility = [&](auto id) -> const c6::visibility::Instance& {
+        Check(id == 5 && !s.can_attack && !s.automated && !s.embarked && s.maximum == 0,
+              "reset member flags before visibility");
+        order += 'v';
+        return sight;
+    };
+    s.queries.is_automated = [&](auto id) {
+        Check(id != 11 && s.sight == &sight && s.final_destination == f.input.location,
+              "only resolved units after visibility and destination lookup");
+        order += 'u';
+        return id == 10;
+    };
+    s.queries.location_layer = [&](auto p) {
+        Check(s.domain == 0 && p == f.input.location && s.automated,
+              "layer uses formation location after naval domain wins");
+        order += 'l';
+        return 7;
+    };
+    s.PathInitialize(f.input);
+    Check(order == "vuuuul" && s.layer == 7 && s.includes_land && s.includes_naval &&
+          s.includes_hover && s.includes_air && s.abort && s.group == &group,
+          "formation initialization preserves all domain flags and leaves finder abort alone");
+    s.queries.visible = s.queries.revealed = {};
+    s.queries.friendly_count = [](auto) { return 2u; };
+    s.queries.placement = [](auto, auto options) { return int(options == 1); };
+    PathNode tile{2, 1};
+    s.PathNodeInitializeCache(nullptr, tile);
+    Check(!tile.cache.visible && tile.cache.revealed && tile.cache.friendly == 1 &&
+          s.PathDestValid(tile.location(), true), "cached sight and true formation location");
+    sight.SetGroupVisibilityCount(c6::visibility::combined, 7, 1);
+    Check(!s.PathDestValid(tile.location(), true), "cached sight tracks live changes");
+    group.members.clear();
+    s.queries.location_layer = {};
+    s.queries.player_visibility = {};
+    s.destination = {-9999, 1};
+    s.PathInitialize(f.input);
+    Check(!s.sight && !s.final_destination && !s.includes_air && !s.includes_hover &&
+          !s.includes_land && !s.includes_naval && s.layer == -1 && s.domain == 0,
+          "empty request clears stale bindings and predicates while preserving domain");
 }
 
 void CheckMovementPool() {
@@ -1295,6 +1352,91 @@ void CheckPathExpansion() {
           "full destination aborts before next direction and portal lookup");
 }
 
+void CheckInstanceDelegates() {
+    using c6::PlotCoord;
+    struct Delegates final : PathCallbacks {
+        TwoLayer finder{{1, 1, false, false}, {}, this};
+        mutable std::string events;
+        bool allow = false, redirect = false;
+        PlotCoord requested{};
+
+        void PathInitialize() override {
+            events += 'i';
+            requested = finder.path.destination;
+            if (redirect) finder.path.destination = finder.path.origin;
+            Check(finder.path.flags == 9, "initializer sees new request");
+        }
+        void PathUninitialize() override { events += 'u'; }
+        bool PathNodeAdd(PathNode& node, int event) override {
+            events += char('0' + event);
+            Check(node.total_q8 == 3 * 256 && node.heuristic == 3,
+                  "root cost precedes node events");
+            return false;
+        }
+        bool PathValid(PathNode* parent, PathNode& child) override {
+            events += 'v';
+            Check(!parent && child.status == PathNode::Status::unseen, "root seeded directly");
+            return false;
+        }
+        bool PathAdd(PathNode* parent, PathNode&, int event) override {
+            events += 'a';
+            Check(!parent && event == 0, "null parent add follows root validation");
+            return false;
+        }
+        bool PathDestValid(PlotCoord p) const override {
+            events += 'd';
+            Check(p == requested, "validator receives requested destination");
+            return allow;
+        }
+        bool PathDest(PlotCoord) const override {
+            events += 't';
+            return true;
+        }
+    } delegate;
+    auto& f = delegate.finder;
+    const PlotCoord start{0, 0}, outside{-1, 0};
+    f.heuristic = [&](const PathSearch& s, PlotCoord from, PlotCoord to, int edge) {
+        delegate.events += 'h';
+        Check(from == start && to == s.destination && edge == -256, "root heuristic inputs");
+        return 3;
+    };
+    f.ForceReset();
+    Check(!f.GenerateInstancePath(nullptr, outside, start, 9, true) &&
+          delegate.events == "iu" && f.force_reset && f.path.origin == outside,
+          "invalid start pairs callbacks without consuming pending reset");
+    delegate.events.clear();
+    Check(!f.GenerateInstancePath(nullptr, start, outside, 9, true) &&
+          delegate.events == "ih1vadu" && !f.force_reset && !f.last_node,
+          "root event results ignored before destination rejection");
+    delegate.events.clear();
+    delegate.allow = true;
+    Check(f.GenerateInstancePath(nullptr, start, outside, 9, true) &&
+          delegate.events == "id23tu" && f.last_node == &f.normal(start),
+          "out-of-grid destination can match a custom predicate on the retained frontier");
+    delegate.events.clear();
+    Check(f.GenerateInstancePath(nullptr, start, start, 9, true) &&
+          delegate.events == "idu" && f.last_node == &f.normal(start),
+          "closed hit still pairs initialization, destination check and cleanup");
+    delegate.events.clear();
+    Check(!f.GenerateInstancePath(nullptr, start, outside, 9, true) &&
+          delegate.events == "idu" && !f.last_node, "exhaustion also uninitializes");
+
+    delegate.events.clear();
+    delegate.redirect = true;
+    Check(f.GenerateInstancePath(nullptr, start, outside, 9, true) &&
+          delegate.events == "idu" && f.last_node == &f.normal(start),
+          "closed probe reloads destination after callback changes");
+
+    PathCallbacks empty;
+    TwoLayer bare{{2, 1, false, false}, {}, &empty};
+    const PlotCoord other{1, 0};
+    Check(!bare.GenerateInstancePath(nullptr, start, other, 0, false) && !bare.last_node &&
+          bare.normal(other).status == PathNode::Status::closed && bare.normal(other).known_q8 == 256,
+          "absent destination predicate exhausts the grid with default unit edge cost");
+    Check(bare.GenerateInstancePath(nullptr, start, other, 0, true) &&
+          bare.last_node == &bare.normal(other), "closed hit requires no destination predicate");
+}
+
 void CheckGeneratedPaths() {
     RouteSearch route;
     auto& f = route.finder;
@@ -1354,7 +1496,11 @@ void CheckGeneratedPaths() {
 
 void CheckValues() {
     Values v;
-    Check(v == Values{0, 0x7fffff00, 0, 0}, "initial cost");
+    Check(!v.formation && !v.from && !v.to && v.base_q8 == 0 && v.maximum_q8 == 0 &&
+          v.remaining_q8 == 0 && v.exit_moves_q8 == 0 && v.selector == ZoneOfControl::query,
+          "default movement query");
+    Check(v.hard_minimum_q8 == 0 && v.soft_maximum_q8 == 0x7fffff00 &&
+          v.regular_q8 == 0 && v.to_plot_exit_q8 == 0, "initial cost");
     Check(v.GetFinalCost() == 256, "nonpositive fallback");
     v.ChangeRegularCost(1500);
     v.UpdateSoftMaximumCost(80);
@@ -1367,6 +1513,26 @@ void CheckValues() {
     v.ChangeRegularCost(Limits::max() - 1499);
     v.ChangeToPlotExitCost(Limits::max() - 699);
     Check(v.regular_q8 == Limits::min() && v.GetToPlotExitCost() == Limits::min(), "Q8 wrap");
+}
+
+void CheckStepValues() {
+    Formation group;
+    auto s = PlainStep();
+    s.formation = &group;
+    s.moves = {0x800001, -87, 97};
+    auto v = s.CostValues(-61, ZoneOfControl::slowed);
+    Check(v.formation == &group && v.from == &s.from && v.to == &s.to &&
+          v.base_q8 == Limits::min() + 256 && v.maximum_q8 == -87 && v.remaining_q8 == 97 &&
+          v.exit_moves_q8 == -61 && v.selector == ZoneOfControl::slowed,
+          "parameter constructor borrows identities and shifts only base moves");
+    Check(v.hard_minimum_q8 == 0 && v.soft_maximum_q8 == 0x7fffff00 &&
+          v.regular_q8 == 0 && v.to_plot_exit_q8 == 0, "fresh cost fields despite nonzero inputs");
+    Values query{nullptr, &s.from, &s.to, -1, 21, 673, 17, ZoneOfControl::query};
+    s.moves = {};
+    s.to.water = true;
+    s.ignore.shores = true;
+    Check(s.MovementCost(query, true) == 673 && query.to_plot_exit_q8 == 929 &&
+          query.exit_moves_q8 == 17, "shore and ZOC use copied Q8 inputs");
 }
 
 void CheckPlotCosts() {
@@ -1456,7 +1622,7 @@ void CheckPortalAndShore() {
     s.from.district_free_embark = true;
     s.from.district_complete = true;
     s.to.district_free_embark = false;
-    v = {};
+    v = s.CostValues(0, ZoneOfControl::clear);
     s.Embarking(v);
     Check(v.regular_q8 == 512 && v.GetToPlotExitCost() == 87, "destination overrides source");
     s.to.district_free_embark = true;
@@ -1467,18 +1633,20 @@ void CheckPortalAndShore() {
     s.Embarking(v);
     Check(v.regular_q8 == 1024, "both districts test source completion");
     s.to.has_city_attributes = true;
-    v = {};
+    v = s.CostValues(0, ZoneOfControl::clear);
+    auto expected = v;
     s.Embarking(v);
-    Check(v == Values{}, "valid domain on water");
+    Check(v == expected, "valid domain on water");
     s.to.city_domain_valid = false;
     s.ignore.shores = true;
     s.Embarking(v);
-    Check(v == Values{0, 0x7fffff00, 0, 87}, "ignoring shore retains exit cost");
+    expected.to_plot_exit_q8 = 87;
+    Check(v == expected, "ignoring shore retains exit cost");
     s.ignore.shores = false;
     s.from.water = true;
     s.to.water = false;
     s.moves.remaining_q8 = 512;
-    v = {};
+    v = s.CostValues(0, ZoneOfControl::clear);
     s.Disembarking(v);
     Check(v.regular_q8 == 512 && v.to_plot_exit_q8 == 0, "disembark at base");
     s.can_embark = false;
@@ -1491,13 +1659,12 @@ void CheckZoneOfControl() {
     Check(s.MovementCostNoZOC() == 256 && s.MovementCost(true) == 512, "query result");
     s.moves.remaining_q8 = -1;
     Check(s.MovementCost(true) == 768, "nonpositive remaining selects maximum");
-    Values v;
-    Check(s.MovementCost(v, 400, ZoneOfControl::slowed, false, 1u << 11) == 400,
-          "ignore ZOC still applies exit minimum");
-    v = {};
-    Check(s.MovementCost(v, 350, ZoneOfControl::clear, true) == 350, "forced clear");
-    v = {};
-    Check(s.MovementCost(v, 900, ZoneOfControl::slowed, false) == 768, "forced slow");
+    auto v = s.CostValues(400, ZoneOfControl::slowed);
+    Check(s.MovementCost(v, false, 1u << 11) == 400, "ignore ZOC still applies exit minimum");
+    v = s.CostValues(350, ZoneOfControl::clear);
+    Check(s.MovementCost(v, true) == 350, "forced clear");
+    v = s.CostValues(900, ZoneOfControl::slowed);
+    Check(s.MovementCost(v, false) == 768, "forced slow");
     s.moves.remaining_q8 = 1;
     Check(s.MovementCost(true) == 256, "remaining is no upper bound");
 }
@@ -1882,7 +2049,8 @@ void Replay(std::istream& in) {
     std::cout << f.terrain << ' ' << f.feature << ' ' << f.rivers << ' ' << f.shores
               << ' ' << s.grid.IsAdjacentPlotCoord(s.to.location, s.from.location)
               << ' ' << s.IsBridgeBetweenPlots();
-    Values v;
+    s.formation = &group;
+    auto v = s.CostValues(exit, ZoneOfControl::query);
     PrintValues(v);
     for (const auto phase : {&Step::ToPlotCity, &Step::ToPlotTerrain, &Step::ToPlotFeature,
                              &Step::ToPlotImprovement, &Step::AlongRoute, &Step::CrossingRiver,
@@ -1890,10 +2058,10 @@ void Replay(std::istream& in) {
         (s.*phase)(v);
         PrintValues(v);
     }
-    Values aware;
+    auto aware = s.CostValues(exit, ZoneOfControl::query);
     std::cout << ' ' << v.GetFinalCost() << ' ' << s.MovementCostNoZOC()
               << ' ' << s.MovementCost(slowed)
-              << ' ' << s.MovementCost(aware, exit, ZoneOfControl::query, slowed);
+              << ' ' << s.MovementCost(aware, slowed);
     PrintValues(aware);
     std::cout << '\n';
 }
@@ -1937,8 +2105,10 @@ int main(int argc, char** argv) {
         CheckPathOrder();
         CheckPathPropagation();
         CheckPathExpansion();
+        CheckInstanceDelegates();
         CheckGeneratedPaths();
         CheckValues();
+        CheckStepValues();
         CheckPlotCosts();
         CheckRoutesAndRivers();
         CheckPortalAndShore();
