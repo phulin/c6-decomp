@@ -2,6 +2,7 @@
 
 #include "c6/movement_definitions.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/routes.hpp"
 
 #include <array>
 #include <ostream>
@@ -158,7 +159,10 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster&
     q.is_automated = [this](Hash) { return unit.operations.IsAutomated(); };
     q.revealed = [](PlotCoord) { return true; };
     q.feature = [](PlotCoord) { return std::nullopt; };
-    q.portal_exits = [](PlotCoord) { return std::span<const PlotCoord>{}; };
+    if (const auto* portals = routes::Manager::Get(w.grants.game))
+        portals->BindMovement(services);
+    else
+        q.portal_exits = [](PlotCoord) { return std::span<const PlotCoord>{}; };
     q.canyon = q.hills = [](PlotCoord) { return false; };
     q.adjacent_nonrevealed = [](PlotCoord) { return 0; };
 

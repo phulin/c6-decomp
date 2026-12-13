@@ -1,10 +1,13 @@
 #pragma once
 
 #include "c6/geometry.hpp"
+#include "c6/variant_keys.hpp"
+#include "c6/world_turn.hpp"
 #include <span>
 #include <string_view>
 
-namespace c6::movement { struct PathQueries; }
+namespace c6::initialization { struct Initializer; }
+namespace c6::map { struct Area; }
 
 namespace c6::routes {
 
@@ -13,6 +16,7 @@ using Id = std::int32_t;
 class Connections {
 public:
     Connections();
+    explicit Connections(std::uint64_t);
     [[nodiscard]] Id GetHighBits() const;
     [[nodiscard]] Id GetLowBits() const;
     void SetConnection(Id from, Id to);
@@ -20,33 +24,10 @@ public:
 
 private:
     std::uint64_t bits_;
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Connections
-public:
-    // XP2 declaration 0x2bd0d10
-    Connections(c6::routes::Connections::Bits kSource);
-    // No separate body
-    Connections(uint32, uint32);
-    // No separate body
-    Connections(const GameCore::Map::Route::Connections &);
-    // No separate body
-    bool IsTermination() const;
-    // No separate body
-    GameCore::DirectionTypes GetIsTerminationEdge() const;
-    // No separate body
-    c6::routes::Connections::RouteBits GetConnection(GameCore::DirectionTypes, GameCore::DirectionTypes) const;
-    // No separate body
-    c6::routes::Connections::Bits GetBits() const;
-    // No separate body
-    void SetBits(uint32, uint32);
-#endif // XP2 scaffold
 };
 
 // Area pointer identity must be stable across additions and removals.
-struct Area {
-    bool mountains;
-};
+using Area = map::Area;
 
 struct Layers {
     std::function<const Area*(const Map::Plot&)> area;
@@ -58,12 +39,15 @@ struct Layers {
 class Portal {
 public:
     explicit Portal(const Map&);
-    virtual ~Portal() = default;
+    Portal(const Portal&);
+    Portal& operator=(const Portal&);
+    virtual ~Portal();
     void Initialize(Id entrance);
     [[nodiscard]] Id GetEntrancePlotIndex() const;
     [[nodiscard]] PlotCoord GetEntrancePlotLocation() const;
     [[nodiscard]] const Map::Plot* GetEntrancePlot() const;
     [[nodiscard]] std::uint32_t GetExitCount() const;
+    [[nodiscard]] Id GetExitPlotIndex(std::uint32_t) const;
     [[nodiscard]] PlotCoord GetExitPlotLocation(std::uint32_t) const;
     [[nodiscard]] const Map::Plot* GetExitPlot(std::uint32_t) const;
     [[nodiscard]] bool HasExitAt(Id) const;
@@ -90,27 +74,14 @@ protected:
     const Map* map_;
     Id entrance_;
     std::vector<Id> sources_, exits_;
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Portal::Instance
-public:
-    // XP2 declaration 0x2bd14f0
-    GameCore::Map::Route::Portal::Instance & operator=(const GameCore::Map::Route::Portal::Instance &);
-    // XP2 declaration 0x2bd2ba0  stock constructor
-    Portal(const GameCore::Map::Route::Portal::Instance &);
-    // XP2 declaration 0x2bd1110
-    // XP2 declaration 0x2bd1140
-    virtual ~Portal();  // virtual slot 0
-    // XP2 declaration 0x2ccab90
-    int GetExitPlotIndex(uint uiExitIndex) const;
-    // No separate body
-    const c6::routes::Portal::ExitPlotVector & GetExitPlots() const;
-#endif // XP2 scaffold
 };
 
 class AreaPortal final : public Portal {
 public:
     AreaPortal(const Map&, const Layers&);
+    AreaPortal(AreaPortal&&);
+    AreaPortal& operator=(AreaPortal&&);
+    ~AreaPortal() override;
     using Portal::AddSourceAt;
     using Portal::RemoveSourceAt;
     bool AddSourceAt(Id) override;
@@ -127,21 +98,22 @@ public:
 private:
     Layers layers_;
     std::vector<const Area*> areas_;
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Portal::AreaInstance
-public:
-    // XP2 declaration 0x2bd0ff0
-    GameCore::Map::Route::Portal::AreaInstance & operator=(GameCore::Map::Route::Portal::AreaInstance &&);
-    // XP2 declaration 0x2bd1020
-    // XP2 declaration 0x2bd1160
-    virtual ~AreaPortal();  // virtual slot 0
-    // XP2 declaration 0x2bd2b40  stock constructor
-    AreaPortal(GameCore::Map::Route::Portal::AreaInstance &&);
-#endif // XP2 scaffold
 };
 
 struct PortalTable {
+    PortalTable();
+    ~PortalTable();
+    using iterator = std::vector<AreaPortal>::iterator;
+    using const_iterator = std::vector<AreaPortal>::const_iterator;
+    iterator begin();
+    iterator end();
+    const_iterator begin() const;
+    const_iterator end() const;
+    [[nodiscard]] std::uint32_t GetWidth() const;
+    [[nodiscard]] std::uint32_t GetHeight() const;
+    [[nodiscard]] std::uint32_t GetInstanceCount() const;
+    void Reserve(std::uint32_t);
+
     std::uint32_t width = 0, height = 0;
     std::vector<std::uint16_t> slots{};
     std::vector<AreaPortal> portals{};
@@ -158,12 +130,25 @@ struct PortalTable {
     void RemoveAt(PlotCoord);
 };
 
-class Manager {
+class Manager final : public components::MapComponent {
 public:
+    static const Manager* Get(const initialization::Initializer&);
+    static const Manager* Get(const components::Map*);
+    static const Manager* Get(const components::Map&);
+    static Manager* Edit(initialization::Initializer&);
+    static Manager* Edit(components::Map*);
+    static Manager* Edit(components::Map&);
+    static void RegisterComponent(components::Map&, const char*, components::MapFactory);
+    static std::unique_ptr<Manager> CreateComponent(map::Instance*);
+    static VariantKeys* GetPropertyValueManager(const initialization::Initializer&);
+
+    ~Manager() override;
+    void Initialize() override;
+    [[nodiscard]] std::uint32_t GetPortalCount() const;
     Manager(const Map&, const Layers&);
     void Initialize(const Map&, const std::function<void(std::string_view)>& register_key);
     void Reset();
-    void Uninitialize();
+    void Uninitialize() override;
     const AreaPortal* GetPortalAtPlot(Id) const;
     const AreaPortal* GetPortalAtPlot(Id x, Id y) const;
     const AreaPortal* GetPortalAtPlot(PlotCoord) const;
@@ -181,134 +166,13 @@ public:
     bool Read(std::istream&, std::uint32_t version);
     bool ReadPortals(std::istream&);
     void BindExits(movement::PathQueries&) const;
+    void BindMovement(skip_turn::MoveServices&) const;
 
 private:
     const Map* map_;
     Layers layers_;
     PortalTable table_;
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Manager
-public:
-    // XP2 declaration 0x2bd1180
-    // XP2 declaration 0x2bd11b0
-    virtual ~Manager();  // virtual slot 0
-    // XP2 declaration 0x2bcfde0  stock game-access
-    static const GameCore::Map::Route::Manager & Get();
-    // XP2 declaration 0x2bcfe00
-    static const GameCore::Map::Route::Manager & Get(const GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2bcfe20
-    static const GameCore::Map::Route::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2bcfe40  stock game-access
-    static GameCore::Map::Route::Manager & Edit();
-    // XP2 declaration 0x2bcfe60
-    static GameCore::Map::Route::Manager & Edit(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2bcfe80
-    static GameCore::Map::Route::Manager & Edit(GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2bcfea0
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2bcff10
-    static GameCore::Map::Route::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // No separate body
-    const GameCore::Map::Instance & GetParent() const;
-    // No separate body
-    GameCore::Map::Instance & EditParent();
-    // XP2 declaration 0x2bd0070  stock game-access
-    Data::TypedVariantManager * GetPropertyValueManager();
-    // XP2 declaration 0x2ccc7e0
-    uint GetPortalCount() const;
-#endif // XP2 scaffold
+    map::Instance* parent_ = nullptr;
 };
 
 } // namespace c6::routes
-
-#if 0 // XP2 scaffold
-// GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
-// Shared template bodies are recorded once here; the Route_Instance.cpp label
-// names the same AreaInstance specialization.
-namespace GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0) {
-class SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> {
-private:
-    /* template argument T = GameCore::Map::Route::Portal::AreaInstance */
-    using TypeInstanceContainer = eastl::vector<GameCore::Map::Route::Portal::AreaInstance, eastl::allocator>;
-    using iterator = eastl::vector<GameCore::Map::Route::Portal::AreaInstance, eastl::allocator>::iterator;
-    using const_iterator = eastl::vector<GameCore::Map::Route::Portal::AreaInstance, eastl::allocator>::const_iterator;
-public:
-    // No separate body
-    SparseAttributeTable();
-    // XP2 declaration 0x2bd03d0
-    uint GetWidth() const;
-    // XP2 declaration 0x2bd03e0
-    uint GetHeight() const;
-    // No separate body
-    uint GetMaxIndex() const;
-    // XP2 declaration 0x2bd03f0
-    // XP2 declaration 0x2ccc790
-    uint GetInstanceCount() const;
-    // XP2 declaration 0x2bd0340
-    void Reserve(uint);
-    // No separate body
-    const GameCore::Map::Route::Portal::AreaInstance * GetAt(const GameCore::PlotCoord &);
-    // No separate body
-    GameCore::Map::Route::Portal::AreaInstance * EditAt(int, int);
-    // No separate body
-    GameCore::Map::Route::Portal::AreaInstance * EditAtInstanceIndex(uint);
-    // No separate body
-    GameCore::Map::Route::Portal::AreaInstance * AddAt(int, int);
-    // No separate body
-    void RemoveAt(int, int);
-    // XP2 declaration 0x2bd08b0  stock other-body
-    GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::iterator begin();
-    // XP2 declaration 0x2bd08c0  stock other-body
-    GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::iterator end();
-    // XP2 declaration 0x2bd0400
-    GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::const_iterator begin() const;
-    // XP2 declaration 0x2bd0410
-    GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::const_iterator end() const;
-protected:
-    uint m_iWidth;  // offset 0x0
-    uint m_iHeight;  // offset 0x4
-    IndexContainer m_aIndices;  // offset 0x8
-    GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::TypeInstanceContainer m_kAttributes;  // offset 0x28
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
-// Shared body addresses are declared and tested in the Lua_IMapRoutes block above.
-namespace GameCore::Map::(anonymous namespace in Route_Instance.cpp:0) {
-class SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> {
-private:
-    /* template argument T = GameCore::Map::Route::Portal::AreaInstance */
-public:
-    // XP2 declaration 0x2bd0a30  stock other-body
-    ~SparseAttributeTable();
-private:
-    using TypeInstanceContainer = eastl::vector<GameCore::Map::Route::Portal::AreaInstance, eastl::allocator>;
-    using iterator = eastl::vector<GameCore::Map::Route::Portal::AreaInstance, eastl::allocator>::iterator;
-    using const_iterator = eastl::vector<GameCore::Map::Route::Portal::AreaInstance, eastl::allocator>::const_iterator;
-    enum class Ranges : int { EmptyAttributeIndex = 0, };
-public:
-    // XP2 declaration 0x2bcffd0
-    SparseAttributeTable();
-    // No separate body
-    uint GetMaxIndex() const;
-    // No separate body
-    const GameCore::Map::Route::Portal::AreaInstance * GetAt(const GameCore::PlotCoord &);
-    // No separate body
-    GameCore::Map::Route::Portal::AreaInstance * EditAt(int, int);
-    // No separate body
-    GameCore::Map::Route::Portal::AreaInstance * EditAtInstanceIndex(uint);
-    // No separate body
-    GameCore::Map::Route::Portal::AreaInstance * AddAt(int, int);
-    // No separate body
-    void RemoveAt(int, int);
-protected:
-    uint m_iWidth;  // offset 0x0
-    uint m_iHeight;  // offset 0x4
-    IndexContainer m_aIndices;  // offset 0x8
-    GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::TypeInstanceContainer m_kAttributes;  // offset 0x28
-};
-}
-#endif // XP2 scaffold

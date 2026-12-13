@@ -1,4 +1,5 @@
 #include "c6/routes.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/movement.hpp"
 
 #include <iostream>
@@ -14,6 +15,9 @@ void check(bool value, const char* why) {
 }
 
 void connections() {
+    Connections packed(0xfedcba9887654321ULL);
+    check(packed.GetHighBits() == Id(0xfedcba98u) && packed.GetLowBits() == Id(0x87654321u),
+          "packed constructor retains both signed halves");
     Connections bits;
     check(bits.GetHighBits() == 0 && bits.GetLowBits() == 0, "zero connections");
     bits.SetConnection(0, 1);
@@ -47,6 +51,7 @@ void portal() {
           p.HasExitAt({3, 3}) && !p.HasExitAt(-2), "unique nonnegative exit indices");
     check(p.GetExitPlot(2) == map.GetPlot(33) && p.GetExitPlotLocation(0) == PlotCoord{1, 3} &&
           !p.GetExitPlot(3) && p.GetExitPlotLocation(3) == PlotCoord::Default(), "exit bounds");
+    check(p.GetExitPlotIndex(0) == 31 && p.GetExitPlotIndex(2) == 33, "raw exit indices");
     p.RemoveExitAt({2, 3});
     p.RemoveExitAt(1, 3);
     p.RemoveExitAt(32);
@@ -65,7 +70,7 @@ void portal() {
 
 struct World {
     Map map{10, 6, true, false};
-    Area first{true}, second{true}, plain{false};
+    Area first{.mountains = true}, second{.mountains = true}, plain{};
     Layers layers{
         [&](const Map::Plot& p) {
             if (p.index == 12) return &second;
@@ -95,10 +100,77 @@ void areas() {
           p.RemoveSourceAt(14) && !p.LinksArea(&w.first), "rebuild on successful removal");
 }
 
+void special_members() {
+    World w;
+    auto original = std::make_unique<Portal>(w.map);
+    original->Initialize(18);
+    for (Id i = 0; i < 10; ++i) {
+        original->AddSourceAt(i);
+        original->AddExitAt(20 + i);
+    }
+    Portal copy(*original);
+    Portal assigned(w.map);
+    assigned.AddExitAt(2);
+    check(&(assigned = copy) == &assigned, "assignment returns receiver");
+    original.reset();
+    copy.RemoveSourceAt(0);
+    copy.RemoveExitAt(24);
+    check(assigned.GetEntrancePlotIndex() == 18 && assigned.GetExitCount() == 10 &&
+          assigned.GetExitPlotIndex(4) == 24 && assigned.GetSourcePlots().size() == 10 &&
+          assigned.HasSourceAt(0) && !assigned.HasExitAt(2) && copy.GetExitCount() == 9 &&
+          !copy.HasSourceAt(0), "copies own independent source and exit lists");
+
+    AreaPortal source(w.map, w.layers);
+    source.Initialize(21);
+    source.AddSourceAt(11);
+    source.AddExitAt(33);
+    source.AddArea(&w.second);
+    source.AddArea(&w.plain);
+    source.AddArea(&w.first);
+    AreaPortal moved(std::move(source));
+    check(source.HasExitAt(33) && source.HasSourceAt(11) && moved.GetEntrancePlotIndex() == 21 &&
+          source.GetAreas().size() == 4 && moved.GetAreas() == source.GetAreas(),
+          "fixed-vector move preserves the source, including overflow entries");
+    AreaPortal target(w.map, w.layers);
+    target.AddSourceAt(12);
+    target.AddExitAt(42);
+    check(&(target = std::move(moved)) == &target && moved.GetAreas() == target.GetAreas() &&
+          moved.HasSourceAt(11) && moved.HasExitAt(33) && target.HasExitAt(33) &&
+          !target.HasExitAt(42) && !target.HasSourceAt(12) && target.GetEntrancePlotIndex() == 21,
+          "move assignment replaces previous record");
+    target.RemoveSourceAt(11);
+    check(target.GetAreas().empty() && moved.GetAreas().size() == 4, "area lists are independent");
+
+    auto held = std::make_shared<int>(0);
+    std::weak_ptr<int> observer = held;
+    Layers layers{[held](const Map::Plot&) -> const Area* { return nullptr; }};
+    held.reset();
+    std::unique_ptr<Portal> base = std::make_unique<AreaPortal>(w.map, layers);
+    std::unique_ptr<components::Component> component = std::make_unique<Manager>(w.map, layers);
+    {
+        PortalTable table;
+        table.Initialize(10, 6);
+        table.AddAt(5, w.map, layers);
+        layers.area = {};
+        check(observer.use_count() == 3, "three layer owners");
+        base.reset();
+        check(observer.use_count() == 2, "virtual area portal destruction");
+        component.reset();
+        check(observer.use_count() == 1, "virtual route manager destruction");
+    }
+    check(observer.expired(), "table destruction releases remaining portal");
+}
+
 void sparse_table() {
     World w;
     PortalTable t;
+    const auto& read = t;
+    check(!t.GetWidth() && !t.GetHeight() && !t.GetInstanceCount() &&
+          t.begin() == t.end() && read.begin() == read.end(), "zero-sized table");
+    t.Reserve(5);
     t.Initialize(10, 6);
+    check(t.portals.capacity() >= 5 && t.GetWidth() == 10 && t.GetHeight() == 6 &&
+          !t.GetInstanceCount(), "reserve does not populate slots");
     check(t.slots.size() == 60 && !t.EditAt(-1) && !t.AddAt(60, w.map, w.layers) &&
           !t.GetAt(3, 3), "empty slots and invalid indices");
     auto* p = t.AddAt(12, w.map, w.layers);
@@ -108,6 +180,9 @@ void sparse_table() {
           !t.GetAtInstanceIndex(1), "one-based slots and linear coordinate lookup");
     t.AddAt({5, 4}, w.map, w.layers)->Initialize(45);
     t.AddAt(28, w.map, w.layers)->Initialize(28);
+    check(t.GetInstanceCount() == 3 && &*t.begin() == p && &*read.begin() == p &&
+          (t.end() - 1)->GetEntrancePlotIndex() == 28 && read.end() - read.begin() == 3,
+          "mutable and const ranges visit dense records");
     t.RemoveAt({2, 1});
     t.RemoveAt(12);
     check(t.slots[12] == 0 && t.slots[28] == 1 && t.GetAt(28) == t.GetAtInstanceIndex(0) &&
@@ -129,7 +204,7 @@ void links() {
     m.AddPortalAtPlot(c, first);
     check(!m.GetPortalAtPlot(a)->HasExitAt(c), "wrapped neighbors excluded");
     auto* p = m.AddPortalAtPlot(b, first);
-    check(p == m.GetIndexedPortal(2) && p == m.GetPortalAtPlot(24) && p == m.GetPortalAtPlot(4, 2) &&
+    check(m.GetPortalCount() == 3 && p == m.GetIndexedPortal(2) && p == m.GetPortalAtPlot(24) && p == m.GetPortalAtPlot(4, 2) &&
           p == m.GetPortalAtPlot(w.map.GetPlot(b)) && p->GetExitPlotLocation(0) == a &&
           p->GetExitPlotLocation(1) == c && m.GetPortalAtPlot(a)->HasExitAt(b),
           "shared mountain creates reciprocal exits in table order");
@@ -214,6 +289,7 @@ int main() {
         connections();
         portal();
         areas();
+        special_members();
         sparse_table();
         links();
         streams();
@@ -222,192 +298,3 @@ int main() {
         return 1;
     }
 }
-
-#if 0 // XP2 scaffold
-// GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
-// XP2 test 0x2bd03d0
-void test_0x2bd03d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd03d0";
-}
-// XP2 test 0x2bd03e0
-void test_0x2bd03e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd03e0";
-}
-// XP2 test 0x2bd03f0
-void test_0x2bd03f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd03f0";
-}
-// XP2 test 0x2ccc790
-void test_0x2ccc790() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccc790";
-}
-// XP2 test 0x2bd0340
-void test_0x2bd0340() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd0340";
-}
-// XP2 test 0x2bd08b0
-void test_0x2bd08b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd08b0";
-}
-// XP2 test 0x2bd08c0
-void test_0x2bd08c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd08c0";
-}
-// XP2 test 0x2bd0400
-void test_0x2bd0400() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd0400";
-}
-// XP2 test 0x2bd0410
-void test_0x2bd0410() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd0410";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
-// XP2 test 0x2bd0a30
-void test_0x2bd0a30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd0a30";
-}
-// XP2 test 0x2bcffd0
-void test_0x2bcffd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcffd0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Connections
-// XP2 test 0x2bd0d10
-void test_0x2bd0d10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd0d10";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Manager
-// XP2 test 0x2bd1180
-void test_0x2bd1180() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd1180";
-}
-// XP2 test 0x2bd11b0
-void test_0x2bd11b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd11b0";
-}
-// XP2 test 0x2bcfde0
-void test_0x2bcfde0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcfde0";
-}
-// XP2 test 0x2bcfe00
-void test_0x2bcfe00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcfe00";
-}
-// XP2 test 0x2bcfe20
-void test_0x2bcfe20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcfe20";
-}
-// XP2 test 0x2bcfe40
-void test_0x2bcfe40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcfe40";
-}
-// XP2 test 0x2bcfe60
-void test_0x2bcfe60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcfe60";
-}
-// XP2 test 0x2bcfe80
-void test_0x2bcfe80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcfe80";
-}
-// XP2 test 0x2bcfea0
-void test_0x2bcfea0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcfea0";
-}
-// XP2 test 0x2bcff10
-void test_0x2bcff10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bcff10";
-}
-// XP2 test 0x2bd0070
-void test_0x2bd0070() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd0070";
-}
-// XP2 test 0x2ccc7e0
-void test_0x2ccc7e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccc7e0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Portal::AreaInstance
-// XP2 test 0x2bd0ff0
-void test_0x2bd0ff0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd0ff0";
-}
-// XP2 test 0x2bd1020
-void test_0x2bd1020() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd1020";
-}
-// XP2 test 0x2bd1160
-void test_0x2bd1160() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd1160";
-}
-// XP2 test 0x2bd2b40
-void test_0x2bd2b40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd2b40";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Portal::Instance
-// XP2 test 0x2bd14f0
-void test_0x2bd14f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd14f0";
-}
-// XP2 test 0x2bd2ba0
-void test_0x2bd2ba0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd2ba0";
-}
-// XP2 test 0x2bd1110
-void test_0x2bd1110() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd1110";
-}
-// XP2 test 0x2bd1140
-void test_0x2bd1140() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd1140";
-}
-// XP2 test 0x2ccab90
-void test_0x2ccab90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ccab90";
-}
-#endif // XP2 scaffold

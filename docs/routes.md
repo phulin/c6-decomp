@@ -34,13 +34,21 @@ connectivity hook. Supply signal handlers for downstream effects.
 
 ## Portal state
 
-Construct `routes::Manager` with the map and layer queries. Initialize it
-with the property registration callback. Keep the map and the returned
-area identities alive and stable. Only mountain areas attach to portals.
+Bind the Route factory in `Game::resolve_map` to
+`routes::Manager::CreateComponent` with the active `map::Instance`. Map
+registration saves the assigned slot. Component initialization registers
+the Route property in the live variant manager and sizes the sparse table.
+The initializer and map registry resolve the same manager through `Get`
+and `Edit`. Standalone tests can supply geometry, layers and a property
+callback directly. Keep the map and its area identities alive and stable
+while portals reference them. Only mountain areas attach to portals.
 A source can grant several entrance plots access to the same mountain
 area. The sparse table keys portals by entrance, with one-based 16-bit
 slots into a dense vector. Removal moves the final record into the gap.
-Reacquire pointers after structural changes.
+Reacquire pointers after structural changes. The area portal move
+copies the base record. XP2 compares fixed-vector allocator addresses at
+0x2bd1a60, then moves individual area pointers at 0x2bd1900 for distinct
+objects. The source retains all three lists.
 
 Adding a source checks all other entrances in vector order. Nonadjacent
 entrances sharing a mountain area gain reciprocal exits. Removing a source
@@ -48,8 +56,10 @@ rebuilds the remaining areas and prunes exits *to* that entrance from
 portals with no remaining area in common. A retained entrance can therefore
 have a one-way exit. Use `BindExits` to attach the manager to movement path
 queries. The manager must outlive the callback, and the returned coordinate
-view lasts until the next query. Edge costs can use the source portal's
-`HasExitAt` directly.
+view lasts until the next query. Call `BindMovement` once after setting
+the finder and edge callback to bind both path previews and movement
+execution. The hotseat unit driver uses this binding when a live route
+component is available. Its default synthetic map has no portals.
 
 Load into a fresh manager. Table initialization resets the plot slots but
 leaves the dense vector alone. The component writes version 1 followed by
@@ -74,5 +84,8 @@ SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 The archived map described there has no portals. These are synthetic C++
 checks, including hand-authored stream bytes, cold path results and
 unchanged gameplay RNG call counts. No live engine or archived differential
-was run. Map area classification, improvement events, definition loading
-and subscriber effects remain caller inputs.
+was run. The [map fixture](../tests/map_instance.cpp) connects real area slots,
+component creation, property registration and movement queries. Rebuilding
+the area pool with active portals still requires the caller to restore
+links. Improvement events, definition loading and subscriber effects
+remain caller inputs.

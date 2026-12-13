@@ -1,6 +1,7 @@
 #include "c6/unit_lifetime.hpp"
 #include "c6/roster_lifetime.hpp"
 #include "c6/routes.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/terrain.hpp"
 #include "c6/visibility.hpp"
 
@@ -312,7 +313,7 @@ void test_path_projection() {
     std::vector<terrain::Edges> edges(f.map.GetPlotCount());
     edges.at(from).river_count = 1;
     edges.at(from).river_crossings = 1 << f.map.GetDirectionToPlot(center, {8, 6});
-    routes::Area mountains{true};
+    routes::Area mountains{.mountains = true};
     routes::Manager portals(f.map, {[&](const auto&) { return &mountains; }});
     portals.Initialize(f.map, [](auto) {});
     portals.AddPortalAtPlot({8, 6}, {9, 6});

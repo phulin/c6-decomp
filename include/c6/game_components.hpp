@@ -323,6 +323,7 @@ struct Map {
     void ReadComponents(std::istream&, const Reader&);
     void WriteComponents(std::ostream&, const Writer&) const;
     Game& parent;
+    Hash route_index = UINT32_MAX;
     std::vector<Entry> entries;
     Id RegisterComponent(const char*, MapFactory);
     Hash feature_index = UINT32_MAX;

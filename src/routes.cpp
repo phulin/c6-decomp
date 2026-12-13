@@ -1,4 +1,5 @@
 #include "c6/routes.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/movement.hpp"
 
@@ -9,6 +10,9 @@ namespace c6::routes {
 
 // Linux XP2 RVA 0x2bceaf0
 Connections::Connections() : bits_(0) {}
+
+// Linux XP2 RVA 0x2bd0d10
+Connections::Connections(std::uint64_t bits) : bits_(bits) {}
 
 // Linux XP2 RVA 0x2bcea20
 Id Connections::GetHighBits() const { return Id(bits_ >> 32); }
@@ -30,6 +34,15 @@ void Connections::SetBits(std::uint64_t bits) { bits_ = bits; }
 // Linux XP2 RVA 0x2bd11d0
 Portal::Portal(const Map& map) : map_(&map), entrance_(0) {}
 
+// Linux XP2 RVA 0x2bd2ba0
+Portal::Portal(const Portal&) = default;
+
+// Linux XP2 RVA 0x2bd14f0
+Portal& Portal::operator=(const Portal&) = default;
+
+// Linux XP2 RVA 0x2bd1110, 0x2bd1140
+Portal::~Portal() = default;
+
 // Linux XP2 RVA 0x2bcf3a0
 void Portal::Initialize(Id entrance) {
     entrance_ = entrance;
@@ -47,6 +60,9 @@ const Map::Plot* Portal::GetEntrancePlot() const { return map_->GetPlot(entrance
 
 // Linux XP2 RVA 0x294af30
 std::uint32_t Portal::GetExitCount() const { return exits_.size(); }
+
+// Linux XP2 RVA 0x2ccab90
+Id Portal::GetExitPlotIndex(std::uint32_t i) const { return exits_[i]; }
 
 // Linux XP2 RVA 0x2bcf4b0
 PlotCoord Portal::GetExitPlotLocation(std::uint32_t i) const {
@@ -137,6 +153,22 @@ bool Portal::RemoveSourceAt(PlotCoord p) { return RemoveSourceAt(map_->GetPlotIn
 // Linux XP2 RVA 0x2bd0f90
 AreaPortal::AreaPortal(const Map& map, const Layers& layers) : Portal(map), layers_(layers) {}
 
+// Linux XP2 RVA 0x2bd2b40
+AreaPortal::AreaPortal(AreaPortal&& other)
+    : Portal(other), layers_(other.layers_), areas_(other.areas_) {}
+
+// Linux XP2 RVA 0x2bd0ff0
+AreaPortal& AreaPortal::operator=(AreaPortal&& other) {
+    Portal::operator=(other);
+    layers_ = other.layers_;
+    // Distinct fixed-vector allocators move each pointer, leaving the source intact.
+    areas_ = other.areas_;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2bd1020, 0x2bd1160
+AreaPortal::~AreaPortal() = default;
+
 // Linux XP2 RVA 0x2bcf960
 bool AreaPortal::AddSourceAt(Id index) {
     if (!Portal::AddSourceAt(index)) return false;
@@ -150,7 +182,7 @@ void AreaPortal::AttachAreas() {
         const auto* p = map_->GetPlot(index);
         if (!p) continue;
         const auto* area = layers_.area(*p);
-        if (area && area->mountains && !LinksArea(area)) AddArea(area);
+        if (area && area->IsMountains() && !LinksArea(area)) AddArea(area);
     }
 }
 
@@ -224,6 +256,36 @@ bool AreaPortal::Write(std::ostream& out) const {
     return true;
 }
 
+// Linux XP2 RVA 0x2bcffd0
+PortalTable::PortalTable() = default;
+
+// Linux XP2 RVA 0x2bd0a30
+PortalTable::~PortalTable() = default;
+
+// Linux XP2 RVA 0x2bd03d0
+std::uint32_t PortalTable::GetWidth() const { return width; }
+
+// Linux XP2 RVA 0x2bd03e0
+std::uint32_t PortalTable::GetHeight() const { return height; }
+
+// Linux XP2 RVA 0x2bd03f0, 0x2ccc790
+std::uint32_t PortalTable::GetInstanceCount() const { return portals.size(); }
+
+// Linux XP2 RVA 0x2bd0340
+void PortalTable::Reserve(std::uint32_t count) { portals.reserve(count); }
+
+// Linux XP2 RVA 0x2bd08b0
+PortalTable::iterator PortalTable::begin() { return portals.begin(); }
+
+// Linux XP2 RVA 0x2bd08c0
+PortalTable::iterator PortalTable::end() { return portals.end(); }
+
+// Linux XP2 RVA 0x2bd0400
+PortalTable::const_iterator PortalTable::begin() const { return portals.begin(); }
+
+// Linux XP2 RVA 0x2bd0410
+PortalTable::const_iterator PortalTable::end() const { return portals.end(); }
+
 // Linux XP2 RVA 0x2bd0080
 void PortalTable::Initialize(std::uint32_t w, std::uint32_t h) {
     width = w;
@@ -285,6 +347,82 @@ void PortalTable::RemoveAt(Id index) {
 // Linux XP2 RVA 0x2bd07a0
 void PortalTable::RemoveAt(PlotCoord p) { RemoveAt(Id(p.x + width * p.y)); }
 
+// Linux XP2 RVA 0x2bcfde0
+const Manager* Manager::Get(const initialization::Initializer& game) {
+    return Get(game.components ? game.components->map.get() : nullptr);
+}
+
+// Linux XP2 RVA 0x2bcfe00
+const Manager* Manager::Get(const components::Map* owner) {
+    return owner ? Get(*owner) : nullptr;
+}
+
+// Linux XP2 RVA 0x2bcfe20
+const Manager* Manager::Get(const components::Map& owner) {
+    if (owner.route_index >= owner.GetComponentCount()) return nullptr;
+    return dynamic_cast<const Manager*>(owner.entries[owner.route_index].instance.get());
+}
+
+// Linux XP2 RVA 0x2bcfe40
+Manager* Manager::Edit(initialization::Initializer& game) {
+    return Edit(game.components ? game.components->map.get() : nullptr);
+}
+
+// Linux XP2 RVA 0x2bcfe60
+Manager* Manager::Edit(components::Map* owner) {
+    return owner ? Edit(*owner) : nullptr;
+}
+
+// Linux XP2 RVA 0x2bcfe80
+Manager* Manager::Edit(components::Map& owner) {
+    return dynamic_cast<Manager*>(owner.EditComponentByIndex(owner.route_index));
+}
+
+// Linux XP2 RVA 0x2bcfea0
+void Manager::RegisterComponent(components::Map& owner, const char* name, components::MapFactory make) {
+    owner.route_index = owner.RegisterComponent(name, std::move(make));
+}
+
+// Linux XP2 RVA 0x2bcff10
+std::unique_ptr<Manager> Manager::CreateComponent(map::Instance* parent) {
+    Layers layers{
+        [parent](const Map::Plot& plot) {
+            return parent->GetAreas().Get(parent->build.tiles.at(plot.index).area);
+        },
+        [parent](std::uint32_t hash) -> Id {
+            const auto& rows = parent->build.yields.defs.improvements;
+            for (std::size_t i = 0; i < rows.size(); ++i)
+                if (rows[i].hash == hash) return Id(i);
+            return -1;
+        },
+        [parent](const Map::Plot& plot) {
+            return parent->build.yields.plots.at(plot.index).GetImprovementType();
+        }
+    };
+    auto manager = std::make_unique<Manager>(parent->grid, layers);
+    manager->parent_ = parent;
+    return manager;
+}
+
+// Linux XP2 RVA 0x2bd0070
+VariantKeys* Manager::GetPropertyValueManager(const initialization::Initializer& game) {
+    return &map::Get(game).GetPropertyValueManager();
+}
+
+// Linux XP2 RVA 0x2bd1180, 0x2bd11b0
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2ccc7e0
+std::uint32_t Manager::GetPortalCount() const { return table_.GetInstanceCount(); }
+
+void Manager::Initialize() {
+    if (!parent_) throw std::logic_error("route component needs a map instance");
+    Initialize(parent_->grid, [this](std::string_view name) {
+        GetPropertyValueManager(parent_->game)->emplace_back(initialization::MakeHash(name.data()), std::nullopt);
+        if (parent_->register_key) parent_->register_key(name);
+    });
+}
+
 // Linux XP2 RVA 0x2bcff90
 Manager::Manager(const Map& map, const Layers& layers) : map_(&map), layers_(layers) {}
 
@@ -338,7 +476,7 @@ void Manager::AddPortalLinks(PlotCoord entrance, AreaPortal* portal) {
     if (!portal) return;
     const movement::Grid grid{map_->GetGridWidth(), map_->GetGridHeight(),
                               map_->IsWrapX(), map_->IsWrapY()};
-    for (auto& other : table_.portals) {
+    for (auto& other : table_) {
         if (&other == portal || !other.LinksAnyArea(portal->GetAreas())) continue;
         if (grid.IsAdjacentPlotCoord(other.GetEntrancePlotLocation(), entrance)) continue;
         other.AddExitAt(entrance);
@@ -357,7 +495,7 @@ void Manager::RemovePortalAtPlot(PlotCoord entrance, PlotCoord source) {
 // Linux XP2 RVA 0x2bd0730
 void Manager::RemovePortalLinks(const AreaPortal* portal) {
     // Only other entrances lose their exit. A retained portal keeps its outgoing list.
-    for (auto& other : table_.portals) {
+    for (auto& other : table_) {
         if (&other != portal && !other.LinksAnyArea(portal->GetAreas()))
             other.RemoveExitAt(portal->GetEntrancePlotIndex());
     }
@@ -415,7 +553,7 @@ bool Manager::ReadPortals(std::istream& in) {
     table_.Initialize(width, height);
     if (!count) return true;
 
-    table_.portals.reserve(count);
+    table_.Reserve(count);
     std::uint32_t record_version;
     wire::Read(in, record_version);
     for (std::uint32_t i = 0; i < count; ++i) {
@@ -438,12 +576,12 @@ bool Manager::Write(std::ostream& out) const {
 // Linux XP2 RVA 0x2bd0260
 bool Manager::WritePortals(std::ostream& out) const {
     wire::Write(out, 1u);
-    wire::Write(out, table_.width);
-    wire::Write(out, table_.height);
-    wire::Write(out, std::uint32_t(table_.portals.size()));
-    if (!table_.portals.empty()) {
+    wire::Write(out, table_.GetWidth());
+    wire::Write(out, table_.GetHeight());
+    wire::Write(out, table_.GetInstanceCount());
+    if (table_.GetInstanceCount()) {
         wire::Write(out, 2u);
-        for (const auto& portal : table_.portals) portal.Write(out);
+        for (const auto& portal : table_) portal.Write(out);
     }
     return true;
 }
@@ -459,160 +597,15 @@ void Manager::BindExits(movement::PathQueries& queries) const {
     };
 }
 
+void Manager::BindMovement(skip_turn::MoveServices& services) const {
+    auto& queries = services.finder->path.queries;
+    BindExits(queries);
+    queries.edge = services.edge = [this, edge = services.edge](PlotCoord from, PlotCoord to) {
+        auto step = edge(from, to);
+        const auto* portal = GetPortalAtPlot(from);
+        step.portal_has_exit = portal && portal->HasExitAt(to);
+        return step;
+    };
+}
+
 } // namespace c6::routes
-
-#if 0 // XP2 scaffold
-// GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
-// XP2 pending 0x2bd03d0
-uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetWidth() const {
-    throw "TODO: reconstruct 0x2bd03d0";
-}
-// XP2 pending 0x2bd03e0
-uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetHeight() const {
-    throw "TODO: reconstruct 0x2bd03e0";
-}
-// XP2 pending 0x2bd03f0
-uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetInstanceCount() const {
-    throw "TODO: reconstruct 0x2bd03f0";
-}
-// XP2 pending 0x2ccc790
-uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetInstanceCount() const {
-    throw "TODO: reconstruct 0x2ccc790";
-}
-// XP2 pending 0x2bd0340
-void GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::Reserve(uint) {
-    throw "TODO: reconstruct 0x2bd0340";
-}
-// XP2 pending 0x2bd08b0
-GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::begin() {
-    throw "TODO: reconstruct 0x2bd08b0";
-}
-// XP2 pending 0x2bd08c0
-GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::end() {
-    throw "TODO: reconstruct 0x2bd08c0";
-}
-// XP2 pending 0x2bd0400
-GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::const_iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::begin() const {
-    throw "TODO: reconstruct 0x2bd0400";
-}
-// XP2 pending 0x2bd0410
-GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::const_iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::end() const {
-    throw "TODO: reconstruct 0x2bd0410";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
-// XP2 pending 0x2bd0a30
-GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::~SparseAttributeTable() {
-    throw "TODO: reconstruct 0x2bd0a30";
-}
-// XP2 pending 0x2bcffd0
-GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::SparseAttributeTable() {
-    throw "TODO: reconstruct 0x2bcffd0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Connections
-// XP2 pending 0x2bd0d10
-c6::routes::Connections::Connections(c6::routes::Connections::Bits kSource) {
-    throw "TODO: reconstruct 0x2bd0d10";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Manager
-// XP2 pending 0x2bd1180
-c6::routes::Manager::~Manager() {
-    throw "TODO: reconstruct 0x2bd1180";
-}
-// XP2 pending 0x2bd11b0
-c6::routes::Manager::~Manager() {
-    throw "TODO: reconstruct 0x2bd11b0";
-}
-// XP2 pending 0x2bcfde0
-const GameCore::Map::Route::Manager & c6::routes::Manager::Get() {
-    throw "TODO: reconstruct 0x2bcfde0";
-}
-// XP2 pending 0x2bcfe00
-const GameCore::Map::Route::Manager & c6::routes::Manager::Get(const GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2bcfe00";
-}
-// XP2 pending 0x2bcfe20
-const GameCore::Map::Route::Manager & c6::routes::Manager::Get(const GameCore::Map::IInstance & kParent) {
-    throw "TODO: reconstruct 0x2bcfe20";
-}
-// XP2 pending 0x2bcfe40
-GameCore::Map::Route::Manager & c6::routes::Manager::Edit() {
-    throw "TODO: reconstruct 0x2bcfe40";
-}
-// XP2 pending 0x2bcfe60
-GameCore::Map::Route::Manager & c6::routes::Manager::Edit(GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2bcfe60";
-}
-// XP2 pending 0x2bcfe80
-GameCore::Map::Route::Manager & c6::routes::Manager::Edit(GameCore::Map::IInstance & kParent) {
-    throw "TODO: reconstruct 0x2bcfe80";
-}
-// XP2 pending 0x2bcfea0
-void c6::routes::Manager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x2bcfea0";
-}
-// XP2 pending 0x2bcff10
-GameCore::Map::Route::Manager * c6::routes::Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2bcff10";
-}
-// XP2 pending 0x2bd0070
-Data::TypedVariantManager * c6::routes::Manager::GetPropertyValueManager() {
-    throw "TODO: reconstruct 0x2bd0070";
-}
-// XP2 pending 0x2ccc7e0
-uint c6::routes::Manager::GetPortalCount() const {
-    throw "TODO: reconstruct 0x2ccc7e0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Portal::AreaInstance
-// XP2 pending 0x2bd0ff0
-GameCore::Map::Route::Portal::AreaInstance & c6::routes::AreaPortal::operator=(GameCore::Map::Route::Portal::AreaInstance &&) {
-    throw "TODO: reconstruct 0x2bd0ff0";
-}
-// XP2 pending 0x2bd1020
-c6::routes::AreaPortal::~AreaPortal() {
-    throw "TODO: reconstruct 0x2bd1020";
-}
-// XP2 pending 0x2bd1160
-c6::routes::AreaPortal::~AreaPortal() {
-    throw "TODO: reconstruct 0x2bd1160";
-}
-// XP2 pending 0x2bd2b40
-c6::routes::AreaPortal::AreaPortal(GameCore::Map::Route::Portal::AreaInstance &&) {
-    throw "TODO: reconstruct 0x2bd2b40";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Route::Portal::Instance
-// XP2 pending 0x2bd14f0
-GameCore::Map::Route::Portal::Instance & c6::routes::Portal::operator=(const GameCore::Map::Route::Portal::Instance &) {
-    throw "TODO: reconstruct 0x2bd14f0";
-}
-// XP2 pending 0x2bd2ba0
-c6::routes::Portal::Portal(const GameCore::Map::Route::Portal::Instance &) {
-    throw "TODO: reconstruct 0x2bd2ba0";
-}
-// XP2 pending 0x2bd1110
-c6::routes::Portal::~Portal() {
-    throw "TODO: reconstruct 0x2bd1110";
-}
-// XP2 pending 0x2bd1140
-c6::routes::Portal::~Portal() {
-    throw "TODO: reconstruct 0x2bd1140";
-}
-// XP2 pending 0x2ccab90
-int c6::routes::Portal::GetExitPlotIndex(uint uiExitIndex) const {
-    throw "TODO: reconstruct 0x2ccab90";
-}
-#endif // XP2 scaffold

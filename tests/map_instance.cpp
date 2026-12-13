@@ -1,6 +1,7 @@
 #include "c6/fractal.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/map_instance.hpp"
+#include "c6/routes.hpp"
 #include "c6/map_script.hpp"
 #include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
@@ -643,6 +644,88 @@ struct Listener : components::Component {
     void Initialize() override { log.push_back(id); }
     void Uninitialize() override { log.push_back(-id); }
 };
+
+void route_component() {
+    using Routes = routes::Manager;
+    Fixture f(8, 4);
+    components::Context context;
+    components::Game components(context, {});
+    components.map = components.CreateMap();
+    auto& registry = *components.map;
+    check(!Routes::Get(f.game) && !Routes::Edit(f.game), "standalone game has no registry");
+    f.game.components = &components;
+    registry.RegisterComponent("Other", [](auto&) { return std::make_unique<components::Component>(); });
+    components.resolve_map = [&](std::string_view name) -> components::MapFactory {
+        check(name == "Route", "map requested route factory");
+        return [&](components::Map& owner) {
+            check(&owner == &registry, "route factory parent");
+            return Routes::CreateComponent(&f.world);
+        };
+    };
+    registry.RegisterComponents();
+    check(registry.route_index == 1 && !Routes::Get(registry) && !Routes::Edit(&registry),
+          "registration precedes creation and uses assigned slot");
+    Routes::RegisterComponent(registry, "Route", components.resolve_map("Route"));
+    check(registry.route_index == 1 && registry.entries.size() == 2, "replace the same route slot");
+    registry.CreateComponents();
+    auto* routes = Routes::Edit(f.game);
+    check(routes && Routes::Edit(registry) == routes && Routes::Edit(&registry) == routes &&
+          Routes::Get(f.game) == routes && Routes::Get(registry) == routes &&
+          Routes::Get(&registry) == routes && !routes->GetPortalCount(), "same live route manager");
+    auto* keys = Routes::GetPropertyValueManager(f.game);
+    check(keys == &f.world.GetPropertyValueManager() && keys->empty(), "shared map properties");
+    f.world.InitializeComponents();
+    check(*keys == VariantKeys{{init::MakeHash("Route"), std::nullopt}}, "route property at init");
+
+    auto* mountain = f.world.EditAreas().Add();
+    mountain->SetMountains(true);
+    f.build.tiles.at(9).area = mountain->GetID();
+    f.build.tiles.at(13).area = mountain->GetID();
+    const PlotCoord a{1, 2}, b{5, 2};
+    routes->AddPortalAtPlot(a, {1, 1});
+    routes->AddPortalAtPlot(b, {5, 1});
+    check(Routes::Get(f.game)->GetSharedArea(a, b) == mountain, "live area identity");
+
+    movement::Movement paths{{false, true}};
+    paths.Initialize(f.map);
+    movement::Player player{};
+    skip_turn::MoveServices services{player, f};
+    services.finder = paths.finders.front().get();
+    services.edge = [](PlotCoord from, PlotCoord to) {
+        movement::Step step{};
+        step.grid = {8, 4, false, false};
+        step.parameters.portal_cost = 2;
+        step.from.location = from;
+        step.to.location = to;
+        return step;
+    };
+    routes->BindMovement(services);
+    auto& search = services.finder->path;
+    search.includes_naval = false;
+    PlotCoord exit{};
+    const movement::PathNode node{1, 2};
+    check(search.PathNodeExtraChildrenCount(node) == 1 &&
+          search.PathNodeGetExtraChildren(node, 0, exit) && exit == b,
+          "finder sees the live exit");
+    movement::Values cost;
+    search.queries.edge(a, b).CrossingPortal(cost);
+    check(cost.regular_q8 == 512 && services.edge(a, b).portal_has_exit &&
+          !services.edge(a, {0, 0}).portal_has_exit, "preview and execution use directed exits");
+    auto* second = f.world.EditAreas().Add();
+    second->SetMountains(true);
+    f.build.tiles.at(14).area = second->GetID();
+    routes->AddPortalAtPlot(b, {6, 1});
+    routes->RemovePortalAtPlot(b, {5, 1});
+    check(!services.edge(a, b).portal_has_exit && services.edge(b, a).portal_has_exit &&
+          !search.PathNodeExtraChildrenCount(node) &&
+          search.PathNodeExtraChildrenCount({5, 2}) == 1, "retained one-way link");
+    routes->RemoveAllPortalsAtPlot(b);
+    check(!search.PathNodeExtraChildrenCount({5, 2}) && !services.edge(b, a).portal_has_exit &&
+          !search.PathNodeExtraChildrenCount(node) && !services.edge(a, b).portal_has_exit &&
+          !search.queries.edge(a, b).portal_has_exit && !f.gameplay.calls && !f.map_rng.calls,
+          "removing an entrance invalidates both live queries without RNG");
+    f.world.UninitializeComponents();
+}
 
 void initialization_order() {
     Fixture f;
@@ -1397,6 +1480,7 @@ int main(int argc, char** argv) try {
     storage();
     observer();
     propagation();
+    route_component();
     initialization_order();
     map_signal();
     generation();

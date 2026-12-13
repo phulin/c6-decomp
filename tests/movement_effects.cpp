@@ -2,6 +2,7 @@
 
 #include "c6/plot_yield.hpp"
 #include "c6/routes.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/visibility.hpp"
@@ -241,7 +242,7 @@ void portals() {
     const auto* opposite = f.map.GetAdjacentPlot(center, 5);
     tiles.plots.at(coast->index).terrain = 15;
     tiles.plots.at(peak->index).terrain = 8;
-    const routes::Area area{true};
+    const routes::Area area{.mountains = true};
     routes::Manager routes{f.map, {[&](const auto&) { return &area; }}};
     routes.Initialize(f.map, [](auto) {});
     mv::AddMountainPortal portal{tiles, routes};

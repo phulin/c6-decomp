@@ -4,6 +4,7 @@
 #include "c6/fallout.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/world_turn.hpp"
+#include "c6/routes.hpp"
 #include "c6/religion.hpp"
 #include "c6/culture_components.hpp"
 #include "c6/monopolies.hpp"
@@ -341,7 +342,7 @@ MapFactory ResolveMap(Game& game, const char* name) {
 
 // Linux XP2 RVA 0x2a488e0
 void Map::RegisterComponents() {
-    RegisterComponent("Route", ResolveMap(parent, "Route"));
+    routes::Manager::RegisterComponent(*this, "Route", ResolveMap(parent, "Route"));
     parent.EditParent().RegisterComponents(0x9946ba81);
 }
 
