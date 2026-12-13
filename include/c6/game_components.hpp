@@ -398,6 +398,7 @@ struct Game : GameComponents {
     std::vector<Entry> factories;
     Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
     Hash unit_manager_index = UINT32_MAX, unit_manager_hash = 0;
+    Hash archaeology_index = UINT32_MAX, archaeology_hash = 0;
     Hash great_people_index = UINT32_MAX, great_people_hash = 0;
     Hash climate_index = UINT32_MAX, climate_hash = 0;
     Hash events_index = UINT32_MAX, events_hash = 0;

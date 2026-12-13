@@ -1,4 +1,7 @@
 #include "c6/great_people.hpp"
+#include "c6/definition/definition_era.hpp"
+#include "c6/definition/definition_great_person_class.hpp"
+#include "c6/definition/definition_great_person_individual.hpp"
 #include "c6/score.hpp"
 
 #include <iostream>
@@ -18,6 +21,36 @@ void check(bool condition, const char* message) {
 Player player(Int id) {
     return {.id = id, .alive = true, .can_earn_great_people = true,
             .has_spawn_location = [](Int) { return true; }};
+}
+
+void catalog() {
+    namespace d = GameCore::Definition;
+    GreatPeople game;
+    check(game.archive_id == 0x7ffff && !game.timeline_initialized && game.past.timeline.empty() &&
+          game.present.empty() && game.rejections.empty() && game.guarantees.empty() &&
+          !game.listeners.points && !game.listeners.game_era && !game.listeners.player_era,
+          "constructor sets game archive ID before initialization and leaves listeners detached");
+    Individuals rows;
+    check(!rows.size() && !rows.GetCount(), "empty individual catalog");
+    d::GreatPersonClass type;
+    type.m_CollectionIndex = 1;
+    d::Era era;
+    era.m_CollectionIndex = 2;
+    auto person = std::make_unique<d::GreatPersonIndividual>();
+    person->m_GreatPersonClassReference = &type;
+    person->m_EraReference = &era;
+    person->m_ActionCharges = 3;
+    person->m_GreatPersonIndividualTypeHash = 0x20003;
+    rows.m_Definitions.push_back(nullptr);
+    rows.m_Definitions.push_back(std::move(person));
+    check(rows.size() == 2 && rows.GetCount() == 2, "individual count includes empty slots");
+    game.LoadIndividuals(rows, [](Int i) { return i == 1; });
+    game.classes.resize(2);
+    std::vector<Int> candidates;
+    game.FindNewPeopleCandidates(1, 2, false, none, candidates);
+    check(candidates == std::vector<Int>{1} && game.individuals[0].person_class == none &&
+          game.GetIndividualTypeIndex(0x20003) == 1 && game.individuals[1].action_charges == 3 &&
+          game.individuals[1].birth_modifiers, "definition order feeds candidates, actions and hash lookup");
 }
 
 void balances() {
@@ -399,6 +432,7 @@ void claims() {
 
 int main() {
     try {
+        catalog();
         balances();
         generation();
         yields();
@@ -464,25 +498,10 @@ void test_0x228cc80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x228cc80";
 }
-// XP2 test 0x205b740
-void test_0x205b740() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x205b740";
-}
-// XP2 test 0x205b730
-void test_0x205b730() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x205b730";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Game::GreatPeople
-// XP2 test 0x29ce530
-void test_0x29ce530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29ce530";
-}
 // XP2 test 0x29ce810
 void test_0x29ce810() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -6,6 +6,7 @@
 #include "c6/builder_operations.hpp"
 #include "c6/cleanup_orders.hpp"
 #include "c6/coastal_raid.hpp"
+#include "c6/culture_components.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/deploy_operations.hpp"
 #include "c6/found_religion.hpp"
@@ -275,7 +276,12 @@ void RegistrationPass::run() const {
     bind<apostle_operations::EvangelizeBelief>(worlds.apostles);
     bind<apostle_operations::LaunchInquisition>(worlds.apostles);
     bind<apostle_operations::ConvertBarbarians>(worlds.apostles);
-    if (worlds.archaeology) archaeology::Register(registry, *worlds.archaeology);
+    auto* sites = worlds.archaeology;
+    if (worlds.harvest) {
+        if (auto* game = worlds.harvest->build.game.grants.game.components)
+            sites = components::GameArchaeologyComponent::Edit(*game);
+    }
+    if (sites) archaeology::Register(registry, *sites);
     else external(archaeology::ExtractArtifact::GetOperationHash());
     bind<movement_operations::WaitFor>(worlds.movement);
     bind<builder::BuildImprovement>(worlds.build);

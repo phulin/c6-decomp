@@ -2,6 +2,10 @@
 
 The Linux XP2 player activation at `0x2ba0b60` calls `GreatPeoplePoints::DoTurn` at `0x2ba0c11`, after religion. The [function records](functions/great_people.tsv) identify the callees and tests. The reconstruction uses the pinned Linux XP2 executable from the [handoff](../HANDOFF.md), the local inventory and the saved field types in `c6-re/docs/linux-player-great-people-points.md`. The stock purchase divisor and per-person yield cap come from the Base global parameters. Expansion 2 supplies the faith rate.
 
+The game timeline constructor at `0x29ce530` sets archive ID `0x7ffff` for player −1, object 0 and component type 7. The four lists and three listener handles start empty. Reset populates the class slots. Archive synchronization remains external.
+
+`GreatPeople::LoadIndividuals` reads a supplied XP2 individual collection in index order. It resolves class, era, action charges and hash into the rows used by recruitment. Supply the birth modifier query when those rules are enabled. The class and era collections must use the same indices as the references. Synthetic tests exercise the loader and candidate selection.
+
 ## Player activation
 
 Bind a `GreatPeoplePoints` to the game and one player after loading the class and yield definitions. The player borrows city views in manager order. District plot indexes use the city's plot numbering. Building placement and pillage state come from `CityBuildings`. The caller supplies resolved happiness, level permission, government bonus, traits and class-to-pseudo-yield mapping.

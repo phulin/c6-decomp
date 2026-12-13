@@ -1,4 +1,8 @@
 #include "c6/archaeology.hpp"
+#include "c6/culture_components.hpp"
+#include "c6/definition/definition_converter.hpp"
+#include "c6/definition/definition_era.hpp"
+#include "c6/definition/definition_great_work.hpp"
 #include "c6/player_events.hpp"
 #include "tourism_sort.hpp"
 #include "c6/culture_operations.hpp"
@@ -9,6 +13,42 @@
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
+
+namespace GameCore::Definition {
+// Linux XP2 RVA 0x203b930
+template const GreatWork* DefinitionCollectionWithTypeIndex<GreatWork>::At(std::uint32_t) const;
+// Linux XP2 RVA 0x22d8850
+template std::uint32_t DefinitionCollectionWithTypeIndex<GreatWork>::size() const;
+// Linux XP2 RVA 0x295c690
+template std::uint32_t DefinitionCollectionWithTypeIndex<GreatWork>::GetCount() const;
+} // namespace GameCore::Definition
+
+namespace c6::components {
+
+// Linux XP2 RVA 0x295ecb0
+const archaeology::World* GameArchaeologyComponent::Get(const Game& game) {
+    const auto* slot = dynamic_cast<const GameArchaeologyComponent*>(game.GetComponentByIndex(game.archaeology_index));
+    return slot ? &slot->world : nullptr;
+}
+
+// Linux XP2 RVA 0x295ecd0
+archaeology::World* GameArchaeologyComponent::Edit(Game& game) {
+    auto* slot = dynamic_cast<GameArchaeologyComponent*>(game.EditComponentByIndex(game.archaeology_index));
+    return slot ? &slot->world : nullptr;
+}
+
+// Linux XP2 RVA 0x295ecf0
+void GameArchaeologyComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
+    game.archaeology_index = game.RegisterComponent(name, std::move(factory));
+    game.archaeology_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x295ed70
+std::unique_ptr<GameArchaeologyComponent> GameArchaeologyComponent::CreateComponent(archaeology::World& world) {
+    return std::make_unique<GameArchaeologyComponent>(world);
+}
+
+} // namespace c6::components
 
 // Linux XP2 RVA 0x203b760
 const c6::player_operations::Archaeology& c6::initialization::StartingUnit::GetArchaeology() const {
@@ -161,6 +201,12 @@ const Plot& location(World& world, const StartingUnit& unit) {
     return *plot;
 }
 
+std::span<const Moment> site_history(const World& world) {
+    const auto* game = world.harvest.build.game.grants.game.components;
+    const auto* manager = game ? history::Manager::Get(*game) : world.live_history;
+    return manager ? std::span(manager->GetMomentList()) : world.history;
+}
+
 Id artifact_type(Hash moment) {
     switch (moment) {
     case 0x9c51164c: return 1;
@@ -195,12 +241,24 @@ bool AdjustUnitExtractSeaArtifacts::Remove(Unit& unit) const {
 // Linux XP2 RVA 0x2961340
 Site::Site(Id index, Id value, Id source) : plot(index), priority(value), moment(source) {}
 
+// Linux XP2 RVA 0x295ebd0
+Record::Record() : Record(0, PlotCoord::Default(), -1, -1, -1, -1) {}
+
+// Linux XP2 RVA 0x2961040
+Record::Record(const Record&) = default;
+
+// Linux XP2 RVA 0x2962670
+Record::Record(Record&&) noexcept = default;
+
 // Linux XP2 RVA 0x295ebf0
 Record::Record(Id type, PlotCoord plot, Id player1, Id era1, Id player2, Id era2)
     : type(type), location(plot), first_player(player1), first_era(era1),
       second_player(player2), second_era(era2) {}
 
-// Parent game is bound through the harvest world at construction.
+// Linux XP2 RVA 0x295ede0
+World::World(harvest::World& harvest, relics::Culture& culture, Id artifact_object)
+    : harvest(harvest), culture(culture), artifact_object(artifact_object) {}
+
 // Linux XP2 RVA 0x295ef90
 void World::Initialize() { Reset(); }
 
@@ -286,8 +344,8 @@ bool World::ClearWithinOneHex(Id plot) const { return !HavePlot(plot) && !HaveAd
 
 // Linux XP2 RVA 0x295fed0
 void World::TrackPlayerUsage(std::span<const Site> sites, Id count) {
-    const auto history = live_history ? std::span(live_history->GetMomentList()) : this->history;
-    usage.fill(0);
+    const auto history = site_history(*this);
+    usage.assign(64, 0);
     for (const auto& site : sites) {
         if (site.moment >= 0) {
             if (Hash(site.moment) >= history.size()) throw std::out_of_range("missing site moment");
@@ -333,7 +391,7 @@ Id World::GetRandomEra(Id era) const {
 
 // Linux XP2 RVA 0x295ffd0
 void World::RecordSite(const Site& site, Id land_resource, Id sea_resource) {
-    const auto history = live_history ? std::span(live_history->GetMomentList()) : this->history;
+    const auto history = site_history(*this);
     const auto& build = harvest.build;
     const auto* plot = build.yields.map.GetPlot(site.plot);
     Id type, first, second, era1, era2;
@@ -368,7 +426,7 @@ bool Site::HigherPriority(const Site& first, const Site& second) {
 
 // Linux XP2 RVA 0x295f060
 void World::GenerateAntiquitySites(bool sea, Id count) {
-    const auto history = live_history ? std::span(live_history->GetMomentList()) : this->history;
+    const auto history = site_history(*this);
     const Id land_resource = site_resource(*this, false);
     const Id sea_resource = site_resource(*this, true);
     auto& generated = sea ? sea_generated : land_generated;
@@ -441,6 +499,7 @@ const std::vector<relics::GreatWork>& World::GetGreatWorks() const { return cult
 
 // Linux XP2 RVA 0x265b210
 Id World::FindGreatWork(Hash value) const {
+    if (work_definitions) return work_definitions->FindIndex(value);
     const auto count = culture.rules.definitions.size();
     if (value < count) return Id(value);
     const auto it = work_indices.find(value);
@@ -470,19 +529,34 @@ Id World::AssignArtifactType(const Plot& plot) const {
     const Id era = chronology(record.first_era) < chronology(record.second_era)
                  ? record.first_era : record.second_era;
     const auto& defs = culture.rules.definitions;
+    const auto count = work_definitions ? work_definitions->GetCount() : Hash(defs.size());
     const Id object = culture.objects ? culture.objects->artifact : artifact_object;
+    using GameCore::Definition::Utility;
+    Utility::ObjectIds ids{.artifact = object};
+    if (culture.objects) {
+        const auto& o = *culture.objects;
+        ids = {o.music, o.writing, o.artifact, o.portrait, o.landscape,
+               o.hero, o.product, o.religious, o.sculpture, o.relic};
+    }
     const auto matches = [&](Id type) {
+        if (work_definitions) {
+            const auto* row = work_definitions->At(type);
+            if (!row || Utility::NameToGreatWorkObjectType(row->GetGreatWorkObjectTypeHash(), ids) != object)
+                return false;
+            const auto* reference = row->GetEraReference();
+            return reference && Id(reference->GetCollectionIndex()) == era;
+        }
         return Hash(type) < defs.size() && defs[type].object == object &&
                defs[type].era != -1 && defs[type].era == era;
     };
-    std::vector<Id> counts(defs.size());
+    std::vector<Id> counts(count);
     for (const auto& work : GetGreatWorks())
         if (matches(work.type)) ++counts[work.type];
     Id minimum = INT32_MAX;
-    for (Id type = 0; Hash(type) < defs.size(); ++type)
+    for (Id type = 0; Hash(type) < count; ++type)
         if (matches(type)) minimum = std::min(minimum, counts[type]);
     std::vector<Id> choices;
-    for (Id type = 0; Hash(type) < defs.size(); ++type)
+    for (Id type = 0; Hash(type) < count; ++type)
         if (matches(type) && counts[type] == minimum) choices.push_back(type);
     return choices.empty() ? -1 : ChooseAtRandom(choices, game.gameplay);
 }
@@ -599,16 +673,19 @@ bool ExtractArtifact::CanStart(const ops::Manager& manager, const ops::Operation
 
 // Linux XP2 RVA 0x2d9d990
 void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+    const auto* registry = world.harvest.build.game.grants.game.components;
+    const auto* sites = registry ? components::GameArchaeologyComponent::Get(*registry) : &world;
+    if (sites != &world) throw std::logic_error("extraction requires the registered archaeology world");
     auto& unit = actor(world, manager);
     culture_operations::ReportStart(manager, unit, world.harvest.build.game.grants.game,
                                     &world.harvest.visibility, hash, 0x438e7ea2);
     const auto& plot = location(world, unit);
     world.harvest.SetResourceType(plot, -1, 0);
     auto& state = unit.archaeology;
-    state.SetArtifactIndex(world.GetObjectAtPlot(plot.index));
+    state.SetArtifactIndex(sites->GetObjectAtPlot(plot.index));
     state.SetChoosingArtifact(true);
     if (world.notify) world.notify(unit.owner, choose_artifact);
-    const Id type = world.AssignArtifactType(plot);
+    const Id type = sites->AssignArtifactType(plot);
     world.AddArtifactToArchaeologist(unit, true, type);
     auto& build = world.harvest.build;
     auto& grants = build.game.grants;
@@ -666,38 +743,14 @@ c6::archaeology::World::iterator c6::archaeology::World::end() {
 c6::archaeology::World::const_iterator c6::archaeology::World::end() const {
     throw "TODO: reconstruct 0x264ccf0";
 }
-// XP2 pending 0x203b930
-const GameCore::Definition::GreatWork * c6::archaeology::World::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x203b930";
-}
 // XP2 pending 0x22960b0
 const GameCore::Definition::GreatWork * c6::archaeology::World::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x22960b0";
-}
-// XP2 pending 0x22d8850
-uint32_t c6::archaeology::World::size() const {
-    throw "TODO: reconstruct 0x22d8850";
-}
-// XP2 pending 0x295c690
-uint32_t c6::archaeology::World::GetCount() const {
-    throw "TODO: reconstruct 0x295c690";
 }
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Game::ArchaeologicalRecord
-// XP2 pending 0x2961040
-c6::archaeology::Record::Record(const GameCore::Game::ArchaeologicalRecord &) {
-    throw "TODO: reconstruct 0x2961040";
-}
-// XP2 pending 0x2962670
-c6::archaeology::Record::Record(GameCore::Game::ArchaeologicalRecord &&) {
-    throw "TODO: reconstruct 0x2962670";
-}
-// XP2 pending 0x295ebd0
-c6::archaeology::Record::Record() {
-    throw "TODO: reconstruct 0x295ebd0";
-}
 // XP2 pending 0x295ec30
 AutoVariableString c6::archaeology::Record::toString() const {
     throw "TODO: reconstruct 0x295ec30";
@@ -713,26 +766,6 @@ c6::archaeology::World::~World() {
 // XP2 pending 0x2961520
 c6::archaeology::World::~World() {
     throw "TODO: reconstruct 0x2961520";
-}
-// XP2 pending 0x295ecb0
-const GameCore::Game::Archaeology & c6::archaeology::World::Get() {
-    throw "TODO: reconstruct 0x295ecb0";
-}
-// XP2 pending 0x295ecd0
-GameCore::Game::Archaeology & c6::archaeology::World::Edit() {
-    throw "TODO: reconstruct 0x295ecd0";
-}
-// XP2 pending 0x295ecf0
-void c6::archaeology::World::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x295ecf0";
-}
-// XP2 pending 0x295ed70
-GameCore::Game::Archaeology * c6::archaeology::World::CreateComponent() {
-    throw "TODO: reconstruct 0x295ed70";
-}
-// XP2 pending 0x295ede0
-c6::archaeology::World::World() {
-    throw "TODO: reconstruct 0x295ede0";
 }
 #endif // XP2 scaffold
 

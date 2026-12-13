@@ -1,5 +1,8 @@
 #include "c6/great_people.hpp"
 
+#include "c6/definition/definition_era.hpp"
+#include "c6/definition/definition_great_person_class.hpp"
+#include "c6/definition/definition_great_person_individual.hpp"
 #include "c6/game_instance.hpp"
 #include "c6/great_activation.hpp"
 #include "c6/player_events.hpp"
@@ -12,12 +15,41 @@
 #include <stdexcept>
 #include <utility>
 
+namespace GameCore::Definition {
+// Linux XP2 RVA 0x205b740
+template std::uint32_t DefinitionCollectionWithTypeIndex<GreatPersonIndividual>::size() const;
+// Linux XP2 RVA 0x205b730
+template std::uint32_t DefinitionCollectionWithTypeIndex<GreatPersonIndividual>::GetCount() const;
+} // namespace GameCore::Definition
+
 // Linux XP2 RVA 0x29ce2b0
 bool c6::plot_yield::TimelineEntry::IsValid() const {
     return individual != -1 && person_class != -1 && era != -1;
 }
 
 namespace c6::great_people {
+
+// Linux XP2 RVA 0x29ce530
+Timeline::Timeline() : archive_id(NotificationTarget{-1, 7, 0}.GetBits()) {}
+
+void GreatPeople::LoadIndividuals(const Individuals& definitions, std::function<bool(Int)> has_birth_modifiers) {
+    individuals.clear();
+    const auto count = definitions.GetCount();
+    individuals.reserve(count);
+    for (std::uint32_t i = 0; i < count; ++i) {
+        const auto* row = definitions.At(i);
+        const auto* type = row ? row->GetGreatPersonClassReference() : nullptr;
+        const auto* era = row ? row->GetEraReference() : nullptr;
+        Individual person{type ? Int(type->GetCollectionIndex()) : none, era ? Int(era->GetCollectionIndex()) : none};
+        if (row) {
+            person.action_charges = row->GetActionCharges();
+            person.hash = row->GetTypeHash();
+            person.birth_modifiers = has_birth_modifiers && has_birth_modifiers(Int(i));
+        }
+        individuals.push_back(person);
+    }
+}
+
 namespace {
 
 using Wide = std::int64_t;
@@ -1077,22 +1109,10 @@ c6::great_people::GreatPeople::const_iterator c6::great_people::GreatPeople::end
 const GameCore::Definition::GreatPersonIndividual * c6::great_people::GreatPeople::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x228cc80";
 }
-// XP2 pending 0x205b740
-uint32_t c6::great_people::GreatPeople::size() const {
-    throw "TODO: reconstruct 0x205b740";
-}
-// XP2 pending 0x205b730
-uint32_t c6::great_people::GreatPeople::GetCount() const {
-    throw "TODO: reconstruct 0x205b730";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Game::GreatPeople
-// XP2 pending 0x29ce530
-c6::great_people::GreatPeople::GreatPeople() {
-    throw "TODO: reconstruct 0x29ce530";
-}
 // XP2 pending 0x29ce810
 c6::great_people::GreatPeople::~GreatPeople() {
     throw "TODO: reconstruct 0x29ce810";

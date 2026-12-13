@@ -449,6 +449,8 @@ void XP2Game::RegisterComponents() {
             BarbarianManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "UnitManager")
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GameArchaeology")
+            GameArchaeologyComponent::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GreatPeople")
             GreatPeopleComponent::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "CityOperations")

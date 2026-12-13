@@ -10,6 +10,10 @@ namespace c6::components {
 // Local factory bindings for managers also borrowed by the turn and unit systems.
 struct GameArchaeologyComponent final : Component {
     archaeology::World& world;
+    static const archaeology::World* Get(const Game&);
+    static archaeology::World* Edit(Game&);
+    static void RegisterComponent(Game&, const char*, Factory);
+    static std::unique_ptr<GameArchaeologyComponent> CreateComponent(archaeology::World&);
     explicit GameArchaeologyComponent(archaeology::World& world) : world(world) {}
     void Initialize() override { world.Initialize(); }
     void Uninitialize() override { world.Uninitialize(); }

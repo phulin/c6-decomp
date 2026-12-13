@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/definition/collections.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/random.hpp"
 
@@ -234,7 +235,22 @@ struct Listeners {
     void Clear();
 };
 
-struct GreatPeople {
+using Individuals = GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>;
+
+// Keep the native game component state separate from the supplied rules and bindings.
+struct Timeline {
+    Timeline();
+    bool timeline_initialized = false;
+    plot_yield::GreatPeople past{}; // Shared with score and plot yields.
+    std::vector<Entry> present{}; // One entry per class after Reset.
+    std::vector<Rejection> rejections{};
+    std::vector<GuaranteeEntry> guarantees{};
+    Listeners listeners{};
+    std::uint64_t archive_id;
+};
+
+struct GreatPeople : Timeline {
+    void LoadIndividuals(const Individuals&, std::function<bool(Int)> has_birth_modifiers = {});
     // Class, individual and era definitions in collection order.
     std::vector<PersonClass> classes{};
     std::vector<Individual> individuals{};
@@ -252,11 +268,6 @@ struct GreatPeople {
     std::size_t yield_count = 6;
     Random* gameplay = nullptr;
 
-    // Past entries are shared with score and plot yields. Current slots
-    // stay indexed by class, including empty slots.
-    plot_yield::GreatPeople past{};
-    std::vector<Entry> present{};
-    std::vector<Rejection> rejections{};
     std::vector<GreatPeoplePoints*> alive{}; // Player manager order
     std::function<void(Int player, Int type, Q8 total, Q8 delta)> points_changed{};
     std::function<void(Int player)> report_points{}; // 0x884c48ce
@@ -264,13 +275,10 @@ struct GreatPeople {
     std::function<void()> report_timeline{}; // 0x49ebbfc5
     // With no live roster the legacy spawn and recruitment callbacks remain available.
     GreatGrants* grants = nullptr;
-    std::vector<GuaranteeEntry> guarantees{};
     bool has_game_effects = true;
     std::function<bool(Entry&, Int player)> grant_person{};
 
-    bool timeline_initialized = false;
     initialization::Initializer* parent = nullptr;
-    Listeners listeners{};
     std::function<void()> initialize_logging{};
     void Initialize(initialization::Initializer*, bool has_game_eras);
     void Reset();
@@ -373,17 +381,11 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x205b740  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x205b730  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Game::GreatPeople
 public:
-    // XP2 declaration 0x29ce530  stock constructor
-    GreatPeople();
     // XP2 declaration 0x29ce810
     // XP2 declaration 0x29ce8a0
     virtual ~GreatPeople();  // virtual slot 0

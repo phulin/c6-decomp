@@ -1,4 +1,6 @@
 rva	implementation	test	status	limits
+0x205b730	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::GetCount	tests/great_people.cpp catalog	implemented	Delegates to the indexed collection size.
+0x205b740	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::size	tests/great_people.cpp catalog	implemented	Includes null definition slots.
 0x20a10a0	c6::great_people::GreatPeoplePoints::GetPointsEarnedThisTurn	tests/great_people.cpp generation	implemented	-
 0x24220a0	c6::great_people::GreatPeoplePoints::ChangeYieldModifierPerEarnedGreatPerson	tests/great_people.cpp yields	implemented	-
 0x2428560	c6::great_people::CityView::ChangeGreatPersonPointBonusPercent	tests/great_people.cpp generation	implemented	-
@@ -11,6 +13,7 @@ rva	implementation	test	status	limits
 0x291f320	c6::great_people::District::ChangeGreatPersonPointChange	tests/great_people.cpp generation	implemented	-
 0x291f370	c6::great_people::District::GetGreatPersonPointChange	tests/great_people.cpp generation	implemented	-
 0x29ce2b0	c6::plot_yield::TimelineEntry::IsValid	tests/great_people.cpp eligibility	implemented	-
+0x29ce530	c6::great_people::Timeline::Timeline	tests/great_people.cpp catalog	implemented	Game timeline, handles and packed archive ID. Archive synchronization is external.
 0x29ce8c0	c6::great_people::GreatPeople::Initialize	tests/great_grants.cpp game_lifecycle, tests/archaeology.cpp components_setup	implemented	Logging supplied. Resolved class definitions and signals.
 0x29ce8e0	c6::great_people::GreatPeople::SubscribeToSignals	tests/great_grants.cpp game_lifecycle	implemented	Registered GameEras presence selects the era callback.
 0x29ceb30	c6::great_people::GreatPeople::Uninitialize	tests/great_grants.cpp game_lifecycle	implemented	-

@@ -1,6 +1,13 @@
 #include "c6/archaeology.hpp"
+#include "c6/capabilities.hpp"
 #include "c6/culture_components.hpp"
+#include "c6/eras.hpp"
+#include "c6/relation_requirements.hpp"
+#include "c6/relations.hpp"
+#include "c6/teleport_operations.hpp"
 #include "c6/culture_operations.hpp"
+#include "c6/definition/definition_era.hpp"
+#include "c6/definition/definition_great_work.hpp"
 #include "c6/training.hpp"
 #include "c6/player_events.hpp"
 #include "c6/unit_pillage.hpp"
@@ -270,7 +277,9 @@ void home_destroyed() {
 void home_subscription() {
     Fixture f;
     components::Context context;
-    components::Game game{context, {}};
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
     game.AddComponent(unit_lifetime::Manager::CreateComponent(f.cities), "Units");
     game.unit_manager_index = 0;
     f.game.components = &game;
@@ -397,9 +406,12 @@ void components_setup() {
         c->object_index = [](Hash key) { return key == init::MakeHash("GREATWORKOBJECT_ARTIFACT") ? 4 : -1; };
         return c;
     });
-    game.RegisterComponent("GameArchaeology", [&] {
-        return std::make_unique<components::GameArchaeologyComponent>(f.w);
-    });
+    using Sites = components::GameArchaeologyComponent;
+    const auto sites = game.archaeology_index;
+    check(sites < game.factories.size() && game.factories[sites].name == "GameArchaeology" &&
+          game.archaeology_hash == init::MakeHash("GameArchaeology") &&
+          !Sites::Get(game) && !Sites::Edit(game), "archaeology slot before creation");
+    Sites::RegisterComponent(game, "GameArchaeology", [&] { return Sites::CreateComponent(f.w); });
     using People = components::GreatPeopleComponent;
     const auto slot = game.great_people_index;
     check(slot < game.factories.size() && game.factories[slot].name == "GreatPeople" &&
@@ -409,6 +421,8 @@ void components_setup() {
         return People::CreateComponent(f.game, people);
     });
     game.CreateComponents();
+    check(game.archaeology_index == sites && Sites::Get(game) == &f.w && Sites::Edit(game) == &f.w,
+          "replaced archaeology factory exposes the existing world");
     check(game.great_people_index == slot && People::Get(game) == &people && People::Edit(game) == &people &&
           !people.parent && people.present.empty(), "replaced factory binds the same manager before initialization");
     f.game.InitializeBaseComponents();
@@ -418,6 +432,24 @@ void components_setup() {
     f.w.WriteRecord(5, site, 3, 0, 4, 1);
     check(f.w.AssignArtifactType(f.p) == 4 && f.gameplay.calls == 1,
           "artifact selection uses the initialized object index");
+    Registry operations{f.rows};
+    operations.RegisterAvailable({.harvest = &f.harvest});
+    const auto* handler = dynamic_cast<const ExtractArtifact*>(operations.GetHandlerFromHash(operation));
+    check(handler && &handler->world == &f.w, "operation registration resolves archaeology from the game");
+    auto manager = f.manager();
+    ops::StartData data;
+    World unrelated(f.harvest, f.culture, 4);
+    bool rejected = false;
+    try {
+        ExtractArtifact(unrelated).Start(manager, {}, data);
+    } catch (const std::logic_error&) {
+        rejected = true;
+    }
+    check(rejected && !f.state().choosing && f.tile.resource == 1 && f.gameplay.calls == 1,
+          "mismatched archaeology owner rejected before removing the deposit");
+    handler->Start(manager, {}, data);
+    check(data.remove && f.state().artifact == 0 && f.state().work == 0 && f.culture.works.at(0).type == 4 &&
+          f.gameplay.calls == 2, "registered extraction reads initialized records and writes the shared culture");
     game.UninitializeComponents();
     check(f.w.records.empty() && f.game.GetSignals().game_era_changed.Empty(),
           "reverse shutdown clears sites and removes listeners");
@@ -425,6 +457,11 @@ void components_setup() {
 
 void lifecycle() {
     Fixture f;
+    World fresh(f.harvest, f.culture, artifact);
+    check(fresh.records.empty() && !fresh.land_generated && !fresh.sea_generated && fresh.candidates.empty() &&
+          fresh.usage.empty() && !f.gameplay.calls, "construction leaves usage unallocated");
+    fresh.TrackPlayerUsage({}, 0);
+    check(fresh.usage.size() == 64 && !fresh.GetPlayerCount(63), "tracking creates all player slots");
     auto& world = f.w;
     world.land_generated = world.sea_generated = true;
     world.DoTurn();
@@ -444,7 +481,16 @@ void lifecycle() {
 
 void records() {
     Fixture f;
+    Record empty;
+    check(!empty.type && empty.location == PlotCoord::Default() && empty.first_player == -1 &&
+          empty.first_era == -1 && empty.second_player == -1 && empty.second_era == -1, "record sentinels");
     Record sample{11, site, 19, 3, 23, 5};
+    Record copy(sample);
+    Record moved(std::move(copy));
+    for (const auto* record : {&copy, &moved})
+        check(record->type == 11 && record->location == site && record->first_player == 19 &&
+              record->first_era == 3 && record->second_player == 23 && record->second_era == 5,
+              "copy and move preserve all fields including the source");
     check(sample.type == 11 && sample.location == site && sample.first_player == 19 &&
           sample.first_era == 3 && sample.second_player == 23 && sample.second_era == 5, "record fields");
     f.w.WriteRecord(2, site, 1, 2, 3, 4);
@@ -461,10 +507,39 @@ void records() {
     check(f.w.AssignArtifactType(f.p) == -1 && f.gameplay.calls == 0, "override requires record");
 }
 
+void catalog() {
+    namespace d = GameCore::Definition;
+    Fixture f;
+    GreatWorks works;
+    check(!works.size() && !works.GetCount() && !works.At(0), "empty Great Work collection");
+    d::Era era;
+    era.m_CollectionIndex = 1;
+    works.m_Definitions.push_back(nullptr);
+    for (auto object : {0x1154169eu, 0xc90f3f41u, 0xc90f3f41u}) {
+        auto row = std::make_unique<d::GreatWork>();
+        row->m_CollectionIndex = works.size();
+        row->m_GreatWorkTypeHash = 0x10000 + works.size();
+        row->m_GreatWorkObjectTypeHash = object;
+        row->m_EraReference = &era;
+        works.m_DefinitionsByHash.push_back(row.get());
+        works.m_Definitions.push_back(std::move(row));
+    }
+    check(works.size() == 4 && works.GetCount() == 4 && !works.At(0) && !works.At(4) &&
+          !works.At(UINT32_MAX) && works.At(3) == works.m_DefinitionsByHash.back(), "indexed slots include holes");
+    f.w.work_definitions = &works;
+    f.culture.works.emplace_back(2, 1, "", 1);
+    check(f.w.AssignArtifactType(f.p) == 3 && f.gameplay.calls == 1, "artifact hash, era and existing works");
+    era.m_CollectionIndex = 3;
+    check(f.w.AssignArtifactType(f.p) == -1 && f.gameplay.calls == 1, "live era reference excludes all rows");
+    f.w.plot_override[f.p.index] = 0x10001;
+    check(f.w.AssignArtifactType(f.p) == 1 && f.gameplay.calls == 1, "hash override uses the bound catalog");
+}
+
 void custom_sites() {
     Fixture f;
     auto& world = f.w;
     world.sea_generated = world.land_generated = true;
+    world.TrackPlayerUsage({}, 0);
     world.usage[0] = 9;
     world.Reset();
     check(world.records.empty() && !world.sea_generated && !world.land_generated &&
@@ -539,6 +614,44 @@ void site_rules() {
     w.candidates.try_emplace(40, 40, 8, -1);
     check(w.HavePlot(40) && !w.HavePlot(49) && w.HaveAdjacentPlot(49) && !w.ClearWithinOneHex(49) &&
           !w.ClearWithinOneHex(40) && w.ClearWithinOneHex(44), "site spacing wraps horizontally");
+}
+
+void registered_history() {
+    Fixture f;
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras eras{f.game, people, f.techs, f.civics, scores};
+    capabilities::Manager caps;
+    caps.Initialize(capabilities::Rules{{history::capability}});
+    f.game.capability_manager = &caps;
+    TrainingDistricts districts{f.map, {}};
+    wonders::World terrain{f.build};
+    teleport_operations::World lookup{terrain, districts};
+    diplomacy::DiplomaticRelations relations{1};
+    requirements::RelationQueries queries{relations, f.processor.turn, {}, [](Id) { return true; }};
+    VariantKeys keys;
+    components::Context context;
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    f.game.components = &game;
+    history::Manager::RegisterComponent(game, "HistoryManager", [&] {
+        return history::Manager::CreateComponent(eras, lookup, queries, keys);
+    });
+    game.CreateComponents();
+    auto* manager = history::Manager::Edit(game);
+    check(manager, "registered history owner");
+    manager->Initialize();
+    Moment moment{0xcc33031a, 0, site, {{0x4de4292b, 2}}};
+    manager->definitions[moment.GetType()] = {};
+    manager->HandleMoment(moment);
+    f.w.Reset();
+    const Site candidates[]{{f.p.index, 9, 0}};
+    f.w.TrackPlayerUsage(candidates, 1);
+    f.w.RecordSite(candidates[0], 1, 0);
+    check(f.w.GetPlayerCount(0) == 1 && f.w.records.at(0).first_era == 2 &&
+          f.w.records[0].type == 2 && !f.gameplay.calls, "site history reads a live registered camp");
+    game.UninitializeComponents();
 }
 
 void site_history() {
@@ -860,8 +973,10 @@ int main() {
         components_setup();
         lifecycle();
         records();
+        catalog();
         custom_sites();
         site_rules();
+        registered_history();
         site_history();
         generate_sites();
         selection();
@@ -924,45 +1039,15 @@ void test_0x264ccf0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x264ccf0";
 }
-// XP2 test 0x203b930
-void test_0x203b930() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x203b930";
-}
 // XP2 test 0x22960b0
 void test_0x22960b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22960b0";
 }
-// XP2 test 0x22d8850
-void test_0x22d8850() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22d8850";
-}
-// XP2 test 0x295c690
-void test_0x295c690() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295c690";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Game::ArchaeologicalRecord
-// XP2 test 0x2961040
-void test_0x2961040() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2961040";
-}
-// XP2 test 0x2962670
-void test_0x2962670() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2962670";
-}
-// XP2 test 0x295ebd0
-void test_0x295ebd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295ebd0";
-}
 // XP2 test 0x295ec30
 void test_0x295ec30() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -981,31 +1066,6 @@ void test_0x29614c0() {
 void test_0x2961520() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2961520";
-}
-// XP2 test 0x295ecb0
-void test_0x295ecb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295ecb0";
-}
-// XP2 test 0x295ecd0
-void test_0x295ecd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295ecd0";
-}
-// XP2 test 0x295ecf0
-void test_0x295ecf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295ecf0";
-}
-// XP2 test 0x295ed70
-void test_0x295ed70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295ed70";
-}
-// XP2 test 0x295ede0
-void test_0x295ede0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295ede0";
 }
 #endif // XP2 scaffold
 

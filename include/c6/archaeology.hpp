@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/definition/collections.hpp"
 #include "c6/harvest.hpp"
 #include "c6/history.hpp"
 #include "c6/player_operations.hpp"
@@ -61,17 +62,16 @@ struct Record {
     Id type;
     PlotCoord location;
     Id first_player, first_era, second_player, second_era;
+    Record();
+    Record(const Record&);
+    Record(Record&&) noexcept;
+    Record& operator=(const Record&) = default;
+    Record& operator=(Record&&) noexcept = default;
     Record(Id, PlotCoord, Id, Id, Id, Id);
 
 #if 0 // XP2 scaffold
 // GameCore::Game::ArchaeologicalRecord
 public:
-    // XP2 declaration 0x2961040
-    Record(const GameCore::Game::ArchaeologicalRecord &);
-    // XP2 declaration 0x2962670
-    Record(GameCore::Game::ArchaeologicalRecord &&);
-    // XP2 declaration 0x295ebd0
-    Record();
     // XP2 declaration 0x295ec30
     AutoVariableString toString() const;
 #endif // XP2 scaffold
@@ -79,7 +79,11 @@ public:
 
 [[nodiscard]] Id ChooseAtRandom(std::span<const Id> candidates, Random& gameplay);
 
+using GreatWorks = GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>;
+
 struct World {
+    World(harvest::World&, relics::Culture&, Id artifact_object);
+    const GreatWorks* work_definitions = nullptr;
     harvest::World& harvest;
     relics::Culture& culture;
     Id artifact_object;
@@ -104,7 +108,7 @@ struct World {
     Id land_per_civ = 0, sea_per_civ = 0, max_era = INT32_MAX;
     bool land_generated = false, sea_generated = false;
     std::map<Id, Site> candidates{};
-    std::array<Id, 64> usage{};
+    std::vector<Id> usage{};
 
     void Initialize();
     void Uninitialize();
@@ -170,8 +174,6 @@ public:
     c6::archaeology::World::const_iterator end() const;
     // No separate body
     c6::archaeology::World::const_iterator cend() const;
-    // XP2 declaration 0x203b930  stock catalog-lookup
-    const GameCore::Definition::GreatWork * At(uint32_t index) const;
     // XP2 declaration 0x22960b0
     const GameCore::Definition::GreatWork * AtRow(int32_t rowid) const;
     // No separate body
@@ -180,10 +182,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22d8850  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295c690  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -192,20 +190,10 @@ public:
     // XP2 declaration 0x29614c0
     // XP2 declaration 0x2961520
     virtual ~World();  // virtual slot 0
-    // XP2 declaration 0x295ecb0  stock game-access
-    static const GameCore::Game::Archaeology & Get();
-    // XP2 declaration 0x295ecd0  stock game-access
-    static GameCore::Game::Archaeology & Edit();
-    // XP2 declaration 0x295ecf0
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x295ed70
-    static GameCore::Game::Archaeology * CreateComponent();
     // No separate body
     const GameCore::Game::Instance & GetParent() const;
     // No separate body
     GameCore::Game::Instance & EditParent();
-    // XP2 declaration 0x295ede0  stock constructor
-    World();
     // No separate body
     World(const GameCore::Game::Archaeology &);
     // No separate body
