@@ -19,7 +19,7 @@ order. The table uses the hashes in the request constructors and handlers.
 | 1 | 0x8abcccc1 | RangeAttack | Slot only |
 | 2 | 0x8d20552a | SetFocus | Both modes |
 | 3 | 0x2b759233 | ManageCitizen | Plot locks |
-| 4 | 0x7b72d9ea | XP1 Destroy | Existing rebellion keep and reject paths |
+| 4 | 0x7b72d9ea | XP1 Destroy | [Keep, Raze, both liberation choices and Reject](city_transfer.md) |
 | 5 | 0x28a1a8d9 | WMDStrike | Slot only |
 | 6 | 0xb894d3b7 | SwapTileOwner | Same-player annexation |
 | 7 | 0xd79111d4 | NameCity | Slot only |
@@ -40,7 +40,8 @@ retire the city during a transfer. In that case the update uses the saved
 owner. The transfer world supplies blocker delivery.
 
 The three citizen and tile handlers return false for the blocker query.
-Their base completion event 0x1d103404 only goes to the local owner. Supply
+Their base completion event 0x1d103404 only goes to the local owner.
+Destroy also calls this report before its directive takes effect. Supply
 the district component ID or the city center district ID. Purchase retains
 its own base completion binding.
 

@@ -1,8 +1,11 @@
 #include "c6/city_transfer.hpp"
+#include "c6/city_command_requests.hpp"
 #include "c6/eras.hpp"
+#include "c6/message_stream.hpp"
 
 #include <algorithm>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <tuple>
 
@@ -232,6 +235,8 @@ void transfer() {
                                  Step::plot_yields, Step::valid_domains}, "only changed valid plots");
     auto& a = f.cities.plots[59];
     auto& b = f.cities.plots[60];
+    check(a.yield_effect && a.valid_domains && b.yield_effect && b.valid_domains &&
+          f.cities.yield_effects.size() == 23, "live purchased plot effects and domain masks");
     a.improvement = 7;
     b.improvement = 8;
     a.improvement_owner = b.improvement_owner = 0;
@@ -259,7 +264,7 @@ void transfer() {
           w.pressure.at(center) == &created->identity && f.religions.alive_cities.size() == 3 &&
           w.pressure.player(0).capital == &next.identity, "live manager views");
     bool refused = false;
-    try { w.Transfer(*created, 0, liberation); }
+    try { w.Transfer(*created, 0, init::none); }
     catch (const std::invalid_argument&) { refused = true; }
     check(refused && w.Find(created->key) == created, "unsupported path fails before removal");
     w.Destroy(nullptr);
@@ -340,6 +345,404 @@ void commands() {
     auto& result = f.only(free_id);
     check(GetLastTransferType(result) == rejected && result.identity.HasBeenRejectedByPlayer(0),
           "second transfer marks rejecting player");
+}
+
+void captured_rules() {
+    Fixture f;
+    auto& w = f.world;
+    auto& c = f.create();
+    c.identity.original_owner = 1;
+    SetOwnerBeforeOccupation(c, 2);
+    SetLiberator(c, 3);
+    check(GetOriginalOwner(c) == 1 && GetLiberator(c) == 3 && !IsOriginalCapital(c),
+          "liberator independent of owner, former owner and founder");
+    auto& d = w.diplomacy[0];
+    d.SetOccupyingOriginalCity(-1, true);
+    d.SetOccupyingOriginalCity(64, true);
+    d.SetOccupyingOriginalCity(1, true);
+    d.ChangeNumCitiesLiberated(1, INT32_MAX);
+    d.ChangeNumCitiesLiberated(1, 1);
+    d.ChangeNumCitiesRazed(2, -1);
+    check(d.IsOccupyingOriginalCity(1) && d.GetNumCitiesLiberated(1) == INT32_MIN &&
+          d.GetNumCitiesRazed(2) == -1 && !d.GetNumCitiesRazed(1), "independent signed counters");
+    diplomacy::PlayerDiplomacy p;
+    d.relations = &p;
+    check(w.CanRaze(c) && !w.CanRaze(c, 1) && !w.CanRaze(c, 2), "original and previous cannot raze");
+    p.allied[1] = true;
+    check(!w.CanRaze(c, 3), "alliance checks the current owner even for a supplied player");
+    p.allied[1] = false;
+    p.allied[2] = true;
+    check(!w.CanRaze(c), "allied with previous");
+    p.allied[2] = false;
+    c.original_capital = true;
+    check(IsOriginalCapital(c) && !w.CanRaze(c), "major original capital protected");
+    f.turns.players[1].major = false;
+    check(w.CanRaze(c), "minor original capital");
+    f.config.slots[1].level = religion::minor_level;
+    f.turns.players[1].valid = true;
+    check(!w.CanLiberateCityTo(0, 0, false) && !w.CanLiberateCityTo(0, free_id, false) &&
+          w.CanLiberateCityTo(0, 1, false), "liberation requires another major or minor");
+    p.at_war[1] = true;
+    check(!w.CanLiberateCityTo(0, 1, false), "cannot liberate to an enemy");
+    f.turns.players[1].alive = false;
+    f.turns.players[1].human = true;
+    check(w.CanLiberateCityTo(0, 1, false) && !w.CanLiberateCityTo(0, 1, true),
+          "eliminated human excluded in play by cloud");
+    f.turns.players[1].alive = true;
+    w.rules.raze_any_city = true;
+    check(w.CanRaze(c, 1), "unrestricted razing bypasses all other rules");
+    auto& rules = w.city_rules[1];
+    check(rules.CityPopulationAfterConquest(1, w.rules) == 1 &&
+          rules.CityPopulationAfterConquest(7, w.rules) == 5, "float retention and minimum");
+    rules.SetPopulationAfterConquest(40);
+    rules.SetPopulationAfterConquest(0);
+    check(rules.CityPopulationAfterConquest(3, w.rules) == 1 &&
+          rules.CityPopulationAfterConquest(7, w.rules) == 2, "zero leaves override unchanged");
+    c.city.population = 7;
+    w.state(c).outer_damage = 32;
+    w.state(c).garrison_damage = 190;
+    w.rules.center_hit_points = 201;
+    PlayerBuildingProduction buildings;
+    buildings.urban_defenses = 50;
+    rules.buildings = &buildings;
+    auto* result = w.Transfer(c, 1, city_transfer::combat);
+    check(result && w.state(*result).garrison_damage == 100 && w.state(*result).outer_damage == 32 &&
+          result->city.population == 2 && w.state(*result).GetMartialLawTarget() == 0,
+          "combat transfer applies damage and population rules before disposition");
+}
+
+void keep_branches() {
+    Fixture f;
+    auto& c = f.create();
+    auto& w = f.world;
+    auto& d = w.diplomacy[0];
+    auto& activation = w.state(c).activation;
+    Destroy h{w};
+    Destroy::Request request{4};
+    Destroy::SetParameters(2, request);
+    check(request.type == 4 && request.directive == 2 && w.GetAliveFreeCityIDs().front() == free_id,
+          "directive setter and free city roster");
+    check(!d.CanEnforceBorders() && !w.ExpelForeignUnitsFromTerritory(0, 5), "unrestricted borders");
+    d.enforce_borders = true;
+    diplomacy::PlayerDiplomacy p, visitor;
+    d.relations = &p;
+    w.diplomacy[1].relations = &visitor;
+    visitor.open_borders_from[0] = -1;
+    w.diplomacy[free_id].permanent[0] = true;
+    std::vector<Int> expelled;
+    w.effects.expel_territory = [&](Int player, Int territory, Int reason, std::optional<PlotCoord> location) {
+        check(territory == 0 && reason == 5 && location == init::invalid, "expulsion details");
+        expelled.push_back(player);
+        return player == 2;
+    };
+    check(d.CanEnforceBorders() && !w.ExpelForeignUnitsFromTerritory(0, 5) &&
+          expelled == std::vector<Int>{2, 3}, "alive iteration order and last result");
+    f.turns.players[3].alive = false;
+    check(w.ExpelForeignUnitsFromTerritory(0, 5) && expelled.back() == 2, "skip no longer living players");
+    SetOwnerBeforeOccupation(c, 1);
+    SetLastTransferType(c, city_transfer::combat);
+    f.turns.players[1].valid = true;
+    h.Start(c, request);
+    check(!w.IsOccupied(c, true) && d.IsOccupyingOriginalCity(1) && f.steps.back() == Step::occupied,
+          "peace clears occupation but sets diplomacy cache");
+    w.SetOccupied(c, true);
+    f.turns.players[1].alive = false;
+    d.SetOccupyingOriginalCity(1, false);
+    p.at_war[1] = true;
+    h.Start(c, request);
+    check(w.IsOccupied(c, true) && !d.IsOccupyingOriginalCity(1) && f.steps.back() == Step::last_occupied,
+          "defeated owner leaves occupation untouched");
+    w.rules.occupied_forever = true;
+    h.Start(c, request);
+    check(!w.IsOccupied(c, true) && d.IsOccupyingOriginalCity(1) && f.steps.back() == Step::occupied,
+          "defeated player is no longer a valid war target");
+    w.rules.occupied_forever = false;
+    SetOwnerBeforeOccupation(c, free_id);
+    h.Start(c, request);
+    check(f.steps.back() == Step::last_occupied, "Free Cities owner");
+    const auto size = expelled.size();
+    c.identity.accumulated = {{1, 2, false}};
+    SetLastTransferType(c, rejected);
+    h.Start(c, request);
+    check(expelled.size() == size && c.identity.accumulated.size() == 1, "rejection keep skips occupation");
+    activation.SetJustConqueredFrom(1);
+    activation.SetJustRebelledFrom(2);
+    h.Start(c, {4, -7});
+    check(f.steps.back() == Step::command && activation.GetJustConqueredFrom() == -1 &&
+          activation.GetJustRebelledFrom() == -1, "unknown directive still runs prefix");
+    f.game.lists.free.clear();
+    request.directive = Int(0xaac25ec0u);
+    check(h.CanStart(&activation, request) && !h.CanStart(&activation, {4, 4}),
+          "hash Reject bypasses numeric-only guard");
+    activation.SetJustRebelledFrom(2);
+    h.Start(c, request);
+    check(activation.GetJustRebelledFrom() == -1 && w.Find(c.key) == &c, "no living free city");
+    f.game.lists.free = {free_id};
+    h.Start(c, request);
+    check(f.only(free_id).identity.HasBeenRejectedByPlayer(0), "hash Reject transfer");
+}
+
+void liberation_commands() {
+    for (Hash directive : {0u, 0x648b5609u, 1u, 0x33ada40cu}) {
+        Fixture f;
+        auto& w = f.world;
+        auto& c = f.create();
+        c.identity.original_owner = 1;
+        SetOwnerBeforeOccupation(c, 2);
+        SetLastTransferType(c, city_transfer::combat);
+        c.city.population = 7;
+        w.state(c).activation.SetJustConqueredFrom(2);
+        w.state(c).outer_damage = 55;
+        const Int target = directive == 0 || directive == 0x648b5609 ? 1 : 2;
+        f.turns.players[2].major = false;
+        std::string order;
+        w.effects.expel_territory = [&](Int player, Int territory, Int reason, std::optional<PlotCoord> where) {
+            check(player == 0 && territory == 1 && reason == 2 && !where, "liberation territory expulsion");
+            order += 'T';
+            return true;
+        };
+        w.effects.expel_tile = [&](Int player, Int reason, PlotCoord where, bool flag) {
+            check(player == 0 && reason == 2 && where == center && !flag, "return tile expulsion");
+            order += 'P';
+        };
+        w.effects.signal = [&](Step step, Record& city, Int value) {
+            if (step == Step::transferring) {
+                check(value == target && w.state(city).activation.GetJustConqueredFrom() == -1,
+                      "decision marker cleared before transfer");
+                order += 'X';
+            }
+            if (step == Step::liberated) {
+                check(value == 0 && GetLiberator(city) == 0 && !w.IsOccupied(city, true) &&
+                      GetOwnerBeforeOccupation(city) == target && w.diplomacy[0].GetNumCitiesLiberated(target) == 1,
+                      "liberation observer sees completed changes");
+                order += 'L';
+            }
+        };
+        w.effects.report = [&](Hash event, const Record&, Int) {
+            if (event == 0x29115d4a) order += 'R';
+        };
+        Destroy{w}.Start(c, {4, Int(directive)});
+        auto& result = f.only(target);
+        check(order == (target == 1 ? "XTLR" : "XPLR") && GetOriginalOwner(result) == 1 &&
+              result.city.population == 7 && !w.state(result).outer_damage &&
+              GetLastTransferType(result) == liberation && result.identity.loyalty_q8 == 25600 &&
+              !w.Find({0, first}), "numeric and hash liberation paths");
+    }
+}
+
+void removal() {
+    Fixture f;
+    auto& c = f.create();
+    auto& w = f.world;
+    auto& tile = f.cities.plots.at(f.map.GetPlotIndex(center));
+    const auto key = c.key;
+    check(tile.yield_effect && w.RemovePlotYields(tile) && !tile.yield_effect && !w.RemovePlotYields(tile),
+          "yield effect removed once");
+    f.cities.SetPurchasedByCity(center, 0, first);
+    std::vector<Int> removed;
+    f.cities.yield_destroyed = [&](const found_city::PlotYieldEffect& effect) { removed.push_back(effect.plot); };
+    w.Clear({0, 66});
+    check(removed.empty(), "clearing a different city has no effect");
+    w.Clear(key);
+    check(removed.size() == 7 && std::ranges::is_sorted(removed, std::greater<>{}) &&
+          f.cities.yield_effects.empty() && !tile.purchased, "clear effects and owners in reverse plot order");
+    f.cities.SetPurchasedByCity(center, 0, first);
+    tile.improvement = 5;
+    tile.improvement_owner = 1;
+    std::vector<Hash> events;
+    w.effects.removed = [&](Hash hash, WorkerCityID id, PlotCoord location) {
+        check(id == key && location == center && !c.identity.location.IsValid() &&
+              tile.purchased == key && tile.improvement == -1, "reports before territory release");
+        events.push_back(hash);
+    };
+    w.Remove(c);
+    check(events == std::vector<Hash>{0x1d355e83, 0x53f22816} && !tile.purchased && !tile.working &&
+          !tile.city && !c.center_complete, "placement removal");
+    w.DestroyCity(nullptr, false);
+    w.DestroyCity(&c, true);
+    check(!w.Find(key), "null-safe manager destruction");
+}
+
+void naval_displacement() {
+    Fixture f;
+    auto& c = f.create();
+    auto& w = f.world;
+    auto& grants = f.grants;
+    auto& owner = grants.State(0);
+    grants.types.resize(2);
+    grants.types[0].domain = 0;
+    auto add = [&](Hash id, Int type) -> init::StartingUnit& {
+        auto& unit = owner.units.try_emplace(id, init::StartingUnit{0, type, id}).first->second;
+        unit.operations.location = center;
+        unit.layer = 0;
+        owner.movement.units[id].domain = grants.types[type].domain;
+        grants.occupants.AddUnit({0, id}, center, 0, f.map);
+        ++grants.layer_zero_counts[f.map.GetPlotIndex(center)];
+        return unit;
+    };
+    auto& first_ship = add(1, 0);
+    auto& second_ship = add(2, 0);
+    auto& land = add(3, 1);
+    auto& dying = add(4, 0);
+    dying.operations.delayed_death = true;
+    const auto* sea = f.map.GetAdjacentPlot(center, 3);
+    f.cities.plots.at(sea->index).water = true;
+    grants.plot = [&](const auto&, const Map::Plot& p) {
+        init::PlacementPlot plot;
+        plot.water = sea == &p;
+        return plot;
+    };
+    w.effects.friendly_count = [](const auto&, std::span<const init::Occupant> occupants) {
+        return Hash(occupants.size());
+    };
+    auto location = init::invalid;
+    w.CheckSeaDestination(first_ship, *f.map.GetPlot(center), location);
+    check(!location.IsValid(), "land skipped");
+    w.CheckSeaDestination(first_ship, *sea, location);
+    check(location == sea->location, "empty water");
+    SetOwnerBeforeOccupation(c, 1);
+    Destroy{w}.Start(c, {4, 3});
+    check(first_ship.operations.location == sea->location && second_ship.operations.IsDelayedDeath() &&
+          land.operations.location == center && !land.operations.IsDelayedDeath() &&
+          dying.operations.location == center && !w.Find({0, first}), "naval displacement after raze");
+}
+
+struct Blockers : NotificationEffects {
+    std::vector<std::pair<Int, Int>> changes;
+    void Added(Int, const Notification&) override {}
+    void Activated(Int, const Notification&, bool) override {}
+    void Dismissed(Int, const Notification&) override {}
+    void LocalBlockingChanged(Int before, Int after) override { changes.emplace_back(before, after); }
+};
+
+// Project the two action/city-*.jsonl before rows and selected setup fields,
+// then exercise the actual message delivery and notification paths.
+void archived_dispositions() {
+    namespace req = city_command_requests;
+    constexpr Hash keep = 0x029a5a40, raze = 0x880500fc;
+    constexpr Int consider = Int(0xf510ddc3u), research = Int(0xeef11bf9u);
+    constexpr NotificationTarget target{0, 2, 131073};
+    for (Hash choice : {keep, raze}) {
+        Fixture f;
+        f.create(0, {12, 8}, true);
+        f.create(1, {28, 16}, true);
+        auto& c = f.create(0, {29, 0});
+        auto& w = f.world;
+        c.identity.original_owner = 1;
+        SetOwnerBeforeOccupation(c, 1);
+        SetLastTransferType(c, city_transfer::combat);
+        w.state(c).activation.SetJustConqueredFrom(1);
+        f.turns.players[0].active = f.turns.players[0].human = f.turns.players[1].valid = true;
+        f.turns.local_player = 0;
+        diplomacy::PlayerDiplomacy relations;
+        relations.at_war[1] = true;
+        w.diplomacy[0].relations = &relations;
+        f.gameplay.seed = 3853515706u;
+        f.gameplay.calls = 609;
+        f.gameplay.sync = 1;
+        f.gameplay.resets = 0;
+        check(c.key == WorkerCityID{target.owner, target.id} && target.GetBits() == 0x0002000100020000 &&
+              !w.IsOccupied(c, true) && w.CanRaze(c), "archived noncapital target");
+
+        NotificationManager notifications;
+        Blockers effects;
+        PlayerDecisions decisions{0, 0, true, true, true};
+        decisions.more_to_research = true;
+        std::vector<CityDecision> states;
+        const auto refresh = [&] {
+            states.clear();
+            for (Int id : f.game.players[0].city_order) {
+                auto* city = w.FindCity(0, Hash(id));
+                states.push_back({Hash(id), false, false, city->GetJustConqueredFrom()});
+            }
+            decisions.cities = states;
+        };
+        refresh();
+        Notification raze_notice, tech;
+        raze_notice.InitializeDecision(DecisionType::ConsiderRazeCity, decisions);
+        tech.InitializeDecision(DecisionType::ChooseTech, decisions);
+        raze_notice.severity = 2;
+        tech.severity = 1;
+        check(raze_notice.type == 0xdac0133b && !raze_notice.can_user_dismiss &&
+              raze_notice.check_expiry_on_add && raze_notice.blocking == consider &&
+              !raze_notice.IsExpired(decisions) && raze_notice.IsValidForPhase(decisions),
+              "consider raze depends on any newly conquered city");
+        decisions.tactical_commands = false;
+        check(!raze_notice.IsValidForPhase(decisions), "tactical phase for the blocker");
+        decisions.tactical_commands = true;
+        notifications.players[0].records = {tech, raze_notice};
+        auto& blocker = f.turns.players[0].blocking_state;
+        blocker = notifications.GetEndTurnBlocking(decisions);
+        check(blocker == consider, "pending capture precedes research");
+        std::string order;
+        w.effects.update_blocking = [&](Int owner) {
+            check(owner == 0, "retained blocker owner");
+            refresh();
+            notifications.UpdateEndTurnBlockingState(blocker, false, decisions, {.local_player = 0}, effects);
+            order += 'B';
+        };
+        req::World live{w};
+        live.context = [&](Record& actor) {
+            CityCommandContext context{w, actor};
+            context.report_command = [&](WorkerCityID city, WorkerCityID, Hash command, Int value) {
+                const auto& activation = *w.FindCity(0, target.id);
+                check(city.id == target.id && command == CityCommand::destroy && !value &&
+                      activation.GetJustConqueredFrom() == -1 && activation.GetJustRebelledFrom() == -1,
+                      "both markers cleared before BaseHandler");
+                order += 'C';
+            };
+            return context;
+        };
+        w.effects.signal = [&](Step step, Record& city, Int value) {
+            if (step == Step::occupied || step == Step::razed) {
+                check(value == 1 && w.Find(city.key) == &city &&
+                      (step == Step::occupied ? w.IsOccupied(city, true) :
+                         w.diplomacy[0].GetNumCitiesRazed(value) == 1), "signal observes live city and writes");
+                order += step == Step::occupied ? 'K' : 'R';
+            }
+            if (step == Step::destroying) order += 'D';
+            if (step == Step::displace_spies) order += 'S';
+            if (step == Step::remove_parks) order += 'P';
+        };
+        req::Message message;
+        req::Cache cache{live, {f.grants}, [](Int id) { return id == 0; },
+            [&](const req::Message& broadcast) { message = broadcast; }};
+        req::Arguments arguments{{req::key::directive, choice}};
+        check(cache.CanStartCommand(target, CityCommand::destroy, arguments), "native CanStart true");
+        cache.RequestCommand(target, CityCommand::destroy, arguments);
+        std::stringstream wire;
+        message_stream::Write(wire, req::Message::type);
+        message.PutInBufferBody(wire);
+        Hash digest = 2166136261u;
+        for (unsigned char byte : wire.str()) digest = (digest ^ byte) * 16777619u;
+        check(wire.str().size() == 32 && digest == (choice == keep ? 0xb53dff51 : 0x16e7568a),
+              "archived disposition command fingerprint");
+        Hash type;
+        message_stream::Read(wire, type);
+        req::Message received;
+        received.SetFromBufferBody(wire, live.handlers);
+        w.paused = true;
+        received.Execute(live);
+        check(order.empty() && w.state(c).activation.GetJustConqueredFrom() == 1 && blocker == consider,
+              "paused delivery leaves the choice pending");
+        w.paused = false;
+        received.Execute(live);
+        auto* after = w.Find({0, target.id});
+        if (choice == keep) {
+            check(order == "CKBB" && after == &c && w.IsOccupied(*after, true) &&
+                  w.state(*after).activation.GetJustConqueredFrom() == -1 &&
+                  w.state(*after).activation.GetJustRebelledFrom() == -1, "archived Keep after row");
+        } else {
+            check(order == "CRDSPBB" && !after && !w.pressure.at({29, 0}), "archived Raze absence");
+            received.Execute(live);
+            check(order == "CRDSPBB", "stale message has no effects");
+        }
+        check(raze_notice.IsExpired(decisions) && blocker == research &&
+              effects.changes == std::vector<std::pair<Int, Int>>{{consider, research}},
+              "one Consider Raze to Research transition during two updates");
+        check(f.gameplay.seed == 3853515706u && f.gameplay.calls == 609 && !f.gameplay.resets &&
+              f.gameplay.sync == 1 && !f.gameplay.locks, "recorded gameplay RNG endpoints");
+    }
 }
 
 void rebellion() {
@@ -488,6 +891,12 @@ int main() {
         transfer();
         pressure_and_failure();
         commands();
+        captured_rules();
+        keep_branches();
+        liberation_commands();
+        removal();
+        naval_displacement();
+        archived_dispositions();
         rebellion();
         ai_decisions();
         activation();

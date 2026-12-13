@@ -1,4 +1,4 @@
-# City transfer by cultural identity
+# City transfers and captured-city decisions
 
 [Player::TransferCityByCulturalIdentity](../src/city_transfer.cpp) handles the
 deferred city ID after activation. [Dark age losses](eras.md) can call the
@@ -38,6 +38,68 @@ again to the first living Free Cities player, preserving the rows and marking
 the rejecting player ineligible. The caller then looks up the city by plot.
 Third-party notifications use the original pair of players to decide whether
 Free Cities were involved and the final city to identify the location and ID.
+
+## Captured-city decisions
+
+[City command messages](city_command_requests.md) resolve the live city at
+delivery. The XP1 Destroy override used in XP2 clears both pending markers,
+runs the local command report and dispatches by either encoding below.
+Missing parameters skip this work. An unknown directive still clears the
+markers and runs the report. The extra CanStart check applies only to the
+number 4, which requires a pending rebellion and a valid first Free Cities
+ID. Even a hash-form Reject with no living Free Cities reaches the prefix.
+The separate `CanRaze` and `CanLiberateCityTo` rules govern choice eligibility.
+The handler itself never calls them.
+
+| Number | Hash | Action |
+| --- | --- | --- |
+| 0 | `0x648b5609` | Liberate to the founder |
+| 1 | `0x33ada40c` | Liberate to the owner before occupation |
+| 2 | `0x029a5a40` | Keep |
+| 3 | `0x880500fc` | Raze |
+| 4 | `0xaac25ec0` | Reject |
+
+For Keep after combat, the previous owner's life and civilization level
+select the occupation signal. A living non-Free Cities owner or the
+permanent occupation rule selects CityOccupied. The raw flag comes from
+war status, which requires a valid living opponent. The occupier's cache
+is then set true even at peace. LastCityOccupied bypasses both writes.
+Both paths try to expel foreign units with reason 5, then recalculate
+loyalty trends. Supply current war, alliance and open-border data through
+`Diplomacy::relations`, permanent alliances through `permanent`, and border
+enforcement through `enforce_borders`. The territory callback receives the
+foreign player first. The loop returns the last expulsion result.
+
+Both liberation choices transfer the city, then expel the liberator from
+a major's territory or from a non-major's city tile with reason 2. The new
+city records its previous owner and liberator and clears occupation.
+The liberator increments its counter before the CityLiberated signal.
+For a dead recipient, `RefreshViews` keeps its identity available for
+ownership queries outside living-player pressure iteration. Bind
+`Step::liberated` to [OnCityLiberated](elimination.md) for revival.
+The test in [elimination.cpp](../tests/elimination.cpp) follows delivery
+through revival, palace creation and the refreshed living roster.
+
+Combat and liberation transfers apply the captured damage percentage to
+the new center's maximum hit points. Bind the recipient's
+`city_rules[id].buildings` to preserve outer damage with urban defenses.
+Only combat reduces population. A nonzero city manager percentage overrides
+the global floating-point loss fraction. The result has a floor of one.
+The caller supplies the completed capture, including previous-owner and
+JustConqueredFrom fields. Combat resolution and the decision to offer
+these actions remain separate.
+
+Raze increments a counter for the owner before occupation and signals
+CityRazed while the record is live. Non-transfer destruction signals spy
+displacement and park removal. Placement teardown clears the queue and
+improvements, then clears yield effects and owners in descending plot
+order. After removal, layer-zero sea units try the first water tile in
+ring order below the friendly stacking limit. Supply `effects.friendly_count`
+for occupied water and starting-grant placement queries for a move.
+An unsuccessful search requests delayed death through the bound lifetime
+manager, falling back to the founding manager's delayed removal.
+Both the command manager and the message update the original owner's
+[blockers](blocking.md), even after removal.
 
 ## Binding the managers
 
@@ -79,21 +141,33 @@ The Linux research notes and native probe sources under `c6-re` did not
 provide a recorded rebellion. Control flow comes from the pinned Linux XP2
 binary identified in [HANDOFF.md](../HANDOFF.md), checked against the local
 function and edge inventories. The XP1 Destroy override is registered in
-XP2. The jump table at `0x2f18aa0` routes directives 2 and 4 to keep and
-reject. The assignment at `0x28947b6` initializes the pre-occupation player
+XP2. The jump table at `0x2f18aa0` and comparisons in `0x2820030` give the
+directive mappings above. The assignment at `0x28947b6` initializes the pre-occupation player
 from the new owner. Loyalty defaults come from the expansion global parameters.
 [Tests](../tests/city_transfer.cpp) use synthetic worlds, including two
 successive transfers and a two-city dark age loss. Their ordinary paths
 consume no gameplay or map draws. Additional plot acquisition and external
 subscribers may use RNG. No live engine comparison was performed.
 
-The transfer manager supports cultural transfer and rejection only. The
-loyalty routine separately implements the combat, liberation and fallback
-branches. The city store inherits the founding model's fresh allocation
+The archived checks use the original `action` directories in
+`c6-re/artifacts/linux-city-keep/native-city-keep-1` and
+`c6-re/artifacts/linux-city-raze/native-city-raze-1`. The test
+`archived_dispositions` uses a synthetic map populated with selected inputs
+from `city-melee-setup.json` and the before rows in `city-keep.jsonl` and
+`city-raze.jsonl`. It checks CanStart, both 32-byte command fingerprints,
+Keep's retained ID, marker resets and occupation change, and Raze's missing
+city. Both `before-random.bin` and `after-random.bin` have seed 3853515706,
+609 calls, zero resets and sync byte 1. The tests preserve these endpoints.
+The Consider Raze to Research transition uses synthetic notification
+priorities and research inputs. No complete save or draw trace was compared.
+
+The city store inherits the founding model's fresh allocation
 limit. Recycled slot order, non-center district reconstruction, civilization
 replacements, wonders, Great Works, detailed improvement and pillage state,
-park cleanup and displaced units are incomplete. Governor removal, spies,
-resource monopolies, property copying, AI and yield effects require subscribers.
+park cleanup, coastal domain checks and unit displacement are incomplete.
+Governor removal, spies, resource monopolies, property copying, AI,
+diplomatic grievances, requirement updates and expulsion effects require
+subscribers.
 The manager assumes normal successful placement. If recreation fails, it
 leaves the source removed and stops safely. XP2's caller assumes success.
 The blocker callback uses the command recipient saved before a rejection

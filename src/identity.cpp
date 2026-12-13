@@ -40,7 +40,9 @@ const Player* Context::find(Int id) const {
 
 const Player& Context::player(Int id) const {
     if (const auto* p = find(id)) return *p;
-    throw std::invalid_argument("Missing living identity player");
+    const auto it = std::ranges::find(inactive, id, &Player::id);
+    if (it != inactive.end()) return *it;
+    throw std::invalid_argument("Missing identity player");
 }
 
 const CulturalIdentity* Context::at(PlotCoord location) const {

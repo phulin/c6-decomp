@@ -136,7 +136,7 @@ void CityCommandRegistry::RegisterDestroy() {
         [](const auto& manager, const auto& request) {
             if (!manager.context) return false;
             auto& ctx = *manager.context;
-            Destroy{ctx.world, request.type}.Start(ctx.city, Decision(request));
+            Destroy{ctx.world, request.type}.Start(ctx.city, Decision(request), &ctx);
             return true;
         },
         [](const auto&) { return Destroy::UpdatesEndTurnBlockingState(); },

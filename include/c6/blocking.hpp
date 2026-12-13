@@ -37,6 +37,7 @@ struct CityDecision {
     std::uint32_t id;
     bool delayed_death;
     bool queue_empty;
+    std::int32_t just_conquered_from = -1;
 };
 
 // One player's current query inputs. Spans are borrowed for the call.
@@ -88,6 +89,7 @@ enum class DecisionType : std::uint32_t {
     ChooseCivic = 0xe1d3d3ac,
     ChooseTech = 0x592df4c8,
     CommandUnits = 0xfe4d413d,
+    ConsiderRazeCity = 0xdac0133b,
 };
 
 struct Notification {

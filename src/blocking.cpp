@@ -36,8 +36,12 @@ std::int32_t PlayerDecisions::CommandUnitCount() const {
     return std::bit_cast<std::int32_t>(counts.movable - counts.excluded);
 }
 
+// Linux XP2 RVA 0x2d2b730
 void Notification::InitializeDecision(DecisionType kind, const PlayerDecisions& player) {
     switch (kind) {
+    case DecisionType::ConsiderRazeCity:
+        blocking = std::bit_cast<std::int32_t>(0xf510ddc3u);
+        break;
     case DecisionType::ChooseCityProduction:
         blocking = std::bit_cast<std::int32_t>(0xe162694fu);
         break;
@@ -64,8 +68,13 @@ bool Notification::IsAutoActivate(bool network) const {
     return activated || (!network && force_offline_activation) || auto_activate;
 }
 
+// Linux XP2 RVA 0x2d2b760
 bool Notification::IsExpired(const PlayerDecisions& player) const {
     switch (static_cast<DecisionType>(type)) {
+    case DecisionType::ConsiderRazeCity:
+        return std::ranges::none_of(player.cities, [](const CityDecision& city) {
+            return city.just_conquered_from != -1;
+        });
     case DecisionType::ChooseCityProduction: {
         const auto city = std::ranges::find(player.cities, target.id, &CityDecision::id);
         return city == player.cities.end() || city->delayed_death || !city->queue_empty;
@@ -88,12 +97,14 @@ bool Notification::IsExpired(const PlayerDecisions& player) const {
     }
 }
 
+// Linux XP2 RVA 0x2d2b820
 bool Notification::IsValidForPhase(const PlayerDecisions& player) const {
     switch (static_cast<DecisionType>(type)) {
     case DecisionType::ChooseCityProduction:
     case DecisionType::ChooseCivic:
     case DecisionType::ChooseTech:
         return player.strategic_commands;
+    case DecisionType::ConsiderRazeCity:
     case DecisionType::CommandUnits:
         return player.tactical_commands;
     default:

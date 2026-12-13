@@ -74,6 +74,9 @@ rva	implementation	test	status	limits
 0x2d2aa70	c6::Notification::IsDuplicate	tests/blocking.cpp test_records, test_refresh	implemented	Unit command count compared after base fields
 0x2d2aab0	c6::Notification::IsExpired	tests/blocking.cpp test_unit_counts	implemented	Command count change or exhaustion
 0x2d2aae0	c6::Notification::IsValidForPhase	tests/blocking.cpp test_unit_counts	implemented	Tactical phase result for unit commands
+0x2d2b730	c6::Notification::InitializeDecision	tests/city_transfer.cpp archived_dispositions	implemented	Consider Raze on a definition-initialized record
+0x2d2b760	c6::Notification::IsExpired	tests/city_transfer.cpp archived_dispositions	implemented	Live owner roster and pending conquest markers supplied
+0x2d2b820	c6::Notification::IsValidForPhase	tests/city_transfer.cpp archived_dispositions	implemented	Tactical phase query for Consider Raze
 0x2d2d6a0	c6::Notification::Notification	tests/blocking.cpp test_decisions, test_records	partial	Default fields for gameplay records only. Type assigned separately.
 0x2d2d7e0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Copies resolved definition fields for automatic records only. No parameter decoding.
 0x2d2dd80	c6::PlayerNotifications::Activate	tests/blocking.cpp test_records, test_component_ids	implemented	Stores activation before the event callback

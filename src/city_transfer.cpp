@@ -1,6 +1,8 @@
 #include "c6/city_transfer.hpp"
-#include "c6/eras.hpp"
 #include "c6/city_commands.hpp"
+#include "c6/eras.hpp"
+#include "c6/improvement_entry.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -32,26 +34,39 @@ void World::Signal(Step step, Record& city, Int value) const {
 void World::RefreshViews() {
     auto& game = cities.grants.game;
     if (cities.identities && cities.identities != &pressure) pressure = *cities.identities;
-    if (!std::ranges::equal(loyalty, game.lists.alive, {}, &identity::Player::id)) {
+    std::vector<Int> former;
+    for (Int id : game.lists.ever_alive) {
+        if (std::ranges::find(game.lists.alive, id) == game.lists.alive.end()) former.push_back(id);
+    }
+    if (!std::ranges::equal(loyalty, game.lists.alive, {}, &identity::Player::id) ||
+        !std::ranges::equal(inactive, former, {}, &identity::Player::id)) {
         if (eras) {
             for (const auto& p : loyalty) {
                 auto& binding = eras->players.at(p.id).loyalty;
                 if (binding == &p) binding = nullptr;
             }
         }
-        std::vector<identity::Player> next;
-        for (Int id : game.lists.alive) {
+        const auto lookup = [&](Int id) {
             const auto* existing = pressure.find(id);
-            auto& p = next.emplace_back(existing ? *existing : identity::Player{id});
+            const auto it = std::ranges::find(pressure.inactive, id, &identity::Player::id);
+            identity::Player p = existing ? *existing :
+                it != pressure.inactive.end() ? *it : identity::Player{id};
+            p.capital = nullptr;
             p.major = game.processor.players.at(id).major;
             const auto level = game.config.slots.at(id).level;
             p.free_cities = level == initialization::free_cities;
             p.minor = level == religion::minor_level;
-        }
+            return p;
+        };
+        std::vector<identity::Player> next, previous;
+        for (Int id : game.lists.alive) next.push_back(lookup(id));
+        for (Int id : former) previous.push_back(lookup(id));
         loyalty = std::move(next);
+        inactive = std::move(previous);
     }
     pressure.map = game.map;
     pressure.alive = loyalty;
+    pressure.inactive = inactive;
     cities.identities = &pressure;
     if (eras) eras->pressure = &pressure;
     identities.clear();
@@ -81,6 +96,26 @@ void World::RefreshViews() {
 // Linux XP2 RVA 0x1fe5950
 Int GetTurnCityFounded(const Record& city) {
     return city.founded;
+}
+
+// Linux XP2 RVA 0x206e2c0
+Int GetOriginalOwner(const Record& city) {
+    return city.identity.original_owner;
+}
+
+// Linux XP2 RVA 0x2002a40
+bool IsOriginalCapital(const Record& city) {
+    return city.original_capital;
+}
+
+// Linux XP2 RVA 0x2713030
+Int GetLiberator(const Record& city) {
+    return city.identity.liberator;
+}
+
+// Linux XP2 RVA 0x2820620
+void SetLiberator(Record& city, Int player) {
+    city.identity.liberator = player;
 }
 
 // Linux XP2 RVA 0x206e2e0
@@ -126,17 +161,91 @@ bool Diplomacy::IsOccupyingOriginalCity(Int other) const {
     return static_cast<Hash>(other) < occupying.size() && occupying[other];
 }
 
+// Linux XP2 RVA 0x2aac210
+void Diplomacy::SetOccupyingOriginalCity(Int other, bool value) {
+    if (Hash(other) < occupying.size()) occupying[other] = value;
+}
+
+// Linux XP2 RVA 0x281a2f0
+void Diplomacy::ChangeNumCitiesLiberated(Int other, Int delta) {
+    auto& count = liberated.at(other);
+    count = Int(Hash(count) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x2429b10
+Int Diplomacy::GetNumCitiesLiberated(Int other) const {
+    return liberated.at(other);
+}
+
+// Linux XP2 RVA 0x281a3d0
+void Diplomacy::ChangeNumCitiesRazed(Int other, Int delta) {
+    auto& count = razed.at(other);
+    count = Int(Hash(count) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x2429bc0
+Int Diplomacy::GetNumCitiesRazed(Int other) const {
+    return razed.at(other);
+}
+
+// Linux XP2 RVA 0x2166c40
+bool Diplomacy::CanEnforceBorders() const {
+    return enforce_borders;
+}
+
+// Linux XP2 RVA 0x2aaa5e0
+bool World::ExpelForeignUnitsFromTerritory(Int player, Int reason) const {
+    if (!diplomacy.at(player).CanEnforceBorders()) return false;
+    const auto& game = cities.grants.game;
+    bool result = false;
+    for (Int other : game.lists.alive) {
+        if (other == player || !game.processor.players.at(other).alive) continue;
+        const auto& foreign = diplomacy.at(other);
+        const auto* relations = foreign.relations;
+        if (foreign.permanent.at(player) ||
+            (relations && (relations->open_borders_from.at(player) || relations->allied.at(player)))) continue;
+        // The native loop returns the last call's result, including false.
+        if (effects.expel_territory)
+            result = effects.expel_territory(other, player, reason, initialization::invalid);
+    }
+    return result;
+}
+
+// Separate eligibility queries. XP1 Destroy::CanStart calls neither one.
+// Linux XP2 RVA 0x2aac450
+bool World::CanLiberateCityTo(Int player, Int other, bool play_by_cloud) const {
+    if (player == other) return false;
+    const auto& game = cities.grants.game;
+    const auto& target = game.processor.players.at(other);
+    const auto* relations = diplomacy.at(player).relations;
+    if (target.valid && target.alive && relations && relations->at_war.at(other)) return false;
+    if (!target.major && game.config.slots.at(other).level != religion::minor_level) return false;
+    return !play_by_cloud || !target.human || target.alive;
+}
+
+// Linux XP2 RVA 0x2bf1820
+bool World::CanRaze(const Record& city, Int player) const {
+    if (rules.raze_any_city) return true;
+    const Int original = GetOriginalOwner(city);
+    const Int previous = GetOwnerBeforeOccupation(city);
+    if (player == -1) player = city.key.owner;
+    if (IsOriginalCapital(city) && cities.grants.game.processor.players.at(original).major) return false;
+    if (original == player || previous == player) return false;
+    const auto* relations = diplomacy.at(city.key.owner).relations;
+    return !relations || (!relations->allied.at(original) && !relations->allied.at(previous));
+}
+
 // Linux XP2 RVA 0x2aac240
 void World::CheckIfOccupyingCities(Int player, Int other) {
     if (other == -1) return;
     const auto& game = cities.grants.game;
     const auto level = game.config.slots.at(other).level;
     if (level == initialization::free_cities || level == initialization::barbarian) return;
-    diplomacy.at(player).occupying.at(other) =
+    diplomacy.at(player).SetOccupyingOriginalCity(other,
         std::ranges::any_of(game.players.at(player).city_order, [&](Int id) {
             const auto& city = cities.players.at(player).cities.at(id);
             return IsOccupied(city, true) && GetOwnerBeforeOccupation(city) == other;
-        });
+        }));
 }
 
 // Partial. Transfers the palace. Great Work slots are outside CityBuildings.
@@ -223,7 +332,6 @@ Hash World::GetPurchasedPlots(WorkerCityID key, std::vector<Int>& result) const 
     return static_cast<Hash>(result.size());
 }
 
-// Partial. The host replaces the yield effect and resolves valid domains.
 // Linux XP2 RVA 0x2a421b0
 void World::SetPurchasedPlots(WorkerCityID key, std::span<const Int> plots) {
     auto* city = Find(key);
@@ -232,43 +340,137 @@ void World::SetPurchasedPlots(WorkerCityID key, std::span<const Int> plots) {
         if (static_cast<Hash>(index) >= cities.plots.size()) continue;
         auto& plot = cities.plots[index];
         if (plot.purchased == key) continue;
-        plot.owner = key.owner;
-        plot.purchased = plot.working = key;
+        const auto& p = *cities.grants.game.map->GetPlot(index);
+        cities.SetOwner(p, key.owner, key.id);
+        plot.SetWorkingCity(key.owner, key.id);
+        const Hash effect = cities.AddPlotYields(p, *city, -1);
+        if (plot.yield_effect) cities.RemovePlotYields(plot.yield_effect);
+        plot.yield_effect = effect;
         Signal(Step::plot_yields, *city, index);
+        cities.SetValidDomains(p);
         Signal(Step::valid_domains, *city, index);
     }
 }
 
-// Partial. This is the transferring path. Parks, unit displacement and
-// placement subscribers beyond the founding map are external.
+// Linux XP2 RVA 0x2a424a0
+bool World::RemovePlotYields(found_city::Plot& plot) {
+    if (!plot.yield_effect) return false;
+    cities.RemovePlotYields(plot.yield_effect);
+    plot.yield_effect = 0;
+    return true;
+}
+
+// Linux XP2 RVA 0x2a42400
+void World::Clear(WorkerCityID key) {
+    for (auto i = cities.plots.size(); i > 0; --i) {
+        auto& plot = cities.plots[i - 1];
+        if (plot.purchased != key) continue;
+        RemovePlotYields(plot);
+        cities.SetOwner(*cities.grants.game.map->GetPlot(Int(i - 1)), -1, initialization::none);
+    }
+}
+
+// Partial. Building and district removal subscribers remain external.
+// Linux XP2 RVA 0x28bd810
+void World::Remove(Record& city) {
+    const auto location = city.identity.location;
+    city.identity.location = city.view.location = initialization::invalid;
+    const auto& map = *cities.grants.game.map;
+    const auto* center = map.GetPlot(location);
+    if (!center || Hash(center->index) >= cities.plots.size()) return;
+    city.queue.RemoveAll();
+    city.buildings.entries.clear();
+    city.center_complete = false;
+    std::vector<Int> purchased;
+    GetPurchasedPlots(city.key, purchased);
+    for (Int index : purchased) {
+        auto& plot = cities.plots.at(index);
+        if (plot.improvement == -1) continue;
+        if (auto* entry = cities.grants.entry)
+            entry->build.SetImprovementType(map.GetPlot(index), -1, -1, -1, false);
+        else plot.improvement = plot.improvement_owner = -1;
+    }
+    if (effects.removed) {
+        effects.removed(0x1d355e83, city.key, location);
+        effects.removed(0x53f22816, city.key, location);
+    }
+    Clear(city.key);
+    if (cities.IsCoastalLand(*center, -1)) cities.SetValidDomains(*center);
+}
+
+// Linux XP2 RVA 0x2a5b750
+void World::CheckSeaDestination(const initialization::StartingUnit& unit, const Map::Plot& plot,
+                                PlotCoord& destination) const {
+    const auto units = cities.grants.occupants.GetUnits(plot.location, 0);
+    if (destination.IsValid() || !cities.plots.at(plot.index).water) return;
+    if (!units.empty() && !effects.friendly_count)
+        throw std::logic_error("missing friendly unit count for naval displacement");
+    const auto count = units.empty() ? 0u : effects.friendly_count(unit, units);
+    if (count < rules.plot_unit_limit) destination = plot.location;
+}
+
+// Partial. District and improvement placement subscribers remain external.
 // Linux XP2 RVA 0x2a591e0
-void World::Destroy(Record* city) {
+void World::Destroy(Record* city, bool transferring) {
     if (!city) return;
     const auto key = city->key;
-    auto& game = cities.grants.game;
+    const auto location = city->identity.location;
+    auto& grants = cities.grants;
+    auto& game = grants.game;
     Signal(Step::destroying, *city);
+    if (!transferring) Signal(Step::displace_spies, *city);
     const auto majors = game.lists.majors;
     for (Int id : majors) Signal(Step::remove_governor, *city, id);
-    for (auto& p : loyalty) {
-        for (auto& governor : p.governors) {
-            if (governor.assigned == &city->identity) governor.assigned = nullptr;
+    for (auto* roster : {&loyalty, &inactive}) {
+        for (auto& p : *roster) {
+            for (auto& governor : p.governors) {
+                if (governor.assigned == &city->identity) governor.assigned = nullptr;
+            }
         }
     }
-    for (auto& plot : cities.plots) {
-        if (plot.working == key) plot.working.reset();
-        if (plot.purchased != key) continue;
-        plot.purchased.reset();
-        plot.owner = -1;
-        if (plot.city) {
-            plot.city = false;
-            plot.district = -1;
-        }
-    }
+    if (!transferring) Signal(Step::remove_parks, *city);
+    Remove(*city);
     if (eras) eras->players.at(key.owner).cities.erase(static_cast<Int>(key.id));
     std::erase(game.players.at(key.owner).city_order, static_cast<Int>(key.id));
     states.at(key.owner).erase(key.id);
     cities.players.at(key.owner).cities.erase(key.id);
     RefreshViews();
+    if (transferring) return;
+
+    // Placement or delayed death can mutate the layer while iterating.
+    const auto occupants = grants.occupants.GetUnits(location, 0);
+    const std::vector<initialization::Occupant> units(occupants.begin(), occupants.end());
+    for (const auto id : units) {
+        const auto owner = grants.players.find(id.owner);
+        if (owner == grants.players.end()) continue;
+        auto* unit = owner->second.FindByID(id.id);
+        if (!unit || unit->operations.IsDelayedDeath() || grants.types.at(unit->type).domain != 0) continue;
+        auto destination = initialization::invalid;
+        game.map->IterateRing(location.x, location.y, 1, [&](const Map::Plot* p) {
+            CheckSeaDestination(*unit, *p, destination);
+        });
+        if (destination.IsValid()) grants.Set(*unit, destination, true);
+        else if (lifetime) lifetime->Kill(unit, true, -1);
+        else cities.DelayedDestroy(unit);
+    }
+}
+
+// City manager dispatches through the owner's cities.
+// Linux XP2 RVA 0x28bc380
+void World::DestroyCity(Record* city, bool transferring) {
+    if (city) Destroy(city, transferring);
+}
+
+// Linux XP2 RVA 0x2a5a200
+void CityRules::SetPopulationAfterConquest(Int percent) {
+    if (percent) population_after_conquest = percent;
+}
+
+// Linux XP2 RVA 0x2a5a120
+Int CityRules::CityPopulationAfterConquest(Int population, const Rules& rules) const {
+    if (population_after_conquest)
+        return std::max(1, Int(Hash(population) * Hash(population_after_conquest)) / 100);
+    return std::max(1, Int(float(population) * (1.0f - rules.conquest_population_loss)));
 }
 
 namespace {
@@ -293,15 +495,17 @@ bool dominant_unit(const World& world, PlotCoord location) {
 
 } // namespace
 
-// Partial. Cultural rebellion and rejection only. Ordinary buildings, the
-// center and purchased plots use the same stores as founding. District
-// replacements, Great Works, detailed improvement effects and wonders remain.
+// Partial. Ordinary buildings, the center and purchased plots use the
+// same stores as founding. District replacements, Great Works, detailed
+// improvement effects and wonders remain.
 // Linux XP2 RVA 0x28ba390
 Record* World::Transfer(Record& old, Int target, Hash type) {
-    if (type != cultural && type != rejected)
+    if (type != cultural && type != rejected && type != liberation && type != combat)
         throw std::invalid_argument("unsupported city transfer type");
     auto& game = cities.grants.game;
-    if (!pressure.find(target)) throw std::logic_error("missing transfer recipient");
+    if (!pressure.find(target) && (type != liberation || !game.processor.players.at(target).valid ||
+        std::ranges::find(inactive, target, &identity::Player::id) == inactive.end()))
+        throw std::logic_error("missing transfer recipient");
     Signal(Step::transferring, old, target);
     if (free_cities && free_cities->player) {
         FreeCityTransfer view{old.key.owner, old.identity.location};
@@ -360,8 +564,15 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     RefreshViews();
     SetLastTransferType(*city, type);
     auto& status = state(*city);
-    status.garrison_damage = garrison;
-    status.outer_damage = outer;
+    const auto& recipient = city_rules.at(target);
+    if (type == cultural || type == rejected) {
+        status.garrison_damage = garrison;
+        status.outer_damage = outer;
+    } else {
+        status.garrison_damage = Int(Hash(rules.center_hit_points) * Hash(rules.captured_damage_percent)) / 100;
+        if (recipient.buildings && recipient.buildings->GetCityUrbanDefenses() > 0)
+            status.outer_damage = outer;
+    }
     SetPurchasedPlots(city->key, purchased);
     city->buildings = std::move(buildings);
     for (Int i = 0; i < static_cast<Int>(cities.capital_buildings.size()); ++i) {
@@ -378,7 +589,8 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     population_effects.signal = [&](const City&, Int) {
         if (cities.dispatch) cities.dispatch(found_city::Step::population, city, nullptr, -1);
     };
-    city->city.ChangePopulation(population - city->city.population, &population_effects);
+    const Int restored = type == combat ? recipient.CityPopulationAfterConquest(population, rules) : population;
+    city->city.ChangePopulation(restored - city->city.population, &population_effects);
     DoCityTransferred(*city, previous, from, type, loyalty_q8);
     for (const auto& [index, improvement] : improvements) {
         if (effects.can_build && !effects.can_build(improvement, target)) continue;
@@ -406,10 +618,21 @@ Int Diplomacy::DisposeOfRebelledCity(const ActivationCity& city) const {
     return relations && relations->allied.at(previous) && !permanent.at(previous) ? 4 : 0;
 }
 
+// Linux XP2 RVA 0x28205f0
+std::span<const Int> World::GetAliveFreeCityIDs() const {
+    return cities.grants.game.lists.free;
+}
+
+// Linux XP2 RVA 0x281a1e0
+void Destroy::SetParameters(Int directive, Request& request) {
+    request.directive = directive;
+}
+
 // Linux XP2 RVA 0x281a200
 bool Destroy::MakeRequest(Int directive, Request& request) const {
     if (!handler) return false;
-    request = {*handler, directive};
+    request.type = *handler;
+    SetParameters(directive, request);
     return true;
 }
 
@@ -417,7 +640,7 @@ bool Destroy::MakeRequest(Int directive, Request& request) const {
 bool Destroy::CanStart(const ActivationCity* city, const Request& request) const {
     if (!city || request.directive != 4) return true;
     if (city->GetJustRebelledFrom() == -1) return false;
-    const auto& free = world.cities.grants.game.lists.free;
+    const auto free = world.GetAliveFreeCityIDs();
     return !free.empty() && free.front() != -1;
 }
 
@@ -426,32 +649,79 @@ bool Destroy::UpdatesEndTurnBlockingState() {
     return true;
 }
 
-// Partial. Only rebellion keep and reject directives are supported.
+// Both directive encodings enter the same branches. CanStart only checks
+// the numeric Reject. A present but unknown directive still runs the prefix.
 // Linux XP2 RVA 0x2820030
-void Destroy::Start(Record& city, const Request& request) const {
+void Destroy::Start(Record& city, const Request& request, const CityCommandContext* context) const {
     if (!request.directive) return;
-    const Int directive = *request.directive;
-    const Hash type = GetLastTransferType(city);
-    if ((directive != 2 && directive != 4) || (type != cultural && type != rejected))
-        throw std::invalid_argument("unsupported city decision");
     auto& activation = world.state(city).activation;
     activation.SetJustConqueredFrom(-1);
     activation.SetJustRebelledFrom(-1);
-    world.Signal(Step::command, city, directive);
-    if (directive == 4) {
-        const auto& free = world.cities.grants.game.lists.free;
-        if (free.empty() || free.front() == -1) return;
-        const Int owner = city.key.owner;
-        if (auto* result = world.Transfer(city, free.front(), rejected)) {
-            result->identity.DoRejectedByPlayer(world.pressure, owner);
+    if (context) context->BaseStart(CityCommand::destroy);
+    world.Signal(Step::command, city, *request.directive);
+
+    const Int owner = city.key.owner;
+    auto& diplomacy = world.diplomacy.at(owner);
+    const auto& game = world.cities.grants.game;
+    const Hash directive = Hash(*request.directive);
+    switch (directive) {
+    case 0: case 0x648b5609: // LIBERATE_FOUNDER
+    case 1: case 0x33ada40c: { // LIBERATE_PREVIOUS_OWNER
+        const auto recipient = directive == 0 || directive == 0x648b5609
+            ? GetOriginalOwner : GetOwnerBeforeOccupation;
+        auto* result = world.Transfer(city, recipient(city), liberation);
+        if (!result) return;
+        const Int target = recipient(*result);
+        if (game.processor.players.at(target).major) {
+            if (world.effects.expel_territory)
+                world.effects.expel_territory(owner, target, 2, std::nullopt);
+        } else if (world.effects.expel_tile) {
+            world.effects.expel_tile(owner, 2, result->identity.location, false);
         }
-        return;
+        SetOwnerBeforeOccupation(*result, recipient(*result));
+        SetLiberator(*result, owner);
+        world.SetOccupied(*result, false);
+        diplomacy.ChangeNumCitiesLiberated(recipient(*result), 1);
+        world.Signal(Step::liberated, *result, owner);
+        if (world.effects.report) world.effects.report(0x29115d4a, *result, owner);
+        break;
     }
-    if (type == cultural) {
-        city.identity.ResetAccumulatedIdentity();
-        world.Signal(Step::kept, city, city.key.owner);
+    case 2: case 0x029a5a40: { // Keep
+        const Hash type = GetLastTransferType(city);
+        if (type == cultural) {
+            city.identity.ResetAccumulatedIdentity();
+            world.Signal(Step::kept, city, owner);
+        } else if (type != rejected) {
+            const Int previous = GetOwnerBeforeOccupation(city);
+            const auto& former = game.processor.players.at(previous);
+            const bool free = game.config.slots.at(previous).level == initialization::free_cities;
+            if ((former.alive && !free) || world.rules.occupied_forever) {
+                world.SetOccupied(city, former.valid && former.alive && diplomacy.relations &&
+                    diplomacy.relations->at_war.at(previous));
+                // XP2 stores true here even if IsAtWarWith returned false.
+                diplomacy.SetOccupyingOriginalCity(GetOwnerBeforeOccupation(city), true);
+                world.Signal(Step::occupied, city, GetOwnerBeforeOccupation(city));
+            } else {
+                world.Signal(Step::last_occupied, city, previous);
+            }
+            world.ExpelForeignUnitsFromTerritory(owner, 5);
+        }
+        city.identity.DoCityKept(world.pressure);
+        break;
     }
-    city.identity.DoCityKept(world.pressure);
+    case 3: case 0x880500fc: // Raze
+        diplomacy.ChangeNumCitiesRazed(GetOwnerBeforeOccupation(city), 1);
+        world.Signal(Step::razed, city, GetOwnerBeforeOccupation(city));
+        world.DestroyCity(&city, false);
+        break;
+    case 4: case 0xaac25ec0: { // Reject
+        const auto free = world.GetAliveFreeCityIDs();
+        if (free.empty() || free.front() == -1) return;
+        if (auto* result = world.Transfer(city, free.front(), rejected))
+            result->identity.DoRejectedByPlayer(world.pressure, owner);
+        break;
+    }
+    }
 }
 
 // Linux XP2 RVA 0x2ba10b0

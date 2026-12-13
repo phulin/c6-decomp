@@ -21,6 +21,12 @@ results must remain valid and stable for the call. Event hooks see changes
 in order. They must not reenter the manager or erase records. Cleanup
 invalidates pointers to removed records. There is no rollback on exceptions.
 
+For Consider Raze, supply `CityDecision::just_conquered_from` from the
+live activation record for every owned city. The notification stays
+pending until the last marker clears or the city leaves the roster.
+Its blocker requires tactical permission. [Delivering the city command](city_transfer.md)
+separately requires strategic permission.
+
 ## Evidence
 
 Linux XP2 Steam build 15296837, SHA-256
@@ -36,6 +42,7 @@ manager and instance vtable address points are `0x3af6300` and `0x3af6238`.
 | `0x2d29200`, `0x2d2e250–0x2d2e2d0`, `0x2006720` | Base phase validity, signed inclusive deadline with 32-bit addition, needed and duplicate checks. The candidate's boolean parameter `0x42fc7f19` bypasses duplicates. Compare both optional integers at `0x55c7a3f8`, location, target and type. |
 | `0x2d297a0–0x2d29870`, `0x2d29980–0x2d29a40`, `0x2d2a2d0–0x2d2a3a0` | Production checks the owner's target city, delayed death and queue. Civic and tech require cities and remaining options. A selected legal choice expires the notification. Only tech checks human control. All three use strategic phase eligibility. |
 | `0x27a9f20`, `0x2b5c0d0`, `0x2d2a9c0–0x2d2aae0` | Accumulate four unit counters. Human command notifications retain the movable count minus exclusions. Zero or a changed count expires the record. Count also participates in duplicate detection. Eligibility is tactical. |
+| `0x2d2b730`, `0x2d2b760`, `0x2d2b820`, `0x2d2b850` | Consider Raze uses type 0xdac0133b, blocker 0xf510ddc3, an owner-wide conquest scan and tactical phase eligibility. |
 | `0x2d2f000`, `0x2d2f360`, `0x2d2f4a0–0x2d2f640`, `0x2d30ad0`, `0x2d30b90`, `0x2d31130`, `0x2d311e0` | Auto-notify, conditionally auto-activate, dismiss expired records, then remove all dismissed entries. A changed unit count can add a replacement before the earlier record is dismissed. |
 | `0x2d2e1f0`, `0x2d30ec0`, `0x2ab70e0`, `0x2d313c0` | Automatic activation uses signed severity with threshold 3 on network games and 0 otherwise. Parameter `0xc362976f` bypasses the threshold. A positive lock preempts the first eligible unactivated entry and stops the pass. |
 | `0x208e9e0`, `0x2d2f270`, `0x2d2f2d0`, `0x2d2f3d0`, `0x2d30850–0x2d309f0`, `0x2d30cd0`, `0x2d2dd80`, `0x2d2e450` | Manager component operations validate owner and ID sentinels and type 38. First numeric ID wins. An already dismissed match succeeds without delivery. Activation and dismissal store flags before sending events. |

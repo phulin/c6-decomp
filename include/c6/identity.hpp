@@ -80,6 +80,9 @@ struct Context {
     std::function<Int(PlotCoord)> plot_owner{}, continent{};
     Int starting_capital_population = 0, starting_other_population = 0;
 
+    // An allocated owner may receive a city before its revival signal.
+    // Keep these identities out of living-player iteration and find().
+    std::span<const Player> inactive{};
     [[nodiscard]] const Player* find(Int id) const;
     [[nodiscard]] const Player& player(Int id) const;
     [[nodiscard]] const CulturalIdentity* at(PlotCoord location) const;

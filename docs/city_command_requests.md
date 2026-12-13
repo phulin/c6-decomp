@@ -80,7 +80,9 @@ distinguish the following evidence.
   A local byte comparison matched the type and body against all 32 bytes
   of the accompanying `command.bin`. The persistent test checks its length
   and FNV-1a fingerprint `0xb53dff51`. This checks
-  the message format only. Captured-city Keep execution remains unsupported.
+  the message format. The [transfer tests](city_transfer.md) also deliver
+  Keep and Raze and check selected archived city and RNG fields. The Raze
+  command has fingerprint `0x16e7568a` at the same length.
 * The Scout case uses `c6-re/evidence/linux/city-purchase-native-50818.json`.
   Unit index 20, formation 0, gold yield 2 and location (18, 11) agree with
   the recorded request. The quote is 120. Zero gold fails, 256000 Q8 succeeds,

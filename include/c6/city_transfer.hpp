@@ -4,6 +4,8 @@
 #include "c6/found_city.hpp"
 #include "c6/npc.hpp"
 
+namespace c6 { struct CityCommandContext; }
+namespace c6::unit_lifetime { struct Manager; }
 namespace c6::eras { struct GameEras; }
 
 namespace c6::city_transfer {
@@ -18,12 +20,31 @@ inline constexpr Hash combat = 0xba0d34de, liberation = 0x1586d03c;
 struct Rules {
     Int start = 100, by_culture = 100, liberated = 100;
     Int conquered = 50, original = 50, before_occupation = 50;
+    bool occupied_forever = false, raze_any_city = false;
+    Int captured_damage_percent = 50, center_hit_points = 200;
+    float conquest_population_loss = 0.25f;
+    Hash plot_unit_limit = 1;
+};
+
+struct CityRules {
+    Int population_after_conquest = 0;
+    const PlayerBuildingProduction* buildings = nullptr;
+    void SetPopulationAfterConquest(Int percent);
+    [[nodiscard]] Int CityPopulationAfterConquest(Int population, const Rules&) const;
 };
 
 struct Diplomacy {
     const diplomacy::PlayerDiplomacy* relations = nullptr;
     std::array<bool, 64> permanent{}, occupying{};
-    bool no_penalties = false;
+    bool no_penalties = false, enforce_borders = false;
+    std::array<Int, 64> liberated{}, razed{};
+
+    [[nodiscard]] bool CanEnforceBorders() const;
+    void SetOccupyingOriginalCity(Int other, bool);
+    void ChangeNumCitiesLiberated(Int other, Int delta);
+    void ChangeNumCitiesRazed(Int other, Int delta);
+    [[nodiscard]] Int GetNumCitiesLiberated(Int other) const;
+    [[nodiscard]] Int GetNumCitiesRazed(Int other) const;
 
     [[nodiscard]] bool IsNoOccupationPenalties() const;
     [[nodiscard]] bool IsOccupyingOriginalCity(Int other) const;
@@ -43,7 +64,8 @@ struct State {
 
 enum class Step {
     losing, transferring, remove_governor, destroying, plot_yields, valid_domains,
-    building, expel, spies, city_ai, monopolies, properties, rebelled, kept, command
+    building, expel, spies, city_ai, monopolies, properties, rebelled, kept, command,
+    occupied, last_occupied, liberated, razed, displace_spies, remove_parks
 };
 
 struct Effects {
@@ -58,6 +80,11 @@ struct Effects {
     std::function<bool(Int improvement, Int owner)> can_build{};
     std::function<bool(initialization::Occupant)> dominant{};
     std::function<void(WorkerCityID, Int reason)> placement{};
+    std::function<bool(Int player, Int territory, Int reason, std::optional<PlotCoord>)> expel_territory{};
+    std::function<void(Int player, Int reason, PlotCoord, bool)> expel_tile{};
+    std::function<Hash(const initialization::StartingUnit&, std::span<const initialization::Occupant>)>
+        friendly_count{};
+    std::function<void(Hash event, WorkerCityID, PlotCoord)> removed{};
 };
 
 struct World {
@@ -70,9 +97,11 @@ struct World {
     std::array<Diplomacy, 64> diplomacy{};
     std::array<std::map<Hash, State>, 64> states{};
     identity::Context pressure{};
-    std::vector<identity::Player> loyalty{};
+    std::vector<identity::Player> loyalty{}, inactive{};
     std::vector<const identity::CulturalIdentity*> identities{};
     std::vector<religion::CityReligion*> alive{}, ever_alive{};
+    std::array<CityRules, 64> city_rules{};
+    unit_lifetime::Manager* lifetime = nullptr;
 
     // This object owns the borrowed views used by the bound managers. Keep
     // its address stable. Refresh after external changes to the rosters.
@@ -90,17 +119,30 @@ struct World {
     void SetPurchasedPlots(WorkerCityID, std::span<const Int> plots);
     void DoCityTransferred(Record&, const std::vector<identity::Presence>& previous,
                            Int from, Hash type, Int previous_loyalty_q8);
-    void Destroy(Record* city);
+    [[nodiscard]] bool CanLiberateCityTo(Int player, Int other, bool play_by_cloud) const;
+    [[nodiscard]] bool CanRaze(const Record&, Int player = -1) const;
+    [[nodiscard]] std::span<const Int> GetAliveFreeCityIDs() const;
+    bool ExpelForeignUnitsFromTerritory(Int player, Int reason) const;
+    bool RemovePlotYields(found_city::Plot&);
+    void Clear(WorkerCityID);
+    void Remove(Record&);
+    void CheckSeaDestination(const initialization::StartingUnit&, const Map::Plot&, PlotCoord&) const;
+    void Destroy(Record* city, bool transferring = true);
+    void DestroyCity(Record* city, bool transferring);
     Record* Transfer(Record&, Int target, Hash type);
 };
 
+[[nodiscard]] Int GetOriginalOwner(const Record&);
+[[nodiscard]] bool IsOriginalCapital(const Record&);
+[[nodiscard]] Int GetLiberator(const Record&);
+void SetLiberator(Record&, Int player);
 [[nodiscard]] Int GetOwnerBeforeOccupation(const Record&);
 void SetOwnerBeforeOccupation(Record&, Int);
 [[nodiscard]] Hash GetLastTransferType(const Record&);
 void SetLastTransferType(Record&, Hash);
 [[nodiscard]] Int GetTurnCityFounded(const Record&);
 
-// The registered XP1 Destroy handler supplies both decisions in XP2.
+// The registered XP1 Destroy handler supplies all five decisions in XP2.
 struct Destroy {
     World& world;
     std::optional<Int> handler = 0; // Resolved type index of command 0x7b72d9ea.
@@ -108,10 +150,11 @@ struct Destroy {
         Int type = -1;
         std::optional<Int> directive{};
     };
+    static void SetParameters(Int directive, Request&);
     bool MakeRequest(Int directive, Request&) const;
     [[nodiscard]] bool CanStart(const ActivationCity*, const Request&) const;
     [[nodiscard]] static bool UpdatesEndTurnBlockingState();
-    void Start(Record&, const Request&) const;
+    void Start(Record&, const Request&, const CityCommandContext* = nullptr) const;
 };
 
 struct Player {

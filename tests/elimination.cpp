@@ -1,5 +1,6 @@
 #include "c6/elimination.hpp"
 #include "c6/emergency.hpp"
+#include "c6/city_command_requests.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -299,6 +300,46 @@ void test_liberation() {
     check(f.trace.back() == "missing" && h.IsAlive(0), "missing city still reports");
 }
 
+void test_liberation_command() {
+    Fixture f;
+    auto& w = f.transfers;
+    f.cities.plots.resize(f.map.GetPlotCount());
+    f.cities.center_district = 0;
+    f.cities.workers = [](Record& city) {
+        WorkerInputs inputs{city.key};
+        inputs.food_surplus_q8 = [] { return 0; };
+        return inputs;
+    };
+    w.RefreshViews();
+    w.loyalty.front().martial_law_modifier = 4;
+    const Id previous = w.loyalty.front().id;
+    auto* city = f.cities.Create(0, {previous, false, false, city_transfer::combat}, {14, 8}, false);
+    check(city && previous != 0, "capture for liberation");
+    city_transfer::SetOwnerBeforeOccupation(*city, previous);
+    w.state(*city).activation.SetJustConqueredFrom(previous);
+    f.host.SetAlive(previous, false);
+    bool revived = false;
+    w.effects.signal = [&](city_transfer::Step step, Record& result, Id actor) {
+        if (step != city_transfer::Step::liberated) return;
+        check(actor == 0 && !f.host.IsAlive(previous) && !w.pressure.find(previous) &&
+              w.pressure.player(previous).martial_law_modifier == 4 && result.key.owner == previous &&
+              city_transfer::GetLiberator(result) == actor, "liberated owner exists before revival");
+        f.host.OnCityLiberated(previous, actor, &result);
+        revived = true;
+    };
+    f.processor.players[0].active = true;
+    city_command_requests::World live{w};
+    city_command_requests::Request request;
+    check(live.handlers.MakeRequest(CityCommand::destroy, {{{city_command_requests::key::directive, 0}},
+          {f.grants}}, request), "liberation request");
+    city_command_requests::Message({0, 2, city->key.id}, request).Execute(live);
+    const auto* capital = f.host.GetCapitalCity(previous);
+    check(revived && f.host.IsAlive(previous) && capital && capital->buildings.HasBuilding(0) &&
+          w.pressure.find(previous) && w.pressure.inactive.empty() &&
+          w.pressure.player(previous).martial_law_modifier == 4 && w.pressure.at({14, 8}) == &capital->identity,
+          "liberation signal revives player before final report");
+}
+
 void test_spies() {
     Fixture f;
     auto& h = f.host;
@@ -417,6 +458,7 @@ int main() {
         test_alive();
         test_defeat();
         test_liberation();
+        test_liberation_command();
         test_spies();
         test_victory();
     } catch (const std::exception& error) {
