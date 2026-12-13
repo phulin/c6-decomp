@@ -51,6 +51,7 @@ struct GameSignals {
     Signal<Id, Id> peace_declared;
     Signal<const Plot*, Id> feature_removed, feature_placed;
     Signal<Id, PlotCoord> park_constructed;
+    Signal<StartingUnit*, const City*> unit_created;
     Signal<StartingUnit*, Id, Id, Id> great_person_created;
     Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
     Signal<const governors::Instance*> governor_appointed;

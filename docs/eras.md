@@ -33,7 +33,7 @@ Dark Age losses exclude capitals, rank ascending raw identity pressure, then rou
 
 ## Gameplay signals and era score
 
-`GameEras::Initialize` resets the game through the XP2 reset slot in the vtable at `0x3ac9960`, subscribes when `initializer.game_attached` is true, then sets the configured starting era and turn if the configuration exists. Supply an `EraSignals` instance and dispatch the 25 gameplay signals with resolved event data. Rebinding clears prior handles. The simulator omits logging initialization and the pride moment log subscriber.
+`GameEras::Initialize` resets the game through the XP2 reset slot in the vtable at `0x3ac9960`, subscribes when `initializer.game_attached` is true, then sets the configured starting era and turn if the configuration exists. Supply an `EraSignals` instance for resolved event data. Great Person awards also subscribe directly to the live game signal. Avoid sending the same award through both paths. Rebinding clears prior handles. The simulator omits logging initialization and the pride moment log subscriber.
 
 Each score modifier reads a signed Q8 amount. The effect changes the corresponding whole-point field and reports even zero changes. A listener skips a zero award. For science and culture buildings XP2 writes offsets `0x54` and `0x58` respectively, but their named getters read the opposite fields. The building listener reads the writer fields directly. It awards science once per matching yield row and culture once for a nonempty set of great work collections. Wonders are excluded. A district military domain of 1 and a maximum prerequisite chronology of at least 5 independently qualify for the other two awards.
 

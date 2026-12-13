@@ -13,7 +13,7 @@ using Hash = std::uint32_t;
 using Component = NotificationTarget;
 
 enum class Source { belief, building, civic, district, government, improvement, policy, project, technology,
-                    ability, promotion };
+                    ability, promotion, great_person_birth };
 
 struct Rule {
     Hash hash;

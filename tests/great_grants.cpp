@@ -4,6 +4,8 @@
 #include "c6/player_events.hpp"
 #include "c6/research_effects.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/unit_lifetime.hpp"
+#include "construction_fixture.hpp"
 
 #include "c6/eras.hpp"
 
@@ -87,6 +89,182 @@ struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
     void BalanceSignal(Int, Int) override { trace += 'F'; }
     void Report(Int, religion::FaithReport) override { trace += 'R'; }
 };
+
+void records() {
+    Fixture f;
+    auto& game = f.people;
+    GreatPeoplePoints unattached{game};
+    unattached.SetBonusPointsPerTurn(0, 27);
+    check(!unattached.GetPlayer() && !unattached.CanEarnPoints() && unattached.archive_id == UINT32_MAX &&
+          !unattached.GetBonusPointsPerTurn(0) && unattached.earned_boosts.empty(), "unattached component");
+    unattached.Initialize(f.owner);
+    unattached.SetBonusPointsPerTurn(0, 27);
+    check(unattached.GetBonusPointsPerTurn(0) == 27, "initialize sizes the tables");
+    const Rejection empty, rejected{7, 5};
+    const GuaranteeEntry guarantee;
+    check(empty.individual == none && empty.player == none && rejected.individual == 7 &&
+          rejected.player == 5 && guarantee.player == none && guarantee.person_class == none &&
+          guarantee.era == none, "default and supplied rejection and guarantee values");
+
+    const auto missing = NewTimelineEntry();
+    auto entry = NewTimelineEntry(4, 0, 2, -3);
+    check(!missing.IsValid() && missing.person_class == none && missing.individual == none &&
+          missing.era == none && missing.cost == INT32_MAX && missing.player == none && missing.turn == none &&
+          entry.IsValid() && entry.individual == 4 && entry.person_class == 0 && entry.era == 2 &&
+          entry.cost == -3 && entry.player == none && entry.turn == none, "native timeline construction");
+    game.present[0].player = 1;
+    check(!game.CountPeopleReceivedByPlayerInEra(none, 1) && game.GetPersonBeenRecruitedBy(0) == none,
+          "pending claim absent from historical queries");
+    entry.player = 1;
+    game.past.timeline = {entry, {0, 3, 4, 2}, {1, 1, 8, 1}, missing, {1, 1, 9, 2}};
+    check(game.CountPeopleReceivedByPlayerInEra(2, 1) == 2 &&
+          game.CountPeopleReceivedByPlayerInEra(none, 1) == 3 &&
+          game.CountPeopleReceivedByPlayerInEra(none, none) == 1 &&
+          game.CountPeopleReceivedByPlayerInEra(2, none) == 0 &&
+          game.GetPersonBeenRecruitedBy(4) == 1 && game.GetPersonBeenRecruitedBy(8) == 1 &&
+          game.GetPersonBeenRecruitedBy(7) == none && !f.gameplay.calls,
+          "era wildcard, exact player including none, first historical match");
+}
+
+void creation() {
+    test::ConstructionFixture f;
+    auto& units = f.grants;
+    GreatPeople game{.classes = {{.unit = 0}}, .individuals = {{0, 0, 3}, {0, 0, 2}, {0, 0}},
+                     .eras = {{0, 10}}};
+    score::Eras scores;
+    eras::GameEras eras{f.game, game, f.techs, f.culture, scores};
+    GreatGrants grants{units, eras, f.defs};
+    unit_lifetime::Manager life{f.cities};
+    grants.lifetime = &life;
+    game.grants = &grants;
+    game.Initialize(&f.game, true);
+    eras::EraSignals events;
+    eras.Reset();
+    eras.SubscribeToSignals(events);
+    eras.ChangePlayerEraScorePerGreatPersonEarned(0, 5);
+    f.gameplay.Initialize(3);
+    units.types = {{.hash = 0x3000, .base_moves = 2, .action_charges = 8}};
+    units.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{.impassable = true}; };
+    game.present[0] = {0, 1, 1, 0, 17};
+    game.AddGuarantee(0, 0, none);
+    game.rejections.emplace_back(1, 0);
+    auto& player = units.State(0);
+    auto& signals = f.game.GetSignals();
+    constexpr std::uint32_t key = 0xf1234567;
+    game.individuals[0].hash = game.individuals[1].hash = key;
+    game.individuals[2].hash = 0x7ff;
+    check(game.IndividualAt(2) == &game.individuals[2] && !game.IndividualAt(key) &&
+          game.FindIndividual(key) == &game.individuals[1] && game.FindIndividual(0) == &game.individuals[0] &&
+          !game.FindIndividual(UINT32_MAX) && game.FindIndividual(0x7ff) == &game.individuals[2] &&
+          game.GetIndividualTypeIndex(0x7ff) == none && game.GetIndividualTypeIndex(key) == 1 &&
+          game.GetIndividualIndex(0) == 0 && game.GetIndividualIndex(key) == 1 &&
+          game.GetIndividualIndex(0x1234) == none, "index first, newest equal hash, low non-hash guard");
+    std::string trace;
+    game.report_timeline = [&] { trace += 'T'; };
+    units.dispatch = [&](init::GrantStep step, Int, Unit* unit, Int) {
+        if (step == init::GrantStep::game_unit) {
+            check(unit && !unit->IsGreatPerson(), "initialization precedes assignment");
+            trace += 'I';
+        }
+    };
+    grants.report_unit = [&](const Unit& unit) {
+        check(!unit.GetLocation().IsValid() && unit.great_person_individual == 1 &&
+              unit.GetGreatPersonActionCharges() == 2 && !unit.great_person_class, "assigned before placement");
+        trace += 'S';
+    };
+    f.cities.dispatch = [&](found_city::Step step, auto*, Unit* unit, Int) {
+        if (step == found_city::Step::delayed_death) {
+            check(unit->IsGreatPerson() && !unit->GetLocation().IsValid(), "failed placement death");
+            trace += 'D';
+        }
+    };
+    auto created = signals.unit_created.Subscribe([&](Unit* unit, const auto* city) {
+        check(!city && unit->GetLocation() == east && unit->GetActionCharges() == 8 &&
+              player.movement.units.at(unit->id).remaining_q8 == 512, "explicit location and retained moves");
+        trace += 'U';
+    });
+    auto granted = signals.great_person_created.Subscribe([&](Unit* unit, Int id, Int yield, Int percent) {
+        check(id == 1 && yield == none && percent == 0 && unit->IsGreatPerson(), "resolved creation payload");
+        trace += 'G';
+    });
+    grants.manage_person = [&](Int owner, movement::Id id) {
+        check(!owner && player.units.contains(id), "manage signal carries new ID");
+        trace += 'A';
+    };
+    grants.report_grant = [&](const Unit& unit, Int type, Int id) {
+        check(unit.great_person_class == type && !type && id == 1, "created report");
+        trace += 'R';
+    };
+    check(!game.CreatePerson(0, UINT32_MAX, east) && !game.CreatePerson(0, 0x7ff, east), "missing person");
+    game.individuals[0].person_class = none;
+    check(!game.CreatePerson(0, 0, east), "missing class");
+    game.classes[0].has_unit = false;
+    check(!game.CreatePerson(0, key, east) && trace.empty() && player.units.empty(), "missing unit");
+    game.classes[0].has_unit = true;
+    check(!game.CreatePerson(0, key, east) && trace == "ISD" && !f.gameplay.calls &&
+          player.units.empty() && player.movement.units.empty() && player.movement.formations.empty() &&
+          player.GetPeakUnits() == 1 && !scores.current[0].points[17], "rejected tile immediately destroys unit");
+    units.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{}; };
+    check(game.CreatePerson(0, key, east) && trace == "ISDISUGAR" && scores.current[0].points[17] == 5 &&
+          units.occupants.GetUnits(east, 0).size() == 1 && game.past.timeline.empty() &&
+          game.present[0].player == 1 && game.present[0].turn == none && game.guarantees.size() == 1 &&
+          game.rejections.size() == 1 && !f.gameplay.calls && f.gameplay.seed == 3,
+          "direct creation bypasses spawn search, timeline, guarantees and RNG");
+    created();
+    granted();
+}
+
+void history_events() {
+    Fixture f;
+    auto& game = f.people;
+    const auto& unit_signal = f.game.GetSignals().great_person_created;
+    Unit unit{0, 0, 16};
+    unit.operations.SetLocation(west);
+    std::vector<std::uint32_t> types;
+    history::OnGreatPersonCreated listener{f.grants,
+        [&](std::uint32_t type, Int actor, PlotCoord plot, std::uint32_t key, Int person) {
+            check(actor == 0 && plot == west && key == 0xe6d72764 && !person, "record uses live individual");
+            types.push_back(type);
+        }};
+    auto handle = listener.SubscribeToSignal();
+    listener.HandleSignal(nullptr, 0, gold, 70);
+    listener.HandleSignal(&unit, 0, gold, 70);
+    unit.great_person_individual = 0;
+    unit.great_person_class = 1;
+    game.individuals[0].era = none;
+    unit_signal.Emit(&unit, 0, faith, 50);
+    game.individuals[0].era = 1;
+    game.individuals[0].person_class = none;
+    unit_signal.Emit(&unit, 0, gold, 50);
+    game.individuals[0].person_class = 0;
+    game.classes[0].available_in_timeline = false;
+    unit_signal.Emit(&unit, 0, gold, 90);
+    game.classes[0].available_in_timeline = true;
+    f.game.game_attached = false;
+    unit_signal.Emit(&unit, 0, gold, 90);
+    f.game.game_attached = true;
+    check(types.empty(), "game, unit, references and timeline eligibility required");
+    listener.HandleSignal(&unit, 2, faith, 50);
+    unit_signal.Emit(&unit, 2, gold, 51);
+    unit_signal.Emit(&unit, 2, gold, 49);
+    game.current_era = 0;
+    unit_signal.Emit(&unit, none, faith, -10);
+    game.individuals[0].era = 2;
+    unit_signal.Emit(&unit, none, 0, 80);
+    game.eras[2].chronology = 1;
+    unit_signal.Emit(&unit, 2, none, 0);
+    check(types == std::vector<std::uint32_t>{0x3434e197, 0x26d374e9, 0xa5b11314, 0xb793f6ff,
+                                              0xa5b11314, 0xb793f6ff},
+          "patronage threshold, current, older, future, and tied chronology with distinct indexes");
+    listener.UnsubscribeFromSignal(handle);
+    check(!handle && unit_signal.Empty(), "detach and clear live handle");
+    unit_signal.Emit(&unit, 2, gold, 50);
+    f.game.game_attached = false;
+    bool removed = false;
+    handle = [&] { removed = true; };
+    listener.UnsubscribeFromSignal(handle);
+    check(!handle && !removed && types.size() == 6 && !f.gameplay.calls, "detached game only clears handle");
+}
 
 void spawn() {
     Fixture f;
@@ -322,9 +500,11 @@ void earned_boosts() {
     others.OnGreatPersonCreated(unit, 999, 3, 5, foreign, f.gameplay);
     check(f.gameplay.calls == 4, "exhausted matching pool consumes no further draw");
     check(civic.Initialize(0, false, false) && civic.Apply(f.points), "install domestic inspiration");
+    check(f.people.CreatePerson(0, 0, east) && first.culture.boost_triggered[0] &&
+          f.people.past.timeline.size() == 1 && f.gameplay.calls == 5 && f.gameplay.seed == 0xd08e6fac,
+          "direct creation can repeat a recruited individual and draws only for its inspiration");
     f.points.OnGreatPersonCreated(unit, none, 4, 15, local, f.gameplay);
-    check(first.culture.boost_triggered[0] && f.gameplay.calls == 5 && f.gameplay.seed == 0xd08e6fac,
-          "domestic inspiration ignores the supplied individual, currency and percentage");
+    check(f.gameplay.calls == 5, "exhausted inspiration ignores the supplied individual, currency and percentage");
 }
 
 void recruitment() {
@@ -366,7 +546,10 @@ void recruitment() {
     };
     people.report_timeline = [&] { f.trace += 'T'; };
     people.report_points = [&](Int) { f.trace += 'P'; };
-    people.RecruitPerson(f.points, 0);
+    people.individuals[0].hash = 0x3100;
+    people.RecruitPerson(f.points, 0x3101);
+    check(f.trace.empty() && !f.gameplay.calls, "unknown person hash leaves the claim pending");
+    people.RecruitPerson(f.points, 0x3100);
     check(f.trace == "USECGARTP" && f.points.GetPointsTotal(0) == 9 && player.units.size() == 1 &&
           f.units.occupants.GetUnits(start, 0).size() == 1 && f.gameplay.calls == 1 &&
           f.gameplay.seed == 0xc5531b80, "recruitment ordering, roster and singleton RNG");
@@ -640,6 +823,9 @@ void guarantees() {
 
 int main() {
     try {
+        records();
+        creation();
+        history_events();
         spawn();
         component();
         lifecycle();

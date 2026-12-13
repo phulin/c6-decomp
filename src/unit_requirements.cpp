@@ -4,6 +4,8 @@
 #include "c6/dismissal_commands.hpp"
 #include "c6/fortify.hpp"
 #include "c6/healing.hpp"
+#include "c6/great_people.hpp"
+#include "c6/player_events.hpp"
 #include "c6/plot_views.hpp"
 #include "c6/ranged_operations.hpp"
 #include "c6/relation_requirements.hpp"
@@ -36,6 +38,42 @@ const PlotUnit* UnitConditions::Participant(const Object& context, const Object&
 
 UnitArguments UnitConditions::Arguments(const Parameters& p) const {
     return arguments ? arguments(p) : UnitArguments{};
+}
+
+// Linux XP2 RVA 0x23b5790
+std::string_view GreatPersonTypeMatches::GetTypeName() { return "REQUIREMENT_GREAT_PERSON_TYPE_MATCHES"; }
+
+// Linux XP2 RVA 0x23b57b0
+bool GreatPersonTypeMatches::OnInitialize(const Parameters& parameters) {
+    events_.Clear();
+    type_ = units_.Arguments(parameters).type;
+    if (units_.HasUnit(GetSubject())) {
+        auto& signals = units_.Grants().game.GetSignals();
+        events_.handles.push_back(signals.great_person_created.Subscribe(
+            // Linux XP2 RVA 0x24114c0
+            [this](const PlotUnit* unit, std::int32_t person, std::int32_t, std::int32_t) {
+                OnGreatPersonCreated(unit, person);
+            }));
+    }
+    return type_ != -1;
+}
+
+// Linux XP2 RVA 0x23b5960
+State GreatPersonTypeMatches::Test() {
+    if (!units_.HasUnit(GetSubject())) return NeverMet;
+    const auto* unit = units_.Unit(GetSubject());
+    if (!unit) return NeverMet;
+    if (unit->IsGreatPerson()) return type_ == unit->GetGreatPerson().person_class ? AlwaysMet : NeverMet;
+    const auto* people = units_.people;
+    if (!people || std::size_t(type_) >= people->classes.size()) return NeverMet;
+    const auto& row = people->classes[type_];
+    if (!row.has_unit || std::size_t(row.unit) >= units_.Grants().types.size()) return NeverMet;
+    return unit->GetType() == row.unit ? NotMet : NeverMet;
+}
+
+// Linux XP2 RVA 0x23b5a40
+void GreatPersonTypeMatches::OnGreatPersonCreated(const PlotUnit* unit, std::int32_t) {
+    if (unit && units_.HasUnit(GetSubject()) && data_.SameUnit(GetSubject(), *unit)) Invalidate();
 }
 
 // Linux XP2 RVA 0x2395ee0
@@ -453,7 +491,9 @@ bool UnitTypeMatches::OnInitialize(const Parameters& p) {
 
 bool UnitConditions::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
     modifiers::RequirementSystem::Factory factory;
-    if (name == UnitAdjacentToOwnerTerritory::GetTypeName())
+    if (name == GreatPersonTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<GreatPersonTypeMatches>(*this); };
+    else if (name == UnitAdjacentToOwnerTerritory::GetTypeName())
         factory.create = [this] { return std::make_shared<UnitAdjacentToOwnerTerritory>(*this); };
     else if (name == UnitDomainMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<UnitDomainMatches>(*this); };

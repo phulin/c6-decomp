@@ -48,6 +48,7 @@ struct Individual {
     Int person_class, era;
     Int action_charges = 0;
     bool birth_modifiers = false; // Resolved nonempty birth modifier query
+    std::optional<std::uint32_t> hash{};
 };
 
 struct MapLimit {
@@ -125,6 +126,7 @@ struct GreatPersonEarnedBoost {
 
 class GreatPeoplePoints {
 public:
+    explicit GreatPeoplePoints(GreatPeople& game); // Unattached, before Initialize.
     // Keep definition counts stable between resets.
     GreatPeoplePoints(GreatPeople& game, Player* owner);
     std::uint64_t archive_id = UINT32_MAX;
@@ -184,6 +186,8 @@ private:
 
 struct Rejection {
     Int individual, player;
+    Rejection();
+    Rejection(Int person, Int owner);
     [[nodiscard]] bool MatchesIndividual(Int person) const;
 };
 
@@ -195,6 +199,7 @@ struct NewPersonInitializationParameters {
 
 struct GuaranteeEntry {
     Int person_class, player, era;
+    GuaranteeEntry();
     GuaranteeEntry(Int type, Int recipient, Int required_era);
 };
 
@@ -253,6 +258,12 @@ struct GreatPeople {
     void OnGameEraChanged(Int previous, Int next);
     void OnPlayerEraChanged(Int player, Int previous, Int next);
 
+    [[nodiscard]] const Individual* IndividualAt(std::uint32_t key) const;
+    [[nodiscard]] const Individual* FindIndividual(std::uint32_t key) const;
+    [[nodiscard]] Int GetIndividualTypeIndex(std::uint32_t key) const;
+    [[nodiscard]] Int GetIndividualIndex(std::uint32_t key) const;
+    [[nodiscard]] Int CountPeopleReceivedByPlayerInEra(Int era, Int player) const;
+    [[nodiscard]] Int GetPersonBeenRecruitedBy(Int person) const;
     [[nodiscard]] Int GetLastEra() const;
     [[nodiscard]] Int GetNextEra(Int era) const;
     [[nodiscard]] Int AdjustForGameSpeed(Int cost) const;
@@ -288,6 +299,7 @@ struct GreatPeople {
     void RecruitPerson(GreatPeoplePoints& points, Int person);
     [[nodiscard]] PlotCoord GetBestSpawnLocation(Int type, Int player) const;
     [[nodiscard]] bool HasPassiveEffect(Int person) const;
+    bool CreatePerson(Int player, std::uint32_t key, const PlotCoord& location);
     bool GrantPerson(Entry& entry, Int player, NewPersonInitializationParameters parameters = {});
     bool AwardFreePersonByClass(Int player, Int type);
     void AddGuarantee(Int player, Int type, Int era);
@@ -299,6 +311,9 @@ struct GreatPeople {
     void CheckLapsedClaims();
 };
 
+// Native construction order differs from the shared aggregate's storage order.
+[[nodiscard]] Entry NewTimelineEntry();
+[[nodiscard]] Entry NewTimelineEntry(Int person, Int type, Int era, Int cost);
 [[nodiscard]] Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay);
 
 } // namespace c6::great_people

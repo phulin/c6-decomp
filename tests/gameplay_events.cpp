@@ -1,5 +1,8 @@
 #include "effect_owner_fixture.hpp"
 #include "c6/gameplay_events.hpp"
+#include "c6/great_grants.hpp"
+#include "c6/eras.hpp"
+#include "c6/player_events.hpp"
 #include "c6/plot_requirements.hpp"
 
 namespace {
@@ -94,6 +97,45 @@ void player_events() {
     check(f.count(o.MakeObject(0, 0, 3)) == 1 && f.count(o.MakeObject(0, 0, 2)) == 1, "separate religions");
 }
 
+void births() {
+    EventFixture f;
+    using Ref = ev::GreatPersonIndividualReference;
+    auto& unit = f.unit;
+    init::StartingUnit other{0, 0, 43}, alias{0, 0, 42};
+    const Ref empty, first{&unit, 1};
+    check(!empty.unit && empty.person == -1 && first == Ref::Create(&unit, 1) &&
+          first != Ref{&unit, 2} && first != Ref{&alias, 1}, "pointer and person equality");
+    check(ev::UnitComponentLess(nullptr, &unit) && !ev::UnitComponentLess(nullptr, nullptr) &&
+          !ev::UnitComponentLess(&unit, nullptr) && !ev::UnitComponentLess(&unit, &alias) &&
+          ev::UnitComponentLess(&unit, &other) && first < Ref{&other, 2} &&
+          !(first < Ref{&other, 0}) && !(first < Ref{&unit, 2}), "strict comparison on both fields");
+
+    great_people::GreatPeople people{.classes = {{.unit = 0}}, .individuals = {{0, 0}, {0, 0, 3, true}},
+                                   .eras = {{0, 10}}};
+    score::Eras scores;
+    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    great_people::GreatGrants grants{f.grants, eras, f.defs};
+    people.grants = &grants;
+    f.grants.types = {{.hash = 0x1234, .base_moves = 2}};
+    f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
+    f.objects.rules[{Source::great_person_birth, 1}] = {12, {"C", "missing", "B", "A"}};
+    f.objects.rules[{Source::great_person_birth, 5}] = {13, {"A"}};
+    auto& e = f.events;
+    e.OnGreatPersonCreated_AttachGameEffects(people, nullptr, 1, -1, 0);
+    e.OnGreatPersonCreated_AttachGameEffects(people, &unit, -1, -1, 0);
+    e.OnGreatPersonCreated_AttachGameEffects(people, &unit, 5, -1, 0);
+    e.OnGreatPersonCreated_AttachGameEffects(people, &unit, 0, -1, 0);
+    check(f.applications.empty() && !unit.GetModifierObject(), "no birth owner for rejected or empty selections");
+    e.OnGreatPersonCreated_AttachGameEffects(people, &unit, 1, 2, 75);
+    check(f.applications == "AC" && f.count(unit.GetModifierObject()) == 2,
+          "signal individual selects ordered birth rows, including run-once");
+    e.OnUnitDestroyed_DetachGameEffects(&unit);
+    check(!f.count(unit.GetModifierObject()), "birth effects belong to the primary unit");
+    e.BindGreatPeople(people);
+    check(people.CreatePerson(0, 1, f.p.location) && f.applications == "ACAC" && !f.gameplay.calls,
+          "direct creation attaches modifiers synchronously");
+}
+
 void unit_events() {
     EventFixture f;
     auto& e = f.events;
@@ -181,6 +223,7 @@ void city_events() {
 int main() {
     player_events();
     unit_events();
+    births();
     buildings();
     city_events();
 }

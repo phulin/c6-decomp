@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include "c6/culture_components.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/secret_societies.hpp"
 #include "c6/climate.hpp"
@@ -299,6 +300,30 @@ Id Game::RegisterComponent(const char* name, Factory create) {
     return Install(factories, name, std::move(create));
 }
 
+// Linux XP2 RVA 0x29ce140
+const great_people::GreatPeople* GreatPeopleComponent::Get(const Game& game) {
+    const auto* component = dynamic_cast<const GreatPeopleComponent*>(game.GetComponentByIndex(game.great_people_index));
+    return component ? &component->people : nullptr;
+}
+
+// Linux XP2 RVA 0x29ce160
+great_people::GreatPeople* GreatPeopleComponent::Edit(Game& game) {
+    auto* component = dynamic_cast<GreatPeopleComponent*>(game.EditComponentByIndex(game.great_people_index));
+    return component ? &component->people : nullptr;
+}
+
+// Linux XP2 RVA 0x29ce180
+void GreatPeopleComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
+    game.great_people_index = game.RegisterComponent(name, std::move(factory));
+    game.great_people_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x29ce200
+std::unique_ptr<GreatPeopleComponent> GreatPeopleComponent::CreateComponent(
+        initialization::Initializer& game, great_people::GreatPeople& people) {
+    return std::make_unique<GreatPeopleComponent>(game, people);
+}
+
 // Linux XP2 RVA 0x2660e50
 void Game::RegisterComponents() {
     EditParent().RegisterComponents(0xbd0269dd);
@@ -323,6 +348,8 @@ void XP2Game::RegisterComponents() {
             BarbarianManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "UnitManager")
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GreatPeople")
+            GreatPeopleComponent::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GameClimate")
             climate::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "RandomEvents")

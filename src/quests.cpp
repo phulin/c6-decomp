@@ -3,6 +3,7 @@
 #include "c6/civics.hpp"
 #include "c6/eras.hpp"
 #include "c6/pillage.hpp"
+#include "c6/player_events.hpp"
 #include "c6/research.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -277,6 +278,13 @@ void Manager::SubscribeGreatPerson(Registration& quest) {
     quest.Clear(2);
     quest.handles[2] = signals.great_person.Subscribe(
         [this](Id owner, bool person, Id type) { OnGreatPersonCreated(owner, person, type); });
+    if (people && people->parent) {
+        quest.handles[3] = people->parent->GetSignals().great_person_created.Subscribe(
+            [this](const initialization::StartingUnit* unit, Id, Id, Id) {
+                if (unit) OnGreatPersonCreated(unit->GetOwner(), unit->IsGreatPerson(),
+                                                unit->GetGreatPerson().person_class);
+            });
+    }
 }
 
 // Linux XP2 RVA 0x26a7460

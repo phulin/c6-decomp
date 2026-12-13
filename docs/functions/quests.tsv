@@ -60,7 +60,7 @@ rva	implementation	test	status	limits
 0x2c96650	c6::quests::Manager::OnCityChangesReligion	tests/quests.cpp:TestConversionAndCamp	implemented	Capital status supplied
 0x2c966f0	c6::quests::Manager::IsConversionValid	tests/quests.cpp:TestConversionAndCamp	implemented	Capital and religion state supplied
 0x2c96770	c6::quests::Manager::StartConversion	tests/quests.cpp:TestConversionAndCamp	implemented	-
-0x2c96c40	c6::quests::Manager::SubscribeGreatPerson	tests/quests.cpp:TestQuestListeners	implemented	Local signals
+0x2c96c40	c6::quests::Manager::SubscribeGreatPerson	tests/quests.cpp:TestQuestListeners, TestLiveGreatPerson	implemented	Live game event when the Great People manager is bound.
 0x2c96ce0	c6::quests::Manager::OnGreatPersonCreated	tests/quests.cpp:TestDistrictsAndPeople	implemented	Resolved unit owner, class and Great Person flag
 0x2c96dd0	c6::quests::Manager::IsAnyClassValid	tests/quests.cpp:TestDistrictsAndPeople	implemented	-
 0x2c96e30	c6::quests::Manager::StartGreatPerson	tests/quests.cpp:TestDistrictsAndPeople	implemented	-

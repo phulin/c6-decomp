@@ -2,6 +2,7 @@
 
 #include "c6/plot_unit_requirements.hpp"
 
+namespace c6::great_people { struct GreatPeople; }
 namespace c6::combat { struct ProposedCombat; }
 namespace c6::found_city { struct Record; }
 namespace c6::initialization { struct StartingGrants; }
@@ -24,6 +25,7 @@ struct UnitConditions {
     Signal<const PlotUnit&> formation_changed{}, levied{};
     Signal<const found_city::Record*, Int, Int> city_religion{};
     Signal<const found_city::Record*> conquered{};
+    const great_people::GreatPeople* people = nullptr;
 
     initialization::StartingGrants& Grants() const;
     const PlotUnit* Unit(const Object&) const;
@@ -43,6 +45,16 @@ struct UnitRequirement : PlotPairRequirement {
     explicit UnitRequirement(UnitConditions& data) : PlotPairRequirement(data.plots), units_(data) {}
 protected:
     UnitConditions& units_;
+};
+
+struct GreatPersonTypeMatches final : UnitRequirement {
+    using UnitRequirement::UnitRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnGreatPersonCreated(const PlotUnit*, std::int32_t person);
+private:
+    std::int32_t type_ = -1;
 };
 
 struct UnitAdjacentToOwnerTerritory final : UnitRequirement {

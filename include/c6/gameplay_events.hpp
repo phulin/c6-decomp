@@ -2,9 +2,22 @@
 
 #include "c6/effect_owners.hpp"
 
+namespace c6::great_people { struct GreatPeople; }
 namespace c6::requirements { struct PlotConditions; }
 
 namespace c6::modifiers::events {
+
+struct GreatPersonIndividualReference {
+    Unit* unit;
+    Id person;
+    GreatPersonIndividualReference();
+    GreatPersonIndividualReference(Unit*, Id);
+    static GreatPersonIndividualReference Create(Unit*, Id);
+    bool operator==(const GreatPersonIndividualReference&) const;
+    bool operator<(const GreatPersonIndividualReference&) const;
+};
+
+bool UnitComponentLess(const Unit*, const Unit*);
 
 struct GameplayEvents : GameEventHandler {
     GameplayEvents(Objects& objects, ModifierSystem& system) : objects(objects), system(system) {}
@@ -12,6 +25,8 @@ struct GameplayEvents : GameEventHandler {
     ModifierSystem& system;
     // Resolve additional host-defined modifier objects during deletion scans.
     std::function<Component(const Object&)> city_component{}, unit_component{};
+    void BindGreatPeople(const great_people::GreatPeople&);
+    void OnGreatPersonCreated_AttachGameEffects(const great_people::GreatPeople&, Unit*, Id type, Id yield, Id percent);
     void BindPlots(requirements::PlotConditions&);
     void OnCivicCulturevated_AttachGameEffects(const Player* subject, Id type);
     void OnPolicyEnacted_AttachGameEffects(const Player* subject, Id type);

@@ -3,6 +3,7 @@
 #include "c6/eras.hpp"
 #include "c6/player_events.hpp"
 #include "c6/training.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <limits>
 #include <stdexcept>
@@ -59,11 +60,31 @@ Int player_era(const GreatGrants& grants, const GreatGrants::Unit& unit) {
     return grants.units.game.players.at(unit.owner).era;
 }
 
+void dispatch_created(GreatGrants& grants, GreatGrants::Unit& unit) {
+    grants.units.game.GetSignals().unit_created.Emit(&unit, nullptr);
+    if (grants.created) grants.created(unit);
+}
+
+void dispatch_person(GreatGrants& grants, GreatGrants::Unit& unit, Int player, movement::Id id,
+                     Int person, Int type, Int yield, Int percent) {
+    grants.units.game.GetSignals().great_person_created.Emit(&unit, person, yield, percent);
+    if (grants.granted) grants.granted(unit, person, yield, percent);
+    if (!grants.HasPassiveEffect(unit) || grants.GetGreatPersonEra(unit) == none ||
+        Int(std::int64_t{grants.GetGreatPersonEraChronologyIndex(unit)} + 1) <
+            grants.units.game.players.at(player).era) {
+        if (grants.manage_person) grants.manage_person(player, id);
+    }
+    if (grants.report_grant) grants.report_grant(unit, type, person);
+}
+
 } // namespace
 
 // Linux XP2 RVA 0x29d3b60
 NewPersonInitializationParameters::NewPersonInitializationParameters()
     : finish_moves(false), outside_timeline(false), yield(none), percent(0) {}
+
+// Linux XP2 RVA 0x29ce4b0
+GuaranteeEntry::GuaranteeEntry() : person_class(none), player(none), era(none) {}
 
 // Linux XP2 RVA 0x29ce4c0
 GuaranteeEntry::GuaranteeEntry(Int type, Int recipient, Int required_era)
@@ -189,19 +210,43 @@ bool GreatPeople::GrantPerson(Entry& entry, Int player, NewPersonInitializationP
     // Placement's return code is ignored. Even a blocked unit gets the signals.
     units.Set(*unit, location, true);
     if (parameters.finish_moves) units.State(player).movement.FinishUnitMoves(unit->id, units.reports);
-    if (grants->created) grants->created(*unit);
+    dispatch_created(*grants, *unit);
+    const auto id = unit->GetID();
     if (parameters.outside_timeline) past.timeline.push_back(entry);
     else RemoveAndReplacePerson(entry);
-    units.game.GetSignals().great_person_created.Emit(unit, person, parameters.yield, parameters.percent);
-    if (grants->granted) grants->granted(*unit, person, parameters.yield, parameters.percent);
-    if (!grants->HasPassiveEffect(*unit) || grants->GetGreatPersonEra(*unit) == none ||
-        Int(std::int64_t{grants->GetGreatPersonEraChronologyIndex(*unit)} + 1) <
-            units.game.players.at(player).era) {
-        if (grants->manage_person) grants->manage_person(player, unit->id);
-    }
-    if (grants->report_grant) grants->report_grant(*unit, type, person);
+    dispatch_person(*grants, *unit, player, id, person, type, parameters.yield, parameters.percent);
     if (report_timeline) report_timeline();
     CheckGuarantees(none, none);
+    return true;
+}
+
+// Linux XP2 RVA 0x29d3060
+bool GreatPeople::CreatePerson(Int player, std::uint32_t key, const PlotCoord& location) {
+    const auto person = GetIndividualIndex(key);
+    if (person == none) return false;
+    const auto* definition = IndividualAt(person);
+    if (!definition || !valid(classes, definition->person_class)) return false;
+    const auto type = definition->person_class;
+    const auto& rule = classes[type];
+    if (!rule.has_unit || rule.unit == none) return false;
+    if (!grants) throw std::logic_error("missing Great Person roster");
+    auto& units = grants->units;
+    if (!valid(units.types, rule.unit)) return false;
+    auto* unit = units.InitUnit(player, rule.unit, initialization::invalid);
+    if (!unit) return false;
+    grants->Set(*unit, person, type, definition->action_charges);
+    if (!units.Set(*unit, location, 1, 0)) {
+        auto* manager = grants->lifetime;
+        if (!manager && units.game.components)
+            manager = unit_lifetime::Manager::Edit(*units.game.components);
+        if (!manager || &manager->world.grants != &units)
+            throw std::logic_error("failed Great Person placement requires the roster's unit manager");
+        manager->DestroyUnit(unit, false);
+        return false;
+    }
+    const auto id = unit->GetID();
+    dispatch_created(*grants, *unit);
+    dispatch_person(*grants, *unit, player, id, person, type, none, 0);
     return true;
 }
 
@@ -246,3 +291,39 @@ void GreatPeople::CheckGuarantees(Int era, Int player) {
 }
 
 } // namespace c6::great_people
+
+namespace c6::history {
+
+// Linux XP2 RVA 0x29e1950
+std::function<void()> OnGreatPersonCreated::SubscribeToSignal() const {
+    auto& events = grants.units.game.GetSignals();
+    return events.great_person_created.Subscribe(
+        [listener = *this](const initialization::StartingUnit* unit, Id person, Id yield, Id percent) {
+            listener.HandleSignal(unit, person, yield, percent);
+        });
+}
+
+// Linux XP2 RVA 0x29e19c0
+void OnGreatPersonCreated::HandleSignal(const initialization::StartingUnit* unit, Id, Id yield, Id percent) const {
+    if (!grants.units.game.game_attached || !unit) return;
+    const auto& people = grants.eras.people;
+    const auto person = unit->GetGreatPerson().individual;
+    const auto* row = people.IndividualAt(person);
+    if (!row || Hash(row->era) >= people.eras.size() || Hash(row->person_class) >= people.classes.size()
+        || !people.classes[row->person_class].available_in_timeline) return;
+    Hash type;
+    if (percent >= 50 && yield == grants.defs.types.faith) type = 0x3434e197;
+    else if (percent >= 50 && yield == grants.defs.types.gold) type = 0x26d374e9;
+    else if (great_people::GetMaxEra(people.eras, grants.eras.GetCurrentEra(), row->era) == row->era)
+        type = 0xa5b11314;
+    else type = 0xb793f6ff;
+    handle_moment(type, unit->GetOwner(), unit->GetLocation(), 0xe6d72764, person);
+}
+
+// Linux XP2 RVA 0x29e1b50
+void OnGreatPersonCreated::UnsubscribeFromSignal(std::function<void()>& handle) const {
+    if (grants.units.game.IsInstanced() && handle) handle();
+    handle = {};
+}
+
+} // namespace c6::history

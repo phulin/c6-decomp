@@ -271,10 +271,17 @@ void components_setup() {
     game.RegisterComponent("GameArchaeology", [&] {
         return std::make_unique<components::GameArchaeologyComponent>(f.w);
     });
-    game.RegisterComponent("GreatPeople", [&] {
-        return std::make_unique<components::GreatPeopleComponent>(f.game, people);
+    using People = components::GreatPeopleComponent;
+    const auto slot = game.great_people_index;
+    check(slot < game.factories.size() && game.factories[slot].name == "GreatPeople" &&
+          game.great_people_hash == init::MakeHash("GreatPeople") &&
+          !People::Get(game) && !People::Edit(game), "registered slot before creation");
+    People::RegisterComponent(game, "GreatPeople", [&] {
+        return People::CreateComponent(f.game, people);
     });
     game.CreateComponents();
+    check(game.great_people_index == slot && People::Get(game) == &people && People::Edit(game) == &people &&
+          !people.parent && people.present.empty(), "replaced factory binds the same manager before initialization");
     f.game.InitializeBaseComponents();
     check(f.w.records.empty() && f.culture.works.empty() && people.present.size() == 2 &&
           !f.game.GetSignals().game_era_changed.Empty() && !f.gameplay.calls,

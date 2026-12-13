@@ -2,6 +2,7 @@
 
 #include "c6/great_activation.hpp"
 #include "c6/player_events.hpp"
+#include "c6/pillage.hpp"
 #include "c6/upkeep.hpp"
 
 #include <algorithm>
@@ -141,8 +142,12 @@ Q8 CityView::GetCityHappinessGreatPersonModifier(Happiness state, Int type) cons
     return total;
 }
 
+// The host binds the definition collection. Archive synchronisation is external.
+// Linux XP2 RVA 0x2b11300
+GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game) : game(game), player(nullptr) {}
+
 // A null owner supports isolated queries before the component is attached.
-GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game, Player* owner) : game(game), player(owner) {
+GreatPeoplePoints::GreatPeoplePoints(GreatPeople& game, Player* owner) : GreatPeoplePoints(game) {
     if (owner) Initialize(*owner);
     else Reset();
 }
@@ -540,6 +545,21 @@ bool GreatPeople::IsPersonAnywhereInTimeline(Int person) const {
         || GetAvailablePerson(person);
 }
 
+// Linux XP2 RVA 0x29d0db0
+Int GreatPeople::CountPeopleReceivedByPlayerInEra(Int era, Int player) const {
+    Int count = 0;
+    for (const auto& row : past.timeline)
+        if ((era == none || row.era == era) && row.player == player) count = add(count, 1);
+    return count;
+}
+
+// Linux XP2 RVA 0x29d24b0
+Int GreatPeople::GetPersonBeenRecruitedBy(Int person) const {
+    for (const auto& row : past.timeline)
+        if (row.individual == person) return row.player;
+    return none;
+}
+
 // Linux XP2 RVA 0x29d2580
 bool GreatPeople::IsPersonClaimedAnywhereInTimeline(Int person, Int player) const {
     const auto matches = [&](const Entry& row) {
@@ -597,6 +617,20 @@ Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay) {
     return candidates[gameplay.Get(std::uint16_t(candidates.size()))];
 }
 
+// Linux XP2 RVA 0x29ce270
+Entry NewTimelineEntry() { return {}; }
+
+// Linux XP2 RVA 0x29ce290
+Entry NewTimelineEntry(Int person, Int type, Int era, Int cost) {
+    return {type, none, person, era, cost};
+}
+
+// Linux XP2 RVA 0x29ce430
+Rejection::Rejection() : individual(none), player(none) {}
+
+// Linux XP2 RVA 0x29ce440
+Rejection::Rejection(Int person, Int owner) : individual(person), player(owner) {}
+
 // Linux XP2 RVA 0x29d2a30
 Entry GreatPeople::RollNewPerson(Int type, Int era, bool ignore_map, Int player) {
     std::vector<Int> candidates;
@@ -606,13 +640,13 @@ Entry GreatPeople::RollNewPerson(Int type, Int era, bool ignore_map, Int player)
         last = era;
         era = GetNextEra(era);
     }
-    if (candidates.empty()) return {};
+    if (candidates.empty()) return NewTimelineEntry();
     if (!gameplay) throw std::logic_error("missing Great People gameplay RNG");
     const auto person = ChooseAtRandom(candidates, *gameplay);
     const auto actual = GetClassOfIndividual(person);
-    if (actual == none) return {};
+    if (actual == none) return NewTimelineEntry();
     const auto selected_era = individuals[person].era;
-    return {actual, none, person, selected_era, CalculatePersonCost(actual, selected_era)};
+    return NewTimelineEntry(person, actual, selected_era, CalculatePersonCost(actual, selected_era));
 }
 
 void Listeners::Clear() {
@@ -626,7 +660,7 @@ Listeners::~Listeners() { Clear(); }
 void GreatPeople::Reset() {
     timeline_initialized = false;
     past.timeline.clear();
-    present.assign(classes.size(), Entry{});
+    present.assign(classes.size(), NewTimelineEntry());
     for (Int type = 0; valid(present, type); ++type) present[type].person_class = type;
     rejections.clear();
     guarantees.clear();
@@ -756,6 +790,34 @@ Int GreatPeople::GetNumActiveClaims(Int player) const {
     return Int(std::ranges::count(present, player, &Entry::player));
 }
 
+// Linux XP2 RVA 0x242f9e0
+const Individual* GreatPeople::IndividualAt(std::uint32_t key) const {
+    return key < individuals.size() ? &individuals[key] : nullptr;
+}
+
+// Linux XP2 RVA 0x2869e40
+const Individual* GreatPeople::FindIndividual(std::uint32_t key) const {
+    if (const auto* row = IndividualAt(key)) return row;
+    // The loaded collection is in insertion order. Equal hashes were
+    // inserted at lower_bound in the separate hash index.
+    const auto it = std::find_if(individuals.rbegin(), individuals.rend(),
+        [key](const Individual& row) { return row.hash == key; });
+    return it == individuals.rend() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x29581b0
+Int GreatPeople::GetIndividualTypeIndex(std::uint32_t key) const {
+    if (key < individuals.size()) return Int(key);
+    if (!IsHash(key)) return none;
+    const auto* row = FindIndividual(key);
+    return row ? Int(row - individuals.data()) : none;
+}
+
+// Linux XP2 RVA 0x2952a30
+Int GreatPeople::GetIndividualIndex(std::uint32_t key) const {
+    return GetIndividualTypeIndex(key);
+}
+
 // Linux XP2 RVA 0x29cf040
 Int GreatPeople::GetClassOfIndividual(Int person) const {
     return valid(individuals, person) ? individuals[person].person_class : none;
@@ -856,6 +918,7 @@ void GreatPeople::ClaimPerson(GreatPeoplePoints& points, Int person) {
 
 // Linux XP2 RVA 0x29cf9f0
 void GreatPeople::RecruitPerson(GreatPeoplePoints& points, Int person) {
+    person = GetIndividualIndex(person);
     if (person == none || !CanRecruitPerson(points, person)) return;
     const auto type = GetClassOfIndividual(person);
     auto* row = EditAvailablePerson(person);

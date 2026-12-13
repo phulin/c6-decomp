@@ -192,7 +192,7 @@ void TestScoreSignals() {
     auto& w = f.world;
     f.scores.current[0].points[4] = 12;
     w.Initialize(signals);
-    check(w.listeners.handles.size() == 25 && w.GetCurrentEra() == 1 &&
+    check(w.listeners.handles.size() == 26 && w.GetCurrentEra() == 1 &&
           w.GetCurrentEraStartTurn() == 4 && f.scores.GetPlayerCurrentScore(0) == 0,
           "initialize resets the scores, subscribes and applies the starting era");
     w.SubscribeToSignals(signals);

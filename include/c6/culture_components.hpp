@@ -18,6 +18,10 @@ struct GameArchaeologyComponent final : Component {
 struct GreatPeopleComponent final : Component {
     initialization::Initializer& game;
     great_people::GreatPeople& people;
+    static const great_people::GreatPeople* Get(const Game&);
+    static great_people::GreatPeople* Edit(Game&);
+    static void RegisterComponent(Game&, const char*, Factory);
+    static std::unique_ptr<GreatPeopleComponent> CreateComponent(initialization::Initializer&, great_people::GreatPeople&);
     GreatPeopleComponent(initialization::Initializer& game, great_people::GreatPeople& people)
         : game(game), people(people) {}
     void Initialize() override {

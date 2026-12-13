@@ -10,6 +10,10 @@ identify the embarked and religious city receivers. The branch and
 callback behavior comes from the pinned Linux XP2 disassembly.
 No engine comparison ran for this batch.
 
+## Great Person class
+
+Supply `UnitConditions::people` and the resolved class argument. The class check at `0x23b5960` returns `NotMet` for a matching unit type awaiting individual assignment. Other unassigned unit types return `NeverMet`. Once the unit is a Great Person, the stored class selects `AlwaysMet` or `NeverMet`. The listener reevaluates the subject on a matching component ID, ignoring the individual argument. [Direct creation](great_grants.md) and grants dispatch this signal.
+
 ## Movement and ownership
 
 The adjacency and enemy checks inspect the context unit's location.

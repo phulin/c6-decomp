@@ -3,6 +3,8 @@
 #include "c6/civics.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/eras.hpp"
+#include "c6/great_grants.hpp"
+#include "c6/player_events.hpp"
 #include "construction_fixture.hpp"
 
 #include <array>
@@ -717,6 +719,30 @@ void TestUnits() {
     Check(list.back().state == 2 && g.envoys.received == 1, "matching unit");
 }
 
+void TestLiveGreatPerson() {
+    Game g;
+    EraGame f;
+    f.people.classes = {{.unit = 0}};
+    f.people.individuals = {{0, 0}};
+    f.people.Initialize(&f.game, true);
+    c6::great_people::GreatGrants grants{f.grants, f.eras, f.defs};
+    f.people.grants = &grants;
+    f.grants.types = {{.hash = 0x3000}};
+    f.grants.plot = [](const auto&, const auto&) { return c6::initialization::PlacementPlot{}; };
+    g.m.people = &f.people;
+    g.m.Initialize({Kind::great_person});
+    auto& signal = f.game.GetSignals().great_person_created;
+    g.records.current.push_back({1, 1, 0, 0, 1, 4, -1, 0, -1});
+    c6::initialization::StartingUnit ordinary{0, 0, 11};
+    signal.Emit(nullptr, 0, -1, 0);
+    signal.Emit(&ordinary, 0, -1, 0);
+    Check(g.records.current.front().state == 1, "only a live Great Person completes the quest");
+    Check(f.people.CreatePerson(0, 0, f.p->location) && g.records.current.front().state == 2 &&
+          g.envoys.received == 1 && !g.rng.calls && !f.gameplay.calls, "direct award completes a class quest");
+    g.m.Uninitialize();
+    Check(signal.Empty(), "teardown releases the live subscription");
+}
+
 void TestDistrictsAndPeople() {
     Game g;
     auto& m = g.m;
@@ -787,6 +813,7 @@ int main() {
         TestBoosts();
         TestUnits();
         TestDistrictsAndPeople();
+        TestLiveGreatPerson();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

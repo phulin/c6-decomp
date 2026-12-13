@@ -195,9 +195,13 @@ void GameEras::SubscribeToSignals(EraSignals& signals) {
     handles.push_back(signals.artifact.Subscribe(
         // Linux XP2 RVA 0x299ce60
         [this](Int owner) { Award(owner, GetPlayerEraScorePerArtifactExtracted(owner), 16); }));
-    handles.push_back(signals.great_person.Subscribe(
-        // Linux XP2 RVA 0x299cf90
-        [this](Int owner) { Award(owner, GetPlayerEraScorePerGreatPersonEarned(owner), 17); }));
+    // Linux XP2 RVA 0x299cf90
+    const auto person_score = [this](Int owner) { Award(owner, GetPlayerEraScorePerGreatPersonEarned(owner), 17); };
+    handles.push_back(signals.great_person.Subscribe(person_score));
+    handles.push_back(game.GetSignals().great_person_created.Subscribe(
+        [person_score](const initialization::StartingUnit* unit, Int, Int, Int) {
+            if (unit) person_score(unit->GetOwner());
+        }));
     handles.push_back(signals.victory.Subscribe([this] { OnTeamVictorious(); }));
     handles.push_back(signals.promotion.Subscribe(
         // Linux XP2 RVA 0x299d270

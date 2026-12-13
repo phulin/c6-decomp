@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x29cf880	c6::great_people::GreatPeople::CheckLapsedClaims	tests/great_people.cpp claims	implemented	Claimants resolved through alive player bindings
 0x29cf8f0	c6::great_people::GreatPeople::ClaimPerson	tests/great_people.cpp claims	implemented	Notification and event subscribers supplied
 0x29cf9a0	c6::great_people::GreatPeople::EditAvailablePerson	tests/great_people.cpp eligibility	implemented	-
-0x29cf9f0	c6::great_people::GreatPeople::RecruitPerson	tests/great_people.cpp claims	implemented	Resolved individual index, live grant or isolated callback
+0x29cf9f0	c6::great_people::GreatPeople::RecruitPerson	tests/great_people.cpp claims	implemented	Individual index or hash, live grant or isolated callback
 0x29cfe60	c6::great_people::GreatPeople::RejectPerson	tests/great_people.cpp claims	implemented	Alive player and ID lists share manager order
 0x29d00f0	c6::great_people::GreatPeople::RemoveAndReplacePerson	tests/great_people.cpp candidates	implemented	Includes native untrimmed rejection tail
 0x29d0530	c6::great_people::GreatPeople::EditAvailablePersonForClass	tests/great_people.cpp eligibility	implemented	-

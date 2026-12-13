@@ -1,6 +1,8 @@
 #include "c6/gameplay_events.hpp"
 
 #include "c6/plot_requirements.hpp"
+#include "c6/great_people.hpp"
+#include "c6/player_events.hpp"
 
 namespace c6::modifiers::events {
 namespace {
@@ -43,6 +45,50 @@ Object Improvement(Objects& objects, const ImprovementReference& ref) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x23de240
+GreatPersonIndividualReference::GreatPersonIndividualReference() : unit(nullptr), person(-1) {}
+
+// Linux XP2 RVA 0x23de250
+GreatPersonIndividualReference::GreatPersonIndividualReference(Unit* subject, Id type)
+    : unit(subject), person(type) {}
+
+// Linux XP2 RVA 0x242f9b0
+GreatPersonIndividualReference GreatPersonIndividualReference::Create(Unit* subject, Id type) {
+    return {subject, type};
+}
+
+// Linux XP2 RVA 0x23de260
+bool GreatPersonIndividualReference::operator==(const GreatPersonIndividualReference& other) const {
+    return unit == other.unit && person == other.person;
+}
+
+// Linux XP2 RVA 0x242e6e0
+bool UnitComponentLess(const Unit* first, const Unit* second) {
+    if (!first || !second) return !first && second;
+    return unit_lifetime::GetComponentID(*first).GetBits() < unit_lifetime::GetComponentID(*second).GetBits();
+}
+
+// Both comparisons must pass. This is unsuitable as a map comparator.
+// Linux XP2 RVA 0x23de280
+bool GreatPersonIndividualReference::operator<(const GreatPersonIndividualReference& other) const {
+    return UnitComponentLess(unit, other.unit) && person < other.person;
+}
+
+void GameplayEvents::BindGreatPeople(const great_people::GreatPeople& people) {
+    auto& signals = objects.world.grants.game.GetSignals();
+    Listen(signals.great_person_created.Subscribe([this, &people](Unit* unit, Id person, Id yield, Id percent) {
+        OnGreatPersonCreated_AttachGameEffects(people, unit, person, yield, percent);
+    }));
+}
+
+// Linux XP2 RVA 0x23e50c0
+void GameplayEvents::OnGreatPersonCreated_AttachGameEffects(
+        const great_people::GreatPeople& people, Unit* unit, Id type, Id, Id) {
+    const auto ref = GreatPersonIndividualReference::Create(unit, type);
+    if (!ref.unit || ref.person == -1 || !people.IndividualAt(ref.person)) return;
+    Attach(*this, Source::great_person_birth, ref.person, [&] { return objects.MakeObject(ref.unit); });
+}
 
 // Linux XP2 RVA 0x23e10e0
 void GameplayEvents::OnCivicCulturevated_AttachGameEffects(const Player* subject, Id type) {

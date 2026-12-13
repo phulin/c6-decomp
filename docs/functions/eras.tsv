@@ -77,7 +77,7 @@ rva	implementation	test	status	limits
 0x29947e0	c6::eras::PlayerThresholds::GetDarkAgeThreshold	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x2994830	c6::eras::PlayerThresholds::GetBaseline	tests/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x2995540	c6::eras::GameEras::Initialize	tests/eras.cpp TestScoreSignals	implemented	Host supplies the parent and configuration. Diagnostic logging omitted.
-0x2995590	c6::eras::GameEras::SubscribeToSignals	tests/eras.cpp TestScoreSignals	implemented	Host dispatches 25 gameplay signals. Logging-only subscriber omitted.
+0x2995590	c6::eras::GameEras::SubscribeToSignals	tests/eras.cpp TestScoreSignals	implemented	Live Great Person signal plus isolated host inputs. Logging-only subscriber omitted.
 0x29961d0	c6::eras::GameEras::SetCurrentEra	tests/eras.cpp TestTiming	implemented	Game turn supplied, listeners external
 0x2996430	c6::eras::GameEras::GetCurrentEraMinimumEndTurn	tests/eras.cpp TestTiming	implemented	Resolved durations, ordinary supported speeds
 0x29964f0	c6::eras::GameEras::GetCurrentEraMaximumEndTurn	tests/eras.cpp TestTiming	implemented	Bound game supplies fallback end turn, ordinary supported speeds
@@ -165,7 +165,7 @@ rva	implementation	test	status	limits
 0x299ca00	c6::eras::GameEras::OnBuildingConstructed	tests/eras.cpp TestScoreSignals	implemented	Host resolves building, district, yield and prerequisite rows.
 0x299cd40	c6::eras::GameEras::OnSpySuccessfulMission	tests/eras.cpp TestSpyMission	implemented	SubscribeToSignals lambda 13. Bind World::eras for the ten mission signals.
 0x299ce60	c6::eras::GameEras::SubscribeToSignals lambda 14	tests/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299cf90	c6::eras::GameEras::SubscribeToSignals lambda 15	tests/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299cf90	c6::eras::GameEras::SubscribeToSignals lambda 15	tests/eras.cpp TestScoreSignals, tests/great_grants.cpp creation	implemented	Live Great Person unit or isolated owner ID.
 0x299d0c0	c6::eras::GameEras::OnTeamVictorious	tests/eras.cpp TestScoreSignals	implemented	Requires the live major roster and era collection.
 0x299d270	c6::eras::GameEras::SubscribeToSignals lambda 0	tests/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
 0x2aee750	c6::eras::PlayerEras::Reset	tests/eras.cpp TestPlayer	implemented	Initializer owns the player era fields

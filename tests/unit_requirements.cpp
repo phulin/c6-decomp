@@ -2,6 +2,8 @@
 
 #include "c6/congress.hpp"
 #include "c6/healing.hpp"
+#include "c6/great_people.hpp"
+#include "c6/player_events.hpp"
 #include "c6/relation_requirements.hpp"
 #include "c6/relations.hpp"
 #include "c6/requirement_system.hpp"
@@ -76,6 +78,7 @@ struct Fixture : test::ConstructionFixture {
 
 void registration() {
     Fixture f;
+    f.registration<GreatPersonTypeMatches>("REQUIREMENT_GREAT_PERSON_TYPE_MATCHES");
     f.registration<UnitAdjacentToOwnerTerritory>("REQUIREMENT_UNIT_ADJACENT_TO_OWNER_TERRITORY");
     f.registration<UnitDomainMatches>("REQUIREMENT_UNIT_DOMAIN_MATCHES");
     f.registration<UnitEraTypeMatches>("REQUIREMENT_UNIT_ERA_TYPE_MATCHES");
@@ -95,6 +98,42 @@ void registration() {
     f.registration<UnitIsCombat>("REQUIREMENT_UNIT_IS_COMBAT");
     check(f.plots.unit_moved.Empty() && f.plots.annexed.Empty() && f.data.city_religion.Empty() &&
           f.data.conquered.Empty() && f.data.formation_changed.Empty() && f.data.levied.Empty(), "unsubscribed");
+}
+
+void great_person() {
+    Fixture f;
+    great_people::GreatPeople people{.classes = {{.unit = 2}, {.unit = 1}}};
+    f.data.people = &people;
+    auto& signal = f.game.GetSignals().great_person_created;
+    GreatPersonTypeMatches leaf(f.data);
+    check(leaf.Initialize(f.params) && leaf.GetState() == NotMet, "unit type could become this class");
+    f.b.great_person_class = 1;
+    check(leaf.Test() == NotMet, "assignment also requires an individual");
+    f.b.great_person_individual = 4;
+    leaf.OnGreatPersonCreated(&f.other_unit, 4);
+    signal.Emit(nullptr, 4, 0, 50);
+    signal.Emit(&f.a, 4, 0, 50);
+    check(leaf.GetState() == NotMet && leaf.Test() == AlwaysMet, "other component IDs ignored");
+    PlotUnit alias{1, 0, 5};
+    signal.Emit(&alias, -1, -1, 0);
+    check(leaf.GetState() == AlwaysMet, "component identity selects subject, supplied individual ignored");
+    f.b.great_person_class = 0;
+    leaf.OnGreatPersonCreated(&f.b, 4);
+    check(leaf.GetState() == NeverMet, "wrong assigned class");
+    f.b.ResetGreatPerson();
+    f.b.type = 2;
+    check(leaf.Test() == NeverMet, "unrelated unit type");
+    f.b.type = 1;
+    people.classes[1].has_unit = false;
+    check(leaf.Test() == NeverMet, "missing class unit");
+    f.args.type = -1;
+    check(!leaf.Initialize(f.params) && !signal.Empty(), "subscription precedes argument validity");
+    f.args.type = 1;
+    f.data.has_unit = [](const Object&) { return false; };
+    check(leaf.Initialize(f.params) && leaf.GetState() == NeverMet && signal.Empty(), "missing interface");
+    f.data.has_unit = [](const Object&) { return true; };
+    f.plots.unit = {};
+    check(leaf.Test() == NeverMet, "missing instance");
 }
 
 void constants() {
@@ -273,6 +312,7 @@ void faith() {
 
 int main() try {
     registration();
+    great_person();
     constants();
     participants();
     territory();
