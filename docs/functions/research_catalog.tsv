@@ -1,0 +1,11 @@
+rva	implementation	test	status	limits
+0x21ef1a0	c6::civics::Civic::SetCivicType	tests/research_catalog.cpp builders	implemented	Null clears name and hash.
+0x21ef2e0	c6::research::catalog::BuildCivic	tests/research_catalog.cpp builders, tests/research_init.py	partial	Row ID, type, cost, era and repeatability only. Omits other columns and their nullable branches.
+0x21ef640	c6::research::catalog::BuildCivicPrereq	tests/research_catalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
+0x21ef740	c6::research::catalog::BuildCivicRandomCost	tests/research_catalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
+0x21ef850	c6::research::catalog::BuildCivicXP2	tests/research_catalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema, extension binding is local.
+0x2219620	c6::research::Technology::SetTechnologyType	tests/research_catalog.cpp builders	implemented	Null clears name and hash.
+0x2219660	c6::research::catalog::BuildTechnology	tests/research_catalog.cpp builders, tests/research_init.py	partial	Row ID, type, cost, era and repeatability only. Omits other columns and their nullable branches.
+0x2219920	c6::research::catalog::BuildTechnologyPrereq	tests/research_catalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
+0x2219a00	c6::research::catalog::BuildTechnologyRandomCost	tests/research_catalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
+0x2219b00	c6::research::catalog::BuildTechnologyXP2	tests/research_catalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema, extension binding is local.

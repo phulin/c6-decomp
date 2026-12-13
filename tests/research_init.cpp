@@ -1,4 +1,5 @@
 #include "c6/research_init.hpp"
+#include "c6/research_catalog.hpp"
 #include "c6/relics.hpp"
 #include "c6/research_stream.hpp"
 #include "c6/message_stream.hpp"
@@ -971,16 +972,13 @@ void requirement_boosts() {
 
 template<class Game>
 void archived(Game& game, Random& random) {
-    std::size_t count;
-    std::cin >> count;
-    game.definitions.resize(count);
-    for (auto& row : game.definitions) {
-        std::size_t prerequisites, costs;
-        std::cin >> row.cost >> row.random_prereqs >> prerequisites >> costs;
-        row.prerequisites.resize(prerequisites);
-        row.random_costs.resize(costs);
-        for (auto& id : row.prerequisites) std::cin >> id;
-        for (auto& cost : row.random_costs) std::cin >> cost;
+    for (const auto& row : game.definitions) {
+        std::cout << row.hash << ' ' << row.era << ' ' << row.cost << ' ' << row.repeatable
+                  << ' ' << row.hidden_until_prereq_complete << ' ' << row.random_prereqs
+                  << ' ' << row.prerequisites.size() << ' ' << row.random_costs.size();
+        for (auto id : row.prerequisites) std::cout << ' ' << id;
+        for (auto cost : row.random_costs) std::cout << ' ' << cost;
+        std::cout << '\n';
     }
     game.InitializeNewGame(random);
     if constexpr (std::is_same_v<Game, civics::GameCulture>) {
@@ -1001,23 +999,22 @@ void archived(Game& game, Random& random) {
 
 int main(int argc, char** argv) {
     try {
-        if (argc == 2 && std::string_view(argv[1]) == "--tech-stream") {
+        if (argc == 3 && std::string_view(argv[1]) == "--tech-stream") {
             GameTechs techs;
-            std::uint32_t count;
-            message_stream::Read(std::cin, count);
-            techs.definitions.resize(count);
-            for (auto& row : techs.definitions) message_stream::Read(std::cin, row.hash);
+            civics::GameCulture culture;
+            LoadResearchCatalog(argv[2], techs, culture);
             research::stream::ReadTechs(std::cin, techs);
             expect(std::cin.peek() == EOF, "trailing technology data");
             research::stream::WriteTechs(std::cout, techs);
             return 0;
         }
-        if (argc == 2 && std::string_view(argv[1]) == "--archive") {
+        if (argc == 3 && std::string_view(argv[1]) == "--archive") {
             std::cin.exceptions(std::ios::failbit | std::ios::badbit);
             Random random;
             std::cin >> random.calls >> random.seed;
             civics::GameCulture culture;
             GameTechs techs;
+            LoadResearchCatalog(argv[2], techs, culture);
             archived(culture, random);
             archived(techs, random);
             return 0;

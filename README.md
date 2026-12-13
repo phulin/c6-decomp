@@ -7,6 +7,9 @@ A complete match still requires additional gameplay systems and integration.
 
 ## Build and run
 
+The [research catalog loader](docs/research_init.md) uses the system SQLite 3
+library. On Linux, the runtime package with `libsqlite3.so.0` is sufficient.
+
 ```sh
 cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release -DC6_CHECKS=ON
 cmake --build target/cpp -j 8

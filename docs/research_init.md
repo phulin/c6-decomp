@@ -5,15 +5,63 @@ their graph operations, the technology player reset and the event
 listeners of the boost manager. The existing [research](research.md) and
 [civic](civics.md) operations read these same graphs.
 
+## Read the current XP2 rules
+
+Pass a trusted, immutable `gameplay.sqlite` export from the pinned Linux build
+to [LoadResearchCatalog](../include/c6/research_catalog.hpp) before populating
+either graph. The loader opens the file read-only and closes it before
+returning. Each manager owns its definitions and era lists.
+
+```cpp
+c6::research::GameTechs techs;
+c6::civics::GameCulture culture;
+c6::research::LoadResearchCatalog(path, techs, culture);
+culture.InitializeNewGame(gameplay);
+techs.InitializeNewGame(gameplay);
+```
+
+The caller supplies the path and gameplay RNG at entry to these components.
+Set the game speed in each constructor and set `current_era` on both
+managers when known. On a stream load, read the saved graphs after loading
+definitions and skip the two new-game calls. Build player managers only
+after installing the rules.
+
+The [function records](functions/research_catalog.tsv) cover the eight
+`BuildDefinition` routines and two type setters. In the pinned Linux module,
+`GetBuilderSql` at 0x21ef530 and 0x22198d0 orders civics and technologies
+by database row ID. The managers use dense indexes in that order, even
+across gaps. The type setters compute unsigned hashes through `MakeHash`.
+The two base builders are partial. They omit fields outside the research
+graphs, including embarkation, barbarian and advisor fields. The extension
+builders retain both the hidden and random-prerequisite flags.
+
+The SQLite reader, name-to-index resolution, era memberships and
+`GlobalParameters` cost percentages are local adapters. The reference
+queries at 0x2288ec0 and 0x23223a0 order prerequisite rows by row ID,
+and 0x2289640 and 0x2322780 resolve each target by name. The loader
+uses the export's unique type names and retains that order. It also keeps
+random costs in collection order (0x21ef7f0 and 0x2219ab0). A missing
+extension leaves both flags false. The loader rejects ambiguous definitions,
+unresolved references, malformed required fields or populated graphs
+before replacing either catalog. These are local input checks. The caller
+is responsible for the provenance of the file. The archived test pins
+the export hash. No definitions are shipped with the simulator.
+
+[Direct tests](../tests/research_catalog.cpp) cover all ten functions with
+synthetic data, including null type resets, sparse IDs, hidden research,
+repeatability, rejected loads, era costs and exact gameplay draws. Loading
+the rules consumes no draws. Boosts, object unlock tables and the current
+era still come from the host.
+
 ## Inputs and order
 
 Pass the gameplay stream to each manager's `InitializeNewGame` in game
 component order. The definitions vector is indexed by collection ID. Mark a
-null slot with `present = false`. Resolve the XP2 extension, static
-prerequisite IDs and matching random cost rows on each definition in their
-native collection order. Costs in definitions are whole values. Keep null
+null slot with `present = false`. For manually supplied graphs, resolve the
+XP2 extension, static prerequisite IDs and matching random cost rows on
+each definition in native collection order. Costs in definitions are whole values. Keep null
 prerequisite references as −1 or omit them. Era lists and boost award rows
-remain independent inputs. No production database loader is included.
+remain independent inputs for manually supplied graphs.
 
 Both builders clear the node and iteration vectors, even with no game
 attached. In the first pass each present definition contributes one active
@@ -123,9 +171,11 @@ identified in these handlers.
 
 `c6-re/evidence/linux/small-research-batch-8258.json` identifies the original
 Linux XP2 capture. [The comparison](../tests/research_init.py) checks hashes,
-reads the immutable gameplay catalog in row order, and supplies only resolved
-definitions to C++. It checks the version 6 culture and version 3 technology
-graph streams independently. All 61 civic and 77 technology node IDs, active
+passes the immutable catalog path to C++, and compares all 138 loaded
+definitions against independent SQLite queries. These check the computed
+hashes against `Types.Hash`, era indexes, costs, flags, 175 prerequisite rows
+and 22 random-cost rows. It then checks the version 6 culture and version 3
+technology graph streams independently. All 61 civic and 77 technology node IDs, active
 flags, Q8 costs, ordered prerequisite lists and both iteration vectors match.
 
 The entry RNG state is **inferred**. Starting from the recorded sync seed
@@ -146,7 +196,7 @@ grants and reset coverage here are instruction-derived unit tests. No
 engine was run for this comparison.
 
 ```sh
-cargo nextest run --locked --run-ignored all -E 'test(/^(research_init|captured_research_init)$/)'
+cargo nextest run --locked --run-ignored all -E 'test(/^(research_catalog|research_init|captured_research_init)$/)'
 ```
 
 In a worktree set `C6_RE_DIR` to the external research root if it is not

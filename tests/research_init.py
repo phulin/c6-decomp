@@ -20,21 +20,28 @@ def verified(path, digest):
 
 
 def definitions(db, table, name, short):
-    rows = db.execute(f"""SELECT {name}Type, Cost, Hash FROM {table}
+    rows = db.execute(f"""SELECT {name}Type, Cost, Hash, EraType, Repeatable FROM {table}
                           JOIN Types ON Type = {name}Type ORDER BY {table}.rowid""").fetchall()
+    eras = {key: i for i, (key,) in enumerate(db.execute("SELECT EraType FROM Eras ORDER BY rowid"))}
     index = {row[0]: i for i, row in enumerate(rows)}
-    randomized = dict(db.execute(f"SELECT {name}Type, RandomPrereqs FROM {table}_XP2"))
-    inputs = [len(rows)]
-    for key, cost, _ in rows:
+    extensions = {key: (hidden, random) for key, hidden, random in db.execute(
+        f"SELECT {name}Type, HiddenUntilPrereqComplete, RandomPrereqs FROM {table}_XP2")}
+    expected = []
+    for key, cost, hash_value, era, repeat in rows:
         refs = [index[ref] for ref, in db.execute(
             f"SELECT Prereq{short} FROM {name}Prereqs WHERE {name}=? ORDER BY rowid", (key,))]
         options = [value for value, in db.execute(
             f"SELECT Cost FROM {name}RandomCosts WHERE {name}Type=? ORDER BY rowid", (key,))]
-        inputs.extend([cost, randomized.get(key, 0), len(refs), len(options), *refs, *options])
-    return inputs, [row[2] for row in rows]
+        expected.append([hash_value & 0xffffffff, eras[era], cost, repeat, *extensions.get(key, (0, 0)),
+                         len(refs), len(options), *refs, *options])
+    return expected, [row[2] for row in rows]
 
 
-def compare(lines, hashes, stream, version, expected_rng):
+def compare(lines, definitions, hashes, stream, version, expected_rng):
+    for i, expected in enumerate(definitions):
+        actual = next(lines)
+        if actual != expected:
+            raise ValueError(f"definition {i} database {expected} C++ {actual}")
     if next(lines) != expected_rng:
         raise ValueError("unexpected draw count or seed under the assumed graph entry state")
     if struct.unpack_from("<ii", stream) != (version, len(hashes)):
@@ -62,24 +69,23 @@ def main(executable):
         civics, civic_hashes = definitions(db, "Civics", "Civic", "Civic")
         techs, tech_hashes = definitions(db, "Technologies", "Technology", "Tech")
     # Gameplay seed 591941 after 30 draws. The capture only records a later endpoint.
-    inputs = " ".join(map(str, [30, 899892879, *civics, *techs]))
-    output = subprocess.run([executable, "--archive"], input=inputs, check=True,
+    path = CAPTURE / "rules/gameplay.sqlite"
+    output = subprocess.run([executable, "--archive", path], input="30 899892879", check=True,
                             text=True, stdout=subprocess.PIPE, timeout=300)
     lines = (list(map(int, row.split())) for row in output.stdout.splitlines())
-    compare(lines, civic_hashes, verified("action/before-game-culture.bin",
+    compare(lines, civics, civic_hashes, verified("action/before-game-culture.bin",
             "8e97cea7d41e371ab6970649d83ace696574f3c3d42c772e9d6346bcef23b5ee"), 6, [50, 1256531611])
     original = verified("action/before-game-techs.bin",
                         "620ac17f96188b1391156717a64fb993b47a087bc85ae09b277e516705cce367")
-    compare(lines, tech_hashes, original, 3, [75, 2369312128])
-    catalog = struct.pack(f"<I{len(tech_hashes)}i", len(tech_hashes), *tech_hashes)
-    result = subprocess.run([executable, "--tech-stream"], input=catalog + original,
+    compare(lines, techs, tech_hashes, original, 3, [75, 2369312128])
+    result = subprocess.run([executable, "--tech-stream", path], input=original,
                             check=True, stdout=subprocess.PIPE, timeout=300)
     if result.stdout != original:
         raise ValueError("technology graph wire mismatch")
     print(f"Matched all {len(original)} bytes of the loaded and rewritten technology graph")
     if next(lines, None) is not None:
         raise ValueError("extra graph output")
-    print("Matched 61 civics and 77 technologies including order, assuming entry after draw 30")
+    print("Matched 61 civic and 77 technology definitions and ordered graphs, assuming entry after draw 30")
 
 
 if __name__ == "__main__":

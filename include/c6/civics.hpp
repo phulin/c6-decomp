@@ -46,6 +46,8 @@ struct Civic {
     // Without a collection, derive the references from matching rows.
     std::optional<std::vector<std::int32_t>> boost_refs{};
     std::uint32_t hash = 0;
+    std::string type_name{};
+    void SetCivicType(const char* name);
 };
 
 struct CivicNode {

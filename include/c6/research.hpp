@@ -40,6 +40,7 @@ struct Technology {
     std::optional<std::vector<std::int32_t>> boost_refs{};
     std::uint32_t hash = 0;
     std::string type_name{};
+    void SetTechnologyType(const char* name);
     [[nodiscard]] const char* GetTechnologyType() const;
     [[nodiscard]] std::uint32_t GetTypeHash() const;
     [[nodiscard]] std::uint32_t GetTechnologyTypeHash() const;
