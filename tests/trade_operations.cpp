@@ -76,7 +76,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         routes.effects.find_path = [&](auto, auto) { return path; };
         congress.players[0].id = 0;
         registry.Initialize();
-        registry.RegisterAvailable();
+        registry.RegisterAvailable({.trade = &state});
+        check(dynamic_cast<XP2MakeTradeRoute*>(registry.GetHandler(1)), "automatic trade registration");
         commands.Initialize();
         check(state.Register(registry, commands), "live XP2 registration");
         registry.Bind(context);

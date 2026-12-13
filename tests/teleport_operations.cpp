@@ -220,7 +220,7 @@ void archived_registry() {
     const uo::Definitions rows(std::move(slots));
     Registry registry(rows);
     registry.Initialize();
-    f.state.Register(registry);
+    registry.RegisterAvailable({.teleport = &f.state});
     check(registry.SlotCount() == 63, "archive collection size");
     for (auto [id, hash] : std::map<Id, Hash>{{27, air_hash}, {50, sea_hash}, {51, city_hash}}) {
         const auto* handler = registry.GetHandler(id);

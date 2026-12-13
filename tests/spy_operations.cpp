@@ -129,9 +129,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         effects.fortification_grants = [](auto) { return std::vector<Id>{}; };
         effects.aftermath = [](auto&, auto, auto) {};
         registry.Initialize();
-        ops::SkipTurn::Register(registry);
-        xp1::SpyGainSources::Register(registry, missions);
-        xp1::SpyListeningPost::Register(registry, missions);
+        registry.RegisterAvailable({.spies = &missions});
         registry.Bind(ctx);
     }
 

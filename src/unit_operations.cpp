@@ -3,11 +3,17 @@
 #include "c6/apostle_operations.hpp"
 #include "c6/builder.hpp"
 #include "c6/builder_operations.hpp"
+#include "c6/culture_operations.hpp"
 #include "c6/found_religion.hpp"
 #include "c6/harvest.hpp"
 #include "c6/movement_operations.hpp"
 #include "c6/pillage.hpp"
+#include "c6/ranged_operations.hpp"
+#include "c6/religious_actions.hpp"
 #include "c6/rest_repair.hpp"
+#include "c6/spy_operations.hpp"
+#include "c6/teleport_operations.hpp"
+#include "c6/trade_operations.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/unit_upgrade.hpp"
 
@@ -203,6 +209,8 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     }
     movement_operations::Embark::Register(*this);
     movement_operations::Disembark::Register(*this);
+    if (worlds.ranged) ranged_operations::RangeAttack::Register(*this, *worlds.ranged);
+    if (worlds.teleport) teleport_operations::ReBase::Register(*this, *worlds.teleport);
     if (worlds.cities) found_city::FoundCity::Register(*this, *worlds.cities);
     if (worlds.founding) FoundReligion::Register(*this, *worlds.founding);
     if (worlds.spread) {
@@ -236,9 +244,23 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
         unit_pillage::Repair::Register(*this, *worlds.pillage);
         unit_pillage::RepairRoute::Register(*this, *worlds.pillage);
     }
+    if (worlds.trade) trade_operations::XP2MakeTradeRoute::Register(*this, *worlds.trade);
+    if (worlds.teleport) {
+        teleport_operations::TeleportTo::Register(*this, *worlds.teleport);
+        teleport_operations::TeleportToCity::Register(*this, *worlds.teleport);
+    }
+    if (worlds.culture) {
+        culture_operations::DesignatePark::Register(*this, worlds.culture->SharedParks());
+    }
+    if (worlds.spies) {
+        spy_operations::xp1::SpyGainSources::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyListeningPost::Register(*this, *worlds.spies);
+    }
     if (worlds.rest) rest_repair::Alert::Register(*this, *worlds.rest);
+    if (worlds.religious) religious_actions::ReligiousHeal::Register(*this, *worlds.religious);
     if (worlds.pillage) unit_pillage::Pillage::Register(*this, *worlds.pillage);
     if (worlds.spread) xp2::SpreadReligion::Register(*this, *worlds.spread);
+    if (worlds.culture) culture_operations::TourismBomb::Register(*this, *worlds.culture);
 }
 
 void Registry::Bind(ops::Context& context) const {

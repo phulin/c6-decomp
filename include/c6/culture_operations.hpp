@@ -111,6 +111,7 @@ struct Tourism {
     std::function<bool(const StartingUnit&)> has_name{};
     std::function<void(StartingUnit&, PlotCoord, Id tourism, Id result)> performed{};
 
+    NationalParks& SharedParks() const;
     [[nodiscard]] bool CanEverTourismBomb(const StartingUnit*) const;
     [[nodiscard]] bool CanTourismBomb(const Plot*, const StartingUnit*, Requirement&) const;
     [[nodiscard]] Id GetTourismBombValueBuilding(Id building) const;

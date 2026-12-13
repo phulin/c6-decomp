@@ -61,7 +61,8 @@ struct Scenario : Fixture {
         cities.identities = &identities;
         cities.center_district = 7;
         handlers.Initialize();
-        check(ReligiousHeal::Register(handlers, rules), "register heal");
+        handlers.RegisterAvailable({.religious = &rules});
+        check(handlers.GetHandlerIDFromHash(heal) == 55, "register heal");
         handlers.Bind(context);
         commands.hold_cycling[dissent] = false;
         commands.Initialize();

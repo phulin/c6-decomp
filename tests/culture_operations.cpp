@@ -97,7 +97,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         band().tourism.improvements[3] = 10;
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
-        RegisterAvailable(registry, tourism);
+        registry.RegisterAvailable({.culture = &tourism});
         registry.Bind(context);
         gameplay.Initialize(1);
         moves.clear();

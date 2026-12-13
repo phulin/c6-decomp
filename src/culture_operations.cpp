@@ -686,10 +686,14 @@ void TourismBomb::Start(ops::Manager& manager, const ops::Node&, ops::StartData&
     data.remove = true;
 }
 
-void RegisterAvailable(Registry& registry, Tourism& rules) {
-    if (&rules.lifetime.world != &rules.parks.world.game)
+NationalParks& Tourism::SharedParks() const {
+    if (&lifetime.world != &parks.world.game)
         throw std::invalid_argument("culture operations require a shared city and unit world");
-    DesignatePark::Register(registry, rules.parks);
+    return parks;
+}
+
+void RegisterAvailable(Registry& registry, Tourism& rules) {
+    DesignatePark::Register(registry, rules.SharedParks());
     TourismBomb::Register(registry, rules);
 }
 

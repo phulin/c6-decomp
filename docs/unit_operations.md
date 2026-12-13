@@ -23,8 +23,11 @@ its queue and retains shared parameter objects across request copies.
    [Spread Religion and Remove Heresy](religious_units.md),
    [apostle operations](apostle_operations.md), [Upgrade](unit_upgrade.md),
    [Build Improvement](builder.md), [forests, routes and adjacent improvements](builder_operations.md),
-   [Harvest Resource and Remove Feature](harvest.md)
-   and [Pillage and Repair including routes](unit_pillage.md).
+   [Harvest Resource and Remove Feature](harvest.md),
+   [Pillage and Repair including routes](unit_pillage.md),
+   [Range Attack](ranged_operations.md), [Re-Base and teleport](teleport_operations.md),
+   [Make Trade Route](trade_operations.md), [parks and concerts](culture_operations.md),
+   [spy operations](spy_operations.md) and [Religious Heal](religious_actions.md).
    The helper installs the available final implementations in the relative
    order of the initializer, including the base and XP2 Spread Religion
    registrations. It omits unimplemented handlers and earlier versions

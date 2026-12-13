@@ -140,7 +140,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects,
         damage.outer_max = 100;
         a.context.map = d.context.map = &grid;
         registry.Initialize();
-        check(RangeAttack::Register(registry, combat_world), "register attack");
+        registry.RegisterAvailable({.ranged = &combat_world});
+        check(registry.GetHandlerFromHash(RangeAttack::GetOperationHash()), "register attack");
         registry.Bind(a.context);
         registry.Bind(d.context);
         check(RangeAttack::MakeRequest(registry, to, request), "make attack request");

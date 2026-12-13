@@ -12,6 +12,13 @@ namespace c6::unit_pillage { struct World; }
 namespace c6::rest_repair { struct Rules; }
 namespace c6::religious_units { struct FoundingRules; struct SpreadRules; }
 
+namespace c6::ranged_operations { struct World; }
+namespace c6::teleport_operations { struct World; }
+namespace c6::trade_operations { struct World; }
+namespace c6::culture_operations { struct Tourism; }
+namespace c6::spy_operations { struct World; }
+namespace c6::religious_actions { struct Rules; }
+
 namespace c6::unit_operations {
 
 namespace ops = skip_turn;
@@ -109,6 +116,12 @@ struct Worlds {
     builder::Routes* routes = nullptr;
     apostle_operations::Rules* apostles = nullptr;
     std::function<unit_upgrade::Manager&(Id owner)> upgrades{};
+    ranged_operations::World* ranged = nullptr;
+    const teleport_operations::World* teleport = nullptr;
+    trade_operations::World* trade = nullptr;
+    culture_operations::Tourism* culture = nullptr;
+    spy_operations::World* spies = nullptr;
+    religious_actions::Rules* religious = nullptr;
 };
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager
