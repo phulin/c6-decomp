@@ -1,7 +1,13 @@
 #include "c6/city_requirements.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/city_yield.hpp"
+#include "c6/culture_operations.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/power.hpp"
 #include "c6/production.hpp"
+
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -228,6 +234,261 @@ void garrison() {
     f.signals.moved.Emit(unit,away,away);
     check(!any.IsMet(), "unbound subject unsubscribes");
 }
+
+struct MapFixture : test::ConstructionFixture {
+    city_transfer::World transfers{cities};
+    CityView view{city.key.id, city.identity};
+    CityView second{43, city.identity};
+    identity::CulturalIdentity rival{city.city, 1, {1,1}};
+    CityView other{city.key.id, rival};
+    CitySignals signals;
+    Object subject = std::make_shared<ModifierObject>();
+    Object no_city = std::make_shared<ModifierObject>();
+    Parameters params{std::make_shared<Definition>(), {}, subject};
+    CityQueries queries{signals, [&](const Object& o) -> std::optional<const CityView*> {
+        if (o == subject) return &view;
+        if (o == no_city) return nullptr;
+        return {};
+    }, nullptr, nullptr, &transfers, &yields};
+};
+
+void purchased_feature() {
+    MapFixture f;
+    const auto* far = f.map.GetPlot(12, 6);
+    const auto* near = f.map.GetPlot(6, 6);
+    f.yields.plots[near->index].feature = 7;
+    f.cities.plots[near->index].purchased = f.second.key();
+    f.cities.plots[far->index].purchased = f.view.key();
+    CityHasFeature feature(f.queries, 7), empty(f.queries);
+    check(feature.Initialize(f.params) && !feature.IsMet() && empty.Initialize(f.params) &&
+          empty.IsMet(), "purchased plots only and unresolved feature matches empty tile");
+    f.yields.plots[far->index].feature = 7;
+    feature.OnFeatureChanged(nullptr, 7);
+    f.signals.feature_placed.Emit(far, 1);
+    check(feature.Test() == Met && !feature.IsMet(), "null plot and other type ignored");
+    f.signals.feature_placed.Emit(near, 7);
+    check(feature.IsMet(), "same feature elsewhere triggers a new search");
+    f.yields.plots[far->index].feature = 8;
+    f.signals.feature_removed.Emit(far, 7);
+    check(!feature.IsMet(), "removal checks old type");
+    feature.OnPlotChanged(nullptr);
+    f.signals.plot_annexed.Emit(0, &f.view, near, {});
+    check(!feature.IsMet(), "annexation of another city's tile");
+    f.cities.plots[near->index].purchased = f.view.key();
+    f.signals.plot_annexed.Emit(1, nullptr, near, f.other.key());
+    check(feature.IsMet(), "annexation uses updated purchased indices");
+    f.cities.plots[near->index].purchased.reset();
+    feature.OnCityChanged(nullptr);
+    feature.OnCityChanged(&f.second);
+    check(feature.IsMet(), "unrelated city change");
+    f.signals.city_destroyed.Emit(&f.other);
+    check(!feature.IsMet(), "city destruction matches numeric ID alone");
+    f.cities.plots[near->index].purchased = f.view.key();
+    f.signals.city_built.Emit(&f.view, false);
+    check(feature.IsMet(), "city construction rechecks purchased plots");
+    f.params.context = f.subject;
+    f.params.subject.reset();
+    check(feature.Initialize(f.params) && feature.Test() == NotMet, "no fallback to context");
+}
+
+void national_park() {
+    MapFixture f;
+    culture_operations::NationalParks parks{f.builder};
+    f.queries.parks = &parks;
+    CityHasNationalPark park(f.queries);
+    check(park.Initialize(f.params) && !park.IsMet(), "no parks");
+    for (auto& tile : f.yields.plots) {
+        tile.owner = 0;
+        tile.city_id = f.view.id;
+    }
+    parks.constructed = [&](int owner, PlotCoord location) {
+        f.signals.park_constructed.Emit(owner, location);
+    };
+    const auto base = f.p->location;
+    f.plot.appeal = 1;
+    parks.DesignatePark(0, base);
+    check(park.IsMet(), "designation forwards construction with live park tourism");
+    f.plot.appeal = 0;
+    park.OnNationalParkBuilt(0, base);
+    check(!park.IsMet(), "zero tourism does not qualify");
+    f.plot.appeal = 1;
+    auto& elsewhere = f.yields.plots[17];
+    elsewhere.owner = 1;
+    elsewhere.city_id = f.view.id;
+    park.OnNationalParkBuilt(0, {-1, -1});
+    f.signals.park_constructed.Emit(0, f.map.GetPlotXY(17));
+    check(park.Test() == Met && !park.IsMet(), "park signal matches both owner and city");
+    f.signals.park_constructed.Emit(1, base);
+    check(park.IsMet(), "park signal checks the plot even for another event player");
+    f.yields.plots[parks.parks.front().plots[1]].appeal = -2;
+    park.OnNationalParkBuilt(0, base);
+    check(!park.IsMet(), "negative tourism");
+}
+
+void capital_continent() {
+    MapFixture f;
+    f.queries.player = [&](const Object& o) { return o == f.subject ? 0 : 1; };
+    auto& home = f.cities.players.at(0).home_continent;
+    home = 5;
+    f.yields.plots[f.map.GetPlotIndex(f.city.identity.location)].continent = 3;
+    CityIsOwnerCapitalContinent condition(f.queries);
+    check(condition.Initialize(f.params) && condition.IsMet(), "no capital qualifies");
+    f.city.identity.capital = true;
+    f.signals.capital_changed.Emit(f.other);
+    check(condition.IsMet() && condition.Test() == NotMet, "capital exists on a different home continent");
+    f.signals.capital_changed.Emit(f.second);
+    check(!condition.IsMet(), "capital change filters subject player");
+    home = 3;
+    condition.OnCapitalChanged(0);
+    check(condition.IsMet(), "matching home continent");
+    f.params.context = f.subject;
+    f.params.subject.reset();
+    check(condition.Initialize(f.params) && condition.IsMet(), "context city fallback");
+    home = 4;
+    condition.OnCapitalChanged(0);
+    check(condition.IsMet(), "player comes from subject, city comes from context");
+    condition.OnCapitalChanged(1);
+    check(!condition.IsMet(), "matching subject player rechecks context");
+    home = 3;
+    f.params.subject = f.no_city;
+    check(condition.Initialize(f.params) && condition.Test() == NotMet, "null city blocks context");
+    f.params.subject = f.subject;
+    f.city.identity.owner = -1;
+    check(condition.Initialize(f.params) && !condition.IsMet(), "ownerless city");
+}
+
+void high_adjacency() {
+    MapFixture f;
+    f.defs.districts[1].replaced_by = {2};
+    ZoningDefinition types[3]{};
+    PlayerDistrictProduction player{types, {}};
+    plot_yield::DistrictState state{2};
+    DistrictWork district{state, f.p->index};
+    DistrictProduction zoning{player, f.yields, {&district}};
+    DistrictYields yields{f.yields, state, *f.p};
+    yields.ChangeBaseYieldChange(2, 2);
+    yields.ChangeAdjacencyYieldModifier(2, 100);
+    DistrictRules rules;
+    rules.yields[&district] = &yields;
+    f.queries.district_rules = &rules;
+    f.view.zoning = &zoning;
+    CityHasHighAdjacencyDistrict condition(f.queries, 1, 2, 3 * 256 + 255), missing(f.queries, -1, 2);
+    check(condition.Initialize(f.params) && !condition.IsMet() &&
+          missing.Initialize(f.params) && !missing.IsMet(), "unmodified yield and unresolved district");
+    const auto other = f.other.key(), second = f.second.key(), key = f.view.key();
+    yields.ChangeBaseYieldChange(2, 1);
+    condition.OnDistrictConstructed(nullptr);
+    condition.OnDistrictConstructed(&second);
+    f.signals.repaired.Emit(&key);
+    check(!condition.IsMet() && condition.Test() == Met, "incomplete replacement qualifies at whole threshold");
+    f.signals.constructed.Emit(&other, false);
+    check(condition.IsMet(), "same numeric city ID across owners");
+    state.pillaged = true;
+    condition.OnDistrictDestroyed(nullptr);
+    condition.OnDistrictDestroyed(&second);
+    f.signals.pillaged.Emit(&key);
+    check(condition.IsMet() && condition.Test() == NotMet, "pillage affects yield without a subscription");
+    f.signals.destroyed.Emit(&key);
+    check(!condition.IsMet(), "destruction updates adjacency");
+    state.pillaged = false;
+    f.params.context = f.subject;
+    f.params.subject.reset();
+    check(condition.Initialize(f.params) && condition.IsMet(), "adjacency context fallback");
+    zoning.districts.clear();
+    condition.OnDistrictDestroyed(&key);
+    check(condition.IsMet() && condition.Test() == NotMet, "only test falls back to context");
+}
+
+void nearby_features() {
+    MapFixture f;
+    auto& center = f.yields.plots[f.map.GetPlotIndex(f.city.identity.location)];
+    auto& edge = f.yields.plots[f.map.GetPlotIndex(8, 6)];
+    auto& outside = f.yields.plots[f.map.GetPlotIndex(9, 6)];
+    center.feature = edge.feature = outside.feature = 7;
+    center.owner = outside.owner = 0;
+    edge.owner = 1;
+    edge.city_id = f.second.id;
+    CityHasXFeatureType two(f.queries, 7, 767), one(f.queries, 7, 256), none(f.queries, 8);
+    check(two.Initialize(f.params) && !two.IsMet() && one.Initialize(f.params) && one.IsMet() &&
+          none.Initialize(f.params) && none.IsMet(), "feature includes center, excludes fourth ring and foreign tile");
+    edge.owner = 0;
+    two.OnConstCityInstancePlayerTypes(nullptr, 0);
+    f.signals.feature_placed.Emit(f.p, 7);
+    f.signals.city_conquered.Emit(1, &f.view);
+    check(!two.IsMet() && two.Test() == Met, "third ring of another friendly city qualifies");
+    f.signals.city_conquered.Emit(0, &f.other);
+    check(two.IsMet(), "conquest uses player argument");
+    center.feature = -1;
+    f.signals.plot_annexed.Emit(0, nullptr, f.p, {});
+    check(two.IsMet(), "missing event city ignored");
+    f.signals.plot_annexed.Emit(0, &f.second, nullptr, {});
+    check(!two.IsMet(), "annexation anywhere rechecks same player");
+    f.params.context = f.subject;
+    f.params.subject.reset();
+    check(none.Initialize(f.params) && !none.IsMet(), "zero amount still needs a subject city");
+}
+
+void nearby_terrain() {
+    MapFixture f;
+    auto& center = f.yields.plots[f.map.GetPlotIndex(f.city.identity.location)];
+    center.owner = 0;
+    for (int terrain = 0; terrain <= 15; ++terrain) {
+        f.plot.terrain = terrain + 1;
+        CityHasXTerrainType with_hills(f.queries, terrain, 512, true);
+        CityHasXTerrainType exact(f.queries, terrain, 512);
+        check(with_hills.Initialize(f.params) && exact.Initialize(f.params) && !exact.IsMet() &&
+              with_hills.IsMet() == (terrain <= 12 && terrain % 3 == 0), "XP2 hills table");
+    }
+    auto& edge = f.yields.plots[f.map.GetPlotIndex(8, 6)];
+    auto& outside = f.yields.plots[f.map.GetPlotIndex(9, 6)];
+    edge.owner = 1;
+    outside.owner = 0;
+    edge.terrain = outside.terrain = 3;
+    CityHasXTerrainType one(f.queries, 3, 511), three(f.queries, 3, 768, true);
+    check(one.Initialize(f.params) && one.IsMet() && three.Initialize(f.params) && !three.IsMet(),
+          "terrain begins at one even with no qualifying plot");
+    center.terrain = 3;
+    check(three.Test() == NotMet, "foreign and distant terrain excluded");
+    edge.owner = 0;
+    edge.city_id = f.second.id;
+    edge.terrain = 4;
+    three.OnConstCityInstancePlayerTypes(nullptr, 0);
+    f.signals.plot_annexed.Emit(1, &f.view, f.p, {});
+    check(three.Test() == Met && !three.IsMet(), "center and another city's hills in third ring");
+    f.signals.plot_annexed.Emit(0, &f.other, nullptr, {});
+    check(three.IsMet(), "annexation matches player");
+    center.terrain = 5;
+    f.signals.city_conquered.Emit(0, &f.second);
+    check(!three.IsMet(), "conquest rechecks even for another city ID");
+    f.params.subject = f.no_city;
+    check(one.Initialize(f.params) && !one.IsMet(), "terrain requires a city");
+}
+
+void powered() {
+    MapFixture f;
+    PowerRules rules;
+    PowerCity source{f.view.key(), f.map.GetPlotIndex(f.city.identity.location),
+                     f.city.turn.power, {f.city.buildings, f.queue, rules}};
+    f.view.power = &source;
+    rules.signal = [&](bool first) { f.signals.power_changed.Emit(f.view, first); };
+    CityIsPowered condition(f.queries);
+    check(condition.Initialize(f.params) && condition.IsMet(), "zero power demand qualifies");
+    source.power.required_q8 = 256;
+    condition.OnCityPowerChanged(f.other, false);
+    f.signals.power_changed.Emit(f.second, true);
+    check(condition.IsMet() && condition.Test() == NotMet, "power event matches full city key");
+    condition.OnCityPowerChanged(f.view, true);
+    check(!condition.IsMet(), "event flag cannot satisfy demand");
+    source.power.required_from_modifiers_q8 = 256;
+    source.power.ChangeFreePower(256, 1, f.city.identity.location, source.context);
+    check(condition.IsMet() && source.power.ever_powered, "live first power signal");
+    source.power.ChangeFreePower(-256, 1, f.city.identity.location, source.context);
+    check(!condition.IsMet(), "lost power signal");
+    f.params.context = f.subject;
+    f.params.subject.reset();
+    source.power.free_q8 = 256;
+    check(condition.Initialize(f.params) && !condition.IsMet(), "power ignores context");
+}
 } // namespace
 
 int main() {
@@ -237,6 +498,13 @@ int main() {
         population();
         loyalty();
         garrison();
+        powered();
+        nearby_terrain();
+        nearby_features();
+        high_adjacency();
+        capital_continent();
+        national_park();
+        purchased_feature();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

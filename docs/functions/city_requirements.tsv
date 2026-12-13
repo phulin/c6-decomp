@@ -3,6 +3,17 @@ rva	implementation	test	status	limits
 0x23753f0	c6::requirements::CityHasBuilding::OnInitialize	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23756f0	c6::requirements::CityHasBuilding::Test	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x2375790	c6::requirements::CityHasBuilding::OnBuildingChanged	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x2375e40	c6::requirements::CityHasFeature::OnInitialize	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23762a0	c6::requirements::CityHasFeature::Test	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23763d0	c6::requirements::CityHasFeature::OnFeatureChanged	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x2376410	c6::requirements::CityHasFeature::OnCityChanged	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x2376470	c6::requirements::CityHasFeature::OnPlotChanged	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23765b0	c6::requirements::CityHasNationalPark::OnInitialize	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
+0x23766e0	c6::requirements::CityHasNationalPark::Test	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
+0x2376730	c6::requirements::CityHasNationalPark::OnNationalParkBuilt	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
+0x2377290	c6::requirements::CityIsOwnerCapitalContinent::OnInitialize	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
+0x23773e0	c6::requirements::CityIsOwnerCapitalContinent::Test	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
+0x2377490	c6::requirements::CityIsOwnerCapitalContinent::OnCapitalChanged	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
 0x23b0430	c6::requirements::CityHasDistrict::OnInitialize	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x23b0810	c6::requirements::CityHasDistrict::Test	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x23b0970	c6::requirements::CityHasFullLoyalty::OnInitialize	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
@@ -11,28 +22,57 @@ rva	implementation	test	status	limits
 0x23b0cf0	c6::requirements::CityHasGarrisonUnit::OnInitialize	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
 0x23b0ed0	c6::requirements::CityHasGarrisonUnit::Test	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
 0x23b1050	c6::requirements::CityHasGarrisonUnit::OnUnitMoved	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
+0x23b1b80	c6::requirements::CityHasHighAdjacencyDistrict::OnInitialize	tests/city_requirements.cpp high_adjacency	implemented	Resolved district, yield and Q8 amount. Bind each live district yield record.
+0x23b1e50	c6::requirements::CityHasHighAdjacencyDistrict::Test	tests/city_requirements.cpp high_adjacency	implemented	Resolved district, yield and Q8 amount. Bind each live district yield record.
+0x23b1ee0	c6::requirements::CityHasHighAdjacencyDistrict::OnDistrictConstructed	tests/city_requirements.cpp high_adjacency	implemented	Resolved district, yield and Q8 amount. Bind each live district yield record.
+0x23b1f40	c6::requirements::CityHasHighAdjacencyDistrict::OnDistrictDestroyed	tests/city_requirements.cpp high_adjacency	implemented	Resolved district, yield and Q8 amount. Bind each live district yield record.
+0x23b2400	c6::requirements::CityHasXFeatureType::OnInitialize	tests/city_requirements.cpp nearby_features	implemented	Live radius-three map. Resolved feature and Q8 amount.
+0x23b26a0	c6::requirements::CityHasXFeatureType::Test	tests/city_requirements.cpp nearby_features	implemented	Live radius-three map. Resolved feature and Q8 amount.
+0x23b27d0	c6::requirements::CityHasXFeatureType::OnConstCityInstancePlayerTypes	tests/city_requirements.cpp nearby_features	implemented	Live radius-three map. Resolved feature and Q8 amount.
 0x23b2850	c6::requirements::CityHasXPopulation::OnInitialize	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
 0x23b2a00	c6::requirements::CityHasXPopulation::Test	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
 0x23b2a60	c6::requirements::CityHasXPopulation::OnCityPopulationChanged	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
 0x23b2b60	c6::requirements::CityHasXSpecialtyDistricts::OnInitialize	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x23b2f50	c6::requirements::CityHasXSpecialtyDistricts::Test	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x23b2fe0	c6::requirements::CityHasXSpecialtyDistricts::OnDistrictUpdated	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x23b3090	c6::requirements::CityHasXTerrainType::OnInitialize	tests/city_requirements.cpp nearby_terrain	implemented	Live radius-three map. Resolved terrain, Q8 amount and Hills flag.
+0x23b3360	c6::requirements::CityHasXTerrainType::Test	tests/city_requirements.cpp nearby_terrain	implemented	Live radius-three map. Resolved terrain, Q8 amount and Hills flag.
+0x23b34a0	c6::requirements::CityHasXTerrainType::OnConstCityInstancePlayerTypes	tests/city_requirements.cpp nearby_terrain	implemented	Live radius-three map. Resolved terrain, Q8 amount and Hills flag.
 0x23f1d20	c6::requirements::CityHasBuildingTier::OnInitialize	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23f1f90	c6::requirements::CityHasBuildingTier::Test	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23f2000	c6::requirements::CityHasBuildingTier::OnBuildingConstructed	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23f2080	c6::requirements::CityHasBuildingTier::OnBuildingDestroyed	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23f2120	c6::requirements::CityIsPowered::OnInitialize	tests/city_requirements.cpp powered	implemented	Live power, production and building context. Forward city power changes.
+0x23f2250	c6::requirements::CityIsPowered::Test	tests/city_requirements.cpp powered	implemented	Live power, production and building context. Forward city power changes.
+0x23f22a0	c6::requirements::CityIsPowered::OnCityPowerChanged	tests/city_requirements.cpp powered	implemented	Live power, production and building context. Forward city power changes.
 0x23fdbc0	c6::requirements::CityHasBuilding::OnInitialize construction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23fdca0	c6::requirements::CityHasBuilding::OnInitialize destruction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x23fdd80	c6::requirements::CityHasBuilding::OnInitialize pillage callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x23fe020	c6::requirements::CityHasFeature::OnInitialize placement callback	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23fe100	c6::requirements::CityHasFeature::OnInitialize removal callback	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23fe200	c6::requirements::CityHasFeature::OnInitialize annexation callback	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23fe2e0	c6::requirements::CityHasFeature::OnInitialize construction callback	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23fe3c0	c6::requirements::CityHasFeature::OnInitialize destruction callback	tests/city_requirements.cpp purchased_feature	implemented	Resolved feature index. Bind purchased plots and live yield map.
+0x23fe4d0	c6::requirements::CityHasNationalPark::OnInitialize callback	tests/city_requirements.cpp national_park	implemented	Live city records and national park tourism. Forward park construction.
+0x23fec10	c6::requirements::CityIsOwnerCapitalContinent::OnInitialize callback	tests/city_requirements.cpp capital_continent	implemented	Live city records, home continent and map. Bind the subject player interface.
 0x240f410	c6::requirements::CityHasDistrict::OnInitialize construction callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x240f560	c6::requirements::CityHasDistrict::OnInitialize change callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x240f730	c6::requirements::CityHasFullLoyalty::OnInitialize callback	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
 0x240f850	c6::requirements::CityHasGarrisonUnit::OnInitialize callback	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
+0x240fe70	c6::requirements::CityHasHighAdjacencyDistrict::OnInitialize construction callback	tests/city_requirements.cpp high_adjacency	implemented	Resolved district, yield and Q8 amount. Bind each live district yield record.
+0x240ff50	c6::requirements::CityHasHighAdjacencyDistrict::OnInitialize destruction callback	tests/city_requirements.cpp high_adjacency	implemented	Resolved district, yield and Q8 amount. Bind each live district yield record.
+0x24101f0	c6::requirements::CityHasXFeatureType::OnInitialize conquest callback	tests/city_requirements.cpp nearby_features	implemented	Live radius-three map. Resolved feature and Q8 amount.
+0x2410300	c6::requirements::CityHasXFeatureType::OnInitialize annexation callback	tests/city_requirements.cpp nearby_features	implemented	Live radius-three map. Resolved feature and Q8 amount.
+0x24103e0	c6::requirements::CityHasXFeatureType::Test plot visitor	tests/city_requirements.cpp nearby_features	implemented	Live radius-three map. Resolved feature and Q8 amount.
 0x2410500	c6::requirements::CityHasXPopulation::OnInitialize callback	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
 0x24105e0	c6::requirements::CityHasXSpecialtyDistricts::OnInitialize construction callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x24106c0	c6::requirements::CityHasXSpecialtyDistricts::OnInitialize change callback	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
+0x24107a0	c6::requirements::CityHasXTerrainType::OnInitialize conquest callback	tests/city_requirements.cpp nearby_terrain	implemented	Live radius-three map. Resolved terrain, Q8 amount and Hills flag.
+0x24108b0	c6::requirements::CityHasXTerrainType::OnInitialize annexation callback	tests/city_requirements.cpp nearby_terrain	implemented	Live radius-three map. Resolved terrain, Q8 amount and Hills flag.
+0x2410990	c6::requirements::CityHasXTerrainType::Test plot visitor	tests/city_requirements.cpp nearby_terrain	implemented	Live radius-three map. Resolved terrain, Q8 amount and Hills flag.
 0x241a1a0	c6::requirements::CityHasBuildingTier::OnInitialize construction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x241a280	c6::requirements::CityHasBuildingTier::OnInitialize destruction callback	tests/city_requirements.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
+0x241a360	c6::requirements::CityIsPowered::OnInitialize callback	tests/city_requirements.cpp powered	implemented	Live power, production and building context. Forward city power changes.
 0x26ad6e0	c6::requirements::DistrictRules::DistrictsMatch(type, type, exact)	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x26ad710	c6::requirements::DistrictRules::DistrictsMatch(district, type, exact)	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.
 0x26ad750	c6::requirements::DistrictRules::GetGenericEquivalent(type)	tests/city_requirements.cpp districts	implemented	Live district roster and resolved definition rows. Bind capture flags for pending deletions.

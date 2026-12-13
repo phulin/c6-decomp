@@ -3,14 +3,19 @@
 #include "c6/identity.hpp"
 #include "c6/requirements.hpp"
 
+#include <array>
 #include <map>
 
 namespace c6 {
+namespace city_transfer { struct World; }
+namespace culture_operations { struct NationalParks; }
 struct CaptureDistrict;
 struct CityBuildings;
 struct PlayerBuildingProduction;
 struct DistrictProduction;
 struct DistrictWork;
+struct DistrictYields;
+struct PowerCity;
 }
 
 namespace c6::requirements {
@@ -19,6 +24,7 @@ struct DistrictRules {
     // The referenced definition rows are in collection order.
     std::map<std::int32_t, std::vector<std::int32_t>> replaces;
     std::map<const DistrictWork*, const CaptureDistrict*> capture;
+    std::map<const DistrictWork*, const DistrictYields*> yields;
     [[nodiscard]] std::int32_t GetGenericEquivalent(std::int32_t) const;
     [[nodiscard]] std::int32_t GetGenericEquivalent(const DistrictWork*) const;
     [[nodiscard]] bool DistrictsMatch(std::int32_t, std::int32_t, bool exact) const;
@@ -53,6 +59,7 @@ struct CityView {
     std::span<const GarrisonDistrict* const> districts{};
     const DistrictProduction* zoning = nullptr;
     const BuildingView* buildings = nullptr;
+    const PowerCity* power = nullptr;
     [[nodiscard]] WorkerCityID key() const { return {identity.owner, id}; }
 };
 
@@ -63,6 +70,14 @@ struct CitySignals {
     Signal<const WorkerCityID*> destroyed, pillaged, repaired;
     Signal<const CityView&, std::int32_t, std::int32_t, bool> building_constructed, building_destroyed;
     Signal<const CityView&, std::int32_t, bool> building_pillaged;
+    Signal<const Map::Plot*, std::int32_t> feature_placed, feature_removed;
+    Signal<std::int32_t, const CityView*, const Map::Plot*, WorkerCityID> plot_annexed;
+    Signal<const CityView*, bool> city_built;
+    Signal<const CityView*> city_destroyed;
+    Signal<std::int32_t, PlotCoord> park_constructed;
+    Signal<const CityView&> capital_changed;
+    Signal<const CityView&, bool> power_changed;
+    Signal<std::int32_t, const CityView*> city_conquered;
     Signal<const GarrisonUnit&, PlotCoord, PlotCoord> moved;
 };
 
@@ -72,6 +87,10 @@ struct CityQueries {
     std::function<std::optional<const CityView*>(const Object&)> city;
     const identity::Rules* rules = nullptr;
     const DistrictRules* district_rules = nullptr;
+    const city_transfer::World* world = nullptr;
+    const plot_yield::Rules* plots = nullptr;
+    const culture_operations::NationalParks* parks = nullptr;
+    std::function<std::int32_t(const Object&)> player{};
 };
 
 class CityRequirement : public SimpleRequirement {
@@ -82,7 +101,7 @@ protected:
     const CityView* Subject() const;
     void Unsubscribe();
     CityQueries queries_;
-    requirements::Unsubscribe stop_, destroyed_, pillaged_, repaired_;
+    std::array<requirements::Unsubscribe, 5> subscriptions_{};
     std::optional<const CityView*> SubjectOrContext() const;
     void SubscribeDistricts(bool functioning, Signal<const WorkerCityID*, bool>::Callback constructed,
                             Signal<const WorkerCityID*>::Callback changed);
@@ -165,6 +184,80 @@ public:
 private:
     std::int32_t formation_;
     const GarrisonUnit* moved_ = nullptr;
+};
+
+class CityHasFeature final : public CityRequirement {
+public:
+    explicit CityHasFeature(CityQueries queries, std::int32_t feature = -1)
+        : CityRequirement(std::move(queries)), feature_(feature) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnFeatureChanged(const Map::Plot*, std::int32_t);
+    void OnCityChanged(const CityView*);
+    void OnPlotChanged(const Map::Plot*);
+private:
+    std::int32_t feature_;
+};
+
+class CityHasNationalPark final : public CityRequirement {
+public:
+    using CityRequirement::CityRequirement;
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnNationalParkBuilt(std::int32_t, PlotCoord);
+};
+
+class CityIsOwnerCapitalContinent final : public CityRequirement {
+public:
+    using CityRequirement::CityRequirement;
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnCapitalChanged(std::int32_t);
+};
+
+class CityHasHighAdjacencyDistrict final : public CityRequirement {
+public:
+    CityHasHighAdjacencyDistrict(CityQueries queries, std::int32_t district, std::int32_t yield,
+                                 std::int32_t amount_q8 = 0)
+        : CityRequirement(std::move(queries)), district_(district), yield_(yield), amount_q8_(amount_q8) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnDistrictConstructed(const WorkerCityID*);
+    void OnDistrictDestroyed(const WorkerCityID*);
+private:
+    std::int32_t district_, yield_, amount_q8_, amount_ = 0;
+};
+
+class CityHasXFeatureType final : public CityRequirement {
+public:
+    CityHasXFeatureType(CityQueries queries, std::int32_t feature, std::int32_t amount_q8 = 0)
+        : CityRequirement(std::move(queries)), feature_(feature), amount_q8_(amount_q8) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnConstCityInstancePlayerTypes(const CityView*, std::int32_t);
+private:
+    std::int32_t feature_, amount_q8_, amount_ = 0;
+};
+
+class CityHasXTerrainType final : public CityRequirement {
+public:
+    CityHasXTerrainType(CityQueries queries, std::int32_t terrain, std::int32_t amount_q8 = 0,
+                        bool hills = false)
+        : CityRequirement(std::move(queries)), terrain_(terrain), amount_q8_(amount_q8), hills_(hills) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnConstCityInstancePlayerTypes(const CityView*, std::int32_t);
+private:
+    std::int32_t terrain_, amount_q8_, amount_ = 0;
+    bool hills_;
+};
+
+class CityIsPowered final : public CityRequirement {
+public:
+    using CityRequirement::CityRequirement;
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnCityPowerChanged(const CityView&, bool);
 };
 
 } // namespace c6::requirements

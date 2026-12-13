@@ -1,16 +1,20 @@
 #include "c6/city_requirements.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/city_yield.hpp"
+#include "c6/culture_operations.hpp"
 #include "c6/improvement_capture.hpp"
+#include "c6/power.hpp"
 #include "c6/production.hpp"
+#include "c6/teleport_operations.hpp"
 
 namespace c6::requirements {
 
 CityRequirement::~CityRequirement() { Unsubscribe(); }
 
 void CityRequirement::Unsubscribe() {
-    if (auto stop = std::exchange(repaired_, {})) stop();
-    if (auto stop = std::exchange(pillaged_, {})) stop();
-    if (auto stop = std::exchange(destroyed_, {})) stop();
-    if (auto stop = std::exchange(stop_, {})) stop();
+    for (auto it = subscriptions_.rbegin(); it != subscriptions_.rend(); ++it) {
+        if (auto stop = std::exchange(*it, {})) stop();
+    }
 }
 
 const CityView* CityRequirement::Subject() const {
@@ -26,11 +30,11 @@ void CityRequirement::SubscribeDistricts(bool functioning,
     Signal<const WorkerCityID*, bool>::Callback constructed,
     Signal<const WorkerCityID*>::Callback changed) {
     auto& signals = queries_.signals;
-    stop_ = signals.constructed.Subscribe(std::move(constructed));
-    destroyed_ = signals.destroyed.Subscribe(changed);
+    subscriptions_[0] = signals.constructed.Subscribe(std::move(constructed));
+    subscriptions_[1] = signals.destroyed.Subscribe(changed);
     if (functioning) {
-        pillaged_ = signals.pillaged.Subscribe(changed);
-        repaired_ = signals.repaired.Subscribe(std::move(changed));
+        subscriptions_[2] = signals.pillaged.Subscribe(changed);
+        subscriptions_[3] = signals.repaired.Subscribe(std::move(changed));
     }
 }
 
@@ -46,13 +50,13 @@ bool BuildingView::HasGovernmentTierBuilding(std::uint32_t tier) const {
 // Linux XP2 RVA 0x23753f0
 bool CityHasBuilding::OnInitialize(const Parameters&) {
     Unsubscribe();
-    stop_ = queries_.signals.building_constructed.Subscribe(
+    subscriptions_[0] = queries_.signals.building_constructed.Subscribe(
         // Linux XP2 RVA 0x23fdbc0
         [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingChanged(city,type); });
-    destroyed_ = queries_.signals.building_destroyed.Subscribe(
+    subscriptions_[1] = queries_.signals.building_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fdca0
         [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingChanged(city,type); });
-    pillaged_ = queries_.signals.building_pillaged.Subscribe(
+    subscriptions_[2] = queries_.signals.building_pillaged.Subscribe(
         // Linux XP2 RVA 0x23fdd80
         [this](const CityView& city, std::int32_t type, bool) { OnBuildingChanged(city,type); });
     return true;
@@ -76,10 +80,10 @@ void CityHasBuilding::OnBuildingChanged(const CityView& city, std::int32_t) {
 // Linux XP2 RVA 0x23f1d20
 bool CityHasBuildingTier::OnInitialize(const Parameters&) {
     Unsubscribe();
-    stop_ = queries_.signals.building_constructed.Subscribe(
+    subscriptions_[0] = queries_.signals.building_constructed.Subscribe(
         // Linux XP2 RVA 0x241a1a0
         [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingConstructed(city,type); });
-    destroyed_ = queries_.signals.building_destroyed.Subscribe(
+    subscriptions_[1] = queries_.signals.building_destroyed.Subscribe(
         // Linux XP2 RVA 0x241a280
         [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingDestroyed(city,type); });
     return true;
@@ -202,7 +206,7 @@ void CityHasXSpecialtyDistricts::OnDistrictUpdated(const WorkerCityID* id) {
 bool CityHasXPopulation::OnInitialize(const Parameters&) {
     Unsubscribe();
     amount_ = amount_q8_ >> 8;
-    stop_ = queries_.signals.population.Subscribe(
+    subscriptions_[0] = queries_.signals.population.Subscribe(
         // Linux XP2 RVA 0x2410500
         [this](const CityView* city, std::int32_t delta) { OnCityPopulationChanged(city,delta); });
     return true;
@@ -224,7 +228,7 @@ void CityHasXPopulation::OnCityPopulationChanged(const CityView* city, std::int3
 // Linux XP2 RVA 0x23b0970
 bool CityHasFullLoyalty::OnInitialize(const Parameters&) {
     Unsubscribe();
-    stop_ = queries_.signals.loyalty.Subscribe(
+    subscriptions_[0] = queries_.signals.loyalty.Subscribe(
         // Linux XP2 RVA 0x240f730
         [this](const CityView& city) { OnCityLoyaltyScoreChanged(city); });
     return true;
@@ -249,7 +253,7 @@ bool CityHasGarrisonUnit::OnInitialize(const Parameters&) {
     Unsubscribe();
     moved_ = nullptr;
     if (queries_.city(GetSubject())) {
-        stop_ = queries_.signals.moved.Subscribe(
+        subscriptions_[0] = queries_.signals.moved.Subscribe(
             // Linux XP2 RVA 0x240f850
             [this](const GarrisonUnit& unit, PlotCoord from, PlotCoord to) { OnUnitMoved(unit,from,to); });
     }
@@ -280,6 +284,270 @@ void CityHasGarrisonUnit::OnUnitMoved(const GarrisonUnit& unit, PlotCoord, PlotC
     if (!city || unit.owner != city->identity.owner || !unit.can_attack) return;
     moved_ = city->identity.location == to ? &unit : nullptr;
     Invalidate();
+}
+
+// Linux XP2 RVA 0x2375e40
+bool CityHasFeature::OnInitialize(const Parameters&) {
+    Unsubscribe();
+    auto& signals = queries_.signals;
+    subscriptions_[0] = signals.feature_placed.Subscribe(
+        // Linux XP2 RVA 0x23fe020
+        [this](const Map::Plot* plot, std::int32_t type) { OnFeatureChanged(plot, type); });
+    subscriptions_[1] = signals.feature_removed.Subscribe(
+        // Linux XP2 RVA 0x23fe100
+        [this](const Map::Plot* plot, std::int32_t type) { OnFeatureChanged(plot, type); });
+    subscriptions_[2] = signals.plot_annexed.Subscribe(
+        // Linux XP2 RVA 0x23fe200
+        [this](std::int32_t, const CityView*, const Map::Plot* plot, WorkerCityID) { OnPlotChanged(plot); });
+    subscriptions_[3] = signals.city_built.Subscribe(
+        // Linux XP2 RVA 0x23fe2e0
+        [this](const CityView* city, bool) { OnCityChanged(city); });
+    subscriptions_[4] = signals.city_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fe3c0
+        [this](const CityView* city) { OnCityChanged(city); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23762a0
+State CityHasFeature::Test() {
+    const auto* city = Subject();
+    if (!city || !queries_.world || !queries_.plots) return NotMet;
+    std::vector<std::int32_t> purchased;
+    queries_.world->GetPurchasedPlots(city->key(), purchased);
+    const auto& rules = *queries_.plots;
+    for (const auto index : purchased) {
+        if (rules.map.GetPlot(index) && teleport_operations::GetFeatureType(rules.plots.at(index)) == feature_)
+            return Met;
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23763d0
+void CityHasFeature::OnFeatureChanged(const Map::Plot* plot, std::int32_t type) {
+    if (queries_.city(GetSubject()) && plot && type == feature_) Invalidate();
+}
+
+// Linux XP2 RVA 0x2376410
+void CityHasFeature::OnCityChanged(const CityView* city) {
+    const auto* subject = Subject();
+    if (subject && city && subject->id == city->id) Invalidate();
+}
+
+// Linux XP2 RVA 0x2376470
+void CityHasFeature::OnPlotChanged(const Map::Plot* plot) {
+    const auto* city = Subject();
+    if (!plot || !city || !queries_.world || !queries_.plots) return;
+    std::vector<std::int32_t> purchased;
+    queries_.world->GetPurchasedPlots(city->key(), purchased);
+    for (const auto index : purchased) {
+        if (index == plot->GetIndex(queries_.plots->map)) Invalidate();
+    }
+}
+
+// Linux XP2 RVA 0x23765b0
+bool CityHasNationalPark::OnInitialize(const Parameters&) {
+    Unsubscribe();
+    subscriptions_[0] = queries_.signals.park_constructed.Subscribe(
+        // Linux XP2 RVA 0x23fe4d0
+        [this](std::int32_t player, PlotCoord location) { OnNationalParkBuilt(player, location); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23766e0
+State CityHasNationalPark::Test() {
+    const auto* city = Subject();
+    if (!city || !queries_.world || !queries_.parks) return NotMet;
+    const auto* record = queries_.world->Find(city->key());
+    return record && queries_.parks->GetParkTourismForCity(*record) > 0 ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x2376730
+void CityHasNationalPark::OnNationalParkBuilt(std::int32_t, PlotCoord location) {
+    const auto* city = Subject();
+    if (!city || !queries_.parks) return;
+    const auto& rules = queries_.parks->world.yields;
+    const auto* plot = rules.map.GetPlot(location);
+    if (!plot) return;
+    const auto owning = teleport_operations::GetOwningCity(rules.plots.at(plot->index));
+    if (city->key() == WorkerCityID{owning.owner, owning.id}) Invalidate();
+}
+
+// Linux XP2 RVA 0x2377290
+bool CityIsOwnerCapitalContinent::OnInitialize(const Parameters&) {
+    Unsubscribe();
+    subscriptions_[0] = queries_.signals.capital_changed.Subscribe(
+        // Linux XP2 RVA 0x23fec10
+        [this](const CityView& city) { OnCapitalChanged(city.identity.owner); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23773e0
+State CityIsOwnerCapitalContinent::Test() {
+    const auto* city = SubjectOrContext().value_or(nullptr);
+    if (!city || city->identity.owner == -1 || !queries_.world) return NotMet;
+    const auto& players = queries_.world->cities.players;
+    const auto owner = players.find(city->identity.owner);
+    if (owner == players.end()) return NotMet;
+    const auto& player = owner->second;
+    if (std::ranges::none_of(player.cities, [](const auto& row) { return row.second.identity.capital; }))
+        return Met;
+    if (!queries_.plots) return NotMet;
+    const auto* center = queries_.plots->map.GetPlot(city->identity.location);
+    return center && queries_.plots->plots.at(center->index).GetContinentType() == player.home_continent
+        ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x2377490
+void CityIsOwnerCapitalContinent::OnCapitalChanged(std::int32_t owner) {
+    if (queries_.player && queries_.player(GetSubject()) == owner) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b1b80
+bool CityHasHighAdjacencyDistrict::OnInitialize(const Parameters&) {
+    Unsubscribe();
+    amount_ = amount_q8_ >> 8;
+    SubscribeDistricts(false,
+        // Linux XP2 RVA 0x240fe70
+        [this](const WorkerCityID* id, bool) { OnDistrictConstructed(id); },
+        // Linux XP2 RVA 0x240ff50
+        [this](const WorkerCityID* id) { OnDistrictDestroyed(id); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b1e50
+State CityHasHighAdjacencyDistrict::Test() {
+    const auto* city = SubjectOrContext().value_or(nullptr);
+    if (!city || !city->zoning || !queries_.district_rules) return NotMet;
+    const auto* district = city->zoning->GetDistrict(district_, true);
+    if (!district) return NotMet;
+    const auto& yields = queries_.district_rules->yields;
+    const auto it = yields.find(district);
+    if (it == yields.end() || !it->second) return NotMet;
+    return it->second->GetAdjacencyYield(yield_, false) >= amount_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23b1ee0
+void CityHasHighAdjacencyDistrict::OnDistrictConstructed(const WorkerCityID* id) {
+    if (!id) return;
+    const auto* city = Subject();
+    if (city && city->id == id->id) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b1f40
+void CityHasHighAdjacencyDistrict::OnDistrictDestroyed(const WorkerCityID* id) {
+    if (!id) return;
+    const auto* city = Subject();
+    if (city && city->id == id->id) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b2400
+bool CityHasXFeatureType::OnInitialize(const Parameters&) {
+    Unsubscribe();
+    amount_ = amount_q8_ >> 8;
+    subscriptions_[0] = queries_.signals.city_conquered.Subscribe(
+        // Linux XP2 RVA 0x24101f0
+        [this](std::int32_t player, const CityView* city) { OnConstCityInstancePlayerTypes(city, player); });
+    subscriptions_[1] = queries_.signals.plot_annexed.Subscribe(
+        // Linux XP2 RVA 0x2410300
+        [this](std::int32_t player, const CityView* city, const Map::Plot*, WorkerCityID) {
+            OnConstCityInstancePlayerTypes(city, player);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b26a0
+State CityHasXFeatureType::Test() {
+    const auto* city = Subject();
+    if (!city || !queries_.plots) return NotMet;
+    const auto& rules = *queries_.plots;
+    const auto* center = rules.map.GetPlot(city->identity.location);
+    if (!center) return NotMet;
+    std::int32_t count = 0;
+    rules.map.IterateNeighbors(center, 3,
+        // Linux XP2 RVA 0x24103e0
+        [&, feature = feature_](const Map::Plot* plot) {
+            if (!plot) return;
+            const auto& tile = rules.plots.at(plot->index);
+            if (tile.owner == city->identity.owner && teleport_operations::GetFeatureType(tile) == feature)
+                ++count;
+        });
+    return count >= amount_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23b27d0
+void CityHasXFeatureType::OnConstCityInstancePlayerTypes(const CityView* city, std::int32_t player) {
+    if (!city) return;
+    const auto* subject = Subject();
+    if (subject && subject->identity.owner == player) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b3090
+bool CityHasXTerrainType::OnInitialize(const Parameters&) {
+    Unsubscribe();
+    amount_ = amount_q8_ >> 8;
+    subscriptions_[0] = queries_.signals.city_conquered.Subscribe(
+        // Linux XP2 RVA 0x24107a0
+        [this](std::int32_t player, const CityView* city) { OnConstCityInstancePlayerTypes(city, player); });
+    subscriptions_[1] = queries_.signals.plot_annexed.Subscribe(
+        // Linux XP2 RVA 0x24108b0
+        [this](std::int32_t player, const CityView* city, const Map::Plot*, WorkerCityID) {
+            OnConstCityInstancePlayerTypes(city, player);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b3360
+State CityHasXTerrainType::Test() {
+    const auto* city = Subject();
+    if (!city || !queries_.plots) return NotMet;
+    const auto& rules = *queries_.plots;
+    const auto* center = rules.map.GetPlot(city->identity.location);
+    if (!center) return NotMet;
+    std::int32_t count = 1; // XP2 starts at one even before visiting the center.
+    rules.map.IterateNeighbors(center, 3,
+        // Linux XP2 RVA 0x2410990
+        [&, terrain = terrain_, hills = hills_](const Map::Plot* plot) {
+            if (!plot) return;
+            const auto& tile = rules.plots.at(plot->index);
+            if (tile.owner != city->identity.owner) return;
+            if (tile.terrain == terrain) ++count;
+            if (!hills) return;
+            switch (terrain) {
+            case 0: case 3: case 6: case 9: case 12:
+                if (tile.terrain == terrain + 1) ++count;
+                break;
+            }
+        });
+    return count >= amount_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23b34a0
+void CityHasXTerrainType::OnConstCityInstancePlayerTypes(const CityView* city, std::int32_t player) {
+    if (!city) return;
+    const auto* subject = Subject();
+    if (subject && subject->identity.owner == player) Invalidate();
+}
+
+// Linux XP2 RVA 0x23f2120
+bool CityIsPowered::OnInitialize(const Parameters&) {
+    Unsubscribe();
+    subscriptions_[0] = queries_.signals.power_changed.Subscribe(
+        // Linux XP2 RVA 0x241a360
+        [this](const CityView& city, bool) { OnCityPowerChanged(city, false); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23f2250
+State CityIsPowered::Test() {
+    const auto* city = Subject();
+    if (!city || !city->power) return NotMet;
+    return city->power->power.IsFullyPowered(city->power->context) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23f22a0
+void CityIsPowered::OnCityPowerChanged(const CityView& city, bool) {
+    const auto* subject = Subject();
+    if (subject && subject->key() == city.key()) Invalidate();
 }
 
 } // namespace c6::requirements

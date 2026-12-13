@@ -66,3 +66,60 @@ government tier. Pass a missing tier for an absent definition or null tier
 string. A pillaged building still qualifies. Only construction and destruction
 invalidate this condition. The signal fields at +0x1f8, +0x210 and +0x228
 were identified in the supplied Game::Signals debug information.
+
+## Purchased plots and nearby terrain
+
+Bind `CityQueries::world` to the transfer manager and `plots` to the
+corresponding yield map. The manager's city records supply purchased plot
+indices and the map supplies current tile attributes. The host keeps these
+views consistent and forwards game events.
+
+* `CityHasFeature` searches every purchased plot, including distant ones.
+  A type of −1 matches a plot with no feature. Placement and removal
+  (+0x630, +0x648) anywhere recheck a matching type. Annexation (+0x10f8)
+  checks the plot index against the city's current purchases. Construction
+  and destruction (+0x288, +0x2e8) compare numeric city IDs across owners.
+* `CityHasXFeatureType` and `CityHasXTerrainType` visit the center and three
+  rings. Any matching tile belonging to the city's owner counts, including
+  a neighboring city's tile. Both compare against Amount shifted right
+  eight bits. The feature count begins at zero. XP2 sets the terrain
+  count to one before visiting the center at `0x23b33a2`. With Hills
+  enabled, the jump table at `0x2e5cff8` also counts 1, 4, 7, 10 and 13
+  for requested terrain indices 0, 3, 6, 9 and 12 respectively.
+* The two counts subscribe only to conquest (+0x2d0) and annexation
+  (+0x10f8). They require a nonnull event city and compare the event
+  player to the subject city's owner. A feature change alone leaves
+  the cached count condition unchanged.
+
+## Parks, capital, adjacency and power
+
+`CityHasNationalPark` requires strictly positive total park tourism.
+Bind `parks` to the national parks manager and forward its construction
+event (+0x888). The handler compares the owning city of the base plot to
+the subject city, including owner. The event player is ignored.
+
+`CityIsOwnerCapitalContinent` first requires a city with an owner. It
+succeeds if the owner has no capital. Otherwise it compares the center
+tile to the player's stored home continent. The native getter at
+`0x2b31280` delegates to `GetHomeContinent` at `0x212a220`. Capital changes
+(+0x408) compare the new capital's owner to the player interface on the
+subject. Bind this lookup independently through `CityQueries::player`.
+
+For `CityHasHighAdjacencyDistrict`, supply `DistrictRules::yields` for the
+districts in the zoning roster. XP2 allows replacements and compares
+adjacency before percentage modifiers to the whole part of Amount.
+Construction and destruction compare numeric city IDs across owners.
+Pillage affects the next yield query but has no dedicated subscription.
+Both this test and the capital test permit a missing city interface to
+fall back to the context. Their event handlers only look at the subject.
+
+`CityIsPowered` reads the bound `PowerCity` and calls `IsFullyPowered`.
+Forward `PowerRules::signal` (+0x450) with the affected city. The callback
+passes false to the handler, which rechecks the live state on a matching
+owner and city ID regardless of the flag.
+
+These seven conditions use the pinned Linux XP2 disassembly and signal
+field offsets. The [tests](../tests/city_requirements.cpp) exercise
+synthetic state, including live park designation and power changes.
+The caller resolves definition indices and arguments and supplies the
+signal connections. There was no original-engine comparison.
