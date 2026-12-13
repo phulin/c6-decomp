@@ -285,6 +285,8 @@ void areas() {
           !s.MatchesContinent(f.terrain.continents.front(), 4), "key predicates");
     s.Initialize();
     s.ComputeTileFertilityValues();
+    check(!f.terrain.continents.front().plots && !f.terrain.continents.front().fertility,
+          "per-plot continent increments are discarded");
     check(f.visited == std::vector<Id>{1, 12, 13, 14} && s.areas.size() == 3 &&
           s.areas[0].fertility == 20 && s.areas[1].landmass == 20 && s.areas[2].continent == 4 &&
           s.MoreFertileArea(s.areas[0], s.areas[1]) && !s.MoreFertileArea(s.areas[2], s.areas[1]) &&
@@ -406,6 +408,22 @@ void generation() {
     f.unchanged();
 }
 
+void ocean_moves() {
+    using Candidate = StartRegions::OceanCandidate;
+    for (auto move : {Candidate::MoveBackward, Candidate::MoveBackwardGeneric,
+                      Candidate::MoveBackwardChooser, Candidate::MoveBackwardImpl}) {
+        Candidate rows[]{{10, 7}, {20, -2}, {30, 4}, {40, 5}};
+        check(move(rows, rows + 3, rows + 4) == rows + 1 && rows[1].plot == 10 &&
+              rows[2].distance == -2 && rows[3].plot == 30 && move(rows, rows, rows + 2) == rows + 2,
+              "shift candidates backward and preserve ties and signed distances");
+    }
+    Candidate rows[]{{10, 7}, {20, -2}};
+    alignas(Candidate) std::byte storage[sizeof(rows)];
+    auto* output = reinterpret_cast<Candidate*>(storage);
+    check(Candidate::UninitializedMove(rows, rows + 2, output) == output + 2 &&
+          output[0].plot == 10 && output[1].distance == -2, "construct ordered candidate range");
+}
+
 void ocean() {
     Fixture f;
     auto& s = f.starts;
@@ -449,6 +467,7 @@ int main() {
         planning();
         chopping();
         generation();
+        ocean_moves();
         ocean();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

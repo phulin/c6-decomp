@@ -385,6 +385,73 @@ void ice_and_flags() {
           "unchanged and missing ignored, generating suppresses reports alone");
 }
 
+void register_lowland() {
+    Fixture f;
+    auto& c = f.climate;
+    c.coastal_types = {{0, 10, 20, 0x800u}, {1, 30, 40, 0xff001122u}};
+    check(climate::CoastalLowlandTypeIndex(c.coastal_types, 0) == 0 &&
+          climate::CoastalLowlandTypeIndex(c.coastal_types, 0x7ff) == -1 &&
+          climate::CoastalLowlandTypeIndex(c.coastal_types, 0x800) == 0 &&
+          c.GetCoastalLowlandIndex(1) == 1 && c.GetCoastalLowlandIndex(0xff001122u) == 1 &&
+          c.GetCoastalLowlandIndex(0x8001) == -1, "lowland dense indices and hash threshold");
+    std::vector<climate::LowlandChange> changes;
+    c.effects.report_lowland = [&](PlotCoord location, int type, climate::LowlandChange change) {
+        check(location == f.grid.GetPlotXY(3) && c.GetCoastalLowlandType(3) == type,
+              "lowland report follows map change");
+        changes.push_back(change);
+    };
+    f.map.plots[3].terrain = 5;
+    c.AddCoastalLowland(3, 0xff001122u);
+    check(c.lowlands.size() == 1 && c.lowlands[0].type == 1 && !c.lowlands[0].flooded &&
+          !c.lowlands[0].submerged && !c.lowlands[0].protected_from_flooding, "fresh lowland");
+    c.SetFlooded(3, true);
+    c.SetProtected(3, true);
+    c.AddCoastalLowland(3, 1);
+    f.map.plots[3].terrain = 2;
+    c.AddCoastalLowland(3, 0);
+    check(c.lowlands.size() == 1 && c.lowlands[0].original_terrain == 5 &&
+          c.lowlands[0].protected_from_flooding && c.IsFlooded(3), "retyping retains flags and terrain");
+    c.AddCoastalLowland(3, 2);
+    c.AddCoastalLowland(3, -1);
+    using enum climate::LowlandChange;
+    check(changes == std::vector{added, updated, removed} && c.lowlands.empty() && c.tiles_flooded == 1,
+          "unresolved type erases without adjusting counters and repeated erasure is silent");
+    f.resources.generating = true;
+    c.AddCoastalLowland(80, 0);
+    c.AddCoastalLowland(3, 0);
+    c.lowlands.push_back({1, 3});
+    c.AddCoastalLowland(3, -1);
+    check(changes.size() == 3 && c.lowlands.size() == 2 && c.lowlands[0].original_terrain == -1 &&
+          c.lowlands[1].type == 1, "generation skips reports, missing plot and first-match removal");
+}
+
+void flood_entries() {
+    using Entry = climate::BestPlotEntry;
+    Entry rows[4];
+    check(rows[0].plot == -1 && !rows[0].priority, "empty flood candidate");
+    auto reset = [&] {
+        for (int i = 0; i < 4; ++i) {
+            rows[i].plot = 9 + i;
+            rows[i].priority = i;
+        }
+    };
+    for (auto move : {Entry::Move, Entry::MoveGeneric, Entry::MoveChooser, Entry::MoveImpl}) {
+        reset();
+        check(move(rows + 1, rows + 4, rows) == rows + 3 && rows[0].plot == 10 && rows[1].priority == 2 &&
+              rows[2].plot == 12 && move(rows, rows, rows + 1) == rows + 1, "overlapping forward move");
+    }
+    for (auto move : {Entry::MoveBackward, Entry::MoveBackwardGeneric,
+                      Entry::MoveBackwardChooser, Entry::MoveBackwardImpl}) {
+        reset();
+        check(move(rows, rows + 3, rows + 4) == rows + 1 && rows[1].plot == 9 && rows[2].priority == 1 &&
+              rows[3].plot == 11 && move(rows, rows, rows + 3) == rows + 3, "overlapping backward move");
+    }
+    alignas(Entry) std::byte storage[sizeof(rows)];
+    auto* output = reinterpret_cast<Entry*>(storage);
+    check(Entry::UninitializedMove(rows, rows + 4, output) == output + 4 &&
+          output[1].plot == 9 && output[3].priority == 2, "construct entire flood range");
+}
+
 void terrain_lowlands() {
     Fixture f;
     terrain::Manager m{f.climate};
@@ -520,6 +587,8 @@ int main() {
         turns();
         forecast_gates();
         ice_and_flags();
+        register_lowland();
+        flood_entries();
         terrain_lowlands();
         coastline();
         sea_level();

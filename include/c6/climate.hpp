@@ -2,6 +2,7 @@
 
 #include "c6/growth.hpp"
 #include "c6/movement.hpp"
+#include "c6/river_info.hpp"
 #include "c6/unit_activation.hpp"
 
 #include <array>
@@ -13,6 +14,7 @@
 #include <span>
 #include <vector>
 
+namespace c6 { struct BuildingDefinition; }
 namespace c6::terrain { struct Builder; }
 namespace c6::trade { struct Manager; }
 namespace c6::initialization { struct StartingUnit; }
@@ -49,11 +51,34 @@ struct Event {
 struct CoastalLowland {
     Int type;
     Hash flood_event, submerge_event;
+    Hash hash = 0;
 };
+
+[[nodiscard]] Int CoastalLowlandTypeIndex(std::span<const CoastalLowland> definitions, Hash key);
 
 struct Lowland {
     Int type, plot;
     bool flooded = false, submerged = false, protected_from_flooding = false;
+    Int original_terrain = -1;
+    plot_views::RiverInfo original_rivers{};
+};
+
+enum class LowlandChange { added, updated, removed };
+
+struct BestPlotEntry {
+    Int plot;
+    Hash priority;
+    BestPlotEntry();
+
+    static BestPlotEntry* UninitializedMove(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* MoveBackward(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* MoveBackwardGeneric(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* MoveBackwardChooser(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* MoveBackwardImpl(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* Move(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* MoveGeneric(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* MoveChooser(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
+    static BestPlotEntry* MoveImpl(BestPlotEntry*, BestPlotEntry*, BestPlotEntry*);
 };
 
 struct Ice {
@@ -84,6 +109,10 @@ struct MapEffects {
     trade::Manager* trade = nullptr;
     std::function<skip_turn::Manager&(initialization::StartingUnit&)> operations{};
     std::function<void(Int operation, skip_turn::Manager&)> abort_mission{};
+    std::function<void(PlotCoord, Int type, LowlandChange)> report_lowland{};
+    std::function<void(Int player, PlotCoord, Int type, Int event)> flood_notification{};
+    std::function<void(Int player)> report_flood{};
+    std::function<void(WorkerCityID)> report_protected{};
 };
 
 struct ClimateData {
@@ -253,6 +282,7 @@ struct Manager : ClimateData {
     std::vector<const stats::Stats*> alive_barbarians{};
     std::function<void(Int player, Int amount)> report_sequestered{};
     std::vector<Lowland> lowlands{};
+    std::vector<Int> flood_protection_buildings{};
     std::vector<Ice> ice{};
     std::set<Int> volatile_features{};
     weather::Manager* weather = nullptr;
@@ -356,6 +386,14 @@ struct Manager : ClimateData {
     [[nodiscard]] Int GetCoastalLowlandType(Int plot) const;
     [[nodiscard]] bool IsFlooded(Int plot) const;
     [[nodiscard]] bool IsSubmerged(Int plot) const;
+    void InitializeCoastalLowlands(std::span<const BuildingDefinition>);
+    [[nodiscard]] bool IsProtected(Int plot) const;
+    void GetProtectedPlots(std::vector<Int>& out, WorkerCityID, Int type = -1) const;
+    [[nodiscard]] bool HasFloodProtection(WorkerCityID, Int* building = nullptr, Int* progress = nullptr) const;
+    [[nodiscard]] bool HasFloodProtectionAt(WorkerCityID, PlotCoord, Int* building = nullptr,
+                                            Int* progress = nullptr) const;
+    [[nodiscard]] Int GetCoastalLowlandIndex(Hash index_or_hash) const;
+    void AddCoastalLowland(Int plot, Hash index_or_hash);
     void SetFlooded(Int plot, bool value);
     void SetProtected(Int plot, bool value);
     void SetSubmerged(Int plot, bool value);

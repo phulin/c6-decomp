@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/river_info.hpp"
 #include "c6/terrain.hpp"
 #include "c6/unit_pillage.hpp"
 
@@ -32,13 +33,6 @@ void DeallocateAttributes(found_city::World&, const found_city::Plot&);
 [[nodiscard]] const Layout* GetLayout(const harvest::World&, Id x, Id y);
 [[nodiscard]] bool IsRouteBridged(const unit_pillage::Route&);
 void SetStartingPlot(initialization::StartPositioner&, Id index, bool);
-
-struct RiverInfo {
-    // East, southeast, southwest, west, northwest, northeast.
-    std::array<std::int8_t, 6> flow;
-    std::int8_t count, crossings;
-    std::array<bool, 6> edges;
-};
 
 struct Feature {
     explicit Feature(const harvest::World* world, const Map::Plot* plot);

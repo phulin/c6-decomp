@@ -95,6 +95,148 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     }
 };
 
+void flood_protection() {
+    Fixture f;
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    climate.effects.terrain = &f.b;
+    const WorkerCityID id{0, 65539};
+    Id type = 17, progress = 18;
+    check(!climate.HasFloodProtection(id, &type, &progress) && type == 17 && progress == 18,
+          "missing city leaves outputs untouched");
+    religion::PlayerReligion religion{0};
+    auto& city = f.cities.players[0].cities.try_emplace(id.id, id, religion).first->second;
+    f.yields.cities.push_back(city.plot_state);
+    check(!climate.HasFloodProtection(id, &type, &progress) && type == -1 && progress == 0,
+          "empty protection list clears both outputs");
+    std::array<BuildingDefinition, 4> definitions{};
+    definitions[0].blocks_coastal_flooding = definitions[2].blocks_coastal_flooding = true;
+    climate.InitializeCoastalLowlands(definitions);
+    climate.InitializeCoastalLowlands(definitions);
+    check(climate.flood_protection_buildings == std::vector{0, 2, 0, 2}, "append ordered XP2 building joins");
+    climate.flood_protection_buildings = {2, 1, 0};
+    city.buildings.entries.resize(3);
+    city.queue.construction_plots = {-1, -1, 4};
+    city.queue.buildings_q8 = {200 * 256, 127 * 256, -1};
+    type = 9;
+    check(!climate.HasFloodProtection(id, &type) && type == 9 &&
+          climate.HasFloodProtection(id, &type, &progress) && type == 2 && progress == -1,
+          "placed building needs progress output and first accepts negative whole progress");
+    city.queue.construction_plots[1] = 2;
+    check(climate.HasFloodProtection(id, nullptr, &progress) && progress == 127,
+          "ignore unplaced entries and keep uncapped whole progress");
+    city.queue.buildings_q8[2] = 127 * 256 + 255;
+    check(climate.HasFloodProtection(id, &type, &progress) && type == 2 && progress == 127,
+          "whole progress ties keep first definition");
+    climate.lowlands = {{0, f.p.index}};
+    f.tile.owner = id.owner;
+    f.tile.city_id = id.id;
+    climate.FloodCoast(0);
+    check(climate.IsFlooded(f.p.index), "unfinished barriers do not prevent flooding");
+    std::vector<Id> protected_plots{5};
+    climate.GetProtectedPlots(protected_plots, id);
+    check(protected_plots.empty() && !climate.IsProtected(f.p.index) && !climate.IsProtected(999),
+          "unfinished barrier clears output and leaves flags unset");
+    city.buildings.entries[1] = {4, -1, true};
+    city.buildings.entries[0] = {7};
+    check(climate.HasFloodProtection(id) && climate.HasFloodProtection(id, &type, &progress) &&
+          type == 1 && progress == 100, "first complete building wins even if pillaged");
+    check(climate.HasFloodProtectionAt(id, f.p.location), "own lowland with completed barrier");
+    f.tile.city_id++;
+    type = 77;
+    check(!climate.HasFloodProtectionAt(id, f.p.location, &type) && type == 1,
+          "building lookup precedes ownership check");
+    f.tile.city_id = id.id;
+    climate.lowlands.front().submerged = true;
+    type = 77;
+    check(!climate.HasFloodProtectionAt(id, f.p.location, &type) && type == 77 &&
+          !climate.HasFloodProtectionAt(id, {1, 2}, &type) && type == 77,
+          "missing and submerged lowlands bypass protection lookup");
+    climate.GetProtectedPlots(protected_plots, id);
+    check(protected_plots == std::vector{f.p.index}, "city protection includes submerged lowlands");
+    climate.GetProtectedPlots(protected_plots, id, 1);
+    check(protected_plots.empty(), "protected plots filter exact lowland types");
+    climate.lowlands.front().submerged = false;
+    definitions[1].blocks_coastal_flooding = true;
+    BuildingProduction production{definitions};
+    production.city = &city;
+    production.climate = &climate;
+    production.OnConstructionComplete(city.queue, 1, 4, false);
+    check(climate.IsProtected(f.p.index), "live building completion protects the plot");
+    check(!climate.IsFlooded(f.p.index), "live building completion drains the plot");
+    std::string events;
+    climate.effects.protected_city = [&](WorkerCityID city, Id) {
+        check(city == id, "live protected city");
+        events += 's';
+    };
+    climate.effects.report_protected = [&](WorkerCityID) { events += 'r'; };
+    climate.FloodCoast(0);
+    climate.SubmergeCoast(0);
+    check(events == "sr" && !climate.IsFlooded(f.p.index) && !climate.IsSubmerged(f.p.index),
+          "completed barrier prevents both changes and flood signal precedes report");
+}
+
+void lowland_rivers() {
+    Fixture f;
+    ResourceClimate resources;
+    climate::Manager c{resources, &f.yields};
+    c.effects.terrain = &f.b;
+    c.coastal_types = {{0, 42, 43}, {1, 44, 45}};
+    f.terrain_at(f.p.index, 1);
+    auto& edges = f.b.edges[f.p.index];
+    edges.rivers = 0x06;
+    edges.flow = {3, 4, -1};
+    edges.river_count = 3;
+    edges.river_crossings = 0x16;
+    for (Id d = 1; d <= 3; ++d) {
+        auto& other = f.b.edges[f.neighbor((d + 3) % 6)];
+        other.rivers = 1 << d;
+        other.flow[d - 1] = d;
+    }
+    c.AddCoastalLowland(f.p.index, 0);
+    f.terrain_at(f.p.index, 0);
+    f.b.edges.clear();
+    c.AddCoastalLowland(f.p.index, 1);
+    const auto& row = c.lowlands.front();
+    const auto& r = row.original_rivers;
+    check(row.original_terrain == 1 && r.count == 6 && r.crossings == 0x37 &&
+          r.edges == std::array{true, true, false, true, true, true} &&
+          r.flow == std::array<std::int8_t, 6>{3, 4, -1, 1, 2, 3},
+          "snapshot preserves local rivers and adds reverse edges including repeated crossing bits");
+    c.AddCoastalLowland(511, 0);
+    check(c.lowlands.back().original_rivers.count == 0 && c.lowlands.back().original_rivers.flow[5] == -1,
+          "no opposite edges beyond the map");
+}
+
+void flood_notices() {
+    Fixture f;
+    ResourceClimate resources;
+    climate::Manager c{resources, &f.yields};
+    c.effects.terrain = &f.b;
+    f.game.lists.majors = {0};
+    c.lowlands = {{0, 1}, {0, 2}, {0, 3}};
+    auto& sight = f.sight.EditVisibility(0);
+    sight.SetGroupVisibilityCount(visibility::combined, 2, 1);
+    std::string events;
+    PlotCoord received{};
+    c.effects.flood_notification = [&](Id owner, PlotCoord location, Id type, Id event) {
+        check(owner == 0 && type == 0 && event == 41, "flood notice passes identifiers");
+        received = location;
+        events += 'n';
+    };
+    c.effects.report_flood = [&](Id owner) { check(owner == 0, "flood report player"); events += 'r'; };
+    c.FloodCoast(0, 41);
+    check(events.empty(), "visible foreign and unknown plots do not qualify");
+    sight.SetGroupRevealed(visibility::combined, 1, true);
+    c.FloodCoast(0, 41);
+    check(events == "nr" && !received.IsValid(), "revealed-only notice hides coordinates");
+    f.yields.plots[2].owner = f.yields.plots[3].owner = 0;
+    sight.SetGroupVisibilityCount(visibility::combined, 3, 1);
+    c.FloodCoast(0, 41);
+    check(!f.gameplay.calls && !f.map_rng.calls, "flood notices use no random draws");
+    check(events == "nrnr" && received == f.map.GetPlotXY(2), "first visible owned plot wins");
+}
+
 void combined_terrain() {
     Fixture f;
     std::vector<Id> order;
@@ -350,6 +492,18 @@ void continents() {
           "empty bounds");
     check(!b.AddContinentInUse(-1) && !b.GetContinentInUse(-1) && !b.GetContinentInUse(7),
           "missing continent");
+    Continent local;
+    local.SetContinentType(7);
+    local.ChangePlotCount(INT32_MAX);
+    local.ChangePlotCount(0);
+    local.ChangePlotCount(1);
+    local.ChangeFertility(UINT32_MAX);
+    local.ChangeFertility(2);
+    check(local.GetContinentType() == 7 && local.plots == INT32_MIN && local.fertility == 1,
+          "signed counts and unsigned fertility wrap independently");
+    local.ChangePlotCount(-1);
+    local.SetContinentType(-1);
+    check(local.GetContinentType() == -1 && local.plots == INT32_MAX, "type change keeps counters");
     auto* row = b.AddContinentInUse(7);
     check(row == b.AddContinentInUse(7) && row == b.GetContinentInUse(7) &&
           row->GetBoundaries() == unset, "stable existing continent");
@@ -422,6 +576,8 @@ void water_search() {
 void stamping() {
     Fixture f;
     auto& b = f.b;
+    check(Areas::LargerFirst(0, -1) && !Areas::LargerFirst(-1, 0) && !Areas::LargerFirst(9, 9),
+          "strict signed descending order");
     b.areas.entries = {{60, false}, {10, false}, {400, true}, {35, false}};
     check(b.areas.GetCountOfSize(35, true) == 2 && b.areas.GetCountOfSize(35, false) == 3 &&
           b.areas.GetSizeNthSmallest(1, true) == 60 && b.areas.GetSizeNthSmallest(2, false) == 60 &&
@@ -628,6 +784,9 @@ void shapes() {
     f.terrain_at(right, 15);
     f.cities.plots[right].landmass = 1;
     f.cities.landmass_sizes[1] = 5;
+    const std::array<Id, 4> indices{left, east, left, -1};
+    check(ContainsIndex(-1, indices) && ContainsIndex(left, indices) && !ContainsIndex(right, indices) &&
+          !ContainsIndex(0, {}), "literal signed plot membership");
     check(b.HasAdjacentLake(out) && !b.HasAdjacentLake({right}), "lake outside members");
 }
 
@@ -943,6 +1102,9 @@ void volcano_sites() {
 
 int main() {
     discovery();
+    flood_protection();
+    lowland_rivers();
+    flood_notices();
     combined_terrain();
     feature_lists();
     territories();

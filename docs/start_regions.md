@@ -45,8 +45,8 @@ or ocean placement trace. The implementation follows the pinned XP2
 disassembly, including the following branches.
 
 * The per-plot continent copy at 0x2d0d1d0 receives temporary count and
-  fertility increments. It is immediately discarded. Only the lookup and
-  persistent area changes are modeled. The area update at 0x2d0e6d0 can
+  fertility increments. Each copy is discarded after the persistent
+  area update. The area update at 0x2d0e6d0 can
   expand just one edge per visit.
 * The split table at 0x2f83c94 covers counts 2 through 24. A count of 19
   produces two groups of ten planned divisions. Each group yields twelve
@@ -62,6 +62,9 @@ disassembly, including the following branches.
   and the reduced placement uses one. Candidate runs continue across
   row ends. Relaxed passes append duplicate candidates and ranking
   retains previously selected plots. No region or ocean function draws RNG.
+  The entries at 0x2d10b40 through 0x2d10c40 implement range movement
+  during vector insertion. Direct tests cover the typed helpers, including
+  empty ranges and overlapping shifts. Placement uses standard vector storage.
 
 The tests use synthetic maps and definitions. They exercise every
 subdivision count through 25, plot and region traversal order, tied ocean

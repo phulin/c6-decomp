@@ -30,8 +30,13 @@ rva	implementation	test	status	limits
 0x2cec430	c6::terrain::Boundaries::Boundaries	tests/terrain.cpp continents	implemented	-
 0x2cec700	c6::terrain::Areas::GetCountOfSize	tests/terrain.cpp stamping	implemented	Supplied area counts.
 0x2cec970	c6::terrain::Areas::GetSizeNthSmallest	tests/terrain.cpp stamping	implemented	Positive rank. Supplied area counts.
+0x2cecfe0	c6::terrain::Areas::LargerFirst	tests/terrain.cpp stamping	implemented	-
+0x2d01860	c6::terrain::Continent::GetContinentType	tests/terrain.cpp continents	implemented	-
+0x2d01870	c6::terrain::Continent::SetContinentType	tests/terrain.cpp continents	implemented	-
+0x2d01880	c6::terrain::Continent::ChangePlotCount	tests/terrain.cpp continents	implemented	-
 0x2d01890	c6::terrain::Continent::SetBoundaries	tests/terrain.cpp continents	implemented	-
 0x2d04530	c6::terrain::Territory::SetName	tests/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2d12ff0	c6::terrain::Continent::ChangeFertility	tests/terrain.cpp continents	implemented	-
 0x2d14690	c6::terrain::Builder::GetRandom	tests/terrain.cpp corners	implemented	-
 0x2d146a0	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp corners	implemented	Coordinate overload.
 0x2d146e0	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp terrain_changes	implemented	Report and appeal hooks.
@@ -85,6 +90,7 @@ rva	implementation	test	status	limits
 0x2d19320	c6::terrain::Builder::TryFourParallelogram	tests/terrain.cpp shapes	implemented	One valid direction.
 0x2d194c0	c6::terrain::Builder::FindClosestPrimaryContinent	tests/terrain.cpp continents	implemented	Supplied landmass centroids.
 0x2d195a0	c6::terrain::Builder::HasAdjacentLake	tests/terrain.cpp shapes	implemented	Logical scan result. Native callers discard it.
+0x2d19650	c6::terrain::ContainsIndex	tests/terrain.cpp shapes	implemented	-
 0x2d19770	c6::terrain::Builder::VisitContinent	tests/terrain.cpp continents	implemented	-
 0x2d19880	c6::terrain::Builder::VisitWater	tests/terrain.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
 0x2d19af0	c6::terrain::ShuffleContinents	tests/terrain.cpp stamping	implemented	-

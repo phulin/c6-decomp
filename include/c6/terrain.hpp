@@ -152,6 +152,12 @@ struct Boundaries {
 struct Continent {
     Id type = -1;
     Boundaries boundaries{};
+    Id plots = 0;
+    Hash fertility = 0;
+    [[nodiscard]] Id GetContinentType() const;
+    void SetContinentType(Id);
+    void ChangePlotCount(Id);
+    void ChangeFertility(Hash);
     [[nodiscard]] const Boundaries& GetBoundaries() const;
     void SetBoundaries(const Boundaries&);
 };
@@ -160,6 +166,7 @@ struct Areas {
     struct Area { Id plots; bool water; };
     std::vector<Area> entries{};
     [[nodiscard]] Id GetCountOfSize(Id minimum, bool land_only) const;
+    static bool LargerFirst(Id lhs, Id rhs);
     [[nodiscard]] Id GetSizeNthSmallest(Id rank, bool land_only) const;
 };
 
@@ -170,6 +177,7 @@ struct WaterSearch {
     const Plot* first_sea = nullptr;
 };
 
+[[nodiscard]] bool ContainsIndex(Id index, std::span<const Id> plots);
 void ShuffleContinents(std::span<Id> values, Random&);
 
 struct Builder {

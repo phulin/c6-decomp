@@ -18,6 +18,8 @@ rva	implementation	test	status	limits
 0x29396b0	c6::climate::ClimateData::GetLastTurnWorstCO2	tests/climate.cpp models	implemented	-
 0x29396c0	c6::climate::AtmosphereModel::GetLastTurnAverageCO2	tests/climate.cpp models	implemented	-
 0x29396d0	c6::climate::ClimateData::GetLastTurnAverageCO2	tests/climate.cpp models	implemented	-
+0x2953ab0	c6::climate::Manager::GetCoastalLowlandIndex	tests/climate.cpp register_lowland	implemented	Supply ordered definitions with type hashes.
+0x295b870	c6::climate::CoastalLowlandTypeIndex	tests/climate.cpp register_lowland	implemented	Supply dense collection indices and unique hashes.
 0x29686e0	c6::climate::ClimateData::Initialize	tests/climate.cpp initialize, tests/weather.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
 0x2968950	c6::climate::ClimateData::InitializeLists	tests/climate.cpp initialize, tests/weather.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
 0x2968b00	c6::climate::ClimateData::GetClimateChangeLevel	tests/climate.cpp models	implemented	-
@@ -80,18 +82,34 @@ rva	implementation	test	status	limits
 0x2dd82c0	c6::climate::Manager::GetIceLossEvent	tests/climate.cpp ice_and_flags	implemented	-
 0x2dea090	c6::climate::AtmosphereModel::HaltFloodFertility	tests/climate.cpp models	implemented	-
 0x2dea550	c6::climate::ClimateData::HaltFloodFertility	tests/climate.cpp models	implemented	-
+0x2dedc20	c6::climate::Manager::InitializeCoastalLowlands	tests/terrain.cpp flood_protection	implemented	BuildingDefinition carries the resolved XP2 flag.
 0x2dedd70	c6::climate::Manager::GetCoastalLowLand	tests/climate.cpp ice_and_flags	implemented	-
 0x2deddc0	c6::climate::Manager::GetCoastalLowlandType	tests/climate.cpp ice_and_flags	implemented	-
 0x2dedde0	c6::climate::Manager::IsFlooded	tests/climate.cpp ice_and_flags	implemented	-
 0x2dede00	c6::climate::Manager::IsSubmerged	tests/climate.cpp ice_and_flags	implemented	-
+0x2dede20	c6::climate::Manager::IsProtected	tests/terrain.cpp flood_protection	implemented	-
+0x2dede40	c6::climate::Manager::GetProtectedPlots	tests/terrain.cpp flood_protection	implemented	Requires live terrain and city roster.
+0x2dedf30	c6::climate::Manager::HasFloodProtection	tests/terrain.cpp flood_protection	implemented	Uses live buildings and whole queue progress.
+0x2dee130	c6::climate::Manager::HasFloodProtectionAt	tests/terrain.cpp flood_protection	implemented	Requires live terrain and city roster.
+0x2dee2b0	c6::climate::Manager::AddCoastalLowland	tests/climate.cpp register_lowland, tests/terrain.cpp lowland_rivers	implemented	Bind terrain for river snapshots. Missing plot has empty river state. Reports use a host subscriber.
 0x2dee610	c6::climate::Manager::EditCoastalLowLand	tests/climate.cpp ice_and_flags	implemented	-
 0x2dee660	c6::climate::Manager::SetFlooded	tests/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
 0x2dee7f0	c6::climate::Manager::SetSubmerged	tests/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
 0x2dee980	c6::climate::Manager::SetProtected	tests/wonders.cpp coastal_completion	implemented	Local observer visibility and event delivery are external.
-0x2deead0	c6::climate::Manager::FloodCoast	tests/climate.cpp coastline	implemented	Protection and subscribers supplied. Presentation excluded.
+0x2deead0	c6::climate::Manager::FloodCoast	tests/climate.cpp coastline	implemented	Live terrain provides cities and per-major visibility. Optional protection override and host subscribers.
 0x2def300	c6::climate::Manager::FloodTile	tests/climate.cpp coastline	implemented	Supplied district and improvement managers, optional route view.
-0x2def3f0	c6::climate::Manager::SubmergeCoast	tests/climate.cpp coastline	implemented	Protection supplied. Presentation excluded.
+0x2def3f0	c6::climate::Manager::SubmergeCoast	tests/climate.cpp coastline	implemented	Live city protection or optional override. Presentation excluded.
 0x2def840	c6::climate::Manager::SubmergeTile	tests/climate.cpp sea_level, tests/harvest.cpp submerge_units	implemented	Bind terrain, trade and operation managers, district and portal removal, mission abort, placement queries and signals.
+0x2df1630	c6::climate::BestPlotEntry::BestPlotEntry	tests/climate.cpp flood_entries	implemented	Tracks the two initialized fields used by flood notifications.
+0x2df1850	c6::climate::BestPlotEntry::UninitializedMove	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df18c0	c6::climate::BestPlotEntry::MoveBackward	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1aa0	c6::climate::BestPlotEntry::MoveBackwardGeneric	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1ab0	c6::climate::BestPlotEntry::MoveBackwardChooser	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1ac0	c6::climate::BestPlotEntry::MoveBackwardImpl	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1b80	c6::climate::BestPlotEntry::Move	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1b90	c6::climate::BestPlotEntry::MoveGeneric	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1ba0	c6::climate::BestPlotEntry::MoveChooser	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1bb0	c6::climate::BestPlotEntry::MoveImpl	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
 0x2df1f60	c6::climate::Manager::ChangeTilesFlooded	tests/climate.cpp models	implemented	-
 0x2df1f80	c6::climate::Manager::ChangeTilesSubmerged	tests/climate.cpp models	implemented	-
 0x2df3320	c6::climate::ClimateDataHandler::ChangeTilesFlooded	tests/climate.cpp models	implemented	-

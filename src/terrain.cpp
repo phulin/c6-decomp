@@ -291,6 +291,20 @@ const Plot* Builder::GetInlandCorner(const Plot& p) const {
 // Linux XP2 RVA 0x2cec430
 Boundaries::Boundaries() : north(-1), south(-1), east(-1), west(-1) {}
 
+// Linux XP2 RVA 0x2d01860
+Id Continent::GetContinentType() const { return type; }
+
+// Linux XP2 RVA 0x2d01870
+void Continent::SetContinentType(Id value) { type = value; }
+
+// Linux XP2 RVA 0x2d01880
+void Continent::ChangePlotCount(Id delta) {
+    if (delta) plots = Id(Hash(plots) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x2d12ff0
+void Continent::ChangeFertility(Hash delta) { fertility += delta; }
+
 // Linux XP2 RVA 0x2cc4af0
 const Boundaries& Continent::GetBoundaries() const { return boundaries; }
 
@@ -300,7 +314,7 @@ void Continent::SetBoundaries(const Boundaries& value) { boundaries = value; }
 // Linux XP2 RVA 0x2a48370
 Continent* Builder::GetContinentInUse(Id type) {
     if (type == -1) return nullptr;
-    const auto it = std::ranges::find(continents, type, &Continent::type);
+    const auto it = std::ranges::find(continents, type, &Continent::GetContinentType);
     return it == continents.end() ? nullptr : &*it;
 }
 
@@ -308,7 +322,7 @@ Continent* Builder::GetContinentInUse(Id type) {
 Continent* Builder::AddContinentInUse(Id type) {
     if (type == -1) return nullptr;
     if (auto* previous = GetContinentInUse(type)) return previous;
-    continents.push_back({type});
+    continents.emplace_back().SetContinentType(type);
     return &continents.back();
 }
 
@@ -408,6 +422,9 @@ Id Areas::GetCountOfSize(Id minimum, bool land_only) const {
     }));
 }
 
+// Linux XP2 RVA 0x2cecfe0
+bool Areas::LargerFirst(Id lhs, Id rhs) { return lhs > rhs; }
+
 // Linux XP2 RVA 0x2cec970
 Id Areas::GetSizeNthSmallest(Id rank, bool land_only) const {
     if (rank <= 0 || rank > std::ssize(entries)) return -1;
@@ -415,8 +432,7 @@ Id Areas::GetSizeNthSmallest(Id rank, bool land_only) const {
     for (const auto& area : entries)
         if (!land_only || !area.water) sizes.push_back(area.plots);
     if (rank > std::ssize(sizes)) return -1;
-    // The comparator at 0x2cecfe0 orders larger plot counts first.
-    std::ranges::sort(sizes, std::greater{});
+    std::ranges::sort(sizes, LargerFirst);
     return sizes[rank - 1];
 }
 
@@ -583,13 +599,18 @@ bool Builder::CanHaveMultiTiled(const Plot& p, FeatureParam param, FeatureCheckO
     return GetMultiTileFeaturePlotList(p, param, options, plots);
 }
 
+// Linux XP2 RVA 0x2d19650
+bool ContainsIndex(Id index, std::span<const Id> plots) {
+    return std::ranges::find(plots, index) != plots.end();
+}
+
 // Linux XP2 RVA 0x2d195a0
 bool Builder::HasAdjacentLake(const std::vector<Id>& plots) const {
     const auto& map = world.build.yields.map;
     for (Id id : plots) {
         for (Id direction = 0; direction < 6; ++direction) {
             const auto* other = map.GetAdjacentPlot(map.GetPlotXY(id), direction);
-            if (other && !contains(plots, other->index) && land.IsLake(*other)) return true;
+            if (other && !ContainsIndex(other->index, plots) && land.IsLake(*other)) return true;
         }
     }
     return false;

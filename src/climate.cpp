@@ -1,6 +1,7 @@
 #include "c6/climate.hpp"
 
 #include "c6/builder_operations.hpp"
+#include "c6/plot_views.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/stats.hpp"
 #include "c6/teleport_operations.hpp"
@@ -11,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <utility>
 
@@ -391,6 +393,127 @@ void ClimateDataHandler::ChangeTilesSubmerged(Int delta) {
     values.tiles_submerged = narrow(Wide{values.tiles_submerged} + delta);
 }
 
+// Linux XP2 RVA 0x2dedc20
+void Manager::InitializeCoastalLowlands(std::span<const BuildingDefinition> buildings) {
+    for (Int i = 0; i < std::ssize(buildings); ++i)
+        if (buildings[i].blocks_coastal_flooding) flood_protection_buildings.push_back(i);
+}
+
+// Linux XP2 RVA 0x2dede20
+bool Manager::IsProtected(Int plot) const {
+    const auto* row = GetCoastalLowLand(plot);
+    return row && row->protected_from_flooding;
+}
+
+// Linux XP2 RVA 0x2dede40
+void Manager::GetProtectedPlots(std::vector<Int>& out, WorkerCityID city, Int type) const {
+    out.clear();
+    if (!HasFloodProtection(city) || !map) return;
+    for (const auto& row : lowlands) {
+        if (type != -1 && type != row.type) continue;
+        const auto& tile = map->plots.at(row.plot);
+        if (WorkerCityID{tile.owner, tile.city_id} == city) out.push_back(row.plot);
+    }
+}
+
+// Linux XP2 RVA 0x2dedf30
+bool Manager::HasFloodProtection(WorkerCityID id, Int* building, Int* progress) const {
+    const auto* city = effects.terrain ? effects.terrain->world.Find(id.owner, id.id) : nullptr;
+    if (!city) return false;
+
+    Int best = -1, amount = 0;
+    for (Int type : flood_protection_buildings) {
+        if (city->buildings.HasBuilding(type)) {
+            if (building) *building = type;
+            if (progress) *progress = 100;
+            return true;
+        }
+        if (!city->queue.HasBuildingBeenPlaced(type)) continue;
+        const Int current = city->queue.GetProgress({ProductionKind::building, type});
+        if (best == -1 || current > amount) {
+            best = type;
+            amount = current;
+        }
+    }
+
+    // Only the progress query accepts an unfinished building.
+    if (!progress) return false;
+    if (building) *building = best;
+    *progress = amount;
+    return best != -1;
+}
+
+// Linux XP2 RVA 0x2dee130
+bool Manager::HasFloodProtectionAt(WorkerCityID id, PlotCoord location, Int* building, Int* progress) const {
+    if (!map) return false;
+    const auto* row = GetCoastalLowLand(map->map.GetPlotIndex(location));
+    if (!row || row->submerged || !HasFloodProtection(id, building, progress)) return false;
+    const auto* plot = map->map.GetPlot(location);
+    if (!plot) return false;
+    const auto& tile = map->plots.at(plot->index);
+    return WorkerCityID{tile.owner, tile.city_id} == id;
+}
+
+// Linux XP2 RVA 0x295b870
+Int CoastalLowlandTypeIndex(std::span<const CoastalLowland> definitions, Hash key) {
+    if (key < definitions.size()) return Int(key);
+    if (key <= 0x7ff) return -1;
+    const auto row = std::ranges::find(definitions, key, &CoastalLowland::hash);
+    return row == definitions.end() ? -1 : row->type;
+}
+
+// Linux XP2 RVA 0x2953ab0
+Int Manager::GetCoastalLowlandIndex(Hash key) const {
+    return CoastalLowlandTypeIndex(coastal_types, key);
+}
+
+// Linux XP2 RVA 0x2dee2b0
+void Manager::AddCoastalLowland(Int plot, Hash key) {
+    const Int type = GetCoastalLowlandIndex(key);
+    LowlandChange change;
+    if (type == -1) {
+        const auto row = std::ranges::find(lowlands, plot, &Lowland::plot);
+        if (row == lowlands.end()) return;
+        lowlands.erase(row);
+        change = LowlandChange::removed;
+    } else if (auto* row = EditCoastalLowLand(plot)) {
+        if (row->type == type) return;
+        row->type = type;
+        change = LowlandChange::updated;
+    } else {
+        Lowland fresh{type, plot};
+        const auto* tile = map ? map->map.GetPlot(plot) : nullptr;
+        if (tile) fresh.original_terrain = map->plots.at(plot).terrain;
+        if (tile && effects.terrain) {
+            auto& terrain = *effects.terrain;
+            if (&terrain.world.build.yields != map)
+                throw std::invalid_argument("coastal lowland and terrain must share the same map");
+            auto& rivers = fresh.original_rivers;
+            plot_views::Instance{terrain, *tile}.GetRiverInfo(&rivers);
+            // The stored crossing count is incremented even for bits already set.
+            for (Int edge = 3; edge < 6; ++edge) {
+                const Int direction = (edge + 1) % 6;
+                const auto* other = map->map.GetAdjacentPlot(tile->location, direction);
+                if (!other) continue;
+                const plot_views::Instance view{terrain, *other};
+                rivers.edges[edge] = edge == 3 ? view.IsWOfRiver() :
+                                     edge == 4 ? view.IsNWOfRiver() : view.IsNEOfRiver();
+                if (!rivers.edges[edge]) continue;
+                rivers.flow[edge] = std::int8_t(edge == 3 ? view.GetRiverEFlowDirection() :
+                                      edge == 4 ? view.GetRiverSEFlowDirection() : view.GetRiverSWFlowDirection());
+                rivers.crossings |= 1 << direction;
+                rivers.count = std::int8_t(rivers.count + 1);
+            }
+        }
+        lowlands.push_back(fresh);
+        change = LowlandChange::added;
+    }
+    if (!resources.generating && effects.report_lowland) {
+        if (!map) throw std::logic_error("lowland report requires map coordinates");
+        effects.report_lowland(map->map.GetPlotXY(plot), type, change);
+    }
+}
+
 // Linux XP2 RVA 0x2dee660
 void Manager::SetFlooded(Int plot, bool value) {
     auto* tile = EditCoastalLowLand(plot);
@@ -538,8 +661,69 @@ void Manager::SubmergeTile(Int plot) {
     if (effects.submerge_signal) effects.submerge_signal(plot, false);
 }
 
+// Linux XP2 RVA 0x2df1630
+BestPlotEntry::BestPlotEntry() : plot(-1), priority(0) {}
+
+// Linux XP2 RVA 0x2df1850
+BestPlotEntry* BestPlotEntry::UninitializedMove(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return std::uninitialized_move(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df18c0
+BestPlotEntry* BestPlotEntry::MoveBackward(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return MoveBackwardGeneric(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df1aa0
+BestPlotEntry* BestPlotEntry::MoveBackwardGeneric(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return MoveBackwardChooser(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df1ab0
+BestPlotEntry* BestPlotEntry::MoveBackwardChooser(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return MoveBackwardImpl(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df1ac0
+BestPlotEntry* BestPlotEntry::MoveBackwardImpl(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return std::move_backward(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df1b80
+BestPlotEntry* BestPlotEntry::Move(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return MoveGeneric(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df1b90
+BestPlotEntry* BestPlotEntry::MoveGeneric(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return MoveChooser(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df1ba0
+BestPlotEntry* BestPlotEntry::MoveChooser(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return MoveImpl(first, last, out);
+}
+
+// Linux XP2 RVA 0x2df1bb0
+BestPlotEntry* BestPlotEntry::MoveImpl(
+    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
+    return std::move(first, last, out);
+}
+
 // Linux XP2 RVA 0x2deead0
-void Manager::FloodCoast(Int type, Int /*event*/) {
+void Manager::FloodCoast(Int type, Int event) {
+    const auto* world = effects.terrain ? &effects.terrain->world : nullptr;
+    const std::span<const Int> majors = world ? world->build.game.grants.game.GetAliveMajors()
+                                             : std::span<const Int>{};
+    std::vector<BestPlotEntry> best(majors.size());
     // ComponentID compares its packed bits, with the instance ID in the high word.
     std::set<std::pair<std::uint32_t, Int>> protected_cities;
     for (const auto& row : lowlands) {
@@ -550,15 +734,37 @@ void Manager::FloodCoast(Int type, Int /*event*/) {
         if (city.owner != -1 && city.id != 0xffffffffu) {
             const auto key = std::pair{city.id, city.owner};
             if (protected_cities.contains(key)) continue;
-            if (effects.has_flood_protection && effects.has_flood_protection(city)) {
+            if (effects.has_flood_protection ? effects.has_flood_protection(city) : HasFloodProtection(city)) {
                 protected_cities.insert(key);
                 continue;
             }
         }
         FloodTile(row.plot);
+        for (std::size_t i = 0; i < majors.size(); ++i) {
+            auto& entry = best[i];
+            if (entry.priority == 3) continue;
+            const Int player = majors[i];
+            const auto state = world->visibility.GetVisibility(player).GetRevealedState(row.plot);
+            Hash priority = 0;
+            if (state == visibility::State::revealed) priority = 1;
+            if (state == visibility::State::visible && tile.owner == player) priority = 3;
+            if (priority > entry.priority) {
+                entry.priority = priority;
+                entry.plot = row.plot;
+            }
+        }
     }
-    if (effects.protected_city) {
-        for (const auto& [id, owner] : protected_cities) effects.protected_city({owner, id}, type);
+    for (const auto& [id, owner] : protected_cities) {
+        if (effects.protected_city) effects.protected_city({owner, id}, type);
+        if (effects.report_protected) effects.report_protected({owner, id});
+    }
+    for (std::size_t i = 0; i < majors.size(); ++i) {
+        if (!best[i].priority) continue;
+        const Int player = majors[i];
+        auto location = map->map.GetPlotXY(best[i].plot);
+        if (!world->visibility.GetVisibility(player).IsVisible(location)) location.SetInvalid();
+        if (effects.flood_notification) effects.flood_notification(player, location, type, event);
+        if (effects.report_flood) effects.report_flood(player);
     }
 }
 
@@ -568,8 +774,11 @@ void Manager::SubmergeCoast(Int type, Int /*event*/) {
         if (row.type != type) continue;
         const auto& tile = map_tile(*this, row.plot);
         if (tile.IsCity(map->defs)) continue;
-        if (tile.owner != -1 && effects.has_flood_protection &&
-            effects.has_flood_protection({tile.owner, tile.city_id})) continue;
+        if (tile.owner != -1) {
+            const WorkerCityID city{tile.owner, tile.city_id};
+            if (effects.has_flood_protection ? effects.has_flood_protection(city) : HasFloodProtection(city))
+                continue;
+        }
         SubmergeTile(row.plot);
     }
 }

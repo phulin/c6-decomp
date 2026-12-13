@@ -4,6 +4,7 @@
 #include <bit>
 #include <cstdlib>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 
 namespace c6::initialization {
@@ -323,7 +324,7 @@ void StartRegions::AddAreaInfo(const Plot& plot, std::uint32_t fertility) {
 
 // Linux XP2 RVA 0x2d113b0
 bool StartRegions::MatchesContinent(const terrain::Continent& row, Id continent) {
-    return row.type == continent;
+    return row.GetContinentType() == continent;
 }
 
 // Linux XP2 RVA 0x2d11850
@@ -338,11 +339,14 @@ void StartRegions::ComputeTileFertilityValues() {
         const Id continent = yields.plots.at(i).GetContinentType();
         if (continent == -1) continue;
         const auto fertility = GetPlotFertility(plot, -1, false);
-        // Native ChangePlotCount and ChangeFertility affect only a per-plot
-        // temporary vector discarded after AddAreaInfo. Keep the lookup guard.
-        if (std::ranges::none_of(terrain.continents, [&](const auto& row) {
+        // XP2 copies the vector per plot. Only AddAreaInfo persists.
+        auto continents = terrain.continents;
+        auto match = std::ranges::find_if(continents, [&](const auto& row) {
             return MatchesContinent(row, continent);
-        })) throw std::logic_error("start plot requires a stamped continent");
+        });
+        if (match == continents.end()) throw std::logic_error("start plot requires a stamped continent");
+        match->ChangePlotCount(1);
+        match->ChangeFertility(fertility);
         AddAreaInfo(plot, fertility);
     }
     sort_starts(areas, MoreFertileArea);
@@ -643,6 +647,38 @@ Id StartRegions::FindNearestCiv(Id plot, std::span<const Id> land, std::span<con
     for (Id other : land) distance = std::min(distance, map.GetPlotDistance(plot, other));
     for (Id other : sea) distance = std::min(distance, map.GetPlotDistance(plot, other));
     return distance;
+}
+
+using OceanCandidate = StartRegions::OceanCandidate;
+
+// Linux XP2 RVA 0x2d10b40
+OceanCandidate* OceanCandidate::MoveBackward(
+    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
+    return MoveBackwardGeneric(first, last, out);
+}
+
+// Linux XP2 RVA 0x2d10b90
+OceanCandidate* OceanCandidate::UninitializedMove(
+    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
+    return std::uninitialized_move(first, last, out);
+}
+
+// Linux XP2 RVA 0x2d10c20
+OceanCandidate* OceanCandidate::MoveBackwardGeneric(
+    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
+    return MoveBackwardChooser(first, last, out);
+}
+
+// Linux XP2 RVA 0x2d10c30
+OceanCandidate* OceanCandidate::MoveBackwardChooser(
+    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
+    return MoveBackwardImpl(first, last, out);
+}
+
+// Linux XP2 RVA 0x2d10c40
+OceanCandidate* OceanCandidate::MoveBackwardImpl(
+    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
+    return std::move_backward(first, last, out);
 }
 
 // Linux XP2 RVA 0x2d11170

@@ -55,7 +55,15 @@ struct StartRegions {
     using Plot = Map::Plot;
     using Regions = std::vector<StartRegion>;
     struct Landmass { Id id, plots; bool water; };
-    struct OceanCandidate { Id plot, distance; };
+    struct OceanCandidate {
+        Id plot, distance;
+
+        static OceanCandidate* UninitializedMove(OceanCandidate*, OceanCandidate*, OceanCandidate*);
+        static OceanCandidate* MoveBackward(OceanCandidate*, OceanCandidate*, OceanCandidate*);
+        static OceanCandidate* MoveBackwardGeneric(OceanCandidate*, OceanCandidate*, OceanCandidate*);
+        static OceanCandidate* MoveBackwardChooser(OceanCandidate*, OceanCandidate*, OceanCandidate*);
+        static OceanCandidate* MoveBackwardImpl(OceanCandidate*, OceanCandidate*, OceanCandidate*);
+    };
 
     const terrain::Builder& terrain;
     const builder::World& build;
