@@ -6,6 +6,9 @@
 namespace GameCore::Definition {
 class Alliance : public IProperties {
 public:
+    // Linux XP2 RVA 0x231abc0
+    [[nodiscard]] const char* GetTypeName() const { return m_AllianceType ? m_AllianceType->c_str() : nullptr; }
+
     std::optional<std::string> m_AllianceType{};
     DefinitionReferenceCollection<DiplomaticAction> m_ActionCollection{};
 
@@ -43,8 +46,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22aa2a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231abc0
-    const char * GetTypeName() const;
     // XP2 declaration 0x208ebd0
     uint32 GetAllianceTypeHash() const;
     // XP2 declaration 0x21e8dd0

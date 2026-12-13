@@ -2,9 +2,17 @@
 
 #include "c6/definition/definition_i_properties.hpp"
 
+#include "c6/definition/references.hpp"
+
 namespace GameCore::Definition {
+class Map_GreatPersonClass;
 class Map : public IProperties {
 public:
+    DefinitionReferenceCollection<Map_GreatPersonClass> m_GreatPersonClassesReference{};
+
+    // Linux XP2 RVA 0x29d4120
+    [[nodiscard]] const DefinitionReferenceCollection<Map_GreatPersonClass>& GetGreatPersonClassesReference() const { return m_GreatPersonClassesReference; }
+
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_MapSizeTypeHash{};
     std::int32_t m_Continents{};
@@ -117,8 +125,6 @@ public:
     int32 GetUnitNameModifier() const;
     // XP2 declaration 0x223e790
     void SetUnitNameModifier(int32 unitNameModifier);
-    // XP2 declaration 0x29d4120  stock definition
-    const GameCore::Definition::Map_GreatPersonClassReferenceCollection & GetGreatPersonClassesReference() const;
     // XP2 declaration 0x2299b90
     void SetGreatPersonClassesReference(GameCore::Definition::Map_GreatPersonClassReferenceCollection && greatPersonClassesReference);
     // XP2 declaration 0x231cdd0
@@ -141,7 +147,6 @@ private:
     String::Basic m_MapSizeType;  // offset 0x60
     String::Basic m_Name;  // offset 0x68
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x70
-    GameCore::Definition::Map_GreatPersonClassReferenceCollection m_GreatPersonClassesReference;  // offset 0x80
 #endif // XP2 scaffold
 };
 }

@@ -113,10 +113,6 @@ void GameCore::Definition::Map::SetTerrainGrainChange(int32 terrainGrainChange) 
 void GameCore::Definition::Map::SetUnitNameModifier(int32 unitNameModifier) {
     throw "TODO: reconstruct 0x223e790";
 }
-// XP2 pending 0x29d4120
-const GameCore::Definition::Map_GreatPersonClassReferenceCollection & GameCore::Definition::Map::GetGreatPersonClassesReference() const {
-    throw "TODO: reconstruct 0x29d4120";
-}
 // XP2 pending 0x2299b90
 void GameCore::Definition::Map::SetGreatPersonClassesReference(GameCore::Definition::Map_GreatPersonClassReferenceCollection && greatPersonClassesReference) {
     throw "TODO: reconstruct 0x2299b90";

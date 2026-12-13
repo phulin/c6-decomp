@@ -269,10 +269,6 @@ void GameCore::Definition::District::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::District::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c2b60";
 }
-// XP2 pending 0x2a3e280
-bool GameCore::Definition::District::IsAdjacentToLand() const {
-    throw "TODO: reconstruct 0x2a3e280";
-}
 // XP2 pending 0x222e6d0
 void GameCore::Definition::District::SetIsAdjacentToLand(bool adjacentToLand) {
     throw "TODO: reconstruct 0x222e6d0";

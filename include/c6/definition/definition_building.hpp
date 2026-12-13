@@ -6,6 +6,17 @@
 namespace GameCore::Definition {
 class Building : public IProperties {
 public:
+    std::optional<bool> m_Coast{};
+    bool m_AdjacentCapital{};
+    std::optional<bool> m_UnlocksGovernmentPolicy{};
+
+    // Linux XP2 RVA 0x2a3e340
+    [[nodiscard]] std::optional<bool> IsCoast() const { return m_Coast; }
+    // Linux XP2 RVA 0x2a3e3b0
+    [[nodiscard]] bool IsAdjacentCapital() const { return m_AdjacentCapital; }
+    // Linux XP2 RVA 0x2a81050
+    [[nodiscard]] std::optional<bool> IsUnlocksGovernmentPolicy() const { return m_UnlocksGovernmentPolicy; }
+
     std::optional<std::int32_t> m_CitizenSlots{};
     std::optional<std::int32_t> m_OuterDefenseHitPoints{};
     std::string m_BuildingType{};
@@ -197,8 +208,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22b09e0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2a3e3b0  stock definition
-    bool IsAdjacentCapital() const;
     // XP2 declaration 0x2224990
     void SetIsAdjacentCapital(bool adjacentCapital);
     // No separate body
@@ -231,8 +240,6 @@ public:
     void SetCitizenSlots(const GameCore::Optional<int> & citizenSlots);
     // XP2 declaration 0x21ec880
     void SetCityAdjacentTerrain(const char * cityAdjacentTerrain);
-    // XP2 declaration 0x2a3e340  stock definition
-    GameCore::Optional<bool> IsCoast() const;
     // XP2 declaration 0x2224a20
     void SetIsCoast(const GameCore::Optional<bool> & coast);
     // XP2 declaration 0x2224a50
@@ -315,8 +322,6 @@ public:
     const char * GetTraitType() const;
     // XP2 declaration 0x21eccc0
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2a81050  stock definition
-    GameCore::Optional<bool> IsUnlocksGovernmentPolicy() const;
     // XP2 declaration 0x2224c60
     void SetIsUnlocksGovernmentPolicy(const GameCore::Optional<bool> & unlocksGovernmentPolicy);
     // XP2 declaration 0x22845f0
@@ -396,10 +401,7 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Quote;  // offset 0x128
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_QuoteAudio;  // offset 0x138
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TraitType;  // offset 0x148
-    bool m_AdjacentCapital : 1;  // offset 0x158
     bool m_MustPurchase : 1;  // offset 0x159
-    GameCore::Optional<bool> m_Coast;  // offset 0x15a
-    GameCore::Optional<bool> m_UnlocksGovernmentPolicy;  // offset 0x15c
     GameCore::Definition::BuildingReferenceCollection m_DependentBuildingCollection;  // offset 0x198
     GameCore::Definition::Building_GreatPersonPointReferenceCollection m_GreatPersonPointsReference;  // offset 0x1b0
     const GameCore::Definition::Yield * m_PurchaseYieldReference;  // offset 0x228

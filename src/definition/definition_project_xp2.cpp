@@ -37,10 +37,6 @@ const char * GameCore::Definition::Project_XP2::GetCreateBuilding() const {
 void GameCore::Definition::Project_XP2::SetCreateBuilding(const char * createBuilding) {
     throw "TODO: reconstruct 0x2207020";
 }
-// XP2 pending 0x28c0310
-GameCore::Optional<bool> GameCore::Definition::Project_XP2::IsFullyPoweredWhileActive() const {
-    throw "TODO: reconstruct 0x28c0310";
-}
 // XP2 pending 0x2243940
 void GameCore::Definition::Project_XP2::SetIsFullyPoweredWhileActive(const GameCore::Optional<bool> & fullyPoweredWhileActive) {
     throw "TODO: reconstruct 0x2243940";

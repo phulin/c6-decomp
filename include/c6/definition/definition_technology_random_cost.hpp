@@ -6,6 +6,15 @@
 namespace GameCore::Definition {
 class TechnologyRandomCost : public IProperties {
 public:
+    std::string m_TechnologyType{};
+
+    // Linux XP2 RVA 0x22199e0
+    void SetTechnologyType(const char* value) {
+        m_TechnologyType = value ? value : "";
+    }
+    // Linux XP2 RVA 0x2271d10
+    TechnologyRandomCost() = default;
+
     const Technology* m_TechnologyReference{};
 
     // Linux XP2 RVA 0x2a2e550
@@ -23,8 +32,6 @@ public:
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TechnologyRandomCost
-    // XP2 declaration 0x2271d10
-    TechnologyRandomCost();
     // XP2 declaration 0x2280c30
     // XP2 declaration 0x2280c60
     virtual ~TechnologyRandomCost();  // virtual slot 0
@@ -44,15 +51,12 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetTechnologyType() const;
-    // XP2 declaration 0x22199e0
-    void SetTechnologyType(const char * technologyType);
     // XP2 declaration 0x2322810
     void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
     // XP2 declaration 0x231e950
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_TechnologyType;  // offset 0x20
 #endif // XP2 scaffold
 };
 }

@@ -25,10 +25,6 @@ void GameCore::Definition::Building::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Building::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b09e0";
 }
-// XP2 pending 0x2a3e3b0
-bool GameCore::Definition::Building::IsAdjacentCapital() const {
-    throw "TODO: reconstruct 0x2a3e3b0";
-}
 // XP2 pending 0x2224990
 void GameCore::Definition::Building::SetIsAdjacentCapital(bool adjacentCapital) {
     throw "TODO: reconstruct 0x2224990";
@@ -72,10 +68,6 @@ void GameCore::Definition::Building::SetCitizenSlots(const GameCore::Optional<in
 // XP2 pending 0x21ec880
 void GameCore::Definition::Building::SetCityAdjacentTerrain(const char * cityAdjacentTerrain) {
     throw "TODO: reconstruct 0x21ec880";
-}
-// XP2 pending 0x2a3e340
-GameCore::Optional<bool> GameCore::Definition::Building::IsCoast() const {
-    throw "TODO: reconstruct 0x2a3e340";
 }
 // XP2 pending 0x2224a20
 void GameCore::Definition::Building::SetIsCoast(const GameCore::Optional<bool> & coast) {
@@ -220,10 +212,6 @@ void GameCore::Definition::Building::SetIsRequiresRiver(bool requiresRiver) {
 // XP2 pending 0x21eccc0
 void GameCore::Definition::Building::SetTraitType(const char * traitType) {
     throw "TODO: reconstruct 0x21eccc0";
-}
-// XP2 pending 0x2a81050
-GameCore::Optional<bool> GameCore::Definition::Building::IsUnlocksGovernmentPolicy() const {
-    throw "TODO: reconstruct 0x2a81050";
 }
 // XP2 pending 0x2224c60
 void GameCore::Definition::Building::SetIsUnlocksGovernmentPolicy(const GameCore::Optional<bool> & unlocksGovernmentPolicy) {

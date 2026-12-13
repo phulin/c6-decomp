@@ -21,10 +21,6 @@ void GameCore::Definition::Happiness::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Happiness::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22dba10";
 }
-// XP2 pending 0x2be58b0
-GameCore::Optional<float> GameCore::Definition::Happiness::GetGrowthModifier() const {
-    throw "TODO: reconstruct 0x2be58b0";
-}
 // XP2 pending 0x2239850
 void GameCore::Definition::Happiness::SetGrowthModifier(const GameCore::Optional<float> & growthModifier) {
     throw "TODO: reconstruct 0x2239850";
@@ -52,10 +48,6 @@ const char * GameCore::Definition::Happiness::GetName() const {
 // XP2 pending 0x21fe3f0
 void GameCore::Definition::Happiness::SetName(const char * name) {
     throw "TODO: reconstruct 0x21fe3f0";
-}
-// XP2 pending 0x242d330
-GameCore::Optional<float> GameCore::Definition::Happiness::GetNonFoodYieldModifier() const {
-    throw "TODO: reconstruct 0x242d330";
 }
 // XP2 pending 0x22398a0
 void GameCore::Definition::Happiness::SetNonFoodYieldModifier(const GameCore::Optional<float> & nonFoodYieldModifier) {

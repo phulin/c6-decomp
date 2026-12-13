@@ -45,10 +45,6 @@ void GameCore::Definition::RealismSetting::SetName(const char * name) {
 void GameCore::Definition::RealismSetting::SetPercentVolcanoesActive(int32 percentVolcanoesActive) {
     throw "TODO: reconstruct 0x2246300";
 }
-// XP2 pending 0x29aabc0
-uint32 GameCore::Definition::RealismSetting::GetRealismSettingTypeHash() const {
-    throw "TODO: reconstruct 0x29aabc0";
-}
 // XP2 pending 0x2209f10
 void GameCore::Definition::RealismSetting::SetRealismSettingType(const char * realismSettingType) {
     throw "TODO: reconstruct 0x2209f10";

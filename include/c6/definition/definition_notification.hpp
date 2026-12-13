@@ -6,6 +6,11 @@
 namespace GameCore::Definition {
 class Notification : public IProperties {
 public:
+    std::optional<std::string> m_Summary{};
+
+    // Linux XP2 RVA 0x2d2e840
+    [[nodiscard]] const char* GetSummary() const { return m_Summary ? m_Summary->c_str() : nullptr; }
+
     std::optional<std::string> m_GroupType{};
     std::optional<std::string> m_Message{};
     std::optional<std::string> m_SeverityType{};
@@ -100,8 +105,6 @@ public:
     uint32 GetSubTypeHash() const;
     // XP2 declaration 0x2204ad0
     void SetSubType(const char * subType);
-    // XP2 declaration 0x2d2e840  stock definition
-    const char * GetSummary() const;
     // XP2 declaration 0x2204b50
     void SetSummary(const char * summary);
     // XP2 declaration 0x2d2e8c0
@@ -117,7 +120,6 @@ private:
     String::Basic m_NotificationType;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Icon;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_SubType;  // offset 0x70
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Summary;  // offset 0x80
     bool m_VisibleInUI : 1;  // offset 0x90
 #endif // XP2 scaffold
 };

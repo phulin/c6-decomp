@@ -6,6 +6,20 @@
 namespace GameCore::Definition {
 class TechnologyPrereq : public IProperties {
 public:
+    std::string m_PrereqTech{};
+    std::string m_Technology{};
+
+    // Linux XP2 RVA 0x22198e0
+    void SetPrereqTech(const char* value) {
+        m_PrereqTech = value ? value : "";
+    }
+    // Linux XP2 RVA 0x2219900
+    void SetTechnology(const char* value) {
+        m_Technology = value ? value : "";
+    }
+    // Linux XP2 RVA 0x2271aa0
+    TechnologyPrereq() = default;
+
     const Technology* m_PrereqTechReference{};
 
     // Linux XP2 RVA 0x252ad50
@@ -18,8 +32,6 @@ public:
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TechnologyPrereq
-    // XP2 declaration 0x2271aa0
-    TechnologyPrereq();
     // XP2 declaration 0x2280be0
     // XP2 declaration 0x2280c10
     virtual ~TechnologyPrereq();  // virtual slot 0
@@ -39,12 +51,8 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetPrereqTech() const;
-    // XP2 declaration 0x22198e0
-    void SetPrereqTech(const char * prereqTech);
     // No separate body
     const char * GetTechnology() const;
-    // XP2 declaration 0x2219900
-    void SetTechnology(const char * technology);
     // XP2 declaration 0x23227a0
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // No separate body
@@ -55,8 +63,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_PrereqTech;  // offset 0x18
-    String::Basic m_Technology;  // offset 0x20
     const GameCore::Definition::Technology * m_TechnologyReference;  // offset 0x30
 #endif // XP2 scaffold
 };

@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivicPrereq
-// XP2 pending 0x2229510
-GameCore::Definition::CivicPrereq::CivicPrereq() {
-    throw "TODO: reconstruct 0x2229510";
-}
 // XP2 pending 0x2279c30
 GameCore::Definition::CivicPrereq::~CivicPrereq() {
     throw "TODO: reconstruct 0x2279c30";
@@ -20,14 +16,6 @@ int32 GameCore::Definition::CivicPrereq::GetDatabaseRowId() const {
 // XP2 pending 0x22b6ee0
 void GameCore::Definition::CivicPrereq::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b6ee0";
-}
-// XP2 pending 0x21ef600
-void GameCore::Definition::CivicPrereq::SetCivic(const char * civic) {
-    throw "TODO: reconstruct 0x21ef600";
-}
-// XP2 pending 0x21ef620
-void GameCore::Definition::CivicPrereq::SetPrereqCivic(const char * prereqCivic) {
-    throw "TODO: reconstruct 0x21ef620";
 }
 // XP2 pending 0x2289630
 void GameCore::Definition::CivicPrereq::SetCivicReference(const GameCore::Definition::Civic * civicReference) {

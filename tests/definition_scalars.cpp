@@ -196,7 +196,225 @@ void check_set(Value Row::*field, void (Row::*set)(Value), const char* rva) {
 }
 }
 
+namespace {
+void check_rows() {
+    using namespace GameCore::Definition;
+    const auto check = [](bool value, const char* label) {
+        if (!value) throw std::runtime_error(label);
+    };
+    {
+        Alliance row;
+        check(!row.GetTypeName(), "0x231abc0 null");
+        row.m_AllianceType = "";
+        check(row.GetTypeName() == row.m_AllianceType->c_str(), "0x231abc0 empty");
+        row.m_AllianceType = "value";
+        check(row.GetTypeName() == row.m_AllianceType->c_str(), "0x231abc0");
+    }
+    {
+        Building row;
+        check(!row.IsCoast(), "0x2a3e340 default");
+        row.m_Coast = false;
+        check(row.IsCoast() == false, "0x2a3e340");
+        row.m_Coast = true;
+        check(row.IsCoast() == true, "0x2a3e340 true");
+        check(!row.IsAdjacentCapital(), "0x2a3e3b0 default");
+        row.m_AdjacentCapital = false;
+        check(row.IsAdjacentCapital() == false, "0x2a3e3b0");
+        row.m_AdjacentCapital = true;
+        check(row.IsAdjacentCapital() == true, "0x2a3e3b0 true");
+        check(!row.IsUnlocksGovernmentPolicy(), "0x2a81050 default");
+        row.m_UnlocksGovernmentPolicy = false;
+        check(row.IsUnlocksGovernmentPolicy() == false, "0x2a81050");
+        row.m_UnlocksGovernmentPolicy = true;
+        check(row.IsUnlocksGovernmentPolicy() == true, "0x2a81050 true");
+    }
+    {
+        CivicPrereq row;
+        check(row.m_Civic.empty(), "CivicPrereq constructor");
+        row.SetCivic("abc");
+        check(row.m_Civic == "abc", "0x21ef600");
+        row.SetCivic(nullptr);
+        check(row.m_Civic.empty(), "0x21ef600 clear");
+        check(row.m_PrereqCivic.empty(), "CivicPrereq constructor");
+        row.SetPrereqCivic("abc");
+        check(row.m_PrereqCivic == "abc", "0x21ef620");
+        row.SetPrereqCivic(nullptr);
+        check(row.m_PrereqCivic.empty(), "0x21ef620 clear");
+    }
+    {
+        CivicRandomCost row;
+        check(row.m_CivicType.empty(), "CivicRandomCost constructor");
+        row.SetCivicType("abc");
+        check(row.m_CivicType == "abc", "0x21ef720");
+        row.SetCivicType(nullptr);
+        check(row.m_CivicType.empty(), "0x21ef720 clear");
+    }
+    {
+        Civic_XP2 row;
+        check(row.m_CivicType.empty(), "Civic_XP2 constructor");
+        row.SetCivicType("abc");
+        check(row.m_CivicType == "abc" && row.m_CivicTypeHash == 0xcadbbe3du, "0x21ef810");
+        row.SetCivicType(nullptr);
+        check(row.m_CivicType.empty() && !row.m_CivicTypeHash, "0x21ef810 clear");
+        row.m_RandomPrereqs = true;
+        row.SetIsHiddenUntilPrereqComplete(true);
+        check(row.m_HiddenUntilPrereqComplete && row.m_RandomPrereqs, "0x2229930");
+        row.SetIsHiddenUntilPrereqComplete(false);
+        check(!row.m_HiddenUntilPrereqComplete && row.m_RandomPrereqs, "0x2229930");
+        row.m_HiddenUntilPrereqComplete = true;
+        row.SetIsRandomPrereqs(true);
+        check(row.m_RandomPrereqs && row.m_HiddenUntilPrereqComplete, "0x2229940");
+        row.SetIsRandomPrereqs(false);
+        check(!row.m_RandomPrereqs && row.m_HiddenUntilPrereqComplete, "0x2229940");
+    }
+    {
+        CivilizationLevel row;
+        check(!row.IsCanAnnexTilesWithCulture(), "0x2882d40 default");
+        row.m_CanAnnexTilesWithCulture = false;
+        check(row.IsCanAnnexTilesWithCulture() == false, "0x2882d40");
+        row.m_CanAnnexTilesWithCulture = true;
+        check(row.IsCanAnnexTilesWithCulture() == true, "0x2882d40 true");
+    }
+    {
+        DiplomaticAction row;
+        check(!row.GetInitiatorPrereqTech(), "0x2ab6f10 null");
+        row.m_InitiatorPrereqTech = "";
+        check(row.GetInitiatorPrereqTech() == row.m_InitiatorPrereqTech->c_str(), "0x2ab6f10 empty");
+        row.m_InitiatorPrereqTech = "value";
+        check(row.GetInitiatorPrereqTech() == row.m_InitiatorPrereqTech->c_str(), "0x2ab6f10");
+        check(!row.IsAgreement(), "0x2c6daa0 default");
+        row.m_Agreement = false;
+        check(row.IsAgreement() == false, "0x2c6daa0");
+        row.m_Agreement = true;
+        check(row.IsAgreement() == true, "0x2c6daa0 true");
+    }
+    {
+        District row;
+        check(!row.IsAdjacentToLand(), "0x2a3e280 default");
+        row.m_AdjacentToLand = false;
+        check(row.IsAdjacentToLand() == false, "0x2a3e280");
+        row.m_AdjacentToLand = true;
+        check(row.IsAdjacentToLand() == true, "0x2a3e280 true");
+    }
+    {
+        EmergencyScoreSource row;
+        check(!row.GetFromProject(), "0x29388c0 null");
+        row.m_FromProject = "";
+        check(row.GetFromProject() == row.m_FromProject->c_str(), "0x29388c0 empty");
+        row.m_FromProject = "value";
+        check(row.GetFromProject() == row.m_FromProject->c_str(), "0x29388c0");
+        check(!row.IsAttackedEnemyCity(), "0x2938920 default");
+        row.m_AttackedEnemyCity = false;
+        check(row.IsAttackedEnemyCity() == false, "0x2938920");
+        row.m_AttackedEnemyCity = true;
+        check(row.IsAttackedEnemyCity() == true, "0x2938920 true");
+    }
+    {
+        Happiness row;
+        check(!row.GetNonFoodYieldModifier(), "0x242d330 default");
+        row.m_NonFoodYieldModifier = -0.25f;
+        check(row.GetNonFoodYieldModifier() == -0.25f, "0x242d330");
+        check(!row.GetGrowthModifier(), "0x2be58b0 default");
+        row.m_GrowthModifier = -0.25f;
+        check(row.GetGrowthModifier() == -0.25f, "0x2be58b0");
+    }
+    {
+        Improvement row;
+        check(!row.IsAdjacentSeaResource(), "0x2a3e1e0 default");
+        row.m_AdjacentSeaResource = false;
+        check(row.IsAdjacentSeaResource() == false, "0x2a3e1e0");
+        row.m_AdjacentSeaResource = true;
+        check(row.IsAdjacentSeaResource() == true, "0x2a3e1e0 true");
+    }
+    {
+        Map row;
+        check(&row.GetGreatPersonClassesReference() == &row.m_GreatPersonClassesReference, "0x29d4120");
+    }
+    {
+        Notification row;
+        check(!row.GetSummary(), "0x2d2e840 null");
+        row.m_Summary = "";
+        check(row.GetSummary() == row.m_Summary->c_str(), "0x2d2e840 empty");
+        row.m_Summary = "value";
+        check(row.GetSummary() == row.m_Summary->c_str(), "0x2d2e840");
+    }
+    {
+        Policy row;
+        check(!row.IsRequiresGovernmentUnlock(), "0x2a80e60 default");
+        row.m_RequiresGovernmentUnlock = false;
+        check(row.IsRequiresGovernmentUnlock() == false, "0x2a80e60");
+        row.m_RequiresGovernmentUnlock = true;
+        check(row.IsRequiresGovernmentUnlock() == true, "0x2a80e60 true");
+    }
+    {
+        Project_XP2 row;
+        check(!row.IsFullyPoweredWhileActive(), "0x28c0310 default");
+        row.m_FullyPoweredWhileActive = false;
+        check(row.IsFullyPoweredWhileActive() == false, "0x28c0310");
+        row.m_FullyPoweredWhileActive = true;
+        check(row.IsFullyPoweredWhileActive() == true, "0x28c0310 true");
+    }
+    {
+        RealismSetting row;
+        check(!row.GetRealismSettingTypeHash(), "0x29aabc0 default");
+        row.m_RealismSettingTypeHash = 123;
+        check(row.GetRealismSettingTypeHash() == 123, "0x29aabc0");
+    }
+    {
+        TechnologyPrereq row;
+        check(row.m_PrereqTech.empty(), "TechnologyPrereq constructor");
+        row.SetPrereqTech("abc");
+        check(row.m_PrereqTech == "abc", "0x22198e0");
+        row.SetPrereqTech(nullptr);
+        check(row.m_PrereqTech.empty(), "0x22198e0 clear");
+        check(row.m_Technology.empty(), "TechnologyPrereq constructor");
+        row.SetTechnology("abc");
+        check(row.m_Technology == "abc", "0x2219900");
+        row.SetTechnology(nullptr);
+        check(row.m_Technology.empty(), "0x2219900 clear");
+    }
+    {
+        TechnologyRandomCost row;
+        check(row.m_TechnologyType.empty(), "TechnologyRandomCost constructor");
+        row.SetTechnologyType("abc");
+        check(row.m_TechnologyType == "abc", "0x22199e0");
+        row.SetTechnologyType(nullptr);
+        check(row.m_TechnologyType.empty(), "0x22199e0 clear");
+    }
+    {
+        Technology_XP2 row;
+        check(row.m_TechnologyType.empty(), "Technology_XP2 constructor");
+        row.SetTechnologyType("abc");
+        check(row.m_TechnologyType == "abc" && row.m_TechnologyTypeHash == 0xcadbbe3du, "0x2219ac0");
+        row.SetTechnologyType(nullptr);
+        check(row.m_TechnologyType.empty() && !row.m_TechnologyTypeHash, "0x2219ac0 clear");
+        row.m_RandomPrereqs = true;
+        row.SetIsHiddenUntilPrereqComplete(true);
+        check(row.m_HiddenUntilPrereqComplete && row.m_RandomPrereqs, "0x2271ec0");
+        row.SetIsHiddenUntilPrereqComplete(false);
+        check(!row.m_HiddenUntilPrereqComplete && row.m_RandomPrereqs, "0x2271ec0");
+        row.m_HiddenUntilPrereqComplete = true;
+        row.SetIsRandomPrereqs(true);
+        check(row.m_RandomPrereqs && row.m_HiddenUntilPrereqComplete, "0x2271ed0");
+        row.SetIsRandomPrereqs(false);
+        check(!row.m_RandomPrereqs && row.m_HiddenUntilPrereqComplete, "0x2271ed0");
+    }
+    {
+        Unit row;
+        check(!row.GetPopulationCost(), "0x281db00 default");
+        row.m_PopulationCost = 123;
+        check(row.GetPopulationCost() == 123, "0x281db00");
+        check(!row.IsAllowBarbarians(), "0x2bab600 default");
+        row.m_AllowBarbarians = false;
+        check(row.IsAllowBarbarians() == false, "0x2bab600");
+        row.m_AllowBarbarians = true;
+        check(row.IsAllowBarbarians() == true, "0x2bab600 true");
+    }
+}
+}
+
 int main() {
+    check_rows();
     using namespace GameCore::Definition;
     check_get(&Adjacency_YieldChange::m_TilesRequired, &Adjacency_YieldChange::GetTilesRequired, "0x2a41410");
     check_get(&Adjacency_YieldChange::m_YieldChange, &Adjacency_YieldChange::GetYieldChange, "0x2a41310");

@@ -73,10 +73,6 @@ void GameCore::Definition::Notification::SetIsShowIconSinglePlayer(bool showIcon
 void GameCore::Definition::Notification::SetSubType(const char * subType) {
     throw "TODO: reconstruct 0x2204ad0";
 }
-// XP2 pending 0x2d2e840
-const char * GameCore::Definition::Notification::GetSummary() const {
-    throw "TODO: reconstruct 0x2d2e840";
-}
 // XP2 pending 0x2204b50
 void GameCore::Definition::Notification::SetSummary(const char * summary) {
     throw "TODO: reconstruct 0x2204b50";

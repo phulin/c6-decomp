@@ -61,10 +61,6 @@ void GameCore::Definition::Policy::SetPrereqCivic(const char * prereqCivic) {
 void GameCore::Definition::Policy::SetPrereqTech(const char * prereqTech) {
     throw "TODO: reconstruct 0x2205460";
 }
-// XP2 pending 0x2a80e60
-GameCore::Optional<bool> GameCore::Definition::Policy::IsRequiresGovernmentUnlock() const {
-    throw "TODO: reconstruct 0x2a80e60";
-}
 // XP2 pending 0x2241770
 void GameCore::Definition::Policy::SetIsRequiresGovernmentUnlock(const GameCore::Optional<bool> & requiresGovernmentUnlock) {
     throw "TODO: reconstruct 0x2241770";

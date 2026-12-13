@@ -294,6 +294,14 @@ public:
 namespace GameCore::Definition {
 class Unit : public IProperties {
 public:
+    std::optional<std::int32_t> m_PopulationCost{};
+    bool m_AllowBarbarians{};
+
+    // Linux XP2 RVA 0x281db00
+    [[nodiscard]] std::optional<std::int32_t> GetPopulationCost() const { return m_PopulationCost; }
+    // Linux XP2 RVA 0x2bab600
+    [[nodiscard]] bool IsAllowBarbarians() const { return m_AllowBarbarians; }
+
     std::optional<std::int32_t> m_PrereqPopulation{};
     std::string m_Domain{};
     std::string m_FormationClass{};
@@ -512,8 +520,6 @@ public:
     void SetAdvisorType(const char * advisorType);
     // XP2 declaration 0x2273700
     void SetAirSlots(int32 airSlots);
-    // XP2 declaration 0x2bab600  stock definition
-    bool IsAllowBarbarians() const;
     // XP2 declaration 0x2273710
     void SetIsAllowBarbarians(bool allowBarbarians);
     // XP2 declaration 0x2273730
@@ -610,8 +616,6 @@ public:
     void SetObsoleteTech(const char * obsoleteTech);
     // XP2 declaration 0x22739d0
     void SetParkCharges(int32 parkCharges);
-    // XP2 declaration 0x281db00  stock definition
-    GameCore::Optional<int> GetPopulationCost() const;
     // XP2 declaration 0x22739e0
     void SetPopulationCost(const GameCore::Optional<int> & populationCost);
     // XP2 declaration 0x221b3a0
@@ -736,7 +740,6 @@ private:
     int32 m_BaseMoves;  // offset 0x38
     int32 m_BuildCharges;  // offset 0x44
     int32 m_InitialLevel;  // offset 0x58
-    GameCore::Optional<int> m_PopulationCost;  // offset 0x80
     String::Basic m_CostProgressionModel;  // offset 0x90
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_AdvisorType;  // offset 0xb8
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0xc8
@@ -751,7 +754,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PseudoYieldType;  // offset 0x178
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PurchaseYield;  // offset 0x188
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TraitType;  // offset 0x1a8
-    bool m_AllowBarbarians : 1;  // offset 0x1b8
     bool m_EvangelizeBelief : 1;  // offset 0x1b8
     bool m_FoundReligion : 1;  // offset 0x1b9
     bool m_IgnoreMoves : 1;  // offset 0x1b9

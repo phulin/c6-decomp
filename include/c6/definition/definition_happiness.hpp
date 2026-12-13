@@ -6,6 +6,14 @@
 namespace GameCore::Definition {
 class Happiness : public IProperties {
 public:
+    std::optional<float> m_NonFoodYieldModifier{};
+    std::optional<float> m_GrowthModifier{};
+
+    // Linux XP2 RVA 0x242d330
+    [[nodiscard]] std::optional<float> GetNonFoodYieldModifier() const { return m_NonFoodYieldModifier; }
+    // Linux XP2 RVA 0x2be58b0
+    [[nodiscard]] std::optional<float> GetGrowthModifier() const { return m_GrowthModifier; }
+
     std::optional<std::int32_t> m_MaximumAmenityScore{};
     std::optional<std::int32_t> m_MinimumAmenityScore{};
     std::string m_HappinessType{};
@@ -46,8 +54,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22dba10
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2be58b0  stock definition
-    GameCore::Optional<float> GetGrowthModifier() const;
     // XP2 declaration 0x2239850
     void SetGrowthModifier(const GameCore::Optional<float> & growthModifier);
     // XP2 declaration 0x2907630
@@ -64,8 +70,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21fe3f0
     void SetName(const char * name);
-    // XP2 declaration 0x242d330  stock definition
-    GameCore::Optional<float> GetNonFoodYieldModifier() const;
     // XP2 declaration 0x22398a0
     void SetNonFoodYieldModifier(const GameCore::Optional<float> & nonFoodYieldModifier);
     // No separate body
@@ -77,8 +81,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     int32 m_RebellionPoints;  // offset 0x1c
-    GameCore::Optional<float> m_GrowthModifier;  // offset 0x30
-    GameCore::Optional<float> m_NonFoodYieldModifier;  // offset 0x38
     String::Basic m_Name;  // offset 0x48
 #endif // XP2 scaffold
 };

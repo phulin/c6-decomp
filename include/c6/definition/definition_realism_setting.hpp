@@ -6,6 +6,9 @@
 namespace GameCore::Definition {
 class RealismSetting : public IProperties {
 public:
+    // Linux XP2 RVA 0x29aabc0
+    [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const { return m_RealismSettingTypeHash; }
+
     bool m_ExtraRange{};
 
     // Linux XP2 RVA 0x2dd94c0
@@ -60,8 +63,6 @@ public:
     void SetPercentVolcanoesActive(int32 percentVolcanoesActive);
     // No separate body
     const char * GetRealismSettingType() const;
-    // XP2 declaration 0x29aabc0
-    uint32 GetRealismSettingTypeHash() const;
     // XP2 declaration 0x2209f10
     void SetRealismSettingType(const char * realismSettingType);
     // XP2 declaration 0x231dc30

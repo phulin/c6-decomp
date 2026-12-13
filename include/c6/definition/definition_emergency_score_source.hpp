@@ -6,6 +6,14 @@
 namespace GameCore::Definition {
 class EmergencyScoreSource : public IProperties {
 public:
+    std::optional<std::string> m_FromProject{};
+    bool m_AttackedEnemyCity{};
+
+    // Linux XP2 RVA 0x29388c0
+    [[nodiscard]] const char* GetFromProject() const { return m_FromProject ? m_FromProject->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2938920
+    [[nodiscard]] bool IsAttackedEnemyCity() const { return m_AttackedEnemyCity; }
+
     std::optional<std::string> m_FromBuilding{};
     std::optional<std::string> m_FromDistrict{};
     std::optional<std::string> m_FromGreatPerson{};
@@ -97,8 +105,6 @@ public:
     uint32 GetTypeHash() const;
     // XP2 declaration 0x231bd10
     const char * GetTypeName() const;
-    // XP2 declaration 0x2938920  stock definition
-    bool IsAttackedEnemyCity() const;
     // XP2 declaration 0x2231e00
     void SetIsAttackedEnemyCity(bool attackedEnemyCity);
     // XP2 declaration 0x272e9f0
@@ -125,8 +131,6 @@ public:
     void SetIsFromGold(bool fromGold);
     // XP2 declaration 0x21f7040
     void SetFromGreatPerson(const char * fromGreatPerson);
-    // XP2 declaration 0x29388c0  stock definition
-    const char * GetFromProject() const;
     // XP2 declaration 0x21f70c0
     void SetFromProject(const char * fromProject);
     // XP2 declaration 0x2231ec0
@@ -161,9 +165,7 @@ private:
     uint32 m_ScoreSourceTypeHash;  // offset 0x2c
     String::Basic m_EmergencyType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_FromProject;  // offset 0x80
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ScoreSourceType;  // offset 0x90
-    bool m_AttackedEnemyCity : 1;  // offset 0xa0
     bool m_SpreadReligion : 1;  // offset 0xa1
 #endif // XP2 scaffold
 };

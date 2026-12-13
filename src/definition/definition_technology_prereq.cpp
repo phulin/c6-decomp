@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TechnologyPrereq
-// XP2 pending 0x2271aa0
-GameCore::Definition::TechnologyPrereq::TechnologyPrereq() {
-    throw "TODO: reconstruct 0x2271aa0";
-}
 // XP2 pending 0x2280be0
 GameCore::Definition::TechnologyPrereq::~TechnologyPrereq() {
     throw "TODO: reconstruct 0x2280be0";
@@ -20,14 +16,6 @@ int32 GameCore::Definition::TechnologyPrereq::GetDatabaseRowId() const {
 // XP2 pending 0x230ae90
 void GameCore::Definition::TechnologyPrereq::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230ae90";
-}
-// XP2 pending 0x22198e0
-void GameCore::Definition::TechnologyPrereq::SetPrereqTech(const char * prereqTech) {
-    throw "TODO: reconstruct 0x22198e0";
-}
-// XP2 pending 0x2219900
-void GameCore::Definition::TechnologyPrereq::SetTechnology(const char * technology) {
-    throw "TODO: reconstruct 0x2219900";
 }
 // XP2 pending 0x23227a0
 void GameCore::Definition::TechnologyPrereq::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {

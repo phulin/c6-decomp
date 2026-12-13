@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civic_XP2
-// XP2 pending 0x22298e0
-GameCore::Definition::Civic_XP2::Civic_XP2() {
-    throw "TODO: reconstruct 0x22298e0";
-}
 // XP2 pending 0x2279cd0
 GameCore::Definition::Civic_XP2::~Civic_XP2() {
     throw "TODO: reconstruct 0x2279cd0";
@@ -20,18 +16,6 @@ void GameCore::Definition::Civic_XP2::SetCollectionIndex(uint32 index) {
 // XP2 pending 0x231b300
 const char * GameCore::Definition::Civic_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231b300";
-}
-// XP2 pending 0x21ef810
-void GameCore::Definition::Civic_XP2::SetCivicType(const char * civicType) {
-    throw "TODO: reconstruct 0x21ef810";
-}
-// XP2 pending 0x2229930
-void GameCore::Definition::Civic_XP2::SetIsHiddenUntilPrereqComplete(bool hiddenUntilPrereqComplete) {
-    throw "TODO: reconstruct 0x2229930";
-}
-// XP2 pending 0x2229940
-void GameCore::Definition::Civic_XP2::SetIsRandomPrereqs(bool randomPrereqs) {
-    throw "TODO: reconstruct 0x2229940";
 }
 // XP2 pending 0x231b2d0
 void GameCore::Definition::Civic_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

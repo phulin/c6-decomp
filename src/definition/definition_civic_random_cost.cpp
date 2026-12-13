@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivicRandomCost
-// XP2 pending 0x2229780
-GameCore::Definition::CivicRandomCost::CivicRandomCost() {
-    throw "TODO: reconstruct 0x2229780";
-}
 // XP2 pending 0x2279c80
 GameCore::Definition::CivicRandomCost::~CivicRandomCost() {
     throw "TODO: reconstruct 0x2279c80";
@@ -20,10 +16,6 @@ int32 GameCore::Definition::CivicRandomCost::GetDatabaseRowId() const {
 // XP2 pending 0x22b71e0
 void GameCore::Definition::CivicRandomCost::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b71e0";
-}
-// XP2 pending 0x21ef720
-void GameCore::Definition::CivicRandomCost::SetCivicType(const char * civicType) {
-    throw "TODO: reconstruct 0x21ef720";
 }
 // XP2 pending 0x22896c0
 void GameCore::Definition::CivicRandomCost::SetCivicReference(const GameCore::Definition::Civic * civicReference) {

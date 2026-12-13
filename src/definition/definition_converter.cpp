@@ -1,40 +1,116 @@
+#include "c6/definition/definition_converter.hpp"
+#include "c6/plot_yield.hpp"
+#include "c6/starting_grants.hpp"
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::Utility
-// XP2 pending 0x21f10f0
-GameCore::BeliefClassTypes GameCore::Definition::Utility::NameToBeliefClassType(int beliefClassName) {
-    throw "TODO: reconstruct 0x21f10f0";
+namespace GameCore::Definition {
+using c6::initialization::MakeHash;
+
+// Linux XP2 RVA 0x21f10f0
+Utility::Id Utility::NameToBeliefClassType(Hash name) {
+    switch (name) {
+    case 0x7fa7256eu: return 0;
+    case 0xe48fe0b5u: return 1;
+    case 0x2bff8a3fu: return 2;
+    case 0xb1a49953u: return 3;
+    case 0x0ce5068cu: return 4;
+    default: return -1;
+    }
 }
-// XP2 pending 0x21f1230
-GameCore::CostProgressionModels GameCore::Definition::Utility::NameToCostProgressionModel(int modelName) {
-    throw "TODO: reconstruct 0x21f1230";
+
+// Linux XP2 RVA 0x21f1230
+Utility::Id Utility::NameToCostProgressionModel(Hash name) {
+    switch (name) {
+    case 0x33b005a1u: return 0;
+    case 0x12897359u: return 1;
+    case 0xc3359851u: return 2;
+    case 0x20325b0cu: return 3;
+    case 0xe3b02906u: return 4;
+    case 0xf594ad38u: return 5;
+    case 0xe8a4b88du: return 6;
+    case 0x582cdfd9u: return 7;
+    case 0xb0746159u: return 8;
+    default: return -1;
+    }
 }
-// XP2 pending 0x21f13e0
-GameCore::GreatWorkSlotTypes GameCore::Definition::Utility::NameToGreatWorkSlotType(int greatWorkSlotType) {
-    throw "TODO: reconstruct 0x21f13e0";
+
+// Linux XP2 RVA 0x21f16d0
+Utility::Id Utility::NameToDirectionType(Hash name) {
+    switch (name) {
+    case 0xd5c38cb8u: return 0;
+    case 0x4aa783a4u: return 1;
+    case 0x4deb1710u: return 2;
+    case 0xb0f220d8u: return 3;
+    case 0xb7beb46cu: return 4;
+    case 0x28dabb70u: return 5;
+    default: return -1;
+    }
 }
-// XP2 pending 0x21f14a0
-GameCore::GreatWorkObjectTypes GameCore::Definition::Utility::NameToGreatWorkObjectType(int greatWorkObjectType) {
-    throw "TODO: reconstruct 0x21f14a0";
+
+// Linux XP2 RVA 0x21f13e0
+Utility::Id Utility::NameToGreatWorkSlotType(Hash name, const SlotIds& ids) {
+    switch (name) {
+    case 0x6868a539u: return ids.artifact;
+    case 0x6db6854cu: return ids.cathedral;
+    case 0x699389cbu: return ids.art;
+    case 0x8abfc848u: return ids.relic;
+    case 0xc8609506u: return ids.palace;
+    case 0x2f6c7bc9u: return ids.music;
+    case 0x3e60d2deu: return ids.product;
+    case 0xd8878949u: return ids.hero;
+    case 0x00b22be8u: return ids.writing;
+    default: return -1;
+    }
 }
-// XP2 pending 0x21f16d0
-GameCore::DirectionTypes GameCore::Definition::Utility::NameToDirectionType(int directionType) {
-    throw "TODO: reconstruct 0x21f16d0";
+
+// Linux XP2 RVA 0x21f14a0
+Utility::Id Utility::NameToGreatWorkObjectType(Hash name, const ObjectIds& ids) {
+    switch (name) {
+    case 0xb487a51fu: return ids.music;
+    case 0xb6bb2d49u: return ids.writing;
+    case 0xc90f3f41u: return ids.artifact;
+    case 0x14aa6b96u: return ids.portrait;
+    case 0x1e0e0bf4u: return ids.landscape;
+    case 0x579bef89u: return ids.hero;
+    case 0x8869d47fu: return ids.product;
+    case 0xaca72322u: return ids.religious;
+    case 0x05afb7a8u: return ids.sculpture;
+    case 0x1154169eu: return ids.relic;
+    default: return -1;
+    }
 }
-// XP2 pending 0x21f1730
-const char * GameCore::Definition::Utility::GreatPersonActionAttachmentTargetTypeToName(const GameCore::GreatPersonActionAttachmentTargetTypes attachmentTargetType) {
-    throw "TODO: reconstruct 0x21f1730";
+
+// Linux XP2 RVA 0x21f1730
+const char* Utility::GreatPersonActionAttachmentTargetTypeToName(Id target) {
+    static constexpr const char* names[] = {
+        "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_PLAYER",
+        "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE",
+        "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_WONDER_IN_TILE",
+        "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON",
+        "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_DOMAIN_MILITARY_IN_TILE",
+        "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_CITY",
+    };
+    return static_cast<Hash>(target) < 6 ? names[target] : "NO_GREAT_PERSON_ACTION_ATTACHMENT_TARGET";
 }
-// XP2 pending 0x21f1750
-bool GameCore::Definition::Utility::IsResourceBonus(const GameCore::ResourceTypes resource) {
-    throw "TODO: reconstruct 0x21f1750";
+
+// Linux XP2 RVA 0x21f1750
+bool Utility::IsResourceBonus(Id resource, const c6::plot_yield::Definitions& definitions) {
+    static const auto expected = MakeHash("RESOURCECLASS_BONUS");
+    return resource != -1 &&
+           MakeHash(definitions.resources.at(resource).GetResourceClassType()) == expected;
 }
-// XP2 pending 0x21f1910
-bool GameCore::Definition::Utility::IsResourceArtifact(const GameCore::ResourceTypes resource) {
-    throw "TODO: reconstruct 0x21f1910";
+
+// Linux XP2 RVA 0x21f1910
+bool Utility::IsResourceArtifact(Id resource, const c6::plot_yield::Definitions& definitions) {
+    static const auto expected = MakeHash("RESOURCECLASS_ARTIFACT");
+    return resource != -1 &&
+           MakeHash(definitions.resources.at(resource).GetResourceClassType()) == expected;
 }
-// XP2 pending 0x21f19a0
-bool GameCore::Definition::Utility::IsResourceLeyline(const GameCore::ResourceTypes resource) {
-    throw "TODO: reconstruct 0x21f19a0";
+
+// Linux XP2 RVA 0x21f19a0
+bool Utility::IsResourceLeyline(Id resource, const c6::plot_yield::Definitions& definitions) {
+    static const auto expected = MakeHash("RESOURCECLASS_LEY_LINE");
+    return resource != -1 &&
+           MakeHash(definitions.resources.at(resource).GetResourceClassType()) == expected;
 }
-#endif // XP2 scaffold
+
+}  // namespace GameCore::Definition

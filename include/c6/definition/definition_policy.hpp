@@ -6,6 +6,11 @@
 namespace GameCore::Definition {
 class Policy : public IProperties {
 public:
+    std::optional<bool> m_RequiresGovernmentUnlock{};
+
+    // Linux XP2 RVA 0x2a80e60
+    [[nodiscard]] std::optional<bool> IsRequiresGovernmentUnlock() const { return m_RequiresGovernmentUnlock; }
+
     std::string m_PolicyType{};
     bool m_ExplicitUnlock{};
     const Civic* m_PrereqCivicReference{};
@@ -80,8 +85,6 @@ public:
     const char * GetPrereqTech() const;
     // XP2 declaration 0x2205460
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x2a80e60  stock definition
-    GameCore::Optional<bool> IsRequiresGovernmentUnlock() const;
     // XP2 declaration 0x2241770
     void SetIsRequiresGovernmentUnlock(const GameCore::Optional<bool> & requiresGovernmentUnlock);
     // No separate body
@@ -103,7 +106,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x48
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x58
-    GameCore::Optional<bool> m_RequiresGovernmentUnlock;  // offset 0x69
     GameCore::Definition::PolicyModifierReferenceCollection m_PolicyModifiers;  // offset 0x70
 #endif // XP2 scaffold
 };

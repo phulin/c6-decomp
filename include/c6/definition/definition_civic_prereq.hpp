@@ -6,6 +6,20 @@
 namespace GameCore::Definition {
 class CivicPrereq : public IProperties {
 public:
+    std::string m_Civic{};
+    std::string m_PrereqCivic{};
+
+    // Linux XP2 RVA 0x21ef600
+    void SetCivic(const char* value) {
+        m_Civic = value ? value : "";
+    }
+    // Linux XP2 RVA 0x21ef620
+    void SetPrereqCivic(const char* value) {
+        m_PrereqCivic = value ? value : "";
+    }
+    // Linux XP2 RVA 0x2229510
+    CivicPrereq() = default;
+
     const Civic* m_PrereqCivicReference{};
 
     // Linux XP2 RVA 0x2520100
@@ -18,8 +32,6 @@ public:
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivicPrereq
-    // XP2 declaration 0x2229510
-    CivicPrereq();
     // XP2 declaration 0x2279c30
     // XP2 declaration 0x2279c60
     virtual ~CivicPrereq();  // virtual slot 0
@@ -39,12 +51,8 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetCivic() const;
-    // XP2 declaration 0x21ef600
-    void SetCivic(const char * civic);
     // No separate body
     const char * GetPrereqCivic() const;
-    // XP2 declaration 0x21ef620
-    void SetPrereqCivic(const char * prereqCivic);
     // No separate body
     const GameCore::Definition::Civic * GetCivicReference() const;
     // XP2 declaration 0x2289630
@@ -55,8 +63,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_Civic;  // offset 0x18
-    String::Basic m_PrereqCivic;  // offset 0x20
     const GameCore::Definition::Civic * m_CivicReference;  // offset 0x28
 #endif // XP2 scaffold
 };

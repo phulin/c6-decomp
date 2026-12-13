@@ -6,6 +6,14 @@
 namespace GameCore::Definition {
 class DiplomaticAction : public IProperties {
 public:
+    std::optional<std::string> m_InitiatorPrereqTech{};
+    bool m_Agreement{};
+
+    // Linux XP2 RVA 0x2ab6f10
+    [[nodiscard]] const char* GetInitiatorPrereqTech() const { return m_InitiatorPrereqTech ? m_InitiatorPrereqTech->c_str() : nullptr; }
+    // Linux XP2 RVA 0x2c6daa0
+    [[nodiscard]] bool IsAgreement() const { return m_Agreement; }
+
     std::string m_DiplomaticActionType{};
     std::optional<std::string> m_InitiatorObsoleteCivic{};
     std::optional<std::string> m_InitiatorPrereqCivic{};
@@ -120,8 +128,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22bdb90
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2c6daa0
-    bool IsAgreement() const;
     // XP2 declaration 0x222b9e0
     void SetIsAgreement(bool agreement);
     // XP2 declaration 0x222ba00
@@ -148,8 +154,6 @@ public:
     void SetInitiatorObsoleteCivic(const char * initiatorObsoleteCivic);
     // XP2 declaration 0x21f2500
     void SetInitiatorPrereqCivic(const char * initiatorPrereqCivic);
-    // XP2 declaration 0x2ab6f10  stock definition
-    const char * GetInitiatorPrereqTech() const;
     // XP2 declaration 0x21f2560
     void SetInitiatorPrereqTech(const char * initiatorPrereqTech);
     // XP2 declaration 0x21f25c0
@@ -238,9 +242,7 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CivilopediaKey;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x50
-    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InitiatorPrereqTech;  // offset 0x80
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_UIGroup;  // offset 0xc0
-    bool m_Agreement : 1;  // offset 0xd0
     bool m_RequiresArchaeologyIntrusion : 1;  // offset 0xd1
     bool m_RequiresCapitalPath : 1;  // offset 0xd1
     bool m_RequiresEspionageIntrusion : 1;  // offset 0xd1

@@ -6,6 +6,11 @@
 namespace GameCore::Definition {
 class CivilizationLevel : public IProperties {
 public:
+    bool m_CanAnnexTilesWithCulture{};
+
+    // Linux XP2 RVA 0x2882d40
+    [[nodiscard]] bool IsCanAnnexTilesWithCulture() const { return m_CanAnnexTilesWithCulture; }
+
     bool m_CanAnnexTilesWithReceivedInfluence{};
     bool m_CanAnnexTilesWithGold{};
     bool m_CanEarnGreatPeople{};
@@ -62,8 +67,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231b400
     const char * GetTypeName() const;
-    // XP2 declaration 0x2882d40  stock definition
-    bool IsCanAnnexTilesWithCulture() const;
     // XP2 declaration 0x222a5a0
     void SetIsCanAnnexTilesWithCulture(bool canAnnexTilesWithCulture);
     // XP2 declaration 0x222a5b0
@@ -102,7 +105,6 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_CivilizationLevelType;  // offset 0x20
-    bool m_CanAnnexTilesWithCulture : 1;  // offset 0x28
     bool m_CanBuildWonders : 1;  // offset 0x28
     GameCore::Definition::DiplomaticStartStateReferenceCollection m_DiplomaticStartCollection;  // offset 0x30
 #endif // XP2 scaffold

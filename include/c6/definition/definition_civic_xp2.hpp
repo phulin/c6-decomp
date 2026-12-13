@@ -1,11 +1,27 @@
 #pragma once
 
+#include "c6/starting_grants.hpp"
+
 #include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Civic_XP2 : public IProperties {
 public:
+    std::string m_CivicType{};
+
+    // Linux XP2 RVA 0x21ef810
+    void SetCivicType(const char* value) {
+        m_CivicType = value ? value : "";
+        m_CivicTypeHash = value ? c6::initialization::MakeHash(m_CivicType.c_str()) : 0;
+    }
+    // Linux XP2 RVA 0x22298e0
+    Civic_XP2() = default;
+    // Linux XP2 RVA 0x2229930
+    void SetIsHiddenUntilPrereqComplete(bool value) { m_HiddenUntilPrereqComplete = value; }
+    // Linux XP2 RVA 0x2229940
+    void SetIsRandomPrereqs(bool value) { m_RandomPrereqs = value; }
+
     bool m_RandomPrereqs{};
     bool m_HiddenUntilPrereqComplete{};
 
@@ -24,8 +40,6 @@ public:
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civic_XP2
-    // XP2 declaration 0x22298e0
-    Civic_XP2();
     // XP2 declaration 0x2279cd0
     // XP2 declaration 0x2279d00
     virtual ~Civic_XP2();  // virtual slot 0
@@ -49,17 +63,10 @@ public:
     const char * GetCivicType() const;
     // No separate body
     uint32 GetCivicTypeHash() const;
-    // XP2 declaration 0x21ef810
-    void SetCivicType(const char * civicType);
-    // XP2 declaration 0x2229930
-    void SetIsHiddenUntilPrereqComplete(bool hiddenUntilPrereqComplete);
-    // XP2 declaration 0x2229940
-    void SetIsRandomPrereqs(bool randomPrereqs);
     // XP2 declaration 0x231b2d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_CivicType;  // offset 0x20
 #endif // XP2 scaffold
 };
 }

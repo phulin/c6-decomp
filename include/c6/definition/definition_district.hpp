@@ -268,6 +268,11 @@ public:
 namespace GameCore::Definition {
 class District : public IProperties {
 public:
+    bool m_AdjacentToLand{};
+
+    // Linux XP2 RVA 0x2a3e280
+    [[nodiscard]] bool IsAdjacentToLand() const { return m_AdjacentToLand; }
+
     std::optional<std::int32_t> m_CitizenSlots{};
     std::optional<std::int32_t> m_HitPoints{};
     float m_MaxPerPlayer{};
@@ -438,8 +443,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22c2b60
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2a3e280  stock definition
-    bool IsAdjacentToLand() const;
     // XP2 declaration 0x222e6d0
     void SetIsAdjacentToLand(bool adjacentToLand);
     // No separate body
@@ -599,7 +602,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0xa0
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0xb0
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TraitType;  // offset 0xd0
-    bool m_AdjacentToLand : 1;  // offset 0xe0
     bool m_CanAttack : 1;  // offset 0xe0
     GameCore::Optional<bool> m_ZOC;  // offset 0xe2
     GameCore::Definition::District_CitizenGreatPersonPointReferenceCollection m_CitizenGreatPersonPointsReference;  // offset 0x148

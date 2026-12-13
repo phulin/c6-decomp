@@ -301,10 +301,6 @@ void GameCore::Definition::Unit::SetAdvisorType(const char * advisorType) {
 void GameCore::Definition::Unit::SetAirSlots(int32 airSlots) {
     throw "TODO: reconstruct 0x2273700";
 }
-// XP2 pending 0x2bab600
-bool GameCore::Definition::Unit::IsAllowBarbarians() const {
-    throw "TODO: reconstruct 0x2bab600";
-}
 // XP2 pending 0x2273710
 void GameCore::Definition::Unit::SetIsAllowBarbarians(bool allowBarbarians) {
     throw "TODO: reconstruct 0x2273710";
@@ -460,10 +456,6 @@ void GameCore::Definition::Unit::SetObsoleteTech(const char * obsoleteTech) {
 // XP2 pending 0x22739d0
 void GameCore::Definition::Unit::SetParkCharges(int32 parkCharges) {
     throw "TODO: reconstruct 0x22739d0";
-}
-// XP2 pending 0x281db00
-GameCore::Optional<int> GameCore::Definition::Unit::GetPopulationCost() const {
-    throw "TODO: reconstruct 0x281db00";
 }
 // XP2 pending 0x22739e0
 void GameCore::Definition::Unit::SetPopulationCost(const GameCore::Optional<int> & populationCost) {

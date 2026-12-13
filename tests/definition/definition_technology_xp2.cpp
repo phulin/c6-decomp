@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Technology_XP2
-// XP2 test 0x2271e70
-void test_0x2271e70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2271e70";
-}
 // XP2 test 0x2280c80
 void test_0x2280c80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -25,21 +20,6 @@ void test_0x230a680() {
 void test_0x231e8f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x231e8f0";
-}
-// XP2 test 0x2271ec0
-void test_0x2271ec0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2271ec0";
-}
-// XP2 test 0x2271ed0
-void test_0x2271ed0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2271ed0";
-}
-// XP2 test 0x2219ac0
-void test_0x2219ac0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2219ac0";
 }
 // XP2 test 0x231e8c0
 void test_0x231e8c0() {

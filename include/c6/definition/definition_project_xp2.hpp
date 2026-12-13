@@ -6,6 +6,11 @@
 namespace GameCore::Definition {
 class Project_XP2 : public IProperties {
 public:
+    std::optional<bool> m_FullyPoweredWhileActive{};
+
+    // Linux XP2 RVA 0x28c0310
+    [[nodiscard]] std::optional<bool> IsFullyPoweredWhileActive() const { return m_FullyPoweredWhileActive; }
+
     std::optional<std::int32_t> m_MaxSimultaneousInstances{};
     bool m_UnlocksFromEffect{};
     const Building* m_CreateBuildingReference{};
@@ -62,8 +67,6 @@ public:
     uint32 GetCreateBuildingHash() const;
     // XP2 declaration 0x2207020
     void SetCreateBuilding(const char * createBuilding);
-    // XP2 declaration 0x28c0310  stock definition
-    GameCore::Optional<bool> IsFullyPoweredWhileActive() const;
     // XP2 declaration 0x2243940
     void SetIsFullyPoweredWhileActive(const GameCore::Optional<bool> & fullyPoweredWhileActive);
     // XP2 declaration 0x2243950
@@ -108,7 +111,6 @@ private:
     String::Basic m_ProjectType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CreateBuilding;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_RequiredBuilding;  // offset 0x50
-    GameCore::Optional<bool> m_FullyPoweredWhileActive;  // offset 0x61
     GameCore::Definition::Project_BuildingCostReferenceCollection m_BuildingCostCollectionReference;  // offset 0x68
     GameCore::Definition::EmergencyScoreSourceReferenceCollection m_EmergencyScoreCollectionReference;  // offset 0x88
 #endif // XP2 scaffold

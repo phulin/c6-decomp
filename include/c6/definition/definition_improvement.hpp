@@ -216,6 +216,11 @@ public:
 namespace GameCore::Definition {
 class Improvement : public IProperties {
 public:
+    bool m_AdjacentSeaResource{};
+
+    // Linux XP2 RVA 0x2a3e1e0
+    [[nodiscard]] bool IsAdjacentSeaResource() const { return m_AdjacentSeaResource; }
+
     std::optional<std::int32_t> m_MinimumAppeal{};
     std::string m_ImprovementType{};
     std::string m_Name{};
@@ -389,8 +394,6 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22dd8a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2a3e1e0  stock definition
-    bool IsAdjacentSeaResource() const;
     // XP2 declaration 0x223a2f0
     void SetIsAdjacentSeaResource(bool adjacentSeaResource);
     // XP2 declaration 0x223a310
@@ -561,7 +564,6 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ImprovementOnRemove;  // offset 0xb8
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_TraitType;  // offset 0xe8
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_YieldFromAppeal;  // offset 0xf8
-    bool m_AdjacentSeaResource : 1;  // offset 0x108
     bool m_BarbarianCamp : 1;  // offset 0x108
     bool m_Goody : 1;  // offset 0x109
     bool m_Removable : 1;  // offset 0x109

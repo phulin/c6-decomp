@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civic_XP2
-// XP2 test 0x22298e0
-void test_0x22298e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22298e0";
-}
 // XP2 test 0x2279cd0
 void test_0x2279cd0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -25,21 +20,6 @@ void test_0x22b66d0() {
 void test_0x231b300() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x231b300";
-}
-// XP2 test 0x21ef810
-void test_0x21ef810() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21ef810";
-}
-// XP2 test 0x2229930
-void test_0x2229930() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2229930";
-}
-// XP2 test 0x2229940
-void test_0x2229940() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2229940";
 }
 // XP2 test 0x231b2d0
 void test_0x231b2d0() {

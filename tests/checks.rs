@@ -120,6 +120,7 @@ cpp_checks!(envoy_orders);
 cpp_checks!(skip_turn);
 cpp_checks!(unit_operations);
 cpp_checks!(parameter_views);
+cpp_checks!(definition_converter);
 cpp_checks!(movement_operations);
 cpp_checks!(teleport_operations);
 cpp_checks!(deploy_operations);

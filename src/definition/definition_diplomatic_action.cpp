@@ -25,10 +25,6 @@ void GameCore::Definition::DiplomaticAction::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::DiplomaticAction::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22bdb90";
 }
-// XP2 pending 0x2c6daa0
-bool GameCore::Definition::DiplomaticAction::IsAgreement() const {
-    throw "TODO: reconstruct 0x2c6daa0";
-}
 // XP2 pending 0x222b9e0
 void GameCore::Definition::DiplomaticAction::SetIsAgreement(bool agreement) {
     throw "TODO: reconstruct 0x222b9e0";
@@ -72,10 +68,6 @@ void GameCore::Definition::DiplomaticAction::SetInitiatorObsoleteCivic(const cha
 // XP2 pending 0x21f2500
 void GameCore::Definition::DiplomaticAction::SetInitiatorPrereqCivic(const char * initiatorPrereqCivic) {
     throw "TODO: reconstruct 0x21f2500";
-}
-// XP2 pending 0x2ab6f10
-const char * GameCore::Definition::DiplomaticAction::GetInitiatorPrereqTech() const {
-    throw "TODO: reconstruct 0x2ab6f10";
 }
 // XP2 pending 0x21f2560
 void GameCore::Definition::DiplomaticAction::SetInitiatorPrereqTech(const char * initiatorPrereqTech) {

@@ -1,11 +1,27 @@
 #pragma once
 
+#include "c6/starting_grants.hpp"
+
 #include "c6/definition/references.hpp"
 #include "c6/definition/definition_i_properties.hpp"
 
 namespace GameCore::Definition {
 class Technology_XP2 : public IProperties {
 public:
+    std::string m_TechnologyType{};
+
+    // Linux XP2 RVA 0x2219ac0
+    void SetTechnologyType(const char* value) {
+        m_TechnologyType = value ? value : "";
+        m_TechnologyTypeHash = value ? c6::initialization::MakeHash(m_TechnologyType.c_str()) : 0;
+    }
+    // Linux XP2 RVA 0x2271e70
+    Technology_XP2() = default;
+    // Linux XP2 RVA 0x2271ec0
+    void SetIsHiddenUntilPrereqComplete(bool value) { m_HiddenUntilPrereqComplete = value; }
+    // Linux XP2 RVA 0x2271ed0
+    void SetIsRandomPrereqs(bool value) { m_RandomPrereqs = value; }
+
     bool m_RandomPrereqs{};
     bool m_HiddenUntilPrereqComplete{};
 
@@ -24,8 +40,6 @@ public:
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Technology_XP2
-    // XP2 declaration 0x2271e70
-    Technology_XP2();
     // XP2 declaration 0x2280c80
     // XP2 declaration 0x2280cb0
     virtual ~Technology_XP2();  // virtual slot 0
@@ -45,21 +59,14 @@ public:
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x231e8f0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2271ec0
-    void SetIsHiddenUntilPrereqComplete(bool hiddenUntilPrereqComplete);
-    // XP2 declaration 0x2271ed0
-    void SetIsRandomPrereqs(bool randomPrereqs);
     // No separate body
     const char * GetTechnologyType() const;
     // No separate body
     uint32 GetTechnologyTypeHash() const;
-    // XP2 declaration 0x2219ac0
-    void SetTechnologyType(const char * technologyType);
     // XP2 declaration 0x231e8c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     uint32 m_CollectionIndex;  // offset 0x14
-    String::Basic m_TechnologyType;  // offset 0x20
 #endif // XP2 scaffold
 };
 }

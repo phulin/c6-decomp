@@ -33,10 +33,6 @@ void GameCore::Definition::CivilizationLevel::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::CivilizationLevel::GetTypeName() const {
     throw "TODO: reconstruct 0x231b400";
 }
-// XP2 pending 0x2882d40
-bool GameCore::Definition::CivilizationLevel::IsCanAnnexTilesWithCulture() const {
-    throw "TODO: reconstruct 0x2882d40";
-}
 // XP2 pending 0x222a5a0
 void GameCore::Definition::CivilizationLevel::SetIsCanAnnexTilesWithCulture(bool canAnnexTilesWithCulture) {
     throw "TODO: reconstruct 0x222a5a0";

@@ -221,10 +221,6 @@ void GameCore::Definition::Improvement::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Improvement::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22dd8a0";
 }
-// XP2 pending 0x2a3e1e0
-bool GameCore::Definition::Improvement::IsAdjacentSeaResource() const {
-    throw "TODO: reconstruct 0x2a3e1e0";
-}
 // XP2 pending 0x223a2f0
 void GameCore::Definition::Improvement::SetIsAdjacentSeaResource(bool adjacentSeaResource) {
     throw "TODO: reconstruct 0x223a2f0";

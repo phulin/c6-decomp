@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TechnologyRandomCost
-// XP2 test 0x2271d10
-void test_0x2271d10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2271d10";
-}
 // XP2 test 0x2280c30
 void test_0x2280c30() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -25,11 +20,6 @@ void test_0x23227f0() {
 void test_0x230b190() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x230b190";
-}
-// XP2 test 0x22199e0
-void test_0x22199e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22199e0";
 }
 // XP2 test 0x2322810
 void test_0x2322810() {

@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TechnologyRandomCost
-// XP2 pending 0x2271d10
-GameCore::Definition::TechnologyRandomCost::TechnologyRandomCost() {
-    throw "TODO: reconstruct 0x2271d10";
-}
 // XP2 pending 0x2280c30
 GameCore::Definition::TechnologyRandomCost::~TechnologyRandomCost() {
     throw "TODO: reconstruct 0x2280c30";
@@ -20,10 +16,6 @@ int32 GameCore::Definition::TechnologyRandomCost::GetDatabaseRowId() const {
 // XP2 pending 0x230b190
 void GameCore::Definition::TechnologyRandomCost::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230b190";
-}
-// XP2 pending 0x22199e0
-void GameCore::Definition::TechnologyRandomCost::SetTechnologyType(const char * technologyType) {
-    throw "TODO: reconstruct 0x22199e0";
 }
 // XP2 pending 0x2322810
 void GameCore::Definition::TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {

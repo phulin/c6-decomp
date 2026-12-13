@@ -33,10 +33,6 @@ uint32 GameCore::Definition::EmergencyScoreSource::GetTypeHash() const {
 const char * GameCore::Definition::EmergencyScoreSource::GetTypeName() const {
     throw "TODO: reconstruct 0x231bd10";
 }
-// XP2 pending 0x2938920
-bool GameCore::Definition::EmergencyScoreSource::IsAttackedEnemyCity() const {
-    throw "TODO: reconstruct 0x2938920";
-}
 // XP2 pending 0x2231e00
 void GameCore::Definition::EmergencyScoreSource::SetIsAttackedEnemyCity(bool attackedEnemyCity) {
     throw "TODO: reconstruct 0x2231e00";
@@ -84,10 +80,6 @@ void GameCore::Definition::EmergencyScoreSource::SetIsFromGold(bool fromGold) {
 // XP2 pending 0x21f7040
 void GameCore::Definition::EmergencyScoreSource::SetFromGreatPerson(const char * fromGreatPerson) {
     throw "TODO: reconstruct 0x21f7040";
-}
-// XP2 pending 0x29388c0
-const char * GameCore::Definition::EmergencyScoreSource::GetFromProject() const {
-    throw "TODO: reconstruct 0x29388c0";
 }
 // XP2 pending 0x21f70c0
 void GameCore::Definition::EmergencyScoreSource::SetFromProject(const char * fromProject) {
