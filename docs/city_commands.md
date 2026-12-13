@@ -16,7 +16,7 @@ order. The table uses the hashes in the request constructors and handlers.
 | ID | Hash | Handler | Coverage |
 | --- | --- | --- | --- |
 | 0 | 0x58dbb288 | XP2 Purchase | Existing purchase paths |
-| 1 | 0x8abcccc1 | RangeAttack | Slot only |
+| 1 | 0x8abcccc1 | RangeAttack | [City and district ranged strikes](city_range_attack.md) |
 | 2 | 0x8d20552a | SetFocus | Both modes |
 | 3 | 0x2b759233 | ManageCitizen | Plot locks |
 | 4 | 0x7b72d9ea | XP1 Destroy | [Keep, Raze, both liberation choices and Reject](city_transfer.md) |

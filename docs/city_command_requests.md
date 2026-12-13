@@ -1,7 +1,7 @@
 # City command requests
 
 The [function records](functions/city_command_requests.tsv) cover request construction,
-message bodies, validation, broadcast and delivery for the five implemented
+message bodies, validation, broadcast and delivery for the six implemented
 [city command handlers](city_commands.md). The `city_command_requests` namespace
 keeps shared request parameters separate from the decoded `CityCommand` passed
 to the live manager.
@@ -42,6 +42,7 @@ ignored. An unknown command hash changes the type to −1 and returns false.
 
 | Handler | Interpretation |
 | --- | --- |
+| [RangeAttack](city_range_attack.md) | Reads the target coordinates. Missing coordinates request a check for available targets. |
 | SetFocus | Flags also give the mode, default zero. The yield is a signed index. The low byte selects enabled. |
 | ManageCitizen | Presence of the citizen key gives kind 5, otherwise the plot key gives 4, otherwise 0. |
 | SwapTileOwner | Presence of the swap key sets kind 6. Absence leaves the existing kind unchanged. |
@@ -97,7 +98,7 @@ distinguish the following evidence.
 
 No engine ran. The host supplies typed scalar extraction, prehashes string
 directives, maintains the cached turn state and delivers broadcasts.
-RangeAttack, WMDStrike and NameCity remain unsupported. Use complete bodies
+WMDStrike and NameCity remain unsupported. Use complete bodies
 for supported IDs with a matching registry. The transport envelope, stream
 recovery, other command classes and the existing handler limitations remain
 outside this reconstruction.

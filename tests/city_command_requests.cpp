@@ -191,7 +191,7 @@ void construction() {
         assigned.from_user && assigned.parameters == request.parameters, "assignment shares parameters");
     check(!handlers.MakeRequest(1234, {{}, defs}, request) && request.type == -1 &&
         request.parameters == copied.parameters && request.flags == -2, "unknown hash writes type only");
-    check(!handlers.MakeRequest(0x8abcccc1, {{}, defs}, request), "unsupported placeholder");
+    check(!handlers.MakeRequest(0x28a1a8d9, {{}, defs}, request), "unsupported placeholder");
     check(handlers.MakeRequest(CityCommand::purchase, {{{key::building, 444}, {key::yield, 2}}, defs}, request) &&
         request.flags == -2 && request.parameters != copied.parameters && request.parameters->modifiers == 0,
         "reader failure ignored, omitted flags retain previous bits");

@@ -98,6 +98,7 @@ cpp_checks!(unit_owner);
 cpp_checks!(purchase);
 cpp_checks!(city_commands);
 cpp_checks!(city_command_requests);
+cpp_checks!(city_range_attack);
 cpp_checks!(climate);
 cpp_checks!(random_events);
 cpp_checks!(weather);

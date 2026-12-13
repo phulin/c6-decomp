@@ -44,6 +44,34 @@ Id Definitions::FindDistrict(Hash value) const {
     return Find(districts, value);
 }
 
+// Linux XP2 RVA 0x281e720
+RangeAttack::RangeAttack() : location{-9999, -9999} {}
+
+// Linux XP2 RVA 0x281e470
+std::shared_ptr<Parameters> RangeAttack::MakeParameters() {
+    return std::make_shared<RangeAttack>();
+}
+
+// Linux XP2 RVA 0x281deb0
+bool RangeAttack::Read(const Inputs& in) {
+    Location(in.args, location);
+    return true;
+}
+
+// Linux XP2 RVA 0x281de30
+bool RangeAttack::Write(std::ostream& output) const {
+    WriteHeader(output, modifiers);
+    stream::Write(output, location);
+    return true;
+}
+
+// Linux XP2 RVA 0x281de70
+bool RangeAttack::Read(std::istream& input) {
+    ReadHeader(input, modifiers);
+    stream::Read(input, location);
+    return true;
+}
+
 // Linux XP2 RVA 0x2819920
 SetFocus::SetFocus() : focus{0, -1, false} {}
 

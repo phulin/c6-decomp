@@ -42,6 +42,16 @@ struct Parameters {
     [[nodiscard]] virtual CityCommand::Payload Decode(const Map*) const = 0;
 };
 
+struct RangeAttack final : Parameters {
+    PlotCoord location;
+    RangeAttack();
+    static std::shared_ptr<Parameters> MakeParameters();
+    bool Read(const Inputs&) override;
+    bool Write(std::ostream&) const override;
+    bool Read(std::istream&) override;
+    CityCommand::Payload Decode(const Map*) const override { return location; }
+};
+
 struct SetFocus final : Parameters {
     CityCommand::Focus focus;
     SetFocus();

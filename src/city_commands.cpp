@@ -2,6 +2,7 @@
 
 #include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/city_range_attack.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/purchase.hpp"
@@ -86,6 +87,13 @@ const CityCommandRegistry::Handler* CityCommandRegistry::GetHandlerFromHash(Hash
     return id == -1 ? nullptr : GetHandler(id);
 }
 
+// Linux XP2 RVA 0x281dda0
+void CityCommandRegistry::RegisterRangeAttack() {
+    Register({CityCommand::range_attack, RangeAttack::CanStart, RangeAttack::Start,
+        [](const auto&) { return RangeAttack::UpdatesEndTurnBlockingState(); },
+        city_command_requests::RangeAttack::MakeParameters});
+}
+
 // Linux XP2 RVA 0x2819480
 void CityCommandRegistry::RegisterSetFocus() {
     Register({CityCommand::set_focus, SetFocus::CanStart, SetFocus::Start,
@@ -147,7 +155,7 @@ void CityCommandRegistry::RegisterDestroy() {
 // Preserve the indices of unsupported handlers without accepting those commands.
 void CityCommandRegistry::RegisterXP2() {
     RegisterPurchase();
-    Register({0x8abcccc1}); // RangeAttack
+    RegisterRangeAttack();
     RegisterSetFocus();
     RegisterManageCitizen();
     RegisterDestroy();

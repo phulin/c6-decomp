@@ -8,6 +8,7 @@
 
 namespace c6 {
 namespace builder { struct Improvement; }
+namespace city_range_attack { struct Manager; }
 namespace city_transfer { struct World; }
 namespace found_city { struct Record; }
 namespace monopolies { struct Manager; }
@@ -33,7 +34,8 @@ struct PurchaseRequest {
 
 struct CityCommand {
     using Hash = std::uint32_t;
-    static constexpr Hash purchase = 0x58dbb288, set_focus = 0x8d20552a, manage_citizen = 0x2b759233,
+    static constexpr Hash purchase = 0x58dbb288, range_attack = 0x8abcccc1,
+        set_focus = 0x8d20552a, manage_citizen = 0x2b759233,
         destroy = 0x7b72d9ea, swap_tile_owner = 0xb894d3b7;
     struct Focus {
         Hash mode;
@@ -46,7 +48,7 @@ struct CityCommand {
     };
     std::int32_t type = -1;
     // A single integer is a Destroy directive.
-    using Payload = std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t>;
+    using Payload = std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t, PlotCoord>;
     Payload parameters{};
     std::int32_t flags = 0;
     Hash modifiers = 0;
@@ -55,6 +57,7 @@ struct CityCommand {
 struct CityCommandResults {
     std::vector<std::uint32_t> plots{};
     std::vector<std::int32_t> workers{}, capacities{}, forced{};
+    std::vector<std::uint32_t> attack_types{};
 };
 
 // The game owns the registered handlers. Multiple cities can use the same table.
@@ -85,6 +88,7 @@ struct CityCommandRegistry {
     bool MakeParameters(Id, city_command_requests::Request&) const;
     void RegisterXP2();
     void RegisterPurchase();
+    void RegisterRangeAttack();
     void RegisterDestroy();
     void RegisterSetFocus();
     void RegisterManageCitizen();
@@ -109,6 +113,7 @@ struct CityCommandContext {
     WorkerCityID center_district{-1, 0};
     std::optional<WorkerCityID> district{};
     std::function<void(WorkerCityID, WorkerCityID, std::uint32_t, std::int32_t)> report_command{};
+    const city_range_attack::Manager* range_attack = nullptr;
 
     [[nodiscard]] WorkerInputs Workers() const;
     void BaseStart(std::uint32_t hash) const;

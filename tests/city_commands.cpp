@@ -181,7 +181,7 @@ void registration() {
     constexpr Hash hashes[]{CityCommand::purchase, 0x8abcccc1, CityCommand::set_focus, CityCommand::manage_citizen,
         CityCommand::destroy, 0x28a1a8d9, CityCommand::swap_tile_owner, 0xd79111d4};
     for (Int i = 0; i < 8; ++i) check(stock.GetHash(i) == hashes[i], "stock register order");
-    check(!f.commands.CanStart(CityCommand{1}, true) && !f.commands.Start(CityCommand{1}),
+    check(!f.commands.CanStart(CityCommand{5}, true) && !f.commands.Start(CityCommand{5}),
         "unsupported handler is explicit");
 }
 
