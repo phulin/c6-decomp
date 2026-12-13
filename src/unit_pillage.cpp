@@ -500,9 +500,12 @@ void World::ExecutePostPillageEffects(StartingUnit* unit, PlotCoord coord) {
     auto* city = p ? Owner(*p) : nullptr;
     if (!city) return;
     const auto& player = lookup(players, unit->owner);
+    const auto* identity = build.game.identities ? build.game.identities->find(unit->owner) : nullptr;
     Id loyalty = 0;
-    if (city->key.owner == unit->owner) loyalty = player.local_loyalty;
-    else if (at_war(unit->owner, city->key.owner)) loyalty = player.foreign_loyalty;
+    if (city->key.owner == unit->owner)
+        loyalty = identity ? identity->GetPostPillageLocalLoyalty() : player.local_loyalty;
+    else if (at_war(unit->owner, city->key.owner))
+        loyalty = identity ? identity->GetPostPillageForeignLoyalty() : player.foreign_loyalty;
     if (loyalty != 0) {
         if (!build.game.identities) throw std::logic_error("Post-pillage loyalty requires an identity context");
         city->identity.ChangeLoyalty(*build.game.identities, whole(loyalty));

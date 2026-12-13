@@ -2,6 +2,7 @@
 #include "c6/combat_strength.hpp"
 #include "c6/eras.hpp"
 #include "c6/healing.hpp"
+#include "c6/identity_effects.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
 #include "c6/npc.hpp"
@@ -1594,9 +1595,16 @@ void victory_points() {
 void victory_loyalty() {
     Siege f;
     auto& w = f.combat_world;
+    f.game.players[0].id = 0;
     auto& city = f.create();
-    auto& bonuses = w.victory[0];
-    bonuses = {nullptr, 5, -3, 2};
+    check(&f.transfers.pressure.player(0).GetPlayer() == &f.game.players[0] &&
+          city.identity.trade_city == &city.trade, "transfer views bind player and city trade");
+    identity::AdjustPlayerPostCombatLoyalty local, foreign;
+    local.Initialize(5 * 256, true, 2 * 256);
+    foreign.Initialize(-3 * 256, false);
+    auto& bonuses = f.transfers.loyalty.at(0);
+    local.Apply(bonuses);
+    foreign.Apply(bonuses);
     check(bonuses.GetPostCombatLocalLoyalty() == 5 && bonuses.GetPostCombatForeignLoyalty() == -3 &&
           bonuses.GetAdditionalGoldenAgePostCombatLoyalty() == 2, "independent loyalty fields");
     score::Eras scores;
@@ -1623,7 +1631,7 @@ void victory_loyalty() {
     f.a.unit.health.damage = 100;
     f.d.unit.health.damage = 0;
     f.d.move.owner = 1;
-    w.victory[1] = bonuses;
+    local.Apply(f.transfers.loyalty.at(1));
     w.AwardPostCombatEffects(r);
     check(city.identity.loyalty_q8 == 53 * 256, "defender victory recovers local loyalty");
 }

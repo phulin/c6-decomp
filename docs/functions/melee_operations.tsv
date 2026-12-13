@@ -33,9 +33,6 @@ rva	implementation	test	status	limits
 0x28e09b0	c6::ranged_operations::Results::GetAttackerAdvances	tests/melee_operations.cpp generation	implemented	-
 0x28e1160	c6::melee_operations::ConquestFormation::IsUpgradeMilitaryFormationOnCityConquest	tests/melee_operations.cpp conquest_upgrades	implemented	Signed player modifier count.
 0x28e11c0	c6::ranged_operations::Actor::GetPostCombatHeal	tests/melee_operations.cpp aftermath	implemented	-
-0x28e11d0	c6::ranged_operations::VictoryBonuses::GetPostCombatLocalLoyalty	tests/melee_operations.cpp victory_loyalty	implemented	Player modifier.
-0x28e11e0	c6::ranged_operations::VictoryBonuses::GetPostCombatForeignLoyalty	tests/melee_operations.cpp victory_loyalty	implemented	Player modifier.
-0x28e11f0	c6::ranged_operations::VictoryBonuses::GetAdditionalGoldenAgePostCombatLoyalty	tests/melee_operations.cpp victory_loyalty	implemented	Player modifier.
 0x28e32b0	c6::ranged_operations::Results::GetVersusType	tests/ranged_operations.cpp versus_type	implemented	-
 0x291f920	c6::ranged_operations::District::HasMaxDamage	tests/melee_operations.cpp district_generation	implemented	Read live garrison damage.
 0x2bc95d0	c6::ranged_operations::PlotDefense::GetDefenseModifier	tests/melee_operations.cpp live_generation, archive	implemented	Supply terrain and feature defense modifiers in definition order.

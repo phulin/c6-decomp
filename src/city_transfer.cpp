@@ -58,6 +58,8 @@ void World::RefreshViews() {
             const auto it = std::ranges::find(pressure.inactive, id, &identity::Player::id);
             identity::Player p = existing ? *existing :
                 it != pressure.inactive.end() ? *it : identity::Player{id};
+            const auto& owner = game.players.at(id);
+            if (!existing && it == pressure.inactive.end() && owner.GetID() == id) p.Initialize(owner);
             p.capital = nullptr;
             p.major = game.processor.players.at(id).major;
             const auto level = game.config.slots.at(id).level;
@@ -86,6 +88,7 @@ void World::RefreshViews() {
         for (Int id : game.players.at(p.id).city_order) {
             auto& city = cities.players.at(p.id).cities.at(id);
             if (city.identity.capital) p.capital = &city.identity;
+            city.identity.trade_city = &city.trade;
             identities.push_back(&city.identity);
             alive.push_back(&city.faith);
             if (eras) eras->players.at(p.id).cities.try_emplace(id, city.identity, city.growth);

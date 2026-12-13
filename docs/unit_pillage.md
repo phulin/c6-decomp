@@ -54,6 +54,8 @@ foreign loyalty, and checks for wartime healing from converted unit property
 `0x2c0247e5`. Missing cities skip both effects. The handler reads advanced
 pillaging again, spends movement and awards plunder. Bind live stats and
 score, health effects, war queries and any required identity context.
+The raider's [player identity](identity.md) supplies both loyalty modifiers
+when present in the context. Otherwise the pillage player supplies them.
 
 Supply base plunder hashes and amounts by definition index. The additional
 rows form one ordered vector per player. The comparisons at `0x2b329ca`

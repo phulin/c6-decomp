@@ -1,5 +1,7 @@
 #include "c6/identity.hpp"
 #include "c6/civics.hpp"
+#include "c6/initialization.hpp"
+#include "c6/trade.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -29,6 +31,95 @@ struct Fixture {
               .loyalty_level = [](Int loyalty) { return loyalty / 256; }};
 };
 
+void TestPlayer() {
+    c6::initialization::Player owner;
+    owner.id = 17;
+    Player p{.met = {1, 3}, .excess_score = 9};
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(123);
+    p.Initialize(owner);
+    check(&p.GetPlayer() == &owner && p.id == 17 && p.archive_id == 0x002b0011 &&
+          p.GetIdentityPerTurnForDomesticTradeRouteOrigin() == 0, "bind owner, component ID and reset");
+
+    Rules rules;
+    rules.excess_score_multiplier = 0.5f;
+    check(p.GetCivWideLoyaltyPerCivilian(rules) == 256, "absent parent property reads zero");
+    auto& score = owner.EditDynamicProperties()[0xdee04aee];
+    score.Set(10);
+    check(p.GetCivWideLoyaltyPerCivilian(rules) == 1536, "bound score property");
+    score.Set(12);
+    check(p.GetCivWideLoyaltyPerCivilian(rules) == 1664, "updated property uses square root");
+
+    p.ChangeExtraCapitalPressureRadius(-12);
+    p.ChangeExtraCapitalPressureRadius(1);
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(128);
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(-17);
+    p.ChangeMartialLawModifier(-2);
+    p.ChangePostCombatLocalLoyalty(3);
+    p.ChangePostCombatForeignLoyalty(-4);
+    p.ChangeAdditionalGoldenAgePostCombatLoyalty(5);
+    p.ChangePostPillageLocalLoyalty(6);
+    p.ChangePostPillageForeignLoyalty(-7);
+    p.ChangeGetSkipFreeCityStep(-1);
+    p.ChangeAlwaysLoyalCoastalHomeContinentCount(-2);
+    p.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(11);
+    p.ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(-12);
+    p.ChangeForeignIdentityPerTurnFromNearbyWonders(-13);
+    p.ChangeDomesticIdentityPerTurnFromNearbyWonders(14);
+    check(p.extra_capital_radius == -11 && p.GetCapitalPressureRadius({}) == 0 &&
+          p.GetIdentityPerTurnForDomesticTradeRouteOrigin() == 111 && p.GetMartialLawModifier() == -2,
+          "raw signed player adjustments, radius clamped at read");
+    check(p.GetPostCombatLocalLoyalty() == 3 && p.GetPostCombatForeignLoyalty() == -4 &&
+          p.GetAdditionalGoldenAgePostCombatLoyalty() == 5 && p.GetPostPillageLocalLoyalty() == 6 &&
+          p.GetPostPillageForeignLoyalty() == -7, "combat and pillage have independent fields");
+    check(!p.GetSkipFreeCityStep() && !p.IsAlwaysLoyalCoastalHomeContinent(), "negative counts disabled");
+    p.ChangeGetSkipFreeCityStep(2);
+    p.ChangeAlwaysLoyalCoastalHomeContinentCount(3);
+    check(p.GetSkipFreeCityStep() && p.IsAlwaysLoyalCoastalHomeContinent(), "positive counts enabled");
+    check(p.GetForeignIdentityPerTurnFromNearbyGreatWorks() == 11 &&
+          p.GetDomesticIdentityPerTurnFromNearbyGreatWorks() == -12 &&
+          p.GetForeignIdentityPerTurnFromNearbyWonders() == -13 &&
+          p.GetDomesticIdentityPerTurnFromNearbyWonders() == 14, "separate signed Q8 collection rates");
+    p.Reset();
+    check(!p.extra_capital_radius && !p.domestic_route_q8 && !p.martial_law_modifier &&
+          !p.combat_foreign && !p.combat_local && !p.combat_golden && !p.pillage_foreign &&
+          !p.pillage_local && !p.skip_free_city && !p.foreign_work_q8 && !p.domestic_work_q8 &&
+          !p.foreign_wonder_q8 && !p.domestic_wonder_q8 && !p.loyal_coast &&
+          p.excess_score == 9 && p.met.size() == 2 && p.archive_id == 0x002b0011,
+          "only the fourteen player identity variables reset");
+    p.ChangeMartialLawModifier(INT32_MAX);
+    p.ChangeMartialLawModifier(1);
+    p.Uninitialize();
+    check(p.archive_id == UINT32_MAX && &p.GetPlayer() == &owner && p.GetMartialLawModifier() == INT32_MIN,
+          "wrapped modifier and parent survive uninitialization");
+}
+
+void TestLiveRoutes() {
+    Fixture f;
+    c6::trade::Manager routes{f.map};
+    c6::trade::CityTrade city{{0, 23}};
+    f.w.routes = &routes;
+    f.a.trade_city = &city;
+    f.a.outgoing_destinations = {0, 0, 0};
+    f.players[0].ChangeIdentityPerTurnForTradeRouteOrigin(-75);
+    c6::trade::Route home{.origin = city.key, .destination = {0, 42}};
+    c6::trade::Route away{.origin = city.key, .destination = {1, 42}};
+    c6::trade::Route incoming{.origin = home.destination, .destination = city.key};
+    Int total = 4;
+    f.a.VisitOutgoingRoute(home, -75, total);
+    f.a.VisitOutgoingRoute(away, -75, total);
+    check(total == -71, "visitor compares destination owner and adds to existing total");
+    for (const auto& route : {home, away, incoming}) {
+        routes.graph.AddPath(route.origin, route.destination, {1, 2});
+        routes.graph.AddRoute(route.origin, route.destination, route);
+    }
+    check(f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == -75, "only active domestic outgoing routes");
+    f.a.DoTurnActivate(f.w);
+    check(f.a.GetLastLoyaltyChnage() == 1280 - 75, "live routes feed activation");
+    c6::trade::Route removed;
+    check(routes.graph.RemoveRouteByCityPair(home.origin, home.destination, removed) &&
+          f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == 0, "removed route stops contributing");
+}
+
 void TestPopulation() {
     Fixture f;
     auto& w = f.w;
@@ -55,7 +146,11 @@ void TestPopulation() {
     b.capital = false;
     b.project_per_citizen.reset();
     b.great_works = 1;
-    b.citizens_per_work = 2;
+    b.ChangeLoyaltyFromGreatWorksCitizen(-1);
+    check(b.GetLoyaltyFromGreatWorksCitizen() == -1 &&
+          b.GetIdentityPressureFromPopulation(w, b.location) == 1024, "negative work bonus ignored");
+    b.ChangeLoyaltyFromGreatWorksCitizen(3);
+    check(b.GetLoyaltyFromGreatWorksCitizen() == 2, "additive citizens per work");
     b.location.x = 23;
     c6::civics::GameCulture rules;
     c6::civics::PlayerCulture culture{rules};
@@ -448,6 +543,8 @@ void TestActivation() {
 
 int main() {
     try {
+        TestPlayer();
+        TestLiveRoutes();
         TestPopulation();
         TestPressure();
         TestLocal();

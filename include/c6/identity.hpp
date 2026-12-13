@@ -12,6 +12,9 @@
 
 namespace c6::civics { struct PlayerCulture; }
 
+namespace c6::initialization { struct Player; }
+namespace c6::trade { struct Manager; struct CityTrade; struct Route; }
+
 namespace c6::identity {
 
 using Int = std::int32_t;
@@ -45,7 +48,7 @@ struct Governor {
 struct Player {
     Int id = -1;
     bool major = true, minor = false, free_cities = false;
-    bool skip_free_city = false, loyal_coast = false;
+    Int skip_free_city = 0, loyal_coast = 0;
     Int home_continent = -1, cultural_ally = -1;
     std::vector<Int> met{}, teammates{};
     const civics::PlayerCulture* culture = nullptr;
@@ -59,6 +62,42 @@ struct Player {
     std::optional<float> free_city_factor{};  // Difficulty property 0xdaee0b65.
     Int extra_starting_population_off_continent = 0;
 
+    Int combat_foreign = 0, combat_local = 0, combat_golden = 0;
+    Int pillage_foreign = 0, pillage_local = 0;
+    const initialization::Player* parent = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+
+    void Initialize(const initialization::Player&);
+    void Reset();
+    void Uninitialize();
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    void ChangeExtraCapitalPressureRadius(Int delta);
+    [[nodiscard]] Int GetIdentityPerTurnForDomesticTradeRouteOrigin() const;
+    void ChangeIdentityPerTurnForTradeRouteOrigin(Int delta_q8);
+    [[nodiscard]] Int GetMartialLawModifier() const;
+    void ChangeMartialLawModifier(Int delta);
+    [[nodiscard]] Int GetPostCombatLocalLoyalty() const;
+    void ChangePostCombatLocalLoyalty(Int delta);
+    [[nodiscard]] Int GetPostCombatForeignLoyalty() const;
+    void ChangePostCombatForeignLoyalty(Int delta);
+    [[nodiscard]] Int GetAdditionalGoldenAgePostCombatLoyalty() const;
+    void ChangeAdditionalGoldenAgePostCombatLoyalty(Int delta);
+    [[nodiscard]] Int GetPostPillageLocalLoyalty() const;
+    void ChangePostPillageLocalLoyalty(Int delta);
+    [[nodiscard]] Int GetPostPillageForeignLoyalty() const;
+    void ChangePostPillageForeignLoyalty(Int delta);
+    [[nodiscard]] bool GetSkipFreeCityStep() const;
+    void ChangeGetSkipFreeCityStep(Int delta);
+    [[nodiscard]] Int GetDomesticIdentityPerTurnFromNearbyGreatWorks() const;
+    void ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(Int delta_q8);
+    [[nodiscard]] Int GetForeignIdentityPerTurnFromNearbyGreatWorks() const;
+    void ChangeForeignIdentityPerTurnFromNearbyGreatWorks(Int delta_q8);
+    [[nodiscard]] Int GetDomesticIdentityPerTurnFromNearbyWonders() const;
+    void ChangeDomesticIdentityPerTurnFromNearbyWonders(Int delta_q8);
+    [[nodiscard]] Int GetForeignIdentityPerTurnFromNearbyWonders() const;
+    void ChangeForeignIdentityPerTurnFromNearbyWonders(Int delta_q8);
+    [[nodiscard]] bool IsAlwaysLoyalCoastalHomeContinent() const;
+    void ChangeAlwaysLoyalCoastalHomeContinentCount(Int delta);
     [[nodiscard]] Int GetCapitalPressureRadius(const Rules&) const;
     [[nodiscard]] Int GetCivWideLoyaltyPerCivilian(const Rules&, bool has_parent = true) const;
 };
@@ -83,6 +122,7 @@ struct Context {
     // An allocated owner may receive a city before its revival signal.
     // Keep these identities out of living-player iteration and find().
     std::span<const Player> inactive{};
+    const trade::Manager* routes = nullptr;
     [[nodiscard]] const Player* find(Int id) const;
     [[nodiscard]] const Player& player(Int id) const;
     [[nodiscard]] const CulturalIdentity* at(PlotCoord location) const;
@@ -146,6 +186,11 @@ struct CulturalIdentity {
     Int always_loyal = 0, per_turn_q8 = 0, cached_level = -1, extra_citizen_q8 = 0;
     Trend trend = Trend::steady;
     Int turns = -1;
+    const trade::CityTrade* trade_city = nullptr;
+
+    void VisitOutgoingRoute(const trade::Route&, Int rate_q8, Int& total_q8) const;
+    [[nodiscard]] Int GetLoyaltyFromGreatWorksCitizen() const;
+    void ChangeLoyaltyFromGreatWorksCitizen(Int delta);
 
     [[nodiscard]] Int GetLoyalty() const;
     [[nodiscard]] Int GetLastLoyaltyChnage() const;

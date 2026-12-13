@@ -56,7 +56,8 @@ defender must die. Bind the shared `World::people` and each player's
   The flat bonus block does not control this step.
 * Healing through ChangeDamage precedes the loyalty check on the winner's
   current plot. Bind `territory` to the live transfer manager, or use the
-  one bound to `conquest`. Apply the local bonus in the winner's city and
+  one bound to `conquest`. The winner's [player identity](identity.md)
+  holds the combat bonuses. Apply the local bonus in the winner's city and
   the foreign bonus in the defeated player's city. The golden age check
   at `0x28cb1e9` or `0x28cb2f5` uses the defeated player. It can augment
   a nonzero bonus, including a negative one.

@@ -39,6 +39,53 @@ and native addresses are in [identity.tsv](functions/identity.tsv).
   Both paths recalculate the trend again and can notify the owner when
   a decline starts or loyalty crosses the quarter threshold.
 
+## Player state and effects
+
+The [player identity view](../include/c6/identity.hpp) borrows its parent.
+Initialize assigns the parent and archive ID (component type `0x2b`, instance
+zero) before resetting the fourteen integer and Q8 variables. Reset leaves
+the supplied world inputs, parent and archive ID intact. Uninitialize sets
+the archive ID to `0xffffffff` and preserves the variables and parent.
+The transfer manager initializes new roster entries for players with a
+matching ID and keeps existing effects through roster changes. Synthetic
+entries may have no parent. Only call GetPlayer on a bound entry.
+The citizen rate reads property `0xdee04aee` from the parent on each
+query, with zero for a missing property. Unbound views use `excess_score`.
+
+The [effects](../include/c6/identity_effects.hpp) accept resolved arguments.
+Numeric inputs use signed Q8 and default to zero. The Linux AsInt at
+`0x1fccdb0` shifts right eight bits, so a raw value of -1 becomes -1 whole
+unit. The tests cover this distinction for negative modifiers.
+
+* Capital radius, martial law, combat and pillage take whole amounts.
+  AffectLocal defaults to true. The additional golden age combat amount
+  changes regardless of the local or foreign choice. Combat uses the
+  winning player's identity from the transfer manager. Pillage uses the
+  raider's identity when the context includes that player.
+* Coastal loyalty on the home continent and skipping the Free City step
+  require positive signed counts. Applying Skip=false, including its default, subtracts one.
+  The city AlwaysLoyal flag defaults to false and contributes zero in that
+  case. Its change function still updates the trend.
+* Domestic trade, per-citizen pressure, nearby Great Works and wonders
+  retain the entire Q8 amount. DomesticCities and ForeignCities default
+  to false and may both be selected. Both nearby effects return false
+  after applying or removing their changes. The separate whole citizen
+  bonus per Great Work only affects population pressure if positive.
+* City per-turn, age and pressure effects convert whole amounts back to
+  Q8 when applied. The one-time loyalty grant uses the full Q8 amount,
+  changes loyalty and returns false. Its removal does nothing.
+
+Bind `Context::routes` to the live trade manager. The transfer manager
+binds each owned city's `trade_city` during RefreshViews. With both inputs
+the city visits active outgoing routes and compares destination owners.
+Otherwise it reads the supplied `outgoing_destinations` list.
+
+The [effect records](functions/identity_effects.tsv) and
+[player records](functions/identity.tsv) identify the XP2 disassembly
+and direct tests. These paths consume no gameplay random values.
+Tests use synthetic inputs. Effect dispatch, argument lookup, archive
+tracking, persistence and player lifecycle scheduling remain external.
+
 ## Inputs and evidence
 
 Supply living players and cities in manager order, including the receiving
@@ -54,11 +101,11 @@ City population. No player culture means no dominance bonus.
 
 Food yield and amenities callbacks enable the growth queries for starvation
 and happiness. Omitting them assumes no starvation and content citizens.
-The caller supplies resolved district, governor, trade destination,
-religion, project, building, diplomatic and policy inputs. The `loyalty_level` callback defaults to the stock
-`CityGrowth::GetLoyaltyLevel` query for the updated Q8 loyalty. The event, notification and signal hooks represent
-subscribers. Actual transfer, initialization and persistence are outside
-this component. Tests cover normal game ranges, with valid coordinates
+The caller supplies resolved district, governor, religion, project,
+building, diplomatic and policy inputs. The `loyalty_level` callback
+defaults to the stock `CityGrowth::GetLoyaltyLevel` query for the updated
+Q8 loyalty. The event, notification and signal hooks represent subscribers.
+Actual transfer and city initialization are outside this component. Tests cover normal game ranges, with valid coordinates
 for occupied cities and nonnegative radii.
 
 The source of control flow is the pinned Linux XP2 shared object identified

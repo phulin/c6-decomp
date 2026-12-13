@@ -1,6 +1,7 @@
 #include "c6/unit_pillage.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/harvest.hpp"
+#include "c6/identity_effects.hpp"
 #include "c6/rest_repair.hpp"
 
 #include "c6/score.hpp"
@@ -684,6 +685,11 @@ void post_effects() {
     w.ExecutePostPillageEffects(&unit, raid);
     check(f.city().identity.loyalty_q8 == 96 * 256 && unit.health.damage == 0 &&
           f.heals == std::vector<std::pair<Id, Id>>{{20, 15}}, "post-pillage loyalty and clamped heal signal");
+    identity::Player raider{0};
+    identity::AdjustPlayerPostPillageLoyalty effect_loyalty;
+    effect_loyalty.Initialize(-5 * 256, false);
+    effect_loyalty.Apply(raider);
+    identity.alive = {&raider, 1};
     auto m = f.manager();
     unit.health.damage = 85;
     w.on_pillage = [&](StartingUnit& actor_unit, Id improvement, Id building, Id district, Id index) {
@@ -699,7 +705,7 @@ void post_effects() {
     ops::StartData data;
     f.pillage.Start(m, {}, data);
     check(data.remove && data.action && m.unit.remaining_q8 == 256 && unit.health.damage == 15 &&
-          f.city().identity.loyalty_q8 == 92 * 256 && f.heals.size() == 2,
+          f.city().identity.loyalty_q8 == 91 * 256 && f.heals.size() == 2,
           "live modifier, post effects, then unscaled farm healing");
 }
 

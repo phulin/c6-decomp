@@ -1,6 +1,8 @@
 #include "c6/identity.hpp"
 
 #include "c6/civics.hpp"
+#include "c6/initialization.hpp"
+#include "c6/trade.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -10,6 +12,10 @@ namespace c6::identity {
 namespace {
 
 Int q8(Int whole) { return static_cast<Int>(static_cast<std::uint32_t>(whole) << 8); }
+
+Int add(Int a, Int b) {
+    return static_cast<Int>(static_cast<std::uint32_t>(a) + static_cast<std::uint32_t>(b));
+}
 
 Int fixed(float value) {
     const float whole = std::floor(value);
@@ -73,7 +79,7 @@ Int CulturalIdentity::GetExtraIdentityPerTurnPerCitizen() const {
 
 // Linux XP2 RVA 0x2876320
 void CulturalIdentity::ChangeExtraIdentityPerTurnPerCitizen(Int delta_q8) {
-    extra_citizen_q8 += delta_q8;
+    extra_citizen_q8 = add(extra_citizen_q8, delta_q8);
 }
 
 // Linux XP2 RVA 0x2713270
@@ -83,7 +89,7 @@ Int CulturalIdentity::GetIdentityPerTurnFromModifiers() const {
 
 // Linux XP2 RVA 0x28763c0
 void CulturalIdentity::ChangeIdentityPerTurnFromModifiers(const Context& w, Int delta_q8) {
-    per_turn_q8 += delta_q8;
+    per_turn_q8 = add(per_turn_q8, delta_q8);
     if (w.event) w.event(*this, 0x312df0f6, static_cast<Int>(trend));
 }
 
@@ -94,7 +100,7 @@ Int CulturalIdentity::GetIdentityPressureFromAges(Int target) const {
 
 // Linux XP2 RVA 0x28775e0
 void CulturalIdentity::ChangeIdentityPressureFromAges(Int delta_q8) {
-    age_q8 += delta_q8;
+    age_q8 = add(age_q8, delta_q8);
 }
 
 // Linux XP2 RVA 0x2877620
@@ -104,12 +110,194 @@ Int CulturalIdentity::GetIdentityPressureFromModifiers(Int target) const {
 
 // Linux XP2 RVA 0x2877650
 void CulturalIdentity::ChangeIdentityPressureFromModifiers(Int delta_q8) {
-    pressure_modifier_q8 += delta_q8;
+    pressure_modifier_q8 = add(pressure_modifier_q8, delta_q8);
+}
+
+// Linux XP2 RVA 0x2a6c640
+const initialization::Player& Player::GetPlayer() const {
+    if (!parent) throw std::logic_error("Missing cultural identity parent");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x2a6be70
+void Player::Initialize(const initialization::Player& owner) {
+    parent = &owner;
+    id = GetPlayer().GetID();
+    archive_id = NotificationTarget{static_cast<std::int16_t>(id), 0x2b, 0}.GetBits();
+    Reset();
+}
+
+// Linux XP2 RVA 0x2a6bee0
+void Player::Reset() {
+    extra_capital_radius = 0;
+    domestic_route_q8 = 0;
+    martial_law_modifier = 0;
+    combat_foreign = 0;
+    combat_local = 0;
+    combat_golden = 0;
+    pillage_foreign = 0;
+    pillage_local = 0;
+    skip_free_city = 0;
+    foreign_work_q8 = 0;
+    domestic_work_q8 = 0;
+    foreign_wonder_q8 = 0;
+    domestic_wonder_q8 = 0;
+    loyal_coast = 0;
+}
+
+// Linux XP2 RVA 0x2a6c050
+void Player::Uninitialize() {
+    archive_id = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2a6c1d0
+void Player::ChangeExtraCapitalPressureRadius(Int delta) {
+    extra_capital_radius = add(extra_capital_radius, delta);
+}
+
+// Linux XP2 RVA 0x2a6c1f0
+Int Player::GetIdentityPerTurnForDomesticTradeRouteOrigin() const {
+    return domestic_route_q8;
+}
+
+// Linux XP2 RVA 0x2a6c210
+void Player::ChangeIdentityPerTurnForTradeRouteOrigin(Int delta_q8) {
+    domestic_route_q8 = add(domestic_route_q8, delta_q8);
+}
+
+// Linux XP2 RVA 0x2879010
+Int Player::GetMartialLawModifier() const {
+    return martial_law_modifier;
+}
+
+// Linux XP2 RVA 0x2428cb0
+void Player::ChangeMartialLawModifier(Int delta) {
+    martial_law_modifier = add(martial_law_modifier, delta);
+}
+
+// Linux XP2 RVA 0x28e11d0
+Int Player::GetPostCombatLocalLoyalty() const {
+    return combat_local;
+}
+
+// Linux XP2 RVA 0x2428ce0
+void Player::ChangePostCombatLocalLoyalty(Int delta) {
+    combat_local = add(combat_local, delta);
+}
+
+// Linux XP2 RVA 0x28e11e0
+Int Player::GetPostCombatForeignLoyalty() const {
+    return combat_foreign;
+}
+
+// Linux XP2 RVA 0x2428d00
+void Player::ChangePostCombatForeignLoyalty(Int delta) {
+    combat_foreign = add(combat_foreign, delta);
+}
+
+// Linux XP2 RVA 0x28e11f0
+Int Player::GetAdditionalGoldenAgePostCombatLoyalty() const {
+    return combat_golden;
+}
+
+// Linux XP2 RVA 0x2428d20
+void Player::ChangeAdditionalGoldenAgePostCombatLoyalty(Int delta) {
+    combat_golden = add(combat_golden, delta);
+}
+
+// Linux XP2 RVA 0x28e0b80
+Int Player::GetPostPillageLocalLoyalty() const {
+    return pillage_local;
+}
+
+// Linux XP2 RVA 0x2428d50
+void Player::ChangePostPillageLocalLoyalty(Int delta) {
+    pillage_local = add(pillage_local, delta);
+}
+
+// Linux XP2 RVA 0x28e0b90
+Int Player::GetPostPillageForeignLoyalty() const {
+    return pillage_foreign;
+}
+
+// Linux XP2 RVA 0x2428d70
+void Player::ChangePostPillageForeignLoyalty(Int delta) {
+    pillage_foreign = add(pillage_foreign, delta);
+}
+
+// Linux XP2 RVA 0x2879300
+bool Player::GetSkipFreeCityStep() const {
+    return skip_free_city > 0;
+}
+
+// Linux XP2 RVA 0x242c8b0
+void Player::ChangeGetSkipFreeCityStep(Int delta) {
+    skip_free_city = add(skip_free_city, delta);
+}
+
+// Linux XP2 RVA 0x2879930
+Int Player::GetDomesticIdentityPerTurnFromNearbyGreatWorks() const {
+    return domestic_work_q8;
+}
+
+// Linux XP2 RVA 0x242bde0
+void Player::ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(Int delta_q8) {
+    domestic_work_q8 = add(domestic_work_q8, delta_q8);
+}
+
+// Linux XP2 RVA 0x2879950
+Int Player::GetForeignIdentityPerTurnFromNearbyGreatWorks() const {
+    return foreign_work_q8;
+}
+
+// Linux XP2 RVA 0x242be20
+void Player::ChangeForeignIdentityPerTurnFromNearbyGreatWorks(Int delta_q8) {
+    foreign_work_q8 = add(foreign_work_q8, delta_q8);
+}
+
+// Linux XP2 RVA 0x2879e20
+Int Player::GetDomesticIdentityPerTurnFromNearbyWonders() const {
+    return domestic_wonder_q8;
+}
+
+// Linux XP2 RVA 0x242be70
+void Player::ChangeDomesticIdentityPerTurnFromNearbyWonders(Int delta_q8) {
+    domestic_wonder_q8 = add(domestic_wonder_q8, delta_q8);
+}
+
+// Linux XP2 RVA 0x2879e40
+Int Player::GetForeignIdentityPerTurnFromNearbyWonders() const {
+    return foreign_wonder_q8;
+}
+
+// Linux XP2 RVA 0x242beb0
+void Player::ChangeForeignIdentityPerTurnFromNearbyWonders(Int delta_q8) {
+    foreign_wonder_q8 = add(foreign_wonder_q8, delta_q8);
+}
+
+// Linux XP2 RVA 0x28793b0
+bool Player::IsAlwaysLoyalCoastalHomeContinent() const {
+    return loyal_coast > 0;
+}
+
+// Linux XP2 RVA 0x242c040
+void Player::ChangeAlwaysLoyalCoastalHomeContinentCount(Int delta) {
+    loyal_coast = add(loyal_coast, delta);
+}
+
+// Linux XP2 RVA 0x2879190
+Int CulturalIdentity::GetLoyaltyFromGreatWorksCitizen() const {
+    return citizens_per_work;
+}
+
+// Linux XP2 RVA 0x242bf30
+void CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen(Int delta) {
+    citizens_per_work = add(citizens_per_work, delta);
 }
 
 // Linux XP2 RVA 0x2a6c1b0
 Int Player::GetCapitalPressureRadius(const Rules& r) const {
-    return std::max(0, r.capital_radius + extra_capital_radius);
+    return std::max(0, add(r.capital_radius, extra_capital_radius));
 }
 
 // Linux XP2 RVA 0x2a6c250
@@ -117,8 +305,14 @@ Int Player::GetCivWideLoyaltyPerCivilian(const Rules& r, bool has_parent) const 
     Int result = q8(r.pressure_base);
     if (!has_parent) return result;
     if (capital) result += capital->GetExtraIdentityPerTurnPerCitizen();
-    float score = static_cast<float>(excess_score);
-    if (excess_score > 10) score = std::sqrt(score - 9.75f) + 9.5f;
+    Int excess = excess_score;
+    if (parent) {
+        const auto& properties = GetPlayer().GetDynamicProperties();
+        const auto it = properties.find(0xdee04aee);
+        excess = it == properties.end() ? 0 : it->second.AsInt();
+    }
+    float score = static_cast<float>(excess);
+    if (excess > 10) score = std::sqrt(score - 9.75f) + 9.5f;
     return result + fixed(score * r.excess_score_multiplier);
 }
 
@@ -146,7 +340,8 @@ Int CulturalIdentity::GetIdentityPressureFromOwnership(const Rules& r, Int targe
 // Linux XP2 RVA 0x28772b0
 Int CulturalIdentity::GetIdentityPressureFromPopulation(const Context& w, PlotCoord target) const {
     if (!target.IsValid() || !w.map || city.GetPopulation() <= 0) return 0;
-    const Int count = city.GetPopulation() + great_works * std::max(0, citizens_per_work);
+    const Int bonus = std::max(0, GetLoyaltyFromGreatWorksCitizen());
+    const Int count = add(city.GetPopulation(), static_cast<Int>(std::int64_t{great_works} * bonus));
     Int amount = multiply(GetIdentityPerTurnPerCitizen(w), q8(count));
     if (w.map->GetPlot(target)) {
         const auto* c = w.at(target);
@@ -260,7 +455,7 @@ Int CulturalIdentity::GetIdentityPerTurnFromMartialLaw(const Context& w) const {
     if (occupied) {
         for (const auto& d : districts)
             if (d.defensible && d.garrisoned)
-                return q8(w.rules.martial_law + w.player(owner).martial_law_modifier);
+                return add(q8(w.rules.martial_law), q8(w.player(owner).GetMartialLawModifier()));
     }
     return 0;
 }
@@ -281,13 +476,23 @@ Int CulturalIdentity::GetIdentityPerTurnFromStarvation(const Context& w) const {
     return turns_left == -1 ? 0 : q8(w.rules.starvation);
 }
 
+// Linux XP2 RVA 0x2878760
+void CulturalIdentity::VisitOutgoingRoute(const trade::Route& route, Int rate_q8, Int& total_q8) const {
+    if (route.GetDestinationCity().owner == owner) total_q8 = add(total_q8, rate_q8);
+}
+
 // Linux XP2 RVA 0x2875b90
 Int CulturalIdentity::GetIdentityPerTurnFromTradeRoutes(const Context& w) const {
-    const Int per_route = w.player(owner).domestic_route_q8;
+    const Int per_route = w.player(owner).GetIdentityPerTurnForDomesticTradeRouteOrigin();
+    if (!per_route) return 0;
     Int result = 0;
-    if (per_route != 0) {
+    if (w.routes && trade_city) {
+        trade_city->IterateOutgoingRoutes(w.routes, [&](const trade::Route& route) {
+            VisitOutgoingRoute(route, per_route, result);
+        });
+    } else {
         for (Int destination : outgoing_destinations)
-            if (destination == owner) result += per_route;
+            if (destination == owner) result = add(result, per_route);
     }
     return result;
 }
@@ -434,8 +639,10 @@ Int collection_pressure(const Context& w, const CulturalIdentity& target, const 
 Int CulturalIdentity::GreatWorkPressure(const Context& w, const Player& p, Nearby* details) const {
     if (query(w, *this).CanIgnoreIdentityPressureFromPlayer(p.id) || p.id == liberator) return 0;
     if (p.id != owner && !contains(p.met, owner)) return 0;
-    if (!p.domestic_work_q8 && !p.foreign_work_q8) return 0;
-    const Int rate = p.id == owner ? p.domestic_work_q8 : p.foreign_work_q8;
+    const Int domestic = p.GetDomesticIdentityPerTurnFromNearbyGreatWorks();
+    const Int foreign = p.GetForeignIdentityPerTurnFromNearbyGreatWorks();
+    if (!domestic && !foreign) return 0;
+    const Int rate = p.id == owner ? domestic : foreign;
     return collection_pressure(w, *this, p, &CulturalIdentity::great_works,
                                w.rules.great_work_radius, rate, details);
 }
@@ -452,7 +659,8 @@ Int CulturalIdentity::GetIdentityPerTurnFromNearbyWonders(
 Int CulturalIdentity::WonderPressure(const Context& w, const Player& p, Nearby* details) const {
     if (query(w, *this).CanIgnoreIdentityPressureFromPlayer(p.id) || p.id == liberator) return 0;
     if (!p.major || (p.id != owner && !contains(p.met, owner))) return 0;
-    const Int rate = p.id == owner ? p.domestic_wonder_q8 : p.foreign_wonder_q8;
+    const Int rate = p.id == owner ? p.GetDomesticIdentityPerTurnFromNearbyWonders()
+                                   : p.GetForeignIdentityPerTurnFromNearbyWonders();
     if (!rate) return 0;
     return collection_pressure(w, *this, p, &CulturalIdentity::wonders,
                                w.rules.wonder_radius, rate, details);
@@ -462,7 +670,7 @@ Int CulturalIdentity::WonderPressure(const Context& w, const Player& p, Nearby* 
 bool CulturalIdentity::IsAlwaysFullyLoyalAtLocation(const Context& w) const {
     if (owner == -1 || owner != original_owner) return false;
     const auto& p = w.player(owner);
-    if (!p.loyal_coast || !w.map || !w.map->GetPlot(location) || !coastal) return false;
+    if (!p.IsAlwaysLoyalCoastalHomeContinent() || !w.map || !w.map->GetPlot(location) || !coastal) return false;
     return (w.continent ? w.continent(location) : continent) == p.home_continent;
 }
 
@@ -596,7 +804,7 @@ Int CulturalIdentity::GetPotentialTransferPlayer(const Context& w) const {
             best = entry.amount_q8;
         }
     }
-    if (winner != -1 && w.player(winner).skip_free_city) return winner;
+    if (winner != -1 && w.player(winner).GetSkipFreeCityStep()) return winner;
     for (const auto& p : w.alive)
         if (p.free_cities) return p.id;
     return -1;
@@ -623,7 +831,7 @@ void CulturalIdentity::RecalculateConversionTrends(const Context& w) {
 // Linux XP2 RVA 0x28747e0
 void CulturalIdentity::ChangeLoyalty(const Context& w, Int delta_q8) {
     if (!delta_q8) return;
-    loyalty_q8 += delta_q8;
+    loyalty_q8 = add(loyalty_q8, delta_q8);
     last_change_q8 = delta_q8;
     loyalty_q8 = std::min(loyalty_q8, q8(w.rules.maximum));
     if (loyalty_q8 <= 0) {

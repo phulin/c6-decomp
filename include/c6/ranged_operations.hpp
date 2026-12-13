@@ -96,10 +96,6 @@ struct PlotDefense {
 
 struct VictoryBonuses {
     great_people::GreatPeoplePoints* points = nullptr;
-    Id local = 0, foreign = 0, golden = 0;
-    [[nodiscard]] Id GetPostCombatLocalLoyalty() const;
-    [[nodiscard]] Id GetPostCombatForeignLoyalty() const;
-    [[nodiscard]] Id GetAdditionalGoldenAgePostCombatLoyalty() const;
 };
 
 struct PlayerWalls {

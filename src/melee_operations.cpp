@@ -703,21 +703,6 @@ Id Actor::GetBonusPointsPerKillStrength(Id type) const {
     return Hash(type) < points_per_strength.size() ? points_per_strength[type] : 0;
 }
 
-// Linux XP2 RVA 0x28e11d0
-Id VictoryBonuses::GetPostCombatLocalLoyalty() const {
-    return local;
-}
-
-// Linux XP2 RVA 0x28e11e0
-Id VictoryBonuses::GetPostCombatForeignLoyalty() const {
-    return foreign;
-}
-
-// Linux XP2 RVA 0x28e11f0
-Id VictoryBonuses::GetAdditionalGoldenAgePostCombatLoyalty() const {
-    return golden;
-}
-
 // Linux XP2 RVA 0x2c28450
 Id Actor::GetEra(const initialization::StartingGrants& units) const {
     const auto type = xp.state.unit.type;
@@ -791,13 +776,14 @@ void World::AwardPostCombatEffects(const Results& r) const {
 
         auto* cities = territory ? territory : (conquest ? &conquest->transfers : nullptr);
         const auto* plot = units.game.map->GetPlot(winner->orders.operations.location);
-        if (cities && plot && bonus) {
+        const auto* loyalty = cities ? cities->pressure.find(owner) : nullptr;
+        if (loyalty && plot) {
             const auto key = cities->cities.plots.at(plot->index).purchased;
             if (auto* city = key ? cities->Find(*key) : nullptr) {
-                Id amount = city->key.owner == owner ? bonus->GetPostCombatLocalLoyalty() :
-                    city->key.owner == defeated ? bonus->GetPostCombatForeignLoyalty() : 0;
+                Id amount = city->key.owner == owner ? loyalty->GetPostCombatLocalLoyalty() :
+                    city->key.owner == defeated ? loyalty->GetPostCombatForeignLoyalty() : 0;
                 if (amount && cities->eras && eras::PlayerEras{*cities->eras, defeated}.HasGoldenAge())
-                    amount = Id(Hash(amount) + Hash(bonus->GetAdditionalGoldenAgePostCombatLoyalty()));
+                    amount = Id(Hash(amount) + Hash(loyalty->GetAdditionalGoldenAgePostCombatLoyalty()));
                 if (amount) city->identity.ChangeLoyalty(cities->pressure, whole(amount));
             }
         }

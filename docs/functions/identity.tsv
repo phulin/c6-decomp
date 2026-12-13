@@ -1,6 +1,19 @@
 rva	implementation	test	status	limits
 0x1fe5bf0	c6::identity::CulturalIdentity::GetLastLoyaltyChnage	tests/identity.cpp TestTrends	implemented	Native spelling. Requested delta before clamping
 0x2002a90	c6::identity::CulturalIdentity::GetLoyalty	tests/identity.cpp TestTransfer	implemented	Signed Q8
+0x2428cb0	c6::identity::Player::ChangeMartialLawModifier	tests/identity.cpp TestPlayer	implemented	-
+0x2428ce0	c6::identity::Player::ChangePostCombatLocalLoyalty	tests/identity.cpp TestPlayer	implemented	-
+0x2428d00	c6::identity::Player::ChangePostCombatForeignLoyalty	tests/identity.cpp TestPlayer	implemented	-
+0x2428d20	c6::identity::Player::ChangeAdditionalGoldenAgePostCombatLoyalty	tests/identity.cpp TestPlayer	implemented	-
+0x2428d50	c6::identity::Player::ChangePostPillageLocalLoyalty	tests/identity.cpp TestPlayer	implemented	-
+0x2428d70	c6::identity::Player::ChangePostPillageForeignLoyalty	tests/identity.cpp TestPlayer	implemented	-
+0x242bde0	c6::identity::Player::ChangeDomesticIdentityPerTurnFromNearbyGreatWorks	tests/identity.cpp TestPlayer	implemented	-
+0x242be20	c6::identity::Player::ChangeForeignIdentityPerTurnFromNearbyGreatWorks	tests/identity.cpp TestPlayer	implemented	-
+0x242be70	c6::identity::Player::ChangeDomesticIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
+0x242beb0	c6::identity::Player::ChangeForeignIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
+0x242bf30	c6::identity::CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation	implemented	City culture field stored in the city identity view
+0x242c040	c6::identity::Player::ChangeAlwaysLoyalCoastalHomeContinentCount	tests/identity.cpp TestPlayer	implemented	-
+0x242c8b0	c6::identity::Player::ChangeGetSkipFreeCityStep	tests/identity.cpp TestPlayer	implemented	-
 0x27130a0	c6::identity::CityIdentityPressure::GetIdentityPressureTotal	tests/identity.cpp TestPressure	implemented	-
 0x2713270	c6::identity::CulturalIdentity::GetIdentityPerTurnFromModifiers	tests/identity.cpp TestLocal	implemented	-
 0x2872f00	c6::identity::CulturalIdentity::DoCityCreated	tests/identity.cpp TestTrends	implemented	-
@@ -24,7 +37,7 @@ rva	implementation	test	status	limits
 0x2875860	c6::identity::CulturalIdentity::GetIdentityPerTurnFromMartialLaw	tests/identity.cpp TestLocal	implemented	Occupied flag and resolved district rows
 0x2875980	c6::identity::CulturalIdentity::GetIdentityPerTurnFromOccupation	tests/identity.cpp TestLocal	implemented	Original owner grievances supplied
 0x2875ae0	c6::identity::CulturalIdentity::GetIdentityPerTurnFromStarvation	tests/identity.cpp TestLocal	implemented	Food yield callback or no starvation
-0x2875b90	c6::identity::CulturalIdentity::GetIdentityPerTurnFromTradeRoutes	tests/identity.cpp TestLocal	implemented	Outgoing destination owner list and origin rate supplied
+0x2875b90	c6::identity::CulturalIdentity::GetIdentityPerTurnFromTradeRoutes	tests/identity.cpp TestLocal, TestLiveRoutes	implemented	Bound trade manager and city or supplied destination owners
 0x2875c80	c6::identity::CulturalIdentity::GetIdentityPerTurnFromGovernor	tests/identity.cpp TestLocal	implemented	Assigned governor pressure supplied
 0x2875ce0	c6::identity::CulturalIdentity::GetIdentityPerTurnFromHappiness	tests/identity.cpp TestLocal	implemented	Amenity callback or content citizens
 0x2875d60	c6::identity::CulturalIdentity::GetIdentityPerTurnFromReligion	tests/identity.cpp TestLocal	implemented	Founded and majority religion IDs supplied
@@ -52,8 +65,29 @@ rva	implementation	test	status	limits
 0x2877ce0	c6::identity::CulturalIdentity::HasBeenRejectedByPlayer	tests/identity.cpp TestTransfer	implemented	-
 0x2877d90	c6::identity::CulturalIdentity::DoRejectedByPlayer	tests/identity.cpp TestTransfer	implemented	-
 0x2878190	c6::identity::PressureQuery::VisitPlot	tests/identity.cpp TestPressure	implemented	Plot visitor. Supplied contact, team, difficulty and starting population queries
+0x2878760	c6::identity::CulturalIdentity::VisitOutgoingRoute	tests/identity.cpp TestLiveRoutes	implemented	Outgoing trade route visitor
 0x2878fd0	c6::identity::CulturalIdentity::GetExtraIdentityPerTurnPerCitizen	tests/identity.cpp TestPopulation	implemented	-
+0x2879010	c6::identity::Player::GetMartialLawModifier	tests/identity.cpp TestPlayer	implemented	-
+0x2879190	c6::identity::CulturalIdentity::GetLoyaltyFromGreatWorksCitizen	tests/identity.cpp TestPopulation	implemented	City culture field stored in the city identity view
+0x2879300	c6::identity::Player::GetSkipFreeCityStep	tests/identity.cpp TestPlayer	implemented	-
+0x28793b0	c6::identity::Player::IsAlwaysLoyalCoastalHomeContinent	tests/identity.cpp TestPlayer	implemented	-
+0x2879930	c6::identity::Player::GetDomesticIdentityPerTurnFromNearbyGreatWorks	tests/identity.cpp TestPlayer	implemented	-
+0x2879950	c6::identity::Player::GetForeignIdentityPerTurnFromNearbyGreatWorks	tests/identity.cpp TestPlayer	implemented	-
+0x2879e20	c6::identity::Player::GetDomesticIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
+0x2879e40	c6::identity::Player::GetForeignIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
+0x28e0b80	c6::identity::Player::GetPostPillageLocalLoyalty	tests/identity.cpp TestPlayer	implemented	-
+0x28e0b90	c6::identity::Player::GetPostPillageForeignLoyalty	tests/identity.cpp TestPlayer	implemented	-
+0x28e11d0	c6::identity::Player::GetPostCombatLocalLoyalty	tests/identity.cpp TestPlayer	implemented	Also tested in tests/melee_operations.cpp victory_loyalty
+0x28e11e0	c6::identity::Player::GetPostCombatForeignLoyalty	tests/identity.cpp TestPlayer	implemented	Also tested in tests/melee_operations.cpp victory_loyalty
+0x28e11f0	c6::identity::Player::GetAdditionalGoldenAgePostCombatLoyalty	tests/identity.cpp TestPlayer	implemented	Also tested in tests/melee_operations.cpp victory_loyalty
 0x29077b0	c6::identity::CulturalIdentity::GetTransferPlayer	tests/identity.cpp TestTransfer	implemented	Pending player only
+0x2a6be70	c6::identity::Player::Initialize	tests/identity.cpp TestPlayer	implemented	Borrowed initialization player. Archive ID only
+0x2a6bee0	c6::identity::Player::Reset	tests/identity.cpp TestPlayer	implemented	Archive change tracking excluded
+0x2a6c050	c6::identity::Player::Uninitialize	tests/identity.cpp TestPlayer	implemented	Archive change tracking excluded
 0x2a6c1b0	c6::identity::Player::GetCapitalPressureRadius	tests/identity.cpp TestNearby	implemented	Parameter and player bonus supplied
-0x2a6c250	c6::identity::Player::GetCivWideLoyaltyPerCivilian	tests/identity.cpp TestPopulation	implemented	Capital and property 0xdee04aee supplied
+0x2a6c1d0	c6::identity::Player::ChangeExtraCapitalPressureRadius	tests/identity.cpp TestPlayer	implemented	-
+0x2a6c1f0	c6::identity::Player::GetIdentityPerTurnForDomesticTradeRouteOrigin	tests/identity.cpp TestPlayer	implemented	-
+0x2a6c210	c6::identity::Player::ChangeIdentityPerTurnForTradeRouteOrigin	tests/identity.cpp TestPlayer	implemented	-
+0x2a6c250	c6::identity::Player::GetCivWideLoyaltyPerCivilian	tests/identity.cpp TestPopulation, TestPlayer	implemented	Capital view and parent property 0xdee04aee or supplied excess score
+0x2a6c640	c6::identity::Player::GetPlayer	tests/identity.cpp TestPlayer	implemented	Borrowed initialization player. Archive ID only
 0x2be3680	c6::identity::Rules::GetHappinessIdentityPerTurnChange	tests/identity.cpp TestLocal	implemented	Happiness definitions prejoined by type

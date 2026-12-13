@@ -97,6 +97,7 @@ cpp_checks!(tourism);
 cpp_checks!(culture_operations);
 cpp_checks!(archaeology);
 cpp_checks!(identity);
+cpp_checks!(identity_effects);
 cpp_checks!(governors);
 cpp_checks!(governor_effects);
 cpp_checks!(governor_requirements);
