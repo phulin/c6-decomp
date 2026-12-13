@@ -1,0 +1,20 @@
+rva	implementation	test	status	limits
+0x291cc10	c6::initialization::DistrictStream::WriteMirror	tests/district_stream.cpp entries	implemented	Uses the district instance version and yield collection hashes.
+0x291cc70	c6::initialization::DistrictStream::ReadMirror	tests/district_stream.cpp entries	implemented	Uses the district instance version and yield collection hashes.
+0x291cd70	c6::initialization::DistrictStream::WriteInstance	tests/district_stream.cpp instance	implemented	Version 15. Typed property adapter supports inline values and nested maps with empty names.
+0x291cf60	c6::initialization::DistrictStream::ReadInstance	tests/district_stream.cpp instance, instance_versions	implemented	Versions 1 through 15. Supply map ownership, yields and Great Person classes. Typed property adapter skips optional key names.
+0x2adfc90	c6::initialization::DistrictStream::WriteYield	tests/district_stream.cpp entries	implemented	Requires yield, district and improvement catalogs. The two flags occupy one byte each.
+0x2adfd00	c6::initialization::DistrictStream::ReadYield	tests/district_stream.cpp entries	implemented	Requires yield, district and improvement catalogs. The two flags occupy one byte each.
+0x2adfd70	c6::initialization::DistrictStream::WriteUnit	tests/district_stream.cpp entries	implemented	The saved unit is a raw hash.
+0x2adfdb0	c6::initialization::DistrictStream::ReadUnit	tests/district_stream.cpp entries	implemented	The saved unit is a raw hash.
+0x2adfdf0	c6::initialization::DistrictStream::WriteAbility	tests/district_stream.cpp entries	implemented	Requires ability, district and promotion class catalogs.
+0x2adfe40	c6::initialization::DistrictStream::ReadAbility	tests/district_stream.cpp entries	implemented	Requires ability, district and promotion class catalogs.
+0x2adfe90	c6::initialization::DistrictStream::WriteTech	tests/district_stream.cpp entries	implemented	District and technology definition order supplied.
+0x2adfed0	c6::initialization::DistrictStream::ReadTech	tests/district_stream.cpp entries	implemented	District and technology definition order supplied.
+0x2adff10	c6::initialization::DistrictStream::WriteCivic	tests/district_stream.cpp entries	implemented	District and civic definition order supplied.
+0x2adff50	c6::initialization::DistrictStream::ReadCivic	tests/district_stream.cpp entries	implemented	District and civic definition order supplied.
+0x2adff90	c6::initialization::DistrictStream::WriteDistricts	tests/district_stream.cpp districts, player_body, archived	implemented	Version 8. Definition collections supplied in runtime order.
+0x2ae00e0	c6::initialization::DistrictStream::ReadDistricts	tests/district_stream.cpp districts, manager_versions, player_body, archived	implemented	Initialized empty roster. Requires map ownership. Earlier city records provide ID order for derived views. Rejects malformed data before publishing the component.
+0x2ae3000	c6::initialization::DistrictStream::WriteContainer	tests/district_stream.cpp slots	implemented	Stable placement nodes in low-slot order with explicit capacity and free chain.
+0x2ae3240	c6::initialization::DistrictStream::ReadContainer	tests/district_stream.cpp slots	implemented	Empty destination. Rejects unknown tags, widths and inconsistent slot data locally.
+0x2ae4b70	c6::initialization::DistrictStream::DestroyContainer	tests/district_stream.cpp slots	implemented	Releases the logical blocks. Placement retains ownership of objects.

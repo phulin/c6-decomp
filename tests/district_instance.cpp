@@ -80,8 +80,8 @@ void district_slots() {
           roster.Add(first) && first.GetID() == 0x30000 && roster.Add(last) && last.GetID() == 0x40008 &&
           roster.Begin()->second == &first, "removal ignores serial and reuses released slots newest first");
     roster.Clear();
-    check(roster.GetCount() == 0 && roster.slot_capacity == 24 && roster.peak_slot == 23 &&
-          roster.Add(first) && first.GetID() == 0x10000, "clear retains blocks and peak, resets generation");
+    check(roster.GetCount() == 0 && roster.slot_capacity == 24 && roster.peak_slot == 0 &&
+          roster.Add(first) && first.GetID() == 0x10000, "clear retains blocks and resets peak and generation");
     roster.district_serial = 0xffff0000u;
     check(roster.Add(next) && next.GetID() == 1, "generation wraps in the upper half");
     roster.Reserve(0x10000);

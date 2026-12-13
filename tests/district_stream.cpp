@@ -1,0 +1,454 @@
+#include "c6/district_stream.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/player_bonuses.hpp"
+#include "construction_fixture.hpp"
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+namespace init = initialization;
+using init::DistrictStream;
+using init::Hash;
+using init::Id;
+using Ids = std::vector<Id>;
+using message_stream::Write;
+constexpr Hash types[]{0x90001234, 0x80004321};
+constexpr Hash yield_keys[]{101, 102, 103, 104, 105, 106};
+constexpr Hash classes[]{201, 202}, features[]{301, 302, 303};
+constexpr Hash improvements[]{401}, abilities[]{501}, promotions[]{601}, tech_keys[]{701}, civic_keys[]{801};
+
+void check(bool ok, const char* reason) {
+    if (!ok) throw std::runtime_error(reason);
+}
+
+template<class... T>
+void put(std::ostream& out, T... values) {
+    (Write(out, values), ...);
+}
+
+template<class F>
+void reject(F operation) {
+    try { operation(); }
+    catch (const std::invalid_argument&) { return; }
+    catch (const std::runtime_error&) { return; }
+    throw std::runtime_error("expected district stream rejection");
+}
+
+struct Fixture : test::ConstructionFixture {
+    std::array<ZoningDefinition, 2> definitions{};
+    init::DistrictManager manager;
+    district_placement::World sites{world, definitions};
+    DistrictProduction production{manager, yields, {}, yields.cities.front().center};
+    district_placement::Construction build{sites, city};
+    DistrictStream stream{manager, sites, {types}, yield_keys, classes, features,
+                          improvements, abilities, promotions, tech_keys, civic_keys};
+
+    Fixture() {
+        game.InitializePlayerManager();
+        auto* player = game.AllocateInstance(0);
+        player->game = &game;
+        definitions[0] = {.hash = types[0], .cost = 31, .hit_points = 100};
+        definitions[1] = {.hash = types[1], .cost = 49};
+        manager.definitions = definitions;
+        manager.Initialize(*player, {}, std::size(features));
+        sites.person_unit_hashes = classes;
+        sites.city_defenses = [](const auto&) { return CityDefenses{.urban_defenses = 80}; };
+        build.Bind(production);
+        yields.plots.at(production.center).owner = 0;
+        yields.plots.at(production.center).city_id = 42;
+        gameplay.Initialize(551);
+    }
+
+    void fill() {
+        auto* d = build.Create(p->location, 1, false, false);
+        check(d && d->id == 0x10000, "first district");
+        d->cost = 78;
+        d->SetPillaged(true);
+        d->combat->garrison_damage = 17;
+        d->combat->outer_damage = 23;
+        d->combat->last_turn_damaged = -12;
+        d->defenses->attacks_remaining = 4;
+        d->combat->besieged = true;
+        d->yields->changes.values[1] = 9;
+        d->yields->base_changes.values[2] = 10;
+        d->yields->adjacency_percent.values[3] = 11;
+        d->yields->appeal.push_back({1, 2, 3});
+        d->yields->mirrors.push_back({1, 2, 3});
+        d->regional_yields[4] = -8;
+        d->tourism_modifiers[5] = 39;
+        d->tourism = -20;
+        d->extra_range = 3;
+        d->regional_entertainment = -2;
+        d->entertainment = 9;
+        d->person_points_q8 = {257, -1};
+        d->person_multiplier = 11;
+        d->person_adjuster = -4;
+        d->air_slots_modifier = 2;
+        d->espionage_defense = 3;
+        d->marked_for_delete = true;
+        sites.placed.at(p->index).properties[505].Set(-17);
+        auto* center = build.Create(city.GetLocation(), 0, false, false);
+        check(center && center->id == 0x20001, "city center");
+        center->state.complete = true;
+        manager.free_buildings = -3;
+        manager.non_specialty_envoys = 7;
+        manager.costs = {55, 35};
+        manager.free_building_exceptions = {1, 2};
+        manager.district_envoys = {3, 4};
+        manager.no_adjacent_city = {5, 6};
+        manager.required_features = {-2, 1, 0};
+        manager.creation_yields = {{1, 3, 15, true, false, 0}};
+        manager.creation_units = {{1, 0xf0123456}};
+        manager.ability_grants = {{0, 1, 0}};
+        manager.unlock_techs = {{0, 0}};
+        manager.unlock_civics = {{1, 0}};
+    }
+};
+
+void entries() {
+    Fixture f;
+    const auto& s = f.stream;
+    std::stringstream wire, expected;
+    s.WriteMirror(wire, {4, 2, -7});
+    s.WriteYield(wire, {1, 5, -30, true, false, 0});
+    s.WriteUnit(wire, {0, 0xeffeeffa});
+    s.WriteAbility(wire, {0, 1, 0});
+    s.WriteTech(wire, {1, 0});
+    s.WriteCivic(wire, {0, 0});
+    put(expected, 15, 105, 103, -7, 1, types[1], 106, -30, true, false, 401,
+        1, types[0], 0xeffeeffa, 1, 501, types[1], 601, 1, types[1], 701, 1, types[0], 801);
+    check(wire.str() == expected.str(), "record versions, hash order and packed flags");
+    AdjacencyBonusMirror mirror{};
+    DistrictCreateYield award{};
+    DistrictCreationUnit unit{};
+    init::DistrictManager::AbilityGrant ability{};
+    DistrictStream::Unlock tech, civic;
+    s.ReadMirror(wire, mirror);
+    s.ReadYield(wire, award);
+    s.ReadUnit(wire, unit);
+    s.ReadAbility(wire, ability);
+    s.ReadTech(wire, tech);
+    s.ReadCivic(wire, civic);
+    check(mirror.old_yield == 4 && mirror.new_yield == 2 && mirror.count == -7 &&
+          award.district == 1 && award.yield == 5 && award.amount == -30 && award.per_appeal &&
+          !award.require_improvement && award.improvement == 0 && unit.district == 0 && unit.unit == 0xeffeeffa &&
+          ability.district == 1 && !ability.ability && !ability.promotion_class &&
+          tech == DistrictStream::Unlock{1, 0} && civic == DistrictStream::Unlock{0, 0},
+          "district grant rows");
+    put(wire, 9, 998, 0, 75);
+    s.ReadMirror(wire, mirror);
+    check(mirror.old_yield == -1 && mirror.new_yield == 0 && mirror.count == 75, "unknown and direct indices");
+}
+
+void instance() {
+    Fixture f;
+    f.fill();
+    std::stringstream wire;
+    const auto& site = f.sites.placed.at(f.p->index);
+    f.stream.WriteInstance(wire, site);
+    DistrictStream::Storage loaded;
+    const auto& work = f.stream.ReadInstance(wire, loaded);
+    check(work.id == 0x10000 && work.city_id == 42 && work.GetType() == 1 && work.cost == 78 &&
+          work.archive_id == NotificationTarget{0, 3, 0x10000}.GetBits() &&
+          work.combat->id == work.id && work.defenses->parent == &work &&
+          work.defenses->damage == 17 && work.defenses->outer_damage == 23 &&
+          work.defenses->attacks_remaining == 4 && work.combat->last_turn_damaged == -12 &&
+          work.combat->besieged && work.combat->pillaged && work.IsPillaged() && !work.IsComplete(),
+          "district identity and shared combat state");
+    check(work.yields->changes.values.at(1) == 9 && work.yields->base_changes.values.at(2) == 10 &&
+          work.yields->adjacency_percent.values.at(3) == 11 && work.regional_yields.at(4) == -8 &&
+          work.tourism_modifiers.at(5) == 39 && work.yields->mirrors.at(0).count == 3 &&
+          work.tourism == -20 && work.extra_range == 3 && work.regional_entertainment == -2 &&
+          work.entertainment == 9 && work.person_points_q8 == Ids{257, -1} && work.person_multiplier == 11 &&
+          work.person_adjuster == -4 && work.air_slots_modifier == 2 && work.espionage_defense == 3,
+          "yield, person and district modifiers");
+    check(loaded.at(work.plot).properties.at(505).AsInt() == -17 && !work.marked_for_delete &&
+          work.yields->appeal.empty(), "property map and omitted transient fields");
+    std::ostringstream saved;
+    f.stream.WriteInstance(saved, loaded.at(work.plot));
+    check(saved.str() == wire.str(), "instance re-encoding");
+    std::istringstream repeated(saved.str());
+    reject([&] { f.stream.ReadInstance(repeated, loaded); });
+}
+
+void instance_versions() {
+    Fixture f;
+    for (Id v = 1; v <= 15; ++v) {
+        std::stringstream wire;
+        put(wire, v, 0x20001, 6, 6, 42, types[0], 1, 2, -14, 4, 12, true, 0);
+        auto array = [&](Id value) { put(wire, 2, 101, value, 9999, -1); };
+        array(7);
+        if (v >= 9) array(9);
+        array(8);
+        if (v >= 2) put(wire, 2, 4);
+        if (v >= 10) put(wire, 10);
+        if (v >= 2) array(12);
+        if (v >= 14) array(14);
+        if (v >= 3) put(wire, -3);
+        if (v >= 4) put(wire, 1, 4, 102, 103, 5);
+        if (v >= 5) put(wire, 1, 202, -515);
+        if (v >= 11) put(wire, 11);
+        if (v >= 12) put(wire, -12);
+        if (v >= 6) put(wire, -6);
+        if (v >= 15) put(wire, 15);
+        if (v >= 7) put(wire, true);
+        if (v >= 13) put(wire, true);
+        wire.put('!');
+        DistrictStream::Storage rows;
+        auto& d = f.stream.ReadInstance(wire, rows);
+        check(wire.get() == '!' && d.IsComplete() && d.yields->changes.values.at(0) == 7 &&
+              d.yields->base_changes.values.at(0) == (v >= 9 ? 9 : 0) &&
+              d.yields->adjacency_percent.values.at(0) == 8 && d.extra_range == (v >= 2 ? 2 : 0) &&
+              d.regional_entertainment == (v >= 2 ? 4 : 0) && d.entertainment == (v >= 10 ? 10 : 0) &&
+              d.regional_yields.at(0) == (v >= 2 ? 12 : 0) && d.tourism_modifiers.at(0) == (v >= 14 ? 14 : 0) &&
+              d.tourism == (v >= 3 ? -3 : 0) && d.yields->mirrors.size() == std::size_t(v >= 4) &&
+              d.person_points_q8.at(1) == (v >= 5 ? -515 : 0) && d.person_multiplier == (v >= 11 ? 11 : 0) &&
+              d.person_adjuster == (v >= 12 ? -12 : 0) && d.air_slots_modifier == (v >= 6 ? -6 : 0) &&
+              d.espionage_defense == (v >= 15 ? 15 : 0) && d.combat->besieged == (v >= 7) &&
+              d.IsPillaged() == (v >= 13), "district instance version gates");
+    }
+}
+
+void slots() {
+    Fixture f;
+    f.fill();
+    auto& manager = f.manager;
+    manager.Reserve(10);
+    std::swap(manager.free_slots.front(), manager.free_slots.at(9));
+    std::stringstream wire;
+    f.stream.WriteContainer(wire);
+    PlayerDistrictProduction roster{};
+    DistrictStream::Storage storage;
+    f.stream.ReadContainer(wire, roster, storage);
+    check(roster.GetCount() == 2 && roster.free_slots == manager.free_slots && roster.slot_capacity == 16 &&
+          roster.peak_slot == 1 && roster.district_serial == 0x20000, "native slot metadata");
+    plot_yield::DistrictState state{};
+    DistrictWork next{state, -1};
+    check(roster.Add(next) && next.id == 0x3000b, "restored head and generation");
+    DistrictStream::DestroyContainer(roster);
+    check(!roster.slot_capacity && !roster.district_serial && !roster.peak_slot && !roster.GetCount() &&
+          roster.free_slots.empty(), "release allocated blocks");
+    for (bool versioned : {false, true}) {
+        std::stringstream old;
+        if (versioned) put(old, 0x10000, 16);
+        put(old, 1, 0);
+        f.stream.WriteInstance(old, f.sites.placed.at(f.p->index));
+        if (versioned) put(old, 0x50000);
+        old.put('!');
+        DistrictStream::Storage nodes;
+        PlayerDistrictProduction legacy{};
+        f.stream.ReadContainer(old, legacy, nodes);
+        check(old.get() == '!' && legacy.free_slots.front() == 1 && legacy.slot_capacity == 8 &&
+              legacy.district_serial == (versioned ? 0x50000u : 0u), "legacy slot format");
+    }
+    manager.free_slots.front() = 1;
+    reject([&] { f.stream.WriteContainer(wire); });
+    for (auto data : {Ids{0x10002}, Ids{0x10001, 15}, Ids{0x10001, 16, 7, 0},
+                      Ids{0x10001, 16, 8, 0, 0, 8, 0, 7, 0, 0},
+                      Ids{0x10001, 16, 8, 0, 0, 8, 1, 7, 0}}) {
+        std::stringstream bad;
+        for (auto word : data) Write(bad, word);
+        DistrictStream::Storage nodes;
+        PlayerDistrictProduction blank{};
+        reject([&] { f.stream.ReadContainer(bad, blank, nodes); });
+    }
+}
+
+void manager_versions() {
+    for (Id version = 1; version <= 8; ++version) {
+        Fixture f;
+        std::stringstream wire;
+        put(wire, version, 0); // Legacy container with no entries.
+        if (version >= 6) put(wire, -1, 2);
+        if (version == 1) put(wire, 1, 53);
+        else put(wire, 2, 0xaaaa5555, -19, types[0], 53);
+        if (version >= 6) put(wire, 1, types[0], 6, 1, types[1], -6);
+        if (version >= 7) put(wire, 1, types[1], 7);
+        if (version >= 8) put(wire, 1, features[1], 8);
+        put(wire, 0);
+        if (version >= 3) put(wire, 1, 1, types[0], 512);
+        if (version >= 5) put(wire, 1, 1, 501, types[0], 601);
+        if (version >= 4) put(wire, 1, 1, types[1], 701, 1, 1, types[0], 801);
+        wire.put('!');
+        f.stream.ReadDistricts(wire);
+        const auto& m = f.manager;
+        check(wire.get() == '!' && m.costs == Ids{53, 49} && m.free_buildings == (version >= 6 ? -1 : 0) &&
+              m.non_specialty_envoys == (version >= 6 ? 2 : 0) && m.free_building_exceptions[0] == (version >= 6 ? 6 : 0) &&
+              m.district_envoys[1] == (version >= 6 ? -6 : 0) && m.no_adjacent_city[1] == (version >= 7 ? 7 : 0) &&
+              m.required_features[1] == (version >= 8 ? 8 : 0) && m.creation_units.size() == std::size_t(version >= 3) &&
+              m.ability_grants.size() == std::size_t(version >= 5) && m.unlock_techs.size() == std::size_t(version >= 4) &&
+              m.unlock_civics.size() == std::size_t(version >= 4), "district manager version gates");
+    }
+}
+
+void districts() {
+    Fixture src, dest;
+    src.fill();
+    std::stringstream wire;
+    src.stream.WriteDistricts(wire);
+    const auto bytes = wire.str();
+    auto& m = dest.manager;
+    dest.city.districts.ids = {0x20001, 0x10000};
+    auto& rng = dest.gameplay;
+    rng.Get(17);
+    const auto seed = rng.seed, calls = rng.calls, resets = rng.resets;
+    dest.sites.game_completed = [](auto&, bool) { throw std::logic_error("completion during district load"); };
+    for (auto data : {bytes.substr(0, bytes.size() - 1), bytes.substr(0, 74),
+                      std::string(bytes).replace(20, 1, 1, char(1))}) {
+        std::istringstream bad(data);
+        reject([&] { dest.stream.ReadDistricts(bad); });
+        check(m.districts.empty() && dest.sites.placed.empty() && !dest.plot.district &&
+              m.costs == Ids{31, 49}, "failed load published a partial district");
+    }
+    dest.stream.ReadDistricts(wire);
+    auto* center = dest.sites.EditDistrict(0, 1);
+    auto* district = dest.sites.EditDistrictAt(dest.p->location);
+    check(center && district && center->IsComplete() && center->combat->city_center &&
+          center->combat->outer_max == 80 && center->combat->garrison_max == 100 &&
+          dest.city.districts.GetDistrictByIndex(0) == center && dest.production.districts.at(1) == district &&
+          dest.city.plot_state.districts.at(0) == &center->state &&
+          dest.yields.cities.front().districts.at(1) == dest.plot.district &&
+          dest.plot.district == &district->state && district->GetCity(dest.sites) == &dest.city,
+          "live player slots, map nodes, defenses and city order");
+    check(m.costs == Ids{55, 35} && m.no_adjacent_city == Ids{5, 6} && m.required_features == Ids{-2, 1, 0} &&
+          m.creation_yields.at(0).amount == 15 && m.creation_units.at(0).unit == 0xf0123456 &&
+          m.unlock_techs.at(0).first == 0 && m.unlock_civics.at(0).first == 1 &&
+          m.ability_grants.at(0).district == 1 && m.non_specialty_envoys == 7 && m.free_buildings == -3,
+          "district effects restored");
+    std::ostringstream result;
+    dest.stream.WriteDistricts(result);
+    check(bytes == result.str(), "re-encode district manager");
+    std::istringstream duplicate(bytes);
+    reject([&] { dest.stream.ReadDistricts(duplicate); });
+    check(duplicate.tellg() == 0 && m.GetCount() == 2 && rng.seed == seed && rng.calls == calls &&
+          rng.resets == resets && !src.gameplay.calls, "occupied roster rejection and RNG preservation");
+    district->SetPillaged(false);
+    check(!dest.plot.district->pillaged && !dest.production.districts.at(1)->combat->pillaged, "live district repair");
+}
+
+void player_body() {
+    Fixture f;
+    auto& p = *f.game.GetPlayer(0);
+    init::PlayerStream stream{f.config, {types}};
+    init::Player::Formations groups(0);
+    player_effects::Bonuses bonuses{p};
+    Ids goodies;
+    init::PlayerRecords records{groups, goodies, bonuses};
+    records.district_stream = &f.stream;
+    std::stringstream wire;
+    using Part = init::PlayerPart;
+    auto write = [](Part part, std::ostream& out, const auto&) {
+        check(part != Part::districts, "district writer delegated to callback");
+        Write(out, part);
+        return true;
+    };
+    f.manager.free_buildings = 9;
+    stream.WritePlayer(wire, p, records, write);
+    f.manager.free_buildings = -5;
+    stream.ReadPlayer(wire, p, records, [](Part part, std::istream& in, auto&) {
+        Part actual;
+        message_stream::Read(in, actual);
+        return part == actual && part != Part::districts;
+    });
+    check(f.manager.free_buildings == 9 && wire.peek() == EOF, "embedded district component");
+    p.districts = nullptr;
+    reject([&] { stream.WritePlayer(wire, p, records, write); });
+}
+
+// These two archives share the same rule catalog. Use one Granary record to
+// recover the definition order, then compare complete district components.
+void archived(const std::filesystem::path& root) {
+    const auto granary = root / "linux-granary-growth/native-1/action";
+    const auto campus = root / "linux-small-city-campus/frozen-fc3f6b70/source/artifacts/native-small-city-campus-1/action";
+    std::ifstream sample(granary / "before-player-0-0.bin", std::ios::binary);
+    const auto catalog = [&](int offset, Hash count) {
+        sample.seekg(28073 + offset);
+        Hash size;
+        message_stream::Read(sample, size);
+        check(size == count, "archived district catalog size");
+        std::vector<Hash> keys(count);
+        for (auto& key : keys) {
+            message_stream::Read(sample, key);
+            sample.ignore(4);
+        }
+        return keys;
+    };
+    const auto y = catalog(73, 6), people = catalog(353, 9), d = catalog(499, 28), ft = catalog(1411, 31);
+    int total = 0, size = 0;
+    const auto compare = [&](const auto& path, int owner, int count, bool complete) {
+        std::ifstream file(path, std::ios::binary);
+        if (!file) throw std::runtime_error("cannot load " + path.string());
+        const std::string bytes(std::istreambuf_iterator<char>(file), {});
+        std::ostringstream header;
+        put(header, 8, 0x10001, 16, count ? 8 : 0, count);
+        const auto start = bytes.find(header.str());
+        check(start != std::string::npos && bytes.find(header.str(), start + 1) == std::string::npos,
+              "unique district header");
+        const auto body = bytes.substr(start, count == 0 ? 1228 : count == 1 ? 1683 : 2106);
+        test::ConstructionFixture f;
+        Map map{44, 26, true, false};
+        plot_yield::Rules rules{map, f.defs};
+        f.cities.plots.resize(map.GetPlotCount());
+        builder::World builder{f.cities, rules};
+        wonders::World terrain{builder};
+        std::vector<ZoningDefinition> definitions(d.size());
+        for (std::size_t i = 0; i < d.size(); ++i) definitions[i].hash = d[i];
+        district_placement::World sites{terrain, definitions};
+        init::Player player;
+        player.id = owner;
+        init::DistrictManager manager;
+        manager.definitions = definitions;
+        manager.Initialize(player, {}, ft.size());
+        for (int i = 0; i < count; ++i) rules.plots.at(map.GetPlotIndex(18 + i, 11)).owner = owner;
+        DistrictStream stream{manager, sites, {d}, y, people, ft};
+        std::istringstream input(body);
+        stream.ReadDistricts(input);
+        std::ostringstream output;
+        stream.WriteDistricts(output);
+        check(input.peek() == EOF && output.str() == body, "archived district bytes");
+        if (count) {
+            const auto& center = *manager.districts.at(0x10000);
+            check(center.GetType() == 0 && center.IsComplete() && center.city_id == 0x10000 &&
+                  center.GetLocation(map) == PlotCoord{18, 11}, "archived city center");
+        }
+        if (count == 2) {
+            const auto& second = *manager.districts.at(0x20001);
+            check(second.GetType() == 2 && second.city_id == 0x10000 && second.GetLocation(map) == PlotCoord{19, 11} &&
+                  second.IsComplete() == complete && second.cost == 63, "archived Campus state");
+        }
+        ++total;
+        size += int(body.size());
+    };
+    for (int player : {0, 1, 62, 63}) {
+        const auto suffix = "-player-" + std::to_string(player) + "-0.bin";
+        for (const auto* label : {"before", "granary-round-1/after", "after"})
+            compare(granary / (label + suffix), player, !player, false);
+        for (const auto* label : {"before", "after", "city-campus-before"})
+            compare(campus / (label + suffix), player, !player && std::string_view(label) != "before", false);
+        compare(campus / ("city-campus-selected" + suffix), player, player ? 0 : 2, false);
+        compare(campus / ("city-campus-completed" + suffix), player, player ? 0 : 2, true);
+    }
+    std::cout << "Matched " << total << " archived district components (" << size << " bytes)\n";
+}
+
+} // namespace
+
+int main(int argc, char** argv) try {
+    entries();
+    instance();
+    instance_versions();
+    slots();
+    manager_versions();
+    districts();
+    player_body();
+    if (argc == 2) archived(argv[1]);
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

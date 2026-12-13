@@ -1,4 +1,5 @@
 #include "c6/player_stream.hpp"
+#include "c6/district_stream.hpp"
 
 #include "c6/message_stream.hpp"
 #include "c6/player_bonuses.hpp"
@@ -406,6 +407,9 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
         if (bindings.owner != player.id || &bindings.world.cities.grants.game.players.at(player.id) != &player)
             throw std::invalid_argument("city roster belongs to another player");
     }
+    if (records.district_stream && (&records.district_stream->manager != player.districts ||
+        records.district_stream->manager.owner != &player))
+        throw std::invalid_argument("player district manager belongs to another player");
     if (&records.bonuses.player != &player || records.formations.owner != player.id ||
         (player.GetFormations() && player.GetFormations() != &records.formations))
         throw std::invalid_argument("player record bindings differ from player");
@@ -418,6 +422,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
     check_bindings(player, records);
     auto component = [&](PlayerPart part) {
         if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
+        else if (part == PlayerPart::districts && records.district_stream)
+            records.district_stream->WriteDistricts(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -470,6 +476,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
     check_bindings(player, records);
     auto component = [&](PlayerPart part) {
         if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
+        else if (part == PlayerPart::districts && records.district_stream)
+            records.district_stream->ReadDistricts(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };

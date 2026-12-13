@@ -19,6 +19,8 @@ enum class PlayerPart {
     behavior_trees, properties
 };
 
+struct DistrictStream;
+
 // These borrow live state, including GoodyHut::player_goodies. A roster can
 // also be supplied before the player has an activation manager.
 struct PlayerRecords {
@@ -26,6 +28,7 @@ struct PlayerRecords {
     std::vector<Id>& player_goodies;
     player_effects::Bonuses& bonuses;
     const PlayerCitiesStream* cities = nullptr; // Otherwise delegated at PlayerPart::cities.
+    const DistrictStream* district_stream = nullptr;
 };
 
 struct PlayerStream {

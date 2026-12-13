@@ -879,7 +879,7 @@ void PlayerDistrictProduction::Clear() {
     free_slots.clear();
     for (std::uint32_t i = 0; i < slot_capacity; ++i)
         free_slots.push_back(static_cast<std::uint16_t>(i));
-    district_serial = 0;
+    peak_slot = district_serial = 0;
 }
 
 namespace {

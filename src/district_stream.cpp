@@ -1,0 +1,483 @@
+#include "c6/district_stream.hpp"
+
+#include "c6/message_stream.hpp"
+#include "c6/property_stream.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::initialization {
+namespace {
+using message_stream::Read;
+using message_stream::Write;
+using Hashes = DistrictStream::Hashes;
+using In = std::istream;
+using Out = std::ostream;
+constexpr Id instance_version = 15;
+constexpr Hash slot_count = 1u << 16, container_version = 0x10001;
+
+template<class T = Id>
+T take(In& in) {
+    T result;
+    Read(in, result);
+    return result;
+}
+
+Id index(Hashes keys, Hash key) {
+    if (key < keys.size()) return Id(key);
+    const auto it = std::ranges::find(keys, key);
+    return it == keys.end() ? -1 : Id(it - keys.begin());
+}
+
+Hash hash(Hashes keys, Id value) {
+    if (Hash(value) < keys.size()) return keys[value];
+    return index(keys, Hash(value)) < 0 ? none : Hash(value);
+}
+
+void write_array(Out& out, Hashes keys, const std::vector<Id>& values) {
+    if (keys.size() != values.size()) throw std::invalid_argument("district array size mismatch");
+    Write(out, Hash(keys.size()));
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        Write(out, keys[i]);
+        Write(out, values[i]);
+    }
+}
+
+void read_array(In& in, Hashes keys, std::vector<Id>& values) {
+    values.resize(keys.size());
+    for (auto n = take<Hash>(in); n; --n) {
+        const auto i = index(keys, take<Hash>(in));
+        const auto value = take(in);
+        if (i >= 0) values[i] = value;
+    }
+}
+
+template<class Rows, class Writer>
+void write_list(Out& out, const Rows& rows, Writer write) {
+    if (rows.size() > UINT32_MAX) throw std::length_error("district sequence too large");
+    Write(out, Hash(rows.size()));
+    for (const auto& row : rows) write(row);
+}
+
+template<class Rows, class Reader>
+void read_list(In& in, Rows& rows, Reader read) {
+    rows.clear();
+    for (auto n = take<Hash>(in); n; --n) read(rows.emplace_back());
+}
+
+void check_slot(std::vector<bool>& used, Hash slot) {
+    if (slot >= used.size() || used[slot])
+        throw std::invalid_argument("invalid or duplicate district slot");
+    used[slot] = true;
+}
+} // namespace
+
+// Linux XP2 RVA 0x291cc10
+Out& DistrictStream::WriteMirror(Out& out, const AdjacencyBonusMirror& row) const {
+    Write(out, instance_version);
+    Write(out, hash(yields, row.old_yield));
+    Write(out, hash(yields, row.new_yield));
+    return Write(out, row.count);
+}
+
+// Linux XP2 RVA 0x291cc70
+In& DistrictStream::ReadMirror(In& in, AdjacencyBonusMirror& row) const {
+    take(in);
+    row.old_yield = index(yields, take<Hash>(in));
+    row.new_yield = index(yields, take<Hash>(in));
+    return Read(in, row.count);
+}
+
+// Appeal changes and the transient deletion flag are absent from this operator.
+// Linux XP2 RVA 0x291cd70
+Out& DistrictStream::WriteInstance(Out& out, const district_placement::Placed& site) const {
+    const auto& d = site.work;
+    Write(out, instance_version);
+    Write(out, d.id);
+    Write(out, d.GetLocation(world.terrain.builder.yields.map));
+    Write(out, d.city_id);
+    districts.Write(out, d.GetType());
+    Write(out, site.damage.garrison_damage);
+    Write(out, site.damage.outer_damage);
+    Write(out, site.damage.last_turn_damaged);
+    Write(out, site.defenses.attacks_remaining);
+    Write(out, d.cost);
+    Write(out, d.IsComplete());
+    message_stream::WriteProperties(out, site.properties, message_stream::PropertyKeys::empty_names);
+    write_array(out, yields, site.yields.changes.values);
+    write_array(out, yields, site.yields.base_changes.values);
+    write_array(out, yields, site.yields.adjacency_percent.values);
+    Write(out, d.extra_range);
+    Write(out, d.regional_entertainment);
+    Write(out, d.entertainment);
+    write_array(out, yields, d.regional_yields);
+    write_array(out, yields, d.tourism_modifiers);
+    Write(out, d.tourism);
+    write_list(out, site.yields.mirrors, [&](const auto& row) { WriteMirror(out, row); });
+    write_array(out, person_classes, d.person_points_q8);
+    Write(out, d.person_multiplier);
+    Write(out, d.person_adjuster);
+    Write(out, d.air_slots_modifier);
+    Write(out, d.espionage_defense);
+    Write(out, site.damage.besieged);
+    return Write(out, d.IsPillaged());
+}
+
+// The location is needed to construct the stable DistrictYields plot reference.
+// Linux XP2 RVA 0x291cf60
+DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage) const {
+    const auto version = take(in);
+    const auto id = take<Hash>(in);
+    const auto location = take<PlotCoord>(in);
+    const auto& rules = world.terrain.builder.yields;
+    const auto* plot = rules.map.GetPlot(location);
+    if (!plot) throw std::invalid_argument("missing district plot");
+    auto [it, inserted] = storage.try_emplace(plot->index, rules, *plot, person_classes.size());
+    if (!inserted) throw std::invalid_argument("duplicate district plot");
+    auto& site = it->second;
+    auto& d = site.work;
+    if (site.yields.changes.values.size() != yields.size())
+        throw std::invalid_argument("district yield catalog size mismatch");
+    d.id = site.damage.id = id;
+    d.SetLocation(rules.map, location.x, location.y);
+    Read(in, d.city_id);
+    d.SetType(districts.Read(in));
+    Read(in, site.damage.garrison_damage);
+    Read(in, site.damage.outer_damage);
+    Read(in, site.damage.last_turn_damaged);
+    Read(in, site.defenses.attacks_remaining);
+    Read(in, d.cost);
+    Read(in, d.state.complete);
+    message_stream::ReadProperties(in, site.properties);
+    read_array(in, yields, site.yields.changes.values);
+    if (version >= 9) read_array(in, yields, site.yields.base_changes.values);
+    read_array(in, yields, site.yields.adjacency_percent.values);
+    if (version >= 2) Read(in, d.extra_range);
+    if (version >= 2) Read(in, d.regional_entertainment);
+    if (version >= 10) Read(in, d.entertainment);
+    if (version >= 2) read_array(in, yields, d.regional_yields);
+    if (version >= 14) read_array(in, yields, d.tourism_modifiers);
+    if (version >= 3) Read(in, d.tourism);
+    if (version >= 4) read_list(in, site.yields.mirrors, [&](auto& row) { ReadMirror(in, row); });
+    if (version >= 5) read_array(in, person_classes, d.person_points_q8);
+    if (version >= 11) Read(in, d.person_multiplier);
+    if (version >= 12) Read(in, d.person_adjuster);
+    if (version >= 6) Read(in, d.air_slots_modifier);
+    if (version >= 15) Read(in, d.espionage_defense);
+    if (version >= 7) Read(in, site.damage.besieged);
+    if (version >= 13) d.SetPillaged(take<bool>(in));
+    d.archive_id = d.GetComponentID(rules).GetBits();
+    return d;
+}
+
+// Linux XP2 RVA 0x2ae3000
+Out& DistrictStream::WriteContainer(Out& out) const {
+    const auto capacity = manager.slot_capacity;
+    const auto& free = manager.free_slots;
+    if (capacity > slot_count || capacity % 8 || manager.districts.size() + free.size() != capacity)
+        throw std::invalid_argument("invalid district capacity");
+    Write(out, container_version);
+    Write(out, Hash{16});
+    Write(out, capacity);
+    Write(out, manager.GetCount());
+    std::vector<bool> used(capacity);
+    for (const auto& [id, work] : manager.districts) {
+        const Hash slot = id & 0xffff;
+        check_slot(used, slot);
+        if (!work || work->id != id) throw std::invalid_argument("district ID differs from roster");
+        const auto it = world.placed.find(work->plot);
+        if (it == world.placed.end() || &it->second.work != work)
+            throw std::invalid_argument("district outside placement storage");
+        Write(out, slot);
+        WriteInstance(out, it->second);
+    }
+    Write(out, manager.district_serial);
+    Write(out, Hash(free.size()));
+    Write(out, free.empty() ? none : Hash(free.front()));
+    Write(out, free.empty() ? none : Hash(free.back()));
+    for (Hash slot : free) {
+        check_slot(used, slot);
+        Write(out, slot);
+    }
+    return out;
+}
+
+// Placement owns the objects. Destroy releases the player index and its slots.
+// Linux XP2 RVA 0x2ae4b70
+void DistrictStream::DestroyContainer(PlayerDistrictProduction& roster) {
+    roster.Clear();
+    roster.free_slots.clear();
+    roster.slot_capacity = 0;
+}
+
+// Load into a fresh roster. XP2 allocates the slot before filling the record.
+// Here AddAt receives the full ID once the location has selected a map node.
+// Linux XP2 RVA 0x2ae3240
+In& DistrictStream::ReadContainer(In& in, PlayerDistrictProduction& roster, Storage& storage) const {
+    if (!roster.districts.empty() || !storage.empty()) throw std::invalid_argument("occupied district roster");
+    const auto tag = take<Hash>(in);
+    if (tag > container_version || (tag >= slot_count && take<Hash>(in) != 16))
+        throw std::invalid_argument("unknown district container format");
+    const auto capacity = tag == container_version ? take<Hash>(in) : slot_count;
+    const auto count = tag < slot_count ? tag : take<Hash>(in);
+    if (capacity > slot_count || capacity % 8 || count > capacity)
+        throw std::invalid_argument("invalid district capacity");
+    if (tag == container_version && roster.slot_capacity != capacity) {
+        DestroyContainer(roster);
+        roster.Reserve(capacity);
+    }
+    std::vector<bool> used(capacity);
+    for (Hash i = 0; i < count; ++i) {
+        const auto slot = take<Hash>(in);
+        check_slot(used, slot);
+        auto& work = ReadInstance(in, storage);
+        if ((work.id & 0xffff) != slot || roster.AddAt(work.id, work) != &work)
+            throw std::invalid_argument("district ID differs from slot");
+    }
+    if (tag >= slot_count) Read(in, roster.district_serial);
+    if (tag == container_version) {
+        const auto available = take<Hash>(in);
+        const auto first = take<Hash>(in);
+        const auto last = take<Hash>(in);
+        if (available != capacity - count || (!available && (first != none || last != none)))
+            throw std::invalid_argument("invalid district free list");
+        roster.free_slots.clear();
+        for (Hash i = 0; i < available; ++i) {
+            const auto slot = take<Hash>(in);
+            check_slot(used, slot);
+            if ((!i && slot != first) || (i + 1 == available && slot != last))
+                throw std::invalid_argument("invalid district free list endpoints");
+            roster.free_slots.push_back(static_cast<std::uint16_t>(slot));
+        }
+    }
+    return in;
+}
+
+// Linux XP2 RVA 0x2adfc90
+Out& DistrictStream::WriteYield(Out& out, const DistrictCreateYield& row) const {
+    Write(out, Id{1});
+    districts.Write(out, row.district);
+    Write(out, hash(yields, row.yield));
+    Write(out, row.amount);
+    Write(out, row.per_appeal);
+    Write(out, row.require_improvement);
+    return Write(out, hash(improvements, row.improvement));
+}
+
+// Linux XP2 RVA 0x2adfd00
+In& DistrictStream::ReadYield(In& in, DistrictCreateYield& row) const {
+    take(in);
+    row.district = districts.Read(in);
+    row.yield = index(yields, take<Hash>(in));
+    Read(in, row.amount);
+    Read(in, row.per_appeal);
+    Read(in, row.require_improvement);
+    row.improvement = index(improvements, take<Hash>(in));
+    return in;
+}
+
+// Linux XP2 RVA 0x2adfd70
+Out& DistrictStream::WriteUnit(Out& out, const DistrictCreationUnit& row) const {
+    Write(out, Id{1});
+    districts.Write(out, row.district);
+    return Write(out, row.unit);
+}
+
+// Linux XP2 RVA 0x2adfdb0
+In& DistrictStream::ReadUnit(In& in, DistrictCreationUnit& row) const {
+    take(in);
+    row.district = districts.Read(in);
+    return Read(in, row.unit);
+}
+
+// Linux XP2 RVA 0x2adfdf0
+Out& DistrictStream::WriteAbility(Out& out, const DistrictManager::AbilityGrant& row) const {
+    Write(out, Id{1});
+    Write(out, hash(abilities, row.ability));
+    districts.Write(out, row.district);
+    return Write(out, hash(promotion_classes, row.promotion_class));
+}
+
+// Linux XP2 RVA 0x2adfe40
+In& DistrictStream::ReadAbility(In& in, DistrictManager::AbilityGrant& row) const {
+    take(in);
+    row.ability = index(abilities, take<Hash>(in));
+    row.district = districts.Read(in);
+    row.promotion_class = index(promotion_classes, take<Hash>(in));
+    return in;
+}
+
+// Linux XP2 RVA 0x2adfe90
+Out& DistrictStream::WriteTech(Out& out, const Unlock& row) const {
+    Write(out, Id{1});
+    districts.Write(out, row.first);
+    return Write(out, hash(techs, row.second));
+}
+
+// Linux XP2 RVA 0x2adfed0
+In& DistrictStream::ReadTech(In& in, Unlock& row) const {
+    take(in);
+    row.first = districts.Read(in);
+    row.second = index(techs, take<Hash>(in));
+    return in;
+}
+
+// Linux XP2 RVA 0x2adff10
+Out& DistrictStream::WriteCivic(Out& out, const Unlock& row) const {
+    Write(out, Id{1});
+    districts.Write(out, row.first);
+    return Write(out, hash(civics, row.second));
+}
+
+// Linux XP2 RVA 0x2adff50
+In& DistrictStream::ReadCivic(In& in, Unlock& row) const {
+    take(in);
+    row.first = districts.Read(in);
+    row.second = index(civics, take<Hash>(in));
+    return in;
+}
+
+// Linux XP2 RVA 0x2adff90
+Out& DistrictStream::WriteDistricts(Out& out) const {
+    Write(out, Id{8});
+    WriteContainer(out);
+    Write(out, manager.free_buildings);
+    Write(out, manager.non_specialty_envoys);
+    write_array(out, districts.rows, manager.costs);
+    write_array(out, districts.rows, manager.free_building_exceptions);
+    write_array(out, districts.rows, manager.district_envoys);
+    write_array(out, districts.rows, manager.no_adjacent_city);
+    write_array(out, features, manager.required_features);
+    write_list(out, manager.creation_yields, [&](const auto& row) { WriteYield(out, row); });
+    write_list(out, manager.creation_units, [&](const auto& row) { WriteUnit(out, row); });
+    write_list(out, manager.ability_grants, [&](const auto& row) { WriteAbility(out, row); });
+    write_list(out, manager.unlock_techs, [&](const auto& row) { WriteTech(out, row); });
+    write_list(out, manager.unlock_civics, [&](const auto& row) { WriteCivic(out, row); });
+    return out;
+}
+
+namespace {
+// Rebuild the local cached views from the already-loaded city ID lists. The
+// native code can resolve these through its player container on each query.
+void link_roster(district_placement::World& world, DistrictManager& manager,
+                 DistrictManager& next, DistrictStream::Storage& storage) {
+    auto& builder = world.terrain.builder;
+    auto& rules = builder.yields;
+    const auto owner = manager.GetPlayer().GetID();
+    const auto attached = world.players.find(owner);
+    if (attached != world.players.end() && attached->second != &manager)
+        throw std::invalid_argument("district manager differs from placement roster");
+    for (auto& [plot, site] : storage) {
+        auto& work = site.work;
+        if (world.placed.contains(plot) || work.GetOwner(rules) != owner ||
+            std::size_t(plot) >= builder.game.plots.size())
+            throw std::invalid_argument("district placement conflicts with map");
+        const auto* def = work.GetDefinition(manager.definitions);
+        const auto* city = work.GetCity(world);
+        if (def) site.defenses.hit_points = def->hit_points;
+        site.defenses.has_city = city != nullptr;
+        site.damage.garrison_max = site.defenses.GetMaxDamage(Defense::garrison, 0);
+        if (city) {
+            site.damage.city_center = work.IsCityCenter(world);
+            const auto defense = world.city_defenses ? world.city_defenses(*city) : CityDefenses{};
+            const auto hp = city->GetCombat().GetOuterDefenseHitPoints(defense, city->buildings);
+            site.damage.outer_max = site.defenses.GetMaxDamage(Defense::outer, hp);
+        }
+        site.state.defensible = district_placement::IsDefensible(work);
+    }
+    auto cities = builder.game.players.find(owner);
+    if (cities != builder.game.players.end()) {
+        for (auto& [id, city] : cities->second.cities) {
+            const auto* production = city.queue.effects.districts;
+            if (production && &production->player != &manager)
+                throw std::invalid_argument("city uses another district roster");
+        }
+    }
+
+    world.players[owner] = &manager;
+    for (auto& [plot, site] : storage) {
+        rules.plots.at(plot).district = &site.state;
+        auto& tile = builder.game.plots.at(plot);
+        tile.SetDistrict(site.work.id);
+        tile.district = site.state.type;
+    }
+    world.placed.merge(storage);
+    manager.districts = std::move(next.districts);
+    manager.slot_capacity = next.slot_capacity;
+    manager.peak_slot = next.peak_slot;
+    manager.district_serial = next.district_serial;
+    manager.free_slots = std::move(next.free_slots);
+    if (cities == builder.game.players.end()) return;
+    for (auto& [id, city] : cities->second.cities) {
+        auto* production = city.queue.effects.districts;
+        if (production) production->districts.clear();
+        auto& states = city.plot_state.districts;
+        states.clear();
+        for (const auto key : city.districts.ids) {
+            auto* work = world.EditDistrict(owner, key);
+            if (!work) continue;
+            if (production) production->districts.push_back(work);
+            states.push_back(&work->state);
+        }
+        for (auto& view : rules.cities)
+            if (view.key == city.key) view.districts = states;
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x2ae00e0
+In& DistrictStream::ReadDistricts(In& in) const {
+    if (!manager.owner || !manager.districts.empty() || manager.definitions.size() != districts.rows.size())
+        throw std::invalid_argument("district load requires a fresh initialized roster");
+    const auto version = take(in);
+    Storage storage;
+    DistrictManager next;
+    next.Reserve(manager.slot_capacity);
+    next.peak_slot = manager.peak_slot;
+    ReadContainer(in, next, storage);
+    if (version >= 6) {
+        Read(in, next.free_buildings);
+        Read(in, next.non_specialty_envoys);
+    }
+    // Keyed arrays retain initialized values for definitions absent in the save.
+    next.costs = manager.costs;
+    if (version <= 1) {
+        read_list(in, next.costs, [&](Id& value) { Read(in, value); });
+        for (auto i = next.costs.size(); i < manager.definitions.size(); ++i)
+            next.costs.push_back(manager.definitions[i].cost);
+    } else read_array(in, districts.rows, next.costs);
+    next.free_building_exceptions = manager.free_building_exceptions;
+    next.district_envoys = manager.district_envoys;
+    next.no_adjacent_city = manager.no_adjacent_city;
+    next.required_features = manager.required_features;
+    if (version >= 6) {
+        read_array(in, districts.rows, next.free_building_exceptions);
+        read_array(in, districts.rows, next.district_envoys);
+    }
+    if (version >= 7) read_array(in, districts.rows, next.no_adjacent_city);
+    if (version >= 8) read_array(in, features, next.required_features);
+    read_list(in, next.creation_yields, [&](auto& row) { ReadYield(in, row); });
+    if (version >= 3) read_list(in, next.creation_units, [&](auto& row) { ReadUnit(in, row); });
+    if (version >= 5) read_list(in, next.ability_grants, [&](auto& row) { ReadAbility(in, row); });
+    if (version >= 4) {
+        read_list(in, next.unlock_techs, [&](auto& row) { ReadTech(in, row); });
+        read_list(in, next.unlock_civics, [&](auto& row) { ReadCivic(in, row); });
+    }
+    link_roster(world, manager, next, storage);
+    manager.free_buildings = next.free_buildings;
+    manager.non_specialty_envoys = next.non_specialty_envoys;
+    manager.costs = std::move(next.costs);
+    manager.free_building_exceptions = std::move(next.free_building_exceptions);
+    manager.district_envoys = std::move(next.district_envoys);
+    manager.no_adjacent_city = std::move(next.no_adjacent_city);
+    manager.required_features = std::move(next.required_features);
+    manager.creation_yields = std::move(next.creation_yields);
+    if (version >= 3) manager.creation_units = std::move(next.creation_units);
+    if (version >= 5) manager.ability_grants = std::move(next.ability_grants);
+    if (version >= 4) {
+        manager.unlock_techs = std::move(next.unlock_techs);
+        manager.unlock_civics = std::move(next.unlock_civics);
+    }
+    return in;
+}
+} // namespace c6::initialization

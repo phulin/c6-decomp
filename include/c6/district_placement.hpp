@@ -26,6 +26,7 @@ struct Placed {
     plot_yield::DistrictState state;
     DistrictWork work;
     DistrictYields yields;
+    plot_yield::PropertyMap properties{};
     DistrictCombat defenses{};
     TurnDistrict damage{UINT32_MAX, defenses.damage, defenses.outer_damage};
     Placed(const plot_yield::Rules&, const Plot&, std::size_t person_classes);

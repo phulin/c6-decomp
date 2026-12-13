@@ -150,7 +150,9 @@ A loader can supply a specific ID via `register_district`. This reserves
 the slot without advancing the generation. Placement owns the stable
 objects and enforces one district per plot. The player manager indexes
 those objects in slot order. It accepts initialized storage for its
-container operations. Clear retains capacity and the peak slot.
+container operations. Clear retains capacity. The eight-byte store at
+`0x2ae3c13` resets both the occupied count and the peak slot. See the
+[district save records](district_stream.md) for slot order and restoration.
 
 City initialization at `0x2884d90` assigns the parent and resets the
 extra-district counter. `InitializeLists` at `0x2884c20` only queries the

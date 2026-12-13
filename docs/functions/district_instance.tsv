@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x2ae1280	c6::PlayerDistrictProduction::Create(PlotCoord, ...)	tests/district_instance.cpp player_creation	implemented	Forwards raw coordinates.
 0x2ae12a0	c6::PlayerDistrictProduction::CreateAt	tests/district_instance.cpp district_slots	implemented	Loader supplies stable, initialized storage.
 0x2ae12b0	c6::PlayerDistrictProduction::Destroy	tests/district_instance.cpp player_creation	implemented	Placement owns node destruction after the player slot is released.
-0x2ae3b30	c6::PlayerDistrictProduction::Clear	tests/district_instance.cpp district_slots	implemented	Retains slot capacity and peak. Placement owns storage.
+0x2ae3b30	c6::PlayerDistrictProduction::Clear	tests/district_instance.cpp district_slots	implemented	Retains slot capacity, clears count and peak together. Placement owns storage.
 0x2ae3db0	c6::PlayerDistrictProduction::Add	tests/district_instance.cpp district_slots	implemented	Initialized storage supplied. Failure reported by boolean so wrapped IDs remain valid.
 0x2ae3f10	c6::DistrictWork::SetLocation	tests/district_instance.cpp district_identity	implemented	Raw coordinates plus map index for construction.
 0x2ae3f40	c6::DistrictWork::SetType	tests/district_instance.cpp district_identity	implemented	-

@@ -90,6 +90,7 @@ cpp_checks!(pillage);
 cpp_checks!(district_adjacency);
 cpp_checks!(district_placement);
 cpp_checks!(district_instance, player_districts);
+cpp_checks!(district_stream);
 cpp_checks!(stockpile);
 cpp_checks!(resource_effects);
 cpp_checks!(power);
