@@ -1,5 +1,6 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
+#include "c6/player_bonuses.hpp"
 #include "c6/game_components.hpp"
 #include "c6/modifiers.hpp"
 #include "c6/religion.hpp"
@@ -410,6 +411,33 @@ void test_player_parameters() {
            !p.modifiers.tiles && !p.modifiers.scenario_scores[2] && !p.modifiers.healing_from_dispersal &&
            p.move_capital_district == -1 && p.difficulty == -1 && p.move_capital_project == 8 &&
            p.IsInitialized(), "shared clears preserve project and initialized flag");
+}
+
+void test_bonus_components() {
+    using B = player_effects::BonusComponent;
+    Fixture f;
+    const Hash keys[]{0x8001, 0x9002};
+    components::XP2Context parent;
+    components::XP2Game components(parent, [](auto, auto) {
+        return [] { return std::make_unique<c6::components::Component>(); };
+    });
+    auto& manager = components.CreatePlayerManager();
+    B::Register(manager, "Bonuses", [&] { return B::Create(f.game, keys); });
+    f.game.components = &components;
+    f.game.InitializePlayerManager();
+    expect(!B::Get(manager, 3) && manager.entries.size() == 3, "empty bonus slot and factory replacement");
+    auto* player = f.game.ManagerInitializePlayer(3, 1);
+    auto& row = manager.roster[3];
+    auto* component = B::Edit(manager, 3);
+    expect(component && component == B::Get(manager, 3) && component == B::Get(manager, &row) &&
+           component == B::Get(manager, row) && component == B::Edit(manager, row) &&
+           component == B::Edit(manager, &row) && component->state &&
+           &component->state->player == player && component->state->archive_id == 0x130003 &&
+           component->state->GetIndex(keys[1]) == 1, "registered bonus component binds the live player");
+    component->state->ChangeNumberOfModifiedCityTiles(4);
+    expect(player->modifiers.tiles == 4, "component modifies player state");
+    f.game.UninitializePlayerInstance(3);
+    expect(component->state->archive_id == UINT32_MAX, "component teardown");
 }
 
 void test_player_components() {
@@ -1629,6 +1657,7 @@ int main() {
         test_phase_setup();
         test_processor();
         test_component_startup();
+        test_bonus_components();
         test_player_components();
         test_player_lifecycle();
         test_player_parameters();

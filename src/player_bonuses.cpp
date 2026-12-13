@@ -18,6 +18,76 @@ Id pillage_amount(Id amount_q8) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x2a56540
+void BonusComponent::Register(components::PlayerManager& manager, const char* name, components::Factory make) {
+    manager.bonuses_index = manager.RegisterComponent(name, std::move(make));
+}
+
+// Linux XP2 RVA 0x2a565b0
+std::unique_ptr<BonusComponent> BonusComponent::Create(initialization::Initializer& game,
+                                                        std::span<const Hash> definitions) {
+    return std::make_unique<BonusComponent>(game, definitions);
+}
+
+// Linux XP2 RVA 0x2a56460
+const BonusComponent* BonusComponent::Get(const components::PlayerManager& manager, Id id) {
+    return Get(manager, manager.roster.at(id));
+}
+
+// Linux XP2 RVA 0x2a56490
+const BonusComponent* BonusComponent::Get(const components::PlayerManager& manager,
+                                          const components::PlayerComponents* player) {
+    return dynamic_cast<const BonusComponent*>(player->GetComponentByIndex(manager.bonuses_index));
+}
+
+// Linux XP2 RVA 0x2a564b0
+const BonusComponent* BonusComponent::Get(const components::PlayerManager& manager,
+                                          const components::PlayerComponents& player) {
+    return dynamic_cast<const BonusComponent*>(player.GetComponentByIndex(manager.bonuses_index));
+}
+
+// Linux XP2 RVA 0x2a564d0
+BonusComponent* BonusComponent::Edit(components::PlayerManager& manager, Id id) {
+    return Edit(manager, manager.roster.at(id));
+}
+
+// Linux XP2 RVA 0x2a56500
+BonusComponent* BonusComponent::Edit(components::PlayerManager& manager, components::PlayerComponents* player) {
+    return dynamic_cast<BonusComponent*>(player->EditComponentByIndex(manager.bonuses_index));
+}
+
+// Linux XP2 RVA 0x2a56520
+BonusComponent* BonusComponent::Edit(components::PlayerManager& manager, components::PlayerComponents& player) {
+    return dynamic_cast<BonusComponent*>(player.EditComponentByIndex(manager.bonuses_index));
+}
+
+void BonusComponent::InitializePlayer(Id id) {
+    auto& owner = *game.GetPlayer(id);
+    if (!state || &state->player != &owner) state.emplace(owner);
+    state->Initialize(definitions);
+}
+
+void BonusComponent::Uninitialize() {
+    if (state) state->Uninitialize();
+}
+
+// Linux XP2 RVA 0x2a567c0
+void Bonuses::Initialize(std::span<const Hash> definitions) {
+    archive_id = player.IsScratch() ? UINT32_MAX
+        : NotificationTarget{static_cast<std::int16_t>(player.GetID()), 0x13, 0}.GetBits();
+    Reset(definitions);
+}
+
+// Linux XP2 RVA 0x2a56840
+void Bonuses::Uninitialize() { archive_id = UINT32_MAX; }
+
+// Linux XP2 RVA 0x2a56850
+void Bonuses::Reset(std::span<const Hash> definitions) {
+    flat.clear();
+    flat.reserve(definitions.size());
+    for (Hash hash : definitions) flat.push_back({hash, 0});
+}
+
 // Linux XP2 RVA 0x2958a70
 Id Bonuses::GetTypeIndex(Hash type) const {
     if (type < flat.size()) return static_cast<Id>(type);

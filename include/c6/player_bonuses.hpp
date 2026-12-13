@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/game_components.hpp"
+#include <span>
 #include "c6/player_effects.hpp"
 #include "c6/score.hpp"
 #include "c6/stats.hpp"
@@ -32,6 +34,10 @@ struct Bonuses {
     struct FlatBonus { Hash hash; Id amount = 0; };
     std::vector<FlatBonus> flat{};
     const policies::PlayerPolicies* policies = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+    void Initialize(std::span<const Hash> definitions);
+    void Reset(std::span<const Hash> definitions);
+    void Uninitialize();
     Id GetTypeIndex(Hash type) const;
     Id GetIndex(Hash type) const;
     Id GetFlatBonus(Hash type) const;
@@ -63,6 +69,27 @@ struct Bonuses {
     void RemoveDistrictAddNavalUnits(Id type);
     std::vector<Id> GetDistrictAddNavalUnitsArray() const;
     bool GetDistrictAddNavalUnits(Id district) const;
+};
+
+// Factories run before XP2 assigns the owning player. Bind its existing
+// gameplay state when the player starts, retaining the loaded definition order.
+struct BonusComponent final : components::Component {
+    initialization::Initializer& game;
+    std::span<const Hash> definitions;
+    std::optional<Bonuses> state{};
+    BonusComponent(initialization::Initializer& owner, std::span<const Hash> rows)
+        : game(owner), definitions(rows) {}
+    static void Register(components::PlayerManager&, const char*, components::Factory);
+    static std::unique_ptr<BonusComponent> Create(initialization::Initializer&, std::span<const Hash>);
+    void InitializePlayer(Id id) override;
+    void Uninitialize() override;
+
+    static const BonusComponent* Get(const components::PlayerManager&, Id);
+    static const BonusComponent* Get(const components::PlayerManager&, const components::PlayerComponents*);
+    static const BonusComponent* Get(const components::PlayerManager&, const components::PlayerComponents&);
+    static BonusComponent* Edit(components::PlayerManager&, Id);
+    static BonusComponent* Edit(components::PlayerManager&, components::PlayerComponents*);
+    static BonusComponent* Edit(components::PlayerManager&, components::PlayerComponents&);
 };
 
 // The host owns the city creation, influence and reporting services.

@@ -13,6 +13,27 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
+void lifecycle() {
+    Player owner;
+    owner.id = 6;
+    Bonuses b{owner};
+    const Hash keys[]{0x10001, 0x20002, 0x10001};
+    b.flat = {{33, 123}};
+    b.great_person_favor = 9;
+    b.Initialize(keys);
+    check(b.archive_id == 0x130006 && b.flat.size() == 3 && b.GetIndex(keys[0]) == 0 &&
+          b.flat.back().hash == keys[0] && !b.GetFlatBonus(0) && b.great_person_favor == 9,
+          "nonscratch nonparticipant keeps a component ID and every definition row");
+    b.ChangeFlatBonus(1, 4);
+    b.Uninitialize();
+    check(b.archive_id == UINT32_MAX && b.GetFlatBonus(1) == 4, "teardown only clears archive id");
+    b.Reset(std::span(keys).first(2));
+    check(b.flat.size() == 2 && b.GetIndex(keys[1]) == 1 && !b.GetFlatBonus(1), "reset amounts");
+    owner.scratch = true;
+    b.Initialize({});
+    check(b.archive_id == UINT32_MAX && b.flat.empty(), "scratch bonus reset");
+}
+
 void flat_bonus() {
     Player owner;
     Bonuses b{owner};
@@ -219,6 +240,7 @@ void handlers() {
 } // namespace
 
 int main() try {
+    lifecycle();
     flat_bonus();
     amounts();
     assignments();

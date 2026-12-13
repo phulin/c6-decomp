@@ -426,6 +426,9 @@ struct AdjustPlayerEraScorePerSpySuccessfulMission {
 struct PlayerEras {
     GameEras& world;
     Int id; // -1 for a missing player parent
+    std::uint64_t archive_id = UINT32_MAX;
+    void Initialize(const initialization::Player&);
+    void Uninitialize();
 
     void Reset();
     [[nodiscard]] Int GetEra() const;

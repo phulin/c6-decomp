@@ -6,6 +6,24 @@
 
 namespace c6::elimination {
 
+// Linux XP2 RVA 0x2bf1400
+void PlayerRules::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2bf1410
+void PlayerRules::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2bf2020
+Hash PlayerRules::GetID() const { return 0xe6f44243; }
+
+// Linux XP2 RVA 0x2bf1de0
+void PlayerRules::PlayerIntroduced(initialization::Initializer& game, Id player, Hash reason) {
+    if (player == -1) return;
+    if (report) report(0xa4b6c9d5, reason, 0xf06a2af2, player);
+    if (static_cast<Hash>(player) >= game.player_to_index.size() || game.player_to_index[player] == -1) return;
+    if (auto* instance = game.GetPlayer(player); instance && introduced)
+        introduced(*instance, reason);
+}
+
 // Linux XP2 RVA 0x27cf200
 Hash Captivity::GetNumSpiesCaptured() const { return Hash(spies.size()); }
 

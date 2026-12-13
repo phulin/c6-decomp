@@ -135,6 +135,29 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     void ProcessPendingDiplomacy() override { trace.emplace_back("update"); }
 };
 
+void test_introduction() {
+    Fixture f;
+    auto& rules = f.host.rules;
+    rules.last_read_version = 11;
+    rules.InitializePostLoad();
+    check(rules.last_read_version == 11 && rules.GetID() == 0xe6f44243, "rule identity and postload");
+    rules.Initialize();
+    check(!rules.last_read_version, "rule version reset");
+    std::vector<Id> order;
+    rules.report = [&](Hash type, Hash reason, Hash key, Id id) {
+        check(type == 0xa4b6c9d5 && reason == 9 && key == 0xf06a2af2, "introduction report");
+        order.push_back(id);
+        if (id == 1) f.game.player_to_index[1] = -1;
+    };
+    rules.introduced = [&](init::Player& player, Hash reason) {
+        check(&player == &f.game.players[0] && reason == 9, "valid instance signal");
+        order.push_back(-2);
+    };
+    for (Id id : {-1, 0, 1, 9, -3, 80}) rules.PlayerIntroduced(f.game, id, 9);
+    check(order == std::vector<Id>{0, -2, 1, 9, -3, 80},
+          "skip sentinel, report before resolving the live slot and signal only valid players");
+}
+
 void test_new_game_defeat() {
     Fixture f{true};
     auto& g = f.game;
@@ -606,6 +629,7 @@ void test_victory() {
 
 int main() {
     try {
+        test_introduction();
         test_new_game_defeat();
         test_alive();
         test_defeat();

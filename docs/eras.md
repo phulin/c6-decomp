@@ -11,6 +11,12 @@ Construct `eras::GameEras` with the initializer, Great People, game techs, game 
 * Era durations carry the resolved XP1 minimum and maximum and the XP2 score adjustment. Great People supplies ordinary speed adjustment for turns. Thresholds use the separate scaling table on `rules.speed`. The default is Standard. For example, Quick uses 67% for turns and 90% for threshold scaling type `0x50b150fa`. An exact duration override takes precedence, with a zero result falling back to the ordinary cost percentage.
 * Effects run synchronously. Preserve active iteration orders and bindings while a callback runs. Agenda selection, event listeners, history lookups, human decisions and command legality belong to the host. The model excludes log-only top moments, archives and presentation.
 
+The [player startup functions](functions/player_startup.tsv) bind the
+player ID and assign archive type 20 only to participants. Initialization
+preserves the current era. Teardown clears that era and the archive ID but
+keeps the last observed world era. These checks cover the identifiers and
+state, with no archive serialization.
+
 ## Activation and transition order
 
 At `0x2aeead0` each of the technology and civic definition scans starts from the first chronological era. The first owned entry at the highest chronology wins within a scan. Equal chronologies across scans favor the technology. Player activation at `0x2aeea80` calls the existing initializer's `SetEra`, then records the world era after its signals. The personal era can move back from the starting era. Reset clears only the personal field.

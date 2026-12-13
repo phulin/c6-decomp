@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/relations.hpp"
+#include "c6/player_bonuses.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/eras.hpp"
 #include "c6/unit_lifetime.hpp"
@@ -262,7 +263,8 @@ PlayerManager& Game::CreatePlayerManager() {
 PlayerManager& XP2Game::CreatePlayerManager() {
     players.SetInstance(new PlayerManager);
     auto& manager = *players.GetInstance();
-    for (const char* name : {"Bonuses", "Governors", "Congress"})
+    player_effects::BonusComponent::Register(manager, "Bonuses", resolve(Group::player, "Bonuses"));
+    for (const char* name : {"Governors", "Congress"})
         manager.RegisterComponent(name, resolve(Group::player, name));
     manager.RegisterAIComponent("AIGovernors", resolve(Group::player_ai, "AIGovernors"));
     return manager;

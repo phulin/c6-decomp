@@ -156,7 +156,7 @@ void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
     game.players.at(owner).InitializeCivilization();
     PopulatePlayerStatsFromTribe(owner, tribe);
     game.effects.Run(Step::player_signal, owner);
-    if (introduced) introduced(owner, 0xc6b5c993);
+    players.rules.PlayerIntroduced(game, owner, 0xc6b5c993);
 
     tribe->ExpelForeignUnitsFromCamp(lifecycle);
     const auto index = tribe->GetTribeIndex();

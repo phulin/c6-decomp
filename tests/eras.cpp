@@ -345,6 +345,30 @@ void TestSpyMission() {
     check(!w.GetPlayerEraScorePerSpySuccessfulMission(1), "new game clears modifier");
 }
 
+void TestLifecycle() {
+    Fixture f;
+    auto& player = f.game.players[1];
+    auto& eras = f.player;
+    player.id = 1;
+    player.game_era = 4;
+    eras.Initialize(player);
+    check(eras.id == 1 && eras.archive_id == UINT32_MAX && eras.GetEra() == 1,
+          "nonparticipant keeps parent and current era");
+    player.ever_alive = true;
+    eras.Initialize(player);
+    check(eras.archive_id == 0x140001 && eras.GetGameEra() == 4, "participant archive identity");
+    eras.Uninitialize();
+    check(eras.archive_id == UINT32_MAX && eras.GetEra() == -1 && eras.GetGameEra() == 4,
+          "uninitialize clears current era only");
+    auto& scratch = f.game.scratch_player;
+    scratch.id = f.game.scratch_id;
+    scratch.era = 7;
+    eras.Initialize(scratch);
+    check(eras.archive_id == UINT32_MAX && eras.GetEra() == 7, "scratch slot");
+    eras.Uninitialize();
+    check(scratch.era == -1, "scratch teardown");
+}
+
 void TestPlayer() {
     Fixture f;
     auto& w = f.world;
@@ -783,6 +807,7 @@ int main() {
         TestScoreModifiers();
         TestScoreSignals();
         TestSpyMission();
+        TestLifecycle();
         TestPlayer();
         TestThresholds();
         TestShifts();

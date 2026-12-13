@@ -5,6 +5,14 @@ It also holds the player's Great Person favor modifier. Keep this binding
 with the player's Congress state for the player's lifetime. The effect
 initializers take decoded arguments, including signed Q8 amounts.
 
+The [startup checks](functions/player_startup.tsv) exercise a real bonus
+component in the player factory. Supply a stable span of government bonus
+hashes in definition order to `BonusComponent::Create`. The factory creates
+the component before the player initializes. At startup it binds the owner,
+assigns archive type 19 to every nonscratch player and zeroes the flat
+amounts, retaining duplicate definition rows. Reset leaves other bonus
+fields alone. Uninitialization clears the archive ID.
+
 ## Effect behavior
 
 * District and improvement plunder use a multiplier for whole amounts

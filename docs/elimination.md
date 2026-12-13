@@ -34,6 +34,13 @@ still present. The final test shows these bindings together.
 
 ## Ordered effects
 
+When a clan becomes a city-state, its [introduction](functions/player_startup.tsv)
+occurs after player setup and before camp removal. Player −1 produces no event.
+Other IDs first emit report `0xa4b6c9d5` with the introduction reason and
+the player field `0xf06a2af2`. Only a slot that still resolves after reporting
+emits the introduction signal. The tests include a report callback that
+invalidates the slot before lookup.
+
 * The defeat listener forwards the receiver, player and defeat type. The
   rules handler at `0x2bf15b0` checks the receiver ID only. Even a repeated
   defeat reaches the configuration write and rebuilds the allocation-order

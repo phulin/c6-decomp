@@ -1346,19 +1346,35 @@ void GameEras::DoTurn(Int turn) {
     SetCurrentEra(next, turn);
 }
 
+// Linux XP2 RVA 0x2aee6c0
+void PlayerEras::Initialize(const initialization::Player& player) {
+    id = player.GetID();
+    archive_id = player.IsParticipant()
+        ? NotificationTarget{static_cast<std::int16_t>(id), 0x14, 0}.GetBits() : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2aee680
+void PlayerEras::Uninitialize() {
+    archive_id = UINT32_MAX;
+    Reset();
+}
+
 // Linux XP2 RVA 0x2aee750
 void PlayerEras::Reset() {
-    world.game.players.at(id).era = -1;
+    auto& game = world.game;
+    (id == game.scratch_id ? game.scratch_player : game.players.at(id)).era = -1;
 }
 
 // Linux XP2 RVA 0x24235f0
 Int PlayerEras::GetEra() const {
-    return world.game.players.at(id).era;
+    const auto& game = world.game;
+    return (id == game.scratch_id ? game.scratch_player : game.players.at(id)).era;
 }
 
 // Linux XP2 RVA 0x2036940
 Int PlayerEras::GetGameEra() const {
-    return world.game.players.at(id).game_era;
+    const auto& game = world.game;
+    return (id == game.scratch_id ? game.scratch_player : game.players.at(id)).game_era;
 }
 
 // Linux XP2 RVA 0x2aee980

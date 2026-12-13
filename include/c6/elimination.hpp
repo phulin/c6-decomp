@@ -2,6 +2,7 @@
 
 #include "c6/city_transfer.hpp"
 #include "c6/espionage.hpp"
+#include "c6/game_components.hpp"
 #include "c6/victory.hpp"
 
 namespace c6::emergency { struct Manager; }
@@ -13,6 +14,16 @@ using initialization::Id;
 using found_city::Record;
 using victory::Player;
 using victory::Unsubscribe;
+
+struct PlayerRules final : components::Component {
+    Hash last_read_version = 0;
+    std::function<void(Hash event, Hash reason, Hash key, Id)> report{};
+    std::function<void(initialization::Player&, Hash)> introduced{};
+    void Initialize() override;
+    void InitializePostLoad() override;
+    [[nodiscard]] Hash GetID() const;
+    void PlayerIntroduced(initialization::Initializer&, Id player, Hash reason);
+};
 
 struct CapturedSpy {
     Id owner;
@@ -62,6 +73,7 @@ struct World final : victory::VictoryEffects, victory::DefeatEffects {
     initialization::Initializer& game;
     TurnEffects& turns;
     emergency::Manager* emergencies = nullptr;
+    PlayerRules rules{};
     bool occupied_forever = false;
     requirements::Signal<Id> player_begin;
     victory::DiplomaticPoints diplomatic_points;

@@ -455,8 +455,9 @@ void convert() {
         check(id == minor && f.config.slots[id].status == 1 && !f.game.players[id].initialized, "slot report");
         f.order += 'B';
     };
-    c.introduced = [&](Id id, Hash reason) {
-        check(id == minor && reason == 0xc6b5c993 && t.alive, "introduction before removal");
+    f.players.rules.introduced = [&](initialization::Player& player, Hash reason) {
+        check(&player == &f.game.players[minor] && reason == 0xc6b5c993 && t.alive,
+              "introduction before removal");
         f.order += 'I';
     };
     c.validity_report = [&](Hash event, PlotCoord at, Id) {

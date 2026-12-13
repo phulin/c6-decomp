@@ -517,7 +517,7 @@ components::Component* attached_component(components::Game* game, Id id, Kind ki
     if (!manager) return nullptr;
     auto& player = manager->roster.at(id);
     switch (kind) {
-    case Kind::bonuses: return player.EditComponentByIndex(0);
+    case Kind::bonuses: return player.EditComponentByIndex(manager->bonuses_index);
     case Kind::governors: return player.EditComponentByIndex(1);
     case Kind::congress: return player.EditComponentByIndex(2);
     case Kind::ai_governors: return player.EditAIComponentByIndex(0);
@@ -570,6 +570,9 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
         // A grant state can predate allocation or survive a previous teardown.
         if (kind == Kind::techs && grants && grants->players.contains(id))
             grants->players.at(id).techs.Initialize(grants->techs, player);
+        if (kind == Kind::eras) {
+            if (auto* eras = player.EditEras()) eras->Initialize(player);
+        }
         if (kind == Kind::great_people_points) {
             if (auto* points = player.EditGreatPeoplePoints(); points && points->GetPlayer())
                 points->Initialize(points->EditPlayer());
@@ -627,6 +630,9 @@ void Initializer::UninitializePlayerInstance(Id id) {
     auto uninitialize = [&](Kind kind) {
         if (kind == Kind::techs && grants && grants->players.contains(id))
             grants->players.at(id).techs.Uninitialize();
+        if (kind == Kind::eras) {
+            if (auto* eras = player.EditEras()) eras->Uninitialize();
+        }
         if (kind == Kind::great_people_points) {
             if (auto* points = player.EditGreatPeoplePoints()) points->Uninitialize();
         }
