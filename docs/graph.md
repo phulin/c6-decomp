@@ -2,16 +2,16 @@
 
 ## Current implementation estimate
 
-At `6b84d331` there are 16,511 implemented and 42 partial addresses across
-the project. The stock walk reaches 38,450 addresses, including 12,112
-with records. The role screen selects 728 runtime and 2,189 catalog gaps.
-Of these 2,917 addresses, 279 belong to closures or helpers reconstructed
+At `b5c1e3f8` there are 16,570 implemented and 42 partial addresses across
+the project. The stock walk reaches 38,450 addresses, including 12,145
+with records. The role screen selects 707 runtime and 2,181 catalog gaps.
+Of these 2,888 addresses, 279 belong to closures or helpers reconstructed
 with their enclosing functions. Their 120 enclosing functions consist of
 89 already in the pending set and 31 already implemented. Review those
 31 for callback behavior. Folding a closure does not prove its behavior.
 
-That leaves **2,638 distinct pending functions** in the stock estimate.
-Taking the union with both sensitivity scenarios gives **3,316**. For
+That leaves **2,609 distinct pending functions** in the stock estimate.
+Taking the union with both sensitivity scenarios gives **3,289**. For
 these counts, select `RUNTIME | CATALOG` rows from `coverage.tsv` where
 `walk` is set, optionally also including `record_roots` or `extra_slots`.
 Replace addresses tagged `lambda` in [the additional address table](scaffold_outside.tsv)
