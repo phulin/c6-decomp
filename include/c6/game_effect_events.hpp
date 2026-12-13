@@ -3,8 +3,13 @@
 #include "c6/geometry.hpp"
 #include "c6/modifiers.hpp"
 
-namespace c6 { struct NotificationTarget; }
-namespace c6::initialization { struct StartingUnit; }
+namespace c6 { struct NotificationTarget; struct WorkerCityID; }
+namespace c6::initialization { struct StartingUnit; struct Player; }
+namespace c6::diplomacy { struct DiplomaticRelations; enum class RelationSignal; }
+namespace c6::requirements { struct CitySignals; }
+namespace c6::great_people { struct GreatActivation; }
+namespace c6::modifiers::collections { struct AllianceReference; struct Roster; }
+namespace c6::modifiers::events { struct Objects; }
 
 namespace c6::modifiers {
 
@@ -46,6 +51,30 @@ public:
 #endif // XP2 scaffold
 };
 
+struct AllianceEffects {
+    ModifierSystem& system;
+    const diplomacy::DiplomaticRelations& relations;
+    std::function<Object(const collections::AllianceReference&)> make_object;
+    struct Row { Id type, minimum_level; std::string modifier; };
+    std::vector<Row> rows{};
+};
+
+struct EventRules {
+    events::Objects& objects;
+    ModifierSystem& system;
+    using Names = std::vector<std::string>;
+    Names game{};
+    std::function<Object(Id subtype, Id value)> game_object{};
+    using Hash = std::uint32_t;
+    // TraitModifiers rows after the left joins to LeaderTraits and CivilizationTraits.
+    struct TraitRow { std::optional<Hash> leader, civilization; std::string modifier; };
+    std::vector<TraitRow> traits{};
+    std::map<Hash, Hash> inherit_from{};
+    std::optional<Hash> barbarian_leader{};
+    enum class Target { player, district, wonder, unit, military, city };
+    std::map<std::pair<Id, Target>, Names> actions{};
+};
+
 class GameEventHandler {
 public:
     using Unit = initialization::StartingUnit;
@@ -55,6 +84,18 @@ public:
     ~GameEventHandler();
     void Listen(Unsubscribe);
     void BindMovement(Movement&);
+    void OnRelationSignal(AllianceEffects&, diplomacy::RelationSignal, Id first, Id second, Id value);
+    void OnAllianceStarted_AttachGameEffects(AllianceEffects&, const collections::AllianceReference&);
+    void OnAllianceEnded_DetachGameEffects(AllianceEffects&, const collections::AllianceReference&);
+    void OnAllianceLeveled_ReapplyGameEffects(AllianceEffects&, Id first, Id second, Id new_level);
+    void BindPlayerInitialization(EventRules&, collections::Roster&);
+    void OnPlayerInitialized_AttachGameEffects(EventRules&, const initialization::Player*);
+    void OnGameStarted_AttachGameEffects(EventRules&);
+    void BindAnnexation(EventRules&, requirements::CitySignals&);
+    void OnPlotAnnexed_ReapplyGameEffects(EventRules&, const Map::Plot&, WorkerCityID old_city);
+    void BindActivation(EventRules&, const great_people::GreatActivation&);
+    void OnGreatPersonActivated_AttachGameEffects(EventRules&, const great_people::GreatActivation&,
+                                                 const Unit*, Id person);
     Unsubscribe WhenUnitMoves(NotificationTarget, Movement::Callback);
     Unsubscribe WhenPlayerUnitMoves(Id owner, Movement::Callback);
 
@@ -79,24 +120,10 @@ public:
     // No separate body
     GameEffects::GameEventHandler & operator=(GameEffects::GameEventHandler &&);
 protected:
-    // XP2 declaration 0x23e6aa0  stock behavior
-    void OnAllianceLeveled_ReapplyGameEffects(GameCore::Player::Instance & playera, GameCore::Player::Instance & playerb, int newLevel);
-    // XP2 declaration 0x23e6580  stock behavior
-    void OnAllianceStarted_AttachGameEffects(const GameEffects::AllianceReference & alliance);
-    // XP2 declaration 0x23e68c0  stock behavior
-    void OnAllianceEnded_DetachGameEffects(const GameEffects::AllianceReference & alliance);
-    // XP2 declaration 0x23e2a80  stock behavior
-    void OnPlayerInitialized_AttachGameEffects(const GameEffects::PlayerReference & player);
     // XP2 declaration 0x23e2db0  stock conditional
     void OnPlayerAgendaAdded_AttachGameEffects(const GameEffects::PlayerReference & player, GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility);
-    // XP2 declaration 0x23e3490  stock behavior
-    void OnGameStarted_AttachGameEffects();
-    // XP2 declaration 0x23e5370  stock behavior
-    void OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::Instance * unit, GameCore::GreatPersonIndividualTypes greatPerson);
     // XP2 declaration 0x23e6ff0
     void OnPrideMomentComplimented_AttachGameEffects(int momentID, GameCore::MomentTypes momentType, GameCore::PlayerTypes player, GameCore::PlayerTypes recipient);
-    // XP2 declaration 0x23e72c0  stock behavior
-    void OnPlotAnnexed_ReapplyGameEffects(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, GameCore::Map::Plot::Instance * pkPlot, GameCore::Player::CityID oldCityId);
     // XP2 declaration 0x23e77a0
     void OnGreatWorkAdded_AttachGameEffects(GameCore::City::Instance * pkCity, GameCore::GreatWorkTypes eGreatWork);
     // XP2 declaration 0x23e7a70

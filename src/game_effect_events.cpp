@@ -1,6 +1,14 @@
 #include "c6/game_effect_events.hpp"
 
-#include "c6/unit_lifetime.hpp"
+#include "c6/city_requirements.hpp"
+#include "c6/diplomatic_collections.hpp"
+#include "c6/effect_owners.hpp"
+#include "c6/fortify.hpp"
+#include "c6/great_activation.hpp"
+#include "c6/player_events.hpp"
+#include "c6/relations.hpp"
+
+#include <set>
 
 namespace c6::modifiers {
 
@@ -108,6 +116,195 @@ void GameEventHandler::BindMovement(Movement& moved) {
         }));
 }
 
+namespace {
+
+std::vector<Definition> Definitions(ModifierSystem& system, EventRules::Names names) {
+    std::ranges::sort(names);
+    std::vector<Definition> result;
+    for (const auto& name : names) {
+        if (auto def = system.GetModifierDefinition(name)) result.push_back(std::move(def));
+    }
+    return result;
+}
+
+void Attach(ModifierSystem& system, const Object& owner, const std::vector<Definition>& definitions) {
+    for (const auto& def : definitions) system.AttachModifier(owner, def, true);
+}
+
+Object ActionTarget(events::Objects& objects, const great_people::GreatActivation& activation,
+                    const initialization::StartingUnit& unit, Id person, EventRules::Target target) {
+    using Target = EventRules::Target;
+    auto& grants = activation.world.grants;
+    if (target == Target::player) return objects.MakeObject(grants.game.GetPlayer(unit.GetOwner()));
+    if (target == Target::unit) return objects.MakeObject(&unit);
+    if (target == Target::military) {
+        const auto domain = activation.actions.at(person).military_domain.value_or(2);
+        if (!grants.game.map) return {};
+        const auto location = unit.GetLayeredLocation(grants.occupants);
+        for (const auto key : grants.occupants.GetUnits(location)) {
+            auto owner = grants.players.find(key.owner);
+            if (owner == grants.players.end()) continue;
+            auto* other = owner->second.FindByID(key.id);
+            if (!other) continue;
+            const auto& move = owner->second.movement.units.at(key.id);
+            if (fortify::IsCombat(move) && move.domain == domain) return objects.MakeObject(other);
+        }
+        return {};
+    }
+    if (!grants.game.map) return {};
+    const auto* plot = unit.GetPlot(*grants.game.map);
+    if (!plot) return {};
+    if (target == Target::city) {
+        const auto key = activation.world.plots.at(plot->index).purchased;
+        if (!key) return {};
+        NotificationTarget component{-1, 2, key->id};
+        component.SetOwner(key->owner);
+        return component.IsValid() ? objects.MakeObject(objects.FindCity(component)) : Object{};
+    }
+    const auto it = activation.sites.find(plot->index);
+    if (it == activation.sites.end() || !it->second.district) return {};
+    const auto* placed = it->second.district;
+    if (target == Target::wonder) {
+        if (it->second.wonder_complete || placed->GetType() != activation.wonder_district) return {};
+    } else {
+        auto required = activation.actions.at(person).district;
+        if (required == -1) return {};
+        const auto districts = activation.districts.find(unit.GetOwner());
+        if (districts != activation.districts.end()) required = districts->second->GetBuildDistrict(required);
+        if (required != placed->GetType()) return {};
+    }
+    return objects.MakeObject(placed);
+}
+
+} // namespace
+
+void GameEventHandler::OnRelationSignal(AllianceEffects& effects, diplomacy::RelationSignal signal,
+                                        Id first, Id second, Id value) {
+    using enum diplomacy::RelationSignal;
+    if (signal == alliance_started) OnAllianceStarted_AttachGameEffects(effects, {first, second, value});
+    if (signal == alliance_ended) OnAllianceEnded_DetachGameEffects(effects, {first, second, value});
+    if (signal == alliance_level) OnAllianceLeveled_ReapplyGameEffects(effects, first, second, value);
+}
+
+// Linux XP2 RVA 0x23e6580
+void GameEventHandler::OnAllianceStarted_AttachGameEffects(
+        AllianceEffects& effects, const collections::AllianceReference& ref) {
+    if (ref.second == -1 || ref.first == -1 || ref.type == -1) return;
+    const auto& relations = effects.relations;
+    const auto level = relations.player(ref.first).GetAllianceLevelWithPlayer(ref.second, relations);
+    EventRules::Names names;
+    for (const auto& row : effects.rows) {
+        if (row.type == ref.type && row.minimum_level <= level) names.push_back(row.modifier);
+    }
+    const auto definitions = Definitions(effects.system, std::move(names));
+    if (!definitions.empty()) Attach(effects.system, effects.make_object(ref), definitions);
+}
+
+// Linux XP2 RVA 0x23e68c0
+void GameEventHandler::OnAllianceEnded_DetachGameEffects(
+        AllianceEffects& effects, const collections::AllianceReference& ref) {
+    if (ref.second == -1 || ref.first == -1 || ref.type == -1) return;
+    effects.system.ObjectDestroyed(effects.make_object(ref));
+}
+
+// Linux XP2 RVA 0x23e6aa0
+void GameEventHandler::OnAllianceLeveled_ReapplyGameEffects(AllianceEffects& effects, Id first, Id second, Id) {
+    const auto type = effects.relations.GetAllianceType(first, second);
+    if (type == -1) return;
+    const auto ref = collections::MakeAllianceReference({{}, first}, {{}, second}, type);
+    OnAllianceEnded_DetachGameEffects(effects, ref);
+    OnAllianceStarted_AttachGameEffects(effects, ref);
+}
+
+void GameEventHandler::BindPlayerInitialization(EventRules& rules, collections::Roster& roster) {
+    Listen(roster.player_initialized.Subscribe([this, &rules](const collections::Player& player) {
+        OnPlayerInitialized_AttachGameEffects(rules, rules.objects.world.grants.game.GetPlayer(player.id));
+    }));
+}
+
+// Linux XP2 RVA 0x23e2a80
+void GameEventHandler::OnPlayerInitialized_AttachGameEffects(EventRules& rules, const initialization::Player* player) {
+    if (!player || !player->WasEverAlive()) return;
+    const auto& game = rules.objects.world.grants.game;
+    const auto& config = game.GetConfiguration(player->GetID());
+    const auto& leaders = game.config.leaders;
+    auto leader = config.level == initialization::barbarian
+        ? rules.barbarian_leader.value_or(initialization::none) : config.leader;
+    if (config.level != initialization::barbarian && leader < leaders.size()) {
+        const auto it = std::ranges::find(leaders, Id(leader), &std::pair<const EventRules::Hash, Id>::second);
+        leader = it == leaders.end() ? initialization::none : it->first;
+    }
+    std::set<EventRules::Hash> tree;
+    if (leader != initialization::none && leaders.contains(leader)) {
+        while (tree.insert(leader).second) {
+            const auto parent = rules.inherit_from.find(leader);
+            if (parent == rules.inherit_from.end()) break;
+            leader = parent->second;
+        }
+    }
+    const bool known_civ = game.config.civilizations.contains(config.civilization);
+    EventRules::Names names;
+    for (const auto& row : rules.traits) {
+        if ((row.leader && tree.contains(*row.leader)) || (known_civ && row.civilization == config.civilization))
+            names.push_back(row.modifier);
+    }
+    const auto definitions = Definitions(rules.system, std::move(names));
+    Attach(rules.system, rules.objects.MakeObject(player), definitions);
+}
+
+// Linux XP2 RVA 0x23e3490
+void GameEventHandler::OnGameStarted_AttachGameEffects(EventRules& rules) {
+    const auto definitions = Definitions(rules.system, rules.game);
+    if (!definitions.empty()) Attach(rules.system, rules.game_object(0, 0), definitions);
+}
+
+void GameEventHandler::BindAnnexation(EventRules& rules, requirements::CitySignals& signals) {
+    Listen(signals.plot_annexed.Subscribe([this, &rules](Id, const requirements::CityView*,
+                                                         const Map::Plot* plot, WorkerCityID old_city) {
+        if (plot) OnPlotAnnexed_ReapplyGameEffects(rules, *plot, old_city);
+    }));
+}
+
+// Linux XP2 RVA 0x23e72c0
+void GameEventHandler::OnPlotAnnexed_ReapplyGameEffects(EventRules& rules, const Map::Plot& plot,
+                                                       WorkerCityID old_city) {
+    auto& objects = rules.objects;
+    const auto type = objects.plots.plots.at(plot.index).GetImprovementType();
+    if (type == -1) return;
+    events::ImprovementReference old{objects.world, &plot, type};
+    old.city.Set(old_city.owner, old_city.id);
+    rules.system.ObjectDestroyed(objects.pool.Share(std::make_shared<events::ImprovementObject>(old)));
+    if (std::uint32_t(type) >= objects.plots.defs.improvements.size()) return;
+    const auto row = objects.rules.find({events::Source::improvement, type});
+    if (row == objects.rules.end()) return;
+    const auto definitions = Definitions(rules.system, row->second.modifiers);
+    if (definitions.empty()) return;
+    const events::ImprovementReference current{objects.world, &plot, type};
+    Attach(rules.system, objects.pool.Share(std::make_shared<events::ImprovementObject>(current)), definitions);
+}
+
+void GameEventHandler::BindActivation(EventRules& rules, const great_people::GreatActivation& activation) {
+    auto& signals = activation.world.grants.game.GetSignals();
+    Listen(signals.great_person_activated.Subscribe([this, &rules, &activation](const Unit* unit, Id person) {
+        OnGreatPersonActivated_AttachGameEffects(rules, activation, unit, person);
+    }));
+}
+
+// Linux XP2 RVA 0x23e5370
+void GameEventHandler::OnGreatPersonActivated_AttachGameEffects(
+        EventRules& rules, const great_people::GreatActivation& activation, const Unit* unit, Id person) {
+    if (!unit || person == -1 || !activation.people.IndividualAt(person)) return;
+    using Target = EventRules::Target;
+    for (auto target : {Target::player, Target::district, Target::wonder, Target::unit, Target::military, Target::city}) {
+        const auto row = rules.actions.find({person, target});
+        if (row == rules.actions.end()) continue;
+        const auto definitions = Definitions(rules.system, row->second);
+        if (definitions.empty()) continue;
+        if (auto object = ActionTarget(rules.objects, activation, *unit, person, target))
+            Attach(rules.system, object, definitions);
+    }
+}
+
 } // namespace c6::modifiers
 
 #if 0 // XP2 scaffold
@@ -120,41 +317,13 @@ c6::modifiers::GameEventHandler::GameEventHandler(GameEffects::Instance & gameEf
 c6::modifiers::GameEventHandler::~GameEventHandler() {
     throw "TODO: reconstruct 0x23e7cf0";
 }
-// XP2 pending 0x23e6aa0
-void c6::modifiers::GameEventHandler::OnAllianceLeveled_ReapplyGameEffects(GameCore::Player::Instance & playera, GameCore::Player::Instance & playerb, int newLevel) {
-    throw "TODO: reconstruct 0x23e6aa0";
-}
-// XP2 pending 0x23e6580
-void c6::modifiers::GameEventHandler::OnAllianceStarted_AttachGameEffects(const GameEffects::AllianceReference & alliance) {
-    throw "TODO: reconstruct 0x23e6580";
-}
-// XP2 pending 0x23e68c0
-void c6::modifiers::GameEventHandler::OnAllianceEnded_DetachGameEffects(const GameEffects::AllianceReference & alliance) {
-    throw "TODO: reconstruct 0x23e68c0";
-}
-// XP2 pending 0x23e2a80
-void c6::modifiers::GameEventHandler::OnPlayerInitialized_AttachGameEffects(const GameEffects::PlayerReference & player) {
-    throw "TODO: reconstruct 0x23e2a80";
-}
 // XP2 pending 0x23e2db0
 void c6::modifiers::GameEventHandler::OnPlayerAgendaAdded_AttachGameEffects(const GameEffects::PlayerReference & player, GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility) {
     throw "TODO: reconstruct 0x23e2db0";
 }
-// XP2 pending 0x23e3490
-void c6::modifiers::GameEventHandler::OnGameStarted_AttachGameEffects() {
-    throw "TODO: reconstruct 0x23e3490";
-}
-// XP2 pending 0x23e5370
-void c6::modifiers::GameEventHandler::OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::Instance * unit, GameCore::GreatPersonIndividualTypes greatPerson) {
-    throw "TODO: reconstruct 0x23e5370";
-}
 // XP2 pending 0x23e6ff0
 void c6::modifiers::GameEventHandler::OnPrideMomentComplimented_AttachGameEffects(int momentID, GameCore::MomentTypes momentType, GameCore::PlayerTypes player, GameCore::PlayerTypes recipient) {
     throw "TODO: reconstruct 0x23e6ff0";
-}
-// XP2 pending 0x23e72c0
-void c6::modifiers::GameEventHandler::OnPlotAnnexed_ReapplyGameEffects(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, GameCore::Map::Plot::Instance * pkPlot, GameCore::Player::CityID oldCityId) {
-    throw "TODO: reconstruct 0x23e72c0";
 }
 // XP2 pending 0x23e77a0
 void c6::modifiers::GameEventHandler::OnGreatWorkAdded_AttachGameEffects(GameCore::City::Instance * pkCity, GameCore::GreatWorkTypes eGreatWork) {
