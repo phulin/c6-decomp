@@ -5,6 +5,9 @@ It can run individual calculations and replay small command sequences. The
 [handoff](HANDOFF.md) describes the reconstructed systems and their limits.
 A complete match still requires additional gameplay systems and integration.
 
+See the [XP2 class generator](docs/classes.md) for local reference headers,
+assembly comments and links to the reconstructed C++ and tests.
+
 ## Build and run
 
 The [research catalog loader](docs/research_init.md) uses the system SQLite 3
