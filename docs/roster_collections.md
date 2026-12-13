@@ -8,3 +8,9 @@ The [function records](functions/roster_collections.tsv) cover the Linux XP2 typ
 * The owner city retains the resolved wrapper. The city training stream resolves the city again and compares the instance pointer. The player training stream checks the source city's owner. Neither training stream nor the built-city stream supplies a snapshot.
 
 The tests use synthetic ordered rosters and signal delivery. No engine comparison was run. Invalid handles and absent object interfaces are tested separately. For a built-city stream constructed without a player interface, the host starts the cached player ID at -1. The native initialization path leaves that field unchanged. Reinitializing a collection disconnects its previous signal handlers.
+
+For `COLLECTION_UNIT_NEAREST_OWNER_CITY`, bind `nearest_owner_city` to the
+[existing village query](functions/village.tsv) and resolve its result to the
+city wrapper. Both city creation and destruction cause a fresh lookup for
+the owning player. The village test exercises unit location changes and an
+invalid plot through the same collection instance.

@@ -478,6 +478,32 @@ bool PlayerTrainedUnits::OnInitialize() {
     return true;
 }
 
+// Linux XP2 RVA 0x23a0640
+std::string_view UnitNearestOwnerCity::GetTypeName() { return "COLLECTION_UNIT_NEAREST_OWNER_CITY"; }
+
+bool UnitNearestOwnerCity::GetItems(Objects& out) {
+    if (auto city = data_.nearest_owner_city(GetOwner())) out.push_back(std::move(city));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a0850
+bool UnitNearestOwnerCity::OnInitialize() {
+    Disconnect();
+    if (!GetOwner() || !data_.player_id(GetOwner())) return false;
+    handles_[0] = data_.built.Subscribe(
+        // Linux XP2 RVA 0x240eba0
+        [this](const City& city, bool) { OnCityBuiltOrDestroyed(city); });
+    handles_[1] = data_.city_destroyed.Subscribe(
+        // Linux XP2 RVA 0x240ec80
+        [this](const City& city) { OnCityBuiltOrDestroyed(city); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23a09a0
+void UnitNearestOwnerCity::OnCityBuiltOrDestroyed(const City& city) {
+    if (data_.player_id(GetOwner()).value_or(-1) == city.key.owner) Invalidate();
+}
+
 namespace {
 template<class T>
 CollectionFactory MakeFactory(Roster& data, std::uint32_t type) {
@@ -489,6 +515,8 @@ CollectionFactory MakeFactory(Roster& data, std::uint32_t type) {
 }
 
 std::optional<CollectionFactory> Roster::Factory(std::uint32_t type, std::string_view name) {
+    if (name == UnitNearestOwnerCity::GetTypeName() && nearest_owner_city)
+        return MakeFactory<UnitNearestOwnerCity>(*this, type);
     if (name == AllPlayers::GetTypeName()) return MakeFactory<AllPlayers>(*this, type);
     if (name == AllUnits::GetTypeName()) return MakeFactory<AllUnits>(*this, type);
     if (name == MajorPlayers::GetTypeName()) return MakeFactory<MajorPlayers>(*this, type);

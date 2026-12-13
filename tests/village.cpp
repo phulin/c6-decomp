@@ -1,4 +1,5 @@
 #include "c6/village.hpp"
+#include "c6/roster_collections.hpp"
 
 #include "c6/congress.hpp"
 #include "c6/espionage.hpp"
@@ -668,9 +669,41 @@ void nearest_city() {
     expect(collection.GetItems({-1}, items) && items.empty(), "no owner");
     expect(collection.GetItems({0, &f.unit}, items) && items.size() == 1 && items[0] == &f.city,
            "unit resolves owning city");
+
+    namespace col = c6::modifiers::collections;
+    col::Roster roster;
+    auto owner = std::make_shared<modifiers::ModifierObject>(10);
+    auto wrapper = std::make_shared<modifiers::ModifierObject>(11);
+    roster.player_id = [&](const modifiers::Object& obj) -> std::optional<Int> {
+        if (obj == owner) return 0;
+        return {};
+    };
+    roster.nearest_owner_city = [&](const modifiers::Object& obj) -> modifiers::Object {
+        std::vector<CityRecord*> found;
+        collection.GetItems({roster.player_id(obj).value_or(-1), &f.unit}, found);
+        return found.empty() || found.front() != &f.city ? nullptr : wrapper;
+    };
+    auto name = col::UnitNearestOwnerCity::GetTypeName();
+    expect(name == "COLLECTION_UNIT_NEAREST_OWNER_CITY", "nearest city type");
+    auto factory = roster.Factory(1, name);
+    expect(factory && !factory->create({}) && !factory->create(wrapper), "player interface required");
+    auto bound = std::dynamic_pointer_cast<col::UnitNearestOwnerCity>(factory->create(owner));
+    modifiers::Objects out;
+    expect(bound && bound->Items(out) && out == modifiers::Objects{wrapper}, "nearest city wrapper");
+    int changes = 0;
+    bound->GetOnChanged().Subscribe([&] { ++changes; });
+    col::City own{wrapper, {0,42}}, foreign{wrapper, {1,42}};
+    roster.built.Emit(own, true);
+    roster.built.Emit(foreign, false);
+    roster.city_destroyed.Emit(foreign);
+    roster.city_destroyed.Emit(own);
+    bound->OnCityBuiltOrDestroyed(own);
+    expect(changes == 3, "nearest city refresh checks owner on both events");
+
     f.unit.operations.location = initialization::invalid;
     collection.GetItems({0, &f.unit}, items);
     expect(items.size() == 1, "no unit plot");
+    expect(bound->Items(out) && out.empty(), "re-query after unit leaves plot");
     collection.GetItems({0, nullptr, 42}, items);
     expect(items.size() == 2 && items.back() == &f.city, "city object is its own target");
     f.city.city.population = 2;

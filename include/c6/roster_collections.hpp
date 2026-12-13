@@ -46,6 +46,8 @@ struct Roster {
     std::function<const Player*(Id)> player;
     std::function<std::optional<WorkerCityID>(const Object&)> city_id;
     std::function<const City*(WorkerCityID)> city;
+    // Resolve the unit or city subject via village::UnitNearestOwnerCity::GetItems.
+    std::function<Object(const Object&)> nearest_owner_city{};
 
     requirements::Signal<const Player&> player_initialized, player_destroyed, revived;
     requirements::Signal<const City&, bool> built;
@@ -184,6 +186,14 @@ struct PlayerGovernors final : RosterCollection {
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
+};
+
+struct UnitNearestOwnerCity final : RosterCollection {
+    using RosterCollection::RosterCollection;
+    static std::string_view GetTypeName();
+    bool GetItems(Objects& out) override;
+    bool OnInitialize() override;
+    void OnCityBuiltOrDestroyed(const City&);
 };
 
 struct PlayerTrainedUnits final : RosterCollection {
