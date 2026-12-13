@@ -1,6 +1,7 @@
 #include "c6/combat.hpp"
 #include "c6/combat_strength.hpp"
 #include "c6/fortify.hpp"
+#include "c6/policies.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/random.hpp"
 
@@ -153,9 +154,9 @@ std::int32_t float_q8(float value)
 std::int32_t health_and_fuel(const MeleeUnit& unit)
 {
     std::int32_t modifier = 0;
-    if (!unit.no_reduction_for_damage) {
+    if (!unit.IsNoReductionForDamage()) {
         const auto percent = multiply(unit.damage, 100) / max_hit_points;
-        modifier = subtract(0, GetStrengthReductionForDamage(percent, unit.reduction_percent));
+        modifier = subtract(0, GetStrengthReductionForDamage(percent, unit.GetStrengthReductionForDamageModifier()));
     }
     if (unit.major && unit.fuel_reduction > 0) {
         modifier = subtract(modifier, q8(unit.fuel_reduction));
@@ -208,7 +209,7 @@ std::int32_t adjacency_bonus(const MeleeUnit& unit, const MeleeContext& context,
         return 0;
     }
     const auto base = q8(multiply(count, 2));
-    const auto percent = flanking ? unit.flanking_percent : unit.support_percent;
+    const auto percent = flanking ? unit.GetFlankingBonusModifier() : unit.GetSupportBonusModifier();
     // Q8 division by Q8(100) truncates toward zero, unlike the wounded percentage.
     return add(base, q8_multiply(base, q8(percent) / 100));
 }
@@ -377,7 +378,7 @@ std::int32_t MeleeUnit::GetCombat(bool ignore_embarkation) const
         base = era->embarked_strength;
     }
     // The signed branches use the flags of the additions themselves.
-    auto strength = static_cast<std::int64_t>(base) + (combat_modifier > 0 ? combat_modifier : 0);
+    auto strength = static_cast<std::int64_t>(base) + std::max(0, GetCombatStrengthModifier());
     if (strength > 0 && formation != MilitaryFormation::standard) {
         const auto bonus = formation == MilitaryFormation::corps ? 10 : 17;
         strength = static_cast<std::int64_t>(low_i32(strength)) + add(bonus, formation_adjustment);
@@ -388,7 +389,7 @@ std::int32_t MeleeUnit::GetCombat(bool ignore_embarkation) const
 // Linux XP2 RVA 0x2bda540
 std::int32_t GetBonusesVsOpponent(const MeleeUnit& unit, bool opponent_is_barbarian)
 {
-    return opponent_is_barbarian ? q8(unit.versus_barbarian) : 0;
+    return opponent_is_barbarian ? q8(unit.GetVersusBarbarian()) : 0;
 }
 
 namespace {
@@ -533,7 +534,8 @@ std::int32_t GetSupportBonus(const MeleeUnit& defender, const MeleeContext& cont
 // Linux XP2 RVA 0x2bde0b0
 std::int32_t GetMiscellaneousAttackBonus(const MeleeUnit& attacker)
 {
-    return attacker.attack_per_luxury > 0 ? q8(multiply(attacker.owned_luxuries, attacker.attack_per_luxury)) : 0;
+    const auto amount = attacker.GetPerLuxuryAttackModifier();
+    return amount > 0 ? q8(multiply(attacker.owned_luxuries, amount)) : 0;
 }
 
 // Linux XP2 RVA 0x2bde220
@@ -545,6 +547,38 @@ std::int32_t GetAmphibiousAttackPenalty(const MeleeUnit& attacker, const MeleeCo
         ? q8(-10) : 0;
 }
 
+// Linux XP2 RVA 0x26ac710
+std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit* unit, std::int32_t created_religion,
+                                             std::int32_t following_holy_sites)
+{
+    if (!unit || unit->owner == -1 || created_religion == -1) return 0;
+    return q8(multiply(following_holy_sites, unit->GetNumberHolyCitiesCombatModifier()));
+}
+
+// Linux XP2 RVA 0x26ac8d0
+std::int32_t GetNeighborCombatBonus(const MeleeUnit* unit, const MeleeContext& context, bool attacking)
+{
+    if (!unit || unit->owner == -1) return 0;
+    const auto amount = unit->GetNumberNeighborCombatModifier();
+    if (amount <= 0) return 0;
+    std::int32_t count = 0;
+    visit_neighbors(context, attacking ? Center::attacker : Center::defender, [&](const AdjacentUnit& other) {
+        if (other.combat && (other.owner != unit->owner || other.id != unit->id))
+            count = add(count, 1);
+    });
+    return count > 0 ? q8(multiply(count, amount)) : 0;
+}
+
+// Linux XP2 RVA 0x26acb90
+std::int32_t GetNumberMilitaryPoliciesCombatBonus(const MeleeUnit* unit, const policies::Rules& rules,
+                                                  const policies::PlayerPolicies& player,
+                                                  std::optional<std::int32_t> military_slot)
+{
+    if (!unit || unit->owner == -1 || !military_slot) return 0;
+    const auto count = player.GetNumPoliciesEnactedSpecificType(rules, *military_slot);
+    return q8(multiply(count, unit->GetNumberMilitaryPoliciesCombatModifier()));
+}
+
 // Linux XP2 RVA 0x2bdc010
 std::int32_t GetAdjacentLevyBonus(const MeleeUnit& unit, const MeleeContext& context, bool attacking)
 {
@@ -553,19 +587,21 @@ std::int32_t GetAdjacentLevyBonus(const MeleeUnit& unit, const MeleeContext& con
         if (other.combat && other.owner == unit.owner && other.id != unit.id && other.levied)
             count = add(count, 1);
     });
-    return count > 0 ? q8(multiply(count, unit.per_adjacent_levy)) : 0;
+    return count > 0 ? q8(multiply(count, unit.GetAdjacentLevyCombatModifier())) : 0;
 }
 
 // Linux XP2 RVA 0x2bdc310
 std::int32_t GetNumberAlliesCombatBonus(const MeleeUnit& unit)
 {
-    return unit.owner != -1 && unit.alliances > 0 ? q8(multiply(unit.alliances, unit.per_ally)) : 0;
+    return unit.owner != -1 && unit.alliances > 0
+        ? q8(multiply(unit.alliances, unit.GetNumberAlliesCombatModifier())) : 0;
 }
 
 // Linux XP2 RVA 0x2bdc460
 std::int32_t GetUnusedMovementCombatBonus(const MeleeUnit& unit)
 {
-    return unit.per_unused_move > 0 ? q8_multiply(unit.remaining_moves_q8, q8(unit.per_unused_move)) : 0;
+    const auto amount = unit.GetPerUnusedMovementCombatModifier();
+    return amount > 0 ? q8_multiply(unit.remaining_moves_q8, q8(amount)) : 0;
 }
 
 namespace {
@@ -578,7 +614,8 @@ struct StrengthQueries {
 
     std::int32_t bonus(Bonus kind) const
     {
-        return context.bonus ? context.bonus(kind, unit, opponent, context.type, attacking) : 0;
+        if (context.bonus) return context.bonus(kind, unit, opponent, context.type, attacking);
+        return kind == Bonus::neighbor ? GetNeighborCombatBonus(&unit, context, attacking) : 0;
     }
 
     std::int32_t common_bonuses(std::int32_t total) const

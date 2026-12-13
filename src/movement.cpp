@@ -681,7 +681,7 @@ int32_t Placement::IsValidLocation(const Unit& unit, PlotCoord dest, uint32_t op
         if (def && foreign && !rejected && !def->spy && !def->trader) {
             const bool war = IsAtWarWith(subject, territory);
             if (!war && (options & 3) != 3) {
-                if (!unit.enter_foreign && !HasOpenBordersFrom(subject, territory)
+                if (!unit.IsEnterForeignLands() && !HasOpenBordersFrom(subject, territory)
                     && players.at(territory).enforces_borders) {
                     rejected = true;
                 } else if (p.district_type != -1 && p.district && p.district->base_defense_q8 > 0) {
@@ -753,7 +753,7 @@ bool Placement::IsAdjacentToShallowWater(PlotCoord pos) const {
 
 // Linux XP2 RVA 0x293d780
 bool Formation::GetIgnoreCliffs(const Units& owner_units) const {
-    return ignores(*this, owner_units, [](const Unit& unit) { return unit.ignore_cliffs; });
+    return ignores(*this, owner_units, [](const Unit& unit) { return unit.CanIgnoreCliffs(); });
 }
 
 UnitPlacement Placement::Validator() const {
@@ -1849,15 +1849,15 @@ int32_t Unit::GetBaseMoves(int32_t requested_domain) const {
 
 // Linux XP2 RVA 0x2c27180
 int32_t Unit::GetMaxMoves() const {
-    auto total = add(add(GetBaseMoves(), modifiers.extra_moves), modifiers.diplomatic_bonus);
+    auto total = add(add(GetBaseMoves(), modifiers.GetExtraMoves()), modifiers.diplomatic_bonus);
     if (modifiers.plot_cost) {
         if (!IsEmbarked() && *modifiers.plot_cost == 1) {
-            total = add(total, modifiers.clear_terrain_bonus);
+            total = add(total, modifiers.GetClearTerrainStartMovement());
         }
         if (modifiers.territory == Territory::friendly) {
-            total = add(total, modifiers.friendly_bonus);
+            total = add(total, modifiers.GetFriendlyTerritoryStartMovement());
         } else if (modifiers.territory == Territory::enemy) {
-            total = add(total, modifiers.enemy_bonus);
+            total = add(total, modifiers.GetEnemyTerritoryStartMovement());
         }
     }
     return total;
@@ -1875,8 +1875,9 @@ bool Unit::HasMoved() const {
     return GetMovesRemaining() < q8(GetMaxMoves());
 }
 
+// Linux XP2 RVA 0x2c27140
 int32_t Unit::GetMaxNumAttacks() const {
-    return add(base_attacks == 0 ? 1 : base_attacks, bonus_attacks);
+    return add(base_attacks == 0 ? 1 : base_attacks, GetBonusAttacks());
 }
 
 // Linux XP2 RVA 0x2bf5590
@@ -1971,8 +1972,8 @@ Ignores Formation::GetIgnores(const Units& units, int32_t terrain, int32_t featu
     return {
         ignores(*this, units, [terrain](const Unit& unit) { return unit.GetIgnoreTerrain(terrain); }),
         ignores(*this, units, [feature](const Unit& unit) { return unit.GetIgnoreFeature(feature); }),
-        ignores(*this, units, [](const Unit& unit) { return unit.ignore_rivers; }),
-        ignores(*this, units, [](const Unit& unit) { return unit.ignore_shores; }),
+        ignores(*this, units, [](const Unit& unit) { return unit.CanIgnoreRivers(); }),
+        ignores(*this, units, [](const Unit& unit) { return unit.CanIgnoreShores(); }),
     };
 }
 

@@ -4,7 +4,19 @@
 
 #include <memory>
 
+namespace c6::policies { struct Rules; struct PlayerPolicies; }
+
 namespace c6::combat {
+
+// Signed Q8. Bind the owner's created religion and holy-site count, or
+// the loaded SLOT_MILITARY index and live cards, in MeleeContext::bonus.
+std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, std::int32_t created_religion,
+                                             std::int32_t following_holy_sites);
+std::int32_t GetNumberMilitaryPoliciesCombatBonus(const MeleeUnit*, const policies::Rules&,
+                                                  const policies::PlayerPolicies&,
+                                                  std::optional<std::int32_t> military_slot);
+std::int32_t GetNeighborCombatBonus(const MeleeUnit*, const MeleeContext&, bool attacking);
+
 
 // Nullable unit inputs used by attack queries outside a fully formed combat.
 std::int32_t GetAttackStrengthModifier(const MeleeUnit* attacker, const MeleeUnit* defender,

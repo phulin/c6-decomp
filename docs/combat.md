@@ -39,8 +39,11 @@ Without this binding, provide the resolved occurrences in
 the target neighborhood for air support in this mode.
 
 Use `MeleeContext::bonus` for the remaining territory, religion, government,
-neighbor, diplomacy, espionage and city queries. The rules call these in native
-order on the applicable branch. Existing operation callers can still supply
+diplomacy, espionage and city queries. The rules call these in native order
+on the applicable branch. The [unit modifiers](unit_modifiers.md) include
+helpers for holy sites, neighbors and enacted military policies. A bound
+hook also supplies the neighbor bonus, which otherwise uses the map or
+resolved adjacent units. Existing operation callers can still supply
 additive Q8 totals in `other_attack_q8` and `other_defense_q8`. Include each
 contribution once. The separate ranged and religious operation wrappers
 already resolve some of these effects and combat type penalties themselves.

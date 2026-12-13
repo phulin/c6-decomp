@@ -328,6 +328,15 @@ struct MovementModifiers {
     bool can_paradrop = false;
     std::int32_t direct_loyalty_damage = 0;
 
+    void ChangeExtraMoves(std::int32_t delta);
+    void ChangeClearTerrainStartMovement(std::int32_t delta);
+    void ChangeFriendlyTerritoryStartMovement(std::int32_t delta);
+    void ChangeEnemyTerritoryStartMovement(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraMoves() const;
+    [[nodiscard]] std::int32_t GetClearTerrainStartMovement() const;
+    [[nodiscard]] std::int32_t GetFriendlyTerritoryStartMovement() const;
+    [[nodiscard]] std::int32_t GetEnemyTerritoryStartMovement() const;
+
     void ChangeDirectLoyaltyDamage(std::int32_t delta, std::int32_t maximum = 30);
     [[nodiscard]] std::int32_t GetDirectLoyaltyDamage() const;
 
@@ -381,7 +390,20 @@ struct Unit {
 
     [[nodiscard]] std::int32_t GetDomain() const;
     [[nodiscard]] bool IsEmbarked() const;
+    // The movement flags and bonus attack count live on this shared unit.
+    void ResetMovementModifiers();
+    void SetEnterForeignLands(bool);
+    void SetEscortMobility(bool);
+    void SetIgnoreRivers(bool);
+    void SetIgnoreCliffs(bool);
+    void SetIgnoreShores(bool);
+    [[nodiscard]] bool IsEnterForeignLands() const;
+    [[nodiscard]] bool CanIgnoreRivers() const;
+    [[nodiscard]] bool CanIgnoreCliffs() const;
+    [[nodiscard]] bool CanIgnoreShores() const;
     [[nodiscard]] bool HasEscortMobility() const;
+    void ChangeBonusAttacks(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetBonusAttacks() const;
     [[nodiscard]] bool GetIgnoreTerrainCost() const;
     [[nodiscard]] std::int32_t GetOriginalOwner() const;
     void SetOriginalOwner(std::int32_t);

@@ -157,6 +157,50 @@ struct MeleeUnit {
     [[nodiscard]] std::int32_t combat_domain() const { return domain.value_or(naval_domain ? 0 : 2); }
 
     std::int32_t per_adjacent_levy = 0, per_ally = 0, alliances = 0;
+    std::int32_t friendly_territory = 0, attack_district = 0;
+    std::int32_t per_holy_city = 0, per_military_policy = 0, per_neighbor = 0;
+    std::int32_t higher_visibility = 0, each_visibility = 0;
+    std::int32_t bombard_modifier = 0, plunder_percent = 0, blast_resistance = 0;
+    std::int32_t captured_combat_unit_type = -1;
+
+    [[nodiscard]] std::int32_t GetCombatStrengthModifier() const;
+    void ChangeBombardStrengthModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetBombardStrengthModifier() const;
+    void SetNoReductionForDamage(bool);
+    [[nodiscard]] bool IsNoReductionForDamage() const;
+    void ChangeStrengthReductionForDamageModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetStrengthReductionForDamageModifier() const;
+    void ChangeVersusBarbarian(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetVersusBarbarian() const;
+    void ChangeFriendlyTerritoryCombatMod(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetFriendlyTerritoryCombatMod() const;
+    void ChangeCombatBonusAgainstDistrict(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetCombatBonusAgainstDistrict() const;
+    void ChangePerLuxuryAttackModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetPerLuxuryAttackModifier() const;
+    void ChangePerUnusedMovementCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetPerUnusedMovementCombatModifier() const;
+    void ChangeNumberHolyCitiesCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetNumberHolyCitiesCombatModifier() const;
+    void ChangeNumberMilitaryPoliciesCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetNumberMilitaryPoliciesCombatModifier() const;
+    void ChangeNumberNeighborCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetNumberNeighborCombatModifier() const;
+    void ChangeAdjacentLevyCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetAdjacentLevyCombatModifier() const;
+    void ChangeNumberAlliesCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetNumberAlliesCombatModifier() const;
+    void ChangeHigherDiploVizCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetHigherDiploVizCombatModifier() const;
+    void ChangeEachDiploVizCombatModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetEachDiploVizCombatModifier() const;
+    void ChangePlunderYieldModifier(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetPlunderYieldModifier() const;
+    void ChangeWMDBlastResistance(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetWMDBlastResistance() const;
+    void SetCapturedCombatUnitType(std::int32_t type);
+    [[nodiscard]] std::int32_t GetFlankingBonusModifier() const;
+    [[nodiscard]] std::int32_t GetSupportBonusModifier() const;
     void ChangeFlankingBonusModifier(std::int32_t delta);
     void ChangeSupportBonusModifier(std::int32_t delta);
 
