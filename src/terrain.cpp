@@ -20,6 +20,17 @@ void c6::harvest::FeaturePlot::SetDirection(Id value) {
 }
 
 namespace c6::terrain {
+
+// Linux XP2 RVA 0x2deda20
+const Manager& Manager::Get(const initialization::Initializer& game) {
+    return *map::Get(game).terrain_manager;
+}
+
+// Linux XP2 RVA 0x2deda80
+Manager& Manager::Edit(initialization::Initializer& game) {
+    return *map::EditInstance(game).terrain_manager;
+}
+
 namespace {
 
 Id add(Id a, Id b) { return Id(Hash(a) + Hash(b)); }
@@ -1583,7 +1594,7 @@ bool Builder::SetMultiTiledFeatureType(const std::vector<Id>& plots, FeaturePara
     auto* parent = world.build.game.grants.game.map_instance;
     Hash slot = 1;
     if (!allocate_layout && parent && &parent->resources == &world) {
-        slot = parent->EditFeaturePlots().AllocateLayout();
+        slot = map::Edit(world.build.game.grants.game).EditFeaturePlots().AllocateLayout();
     } else {
         if (allocate_layout) slot = allocate_layout();
         else while (slot <= UINT16_MAX && world.layouts.contains(slot)) ++slot;
@@ -1744,10 +1755,6 @@ c6::terrain::Manager::~Manager() {
 c6::terrain::Manager::~Manager() {
     throw "TODO: reconstruct 0x2df3300";
 }
-// XP2 pending 0x2deda20
-const GameCore::Map::Terrain::Manager & c6::terrain::Manager::Get() {
-    throw "TODO: reconstruct 0x2deda20";
-}
 // XP2 pending 0x2deda40
 const GameCore::Map::Terrain::Manager & c6::terrain::Manager::Get(const GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2deda40";
@@ -1755,10 +1762,6 @@ const GameCore::Map::Terrain::Manager & c6::terrain::Manager::Get(const GameCore
 // XP2 pending 0x2deda60
 const GameCore::Map::Terrain::Manager & c6::terrain::Manager::Get(const GameCore::Map::IInstance & kParent) {
     throw "TODO: reconstruct 0x2deda60";
-}
-// XP2 pending 0x2deda80
-GameCore::Map::Terrain::Manager & c6::terrain::Manager::Edit() {
-    throw "TODO: reconstruct 0x2deda80";
 }
 // XP2 pending 0x2dedaa0
 GameCore::Map::Terrain::Manager & c6::terrain::Manager::Edit(GameCore::Map::IInstance * pkParent) {

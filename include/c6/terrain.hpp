@@ -193,6 +193,8 @@ struct LabelThresholds {
                                 std::span<const Hash> ever_alive_majors, Hash civilization);
 
 struct Manager {
+    static const Manager& Get(const initialization::Initializer&);
+    static Manager& Edit(initialization::Initializer&);
     // The existing climate component holds the live lowland model and handler.
     climate::Manager& lowlands;
     [[nodiscard]] const climate::Manager& GetCoastalLowlands() const;
@@ -229,14 +231,10 @@ public:
     // XP2 declaration 0x2df3290
     // XP2 declaration 0x2df3300
     virtual ~Manager();  // virtual slot 0
-    // XP2 declaration 0x2deda20  stock game-access
-    static const GameCore::Map::Terrain::Manager & Get();
     // XP2 declaration 0x2deda40
     static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2deda60
     static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2deda80  stock game-access
-    static GameCore::Map::Terrain::Manager & Edit();
     // XP2 declaration 0x2dedaa0
     static GameCore::Map::Terrain::Manager & Edit(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2dedac0

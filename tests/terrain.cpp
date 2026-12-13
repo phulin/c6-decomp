@@ -1,4 +1,5 @@
 #include "terrain_fixture.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/rules_cities.hpp"
 #include "c6/city_stream.hpp"
@@ -7,6 +8,19 @@
 #include <sstream>
 
 namespace {
+void manager_access() {
+    Fixture f;
+    map::Instance world{f.map, f.b};
+    f.game.map_instance = &world;
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    terrain::Manager manager{climate};
+    world.terrain_manager = &manager;
+    terrain::Manager::Edit(f.game).Initialize(&f.map);
+    check(&terrain::Manager::Get(f.game) == &manager &&
+          terrain::Manager::Get(f.game).GetParent() == &f.map, "live terrain component");
+}
+
 void flood_protection() {
     Fixture f;
     ResourceClimate resources;
@@ -1369,6 +1383,7 @@ void volcano_sites() {
 
 int main() {
     discovery();
+    manager_access();
     flood_protection();
     ownership_protection();
     lowland_rivers();
@@ -1477,11 +1492,6 @@ void test_0x2df3300() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2df3300";
 }
-// XP2 test 0x2deda20
-void test_0x2deda20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2deda20";
-}
 // XP2 test 0x2deda40
 void test_0x2deda40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1491,11 +1501,6 @@ void test_0x2deda40() {
 void test_0x2deda60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2deda60";
-}
-// XP2 test 0x2deda80
-void test_0x2deda80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2deda80";
 }
 // XP2 test 0x2dedaa0
 void test_0x2dedaa0() {

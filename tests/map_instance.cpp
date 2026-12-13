@@ -597,6 +597,16 @@ void access() {
     Fixture f;
     auto& w = f.world;
     const auto& r = w;
+    check(&map::Get(f.game) == &r && &map::Edit(f.game) == &w &&
+          &map::EditInstance(f.game) == &w && r.GetGame() == &f.game, "live map and game");
+    check(!w.EditPlot(-1) && !w.EditPlot(20) && w.EditPlot(19) == f.map.GetPlot(19) &&
+          w.EditPlotUnchecked(19) == w.EditPlot(19), "checked and unchecked plot access");
+    check(!w.EditPlot(-1, 1) && !w.EditPlot(0, 4) && w.EditPlot(4, 3) == w.EditPlot(19),
+          "rectangular map limits");
+    Fixture wrapped(5, 4, true);
+    check(wrapped.world.EditPlot(-1, 2) == wrapped.map.GetPlot(14) &&
+          !wrapped.world.EditPlot(-9999, 1) && !wrapped.world.EditPlot(2, -9999),
+          "wrap after rejecting invalid coordinates");
     check(&w.GetAreaBuilder() == &r.GetAreaBuilder() && &w.area_builder.parent == &w &&
           &w.GetLandmassBuilder() == &r.GetLandmassBuilder() && &w.landmass_builder.parent == &w &&
           &w.GetRegionBuilder() == &r.GetRegionBuilder() && &r.GetRegionBuilder().map == &f.map &&
@@ -1565,21 +1575,6 @@ void test_0x2a496e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a496e0";
 }
-// XP2 test 0x2a496f0
-void test_0x2a496f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a496f0";
-}
-// XP2 test 0x2a49760
-void test_0x2a49760() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a49760";
-}
-// XP2 test 0x2a48980
-void test_0x2a48980() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a48980";
-}
 // XP2 test 0x2a48c50
 void test_0x2a48c50() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1599,11 +1594,6 @@ void test_0x2a48d60() {
 void test_0x2a48dd0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a48dd0";
-}
-// XP2 test 0x2a48960
-void test_0x2a48960() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a48960";
 }
 // XP2 test 0x2a488a0
 void test_0x2a488a0() {
@@ -1765,24 +1755,5 @@ void test_0x2a41800() {
 void test_0x2a41810() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a41810";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2a474e0
-void test_0x2a474e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a474e0";
-}
-// XP2 test 0x2a47570
-void test_0x2a47570() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a47570";
-}
-// XP2 test 0x2a47580
-void test_0x2a47580() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a47580";
 }
 #endif // XP2 scaffold

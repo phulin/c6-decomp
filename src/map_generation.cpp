@@ -226,11 +226,11 @@ bool ScriptMap::EditPlotInstance(Arguments args, const Plot*& out, Id first, Id 
     if (first < 1 || trailing < 0 || (count != 1 && count != 2)) return false;
     const auto* value = args.begin() + (first - 1);
     if (count == 2) {
-        out = world.grid.GetPlot(coordinate(value[0]), coordinate(value[1]));
+        out = world.EditPlot(coordinate(value[0]), coordinate(value[1]));
     } else if (const auto* plot = std::get_if<const Plot*>(value)) {
         out = *plot;
     } else {
-        out = world.grid.GetPlot(coordinate(*value));
+        out = world.EditPlot(coordinate(*value));
     }
     if (next) *next = first + Id(count);
     return true;

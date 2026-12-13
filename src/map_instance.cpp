@@ -107,6 +107,36 @@ void FeaturePlots::Uninitialize() {
     reserved.clear();
 }
 
+// Linux XP2 RVA 0x2a474e0
+const Instance& Get(const initialization::Initializer& game) { return *game.GetMap(); }
+
+// Linux XP2 RVA 0x2a47570
+Instance& EditInstance(initialization::Initializer& game) { return *game.EditMap(); }
+
+// Linux XP2 RVA 0x2a47580
+Instance& Edit(initialization::Initializer& game) { return *game.EditMap(); }
+
+// Linux XP2 RVA 0x2a48960
+initialization::Initializer* Instance::GetGame() const { return &game; }
+
+// Linux XP2 RVA 0x2a496f0
+Map::Plot* Instance::EditPlot(Id index) {
+    return Hash(index) < grid.plots_.size() ? &grid.plots_[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2a49760
+Map::Plot* Instance::EditPlotUnchecked(Id index) {
+    return &grid.plots_[index];
+}
+
+// Linux XP2 RVA 0x2a48980
+Map::Plot* Instance::EditPlot(Id x, Id y) {
+    if (x == PlotCoord::Default().x || y == PlotCoord::Default().y) return nullptr;
+    x = Map::CoordRange(x, grid.GetGridWidth(), grid.IsWrapX());
+    y = Map::CoordRange(y, grid.GetGridHeight(), grid.IsWrapY());
+    return grid.IsPlot(x, y) ? EditPlotUnchecked(grid.GetPlotIndex(x, y)) : nullptr;
+}
+
 Instance::Instance(Map& grid, terrain::Builder& terrain)
     : grid(grid), terrain(terrain), resources(terrain.world), build(resources.build),
       game(build.game.grants.game), cities{build.game}, features{resources},
@@ -212,7 +242,7 @@ void Instance::Initialize(const MapParameters& params) {
     EditUnits().Initialize(grid.GetGridWidth(), grid.GetGridHeight());
     EditUnits().AddLayer(0, grid);
     InitializeComponents();
-    if (game.signals) game.GetSignals().map_initialized.Dispatch(this);
+    if (GetGame()->signals) GetGame()->GetSignals().map_initialized.Dispatch(this);
     if (initialized) initialized(*this);
 }
 
@@ -295,7 +325,7 @@ void Instance::InitPlots() {
         resources.feature_plots.clear();
         if (resources.routes) resources.routes->route_era.clear();
         for (Hash i = 0; i < count; ++i)
-            grid.plots_[i] = plot_views::Instance::Default(terrain, i, regions.owners);
+            *EditPlotUnchecked(i) = plot_views::Instance::Default(terrain, i, regions.owners);
     }
     EditPlayerVisibility().Initialize(grid.GetGridWidth(), grid.GetGridHeight(),
                                       grid.IsWrapX(), grid.IsWrapY());
@@ -303,7 +333,7 @@ void Instance::InitPlots() {
     for (Id y = 0; y < grid.GetGridHeight(); ++y) {
         for (Id x = 0; x < grid.GetGridWidth(); ++x) {
             const Id index = grid.GetPlotIndex(x, y);
-            grid.plots_[index] = plot_views::Instance::Initialize(terrain, index, x, y, regions.owners);
+            *EditPlotUnchecked(index) = plot_views::Instance::Initialize(terrain, index, x, y, regions.owners);
         }
     }
     GetCityPlots().Initialize();
@@ -1349,18 +1379,6 @@ bool c6::map::Instance::IsKindOf(uint uiType) const {
 bool c6::map::Instance::IsFinalKindOf(uint uiType) const {
     throw "TODO: reconstruct 0x2a496e0";
 }
-// XP2 pending 0x2a496f0
-GameCore::Map::Plot::Instance * c6::map::Instance::EditPlot(int iIndex) {
-    throw "TODO: reconstruct 0x2a496f0";
-}
-// XP2 pending 0x2a49760
-GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotUnchecked(int iIndex) {
-    throw "TODO: reconstruct 0x2a49760";
-}
-// XP2 pending 0x2a48980
-GameCore::Map::Plot::Instance * c6::map::Instance::EditPlot(int iX, int iY) {
-    throw "TODO: reconstruct 0x2a48980";
-}
 // XP2 pending 0x2a48c50
 GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotCheckInvalid(int iX, int iY) {
     throw "TODO: reconstruct 0x2a48c50";
@@ -1376,10 +1394,6 @@ GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotUnchecked(int iX, int
 // XP2 pending 0x2a48dd0
 GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotUnchecked(const GameCore::PlotCoord & kLocation) {
     throw "TODO: reconstruct 0x2a48dd0";
-}
-// XP2 pending 0x2a48960
-GameCore::Game::Instance * c6::map::Instance::GetGame() const {
-    throw "TODO: reconstruct 0x2a48960";
 }
 // XP2 pending 0x2a488a0
 GameCore::Map::Improvement::Yields & c6::map::Instance::GetImprovementYields() {
@@ -1512,21 +1526,5 @@ void GameCore::Map::CityContainer::AddCity(const GameCore::Player::ComponentID &
 // XP2 pending 0x2a41810
 void GameCore::Map::CityContainer::RemoveCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {
     throw "TODO: reconstruct 0x2a41810";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2a474e0
-const GameCore::Map::Instance & GameCore::Map::Get() {
-    throw "TODO: reconstruct 0x2a474e0";
-}
-// XP2 pending 0x2a47570
-GameCore::Map::Instance & GameCore::Map::EditInstance() {
-    throw "TODO: reconstruct 0x2a47570";
-}
-// XP2 pending 0x2a47580
-GameCore::Map::Instance & GameCore::Map::Edit() {
-    throw "TODO: reconstruct 0x2a47580";
 }
 #endif // XP2 scaffold

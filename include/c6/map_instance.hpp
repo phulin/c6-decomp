@@ -16,6 +16,9 @@ using builder::Hash;
 using terrain::Boundaries;
 using initialization::MapParameters;
 struct Instance;
+[[nodiscard]] const Instance& Get(const initialization::Initializer&);
+[[nodiscard]] Instance& EditInstance(initialization::Initializer&);
+[[nodiscard]] Instance& Edit(initialization::Initializer&);
 
 // The caller supplies a read-only map and player view for cached core queries.
 struct CityManager {
@@ -367,6 +370,7 @@ struct Instance {
     FeaturePlots features;
     terrain::Territories territories{grid};
     TerritoryBuilder territory_builder{*this};
+    terrain::Manager* terrain_manager = nullptr;
     world::Fallout* fallout = nullptr;
     culture_operations::NationalParks* parks = nullptr;
     Areas areas;
@@ -388,6 +392,10 @@ struct Instance {
     void Uninitialize();
     void Reset(const MapParameters&);
     void InitPlots();
+    [[nodiscard]] initialization::Initializer* GetGame() const;
+    [[nodiscard]] Map::Plot* EditPlot(Id index);
+    [[nodiscard]] Map::Plot* EditPlotUnchecked(Id index);
+    [[nodiscard]] Map::Plot* EditPlot(Id x, Id y);
     void RestoreMapSize(Hash size) { grid.map_size_ = size; }
     [[nodiscard]] NotificationTarget GetCity(Hash plot) const;
     [[nodiscard]] const found_city::Plot& GetCityAttributes(PlotCoord) const;
@@ -470,12 +478,6 @@ public:
     virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
     // XP2 declaration 0x2a496e0
     virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2a496f0  stock game-access
-    virtual GameCore::Map::Plot::Instance * EditPlot(int iIndex);  // virtual slot 8
-    // XP2 declaration 0x2a49760  stock game-access
-    virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(int iIndex);  // virtual slot 10
-    // XP2 declaration 0x2a48980  stock game-access
-    virtual GameCore::Map::Plot::Instance * EditPlot(int iX, int iY);  // virtual slot 12
     // XP2 declaration 0x2a48c50
     virtual GameCore::Map::Plot::Instance * EditPlotCheckInvalid(int iX, int iY);  // virtual slot 16
     // XP2 declaration 0x2a48cd0
@@ -484,8 +486,6 @@ public:
     virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(int iX, int iY);  // virtual slot 20
     // XP2 declaration 0x2a48dd0
     virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(const GameCore::PlotCoord & kLocation);  // virtual slot 22
-    // XP2 declaration 0x2a48960  stock game-access
-    GameCore::Game::Instance * GetGame() const;
     // XP2 declaration 0x2a488a0
     GameCore::Map::Improvement::Yields & GetImprovementYields();
     // XP2 declaration 0x2a48490
@@ -535,17 +535,4 @@ protected:
     GameCore::Map::IInstance * m_pkParent;  // offset 0x8
 };
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2a474e0  stock game-access
-    // DWARF Map_Instance.cpp:149
-    const GameCore::Map::Instance & GameCore::Map::Get();
-    // XP2 declaration 0x2a47570  stock game-access
-    // DWARF Map_Instance.cpp:193
-    GameCore::Map::Instance & GameCore::Map::EditInstance();
-    // XP2 declaration 0x2a47580  stock game-access
-    // DWARF Map_Instance.cpp:201
-    GameCore::Map::Instance & GameCore::Map::Edit();
 #endif // XP2 scaffold

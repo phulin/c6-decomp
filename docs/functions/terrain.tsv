@@ -113,6 +113,8 @@ rva	implementation	test	status	limits
 0x2dd6dc0	c6::terrain::Builder::AddNaturalWonderVolcano	tests/terrain.cpp volcano_sites	implemented	Logical list kind and index.
 0x2dd8310	c6::terrain::Builder::OnFeatureChanged	tests/terrain.cpp volcano_sites	implemented	Single plot. Resolved XP2 definition.
 0x2dd8400	c6::terrain::Builder::OnFeatureChanged	tests/terrain.cpp volcano_sites	implemented	Plot list. Resolved XP2 definition.
+0x2deda20	c6::terrain::Manager::Get	tests/terrain.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
+0x2deda80	c6::terrain::Manager::Edit	tests/terrain.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
 0x2df0100	c6::terrain::Manager::Initialize	tests/terrain.cpp territory_names	implemented	-
 0x2df0110	c6::terrain::Manager::Uninitialize	tests/terrain.cpp territory_names	implemented	-
 0x2df0120	c6::terrain::Manager::Reset	tests/terrain.cpp territory_names	implemented	-

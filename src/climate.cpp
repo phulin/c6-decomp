@@ -9,6 +9,7 @@
 #include "c6/stats.hpp"
 #include "c6/teleport_operations.hpp"
 #include "c6/terrain.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/trade.hpp"
 #include "c6/weather.hpp"
 
@@ -863,7 +864,10 @@ void Manager::SubmergeCoast(Int type, Int /*event*/) {
 bool Manager::TriggerEvent(const world::PossibleEvent& event) {
     const auto row = std::ranges::find(events, event.type, &Event::type);
     if (row == events.end() || row->effect_operator != sea_level) return false;
-    terrain::Manager terrain{*this};
+    terrain::Manager local{*this};
+    auto* game = effects.terrain ? &effects.terrain->world.build.game.grants.game : nullptr;
+    auto& terrain = game && game->GetMap() && game->GetMap()->terrain_manager
+        ? terrain::Manager::Edit(*game) : local;
     for (const auto& coastal : coastal_types) {
         if (row->hash == coastal.flood_event) terrain.FloodCoast(coastal.type, event.type);
         if (row->hash == coastal.submerge_event) terrain.SubmergeCoast(coastal.type, event.type);
