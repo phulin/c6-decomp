@@ -7,6 +7,8 @@
 #include "c6/history_stream.hpp"
 #include "c6/map_instance.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/property_stream.hpp"
+#include "c6/string_stream.hpp"
 #include "c6/messages.hpp"
 #include "c6/placement_rules.hpp"
 #include "c6/climate.hpp"
@@ -393,8 +395,7 @@ void ContextStream::InitializeExistingGame() {
 namespace {
 constexpr Hash major_key = 0xfd1bbf76, minor_key = 0x4e33fe49, guid_key = 0xf4e540d8;
 
-// Option-zero typed map. Only the two inline uint32s and the owned,
-// nul-terminated char array emitted by the XP2 context are supported.
+// XP2 emits the keys in minor, GUID, major order.
 void write_metadata(std::ostream& out, const Metadata& data) {
     using message_stream::Write;
     Write(out, 3u);
@@ -416,28 +417,41 @@ void write_metadata(std::ostream& out, const Metadata& data) {
 }
 
 Metadata read_metadata(std::istream& in) {
-    using message_stream::Read;
+    plot_yield::PropertyMap fields;
+    message_stream::ReadProperties(in, fields);
     Metadata data;
-    Hash count;
-    Read(in, count);
-    for (; count; --count) {
-        Hash key, type, flags, width;
-        Read(in, key);
-        Read(in, type);
-        Read(in, flags);
-        Read(in, width);
-        if (type == 3 && !flags && !width && (key == major_key || key == minor_key)) {
-            Read(in, key == major_key ? data.major : data.minor);
-        } else if (type == 5 && width == 1 && flags == 0x21000025 && key == guid_key) {
-            data.guid.resize(36);
-            if (!in.read(data.guid.data(), 36) || in.get() != 0)
-                throw std::runtime_error("invalid context GUID");
-        } else {
-            throw std::runtime_error("unsupported context metadata");
-        }
-    }
+    if (auto it = fields.find(major_key); it != fields.end()) data.major = it->second.AsUnsigned();
+    if (auto it = fields.find(minor_key); it != fields.end()) data.minor = it->second.AsUnsigned();
+    if (auto it = fields.find(guid_key); it != fields.end())
+        if (const char* guid = it->second.AsString()) data.guid = guid;
     return data;
 }
+
+// Linux Civ6 host 0x3c3c68f and 0x3c3c3fb. Parse each field separately.
+// A bad field clears the entire GUID. The last byte can end after one digit.
+using GuidFields = std::array<Hash, 11>;
+GuidFields parse_guid(std::string_view text) {
+    GuidFields fields{};
+    for (std::size_t i = 0; i < fields.size(); ++i) {
+        const auto start = text.find_first_not_of(" {-");
+        if (start == text.npos) return {};
+        text.remove_prefix(start);
+        const int width = i == 0 ? 8 : i < 3 ? 4 : 2;
+        for (int n = 0; n < width && !text.empty(); ++n) {
+            const char digit = text.front();
+            Hash value;
+            if (digit >= '0' && digit <= '9') value = digit - '0';
+            else if (digit >= 'a' && digit <= 'f') value = digit - 'a' + 10;
+            else if (digit >= 'A' && digit <= 'F') value = digit - 'A' + 10;
+            else return {};
+            fields[i] = (fields[i] << 4) | value;
+            text.remove_prefix(1);
+        }
+    }
+    return fields;
+}
+
+const std::string achievement_marker = "CONTEXT_ACHIEVEMENTS";
 } // namespace
 
 // Linux XP2 RVA 0x290bde0
@@ -449,11 +463,103 @@ Metadata ContextStream::MakeMetaData() const {
 Id ContextStream::ReadMetaData(const Metadata& data) const {
     const auto current = MakeMetaData();
     if (data.major > current.major) return 2;
-    if (data.guid.empty() || data.guid == "00000000-0000-0000-0000-000000000000") return 0;
-    auto normalized = data.guid;
-    for (char& c : normalized)
-        if (c >= 'a' && c <= 'f') c -= 'a' - 'A';
-    return normalized == current.guid ? 0 : 2;
+    const auto guid = parse_guid(data.guid.c_str());
+    return guid == GuidFields{} || guid == parse_guid(current.guid) ? 0 : 2;
+}
+
+// Linux XP2 RVA 0x2c11de0
+std::ostream& ContextTrailers::WriteTutorial(std::ostream& out) const {
+    return message_stream::Write(out, tutorial);
+}
+
+// Linux XP2 RVA 0x2c11df0
+std::istream& ContextTrailers::ReadTutorial(std::istream& in) {
+    return message_stream::Read(in, tutorial);
+}
+
+// Linux XP2 RVA 0x28ec5d0
+std::ostream& ContextTrailers::WriteAchievements(std::ostream& out) const {
+    using message_stream::Write;
+    const auto vector = [&](const auto& rows) {
+        Write(out, Hash(rows.size()));
+        for (auto value : rows) Write(out, value);
+    };
+    message_stream::WriteString(out, achievement_marker);
+    Write(out, Id{17});
+    vector(last_civic_boost);
+    vector(last_tech_boost);
+    vector(civic_boosts);
+    vector(tech_boosts);
+    vector(formal_war);
+    vector(surprise_war);
+    vector(emergencies);
+    vector(golden_ages);
+    vector(golden_age_era);
+    Write(out, darwin);
+    Write(out, newton);
+    vector(dido_continents);
+    vector(units_trained);
+    vector(cities_conquered);
+    vector(carbon_recaptures);
+    vector(nobel_bits);
+    Write(out, Hash(pillaged_districts.size()));
+    for (const auto& [key, count] : pillaged_districts) {
+        Write(out, key);
+        Write(out, count);
+    }
+    vector(plague_doctors);
+    Write(out, comet_strike);
+    Write(out, cities_lost_in_dark_age);
+    Write(out, tech_boosts_past_era);
+    return message_stream::WriteString(out, achievement_marker);
+}
+
+// Linux XP2 RVA 0x28ec790
+std::istream& ContextTrailers::ReadAchievements(std::istream& in) {
+    using message_stream::Read;
+    const auto vector = [&](auto& rows) {
+        Hash count;
+        Read(in, count);
+        rows.clear();
+        for (; count; --count) Read(in, rows.emplace_back());
+    };
+    // The native reader consumes the two marker strings without comparing them.
+    std::string marker;
+    message_stream::ReadString(in, marker);
+    Id version;
+    Read(in, version);
+    if (version != 17) throw std::runtime_error("expected XP2 achievements version 17");
+    vector(last_civic_boost);
+    vector(last_tech_boost);
+    vector(civic_boosts);
+    vector(tech_boosts);
+    vector(formal_war);
+    vector(surprise_war);
+    vector(emergencies);
+    vector(golden_ages);
+    vector(golden_age_era);
+    Read(in, darwin);
+    Read(in, newton);
+    vector(dido_continents);
+    vector(units_trained);
+    vector(cities_conquered);
+    vector(carbon_recaptures);
+    vector(nobel_bits);
+    Hash count;
+    Read(in, count);
+    pillaged_districts.clear();
+    for (; count; --count) {
+        NotificationTarget key;
+        Hash value;
+        Read(in, key);
+        Read(in, value);
+        pillaged_districts.emplace(key, value);
+    }
+    vector(plague_doctors);
+    Read(in, comet_strike);
+    Read(in, cities_lost_in_dark_age);
+    Read(in, tech_boosts_past_era);
+    return message_stream::ReadString(in, marker);
 }
 
 // Linux XP2 RVA 0x290bbf0
@@ -462,8 +568,8 @@ Id ContextStream::Write(std::ostream& out) const {
     write_metadata(out, MakeMetaData());
     indices.SaveVersion(out);
     out << stream;
-    stream.write(GameRecord::tutorial, out);
-    stream.write(GameRecord::achievements, out);
+    trailers.WriteTutorial(out);
+    trailers.WriteAchievements(out);
     return 0;
 }
 
@@ -481,8 +587,8 @@ Id ContextStream::Read(std::istream& in) {
             else indices.SetNoVersion();
             if (version <= 1) stream.read(GameRecord::legacy_configuration, in);
             in >> stream;
-            stream.read(GameRecord::tutorial, in);
-            if (version >= 3) stream.read(GameRecord::achievements, in);
+            trailers.ReadTutorial(in);
+            if (version >= 3) trailers.ReadAchievements(in);
             InitializeExistingGame();
             indices.InitializePostLoad();
         }

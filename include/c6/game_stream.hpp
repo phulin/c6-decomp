@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/initialization.hpp"
+#include "c6/blocking.hpp"
 
 namespace c6::deals { class Manager; }
 namespace c6::elimination { struct World; }
@@ -18,8 +19,7 @@ enum class GameRecord {
     great_people, quests, emergencies, climate, random_events, national_parks,
     stats, history, eras, archaeology, pairings, relations, gossip, names,
     congress, fallout, societies, heroes, economy, culture, techs, properties,
-    game_effects, notifications, summary, victory, legacy_configuration,
-    tutorial, achievements
+    game_effects, notifications, summary, victory, legacy_configuration
 };
 
 enum class RestoreStep {
@@ -87,11 +87,33 @@ struct Metadata {
     std::string guid{};
 };
 
+struct ContextTrailers {
+    bool tutorial = false;
+    std::vector<Id> last_civic_boost, last_tech_boost, civic_boosts, tech_boosts;
+    std::vector<Id> formal_war, surprise_war, emergencies, golden_ages, golden_age_era;
+    bool darwin = false, newton = false;
+    std::vector<Hash> dido_continents;
+    std::vector<Id> units_trained, cities_conquered, carbon_recaptures, nobel_bits;
+    struct ComponentOrder {
+        bool operator()(NotificationTarget a, NotificationTarget b) const { return a.GetBits() < b.GetBits(); }
+    };
+    std::map<NotificationTarget, Hash, ComponentOrder> pillaged_districts;
+    std::vector<Id> plague_doctors;
+    bool comet_strike = false;
+    Id cities_lost_in_dark_age = 0, tech_boosts_past_era = 0;
+
+    std::istream& ReadTutorial(std::istream&);
+    std::ostream& WriteTutorial(std::ostream&) const;
+    std::istream& ReadAchievements(std::istream&);
+    std::ostream& WriteAchievements(std::ostream&) const;
+};
+
 struct ContextStream {
     GameStream& stream;
     IndexSerializer indices{};
     bool scripting = true, achievements = true;
     bool loading = false;
+    ContextTrailers trailers{};
     [[nodiscard]] bool IsLoading() const;
     void SetLoadingState(bool);
     void InitializeExistingGame();

@@ -2,11 +2,13 @@ rva	implementation	test	status	limits
 0x2660fb0	c6::initialization::GameStream::Reset	tests/game_stream.cpp lifecycle, context	implemented	Reuses the attached initializer. Does not invoke new-game creation.
 0x2660fd0	c6::initialization::GameStream::Uninitialize	tests/game_stream.cpp lifecycle, instance_lifetime	implemented	Owned games release their map subscription and modifier system. Other subscriptions and keyed parameters use host hooks.
 0x2824810	c6::initialization::UninitializeAutoplay	tests/game_stream.cpp lifecycle	implemented	Empty native body.
+0x28ec5d0	c6::initialization::ContextTrailers::WriteAchievements	tests/game_stream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
+0x28ec790	c6::initialization::ContextTrailers::ReadAchievements	tests/game_stream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
 0x290bbe0	c6::initialization::ContextStream::IsLoading	tests/game_stream.cpp metadata, context	implemented	-
-0x290bbf0	c6::initialization::ContextStream::Write	tests/game_stream.cpp context, archive	implemented	Context v5. Host provides delegated game records and both trailers.
-0x290bca0	c6::initialization::ContextStream::Read	tests/game_stream.cpp context, archive	partial	Supports XP2 metadata fields only. Local stream exceptions leave interrupted state. Legacy configuration and both trailers are external.
+0x290bbf0	c6::initialization::ContextStream::Write	tests/game_stream.cpp context, archive	implemented	Context v5 with native tutorial and achievements v17. Host provides delegated game records.
+0x290bca0	c6::initialization::ContextStream::Read	tests/game_stream.cpp context, archive	implemented	Context v5 with typed metadata and both live trailers. Interrupted reads retain the loading flag and applied fields.
 0x290bde0	c6::initialization::ContextStream::MakeMetaData	tests/game_stream.cpp metadata, archive	implemented	Pinned XP2 serialization version and GUID.
-0x290bf00	c6::initialization::ContextStream::ReadMetaData	tests/game_stream.cpp metadata, context	partial	Canonical GUID text and empty GUID. Assumes missing unsigned keys read zero. Other host variant conversions and malformed GUID parsing are unresolved.
+0x290bf00	c6::initialization::ContextStream::ReadMetaData	tests/game_stream.cpp metadata, context	implemented	Typed properties use the XP2 scalar conversions. The supplied Linux host clears failed GUID parses.
 0x290caa0	c6::initialization::ContextStream::InitializeExistingGame	tests/game_stream.cpp metadata, context	implemented	Host supplies script, achievement and summary startup.
 0x290d7f0	c6::initialization::ContextStream::SetLoadingState	tests/game_stream.cpp metadata, context	implemented	-
 0x2a0b2d0	c6::initialization::UninitializeProcessor	tests/game_stream.cpp lifecycle	implemented	Delegates to autoplay only.
@@ -17,6 +19,8 @@ rva	implementation	test	status	limits
 0x2bef150	c6::initialization::RuleStream::ReadPlacement	tests/game_stream.cpp rules	implemented	Reads version after the rule ID.
 0x2bef160	c6::initialization::RuleStream::WritePlacement	tests/game_stream.cpp rules	implemented	-
 0x2bf10c0	c6::initialization::RuleStream::PlacementID	tests/game_stream.cpp rules	implemented	-
+0x2c11de0	c6::initialization::ContextTrailers::WriteTutorial	tests/game_stream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
+0x2c11df0	c6::initialization::ContextTrailers::ReadTutorial	tests/game_stream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
 0x2d341d0	c6::initialization::IndexSerializer::Initialize	tests/game_stream.cpp index_initialization	implemented	Per-context version and count. Supplied ordered rows with unique yield hashes, updating the live plot definitions.
 0x2d34270	c6::initialization::IndexSerializer::InitializePostLoad	tests/game_stream.cpp metadata, context	implemented	Per-context version replaces module global.
 0x2d34280	c6::initialization::IndexSerializer::SaveVersion	tests/game_stream.cpp metadata, archive	implemented	Always writes v1.

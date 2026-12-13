@@ -4,13 +4,15 @@
 
 ## Bindings
 
-When the game has a registered [history manager](history_stream.md), GameStream reads and writes its records directly between Stats and Eras. Otherwise the host handles `GameRecord::history`. The host implements `read` and `write` for each delegated `GameRecord`, using the supplied stream. These callbacks have no added length or framing. They include keyed parameters, Map, the campaign managers, global AI data, typed dynamic properties, effects, notifications and the two Context trailers. The keyed parameters use the ordinary variant map. The separate dynamic properties call uses option 1 for writing and 0 for reading.
+When the game has a registered [history manager](history_stream.md), GameStream reads and writes its records directly between Stats and Eras. Otherwise the host handles `GameRecord::history`. The host implements `read` and `write` for each delegated `GameRecord`, using the supplied stream. These callbacks have no added length or framing. They include keyed parameters, Map, the campaign managers, global AI data, typed dynamic properties, effects and notifications. The keyed parameters use the ordinary variant map. The separate dynamic properties call uses option 1 for writing and 0 for reading.
 
 Supply `read_player` and `write_player` for the contents of individual players. Reading must bind the city and unit roster of each historical player before post-load. The manager handles allocation order and player IDs. Supply a shared `Step::deals` initialization hook and bind message receivers after message initialization. The game stream handles active deal records itself. The host owns script startup and the remaining lifecycle hooks in `RestoreStep`. Bind the external leader lookup for each living player and an elimination world if a leader can be missing.
 
 ## Restore order
 
-Context rejects an outer version above 5, a newer major or a mismatched nonempty GUID with result 2 before resetting gameplay. Older contexts lack the typed map. The simulator uses zero for missing numeric metadata, an assumption about host conversion. The metadata adapter supports the observed unsigned keys and canonical GUID array. Truncation or an unsupported field throws locally and can leave an interrupted load, including the loading flag and prior mutations.
+Context rejects an outer version above 5, a newer major or a mismatched nonempty GUID with result 2 before resetting gameplay. The typed map reader consumes unrelated entries and uses the existing variant conversions for version fields. The Linux host parser at `0x3c3c3fb` accepts spaces, opening braces and hyphens between GUID fields. Its wrapper at `0x3c3c68f` returns the empty GUID on failure. Interrupted reads retain the loading flag and prior mutations.
+
+`ContextTrailers` reads the tutorial flag and version 17 achievements directly. The two string markers surround player vectors, discovery flags, Dido continents, district pillage counts, and two final counters. The reader consumes both marker strings without checking their contents.
 
 The Game reader resets before reading the signed game version. Reset tears down the previous game when initialized and calls ordinary game initialization. The [owned game](game_components.md) sets the auto-player flag in its constructor and during shutdown. A standalone initializer sets the flag during initialization as well. This leaves the initial inactive-player pass suppressed until a completed turn clears it. New-game research generation and seed selection are separate paths.
 
@@ -22,7 +24,7 @@ The second local-player selection sees the restored roster. Working plots regain
 
 The pinned Linux module supplied the function bodies, virtual targets, class members and constants. The local research notes `linux-context-versions.md`, `linux-game-header-versions.md` and `linux-game-random-wire.md` identify the record boundaries. [Function records](functions/game_stream.tsv) separate reconstructed calls from missing behavior.
 
-The optional offline check takes two local files. It stops at keyed parameters, with the seven turn segment hashes supplied by the fixture.
+The optional offline check takes two local files. The prefix check stops at keyed parameters, with the seven turn segment hashes supplied by the fixture. An independent check reads the current capture from offset 80,653,730 to EOF and matches all 3,732 re-encoded tutorial and achievement bytes.
 
 ```sh
 target/cpp/check_game_stream \

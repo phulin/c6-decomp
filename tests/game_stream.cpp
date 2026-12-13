@@ -18,6 +18,7 @@
 #include "c6/game_instance.hpp"
 #include "c6/history.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/property_stream.hpp"
 #include "c6/messages.hpp"
 #include "c6/player_stream.hpp"
 #include "c6/relation_requirements.hpp"
@@ -799,6 +800,11 @@ void metadata() {
           context.ReadMetaData({2, 0, {}}) == 2 &&
           context.ReadMetaData({1, 0, "347AB2C4-678F-4AE1-BCC5-211FB7A53AB3"}) == 2,
           "unsigned major and nonempty GUID are enforced, minor ignored");
+    check(!context.ReadMetaData({1, 0, " {347ab2c4678F4ae1-Bc-c5-211Fb7A53AB2}suffix"}) &&
+          !context.ReadMetaData({1, 0, "malformed"}) &&
+          !context.ReadMetaData({1, 0, "347AB2C4-678F-4AE1-BCC5-211FB7A53A"}) &&
+          context.ReadMetaData({1, 0, "347AB2C4-678F-4AE1-BCC5-211FB7A53AB"}) == 2,
+          "host GUID field separators, ignored suffix, cleared failure and short last byte");
     context.InitializeExistingGame();
     check(f.steps == std::vector<S>{S::startup_scripts, S::startup_achievements, S::startup_summary} &&
           f.order == std::vector<Id>{-50}, "script load and startup hooks");
@@ -813,8 +819,15 @@ void context() {
     source.start();
     std::stringstream data;
     const auto state = rng(source.gameplay);
-    check(source.context.Write(data) == 0 && source.records.end()[-2] == R::tutorial &&
-          source.records.back() == R::achievements && rng(source.gameplay) == state, "context write");
+    auto& tail = source.context.trailers;
+    tail.tutorial = tail.newton = tail.comet_strike = true;
+    tail.civic_boosts = {1, 2};
+    tail.dido_continents = {UINT32_MAX, 7};
+    tail.pillaged_districts = {{{5, 4, 7}, 3}, {{2, 4, 1}, 4}};
+    tail.cities_lost_in_dark_age = -2;
+    tail.tech_boosts_past_era = 12;
+    check(source.context.Write(data) == 0 && data.str().ends_with("CONTEXT_ACHIEVEMENTS") &&
+          rng(source.gameplay) == state, "context write");
     const auto raw = data.str();
     target.start();
     const auto prior = target.game.signals;
@@ -827,6 +840,24 @@ void context() {
               target.queue_context.PlayerDecisionReady(0) && in.tellg() == (offset ? 101 : 4),
               "reject context before index, reset, players or RNG");
     }
+    plot_yield::PropertyMap fields;
+    fields[0xf4e540d8].Set("bad-guid");
+    fields[0x12345678].Set("unknown property");
+    auto metadata_input = [&] {
+        std::stringstream bytes;
+        Write(bytes, 5);
+        message_stream::WriteProperties(bytes, fields, message_stream::PropertyKeys::hashes);
+        bytes << raw.substr(101);
+        return bytes;
+    };
+    Fixture alternate;
+    auto extra = metadata_input();
+    check(!alternate.context.Read(extra) && extra.peek() == EOF,
+          "missing major defaults to zero and unrelated metadata is consumed");
+    fields[0xfd1bbf76].Set(-1);
+    auto newer = metadata_input();
+    check(alternate.context.Read(newer) == 2 && !alternate.context.IsLoading(),
+          "signed property converts to unsigned major version");
     const auto read = target.stream.read;
     target.stream.read = [&](R record, std::istream& in) {
         check(target.context.IsLoading(), "loading spans all game and trailer records");
@@ -837,6 +868,21 @@ void context() {
           target.processor == source.processor && rng(target.gameplay) == state &&
           target.order.end()[-2] == -40 && target.order.back() == -50,
           "context resumes after final processor callback");
+    const auto& restored = target.context.trailers;
+    check(restored.tutorial && restored.newton && restored.comet_strike && !restored.darwin &&
+          restored.civic_boosts == tail.civic_boosts && restored.dido_continents == tail.dido_continents &&
+          restored.pillaged_districts == tail.pillaged_districts &&
+          restored.cities_lost_in_dark_age == -2 && restored.tech_boosts_past_era == 12,
+          "tutorial and achievement records populate live context");
+    Fixture interrupted;
+    std::istringstream truncated(raw.substr(0, raw.size() - 1));
+    try {
+        interrupted.context.Read(truncated);
+        throw std::logic_error("accepted truncated trailer");
+    } catch (const std::runtime_error&) {
+        check(interrupted.context.IsLoading() && interrupted.context.trailers.tech_boosts_past_era == 12 &&
+              interrupted.order.back() != -50, "failed trailer preserves applied fields and skips startup");
+    }
     for (Id version : {1, 2, 3, 4}) {
         Fixture old;
         std::stringstream bytes;
@@ -844,15 +890,16 @@ void context() {
         if (version >= 4) Write(bytes, 7);
         if (version <= 1) bytes.put(static_cast<char>(R::legacy_configuration));
         bytes << source.stream;
-        bytes.put(static_cast<char>(R::tutorial));
-        if (version >= 3) bytes.put(static_cast<char>(R::achievements));
+        tail.WriteTutorial(bytes);
+        if (version >= 3) tail.WriteAchievements(bytes);
         auto load = old.stream.read;
         old.stream.read = [&](R record, std::istream& in) {
             check(old.context.indices.GetVersion() == (version < 4 ? -1 : 7), "historical index");
             load(record, in);
         };
         check(old.context.Read(bytes) == 0 && bytes.peek() == EOF && old.context.indices.GetVersion() == 1 &&
-              rng(old.gameplay) == state && old.records.back() == (version >= 3 ? R::achievements : R::tutorial),
+              rng(old.gameplay) == state && old.context.trailers.tutorial &&
+              old.context.trailers.newton == (version >= 3),
               "historical context alignment");
     }
 
@@ -1102,8 +1149,24 @@ void graph_rng() {
           target.gameplay.locks == 1 && !target.map_rng.calls, "populated graphs have no draw");
 }
 
-// Stop exactly at the first delegated owner. No map, player or trailer bytes
-// are treated as reconstructed input. The catalog is supplied by the fixture.
+// Check the prefix and the current capture's final records independently.
+void archive_trailers(std::istream& in) {
+    in.seekg(80653730);
+    const std::string raw{std::istreambuf_iterator<char>(in), {}};
+    ContextTrailers tail;
+    std::istringstream input(raw);
+    tail.ReadTutorial(input);
+    tail.ReadAchievements(input);
+    check(input.peek() == EOF && tail.last_civic_boost.size() == 64 &&
+          tail.last_civic_boost.front() == 499, "captured achievement rows");
+    std::ostringstream out;
+    tail.WriteTutorial(out);
+    tail.WriteAchievements(out);
+    check(out.str() == raw, "captured context trailers");
+    std::cout << "Matched " << raw.size() << " tutorial and achievement bytes.\n";
+}
+
+
 void archive(const char* path, bool current) {
     std::ifstream in(path, std::ios::binary);
     check(bool(in), "missing archive");
@@ -1137,7 +1200,10 @@ void archive(const char* path, bool current) {
     in.seekg(0);
     std::string prefix(size, 0);
     in.read(prefix.data(), size);
-    if (current) check(out.str() == prefix, "current context and game prefix round trip");
+    if (current) {
+        check(out.str() == prefix, "current context and game prefix round trip");
+        archive_trailers(in);
+    }
     else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
     std::cout << "Read " << size << " archive bytes and matched " << (current ? size : size - 12)
               << " re-encoded bytes.\n";
