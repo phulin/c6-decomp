@@ -1,4 +1,5 @@
 #include "c6/effect_owners.hpp"
+#include "c6/game_effects_interfaces_objects.hpp"
 
 #include <bit>
 
@@ -317,9 +318,9 @@ ImprovementReference::ImprovementReference(const found_city::World& game, Compon
 
 // Linux XP2 RVA 0x23ed690
 ObjectInterface* PlayerObject::QueryInterface(const ObjectTypeId& type, bool report) {
-    if (type == guid(0x44aef4223bca4c49ULL, 0x3afdce3e7b85108aULL)) return static_cast<PlayerInterface*>(this);
-    if (type == guid(0x4f447dba211ebd46ULL, 0x69d500c7e42cd883ULL)) return static_cast<TeamInterface*>(this);
-    if (type == guid(0x4ded5cf88c5f89f4ULL, 0x4b512f1cbcdcc4a5ULL)) return static_cast<GameInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId()) return static_cast<PlayerInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId()) return static_cast<TeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
@@ -395,12 +396,12 @@ PlotCoord CityObject::GetPlotLocation() const {
 
 // Linux XP2 RVA 0x23ea0d0
 ObjectInterface* DistrictObject::QueryInterface(const ObjectTypeId& type, bool report) {
-    if (type == guid(0x42451e7fde7bb784ULL, 0x64cbf0027251d595ULL)) return static_cast<CityInterface*>(this);
-    if (type == guid(0x461ea2693572089eULL, 0x4b04cdf63e801bbdULL)) return static_cast<DistrictInterface*>(this);
-    if (type == guid(0x44aef4223bca4c49ULL, 0x3afdce3e7b85108aULL)) return static_cast<PlayerInterface*>(this);
-    if (type == guid(0x43af121db653a88bULL, 0x849fd3a2ad2e1789ULL)) return static_cast<PlotInterface*>(this);
-    if (type == guid(0x4f447dba211ebd46ULL, 0x69d500c7e42cd883ULL)) return static_cast<TeamInterface*>(this);
-    if (type == guid(0x4ded5cf88c5f89f4ULL, 0x4b512f1cbcdcc4a5ULL)) return static_cast<GameInterface*>(this);
+    if (type == ICityInterface::GetInterfaceTypeId()) return static_cast<CityInterface*>(this);
+    if (type == IDistrictInterface::GetInterfaceTypeId()) return static_cast<DistrictInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId()) return static_cast<PlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId()) return static_cast<TeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }

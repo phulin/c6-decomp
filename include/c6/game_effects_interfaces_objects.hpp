@@ -1,5 +1,28 @@
 #pragma once
 
+#include "c6/modifiers.hpp"
+
+namespace c6::modifiers::events {
+
+struct IAllianceInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IBeliefInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct ICityInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct ICombatResultsInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IDistrictInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IEmergencyInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IGameInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IGovernorInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IPlayerInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IPlotInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IPlotYieldsInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IProposedCombatInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IReligionInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct ITeamInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct ITradeRouteInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IUnitInterface { static ObjectTypeId GetInterfaceTypeId(); };
+
+} // namespace c6::modifiers::events
+
 #if 0 // XP2 scaffold
 // GameEffects::IAllianceInterface
 namespace GameEffects {
@@ -7,8 +30,6 @@ class IAllianceInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fb80
     IAllianceInterface();
-    // XP2 declaration 0x2561e60  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameEffects::AllianceReference GetAlliance() const = 0;  // virtual slot 0
 };
@@ -22,8 +43,6 @@ class IBeliefInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fbc0
     IBeliefInterface();
-    // XP2 declaration 0x24d1530  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameEffects::BeliefReference GetBelief() const = 0;  // virtual slot 0
 };
@@ -37,8 +56,6 @@ class ICityInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fc20
     ICityInterface();
-    // XP2 declaration 0x24569c0  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameCore::City::Instance * EditCity() = 0;  // virtual slot 0
     // No separate body
@@ -56,8 +73,6 @@ class ICombatResultsInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x2424a70
     ICombatResultsInterface();
-    // XP2 declaration 0x245cd80  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameCore::Combat::Results * GetCombatResults() const = 0;  // virtual slot 0
 };
@@ -71,8 +86,6 @@ class IDistrictInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fcb0
     IDistrictInterface();
-    // XP2 declaration 0x24569e0  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameCore::District::Instance * EditDistrict() = 0;  // virtual slot 0
     // No separate body
@@ -90,8 +103,6 @@ class IEmergencyInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fd10
     IEmergencyInterface();
-    // XP2 declaration 0x25672b0  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameEffects::EmergencyReference GetEmergency() const = 0;  // virtual slot 0
 };
@@ -105,8 +116,6 @@ class IGameInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x2424970
     IGameInterface();
-    // XP2 declaration 0x2459c00  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameCore::Game::Instance * EditGame() = 0;  // virtual slot 0
     // No separate body
@@ -122,8 +131,6 @@ class IGovernorInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fd80
     IGovernorInterface();
-    // XP2 declaration 0x2583550  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameCore::Governor::Instance * EditGovernor() = 0;  // virtual slot 0
     // No separate body
@@ -158,8 +165,6 @@ class IPlayerInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fc30
     IPlayerInterface();
-    // XP2 declaration 0x2456a00  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameCore::Player::Instance * EditPlayer() = 0;  // virtual slot 0
     // No separate body
@@ -177,8 +182,6 @@ class IPlotInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x2424980
     IPlotInterface();
-    // XP2 declaration 0x24652c0  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameEffects::PlotReference GetPlot() const = 0;  // virtual slot 0
     // No separate body
@@ -198,8 +201,6 @@ class IPlotYieldsInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fed0
     IPlotYieldsInterface();
-    // XP2 declaration 0x2459c20  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameEffects::PlotYieldData & EditPlotYields() = 0;  // virtual slot 0
     // No separate body
@@ -215,8 +216,6 @@ class IProposedCombatInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242ff50
     IProposedCombatInterface();
-    // XP2 declaration 0x2462910  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameEffects::ProposedCombat * EditCombat() = 0;  // virtual slot 0
     // No separate body
@@ -247,8 +246,6 @@ class IReligionInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fbd0
     IReligionInterface();
-    // XP2 declaration 0x24fee20  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameEffects::ReligionReference GetReligion() const = 0;  // virtual slot 0
 };
@@ -262,8 +259,6 @@ class ITeamInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fc40
     ITeamInterface();
-    // XP2 declaration 0x245d690  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameCore::TeamTypes GetTeam() const = 0;  // virtual slot 0
     // No separate body
@@ -279,8 +274,6 @@ class ITradeRouteInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fee0
     ITradeRouteInterface();
-    // XP2 declaration 0x25a3b60  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameCore::Trade::Route * EditRoute() = 0;  // virtual slot 0
     // No separate body
@@ -325,8 +318,6 @@ class IUnitInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x24300f0
     IUnitInterface();
-    // XP2 declaration 0x2456a20  stock effect-adapter
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual GameCore::Unit::Instance * EditUnit() = 0;  // virtual slot 0
     // No separate body

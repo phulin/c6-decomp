@@ -1,5 +1,30 @@
 #pragma once
 
+#include "c6/congress.hpp"
+#include "c6/effect_owners.hpp"
+
+namespace c6::governors { struct Governors; struct Instance; }
+namespace c6::map { struct CityManager; }
+namespace c6::modifiers::collections { struct TradeRoster; }
+
+namespace c6::modifiers::events {
+
+Object MakeGameObject(Objects&, Id subtype, Id value);
+Object MakeCongressObject(Objects&);
+Object MakeObject(Objects&, Id team);
+Object MakeObject(Objects&, const ImprovementReference&);
+Object MakeObject(Objects&, const collections::AllianceReference&);
+Object MakeObject(Objects&, governors::Governors&, const governors::Instance*, Id subtype, Id value);
+Object MakeObject(Objects&, const congress::EmergencyStore&, map::CityManager, congress::EmergencyStore::Key);
+congress::EmergencyStore::Key MakeEmergencyReference(Id target, Id type, Id start);
+
+// Managers and the owner pool must outlive their bound callbacks and owners.
+void BindGameObjects(EventRules&);
+void BindAllianceObjects(Objects&, AllianceEffects&);
+void BindRouteObjects(Objects&, collections::TradeRoster&, trade::Manager&);
+
+} // namespace c6::modifiers::events
+
 #if 0 // XP2 scaffold
 // GameEffects::PlotGoodyHutReference
 namespace GameEffects {
@@ -40,32 +65,4 @@ public:
     bool operator<(const GameEffects::UnitGoodyHutReference & other) const;
 };
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x233ef40  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.cpp:261
-    GameEffects::ModifierObjectReference GameEffects::MakeObject(GameCore::TeamTypes);
-    // XP2 declaration 0x2341a20  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.cpp:325
-    GameEffects::ModifierObjectReference GameEffects::MakeObject(GameEffects::ImprovementReference const&);
-    // XP2 declaration 0x239e330  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.cpp:330
-    GameEffects::ModifierObjectReference GameEffects::MakeObject(std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> const&);
-    // XP2 declaration 0x239f940  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.cpp:165
-    GameEffects::ModifierObjectReference GameEffects::MakeObject(GameCore::Governor::Instance const*, GameEffects::GovernorSubType, int);
-    // XP2 declaration 0x23ddae0  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.cpp:96
-    GameEffects::ModifierObjectReference GameEffects::MakeGameObject(GameEffects::GameSubType, int);
-    // XP2 declaration 0x23dde90  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.cpp:335
-    GameEffects::ModifierObjectReference GameEffects::MakeObject(std::tuple<GameCore::PlayerTypes, GameCore::EmergencyTypes, int> const&);
-    // XP2 declaration 0x23ddea0  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.cpp:355
-    GameEffects::ModifierObjectReference GameEffects::MakeCongressObject();
-    // XP2 declaration 0x2938ea0  stock effect-adapter
-    // DWARF GameEffects_ExternalTypes.h:60
-    GameEffects::EmergencyReference GameEffects::MakeEmergencyReference(GameCore::PlayerTypes, GameCore::EmergencyTypes, int);
 #endif // XP2 scaffold

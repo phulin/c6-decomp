@@ -1,40 +1,42 @@
+#include "c6/game_effects_objects_game.hpp"
+#include "effect_owner_fixture.hpp"
+
+int main() {
+    OwnerFixture f;
+    ev::GameObject object(f.objects, 3, -42);
+    check(object.GetGameSubType() == 3 && object.GetGameSubValue() == -42, "signed game subtype payload");
+    check(object.Equal(ev::GameObject(f.objects, 3, -42)) &&
+          !object.Equal(ev::GameObject(f.objects, 4, -42)) && !object.Equal(ev::GameObject(f.objects, 3, 42)),
+          "game subtype and value distinguish owners");
+    check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
+    check(object.GetTypeId().bytes.front() == 0xe2 && !object.Equal(ev::TeamObject(f.objects, 0)) &&
+          object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
+    check(object.QueryInterface(ev::IGameInterface::GetInterfaceTypeId(), true) ==
+          static_cast<ev::GameInterface*>(&object), "Game interface");
+    auto primary = object.GetPrimaryObject();
+    auto& base = dynamic_cast<ev::GameObject&>(*primary);
+    check(!base.GetGameSubType() && !base.GetGameSubValue() && base.GetPrimaryObject() == primary,
+          "primary owner uses zero subtype and value");
+    int reports = 0;
+    f.objects.unsupported_interface = [&](const auto& owner, auto type) {
+        check(&owner == &object && type == object.GetTypeId(), "unsupported type diagnostic");
+        ++reports;
+    };
+    check(!object.QueryInterface(object.GetTypeId(), false) && !reports &&
+          !object.QueryInterface(object.GetTypeId(), true) && reports == 1, "optional diagnostic");
+}
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::Game
-// XP2 test 0x23eb610
-void test_0x23eb610() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb610";
-}
 // XP2 test 0x23eb660
 void test_0x23eb660() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23eb660";
 }
-// XP2 test 0x23eb680
-void test_0x23eb680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb680";
-}
-// XP2 test 0x23eb6a0
-void test_0x23eb6a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb6a0";
-}
-// XP2 test 0x23eb740
-void test_0x23eb740() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb740";
-}
 // XP2 test 0x23eb7d0
 void test_0x23eb7d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23eb7d0";
-}
-// XP2 test 0x23eb920
-void test_0x23eb920() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb920";
 }
 // XP2 test 0x23eb6c0
 void test_0x23eb6c0() {
@@ -50,30 +52,5 @@ void test_0x23eb700() {
 void test_0x23eb810() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23eb810";
-}
-// XP2 test 0x23eb8b0
-void test_0x23eb8b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb8b0";
-}
-// XP2 test 0x23eb930
-void test_0x23eb930() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb930";
-}
-// XP2 test 0x23eb940
-void test_0x23eb940() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb940";
-}
-// XP2 test 0x23eb950
-void test_0x23eb950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb950";
-}
-// XP2 test 0x23eb970
-void test_0x23eb970() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23eb970";
 }
 #endif // XP2 scaffold
