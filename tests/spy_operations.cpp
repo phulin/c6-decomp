@@ -825,10 +825,6 @@ struct CityMissionFixture : DistrictFixture {
         }
         districts.fallout_turns = [&](Id index) { return index == p->index ? fallout : 0; };
         types.missions[operation] = {-1, 13, 1, 2, 1};
-        xp1::SpyFabricateScandal::Register(registry, missions);
-        xp1::SpyFomentUnrest::Register(registry, missions);
-        xp1::SpyNeutralizeGovernor::Register(registry, missions);
-        registry.Bind(ctx);
     }
 };
 

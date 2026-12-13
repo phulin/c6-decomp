@@ -275,6 +275,11 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     if (worlds.cleanup) cleanup_orders::ClearContamination::Register(*this, *worlds.cleanup);
     if (worlds.rest) rest_repair::Alert::Register(*this, *worlds.rest);
     if (worlds.religious) religious_actions::ReligiousHeal::Register(*this, *worlds.religious);
+    if (worlds.spies) {
+        spy_operations::xp1::SpyFabricateScandal::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyFomentUnrest::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyNeutralizeGovernor::Register(*this, *worlds.spies);
+    }
     if (worlds.coastal_raid) coastal_raid::xp2::CoastalRaid::Register(*this, *worlds.coastal_raid);
     if (worlds.pillage) unit_pillage::Pillage::Register(*this, *worlds.pillage);
     if (worlds.spread) xp2::SpreadReligion::Register(*this, *worlds.spread);
