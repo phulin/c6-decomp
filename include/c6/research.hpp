@@ -278,6 +278,7 @@ struct PlayerTechs {
     [[nodiscard]] bool MoreToResearch(const GameTechs& game) const;
     [[nodiscard]] bool IsTechRevealed(const GameTechs& game, TechId id) const;
     [[nodiscard]] bool CanResearch(const GameTechs& game, TechId id) const;
+    [[nodiscard]] const std::vector<TechId>& GetResearchQueue() const noexcept;
     [[nodiscard]] TechId GetResearchingTech() const;
     [[nodiscard]] bool IsResearchingTech(TechId id) const;
 

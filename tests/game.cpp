@@ -1,4 +1,8 @@
 #include "c6/game.hpp"
+#include "c6/hotseat.hpp"
+#include "c6/found_city.hpp"
+#include "c6/upkeep.hpp"
+#include "c6/score.hpp"
 #include "c6/turn.hpp"
 #include "c6/production.hpp"
 
@@ -17,7 +21,7 @@ void check(bool condition, const std::string& message) {
     }
 }
 
-std::string run(c6::Game& game, const std::string& line) {
+std::string run(auto& game, const std::string& line) {
     std::istringstream input(line);
     std::ostringstream output;
     c6::game_command(input, output, game);
@@ -253,6 +257,133 @@ void test_validation() {
     reject(game, "restore c6-game-v1 1 0 0 0 1 2 0 0 0 0 3 0 0 0 0 2 5 1 0 5 1 0");
 }
 
+void test_hotseat() {
+    c6::GameSession session;
+    run(session, "setup 11 22 33");
+    run(session, "city 9 1 3839");
+    run(session, "city 6 1 0");
+    const auto unchanged = run(session, "snapshot");
+    for (auto line : {"hotseat 9 9", "hotseat 9 7", "hotseat 6 9 extra"}) {
+        try {
+            run(session, line);
+            throw std::runtime_error("accepted invalid hotseat setup");
+        } catch (const std::invalid_argument&) {}
+        check(run(session, "snapshot") == unchanged, "setup rejection lost starting cities");
+    }
+    check(run(session, "hotseat 9 6") == "1 -1 -1 0 0\n", "start before first world update");
+    const auto& game = session.game;
+    const auto& turns = session.turns();
+    const auto& owner = session.player(0);
+    const auto& city = session.capital(0);
+    const auto& other = session.capital(1);
+    const auto& research = owner.techs.GetResearchQueue();
+    const auto& civics = owner.culture.GetCivicQueue();
+    check(&research == &owner.techs.queue && &civics == &owner.culture.queue &&
+          research.empty() && civics.empty() && !game.gameplay.calls, "live empty queue references");
+    const auto reject_order = [&](const char* line) {
+        const auto before = turns;
+        const auto random = game.gameplay;
+        const auto pending = session.pending();
+        const auto first = run(session, "inspect 0"), second = run(session, "inspect 1");
+        std::istringstream fields(line);
+        std::ostringstream result;
+        try {
+            c6::game_command(fields, result, session);
+            throw std::runtime_error(std::string("accepted invalid order ") + line);
+        } catch (const std::invalid_argument&) {}
+        check(result.str().empty() && turns == before && pending == session.pending() &&
+              first == run(session, "inspect 0") && second == run(session, "inspect 1") &&
+              same_random(game.gameplay, random), std::string("rejected order changed state ") + line);
+    };
+
+    reject_order("end 0");
+    check(run(session, "step") == "1 0 0 0 0\n" && !game.gameplay.calls && city.city.population == 1,
+          "selection precedes first upkeep");
+    reject_order("research 0 0");
+    check(run(session, "step") == "1 0 0 1 0\n" && session.ready(0) &&
+          run(session, "inspect 0") == "9 2 511 -1 0 1280 1 0 0\n" &&
+          city.citizens.assigned == 2 && city.turn.culture.stored_q8 == 409 &&
+          city.turn.culture.next_plot >= 0 && game.gameplay.seed == 3548745448u,
+          "first activation earns gold, grows, reassigns and chooses a border plot");
+    check(static_cast<unsigned>(turns.players[0].blocking_state) == 0xe162694fu,
+          "empty queue is the first automatic blocker");
+    check(owner.techs.overflow_q8 == 640 && owner.culture.overflow_q8 == 332 &&
+          owner.scoring->cached_score == 7 && owner.faith->inputs.world.players[0].faith_q8 == 128 &&
+          owner.techs.GetScienceYield(owner.science) == 768 && !other.city.growth.GetFood() &&
+          session.player(1).treasury.GetGoldBalance() == 0, "upkeep reads population before growth");
+    for (auto line : {"step", "end 1", "end 64", "end -1", "build 0 6 0", "build 0 9 1",
+                      "build 0 9 2", "build 0 9 4", "civic 0 1", "research 1 0", "research 0 1",
+                      "research 0 -1", "research 0 0 extra", "civic 0 10", "snapshot", "growth 9 1"})
+        reject_order(line);
+    run(session, "research 0 0");
+    run(session, "civic 0 0");
+    run(session, "build 0 9 0");
+    check(turns.players[0].blocking_state == 0 && research == std::vector{0} && civics == std::vector{0} &&
+          game.gameplay.calls == 1 && run(session, "inspect 0") == "9 2 511 0 0 1280 1 1 0 1 0\n",
+          "orders reach the actual research, culture and capital queues");
+    check(run(session, "end 0") == "1 0 1 0 0\n" && game.gameplay.calls == 1, "human handoff");
+    reject_order("end 0");
+    reject_order("end 1");
+    run(session, "step");
+    run(session, "research 1 0");
+    check(run(session, "inspect 1") == "6 1 512 -1 0 1280 2 1 0 0\n" &&
+          game.gameplay.seed == 819509505u && session.ready(1), "second owner independent upkeep");
+
+    const auto finish_round = [&] {
+        run(session, "end 1");
+        const auto random = game.gameplay;
+        for (auto id : {62, 63}) {
+            check(turns.ActivePlayer() == id && session.pending() == -1, "missing NPC decision boundary");
+            reject_order("step");
+            reject_order("force 62");
+            run(session, "end " + std::to_string(id));
+            check(session.pending() == id && session.processing() && turns.players[id].ai_updates == 100 &&
+                  !turns.players[id].turn_complete, "queued external choice before delivery");
+            reject_order(id == 62 ? "end 62" : "end 63");
+            run(session, "step");
+            check(session.pending() == -1 && !session.processing() && turns.players[id].turn_complete,
+                  "drain NPC completion");
+        }
+        check(turns.IsNewTurn() && turns.phase == -1 && !owner.culture.completed_this_turn &&
+              same_random(random, game.gameplay), "round end before next activation");
+        run(session, "step");
+        check(!session.ready(0) && same_random(random, game.gameplay), "selection without repeated upkeep");
+        run(session, "step");
+    };
+    finish_round();
+    check(run(session, "inspect 0") == "9 2 1023 0 2304 2560 3 0 1 0\n" &&
+          research.empty() && owner.techs.HasTech(owner.tech_rules, 0) &&
+          owner.culture.progress_q8[0] == 741 && owner.scoring->cached_score == 8 &&
+          owner.turn == 2 && game.gameplay.seed == 745227174u,
+          "round two includes stored science and production in live queues");
+    reject_order("research 0 0");
+    run(session, "research 0 1");
+    run(session, "end 0");
+    run(session, "step");
+    check(other.queue.overflow_q8 == 2048, "second owner retained idle production");
+    run(session, "build 1 6 2");
+    finish_round();
+    check(civics.empty() && owner.culture.HasCivic(owner.civic_rules, 0) &&
+          research == std::vector{1}, "tech and civic queues advance independently");
+    run(session, "civic 0 1");
+    for (int round = 3; round <= 15; ++round) {
+        run(session, "end 0");
+        run(session, "step");
+        if (round == 6) check(game.gameplay.calls == 12 && game.gameplay.seed == 65001183,
+                              "six rounds of border RNG");
+        if (round < 15) finish_round();
+    }
+    check(city.buildings.HasBuilding(0) && city.turn.culture.plots_acquired > 0 &&
+          other.buildings.HasBuilding(2) && other.queue.entries.empty() &&
+          other.city.growth.GetFood() == 4096 && other.queue.overflow_q8 > 0 &&
+          game.gameplay.calls == 30 && game.gameplay.seed == 4105219685u,
+          "both orders complete, Granary changes food on its completion turn");
+    run(session, "force 1");
+    check(!other.queue.overflow_q8 && game.map.calls == 0 && game.policy.calls == 0 &&
+          game.gameplay.calls == 30 && game.map.seed == 22 && game.policy.seed == 33,
+          "forced completion clears idle overflow without additional randomness");
+}
+
 void test_one_line() {
     c6::Game game;
     std::istringstream input("setup 1 2 3\ndraw map 0\n");
@@ -272,6 +403,7 @@ int main() {
         test_resume();
         test_granary_activation();
         test_validation();
+        test_hotseat();
         test_one_line();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

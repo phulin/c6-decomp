@@ -14,6 +14,7 @@
 #include "c6/stats.hpp"
 
 #include "c6/game.hpp"
+#include "c6/hotseat.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/diplomacy_messages.hpp"
@@ -4369,6 +4370,52 @@ void test_rejections_and_direct_end() {
           "turn increment and both reports wrap in the native word width");
 }
 
+void trace_boundary(std::ostream& trace, const Processor& state, Id pass, Id target, bool pending,
+                    bool processing, bool ready, Id sender) {
+    const auto& player = state.players[target];
+    trace << pass << ' ' << state.turn << ' ' << state.phase << ' '
+          << state.local_player << ' ' << pending << ' ' << state.needs_update
+          << ' ' << state.advance_turn << ' ' << processing << ' '
+          << state.turn_complete << ' ' << state.IsNewTurn() << ' '
+          << target << ' ' << player.human << ' ' << player.active << ' '
+          << player.IsTurnActiveComplete() << ' ' << ready << ' '
+          << sender << ' ' << (pending ? state.players.at(sender).ai_updates : 0) << '\n';
+}
+
+void trace_driver(std::ostream& trace) {
+    c6::GameSession session;
+    const auto submit = [&](const std::string& line) {
+        std::istringstream input(line);
+        std::ostringstream output;
+        c6::game_command(input, output, session);
+    };
+    for (auto line : {"setup 11 22 33", "city 9 1 3839", "city 6 1 0", "hotseat 9 6", "step", "step"})
+        submit(line);
+    const auto& state = session.turns();
+    for (int round = 1; round <= 6; ++round) {
+        for (Id owner : {0, 1}) {
+            check(session.ready(owner), "live driver lost decision");
+            if (round == 1) {
+                submit("research " + std::to_string(owner) + " 0");
+                submit("civic " + std::to_string(owner) + " 0");
+            }
+            submit("end " + std::to_string(owner));
+            const auto target = 1 - owner;
+            for (Id pass = 0;; ++pass) {
+                check(pass <= 32, "live driver did not progress");
+                const auto pending = session.pending();
+                trace_boundary(trace, state, pass, target, pending != -1, session.processing(),
+                               session.ready(target), pending);
+                if (session.ready(target)) break;
+                const auto active = state.ActivePlayer();
+                if (pending == -1 && (active == 62 || active == 63))
+                    submit("end " + std::to_string(active));
+                else submit("step");
+            }
+        }
+    }
+}
+
 void trace_handoffs(std::ostream& trace, bool restore) {
     QueuedTurns f;
     auto& state = f.state;
@@ -4385,19 +4432,11 @@ void trace_handoffs(std::ostream& trace, bool restore) {
             }
             f.complete(owner);
             const Id target = 1 - owner;
-            const auto& player = state.players[target];
             for (int pass = 0;; ++pass) {
                 check(pass <= 32, "fixture did not progress");
                 const bool pending = f.context.HasPendingMessages();
                 const bool ready = f.context.PlayerDecisionReady(target);
-                trace << pass << ' ' << state.turn << ' ' << state.phase << ' '
-                          << state.local_player << ' ' << pending << ' ' << state.needs_update
-                          << ' ' << state.advance_turn << ' ' << state.IsAiProcessing(f) << ' '
-                          << state.turn_complete << ' ' << state.IsNewTurn() << ' '
-                          << target << ' ' << player.human << ' ' << player.active << ' '
-                          << player.IsTurnActiveComplete() << ' ' << ready << ' '
-                          << f.pending << ' ' << (pending ? state.players[f.pending].ai_updates : 0)
-                          << '\n';
+                trace_boundary(trace, state, pass, target, pending, state.IsAiProcessing(f), ready, f.pending);
                 if (ready) {
                     break;
                 }
@@ -4416,11 +4455,13 @@ void trace_handoffs(std::ostream& trace, bool restore) {
 int main(int argc, char** argv) {
     try {
         if (argc == 2 && std::string_view(argv[1]) == "--trace") {
-            std::ostringstream uninterrupted, restored;
+            std::ostringstream uninterrupted, restored, live;
             trace_handoffs(uninterrupted, false);
             trace_handoffs(restored, true);
             check(uninterrupted.str() == restored.str(), "reload changed handoff observations");
-            std::cout << restored.str();
+            trace_driver(live);
+            check(live.str() == uninterrupted.str(), "live gameplay changed handoff observations");
+            std::cout << live.str();
             return 0;
         }
         check(argc == 1, "expected no arguments or --trace");

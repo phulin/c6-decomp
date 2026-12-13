@@ -41,6 +41,35 @@ An error ends the process with a diagnostic and a nonzero exit status.
 The setup, city and restore commands return `ok`. The driver exposes a subset
 of the library. Its snapshot format covers only the state used by these commands.
 
+### Sequential hotseat in game mode
+
+After setup, register exactly two cities with one or two starting citizens
+each. Pass their IDs to `hotseat` in player order. This starts a small
+[synthetic scenario](docs/hotseat.md) with live city and player upkeep.
+Every player requires external orders. The local snapshot and calculation
+commands are unavailable once hotseat starts.
+
+```sh
+printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
+  step step 'research 0 0' 'civic 0 0' 'build 0 9 0' 'end 0' step 'end 1' \
+  'end 62' step 'end 63' step step step 'inspect 0' | target/cpp/c6-decomp game
+```
+
+| Request | Effect |
+|---|---|
+| `hotseat first_id second_id` | Create players 0 and 1 and cityless slots 62 and 63. |
+| `status` | Read turn, phase, active player, human readiness and pending message flag. |
+| `step` | Deliver a pending completion or perform one game update. Stops at a decision. |
+| `research player index` or `civic player index` | Queue a choice for the ready human. In each graph, 0 unlocks 1. |
+| `build player city_id index` | Submit Monument (0) or Granary (2). Granary requires technology 0. |
+| `end player` | Submit completion for the active player. For slots 62 and 63 use `step` to deliver it. |
+| `force player` | Force human completion, clearing idle production overflow. |
+| `inspect player` | Read city ID, population, food Q8, current building, production Q8, gold Q8 and gameplay draw count, followed by research and civic queues, each prefixed with its length. |
+
+All hotseat commands except `inspect` return the same five fields as
+`status`. A missing phase, player or building is −1. The sample ends on
+turn two with `9 2 1023 0 2304 2560 3 0 1 0`.
+
 ### Calculation modes
 
 | Mode | Request |

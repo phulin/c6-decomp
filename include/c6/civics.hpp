@@ -492,6 +492,7 @@ struct PlayerCulture {
     [[nodiscard]] bool CanProgress(const GameCulture& game, CivicId id) const;
     [[nodiscard]] bool IsCivicRevealed(const GameCulture& game, CivicId id) const;
 
+    [[nodiscard]] const std::vector<CivicId>& GetCivicQueue() const noexcept;
     [[nodiscard]] CivicId GetProgressingCivic() const;
     [[nodiscard]] bool IsProgressingCivic(CivicId id) const;
     void SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode, const Observer& = {});

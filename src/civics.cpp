@@ -687,6 +687,9 @@ bool PlayerCulture::CanProgress(const GameCulture& game, CivicId id) const {
         && std::ranges::all_of(game.GetCivicPrerequisites(id), [&](CivicId p) { return HasCivic(game, p); });
 }
 
+// Linux XP2 RVA 0x2036530
+const std::vector<CivicId>& PlayerCulture::GetCivicQueue() const noexcept { return queue; }
+
 // Linux XP2 RVA 0x2a72420
 CivicId PlayerCulture::GetProgressingCivic() const {
     return queue.empty() ? no_civic : queue.front();

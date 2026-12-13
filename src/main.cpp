@@ -1,6 +1,6 @@
 #include "c6/calendar.hpp"
 #include "c6/combat.hpp"
-#include "c6/game.hpp"
+#include "c6/hotseat.hpp"
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 #include "c6/random.hpp"
@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     std::array<c6::Random, 4> streams;
-    c6::Game game;
+    c6::GameSession game;
     std::string line;
     std::size_t row = 0;
     try {

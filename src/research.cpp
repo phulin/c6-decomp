@@ -360,6 +360,9 @@ bool PlayerTechs::CanResearch(const GameTechs& game, TechId id) const {
         [&](TechId prereq) { return HasTech(game, prereq); });
 }
 
+// Linux XP2 RVA 0x2189570
+const std::vector<TechId>& PlayerTechs::GetResearchQueue() const noexcept { return queue; }
+
 // Linux XP2 RVA 0x2b8aa50
 TechId PlayerTechs::GetResearchingTech() const {
     return queue.empty() ? no_tech : queue.front();
