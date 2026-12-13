@@ -1,0 +1,62 @@
+rva	implementation	test	status	limits
+0x2003e70	c6::initialization::Configuration::GetParticipantsIDs	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x263d830	c6::initialization::Configuration::EditPlayers	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x263d860	c6::initialization::Slot::GetID	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x263d8a0	c6::initialization::Configuration::EditRootValues	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x263da90	c6::initialization::Configuration::GetPlayers	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x28e4460	c6::initialization::Configuration::Configuration	tests/initialization.cpp test_configuration_root	implemented	Simulator defaults supply Standard calendar, speed and hotseat. Embedded typed values.
+0x28e4540	c6::initialization::Configuration::Initialize	tests/initialization.cpp test_configuration_root	partial	Fixed player array, separate fallback and embedded map. Native map entry binding remains external.
+0x28e46d0	c6::initialization::Configuration::~Configuration	tests/initialization.cpp test_configuration_root	implemented	RAII for owned configuration. Borrowed variant maps outside the default construction path.
+0x28e47b0	c6::initialization::Configuration::GetStoredStartTurn	tests/initialization.cpp test_configuration_options	implemented	Stored StartTurn key. Calendar conversion is 0x29f5680.
+0x28e47d0	c6::initialization::Configuration::GetStoredStartYear	tests/initialization.cpp test_configuration_options	implemented	Stored StartYear key. Era fallback is 0x29f55d0.
+0x28e47f0	c6::initialization::Configuration::HasStartYear	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4810	c6::initialization::Configuration::GetTurnLimitType	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4830	c6::initialization::Configuration::GetMaxTurns	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4960	c6::initialization::Configuration::GetGameSpeedType	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4980	c6::initialization::Configuration::GetCalendarType	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e49a0	c6::initialization::Configuration::GetStartEra	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4a20	c6::initialization::Configuration::GetSyncRandomSeed	tests/initialization.cpp test_configuration_options	implemented	Platform timestamp and logging excluded. No RNG draw.
+0x28e4cb0	c6::initialization::Configuration::GetHandicapType	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4cd0	c6::initialization::Configuration::IsQuickMovement	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4d50	c6::initialization::Configuration::IsSynchronousMultiplayer	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e4e30	c6::initialization::Configuration::GetRealism	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e5390	c6::initialization::Configuration::AllocateMap	tests/initialization.cpp test_configuration_root	implemented	In-place root view over owned typed values.
+0x28e54d0	c6::initialization::Configuration::InitializeGameVariants	tests/initialization.cpp test_configuration_root	implemented	Binds the decoded game values in the root.
+0x28e5630	c6::initialization::GetInstance	tests/initialization.cpp test_configuration_root	implemented	Initializer supplies the active context.
+0x28e8990	c6::initialization::Configuration::GetGameValues	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x28e8a80	c6::initialization::Configuration::GetMapConfiguration	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x28eabf0	c6::initialization::Configuration::EditMapConfiguration	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x28ead70	c6::initialization::Slot::Slot	tests/initialization.cpp test_slot_values	implemented	Detached slot has ID -1. Values are embedded.
+0x28ead90	c6::initialization::Slot::Initialize	tests/initialization.cpp test_slot_values	implemented	Returns the live slot for the parent key. Each ID has a fixed value store. Other IDs use the separate NO_PLAYER store.
+0x28eb040	c6::initialization::Slot::GetCivilizationTypeID	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb070	c6::initialization::Slot::GetCivilizationTypeName	tests/initialization.cpp test_slot_names	implemented	Absent and empty type names distinguished. Well-typed strings.
+0x28eb1d0	c6::initialization::Slot::GetCivilizationDescription	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb200	c6::initialization::Slot::SetCivilizationDescription	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb220	c6::initialization::Slot::GetCivilizationShortDescription	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb250	c6::initialization::Slot::SetCivilizationShortDescription	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb2a0	c6::initialization::Slot::SetCivilizationAdjective	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb2c0	c6::initialization::Slot::GetCivilizationLevelTypeID	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb310	c6::initialization::Slot::SetCivilizationLevelTypeName	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb710	c6::initialization::Slot::GetLeaderTypeID	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28eb740	c6::initialization::Slot::GetLeaderTypeName	tests/initialization.cpp test_slot_names	implemented	Absent and empty type names distinguished. Well-typed strings.
+0x28eb9d0	c6::initialization::Slot::SetColor	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28eb9f0	c6::initialization::Slot::SetAgendaTypeName	tests/initialization.cpp test_slot_defaults	implemented	ASCII keyword comparison.
+0x28ebae0	c6::initialization::Slot::SetLeaderDefaults	tests/initialization.cpp test_slot_defaults	implemented	Host supplies definition display names and first HistoricalAgendas row per leader type. Database errors excluded.
+0x28ebc50	c6::initialization::Slot::SetLeaderName	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28ebc70	c6::initialization::Slot::GetLeaderName	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28ebcb0	c6::initialization::Slot::GetLeaderRandomPoolID	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28ebd50	c6::initialization::Slot::GetNickName	tests/initialization.cpp test_slot_names	implemented	Decoded slot values.
+0x28ebe00	c6::initialization::Slot::GetSlotName	tests/initialization.cpp test_slot_names	implemented	Returns localization keys. Jump table at 0x2f25d04.
+0x28ebe70	c6::initialization::Slot::GetSlotStatus	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ebea0	c6::initialization::Slot::IsHumanRequired	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ebec0	c6::initialization::Slot::GetPlayerName	tests/initialization.cpp test_slot_names	implemented	Caller passes the active game configuration.
+0x28ebf10	c6::initialization::Slot::GetAgendaTypeID	tests/initialization.cpp test_slot_defaults	implemented	Decoded slot values.
+0x28ebff0	c6::initialization::Slot::GetHandicapTypeID	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ec050	c6::initialization::Slot::GetStartingEraTypeID	tests/initialization.cpp test_slot_values	implemented	Optional type name takes precedence over a supplied decoded era ID. Missing both returns zero.
+0x28ec110	c6::initialization::Slot::SetHumanRequired	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ec130	c6::initialization::Slot::GetStartingPosition	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ec170	c6::initialization::Slot::SetStartingPosition	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ec2d0	c6::initialization::Slot::SetHidden	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ec2f0	c6::initialization::Slot::SetAlive	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x29fbd30	c6::initialization::Slot::EditValues	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x29fbd40	c6::initialization::Slot::GetValues	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.

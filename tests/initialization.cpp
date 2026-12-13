@@ -1,5 +1,6 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/player_events.hpp"
 #include "c6/player_stream.hpp"
@@ -100,6 +101,207 @@ struct Fixture : Effects {
         return std::ranges::find(calls, step, &Call::step) != calls.end();
     }
 };
+
+void test_configuration_root() {
+    Fixture f;
+    auto& c = f.config;
+    auto& root = c.EditRootValues();
+    expect(&GetInstance(f.game) == &c && root.game == &c.GetGameValues() &&
+           &root.players == &c.GetPlayers() && &root.map == &c.GetMapConfiguration(),
+           "root exposes live game, player and map values");
+    for (Id i = 0; i < 64; ++i)
+        expect(c.GetPlayers()[i].GetID() == i, "all player keys initialized in order");
+    expect(c.fallback.GetID() == -1 && c.GetParticipantsIDs().empty(), "separate fallback");
+    c.EditPlayers()[7] = Slot{3};
+    root.players[2].status = 1;
+    c.fallback.status = 3;
+    c.EditMapConfiguration().map_seed = 0xf23456ab;
+    c.AllocateMap();
+    c.InitializeGameVariants();
+    expect(c.GetParticipantsIDs().empty() && &c.EditRootValues() == &root &&
+           c.GetMapConfiguration().map_seed == 0xf23456ab && c.GetPlayers()[7].GetID() == 7,
+           "repeat allocation preserves values and cached list");
+    c.Initialize();
+    expect(c.GetParticipantsIDs() == Ids{2, 7} && c.fallback.GetSlotStatus() == 3,
+           "reinitialization keeps values and rebuilds participants");
+    Configuration copy = c;
+    copy.EditRootValues().game->sync_seed = 8;
+    copy.EditPlayers()[7].SetAlive(true);
+    expect(copy.GetSyncRandomSeed() == 8 && c.GetSyncRandomSeed() == 591941 &&
+           !c.slots[7].alive && copy.GetPlayers()[7].GetID() == 7, "independent copy");
+    copy = c;
+    expect(copy.GetSyncRandomSeed() == 591941 && &copy.GetGameValues() != &c.GetGameValues(),
+           "assignment retains local views");
+
+    std::weak_ptr<int> token;
+    {
+        Configuration owner;
+        auto lifetime = std::make_shared<int>(1);
+        token = lifetime;
+        owner.turn_from_date = [lifetime](Hash, Id, Id, Hash, Hash) { return *lifetime; };
+        lifetime.reset();
+        expect(!token.expired(), "owned configuration state alive");
+    }
+    expect(token.expired(), "configuration releases owned state");
+}
+
+void test_configuration_options() {
+    Configuration c;
+    expect(!c.HasStartYear() && c.GetStoredStartYear() == 0 && c.GetStoredStartTurn() == 0 &&
+           c.GetStartYear() == -4000 && !c.IsQuickMovement() && c.GetRealism() == 2,
+           "absent options and computed year");
+    c.start_year = 0;
+    expect(c.HasStartYear() && c.GetStoredStartYear() == 0, "explicit year zero");
+    c.start_year = -1000;
+    c.resolved_start_turn = 123;
+    expect(c.GetStoredStartYear() == -1000 && c.GetStoredStartTurn() == 123 &&
+           c.GetStartTurn() == 76, "stored turn differs from live calendar");
+    c.turn_limit = 0x809925de;
+    c.max_turns = -123;
+    c.start_era = 0xff010203;
+    c.sync_seed = 0xfedcba98;
+    c.realism = 0;
+    c.handicap = 0xdededede;
+    c.speed = 0xa9876543;
+    c.calendar = 5;
+    c.quick_movement = true;
+    expect(c.GetTurnLimitType() == 0x809925de && c.GetMaxTurns() == -123 &&
+           c.GetStartEra() == 0xff010203 && c.GetSyncRandomSeed() == 0xfedcba98 &&
+           c.GetRealism() == 0 && c.GetHandicapType() == 0xdededede &&
+           c.GetGameSpeedType() == 0xa9876543 && c.GetCalendarType() == 5 &&
+           c.IsQuickMovement(), "read raw option values without normalization");
+    expect(c.IsSynchronousMultiplayer(), "hotseat is synchronous");
+    c.game_mode = 0x10ff95a6;
+    expect(c.IsSynchronousMultiplayer(), "cloud is synchronous");
+    c.game_mode = 0xe75806e8;
+    expect(!c.IsSynchronousMultiplayer(), "network game is not synchronous");
+}
+
+void test_slot_values() {
+    Slot detached;
+    expect(detached.GetID() == -1, "detached player has no key");
+    Configuration parent;
+    auto& s = Slot::Initialize(parent, 42);
+    expect(&s == &parent.slots[42] && s.GetSlotStatus() == 2 && !s.IsHumanRequired() &&
+           s.GetStartingPosition() == invalid, "uninitialized slot");
+    expect(!s.GetCivilizationTypeID() && !s.GetCivilizationLevelTypeID() && !s.GetLeaderTypeID() &&
+           !s.GetLeaderRandomPoolID() && !s.GetStartingEraTypeID() && !s.GetAgendaTypeID() &&
+           s.GetHandicapTypeID() == none, "missing slot keys have distinct defaults");
+    auto& fallback = Slot::Initialize(parent, 64);
+    fallback.SetColor(27);
+    expect(&fallback == &parent.fallback && fallback.GetID() == 64 &&
+           Slot::Initialize(parent, -1).GetValues().color == 27 && fallback.GetID() == -1,
+           "all out of range keys share fallback values");
+    auto& values = s.EditValues();
+    values.status = 3;
+    values.handicap = 0x97865432;
+    s.SetHidden(true);
+    s.SetHumanRequired(true);
+    s.SetAlive(true);
+    s.SetStartingPosition({-4, 88});
+    s.SetColor(0xfffeabcd);
+    expect(&Slot::Initialize(parent, 42).GetValues() == &values &&
+           &values == &s.GetValues() && s.GetID() == 42 && s.GetSlotStatus() == 3 &&
+           s.GetHandicapTypeID() == 0x97865432 && s.IsHumanRequired() && s.IsHidden() &&
+           values.alive && values.color == 0xfffeabcd && s.GetStartingPosition() == PlotCoord{-4, 88},
+           "slot setters share the live typed values");
+    s.SetHidden(false);
+    s.SetAlive(false);
+    s.SetHumanRequired(false);
+    expect(!s.hidden && !s.alive && !s.IsHumanRequired(), "clear independent booleans");
+    s.starting_era_name = "";
+    expect(s.GetStartingEraTypeID() == none, "empty era");
+    s.starting_era_name = "DEFAULT";
+    expect(s.GetStartingEraTypeID() == none, "default era");
+    s.starting_era_name = "UNDEFINED";
+    expect(s.GetStartingEraTypeID() == 0, "undefined era");
+    s.starting_era_name = "ERA_ANCIENT";
+    expect(s.GetStartingEraTypeID() == MakeHash("ERA_ANCIENT"), "era hash");
+}
+
+void test_slot_names() {
+    Configuration c;
+    Slot s;
+    using namespace std::string_view_literals;
+    expect(!s.GetLeaderTypeName(false) && !s.GetCivilizationTypeName(false) &&
+           s.GetLeaderTypeName(true) == "UNDEFINED"sv && s.GetCivilizationTypeName(true) == "UNDEFINED"sv,
+           "missing type names");
+    s.SetLeaderTypeName("RANDOM_POOL1");
+    s.SetCivilizationTypeName("RANDOM");
+    expect(s.GetLeaderRandomPoolID() == 0xaa26c9a0 && s.GetLeaderTypeName(false) == ""sv &&
+           s.GetCivilizationTypeName(false) == ""sv && s.GetLeaderTypeName(true) == "RANDOM"sv &&
+           s.GetCivilizationTypeName(true) == "RANDOM"sv, "empty type names");
+    s.SetLeaderTypeName("LEADER_A");
+    s.SetCivilizationTypeName("CIV_A");
+    s.SetCivilizationLevelTypeName("LEVEL_A");
+    expect(s.GetLeaderTypeID() == 0x64a1e8e6 && s.GetCivilizationTypeID() == 0x945b5f53 &&
+           s.GetLeaderTypeName(true) == "LEADER_A"sv && s.GetCivilizationTypeName(true) == "CIV_A"sv &&
+           s.level_name == "LEVEL_A" && s.GetCivilizationLevelTypeID() == MakeHash("LEVEL_A"),
+           "resolved names and hashes");
+    s.SetCivilizationLevelTypeName(nullptr);
+    expect(s.level_name.empty() && s.GetCivilizationLevelTypeID() == none, "clear level");
+    expect(s.GetCivilizationDescription().empty() && s.GetCivilizationShortDescription().empty() &&
+           s.GetLeaderName().empty() && s.GetNickName().empty(), "absent strings");
+    s.SetCivilizationDescription("description");
+    s.SetCivilizationShortDescription("short");
+    s.SetCivilizationAdjective("adjective");
+    expect(s.GetCivilizationDescription() == "description" && s.GetCivilizationAdjective() == "adjective" &&
+           s.GetCivilizationShortDescription() == "short" && s.GetLeaderName() == "short",
+           "leader name falls back to civilization short description");
+    s.SetLeaderName("leader");
+    s.nickname = "nick";
+    constexpr std::string_view names[]{"LOC_SLOTTYPE_OPEN", "LOC_SLOTTYPE_AI", "LOC_SLOTTYPE_CLOSED",
+                                      "nick", "nick", "LOC_SLOTTYPE_AI", "Bad slot type!"};
+    for (Id i = 0; i < 7; ++i) {
+        s.status = i;
+        expect(s.GetSlotName() == names[i] && s.GetPlayerName(c) == (i == 1 || i == 5 ? "leader" : names[i]),
+               "slot and player names by status");
+    }
+    s.status = -1;
+    expect(s.GetSlotName() == "Unknown Slot Type!", "out of range");
+    s.status = 0;
+    s.SetHumanRequired(true);
+    expect(s.GetSlotName() == "LOC_SLOTTYPE_HUMANREQ", "required human");
+    s.status = 3;
+    c.game_mode = 0xe9685ee7;
+    expect(s.GetPlayerName(c) == "leader" && s.GetNickName() == "nick", "single player human");
+    s.SetCivilizationDescription(nullptr);
+    s.SetCivilizationShortDescription(nullptr);
+    s.SetCivilizationAdjective(nullptr);
+    expect(s.description.empty() && s.short_description.empty() && s.civilization_adjective.empty(),
+           "clear description fields");
+}
+
+void test_slot_defaults() {
+    Slot s;
+    Configuration c;
+    s.SetAgendaTypeName("AGENDA_X");
+    expect(s.agenda_name == "AGENDA_X" && s.GetAgendaTypeID() == MakeHash("AGENDA_X"), "agenda hash");
+    s.SetAgendaTypeName("uNdEfInEd");
+    expect(!s.agenda_name && !s.GetAgendaTypeID(), "remove both agenda keys");
+    s.SetAgendaTypeName("");
+    expect(s.agenda_name == "" && s.GetAgendaTypeID() == none, "empty agenda is present");
+    s.SetLeaderTypeName("LEADER_A");
+    c.leader_display_names[s.leader] = "default";
+    c.historical_agendas["LEADER_A"] = "A";
+    expect(s.SetLeaderDefaults(c) && s.GetLeaderName() == "default" && s.agenda_name == "A",
+           "definition and first historical agenda");
+    s.SetLeaderName("custom");
+    c.historical_agendas.clear();
+    expect(s.SetLeaderDefaults(c) && s.GetLeaderName() == "custom" && s.agenda == none,
+           "preserve custom name, clear missing agenda");
+    s.SetLeaderTypeName("LEADER_B");
+    c.historical_agendas["LEADER_B"] = "B";
+    expect(s.SetLeaderDefaults(c) && s.GetLeaderName() == "custom" && s.agenda_name == "B",
+           "query agenda even without definition");
+    for (const char* absent : {"RANDOM", "UNDEFINED"}) {
+        s.SetLeaderTypeName(absent);
+        s.SetLeaderName("old");
+        s.SetAgendaTypeName("old");
+        expect(s.SetLeaderDefaults(c) && s.display_name.empty() && s.agenda == none,
+               "missing leader clears both defaults");
+    }
+}
 
 void test_calendar() {
     Fixture f;
@@ -2658,6 +2860,11 @@ void test_new_game() {
 
 int main() {
     try {
+        test_configuration_root();
+        test_configuration_options();
+        test_slot_values();
+        test_slot_names();
+        test_slot_defaults();
         test_calendar();
         test_calendar_initialization();
         test_post_initialize();
@@ -2716,20 +2923,10 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Configuration::Game::Instance
-// XP2 test 0x28e4460
-void test_0x28e4460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4460";
-}
 // XP2 test 0x28e45f0
 void test_0x28e45f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e45f0";
-}
-// XP2 test 0x28e46d0
-void test_0x28e46d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e46d0";
 }
 // XP2 test 0x28e4750
 void test_0x28e4750() {
@@ -2741,75 +2938,10 @@ void test_0x28e4770() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e4770";
 }
-// XP2 test 0x28e47b0
-void test_0x28e47b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e47b0";
-}
-// XP2 test 0x28e47d0
-void test_0x28e47d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e47d0";
-}
-// XP2 test 0x28e47f0
-void test_0x28e47f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e47f0";
-}
-// XP2 test 0x28e4810
-void test_0x28e4810() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4810";
-}
-// XP2 test 0x28e4830
-void test_0x28e4830() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4830";
-}
-// XP2 test 0x28e49a0
-void test_0x28e49a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e49a0";
-}
-// XP2 test 0x28e4a20
-void test_0x28e4a20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4a20";
-}
-// XP2 test 0x28e4e30
-void test_0x28e4e30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4e30";
-}
-// XP2 test 0x28e4cb0
-void test_0x28e4cb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4cb0";
-}
 // XP2 test 0x28e4850
 void test_0x28e4850() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e4850";
-}
-// XP2 test 0x28e4960
-void test_0x28e4960() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4960";
-}
-// XP2 test 0x28e4980
-void test_0x28e4980() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4980";
-}
-// XP2 test 0x28e4cd0
-void test_0x28e4cd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4cd0";
-}
-// XP2 test 0x28e4d50
-void test_0x28e4d50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4d50";
 }
 // XP2 test 0x28e4d20
 void test_0x28e4d20() {
@@ -2826,30 +2958,10 @@ void test_0x2c7e600() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c7e600";
 }
-// XP2 test 0x263d8a0
-void test_0x263d8a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263d8a0";
-}
-// XP2 test 0x28e8990
-void test_0x28e8990() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e8990";
-}
 // XP2 test 0x29fbd50
 void test_0x29fbd50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29fbd50";
-}
-// XP2 test 0x263da90
-void test_0x263da90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263da90";
-}
-// XP2 test 0x28e8a80
-void test_0x28e8a80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e8a80";
 }
 // XP2 test 0x28e4f50
 void test_0x28e4f50() {
@@ -2876,11 +2988,6 @@ void test_0x28e51c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e51c0";
 }
-// XP2 test 0x2003e70
-void test_0x2003e70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2003e70";
-}
 // XP2 test 0x2792270
 void test_0x2792270() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2900,16 +3007,6 @@ void test_0x28e5270() {
 void test_0x28e52f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e52f0";
-}
-// XP2 test 0x263d830
-void test_0x263d830() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263d830";
-}
-// XP2 test 0x28eabf0
-void test_0x28eabf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eabf0";
 }
 // XP2 test 0x28e5350
 void test_0x28e5350() {
@@ -2931,159 +3028,34 @@ void test_0x28e57e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e57e0";
 }
-// XP2 test 0x28e4540
-void test_0x28e4540() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e4540";
-}
-// XP2 test 0x28e54d0
-void test_0x28e54d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e54d0";
-}
-// XP2 test 0x28e5390
-void test_0x28e5390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e5390";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Configuration::Player::Instance
-// XP2 test 0x28ead70
-void test_0x28ead70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ead70";
-}
-// XP2 test 0x28ead90
-void test_0x28ead90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ead90";
-}
 // XP2 test 0x28eae80
 void test_0x28eae80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28eae80";
-}
-// XP2 test 0x263d860
-void test_0x263d860() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263d860";
-}
-// XP2 test 0x28eb040
-void test_0x28eb040() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb040";
-}
-// XP2 test 0x28eb070
-void test_0x28eb070() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb070";
-}
-// XP2 test 0x28eb1d0
-void test_0x28eb1d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb1d0";
-}
-// XP2 test 0x28eb220
-void test_0x28eb220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb220";
-}
-// XP2 test 0x28eb2c0
-void test_0x28eb2c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb2c0";
 }
 // XP2 test 0x28eb2f0
 void test_0x28eb2f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28eb2f0";
 }
-// XP2 test 0x28eb710
-void test_0x28eb710() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb710";
-}
-// XP2 test 0x28eb740
-void test_0x28eb740() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb740";
-}
-// XP2 test 0x28ebc70
-void test_0x28ebc70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebc70";
-}
-// XP2 test 0x28ebcb0
-void test_0x28ebcb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebcb0";
-}
-// XP2 test 0x28ebd50
-void test_0x28ebd50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebd50";
-}
-// XP2 test 0x28ebe00
-void test_0x28ebe00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebe00";
-}
-// XP2 test 0x28ebec0
-void test_0x28ebec0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebec0";
-}
-// XP2 test 0x28ebf10
-void test_0x28ebf10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebf10";
-}
 // XP2 test 0x28ebf40
 void test_0x28ebf40() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28ebf40";
-}
-// XP2 test 0x28ebff0
-void test_0x28ebff0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebff0";
 }
 // XP2 test 0x28ec020
 void test_0x28ec020() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28ec020";
 }
-// XP2 test 0x28eb9d0
-void test_0x28eb9d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb9d0";
-}
-// XP2 test 0x28ec050
-void test_0x28ec050() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ec050";
-}
 // XP2 test 0x28ec0b0
 void test_0x28ec0b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28ec0b0";
-}
-// XP2 test 0x28ebe70
-void test_0x28ebe70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebe70";
-}
-// XP2 test 0x28ebea0
-void test_0x28ebea0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebea0";
-}
-// XP2 test 0x28ec130
-void test_0x28ec130() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ec130";
 }
 // XP2 test 0x28ec240
 void test_0x28ec240() {
@@ -3105,16 +3077,6 @@ void test_0x28ec280() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28ec280";
 }
-// XP2 test 0x28ec2d0
-void test_0x28ec2d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ec2d0";
-}
-// XP2 test 0x28ec2f0
-void test_0x28ec2f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ec2f0";
-}
 // XP2 test 0x28ec310
 void test_0x28ec310() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3125,65 +3087,10 @@ void test_0x28ec340() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28ec340";
 }
-// XP2 test 0x29fbd40
-void test_0x29fbd40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29fbd40";
-}
-// XP2 test 0x29fbd30
-void test_0x29fbd30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29fbd30";
-}
-// XP2 test 0x28ec110
-void test_0x28ec110() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ec110";
-}
-// XP2 test 0x28eb200
-void test_0x28eb200() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb200";
-}
-// XP2 test 0x28eb250
-void test_0x28eb250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb250";
-}
-// XP2 test 0x28eb2a0
-void test_0x28eb2a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb2a0";
-}
-// XP2 test 0x28eb310
-void test_0x28eb310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb310";
-}
-// XP2 test 0x28eb9f0
-void test_0x28eb9f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28eb9f0";
-}
 // XP2 test 0x28ebf60
 void test_0x28ebf60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28ebf60";
-}
-// XP2 test 0x28ebc50
-void test_0x28ebc50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebc50";
-}
-// XP2 test 0x28ebae0
-void test_0x28ebae0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ebae0";
-}
-// XP2 test 0x28ec170
-void test_0x28ec170() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28ec170";
 }
 #endif // XP2 scaffold
 
@@ -3667,14 +3574,5 @@ void test_0x1fcd150() {
 void test_0x2b30cd0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b30cd0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x28e5630
-void test_0x28e5630() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e5630";
 }
 #endif // XP2 scaffold

@@ -48,12 +48,13 @@ inline constexpr Hash major = 0x253718b0, barbarian = 0xd959ec24, free_cities = 
 inline constexpr PlotCoord invalid{-9999, -9999};
 
 struct Configuration;
+struct Initializer;
 
-struct Slot {
+struct SlotValues {
     Id status = 2;
-    Hash civilization = none, leader = none, level = none;
+    Hash civilization = 0, leader = 0, level = 0;
     Id team = -1;
-    Hash handicap = none, era = none;
+    Hash handicap = none, era = 0;
     bool alive = false;
     PlotCoord position = invalid;
 
@@ -62,6 +63,53 @@ struct Slot {
     std::string civilization_adjective{};
     Hash leader_pool = 0;
     bool hidden = false, human_required = false;
+
+    std::string description, short_description, display_name, nickname, level_name;
+    std::optional<std::string> agenda_name, starting_era_name;
+    Hash agenda = 0, color = none;
+};
+
+struct Slot : SlotValues {
+    Slot();
+    Slot(Id status, Hash civilization = 0, Hash leader = 0, Hash level = 0,
+         Id team = -1, Hash handicap = none, Hash era = 0, bool alive = false,
+         PlotCoord position = invalid);
+    Slot(const Slot&) = default;
+    Slot& operator=(const Slot&);
+    static Slot& Initialize(Configuration& parent, Id id);
+    [[nodiscard]] Id GetID() const noexcept;
+    [[nodiscard]] const SlotValues& GetValues() const noexcept;
+    [[nodiscard]] SlotValues& EditValues() noexcept;
+    [[nodiscard]] Hash GetCivilizationTypeID() const noexcept;
+    [[nodiscard]] const char* GetCivilizationTypeName(bool unresolved) const noexcept;
+    [[nodiscard]] std::string_view GetCivilizationDescription() const noexcept;
+    [[nodiscard]] std::string_view GetCivilizationShortDescription() const noexcept;
+    [[nodiscard]] Hash GetCivilizationLevelTypeID() const noexcept;
+    [[nodiscard]] Hash GetLeaderTypeID() const noexcept;
+    [[nodiscard]] const char* GetLeaderTypeName(bool unresolved) const noexcept;
+    [[nodiscard]] std::string_view GetLeaderName() const noexcept;
+    [[nodiscard]] Hash GetLeaderRandomPoolID() const noexcept;
+    [[nodiscard]] std::string_view GetNickName() const noexcept;
+    [[nodiscard]] std::string_view GetSlotName() const noexcept;
+    [[nodiscard]] std::string_view GetPlayerName(const Configuration&) const noexcept;
+    [[nodiscard]] Hash GetAgendaTypeID() const noexcept;
+    [[nodiscard]] Hash GetHandicapTypeID() const noexcept;
+    [[nodiscard]] Hash GetStartingEraTypeID() const;
+    [[nodiscard]] Id GetSlotStatus() const noexcept;
+    [[nodiscard]] bool IsHumanRequired() const noexcept;
+    [[nodiscard]] PlotCoord GetStartingPosition() const noexcept;
+    void SetHidden(bool) noexcept;
+    void SetAlive(bool) noexcept;
+    void SetHumanRequired(bool) noexcept;
+    void SetColor(Hash) noexcept;
+    void SetStartingPosition(PlotCoord) noexcept;
+    void SetCivilizationDescription(const char*);
+    void SetCivilizationShortDescription(const char*);
+    void SetCivilizationAdjective(const char*);
+    void SetCivilizationLevelTypeName(const char*);
+    void SetAgendaTypeName(const char*);
+    void SetLeaderName(const char*);
+    bool SetLeaderDefaults(const Configuration&);
 
     void SetLeaderTypeName(const char*);
     void SetCivilizationTypeName(const char*);
@@ -82,63 +130,22 @@ struct Slot {
     [[nodiscard]] bool IsHuman() const noexcept;
     [[nodiscard]] bool IsMajor() const noexcept;
 
+private:
+    Id id_ = -1;
+
 #if 0 // XP2 scaffold
 // GameCore::Configuration::Player::Instance
 public:
-    // XP2 declaration 0x28ead70  stock configuration
-    Slot();
-    // XP2 declaration 0x28ead90  stock configuration
-    void Initialize(GameCore::Configuration::Game::Instance * pkParentManager, GameCore::PlayerTypes eID, Data::TypedVariantMap & kParent);
     // XP2 declaration 0x28eae80
     void UnInitialize();
-    // XP2 declaration 0x263d860  stock configuration
-    GameCore::PlayerTypes GetID() const;
-    // XP2 declaration 0x28eb040  stock configuration
-    GameCore::CivilizationTypes GetCivilizationTypeID() const;
-    // XP2 declaration 0x28eb070  stock configuration
-    const char * GetCivilizationTypeName(bool bReturnUnresolvedTypes) const;
-    // XP2 declaration 0x28eb1d0  stock configuration
-    const char * GetCivilizationDescription() const;
-    // XP2 declaration 0x28eb220  stock configuration
-    const char * GetCivilizationShortDescription() const;
-    // XP2 declaration 0x28eb2c0  stock configuration
-    GameCore::CivilizationLevelTypes GetCivilizationLevelTypeID() const;
     // XP2 declaration 0x28eb2f0
     const char * GetCivilizationLevelTypeName() const;
-    // XP2 declaration 0x28eb710  stock configuration
-    GameCore::LeaderTypes GetLeaderTypeID() const;
-    // XP2 declaration 0x28eb740  stock configuration
-    const char * GetLeaderTypeName(bool bReturnUnresolvedTypes) const;
-    // XP2 declaration 0x28ebc70  stock configuration
-    const char * GetLeaderName() const;
-    // XP2 declaration 0x28ebcb0  stock configuration
-    GameCore::LeaderRandomPoolTypes GetLeaderRandomPoolID() const;
-    // XP2 declaration 0x28ebd50  stock configuration
-    const char * GetNickName() const;
-    // XP2 declaration 0x28ebe00  stock configuration
-    const char * GetSlotName() const;
-    // XP2 declaration 0x28ebec0  stock configuration
-    const char * GetPlayerName() const;
-    // XP2 declaration 0x28ebf10  stock configuration
-    GameCore::AgendaTypes GetAgendaTypeID() const;
     // XP2 declaration 0x28ebf40
     const char * GetAgendaTypeName() const;
-    // XP2 declaration 0x28ebff0  stock configuration
-    GameCore::HandicapTypes GetHandicapTypeID() const;
     // XP2 declaration 0x28ec020
     GameCore::PlayerColorTypes GetColor() const;
-    // XP2 declaration 0x28eb9d0  stock configuration
-    void SetColor(GameCore::PlayerColorTypes eColor);
-    // XP2 declaration 0x28ec050  stock configuration
-    GameCore::EraTypes GetStartingEraTypeID() const;
     // XP2 declaration 0x28ec0b0
     const char * GetStartingEraTypeName(bool bReturnUnresolvedTypes) const;
-    // XP2 declaration 0x28ebe70  stock configuration
-    GameCore::SlotStatus GetSlotStatus() const;
-    // XP2 declaration 0x28ebea0  stock configuration
-    bool IsHumanRequired() const;
-    // XP2 declaration 0x28ec130  stock configuration
-    GameCore::PlotCoord GetStartingPosition() const;
     // XP2 declaration 0x28ec240
     bool IsAI() const;
     // XP2 declaration 0x28ec250
@@ -147,38 +154,12 @@ public:
     bool IsLocked() const;
     // XP2 declaration 0x28ec280
     void SetLocked(bool bState);
-    // XP2 declaration 0x28ec2d0  stock configuration
-    void SetHidden(bool bState);
-    // XP2 declaration 0x28ec2f0  stock configuration
-    void SetAlive(bool bIsAlive);
     // XP2 declaration 0x28ec310
     bool IsAlive() const;
     // XP2 declaration 0x28ec340
     bool IsBarbarian() const;
-    // XP2 declaration 0x29fbd40  stock configuration
-    const Data::TypedVariantMap & GetValues() const;
-    // XP2 declaration 0x29fbd30  stock configuration
-    Data::TypedVariantMap & EditValues();
-    // XP2 declaration 0x28ec110  stock configuration
-    void SetHumanRequired(bool newHuman);
-    // XP2 declaration 0x28eb200  stock configuration
-    void SetCivilizationDescription(const char * pszText);
-    // XP2 declaration 0x28eb250  stock configuration
-    void SetCivilizationShortDescription(const char * pszText);
-    // XP2 declaration 0x28eb2a0  stock configuration
-    void SetCivilizationAdjective(const char * pszText);
-    // XP2 declaration 0x28eb310  stock configuration
-    void SetCivilizationLevelTypeName(const char * pszTypeName);
-    // XP2 declaration 0x28eb9f0  stock configuration
-    void SetAgendaTypeName(const char * pszTypeName);
     // XP2 declaration 0x28ebf60
     void SetStartingEraTypeName(const char * pszTypeName);
-    // XP2 declaration 0x28ebc50  stock configuration
-    void SetLeaderName(const char * leaderName);
-    // XP2 declaration 0x28ebae0  stock configuration
-    bool SetLeaderDefaults();
-    // XP2 declaration 0x28ec170  stock configuration
-    void SetStartingPosition(GameCore::PlotCoord kLocation);
 #endif // XP2 scaffold
 };
 
@@ -333,38 +314,87 @@ struct GameSpeed {
 
 GameSpeed StandardSpeed();
 
-struct Configuration {
+struct GameValues {
     Hash start_era = none;
-    std::optional<Id> start_year;
+    std::optional<Id> start_year, resolved_start_turn;
     Hash calendar = 0x32ea8797, speed = 0x138c84f1;
+    Hash turn_limit = none;
+    Id max_turns = 0;
+    Hash handicap = none, sync_seed = 0;
+    std::optional<Id> realism;
+    Hash game_mode = 0x0c67cee3;
+    bool world_builder = false, quick_movement = false;
+    Id city_state_count = -1;
+    std::optional<bool> no_duplicate_leaders{};
+    Hash network_phase_type = none;
+    std::optional<Hash> last_turn_phase_type{};
+};
+
+struct MapConfiguration {
+    Hash map_seed = 0, map_size = none;
+    bool map_world_builder = false, map_wrap = true;
+};
+
+using PlayerSlots = std::array<Slot, 64>;
+
+// The typed views share the simulator's decoded fields. The fallback lives
+// outside the ordinary player keys, just as in the native configuration.
+struct ConfigurationRoot {
+    PlayerSlots& players;
+    MapConfiguration& map;
+    GameValues* game = nullptr;
+};
+
+struct ConfigurationState : GameValues, MapConfiguration {
+    PlayerSlots slots{};
+    Slot fallback{};
+    std::vector<Id> participants{};
     Id month_count = 12, season_count = 4;
     std::vector<GameSpeed> game_speeds{StandardSpeed()};
     // Optional host override of the live calendar conversion.
     std::function<Id(Hash calendar, Id year, Id month, Hash speed, Hash era)> turn_from_date;
-    Hash turn_limit = none;
-    Id max_turns = 0;
     // Optional pre-resolved turn limit input for hosts without full speed rows.
     std::vector<std::optional<Id>> speed_turns;
-    Hash handicap = none;
     std::vector<StartEra> start_eras;
     std::vector<Era> eras;
     std::vector<RandomAgenda> random_agendas;
     std::map<Hash, Id> difficulties, civilizations, leaders;
-    std::uint32_t sync_seed = 0, map_seed = 0;
-    Hash map_size = none;
-    Hash game_mode = 0x0c67cee3;
-    bool world_builder = false;
-    bool map_world_builder = false, map_wrap = true;
-    std::array<Slot, 64> slots{};
-    // Configuration caches differ from the live player manager's lists.
-    std::vector<Id> participants{};
-    Id city_state_count = -1;
-    std::optional<Id> resolved_start_turn{};
-    std::optional<bool> no_duplicate_leaders{};
+    std::map<Hash, std::string> leader_display_names;
+    std::map<std::string, std::string, std::less<>> historical_agendas;
     // The map values are excluded leader names. Absent pools are different from empty ones.
     std::map<Hash, std::vector<std::string>> leader_pools{};
     std::vector<std::string> exclude_city_states{};
+    std::optional<std::vector<TurnPhase>> phase_definitions{};
+};
 
+struct Configuration : ConfigurationState {
+    Configuration();
+    ~Configuration();
+    Configuration(const Configuration&);
+    Configuration& operator=(const Configuration&);
+    void Initialize();
+    void AllocateMap();
+    void InitializeGameVariants();
+    [[nodiscard]] ConfigurationRoot& EditRootValues() noexcept;
+    [[nodiscard]] const GameValues& GetGameValues() const noexcept;
+    [[nodiscard]] const PlayerSlots& GetPlayers() const noexcept;
+    [[nodiscard]] PlayerSlots& EditPlayers() noexcept;
+    [[nodiscard]] const MapConfiguration& GetMapConfiguration() const noexcept;
+    [[nodiscard]] MapConfiguration& EditMapConfiguration() noexcept;
+    [[nodiscard]] const std::vector<Id>& GetParticipantsIDs() const noexcept;
+    [[nodiscard]] Id GetStoredStartYear() const noexcept;
+    [[nodiscard]] Id GetStoredStartTurn() const noexcept;
+    [[nodiscard]] bool HasStartYear() const noexcept;
+    [[nodiscard]] Hash GetTurnLimitType() const noexcept;
+    [[nodiscard]] Id GetMaxTurns() const noexcept;
+    [[nodiscard]] Hash GetStartEra() const noexcept;
+    [[nodiscard]] Hash GetSyncRandomSeed() const noexcept;
+    [[nodiscard]] Id GetRealism() const noexcept;
+    [[nodiscard]] Hash GetHandicapType() const noexcept;
+    [[nodiscard]] Hash GetGameSpeedType() const noexcept;
+    [[nodiscard]] Hash GetCalendarType() const noexcept;
+    [[nodiscard]] bool IsQuickMovement() const noexcept;
+    [[nodiscard]] bool IsSynchronousMultiplayer() const noexcept;
     [[nodiscard]] bool IsWorldBuilderEditor() const noexcept;
     [[nodiscard]] bool IsPlayByCloud() const noexcept;
     [[nodiscard]] bool IsTeamInUse(Id) const noexcept;
@@ -372,7 +402,6 @@ struct Configuration {
     [[nodiscard]] Hash GetParticipatingPlayerCount(bool majors_only) const noexcept;
     [[nodiscard]] Hash GetHiddenPlayerCount() const noexcept;
 
-    Slot fallback{}; // Shared configuration for indices outside the 64 ordinary slots.
     [[nodiscard]] const Slot& GetPlayerConfiguration(Hash index) const noexcept;
     [[nodiscard]] Slot& EditPlayerConfiguration(Hash index);
     void UpdatePlayerLists();
@@ -380,11 +409,8 @@ struct Configuration {
     [[nodiscard]] Id GetFirstNotInUsePlayer() const noexcept;
     [[nodiscard]] Id FindMatchingPlayer(const Slot&) const;
 
-    Hash network_phase_type = none;
-    std::optional<Hash> last_turn_phase_type{};
     [[nodiscard]] Hash GetLastTurnPhaseType() const noexcept;
     void SetLastTurnPhaseType(Hash type) noexcept;
-    std::optional<std::vector<TurnPhase>> phase_definitions{};
     [[nodiscard]] bool IsNetworkMultiplayer() const noexcept;
     [[nodiscard]] Hash GetTurnPhaseType() const noexcept;
     [[nodiscard]] bool IsHotseat() const noexcept;
@@ -395,63 +421,28 @@ struct Configuration {
     [[nodiscard]] Id GetStartTurn() const;
     [[nodiscard]] Id CalculateMaxTurn() const noexcept;
 
+private:
+    std::optional<ConfigurationRoot> root_;
+
 #if 0 // XP2 scaffold
 // GameCore::Configuration::Game::Instance
 public:
-    // XP2 declaration 0x28e4460  stock configuration
-    Configuration();
     // XP2 declaration 0x28e45f0
     Configuration(c6::initialization::Configuration::MapType * pkVariants, bool bOwnsValues);
-    // XP2 declaration 0x28e46d0  stock configuration
-    ~Configuration();
     // XP2 declaration 0x28e4750
     const char * GetRuleSet() const;
     // XP2 declaration 0x28e4770
     void SetRuleSet(const char * pszRuleset);
-    // XP2 declaration 0x28e47b0  stock configuration
-    int GetStartTurn() const;
-    // XP2 declaration 0x28e47d0  stock configuration
-    int GetStartYear() const;
-    // XP2 declaration 0x28e47f0  stock configuration
-    bool HasStartYear() const;
-    // XP2 declaration 0x28e4810  stock configuration
-    GameCore::TurnLimitTypes GetTurnLimitType() const;
-    // XP2 declaration 0x28e4830  stock configuration
-    int GetMaxTurns() const;
-    // XP2 declaration 0x28e49a0  stock configuration
-    GameCore::EraTypes GetStartEra() const;
-    // XP2 declaration 0x28e4a20  stock configuration
-    uint32 GetSyncRandomSeed() const;
-    // XP2 declaration 0x28e4e30  stock configuration
-    GameCore::RealismSettingTypes GetRealism() const;
-    // XP2 declaration 0x28e4cb0  stock configuration
-    GameCore::HandicapTypes GetHandicapType() const;
     // XP2 declaration 0x28e4850
     GameCore::TurnTimerTypes GetTurnTimerType() const;
-    // XP2 declaration 0x28e4960  stock configuration
-    GameCore::GameSpeedTypes GetGameSpeedType() const;
-    // XP2 declaration 0x28e4980  stock configuration
-    GameCore::CalendarTypes GetCalendarType() const;
-    // XP2 declaration 0x28e4cd0  stock configuration
-    bool IsQuickMovement() const;
-    // XP2 declaration 0x28e4d50  stock configuration
-    bool IsSynchronousMultiplayer() const;
     // XP2 declaration 0x28e4d20
     bool IsLAN() const;
     // XP2 declaration 0x28e4e60
     GameCore::Configuration::GameModeTypes GetGameMode() const;
     // XP2 declaration 0x2c7e600
     const c6::initialization::Configuration::MapType & GetRootValues() const;
-    // XP2 declaration 0x263d8a0  stock configuration
-    c6::initialization::Configuration::MapType & EditRootValues();
-    // XP2 declaration 0x28e8990  stock configuration
-    const c6::initialization::Configuration::MapType & GetGameValues() const;
     // XP2 declaration 0x29fbd50
     c6::initialization::Configuration::MapType & EditGameValues();
-    // XP2 declaration 0x263da90  stock configuration
-    const GameCore::Configuration::Game::PlayerInstanceList & GetPlayers() const;
-    // XP2 declaration 0x28e8a80  stock configuration
-    const GameCore::Configuration::Map::Instance & GetMapConfiguration() const;
     // XP2 declaration 0x28e4f50
     uint GetAvailablePlayerCount() const;
     // XP2 declaration 0x28e5080
@@ -462,8 +453,6 @@ public:
     uint GetAIPlayerCount() const;
     // XP2 declaration 0x28e51c0
     uint GetObserverCount() const;
-    // XP2 declaration 0x2003e70  stock configuration
-    const GameCore::Configuration::Game::PlayerIDList & GetParticipantsIDs() const;
     // XP2 declaration 0x2792270
     const GameCore::Configuration::Game::PlayerList & GetParticipants() const;
     // XP2 declaration 0x28e5210
@@ -472,10 +461,6 @@ public:
     uint GetTeamPlayerCount(GameCore::TeamTypes eTeam) const;
     // XP2 declaration 0x28e52f0
     Localization::String GetTeamName(GameCore::TeamTypes eTeam) const;
-    // XP2 declaration 0x263d830  stock configuration
-    GameCore::Configuration::Game::PlayerInstanceList & EditPlayers();
-    // XP2 declaration 0x28eabf0  stock configuration
-    GameCore::Configuration::Map::Instance & EditMapConfiguration();
     // XP2 declaration 0x28e5350
     GameCore::Configuration::Game::Instance & operator=(const Data::TypedVariantMap & rhs);
     // XP2 declaration 0x28e4730
@@ -485,14 +470,10 @@ public:
     // XP2 declaration 0x28e57e0
     std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetEnabledMods() const;
 protected:
-    // XP2 declaration 0x28e4540  stock configuration
-    void Initialize();
-    // XP2 declaration 0x28e54d0  stock configuration
-    void InitializeGameVariants();
-    // XP2 declaration 0x28e5390  stock configuration
-    void AllocateMap();
 #endif // XP2 scaffold
 };
+
+[[nodiscard]] const Configuration& GetInstance(const Initializer&) noexcept;
 
 struct MapParameters {
     Id width, height, top_latitude, bottom_latitude;
@@ -582,7 +563,6 @@ struct PlayerModifiers {
     Id ignore_strategic_resource_levied = 0, healing_from_dispersal = 0;
 };
 
-struct Initializer;
 struct EventManager;
 struct GameSignals;
 std::shared_ptr<GameSignals> make_signals();
@@ -1171,11 +1151,4 @@ namespace GameCore::Player {
 class Initializer {
 };
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x28e5630  stock configuration
-    // DWARF Configuration_Game.cpp:530
-    const GameCore::Configuration::Game::Instance & GameCore::Configuration::Game::GetInstance();
 #endif // XP2 scaffold

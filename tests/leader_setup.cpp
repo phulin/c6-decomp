@@ -445,7 +445,7 @@ void test_global_slots() {
     f.rules.civilizations = {{"CIVILIZATION_BARBARIAN", barbarian}, {"CIVILIZATION_FREE_CITIES", free_cities}};
     c.slots[63].status = 4;
     expect(f.setup.NO_BARBARIANS() && c.slots[62].level == barbarian && c.slots[62].IsHidden() &&
-           c.slots[62].leader == none, "barbarians skip observer at high end");
+           c.slots[62].GetLeaderTypeID() == 0, "barbarians skip observer and leave leader unset");
     expect(f.setup.FREE_CITIES() && c.slots[61].level == free_cities && c.slots[61].IsHidden() &&
            c.slots[61].leader_name == "LEADER_FREE_CITIES", "free cities configure leader explicitly");
     expect(f.setup.FREE_CITIES() && f.setup.NO_BARBARIANS() && c.participants == std::vector<Id>{61, 62},
