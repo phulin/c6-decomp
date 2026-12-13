@@ -1,35 +1,36 @@
 # Unvisited Linux XP2 entries
 
-The [stock walk](graph.md) leaves **106,553** non-excluded addresses
+The [stock walk](graph.md) leaves **106,516** non-excluded addresses
 unvisited. Of these, 5,039 have records. Treating the recorded functions
-as additional roots reaches 6,597 more and leaves 94,917 outside the
+as additional roots reaches 6,596 more and leaves 94,881 outside the
 expanded walk. These counts describe reachability. An unvisited function
 may still be called through a registration or a scenario-specific binding.
 
 Run `python3 tools/unvisited.py` after [graph_scope.py](../tools/graph_scope.py).
 The local `target/graph/unvisited.tsv` takes `outside` and `record-only` rows
 of `scope.tsv` with `group != excluded`. The first matching category wins.
-Counts use one symbol per RVA at `4810c107`. Library ownership follows the defining namespace even
+Counts use one symbol per RVA after including requirement argument collections.
+Library ownership follows the defining namespace even
 when the function returns a different library's type.
 
 | Category | RVAs | Typical contents |
 |---|---:|---|
 | documented | 5,039 | 5,039 implemented |
-| std | 30,208 | Shared pointers, containers and callable wrappers |
+| std | 30,199 | Shared pointers, containers and callable wrappers |
 | eastl | 9,781 | Containers and algorithms |
 | effect-factory | 18,594 | Factories, allocators, automatic registration and registry templates |
 | catalog | 12,251 | Definitions, collection builders, configuration and globals |
 | archive | 11,438 | Tracked variables, streams and serializers |
 | static-init | 1,853 | Compiler-generated global initialization and cleanup |
 | bindings-output | 3,634 | Lua, cache exports, reporting, formatting and visual state |
-| other-template | 6,391 | Remaining shared templates including Types containers, sorting and weighted choice |
+| other-template | 6,375 | Remaining shared templates including Types containers, sorting and weighted choice |
 | other-shared | 316 | Other shared code including strings and closures |
 | metadata | 2,006 | Type information and metadata queries |
 | lifecycle-service | 3,732 | Construction, destruction, operators, thunks and services |
-| unconfigured-rule | 579 | Remaining effect, collection and requirement methods whose owner lacks a configured rule in registrations.tsv |
+| unconfigured-rule | 567 | Remaining effect, collection and requirement methods whose owner lacks a configured rule in registrations.tsv |
 | access-adapter | 466 | Remaining getters and object adapters, including calculated values |
 | behavior-review | 265 | Remaining named bodies, including short stubs, listeners and alternate implementations |
-| **Total** | **106,553** | |
+| **Total** | **106,516** | |
 
 ## What could change the estimate
 

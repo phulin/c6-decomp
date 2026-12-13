@@ -2,11 +2,12 @@
 
 ## Current implementation estimate
 
-At `4810c107` the project records 20,456 implemented addresses and no
-remaining partial records. The stock walk reaches 38,450 addresses,
-including 14,877 with records. All 279 remaining stock candidates
-are closures with recorded owners. After folding closures, **zero selected
-functions lack a record** in either the stock or broader walk.
+The [runtime audit](runtime_effects.md) exposed three victory collections
+referenced by requirement arguments. Including them expands the stock walk
+from 38,450 to **38,487 addresses**, including 14,877 with records. Of 291
+selected candidates, 283 are closures. Folding them leaves **eight distinct
+pending functions** in both the stock and broader walks. The project has
+20,456 implemented addresses and no partial records.
 
 The [function records](functions/README.md) identify tests and supplied
 dependencies. A completed caller may still rely on a host callback. For
@@ -23,7 +24,7 @@ parents. Other closures fold only when the entire enclosing signature
 matches one address. A match alone does not verify callback behavior.
 
 The pending count only covers functions selected by the role screen. It
-cannot establish gameplay parity. The fixture matches 870 registered
+cannot establish gameplay parity. The fixture matches 873 registered
 classes and leaves out some ordinary civilization DLC. For example, the
 supplied XML exposed Maya capital distance and Bermuda Triangle teleportation
 outside both estimates. The role screen also omits tuner initialization and
@@ -33,7 +34,7 @@ The walk keeps edges through `std` and `eastl` functions, but excludes their
 implementations from the pending count.
 
 These are planning estimates for external player choices and supplied
-catalog inputs. The walk filters 33,439 entries and leaves 106,553
+catalog inputs. The walk filters 33,439 entries and leaves 106,516
 unvisited. The [unvisited breakdown](unvisited.md) identifies 115 larger
 behavior or access functions outside both estimates with at least one
 non-excluded caller. Neither group is proof of irrelevance. Library templates
@@ -48,8 +49,8 @@ each predicted edge against the originating instruction, receiver, vtable
 address point, byte offset and slot target. This catches inconsistent tables.
 It cannot detect a receiver missing from all the input tables.
 
-* In `target/graph/dispatch_sites.tsv`, filter to `stock=1`. Of 8,684 sites,
-  1,945 retain one distinct target and 813 retain several. Review the nine
+* In `target/graph/dispatch_sites.tsv`, filter to `stock=1`. Of 8,686 sites,
+  1,945 retain one distinct target and 815 retain several. Review the nine
   sites that lost every candidate to a scope boundary. The other 5,917 have no static virtual candidate.
   Separate callbacks, switch jumps and external calls before estimating
   how many of those require more gameplay code.

@@ -131,7 +131,8 @@ def effects(image, names):
         rules = {r[0] for r in connection.execute("""
             SELECT RequirementType FROM Requirements UNION
             SELECT EffectType FROM DynamicModifiers JOIN Modifiers USING (ModifierType) UNION
-            SELECT CollectionType FROM DynamicModifiers JOIN Modifiers USING (ModifierType)""")}
+            SELECT CollectionType FROM DynamicModifiers JOIN Modifiers USING (ModifierType) UNION
+            SELECT Value FROM RequirementArguments WHERE Name = 'CollectionType'""")}
     finally:
         connection.close()
     classes = {}

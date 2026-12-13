@@ -1,9 +1,9 @@
 # Linux Gathering Storm gameplay worklist
 
-Start with **1,167 confirmed function entries**. Another **9,038 candidates** bring
-the [full worklist](../target/inventory/worklist.tsv) to **10,205 distinct XP2
+Start with **1,416 confirmed function entries**. Another **8,919 candidates** bring
+the [full worklist](../target/inventory/worklist.tsv) to **10,335 distinct XP2
 RVAs**. Each row gives the complete symbol, subsystem, evidence and an available
-caller or root. The confirmed subset includes functions already partly
+caller or root. The confirmed subset includes functions already
 implemented. Track implementation status separately in the [function index](functions/README.md).
 
 A confirmed entry has an identified gameplay role from the mechanic notes,
@@ -37,31 +37,31 @@ Each RVA has one primary subsystem. Sampled entries are a subset of the total.
 | Subsystem | Confirmed | Candidate | Total | Sampled |
 |---|---:|---:|---:|---:|
 | NPCs | 9 | 122 | 131 | 28 |
-| cities and districts | 22 | 467 | 489 | 186 |
-| city growth and economy | 64 | 200 | 264 | 96 |
-| climate and events | 4 | 192 | 196 | 40 |
-| combat | 22 | 372 | 394 | 27 |
-| commands | 280 | 78 | 358 | 45 |
-| diplomacy and congress | 58 | 934 | 992 | 149 |
-| effects and requirements | 13 | 3,263 | 3,276 | 119 |
-| map and geometry | 61 | 882 | 943 | 187 |
-| movement and sight | 74 | 247 | 321 | 131 |
-| players and governors | 16 | 489 | 505 | 123 |
-| production | 70 | 111 | 181 | 34 |
+| cities and districts | 36 | 453 | 489 | 186 |
+| city growth and economy | 85 | 187 | 272 | 97 |
+| climate and events | 6 | 191 | 197 | 40 |
+| combat | 29 | 366 | 395 | 27 |
+| commands | 276 | 86 | 362 | 45 |
+| diplomacy and congress | 63 | 935 | 998 | 149 |
+| effects and requirements | 20 | 3,269 | 3,289 | 119 |
+| map and geometry | 87 | 866 | 953 | 187 |
+| movement and sight | 89 | 234 | 323 | 133 |
+| players and governors | 17 | 489 | 506 | 124 |
+| production | 95 | 88 | 183 | 34 |
 | religion | 3 | 180 | 183 | 27 |
-| research and civics | 137 | 247 | 384 | 114 |
-| setup and randomness | 29 | 43 | 72 | 8 |
-| treasury and trade | 62 | 338 | 400 | 80 |
-| turns and decisions | 124 | 54 | 178 | 88 |
-| units | 60 | 411 | 471 | 123 |
-| victory | 36 | 46 | 82 | 18 |
-| world and rules | 23 | 362 | 385 | 78 |
-| **Total** | **1,167** | **9,038** | **10,205** | **1,701** |
+| research and civics | 164 | 224 | 388 | 114 |
+| setup and randomness | 32 | 40 | 72 | 8 |
+| treasury and trade | 70 | 330 | 400 | 80 |
+| turns and decisions | 173 | 50 | 223 | 98 |
+| units | 71 | 405 | 476 | 123 |
+| victory | 52 | 36 | 88 | 19 |
+| world and rules | 39 | 368 | 407 | 79 |
+| **Total** | **1,416** | **8,919** | **10,335** | **1,717** |
 
 ## Scope and gaps
 
-* The stock XP2 rules fixture maps 870 of 871 referenced effect, requirement
-  and collection types to native classes. They account for 3,133 worklist
+* The stock XP2 rules fixture maps 873 of 874 referenced effect, requirement
+  and collection types to native classes. They account for 3,147 worklist
   entries, including callbacks. The exception is
   `REQUIREMENT_PLAYER_HAS_AT_LEAST_DIPLO_VIS_LEVEL`. Configuration does not
   establish that a rule runs in every game.
@@ -74,18 +74,18 @@ Each RVA has one primary subsystem. Sampled entries are a subset of the total.
   legality or turn completion. Leave UI, transport, scoring of external
   policy choices and generic infrastructure outside the worklist. Keep
   shared Q8 arithmetic semantics wherever callers depend on them.
-* Of 4,319 XP2 entries in the two stack samples, 1,701 appear in the worklist.
-  Those include 181 candidates missing from the static paths. Another 7,851
-  worklist entries have a static path only, and 653 have neither a path nor
+* Of 4,319 XP2 entries in the two stack samples, 1,717 appear in the worklist.
+  Those include 180 candidates missing from the static paths. Another 7,949
+  worklist entries have a static path only, and 669 have neither a path nor
   a sample. Those include prior evidence, configured callbacks and overrides.
   Sampling cannot prove absence. Script coverage includes the supplied XP2
   Pangaea, Continents and World Congress paths. Other maps, additional
   modes, indirect calls and multiplayer behavior may change the set.
 * The wider [classification](../target/inventory/functions.tsv) retains
-  3,855 unresolved entries, 37,507 shared entries, 479 exclusions and
-  127 presentation entries. Shared code can contain required behavior.
-  Unresolved sites in the wider graph include 8,641 indirect calls and
-  1,088 indirect jumps. Neither figure counts distinct missing functions.
+  6,805 unresolved entries, 39,133 shared entries, 663 exclusions and
+  138 presentation entries. Shared code can contain required behavior.
+  Unresolved sites in the wider graph include 8,691 indirect calls and
+  1,100 indirect jumps. Neither figure counts distinct missing functions.
 
 The inventory checks every `docs/functions/*.tsv` RVA against the XP2
 symbol table. The `implementation-index` tag keeps those entries visible in
