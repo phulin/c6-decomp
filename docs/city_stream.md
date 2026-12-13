@@ -15,8 +15,8 @@ plot and district rosters, player bindings, activation inputs and RNG.
 [City culture](tourism.md#culture-lifetime) holds both plot counters,
 the expended-person tile bonus, citizens per Great Work and both ordered
 modifier lists. The stream reads these into the existing component and
-keeps its parent binding. The state also retains the city fresh water
-flag, which is independent of the player's housing bonus.
+keeps its parent binding. The city fresh-water flag lives in
+`CityGrowth`, independently of the player housing bonus.
 
 The header covers ownership and transfer, population, the 64 warmonger
 penalties, production and yield modifiers, terrain state and the city

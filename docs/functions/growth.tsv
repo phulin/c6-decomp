@@ -44,10 +44,14 @@ rva	implementation	test	status	limits
 0x271a2f0	c6::AmenitySources::GetAmenitiesFromDistricts	tests/growth.cpp CheckAmenitySources	implemented	-
 0x271a300	c6::AmenitySources::GetAmenitiesFromNaturalWonders	tests/growth.cpp CheckAmenitySources	implemented	-
 0x271a310	c6::AmenitySources::GetAmenitiesFromTraits	tests/growth.cpp CheckAmenitySources	implemented	-
+0x288a180	c6::CityGrowth::CityGrowth	tests/growth.cpp CheckGrowthConstruction	implemented	Default construction. The founding record binds the parent separately.
+0x288a250	c6::CityGrowth::~CityGrowth	tests/growth.cpp CheckGrowthDestruction	implemented	The appeal vector owns its storage. The parent is borrowed.
 0x288b040	c6::CityGrowth::GetOccupationGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Float parameter defaults to stock zero. Queried separately from overall growth.
 0x288bf80	c6::CityGrowth::GetAmenitiesLostFromWarWeariness	tests/growth.cpp CheckLiveAmenities	implemented	Owner diplomacy binding or resolved penalty.
 0x288bfe0	c6::CityGrowth::GetAmenitiesNeeded	tests/growth.cpp CheckLiveAmenities	implemented	Stock economic demand rules.
+0x288c1c0	c6::CityGrowth::BroadcastPopulationChange	tests/growth.cpp CheckPopulationBroadcast	implemented	Caller supplies report delivery. The visual restore caller is excluded. Gameplay emits the same payload independently.
 0x288c450	c6::AdjacentLuxuryVisitor::operator()	tests/growth.cpp CheckGrowthPlots	implemented	Expects each nonempty resource to resolve.
+0x288c5d0	c6::CityGrowth::EditCity	tests/growth.cpp CheckGrowthEditCity	implemented	Guards a missing parent. AddGrowth uses this accessor for gains and losses.
 0x288c670	c6::HousingSources::GetNoFreshWaterHousing	tests/growth.cpp CheckHousingSources	implemented	-
 0x288c720	c6::AmenitySources::GetAddAmenityPerAdjacentLuxury	tests/growth.cpp CheckAmenitySources	implemented	-
 0x288c730	c6::AmenitySources::GetExtraAmenityModifier	tests/growth.cpp CheckAmenitySources	implemented	-
@@ -58,6 +62,7 @@ rva	implementation	test	status	limits
 0x288c780	c6::ProjectAmenities::GetAmenitiesWhileActive	tests/growth.cpp CheckEntertainment	implemented	-
 0x288c7a0	c6::AmenitySources::GetAmenitiesFromReligionAmenitiesFollowers	tests/growth.cpp CheckAmenitySources	implemented	-
 0x288c7b0	c6::AmenitySources::GetAmenitiesFromReligionMinimumFollowers	tests/growth.cpp CheckAmenitySources	implemented	-
+0x28ada90	c6::CityGrowth::operator=	tests/growth.cpp CheckGrowthAssignment	implemented	Copies persistent fields and the parent. Local receiver bindings stay in place. Archive reset itself is outside this entry.
 0x28c68f0	c6::GrowthPlots::CountLocalResourceTypes	tests/growth.cpp CheckGrowthPlots	implemented	Supplied plot layers and visibility rules. Only the working city ID is compared.
 0x28e5c10	c6::GrowthRates::FindStartEra	tests/growth.cpp CheckGrowthRates	implemented	Direct index then unique type hash. Returns the growth column of the matching row.
 0x2a092b0	c6::AmenitySources::ChangeAmenitiesFromNationalParks	tests/growth.cpp CheckContributionChanges	implemented	-

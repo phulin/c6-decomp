@@ -29,6 +29,14 @@ constexpr std::int32_t q8_scale = 256;
 constexpr auto minimum_int = std::numeric_limits<std::int32_t>::min();
 constexpr auto maximum_int = std::numeric_limits<std::int32_t>::max();
 
+// A live city can have a persistent listener and a scoped observer for the
+// same report. Both see the payload captured after the population signal.
+void SendPopulationReport(const found_city::Record& record, NotificationTarget target,
+                          std::int32_t count, const PopulationEffects* effects = nullptr) {
+    if (record.population_report) record.population_report(0x10419f1f, target, count);
+    if (effects && effects->report_population) effects->report_population({target.owner, target.id}, count);
+}
+
 struct HappinessBand {
     Happiness level;
     std::int32_t maximum_surplus;
@@ -203,11 +211,10 @@ void City::ChangePopulation(std::int32_t delta, const PopulationEffects* effects
     if (const auto* record = growth.parent; record && record->districts.world) {
         record->districts.world->grants.game.GetSignals().city_population_changed.Emit(record, delta);
     }
-    if (!effects) return;
-    if (effects->signal) {
-        effects->signal(*this, delta);
-    }
-    if (effects->report_population) {
+    if (effects && effects->signal) effects->signal(*this, delta);
+    if (const auto* record = growth.parent) {
+        SendPopulationReport(*record, record->GetComponentID(), population, effects);
+    } else if (effects && effects->report_population) {
         effects->report_population(effects->workers.city, population);
     }
 }
@@ -812,13 +819,50 @@ std::int32_t CityGrowth::GetHousingFromBuildings(const GrowthSources& sources) n
     return static_cast<std::int32_t>(total + sources.housing.building_adjustment);
 }
 
+// The feature modifiers own their storage. The parent pointer is non-owning.
+// Linux XP2 RVA 0x288a250
+CityGrowth::~CityGrowth() noexcept = default;
+
+// Local City value copies start with no borrowed queries.
+CityGrowth::CityGrowth(const CityGrowth& other) : CityGrowth() { *this = other; }
+
+// Linux XP2 RVA 0x28ada90
+CityGrowth& CityGrowth::operator=(const CityGrowth& other) {
+    parent = other.parent;
+    feature_appeal = other.feature_appeal;
+    static_cast<HousingModifiers&>(sources.housing) = other.sources.housing;
+    static_cast<AmenityModifiers&>(sources.amenities) = other.sources.amenities;
+    extra_appeal = other.extra_appeal;
+    universal_fresh_water = other.universal_fresh_water;
+    food_q8 = other.food_q8;
+    other_growth_q8 = other.other_growth_q8;
+    last_starving = other.last_starving;
+    last_food_focus = other.last_food_focus;
+    last_housing = other.last_housing;
+    last_low_amenities = other.last_low_amenities;
+    return *this;
+}
+
 // Linux XP2 RVA 0x288a270
-void CityGrowth::Initialize(const found_city::Record& city) { parent = &city; }
+void CityGrowth::Initialize(found_city::Record& city) { parent = &city; }
 
 // Linux XP2 RVA 0x271a250
 const found_city::Record& CityGrowth::GetCity() const {
     if (!parent) throw std::logic_error("City growth requires a parent city");
     return *parent;
+}
+
+// Linux XP2 RVA 0x288c5d0
+found_city::Record& CityGrowth::EditCity() {
+    if (!parent) throw std::logic_error("City growth requires a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x288c1c0
+void CityGrowth::BroadcastPopulationChange() const {
+    const auto& record = GetCity();
+    const auto target = record.GetComponentID();
+    SendPopulationReport(record, target, GetCity().city.GetPopulation());
 }
 
 // Linux XP2 RVA 0x288a2a0
@@ -1416,20 +1460,29 @@ void CityGrowth::DoCityGrowth(City& city, const GrowthInputs& inputs, const Econ
 // Linux XP2 RVA 0x288a900
 void CityGrowth::AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic,
     const PopulationEffects* effects) {
-    const auto old_threshold_q8 = economic.GetGrowthThreshold(city.GetPopulation()) * q8_scale;
-    auto& food = city.growth.food_q8;
+    // Standalone calculations have no Record. A bound Growth always reads
+    // its parent's population and keeps food in the component itself.
+    auto& growth = city.growth;
+    const auto population = [&] {
+        return (growth.parent ? growth.GetCity().city : city).GetPopulation();
+    };
+    const auto change = [&](std::int32_t delta) {
+        (growth.parent ? growth.EditCity().city : city).ChangePopulation(delta, effects);
+    };
+    const auto old_threshold_q8 = economic.GetGrowthThreshold(population()) * q8_scale;
+    auto& food = growth.food_q8;
     food = AddPoints(food, delta_q8);
     if (food >= old_threshold_q8) {
         food = static_cast<std::int32_t>(std::int64_t{food} - old_threshold_q8);
-        city.ChangePopulation(1, effects);
-        const auto limit = economic.GetGrowthThreshold(city.GetPopulation()) * q8_scale;
+        change(1);
+        const auto limit = economic.GetGrowthThreshold(population()) * q8_scale;
         if (food > limit) {
             food = AddPoints(limit, -q8_scale);
         }
     } else if (food < 0) {
-        if (city.GetPopulation() >= 2) {
-            city.ChangePopulation(-1, effects);
-            const auto limit = economic.GetGrowthThreshold(city.GetPopulation()) * q8_scale;
+        if (population() >= 2) {
+            change(-1);
+            const auto limit = economic.GetGrowthThreshold(population()) * q8_scale;
             food = std::max(0, AddPoints(limit, delta_q8));
         } else {
             food = 0;

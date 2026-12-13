@@ -16,7 +16,6 @@ struct CityStream {
         found_city::Record& record;
         city_transfer::State& transfer;
         relics::Buildings& works;
-        bool universal_fresh_water = false; // Separate from the player housing query.
     };
 
     ProductionStream production;

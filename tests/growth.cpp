@@ -4,15 +4,19 @@
 #include "c6/initialization.hpp"
 #include "c6/luxury.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/player_events.hpp"
 #include "c6/production.hpp"
 #include "c6/treasury.hpp"
+#include "construction_fixture.hpp"
 
 #include <array>
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -38,6 +42,197 @@ void CheckThrows(Action action, const char* message) {
         return;
     }
     throw std::runtime_error(message);
+}
+
+void CheckGrowthConstruction() {
+    using namespace c6;
+    CityGrowth g;
+    Check(!g.parent && g.feature_appeal.empty() && !g.extra_appeal && !g.universal_fresh_water &&
+          g.sources.housing == HousingModifiers{} && g.sources.amenities == AmenityModifiers{} &&
+          !g.food_q8 && !g.other_growth_q8, "empty growth state before parent initialization");
+    Check(g.last_starving == INT32_MIN && g.last_food_focus == INT32_MIN &&
+          g.last_housing == INT32_MIN && g.last_low_amenities == INT32_MIN,
+          "four independent clocks start at the signed minimum");
+    CheckThrows<std::logic_error>([&] { (void)g.GetCity(); }, "uninitialized growth has no city");
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(12345);
+    found_city::Record city{{0, 65537}, f.grants.State(0).religion,
+                            found_city::CityConstruction{&f.cities}};
+    Check(&city.GetGrowth().GetCity() == &city && &city.growth == &city.GetGrowth().sources &&
+          city.growth.housing == HousingModifiers{} && city.growth.amenities == AmenityModifiers{} &&
+          city.GetGrowth().GetFood() == 0 && !f.gameplay.calls && f.gameplay.seed == 12345,
+          "live city binds its own freshly initialized growth without gameplay draws");
+}
+
+void CheckGrowthDestruction() {
+    using namespace c6;
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(987);
+    f.city.city.population = 4;
+    f.city.EditGrowth().feature_appeal = {{2, 5}};
+    CityGrowth g;
+    g.Initialize(f.city);
+    g.feature_appeal = {{1, 3}, {2, -7}};
+    std::destroy_at(&g);
+    std::construct_at(&g);
+    Check(g.feature_appeal.empty() && !g.parent && f.city.city.population == 4 &&
+          f.city.GetGrowth().GetFeatureAppealModifier(2) == 5 &&
+          &f.city.GetGrowth().GetCity() == &f.city && f.gameplay.seed == 987 && !f.gameplay.calls,
+          "destroying populated growth leaves the borrowed city and its modifiers intact");
+}
+
+void CheckGrowthAssignment() {
+    using namespace c6;
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(377);
+    found_city::Record target{{1, 17}, f.grants.State(1).religion};
+    auto& from = f.city.EditGrowth();
+    auto& to = target.EditGrowth();
+    from.feature_appeal = {{1, -5}, {2, 7}};
+    from.extra_appeal = -3;
+    from.universal_fresh_water = true;
+    from.food_q8 = -384;
+    from.other_growth_q8 = 11;
+    from.last_starving = 22;
+    from.last_food_focus = -23;
+    from.last_housing = 24;
+    from.last_low_amenities = 25;
+    const HousingModifiers housing{1, 2, -3, 4, 5, 6, 7, 8, 9};
+    const AmenityModifiers amenities{1, 2, 3, -4, 5, 6, 7, 8, 9, 10, 11, 12, 13, -14, 15};
+    static_cast<HousingModifiers&>(f.city.growth.housing) = housing;
+    static_cast<AmenityModifiers&>(f.city.growth.amenities) = amenities;
+    f.city.growth.amenities.queue = &f.city.queue;
+    const int tiles[]{4, 1};
+    target.growth.food.plot_food = tiles;
+    target.growth.amenities.queue = &target.queue;
+    target.growth.amenities.extra_per_local_luxury = 42;
+    target.growth.housing.housing_per_district = 17;
+    to.feature_appeal = {{0, 3}};
+    Check(&(to = from) == &to && &to.GetCity() == &f.city &&
+          to.feature_appeal.size() == 2 && to.feature_appeal[0].feature == 1 &&
+          to.feature_appeal[0].amount == -5 && to.feature_appeal[1].amount == 7 &&
+          to.extra_appeal == -3 && to.universal_fresh_water && to.food_q8 == -384 &&
+          to.other_growth_q8 == 11 && to.last_starving == 22 && to.last_food_focus == -23 &&
+          to.last_housing == 24 && to.last_low_amenities == 25, "assignment copies all growth values");
+    Check(target.growth.housing == housing && target.growth.amenities == amenities &&
+          target.growth.amenities.queue == &target.queue && target.growth.food.plot_food.data() == tiles &&
+          target.growth.amenities.extra_per_local_luxury == 42 &&
+          target.growth.housing.housing_per_district == 17,
+          "growth assignment preserves the target's external queries and other components");
+    from.feature_appeal.clear();
+    const CityGrowth& alias = to;
+    Check(&(to = alias) == &to && to.GetFeatureAppealModifier(1) == -5,
+          "self assignment retains an independent appeal vector");
+    CityGrowth copy(to);
+    Check(copy.parent == &f.city && copy.feature_appeal.size() == 2 &&
+          !copy.sources.amenities.queue && copy.sources.food.plot_food.empty(),
+          "local value copies carry no transient queries");
+    // Moving a value also uses copy assignment, so local views stay put.
+    to = std::move(copy);
+    Check(&to.GetCity() == &f.city && &target.growth == &to.sources &&
+          target.growth.amenities.queue == &target.queue && to.GetFeatureAppealModifier(2) == 7,
+          "rvalue assignment preserves query bindings");
+    // FAutoVariable<Growth>::reset assigns a newly constructed value.
+    to = CityGrowth{};
+    Check(!to.parent && !to.food_q8 && !to.other_growth_q8 && to.feature_appeal.empty() &&
+          !to.extra_appeal && !to.universal_fresh_water && to.last_housing == INT32_MIN &&
+          target.growth.housing == HousingModifiers{} && target.growth.amenities == AmenityModifiers{} &&
+          target.growth.amenities.queue == &target.queue && target.growth.food.plot_food.data() == tiles,
+          "reset clears the parent and stored modifiers without replacing the source view");
+    to.Initialize(target);
+    Check(&to.GetCity() == &target && !f.gameplay.calls && f.gameplay.seed == 377,
+          "assignment and reset consume no gameplay RNG");
+}
+
+void CheckGrowthEditCity() {
+    using namespace c6;
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(1313);
+    City detached{12, 3839};
+    auto& g = detached.growth;
+    CheckThrows<std::logic_error>([&] { (void)g.EditCity(); }, "edit needs a parent");
+    g.Initialize(f.city);
+    Check(&g.EditCity() == &f.city, "edit returns the live record");
+    g.EditCity().city.population = 1;
+    CityGrowth::AddGrowth(detached, 768, standard);
+    Check(f.city.city.GetPopulation() == 2 && detached.GetPopulation() == 12 &&
+          g.GetFood() == 767 && f.city.GetGrowth().GetFood() == 0,
+          "threshold and population change use the bound city while growth keeps the carry");
+    CityGrowth::AddGrowth(detached, -768, standard);
+    Check(f.city.city.GetPopulation() == 1 && g.GetFood() == 3072,
+          "starvation edits the parent before the reduced threshold refill");
+    CityGrowth::AddGrowth(detached, -3073, standard);
+    Check(f.city.city.GetPopulation() == 1 && g.GetFood() == 0 &&
+          f.gameplay.seed == 1313 && !f.gameplay.calls, "one citizen survives without an RNG draw");
+}
+
+void CheckPopulationBroadcast() {
+    using namespace c6;
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(311);
+    f.map_rng.Initialize(534);
+    auto& record = f.city;
+    auto& city = record.city;
+    record.districts.Initialize(record, f.cities);
+    std::string sequence;
+    auto off = f.game.GetSignals().city_population_changed.Subscribe(
+        [&](const found_city::Record* source, int delta) {
+            Check(source == &record && delta == 1, "population signal identity and delta");
+            sequence += 'S';
+        });
+    NotificationTarget reported;
+    int count = -1;
+    record.population_report = [&](auto type, auto key, int population) {
+        Check(type == 0x10419f1f, "population event hash");
+        reported = key;
+        count = population;
+        sequence += 'R';
+    };
+    CityGrowth g;
+    CheckThrows<std::logic_error>([&] { g.BroadcastPopulationChange(); },
+                                  "unbound broadcast cannot dispatch");
+    g.Initialize(record);
+    city.population = 1;
+    city.growth.food_q8 = 3839;
+    g.BroadcastPopulationChange();
+    Check(sequence == "R" && reported == record.GetComponentID() && count == 1 &&
+          city.growth.GetFood() == 3839 && !record.citizens.unassigned,
+          "broadcast reads the parent without changing workers, food or sending a signal");
+    sequence.clear();
+    city.ChangePopulation(-1);
+    Check(sequence.empty() && city.population == 1, "no signal or report for rejected change");
+    PopulationEffects effects{record.citizens};
+    effects.workers.city = {3, 0x55550001};
+    effects.workers.food_surplus_q8 = [&] { sequence += 'W'; return 0; };
+    effects.religion = [&](City&, int) { sequence += 'F'; };
+    effects.signal = [&](const City&, int) {
+        sequence += 's';
+        Check(city.population == 2 && city.growth.GetFood() == 767, "signal sees post-growth value");
+        city.population = 3;
+    };
+    effects.report_population = [&](WorkerCityID key, int population) {
+        Check(key == record.key && population == 3, "scoped report reads the live ID and population");
+        sequence += 'r';
+    };
+    CityGrowth::AddGrowth(city, 768, standard, &effects);
+    Check(sequence == "WFSsRr" && count == 3 && reported == record.GetComponentID(),
+          "workers and religion precede both signals and the shared report payload");
+    sequence.clear();
+    city.ChangePopulation(1);
+    Check(sequence == "SR" && count == 4, "live city reports with no scoped observers");
+    off();
+    sequence.clear();
+    found_city::Record other{{2, 0x88880042}, f.grants.State(2).religion};
+    other.city.population = 9;
+    other.population_report = record.population_report;
+    g.Initialize(other);
+    g.BroadcastPopulationChange();
+    Check(sequence == "R" && count == 9 && reported == NotificationTarget{2, 2, 0x88880042},
+          "rebinding selects the new owner's full component ID and population");
+    other.population_report = {};
+    g.BroadcastPopulationChange();
+    Check(sequence == "R" && !f.gameplay.calls && f.gameplay.seed == 311 &&
+          !f.map_rng.calls && f.map_rng.seed == 534, "no draws with or without a listener");
 }
 
 void CheckThresholds() {
@@ -1402,6 +1597,11 @@ void CheckCommand() {
 
 int main() {
     try {
+        CheckGrowthConstruction();
+        CheckGrowthDestruction();
+        CheckGrowthAssignment();
+        CheckGrowthEditCity();
+        CheckPopulationBroadcast();
         CheckThresholds();
         CheckGameSpeedAdjustment();
         CheckFoodConsumption();

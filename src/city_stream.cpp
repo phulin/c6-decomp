@@ -390,7 +390,7 @@ Out& CityStream::WriteGrowth(Out& out, const State& state) const {
     const auto& a = record.growth.amenities;
     put(out, 23, g.food_q8, g.other_growth_q8, h.water_adjustment, h.building_adjustment,
         h.improvement_adjustment, h.district_adjustment, h.civics, a.entertainment_adjustment, a.civics,
-        g.extra_appeal, state.universal_fresh_water, h.great_people, h.starting_era, h.great_works,
+        g.extra_appeal, g.universal_fresh_water, h.great_people, h.starting_era, h.great_works,
         a.great_people, a.religion, a.national_parks, a.starting_era, a.improvements,
         g.last_starving, g.last_food_focus, g.last_housing, g.last_low_amenities, a.city_states,
         a.governors, a.districts, a.natural_wonders, a.traits, h.no_fresh_water_housing,
@@ -415,7 +415,7 @@ In& CityStream::ReadGrowth(In& in, State& state) const {
     v.since(8, a.entertainment_adjustment);
     v.since(2, a.civics);
     v.since(3, g.extra_appeal);
-    v.since(4, state.universal_fresh_water);
+    v.since(4, g.universal_fresh_water);
     v.since(5, h.great_people);
     v.since(12, h.starting_era);
     v.since(23, h.great_works);

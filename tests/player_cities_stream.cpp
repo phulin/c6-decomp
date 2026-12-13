@@ -219,7 +219,7 @@ void container() {
     low.loaded = std::make_shared<found_city::LoadedCity>();
     low.turn.culture.expended_person_tiles = 4;
     low.turn.culture.plots_from_culture = 7;
-    low.loaded->universal_fresh_water = true;
+    low.city.growth.universal_fresh_water = true;
     auto& tourism = low.loaded->tourism.emplace(c6::tourism::City{low, a.tourism});
     tourism.per_feature = 17;
     low.yields->great_work_source = &tourism;
@@ -245,7 +245,7 @@ void container() {
           b.player.capital == r.GetLocation() && b.roster.Capacity() == 8 &&
           b.transfer.state(r).activation.just_rebelled_from == 7 && b.transfer.GreatWorks(r).works.size() == 1 &&
           r.loaded->tourism->per_feature == 17 && r.turn.culture.plots_from_culture == 7 &&
-          r.turn.culture.expended_person_tiles == 4 && r.loaded->universal_fresh_water, "city and transfer maps");
+          r.turn.culture.expended_person_tiles == 4 && r.city.growth.universal_fresh_water, "city and transfer maps");
     check(r.queue.parent == &r && r.yields->gold == &r.gold && r.yields->religion == &r.faith &&
           &r.view.owner == &b.grants.State(0).religion && r.queue.effects.buildings->player == &b.production &&
           &r.queue.effects.districts->player == &b.zoning && b.production.cities[0] == &r.queue &&

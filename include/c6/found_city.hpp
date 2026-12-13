@@ -203,7 +203,7 @@ struct Record {
     CityTurnState turn{city, queue, citizens};
     CityTurnManager turn_manager{};
     EventManager events{};
-    GrowthSources growth{};
+    GrowthSources& growth = city.growth.sources;
     identity::CulturalIdentity identity;
     religion::CityView view;
     religion::CityReligion faith{};
@@ -234,6 +234,7 @@ struct Record {
     mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
     std::array<std::function<void()>, 3> subscriptions{};
     std::function<void(Hash, NotificationTarget, Id)> yield_report{};
+    std::function<void(Hash, NotificationTarget, Id)> population_report{};
     CityYieldEffects fallback{};
     Id per_unit_fallback = 0, per_building_fallback = 0, per_terrain_class_fallback = 0;
 

@@ -387,6 +387,8 @@ void growth() {
     Fixture a, b;
     auto& g = a.r.city.growth;
     g.food_q8 = -387;
+    b.r.EditGrowth().universal_fresh_water = true;
+    b.r.growth.housing.owner_fresh_water_bonus = true;
     g.feature_appeal = {{0, -5}};
     g.last_housing = 22;
     a.r.growth.housing.great_works = 7;
@@ -398,12 +400,14 @@ void growth() {
     codec.ReadGrowth(stream, b.state);
     check(b.r.city.growth.last_housing == 22 && b.r.city.growth.food_q8 == -387 &&
           b.r.city.growth.GetFeatureAppealModifier(0) == -5 && b.r.growth.housing.great_works == 7 &&
-          b.r.growth.amenities.minimum_followers == 12, "growth modifiers");
+          b.r.growth.amenities.minimum_followers == 12 && !b.r.GetGrowth().universal_fresh_water &&
+          b.r.growth.housing.owner_fresh_water_bonus && &b.r.EditGrowth().EditCity() == &b.r &&
+          &b.r.growth == &b.r.GetGrowth().sources, "growth modifiers and parent binding after loading");
     std::istringstream old(words({9, 300, 7, 1, 2, 3, 4, 5, 6, 7, 8}) + '\1' +
                            words({9, 10, 11, 100, 101, 0, 333}));
     codec.ReadGrowth(old, b.state);
     check(b.r.city.growth.last_housing == INT32_MIN && b.r.city.growth.feature_appeal.empty() &&
-          b.r.growth.amenities.religion == 11 && b.state.universal_fresh_water &&
+          b.r.growth.amenities.religion == 11 && b.r.city.growth.universal_fresh_water &&
           b.r.growth.housing.great_works == 0 && old.tellg() == std::streamoff(old.str().size() - 4),
           "legacy growth discards two words");
 }
@@ -926,11 +930,20 @@ void archived(const std::filesystem::path& root) {
           third.r.queue.GetSize() == 1, "Granary second activation");
     Random rng;
     rng.Initialize(1);
+    int reports = 0;
+    first.r.population_report = [&](Hash event, NotificationTarget target, int count) {
+        check(event == 0x10419f1f && target == second.r.GetComponentID() &&
+              count == second.r.city.GetPopulation(), "Granary report reflects the recorded city");
+        ++reports;
+    };
     activate(first, 3, true, rng);
+    check(reports == 1, "one population report on Granary growth");
     same(save(second.state, stream), save(first.state, stream));
     Fixture resumed;
     load(save(first.state, stream), resumed.state, stream);
+    resumed.r.population_report = first.r.population_report;
     activate(resumed, 3, false, rng);
+    check(reports == 1, "no population report on the following activation");
     same(save(third.state, stream), save(resumed.state, stream));
     const std::string settler = "linux-settler-production/native-1/action/";
     compare(first, settler + "before", 747, 18673);

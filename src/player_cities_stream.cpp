@@ -202,9 +202,6 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
         auto& works = production && production->great_works ? *production->great_works :
                       transfer.works ? *transfer.works : local;
         CityStream::State state{r, transfer, works};
-        if (const auto& saved = r.loaded) {
-            state.universal_fresh_water = saved->universal_fresh_water;
-        }
         wire::Write(out, Id(slot));
         city.Write(out, state);
         current = roster.NextIndex(cursor);
@@ -281,7 +278,6 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     }
     rates.great_work_source = stream.tourism ? &*saved.tourism : nullptr;
     stream.city.Read(in, state);
-    saved.universal_fresh_water = state.universal_fresh_water;
     production.city_id = record.key.id;
     saved.work.center = districts.center = record.plot_state.center;
     districts.districts.clear();

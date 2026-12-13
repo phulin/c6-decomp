@@ -159,17 +159,7 @@ struct AdjacentDistrict {
     bool pillaged = false;
 };
 
-struct HousingSources {
-    bool has_plot = true;
-    bool fresh_water = false;
-    bool coastal_land = false;
-    bool owner_fresh_water_bonus = false;
-    std::int32_t no_fresh_water_housing = 0;
-    std::array<AdjacentDistrict, 6> adjacent{};
-    std::span<const ImprovementHousing> improvements{};  // City plot order.
-    std::span<const DistrictHousing> districts{};  // Per instance.
-    std::int32_t housing_per_district = 0;
-    std::int32_t district_count = 0;  // GetNumDistricts(true, true, false, true, true)
+struct HousingModifiers {
     std::int32_t water_adjustment = 0;
     std::int32_t building_adjustment = 0;
     std::int32_t improvement_adjustment = 0;
@@ -178,6 +168,20 @@ struct HousingSources {
     std::int32_t great_people = 0;
     std::int32_t starting_era = 0;
     std::int32_t great_works = 0;
+    std::int32_t no_fresh_water_housing = 0;
+    bool operator==(const HousingModifiers&) const = default;
+};
+
+struct HousingSources : HousingModifiers {
+    bool has_plot = true;
+    bool fresh_water = false;
+    bool coastal_land = false;
+    bool owner_fresh_water_bonus = false;
+    std::array<AdjacentDistrict, 6> adjacent{};
+    std::span<const ImprovementHousing> improvements{};  // City plot order.
+    std::span<const DistrictHousing> districts{};  // Per instance.
+    std::int32_t housing_per_district = 0;
+    std::int32_t district_count = 0;  // GetNumDistricts(true, true, false, true, true)
     const GrowthPlots* area = nullptr; // Overrides resolved improvement rows.
 
     [[nodiscard]] std::int32_t GetHousingFromCivics() const noexcept;
@@ -219,24 +223,12 @@ struct CityWarWeariness {
     [[nodiscard]] std::int32_t GetCityWarWeariness(std::uint32_t city) const noexcept;
 };
 
-struct AmenitySources {
-    std::int32_t assigned_luxuries = 0;
-    std::int32_t add_per_adjacent_luxury = 0;
-    std::int32_t adjacent_luxury_plots = 0;
-    std::int32_t extra_per_local_luxury = 0;
-    std::span<const std::int32_t> local_luxury_counts{};  // Per luxury type.
-    bool fully_powered = false;
-    std::span<const DistrictEntertainment> district_entertainment{};  // Per type.
-    const CityBuildQueue* queue = nullptr;
-    std::span<const ProjectAmenities> projects{}; // By project index.
+struct AmenityModifiers {
     std::int32_t entertainment_adjustment = 0;
     std::int32_t civics = 0;
     std::int32_t great_people = 0;
     std::int32_t city_states = 0;
     std::int32_t religion = 0;
-    std::int32_t per_qualifying_religion = 0;
-    std::int32_t minimum_followers = 0;
-    std::span<const std::int32_t> followers{};  // Per religion.
     std::int32_t national_parks = 0;
     std::int32_t starting_era = 0;
     std::int32_t improvements = 0;
@@ -244,6 +236,22 @@ struct AmenitySources {
     std::int32_t districts = 0;
     std::int32_t natural_wonders = 0;
     std::int32_t traits = 0;
+    std::int32_t add_per_adjacent_luxury = 0;
+    std::int32_t per_qualifying_religion = 0;
+    std::int32_t minimum_followers = 0;
+    bool operator==(const AmenityModifiers&) const = default;
+};
+
+struct AmenitySources : AmenityModifiers {
+    std::int32_t assigned_luxuries = 0;
+    std::int32_t adjacent_luxury_plots = 0;
+    std::int32_t extra_per_local_luxury = 0;
+    std::span<const std::int32_t> local_luxury_counts{};  // Per luxury type.
+    bool fully_powered = false;
+    std::span<const DistrictEntertainment> district_entertainment{};  // Per type.
+    const CityBuildQueue* queue = nullptr;
+    std::span<const ProjectAmenities> projects{}; // By project index.
+    std::span<const std::int32_t> followers{};  // Per religion.
     std::int32_t war_weariness = 0;
     std::int32_t bankruptcy = 0;
 
@@ -461,17 +469,26 @@ struct GrowthTurn {
 };
 
 struct CityGrowth {
-    std::int32_t food_q8 = 0;
-    std::int32_t extra_appeal = 0;
+    found_city::Record* parent = nullptr;
     struct FeatureAppeal { std::int32_t feature, amount; };
     std::vector<FeatureAppeal> feature_appeal{};
+    GrowthSources sources{}; // Only the housing and amenity modifiers are Growth state.
+    std::int32_t extra_appeal = 0;
+    bool universal_fresh_water = false;
+    std::int32_t food_q8 = 0;
     std::int32_t other_growth_q8 = 0;
     std::int32_t last_starving = INT32_MIN, last_food_focus = INT32_MIN;
     std::int32_t last_housing = INT32_MIN, last_low_amenities = INT32_MIN;
 
-    const found_city::Record* parent = nullptr;
+    // Linux XP2 RVA 0x288a180
+    CityGrowth() noexcept = default;
+    ~CityGrowth() noexcept;
+    CityGrowth(const CityGrowth& other);
+    CityGrowth& operator=(const CityGrowth& other);
 
-    void Initialize(const found_city::Record&);
+    void Initialize(found_city::Record&);
+    [[nodiscard]] found_city::Record& EditCity();
+    void BroadcastPopulationChange() const;
     [[nodiscard]] const found_city::Record& GetCity() const;
     void DoFoundCity();
     void ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept;
@@ -534,8 +551,8 @@ struct CityGrowth {
 };
 
 struct City {
-    constexpr City(std::int32_t population, std::int32_t food_q8) noexcept
-        : population(population), growth{food_q8} {}
+    City(std::int32_t population, std::int32_t food_q8) noexcept
+        : population(population) { growth.food_q8 = food_q8; }
 
     std::int32_t population;
     CityGrowth growth;

@@ -101,6 +101,31 @@ city yield modifier. The stock `GlobalParameters` row
 modifier and precedes the positive-surplus growth multiplier. City yield
 tracking and locked caches are omitted.
 
+## Growth lifetime and ownership
+
+A new `CityGrowth` starts without a parent, with empty feature appeal, zero
+food, adjustments and flags, and all four notification turns at `INT32_MIN`.
+The [founding record](found_city.md) binds the city through `Initialize`.
+Destroying Growth releases the appeal vector and leaves the city alone.
+The constructor and destructor at `0x288a180` and `0x288a250` use a
+non-owning parent pointer. Its constructor at `0x2868ff0` writes null and
+its destructor at `0x20e2450` immediately returns.
+
+Assignment at `0x28ada90` copies the parent, the feature vector by value,
+the stored modifiers, Q8 fields, clocks and counters. The native archive
+reset at `0x28ad800` assigns a freshly constructed value. A reset component
+needs its parent initialized again. The archive manager itself is outside
+this reconstruction. A local value copy uses the same assignment on a
+fresh component.
+
+`Record::growth` views the component's own sources. Only `HousingModifiers`
+and `AmenityModifiers` within those sources belong to the growth record
+written at `0x2889970`. Assignment preserves external query data, including
+spans, the live queue, housing per district and the city resource bonus per
+local luxury. The city fresh-water flag belongs to Growth and travels with
+[city saves](city_stream.md). The water query at `0x288b250` separately
+reads the player's bonus.
+
 ## Population and citizen assignment
 
 Pass `&effects` as the fourth argument of `DoCityGrowth` or `AddGrowth` to bind
@@ -113,7 +138,10 @@ Snapshots exclude workers, growth modifiers and notification clocks.
 `AddGrowth` at `0x288a900` subtracts the old threshold before calling
 `City::ChangePopulation(+1)`. Subscribers see the carryover before any cap.
 After they return, carryover strictly above the new threshold becomes one
-whole food less than that threshold. On starvation at population two or above,
+whole food less than that threshold. Both population changes go through
+`EditCity` at `0x288c5d0` on a bound component. The parent supplies population
+and Growth keeps the food. Standalone calculations use their supplied city.
+On starvation at population two or above,
 `ChangePopulation(-1)` sees negative food. The refill uses the threshold of the
 resulting population plus the original delta, floored at zero. Population one
 clears the deficit without calling any subscriber.
@@ -124,6 +152,22 @@ change the citizen count, invoke religion and dispatch the signal with the
 delta. Finally report event `0x10419f1f` with the city ID and **current**
 population, read after the signal. The caller can supply an additional signal
 handler that runs between the shared signal and the report.
+
+Bind `Record::population_report` to receive the hash, current component ID
+and absolute population even when the caller omits `PopulationEffects`.
+The scoped observer receives the same ID and population. Standalone cities
+use the scoped worker ID. `BroadcastPopulationChange` at `0x288c1c0` reads
+the bound city and sends just the report. Its only direct caller in the
+pinned binary restores visual state and is excluded. The gameplay path
+builds the same event independently after the signal. Neither path draws
+RNG directly. Unbound access through `EditCity` or the broadcast raises
+a local logic error.
+
+The Granary replay in `tests/city_stream.cpp` checks the report payload
+against the saved city's ID and population after growth. The number of
+reports and subscriber ordering are simulator assertions. The archive
+provides city state only.
+
 The simulator checks the supported game speed before writing food.
 Exceptions from external handlers propagate with preceding writes intact.
 
