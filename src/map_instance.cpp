@@ -81,7 +81,7 @@ bool CityPlots::Initialize() {
 void CityPlots::Uninitialize() {
     if (!initialized) return;
     initialized = false;
-    for (Hash i = 0; i < world.grants.game.map->GetPlotCount(); ++i)
+    for (Hash i = 0; i < world.plots.size(); ++i)
         world.ClearCityAttributes(*world.grants.game.map->GetPlotUnchecked(i));
     world.free_attributes.clear();
     world.next_attribute = 1;
@@ -342,7 +342,7 @@ void Instance::Reset(const MapParameters& params) {
 void Instance::InitPlots() {
     const auto count = grid.GetPlotCount();
     const bool allocate = grid.plots_.empty() && count;
-    if (allocate) grid.plots_.resize(count);
+    grid.plots_.resize(count);
     build.tiles.resize(count);
     build.yields.plots.resize(count);
     build.game.plots.resize(count);

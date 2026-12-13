@@ -5,8 +5,8 @@ rva	implementation	test	status	limits
 0x2a46df0	c6::map::Stream::Write	tests/map_stream.cpp map_body, tests/map_stream.py	implemented	Seven manager calls supplied. Archive checks header, continents and plots.
 0x2a46ff0	c6::map::operator>>(Stream)	tests/map_stream.cpp map_body	implemented	Returns the stream regardless of the component result.
 0x2a47010	c6::map::Stream::Read	tests/map_stream.cpp map_body, tests/map_stream.py	implemented	Seven manager calls supplied. Versions 1 to 3 synthetic. Requires supported grid dimensions.
-0x2a47240	c6::map::Stream::WritePlots	tests/map_stream.cpp plots, tests/map_stream.py	implemented	Dense initialized geometry.
-0x2a472c0	c6::map::Stream::ReadPlots	tests/map_stream.cpp plots, tests/map_stream.py	partial	Rejects count mismatches instead of resizing the native plot vector independently of geometry.
+0x2a47240	c6::map::Stream::WritePlots	tests/map_stream.cpp plots, tests/map_stream.py	implemented	Writes the stored vector length even when it differs from the grid dimensions.
+0x2a472c0	c6::map::Stream::ReadPlots	tests/map_stream.cpp plots, tests/map_stream.py	implemented	Resizes stored plots and their associated fields before reading. Geometry dimensions remain independent.
 0x2bc8030	c6::map::Stream::WriteAttributes	tests/map_stream.cpp attributes	implemented	Uses supplied building definitions.
 0x2bc8090	c6::map::Stream::ReadAttributes	tests/map_stream.cpp attributes, properties	implemented	District resolution and yield effects require later binding.
 0x2bc84b0	c6::map::operator<<(PlotRecord)	tests/map_stream.cpp plots	implemented	Single record with no prefix.

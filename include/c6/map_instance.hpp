@@ -408,6 +408,8 @@ struct Instance : InstanceValues {
     void Uninitialize();
     void Reset(const MapParameters&);
     void InitPlots();
+    void ResizePlotStorage(Hash count);
+    [[nodiscard]] Hash StoredPlotCount() const;
     [[nodiscard]] initialization::Initializer* GetGame() const;
     [[nodiscard]] Map::Plot* EditPlot(Id index);
     [[nodiscard]] Map::Plot* EditPlotUnchecked(Id index);

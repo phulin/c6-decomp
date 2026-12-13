@@ -349,11 +349,38 @@ std::istream& operator>>(std::istream& in, PlotRecord plot) {
     return in;
 }
 
+Hash Instance::StoredPlotCount() const {
+    return static_cast<Hash>(grid.plots_.size());
+}
+
+void Instance::ResizePlotStorage(Hash count) {
+    if (count > INT32_MAX) throw std::length_error("plot index exceeds signed range");
+    const Hash old = StoredPlotCount();
+    grid.plots_.resize(count);
+    build.tiles.resize(count);
+    build.yields.plots.resize(count);
+    build.game.plots.resize(count);
+    regions.owners.resize(count);
+    if (resources.routes) resources.routes->map.routes.resize(count);
+    if (count < old) {
+        auto trim = [count](auto& rows) { rows.erase(rows.lower_bound(Id(count)), rows.end()); };
+        trim(build.game.grants.layer_zero_counts);
+        trim(game.starts.starting_plots);
+        trim(terrain.edges);
+        trim(resources.feature_plots);
+        if (resources.routes) trim(resources.routes->route_era);
+    }
+    // Vector growth invokes the plot default constructor, not map initialization.
+    for (Hash i = old; i < count; ++i)
+        grid.plots_[i] = plot_views::Instance::Default(terrain, i, regions.owners);
+}
+
 // Linux XP2 RVA 0x2a47240
 std::ostream& Stream::WritePlots(std::ostream& out) const {
     wire::Write(out, plot_views::Instance::GetSerializationVersion());
-    wire::Write(out, map.grid.GetPlotCount());
-    for (Hash i = 0; i < map.grid.GetPlotCount(); ++i) WritePlot(out, Id(i));
+    const auto count = map.StoredPlotCount();
+    wire::Write(out, count);
+    for (Hash i = 0; i < count; ++i) WritePlot(out, Id(i));
     return out;
 }
 
@@ -361,8 +388,7 @@ std::ostream& Stream::WritePlots(std::ostream& out) const {
 std::istream& Stream::ReadPlots(std::istream& in) const {
     const auto version = read<Id>(in);
     const auto count = read<Hash>(in);
-    // The geometry and the parallel gameplay tables were sized by Initialize.
-    if (count != map.grid.GetPlotCount()) throw std::runtime_error("map plot count differs from dimensions");
+    map.ResizePlotStorage(count);
     for (Hash i = 0; i < count; ++i) ReadPlot(in, Id(i), version);
     return in;
 }

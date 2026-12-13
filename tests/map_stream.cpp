@@ -179,8 +179,37 @@ void plots() {
     sequence << '?';
     check(&s.ReadPlots(sequence) == &sequence && sequence.get() == '?' &&
           f.cities.plots[1].attributes == 3, "vector continuation");
+    const auto first = sequence.str().substr(8, 55);
+    auto read_rows = [&](Hash count) {
+        std::stringstream input;
+        message_stream::Write(input, 6);
+        message_stream::Write(input, count);
+        for (Hash i = 0; i < count; ++i) input << first;
+        input << '!';
+        s.ReadPlots(input);
+        check(input.get() == '!' && f.world.StoredPlotCount() == count &&
+              f.map.GetPlotCount() == 2 && f.build.tiles.size() == count &&
+              f.cities.plots.size() == count && f.yields.plots.size() == count &&
+              f.world.regions.owners.size() == count && f.pillage.routes.size() == count,
+              "serialized vector size is independent of map dimensions");
+        std::ostringstream output;
+        s.WritePlots(output);
+        check(output.str() == input.str().substr(0, input.str().size() - 1), "resized vector round trip");
+    };
+    read_rows(1);
+    check(!f.map.GetPlot(1) && !f.game.starts.starting_plots.contains(1) &&
+          !f.b.edges.contains(1) && !f.harvest.feature_plots.contains(1) &&
+          !f.routes.route_era.contains(1), "removed plot storage and sparse fields");
+    read_rows(3);
+    check(f.map.GetPlotUnchecked(2)->location.x == -9999 && f.map.GetPlot(0)->location.x == 0,
+          "new rows use the default plot constructor and existing coordinates survive");
+    read_rows(0);
     std::istringstream bad(bytes({6,0,0,0, 1,0,0,0}));
     reject([&] { s.ReadPlots(bad); });
+    check(f.world.StoredPlotCount() == 1, "vector resized before truncated first record");
+    f.world.Initialize({2, 1, 60, -70, true, false, 0});
+    check(f.world.StoredPlotCount() == 2 && f.map.GetPlot(1)->location.x == 1,
+          "normal map initialization restores the shape");
 }
 
 void versions() {

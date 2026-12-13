@@ -12,7 +12,7 @@ The host property branch supports 32-bit and 64-bit inline values and nested typ
 
 The plot reader only edits properties when the outer count is nonzero. It then detaches the previous city handle without freeing it. When flag 14 is present it allocates a new handle and reads working city, owning city, district, signed player byte and wonder hash. Domain masks, yield effects and resolved district objects require post-load restoration. The saved owned count remains independent of the number of attributes. Reading never runs a purchase or placement action.
 
-Short fields raise local exceptions. Completed fields remain applied in order. Plot vector input is partial for malformed counts. The local geometry and parallel layers must already match the saved count. The native vector can resize separately.
+Short fields raise local exceptions. Completed fields remain applied in order. Reading the plot vector resizes storage independently of the grid dimensions. Existing coordinates survive, new rows have default coordinates and deleted rows lose their sparse state. The writer uses the stored length. Gameplay requiring a complete grid still needs one plot per cell.
 
 ## Evidence and reproduction
 
