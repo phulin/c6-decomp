@@ -1,7 +1,9 @@
 rva	implementation	test	status	limits
 0x23473d0	c6::village::AdjustCityPopulation::operator()	tests/village.cpp nearest_city	implemented	Population subscribers bound by caller
-0x234fdb0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::operator()	tests/village.cpp civic_boost, archived_entries	partial	Boost source omitted
-0x234ff30	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::operator()	tests/village.cpp tech_boost, archived_entries	partial	Boost source omitted
+0x234fc90	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::Initialize	tests/village.cpp civic_boost	implemented	Resolved Amount Q8 and Source string supplied.
+0x234fdb0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::operator()	tests/village.cpp civic_boost, archived_entries	implemented	Player and gameplay RNG supplied.
+0x234fe10	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::Initialize	tests/village.cpp tech_boost	implemented	Resolved Amount Q8 and Source string supplied.
+0x234ff30	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::operator()	tests/village.cpp tech_boost, archived_entries	implemented	Player and gameplay RNG supplied.
 0x2357c50	c6::village::AdjustUnitGrantExperience::operator()	tests/village.cpp experience_grant, archived_entries	implemented	Requires live unit experience
 0x2358100	c6::village::AdjustUnitHeal::operator()	tests/village.cpp healing	implemented	Health effects bound by caller
 0x235bec0	c6::village::AdjustUnitUpgradeGoodyHut::operator()	tests/village.cpp replacement	implemented	Bound upgrade manager

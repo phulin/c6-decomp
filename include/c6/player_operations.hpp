@@ -17,8 +17,8 @@ namespace c6::great_people { struct GreatPeople; class GreatPeoplePoints; }
 namespace c6::eras { struct GameEras; }
 namespace c6::religion { struct GameReligion; struct PlayerReligion; struct FoundingEffects; }
 namespace c6::world { struct Religion; struct Congress; }
-namespace c6::research { struct GameTechs; struct PlayerTechs; }
-namespace c6::civics { struct GameCulture; struct PlayerCulture; }
+namespace c6::research { struct GameTechs; struct PlayerTechs; enum class Report : std::uint32_t; }
+namespace c6::civics { struct GameCulture; struct PlayerCulture; enum class Report : std::uint32_t; }
 namespace c6::governors { struct Governors; }
 
 namespace c6::player_operations {
@@ -157,12 +157,14 @@ struct Technologies {
     const research::GameTechs& game;
     research::PlayerTechs& player;
     std::span<const Hash> hashes{};
+    std::function<void(research::Report, Id)> report{};
 };
 
 struct Civics {
     const civics::GameCulture& game;
     civics::PlayerCulture& player;
     std::span<const Hash> hashes{};
+    std::function<void(civics::Report, Id)> report{};
 };
 
 struct Unlock {

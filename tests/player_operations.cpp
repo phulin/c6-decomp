@@ -276,7 +276,15 @@ void choices() {
     const Hash tech_hashes[]{0x91234567, 0xaabb, 0xcccc}, civic_hashes[]{0x789a, 0xfeed, 0xbeef};
     m.technologies.emplace(techs, science, tech_hashes);
     m.culture.emplace(civics, culture, civic_hashes);
+    std::vector<Id> changed;
+    m.technologies->report = [&](c6::research::Report event, Id id) {
+        changed.push_back(event == c6::research::Report::queue_changed ? -1 : id);
+    };
+    m.culture->report = [&](c6::civics::Report event, Id id) {
+        changed.push_back(event == c6::civics::Report::queue_changed ? -1 : id);
+    };
     for (auto type : {research, progress_civic}) {
+        changed.clear();
         const bool tech = type == research;
         const auto param = tech ? key::tech : key::civic;
         const auto* hashes = tech ? tech_hashes : civic_hashes;
@@ -302,7 +310,8 @@ void choices() {
         f.process(type, {{param, hashes[0]}, {key::insert_mode, 0x39d9fbb1u}});
         check(queue == std::vector<Id>{0, 1}, "scalar prepend");
         f.process(type, {{param, 2u}, {key::insert_mode, 0x97fea5c6u}});
-        check(queue == std::vector<Id>{0, 1}, "inactive scalar ignored after dispatch");
+        check(queue == std::vector<Id>{0, 1} && changed == std::vector<Id>{1, -1, 0, -1},
+              "array and scalar queue reports, inactive scalar ignored after dispatch");
         f.process(type, {{param, Array{2, 2}}, {key::insert_mode, 0x97fea5c6u}});
         check(queue == std::vector<Id>{2, 2}, "array setter keeps inactive duplicates");
         f.process(type, {{param, Array{}}, {key::insert_mode, 0x97fea5c6u}});

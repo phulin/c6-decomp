@@ -7,10 +7,12 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
 #include <vector>
 
 namespace c6 { struct CityYields; }
+namespace c6::civics { struct GameCulture; }
 namespace c6::resource_reveal { struct Resources; }
 
 namespace c6::research {
@@ -28,6 +30,9 @@ struct Technology {
     bool random_prereqs = false;
     std::vector<std::int32_t> random_costs{};
     bool present = true;
+    // Optional ordered Boosts row indices. A negative index is a null reference.
+    // Without a collection, derive the references from matching rows.
+    std::optional<std::vector<std::int32_t>> boost_refs{};
 };
 
 struct TechNode {
@@ -46,6 +51,8 @@ struct Era {
 struct Boost {
     TechId technology;
     std::int32_t percent;
+    // A second, resolved civic reference takes precedence over technology cost.
+    std::int32_t civic = -1;
 };
 
 // The initialized graph can differ from the definition table and iteration order.
@@ -57,6 +64,7 @@ struct GameTechs {
     std::vector<TechNode> nodes;
     std::vector<TechId> iteration;
     std::vector<Boost> boosts;
+    const civics::GameCulture* culture = nullptr; // For mixed boost rows.
     std::vector<Era> eras;
     std::int32_t current_era = -1;
     std::int32_t after_era_percent_change = 20;
@@ -72,11 +80,26 @@ struct GameTechs {
     [[nodiscard]] std::span<const TechId> GetTechPrerequisites(TechId id) const;
     [[nodiscard]] bool HasTech(TechId id) const;
     [[nodiscard]] std::int32_t GetTechCost(TechId id, bool base_cost = false) const;
+    [[nodiscard]] bool HasBoost(TechId id) const;
     [[nodiscard]] std::int32_t GetBoostValue(const Boost& boost) const;
 
 private:
     Economic economic_;
 };
+
+namespace detail {
+void RemoveByValue(std::vector<TechId>& queue, TechId id);
+void Remove(std::vector<TechId>& queue, std::span<const TechId> other);
+
+struct WeightedElement {
+    TechId id;
+    std::int32_t weight;
+    bool operator==(const WeightedElement&) const = default;
+};
+using Pool = std::vector<WeightedElement>;
+Pool::iterator Erase(Pool& pool, std::size_t index);
+TechId RemoveAtRandom(Pool& pool, Random& gameplay);
+}  // namespace detail
 
 enum class InsertMode { Replace, Front, Back };
 enum class PlayerKind { Major, Barbarian, Other };
@@ -100,6 +123,7 @@ struct ScienceInputs {
 
 enum class Report : std::uint32_t {
     science_changed = 0xdca96e74,
+    queue_changed = 0x4378a305,
     progress_changed = 0x48062f97,
     completed = 0xf621c5ac,
     completed_notification = 0x715a6581,
@@ -183,8 +207,8 @@ struct PlayerTechs {
     [[nodiscard]] bool IsResearchingTech(TechId id) const;
 
     // Low-level queue setters. Policy and command validation are separate.
-    void SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode);
-    void SetResearchingTech(std::vector<TechId> incoming, InsertMode mode);
+    void SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode, const Observer& = {});
+    void SetResearchingTech(std::vector<TechId> incoming, InsertMode mode, const Observer& = {});
 
     // Progress methods return true on completion.
     void SetTech(const GameTechs& game, TechId id, bool value, const ResearchEffects& = {});
@@ -197,18 +221,24 @@ struct PlayerTechs {
     void DoResearch(const GameTechs& game, const ScienceInputs&, const ResearchEffects& = {});
     // For callers with a final science amount including all modifiers.
     void DoResearch(const GameTechs& game, std::int32_t yield_q8, const ResearchEffects& = {});
+    [[nodiscard]] std::int32_t GetModifiedBoost() const;
+    void ChangeModifiedBoost(std::int32_t change);
     void TriggerBoost(const GameTechs& game, TechId id, std::int32_t source = 0,
                       const ResearchEffects& = {});
     void ReverseBoost(const GameTechs& game, TechId id);
-    void GrantAllBoostsByEra(const GameTechs& game, std::int32_t first, std::int32_t last);
+    void GrantAllBoostsByEra(const GameTechs& game, std::int32_t first, std::int32_t last,
+        const ResearchEffects& = {});
     void GrantRandomBoostsByEra(const GameTechs& game, std::int32_t count,
-        std::int32_t first, std::int32_t last, Random& gameplay);
-    void GrantRandomBoostGoodyHut(const GameTechs& game, std::int32_t count, Random& gameplay);
+        std::int32_t first, std::int32_t last, Random& gameplay, const ResearchEffects& = {});
+    void GrantRandomBoostGoodyHut(const GameTechs& game, std::int32_t count, Random& gameplay,
+        std::int32_t source = 1, const ResearchEffects& = {});
+    void SetNumFreeTechBoostOnNewEra(const GameTechs& game, std::int32_t change,
+        bool immediate, std::int32_t player_era, Random& gameplay, const ResearchEffects& = {});
     void OnPlayerTechResearched(const GameTechs& game, TechId id, PlayerKind source,
         PlayerKind recipient, std::span<const PlayerTechs> alive_majors);
 
 private:
-    [[nodiscard]] std::vector<TechId> BoostCandidates(
+    [[nodiscard]] detail::Pool BoostCandidates(
         const GameTechs& game, std::int32_t first, std::int32_t last) const;
     void CheckStorage(const GameTechs& game) const;
 };

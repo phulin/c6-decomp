@@ -101,6 +101,87 @@ void CheckOwnership() {
     Check(PlayerCulture{empty}.GetPercentCompleteAllCivics(empty) == 100, "empty tree");
 }
 
+void CheckQueueReports() {
+    auto game = Example();
+    PlayerCulture player{game};
+    std::vector<CivicId> items{0, 1, 1, 2, 1, 3};
+    detail::RemoveByValue(items, 1);
+    detail::RemoveByValue(items, 9);
+    Check(items == std::vector<CivicId>{0, 1, 2, 1, 3}, "first match only");
+    detail::Remove(items, std::array{1, 1, 0});
+    detail::Remove(items, {});
+    Check(items == std::vector<CivicId>{2, 3}, "all overlaps removed in place");
+
+    using Events = std::vector<std::pair<Report, CivicId>>;
+    Events events;
+    const Observer report = [&](Report event, CivicId id) {
+        if (event == Report::progress_changed) Check(player.GetProgressingCivic() == id, "published front");
+        events.emplace_back(event, id);
+    };
+    const auto both = [&](CivicId id) {
+        Check(events == Events{{Report::progress_changed, id}, {Report::queue_changed, -1}},
+            "progress report precedes queue report");
+        events.clear();
+    };
+    const auto only_queue = [&] {
+        Check(events == Events{{Report::queue_changed, -1}}, "only the queue was reported");
+        events.clear();
+    };
+    player.SetProgressingCivic(game, 1, InsertMode::Back, report);
+    both(1);
+    player.SetProgressingCivic(game, 1, InsertMode::Replace, report);
+    player.SetProgressingCivic(game, 1, InsertMode::Front, report);
+    player.SetProgressingCivic(game, 1, InsertMode::Back, report);
+    game.definitions[3].present = false;
+    player.SetProgressingCivic(game, 3, InsertMode::Replace, report);
+    player.SetProgressingCivic(game, 4, InsertMode::Replace, report);
+    Check(events.empty() && player.queue == std::vector<CivicId>{1}, "silent rejection");
+    player.SetProgressingCivic(game, 0, InsertMode::Back, report);
+    only_queue();
+    player.SetCivic(game, 1, true);
+    player.SetProgressingCivic(game, 1, InsertMode::Replace, report);
+    only_queue();
+    Check(player.queue.size() == 1, "replace acquired front discards tail");
+    player.queue = {1, 0, 2, 0};
+    player.SetProgressingCivic(game, 0, InsertMode::Front, report);
+    both(0);
+    Check(player.queue == std::vector<CivicId>{0, 1, 2, 0}, "front moves only first duplicate");
+    player.SetProgressingCivic(player.queue, InsertMode::Back, report);
+    Check(events.empty(), "identical batch is silent");
+    player.SetProgressingCivic({0, 2}, InsertMode::Back, report);
+    both(0);
+    player.SetProgressingCivic({0, 0}, InsertMode::Front, report);
+    only_queue();
+    player.SetProgressingCivic({2, 2}, InsertMode::Front, report);
+    both(2);
+    player.SetProgressingCivic({2}, InsertMode::Replace, report);
+    only_queue();
+    player.SetProgressingCivic({}, InsertMode::Replace, report);
+    both(no_civic);
+}
+
+void CheckRemoval() {
+    detail::Pool pool{{4, -8}, {9, -1}, {7, 1}, {3, 5}};
+    Check(detail::Erase(pool, 4) == pool.end() && pool.size() == 4, "out of range erase");
+    const auto next = detail::Erase(pool, 1);
+    Check(next == pool.begin() + 1 && *next == detail::WeightedElement{7, 1}
+        && pool.back().weight == 5, "erase returns successor and moves whole entries");
+    const auto last = detail::Erase(pool, 2);
+    Check(last == pool.end(), "erase last returns new end");
+    c6::Random gameplay;
+    gameplay.Initialize(1);
+    Check(detail::RemoveAtRandom(pool, gameplay) == 4 && pool.size() == 1
+        && pool.front().weight == 1 && gameplay.calls == 1, "uniform draw ignores weights");
+    Check(detail::RemoveAtRandom(pool, gameplay) == 7 && pool.empty() && gameplay.calls == 2
+        && gameplay.seed == 2524885223u, "singleton still draws");
+    CheckInvalid([&] { detail::RemoveAtRandom(pool, gameplay); }, "empty draw rejected locally");
+    Check(gameplay.calls == 2, "rejected draw preserves RNG");
+    pool.resize(65537, {10, 1});
+    pool.front().id = 11;
+    Check(detail::RemoveAtRandom(pool, gameplay) == 11 && gameplay.seed == 662824084
+        && gameplay.calls == 3 && pool.size() == 65536, "bound narrows to sixteen bits");
+}
+
 void CheckQueueAndForecast() {
     auto game = Example();
     PlayerCulture player{game};
@@ -570,6 +651,77 @@ void CheckProgress() {
     Check(player == broken, "invalid storage rejected before writes");
 }
 
+void CheckTeamCulture() {
+    using enum CivicStep;
+    auto game = Example();
+    PlayerCulture owner{game}, ally{game}, rival{game}, second{game};
+    owner.owner = 0;
+    ally.owner = 1;
+    second.owner = 2;
+    const Major majors[]{{0, 3, owner}, {5, 1, rival}, {2, 3, second}, {1, 3, ally}};
+    CivicEffects source{.team = 3, .alive_majors = majors}, partner, other;
+    owner.effects = &source;
+    ally.effects = &partner;
+    second.effects = &other;
+    std::vector<CivicStep> steps;
+    std::vector<BoostReport> boosts;
+    std::vector<Report> reports;
+    source.dispatch = [&](CivicStep step, CivicId id) {
+        Check(id == 1 && owner.acquired[id], "signal sees ownership");
+        if (step == game_acquired) Check(ally.boost_triggered[id], "team before global signal");
+        steps.push_back(step);
+    };
+    partner.boost = [&](BoostReport event, CivicId id, int progress, int cause) {
+        Check(id == 1 && progress == 39 && cause == 6 && ally.boost_triggered[id]
+            && second.progress_q8[id] == 15 * 256, "team payload and roster order");
+        boosts.push_back(event);
+        if (event == BoostReport::triggered) ally.progress_q8[id] = 100;
+    };
+    partner.dispatch = [&](CivicStep step, CivicId) { steps.push_back(step); };
+    partner.report = [&](Report event, int) { reports.push_back(event); };
+    other.game_present = false;
+    other.dispatch = [&](CivicStep, CivicId) { throw std::runtime_error("unexpected game signal"); };
+    ally.progress_q8[1] = 40 * 256 - 7;
+    owner.SetCivic(game, 1, true);
+    Check(steps == std::vector{player_acquired, ai_gain_civic, unit_costs, district_costs,
+        game_boosted, game_acquired}, "acquisition, team boost and game signal order");
+    Check(boosts == std::vector{BoostReport::triggered, BoostReport::notification}
+        && reports == std::vector{Report::progress_changed, Report::consider_government,
+            Report::fill_civic_slot} && ally.progress_q8[1] == 107 && ally.lifetime_culture_q8 == 7
+        && !owner.boost_triggered[1] && !rival.boost_triggered[1], "saved cap and live progress");
+    steps.clear();
+    owner.SetCivic(game, 1, true);
+    Check(steps.size() == 5 && boosts.size() == 2, "reacquisition skips duplicate team grants");
+    steps.clear();
+    owner.SetCivic(game, 1, false);
+    owner.SetCivic(game, 4, true);
+    ally.TriggerBoost(game, 0);
+    Check(steps.empty() && ally.boost_triggered[0] && boosts.size() == 2,
+        "no signals for revocation, inactivity or missing boost definition");
+}
+
+void CheckCatchUp() {
+    const auto game = Example();
+    std::array majors{PlayerCulture{game}, PlayerCulture{game}, PlayerCulture{game}};
+    PlayerCulture minor{game};
+    const auto catch_up = [&](std::span<const PlayerCulture> roster) {
+        minor.OnPlayerCivicCulturevated(game, 0, PlayerKind::Major, PlayerKind::Other, roster);
+    };
+    catch_up({});
+    majors[0].SetCivic(game, 0, true);
+    catch_up(majors);
+    Check(minor == PlayerCulture{game}, "minimum one and odd majority threshold");
+    minor.SetCulturalProgress(game, 0, 20 * 256 - 1);
+    majors[1].SetCivic(game, 0, true);
+    catch_up(majors);
+    Check(minor.progress_q8[0] == 19 * 256 && minor.lifetime_culture_q8 == 20 * 256 - 1,
+        "catch-up is an absolute write and can reduce current progress");
+    minor.SetCivic(game, 0, true);
+    minor.progress_q8[0] = 0;
+    catch_up(majors);
+    Check(minor.progress_q8[0] == 0, "owned civic skips catch-up");
+}
+
 void CheckBoosts() {
     auto game = Example();
     PlayerCulture player{game};
@@ -577,6 +729,19 @@ void CheckBoosts() {
     techs.definitions = {{25}, {50}};
     techs.nodes = {{0}, {1, true, -256, {0}}};
     c6::research::PlayerTechs researcher{techs};
+    const auto direct = [&](const Boost& boost) {
+        return player.CanTriggerThisBoost(game, boost, techs, researcher, 2);
+    };
+    Check(direct({1, 50}) && !direct({1, 50, {{}, {}, {}, {}, {0}}})
+        && !direct({1, 50, {{-1, 0}}}), "ordered resolved object prerequisites");
+    Check(!direct({1, 50, {}, 1}) && direct({1, 50, {}, 0, 33, 3})
+        && !direct({1, 50, {}, -1, 33, 3}) && direct({1, 50, {}, -1, 33, 2}),
+        "boosting technology bypasses district threshold");
+    Check(game.GetBoostValue({no_civic, 100}) == 0, "missing civic reference");
+    player.ChangeModifiedBoost(std::numeric_limits<int>::max());
+    player.ChangeModifiedBoost(1);
+    Check(player.GetModifiedBoost() == std::numeric_limits<int>::min(), "modifier wraps");
+    player.ChangeModifiedBoost(std::numeric_limits<int>::min());
     const auto eligible = [&](CivicId id) {
         return player.CanTriggerBoost(game, id, techs, researcher, 2);
     };
@@ -627,6 +792,67 @@ void CheckBoosts() {
     player.TriggerBoost(game, 2);
     Check(player.HasCivic(game, 2) && player.IsProgressingCivic(3) && player.overflow_q8 == 8
         && player.lifetime_culture_q8 == prior.lifetime_culture_q8 + 3, "fractional completion cap");
+}
+
+void CheckGrantEffects() {
+    auto game = Example();
+    PlayerCulture player{game};
+    c6::Random gameplay;
+    gameplay.Initialize(1);
+    CivicEffects effects;
+    player.effects = &effects;
+    std::vector<int> sources;
+    effects.boost = [&](BoostReport event, CivicId, int, int source) {
+        if (event == BoostReport::triggered) sources.push_back(source);
+    };
+    game.definitions[2].boost_refs = std::vector{-1};
+    game.definitions[3].boost_refs = std::vector<int>{};
+    Check(!game.HasBoost(-1) && !game.HasBoost(2) && !game.HasBoost(3) && game.HasBoost(1),
+        "null and empty reference collections");
+    player.GrantRandomBoostGoodyHut(game, 2, gameplay);
+    Check(gameplay.calls == 0, "first era counts null references but pool excludes them");
+    game.definitions[2].boost_refs = std::vector{-1, 1};
+    Check(game.HasBoost(2), "live reference following null");
+    player.GrantRandomBoostGoodyHut(game, 2, gameplay, 7);
+    player.GrantRandomBoostsByEra(game, 1, 0, 0, gameplay);
+    Check(sources == std::vector{7, 2} && gameplay.calls == 2, "village and era sources");
+
+    namespace policy = c6::policies;
+    game.iteration = {0, 1, 3};
+    game.definitions[3].present = false;
+    policy::Rules rules;
+    rules.policies = {{0}, {0, 0}};
+    rules.obsolete = {{0, 1}};
+    policy::PlayerPolicies state{rules};
+    c6::research::GameTechs techs;
+    c6::research::PlayerTechs research{techs};
+    policy::Context context{rules, game, player, techs, research, 7};
+    CultureTurn turn{.policies = &state, .context = &context};
+    std::vector<int> order;
+    turn.report = [&](Report event, int id) {
+        if (event == Report::completed) order.push_back(id);
+        if (event == Report::policy_obsoleted) order.push_back(9);
+    };
+    turn.policy_signal = [&](const auto&, policy::Signal event, int id) {
+        Check(event == policy::Signal::PolicyObsoleted && id == 0 && !state.IsPolicyActive(0),
+            "policy signal after removal");
+        order.push_back(8);
+    };
+    const auto activate = [&] {
+        state.slots = {{0, 0}};
+        state.SetPolicyActive(0, true);
+    };
+    activate();
+    player.GrantRandomCivics(game, 3, gameplay, turn);
+    Check(order == std::vector{0, 1, 8, 9} && gameplay.calls == 4 && !player.acquired[3],
+        "policy cleanup follows entire grant batch and skips absent definitions");
+    activate();
+    order.clear();
+    player.GrantRandomCivics(game, 0, gameplay, turn);
+    Check(order == std::vector{8, 9} && gameplay.calls == 4, "zero grants still check policies");
+    turn.context = nullptr;
+    CheckInvalid([&] { player.GrantRandomCivics(game, 1, gameplay, turn); },
+        "reject unpaired policy context");
 }
 
 void CheckDraws() {
@@ -730,6 +956,8 @@ int main() {
     try {
         CheckGraph();
         CheckOwnership();
+        CheckQueueReports();
+        CheckRemoval();
         CheckQueueAndForecast();
         CheckStateQueries();
         CheckCultureYield();
@@ -740,6 +968,9 @@ int main() {
         CheckDominance();
         CheckActivation();
         CheckProgress();
+        CheckTeamCulture();
+        CheckCatchUp();
+        CheckGrantEffects();
         CheckBoosts();
         CheckDraws();
         CheckCapturedCases();

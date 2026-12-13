@@ -414,15 +414,15 @@ void Manager::Process(const Request& request) const {
         case research: {
             const auto mode = c6::research::InsertMode(request.mode);
             choose(params, key::tech, technologies,
-                   [mode](const Technologies& s, Id id) { s.player.SetResearchingTech(s.game, id, mode); },
-                   [mode](const Technologies& s, auto ids) { s.player.SetResearchingTech(std::move(ids), mode); });
+                   [mode](const Technologies& s, Id id) { s.player.SetResearchingTech(s.game, id, mode, s.report); },
+                   [mode](const Technologies& s, auto ids) { s.player.SetResearchingTech(std::move(ids), mode, s.report); });
             break;
         }
         case progress_civic: {
             const auto mode = civics::InsertMode(request.mode);
             choose(params, key::civic, culture,
-                   [mode](const Civics& s, Id id) { s.player.SetProgressingCivic(s.game, id, mode); },
-                   [mode](const Civics& s, auto ids) { s.player.SetProgressingCivic(std::move(ids), mode); });
+                   [mode](const Civics& s, Id id) { s.player.SetProgressingCivic(s.game, id, mode, s.report); },
+                   [mode](const Civics& s, auto ids) { s.player.SetProgressingCivic(std::move(ids), mode, s.report); });
             break;
         }
         case found_pantheon: {

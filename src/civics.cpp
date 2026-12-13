@@ -38,17 +38,6 @@ bool Valid(const std::vector<T>& values, Int index) {
     return index >= 0 && static_cast<std::size_t>(index) < values.size();
 }
 
-// Linux XP2 RVA 0x2a81180 (partial, nonempty draw)
-template<class Grant>
-void Draw(std::vector<CivicId>& pool, Int count, Random& gameplay, Grant grant) {
-    for (Int draw = 0; draw < count && !pool.empty(); ++draw) {
-        const auto index = gameplay.Get(static_cast<std::uint16_t>(pool.size()));
-        const CivicId id = pool[index];
-        pool.erase(pool.begin() + index);
-        grant(id);
-    }
-}
-
 }  // namespace
 
 GameCulture::GameCulture(Int speed_percent) : economic_(speed_percent) {
@@ -100,9 +89,28 @@ Int GameCulture::GetCivicCost(CivicId id, bool base_cost) const {
     return cost <= 0 ? 1 : cost >> 8;
 }
 
-// Linux XP2 RVA 0x2842cd0 (partial, resolved civic boost)
+// Linux XP2 RVA 0x28428c0
+bool GameCulture::HasBoost(CivicId id) const {
+    if (!Valid(definitions, id) || !definitions[id].present) return false;
+    const auto& refs = definitions[id].boost_refs;
+    if (!refs) return std::ranges::find(boosts, id, &Boost::civic) != boosts.end();
+    return std::ranges::any_of(*refs, [&](Int row) { return Valid(boosts, row); });
+}
+
+// Linux XP2 RVA 0x2842cd0
 Int GameCulture::GetBoostValue(const Boost& boost) const {
-    return Scale(Q8(GetCivicCost(boost.civic)), Q8(boost.percent)) >> 8;
+    const Int cost = boost.civic == no_civic ? 0 : GetCivicCost(boost.civic);
+    return Scale(Q8(cost), Q8(boost.percent)) >> 8;
+}
+
+// Linux XP2 RVA 0x2a81170
+Int PlayerCulture::GetModifiedBoost() const {
+    return modified_boost;
+}
+
+// Linux XP2 RVA 0x2420870
+void PlayerCulture::ChangeModifiedBoost(Int change) {
+    modified_boost = Wrap(Wide{modified_boost} + change);
 }
 
 // Linux XP2 RVA 0x2a6f5e0 (partial, fresh player)
@@ -275,57 +283,89 @@ bool PlayerCulture::IsProgressingCivic(CivicId id) const {
     return !queue.empty() && queue.front() == id;
 }
 
+// Linux XP2 RVA 0x2a80560
+void detail::RemoveByValue(std::vector<CivicId>& queue, CivicId id) {
+    const auto found = std::ranges::find(queue, id);
+    if (found != queue.end()) queue.erase(found);
+}
+
+// Linux XP2 RVA 0x2a80730
+void detail::Remove(std::vector<CivicId>& queue, std::span<const CivicId> other) {
+    for (const auto id : other) std::erase(queue, id);
+}
+
 // Linux XP2 RVA 0x2a73ed0
-void PlayerCulture::SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode) {
-    if (!Valid(game.definitions, id) || !game.HasCivic(id)) {
-        return;
-    }
+void PlayerCulture::SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode,
+    const Observer& report) {
+    if (!Valid(game.definitions, id) || !game.definitions[id].present || !game.HasCivic(id)) return;
     const bool available = !HasCivic(game, id) || game.definitions[id].repeatable;
+    const bool current = IsProgressingCivic(id);
     switch (mode) {
     case InsertMode::Replace:
-        if (available || IsProgressingCivic(id)) {
-            queue.assign(1, id);
-        }
+        if (current ? queue.size() == 1 : !available) return;
+        queue.assign(1, id);
         break;
     case InsertMode::Front:
-        if (available && !IsProgressingCivic(id)) {
-            const auto found = std::ranges::find(queue, id);
-            if (found != queue.end()) {
-                queue.erase(found);
-            }
-            queue.insert(queue.begin(), id);
-        }
+        if (!available || current) return;
+        detail::RemoveByValue(queue, id);
+        queue.insert(queue.begin(), id);
         break;
     case InsertMode::Back:
-        if (available && std::ranges::find(queue, id) == queue.end()) {
-            queue.push_back(id);
-        }
+        if (!available || std::ranges::find(queue, id) != queue.end()) return;
+        queue.push_back(id);
         break;
+    default:
+        return;
+    }
+    if (report) {
+        if (!current && queue.front() == id) report(Report::progress_changed, id);
+        report(Report::queue_changed, no_civic);
     }
 }
 
 // Linux XP2 RVA 0x2a74130
-void PlayerCulture::SetProgressingCivic(std::vector<CivicId> incoming, InsertMode mode) {
-    if (incoming == queue) {
-        return;
-    }
+void PlayerCulture::SetProgressingCivic(std::vector<CivicId> incoming, InsertMode mode,
+    const Observer& report) {
+    if (incoming == queue) return;
+    const auto previous = GetProgressingCivic();
+    bool publish_front;
     switch (mode) {
     case InsertMode::Replace:
+        publish_front = queue.empty() || incoming.empty() || previous != incoming.front();
         queue = std::move(incoming);
         break;
     case InsertMode::Front:
-        for (const auto id : incoming) {
-            std::erase(queue, id);
-        }
+        detail::Remove(queue, incoming);
         queue.insert(queue.begin(), incoming.begin(), incoming.end());
+        publish_front = GetProgressingCivic() != previous;
         break;
     case InsertMode::Back:
-        for (const auto id : queue) {
-            std::erase(incoming, id);
-        }
+        detail::Remove(incoming, queue);
         queue.insert(queue.end(), incoming.begin(), incoming.end());
+        publish_front = true; // The civic append path always publishes the front.
         break;
+    default:
+        return;
     }
+    if (report) {
+        if (publish_front) report(Report::progress_changed, GetProgressingCivic());
+        report(Report::queue_changed, no_civic);
+    }
+}
+
+// Linux XP2 RVA 0x2a9b3b0
+detail::Pool::iterator detail::Erase(Pool& pool, std::size_t index) {
+    if (index >= pool.size()) return pool.end();
+    return pool.erase(pool.begin() + index);
+}
+
+// Linux XP2 RVA 0x2a81180
+CivicId detail::RemoveAtRandom(Pool& pool, Random& gameplay) {
+    if (pool.empty()) throw std::invalid_argument("cannot draw from an empty pool");
+    const auto index = gameplay.Get(static_cast<std::uint16_t>(pool.size()));
+    const auto selected = pool[index];
+    Erase(pool, index);
+    return selected.id;
 }
 
 // Linux XP2 RVA 0x2a764b0
@@ -338,8 +378,23 @@ void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
     const bool owned = acquired[id];
     acquired[id] = value;
     if (!game.HasCivic(id) || !value) return;
-    if (owned && game.definitions[id].repeatable) {
+    if (owned && game.definitions[id].present && game.definitions[id].repeatable) {
         repeated = Wrap(Wide{repeated} + 1);
+    }
+    if (effects) {
+        using enum CivicStep;
+        if (effects->dispatch) {
+            for (const auto step : {player_acquired, ai_gain_civic, unit_costs, district_costs}) {
+                effects->dispatch(step, id);
+            }
+        }
+        for (const auto& major : effects->alive_majors) {
+            if (major.id != owner && major.team == effects->team
+                && !major.culture.HasBoostBeenTriggered(game, id)) {
+                major.culture.TriggerBoost(game, id, 6);
+            }
+        }
+        if (effects->dispatch) effects->dispatch(game_acquired, id);
     }
     if (boost_manager) boost_manager->CivicAcquired(owner, id);
     if (resources) resources->OnPlayerCivicCulturevated(owner, id);
@@ -474,8 +529,7 @@ void PlayerCulture::CheckGovernmentNotifications(const Observer& report) const {
     }
 }
 
-// Linux XP2 RVA 0x2a71e10
-void PlayerCulture::DoCulture(const GameCulture& game, const CultureTurn& input) {
+void PlayerCulture::CheckContext(const GameCulture& game, const CultureTurn& input) const {
     CheckStorage(game);
     const auto* context = input.context;
     auto* state = input.policies;
@@ -485,6 +539,14 @@ void PlayerCulture::DoCulture(const GameCulture& game, const CultureTurn& input)
         || (world && &world->owner.culture != this)) {
         throw std::invalid_argument("culture turn has mismatched player or policy context");
     }
+}
+
+// Linux XP2 RVA 0x2a71e10
+void PlayerCulture::DoCulture(const GameCulture& game, const CultureTurn& input) {
+    CheckContext(game, input);
+    const auto* context = input.context;
+    auto* state = input.policies;
+    const auto* world = input.tourism;
     const auto& report = input.report;
     const Int turn = context ? context->turn : input.turn;
     if (world) SetLastTurnStaycationers(GetStaycationers());
@@ -915,22 +977,29 @@ bool PlayerCulture::CanTriggerBoost(const GameCulture& game, CivicId id,
     if (boost == game.boosts.end()) {
         return false;
     }
+    return CanTriggerThisBoost(game, *boost, techs, player_techs, unique_districts_available);
+}
+
+// Linux XP2 RVA 0x2842910
+bool PlayerCulture::CanTriggerThisBoost(const GameCulture& game, const Boost& boost,
+    const research::GameTechs& techs, const research::PlayerTechs& player_techs,
+    Int unique_districts_available) const {
     const auto known = [&](research::TechId tech) { return player_techs.HasTech(techs, tech); };
-    for (const auto& requirement : boost->requirements) {
+    for (const auto& requirement : boost.requirements) {
         if ((requirement.tech != research::no_tech && !known(requirement.tech))
             || (requirement.civic != no_civic && !HasCivic(game, requirement.civic))) {
             return false;
         }
     }
-    if (boost->boosting_tech != research::no_tech) {
-        return !known(boost->boosting_tech)
-            && std::ranges::all_of(techs.GetTechPrerequisites(boost->boosting_tech), known);
+    if (boost.boosting_tech != research::no_tech) {
+        return !known(boost.boosting_tech)
+            && std::ranges::all_of(techs.GetTechPrerequisites(boost.boosting_tech), known);
     }
-    return boost->boost_kind != 33 || unique_districts_available >= boost->num_items;
+    return boost.boost_kind != 33 || unique_districts_available >= boost.num_items;
 }
 
 // Linux XP2 RVA 0x2a76770
-void PlayerCulture::TriggerBoost(const GameCulture& game, CivicId id) {
+void PlayerCulture::TriggerBoost(const GameCulture& game, CivicId id, Int source) {
     CheckStorage(game);
     if (!Valid(boost_triggered, id) || !game.HasCivic(id) || HasBoostBeenTriggered(game, id)
         || HasCivic(game, id)) {
@@ -938,9 +1007,17 @@ void PlayerCulture::TriggerBoost(const GameCulture& game, CivicId id) {
     }
 
     boost_triggered[id] = true;
+    const Int before = GetCulturalProgress(game, id);
     const auto boost = std::ranges::find(game.boosts, id, &Boost::civic);
     if (boost == game.boosts.end()) {
         return;
+    }
+    if (effects && effects->boost) {
+        effects->boost(BoostReport::triggered, id, before >> 8, source);
+        effects->boost(BoostReport::notification, id, before >> 8, source);
+    }
+    if (effects && effects->game_present && effects->dispatch) {
+        effects->dispatch(CivicStep::game_boosted, id);
     }
     const Int cost = Q8(GetCultureCost(game, id));
     if (cost <= 0) {
@@ -948,10 +1025,14 @@ void PlayerCulture::TriggerBoost(const GameCulture& game, CivicId id) {
     }
     // Convert the whole nominal award back to a truncated Q8 ratio first.
     const Int ratio = Wrap(Wide{Q8(game.GetBoostValue(*boost))} * 256 / cost);
-    const Int percent = Wrap(Wide{ratio} * 100 + Q8(modified_boost));
+    const Int percent = Wrap(Wide{ratio} * 100 + Q8(GetModifiedBoost()));
     const Int award = Q8(Scale(cost, percent) >> 8);
-    const Int remaining = Wrap(Wide{cost} - progress_q8[id]);
-    ChangeCulturalProgress(game, id, std::min(remaining, award));
+    const Int remaining = Wrap(Wide{cost} - before);
+    if (effects) {
+        ChangeCulturalProgress(game, id, std::min(remaining, award), effects->tourism, effects->report);
+    } else {
+        ChangeCulturalProgress(game, id, std::min(remaining, award));
+    }
 }
 
 // Linux XP2 RVA 0x2a776e0
@@ -964,61 +1045,69 @@ void PlayerCulture::ReverseBoost(const GameCulture& game, CivicId id) {
     SetCulturalProgress(game, id, 0);
 }
 
+detail::Pool PlayerCulture::BoostCandidates(const GameCulture& game, Int first, Int last) const {
+    CheckStorage(game);
+    detail::Pool pool;
+    if (!Valid(game.eras, first) || !Valid(game.eras, last)) return pool;
+    for (const auto& era : game.eras) {
+        if (era.chronology < game.eras[first].chronology
+            || era.chronology > game.eras[last].chronology) continue;
+        for (const auto id : era.civics) {
+            if (game.HasBoost(id) && game.HasCivic(id) && !HasCivic(game, id)
+                && !HasBoostBeenTriggered(game, id)) pool.push_back({id, 1});
+        }
+    }
+    return pool;
+}
+
 // Linux XP2 RVA 0x2a77740
 void PlayerCulture::GrantRandomBoostsByEra(const GameCulture& game, Int count,
     Int first, Int last, Random& gameplay) {
-    CheckStorage(game);
-    if (!Valid(game.eras, first) || !Valid(game.eras, last)) {
-        return;
+    auto pool = BoostCandidates(game, first, last);
+    for (Int n = 0; n < count && !pool.empty(); ++n) {
+        TriggerBoost(game, detail::RemoveAtRandom(pool, gameplay), 2);
     }
-    std::vector<CivicId> pool;
-    for (const auto& era : game.eras) {
-        if (era.chronology < game.eras[first].chronology
-            || era.chronology > game.eras[last].chronology) {
-            continue;
-        }
-        for (const CivicId id : era.civics) {
-            if (Valid(game.definitions, id) && game.HasCivic(id) && !HasCivic(game, id)
-                && !HasBoostBeenTriggered(game, id)
-                && std::ranges::find(game.boosts, id, &Boost::civic) != game.boosts.end()) {
-                pool.push_back(id);
-            }
-        }
-    }
-    Draw(pool, count, gameplay, [&](CivicId id) { TriggerBoost(game, id); });
 }
 
 // Linux XP2 RVA 0x2a779e0
-void PlayerCulture::GrantRandomBoostGoodyHut(const GameCulture& game, Int count, Random& gameplay) {
+void PlayerCulture::GrantRandomBoostGoodyHut(const GameCulture& game, Int count, Random& gameplay,
+    Int source) {
     Int earliest = -1;
     for (const auto id : game.iteration) {
-        if (!Valid(game.definitions, id) || HasCivic(game, id) || HasBoostBeenTriggered(game, id)) {
-            continue;
-        }
-        const auto era = game.definitions[id].era;
+        if (!Valid(game.definitions, id) || !game.definitions[id].present
+            || HasCivic(game, id) || HasBoostBeenTriggered(game, id)) continue;
+        const auto& definition = game.definitions[id];
+        const auto era = definition.era;
+        // The first pass counts even null references. The pool requires a live one.
         if (Valid(game.eras, era)
             && (earliest == -1 || game.eras[era].chronology < game.eras[earliest].chronology)
-            && std::ranges::find(game.boosts, id, &Boost::civic) != game.boosts.end()) {
+            && (definition.boost_refs ? !definition.boost_refs->empty() : game.HasBoost(id))) {
             earliest = era;
         }
     }
-    GrantRandomBoostsByEra(game, count, earliest, earliest, gameplay);
+    auto pool = BoostCandidates(game, earliest, earliest);
+    for (Int n = 0; n < count && !pool.empty(); ++n) {
+        const auto id = detail::RemoveAtRandom(pool, gameplay);
+        if (!HasBoostBeenTriggered(game, id)) TriggerBoost(game, id, source);
+    }
 }
 
 // Linux XP2 RVA 0x2a77cc0
-void PlayerCulture::GrantRandomCivics(const GameCulture& game, Int count, Random& gameplay) {
-    CheckStorage(game);
-    std::vector<CivicId> pool;
+void PlayerCulture::GrantRandomCivics(const GameCulture& game, Int count, Random& gameplay,
+    const CultureTurn& input) {
+    CheckContext(game, input);
+    detail::Pool pool;
     for (const auto id : game.iteration) {
-        if (!HasCivic(game, id) && CanProgress(game, id)) {
-            pool.push_back(id);
+        if (Valid(game.definitions, id) && game.definitions[id].present
+            && !HasCivic(game, id) && CanProgress(game, id)) pool.push_back({id, 1});
+    }
+    for (Int n = 0; n < count && !pool.empty(); ++n) {
+        const auto id = detail::RemoveAtRandom(pool, gameplay);
+        if (!HasCivic(game, id)) {
+            SetCulturalProgress(game, id, Q8(GetCultureCost(game, id)), input.tourism, input.report);
         }
     }
-    Draw(pool, count, gameplay, [&](CivicId id) {
-        if (!HasCivic(game, id)) {
-            SetCulturalProgress(game, id, Q8(GetCultureCost(game, id)));
-        }
-    });
+    if (input.policies) input.policies->ObsoletePolicies(*input.context, input.policy_signal, input.report);
 }
 
 // Linux XP2 RVA 0x2a77e50

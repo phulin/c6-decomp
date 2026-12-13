@@ -336,9 +336,16 @@ void tech_boost() {
     f.techs.iteration = {0};
     f.techs.eras = {{0, {0}}};
     f.techs.boosts = {{0, 50}};
-    AdjustPlayerRandomTechnologyBoostGoodyHut grant{2};
+    AdjustPlayerRandomTechnologyBoostGoodyHut grant;
+    expect(grant.Initialize() && !grant.count && grant.source == 1
+        && grant.Initialize(600, "CAPTURED_CITY") && grant.count == 2 && grant.source == 7,
+        "technology boost argument conversion");
+    std::vector<Int> sources;
+    f.grants.State(1).research_effects.boost = [&](auto, Int, Int, Int source) {
+        sources.push_back(source);
+    };
     expect(!grant(f.hut, {1}) && f.grants.State(1).techs.boost_triggered.at(0) &&
-           f.gameplay.calls == 1, "single technology boost");
+           f.gameplay.calls == 1 && sources == std::vector<Int>{7, 7}, "single technology boost");
 }
 
 void civic_boost() {
@@ -348,9 +355,16 @@ void civic_boost() {
     f.culture.iteration = {0};
     f.culture.eras = {{0, {0}}};
     f.culture.boosts = {{0, 50}};
-    AdjustPlayerRandomCivicBoostGoodyHut grant{2};
+    AdjustPlayerRandomCivicBoostGoodyHut grant;
+    expect(grant.Initialize(-1, "CAPTURED_CITY") && grant.source == 7 && grant.count == -1
+        && grant.Initialize(600, "captured_city") && grant.source == 1 && grant.count == 2,
+        "civic boost source requires exact match");
+    std::vector<Int> sources;
+    civics::CivicEffects effects;
+    f.grants.State(1).culture.effects = &effects;
+    effects.boost = [&](auto, Int, Int, Int source) { sources.push_back(source); };
     expect(!grant(f.hut, {1}) && f.grants.State(1).culture.boost_triggered.at(0) &&
-           f.gameplay.calls == 1, "single civic boost");
+           f.gameplay.calls == 1 && sources == std::vector<Int>{1, 1}, "single civic boost");
 }
 
 void attachments() {

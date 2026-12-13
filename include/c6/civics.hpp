@@ -31,6 +31,9 @@ struct Civic {
     bool random_prereqs = false;
     std::vector<std::int32_t> random_costs{};
     bool present = true;
+    // Optional ordered Boosts row indices. A negative index is a null reference.
+    // Without a collection, derive the references from matching rows.
+    std::optional<std::vector<std::int32_t>> boost_refs{};
 };
 
 struct CivicNode {
@@ -89,11 +92,26 @@ struct GameCulture {
     [[nodiscard]] std::span<const CivicId> GetCivicPrerequisites(CivicId id) const;
     [[nodiscard]] bool HasCivic(CivicId id) const;
     [[nodiscard]] std::int32_t GetCivicCost(CivicId id, bool base_cost = false) const;
+    [[nodiscard]] bool HasBoost(CivicId id) const;
     [[nodiscard]] std::int32_t GetBoostValue(const Boost& boost) const;
 
 private:
     Economic economic_;
 };
+
+namespace detail {
+void RemoveByValue(std::vector<CivicId>& queue, CivicId id);
+void Remove(std::vector<CivicId>& queue, std::span<const CivicId> other);
+
+struct WeightedElement {
+    CivicId id;
+    std::int32_t weight;
+    bool operator==(const WeightedElement&) const = default;
+};
+using Pool = std::vector<WeightedElement>;
+Pool::iterator Erase(Pool& pool, std::size_t index);
+CivicId RemoveAtRandom(Pool& pool, Random& gameplay);
+}  // namespace detail
 
 enum class InsertMode { Replace, Front, Back };
 enum class PlayerKind { Major, Barbarian, Other };
@@ -115,6 +133,7 @@ struct CultureInputs {
 
 enum class Report : std::uint32_t {
     culture_changed = 0x8aba2360,
+    queue_changed = 0xac2769a3,
     progress_changed = 0xc5613042,
     completed = 0x87667464,
     completed_notification = 0xb73826b0,
@@ -185,6 +204,23 @@ struct TourismWorld {
     bool culture_victory_enabled = true;
 };
 
+enum class CivicStep {
+    player_acquired, ai_gain_civic, unit_costs, district_costs, game_acquired, game_boosted
+};
+enum class BoostReport : std::uint32_t { triggered = 0x3feaad02, notification = 0xf94c970d };
+
+// Borrowed by the player for synchronous acquisitions and inspirations.
+struct CivicEffects {
+    std::int32_t team = -1;
+    std::span<const Major> alive_majors{};
+    std::function<void(CivicStep, CivicId)> dispatch{};
+    // Civic, whole progress before the award, source.
+    std::function<void(BoostReport, CivicId, std::int32_t, std::int32_t)> boost{};
+    bool game_present = true;
+    const TourismWorld* tourism = nullptr;
+    Observer report{};
+};
+
 struct CultureTurn {
     CultureInputs yield{};
     const TourismWorld* tourism = nullptr; // Majors only.
@@ -231,6 +267,7 @@ struct PlayerCulture {
     std::array<std::int32_t, 64> turns_until_dominant{};
     std::vector<TourismLocation> locations;
     // Optional binding for the global civic acquisition signal.
+    const CivicEffects* effects = nullptr;
     research::BoostManager* boost_manager = nullptr;
     std::int32_t owner = -1;
     resource_reveal::Resources* resources = nullptr;
@@ -305,8 +342,8 @@ struct PlayerCulture {
 
     [[nodiscard]] CivicId GetProgressingCivic() const;
     [[nodiscard]] bool IsProgressingCivic(CivicId id) const;
-    void SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode);
-    void SetProgressingCivic(std::vector<CivicId> incoming, InsertMode mode);
+    void SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode, const Observer& = {});
+    void SetProgressingCivic(std::vector<CivicId> incoming, InsertMode mode, const Observer& = {});
 
     // Progress setters report completion. Cross-player signals are separate.
     void SetCivic(const GameCulture& game, CivicId id, bool value);
@@ -325,17 +362,27 @@ struct PlayerCulture {
     [[nodiscard]] bool CanTriggerBoost(const GameCulture& game, CivicId id,
         const research::GameTechs& techs, const research::PlayerTechs& player_techs,
         std::int32_t unique_districts_available) const;
-    void TriggerBoost(const GameCulture& game, CivicId id);
+    [[nodiscard]] std::int32_t GetModifiedBoost() const;
+    void ChangeModifiedBoost(std::int32_t change);
+    [[nodiscard]] bool CanTriggerThisBoost(const GameCulture& game, const Boost& boost,
+        const research::GameTechs& techs, const research::PlayerTechs& player_techs,
+        std::int32_t unique_districts_available) const;
+    void TriggerBoost(const GameCulture& game, CivicId id, std::int32_t source = 0);
     void ReverseBoost(const GameCulture& game, CivicId id);
     void GrantRandomBoostsByEra(const GameCulture& game, std::int32_t count,
         std::int32_t first, std::int32_t last, Random& gameplay);
-    void GrantRandomBoostGoodyHut(const GameCulture& game, std::int32_t count, Random& gameplay);
-    void GrantRandomCivics(const GameCulture& game, std::int32_t count, Random& gameplay);
+    void GrantRandomBoostGoodyHut(const GameCulture& game, std::int32_t count, Random& gameplay,
+        std::int32_t source = 1);
+    void GrantRandomCivics(const GameCulture& game, std::int32_t count, Random& gameplay,
+        const CultureTurn& input = {});
     void SetNumFreeCivicBoostOnNewEra(const GameCulture& game, std::int32_t change,
         bool immediate, std::int32_t player_era, Random& gameplay);
 
 private:
+    [[nodiscard]] detail::Pool BoostCandidates(const GameCulture& game,
+        std::int32_t first, std::int32_t last) const;
     void CheckStorage(const GameCulture& game) const;
+    void CheckContext(const GameCulture&, const CultureTurn&) const;
 };
 
 }  // namespace c6::civics

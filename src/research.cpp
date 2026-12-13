@@ -91,8 +91,32 @@ Int GameTechs::GetTechCost(TechId id, bool base_cost) const {
     return cost <= 0 ? 1 : cost >> 8;
 }
 
+// Linux XP2 RVA 0x2842870
+bool GameTechs::HasBoost(TechId id) const {
+    if (!InRange(definitions, id) || !definitions[id].present) return false;
+    const auto& refs = definitions[id].boost_refs;
+    if (!refs) return std::ranges::find(boosts, id, &Boost::technology) != boosts.end();
+    return std::ranges::any_of(*refs, [&](Int row) { return InRange(boosts, row); });
+}
+
+// Linux XP2 RVA 0x2842cd0
 Int GameTechs::GetBoostValue(const Boost& boost) const {
-    return ScaleByPercentage(Q8(GetTechCost(boost.technology)), Q8(boost.percent)) >> 8;
+    Int cost = boost.technology == no_tech ? 0 : GetTechCost(boost.technology);
+    if (boost.civic != civics::no_civic) {
+        if (!culture) throw std::invalid_argument("mixed boost requires the civic graph");
+        cost = culture->GetCivicCost(boost.civic);
+    }
+    return ScaleByPercentage(Q8(cost), Q8(boost.percent)) >> 8;
+}
+
+// Linux XP2 RVA 0x2b8e860
+Int PlayerTechs::GetModifiedBoost() const {
+    return modified_boost;
+}
+
+// Linux XP2 RVA 0x2422400
+void PlayerTechs::ChangeModifiedBoost(Int change) {
+    modified_boost = Wrap(Wide{modified_boost} + change);
 }
 
 PlayerTechs::PlayerTechs(const GameTechs& game) {
@@ -146,11 +170,13 @@ Int PlayerTechs::GetTurnsLeft(const GameTechs& game, const ScienceInputs& input)
     return id == no_tech ? -1 : GetTurnsLeft(game, id, input);
 }
 
+// Linux XP2 RVA 0x2b8d970
 Int PlayerTechs::GetNumTechsResearched(bool include_repeats) const {
     const auto count = std::ranges::count(acquired, true);
     return Wrap(count + (include_repeats ? repeated : 0));
 }
 
+// Linux XP2 RVA 0x2b8d8e0
 Int PlayerTechs::GetPercentCompleteAllTechs(const GameTechs& game) const {
     const auto total = static_cast<Int>(game.definitions.size());
     if (total == 0) {
@@ -202,59 +228,94 @@ TechId PlayerTechs::GetResearchingTech() const {
     return queue.empty() ? no_tech : queue.front();
 }
 
+// Linux XP2 RVA 0x2b8b890
 bool PlayerTechs::IsResearchingTech(TechId id) const {
     return !queue.empty() && queue.front() == id;
 }
 
-void PlayerTechs::SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode) {
-    if (!InRange(game.definitions, id) || !game.HasTech(id)) {
-        return;
-    }
+// Linux XP2 RVA 0x2b8e360
+void detail::RemoveByValue(std::vector<TechId>& queue, TechId id) {
+    const auto found = std::ranges::find(queue, id);
+    if (found != queue.end()) queue.erase(found);
+}
+
+// Linux XP2 RVA 0x2b8e530
+void detail::Remove(std::vector<TechId>& queue, std::span<const TechId> other) {
+    for (const auto id : other) std::erase(queue, id);
+}
+
+// Linux XP2 RVA 0x2b8ba90
+void PlayerTechs::SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode,
+    const Observer& report) {
+    if (!InRange(game.definitions, id) || !game.definitions[id].present || !game.HasTech(id)) return;
     const bool available = !HasTech(game, id) || game.definitions[id].repeatable;
+    const bool current = IsResearchingTech(id);
     switch (mode) {
     case InsertMode::Replace:
-        if (available || IsResearchingTech(id)) {
-            queue.assign(1, id);
-        }
+        if (current ? queue.size() == 1 : !available) return;
+        queue.assign(1, id);
         break;
     case InsertMode::Front:
-        if (available && !IsResearchingTech(id)) {
-            const auto found = std::ranges::find(queue, id);
-            if (found != queue.end()) {
-                queue.erase(found);
-            }
-            queue.insert(queue.begin(), id);
-        }
+        if (!available || current) return;
+        detail::RemoveByValue(queue, id);
+        queue.insert(queue.begin(), id);
         break;
     case InsertMode::Back:
-        if (available && std::ranges::find(queue, id) == queue.end()) {
-            queue.push_back(id);
-        }
+        if (!available || std::ranges::find(queue, id) != queue.end()) return;
+        queue.push_back(id);
         break;
+    default:
+        return;
+    }
+    if (report) {
+        if (!current && queue.front() == id) report(Report::progress_changed, id);
+        report(Report::queue_changed, no_tech);
     }
 }
 
-void PlayerTechs::SetResearchingTech(std::vector<TechId> incoming, InsertMode mode) {
-    if (queue == incoming) {
-        return;
-    }
+// Linux XP2 RVA 0x2b8bcf0
+void PlayerTechs::SetResearchingTech(std::vector<TechId> incoming, InsertMode mode,
+    const Observer& report) {
+    if (incoming == queue) return;
+    const auto previous = GetResearchingTech();
+    bool publish_front;
     switch (mode) {
     case InsertMode::Replace:
+        publish_front = queue.empty() || incoming.empty() || previous != incoming.front();
         queue = std::move(incoming);
         break;
     case InsertMode::Front:
-        for (const auto id : incoming) {
-            std::erase(queue, id);
-        }
+        detail::Remove(queue, incoming);
         queue.insert(queue.begin(), incoming.begin(), incoming.end());
+        publish_front = GetResearchingTech() != previous;
         break;
     case InsertMode::Back:
-        for (const auto id : queue) {
-            std::erase(incoming, id);
-        }
+        detail::Remove(incoming, queue);
         queue.insert(queue.end(), incoming.begin(), incoming.end());
+        publish_front = GetResearchingTech() != previous;
         break;
+    default:
+        return;
     }
+    if (report) {
+        if (publish_front) report(Report::progress_changed, GetResearchingTech());
+        report(Report::queue_changed, no_tech);
+    }
+}
+
+// Linux XP2 RVA 0x2b92830
+detail::Pool::iterator detail::Erase(Pool& pool, std::size_t index) {
+    if (index >= pool.size()) return pool.end();
+    return pool.erase(pool.begin() + index);
+}
+
+// Linux XP2 RVA 0x2b8e870
+TechId detail::RemoveAtRandom(Pool& pool, Random& gameplay) {
+    if (pool.empty()) throw std::invalid_argument("cannot draw from an empty pool");
+    const auto index = gameplay.Get(static_cast<std::uint16_t>(pool.size()));
+    const auto selected = pool[index];
+    Erase(pool, index);
+    return selected.id;
 }
 
 // Linux XP2 RVA 0x2b8b0f0
@@ -431,7 +492,7 @@ void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id, Int source,
         if (cost > 0) {
             // XP2 snapshots progress before signaling but resolves the cost afterward.
             const auto ratio = Divide(Q8(game.GetBoostValue(*boost)), cost);
-            const auto percent = Wrap(Wide{ratio} * 100 + Q8(modified_boost));
+            const auto percent = Wrap(Wide{ratio} * 100 + Q8(GetModifiedBoost()));
             const auto award = Q8(ScaleByPercentage(cost, percent) >> 8);
             ChangeResearchProgress(game, id, std::min(Wrap(Wide{cost} - before), award), effects);
         }
@@ -441,6 +502,7 @@ void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id, Int source,
     }
 }
 
+// Linux XP2 RVA 0x2b8cd10
 void PlayerTechs::ReverseBoost(const GameTechs& game, TechId id) {
     CheckStorage(game);
     if (!InRange(game.definitions, id)) {
@@ -450,63 +512,71 @@ void PlayerTechs::ReverseBoost(const GameTechs& game, TechId id) {
     SetResearchProgress(game, id, 0);
 }
 
-std::vector<TechId> PlayerTechs::BoostCandidates(const GameTechs& game, Int first, Int last) const {
+detail::Pool PlayerTechs::BoostCandidates(const GameTechs& game, Int first, Int last) const {
     CheckStorage(game);
-    std::vector<TechId> candidates;
-    if (!InRange(game.eras, first) || !InRange(game.eras, last)) {
-        return candidates;
-    }
+    detail::Pool pool;
+    if (!InRange(game.eras, first) || !InRange(game.eras, last)) return pool;
     for (const auto& era : game.eras) {
         if (era.chronology < game.eras[first].chronology
-            || era.chronology > game.eras[last].chronology) {
-            continue;
-        }
+            || era.chronology > game.eras[last].chronology) continue;
         for (const auto id : era.technologies) {
-            if (InRange(game.definitions, id) && game.HasTech(id)
-                && !HasTech(game, id) && !HasBoostBeenTriggered(game, id)
-                && std::ranges::find(game.boosts, id, &Boost::technology) != game.boosts.end()) {
-                candidates.push_back(id);
-            }
+            if (game.HasBoost(id) && game.HasTech(id) && !HasTech(game, id)
+                && !HasBoostBeenTriggered(game, id)) pool.push_back({id, 1});
         }
     }
-    return candidates;
+    return pool;
 }
 
-void PlayerTechs::GrantAllBoostsByEra(const GameTechs& game, Int first, Int last) {
-    for (const auto id : BoostCandidates(game, first, last)) {
-        TriggerBoost(game, id);
+// Linux XP2 RVA 0x2b8d010
+void PlayerTechs::GrantAllBoostsByEra(const GameTechs& game, Int first, Int last,
+    const ResearchEffects& effects) {
+    for (const auto& item : BoostCandidates(game, first, last)) {
+        TriggerBoost(game, item.id, 2, effects);
     }
 }
 
-void PlayerTechs::GrantRandomBoostsByEra(
-    const GameTechs& game, Int count, Int first, Int last, Random& gameplay) {
-    auto candidates = BoostCandidates(game, first, last);
-    for (Int granted = 0; granted < count && !candidates.empty(); ++granted) {
-        const auto index = gameplay.Get(static_cast<std::uint16_t>(candidates.size()));
-        const auto selected = candidates[index];
-        candidates.erase(candidates.begin() + index);
-        TriggerBoost(game, selected);
+// Linux XP2 RVA 0x2b8d680
+void PlayerTechs::SetNumFreeTechBoostOnNewEra(const GameTechs& game, Int change,
+    bool immediate, Int player_era, Random& gameplay, const ResearchEffects& effects) {
+    free_boosts_on_new_era = Wrap(Wide{free_boosts_on_new_era} + change);
+    if (immediate && change > 0 && player_era != -1) {
+        GrantRandomBoostsByEra(game, change, player_era, player_era, gameplay, effects);
     }
 }
 
-void PlayerTechs::GrantRandomBoostGoodyHut(const GameTechs& game, Int count, Random& gameplay) {
-    // The first pass follows the game's iteration vector. The draw pool then
-    // follows era definition order and the era's own technology references.
+// Linux XP2 RVA 0x2b8cd70
+void PlayerTechs::GrantRandomBoostsByEra(const GameTechs& game, Int count,
+    Int first, Int last, Random& gameplay, const ResearchEffects& effects) {
+    auto pool = BoostCandidates(game, first, last);
+    for (Int n = 0; n < count && !pool.empty(); ++n) {
+        TriggerBoost(game, detail::RemoveAtRandom(pool, gameplay), 3, effects);
+    }
+}
+
+// Linux XP2 RVA 0x2b8d220
+void PlayerTechs::GrantRandomBoostGoodyHut(const GameTechs& game, Int count, Random& gameplay,
+    Int source, const ResearchEffects& effects) {
     Int earliest = -1;
     for (const auto id : game.iteration) {
-        if (!InRange(game.definitions, id) || HasTech(game, id) || HasBoostBeenTriggered(game, id)) {
-            continue;
-        }
-        const auto era = game.definitions[id].era;
+        if (!InRange(game.definitions, id) || !game.definitions[id].present
+            || HasTech(game, id) || HasBoostBeenTriggered(game, id)) continue;
+        const auto& definition = game.definitions[id];
+        const auto era = definition.era;
+        // The first pass counts even null references. The pool requires a live one.
         if (InRange(game.eras, era)
             && (earliest == -1 || game.eras[era].chronology < game.eras[earliest].chronology)
-            && std::ranges::find(game.boosts, id, &Boost::technology) != game.boosts.end()) {
+            && (definition.boost_refs ? !definition.boost_refs->empty() : game.HasBoost(id))) {
             earliest = era;
         }
     }
-    GrantRandomBoostsByEra(game, count, earliest, earliest, gameplay);
+    auto pool = BoostCandidates(game, earliest, earliest);
+    for (Int n = 0; n < count && !pool.empty(); ++n) {
+        const auto id = detail::RemoveAtRandom(pool, gameplay);
+        if (!HasBoostBeenTriggered(game, id)) TriggerBoost(game, id, source, effects);
+    }
 }
 
+// Linux XP2 RVA 0x2b8da30
 void PlayerTechs::OnPlayerTechResearched(const GameTechs& game, TechId id, PlayerKind source,
     PlayerKind recipient, std::span<const PlayerTechs> alive_majors) {
     if (source != PlayerKind::Major || HasTech(game, id) || recipient != PlayerKind::Other) {

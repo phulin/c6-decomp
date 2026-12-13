@@ -9,6 +9,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <vector>
 
 namespace c6 {
@@ -84,12 +85,16 @@ struct GrantRelic {
 };
 
 struct AdjustPlayerRandomTechnologyBoostGoodyHut {
-    Int count;
+    Int count = 0;
+    Int source = 1;
+    bool Initialize(Int amount_q8 = 0, std::string_view source_name = {});
     bool operator()(GoodyHut&, const Subject&) const;
 };
 
 struct AdjustPlayerRandomCivicBoostGoodyHut {
-    Int count;
+    Int count = 0;
+    Int source = 1;
+    bool Initialize(Int amount_q8 = 0, std::string_view source_name = {});
     bool operator()(GoodyHut&, const Subject&) const;
 };
 

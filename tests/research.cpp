@@ -1,4 +1,5 @@
 #include "c6/research.hpp"
+#include "c6/civics.hpp"
 
 #include <array>
 #include <iostream>
@@ -107,6 +108,87 @@ void CheckEligibilityAndCounts() {
         "raw count includes acquired inactive nodes");
     const GameTechs empty;
     Check(PlayerTechs{empty}.GetPercentCompleteAllTechs(empty) == 100, "empty tree");
+}
+
+void CheckQueueReports() {
+    auto game = Example();
+    PlayerTechs player{game};
+    std::vector<TechId> items{0, 1, 1, 2, 1, 3};
+    detail::RemoveByValue(items, 1);
+    detail::RemoveByValue(items, 9);
+    Check(items == std::vector<TechId>{0, 1, 2, 1, 3}, "first match only");
+    detail::Remove(items, std::array{1, 1, 0});
+    detail::Remove(items, {});
+    Check(items == std::vector<TechId>{2, 3}, "all overlaps removed in place");
+
+    using Events = std::vector<std::pair<Report, TechId>>;
+    Events events;
+    const Observer report = [&](Report event, TechId id) {
+        if (event == Report::progress_changed) Check(player.GetResearchingTech() == id, "published front");
+        events.emplace_back(event, id);
+    };
+    const auto both = [&](TechId id) {
+        Check(events == Events{{Report::progress_changed, id}, {Report::queue_changed, -1}},
+            "progress report precedes queue report");
+        events.clear();
+    };
+    const auto only_queue = [&] {
+        Check(events == Events{{Report::queue_changed, -1}}, "only the queue was reported");
+        events.clear();
+    };
+    player.SetResearchingTech(game, 1, InsertMode::Back, report);
+    both(1);
+    player.SetResearchingTech(game, 1, InsertMode::Replace, report);
+    player.SetResearchingTech(game, 1, InsertMode::Front, report);
+    player.SetResearchingTech(game, 1, InsertMode::Back, report);
+    game.definitions[3].present = false;
+    player.SetResearchingTech(game, 3, InsertMode::Replace, report);
+    player.SetResearchingTech(game, 4, InsertMode::Replace, report);
+    Check(events.empty() && player.queue == std::vector<TechId>{1}, "silent rejection");
+    player.SetResearchingTech(game, 0, InsertMode::Back, report);
+    only_queue();
+    player.SetTech(game, 1, true);
+    player.SetResearchingTech(game, 1, InsertMode::Replace, report);
+    only_queue();
+    Check(player.queue.size() == 1, "replace acquired front discards tail");
+    player.queue = {1, 0, 2, 0};
+    player.SetResearchingTech(game, 0, InsertMode::Front, report);
+    both(0);
+    Check(player.queue == std::vector<TechId>{0, 1, 2, 0}, "front moves only first duplicate");
+    player.SetResearchingTech(player.queue, InsertMode::Back, report);
+    Check(events.empty(), "identical batch is silent");
+    player.SetResearchingTech({0, 2}, InsertMode::Back, report);
+    only_queue();
+    player.SetResearchingTech({0, 0}, InsertMode::Front, report);
+    only_queue();
+    player.SetResearchingTech({2, 2}, InsertMode::Front, report);
+    both(2);
+    player.SetResearchingTech({2}, InsertMode::Replace, report);
+    only_queue();
+    player.SetResearchingTech({}, InsertMode::Replace, report);
+    both(no_tech);
+}
+
+void CheckRemoval() {
+    detail::Pool pool{{4, -8}, {9, -1}, {7, 1}, {3, 5}};
+    Check(detail::Erase(pool, 4) == pool.end() && pool.size() == 4, "out of range erase");
+    const auto next = detail::Erase(pool, 1);
+    Check(next == pool.begin() + 1 && *next == detail::WeightedElement{7, 1}
+        && pool.back().weight == 5, "erase returns successor and moves whole entries");
+    const auto last = detail::Erase(pool, 2);
+    Check(last == pool.end(), "erase last returns new end");
+    c6::Random gameplay;
+    gameplay.Initialize(1);
+    Check(detail::RemoveAtRandom(pool, gameplay) == 4 && pool.size() == 1
+        && pool.front().weight == 1 && gameplay.calls == 1, "uniform draw ignores weights");
+    Check(detail::RemoveAtRandom(pool, gameplay) == 7 && pool.empty() && gameplay.calls == 2
+        && gameplay.seed == 2524885223u, "singleton still draws");
+    CheckInvalid([&] { detail::RemoveAtRandom(pool, gameplay); }, "empty draw rejected locally");
+    Check(gameplay.calls == 2, "rejected draw preserves RNG");
+    pool.resize(65537, {10, 1});
+    pool.front().id = 11;
+    Check(detail::RemoveAtRandom(pool, gameplay) == 11 && gameplay.seed == 662824084
+        && gameplay.calls == 3 && pool.size() == 65536, "bound narrows to sixteen bits");
 }
 
 void CheckQueue() {
@@ -401,6 +483,50 @@ void CheckCapturedPottery() {
     Check(free_cities == expected, "Free Cities catch-up after completion");
 }
 
+void CheckGrantEffects() {
+    auto game = Example();
+    game.eras = {{1, {1, 4}}, {0, {0, 2, 3}}};
+    game.definitions[1].era = 0;
+    game.definitions[2].era = game.definitions[3].era = 1;
+    c6::civics::GameCulture culture;
+    culture.definitions = {{75}};
+    culture.nodes = {{0}};
+    game.culture = &culture;
+    Check(game.GetBoostValue({no_tech, 40}) == 0 && game.GetBoostValue({1, 40, 0}) == 30
+        && game.GetBoostValue({no_tech, 40, 0}) == 30, "civic cost overrides technology reference");
+    PlayerTechs player{game};
+    player.ChangeModifiedBoost(std::numeric_limits<int>::max());
+    player.ChangeModifiedBoost(1);
+    Check(player.GetModifiedBoost() == std::numeric_limits<int>::min(), "modifier wraps");
+    player.ChangeModifiedBoost(std::numeric_limits<int>::min());
+    c6::Random gameplay;
+    gameplay.Initialize(1);
+    std::vector<int> sources;
+    ResearchEffects effects;
+    effects.boost = [&](BoostReport event, TechId, int, int source) {
+        if (event == BoostReport::triggered) sources.push_back(source);
+    };
+    game.definitions[2].boost_refs = std::vector{-1};
+    game.definitions[3].boost_refs = std::vector<int>{};
+    Check(!game.HasBoost(-1) && !game.HasBoost(2) && !game.HasBoost(3) && game.HasBoost(1),
+        "null and empty reference collections");
+    player.GrantRandomBoostGoodyHut(game, 2, gameplay, 7, effects);
+    Check(gameplay.calls == 0, "first era counts null references but pool excludes them");
+    game.definitions[2].boost_refs = std::vector{-1, 1};
+    Check(game.HasBoost(2), "live reference following null");
+    player.GrantRandomBoostGoodyHut(game, 2, gameplay, 7, effects);
+    player.SetNumFreeTechBoostOnNewEra(game, 2, false, 0, gameplay, effects);
+    player.SetNumFreeTechBoostOnNewEra(game, -1, true, 0, gameplay, effects);
+    player.SetNumFreeTechBoostOnNewEra(game, 1, true, -1, gameplay, effects);
+    Check(player.free_boosts_on_new_era == 2 && gameplay.calls == 1,
+        "counter changes even without immediate grants");
+    player.SetNumFreeTechBoostOnNewEra(game, 1, true, 0, gameplay, effects);
+    game.definitions[3].boost_refs.reset();
+    player.GrantAllBoostsByEra(game, 1, 0, effects);
+    Check(sources == std::vector{7, 3, 2} && gameplay.calls == 2
+        && player.free_boosts_on_new_era == 3, "village, random era and all-era sources");
+}
+
 void CheckEraGrants() {
     auto game = Example();
     game.eras = {{1, {1, 4}}, {0, {0, 2, 3}}};
@@ -494,6 +620,8 @@ int main() {
     try {
         CheckGraphAndCosts();
         CheckEligibilityAndCounts();
+        CheckQueueReports();
+        CheckRemoval();
         CheckQueue();
         CheckProgress();
         CheckScienceYield();
@@ -502,6 +630,7 @@ int main() {
         CheckBoosts();
         CheckTurnsLeft();
         CheckCapturedPottery();
+        CheckGrantEffects();
         CheckEraGrants();
         CheckCapturedBoosts();
         CheckCatchUp();

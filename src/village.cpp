@@ -221,17 +221,33 @@ bool GrantRelic::operator()(GoodyHut& hut, const Subject& target) const {
     return false;
 }
 
+// Linux XP2 RVA 0x234fe10
+bool AdjustPlayerRandomTechnologyBoostGoodyHut::Initialize(Int amount_q8, std::string_view source_name) {
+    count = amount_q8 >> 8;
+    source = source_name == "CAPTURED_CITY" ? 7 : 1;
+    return true;
+}
+
 // Linux XP2 RVA 0x234ff30
 bool AdjustPlayerRandomTechnologyBoostGoodyHut::operator()(GoodyHut& hut, const Subject& target) const {
     auto& grants = hut.grants;
-    grants.State(target.player).techs.GrantRandomBoostGoodyHut(grants.techs, count, grants.game.gameplay);
+    auto& state = grants.State(target.player);
+    state.techs.GrantRandomBoostGoodyHut(grants.techs, count, grants.game.gameplay, source,
+        state.research_effects);
     return false;
+}
+
+// Linux XP2 RVA 0x234fc90
+bool AdjustPlayerRandomCivicBoostGoodyHut::Initialize(Int amount_q8, std::string_view source_name) {
+    count = amount_q8 >> 8;
+    source = source_name == "CAPTURED_CITY" ? 7 : 1;
+    return true;
 }
 
 // Linux XP2 RVA 0x234fdb0
 bool AdjustPlayerRandomCivicBoostGoodyHut::operator()(GoodyHut& hut, const Subject& target) const {
     auto& grants = hut.grants;
-    grants.State(target.player).culture.GrantRandomBoostGoodyHut(grants.civics, count, grants.game.gameplay);
+    grants.State(target.player).culture.GrantRandomBoostGoodyHut(grants.civics, count, grants.game.gameplay, source);
     return false;
 }
 
@@ -304,15 +320,13 @@ void GoodyHut::GrantRandomTechs(Int player, Int count) {
     auto& state = grants.State(player);
     const auto& game = grants.techs;
     auto& techs = state.techs;
-    std::vector<Int> pool;
+    research::detail::Pool pool;
     for (Int id : game.iteration) {
         if (Hash(id) < game.definitions.size() && game.definitions[id].present &&
-            !techs.HasTech(game, id) && techs.CanResearch(game, id)) pool.push_back(id);
+            !techs.HasTech(game, id) && techs.CanResearch(game, id)) pool.push_back({id, 1});
     }
     for (Int n = 0; n < count && !pool.empty(); ++n) {
-        const auto index = grants.game.GetRandNum(static_cast<std::uint16_t>(pool.size()));
-        const Int id = pool[index];
-        pool.erase(pool.begin() + index);
+        const Int id = research::detail::RemoveAtRandom(pool, grants.game.gameplay);
         if (!techs.HasTech(game, id)) {
             const auto cost = static_cast<Int>(Hash(techs.GetResearchCost(game, id)) << 8);
             techs.SetResearchProgress(game, id, cost, state.research_effects);

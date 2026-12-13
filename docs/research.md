@@ -36,7 +36,15 @@ The tests encode selected expected values independently of the local files. No e
 
 The remaining checks use instruction-derived synthetic cases. The model expects resolved technology boost references, valid era links and era order. [New-game construction](research_init.md) builds the graph from resolved rows. Hash resolution, full command validation and serialization remain external. An invalid boost reversal index, inconsistent player array sizes on progress writes and unsupported speed percentages are local input errors.
 
-The acquisition path delegates signal recipients, diplomacy checks and unit and district updates to the caller. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and `ResearchEffects` via `PlayerUpkeep`. The optional boost manager registers research and civic acquisition listeners. Other subscribers remain external. The stored rate and free boost counters are preserved through these operations. The random grant methods take the gameplay stream explicitly.
+The acquisition path delegates signal recipients, diplomacy checks and unit and district updates to the caller. The catch-up method is an independently callable listener. Its caller supplies the source and recipient categories and the current alive-major list. The turn manager binds science inputs and `ResearchEffects` via `PlayerUpkeep`. The optional boost manager registers research and civic acquisition listeners. Other subscribers remain external. A grant leaves the science rate unchanged. The random grant methods take the gameplay stream explicitly.
+
+## Queue reports and grant sources
+
+Both setters notify the player's observer synchronously after mutation. A changed selection sends `0x48062f97` with its ID, followed by the queue event `0x4378a305`. A clear publishes −1. Tail changes alone send the queue event. Equal batches are silent, while unequal batches send the queue event even if all incoming choices overlap. At `0x2b8beb9` append compares the old and new front. [Civic append](civics.md) always sends the progress event for unequal batches.
+
+The first village scan checks the reference count. The second requires a live boost, so an all-null early collection can leave the pool empty. Use `boost_refs` for explicit nullable collections or omit it to derive them from matching rows. Erasure moves full weighted records in order. Random removal ignores weights. Callers stop on exhaustion. Empty direct draws are rejected locally. At `0x2842cd0` an absent reference contributes zero initial cost and a civic reference overrides any technology cost. Link the civic graph through `GameTechs::culture` when providing mixed rows.
+
+Random era grants use source 3, all-era grants use 2 and [village effects](village.md) supply their own source. At `0x2b8d680` the signed free-boost counter changes before testing for immediate grants. A positive change with an assigned player era grants that many random boosts in the same era. The modifier read and wrapping change are `0x2b8e860` and `0x2422400`. These checks and the queue event checks use instruction-derived inputs.
 
 ## Science and reports
 
@@ -76,7 +84,7 @@ whole progress and source. The game signal precedes the cost calculation.
 Use the saved progress to cap the award even if a callback changed the
 player's progress. The early agreement check also runs when there was no
 matching definition. The default source argument in isolated calculations
-is zero. Village and random grant callers still need their own source and
-observer bindings. These transitions were checked with direct tests and
+is zero. Grant callers can pass the same player-bound `ResearchEffects`.
+These transitions were checked with direct tests and
 Linux instructions, using the acquisition sequence in
 `c6-re/docs/linux-research.md` as a starting point.
