@@ -8,6 +8,8 @@ Build a fresh, standalone C++20 simulator by reconstructing the simulation-relev
 
 Built-in AI decision-making is out of scope. Supply choices and orders externally for every player. Reconstruct the scheduler, action legality, state changes, and gameplay RNG effects needed to execute those orders. Leave strategy, move selection, and behavior trees to the caller.
 
+This experimental project targets the pinned Linux XP2 build only. Do not implement backwards compatibility, older save formats or migrations. Use existing captures of current gameplay as test evidence. Prioritize simulation behavior, state changes and RNG.
+
 ## Where to resume
 
 1. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 1,167 confirmed XP2 entries and 9,038 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.

@@ -18,7 +18,6 @@
 #include "c6/player_faith_stream.hpp"
 #include "c6/player_governor_stream.hpp"
 #include "c6/player_spy_stream.hpp"
-#include "c6/elimination.hpp"
 #include "c6/player_stats_stream.hpp"
 #include "c6/player_council_stream.hpp"
 #include "c6/player_grants.hpp"
@@ -722,110 +721,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
     return out;
 }
 
-// Linux XP2 RVA 0x2a567a0
-player_effects::Bonuses& PlayerStream::AssignBonuses(player_effects::Bonuses& target,
-                                                      const player_effects::Bonuses& source) {
-    target.flat = source.flat;
-    return target;
-}
-
-// Linux XP2 RVA 0x2b505f0
-std::istream& PlayerStream::ReadVersionedBonuses(std::istream& in, player_effects::Bonuses& bonuses,
-                                                 Id version, Id since, const player_effects::Bonuses& fallback) {
-    if (version < since) AssignBonuses(bonuses, fallback);
-    else ReadBonuses(in, bonuses);
-    return in;
-}
-
-// Linux XP2 RVA 0x2b50620
-std::istream& PlayerStream::ReadVersionedEspionage(std::istream& in, const PlayerSpyStream& spies,
-                                                   Id version, Id since, const PlayerSpyStream& fallback) {
-    if (version < since) spies.state.Assign(fallback.state, spies.captivity, fallback.captivity);
-    else spies.ReadEspionage(in);
-    return in;
-}
-
-// Linux XP2 RVA 0x2b507b0
-std::istream& PlayerStream::ReadVisibility(std::istream& in, Values& values,
-                                           Id version, Id since, const Values& fallback) {
-    if (version < since) values = fallback;
-    else read_ints(in, values);
-    return in;
-}
-
-// Linux XP2 RVA 0x2b507e0
-std::istream& PlayerStream::ReadPromotionClasses(std::istream& in, Values& values,
-                                                 Id version, Id since, const Values& fallback) const {
-    if (version < since) values = fallback;
-    else read_types(in, promotion_classes, values);
-    return in;
-}
-
-// Linux XP2 RVA 0x2b50810
-std::istream& PlayerStream::ReadNavalDistricts(std::istream& in, Values& values,
-                                               Id version, Id since, const Values& fallback) const {
-    if (version < since) values = fallback;
-    else read_types(in, districts.rows, values);
-    return in;
-}
-
-// Linux XP2 RVA 0x2b50860
-std::istream& PlayerStream::ReadProjects(std::istream& in, Values& values,
-                                         Id version, Id since, const Values& fallback) const {
-    if (version < since) values = fallback;
-    else read_array(in, projects.rows, values);
-    return in;
-}
-
-// Linux XP2 RVA 0x2b50890
-std::istream& PlayerStream::ReadChops(std::istream& in, std::vector<Player::Chop>& values,
-                                      Id version, Id since, const std::vector<Player::Chop>& fallback) const {
-    if (version < since) values = fallback;
-    else read_vector(in, values, [&](std::istream& input) {
-        Player::Chop entry;
-        ReadChop(input, entry);
-        return entry;
-    });
-    return in;
-}
-
-// Linux XP2 RVA 0x2b508c0
-std::istream& PlayerStream::ReadPillages(std::istream& in, std::vector<Player::Pillage>& values,
-                                         Id version, Id since, const std::vector<Player::Pillage>& fallback) const {
-    if (version < since) values = fallback;
-    else read_vector(in, values, [&](std::istream& input) {
-        Player::Pillage entry;
-        ReadPillage(input, entry);
-        return entry;
-    });
-    return in;
-}
-
-// Linux XP2 RVA 0x2b508f0
-std::istream& PlayerStream::ReadIntegers(std::istream& in, Values& values,
-                                         Id version, Id since, const Values& fallback) {
-    if (version < since) values = fallback;
-    else read_ints(in, values);
-    return in;
-}
-
-// Linux XP2 RVA 0x2b50920
-std::istream& PlayerStream::ReadReplacements(std::istream& in, Values& values,
-                                             Id version, Id since, const Values& fallback) const {
-    if (version < since) values = fallback;
-    else {
-        const auto count = read<Hash>(in);
-        for (Hash i = 0; i < count; ++i) {
-            const auto key = index_of(improvements, read<Hash>(in));
-            const auto value = index_of(improvements, read<Hash>(in));
-            if (key >= 0) values.at(key) = value;
-        }
-    }
-    return in;
-}
-
-// Legacy external components are consumed through the same host boundary as
-// their current counterparts. Legacy initialization calls consume no bytes.
+// Partial. Historical records can be inspected through ReadPrefix. Only the
+// version 47 body is supported. The host owns AI state and agenda setup.
 // Linux XP2 RVA 0x2b4f490
 std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerRecords records,
                                       const Reader& consume) const {
@@ -854,6 +751,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.resources_stream->ReadResources(in);
         else if (part == PlayerPart::treasury && records.treasury_stream)
             records.treasury_stream->ReadTreasury(in);
+        else if (part == PlayerPart::espionage && records.spy_stream)
+            records.spy_stream->ReadEspionage(in);
         else if (part == PlayerPart::religion && records.religion_stream)
             records.religion_stream->ReadReligion(in);
         else if (part == PlayerPart::great_people_points && records.great_people_points_stream)
@@ -870,95 +769,64 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };
-    const auto version = ReadPrefix(in, player);
-    if (version < 1 || version > 47) throw std::invalid_argument("unsupported player body version");
+    if (ReadPrefix(in, player) != 47) throw std::invalid_argument("unsupported player body version");
     ReadFormations(in, records.formations);
     ReadGoodies(in, records.player_goodies);
-    ReadVersionedBonuses(in, records.bonuses, version, 3, player_effects::Bonuses{player});
-    for (auto part : before_eras) {
-        if (part == PlayerPart::congress && version < 36) continue;
-        if (part != PlayerPart::espionage) {
-            component(part);
-        } else if (records.spy_stream) {
-            const auto& spies = *records.spy_stream;
-            PlayerEspionage empty{player.id};
-            elimination::Captivity captivity;
-            ReadVersionedEspionage(in, spies, version, 6, {empty, captivity, spies.commands, spies.operations});
-            if (!in) throw std::runtime_error("short player espionage component");
-        } else component(version < 6 ? PlayerPart::reset_espionage : part);
-    }
+    ReadBonuses(in, records.bonuses);
+    for (auto part : before_eras) component(part);
     if (records.unit_stream) records.unit_stream->Read(in);
     else component(PlayerPart::units);
     ReadEras(in, player);
-    for (auto part : after_eras) {
-        if ((part == PlayerPart::excluded_component && version < 5) ||
-            (part == PlayerPart::improvements && version < 14) ||
-            (part == PlayerPart::governors && version < 15) ||
-            (part == PlayerPart::cultural_identity && version < 19) ||
-            (part == PlayerPart::heroes && version < 47)) break;
-        component(part);
-    }
+    for (auto part : after_eras) component(part);
 
     if (player.ever_alive) {
         read_array(in, units, player.encountered_units);
-        if (version >= 13) read_array(in, features, player.revealed_features);
-        if (version >= 20) read_array(in, continents, player.found_continents);
-        for (auto part : participant_parts) {
-            if (part == PlayerPart::influence_map && version < 10) {
-                component(PlayerPart::update_influence_map);
-                continue;
-            }
-            if (part == PlayerPart::governors_ai && version < 16) continue;
-            component(part);
-            if (part == PlayerPart::planning && version < 18) {
-                component(PlayerPart::legacy_flavors);
-                if (version == 1) component(PlayerPart::initialize_city_manager);
-            }
+        read_array(in, features, player.revealed_features);
+        read_array(in, continents, player.found_continents);
+        for (auto part : participant_parts) component(part);
+        const auto count = read<Id>(in);
+        if (count < 0) throw std::invalid_argument("negative agenda count");
+        player.agendas.resize(count, -1);
+        for (Id i = 0; i < count; ++i) {
+            const auto key = read<Hash>(in);
+            if (key == none) continue;
+            player.agendas[i] = index_of(agendas, key);
+            if (initialize_agenda) initialize_agenda(player, player.agendas[i]);
         }
-        if (version >= 9) {
-            const auto count = read<Id>(in);
-            if (count < 0) throw std::invalid_argument("negative agenda count");
-            player.agendas.resize(count, -1);
-            for (Id i = 0; i < count; ++i) {
-                const auto key = read<Hash>(in);
-                if (key == none) continue;
-                player.agendas[i] = index_of(agendas, key);
-                if (initialize_agenda) initialize_agenda(player, player.agendas[i]);
-            }
-        }
-        ReadVisibility(in, player.agenda_visibility, version, 22, player.agenda_visibility);
-        ReadPromotionClasses(in, player.foreign_continent_units, version, 40, player.foreign_continent_units);
-        ReadNavalDistricts(in, player.naval_districts, version, 40, player.naval_districts);
-        if (version >= 11) read_types(in, improvements, player.allowed_improvements);
+        read_ints(in, player.agenda_visibility);
+        read_types(in, promotion_classes, player.foreign_continent_units);
+        read_types(in, districts.rows, player.naval_districts);
+        read_types(in, improvements, player.allowed_improvements);
         player.allowed_projects.assign(projects.rows.size(), 0);
-        ReadProjects(in, player.allowed_projects, version, 37, player.allowed_projects);
-        player.chop_behaviors.clear();
-        ReadChops(in, player.chop_behaviors, version, 41, player.chop_behaviors);
-        player.additional_pillage.clear();
-        ReadPillages(in, player.additional_pillage, version, 42, player.additional_pillage);
+        read_array(in, projects.rows, player.allowed_projects);
+        read_vector(in, player.chop_behaviors, [&](std::istream& input) {
+            Player::Chop entry;
+            ReadChop(input, entry);
+            return entry;
+        });
+        read_vector(in, player.additional_pillage, [&](std::istream& input) {
+            Player::Pillage entry;
+            ReadPillage(input, entry);
+            return entry;
+        });
         player.co2_reductions.fill(0);
-        Values reductions(player.co2_reductions.size());
-        ReadIntegers(in, reductions, version, 43, reductions);
-        if (reductions.size() != player.co2_reductions.size())
+        if (read<Hash>(in) != player.co2_reductions.size())
             throw std::invalid_argument("unexpected player emissions vector size");
-        std::ranges::copy(reductions, player.co2_reductions.begin());
+        for (auto& entry : player.co2_reductions) Read(in, entry);
     }
 
     component(PlayerPart::properties);
     player.hut_replacements.assign(improvements.size(), -1);
-    ReadReplacements(in, player.hut_replacements, version, 46, player.hut_replacements);
-    if (version < 46) {
-        Values old;
-        read_types(in, improvements, old);
-        for (auto type : old) {
-            if (type < 0) throw std::invalid_argument("unknown legacy village replacement");
-            player.hut_replacements.at(type) = index_of(improvements, MakeHash("IMPROVEMENT_GOODY_HUT"));
-        }
+    const auto count = read<Hash>(in);
+    for (Hash i = 0; i < count; ++i) {
+        const auto key = index_of(improvements, read<Hash>(in));
+        const auto value = index_of(improvements, read<Hash>(in));
+        if (key >= 0) player.hut_replacements[key] = value;
     }
-    if (version >= 23) read_types(in, random_events, player.avoided_events);
-    ReadIntegers(in, player.terrain_work_impassable, version, 29, player.terrain_work_impassable);
-    ReadIntegers(in, player.random_event_no_unit_damage, version, 38, player.random_event_no_unit_damage);
-    ReadIntegers(in, player.opposing_damage, version, 38, player.opposing_damage);
+    read_types(in, random_events, player.avoided_events);
+    read_ints(in, player.terrain_work_impassable);
+    read_ints(in, player.random_event_no_unit_damage);
+    read_ints(in, player.opposing_damage);
     player.InitializeListeners(player.game->effects);
     return in;
 }

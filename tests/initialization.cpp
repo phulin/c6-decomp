@@ -1,9 +1,5 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
-#include "c6/starting_grants.hpp"
-#include "c6/player_spy_stream.hpp"
-#include "c6/elimination.hpp"
-#include "c6/unit_commands.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/player_events.hpp"
 #include "c6/player_stream.hpp"
@@ -18,7 +14,6 @@
 
 #include <algorithm>
 #include <iostream>
-#include <fstream>
 #include <limits>
 #include <stdexcept>
 #include <sstream>
@@ -1379,270 +1374,6 @@ void test_player_fields() {
     }
 }
 
-void test_versioned_components() {
-    Player p, other;
-    constexpr Hash keys[]{0x81828384};
-    player_effects::Bonuses target{p}, fallback{other};
-    fallback.Reset(keys);
-    fallback.flat.front().amount = -12;
-    target.great_person_favor = 25;
-    target.archive_id = 41;
-    expect(&PlayerStream::AssignBonuses(target, fallback) == &target &&
-           target.flat.at(0).amount == -12 && &target.player == &p &&
-           target.great_person_favor == 25 && target.archive_id == 41, "only flat bonuses copied");
-    std::stringstream wire;
-    PlayerStream::WriteBonuses(wire, target);
-    fallback.flat.front().amount = 18;
-    PlayerStream::ReadVersionedBonuses(wire, target, 2, 3, fallback);
-    expect(wire.tellg() == 0 && target.flat[0].amount == 18, "old bonus assignment");
-    PlayerStream::ReadVersionedBonuses(wire, target, 3, 3, fallback);
-    expect(target.flat[0].amount == -12 && target.great_person_favor == 25, "bonus payload at v3");
-    unit_commands::Manager manager;
-    unit_commands::Codec commands{manager, {}};
-    unit_operations::Definitions definitions{{{0x12345678}}};
-    PlayerEspionage a{2}, b{3};
-    elimination::Captivity ca, cb;
-    PlayerSpyStream spies{a, ca, commands, definitions}, defaults{b, cb, commands, definitions};
-    a.capacity = 4;
-    b.capacity = 7;
-    spies.WriteEspionage(wire);
-    wire.put('!');
-    const auto position = wire.tellg();
-    PlayerStream::ReadVersionedEspionage(wire, spies, 5, 6, defaults);
-    expect(a.capacity == 7 && a.owner == 2 && wire.tellg() == position, "old espionage assignment");
-    PlayerStream::ReadVersionedEspionage(wire, spies, 6, 6, defaults);
-    expect(a.capacity == 4 && wire.get() == '!', "espionage payload at v6");
-    for (bool spy : {false, true}) {
-        std::istringstream empty;
-        bool rejected = false;
-        try {
-            if (spy) PlayerStream::ReadVersionedEspionage(empty, spies, 6, 6, defaults);
-            else PlayerStream::ReadVersionedBonuses(empty, target, 3, 3, fallback);
-        } catch (const std::runtime_error&) { rejected = true; }
-        expect(rejected, "missing versioned component");
-    }
-}
-
-void test_versioned_vectors() {
-    Fixture f;
-    constexpr Hash rows[]{0x22334455, 0x11223344};
-    PlayerStream codec{f.config, {rows}, {rows}};
-    codec.features = codec.improvements = codec.promotion_classes = rows;
-    auto vectors = [&](auto read, Id since, Ids wire, Ids expected) {
-        Ids values{0, 0}, fallback{11, 12};
-        std::stringstream bytes;
-        for (auto value : wire) message_stream::Write(bytes, value);
-        bytes.put('!');
-        read(bytes, values, since - 1, since, fallback);
-        expect(bytes.tellg() == 0 && values == fallback, "versioned vector fallback does not read");
-        read(bytes, values, since, since, fallback);
-        expect(values == expected && bytes.get() == '!', "versioned vector lower bound");
-        std::istringstream truncated(bytes.str().substr(0, bytes.str().size() - 2));
-        bool rejected = false;
-        try { read(truncated, values, since, since, fallback); }
-        catch (const std::runtime_error&) { rejected = true; }
-        expect(rejected, "short versioned vector");
-    };
-    vectors(PlayerStream::ReadVisibility, 22, {2, 11, -5}, {11, -5});
-    vectors(PlayerStream::ReadIntegers, 29, {2, 9, -11}, {9, -11});
-    vectors([&](auto&&... args) { codec.ReadPromotionClasses(args...); }, 40, {1, rows[1]}, {1});
-    vectors([&](auto&&... args) { codec.ReadNavalDistricts(args...); }, 40, {1, rows[0]}, {0});
-    vectors([&](auto&&... args) { codec.ReadProjects(args...); }, 37, {1, rows[1], -8}, {11, -8});
-    vectors([&](auto&&... args) { codec.ReadReplacements(args...); }, 46, {1, rows[0], rows[1]}, {1, 12});
-
-    std::stringstream in;
-    message_stream::Write(in, Id{1});
-    codec.WriteChop(in, {1, true, 3, 4});
-    message_stream::Write(in, Id{1});
-    codec.WritePillage(in, {4, 1, 0, -20});
-    in.put('!');
-    std::vector<Player::Chop> chops;
-    std::vector<Player::Pillage> pillages;
-    codec.ReadChops(in, chops, 40, 41, {{0, false, 1, 77}});
-    codec.ReadPillages(in, pillages, 41, 42, {{1, 0, 0, 88}});
-    expect(chops.at(0).amount == 77 && pillages.at(0).amount == 88 && in.tellg() == 0,
-           "old chop and pillage fallbacks");
-    codec.ReadChops(in, chops, 41, 41, {});
-    codec.ReadPillages(in, pillages, 42, 42, {});
-    expect(chops.at(0).amount == 4 && chops[0].ban && pillages.at(0).amount == -20 &&
-           pillages[0].improvement == 1 && in.get() == '!', "read chop and pillage vectors");
-    for (bool chop : {false, true}) {
-        std::istringstream short_row(std::string("\1\0\0\0", 4));
-        bool rejected = false;
-        try {
-            if (chop) codec.ReadChops(short_row, chops, 41, 41, {});
-            else codec.ReadPillages(short_row, pillages, 42, 42, {});
-        } catch (const std::runtime_error&) { rejected = true; }
-        expect(rejected, "short versioned row");
-    }
-    expect(!f.gameplay.calls && !f.map_random.calls, "no versioned vector RNG");
-}
-
-void test_historical_player_body() {
-    using enum PlayerPart;
-    const Hash rows[]{0x22334455, MakeHash("IMPROVEMENT_GOODY_HUT")};
-    for (Id v = 1; v <= 47; ++v) {
-        Fixture f;
-        f.slot(2);
-        f.game.InitializePlayerManager();
-        auto& p = *f.game.ManagerInitializePlayer(2, -1);
-        PlayerStream codec{f.config, {rows}, {rows}};
-        codec.improvements = codec.agendas = codec.promotion_classes = codec.random_events = rows;
-        Player::Formations groups(2);
-        Ids goodies;
-        player_effects::Bonuses bonuses{p};
-        PlayerRecords records{groups, goodies, bonuses};
-        std::stringstream in;
-        unit_commands::Manager manager;
-        unit_commands::Codec commands{manager, {}};
-        unit_operations::Definitions operations{{{0x12345678}}};
-        PlayerEspionage state{2};
-        state.capacity = 4;
-        elimination::Captivity captivity;
-        PlayerSpyStream spies{state, captivity, commands, operations};
-        if (v == 5) records.spy_stream = &spies;
-        auto put = [&](auto value) { message_stream::Write(in, value); };
-        auto ints = [&](std::initializer_list<Id> values) { for (Id value : values) put(value); };
-        ints({v, 2, 0, 0, 12});
-        if (v >= 7) ints({1, 1});
-        if (v >= 8) ints({2, 3});
-        if (v >= 17) put(4);
-        if (v >= 12) ints({5, 6, 7});
-        if (v >= 25) put(8);
-        if (v >= 26 && v <= 34) put(-10);
-        if (v >= 27) put(10);
-        if (v >= 39) put(11);
-        if (v == 34) put(-12);
-        if (v >= 28 && v <= 34) put(-13);
-        if (v >= 30) put(14);
-        if (v >= 45) put(15);
-        if (v >= 32 && v <= 34) ints({-16, -17});
-        if (v >= 33 && v <= 34) put(-18);
-        put(-1);
-        in.write("\0\1\0\1", 4);
-        if (v != 20) put(false);
-        put(false);
-        if (v >= 4) put(-1);
-        if (v >= 24) put(-1);
-        if (v >= 31) put(-1);
-        put(51);
-        codec.WriteFormations(in, groups);
-        codec.WriteGoodies(in, goodies);
-        if (v >= 3) codec.WriteBonuses(in, bonuses);
-        std::vector<PlayerPart> calls;
-        auto marker = [&](PlayerPart part) { calls.push_back(part); put(part); };
-        if (v >= 36) marker(congress);
-        for (auto part : {cities, diplomacy, districts, names, culture}) marker(part);
-        if (v >= 6) marker(espionage);
-        else if (!records.spy_stream) calls.push_back(reset_espionage);
-        for (auto part : {religion, resources, stats, techs, treasury, units}) marker(part);
-        codec.WriteEras(in, p);
-        for (auto part : {trade, great_people_points, influence, quests}) marker(part);
-        if (v >= 5) marker(excluded_component);
-        if (v >= 14) marker(improvements);
-        if (v >= 15) marker(governors);
-        if (v >= 19) marker(cultural_identity);
-        if (v >= 47) marker(heroes);
-        put(0);
-        if (v >= 13) put(0);
-        if (v >= 20) put(0);
-        marker(control);
-        if (v >= 10) marker(influence_map);
-        else calls.push_back(update_influence_map);
-        marker(planning);
-        if (v <= 17) marker(legacy_flavors);
-        if (v == 1) calls.push_back(initialize_city_manager);
-        for (auto part : {city_manager, culture_ai, diplomatic, economic}) marker(part);
-        if (v >= 16) marker(governors_ai);
-        for (auto part : {grand_strategic, homeland, military, research, tactical, targets, behavior_trees})
-            marker(part);
-        if (v >= 9) ints({1, Id(rows[0])});
-        if (v >= 22) ints({1, 6});
-        if (v >= 40) ints({1, Id(rows[0]), 1, Id(rows[0])});
-        if (v >= 11) ints({1, Id(rows[0])});
-        if (v >= 37) ints({1, Id(rows[0]), 7});
-        if (v >= 41) put(0);
-        if (v >= 42) put(0);
-        if (v >= 43) ints({4, -2, 3, 4, 5});
-        marker(properties);
-        ints({1, Id(rows[0])});
-        if (v >= 46) put(Id(rows[0]));
-        if (v >= 23) ints({1, Id(rows[0])});
-        if (v >= 29) ints({1, 44});
-        if (v >= 38) ints({1, 55, 1, 66});
-        in.put('!');
-        p.agendas = p.agenda_visibility = p.foreign_continent_units = p.naval_districts =
-            p.allowed_improvements = p.allowed_projects = p.avoided_events = p.terrain_work_impassable =
-            p.random_event_no_unit_damage = p.opposing_damage = {99};
-        p.chop_behaviors.resize(1);
-        p.additional_pillage.resize(1);
-        p.co2_reductions.fill(99);
-        std::size_t next = 0;
-        f.calls.clear();
-        codec.ReadPlayer(in, p, records, [&](PlayerPart part, std::istream& input, Player&) {
-            expect(calls.at(next++) == part, "historical player call order");
-            if (part == reset_espionage || part == update_influence_map || part == initialize_city_manager)
-                return true;
-            PlayerPart actual{};
-            message_stream::Read(input, actual);
-            return actual == part;
-        });
-        expect(state.capacity == (v == 5 ? 0 : 4), "pre-v6 default espionage assignment");
-        expect(next == calls.size() && in.get() == '!' && p.modifiers.tiles == 51 && f.saw(listeners),
-               "historical player alignment and listener initialization");
-        expect(p.agendas == Ids{v >= 9 ? 0 : 99} && p.agenda_visibility == Ids{v >= 22 ? 6 : 99} &&
-               p.foreign_continent_units == Ids{v >= 40 ? 0 : 99} && p.naval_districts == p.foreign_continent_units &&
-               p.allowed_improvements == Ids{v >= 11 ? 0 : 99} && p.allowed_projects == Ids{v >= 37 ? 7 : 0, 0} &&
-               p.chop_behaviors.empty() && p.additional_pillage.empty() && p.co2_reductions[0] == (v >= 43 ? -2 : 0),
-               "historical participant retention and reset");
-        expect(p.hut_replacements == Ids{v >= 46 ? 0 : 1, -1} && p.avoided_events == Ids{v >= 23 ? 0 : 99} &&
-               p.terrain_work_impassable == Ids{v >= 29 ? 44 : 99} &&
-               p.random_event_no_unit_damage == Ids{v >= 38 ? 55 : 99} &&
-               p.opposing_damage == Ids{v >= 38 ? 66 : 99} && !f.gameplay.calls && !f.map_random.calls,
-               "historical village migration and retained tail fields without RNG");
-    }
-}
-
-// Optional offline check against the a66736f0 archive. Host-owned ranges
-// use independently recorded offsets from linux-player38-post-stats.
-void test_archived_player38(const char* path) {
-    using Part = PlayerPart;
-    std::ifstream in(path, std::ios::binary);
-    in.seekg(4668046);
-    Fixture f;
-    f.slot(0);
-    f.game.InitializePlayerManager();
-    auto& p = *f.game.ManagerInitializePlayer(0, -1);
-    PlayerStream codec{f.config};
-    constexpr Hash agendas[]{398294807, 1240903757, 1899733001};
-    codec.agendas = agendas;
-    Player::Formations groups(0);
-    Ids goodies;
-    player_effects::Bonuses bonuses{p};
-    PlayerRecords records{groups, goodies, bonuses};
-    auto skip = [&](std::streamoff start, std::streamoff end) {
-        expect(in.tellg() == start, "unexpected player 38 component boundary");
-        in.seekg(end);
-    };
-    codec.ReadPlayer(in, p, records, [&](Part part, std::istream&, Player&) {
-        if (part == Part::congress) skip(4670580, 5109148);
-        if (part == Part::trade) skip(5109160, 5127440);
-        if (part == Part::control) skip(5128392, 7100813);
-        if (part == Part::properties) {
-            expect(in.tellg() == 7101085, "player 38 properties boundary");
-            Hash count;
-            message_stream::Read(in, count);
-            expect(count == 0, "player 38 empty property map");
-        }
-        return part != Part::heroes;
-    });
-    expect(in.tellg() == 7101393 && groups.size() == 35 && p.modifiers.pillage_district == -100 &&
-           p.modifiers.pillage_improvement == -100 && p.agendas == Ids{0, 1, 2} &&
-           p.agenda_visibility == Ids{0, 2, 3} && p.terrain_work_impassable.size() == 17 &&
-           p.random_event_no_unit_damage.size() == 27 && p.opposing_damage.size() == 27 &&
-           !f.gameplay.calls && !f.map_random.calls, "player 38 historical state and next owner offset");
-}
-
 void test_player_body() {
     using Part = PlayerPart;
     const std::vector<Part> common{
@@ -1800,7 +1531,7 @@ void test_player_body() {
         } catch (const std::logic_error&) { rejected = true; }
         expect(rejected, "unhandled writer cannot silently omit a component");
         auto unsupported = bytes;
-        unsupported[0] = 48;
+        unsupported[0] = 46;
         std::istringstream old(unsupported);
         rejected = false;
         try { codec.ReadPlayer(old, p, records, consume); }
@@ -2709,12 +2440,8 @@ void test_new_game() {
 
 } // namespace
 
-int main(int argc, char** argv) {
+int main() {
     try {
-        if (argc == 3 && std::string_view(argv[1]) == "--player38") {
-            test_archived_player38(argv[2]);
-            return 0;
-        }
         test_calendar();
         test_calendar_initialization();
         test_post_initialize();
@@ -2742,9 +2469,6 @@ int main(int argc, char** argv) {
         test_formation_stream();
         test_formation_reload();
         test_player_fields();
-        test_versioned_components();
-        test_versioned_vectors();
-        test_historical_player_body();
         test_player_body();
         test_player_stream();
         test_player_stream_boundaries();

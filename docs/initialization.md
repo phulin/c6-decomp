@@ -43,25 +43,14 @@ ordinary player count and walks that many allocation slots from the front.
 A scratch slot inside that prefix is visited. The simulator throws if a
 hole occurs there. The native writer assumes a populated prefix.
 
-`PlayerStream::WritePlayer` emits version 47. `ReadPlayer` accepts versions 1 through 47. Bind
+Use `PlayerStream::WritePlayer` and `ReadPlayer` for version 47. Bind
 `PlayerRecords` to the player's formations, `GoodyHut::player_goodies` and
 government bonuses. Supply the definition hashes in collection order.
 `WritePrefix` and `ReadPrefix` remain available for the initial fields alone.
 The current prefix occupies 98 bytes. The owner ID must match the manager
 entry. The reader restores player and processor flags, then rebuilds the
-alive, historical and team lists at `0x2b4f9ca`. It checks the version after
-this rebuild. Historical records omit Congress before version 36 and Heroes
-before 47. Earlier versions retain missing visibility, promotion class,
-naval district, terrain and event vectors. Project counts, chops, pillaging
-and emissions are cleared before their version checks. Through version 45
-each saved village replacement key maps to `IMPROVEMENT_GOODY_HUT`. Version
-46 introduces explicit key and value hashes.
-
-For old saves the host handles `legacy_flavors` after planning through
-version 17. Three calls require no input bytes. `initialize_city_manager`
-runs for version 1, `update_influence_map` replaces the map record before
-version 10, and `reset_espionage` supplies the default before version 6
-when no espionage binding is present. These hooks leave AI decisions external.
+alive, historical and team lists at `0x2b4f9ca`. It rejects older body
+versions here, after applying the historical prefix conversions.
 
 The formation reader restores slot order, generation counter, free list,
 cached path and archive identity. Bind movement services to the restored
@@ -108,7 +97,7 @@ Optional `PlayerRecords` bindings restore [cities](player_cities_stream.md),
 [religion and Great Person points](player_faith_stream.md), [units](unit_stream.md),
 [statistics](stats.md), [Congress and influence](player_council_stream.md),
 [governors and loyalty](player_governor_stream.md), [espionage](player_spy_stream.md),
-Heroes, diplomacy and trade in native order.
+[quests and improvements](player_quests_stream.md), Heroes, diplomacy and trade in native order.
 For each remaining `PlayerPart`, supply a callback that handles exactly that
 substream and returns true. Missing handlers and false returns throw. The
 caller owns the component codecs, including the properties map and external
@@ -120,16 +109,6 @@ and three terrain or damage vectors follow for all players. The reader then
 initializes listeners. The tests use synthetic callbacks for these boundaries.
 
 ### Recorded player sections
-
-The optional `check_initialization --player38 <path>` check uses the
-`a66736f0` historical stream at `c6-re/artifacts/saves/xp2-gamecore-stream.bin`.
-It starts at byte 4,668,046, restores 35 formations and reaches owner 1
-at 7,101,393. It checks the pillage conversions, agenda references, visibility,
-terrain and event lengths, and unchanged RNG. Three spans are skipped using
-the recorded boundaries for Congress through Units, Trade through Cultural
-Identity, and the external AI records. The test checks the enclosing reader
-and does not validate the contents of these spans. Synthetic tests cover
-all 47 version tags with marker records at external component boundaries.
 
 A local comparison used 2,832 version 47 `*-player-*-0.bin` files under
 `c6-re/artifacts`. Reading and rewriting the formations, village and bonus

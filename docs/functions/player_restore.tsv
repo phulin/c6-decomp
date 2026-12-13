@@ -17,7 +17,6 @@ rva	implementation	test	status	limits
 0x2a53cb0	c6::initialization::PlayerStream::ReadPath	tests/initialization.cpp test_formation_stream	implemented	Replaces the cached path with the decoded node sequence.
 0x2a562e0	c6::initialization::PlayerStream::WriteBonuses	tests/initialization.cpp test_player_fields	implemented	Version 4. Uses the initialized government bonus order.
 0x2a56330	c6::initialization::PlayerStream::ReadBonuses	tests/initialization.cpp test_player_fields	implemented	Resets flat amounts. Includes older positional and discarded vectors.
-0x2a567a0	c6::initialization::PlayerStream::AssignBonuses	tests/initialization.cpp test_versioned_components, test_historical_player_body	implemented	Flat vector only. Associated definition hashes travel with the amounts.
 0x2a65360	c6::components::PlayerComponent::PlayerComponent	tests/game_components.cpp player_lifetime	implemented	Core initialization with C++ ownership.
 0x2a65380	c6::components::PlayerComponent::~PlayerComponent	tests/game_components.cpp player_lifetime	implemented	Non-deleting destructor.
 0x2a653a0	c6::components::CorePlayerComponent::CorePlayerComponent	tests/game_components.cpp player_lifetime	implemented	Borrowed parent and initial active flag.
@@ -41,17 +40,7 @@ rva	implementation	test	status	limits
 0x2b4ed60	c6::initialization::PlayerStream::WritePillage	tests/initialization.cpp test_player_fields	implemented	Hashed improvement and district.
 0x2b4edb0	c6::initialization::PlayerStream::ReadPillage	tests/initialization.cpp test_player_fields	implemented	Supplied improvement and district order.
 0x2b4ee00	c6::initialization::PlayerStream::WritePlayer	tests/initialization.cpp test_player_body, test_player_prefix, tests/research_stream.cpp player_body	implemented	Version 47. PlayerPart writers supply the remaining substreams in native order, including the property map.
-0x2b4f490	c6::initialization::PlayerStream::ReadPlayer	tests/initialization.cpp test_player_body, test_player_prefix, test_historical_player_prefix, test_historical_player_body, test_archived_player38, tests/research_stream.cpp player_body	partial	Versions 1 through 47. Host component readers and initialization hooks remain external. Emissions require four entries. Unknown legacy hut keys and unsupported versions throw locally.
-0x2b505f0	c6::initialization::PlayerStream::ReadVersionedBonuses	tests/initialization.cpp test_versioned_components, test_historical_player_body	implemented	Assigns fallback before version 3.
-0x2b50620	c6::initialization::PlayerStream::ReadVersionedEspionage	tests/initialization.cpp test_versioned_components, test_historical_player_body	implemented	Assigns fallback before version 6, including the captured spy list.
-0x2b507b0	c6::initialization::PlayerStream::ReadVisibility	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Signed visibility values.
-0x2b507e0	c6::initialization::PlayerStream::ReadPromotionClasses	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Supplied promotion class hashes.
-0x2b50810	c6::initialization::PlayerStream::ReadNavalDistricts	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Supplied district hashes.
-0x2b50860	c6::initialization::PlayerStream::ReadProjects	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Indexed project table prefilled by caller.
-0x2b50890	c6::initialization::PlayerStream::ReadChops	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Feature type reader accepts hashes and indices.
-0x2b508c0	c6::initialization::PlayerStream::ReadPillages	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Uses the improvement and district collections.
-0x2b508f0	c6::initialization::PlayerStream::ReadIntegers	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Shared by emissions, terrain and event vectors.
-0x2b50920	c6::initialization::PlayerStream::ReadReplacements	tests/initialization.cpp test_versioned_vectors, test_historical_player_body	implemented	Indexed improvement table prefilled by caller.
+0x2b4f490	c6::initialization::PlayerStream::ReadPlayer	tests/initialization.cpp test_player_body, test_player_prefix, test_historical_player_prefix, tests/research_stream.cpp player_body	partial	Only version 47 after the membership rebuild. PlayerPart readers, influence-map initialization and agenda callbacks are external. Mismatched IDs and unsupported body versions throw locally.
 0x2b51060	c6::initialization::Initializer::WritePlayerManager	tests/initialization.cpp test_player_stream, test_player_stream_boundaries	implemented	Supplied player writer. An empty slot in the saved allocation prefix throws locally.
 0x2b510f0	c6::initialization::Initializer::ReadPlayerManager	tests/initialization.cpp test_player_stream, test_player_stream_boundaries	implemented	Supplied player reader. Requires an initialized manager and IDs 0 through 64.
 0x2b51210	c6::components::PlayerManager::PlayerManager	tests/game_components.cpp player_lifetime	partial	Owns the component registries and count. Allocation tables, player instances, membership and properties live separately.
