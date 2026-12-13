@@ -3,8 +3,11 @@
 #include "c6/diplomacy.hpp"
 #include "c6/found_city.hpp"
 #include "c6/npc.hpp"
+#include "c6/relics.hpp"
 
 namespace c6 { struct CityCommandContext; }
+namespace c6::builder { struct World; }
+namespace c6::unit_pillage { struct World; }
 namespace c6::unit_lifetime { struct Manager; }
 namespace c6::eras { struct GameEras; }
 
@@ -29,6 +32,7 @@ struct Rules {
 struct CityRules {
     Int population_after_conquest = 0;
     const PlayerBuildingProduction* buildings = nullptr;
+    governors::Governors* governors = nullptr;
     void SetPopulationAfterConquest(Int percent);
     [[nodiscard]] Int CityPopulationAfterConquest(Int population, const Rules&) const;
 };
@@ -55,6 +59,8 @@ struct State {
     ActivationCity activation{-1, -1};
     Int martial_law_target = -1;
     Int garrison_damage = 0, outer_damage = 0;
+    bool destroying = false, transferring = false;
+    std::optional<relics::Buildings> works{}; // Local slots when no production view is bound.
 
     [[nodiscard]] Int GetMartialLawTarget() const;
     [[nodiscard]] bool IsMartialLaw() const;
@@ -85,6 +91,16 @@ struct Effects {
     std::function<Hash(const initialization::StartingUnit&, std::span<const initialization::Occupant>)>
         friendly_count{};
     std::function<void(Hash event, WorkerCityID, PlotCoord)> removed{};
+    std::function<void(NotificationTarget, PlotCoord)> displace{};
+    std::function<void(const std::string&)> release_name{};
+    std::function<void(Int player, Hash type, PlotCoord)> capital_notice{};
+    std::function<DistrictWork*(Record&, PlotCoord, Int type, bool complete, bool notify)> create_district{};
+    std::function<void(Record&, DistrictWork&)> place_district{};
+    std::function<void(Record&, Int plot)> enable_canal{};
+    std::function<void(Record&, Int plot)> destroy_district{};
+    std::function<void(Record&, Hash type, bool begin)> report_block{};
+    // Save while the source exists, apply to the new record after conquest.
+    std::function<std::function<void(Record&)>(const Record&)> save_properties{};
 };
 
 struct World {
@@ -102,6 +118,13 @@ struct World {
     std::vector<religion::CityReligion*> alive{}, ever_alive{};
     std::array<CityRules, 64> city_rules{};
     unit_lifetime::Manager* lifetime = nullptr;
+    bool world_builder = false;
+    CityEndEffects* damage = nullptr;
+    relics::Culture* culture = nullptr;
+    builder::World* improvements = nullptr;
+    unit_pillage::World* pillage = nullptr;
+    std::set<Int> capture_removes_district{};
+    std::map<Int, Int> base_district{}; // First resolved DistrictReplace row.
 
     // This object owns the borrowed views used by the bound managers. Keep
     // its address stable. Refresh after external changes to the rosters.
@@ -114,7 +137,9 @@ struct World {
     [[nodiscard]] bool IsOccupied(const Record&, bool raw) const;
     void SetOccupied(Record&, bool);
     void CheckIfOccupyingCities(Int player, Int other);
-    void FindandMovetoNewCapital(Int player);
+    relics::Buildings& GreatWorks(Record&);
+    void FindandMovetoNewCapital(Int player, std::span<const relics::GreatWorkBuilding> saved = {},
+                                std::vector<Int>* removed = nullptr);
     Hash GetPurchasedPlots(WorkerCityID, std::vector<Int>& result) const;
     void SetPurchasedPlots(WorkerCityID, std::span<const Int> plots);
     void DoCityTransferred(Record&, const std::vector<identity::Presence>& previous,
@@ -125,6 +150,8 @@ struct World {
     bool ExpelForeignUnitsFromTerritory(Int player, Int reason) const;
     bool RemovePlotYields(found_city::Plot&);
     void Clear(WorkerCityID);
+    void RemoveAllBuildings(Record&);
+    void DestroyAll(Record&);
     void Remove(Record&);
     void CheckSeaDestination(const initialization::StartingUnit&, const Map::Plot&, PlotCoord&) const;
     void Destroy(Record* city, bool transferring = true);

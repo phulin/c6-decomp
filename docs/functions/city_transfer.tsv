@@ -17,26 +17,28 @@ rva	implementation	test	status	limits
 0x281a3d0	c6::city_transfer::Diplomacy::ChangeNumCitiesRazed	tests/city_transfer.cpp captured_rules	implemented	Signed count with wrapping addition
 0x281a570	c6::city_transfer::Destroy::UpdatesEndTurnBlockingState	tests/city_transfer.cpp commands	implemented	Always true
 0x281ffc0	c6::city_transfer::Destroy::CanStart	tests/city_transfer.cpp commands, keep_branches	implemented	Only numeric Reject requires a pending rebellion and a valid first Free Cities ID
-0x2820030	c6::city_transfer::Destroy::Start	tests/city_transfer.cpp commands, keep_branches, liberation_commands, naval_displacement, archived_dispositions, tests/elimination.cpp test_liberation_command	implemented	Both encodings of all directives, bound signals and expulsion, partial transfer and destruction callees
+0x2820030	c6::city_transfer::Destroy::Start	tests/city_transfer.cpp commands, keep_branches, liberation_commands, naval_displacement, archived_dispositions, tests/elimination.cpp test_liberation_command	implemented	Both encodings of all directives, bound signals, expulsion, transfer and destruction
 0x28205f0	c6::city_transfer::World::GetAliveFreeCityIDs	tests/city_transfer.cpp keep_branches	implemented	Borrowed initialization roster
 0x2820620	c6::city_transfer::SetLiberator	tests/city_transfer.cpp captured_rules	implemented	Live identity field
+0x2863880	c6::city_transfer::World::RemoveAllBuildings	tests/city_transfer.cpp building_and_district_cleanup	implemented	Calls RemoveBuilding in definition order with the live production queue
 0x28730f0	c6::city_transfer::World::DoCityTransferred	tests/city_transfer.cpp loyalty	implemented	Placement and tile expulsion callbacks, logging omitted
 0x28734e0	c6::city_transfer::State::BeginMartialLaw	tests/city_transfer.cpp loyalty	implemented	Uses processor major flag
 0x2873540	c6::city_transfer::State::EndMartialLaw	tests/city_transfer.cpp loyalty	implemented	Clears target
 0x2878da0	c6::city_transfer::State::IsMartialLaw	tests/city_transfer.cpp loyalty	implemented	Tests non-sentinel target
+0x2884cf0	c6::city_transfer::World::DestroyAll	tests/city_transfer.cpp building_and_district_cleanup, captured_districts	implemented	Bound placement or external district stores, pops unresolved IDs
 0x2894a10	c6::city_transfer::World::IsOccupied	tests/city_transfer.cpp occupation	implemented	Raw and penalty-aware paths
 0x2894a50	c6::city_transfer::World::SetOccupied	tests/city_transfer.cpp occupation	implemented	Report callback for state changes
 0x289bd60	c6::city_transfer::SetLastTransferType	tests/city_transfer.cpp occupation	implemented	Founding record
 0x289be70	c6::city_transfer::Diplomacy::IsNoOccupationPenalties	tests/city_transfer.cpp occupation	implemented	Supplied player flag
-0x28ba390	c6::city_transfer::World::Transfer	tests/city_transfer.cpp transfer, captured_rules, liberation_commands, tests/elimination.cpp test_liberation_command	partial	Combat, liberation, cultural and rejection transfers for ordinary cities, incomplete district and building reconstruction
-0x28bbdf0	c6::city_transfer::World::FindandMovetoNewCapital	tests/city_transfer.cpp occupation	partial	Capital and palace selection without Great Work relocation
+0x28ba390	c6::city_transfer::World::Transfer	tests/city_transfer.cpp transfer, captured_rules, captured_buildings, captured_districts, liberation_commands, tests/elimination.cpp test_liberation_command	implemented	Four supported transfer types, bound production, placement, works, pillage and property subscribers
+0x28bbdf0	c6::city_transfer::World::FindandMovetoNewCapital	tests/city_transfer.cpp occupation, palace_works, captured_buildings	implemented	Capital and palace selection with ordered relocation, including unplaced work IDs
 0x28bc380	c6::city_transfer::World::DestroyCity	tests/city_transfer.cpp removal	implemented	Owner store in transfer world
-0x28bd810	c6::city_transfer::World::Remove	tests/city_transfer.cpp removal	partial	Building, district, improvement subscribers and coastal domain checks incomplete
+0x28bd810	c6::city_transfer::World::Remove	tests/city_transfer.cpp removal, coastal_cleanup, captured_districts	implemented	Bound queue, districts, builder, reports and post-clear city attribute check
 0x2a42110	c6::city_transfer::World::GetPurchasedPlots	tests/city_transfer.cpp transfer	implemented	Descending plot index, appends to existing output
 0x2a421b0	c6::city_transfer::World::SetPurchasedPlots	tests/city_transfer.cpp transfer	implemented	Live founding owner, working city, yield replacement and valid domains
 0x2a42400	c6::city_transfer::World::Clear	tests/city_transfer.cpp removal	implemented	Descending purchased plots, uses founding owner and visibility callbacks
 0x2a424a0	c6::city_transfer::World::RemovePlotYields	tests/city_transfer.cpp removal	implemented	Uses the bound founding yield effect store
-0x2a591e0	c6::city_transfer::World::Destroy	tests/city_transfer.cpp transfer, naval_displacement, archived_dispositions	partial	Transfer and razing paths, supplied spy and park effects, incomplete district and improvement cleanup
+0x2a591e0	c6::city_transfer::World::Destroy	tests/city_transfer.cpp transfer, coastal_cleanup, captured_districts, naval_displacement, archived_dispositions	implemented	Both destruction modes, live governor cleanup, supplied spy, park, name and displacement subscribers
 0x2a5a120	c6::city_transfer::CityRules::CityPopulationAfterConquest	tests/city_transfer.cpp captured_rules	implemented	Positive population and finite rule inputs
 0x2a5a200	c6::city_transfer::CityRules::SetPopulationAfterConquest	tests/city_transfer.cpp captured_rules	implemented	Zero ignored
 0x2a5b750	c6::city_transfer::World::CheckSeaDestination	tests/city_transfer.cpp naval_displacement	implemented	Friendly count supplied on occupied water
@@ -45,5 +47,5 @@ rva	implementation	test	status	limits
 0x2aac210	c6::city_transfer::Diplomacy::SetOccupyingOriginalCity	tests/city_transfer.cpp captured_rules	implemented	Bounds checked cache
 0x2aac240	c6::city_transfer::World::CheckIfOccupyingCities	tests/city_transfer.cpp occupation	implemented	Raw occupation, excludes Barbarian and Free Cities targets
 0x2aac450	c6::city_transfer::World::CanLiberateCityTo	tests/city_transfer.cpp captured_rules	implemented	Supplied play by cloud configuration and war flags
-0x2ba10b0	c6::city_transfer::Player::TransferCityByCulturalIdentity	tests/city_transfer.cpp rebellion	implemented	Uses partial transfer and command callees, notification and visibility callbacks
+0x2ba10b0	c6::city_transfer::Player::TransferCityByCulturalIdentity	tests/city_transfer.cpp rebellion	implemented	Uses transfer and command managers, notification and visibility callbacks
 0x2bf1820	c6::city_transfer::World::CanRaze	tests/city_transfer.cpp captured_rules	implemented	Bound alliance data, separate from command admission

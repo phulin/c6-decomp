@@ -9,8 +9,8 @@ same function. The native addresses and direct tests are listed in
 
 The source manager reads the current owner, raw occupation and previous
 occupant before signaling the loss and notifying the owner. The transfer
-signal reaches [Free Cities](npc.md) while the source still exists. In the
-ordinary land-city path, the manager saves the old name, foundation turn,
+signal reaches [Free Cities](npc.md) while the source still exists. The
+manager saves the old name, foundation turn,
 original ownership, capital history, population, center damage, buildings,
 religion, accumulated identity and purchased plots. Adjacent dominant units
 can add twice the required religious pressure to the saved copy.
@@ -38,6 +38,44 @@ again to the first living Free Cities player, preserving the rows and marking
 the rejecting player ineligible. The caller then looks up the city by plot.
 Third-party notifications use the original pair of players to decide whether
 Free Cities were involved and the final city to identify the location and ID.
+
+## Transferring city contents
+
+The XP2 transfer at `0x28ba390` takes two building snapshots. It first saves
+Great Work slots for relocation. After it removes owned improvements it
+copies the current buildings, slots and extra slot counts. Supply
+`world.culture` and use `world.GreatWorks(city)` to access either the
+[production](production.md) binding's slots or the city's local store.
+Use matching capital flags in the founding and building definitions.
+
+A lost original capital triggers two notifications when its owner was the
+founder. After selecting the replacement capital, `0x28bbdf0` tries each
+occupied palace slot in order against the replacement city's available
+slots. The native append at `0x28bbfa4` also executes with no successor or
+with no compatible slot. All these work IDs leave the recipient's copy.
+Works in a replaced building take a different path. XP2 removes each
+work and offers it to the recipient's cities in roster order.
+
+Only completed non-center districts enter the transfer list. A wonder
+district needs a completed wonder at its plot. Destruction invokes the
+placement subscriber on the original districts and on owned improvements
+still present. Transfer then invokes it again after deletion, first for
+saved improvements, then for saved districts. Both calls use the old
+component IDs and coordinates. Bind district combat records to supply
+those IDs and defense values. Unbound districts carry the invalid ID.
+
+Bind the recipient's production, [district placement](district_placement.md)
+and [wonder](wonders.md) managers during `found_city::Step::initialized`.
+Supply the district capture-removal set and first resolved base district
+for each replacement. District reconstruction checks duplicate restrictions,
+recipient replacements, base fallback, eligibility and creation success.
+The new district receives the old cost and pillage state before placement
+and damage. Intact canals also enable sea passage on adjacent city tiles.
+The building pass filters capital and lost prerequisite buildings, transfers
+locations and eras to replacements, signals construction with the transfer
+flag, publishes plot reports, restores pillage progress and sets wonders.
+Bind the live improvement builder for eligibility, owner-list and visibility
+updates and the pillage manager for repair, resource and appeal subscribers.
 
 ## Captured-city decisions
 
@@ -91,9 +129,12 @@ these actions remain separate.
 
 Raze increments a counter for the owner before occupation and signals
 CityRazed while the record is live. Non-transfer destruction signals spy
-displacement and park removal. Placement teardown clears the queue and
-improvements, then clears yield effects and owners in descending plot
-order. After removal, layer-zero sea units try the first water tile in
+displacement and park removal. Placement teardown invalidates the city location, clears the queue,
+removes buildings in definition order, destroys districts from the back
+of the roster and clears remaining improvements. After both removal
+reports it releases plot effects and owners in descending plot order.
+At `0x28bd9d6` the coastal center needs surviving city attributes before
+domain recalculation. Ordinary ownership release frees the attributes. After removal, layer-zero sea units try the first water tile in
 ring order below the friendly stacking limit. Supply `effects.friendly_count`
 for occupied water and starting-grant placement queries for a move.
 An unsuccessful search requests delayed death through the bound lifetime
@@ -161,14 +202,18 @@ city. Both `before-random.bin` and `after-random.bin` have seed 3853515706,
 The Consider Raze to Research transition uses synthetic notification
 priorities and research inputs. No complete save or draw trace was compared.
 
-The city store inherits the founding model's fresh allocation
-limit. Recycled slot order, non-center district reconstruction, civilization
-replacements, wonders, Great Works, detailed improvement and pillage state,
-park cleanup, coastal domain checks and unit displacement are incomplete.
-Governor removal, spies, resource monopolies, property copying, AI,
-diplomatic grievances, requirement updates and expulsion effects require
-subscribers.
-The manager assumes normal successful placement. If recreation fails, it
-leaves the source removed and stops safely. XP2's caller assumes success.
-The blocker callback uses the command recipient saved before a rejection
+The city store uses the founding manager's recycled slots. The additional
+tests use synthetic definitions and verify relocation without a successor,
+building replacement, district and wonder reconstruction, governor release,
+coastal domains and improvement ownership. They supply external choices
+and check selected subscribers. No native transfer trace was available.
+Supply the live governor managers or removal subscriber, park and spy
+effects, unit displacement, dynamic property storage, resource monopoly
+updates, diplomatic grievances and requirement subscribers. Rebind borrowed
+city views after removal. The city build AI step only dispatches a signal.
+The building store models location, era, pillage, supported units and
+Great Work slots. Building names and external yield modifier stores need
+host bindings. Only the four supported transfer hashes are accepted.
+If recreation fails, transfer leaves the source removed and returns null.
+The blocker callback uses the command recipient saved before rejection
 destroys the intermediate city. Localized text and presentation are omitted.

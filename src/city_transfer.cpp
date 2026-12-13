@@ -1,7 +1,13 @@
 #include "c6/city_transfer.hpp"
 #include "c6/city_commands.hpp"
+#include "c6/deal_terms.hpp"
+#include "c6/district_placement.hpp"
 #include "c6/eras.hpp"
+#include "c6/governors.hpp"
+#include "c6/improvement_capture.hpp"
 #include "c6/improvement_entry.hpp"
+#include "c6/spy_operations.hpp"
+#include "c6/unit_pillage.hpp"
 #include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
@@ -249,9 +255,17 @@ void World::CheckIfOccupyingCities(Int player, Int other) {
         }));
 }
 
-// Partial. Transfers the palace. Great Work slots are outside CityBuildings.
+relics::Buildings& World::GreatWorks(Record& city) {
+    const auto* production = city.queue.effects.buildings;
+    if (production && production->great_works) return *production->great_works;
+    auto& local = state(city).works;
+    if (!local) local.emplace(relics::Buildings{city.identity, city.buildings});
+    return *local;
+}
+
 // Linux XP2 RVA 0x28bbdf0
-void World::FindandMovetoNewCapital(Int player) {
+void World::FindandMovetoNewCapital(Int player, std::span<const relics::GreatWorkBuilding> saved,
+                                     std::vector<Int>* removed) {
     Record* best = nullptr;
     Int population = 0;
     for (Int id : cities.grants.game.players.at(player).city_order) {
@@ -263,7 +277,28 @@ void World::FindandMovetoNewCapital(Int player) {
     }
     if (best) {
         cities.SetAsCapital(*best, true);
-        if (best->identity.capital) cities.AddPalace(*best);
+        if (best->identity.capital) {
+            cities.AddPalace(*best);
+            const auto* production = best->queue.effects.buildings;
+            if (culture && (!production || !production->great_works)) {
+                for (Int i = 0; i < std::ssize(cities.capital_buildings); ++i)
+                    if (cities.capital_buildings[i] && best->buildings.HasBuilding(i))
+                        GreatWorks(*best).AddGreatWorkSlots(i, culture->rules);
+            }
+        }
+    }
+    for (const auto& row : saved) {
+        if (Hash(row.building) >= cities.capital_buildings.size() || !cities.capital_buildings[row.building])
+            continue;
+        for (const auto& slot : row.slots) {
+            if (slot.work == -1) continue;
+            if (best) {
+                if (!culture) throw std::logic_error("missing Great Work definitions for palace relocation");
+                GreatWorks(*best).AddGreatWork(slot.work, *culture);
+            }
+            // This list includes unplaced works, even if there was no eligible city.
+            if (removed) removed->push_back(slot.work);
+        }
     }
 }
 
@@ -369,32 +404,106 @@ void World::Clear(WorkerCityID key) {
     }
 }
 
-// Partial. Building and district removal subscribers remain external.
+// Linux XP2 RVA 0x2863880
+void World::RemoveAllBuildings(Record& city) {
+    const auto count = std::ssize(city.buildings.entries);
+    const auto* production = city.queue.effects.buildings;
+    for (Int i = 0; i < count; ++i) {
+        city.buildings.RemoveBuilding(i, [&](Int index) {
+            if (!production || !production->great_works)
+                GreatWorks(city).RemoveGreatWorkSlots(index);
+        }, &city.queue);
+    }
+}
+
+// Linux XP2 RVA 0x2884cf0
+void World::DestroyAll(Record& city) {
+    city.center_complete = false;
+    auto* work = city.queue.effects.districts;
+    if (!work) return;
+    const auto* production = city.queue.effects.buildings;
+    auto* terrain = work->sites ? &work->sites->world.terrain :
+        production && production->wonders ? &production->wonders->world : nullptr;
+    while (!work->districts.empty()) {
+        auto* district = work->districts.back();
+        if (district && terrain) {
+            terrain->DestroyDistrict(city, district);
+            continue;
+        }
+        work->districts.pop_back();
+        if (!district) continue;
+        // External allocation without a placement manager.
+        district->MarkForDelete();
+        auto& tile = cities.plots.at(district->plot);
+        tile.district = -1;
+        if (Hash(district->GetType()) < work->player.definitions.size() &&
+            work->player.definitions[district->GetType()].canal) tile.SetDomainValid(1, false);
+        work->world.plots.at(district->plot).district = nullptr;
+        for (auto& view : work->world.cities)
+            if (view.key == city.key) std::erase(view.districts, &district->state);
+        if (effects.destroy_district) effects.destroy_district(city, district->plot);
+    }
+}
+
+namespace {
+
+builder::World* builder_for(World& world) {
+    if (world.improvements) return world.improvements;
+    if (world.pillage) return &world.pillage->build;
+    const auto* entry = world.cities.grants.entry;
+    return entry ? &entry->build : nullptr;
+}
+
+void clear_improvement(World& world, Int index) {
+    if (auto* build = builder_for(world))
+        build->SetImprovementType(build->yields.map.GetPlot(index), -1, -1, -1, false);
+    else {
+        auto& plot = world.cities.plots.at(index);
+        plot.improvement = plot.improvement_owner = -1;
+    }
+}
+
+void remove_governors(World& world, Record& city) {
+    const auto majors = world.cities.grants.game.lists.majors;
+    for (Int id : majors) {
+        if (auto* manager = world.city_rules.at(id).governors)
+            manager->RemoveGovernorFromCity({city.key.id, city.identity});
+        world.Signal(Step::remove_governor, city, id);
+    }
+}
+
+NotificationTarget district_id(const World& world, const DistrictWork& district) {
+    const auto owner = world.cities.plots.at(district.plot).owner;
+    return {static_cast<std::int16_t>(owner), 3, district.combat ? district.combat->id : initialization::none};
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x28bd810
 void World::Remove(Record& city) {
     const auto location = city.identity.location;
     city.identity.location = city.view.location = initialization::invalid;
-    const auto& map = *cities.grants.game.map;
-    const auto* center = map.GetPlot(location);
+    const auto* map = cities.grants.game.map;
+    if (!map) return;
+    const auto* center = map->GetPlot(location);
     if (!center || Hash(center->index) >= cities.plots.size()) return;
     city.queue.RemoveAll();
-    city.buildings.entries.clear();
-    city.center_complete = false;
+    RemoveAllBuildings(city);
+    DestroyAll(city);
     std::vector<Int> purchased;
     GetPurchasedPlots(city.key, purchased);
     for (Int index : purchased) {
         auto& plot = cities.plots.at(index);
         if (plot.improvement == -1) continue;
-        if (auto* entry = cities.grants.entry)
-            entry->build.SetImprovementType(map.GetPlot(index), -1, -1, -1, false);
-        else plot.improvement = plot.improvement_owner = -1;
+        clear_improvement(*this, index);
     }
     if (effects.removed) {
         effects.removed(0x1d355e83, city.key, location);
         effects.removed(0x53f22816, city.key, location);
     }
     Clear(city.key);
-    if (cities.IsCoastalLand(*center, -1)) cities.SetValidDomains(*center);
+    if (cities.IsCoastalLand(*center, -1) && cities.plots.at(center->index).HasCityAttributes())
+        cities.SetValidDomains(*center);
 }
 
 // Linux XP2 RVA 0x2a5b750
@@ -408,7 +517,6 @@ void World::CheckSeaDestination(const initialization::StartingUnit& unit, const 
     if (count < rules.plot_unit_limit) destination = plot.location;
 }
 
-// Partial. District and improvement placement subscribers remain external.
 // Linux XP2 RVA 0x2a591e0
 void World::Destroy(Record* city, bool transferring) {
     if (!city) return;
@@ -416,15 +524,33 @@ void World::Destroy(Record* city, bool transferring) {
     const auto location = city->identity.location;
     auto& grants = cities.grants;
     auto& game = grants.game;
+    auto& flags = state(*city);
+    flags.destroying = true;
+    flags.transferring = transferring;
     Signal(Step::destroying, *city);
     if (!transferring) Signal(Step::displace_spies, *city);
-    const auto majors = game.lists.majors;
-    for (Int id : majors) Signal(Step::remove_governor, *city, id);
+    if (world_builder && effects.release_name) effects.release_name(city->name);
+    remove_governors(*this, *city);
     for (auto* roster : {&loyalty, &inactive}) {
         for (auto& p : *roster) {
             for (auto& governor : p.governors) {
                 if (governor.assigned == &city->identity) governor.assigned = nullptr;
             }
+        }
+    }
+    if (effects.displace) {
+        if (const auto* districts = city->queue.effects.districts) {
+            for (const auto* district : districts->districts) {
+                if (district) effects.displace(district_id(*this, *district), district->GetLocation(*game.map));
+            }
+        }
+        std::vector<Int> purchased;
+        GetPurchasedPlots(key, purchased);
+        for (Int index : purchased) {
+            const auto& plot = cities.plots.at(index);
+            if (plot.improvement == -1 || plot.improvement_owner != key.owner) continue;
+            effects.displace(CapturePlot{plot.improvement, key.owner}.GetImprovementID(index),
+                             game.map->GetPlotXY(index));
         }
     }
     if (!transferring) Signal(Step::remove_parks, *city);
@@ -492,11 +618,165 @@ bool dominant_unit(const World& world, PlotCoord location) {
     return false;
 }
 
+struct SavedDistrict {
+    Int plot, type;
+    bool complete, pillaged;
+    Int garrison, outer, cost;
+    NotificationTarget id;
+};
+
+struct SavedImprovement {
+    Int plot, type;
+    NotificationTarget id;
+    bool pillaged;
+};
+
+const BuildingDefinition* definition(const Record& city, Int type) {
+    const auto* buildings = city.queue.effects.buildings;
+    if (!buildings || Hash(type) >= buildings->definitions.size()) return nullptr;
+    return &buildings->definitions[type];
+}
+
+bool wonder_at(const Record& city, Int plot) {
+    for (Int i = 0; i < std::ssize(city.buildings.entries); ++i) {
+        const auto* def = definition(city, i);
+        if (def && def->rules.wonder && city.buildings.GetBuildingLocation(i) == plot) return true;
+    }
+    return false;
+}
+
+TurnDistrict* center_defense(Record& city) {
+    auto* districts = city.queue.effects.districts;
+    auto* center = districts ? districts->EditDistrictAt(city.identity.location) : nullptr;
+    return center ? center->combat : nullptr;
+}
+
+void restore_damage(World& world, TurnDistrict& defense, Int garrison, std::optional<Int> outer) {
+    if (world.damage) {
+        defense.SetDamage(TurnDistrict::garrison, garrison, *world.damage);
+        if (outer) defense.SetDamage(TurnDistrict::outer, *outer, *world.damage);
+    } else {
+        defense.garrison_damage = std::clamp(garrison, 0, defense.garrison_max);
+        if (outer) defense.outer_damage = std::clamp(*outer, 0, defense.outer_max);
+    }
+}
+
+void restore_district(World& world, Record& city, const SavedDistrict& saved, Hash transfer) {
+    auto* work = city.queue.effects.districts;
+    if (!work) throw std::logic_error("missing recipient district manager");
+    const auto& player = work->player;
+    if (Hash(saved.type) >= player.definitions.size() || world.capture_removes_district.contains(saved.type))
+        return;
+    const auto& def = player.definitions[saved.type];
+    if (!def.internal && def.one_per_city && work->GetNumDistrictsOfType(saved.type, false, false)) return;
+    Int type = player.GetBuildDistrict(saved.type);
+    if (type == -1 && world.base_district.contains(saved.type)) type = world.base_district.at(saved.type);
+    if (type == -1 || !player.CanEverZone(type)) return;
+    const auto location = work->world.map.GetPlotXY(saved.plot);
+    if (!work->sites && !world.effects.create_district)
+        throw std::logic_error("missing recipient district allocation");
+    auto* district = work->sites ? work->sites->Create(location, type, saved.complete, false) :
+        world.effects.create_district(city, location, type, saved.complete, false);
+    if (!district) return;
+    district->SetCost(saved.cost);
+    work->SetPillaged(district, saved.pillaged, -1, Int(transfer), city.queue);
+    if (world.effects.place_district) world.effects.place_district(city, *district);
+    if (district->combat) restore_damage(world, *district->combat, saved.garrison, saved.outer);
+    if (!player.definitions[type].canal || saved.pillaged) return;
+    auto& tile = world.cities.plots.at(district->plot);
+    if (tile.HasCityAttributes()) tile.SetDomainValid(1, true);
+    if (work->sites) work->sites->world.terrain.MarkAdjacentCitiesNavigable(*district->GetPlot(work->world.map));
+    else if (world.effects.enable_canal) world.effects.enable_canal(city, district->plot);
+}
+
+void receive_work(World& world, Int owner, Int work) {
+    auto& grants = world.cities.grants;
+    for (Int id : grants.game.players.at(owner).city_order) {
+        auto& city = world.cities.players.at(owner).cities.at(id);
+        // Each binding owns a separate slot store. Visit them in player order.
+        relics::Player player{grants.State(owner).religion, *grants.game.map, *world.culture,
+                              {&world.GreatWorks(city), 1}};
+        if (deals::ReceiveGreatWork(player, work)) return;
+    }
+}
+
+void replace_buildings(World& world, Record& city, const std::vector<relics::GreatWorkBuilding>& saved) {
+    auto& buildings = city.buildings;
+    const auto* production = city.queue.effects.buildings;
+    auto* districts = city.queue.effects.districts;
+    const auto* player = production && production->player ? production->player :
+        world.city_rules.at(city.key.owner).buildings;
+    for (Int i = 0; i < std::ssize(buildings.entries); ++i) {
+        const auto* def = definition(city, i);
+        const Int prerequisite = def ? def->rules.prerequisite_district : -1;
+        const bool capital = def ? def->capital : Hash(i) < world.cities.capital_buildings.size() &&
+            world.cities.capital_buildings[i];
+        if (capital || world.capture_removes_district.contains(prerequisite)) {
+            buildings.SetBuildingLocation(i, -1, production);
+            continue;
+        }
+        if (!buildings.HasBuilding(i) || (def && def->rules.wonder)) continue;
+        const Int base = def && !def->replaces.empty() ? def->replaces.front() : i;
+        const Int replacement = player && !player->build_buildings.empty() ? player->GetBuildBuilding(base) :
+            production && production->build_building ? production->build_building(base) : base;
+        if (prerequisite != -1 && !(districts ? districts->GetNumDistrictsOfType(prerequisite, true, true) > 0 :
+            city.center_complete && prerequisite == world.cities.center_district)) {
+            buildings.SetBuildingLocation(replacement, -1, production);
+            buildings.SetBuildingLocation(i, -1, production);
+            continue;
+        }
+        if (replacement == i) continue;
+        const bool valid = Hash(replacement) < buildings.entries.size();
+        if (valid) {
+            const auto plot = buildings.GetBuildingLocation(i);
+            const bool changed = buildings.GetBuildingLocation(replacement) != plot;
+            buildings.SetBuildingLocation(replacement, plot, production);
+            if (changed && world.culture && (!production || !production->great_works))
+                world.GreatWorks(city).AddGreatWorkSlots(replacement, world.culture->rules);
+        }
+        buildings.SetBuildingLocation(i, -1, production);
+        if (valid) buildings.entries[replacement].era_created = buildings.entries[i].era_created;
+        buildings.entries[i].era_created = -1;
+        for (const auto& row : saved) {
+            if (row.building != i) continue;
+            for (const auto& slot : row.slots) {
+                if (slot.work == -1) continue;
+                spy_operations::RemoveGreatWork(world.GreatWorks(city), slot.work, *world.culture);
+                receive_work(world, city.key.owner, slot.work);
+            }
+        }
+    }
+}
+
+void publish_buildings(World& world, Record& city) {
+    const auto* production = city.queue.effects.buildings;
+    auto& buildings = city.buildings;
+    const auto& map = *world.cities.grants.game.map;
+    for (Int i = 0; i < std::ssize(buildings.entries); ++i) {
+        if (!buildings.HasBuilding(i)) continue;
+        const auto* def = definition(city, i);
+        const auto* work = def && def->completion ? def->completion->work : nullptr;
+        if (production)
+            production->OnConstructionComplete(city.queue, i, map.GetPlotIndex(city.identity.location), true);
+        if (work && work->game_constructed) work->game_constructed(i, buildings.GetBuildingLocation(i), false);
+        world.Signal(Step::building, city, i);
+        const Int plot = buildings.GetBuildingLocation(i);
+        const auto* site = map.GetPlot(plot);
+        if (site && work && work->report) {
+            work->report(BuildingEvent::started, i, plot, 0);
+            work->report(BuildingEvent::plot_progress, i, plot, 100);
+            if (const Int revealed = work->revealed ? work->revealed(plot) : 0)
+                work->report(BuildingEvent::revealed, i, plot, revealed);
+        }
+        if (buildings.IsPillaged(i))
+            buildings.SetPillaged(i, true, true, -1, city.queue, def ? city.queue.GetBuildingProductionCost(i) : 0);
+        if (def && def->rules.wonder && production->wonders)
+            production->wonders->world.SetWonderType(site, i, city.key.owner);
+    }
+}
+
 } // namespace
 
-// Partial. Ordinary buildings, the center and purchased plots use the
-// same stores as founding. District replacements, Great Works, detailed
-// improvement effects and wonders remain.
 // Linux XP2 RVA 0x28ba390
 Record* World::Transfer(Record& old, Int target, Hash type) {
     if (type != cultural && type != rejected && type != liberation && type != combat)
@@ -521,21 +801,46 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     const auto location = old.identity.location;
     const Int from = old.key.owner;
     const bool capital = old.identity.capital;
+    const bool original_capital = old.original_capital;
+    const Int original_owner = GetOriginalOwner(old);
+    const auto saved_works = GreatWorks(old).works;
+    if (!culture) {
+        for (const auto& row : saved_works)
+            if (std::ranges::any_of(row.slots, [](const auto& slot) { return slot.work != -1; }))
+                throw std::logic_error("missing Great Work culture for city transfer");
+    }
     std::vector<Int> purchased;
     GetPurchasedPlots(old.key, purchased);
-    std::vector<std::pair<Int, Int>> improvements;
-    for (Int index : purchased) {
-        auto& plot = cities.plots[index];
-        if (plot.improvement != -1 && plot.improvement_owner == from) {
-            improvements.emplace_back(index, plot.improvement);
-            plot.improvement = plot.improvement_owner = -1;
+    std::vector<SavedDistrict> districts;
+    if (const auto* work = old.queue.effects.districts) {
+        for (const auto* d : work->districts) {
+            if (!d || d->GetType() == cities.center_district || !d->IsComplete()) continue;
+            if (Hash(d->GetType()) < work->player.definitions.size() &&
+                work->player.definitions[d->GetType()].hash == 0x62f1b509 && !wonder_at(old, d->plot)) continue;
+            districts.push_back({d->plot, d->GetType(), d->IsComplete(), d->IsPillaged(),
+                d->combat ? d->combat->GetDamage(TurnDistrict::garrison) : 0,
+                d->combat ? d->combat->GetDamage(TurnDistrict::outer) : 0, d->GetCost(), district_id(*this, *d)});
         }
     }
+    auto* build = builder_for(*this);
+    std::vector<SavedImprovement> saved_improvements;
+    for (Int index : purchased) {
+        const auto& plot = cities.plots[index];
+        if (plot.improvement == -1 || plot.improvement_owner != from) continue;
+        saved_improvements.push_back({index, plot.improvement,
+            CapturePlot{plot.improvement, from}.GetImprovementID(index),
+            build && build->yields.plots.at(index).IsImprovementPillaged()});
+        clear_improvement(*this, index);
+    }
+    const auto properties = effects.save_properties ? effects.save_properties(old) : nullptr;
     const Int population = old.city.population;
     const Int loyalty_q8 = old.identity.GetLoyalty();
-    const Int garrison = state(old).garrison_damage;
-    const Int outer = state(old).outer_damage;
+    const auto* old_defense = center_defense(old);
+    const Int garrison = old_defense ? old_defense->GetDamage(TurnDistrict::garrison) : state(old).garrison_damage;
+    const Int outer = old_defense ? old_defense->GetDamage(TurnDistrict::outer) : state(old).outer_damage;
     auto buildings = old.buildings;
+    auto works = GreatWorks(old).works;
+    auto extra = GreatWorks(old).extra;
     auto faith = old.faith;
     const auto previous = old.identity.accumulated;
     if (dominant_unit(*this, location)) {
@@ -545,14 +850,23 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
         faith.AddReligiousPressure(religion, static_cast<Int>(amount), -1, cities.religions);
     }
 
-    const auto majors = game.lists.majors;
-    for (Int id : majors) Signal(Step::remove_governor, old, id);
-    found_city::Parameters params{old.identity.original_owner, game.players.at(target).city_order.empty(),
-                                  old.original_capital, type, GetTurnCityFounded(old), old.name};
+    remove_governors(*this, old);
+    found_city::Parameters params{original_owner, game.players.at(target).city_order.empty(),
+                                  original_capital, type, GetTurnCityFounded(old), old.name};
     cities.SetAsCapital(old, false);
     Destroy(&old);
+    if (effects.displace) {
+        for (const auto& improvement : saved_improvements)
+            effects.displace(improvement.id, game.map->GetPlotXY(improvement.plot));
+        for (const auto& d : districts) effects.displace(d.id, game.map->GetPlotXY(d.plot));
+    }
+    std::vector<Int> removed;
     if (capital) {
-        FindandMovetoNewCapital(from);
+        if (original_capital && original_owner == from && effects.capital_notice) {
+            effects.capital_notice(target, 0xfb03a583, location);
+            effects.capital_notice(original_owner, 0xf62e7eab, location);
+        }
+        FindandMovetoNewCapital(from, saved_works, &removed);
         RefreshViews();
     }
     CheckIfOccupyingCities(from, target);
@@ -564,22 +878,28 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     SetLastTransferType(*city, type);
     auto& status = state(*city);
     const auto& recipient = city_rules.at(target);
-    if (type == cultural || type == rejected) {
-        status.garrison_damage = garrison;
-        status.outer_damage = outer;
-    } else {
-        status.garrison_damage = Int(Hash(rules.center_hit_points) * Hash(rules.captured_damage_percent)) / 100;
-        if (recipient.buildings && recipient.buildings->GetCityUrbanDefenses() > 0)
-            status.outer_damage = outer;
-    }
+    auto* defense = center_defense(*city);
+    const auto* production = city->queue.effects.buildings;
+    const auto* player = production && production->player ? production->player : recipient.buildings;
+    const bool preserve = type == cultural || type == rejected;
+    const auto maximum = defense ? defense->garrison_max : rules.center_hit_points;
+    const Int damage_value = preserve ? garrison : Int(Hash(maximum) * Hash(rules.captured_damage_percent)) / 100;
+    const bool restore_outer = preserve || (player && player->GetCityUrbanDefenses() > 0);
+    if (defense) restore_damage(*this, *defense, damage_value, restore_outer ? std::optional{outer} : std::nullopt);
+    status.garrison_damage = defense ? defense->garrison_damage : damage_value;
+    if (restore_outer) status.outer_damage = defense ? defense->outer_damage : outer;
     SetPurchasedPlots(city->key, purchased);
+    for (const auto& d : districts) restore_district(*this, *city, d, type);
+
+    if (effects.report_block) effects.report_block(*city, 0xe05ec908, true);
     city->buildings = std::move(buildings);
-    for (Int i = 0; i < static_cast<Int>(cities.capital_buildings.size()); ++i) {
-        if (cities.capital_buildings[i]) city->buildings.SetBuildingLocation(i, -1);
-    }
-    for (Int i = 0; i < static_cast<Int>(city->buildings.entries.size()); ++i) {
-        if (city->buildings.HasBuilding(i)) Signal(Step::building, *city, i);
-    }
+    auto& slots = GreatWorks(*city);
+    slots.works = std::move(works);
+    slots.extra = std::move(extra);
+    if (culture) city->identity.great_works = slots.GetNumGreatWorks(*culture);
+    for (Int id : removed) spy_operations::RemoveGreatWork(slots, id, *culture);
+    replace_buildings(*this, *city, saved_works);
+    publish_buildings(*this, *city);
     PopulationEffects population_effects{city->citizens, cities.workers(*city)};
     population_effects.workers.city = city->key;
     population_effects.religion = [&](City&, Int delta) {
@@ -591,21 +911,34 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     const Int restored = type == combat ? recipient.CityPopulationAfterConquest(population, rules) : population;
     city->city.ChangePopulation(restored - city->city.population, &population_effects);
     DoCityTransferred(*city, previous, from, type, loyalty_q8);
-    for (const auto& [index, improvement] : improvements) {
-        if (effects.can_build && !effects.can_build(improvement, target)) continue;
-        auto& plot = cities.plots[index];
-        plot.improvement = improvement;
-        plot.improvement_owner = target;
+    for (const auto& improvement : saved_improvements) {
+        const auto* site = game.map->GetPlot(improvement.plot);
+        if (build) {
+            if (!build->CanBuildImprovement(improvement.type, target, -1, false)) continue;
+            build->SetImprovementType(site, improvement.type, target, -1, true);
+            if (improvement.pillaged) {
+                if (pillage) pillage->SetImprovementPillaged(site, true, -1);
+                else if (!build->yields.plots.at(improvement.plot).impassable)
+                    build->yields.plots.at(improvement.plot).pillaged = true;
+            }
+        } else {
+            if (effects.can_build && !effects.can_build(improvement.type, target)) continue;
+            auto& plot = cities.plots[improvement.plot];
+            plot.improvement = improvement.type;
+            plot.improvement_owner = target;
+        }
     }
     city->faith = std::move(faith);
     const Int majority = city->faith.GetMajorityReligion();
     city->faith.DoConquest(majority, target, city->view, cities.religions);
     city->identity.majority_religion = city->faith.GetMajorityReligion();
     Signal(Step::spies, *city);
-    if (game.effects.AIActive()) Signal(Step::city_ai, *city);
+    if (city->has_city_build_ai) Signal(Step::city_ai, *city);
     Signal(Step::monopolies, *city);
     if (type == cultural && effects.report) effects.report(0xcf61eb26, *city, from);
+    if (properties) properties(*city);
     Signal(Step::properties, *city, from);
+    if (effects.report_block) effects.report_block(*city, 0xe05ec908, false);
     if (effects.report) effects.report(0xe05ec908, *city, from);
     return city;
 }

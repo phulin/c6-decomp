@@ -1,6 +1,8 @@
 #include "c6/city_transfer.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/eras.hpp"
+#include "c6/governors.hpp"
+#include "c6/district_placement.hpp"
 #include "c6/message_stream.hpp"
 
 #include <algorithm>
@@ -161,6 +163,30 @@ void occupation() {
     check(!diplomacy.IsOccupyingOriginalCity(2) && f.reports.size() == 2, "clear stale cache");
 }
 
+void palace_works() {
+    Fixture f;
+    auto& w = f.world;
+    relics::Rules rules;
+    rules.buildings.resize(2);
+    rules.buildings[1].rows = {{7, 1}};
+    rules.definitions = {{4}};
+    rules.valid = {{7, 4}};
+    relics::Culture culture{f.gameplay, rules};
+    culture.works.emplace_back(0, 0, "First", 1);
+    culture.works.emplace_back(0, 0, "Second", 2);
+    w.culture = &culture;
+    const std::vector<relics::GreatWorkBuilding> rows{{0, {{7, 2}}}, {1, {{7}, {7, 1}, {7, 0}}}};
+    std::vector<Int> removed{33};
+    w.FindandMovetoNewCapital(0, rows, &removed);
+    check(removed == std::vector<Int>{33, 1, 0}, "no successor still records all occupied palace slots");
+    auto& city = f.create();
+    removed.clear();
+    w.FindandMovetoNewCapital(0, rows, &removed);
+    check(city.identity.capital && city.identity.great_works == 1 &&
+          w.GreatWorks(city).GetGreatWorkInSlot(1, 0) == 1 && removed == std::vector<Int>{1, 0},
+          "palace placement in slot order, including overflow in removal list");
+}
+
 void loyalty() {
     Fixture f;
     auto& w = f.world;
@@ -271,6 +297,200 @@ void transfer() {
     w.Destroy(created);
     check(!w.Find({1, 131073}) && !w.pressure.at(center) && !a.purchased &&
           f.religions.ever_alive_cities.size() == 2, "transfer teardown");
+}
+
+void captured_buildings() {
+    Fixture f;
+    auto& w = f.world;
+    f.cities.capital_buildings = {false, true, false, false, false, false};
+    auto& old = f.create(0, center, true);
+    auto& successor = f.create(0, {21, 9});
+    auto& receiver = f.create(1, {31, 9});
+    const auto location = static_cast<std::int16_t>(f.map.GetPlotIndex(center));
+    old.buildings.entries[0] = {location, 3, false};
+    old.buildings.entries[3] = {location, 2, false};
+    old.buildings.entries[4] = {location, 4, true};
+    old.buildings.entries[5] = {location, 4, false};
+    relics::Rules rules;
+    rules.buildings.resize(6);
+    rules.buildings[1].rows = {{7, 1}};
+    rules.definitions = {{4}};
+    rules.valid = {{7, 4}};
+    relics::Culture culture{f.gameplay, rules};
+    culture.works.emplace_back(0, 0, "Palace", 1);
+    culture.works.emplace_back(0, 0, "Gallery", 2);
+    culture.works.emplace_back(0, 0, "Retained", 3);
+    w.culture = &culture;
+    w.GreatWorks(old).works = {{1, {{7, 0}}}, {0, {{7, 1}}}, {4, {{7, 2}}}};
+    w.GreatWorks(old).extra = {{4, 7, 1}};
+    w.GreatWorks(receiver).works = {{3, {{7}}}};
+    std::array<BuildingDefinition, 6> defs{};
+    defs[1].capital = true;
+    defs[3].rules.prerequisite_district = 5;
+    defs[4].rules.cost = 100;
+    defs[5].rules.prerequisite_district = 7;
+    w.capture_removes_district.insert(5);
+    PlayerBuildingProduction player;
+    player.build_buildings = {2, 1, 2, 3, 4, 5};
+    BuildingProduction production{defs};
+    production.player = &player;
+    BuildingWork work;
+    std::optional<BuildingCompletion> completion;
+    f.cities.dispatch = [&](found_city::Step step, Record* city, auto*, Int) {
+        if (step != found_city::Step::initialized) return;
+        completion.emplace(city->buildings, 3);
+        completion->work = &work;
+        for (auto& d : defs) d.completion = &*completion;
+        city->queue.effects.buildings = &production;
+        city->has_city_build_ai = false;
+    };
+    std::vector<Int> constructed;
+    std::vector<BuildingEvent> reports;
+    work.game_constructed = [&](Int i, Int plot, bool built) {
+        check(!built && plot == location, "transfer signal uses existing building");
+        constructed.push_back(i);
+    };
+    work.revealed = [](Int) { return 2; };
+    work.report = [&](BuildingEvent event, Int, Int, Int) { reports.push_back(event); };
+    std::string order;
+    w.effects.save_properties = [&](const Record& c) {
+        order += 'S';
+        return [&, name = c.name](Record& target) {
+            check(target.name == name, "properties restored to recipient");
+            order += 'P';
+        };
+    };
+    w.effects.capital_notice = [&](Int to, Hash notice, PlotCoord site) {
+        check(site == center, "capital notification site");
+        if (to == 1 && notice == 0xfb03a583) order += 'T';
+        if (to == 0 && notice == 0xf62e7eab) order += 'F';
+    };
+    w.effects.report_block = [&](Record&, Hash event, bool begin) {
+        check(event == 0xe05ec908, "transfer report block");
+        order += begin ? 'B' : 'E';
+    };
+    auto* city = w.Transfer(old, 1, cultural);
+    check(city && order == "STFBPE" && std::ranges::find(f.steps, Step::city_ai) == f.steps.end(),
+          "property capture, original capital notices, and report boundaries");
+    check(w.GreatWorks(successor).GetGreatWorkInSlot(1, 0) == 0 &&
+          w.GreatWorks(receiver).GetGreatWorkInSlot(3, 0) == 1 &&
+          w.GreatWorks(*city).GetGreatWorkInSlot(4, 0) == 2 && city->identity.great_works == 1 &&
+          w.GreatWorks(*city).extra.at(0).count == 1, "palace, replaced, and retained Great Works");
+    check(!city->buildings.HasBuilding(0) && city->buildings.GetEraCreated(0) == -1 &&
+          city->buildings.GetEraCreated(2) == 3 && city->buildings.GetBuildingLocation(2) == location &&
+          !city->buildings.HasBuilding(3) && !city->buildings.HasBuilding(5) &&
+          constructed == std::vector<Int>{2, 4}, "replacement and prerequisite filtering");
+    check(reports == std::vector{BuildingEvent::started, BuildingEvent::plot_progress, BuildingEvent::revealed,
+                                BuildingEvent::started, BuildingEvent::plot_progress, BuildingEvent::revealed} &&
+          city->buildings.IsPillaged(4) && city->queue.buildings_q8.at(4) > 0 && !f.gameplay.calls,
+          "publish retained buildings and force pillage progress");
+}
+
+void captured_districts() {
+    Fixture f;
+    auto& w = f.world;
+    f.create(1, {30, 10});
+    builder::World builder{f.cities, f.plots};
+    w.improvements = &builder;
+    builder.definitions.resize(1);
+    plot_yield::Player viewer;
+    for (Int player : {0, 1}) f.plots.players.slots[player] = {player, &viewer};
+    builder.players[1].allowed.insert(0);
+    wonders::World terrain{builder};
+    terrain.definitions[0] = {};
+    std::array<ZoningDefinition, 7> types{};
+    types[0].hash = plot_yield::city_center;
+    types[0].internal = true;
+    types[2].canal = true;
+    types[4].hash = 0x62f1b509;
+    types[4].internal = true;
+    for (const auto& type : types) f.defs.districts.push_back({type.hash});
+    district_placement::World sites{terrain, types};
+    PlayerDistrictProduction source{types, std::vector<Int>(types.size())};
+    PlayerDistrictProduction target{types, std::vector<Int>(types.size())};
+    const std::array<Int, 7> builds{0, -1, 2, 3, 4, 5, 6};
+    target.build_districts = builds;
+    w.base_district[1] = 2;
+    w.capture_removes_district.insert(3);
+    const auto home = f.map.GetPlotIndex(center);
+    DistrictProduction from{source, f.plots, {}, home}, to{target, f.plots, {}, home};
+    std::optional<district_placement::Construction> binding;
+    std::optional<wonders::Construction> wonders;
+    std::array<BuildingDefinition, 2> definitions{};
+    definitions[0].rules.wonder = true;
+    definitions[0].requires_placement = true;
+    BuildingProduction buildings{definitions};
+    f.cities.dispatch = [&](found_city::Step step, Record* city, auto*, Int) {
+        if (step != found_city::Step::initialized) return;
+        binding.emplace(sites, *city);
+        binding->Bind(city->key.owner == 0 ? from : to);
+        wonders.emplace(terrain, *city);
+        buildings.wonders = &*wonders;
+        city->queue.effects.buildings = &buildings;
+        city->queue.districts_q8.resize(types.size());
+        city->queue.district_multipliers_q8.resize(types.size(), 256);
+        city->queue.zoning_plots.resize(types.size(), -1);
+    };
+    auto& old = f.create();
+    auto adjacent = [&](Int d) { return f.map.GetAdjacentPlot(center, d); };
+    const auto setup = [&](Int d, Int type, bool complete = true) {
+        auto* result = binding->Create(adjacent(d)->location, type, complete, false);
+        check(result != nullptr, "source district");
+        return result;
+    };
+    auto* canal = setup(0, 1);
+    canal->SetCost(96);
+    Int old_garrison = 25, old_outer = 8;
+    TurnDistrict old_damage{73, old_garrison, old_outer};
+    canal->combat = &old_damage;
+    setup(1, 3);
+    setup(2, 4);
+    setup(3, 4);
+    setup(4, 6, false);
+    old.buildings.SetBuildingLocation(0, adjacent(2)->index, &buildings);
+    const auto* farm = adjacent(5);
+    builder.SetImprovementType(farm, 0, 0, -1, false);
+    f.plots.plots.at(farm->index).pillaged = true;
+    Int new_garrison = 0, new_outer = 0;
+    TurnDistrict new_damage{99, new_garrison, new_outer};
+    new_damage.garrison_max = 20;
+    new_damage.outer_max = 10;
+    sites.set_complete = [&](DistrictWork& d, bool complete, bool notify) {
+        if (d.GetType() == 2) {
+            check(complete && !notify, "district created complete without completion notification");
+            d.combat = &new_damage;
+        }
+    };
+    std::string order;
+    builder.destroyed = [&](const Map::Plot& p, Int owner, Int type, bool pillaged) {
+        check(p.index == farm->index && owner == 0 && type == 0 && pillaged, "remove live improvement");
+        order += 'R';
+    };
+    builder.constructed = [&](const Map::Plot&, const builder::Parameters& params) {
+        check(params.owner == 1 && params.flag && params.direction == -1, "transferred improvement parameters");
+        order += 'B';
+    };
+    const auto key = old.key;
+    w.effects.displace = [&](NotificationTarget id, PlotCoord) {
+        if (id.type == 0x46) order += 'I';
+        if (id.id == 73) order += w.Find(key) ? 'D' : 'A';
+    };
+    w.effects.place_district = [&](Record&, DistrictWork& d) {
+        if (d.GetType() != 2) return;
+        check(d.GetCost() == 96 && !d.IsPillaged() && !new_garrison, "placement before defense damage");
+        order += 'P';
+    };
+    auto* result = w.Transfer(old, 1, city_transfer::combat);
+    check(result && from.districts.empty() && to.districts.size() == 3 && order == "RDIAPB",
+          "displacement before and after source removal, then district and improvement placement");
+    check(new_garrison == 20 && new_outer == 8 && to.GetDistrict(2)->plot == adjacent(0)->index &&
+          (f.cities.plots.at(adjacent(0)->index).valid_domains & 1) &&
+          (f.cities.plots.at(home).valid_domains & 1), "base replacement, capped damage and navigable canal");
+    check(f.plots.plots.at(adjacent(2)->index).wonder == 0 && !to.GetDistrictAt(adjacent(3)->index) &&
+          !to.GetDistrict(6) && !to.GetDistrict(3), "retain only completed wonder and transferable districts");
+    check(f.plots.plots.at(farm->index).pillaged && f.cities.plots.at(farm->index).improvement_owner == 1 &&
+          builder.players[0].improved.empty() && builder.players[1].improved == std::vector<Int>{farm->index},
+          "live builder ownership and pillage restoration");
 }
 
 void pressure_and_failure() {
@@ -561,6 +781,109 @@ void removal() {
     w.DestroyCity(nullptr, false);
     w.DestroyCity(&c, true);
     check(!w.Find(key), "null-safe manager destruction");
+}
+
+void building_and_district_cleanup() {
+    Fixture f;
+    auto& city = f.create();
+    const Int site = f.map.GetPlotIndex(center);
+    std::array<BuildingDefinition, 2> definitions{};
+    BuildingProduction production{definitions};
+    city.queue.effects.buildings = &production;
+    BuildingCompletion completion{city.buildings, 1};
+    BuildingWork work;
+    completion.work = &work;
+    std::vector<Int> removed;
+    work.removing = [&](Int i, Int plot, bool complete) {
+        check(city.buildings.HasBuilding(i) && complete && plot == site, "pre-removal building signal");
+        removed.push_back(i);
+    };
+    for (Int i : {0, 1}) {
+        definitions[i].completion = &completion;
+        city.buildings.entries[i] = {static_cast<std::int16_t>(site), 2, true};
+    }
+    f.world.GreatWorks(city).works = {{1, {{7, 3}}}};
+    f.world.RemoveAllBuildings(city);
+    f.world.RemoveAllBuildings(city);
+    check(removed == std::vector<Int>{0, 1} && city.buildings.entries.size() == 2 &&
+          city.buildings.GetEraCreated(0) == -1 && !city.buildings.IsPillaged(1) &&
+          f.world.GreatWorks(city).works.empty(), "remove in definition order with slot cleanup");
+
+    std::array<ZoningDefinition, 2> types{};
+    types[1].canal = true;
+    PlayerDistrictProduction player{types, {1, 2}};
+    plot_yield::DistrictState a{0}, b{1};
+    DistrictWork first_work{a, site}, second_work{b, site + 1};
+    DistrictProduction districts{player, f.plots, {&first_work, nullptr, &second_work}};
+    city.queue.effects.districts = &districts;
+    f.cities.plots[site + 1].SetDomainValid(1, true);
+    removed.clear();
+    f.world.effects.destroy_district = [&](Record&, Int plot) { removed.push_back(plot); };
+    f.world.DestroyAll(city);
+    check(districts.districts.empty() && first_work.marked_for_delete && second_work.marked_for_delete &&
+          removed == std::vector<Int>{site + 1, site} && !(f.cities.plots[site + 1].valid_domains & 1),
+          "district destruction walks backwards, dropping unresolved IDs");
+}
+
+void coastal_cleanup() {
+    Fixture f;
+    auto& w = f.world;
+    auto& city = f.create();
+    const auto index = f.map.GetPlotIndex(center);
+    auto& tile = f.cities.plots[index];
+    auto& water = f.cities.plots[index + 1];
+    water.water = true;
+    water.landmass = 1;
+    f.cities.landmass_sizes[1] = 10;
+    water.improvement = 2;
+    water.improvement_owner = 0;
+    tile.improvement = 3;
+    tile.improvement_owner = 2;
+    plot_yield::DistrictState d{0, true};
+    Int a = 0, b = 0;
+    TurnDistrict combat_state{79, a, b};
+    DistrictWork center_work{d, index, 0, &combat_state};
+    PlayerDistrictProduction player{};
+    DistrictProduction districts{player, f.plots, {&center_work}};
+    city.queue.effects.districts = &districts;
+    w.world_builder = true;
+    std::array<governors::Site, 1> governor_sites{{{city.key.id, city.identity}}};
+    governors::Rules governor_rules;
+    auto& player_view = *std::ranges::find(w.loyalty, 0, &identity::Player::id);
+    governors::Governors governors{player_view, w.pressure, governor_rules, governor_sites};
+    auto& assigned = governors.instances[1];
+    assigned.assigned = city.key;
+    governors.sync();
+    w.city_rules[0].governors = &governors;
+    std::string order;
+    w.effects.signal = [&](Step step, Record& c, Int) {
+        check(w.state(c).destroying && !w.state(c).transferring, "flags visible before destruction signal");
+        if (step == Step::destroying) order += 'D';
+        if (step == Step::displace_spies) order += 'S';
+        if (step == Step::remove_parks) order += 'P';
+    };
+    w.effects.release_name = [&](const std::string& name) {
+        check(name == "Harbor", "builder releases name");
+        order += 'N';
+    };
+    w.effects.displace = [&](NotificationTarget id, PlotCoord coord) {
+        if (id == NotificationTarget{0, 3, 79} && coord == center) order += 'C';
+        else if (id == NotificationTarget{0, 0x46, Hash(index + 1)}) order += 'I';
+        else check(false, "unexpected displaced object");
+    };
+    w.Destroy(&city, false);
+    check(assigned.assigned == governors::unassigned && player_view.governors.front().assigned == nullptr,
+          "bound governor manager releases the assignment before city destruction");
+    governors.cities = {};
+    check(order == "DSNCIP" && !tile.HasCityAttributes() && tile.valid_domains == 0 &&
+          water.improvement == -1 && tile.improvement == -1, "coast does not allocate attributes after clear");
+    auto& other = f.create();
+    f.cities.owner_signal = [&](PlotCoord pos, auto current, auto) {
+        if (pos == center && !current) f.cities.EditCityAttributes(*f.map.GetPlot(pos));
+    };
+    w.Remove(other);
+    check(tile.HasCityAttributes() && tile.valid_domains && !(tile.valid_domains & 1),
+          "coastal domain recomputation only for surviving attributes");
 }
 
 void naval_displacement() {
@@ -887,14 +1210,19 @@ void dark_age() {
 int main() {
     try {
         occupation();
+        palace_works();
         loyalty();
         transfer();
+        captured_buildings();
+        captured_districts();
         pressure_and_failure();
         commands();
         captured_rules();
         keep_branches();
         liberation_commands();
         removal();
+        building_and_district_cleanup();
+        coastal_cleanup();
         naval_displacement();
         archived_dispositions();
         rebellion();

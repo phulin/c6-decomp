@@ -53,7 +53,7 @@ rva	implementation	test	status	limits
 0x2a42620	c6::found_city::Plot::SetPlotYieldEffect	tests/found_city.cpp test_attributes	implemented	-
 0x2a42630	c6::found_city::Plot::SetWorkingCity	tests/found_city.cpp test_ownership	implemented	Working player follows current owner.
 0x2a58e10	c6::found_city::World::Create(Id, const Parameters&)	tests/found_city.cpp test_rules, test_city_slots	implemented	Recycled slots. City initialization remains partial.
-0x2a58ef0	c6::found_city::World::Create(Id, const Parameters&, PlotCoord, bool)	tests/found_city.cpp test_placement, test_yield_collections, test_second	implemented	Supplied naming, signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state. Destruction remains partial.
+0x2a58ef0	c6::found_city::World::Create(Id, const Parameters&, PlotCoord, bool)	tests/found_city.cpp test_placement, test_yield_collections, test_second	implemented	Supplied naming, signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state.
 0x2a59150	c6::found_city::World::AddPalace	tests/found_city.cpp test_placement, test_placement_effects	implemented	Live building definitions and queue. Ordinary completion inputs when only capital flags are supplied.
 0x2a59a90	c6::found_city::World::GetOriginalCapitalCity	tests/found_city.cpp test_rules	implemented	Supplied ever-alive player list.
 0x2a5c640	c6::found_city::Player::Add	tests/found_city.cpp test_city_slots	implemented	City records constructed in stable map nodes. World maintains the slot-ordered city list.
