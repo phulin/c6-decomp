@@ -10,23 +10,35 @@ discards state 3 in vector order. State 1 is active.
 ## Binding and event order
 
 Construct `Manager` with the world's quest storage, gameplay `Random` and
-`influence::EnvoyEffects`. Give `Initialize` the quest kinds in live definition
-index order. This resets history, so use it before restoring saved state.
-Keep `assigned` separately from both vectors, since cancelled assignments
+`influence::EnvoyEffects`. Give `Initialize` the quest type hashes in live
+definition index order and the game's presence flag. The convenience
+overload converts a vector of known kinds to hashes. Initialization
+resets history, so use it before restoring saved state. Keep `assigned`
+separately from both vectors, since cancelled assignments
 consume IDs. Populate `players` by ID, bind each `quests.Initialize` to its
 owner and bind each actor's `influence` to its live influence component. Keep
 the current turn, ever-alive order, contacts, wars and recipient blocks current.
 
-The host delivers signals. `meeting_signal` and `era_signal` record the
-manager's subscription choices. Outside World Builder, a game with GameEras
-uses `OnGameEraChanged` and one without uses `OnPlayerChangeEra`. Deliver
-`OnPlayersMet` after contact is visible. For wars and player destruction,
-deliver the base callback once per registered kind, in the registration
-order listed in `Kind`. Technology and civic acquisition each have separate
-unit-upgrade and boost subscribers. The unit subscriber runs first in stock
-registration order. Deliver the boost event before any acquisition it causes.
-`TestBoosts` binds the technology subscriber to `ResearchEffects::dispatch`.
-The existing culture trigger needs external event delivery.
+Initialization resolves all eight names before allocating any quest.
+Each registered quest occupies its collection index and owns its signal
+subscriptions. Missing stock types resolve to -1 and get no listeners.
+The registration helpers ignore negative indices and indices above the
+collection size. An index equal to the size refers to the separate default
+slot. Replacing an entry releases the previous object's listeners.
+`Reset` empties the default slot and restores one empty slot per definition.
+`Uninitialize` disables the archive, unsubscribes the manager outside
+World Builder, clears the counter and records, then clears the indexed slots.
+
+Emit gameplay events through `Manager::signals`. The manager listens for
+`met` and either `game_era` or `player_era` when a game is present outside
+World Builder. Emit `met` after contact is visible. Each quest listens for
+`war` and `destroyed` followed by its specific events, even in World Builder.
+Callbacks for a shared signal run in the registration order listed in
+`Kind`. Technology and civic acquisition each have separate unit-upgrade
+and boost subscribers. The unit subscriber runs first. Deliver the boost
+event before any acquisition it causes. `TestBoosts` connects
+`ResearchEffects::dispatch` to `signals.tech_boost`. The culture trigger
+needs external event delivery.
 
 Attempts scan completed history for the directed pair, excluding only the
 type with the strictly latest completion turn. A tie keeps the first record.
@@ -53,6 +65,29 @@ Unit, district, technology, civic and Great Person quests each draw a second
 time for the target, in definition collection order. The remaining kinds
 have no target draw. Conversion stores the religion directly.
 
+## Commemoration quests
+
+The commemoration requirement uses the context player and context game.
+It checks the player's positive always-allowed count in `GameEras`.
+`AdjustPlayerAlwaysAllowCommemorationQuestCount` shifts the Q8 Amount by
+eight bits and adds or subtracts the resulting signed count. Changing
+the count alone leaves the cached requirement state unchanged. Emit
+the requirement's `Begun` signal with the commemoration and player IDs.
+Only a matching context player triggers reevaluation, regardless of type.
+The separate availability notification expires without a game or when the
+number of choices left is nonpositive. Phase eligibility follows tactical
+command permission.
+
+Bind the `CommemorationEffects` handlers to the era manager's start and
+end callbacks. Supply indexed definitions with hashes, matching modifier
+IDs, a configured modifier system and a shared player object factory.
+Begin resolves definitions in modifier ID order before attaching any of
+them. Each attachment asks for immediate activation. Both handlers use
+player subtype 5 and the commemoration hash. End passes the shared owner
+to `ModifierSystem::ObjectDestroyed`. The integration test changes the
+definition registry during activation and checks that both effects still
+apply and later unwind.
+
 ## Evidence and limits
 
 The local Linux notes `linux-player-gpp-influence-quests-wmds-review.md`,
@@ -69,12 +104,27 @@ The eight reward implementations at `0x2c96100`, `0x2c967a0`, `0x2c96f70`,
 address. The tests use synthetic inputs. No live or captured quest comparison
 was run.
 
-Manager initialization is partial. Supply a dense collection of distinct
-known kinds, with definition hashes and references already resolved. Signal
-handles, object allocation, synchronization, archive serialization and
-automatic cross-manager delivery are external. Reports and notifications
-are synchronous hooks. Keep the current vector stable in those hooks.
-Notification text, map markers and UI are outside scope.
+The allocation guard at `0x26a853a` includes the collection size and
+`IndexList` at `0x26a8349` returns the default slot for that case.
+The common subscriptions at `0x2c94fd7` and `0x2c9503f` precede the
+specialized call at `0x2c95072`. Relocations for the unit and boost
+subscribers identify both acquisition handlers per channel. The
+commemoration requirement reads the context twice at `0x23b72c0` and
+forwards the event through `0x24117d0`. The modifier query referenced by
+`0x23e6b8b` orders rows by modifier ID. The attachment loop begins at
+`0x23e6d20` and the destruction call is at `0x23e6f6a`.
+
+Use unique stock definition hashes for selection. A missing logic slot
+during selection raises a configuration error locally. The native candidate
+scan dereferences each slot without a null check. Hash lookup uses a linear
+scan over the collection. The local signal adapter disconnects old listeners
+on repeated subscriptions for safe fixture reuse. Native repeated
+initialization without teardown is unverified. The host supplies cross-manager
+delivery, including the relative order of commemoration requirement and
+modifier callbacks. The tests use synthetic rules and object bindings.
+Synchronization and archive serialization remain external. Reports and
+notifications are synchronous hooks. Keep the current vector stable in
+those hooks. Notification text, map markers and UI are outside scope.
 
 The caller supplies outgoing route counts (default zero), unit and district
 definitions and per-player eligibility, era references, religion and

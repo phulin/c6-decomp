@@ -3,14 +3,19 @@
 #include "c6/geometry.hpp"
 #include "c6/great_people.hpp"
 #include "c6/influence.hpp"
+#include "c6/modifiers.hpp"
+#include "c6/player_requirements.hpp"
 #include "c6/turn.hpp"
 
+#include <array>
 #include <bitset>
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace c6::research { struct GameTechs; struct PlayerTechs; }
@@ -19,6 +24,7 @@ namespace c6::civics { struct GameCulture; struct PlayerCulture; }
 namespace c6::quests {
 
 using Id = std::int32_t;
+using Hash = std::uint32_t;
 using world::Quest;
 inline constexpr Id none = -1;
 
@@ -38,6 +44,29 @@ struct PlayerQuests {
 // Registration order. The position in Manager::definitions supplies the live type ID.
 enum class Kind {
     conversion, trade_route, clear_camp, train_unit, district, tech_boost, civic_boost, great_person
+};
+
+struct Signals {
+    requirements::Signal<Id, Id> met, game_era, war, trade_route, unit, district,
+        technology, civic, tech_boost, civic_boost;
+    requirements::Signal<Id, Id, Id> player_era;
+    requirements::Signal<Id> destroyed;
+    requirements::Signal<Id, bool, Id> religion, great_person;
+    requirements::Signal<Id, Id, PlotCoord> improvement;
+};
+
+struct Listeners {
+    Listeners() = default;
+    Listeners(const Listeners&) = delete;
+    Listeners& operator=(const Listeners&) = delete;
+    ~Listeners();
+    void Clear(std::size_t first = 0);
+    std::array<requirements::Unsubscribe, 5> handles{};
+};
+
+struct Registration : Listeners {
+    explicit Registration(Kind type) : kind(type) {}
+    Kind kind;
 };
 
 struct Capital {
@@ -84,7 +113,12 @@ struct Manager {
     Random& gameplay;
     influence::EnvoyEffects& envoys;
     Id assigned = 0, turn = 0;
-    std::vector<Kind> definitions{};
+    std::uint64_t archive_id = 0x8ffffu;
+    std::vector<Hash> definitions{};
+    Signals signals{};
+    Listeners manager_listeners{};
+    std::vector<std::unique_ptr<Registration>> logic{};
+    std::unique_ptr<Registration> fallback{};
     std::map<Id, Player> players{};
     std::vector<Id> ever_alive{};
     bool meeting_signal = false;
@@ -104,7 +138,32 @@ struct Manager {
     std::function<void(const Quest&)> report{}; // 0xd7111ffd
     std::function<void(const Quest&)> notify{}; // Start or completion
 
+    void Initialize(std::vector<Hash> collection, bool present);
     void Initialize(std::vector<Kind> collection);
+    [[nodiscard]] Id GetIndex(Hash) const;
+    [[nodiscard]] Id GetTypeIndex(Hash) const;
+    [[nodiscard]] const Hash* Find(Hash) const;
+    [[nodiscard]] bool MatchesType(Id type, const std::unique_ptr<Registration>& quest) const;
+    void ResetLogic();
+    void AllocateAndRegisterConversion(Id);
+    void AllocateAndRegisterTradeRoute(Id);
+    void AllocateAndRegisterCamp(Id);
+    void AllocateAndRegisterUnit(Id);
+    void AllocateAndRegisterDistrict(Id);
+    void AllocateAndRegisterTechBoost(Id);
+    void AllocateAndRegisterCivicBoost(Id);
+    void AllocateAndRegisterGreatPerson(Id);
+    void SubscribeQuest(Registration&);
+    void SubscribeConversion(Registration&);
+    void SubscribeTradeRoute(Registration&);
+    void SubscribeCamp(Registration&);
+    void SubscribeUnit(Registration&);
+    void SubscribeDistrict(Registration&);
+    void SubscribeTechBoost(Registration&);
+    void SubscribeCivicBoost(Registration&);
+    void SubscribeGreatPerson(Registration&);
+    void UnsubscribeFromSignals();
+    void Uninitialize();
     void Reset();
     void SubscribeToSignals();
     [[nodiscard]] Id GetType(Kind) const;
@@ -167,7 +226,54 @@ struct Manager {
     void OnGreatPersonCreated(Id owner, bool great_person, Id person_class);
 
 private:
+    void register_quest(Id, Kind);
     void cancel_upgraded_units(Id actor);
 };
 
+struct CommemorationDefinition {
+    Hash hash;
+    std::vector<std::string> modifier_ids;
+};
+
+struct CommemorationEffects {
+    modifiers::ModifierSystem& system;
+    std::span<const CommemorationDefinition> definitions;
+    std::function<modifiers::Object(Id player, Id subtype, Id subvalue)> player_object;
+
+    [[nodiscard]] const CommemorationDefinition* Find(Hash type) const;
+    [[nodiscard]] modifiers::Object MakeObject(Id player, Id type) const;
+    void OnCommemorationBegun_AttachGameEffects(Id type, Id player);
+    void OnCommemorationEnded_DetachGameEffects(Id type, Id player);
+};
+
+struct AdjustPlayerAlwaysAllowCommemorationQuestCount {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(eras::GameEras&, Id player) const;
+    bool Remove(eras::GameEras&, Id player) const;
+};
+
+struct CommemorationAvailable {
+    Id player;
+    [[nodiscard]] bool IsExpired(const eras::GameEras&) const;
+    [[nodiscard]] bool IsValidForPhase(const Processor&) const;
+};
+
 } // namespace c6::quests
+
+namespace c6::requirements {
+
+class PlayerAlwaysAllowedCommemorationQuest final : public PlayerRequirement {
+public:
+    using Begun = Signal<std::int32_t, std::int32_t>;
+    PlayerAlwaysAllowedCommemorationQuest(PlayerQueries queries, Begun& begun)
+        : PlayerRequirement(std::move(queries)), begun_(begun) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnCommemorationBegun(std::int32_t type, std::int32_t player);
+
+private:
+    Begun& begun_;
+};
+
+} // namespace c6::requirements

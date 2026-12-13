@@ -1,7 +1,10 @@
 #include "c6/quests.hpp"
 
 #include "c6/civics.hpp"
+#include "c6/eras.hpp"
+#include "c6/pillage.hpp"
 #include "c6/research.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -9,6 +12,16 @@
 
 namespace c6::quests {
 namespace {
+
+constexpr std::array names{
+    "QUEST_CONVERT_CAPITAL_TO_RELIGION", "QUEST_SEND_TRADE_ROUTE",
+    "QUEST_CLEAR_BARBARIAN_CAMP", "QUEST_TRAIN_UNIT_TYPE", "QUEST_ZONE_DISTRICT_TYPE",
+    "QUEST_TRIGGER_TECH_BOOST", "QUEST_TRIGGER_CIVIC_BOOST", "QUEST_RECRUIT_GREAT_PERSON_CLASS"
+};
+
+Hash quest_hash(Kind kind) {
+    return initialization::MakeHash(names.at(static_cast<std::size_t>(kind)));
+}
 
 bool valid(const auto& values, Id id) {
     return id >= 0 && static_cast<std::size_t>(id) < values.size();
@@ -84,12 +97,57 @@ Id RemoveAtRandom(std::vector<Id>& choices, Random& gameplay) {
     return choice;
 }
 
-// Partial. The host supplies the resolved definition collection and delivers signals.
-// Linux XP2 RVA 0x26a7280
+Listeners::~Listeners() { Clear(); }
+
+void Listeners::Clear(std::size_t first) {
+    for (std::size_t i = first; i < handles.size(); ++i)
+        if (auto stop = std::exchange(handles[i], {})) stop();
+}
+
+// Convenience input for fixtures with a known collection order.
 void Manager::Initialize(std::vector<Kind> collection) {
-    Reset();
+    std::vector<Hash> hashes;
+    for (const auto kind : collection) hashes.push_back(quest_hash(kind));
+    Initialize(std::move(hashes), game_present);
+}
+
+// Linux XP2 RVA 0x26a7280
+void Manager::Initialize(std::vector<Hash> collection, bool present) {
+    game_present = present;
     definitions = std::move(collection);
+    Reset();
+    std::array<Id, names.size()> types;
+    for (std::size_t i = 0; i < types.size(); ++i)
+        types[i] = GetIndex(initialization::MakeHash(names[i]));
+    AllocateAndRegisterConversion(types[0]);
+    AllocateAndRegisterTradeRoute(types[1]);
+    AllocateAndRegisterCamp(types[2]);
+    AllocateAndRegisterUnit(types[3]);
+    AllocateAndRegisterDistrict(types[4]);
+    AllocateAndRegisterTechBoost(types[5]);
+    AllocateAndRegisterCivicBoost(types[6]);
+    AllocateAndRegisterGreatPerson(types[7]);
     SubscribeToSignals();
+}
+
+// Linux XP2 RVA 0x2952eb0
+Id Manager::GetIndex(Hash type) const {
+    return GetTypeIndex(type);
+}
+
+// Linux XP2 RVA 0x2958ff0
+Id Manager::GetTypeIndex(Hash type) const {
+    if (type < definitions.size()) return static_cast<Id>(type);
+    if (!IsHash(type)) return none;
+    const auto* found = Find(type);
+    return found ? static_cast<Id>(found - definitions.data()) : none;
+}
+
+// Linux XP2 RVA 0x295cda0
+const Hash* Manager::Find(Hash type) const {
+    if (type < definitions.size()) return &definitions[type];
+    const auto it = std::ranges::find(definitions, type);
+    return it == definitions.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x26a7400
@@ -97,20 +155,168 @@ void Manager::Reset() {
     assigned = 0;
     records.current.clear();
     records.completed.clear();
-    definitions.clear();
+    ResetLogic();
+}
+
+// Linux XP2 RVA 0x26ab430
+void Manager::ResetLogic() {
+    fallback.reset();
+    logic.clear();
+    logic.resize(definitions.size());
+}
+
+void Manager::register_quest(Id type, Kind kind) {
+    if (type < 0 || static_cast<std::size_t>(type) > logic.size()) return;
+    // IndexList has a separate default element for out-of-range indices.
+    auto& slot = static_cast<std::size_t>(type) == logic.size() ? fallback : logic[type];
+    slot = std::make_unique<Registration>(kind);
+    SubscribeQuest(*slot);
+}
+
+// Linux XP2 RVA 0x26a8510
+void Manager::AllocateAndRegisterConversion(Id type) { register_quest(type, Kind::conversion); }
+
+// Linux XP2 RVA 0x26a85e0
+void Manager::AllocateAndRegisterTradeRoute(Id type) { register_quest(type, Kind::trade_route); }
+
+// Linux XP2 RVA 0x26a86b0
+void Manager::AllocateAndRegisterCamp(Id type) { register_quest(type, Kind::clear_camp); }
+
+// Linux XP2 RVA 0x26a8780
+void Manager::AllocateAndRegisterUnit(Id type) { register_quest(type, Kind::train_unit); }
+
+// Linux XP2 RVA 0x26a8850
+void Manager::AllocateAndRegisterDistrict(Id type) { register_quest(type, Kind::district); }
+
+// Linux XP2 RVA 0x26a8920
+void Manager::AllocateAndRegisterTechBoost(Id type) { register_quest(type, Kind::tech_boost); }
+
+// Linux XP2 RVA 0x26a89f0
+void Manager::AllocateAndRegisterCivicBoost(Id type) { register_quest(type, Kind::civic_boost); }
+
+// Linux XP2 RVA 0x26a8ac0
+void Manager::AllocateAndRegisterGreatPerson(Id type) { register_quest(type, Kind::great_person); }
+
+// Linux XP2 RVA 0x2c94f80
+void Manager::SubscribeQuest(Registration& quest) {
+    quest.Clear();
+    quest.handles[0] = signals.war.Subscribe(
+        [this, kind = quest.kind](Id a, Id b) { OnWarDeclared(kind, a, b); });
+    quest.handles[1] = signals.destroyed.Subscribe(
+        [this, kind = quest.kind](Id player) { OnPlayerDestroyed(kind, player); });
+    switch (quest.kind) {
+    case Kind::conversion: SubscribeConversion(quest); break;
+    case Kind::trade_route: SubscribeTradeRoute(quest); break;
+    case Kind::clear_camp: SubscribeCamp(quest); break;
+    case Kind::train_unit: SubscribeUnit(quest); break;
+    case Kind::district: SubscribeDistrict(quest); break;
+    case Kind::tech_boost: SubscribeTechBoost(quest); break;
+    case Kind::civic_boost: SubscribeCivicBoost(quest); break;
+    case Kind::great_person: SubscribeGreatPerson(quest); break;
+    }
+}
+
+// Linux XP2 RVA 0x2c96590
+void Manager::SubscribeConversion(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.religion.Subscribe(
+        [this](Id owner, bool capital, Id religion) { OnCityChangesReligion(owner, capital, religion); });
+}
+
+// Linux XP2 RVA 0x2c978a0
+void Manager::SubscribeTradeRoute(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.trade_route.Subscribe(
+        [this](Id from, Id to) { OnTradeRouteStarted(from, to); });
+}
+
+// Linux XP2 RVA 0x2c95e50
+void Manager::SubscribeCamp(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.improvement.Subscribe(
+        [this](Id type, Id owner, PlotCoord location) { OnImprovementDestroyedByUnit(type, owner, location); });
+}
+
+// Linux XP2 RVA 0x2c97f60
+void Manager::SubscribeUnit(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.unit.Subscribe([this](Id actor, Id unit) { OnUnitCreated(actor, unit); });
+    quest.handles[3] = signals.technology.Subscribe(
+        [this](Id actor, Id tech) { OnTrainUnitTechnologyResearched(actor, tech); });
+    quest.handles[4] = signals.civic.Subscribe(
+        [this](Id actor, Id civic) { OnTrainUnitCivicCulturevated(actor, civic); });
+}
+
+// Linux XP2 RVA 0x2c9a240
+void Manager::SubscribeDistrict(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.district.Subscribe(
+        [this](Id actor, Id district) { OnDistrictConstructed(actor, district); });
+}
+
+// Linux XP2 RVA 0x2c998f0
+void Manager::SubscribeTechBoost(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.technology.Subscribe(
+        [this](Id actor, Id tech) { OnTechnologyResearched(actor, tech); });
+    quest.handles[3] = signals.tech_boost.Subscribe(
+        [this](Id actor, Id tech) { OnTechnologyBoosted(actor, tech); });
+}
+
+// Linux XP2 RVA 0x2c98fc0
+void Manager::SubscribeCivicBoost(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.civic.Subscribe(
+        [this](Id actor, Id civic) { OnCivicCulturevated(actor, civic); });
+    quest.handles[3] = signals.civic_boost.Subscribe(
+        [this](Id actor, Id civic) { OnCivicBoosted(actor, civic); });
+}
+
+// Linux XP2 RVA 0x2c96c40
+void Manager::SubscribeGreatPerson(Registration& quest) {
+    quest.Clear(2);
+    quest.handles[2] = signals.great_person.Subscribe(
+        [this](Id owner, bool person, Id type) { OnGreatPersonCreated(owner, person, type); });
 }
 
 // Linux XP2 RVA 0x26a7460
 void Manager::SubscribeToSignals() {
     if (world_builder || !game_present) return;
+    manager_listeners.Clear();
+    manager_listeners.handles[0] = signals.met.Subscribe([this](Id a, Id b) { OnPlayersMet(a, b); });
     meeting_signal = true;
     era_signal = game_eras ? EraSignal::game : EraSignal::player;
+    if (game_eras) {
+        manager_listeners.handles[2] = signals.game_era.Subscribe(
+            [this](Id previous, Id next) { OnGameEraChanged(previous, next); });
+    } else {
+        manager_listeners.handles[1] = signals.player_era.Subscribe(
+            [this](Id actor, Id previous, Id next) { OnPlayerChangeEra(actor, previous, next); });
+    }
+}
+
+// Linux XP2 RVA 0x26a76c0
+void Manager::UnsubscribeFromSignals() {
+    if (world_builder) return;
+    manager_listeners.Clear();
+    meeting_signal = false;
+    era_signal = EraSignal::disabled;
+}
+
+// Linux XP2 RVA 0x26a7640
+void Manager::Uninitialize() {
+    archive_id = 0xffffffffu;
+    UnsubscribeFromSignals();
+    assigned = 0;
+    records.current.clear();
+    records.completed.clear();
+    logic.clear();
 }
 
 // Linux XP2 RVA 0x2c94d00
 Id Manager::GetType(Kind kind) const {
-    const auto it = std::ranges::find(definitions, kind);
-    return it == definitions.end() ? none : static_cast<Id>(it - definitions.begin());
+    const auto* found = Find(quest_hash(kind));
+    return found ? static_cast<Id>(found - definitions.data()) : none;
 }
 
 // Linux XP2 RVA 0x26a77d0
@@ -127,6 +333,11 @@ Id Manager::CountActiveQuestsFromPlayer(Id actor, Id client) const {
     }));
 }
 
+// Linux XP2 RVA 0x26a81b0
+bool Manager::MatchesType(Id type, const std::unique_ptr<Registration>& quest) const {
+    return quest && GetType(quest->kind) == type;
+}
+
 // Linux XP2 RVA 0x26a7cb0
 void Manager::AttemptNewQuests(Id client, Id actor) {
     if (CountActiveQuestsFromPlayer(actor, client) >= 1) return;
@@ -139,16 +350,20 @@ void Manager::AttemptNewQuests(Id client, Id actor) {
         }
     }
     std::vector<Id> choices;
-    for (const auto kind : definitions) {
+    for (const auto& quest : logic) {
+        if (!quest) throw std::logic_error("unregistered quest definition");
+        const auto kind = quest->kind;
         const auto type = GetType(kind);
         if (type != previous && IsValidToStartQuest(kind, client, actor)) choices.push_back(type);
     }
     if (choices.empty()) return;
     const auto type = RemoveAtRandom(choices, gameplay);
+    const auto it = std::ranges::find_if(logic, [&](const auto& quest) { return MatchesType(type, quest); });
+    if (it == logic.end()) return;
     auto q = NewQuest();
     const auto id = assigned;
     assigned = static_cast<Id>(static_cast<std::uint32_t>(assigned) + 1u);
-    StartQuest(definitions.at(type), q, client, actor, id);
+    StartQuest((*it)->kind, q, client, actor, id);
     records.current.push_back(q);
 }
 
@@ -566,4 +781,97 @@ void Manager::OnGreatPersonCreated(Id owner, bool great_person, Id person_class)
     }
 }
 
+// Linux XP2 RVA 0x242ddb0
+const CommemorationDefinition* CommemorationEffects::Find(Hash type) const {
+    if (type < definitions.size()) return &definitions[type];
+    const auto it = std::ranges::find(definitions, type, &CommemorationDefinition::hash);
+    return it == definitions.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x23ddd60
+modifiers::Object CommemorationEffects::MakeObject(Id player, Id type) const {
+    const auto* row = Find(type);
+    return row ? player_object(player, 5, static_cast<Id>(row->hash)) : nullptr;
+}
+
+// Linux XP2 RVA 0x23e6b20
+void CommemorationEffects::OnCommemorationBegun_AttachGameEffects(Id type, Id player) {
+    if (type == none || player == none) return;
+    const auto* row = Find(type);
+    if (!row) return;
+    auto names = row->modifier_ids;
+    std::ranges::sort(names);
+    std::vector<modifiers::Definition> selected;
+    for (const auto& name : names) {
+        if (name.empty()) continue;
+        if (auto definition = system.GetModifierDefinition(name)) selected.push_back(definition);
+    }
+    if (selected.empty()) return;
+    const auto owner = MakeObject(player, type);
+    for (const auto& definition : selected) system.AttachModifier(owner, definition, true);
+}
+
+// Linux XP2 RVA 0x23e6df0
+void CommemorationEffects::OnCommemorationEnded_DetachGameEffects(Id type, Id player) {
+    if (type == none || player == none) return;
+    system.ObjectDestroyed(MakeObject(player, type));
+}
+
+// Linux XP2 RVA 0x23a5a90
+bool AdjustPlayerAlwaysAllowCommemorationQuestCount::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5b10
+bool AdjustPlayerAlwaysAllowCommemorationQuestCount::Apply(eras::GameEras& world, Id player) const {
+    if (!world.game.game_attached) return false;
+    world.ChangePlayerAlwaysAllowedCommemorationQuestCount(player, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5b50
+bool AdjustPlayerAlwaysAllowCommemorationQuestCount::Remove(eras::GameEras& world, Id player) const {
+    if (!world.game.game_attached) return false;
+    world.ChangePlayerAlwaysAllowedCommemorationQuestCount(player, static_cast<Id>(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2ac40
+bool CommemorationAvailable::IsExpired(const eras::GameEras& world) const {
+    return !world.game.game_attached || world.GetPlayerNumAllowedCommemorations(player) <= 0;
+}
+
+// Linux XP2 RVA 0x2d2ac90
+bool CommemorationAvailable::IsValidForPhase(const Processor& turns) const {
+    return turns.IsAllowTacticalCommands(player);
+}
+
 } // namespace c6::quests
+
+namespace c6::requirements {
+
+// Linux XP2 RVA 0x23b7190
+bool PlayerAlwaysAllowedCommemorationQuest::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = begun_.Subscribe(
+        // Linux XP2 RVA 0x24117d0
+        [this](std::int32_t type, std::int32_t player) { OnCommemorationBegun(type, player); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b72c0
+State PlayerAlwaysAllowedCommemorationQuest::Test() {
+    const auto* player = ResolvePlayer(GetContext());
+    const auto* game = queries_.game ? queries_.game(GetContext()) : nullptr;
+    return player && game && game->game.game_attached &&
+        game->IsPlayerAlwaysAllowedCommemorationQuest(player->player.id) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23b7340
+void PlayerAlwaysAllowedCommemorationQuest::OnCommemorationBegun(std::int32_t, std::int32_t player) {
+    const auto* context = ResolvePlayer(GetContext());
+    if (context && context->player.id == player) Invalidate();
+}
+
+} // namespace c6::requirements

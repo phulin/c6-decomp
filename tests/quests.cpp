@@ -1,5 +1,8 @@
 #include "c6/quests.hpp"
 #include "c6/civics.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/eras.hpp"
+#include "construction_fixture.hpp"
 
 #include <array>
 #include <iostream>
@@ -76,6 +79,287 @@ void TestPlayer() {
     Check(q.archive_id == 0xffffffffu && q.GetPlayer().id == 18, "nonparticipant");
 }
 
+void TestRegistration() {
+    using c6::initialization::MakeHash;
+    Game g;
+    auto& m = g.m;
+    auto& list = g.records.current;
+    const std::vector<Hash> collection{
+        MakeHash("QUEST_RECRUIT_GREAT_PERSON_CLASS"), MakeHash("QUEST_TRIGGER_CIVIC_BOOST"),
+        MakeHash("QUEST_TRIGGER_TECH_BOOST"), MakeHash("QUEST_ZONE_DISTRICT_TYPE"),
+        MakeHash("QUEST_TRAIN_UNIT_TYPE"), MakeHash("QUEST_CLEAR_BARBARIAN_CAMP"),
+        MakeHash("QUEST_SEND_TRADE_ROUTE"), MakeHash("QUEST_CONVERT_CAPITAL_TO_RELIGION")};
+    m.Initialize(collection, true);
+    Check(m.GetIndex(0) == 0 && m.GetTypeIndex(7) == 7 && m.GetTypeIndex(8) == none &&
+          m.GetIndex(collection[6]) == 6 && m.GetTypeIndex(0xffff1234) == none,
+          "collection index, reserved range and hash lookup");
+    Check(m.Find(3) == &m.definitions[3] && m.Find(collection[6]) == &m.definitions[6] &&
+          !m.Find(0xffff1234), "quest lookup by index or hash");
+    Check(m.MatchesType(6, m.logic[6]) && !m.MatchesType(6, m.logic[5]) &&
+          !m.MatchesType(6, m.fallback), "find the selected logic by type");
+    Check(m.logic.size() == 8 && !m.fallback && m.archive_id == 0x8ffffu,
+          "one slot per definition");
+    std::vector<Id> reports;
+    m.report = [&](const Quest& q) { reports.push_back(q.type); };
+    for (Id i = 0; i < 8; ++i) {
+        Check(m.logic[i] && static_cast<Id>(m.logic[i]->kind) == 7 - i, "assignment by index");
+        list.push_back({1,1,0,i,i,0,-1,0,-1});
+    }
+    m.signals.war.Emit(0, 1);
+    Check(reports == std::vector<Id>{7,6,5,4,3,2,1,0}, "war callbacks in registration order");
+    m.ResetLogic();
+    for (auto& q : list) q.state = 1;
+    m.signals.destroyed.Emit(1);
+    Check(reports.size() == 8 && !m.logic[0] && !m.logic[7], "reset removes base listeners");
+    m.AllocateAndRegisterConversion(none);
+    m.AllocateAndRegisterConversion(9);
+    Check(!m.fallback, "negative and beyond default ignored");
+    m.AllocateAndRegisterConversion(8);
+    Check(m.fallback && m.fallback->kind == Kind::conversion, "size selects default slot");
+    m.ResetLogic();
+    m.AllocateAndRegisterConversion(7);
+    m.AllocateAndRegisterTradeRoute(6);
+    m.AllocateAndRegisterCamp(5);
+    m.AllocateAndRegisterUnit(4);
+    m.AllocateAndRegisterDistrict(3);
+    m.AllocateAndRegisterTechBoost(2);
+    m.AllocateAndRegisterCivicBoost(1);
+    m.AllocateAndRegisterGreatPerson(0);
+    m.AllocateAndRegisterConversion(7);
+    reports.clear();
+    m.signals.destroyed.Emit(0);
+    Check(!m.fallback && reports == std::vector<Id>{6,5,4,3,2,1,0,7},
+          "replacement drops earlier callback, destruction follows new order");
+    const Unit units[] = {{true,5,0,0,1,none,none,{1}}, {true,8,0,0,1}};
+    m.units = units;
+    g.actor.trainable = {true,true};
+    reports.clear();
+    for (auto& q : list) q.state = 1;
+    m.signals.technology.Emit(0, 0);
+    list[4].state = 1;
+    m.signals.civic.Emit(0, 0);
+    Check(reports == std::vector<Id>{4,2,4,1}, "unit cancellation precedes each boost cancellation");
+
+    m.UnsubscribeFromSignals();
+    Check(!m.meeting_signal && m.era_signal == EraSignal::disabled, "manager disconnected");
+    m.signals.met.Emit(1, 2);
+    Check(!g.rng.calls && list.size() == 8, "meeting listener removed");
+    m.SubscribeToSignals();
+    m.world_builder = true;
+    m.UnsubscribeFromSignals();
+    Check(m.meeting_signal, "world builder unsubscribe returns early");
+    m.world_builder = false;
+    m.assigned = 10;
+    g.records.completed = list;
+    m.Uninitialize();
+    Check(!m.meeting_signal && m.logic.empty() && m.archive_id == 0xffffffffu &&
+          !m.assigned && list.empty() && g.records.completed.empty(), "full uninitialization");
+    m.Initialize({collection[6], MakeHash("QUEST_UNKNOWN")}, false);
+    Check(!m.game_present && !m.meeting_signal && m.logic[0] && !m.logic[1] &&
+          m.GetType(Kind::conversion) == none, "missing definition leaves null slot");
+    bool rejected = false;
+    try { m.AttemptNewQuests(1, 0); } catch (const std::logic_error&) { rejected = true; }
+    Check(rejected && !g.rng.calls && list.empty(), "unknown quest fails before selection");
+}
+
+void TestQuestListeners() {
+    Game g;
+    auto& m = g.m;
+    auto& list = g.records.current;
+    m.world_builder = true;
+    m.Initialize({Kind::conversion, Kind::trade_route, Kind::clear_camp, Kind::train_unit,
+                  Kind::district, Kind::tech_boost, Kind::civic_boost, Kind::great_person});
+    m.signals.met.Emit(1, 0);
+    Check(list.empty() && !m.meeting_signal && m.logic[1], "world builder keeps quest listeners");
+    for (Id i = 0; i < 8; ++i) list.push_back({1,1,0,i,i,0,-1,3,-1});
+    m.signals.trade_route.Emit(0, 1);
+    Check(list[1].state == 2, "quest listeners independent of manager subscriptions");
+    for (auto& q : m.logic) q->Clear();
+    list[1].state = 1;
+    m.signals.trade_route.Emit(0, 1);
+    Check(list[1].state == 1, "specific listener released");
+    m.SubscribeConversion(*m.logic[0]);
+    m.SubscribeTradeRoute(*m.logic[1]);
+    m.SubscribeCamp(*m.logic[2]);
+    m.SubscribeUnit(*m.logic[3]);
+    m.SubscribeDistrict(*m.logic[4]);
+    m.SubscribeTechBoost(*m.logic[5]);
+    m.SubscribeCivicBoost(*m.logic[6]);
+    m.SubscribeGreatPerson(*m.logic[7]);
+    c6::Map map{16, 12, true, false};
+    m.map = &map;
+    g.client.capital = Capital{{2,2}, 1};
+    m.camp = 4;
+    c6::great_people::GreatPeople people;
+    m.people = &people;
+    std::vector<Id> reports;
+    m.report = [&](const Quest& q) { reports.push_back(q.type); };
+    m.signals.religion.Emit(1, true, 3);
+    m.signals.trade_route.Emit(0, 1);
+    m.signals.improvement.Emit(4, 0, {1,2});
+    m.signals.unit.Emit(0, 3);
+    m.signals.district.Emit(0, 3);
+    m.signals.tech_boost.Emit(0, 3);
+    m.signals.civic_boost.Emit(0, 3);
+    m.signals.great_person.Emit(0, true, 3);
+    Check(reports == std::vector<Id>{0,1,2,3,4,5,6,7} && g.envoys.received == 9 &&
+          !g.rng.calls, "each specific listener completes its own quest without a draw");
+    m.SubscribeQuest(*m.logic[3]);
+    list[3].state = 1;
+    m.signals.war.Emit(1, 0);
+    Check(list[3].state == 3, "base registration restores war listener");
+    list[3].state = 1;
+    m.signals.unit.Emit(0, 3);
+    Check(list[3].state == 2, "base registration also restores unit listener");
+}
+
+struct EraGame : c6::test::ConstructionFixture {
+    c6::great_people::GreatPeople people;
+    c6::score::Eras scores;
+    c6::eras::GameEras eras{game, people, techs, culture, scores};
+
+    EraGame() {
+        eras.Reset();
+        eras.commemorations.resize(2);
+        eras.choices[2].remaining = 1;
+        game.players[2].id = 2;
+    }
+};
+
+void TestCommemorationRequirement() {
+    using namespace c6::requirements;
+    EraGame f;
+    auto& world = f.eras;
+    auto& turns = f.processor;
+    CommemorationAvailable notice{2};
+    Check(!notice.IsExpired(world) && notice.IsValidForPhase(turns), "one choice, no phase");
+    turns.phase = 0;
+    turns.phases[0].segment->tactical = false;
+    Check(!notice.IsValidForPhase(turns), "commemoration requires tactical phase");
+    turns.phases[0].segment->tactical = true;
+    turns.phases[0].segment->strategic = false;
+    Check(notice.IsValidForPhase(turns), "strategic commands irrelevant");
+
+    PlayerSignals signals;
+    PlayerAlwaysAllowedCommemorationQuest::Begun begun;
+    PlayerView context{f.game.players[2]};
+    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(100),
+                      std::make_shared<ModifierObject>(101)};
+    bool player_present = true, game_interface = true;
+    Id tests = 0;
+    PlayerQueries queries{signals,
+        [&](const Object& o) { return o == params.context ? 2 : 1; },
+        [&](Id id) { return id == 2 && player_present ? &context : nullptr; },
+        nullptr, nullptr, nullptr,
+        [&](const Object& o) {
+            ++tests;
+            return game_interface && o == params.context ? &world : nullptr;
+        }};
+    AdjustPlayerAlwaysAllowCommemorationQuestCount effect;
+    Check(effect.Initialize(-257) && effect.amount == -2 && effect.Initialize() && !effect.amount &&
+          effect.Initialize(511) && effect.amount == 1, "signed Q8 count and zero default");
+    f.game.game_attached = false;
+    Check(!effect.Apply(world, 2) && !effect.Remove(world, 2) && !world.always_allowed[2] &&
+          notice.IsExpired(world), "missing game guard");
+    f.game.game_attached = true;
+    {
+        PlayerAlwaysAllowedCommemorationQuest requirement(queries, begun);
+        Check(requirement.Initialize(params) && requirement.OnInitialize(params) &&
+              requirement.Test() == NotMet, "zero count and replacement subscription");
+        Check(effect.Apply(world, 2) && requirement.Test() == Met && !requirement.IsMet(),
+              "permission change awaits signal");
+        game_interface = false;
+        Check(requirement.Test() == NotMet, "missing game interface");
+        game_interface = true;
+        f.game.game_attached = false;
+        Check(requirement.Test() == NotMet, "detached game");
+        f.game.game_attached = true;
+        player_present = false;
+        Check(requirement.Test() == NotMet, "unresolved context player");
+        tests = 0;
+        requirement.OnCommemorationBegun(0, 2);
+        player_present = true;
+        begun.Emit(2, 1);
+        Check(tests == 0 && !requirement.IsMet(), "missing and unrelated player events ignored");
+        world.effects.commemorated = [&](Id type, Id player) { begun.Emit(type, player); };
+        world.Commemorate(2, 0);
+        Check(tests == 1 && requirement.IsMet() && notice.IsExpired(world),
+              "matching event forwards player once after remaining choices change");
+        Check(effect.Remove(world, 2) && world.always_allowed[2] == 0, "count removed");
+        requirement.OnCommemorationBegun(none, 2);
+        Check(!requirement.IsMet() && tests == 2, "matching player invalidates for any type");
+    }
+    begun.Emit(0, 2);
+    Check(tests == 2 && !f.gameplay.calls, "destruction disconnects listener without RNG");
+}
+
+void TestCommemorationEffects() {
+    namespace mods = c6::modifiers;
+    EraGame f;
+    mods::ModifierSystem system;
+    auto owner = std::make_shared<mods::ModifierObject>(100);
+    Id requests = 0;
+    constexpr Hash hash = 0x98123456u;
+    const CommemorationDefinition rows[] = {{hash, {"second", "missing", "", "first"}},
+                                            {0x8123, {"missing"}}};
+    CommemorationEffects effects{system, rows, [&](Id player, Id subtype, Id value) {
+        ++requests;
+        Check(player == 2 && subtype == 5 && static_cast<Hash>(value) == hash,
+              "commemoration owner uses player subtype and hash");
+        return owner;
+    }};
+    Check(effects.Find(1) == &rows[1] && effects.Find(hash) == rows && !effects.Find(42) &&
+          !effects.MakeObject(2, 42) && effects.MakeObject(2, static_cast<Id>(hash)) == owner,
+          "commemoration index and hash resolution");
+    effects.OnCommemorationBegun_AttachGameEffects(none, 2);
+    effects.OnCommemorationBegun_AttachGameEffects(0, none);
+    effects.OnCommemorationBegun_AttachGameEffects(42, 2);
+    effects.OnCommemorationBegun_AttachGameEffects(1, 2);
+    effects.OnCommemorationEnded_DetachGameEffects(0, none);
+    effects.OnCommemorationEnded_DetachGameEffects(none, 2);
+    Check(requests == 1, "rejected or empty joins skip object creation");
+
+    auto factory = std::make_shared<mods::EffectFactory>();
+    AdjustPlayerAlwaysAllowCommemorationQuestCount adjustment;
+    adjustment.Initialize(256);
+    std::vector<std::string> attached;
+    factory->create = [&](const mods::Definition& definition, const mods::Object& object) {
+        Check(object == owner, "same owner for each definition");
+        attached.push_back(definition->id);
+        mods::Effect effect;
+        effect.apply = [&](const mods::Object&, Id) {
+            system.ClearAllModifierDefinitions();
+            return adjustment.Apply(f.eras, 2);
+        };
+        effect.remove = [&](const mods::Object&, Id) { return adjustment.Remove(f.eras, 2); };
+        return effect;
+    };
+    system.GetLibrary().factories.emplace(0,
+        std::make_shared<mods::DynamicModifierFactory>(mods::Resolve{}, nullptr, factory));
+    for (const auto* name : {"second", "first"}) {
+        auto definition = std::make_shared<mods::SimpleModifierDefinition>();
+        definition->id = name;
+        system.AddModifierDefinition(definition);
+    }
+    f.eras.effects.commemorated = [&](Id type, Id player) {
+        effects.OnCommemorationBegun_AttachGameEffects(type, player);
+    };
+    f.eras.effects.uncommemorated = [&](Id type, Id player) {
+        effects.OnCommemorationEnded_DetachGameEffects(type, player);
+    };
+    f.eras.Commemorate(2, 0);
+    Check(requests == 2 && attached == std::vector<std::string>{"first","second"} &&
+          f.eras.always_allowed[2] == 2 && owner->GetOwnedModifiers().size() == 2,
+          "collect definitions before activation and attach by modifier ID");
+    bool destroyed = false;
+    owner->GetOnDestroyed().Subscribe([&](const mods::Object& obj) {
+        destroyed = obj == owner && !f.eras.always_allowed[2];
+    });
+    f.eras.UncommemorateAll(2);
+    Check(requests == 3 && destroyed && system.GetAllModifiers().empty() && !f.gameplay.calls,
+          "commemoration end destroys the same owner after removing both effects");
+}
+
 void TestSelection() {
     Game g;
     auto& m = g.m;
@@ -124,7 +408,7 @@ void TestSelection() {
     m.AttemptNewQuests(1, 0);
     Check(list.size() == 1 && g.rng.calls == 1, "one concurrent quest per directed pair");
     m.Reset();
-    Check(!m.assigned && list.empty() && history.empty() && m.definitions.empty(), "manager reset");
+    Check(!m.assigned && list.empty() && history.empty() && m.logic.size() == 2 && !m.logic[0] && !m.logic[1], "manager reset");
     m.Initialize({Kind::trade_route});
     Id count = 0;
     m.outgoing_routes = [&](Id from, Id to) {
@@ -162,22 +446,29 @@ void TestSignals() {
     m.OnPlayersMet(0, 2);
     Check(list.empty() && !g.rng.calls, "missing endpoint and major-major meeting");
     g.owners[0].level = g.owners[1].level = CivilizationLevel{true, true};
-    m.OnPlayersMet(0, 1);
+    m.signals.met.Emit(0, 1);
     Check(list.size() == 2 && list[0].client == 0 && list[1].client == 1 &&
           list[1].id == 1 && g.rng.calls == 2, "meeting attempts in both directions");
     g.owners[0].level = CivilizationLevel{true, false};
     g.owners[1].level = CivilizationLevel{false, true};
     m.Initialize({Kind::trade_route});
-    m.OnPlayerChangeEra(0, 2, 2);
+    m.signals.game_era.Emit(2, 2);
+    Check(list.empty(), "game era disconnected in player mode");
+    m.signals.player_era.Emit(0, 2, 2);
     Check(list.size() == 2 && list[0].client == 3 && list[1].client == 1 &&
           list[0].actor == 0 && list[1].actor == 0, "only changing actor receives attempts");
     m.game_eras = true;
     m.Initialize({Kind::trade_route});
-    m.OnGameEraChanged(3, 3);
+    m.signals.player_era.Emit(0, 2, 3);
+    Check(list.empty(), "previous player era listener released");
+    m.signals.game_era.Emit(3, 3);
     Check(list.size() == 4 && list[0].client == 3 && list[0].actor == 2 &&
           list[1].client == 3 && list[1].actor == 0 && list[2].client == 1 &&
           list[2].actor == 2 && list[3].client == 1 && list[3].actor == 0 &&
           g.rng.calls == 8, "ever alive order, client outer loop");
+    m.OnGameEraChanged(2, 3);
+    m.OnPlayerChangeEra(0, 2, 3);
+    Check(g.rng.calls == 8, "existing assignments block direct era callbacks");
     m.OnWarDeclared(Kind::trade_route, 0, 1);
     m.OnWarDeclared(Kind::trade_route, 3, 2);
     Check(list[0].state == 3 && list[1].state == 1 && list[2].state == 1 &&
@@ -222,7 +513,7 @@ void TestLifecycle() {
     m.CancelQuest(q);
     Check(q.state == 3 && q.completed == none && !m.CompleteQuest(q) &&
           g.envoys.order == "1N2NEE3", "cancel only reports");
-    m.OnPlayersMet(0, 1);
+    m.signals.met.Emit(0, 1);
     m.OnTradeRouteStarted(1, 0);
     m.OnTradeRouteStarted(0, none);
     Check(g.records.current.front().state == 1, "wrong destination");
@@ -340,7 +631,7 @@ void TestBoosts() {
     };
     c6::research::ResearchEffects effects;
     effects.dispatch = [&](c6::research::ResearchStep step, Id id) {
-        if (step == c6::research::ResearchStep::game_boosted) m.OnTechnologyBoosted(0, id);
+        if (step == c6::research::ResearchStep::game_boosted) m.signals.tech_boost.Emit(0, id);
     };
     research.TriggerBoost(techs, 3, 0, effects);
     Check(list.front().state == 2 && list.back().state == 2 && g.envoys.received == 2 &&
@@ -478,6 +769,10 @@ void TestDistrictsAndPeople() {
 int main() {
     try {
         TestPlayer();
+        TestCommemorationRequirement();
+        TestCommemorationEffects();
+        TestRegistration();
+        TestQuestListeners();
         TestSelection();
         TestSignals();
         TestLifecycle();
