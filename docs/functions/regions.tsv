@@ -1,0 +1,82 @@
+rva	implementation	test	status	limits
+0x2002a60	c6::regions::Instance::GetID	tests/regions.cpp records	implemented	-
+0x2127a20	c6::regions::Container::GetCount	tests/regions.cpp records	implemented	-
+0x2127a70	c6::regions::Instance::GetArea	tests/regions.cpp records	implemented	-
+0x2127a80	c6::regions::Instance::GetPlotCount	tests/regions.cpp records	implemented	-
+0x2127eb0	c6::regions::Chokepoint::GetFront	tests/regions.cpp lines	implemented	-
+0x2127ec0	c6::regions::Chokepoint::GetBack	tests/regions.cpp lines	implemented	-
+0x21679b0	c6::regions::RoundArray	tests/regions.cpp lines	implemented	Finite cube coordinates, host rounding with signed half steps.
+0x2cf0810	c6::regions::Analysis::orientation	tests/regions.cpp path	implemented	-
+0x2cf1230	c6::regions::Analysis::onSegment	tests/regions.cpp path	implemented	-
+0x2cf1890	c6::regions::Analysis::intersects	tests/regions.cpp path	implemented	-
+0x2cf55b0	c6::regions::Analysis::Initialize	tests/regions.cpp path	implemented	-
+0x2cf55c0	c6::regions::Analysis::Uninitialize	tests/regions.cpp path	partial	Clears points and lines. Triangulation, chain and graph scratch storage external.
+0x2cfc3e0	c6::regions::Round	tests/regions.cpp lines	implemented	-
+0x2d02980	c6::regions::Instance::Instance	tests/regions.cpp records	implemented	Explicit invalid ID until a pool assigns one.
+0x2d029f0	c6::regions::Instance::Initialize	tests/regions.cpp records	implemented	-
+0x2d02a00	c6::regions::Instance::Uninitialize	tests/regions.cpp records	implemented	No effect.
+0x2d02a10	c6::regions::Instance::ChangePlotCount	tests/regions.cpp records	implemented	-
+0x2d02a20	c6::regions::Instance::SetArea	tests/regions.cpp records	implemented	-
+0x2d02a30	c6::regions::Instance::IsChokepoint	tests/regions.cpp records	implemented	Valid linked slots supplied by container.
+0x2d02aa0	c6::regions::Instance::JoinTo	tests/regions.cpp records	implemented	-
+0x2d02b00	c6::regions::Instance::BreakLinkTo	tests/regions.cpp records	implemented	-
+0x2d02b60	c6::regions::Instance::GetLink	tests/regions.cpp records	implemented	-
+0x2d02b70	c6::regions::Chokepoint::Chokepoint	tests/regions.cpp lines	implemented	-
+0x2d02c00	c6::regions::Chokepoint::Initialize	tests/regions.cpp lines, archive	implemented	All 254 archived ordered interiors matched from supplied endpoints.
+0x2d02e90	c6::regions::Chokepoint::Uninitialize	tests/regions.cpp lines	implemented	-
+0x2d02ec0	c6::regions::Chokepoint::SetID	tests/regions.cpp lines	implemented	-
+0x2d02ed0	c6::regions::Chokepoint::JoinRegion	tests/regions.cpp lines	implemented	Rejects even a duplicate when two slots are occupied.
+0x2d03030	c6::regions::Chokepoint::Contains	tests/regions.cpp lines	implemented	-
+0x2d04550	c6::regions::Builder::Builder	tests/regions.cpp path	implemented	-
+0x2d04580	c6::regions::Builder::Initialize	tests/regions.cpp path	implemented	Shared pathfinder with region callbacks.
+0x2d04730	c6::regions::Builder::PathDest	tests/regions.cpp path	implemented	-
+0x2d04770	c6::regions::Builder::RegionValid	tests/regions.cpp path	implemented	Supplied map-analysis points and initialized line records. Archived ownership unresolved.
+0x2d04c60	c6::regions::Builder::JoinRegion	tests/regions.cpp path	implemented	-
+0x2d04ce0	c6::regions::Builder::Uninitialize	tests/regions.cpp path	implemented	-
+0x2d04d20	c6::regions::Builder::Recalculate	tests/regions.cpp calculate	implemented	Uses Calculate with supplied analysis.
+0x2d04d80	c6::regions::Builder::Calculate	tests/regions.cpp calculate, archive	partial	Supplied whole-map analysis. Inferred points yielded 196 regions against 131 saved. See docs/regions.md.
+0x2d050b0	c6::regions::Builder::BuildContinents	tests/regions.cpp continents	implemented	Ordered area rows, shuffled types and terrain setter supplied. Heap fallback tie order unverified.
+0x2d059a0	c6::regions::AreaSplits::AreaSplits	tests/regions.cpp continents	implemented	-
+0x2d05a20	c6::regions::AreaSplits::operator<	tests/regions.cpp continents	implemented	-
+0x2d05ee0	c6::regions::Partition	tests/regions.cpp continents	implemented	Nonempty range with pivot drawn from it.
+0x2d05f70	c6::regions::Median	tests/regions.cpp continents	implemented	-
+0x2d063a0	c6::regions::Analysis::GetChokePointLines	tests/regions.cpp path	implemented	-
+0x2d063d0	c6::regions::Chokepoint::GetID	tests/regions.cpp lines	implemented	-
+0x2d06410	c6::regions::Container::GetChokepoints	tests/regions.cpp records	implemented	-
+0x2d06460	c6::regions::Chokepoint::NumRegions	tests/regions.cpp lines	implemented	-
+0x2d064e0	c6::regions::RegionSplitter::RegionSplitter	tests/regions.cpp marks	implemented	-
+0x2d06670	c6::regions::RegionSplitter::SplitAreaIntoContinents	tests/regions.cpp split	implemented	Initialized area and sufficient types, requires nonempty boundary for connected multi-split.
+0x2d06b00	c6::regions::RegionSplitter::ToHexFromGrid	tests/regions.cpp marks	implemented	-
+0x2d06b80	c6::regions::RegionSplitter::AssignAreasToContinents	tests/regions.cpp split	implemented	Byte-sized continent indices.
+0x2d06de0	c6::regions::RegionSplitter::FillRemainingLandTiles	tests/regions.cpp split	implemented	Valid seed marks and sufficient type list. Terrain writes supplied.
+0x2d07170	c6::regions::Analysis::GetChokePoints	tests/regions.cpp path	implemented	-
+0x2d07180	c6::regions::Container::EditChokepoints	tests/regions.cpp records	implemented	-
+0x2d071d0	c6::regions::Chokepoint::GetStart	tests/regions.cpp lines	implemented	-
+0x2d071e0	c6::regions::Chokepoint::GetEnd	tests/regions.cpp lines	implemented	-
+0x2d076f0	c6::regions::RegionSplitter::BuildContinentFromArea	tests/regions.cpp split	implemented	Immediate terrain setter supplied.
+0x2d077a0	c6::regions::RegionSplitter::MarkPassableAreaTiles_Padded	tests/regions.cpp marks	implemented	-
+0x2d07a60	c6::regions::RegionSplitter::FindMark	tests/regions.cpp marks	implemented	-
+0x2d07b20	c6::regions::RegionSplitter::SetFloodfillSeedLocation	tests/regions.cpp marks	implemented	-
+0x2d07b60	c6::regions::RegionSplitter::ExecuteFloodfill	tests/regions.cpp marks	implemented	One queued entry per cell, optional X wrapping.
+0x2d07ce0	c6::regions::RegionSplitter::CopyMarkGrid	tests/regions.cpp marks	implemented	-
+0x2d07d30	c6::regions::RegionSplitter::AppendFloodfillSeedLocationsFromMarkBoundary	tests/regions.cpp marks	implemented	-
+0x2d07f00	c6::regions::RegionSplitter::FloodfillFromSingularPoints	tests/regions.cpp marks	implemented	Uses work grid for expansion, supplied grid for seeding and counting.
+0x2d08020	c6::regions::RegionSplitter::CountMark	tests/regions.cpp marks	implemented	-
+0x2d080c0	c6::regions::RegionSplitter::BuildContinentFromMark	tests/regions.cpp split	implemented	Immediate terrain setter supplied.
+0x2d08230	c6::regions::RegionSplitter::MarkPassableAreaTiles	tests/regions.cpp marks	implemented	-
+0x2d08ad0	c6::regions::RegionSplitter::SmallerContinent	tests/regions.cpp continents	implemented	-
+0x2d090b0	c6::regions::RegionSplitter::MarkContinentTiles	tests/regions.cpp marks	implemented	-
+0x2d092a0	c6::regions::RegionSplitter::MarkContinentListTiles	tests/regions.cpp marks	implemented	-
+0x2d098b0	c6::regions::Container::Container	tests/regions.cpp records	implemented	-
+0x2d09910	c6::regions::Container::Initialize	tests/regions.cpp records	implemented	-
+0x2d09940	c6::regions::Container::Uninitialize	tests/regions.cpp records	implemented	-
+0x2d09a30	c6::regions::Container::Clear	tests/regions.cpp records	implemented	-
+0x2d09a50	c6::regions::Container::GetCountOfSize	tests/regions.cpp records	implemented	Inclusive signed comparison. Native bool argument unused.
+0x2d09b10	c6::regions::Container::Get	tests/regions.cpp records	implemented	-
+0x2d09b20	c6::regions::Container::Get	tests/regions.cpp records	implemented	-
+0x2d09b30	c6::regions::Container::Add	tests/regions.cpp records	implemented	Normal map sizes, stable slots and high-word generations.
+0x2d09b60	c6::regions::Container::Remove	tests/regions.cpp records	implemented	-
+0x2d09b70	c6::regions::Container::GetChokepoint	tests/regions.cpp records	implemented	-
+0x2d09b80	c6::regions::Container::GetChokepoint	tests/regions.cpp records	implemented	-
+0x2d09b90	c6::regions::Container::AddChokepoint	tests/regions.cpp records	implemented	Normal map sizes, independent slot pool.
+0x2d09bc0	c6::regions::Container::RemoveChokepoint	tests/regions.cpp records	implemented	-
