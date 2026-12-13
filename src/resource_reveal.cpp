@@ -147,13 +147,13 @@ bool Builder::CanHaveResource(const Plot* plot, Id resource, bool replace,
     if (tile.feature != -1) {
         const auto hash = defs.features.at(tile.feature).hash;
         for (const auto& row : defs.resource_features) {
-            if (!std::strcmp(row.GetResourceType(), type.name.c_str()) &&
+            if (!std::strcmp(row.GetResourceType(), type.GetResourceType()) &&
                 initialization::MakeHash(row.GetFeatureType()) == hash) return true;
         }
         return false;
     }
     return Hash(tile.terrain) < defs.terrains.size() &&
-        std::ranges::find(type.valid_terrains, tile.terrain) != type.valid_terrains.end();
+        std::ranges::find(type.GetValidTerrains(), tile.terrain) != type.GetValidTerrains().end();
 }
 
 // Linux XP2 RVA 0x2b6c980
@@ -199,8 +199,11 @@ void Resources::OnPlayerTechResearched(Id source, Id tech) {
     const auto& rules = reveal.rules;
     for (Id id = 0; Hash(id) < rules.defs.resources.size(); ++id) {
         const auto& row = rules.defs.resources[id];
-        if (row.tech == -1 || row.tech != tech) continue;
-        if (row.civic != -1 && !viewer.culture->HasCivic(*rules.culture, row.civic)) continue;
+        // An index-only fixture represents both a name and its resolved reference.
+        if (!row.GetPrereqTech() && row.tech == -1) continue;
+        if (tech == -1 || row.TechIndex() != tech) continue;
+        const auto civic = row.CivicIndex();
+        if (civic != -1 && !viewer.culture->HasCivic(*rules.culture, civic)) continue;
         unlock(id);
     }
 }
@@ -211,8 +214,10 @@ void Resources::OnPlayerCivicCulturevated(Id source, Id civic) {
     const auto& rules = reveal.rules;
     for (Id id = 0; Hash(id) < rules.defs.resources.size(); ++id) {
         const auto& row = rules.defs.resources[id];
-        if (row.civic == -1 || row.civic != civic) continue;
-        if (row.tech != -1 && !viewer.techs->HasTech(*rules.techs, row.tech)) continue;
+        if (!row.GetPrereqCivic() && row.civic == -1) continue;
+        if (civic == -1 || row.CivicIndex() != civic) continue;
+        const auto tech = row.TechIndex();
+        if (tech != -1 && !viewer.techs->HasTech(*rules.techs, tech)) continue;
         unlock(id);
     }
 }

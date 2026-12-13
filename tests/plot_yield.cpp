@@ -1,5 +1,13 @@
 #include "c6/plot_yield.hpp"
 #include "c6/player_effects.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/definition/definition_feature_adjacent_yield.hpp"
+#include "c6/definition/definition_feature_yield_change.hpp"
+#include "c6/definition/definition_improvement_valid_resource.hpp"
+#include "c6/definition/definition_resource_harvest.hpp"
+#include "c6/definition/definition_resource_yield_change.hpp"
+#include "c6/definition/definition_terrain_yield_change.hpp"
+#include "c6/definition/definition_yield.hpp"
 
 #include <iostream>
 #include <limits>
@@ -67,6 +75,139 @@ void CheckResourceIndex() {
     Check(resource.GetCollectionIndex() == 0x80000007u, "resource index preserves high bit");
 }
 
+void CheckResourceDefinition() {
+    Resource resource{0x81234567u, 456, "bonus"};
+    Check(resource.GetTypeHash() == 0x81234567u && resource.GetResourceTypeHash() == 0x81234567u,
+          "shared unsigned resource hash");
+    resource.SetResourceType("RESOURCE_TEST");
+    resource.SetResourceClassType("RESOURCECLASS_ARTIFACT");
+    resource.SetPeakEra("ERA_TEST");
+    Check(resource.GetTypeName() == resource.GetResourceType()
+        && resource.GetResourceType() == resource.name.c_str() && resource.name == "RESOURCE_TEST"
+        && resource.GetTypeHash() == c6::initialization::MakeHash("RESOURCE_TEST")
+        && resource.GetResourceClassType() == resource.class_name.c_str()
+        && resource.class_hash == artifact_class && resource.GetPeakEra() == resource.peak_era.c_str()
+        && resource.peak_era == "ERA_TEST", "resource strings and hashes");
+    resource.SetResourceType("");
+    Check(resource.GetResourceTypeHash() == 0xffffffffu, "empty string still hashed");
+    resource.SetResourceType(nullptr);
+    resource.SetResourceClassType(nullptr);
+    resource.SetPeakEra(nullptr);
+    Check(!resource.GetTypeHash() && !resource.class_hash && !*resource.GetResourceType()
+        && !*resource.GetResourceClassType() && !*resource.GetPeakEra(), "null clears strings and hashes");
+
+    resource.SetHappiness(low);
+    resource.SetSeaFrequency(limit);
+    resource.SetFrequency(-8);
+    Check(resource.GetFrequency() == -8 && resource.GetSeaFrequency() == limit
+        && resource.GetHappiness() == low, "independent signed resource properties");
+    Check(!resource.GetPrereqCivic() && !resource.GetPrereqTech()
+        && !resource.GetPrereqCivicReference() && !resource.GetPrereqTechReference(),
+          "absent prerequisite names and references");
+    resource.SetPrereqTech("TECH_TEST");
+    resource.SetPrereqCivic("");
+    Check(resource.GetPrereqTech() == resource.prereq_tech->c_str()
+        && *resource.prereq_tech == "TECH_TEST" && resource.GetPrereqCivic()
+        && !*resource.GetPrereqCivic(), "empty civic remains present");
+    resource.SetPrereqTech("");
+    resource.SetPrereqCivic("CIVIC_TEST");
+    Check(resource.GetPrereqCivic() == resource.prereq_civic->c_str()
+        && *resource.prereq_civic == "CIVIC_TEST" && resource.GetPrereqTech()
+        && !*resource.GetPrereqTech(), "empty technology remains present");
+    const c6::research::Technology tech{11};
+    const c6::civics::Civic civic{12};
+    resource.SetPrereqTechReference(&tech);
+    resource.SetPrereqCivicReference(&civic);
+    resource.SetPrereqTech(nullptr);
+    resource.SetPrereqCivic(nullptr);
+    Check(!resource.GetPrereqTech() && !resource.GetPrereqCivic()
+        && resource.GetPrereqTechReference() == &tech && resource.GetPrereqCivicReference() == &civic,
+          "clearing optional names preserves resolved pointers");
+    resource.SetPrereqTechReference(nullptr);
+    resource.SetPrereqCivicReference(nullptr);
+    Check(!resource.GetPrereqTechReference() && !resource.GetPrereqCivicReference(),
+          "clearing resolved prerequisites");
+
+    GameCore::Definition::Resource_Harvest harvest;
+    GameCore::Definition::Improvement_ValidResource improvement;
+    const auto& harvests = resource.GetHarvests();
+    const auto& valid = resource.GetImprovementCollection();
+    resource.harvests = {nullptr, &harvest, &harvest};
+    resource.improvements = {&improvement, nullptr};
+    resource.valid_terrains = {2, 1, 2};
+    resource.changes = {std::nullopt, Change{1, 5}};
+    Check(&harvests == &resource.harvests && harvests[2] == &harvest
+        && &valid == &resource.improvements && valid[0] == &improvement
+        && &resource.GetValidTerrains() == &resource.valid_terrains
+        && &resource.GetYieldChangeCollection() == &resource.changes, "ordered reference collections");
+}
+
+void CheckPlotYieldData() {
+    Fixture f;
+    PlotYieldData data;
+    Check(!data.GetPlot() && data.GetPlotIndex(f.map) == -1
+        && data.GetPlotLocation() == c6::PlotCoord::Default() && data.GetPlotYields().empty(),
+          "unbound plot sentinels");
+    auto plot = f.center;
+    plot.index = 999;
+    data.plot = &plot;
+    Check(data.GetPlot() == &plot && data.GetPlotIndex(f.map) == f.center.index
+        && data.GetPlotLocation() == f.center.location, "geometry lookup uses live coordinates");
+    plot.location = {1, 2};
+    Check(data.GetPlotIndex(f.map) == f.center.index + 1 && data.GetPlotLocation() == plot.location,
+          "location is borrowed");
+    data.changes = {{3, low}, {3, limit}};
+    auto copy = data.GetPlotYields();
+    Check(copy.size() == 2 && copy[0].amount == low && copy[1].amount == limit,
+          "yield copy retains duplicate order");
+    copy.front().amount = 1;
+    Check(data.changes.front().amount == low, "yield copy owns independent storage");
+}
+
+void CheckBoundDefinitions() {
+    Fixture f;
+    GameCore::Definition::Terrain_YieldChange terrain;
+    GameCore::Definition::Feature_YieldChange feature;
+    GameCore::Definition::Resource_YieldChange resource;
+    GameCore::Definition::Feature_AdjacentYield adjacent;
+    GameCore::Definition::Yield yield;
+    terrain.m_TerrainTypeHash = 111;
+    feature.m_FeatureTypeHash = 222;
+    feature.m_YieldTypeHash = terrain.m_YieldTypeHash = production;
+    terrain.m_YieldChange = 2;
+    feature.m_YieldChange = -1;
+    resource.m_YieldChange = 4;
+    adjacent.m_YieldChange = 3;
+    yield.m_CollectionIndex = 1;
+    f.defs.terrain_changes = {terrain, {111, {production, 50}}};
+    f.defs.feature_changes = {feature};
+    auto& type = f.defs.resources[0];
+    type.changes = {std::nullopt, ResourceYield{resource}};
+    f.defs.features[2].adjacent = {adjacent, adjacent};
+    f.plot.terrain = f.plot.feature = f.plot.resource = 0;
+    f.neighbor(0).feature = 2;
+    const auto result = [&] { return f.rules.GetPlotYield(f.center, 1, 0, false); };
+    Check(result() == 3, "terrain doubled then feature subtracted, null yield references skipped");
+    resource.m_YieldReference = adjacent.m_YieldReference = &yield;
+    Check(result() == 13, "resource and duplicate adjacent references use collection index");
+    f.techs.definitions[1].collection_index = f.culture.definitions[1].collection_index = 1;
+    type.SetPrereqTechReference(&f.techs.definitions[1]);
+    type.SetPrereqCivicReference(&f.culture.definitions[1]);
+    Check(result() == 9, "locked resource suppressed");
+    f.tech_state.acquired[1] = true;
+    Check(result() == 9, "civic required after technology");
+    f.civic_state.acquired[1] = true;
+    Check(result() == 13, "both resolved prerequisites acquired");
+    f.defs.features[2].SetIsDoubleAdjacentTerrainYield(false);
+    terrain.m_YieldChange = 7;
+    Check(result() == 16, "live terrain and feature flags");
+    f.defs.features[0].SetIsNaturalWonder(true);
+    feature.m_YieldChange = 8;
+    Check(result() == 18, "natural wonder replaces terrain before resource and adjacent changes");
+    yield.m_CollectionIndex = 0;
+    Check(result() == 8, "changed reference index takes effect without rebuilding collections");
+}
+
 void CheckTerrainDefinition() {
     Terrain terrain{0xf1234567u};
     terrain.collection_index = 0x80000002u;
@@ -75,6 +216,16 @@ void CheckTerrainDefinition() {
         && terrain.GetTerrainTypeHash() == 0xf1234567u, "terrain index and shared type hash");
     Check(terrain.GetTypeName() == terrain.name.c_str()
         && terrain.GetTypeName() == terrain.GetTerrainType(), "terrain type string storage");
+    terrain.SetTerrainType("TERRAIN_NEW");
+    Check(terrain.name == "TERRAIN_NEW" && terrain.hash == c6::initialization::MakeHash("TERRAIN_NEW"),
+          "terrain type updates hash");
+    terrain.SetTerrainType(nullptr);
+    Check(terrain.name.empty() && !terrain.hash, "null clears terrain type");
+    terrain.water = true;
+    terrain.SetIsMountain(true);
+    Check(terrain.IsMountain() && terrain.IsWater(), "independent mountain flag");
+    terrain.SetIsMountain(false);
+    Check(!terrain.IsMountain() && terrain.IsWater(), "clearing mountain preserves water");
     terrain.antiquity_priority = low;
     terrain.defense_modifier = limit;
     Check(terrain.GetAntiquityPriority() == low && terrain.GetDefenseModifier() == limit,
@@ -101,6 +252,21 @@ void CheckFeatureDefinition() {
         && feature.GetFeatureTypeHash() == 0x80000003u, "feature index and shared type hash");
     Check(feature.GetTypeName() == feature.name.c_str()
         && feature.GetTypeName() == feature.GetFeatureType(), "feature type string storage");
+    feature.SetFeatureType("FEATURE_NEW");
+    Check(feature.name == "FEATURE_NEW" && feature.hash == c6::initialization::MakeHash("FEATURE_NEW"),
+          "feature type updates hash");
+    feature.SetFeatureType(nullptr);
+    Check(feature.name.empty() && !feature.hash, "null clears feature type");
+    feature.SetIsNaturalWonder(true);
+    feature.SetIsDoubleAdjacentTerrainYield(true);
+    Check(feature.IsNaturalWonder() && feature.IsDoubleAdjacentTerrainYield(), "distinct yield flags");
+    feature.SetIsNaturalWonder(false);
+    feature.SetIsDoubleAdjacentTerrainYield(false);
+    Check(!feature.IsNaturalWonder() && !feature.IsDoubleAdjacentTerrainYield(), "clear both flags");
+    GameCore::Definition::Feature_YieldChange row;
+    feature.yield_changes = {nullptr, &row};
+    Check(&feature.GetYieldChanges() == &feature.yield_changes && feature.GetYieldChanges()[1] == &row,
+          "feature-specific yield rows");
     Check(feature.GetCustomPlacement() == nullptr, "absent placement");
     feature.custom_placement = "";
     Check(feature.GetCustomPlacement() && *feature.GetCustomPlacement() == 0, "empty placement");
@@ -753,6 +919,9 @@ void CheckGranary() {
 int main() {
     try {
         CheckResourceIndex();
+        CheckResourceDefinition();
+        CheckPlotYieldData();
+        CheckBoundDefinitions();
         CheckTerrainDefinition();
         CheckFeatureDefinition();
         CheckNamesAndPlayers();
@@ -1277,16 +1446,6 @@ void test_0x21f8a20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21f8a20";
 }
-// XP2 test 0x2233950
-void test_0x2233950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2233950";
-}
-// XP2 test 0x21f8a80
-void test_0x21f8a80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21f8a80";
-}
 // XP2 test 0x2233970
 void test_0x2233970() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1336,11 +1495,6 @@ void test_0x285fc90() {
 void test_0x21f8ac0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21f8ac0";
-}
-// XP2 test 0x2233a30
-void test_0x2233a30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2233a30";
 }
 // XP2 test 0x2233a50
 void test_0x2233a50() {
@@ -1467,11 +1621,6 @@ void test_0x22935a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22935a0";
 }
-// XP2 test 0x21d6720
-void test_0x21d6720() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21d6720";
-}
 // XP2 test 0x2293890
 void test_0x2293890() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1516,16 +1665,6 @@ void test_0x22fccb0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22fccb0";
 }
-// XP2 test 0x1fe7d70
-void test_0x1fe7d70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe7d70";
-}
-// XP2 test 0x20e33f0
-void test_0x20e33f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20e33f0";
-}
 // XP2 test 0x226b650
 void test_0x226b650() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1535,26 +1674,6 @@ void test_0x226b650() {
 void test_0x226b660() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x226b660";
-}
-// XP2 test 0x2d85380
-void test_0x2d85380() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d85380";
-}
-// XP2 test 0x226b670
-void test_0x226b670() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226b670";
-}
-// XP2 test 0x2be57c0
-void test_0x2be57c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be57c0";
-}
-// XP2 test 0x226b680
-void test_0x226b680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226b680";
 }
 // XP2 test 0x226b690
 void test_0x226b690() {
@@ -1576,85 +1695,15 @@ void test_0x226b6a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x226b6a0";
 }
-// XP2 test 0x2be57d0
-void test_0x2be57d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be57d0";
-}
-// XP2 test 0x2215180
-void test_0x2215180() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2215180";
-}
-// XP2 test 0x2b74d70
-void test_0x2b74d70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b74d70";
-}
-// XP2 test 0x22151a0
-void test_0x22151a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22151a0";
-}
-// XP2 test 0x242bf60
-void test_0x242bf60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242bf60";
-}
-// XP2 test 0x2215200
-void test_0x2215200() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2215200";
-}
 // XP2 test 0x226b6b0
 void test_0x226b6b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x226b6b0";
 }
-// XP2 test 0x20f3600
-void test_0x20f3600() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20f3600";
-}
-// XP2 test 0x2215260
-void test_0x2215260() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2215260";
-}
-// XP2 test 0x1fe6ad0
-void test_0x1fe6ad0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fe6ad0";
-}
-// XP2 test 0x20dfa00
-void test_0x20dfa00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20dfa00";
-}
-// XP2 test 0x22152a0
-void test_0x22152a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22152a0";
-}
 // XP2 test 0x226b6c0
 void test_0x226b6c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x226b6c0";
-}
-// XP2 test 0x2d85390
-void test_0x2d85390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d85390";
-}
-// XP2 test 0x226b6d0
-void test_0x226b6d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x226b6d0";
-}
-// XP2 test 0x21d5560
-void test_0x21d5560() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21d5560";
 }
 // XP2 test 0x231fb50
 void test_0x231fb50() {
@@ -1666,35 +1715,10 @@ void test_0x231fc10() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x231fc10";
 }
-// XP2 test 0x2194c70
-void test_0x2194c70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2194c70";
-}
 // XP2 test 0x231fc40
 void test_0x231fc40() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x231fc40";
-}
-// XP2 test 0x2b74860
-void test_0x2b74860() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b74860";
-}
-// XP2 test 0x231fc70
-void test_0x231fc70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x231fc70";
-}
-// XP2 test 0x242bf90
-void test_0x242bf90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242bf90";
-}
-// XP2 test 0x231fca0
-void test_0x231fca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x231fca0";
 }
 // XP2 test 0x21d68a0
 void test_0x21d68a0() {
@@ -1726,20 +1750,10 @@ void test_0x2320020() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2320020";
 }
-// XP2 test 0x2d0cc80
-void test_0x2d0cc80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d0cc80";
-}
 // XP2 test 0x23200e0
 void test_0x23200e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23200e0";
-}
-// XP2 test 0x21d6820
-void test_0x21d6820() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21d6820";
 }
 // XP2 test 0x23203d0
 void test_0x23203d0() {
@@ -1859,16 +1873,6 @@ void test_0x2271fd0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2271fd0";
 }
-// XP2 test 0x2d61540
-void test_0x2d61540() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d61540";
-}
-// XP2 test 0x2271fe0
-void test_0x2271fe0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2271fe0";
-}
 // XP2 test 0x2271ff0
 void test_0x2271ff0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1898,11 +1902,6 @@ void test_0x2272010() {
 void test_0x2272020() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2272020";
-}
-// XP2 test 0x2219c00
-void test_0x2219c00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2219c00";
 }
 // XP2 test 0x2272030
 void test_0x2272030() {
@@ -2005,25 +2004,5 @@ void test_0x243d770() {
 void test_0x23f1ca0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23f1ca0";
-}
-// XP2 test 0x23ee2e0
-void test_0x23ee2e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ee2e0";
-}
-// XP2 test 0x2342580
-void test_0x2342580() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2342580";
-}
-// XP2 test 0x23ee420
-void test_0x23ee420() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ee420";
-}
-// XP2 test 0x23f1ce0
-void test_0x23f1ce0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23f1ce0";
 }
 #endif // XP2 scaffold

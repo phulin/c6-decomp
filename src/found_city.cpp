@@ -574,6 +574,7 @@ void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
 // Linux XP2 RVA 0x23edd30
 PlotYieldObject::PlotYieldObject(const World& world, Id plot, WorkerCityID city, Id improvement)
     : ModifierObject(0), world(world), plot(plot), city(city), improvement(improvement) {
+    if (const auto* map = world.grants.game.map) data.plot = map->GetPlot(plot);
     temporary = true;
 }
 

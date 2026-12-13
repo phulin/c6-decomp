@@ -1,5 +1,11 @@
 #include "c6/plot_yield.hpp"
 #include "c6/visibility.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/definition/definition_feature_adjacent_yield.hpp"
+#include "c6/definition/definition_feature_yield_change.hpp"
+#include "c6/definition/definition_resource_yield_change.hpp"
+#include "c6/definition/definition_terrain_yield_change.hpp"
+#include "c6/definition/definition_yield.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -76,11 +82,196 @@ bool contains(const std::vector<T>& values, T target) {
     return std::find(values.begin(), values.end(), target) != values.end();
 }
 
+template<class Definition>
+bool matches(const BaseYieldRow<Definition>& row, Hash type, const YieldTypes& names, Index yield) {
+    if (const auto* value = std::get_if<BaseChange>(&row.source))
+        return value->type == type && names.NameToYieldType(value->change.yield) == yield;
+    const auto* def = std::get<1>(row.source);
+    if constexpr (requires { def->GetTerrainTypeHash(); }) {
+        if (def->GetTerrainTypeHash() != type) return false;
+    } else {
+        if (def->GetFeatureTypeHash() != type) return false;
+    }
+    return names.NameToYieldType(def->GetYieldTypeHash()) == yield;
+}
+
+template<class Definition>
+Index amount(const BaseYieldRow<Definition>& row) {
+    if (const auto* value = std::get_if<BaseChange>(&row.source)) return value->change.amount;
+    return std::get<1>(row.source)->GetYieldChange();
+}
+
+template<class Definition>
+std::optional<Index> matching_amount(const ResolvedYieldRow<Definition>& row, Index yield) {
+    if (const auto* value = std::get_if<Change>(&row.source)) {
+        if (value->yield == -1 || value->yield != yield) return {};
+        return value->amount;
+    }
+    const auto* def = std::get<1>(row.source);
+    const auto* ref = def->GetYieldReference();
+    if (!ref || static_cast<Index>(ref->GetCollectionIndex()) != yield) return {};
+    return def->GetYieldChange();
+}
+
 bool matches(const Change& change, Index yield) {
     return change.yield != -1 && change.yield == yield;
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2219c00
+void Terrain::SetTerrainType(const char* value) {
+    name = value ? value : "";
+    hash = value ? initialization::MakeHash(name.c_str()) : 0;
+}
+
+// Linux XP2 RVA 0x2d61540
+bool Terrain::IsMountain() const { return mountain; }
+
+// Linux XP2 RVA 0x2271fe0
+void Terrain::SetIsMountain(bool value) { mountain = value; }
+
+// Linux XP2 RVA 0x21f8a80
+void Feature::SetFeatureType(const char* value) {
+    name = value ? value : "";
+    hash = value ? initialization::MakeHash(name.c_str()) : 0;
+}
+
+// Linux XP2 RVA 0x2233950
+void Feature::SetIsDoubleAdjacentTerrainYield(bool value) { double_adjacent_terrain = value; }
+
+// Linux XP2 RVA 0x2233a30
+void Feature::SetIsNaturalWonder(bool value) { natural_wonder = value; }
+
+// Linux XP2 RVA 0x21d6720
+const std::vector<const GameCore::Definition::Feature_YieldChange*>& Feature::GetYieldChanges() const {
+    return yield_changes;
+}
+
+// Linux XP2 RVA 0x1fe7d70
+Hash Resource::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x20dfa00
+Hash Resource::GetResourceTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x20e33f0
+const char* Resource::GetTypeName() const { return name.c_str(); }
+
+// Linux XP2 RVA 0x1fe6ad0
+const char* Resource::GetResourceType() const { return name.c_str(); }
+
+// Linux XP2 RVA 0x20f3600
+const char* Resource::GetResourceClassType() const { return class_name.c_str(); }
+
+// Linux XP2 RVA 0x2be57d0
+const char* Resource::GetPeakEra() const { return peak_era.c_str(); }
+
+// Linux XP2 RVA 0x22152a0
+void Resource::SetResourceType(const char* value) {
+    name = value ? value : "";
+    hash = value ? initialization::MakeHash(name.c_str()) : 0;
+}
+
+// Linux XP2 RVA 0x2215260
+void Resource::SetResourceClassType(const char* value) {
+    class_name = value ? value : "";
+    class_hash = value ? initialization::MakeHash(class_name.c_str()) : 0;
+}
+
+// Linux XP2 RVA 0x2215180
+void Resource::SetPeakEra(const char* value) { peak_era = value ? value : ""; }
+
+// Linux XP2 RVA 0x2d85380
+Index Resource::GetFrequency() const { return frequency; }
+
+// Linux XP2 RVA 0x226b670
+void Resource::SetFrequency(Index value) { frequency = value; }
+
+// Linux XP2 RVA 0x2be57c0
+Index Resource::GetHappiness() const { return happiness; }
+
+// Linux XP2 RVA 0x226b680
+void Resource::SetHappiness(Index value) { happiness = value; }
+
+// Linux XP2 RVA 0x2d85390
+Index Resource::GetSeaFrequency() const { return sea_frequency; }
+
+// Linux XP2 RVA 0x226b6d0
+void Resource::SetSeaFrequency(Index value) { sea_frequency = value; }
+
+// Linux XP2 RVA 0x2b74d70
+const char* Resource::GetPrereqCivic() const {
+    return prereq_civic ? prereq_civic->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x22151a0
+void Resource::SetPrereqCivic(const char* value) {
+    if (value) prereq_civic = value;
+    else prereq_civic.reset();
+}
+
+// Linux XP2 RVA 0x2b74860
+const civics::Civic* Resource::GetPrereqCivicReference() const { return civic_reference; }
+
+// Linux XP2 RVA 0x231fc70
+void Resource::SetPrereqCivicReference(const civics::Civic* value) { civic_reference = value; }
+
+// Linux XP2 RVA 0x242bf60
+const char* Resource::GetPrereqTech() const { return prereq_tech ? prereq_tech->c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2215200
+void Resource::SetPrereqTech(const char* value) {
+    if (value) prereq_tech = value;
+    else prereq_tech.reset();
+}
+
+// Linux XP2 RVA 0x242bf90
+const research::Technology* Resource::GetPrereqTechReference() const { return tech_reference; }
+
+// Linux XP2 RVA 0x231fca0
+void Resource::SetPrereqTechReference(const research::Technology* value) { tech_reference = value; }
+
+// Linux XP2 RVA 0x21d5560
+const std::vector<const GameCore::Definition::Resource_Harvest*>& Resource::GetHarvests() const {
+    return harvests;
+}
+
+// Linux XP2 RVA 0x2194c70
+const std::vector<const GameCore::Definition::Improvement_ValidResource*>& Resource::GetImprovementCollection() const {
+    return improvements;
+}
+
+// Linux XP2 RVA 0x2d0cc80
+const std::vector<Index>& Resource::GetValidTerrains() const { return valid_terrains; }
+
+// Linux XP2 RVA 0x21d6820
+const std::vector<std::optional<ResourceYield>>& Resource::GetYieldChangeCollection() const {
+    return changes;
+}
+
+// Linux XP2 RVA 0x23ee2e0
+const Map::Plot* PlotYieldData::GetPlot() const { return plot; }
+
+// Linux XP2 RVA 0x2342580
+Index PlotYieldData::GetPlotIndex(const Map& map) const { return plot ? plot->GetIndex(map) : -1; }
+
+// Linux XP2 RVA 0x23ee420
+PlotCoord PlotYieldData::GetPlotLocation() const {
+    return plot ? plot->GetLocation() : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x23f1ce0
+std::vector<Change> PlotYieldData::GetPlotYields() const { return changes; }
+
+Index Resource::TechIndex() const {
+    const auto* ref = GetPrereqTechReference();
+    return ref ? static_cast<Index>(ref->GetCollectionIndex()) : tech;
+}
+
+Index Resource::CivicIndex() const {
+    const auto* ref = GetPrereqCivicReference();
+    return ref ? static_cast<Index>(ref->GetCollectionIndex()) : civic;
+}
 
 // Linux XP2 RVA 0x1fcd1c0
 std::uint32_t Resource::GetCollectionIndex() const noexcept { return collection_index; }
@@ -199,7 +390,7 @@ const std::vector<Index>& Feature::GetAdjacentFeatures() const { return adjacent
 const std::vector<Index>& Feature::GetAdjacentTerrains() const { return adjacent_terrains; }
 
 // Linux XP2 RVA 0x2bf6a90
-const std::vector<Change>& Feature::GetAdjacentYields() const { return adjacent; }
+const std::vector<AdjacentYield>& Feature::GetAdjacentYields() const { return adjacent; }
 
 // Linux XP2 RVA 0x21d6780
 const std::vector<Change>& Feature::GetFeatureRemoveCollection() const { return removal_yields; }
@@ -331,12 +522,13 @@ bool Rules::IsResourceVisible(const Player& player, Index resource) const {
     }
     const auto& type = defs.resources[index];
     for (const auto& row : defs.conditions) {
-        if (row && row->resource == type.hash && row->unlocks_from_effect) {
+        if (row && row->resource == type.GetResourceTypeHash() && row->unlocks_from_effect) {
             return false;
         }
     }
-    return (type.tech == -1 || has_tech(player, type.tech))
-        && (type.civic == -1 || has_civic(player, type.civic));
+    const auto tech = type.TechIndex();
+    const auto civic = type.CivicIndex();
+    return (tech == -1 || has_tech(player, tech)) && (civic == -1 || has_civic(player, civic));
 }
 
 // Linux XP2 RVA 0x2b6c8b0
@@ -803,7 +995,7 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
             if (row->resource && type.class_hash != artifact_class) {
                 contribute();
             }
-            if (type.class_name == row->resource_class) {
+            if (type.GetResourceClassType() == row->resource_class) {
                 contribute();
             }
         }
@@ -1002,8 +1194,8 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
 
     if (data.terrain != -1) {
         const auto type = defs.terrains.at(data.terrain).GetTerrainTypeHash();
-        for (const auto& row : defs.terrain_changes) {
-            if (row.type != type || names.NameToYieldType(row.change.yield) != yield) {
+        for (const auto& entry : defs.terrain_changes) {
+            if (!matches(entry, type, names, yield)) {
                 continue;
             }
             Index multiplier = 1;
@@ -1016,7 +1208,7 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
                     }
                 }
             }
-            total = multiply(row.change.amount, multiplier);
+            total = multiply(amount(entry), multiplier);
             break;
         }
     }
@@ -1025,9 +1217,9 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
         if (feature.IsNaturalWonder()) {
             total = 0;
         }
-        for (const auto& row : defs.feature_changes) {
-            if (row.type == feature.GetFeatureTypeHash() && names.NameToYieldType(row.change.yield) == yield) {
-                total = add(total, row.change.amount);
+        for (const auto& entry : defs.feature_changes) {
+            if (matches(entry, feature.GetFeatureTypeHash(), names, yield)) {
+                total = add(total, amount(entry));
                 break;
             }
         }
@@ -1035,9 +1227,10 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
     total = add(total, features.GetPlotYield(plot.index, yield));
     const auto visible = GetVisibleResource(player, data.resource);
     if (visible != -1) {
-        for (const auto& row : defs.resources.at(visible).changes) {
-            if (row && matches(*row, yield)) {
-                total = add(total, row->amount);
+        for (const auto& entry : defs.resources.at(visible).GetYieldChangeCollection()) {
+            if (!entry) continue;
+            if (const auto change = matching_amount(*entry, yield)) {
+                total = add(total, *change);
                 break;
             }
         }
@@ -1083,9 +1276,9 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
         }
         const auto& other = plots.at(neighbor->index);
         if (other.feature != -1) {
-            for (const auto& row : defs.features.at(other.feature).GetAdjacentYields()) {
-                if (matches(row, yield)) {
-                    total = add(total, row.amount);
+            for (const auto& entry : defs.features.at(other.feature).GetAdjacentYields()) {
+                if (const auto change = matching_amount(entry, yield)) {
+                    total = add(total, *change);
                 }
             }
         }
@@ -1580,14 +1773,6 @@ void c6::plot_yield::Feature::SetDefenseModifier(int32 defenseModifier) {
 void c6::plot_yield::Feature::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21f8a20";
 }
-// XP2 pending 0x2233950
-void c6::plot_yield::Feature::SetIsDoubleAdjacentTerrainYield(bool doubleAdjacentTerrainYield) {
-    throw "TODO: reconstruct 0x2233950";
-}
-// XP2 pending 0x21f8a80
-void c6::plot_yield::Feature::SetFeatureType(const char * featureType) {
-    throw "TODO: reconstruct 0x21f8a80";
-}
 // XP2 pending 0x2233970
 void c6::plot_yield::Feature::SetIsFollowRulesInWB(bool followRulesInWB) {
     throw "TODO: reconstruct 0x2233970";
@@ -1627,10 +1812,6 @@ const char * c6::plot_yield::Feature::GetName() const {
 // XP2 pending 0x21f8ac0
 void c6::plot_yield::Feature::SetName(const char * name) {
     throw "TODO: reconstruct 0x21f8ac0";
-}
-// XP2 pending 0x2233a30
-void c6::plot_yield::Feature::SetIsNaturalWonder(bool naturalWonder) {
-    throw "TODO: reconstruct 0x2233a30";
 }
 // XP2 pending 0x2233a50
 void c6::plot_yield::Feature::SetIsNoAdjacentFeatures(bool noAdjacentFeatures) {
@@ -1732,10 +1913,6 @@ void c6::plot_yield::Feature::SetUnitMovements(GameCore::Definition::Feature_Uni
 void c6::plot_yield::Feature::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
     throw "TODO: reconstruct 0x22935a0";
 }
-// XP2 pending 0x21d6720
-const GameCore::Definition::Feature_YieldChangeReferenceCollection & c6::plot_yield::Feature::GetYieldChanges() const {
-    throw "TODO: reconstruct 0x21d6720";
-}
 // XP2 pending 0x2293890
 void c6::plot_yield::Feature::SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges) {
     throw "TODO: reconstruct 0x2293890";
@@ -1772,14 +1949,6 @@ void c6::plot_yield::Resource::SetDatabaseRowId(int32 rowId) {
 void c6::plot_yield::Resource::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fccb0";
 }
-// XP2 pending 0x1fe7d70
-uint32 c6::plot_yield::Resource::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe7d70";
-}
-// XP2 pending 0x20e33f0
-const char * c6::plot_yield::Resource::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e33f0";
-}
 // XP2 pending 0x226b650
 void c6::plot_yield::Resource::SetIsAdjacentToLand(bool adjacentToLand) {
     throw "TODO: reconstruct 0x226b650";
@@ -1787,22 +1956,6 @@ void c6::plot_yield::Resource::SetIsAdjacentToLand(bool adjacentToLand) {
 // XP2 pending 0x226b660
 void c6::plot_yield::Resource::SetIsClumped(bool clumped) {
     throw "TODO: reconstruct 0x226b660";
-}
-// XP2 pending 0x2d85380
-int32 c6::plot_yield::Resource::GetFrequency() const {
-    throw "TODO: reconstruct 0x2d85380";
-}
-// XP2 pending 0x226b670
-void c6::plot_yield::Resource::SetFrequency(int32 frequency) {
-    throw "TODO: reconstruct 0x226b670";
-}
-// XP2 pending 0x2be57c0
-int32 c6::plot_yield::Resource::GetHappiness() const {
-    throw "TODO: reconstruct 0x2be57c0";
-}
-// XP2 pending 0x226b680
-void c6::plot_yield::Resource::SetHappiness(int32 happiness) {
-    throw "TODO: reconstruct 0x226b680";
 }
 // XP2 pending 0x226b690
 void c6::plot_yield::Resource::SetIsLakeEligible(bool lakeEligible) {
@@ -1820,69 +1973,13 @@ void c6::plot_yield::Resource::SetName(const char * name) {
 void c6::plot_yield::Resource::SetIsNoRiver(bool noRiver) {
     throw "TODO: reconstruct 0x226b6a0";
 }
-// XP2 pending 0x2be57d0
-const char * c6::plot_yield::Resource::GetPeakEra() const {
-    throw "TODO: reconstruct 0x2be57d0";
-}
-// XP2 pending 0x2215180
-void c6::plot_yield::Resource::SetPeakEra(const char * peakEra) {
-    throw "TODO: reconstruct 0x2215180";
-}
-// XP2 pending 0x2b74d70
-const char * c6::plot_yield::Resource::GetPrereqCivic() const {
-    throw "TODO: reconstruct 0x2b74d70";
-}
-// XP2 pending 0x22151a0
-void c6::plot_yield::Resource::SetPrereqCivic(const char * prereqCivic) {
-    throw "TODO: reconstruct 0x22151a0";
-}
-// XP2 pending 0x242bf60
-const char * c6::plot_yield::Resource::GetPrereqTech() const {
-    throw "TODO: reconstruct 0x242bf60";
-}
-// XP2 pending 0x2215200
-void c6::plot_yield::Resource::SetPrereqTech(const char * prereqTech) {
-    throw "TODO: reconstruct 0x2215200";
-}
 // XP2 pending 0x226b6b0
 void c6::plot_yield::Resource::SetIsRequiresRiver(bool requiresRiver) {
     throw "TODO: reconstruct 0x226b6b0";
 }
-// XP2 pending 0x20f3600
-const char * c6::plot_yield::Resource::GetResourceClassType() const {
-    throw "TODO: reconstruct 0x20f3600";
-}
-// XP2 pending 0x2215260
-void c6::plot_yield::Resource::SetResourceClassType(const char * resourceClassType) {
-    throw "TODO: reconstruct 0x2215260";
-}
-// XP2 pending 0x1fe6ad0
-const char * c6::plot_yield::Resource::GetResourceType() const {
-    throw "TODO: reconstruct 0x1fe6ad0";
-}
-// XP2 pending 0x20dfa00
-uint32 c6::plot_yield::Resource::GetResourceTypeHash() const {
-    throw "TODO: reconstruct 0x20dfa00";
-}
-// XP2 pending 0x22152a0
-void c6::plot_yield::Resource::SetResourceType(const char * resourceType) {
-    throw "TODO: reconstruct 0x22152a0";
-}
 // XP2 pending 0x226b6c0
 void c6::plot_yield::Resource::SetRevealedEra(int32 revealedEra) {
     throw "TODO: reconstruct 0x226b6c0";
-}
-// XP2 pending 0x2d85390
-int32 c6::plot_yield::Resource::GetSeaFrequency() const {
-    throw "TODO: reconstruct 0x2d85390";
-}
-// XP2 pending 0x226b6d0
-void c6::plot_yield::Resource::SetSeaFrequency(int32 seaFrequency) {
-    throw "TODO: reconstruct 0x226b6d0";
-}
-// XP2 pending 0x21d5560
-const GameCore::Definition::Resource_HarvestReferenceCollection & c6::plot_yield::Resource::GetHarvests() const {
-    throw "TODO: reconstruct 0x21d5560";
 }
 // XP2 pending 0x231fb50
 void c6::plot_yield::Resource::SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests) {
@@ -1892,29 +1989,9 @@ void c6::plot_yield::Resource::SetHarvests(GameCore::Definition::Resource_Harves
 void c6::plot_yield::Resource::SetImprovementAdjacentResourceCollection(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection) {
     throw "TODO: reconstruct 0x231fc10";
 }
-// XP2 pending 0x2194c70
-const GameCore::Definition::Improvement_ValidResourceReferenceCollection & c6::plot_yield::Resource::GetImprovementCollection() const {
-    throw "TODO: reconstruct 0x2194c70";
-}
 // XP2 pending 0x231fc40
 void c6::plot_yield::Resource::SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection) {
     throw "TODO: reconstruct 0x231fc40";
-}
-// XP2 pending 0x2b74860
-const GameCore::Definition::Civic * c6::plot_yield::Resource::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x2b74860";
-}
-// XP2 pending 0x231fc70
-void c6::plot_yield::Resource::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    throw "TODO: reconstruct 0x231fc70";
-}
-// XP2 pending 0x242bf90
-const GameCore::Definition::Technology * c6::plot_yield::Resource::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x242bf90";
-}
-// XP2 pending 0x231fca0
-void c6::plot_yield::Resource::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    throw "TODO: reconstruct 0x231fca0";
 }
 // XP2 pending 0x21d68a0
 const GameCore::Definition::ProjectReferenceCollection & c6::plot_yield::Resource::GetResourceProjectCollection() const {
@@ -1940,17 +2017,9 @@ void c6::plot_yield::Resource::SetStrategicUnitCollection(GameCore::Definition::
 void c6::plot_yield::Resource::SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges) {
     throw "TODO: reconstruct 0x2320020";
 }
-// XP2 pending 0x2d0cc80
-const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Resource::GetValidTerrains() const {
-    throw "TODO: reconstruct 0x2d0cc80";
-}
 // XP2 pending 0x23200e0
 void c6::plot_yield::Resource::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
     throw "TODO: reconstruct 0x23200e0";
-}
-// XP2 pending 0x21d6820
-const GameCore::Definition::Resource_YieldChangeReferenceCollection & c6::plot_yield::Resource::GetYieldChangeCollection() const {
-    throw "TODO: reconstruct 0x21d6820";
 }
 // XP2 pending 0x23203d0
 void c6::plot_yield::Resource::SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection) {
@@ -2048,14 +2117,6 @@ void c6::plot_yield::Terrain::SetIsImpassable(bool impassable) {
 void c6::plot_yield::Terrain::SetInfluenceCost(int32 influenceCost) {
     throw "TODO: reconstruct 0x2271fd0";
 }
-// XP2 pending 0x2d61540
-bool c6::plot_yield::Terrain::IsMountain() const {
-    throw "TODO: reconstruct 0x2d61540";
-}
-// XP2 pending 0x2271fe0
-void c6::plot_yield::Terrain::SetIsMountain(bool mountain) {
-    throw "TODO: reconstruct 0x2271fe0";
-}
 // XP2 pending 0x2271ff0
 void c6::plot_yield::Terrain::SetMovementCost(int32 movementCost) {
     throw "TODO: reconstruct 0x2271ff0";
@@ -2079,10 +2140,6 @@ void c6::plot_yield::Terrain::SetSightModifier(int32 sightModifier) {
 // XP2 pending 0x2272020
 void c6::plot_yield::Terrain::SetSightThroughModifier(int32 sightThroughModifier) {
     throw "TODO: reconstruct 0x2272020";
-}
-// XP2 pending 0x2219c00
-void c6::plot_yield::Terrain::SetTerrainType(const char * terrainType) {
-    throw "TODO: reconstruct 0x2219c00";
 }
 // XP2 pending 0x2272030
 void c6::plot_yield::Terrain::SetIsWater(bool water) {
@@ -2167,21 +2224,5 @@ c6::plot_yield::PlotYieldData::~PlotYieldData() {
 // XP2 pending 0x23f1ca0
 const GameCore::City::Instance * c6::plot_yield::PlotYieldData::GetCity() const {
     throw "TODO: reconstruct 0x23f1ca0";
-}
-// XP2 pending 0x23ee2e0
-const GameCore::Map::Plot::Instance * c6::plot_yield::PlotYieldData::GetPlot() const {
-    throw "TODO: reconstruct 0x23ee2e0";
-}
-// XP2 pending 0x2342580
-GameEffects::PlotIndex c6::plot_yield::PlotYieldData::GetPlotIndex() const {
-    throw "TODO: reconstruct 0x2342580";
-}
-// XP2 pending 0x23ee420
-GameCore::PlotCoord c6::plot_yield::PlotYieldData::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23ee420";
-}
-// XP2 pending 0x23f1ce0
-std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > c6::plot_yield::PlotYieldData::GetPlotYields() const {
-    throw "TODO: reconstruct 0x23f1ce0";
 }
 #endif // XP2 scaffold

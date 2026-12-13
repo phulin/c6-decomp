@@ -1182,6 +1182,9 @@ void test_ownership() {
     };
     w.yield_added = [&](const auto& effect) {
         check(w.yield_effects.back().id == effect.id && effect.plot == 502, "yield appended before add signal");
+        const auto& data = effect.object->data;
+        check(data.GetPlot() == plot && data.GetPlotIndex(f.map) == 502 &&
+              data.GetPlotLocation() == center, "yield subject bound before publication");
         events += '+';
     };
     w.yield_destroyed = [&](const auto& effect) {

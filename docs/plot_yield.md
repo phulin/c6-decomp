@@ -1,6 +1,6 @@
 # Linux XP2 plot yields
 
-[The function records](functions/plot_yield.tsv) cover 66 implemented addresses. The main query, [Rules::GetYield](../src/plot_yield.cpp), reconstructs `0x2bf5ad0` for live and cached plots. The [header](../include/c6/plot_yield.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
+The [plot query records](functions/plot_yield.tsv) and [definition and effect records](functions/plot_definitions.tsv) list the implemented addresses and test limits. The main query, [Rules::GetYield](../src/plot_yield.cpp), reconstructs `0x2bf5ad0` for live and cached plots. The [header](../include/c6/plot_yield.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
 
 ## Callers and inputs
 
@@ -9,6 +9,14 @@
 All definition arrays, reference rows, duplicates and class lists must use initialized collection order. Supply the actual six global indices in `YieldTypes`. Only six hashes go through `NameToYieldType`, while resolved yield references use their collection index. Direct-index lookups and small-index-or-hash lookups are distinct. The latter take the most recently registered duplicate hash. The city minima of two food and one production, and the drought loss of one, are defaults from the Granary rules snapshot.
 
 Players have a 65-entry slot mapping and separate player pointers. Supply the actual acquired technology and civic state, global nodes, terrain permission counts, acyclic suzerain links, resource unlock masks and visibility layers. The plot owner is a signed byte. Terrain, feature, resource, improvement, wonder and cached appeal are signed shorts. The district pointer represents a resolved instance. Owning cities resolve by owner and city ID. City centers and district lists must include the full population of the queried registry. Building records, player components, district instances, river history, great people timeline, plot effects and worker coordinates are borrowed and must remain alive during use. Empty collections denote known empty inputs.
+
+## Live definition rows and effect subjects
+
+The terrain and feature base lists can borrow initialized `Terrain_YieldChange` and `Feature_YieldChange` rows. XP2 reads the global lists in order, independently of the per-feature collection exposed by `Feature::GetYieldChanges`. The resource and adjacent-feature lists can borrow `Resource_YieldChange` and `Feature_AdjacentYield` rows. They resolve the referenced yield's collection index on each query. A missing reference contributes nothing. Keep all borrowed rows and references alive at stable addresses. Small test maps can also supply resolved values directly.
+
+Resource prerequisite names are optional strings, independent of the technology and civic references. An empty string is present and a null input clears the name. The visibility query and acquisition listeners read a bound reference's collection index, falling back to the supplied numeric index when the corresponding pointer is absent. Set that index to −1 for an absent prerequisite. The acquisition listener additionally checks for a nonnull name on the acquired prerequisite. A supplied numeric index represents both a name and a resolved reference. Terrain validity uses ordered indices. The harvest and improvement validity getters expose borrowed lists without loading the database or changing harvest or builder rules.
+
+The founding manager binds the geometry plot before publishing a yield object to listeners. `GetPlotIndex` uses the supplied owning map and the current coordinates. A missing plot returns index −1 and the default invalid coordinates. `GetPlotYields` copies ordered signed pairs, including duplicates. Direct tests use synthetic definitions and effect subjects. No additional original-engine comparison was run.
 
 ## Plot selection and improvement properties
 

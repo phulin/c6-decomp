@@ -1,28 +1,63 @@
 rva	implementation	test	status	limits
 0x1fe25e0	c6::plot_yield::Feature::IsRemovable	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
+0x1fe6ad0	c6::plot_yield::Resource::GetResourceType	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x1fe7d70	c6::plot_yield::Resource::GetTypeHash	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
 0x1fe7fb0	c6::plot_yield::Feature::GetTypeHash	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x1fe8250	c6::plot_yield::Feature::GetCollectionIndex	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Caller supplies collection index
 0x20a11a0	c6::plot_yield::Feature::GetFeatureTypeHash	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
+0x20dfa00	c6::plot_yield::Resource::GetResourceTypeHash	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
 0x20e3230	c6::plot_yield::Terrain::GetTypeName	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
 0x20e3240	c6::plot_yield::Terrain::GetCollectionIndex	tests/plot_yield.cpp CheckTerrainDefinition	implemented	Caller supplies collection index
 0x20e32b0	c6::plot_yield::Feature::GetTypeName	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
+0x20e33f0	c6::plot_yield::Resource::GetTypeName	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x20f3600	c6::plot_yield::Resource::GetResourceClassType	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
 0x20f4080	c6::plot_yield::Terrain::GetTypeHash	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
 0x2143420	c6::plot_yield::Feature::GetDangerValue	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2194af0	c6::plot_yield::Feature::IsNaturalWonder	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
+0x2194c70	c6::plot_yield::Resource::GetImprovementCollection	tests/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed validity rows
+0x21d5560	c6::plot_yield::Resource::GetHarvests	tests/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed harvest rows
+0x21d6720	c6::plot_yield::Feature::GetYieldChanges	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Borrowed feature-specific rows, separate from global base yield list
 0x21d6780	c6::plot_yield::Feature::GetFeatureRemoveCollection	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Resolved yield changes in collection order
+0x21d6820	c6::plot_yield::Resource::GetYieldChangeCollection	tests/plot_yield.cpp CheckResourceDefinition	implemented	Ordered optional borrowed rows or resolved yield values
+0x21f8a80	c6::plot_yield::Feature::SetFeatureType	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Uses simulator MakeHash and string storage
+0x2215180	c6::plot_yield::Resource::SetPeakEra	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x22151a0	c6::plot_yield::Resource::SetPrereqCivic	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2215200	c6::plot_yield::Resource::SetPrereqTech	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2215260	c6::plot_yield::Resource::SetResourceClassType	tests/plot_yield.cpp CheckResourceDefinition	implemented	Uses simulator MakeHash and string storage
+0x22152a0	c6::plot_yield::Resource::SetResourceType	tests/plot_yield.cpp CheckResourceDefinition	implemented	Uses simulator MakeHash and string storage
+0x2219c00	c6::plot_yield::Terrain::SetTerrainType	tests/plot_yield.cpp CheckTerrainDefinition	implemented	Uses simulator MakeHash and string storage
+0x2233950	c6::plot_yield::Feature::SetIsDoubleAdjacentTerrainYield	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Initialized definition
+0x2233a30	c6::plot_yield::Feature::SetIsNaturalWonder	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Initialized definition
+0x226b670	c6::plot_yield::Resource::SetFrequency	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x226b680	c6::plot_yield::Resource::SetHappiness	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x226b6d0	c6::plot_yield::Resource::SetSeaFrequency	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2271fe0	c6::plot_yield::Terrain::SetIsMountain	tests/plot_yield.cpp CheckTerrainDefinition	implemented	Initialized definition
+0x231fc70	c6::plot_yield::Resource::SetPrereqCivicReference	tests/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
+0x231fca0	c6::plot_yield::Resource::SetPrereqTechReference	tests/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
+0x2342580	c6::plot_yield::PlotYieldData::GetPlotIndex	tests/plot_yield.cpp CheckPlotYieldData	implemented	Caller supplies owning geometry
+0x23ee2e0	c6::plot_yield::PlotYieldData::GetPlot	tests/plot_yield.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
+0x23ee420	c6::plot_yield::PlotYieldData::GetPlotLocation	tests/plot_yield.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
+0x23f1ce0	c6::plot_yield::PlotYieldData::GetPlotYields	tests/plot_yield.cpp CheckPlotYieldData	implemented	Vector of signed yield and amount pairs
 0x2427270	c6::plot_yield::Terrain::GetTerrainClasses	tests/plot_yield.cpp CheckTerrainDefinition	implemented	Definition references represented by ordered indices
+0x242bf60	c6::plot_yield::Resource::GetPrereqTech	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x242bf90	c6::plot_yield::Resource::GetPrereqTechReference	tests/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
 0x26d1570	c6::plot_yield::Feature::GetRemoveTechReference	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Caller supplies resolved technology pointer
 0x28bdf10	c6::plot_yield::Feature::IsSettlement	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2961070	c6::plot_yield::Terrain::GetAntiquityPriority	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
 0x2961080	c6::plot_yield::Feature::GetAntiquityPriority	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
+0x2b74860	c6::plot_yield::Resource::GetPrereqCivicReference	tests/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
+0x2b74d70	c6::plot_yield::Resource::GetPrereqCivic	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
 0x2bcad70	c6::plot_yield::Feature::GetMovementChange	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2bcad90	c6::plot_yield::Terrain::GetDefenseModifier	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
 0x2bcada0	c6::plot_yield::Feature::GetDefenseModifier	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2bcadc0	c6::plot_yield::Terrain::IsWater	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
 0x2bcadd0	c6::plot_yield::Terrain::IsShallowWater	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
+0x2be57c0	c6::plot_yield::Resource::GetHappiness	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2be57d0	c6::plot_yield::Resource::GetPeakEra	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
 0x2bf69d0	c6::plot_yield::Terrain::GetTerrainTypeHash	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
 0x2bf6a00	c6::plot_yield::Feature::IsDoubleAdjacentTerrainYield	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2bf6a90	c6::plot_yield::Feature::GetAdjacentYields	tests/plot_yield.cpp CheckFeatureDefinition	implemented	Resolved yield changes in collection order
+0x2d0cc80	c6::plot_yield::Resource::GetValidTerrains	tests/plot_yield.cpp CheckResourceDefinition	implemented	Ordered terrain indices
 0x2d19910	c6::plot_yield::Feature::GetTiles	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2d19920	c6::plot_yield::Feature::IsLake	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2d19bc0	c6::plot_yield::Feature::IsFollowRulesInWB	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
@@ -42,3 +77,6 @@ rva	implementation	test	status	limits
 0x2d19cf0	c6::plot_yield::Feature::GetCustomPlacement	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
 0x2d19d50	c6::plot_yield::Terrain::IsImpassable	tests/plot_yield.cpp CheckTerrainDefinition	implemented	-
 0x2d19d60	c6::plot_yield::Feature::IsImpassable	tests/plot_yield.cpp CheckFeatureDefinition	implemented	-
+0x2d61540	c6::plot_yield::Terrain::IsMountain	tests/plot_yield.cpp CheckTerrainDefinition	implemented	Initialized definition
+0x2d85380	c6::plot_yield::Resource::GetFrequency	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2d85390	c6::plot_yield::Resource::GetSeaFrequency	tests/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition

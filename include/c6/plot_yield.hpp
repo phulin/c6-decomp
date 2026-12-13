@@ -13,7 +13,17 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <variant>
 #include <vector>
+
+namespace GameCore::Definition {
+class Resource_Harvest;
+class Improvement_ValidResource;
+class Terrain_YieldChange;
+class Feature_YieldChange;
+class Resource_YieldChange;
+class Feature_AdjacentYield;
+}
 
 namespace c6::visibility { struct Manager; }
 
@@ -45,6 +55,26 @@ struct BaseChange {
     Hash type;
     NamedChange change;
 };
+
+// Retain borrowed definition rows when available. Small synthetic maps supply
+// the corresponding resolved values directly.
+template<class Definition>
+struct BaseYieldRow {
+    std::variant<BaseChange, const Definition*> source;
+    BaseYieldRow(Hash type, NamedChange change) : source(BaseChange{type, change}) {}
+    BaseYieldRow(const Definition& row) : source(&row) {}
+};
+
+template<class Definition>
+struct ResolvedYieldRow {
+    std::variant<Change, const Definition*> source;
+    ResolvedYieldRow(Index yield, Index amount) : source(Change{yield, amount}) {}
+    ResolvedYieldRow(Change change) : source(change) {}
+    ResolvedYieldRow(const Definition& row) : source(&row) {}
+};
+
+using AdjacentYield = ResolvedYieldRow<GameCore::Definition::Feature_AdjacentYield>;
+using ResourceYield = ResolvedYieldRow<GameCore::Definition::Resource_YieldChange>;
 
 struct Yield {
     Hash hash;
@@ -80,6 +110,11 @@ struct Terrain {
     [[nodiscard]] Hash GetTerrainTypeHash() const;
     [[nodiscard]] bool IsWater() const;
     [[nodiscard]] const std::vector<Index>& GetTerrainClasses() const;
+
+    bool mountain = false;
+    void SetTerrainType(const char* value);
+    [[nodiscard]] bool IsMountain() const;
+    void SetIsMountain(bool value);
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Terrain
@@ -117,10 +152,6 @@ public:
     int32 GetInfluenceCost() const;
     // XP2 declaration 0x2271fd0
     void SetInfluenceCost(int32 influenceCost);
-    // XP2 declaration 0x2d61540
-    bool IsMountain() const;
-    // XP2 declaration 0x2271fe0
-    void SetIsMountain(bool mountain);
     // XP2 declaration 0x2271ff0
     void SetMovementCost(int32 movementCost);
     // XP2 declaration 0x295ba70
@@ -133,8 +164,6 @@ public:
     void SetSightModifier(int32 sightModifier);
     // XP2 declaration 0x2272020
     void SetSightThroughModifier(int32 sightThroughModifier);
-    // XP2 declaration 0x2219c00
-    void SetTerrainType(const char * terrainType);
     // XP2 declaration 0x2272030
     void SetIsWater(bool water);
     // No separate body
@@ -164,7 +193,7 @@ struct Feature {
     Hash hash;
     bool natural_wonder = false;
     bool double_adjacent_terrain = false;
-    std::vector<Change> adjacent{};
+    std::vector<AdjacentYield> adjacent{};
     bool no_resource = false;
     Index sight_through_modifier = 0;
 
@@ -219,12 +248,18 @@ struct Feature {
     [[nodiscard]] Index GetTiles() const;
     [[nodiscard]] const std::vector<Index>& GetAdjacentFeatures() const;
     [[nodiscard]] const std::vector<Index>& GetAdjacentTerrains() const;
-    [[nodiscard]] const std::vector<Change>& GetAdjacentYields() const;
+    [[nodiscard]] const std::vector<AdjacentYield>& GetAdjacentYields() const;
     [[nodiscard]] const std::vector<Change>& GetFeatureRemoveCollection() const;
     [[nodiscard]] const std::vector<Index>& GetNotAdjacentTerrains() const;
     [[nodiscard]] const std::vector<Index>& GetNotNearFeatures() const;
     [[nodiscard]] const research::Technology* GetRemoveTechReference() const;
     [[nodiscard]] const std::vector<Index>& GetValidTerrains() const;
+
+    std::vector<const GameCore::Definition::Feature_YieldChange*> yield_changes{};
+    void SetFeatureType(const char* value);
+    void SetIsDoubleAdjacentTerrainYield(bool value);
+    void SetIsNaturalWonder(bool value);
+    [[nodiscard]] const std::vector<const GameCore::Definition::Feature_YieldChange*>& GetYieldChanges() const;
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature
@@ -276,10 +311,6 @@ public:
     const char * GetDescription() const;
     // XP2 declaration 0x21f8a20
     void SetDescription(const char * description);
-    // XP2 declaration 0x2233950
-    void SetIsDoubleAdjacentTerrainYield(bool doubleAdjacentTerrainYield);
-    // XP2 declaration 0x21f8a80
-    void SetFeatureType(const char * featureType);
     // XP2 declaration 0x2233970
     void SetIsFollowRulesInWB(bool followRulesInWB);
     // XP2 declaration 0x2233990
@@ -300,8 +331,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21f8ac0
     void SetName(const char * name);
-    // XP2 declaration 0x2233a30
-    void SetIsNaturalWonder(bool naturalWonder);
     // XP2 declaration 0x2233a50
     void SetIsNoAdjacentFeatures(bool noAdjacentFeatures);
     // XP2 declaration 0x2233a70
@@ -366,8 +395,6 @@ public:
     void SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements);
     // XP2 declaration 0x22935a0
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
-    // XP2 declaration 0x21d6720
-    const GameCore::Definition::Feature_YieldChangeReferenceCollection & GetYieldChanges() const;
     // XP2 declaration 0x2293890
     void SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges);
     // XP2 declaration 0x231bf00
@@ -380,7 +407,7 @@ struct Resource {
     Hash class_hash;
     std::string class_name;
     Index tech = -1, civic = -1;
-    std::vector<std::optional<Change>> changes{};
+    std::vector<std::optional<ResourceYield>> changes{};
     std::string name{};
     std::vector<Index> valid_terrains{};
     bool no_river = false, lake_eligible = false, requires_river = false, adjacent_land = false;
@@ -391,6 +418,44 @@ struct Resource {
     [[nodiscard]] bool IsLakeEligible() const;
     [[nodiscard]] bool IsRequiresRiver() const;
     [[nodiscard]] bool IsAdjacentToLand() const;
+
+    Index frequency = 0, happiness = 0, sea_frequency = 0;
+    std::string peak_era{};
+    std::optional<std::string> prereq_tech{}, prereq_civic{};
+    const research::Technology* tech_reference = nullptr;
+    const civics::Civic* civic_reference = nullptr;
+    std::vector<const GameCore::Definition::Resource_Harvest*> harvests{};
+    std::vector<const GameCore::Definition::Improvement_ValidResource*> improvements{};
+
+    [[nodiscard]] Index TechIndex() const;
+    [[nodiscard]] Index CivicIndex() const;
+    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] Hash GetResourceTypeHash() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] const char* GetResourceType() const;
+    [[nodiscard]] const char* GetResourceClassType() const;
+    [[nodiscard]] const char* GetPeakEra() const;
+    void SetResourceType(const char* value);
+    void SetResourceClassType(const char* value);
+    void SetPeakEra(const char* value);
+    [[nodiscard]] Index GetFrequency() const;
+    void SetFrequency(Index value);
+    [[nodiscard]] Index GetHappiness() const;
+    void SetHappiness(Index value);
+    [[nodiscard]] Index GetSeaFrequency() const;
+    void SetSeaFrequency(Index value);
+    [[nodiscard]] const char* GetPrereqCivic() const;
+    void SetPrereqCivic(const char* value);
+    [[nodiscard]] const civics::Civic* GetPrereqCivicReference() const;
+    void SetPrereqCivicReference(const civics::Civic* value);
+    [[nodiscard]] const char* GetPrereqTech() const;
+    void SetPrereqTech(const char* value);
+    [[nodiscard]] const research::Technology* GetPrereqTechReference() const;
+    void SetPrereqTechReference(const research::Technology* value);
+    [[nodiscard]] const std::vector<const GameCore::Definition::Resource_Harvest*>& GetHarvests() const;
+    [[nodiscard]] const std::vector<const GameCore::Definition::Improvement_ValidResource*>& GetImprovementCollection() const;
+    [[nodiscard]] const std::vector<Index>& GetValidTerrains() const;
+    [[nodiscard]] const std::vector<std::optional<ResourceYield>>& GetYieldChangeCollection() const;
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Resource
@@ -414,24 +479,12 @@ public:
     void SetDatabaseRowId(int32 rowId);
     // XP2 declaration 0x22fccb0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fe7d70  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x20e33f0  stock catalog-id
-    const char * GetTypeName() const;
     // XP2 declaration 0x226b650
     void SetIsAdjacentToLand(bool adjacentToLand);
     // No separate body
     bool IsClumped() const;
     // XP2 declaration 0x226b660
     void SetIsClumped(bool clumped);
-    // XP2 declaration 0x2d85380
-    int32 GetFrequency() const;
-    // XP2 declaration 0x226b670
-    void SetFrequency(int32 frequency);
-    // XP2 declaration 0x2be57c0  stock definition
-    int32 GetHappiness() const;
-    // XP2 declaration 0x226b680
-    void SetHappiness(int32 happiness);
     // XP2 declaration 0x226b690
     void SetIsLakeEligible(bool lakeEligible);
     // XP2 declaration 0x264cae0
@@ -440,58 +493,20 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x226b6a0
     void SetIsNoRiver(bool noRiver);
-    // XP2 declaration 0x2be57d0  stock definition
-    const char * GetPeakEra() const;
-    // XP2 declaration 0x2215180
-    void SetPeakEra(const char * peakEra);
-    // XP2 declaration 0x2b74d70  stock definition
-    const char * GetPrereqCivic() const;
-    // XP2 declaration 0x22151a0
-    void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x242bf60  stock definition
-    const char * GetPrereqTech() const;
-    // XP2 declaration 0x2215200
-    void SetPrereqTech(const char * prereqTech);
     // XP2 declaration 0x226b6b0
     void SetIsRequiresRiver(bool requiresRiver);
-    // XP2 declaration 0x20f3600  stock definition
-    const char * GetResourceClassType() const;
-    // XP2 declaration 0x2215260
-    void SetResourceClassType(const char * resourceClassType);
-    // XP2 declaration 0x1fe6ad0  stock definition
-    const char * GetResourceType() const;
-    // XP2 declaration 0x20dfa00  stock definition
-    uint32 GetResourceTypeHash() const;
-    // XP2 declaration 0x22152a0
-    void SetResourceType(const char * resourceType);
     // No separate body
     int32 GetRevealedEra() const;
     // XP2 declaration 0x226b6c0
     void SetRevealedEra(int32 revealedEra);
-    // XP2 declaration 0x2d85390  stock definition
-    int32 GetSeaFrequency() const;
-    // XP2 declaration 0x226b6d0
-    void SetSeaFrequency(int32 seaFrequency);
-    // XP2 declaration 0x21d5560  stock definition
-    const GameCore::Definition::Resource_HarvestReferenceCollection & GetHarvests() const;
     // XP2 declaration 0x231fb50
     void SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests);
     // No separate body
     const GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection & GetImprovementAdjacentResourceCollection() const;
     // XP2 declaration 0x231fc10
     void SetImprovementAdjacentResourceCollection(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection);
-    // XP2 declaration 0x2194c70  stock definition
-    const GameCore::Definition::Improvement_ValidResourceReferenceCollection & GetImprovementCollection() const;
     // XP2 declaration 0x231fc40
     void SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection);
-    // XP2 declaration 0x2b74860  stock definition
-    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
-    // XP2 declaration 0x231fc70
-    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x242bf90  stock definition
-    const GameCore::Definition::Technology * GetPrereqTechReference() const;
-    // XP2 declaration 0x231fca0
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     // XP2 declaration 0x21d68a0
     const GameCore::Definition::ProjectReferenceCollection & GetResourceProjectCollection() const;
     // XP2 declaration 0x231fcd0
@@ -508,12 +523,8 @@ public:
     const GameCore::Definition::Resource_TradeRouteYieldReferenceCollection & GetTradeRouteYieldChanges() const;
     // XP2 declaration 0x2320020
     void SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges);
-    // XP2 declaration 0x2d0cc80  stock definition
-    const GameCore::Definition::TerrainReferenceCollection & GetValidTerrains() const;
     // XP2 declaration 0x23200e0
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
-    // XP2 declaration 0x21d6820  stock definition
-    const GameCore::Definition::Resource_YieldChangeReferenceCollection & GetYieldChangeCollection() const;
     // XP2 declaration 0x23203d0
     void SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection);
     // XP2 declaration 0x231dd80
@@ -639,9 +650,9 @@ struct Definitions {
     YieldTypes types;
     std::vector<Yield> yields{};
     std::vector<Terrain> terrains{};
-    std::vector<BaseChange> terrain_changes{};
+    std::vector<BaseYieldRow<GameCore::Definition::Terrain_YieldChange>> terrain_changes{};
     std::vector<Feature> features{};
-    std::vector<BaseChange> feature_changes{};
+    std::vector<BaseYieldRow<GameCore::Definition::Feature_YieldChange>> feature_changes{};
     std::vector<Resource> resources{};
     std::vector<std::optional<Condition>> conditions{};
     std::vector<Improvement> improvements{};
@@ -762,6 +773,12 @@ struct PlotYieldData {
     std::vector<Change> changes{};
     [[nodiscard]] Index GetPlotYield(Index yield) const;
 
+    const Map::Plot* plot = nullptr;
+    [[nodiscard]] const Map::Plot* GetPlot() const;
+    [[nodiscard]] Index GetPlotIndex(const Map& map) const;
+    [[nodiscard]] PlotCoord GetPlotLocation() const;
+    [[nodiscard]] std::vector<Change> GetPlotYields() const;
+
 #if 0 // XP2 scaffold
 // GameEffects::PlotYieldData
 // Native 0x0: const GameCore::City::Instance * m_pCity;
@@ -783,14 +800,6 @@ public:
     GameEffects::PlotYieldData & operator=(GameEffects::PlotYieldData &&);
     // XP2 declaration 0x23f1ca0
     const GameCore::City::Instance * GetCity() const;
-    // XP2 declaration 0x23ee2e0  stock effect-adapter
-    const GameCore::Map::Plot::Instance * GetPlot() const;
-    // XP2 declaration 0x2342580  stock effect-adapter
-    GameEffects::PlotIndex GetPlotIndex() const;
-    // XP2 declaration 0x23ee420  stock effect-adapter
-    GameCore::PlotCoord GetPlotLocation() const;
-    // XP2 declaration 0x23f1ce0
-    std::__1::vector<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > > GetPlotYields() const;
 #endif // XP2 scaffold
 };
 
