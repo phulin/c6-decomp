@@ -16,6 +16,7 @@ managers, definitions, effects and world objects alive.
 | Binding | Action |
 |---|---|
 | `BindTurns` | Complete a player or game turn, unready a player, run game updates |
+| `BindPlayerOperations` | Find the live player manager and process orders such as research |
 | `BindPause` | Toggle a shared pause state and notify subscribers |
 | `BindRetirement` | Resolve retirement through the victory manager |
 | `BindUnitOperations` | Decode [unit orders](unit_operations.md) and update the unit's queue |
@@ -50,10 +51,20 @@ The action is sent even when unready approval fails. Its receiver checks
 legality again. The send callbacks can copy a packet into the manager
 through `QueueMessage` for later `ProcessMessages` delivery.
 
+`Context::RequestAction` accepts an XP2 action hash, a player ID and an
+optional parameter map. Use player -1 to resolve the local player. World
+Builder suppresses all actions. End Turn defaults to subtype `NONE`
+and accepts a raw number or a name. Explicit unready requires approval
+before broadcast. Retirement, pause, updates, player swaps, connection
+changes and snapshot status each send their own packet. Other scalar
+parameters use 32-bit values. Notification-only actions are omitted.
+A send does not imply that execution will accept the action.
+
 Use `HasPendingMessages` when testing player decision readiness.
 `Context::Update(false)` invokes only the autoplay update. It does not
-advance gameplay. The six-round [turn fixture](turn.md) queues completion
-messages for all participants, obtains pending status from the manager
+advance gameplay. The six-round [turn fixture](turn.md) submits End Turn
+through `RequestAction` for humans and queues externally supplied NPC
+completions, obtains pending status from the manager
 and matches 54 archived handoff observations with external decisions.
 
 ## Recording and playback

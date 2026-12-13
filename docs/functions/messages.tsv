@@ -88,3 +88,27 @@ rva	implementation	test	status	limits
 0x2d23df0	c6::messages::Context::BroadcastMessage	tests/turn.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
 0x2d24120	c6::messages::Context::SendMessageToLocal	tests/turn.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
 0x2d21440	c6::city_command_requests::Message::GetUnreadiesTurn	tests/turn.cpp test_unready_message	implemented	-
+0x2d27770	c6::messages::PlayerSwap::PlayerSwap()	tests/messages.cpp session_messages	implemented	-
+0x2d277b0	c6::messages::PlayerSwap::PlayerSwap(fields)	tests/messages.cpp session_messages	implemented	-
+0x2d27980	c6::messages::PlayerSwap::PutInBufferBody	tests/messages.cpp session_messages	implemented	-
+0x2d279b0	c6::messages::PlayerSwap::SetFromBufferBody	tests/messages.cpp session_messages	implemented	-
+0x2d27a00	c6::messages::PlayerSwap::GetInstanceName	tests/messages.cpp session_messages	implemented	-
+0x2d27a30	c6::messages::PlayerSwap::CreateMessage	tests/messages.cpp session_messages	implemented	-
+0x2d27a70	c6::messages::PlayerSwap::GetUnreadiesTurn	tests/messages.cpp session_messages	implemented	-
+0x2d27120	c6::messages::PlayerSnapshotStatus::PlayerSnapshotStatus()	tests/messages.cpp session_messages	implemented	-
+0x2d27160	c6::messages::PlayerSnapshotStatus::PlayerSnapshotStatus(fields)	tests/messages.cpp session_messages	implemented	-
+0x2d275e0	c6::messages::PlayerSnapshotStatus::PutInBufferBody	tests/messages.cpp session_messages	implemented	-
+0x2d27630	c6::messages::PlayerSnapshotStatus::SetFromBufferBody	tests/messages.cpp session_messages	implemented	-
+0x2d276b0	c6::messages::PlayerSnapshotStatus::GetInstanceName	tests/messages.cpp session_messages	implemented	-
+0x2d27720	c6::messages::PlayerSnapshotStatus::CreateMessage	tests/messages.cpp session_messages	implemented	-
+0x2d27760	c6::messages::PlayerSnapshotStatus::GetUnreadiesTurn	tests/messages.cpp session_messages	implemented	-
+0x2d264f0	c6::messages::PlayerConnectionChange::PlayerConnectionChange()	tests/messages.cpp session_messages	implemented	-
+0x2d26530	c6::messages::PlayerConnectionChange::PlayerConnectionChange(fields)	tests/messages.cpp session_messages	implemented	-
+0x2d26ae0	c6::messages::PlayerConnectionChange::PutInBufferBody	tests/messages.cpp session_messages	implemented	-
+0x2d26b20	c6::messages::PlayerConnectionChange::SetFromBufferBody	tests/messages.cpp session_messages	implemented	-
+0x2d26b90	c6::messages::PlayerConnectionChange::GetInstanceName	tests/messages.cpp session_messages	implemented	-
+0x2d26bc0	c6::messages::PlayerConnectionChange::CreateMessage	tests/messages.cpp session_messages	implemented	-
+0x2d26c00	c6::messages::PlayerConnectionChange::GetUnreadiesTurn	tests/messages.cpp session_messages	implemented	-
+0x2d57dc0	c6::messages::GetNumberOrHash	tests/turn.cpp test_request_action	implemented	Scalar numbers and strings. Other variant conversions outside the input model.
+0x2c7d490	c6::messages::Context::RequestAction(Hash,Id)	tests/turn.cpp test_request_action, captured_turn	implemented	Empty map forwards to parameterized dispatch.
+0x2c7d4f0	c6::messages::Context::RequestAction(Hash,Id,Parameters)	tests/turn.cpp test_request_action, test_unready_message	partial	Ten packet branches. Numeric fields use 32-bit inputs. Notification-only actions omitted.

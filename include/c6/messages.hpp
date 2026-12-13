@@ -2,6 +2,7 @@
 
 #include "c6/message_stream.hpp"
 #include "c6/turn.hpp"
+#include "c6/player_operations.hpp"
 
 #include <deque>
 #include <sstream>
@@ -68,6 +69,51 @@ struct GameUpdate {
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(Processor&, TurnEffects&, const std::function<void(Hash)>& notify) const;
+};
+
+struct PlayerSwap {
+    static constexpr Hash type = 0x05498ea9;
+    Id player = -1;
+    Id other = -1;
+
+    PlayerSwap();
+    PlayerSwap(Id, Id);
+    void PutInBufferBody(std::ostream&) const;
+    void SetFromBufferBody(std::istream&);
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<PlayerSwap> CreateMessage();
+    bool GetUnreadiesTurn() const;
+};
+
+struct PlayerSnapshotStatus {
+    static constexpr Hash type = 0xe7bf0d7f;
+    Id player = -1;
+    bool active = false;
+    Id snapshot = -1;
+    bool flag = false;
+
+    PlayerSnapshotStatus();
+    PlayerSnapshotStatus(Id, bool, Id, bool);
+    void PutInBufferBody(std::ostream&) const;
+    void SetFromBufferBody(std::istream&);
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<PlayerSnapshotStatus> CreateMessage();
+    bool GetUnreadiesTurn() const;
+};
+
+struct PlayerConnectionChange {
+    static constexpr Hash type = 0xcf97acd9;
+    Id player = -1;
+    bool connected = false;
+    bool flag = false;
+
+    PlayerConnectionChange();
+    PlayerConnectionChange(Id, bool, bool);
+    void PutInBufferBody(std::ostream&) const;
+    void SetFromBufferBody(std::istream&);
+    static std::string_view GetInstanceName();
+    static std::unique_ptr<PlayerConnectionChange> CreateMessage();
+    bool GetUnreadiesTurn() const;
 };
 
 struct BaseMessage {
@@ -150,6 +196,7 @@ public:
     void BindUnitCommands(const unit_commands::Codec&, const unit_commands::Cache&);
     void BindCityOperations(const city_operations::Codec&, const city_operations::Cache&);
     void BindCityCommands(const city_command_requests::World&);
+    void BindPlayerOperations(std::function<const player_operations::Manager*(Id)>);
     void BindPause(PauseState&);
     void BindRetirement(victory::VictoryManager&);
     void Bind(Hash, Receiver);
@@ -162,12 +209,28 @@ private:
     bool header_written = false, can_play = false;
 };
 
+namespace action {
+inline constexpr Hash end_turn = 0x2cc9a6b5, unready = 0xbdab643d, retire = 0xf14e497e,
+    pause = 0x6f12c218, update = 0xb186b9fb, swap = 0xdd63e281,
+    connect = 0x23cabda3, disconnect = 0x41e7a9a4,
+    begin_snapshot = 0xc602a4da, end_snapshot = 0x79aba4fe;
+inline constexpr Hash subtype = 0x34bfb075, paused = 0x86c5b7d8,
+    force = 0xc4af951d, count = 0xef0eacf9, other_player = 0xaad94993,
+    disconnect_flag = 0xf1995fd1, snapshot_type = 0xcbc644a2, snapshot_flag = 0x4726fb97;
+}
+
+Hash GetNumberOrHash(const player_operations::Value*);
+
 // Host entry points. Only the two send callbacks cross the engine boundary.
 struct Context {
     Manager& manager;
     Processor& turns;
     TurnEffects& effects;
     std::function<void(std::string_view)> broadcast{}, local{};
+    bool world_builder = false;
+
+    void RequestAction(Hash action, Id player);
+    void RequestAction(Hash action, Id player, const player_operations::Parameters&);
 
     void ReceiveMessage(Id sender, std::istream&);
     void QueueMessage(Id sender, std::string_view);

@@ -3,6 +3,7 @@
 #include "c6/city_operation_requests.hpp"
 #include "c6/research.hpp"
 #include "c6/turn.hpp"
+#include "c6/messages.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -207,7 +208,20 @@ void dispatch() {
     received.Execute(manager);
     check(science.queue.empty() && reports.events.empty(), "live turn and player checked at dispatch");
     manager.player = 1;
-    received.Execute(manager);
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    std::vector<Id> looked_up;
+    delivery.BindPlayerOperations([&](Id id) {
+        looked_up.push_back(id);
+        return id == manager.player ? &manager : nullptr;
+    });
+    for (Id owner : {-1, 64, 2, 1}) {
+        received.owner = owner;
+        delivery.QueueMessage(0, c6::messages::Encode(received));
+    }
+    check(science.queue.empty(), "defer player operations until dispatch");
+    delivery.ProcessMessages();
+    check(looked_up == std::vector<Id>{2, 1}, "skip invalid and absent owners");
     check(science.queue == std::vector<Id>{1, 0} && reports.events == std::vector<Hash>{Hash(research), 0},
           "deserialized choice reaches live queue once");
 

@@ -2,6 +2,8 @@
 
 #include "c6/city_command_requests.hpp"
 #include "c6/city_operation_requests.hpp"
+#include "c6/player_operation_requests.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/unit_commands.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/victory.hpp"
@@ -213,6 +215,96 @@ std::unique_ptr<GameUpdate> GameUpdate::CreateMessage() { return std::make_uniqu
 // Linux XP2 RVA 0x2d237d0
 bool GameUpdate::GetUnreadiesTurn() const { return false; }
 
+// Linux XP2 RVA 0x2d27770
+PlayerSwap::PlayerSwap() = default;
+
+// Linux XP2 RVA 0x2d277b0
+PlayerSwap::PlayerSwap(Id player, Id other)
+    : player(player), other(other) {}
+
+// Linux XP2 RVA 0x2d27980
+void PlayerSwap::PutInBufferBody(std::ostream& out) const {
+    WritePlayer(out, player);
+    WritePlayer(out, other);
+}
+
+// Linux XP2 RVA 0x2d279b0
+void PlayerSwap::SetFromBufferBody(std::istream& in) {
+    ReadPlayer(in, player);
+    ReadPlayer(in, other);
+}
+
+// Linux XP2 RVA 0x2d27a00
+std::string_view PlayerSwap::GetInstanceName() { return "PlayerSwap"; }
+
+// Linux XP2 RVA 0x2d27a30
+std::unique_ptr<PlayerSwap> PlayerSwap::CreateMessage() { return std::make_unique<PlayerSwap>(); }
+
+// Linux XP2 RVA 0x2d27a70
+bool PlayerSwap::GetUnreadiesTurn() const { return false; }
+
+// Linux XP2 RVA 0x2d27120
+PlayerSnapshotStatus::PlayerSnapshotStatus() = default;
+
+// Linux XP2 RVA 0x2d27160
+PlayerSnapshotStatus::PlayerSnapshotStatus(Id player, bool active, Id snapshot, bool flag)
+    : player(player), active(active), snapshot(snapshot), flag(flag) {}
+
+// Linux XP2 RVA 0x2d275e0
+void PlayerSnapshotStatus::PutInBufferBody(std::ostream& out) const {
+    WritePlayer(out, player);
+    wire::Write(out, snapshot);
+    wire::Write(out, active);
+    wire::Write(out, flag);
+}
+
+// Linux XP2 RVA 0x2d27630
+void PlayerSnapshotStatus::SetFromBufferBody(std::istream& in) {
+    ReadPlayer(in, player);
+    wire::Read(in, snapshot);
+    wire::Read(in, active);
+    wire::Read(in, flag);
+}
+
+// Linux XP2 RVA 0x2d276b0
+std::string_view PlayerSnapshotStatus::GetInstanceName() { return "PlayerSnapshotStatus"; }
+
+// Linux XP2 RVA 0x2d27720
+std::unique_ptr<PlayerSnapshotStatus> PlayerSnapshotStatus::CreateMessage() { return std::make_unique<PlayerSnapshotStatus>(); }
+
+// Linux XP2 RVA 0x2d27760
+bool PlayerSnapshotStatus::GetUnreadiesTurn() const { return false; }
+
+// Linux XP2 RVA 0x2d264f0
+PlayerConnectionChange::PlayerConnectionChange() = default;
+
+// Linux XP2 RVA 0x2d26530
+PlayerConnectionChange::PlayerConnectionChange(Id player, bool connected, bool flag)
+    : player(player), connected(connected), flag(flag) {}
+
+// Linux XP2 RVA 0x2d26ae0
+void PlayerConnectionChange::PutInBufferBody(std::ostream& out) const {
+    WritePlayer(out, player);
+    wire::Write(out, connected);
+    wire::Write(out, flag);
+}
+
+// Linux XP2 RVA 0x2d26b20
+void PlayerConnectionChange::SetFromBufferBody(std::istream& in) {
+    ReadPlayer(in, player);
+    wire::Read(in, connected);
+    wire::Read(in, flag);
+}
+
+// Linux XP2 RVA 0x2d26b90
+std::string_view PlayerConnectionChange::GetInstanceName() { return "PlayerConnectionChange"; }
+
+// Linux XP2 RVA 0x2d26bc0
+std::unique_ptr<PlayerConnectionChange> PlayerConnectionChange::CreateMessage() { return std::make_unique<PlayerConnectionChange>(); }
+
+// Linux XP2 RVA 0x2d26c00
+bool PlayerConnectionChange::GetUnreadiesTurn() const { return false; }
+
 // Linux XP2 RVA 0x2d21360
 BaseMessage::BaseMessage(Hash type, std::string_view text) : hash(type), name(text) {}
 
@@ -236,15 +328,15 @@ void Manager::Initialize() {
     RegisterMessage({0x493830af, unit_commands::UnitCommand::GetInstanceName()});
     RegisterMessage({0x7ce9adc2, city_operations::Message::GetInstanceName()});
     RegisterMessage({city_command_requests::Message::type, "CityCommand"});
-    RegisterMessage({0xc45de12f, "PlayerOperation"});
+    RegisterMessage({player_operations::Message::type, player_operations::Message::GetInstanceName()});
     RegisterMessage({0xe57882af, "CivicsCommand"});
     RegisterMessage({0xa4172391, "DiplomacyStatement"});
     RegisterMessage({0x08a6cf5f, "DiplomacySession"});
     RegisterMessage({0xa797ad1c, "DiplomacyAction"});
     RegisterMessage({0xf06250e4, "DiplomacyDeal"});
-    RegisterMessage({0xcf97acd9, "PlayerConnectionChange"});
-    RegisterMessage({0x05498ea9, "PlayerSwap"});
-    RegisterMessage({0xe7bf0d7f, "PlayerSnapshotStatus"});
+    RegisterMessage({PlayerConnectionChange::type, PlayerConnectionChange::GetInstanceName()});
+    RegisterMessage({PlayerSwap::type, PlayerSwap::GetInstanceName()});
+    RegisterMessage({PlayerSnapshotStatus::type, PlayerSnapshotStatus::GetInstanceName()});
     RegisterMessage({GameUpdate::type, GameUpdate::GetInstanceName()});
     RegisterMessage({GamePaused::type, GamePaused::GetInstanceName()});
 }
@@ -472,6 +564,13 @@ void Manager::BindCityCommands(const city_command_requests::World& world) {
     bind_message<city_command_requests::Message>(*this, CityCommandReader{world.handlers},
         [&world](const auto& command) { command.Execute(world); });
 }
+void Manager::BindPlayerOperations(std::function<const player_operations::Manager*(Id)> find) {
+    bind_message<player_operations::Message>(*this, Codec{}, [find = std::move(find)](const auto& command) {
+        if (Hash(command.owner) >= 64) return;
+        if (auto* player = find(command.owner)) command.Execute(*player);
+    });
+}
+
 void Manager::BindPause(PauseState& state) {
     bind_message<GamePaused>(*this, Codec{}, [&state](const auto& command) { command.Execute(state); });
 }
@@ -528,6 +627,66 @@ bool Context::LoadMessageRecorderState(std::istream& in) {
 bool Context::Update(bool skip) {
     if (!skip) turns.autoplay.Update(turns, effects.autoplay_effects);
     return false;
+}
+
+// Linux XP2 RVA 0x2d57dc0
+Hash GetNumberOrHash(const player_operations::Value* value) {
+    if (!value) return 0;
+    if (auto text = std::get_if<std::string>(value))
+        return text->c_str()[0] ? initialization::MakeHash(text->c_str()) : 0;
+    return std::get<Hash>(*value);
+}
+
+// Linux XP2 RVA 0x2c7d490
+void Context::RequestAction(Hash type, Id player) { RequestAction(type, player, {}); }
+
+// Linux XP2 RVA 0x2c7d4f0
+void Context::RequestAction(Hash type, Id player, const player_operations::Parameters& parameters) {
+    if (world_builder) return;
+    if (player == -1) player = turns.local_player;
+    const auto number = [&](Hash key, Hash fallback = 0) {
+        const auto entry = parameters.find(key);
+        return entry == parameters.end() ? fallback : std::get<Hash>(entry->second);
+    };
+    switch (type) {
+    case action::end_turn: {
+        const auto entry = parameters.find(action::subtype);
+        const auto reason = entry == parameters.end() ? 0xb6fa1284u : GetNumberOrHash(&entry->second);
+        BroadcastMessage(PlayerTurnComplete{player, reason});
+        break;
+    }
+    case action::unready:
+        if (turns.RequestTurnUnready(player, 0xd60b7e54, effects))
+            BroadcastMessage(PlayerTurnUnready{player});
+        break;
+    case action::retire:
+        BroadcastMessage(PlayerRetire{player});
+        break;
+    case action::pause:
+        BroadcastMessage(GamePaused{bool(number(action::paused))});
+        break;
+    case action::update:
+        BroadcastMessage(GameUpdate{player, bool(number(action::force)), number(action::count, 1)});
+        break;
+    case action::swap:
+        BroadcastMessage(PlayerSwap{player, Id(number(action::other_player, -1))});
+        break;
+    case action::connect:
+        BroadcastMessage(PlayerConnectionChange{player, true, false});
+        break;
+    case action::disconnect:
+        BroadcastMessage(PlayerConnectionChange{player, false, bool(number(action::disconnect_flag))});
+        break;
+    case action::begin_snapshot:
+        BroadcastMessage(PlayerSnapshotStatus{player, true, Id(number(action::snapshot_type, 2)),
+                                              bool(number(action::snapshot_flag))});
+        break;
+    case action::end_snapshot:
+        BroadcastMessage(PlayerSnapshotStatus{player, false, -1, false});
+        break;
+    default:
+        break; // Unknown actions and presentation-only notifications.
+    }
 }
 
 } // namespace c6::messages

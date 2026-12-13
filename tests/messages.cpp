@@ -56,6 +56,24 @@ void turn_bodies() {
     check(!update->count, "stream read preserves raw count");
 }
 
+void session_messages() {
+    auto verify = [](const auto& message, std::string_view name, std::string defaults, std::string bytes) {
+        auto decoded = message.CreateMessage();
+        check(message.GetInstanceName() == name && !message.GetUnreadiesTurn() &&
+              Encode(*decoded) == defaults && Encode(message) == bytes, "session packet fields");
+        std::istringstream input(bytes);
+        message_stream::SetFromBuffer(input, Codec{}, *decoded);
+        check(Encode(*decoded) == bytes, "session packet round trip");
+    };
+    verify(PlayerConnectionChange{3, true, false}, "PlayerConnectionChange",
+           words({0xcf97acd9, UINT32_MAX}) + char(0) + char(0), words({0xcf97acd9, 3}) + char(1) + char(0));
+    verify(PlayerSwap{4, 2}, "PlayerSwap", words({0x05498ea9, UINT32_MAX, UINT32_MAX}),
+           words({0x05498ea9, 4, 2}));
+    verify(PlayerSnapshotStatus{0, false, 3, true}, "PlayerSnapshotStatus",
+           words({0xe7bf0d7f, UINT32_MAX, UINT32_MAX}) + char(0) + char(0),
+           words({0xe7bf0d7f, 0, 3}) + char(0) + char(1));
+}
+
 void pause_messages() {
     PauseState state;
     Manager manager;
@@ -199,6 +217,7 @@ void records() {
 int main() {
     try {
         turn_bodies();
+        session_messages();
         pause_messages();
         delivery();
         records();

@@ -251,7 +251,7 @@ struct QueuedTurns final : Fixture {
     QueuedTurns() {
         manager.Initialize();
         manager.BindTurns(state, *this);
-        context.local = [&](std::string_view bytes) { context.QueueMessage(state.local_player, bytes); };
+        context.broadcast = [&](std::string_view bytes) { context.QueueMessage(state.local_player, bytes); };
     }
 
     void DoTurn(Id id) override {
@@ -263,7 +263,7 @@ struct QueuedTurns final : Fixture {
 
     void complete(Id id) {
         check(!context.HasPendingMessages(), "prior action still pending");
-        context.SendMessageToLocal(c6::PlayerTurnComplete{id, reason});
+        context.RequestAction(c6::messages::action::end_turn, id);
         context.ProcessMessages();
     }
 
@@ -2499,6 +2499,12 @@ void test_unready_message() {
     context.SendMessageToLocal(city);
     check(local.size() == 3 && local.back() == expected.back() && outgoing == expected,
           "unready rejection still sends the original message");
+    context.RequestAction(messages::action::unready, -1);
+    check(outgoing == expected && f.requests.back().second == 0xd60b7e54, "explicit unready rejected");
+    f.approve = true;
+    context.RequestAction(messages::action::unready, -1);
+    check(outgoing.size() == 3 && outgoing.back() == expected.front(), "approved explicit unready");
+    f.approve = false;
     sent.front().Execute(s, f);
     check(p.turn_complete && !p.active && f.requests.back().second == 0x0a99df6c,
           "delivery requests separate approval");
@@ -2518,6 +2524,58 @@ void test_unready_message() {
           f.reports.back().type == TurnReport::Type::other_unready, "remote unready");
     s.SetTurnActive(62, true, f);
     check(s.GetActivePlayerCount() == 3 && s.GetActiveAIPlayerCount() == 1, "NPC activity count");
+}
+
+void test_request_action() {
+    using namespace c6::messages;
+    Fixture f;
+    f.state.local_player = 6;
+    Manager manager;
+    Context context{manager, f.state, f};
+    std::vector<std::string> sends;
+    context.broadcast = [&](std::string_view bytes) { sends.emplace_back(bytes); };
+    context.world_builder = true;
+    context.RequestAction(action::end_turn, 1);
+    context.world_builder = false;
+    context.RequestAction(0, 1);
+    check(sends.empty(), "world builder and unknown actions");
+    const auto expect = [&](const auto& packet) {
+        check(sends.size() == 1 && sends.front() == Encode(packet), "action packet");
+        sends.clear();
+    };
+    context.RequestAction(action::end_turn, -1);
+    expect(c6::PlayerTurnComplete{6, 0xb6fa1284});
+    context.RequestAction(action::end_turn, 2, {{action::subtype, 0x720b6468u}});
+    expect(c6::PlayerTurnComplete{2, 0x720b6468});
+    context.RequestAction(action::end_turn, 2, {{action::subtype, std::string("NONE")}});
+    expect(c6::PlayerTurnComplete{2, 0xb6fa1284});
+    c6::player_operations::Value empty{std::string{}}, number{0xffffffffu};
+    check(!GetNumberOrHash(nullptr) && !GetNumberOrHash(&empty) && GetNumberOrHash(&number) == UINT32_MAX,
+          "empty reason vs raw numeric value");
+    context.RequestAction(action::retire, -1);
+    expect(PlayerRetire{6});
+    context.RequestAction(action::pause, 5);
+    expect(GamePaused{false});
+    context.RequestAction(action::pause, 5, {{action::paused, 1u}});
+    expect(GamePaused{true});
+    context.RequestAction(action::update, -1);
+    expect(GameUpdate{6, false, 1});
+    context.RequestAction(action::update, 0, {{action::force, 1u}, {action::count, 7u}});
+    expect(GameUpdate{0, true, 7});
+    context.RequestAction(action::connect, 4);
+    expect(PlayerConnectionChange{4, true, false});
+    context.RequestAction(action::disconnect, -1, {{action::disconnect_flag, 1u}});
+    expect(PlayerConnectionChange{6, false, true});
+    context.RequestAction(action::swap, 4);
+    expect(PlayerSwap{4, -1});
+    context.RequestAction(action::swap, 4, {{action::other_player, 5u}});
+    expect(PlayerSwap{4, 5});
+    context.RequestAction(action::begin_snapshot, 2);
+    expect(PlayerSnapshotStatus{2, true, 2, false});
+    context.RequestAction(action::begin_snapshot, 2, {{action::snapshot_type, 0u}, {action::snapshot_flag, 1u}});
+    expect(PlayerSnapshotStatus{2, true, 0, true});
+    context.RequestAction(action::end_snapshot, 2, {{action::snapshot_type, 0u}});
+    expect(PlayerSnapshotStatus{2, false, -1, false});
 }
 
 void test_message_context() {
@@ -3351,6 +3409,7 @@ int main(int argc, char** argv) {
         test_live_diplomacy();
         test_automation_queries();
         test_unready_message();
+        test_request_action();
         test_message_context();
         test_bound_notifications();
         test_player_selection();
