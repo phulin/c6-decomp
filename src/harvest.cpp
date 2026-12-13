@@ -1,6 +1,9 @@
 #include "c6/harvest.hpp"
+#include "c6/builder_operations.hpp"
+#include "c6/culture_operations.hpp"
 #include "c6/fortify.hpp"
 #include "c6/terrain.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -236,18 +239,83 @@ bool World::SetResourceType(const Plot& p, Id resource, Id count) {
     return true;
 }
 
-// Partial. Changes to impassable plots require additional cleanup by the host.
+// Linux XP2 RVA 0x285e0a0
+void GetConstructionsAtLocation(const CityBuildQueue& queue, Id plot, std::vector<Id>& out) {
+    for (Id i = 0; i < std::ssize(queue.construction_plots); ++i)
+        if (queue.construction_plots[i] == plot) out.push_back(i);
+}
+
+// Linux XP2 RVA 0x285e120
+Id World::GetDistrictZonedAtLocation(const CityBuildQueue& queue, Id plot) const {
+    for (Id i = 0; i < std::ssize(build.yields.defs.districts); ++i)
+        if (queue.GetZoningPlot(i) == plot) return i;
+    return -1;
+}
+
+// Linux XP2 RVA 0x291e6a0
+bool IsCityCenter(const Record* city, const DistrictWork& district, const Map& map) {
+    return city && district.GetLocation(map) == city->identity.location;
+}
+
 // Linux XP2 RVA 0x2d15250
 void World::OnTerrainOrFeatureChanged(const Plot& p) {
     auto& plot = build.yields.plots.at(p.index);
     if (Hash(plot.terrain) >= build.yields.defs.terrains.size()) return;
-    const bool blocked = impassable_terrain.contains(plot.terrain) || impassable_features.contains(plot.feature);
+    const bool blocked = impassable_terrain.contains(plot.terrain) ||
+        (Hash(plot.feature) < build.yields.defs.features.size() && impassable_features.contains(plot.feature));
     if (blocked == plot.impassable) return;
     plot.impassable = blocked;
     build.game.plots.at(p.index).impassable = blocked;
     if (!visibility.AreVisibilityUpdateMessagesDisabled() && terrain_report)
         terrain_report(0x73d763a3, p.location, blocked);
-    if (blocked) became_impassable(p);
+    if (!blocked) return;
+    if (became_impassable) became_impassable(p);
+    if (parks) parks->RemovePark(p.index);
+    SetResourceType(p, -1, 0);
+    if (routes) routes->SetRouteType(&p, -1, -1);
+    if (remove_portals) remove_portals(p.location);
+
+    if (auto* city = Find(plot.owner, plot.city_id)) {
+        auto& queue = city->queue;
+        if (plot.GetDistrictType() != -1) {
+            auto* districts = queue.effects.districts;
+            auto* district = districts ? districts->EditDistrictAt(p.location) : nullptr;
+            if (district) {
+                if (IsCityCenter(city, *district, build.yields.map)) {
+                    destroy_city_and_move_capital(*city, false);
+                } else {
+                    const Id type = plot.GetDistrictType();
+                    remove_district(*city, *district);
+                    dequeue_district(*city, type);
+                }
+            }
+            const Id wonder = wonder_at ? wonder_at(city->buildings, p.index) : plot.wonder;
+            if (wonder != -1) {
+                city->buildings.RemoveBuilding(wonder, [&](Id id) {
+                    if (remove_building) remove_building(*city, id);
+                }, &queue);
+            }
+            if (!queue.effects.delayed_death) {
+                std::vector<Id> constructions;
+                GetConstructionsAtLocation(queue, p.index, constructions);
+                for (Id type : constructions) queue.RemoveBuilding(type);
+            }
+        }
+        if (!queue.effects.delayed_death) {
+            const Id type = GetDistrictZonedAtLocation(queue, p.index);
+            if (type != -1) dequeue_district(*city, type);
+        }
+    }
+    if (plot.improvement != -1) build.SetImprovementType(&p, -1, -1, -1, false);
+    for (Id layer = 0; layer < 4; ++layer) {
+        const auto occupants = build.game.grants.occupants.GetUnits(p.location, layer);
+        const std::vector<initialization::Occupant> snapshot(occupants.begin(), occupants.end());
+        for (auto key : snapshot) {
+            if (!lifetime) throw std::logic_error("impassable plot with occupants requires unit lifetime");
+            auto* unit = lifetime->EditUnit(key);
+            if (unit && !unit->operations.IsDelayedDeath()) lifetime->DestroyUnit(unit, false);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2d15f60

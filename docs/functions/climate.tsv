@@ -32,8 +32,8 @@ rva	implementation	test	status	limits
 0x2dee7f0	c6::climate::Manager::SetSubmerged	tests/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
 0x2deead0	c6::climate::Manager::FloodCoast	tests/climate.cpp coastline	implemented	Protection and subscribers supplied. Presentation excluded.
 0x2def300	c6::climate::Manager::FloodTile	tests/climate.cpp coastline	implemented	Supplied district and improvement managers, optional route view.
-0x2def3f0	c6::climate::Manager::SubmergeCoast	tests/climate.cpp coastline	implemented	Protection supplied. Calls partial SubmergeTile. Presentation excluded.
-0x2def840	c6::climate::Manager::SubmergeTile	tests/climate.cpp sea_level	partial	Unit layer effects delegated. Other builder, district and signal effects supplied.
+0x2def3f0	c6::climate::Manager::SubmergeCoast	tests/climate.cpp coastline	implemented	Protection supplied. Presentation excluded.
+0x2def840	c6::climate::Manager::SubmergeTile	tests/climate.cpp sea_level, tests/harvest.cpp submerge_units	implemented	Bind terrain, trade and operation managers, district and portal removal, mission abort, placement queries and signals.
 0x2df3320	c6::climate::Manager::ChangeTilesFlooded	tests/climate.cpp ice_and_flags	implemented	-
 0x2df3350	c6::climate::Manager::ChangeTilesSubmerged	tests/climate.cpp ice_and_flags	implemented	-
 0x2dee980	c6::climate::Manager::SetProtected	tests/wonders.cpp coastal_completion	implemented	Local observer visibility and event delivery are external.

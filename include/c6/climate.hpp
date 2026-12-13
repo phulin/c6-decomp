@@ -13,6 +13,10 @@
 #include <span>
 #include <vector>
 
+namespace c6::terrain { struct Builder; }
+namespace c6::trade { struct Manager; }
+namespace c6::initialization { struct StartingUnit; }
+namespace c6::skip_turn { struct Manager; }
 namespace c6::stats { struct Stats; }
 namespace c6::plot_yield { struct Rules; }
 
@@ -71,6 +75,13 @@ struct MapEffects {
     std::function<void(Int)> report_melt{}, sea_level_signal{};
     std::function<void(const Event&)> report_event{};
     std::function<void(Int plot, bool)> report_protection{};
+
+    // Bind the terrain builder for live submergence. The isolated plot
+    // callbacks above can still supply map effects when no roster exists.
+    terrain::Builder* terrain = nullptr;
+    trade::Manager* trade = nullptr;
+    std::function<skip_turn::Manager&(initialization::StartingUnit&)> operations{};
+    std::function<void(Int operation, skip_turn::Manager&)> abort_mission{};
 };
 
 struct Manager {

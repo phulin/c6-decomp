@@ -1,5 +1,8 @@
 rva	implementation	test	status	limits
 0x21f1320	c6::harvest::NameToFormationClassType	tests/harvest.cpp eligibility	implemented	-
+0x285e0a0	c6::harvest::GetConstructionsAtLocation	tests/harvest.cpp impassable_city	implemented	-
+0x285e120	c6::harvest::World::GetDistrictZonedAtLocation	tests/harvest.cpp impassable_city	implemented	Dense district definitions in collection order.
+0x291e6a0	c6::harvest::IsCityCenter	tests/harvest.cpp impassable_city	implemented	Resolved parent city.
 0x2a597f0	c6::harvest::World::FindClosest	tests/harvest.cpp closest_and_scaling	implemented	Requires occupied city slots with valid locations.
 0x2a5cc90	c6::harvest::World::Find	tests/harvest.cpp closest_and_scaling	implemented	Occupied founding-world slots by owner.
 0x2b32350	c6::harvest::Player::IsChopBanned	tests/harvest.cpp eligibility	implemented	Supplied behavior rows.
@@ -11,7 +14,7 @@ rva	implementation	test	status	limits
 0x2c12c70	c6::harvest::GetFormationClass	tests/harvest.cpp eligibility	implemented	-
 0x2d0bf00	c6::harvest::World::SetResourceType	tests/harvest.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
 0x2d0c470	c6::harvest::World::SetResourceCount	tests/harvest.cpp map_changes	implemented	-
-0x2d15250	c6::harvest::World::OnTerrainOrFeatureChanged	tests/harvest.cpp map_changes	partial	Cleanup when becoming impassable is a callback.
+0x2d15250	c6::harvest::World::OnTerrainOrFeatureChanged	tests/harvest.cpp map_changes, impassable_city, impassable_units	implemented	Supply park, route and unit managers, portal removal, city destruction, district removal and dequeuing, wonder query and building work.
 0x2d15f60	c6::harvest::World::RemoveFeature	tests/harvest.cpp map_changes	implemented	Supplied layouts and appeal callback.
 0x2d180d0	c6::harvest::World::CanPlayerRemoveFeature	tests/harvest.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
 0x2d188e0	c6::harvest::World::CanUnitRemoveFeature	tests/harvest.cpp eligibility	implemented	-

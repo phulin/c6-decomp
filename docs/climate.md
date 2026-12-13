@@ -25,10 +25,22 @@ A positive whole adjusted emission rate enables forecasts. Search in definition 
 
 `TriggerEvent` accepts a [world event](turn.md) already selected by the host. It returns false for absent definitions and unsupported operators. A sea-level event applies matching coastal operations in definition order, then writes climate points, severity and fertility settings, melts registered ice, signals and reports. Matching flood and submerge hashes both fire. Flooding skips city centers and caches protected cities for a single pass. Submergence checks protection again for each owned plot. The flags change before their reports, counters and domain updates.
 
-The [weather manager](weather.md) handles storms, droughts, one-offs and continuation, delegating this sea-level branch to the climate manager. [Random events](random_events.md) selects the event and records history. `SubmergeTile` is also partial. It delegates the four unit layers to the host before converting terrain to type 15. Individual spy mission abortion, trader cancellation or relocation and formation placement are open. Full builder bookkeeping, visibility-dependent reporting, default notification selection and other subscriber effects are outside these checks.
+The [weather manager](weather.md) handles storms, droughts, one-offs and continuation, delegating this sea-level branch to the climate manager. [Random events](random_events.md) selects the event and records history.
+
+## Submerging a tile
+
+Bind `effects.terrain` to the [terrain builder](terrain.md) on the same map. Its [harvest world](harvest.md) supplies the owning city, route manager and portal and district removal calls. The tile loses an improvement first. Only a tile without one checks for a district, and only an instance found at the location in the owning city's roster is removed. Route and portal removal precede unit processing.
+
+XP2 snapshots each of layers 0 through 3 as it reaches that layer, then resolves unit IDs against their owners. It skips missing units. Supply `effects.operations` for the live operation manager of each ordinary unit or active spy, including formation and movement services for ordinary units.
+
+* An idle spy stays in place. An active spy's mission ID is saved before clearing its operation queue. Bind `abort_mission` to the espionage rules for that saved operation. The operation manager vtable relocation at `0x3aff8f0` identifies the call at `0x2defa43` as `Clear`.
+* Bind `effects.trade` for [trader components](trade.md). Active routes are canceled by their last origin and destination. Idle traders relocate with no preferred city. Bind trade placement for map occupancy changes.
+* Ordinary formations validate the unit's current location with flags `0x10`, maximum signed range and an empty filter. Only status 2 places the formation at the returned coordinate, with options 1 and validation 0. Exceptional placements need the movement service's placement binding.
+
+Feature removal and conversion to terrain 15 run after all four layers. The resource read follows terrain revalidation. A surviving deposit is cleared and restored with count one only for positive sea frequency. Without a terrain builder the isolated map tests use the plot callbacks and optional movement view. Signal subscribers, mission effects, visibility reports and notification delivery require host bindings.
 
 ## Evidence
 
 The local c6-re research and the inventory's climate and events rows identify the world call path. The algorithm comes from static inspection of the matching build 15296837 Linux XP2 ELF, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. Key evidence includes initialization at `0x29686e0`, the player and climate calculations at `0x2968b00–0x29691ee`, turn processing at `0x296b470–0x296bdf5`, the sea-level branch at `0x296cff4–0x296d1f2`, ice at `0x2dd8170` and coastal mutations at `0x2dee660–0x2defd45`. The Q8 assignment and integer conversion at `0x1fceb70` and `0x1fccdb0` explain the floor for negative temperature changes.
 
-[Function records](functions/climate.tsv) count distinct native entries. The C++ manager groups climate data, resource queries and map handlers. Pure forwarding layers such as `0x242d2e0`, `0x2430380`, `0x2974490` and `0x29744a0` resolve to the corresponding data queries. The [tests](../tests/climate.cpp) use synthetic definitions and state. There is no live engine comparison for this component.
+[Function records](functions/climate.tsv) count distinct native entries. The C++ manager groups climate data, resource queries and map handlers. Pure forwarding layers such as `0x242d2e0`, `0x2430380`, `0x2974490` and `0x29744a0` resolve to the corresponding data queries. The [accounting and coastline tests](../tests/climate.cpp) and [live roster fixture](../tests/harvest.cpp) use synthetic definitions and state. There is no live engine comparison for this component.

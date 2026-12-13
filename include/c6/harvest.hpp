@@ -3,6 +3,10 @@
 #include "c6/builder.hpp"
 #include "c6/resource_reveal.hpp"
 
+namespace c6::builder { struct Routes; }
+namespace c6::culture_operations { struct NationalParks; }
+namespace c6::unit_lifetime { struct Manager; }
+
 namespace c6::harvest {
 
 using builder::Hash;
@@ -50,6 +54,9 @@ struct Preview {
     std::vector<plot_yield::Change> yields{};
 };
 
+void GetConstructionsAtLocation(const CityBuildQueue&, Id plot, std::vector<Id>& out);
+[[nodiscard]] bool IsCityCenter(const Record*, const DistrictWork&, const Map&);
+
 struct World {
     builder::World& build;
     visibility::Manager& visibility;
@@ -72,6 +79,17 @@ struct World {
     std::function<const PopulationEffects*(Record&)> population_effects{};
     std::function<const BuildingCompletion*(Record&)> completion{};
 
+    culture_operations::NationalParks* parks = nullptr;
+    builder::Routes* routes = nullptr;
+    unit_lifetime::Manager* lifetime = nullptr;
+    std::function<void(PlotCoord)> remove_portals{};
+    // Destruction marks delayed death. The city record survives this call.
+    std::function<void(Record&, bool)> destroy_city_and_move_capital{};
+    std::function<void(Record&, DistrictWork&)> remove_district{};
+    std::function<void(Record&, Id)> dequeue_district{}, remove_building{};
+    std::function<Id(const CityBuildings&, Id)> wonder_at{};
+
+    [[nodiscard]] Id GetDistrictZonedAtLocation(const CityBuildQueue&, Id plot) const;
     [[nodiscard]] Record* Find(Id player, Hash city) const;
     [[nodiscard]] Record* FindClosest(Id player, const Plot&, bool prefer_owner, Id owner) const;
     [[nodiscard]] Id CalculateHarvestYield(Id amount, Id player, const Plot&) const;

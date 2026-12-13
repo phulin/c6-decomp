@@ -33,11 +33,12 @@ and the route's bridge and pillage flags.
 | Build Route | Selects the best route at the unit's current plot. Full admission checks the supplied plot, builder relationship, charges and each cost against owned stock after reservations. Visible-only checks accept any resolved matching builder row. There is no movement test in the handler. Execution selects again, places the route, reports the start, debits affordable rows in order, records climate usage 2 and applies the charge cost. |
 | Build Improvement Adjacent | Tests source fallout. With a resolved type, visible-only returns the adjacent flag. Missing type or coordinates require a result object to enumerate candidates. An explicit target checks prerequisites, adjacency to the actor, matching water state, unit type and placement. This path skips the adjacent flag. |
 
-Removal and adjacent construction send the observer report before resolving
-the old or requested improvement. This report can occur even if only the node
-is removed. Both build operations use the local player's sight of the acting
-unit for the visible action report. The adjacent operation reports worker
-reallocation for the target city.
+All four handlers send a coordinate report first for the owner or observer
+1000, even when the route search fails. Planting samples local plot visibility
+before the start event. Route construction checks local unit visibility after
+that event, as does adjacent construction. The local player can differ from
+the observer. The adjacent operation reports worker reallocation for the
+target city.
 
 The route scan at `0x2bcdc40` selects the first highest placement value that
 passes route presence, ownership, era, unit-only and technology checks.
@@ -45,6 +46,15 @@ A positive trade modifier starts a second scan for an exact placement value.
 The last matching route that permits non-unit construction wins without
 repeating the other checks. The route request field is read and retained
 even though the XP2 handlers choose the route themselves.
+
+A route replacement clears pillage and reports removal before writing the
+type. Valid additions recalculate connectivity and update the route layer for
+living players with current sight and for player 1000. The local observer
+receives the reveal state if the remembered route matches. Removal leaves the
+remembered type alone. Disabling messages preserves cache writes and the
+gameplay signal. World Builder suppresses the latter. Bind
+`calculate_connectivity` for high and low connection bits or use the existing
+pillage connectivity hook when only the calculation request is needed.
 
 Use a fresh `AdjacentPreview` for direct candidate queries. The radius-one
 ring scan collects unique improvement IDs and plot indices independently.
@@ -76,8 +86,8 @@ These tests verify C++ state and selected RNG counters. There was no live
 engine run or archived outcome comparison. The selected handlers have no
 direct random calls. External effects such as visibility, culture bombs,
 stockpile subscribers and worker inputs can change additional state or use
-RNG. The remaining Plant Forest and Build Route handlers omit observer and
-local visibility reports. Localized text and engine allocation details are
+RNG. Supply initialized visibility and a unit team visibility resolver for
+local reports. Localized text and engine allocation details are
 outside these checks.
 [Unit operations](unit_operations.md) covers route and adjacent improvement streams. The manager passes no preview output. The direct
 planting eligibility helper exposes a missing civic by ID. Invalid pointers,

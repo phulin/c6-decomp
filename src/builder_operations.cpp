@@ -145,20 +145,25 @@ bool PlantForest::CanStart(const ops::Manager& manager, const ops::Operation&,
     return type != -1 && rules.CanUnitAddFeature(type, p, &unit, visible_only);
 }
 
-// Partial. Observer and local visibility reports omitted.
 // Linux XP2 RVA 0x2da6420
 void PlantForest::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
     auto& harvest = rules.terrain.world;
     auto& world = harvest.build;
     auto& unit = actor(world, manager);
+    world.ReportObserver(manager, unit);
+    const auto* local = world.GetLocalPlayerVisibility();
+    const bool visible = local && local->IsVisible(unit.operations.location);
     manager.Send({ops::EventType::started, hash, 0});
+    if (visible) manager.Send({ops::EventType(0x981a9186), 0xeebd0d4c});
     const auto* p = world.yields.map.GetPlot(unit.operations.location);
     if (!p) throw std::invalid_argument("Plant Forest requires a placed unit");
     rules.SetFeatureHasBeenAdded(*p, true);
     if (harvest.terrain_report) harvest.terrain_report(0x878cd252, unit.operations.location, 0);
     const Id type = forest(world);
     if (type == -1) throw std::logic_error("missing FEATURE_FOREST");
-    rules.terrain.SetFeatureType(*p, type, -1);
+    const auto* current = world.yields.map.GetPlot(unit.operations.location);
+    if (!current) throw std::invalid_argument("Plant Forest requires a placed unit");
+    rules.terrain.SetFeatureType(*current, type, -1);
     ChangeBuildCharges(unit, -1, manager.effects);
     if (GetBuildCharges(unit) > 0) finish_moves(world, unit);
     else exhaust(world, manager, unit);
@@ -329,13 +334,15 @@ void Routes::SetRouteType(PlotCoord location, Id type, Id player) {
     SetRouteType(map.build.yields.map.GetPlot(location), type, player);
 }
 
-// Partial. Visual state and visibility messages omitted.
 // Linux XP2 RVA 0x2bcd460
 void Routes::SetRouteType(const Plot* p, Id type, Id player) {
     if (!p) throw std::invalid_argument("route placement requires a plot");
     auto& route = map.routes.at(p->index);
-    if (route.GetRouteType() == type) return;
+    const Id old = route.GetRouteType();
+    if (old == type) return;
     map.SetRoutePillaged(*p, false);
+    if (old != -1 && !map.build.game.grants.game.visibility_disabled && map.build.plot_report)
+        map.build.plot_report(0xc197426a, p->location, 0);
     route.type = std::int8_t(type);
     if (type == -1) {
         route_era[p->index] = -1;
@@ -353,8 +360,38 @@ void Routes::SetRouteType(const Plot* p, Id type, Id player) {
         route_era[p->index] = std::int8_t(era);
         route.movement.bridged = row.IsSupportsBridges();
         route.movement.cost = row.movement_cost;
+        RestoreVisualState(*p, true);
     }
     if (!world_builder_active && route_changed) route_changed(p->location, type, player);
+}
+
+// Linux XP2 RVA 0x2bcd6c0
+bool Routes::RestoreVisualState(const Plot& p, bool all_directions) {
+    const Id type = map.routes.at(p.index).GetRouteType();
+    if (type == -1) return true;
+    auto& game = map.build.game.grants.game;
+    const Hash mask = all_directions ? 0x3f : 0x1c;
+    if (calculate_connectivity) {
+        const auto [high, low] = calculate_connectivity(p, mask);
+        if (!game.visibility_disabled && connection_report)
+            connection_report(0x5d0f4014, p.location, high, low);
+    } else if (map.connectivity) {
+        map.connectivity(p, mask);
+    }
+    auto* sight = game.visibility;
+    if (!sight) return true;
+    for (Id player : game.lists.alive) {
+        if (sight->GetVisibility(player).IsVisible(p.location))
+            sight->SetRevealedRouteType(player, p.index, type);
+    }
+    sight->SetRevealedRouteType(1000, p.index, type);
+    const Id local = game.local_observer;
+    if (!sight->AreVisibilityUpdateMessagesDisabled() &&
+        sight->GetRevealedRouteType(local, p.index) == type && map.build.plot_report) {
+        const auto state = sight->GetVisibility(local).GetRevealedState(p.index);
+        map.build.plot_report(0x33d8725a, p.location, static_cast<Id>(state));
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d992d0
@@ -442,15 +479,21 @@ bool BuildRoute::CanStart(const ops::Manager& manager, const ops::Operation&,
     return false;
 }
 
-// Partial. Observer and local visibility reports omitted.
 // Linux XP2 RVA 0x2dc58f0
 void BuildRoute::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
     auto& world = routes.map.build;
     auto& unit = actor(world, manager);
+    world.ReportObserver(manager, unit);
     const Id type = routes.GetBestRouteToBuild(unit.operations.location, unit.owner, unit.type);
     if (type != -1) {
         routes.SetRouteType(unit.operations.location, type, unit.owner);
         manager.Send({ops::EventType::started, hash, type});
+        const auto* local = world.GetLocalPlayerVisibility();
+        if (local && world.game.grants.game.visibility->effects.team_visibility) {
+            const TurnUnit view{manager.unit, unit.health, unit.operations, {}, nullptr,
+                                unit.operations.location, unit.type};
+            if (local->IsVisible(&view)) manager.Send({ops::EventType(0x981a9186), 0x5b4aebc1});
+        }
         for (const auto& row : routes.costs) {
             if (row.route != type || !valid(world.yields.defs.resources, row.resource)) continue;
             const Id cost = row.GetBuildWithUnitCost();

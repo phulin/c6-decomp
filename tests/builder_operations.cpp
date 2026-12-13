@@ -3,6 +3,7 @@
 #include "c6/unit_activation.hpp"
 #include "c6/unit_pillage.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -19,6 +20,7 @@ constexpr Hash actor = 262146, city_id = 65536;
 constexpr PlotCoord home{0, 6}, next{11, 6};
 constexpr Hash forest_hash = 0x2c5b585e, route_hash = 0x06e68aef, remove_hash = 0xb1a33524,
                adjacent_hash = 0x38541ac6;
+constexpr ops::Event observer_event{ops::EventType(0xb6b48d9c), 0, home.x, home.y};
 constexpr auto charges = static_cast<ops::EventType>(0xb2176dc4);
 constexpr auto consumed = static_cast<ops::EventType>(0xc1300ee7);
 
@@ -58,6 +60,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
     ops::PathCache cache;
     std::vector<ops::Event> events;
+    std::function<void(ops::Event)> on_report{};
     std::vector<movement::Event> moves;
     const Plot& source = *map.GetPlot(home);
     const Plot& target = *map.GetPlot(next);
@@ -170,7 +173,10 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
-    void Send(Id, Hash, ops::Event event) override { events.push_back(event); }
+    void Send(Id, Hash, ops::Event event) override {
+        events.push_back(event);
+        if (on_report) on_report(event);
+    }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
 };
@@ -283,21 +289,31 @@ void forest() {
     b.SetFeatureHasBeenAdded(f.source, true);
     b.SetFeatureHasBeenAdded(f.source, false);
     check(!f.harvest.feature_plots.at(f.source.index).added, "reset added flag");
+    f.game.visibility = &f.sight;
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.source.index, 1);
+    f.on_report = [&](ops::Event event) {
+        if (event.type == ops::EventType::started)
+            f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.source.index, 0);
+    };
     bool reported = false;
     f.harvest.terrain_report = [&](Hash event, PlotCoord location, Id value) {
         if (event == 0x878cd252 && value == 0) {
             reported = true;
             check(f.harvest.feature_plots.at(f.source.index).added && f.plot.feature == -1 &&
-                  location == home && f.events.size() == 1, "report after marking and before terrain write");
+                  location == home && f.events.size() == 3, "report after marking and before terrain write");
         }
     };
     ops::StartData data;
     handler.Start(m, {}, data);
     check(data.action && !data.remove && reported && f.plot.feature == 1 &&
           f.cities.plots[f.source.index].feature == 1 && unit.build_charges == 1 && !m.unit.CanMove() &&
-          f.events == std::vector<ops::Event>{{ops::EventType::started, forest_hash, 0}, {charges, 0, 1, 2}},
+          f.events == std::vector<ops::Event>{observer_event, {ops::EventType::started, forest_hash, 0},
+              {ops::EventType(0x981a9186), 0xeebd0d4c}, {charges, 0, 1, 2}},
           "planting leaves removal flag alone and spends one charge");
     Fixture g;
+    g.game.local_observer = 1;
+    g.processor.local_player = 0;
+    g.game.visibility = &g.sight;
     auto actor = g.manager();
     g.unit().build_charges = 1;
     actor.unit.combat = 10;
@@ -305,6 +321,10 @@ void forest() {
     check(actor.CanStart(request), "manager resolves plot");
     actor.operations.queue.emplace_back(request);
     actor.Start(data);
+    check(std::ranges::none_of(g.events, [](const ops::Event& event) {
+        return event == observer_event || event.type == ops::EventType(0x981a9186);
+    }),
+          "foreign observer and fog suppress planting reports");
     check(g.unit().operations.delayed_death && g.events.back().type == consumed && g.gameplay.calls == 5,
           "last planting charge exhausts even combat units without drawing RNG");
 }
@@ -418,6 +438,68 @@ void route_selection() {
     check(routes.CanHaveRoute(home, -1) && !routes.CanHaveRoute(home, 0), "water permits removal");
 }
 
+void route_visibility() {
+    Fixture f;
+    auto& routes = f.routes;
+    auto& road = f.pillage.routes[f.source.index];
+    const Id plot = f.source.index;
+    f.game.visibility = &f.sight;
+    auto& view = f.sight.EditVisibility(0);
+    view.SetGroupRevealed(visibility::combined, plot, true);
+    std::string order;
+    f.build.plot_report = [&](Hash event, PlotCoord coord, Id value) {
+        check(coord == home && !road.IsRoutePillaged(), "report after repair");
+        if (event == 0xc197426a) {
+            check(road.IsRoute(), "removal report precedes type change");
+            order += 'R';
+        } else {
+            check(event == 0x33d8725a && value == Id(view.GetRevealedState(plot)),
+                  "local route report uses observer reveal state");
+            order += 'V';
+        }
+    };
+    routes.calculate_connectivity = [&](const Plot& p, Hash mask) {
+        check(p.index == plot && road.IsRoute() && (mask == 0x1c || mask == 0x3f), "connectivity mask");
+        order += mask == 0x1c ? 'P' : 'C';
+        return std::pair{17, -3};
+    };
+    routes.connection_report = [&](Hash event, PlotCoord coord, Id high, Id low) {
+        check(event == 0x5d0f4014 && coord == home && high == 17 && low == -3, "connection bits");
+        order += 'B';
+    };
+    routes.route_changed = [&](PlotCoord, Id, Id) { order += 'S'; };
+    check(routes.RestoreVisualState(f.source, true) && order.empty(), "no route to refresh");
+    routes.SetRouteType(&f.source, 0, 0);
+    check(order == "CBS" && f.sight.GetRevealedRouteType(0, plot) == -1 &&
+          f.sight.GetRevealedRouteType(1000, plot) == 0, "revealed land without current sight");
+    order.clear();
+    view.SetGroupVisibilityCount(visibility::combined, plot, 1);
+    road.movement.pillaged = true;
+    f.pillage.connectivity = [&](const Plot&, Hash) { order += 'F'; };
+    routes.SetRouteType(&f.source, 1, 0);
+    check(order == "FRCBVS" && f.sight.GetRevealedRouteType(0, plot) == 1 &&
+          f.sight.GetRevealedRouteType(1000, plot) == 1, "repair, removal, connections, reveal, signal");
+    order.clear();
+    view.SetGroupVisibilityCount(visibility::combined, plot, 0);
+    check(routes.RestoreVisualState(f.source, false) && order == "PBV",
+          "matching remembered route still reports in fog");
+    order.clear();
+    f.game.visibility_disabled = true;
+    view.SetGroupVisibilityCount(visibility::combined, plot, 1);
+    routes.SetRouteType(&f.source, 0, 0);
+    check(order == "CS" && f.sight.GetRevealedRouteType(0, plot) == 0,
+          "disabled messages preserve connection calculation, cache and signal");
+    order.clear();
+    f.game.visibility_disabled = false;
+    routes.SetRouteType(&f.source, -1, 0);
+    check(order == "RS" && f.sight.GetRevealedRouteType(0, plot) == 0,
+          "removal skips restoration and leaves remembered type");
+    order.clear();
+    routes.SetRouteType(&f.source, 88, 0);
+    check(order.empty() && road.type == 88 && routes.route_era.at(plot) == -1,
+          "unresolved route writes the byte then returns");
+}
+
 void route_build() {
     Fixture f;
     BuildRoute handler(f.routes);
@@ -452,15 +534,25 @@ void route_build() {
     check(legal() && f.events.empty() && f.stock.Stock()[0].amounts[0] == 3,
           "row-wise resource checks and no movement gate");
     m.unit.remaining_q8 = 512;
+    f.game.visibility = &f.sight;
+    f.game.local_observer = 1000;
+    f.processor.local_player = 0;
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.source.index, 1);
+    f.sight.effects.team_visibility = [&](const TurnUnit&) {
+        check(f.events.size() == 2 && f.events.back().type == ops::EventType::started,
+              "route queries unit visibility after started");
+        return false;
+    };
     f.climate.definitions[0] = {2, 3};
     std::vector<Id> order;
     f.routes.route_changed = [&](PlotCoord where, Id route, Id owner) {
-        check(where == home && route == 1 && owner == 0 && f.events.empty(), "route before started event");
+        check(where == home && route == 1 && owner == 0 && f.events == std::vector<ops::Event>{observer_event},
+              "observer before route before started event");
         order.push_back(1);
     };
     f.build.players[0].effects.amount_changed = [&](Id resource, ResourceOwnership kind, Id delta) {
         check(kind == ResourceOwnership::Owned && delta == (resource ? -1 : -2) &&
-              f.events.size() == 1 && f.unit().build_charges == 1, "resources before charge");
+              f.events.size() == 3 && f.unit().build_charges == 1, "resources before charge");
         order.push_back(2 + resource);
     };
     f.climate.report = [&](Id owner, Id resource, Id amount) {
@@ -473,10 +565,16 @@ void route_build() {
     check(data.action && data.remove && f.pillage.routes[f.source.index].type == 1 &&
           order == std::vector<Id>{1, 2, 4, 3} && f.climate.co2_by_usage[2] == 12 &&
           f.stock.Stock()[1].amounts[0] == 0 && f.unit().operations.delayed_death &&
-          f.events == std::vector<ops::Event>{{ops::EventType::started, route_hash, 1},
+          f.events == std::vector<ops::Event>{observer_event, {ops::EventType::started, route_hash, 1},
+              {ops::EventType(0x981a9186), 0x5b4aebc1},
               {charges, 0, 0, 1}, {consumed, 0, 0}} && f.gameplay.calls == 5,
           "best route ignores requested type, rechecks each debit and exhausts civilian");
     Fixture g;
+    g.game.local_observer = 1;
+    g.game.visibility = &g.sight;
+    g.processor.local_player = 0;
+    g.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, g.source.index, 1);
+    g.sight.effects.team_visibility = [](const TurnUnit&) { return std::nullopt; };
     BuildRoute road(g.routes);
     auto other = g.manager();
     other.unit.combat = 10;
@@ -487,9 +585,11 @@ void route_build() {
     check(!other.unit.CanMove() && !other.operations.delayed_death && g.events.size() == 1,
           "zero-cost route and embarked combat survivor");
     g.plot.terrain = 1;
+    g.game.local_observer = 0;
     data = {};
     road.Start(other, {}, data);
-    check(data.remove && !data.action && g.events.size() == 1, "missing route at execution");
+    check(data.remove && !data.action && g.events.size() == 2 && g.events.back() == observer_event,
+          "observer sees attempt even without a route at execution");
 }
 
 void captured_improvement() {
@@ -660,6 +760,7 @@ int main() {
         forest();
         removal();
         route_selection();
+        route_visibility();
         route_build();
         adjacency();
         captured_improvement();

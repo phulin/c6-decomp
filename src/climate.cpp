@@ -1,7 +1,11 @@
 #include "c6/climate.hpp"
 
+#include "c6/builder_operations.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/stats.hpp"
+#include "c6/teleport_operations.hpp"
+#include "c6/terrain.hpp"
+#include "c6/trade.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -371,29 +375,89 @@ void Manager::FloodTile(Int plot) {
     }
 }
 
-// Partial. The host resolves district removal, unit displacement and builder side effects.
+namespace {
+void displace(const MapEffects& effects, initialization::StartingGrants& grants,
+              initialization::StartingUnit& unit) {
+    const auto& type = grants.types.at(unit.type);
+    if (teleport_operations::IsSpy(type)) {
+        const auto mission = teleport_operations::GetOperation(unit.operations);
+        if (mission != -1) {
+            auto& actor = effects.operations(unit);
+            actor.Clear();
+            effects.abort_mission(mission, actor);
+        }
+    } else if (type.IsMakeTradeRoute()) {
+        if (!effects.trade) throw std::logic_error("submerged trader requires live trade manager");
+        auto& trade = *effects.trade;
+        auto& traders = trade.players.at(unit.owner).units;
+        const auto trader = std::ranges::find(traders, trade::UnitID{unit.owner, unit.id}, &trade::Unit::key);
+        if (trader == traders.end()) throw std::logic_error("missing trader component");
+        if (trader->IsOnActiveRoute(&trade))
+            trade.CancelRoute(trader->origin, trader->destination);
+        else
+            trade.RelocateTrader(&*trader, -1);
+    } else {
+        auto& actor = effects.operations(unit);
+        skip_turn::MoveExecution move(actor);
+        PlotCoord target = initialization::invalid;
+        const auto& formation = actor.formation->formation;
+        if (formation.IsValidLocation(actor.moves->player.units, unit.operations.location,
+                                      0x10, &target, INT32_MAX, {}, actor.moves->validate) == 2)
+            move.SetFormation(target, 1, 0);
+    }
+}
+} // namespace
+
 // Linux XP2 RVA 0x2def840
 void Manager::SubmergeTile(Int plot) {
     auto& tile = map_tile(*this, plot);
+    auto* terrain = effects.terrain;
+    auto* world = terrain ? &terrain->world : nullptr;
+    if (world && &world->build.yields != map)
+        throw std::invalid_argument("submergence and terrain must share the same map");
+    const auto& p = *map->map.GetPlot(plot);
     if (effects.submerge_signal) effects.submerge_signal(plot, true);
     SetSubmerged(plot, true);
     SetFlooded(plot, false);
     if (tile.improvement != -1) {
-        if (effects.remove_improvement) effects.remove_improvement(plot);
+        if (world) world->build.SetImprovementType(&p, -1, -1, -1, false);
+        else if (effects.remove_improvement) effects.remove_improvement(plot);
         else {
             tile.improvement = -1;
             tile.pillaged = false;
         }
-    } else if (tile.GetDistrictType() != -1 && effects.remove_district) {
-        effects.remove_district(plot);
+    } else if (tile.GetDistrictType() != -1) {
+        if (world) {
+            auto* city = world->Find(tile.owner, tile.city_id);
+            auto* districts = city ? city->queue.effects.districts : nullptr;
+            if (auto* district = districts ? districts->EditDistrictAt(p.location) : nullptr)
+                world->remove_district(*city, *district);
+        } else if (effects.remove_district) effects.remove_district(plot);
     }
+    if (world && world->routes) world->routes->SetRouteType(&p, -1, -1);
     if (!movement_plots.empty()) movement_plots[plot].route.reset();
-    if (effects.remove_portals) effects.remove_portals(plot);
-    if (effects.displace_units) {
-        for (Int layer = 0; layer < 4; ++layer) effects.displace_units(plot, layer);
+    if (world && world->remove_portals) world->remove_portals(p.location);
+    else if (effects.remove_portals) effects.remove_portals(plot);
+    for (Int layer = 0; layer < 4; ++layer) {
+        if (!world) {
+            if (effects.displace_units) effects.displace_units(plot, layer);
+            continue;
+        }
+        auto& grants = world->build.game.grants;
+        const auto occupants = grants.occupants.GetUnits(p.location, layer);
+        const std::vector<initialization::Occupant> snapshot(occupants.begin(), occupants.end());
+        for (auto key : snapshot) {
+            auto& player = grants.players.at(key.owner);
+            if (auto* unit = player.FindByID(key.id)) displace(effects, grants, *unit);
+        }
     }
-    tile.feature = -1;
-    tile.terrain = 15;
+    if (terrain) {
+        terrain->SetFeatureType(p, -1, -1);
+        terrain->SetTerrainType(&p, 15);
+    } else {
+        tile.feature = -1;
+        tile.terrain = 15;
+    }
     if (!movement_plots.empty()) {
         auto& movement = movement_plots[plot];
         movement.feature_change.reset();
@@ -401,13 +465,14 @@ void Manager::SubmergeTile(Int plot) {
         movement.terrain = tile.terrain;
         movement.water = true;
     }
+    const auto set_resource = [&](Int type, Int count) {
+        if (world) world->SetResourceType(p, type, count);
+        else tile.resource = static_cast<std::int16_t>(type);
+        if (effects.resource_changed) effects.resource_changed(plot, type, count);
+    };
     const Int resource = tile.resource;
-    tile.resource = -1;
-    if (effects.resource_changed) effects.resource_changed(plot, -1, 0);
-    if (resource != -1 && sea_resources.contains(resource)) {
-        tile.resource = static_cast<std::int16_t>(resource);
-        if (effects.resource_changed) effects.resource_changed(plot, resource, 1);
-    }
+    set_resource(-1, 0);
+    if (resource != -1 && sea_resources.contains(resource)) set_resource(resource, 1);
     if (effects.submerge_signal) effects.submerge_signal(plot, false);
 }
 

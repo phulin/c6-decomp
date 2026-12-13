@@ -52,6 +52,33 @@ flags, optional layouts and impassability rules.
   before multiplying, once per resource grant or once per combined chop.
   A positive extra-gold entry credits the entire chop total exactly once.
 
+## Impassable plots
+
+A change in either direction updates both plot views before the terrain
+report. Only a transition to impassable runs cleanup. The optional
+`became_impassable` observer runs at the start of cleanup. Bind the park
+and route managers to this builder and supply the portal removal call.
+XP2 removes the park, resource, route and portals in that order.
+
+The owning city resolves the district at the plot. A district at the
+city location calls `destroy_city_and_move_capital` with false. Keep the
+record alive and set the queue's delayed-death flag on destruction.
+Other districts use `remove_district` and `dequeue_district` with the
+original type. The wonder lookup still runs for a dying city. Supply
+`wonder_at` for the city's building lookup or keep the live plot wonder
+index synchronized. Surviving cities remove a snapshot of construction
+indices with the queue's building work. Even a plot without a district
+can lose its first matching zoning entry. Supply both district removal
+callees and the optional completed-building subscriber.
+
+Improvement removal precedes unit cleanup. Bind the game's
+[unit lifetime manager](unit_lifetime.md) for occupied plots. The four
+layer lists are copied individually in order, so an immediate destruction
+can invalidate the current list and affect later snapshots. Missing and
+delayed units are skipped. The Linux unit manager vtable relocation at
+`0x3ab31b0` identifies slot `+0x70` as `DestroyUnit`. All four calls
+pass false for delay.
+
 ## Evidence
 
 The primary Linux evidence is under `c6-re/evidence/linux/` in
@@ -77,7 +104,7 @@ does not decode the whole archive or reproduce setup.
 Resource harvest, alternative yields, rejection, signal order, movement
 exceptions and layout cases have synthetic tests. No new engine run was made.
 Neither handler draws RNG directly. External subscribers can consume RNG.
-Clearance uses the shared [feature setter](terrain.md). Cleanup when a
-plot becomes impassable, appeal updates, gameplay signals and completion
+Clearance uses the shared [feature setter](terrain.md). Impassable
+cleanup has synthetic tests. Appeal updates, gameplay signals and completion
 effects require host bindings. Localized reports and observer presentation
 are omitted.

@@ -51,6 +51,10 @@ struct Routes {
     std::map<Id, std::int8_t> route_era{};
     bool world_builder_active = false;
     std::function<void(PlotCoord, Id, Id)> route_changed{};
+    // Resolved route connections, in report order (high, low).
+    std::function<std::pair<Id, Id>(const Plot&, Hash)> calculate_connectivity{};
+    std::function<void(Hash, PlotCoord, Id, Id)> connection_report{};
+    bool RestoreVisualState(const Plot&, bool all_directions);
     [[nodiscard]] Id GetTypeIndex(Hash) const;
     [[nodiscard]] Id GetIndex(Hash) const;
     [[nodiscard]] Id GetImprovedRouteLevel(Id owner) const;

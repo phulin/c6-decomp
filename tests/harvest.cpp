@@ -1,4 +1,10 @@
 #include "c6/harvest.hpp"
+#include "c6/builder_operations.hpp"
+#include "c6/culture_operations.hpp"
+#include "c6/climate.hpp"
+#include "c6/terrain.hpp"
+#include "c6/trade.hpp"
+#include "c6/unit_pillage.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -21,7 +27,7 @@ void check(bool value, const char* why) {
 }
 
 struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, ops::Effects {
+                 movement::Reporter, ops::Effects, combat::HealthEffects {
     init::Configuration config;
     Processor processor;
     Random gameplay{true}, map_rng;
@@ -40,6 +46,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     builder::World build{cities, yields};
     visibility::Manager sight{game};
     World w{build, sight};
+    unit_lifetime::Manager lifetime{cities};
     HarvestResource harvest{w};
     RemoveFeature remove{w};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
@@ -52,6 +59,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     Fixture() {
         config.slots[0] = init::Slot{3, 1, 2, init::major};
         game.grants = &grants;
+        w.lifetime = &lifetime;
         game.allocation = {0};
         game.processor.players[0].valid = game.processor.players[0].alive = true;
         game.lists.alive = game.lists.ever_alive = {0};
@@ -77,6 +85,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
         unit().operations.location = site;
+        unit().layer = 0;
         state.formation_locations.at(*moving().formation) = site;
         grants.occupants.AddUnit({0, actor}, site, 0, map);
         grants.layer_zero_counts[p.index] = 1;
@@ -124,6 +133,11 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         m.formation = &group;
         return m.Execute(ops::Request{{id}});
     }
+    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected combat"); }
+    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+    void ClearOperations(combat::MeleeUnit&) override {}
+    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
     void Send(movement::Event) override {}
     void Run(init::Step, Id, Id) override {}
     bool AIActive() const override { return false; }
@@ -312,6 +326,276 @@ void obtain_yield() {
           f.roster().treasury.GetGoldBalance() == 9 * 256, "no city still totals rows and grants player yields");
 }
 
+void submerge_units() {
+    Fixture f;
+    const Id plot = f.p.index;
+    f.defs.terrains.resize(16);
+    f.defs.terrains[15].water = true;
+    f.defs.resources[copper].valid_terrains = {15};
+    f.w.SetResourceType(f.p, copper, 4);
+    wonders::World land{f.build};
+    terrain::Builder terrain{f.w, land};
+    ResourceClimate carbon;
+    climate::Manager climate{carbon, &f.yields};
+    climate.effects.terrain = &terrain;
+    climate.lowlands = {{0, plot}};
+    climate.sea_resources = {copper};
+    auto& roster = f.roster();
+    auto& occupants = f.grants.occupants;
+    std::string log;
+    py::DistrictState state{1};
+    f.plot.district = &state;
+    DistrictWork district{state, plot};
+    PlayerDistrictProduction player{{}, {}};
+    DistrictProduction districts{player, f.yields, {&district}};
+    f.city().queue.effects.districts = &districts;
+    f.w.remove_district = [&](Record& city, DistrictWork& d) {
+        check(&city == &f.city() && &d == &district && climate.IsSubmerged(plot), "resolved submerged district");
+        f.plot.district = nullptr;
+        log += 'D';
+    };
+    unit_pillage::World map{f.build, f};
+    map.routes[plot].type = 0;
+    builder::Routes routes{map, carbon};
+    f.w.routes = &routes;
+    routes.route_changed = [&](PlotCoord, Id type, Id owner) {
+        check(type == -1 && owner == -1, "submerged route removal");
+        log += 'R';
+    };
+    f.w.remove_portals = [&](PlotCoord p) { check(p == site, "portal location"); log += 'P'; };
+
+    auto movement = f.manager();
+    ops::MoveServices moves{roster.movement, f};
+    ops::FormationState group{roster.movement.formations.at(*f.moving().formation), site,
+                              [&](Hash) { return &movement; }};
+    movement.formation = &group;
+    movement.moves = &moves;
+    const PlotCoord alternate{18, 11};
+    moves.validate = [&](const auto&, PlotCoord p, Hash flags, PlotCoord* out, Id radius, auto filter) {
+        check(f.plot.terrain == 0 && f.plot.feature == forest && p == site &&
+              flags == 0x10 && out && radius == INT32_MAX && !filter, "submerge placement request");
+        *out = alternate;
+        return 2;
+    };
+    moves.placement = [&](ops::Manager& m, PlotCoord to, Hash options, Hash validate) {
+        check(&m == &movement && options == 1 && validate == 0 && to == alternate, "alternate placement");
+        occupants.RemoveUnit({0, actor}, site, 0);
+        occupants.AddUnit({0, actor}, to, 0, f.map);
+        m.operations.location = to;
+        log += 'M';
+        return 1;
+    };
+
+    f.grants.types.resize(3);
+    f.grants.types[1].spy = true;
+    f.grants.types[2].trader = true;
+    const auto add = [&](Hash id, Id type, Id layer) -> StartingUnit& {
+        auto& u = roster.units.emplace(id, StartingUnit{0, type, id, layer}).first->second;
+        u.operations.location = site;
+        occupants.AddUnit({0, id}, site, layer, f.map);
+        return u;
+    };
+    auto& spy = add(actor + 1, 1, 1);
+    spy.operations.espionage_operation = 42;
+    spy.operations.queue.emplace_back(ops::Request{{chop}});
+    ops::Context spy_context = f.context;
+    spy_context.unit_id = spy.id;
+    ops::Manager spy_manager{roster.movement.units[spy.id], spy.operations, nullptr, spy_context, f};
+    add(actor + 2, 1, 1); // An idle spy is left alone.
+    occupants.AddUnit({0, actor + 99}, site, 1, f.map);
+    climate.effects.operations = [&](StartingUnit& unit) -> ops::Manager& {
+        if (&unit == &spy) return spy_manager;
+        check(&unit == &f.unit(), "only ordinary unit and active spy use operations");
+        return movement;
+    };
+    climate.effects.abort_mission = [&](Id mission, ops::Manager& m) {
+        check(&m == &spy_manager && mission == 42 && m.operations.queue.empty(), "clear before abort");
+        log += 'S';
+    };
+    auto& active = add(actor + 3, 2, 2);
+    auto& idle = add(actor + 4, 2, 3);
+    add(actor + 5, 0, 4);
+    trade::Manager trade{f.map};
+    climate.effects.trade = &trade;
+    const WorkerCityID from{0, capital}, to{1, capital};
+    trade.cities = {{from, plot - 1}, {to, plot + 1}};
+    trade.players[0].units = {{{0, active.id}, plot, from, to}, {{0, idle.id}, plot}};
+    trade.graph.AddPath(from, to, {plot - 1, plot, plot + 1});
+    trade::Route route;
+    route.Initialize(0, 1, {0, active.id}, from, to, 6);
+    trade.graph.AddRoute(from, to, route);
+    trade.effects.placement = [&](trade::Unit& u, Id dest, Id) {
+        check(dest == plot - 1, "trader returns to own city");
+        u.plot = dest;
+        log += u.key.id == active.id ? 'A' : 'I';
+    };
+    trade.effects.ended = [&](const trade::Route&, bool expired) {
+        check(!expired, "cancel active route");
+        log += 'C';
+    };
+    f.w.feature_removed = [&](const Plot&, Id) { log += 'F'; };
+    climate.effects.resource_changed = [&](Id index, Id type, Id count) {
+        check(index == plot && type == f.plot.resource && count == f.build.tiles[plot].resource_count &&
+              f.cities.plots[plot].water && f.cities.plots[plot].terrain == 15, "resource after coast");
+        log += count ? '+' : '-';
+    };
+    climate.SubmergeTile(plot);
+    check(log == "DRPMSACIF-+" && !trade.HasOutgoingRoute(from, to) &&
+          f.plot.resource == copper && f.w.resource_count[copper] == 1 &&
+          f.gameplay.calls == 601, "submerged layer order, builders and no direct RNG");
+
+    moves.validate = [](const auto&, auto, auto, auto*, auto, auto) { return 1; };
+    occupants.RemoveUnit({0, actor}, alternate, 0);
+    occupants.AddUnit({0, actor}, site, 0, f.map);
+    movement.operations.location = site;
+    for (auto key : {actor + 1, actor + 3, actor + 4}) occupants.RemoveUnit({0, key}, site, -1);
+    f.build.definitions.resize(1);
+    f.plot.improvement = 0;
+    f.plot.district = &state;
+    f.build.destroyed = [&](const Plot&, Id, Id, bool) { log += 'B'; };
+    log.clear();
+    climate.SubmergeTile(plot);
+    check(log == "BP-+" && f.plot.district == &state && f.plot.improvement == -1,
+          "improvement takes precedence and valid placement keeps formation in place");
+    log.clear();
+    districts.districts.clear();
+    moves.validate = [](const auto&, auto, auto, auto*, auto, auto) { return 0; };
+    climate.SubmergeTile(plot);
+    check(log == "P-+" && f.plot.district == &state && movement.operations.location == site,
+          "missing district instance and failed placement leave occupants alone");
+}
+
+void impassable_city() {
+    Fixture f;
+    auto& city = f.city();
+    auto& q = city.queue;
+    auto& w = f.w;
+    const auto index = std::int16_t(f.p.index);
+    f.defs.districts.push_back({300});
+    q.zoning_plots = {index, index};
+    q.construction_plots = {index, -1, index};
+    std::vector<Id> found{5};
+    GetConstructionsAtLocation(q, index, found);
+    check(found == std::vector<Id>{5, 0, 2} && w.GetDistrictZonedAtLocation(q, index) == 0 &&
+          w.GetDistrictZonedAtLocation(q, index + 1) == -1, "append in definition order, first zone");
+    py::DistrictState state{1};
+    DistrictWork district{state, index};
+    PlayerDistrictProduction player{{}, {}};
+    DistrictProduction districts{player, f.yields, {&district}};
+    q.effects.districts = &districts;
+    f.plot.district = &state;
+    check(!IsCityCenter(nullptr, district, f.map) && !IsCityCenter(&city, district, f.map),
+          "parent location decides city center");
+    std::string order;
+    w.remove_district = [&](Record& parent, DistrictWork& work) {
+        check(&parent == &city && &work == &district, "district resolution");
+        f.plot.district = nullptr;
+        order += 'D';
+    };
+    w.dequeue_district = [&](Record&, Id type) {
+        q.SetZoningPlot(type, -1);
+        order += char('0' + type);
+    };
+    city.buildings.entries.resize(3);
+    city.buildings.entries[1].location = index;
+    w.wonder_at = [&](const CityBuildings& b, Id plot) {
+        check(&b == &city.buildings && plot == index, "wonder at plot");
+        return 1;
+    };
+    w.remove_building = [&](Record&, Id type) {
+        check(type == 1, "wonder removed");
+        order += 'W';
+    };
+    BuildingWork work;
+    work.remove = [&](Id type, Id plot) {
+        check(plot == index, "queued location");
+        order += char('a' + type);
+    };
+    BuildingCompletion completion{city.buildings, 0};
+    completion.work = &work;
+    std::array<BuildingDefinition, 3> defs{};
+    for (auto& def : defs) def.completion = &completion;
+    BuildingProduction buildings{defs};
+    q.effects.buildings = &buildings;
+    w.impassable_terrain.insert(0);
+    w.OnTerrainOrFeatureChanged(f.p);
+    check(order == "D1Wac0" && !city.buildings.HasBuilding(1) && q.GetConstructionPlot(0) == -1 &&
+          q.GetConstructionPlot(2) == -1, "district, queue, wonder, constructions then zoning");
+    f.plot.impassable = false;
+    q.zoning_plots[1] = index;
+    q.construction_plots[0] = index;
+    order.clear();
+    w.OnTerrainOrFeatureChanged(f.p);
+    check(order == "1" && q.GetConstructionPlot(0) == index,
+          "no district still checks zoning but skips building work");
+
+    f.plot.impassable = false;
+    city.identity.location = site;
+    check(IsCityCenter(&city, district, f.map), "same location overrides district definition");
+    f.plot.district = &state;
+    q.zoning_plots[0] = index;
+    city.buildings.entries[1].location = index;
+    w.destroy_city_and_move_capital = [&](Record& c, bool flag) {
+        check(&c == &city && !flag, "city center destruction");
+        q.effects.delayed_death = true;
+        order += 'X';
+    };
+    order.clear();
+    w.OnTerrainOrFeatureChanged(f.p);
+    check(order == "XW" && q.GetConstructionPlot(0) == index && q.GetZoningPlot(0) == index,
+          "dying center still loses its wonder but skips both queue scans");
+}
+
+void impassable_units() {
+    Fixture f;
+    auto& w = f.w;
+    std::string order;
+    const Id index = f.p.index;
+    culture_operations::NationalParks parks{f.build};
+    parks.parks.emplace_back().plots = {index, index + 1};
+    f.build.tiles[index].national_park = true;
+    parks.removed = [&](Id, PlotCoord) { order += 'P'; };
+    w.parks = &parks;
+    unit_pillage::World map{f.build, f};
+    ResourceClimate account;
+    builder::Routes routes{map, account};
+    map.routes[index].type = 1;
+    w.routes = &routes;
+    routes.route_changed = [&](PlotCoord loc, Id type, Id owner) {
+        check(loc == site && type == -1 && owner == -1, "clear route");
+        order += 'R';
+    };
+    w.remove_portals = [&](PlotCoord loc) { check(loc == site, "portals"); order += 'T'; };
+    w.impassable_features = {forest};
+    w.SetResourceType(f.p, copper, 3);
+    w.resource_removed = [&](const Plot&, Id) { order += 'C'; };
+    f.build.definitions.resize(1);
+    f.plot.improvement = 0;
+    f.build.destroyed = [&](const Plot&, Id, Id, bool) { order += 'I'; };
+    f.cities.dispatch = [&](found_city::Step step, Record*, StartingUnit* unit, Id) {
+        if (step == found_city::Step::delayed_death) order += char('0' + unit->layer);
+    };
+    auto& units = f.roster().units;
+    auto& occupants = f.grants.occupants;
+    for (Id layer : {0, 1, 2, 3, 4}) {
+        const Hash id = actor + 1 + layer;
+        auto& u = units.emplace(id, StartingUnit{0, 0, id, layer}).first->second;
+        f.roster().movement.units.try_emplace(id);
+        u.operations.location = site;
+        occupants.AddUnit({0, id}, site, layer, f.map);
+    }
+    ++f.grants.layer_zero_counts[index];
+    units.at(actor + 3).operations.delayed_death = true;
+    occupants.AddUnit({0, actor + 99}, site, 1, f.map);
+    f.game.visibility_disabled = true;
+    w.terrain_report = [](Hash, PlotCoord, Id) { throw std::runtime_error("disabled terrain report"); };
+    w.OnTerrainOrFeatureChanged(f.p);
+    check(order == "PCRTI0013" && !f.build.tiles[index].national_park && !w.resource_count[0] &&
+          !f.grants.layer_zero_counts[index] && units.size() == 2 && units.contains(actor + 3) &&
+          units.contains(actor + 5) && f.gameplay.calls == 601,
+          "map cleanup then immediate destruction by snapshot, skipping absent, delayed and higher layers");
+}
+
 void map_changes() {
     Fixture f;
     auto& w = f.w;
@@ -351,8 +635,15 @@ void map_changes() {
 
     f.game.visibility_disabled = false;
     f.plot.impassable = f.cities.plots[f.p.index].impassable = true;
+    f.plot.terrain = -1;
+    w.OnTerrainOrFeatureChanged(f.p);
+    check(f.plot.impassable, "unset terrain leaves flags untouched");
+    f.plot.terrain = 0;
+    w.impassable_features.insert(99);
+    f.plot.feature = 99;
     w.OnTerrainOrFeatureChanged(f.p);
     check(!f.plot.impassable && !f.cities.plots[f.p.index].impassable, "restored passability");
+    f.plot.feature = forest;
     int transitions = 0;
     w.impassable_features.insert(forest);
     w.became_impassable = [&](const Plot&) { ++transitions; };
@@ -464,6 +755,9 @@ int main() {
         closest_and_scaling();
         obtain_yield();
         map_changes();
+        submerge_units();
+        impassable_city();
+        impassable_units();
         remove_start();
         harvest_start();
     } catch (const std::exception& error) {
