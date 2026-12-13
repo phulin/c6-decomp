@@ -53,5 +53,23 @@ An existing player returns immediately. New allocations fill the ordinary
 component array first and the AI component array second. Each pass skips
 an already populated array independently. The scratch player at ID 64
 receives components without increasing the ordinary player count. Removal
-releases both arrays before reuse. The host still supplies the component
-implementations and the later per-player initialization work.
+releases both arrays before reuse. The host supplies component bodies. The player
+instance calls Bonuses for every player and calls Governors and Congress
+only for ordinary players and observers. Scratch setup skips the final
+four calls. Shutdown visits the registered AI Governors, Governors and
+Bonuses components. It calls the event manager twice and omits Congress.
+These call sites follow the Linux XP2 player routines at `0x2b2f4c0` and
+`0x2b305f0`. Strategy state remains external.
+
+`PlayerParameters` carries the initial alive bit, scratch, observer,
+candidate and serialization flags. Observers and scratch players bypass
+the participant writes. Candidates and deserialized players become
+participants without updating the configuration's alive bit. A regular
+player initially marked dead still has a participant archive key.
+`PlayerLifecycle` exposes the individual manager calls, definition counts
+and nine ordered game signal subscriptions. If discovery is bound, its
+counts drive unit, feature, continent and terrain storage. Callers that
+supply only the older aggregate manager callbacks still receive them.
+The fixture tests these paths with synthetic services and checks instance
+shutdown separately from slot release. The evidence is static disassembly
+and direct tests. No running engine comparison was made.

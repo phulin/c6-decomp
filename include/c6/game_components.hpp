@@ -18,6 +18,7 @@ using Hash = std::uint32_t;
 struct Component {
     virtual ~Component() = default;
     virtual void Initialize() {}
+    virtual void InitializePlayer(Id) { Initialize(); }
     virtual void InitializeNewGame() {}
     virtual void InitializePostLoad() {}
     virtual void Uninitialize() {}

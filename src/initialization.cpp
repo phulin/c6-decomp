@@ -377,33 +377,6 @@ void Initializer::InitializeAliveState(Id id, bool alive) {
     effects.Run(Step::alive_configuration, id);
 }
 
-// Partial. Supports ordinary new games and scratch initialization.
-// The host supplies remaining player managers and signals.
-// Linux XP2 RVA 0x2b2f4c0
-bool Initializer::InitializePlayerInstance(Id id, Id difficulty) {
-    auto& player = id == scratch_id ? scratch_player : players.at(id);
-    if (player.initialized) return true;
-    player.difficulty = difficulty;
-    player.scratch = id == scratch_id;
-    auto& turn = turn_state(id);
-    turn.human = GetConfiguration(id).IsHuman();
-    turn.major = GetConfiguration(id).IsMajor();
-    if (!player.IsScratch()) {
-        InitializeAliveState(id, true);
-        player.ever_alive = true;
-    }
-    if (visibility && visibility->discovery) {
-        const auto& discovery = *visibility->discovery;
-        player.encountered_units.assign(discovery.units.types.size(), false);
-        player.revealed_features.assign(discovery.tiles.defs.features.size(), false);
-        player.found_continents.assign(discovery.continent_count, false);
-    }
-    effects.Run(Step::player_instance_managers, id);
-    player.location = invalid;
-    player.initialized = true;
-    return true;
-}
-
 // Linux XP2 RVA 0x2b519d0
 Player* Initializer::AllocateInstance(Id id) {
     if (auto* instance = GetPlayer(id)) return instance;
@@ -428,11 +401,12 @@ Player* Initializer::AllocateInstance(Id id) {
 }
 
 // Linux XP2 RVA 0x2b51180
-Player* Initializer::ManagerInitializePlayer(Id id, Id difficulty) {
+Player* Initializer::ManagerInitializePlayer(const PlayerParameters& parameters) {
+    const Id id = parameters.id;
     if (!IsPlayerManagerInitialized()) return nullptr;
     auto* player = AllocateInstance(id);
     if (player) {
-        InitializePlayerInstance(id, difficulty);
+        InitializePlayerInstance(parameters);
         InitializeLists();
         if (visibility) visibility->InitializePlayer(id);
         else effects.Run(Step::visibility_player, id);

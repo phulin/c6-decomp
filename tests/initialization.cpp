@@ -212,6 +212,158 @@ void test_processor() {
     }
 }
 
+void test_player_lifecycle() {
+    using K = PlayerManagerKind;
+    using S = PlayerSignal;
+    std::vector<K> started, ended;
+    std::vector<S> connected, disconnected;
+    struct Listener final : components::Component {
+        K kind;
+        std::vector<K>& start;
+        std::vector<K>& end;
+        Listener(K kind, std::vector<K>& start, std::vector<K>& end)
+            : kind(kind), start(start), end(end) {}
+        void InitializePlayer(Id id) override {
+            expect(id == 5 || id == 64, "component receives its own player");
+            start.push_back(kind);
+        }
+        void Uninitialize() override { end.push_back(kind); }
+    };
+    components::XP2Context parent;
+    components::XP2Game game(parent, [&](components::Group, std::string_view name) {
+        auto kind = name == "Bonuses" ? K::bonuses : name == "Governors" ? K::governors :
+                    name == "Congress" ? K::congress : K::ai_governors;
+        return [&, kind] { return std::make_unique<Listener>(kind, started, ended); };
+    });
+    game.CreatePlayerManager();
+    Fixture f;
+    auto& g = f.game;
+    g.components = &game;
+    g.InitializePlayerManager();
+    f.slot(5);
+    auto& lifecycle = g.player_lifecycle;
+    lifecycle.definitions = {2, 3, 4, 5, 6, 1, 2, 2, 4};
+    lifecycle.initialize = [&](K kind, const PlayerParameters& params) {
+        auto& p = *g.GetPlayer(params.id);
+        expect(!p.IsInitialized() && p.has_signals && p.in_use && p.id == params.id &&
+               p.encountered_units == std::vector<bool>(2) &&
+               p.revealed_features == std::vector<bool>(3) && p.found_continents == std::vector<bool>(4),
+               "flags prepared before managers");
+        expect(kind != K::bonuses && kind != K::governors && kind != K::congress,
+               "registered component has priority");
+        started.push_back(kind);
+    };
+    lifecycle.uninitialize = [&](K kind, Id id) {
+        auto& p = *g.GetPlayer(id);
+        expect(!p.initialized && !p.ever_alive && p.has_signals && p.archive_id == none &&
+               p.encountered_units.empty() && p.revealed_features.empty() && p.found_continents.empty(),
+               "shared state and discovery clear before manager teardown");
+        expect(kind != K::bonuses && kind != K::governors && kind != K::ai_governors,
+               "registered teardown has priority");
+        ended.push_back(kind);
+    };
+    lifecycle.signal = [&](S signal, Id id, bool subscribe) {
+        auto& p = *g.GetPlayer(id);
+        expect(!p.IsInitialized() && p.has_signals && p.agendas.size() == 3,
+               "listeners use the live player around the initialized interval");
+        (subscribe ? connected : disconnected).push_back(signal);
+    };
+    auto& p = *g.AllocateInstance(5);
+    expect(!p.IsInitialized() && p.GetStartingValues().GetLocation() == invalid, "default location");
+    g.UninitializePlayerInstance(5);
+    expect(ended.empty(), "uninitialized teardown returns immediately");
+    auto& values = p.EditStartingValues();
+    values.location = {1, 2};
+    expect(p.GetStartingValues().GetLocation() == PlotCoord{1, 2}, "shared starting values");
+    values.Uninitialize();
+    expect(values.GetLocation() == invalid, "uninitialize location");
+    values.location = {2, 3};
+    values.Initialize();
+    expect(values.GetLocation() == invalid, "initialize location");
+    values.location = {4, 5};
+    expect(g.InitializePlayerInstance(5, 6) && p.IsParticipant() && !p.IsObserver() &&
+           p.IsInitialized() && p.archive_id == 0x120005 && p.location == invalid &&
+           p.terrain_work_impassable == Ids(5) && p.random_event_no_unit_damage == Ids(6) &&
+           p.opposing_damage == Ids(6) && p.agendas == Ids(3, -1) &&
+           p.agenda_visibility == Ids(3, -1) && p.allowed_projects == Ids(2) &&
+           p.hut_replacements == Ids(4, -1), "ordinary archive and definition arrays");
+    const std::vector<S> signals{S::city_destroyed, S::city_liberated, S::city_loyalty_changed,
+        S::player_defeated, S::levy_military, S::golden_age_changed, S::city_founded_new_continent,
+        S::district_constructed, S::great_person_created};
+    expect(g.InitializePlayerInstance(5, 9) && p.difficulty == 6 && connected == signals &&
+           started == std::vector<K>{K::resources, K::stats, K::techs, K::treasury, K::eras,
+               K::turns, K::events, K::bonuses, K::espionage, K::culture, K::diplomacy,
+               K::religion, K::districts, K::cities, K::names, K::units, K::formations,
+               K::goody_hut, K::trade, K::great_people_points, K::influence, K::quests,
+               K::wmds, K::heroes, K::improvements, K::governors, K::cultural_identity,
+               K::congress}, "startup and subscriptions once");
+    p.hut_replacements[2] = 9;
+    p.allowed_projects[0] = 42;
+    p.allowed_improvements = p.avoided_events = p.foreign_continent_units = p.naval_districts = {7};
+    p.chop_behaviors.push_back({1, true, 0, 4});
+    p.additional_pillage.push_back({5, 4, 3, 9});
+    p.location = {5, 5};
+    p.random_event_no_unit_damage[2] = p.co2_reductions[3] = 6;
+    g.UninitializePlayerInstance(5);
+    g.UninitializePlayerInstance(5);
+    expect(disconnected == signals && ended == std::vector<K>{K::ai_governors, K::formations,
+               K::cities, K::names, K::districts, K::units, K::diplomacy, K::culture, K::religion,
+               K::resources, K::stats, K::techs, K::treasury, K::eras, K::turns, K::events,
+               K::goody_hut, K::trade, K::great_people_points, K::influence, K::quests, K::wmds,
+               K::heroes, K::improvements, K::governors, K::cultural_identity, K::bonuses,
+               K::espionage, K::events}, "teardown order and repeated event teardown");
+    expect(!p.has_signals && p.in_use && !p.IsInitialized() && p.location == invalid &&
+           p.allowed_projects == Ids(2) && p.hut_replacements == Ids(4, -1) &&
+           p.allowed_improvements.empty() && p.avoided_events.empty() && p.foreign_continent_units.empty() &&
+           p.naval_districts.empty() && p.chop_behaviors.empty() && p.additional_pillage.empty() &&
+           p.agendas.empty() && p.agenda_visibility.empty() && p.random_event_no_unit_damage[2] == 6 &&
+           p.co2_reductions[3] == 6, "instance cleanup preserves allocation and deferred arrays");
+    g.InitializePlayerInstance(5, 2);
+    expect(!p.random_event_no_unit_damage[2] && !p.co2_reductions[3], "reinitialize deferred arrays");
+    started.clear();
+    auto* scratch = g.GetScratchPlayer(false);
+    expect(scratch->IsScratch() && scratch->archive_id == none && started.size() == 24 &&
+           started[7] == K::bonuses && started.back() == K::heroes, "scratch omits final four managers");
+    g.ReleaseScratchPlayer();
+    g.UninitializePlayerManager();
+}
+
+void test_player_parameters() {
+    PlayerParameters params;
+    expect(params.id == -1 && params.difficulty == -1 && params.alive && !params.scratch &&
+           !params.observer && !params.candidate && !params.serialization, "default player parameters");
+    Fixture f;
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    params.alive = false;
+    params.id = 3;
+    auto& p = *g.ManagerInitializePlayer(params);
+    expect(!f.turn.players[3].alive && p.IsParticipant() && f.saw(alive_configuration),
+           "inactive participant still records history");
+    f.calls.clear();
+    for (Id id : {4, 5, 6}) {
+        params.id = id;
+        params.observer = id == 4;
+        params.candidate = id == 5;
+        params.serialization = id == 6;
+        f.config.slots[id].alive = true;
+        auto& other = *g.ManagerInitializePlayer(params);
+        expect(other.IsObserver() == (id == 4) && other.IsParticipant() == (id != 4) &&
+               (other.archive_id == none) == (id == 4) && f.config.slots[id].alive &&
+               !f.saw(alive_configuration), "observer, candidate and load bypass alive writes");
+    }
+    auto& turn = f.turn.players[3];
+    turn.alive = turn.active = p.circumnavigated = p.military_combat_adjacency = true;
+    p.modifiers.tiles = p.modifiers.scenario_scores[2] = p.modifiers.healing_from_dispersal = 6;
+    p.move_capital_project = p.move_capital_district = p.difficulty = p.score = turn.blocking_state = 8;
+    p.SharedClears(turn);
+    expect(!turn.alive && !turn.active && turn.simultaneous && !turn.blocking_state &&
+           !p.circumnavigated && !p.military_combat_adjacency && !p.score && !p.IsParticipant() &&
+           !p.modifiers.tiles && !p.modifiers.scenario_scores[2] && !p.modifiers.healing_from_dispersal &&
+           p.move_capital_district == -1 && p.difficulty == -1 && p.move_capital_project == 8 &&
+           p.IsInitialized(), "shared clears preserve project and initialized flag");
+}
+
 void test_player_components() {
     Fixture f;
     std::vector<std::string> created;
@@ -1132,6 +1284,8 @@ int main() {
         test_processor();
         test_component_startup();
         test_player_components();
+        test_player_lifecycle();
+        test_player_parameters();
         test_game_setup();
         test_bound_game_components();
         test_roster_queries();

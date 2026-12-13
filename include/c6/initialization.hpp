@@ -117,18 +117,82 @@ struct MapParameters {
     MapParameters(Id width, Id height, Id top, Id bottom, bool wrap_x, bool wrap_y, Hash size);
 };
 
-struct Player {
+struct PlayerParameters {
+    Id id, difficulty;
+    bool alive, scratch, observer, candidate, serialization;
+    PlayerParameters();
+};
+
+struct PlayerDefinitions {
+    Hash units = 0, features = 0, continents = 0, terrain = 0, random_events = 0;
+    Hash random_agendas = 0, historical_agendas = 0, projects = 0, improvements = 0;
+};
+
+enum class PlayerManagerKind {
+    resources, stats, techs, treasury, eras, turns, events, bonuses, espionage, culture,
+    diplomacy, religion, districts, cities, names, units, formations, goody_hut, trade,
+    great_people_points, influence, quests, wmds, heroes, improvements, governors,
+    cultural_identity, congress, ai_governors
+};
+
+enum class PlayerSignal {
+    city_destroyed, city_liberated, city_loyalty_changed, player_defeated, levy_military,
+    golden_age_changed, city_founded_new_continent, district_constructed, great_person_created
+};
+
+struct PlayerLifecycle {
+    PlayerDefinitions definitions{};
+    std::function<void(PlayerManagerKind, const PlayerParameters&)> initialize{};
+    std::function<void(PlayerManagerKind, Id)> uninitialize{};
+    std::function<void(PlayerSignal, Id, bool subscribe)> signal{};
+};
+
+struct StartingValues {
+    PlotCoord location;
+    StartingValues();
+    void Initialize();
+    void Uninitialize();
+    [[nodiscard]] PlotCoord GetLocation() const noexcept;
+};
+
+struct PlayerModifiers {
+    Id tiles = 0, pillage_district = 0, pillage_improvement = 0;
+    Id district_percent = 0, project_percent = 0, wonder_percent = 0;
+    std::array<Id, 3> scenario_scores{};
+    Id levy_tokens = 0, golden_age_routes = 0, foreign_continent_routes = 0;
+    Id ignore_strategic_resource_levied = 0, healing_from_dispersal = 0;
+};
+
+struct Player : StartingValues {
     bool initialized = false, ever_alive = false;
     Id difficulty = -1, era = -1;
     Id game_era = -1; // World era at the end of the last Player::Eras activation.
-    PlotCoord location = invalid;
     std::vector<Id> city_order;
     // External starting objects. The host resolves Units::Find(UNIT_SETTLER).
     std::optional<PlotCoord> capital, settler, first_unit;
     std::vector<bool> encountered_units{}, revealed_features{}, found_continents{};
     bool circumnavigated = false;
 
-    bool scratch = false;
+    bool scratch = false, observer = false, in_use = false, has_signals = false;
+    Id id = -1, score = 0, move_capital_district = -1, move_capital_project = -1;
+    bool military_combat_adjacency = false;
+    std::uint64_t archive_id = none;
+    PlayerModifiers modifiers{};
+    std::vector<Id> terrain_work_impassable, random_event_no_unit_damage, opposing_damage;
+    std::vector<Id> agendas, agenda_visibility, allowed_projects, hut_replacements;
+    std::vector<Id> allowed_improvements, avoided_events, foreign_continent_units, naval_districts;
+    std::array<Id, 4> co2_reductions{};
+    struct Chop { Id feature; bool ban; Id yield, amount; };
+    struct Pillage { Id plunder, improvement, district, amount; };
+    std::vector<Chop> chop_behaviors;
+    std::vector<Pillage> additional_pillage;
+
+    [[nodiscard]] const StartingValues& GetStartingValues() const noexcept;
+    [[nodiscard]] StartingValues& EditStartingValues() noexcept;
+    [[nodiscard]] bool IsParticipant() const noexcept;
+    [[nodiscard]] bool IsInitialized() const noexcept;
+    [[nodiscard]] bool IsObserver() const noexcept;
+    void SharedClears(PlayerTurn&);
     [[nodiscard]] bool WasEverAlive() const noexcept;
     [[nodiscard]] bool IsScratch() const noexcept;
     [[nodiscard]] bool HasEncountered(Id unit) const;
@@ -271,6 +335,7 @@ struct Initializer {
     MapFiles* map_files = nullptr;
     MapScripts* map_scripts = nullptr;
     components::Game* components = nullptr;
+    PlayerLifecycle player_lifecycle{};
 
     [[nodiscard]] bool ResolveScriptPath(std::string& path) const;
     bool OpenWorldBuilderMap();
@@ -322,8 +387,11 @@ struct Initializer {
     bool InitializePlayerManager();
     void InitializeAliveState(Id id, bool alive);
     bool InitializePlayerInstance(Id id, Id difficulty);
+    bool InitializePlayerInstance(const PlayerParameters&);
+    void UninitializePlayerInstance(Id id);
     Player* AllocateInstance(Id id);
     Player* ManagerInitializePlayer(Id id, Id difficulty);
+    Player* ManagerInitializePlayer(const PlayerParameters&);
     [[nodiscard]] bool IsPlayerManagerInitialized() const noexcept;
     [[nodiscard]] bool IsBarbarian(Id id) const;
     [[nodiscard]] bool IsFreeCities(Id id) const;

@@ -1,19 +1,31 @@
 rva	implementation	test	status	limits
 0x1fcc1b0	c6::initialization::Initializer::GetPlayer	tests/initialization.cpp test_player_lookup	implemented	Direct non-const lookup, IDs 0 through 64. A clear valid bit represents a null pointer.
 0x2003cb0	c6::PlayerTurn::IsAlive	tests/initialization.cpp test_player_lookup	implemented	-
+0x2020890	c6::initialization::Player::IsParticipant	tests/initialization.cpp test_player_lifecycle	implemented	-
 0x206d900	c6::initialization::Initializer::GetAlive	tests/initialization.cpp test_player_lookup	implemented	Roster IDs in allocation order.
 0x206deb0	c6::initialization::Initializer::GetAliveMajors	tests/initialization.cpp test_player_lookup	implemented	Roster IDs in allocation order.
 0x206e200	c6::initialization::Initializer::GetAliveMajorsCount	tests/initialization.cpp test_player_lookup	implemented	-
+0x2103f00	c6::initialization::Player::GetStartingValues	tests/initialization.cpp test_player_lifecycle	implemented	-
+0x2103f10	c6::initialization::StartingValues::GetLocation	tests/initialization.cpp test_player_lifecycle	implemented	-
 0x2103ff0	c6::initialization::Player::WasEverAlive	tests/initialization.cpp test_player_lookup	implemented	-
+0x21e3b30	c6::initialization::Player::IsObserver	tests/initialization.cpp test_player_parameters	implemented	-
 0x21e3b40	c6::initialization::Player::IsScratch	tests/initialization.cpp test_scratch_player	implemented	-
 0x256d6a0	c6::initialization::Initializer::GetPlayer	tests/initialization.cpp test_player_lookup	implemented	Const lookup, IDs 0 through 64.
+0x263d8b0	c6::initialization::PlayerParameters::PlayerParameters	tests/initialization.cpp test_player_parameters	implemented	-
+0x263d8d0	c6::initialization::Player::EditStartingValues	tests/initialization.cpp test_player_lifecycle	implemented	-
 0x28e4ea0	c6::initialization::Configuration::GetPlayerConfiguration	tests/initialization.cpp test_player_lookup	implemented	Shared fallback outside the ordinary slots.
 0x28ebce0	c6::initialization::Slot::GetTeam	tests/initialization.cpp test_player_lookup	implemented	Decoded signed team value, absent key represented by -1.
+0x2b2c8e0	c6::initialization::StartingValues::Initialize	tests/initialization.cpp test_player_lifecycle	implemented	-
+0x2b2c8f0	c6::initialization::StartingValues::Uninitialize	tests/initialization.cpp test_player_lifecycle	implemented	-
+0x2b30480	c6::initialization::Player::IsInitialized	tests/initialization.cpp test_player_lifecycle	implemented	-
+0x2b305f0	c6::initialization::Initializer::UninitializePlayerInstance	tests/initialization.cpp test_player_lifecycle	implemented	External strategy provider owns AI state. Subscriptions and unregistered manager bodies supplied.
+0x2b30a70	c6::initialization::Player::SharedClears	tests/initialization.cpp test_player_parameters	implemented	-
 0x2b315e0	c6::initialization::Initializer::GetConfiguration	tests/initialization.cpp test_player_lookup	implemented	Player ID represents the instance.
 0x2b31a80	c6::PlayerTurnManager::UpdateInfluenceMap	tests/turn.cpp test_influence_map, test_player_activation	implemented	Tail call to the external influence-map provider.
 0x2b31af0	c6::initialization::Initializer::GetTeam	tests/initialization.cpp test_player_lookup	implemented	Live configuration by player ID.
-0x2b51840	c6::initialization::Initializer::UninitializePlayerManager	tests/initialization.cpp test_player_removal	implemented	Instance teardown supplied. C++ values model component lifetime.
+0x2b335b0	c6::initialization::StartingValues::StartingValues	tests/initialization.cpp test_player_lifecycle	implemented	-
+0x2b51840	c6::initialization::Initializer::UninitializePlayerManager	tests/initialization.cpp test_player_removal	implemented	Ordered instance teardown precedes deallocation.
 0x2b51910	c6::initialization::Initializer::DeallocateInstance	tests/initialization.cpp test_player_removal	implemented	Caller supplies the instance for this ID. Slot ownership is represented by the roster.
-0x2b51ec0	c6::initialization::Initializer::UninitializePlayer	tests/initialization.cpp test_player_removal	implemented	Instance cleanup and removal report delivered through synchronous effects.
+0x2b51ec0	c6::initialization::Initializer::UninitializePlayer	tests/initialization.cpp test_player_removal	implemented	External removal report after instance teardown and list refresh.
 0x2b529e0	c6::initialization::Initializer::GetScratchPlayer	tests/initialization.cpp test_scratch_player	implemented	Uses the scratch branch of the partial instance initializer.
 0x2b52a40	c6::initialization::Initializer::ReleaseScratchPlayer	tests/initialization.cpp test_scratch_player	implemented	-
