@@ -635,8 +635,11 @@ void TestSessionSetup() {
     Check(game.InitializeGame() && scheduler.diplomacy == &sessions && live.names == registry.names &&
           live.keys == registry.keys && !gameplay.calls && !map.calls, "startup binds live sessions without draws");
     sessions.open.emplace_back(0, 1);
-    scheduler.diplomacy->OnGameTurnEnded(9);
+    const SessionSetup::TurnEnded ended{*scheduler.diplomacy};
+    ended(9);
     Check(sessions.open.empty() && sessions.closed.size() == 1, "turn listener closes the session");
+    ended(10);
+    Check(sessions.closed.size() == 1, "empty turn skips session cleanup");
     sessions.open.emplace_back(0, 1);
     sessions.SetActiveSession(1);
     sessions.actions.emplace_back(7, 0, 1);

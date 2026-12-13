@@ -28,13 +28,13 @@ The Linux `diplomacy-manager-source.json` audit in `c6-re/evidence/linux`
 locates the registry lifecycle and pending list reads. The supplied
 `c6-re/docs/linux-first-contact-statement.md` identifies
 the read-only name lookup and diagnostic formatting. `GetKeyName` returns a
-borrowed name or null. The worklist also includes the forwarding lambda at
-`0x2914d10`, a jump to the already modeled `OnGameTurnEnded`. It has no
-independent gameplay body. `GetKeyNameOrNumber` at `0x2911240` and
+borrowed name or null. At round end the scheduler invokes the forwarding
+callback at `0x2914d10` on its bound session manager. It passes the turn
+number through to `OnGameTurnEnded`. `GetKeyNameOrNumber` at `0x2911240` and
 `GetWarTypeString` at `0x2984c20` only format names. The remaining candidate
 deal item methods at `0x2c6d1b0`, `0x2c6d230`, `0x2c72520` and `0x2c72540`
 write empty strings or copy action, technology and alliance identifiers
-into text buffers. These formatting paths and the forwarding jump are
+into text buffers. These formatting paths are
 excluded from the implementation count. No engine run was performed.
 
 ## Binding a game

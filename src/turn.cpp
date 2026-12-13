@@ -11,6 +11,7 @@
 #include "c6/policies.hpp"
 #include "c6/deals.hpp"
 #include "c6/diplomacy.hpp"
+#include "c6/diplomacy_messages.hpp"
 #include "c6/congress.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/emergency.hpp"
@@ -1880,7 +1881,7 @@ void Processor::EndTurn(TurnEffects& effects) {
     EndPlayerTurns(effects);
     EndPhaseTurn();
     effects.ReportRound({RoundReport::Type::end_turn, turn});
-    if (effects.diplomacy) effects.diplomacy->OnGameTurnEnded(turn);
+    if (effects.diplomacy) diplomacy::SessionSetup::TurnEnded{*effects.diplomacy}(turn);
     effects.EndWorldTurn(turn);
     autoplay.EndTurn(effects);
 }

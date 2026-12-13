@@ -46,6 +46,10 @@ struct MessageRegistry {
 };
 
 struct SessionSetup {
+    struct TurnEnded {
+        Manager& sessions;
+        void operator()(Id turn) const;
+    };
     Manager& sessions;
     MessageRegistry& registry;
     TurnEffects& turns;

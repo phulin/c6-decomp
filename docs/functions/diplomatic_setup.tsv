@@ -18,6 +18,7 @@ rva	implementation	test	status	limits
 0x29111a0	c6::diplomacy::MessageRegistry::GetKeyName	tests/diplomacy_messages.cpp TestSessionSetup	implemented	Borrowed name or null, no formatting
 0x29112c0	c6::diplomacy::Manager::Initialize	tests/diplomacy_messages.cpp TestSessionSetup	implemented	Supplied ordered database rows. Turn listener uses TurnEffects. No logging
 0x29115f0	c6::diplomacy::Manager::Uninitialize	tests/diplomacy_messages.cpp TestSessionSetup	implemented	Detaches scheduler and clears session state. Pending deals and shared variant keys retained
+0x2914d10	c6::diplomacy::SessionSetup::TurnEnded::operator()	tests/diplomacy_messages.cpp TestSessionSetup	implemented	Scheduler supplies the bound manager.
 0x2980f10	c6::diplomacy::DiplomaticRelations::Get	tests/relations.cpp TestRelationComponent	implemented	Game-local index, typed component or null
 0x2980f30	c6::diplomacy::DiplomaticRelations::Edit	tests/relations.cpp TestRelationComponent	implemented	Game-local index, typed component or null
 0x2980f50	c6::diplomacy::DiplomaticRelations::RegisterComponent	tests/relations.cpp TestRelationComponent	implemented	Game-local index and hash, supplied factory

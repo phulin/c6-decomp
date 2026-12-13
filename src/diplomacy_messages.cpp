@@ -922,6 +922,11 @@ void Manager::Initialize(MessageRegistry& m, const NameRows& rows, TurnEffects* 
     if (game) game->diplomacy = this;
 }
 
+// Linux XP2 RVA 0x2914d10
+void SessionSetup::TurnEnded::operator()(Id turn) const {
+    sessions.OnGameTurnEnded(turn);
+}
+
 // Linux XP2 RVA 0x29115f0
 void Manager::Uninitialize(MessageRegistry& m, TurnEffects* game) {
     m.names.clear();
