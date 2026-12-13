@@ -1,0 +1,52 @@
+rva	implementation	test	status	limits
+0x2330410	c6::modifiers::DynamicModifier::GetOwner	tests/modifiers.cpp city_stack	implemented	-
+0x2330420	c6::modifiers::DynamicModifier::GetDefinition	tests/modifiers.cpp city_stack	implemented	-
+0x2330430	c6::modifiers::DynamicModifier::GetSubjects	tests/modifiers.cpp lifecycle	implemented	-
+0x2330450	c6::modifiers::DynamicModifier::GetTrackedObjects	tests/modifiers.cpp lifecycle	implemented	-
+0x2330560	c6::modifiers::DynamicModifier::GetIgnoredObjects	tests/modifiers.cpp subjects	implemented	-
+0x2330670	c6::modifiers::DynamicModifier::IsActivated	tests/modifiers.cpp lifecycle	implemented	-
+0x2330680	c6::modifiers::DynamicModifier::WasActivated	tests/modifiers.cpp lifecycle	implemented	-
+0x2330690	c6::modifiers::DynamicModifier::GetInstanceId	tests/modifiers.cpp city_stack	implemented	-
+0x2331500	c6::modifiers::ModifierSystem::GetModifierAffectedByCount	tests/modifiers.cpp records	implemented	-
+0x2331890	c6::modifiers::DynamicModifierComparator::operator()	tests/modifiers.cpp records	implemented	Concrete object order supplied by Less
+0x2332b90	c6::modifiers::DynamicModifier::OnOwnerRequirementSetStateChanged	tests/modifiers.cpp lifecycle	implemented	-
+0x2332c30	c6::modifiers::DynamicModifier::OnCollectionChanged	tests/modifiers.cpp lifecycle	implemented	-
+0x2332cc0	c6::modifiers::DynamicModifier::OnCollectionItemAddedOrRemoved	tests/modifiers.cpp lifecycle	implemented	-
+0x23332b0	c6::modifiers::DynamicModifier::Deactivate	tests/modifiers.cpp lifecycle	implemented	-
+0x23334f0	c6::modifiers::DynamicModifier::SetInstanceId	tests/modifiers.cpp city_stack	implemented	Gameplay ID and ownership only. Desync archive metadata excluded
+0x2333590	c6::modifiers::DynamicModifier::References	tests/modifiers.cpp lifecycle	implemented	-
+0x2333b20	c6::modifiers::DynamicModifier::OwnerRequirementsMet	tests/modifiers.cpp lifecycle	implemented	-
+0x2333b50	c6::modifiers::DynamicModifier::Activate	tests/modifiers.cpp lifecycle	implemented	-
+0x2333df0	c6::modifiers::DynamicModifier::UpdateTrackedSubjects	tests/modifiers.cpp lifecycle	implemented	-
+0x2333f20	c6::modifiers::DynamicModifier::TrackSubjectsFromCollection	tests/modifiers.cpp policies	implemented	Host supplies collection items
+0x2334060	c6::modifiers::DynamicModifier::RemoveEffect	tests/modifiers.cpp city_stack	implemented	Bound Remove callback
+0x2334200	c6::modifiers::DynamicModifier::GetOwnerRequirementSet	tests/modifiers.cpp lifecycle	implemented	-
+0x2334210	c6::modifiers::DynamicModifier::GetTrackedObjectRequirementSet	tests/modifiers.cpp subjects	implemented	-
+0x23345f0	c6::modifiers::DynamicModifier::Disable	tests/modifiers.cpp policies	implemented	-
+0x2334610	c6::modifiers::DynamicModifier::ObjectDestroyed	tests/modifiers.cpp subjects	implemented	Temporary status supplied on the object
+0x2334770	c6::modifiers::DynamicModifier::RemoveEffects	tests/modifiers.cpp subjects	implemented	-
+0x23348b0	c6::modifiers::DynamicModifier::ApplyEffect	tests/modifiers.cpp city_stack	implemented	Bound Apply callback
+0x2334a90	c6::modifiers::DynamicModifier::CheckApplyEffects	tests/modifiers.cpp subjects	implemented	-
+0x2334c00	c6::modifiers::DynamicModifier::RemoveAllEffects	tests/modifiers.cpp lifecycle	implemented	-
+0x2334d40	c6::modifiers::DynamicModifier::AddTrackedSubject	tests/modifiers.cpp subjects	implemented	Host resolves subject requirements
+0x2334f70	c6::modifiers::DynamicModifier::OnSubjectRequirementSetStateChanged	tests/modifiers.cpp subjects	implemented	Bound sets use canonical shared subject objects
+0x2334fb0	c6::modifiers::DynamicModifier::RemoveTrackedSubject	tests/modifiers.cpp subjects	implemented	-
+0x2335920	c6::modifiers::ModifierObject::GetPrimaryObject	tests/modifiers.cpp records	implemented	-
+0x2335940	c6::modifiers::ModifierObject::GetInstanceId	tests/modifiers.cpp records	implemented	-
+0x2335950	c6::modifiers::ModifierObject::SetInstanceId	tests/modifiers.cpp records	implemented	-
+0x2335970	c6::modifiers::ModifierObject::MarkAsOwner	tests/modifiers.cpp records	implemented	-
+0x23359c0	c6::modifiers::ModifierObject::ClearOwner	tests/modifiers.cpp records	implemented	-
+0x2335a20	c6::modifiers::ModifierObject::GetOwnedModifiers	tests/modifiers.cpp records	implemented	-
+0x2335a30	c6::modifiers::ModifierObject::MarkAsAffected	tests/modifiers.cpp records	implemented	-
+0x2335ac0	c6::modifiers::ModifierObject::ClearAffected	tests/modifiers.cpp records	implemented	-
+0x2335c10	c6::modifiers::ModifierObject::GetModifiersAffecting	tests/modifiers.cpp records	implemented	-
+0x2335cd0	c6::modifiers::ModifierObject::GetModifiersAffecting	tests/modifiers.cpp records	implemented	-
+0x233b500	c6::modifiers::SimpleModifierDefinition::GetId	tests/modifiers.cpp records	implemented	-
+0x233b520	c6::modifiers::SimpleModifierDefinition::IsPermanent	tests/modifiers.cpp records	implemented	-
+0x233b530	c6::modifiers::SimpleModifierDefinition::IsRunOnce	tests/modifiers.cpp records	implemented	-
+0x233b540	c6::modifiers::SimpleModifierDefinition::IsNewOnly	tests/modifiers.cpp records	implemented	-
+0x233b550	c6::modifiers::SimpleModifierDefinition::IsRepeatable	tests/modifiers.cpp records	implemented	-
+0x233b560	c6::modifiers::SimpleModifierDefinition::GetOwnerStackLimit	tests/modifiers.cpp records	implemented	-
+0x233b570	c6::modifiers::SimpleModifierDefinition::GetSubjectStackLimit	tests/modifiers.cpp records	implemented	-
+0x233b5a0	c6::modifiers::SimpleModifierDefinition::GetOwnerRequirementSetId	tests/modifiers.cpp records	implemented	-
+0x233b5b0	c6::modifiers::SimpleModifierDefinition::GetSubjectRequirementSetId	tests/modifiers.cpp records	implemented	-

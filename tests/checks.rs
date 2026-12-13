@@ -52,6 +52,7 @@ cpp_checks!(ai_cities);
 cpp_checks!(espionage);
 cpp_checks!(spy_operations);
 cpp_checks!(requirements);
+cpp_checks!(modifiers);
 cpp_checks!(relations);
 cpp_checks!(monopolies);
 cpp_checks!(plot_yield);
