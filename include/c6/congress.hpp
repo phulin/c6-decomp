@@ -163,7 +163,13 @@ struct ResolutionDefinition {
     TargetKind kind = TargetKind::player;
     std::vector<ResolutionEffect> effects{};
     std::string type{};
+
+    [[nodiscard]] Hash GetTargetKindHash() const;
+    [[nodiscard]] Int GetCollectionIndex() const;
 };
+
+[[nodiscard]] Hash GetTargetTypeHash(std::span<const TargetDefinition>, Hash value);
+[[nodiscard]] Int GetResolutionTypeIndex(std::span<const ResolutionDefinition>, Hash value);
 
 // All 16 native implementations have the same per-player storage. The kind
 // selects the collection and the modifier argument used by the virtual methods.
@@ -178,6 +184,12 @@ struct ResolutionTarget {
     void GetPossibleResolutionTargetHashesFor(const Manager&, Int player, std::vector<Hash>&) const;
     void SetPossibleResolutionTargetsByHashFor(const Manager&, Int player, std::span<const Hash>);
     void SubmitTarget(Int player, Int index);
+    // The requested overload can differ from the live target's concrete kind.
+    void SubmitTarget(const Manager&, Int player, TargetKind requested, Int value);
+    [[nodiscard]] const std::vector<Int>& GetPossibleResolutionTargetsFor(
+        Int player, TargetKind requested) const;
+    void SubmitTargetFallback(Int player, TargetKind, Hash value);
+    [[nodiscard]] const std::vector<Int>& EmptyTargets(TargetKind) const;
     void SetPlayerChoiceToDefault(Int player);
     void SetFinalTarget(Hash index);
     [[nodiscard]] Hash GetFinalTargetIndex() const;
@@ -220,6 +232,9 @@ struct Resolution {
     explicit Resolution(Int type, TargetKind = TargetKind::player);
     void InitializeTarget(TargetKind kind = TargetKind::unspecified);
     [[nodiscard]] Int GetResolutionType() const;
+    [[nodiscard]] bool MatchesType(Int index) const;
+    void GetResolutionTargets(Int player, TargetKind, std::vector<Int>& result) const;
+    void SubmitTargetAndOption(const Manager&, Int player, TargetKind, Int value, Int option);
     [[nodiscard]] Int GetWinningPlayer() const;
     [[nodiscard]] const char* GetResolutionTypeString() const;
     [[nodiscard]] std::string GetTargetTypeString(const Manager&) const;
@@ -359,6 +374,9 @@ struct Manager {
     void OnPhaseEnded();
     void FindDiscussionInjections(Random&);
     void FindResolutionOptions();
+    [[nodiscard]] Hash GetTargetHash(TargetKind, Int value) const;
+    [[nodiscard]] const ResolutionDefinition* FindResolutionDefinition(Hash value) const;
+    [[nodiscard]] Int GetResolutionIndex(Int value) const;
     [[nodiscard]] const Resolution* FindResolution(Int type) const;
     [[nodiscard]] const Resolution* FindOldResolution(Int type) const;
     [[nodiscard]] const char* GetResolutionTypeString(Int type) const;
@@ -369,6 +387,9 @@ struct Manager {
     bool GetResolutionsToVoteOn(std::vector<Int>& result, Int player) const;
     bool GetResolutionsToDecideOn(std::vector<Int>& result, Int player) const;
     bool GetActiveResolutions(std::vector<Int>& result) const;
+    void GetPossibleResolutionTargets(Int player, Int resolution, TargetKind, std::vector<Int>& result) const;
+    bool SubmitResolutionDecision(Int player, Int resolution, TargetKind, Int value, Int option);
+    bool SubmitResolutionDecisionFromUi(Int player, Int resolution, TargetKind, Int selection, Int option);
     bool SubmitResolutionVotes(Int player, Int resolution, Int votes);
     bool SubmitVotes(Int player, const Discussion&, Int votes);
     bool SubmitDiscussionDecision(Int player, Int target, Int discussion, const world::Congress&);

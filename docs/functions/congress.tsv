@@ -1,5 +1,136 @@
 rva	implementation	test	status	limits
+0x20388e0	c6::congress::Manager::FindResolutionDefinition	tests/congress.cpp test_resolution_lookup	implemented	Supplied IDs and unique hashes, linear lookup in place of the sorted index.
+0x2038950	c6::congress::ResolutionDefinition::GetTargetKindHash	tests/congress.cpp test_resolution_lookup	implemented	-
+0x2038f50	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Player list position from a player order, diagnostic logging excluded.
+0x20390c0	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Building list position from a player order, diagnostic logging excluded.
+0x2039230	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Religion list position from a player order, diagnostic logging excluded.
+0x20393a0	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Resource list position from a player order, diagnostic logging excluded.
+0x2039510	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	UnitPromotionClass list position from a player order, diagnostic logging excluded.
+0x2039670	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	District list position from a player order, diagnostic logging excluded.
+0x20397e0	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Policy list position from a player order, diagnostic logging excluded.
+0x2039950	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Government list position from a player order, diagnostic logging excluded.
+0x2039ac0	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Project list position from a player order, diagnostic logging excluded.
+0x2039c30	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	GreatWorkObject list position from a player order, diagnostic logging excluded.
+0x2039da0	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	GreatPersonClass list position from a player order, diagnostic logging excluded.
+0x2039f10	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	MinorCivBonus list position from a player order, diagnostic logging excluded.
+0x203a080	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Yield list position from a player order, diagnostic logging excluded.
+0x203a1f0	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Governor list position from a player order, diagnostic logging excluded.
+0x203a360	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	Feature list position from a player order, diagnostic logging excluded.
+0x203c6b0	c6::congress::ResolutionDefinition::GetCollectionIndex	tests/congress.cpp test_resolution_lookup	implemented	-
+0x204b880	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	District target, current ballot only.
+0x204b950	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	District target value, diagnostic logging excluded.
+0x204bb00	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	District target, copies the filtered vector.
+0x204bb30	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	District GetPossibleResolutionTargets predicate.
 0x204bb50	c6::congress::Resolution::GetResolutionType	tests/congress.cpp test_targets	implemented	-
+0x204be50	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	District target, valid player slot required for concrete target writes.
+0x204beb0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	District SubmitResolutionDecision predicate.
+0x204bf20	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Feature target, current ballot only.
+0x204bff0	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Feature target value, diagnostic logging excluded.
+0x204c170	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Feature target, copies the filtered vector.
+0x204c1a0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Feature GetPossibleResolutionTargets predicate.
+0x204c430	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Feature target, valid player slot required for concrete target writes.
+0x204c490	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Feature SubmitResolutionDecision predicate.
+0x204c4b0	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Government target, current ballot only.
+0x204c580	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Government target value, diagnostic logging excluded.
+0x204c660	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Government target, copies the filtered vector.
+0x204c690	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Government GetPossibleResolutionTargets predicate.
+0x204c6b0	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Government target, valid player slot required for concrete target writes.
+0x204c710	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Government SubmitResolutionDecision predicate.
+0x204c760	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	GreatPersonClass target, current ballot only.
+0x204c830	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	GreatPersonClass target value, diagnostic logging excluded.
+0x204c9b0	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	GreatPersonClass target, copies the filtered vector.
+0x204c9e0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	GreatPersonClass GetPossibleResolutionTargets predicate.
+0x204cc70	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	GreatPersonClass target, valid player slot required for concrete target writes.
+0x204ccd0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	GreatPersonClass SubmitResolutionDecision predicate.
+0x204cd20	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	GreatWorkObject target, current ballot only.
+0x204cdf0	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	GreatWorkObject target value, diagnostic logging excluded.
+0x204cf70	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	GreatWorkObject target, copies the filtered vector.
+0x204cfa0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	GreatWorkObject GetPossibleResolutionTargets predicate.
+0x204d230	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	GreatWorkObject target, valid player slot required for concrete target writes.
+0x204d290	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	GreatWorkObject SubmitResolutionDecision predicate.
+0x204d2e0	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	MinorCivBonus target, current ballot only.
+0x204d3b0	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	MinorCivBonus target value, diagnostic logging excluded.
+0x204d530	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	MinorCivBonus target, copies the filtered vector.
+0x204d560	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	MinorCivBonus GetPossibleResolutionTargets predicate.
+0x204d7f0	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	MinorCivBonus target, valid player slot required for concrete target writes.
+0x204d850	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	MinorCivBonus SubmitResolutionDecision predicate.
+0x204d870	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Player target, current ballot only.
+0x204d940	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Player target value, diagnostic logging excluded.
+0x204da20	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Player target, copies the filtered vector.
+0x204da50	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Player GetPossibleResolutionTargets predicate.
+0x204dd40	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Player target, valid player slot required for concrete target writes.
+0x204dda0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Player SubmitResolutionDecision predicate.
+0x204ddc0	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Policy target, current ballot only.
+0x204de90	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Policy target value, diagnostic logging excluded.
+0x204df70	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Policy target, copies the filtered vector.
+0x204dfa0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Policy GetPossibleResolutionTargets predicate.
+0x204dfc0	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Policy target, valid player slot required for concrete target writes.
+0x204e020	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Policy SubmitResolutionDecision predicate.
+0x204e070	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Project target, current ballot only.
+0x204e140	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Project target value, diagnostic logging excluded.
+0x204e2c0	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Project target, copies the filtered vector.
+0x204e2f0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Project GetPossibleResolutionTargets predicate.
+0x204e580	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Project target, valid player slot required for concrete target writes.
+0x204e5e0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Project SubmitResolutionDecision predicate.
+0x204e630	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Religion target, current ballot only.
+0x204e700	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Religion target value, diagnostic logging excluded.
+0x204e880	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Religion target, copies the filtered vector.
+0x204e8b0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Religion GetPossibleResolutionTargets predicate.
+0x204eb40	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Religion target, valid player slot required for concrete target writes.
+0x204eba0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Religion SubmitResolutionDecision predicate.
+0x204ebf0	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Resource target, current ballot only.
+0x204ecc0	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Resource target value, diagnostic logging excluded.
+0x204ee40	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Resource target, copies the filtered vector.
+0x204ee70	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Resource GetPossibleResolutionTargets predicate.
+0x204f100	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Resource target, valid player slot required for concrete target writes.
+0x204f160	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Resource SubmitResolutionDecision predicate.
+0x204f1b0	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Yield target, current ballot only.
+0x204f280	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Yield target value, diagnostic logging excluded.
+0x204f400	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Yield target, copies the filtered vector.
+0x204f430	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Yield GetPossibleResolutionTargets predicate.
+0x204f6c0	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Yield target, valid player slot required for concrete target writes.
+0x204f720	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Yield SubmitResolutionDecision predicate.
+0x204f770	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	UnitPromotionClass target, current ballot only.
+0x204f840	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	UnitPromotionClass target value, diagnostic logging excluded.
+0x204f9b0	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	UnitPromotionClass target, copies the filtered vector.
+0x204f9e0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	UnitPromotionClass GetPossibleResolutionTargets predicate.
+0x204fc70	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	UnitPromotionClass target, valid player slot required for concrete target writes.
+0x204fcd0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	UnitPromotionClass SubmitResolutionDecision predicate.
+0x204fe50	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Building target, current ballot only.
+0x204fef0	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Building target value, diagnostic logging excluded.
+0x204ffe0	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Building target, copies the filtered vector.
+0x2050010	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Building GetPossibleResolutionTargets predicate.
+0x2050260	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Building target, valid player slot required for concrete target writes.
+0x20502c0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Building SubmitResolutionDecision predicate.
+0x2050310	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	Governor target, current ballot only.
+0x20503e0	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	Governor target value, diagnostic logging excluded.
+0x2050560	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	Governor target, copies the filtered vector.
+0x2050590	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Governor GetPossibleResolutionTargets predicate.
+0x2050820	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	Governor target, valid player slot required for concrete target writes.
+0x2050880	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Governor SubmitResolutionDecision predicate.
+0x20508d0	c6::congress::Manager::GetPossibleResolutionTargets	tests/congress.cpp test_decisions	implemented	UnitOperation target, current ballot only.
+0x20509a0	c6::congress::Manager::SubmitResolutionDecision	tests/congress.cpp test_decisions	implemented	UnitOperation target value, diagnostic logging excluded.
+0x2050a90	c6::congress::Manager::SubmitResolutionDecisionFromUi	tests/congress.cpp test_decisions	implemented	UnitOperation list position from a player order, diagnostic logging excluded.
+0x2050c90	c6::congress::Resolution::GetResolutionTargets	tests/congress.cpp test_decisions	implemented	UnitOperation target, copies the filtered vector.
+0x2050cc0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	UnitOperation GetPossibleResolutionTargets predicate.
+0x2050f50	c6::congress::Resolution::SubmitTargetAndOption	tests/congress.cpp test_decisions	implemented	UnitOperation target, valid player slot required for concrete target writes.
+0x2050fb0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	UnitOperation SubmitResolutionDecision predicate.
+0x2050fe0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	UnitOperation SubmitResolutionDecisionFromUi predicate.
+0x2051420	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Player SubmitResolutionDecisionFromUi predicate.
+0x2051450	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Building SubmitResolutionDecisionFromUi predicate.
+0x2051480	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Religion SubmitResolutionDecisionFromUi predicate.
+0x20514b0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Resource SubmitResolutionDecisionFromUi predicate.
+0x20514e0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	UnitPromotionClass SubmitResolutionDecisionFromUi predicate.
+0x2051510	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	District SubmitResolutionDecisionFromUi predicate.
+0x2051540	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Policy SubmitResolutionDecisionFromUi predicate.
+0x2051570	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Government SubmitResolutionDecisionFromUi predicate.
+0x20515a0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Project SubmitResolutionDecisionFromUi predicate.
+0x20515d0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	GreatWorkObject SubmitResolutionDecisionFromUi predicate.
+0x2051600	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	GreatPersonClass SubmitResolutionDecisionFromUi predicate.
+0x2051630	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	MinorCivBonus SubmitResolutionDecisionFromUi predicate.
+0x2051660	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Yield SubmitResolutionDecisionFromUi predicate.
+0x2051690	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Governor SubmitResolutionDecisionFromUi predicate.
+0x20516c0	c6::congress::Resolution::MatchesType	tests/congress.cpp test_decisions	implemented	Feature SubmitResolutionDecisionFromUi predicate.
 0x2371690	c6::congress::TooltippedTrackedValue::Initialize	tests/congress.cpp test_victory_effect	implemented	Resolved effect arguments.
 0x2371890	c6::congress::TooltippedTrackedValue::UpdateTrackedValue	tests/congress.cpp test_victory_effect	implemented	Top-level diplomatic point steps, excluding localization.
 0x2371940	c6::congress::TooltippedTrackedValue::GetChangeAmount	tests/congress.cpp test_victory_effect	implemented	-
@@ -82,6 +213,38 @@ rva	implementation	test	status	limits
 0x280cf60	c6::congress::Manager::GetLastCongressTurn	tests/congress.cpp test_session_queries	implemented	-
 0x280d040	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
 0x2907860	c6::congress::Resolution::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	-
+0x2951590	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Building target, supplied definition collection.
+0x2951810	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Feature target, supplied definition collection.
+0x2951890	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Resource target, supplied definition collection.
+0x2951910	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Yield target, supplied definition collection.
+0x2951990	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Policy target, supplied definition collection.
+0x2951a10	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	District target, supplied definition collection.
+0x2951d10	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Government target, supplied definition collection.
+0x2952290	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Religion target, supplied definition collection.
+0x2952a90	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Project target, supplied definition collection.
+0x2952c10	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	UnitOperation target, supplied definition collection.
+0x2952e10	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	GreatWorkObject target, supplied definition collection.
+0x2953010	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	Governor target, supplied definition collection.
+0x29536b0	c6::congress::Manager::GetResolutionIndex	tests/congress.cpp test_resolution_lookup	implemented	Supplied resolution definitions.
+0x2953810	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	GreatPersonClass target, supplied definition collection.
+0x2953890	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	UnitPromotionClass target, supplied definition collection.
+0x2953910	c6::congress::Manager::GetTargetHash	tests/congress.cpp test_decisions	implemented	MinorCivBonus target, supplied definition collection.
+0x2953e90	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Building target, dense definition rows.
+0x29546d0	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Feature target, dense definition rows.
+0x2954890	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Resource target, dense definition rows. Also covered in deal_messages.tsv.
+0x2954a50	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Yield target, dense definition rows.
+0x2954c10	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Policy target, dense definition rows.
+0x2954dd0	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	District target, dense definition rows.
+0x2955850	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Government target, dense definition rows.
+0x2956b10	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Religion target, dense definition rows.
+0x2958310	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Project target, dense definition rows.
+0x2958850	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	UnitOperation target, dense definition rows.
+0x2958e50	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	GreatWorkObject target, dense definition rows.
+0x29593d0	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	Governor target, dense definition rows.
+0x295aa70	c6::congress::GetResolutionTypeIndex	tests/congress.cpp test_resolution_lookup	implemented	Supplied IDs represent the populated slots of the collection.
+0x295af50	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	GreatPersonClass target, dense definition rows.
+0x295b110	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	UnitPromotionClass target, dense definition rows.
+0x295b2d0	c6::congress::GetTargetTypeHash	tests/congress.cpp test_decisions	implemented	MinorCivBonus target, dense definition rows.
 0x2a66450	c6::congress::Player::Initialize	tests/congress.cpp test_lifecycle	implemented	Supplied owner, participant flag and table bindings. Archive ID only.
 0x2a664f0	c6::congress::Player::Uninitialize	tests/congress.cpp test_lifecycle	implemented	-
 0x2a66500	c6::congress::Player::Reset	tests/congress.cpp test_lifecycle	implemented	Definition counts and shared envoy and route tables supplied.
@@ -137,6 +300,7 @@ rva	implementation	test	status	limits
 0x2c4e360	c6::congress::Discussion::IsNew	tests/congress.cpp test_session_queries	implemented	-
 0x2c4e380	c6::congress::Discussion::SetPlayerVotes	tests/congress.cpp test_submission	implemented	-
 0x2c4e570	c6::congress::Discussion::IsVotingAllowed	tests/congress.cpp test_submission	implemented	-
+0x2c4e840	c6::congress::Resolution::MatchesType	tests/congress.cpp test_resolution_lookup	implemented	SubmitResolutionVotes predicate.
 0x2c4f010	c6::congress::Player::GetSuzerainFavorMultiplier	tests/congress.cpp test_favor_effects	implemented	-
 0x2c4f020	c6::congress::Player::GetSuzerainFavorByBonusType	tests/congress.cpp test_favor_effects	implemented	-
 0x2c4f0d0	c6::congress::Player::StoreDiplomaticFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
@@ -284,9 +448,41 @@ rva	implementation	test	status	limits
 0x2c5f030	c6::congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
 0x2c5f1a0	c6::congress::ResolutionTarget::GetChosenTargetIndices	tests/congress.cpp test_targets	implemented	UnitOperation target, supplied dense collection
 0x2c61080	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Player target, matching concrete overload with a supplied index
+0x2c610a0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Religion base overload, dispatched on a kind mismatch.
+0x2c610d0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Resource base overload, dispatched on a kind mismatch.
+0x2c61100	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	UnitPromotionClass base overload, dispatched on a kind mismatch.
+0x2c61130	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	District base overload, dispatched on a kind mismatch.
+0x2c61160	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Policy base overload, dispatched on a kind mismatch.
+0x2c61190	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Government base overload, dispatched on a kind mismatch.
+0x2c611c0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Project base overload, dispatched on a kind mismatch.
+0x2c611f0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	GreatWorkObject base overload, dispatched on a kind mismatch.
+0x2c61220	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	GreatPersonClass base overload, dispatched on a kind mismatch.
+0x2c61250	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	MinorCivBonus base overload, dispatched on a kind mismatch.
+0x2c61280	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Governor base overload, dispatched on a kind mismatch.
+0x2c612b0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Yield base overload, dispatched on a kind mismatch.
+0x2c612e0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Building base overload, dispatched on a kind mismatch.
+0x2c61310	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Feature base overload, dispatched on a kind mismatch.
+0x2c61340	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	UnitOperation base overload, dispatched on a kind mismatch.
 0x2c61370	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Player target, matching concrete overload
+0x2c61380	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Religion base overload, dispatched on a kind mismatch.
+0x2c61390	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Resource base overload, dispatched on a kind mismatch.
+0x2c613a0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	UnitPromotionClass base overload, dispatched on a kind mismatch.
+0x2c613b0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	District base overload, dispatched on a kind mismatch.
+0x2c613c0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Policy base overload, dispatched on a kind mismatch.
+0x2c613d0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Government base overload, dispatched on a kind mismatch.
+0x2c613e0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Project base overload, dispatched on a kind mismatch.
+0x2c613f0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	GreatWorkObject base overload, dispatched on a kind mismatch.
+0x2c61400	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	GreatPersonClass base overload, dispatched on a kind mismatch.
+0x2c61410	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	MinorCivBonus base overload, dispatched on a kind mismatch.
+0x2c61420	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Governor base overload, dispatched on a kind mismatch.
+0x2c61430	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Yield base overload, dispatched on a kind mismatch.
+0x2c61440	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Building base overload, dispatched on a kind mismatch.
+0x2c61450	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Feature base overload, dispatched on a kind mismatch.
+0x2c61460	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	UnitOperation base overload, dispatched on a kind mismatch.
 0x2c61470	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Player target
+0x2c61480	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_decisions	implemented	Player base overload, dispatched on a kind mismatch.
 0x2c61490	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Religion target, matching concrete overload with a supplied index
+0x2c614b0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_decisions	implemented	Player base overload, dispatched on a kind mismatch.
 0x2c614c0	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	Religion target, matching concrete overload
 0x2c614d0	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	Religion target
 0x2c614e0	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	Resource target, matching concrete overload with a supplied index
@@ -331,5 +527,37 @@ rva	implementation	test	status	limits
 0x2c61820	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	UnitOperation target, matching concrete overload with a supplied index
 0x2c61840	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	UnitOperation target, matching concrete overload
 0x2c61850	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	UnitOperation target
+0x2c61e70	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Religion base template, no state changes.
+0x2c61e80	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Resource base template, no state changes.
+0x2c61e90	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	UnitPromotionClass base template, no state changes.
+0x2c61ea0	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	District base template, no state changes.
+0x2c61eb0	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Policy base template, no state changes.
+0x2c61ec0	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Government base template, no state changes.
+0x2c61ed0	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Project base template, no state changes.
+0x2c61ee0	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	GreatWorkObject base template, no state changes.
+0x2c61ef0	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	GreatPersonClass base template, no state changes.
+0x2c61f00	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	MinorCivBonus base template, no state changes.
+0x2c61f10	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Governor base template, no state changes.
+0x2c61f20	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Yield base template, no state changes.
+0x2c61f30	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Building base template, no state changes.
+0x2c61f40	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Feature base template, no state changes.
+0x2c61f50	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	UnitOperation base template, no state changes.
+0x2c61f60	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Religion base template, static empty vector.
+0x2c61fe0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Resource base template, static empty vector.
+0x2c62060	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	UnitPromotionClass base template, static empty vector.
+0x2c620e0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	District base template, static empty vector.
+0x2c62160	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Policy base template, static empty vector.
+0x2c621e0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Government base template, static empty vector.
+0x2c62260	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Project base template, static empty vector.
+0x2c622e0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	GreatWorkObject base template, static empty vector.
+0x2c62360	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	GreatPersonClass base template, static empty vector.
+0x2c623e0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	MinorCivBonus base template, static empty vector.
+0x2c62460	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Governor base template, static empty vector.
+0x2c624e0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Yield base template, static empty vector.
+0x2c62560	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Building base template, static empty vector.
+0x2c625e0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Feature base template, static empty vector.
+0x2c62660	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	UnitOperation base template, static empty vector.
+0x2c626e0	c6::congress::ResolutionTarget::SubmitTargetFallback	tests/congress.cpp test_decisions	implemented	Player base template, no state changes.
+0x2c626f0	c6::congress::ResolutionTarget::EmptyTargets	tests/congress.cpp test_decisions	implemented	Player base template, static empty vector.
 0x2d2af20	c6::congress::Player::GetCongressCompletedTurn	tests/congress.cpp test_lifecycle	implemented	-
 0x2d2b2d0	c6::congress::Player::GetLastTurnConsideredCongress	tests/congress.cpp test_lifecycle	implemented	-

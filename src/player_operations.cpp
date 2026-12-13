@@ -334,13 +334,22 @@ void choose(const Parameters& params, Hash key, const std::optional<T>& binding,
 }
 
 void decide_resolution(const Congress& state, Id player, Id resolution, Id selection, Id option) {
-    const auto kind = state.target_kind(resolution);
+    Hash kind;
+    if (state.target_kind) {
+        kind = state.target_kind(resolution);
+    } else {
+        const auto* entry = bound(state.world.manager).FindResolutionDefinition(resolution);
+        if (!entry) return;
+        kind = entry->GetTargetKindHash();
+    }
     switch (kind) {
     case 0x971e421c: case 0x855d97a5: case 0xdf6d7483: case 0xef09d10b:
     case 0xa0ac91ec: case 0xa886d6d0: case 0x12739664: case 0x2999974a:
     case 0x9bccf485: case 0x9ecbb9d8: case 0xff7a3d6f: case 0x080d3734:
     case 0xb1ee7844: case 0xd8a30267: case 0x3fb57bdb: case 0x5f149060:
-        state.decide(player, resolution, kind, selection, option);
+        if (state.decide) state.decide(player, resolution, kind, selection, option);
+        else bound(state.world.manager).SubmitResolutionDecisionFromUi(
+            player, resolution, static_cast<congress::TargetKind>(kind), selection, option);
         break;
     }
 }

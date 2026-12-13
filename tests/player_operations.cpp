@@ -1,8 +1,11 @@
 #include "c6/player_operations.hpp"
+#include "c6/city_operation_requests.hpp"
 #include "c6/civics.hpp"
 #include "c6/congress.hpp"
 #include "c6/governors.hpp"
 #include "c6/great_people.hpp"
+#include "c6/messages.hpp"
+#include "c6/player_operation_requests.hpp"
 #include "c6/treasury.hpp"
 #include "c6/turn.hpp"
 
@@ -360,6 +363,7 @@ void congress_commands() {
     check(game.discussions[0].votes[0] == -2 && game.players[0].favor == 50, "signed discussion vote");
     f.process(discussion_vote, {{key::player_one, 1u}, {key::player_two, 0u}, {key::votes, 2u}});
     check(game.players[0].favor == 50, "missing discussion");
+    game.definitions = {{3, 0x81234567}};
     game.resolutions.emplace_back(3);
     Hash target = 0x971e421c;
     state.target_kind = [&](Id id) { check(id == 3, "resolution lookup"); return target; };
@@ -385,6 +389,65 @@ void congress_commands() {
     state.current_turn = 21;
     f.process(submit_turn);
     check(completed == 21, "submitted turn");
+}
+
+void congress_messages() {
+    Fixture f;
+    c6::world::Congress world;
+    c6::congress::Manager game;
+    world.manager = &game;
+    game.segment = c6::world::Congress::regular;
+    game.current_turn = 121;
+    game.alive_majors = {0, 2};
+    for (auto id : game.alive_majors) game.players[id].id = id;
+    auto& p = game.players[0];
+    p.favor = 60;
+    Congress state{world, game.current_turn, p.last_considered, p.completed_turn};
+    f.manager.congress = &state;
+    f.manager.strategic_commands = false;
+    constexpr Hash hash = 0x81234567;
+    game.definitions = {{2, hash}};
+    auto& r = game.resolutions.emplace_back(2);
+    r.target->FindResolutionOptions(game);
+    c6::Processor turns;
+    c6::CachedTurn active{turns, 0, true};
+    const c6::CachedTurn* players[]{&active};
+    c6::messages::Manager delivery;
+    delivery.Initialize();
+    delivery.BindPlayerOperations([&](Id owner) { return owner == 0 ? &f.manager : nullptr; });
+    Cache cache{players, [&](const Message& message) {
+        delivery.QueueMessage(0, c6::messages::Encode(message));
+    }};
+    const auto send = [&](Operation operation, Hash position, Hash option, Hash count) {
+        RequestPlayerOperation(cache, f.manager, operation, {
+            {key::resolution, hash}, {key::selection, position}, {key::option, option}, {key::votes, count}
+        });
+    };
+    send(resolution_vote, 1, 2, 2);
+    check(!r.votes[0] && r.options[0] == -1 && r.target->chosen[0] == -1 && p.favor == 60,
+          "queuing does not vote");
+    delivery.ProcessMessages();
+    check(r.votes[0] == 2 && r.options[0] == 2 && r.target->chosen[0] == 2 && p.favor == 50 &&
+          f.reports.events == "report block ", "position one selects player two after favor charge");
+    send(resolution_vote, 2, 1, 3);
+    delivery.ProcessMessages();
+    check(r.votes[0] == 3 && r.options[0] == 2 && r.target->chosen[0] == 2 && p.favor == 20,
+          "invalid position leaves the replacement vote and charge intact");
+    game.segment = c6::world::Congress::special;
+    send(resolution_vote, 0, 1, 2);
+    delivery.ProcessMessages();
+    check(r.votes[0] == 3 && r.options[0] == 1 && r.target->chosen[0] == 0 && p.favor == 20,
+          "rejected vote still submits the target and option");
+    game.segment = c6::world::Congress::regular;
+    send(resolution_selection, 1, 2, 0);
+    delivery.ProcessMessages();
+    check(r.votes[0] == 3 && r.options[0] == 2 && r.target->chosen[0] == 2 && p.favor == 20,
+          "selection alone replaces the decision without spending");
+    f.process(resolution_selection, {{key::resolution, 99u}, {key::selection, 0u}, {key::option, 1u}});
+    check(r.options[0] == 2 && r.target->chosen[0] == 2, "missing live definition skips selection");
+    game.OnPhaseEnded();
+    check(r.winner == 0 && r.target->final_target == 2 && r.GetSelectedOption() == 2 &&
+          r.votes[2] == 1 && r.options[2] == 1, "closing tallies submitted and defaulted choices");
 }
 
 void external_calls() {
@@ -552,6 +615,7 @@ int main() {
         handler_dispatch();
         choices();
         congress_commands();
+        congress_messages();
         external_calls();
         works_and_artifacts();
         appointments();

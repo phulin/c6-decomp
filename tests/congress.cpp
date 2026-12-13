@@ -392,6 +392,18 @@ void test_resolution() {
     check(t.possible[2].size() == 3, "rebuild options");
 }
 
+struct TargetCase { Hash kind; std::string_view key; };
+constexpr TargetCase kinds[] = {
+    {0x971e421c, "PlayerType"}, {0x2999974a, "ReligionType"},
+    {0x855d97a5, "ResourceType"}, {0x3fb57bdb, "UnitPromotionClass"},
+    {0x080d3734, "DistrictType"}, {0xff7a3d6f, "PolicyType"},
+    {0x5f149060, "GovernmentType"}, {0xef09d10b, "ProjectType"},
+    {0x9ecbb9d8, "GreatWorkObjectType"}, {0xa0ac91ec, "GreatPersonClassType"},
+    {0x12739664, "MinorCivBonusType"}, {0xa886d6d0, "GovernorType"},
+    {0xb1ee7844, "YieldType"}, {0xd8a30267, "BuildingType"},
+    {0xdf6d7483, "FeatureType"}, {0x9bccf485, "OperationType"},
+};
+
 void test_targets() {
     auto m = fixture();
     m.alive_majors = {2, 0, 1};
@@ -408,17 +420,6 @@ void test_targets() {
     empty.InitializeTarget(static_cast<TargetKind>(0x12345678));
     check(saved && saved == empty.target, "unrecognized explicit hash leaves existing target");
 
-    struct Case { Hash kind; std::string_view key; };
-    constexpr Case kinds[] = {
-        {0x971e421c, "PlayerType"}, {0x2999974a, "ReligionType"},
-        {0x855d97a5, "ResourceType"}, {0x3fb57bdb, "UnitPromotionClass"},
-        {0x080d3734, "DistrictType"}, {0xff7a3d6f, "PolicyType"},
-        {0x5f149060, "GovernmentType"}, {0xef09d10b, "ProjectType"},
-        {0x9ecbb9d8, "GreatWorkObjectType"}, {0xa0ac91ec, "GreatPersonClassType"},
-        {0x12739664, "MinorCivBonusType"}, {0xa886d6d0, "GovernorType"},
-        {0xb1ee7844, "YieldType"}, {0xd8a30267, "BuildingType"},
-        {0xdf6d7483, "FeatureType"}, {0x9bccf485, "OperationType"},
-    };
     for (auto [hash, key] : kinds) {
         const auto kind = static_cast<TargetKind>(hash);
         const bool player = kind == TargetKind::player;
@@ -470,11 +471,126 @@ void test_targets() {
     }
 }
 
+void test_resolution_lookup() {
+    auto m = fixture();
+    m.definitions = {{7, 1}, {1, 0xfa321234}, {6, 0x7ff}, {2, 0x800}};
+    auto& d = m.definitions[1];
+    d.kind = TargetKind::building;
+    check(d.GetCollectionIndex() == 1 && d.GetTargetKindHash() == 0xd8a30267 &&
+          m.FindResolutionDefinition(1) == &d && m.FindResolutionDefinition(d.hash) == &d &&
+          !m.FindResolutionDefinition(5000), "definition uses collection index before hash");
+    check(GetResolutionTypeIndex(m.definitions, 1) == 1 &&
+          GetResolutionTypeIndex(m.definitions, d.hash) == 1 &&
+          m.GetResolutionIndex(static_cast<Int>(d.hash)) == 1 &&
+          m.GetResolutionIndex(7) == 7 && m.GetResolutionIndex(0x800) == 2 &&
+          m.GetResolutionIndex(0x7ff) == -1 && m.GetResolutionIndex(0x801) == -1 &&
+          m.FindResolutionDefinition(0x7ff) == &m.definitions[2],
+          "GetIndex tests the hash threshold while direct definition lookup does not");
+    m.resolutions.emplace_back(6);
+    m.history.try_emplace(6, 6);
+    auto& r = m.resolutions.back();
+    m.segment = Congress::regular;
+    check(r.MatchesType(6) && !r.MatchesType(0x7ff) && !m.FindResolution(0x7ff) &&
+          !m.FindOldResolution(0x7ff) && !m.GetResolutionTypeString(0x7ff) &&
+          !m.SubmitResolutionVotes(1, 0x7ff, 1) && !r.votes[1] &&
+          m.SubmitResolutionVotes(1, 6, 1) && r.votes[1] == 1,
+          "current lookup, archived lookup and votes share index conversion");
+}
+
+void test_decisions() {
+    constexpr Hash hash = 0x81234567;
+    constexpr Int by_hash = static_cast<Int>(hash);
+    auto m = fixture();
+    m.definitions = {{5, hash}, {6, 3006}};
+    std::set<const std::vector<Int>*> empty_lists;
+    for (const auto& c : kinds) {
+        const auto kind = static_cast<TargetKind>(c.kind);
+        const bool promotion = kind == TargetKind::promotion_class;
+        m.definitions.front().kind = kind;
+        auto& defs = m.target_definitions[kind];
+        defs = {{0x98765432, "A"}, {0x12000, "B"}};
+        if (kind != TargetKind::player) {
+            check(GetTargetTypeHash(defs, 0) == defs[0].hash && GetTargetTypeHash(defs, 1) == defs[1].hash &&
+                  GetTargetTypeHash(defs, 2) == UINT32_MAX && GetTargetTypeHash(defs, 0x800) == 0x800 &&
+                  m.GetTargetHash(kind, 0) == defs[0].hash && m.GetTargetHash(kind, 0x7ff) == UINT32_MAX &&
+                  m.GetTargetHash(kind, by_hash) == hash, "typed hash conversion and pass-through");
+        }
+
+        m.resolutions.clear();
+        m.resolutions.emplace_back(6, kind == TargetKind::player ? TargetKind::religion : TargetKind::player);
+        m.resolutions.emplace_back(5, kind);
+        m.resolutions.emplace_back(5, kind);
+        auto& wrong = m.resolutions[0];
+        auto& other = *wrong.target;
+        other.possible[1] = {42};
+        other.chosen.fill(17);
+        const auto saved = other.chosen;
+        other.SubmitTargetFallback(1, kind, hash);
+        other.SubmitTarget(m, 1, kind, 0);
+        other.SubmitTarget(m, 64, kind, by_hash);
+        const auto& empty = other.EmptyTargets(kind);
+        check(other.chosen == saved && empty.empty() && empty_lists.insert(&empty).second &&
+              &other.GetPossibleResolutionTargetsFor(1, kind) == &empty &&
+              &other.GetPossibleResolutionTargetsFor(-1, kind) == &empty,
+              "wrong-kind methods skip the slot and return a stable empty vector per overload");
+        std::vector<Int> out{43};
+        wrong.GetResolutionTargets(1, kind, out);
+        check(out.empty() && !m.SubmitResolutionDecisionFromUi(1, 6, kind, 0, 12) &&
+              wrong.options[1] == -1 && m.SubmitResolutionDecision(1, 6, kind, 1, 12) &&
+              wrong.options[1] == 12 && other.chosen == saved && other.possible[1] == std::vector<Int>{42},
+              "wrong-kind position rejected, direct decision writes just the option");
+        wrong.SubmitTargetAndOption(m, 64, kind, 1, 33);
+        check(wrong.options[1] == 12 && other.chosen == saved, "option bounds independent of dispatch");
+
+        auto& r = m.resolutions[1];
+        auto& t = *r.target;
+        t.possible[63] = {9, 4, 9, -1};
+        t.chosen[63] = -1;
+        out = {42};
+        m.GetPossibleResolutionTargets(63, 99, kind, out);
+        r.GetResolutionTargets(-1, kind, out);
+        r.GetResolutionTargets(64, kind, out);
+        check(out == std::vector<Int>{42}, "invalid player and missing resolution preserve output");
+        check(r.MatchesType(5) && !wrong.MatchesType(5) &&
+              &t.GetPossibleResolutionTargetsFor(63, kind) == &t.possible[63],
+              "matching overload returns the player's vector");
+        r.GetResolutionTargets(63, kind, out);
+        check(out == t.possible[63], "resolution copies the matching vector");
+        out[0] = 0;
+        m.GetPossibleResolutionTargets(63, by_hash, kind, out);
+        check(out == std::vector<Int>{9, 4, 9, -1}, "manager resolves the first match and copies in order");
+        r.SubmitTargetAndOption(m, 63, kind, 88, -13);
+        check(t.chosen[63] == 88 && r.options[63] == -13 && r.options[0] == -1,
+              "direct typed write has no option or availability filter");
+        check(!m.SubmitResolutionDecisionFromUi(63, 5, kind, -1, 1) &&
+              !m.SubmitResolutionDecisionFromUi(63, 5, kind, 4, 1) &&
+              !m.SubmitResolutionDecisionFromUi(-1, 5, kind, 0, 1) &&
+              !m.SubmitResolutionDecisionFromUi(63, 99, kind, 0, 1) &&
+              !m.SubmitResolutionDecision(63, 99, kind, 1, 1) &&
+              t.chosen[63] == 88 && r.options[63] == -13, "rejections preserve choice");
+        check(m.SubmitResolutionDecision(63, by_hash, kind, 400, 3) &&
+              t.chosen[63] == 400 && r.options[63] == 3 &&
+              m.SubmitResolutionDecision(63, 5, kind, by_hash, 4) == promotion &&
+              t.chosen[63] == (promotion ? by_hash : 400) && r.options[63] == (promotion ? 4 : 3),
+              "direct submissions use the supplied value and promotion class is unsigned");
+        check(m.SubmitResolutionDecisionFromUi(63, by_hash, kind, 1, 2) &&
+              t.chosen[63] == 4 && r.options[63] == 2 && m.resolutions.back().options[63] == -1 &&
+              m.SubmitResolutionDecisionFromUi(63, 5, kind, 3, 0) && t.chosen[63] == -1 &&
+              r.options[63] == 0 && !r.GetTotalVotes(), "list position is checked independently of value");
+        r.target.reset();
+        out = {13};
+        r.GetResolutionTargets(63, kind, out);
+        check(out == std::vector<Int>{13} && !m.SubmitResolutionDecisionFromUi(63, 5, kind, 0, 7) &&
+              m.SubmitResolutionDecision(63, 5, kind, 1, 8) && r.options[63] == 8,
+              "absent target leaves output intact and permits a direct option");
+    }
+}
+
 void test_target_session() {
     auto m = fixture();
     Random rng;
     m.segment = Congress::regular;
-    m.definitions = {{7, 107}, {8, 108, true}};
+    m.definitions = {{7, 3107}, {8, 3108, true}};
     auto& d = m.definitions.front();
     d.kind = TargetKind::building;
     d.validator = "custom";
@@ -500,10 +616,10 @@ void test_target_session() {
           m.resolutions[0].target->possible[1].size() == 80 &&
           m.resolutions[1].target->possible[1] == m.religions, "ordinary and injected target dispatch");
     auto& r = m.resolutions[0];
-    r.target->SubmitTarget(1, 78);
-    r.options[1] = 1;
+    check(m.SubmitResolutionDecisionFromUi(1, 3107, TargetKind::building, 78, 1),
+          "explicit decision from filtered list");
     m.players[1].favor = 100;
-    check(m.SubmitResolutionVotes(1, 107, 2) && m.players[1].favor == 90, "vote by hash");
+    check(m.SubmitResolutionVotes(1, 3107, 2) && m.players[1].favor == 90, "vote by hash");
     std::vector<std::string> effects;
     m.destroy_congress_object = [&] {
         check(r.winner == -1, "previous effects removed before results");
@@ -523,14 +639,14 @@ void test_target_session() {
           m.players[1].victory_points_q8 == 512 && m.players[0].victory_points_q8 == 256 &&
           m.resolutions[1].target->final_target == 2 && rng.calls == 2,
           "victory points, defaults and winner without extra draws");
-    check(m.FindResolution(107) == &r && m.FindResolution(8) == &m.resolutions[1] &&
+    check(m.FindResolution(3107) == &r && m.FindResolution(8) == &m.resolutions[1] &&
           !m.FindResolution(99) && !m.FindOldResolution(7) &&
-          std::string_view(m.GetResolutionTypeString(108)) == "ReligionType" &&
+          std::string_view(m.GetResolutionTypeString(3108)) == "ReligionType" &&
           !m.GetResolutionTypeString(999), "current lookup, type string and empty archive");
     auto shared = r.target;
     m.validate_resolutions = [](const auto&) { return std::vector<Hash>{8, 999}; };
     m.OnNewPhaseStarted(0, rng);
-    check(!m.FindResolution(7) && m.FindResolution(108) && m.FindOldResolution(107) &&
+    check(!m.FindResolution(7) && m.FindResolution(3108) && m.FindOldResolution(3107) &&
           m.FindOldResolution(7)->target == shared && !m.FindOldResolution(999) && rng.calls == 3,
           "archive target sharing and processor index lookup");
 }
@@ -657,7 +773,7 @@ void test_stock_validation() {
 
 void test_submission() {
     auto m = fixture();
-    m.definitions = {{2,102}};
+    m.definitions = {{2,3102}};
     auto& r = m.resolutions.emplace_back(2);
     auto& p = m.players.at(1);
     p.favor = 70;
@@ -669,7 +785,7 @@ void test_submission() {
     check(!m.SubmitResolutionVotes(1, 2, 3) && p.favor == 70 && events.empty(), "wrong phase");
     m.segment = Congress::regular;
     check(!m.SubmitResolutionVotes(-1, 2, 3) && !m.SubmitResolutionVotes(1, 3, 3), "unknown votes");
-    check(m.SubmitResolutionVotes(1, 102, -2) && !r.votes[1] && p.favor == 60,
+    check(m.SubmitResolutionVotes(1, 3102, -2) && !r.votes[1] && p.favor == 60,
           "negative resolution charged and clamped");
     check(m.SubmitResolutionVotes(1, 2, 5) && r.votes[1] == 4 && !p.favor, "favor cap");
     check(m.SubmitResolutionVotes(1, 2, 0) && !r.votes[1] &&
@@ -975,6 +1091,8 @@ int main() {
         test_costs();
         test_resolution();
         test_targets();
+        test_resolution_lookup();
+        test_decisions();
         test_stock_validation();
         test_target_session();
         test_session_queries();

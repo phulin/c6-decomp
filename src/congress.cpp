@@ -5,6 +5,7 @@
 #include "c6/congress_effects.hpp"
 #include "c6/emergency.hpp"
 #include "c6/envoy_orders.hpp"
+#include "c6/pillage.hpp"
 #include "c6/policies.hpp"
 #include "c6/relations.hpp"
 #include "c6/starting_grants.hpp"
@@ -683,6 +684,15 @@ Int Rules::GetMaxVoteswithFavor(Int favor) const {
 }
 
 namespace {
+constexpr std::array target_kinds{
+    TargetKind::player, TargetKind::religion, TargetKind::resource,
+    TargetKind::promotion_class, TargetKind::district, TargetKind::policy,
+    TargetKind::government, TargetKind::project, TargetKind::great_work_object,
+    TargetKind::great_person_class, TargetKind::minor_civ_bonus, TargetKind::governor,
+    TargetKind::yield, TargetKind::building, TargetKind::feature,
+    TargetKind::unit_operation,
+};
+
 std::span<const TargetDefinition> catalog(const Manager& manager, TargetKind kind) {
     const auto it = manager.target_definitions.find(kind);
     if (it == manager.target_definitions.end()) return {};
@@ -822,6 +832,129 @@ void ResolutionTarget::SetPossibleResolutionTargetsByHashFor(
 // Linux XP2 RVA 0x2c61820
 void ResolutionTarget::SubmitTarget(Int player, Int index) {
     chosen.at(player) = index;
+}
+
+// Linux XP2 RVA 0x2956b10
+// Linux XP2 RVA 0x2954890
+// Linux XP2 RVA 0x295b110
+// Linux XP2 RVA 0x2954dd0
+// Linux XP2 RVA 0x2954c10
+// Linux XP2 RVA 0x2955850
+// Linux XP2 RVA 0x2958310
+// Linux XP2 RVA 0x2958e50
+// Linux XP2 RVA 0x295af50
+// Linux XP2 RVA 0x295b2d0
+// Linux XP2 RVA 0x29593d0
+// Linux XP2 RVA 0x2954a50
+// Linux XP2 RVA 0x2953e90
+// Linux XP2 RVA 0x29546d0
+// Linux XP2 RVA 0x2958850
+Hash GetTargetTypeHash(std::span<const TargetDefinition> rows, Hash value) {
+    if (value < rows.size()) return rows[value].hash;
+    return IsHash(value) ? value : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2952290
+// Linux XP2 RVA 0x2951890
+// Linux XP2 RVA 0x2953890
+// Linux XP2 RVA 0x2951a10
+// Linux XP2 RVA 0x2951990
+// Linux XP2 RVA 0x2951d10
+// Linux XP2 RVA 0x2952a90
+// Linux XP2 RVA 0x2952e10
+// Linux XP2 RVA 0x2953810
+// Linux XP2 RVA 0x2953910
+// Linux XP2 RVA 0x2953010
+// Linux XP2 RVA 0x2951910
+// Linux XP2 RVA 0x2951590
+// Linux XP2 RVA 0x2951810
+// Linux XP2 RVA 0x2952c10
+Hash Manager::GetTargetHash(TargetKind kind, Int value) const {
+    return GetTargetTypeHash(catalog(*this, kind), static_cast<Hash>(value));
+}
+
+// Linux XP2 RVA 0x2c626e0
+// Linux XP2 RVA 0x2c61e70
+// Linux XP2 RVA 0x2c61e80
+// Linux XP2 RVA 0x2c61e90
+// Linux XP2 RVA 0x2c61ea0
+// Linux XP2 RVA 0x2c61eb0
+// Linux XP2 RVA 0x2c61ec0
+// Linux XP2 RVA 0x2c61ed0
+// Linux XP2 RVA 0x2c61ee0
+// Linux XP2 RVA 0x2c61ef0
+// Linux XP2 RVA 0x2c61f00
+// Linux XP2 RVA 0x2c61f10
+// Linux XP2 RVA 0x2c61f20
+// Linux XP2 RVA 0x2c61f30
+// Linux XP2 RVA 0x2c61f40
+// Linux XP2 RVA 0x2c61f50
+void ResolutionTarget::SubmitTargetFallback(Int, TargetKind, Hash) {}
+
+// Linux XP2 RVA 0x2c61480
+// Linux XP2 RVA 0x2c610a0
+// Linux XP2 RVA 0x2c610d0
+// Linux XP2 RVA 0x2c61100
+// Linux XP2 RVA 0x2c61130
+// Linux XP2 RVA 0x2c61160
+// Linux XP2 RVA 0x2c61190
+// Linux XP2 RVA 0x2c611c0
+// Linux XP2 RVA 0x2c611f0
+// Linux XP2 RVA 0x2c61220
+// Linux XP2 RVA 0x2c61250
+// Linux XP2 RVA 0x2c61280
+// Linux XP2 RVA 0x2c612b0
+// Linux XP2 RVA 0x2c612e0
+// Linux XP2 RVA 0x2c61310
+// Linux XP2 RVA 0x2c61340
+void ResolutionTarget::SubmitTarget(const Manager& manager, Int player, TargetKind requested, Int value) {
+    if (kind == requested) return SubmitTarget(player, value);
+    const Hash hash = requested == TargetKind::player ? static_cast<Hash>(value)
+                                                      : manager.GetTargetHash(requested, value);
+    SubmitTargetFallback(player, requested, hash);
+}
+
+// Linux XP2 RVA 0x2c626f0
+// Linux XP2 RVA 0x2c61f60
+// Linux XP2 RVA 0x2c61fe0
+// Linux XP2 RVA 0x2c62060
+// Linux XP2 RVA 0x2c620e0
+// Linux XP2 RVA 0x2c62160
+// Linux XP2 RVA 0x2c621e0
+// Linux XP2 RVA 0x2c62260
+// Linux XP2 RVA 0x2c622e0
+// Linux XP2 RVA 0x2c62360
+// Linux XP2 RVA 0x2c623e0
+// Linux XP2 RVA 0x2c62460
+// Linux XP2 RVA 0x2c624e0
+// Linux XP2 RVA 0x2c62560
+// Linux XP2 RVA 0x2c625e0
+// Linux XP2 RVA 0x2c62660
+const std::vector<Int>& ResolutionTarget::EmptyTargets(TargetKind requested) const {
+    static const std::array<std::vector<Int>, target_kinds.size()> empty{};
+    const auto it = std::ranges::find(target_kinds, requested);
+    return empty.at(it - target_kinds.begin());
+}
+
+// Linux XP2 RVA 0x2c614b0
+// Linux XP2 RVA 0x2c61380
+// Linux XP2 RVA 0x2c61390
+// Linux XP2 RVA 0x2c613a0
+// Linux XP2 RVA 0x2c613b0
+// Linux XP2 RVA 0x2c613c0
+// Linux XP2 RVA 0x2c613d0
+// Linux XP2 RVA 0x2c613e0
+// Linux XP2 RVA 0x2c613f0
+// Linux XP2 RVA 0x2c61400
+// Linux XP2 RVA 0x2c61410
+// Linux XP2 RVA 0x2c61420
+// Linux XP2 RVA 0x2c61430
+// Linux XP2 RVA 0x2c61440
+// Linux XP2 RVA 0x2c61450
+// Linux XP2 RVA 0x2c61460
+const std::vector<Int>& ResolutionTarget::GetPossibleResolutionTargetsFor(
+        Int player, TargetKind requested) const {
+    return kind == requested ? GetPossibleResolutionTargetsFor(player) : EmptyTargets(requested);
 }
 
 // Linux XP2 RVA 0x2c587b0
@@ -972,27 +1105,8 @@ void Resolution::InitializeTarget(TargetKind kind) {
         if (type == -1) return;
         kind = definition_kind;
     }
-    switch (kind) {
-        case TargetKind::player:
-        case TargetKind::religion:
-        case TargetKind::resource:
-        case TargetKind::promotion_class:
-        case TargetKind::district:
-        case TargetKind::policy:
-        case TargetKind::government:
-        case TargetKind::project:
-        case TargetKind::great_work_object:
-        case TargetKind::great_person_class:
-        case TargetKind::minor_civ_bonus:
-        case TargetKind::governor:
-        case TargetKind::yield:
-        case TargetKind::building:
-        case TargetKind::feature:
-        case TargetKind::unit_operation:
-            target = std::make_shared<ResolutionTarget>(kind);
-            break;
-        default: break; // Unrecognized hashes leave the previous shared target intact.
-    }
+    if (std::ranges::find(target_kinds, kind) != target_kinds.end())
+        target = std::make_shared<ResolutionTarget>(kind);
 }
 
 // Linux XP2 RVA 0x2c56520
@@ -1010,6 +1124,48 @@ Resolution::Resolution(Int id, TargetKind kind) : type(id) {
 // Linux XP2 RVA 0x204bb50
 Int Resolution::GetResolutionType() const {
     return type;
+}
+
+// Linux XP2 RVA 0x204da20
+// Linux XP2 RVA 0x204e880
+// Linux XP2 RVA 0x204ee40
+// Linux XP2 RVA 0x204f9b0
+// Linux XP2 RVA 0x204bb00
+// Linux XP2 RVA 0x204df70
+// Linux XP2 RVA 0x204c660
+// Linux XP2 RVA 0x204e2c0
+// Linux XP2 RVA 0x204cf70
+// Linux XP2 RVA 0x204c9b0
+// Linux XP2 RVA 0x204d530
+// Linux XP2 RVA 0x2050560
+// Linux XP2 RVA 0x204f400
+// Linux XP2 RVA 0x204ffe0
+// Linux XP2 RVA 0x204c170
+// Linux XP2 RVA 0x2050c90
+void Resolution::GetResolutionTargets(Int player, TargetKind kind, std::vector<Int>& result) const {
+    if (in_range(player) && target) result = target->GetPossibleResolutionTargetsFor(player, kind);
+}
+
+// Linux XP2 RVA 0x204dd40
+// Linux XP2 RVA 0x204eb40
+// Linux XP2 RVA 0x204f100
+// Linux XP2 RVA 0x204fc70
+// Linux XP2 RVA 0x204be50
+// Linux XP2 RVA 0x204dfc0
+// Linux XP2 RVA 0x204c6b0
+// Linux XP2 RVA 0x204e580
+// Linux XP2 RVA 0x204d230
+// Linux XP2 RVA 0x204cc70
+// Linux XP2 RVA 0x204d7f0
+// Linux XP2 RVA 0x2050820
+// Linux XP2 RVA 0x204f6c0
+// Linux XP2 RVA 0x2050260
+// Linux XP2 RVA 0x204c430
+// Linux XP2 RVA 0x2050f50
+void Resolution::SubmitTargetAndOption(
+        const Manager& manager, Int player, TargetKind kind, Int value, Int option) {
+    if (in_range(player)) options[player] = option;
+    if (target) target->SubmitTarget(manager, player, kind, value);
 }
 
 // Linux XP2 RVA 0x280cdf0
@@ -1368,26 +1524,57 @@ Int Manager::GetLastCongressTurn() const {
     return last_regular;
 }
 
+// Linux XP2 RVA 0x2038950
+Hash ResolutionDefinition::GetTargetKindHash() const {
+    return static_cast<Hash>(kind);
+}
+
+// Linux XP2 RVA 0x203c6b0
+Int ResolutionDefinition::GetCollectionIndex() const {
+    return id;
+}
+
+// Linux XP2 RVA 0x20388e0
+const ResolutionDefinition* Manager::FindResolutionDefinition(Hash value) const {
+    return find_definition(definitions, static_cast<Int>(value));
+}
+
+// Linux XP2 RVA 0x295aa70
+Int GetResolutionTypeIndex(std::span<const ResolutionDefinition> definitions, Hash value) {
+    // Fixtures may supply a subset of the native dense collection. The IDs
+    // identify the original slots even when the subset is out of order.
+    const auto id = static_cast<Int>(value);
+    if (std::ranges::find(definitions, id, &ResolutionDefinition::id) != definitions.end()) return id;
+    if (!IsHash(value)) return -1;
+    const auto it = std::ranges::find(definitions, value, &ResolutionDefinition::hash);
+    return it == definitions.end() ? -1 : it->GetCollectionIndex();
+}
+
+// Linux XP2 RVA 0x29536b0
+Int Manager::GetResolutionIndex(Int value) const {
+    return GetResolutionTypeIndex(definitions, static_cast<Hash>(value));
+}
+
 // Linux XP2 RVA 0x2c4df90
 const Resolution* Manager::FindResolution(Int type) const {
-    const auto* def = find_definition(definitions, type);
-    const Int id = def ? def->id : -1;
+    const Int id = GetResolutionIndex(type);
     for (const auto& r : resolutions) if (r.GetResolutionType() == id) return &r;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2c4e260
 const Resolution* Manager::FindOldResolution(Int type) const {
-    const auto* def = find_definition(definitions, type);
-    if (!def || def->id == -1) return nullptr;
-    const auto it = history.find(def->id);
+    const Int id = GetResolutionIndex(type);
+    if (id == -1) return nullptr;
+    const auto it = history.find(id);
     return it == history.end() ? nullptr : &it->second;
 }
 
 // Linux XP2 RVA 0x2c4e000
 const char* Manager::GetResolutionTypeString(Int type) const {
-    const auto* def = find_definition(definitions, type);
-    return def ? Resolution(def->id, def->kind).GetResolutionTypeString() : nullptr;
+    const Int id = GetResolutionIndex(type);
+    if (id == -1) return nullptr;
+    return Resolution(id, FindResolutionDefinition(id)->kind).GetResolutionTypeString();
 }
 
 // Linux XP2 RVA 0x2c4dec0
@@ -1443,10 +1630,144 @@ bool Manager::GetActiveResolutions(std::vector<Int>& result) const {
     return true;
 }
 
+// The vote, target query and two decision searches use the same predicate.
+// Linux XP2 RVA 0x2c4e840
+// Linux XP2 RVA 0x204da50
+// Linux XP2 RVA 0x204e8b0
+// Linux XP2 RVA 0x204ee70
+// Linux XP2 RVA 0x204f9e0
+// Linux XP2 RVA 0x204bb30
+// Linux XP2 RVA 0x204dfa0
+// Linux XP2 RVA 0x204c690
+// Linux XP2 RVA 0x204e2f0
+// Linux XP2 RVA 0x204cfa0
+// Linux XP2 RVA 0x204c9e0
+// Linux XP2 RVA 0x204d560
+// Linux XP2 RVA 0x2050590
+// Linux XP2 RVA 0x204f430
+// Linux XP2 RVA 0x2050010
+// Linux XP2 RVA 0x204c1a0
+// Linux XP2 RVA 0x2050cc0
+// Linux XP2 RVA 0x204dda0
+// Linux XP2 RVA 0x204eba0
+// Linux XP2 RVA 0x204f160
+// Linux XP2 RVA 0x204fcd0
+// Linux XP2 RVA 0x204beb0
+// Linux XP2 RVA 0x204e020
+// Linux XP2 RVA 0x204c710
+// Linux XP2 RVA 0x204e5e0
+// Linux XP2 RVA 0x204d290
+// Linux XP2 RVA 0x204ccd0
+// Linux XP2 RVA 0x204d850
+// Linux XP2 RVA 0x2050880
+// Linux XP2 RVA 0x204f720
+// Linux XP2 RVA 0x20502c0
+// Linux XP2 RVA 0x204c490
+// Linux XP2 RVA 0x2050fb0
+// Linux XP2 RVA 0x2051420
+// Linux XP2 RVA 0x2051480
+// Linux XP2 RVA 0x20514b0
+// Linux XP2 RVA 0x20514e0
+// Linux XP2 RVA 0x2051510
+// Linux XP2 RVA 0x2051540
+// Linux XP2 RVA 0x2051570
+// Linux XP2 RVA 0x20515a0
+// Linux XP2 RVA 0x20515d0
+// Linux XP2 RVA 0x2051600
+// Linux XP2 RVA 0x2051630
+// Linux XP2 RVA 0x2051690
+// Linux XP2 RVA 0x2051660
+// Linux XP2 RVA 0x2051450
+// Linux XP2 RVA 0x20516c0
+// Linux XP2 RVA 0x2050fe0
+bool Resolution::MatchesType(Int index) const {
+    return GetResolutionType() == index;
+}
+
+namespace {
+auto ballot_entry(auto& manager, Int resolution) {
+    const auto id = manager.GetResolutionIndex(resolution);
+    return std::ranges::find_if(manager.resolutions, [id](const Resolution& r) { return r.MatchesType(id); });
+}
+} // namespace
+
+// Linux XP2 RVA 0x204d870
+// Linux XP2 RVA 0x204e630
+// Linux XP2 RVA 0x204ebf0
+// Linux XP2 RVA 0x204f770
+// Linux XP2 RVA 0x204b880
+// Linux XP2 RVA 0x204ddc0
+// Linux XP2 RVA 0x204c4b0
+// Linux XP2 RVA 0x204e070
+// Linux XP2 RVA 0x204cd20
+// Linux XP2 RVA 0x204c760
+// Linux XP2 RVA 0x204d2e0
+// Linux XP2 RVA 0x2050310
+// Linux XP2 RVA 0x204f1b0
+// Linux XP2 RVA 0x204fe50
+// Linux XP2 RVA 0x204bf20
+// Linux XP2 RVA 0x20508d0
+void Manager::GetPossibleResolutionTargets(
+        Int player, Int resolution, TargetKind kind, std::vector<Int>& result) const {
+    const auto r = ballot_entry(*this, resolution);
+    if (r != resolutions.end()) r->GetResolutionTargets(player, kind, result);
+}
+
+// Linux XP2 RVA 0x204d940
+// Linux XP2 RVA 0x204e700
+// Linux XP2 RVA 0x204ecc0
+// Linux XP2 RVA 0x204f840
+// Linux XP2 RVA 0x204b950
+// Linux XP2 RVA 0x204de90
+// Linux XP2 RVA 0x204c580
+// Linux XP2 RVA 0x204e140
+// Linux XP2 RVA 0x204cdf0
+// Linux XP2 RVA 0x204c830
+// Linux XP2 RVA 0x204d3b0
+// Linux XP2 RVA 0x20503e0
+// Linux XP2 RVA 0x204f280
+// Linux XP2 RVA 0x204fef0
+// Linux XP2 RVA 0x204bff0
+// Linux XP2 RVA 0x20509a0
+bool Manager::SubmitResolutionDecision(Int player, Int resolution, TargetKind kind, Int value, Int option) {
+    const auto r = ballot_entry(*this, resolution);
+    if (r == resolutions.end()) return false;
+    // UnitPromotionClassTypes is unsigned. The other 15 overloads test the sign bit.
+    if (kind != TargetKind::promotion_class && value < 0) return false;
+    r->SubmitTargetAndOption(*this, player, kind, value, option);
+    return true;
+}
+
+// Linux XP2 RVA 0x2038f50
+// Linux XP2 RVA 0x2039230
+// Linux XP2 RVA 0x20393a0
+// Linux XP2 RVA 0x2039510
+// Linux XP2 RVA 0x2039670
+// Linux XP2 RVA 0x20397e0
+// Linux XP2 RVA 0x2039950
+// Linux XP2 RVA 0x2039ac0
+// Linux XP2 RVA 0x2039c30
+// Linux XP2 RVA 0x2039da0
+// Linux XP2 RVA 0x2039f10
+// Linux XP2 RVA 0x203a1f0
+// Linux XP2 RVA 0x203a080
+// Linux XP2 RVA 0x20390c0
+// Linux XP2 RVA 0x203a360
+// Linux XP2 RVA 0x2050a90
+bool Manager::SubmitResolutionDecisionFromUi(
+        Int player, Int resolution, TargetKind kind, Int selection, Int option) {
+    const auto r = ballot_entry(*this, resolution);
+    if (r == resolutions.end() || (kind != TargetKind::promotion_class && selection < 0)) return false;
+    std::vector<Int> choices;
+    r->GetResolutionTargets(player, kind, choices);
+    if (static_cast<Hash>(selection) >= choices.size()) return false;
+    r->SubmitTargetAndOption(*this, player, kind, choices[selection], option);
+    return true;
+}
+
 // Linux XP2 RVA 0x2c4d010
 bool Manager::SubmitResolutionVotes(Int player, Int resolution, Int requested) {
-    if (const auto* d = find_definition(definitions, resolution)) resolution = d->id;
-    auto r = std::ranges::find(resolutions, resolution, &Resolution::type);
+    const auto r = ballot_entry(*this, resolution);
     if (r == resolutions.end() || !has_player_manager || !players.contains(player)) return false;
     auto& p = players.at(player);
     const Int count = std::min<Hash>(rules.GetMaxVoteswithFavor(p.favor), magnitude(requested));
