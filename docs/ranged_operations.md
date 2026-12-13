@@ -68,7 +68,42 @@ Damage uses the existing [combat](combat.md) helpers. The caller can supply bonu
 
 District attacks generate garrison damage then outer defense damage. Ordinary ranged attacks halve the wall roll unless exempt. Application updates walls first when present, then garrison. Damage and XP use the existing district, health and experience managers. Resolution decrements attacks, finishes formation movement after the last attack unless movement is allowed, and refreshes formation attributes. A surviving defender can receive a multiplayer notice. A lethal hit requests delayed death and takes the capture or defeat path.
 
-The host supplies proposal effects, retreat search and movement, capture, relic creation, joint-war awards, notifications, statistics and signal subscribers. The shared [melee and ranged resolver](melee_operations.md) also handles healing after a kill and can apply unit war weariness when diplomacy is bound. The shared combat dispatch and XP routines cover the unit-initiated branches here. Support-member attribution, unrelated combat types, presentation and subsequent removal of dead units are outside these checks.
+The host supplies proposal effects, retreat search and movement, capture, relic creation, joint-war awards, notifications, statistics and signal subscribers. The shared [melee and ranged resolver](melee_operations.md) also handles healing after a kill and can apply unit war weariness when diplomacy is bound. The host also supplies any special combat generator and resolver through `generate_icbm` and `resolve_icbm`. Presentation and final removal of dead units remain external.
+
+## Shared combat dispatch
+
+An unset type now triggers inference before generation. Air domain takes
+priority, then a special payload, then the unit or district pairing. Bind
+`World::strikes` and `District::strike` to the [city manager and its live
+district](city_range_attack.md) for district attacks. The actor's experience
+must point to the same starting unit as the city bindings. A null random
+stream requests averages. A supplied stream receives the damage rolls.
+The execution argument controls whether modifiers see a preview result.
+
+After any attempted generation, even one returning false, inspect attacker,
+defender, interceptor and anti-air in that order. A lethal hit against a
+unit with a retreat rule sets its retreat flag before the supplied search.
+The city binding combines eligibility and search into one query. If a plot
+is valid, the result leaves one hit point. XP stays fixed. The first other
+valid member gets damage credit using the *updated* damage plus the same
+correction again. This can be negative. The 16-bit stores and signed reads
+at `0x28e05d0`, `0x28e05f0`, `0x2168330` and `0x28e15b0` determine the
+width and sign in that pass.
+
+Resolution reports visibility for the first three unit slots, then checks
+local plot visibility for placement and sends the combat report. The unit
+attacker alone spends formation movement and can request forced retreat.
+Both unit and district attacks use the same weariness calculation. Melee
+retains the district's original player after conquest. Other attacks use
+the live district or plot owner. Only units qualify for allied territory
+and loss adjustments. Supply current major flags on unit health and pass
+the initialized game for district or plot owner queries. The world passes
+it automatically. Sentry wake precedes statistics and the game signal.
+The additional player signal requires both an attacking and defending unit.
+
+These branches use the pinned XP2 disassembly, the Linux evidence files
+`city-strike-source.json` and `ranged-combat-source.json`, and synthetic
+checks. The archived unit orders below exercise ordinary ranged outcomes.
 
 ## District defenses
 

@@ -8,6 +8,7 @@
 #include <map>
 
 namespace c6 { struct FreeCitiesManager; struct PlayerBuildingProduction; }
+namespace c6::city_range_attack { struct District; struct Manager; }
 namespace c6::found_city { struct Record; }
 namespace c6::religion { struct GameReligion; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
@@ -25,7 +26,7 @@ using Site = movement::PlacementDistrict;
 
 enum class Type : Hash {
     none = UINT32_MAX, melee = 0x2ca3edd1, ranged = 0x2ec4ce4d,
-    air = 0x46a0d8c5, bombard = 0x4fc9163d, religious = 0x5e2f7468
+    air = 0x46a0d8c5, bombard = 0x4fc9163d, religious = 0x5e2f7468, icbm = 0x61c414a2
 };
 
 // Loaded in collection order. The row's position is its collection index.
@@ -100,6 +101,7 @@ struct District {
     bool free_cities = false, barbarian = false;
     const CityWalls* walls = nullptr;
     bool capture_removes_defenses = false, capture_removes_buildings = false;
+    city_range_attack::District* strike = nullptr;
 
     [[nodiscard]] bool HasMaxDamage() const;
 };
@@ -130,6 +132,9 @@ struct Results {
     AirSupport interceptor{}, anti_air{};
     Id defender_damage_from = 0;
     bool location_pillaged = false;
+    Id attacker_damage_from = 0;
+    Hash wmd = UINT32_MAX;
+    bool execution = true;
 
     [[nodiscard]] Hash GetVersusType() const;
     [[nodiscard]] bool GetAttackerAdvances() const;
@@ -182,6 +187,14 @@ struct World {
     std::map<Id, PlayerWalls> wall_effects{};
     const FreeCitiesManager* free_cities = nullptr;
     const religion::GameReligion* religions = nullptr;
+    const city_range_attack::Manager* strikes = nullptr;
+    std::function<bool(Results&, Random*, bool)> generate_icbm{};
+    std::function<void(const Results&)> resolve_icbm{};
+    std::function<void(const Results&, Id member)> report_visibility{};
+    std::function<void(const Results&)> report_combat{};
+
+    static Type GetCombatTypeFromMembers(const Results&);
+    static void SetCombatTypeFromMembers(Results*);
 
     [[nodiscard]] Hash GetDefenseType(const District&, const Actor&) const;
     [[nodiscard]] bool BypassSupport(const Actor*, Hash promotion_class) const;
@@ -251,9 +264,9 @@ struct World {
     void GenerateBombardUnitVsUnitCombatResults(Results&, Random*) const;
     void GenerateRangedUnitVsDistrictCombatResults(Results&, Random*) const;
     void GenerateBombardUnitVsDistrictCombatResults(Results&, Random*) const;
-    bool GenerateRangedCombatResults(Results*, Random*) const;
+    bool GenerateRangedCombatResults(Results*, Random*, bool execution = true) const;
     bool GenerateBombardCombatResults(Results*, Random*) const;
-    bool GenerateCombatResults(Results&, Random*) const;
+    bool GenerateCombatResults(Results&, Random*, bool execution = true) const;
     bool GenerateCombatResults(Type, Actor*, Actor*, Results&) const;
     bool GenerateCombatResults(Type, Actor*, District*, Results&) const;
     void ResolveRangedCombat(const Results&) const;

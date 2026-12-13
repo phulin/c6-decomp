@@ -1,4 +1,5 @@
 #include "c6/melee_operations.hpp"
+#include "city_combat.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
 #include "c6/visibility.hpp"
@@ -282,34 +283,23 @@ void Conquest::Capture(const World& world, District& d, Actor& a) const {
     }
 }
 
-// Partial, unit combat and district melee. Declaration values and diplomacy modifiers
-// are resolved in each direction, with different bases for the two players.
 // Linux XP2 RVA 0x28d5eb0
-void War::ApplyWarWeariness(const Results& r, const movement::Placement& rules) const {
+void War::ApplyWarWeariness(const Results& r, const movement::Placement& rules,
+                            const initialization::Initializer* game) const {
     using ranged_operations::Type;
-    const bool district = r.GetVersusType() == 0xc2f3d823 && r.type == Type::melee;
-    if (!district && (r.GetVersusType() != 0x58e7998b ||
-        (r.type != Type::melee && r.type != Type::ranged && r.type != Type::bombard))) return;
-    const auto& a = r.attacker->maintenance.unit.health;
-    const auto* d = district ? nullptr : &r.defender->maintenance.unit.health;
-    const Id opponent = d ? d->owner : r.district_owner;
-    if (a.owner == -1 || opponent == -1 || !a.major || !(d ? d->major : r.district_major)) return;
-    const auto attacker = weariness(a.owner, opponent);
-    const auto defender = weariness(opponent, a.owner);
-    const auto apply = [&](const combat::MeleeUnit* unit, Id other, const auto& side, Id enemy, Id base) {
-        const auto owner = unit ? rules.plot(r.location).owner : -1;
-        const bool domestic = unit && (owner == unit->owner ||
-            (owner != -1 && rules.relations.IsAllied(unit->owner, owner)));
-        const Hash points = (domestic ? 1u : 2u) + (unit && unit->IsDead() ? 3u : 0u);
-        const Id modifier = Id(Hash(side.overall_percent) + Hash(enemy) +
-                               (domestic ? Hash(side.domestic_percent) : 0u));
-        if (modifier <= -100) return;
-        const Id amount = Id(Hash(base) * points * (100u + Hash(modifier)));
-        if (amount >= 100) side.diplomacy.ChangeWarWearinessFrom(other, amount / 100);
+    const auto side = [](const Actor* unit) -> city_combat::Side {
+        if (!unit) return {};
+        const auto& health = unit->maintenance.unit.health;
+        return {health.owner, health.major, &health};
     };
-    const Id premium = Id(Hash(era_warmonger_points) * Hash(attacker.declaration_points)) / 100;
-    apply(&a, opponent, attacker, defender.enemy_percent, Id(16u + Hash(premium)));
-    apply(d, a.owner, defender, attacker.enemy_percent, Id(16u - Hash(defender.declaration_points)));
+    auto a = side(r.attacker), d = side(r.defender);
+    if (!r.attacker && r.attacking_district)
+        a = {r.attacking_district->site.owner, game && game->IsMajor(r.attacking_district->site.owner)};
+    if (r.district)
+        d = r.type == Type::melee ? city_combat::Side{r.district_owner, r.district_major}
+            : city_combat::Side{r.district->site.owner, game ? game->IsMajor(r.district->site.owner) : r.district_major};
+    city_combat::ApplyWarWeariness(weariness, era_warmonger_points, rules, r.location, r.type,
+        r.GetVersusType(), r.wmd != UINT32_MAX, a, d, [&](Id id) { return game && game->IsMajor(id); });
 }
 
 } // namespace c6::melee_operations

@@ -1,4 +1,5 @@
 #include "c6/city_range_attack.hpp"
+#include "city_combat.hpp"
 
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
@@ -24,12 +25,16 @@ District* Source(const CityCommandContext* ctx) {
     return district && district->key == key && &district->city == &ctx->city ? district : nullptr;
 }
 
-bool CombatUnit(const Unit& unit, const movement::Unit& moves) {
+movement::Unit CombatStrengths(const Unit& unit, const movement::Unit& moves) {
     movement::Unit strengths{};
     strengths.combat = unit.health.GetCombat();
     strengths.ranged_combat = moves.ranged_combat;
     strengths.bombard_combat = moves.bombard_combat;
-    return fortify::IsCombat(strengths);
+    return strengths;
+}
+
+bool CombatUnit(const Unit& unit, const movement::Unit& moves) {
+    return fortify::IsCombat(CombatStrengths(unit, moves));
 }
 
 } // namespace
@@ -236,16 +241,25 @@ Int Manager::CalculateDamage(Int attack_q8, Int defense_q8, Random* random) {
     return c6::CalculateDamage({attack_q8, defense_q8, 100, 0, 0, UINT32_MAX, 10, 1, 24, 5, 12, false}, random);
 }
 
-// Partial. This branch has no attacking unit and versus type 0x068286ea.
 // Linux XP2 RVA 0x2bd93b0
 Int Manager::CalculateExperienceEarned(Unit* defender) const {
-    if (!defender || !experience(*defender).CanEarnExperience()) return 0;
+    if (!defender) return 0;
+    const auto xp = experience(*defender);
+    if (!xp.CanEarnExperience()) return 0;
     const auto& moves = sight.units.players.at(defender->owner).movement.units.at(defender->id);
-    return CombatUnit(*defender, moves) ? 2 : 0;
+    const auto strengths = CombatStrengths(*defender, moves);
+    const city_combat::ExperienceMember d{xp, strengths, false, false};
+    return city_combat::CalculateExperienceEarned(false, nullptr, &d, ranged_operations::Type::ranged,
+                                                  district_vs_unit, false, false);
 }
 
 // Linux XP2 RVA 0x28d1340
 bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, bool average) const {
+    return GenerateRangedDistrictVsUnitCombatResults(result, average ? nullptr : &sight.units.game.gameplay);
+}
+
+// Linux XP2 RVA 0x28d1340
+bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, Random* random) const {
     const auto& source = *result.district;
     auto& unit = *result.unit;
     auto& a = result.attacker;
@@ -259,7 +273,7 @@ bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, bool av
 
     result.type = ranged;
     d.damage_to = CalculateDamage(Add(a.strength.base_q8, a.strength.modifier_q8),
-        Add(d.strength.base_q8, d.strength.modifier_q8), average ? nullptr : &sight.units.game.gameplay);
+        Add(d.strength.base_q8, d.strength.modifier_q8), random);
     d.final_damage_to = Add(unit.health.damage, d.damage_to);
     a.damage_to = a.final_damage_to = 0;
     result.garrison_hp = source.combat.GetMaxDamage(Defense::garrison, source.OuterHP());
@@ -272,37 +286,65 @@ bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, bool av
     return true;
 }
 
-// Partial. Unit attackers dispatch separately.
+// Linux XP2 RVA 0x28cf160
+Hash Manager::GetCombatType(const District* d, const Unit*) {
+    if (!d || !d->combat.CanAttack(d->OuterHP(), d->defenses.max_ranged_strength_trained, d->city.turn.combat))
+        return UINT32_MAX;
+    return d->GetAttackRange() > 0 ? ranged : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x28cd390
+Hash Manager::GetCombatTypeFromMembers(const Results& r) {
+    if (!r.district) return UINT32_MAX;
+    if (r.wmd != UINT32_MAX) return Hash(ranged_operations::Type::icbm);
+    return GetCombatType(r.district, r.unit);
+}
+
+// Linux XP2 RVA 0x28cf1a0
+void Manager::SetCombatTypeFromMembers(Results* r) {
+    if (r) r->type = GetCombatTypeFromMembers(*r);
+}
+
+// Linux XP2 RVA 0x28e31b0
+void Results::ClearSupportMembers() {
+    anti_air.unit = nullptr;
+    interceptor.unit = nullptr;
+}
+
 // Linux XP2 RVA 0x28cf220
-bool Manager::GenerateRangedCombatResults(Results* result, bool average) const {
-    if (!result || result->versus != district_vs_unit) return false;
-    GenerateRangedDistrictVsUnitCombatResults(*result, average);
-    return true;
+bool Manager::GenerateRangedCombatResults(Results* r, bool average, bool execution) const {
+    if (!r || !r->district || !r->unit || (r->versus != UINT32_MAX && r->versus != district_vs_unit))
+        return false;
+    r->versus = district_vs_unit;
+    r->execution = execution;
+    return GenerateRangedDistrictVsUnitCombatResults(*r, average);
 }
 
-// Partial. The only unit member in district strikes is the defender.
 // Linux XP2 RVA 0x28cdef0
-bool Manager::GenerateCombatResults(Results* result, bool average) const {
-    if (!result || result->type != ranged || !GenerateRangedCombatResults(result, average)) return false;
-    auto& d = result->defender;
-    if (d.final_damage_to >= result->unit_hp && retreat) {
-        const auto plot = retreat(*result->unit);
-        result->retreat_when_killed = plot.has_value();
-        if (plot && plot->IsValid()) {
-            d.final_damage_to = Add(result->unit_hp, -1);
-            d.damage_to = Int(Hash(d.final_damage_to) - Hash(result->unit->health.damage));
-        }
-    }
-    return true;
+bool Manager::GenerateCombatResults(Results* r, bool average, bool execution) const {
+    if (!r) return false;
+    if (r->district && r->versus == UINT32_MAX) r->versus = r->unit ? district_vs_unit : 0xad159255;
+    if (r->type == UINT32_MAX) SetCombatTypeFromMembers(r);
+    bool generated = false;
+    if (r->type == ranged) generated = GenerateRangedCombatResults(r, average, execution);
+    else if (r->type == Hash(ranged_operations::Type::icbm) && generate_icbm)
+        generated = generate_icbm(*r, average ? nullptr : &sight.units.game.gameplay, execution);
+    city_combat::AdjustRetreats(*this, *r);
+    return generated;
 }
 
-// Partial. Support members are empty for ranged attacks. Other combat types omitted.
 // Linux XP2 RVA 0x28cc990
-bool Manager::GenerateCombatResults(Hash type, District* source, Unit* unit, Results& result) const {
+bool Manager::GenerateCombatResults(Hash type, District* source, Unit* unit, Results& result, Hash flags) const {
     if (!source || !unit) return false;
-    result = {.district = source, .unit = unit, .location = unit->operations.location,
-              .type = type, .versus = district_vs_unit};
-    return GenerateCombatResults(&result, false);
+    result.district = source;
+    result.unit = unit;
+    result.location = unit->operations.location;
+    result.type = type;
+    result.versus = district_vs_unit;
+    // AddSupportMembers clears both support IDs. A unit target and no
+    // attacking unit then return before either support search.
+    if (!(flags & 0x80)) result.ClearSupportMembers();
+    return GenerateCombatResults(&result, false, true);
 }
 
 void Manager::Emit(Step step, const Results& result) const {
@@ -384,10 +426,10 @@ void Manager::ResolveRangedDistrictVsUnitCombat(const Results& result) const {
     Emit(Step::district_event, result);
 }
 
-// Partial. Only district versus unit.
 // Linux XP2 RVA 0x28d5590
 void Manager::ResolveRangedCombat(const Results& result) const {
-    if (result.versus == district_vs_unit) ResolveRangedDistrictVsUnitCombat(result);
+    if (result.district && result.unit && (result.versus == district_vs_unit || result.versus == UINT32_MAX))
+        ResolveRangedDistrictVsUnitCombat(result);
 }
 
 // Linux XP2 RVA 0x28dff70
@@ -397,45 +439,41 @@ bool Manager::IsInAlliedLand(PlotCoord plot, const Unit* unit) const {
     return owner == unit->owner || (owner != -1 && placement.relations.IsAllied(unit->owner, owner));
 }
 
-// Partial. District versus unit only. Without an attacking unit XP2 always
-// charges the district owner for combat in foreign land.
 // Linux XP2 RVA 0x28d5eb0
 void Manager::ApplyWarWeariness(const Results& result) const {
-    if (result.type != ranged || result.versus != district_vs_unit || !result.district || !result.unit) return;
-    const auto attacker = result.district->key.owner;
-    const auto defender = result.unit->owner;
+    if (!result.district) return;
     const auto& game = sight.units.game;
-    if (!game.IsMajor(attacker) || !game.IsMajor(defender) || !weariness) return;
-
-    const auto apply = [](Weariness side, Int other, Int base, Int points, Int modifier) {
-        if (modifier <= -100) return;
-        const Int amount = Multiply(Multiply(base, points), Add(modifier, 100));
-        if (amount >= 100) side.diplomacy.ChangeWarWearinessFrom(other, amount / 100);
-    };
-    const auto a = weariness(attacker, defender);
-    const auto d = weariness(defender, attacker);
-    const auto base = Add(16, Multiply(era_warmonger_points, a.declaration_points) / 100);
-    apply(a, defender, base, 2, Add(a.overall_percent, d.enemy_percent));
-
-    const bool domestic = IsInAlliedLand(result.location, result.unit);
-    const Int points = (domestic ? 1 : 2) + (result.unit->health.IsDead() ? 3 : 0);
-    const auto modifier = Add(Add(d.overall_percent, a.enemy_percent), domestic ? d.domestic_percent : 0);
-    apply(d, attacker, Int(16u - Hash(d.declaration_points)), points, modifier);
+    const auto attacker = result.district->key.owner;
+    const auto defender = result.unit ? result.unit->owner : -1;
+    const Hash versus = result.unit ? district_vs_unit : 0xad159255;
+    if (result.versus != UINT32_MAX && result.versus != versus) return;
+    city_combat::ApplyWarWeariness(weariness, era_warmonger_points, placement,
+        result.location, ranged_operations::Type(result.type), versus,
+        result.wmd != UINT32_MAX,
+        {attacker, game.IsMajor(attacker)}, {defender, game.IsMajor(defender),
+        result.unit ? &result.unit->health : nullptr}, [&](Int owner) { return game.IsMajor(owner); });
 }
 
-// Partial. Only district ranged combat, excluding visualization and logging.
 // Linux XP2 RVA 0x28cbbe0
-void Manager::ResolveCombat(const Results& result) const {
-    if (result.type != ranged || result.versus != district_vs_unit || !result.unit) return;
-    Emit(Step::defender_visibility, result);
+void Manager::ResolveCombat(Results& result) const {
+    using ranged_operations::Type;
+    const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
+    if (result.unit) Emit(Step::defender_visibility, result);
+    if (result.interceptor.unit) Emit(Step::interceptor_visibility, result);
+    result.individual_placement = local.IsVisible(result.location) ||
+        (result.unit && local.IsVisible(result.unit->operations.location)) ||
+        (result.type == Hash(Type::icbm) && result.district && local.IsVisible(result.district->location));
     Emit(Step::combat_report, result);
-    ResolveRangedCombat(result);
+    if (result.type == ranged || result.type == Hash(Type::bombard)) ResolveRangedCombat(result);
+    else if (result.type == Hash(Type::icbm) && resolve_icbm) resolve_icbm(result);
     // AwardPostCombatEffects returns immediately for a district attacker.
     ApplyWarWeariness(result);
-    auto& manager = operations(*result.unit);
-    if (manager.unit.activity == fortify::sentry) {
-        manager.Clear();
-        manager.SetActivityType(skip_turn::awake);
+    if (result.unit) {
+        auto& manager = operations(*result.unit);
+        if (manager.unit.activity == fortify::sentry) {
+            manager.Clear();
+            manager.SetActivityType(skip_turn::awake);
+        }
     }
     Emit(Step::statistics, result);
     Emit(Step::combat_signal, result);
@@ -454,3 +492,127 @@ bool Manager::RangedAttackInto(District& source, PlotCoord target) const {
 
 } // namespace city_range_attack
 } // namespace c6
+
+namespace c6::city_combat {
+
+// Linux XP2 RVA 0x28d5eb0
+void ApplyWarWeariness(const WearinessLookup& lookup, Id era_points, const movement::Placement& placement,
+                       PlotCoord location, Type type, Hash versus, bool special, Side a, Side d,
+                       const std::function<bool(Id)>& is_major) {
+    if (!lookup) return;
+    if (type != Type::melee && type != Type::ranged && type != Type::air &&
+        type != Type::bombard && type != Type::icbm) return;
+    switch (versus) {
+    case 0x58e7998b: // Unit versus unit.
+        if (!a.unit || !d.unit) return;
+        break;
+    case 0xc2f3d823: // Unit versus district. Melee retains the pre-transfer owner.
+        if (!a.unit) return;
+        d.unit = nullptr;
+        break;
+    case city_range_attack::district_vs_unit:
+        if (!d.unit) return;
+        a.unit = nullptr;
+        break;
+    case 0xad159255: // District versus location.
+    case 0xadac056f: // Unit versus location.
+        if (type == Type::melee) return;
+        d = {placement.plot(location).owner};
+        d.major = d.owner != -1 && is_major(d.owner);
+        break;
+    default: return;
+    }
+    if (a.owner == -1 || d.owner == -1 || !a.major || !d.major) return;
+
+    const auto apply = [&](Side side, Id other, const auto& modifiers, Id enemy, Id base, bool launched) {
+        const Id owner = side.unit ? placement.plot(location).owner : -1;
+        const bool domestic = side.unit && (side.owner == owner ||
+            (owner != -1 && placement.relations.IsAllied(side.owner, owner)));
+        const Id points = (domestic ? 1 : 2) + (side.unit && side.unit->IsDead() ? 3 : 0) +
+                          (launched ? 10 : 0);
+        auto percent = Add(modifiers.overall_percent, enemy);
+        if (domestic) percent = Add(percent, modifiers.domestic_percent);
+        if (percent <= -100) return;
+        const Id amount = Multiply(Multiply(base, points), Add(100, percent));
+        if (amount >= 100) modifiers.diplomacy.ChangeWarWearinessFrom(other, amount / 100);
+    };
+    const auto attacker = lookup(a.owner, d.owner);
+    const auto defender = lookup(d.owner, a.owner);
+    const auto base = Add(16, Multiply(era_points, attacker.declaration_points) / 100);
+    apply(a, d.owner, attacker, defender.enemy_percent, base, special);
+    apply(d, a.owner, defender, attacker.enemy_percent, Id(16u - Hash(defender.declaration_points)), false);
+}
+
+namespace {
+
+struct Member {
+    bool valid;
+    const combat::MeleeUnit* unit;
+    combat::MemberDamage& hit;
+    Id maximum;
+    Id& damage_from;
+    bool* retreat;
+};
+
+// Post-generation loop at 0x28cdfd2. Both successful and rejected dispatches
+// visit slots 0..3, including support members carried over by the caller.
+template<class Find>
+void adjust(std::array<Member, 4> members, Find find) {
+    for (std::size_t index = 0; index < members.size(); ++index) {
+        auto& m = members[index];
+        if (!m.unit) continue;
+        m.hit.damage_to = std::int16_t(m.hit.damage_to);
+        m.hit.final_damage_to = std::int16_t(m.hit.final_damage_to);
+        const Id maximum = std::int16_t(m.maximum);
+        if (m.hit.final_damage_to < maximum || !find(index, *m.retreat)) continue;
+        const auto adjustment = Id(Hash(maximum) - Hash(m.unit->damage) - Hash(m.hit.damage_to) - 1);
+        m.hit.damage_to = std::int16_t(Hash(m.hit.damage_to) + Hash(adjustment));
+        m.hit.final_damage_to = std::int16_t(maximum - 1);
+        for (auto& other : members) {
+            if (!other.valid || &other == &m) continue;
+            // The native loop reads the newly written damage and applies
+            // the same correction a second time when crediting the hit.
+            other.damage_from = std::int16_t(Hash(m.hit.damage_to) + Hash(adjustment));
+            break;
+        }
+    }
+}
+
+} // namespace
+
+void AdjustRetreats(const city_range_attack::Manager& world, city_range_attack::Results& r) {
+    const auto support = [](city_range_attack::Support& s) -> Member {
+        return {s.unit != nullptr, s.unit ? &s.unit->health : nullptr, s.hit, s.maximum, s.damage_from, &s.retreat};
+    };
+    adjust({{{r.district != nullptr, nullptr, r.attacker, r.garrison_hp, r.attacker_damage_from, nullptr},
+             {r.unit != nullptr, r.unit ? &r.unit->health : nullptr, r.defender, r.unit_hp,
+              r.defender_damage_from, &r.retreat_when_killed}, support(r.interceptor), support(r.anti_air)}},
+        [&](auto index, bool& flag) {
+            if (!world.retreat) return false;
+            const auto* unit = index == 1 ? r.unit : index == 2 ? r.interceptor.unit : r.anti_air.unit;
+            const auto plot = world.retreat(*unit);
+            if (!plot) return false;
+            flag = true;
+            return plot->IsValid();
+        });
+}
+
+void AdjustRetreats(const World& world, Results& r) {
+    const auto health = [](Actor* a) { return a ? &a->maintenance.unit.health : nullptr; };
+    const auto support = [&](ranged_operations::AirSupport& s) -> Member {
+        return {s.actor != nullptr, health(s.actor), s.hit, s.maximum, s.damage_from, &s.retreat};
+    };
+    adjust({{{r.attacker || r.attacking_district, health(r.attacker), r.attack, r.attacker_max,
+              r.attacker_damage_from, &r.attacker_retreat},
+             {r.defender || r.district, health(r.defender), r.defense, r.defender_max,
+              r.defender_damage_from, &r.retreat}, support(r.interceptor), support(r.anti_air)}},
+        [&](auto index, bool& flag) {
+            auto* actor = index == 0 ? r.attacker : index == 1 ? r.defender :
+                          index == 2 ? r.interceptor.actor : r.anti_air.actor;
+            if (!actor->retreat_when_killed) return false;
+            flag = true;
+            return world.find_retreat(*actor, true).IsValid();
+        });
+}
+
+} // namespace c6::city_combat

@@ -79,7 +79,8 @@ struct War {
     std::function<city_range_attack::Weariness(Id, Id)> weariness;
     Id era_warmonger_points = 0;
 
-    void ApplyWarWeariness(const Results&, const movement::Placement&) const;
+    void ApplyWarWeariness(const Results&, const movement::Placement&,
+                           const initialization::Initializer* game = nullptr) const;
 };
 
 } // namespace c6::melee_operations

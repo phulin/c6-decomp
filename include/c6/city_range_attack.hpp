@@ -47,6 +47,13 @@ struct Modifiers {
     bool attacker_barbarian = false;
 };
 
+struct Support {
+    Unit* unit = nullptr;
+    combat::MemberDamage hit{};
+    Int maximum = 0, damage_from = 0;
+    bool retreat = false;
+};
+
 struct Results {
     District* district = nullptr;
     Unit* unit = nullptr;
@@ -56,11 +63,16 @@ struct Results {
     Int garrison_hp = 0, outer_hp = 0, unit_hp = 0;
     Int attacker_era = -1, defender_era = -1, experience = 0;
     bool advances = false, retaliates = false, retreat_when_killed = false;
+    Support interceptor{}, anti_air{};
+    Int attacker_damage_from = 0, defender_damage_from = 0;
+    Hash wmd = UINT32_MAX;
+    bool individual_placement = false, execution = true;
+    void ClearSupportMembers();
 };
 
 enum class Step {
     defender_visibility, combat_report, relic, killed, death_notification,
-    multiplayer_notification, district_event, statistics, combat_signal
+    multiplayer_notification, district_event, statistics, combat_signal, interceptor_visibility
 };
 
 struct JointWar {
@@ -88,6 +100,12 @@ struct Manager {
     std::function<Weariness(Int player, Int opponent)> weariness{};
     Int era_warmonger_points = 0;
     std::function<JointWar(Int)> joint_war{};
+    std::function<bool(Results&, Random*, bool)> generate_icbm{};
+    std::function<void(const Results&)> resolve_icbm{};
+
+    static Hash GetCombatType(const District*, const Unit*);
+    static Hash GetCombatTypeFromMembers(const Results&);
+    static void SetCombatTypeFromMembers(Results*);
 
     [[nodiscard]] bool IsEnemy(Int owner, Int opponent) const;
     [[nodiscard]] const movement::PlacementDistrict* GetEnemyDefensibleDistrict(PlotCoord, Int) const;
@@ -100,9 +118,10 @@ struct Manager {
     static Int CalculateDamage(Int attack_q8, Int defense_q8, Random*);
     [[nodiscard]] Int CalculateExperienceEarned(Unit*) const;
     bool GenerateRangedDistrictVsUnitCombatResults(Results&, bool average) const;
-    bool GenerateRangedCombatResults(Results*, bool average) const;
-    bool GenerateCombatResults(Results*, bool average) const;
-    bool GenerateCombatResults(Hash type, District*, Unit*, Results&) const;
+    bool GenerateRangedDistrictVsUnitCombatResults(Results&, Random*) const;
+    bool GenerateRangedCombatResults(Results*, bool average, bool execution = true) const;
+    bool GenerateCombatResults(Results*, bool average, bool execution = true) const;
+    bool GenerateCombatResults(Hash type, District*, Unit*, Results&, Hash flags = 0) const;
     [[nodiscard]] std::vector<Int> GetJointWarPartners(Int enemy, Int& plunder, Int& range) const;
     [[nodiscard]] std::vector<Int> GetJointWarExperiencePartners(Int enemy, Int& range) const;
     void AwardJointWarExperience(Int player, Int enemy, PlotCoord, Int amount) const;
@@ -110,7 +129,7 @@ struct Manager {
     void ResolveRangedCombat(const Results&) const;
     [[nodiscard]] bool IsInAlliedLand(PlotCoord, const Unit*) const;
     void ApplyWarWeariness(const Results&) const;
-    void ResolveCombat(const Results&) const;
+    void ResolveCombat(Results&) const;
     bool RangedAttackInto(District&, PlotCoord) const;
 private:
     void Emit(Step, const Results&) const;

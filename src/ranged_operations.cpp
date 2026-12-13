@@ -1,4 +1,5 @@
 #include "c6/ranged_operations.hpp"
+#include "city_combat.hpp"
 #include "c6/melee_operations.hpp"
 #include "c6/espionage.hpp"
 #include "c6/formation_commands.hpp"
@@ -527,34 +528,59 @@ Hash World::GetDefenseType(const District& d, const Actor& a) const {
     return outer;
 }
 
-// Partial, unit attacks against units or districts. The barbarian soft cap
-// returns before the multiplier, and the inner ceiling precedes the XP bonus.
 // Linux XP2 RVA 0x2bd93b0
 Id CalculateExperienceEarned(const Results& r, bool attacking, bool kill) {
-    auto* member = attacking ? r.attacker : r.defender;
-    if (!member || !member->xp.CanEarnExperience() ||
-        (!attacking && !fortify::IsCombat(member->orders.unit))) return 0;
-    if (r.district) {
-        if (!attacking) return 0;
-        const bool capped = r.district->free_cities && member->xp.state.GetLevel() >= 2;
-        const Id base = capped ? 1 : (kill ? 10 : 3);
-        return ceil_q8(Id(Hash(base) * Hash(member->xp.GetExperienceModifier(true))));
+    const auto member = [](Actor* actor) -> std::optional<city_combat::ExperienceMember> {
+        if (!actor) return {};
+        return city_combat::ExperienceMember{actor->xp, actor->orders.unit,
+            actor->maintenance.unit.health.barbarian, actor->free_cities};
+    };
+    const auto a = member(r.attacker), d = member(r.defender);
+    return city_combat::CalculateExperienceEarned(attacking, a ? &*a : nullptr, d ? &*d : nullptr,
+        r.type, r.GetVersusType(), kill, r.district && r.district->site.owner != -1 && r.district->free_cities);
+}
+
+} // namespace c6::ranged_operations
+
+namespace c6::city_combat {
+
+// Unit opponents cap XP before the multiplier. District capture and ordinary
+// district attacks cap the base instead. A district strike has a fixed award.
+// Linux XP2 RVA 0x2bd93b0
+Id CalculateExperienceEarned(bool attacking, const ExperienceMember* a, const ExperienceMember* d,
+                             Type type, Hash versus, bool kill, bool free_district) {
+    using ranged_operations::add;
+    using ranged_operations::q8;
+    using ranged_operations::ceil_q8;
+    const auto* member = attacking ? a : d;
+    if (!member || !member->xp.CanEarnExperience() || (!attacking && !fortify::IsCombat(d->movement))) return 0;
+    if (a && d && d->movement.owner != -1) {
+        const auto& opponent = attacking ? *d : *a;
+        if ((opponent.barbarian || opponent.free_cities) && member->xp.state.GetLevel() >= 2) return 1;
     }
-    if (!r.attacker || !r.defender) return 0;
-    const auto& opponent = attacking ? *r.defender : *r.attacker;
-    if (r.defender->orders.unit.owner != -1 &&
-        (opponent.maintenance.unit.health.barbarian || opponent.free_cities) &&
-        member->xp.state.GetLevel() >= 2) return 1;
-    const auto& a = r.attacker->orders.unit;
-    const bool melee = r.type != Type::ranged && r.type != Type::bombard;
-    const Id attack = q8(melee ? a.combat : (r.type == Type::ranged ? a.ranged_combat : a.bombard_combat));
-    const Id defense = q8(r.defender->orders.unit.combat);
+    if (versus == city_range_attack::district_vs_unit) return 2;
+    const auto bonus = a ? a->xp.GetExperienceModifier(true) : 256;
+    if (versus == 0xc2f3d823 && attacking) {
+        const Id base = free_district && a->xp.state.GetLevel() >= 2 ? 1 : (kill ? 10 : 3);
+        return ceil_q8(Id(Hash(base) * Hash(bonus)));
+    }
+    if (!a || !d) return 0;
+    const bool ranged = type == Type::ranged || type == Type::bombard;
+    const auto& unit = a->movement;
+    const Id attack = q8(type == Type::ranged ? unit.ranged_combat :
+                         type == Type::bombard ? unit.bombard_combat : unit.combat);
+    const Id defense = q8(d->movement.combat);
     if (attack <= 0 || defense <= 0) return 0;
     const Id numerator = Id(Hash(attacking ? defense : attack) * (kill ? 2u : 1u));
     const auto ratio = Id((std::int64_t(numerator) * 256) / (attacking ? attack : defense));
-    const auto base = ceil_q8(add(q8((melee ? 2 : 1) + attacking), ratio));
-    return std::min(10, ceil_q8(Id(Hash(base) * Hash(member->xp.GetExperienceModifier(attacking)))));
+    const auto base = ceil_q8(add(q8((ranged ? 1 : 2) + attacking), ratio));
+    const auto multiplier = attacking ? bonus : d->xp.GetExperienceModifier(false);
+    return std::min(10, ceil_q8(Id(Hash(base) * Hash(multiplier))));
 }
+
+} // namespace c6::city_combat
+
+namespace c6::ranged_operations {
 
 void World::emit(Step step, const Results& r) const {
     if (effect) effect(step, r);
@@ -585,7 +611,7 @@ void World::strengths(Results& r, combat::MeleeContext context) {
     auto& defense = r.defense.strength;
     const bool melee = r.type == Type::melee;
     if (!melee) context.river_crossing = context.coastal_land = false;
-    context.pass_results_to_modifiers = false;
+    context.pass_results_to_modifiers = !r.execution;
     auto attacker = snapshot(*r.attacker);
     attacker.ignore_rivers = a.ignore_rivers;
     attacker.ignore_shores = a.ignore_shores;
@@ -794,13 +820,60 @@ void World::GenerateBombardUnitVsDistrictCombatResults(Results& r, Random* rando
     generate_district(r, Type::bombard, random);
 }
 
-// Partial, the two cases with an attacking unit.
+namespace {
+
+city_range_attack::Results strike_view(const Results& r) {
+    city_range_attack::Results strike;
+    strike.district = r.attacking_district->strike;
+    strike.unit = r.defender ? &r.defender->xp.state.unit : nullptr;
+    strike.location = r.location;
+    strike.type = Hash(r.type);
+    strike.versus = r.GetVersusType();
+    strike.attacker = r.attack;
+    strike.defender = r.defense;
+    strike.garrison_hp = r.attacker_max;
+    strike.outer_hp = r.outer_max;
+    strike.unit_hp = r.defender_max;
+    strike.attacker_era = r.attacker_era;
+    strike.defender_era = r.defender_era;
+    strike.experience = r.defender_xp;
+    strike.attacker_damage_from = r.attacker_damage_from;
+    strike.defender_damage_from = r.defender_damage_from;
+    strike.retreat_when_killed = r.retreat;
+    strike.individual_placement = r.individual_placement;
+    strike.wmd = r.wmd;
+    return strike;
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x28cf220
-bool World::GenerateRangedCombatResults(Results* r, Random* random) const {
-    if (!r || !r->attacker) return false;
-    if (r->defender) GenerateRangedUnitVsUnitCombatResults(*r, random);
-    else if (r->district) GenerateRangedUnitVsDistrictCombatResults(*r, random);
-    else return false;
+bool World::GenerateRangedCombatResults(Results* r, Random* random, bool execution) const {
+    if (!r) return false;
+    r->execution = execution;
+    switch (r->GetVersusType()) {
+    case 0x58e7998b: GenerateRangedUnitVsUnitCombatResults(*r, random); break;
+    case 0xc2f3d823: GenerateRangedUnitVsDistrictCombatResults(*r, random); break;
+    case city_range_attack::district_vs_unit: {
+        if (!strikes || !r->attacking_district->strike) return false;
+        auto strike = strike_view(*r);
+        strike.execution = execution;
+        if (!strikes->GenerateRangedDistrictVsUnitCombatResults(strike, random)) return false;
+        r->type = Type::ranged;
+        r->attack = strike.attacker;
+        r->defense = strike.defender;
+        r->attacker_max = strike.garrison_hp;
+        r->outer_max = strike.outer_hp;
+        r->defender_max = strike.unit_hp;
+        r->attacker_xp = 0;
+        r->defender_xp = strike.experience;
+        r->attacker_era = strike.attacker_era;
+        r->defender_era = strike.defender_era;
+        r->advances = r->retaliates = false;
+        break;
+    }
+    default: return false;
+    }
     return true;
 }
 
@@ -813,33 +886,42 @@ bool World::GenerateBombardCombatResults(Results* r, Random* random) const {
     return true;
 }
 
-// Partial, unit melee, religious, ranged, bombard and air with interceptor retreat.
+// Linux XP2 RVA 0x28cd390
+Type World::GetCombatTypeFromMembers(const Results& r) {
+    if (r.attacker) {
+        const auto& a = r.attacker->orders.unit;
+        if (a.domain == 1) return Type::air;
+        if (r.wmd != UINT32_MAX) return Type::icbm;
+        if (r.defender) return GetCombatType(&a, &r.defender->orders.unit);
+        return r.district ? GetCombatType(&a, &r.district->site) : Type::none;
+    }
+    if (!r.attacking_district) return Type::none;
+    if (r.wmd != UINT32_MAX) return Type::icbm;
+    return Type(city_range_attack::Manager::GetCombatType(r.attacking_district->strike,
+        r.defender ? &r.defender->xp.state.unit : nullptr));
+}
+
+// Linux XP2 RVA 0x28cf1a0
+void World::SetCombatTypeFromMembers(Results* r) {
+    if (r) r->type = GetCombatTypeFromMembers(*r);
+}
+
 // Linux XP2 RVA 0x28cdef0
-bool World::GenerateCombatResults(Results& r, Random* random) const {
-    if (r.type == Type::melee) {
-        if (!GenerateMeleeCombatResults(&r, random)) return false;
-    } else if (r.type == Type::religious) {
-        if (!GenerateReligiousCombatResults(&r, random)) return false;
-    } else if (r.type == Type::air) {
-        if (!GenerateAirCombatResults(&r, random)) return false;
-    } else if (r.type == Type::ranged) {
-        if (!GenerateRangedCombatResults(&r, random)) return false;
-    } else if (r.type == Type::bombard) {
-        if (!GenerateBombardCombatResults(&r, random)) return false;
-    } else return false;
-    const auto retreat = [&](Actor* unit, combat::MemberDamage& hit, Id maximum, bool& flag) {
-        if (!unit || hit.final_damage_to < maximum || !unit->retreat_when_killed) return;
-        flag = true;
-        if (find_retreat(*unit, true).IsValid()) {
-            hit.final_damage_to = add(maximum, -1);
-            hit.damage_to = Id(Hash(hit.final_damage_to) - Hash(unit->maintenance.unit.health.damage));
-        }
-    };
-    retreat(r.attacker, r.attack, r.attacker_max, r.attacker_retreat);
-    retreat(r.defender, r.defense, r.defender_max, r.retreat);
-    auto& support = r.interceptor;
-    retreat(support.actor, support.hit, support.maximum, support.retreat);
-    return true;
+bool World::GenerateCombatResults(Results& r, Random* random, bool execution) const {
+    if (r.type == Type::none) SetCombatTypeFromMembers(&r);
+    r.execution = execution;
+    bool generated = false;
+    switch (r.type) {
+    case Type::melee: generated = GenerateMeleeCombatResults(&r, random); break;
+    case Type::religious: generated = GenerateReligiousCombatResults(&r, random, execution); break;
+    case Type::air: generated = GenerateAirCombatResults(&r, random); break;
+    case Type::ranged: generated = GenerateRangedCombatResults(&r, random, execution); break;
+    case Type::bombard: generated = GenerateBombardCombatResults(&r, random); break;
+    case Type::icbm: generated = generate_icbm && generate_icbm(r, random, execution); break;
+    default: break;
+    }
+    city_combat::AdjustRetreats(*this, r);
+    return generated;
 }
 
 // Explicit melee, ranged and bombard lack support members at 0x28cd150.
@@ -922,44 +1004,66 @@ void World::ResolveRangedUnitVsDistrictCombat(const Results& r) const {
     a.maintenance.unit.SetEligibleToHeal(a.orders.unit.can_heal_after_action);
 }
 
-// Partial, the two cases with an attacking unit.
 // Linux XP2 RVA 0x28d5590
 void World::ResolveRangedCombat(const Results& r) const {
-    if (r.defender) ResolveRangedUnitVsUnitCombat(r);
-    else if (r.district) ResolveRangedUnitVsDistrictCombat(r);
+    switch (r.GetVersusType()) {
+    case 0x58e7998b: ResolveRangedUnitVsUnitCombat(r); break;
+    case 0xc2f3d823: ResolveRangedUnitVsDistrictCombat(r); break;
+    case city_range_attack::district_vs_unit:
+        if (strikes && r.attacking_district->strike)
+            strikes->ResolveRangedDistrictVsUnitCombat(strike_view(r));
+        break;
+    }
 }
 
-// Partial, unit-initiated melee, religious, ranged, bombard and air outcomes.
 // Linux XP2 RVA 0x28cbbe0
 void World::ResolveCombat(Results& r) const {
-    auto& a = *r.attacker;
-    if (r.type == Type::melee || r.type == Type::religious) {
-        // Visibility selects a gameplay placement path before deaths change sight.
-        const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
-        r.individual_placement = local.IsVisible(r.location) || local.IsVisible(a.orders.operations.location) ||
-            (r.defender && local.IsVisible(r.defender->orders.operations.location));
-        if (r.type == Type::religious) ResolveReligiousCombat(r);
-        else ResolveMeleeCombat(r);
-    } else if (r.type == Type::air) ResolveAirCombat(r);
-    else ResolveRangedCombat(r);
-    a.ChangeAttacksRemaining(-1);
-    if (!a.GetCanMoveAfterAttacking()) {
-        auto& player = sight.units.players.at(a.orders.unit.owner).movement;
-        if (a.GetAttacksRemaining() <= 0)
-            player.FinishFormationMoves(a.orders.unit.formation.value(), reports);
-        a.SyncMovesRemaining(player, reports);
+    const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
+    auto* a = r.attacker;
+    auto* d = r.defender;
+    if (report_visibility) {
+        if (a) report_visibility(r, 0);
+        if (d) report_visibility(r, 1);
+        if (r.interceptor.actor) report_visibility(r, 2);
     }
-    if (r.defender && a.force_retreat) emit(Step::force_retreat, r);
-    AwardPostCombatEffects(r);
-    if (war && (r.defender || (r.district && r.type == Type::melee))) war->ApplyWarWeariness(r, placement(a));
+    // Visibility selects the placement path before deaths can change sight.
+    r.individual_placement = local.IsVisible(r.location) ||
+        (a && local.IsVisible(a->orders.operations.location)) ||
+        (d && local.IsVisible(d->orders.operations.location)) ||
+        (!a && r.type == Type::icbm && r.attacking_district && local.IsVisible(r.attacking_district->location));
+    if (report_combat) report_combat(r);
+    switch (r.type) {
+    case Type::melee: ResolveMeleeCombat(r); break;
+    case Type::religious: ResolveReligiousCombat(r); break;
+    case Type::air: ResolveAirCombat(r); break;
+    case Type::ranged:
+    case Type::bombard: ResolveRangedCombat(r); break;
+    case Type::icbm:
+        if (resolve_icbm) resolve_icbm(r);
+        break;
+    default: break;
+    }
+    if (a) {
+        a->ChangeAttacksRemaining(-1);
+        if (!a->GetCanMoveAfterAttacking()) {
+            auto& player = sight.units.players.at(a->orders.unit.owner).movement;
+            if (a->GetAttacksRemaining() <= 0)
+                player.FinishFormationMoves(a->orders.unit.formation.value(), reports);
+            a->SyncMovesRemaining(player, reports);
+        }
+        if (d && a->force_retreat) emit(Step::force_retreat, r);
+    }
+    if (a) AwardPostCombatEffects(r);
+    if (war && a) war->ApplyWarWeariness(r, placement(*a), &sight.units.game);
+    else if (strikes && r.attacking_district && !a) strikes->ApplyWarWeariness(strike_view(r));
     else emit(Step::weariness, r);
-    if (r.defender && r.defender->orders.unit.activity == fortify::sentry) {
-        r.defender->orders.Clear();
-        r.defender->orders.SetActivityType(ops::awake);
+    if (d && d->orders.unit.activity == fortify::sentry) {
+        d->orders.Clear();
+        d->orders.SetActivityType(ops::awake);
     }
     emit(Step::stats, r);
     emit(Step::game_signal, r);
-    emit(Step::player_signal, r);
+    if (a && d) emit(Step::player_signal, r);
 }
 
 // Linux XP2 RVA 0x28ccaf0

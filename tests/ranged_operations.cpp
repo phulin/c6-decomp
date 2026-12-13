@@ -1,4 +1,5 @@
 #include "c6/ranged_operations.hpp"
+#include "c6/melee_operations.hpp"
 #include "c6/espionage.hpp"
 #include "c6/relations.hpp"
 #include "c6/score.hpp"
@@ -15,6 +16,7 @@
 namespace {
 using namespace c6;
 using namespace c6::ranged_operations;
+using c6::ranged_operations::RangeAttack;
 using Stage = ranged_operations::Step;
 using Orders = unit_operations::Definitions;
 constexpr PlotCoord from{18, 12}, to{18, 13};
@@ -470,6 +472,19 @@ void experience() {
     check(CalculateExperienceEarned(r, true, false) == 5, "district experience");
     f.district.free_cities = true;
     check(CalculateExperienceEarned(r, true, false) == 2, "free city soft cap before multiplier");
+    f.site.owner = -1;
+    check(CalculateExperienceEarned(r, true, true) == 15, "unowned district skips cap");
+    r = f.units();
+    r.attacker = nullptr;
+    r.attacking_district = &f.district;
+    f.d.move.combat = 10;
+    f.d.actor.xp.general_q8 = 512;
+    check(CalculateExperienceEarned(r, false, true) == 2 && !CalculateExperienceEarned(r, true, false),
+          "district awards a fixed defender amount");
+    r = f.units();
+    f.a.actor.free_cities = true;
+    f.d.xp.level = 2;
+    check(CalculateExperienceEarned(r, false, false) == 1, "defender early soft cap");
 }
 
 void generation() {
@@ -504,7 +519,9 @@ void generation() {
     check(w.GenerateCombatResults(r, nullptr) && r.retreat && r.defense.damage_to == 9 &&
           r.defense.final_damage_to == 99 && r.attacker_xp == 3, "retreat adjustment follows XP");
     r.type = Type::none;
-    check(!w.GenerateCombatResults(r, nullptr), "reject other result types");
+    check(w.GenerateCombatResults(r, nullptr) && r.type == Type::bombard, "infer stronger bombard");
+    r.type = Type(123);
+    check(!w.GenerateCombatResults(r, nullptr), "reject unknown result types");
     f.d.move.combat = 0;
     w.GenerateBombardUnitVsUnitCombatResults(r, &f.gameplay);
     check(r.defense.damage_to == 65 && f.gameplay.calls == 601, "no draw for base zero");
@@ -1008,6 +1025,142 @@ struct AirFixture : Fixture {
     }
 };
 
+void all_members() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    Results r;
+    w.SetCombatTypeFromMembers(nullptr);
+    check(w.GetCombatTypeFromMembers(r) == Type::none, "no members");
+    r.attacker = &f.a.actor;
+    r.wmd = 4;
+    w.SetCombatTypeFromMembers(&r);
+    check(r.type == Type::air, "air domain takes priority over payload");
+    f.a.move.domain = 2;
+    check(w.GetCombatTypeFromMembers(r) == Type::icbm, "special type before ordinary targeting");
+    r.wmd = UINT32_MAX;
+    check(w.GetCombatTypeFromMembers(r) == Type::none, "missing defender");
+    r.district = &f.district;
+    check(w.GetCombatTypeFromMembers(r) == Type::ranged, "infer district target");
+
+    r = f.units();
+    r.type = Type(99);
+    r.interceptor.actor = &f.i.actor;
+    r.anti_air.actor = &f.aa.actor;
+    r.attacker_max = r.defender_max = r.interceptor.maximum = r.anti_air.maximum = 100;
+    std::vector<Hash> order;
+    for (auto* member : {&f.a, &f.d, &f.i, &f.aa}) {
+        member->unit.health.damage = 97;
+        member->actor.retreat_when_killed = true;
+    }
+    for (auto* hit : {&r.attack, &r.defense, &r.interceptor.hit, &r.anti_air.hit}) {
+        hit->damage_to = 12;
+        hit->final_damage_to = 109;
+    }
+    r.anti_air.hit.damage_to = 4;
+    w.find_retreat = [&](Actor& actor, bool test) {
+        check(test, "generation tests relocation");
+        order.push_back(actor.xp.state.unit.id);
+        return &actor == &f.i.actor ? PlotCoord{-9999, -9999} : from;
+    };
+    check(!w.GenerateCombatResults(r, &f.gameplay) && f.gameplay.calls == 601 &&
+          order == std::vector<Hash>{archer, warrior, 10, 11} && r.attacker_retreat && r.retreat &&
+          r.interceptor.retreat && r.anti_air.retreat && r.attack.damage_to == 2 &&
+          r.defense.damage_to == 2 && r.interceptor.hit.damage_to == 12 && r.anti_air.hit.damage_to == 2 &&
+          r.defender_damage_from == -8 && r.attacker_damage_from == 0,
+          "all four retreat checks even on failure, first valid other member receives damage credit");
+    r.attacker = nullptr;
+    r.defender = nullptr;
+    r.interceptor.hit = {{}, 6, 103};
+    r.anti_air.hit = {};
+    w.find_retreat = [&](Actor&, bool) { return from; };
+    check(!w.GenerateCombatResults(r, nullptr) && r.anti_air.damage_from == -2,
+          "credit skips two empty slots and the retreating interceptor");
+
+    r = f.units();
+    r.type = Type::none;
+    r.wmd = 1;
+    r.interceptor.actor = &f.i.actor;
+    r.anti_air.actor = &f.aa.actor;
+    r.anti_air.maximum = r.interceptor.maximum = r.attacker_max = r.defender_max = 100;
+    w.generate_icbm = [&](Results& out, Random* stream, bool execution) {
+        return &out == &r && !execution && stream == &f.gameplay;
+    };
+    check(w.GenerateCombatResults(r, &f.gameplay, false) && r.type == Type::icbm, "generator binding");
+    order.clear();
+    w.report_visibility = [&](const Results&, Id member) { order.push_back(member); };
+    w.report_combat = [&](const Results& out) {
+        check(out.individual_placement && order == std::vector<Hash>{0, 1, 2}, "visibility before report");
+        order.push_back(3);
+    };
+    w.resolve_icbm = [&](const Results&) { order.push_back(4); };
+    w.ResolveCombat(r);
+    check(order == std::vector<Hash>{0, 1, 2, 3, 4} && !f.a.move.attacks_remaining &&
+          f.stages.back() == Stage::player_signal, "common accounting after supplied resolution");
+}
+
+void district_strike() {
+    Fixture f;
+    auto& w = f.combat_world;
+    std::optional<Id> buildings[1]{100};
+    Hash keys[1]{8};
+    DistrictCombat state{200};
+    CityDefenses defenses{false, {}, 0, 3, buildings, keys, [&](Hash) { return &state; }};
+    f.city.buildings.SetBuildingLocation(0, f.grid.GetPlotIndex(from));
+    f.city.turn.combat.Restore(defenses, f.city.buildings);
+    city_range_attack::District source{{0, 8}, from, f.city, state, defenses, 2, 0, true};
+    city_range_attack::Manager strikes{f.sight, f.placement, f,
+        [&](WorkerCityID) { return &source; }, [&](auto&) -> ops::Manager& { return f.d.manager; },
+        [&](auto&) { return f.d.actor.xp; }};
+    w.strikes = &strikes;
+    f.site.owner = 0;
+    f.district.strike = &source;
+    Results r{nullptr, &f.d.actor, nullptr, to};
+    r.attacking_district = &f.district;
+    check(w.GenerateCombatResults(r, nullptr) && r.type == Type::ranged && r.defense.damage_to > 0 &&
+          r.defender_xp == 2 && !r.attacker_xp && r.attacker_max == 200 && r.outer_max == 100 &&
+          r.defender_max == 100 && f.gameplay.calls == 601, "district result through shared dispatcher");
+    Random copy = f.gameplay;
+    check(w.GenerateRangedCombatResults(&r, &copy) && copy.calls == 602 && f.gameplay.calls == 601,
+          "district roll uses the requested stream");
+    w.ResolveRangedCombat(r);
+    check(f.d.unit.health.damage == r.defense.damage_to && !state.attacks_remaining, "district resolution");
+    state.attacks_remaining = 1;
+    f.d.move.activity = fortify::sentry;
+    w.ResolveCombat(r);
+    check(!state.attacks_remaining && f.d.unit.health.damage == 2 * r.defense.damage_to &&
+          f.d.move.activity == ops::awake && f.stages.back() == Stage::game_signal &&
+          std::ranges::find(f.stages, Stage::player_signal) == f.stages.end(), "no unit attacker signal");
+}
+
+void war_targets() {
+    Fixture f;
+    auto& w = f.combat_world;
+    f.a.unit.health.major = true;
+    f.config.slots[barbarian].level = initialization::major;
+    f.target.owner = barbarian;
+    f.placement.relations.alliance_types.assign(2016, -1);
+    diplomacy::PlayerDiplomacy attacker, defender;
+    melee_operations::War war{[&](Id p, Id) { return city_range_attack::Weariness{p ? defender : attacker, 0}; }};
+    auto r = f.buildings();
+    r.district_owner = 0;
+    war.ApplyWarWeariness(r, f.placement, &f.game);
+    check(attacker.weariness[barbarian] == 32 && defender.weariness[0] == 32,
+          "ranged uses live owner and foreign rate for district");
+    r.type = Type::air;
+    r.district = nullptr;
+    war.ApplyWarWeariness(r, f.placement, &f.game);
+    check(attacker.weariness[barbarian] == 64 && defender.weariness[0] == 64, "air versus owned plot");
+    f.target.owner = -1;
+    war.ApplyWarWeariness(r, f.placement, &f.game);
+    check(attacker.weariness[barbarian] == 64, "no weariness versus unowned plot");
+    r = f.buildings();
+    r.type = Type::bombard;
+    w.war = &war;
+    w.ResolveCombat(r);
+    check(attacker.weariness[barbarian] == 96 && defender.weariness[0] == 96 &&
+          f.stages.back() == Stage::game_signal, "bombard resolution uses district diplomacy");
+}
+
 void air_orders() {
     AirFixture f;
     auto& a = f.a;
@@ -1343,6 +1496,9 @@ int main() {
         priority_start();
         priority_resolution();
         archive();
+        all_members();
+        district_strike();
+        war_targets();
         air_orders();
         air_targets();
         air_support();

@@ -54,11 +54,22 @@ diplomacy and adjacent-unit effects in `other_defense_q8`. Supply proposal
 adjustments separately as whole points. Forget the proposal before the
 single damage roll. The public average calculation skips the draw.
 
-The defender gets two experience points in the generated result if eligible.
-The live experience manager can still reject the award. A supplied retreat
-lookup distinguishes missing rows from failed and successful searches. A
-valid retreat plot caps damage at one remaining hit point. The lookup and
-any actual relocation remain external.
+The district overload first binds the source and defender, overwrites the
+target with the defender's current location and stores the requested type.
+Bit `0x80` preserves existing support members. Otherwise both support
+references clear. The district versus unit case adds no new support even
+for a supplied special generator. A missing combat type invokes inference.
+An ordinary district needs positive strength and range to infer ranged
+combat. The inference step ignores spent attacks. Supplying an explicit
+type skips inference.
+
+The [shared experience rule](ranged_operations.md) gives an eligible combat
+defender two points, independent of level or XP multiplier. The live
+experience manager can still reject the award. The city retreat lookup
+distinguishes missing rows from failed and successful searches. The
+[shared generation pass](ranged_operations.md#shared-combat-dispatch)
+checks all four members even on failed dispatch. A valid retreat plot caps
+damage at one remaining hit point. Lookup and relocation remain external.
 
 Resolution cancels automation, reports the combat, consumes a district attack,
 applies damage, then awards experience including joint war sharing. The last
@@ -74,8 +85,11 @@ diplomacy, declaration points and multiplier adjustments. Also supply the
 world era warmonger points. A district attacker always pays the foreign rate.
 The defender can receive the domestic adjustment and incurs additional
 weariness on death. Sentry wakes before statistics and the global combat
-signal. Subscribers, presentation, other combat types and full battle history
-remain outside this module.
+signal. The defender's player signal requires two units, so a district
+strike omits it. A location-only result uses the owner of the target plot.
+The ICBM generation and resolution callees use optional bindings. Generation
+fails without its binding. Reports, subscribers and battle history remain
+external. The simulator omits presentation.
 
 ## Evidence
 
@@ -84,7 +98,11 @@ The pinned Linux XP2 ELF has SHA-256
 Static sources include the named symbols and calls in that image and
 `c6-re/evidence/linux/city-strike-source.json`, `city-strike-annotations.json`
 and `citystrikecompletion-guards.json`. The two major players' weariness
-branch was traced in the ELF beyond the survivor guards. Stock constants
+branch was traced in the ELF beyond the survivor guards. The type, support
+and retreat branches were checked in the same image at `0x28cc990`,
+`0x28cd390` and `0x28cdef0`. The four member indices are in read-only data
+at `0x2f25460`. The second adjustment to damage credit follows the
+post-write read at `0x28ce1b0`. Stock constants
 come from the Linux Base gameplay global parameters.
 
 The archived case comes from `c6-re/native/linux/small_fixture_city_strike.h`

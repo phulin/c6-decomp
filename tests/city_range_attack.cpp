@@ -290,6 +290,9 @@ void damage() {
         "district damage bypasses unit civilian shortcut");
     check(m.CalculateExperienceEarned(nullptr) == 0 && m.CalculateExperienceEarned(&u) == 2,
         "district XP rule");
+    f.xp.general_q8 = 512;
+    f.xp.level = 4;
+    check(m.CalculateExperienceEarned(&u) == 2, "fixed district XP ignores level and modifier");
     f.xp.at_threshold = true;
     check(m.CalculateExperienceEarned(&u) == 0, "XP gate");
     f.xp.at_threshold = false;
@@ -325,6 +328,97 @@ void results() {
     check(u.health.delayed_death && u.health.damage == 100 && !f.xp.points &&
         f.steps == std::vector{Step::relic, Step::killed,
             Step::death_notification, Step::district_event}, "lethal resolution order");
+}
+
+void generation_controls() {
+    Fixture f;
+    auto& m = f.attacks;
+    auto& u = f.warrior;
+    Results r{&f.source, &u, center, UINT32_MAX, district_vs_unit};
+    m.SetCombatTypeFromMembers(nullptr);
+    check(m.GetCombatType(nullptr, &u) == UINT32_MAX &&
+          m.GetCombatType(&f.source, nullptr) == ranged && m.GetCombatTypeFromMembers(r) == ranged,
+          "type inference uses district alone");
+    f.state.attacks_remaining = 0;
+    m.SetCombatTypeFromMembers(&r);
+    check(r.type == ranged, "type inference does not consume or check attacks");
+    f.source.range_modifier = -2;
+    check(m.GetCombatType(&f.source, &u) == UINT32_MAX, "no positive range");
+    f.source.range_modifier = 0;
+    f.state.outer_damage = 100;
+    check(m.GetCombatTypeFromMembers(r) == UINT32_MAX, "collapsed walls cannot infer ranged");
+    f.state.outer_damage = 0;
+    f.state.attacks_remaining = 1;
+
+    r.versus = 0xc2f3d823;
+    check(!m.GenerateRangedCombatResults(&r, false), "mismatched participants");
+    m.ResolveRangedCombat(r);
+    f.unchanged();
+    r.versus = district_vs_unit;
+    r.interceptor.unit = r.anti_air.unit = &u;
+    r.interceptor.maximum = r.anti_air.maximum = 100;
+    r.ClearSupportMembers();
+    check(!r.interceptor.unit && !r.anti_air.unit && r.interceptor.maximum == 100,
+          "support clear removes references only");
+    r.interceptor.unit = r.anti_air.unit = &u;
+    check(!m.GenerateCombatResults(43, &f.source, &u, r, 0x180) && r.location == target &&
+          r.type == 43 && r.interceptor.unit == &u && r.anti_air.unit == &u,
+          "unknown type still binds participants, bit seven preserves supports");
+    f.unchanged();
+    check(!m.GenerateCombatResults(43, &f.source, &u, r, 0x100) && !r.interceptor.unit && !r.anti_air.unit,
+          "clear ordinary supports before failed generation");
+    f.unchanged();
+    r.type = UINT32_MAX;
+    check(m.GenerateCombatResults(&r, true, false) && r.type == ranged && !r.execution &&
+          r.defender.damage_to == 14 && f.gameplay.calls == 601, "average preview infers type");
+    check(m.GenerateCombatResults(UINT32_MAX, &f.source, &u, r) && r.execution &&
+          r.defender.damage_to == 11 && f.gameplay.seed == 184651763 && f.gameplay.calls == 602,
+          "inferred strike uses exactly one draw");
+
+    r.type = 43;
+    u.health.damage = 95;
+    r.defender.damage_to = 12;
+    r.defender.final_damage_to = 107;
+    m.retreat = [&](const Unit&) { return center; };
+    check(!m.GenerateCombatResults(&r, false) && r.retreat_when_killed &&
+          r.defender.damage_to == 4 && r.defender.final_damage_to == 99 &&
+          r.attacker_damage_from == -4 && f.gameplay.calls == 602,
+          "rejected result still adjusts lethal damage, twice for attribution");
+    r.wmd = 3;
+    r.type = UINT32_MAX;
+    m.generate_icbm = [&](Results& out, Random* random, bool execution) {
+        return &out == &r && out.type == 0x61c414a2 && !random && !execution;
+    };
+    check(m.GenerateCombatResults(&r, true, false), "special generator call boundary");
+}
+
+void reports() {
+    Fixture f;
+    f.game.local_observer = 0;
+    Results r{&f.source, &f.warrior, center, 43, district_vs_unit};
+    r.interceptor.unit = r.anti_air.unit = &f.warrior;
+    f.moves.activity = fortify::sentry;
+    f.attacks.ResolveCombat(r);
+    check(r.individual_placement && f.steps == std::vector{Step::defender_visibility,
+          Step::interceptor_visibility, Step::combat_report, Step::statistics, Step::combat_signal} &&
+          f.moves.activity == skip_turn::awake && f.state.attacks_remaining == 1 && f.gameplay.calls == 601,
+          "unknown type reports, wakes sentry and skips damage");
+    f.visible(false);
+    f.visibility.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.field.GetPlotIndex(center), 1);
+    r.location = target;
+    r.type = 0x61c414a2;
+    r.versus = 0xad159255;
+    r.unit = nullptr;
+    r.ClearSupportMembers();
+    f.steps.clear();
+    f.attacks.resolve_icbm = [&](const Results& out) {
+        check(out.individual_placement && f.steps == std::vector{Step::combat_report},
+              "special type includes district visibility before resolution");
+        f.log += "R";
+    };
+    f.attacks.ResolveCombat(r);
+    check(f.log.ends_with('R') && f.steps == std::vector{Step::combat_report, Step::statistics,
+          Step::combat_signal}, "location-only effects without defender wake");
 }
 
 void resolution() {
@@ -436,6 +530,18 @@ void weariness() {
     u.health.damage = 100;
     m.ApplyWarWeariness(r);
     check(a.weariness[63] == 50 && d.weariness[0] == 91, "attacker immunity and loss in foreign lands");
+    modifier = 0;
+    r.unit = nullptr;
+    r.versus = 0xad159255;
+    r.type = 0x2ca3edd1;
+    f.destination.owner = 63;
+    m.ApplyWarWeariness(r);
+    check(a.weariness[63] == 50 && d.weariness[0] == 91, "melee excludes location targets");
+    r.type = 0x61c414a2;
+    r.wmd = 7;
+    m.ApplyWarWeariness(r);
+    check(a.weariness[63] == 298 && d.weariness[0] == 122,
+          "district versus location uses plot owner and attacker-only surcharge");
 }
 
 void range_notification() {
@@ -499,6 +605,8 @@ int main() {
         admission();
         damage();
         results();
+        generation_controls();
+        reports();
         resolution();
         joint_war();
         weariness();
