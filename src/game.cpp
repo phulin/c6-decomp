@@ -208,6 +208,11 @@ std::uint32_t Game::GetCurrentTurnSegment(const Processor& processor) const {
     return processor.GetCurrentTurnSegment();
 }
 
+// Linux XP2 RVA 0x20de950
+const GameCore::Game::GlobalParameters& Game::GetParameters() {
+    return parameters;
+}
+
 Game::Game(const Game& other) {
     // Random's copy constructor clears locks. Game copies preserve the full state.
     *this = other;
@@ -305,10 +310,6 @@ GameCore::GameSummary::Instance & c6::Game::GetGameSummary() {
 // XP2 pending 0x2d7b500
 const GameCore::GameSummary::Instance & c6::Game::GetGameSummary() const {
     throw "TODO: reconstruct 0x2d7b500";
-}
-// XP2 pending 0x20de950
-const GameCore::Game::GlobalParameters & c6::Game::GetParameters() {
-    throw "TODO: reconstruct 0x20de950";
 }
 // XP2 pending 0x21043e0
 GameCore::AI::GlobalAi & c6::Game::EditGlobalAi() {

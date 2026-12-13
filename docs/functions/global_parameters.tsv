@@ -425,3 +425,4 @@ rva	implementation	test	status	limits
 0x2bf6a70	GameCore::Game::GlobalParameters::YIELD_FOOD_CITY_TERRAIN_REPLACE	tests/rules_catalog.cpp defaults	implemented	SQLite numeric conversion and pinned defaults.
 0x2b14710	GameCore::Game::GlobalParameters::YIELD_MODIFIER_PER_EARNED_GREAT_PERSON_MAXIMUM	tests/rules_catalog.cpp defaults	implemented	SQLite numeric conversion and pinned defaults.
 0x2bf6a80	GameCore::Game::GlobalParameters::YIELD_PRODUCTION_CITY_TERRAIN_REPLACE	tests/rules_catalog.cpp defaults	implemented	SQLite numeric conversion and pinned defaults.
+0x20de950	c6::Game::GetParameters	tests/game.cpp main, test_hotseat_rules	implemented	Game owns parameters. Standalone games start at XP2 defaults.

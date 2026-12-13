@@ -162,6 +162,7 @@ policies::Rules starter_policies(Id laws, Id philosophy) {
 } // namespace
 
 struct GameSession::Hotseat final : Services, orders::Effects {
+    const GameCore::Game::GlobalParameters* parameters = nullptr;
     Processor turns;
     messages::Manager messages;
     messages::Context context{messages, turns, *this};
@@ -352,7 +353,8 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
         plots[i].location = plot->location;
     }
     host.terrain.plots[center].district = &district;
-    city.buildings.entries.resize(3);
+    city.districts.Initialize(city, host.cities);
+    city.buildings.Initialize(city, 3);
     city.buildings.SetBuildingLocation(palace, center);
     city.buildings.SetEraCreatedToGameEra(palace, 0);
     growth[palace] = {.housing = 1, .entertainment = 2};
@@ -398,9 +400,9 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
 
     border.capability = true;
     border.can_annex = true;
-    border.first_cost = 10;
-    border.later_multiplier = 3;
-    border.later_exponent = 1.5f;
+    border.first_cost = h.parameters ? h.parameters->CULTURE_COST_FIRST_PLOT() : 10;
+    border.later_multiplier = h.parameters ? h.parameters->CULTURE_COST_LATER_PLOT_MULTIPLIER() : 3;
+    border.later_exponent = h.parameters ? h.parameters->CULTURE_COST_LATER_PLOT_EXPONENT() : 1.5f;
 
     auto& u = owner.upkeep;
     owner.empire.cities = {&view, 1};
@@ -457,6 +459,9 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second, const std::
         policies = starter_policies(laws, required_id(civics.definitions, "CIVIC_POLITICAL_PHILOSOPHY"));
         techs.current_era = techs.definitions[pottery].era;
         civics.current_era = civics.definitions[laws].era;
+        const rules::Catalog db(catalog);
+        source.parameters.Initialize(&db);
+        parameters = &source.GetParameters();
         civics.InitializeNewGame(source.gameplay);
         techs.InitializeNewGame(source.gameplay);
     }
@@ -471,7 +476,15 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second, const std::
     for (Hash i = 0; i < map.GetPlotCount(); ++i)
         cities.plots[i].terrain = terrain.plots[i].terrain = 1;
     cities.BindPlotYields(terrain);
-    cities.plot_influence = {3, 10, 12, 6, -3, -5, -7, -1};
+    if (parameters) {
+        cities.plot_influence = {
+            parameters->PLOT_INFLUENCE_MAX_ACQUIRE_DISTANCE(), parameters->PLOT_INFLUENCE_DISTANCE_MULTIPLIER(),
+            parameters->PLOT_INFLUENCE_RING_COST(), parameters->PLOT_INFLUENCE_WATER_COST(),
+            parameters->PLOT_INFLUENCE_IMPROVEMENT_COST(), parameters->PLOT_INFLUENCE_RESOURCE_COST(),
+            parameters->PLOT_INFLUENCE_NW_COST(), parameters->PLOT_INFLUENCE_YIELD_POINT_COST()};
+    } else {
+        cities.plot_influence = {3, 10, 12, 6, -3, -5, -7, -1};
+    }
     cities.workers = [this](found_city::Record& record) {
         return capitals.at(record.key.owner).workers();
     };

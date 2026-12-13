@@ -265,6 +265,11 @@ void test_hotseat_rules(const char* path) {
     session.game.gameplay.calls = 30;
     session.game.gameplay.seed = 899892879;
     run(session, std::string("hotseat-rules 9 6 \"") + path + "\"");
+    const auto& params = session.game.GetParameters();
+    const auto* world = session.capital(0).districts.world;
+    check(world && world->plot_influence.max_distance == params.PLOT_INFLUENCE_MAX_ACQUIRE_DISTANCE() &&
+          world->plot_influence.resource_cost == -105 && params.CULTURE_COST_LATER_PLOT_MULTIPLIER() == 6,
+          "catalog parameters feed live border expansion");
     const auto& player = session.player(0);
     check(session.game.gameplay.calls == 75 && session.game.gameplay.seed == 2369312128u,
           "both XP2 graphs consumed gameplay draws in order");
@@ -560,6 +565,9 @@ void test_one_line() {
 
 int main() {
     try {
+        c6::Game game;
+        check(&game.GetParameters() == &game.parameters && game.GetParameters().CITY_MAX_BUY_PLOT_RANGE() == 3,
+              "game owns global parameters");
         test_sync_access();
         test_phase_access();
         test_resume();
@@ -622,11 +630,6 @@ void test_0x290d950() {
 void test_0x2d7b500() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2d7b500";
-}
-// XP2 test 0x20de950
-void test_0x20de950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20de950";
 }
 // XP2 test 0x21043e0
 void test_0x21043e0() {

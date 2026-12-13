@@ -2,6 +2,7 @@
 
 #include "c6/growth.hpp"
 #include "c6/random.hpp"
+#include "c6/rules_catalog.hpp"
 
 #include <cstdint>
 #include <iosfwd>
@@ -19,6 +20,9 @@ struct SyncRandomVariable {
 };
 
 struct Game {
+    GameCore::Game::GlobalParameters parameters;
+    [[nodiscard]] const GameCore::Game::GlobalParameters& GetParameters();
+
     Random gameplay;
     Random map;
     Random policy;
@@ -67,8 +71,6 @@ public:
     const GameCore::GameSummary::Instance & GetGameSummary() const;
     // No separate body
     GameCore::Context::Instance * GetContext() const;
-    // XP2 declaration 0x20de950  stock game-access
-    const GameCore::Game::GlobalParameters & GetParameters();
     // No separate body
     const Data::VariantMap & GetKeyedParameters();
     // XP2 declaration 0x21043e0

@@ -13,7 +13,8 @@ Use `hotseat-rules 9 6 "/path/to/gameplay.sqlite"` after setup and city
 creation to load [XP2 technologies and civics](research_init.md). Both
 players share the graphs and keep separate queues. The driver initializes
 Culture and then Technologies from the current gameplay RNG. It starts in
-the Ancient era at standard speed. The map, building rows, policy prices,
+the Ancient era at standard speed. The session loads XP2 global parameters
+and uses the catalog values for culture border costs and plot influence. The map, building rows, policy prices,
 available cards and governments remain scenario inputs. Boost triggers,
 later era transitions and the full set of object unlocks are outside this driver.
 
