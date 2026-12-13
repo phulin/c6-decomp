@@ -156,9 +156,15 @@ void TestProposalOwnership() {
           !source.FindAssociatedItems(*source.items.front(), linked) && linked.empty(),
           "equivalent term replaces old family");
     source.enacted = true;
-    bool rejected = false;
-    try { copied.Assign(source); } catch (const std::invalid_argument&) { rejected = true; }
-    Check(rejected && copied.items.size() == 3 && !copied.enacted, "reject active source before mutation");
+    source.items.front()->enacted_turn = 4;
+    Instance active{c};
+    active.Append<Gold>(1, 0, 2, 6);
+    Check(&active.Assign(source) == &active && active.enacted && active.items.size() == 1 &&
+          active.items.front()->enacted_turn == 4 && active.items.front()->deal == &active &&
+          active.items.front().get() != source.items.front().get() && active.IsEquivalent(source),
+          "active copy preserves stamps and rebinds the item without enacting");
+    active.Enact();
+    Check(active.items.front()->enacted_turn == 4, "active copy skips repeated enactment");
 
     auto& m = g.manager;
     m.CopyIncomingToOutgoingWorkingDeal(-1, 0);
@@ -523,6 +529,23 @@ void TestRegistry() {
     Check(m.GetPlayerDeals(2).empty() && !m.GetDealByID(0), "adjacent expirations");
 }
 
+void TestCancellation() {
+    Game g;
+    g.stock0.ChangeResourceAmount(0, Kind::Owned, 4);
+    auto& manager = g.manager;
+    auto* deal = manager.GetWorkingDeal(outgoing, 0, 1);
+    deal->Append<Resources>(0, 1, 4, 2, 0);
+    Check(manager.EnactWorkingDeal(0, 1) == 1 && g.stock1.GetAvailableResourceAmount(0) == 2,
+          "active resource contract");
+    bool expired = false;
+    g.context.report_expired = [&](Int, Int, Id) { expired = true; };
+    manager.RemoveDealFromPlayers(deal);
+    manager.RemoveDealByPointer(deal);
+    Check(!expired && !manager.PlayersHaveDeal(0, 1) && !manager.GetDealByID(1000) &&
+          g.stock0.GetAvailableResourceAmount(0) == 4 && !g.stock1.GetAvailableResourceAmount(0),
+          "early cancellation revokes exports without expiration report");
+}
+
 void TestWorking() {
     std::vector<Int> events;
     Game g;
@@ -653,6 +676,7 @@ int main() {
         TestInstance();
         TestWar();
         TestRegistry();
+        TestCancellation();
         TestWorking();
         TestModifiers();
         TestUpkeep();

@@ -62,8 +62,8 @@ rva	implementation	test	status	limits
 0x2aaeab0	c6::diplomacy::PlayerDiplomacy::HasFavorFor	tests/diplomacy.cpp TestMessages	implemented	Caller supplies XP2 costs and Congress favor
 0x2b31580	c6::diplomacy::Participant::GetControlType	tests/diplomacy.cpp TestQueries	implemented	Resolved human or AI configuration
 0x2b52900	c6::diplomacy::Manager::IsAI	tests/diplomacy.cpp TestQueries	implemented	Valid player map and configuration
-0x2c74700	c6::diplomacy::SetWorkingDeal	tests/diplomacy.cpp TestDeals	implemented	Uses existing working slots and partial proposal copy
-0x2c74fb0	c6::diplomacy::Manager::ProcessDeal	tests/diplomacy.cpp TestDeals	implemented	Uses partial proposal copy, external AI disposition
+0x2c74700	c6::diplomacy::SetWorkingDeal	tests/diplomacy.cpp TestDeals	implemented	Uses existing working slots and registered term assignment
+0x2c74fb0	c6::diplomacy::Manager::ProcessDeal	tests/diplomacy.cpp TestDeals	implemented	Uses registered term assignment, external AI disposition
 0x2c750a0	c6::diplomacy::Manager::RemoveNotifications	tests/diplomacy.cpp TestNotices	implemented	Recipient first if alive, two action hashes
 0x2c75160	c6::diplomacy::Manager::RemovePendingDeal	tests/diplomacy.cpp TestDeals	implemented	Remove first directed pair
 0x2c757c0	c6::diplomacy::Manager::HasPendingDealBetween	tests/diplomacy.cpp TestNotices, TestDeals	implemented	Pending pairs followed by live players' notifications

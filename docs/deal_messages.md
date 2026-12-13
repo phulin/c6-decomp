@@ -96,12 +96,31 @@ writer substitutes its definition hash in a temporary map. The reader
 resolves the hash and translates the result again through the existing
 resource index lookup. Version 1 resource tails carry an extra hash.
 
-This path handles trusted unenacted gold, resource and [agreement](treaty_terms.md)
-proposals. The queued open borders test checks one-way access after
-acceptance and revocation during recipient upkeep three turns later. Unknown
-classes, unsupported parameter representations and active terms raise
-exceptions. The active term check keeps a temporary resource destructor
-from revoking live stock. The native default constructor leaves the message
+The trusted stream supports all [seven registered classes](deals.md).
+Favor uses a version 1 tail followed by the amount. Cities and Great Works
+use version 1 with no extra fields. Captives use version 2. Reading a
+version 1 captive resolves its old list position to a veteran name through
+the captor's roster. City IDs use unsigned parameters. Work and spy indices
+are signed. The reader skips unregistered class hashes without consuming a
+payload. Unsupported parameter representations raise exceptions.
+
+## Active deals
+
+`Manager::Write` at `0x2c75720` stores version 2, the next active ID, the
+deal count and active deals in insertion order. `Manager::Read` at
+`0x2c755b0` clears owned deals first, rejects versions above 2 and keeps
+the previous next ID for versions 0 and 1. Each decoded deal is added to
+both player lists. Local adapters discard stale borrowed views and restore
+timed gold lookup records. The caller must load the matching player state
+including treasury keys, resource reservations and treaty effects.
+Loading does not replay enactment. Working offers are separate.
+
+Enactment stamps survive both base and whole-deal reads. Use trusted
+inputs with live bindings, since destroying an active item can revoke a
+treaty or export. The reader installs the stamp after the base payload
+succeeds, to avoid revocation on a truncated base item. The queued open
+borders test checks one-way access and revocation after three turns.
+The native default constructor leaves the message
 scalars unset. Local defaults are action zero and players −1. Debug output,
 allocator bookkeeping and localized reason maps are omitted.
 

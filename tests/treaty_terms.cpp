@@ -1,6 +1,7 @@
 #include "c6/treaty_terms.hpp"
 
 #include "c6/city_transfer.hpp"
+#include "c6/deal_terms.hpp"
 #include "c6/deal_messages.hpp"
 #include "construction_fixture.hpp"
 #include "c6/message_stream.hpp"
@@ -355,6 +356,24 @@ void Occupation() {
     auto& free = add(0, 17, 1, false);
     auto& second = add(0, 5, 1, true);
     auto& reverse = add(1, 8, 0, true);
+    CityTrade trade{transfers};
+    g.context.city_trade = &trade;
+    A peace{g.context, 0, 1, 10, A::peace};
+    std::vector<std::unique_ptr<Item>> linked;
+    peace.MakeAssociated(linked);
+    Check(linked.size() == 4 && linked.front()->GetType() == A::type &&
+          linked[1]->GetValueType().bits == 42 && linked[2]->GetValueType().bits == 5 &&
+          linked[3]->GetValueType().bits == 8, "reverse first, then each occupied roster");
+    Check(linked[1]->from == 1 && linked[1]->to == 0 && linked[1]->subtype == Cities::cede &&
+          linked[3]->from == 0 && linked[3]->to == 1 && peace.IsAssociatedWith(*linked[1]) &&
+          peace.ValidateAssociated(*linked[3]), "raw occupation and direction");
+    Cities other{g.context};
+    other.from = 0;
+    other.SetCityID(11);
+    Check(peace.IsAssociatedWith(other) && peace.ValidateAssociated(other),
+          "association itself accepts third-party occupation");
+    other.SetCityID(17);
+    Check(!peace.IsAssociatedWith(other) && !peace.ValidateAssociated(other), "unoccupied city");
     std::vector<Id> events;
     transfers.effects.report = [&](Id event, const auto& city, Int) {
         Check(event == 0xde2d2813 && !city.identity.occupied, "occupation reporting observes cleared state");
@@ -372,7 +391,6 @@ void Occupation() {
         Check(type == RelationSignal::peace && events == std::vector<Id>{42, 5, 8},
               "both occupation passes precede peace signal");
     };
-    A peace{g.context, 0, 1, 10, A::peace};
     peace.Enact(1);
     Check(!first.identity.occupied && !second.identity.occupied && !reverse.identity.occupied &&
           third_party.identity.occupied && first.identity.owner_before_occupation == 1,

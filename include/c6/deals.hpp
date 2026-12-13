@@ -14,6 +14,10 @@
 #include <utility>
 #include <vector>
 
+namespace c6 { struct PlayerEspionage; }
+namespace c6::congress { struct Player; }
+namespace c6::elimination { struct Captivity; }
+namespace c6::relics { struct Player; }
 namespace c6::plot_yield { struct Definitions; }
 
 namespace c6::deals {
@@ -32,6 +36,12 @@ struct Player {
     bool major = true;
     Int team = -1, suzerain = -1;
 
+    congress::Player* congress = nullptr;
+    Int traded_favor = 0;
+    elimination::Captivity* captivity = nullptr;
+    PlayerEspionage* espionage = nullptr;
+    relics::Player* culture = nullptr;
+
     void BeginExportResource(Int resource, Int amount);
     void EndExportResource(Int resource, Int amount);
     void BeginImportResource(Int resource, Int amount);
@@ -39,9 +49,12 @@ struct Player {
 };
 
 struct Treaties;
+struct CityTrade;
 struct Item;
 struct Instance;
-enum class Reason { players, gold, gold_per_turn, resources };
+enum class Reason {
+    players, gold, gold_per_turn, resources, favor, captive, city, duplicate_city, great_work, slots
+};
 
 // Keep the context, players and all borrowed inputs live through item destruction.
 // Callbacks are synchronous and must preserve the containers being visited.
@@ -67,6 +80,7 @@ struct Context {
 
     // Borrow the game-level treaty bindings through destruction of all deals.
     Treaties* treaties = nullptr;
+    CityTrade* city_trade = nullptr;
     [[nodiscard]] bool AtWar(Int first, Int second) const;
 
     // Supply loaded resource rows for the proposal stream.
@@ -111,6 +125,9 @@ struct Item {
     virtual void Write(std::ostream&) const;
     virtual void ReadParameters(std::istream&);
     virtual void WriteParameters(std::ostream&) const;
+    [[nodiscard]] Parameter GetValueType() const;
+    [[nodiscard]] const Item* GetParent() const;
+    [[nodiscard]] Id GetParentType() const;
     [[nodiscard]] Int GetEndTurn() const;
     [[nodiscard]] bool IsEnacted() const;
     [[nodiscard]] virtual bool IsExpired() const;
@@ -125,6 +142,7 @@ struct Gold final : Item {
     using Item::Item;
     static constexpr Id type = 0x05eb0df7;
     explicit Gold(Context&);
+    static std::unique_ptr<Gold> Create(Context&);
     ~Gold() override;
     [[nodiscard]] Id GetType() const override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
@@ -138,6 +156,8 @@ struct Gold final : Item {
     void DoTurn(Id deal_id) override;
 
 private:
+    friend class Manager;
+    void BindLookup(Id deal_id);
     // Mirrors the manager lookup in each participant's TreasuryInputs.
     std::optional<GoldDealKey> lookup_;
 };
@@ -146,6 +166,8 @@ struct Resources final : Item {
     static constexpr Id type = 0xc03f9783;
     Int resource; // Live index, the value_key parameter of a resource item.
     explicit Resources(Context&);
+    static std::unique_ptr<Resources> Create(Context&);
+    static bool CanTrade(const plot_yield::Definitions&, Id resource);
     [[nodiscard]] Id GetType() const override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
     Resources& Assign(const Item&) override;
@@ -183,6 +205,7 @@ struct Instance {
     static constexpr Id any_type = 0xc4facbf2;
     [[nodiscard]] Int GetItemCount(Int from, Int to, Id type, Id value) const;
     [[nodiscard]] const Item* FindItemByType(Int from, Int to, Id type, Id subtype = 0) const;
+    [[nodiscard]] const Item* FindEnactedItemByType(Int from, Int to, Id type, Id subtype = 0) const;
     [[nodiscard]] const Item* FindEquivalent(const Item&, std::span<const Item* const> exclude = {}) const;
     bool FindAssociatedItems(const Item&, std::vector<Item*>&) const;
     bool RemoveItemByID(Id);
@@ -239,6 +262,7 @@ public:
     Int EnactWorkingDeal(Int first, Int second);
     void UpdateDiploModifiers(const Instance& deal, Int first, Int second);
 
+    [[nodiscard]] const Item* FindDealItemByType(Int from, Int to, Id type, Id subtype = 0) const;
     [[nodiscard]] Instance* GetDealByID(Id deal_id) const;
     [[nodiscard]] const Item* GetDealItemByID(Id deal_id, Id item_id) const;
     [[nodiscard]] const std::vector<Instance*>& GetPlayerDeals(Int player) const;
@@ -247,7 +271,12 @@ public:
     void AddDeal(std::unique_ptr<Instance> deal);
     void RemoveDealFromPlayers(const Instance* deal);
     std::size_t RemoveDeal(std::size_t index);
+    // The native pointer overload erases ownership only. Unlink the player views first.
+    std::size_t EraseOwnedDeal(const Instance*);
+    void RemoveDealByPointer(const Instance*);
     void RemoveExpiredDeals();
+    bool Read(std::istream&);
+    bool Write(std::ostream&) const;
     void DoTurn(Int player);
 
 private:

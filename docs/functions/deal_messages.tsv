@@ -4,27 +4,27 @@ rva	implementation	test	status	limits
 0x2722940	c6::deal_messages::Cache::SendWorkingDeal	tests/deal_messages.cpp TestDispatch	implemented	Live request path
 0x2722980	c6::deal_messages::Cache::ClearWorkingDeal	tests/deal_messages.cpp TestDispatch	implemented	Live manager
 0x2954890	c6::deal_messages::GetResourceTypeHash	tests/deal_messages.cpp TestTermStream	implemented	Dense supplied resource definitions in collection order
-0x2c67c20	c6::deal_messages::WriteDeal	tests/deal_messages.cpp TestMessageStream	implemented	Implemented item classes only
-0x2c67d00	c6::deal_messages::ReadDeal	tests/deal_messages.cpp TestMessageStream	partial	Reject active deals and unsupported item classes
-0x2c70900	c6::deals::Gold::Read	tests/deal_messages.cpp TestTermStream	implemented	Uses partial base reader
+0x2c67c20	c6::deal_messages::WriteDeal	tests/deal_messages.cpp TestMessageStream	implemented	Seven registered item classes
+0x2c67d00	c6::deal_messages::ReadDeal	tests/deal_messages.cpp TestMessageStream	implemented	Trusted deals including active terms. Unknown class skips its hash only
+0x2c70900	c6::deals::Gold::Read	tests/deal_messages.cpp TestTermStream	implemented	Uses base reader
 0x2c70940	c6::deals::Gold::Write	tests/deal_messages.cpp TestTermStream	implemented	Uses base writer and version one tail
-0x2c72030	c6::deals::Item::Read	tests/deal_messages.cpp TestTermStream	partial	Active terms rejected before installing enactment stamp
+0x2c72030	c6::deals::Item::Read	tests/deal_messages.cpp TestTermStream	implemented	Trusted payload, scalar parameters. Stamp installed after complete base payload
 0x2c72150	c6::deals::Item::Write	tests/deal_messages.cpp TestTermStream	implemented	Includes independent stored type and renewal flags
 0x2c72220	c6::deals::Item::ReadParameters	tests/deal_messages.cpp TestTermStream	implemented	Host typed map adapter for signed and unsigned 32-bit scalars
 0x2c72250	c6::deals::Item::WriteParameters	tests/deal_messages.cpp TestTermStream	implemented	Host typed map adapter for signed and unsigned 32-bit scalars
 0x2c729a0	c6::deal_messages::ReadItemType	tests/deal_messages.cpp TestTermStream	implemented	Preserves all bits
 0x2c729c0	c6::deal_messages::WriteItemType	tests/deal_messages.cpp TestTermStream	implemented	Stored type, separate from class hash
-0x2c73270	c6::deals::Resources::Read	tests/deal_messages.cpp TestTermStream	implemented	Uses partial base reader, version one extra hash
+0x2c73270	c6::deals::Resources::Read	tests/deal_messages.cpp TestTermStream	implemented	Uses base reader, version one extra hash
 0x2c732c0	c6::deals::Resources::Write	tests/deal_messages.cpp TestTermStream	implemented	Uses base writer and version two tail
 0x2c73300	c6::deals::Resources::ReadParameters	tests/deal_messages.cpp TestTermStream	implemented	Uses trade_operations resource index lookup
 0x2c73390	c6::deals::Resources::WriteParameters	tests/deal_messages.cpp TestTermStream	implemented	Replaces resource value with hash in a copy
 0x2c74aa0	c6::deal_messages::Requests::SendWorkingDeal	tests/deal_messages.cpp TestRequests	implemented	Default deal and demand statements with optional factory overrides. Validation reasons via Context.
 0x2d22560	c6::deal_messages::DiplomacyDeal::DiplomacyDeal(Context&)	tests/deal_messages.cpp TestMessageStream	implemented	Local defaults for unset scalar fields
 0x2d225b0	c6::deal_messages::DiplomacyDeal::DiplomacyDeal(Action,Int,Int,const Instance&)	tests/deal_messages.cpp TestMessageStream	implemented	Deep copy via Init
-0x2d22640	c6::deal_messages::DiplomacyDeal::Init	tests/deal_messages.cpp TestMessageStream	implemented	Uses partial proposal assignment
+0x2d22640	c6::deal_messages::DiplomacyDeal::Init	tests/deal_messages.cpp TestMessageStream	implemented	Uses Instance::Assign
 0x2d22660	c6::deal_messages::DiplomacyDeal::Execute	tests/deal_messages.cpp TestDispatch	implemented	Live ProcessDeal then GameUpdate, external decisions
 0x2d22690	c6::deal_messages::DiplomacyDeal::PutInBufferBody	tests/deal_messages.cpp TestMessageStream	implemented	Proposal stream uses supported classes
-0x2d226e0	c6::deal_messages::DiplomacyDeal::SetFromBufferBody	tests/deal_messages.cpp TestMessageStream	implemented	Uses partial deal reader
+0x2d226e0	c6::deal_messages::DiplomacyDeal::SetFromBufferBody	tests/deal_messages.cpp TestMessageStream	implemented	Uses ReadDeal
 0x2d22760	c6::deal_messages::DiplomacyDeal::GetInstanceName	tests/deal_messages.cpp TestMessageStream	implemented	Pinned name
 0x2d22770	c6::deal_messages::WriteAction	tests/deal_messages.cpp TestTermStream	implemented	Signed 32-bit enum
 0x2d22790	c6::deal_messages::ReadAction	tests/deal_messages.cpp TestTermStream	implemented	Preserves raw values
@@ -42,3 +42,5 @@ rva	implementation	test	status	limits
 0x291ade0	c6::deal_messages::SetResponse	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
 0x291ada0	c6::deal_messages::MakeResponse	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
 0x291a980	c6::deal_messages::Process	tests/deal_messages.cpp TestOfferDelivery	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2c755b0	c6::deals::Manager::Read	tests/deal_messages.cpp TestActiveStream	implemented	Caller restores player state independently. Reload also clears stale borrowed views
+0x2c75720	c6::deals::Manager::Write	tests/deal_messages.cpp TestActiveStream	implemented	Version two active deal list only

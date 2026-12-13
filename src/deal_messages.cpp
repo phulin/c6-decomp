@@ -146,7 +146,6 @@ void Item::Write(std::ostream& out) const {
     WriteParameters(out);
 }
 
-// Partial. This reader is for proposals, never an active deal save.
 // Linux XP2 RVA 0x2c72030
 void Item::Read(std::istream& in) {
     Int version, stamp;
@@ -157,9 +156,6 @@ void Item::Read(std::istream& in) {
     stored_type = deal_messages::ReadItemType(in);
     if (version >= 2) wire::Read(in, subtype);
     wire::Read(in, stamp);
-    // Never let a temporary resource item revoke a live export on destruction.
-    if (stamp >= 0) throw std::invalid_argument("active deal term in proposal");
-    enacted_turn = stamp;
     wire::Read(in, duration);
     wire::Read(in, from);
     wire::Read(in, to);
@@ -169,6 +165,7 @@ void Item::Read(std::istream& in) {
     if (version >= 4) wire::Read(in, unacceptable);
     else unacceptable = false;
     if (version >= 2) ReadParameters(in);
+    enacted_turn = stamp;
 }
 
 // Linux XP2 RVA 0x2c70940
@@ -207,6 +204,37 @@ void Resources::Read(std::istream& in) {
     }
 }
 
+// Linux XP2 RVA 0x2c755b0
+bool Manager::Read(std::istream& in) {
+    deals_.clear();
+    players_.clear(); // Drop borrowed views if a manager is reused.
+    Id version, count;
+    wire::Read(in, version);
+    if (version > 2) return false;
+    if (version == 2) wire::Read(in, next_id);
+    wire::Read(in, count);
+    deals_.reserve(count);
+    for (; count; --count) {
+        auto deal = std::make_unique<Instance>(context_);
+        deal_messages::ReadDeal(in, *deal);
+        for (const auto& item : deal->items) {
+            auto* gold = dynamic_cast<Gold*>(item.get());
+            if (gold && gold->IsEnacted() && gold->duration != 0) gold->BindLookup(deal->id);
+        }
+        AddDeal(std::move(deal));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c75720
+bool Manager::Write(std::ostream& out) const {
+    wire::Write(out, 2);
+    wire::Write(out, next_id);
+    wire::Write(out, Id(deals_.size()));
+    for (const auto& deal : deals_) deal_messages::WriteDeal(out, *deal);
+    return true;
+}
+
 } // namespace c6::deals
 
 namespace c6::deal_messages {
@@ -228,7 +256,6 @@ std::ostream& WriteDeal(std::ostream& out, const deals::Instance& deal) {
     return out;
 }
 
-// Partial. Reject unsupported classes and active deal saves on this order stream.
 // Linux XP2 RVA 0x2c67d00
 std::istream& ReadDeal(std::istream& in, deals::Instance& deal) {
     Int version;
@@ -242,7 +269,6 @@ std::istream& ReadDeal(std::istream& in, deals::Instance& deal) {
     wire::Read(in, deal.first);
     wire::Read(in, deal.second);
     wire::Read(in, deal.enacted);
-    if (deal.enacted) throw std::invalid_argument("expected an unenacted proposal");
     if (version >= 3) wire::Read(in, deal.demand);
     if (version >= 5) wire::Read(in, deal.gift);
     Id count;
@@ -251,7 +277,7 @@ std::istream& ReadDeal(std::istream& in, deals::Instance& deal) {
         Id type;
         wire::Read(in, type);
         auto item = deals::Manager::CreateDealItem(deal.context, type);
-        if (!item) throw std::invalid_argument("unsupported deal term");
+        if (!item) continue;
         item->Read(in);
         deal.AddItem(item);
     }

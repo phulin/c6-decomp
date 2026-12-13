@@ -1,4 +1,5 @@
 #include "c6/deals.hpp"
+#include "c6/deal_terms.hpp"
 #include "c6/treaty_terms.hpp"
 
 #include <algorithm>
@@ -61,6 +62,24 @@ void Player::BeginImportResource(Int resource, Int amount) {
 // Linux XP2 RVA 0x2b6da30
 void Player::EndImportResource(Int resource, Int amount) {
     resources.ChangeResourceAmount(resource, ResourceOwnership::Imported, Negate(amount), effects);
+}
+
+// Linux XP2 RVA 0x2c72460
+Parameter Item::GetValueType() const {
+    if (const auto* resource = dynamic_cast<const Resources*>(this)) return {Id(resource->resource)};
+    const auto it = parameters.find(value_key);
+    return it == parameters.end() ? Parameter{UINT32_MAX} : it->second;
+}
+
+// Linux XP2 RVA 0x2c71ee0
+const Item* Item::GetParent() const {
+    return deal && parent_id ? deal->GetItemByID(parent_id) : nullptr;
+}
+
+// Linux XP2 RVA 0x2c71f20
+Id Item::GetParentType() const {
+    const auto* parent = GetParent();
+    return parent ? parent->GetType() : 0;
 }
 
 // Linux XP2 RVA 0x2c72990
@@ -134,6 +153,15 @@ void Gold::DoTransfer() {
     receiver.ChangeGoldBalance(q8);
 }
 
+// Local lookup mirror. Loading saves must not replay treasury mutations.
+void Gold::BindLookup(Id deal_id) {
+    auto& sender = context.players.at(from);
+    auto& receiver = context.players.at(to);
+    lookup_ = GoldDealKey{deal_id, id};
+    sender.gold.deal_items[*lookup_] = receiver.gold.deal_items[*lookup_] =
+        {from, to, amount, duration, enacted_turn};
+}
+
 // Linux XP2 RVA 0x2c705c0
 void Gold::Enact(Id deal_id) {
     Item::Enact(deal_id);
@@ -144,9 +172,7 @@ void Gold::Enact(Id deal_id) {
     auto& sender = context.players.at(from);
     auto& receiver = context.players.at(to);
     // The native balance comparison discards its result on the timed path.
-    lookup_ = GoldDealKey{deal_id, id};
-    sender.gold.deal_items[*lookup_] = receiver.gold.deal_items[*lookup_] =
-        {from, to, amount, duration, enacted_turn};
+    BindLookup(deal_id);
     sender.treasury.ChangeGoldDiplomaticDeal(*lookup_, true, sender.gold);
     receiver.treasury.ChangeGoldDiplomaticDeal(*lookup_, true, receiver.gold);
 }
@@ -329,24 +355,19 @@ Instance::Instance(Context& context) : Instance(context, -1, -1) {}
 // Linux XP2 RVA 0x2c67f10
 Instance::Instance(const Instance& source) : Instance(source.context) { Assign(source); }
 
-// Partial. Proposal copies exclude active deals and unsupported item classes.
 // Linux XP2 RVA 0x2c67f50
 Instance& Instance::Assign(const Instance& source) {
     if (&source == this) return *this;
-    if (source.enacted) throw std::invalid_argument("expected an unenacted proposal");
-    for (const auto& item : source.items) {
-        if (item->IsEnacted() || (item->GetType() != Gold::type &&
-            item->GetType() != Resources::type && item->GetType() != Agreements::type))
-            throw std::invalid_argument("unsupported proposal term");
-    }
     ClearItems();
     id = source.id;
     first = source.first;
     second = source.second;
     demand = source.demand;
     gift = source.gift;
+    enacted = source.enacted;
     for (const auto& item : source.items) {
         auto copy = Manager::CreateDealItem(context, item->GetType());
+        if (!copy) throw std::invalid_argument("unregistered deal item");
         copy->Assign(*item);
         AddItem(copy);
     }
@@ -442,25 +463,33 @@ Int Instance::GetItemCount(Int from, Int to, Id type, Id value) const {
         if (type != any_type && item->GetType() != type) continue;
         if ((item->from != from || item->to != to) &&
             (!item->IsBidirectional() || item->GetOtherPlayer(from) != to)) continue;
-        if (value != UINT32_MAX) {
-            const auto* resource = dynamic_cast<const Resources*>(item.get());
-            const auto param = item->parameters.find(Item::value_key);
-            Id bits = resource ? Id(resource->resource) :
-                param != item->parameters.end() ? param->second.bits : UINT32_MAX;
-            if (bits != value) continue;
-        }
+        if (value != UINT32_MAX && item->GetValueType().bits != value) continue;
         count = Add(count, 1);
     }
     return count;
 }
 
-// Partial. Only the implemented registrations are available.
+// Linux XP2 RVA 0x2c70980
+std::unique_ptr<Gold> Gold::Create(Context& context) {
+    return std::make_unique<Gold>(context);
+}
+
+// Linux XP2 RVA 0x2c73410
+std::unique_ptr<Resources> Resources::Create(Context& context) {
+    return std::make_unique<Resources>(context);
+}
+
+// Initialized item registrations from Manager::Initialize at 0x2c73b80.
 // Linux XP2 RVA 0x2c745c0
 std::unique_ptr<Item> Manager::CreateDealItem(Context& context, Id type) {
     switch (type) {
+    case Favor::type: return Favor::Create(context);
+    case Gold::type: return Gold::Create(context);
+    case Resources::type: return Resources::Create(context);
+    case Cities::type: return Cities::Create(context);
     case Agreements::type: return Agreements::Create(context);
-    case Gold::type: return std::make_unique<Gold>(context);
-    case Resources::type: return std::make_unique<Resources>(context);
+    case Captive::type: return Captive::Create(context);
+    case GreatWork::type: return GreatWork::Create(context);
     default: return {};
     }
 }
@@ -655,6 +684,24 @@ void Manager::UpdateDiploModifiers(const Instance& deal, Int first, Int second) 
         context_.change_one_sided_value(first, second, b);
 }
 
+// Linux XP2 RVA 0x2c68c40
+const Item* Instance::FindEnactedItemByType(Int from, Int to, Id type, Id subtype) const {
+    for (const auto& item : items) {
+        if (item->GetType() != type || !item->IsEnacted() || item->IsExpired()) continue;
+        if ((item->from != from || item->to != to) &&
+            (!item->IsBidirectional() || item->GetOtherPlayer(from) != to)) continue;
+        if (!subtype || item->subtype == subtype) return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c754d0
+const Item* Manager::FindDealItemByType(Int from, Int to, Id type, Id subtype) const {
+    for (const auto* deal : GetPlayerDeals(from))
+        if (const auto* item = deal->FindEnactedItemByType(from, to, type, subtype)) return item;
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2c73f70
 Instance* Manager::GetDealByID(Id deal_id) const {
     for (const auto& deal : deals_)
@@ -717,6 +764,19 @@ std::size_t Manager::RemoveDeal(std::size_t index) {
     RemoveDealFromPlayers(deals_.at(index).get());
     deals_.erase(deals_.begin() + index);
     return index;
+}
+
+// Linux XP2 RVA 0x2c73b10
+std::size_t Manager::EraseOwnedDeal(const Instance* deal) {
+    const auto it = std::ranges::find(deals_, deal, &std::unique_ptr<Instance>::get);
+    const auto index = std::size_t(it - deals_.begin());
+    if (it != deals_.end()) deals_.erase(it);
+    return index;
+}
+
+// Linux XP2 RVA 0x2c745b0
+void Manager::RemoveDealByPointer(const Instance* deal) {
+    EraseOwnedDeal(deal);
 }
 
 // Linux XP2 RVA 0x2c749e0

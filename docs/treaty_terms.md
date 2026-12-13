@@ -35,9 +35,15 @@ Refresh any copied movement views after relation changes.
 * The class hash is `0x8bbf84cc`. The action occupies the base subtype.
   Only open borders and third-party war are one-way. Other agreements
   can match by class and subtype alone, even across different durations,
-  parties or values. Association requires opposite parties. Peace permits
-  equivalent bilateral terms. The three association methods omit occupied
-  city terms in peace deals.
+  parties or values. A matching agreement counterpart needs reversed
+  parties. Peace permits equivalent bilateral terms.
+* Bind `Context::city_trade` to the same world as `Treaties::transfers`.
+  Peace adds the reverse agreement, then cessions for the sender's occupied
+  cities formerly owned by the recipient, then the recipient's occupied
+  cities formerly owned by the sender. Each pass follows city roster order.
+  Without the binding the two rosters are treated as empty. Association
+  and validation of an existing city term check raw occupation alone,
+  even for a third-party previous owner.
 * The agreement tail is version 2, with no extra fields. A version 1 tail
   contains the action after the base payload. Supply collection hashes in
   `Treaties::technologies` and `alliances`. The parameter map supports signed

@@ -139,6 +139,7 @@ cpp_checks!(treasury);
 cpp_checks!(city_turn);
 cpp_checks!(treaty_terms);
 cpp_checks!(deals);
+cpp_checks!(deal_terms);
 cpp_checks!(deal_messages);
 cpp_checks!(diplomacy);
 cpp_checks!(diplomacy_messages);

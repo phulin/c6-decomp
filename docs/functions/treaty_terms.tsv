@@ -38,8 +38,8 @@ rva	implementation	test	status	limits
 0x2c6bf20	c6::deals::Agreements::Assign	tests/treaty_terms.cpp Proposal	implemented	Same-class base assignment
 0x2c6bf60	c6::deals::Agreements::Create	tests/treaty_terms.cpp Proposal	implemented	Allocator tracking omitted
 0x2c6bfd0	c6::deals::Agreements::Find	tests/treaty_terms.cpp Borders	implemented	Active agreement lookup in player deal order
-0x2c6d460	c6::deals::Agreements::MakeAssociated	tests/treaty_terms.cpp Proposal	partial	Bilateral counterpart only, no occupied cities
-0x2c6d840	c6::deals::Agreements::IsAssociatedWith	tests/treaty_terms.cpp Proposal	partial	Reverse agreements only, no occupied cities
-0x2c6d900	c6::deals::Agreements::ValidateAssociated	tests/treaty_terms.cpp Proposal	partial	Agreement counterpart, integer parameters, no occupied cities
+0x2c6d460	c6::deals::Agreements::MakeAssociated	tests/treaty_terms.cpp Occupation	implemented	CityTrade supplies occupied city rosters for peace
+0x2c6d840	c6::deals::Agreements::IsAssociatedWith	tests/treaty_terms.cpp Occupation	implemented	Reverse agreement or raw occupation for peace
+0x2c6d900	c6::deals::Agreements::ValidateAssociated	tests/treaty_terms.cpp Occupation	implemented	Scalar parameters for agreements and raw occupation for peace
 0x2c6da40	c6::deals::IsActionTypeAlliance	tests/treaty_terms.cpp Alliances	implemented	Six action hashes
 0x2c6db20	c6::deals::Agreements::GetType	tests/treaty_terms.cpp Proposal	implemented	Class hash distinct from stored type

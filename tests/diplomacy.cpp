@@ -375,14 +375,12 @@ void TestDeals() {
           copied.items.back()->parent_id == gold.id &&
           dynamic_cast<Resources&>(*copied.items.back()).resource == 2, "owned proposal copy");
     proposal.enacted = true;
-    bool rejected = false;
-    try {
-        AssignDeal(copied, proposal);
-    } catch (const std::invalid_argument&) {
-        rejected = true;
-    }
-    Check(rejected && copied.gift && copied.items.size() == 2 && !copied.enacted,
-          "unsupported enacted source rejected before clearing destination");
+    gold.enacted_turn = 4;
+    AssignDeal(copied, proposal);
+    Check(copied.gift && copied.items.size() == 2 && copied.enacted &&
+          copied.items.front()->enacted_turn == 4 && copied.items.front()->deal == &copied,
+          "assignment preserves the active deal and term stamp");
+    gold.enacted_turn = -1;
     proposal.enacted = false;
     Check(!SetWorkingDeal(deals, Direction::outgoing, 0, 2, proposal), "unknown player");
     auto* outgoing_deal = SetWorkingDeal(deals, Direction::outgoing, 0, 1, proposal);

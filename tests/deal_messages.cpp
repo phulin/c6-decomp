@@ -100,7 +100,7 @@ void TestTermStream() {
     std::istringstream malformed(Words({1,1,7,2,0x21000001,4,0}));
     Reject([&] { loaded.ReadParameters(malformed); }, "array parameter rejected");
     std::istringstream active(Words({5,0,0,0,0,1}));
-    Reject([&] { decoded.Read(active); }, "resource proposal cannot carry enacted stamp");
+    Reject([&] { decoded.Read(active); }, "truncated item after enactment stamp");
     Check(!decoded.IsEnacted(), "failed decode cannot revoke stock");
 }
 
@@ -149,7 +149,8 @@ void TestMessageStream() {
               "old versions consume obsolete word, clear prior terms and flags");
     }
     std::istringstream bad(body.substr(0,23) + Words({0xbad}));
-    Reject([&] { ReadDeal(bad, loaded); }, "unsupported item class");
+    ReadDeal(bad, loaded);
+    Check(loaded.items.empty(), "unregistered hash consumes only the type word");
     std::istringstream short_body(packet.substr(4, packet.size() - 5));
     Reject([&] { blank.SetFromBufferBody(short_body); }, "short amount");
 }
@@ -240,6 +241,46 @@ struct Game {
         };
     }
 };
+
+void TestActiveStream() {
+    Game g;
+    auto deal = g.deals.CreateDeal(0, 1);
+    deal->id = g.deals.next_id++;
+    deal->enacted = true;
+    auto& payment = deal->Append<Gold>(0, 1, 5, 3);
+    payment.enacted_turn = 4;
+    auto& shipment = deal->Append<Resources>(0, 1, 5, 2, 0);
+    shipment.enacted_turn = 4;
+    g.context.initialized = false;
+    g.deals.AddDeal(std::move(deal));
+    g.deals.GetWorkingDeal(outgoing, 1, 0)->Append<Gold>(1, 0, 0, 10);
+    std::stringstream stream;
+    Check(g.deals.Write(stream) && stream.str().substr(0,12) == Words({2,1001,1}),
+          "only active deals are serialized");
+    Game loaded;
+    loaded.sender.ChangeResourceAmount(0, c6::ResourceOwnership::Owned, 3);
+    loaded.context.players.at(0).BeginExportResource(0, 2);
+    loaded.context.players.at(1).BeginImportResource(0, 2);
+    Check(loaded.deals.Read(stream) && loaded.deals.next_id == 1001 &&
+          stream.peek() == std::char_traits<char>::eof(), "manager stream round trip");
+    const auto* live = loaded.deals.GetDealByID(1000);
+    Check(live && live->enacted && live->items.size() == 2 && live->items[1]->deal == live &&
+          live->items[0]->enacted_turn == 4 && live->items[1]->enacted_turn == 4 &&
+          loaded.deals.GetPlayerDeals(1).front() == live && loaded.a.deal_items.at({1000,2}).gold == 3 &&
+          loaded.b.deal_items.at({1000,2}).enacted_turn == 4 && loaded.sender.GetAvailableResourceAmount(0) == 1,
+          "active stamps and gold lookup restored without replaying exports");
+    loaded.context.turn = 9;
+    loaded.deals.DoTurn(0);
+    Check(loaded.sender.GetAvailableResourceAmount(0) == 3 &&
+          loaded.recipient.GetAvailableResourceAmount(0) == 0 && loaded.b.deal_items.empty() &&
+          !loaded.deals.GetDealByID(1000), "normal expiry after reload");
+    std::istringstream old(Words({1,0}));
+    Check(loaded.deals.Read(old) && loaded.deals.next_id == 1001, "old version retains next ID");
+    loaded.deals.AddDeal(loaded.deals.CreateDeal(0,1));
+    std::istringstream future(Words({3,56}));
+    Check(!loaded.deals.Read(future) && loaded.deals.GetPlayerDeals(0).empty() &&
+          future.tellg() == 4, "unsupported version clears before rejecting");
+}
 
 void TestOfferFields() {
     Game g;
@@ -618,6 +659,7 @@ int main() {
     try {
         TestTermStream();
         TestMessageStream();
+        TestActiveStream();
         TestOfferFields();
         TestOfferDelivery();
         TestTreatyDelivery();

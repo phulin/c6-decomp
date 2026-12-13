@@ -1,0 +1,104 @@
+#pragma once
+
+#include "c6/deals.hpp"
+
+namespace c6 { struct OffMapSpy; }
+namespace c6::city_transfer { struct World; }
+namespace c6::found_city { struct Record; }
+namespace c6::relics { struct Buildings; }
+
+namespace c6::deals {
+
+struct Favor final : Item {
+    using Item::Item;
+    static constexpr Id type = 0x89431d84;
+    explicit Favor(Context&);
+    static std::unique_ptr<Favor> Create(Context&);
+    [[nodiscard]] Id GetType() const override;
+    Favor& Assign(const Item&) override;
+    [[nodiscard]] bool IsEquivalent(const Item&) const override;
+    [[nodiscard]] Int GetMaxAmount() const;
+    [[nodiscard]] Int IsValid(const Instance*) const override;
+    void DoTransfer();
+    void Enact(Id) override;
+    void DoTurn(Id) override;
+    void Read(std::istream&) override;
+    void Write(std::ostream&) const override;
+};
+
+void RemoveOffMapSpy(PlayerEspionage&, const OffMapSpy&);
+
+struct Captive final : Item {
+    static constexpr Id type = 0x9cadb110;
+    explicit Captive(Context&);
+    static std::unique_ptr<Captive> Create(Context&);
+    [[nodiscard]] Id GetType() const override;
+    [[nodiscard]] Int GetCapturedSpyIndex() const;
+    void SetCapturedSpyIndex(Int name);
+    Captive& Assign(const Item&) override;
+    [[nodiscard]] bool IsEquivalent(const Item&) const override;
+    [[nodiscard]] Int IsValid(const Instance*) const override;
+    void Enact(Id) override;
+    void DoTurn(Id) override;
+    void Read(std::istream&) override;
+    void Write(std::ostream&) const override;
+};
+
+[[nodiscard]] bool IsInCity(const relics::Buildings&, Int work);
+[[nodiscard]] bool HasSlotsForGreatWorks(const relics::Player&, std::span<const Int> incoming,
+                                         std::span<const Int> outgoing, Int candidate);
+bool ReceiveGreatWork(relics::Player&, Int work);
+
+struct GreatWork final : Item {
+    static constexpr Id type = 0x7b595c2d;
+    Int retry = -1;
+    explicit GreatWork(Context&);
+    static std::unique_ptr<GreatWork> Create(Context&);
+    [[nodiscard]] Id GetType() const override;
+    [[nodiscard]] Int GetGreatWorkIndex() const;
+    void SetGreatWorkIndex(Int work);
+    GreatWork& Assign(const Item&) override;
+    [[nodiscard]] bool IsEquivalent(const Item&) const override;
+    [[nodiscard]] Int IsValid(const Instance*) const override;
+    void Enact(Id) override;
+    void PostEnact(Id) override;
+    void DoTurn(Id) override;
+    void Read(std::istream&) override;
+    void Write(std::ostream&) const override;
+};
+
+struct CityTrade {
+    using Record = found_city::Record;
+    city_transfer::World& world;
+    std::function<void(Int from, Record&)> ceded{}, transferred{};
+    std::function<Int(const Record&, Int major)> penalty{};
+    std::function<void(Record&, Int major, Int amount)> set_penalty{};
+    // Collection order from GetResourcesExtractedByCity and GetGreatWorksInCity.
+    std::function<std::vector<std::pair<Int, Int>>(WorkerCityID)> extraction{};
+    std::function<std::vector<Int>(WorkerCityID)> works{};
+};
+
+struct Cities final : Item {
+    static constexpr Id type = 0xd384eeb7;
+    static constexpr Id cede = 1;
+    explicit Cities(Context&);
+    static std::unique_ptr<Cities> Create(Context&);
+    [[nodiscard]] Id GetType() const override;
+    [[nodiscard]] Id GetCityID() const;
+    void SetCityID(Id city);
+    [[nodiscard]] WorkerCityID GetCityComponentID() const;
+    [[nodiscard]] const found_city::Record* GetCity() const;
+    found_city::Record* EditCity();
+    Cities& Assign(const Item&) override;
+    [[nodiscard]] bool IsEquivalent(const Item&) const override;
+    [[nodiscard]] Int IsValid(const Instance*) const override;
+    void Enact(Id) override;
+    void DoTurn(Id) override;
+    void OnRemoveFromDeal(Instance&) override;
+    void MakeAssociated(std::vector<std::unique_ptr<Item>>&) const;
+    bool ValidateAssociated(Item&) const;
+    void Read(std::istream&) override;
+    void Write(std::ostream&) const override;
+};
+
+} // namespace c6::deals

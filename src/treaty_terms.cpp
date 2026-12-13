@@ -1,6 +1,7 @@
 #include "c6/treaty_terms.hpp"
 
 #include "c6/city_transfer.hpp"
+#include "c6/deal_terms.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/pillage.hpp"
 #include "c6/visibility.hpp"
@@ -303,17 +304,25 @@ bool Agreements::IsMutuallyExclusiveWith(const Item& other) const {
     return IsBidirectional() && IsEquivalent(other) && other.subtype != peace;
 }
 
-// Partial. Occupied-city terms are not registered.
+namespace {
+bool OccupiedCity(const Item& term) {
+    const auto* city = dynamic_cast<const Cities*>(&term);
+    if (!city) return false;
+    const auto* record = city->GetCity();
+    return record && term.context.city_trade->world.IsOccupied(*record, true);
+}
+} // namespace
+
 // Linux XP2 RVA 0x2c6d840
 bool Agreements::IsAssociatedWith(const Item& other) const {
-    return other.GetType() == type && other.IsBidirectional() &&
-        other.to == from && other.from == to && other.subtype == GetAgreementType();
+    if (other.GetType() == type && other.IsBidirectional() &&
+        other.to == from && other.from == to && other.subtype == GetAgreementType()) return true;
+    return GetAgreementType() == peace && OccupiedCity(other);
 }
 
-// Partial. Supports the agreement counterpart, omits occupied-city terms.
 // Linux XP2 RVA 0x2c6d900
 bool Agreements::ValidateAssociated(Item& other) const {
-    if (other.GetType() != type) return false;
+    if (other.GetType() != type) return GetAgreementType() == peace && OccupiedCity(other);
     auto& reverse = dynamic_cast<Agreements&>(other);
     reverse.from = to;
     reverse.to = from;
@@ -325,16 +334,33 @@ bool Agreements::ValidateAssociated(Item& other) const {
     return true;
 }
 
-// Partial. Peace does not generate occupied-city terms here.
 // Linux XP2 RVA 0x2c6d460
 void Agreements::MakeAssociated(std::vector<std::unique_ptr<Item>>& out) const {
-    if (!IsBidirectional()) return;
-    if (auto reverse = Manager::CreateDealItem(context, GetType())) {
-        reverse->from = to;
-        reverse->to = from;
-        ValidateAssociated(*reverse);
-        out.push_back(std::move(reverse));
+    if (IsBidirectional()) {
+        if (auto reverse = Manager::CreateDealItem(context, GetType())) {
+            reverse->from = to;
+            reverse->to = from;
+            ValidateAssociated(*reverse);
+            out.push_back(std::move(reverse));
+        }
     }
+    if (GetAgreementType() != peace || !context.city_trade) return;
+    auto& world = context.city_trade->world;
+    const auto append = [&](Int owner, Int previous) {
+        for (Int id : world.cities.grants.game.players.at(owner).city_order) {
+            const auto& city = world.cities.players.at(owner).cities.at(id);
+            if (!world.IsOccupied(city, true) || city_transfer::GetOwnerBeforeOccupation(city) != previous)
+                continue;
+            auto cession = Cities::Create(context);
+            cession->from = previous;
+            cession->to = owner;
+            cession->SetCityID(city.key.id);
+            cession->subtype = Cities::cede;
+            out.push_back(std::move(cession));
+        }
+    };
+    append(from, to);
+    append(to, from);
 }
 
 // Linux XP2 RVA 0x2c6bf20
