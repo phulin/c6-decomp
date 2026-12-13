@@ -3,6 +3,8 @@
 #include "c6/builder.hpp"
 #include "c6/stats.hpp"
 
+namespace c6::coastal_raid { struct World; }
+
 namespace c6::unit_pillage {
 
 using builder::Hash;
@@ -101,6 +103,7 @@ struct World {
 
 private:
     friend struct Pillage;
+    friend struct coastal_raid::World;
     friend struct Repair;
     friend struct PillageRoute;
     friend struct RepairRoute;

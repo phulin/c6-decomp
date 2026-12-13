@@ -98,6 +98,7 @@ cpp_checks!(wonders);
 cpp_checks!(production_commands);
 cpp_checks!(harvest);
 cpp_checks!(unit_pillage);
+cpp_checks!(coastal_raid);
 cpp_checks!(unit_lifetime);
 cpp_checks!(dismissal_commands);
 cpp_checks!(unit_owner);

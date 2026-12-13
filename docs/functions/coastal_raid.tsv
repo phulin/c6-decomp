@@ -1,0 +1,31 @@
+rva	implementation	test	status	limits
+0x21435d0	c6::coastal_raid::Modifiers::CanConductRaid	tests/coastal_raid.cpp effects	implemented	-
+0x235ae60	c6::coastal_raid::AdjustUnitRaiding::Initialize	tests/coastal_raid.cpp effects	implemented	Converted effect arguments.
+0x235af10	c6::coastal_raid::AdjustUnitRaiding::Apply	tests/coastal_raid.cpp effects	implemented	-
+0x235af50	c6::coastal_raid::AdjustUnitRaiding::Remove	tests/coastal_raid.cpp effects	implemented	-
+0x23d7610	c6::coastal_raid::AdjustUnitAdvancedCoastalRaid::Initialize	tests/coastal_raid.cpp effects	implemented	Converted effect arguments.
+0x23d7670	c6::coastal_raid::AdjustUnitAdvancedCoastalRaid::Apply	tests/coastal_raid.cpp effects	implemented	-
+0x23d76a0	c6::coastal_raid::AdjustUnitAdvancedCoastalRaid::Remove	tests/coastal_raid.cpp effects	implemented	-
+0x2423050	c6::coastal_raid::Modifiers::SetConductRaid	tests/coastal_raid.cpp effects	implemented	-
+0x2423060	c6::coastal_raid::Modifiers::ChangeRaidBonus	tests/coastal_raid.cpp effects	implemented	-
+0x242cdd0	c6::coastal_raid::Modifiers::ChangeAdvancedCoastalRaid	tests/coastal_raid.cpp effects	implemented	-
+0x28ca1d0	c6::coastal_raid::Capture::TryCaptureUnit	tests/coastal_raid.cpp capture_branches, combat_capture, archived_capture	implemented	Resolved conversion and retreat rules, partial placement, supplied subscribers. Excludes AI and presentation.
+0x28e1430	c6::coastal_raid::Modifiers::CanCaptureCombatUnits	tests/coastal_raid.cpp effects	implemented	-
+0x28e1450	c6::coastal_raid::Capture::AssignReligion	tests/coastal_raid.cpp capture_branches	implemented	Copies the parent identifier and the strength and type on the movement unit.
+0x2be10c0	c6::coastal_raid::Capture::GetCaptureChance	tests/coastal_raid.cpp combat_capture	implemented	Resolved ranged and bombard strengths.
+0x2be1b80	c6::coastal_raid::World::GetMinimumCoastalRaidMovement	tests/coastal_raid.cpp effects	implemented	-
+0x2be25a0	c6::coastal_raid::Modifiers::GetAdvancedCoastalRaid	tests/coastal_raid.cpp effects	implemented	-
+0x2d9a070	c6::coastal_raid::CoastalRaid::Register	tests/coastal_raid.cpp requests	implemented	Superseded by XP2 before gameplay.
+0x2d9a0a0	c6::coastal_raid::CoastalRaid::Create	tests/coastal_raid.cpp requests	implemented	-
+0x2d9a110	c6::coastal_raid::CoastalRaid::CoastalRaid	tests/coastal_raid.cpp requests	implemented	-
+0x2d9ab50	c6::coastal_raid::CoastalRaid::CanRaidPlot	tests/coastal_raid.cpp eligibility, occupants, structures	implemented	Resolved district defense and ownership, map and war queries.
+0x2d9ade0	c6::coastal_raid::CoastalRaid::MakeParameters	tests/coastal_raid.cpp requests	implemented	-
+0x2d9ae70	c6::coastal_raid::CoastalRaid::MakeRequest	tests/coastal_raid.cpp requests	implemented	-
+0x2d9af30	c6::coastal_raid::CoastalRaid::GetOperationHash	tests/coastal_raid.cpp requests	implemented	-
+0x2d9af40	c6::coastal_raid::Modifiers::GetRaidBonus	tests/coastal_raid.cpp effects	implemented	-
+0x2dc5dc0	c6::coastal_raid::xp2::CoastalRaid::Register	tests/coastal_raid.cpp requests	implemented	-
+0x2dc5df0	c6::coastal_raid::xp2::CoastalRaid::Create	tests/coastal_raid.cpp requests	implemented	-
+0x2dc5e90	c6::coastal_raid::xp2::CoastalRaid::CoastalRaid	tests/coastal_raid.cpp requests	implemented	-
+0x2dc5ec0	c6::coastal_raid::xp2::CoastalRaid::Start	tests/coastal_raid.cpp rewards, activation, structures, civilian_capture, capture_branches	implemented	Shared partial placement, supplied district queries and signal subscribers. No presentation.
+0x2dc6550	c6::coastal_raid::xp2::CoastalRaid::CanStart	tests/coastal_raid.cpp eligibility, occupants	implemented	Typed preview. No localization.
+0x2dc68d0	c6::coastal_raid::xp2::CoastalRaid::GetOperationHash	tests/coastal_raid.cpp requests	implemented	-
