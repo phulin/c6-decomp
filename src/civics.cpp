@@ -136,6 +136,13 @@ bool PlayerCulture::GovernmentChangeConsidered() const {
     return government_change_considered;
 }
 
+// Linux XP2 RVA 0x2a750f0
+void PlayerCulture::SetGovernmentChangeConsidered(bool value, const std::function<void()>& update_blocking) {
+    if (government_change_considered == value) return;
+    government_change_considered = value;
+    if (value) update_blocking();
+}
+
 // Linux XP2 RVA 0x2a73e70
 bool PlayerCulture::HasCivic(const GameCulture& game, CivicId id) const {
     return Valid(acquired, id) && game.HasCivic(id) && acquired[id];
@@ -466,11 +473,7 @@ void PlayerCulture::DoCulture(const GameCulture& game, const CultureTurn& input)
         EndAnarchy(*state);
         if (report) report(Report::anarchy_ended, -1);
         completed_this_turn = true;
-        if (state->SetCurrentGovernment(*context, state->pending, input.policy_signal)) {
-            // Reporting tail of SetCurrentGovernment, after the government signals.
-            if (report) report(Report::government_changed, state->current);
-            CheckGovernmentNotifications(report);
-        }
+        state->SetCurrentGovernment(*context, state->pending, input.policy_signal, report);
     }
 
     auto sources = input.yield;

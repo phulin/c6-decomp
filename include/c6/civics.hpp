@@ -117,6 +117,9 @@ enum class Report : std::uint32_t {
     progress_changed = 0xc5613042,
     completed = 0x87667464,
     completed_notification = 0xb73826b0,
+    anarchy_started = 0x862d3681,
+    policy_changed = 0x44855c91,
+    policies_changed = 0xd559f80d,
     anarchy_ended = 0x77838837,
     government_changed = 0x90fb33e4,
     consider_government = 0xb6bfb191,
@@ -236,6 +239,7 @@ struct PlayerCulture {
     [[nodiscard]] bool CivicCompletedThisTurn() const;
     [[nodiscard]] CivicId GetCivicCompletedThisTurn() const;
     [[nodiscard]] bool GovernmentChangeConsidered() const;
+    void SetGovernmentChangeConsidered(bool value, const std::function<void()>& update_blocking);
 
     [[nodiscard]] std::int32_t GetCultureRateChange() const;
     void SetCultureRateChange(std::int32_t value_q8, const Observer& = {});

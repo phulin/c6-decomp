@@ -67,6 +67,7 @@ cpp_checks!(unit_operations);
 cpp_checks!(movement_operations);
 cpp_checks!(teleport_operations);
 cpp_checks!(policies);
+cpp_checks!(civics_commands);
 cpp_checks!(capabilities);
 cpp_checks!(luxury);
 cpp_checks!(victory);

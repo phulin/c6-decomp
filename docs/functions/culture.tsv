@@ -25,7 +25,7 @@ rva	implementation	test	status	limits
 0x2a2d3e0	c6::research::PlayerTechs::CanResearch	tests/research.cpp CheckEligibilityAndCounts	partial	Prerequisite lookup folded into eligibility. Missing-node fallback lacks a direct test.
 0x2a6f5e0	c6::civics::PlayerCulture::PlayerCulture, c6::policies::PlayerPolicies::PlayerPolicies	tests/civics.cpp CheckOwnership, tests/policies.cpp ArchivedChoices	partial	Fresh civic and tourism arrays only. Separate policy initialization and no full reset.
 0x2a71e10	c6::civics::PlayerCulture::DoCulture	tests/civics.cpp CheckActivation, CheckProgress	implemented	CultureTurn path. Ordered major and policy state supplied. Integer overload retains only civic progress and flags.
-0x2a72100	c6::policies::PlayerPolicies::SetCurrentGovernment	tests/policies.cpp ArchivedChoices, Rebuilding	partial	No government notifications or reporting. Observer receives only signal and ID.
+0x2a72100	c6::policies::PlayerPolicies::SetCurrentGovernment	tests/policies.cpp ArchivedChoices, Rebuilding, tests/civics_commands.cpp reports	implemented	Player-bound signals, reports and notifications supplied.
 0x2a723d0	c6::civics::PlayerCulture::GetCultureYield	tests/civics.cpp CheckCultureYield	implemented	-
 0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckActivation	implemented	-
 0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/civics.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
@@ -55,7 +55,7 @@ rva	implementation	test	status	limits
 0x2a74490	c6::policies::PlayerPolicies::CanChangeGovernmentAtAll	tests/policies.cpp Eligibility	implemented	-
 0x2a74500	c6::policies::PlayerPolicies::GetAppropriatePreviousGovernmentPolicy	tests/policies.cpp Rebuilding	implemented	-
 0x2a745e0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp Rebuilding	partial	Stable sorting can differ from native partitioning above 32 slots.
-0x2a746a0	c6::policies::PlayerPolicies::ClearPolicies	tests/policies.cpp Assignments, Rebuilding	partial	Omits reporting and full signal payloads.
+0x2a746a0	c6::policies::PlayerPolicies::ClearPolicies	tests/policies.cpp Assignments, Rebuilding, tests/civics_commands.cpp reports	implemented	Player-bound policy signals and report sink supplied.
 0x2a74880	c6::policies::PlayerPolicies::SetPolicyChangeMade	tests/policies.cpp Assignments	implemented	Current turn supplied.
 0x2a748d0	c6::policies::PlayerPolicies::GetAnarchyTurns	tests/policies.cpp Rebuilding	implemented	-
 0x2a74900	c6::policies::PlayerPolicies::PlaceInAnarchy	tests/policies.cpp Rebuilding	implemented	Current turn supplied.
@@ -79,12 +79,12 @@ rva	implementation	test	status	limits
 0x2a75e80	c6::policies::PlayerPolicies::GetNumPoliciesEnactedSpecificType	tests/policies.cpp Assignments	implemented	-
 0x2a75f10	c6::policies::PlayerPolicies::GetEnactPolicyCost	tests/policies.cpp Assignments	implemented	-
 0x2a75f20	c6::policies::PlayerPolicies::GetSlotPolicy	tests/policies.cpp Assignments	implemented	-
-0x2a75f60	c6::policies::PlayerPolicies::GetSlotType	tests/policies.cpp Assignments	partial	Only an invalid index is tested directly.
+0x2a75f60	c6::policies::PlayerPolicies::GetSlotType	tests/policies.cpp Assignments, tests/civics_commands.cpp reports	implemented	Rejects negative slots safely.
 0x2a75fa0	c6::policies::PlayerPolicies::CanSlotPolicy	tests/policies.cpp Assignments, ArchivedChoices	implemented	Rejects invalid slot indices locally.
 0x2a76080	c6::policies::PlayerPolicies::IsPolicyBanned	tests/policies.cpp Assignments	implemented	-
-0x2a760c0	c6::policies::PlayerPolicies::SlotPolicy	tests/policies.cpp Assignments, ArchivedChoices	partial	Observer checks signal order. Omits reporting and full signal payloads.
-0x2a761f0	c6::policies::PlayerPolicies::SetPolicyEnacted	tests/policies.cpp Assignments	partial	Only out-of-range writes tested directly. Valid writes checked through assignment.
-0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/policies.cpp Assignments	partial	Observer checks removal state. Omits reporting and full signal payload.
+0x2a760c0	c6::policies::PlayerPolicies::SlotPolicy	tests/policies.cpp Assignments, ArchivedChoices, tests/civics_commands.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects invalid slots safely.
+0x2a761f0	c6::policies::PlayerPolicies::SetPolicyEnacted	tests/policies.cpp Assignments, tests/civics_commands.cpp reports	implemented	-
+0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/policies.cpp Assignments, tests/civics_commands.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects negative slots safely.
 0x2a76320	c6::policies::PlayerPolicies::HasPolicyBeenEnacted	tests/policies.cpp ArchivedChoices, Assignments	implemented	-
 0x2a76360	c6::policies::PlayerPolicies::SetPolicyBanned	tests/policies.cpp Assignments	implemented	-
 0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/civics.cpp CheckOwnership	partial	Ownership, repeats and acquisition boost listeners. Omits other signals, unit and district updates and team boosts.

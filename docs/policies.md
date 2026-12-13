@@ -2,6 +2,8 @@
 
 `c6::policies::PlayerPolicies` owns the government, slots, policy flags and prior choices of one player. Supply resolved definition indexes in `Rules`, using −1 for absent references. `Context` borrows the existing civic and technology records. It distinguishes the game's current era from the era returned by the player's era manager. The caller also supplies the start era, age flags, dark policy override (property `0x45c5bd3e`), great person class availability and turn.
 
+The [civics command receiver](civics_commands.md) connects these choices to the message manager. Its cache checks live eligibility and calculates the policy unlock price. Single and batch placement can resolve policy hashes from the rules.
+
 ## Linux XP2 evidence
 
 Module-relative addresses below refer to Steam build 15296837 of `libGameCore_XP2.so`, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
@@ -27,6 +29,6 @@ Module-relative addresses below refer to Steam build 15296837 of `libGameCore_XP
 
 ## Limits
 
-No engine was run. Other checks derive from instructions. The tests cover selected policy state, independent of the full commands, round processing and RNG streams. These routines draw no random numbers. Signal observers synchronously inspect state and receive the affected ID. They omit subscriber effects, reporting, notifications and full payloads. Modifier construction, yields, anarchy expiration and command validation remain outside this component.
+No engine was run. Other checks derive from instructions. The policy tests cover selected state independently of round processing. The separate command tests check the three archived packets and their selected effects. These routines draw no random numbers. Signal observers synchronously inspect state and receive the affected ID. Assignment, clearing and adoption can send reports to a player-bound sink. The optional anarchy signal receives the target, previous government and duration before the adoption turn write. Modifier construction, yields and other subscriber effects remain external. Culture activation handles anarchy expiration.
 
 The model assumes aligned definition arrays and valid references. It rejects invalid assignment indexes safely. Stable ordering for equal civic costs follows the native short sort through 32 slots. Larger vectors use the same local stable order without reproducing the native partition algorithm.

@@ -22,6 +22,7 @@ struct Policy {
     bool dark = false;
     bool golden = false;
     std::vector<GovernmentId> exclusive_to{};
+    std::uint32_t hash = 0;
 };
 
 struct ObsoletePolicy {
@@ -40,6 +41,17 @@ struct Government {
     civics::CivicId civic = none;
     PolicyId policy_to_unlock = none;
     std::int32_t tier = none;
+    std::uint32_t hash = 0;
+};
+
+struct UnlockSpeed {
+    std::int32_t maximum = 100, minimum = 20, per_turn_drop = 10;
+};
+
+struct UnlockRules {
+    std::optional<UnlockSpeed> speed{UnlockSpeed{}};
+    std::int32_t escalation = 1000, gold_equivalent = 2, purchase_divisor = 5;
+    bool with_faith = false;
 };
 
 struct Rules {
@@ -48,12 +60,16 @@ struct Rules {
     std::vector<bool> allows_any;
     std::vector<ObsoletePolicy> obsolete;
     std::int32_t base_anarchy_turns = 2;
+    UnlockRules unlock{};
+
+    [[nodiscard]] PolicyId GetPolicyIndex(std::uint32_t value) const;
+    [[nodiscard]] GovernmentId GetGovernmentIndex(std::uint32_t value) const;
 };
 
 struct Context {
     const Rules& rules;
     const civics::GameCulture& culture;
-    const civics::PlayerCulture& player;
+    civics::PlayerCulture& player;
     const research::GameTechs& technologies;
     const research::PlayerTechs& techs;
     std::int32_t turn = 0;
@@ -63,6 +79,7 @@ struct Context {
     bool golden = false;
     bool allow_dark_policies = false;
     std::vector<bool> can_ever_earn_class{};
+    std::function<void(GovernmentId target, GovernmentId previous, std::int32_t turns)> anarchy_signal{};
 };
 
 struct Slot {
@@ -126,6 +143,7 @@ struct PlayerPolicies {
     [[nodiscard]] bool PolicyChangeMade(std::int32_t turn) const;
     void SetPolicyChangeMade(bool value, std::int32_t turn);
     [[nodiscard]] std::int32_t GetEnactPolicyCost(PolicyId id) const;
+    [[nodiscard]] std::int32_t GetCostToUnlockPolicies(const Context&) const;
 
     [[nodiscard]] std::int32_t GetNumPoliciesEnacted() const;
     [[nodiscard]] std::int32_t GetNumPoliciesEnactedSpecificType(const Rules&, SlotType type) const;
@@ -139,13 +157,15 @@ struct PlayerPolicies {
     [[nodiscard]] PolicyId GetSlotPolicy(std::int32_t index) const;
     [[nodiscard]] SlotType GetSlotType(std::int32_t index) const;
     [[nodiscard]] bool CanSlotPolicy(const Context&, PolicyId id, std::int32_t index) const;
-    bool SlotPolicy(const Context&, PolicyId id, std::int32_t index, const Observer& = {});
-    bool ClearPolicySlot(std::int32_t index, const Observer& = {});
-    void ClearPolicies(SlotType type, const Observer& = {});
+    bool SlotPolicy(const Context&, PolicyId id, std::int32_t index, const Observer& = {},
+                    const civics::Observer& report = {});
+    bool ClearPolicySlot(std::int32_t index, const Observer& = {}, const civics::Observer& report = {});
+    void ClearPolicies(SlotType type, const Observer& = {}, const civics::Observer& report = {});
     void StorePreviousGovernmentPolicies(const Context&);
     Slot GetAppropriatePreviousGovernmentPolicy(SlotType type);
     void BuildSlots(const Context&, GovernmentId id, const Observer& = {});
 
+    [[nodiscard]] bool CivicUnlocksGovernment(const Rules&, civics::CivicId) const;
     [[nodiscard]] bool HasGovernment(GovernmentId id) const;
     void UnlockGovernment(const Context&, GovernmentId id);
     [[nodiscard]] bool IsGovernmentUnlocked(const Context&, GovernmentId id) const;
@@ -156,7 +176,8 @@ struct PlayerPolicies {
     [[nodiscard]] std::int32_t GetAnarchyTurns(const Rules&, GovernmentId id) const;
     void PlaceInAnarchy(std::int32_t turn, std::int32_t duration);
     // Direct setter. Command eligibility is checked separately.
-    bool SetCurrentGovernment(const Context&, GovernmentId id, const Observer& = {});
+    bool SetCurrentGovernment(const Context&, GovernmentId id, const Observer& = {},
+                              const civics::Observer& report = {});
 };
 
 }  // namespace c6::policies
