@@ -1,6 +1,4 @@
 rva	implementation	test	status	limits
-0x27d80d0	c6::governors::Governors::GetGovernorPoints	tests/decision_expiry.cpp governors_and_claims	implemented	Signed 32-bit total.
-0x27d8170	c6::governors::Governors::HasTitleBeenConsidered	tests/decision_expiry.cpp governors_and_claims	implemented	Shared title consideration flag.
 0x292f160	c6::emergency::Manager::GetNextEmergencyThatNeedsPlayerAttention	tests/decision_expiry.cpp emergencies_and_congress	implemented	First incomplete unexamined entry. Outputs preserved on failure.
 0x2c4b1c0	c6::congress::Manager::GetDiscussionsToDecideOn	tests/decision_expiry.cpp emergencies_and_congress	implemented	Supplied alive major order, directed contacts and session state.
 0x2c4d6e0	c6::congress::Manager::FindDiscussionOptions	tests/decision_expiry.cpp emergencies_and_congress	implemented	Resolved discussion and emergency definition indices. Requires attached manager.

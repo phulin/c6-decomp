@@ -384,8 +384,6 @@ struct Governors {
     [[nodiscard]] const Instance* GetAssignedGovernor(const Site&) const;
 
     [[nodiscard]] bool AppointmentExpired(bool human) const;
-    [[nodiscard]] Int GetGovernorPoints() const;
-    [[nodiscard]] bool HasTitleBeenConsidered() const;
     [[nodiscard]] Int GetGovernorPointsSpent() const;
     void ChangeGovernorPoints(Int delta);
     void SetTitleConsidered(bool);
