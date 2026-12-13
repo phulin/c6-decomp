@@ -13,18 +13,12 @@ struct Instance {
     Instance& operator=(const Instance&) = default;
     // Linux XP2 RVA 0x21a3950
     void SetModifiers(std::uint32_t value) { modifiers = value; }
-};
-}
 
 #if 0 // XP2 scaffold
 // GameCore::SharedParameters::Instance
-namespace GameCore::SharedParameters {
-struct Instance {
-public:
     // XP2 declaration 0x2d51cd0
     // XP2 declaration 0x2d51fd0
     virtual ~Instance();  // virtual slot 0
-    uint uiModifiers;  // offset 0x8
     // No separate body
     virtual bool Read(Serialization::IStream &) = 0;  // virtual slot 2
     // No separate body
@@ -35,9 +29,9 @@ public:
     virtual bool Write(Data::TypedVariantMap & kParameters) const;  // virtual slot 5
     // XP2 declaration 0x2d51fe0
     virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::SharedParameters::Location0

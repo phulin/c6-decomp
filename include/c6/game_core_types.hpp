@@ -68,18 +68,3 @@ public:
 };
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::HashID
-namespace GameCore {
-class HashID {
-public:
-    uint ID;  // offset 0x0
-private:
-    enum class  : uint { MAX_INDEX = 2047, INVALID = -1, };
-public:
-    // No separate body
-    HashID();
-};
-}
-#endif // XP2 scaffold
