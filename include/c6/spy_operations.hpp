@@ -9,6 +9,8 @@ namespace c6 {
 struct UnitStart;
 struct DistrictWork;
 struct CityGold;
+namespace influence { struct EnvoyOrders; }
+namespace governors { struct Governors; struct Instance; }
 namespace relics { struct Player; struct Buildings; struct Culture; }
 namespace elimination { struct Captivity; }
 namespace disaster_damage { struct Manager; }
@@ -119,6 +121,20 @@ struct RebellionTag {
 [[nodiscard]] bool HasSlotForGreatWork(const relics::Player&, Id work);
 Id RemoveGreatWork(relics::Buildings&, Id work, const relics::Culture&);
 
+// Signed whole values from the seven XP1 mission parameters.
+struct CityMissionRules {
+    Id base_envoys = 0, level_envoys = 0;
+    Id base_loyalty = 0, level_loyalty = 0, base_identity = 0, level_identity = 0;
+    Id base_turns = 0;
+    [[nodiscard]] Id ScandalBaseEnvoysRemoved() const;
+    [[nodiscard]] Id ScandalLevelEnvoysRemoved() const;
+    [[nodiscard]] Id UnrestBaseLoyaltyChange() const;
+    [[nodiscard]] Id UnrestLevelLoyaltyChange() const;
+    [[nodiscard]] Id UnrestBaseIdentityChange() const;
+    [[nodiscard]] Id UnrestLevelIdentityChange() const;
+    [[nodiscard]] Id NeutralizeGovernorBaseTurns() const;
+};
+
 struct World {
     const teleport_operations::World& placement;
     contact::Manager& contacts;
@@ -155,6 +171,11 @@ struct World {
     std::function<Id(Id city_owner, Hash required, std::span<const Hash> excluded)> partisan_type{};
     std::function<void(initialization::StartingUnit&, bool)> partisan_created{};
     Id SpawnRebelPartisans(const found_city::Record&, Id level, const Map::Plot*);
+
+    CityMissionRules city_rules{};
+    influence::EnvoyOrders* envoys = nullptr;
+    std::map<Id, governors::Governors&> governors{};
+    [[nodiscard]] bool IsMinor(Id player) const;
 
     void BindVisibility() const;
     [[nodiscard]] UnitEspionage& unit(const ops::Manager&);
@@ -392,6 +413,72 @@ protected:
 };
 
 namespace xp1 {
+struct SpyFabricateScandal final : SpyBaseHandler {
+    explicit SpyFabricateScandal(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyFabricateScandal> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    void ResolveOperation(ops::Manager&) const;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+
+    struct PlayerEnvoyRecord {
+        Id received, removed, player;
+        [[nodiscard]] Id GetEnvoys() const;
+    };
+    [[nodiscard]] bool HasEnvoysToRemove(const ops::Manager&, const found_city::Record*) const;
+    std::vector<Id> RemoveGovernors(const ops::Manager&, const found_city::Record&) const;
+    std::vector<Id> RemoveEnvoys(const ops::Manager&, const found_city::Record&) const;
+    std::vector<Id> DistributeEnvoyRemoval(Id target, Id spy_owner, Id amount) const;
+};
+
+struct SpyFomentUnrest final : SpyBaseHandler {
+    explicit SpyFomentUnrest(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyFomentUnrest> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    void ResolveOperation(ops::Manager&) const;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+
+    void ResolveFomentUnrest(const ops::Manager&, found_city::Record*) const;
+};
+
+struct SpyNeutralizeGovernor final : SpyBaseHandler {
+    explicit SpyNeutralizeGovernor(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyNeutralizeGovernor> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    void ResolveOperation(ops::Manager&) const;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+
+    [[nodiscard]] const governors::Instance* GetEnemyGovernor(const found_city::Record*) const;
+    [[nodiscard]] Id GetNeutralizationDuration(const ops::Manager&) const;
+    const governors::Instance* NeutralizeGovernor(const found_city::Record*, const ops::Manager&, Id turns) const;
+};
+
 struct SpyGainSources final : spy_operations::SpyGainSources {
     explicit SpyGainSources(World&);
     static Hash GetOperationHash();

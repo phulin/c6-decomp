@@ -4,7 +4,7 @@
 
 ## Evidence
 
-The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations.py` identifies the Gain Sources, Disrupt Rocketry, Sabotage Production and Siphon Funds hashes in serialized orders. The recorded `c6-re/artifacts/linux-operation-registry/native-1.json` gives these entries in a 63-slot registry. The archive test checks ten identities, forward and reverse lookups, slot count and parameter presence. Its other definition rows are synthetic. The supplied `c6-re/evidence/linux/unit-wire-contracts-operations.json` identifies single-location parameters for Counterspy and Travel to a New City.
+The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations.py` identifies the Gain Sources, Disrupt Rocketry, Sabotage Production and Siphon Funds hashes in serialized orders. The recorded `c6-re/artifacts/linux-operation-registry/native-1.json` gives these entries in a 63-slot registry. The archive test checks thirteen identities, forward and reverse lookups, slot count and parameter presence. Its other definition rows are synthetic. The supplied `c6-re/evidence/linux/unit-wire-contracts-operations.json` identifies single-location parameters for Counterspy and Travel to a New City.
 
 | Operation | Index | Hash | Vtable address point | Active CanStart |
 |---|---:|---|---|---|
@@ -18,8 +18,11 @@ The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations
 | Siphon Funds | 46 | `0x223eea54` | `0x3b02f10` | `0x2dc0de0` |
 | Steal Tech Boost | 47 | `0xd8687469` | `0x3b03010` | `0x2dc11f0` |
 | Travel to a New City | 48 | `0xb2cca377` | `0x3b03120` | `0x2dc16e0` |
+| Fabricate Scandal | 57 | `0x96b7df5a` | `0x3b02690` | `0x2dbaf70` |
+| Foment Unrest | 58 | `0xa5d4e1a9` | `0x3b027b0` | `0x2dbcfa0` |
+| Neutralize Governor | 59 | `0xc08a9ad9` | `0x3b02bd0` | `0x2dbe9d0` |
 
-The pinned Linux XP2 module's relocations place XP1 admission and shared start, update, completion, turn-start and deactivation functions in these tables. Recruit Partisans has an XP1 resolver and building pillage override. The other missions use shared resolvers. The [inventory](inventory.md) confirms dispatch through the operation manager. The remaining evidence is static disassembly and direct C++ tests with synthetic game state. There is no native gameplay trace comparison for these missions.
+In the pinned Linux XP2 module, slots 39–48 pair XP1 admission with shared start handlers. Recruit Partisans has an XP1 resolver and building pillage override. Slots 57–59 have XP1 handlers throughout. The [inventory](inventory.md) confirms dispatch through the operation manager. The remaining evidence is static disassembly and direct C++ tests with synthetic game state. There is no native gameplay trace comparison for these missions.
 
 ## Connect the managers
 
@@ -58,6 +61,32 @@ The three modifier effects take resolved arguments. `ReductionPercent` and `Amou
 * History stores the operation index, name index, target owner and city, city plot index, turn, result, level and the final integer argument. Results 2 and 4 defer reporting. Escape updates search backward for the latest name, operation, owner and city match, set the escape result and retain the higher level. District missions use the last integer for the gold amount, first technology index or Great Work list index.
 
 The tests check unchanged gameplay RNG seed and call count for these missions. There are no direct gameplay RNG calls in these paths. Host subscribers can have additional effects. Supply movement and ordinary placement services, district and fallout state, loaded definitions, and an optional override for lost-city removal. Notification delivery and event subscribers remain external. City names and localized text are excluded.
+
+## XP1 city missions
+
+Register `xp1::SpyFabricateScandal`, `xp1::SpyFomentUnrest` and `xp1::SpyNeutralizeGovernor` before binding the registry. Populate `Types::missions` with the probability columns, `World::city_rules` with the seven signed whole global parameters, and the same spy, counterspy, notification and placement state as for [district missions](#district-missions). The `CityMissionFixture` uses synthetic parameter values. Zero-initialized fields do not indicate stock values.
+
+Each order needs a deployed idle spy, a foreign city plot and no matching mission there from the same player. These checks apply to visibility previews too. Start sets the operation and deadline, refreshes visibility and reports. Update finishes moves. CheckComplete keeps the order active. None of the three turn-start handlers rechecks alliances or contamination. Losing the owning city at resolution wakes the spy and clears the operation and deadline without rolling.
+
+The XP2 dispatch tables at `0x2f99170`, `0x2f99380` and `0x2f99750` use the [six shared outcomes](#outcomes-and-evidence) with the capture exception below. Both successes apply the effect, signal and grant experience. Undetected spies jump to the center before promotion, then reset and wake. The acting player receives a unit notification before affected players receive location notifications. Detected spies begin escape after these requests. History uses the entry plot and −1 for the extra value.
+
+### Fabricate Scandal
+
+Bind `World::envoys` to the game's [envoy orders](envoy_orders.md), supply the ordered living major IDs in the initializer and bind their [governor managers](governors.md) through `World::governors`. Keep both rosters and all sites current. The target must be a minor civilization with positive rival nonvirtual envoys. If the rival nonvirtual count falls to zero, the next activation aborts the order immediately. At `0x2dbb4dc` a capture roll on a minor city plot becomes a death, including in history. No second roll occurs.
+
+At `0x2dbb688` and `0x2dbb973` the first virtual call removes rival major governors from this city without adding neutralization turns. The next removes rival envoys. Only players in this second result receive the loss notification. The budget is the base amount plus the spy's level times the per-level amount. XP2 compares this against effective rival tokens, including virtual tokens, and applies negative changes to raw tokens. If the budget covers the total, each positive rival holding is removed in living major order.
+
+Otherwise `DistributeEnvoyRemoval` at `0x2dbc1b0` records each rival's effective total before allocating losses. Reduce a sole leader toward the runner-up. Remove one from every tied leader when the remaining budget permits. For a partial tie, put the first maximum **last** in the draw pool, sample with the gameplay RNG once per remaining removal and erase the chosen entry in order. Apply the accumulated changes in the original roster order. The implementation requires unique live player IDs and rejects a positive remaining budget with no positive holdings. The native loop assumes consistent rosters and totals.
+
+### Foment Unrest
+
+This order excludes allied and minor targets and permits fallout. Only the deadline gates resolution. Bind the city world's [identity context](identity.md). At `0x2dbdca0`, compute each change as its signed base plus the current level times its signed increment, then convert each to Q8. Change loyalty first, including any transfer selection at zero. Change the spy owner's accumulated identity second. A Free City can accumulate that identity from a major player. An ordinary major city only changes loyalty.
+
+### Neutralize Governor
+
+This order excludes allied and minor targets. The target owner's governor manager must have a governor assigned to this city, and the center must be uncontaminated. Losing the assigned governor aborts even before the deadline. At `0x2dbf8f0`, scale the sum of the base duration and the spy's current level for game speed. A positive duration and editable governor trigger unassignment with removal reporting, then add the scaled duration to any existing neutralization turns. A nonpositive duration returns the assigned governor unchanged.
+
+The registry archive covers metadata. The effects, ordered notifications, escape state, gameplay RNG and history rely on pinned XP2 disassembly and direct C++ tests. The caller supplies event subscribers, notification delivery and escape decisions. No running-engine comparison was made for these missions.
 
 ## District missions
 

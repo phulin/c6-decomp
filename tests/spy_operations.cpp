@@ -2,7 +2,10 @@
 
 #include "c6/contact.hpp"
 #include "c6/disaster_damage.hpp"
+#include "c6/dismissal_commands.hpp"
 #include "c6/elimination.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/governors.hpp"
 #include "c6/pillage.hpp"
 #include "c6/relics.hpp"
 #include "c6/fortify.hpp"
@@ -23,6 +26,7 @@ constexpr Hash sabotage = 0x09c1ecc1, siphon = 0x223eea54, steal = 0xd8687469, c
 constexpr Hash rocket = 0xc31647e8;
 constexpr Hash heist = 0x1cf0d742;
 constexpr Hash recruit = 0xd575985b;
+constexpr Hash scandal = 0x96b7df5a, unrest = 0xa5d4e1a9, neutralize = 0xc08a9ad9;
 constexpr Hash travel = 0xb2cca377;
 constexpr PlotCoord away{5, 6};
 constexpr PlotCoord here{6, 6}, invalid{-9999, -9999};
@@ -52,8 +56,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     PlayerEspionage spies{1};
     unit_operations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen},
                                              {sabotage}, {siphon}, {steal}, {counter}, {travel},
-                                             {rocket}, {heist}, {recruit}}};
-    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3}};
+                                             {rocket}, {heist}, {recruit}, {scandal}, {unrest}, {neutralize}}};
+    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3, 3, 3, 3}};
     Registry registry{definitions};
     TrainingDistricts training{map, {}};
     teleport_operations::World placement{world, training};
@@ -205,7 +209,7 @@ void archived_registry() {
     for (Hash i = 0; i < 63; ++i) slots.push_back({0x10000000 + i});
     const std::map<Id, Hash> expected{{39, counter}, {40, rocket}, {41, gain}, {42, heist},
                                      {43, listen}, {44, recruit}, {45, sabotage}, {46, siphon},
-                                     {47, steal}, {48, travel}};
+                                     {47, steal}, {48, travel}, {57, scandal}, {58, unrest}, {59, neutralize}};
     for (auto [index, hash] : expected) slots[index].hash = hash;
     const unit_operations::Definitions rows{std::move(slots)};
     Types types{rows, std::vector<Id>(63)};
@@ -222,6 +226,12 @@ void archived_registry() {
     xp1::SpySabotageProduction::Register(registry, world);
     xp1::SpySiphonFunds::Register(registry, world);
     xp1::SpyStealTechBoost::Register(registry, world);
+    xp1::SpyFabricateScandal::Register(registry, world);
+    xp1::SpyFomentUnrest::Register(registry, world);
+    xp1::SpyNeutralizeGovernor::Register(registry, world);
+    check(dynamic_cast<xp1::SpyFabricateScandal*>(registry.GetHandler(57)) &&
+          dynamic_cast<xp1::SpyFomentUnrest*>(registry.GetHandler(58)) &&
+          dynamic_cast<xp1::SpyNeutralizeGovernor*>(registry.GetHandler(59)), "archive XP1 city handlers");
     check(registry.SlotCount() == 63 && dynamic_cast<xp1::SpyGainSources*>(registry.GetHandler(41)) &&
           dynamic_cast<xp1::SpyListeningPost*>(registry.GetHandler(43)), "archive slot and vtable identities");
     check(dynamic_cast<xp1::SpyCounterspy*>(registry.GetHandler(39)) &&
@@ -744,6 +754,341 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
     bool CanRaze(Hash, Id) const override { return false; }
     void ReportDamage(Hash, Hash, Id, Id) override {}
 };
+
+struct CityMissionFixture : DistrictFixture {
+    identity::Player people[5]{{0}, {1}, {2}, {3}, {4}};
+    const identity::CulturalIdentity* identities[1]{&city.identity};
+    identity::Context context{&map, people, identities};
+    governors::Rules rules;
+    governors::Site site{city.key.id, city.identity};
+    governors::Governors governor{people[0], context, rules, {&site, 1}};
+    governors::Governors friendly{people[1], context, rules, {&site, 1}};
+    governors::Governors foreign{people[2], context, rules, {&site, 1}};
+    diplomacy::DiplomaticRelations envoy_relations{5};
+    diplomacy::PlayerDiplomacy envoy_diplomacy[5];
+    influence::EnvoyOrders envoys{envoy_relations};
+    influence::PlayerInfluence influence[5];
+    dismissal_commands::Player levy[5];
+    PlayerEspionage rival{2};
+    influence::EnvoyPlayer& recipient_envoys = envoys.players.emplace(0,
+        influence::EnvoyPlayer{influence[0], levy[0], influence::Kind::minor}).first->second;
+    std::array<Id, 64>& received = recipient_envoys.received;
+    std::vector<std::pair<Id, Id>> changes;
+    std::vector<Hash> order_log;
+
+    explicit CityMissionFixture(Hash operation) {
+        cities.identities = &context;
+        rules.governors.resize(1);
+        for (auto* manager : {&governor, &friendly, &foreign}) {
+            const Id owner = manager->player.id;
+            missions.governors.emplace(owner, *manager);
+            auto& g = manager->instances[0];
+            g.owner = owner;
+            g.type = 0;
+            g.assigned = city.key;
+            manager->sync();
+        }
+        for (Id i = 0; i < 5; ++i) {
+            envoy_diplomacy[i].player = i;
+            envoy_relations.players[i] = &envoy_diplomacy[i];
+            levy[i].level = influence::CivilizationLevel{i != 0, i == 0};
+            if (i) envoys.players.emplace(i, influence::EnvoyPlayer{influence[i], levy[i], influence::Kind::major});
+        }
+        envoys.alive = {0, 1, 2};
+        envoys.signals.received = [&](Id target, Id sender, Id delta) {
+            check(target == 0, "envoy recipient");
+            changes.emplace_back(sender, delta);
+        };
+        received[1] = 3;
+        received[2] = 4;
+        missions.envoys = &envoys;
+        missions.city_rules = {1, 1, -7, -3, 2, 5, 5};
+        missions.players.emplace(2, rival);
+        missions.signal = [&](Hash hash, Id player, WorkerCityID key, bool discovered) {
+            check(key == city.key && player == 1 && !xp.can_promote && !state.escaping && !jumps,
+                  "mission signal before promotion, escape and jump");
+            order_log.push_back(hash);
+            detected = discovered;
+        };
+        at_notification = [&](const Notification& note) { order_log.push_back(note.type); };
+        auto lost = [&](Id, const Notification& note) {
+            order_log.push_back(note.type);
+            enemy_notices.push_back(note);
+        };
+        rival.notify = lost;
+        defender.notify = lost;
+        game.lists.majors = {1, 2};
+        if (operation == scandal) {
+            config.slots[0].level = contact::minor;
+            people[0].major = false;
+            people[0].minor = true;
+        }
+        districts.fallout_turns = [&](Id index) { return index == p->index ? fallout : 0; };
+        types.missions[operation] = {-1, 13, 1, 2, 1};
+        xp1::SpyFabricateScandal::Register(registry, missions);
+        xp1::SpyFomentUnrest::Register(registry, missions);
+        xp1::SpyNeutralizeGovernor::Register(registry, missions);
+        registry.Bind(ctx);
+    }
+};
+
+void city_mission_rules() {
+    CityMissionFixture f(scandal);
+    const CityMissionRules rules{1, 2, -3, -4, 5, 6, 7};
+    check(rules.ScandalBaseEnvoysRemoved() == 1 && rules.ScandalLevelEnvoysRemoved() == 2 &&
+          rules.UnrestBaseLoyaltyChange() == -3 && rules.UnrestLevelLoyaltyChange() == -4 &&
+          rules.UnrestBaseIdentityChange() == 5 && rules.UnrestLevelIdentityChange() == 6 &&
+          rules.NeutralizeGovernorBaseTurns() == 7, "signed city mission parameters");
+    check(f.missions.IsMinor(0) && !f.missions.IsMinor(1), "minor player level");
+}
+
+template<class Handler>
+void city_handler(Hash operation, Id index) {
+    CityMissionFixture f(operation);
+    Handler handler(f.missions);
+    Registry registry{f.definitions};
+    check(handler.GetHash() == operation && Handler::GetOperationHash() == operation &&
+          Handler::Create(f.missions)->GetHash() == operation && Handler::GetOperationType(registry) == -1 &&
+          Handler::Register(registry, f.missions) && Handler::GetOperationType(registry) == index &&
+          dynamic_cast<Handler*>(registry.GetHandler(index)), "city operation registration");
+    const auto request = f.order(operation);
+    const ops::Node node{request};
+    auto can = [&](bool preview) { return handler.CanStart(f.actor, request, here, preview); };
+    check(!handler.CanStart(nullptr, request, here, false) && !handler.CanStart(f.actor, request, invalid, false) &&
+          !handler.CanStart(f.actor, request, away, true) && can(false) && can(true), "foreign city query");
+    f.mover.type = 1;
+    check(!can(false), "non-spy rejected");
+    f.mover.type = 0;
+    f.state.SetOperation(gain);
+    check(!can(true), "busy spy rejected in preview");
+    f.state.SetOperation(UINT32_MAX);
+    f.config.slots[0].level = operation == scandal ? init::major : contact::minor;
+    check(!can(false), "target level");
+    f.config.slots[0].level = operation == scandal ? contact::minor : init::major;
+    f.relations.SetIsAllied(1, 0, 0, 10);
+    check(can(true) == (operation == scandal), "alliance rule");
+    f.relations.SetIsAllied(1, 0, -1, -1);
+    f.fallout = 1;
+    check(can(false) == (operation != neutralize), "only Neutralize Governor checks fallout");
+    f.fallout = 0;
+    auto& other = f.player.units.try_emplace(2u, 1, 0, 2u).first->second;
+    other.operations.location = here;
+    other.operations.espionage_operation = index;
+    check(!can(true), "duplicate operation at target");
+    other.operations.location = away;
+    check(can(false), "operation elsewhere");
+    ops::StartData start;
+    check(handler.GetTimeToComplete(f.actor) == 3 && !handler.TurnStartCheck(nullptr), "mission duration");
+    handler.Start(f.actor, node, start);
+    check(start.action && !start.remove && f.events.back() == ops::Event{ops::EventType::started, operation} &&
+          f.state.end_turn == 13 && f.operations.espionage_operation == index && f.mover.CanMove() && !f.jumps,
+          "start leaves movement intact");
+    ops::ProcessingData data{.done = true, .action = true};
+    check(!handler.Update(f.actor, node, data) && !data.done && data.action && !f.mover.CanMove(),
+          "update finishes moves");
+    data.done = true;
+    check(handler.CheckComplete(f.actor, node, data) && !data.done && !handler.TurnStartCheck(&f.actor),
+          "early turn leaves mission active");
+    f.state.SetIsEscaping(true);
+    check(!handler.Deactivate(f.actor, node) && !f.jumps && f.state.escaping && f.state.end_turn == 13,
+          "escape survives deactivation");
+    f.state.SetIsEscaping(false);
+    check(!handler.Deactivate(f.actor, node) && f.jumps == 1 && !f.state.end_turn &&
+          f.operations.espionage_operation == -1 && f.events.back().type == ops::EventType::deactivated,
+          "ordinary deactivation");
+    f.plot.city_id = 999;
+    f.state.SetOperation(operation);
+    f.state.SetOperationEndTurn(20);
+    handler.ResolveOperation(f.actor);
+    check(f.operations.espionage_operation == -1 && !f.state.end_turn && f.spies.history.empty() &&
+          !f.gameplay.GetCallCount(), "missing city skips the roll");
+}
+
+void envoy_distribution() {
+    CityMissionFixture f(scandal);
+    xp1::SpyFabricateScandal handler(f.missions);
+    const xp1::SpyFabricateScandal::PlayerEnvoyRecord row{4, 3, 2};
+    check(row.GetEnvoys() == 1, "effective holding after pending removal");
+    f.game.lists.majors = {1, 2, 3, 4};
+    f.envoys.alive = {0, 1, 2, 3, 4};
+    f.envoys.minimum = 20;
+    f.received[1] = 17;
+    f.received[2] = 8;
+    f.received[3] = 4;
+    f.received[4] = 3;
+    check(handler.DistributeEnvoyRemoval(0, 1, 0).empty() && f.changes.empty(), "zero removal");
+    check(handler.DistributeEnvoyRemoval(0, 1, 2) == std::vector<Id>{2} && f.received[2] == 6,
+          "unique leader removal capped at budget");
+    f.changes.clear();
+    check(handler.DistributeEnvoyRemoval(0, 1, 4) == std::vector<Id>{2, 3} &&
+          f.changes == std::vector<std::pair<Id, Id>>{{2,-3}, {3,-1}} && !f.gameplay.GetCallCount() &&
+          f.received[1] == 17, "level to runner-up then remove from full tie without a draw");
+    f.changes.clear();
+    // Tied roster [2,3,4] gives draw pool [3,4,2]. Seed 1 picks indices 0 then 1.
+    f.gameplay.Initialize(1);
+    check(handler.DistributeEnvoyRemoval(0, 1, 2) == std::vector<Id>{2, 3} &&
+          f.changes == std::vector<std::pair<Id, Id>>{{2,-1}, {3,-1}} &&
+          f.received[4] == 3 && f.gameplay.GetCallCount() == 2 && f.gameplay.GetSeed() == 2524885223u,
+          "partial ties draw without replacement and apply changes in roster order");
+}
+
+void scandal_effects() {
+    CityMissionFixture f(scandal);
+    xp1::SpyFabricateScandal handler(f.missions);
+    auto& p = f.envoys.players.at(0);
+    f.received[2] = 0;
+    p.virtual_tokens[2] = 3;
+    check(!handler.HasEnvoysToRemove(f.actor, nullptr) && !handler.HasEnvoysToRemove(f.actor, &f.city) &&
+          !handler.CanStart(f.actor, {}, here, false), "neither own nor virtual tokens make a target");
+    f.received[2] = 1;
+    check(handler.HasEnvoysToRemove(f.actor, &f.city), "one rival envoy");
+    check(handler.RemoveGovernors(f.actor, f.city) == std::vector<Id>{2} &&
+          f.friendly.GetAssignedGovernor(f.city.key) && !f.foreign.GetAssignedGovernor(f.city.key) &&
+          f.foreign.instances.at(0).neutralized == 0 && handler.RemoveGovernors(f.actor, f.city).empty(),
+          "remove rival governors without neutralization");
+    check(handler.RemoveEnvoys(f.actor, f.city) == std::vector<Id>{2} && f.received[2] == -2 &&
+          p.virtual_tokens[2] == 3 && f.received[1] == 3, "removal uses effective envoy count");
+    p.virtual_tokens[2] = 0;
+    f.received[2] = 3;
+    check(handler.RemoveEnvoys(f.actor, f.city) == std::vector<Id>{2} && !f.received[2] &&
+          f.envoys.GetSuzerain(0) == 1 && !f.gameplay.GetCallCount(), "all rival envoys removed on equality");
+    f.state.SetOperation(scandal);
+    f.state.end_turn = 30;
+    check(handler.TurnStartCheck(&f.actor) && !f.state.end_turn &&
+          f.notices.back().type == PlayerEspionage::mission_aborted && f.spies.history.empty(),
+          "loss of last envoy aborts early");
+}
+
+void unrest_effects() {
+    CityMissionFixture f(unrest);
+    xp1::SpyFomentUnrest handler(f.missions);
+    handler.ResolveFomentUnrest(f.actor, nullptr);
+    handler.ResolveFomentUnrest(f.actor, &f.city);
+    auto& identity = f.city.identity;
+    check(identity.GetLoyalty() == 87 * 256 && identity.GetLastLoyaltyChnage() == -13 * 256 &&
+          identity.accumulated.empty(), "loyalty uses signed base and current level");
+    f.people[0].major = false;
+    f.people[0].free_cities = true;
+    f.context.signal = [&](const auto& c) {
+        check(c.GetLoyalty() == 74 * 256 && c.accumulated.empty(), "loyalty signal precedes identity change");
+    };
+    handler.ResolveFomentUnrest(f.actor, &f.city);
+    check(identity.GetAccumulatedIdentity(f.context, 1) == 12 * 256, "Free City accumulates attacker identity");
+    f.context.signal = {};
+    identity.loyalty_q8 = 12 * 256;
+    identity.ChangeAccumulatedIdentity(f.context, 2, 15 * 256);
+    handler.ResolveFomentUnrest(f.actor, &f.city);
+    check(!identity.GetLoyalty() && identity.transfer_player == 2 &&
+          identity.GetPotentialTransferPlayer(f.context) == 1,
+          "zero loyalty selects the recipient before adding the new identity");
+}
+
+void neutralization_effects() {
+    CityMissionFixture f(neutralize);
+    xp1::SpyNeutralizeGovernor handler(f.missions);
+    auto& g = f.governor.instances.at(0);
+    g.neutralized = 2;
+    f.grants.economic = Economic{150};
+    check(handler.GetNeutralizationDuration(f.actor) == 10 && !handler.GetEnemyGovernor(nullptr) &&
+          handler.GetEnemyGovernor(&f.city) == &g && !handler.NeutralizeGovernor(nullptr, f.actor, 5) &&
+          handler.NeutralizeGovernor(&f.city, f.actor, 0) == &g && g.assigned == f.city.key,
+          "speed scales the sum, nonpositive duration preserves assignment");
+    f.governor.events.signal = [&](auto signal, const auto& instance, auto*, Id) {
+        check(signal == governors::Signal::removed && instance.neutralized == 2, "unassign before duration");
+    };
+    check(handler.NeutralizeGovernor(&f.city, f.actor, 10) == &g && !handler.GetEnemyGovernor(&f.city) &&
+          g.neutralized == 12 && g.assigned == governors::unassigned &&
+          !handler.NeutralizeGovernor(&f.city, f.actor, 4), "add duration to former governor");
+    f.state.SetOperation(neutralize);
+    f.state.end_turn = 30;
+    check(handler.TurnStartCheck(&f.actor) && !f.state.end_turn && !f.gameplay.GetCallCount() &&
+          f.notices.back().type == PlayerEspionage::mission_aborted, "governor disappeared early");
+}
+
+void city_outcomes() {
+    for (Hash op : {scandal, unrest, neutralize}) {
+        for (Hash seed : {2, 3}) {
+            CityMissionFixture f(op);
+            f.gameplay.Initialize(seed);
+            const bool detected = seed == 2;
+            check(f.actor.Execute(f.order(op)) == ops::Result::continued && f.operations.location == here &&
+                  f.state.end_turn == 13 && !f.mover.CanMove() && !f.jumps, "city order stays at center");
+            f.ctx.turn = 12;
+            f.start.TurnStartCheck(unit_id);
+            check(f.operations.queue.size() == 1 && !f.gameplay.GetCallCount(), "wait for deadline");
+            f.relations.SetIsAllied(1, 0, 0, 12);
+            f.fallout = 3;
+            f.ctx.turn = 13;
+            f.start.TurnStartCheck(unit_id);
+            check(f.operations.queue.empty() && f.spies.history.size() == 1 && f.xp.can_promote &&
+                  f.gameplay.GetCallCount() == 1 && f.gameplay.GetSeed() == (detected ? 2207042835u : 3310558080u),
+                  "deadline resolves despite new alliance and contamination");
+            const auto& row = f.spies.history.front();
+            check(row.operation == f.types.GetIndex(op) && row.target == 0 && row.plot == f.p->index &&
+                  row.extra == -1 && row.level == 3 && row.result == (detected ? 4 : 5) &&
+                  f.detected == detected && f.state.escaping == detected && !f.state.end_turn &&
+                  f.operations.espionage_operation == (detected ? row.operation : -1) &&
+                  f.jumps == (detected ? 0 : 2), "success history, escape and manager deactivation");
+            const Hash own = op == scandal ? 0xb8d11e4b : op == unrest ? 0x898b452a : 0x7f306589;
+            const Hash loss = op == scandal ? 0x26235ad5 : op == unrest ? 0xf93b5168 : 0xe143d966;
+            std::vector<Hash> expected{op, own, loss};
+            if (detected) {
+                expected.push_back(PlayerEspionage::escape_route);
+                expected.push_back(PlayerEspionage::dragnet_priority);
+            }
+            check(f.order_log == expected && f.notices.front().target == target &&
+                  f.enemy_notices.front().location == here, "signal and notifications precede escape");
+            if (op == scandal) {
+                check(f.received[2] == 1 && f.envoys.GetSuzerain(0) == 1 &&
+                      !f.foreign.GetAssignedGovernor(f.city.key), "scandal updates governors and suzerainty");
+            } else if (op == unrest) {
+                check(f.city.identity.GetLoyalty() == 87 * 256, "unrest succeeds before escape decision");
+            } else {
+                check(f.governor.instances.at(0).neutralized == 7 &&
+                      !f.city.identity.assigned_governor_pressure, "governor assignment and loyalty updated");
+            }
+        }
+    }
+    const Hash seeds[] = {0, 4, 1, 5}, next[] = {12345, 119106029, 1103527590, 1222621274};
+    for (Hash op : {scandal, unrest, neutralize}) {
+        for (Id i = 0; i < 4; ++i) {
+            CityMissionFixture f(op);
+            f.gameplay.Initialize(seeds[i]);
+            if (op == scandal) xp1::SpyFabricateScandal(f.missions).ResolveOperation(f.actor);
+            if (op == unrest) xp1::SpyFomentUnrest(f.missions).ResolveOperation(f.actor);
+            if (op == neutralize) xp1::SpyNeutralizeGovernor(f.missions).ResolveOperation(f.actor);
+            const Id result = op == scandal && i == 1 ? 0 : i;
+            check(f.spies.history.front().result == result && f.prisoners.spies.size() == (result == 1) &&
+                  f.operations.IsDelayedDeath() == (i < 2) && f.state.escaping == (i == 2) &&
+                  f.gameplay.GetSeed() == next[i] && f.gameplay.GetCallCount() == 1 &&
+                  f.city.identity.GetLoyalty() == 100 * 256 && f.governor.GetAssignedGovernor(f.city.key) &&
+                  f.received[2] == 4, "one failure draw, with minor city capture converted to death");
+        }
+    }
+    CityMissionFixture f(scandal);
+    f.gameplay.Initialize(3);
+    f.envoys.alive.push_back(3);
+    f.game.lists.majors.push_back(3);
+    governors::Governors third{f.people[3], f.context, f.rules, {&f.site, 1}};
+    f.missions.governors.emplace(3, third);
+    f.received[3] = 4;
+    f.missions.city_rules.level_envoys = 0;
+    f.envoys.signals.received = [&](Id, Id player, Id delta) {
+        check(player == 3 && delta == -1 && !f.foreign.GetAssignedGovernor(f.city.key) &&
+              f.gameplay.GetCallCount() == 2, "governor removal and both draws precede envoy updates");
+    };
+    PlayerEspionage rival{3};
+    f.missions.players.emplace(3, rival);
+    rival.notify = [&](Id player, const Notification& note) {
+        check(player == 3 && note.type == 0x26235ad5, "affected envoy owner notified");
+        f.order_log.push_back(note.type);
+    };
+    xp1::SpyFabricateScandal(f.missions).ResolveOperation(f.actor);
+    check(f.received[3] == 3 && f.received[2] == 4 && f.enemy_notices.empty() &&
+          f.order_log == std::vector<Hash>{scandal, 0xb8d11e4b, 0x26235ad5} &&
+          f.gameplay.GetSeed() == 465823161 && f.gameplay.GetCallCount() == 2,
+          "governor-only victim receives no envoy notice, one tie draw follows mission draw");
+}
 
 template<class Base, class Active>
 void district_handler(Hash operation, Id index) {
@@ -1814,6 +2159,15 @@ int main() {
         district_handler<SpySabotageProduction, xp1::SpySabotageProduction>(sabotage, 3);
         district_handler<SpySiphonFunds, xp1::SpySiphonFunds>(siphon, 4);
         district_handler<SpyStealTechBoost, xp1::SpyStealTechBoost>(steal, 5);
+        city_mission_rules();
+        city_handler<xp1::SpyFabricateScandal>(scandal, 11);
+        city_handler<xp1::SpyFomentUnrest>(unrest, 12);
+        city_handler<xp1::SpyNeutralizeGovernor>(neutralize, 13);
+        envoy_distribution();
+        scandal_effects();
+        unrest_effects();
+        neutralization_effects();
+        city_outcomes();
         result_weights();
         siphoning();
         stealing();

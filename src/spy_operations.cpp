@@ -4,7 +4,9 @@
 #include "c6/city_yield.hpp"
 #include "c6/disaster_damage.hpp"
 #include "c6/elimination.hpp"
+#include "c6/envoy_orders.hpp"
 #include "c6/fortify.hpp"
+#include "c6/governors.hpp"
 #include "c6/pillage.hpp"
 #include "c6/relics.hpp"
 #include "c6/teleport_operations.hpp"
@@ -1236,7 +1238,7 @@ void begin_district_mission(const SpyBaseHandler& handler, ops::Manager& actor, 
     actor.Send({ops::EventType::started, hash});
 }
 
-void deactivate_district(World& world, ops::Manager& actor) {
+void deactivate_mission(World& world, ops::Manager& actor) {
     if (world.unit(actor).IsEscapingSpy()) return;
     world.JumpToCityCenter(actor, UINT32_MAX);
     actor.SetActivityType(ops::awake);
@@ -1265,7 +1267,12 @@ void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Succe
     }
     const auto index = plots(world).map.GetPlotIndex(where);
     if (before_roll) before_roll(*city);
-    const auto result = world.GetEspionageResult(operation, actor, counter);
+    auto result = world.GetEspionageResult(operation, actor, counter);
+    if (operation == xp1::SpyFabricateScandal::GetOperationHash() && result == 1) {
+        const auto* plot = tile(world, actor.operations.location);
+        if (plot && teleport_operations::IsCity(*plot, plots(world).defs) && world.IsMinor(plot->owner))
+            result = 0;
+    }
     switch (result) {
     case 0:
     case 1:
@@ -1307,6 +1314,442 @@ const disaster_damage::Manager& damage_rules(const World& world) {
     return *world.damage;
 }
 } // namespace
+
+// Linux XP2 RVA 0x20b3db0
+Id CityMissionRules::ScandalBaseEnvoysRemoved() const { return base_envoys; }
+
+// Linux XP2 RVA 0x2dbcc70
+Id CityMissionRules::ScandalLevelEnvoysRemoved() const { return level_envoys; }
+
+// Linux XP2 RVA 0x2dbde30
+Id CityMissionRules::UnrestBaseLoyaltyChange() const { return base_loyalty; }
+
+// Linux XP2 RVA 0x2dbde40
+Id CityMissionRules::UnrestLevelLoyaltyChange() const { return level_loyalty; }
+
+// Linux XP2 RVA 0x2dbde50
+Id CityMissionRules::UnrestBaseIdentityChange() const { return base_identity; }
+
+// Linux XP2 RVA 0x2dbde60
+Id CityMissionRules::UnrestLevelIdentityChange() const { return level_identity; }
+
+// Linux XP2 RVA 0x242bd20
+Id CityMissionRules::NeutralizeGovernorBaseTurns() const { return base_turns; }
+
+// Linux XP2 RVA 0x2b315d0
+bool World::IsMinor(Id player) const {
+    return contacts.game.config.slots.at(player).level == contact::minor;
+}
+
+// Linux XP2 RVA 0x20b3d90
+Hash xp1::SpyFabricateScandal::GetOperationHash() { return 0x96b7df5a; }
+
+// Linux XP2 RVA 0x2dbae70
+bool xp1::SpyFabricateScandal::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dbaea0
+std::unique_ptr<xp1::SpyFabricateScandal> xp1::SpyFabricateScandal::Create(World& world) {
+    return std::make_unique<SpyFabricateScandal>(world);
+}
+
+// Linux XP2 RVA 0x2dbaf10
+Id xp1::SpyFabricateScandal::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbaf40
+xp1::SpyFabricateScandal::SpyFabricateScandal(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2dbaf70
+bool xp1::SpyFabricateScandal::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    const auto* plot = eligible_plot(world, actor, target);
+    if (!plot || GetOperation(actor.operations) != -1 || plot->owner == actor.context.owner ||
+        !world.IsMinor(plot->owner) || !HasEnvoysToRemove(actor, owning_city(world, plot))) return false;
+    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
+}
+
+// Linux XP2 RVA 0x2dbb0e0
+void xp1::SpyFabricateScandal::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_mission(world, GetHash(), actor, data);
+}
+
+// Linux XP2 RVA 0x2dbb1d0
+bool xp1::SpyFabricateScandal::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2dbb1f0
+bool xp1::SpyFabricateScandal::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2dbb200
+bool xp1::SpyFabricateScandal::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    if (!HasEnvoysToRemove(*actor, current_city(world, *actor))) {
+        world.AbortMission(GetHash(), *actor);
+        return true;
+    }
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2dbb2b0
+Id xp1::SpyFabricateScandal::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2dbc800
+bool xp1::SpyFabricateScandal::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_mission(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+// Linux XP2 RVA 0x20b3e30
+Hash xp1::SpyFomentUnrest::GetOperationHash() { return 0xa5d4e1a9; }
+
+// Linux XP2 RVA 0x2dbcea0
+bool xp1::SpyFomentUnrest::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dbced0
+std::unique_ptr<xp1::SpyFomentUnrest> xp1::SpyFomentUnrest::Create(World& world) {
+    return std::make_unique<SpyFomentUnrest>(world);
+}
+
+// Linux XP2 RVA 0x2dbcf40
+Id xp1::SpyFomentUnrest::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbcf70
+xp1::SpyFomentUnrest::SpyFomentUnrest(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2dbcfa0
+bool xp1::SpyFomentUnrest::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    if (!foreign_city(world, actor, target, true)) return false;
+    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
+}
+
+// Linux XP2 RVA 0x2dbd0f0
+void xp1::SpyFomentUnrest::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_mission(world, GetHash(), actor, data);
+}
+
+// Linux XP2 RVA 0x2dbd1e0
+bool xp1::SpyFomentUnrest::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2dbd200
+bool xp1::SpyFomentUnrest::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2dbd210
+bool xp1::SpyFomentUnrest::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2dbd290
+Id xp1::SpyFomentUnrest::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2dbddb0
+bool xp1::SpyFomentUnrest::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_mission(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+// Linux XP2 RVA 0x20b3e90
+Hash xp1::SpyNeutralizeGovernor::GetOperationHash() { return 0xc08a9ad9; }
+
+// Linux XP2 RVA 0x2dbe8d0
+bool xp1::SpyNeutralizeGovernor::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dbe900
+std::unique_ptr<xp1::SpyNeutralizeGovernor> xp1::SpyNeutralizeGovernor::Create(World& world) {
+    return std::make_unique<SpyNeutralizeGovernor>(world);
+}
+
+// Linux XP2 RVA 0x2dbe970
+Id xp1::SpyNeutralizeGovernor::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbe9a0
+xp1::SpyNeutralizeGovernor::SpyNeutralizeGovernor(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2dbe9d0
+bool xp1::SpyNeutralizeGovernor::CanStart(const ops::Manager& actor, const ops::Operation&,
+        std::optional<PlotCoord> target, bool) const {
+    const auto* city = owning_city(world, foreign_city(world, actor, target, true));
+    if (!GetEnemyGovernor(city) || world.IsCityCenterContaminated(city)) return false;
+    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
+}
+
+// Linux XP2 RVA 0x2dbeb80
+void xp1::SpyNeutralizeGovernor::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_mission(world, GetHash(), actor, data);
+}
+
+// Linux XP2 RVA 0x2dbec70
+bool xp1::SpyNeutralizeGovernor::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2dbec90
+bool xp1::SpyNeutralizeGovernor::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2dbeca0
+bool xp1::SpyNeutralizeGovernor::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    if (!GetEnemyGovernor(current_city(world, *actor))) {
+        world.AbortMission(GetHash(), *actor);
+        return true;
+    }
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2dbed50
+Id xp1::SpyNeutralizeGovernor::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2dbf940
+bool xp1::SpyNeutralizeGovernor::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_mission(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+namespace {
+influence::EnvoyOrders& envoy_orders(World& world) {
+    if (!world.envoys) throw std::invalid_argument("missing envoy orders for Fabricate Scandal");
+    return *world.envoys;
+}
+
+void city_success(const SpyBaseHandler& handler, ops::Manager& actor, const found_city::Record& city,
+                  bool detected, Hash owner_notice, Hash target_notice, std::span<const Id> recipients) {
+    auto& world = handler.world;
+    if (world.signal) world.signal(handler.GetHash(), actor.context.owner, city.key, detected);
+    if (!detected) world.JumpToCityCenter(actor, UINT32_MAX);
+    world.LevelUpSpy(actor);
+    if (!detected) {
+        world.ResetSpyData(actor);
+        actor.SetActivityType(ops::awake);
+    }
+    notify(world, actor, owner_notice, false);
+    for (auto recipient : recipients) notify_at(world, recipient, target_notice, actor.operations.location);
+    if (detected) escape(world, actor);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2dbbe70
+bool xp1::SpyFabricateScandal::HasEnvoysToRemove(const ops::Manager& actor,
+        const found_city::Record* city) const {
+    return city && envoy_orders(world).GetEnemyNonVirtualTokensReceived(city->key.owner, actor.context.owner) > 0;
+}
+
+// Linux XP2 RVA 0x2dbbec0
+std::vector<Id> xp1::SpyFabricateScandal::RemoveGovernors(const ops::Manager& actor,
+        const found_city::Record& city) const {
+    std::vector<Id> removed;
+    for (auto owner : grants(world).game.lists.majors) {
+        if (owner == actor.context.owner) continue;
+        auto& manager = world.governors.at(owner);
+        const auto* governor = manager.GetAssignedGovernor(city.key);
+        if (!governor || governor->type == -1) continue;
+        if (auto* editable = manager.EditGovernor(governor->type)) {
+            manager.UnassignGovernor(*editable, false, true);
+            removed.push_back(owner);
+        }
+    }
+    return removed;
+}
+
+// Linux XP2 RVA 0x2dbbfc0
+std::vector<Id> xp1::SpyFabricateScandal::RemoveEnvoys(const ops::Manager& actor,
+        const found_city::Record& city) const {
+    const auto& rules = world.city_rules;
+    const auto level = world.unit(actor).spy.experience.GetLevel();
+    const Id amount = Id(Hash(rules.ScandalBaseEnvoysRemoved()) + Hash(level) * rules.ScandalLevelEnvoysRemoved());
+    const auto target = city.key.owner;
+    const auto owner = actor.context.owner;
+    auto& orders = envoy_orders(world);
+    const auto total = orders.GetTotalTokensReceived(target);
+    if (Id(Hash(total) - orders.GetTokensReceived(target, owner)) > amount)
+        return DistributeEnvoyRemoval(target, owner, amount);
+
+    std::vector<Id> removed;
+    for (auto player : grants(world).game.lists.majors) {
+        if (player == owner) continue;
+        const auto count = orders.GetTokensReceived(target, player);
+        if (count <= 0) continue;
+        orders.ChangeTokensReceived(target, player, -count);
+        removed.push_back(player);
+    }
+    return removed;
+}
+
+// Linux XP2 RVA 0x2dbc6f0
+Id xp1::SpyFabricateScandal::PlayerEnvoyRecord::GetEnvoys() const {
+    return Id(Hash(received) - removed);
+}
+
+// Linux XP2 RVA 0x2dbc1b0
+std::vector<Id> xp1::SpyFabricateScandal::DistributeEnvoyRemoval(Id target, Id spy_owner, Id amount) const {
+    auto& orders = envoy_orders(world);
+    auto& game = grants(world).game;
+    std::vector<PlayerEnvoyRecord> records;
+    for (auto player : game.lists.majors) {
+        if (player != spy_owner) records.push_back({orders.GetTokensReceived(target, player), 0, player});
+    }
+
+    Id removed = 0;
+    while (removed < amount) {
+        PlayerEnvoyRecord* leader = nullptr;
+        std::vector<PlayerEnvoyRecord*> ties;
+        Id highest = 0;
+        for (auto& row : records) {
+            const auto count = row.GetEnvoys();
+            if (count > highest) {
+                highest = count;
+                leader = &row;
+                ties.clear();
+            } else if (count == highest) {
+                ties.push_back(&row);
+            }
+        }
+        if (!leader) throw std::invalid_argument("envoy budget exceeds active rival holdings");
+        if (ties.empty()) {
+            Id second = 0;
+            for (const auto& row : records)
+                if (row.player != leader->player) second = std::max(second, row.GetEnvoys());
+            const auto count = std::min(highest - second, amount);
+            leader->removed += count;
+            removed += count;
+            continue;
+        }
+        // The first maximum follows all later equal entries in the draw pool.
+        ties.push_back(leader);
+        const Id remaining = amount - removed;
+        if (remaining >= std::ssize(ties)) {
+            for (auto* row : ties) ++row->removed;
+            removed += Id(ties.size());
+        } else {
+            for (Id i = 0; i < remaining; ++i) {
+                const auto index = game.gameplay.Get(static_cast<std::uint16_t>(ties.size()));
+                ++ties[index]->removed;
+                ties.erase(ties.begin() + index);
+            }
+            removed += remaining;
+        }
+    }
+
+    std::vector<Id> affected;
+    for (const auto& row : records) {
+        if (row.removed <= 0) continue;
+        orders.ChangeTokensReceived(target, row.player, -row.removed);
+        affected.push_back(row.player);
+    }
+    return affected;
+}
+
+// Linux XP2 RVA 0x2dbb420
+void xp1::SpyFabricateScandal::ResolveOperation(ops::Manager& actor) const {
+    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+        RemoveGovernors(actor, city);
+        const auto affected = RemoveEnvoys(actor, city);
+        city_success(*this, actor, city, detected, 0xb8d11e4b, 0x26235ad5, affected);
+        return -1;
+    });
+}
+
+// Linux XP2 RVA 0x2dbdca0
+void xp1::SpyFomentUnrest::ResolveFomentUnrest(const ops::Manager& actor, found_city::Record* city) const {
+    if (!city) return;
+    const auto* context = world.placement.terrain.builder.game.identities;
+    if (!context) throw std::invalid_argument("missing identity context for Foment Unrest");
+    const auto& rules = world.city_rules;
+    const auto level = Hash(world.unit(actor).spy.experience.GetLevel());
+    const auto loyalty = rules.UnrestBaseLoyaltyChange() + level * rules.UnrestLevelLoyaltyChange();
+    const auto identity = rules.UnrestBaseIdentityChange() + level * rules.UnrestLevelIdentityChange();
+    city->identity.ChangeLoyalty(*context, Id(loyalty << 8));
+    city->identity.ChangeAccumulatedIdentity(*context, actor.context.owner, Id(identity << 8));
+}
+
+// Linux XP2 RVA 0x2dbd410
+void xp1::SpyFomentUnrest::ResolveOperation(ops::Manager& actor) const {
+    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+        auto& owner = world.placement.terrain.builder.game.players.at(city.key.owner);
+        ResolveFomentUnrest(actor, &owner.cities.at(city.key.id));
+        city_success(*this, actor, city, detected, 0x898b452a, 0xf93b5168, {&city.key.owner, 1});
+        return -1;
+    });
+}
+
+// Linux XP2 RVA 0x2dbf8c0
+const governors::Instance* xp1::SpyNeutralizeGovernor::GetEnemyGovernor(const found_city::Record* city) const {
+    if (!city) return nullptr;
+    return world.governors.at(city->key.owner).GetAssignedGovernor(city->key);
+}
+
+// Linux XP2 RVA 0x2dbf8f0
+Id xp1::SpyNeutralizeGovernor::GetNeutralizationDuration(const ops::Manager& actor) const {
+    const auto base = world.city_rules.NeutralizeGovernorBaseTurns();
+    const auto level = world.unit(actor).spy.experience.GetLevel();
+    return AdjustWholeForGameSpeed(grants(world).economic, Id(Hash(base) + level));
+}
+
+// Linux XP2 RVA 0x2dbf830
+const governors::Instance* xp1::SpyNeutralizeGovernor::NeutralizeGovernor(const found_city::Record* city,
+        const ops::Manager&, Id turns) const {
+    if (!city) return nullptr;
+    auto& manager = world.governors.at(city->key.owner);
+    const auto* governor = manager.GetAssignedGovernor(city->key);
+    if (governor && turns > 0 && governor->type != -1) {
+        if (auto* editable = manager.EditGovernor(governor->type)) {
+            manager.UnassignGovernor(*editable, false, true);
+            editable->ChangeNeutralizedTurns(manager, turns);
+        }
+    }
+    return governor;
+}
+
+// Linux XP2 RVA 0x2dbee90
+void xp1::SpyNeutralizeGovernor::ResolveOperation(ops::Manager& actor) const {
+    const auto duration = GetNeutralizationDuration(actor);
+    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+        NeutralizeGovernor(&city, actor, duration);
+        city_success(*this, actor, city, detected, 0x7f306589, 0xe143d966, {&city.key.owner, 1});
+        return -1;
+    });
+}
 
 // Linux XP2 RVA 0x2db25b0
 bool SpySabotageProduction::CanStart(const ops::Manager& actor, const ops::Operation&,
@@ -1874,7 +2317,7 @@ Id SpySabotageProduction::GetTimeToComplete(const ops::Manager& actor) const {
 
 // Linux XP2 RVA 0x2db3520
 bool SpySabotageProduction::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_district(world, actor);
+    deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
@@ -1903,7 +2346,7 @@ Id SpyDisruptRocketry::GetTimeToComplete(const ops::Manager& actor) const {
 
 // Linux XP2 RVA 0x2daf670
 bool SpyDisruptRocketry::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_district(world, actor);
+    deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
@@ -1932,7 +2375,7 @@ Id SpyGreatWorkHeist::GetTimeToComplete(const ops::Manager& actor) const {
 
 // Linux XP2 RVA 0x2db12d0
 bool SpyGreatWorkHeist::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_district(world, actor);
+    deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
@@ -1961,7 +2404,7 @@ Id SpyRecruitPartisans::GetTimeToComplete(const ops::Manager& actor) const {
 
 // Linux XP2 RVA 0x2db2410
 bool SpyRecruitPartisans::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_district(world, actor);
+    deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
@@ -1990,7 +2433,7 @@ Id SpySiphonFunds::GetTimeToComplete(const ops::Manager& actor) const {
 
 // Linux XP2 RVA 0x2db4510
 bool SpySiphonFunds::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_district(world, actor);
+    deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
@@ -2019,7 +2462,7 @@ Id SpyStealTechBoost::GetTimeToComplete(const ops::Manager& actor) const {
 
 // Linux XP2 RVA 0x2db5840
 bool SpyStealTechBoost::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_district(world, actor);
+    deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
