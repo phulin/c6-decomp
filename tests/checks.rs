@@ -148,6 +148,7 @@ cpp_checks!(player_effects);
 cpp_checks!(player_grants);
 cpp_checks!(player_bonuses);
 cpp_checks!(player_requirements);
+cpp_checks!(game_requirements);
 cpp_checks!(relation_requirements);
 cpp_checks!(treaty_requirements);
 cpp_checks!(envoy_requirements);

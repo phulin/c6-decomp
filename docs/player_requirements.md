@@ -18,3 +18,24 @@ The research differential counts completed technologies and civics without repea
 ## Evidence
 
 The Linux symbol tables in the supplied research and the pinned XP2 executable establish the entry points, comparisons, subscriptions and callback filters. Tests use synthetic player, city, research, government and era state. They exercise both matching and ignored events. No new original-engine comparison was run. Missing live components fail the affected predicate safely where the native code assumes valid bindings. No automatic global dispatch or stock argument loader is implied.
+
+## Game and configuration checks
+
+`GameConditions` binds the game era manager, player interfaces, configuration,
+map and resolved trait collections. Forward `GameEras::effects.era_changed`
+with the previous and next era. The three era checks compare chronology
+indices, including ties between different definitions. Each callback
+invalidates only on a qualifying destination, so a later nonqualifying
+transition can leave a cached success even when a fresh test would fail.
+
+The level check hashes the two arguments independently. An empty
+argument leaves that side unrestricted. The leader check compares the
+configured sex strings exactly. Map feature presence is captured at
+initialization, including the final plot in the map.
+
+At `0x2380340` both trait collection return values are discarded and the
+player test returns NotMet. The game test at `0x23b5630` accepts the first
+match on a living major. Both initializers retain a pointer into temporary
+string storage in XP2. The simulator owns the text to keep lookups defined.
+The [tests](functions/game_requirements.tsv) cover these differences on
+synthetic definitions. Native runtime string lifetime has no live comparison.
