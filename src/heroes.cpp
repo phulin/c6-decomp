@@ -1,6 +1,7 @@
 #include "c6/heroes.hpp"
 #include "c6/archaeology.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/building_overrides.hpp"
 #include "c6/eras.hpp"
 #include "c6/fortify.hpp"
 #include "c6/player_grants.hpp"
@@ -556,6 +557,14 @@ bool Player::IsHeroUnitAlive(Int hero) const {
     for (const auto& [key, unit] : roster.at(id).units)
         if (unit.hero_class == hero) return true;
     return false;
+}
+
+// Linux XP2 RVA 0x2659d70
+void Manager::OnCityBuildingOverrideAdded(CityRecord& city, Int old_type, Int new_type) const {
+    std::string old_name;
+    if (!city_transfer::GetBuildingNameOverride(city.buildings, old_type, old_name)) return;
+    const Int hero = property(city.properties, city_hero, -1);
+    if (hero != -1 && name_override) name_override(city, new_type, hero);
 }
 
 // Linux XP2 RVA 0x2657010

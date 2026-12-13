@@ -13,3 +13,6 @@ rva	implementation	test	status	limits
 0x2352060	c6::city_transfer::AdjustPlayerValidBuilding::Initialize	tests/city_transfer.cpp building_replacements	implemented	Supplied names in collection order
 0x2352110	c6::city_transfer::AdjustPlayerValidBuilding::Apply	tests/city_transfer.cpp building_replacements	implemented	Bound player building rules
 0x2352130	c6::city_transfer::AdjustPlayerValidBuilding::Remove	tests/city_transfer.cpp building_replacements	implemented	Bound player building rules
+0x28685f0	c6::city_transfer::GetBuildingNameOverride	tests/city_transfer.cpp building_replacements	implemented	Stored names represented by strings
+0x28686b0	c6::city_transfer::SetBuildingNameOverride	tests/city_transfer.cpp building_replacements	implemented	Stored names represented by strings
+0x2659d70	c6::heroes::Manager::OnCityBuildingOverrideAdded	tests/city_transfer.cpp building_replacements	implemented	Supplied localization and name assignment callback

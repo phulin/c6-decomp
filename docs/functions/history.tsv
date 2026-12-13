@@ -28,10 +28,10 @@ rva	implementation	test	status	limits
 0x29e1f50	c6::history::Manager::SubscribeImprovementDestroyedByUnit	tests/history.cpp camps	implemented	-
 0x29e1fc0	c6::history::Manager::OnImprovementDestroyedByUnit	tests/history.cpp camps	implemented	Live builder definition, unit and city views. Invalid definition or missing owner rejected defensively.
 0x29e2730	c6::history::Manager::SubscribePlayerLevyMilitary	tests/history.cpp levies	implemented	-
-0x29e27a0	c6::history::Manager::OnPlayerLevyMilitary	tests/history.cpp levies	implemented	Bind the capital lookup and relation queries to the live roster.
+0x29e27a0	c6::history::Manager::OnPlayerLevyMilitary	tests/history.cpp levies	implemented	Live capital and bound relation queries.
 0x29e2990	c6::history::Manager::SubscribePlayersMet	tests/history.cpp contacts	implemented	-
 0x29e2a00	c6::history::Manager::OnPlayersMet	tests/history.cpp contacts	implemented	Event player IDs resolve through the roster. Supply World Builder generation state.
 0x29e3ce0	c6::history::BuildingConstructedMomentDispatcher::Initialize	tests/history.cpp buildings	implemented	Definition indices resolved from building and district hashes.
 0x29e84f0	c6::history::Manager::VisitCampNeighbor	tests/history.cpp camps	implemented	First qualifying city in native neighborhood order.
 0x29e8620	c6::history::Manager::VisitLevyNeighbor	tests/history.cpp levies	implemented	Last qualifying enemy major in native neighborhood order.
-0x29e87d0	c6::history::BuildingConstructedMomentDispatcher::OnBuildingConstructed	tests/history.cpp buildings	implemented	Supply both trait collections and the building replacement comparison. Uses live city districts.
+0x29e87d0	c6::history::BuildingConstructedMomentDispatcher::OnBuildingConstructed	tests/history.cpp buildings	implemented	Bound trait collections and building definitions. Uses live city districts.

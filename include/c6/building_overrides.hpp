@@ -7,6 +7,9 @@ namespace c6::heroes { struct Manager; }
 
 namespace c6::city_transfer {
 
+bool GetBuildingNameOverride(const CityBuildings&, Int building, std::string&);
+void SetBuildingNameOverride(CityBuildings&, Int building, const std::string&);
+
 // Keep this state for the lifetime of the player's building rules. Definition
 // and trait spans are borrowed, while the ordered replacement list is owned.
 struct BuildingOverrides {
@@ -17,7 +20,6 @@ struct BuildingOverrides {
     BuildingTraits traits;
     std::vector<Pair> replacements;
     const heroes::Manager* heroes = nullptr;
-    std::function<void(Record&, Int old_type, Int new_type)> hero_name{};
     std::function<void(Hash event, Int player)> report{};
 
     BuildingOverrides(World&, Int, std::span<const BuildingDefinition>, const BuildingTraits&);

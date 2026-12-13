@@ -1444,18 +1444,37 @@ void building_replacements() {
           !BuildingOverrides::Conflicts({0, 1}, {0, 1}) &&
           !BuildingOverrides::Conflicts({0, 1}, {1, 0}), "one matching side blocks an override");
     heroes::Manager heroes{world.pressure};
-    changes.heroes = &heroes;
+    f.grants.hero_manager = &heroes;
     std::string trace;
-    changes.hero_name = [&](Record& target, Int before, Int after) {
-        check(&target == &city && before == 0 && after == 1 &&
+    std::string name = "unchanged";
+    SetBuildingNameOverride(city.buildings, -1, "invalid");
+    check(!GetBuildingNameOverride(city.buildings, -1, name) && city.buildings.names.empty() &&
+          !GetBuildingNameOverride(city.buildings, 0, name) && name == "unchanged", "no name override");
+    SetBuildingNameOverride(city.buildings, 0, "first");
+    city.buildings.names.emplace_back(0, "second");
+    SetBuildingNameOverride(city.buildings, 0, "third");
+    check(GetBuildingNameOverride(city.buildings, 0, name) && name == "first" &&
+          city.buildings.names.back().second == "third", "read first override, edit last");
+    SetBuildingNameOverride(city.buildings, 0, "");
+    SetBuildingNameOverride(city.buildings, 2, "");
+    check(city.buildings.names.size() == 2 && GetBuildingNameOverride(city.buildings, 2, name) &&
+          name.empty(), "empty name erases a match but still inserts a missing key");
+    heroes.name_override = [&](Record& target, Int after, Int hero) {
+        check(&target == &city && hero == 4 && after == 1 &&
               city.buildings.HasBuilding(1) && local.GetGreatWorkInSlot(1, 0) == -1,
               "hero hook runs after slot creation and before relocation");
+        SetBuildingNameOverride(target.buildings, after, "renamed");
         trace += 'H';
     };
     changes.report = [&](Hash event, Int owner) {
         check(event == 0xa8dbf775 && owner == 0, "replacement event");
         trace += 'R';
     };
+    heroes.OnCityBuildingOverrideAdded(city, 0, 1);
+    city.properties[0x64a77ab9].Set(-1);
+    heroes.OnCityBuildingOverrideAdded(city, 0, 1);
+    city.properties[0x64a77ab9].Set(4);
+    heroes.OnCityBuildingOverrideAdded(city, 1, 2);
     changes.OnCityBuildingOverrideAdded(city, 0, 1);
     heroes.enabled = true;
     changes.OnCityBuildingOverrideRemoved(city, 0, 1);
@@ -1466,6 +1485,7 @@ void building_replacements() {
     check(trace.empty() && city.buildings.HasBuilding(0) && changes.replacements.empty(),
           "invalid override and mismatched effective building leave city intact");
     check(effect.Apply(subject), "apply valid building effect");
+    check(GetBuildingNameOverride(city.buildings, 1, name) && name == "renamed", "successor name");
     check(trace == "HR" && player.GetBuildBuilding(0) == 1 && !player.CanEverConstruct(0) &&
           !city.buildings.HasBuilding(0) && city.buildings.GetBuildingLocation(1) == site &&
           city.buildings.GetEraCreated(1) == 2 && !city.buildings.IsPillaged(1),

@@ -96,9 +96,34 @@ void BuildingOverrides::ReplaceBuilding(Record& city, Int old_type, Int new_type
         slots.ChangeExtraGreatWorkSlots(new_type, row.slot, row.count, *production->slot_rules);
 }
 
+// Linux XP2 RVA 0x28685f0
+bool GetBuildingNameOverride(const CityBuildings& buildings, Int type, std::string& result) {
+    if (type == -1) return false;
+    for (const auto& [building, name] : buildings.names) {
+        if (building != type) continue;
+        result = name;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28686b0
+void SetBuildingNameOverride(CityBuildings& buildings, Int type, const std::string& name) {
+    if (type == -1) return;
+    auto& names = buildings.names;
+    for (auto it = names.rbegin(); it != names.rend(); ++it) {
+        if (it->first != type) continue;
+        if (name.empty()) names.erase(std::prev(it.base()));
+        else it->second = name;
+        return;
+    }
+    names.emplace_back(type, name);
+}
+
 // Linux XP2 RVA 0x26ac3c0
 void BuildingOverrides::OnCityBuildingOverrideAdded(Record& city, Int old_type, Int new_type) const {
-    if (heroes && heroes->IsActive() && hero_name) hero_name(city, old_type, new_type);
+    const auto* manager = heroes ? heroes : world.cities.grants.hero_manager;
+    if (manager && manager->IsActive()) manager->OnCityBuildingOverrideAdded(city, old_type, new_type);
 }
 
 // Linux XP2 RVA 0x26ac410

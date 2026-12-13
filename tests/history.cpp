@@ -371,7 +371,7 @@ void levies() {
     capital.name = "South";
     f.yields.players.slots[4] = {4, &f.viewer};
     f.set_city(capital.GetLocation(), 4, 8);
-    h.capital = [&](Id player) { return player == 4 ? &capital : nullptr; };
+    capital.identity.capital = true;
     h.OnPlayerLevyMilitary(-1, 4);
     h.OnPlayerLevyMilitary(0, -1);
     h.OnPlayerLevyMilitary(0, 1);
@@ -430,11 +430,14 @@ void buildings() {
     plot_yield::DistrictState airport{5}, academy{1, true}, stadium{4, true}, aquatics{3, true};
     f.city.plot_state.districts = {&airport, &academy, &stadium, &aquatics};
     f.set_city(f.city.GetLocation(), 0, 42);
+    const auto same = h.same_or_replacement;
+    const Id replacements[]{0, 1, 2, 3};
+    rows[4].replaces = replacements;
     std::vector<Id> seen;
     h.same_or_replacement = [&](auto defs, Id built, Id requested) {
         check(defs.data() == rows.data(), "live building definitions");
         seen.push_back(requested);
-        return built == requested || built == 4;
+        return same(defs, built, requested);
     };
     BuildingConstructedMomentDispatcher d{{h}};
     f.game.game_attached = false;

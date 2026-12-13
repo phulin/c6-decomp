@@ -157,6 +157,7 @@ struct Manager {
     void OnFindWonder(Int player, Int feature);
     void OnFindNewContinent(Int player, Int continent);
     void OnCityConquered(CityRecord*);
+    void OnCityBuildingOverrideAdded(CityRecord&, Int old_type, Int new_type) const;
     void OnPlayerChangedEra(Int player);
     void OnTechnologyResearched(Player*);
     void OnDistrictConstructed(Int owner);

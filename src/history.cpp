@@ -1,6 +1,7 @@
 #include "c6/history.hpp"
 
 #include "c6/capabilities.hpp"
+#include "c6/building_overrides.hpp"
 #include "c6/player_events.hpp"
 #include "c6/relation_requirements.hpp"
 #include "c6/relations.hpp"
@@ -71,7 +72,8 @@ std::string Moment::GetCityName() const { return city_name; }
 
 Manager::Manager(eras::GameEras& world, const teleport_operations::World& map,
                  const requirements::RelationQueries& relations)
-    : eras(world), cities(map), diplomacy(relations) {}
+    : eras(world), cities(map), diplomacy(relations),
+      same_or_replacement(city_transfer::BuildingOverrides::AreSameOrReplacement) {}
 
 Manager::~Manager() {
     for (auto& disconnect : dispatcher_listeners) disconnect();
@@ -332,8 +334,17 @@ void Manager::VisitLevyNeighbor(const Map::Plot* plot, Id owner, Id& result) con
 void Manager::OnPlayerLevyMilitary(Id owner, Id target) {
     auto& game = eras.game;
     if (!game.game_attached || owner == -1 || target == -1) return;
-    if (!capital) throw std::logic_error("missing levy capital lookup");
-    const auto* city = capital(target);
+    const auto* city = capital ? capital(target) : nullptr;
+    if (!capital) {
+        const auto& players = cities.terrain.builder.game.players;
+        if (const auto it = players.find(target); it != players.end()) {
+            for (const auto& [key, record] : it->second.cities) {
+                if (!record.IsCapital()) continue;
+                city = &record;
+                break;
+            }
+        }
+    }
     if (!city || !game.map) return;
     Id enemy = -1;
     game.map->IterateNeighbors(city->GetLocation(), 6,

@@ -4,7 +4,7 @@ The [function records](functions/history.tsv) cover 35 implemented addresses and
 
 ## Integration
 
-Construct `history::Manager` with the game's [eras](eras.md), the city and plot lookups shared with teleport operations, and live relation queries. Set the initializer's capability manager and supply moment definitions keyed by type hash, building definitions on the game signals, the player's resolved civilization and leader trait spans, a capital lookup and the building replacement comparison. Keep all borrowed views alive and consistent. The separate World Builder generation flag is a host input.
+Construct `history::Manager` with the game's [eras](eras.md), the city and plot lookups shared with teleport operations, and live relation queries. Set the initializer's capability manager and supply moment definitions keyed by type hash, building definitions on the game signals, and the player's resolved civilization and leader trait spans. The default capital lookup uses the live city roster. The building comparison uses the direct replacement links in the definitions. Keep all borrowed views alive and consistent. The separate World Builder generation flag is a host input.
 
 Call `Initialize(keys)` once after installing definitions. It registers two variant names, resets records and subscribes. The reset slot is at `0x3acff40` in the XP2 vtable. The subscription capability is `0xf10572be`. The recording capability is `0xdf1fe6a1`. Direct subscriptions clear on reset. The registry's building listener remains until shutdown. Call `Uninitialize()` before reinitialization. Only the four supported event types are wired here. Further native subscribers and persistence remain open.
 
