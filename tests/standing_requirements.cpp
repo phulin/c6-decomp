@@ -189,6 +189,163 @@ struct Town {
     }
 };
 
+void achievements() {
+    Fixture f;
+    Town a, b;
+    a.bind(f.context);
+    b.bind(f.subject);
+    score::BuildingDefinition defs[]{{true}, {true}, {false}};
+    f.context.score.building_definitions = f.subject.score.building_definitions = defs;
+    a.buildings.entries = {{0}, {}, {2}};
+    b.buildings.entries = {{0}, {}, {2}};
+    PlayerBuiltWonder wonder(f.players, f.data, {.ratio_q8 = 512});
+    PlayerBuiltWonder reversed(f.players, f.data, {.ratio_q8 = -256});
+    check(wonder.GetTypeName() == "REQUIREMENT_PLAYER_BUILT_WONDER" &&
+          wonder.Initialize(f.parameters) && !wonder.IsMet() &&
+          reversed.Initialize(f.parameters) && reversed.IsMet(), "wonder ratio directions");
+    WorkerCityID own{1, 3}, other{2, 3};
+    b.buildings.entries[1].location = 1;
+    f.signals.building.Emit(nullptr, 1, 1, true);
+    f.signals.building.Emit(&own, 1, 256, true);
+    f.signals.building.Emit(&own, 2, 1, true);
+    f.signals.building.Emit(&other, 1, 1, true);
+    check(!wonder.IsMet() && wonder.Test() == Met, "owner, wonder and low count byte");
+    f.signals.building.Emit(&own, 1, 1, false);
+    check(wonder.IsMet() && !reversed.IsMet(), "exact double");
+    a.buildings.entries.clear();
+    b.buildings.entries.clear();
+    wonder.OnBuildingCompleted(own);
+    check(!wonder.IsMet(), "neither side has a wonder");
+
+    great_people::GreatPeople game;
+    game.classes.resize(1);
+    game.individuals = {{-1, 2}, {0, 2}};
+    game.present = {{0, -1, 1, 2, 17}};
+    great_people::Player owner{.id = 0, .alive = true, .can_earn_great_people = true,
+        .has_spawn_location = [](Int) { return true; }};
+    great_people::GreatPeoplePoints points(game, &owner);
+    f.data.people = &game;
+    f.data.points[0] = &points;
+    PlayerCanEverEarnGreatPersonClass eligible(f.players, f.data, {.type = 0});
+    PlayerGotGreatPerson count(f.players, f.data, {.minimum_q8 = 511, .ratio_q8 = 512});
+    PlayerGotGreatPerson negative(f.players, f.data, {.ratio_q8 = -256});
+    f.context.score.great_people = f.subject.score.great_people = &game.past;
+    check(eligible.GetTypeName() == "REQUIREMENT_PLAYER_CAN_EVER_EARN_GREAT_PERSON_CLASS" &&
+          count.GetTypeName() == "REQUIREMENT_PLAYER_GOT_GREAT_PERSON" &&
+          eligible.Initialize(f.parameters) && eligible.IsMet() &&
+          count.Initialize(f.parameters) && !count.IsMet() &&
+          negative.Initialize(f.parameters) && !negative.IsMet(), "availability and empty timeline");
+    game.past.timeline = {{0, 0}, {0, 1}};
+    check(negative.Test() == NotMet, "default minimum delta one");
+    game.past.timeline.push_back({0, 1});
+    owner.has_spawn_location = [](Int) { return false; };
+    StandingUnit foreign{2, false, 0}, unit{1, false, 1};
+    f.data.great_person.Emit(nullptr, 0, 0, 0);
+    check(eligible.IsMet() && !count.IsMet(), "null creation");
+    f.data.great_person.Emit(&unit, 0, 0, 0);
+    check(eligible.IsMet() && eligible.Test() == NotMet && count.IsMet(), "class from unit, count from history");
+    game.past.timeline = {{0, 0}, {0, 0}, {0, 1}};
+    f.data.great_person.Emit(&foreign, 0, 0, 0);
+    check(!eligible.IsMet() && count.IsMet() && !negative.IsMet(), "any owner triggers class availability only");
+    count.OnGreatPersonGained(unit);
+    negative.OnGreatPersonGained(unit);
+    check(!count.IsMet() && negative.IsMet(), "negative ratio");
+    owner.has_spawn_location = [](Int) { return true; };
+    eligible.OnGreatPersonCreated(&foreign);
+    check(eligible.IsMet(), "spawn restored");
+
+    PlayerHasAtLeastNumMilitaryUnits troops(f.players, f.data, {.minimum_q8 = 511});
+    check(troops.GetTypeName() == "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS" &&
+          troops.Initialize(f.parameters) && !troops.IsMet(), "military threshold");
+    combat::MeleeUnit melee;
+    stats::Unit roster[]{{melee, 0, 2, 5}};
+    f.context.stats.units = roster;
+    StandingUnit military{0, true}, civilian{0, false}, opponent{1, true};
+    f.data.created.Emit(nullptr, nullptr);
+    f.data.created.Emit(&civilian, nullptr);
+    f.data.created.Emit(&opponent, &own);
+    check(!troops.IsMet() && troops.Test() == Met, "combat and context owner filters");
+    f.data.created.Emit(&military, nullptr);
+    check(troops.IsMet(), "ranged unit counted");
+    melee.delayed_death = true;
+    f.data.destroyed.Emit(&military);
+    check(!troops.IsMet(), "delayed death removed");
+    melee.delayed_death = false;
+    troops.OnUnitCreatedOrDestroyed(&military);
+    check(troops.IsMet(), "direct refresh");
+}
+
+void walls() {
+    Fixture f;
+    Town town;
+    town.bind(f.subject);
+    town.buildings.entries = {{0, 0, true}, {}, {0}, {0}};
+    research::GameTechs techs;
+    civics::GameCulture civics;
+    techs.definitions = {{1}};
+    civics.definitions = {{1}};
+    techs.nodes = {{0}};
+    civics.nodes = {{0}};
+    research::PlayerTechs tech(techs);
+    civics::PlayerCulture culture(civics);
+    tech.acquired = {true};
+    culture.acquired = {false};
+    f.context.view.techs = &tech;
+    f.context.view.culture = &culture;
+    f.players.technologies = &techs;
+    f.players.civics = &civics;
+    WallDefinition defs[]{{0, 100}, {1, 50, 0, 0}, {2, 0}, {3, {}}};
+    auto high = std::make_shared<PlayerWallThreshold>(f.players, f.data, 384);
+    auto low = std::make_shared<PlayerWallThreshold>(f.players, f.data, 384, false);
+    auto equal = std::make_shared<PlayerWallThreshold>(f.players, f.data, 512);
+    auto below = std::make_shared<PlayerWallThreshold>(f.players, f.data, 512, false);
+    check(high->GetTypeName() == "REQUIREMENT_PLAYER_AVERAGE_WALL_LEVEL_THRESHOLD" &&
+          high->Initialize(f.parameters) && !high->IsMet() && low->Initialize(f.parameters) &&
+          !low->IsMet(), "empty definitions");
+    f.data.walls = defs;
+    WorkerCityID subject{1, 1}, context{0, 1};
+    f.signals.built.Emit(&context, true);
+    check(!high->IsMet() && high->Test() == Met, "context city does not invalidate");
+    f.signals.built.Emit(&subject, false);
+    check(high->IsMet() && !low->IsMet() && equal->Initialize(f.parameters) && !equal->IsMet() &&
+          below->Initialize(f.parameters) && !below->IsMet(), "one unlocked type, strict equality");
+    culture.acquired[0] = true;
+    f.data.building_pillaged.Emit(&subject, 0, true);
+    check(!high->IsMet() && low->IsMet(), "pillaged building counts, both prerequisites met");
+    tech.acquired[0] = false;
+    f.signals.destroyed.Emit(nullptr);
+    f.signals.building.Emit(nullptr, 0, 0, true);
+    f.data.building_destroyed.Emit(nullptr, 0, 0, true);
+    f.data.building_pillaged.Emit(nullptr, 0, true);
+    check(!high->IsMet(), "missing event cities ignored");
+    f.signals.building.Emit(&subject, 2, 0, false);
+    check(high->IsMet(), "tech prerequisite checked, any building triggers");
+    town.buildings.entries[1].location = 1;
+    f.signals.building.Emit(&subject, 1, 1, true);
+    check(equal->IsMet(), "locked types still count in the numerator");
+    town.buildings.entries[0].location = -1;
+    f.data.building_destroyed.Emit(&subject, 0, -1, true);
+    check(!equal->IsMet() && high->IsMet(), "removal recount");
+    defs[0].hit_points = -1;
+    high->OnBuildingPillageChanged(&subject, 1, false);
+    check(!high->IsMet() && low->Test() == NotMet, "no available type");
+    defs[0].hit_points = 100;
+    high->OnBuildingConstructed(&subject, 0, 1, true);
+    check(high->IsMet(), "direct construction");
+    f.subject.score.cities = {};
+    f.signals.destroyed.Emit(&subject);
+    check(!high->IsMet() && !low->IsMet(), "no cities");
+    town.bind(f.subject);
+    high->OnCityBuilt(&subject);
+    check(high->IsMet(), "direct foundation");
+    town.buildings.entries.clear();
+    high->OnBuildingDestroyed(&subject, 1, 1, false);
+    low->OnCityDestroyed(&subject);
+    check(!high->IsMet() && low->IsMet(), "zero built");
+    high.reset();
+    f.signals.built.Emit(&subject, true);
+}
+
 void cities() {
     Fixture f;
     Town a, b;
@@ -238,6 +395,8 @@ int main() {
         live_tourism();
         economy();
         cities();
+        achievements();
+        walls();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
