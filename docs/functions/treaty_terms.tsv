@@ -1,0 +1,42 @@
+rva	implementation	test	status	limits
+0x206f6f0	c6::deals::Agreements::GetAgreementType	tests/treaty_terms.cpp Proposal	implemented	Reads subtype
+0x2952210	c6::deals::Treaties::TechHash	tests/treaty_terms.cpp Wire	implemented	Dense collection hashes, unknown hashes preserved
+0x2952230	c6::deals::Treaties::TechIndex	tests/treaty_terms.cpp Wire	implemented	Dense technology definitions
+0x29523b0	c6::deals::Treaties::AllianceIndex	tests/treaty_terms.cpp Alliances	implemented	Dense alliance definitions
+0x2980ec0	c6::diplomacy::DiplomaticRelations::SetJointWarTarget	tests/treaty_terms.cpp WarTerms	implemented	Sentinel partner follows native triangular offset when in range
+0x2984690	c6::diplomacy::DiplomaticRelations::SetResearchAgreementTech	tests/treaty_terms.cpp Research	implemented	Signal subscribers supplied
+0x2984840	c6::diplomacy::DiplomaticRelations::GetResearchAgreementTech	tests/treaty_terms.cpp Research	implemented	Self returns no technology
+0x2984860	c6::deals::Treaties::SetAtWar	tests/treaty_terms.cpp Peace	implemented	First contact, expulsion and optional visibility subscribers supplied
+0x2984e60	c6::diplomacy::DiplomaticRelations::StartedWarWith	tests/treaty_terms.cpp Peace	implemented	Checks the initiator against the first player
+0x2984e80	c6::diplomacy::DiplomaticRelations::GetWarChangedTurn	tests/treaty_terms.cpp Peace	implemented	Self returns -1
+0x2984ed0	c6::diplomacy::DiplomaticRelations::GetJointWarTarget	tests/treaty_terms.cpp WarTerms	implemented	Valid pairs
+0x2aa6610	c6::deals::Treaties::MakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Ordered living roster and teams supplied
+0x2aa67b0	c6::deals::Treaties::IndividualMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Occupation, influence, notifications and event consumers supplied
+0x2aa6ba0	c6::deals::Treaties::CanMakePeaceWith	tests/treaty_terms.cpp Peace	implemented	Gameplay result only, localized reasons omitted
+0x2aa8840	c6::deals::Treaties::GetPlayerWithAllianceType	tests/treaty_terms.cpp Alliances	implemented	Uses the player's current ordered living majors
+0x2aa9390	c6::deals::Treaties::IsDealItemValid	tests/treaty_terms.cpp WarTerms	implemented	War type and declaration queries supplied. See Research and Alliances too
+0x2aabc10	c6::deals::Treaties::ComputeResearchAgreementTurns	tests/treaty_terms.cpp Research	implemented	Q8 science inputs and loaded boost definitions, nonzero percentage
+0x2c68a70	c6::deals::Instance::FindItemByType	tests/treaty_terms.cpp Proposal	implemented	Exact class and optional subtype, bidirectional fallback
+0x2c6b0a0	c6::deals::Agreements::Agreements	tests/treaty_terms.cpp Proposal	implemented	Base defaults with unsigned -1 subtype
+0x2c6b0c0	c6::deals::Agreements::~Agreements	tests/treaty_terms.cpp Borders	implemented	Calls Revoke on destruction
+0x2c6b100	c6::deals::Agreements::Revoke	tests/treaty_terms.cpp Borders	implemented	See also WarTerms and Research for symmetric relation writes
+0x2c6b280	c6::deals::Agreements::DoTurn	tests/treaty_terms.cpp Research	implemented	Sender tick, invalidation, source 5 boost and revoke
+0x2c6b380	c6::deals::Agreements::Enact	tests/treaty_terms.cpp Borders	implemented	Seven subtypes. War action dispatch supplied. See Alliances, Research, Peace, WarTerms
+0x2c6b7c0	c6::deals::Agreements::IsValid	tests/treaty_terms.cpp Alliances	implemented	Base check and subtype branches. See Research and WarTerms too
+0x2c6bad0	c6::deals::Agreements::IsStillValid	tests/treaty_terms.cpp Research	implemented	Tech and war conditions. See WarTerms too
+0x2c6bc90	c6::deals::Agreements::IsBidirectional	tests/treaty_terms.cpp Proposal	implemented	One-way borders and third-party war
+0x2c6bcc0	c6::deals::Agreements::IsEquivalent	tests/treaty_terms.cpp Proposal	implemented	Bilateral class plus subtype fallback
+0x2c6bd30	c6::deals::Agreements::IsMutuallyExclusiveWith	tests/treaty_terms.cpp Proposal	implemented	Peace excluded
+0x2c6bd80	c6::deals::Agreements::Read	tests/treaty_terms.cpp Wire	implemented	Proposal-only base reader, legacy subtype tail
+0x2c6bdc0	c6::deals::Agreements::Write	tests/treaty_terms.cpp Wire	implemented	Base writer and version two
+0x2c6bde0	c6::deals::Agreements::ReadParameters	tests/treaty_terms.cpp Wire	implemented	Integer variant map, resolves research value
+0x2c6be80	c6::deals::Agreements::WriteParameters	tests/treaty_terms.cpp Wire	implemented	Writes technology hash into a map copy
+0x2c6bf10	c6::deals::Agreements::SetAgreementType	tests/treaty_terms.cpp Proposal	implemented	Updates subtype
+0x2c6bf20	c6::deals::Agreements::Assign	tests/treaty_terms.cpp Proposal	implemented	Same-class base assignment
+0x2c6bf60	c6::deals::Agreements::Create	tests/treaty_terms.cpp Proposal	implemented	Allocator tracking omitted
+0x2c6bfd0	c6::deals::Agreements::Find	tests/treaty_terms.cpp Borders	implemented	Active agreement lookup in player deal order
+0x2c6d460	c6::deals::Agreements::MakeAssociated	tests/treaty_terms.cpp Proposal	partial	Bilateral counterpart only, no occupied cities
+0x2c6d840	c6::deals::Agreements::IsAssociatedWith	tests/treaty_terms.cpp Proposal	partial	Reverse agreements only, no occupied cities
+0x2c6d900	c6::deals::Agreements::ValidateAssociated	tests/treaty_terms.cpp Proposal	partial	Agreement counterpart, integer parameters, no occupied cities
+0x2c6da40	c6::deals::IsActionTypeAlliance	tests/treaty_terms.cpp Alliances	implemented	Six action hashes
+0x2c6db20	c6::deals::Agreements::GetType	tests/treaty_terms.cpp Proposal	implemented	Class hash distinct from stored type

@@ -1,0 +1,416 @@
+#include "c6/treaty_terms.hpp"
+
+#include "c6/deal_messages.hpp"
+#include "c6/message_stream.hpp"
+
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <tuple>
+
+namespace {
+using namespace c6::deals;
+using c6::diplomacy::RelationSignal;
+using A = Agreements;
+constexpr Id tech_hash = 0xa0b1c2d3;
+constexpr Id alliance_hash = 0x89abcdef;
+
+void Check(bool test, const char* description) {
+    if (!test) throw std::runtime_error(description);
+}
+
+struct Game {
+    c6::Treasury money{0};
+    c6::TreasuryInputs gold;
+    c6::PlayerResources stock{c6::Economic{100}, {}};
+    c6::diplomacy::PlayerDiplomacy players[4];
+    c6::diplomacy::DiplomaticRelations relations{4};
+    std::array<Int, 4> alive{0, 2, 1, 3};
+    std::array<Id, 2> techs{0x12345678, tech_hash}, alliances{alliance_hash, 0x12345678};
+    Treaties rules{relations, techs, alliances, alive};
+    Context context;
+    Manager manager{context};
+
+    Game() {
+        context.turn = 12;
+        context.treaties = &rules;
+        for (Int id : alive) {
+            players[id].player = id;
+            players[id].alive_majors.assign(alive.begin(), alive.end());
+            relations.players[id] = &players[id];
+            context.players.emplace(id, Player{money, gold, stock});
+        }
+    }
+};
+
+void Proposal() {
+    Game g;
+    auto& c = g.context;
+    auto term = A::Create(c);
+    Check(term->subtype == UINT32_MAX && term->GetType() == 0x8bbf84cc &&
+          term->from == -1 && !term->stored_type && !term->IsEnacted(), "agreement constructor");
+    term->SetAgreementType(A::open_borders);
+    Check(term->GetAgreementType() == A::open_borders && !term->IsBidirectional(), "one-way access");
+    A a{c, 0, 1, 30, A::open_borders};
+    A b{c, 1, 0, 30, A::open_borders};
+    a.id = 9;
+    a.locked = true;
+    a.parameters[43] = {8, 3};
+    Check(!a.IsEquivalent(b) && !a.IsAssociatedWith(b) && !g.rules.IsDealItemValid(0, a),
+          "directed borders, separate proposal eligibility predicate");
+    Check(&term->Assign(a) == term.get() && term->IsEquivalent(a) && term->parameters == a.parameters &&
+          &term->Assign(*term) == term.get(), "typed assignment");
+    Gold other{c};
+    term->Assign(other);
+    Check(term->IsEquivalent(a) && !term->IsMutuallyExclusiveWith(a), "cross-class assignment skipped");
+    a.subtype = b.subtype = A::research;
+    b.duration = 2;
+    b.parameters[A::value_key] = {1};
+    Check(a.IsBidirectional() && a.IsEquivalent(b) && a.IsAssociatedWith(b) &&
+          a.IsMutuallyExclusiveWith(b), "bilateral equivalence ignores duration and technology");
+    b.from = 2;
+    Check(a.IsEquivalent(b) && !a.IsAssociatedWith(b), "association requires reversed players");
+    Check(a.ValidateAssociated(b) && a.IsAssociatedWith(b) && b.duration == 30 && b.locked &&
+          b.parameters.at(A::value_key).bits == UINT32_MAX && !a.ValidateAssociated(other),
+          "reverse term receives missing value sentinel");
+    a.subtype = b.subtype = A::peace;
+    Check(!a.IsMutuallyExclusiveWith(b) && !a.IsEquivalent(other), "peace exception");
+    std::vector<std::unique_ptr<Item>> linked;
+    a.MakeAssociated(linked);
+    term->MakeAssociated(linked);
+    Check(linked.size() == 1 && a.IsAssociatedWith(*linked.front()), "only bilateral generated");
+    Instance offer{c, 0, 1};
+    auto& forward = offer.Append<A>(0, 1, 30, A::peace);
+    offer.AddItem(linked.front());
+    Check(offer.items.size() == 2 && offer.FindItemByType(1, 0, A::type) == &forward &&
+          offer.FindItemByType(0, 1, A::type, A::peace) == &forward &&
+          !offer.FindItemByType(0, 1, A::type, A::alliance) &&
+          !offer.FindItemByType(0, 1, Instance::any_type), "class exact, zero subtype wildcard");
+    c.evaluate_q8 = [](Int, const Instance&) -> Int { throw std::runtime_error("peace exemption"); };
+    g.manager.UpdateDiploModifiers(offer, 0, 1);
+    Instance detached{offer};
+    Check(detached.IsEquivalent(offer) && detached.items[0]->deal == &detached &&
+          detached.RemoveItemByID(detached.items[0]->id) && detached.items.empty(),
+          "proposal copy retains both and removal visits counterpart");
+}
+
+void Wire() {
+    Game g;
+    auto& c = g.context;
+    Check(g.rules.TechHash(1) == tech_hash && g.rules.TechHash(tech_hash) == tech_hash &&
+          g.rules.TechHash(44) == UINT32_MAX && g.rules.TechIndex(tech_hash) == 1 &&
+          g.rules.TechIndex(1) == 1 && g.rules.TechIndex(0xdeadcafe) == -1, "index/hash rules");
+    A term{c, 0, 1, 10, A::research}, decoded{c};
+    term.parameters[A::value_key] = {1, 3};
+    std::stringstream params;
+    term.WriteParameters(params);
+    const auto bytes = params.str();
+    Check(bytes.size() == 28 && bytes[0] == 1 && bytes[4] == 1 && bytes[12] == 2 &&
+          bytes.substr(24) == "\xd3\xc2\xb1\xa0" && term.parameters.at(A::value_key) == Parameter{1, 3},
+          "hash on wire, source variant unchanged");
+    decoded.SetAgreementType(A::research);
+    decoded.ReadParameters(params);
+    Check(decoded.parameters.at(A::value_key) == Parameter{1}, "research index restored");
+    std::stringstream body;
+    term.Write(body);
+    Check(body.str().size() == 72 && body.str()[68] == 2, "version two suffix");
+    decoded.Read(body);
+    Check(decoded.IsEquivalent(term) && decoded.parameters.at(A::value_key).bits == 1, "item reader");
+    std::stringstream legacy{body.str().substr(0, 68)};
+    legacy.seekp(0, std::ios::end);
+    c6::message_stream::Write(legacy, 1);
+    c6::message_stream::Write(legacy, A::open_borders);
+    decoded.Read(legacy);
+    Check(decoded.subtype == A::open_borders, "legacy subtype read after base parameters");
+    Instance offer{c, 0, 1};
+    offer.Append<A>(0, 1, 3, A::open_borders);
+    offer.Append<A>(1, 0, 3, A::alliance).parameters[A::value_key] = {alliance_hash, 3};
+    offer.Append<A>(0, 1, 3, A::research).parameters[A::value_key] = {1};
+    namespace msg = c6::deal_messages;
+    msg::DiplomacyDeal order{msg::Action::accepted, 1, 0, offer}, copy{c};
+    std::stringstream stream;
+    order.PutInBufferBody(stream);
+    copy.SetFromBufferBody(stream);
+    Check(copy.proposal.IsEquivalent(offer) && copy.proposal.items[1]->parameters == offer.items[1]->parameters &&
+          copy.proposal.items[2]->parameters == offer.items[2]->parameters && stream.peek() == EOF,
+          "mixed agreement message round trip");
+}
+
+void Borders() {
+    for (Int tick : {0, 1, 3}) {
+        std::vector<Int> events;
+        Game g;
+        auto& c = g.context;
+        auto& recipient = g.players[1];
+        auto* deal = g.manager.GetWorkingDeal(Direction::outgoing, 0, 1);
+        auto& term = deal->Append<A>(0, 1, 3, A::open_borders);
+        g.relations.effects.signal = [&](RelationSignal event, Int a, Int b, Int value) {
+            Check(event == RelationSignal::borders && a == 1 && b == 0, "receiver gets access");
+            if (value) Check(!term.IsEnacted(), "access before enactment stamp");
+            events.push_back(value);
+        };
+        Check(term.IsValid(deal) == 1 && !deal->FindItemByType(1, 0, A::type) &&
+              g.manager.EnactWorkingDeal(0, 1) == 1, "enact live proposal");
+        Check(recipient.open_borders_from[0] == 1 && !g.players[0].open_borders_from[1] &&
+              A::Find(g.manager, 1, 0, A::open_borders) == &term &&
+              !A::Find(g.manager, 0, 1, A::peace), "active lookup accepts either participant");
+        c.turn = 14;
+        g.manager.DoTurn(0);
+        Check(term.IsEnacted() && term.IsStillValid(), "last active turn");
+        c.turn = 15;
+        Check(!A::Find(g.manager, 0, 1, A::open_borders), "skip expired before cleanup");
+        g.manager.DoTurn(tick);
+        Check(!recipient.open_borders_from[0] && recipient.borders_closed_turn[0] == 15 &&
+              !g.manager.GetDealByID(1000) && events == std::vector<Int>{1, 0},
+              "sender, receiver and global removal all revoke once");
+    }
+    Game g;
+    auto& c = g.context;
+    auto& count = g.players[1].open_borders_from[0];
+    count = 1;
+    A term{c, 0, 1, 30, A::open_borders};
+    term.Enact(1);
+    c.initialized = false;
+    term.Revoke();
+    Check(term.IsEnacted() && count == 2, "teardown guard");
+    c.initialized = true;
+    term.Revoke();
+    term.Revoke();
+    Check(!term.IsEnacted() && count == 1, "leave another access source intact");
+    {
+        A temporary{c, 0, 1, 30, A::open_borders};
+        temporary.Enact(1);
+    }
+    Check(count == 1, "destructor revokes active access");
+    A pact{c, 0, 1, 30, A::defensive_pact};
+    pact.Enact(2);
+    Check(g.relations.IsInDefensivePact(0, 1), "pact established");
+    g.rules.SetAtWar(c, 0, 1, 22);
+    pact.DoTurn(2);
+    Check(!pact.IsEnacted() && !g.relations.IsInDefensivePact(1, 0), "war revokes pact early");
+}
+
+void Alliances() {
+    Game g;
+    auto& c = g.context;
+    A term{c, 0, 1, 1, A::alliance};
+    for (Id kind : {0x8b40aa67u, 0x955d33b6u, 0x0c2ac2e9u, 0x19af6f33u, 0x55d1522du, A::alliance})
+        Check(IsActionTypeAlliance(kind), "all six action ids");
+    Check(!IsActionTypeAlliance(A::research) && term.IsValid(nullptr) == 2 &&
+          g.rules.AllianceIndex(10) == -1 && g.rules.AllianceIndex(alliance_hash) == 0,
+          "missing alliance value");
+    term.parameters[A::value_key] = {alliance_hash};
+    Check(!term.IsValid(nullptr), "requires friendship");
+    g.relations.SetHasDeclaredFriendship(1, 0, true, 2);
+    g.relations.SetIsAllied(1, 2, 0, 3);
+    Check(g.rules.GetPlayerWithAllianceType(1, 0) == 2 && !term.IsValid(nullptr), "occupied kind");
+    g.relations.SetIsAllied(1, 2, -1, 4);
+    Check(term.IsValid(nullptr) == 1 && g.rules.IsDealItemValid(0, term), "available kind");
+    term.Enact(9);
+    Check(g.relations.GetAllianceType(0, 1) == 0 && g.players[0].open_borders_from[1] == 1 &&
+          g.players[1].open_borders_from[0] == 1, "alliance grants both directions");
+    ++c.turn;
+    term.DoTurn(9);
+    Check(!term.IsEnacted() && g.relations.IsAllied(0, 1), "alliance expiry belongs to world upkeep");
+    term.to = term.from;
+    Check(term.IsValid(nullptr) == 0, "base rejection precedes subtype");
+}
+
+void Research() {
+    using namespace c6::research;
+    for (Int tick : {0, 1}) {
+        GameTechs graph;
+        graph.nodes = {{0}, {1}};
+        graph.definitions = {{20}, {100}};
+        graph.boosts = {{0, 50}, {1, 40}, {1, 10}};
+        PlayerTechs left{graph}, right{graph};
+        std::vector<Int> boosts;
+        Game g;
+        auto& c = g.context;
+        auto& r = g.relations;
+        r.technologies = &graph;
+        r.sources[0].techs = &left;
+        r.sources[1].techs = &right;
+        for (Int owner : {0, 1}) {
+            r.sources[owner].research_effects.boost = [&, owner](BoostReport report, Int tech, Int, Int source) {
+                if (report != BoostReport::triggered) return;
+                Check(tech == 1 && source == 5 && r.GetResearchAgreementTech(1, 0) == 1, "boost before revoke");
+                boosts.push_back(owner);
+            };
+        }
+        g.rules.science_q8 = [](Int) { return 0; };
+        Check(g.rules.ComputeResearchAgreementTurns(0, 1, 1) == 100, "no science fallback");
+        g.rules.science_q8 = [](Int p) { return p == 0 ? 10 * 256 : 20 * 256 + 128; };
+        Check(g.rules.ComputeResearchAgreementTurns(0, 1, 1) == 16, "sum both boosts and floor Q8 duration");
+        r.SetResearchAgreementTech(1, 0, 0, 3);
+        Check(r.GetResearchAgreementTech(0, 1) == 0 && r.GetResearchAgreementTech(0, 0) == -1,
+              "symmetric research");
+        auto* deal = g.manager.GetWorkingDeal(Direction::outgoing, 0, 1);
+        auto& term = deal->Append<A>(0, 1, 1, A::research);
+        Check(g.manager.EnactWorkingDeal(0, 1) == 2 && g.manager.next_id == 1000,
+              "missing technology preserves proposal");
+        term.parameters[A::value_key] = {tech_hash};
+        Check(g.rules.IsDealItemValid(0, term), "researchable agreement");
+        Check(g.manager.EnactWorkingDeal(0, 1) == 1 && term.duration == 16 && term.IsStillValid() &&
+              r.GetResearchAgreementTech(1, 0) == 1, "research duration replaces proposal");
+        Check(!g.rules.IsDealItemValid(0, term), "duplicate research agreement");
+        c.turn += 16;
+        g.manager.DoTurn(tick);
+        Check(r.GetResearchAgreementTech(0, 1) == -1 && r.pairs[r.index(0, 1)].research_turn == 28,
+              "research cleared on both paths");
+        if (tick == 0) {
+            Check(boosts == std::vector<Int>{0, 1} && left.boost_triggered[1] && right.boost_triggered[1],
+                  "sender upkeep triggers both boosts in order");
+        } else {
+            Check(boosts.empty() && !left.boost_triggered[1], "destruction alone grants no boost");
+            A early{c, 0, 1, 30, A::research};
+            early.parameters[A::value_key] = {1};
+            early.Enact(99);
+            right.acquired[1] = true;
+            Check(!early.IsStillValid() && !early.IsExpired(), "known tech invalidates early");
+            early.DoTurn(99);
+            Check(!early.IsEnacted() && boosts.empty(), "invalidated agreement grants nothing");
+        }
+    }
+}
+
+void WarTerms() {
+    Game g;
+    auto& c = g.context;
+    auto& r = g.relations;
+    A term{c, 0, 1, 15, A::joint_war};
+    Int checks = 0;
+    std::vector<Id> types;
+    g.rules.war_type_allowed = [&](Int actor, bool joint, Id war, Int other, Int target) {
+        Check(actor == 0 && other == 1 && target == 2 && joint == term.IsBidirectional(), "type operands");
+        types.push_back(war);
+        return war != 0xd75800ed;
+    };
+    g.rules.can_declare = [&](Int actor, Int target, Id war, bool flag, bool skip, Int value) {
+        Check((actor == 0 || actor == 1) && target == 2 && war == 0x1d3fe969 && flag &&
+              !skip && value == -1, "declaration arguments");
+        return ++checks > 1;
+    };
+    Check(term.IsValid(nullptr) == 2 && term.IsBidirectional(), "missing target");
+    term.parameters[A::value_key] = {2};
+    c.players.at(2).major = false;
+    Check(term.IsValid(nullptr) == 2 && !checks, "minor invalid");
+    c.players.at(2).major = true;
+    Check(!g.rules.IsDealItemValid(0, term) && !checks, "both must know the target");
+    r.SetHasMet(0, 2, 1);
+    r.SetHasMet(1, 2, 1);
+    r.SetHasDeclaredFriendship(0, 2, true, 1);
+    Check(!g.rules.IsDealItemValid(0, term) && !checks, "friend protected");
+    r.SetHasDeclaredFriendship(0, 2, false, 1);
+    c.players.at(1).team = c.players.at(2).team = 5;
+    Check(!term.IsValid(nullptr) && !checks, "teammate protected");
+    c.players.at(2).team = -1;
+    Check(term.IsValid(nullptr) == 0 && term.IsValid(nullptr) == 1 && checks == 3 &&
+          types.back() == 0x73b8c966, "war eligibility fallback and both declarations");
+    std::vector<Int> sent;
+    g.rules.send_war_action = [&](Int owner, Int target, Id type, bool enabled) {
+        Check(target == 2 && enabled && type == (sent.size() < 2 ? 0x1d3fe969u : 8u), "war action payload");
+        sent.push_back(owner);
+        g.rules.SetAtWar(c, owner, target, Int(type));
+    };
+    term.Enact(1);
+    Check(term.IsStillValid() && r.GetJointWarTarget(1, 0) == 2 && sent == std::vector<Int>{0, 1},
+          "joint target and ordered actions");
+    g.rules.SetAtWar(c, 0, 2, -1);
+    Check(!term.IsStillValid() && term.IsValid(nullptr) == 0, "joint and third party conditions differ");
+    ++c.turn;
+    term.DoTurn(1);
+    Check(!term.IsEnacted() && r.GetJointWarTarget(1, 2) == 2 &&
+          r.pairs[r.index(1, 2)].joint_turn == c.turn, "sentinel partner uses native triangular offset");
+    r.SetJointWarTarget(1, 0, -1, c.turn);
+    term.subtype = A::third_party_war;
+    term.parameters[A::war_type_key] = {8, 3};
+    Check(!term.IsBidirectional() && term.IsValid(nullptr) == 1 && types.back() == 8 && checks == 4,
+          "explicit war type, third-party sender joins existing war");
+    term.Enact(2);
+    Check(term.IsStillValid() && sent == std::vector<Int>{0, 1, 0}, "third-party sends once");
+    term.Revoke();
+    Check(r.GetJointWarTarget(0, 1) == 2 && r.IsAtWar(0, 2), "revocation does not make peace");
+}
+
+void Peace() {
+    Game g;
+    auto& c = g.context;
+    auto& r = g.relations;
+    auto& rules = g.rules;
+    std::vector<Int> events;
+    rules.expel = [&](Int a, Int b, Int why) { events.push_back(100 * why + a * 10 + b); };
+    rules.visibility_blocker = [&](Int a, Int b, bool value) { events.push_back((value ? 1 : -1) * (10*a+b)); };
+    g.players[0].denounced_turn[1] = g.players[1].denounced_turn[0] = 11;
+    rules.SetAtWar(c, 0, 1, 10);
+    Check(r.HasMet(1, 0) && r.StartedWarWith(0, 1) && !r.StartedWarWith(1, 0) && !r.StartedWarWith(1, 1) &&
+          r.GetWarChangedTurn(1, 0) == 12 && r.GetWarChangedTurn(0, 0) == -1 &&
+          !g.players[0].HasDenounced(1) && !g.players[1].HasDenounced(0) &&
+          events == std::vector<Int>{301, 310, 10, 10, 1}, "war setup and asymmetric blockers");
+    c.turn = 21;
+    Check(!rules.CanMakePeaceWith(c, 0, 1, false) && rules.CanMakePeaceWith(c, 0, 1, true),
+          "minimum duration bypass");
+    rules.IndividualMakePeaceWith(c, 0, 1, false);
+    Check(r.IsAtWar(0, 1), "premature peace ignored");
+    r.speed.scaling = {{0xafc894aa, 100, {{10, 9}}}};
+    Check(rules.CanMakePeaceWith(c, 0, 1, false), "diplomatic scaling override");
+    r.speed.scaling.clear();
+    rules.permanent_war = true;
+    Check(!rules.CanMakePeaceWith(c, 0, 1, true), "permanent war");
+    rules.permanent_war = false;
+    c.players.at(2).major = false;
+    c.players.at(2).suzerain = 1;
+    Check(!rules.CanMakePeaceWith(c, 0, 2, true), "cannot settle while fighting suzerain");
+    c.turn = 22;
+    r.SetHasMet(0, 2, 5);
+    r.SetHasMet(1, 2, 5);
+    g.players[0].weariness[1] = 2200;
+    g.players[1].weariness[0] = 500;
+    events.clear();
+    rules.can_receive_influence = [](Int) { return true; };
+    rules.unblock_influence = [&](Int a, Int b) { events.push_back(500 + 10*a+b); };
+    rules.reset_occupied = [&](Int a, Int b) { events.push_back(600 + 10*a+b); };
+    r.effects.signal = [&](RelationSignal type, Int, Int, Int) {
+        Check(type == RelationSignal::peace && g.players[0].weariness[1] == 200 &&
+              !g.players[1].weariness[0], "mutual decay before signal");
+        events.push_back(700);
+    };
+    rules.notify_peace = [&](Id type, Int recipient, Int, Int) {
+        Check(type == 0x492b0432, "major peace notification");
+        events.push_back(800 + recipient);
+    };
+    r.effects.report = [&](Id event, Int, Int, Int) {
+        Check(event == 0x41d2c9c0, "peace report");
+        events.push_back(900);
+    };
+    A peace{c, 0, 1, 10, A::peace};
+    peace.Enact(5);
+    Check(!r.IsAtWar(0, 1) && !g.players[0].at_war[1] && !r.StartedWarWith(0, 1) &&
+          r.GetWarChangedTurn(0, 1) == 22 && events == std::vector<Int>{
+              401, 410, -10, -10, -1, 510, 601, 610, 700, 800, 802, 801, 900},
+          "peace writes, subscriber order and observers with both contacts");
+    Game teams;
+    for (Int i : teams.alive) teams.context.players.at(i).team = i % 2;
+    teams.rules.SetAtWar(teams.context, 0, 1, 10);
+    teams.rules.SetAtWar(teams.context, 2, 3, 10);
+    teams.rules.MakePeaceWith(teams.context, 0, 1, false);
+    Check(teams.relations.IsAtWar(2, 3), "team gate");
+    teams.rules.MakePeaceWith(teams.context, 0, 1, true);
+    Check(!teams.relations.IsAtWar(2, 3) && !teams.relations.IsAtWar(0, 1), "peace reaches team pairs");
+}
+} // namespace
+
+int main() {
+    try {
+        Proposal();
+        Wire();
+        Borders();
+        Alliances();
+        Research();
+        WarTerms();
+        Peace();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

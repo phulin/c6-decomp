@@ -7,7 +7,7 @@ rva	implementation	test	status	limits
 0x2c67ec0	c6::deals::Instance::AddItem(unique_ptr&)	tests/deals.cpp TestProposalOwnership	implemented	Transfers ownership of non-null item
 0x2c67ee0	c6::deals::Instance::Instance(Context&)	tests/deals.cpp TestProposalTerms	implemented	No players, ID zero
 0x2c67f10	c6::deals::Instance::Instance(const Instance&)	tests/deals.cpp TestProposalOwnership	implemented	Uses partial proposal assignment
-0x2c67f50	c6::deals::Instance::Assign	tests/deals.cpp TestProposalOwnership	partial	Unenacted gold and resources only, integer parameter subset
+0x2c67f50	c6::deals::Instance::Assign	tests/deals.cpp TestProposalOwnership	partial	Unenacted gold, resources and agreements, integer parameter subset
 0x2c68040	c6::deals::Instance::IsEquivalent	tests/deals.cpp TestProposalOwnership	implemented	One-to-one matches independent of order
 0x2c68120	c6::deals::Instance::FindEquivalent	tests/deals.cpp TestProposalOwnership	implemented	Optional exclusion list by identity
 0x2c68270	c6::deals::Instance::RemoveItem	tests/deals.cpp TestInstance	implemented	Valid index represents the native erase iterator
@@ -73,9 +73,9 @@ rva	implementation	test	status	limits
 0x2c74460	c6::deals::Manager::ClearWorkingDeal	tests/deals.cpp TestWorking	implemented	Working deals only
 0x2c74480	c6::deals::Manager::AreWorkingDealsEqual	tests/deals.cpp TestProposalOwnership	implemented	Incoming and outgoing slots
 0x2c744d0	c6::deals::Manager::AddDeal	tests/deals.cpp TestRegistry	implemented	Enacted IDs supplied before insertion
-0x2c745c0	c6::deals::Manager::CreateDealItem	tests/deals.cpp TestProposalOwnership	partial	Only gold and resource registrations
+0x2c745c0	c6::deals::Manager::CreateDealItem	tests/deals.cpp TestProposalOwnership	partial	Gold, resource and agreement registrations
 0x2c74730	c6::deals::Manager::EnactWorkingDeal	tests/deals.cpp TestWorking	implemented	Supplied diplomacy and reporting calls
-0x2c748c0	c6::deals::Manager::UpdateDiploModifiers	tests/deals.cpp TestModifiers	implemented	Supplied exemption lookup, AI evaluations and blackboard changes
+0x2c748c0	c6::deals::Manager::UpdateDiploModifiers	tests/deals.cpp TestModifiers	implemented	Peace exemption lookup with optional override. Evaluations and blackboard changes supplied
 0x2c749e0	c6::deals::Manager::RemoveExpiredDeals	tests/deals.cpp TestRegistry	implemented	Expiration report supplied
 0x2c75470	c6::deals::Manager::DoTurn	tests/deals.cpp TestUpkeep	implemented	Activation caller supplies player and stable manager bindings
 0x2c75b90	c6::deals::Manager::EditPlayerWorkingDeals(Int)	tests/deals.cpp TestWorking	implemented	Per-player working list

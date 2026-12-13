@@ -1,4 +1,5 @@
 #include "c6/deals.hpp"
+#include "c6/treaty_terms.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -10,7 +11,7 @@ Int Add(Int a, Int b) { return static_cast<Int>(std::int64_t{a} + b); }
 Int Negate(Int a) { return static_cast<Int>(-std::int64_t{a}); }
 
 bool AtWar(const Item& item) {
-    return item.context.at_war && item.context.at_war(item.from, item.to);
+    return item.context.AtWar(item.from, item.to);
 }
 
 Int Reject(const Context& context, Reason reason) {
@@ -333,7 +334,8 @@ Instance& Instance::Assign(const Instance& source) {
     if (&source == this) return *this;
     if (source.enacted) throw std::invalid_argument("expected an unenacted proposal");
     for (const auto& item : source.items) {
-        if (item->IsEnacted() || (item->GetType() != Gold::type && item->GetType() != Resources::type))
+        if (item->IsEnacted() || (item->GetType() != Gold::type &&
+            item->GetType() != Resources::type && item->GetType() != Agreements::type))
             throw std::invalid_argument("unsupported proposal term");
     }
     ClearItems();
@@ -451,10 +453,11 @@ Int Instance::GetItemCount(Int from, Int to, Id type, Id value) const {
     return count;
 }
 
-// Partial. Only the two implemented registrations are available.
+// Partial. Only the implemented registrations are available.
 // Linux XP2 RVA 0x2c745c0
 std::unique_ptr<Item> Manager::CreateDealItem(Context& context, Id type) {
     switch (type) {
+    case Agreements::type: return Agreements::Create(context);
     case Gold::type: return std::make_unique<Gold>(context);
     case Resources::type: return std::make_unique<Resources>(context);
     default: return {};
@@ -540,7 +543,8 @@ void Instance::RemoveExpiredItems() {
             continue;
         }
         if (AtWar(item) && !signaled) {
-            const bool sender_started = context.started_war && context.started_war(item.from, item.to);
+            const bool sender_started = context.started_war ? context.started_war(item.from, item.to)
+                : context.treaties && context.treaties->relations.StartedWarWith(item.from, item.to);
             if (context.war_expiration) {
                 if (sender_started) context.war_expiration(item.from, item.to, item);
                 else context.war_expiration(item.to, item.from, item);
@@ -638,8 +642,9 @@ Int Manager::EnactWorkingDeal(Int first, Int second) {
 
 // Linux XP2 RVA 0x2c748c0
 void Manager::UpdateDiploModifiers(const Instance& deal, Int first, Int second) {
-    if (context_.find_item_by_type &&
-        context_.find_item_by_type(deal, first, second, 0x8bbf84cc, 0x209afa81)) return;
+    if (context_.find_item_by_type
+        ? context_.find_item_by_type(deal, first, second, Agreements::type, Agreements::peace)
+        : deal.FindItemByType(first, second, Agreements::type, Agreements::peace) != nullptr) return;
     if (!context_.evaluate_q8) return;
     const Int a = context_.evaluate_q8(first, deal) >> 8;
     const Int b = context_.evaluate_q8(second, deal) >> 8;

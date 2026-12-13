@@ -20,6 +20,9 @@ struct Relationship {
     Int met_turn = -1, friendship_turn = -1, alliance_turn = -1, permanent_turn = -1, pact_turn = -1;
     Int grievance = 0, holder = -1, grievance_turn = -1;
     Int tension = 0, tension_turn = -1;
+    Int research_tech = -1, research_turn = -1;
+    Int joint_target = -1, joint_turn = -1;
+    Int war_turn = -1, aggressor = -1, aggressor_turn = -1;
 };
 
 struct GovernorModifiers {
@@ -40,7 +43,7 @@ struct RelationSources {
 };
 
 enum class RelationSignal {
-    friendship, pact, alliance_started, alliance_ended, alliance_level, borders
+    friendship, pact, alliance_started, alliance_ended, alliance_level, borders, research_started, research_ended, peace
 };
 
 struct RelationEffects {
@@ -84,6 +87,12 @@ struct DiplomaticRelations : movement::Relations {
     void SetHasDeclaredFriendship(Int a, Int b, bool value, Int turn);
     [[nodiscard]] bool IsInDefensivePact(Int a, Int b) const;
     void SetIsInDefensivePact(Int a, Int b, bool value, Int turn);
+    void SetResearchAgreementTech(Int a, Int b, Int tech, Int turn);
+    [[nodiscard]] Int GetResearchAgreementTech(Int a, Int b) const;
+    void SetJointWarTarget(Int a, Int b, Int target, Int turn);
+    [[nodiscard]] Int GetJointWarTarget(Int a, Int b) const;
+    [[nodiscard]] bool StartedWarWith(Int a, Int b) const;
+    [[nodiscard]] Int GetWarChangedTurn(Int a, Int b) const;
     [[nodiscard]] Int GetAllianceType(Int a, Int b) const;
     [[nodiscard]] Int GetDeclaredAllianceTurn(Int a, Int b) const;
     void SetIsAllied(Int a, Int b, Int type, Int turn);

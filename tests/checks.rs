@@ -120,6 +120,7 @@ cpp_checks!(improvement_capture);
 cpp_checks!(improvement_entry);
 cpp_checks!(treasury);
 cpp_checks!(city_turn);
+cpp_checks!(treaty_terms);
 cpp_checks!(deals);
 cpp_checks!(deal_messages);
 cpp_checks!(diplomacy);

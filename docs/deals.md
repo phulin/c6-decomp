@@ -1,7 +1,8 @@
 # Diplomatic deal upkeep
 
 The [function records](functions/deals.tsv) cover working deals, enactment,
-per-player upkeep and expiration for gold and resource terms. The manager owns
+per-player upkeep and expiration for gold, resources and
+[agreement terms](treaty_terms.md). The manager owns
 each enacted deal once. Both parties refer to the same object in insertion
 order. Working deals live in separate outgoing and incoming slots for each
 ordered pair.
@@ -121,12 +122,12 @@ ELF relocations for the gold and resource vtables at `0x3aea510` and
 of 10 comes from `GlobalParameters` in the local
 `c6-re/artifacts/linux-granary-growth/native-1/rules/gameplay.sqlite`.
 
-The proposal factory and assignment paths support unenacted gold and
-resource items. Other item classes, generation of new associated terms,
-negotiation choices and active deal saves remain outside this component.
-War relations, AI valuations, the exemption query, diplomacy blackboard
-changes, visibility and event subscribers are supplied. Omitted queries
-default to peace, no exemption and no AI valuation. Callbacks must preserve
+The proposal factory and assignment paths support unenacted gold,
+resources and agreements. Other item classes, negotiation choices and
+active deal saves remain outside this component. The peace exemption uses
+the proposal lookup unless overridden. Treaty bindings supply war relations.
+Without war queries or bindings, the default is peace. Valuations, diplomacy
+blackboard changes, visibility and event subscribers are external. Callbacks must preserve
 the lists being visited. Reporting uses callbacks and reason codes. Logging
 and localization are omitted. These functions make no direct RNG calls.
 

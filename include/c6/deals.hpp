@@ -29,6 +29,8 @@ struct Player {
     std::function<void(Int, Int)> import_started{};
     bool valid = true;
     bool alive = true;
+    bool major = true;
+    Int team = -1, suzerain = -1;
 
     void BeginExportResource(Int resource, Int amount);
     void EndExportResource(Int resource, Int amount);
@@ -36,6 +38,7 @@ struct Player {
     void EndImportResource(Int resource, Int amount);
 };
 
+struct Treaties;
 struct Item;
 struct Instance;
 enum class Reason { players, gold, gold_per_turn, resources };
@@ -61,6 +64,10 @@ struct Context {
     std::function<bool(const Instance&, Int, Int, Id, Id)> find_item_by_type{};
     std::function<Int(Int, const Instance&)> evaluate_q8{};
     std::function<void(Int, Int, Int)> change_one_sided_value{};
+
+    // Borrow the game-level treaty bindings through destruction of all deals.
+    Treaties* treaties = nullptr;
+    [[nodiscard]] bool AtWar(Int first, Int second) const;
 
     // Supply loaded resource rows for the proposal stream.
     const plot_yield::Definitions* definitions = nullptr;
@@ -175,6 +182,7 @@ struct Instance {
     [[nodiscard]] bool IsEquivalent(const Instance&) const;
     static constexpr Id any_type = 0xc4facbf2;
     [[nodiscard]] Int GetItemCount(Int from, Int to, Id type, Id value) const;
+    [[nodiscard]] const Item* FindItemByType(Int from, Int to, Id type, Id subtype = 0) const;
     [[nodiscard]] const Item* FindEquivalent(const Item&, std::span<const Item* const> exclude = {}) const;
     bool FindAssociatedItems(const Item&, std::vector<Item*>&) const;
     bool RemoveItemByID(Id);

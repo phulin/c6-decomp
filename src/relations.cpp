@@ -130,6 +130,52 @@ void DiplomaticRelations::SetIsInDefensivePact(Int a, Int b, bool value, Int tur
     signal(effects, RelationSignal::pact, a, b, value);
 }
 
+// Linux XP2 RVA 0x2984690
+void DiplomaticRelations::SetResearchAgreementTech(Int a, Int b, Int tech, Int turn) {
+    auto& pair = pairs.at(index(a, b));
+    pair.research_tech = tech;
+    pair.research_turn = turn;
+    signal(effects, tech == -1 ? RelationSignal::research_ended : RelationSignal::research_started,
+           a, b, tech);
+}
+
+// Linux XP2 RVA 0x2984840
+Int DiplomaticRelations::GetResearchAgreementTech(Int a, Int b) const {
+    return a == b ? -1 : pairs.at(index(a, b)).research_tech;
+}
+
+// Linux XP2 RVA 0x2980ec0
+void DiplomaticRelations::SetJointWarTarget(Int a, Int b, Int target, Int turn) {
+    // Revocation passes -1 for the second participant. GetSymmetricDeal
+    // (0x29885a0) still computes the triangular offset for this sentinel.
+    std::size_t slot;
+    if (b == -1) {
+        const auto offset = std::int64_t{a} * (a + 1LL) / 2 + 1;
+        if (a < 0 || offset > std::int64_t(pairs.size())) return;
+        slot = pairs.size() - offset;
+    } else {
+        slot = index(a, b);
+    }
+    auto& pair = pairs.at(slot);
+    pair.joint_target = target;
+    pair.joint_turn = turn;
+}
+
+// Linux XP2 RVA 0x2984ed0
+Int DiplomaticRelations::GetJointWarTarget(Int a, Int b) const {
+    return pairs.at(index(a, b)).joint_target;
+}
+
+// Linux XP2 RVA 0x2984e60
+bool DiplomaticRelations::StartedWarWith(Int a, Int b) const {
+    return a != b && pairs.at(index(a, b)).aggressor == a;
+}
+
+// Linux XP2 RVA 0x2984e80
+Int DiplomaticRelations::GetWarChangedTurn(Int a, Int b) const {
+    return a == b ? -1 : pairs.at(index(a, b)).war_turn;
+}
+
 // Linux XP2 RVA 0x2983b80
 Int DiplomaticRelations::GetAllianceType(Int a, Int b) const {
     return a == b ? -1 : alliance_types.at(index(a, b));
