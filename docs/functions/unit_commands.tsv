@@ -76,3 +76,22 @@ rva	implementation	test	status	limits
 0x2806630	c6::unit_commands::Cache::RequestCommandImmediate	tests/unit_commands.cpp command_messages	implemented	Host supplies loaded actors and message transport.
 0x2c93ea0	c6::unit_commands::UnitCommands::CanStart	tests/unit_commands.cpp command_messages	implemented	-
 0x2c93ec0	c6::unit_commands::UnitCommands::Request	tests/unit_commands.cpp command_messages	implemented	-
+0x2d516e0	c6::unit_commands::Codec::IndexToHash	tests/unit_commands.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2c19290	c6::unit_commands::Codec::HashToIndex	tests/unit_commands.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d51050	c6::unit_commands::Codec::WriteIndexToHash	tests/unit_commands.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d4ecc0	c6::unit_commands::Codec::WritePromotion	tests/unit_commands.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d4ecf0	c6::unit_commands::Codec::ReadPromotion	tests/unit_commands.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d8f9d0	c6::unit_commands::Codec::WritePromote	tests/unit_commands.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d8fa10	c6::unit_commands::Codec::ReadPromote	tests/unit_commands.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2c9adc0	c6::unit_commands::Codec::WriteUnitID	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2c9ae20	c6::unit_commands::Codec::ReadUnitID	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d51e50	c6::unit_commands::Codec::WriteUnit	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d51e90	c6::unit_commands::Codec::ReadUnit	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d51ce0	c6::unit_commands::Codec::WriteLocation	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d51d20	c6::unit_commands::Codec::ReadLocation	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d28790	c6::unit_commands::Codec::WriteType	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d287b0	c6::unit_commands::Codec::ReadType	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d28530	c6::unit_commands::Codec::WriteRequest	tests/unit_commands.cpp streams, battlecry	partial	Parameter dispatch covers no payload, location, single unit and promotion.
+0x2d28570	c6::unit_commands::Codec::ReadRequest	tests/unit_commands.cpp streams, battlecry	partial	Parameter dispatch covers no payload, location, single unit and promotion.
+0x2d28710	c6::unit_commands::Codec::PutInBufferBody	tests/unit_commands.cpp streams, battlecry	implemented	-
+0x2d28740	c6::unit_commands::Codec::SetFromBufferBody	tests/unit_commands.cpp streams, battlecry	implemented	-

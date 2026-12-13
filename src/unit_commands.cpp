@@ -1,6 +1,9 @@
 #include "c6/unit_commands.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/formation_commands.hpp"
+#include "c6/message_stream.hpp"
+#include <algorithm>
 #include "c6/builder.hpp"
 #include "c6/clan_entry.hpp"
 #include "c6/unit_upgrade.hpp"
@@ -581,6 +584,7 @@ std::unique_ptr<UnitCommand> UnitCommand::CreateMessage() {
 void UnitCommand::Init(Int player, movement::Id id, const Request& order) {
     owner = player;
     unit = id;
+    component_type = 1;
     request = order;
 }
 
@@ -652,6 +656,156 @@ bool UnitCommands::CanStart(Int owner, movement::Id unit, Hash hash, const Value
 // Linux XP2 RVA 0x2c93ec0
 void UnitCommands::Request(Int owner, movement::Id unit, Hash hash, const Values& values) const {
     cache.RequestCommand(owner, unit, hash, values);
+}
+
+namespace wire = message_stream;
+
+// Linux XP2 RVA 0x2d516e0
+Hash Codec::IndexToHash(Int value) const {
+    if (Hash(value) < promotions.size()) return promotions[value];
+    return HashToIndex(Hash(value)) == -1 ? UINT32_MAX : Hash(value);
+}
+
+// Linux XP2 RVA 0x2c19290
+Int Codec::HashToIndex(Hash hash) const {
+    if (hash < promotions.size()) return Int(hash);
+    if (hash == UINT32_MAX) return -1;
+    const auto row = std::ranges::find(promotions, hash);
+    return row == promotions.end() ? -1 : static_cast<Int>(row - promotions.begin());
+}
+
+// Linux XP2 RVA 0x2d51050
+void Codec::WriteIndexToHash(std::ostream& out, Int index) const {
+    wire::Write(out, IndexToHash(index));
+}
+
+// Linux XP2 RVA 0x2d4ecc0
+void Codec::WritePromotion(std::ostream& out, Int index) const {
+    WriteIndexToHash(out, index);
+}
+
+// Linux XP2 RVA 0x2d4ecf0
+Int Codec::ReadPromotion(std::istream& in) const {
+    Hash hash;
+    wire::Read(in, hash);
+    return HashToIndex(hash);
+}
+
+// Linux XP2 RVA 0x2d8f9d0
+void Codec::WritePromote(std::ostream& out, const Promote::ClassParameters& params) const {
+    wire::Write(out, Int{1});
+    wire::Write(out, params.modifiers);
+    WritePromotion(out, params.promotion);
+}
+
+// Linux XP2 RVA 0x2d8fa10
+void Codec::ReadPromote(std::istream& in, Promote::ClassParameters& params) const {
+    Int version;
+    wire::Read(in, version);
+    wire::Read(in, params.modifiers);
+    params.promotion = ReadPromotion(in);
+}
+
+// Linux XP2 RVA 0x2c9adc0
+void Codec::WriteUnitID(std::ostream& out, const NotificationTarget& target) {
+    wire::Write(out, target.owner);
+    wire::Write(out, target.type);
+    wire::Write(out, target.id);
+}
+
+// Linux XP2 RVA 0x2c9ae20
+void Codec::ReadUnitID(std::istream& in, NotificationTarget& target) {
+    NotificationTarget next;
+    wire::Read(in, next.owner);
+    wire::Read(in, next.type);
+    wire::Read(in, next.id);
+    target = next;
+}
+
+// Linux XP2 RVA 0x2d51e50
+void Codec::WriteUnit(std::ostream& out, const NotificationTarget& target, Int modifiers) {
+    wire::Write(out, Int{1});
+    WriteUnitID(out, target);
+    wire::Write(out, modifiers);
+}
+
+// Linux XP2 RVA 0x2d51e90
+void Codec::ReadUnit(std::istream& in, NotificationTarget& target, Int& modifiers) {
+    Int version;
+    wire::Read(in, version);
+    ReadUnitID(in, target);
+    wire::Read(in, modifiers);
+}
+
+// Linux XP2 RVA 0x2d51ce0
+void Codec::WriteLocation(std::ostream& out, PlotCoord location, Int modifiers) {
+    wire::Write(out, Int{1});
+    wire::Write(out, location);
+    wire::Write(out, modifiers);
+}
+
+// Linux XP2 RVA 0x2d51d20
+void Codec::ReadLocation(std::istream& in, PlotCoord& location, Int& modifiers) {
+    Int version;
+    wire::Read(in, version);
+    wire::Read(in, location);
+    wire::Read(in, modifiers);
+}
+
+// Linux XP2 RVA 0x2d28790
+void Codec::WriteType(std::ostream& out, Int id) {
+    wire::Write(out, id);
+}
+
+// Linux XP2 RVA 0x2d287b0
+Int Codec::ReadType(std::istream& in) {
+    Int id;
+    wire::Read(in, id);
+    return id;
+}
+
+// Linux XP2 RVA 0x2d28530
+void Codec::WriteRequest(std::ostream& out, const Request& order) const {
+    WriteType(out, order.runtime_id);
+    wire::Write(out, order.flags);
+    const auto* params = order.parameters.get();
+    if (!params) return;
+    if (auto* p = dynamic_cast<const Promote::ClassParameters*>(params)) WritePromote(out, *p);
+    else if (auto* p = dynamic_cast<const Upgrade::Location*>(params)) WriteLocation(out, p->target, p->modifiers);
+    else if (auto* p = dynamic_cast<const formation_commands::SingleUnit*>(params))
+        WriteUnit(out, p->target, p->modifiers);
+    else throw std::invalid_argument("unknown unit command parameters");
+}
+
+// Linux XP2 RVA 0x2d28570
+void Codec::ReadRequest(std::istream& in, Request& order) const {
+    order.runtime_id = ReadType(in);
+    wire::Read(in, order.flags);
+    registry.MakeParameters(order);
+    auto* params = order.parameters.get();
+    if (!params) return;
+    if (auto* p = dynamic_cast<Promote::ClassParameters*>(params)) ReadPromote(in, *p);
+    else if (auto* p = dynamic_cast<Upgrade::Location*>(params)) ReadLocation(in, p->target, p->modifiers);
+    else if (auto* p = dynamic_cast<formation_commands::SingleUnit*>(params))
+        ReadUnit(in, p->target, p->modifiers);
+    else throw std::invalid_argument("unknown unit command parameters");
+}
+
+// Linux XP2 RVA 0x2d28710
+void Codec::PutInBufferBody(std::ostream& out, const UnitCommand& message) const {
+    wire::Write(out, NotificationTarget{static_cast<std::int16_t>(message.owner),
+                                        message.component_type, message.unit});
+    WriteRequest(out, message.request);
+}
+
+// Linux XP2 RVA 0x2d28740
+void Codec::SetFromBufferBody(std::istream& in, UnitCommand& message) const {
+    NotificationTarget target;
+    wire::Read(in, target);
+    message.owner = target.owner;
+    message.component_type = target.type;
+    message.unit = target.id;
+    ReadRequest(in, message.request);
 }
 
 } // namespace c6::unit_commands

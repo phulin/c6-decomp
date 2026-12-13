@@ -1,6 +1,11 @@
 #include "c6/unit_commands.hpp"
 
+#include "c6/formation_commands.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/unit_lifetime.hpp"
+
+#include <array>
+#include <sstream>
 
 #include <iostream>
 #include <stdexcept>
@@ -459,6 +464,86 @@ void promotion_queries() {
     check(!p.GetResults(a, r, false, &results) && results.arrays.at(0x315247e7).empty(), "empty list");
 }
 
+std::string words(std::initializer_list<Hash> values) {
+    std::string out;
+    for (const auto value : values)
+        for (unsigned shift = 0; shift < 32; shift += 8)
+            out += static_cast<char>(value >> shift);
+    return out;
+}
+
+void streams() {
+    Fixture f;
+    const Hash battlecry = initialization::MakeHash("PROMOTION_BATTLECRY");
+    const Hash rows[]{0x12345678, battlecry}, swapped[]{battlecry, 0x12345678};
+    Codec codec{f.manager, rows}, reverse{f.manager, swapped};
+    check(codec.HashToIndex(1) == 1 && codec.HashToIndex(battlecry) == 1 &&
+          codec.HashToIndex(0x22222222) == -1 && codec.HashToIndex(UINT32_MAX) == -1 &&
+          codec.IndexToHash(0) == rows[0] && codec.IndexToHash(Int(battlecry)) == battlecry &&
+          codec.IndexToHash(-1) == UINT32_MAX && codec.IndexToHash(20) == UINT32_MAX,
+          "promotion references accept indices and known hashes");
+    Request order;
+    Promote::MakeRequests(f.manager, 1, order);
+    order.flags = -2;
+    order.from_user = true;
+    order.parameters->modifiers = 4;
+    UnitCommand sent, received;
+    sent.Init(3, 65537, order);
+    std::stringstream bytes;
+    codec.PutInBufferBody(bytes, sent);
+    check(bytes.str() == words({0x10003, 65537, 13, 0xfffffffe, 1, 4, battlecry}), "promotion body");
+    reverse.SetFromBufferBody(bytes, received);
+    const auto& r = received.request;
+    check(received.owner == 3 && received.component_type == 1 && received.unit == 65537 &&
+          r.runtime_id == 13 && r.flags == -2 && !r.from_user && r.parameters->modifiers == 4 &&
+          dynamic_cast<Promote::ClassParameters&>(*r.parameters).promotion == 0,
+          "receiver resolves promotion by hash");
+    std::ostringstream relayed;
+    reverse.PutInBufferBody(relayed, received);
+    check(relayed.str() == bytes.str(), "promotion remapping preserves bytes");
+    std::istringstream truncated(bytes.str().substr(0, 27));
+    bool rejected = false;
+    try { codec.SetFromBufferBody(truncated, received); }
+    catch (const std::runtime_error&) { rejected = true; }
+    check(rejected, "incomplete promotion word");
+
+    Request decoded;
+    std::stringstream requests;
+    check(Upgrade::MakeRequests(f.manager, {19, 11}, order), "location request");
+    order.parameters->modifiers = 7;
+    codec.WriteRequest(requests, order);
+    check(requests.str() == words({15, 0xfffffffe, 1, 19, 11, 7}), "location layout");
+    codec.ReadRequest(requests, decoded);
+    check(Upgrade::EditParameters(decoded.parameters).target == PlotCoord{19, 11} &&
+          decoded.parameters->modifiers == 7 && decoded.flags == -2, "location decode");
+
+    struct Escort final : Probe {
+        using Probe::Probe;
+        std::shared_ptr<Parameters> MakeParameters() const override {
+            return std::make_shared<formation_commands::SingleUnit>();
+        }
+    };
+    f.manager.Register(std::make_unique<Escort>(formation_commands::enter));
+    order.runtime_id = 3;
+    check(f.manager.MakeParameters(order), "escort factory");
+    auto& escort = dynamic_cast<formation_commands::SingleUnit&>(*order.parameters);
+    escort.target = {-1, 1, 0x80010002};
+    escort.modifiers = -1;
+    std::stringstream units;
+    codec.WriteRequest(units, order);
+    check(units.str() == words({3, 0xfffffffe, 1, 0x1ffff, 0x80010002, UINT32_MAX}), "unit layout");
+    codec.ReadRequest(units, decoded);
+    check(dynamic_cast<formation_commands::SingleUnit&>(*decoded.parameters).target == escort.target &&
+          decoded.parameters->modifiers == -1, "signed owner and modifiers");
+    std::stringstream empty;
+    order.runtime_id = 1;
+    check(f.manager.MakeParameters(order) && !order.parameters, "cancel has no payload");
+    codec.WriteRequest(empty, order);
+    codec.ReadRequest(empty, decoded);
+    check(empty.str() == words({1, 0xfffffffe}) && !decoded.parameters &&
+          decoded.runtime_id == 1 && decoded.flags == -2, "cancel clears prior payload");
+}
+
 void battlecry() {
     // linux-small-unit-promotion, phase 4 before-start and phase 5 duplicate probe.
     PromotionFixture f;
@@ -493,7 +578,19 @@ void battlecry() {
         check(promotion == 7 && !xp.at_threshold && f.mover.CanMove(), "unlocked before finish");
         f.order.push_back(3);
     };
-    f.manager.Start(f.actor, r);
+    std::array<Hash, 8> promotions{};
+    promotions[7] = initialization::MakeHash("PROMOTION_BATTLECRY");
+    Codec codec{f.manager, promotions};
+    UnitCommand sent, received;
+    sent.Init(f.unit.owner, f.unit.id, r);
+    std::stringstream stream;
+    codec.PutInBufferBody(stream, sent);
+    codec.SetFromBufferBody(stream, received);
+    Cache cache{f.manager, [&](Int owner, movement::Id id) {
+        return owner == f.unit.owner && id == f.unit.id ? &f.actor : nullptr;
+    }, {}, {}, {}};
+    received.Execute(cache);
+    check(f.blocking_updates == 1, "decoded promotion dispatched once");
     check(!f.manager.CanStart(f.actor, r) && xp.GetLevel() == 2 && xp.GetExperiencePoints() == 15 &&
           xp.GetExperienceForNextLevel() == 45 && !f.start.CanPromote() && !f.start.notify_needed &&
           !xp.at_threshold && xp.HasPromotion(7) && !f.unit.health.damage && !f.mover.CanMove(),
@@ -554,6 +651,7 @@ int main() {
     queue_commands();
     requests();
     promotion_queries();
+    streams();
     battlecry();
     stored_promotions();
     std::cout << "unit commands passed\n";

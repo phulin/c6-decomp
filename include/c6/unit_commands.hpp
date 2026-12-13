@@ -7,6 +7,8 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <iosfwd>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -219,6 +221,7 @@ struct UnitCommand {
     std::string_view name;
     Int owner = -1;
     movement::Id unit = UINT32_MAX;
+    std::int16_t component_type = 0;
     Request request{};
 
     UnitCommand();
@@ -247,6 +250,31 @@ struct UnitCommands {
     const Cache& cache;
     bool CanStart(Int, movement::Id, Hash, const Values&, bool preview, Values* results) const;
     void Request(Int, movement::Id, Hash, const Values&) const;
+};
+
+struct Codec {
+    const Manager& registry;
+    std::span<const Hash> promotions{};
+
+    Hash IndexToHash(Int) const;
+    Int HashToIndex(Hash) const;
+    void WriteIndexToHash(std::ostream&, Int) const;
+    void WritePromotion(std::ostream&, Int) const;
+    Int ReadPromotion(std::istream&) const;
+    void WritePromote(std::ostream&, const Promote::ClassParameters&) const;
+    void ReadPromote(std::istream&, Promote::ClassParameters&) const;
+    static void WriteUnitID(std::ostream&, const NotificationTarget&);
+    static void ReadUnitID(std::istream&, NotificationTarget&);
+    static void WriteUnit(std::ostream&, const NotificationTarget&, Int modifiers);
+    static void ReadUnit(std::istream&, NotificationTarget&, Int& modifiers);
+    static void WriteLocation(std::ostream&, PlotCoord, Int modifiers);
+    static void ReadLocation(std::istream&, PlotCoord&, Int& modifiers);
+    static void WriteType(std::ostream&, Int);
+    static Int ReadType(std::istream&);
+    void WriteRequest(std::ostream&, const Request&) const;
+    void ReadRequest(std::istream&, Request&) const;
+    void PutInBufferBody(std::ostream&, const UnitCommand&) const;
+    void SetFromBufferBody(std::istream&, UnitCommand&) const;
 };
 
 } // namespace c6::unit_commands

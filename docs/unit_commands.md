@@ -23,7 +23,7 @@ on the underlying managers take precedence over default event delivery.
 
 * `Initialize` releases old handlers in slot order, clears both indexes, reserves 16 entries and runs the XP2 registration pass. The 43 registrations produce 40 dense IDs. XP2 Condemn Heretic, District Production and Name Unit replace slots 9, 6 and 10. XP2 Plunder Trade Route adds slot 39. Bind `Initializer::commands` to replace slot 15 at the end of component initialization, or call `RegisterXP2Upgrade` directly. This second stage is the tail call at `0x2d77f17`.
 * `Register` takes ownership. Replacement preserves both the ID and hash mapping. The host can provide a factory for external handlers, with a flag distinguishing expansion registrations, or replace them later. An unbound command keeps its slot and throws when invoked. Wake, Cancel, Promote and Upgrade have built-in implementations. Bind the clan rules before initialization for Raid Clan and Disperse Clan.
-* `MakeRequest` writes the ID before testing for a miss. The base handler replaces the shared parameters and reads optional scalar fields at keys `0xc65a8ea6` and `0x97b20a17` before dispatching to the parameter reader. The names of these fields and the extra request byte are local conventions. Inputs are decoded 32-bit values. Wire formats and generic typed variant conversion remain external.
+* `MakeRequest` writes the ID before testing for a miss. The base handler replaces the shared parameters and reads optional scalar fields at keys `0xc65a8ea6` and `0x97b20a17` before dispatching to the parameter reader. The names of these fields and the extra request byte are local conventions. Inputs are decoded 32-bit values. Generic typed variant conversion remains external.
 * Both `CanStart` and `GetResults` require permission for tactical commands and an active player. A pause blocks human players. Preview bypasses these turn checks. Either way, a nonempty queue must permit interruption by operation ID −1, and dead or delayed-death units fail. The processor supplies phase and player state when bound. Otherwise use the resolved operation context, which also supplies pause state. Both native checks assume a registered ID once the gates pass. Invalid IDs then throw here.
 * `Execute` validates without a results map before `Start`. Direct `Start` skips validation and ignores an unknown ID. Wake clears pending orders and sets activity to awake. Cancel clears orders. Both send the base command event only for the local owner. Command reports use the operation manager's existing component event sink.
 * Load `hold_cycling` by command hash from the active definitions. Bind `skip_turn::Context::command_holds_cycling` to `Manager::HoldCycling(actor)`. The manager visits handlers in registration order and tries only definitions with HoldCycling set. Each attempt uses an empty command with the resolved ID and a fresh results map. It stops at the first successful full check. The cycling test uses synthetic definitions. In the archived rules, Promote, Wake and Cancel all have HoldCycling clear.
@@ -41,8 +41,22 @@ without looking up the actor. The receiving side checks the unit and
 command again. Only an accepted command updates end-turn blocking.
 `RequestCommandImmediate` checks the live turn and acts without a
 broadcast or blocker update. Both preserve handler-specific validation.
-The message uses a shared request payload. Wire encoding and transport
-are outside the module.
+The in-memory message shares the request payload. The message body
+starts with a component ID, then two 32-bit words for runtime slot and
+flags. The local request byte is omitted. The receiver uses its registered
+handler to allocate the payload. There is no presence marker or length.
+
+The version word is 1 for all three supported payloads. Location and
+unit targets precede modifiers. Promote places modifiers first and writes
+the promotion type hash. The receiver can load the promotion table in a
+different order. Supply the table in runtime index order and the same
+handler slots at both ends. Other parameter subclasses need their own
+stream methods. Transport framing remains external.
+
+The byte layouts are checked with synthetic messages against the pinned
+instructions. The Battlecry state comparison routes the promotion through
+a locally encoded and decoded message. The archived case provides the
+gameplay state and RNG checks, without a captured message body.
 
 The pinned `Messages::UnitCommand` name pointer at `0x3c00630` relocates
 to `0x2f85748`. The constructor sets type `0x493830af`. Manager slots
