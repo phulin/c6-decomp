@@ -4,6 +4,7 @@
 #include "c6/history_religion.hpp"
 #include "c6/history_units.hpp"
 #include "c6/history_climate_trade.hpp"
+#include "c6/history_results.hpp"
 
 #include "c6/capabilities.hpp"
 #include "c6/building_overrides.hpp"
@@ -158,6 +159,7 @@ void Manager::SubscribeToSignals() {
     events.InitializeCivics();
     CongressDispatchers session{{*this}};
     session.InitializeVictoryPoints();
+    CombatOccurredMomentDispatcher{{*this}}.Initialize();
     DisloyalCityKeptMomentDispatcher{{*this}}.Initialize();
     DistrictConstructedMomentDispatcher{{*this}}.Initialize();
     session.InitializeEmergencies();

@@ -213,6 +213,7 @@ private:
     friend struct CityBuiltMomentDispatcher;
     friend struct CityPopulationChangedMomentDispatcher;
     friend struct CityTransferredMomentDispatcher;
+    friend struct CombatOccurredMomentDispatcher;
     friend struct DisloyalCityKeptMomentDispatcher;
     friend struct ResourceMonopolyGained;
     friend struct NationalParkCreatedDispatcher;

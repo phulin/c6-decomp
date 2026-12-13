@@ -9,6 +9,7 @@ namespace c6::found_city { struct Record; }
 namespace c6::congress { struct Manager; struct Resolution; }
 namespace c6::village { struct Plot; }
 namespace c6::builder { struct World; struct Parameters; struct Routes; }
+namespace c6::ranged_operations { struct Results; }
 namespace c6::harvest { struct World; }
 namespace c6::unit_pillage { struct World; }
 namespace c6::governors { struct Instance; }
@@ -63,6 +64,7 @@ struct GameSignals {
     Signal<Id, Hash, Id> moment_recorded;
     Signal<Id, Id, Hash, bool> war_declared;
     Signal<Id, Id> peace_declared;
+    Signal<const ranged_operations::Results&> combat_occurred;
     Signal<const Plot*, Id> feature_removed, feature_placed;
     Signal<Id, PlotCoord> park_constructed;
     Signal<Id, Id> resource_monopoly_gained;

@@ -1,4 +1,10 @@
 #include "c6/melee_operations.hpp"
+#include "c6/capabilities.hpp"
+#include "c6/history_results.hpp"
+#include "c6/history_stream.hpp"
+#include "c6/relation_requirements.hpp"
+#include "c6/relations.hpp"
+#include "c6/teleport_operations.hpp"
 #include "c6/player_events.hpp"
 #include "c6/heroes.hpp"
 #include "c6/combat_strength.hpp"
@@ -942,6 +948,35 @@ void archive() {
         auto& a = f.a;
         auto& d = f.d;
         d.unit.health.damage = initial;
+        capabilities::Manager caps;
+        caps.Initialize(capabilities::Rules{{history::capability, history::subscription_capability}});
+        f.game.capability_manager = &caps;
+        f.config.eras = {{initialization::MakeHash("ERA_ANCIENT"), 0}};
+        f.config.start_era = f.config.eras[0].type;
+        f.config.slots[0].level = initialization::major;
+        f.game.SetCurrentGameTurn(1);
+        for (Id id : {0, enemy}) {
+            f.game.players[id].id = id;
+            f.game.players[id].era = 0;
+            f.game.player_to_index[id] = id == 0 ? 0 : 1;
+        }
+        great_people::GreatPeople people;
+        score::Eras scores;
+        eras::GameEras ages{f.game, people, f.techs, f.culture, scores};
+        ages.Reset();
+        people.current_era = 0;
+        builder::World builder{f.cities, f.tiles};
+        wonders::World terrain{builder};
+        TrainingDistricts districts{f.grid, {}};
+        teleport_operations::World lookup{terrain, districts};
+        diplomacy::DiplomaticRelations relations{64};
+        requirements::RelationQueries queries{relations, f.processor.turn, {}, {}};
+        history::Manager records{ages, lookup, queries};
+        for (Hash type : {0xba979044u, 0x4f0a785eu, 0xa70fb69du, 0xb4184046u, 0x921f308fu, 0x37e51378u})
+            records.definitions[type].era_score = 0;
+        history::CombatOccurredMomentDispatcher{{records}}.Initialize();
+        std::ostringstream history_before, history_after;
+        history_before << records;
         // Both before-map records have Grass, Forest and a southwest crossing on 546.
         const ranged_operations::PlotDefense defense{{0}, {0, 0, 0, 3}};
         f.combat_world.plot_defense = &defense;
@@ -958,6 +993,12 @@ void archive() {
         f.gameplay.Write(before);
         check(a.orders.Execute(request) == ops::Result::continued, "queued Move To");
         f.gameplay.Write(after);
+        // Native action captures d8c81c9 and 1f58ce70. History starts at 902310
+        // before either order and at 902346 or 902250 respectively afterward.
+        history_after << records;
+        check(history_before.str().size() == 12 && fingerprint(history_before.str()) == 0x3eeeb81ad2acd5f7ull &&
+              history_after.str().size() == 89 && fingerprint(history_after.str()) == 0x860eb0997c32f537ull,
+              "archived result history before and after Move To");
         check(fingerprint(before.str()) == 0x7ac305647ebf7ec3ull &&
               fingerprint(after.str()) == 0xccfccfab559a3856ull, "archive RNG states");
         check(f.gameplay.seed == 0x327884b0 && f.gameplay.calls == 603, "gameplay seed and count");

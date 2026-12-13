@@ -31,6 +31,7 @@ struct Ability {
     bool permanent = false, all_units = false, all_combat_units = false;
     std::set<Hash> tags{};
     bool inactive = false;
+    Hash hash = UINT32_MAX;
 };
 
 struct Veteran {

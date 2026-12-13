@@ -1,6 +1,7 @@
 #include "c6/ranged_operations.hpp"
 #include "c6/game_stats.hpp"
 #include "c6/heroes.hpp"
+#include "c6/player_events.hpp"
 #include "c6/combat_strength.hpp"
 #include "city_combat.hpp"
 #include "c6/melee_operations.hpp"
@@ -1204,6 +1205,7 @@ void World::ResolveCombat(Results& r) const {
     else emit(Step::stats, r);
     if (auto* heroes = sight.units.hero_manager; heroes && heroes->IsActive())
         heroes->OnCombatOcurred(r);
+    sight.units.game.GetSignals().combat_occurred.Emit(r);
     emit(Step::game_signal, r);
     if (a && d) emit(Step::player_signal, r);
 }
