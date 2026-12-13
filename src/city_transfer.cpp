@@ -1141,8 +1141,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     for (Int id : removed) spy_operations::RemoveGreatWork(slots, id, *culture);
     replace_buildings(*this, *city, saved_works);
     publish_buildings(*this, *city);
-    PopulationEffects population_effects{city->citizens, cities.workers(*city)};
-    population_effects.workers.city = city->key;
+    PopulationEffects population_effects{city->EditCitizens(), cities.Workers(*city)};
     population_effects.religion = [&](City&, Int delta) {
         city->faith.DoPopulationChange(delta, cities.religions);
     };

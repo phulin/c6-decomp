@@ -56,13 +56,59 @@ Ordinary C++ destruction frees the record's storage. Native archive
 wrappers and the internals of the two host callbacks remain external.
 Synthetic tests check the call order and unchanged gameplay and map RNG.
 
+## Citizen lifetime
+
+The [citizen component](functions/city_components.tsv) has two initialization
+steps in a fresh roster slot. In the pinned Linux XP2 disassembly the city
+constructor calls the citizen archive wrapper at `0x2892a16`. Its constructor
+at `0x289ac90` creates the value at `0x286e990`, which calls
+`Initialize(nullptr)`. All 37 ordinary and forced worker counts start at
+zero, including the center. Both focus flags start clear for each yield.
+At `0x2892ec4` the city calls `Initialize(this)`. Each initialization clears
+worker counts, assigned and unassigned totals and the pending appeal flag.
+Resizing the focus lists preserves their existing prefix.
+
+The local `Construct` method keeps aggregate worker fixtures usable. The
+roster supplies the yield count. Each plot row holds the two worker counts
+and each yield row holds the two flags. On removal the C++ destructor
+releases focus storage before plot storage. The borrowed parent has no
+cleanup. Transfers construct a new city and use the recipient's focus when
+the worker provider supplies no yield rows.
+
+`ResetVariable` at `0x28b14e0` is the citizen archive field reset. The
+Linux host's `FAutoArchive::reset` calls the virtual slot at offset
+`0x50`. The XP2 relocation at `0x3ac0698` resolves that slot. Assignment
+copies a fresh temporary, clearing even the focus prefix and leaving
+the parent null. Call `Initialize` to attach a city again. General archive
+traversal and registration remain external.
+
+An occupied `AddAt` returns the existing city. The
+[city reader](functions/city_stream.tsv) dispatches through `0x289a380`
+and `0x28b0ce0` to the citizen reader at `0x286e890`. The parent survives
+and a short worker array leaves the destination suffix unchanged. A
+discarded delta at `0x28b0d00` uses a temporary. The version 2 child and
+385-byte stock layout agree with `c6-re/evidence/linux/city-wire.json`.
+Direct tests cover self-assignment, independent copies, empty definitions,
+a vacant removal, a truncated load and unchanged gameplay and map RNG states.
+
 ## Evidence
 
 ```sh
 target/cpp/check_player_cities_stream /home/phulin/c6-re/artifacts
 ```
 
-The optional check matched all bytes of 26 archived player-zero city
+The citizen order replay uses the supplied
+`c6-re/artifacts/native-small-citizen-assignment-1/action` captures.
+On a fresh load and after rereading the same slot, the command targets
+(19, 12) in city 65536. The ordinary worker at index 3 moves to a forced
+slot at index 1. The assigned count drops from one to zero. The resulting
+18,750 bytes at player offset 723 and the 18-byte gameplay RNG match the
+recorded result both times. The RNG stays at seed 3017048674 with 601
+draws. This test supplies synthetic plot and surplus queries and invokes
+the command directly after preview. It excludes the rest of the player
+stream and the turn scheduler.
+
+The optional roster check matched all bytes of 26 archived player-zero city
 components and their formation components, both on the first read and
 after a second read into the same rosters. The formation reader starts
 after the 98-byte version 47 prefix. The city slices use capture-specific offsets and definition
@@ -75,6 +121,6 @@ Granary components measured 18,786, 18,750 and 18,786 bytes.
 The next allocation after each load, versions 1 through 15, malformed
 input handling, the player stream callback order, building changes and
 unchanged gameplay and map RNG counters have synthetic checks. The
-archive comparison covers the city component only. It does not compare
+26-case comparison covers the city component and formations. It excludes
 the surrounding player, native RNG or post-load gameplay. No original
 engine ran.

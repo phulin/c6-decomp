@@ -387,7 +387,18 @@ struct CityCitizens {
     bool pending_post_load = false;
     const found_city::Record* parent = nullptr;
 
-    void Initialize(const found_city::Record&, std::size_t yield_count);
+    // The in-place constructor keeps short, aggregate worker fixtures usable.
+    void Construct(std::size_t yield_count);
+    void Initialize(const found_city::Record*, std::size_t yield_count);
+    void Initialize(const found_city::Record& city, std::size_t yield_count) {
+        Initialize(&city, yield_count);
+    }
+    // The paired focus and plot vectors are destroyed in reverse declaration
+    // order. The borrowed city has no teardown.
+    // Linux XP2 RVA 0x286eb20
+    ~CityCitizens() = default;
+    CityCitizens& operator=(const CityCitizens&);
+    void ResetVariable(std::size_t yield_count);
     void InitializePostLoad(appeal::Instance*);
     [[nodiscard]] const found_city::Record& GetCity() const;
     [[nodiscard]] std::int32_t GetNumUnassignedCitizens() const noexcept;

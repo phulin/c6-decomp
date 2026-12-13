@@ -46,6 +46,9 @@ rva	implementation	test	status	limits
 0x2890f30	c6::CityStream::Write(State)	tests/city_stream.cpp instance, boundaries, property_payloads, archived	implemented	Version 51 with bound views. Host handles attribute and property maps.
 0x28913c0	c6::CityStream::Read(State)	tests/city_stream.cpp instance, boundaries, property_payloads, archived	implemented	In place with matching resource parent. Host handles property maps. Cache reset follows the final array.
 0x2891fc0	c6::CityStream::ResetCache	tests/city_stream.cpp instance	implemented	Replaces cached yields with one empty entry per definition.
+0x289a380	c6::CityStream::ReadCitizens	tests/player_cities_stream.cpp citizen_load, container, archived	implemented	Dispatch to the concrete citizen variable loader and return the original input stream.
+0x28b0ce0	c6::CityStream::LoadCitizens	tests/player_cities_stream.cpp citizen_load	implemented	Load into the existing citizen component with its current parent.
+0x28b0d00	c6::CityStream::DiscardCitizensDelta	tests/player_cities_stream.cpp citizen_load	implemented	Read into a temporary constructed with the supplied yield count. General archive dispatch is external.
 0x28bdf70	c6::CityStream::Write(FreePowerSource)	tests/city_stream.cpp power	implemented	Source type, count and plot.
 0x28bdfd0	c6::CityStream::Read(FreePowerSource)	tests/city_stream.cpp power	implemented	Count since v7 and coordinates since v9.
 0x28be070	c6::CityStream::Write(TemporaryPowerSource)	tests/city_stream.cpp power	implemented	Resource hash and generator component ID.

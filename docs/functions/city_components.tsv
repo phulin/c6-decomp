@@ -45,7 +45,9 @@ rva	implementation	test	status	limits
 0x2864760	c6::CityBuildings::GetNumWonders	tests/city_transfer.cpp building_components	implemented	Definitions in collection order.
 0x2864880	c6::CityBuildings::CopyBuildings	tests/city_transfer.cpp building_components	implemented	Moves names, slots, building state and two ordinary yield lists. Parent stays with the destination.
 0x28692a0	c6::CityBuildings::GetCity	tests/city_transfer.cpp building_components	implemented	Requires an initialized parent.
-0x286ea40	c6::CityCitizens::Initialize	tests/city_transfer.cpp citizen_components	implemented	Supplied yield count. Focus flags preserve the old prefix on resize.
+0x286e990	c6::CityCitizens::Construct	tests/player_cities_stream.cpp citizen_lifetime	implemented	In-place on aggregate storage. Supplied yield count, null parent and 37 city indices.
+0x286ea40	c6::CityCitizens::Initialize	tests/city_transfer.cpp citizen_components, tests/player_cities_stream.cpp citizen_lifetime	implemented	Nullable parent and supplied yield count. Focus flags preserve the old prefix on resize.
+0x286eb20	c6::CityCitizens::~CityCitizens	tests/player_cities_stream.cpp citizen_lifetime	implemented	C++ destroys paired focus and worker vectors. The parent pointer borrows the city.
 0x2870f60	c6::CityCitizens::GetCity	tests/city_transfer.cpp citizen_components	implemented	Requires an initialized parent.
 0x2887a50	c6::CityGold::Initialize	tests/purchase_effects.cpp gold_state	implemented	Supplied unit, building, district and terrain definition counts.
 0x2888100	c6::CityGold::SetUnitFaithPurchaseByTag	tests/purchase_effects.cpp faith	implemented	Supply the unit collection, tag repository, hero classes and mode flag.
@@ -55,4 +57,6 @@ rva	implementation	test	status	limits
 0x2888460	c6::CityGold::IsBuildingFaithPurchaseEnabled	tests/purchase_effects.cpp faith	implemented	Resolved building index.
 0x2889700	c6::CityGold::GetCity	tests/purchase_effects.cpp gold_state	implemented	Requires an initialized parent.
 0x289c470	c6::CityCitizens::GetNumUnassignedCitizens	tests/city_transfer.cpp citizen_components	implemented	-
+0x28b14e0	c6::CityCitizens::ResetVariable	tests/player_cities_stream.cpp citizen_reset	implemented	Archive field reset assigns a fresh unbound temporary. Host archive traversal is external.
+0x28b1760	c6::CityCitizens::operator=	tests/player_cities_stream.cpp citizen_assignment	implemented	Copies the source parent, worker and focus rows, counts and post-load flag. Allocator details omitted.
 0x28bcf50	c6::CityBuildings::SetEraCreated	tests/city_transfer.cpp building_components	implemented	Signed low 16 bits.

@@ -408,15 +408,40 @@ void CityCitizens::SendPlotIndexWorkerChange(std::int32_t index, std::int32_t be
     }
 }
 
+// Linux XP2 RVA 0x286e990
+void CityCitizens::Construct(std::size_t yield_count) {
+    focus.clear();
+    Initialize(nullptr, yield_count);
+}
+
 // Linux XP2 RVA 0x286ea40
-void CityCitizens::Initialize(const found_city::Record& city, std::size_t yield_count) {
-    parent = &city;
+void CityCitizens::Initialize(const found_city::Record* city, std::size_t yield_count) {
+    parent = city;
     plots.assign(found_city::CityHexspace::GetNumPlots(), {});
     pending_post_load = false;
     unassigned = assigned = 0;
     // XP2 resizes both focus lists without clearing their existing prefix.
     focus.resize(yield_count);
     for (std::size_t i = 0; i < focus.size(); ++i) focus[i].index = static_cast<std::int32_t>(i);
+}
+
+// Linux XP2 RVA 0x28b1760
+CityCitizens& CityCitizens::operator=(const CityCitizens& other) {
+    parent = other.parent;
+    plots = other.plots;
+    focus = other.focus;
+    unassigned = other.unassigned;
+    assigned = other.assigned;
+    pending_post_load = other.pending_post_load;
+    return *this;
+}
+
+// FAutoVariable<Citizens, Instance>::reset assigns an unbound temporary.
+// Linux XP2 RVA 0x28b14e0
+void CityCitizens::ResetVariable(std::size_t yield_count) {
+    CityCitizens fresh;
+    fresh.Construct(yield_count);
+    *this = fresh;
 }
 
 // Linux XP2 RVA 0x2870f60

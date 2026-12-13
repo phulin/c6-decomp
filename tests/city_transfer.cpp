@@ -757,6 +757,43 @@ void citizen_components() {
           "command without external focus uses city storage");
 }
 
+void citizen_transfer() {
+    Fixture f;
+    f.gameplay.Initialize(314);
+    auto& old = f.create();
+    old.citizens.focus[0].favored = true;
+    old.citizens.plots[1].forced = 1;
+    old.citizens.pending_post_load = true;
+    const WorkerPlot plots[]{{center}, {{13, 8}}, {{12, 9}}};
+    std::vector<WorkerCityID> reports;
+    f.world.effects.report_block = [&](Record& city, Hash, bool begin) {
+        if (!begin) return;
+        auto& workers = city.EditCitizens();
+        check(&workers.GetCity() == &city && !workers.focus[0].favored &&
+              !workers.GetPlotForcedWorkers(1) && !workers.pending_post_load,
+              "transfer starts with the recipient's fresh citizens");
+        workers.focus[1].favored = true;
+        f.cities.workers = [&](Record&) {
+            WorkerInputs inputs{.plots = plots};
+            inputs.food_surplus_q8 = [] { return 0; };
+            inputs.get_yield = [](Int plot, Int yield, Int player) {
+                check(player == 1 || player == -1, "capacity uses the recipient owner");
+                if (plot == 1 && yield == 0) return 4;
+                return plot == 2 && yield == 1 ? 1 : 0;
+            };
+            inputs.report_workers = [&](WorkerCityID key, PlotCoord, Int, Int) { reports.push_back(key); };
+            return inputs;
+        };
+    };
+    auto* next = f.world.Transfer(old, 1, cultural);
+    check(next && next->citizens.GetPlotIndexWorkers(2) == 1 &&
+          !next->citizens.GetPlotIndexWorkers(1) && next->citizens.assigned == 1 &&
+          !next->citizens.unassigned && reports == std::vector{next->key},
+          "population restoration scores with the recipient's live focus and reports its key");
+    check(f.gameplay.seed == 314 && !f.gameplay.calls && !f.gameplay.resets &&
+          !f.gameplay.locks && !f.map_random.calls, "citizen transfer consumes no RNG");
+}
+
 void captured_buildings() {
     Fixture f;
     auto& w = f.world;
@@ -2607,6 +2644,7 @@ int main() {
         transfer_culture();
         building_components();
         citizen_components();
+        citizen_transfer();
         captured_buildings();
         captured_districts();
         capture_religion();

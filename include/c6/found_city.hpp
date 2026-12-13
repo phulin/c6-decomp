@@ -524,6 +524,7 @@ struct World {
     Id AnnexFailure(const StartingUnit*, PlotCoord) const;
     void AnnexPlot(Record&, PlotCoord);
     void AnnexPlot(Record&, Id index);
+    [[nodiscard]] WorkerInputs Workers(Record&) const;
     [[nodiscard]] BorderExpansion CultureBorders(Record&);
     [[nodiscard]] bool HasDistrict(const Record&) const;
     void ReportMinimumDistance(const Record&, const Map::Plot&) const;
@@ -554,7 +555,6 @@ private:
     [[nodiscard]] const Era* StartingEra() const;
     [[nodiscard]] const Feature* Removable(const Plot&) const;
     [[nodiscard]] const Map& Geometry() const;
-    [[nodiscard]] WorkerInputs Workers(Record&) const;
     [[nodiscard]] const Map::Plot* Near(const Map::Plot&, Id dq, Id dr) const;
     void Signal(Step, Record*, StartingUnit* = nullptr, Id plot = -1);
     Hash AddPlotYields(const Map::Plot&, WorkerCityID, Id improvement);

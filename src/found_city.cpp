@@ -77,6 +77,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     : key(key), identity{city, key.owner, initialization::invalid, 0, 0, 0},
       view{city, player, initialization::invalid}, has_city_build_ai(false),
       founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false) {
+    citizens.Construct(context.yield_count);
     turn.combat.attacks_per_turn = 0;
     auto* world = context.world;
     auto* rules = context.rules;
@@ -94,7 +95,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     if (signals) events.Initialize(*this, *signals);
     turn.combat.Initialize(*this);
     trade.Initialize(key, Id(context.yield_count));
-    citizens.Initialize(*this, context.yield_count);
+    EditCitizens().Initialize(this, context.yield_count);
     turn.culture.Initialize(*this);
     identity.culture_citizens_per_work = &turn.culture.citizens_per_work;
     resources.Initialize(*this, world ? std::span<const Plot>(world->plots) : std::span<const Plot>{});

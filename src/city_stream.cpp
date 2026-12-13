@@ -271,6 +271,24 @@ In& CityStream::Read(In& in, CityCitizens& c) const {
     return in;
 }
 
+// Linux XP2 RVA 0x28b0ce0
+void CityStream::LoadCitizens(In& in, CityCitizens& citizens) const {
+    Read(in, citizens);
+}
+
+// Linux XP2 RVA 0x289a380
+In& CityStream::ReadCitizens(In& in, Record& city) const {
+    LoadCitizens(in, city.citizens);
+    return in;
+}
+
+// Linux XP2 RVA 0x28b0d00
+void CityStream::DiscardCitizensDelta(In& in) const {
+    CityCitizens temporary;
+    temporary.Construct(yields.size());
+    Read(in, temporary);
+}
+
 // Linux XP2 RVA 0x287f7d0
 Out& CityStream::Write(Out& out, const tourism::Modifier& row) const {
     return put(out, 17, hash(improvements, row.improvement), row.object, row.wonder, row.religious,
@@ -1069,7 +1087,7 @@ In& CityStream::Read(In& in, State& state) const {
     else message_stream::ReadAttributes(in, r.attributes, r.attribute_arrays);
 
     Read(in, r.districts);
-    Read(in, r.citizens);
+    ReadCitizens(in, r);
     ReadCulture(in, state);
     Read(in, r.gold);
     ReadGrowth(in, state);

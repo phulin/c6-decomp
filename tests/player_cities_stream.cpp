@@ -1,4 +1,5 @@
 #include "c6/player_cities_stream.hpp"
+#include "c6/city_commands.hpp"
 #include "c6/roster_lifetime.hpp"
 #include "c6/modifiers.hpp"
 #include "c6/player_stream.hpp"
@@ -154,6 +155,140 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
     }
 };
 
+void citizen_lifetime() {
+    Fixture f;
+    std::optional<CityCitizens> value{std::in_place};
+    value->Construct(7);
+    check(!value->parent && !value->assigned && !value->unassigned && !value->pending_post_load &&
+          value->plots.size() == 37 && std::ranges::all_of(value->plots, [](const PlotWorkers& p) {
+              return !p.ordinary && !p.forced;
+          }), "fresh citizens have no city or workers, including the center");
+    rejects<std::logic_error>([&] { (void)value->GetCity(); });
+    check(value->focus.size() == 7, "constructor takes the yield definition count");
+    for (Id i = 0; i < 7; ++i)
+        check(value->focus[i].index == i && !value->focus[i].favored && !value->focus[i].disfavored,
+              "fresh focus has both flags clear");
+    auto& city = f.add(0x30002);
+    value->Initialize(&city, 7);
+    value->plots[36] = {4, 3};
+    value->focus[6].disfavored = true;
+    value->pending_post_load = true;
+    city.citizens.plots[36] = {1, 2};
+    value.reset();
+    check(!value && f.roster.GetAtIndex(2) == &city && city.citizens.GetPlotIndexWorkers(36) == 3 &&
+          &city.GetCitizens().GetCity() == &city, "destroying a child leaves the borrowed city intact");
+    value.emplace().Construct(0);
+    check(value->focus.empty() && value->plots.size() == 37 && !value->parent,
+          "zero definitions still allocate the city hexspace");
+    f.no_draws();
+}
+
+void citizen_assignment() {
+    Fixture f;
+    auto& source = f.add(0x30002);
+    auto& workers = source.EditCitizens();
+    workers.plots[0] = {1, 0};
+    workers.plots[36] = {-2, 5};
+    workers.focus[1].favored = workers.focus[5].disfavored = true;
+    workers.unassigned = -3;
+    workers.assigned = 7;
+    workers.pending_post_load = true;
+    auto& other = f.add(0x40003);
+    CityCitizens copy;
+    copy.Initialize(other, 1);
+    check(&(copy = workers) == &copy && &copy.GetCity() == &source &&
+          copy.plots.size() == 37 && copy.plots[36].ordinary == -2 && copy.plots[36].forced == 5 &&
+          copy.focus.size() == 6 && copy.focus[1].favored && copy.focus[5].disfavored &&
+          copy.unassigned == -3 && copy.assigned == 7 && copy.pending_post_load,
+          "assignment copies the borrowed parent, both vectors and signed counters");
+    copy.plots[36] = {};
+    copy.focus[1].favored = false;
+    workers.focus[5].disfavored = false;
+    check(workers.plots[36].forced == 5 && workers.focus[1].favored && copy.focus[5].disfavored,
+          "worker and focus storage are independent");
+    check(&(workers = source.GetCitizens()) == &workers && &workers.GetCity() == &source &&
+          workers.plots[36].forced == 5 && workers.focus[1].favored && workers.unassigned == -3 &&
+          workers.pending_post_load, "self-assignment preserves state");
+    f.no_draws();
+}
+
+void citizen_reset() {
+    Fixture f;
+    const auto& faith = f.grants.State(0).religion;
+    auto* city = f.roster.AddAt(0x30002, faith, {.yield_count = 7});
+    auto& workers = city->EditCitizens();
+    workers.plots[36] = {1, 3};
+    workers.focus[1].favored = workers.focus[6].disfavored = true;
+    workers.unassigned = -3;
+    workers.assigned = 7;
+    workers.pending_post_load = true;
+    check(f.roster.AddAt(0x40002, faith) == city && workers.plots[36].forced == 3 &&
+          workers.focus.size() == 7 && workers.focus[6].disfavored && workers.pending_post_load &&
+          &workers.GetCity() == city, "an occupied slot skips construction and archive reset");
+    workers.ResetVariable(3);
+    check(&city->turn.citizens == &workers && !workers.parent && !workers.pending_post_load &&
+          !workers.unassigned && !workers.assigned && workers.plots.size() == 37 &&
+          workers.plots[36].ordinary == 0 && workers.plots[36].forced == 0 &&
+          workers.focus.size() == 3 && !workers.focus[1].favored && workers.focus[2].index == 2,
+          "archive reset overwrites the focus prefix and nulls the parent");
+    rejects<std::logic_error>([&] { (void)workers.GetCity(); });
+    workers.Initialize(city, 3);
+    workers.focus[1].disfavored = true;
+    workers.plots[0] = {1, 0};
+    f.roster.Remove(1);
+    check(f.roster.GetAtIndex(2) == city && workers.focus[1].disfavored &&
+          workers.plots[0].ordinary == 1, "removing a vacant slot leaves live citizens alone");
+    f.roster.Remove(2);
+    auto* next = f.roster.Add(0, faith, {.yield_count = 5});
+    check(next && (next->key.id & 0xffff) == 2 && &next->GetCitizens().GetCity() == next &&
+          &next->turn.citizens == &next->GetCitizens() && next->citizens.focus.size() == 5 &&
+          !next->citizens.focus[1].disfavored && !next->citizens.GetPlotIndexWorkers(0),
+          "recycled vacant slot constructs and binds fresh citizens");
+    f.no_draws();
+}
+
+void citizen_load() {
+    Fixture f;
+    auto& city = f.add(0x30002);
+    auto& live = city.EditCitizens();
+    live.plots[36] = {2, 1};
+    live.focus[4].favored = true;
+    live.pending_post_load = true;
+    CityCitizens saved;
+    saved.Construct(6);
+    saved.plots.resize(2);
+    saved.plots[1] = {3, 4};
+    saved.focus[2].disfavored = true;
+    saved.assigned = 3;
+    saved.unassigned = -4;
+    std::ostringstream out;
+    f.city.Write(out, saved);
+    const auto bytes = out.str();
+    std::istringstream in(bytes + bytes + bytes + "!");
+    f.city.DiscardCitizensDelta(in);
+    check(live.focus[4].favored && !live.focus[2].disfavored && live.pending_post_load &&
+          !live.GetPlotIndexWorkers(1), "discarding a delta consumes a temporary only");
+    f.city.LoadCitizens(in, live);
+    check(live.GetPlotIndexWorkers(1) == 7 && live.GetPlotIndexWorkers(36) == 3 &&
+          !live.focus[4].favored && live.focus[2].disfavored && !live.pending_post_load &&
+          live.assigned == 3 && live.unassigned == -4 && &live.GetCity() == &city,
+          "in-place load preserves the parent and unlisted worker suffix");
+    live.plots[1] = {};
+    check(&f.city.ReadCitizens(in, city) == &in && in.get() == '!' &&
+          &city.yields->citizens == &live && &city.turn.citizens == &live &&
+          city.GetCitizens().GetPlotIndexWorkers(1) == 7, "archive reader edits the live component");
+    const auto short_body = bytes.substr(0, bytes.size() - 1);
+    std::istringstream discarded(short_body), truncated(short_body);
+    live.pending_post_load = true;
+    live.assigned = 42;
+    rejects<std::runtime_error>([&] { f.city.DiscardCitizensDelta(discarded); });
+    check(live.assigned == 42 && live.pending_post_load, "short discarded payload leaves the city intact");
+    rejects<std::runtime_error>([&] { f.city.ReadCitizens(truncated, city); });
+    check(live.assigned == 3 && live.pending_post_load && &live.GetCity() == &city,
+          "truncated read preserves the old final flag after earlier writes");
+    f.no_draws();
+}
+
 void slots() {
     Fixture f;
     auto& roster = f.roster;
@@ -214,6 +349,9 @@ void container() {
     high.name = "East";
     high.buildings.entries[0].location = 507;
     high.queue.entries.push_back({{ProductionKind::building, 2}});
+    low.citizens.plots[12] = {2, 3};
+    low.citizens.focus[1].favored = low.citizens.focus[3].disfavored = true;
+    low.citizens.pending_post_load = true;
     low.name = "West";
     low.identity.capital = true;
     low.loaded = std::make_shared<found_city::LoadedCity>();
@@ -257,7 +395,15 @@ void container() {
     const auto* production = r.queue.effects.buildings;
     const auto* state = &b.transfer.state(r);
     const auto* works = &b.transfer.GreatWorks(r);
+    auto& live = r.EditCitizens();
+    live.plots[12] = {};
+    live.focus[1].favored = live.focus[3].disfavored = false;
+    live.pending_post_load = false;
     b.load(wire, true);
+    check(&live.GetCity() == &r && &r.yields->citizens == &live && &r.turn.citizens == &live &&
+          live.GetPlotIndexWorkers(12) == 5 && live.GetPlotForcedWorkers(12) == 3 &&
+          live.focus[1].favored && live.focus[3].disfavored && live.pending_post_load,
+          "occupied slot reload restores workers and focus in place");
     check(&b.roster.cities.at(0x30000) == &r && &b.transfer.state(r) == state &&
           &b.transfer.GreatWorks(r) == works && r.queue.effects.buildings == production &&
           b.save(true) == wire, "occupied city and transfer nodes reused with stable child bindings");
@@ -579,6 +725,55 @@ void archived(const std::filesystem::path& root) {
     const auto y = catalog(1080, 6), t = catalog(4416, 17), r = catalog(6837, 52);
     const auto b = catalog(3312, 109), u = catalog(2380, 116), d = catalog(4188, 28);
     const auto p = catalog(10539, 34), feat = catalog(7341, 31);
+    // The recorded order locks the first ring plot at (19, 12). Replay
+    // twice on the same roster so the second read must undo the first lock.
+    {
+        const std::string action = "native-small-citizen-assignment-1/action/";
+        const auto before = capture(action + "before", 723, 18750);
+        const auto after = capture(action + "after", 723, 18750);
+        Fixture f(b.size());
+        const CityStream city{{f.map, {b}, {u}, {d}, {p}, feat}, y, t, r, {}, {}, {}, {}, {}, levels};
+        PlayerCitiesStream stream{city, f.overrides, continents, &f.tourism};
+        std::ifstream rng(root / (action + "before-random.bin"), std::ios::binary);
+        f.gameplay.Read(rng);
+        std::ifstream expected(root / (action + "after-random.bin"), std::ios::binary);
+        std::string random_bytes(18, 0);
+        check(rng.peek() == EOF && expected.read(random_bytes.data(), 18) && expected.peek() == EOF,
+              "citizen order RNG boundaries");
+        const WorkerPlot plots[]{{{18, 11}}, {{19, 12}}, {.present = false}, {{19, 10}}};
+        f.cities.workers = [&](found_city::Record&) {
+            WorkerInputs inputs{.plots = plots};
+            inputs.food_surplus_q8 = [] { return 0; };
+            inputs.get_yield = [](Id plot, Id yield, Id) {
+                return yield < 2 || (plot == 3 && yield == 2) ? 2 : 0;
+            };
+            return inputs;
+        };
+        const CityCitizens* first = nullptr;
+        for (int pass = 0; pass < 2; ++pass) {
+            std::istringstream input(before);
+            stream.Read(input);
+            auto& capital = f.roster.cities.at(0x10000);
+            const auto& live = capital.GetCitizens();
+            check(input.peek() == EOF && &live.GetCity() == &capital && (!pass || first == &live) &&
+                  !live.GetPlotForcedWorkers(1) && live.GetPlotIndexWorkers(3) == 1 && live.assigned == 1,
+                  "archived automatic worker on first load and reuse");
+            first = &live;
+            CityCommandContext context{f.transfer, capital};
+            CityCommandManager commands{f.turns, nullptr, false, &context};
+            CityCommand request;
+            check(ManageCitizen::MakeRequest(commands.handlers, {19, 12}, request) &&
+                  commands.CanStart(request, true) && commands.Start(request) &&
+                  live.GetPlotForcedWorkers(1) == 1 && !live.GetPlotIndexWorkers(3) && !live.assigned,
+                  "recorded citizen order replaces the ordinary worker with a lock");
+            std::ostringstream saved, random;
+            stream.Write(saved);
+            f.gameplay.Write(random);
+            check(saved.str() == after && random.str() == random_bytes,
+                  "recorded citizen order matches the full city component and gameplay RNG");
+        }
+        std::cout << "Matched archived citizen order and gameplay RNG on fresh and occupied slots\n";
+    }
     int matched = 0;
     const auto compare = [&](std::string name, int start, int size, Hash count = 1, Hash serial = 1) {
         Fixture f(b.size());
@@ -686,6 +881,10 @@ void archived(const std::filesystem::path& root) {
 } // namespace
 
 int main(int argc, char** argv) {
+    citizen_lifetime();
+    citizen_assignment();
+    citizen_reset();
+    citizen_load();
     slots();
     pairs();
     container();

@@ -63,6 +63,9 @@ struct CityStream {
     std::istream& Read(std::istream&, found_city::CityDistricts&) const;
     std::ostream& Write(std::ostream&, const CityCitizens&) const;
     std::istream& Read(std::istream&, CityCitizens&) const;
+    void LoadCitizens(std::istream&, CityCitizens&) const;
+    std::istream& ReadCitizens(std::istream&, found_city::Record&) const;
+    void DiscardCitizensDelta(std::istream&) const;
     std::ostream& Write(std::ostream&, const tourism::Modifier&) const;
     std::istream& Read(std::istream&, tourism::Modifier&) const;
     std::ostream& Write(std::ostream&, const CityCulture::GreatWorkYield&) const;
