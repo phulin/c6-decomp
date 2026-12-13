@@ -17,3 +17,10 @@ rva	implementation	test	status	limits
 0x2be1ff0	c6::unit_lifetime::Manager::CheckSiegePlot	tests/unit_lifetime.cpp test_siege	implemented	Host binds valid city district components by plot index.
 0x2c15870	c6::unit_lifetime::Manager::EditUnit	tests/unit_lifetime.cpp test_lifetime	implemented	Grant player table supplies valid player instances.
 0x2d31aa0	c6::unit_lifetime::RemovePromotableUnit	tests/unit_lifetime.cpp test_promotions	implemented	Mutates the existing promotion notification and target.
+0x2c1c180	c6::initialization::ConstructUnitBase	tests/unit_stream.cpp construct_unit	implemented	Logical archive and base values. Host synchronization and dirty wrappers excluded.
+0x2c128b0	c6::initialization::ConstructUnitCommon	tests/unit_stream.cpp construct_unit	implemented	Zero-valued enum wrappers precede definition initialization.
+0x2c24f10	c6::initialization::ConstructUnit	tests/unit_stream.cpp construct_unit, allocate_unit	implemented	Bind espionage, experience and rock band stores if present. Logical archive settings and formation callback. Host synchronization excluded.
+0x2c263c0	c6::initialization::OnFormationIDChanged	tests/unit_lifetime.cpp test_formation_delta	implemented	Supply the decoded formation ID. A resolved link uses the live generation.
+0x2c1bc30	c6::heroes::RosterHero::Reset	tests/unit_stream.cpp construct_unit	implemented	Embedded class and city key plus the shared health flag.
+0x2c1bc60	c6::heroes::RosterHero::Initialize	tests/unit_stream.cpp construct_unit	implemented	Parent bound to the roster view.
+0x233dde0	c6::initialization::UnitValidation::CheckNoUnitReferences	tests/unit_stream.cpp validate_unit_references	implemented	Uses the supplied game effects pool and log priority. Diagnostic sinks supplied.

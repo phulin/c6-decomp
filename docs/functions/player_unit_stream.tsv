@@ -18,4 +18,4 @@ rva	implementation	test	status	limits
 0x2babd80	c6::initialization::PlayerUnitStream::DestroyContainer	tests/unit_stream.cpp reload_units	implemented	Clear and release logical blocks. Host discard detaches external unit bindings in slot order.
 0x2babde0	c6::initialization::PlayerUnitStream::Reserve	tests/unit_stream.cpp reload_units	implemented	Extends the free chain by whole blocks. Rejects more than 65536 slots locally.
 0x2c12040	c6::player_operations::ReleaseArchaeology	tests/unit_stream.cpp release_unit	implemented	Disconnects the home subscription without resetting the saved fields.
-0x2c263f0	c6::initialization::ReleaseUnit	tests/unit_stream.cpp release_unit, reload_units	partial	Clears the modifier and releases the archaeology subscription. External effect validation and native archive lifetimes omitted.
+0x2c263f0	c6::initialization::ReleaseUnit	tests/unit_stream.cpp release_unit, validate_unit_references, reload_units	implemented	Optional object pool validation. Slot erasure destroys remaining ordinary members. Native sync bookkeeping excluded.

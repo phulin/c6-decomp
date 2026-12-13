@@ -446,6 +446,19 @@ Int Manager::GetHeroClassBaseCharges(Int hero) const {
     return contains(types, unit) ? types[unit].action_charges : 0;
 }
 
+// Linux XP2 RVA 0x2c1bc30
+void RosterHero::Reset() {
+    unit->hero_class = -1;
+    unit->hero_origin = {-1, 2, UINT32_MAX};
+    unit->health.hero = false;
+}
+
+// Linux XP2 RVA 0x2c1bc60
+void RosterHero::Initialize(Unit& parent) {
+    unit = &parent;
+    Reset();
+}
+
 // Linux XP2 RVA 0x265ae40
 bool RosterHero::IsHero() const {
     return unit->hero_class != -1;

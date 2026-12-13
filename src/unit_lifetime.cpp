@@ -1,4 +1,8 @@
 #include "c6/unit_lifetime.hpp"
+#include "c6/effect_owners.hpp"
+#include "c6/heroes.hpp"
+#include "c6/roster_lifetime.hpp"
+#include "c6/espionage.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/routes.hpp"
 #include "c6/terrain.hpp"
@@ -206,6 +210,95 @@ bool Manager::DoDelayedDeath(StartingUnit& unit) {
 
 namespace c6::initialization {
 
+// Linux XP2 RVA 0x2c1c180
+void ConstructUnitBase(StartingUnit& unit, movement::Unit& moving) {
+    unit = StartingUnit{0, 0, none};
+    unit.direction = unit.ai_type = 0;
+    unit.trade.definition = unit.trade.trader = false;
+    moving = {};
+    moving.type = moving.owner = moving.original_owner = 0;
+}
+
+// Linux XP2 RVA 0x2c128b0
+void ConstructUnitCommon(StartingUnit& unit, movement::Unit& moving) {
+    ConstructUnitBase(unit, moving);
+    unit.operations.automation = 0;
+    moving.activity = 0;
+    moving.domain = 0;
+}
+
+// XP2's child components point at their parent. Bind our copied keys to
+// the reserved slot before any external views borrow the new entry.
+static void bind_slot(StartingUnit& unit, movement::Unit& moving, Id owner, Hash id) {
+    unit.owner = unit.health.owner = moving.owner = owner;
+    unit.id = unit.health.id = id;
+    // The standalone roster uses -1 for a null definition.
+    unit.type = moving.type = -1;
+}
+
+// Linux XP2 RVA 0x2c24f10
+void ConstructUnit(StartingUnit& unit, movement::Unit& moving, StartingGrants* grants) {
+    const Id owner = unit.owner;
+    const Hash id = unit.id;
+    ConstructUnitCommon(unit, moving);
+    bind_slot(unit, moving, owner, id);
+    unit.controller = 0;
+    unit.military_formation = 0;
+    moving.attacks_remaining = 0;
+    unit.vision.see_hidden = 0;
+    unit.unresolved_formation = 0;
+
+    unit.archaeology.Initialize(unit.id);
+    if (grants && grants->construct_component)
+        grants->construct_component(UnitComponent::espionage, unit);
+    if (grants && grants->experience) grants->GetExperience(unit).Initialize();
+    unit.InitializeGreatPerson();
+    unit.trade.Initialize({owner, id});
+    unit.religion.Initialize(unit, moving, {});
+    if (grants && grants->construct_component)
+        grants->construct_component(UnitComponent::rock_band, unit);
+    heroes::RosterHero{}.Initialize(unit);
+
+    unit.archive.formation_changed = OnFormationIDChanged;
+    unit.archive.priority = 1;
+    unit.archive.full_payload_delta_union = true;
+}
+
+// A normal assignment replaces both the cached link and the serialized ID.
+void AssignFormation(StartingUnit& unit, movement::Unit& moving, std::optional<Hash> value) {
+    unit.unresolved_formation.reset();
+    formation_commands::SetFormation(moving, value);
+}
+
+// A stream or delta can carry a different generation for a live slot.
+void RestoreFormationLink(StartingUnit& unit, StartingGrants& grants, Hash value) {
+    auto& player = grants.players.at(unit.owner).movement;
+    auto& moving = player.units.at(unit.id);
+    const auto* group = player.formations.Find(value);
+    moving.formation = group ? std::optional{group->GetID()} : std::nullopt;
+    unit.unresolved_formation = value != moving.formation.value_or(none) ? std::optional{value} : std::nullopt;
+}
+
+// Linux XP2 RVA 0x2c263c0
+void OnFormationIDChanged(StartingUnit& unit, StartingGrants& grants, Hash value) {
+    RestoreFormationLink(unit, grants, value);
+}
+
+// Linux XP2 RVA 0x233dde0
+std::uint32_t UnitValidation::CheckNoUnitReferences(const StartingUnit* unit) const {
+    if (log_priority < 3) return 0;
+    std::uint32_t count = 0;
+    for (const auto& [id, reference] : objects.GetObjects()) {
+        auto object = reference.lock();
+        const auto* owner = dynamic_cast<const modifiers::events::UnitObject*>(object.get());
+        if (!owner || owner->GetUnit() != unit) continue;
+        if (count == 0 && warning) warning();
+        if (log_references) log_references(object);
+        ++count;
+    }
+    return count;
+}
+
 // Linux XP2 RVA 0x26b0d10
 std::optional<std::uint64_t>& StartingUnit::GetAutoArchive() { return archive_id; }
 
@@ -219,10 +312,9 @@ void StartingUnit::PostAutoArchiveCreate(StartingGrants& grants) {
     archive_id = unit_lifetime::GetComponentID(*this).GetBits();
     auto& player = grants.players.at(owner).movement;
     auto& moving = player.units.at(id);
-    if (const auto* group = player.formations.Find(moving.formation.value_or(none)))
-        formation_commands::SetFormation(moving, group->GetID());
-    else
-        moving.formation.reset();
+    const auto key = moving.formation.value_or(unresolved_formation.value_or(none));
+    const auto* group = player.formations.Find(key);
+    AssignFormation(*this, moving, group ? std::optional{group->GetID()} : std::nullopt);
 }
 
 } // namespace c6::initialization

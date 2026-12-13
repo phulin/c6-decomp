@@ -1,4 +1,5 @@
 #include "c6/unit_lifetime.hpp"
+#include "c6/roster_lifetime.hpp"
 #include "c6/routes.hpp"
 #include "c6/terrain.hpp"
 #include "c6/visibility.hpp"
@@ -225,6 +226,30 @@ void test_formations() {
     check(list.owner == 5 && list.Begin() == list.End(), "uninitialize delegates to reset");
 }
 
+void test_formation_delta() {
+    Fixture f;
+    auto& roster = f.grants.State(0);
+    auto& u = *roster.CreateAt(second);
+    auto& moving = roster.movement.units.at(second);
+    moving.remaining_q8 = 120;
+    auto& group = *roster.movement.formations.CreateAt(first);
+    group.id = first;
+    group.owner = 0;
+    check(u.archive.formation_changed == init::OnFormationIDChanged, "delta callback installed");
+    init::OnFormationIDChanged(u, f.grants, 0x80000000);
+    check(moving.formation == first && group.members.empty() && !u.archive_id,
+          "delta lookup repairs only the cached link by slot");
+    u.archive.formation_changed(u, f.grants, 0x10008);
+    check(!moving.formation && u.unresolved_formation == 0x10008, "missing delta keeps the wire ID");
+    u.PostAutoArchiveCreate(f.grants);
+    check(!moving.formation && !u.unresolved_formation, "archive post-create invalidates a missing ID");
+    u.archive.formation_changed(u, f.grants, first);
+    init::OnFormationIDChanged(u, f.grants, init::none);
+    check(!moving.formation && !u.unresolved_formation && moving.remaining_q8 == 120 &&
+          group.members.empty() && f.events.empty() && f.gameplay.GetSeed() == 34 &&
+          !f.gameplay.calls && !f.map_random.calls, "invalid ID detaches without movement or RNG");
+}
+
 void test_archive_links() {
     Fixture f;
     auto& manager = f.manager;
@@ -251,6 +276,9 @@ void test_archive_links() {
     group->PostAutoArchiveCreate(f.grants);
     check(moving.formation == first, "group repair reaches an existing member");
     auto* added = manager.CreateUnit({0, 1, third}, [](StartingUnit& restored, movement::Unit& state) {
+        check(restored.archive.priority == 1 && !restored.archive_id &&
+              restored.archive.formation_changed && !state.attacks_remaining &&
+              restored.operations.automation == 0, "archive path constructs before loading fields");
         restored.type = 1;
         state.formation = 0x550000;
         state.remaining_q8 = 258;
@@ -258,8 +286,14 @@ void test_archive_links() {
     check(added && added->GetAutoArchive() == Component{0, 1, third}.GetBits() &&
           roster.movement.units.at(third).formation == first && !roster.peak_units && f.events.empty(),
           "unit restoration repairs a stale generation without normal initialization");
-    check(!manager.DestroyUnit(Component{0, 1, 77}) && manager.DestroyUnit(Component{0, 1, third}) &&
-          !roster.FindByID(third) && group->GetUnits() == std::vector{second},
+    int disconnected = 0;
+    added->archaeology.unsubscribe_home = [&] {
+        check(roster.FindByID(third) == added && roster.movement.units.contains(third),
+              "manager releases while both views exist");
+        ++disconnected;
+    };
+    check(!manager.DestroyUnit(Component{0, 1, 77}) && !disconnected && manager.DestroyUnit(Component{0, 1, third}) &&
+          disconnected == 1 && !roster.FindByID(third) && group->GetUnits() == std::vector{second},
           "archive destruction uses the immediate kill path");
     moving.formation.reset();
     check(manager.DestroyFormation({0, 44, 0}) && !manager.DestroyFormation({0, 44, first}) &&
@@ -649,6 +683,7 @@ int main() {
     try {
         test_component();
         test_formations();
+        test_formation_delta();
         test_archive_links();
         test_path_projection();
         test_create_at_plot();

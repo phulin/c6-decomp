@@ -53,9 +53,9 @@ behavior. Loading is incremental. On failure discard the partially loaded
 state and any external views.
 
 On a capacity change, bind `discard` to release borrowed external views
-while the original units are still available. Unit teardown clears the
-modifier and disconnects the archaeology subscription. Native archive
-bookkeeping and reference validation remain external. The loader leaves
+while the original units are still available. [Unit teardown](unit_lifetime.md)
+clears the modifier, checks references when bound and disconnects the
+archaeology subscription. The loader leaves
 map occupancy to the map stream. Same-capacity and legacy reloads, changed
 generations, teardown order and unsafe overlap have synthetic tests.
 

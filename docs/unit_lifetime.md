@@ -1,6 +1,6 @@
 # Unit destruction on Linux XP2
 
-The [function records](functions/unit_lifetime.tsv) cover 18 directly tested
+The [function records](functions/unit_lifetime.tsv) cover 25 directly tested
 addresses. The combat function at 0x26af300 also runs against the
 [starting roster](starting_grants.md). The player
 destruction functions remain in [founding](functions/found_city.tsv).
@@ -9,6 +9,55 @@ The [formation and trade records](functions/formation_trade_state.tsv)
 cover 46 additional unit, formation and movement addresses and 31 trade
 addresses. The formation checks use the same grants and movement stores
 as creation, placement, group orders and destruction.
+
+## Construction and destruction
+
+The pinned XP2 recycled container calls the same constructor at
+`0x2baa60f` for automatic allocation and `0x2baa8ba` for a requested
+free slot. An occupied slot retains its existing instance. This also
+applies to [unit stream](unit_stream.md) and archive restoration.
+
+The three constructors at `0x2c1c180`, `0x2c128b0` and `0x2c24f10` run
+before `InitializeUnit` or `ResetUnit`. The wrapper constructors zero the
+domain, automation, controller, attacks and military rank. The coordinates
+start invalid. The base definition pointer starts null even though the raw
+type index is zero. The simulator reserves the owner and full key when
+allocating its two views and represents an unbound definition with −1.
+Gameplay initialization sets the controller to the invalid ID and resolves
+the domain. A stream load resolves the domain only after archive registration.
+
+The local research in `c6-re/docs/linux-unit-archive.md`,
+`linux-load-archive-postlude.md` and `evidence/linux/unit-archive-schema.json`
+identifies the ten base fields, six common fields and 57 concrete fields.
+Hero has no registered index. At `0x2c25a84` through `0x2c25b13` the
+constructor binds archaeology, espionage, experience, Great Person, trade,
+religion, rock band and hero, in that order. Bind `construct_component`
+for external espionage and rock band stores and `experience` for a live
+promotion view. Keep these bindings stable by unit address through a
+stream rekey. The separate `component` hook handles gameplay initialization
+and reset. The archive receives its formation callback, priority one and
+the full payload delta union flag. Supply decoded formation changes to
+`unit.archive.formation_changed`. The callback only looks up the live
+formation by slot. Both a missing formation and a stale generation
+retain the serialized key for the next write. Use `AssignFormation`
+to update both views on an explicit assignment. Host registration, dirty history and synchronization remain external.
+
+Ordinary removal calls the destructor before unlinking the unit at
+`0x2baa937`. Clearing a roster uses the same release path. Set
+`StartingGrants::unit_validation` to a live `UnitValidation` to bind the
+game effects pool and log priority. After the modifier cache is cleared,
+priorities of three or higher check each live object in pool order against
+the dying unit by pointer. The first match warns once. Each match reaches
+the supplied reference logger. Neither callback may mutate the pool.
+The queue, operation flags and sight entries are released before archaeology
+disconnects, while both roster nodes remain live. Archive identity is released
+last. The host owns separate component views. Release those at the removal
+boundary. C++ member destruction handles the remaining storage at erasure.
+
+The [constructor and validation checks](../tests/unit_stream.cpp) and
+[formation and removal checks](../tests/unit_lifetime.cpp) are synthetic.
+They check callback order, occupied and missing slots, restoration and
+unchanged gameplay and map RNG. No live comparison isolates these calls.
 
 ## Binding the manager
 

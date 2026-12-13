@@ -1,6 +1,7 @@
 #include "c6/formation_commands.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/roster_lifetime.hpp"
 #include "c6/harvest.hpp"
 
 #include <algorithm>
@@ -389,7 +390,7 @@ void State::AddUnit(Int owner, Hash group, Hash candidate) {
         world.RemoveUnit(owner, *old, candidate);
         if (!GetUnitCount(roster.formations.at(*old))) world.DestroyFormation(owner, old);
     }
-    SetFormation(roster.units.at(candidate), group);
+    initialization::AssignFormation(*unit, roster.units.at(candidate), group);
     if (operations) refresh_view(*this, *unit, operations(*unit));
     roster.UpdateAttributes(group, world.grants.reports);
     const auto count = GetUnitCount(destination);
@@ -532,8 +533,8 @@ void Formation::PostAutoArchiveCreate(initialization::StartingGrants& grants) {
     archive_id = GetComponentID().GetBits();
     auto& player = grants.players.at(GetOwner());
     for (const auto member : members) {
-        if (const auto* unit = player.FindByID(member))
-            formation_commands::SetFormation(player.movement.units.at(unit->id), id);
+        if (auto* unit = player.FindByID(member))
+            initialization::AssignFormation(*unit, player.movement.units.at(unit->id), id);
     }
 }
 

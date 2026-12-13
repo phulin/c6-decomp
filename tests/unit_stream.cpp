@@ -1,6 +1,7 @@
 #include "c6/unit_stream.hpp"
 #include "c6/roster_lifetime.hpp"
-#include "c6/modifiers.hpp"
+#include "c6/effect_owners.hpp"
+#include "c6/heroes.hpp"
 
 #include "c6/city_transfer.hpp"
 #include "c6/message_stream.hpp"
@@ -251,7 +252,7 @@ void live_stream() {
     auto& player = target.grants.players.at(1);
     auto& group = *player.movement.formations.CreateAt(0x50004);
     group.id = 0x50004;
-    m.formation = group.id;
+    init::AssignFormation(a, m, group.id);
     a.type = warrior;
     a.controller = 0xf0123456;
     a.goal = {3, 6};
@@ -302,7 +303,7 @@ void live_stream() {
     };
     target.codec.archive_changed = [&](auto& u) {
         check(!u.ai_planner && u.archive_id == unit_lifetime::GetComponentID(u).GetBits() &&
-              n.domain == -1 && u.properties.contains(0xa281ca07), "archive before domain post-load");
+              n.domain == 0 && u.properties.contains(0xa281ca07), "archive before domain post-load");
         registered = true;
     };
     std::stringstream data;
@@ -341,6 +342,15 @@ void live_stream() {
     std::ostringstream saved;
     target.codec.Write(saved, b, n);
     check(saved.str() == original, "live reserialization");
+    b.archive.formation_changed(b, target.grants, 0x90004);
+    std::ostringstream delta;
+    target.codec.Write(delta, b, n);
+    auto stale = original;
+    stale[51] = 9;
+    check(n.formation == group.id && delta.str() == stale,
+          "delta repairs the cached link while retaining the serialized generation");
+    init::AssignFormation(b, n, group.id);
+    check(!b.unresolved_formation && n.formation == group.id, "explicit assignment replaces both keys");
     source.unchanged_rng();
     target.unchanged_rng();
 
@@ -495,6 +505,113 @@ struct Roster : World {
     }
 };
 
+void construct_unit() {
+    Roster f;
+    Unit u{1, warrior, 17};
+    movement::Unit m;
+    u.archive_id = 77;
+    u.operations.location = center;
+    u.properties[88].Set(10);
+    u.processed_turn = true;
+    init::ConstructUnitBase(u, m);
+    check(!u.archive_id && u.id == init::none && !u.owner && !u.type && !u.direction && !u.ai_type &&
+          u.GetLocation() == init::invalid && !u.processed_turn && u.properties.empty() &&
+          !m.owner && !m.original_owner && !u.trade.definition, "base archive and zero enum wrappers");
+
+    m.domain = 3;
+    m.activity = 8;
+    m.immobile = m.embarked = u.operations.delayed_death = true;
+    init::ConstructUnitCommon(u, m);
+    check(!m.domain && !m.activity && !u.operations.automation && !m.immobile && !m.embarked &&
+          !u.operations.delayed_death && u.id == init::none, "common wrapper values before initialization");
+
+    u.owner = 1;
+    u.id = 0x50004;
+    auto& xp = f.xp(u);
+    xp.level = 6;
+    xp.points = 33;
+    std::vector<init::UnitComponent> steps;
+    using enum init::UnitComponent;
+    f.grants.construct_component = [&](auto step, auto& unit) {
+        check(&unit == &u && !unit.archive_id && !unit.archive.formation_changed &&
+              unit.id == 0x50004 && unit.archaeology.unit == unit.id, "parent bound before callbacks");
+        steps.push_back(step);
+        if (step == espionage) {
+            check(xp.points == 33 && unit.archaeology.home_city == init::none, "archaeology before experience");
+            unit.great_person_charges = 8;
+            unit.trade.IncrementPlunderImmunity(1);
+            unit.religion.ChangeNWDeferredCharges(4);
+        } else {
+            check(step == rock_band && xp.level == 1 && !xp.points && !unit.great_person_charges &&
+                  !unit.trade.IsImmuneToPlunder(1) && !unit.religion.GetNWDeferredCharges(),
+                  "experience, Great Person, trade and religion before band");
+            unit.hero_class = 5;
+        }
+    };
+    init::ConstructUnit(u, m, &f.grants);
+    check(steps == std::vector{espionage, rock_band} && u.hero_class == -1 &&
+          u.hero_origin == NotificationTarget{-1, 2, init::none} && !u.health.hero &&
+          u.archive.priority == 1 && u.archive.full_payload_delta_union &&
+          u.archive.formation_changed == init::OnFormationIDChanged && !u.archive_id &&
+          u.health.owner == 1 && u.health.id == u.id && u.trade.key == trade::UnitID{1, u.id},
+          "final parent binding and archive settings");
+    check(!m.formation && u.unresolved_formation == 0 && !m.attacks_remaining && !m.remaining_q8 &&
+          u.type == -1 && !u.controller && !u.military_formation && u.goal == init::invalid &&
+          !u.levied && !u.attack_after_moving && u.barbarian_tribe == -1 && u.barbarian_target == -1 &&
+          !u.vision.see_hidden && u.operations.queue.empty() && !u.disabled_operations &&
+          u.veteran.abilities.empty() && m.invalid_terrain.empty(), "fresh slot before definition reset");
+
+    heroes::RosterHero child{};
+    u.hero_class = 5;
+    u.hero_origin = {0, 2, 72};
+    u.health.hero = true;
+    child.Initialize(u);
+    check(child.unit == &u && !child.IsHero() && !u.health.hero &&
+          child.GetOriginCityID() == NotificationTarget{-1, 2, init::none}, "hero initialization");
+    u.hero_class = 1;
+    u.hero_origin = {1, 2, 5};
+    u.health.hero = true;
+    u.action_charges = 8;
+    child.Reset();
+    check(!child.IsHero() && !u.health.hero && child.unit == &u && u.action_charges == 8 &&
+          child.GetOriginCityID() == NotificationTarget{-1, 2, init::none}, "hero reset retains parent");
+    f.unchanged_rng();
+}
+
+void allocate_unit() {
+    Roster f;
+    using enum init::UnitComponent;
+    std::vector<init::UnitComponent> steps;
+    f.grants.construct_component = [&](auto step, auto& u) {
+        check(f.owner.FindByID(u.id) == &u && f.owner.movement.units.contains(u.id) &&
+              !u.GetAutoArchive() && u.type == -1, "construction uses stable reserved nodes");
+        steps.push_back(step);
+    };
+    f.grants.component = [&](auto step, auto&) { steps.push_back(step); };
+    auto* u = f.owner.AddUnitSlotAt(0x20002);
+    f.xp(*u).points = 41;
+    check(f.owner.AddUnitSlotAt(2) == u && !f.grants.Create(1, warrior, init::none, {.id = 2}) &&
+          !f.grants.Create(1, 500) && steps == std::vector{espionage, rock_band} && f.xp(*u).points == 41,
+          "occupied slot and missing definition skip construction");
+    f.grants.terrain_count = 17;
+    u->type = warrior;
+    u->air_slot_modifier = 4;
+    u->hidden_before_forfeit = u->hidden_visibility_forfeited = u->ignore_resource_maintenance = true;
+    f.grants.ResetUnit(*u);
+    check(!f.xp(*u).points && u->air_slot_modifier == 4 && !u->controller && u->disabled_operations &&
+          !u->archive_id && steps.back() == reset, "reset rebuilds components without gameplay initialization");
+    check(f.grants.InitializeUnit(*u) && u->controller == init::none && !u->air_slot_modifier &&
+          !u->hidden_before_forfeit && !u->hidden_visibility_forfeited && !u->ignore_resource_maintenance &&
+          u->operations.automation == -1 && f.moving(*u).domain == f.grants.types[warrior].domain,
+          "definition initialization replaces constructor defaults");
+    steps.clear();
+    auto* fresh = f.grants.Create(1, warrior);
+    check(fresh && fresh->archive_id && fresh->archive.formation_changed &&
+          steps == std::vector{espionage, rock_band, reset, rock_band, hero},
+          "automatic allocation constructs before gameplay reset and special components");
+    f.unchanged_rng();
+}
+
 void slot_operations() {
     Roster f;
     auto& p = f.owner;
@@ -593,6 +710,50 @@ void slot_stream() {
     target.unchanged_rng();
 }
 
+void validate_unit_references() {
+    Roster f;
+    auto& u = f.create();
+    auto& v = *f.owner.AddUnitSlotAt(0x70002);
+    plot_yield::Definitions definitions{};
+    plot_yield::Rules plots{f.map, definitions};
+    modifiers::events::Objects objects{f.cities, plots, {}};
+    auto primary = objects.MakeObject(&u);
+    auto other = objects.MakeObject(&v);
+    auto ability = objects.MakeObject(&u, 8, 17);
+    auto unrelated = std::make_shared<modifiers::ModifierObject>(42);
+    objects.pool.Append(unrelated);
+    auto expired = objects.MakeObject(&u, 8, 19);
+    expired.reset();
+    std::vector<Id> reports;
+    init::UnitValidation validation{objects.pool, 2,
+        [&] { reports.push_back(-1); },
+        [&](const auto& object) { reports.push_back(object->GetInstanceId()); }};
+    check(!validation.CheckNoUnitReferences(&u) && reports.empty(), "log priority suppresses scan");
+    validation.log_priority = 3;
+    check(validation.CheckNoUnitReferences(&u) == 2 &&
+          reports == std::vector<Id>{-1, primary->GetInstanceId(), ability->GetInstanceId()},
+          "one warning, then each matching live owner in pool order");
+    reports.clear();
+    primary.reset();
+    f.grants.unit_validation = &validation;
+    u.operations.queue.emplace_back(1, 2, ops::awake, 0);
+    u.vision.plots.push_back({3, 1});
+    u.archive_id = 22;
+    u.archaeology.unsubscribe_home = [&] {
+        check(!u.GetModifierObject() && u.operations.queue.empty() && u.vision.plots.empty() &&
+              !u.disabled_operations && !u.archive.formation_changed && u.archive_id == 22 &&
+              f.owner.FindByID(u.id) == &u && f.owner.movement.units.contains(u.id) &&
+              reports == std::vector<Id>{-1, ability->GetInstanceId()}, "release order while slot is live");
+        reports.push_back(-2);
+    };
+    f.owner.RemoveUnitSlot(1);
+    check(!f.owner.FindByID(1) && !f.owner.movement.units.contains(0x60001) &&
+          reports == std::vector<Id>{-1, ability->GetInstanceId(), -2} &&
+          f.owner.RemoveUnitSlot(1) == f.owner.End(), "ordinary removal validates and disconnects once");
+    check(other && !objects.pool.FindObject(1) && f.owner.FindByID(2) == &v, "other unit unaffected");
+    f.unchanged_rng();
+}
+
 void release_unit() {
     Roster f;
     auto& unit = f.create();
@@ -609,8 +770,11 @@ void release_unit() {
               "modifier released before member teardown in live slot");
         ++calls;
     };
+    unit.archive_id = 4242;
     init::ReleaseUnit(unit);
-    check(calls == 2 && !archaeology.unsubscribe_home, "unit teardown releases archaeology");
+    check(calls == 2 && !archaeology.unsubscribe_home && !unit.archive_id &&
+          !unit.archive.priority && !unit.archive.full_payload_delta_union &&
+          !unit.archive.formation_changed, "unit teardown closes archive after archaeology");
     f.unchanged_rng();
 }
 
@@ -688,7 +852,7 @@ void player_units() {
     group.id = 0x20000;
     group.owner = 1;
     group.members = {a.id};
-    source.moving(a).formation = group.id;
+    init::AssignFormation(a, source.moving(a), group.id);
     source.moving(a).remaining_q8 = 211;
     auto& p = source.production;
     p.entries[1] = {-123, 7, 9, 24, true};
@@ -999,9 +1163,12 @@ int main(int argc, char** argv) {
             live_stream();
             old_units();
             scalar_properties();
+            construct_unit();
+            allocate_unit();
             slot_operations();
             promotion_records();
             slot_stream();
+            validate_unit_references();
             release_unit();
             reload_units();
             player_units();

@@ -434,7 +434,7 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
     const auto hashes = unit_hashes(grants);
     city_operations::Types<ProductionKind::unit>{hashes}.Write(out, u.type);
     put(out, u.ai_type, u.controller, u.goal, ops.location, u.direction, u.owner, m.original_owner,
-        u.levied, m.formation.value_or(u.unresolved_formation.value_or(none)), u.military_formation,
+        u.levied, u.unresolved_formation.value_or(m.formation.value_or(none)), u.military_formation,
         ops.automation, m.activity, u.health.damage, ops.fortify_turns, u.veteran.discount,
         m.remaining_q8, m.attacks_remaining, ops.timer, u.build_charges, u.park_charges,
         u.action_charges, u.air_slot_modifier, u.dominant_on_conquer, u.barbarian_tribe,
@@ -512,7 +512,6 @@ void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot) const
 // Continuation of both entry paths, after the version and full ID.
 // Linux XP2 RVA 0x2c231f0
 std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Moving& m) const {
-    auto& player = grants.players.at(u.owner);
     auto& ops = u.operations;
     const auto hashes = unit_hashes(grants);
     u.type = city_operations::Types<ProductionKind::unit>{hashes}.Read(in);
@@ -522,10 +521,7 @@ std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Movin
     m.owner = u.owner;
     get(in, m.original_owner);
     versioned(in, version, 9, u.levied, u.owner != m.original_owner);
-    const auto formation = take<Hash>(in);
-    const auto* group = player.movement.formations.Find(formation);
-    m.formation = group ? std::optional{group->GetID()} : std::nullopt;
-    u.unresolved_formation = !group && formation != none ? std::optional{formation} : std::nullopt;
+    RestoreFormationLink(u, grants, take<Hash>(in));
     get(in, u.military_formation, ops.automation, m.activity, u.health.damage, ops.fortify_turns,
         u.veteran.discount, m.remaining_q8);
     u.health.fortify_turns = ops.fortify_turns;
@@ -838,7 +834,6 @@ std::istream& PlayerUnitStream::Read(std::istream& in) const {
             ++it;
         } else {
             if (discard) discard(u);
-            ReleaseUnit(u);
             it = owner.RemoveUnitSlot(it);
         }
     }

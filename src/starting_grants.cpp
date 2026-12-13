@@ -129,6 +129,7 @@ GrantPlayer& StartingGrants::State(Id owner) {
         research::PlayerTechs{parent}, civics::PlayerCulture{civics}, policies::PlayerPolicies{policies}};
     if (parent) state.techs.Initialize(techs, *parent);
     else state.techs.Reset(techs);
+    state.grants = this;
     state.movement.civilization_level = slot.level;
     state.movement.formations.Initialize(owner);
     state.research_effects.player = owner;
@@ -344,9 +345,10 @@ StartingUnit* GrantPlayer::FindByID(movement::Id id) {
 namespace {
 StartingUnit* insert_unit(GrantPlayer& player, Hash id) {
     auto& moving = player.movement.units.try_emplace(id).first->second;
+    auto& unit = player.units.try_emplace(id, player.movement.formations.owner, -1, id).first->second;
+    ConstructUnit(unit, moving, player.grants);
     moving.movement_owner = &player;
-    moving.owner = player.movement.formations.owner;
-    return &player.units.emplace(id, StartingUnit{moving.owner, -1, id}).first->second;
+    return &unit;
 }
 } // namespace
 
@@ -371,6 +373,7 @@ GrantPlayer::List::iterator GrantPlayer::RemoveUnitSlot(Hash id) {
     const auto slot = id & 0xffff;
     auto it = units.lower_bound(slot);
     if (it == units.end() || (it->first & 0xffff) != slot) return units.end();
+    ReleaseUnit(it->second, grants ? grants->unit_validation : nullptr);
     movement.units.erase(it->first);
     unit_slots.released.push_back(static_cast<std::uint16_t>(slot));
     return units.erase(it);
@@ -1155,12 +1158,18 @@ void UnitManager::InitializeResourceCosts() {
     }
 }
 
-// Partial. External effect reference validation and archive bookkeeping are
-// outside this model. Keep both unit views alive through the last callback.
+// Keep both roster views available until after the last subscriber.
 // Linux XP2 RVA 0x2c263f0
-void ReleaseUnit(StartingUnit& unit) {
+void ReleaseUnit(StartingUnit& unit, const UnitValidation* validation) {
     unit.SetModifierObject({});
+    if (validation) (void)validation->CheckNoUnitReferences(&unit);
+    unit.operations.queue.clear();
+    unit.disabled_operations.reset();
+    unit.archive.formation_changed = nullptr;
+    unit.vision.plots.clear();
     player_operations::ReleaseArchaeology(unit.archaeology);
+    unit.archive_id.reset();
+    unit.archive = {};
 }
 
 // Linux XP2 RVA 0x2baa170
@@ -1168,7 +1177,7 @@ void UnitManager::Clear(GrantPlayer& player) {
     const auto capacity = player.UnitCapacity();
     while (!player.units.empty()) {
         auto it = player.units.begin();
-        ReleaseUnit(it->second);
+        ReleaseUnit(it->second, player.grants ? player.grants->unit_validation : nullptr);
         player.movement.units.erase(it->first);
         player.units.erase(it);
     }
@@ -1380,9 +1389,7 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
     else unit.religion.Reset(moving, {});
     unit.trade.Reset();
     unit.hero_ranged_modifier = 0;
-    unit.hero_origin = {};
-    unit.hero_class = -1;
-    unit.health.hero = false;
+    heroes::RosterHero{&unit}.Reset();
     if (component) component(UnitComponent::reset, unit);
     unit.disabled_operations.reset();
     if (operation_definitions) {
@@ -1401,6 +1408,8 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     auto& player = State(unit.GetOwner());
     auto& moving = player.movement.units.at(unit.GetID());
     moving = {};
+    unit.controller = none;
+    unit.unresolved_formation.reset();
     unit.InitializeCommon(*this, static_cast<Hash>(unit.GetType()), moving);
     const auto* definition = unit.GetDefinition(*this);
     unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
@@ -1413,6 +1422,9 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit.barbarian_tribe = -1;
     unit.barbarian_target = -1;
     unit.dominant_on_conquer = false;
+    unit.air_slot_modifier = 0;
+    unit.hidden_before_forfeit = unit.hidden_visibility_forfeited = false;
+    unit.ignore_resource_maintenance = false;
     unit.action_charges = 0;
     unit.veteran.discount = 0;
     unit.levied = starts_levied;
@@ -1448,10 +1460,9 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit.park_charges = type.park_charges;
     unit.disaster_charges = type.disaster_charges;
     unit.religion.Initialize(unit, moving, type);
-    if (component) {
-        component(UnitComponent::rock_band, unit);
-        component(UnitComponent::hero, unit);
-    }
+    if (component) component(UnitComponent::rock_band, unit);
+    heroes::RosterHero{}.Initialize(unit);
+    if (component) component(UnitComponent::hero, unit);
     if (type.archaeologist) {
         unit.archaeology.Initialize(unit.id);
         if (component) component(UnitComponent::archaeology, unit);
@@ -1507,7 +1518,7 @@ void StartingGrants::CreateFormation(StartingUnit& unit) {
     } else {
         // A newly allocated empty formation always accepts its first live unit.
         group.members.push_back(unit.id);
-        member.formation = id;
+        AssignFormation(unit, member, id);
         roster.UpdateAttributes(id, reports);
     }
     group.GetAutoArchive() = group.GetComponentID().GetBits();
@@ -1529,7 +1540,6 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
         unit = params.id == none ? state.AddUnitSlot() : state.AddUnitSlotAt(params.id);
         const auto id = unit->id;
         unit->type = static_cast<Id>(def - types.data());
-        unit->InitializeGreatPerson();
         unit->GetAutoArchive() = unit_lifetime::GetComponentID(*unit).GetBits();
         auto& moving = roster.units.at(id);
         if (InitializeUnit(*unit, params.starts_levied, player.IsScratch())) {

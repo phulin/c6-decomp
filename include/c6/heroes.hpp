@@ -180,6 +180,8 @@ struct Manager {
 // The creation and destruction signals use the persistent roster component.
 struct RosterHero {
     Unit* unit;
+    void Initialize(Unit&);
+    void Reset();
     [[nodiscard]] bool IsHero() const;
     void Set(Int hero, const Manager&);
     [[nodiscard]] NotificationTarget GetOriginCityID() const;

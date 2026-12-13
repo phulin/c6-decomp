@@ -17,6 +17,7 @@
 #include "c6/found_city_effects.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/unit_lifetime.hpp"
+#include "c6/roster_lifetime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -1467,7 +1468,7 @@ void World::RemoveUnit(Id owner, movement::Id formation, movement::Id unit) {
         if (i < members.size()) scanned[i] = members[i];
         if (scanned[i] != unit) continue;
         auto* removed = player.FindByID(unit);
-        if (removed) formation_commands::SetFormation(roster.units.at(removed->id), {});
+        if (removed) initialization::AssignFormation(*removed, roster.units.at(removed->id), {});
         if (i < members.size()) members.erase(members.begin() + i);
         roster.UpdateAttributes(formation, grants.reports);
         const auto count = formation_commands::GetUnitCount(group);

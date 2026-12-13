@@ -111,6 +111,8 @@ struct GreatPerson {
     [[nodiscard]] bool IsGreatPerson() const;
 };
 
+struct UnitValidation;
+
 struct StartingUnit {
     Id owner, type;
     movement::Id id;
@@ -217,6 +219,13 @@ struct StartingUnit {
     // A serialized formation ID can outlive its resolved link during load.
     std::optional<Hash> unresolved_formation{};
     std::vector<Hash> bypass_order{}, wall_attack_order{};
+
+    // The header is configured at construction, before the ID is assigned.
+    struct Archive {
+        std::uint8_t priority = 0;
+        bool full_payload_delta_union = false;
+        void (*formation_changed)(StartingUnit&, StartingGrants&, Hash) = nullptr;
+    } archive{};
 };
 
 struct BasePromotion {
@@ -258,6 +267,8 @@ struct GrantPlayer {
     bool no_settling = false;
     Id embarked_modifier = 0, upgrade_cost_q8 = 0, album_sales_modifier = 0;
     std::vector<Id> extra_build_by_type{}, wall_attack_by_class{};
+    // Borrowed for slot construction and teardown, including stream loads.
+    StartingGrants* grants = nullptr;
 
     [[nodiscard]] const List& GetList() const;
     [[nodiscard]] List::iterator Begin();
@@ -474,6 +485,9 @@ struct StartingGrants {
     const BarbarianManager* barbarians = nullptr;
     bool clans_active = false;
     PlacementEffects placement{};
+    // External espionage and rock band components attach before gameplay initialization.
+    std::function<void(UnitComponent, StartingUnit&)> construct_component{};
+    const UnitValidation* unit_validation = nullptr;
     [[nodiscard]] std::optional<research::BoostPlayer> FindBoostPlayer(Id owner);
     GrantPlayer& State(Id owner);
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
