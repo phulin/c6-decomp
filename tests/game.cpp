@@ -1,4 +1,5 @@
 #include "c6/game.hpp"
+#include "c6/turn.hpp"
 #include "c6/production.hpp"
 
 #include <iostream>
@@ -44,6 +45,61 @@ void reject(c6::Game& game, const std::string& line) {
 bool same_random(const c6::Random& a, const c6::Random& b) {
     return a.seed == b.seed && a.calls == b.calls && a.resets == b.resets &&
            a.locks == b.locks && a.sync == b.sync;
+}
+
+void test_sync_access() {
+    c6::Game game;
+    const auto& view = game;
+    bool changed = false;
+    c6::SyncRandomVariable tracked{game.gameplay, &changed};
+    c6::SyncRandomVariable detached{game.map, nullptr};
+    check(&detached.edit() == &game.map && !changed, "unattached random edit");
+    check(&tracked.edit() == &game.gameplay && changed, "attached random edit");
+    run(game, "setup 15 43 77");
+    const auto snapshot = run(game, "snapshot");
+    check(&view.GetSyncRandom() == &game.gameplay && !game.gameplay_changed,
+          "read-only access touched the archive");
+    reject(game, "draw gameplay 19 extra");
+    run(game, "draw map 23");
+    check(!game.gameplay_changed, "unrelated or rejected draw marked gameplay");
+    check(&game.GetSyncRandom() == &game.gameplay && game.gameplay_changed &&
+          !game.gameplay.calls, "mutable getter must mark even without a draw");
+    check(&game.EditSyncRandom() == &game.gameplay && game.gameplay_changed, "repeat edit");
+    game.gameplay_changed = false;
+    game.EditSyncRandom().Lock();
+    check(game.gameplay_changed && view.GetSyncRandom().locks == 1, "edit returns the actual stream");
+    game.gameplay_changed = false;
+    run(game, "restore " + snapshot);
+    check(game.gameplay_changed && run(game, "snapshot") == snapshot, "restore must edit gameplay");
+    game.gameplay_changed = false;
+    run(game, "draw gameplay 0");
+    check(game.gameplay_changed && view.GetSyncRandom().calls == 1, "CLI gameplay draw tracking");
+}
+
+void test_phase_access() {
+    const c6::Game game;
+    c6::Processor processor;
+    check(!game.IsTurnProcessing(processor) && !game.IsHumanFirstActivated(processor) &&
+          game.GetCurrentTurnPhase(processor) == -1 &&
+          game.GetCurrentTurnSegment(processor) == 0xffffffffu &&
+          game.IsAllowStrategicCommands(processor, 5) && game.IsAllowTacticalCommands(processor, 6),
+          "no active phase");
+    processor.turn_complete = true;
+    processor.human_first_activated = true;
+    processor.phases.emplace_back();
+    processor.phase = 1;
+    auto& segment = *processor.phases[1].segment;
+    segment.hash = 0xe1a1d109;
+    segment.strategic = false;
+    check(game.IsTurnProcessing(processor) && game.IsHumanFirstActivated(processor) &&
+          game.GetCurrentTurnPhase(processor) == 1 &&
+          game.GetCurrentTurnSegment(processor) == segment.hash &&
+          !game.IsAllowStrategicCommands(processor, 5) && game.IsAllowTacticalCommands(processor, 6),
+          "phase forwarding");
+    segment.strategic = true;
+    segment.tactical = false;
+    check(game.IsAllowStrategicCommands(processor, 5) && !game.IsAllowTacticalCommands(processor, 6),
+          "live command allowances");
 }
 
 void test_resume() {
@@ -211,6 +267,8 @@ void test_one_line() {
 
 int main() {
     try {
+        test_sync_access();
+        test_phase_access();
         test_resume();
         test_granary_activation();
         test_validation();

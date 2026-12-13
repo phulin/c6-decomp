@@ -1,6 +1,7 @@
 #include "c6/game.hpp"
 
 #include "c6/combat.hpp"
+#include "c6/turn.hpp"
 
 #include <charconv>
 #include <cstddef>
@@ -47,7 +48,7 @@ void require_end(std::istream& input) {
 
 Random& named_stream(Game& game, const std::string& name) {
     if (name == "gameplay") {
-        return game.gameplay;
+        return game.GetSyncRandom();
     }
     if (name == "map") {
         return game.map;
@@ -94,7 +95,7 @@ void write_snapshot(std::ostream& output, const Game& game) {
     std::ostringstream snapshot;
     snapshot.imbue(std::locale::classic());
     snapshot << snapshot_version;
-    write_random(snapshot, game.gameplay);
+    write_random(snapshot, game.GetSyncRandom());
     write_random(snapshot, game.map);
     write_random(snapshot, game.policy);
     snapshot << ' ' << game.cities.size();
@@ -109,7 +110,7 @@ void restore_snapshot(std::istream& input, Game& game) {
         throw std::invalid_argument("unsupported game snapshot version");
     }
     Game restored;
-    read_random(input, restored.gameplay);
+    read_random(input, restored.EditSyncRandom());
     read_random(input, restored.map);
     read_random(input, restored.policy);
     const auto count = read_number<std::uint64_t>(input, "city count");
@@ -155,6 +156,57 @@ City apply_growth(std::istream& input, Game& game) {
 
 }  // namespace
 
+// Linux XP2 RVA 0x1fe7230
+Random& SyncRandomVariable::edit() noexcept {
+    if (changed) *changed = true;
+    return value;
+}
+
+// Linux XP2 RVA 0x2662460
+Random& Game::EditSyncRandom() noexcept {
+    return SyncRandomVariable{gameplay, &gameplay_changed}.edit();
+}
+
+// Linux XP2 RVA 0x28e8af0
+Random& Game::GetSyncRandom() noexcept {
+    return SyncRandomVariable{gameplay, &gameplay_changed}.edit();
+}
+
+// Linux XP2 RVA 0x2d7b4d0
+const Random& Game::GetSyncRandom() const noexcept {
+    return gameplay;
+}
+
+// Linux XP2 RVA 0x2661cb0
+bool Game::IsTurnProcessing(const Processor& processor) const noexcept {
+    return processor.IsTurnProcessing();
+}
+
+// Linux XP2 RVA 0x2661cc0
+bool Game::IsHumanFirstActivated(const Processor& processor) const noexcept {
+    return processor.IsHumanFirstActivated();
+}
+
+// Linux XP2 RVA 0x2661cd0
+std::int32_t Game::GetCurrentTurnPhase(const Processor& processor) const noexcept {
+    return processor.GetCurrentPhase();
+}
+
+// Linux XP2 RVA 0x2661ce0
+bool Game::IsAllowStrategicCommands(const Processor& processor, std::int32_t player) const {
+    return processor.IsAllowStrategicCommands(player);
+}
+
+// Linux XP2 RVA 0x2661cf0
+bool Game::IsAllowTacticalCommands(const Processor& processor, std::int32_t player) const {
+    return processor.IsAllowTacticalCommands(player);
+}
+
+// Linux XP2 RVA 0x2661d10
+std::uint32_t Game::GetCurrentTurnSegment(const Processor& processor) const {
+    return processor.GetCurrentTurnSegment();
+}
+
 Game::Game(const Game& other) {
     // Random's copy constructor clears locks. Game copies preserve the full state.
     *this = other;
@@ -187,10 +239,10 @@ void game_command(std::istream& input, std::ostream& output, Game& game) {
     }
 
     if (command == "draw") {
-        auto& stream = named_stream(game, read_token(fields, "random stream"));
+        const auto name = read_token(fields, "random stream");
         const auto bound = read_number<std::uint16_t>(fields, "draw bound");
         require_end(fields);
-        output << stream.Get(bound) << '\n';
+        output << named_stream(game, name).Get(bound) << '\n';
     } else if (command == "city") {
         const auto city = read_city(fields);
         require_end(fields);
@@ -205,7 +257,7 @@ void game_command(std::istream& input, std::ostream& output, Game& game) {
         Random gameplay;
         gameplay = game.gameplay;
         const auto damage = CalculateDamage(parameters, &gameplay);
-        game.gameplay = gameplay;
+        game.EditSyncRandom() = gameplay;
         output << damage << '\n';
     } else {
         require_end(fields);

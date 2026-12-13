@@ -1,4 +1,5 @@
 #include "c6/calendar.hpp"
+#include "c6/initialization.hpp"
 
 #include <algorithm>
 #include <array>
@@ -65,6 +66,17 @@ std::int64_t read_calendar_integer(std::istream& input) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x29642b0
+std::int32_t GetStartYear(std::uint32_t calendar, std::uint32_t era_hash,
+                          std::span<const initialization::StartEra> starts) noexcept {
+    if (calendar != 0 && calendar != 0x32ea8797) {
+        for (const auto& row : starts) {
+            if (row.type == era_hash) return row.year;
+        }
+    }
+    return starting_year;
+}
 
 std::int32_t GetTurnMonthForGame(std::int64_t turn) {
     checked_calendar_value(turn, "calendar turn is outside the signed 32-bit range");

@@ -9,12 +9,33 @@
 
 namespace c6 {
 
+class Processor;
+
+// One tracked variable. A null membership flag represents an unattached variable.
+struct SyncRandomVariable {
+    Random& value;
+    bool* changed;
+    Random& edit() noexcept;
+};
+
 struct Game {
     Random gameplay;
     Random map;
     Random policy;
     std::map<std::uint32_t, City> cities;
     bool initialized = false;
+    bool gameplay_changed = false;
+
+    Random& EditSyncRandom() noexcept;
+    Random& GetSyncRandom() noexcept;
+    [[nodiscard]] const Random& GetSyncRandom() const noexcept;
+
+    [[nodiscard]] bool IsTurnProcessing(const Processor&) const noexcept;
+    [[nodiscard]] bool IsHumanFirstActivated(const Processor&) const noexcept;
+    [[nodiscard]] std::int32_t GetCurrentTurnPhase(const Processor&) const noexcept;
+    [[nodiscard]] std::uint32_t GetCurrentTurnSegment(const Processor&) const;
+    [[nodiscard]] bool IsAllowStrategicCommands(const Processor&, std::int32_t player) const;
+    [[nodiscard]] bool IsAllowTacticalCommands(const Processor&, std::int32_t player) const;
 
     Game() = default;
     Game(const Game& other);
