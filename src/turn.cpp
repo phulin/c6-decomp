@@ -3221,27 +3221,3 @@ GameCore::Utilities::WeightedVector<int, 1>::WeightedElement::WeightedElement(co
     throw "TODO: reconstruct 0x263ee60";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2a56070
-const GameCore::Definition::TurnPhase ** eastl::move_backward<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**) {
-    throw "TODO: reconstruct 0x2a56070";
-}
-// XP2 pending 0x2a560c0
-const GameCore::Definition::TurnPhase ** eastl::uninitialized_move_ptr<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**) {
-    throw "TODO: reconstruct 0x2a560c0";
-}
-// XP2 pending 0x2a56150
-const GameCore::Definition::TurnPhase ** eastl::move_backward_generic_iterator<false, false>::do_move<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**) {
-    throw "TODO: reconstruct 0x2a56150";
-}
-// XP2 pending 0x2a56160
-const GameCore::Definition::TurnPhase ** eastl::move_backward_chooser<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**) {
-    throw "TODO: reconstruct 0x2a56160";
-}
-// XP2 pending 0x2a56170
-const GameCore::Definition::TurnPhase ** eastl::move_backward_impl<true, std::random_access_iterator_tag>::do_move<GameCore::Definition::TurnPhase const*>(GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const**) {
-    throw "TODO: reconstruct 0x2a56170";
-}
-#endif // XP2 scaffold

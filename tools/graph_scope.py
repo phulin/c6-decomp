@@ -6,6 +6,7 @@ import re
 import sqlite3
 from collections import Counter, defaultdict, deque
 
+from library_symbols import library_owner
 from graph import OUT, ROOT, MODULE, inv, prior_re, read, require, table
 
 
@@ -176,6 +177,8 @@ def residual(name, size):
 # Separate address coverage from estimates of work. The role screen applies
 # to every missing node, independently of which traversal admitted it.
 def role(name, size, reason):
+    if library_owner(name):
+        return "library"
     head = name.partition("(")[0]
     owner, _, method = head.rpartition("::")
     if head.startswith("GameCore::Game::GlobalParameters::"):

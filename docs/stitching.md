@@ -68,9 +68,11 @@ when moving code. The import records describe the initial tree.
 * [Additional stock addresses](scaffold_outside.tsv) link compiler-generated
   closures to their enclosing functions. Reconstruct each closure with its
   parent. The audit checks each parent signature against the demangled
-  symbol and indexes its location with status `folded`. Other entries have
-  their own declaration, definition and test markers. A closure adds no
-  independent implementation or test count.
+  symbol and indexes its location with status `folded`. Entries marked
+  `scaffold` have their own declaration, definition and test markers.
+  Library-owned bodies stay out of the scaffold. Use standard C++ or
+  upstream EASTL where appropriate. Keep game-owned methods that accept
+  or return library types, and test any observable ordering or RNG effects.
 
 `tools/stitch.py` was the one-time staging importer. Do not regenerate
 over the working C++. The [offline generator](classes.md) can refresh the

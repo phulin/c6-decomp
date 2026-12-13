@@ -253,13 +253,13 @@ rva	disposition	owner	home	evidence
 0x2a474e0	scaffold	GameCore::Map::Get()	src/map_instance.cpp	Map_Instance.cpp:149 returns const class GameCore::Map::Instance &
 0x2a47570	scaffold	GameCore::Map::EditInstance()	src/map_instance.cpp	Map_Instance.cpp:193 returns class GameCore::Map::Instance &
 0x2a47580	scaffold	GameCore::Map::Edit()	src/map_instance.cpp	Map_Instance.cpp:201 returns class GameCore::Map::Instance &
-0x2a55680	lambda	GameCore::Phase::Processor::InitializeTurnPhaseData()	src/turn.cpp#0x2a54700	catalog-lookup closure in enclosing symbol
-0x2a55700	lambda	GameCore::Phase::Processor::InitializeTurnPhaseData()	src/turn.cpp#0x2a54700	catalog-lookup closure in enclosing symbol
-0x2a56070	scaffold	eastl::move_backward<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)	src/turn.cpp	xutility.h:799 returns const class GameCore::Definition::TurnPhase **
-0x2a560c0	scaffold	eastl::uninitialized_move_ptr<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)	src/turn.cpp	memory.h:335 returns const class GameCore::Definition::TurnPhase **
-0x2a56150	scaffold	eastl::move_backward_generic_iterator<false, false>::do_move<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)	src/turn.cpp	xutility.h:747 returns const class GameCore::Definition::TurnPhase **
-0x2a56160	scaffold	eastl::move_backward_chooser<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)	src/turn.cpp	xutility.h:722 returns const class GameCore::Definition::TurnPhase **
-0x2a56170	scaffold	eastl::move_backward_impl<true, std::__1::random_access_iterator_tag>::do_move<GameCore::Definition::TurnPhase const*>(GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const**)	src/turn.cpp	xutility.h:712 returns const class GameCore::Definition::TurnPhase **
+0x2a55680	library	eastl		EASTL turn-phase algorithm instantiation
+0x2a55700	library	eastl		EASTL turn-phase algorithm instantiation
+0x2a56070	library	eastl		EASTL turn-phase algorithm instantiation
+0x2a560c0	library	eastl		EASTL turn-phase algorithm instantiation
+0x2a56150	library	eastl		EASTL turn-phase algorithm instantiation
+0x2a56160	library	eastl		EASTL turn-phase algorithm instantiation
+0x2a56170	library	eastl		EASTL turn-phase algorithm instantiation
 0x2ad79a0	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP2>::Find(unsigned int) const	src/definition/definition_infrastructure/definition_collection_with_type_index/a_to_p_01.cpp#0x2ab6e10	catalog-lookup closure in enclosing symbol
 0x2ad7a50	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP2>::Find(unsigned int) const	src/definition/definition_infrastructure/definition_collection_with_type_index/a_to_p_01.cpp#0x2ab6e10	catalog-lookup closure in enclosing symbol
 0x2b09090	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType_XP2>::Find(unsigned int) const	src/definition/definition_infrastructure/definition_collection_with_type_index/a_to_p_01.cpp#0x2b07be0	catalog-lookup closure in enclosing symbol

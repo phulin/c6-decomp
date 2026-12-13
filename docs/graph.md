@@ -4,18 +4,21 @@
 
 At `6b84d331` there are 16,511 implemented and 42 partial addresses across
 the project. The stock walk reaches 38,450 addresses, including 12,112
-with records. The role screen selects 728 runtime and 2,196 catalog gaps.
-Of these 2,924 addresses, 281 belong to closures or helpers reconstructed
-with their enclosing functions. Their 121 enclosing functions consist of
-89 already in the pending set and 32 already implemented. Review those
-32 for callback behavior. Folding a closure does not prove its behavior.
+with records. The role screen selects 728 runtime and 2,189 catalog gaps.
+Of these 2,917 addresses, 279 belong to closures or helpers reconstructed
+with their enclosing functions. Their 120 enclosing functions consist of
+89 already in the pending set and 31 already implemented. Review those
+31 for callback behavior. Folding a closure does not prove its behavior.
 
-That leaves **2,643 distinct pending functions** in the stock estimate.
-Taking the union with both sensitivity scenarios gives **3,321**. For
+That leaves **2,638 distinct pending functions** in the stock estimate.
+Taking the union with both sensitivity scenarios gives **3,316**. For
 these counts, select `RUNTIME | CATALOG` rows from `coverage.tsv` where
 `walk` is set, optionally also including `record_roots` or `extra_slots`.
 Replace addresses tagged `lambda` in [the additional address table](scaffold_outside.tsv)
 with their parent RVA, deduplicate, and remove documented addresses.
+
+The walk keeps edges through `std` and `eastl` functions, but excludes their
+implementations from the pending count.
 
 These are planning estimates for external player choices and supplied
 catalog inputs. The walk filters 33,439 entries and leaves 106,553

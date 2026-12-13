@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from stitch_audit import audit
+from library_symbols import library_owner
 
 
 def tsv(path, fields, rows):
@@ -52,6 +53,25 @@ class StitchAudit(unittest.TestCase):
             self.assertIn("modules differ", joined)
             self.assertIn("missing implementation", joined)  # 0x50
             self.assertIn("missing pending", joined)  # 0x20 and 0x30
+
+    def test_library_ownership(self):
+        self.assertEqual(library_owner("std::__1::vector<GameCore::City>::size() const"), "std")
+        self.assertEqual(library_owner("GameCore::Definition::TurnPhase const** eastl::move_backward<int>(int)"), "eastl")
+        self.assertEqual(library_owner("std::pair<int, int> GameCore::Select<std::vector<int>>(int)"), "")
+        self.assertEqual(library_owner("GameCore::Map::MergeRegion(eastl::vector<int> const&)"), "")
+        self.assertEqual(library_owner("GameEffects::Factory<std::shared_ptr<int>>::Get()"), "")
+
+    def test_library_decision_rejects_pending_body(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.setup_tree(root)
+            tsv(root / "docs/scaffold_import.tsv", ["review", "owner_or_rva", "other_evidence"],
+                [["outside-scaffold", "0x10", "catalog-lookup int eastl::sort<int>()"]])
+            tsv(root / "target/graph/symbols.tsv", ["rva", "symbol"], [["0x10", "int eastl::sort<int>()"]])
+            tsv(root / "docs/scaffold_outside.tsv", ["rva", "disposition", "owner"],
+                [["0x10", "library", "eastl"]])
+            errors = "\n".join(audit(root, root / "target/classes")["problems"])
+            self.assertIn("library function in pending scaffold", errors)
 
     def test_import_decisions_and_aliases(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -10,6 +10,7 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import accessors
+from library_symbols import library_owner
 import class_assembly as asm
 from class_assembly import OUT, GRAPH, read_tsv
 from inventory import ROOT, IMAGE, MODULE, lines, require, digest
@@ -206,17 +207,21 @@ def render():
     asm.verify()
     names, linkage = symbols()
     records = bindings()
-    selected, skipped = set(), set()
+    selected, closures, libraries = set(), set(), set()
     for c in types():
         for m in c["members"]:
             if m["kind"] == "method":
                 for a in addresses(m, linkage, names):
                     selected.add(a)
                     if lambda_related(m["decl"]) or lambda_related(names[a]):
-                        skipped.add(a)
+                        closures.add(a)
+                    if library_owner(names[a]):
+                        libraries.add(a)
+    skipped = closures | libraries
     require(selected, "no matched method bodies")
     deps = dependencies(selected - skipped)
-    counts = Counter(classes=0, distinct_bodies=len(selected), lambda_related=len(skipped))
+    counts = Counter(classes=0, distinct_bodies=len(selected), lambda_related=len(closures),
+                     library_bodies=len(libraries))
     with (OUT / "enums.jsonl").open() as enums, (OUT / "enums.hpp").open("w") as header:
         header.write("#pragma once\n// Namespace enums. Native typedefs may require adaptation.\n")
         for row in enums:

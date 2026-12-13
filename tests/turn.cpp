@@ -5483,32 +5483,3 @@ void test_0x263ee60() {
     throw "TODO: verify 0x263ee60";
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2a56070
-void test_0x2a56070() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a56070";
-}
-// XP2 test 0x2a560c0
-void test_0x2a560c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a560c0";
-}
-// XP2 test 0x2a56150
-void test_0x2a56150() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a56150";
-}
-// XP2 test 0x2a56160
-void test_0x2a56160() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a56160";
-}
-// XP2 test 0x2a56170
-void test_0x2a56170() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a56170";
-}
-#endif // XP2 scaffold

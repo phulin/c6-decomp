@@ -9,6 +9,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
+from library_symbols import library_owner
+
 
 ADDR = re.compile(r"0x[0-9a-fA-F]+")
 MARKERS = {
@@ -96,7 +98,11 @@ def resolutions(root, problems):
         if row["review"] == "outside-scaffold":
             recorded = decisions["outside"].get(key, {}).get("disposition")
             closure = any(marker in row["other_evidence"] for marker in ("::$_", "::{lambda"))
-            if closure != (recorded == "lambda"):
+            symbol = row["other_evidence"].partition(" ")[2]
+            if library_owner(symbol):
+                if recorded != "library":
+                    problems.append(f"{key}: library entry must be excluded")
+            elif closure != (recorded == "lambda") or recorded == "library":
                 problems.append(f"{key}: disposition disagrees with native symbol")
         if row["review"] in {"shared-native-body", "signature"}:
             canonical = decisions["shared"].get(key, {}).get("owner")
@@ -170,7 +176,7 @@ def audit(root, evidence, output=None):
     for address, row in decisions["outside"].items():
         if row["disposition"] == "scaffold":
             scaffold.add(address)
-        elif row["disposition"] != "lambda":
+        elif row["disposition"] not in {"lambda", "library"}:
             problems.append(f"{address}: unknown outside-scaffold disposition")
     expected, found = scaffold | set(documented), collect(root)
     check_owners(root, evidence, decisions["owners"], decisions["shared"], found, problems)
@@ -185,19 +191,27 @@ def audit(root, evidence, output=None):
         if address in expected or parent not in expected or not any(
                 e[3] == path and e[0] in {"implementation", "pending"} for e in found.get(parent, ())):
             problems.append(f"{address}: missing or invalid lambda parent {row['home']}")
-    if parents:
+    libraries = {a: row["owner"] for a, row in decisions["outside"].items()
+                 if row["disposition"] == "library"}
+    if parents or libraries:
         # An RVA in the correct file can still be the wrong overload. The
         # compiler embeds the full enclosing signature in the closure name.
         symbols = defaultdict(set)
-        wanted = set(parents) | set(parents.values())
+        wanted = set(parents) | set(parents.values()) | libraries.keys()
         symbol_file = evidence.parent / "graph/symbols.tsv"
         if not symbol_file.exists():
-            problems.append("missing graph symbols for lambda verification")
+            problems.append("missing graph symbols for scaffold verification")
         else:
             with symbol_file.open(newline="") as stream:
                 for row in csv.DictReader(stream, delimiter="\t"):
-                    if row["rva"] in wanted:
-                        symbols[row["rva"]].add(row["symbol"])
+                    address = row["rva"]
+                    if address in wanted:
+                        symbols[address].add(row["symbol"])
+                    if address in scaffold and address not in documented and library_owner(row["symbol"]):
+                        problems.append(f"{address}: library function in pending scaffold")
+            for address, owner in libraries.items():
+                if not any(library_owner(name) == owner for name in symbols[address]):
+                    problems.append(f"{address}: library owner differs from native symbol")
             for address, parent in parents.items():
                 if not any(name + suffix in closure for name in symbols[parent]
                            for closure in symbols[address] for suffix in ("::$_", "::{lambda")):
@@ -244,7 +258,7 @@ def audit(root, evidence, output=None):
         # Multiple Linux RVA tags are often repeated for declaration/definition
         # or overload records. They are evidence sites, not competing homes.
         home = by_role["implementation"] or by_role["pending"]
-        if address in decisions["outside"] and pending:
+        if pending and decisions["outside"].get(address, {}).get("disposition") == "scaffold":
             source = decisions["outside"][address]["home"].partition("#")[0]
             if not any(e[3] == source for e in home):
                 problems.append(f"{address}: expected pending source in {source}")

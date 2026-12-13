@@ -1431,22 +1431,3 @@ protected:
 };
 }
 #endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2a56070  stock catalog-lookup
-    // DWARF xutility.h:799
-    const GameCore::Definition::TurnPhase ** eastl::move_backward<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**);
-    // XP2 declaration 0x2a560c0  stock catalog-lookup
-    // DWARF memory.h:335
-    const GameCore::Definition::TurnPhase ** eastl::uninitialized_move_ptr<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**);
-    // XP2 declaration 0x2a56150  stock catalog-lookup
-    // DWARF xutility.h:747
-    const GameCore::Definition::TurnPhase ** eastl::move_backward_generic_iterator<false, false>::do_move<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**);
-    // XP2 declaration 0x2a56160  stock catalog-lookup
-    // DWARF xutility.h:722
-    const GameCore::Definition::TurnPhase ** eastl::move_backward_chooser<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**);
-    // XP2 declaration 0x2a56170  stock catalog-lookup
-    // DWARF xutility.h:712
-    const GameCore::Definition::TurnPhase ** eastl::move_backward_impl<true, std::random_access_iterator_tag>::do_move<GameCore::Definition::TurnPhase const*>(GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const**);
-#endif // XP2 scaffold
