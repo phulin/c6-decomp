@@ -33,11 +33,21 @@ bool EmergencyCondition::Ranking(const Parameters& p, bool (congress::Emergency:
     return e && player && (e->*predicate)(*player);
 }
 
+// Linux XP2 RVA 0x23b4570
+std::string_view CombatAttackerIsEmergencyMember::GetTypeName() {
+    return "REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER";
+}
+
 // Linux XP2 RVA 0x23b4590
 bool CombatAttackerIsEmergencyMember::OnInitialize(const Parameters& p) {
     SetState(CombatMember(p, true, false)
              ? AlwaysMet : NeverMet);
     return true;
+}
+
+// Linux XP2 RVA 0x23b4730
+std::string_view CombatDefenderIsEmergencyMember::GetTypeName() {
+    return "REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER";
 }
 
 // Linux XP2 RVA 0x23b4750
@@ -47,11 +57,21 @@ bool CombatDefenderIsEmergencyMember::OnInitialize(const Parameters& p) {
     return true;
 }
 
+// Linux XP2 RVA 0x23f2320
+std::string_view CombatAttackerIsEmergencyMemberWithScore::GetTypeName() {
+    return "REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER_WITH_SCORE";
+}
+
 // Linux XP2 RVA 0x23f2340
 bool CombatAttackerIsEmergencyMemberWithScore::OnInitialize(const Parameters& p) {
     SetState(CombatMember(p, true, true)
              ? AlwaysMet : NeverMet);
     return true;
+}
+
+// Linux XP2 RVA 0x23f2420
+std::string_view CombatDefenderIsEmergencyMemberWithScore::GetTypeName() {
+    return "REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER_WITH_SCORE";
 }
 
 // Linux XP2 RVA 0x23f2440

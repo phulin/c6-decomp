@@ -708,7 +708,8 @@ Id Actor::GetEra(const initialization::StartingGrants& units) const {
     return UnitEra(units, xp.state.unit.type, orders.unit.owner);
 }
 
-Id UnitEra(const initialization::StartingGrants& units, Id type, Id owner) {
+// Linux XP2 RVA 0x26adee0
+Id GetEraOfPrereqs(const initialization::StartingGrants& units, Id type) {
     if (Hash(type) >= units.types.size()) return -1;
     const auto& definition = units.types[type];
     const auto& eras = units.techs.eras;
@@ -723,7 +724,15 @@ Id UnitEra(const initialization::StartingGrants& units, Id type, Id owner) {
     };
     consider(units.techs.definitions, definition.tech);
     consider(units.civics.definitions, definition.civic);
+    return result;
+}
+
+Id UnitEra(const initialization::StartingGrants& units, Id type, Id owner) {
+    if (Hash(type) >= units.types.size()) return -1;
+    auto result = GetEraOfPrereqs(units, type);
     if (result != -1) return result;
+    const auto& definition = units.types[type];
+    const auto& eras = units.techs.eras;
     if (definition.class_all_eras) {
         const auto current = units.game.players.at(owner).era;
         if (current != -1) return current;

@@ -60,6 +60,7 @@ cpp_checks!(roster_collections);
 cpp_checks!(diplomatic_collections);
 cpp_checks!(trade_collections);
 cpp_checks!(combat_collections);
+cpp_checks!(combat_requirements);
 cpp_checks!(modifier_system);
 cpp_checks!(requirement_system);
 cpp_checks!(collection_requirements);

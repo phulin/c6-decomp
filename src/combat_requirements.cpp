@@ -1,0 +1,627 @@
+#include "c6/combat_requirements.hpp"
+
+#include "c6/combat_strength.hpp"
+#include "c6/emergency_requirements.hpp"
+#include "c6/espionage.hpp"
+#include "c6/player_effects.hpp"
+#include "c6/ranged_operations.hpp"
+#include "c6/relation_requirements.hpp"
+#include "c6/requirement_system.hpp"
+#include "c6/terrain.hpp"
+
+namespace c6::requirements {
+namespace {
+using Int = std::int32_t;
+using Proposal = combat::StrengthProposal;
+using Alliance = CombatConditions::Alliance;
+
+State constant(bool value) { return value ? AlwaysMet : NeverMet; }
+
+bool valid(const initialization::Initializer& game, Int id) {
+    return std::uint32_t(id) <= initialization::Initializer::scratch_id && game.GetPlayer(id);
+}
+
+struct Side {
+    const combat::MeleeUnit* unit;
+    std::optional<Int> district;
+
+    Int Owner() const { return unit ? unit->owner : district.value_or(-1); }
+    Int DistrictFirst() const { return district ? *district : Owner(); }
+
+    template<class F>
+    bool Matches(F test) const {
+        return (district && test(*district)) || (unit && test(unit->owner));
+    }
+};
+
+Side side(const Proposal& proposal, bool attacking) {
+    return attacking ? Side{proposal.attacker, proposal.attacking_district_owner}
+                     : Side{proposal.defender, proposal.defending_district_owner};
+}
+
+Side opponent(const Proposal& proposal, Int player) {
+    return side(proposal, !proposal.PlayerIsAttacking(player));
+}
+
+bool outside(Alliance pair, Int owner) {
+    return owner != pair.first && owner != pair.second;
+}
+
+const PlotUnit* result_unit(const ranged_operations::Actor* actor) {
+    return actor ? &actor->xp.state.unit : nullptr;
+}
+} // namespace
+
+CombatArguments CombatConditions::Arguments(const Parameters& p) const {
+    return arguments ? arguments(p) : CombatArguments{};
+}
+
+Int CombatConditions::Player(const Object& object) const {
+    return units.plots.player ? units.plots.player(object) : -1;
+}
+
+const PlotUnit* CombatConditions::Unit(const combat::MeleeUnit* member) const {
+    if (!member) return nullptr;
+    auto& players = units.Grants().players;
+    auto found = players.find(member->owner);
+    return found == players.end() ? nullptr : found->second.FindByID(member->id);
+}
+
+const PlotUnit* CombatConstant::OpponentUnit(const Parameters& p) const {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    return player != -1 && proposal ? data_.Unit(opponent(*proposal, player).unit) : nullptr;
+}
+
+const initialization::UnitType* CombatConstant::OpponentDefinition(const Parameters& p) const {
+    const auto* unit = OpponentUnit(p);
+    return unit ? unit->GetDefinition(data_.units.Grants()) : nullptr;
+}
+
+// Linux XP2 RVA 0x2374930
+bool AttackerPlotRequirement::IsFixedPlot() {
+    const auto* proposal = data_.proposal(GetSubject());
+    return proposal && proposal->attacking_district_owner.has_value();
+}
+
+// Linux XP2 RVA 0x2374960
+const Map::Plot* AttackerPlotRequirement::GetPlot() const {
+    const auto* proposal = data_.proposal(GetSubject());
+    if (!proposal) return nullptr;
+    const auto& map = data_.units.plots.terrain.world.build.yields.map;
+    if (proposal->attacker) {
+        const auto* unit = data_.Unit(proposal->attacker);
+        return unit ? unit->GetPlot(map) : nullptr;
+    }
+    if (!proposal->attacking_district_owner || !data_.attacking_district) return nullptr;
+    const auto* district = data_.attacking_district(GetSubject());
+    return district ? district->GetPlot(map) : nullptr;
+}
+
+// Linux XP2 RVA 0x23749a0
+bool AttackerPlotRequirement::OnInitialize(const Parameters& p) {
+    movement_.Clear();
+    const auto* proposal = data_.proposal(GetSubject());
+    if (proposal && proposal->attacker) {
+        movement_.handles.push_back(data_.units.plots.unit_moved.Subscribe(
+            [this](const PlotUnit& unit, PlotCoord, PlotCoord) { OnUnitMoved(&unit); }));
+    }
+    return AttackerPlotRequirement_OnInitialize(p);
+}
+
+// Linux XP2 RVA 0x2374a70
+void AttackerPlotRequirement::OnUnitMoved(const PlotUnit* moved) {
+    if (!moved) return;
+    const auto* proposal = data_.proposal(GetSubject());
+    const auto* unit = proposal ? proposal->attacker : nullptr;
+    if (unit && unit->owner == moved->GetOwner() && unit->id == moved->GetID()) SetState(true);
+}
+
+// Linux XP2 RVA 0x2374b00
+bool AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize(const Parameters&) { return true; }
+
+// Linux XP2 RVA 0x2374b10
+State AttackerPlotRequirement::Test() {
+    const auto* plot = GetPlot();
+    return plot ? TestPlot(plot) : NotMet;
+}
+
+// Events filter on the subject's IPlot, even though Test reads the attacker's plot.
+void AttackerPlotRequirement::Refresh(const Plot* changed) {
+    const auto& plots = data_.units.plots;
+    if (!changed || (plots.has_plot && !plots.has_plot(GetSubject()))) return;
+    const auto* current = plots.subject.plot(GetSubject());
+    if (current && current->index == changed->index) SetState(true);
+}
+
+// Linux XP2 RVA 0x2374140
+std::string_view AttackerPlotImprovementDefenseStrength::GetTypeName() {
+    return "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_DEFENSE_STRENGTH";
+}
+
+// Linux XP2 RVA 0x2374160
+bool AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize(const Parameters& p) {
+    amount_ = player_effects::AsInt(data_.Arguments(p).amount_q8);
+    improvements_.Clear();
+    improvements_.Improvements(data_.units.plots,
+        // Linux XP2 RVA 0x23fd3e0
+        [this](const Plot* plot, Int type) { OnImprovementConstructedOrDestroyed(plot, type); },
+        // Linux XP2 RVA 0x23fd4c0
+        [this](const Plot* plot, Int, Int type) { OnImprovementConstructedOrDestroyed(plot, type); },
+        // Linux XP2 RVA 0x23fd5a0
+        [this](const Plot* plot, Int type) { OnImprovementConstructedOrDestroyed(plot, type); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2374570
+State AttackerPlotImprovementDefenseStrength::TestPlot(const Plot* plot) {
+    if (!plot) return NeverMet;
+    const auto& world = data_.units.plots.terrain.world.build;
+    const auto& tile = world.yields.plots.at(plot->index);
+    if (tile.IsImprovementPillaged() || tile.GetImprovementType() == -1) return NotMet;
+    return amount_ <= world.definitions.at(tile.GetImprovementType()).defense_modifier ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23745e0
+void AttackerPlotImprovementDefenseStrength::OnImprovementConstructedOrDestroyed(const Plot* plot, Int) {
+    Refresh(plot);
+}
+
+// Linux XP2 RVA 0x2374640
+std::string_view AttackerPlotImprovementTypeMatches::GetTypeName() {
+    return "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x2374660
+bool AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize(const Parameters& p) {
+    auto& plots = data_.units.plots;
+    improvement_ = plots.arguments ? plots.arguments(p).improvement : -1;
+    improvements_.Clear();
+    improvements_.handles.push_back(plots.constructed.Subscribe(
+        // Linux XP2 RVA 0x23fd680
+        [this](const Plot* plot, Int type) { OnImprovementConstructedOrDestroyed(plot, type); }));
+    improvements_.handles.push_back(plots.destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fd760
+        [this](const Plot* plot, Int, Int type) { OnImprovementConstructedOrDestroyed(plot, type); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x2374890
+State AttackerPlotImprovementTypeMatches::TestPlot(const Plot* plot) {
+    const auto& tiles = data_.units.plots.terrain.world.build.yields.plots;
+    return plot && tiles.at(plot->index).GetImprovementType() == improvement_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23748c0
+void AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(const Plot* plot, Int) {
+    Refresh(plot);
+}
+
+// Linux XP2 RVA 0x2378070
+std::string_view CombatTypeMatches::GetTypeName() {
+    return "REQUIREMENT_COMBAT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x2378090
+bool CombatTypeMatches::OnInitialize(const Parameters& p) {
+    const auto type = initialization::MakeHash(data_.Arguments(p).combat_type.c_str());
+    const auto* proposal = data_.proposal(p.subject);
+    SetState(constant(proposal && std::uint32_t(proposal->type) == type));
+    return true;
+}
+
+// Linux XP2 RVA 0x23795f0
+std::string_view DistrictTypeMatches::GetTypeName() {
+    return "REQUIREMENT_DISTRICT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x2379610
+bool DistrictTypeMatches::OnInitialize(const Parameters& p) {
+    const auto& plots = data_.units.plots;
+    const auto type = plots.arguments ? plots.arguments(p).district : -1;
+    const auto* district = data_.district ? data_.district(p.subject) : nullptr;
+    SetState(constant(district && plots.terrain.world.build.yields.defs.AreSameOrReplacement(
+        district->GetType(), type)));
+    return true;
+}
+
+// Linux XP2 RVA 0x237b370
+std::string_view OpponentIsDistrict::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_IS_DISTRICT";
+}
+
+// Linux XP2 RVA 0x237b390
+bool OpponentIsDistrict::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    SetState(constant(player != -1 && proposal && opponent(*proposal, player).district));
+    return true;
+}
+
+// Linux XP2 RVA 0x237b420
+std::string_view OpponentIsFortified::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_IS_FORTIFIED";
+}
+
+// Linux XP2 RVA 0x237b440
+bool OpponentIsFortified::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    const auto* unit = player != -1 && proposal && proposal->PlayerIsAttacking(player)
+        ? data_.Unit(proposal->defender) : nullptr;
+    SetState(constant(unit && fortify::GetFortifyTurns(unit->operations) > 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x237b520
+std::string_view OpponentIsOtherReligion::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_IS_OTHER_RELIGION";
+}
+
+// Linux XP2 RVA 0x237b540
+bool OpponentIsOtherReligion::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    const bool different = player != -1 && proposal && opponent(*proposal, player).Matches(
+        [&](Int other) { return ArePlayersFollowingDifferentReligions(player, other); });
+    SetState(different ? Met : NotMet);
+    return true;
+}
+
+// Linux XP2 RVA 0x237b6a0
+bool OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions(Int first, Int second) const {
+    const auto& world = data_.units.plots.terrain.world.build.game;
+    const auto following = [&](Int player) {
+        const auto& religion = world.grants.players.at(player).religion;
+        const auto created = religion.GetReligionTypeCreated(world.religions);
+        return created == -1 ? religion.GetReligionInMajorityOfCities(world.religions) : created;
+    };
+    const auto a = following(first);
+    const auto b = following(second);
+    return a != -1 && b != -1 && a != b;
+}
+
+// Linux XP2 RVA 0x237b730
+std::string_view OpponentIsStronger::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_IS_STRONGER";
+}
+
+// Linux XP2 RVA 0x237b750
+bool OpponentIsStronger::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    bool stronger = false;
+    if (player != -1 && proposal && proposal->attacker && proposal->defender) {
+        const auto& grants = data_.units.Grants();
+        const auto* a = data_.Unit(proposal->attacker);
+        const auto* d = data_.Unit(proposal->defender);
+        const auto* attack = a ? a->GetDefinition(grants) : nullptr;
+        const auto* defense = d ? d->GetDefinition(grants) : nullptr;
+        if (attack && defense)
+            stronger = proposal->PlayerIsAttacking(player) ? attack->combat < defense->combat
+                                                          : attack->combat > defense->combat;
+    }
+    SetState(constant(stronger));
+    return true;
+}
+
+// Linux XP2 RVA 0x237b9b0
+std::string_view OpponentUnitDomainMatches::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_UNIT_DOMAIN_MATCHES";
+}
+
+// Linux XP2 RVA 0x237b9d0
+bool OpponentUnitDomainMatches::OnInitialize(const Parameters& p) {
+    const auto args = data_.units.Arguments(p);
+    const auto* def = OpponentDefinition(p);
+    const auto names = data_.units.domain_names;
+    SetState(constant(def && std::uint32_t(def->domain) < names.size() && names[def->domain] == args.domain));
+    return true;
+}
+
+// Linux XP2 RVA 0x237bb80
+std::string_view OpponentUnitPromotionClassMatches::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES";
+}
+
+// Linux XP2 RVA 0x237bba0
+bool OpponentUnitPromotionClassMatches::OnInitialize(const Parameters& p) {
+    const auto args = data_.units.Arguments(p);
+    const auto* def = OpponentDefinition(p);
+    const bool present = def && (data_.has_promotion_class ? data_.has_promotion_class(*def)
+                                                           : !def->promotion_class.empty());
+    SetState(constant(present && def->promotion_class == args.promotion_class));
+    return true;
+}
+
+// Linux XP2 RVA 0x237bd50
+std::string_view OpponentUnitTagMatches::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES";
+}
+
+// Linux XP2 RVA 0x237bd70
+bool OpponentUnitTagMatches::OnInitialize(const Parameters& p) {
+    const auto args = data_.units.Arguments(p);
+    const auto* def = OpponentDefinition(p);
+    const auto* tags = data_.units.plots.tags;
+    SetState(constant(def && tags && tags->HasTag(def->hash, args.tag)));
+    return true;
+}
+
+// Linux XP2 RVA 0x237bee0
+std::string_view OpponentUnitTypeMatches::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_UNIT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x237bf00
+bool OpponentUnitTypeMatches::OnInitialize(const Parameters& p) {
+    const auto type = data_.units.Arguments(p).type;
+    const auto* unit = OpponentUnit(p);
+    SetState(constant(unit && unit->GetType() ==
+        data_.units.Grants().players.at(unit->GetOwner()).GetBuildUnit(type)));
+    return true;
+}
+
+// Linux XP2 RVA 0x23af830
+std::string_view AllianceAtWarWithCombatTarget::GetTypeName() {
+    return "REQUIREMENT_ALLIANCE_AT_WAR_WITH_COMBAT_TARGET";
+}
+
+// Linux XP2 RVA 0x23af850
+bool AllianceAtWarWithCombatTarget::OnInitialize(const Parameters& p) {
+    const auto pair = data_.alliance ? data_.alliance(p.context) : std::nullopt;
+    const auto* proposal = pair ? data_.proposal(p.subject) : nullptr;
+    bool at_war = false;
+    if (proposal) {
+        const auto& game = data_.units.Grants().game;
+        const auto target = [&](Side participant) {
+            const auto owner = participant.DistrictFirst();
+            return outside(*pair, owner) && valid(game, owner) ? owner : -1;
+        };
+        auto player = target(side(*proposal, true));
+        // The defending-unit path also checks for an attacking unit at 0x23af985.
+        if (player == -1 && (proposal->defending_district_owner || proposal->attacker))
+            player = target(side(*proposal, false));
+        const auto* relations = data_.units.plots.relations;
+        at_war = player != -1 && (game.IsMinor(player) || game.IsMajor(player)) && relations &&
+                 relations->IsAtWarWith(player, pair->first) && relations->IsAtWarWith(player, pair->second);
+    }
+    SetState(constant(at_war));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b4660
+std::string_view CombatAttackerIsPlayer::GetTypeName() {
+    return "REQUIREMENT_COMBAT_ATTACKER_IS_PLAYER";
+}
+
+// Linux XP2 RVA 0x23b4680
+bool CombatAttackerIsPlayer::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    SetState(constant(valid(data_.units.Grants().game, player) && proposal &&
+                      side(*proposal, true).Owner() == player));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b4820
+std::string_view CombatDefenderIsPlayer::GetTypeName() {
+    return "REQUIREMENT_COMBAT_DEFENDER_IS_PLAYER";
+}
+
+// Linux XP2 RVA 0x23b4840
+bool CombatDefenderIsPlayer::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    SetState(constant(valid(data_.units.Grants().game, player) && proposal &&
+                      side(*proposal, false).Owner() == player));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b48f0
+std::string_view AllianceNotCombatTargetReligion::GetTypeName() {
+    return "REQUIREMENT_COMBAT_ENEMY_NOT_ALLIANCE_RELIGION";
+}
+
+// Linux XP2 RVA 0x23b4910
+bool AllianceNotCombatTargetReligion::OnInitialize(const Parameters& p) {
+    const auto pair = data_.alliance ? data_.alliance(p.context) : std::nullopt;
+    const auto* proposal = pair ? data_.proposal(p.subject) : nullptr;
+    const combat::MeleeUnit* enemy = nullptr;
+    if (proposal && proposal->type == combat::CombatType::religious && proposal->attacker) {
+        if (outside(*pair, proposal->attacker->owner)) enemy = proposal->attacker;
+        else if (proposal->defender && outside(*pair, proposal->defender->owner)) enemy = proposal->defender;
+    }
+    State result = NeverMet;
+    if (enemy) {
+        const auto& world = data_.units.plots.terrain.world.build.game;
+        const auto& grants = world.grants;
+        const auto& mover = grants.players.at(enemy->owner).movement.units.at(enemy->id);
+        const auto type = religious_units::UnitReligion::GetReligionType(mover);
+        if (valid(grants.game, pair->first) && valid(grants.game, pair->second)) {
+            const auto first = grants.players.at(pair->first).religion.GetReligionTypeCreated(world.religions);
+            const auto second = grants.players.at(pair->second).religion.GetReligionTypeCreated(world.religions);
+            if (type != first && type != second) result = Met;
+        }
+    }
+    SetState(result);
+    return true;
+}
+
+// Linux XP2 RVA 0x23b4a70
+std::string_view CombatResultsUnitDied::GetTypeName() {
+    return "REQUIREMENT_COMBAT_RESULTS_UNIT_DIED";
+}
+
+// Linux XP2 RVA 0x23b4a90
+bool CombatResultsUnitDied::OnInitialize(const Parameters& p) {
+    const auto args = data_.Arguments(p);
+    const auto* results = data_.results ? data_.results(p.subject) : nullptr;
+    const PlotUnit* dead = nullptr;
+    if (results) {
+        if (results->defender && results->defender_max <= results->defense.final_damage_to)
+            dead = result_unit(results->defender);
+        else if (results->attacker && results->attacker_max <= results->attack.final_damage_to)
+            dead = result_unit(results->attacker);
+    }
+    bool match = false;
+    if (dead) {
+        const auto& game = data_.units.Grants().game;
+        const bool barbarian = game.IsBarbarian(dead->owner) || game.IsFreeCities(dead->owner);
+        match = barbarian ? !args.exclude_barbs : !args.only_barbs;
+    }
+    SetState(constant(match));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b4c70
+std::string_view CombatVersusTypeMatches::GetTypeName() {
+    return "REQUIREMENT_COMBAT_VERSUS_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x23b4c90
+bool CombatVersusTypeMatches::OnInitialize(const Parameters& p) {
+    const auto type = initialization::MakeHash(data_.Arguments(p).versus_type.c_str());
+    const auto* proposal = data_.proposal(p.subject);
+    SetState(constant(proposal && proposal->GetVersusType() == type));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b6220
+std::string_view OpponentEraAgeMatches::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_ERA_AGE_MATCHES";
+}
+
+// Linux XP2 RVA 0x23b62b0
+bool OpponentEraAgeMatches::OnInitialize(const Parameters& p) {
+    const auto age = data_.Arguments(p).age;
+    if (age != "NONE" && age != "DARK" && age != "GOLDEN") return false;
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    bool matches = false;
+    if (player != -1 && proposal) {
+        const auto other = opponent(*proposal, player);
+        const auto id = other.DistrictFirst();
+        if (const auto* eras = data_.eras ? data_.eras(p.subject) : nullptr) {
+            if (age == "DARK") matches = eras->HasDarkAge(id);
+            else if (age == "GOLDEN") matches = eras->HasGoldenAge(id);
+            else matches = !eras->HasGoldenAge(id) && !eras->HasDarkAge(id);
+        }
+    }
+    SetState(constant(matches));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b65c0
+std::string_view OpponentEraAtLeast::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_ERA_AT_LEAST";
+}
+
+// Linux XP2 RVA 0x23b6640
+bool OpponentEraAtLeast::OnInitialize(const Parameters& p) {
+    const auto minimum = data_.Arguments(p).minimum_era_type;
+    const auto* unit = OpponentUnit(p);
+    const auto type = unit ? unit->GetType() : -1;
+    const auto era = type != -1 ? ranged_operations::GetEraOfPrereqs(data_.units.Grants(), type) : -1;
+    SetState(constant(era != -1 && era >= minimum));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b6790
+std::string_view OpponentIsBarbarian::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_IS_BARBARIAN";
+}
+
+// Linux XP2 RVA 0x23b67b0
+bool OpponentIsBarbarian::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    if (player == -1) return false;
+    const auto* proposal = data_.proposal(p.subject);
+    const auto* results = data_.results ? data_.results(p.subject) : nullptr;
+    const auto& game = data_.units.Grants().game;
+    if (proposal) {
+        SetState(constant(opponent(*proposal, player).Matches([&](Int id) { return game.IsBarbarian(id); })));
+    } else if (results) {
+        const auto attacker = results->attacker ? result_unit(results->attacker)->GetOwner()
+            : results->attacking_district ? results->attacking_district->site.owner : -1;
+        const auto defender = results->defender ? result_unit(results->defender)->GetOwner()
+            : results->district ? results->district_owner : -1;
+        SetState(constant((player == attacker && game.IsBarbarian(defender)) ||
+                          (player == defender && game.IsBarbarian(attacker))));
+    } else return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x23b6a10
+std::string_view OpponentIsFreeCity::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_IS_FREE_CITY";
+}
+
+// Linux XP2 RVA 0x23b6a30
+bool OpponentIsFreeCity::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    if (player == -1) return false;
+    const auto* proposal = data_.proposal(p.subject);
+    if (!proposal) return false;
+    const auto& game = data_.units.Grants().game;
+    SetState(constant(opponent(*proposal, player).Matches([&](Int id) { return game.IsFreeCities(id); })));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b6ba0
+std::string_view OpponentIsMinorCiv::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_IS_MINOR_CIV";
+}
+
+// Linux XP2 RVA 0x23b6bc0
+bool OpponentIsMinorCiv::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    SetState(constant(player != -1 && proposal && opponent(*proposal, player).Matches(
+        [&](Int id) { return data_.units.Grants().game.IsMinor(id); })));
+    return true;
+}
+
+// Linux XP2 RVA 0x23b6ce0
+std::string_view OpponentWasKilled::GetTypeName() {
+    return "REQUIREMENT_OPPONENT_WAS_KILLED";
+}
+
+// Linux XP2 RVA 0x23b6d20
+bool OpponentWasKilled::OnInitialize(const Parameters& p) {
+    const auto player = data_.Player(p.context);
+    const auto* results = data_.results ? data_.results(p.subject) : nullptr;
+    const auto* a = results ? result_unit(results->attacker) : nullptr;
+    const auto* d = results ? result_unit(results->defender) : nullptr;
+    SetState(constant(player != -1 && a && d &&
+        ((a->GetOwner() == player && d->health.IsDead()) || (d->GetOwner() == player && a->health.IsDead()))));
+    return true;
+}
+
+namespace {
+template<class... Leaves, class Data>
+bool register_leaf(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name, Data& data) {
+    const auto bind = [&]<class T>() {
+        if (name != T::GetTypeName()) return false;
+        system.leaf_types[type].create = [&data] { return std::make_shared<T>(data); };
+        return true;
+    };
+    return (bind.template operator()<Leaves>() || ...);
+}
+} // namespace
+
+bool CombatConditions::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
+    if (register_leaf<AttackerPlotImprovementDefenseStrength, AttackerPlotImprovementTypeMatches,
+        CombatTypeMatches, DistrictTypeMatches, OpponentIsDistrict, OpponentIsFortified,
+        OpponentIsOtherReligion, OpponentIsStronger, OpponentUnitDomainMatches,
+        OpponentUnitPromotionClassMatches, OpponentUnitTagMatches, OpponentUnitTypeMatches,
+        AllianceAtWarWithCombatTarget, CombatAttackerIsPlayer, CombatDefenderIsPlayer,
+        AllianceNotCombatTargetReligion, CombatResultsUnitDied, CombatVersusTypeMatches,
+        OpponentEraAgeMatches, OpponentEraAtLeast, OpponentIsBarbarian, OpponentIsFreeCity,
+        OpponentIsMinorCiv, OpponentWasKilled>(system, type, name, *this)) return true;
+    return emergencies && register_leaf<CombatAttackerIsEmergencyMember, CombatDefenderIsEmergencyMember,
+        CombatAttackerIsEmergencyMemberWithScore, CombatDefenderIsEmergencyMemberWithScore>(
+            system, type, name, *emergencies);
+}
+
+} // namespace c6::requirements

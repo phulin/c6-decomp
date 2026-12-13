@@ -27,21 +27,25 @@ protected:
 
 struct CombatAttackerIsEmergencyMember final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
+    static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 };
 
 struct CombatDefenderIsEmergencyMember final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
+    static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 };
 
 struct CombatAttackerIsEmergencyMemberWithScore final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
+    static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 };
 
 struct CombatDefenderIsEmergencyMemberWithScore final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
+    static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 };
 
