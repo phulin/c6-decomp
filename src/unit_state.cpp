@@ -5,6 +5,16 @@
 
 namespace c6::initialization {
 
+// Linux XP2 RVA 0x2c29b40
+std::shared_ptr<modifiers::ModifierObject> StartingUnit::GetModifierObject() const {
+    return modifier;
+}
+
+// Linux XP2 RVA 0x2c26a20
+void StartingUnit::SetModifierObject(std::shared_ptr<modifiers::ModifierObject> object) const {
+    modifier = std::move(object);
+}
+
 // Linux XP2 RVA 0x2421a00
 const plot_yield::PropertyMap& StartingUnit::GetDynamicProperties() const { return properties; }
 

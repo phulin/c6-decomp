@@ -1,0 +1,27 @@
+rva	implementation	test	status	limits
+0x23dfe50	c6::modifiers::events::GameplayEvents::OnBeliefAddedToReligion_AttachGameEffects	tests/gameplay_events.cpp player_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e0120	c6::modifiers::events::GameplayEvents::OnBeliefChosenForPantheon_AttachGameEffects	tests/gameplay_events.cpp player_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e03f0	c6::modifiers::events::GameplayEvents::OnBuildingConstructed_AttachGameEffects	tests/gameplay_events.cpp buildings	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e0710	c6::modifiers::events::GameplayEvents::OnBuildingDestroyed_DetachGameEffects	tests/gameplay_events.cpp buildings	implemented	-
+0x23e0940	c6::modifiers::events::GameplayEvents::OnBuildingPillageChanged_UpdateGameEffects	tests/gameplay_events.cpp buildings	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e0e20	c6::modifiers::events::GameplayEvents::OnProjectCompleted_AttachGameEffects	tests/gameplay_events.cpp city_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e10e0	c6::modifiers::events::GameplayEvents::OnCivicCulturevated_AttachGameEffects	tests/gameplay_events.cpp player_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e13b0	c6::modifiers::events::GameplayEvents::OnImprovementConstructed_AttachGameEffects	tests/gameplay_events.cpp city_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e1670	c6::modifiers::events::GameplayEvents::OnImprovementDestroyed_DetachGameEffects	tests/gameplay_events.cpp city_events	implemented	-
+0x23e1890	c6::modifiers::events::GameplayEvents::OnImprovementPillaged_DetatchGameEffects	tests/gameplay_events.cpp city_events	implemented	-
+0x23e1ab0	c6::modifiers::events::GameplayEvents::OnImprovementRepaired_AttachGameEffects	tests/gameplay_events.cpp city_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e1d90	c6::modifiers::events::GameplayEvents::OnCityDestroyed_DetachGameEffects	tests/gameplay_events.cpp city_events	implemented	Host resolves additional object interfaces.
+0x23e2080	c6::modifiers::events::GameplayEvents::OnDistrictConstructed_AttachGameEffects	tests/gameplay_events.cpp buildings	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e2330	c6::modifiers::events::GameplayEvents::OnDistrictDestroyed_DetachGameEffects	tests/gameplay_events.cpp buildings	implemented	-
+0x23e25e0	c6::modifiers::events::GameplayEvents::OnDistrictPillaged_DetachGameEffects	tests/gameplay_events.cpp buildings	implemented	-
+0x23e27d0	c6::modifiers::events::GameplayEvents::OnDistrictRepaired_AttachGameEffects	tests/gameplay_events.cpp buildings	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e2fc0	c6::modifiers::events::GameplayEvents::OnPolicyEnacted_AttachGameEffects	tests/gameplay_events.cpp player_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e3290	c6::modifiers::events::GameplayEvents::OnPolicyRetracted_DetachGameEffects	tests/gameplay_events.cpp player_events	implemented	-
+0x23e3700	c6::modifiers::events::GameplayEvents::OnGovernmentEnacted_AttachGameEffects	tests/gameplay_events.cpp player_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e39d0	c6::modifiers::events::GameplayEvents::OnGovernmentRetracted_DetachGameEffects	tests/gameplay_events.cpp player_events	implemented	-
+0x23e3bd0	c6::modifiers::events::GameplayEvents::OnTechnologyResearched_AttachGameEffects	tests/gameplay_events.cpp player_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e3ea0	c6::modifiers::events::GameplayEvents::OnUnitDestroyed_DetachGameEffects	tests/gameplay_events.cpp unit_events	implemented	Host resolves additional object interfaces.
+0x23e4180	c6::modifiers::events::GameplayEvents::OnUnitAbilityEarned_AttachGameEffects	tests/gameplay_events.cpp unit_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e4450	c6::modifiers::events::GameplayEvents::OnUnitAbilityRevoked_DetachGameEffects	tests/gameplay_events.cpp unit_events	implemented	-
+0x23e4650	c6::modifiers::events::GameplayEvents::OnUnitPromotionEarned_AttachGameEffects	tests/gameplay_events.cpp unit_events	implemented	Loaded modifier rows and valid typed game entities supplied.
+0x23e4920	c6::modifiers::events::GameplayEvents::OnUnitPromotionRevoked_DetachGameEffects	tests/gameplay_events.cpp unit_events	implemented	-

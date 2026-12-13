@@ -26,14 +26,17 @@ rva	implementation	test	status	limits
 0x23e8ee0	c6::modifiers::events::CityObject::GetPrimaryObject	tests/effect_owners.cpp component_owners	implemented	-
 0x23e8f00	c6::modifiers::events::CityObject::GetCity	tests/effect_owners.cpp component_owners	implemented	-
 0x23e93e0	c6::modifiers::events::CityObject::Equal	tests/effect_owners.cpp component_owners	implemented	-
+0x23e9530	c6::modifiers::events::CityObject::GetCityComponentId	tests/effect_owners.cpp component_owners	implemented	-
 0x23e9e40	c6::modifiers::events::DistrictObject::DistrictObject	tests/effect_owners.cpp component_owners	implemented	-
 0x23e9fa0	c6::modifiers::events::DistrictObject::GetTypeId	tests/effect_owners.cpp component_owners	implemented	-
 0x23e9fc0	c6::modifiers::events::DistrictObject::GetPrimaryObject	tests/effect_owners.cpp component_owners	implemented	-
 0x23e9fe0	c6::modifiers::events::DistrictObject::GetDistrict	tests/effect_owners.cpp component_owners	implemented	Host resolves live district by component ID.
 0x23ea530	c6::modifiers::events::DistrictObject::Equal	tests/effect_owners.cpp component_owners	implemented	-
 0x23ea6f0	c6::modifiers::events::DistrictObject::GetCity	tests/effect_owners.cpp component_owners	implemented	Host resolves live district by component ID.
+0x23ea720	c6::modifiers::events::DistrictObject::GetCityComponentId	tests/effect_owners.cpp component_owners	implemented	-
 0x23ec9a0	c6::modifiers::events::ImprovementObject::GetTypeId	tests/effect_owners.cpp other_owners	implemented	-
 0x23ece90	c6::modifiers::events::ImprovementObject::Equal	tests/effect_owners.cpp other_owners	implemented	-
+0x23ecf70	c6::modifiers::events::ImprovementObject::GetCityComponentId	tests/effect_owners.cpp other_owners	implemented	-
 0x23ed4c0	c6::modifiers::events::PlayerObject::PlayerObject	tests/effect_owners.cpp player_owners	implemented	-
 0x23ed5b0	c6::modifiers::events::PlayerObject::GetTypeId	tests/effect_owners.cpp player_owners	implemented	-
 0x23ed5d0	c6::modifiers::events::PlayerObject::GetPrimaryObject	tests/effect_owners.cpp player_owners	implemented	-
@@ -49,4 +52,7 @@ rva	implementation	test	status	limits
 0x23f0d00	c6::modifiers::events::UnitObject::GetPrimaryObject	tests/effect_owners.cpp component_owners	implemented	-
 0x23f0d20	c6::modifiers::events::UnitObject::GetUnit	tests/effect_owners.cpp component_owners	implemented	-
 0x23f1230	c6::modifiers::events::UnitObject::Equal	tests/effect_owners.cpp component_owners	implemented	-
+0x23f1310	c6::modifiers::events::UnitObject::GetUnitComponentId	tests/effect_owners.cpp component_owners	implemented	-
 0x23f13d0	c6::modifiers::events::UnitObject::GetPlayerId	tests/effect_owners.cpp component_owners	implemented	-
+0x2c26a20	c6::initialization::StartingUnit::SetModifierObject	tests/effect_owners.cpp component_owners	implemented	-
+0x2c29b40	c6::initialization::StartingUnit::GetModifierObject	tests/effect_owners.cpp component_owners	implemented	-

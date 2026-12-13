@@ -144,6 +144,9 @@ struct StartingUnit {
     [[nodiscard]] bool IsGreatPerson() const;
     [[nodiscard]] Id GetActionCharges() const;
     [[nodiscard]] Id GetGreatPersonActionCharges() const;
+    mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
+    [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
+    void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
 };
 
 struct BasePromotion {

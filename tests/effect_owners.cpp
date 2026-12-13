@@ -1,31 +1,6 @@
-#include "c6/effect_owners.hpp"
-#include "terrain_fixture.hpp"
+#include "effect_owner_fixture.hpp"
 
 namespace {
-namespace ev = modifiers::events;
-
-struct OwnerFixture : Fixture {
-    religion::PlayerReligion religion{0};
-    const WorkerCityID key{0, 0x10000};
-    found_city::Record& city = cities.players[0].cities.try_emplace(key.id, key, religion).first->second;
-    py::DistrictState state{5};
-    DistrictWork district{state, p.index};
-    init::StartingUnit& unit = grants.State(0).units.try_emplace(42, 0, 3, 42).first->second;
-    ev::Objects objects{cities, yields, [this](NotificationTarget target) {
-        return target == district.GetComponentID(yields) ? &district : nullptr;
-    }};
-
-    OwnerFixture() {
-        processor.players[0].valid = true;
-        game.players[0].id = 0;
-        tile.owner = 0;
-        district.id = 77;
-        district.city_id = key.id;
-        cities.plots[p.index].purchased = key;
-        cities.plots[p.index].improvement_owner = 3;
-    }
-};
-
 void player_owners() {
     OwnerFixture f;
     auto& o = f.objects;
@@ -55,14 +30,16 @@ void component_owners() {
     auto& o = f.objects;
     auto city = o.MakeObject(&f.city);
     auto& city_owner = dynamic_cast<ev::CityObject&>(*city);
-    check(city_owner.GetCity() == &f.city && city_owner.GetPrimaryObject() == city &&
+    check(city_owner.GetCityComponentId() == f.city.GetComponentID() &&
+          city_owner.GetCity() == &f.city && city_owner.GetPrimaryObject() == city &&
           city == f.city.GetModifierObject() && o.MakeObject(&f.city, 0, 0) == city &&
           !o.MakeObject(&f.city, 1, 3) && city_owner.GetTypeId().bytes[0] == 0x84, "city identity");
     o.rules[{ev::Source::building, 10}] = {333, {}};
     auto building = o.MakeBuilding(&f.district, 10);
     auto& district = dynamic_cast<ev::DistrictObject&>(*building);
     auto parent = o.MakeObject(&f.district);
-    check(district.GetCity() == &f.city && district.GetDistrict() == &f.district &&
+    check(district.GetCityComponentId() == f.city.GetComponentID() &&
+          district.GetCity() == &f.city && district.GetDistrict() == &f.district &&
           district.GetPrimaryObject() == parent && district.GetTypeId().bytes[0] == 0x11 &&
           o.MakeObject(&f.district, 1, 333) == building && parent != building, "district and building");
     auto unit = o.MakeObject(&f.unit);
@@ -71,12 +48,17 @@ void component_owners() {
     auto ability = o.MakeAbility(&f.unit, 8);
     auto& owner = dynamic_cast<ev::UnitObject&>(*ability);
     check(ability == o.MakePromotion(&f.unit, 3) && owner.GetPlayerId() == 0 &&
+          owner.GetUnitComponentId() == unit_lifetime::GetComponentID(f.unit) &&
           owner.GetUnit() == &f.unit && owner.GetPrimaryObject() == unit &&
           unit == o.MakeObject(&f.unit, 0, 0) && owner.GetTypeId().bytes[0] == 0xa3,
           "unit promotion and ability share a subtype");
+    check(f.unit.GetModifierObject() == unit, "cached on unit");
+    f.unit.SetModifierObject({});
+    check(!f.unit.GetModifierObject() && o.MakeObject(&f.unit) == unit, "clear and reshare");
     f.grants.State(0).units.clear();
     f.district.id = 78;
-    check(!owner.GetUnit() && !owner.GetPrimaryObject() && !district.GetCity(), "removed components");
+    check(!owner.GetUnit() && !owner.GetPrimaryObject() && !district.GetCity() &&
+          district.GetCityComponentId().IsInvalid(), "removed components");
 }
 
 void other_owners() {
@@ -88,7 +70,7 @@ void other_owners() {
           live.city == f.city.GetComponentID() && live.plot == f.p.index && live.owner == 3 &&
           previous.owner == 9 && !(live == previous), "improvement snapshot and explicit owner");
     ev::ImprovementObject a(live), b(live), c(previous);
-    check(a.Equal(b) && !a.Equal(c) && a.GetTypeId().bytes[0] == 0x3a, "improvement identity");
+    check(a.GetCityComponentId() == live.city && a.Equal(b) && !a.Equal(c) && a.GetTypeId().bytes[0] == 0x3a, "improvement identity");
     auto belief = o.MakeObject(4, 3, 2);
     check(belief == o.MakeObject(4, 3, 2) && belief != o.MakeObject(4, 3, 1) &&
           belief->GetTypeId().bytes[0] == 0x4e && !a.Equal(*belief), "belief identity");

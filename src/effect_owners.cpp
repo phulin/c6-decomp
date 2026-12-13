@@ -94,8 +94,9 @@ Object UnitObject::GetPrimaryObject() { return objects.MakeObject(GetUnit()); }
 // Linux XP2 RVA 0x233f590
 Object Objects::MakeObject(const Unit* value) {
     if (!value) return {};
-    auto& object = unit_objects[unit_lifetime::GetComponentID(*value).GetBits()];
-    if (!object) object = MakeObject(value, 0, 0);
+    if (auto object = value->GetModifierObject()) return object;
+    auto object = MakeObject(value, 0, 0);
+    value->SetModifierObject(object);
     return object;
 }
 
@@ -233,6 +234,21 @@ const District* DistrictObject::GetDistrict() const {
 const City* DistrictObject::GetCity() const {
     const auto* row = GetDistrict();
     return row ? objects.FindCity({key.owner, 2, row->GetCityID()}) : nullptr;
+}
+
+// Linux XP2 RVA 0x23f1310
+Component UnitObject::GetUnitComponentId() const { return key; }
+
+// Linux XP2 RVA 0x23e9530
+Component CityObject::GetCityComponentId() const { return key; }
+
+// Linux XP2 RVA 0x23ecf70
+Component ImprovementObject::GetCityComponentId() const { return reference.city; }
+
+// Linux XP2 RVA 0x23ea720
+Component DistrictObject::GetCityComponentId() const {
+    const auto* city = GetCity();
+    return city ? city->GetComponentID() : Component{-1, 2, UINT32_MAX};
 }
 
 // Linux XP2 RVA 0x23efc40

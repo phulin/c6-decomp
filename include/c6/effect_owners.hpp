@@ -49,6 +49,7 @@ struct UnitObject final : ModifierObject {
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
     const Unit* GetUnit() const;
+    Component GetUnitComponentId() const;
     Id GetPlayerId() const;
     Objects& objects;
     Component key;
@@ -62,6 +63,7 @@ struct CityObject final : ModifierObject {
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
     const City* GetCity() const;
+    Component GetCityComponentId() const;
     Objects& objects;
     Component key;
     Id subtype;
@@ -75,6 +77,7 @@ struct DistrictObject final : ModifierObject {
     Object GetPrimaryObject() override;
     const District* GetDistrict() const;
     const City* GetCity() const;
+    Component GetCityComponentId() const;
     Objects& objects;
     Component key;
     Id subtype;
@@ -93,6 +96,7 @@ struct ImprovementObject final : ModifierObject {
     explicit ImprovementObject(ImprovementReference reference) : ModifierObject(0), reference(reference) {}
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
+    Component GetCityComponentId() const;
     ImprovementReference reference;
 };
 
@@ -111,7 +115,6 @@ struct Objects {
     std::function<const District*(Component)> district;
     ObjectPool pool{};
     std::map<std::pair<Source, Id>, Rule> rules{};
-    std::map<std::uint64_t, Object> unit_objects{};
 
     Object MakeObject(const Player*);
     Object MakeObject(const Player*, Id subtype, Hash hash);

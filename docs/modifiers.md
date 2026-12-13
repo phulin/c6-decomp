@@ -155,8 +155,8 @@ positive ID above all existing IDs to keep the search index sorted.
 [Gameplay owners](functions/effect_owners.tsv) keep component IDs and look
 up the associated live entities on demand. A policy and government with
 the same hash have distinct subtypes. Promotions and abilities both use
-unit subtype 1. The game state holds player and city primary objects. The
-binding maintains the unit cache and requires a live district lookup.
+unit subtype 1. The game state holds player, city and unit primary objects. The
+binding requires a live district lookup.
 It must outlive objects referring to it. The host supplies definition hashes
 and stable component IDs.
 
@@ -165,3 +165,25 @@ The two movement callbacks identified by the earlier Linux
 the player. Bind the existing plot requirement movement signal once using
 `BindMovement`. The local signal takes live unit references. It cannot
 deliver a null unit. The tests use synthetic records and movement events.
+
+## Gameplay event handlers
+
+The [event handlers](functions/gameplay_events.tsv) take loaded rule rows
+and resolve their modifier definitions before activation. They apply rows in
+modifier ID order and continue after a failed attachment. The building
+callbacks at `0x23e03f0` and `0x23e0940` check the run-once flag through
+the same virtual call. New construction permits those modifiers. Repair
+and reconstruction skip them.
+
+Pillaging clears the direct owner's modifiers. Destruction additionally
+notifies listeners. The city and unit handlers scan a snapshot of permanent
+objects by component ID. District destruction compares primary objects,
+which includes the buildings attached to that district. Removing an
+improvement uses its previous owner even if the plot has changed hands.
+
+`GameplayEvents::BindPlots` subscribes to movement, district and improvement
+changes. Other event producers call the named handlers directly. Provide
+definition hashes, loaded modifier names and component resolution for any
+extra object interfaces. The [tests](../tests/gameplay_events.cpp) exercise
+the modifier system with synthetic entities. They do not cover database
+loading or all native event subscriptions.
