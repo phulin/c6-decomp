@@ -1,4 +1,5 @@
 #include "c6/random_events.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/fallout.hpp"
 #include "c6/production.hpp"
 #include "c6/weather.hpp"
@@ -62,6 +63,56 @@ Id local_weight(const Manager& manager, const Definition& row, float frequency,
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2a0ef80
+const Component* Component::Get(const components::Game& game) {
+    return dynamic_cast<const Component*>(game.GetComponentByIndex(game.events_index));
+}
+
+// Linux XP2 RVA 0x2a0efa0
+Component* Component::Edit(components::Game& game) {
+    return dynamic_cast<Component*>(game.EditComponentByIndex(game.events_index));
+}
+
+// Linux XP2 RVA 0x2a0efc0
+void Component::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+    game.events_index = game.RegisterComponent(name, std::move(factory));
+    game.events_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2a0f040
+std::unique_ptr<Component> Component::CreateComponent(world::RandomEvents& world, Manager& events) {
+    return std::make_unique<Component>(world, events);
+}
+
+// Linux XP2 RVA 0x2a0f0b0
+Component::Component(world::RandomEvents& world, Manager& events)
+    : world(world), events(events), archive_id(NotificationTarget{-1, 0x50, 0}.GetBits()) {}
+
+// Linux XP2 RVA 0x2a0f300
+void Component::Initialize() {
+    world.manager = &events;
+    for (auto* category : {&events.eruptions, &events.floods, &events.storms,
+                           &events.droughts, &events.fires, &events.one_offs})
+        *category = {};
+    world.realism = -1;
+    events.history.clear();
+}
+
+// Linux XP2 RVA 0x2a0f450
+void Component::Uninitialize() {}
+
+// Linux XP2 RVA 0x2a0f460
+void Component::Reset() { Initialize(); }
+
+// Linux XP2 RVA 0x2a12d20
+void Component::SetRealism(Id setting, const std::function<std::optional<Id>(Id)>& find,
+                           Id turn, Random& gameplay) {
+    const auto index = find(setting);
+    if (!index) return;
+    world.realism = *index;
+    events.CompilePossibleEvents(world, *index, turn, gameplay);
+}
 
 // Linux XP2 RVA 0x2a13760
 HistoricalEvent::HistoricalEvent() = default;

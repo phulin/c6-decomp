@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/climate.hpp"
+#include "c6/game_components.hpp"
 #include "c6/map_turn.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/turn.hpp"
@@ -190,6 +191,23 @@ struct Manager {
     [[nodiscard]] std::vector<HistoricalEvent*> GetEventsForTurn(Id turn);
     [[nodiscard]] HistoricalEvent* GetCurrentTurnEventAtPlot(Id turn, Id plot);
     [[nodiscard]] HistoricalEvent* GetCurrentTurnEvent(Id turn);
+};
+
+// The world and event manager outlive the component. Other services use
+// those same instances for the active map, climate and turn scheduler.
+struct Component final : components::Component {
+    world::RandomEvents& world;
+    Manager& events;
+    std::uint64_t archive_id;
+    Component(world::RandomEvents&, Manager&);
+    static const Component* Get(const components::Game&);
+    static Component* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<Component> CreateComponent(world::RandomEvents&, Manager&);
+    void Initialize() override;
+    void Uninitialize() override;
+    void Reset();
+    void SetRealism(Id setting, const std::function<std::optional<Id>(Id)>& find, Id turn, Random&);
 };
 
 // Shared local helpers for the event and weather implementations.

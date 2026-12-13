@@ -1,4 +1,5 @@
 #include "c6/disaster_damage.hpp"
+#include "c6/diplomacy_state.hpp"
 #include "c6/fallout.hpp"
 #include "c6/weather.hpp"
 #include "c6/visibility.hpp"
@@ -475,6 +476,55 @@ bool Manager::IsAdjacent(const Map::Plot& plot, const Map::Plot* other) const {
         if (builder.yields.map.GetAdjacentPlot(plot.location, direction) == other) return true;
     }
     return false;
+}
+
+bool Manager::at_war(Id player, Id other) const {
+    const auto& game = builder.game.grants.game;
+    if (static_cast<Hash>(other) >= game.players.size() || !game.GetPlayer(other) ||
+        !game.turn_state(other).IsAlive()) return false;
+    auto* table = relations;
+    if (!table && game.player_lifecycle.diplomacy)
+        table = &game.player_lifecycle.diplomacy->contacts.relations;
+    return table && table->IsAtWar(player, other);
+}
+
+// Linux XP2 RVA 0x2a12a00
+void Manager::GetLocationsForPossibleTriggerableEvents(Id player, std::vector<Id>& plots, Id owner) const {
+    if (player == -1) return;
+    plots.clear();
+    const auto& map = builder.yields.map;
+    for (Id plot = 0; plot < static_cast<Id>(map.GetPlotCount()); ++plot) {
+        if (!IsPossibleToTriggerEventForTile(player, plot)) continue;
+        if (owner != -1 && (!map.GetPlot(plot) || builder.yields.plots.at(plot).owner != owner)) continue;
+        plots.push_back(plot);
+    }
+}
+
+// Linux XP2 RVA 0x2a12ac0
+bool Manager::IsPossibleToTriggerEventForTile(Id player, Id plot) const {
+    const auto& game = builder.game.grants.game;
+    if (static_cast<Hash>(player) >= game.players.size()) return false;
+    const auto* instance = game.GetPlayer(player);
+    if (!builder.yields.map.GetPlot(plot)) return false;
+    const auto& tile = builder.yields.plots.at(plot);
+    if (tile.impassable || !instance || !instance->IsValid(game.config) || !game.visibility ||
+        instance->GetVisibility(*game.visibility).GetRevealedState(plot) == visibility::State::unknown)
+        return false;
+    if (!at_war(player, tile.owner) && tile.owner != player && tile.owner != -1) return false;
+    for (auto event : events.triggerable)
+        if (IsPossibleEventOkayForTile(event, plot)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2a12c00
+std::vector<PossibleEvent> Manager::GetPossibleTriggerableEventsForTile(Id player, Id plot) const {
+    std::vector<PossibleEvent> result;
+    if (player == -1 || !builder.yields.map.GetPlot(plot)) return result;
+    const auto owner = builder.yields.plots.at(plot).owner;
+    if (owner != player && owner != -1 && !at_war(player, owner)) return result;
+    for (auto event : events.triggerable)
+        if (IsPossibleEventOkayForTile(event, plot)) result.push_back(event);
+    return result;
 }
 
 // Linux XP2 RVA 0x2a12620

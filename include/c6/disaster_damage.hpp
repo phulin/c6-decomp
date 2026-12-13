@@ -58,6 +58,10 @@ struct Manager {
     // Message localization and delivery are supplied by the reporting service.
     std::function<void(Id recipient, Hash notice, PlotCoord, Id event, Id owner)> report_avoidance{};
 
+    const movement::Relations* relations = nullptr;
+    void GetLocationsForPossibleTriggerableEvents(Id player, std::vector<Id>& plots, Id owner = -1) const;
+    [[nodiscard]] bool IsPossibleToTriggerEventForTile(Id player, Id plot) const;
+    [[nodiscard]] std::vector<PossibleEvent> GetPossibleTriggerableEventsForTile(Id player, Id plot) const;
     void Bind();
     [[nodiscard]] bool AvoidsRandomEvent(Id plot, Id event) const;
     void AvoidsRandomEventNotification(Id plot, Id event) const;
@@ -88,6 +92,7 @@ struct Manager {
     Id SpreadEvent(Id plot, Id event, Id& owner, Random&);
 
 private:
+    bool at_war(Id player, Id other) const;
     Record* city_at(Id plot) const;
     bool protected_city(const Record&) const;
     DistrictWork* district_at(Id plot) const;

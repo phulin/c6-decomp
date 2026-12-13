@@ -2,6 +2,7 @@
 #include "c6/relations.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/random_events.hpp"
 #include "c6/eras.hpp"
 #include "c6/unit_lifetime.hpp"
 
@@ -244,6 +245,8 @@ void XP2Game::RegisterComponents() {
             diplomacy::DiplomaticRelations::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "UnitManager")
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "RandomEvents")
+            random_events::Component::RegisterComponent(*this, name, resolve(Group::game, name));
         else RegisterComponent(name, resolve(Group::game, name));
     }
     for (const char* name : {

@@ -1,4 +1,5 @@
 #include "c6/random_events.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/fallout.hpp"
 #include "c6/production.hpp"
 
@@ -50,6 +51,53 @@ struct Fixture {
         check(atmosphere.GetTemperatureChange() == 0.75f, "fixture temperature");
     }
 };
+
+void lifecycle() {
+    Fixture f;
+    auto& world = f.state;
+    auto& events = f.events;
+    components::Context context;
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    game.RegisterComponents();
+    check(!Component::Get(game) && !Component::Edit(game) && game.events_index == 28 &&
+          game.events_hash == initialization::MakeHash("RandomEvents"), "event component identity");
+    Component::RegisterComponent(game, "RandomEvents", [&] { return Component::CreateComponent(world, events); });
+    game.CreateComponents();
+    auto* c = Component::Edit(game);
+    check(c && Component::Get(game) == c && c->archive_id == 0x50ffff && game.factories.size() == 34,
+          "registered event component and archive ID");
+    world.realism = 7;
+    world.configured_realism = 4;
+    world.choices.events = {{3}};
+    world.choices.weights = {{0, 10}};
+    events.triggerable = {{33}};
+    events.history.emplace_back();
+    Chances* categories[]{&events.storms, &events.floods, &events.fires,
+                          &events.droughts, &events.eruptions, &events.one_offs};
+    for (auto* category : categories) *category = {5, -2};
+    c->Initialize();
+    check(world.manager == &events && world.GetRealism() == 4 && events.history.empty() &&
+          world.choices.events[0].type == 3 && world.choices.GetTotalWeight() == 10 &&
+          events.triggerable[0].type == 33, "initialization retains candidate lists until compilation");
+    for (auto* category : categories)
+        check(!category->percent_q8 && !category->climate_increase_q8, "category chance pair reset");
+    auto find = [](Id type) -> std::optional<Id> {
+        if (type == 12345) return 0;
+        return std::nullopt;
+    };
+    c->SetRealism(7, find, 2, f.rng);
+    check(world.realism == -1 && events.triggerable.size() == 1, "unknown realism ignored");
+    c->SetRealism(12345, find, 2, f.rng);
+    check(world.GetRealism() == 0 && events.triggerable.empty() && world.choices.events.empty() &&
+          world.choices.weights.empty(), "valid zero realism index triggers compilation");
+    events.history.emplace_back();
+    c->Uninitialize();
+    check(world.realism == 0 && events.history.size() == 1, "empty shutdown");
+    c->Reset();
+    check(world.realism == -1 && events.history.empty(), "reset reuses the world binding");
+}
 
 void eligibility() {
     Fixture f;
@@ -601,6 +649,7 @@ void fertility() {
 
 int main() {
     try {
+        lifecycle();
         eligibility();
         weights();
         compilation();

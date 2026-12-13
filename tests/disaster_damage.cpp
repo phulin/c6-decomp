@@ -561,6 +561,55 @@ void units() {
           f.counts.at(6).units == 2, "domain counters use last owner");
 }
 
+void triggerable() {
+    Fixture f;
+    auto& d = f.damage;
+    f.game.InitializePlayerManager();
+    f.config.slots[2].civilization = 200;
+    f.game.ManagerInitializePlayer(2, 0);
+    f.game.ManagerInitializePlayer(3, 0);
+    f.processor.players[3].alive = true;
+    visibility::Manager sight{f.game};
+    f.game.visibility = &sight;
+    sight.Initialize(5, 5, false, false);
+    visibility::Builder reveal{sight};
+    movement::Relations relations{4, List(6, -1)};
+    d.relations = &relations;
+    f.events.definitions[0].effect_operator = re::floodplain;
+    f.events.river_index = [](Id id) { return id == 22 ? 2 : id; };
+    py::River river{2, {7, 9, 11, 12, 14}};
+    map_turn::RiverManager rivers{f.yields, {&river}};
+    f.events.rivers = &rivers;
+    f.events.triggerable = {{10001, 5, 22}, {99}, {10001, 6, 22}};
+    f.yields.plots[9].owner = 3;
+    f.yields.plots[11].impassable = true;
+    for (Id plot : {7, 9, 11, 12, 15}) reveal.SetRevealed(2, plot, true);
+    const std::vector<PossibleEvent> expected{{1, 5, 2}, {1, 6, 2}};
+    check(!d.IsPossibleToTriggerEventForTile(-1, 7) && !d.IsPossibleToTriggerEventForTile(2, -1) &&
+          !d.IsPossibleToTriggerEventForTile(2, 11) && !d.IsPossibleToTriggerEventForTile(2, 14) &&
+          !d.IsPossibleToTriggerEventForTile(2, 15), "player, map, passability, reveal and event gates");
+    check(d.GetPossibleTriggerableEventsForTile(2, 11) == expected &&
+          d.GetPossibleTriggerableEventsForTile(2, 14) == expected &&
+          d.GetPossibleTriggerableEventsForTile(2, 9).empty() &&
+          d.GetPossibleTriggerableEventsForTile(-1, 12).empty() &&
+          d.GetPossibleTriggerableEventsForTile(2, 25).empty() &&
+          f.events.triggerable.front() == PossibleEvent{10001, 5, 22},
+          "event list resolves copies, retaining order and checking ownership only");
+    List plots{66};
+    d.GetLocationsForPossibleTriggerableEvents(-1, plots);
+    check(plots == List{66}, "missing actor leaves output alone");
+    d.GetLocationsForPossibleTriggerableEvents(2, plots);
+    check(plots == List{7, 12}, "clear then enumerate revealed unowned and friendly sites");
+    relations.war_types.assign(6, 0);
+    d.GetLocationsForPossibleTriggerableEvents(2, plots, 3);
+    check(plots == List{9} && d.GetPossibleTriggerableEventsForTile(2, 9) == expected,
+          "live war and optional plot owner filter");
+    f.processor.players[3].alive = false;
+    check(!d.IsPossibleToTriggerEventForTile(2, 9), "dead opponent");
+    f.config.slots[2].civilization = init::none;
+    check(!d.IsPossibleToTriggerEventForTile(2, 12), "invalid actor");
+}
+
 void spread() {
     Fixture f;
     auto& d = f.damage;
@@ -670,6 +719,7 @@ int main() try {
     defenses();
     civilians();
     units();
+    triggerable();
     spread();
     event();
     return 0;

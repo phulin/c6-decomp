@@ -4,6 +4,22 @@ The [event manager](../include/c6/random_events.hpp) compiles candidates for [wo
 
 Use the same [climate manager](climate.md), [map managers](map_turn.md), volcano lists and [plot yield rules](plot_yield.md) as the running game. A sea-level definition also needs its matching climate row. River pointers, map indices, wonder footprints and definitions must stay valid during callbacks. History queries return pointers into the manager's vector and appending events can invalidate them.
 
+## Startup and player requests
+
+The [event component](functions/event_startup.tsv) borrows the world's event
+state and the map's event manager. Initialization resets the six chance pairs,
+clears history and restores the configured realism setting. It preserves
+both candidate lists until the next compilation. Setting a resolved realism
+value recompiles immediately, even when its collection index is zero.
+
+The request for eligible locations visits plots in map order. It requires a
+valid player, a passable revealed plot and an eligible event. Owned, unowned
+and hostile plots qualify. An optional owner filter applies after that test.
+Passing player −1 leaves the output unchanged. The separate request for a
+tile's candidate list checks ownership and event suitability but skips the
+visibility and passability gates. Both resolve definition hashes on copies.
+Supply live visibility and diplomatic relations to reproduce these checks.
+
 ## Selection
 
 1. Clear both lists and six pairs of Q8 counters. Take the first matching realism frequency per definition. The four capability-gated operators are fire, meteor shower, comet strike and solar flare. A local player needs allowance 1 or, in multiplayer, 1 or 2. An absent local player bypasses the check.
