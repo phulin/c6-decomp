@@ -10,8 +10,18 @@
 namespace c6::initialization {
 
 // Linux XP2 RVA 0x203b890
+bool GreatPerson::IsGreatPerson() const {
+    return individual != -1 && person_class != -1;
+}
+
+// Linux XP2 RVA 0x203b880
+GreatPerson StartingUnit::GetGreatPerson() const {
+    return {great_person_individual, great_person_class, great_person_charges};
+}
+
+// Linux XP2 RVA 0x213ccb0
 bool StartingUnit::IsGreatPerson() const {
-    return great_person_individual != -1 && great_person_class != -1;
+    return GetGreatPerson().IsGreatPerson();
 }
 
 // Linux XP2 RVA 0x213ccd0
@@ -21,7 +31,7 @@ Id StartingUnit::GetActionCharges() const {
 
 // Linux XP2 RVA 0x2803530
 Id StartingUnit::GetGreatPersonActionCharges() const {
-    return great_person_charges;
+    return GetGreatPerson().charges;
 }
 
 } // namespace c6::initialization

@@ -9,7 +9,7 @@
 #include <span>
 #include <vector>
 
-namespace c6::initialization { struct StartingUnit; }
+namespace c6::initialization { struct StartingUnit; struct Initializer; struct GameSignals; }
 namespace c6 { struct PlayerUpkeep; }
 
 namespace c6::great_people {
@@ -184,6 +184,7 @@ private:
 
 struct Rejection {
     Int individual, player;
+    [[nodiscard]] bool MatchesIndividual(Int person) const;
 };
 
 struct NewPersonInitializationParameters {
@@ -195,6 +196,15 @@ struct NewPersonInitializationParameters {
 struct GuaranteeEntry {
     Int person_class, player, era;
     GuaranteeEntry(Int type, Int recipient, Int required_era);
+};
+
+struct Listeners {
+    Listeners() = default;
+    Listeners(const Listeners&) = delete;
+    Listeners& operator=(const Listeners&) = delete;
+    ~Listeners();
+    std::function<void()> points{}, game_era{}, player_era{};
+    void Clear();
 };
 
 struct GreatPeople {
@@ -230,6 +240,18 @@ struct GreatPeople {
     std::vector<GuaranteeEntry> guarantees{};
     bool has_game_effects = true;
     std::function<bool(Entry&, Int player)> grant_person{};
+
+    bool timeline_initialized = false;
+    initialization::Initializer* parent = nullptr;
+    Listeners listeners{};
+    std::function<void()> initialize_logging{};
+    void Initialize(initialization::Initializer*, bool has_game_eras);
+    void Reset();
+    void Uninitialize();
+    void SubscribeToSignals(bool has_game_eras);
+    void UnsubscribeFromSignals();
+    void OnGameEraChanged(Int previous, Int next);
+    void OnPlayerEraChanged(Int player, Int previous, Int next);
 
     [[nodiscard]] Int GetLastEra() const;
     [[nodiscard]] Int GetNextEra(Int era) const;

@@ -140,6 +140,17 @@ struct Culture {
     std::function<void(Notice)> notify{};
     std::function<void(Report)> report{};
 
+    // Resolved per game, in place of the native process-wide indices.
+    struct Slots {
+        Int art, artifact, cathedral, music, palace, relic, writing, hero, product;
+    };
+    struct Objects {
+        Int sculpture, portrait, landscape, religious, artifact, writing, music, relic, hero, product;
+    };
+    std::optional<Slots> slots{};
+    std::optional<Objects> objects{};
+    [[nodiscard]] Int RelicObject() const { return objects ? objects->relic : rules.relic_object; }
+
     [[nodiscard]] bool HasGreatWorkBeenCreated(Int type) const;
     [[nodiscard]] bool IsValidObjectForSlot(Int slot, Int object) const;
     Int AddRelic(Buildings&, Int building, Int slot, Hash source);

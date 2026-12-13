@@ -38,6 +38,30 @@ caps, `0x2a2dc60` and `0x2979df0` for ordering, and `0x2a2cf20` and
 ceiling are at `0x1fceb70` and `0x20de330`. The delegate slot at `0x3b1c648`
 resolves to `Game::Instance::GetRandNum`. All bounds narrow to 16 bits.
 
+## Culture lifecycle
+
+The registered `Culture` factory can return a `civics::GameCulture` bound
+to `works` (the [Great Work manager](relics.md) with the game RNG),
+`slot_index` and `object_index`. XP2 initialization at `0x29778d0` clears
+Great Works, then resolves nine slot and ten object hashes. The simulator
+keeps these indices with the game. Return −1 for unavailable types.
+Initialization preserves the graph. Reset clears the graph and keeps
+works. Shutdown clears both.
+
+After supplying saved nodes and iteration, call `ValidateCivics` before
+`InitializePostLoad`. Validation removes entries with missing definitions
+from nodes, iteration and each remaining prerequisite vector, in that
+order. An in-range key names a definition slot even if that slot is null.
+Other keys use the hash index. Retained duplicates, inactive nodes and
+costs are unchanged. Post-load rebuilds both vectors if either is empty.
+
+The archived batch 8258 graph comparison now runs validation and the
+nonempty post-load branch on the generated graph before comparing the
+node getters and iteration to the saved stream. The duplicate and invalid
+reference checks use synthetic definitions. See also
+`c6-re/docs/linux-game-civic-current-activity.md` for the independent saved
+activity analysis. Full Culture save decoding remains external.
+
 ## Boosts and starting grants
 
 Bind a `research::BoostWorld` to both game managers. Provide the ordered

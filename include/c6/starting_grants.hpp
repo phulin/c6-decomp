@@ -3,6 +3,7 @@
 #include "c6/blocking.hpp"
 #include "c6/initialization.hpp"
 #include "c6/policies.hpp"
+#include "c6/player_operations.hpp"
 #include "c6/religion.hpp"
 #include "c6/religious_units.hpp"
 #include "c6/research_init.hpp"
@@ -76,14 +77,22 @@ struct LayeredPlotCoord {
     LayeredPlotCoord(const PlotCoord&, Hash layer);
 };
 
+// Read-only view of the unit's three Great Person fields.
+struct GreatPerson {
+    const Id& individual;
+    const Id& person_class;
+    const Id& charges;
+    [[nodiscard]] bool IsGreatPerson() const;
+};
+
 struct StartingUnit {
     Id owner, type;
     movement::Id id;
     Id layer = -1, military_formation = -1;
     Id sight = 0, range = 0, build_charges = 0, park_charges = 0;
     Id disaster_charges = 0, action_charges = 0, citizen_name = -1;
-    Id stored_promotions = 0, home_building = -1;
-    Hash home_city = none;
+    Id stored_promotions = 0;
+    player_operations::Archaeology archaeology{id, none, -1, -1, -1, false};
     bool levied = false;
     bool zoc = false;
     std::set<Id> promotions{};
@@ -142,6 +151,8 @@ struct StartingUnit {
     [[nodiscard]] bool CanSeeThroughTerrain() const;
     [[nodiscard]] const std::vector<unit_sight::PlotEntry>& GetSightPlots() const;
     [[nodiscard]] bool IsGreatPerson() const;
+    [[nodiscard]] GreatPerson GetGreatPerson() const;
+    [[nodiscard]] const player_operations::Archaeology& GetArchaeology() const;
     [[nodiscard]] Id GetActionCharges() const;
     [[nodiscard]] Id GetGreatPersonActionCharges() const;
     mutable std::shared_ptr<modifiers::ModifierObject> modifier{};

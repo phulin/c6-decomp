@@ -1,12 +1,14 @@
 #include "c6/great_people.hpp"
 
 #include "c6/great_activation.hpp"
+#include "c6/player_events.hpp"
 #include "c6/upkeep.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 // Linux XP2 RVA 0x29ce2b0
 bool c6::plot_yield::TimelineEntry::IsValid() const {
@@ -354,7 +356,8 @@ void GreatPeoplePoints::SetPointsTotal(Int type, Q8 amount) {
     totals[type] = amount;
     const auto delta = amount - old;
     if (game.points_changed) game.points_changed(player->id, type, amount, delta);
-    game.OnGreatPersonPointsChanged(this, type, amount, delta);
+    if (game.parent) game.parent->GetSignals().great_person_points.Emit(this, type, amount, delta);
+    else if (game.has_game) game.OnGreatPersonPointsChanged(this, type, amount, delta);
     if (game.report_points) game.report_points(player->id);
 }
 
@@ -612,6 +615,70 @@ Entry GreatPeople::RollNewPerson(Int type, Int era, bool ignore_map, Int player)
     return {actual, none, person, selected_era, CalculatePersonCost(actual, selected_era)};
 }
 
+void Listeners::Clear() {
+    for (auto* handle : {&points, &game_era, &player_era})
+        if (*handle) std::exchange(*handle, {})();
+}
+
+Listeners::~Listeners() { Clear(); }
+
+// Linux XP2 RVA 0x29d2d50
+void GreatPeople::Reset() {
+    timeline_initialized = false;
+    past.timeline.clear();
+    present.assign(classes.size(), Entry{});
+    for (Int type = 0; valid(present, type); ++type) present[type].person_class = type;
+    rejections.clear();
+    guarantees.clear();
+}
+
+// Linux XP2 RVA 0x29d2fc0
+void GreatPeople::OnGameEraChanged(Int, Int next) {
+    if (next != none) CheckGuarantees(next, none);
+}
+
+// Linux XP2 RVA 0x29d2fe0
+void GreatPeople::OnPlayerEraChanged(Int player, Int, Int next) {
+    if (player != none && next != none) CheckGuarantees(next, player);
+}
+
+// Linux XP2 RVA 0x29ce8e0
+void GreatPeople::SubscribeToSignals(bool has_game_eras) {
+    listeners.Clear();
+    if (!parent) return;
+    auto& events = parent->GetSignals();
+    listeners.points = events.great_person_points.Subscribe(
+        [this](GreatPeoplePoints* owner, Int type, Q8 total, Q8 delta) {
+            OnGreatPersonPointsChanged(owner, type, total, delta);
+        });
+    if (has_game_eras) {
+        listeners.game_era = events.game_era_changed.Subscribe(
+            [this](Int previous, Int next) { OnGameEraChanged(previous, next); });
+    } else {
+        listeners.player_era = events.player_era_changed.Subscribe(
+            [this](Int owner, Int previous, Int next) { OnPlayerEraChanged(owner, previous, next); });
+    }
+}
+
+// Linux XP2 RVA 0x29ceb50
+void GreatPeople::UnsubscribeFromSignals() { listeners.Clear(); }
+
+// Linux XP2 RVA 0x29ce8c0
+void GreatPeople::Initialize(initialization::Initializer* game, bool has_game_eras) {
+    parent = game;
+    has_game = game != nullptr;
+    gameplay = game ? &game->gameplay : nullptr;
+    Reset();
+    SubscribeToSignals(has_game_eras);
+    if (initialize_logging) initialize_logging();
+}
+
+// Linux XP2 RVA 0x29ceb30
+void GreatPeople::Uninitialize() {
+    Reset();
+    UnsubscribeFromSignals();
+}
+
 // Linux XP2 RVA 0x29cf4e0
 void GreatPeople::InitializeTimeline(bool already_initialized) {
     if (already_initialized || !valid(eras, start_era)) return;
@@ -622,6 +689,9 @@ void GreatPeople::InitializeTimeline(bool already_initialized) {
     }
     if (report_timeline) report_timeline();
 }
+
+// Linux XP2 RVA 0x29d3580
+bool Rejection::MatchesIndividual(Int person) const { return individual == person; }
 
 // Linux XP2 RVA 0x29d00f0
 bool GreatPeople::RemoveAndReplacePerson(Entry& entry) {
@@ -637,7 +707,7 @@ bool GreatPeople::RemoveAndReplacePerson(Entry& entry) {
     // remains part of the rejection vector.
     auto out = rejections.begin();
     for (const auto& rejection : rejections)
-        if (rejection.individual != old.individual) *out++ = rejection;
+        if (!rejection.MatchesIndividual(old.individual)) *out++ = rejection;
     return true;
 }
 

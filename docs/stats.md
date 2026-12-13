@@ -5,6 +5,15 @@ player's statistics step, including the activation call at Linux XP2
 `0x2ba0cf2`. The [function records](functions/stats.tsv) link each body
 to its [direct checks](../tests/stats.cpp).
 
+## Great Works
+
+At `0x2b83240` the player statistic counts the Great Works returned by
+[the culture query](../src/tourism.cpp) for each city. Supply the same
+`congress.visitor_stats` view used by tourism. Each city starts with an
+empty list. Duplicates count and the query skips unresolved work records
+and definitions with no object name. The [roster test](../tests/tourism.cpp)
+uses two synthetic cities and changes the live slot contents.
+
 ## Activation
 
 `DoTurnActivate` at `0x2b7fc20` writes these values in order.

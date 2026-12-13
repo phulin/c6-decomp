@@ -254,7 +254,7 @@ Int City::GetTourismFromWonders() const {
 bool Rules::IsGreatWorkReligious(Int type) const {
     if (!great_works || std::size_t(type) >= great_works->rules.definitions.size()) return false;
     return works.at(type).religious
-        || great_works->rules.definitions[type].object == great_works->rules.relic_object;
+        || great_works->rules.definitions[type].object == great_works->RelicObject();
 }
 
 // Linux XP2 RVA 0x2a7cd20
@@ -288,8 +288,12 @@ Int creator_amount(const City& city, Int type, Int building, Int amount, bool yi
     const auto& defs = game.rules;
     const auto& work = defs.definitions.at(type);
     const auto object = work.object;
-    if (object == defs.relic_object || object == rules.artifact || object == rules.writing
-        || object == rules.music || object == rules.hero || object == rules.product
+    const bool exempt = game.objects
+        ? object == game.objects->artifact || object == game.objects->writing ||
+          object == game.objects->music || object == game.objects->hero || object == game.objects->product
+        : object == rules.artifact || object == rules.writing || object == rules.music ||
+          object == rules.hero || object == rules.product;
+    if (object == game.RelicObject() || exempt
         || city.buildings->IsBuildingThemedCorrectly(building, game, &owner(city).culture))
         return amount;
     if (!work.person) return 0;

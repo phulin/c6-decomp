@@ -321,7 +321,7 @@ Int Culture::AddRelic(Buildings& city, Int building, Int slot, Hash source) {
     for (std::size_t index = 0; index < rules.definitions.size(); ++index) {
         const auto type = static_cast<Int>(index);
         const auto& def = rules.definitions[index];
-        if (def.object != rules.relic_object || HasGreatWorkBeenCreated(type)) continue;
+        if (def.object != RelicObject() || HasGreatWorkBeenCreated(type)) continue;
         if (def.required_governor != -1) {
             if (source != governor || !city.governors ||
                 !city.governors->HasGovernor(def.required_governor)) continue;
@@ -350,7 +350,7 @@ Int Culture::AddRelic(Buildings& city, Int building, Int slot, Hash source) {
 
 // Linux XP2 RVA 0x2b613c0
 Buildings* Player::GetNearestRelicSlot(PlotCoord origin, Int& building, Int& slot) const {
-    if (culture.rules.relic_object == -1) return nullptr;
+    if (culture.RelicObject() == -1) return nullptr;
     Buildings* nearest = nullptr;
     Int best = std::numeric_limits<Int>::max(), best_building = -1, best_slot = -1;
     for (const auto type : culture.rules.relic_buildings) {

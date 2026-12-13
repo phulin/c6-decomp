@@ -47,6 +47,9 @@ struct GameSignals {
     Signal<const Plot*, Id> feature_removed, feature_placed;
     Signal<Id, PlotCoord> park_constructed;
     Signal<StartingUnit*, Id, Id, Id> great_person_created;
+    Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
+    Signal<Id, Id> game_era_changed;
+    Signal<Id, Id, Id> player_era_changed;
 
     // Borrow these worlds for the lifetime of the subscriptions.
     influence::EnvoyOrders* envoys = nullptr;

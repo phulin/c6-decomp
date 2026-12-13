@@ -516,7 +516,8 @@ void works_and_artifacts() {
             check(id == 3 && units[0].artifact == -1 && units[0].work == -1, "clear before report");
             trace += "chosen ";
         },
-        [](Hash city, Id type) { check(city == 15 && type == 5, "home"); return -1; }, units,
+        [](Hash city, Id type) { check(city == 15 && type == 5, "home"); return -1; },
+        [&](const auto& visit) { for (const auto& unit : units) visit(unit); },
         [&](Hash unit, Id arg) { check(!arg, "removal argument"); trace += std::to_string(unit); },
         [&](Hash unit) { trace += "-" + std::to_string(unit) + " "; }
     };

@@ -1,4 +1,6 @@
 #include "c6/stats.hpp"
+#include "c6/found_city.hpp"
+#include "c6/tourism.hpp"
 #include "c6/score.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -285,6 +287,18 @@ void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int
 // Linux XP2 RVA 0x2b837a0
 void Stats::SendDiploVPSignal(Int delta, bool flag) const {
     if (diplomatic_changed) diplomatic_changed(congress.id, delta, flag);
+}
+
+// Linux XP2 RVA 0x2b83240
+Int Stats::GetNumGreatWorks() const {
+    const auto& culture = required(congress.visitor_stats);
+    Int total = 0;
+    for (const auto& city : culture.cities) {
+        std::vector<Int> works;
+        culture.GetGreatWorksInCity(city.record.key.id, works);
+        total = add(total, Int(works.size()));
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x2b80a10

@@ -1,5 +1,7 @@
 rva	implementation	test	status	limits
-0x203b890	c6::initialization::StartingUnit::IsGreatPerson	tests/great_grants.cpp component	implemented	-
+0x203b880	c6::initialization::StartingUnit::GetGreatPerson	tests/great_grants.cpp component	implemented	Borrowed view of the three unit fields.
+0x203b890	c6::initialization::GreatPerson::IsGreatPerson	tests/great_grants.cpp component	implemented	-
+0x213ccb0	c6::initialization::StartingUnit::IsGreatPerson	tests/great_grants.cpp component	implemented	-
 0x213ccd0	c6::initialization::StartingUnit::GetActionCharges	tests/great_grants.cpp component	implemented	Unit mode charges
 0x2803530	c6::initialization::StartingUnit::GetGreatPersonActionCharges	tests/great_grants.cpp component	implemented	Great Person component charges
 0x29ce4c0	c6::great_people::GuaranteeEntry::GuaranteeEntry	tests/great_grants.cpp guarantees	implemented	-

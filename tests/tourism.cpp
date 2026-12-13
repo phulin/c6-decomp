@@ -1,4 +1,5 @@
 #include "c6/tourism.hpp"
+#include "c6/stats.hpp"
 
 #include "c6/culture_operations.hpp"
 #include "c6/relics.hpp"
@@ -508,6 +509,14 @@ void work_roster() {
     check(out == std::vector<Int>{77, 0, 1, 5, 0},
           "append valid named objects in slot order even for unresolved object IDs");
     out.clear();
+    congress::Player owner;
+    owner.visitor_stats = &player;
+    stats::Stats stats{f.player.treasury, owner};
+    check(stats.GetNumGreatWorks() == 4, "statistics include only named, resolved works");
+    a.works.front().slots.front().work = 1;
+    check(stats.GetNumGreatWorks() == 5, "fresh per-city lists include duplicates and live changes");
+    player.cities = {};
+    check(stats.GetNumGreatWorks() == 0, "no cities");
     b.GetGreatWorks(game, out, 2);
     check(out == std::vector<Int>{0, 0} && !f.gameplay.GetCallCount(), "object filter keeps duplicates");
 }

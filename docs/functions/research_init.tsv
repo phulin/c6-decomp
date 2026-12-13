@@ -1,4 +1,8 @@
 rva	implementation	test	status	limits
+0x2017180	c6::civics::GameCulture::FindCivic	tests/research_init.cpp validate_civics	implemented	Unique resolved hashes. In-range keys address nullable definition slots.
+0x2746770	c6::civics::CivicNode::GetType	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	-
+0x2746780	c6::civics::CivicNode::GetCost	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	Raw signed Q8.
+0x27467a0	c6::civics::CivicNode::GetPrereqs	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	-
 0x283eb90	c6::research::BoostManager::Initialize	tests/research_init.cpp registration, listeners, requirement_boosts	implemented	All 64 switch entries. Host binds 35 ordinary subscriptions and resolves requirement sets. Logging excluded.
 0x28417f0	c6::research::BoostManager::Initialize lambda keep	tests/research_init.cpp registration	implemented	Handle storage in registration order.
 0x2842120	c6::research::BoostManager::Uninitialize	tests/research_init.cpp listeners, registration, requirement_boosts	implemented	External unsubscription operations supplied.
@@ -71,12 +75,21 @@ rva	implementation	test	status	limits
 0x2848fe0	c6::research::BoostManager::Initialize lambda train unit	tests/research_init.cpp unit_boosts	implemented	Resolved signal inputs.
 0x28498f0	c6::research::BoostManager::RemoveRequirement lambda null slot	tests/research_init.cpp requirement_boosts	implemented	-
 0x2977130	c6::civics::GameCulture::ClearCivics	tests/research_init.cpp nodes	implemented	-
+0x2977160	c6::civics::GameCulture::ValidateCivics	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	Stable filtering of supplied nodes, iteration and prerequisites. Save decoding external.
 0x2977450	c6::civics::CivicNode::AddPrereq	tests/research_init.cpp nodes	implemented	-
+0x29778d0	c6::civics::GameCulture::Initialize	tests/research_init.cpp culture_component, tests/archaeology.cpp components_setup	implemented	The factory binds the shared game stream, work store and two type registries.
+0x2977a60	c6::civics::GameCulture::Uninitialize	tests/research_init.cpp culture_component	implemented	-
 0x2977a90	c6::civics::GameCulture::Reset	tests/research_init.cpp fixed_graphs	implemented	-
 0x2977aa0	c6::civics::GameCulture::InitializeNewGame	tests/research_init.cpp fixed_graphs, tests/research_init.py	implemented	Resolved definitions and gameplay RNG.
 0x2977ab0	c6::civics::GameCulture::BuildCivics	tests/research_init.cpp fixed_graphs, random_graphs	implemented	Resolved XP2 extension, random cost and prerequisite references.
+0x29782e0	c6::civics::GameCulture::InitializePostLoad	tests/research_init.cpp culture_component, tests/research_init.py	implemented	Build only if either graph vector is empty.
 0x29783c0	c6::civics::GameCulture::GetNumCivics	tests/research_init.cpp fixed_graphs	implemented	-
 0x29795b0	c6::civics::GameCulture::EditCivicNode	tests/research_init.cpp nodes	implemented	-
+0x29798d0	c6::civics::detail::MatchesCivic	tests/research_init.cpp validate_civics	implemented	-
+0x297a1d0	c6::civics::detail::InvalidCivicNode	tests/research_init.cpp validate_civics	implemented	-
+0x297a290	c6::civics::detail::InvalidIterationCivic	tests/research_init.cpp validate_civics	implemented	-
+0x297a350	c6::civics::detail::InvalidCivicPrereq	tests/research_init.cpp validate_civics	implemented	-
+0x297a950	c6::civics::CivicNode::IsActive	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	-
 0x297ad70	c6::research::ChooseRandomCost	tests/research_init.cpp draws	implemented	Nonempty cost pool.
 0x297af80	c6::research::ChooseCivicByWeight	tests/research_init.cpp draws	implemented	Gameplay stream supplied.
 0x2a2c260	c6::research::GameTechs::ClearTechs	tests/research_init.cpp nodes	implemented	-

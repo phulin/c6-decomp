@@ -49,15 +49,41 @@ GameCulture::GameCulture(Int speed_percent) : economic_(speed_percent) {
     (void)economic_.AdjustForGameSpeed(0);
 }
 
+// Linux XP2 RVA 0x2746770
+CivicId CivicNode::GetType() const { return type; }
+
+// Linux XP2 RVA 0x2746780
+Int CivicNode::GetCost() const { return cost_q8; }
+
+// Linux XP2 RVA 0x27467a0
+const std::vector<CivicId>& CivicNode::GetPrereqs() const { return prerequisites; }
+
+// Linux XP2 RVA 0x297a950
+bool CivicNode::IsActive() const { return active; }
+
+// Resolved rows have unique hashes. An in-range key never falls through to the hash index.
+// Linux XP2 RVA 0x2017180
+const Civic* GameCulture::FindCivic(std::uint32_t key) const {
+    if (key < definitions.size()) return definitions[key].present ? &definitions[key] : nullptr;
+    for (const auto& row : definitions)
+        if (row.present && row.hash == key) return &row;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29798d0
+bool detail::MatchesCivic(const CivicNode& node, CivicId id) { return node.GetType() == id; }
+
 // Linux XP2 RVA 0x2978330
 const CivicNode* GameCulture::GetCivicNode(CivicId id) const {
     if (id == no_civic) {
         return nullptr;
     }
-    if (Valid(nodes, id) && nodes[id].type == id) {
+    if (Valid(nodes, id) && nodes[id].GetType() == id) {
         return &nodes[id];
     }
-    const auto match = std::ranges::find(nodes, id, &CivicNode::type);
+    const auto match = std::ranges::find_if(nodes, [id](const CivicNode& node) {
+        return detail::MatchesCivic(node, id);
+    });
     return match == nodes.end() ? nullptr : &*match;
 }
 
@@ -65,23 +91,22 @@ const CivicNode* GameCulture::GetCivicNode(CivicId id) const {
 std::span<const CivicId> GameCulture::GetCivicPrerequisites(CivicId id) const {
     const auto* node = GetCivicNode(id);
     if (!node) return {};
-    return node->prerequisites;
+    return node->GetPrereqs();
 }
 
 // Linux XP2 RVA 0x2978310
 bool GameCulture::HasCivic(CivicId id) const {
     const auto* node = GetCivicNode(id);
-    return node && node->active;
+    return node && node->IsActive();
 }
 
 // Linux XP2 RVA 0x29783d0
 Int GameCulture::GetCivicCost(CivicId id, bool base_cost) const {
     const auto* node = GetCivicNode(id);
-    if (!node || !Valid(definitions, id)) {
-        return -1;
-    }
-    const auto& civic = definitions[id];
-    const Int whole = node->cost_q8 >> 8;
+    const auto* row = FindCivic(id);
+    if (!node || !row) return -1;
+    const auto& civic = *row;
+    const Int whole = node->GetCost() >> 8;
     Int cost = Q8(whole == -1 ? civic.cost : whole);
     if (!base_cost) {
         if (current_era != civic.era && Valid(eras, current_era) && Valid(eras, civic.era)) {

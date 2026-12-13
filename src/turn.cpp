@@ -1113,10 +1113,12 @@ void WorldTurnManager::TradeDoTurn() {
 // Linux XP2 RVA 0x29cf480
 void WorldTurnManager::GreatPeopleDoTurn() {
     if (great_people) great_people->gameplay = &gameplay;
+    if (great_people) timeline_initialized = great_people->timeline_initialized;
     if (!timeline_initialized) {
         if (great_people) great_people->InitializeTimeline(false);
         else effects.Run(world::Step::initialize_timeline);
         timeline_initialized = true;
+        if (great_people) great_people->timeline_initialized = true;
     }
     if (great_people && great_people->grants) great_people->CheckGuarantees(-1, -1);
     else effects.CheckGuarantees(-1, -1);

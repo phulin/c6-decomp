@@ -814,7 +814,7 @@ void CheckSpecialUnits() {
     f.defs[2].prerequisite_buildings = buildings;
     std::vector<Id> events;
     f.live.home_subscription = [&](StartingUnit& unit, bool subscribe) {
-        events.push_back(subscribe ? unit.home_building : -unit.home_building);
+        events.push_back(subscribe ? unit.archaeology.home_building : -unit.archaeology.home_building);
     };
     CityBuildings owned;
     owned.entries.resize(9);
@@ -836,15 +836,18 @@ void CheckSpecialUnits() {
     auto* dig = f.Create(2);
     Check(f.training.GetNumUnitsFromCity(2, 65536) == 1 && !f.training.GetNumUnitsFromCity(1, 65536) &&
           !f.queue.CanTrain(2, 0, false), "support limit follows same type in this city");
-    Check(dig->home_city == 65536 && dig->home_building == 7 && dig->citizen_name == 0 &&
+    Check(dig->archaeology.home_city == 65536 && dig->archaeology.home_building == 7 && dig->citizen_name == 0 &&
           f.gameplay.calls == 602 && f.player.name_counts.front() == 1, "first resolved building, name draw");
     CityTraining::SetHomeCityID(*dig, 37);
     Check(f.training.GetNumUnitsFromCity(2, 37) == 1 && f.queue.CanTrain(2, 0, false),
           "support released when home city changes");
     f.live.SetHomeBuilding(*dig, 8);
     f.live.SetHomeCityCallback(*dig);
-    Check(dig->home_city == 37 && events == std::vector<Id>{-7, 7, -8, 8, -8, 8},
+    Check(dig->archaeology.home_city == 37 && events == std::vector<Id>{-7, 7, -8, 8, -8, 8},
           "replace home signal subscription");
+    dig->archaeology.Reset();
+    Check(events.size() == 7 && events.back() == 1 && dig->GetArchaeology().GetHomeCityID() == UINT32_MAX &&
+          f.training.GetNumUnitsFromCity(2, 37) == 0, "reset releases home subscription after fields clear");
 }
 
 void CheckDistrictGrant() {

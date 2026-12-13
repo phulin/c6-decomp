@@ -150,7 +150,7 @@ void CityTraining::SetMilitaryFormation(Unit& unit, Id formation) const {
 
 // Linux XP2 RVA 0x28bcd60
 void CityTraining::SetHomeCityID(Unit& unit, Hash id) noexcept {
-    unit.home_city = id;
+    unit.archaeology.home_city = id;
 }
 
 // Linux XP2 RVA 0x2c11f70
@@ -158,11 +158,12 @@ void CityTraining::SetHomeCityCallback(Unit& unit) const {
     if (!home_subscription) return;
     home_subscription(unit, false);
     home_subscription(unit, true);
+    unit.archaeology.unsubscribe_home = [callback = home_subscription, &unit] { callback(unit, false); };
 }
 
 // Linux XP2 RVA 0x28bcd70
 void CityTraining::SetHomeBuilding(Unit& unit, Id building) const {
-    unit.home_building = building;
+    unit.archaeology.home_building = building;
     SetHomeCityCallback(unit);
 }
 

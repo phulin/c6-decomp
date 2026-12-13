@@ -15,6 +15,7 @@
 
 namespace c6 { struct PlayerDistrictProduction; struct ZoningDefinition; }
 namespace c6::initialization { struct Player; }
+namespace c6::relics { struct Culture; }
 namespace c6::tourism { struct City; struct Player; }
 namespace c6::culture_operations { struct NationalParks; }
 namespace c6::policies {
@@ -48,10 +49,14 @@ struct Civic {
 };
 
 struct CivicNode {
-    CivicId type;
+    CivicId type = no_civic;
     bool active = true;
     std::int32_t cost_q8 = -256;
     std::vector<CivicId> prerequisites{};
+    [[nodiscard]] CivicId GetType() const;
+    [[nodiscard]] bool IsActive() const;
+    [[nodiscard]] std::int32_t GetCost() const;
+    [[nodiscard]] const std::vector<CivicId>& GetPrereqs() const;
     void AddPrereq(CivicId id);
 };
 
@@ -72,7 +77,7 @@ struct Boost {
     std::int32_t num_items = 0;
 };
 
-struct GameCulture {
+struct GameCulture final : components::Component {
     explicit GameCulture(std::int32_t speed_percent = 100);
 
     std::vector<Civic> definitions;
@@ -93,6 +98,16 @@ struct GameCulture {
     std::int32_t open_borders_bonus = 25;
     std::int32_t conflicting_government_multiplier = 1;
 
+    // The game and its Great Work storage share the gameplay stream.
+    relics::Culture* works = nullptr;
+    using Lookup = std::function<std::int32_t(std::uint32_t)>;
+    Lookup slot_index{}, object_index{};
+    void Initialize() override;
+    void InitializeNewGame() override;
+    void InitializePostLoad() override;
+    void Uninitialize() override;
+    [[nodiscard]] const Civic* FindCivic(std::uint32_t key) const;
+    void ValidateCivics();
     void ClearCivics();
     void Reset();
     void InitializeNewGame(Random& gameplay, bool game_present = true);
@@ -111,6 +126,10 @@ private:
 };
 
 namespace detail {
+[[nodiscard]] bool MatchesCivic(const CivicNode&, CivicId);
+[[nodiscard]] bool InvalidCivicNode(const GameCulture&, const CivicNode&);
+[[nodiscard]] bool InvalidIterationCivic(const GameCulture&, CivicId);
+[[nodiscard]] bool InvalidCivicPrereq(const GameCulture&, CivicId);
 [[nodiscard]] bool UnitCivicMatches(const Civic&, std::uint32_t hash);
 [[nodiscard]] bool ImprovementCivicMatches(const Civic&, std::uint32_t hash);
 void RemoveByValue(std::vector<CivicId>& queue, CivicId id);

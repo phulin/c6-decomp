@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x203b760	c6::initialization::StartingUnit::GetArchaeology	tests/archaeology.cpp unit_state	implemented	-
 0x203b770	c6::player_operations::Archaeology::GetHomeCityID	tests/archaeology.cpp unit_state	implemented	-
 0x203b7a0	c6::player_operations::Archaeology::IsCanExtractSeaArtifacts	tests/archaeology.cpp unit_state	implemented	-
 0x203b910	c6::archaeology::World::GetGreatWorks	tests/archaeology.cpp records	implemented	Shared relics::Culture list.
@@ -12,7 +13,10 @@ rva	implementation	test	status	limits
 0x26b22f0	c6::player_operations::Archaeology::IsChoosingArtifact	tests/archaeology.cpp unit_state	implemented	-
 0x26b2320	c6::player_operations::Archaeology::GetHomeBuilding	tests/archaeology.cpp unit_state	implemented	-
 0x295ebf0	c6::archaeology::Record::Record	tests/archaeology.cpp records	implemented	-
+0x295ef90	c6::archaeology::World::Initialize	tests/archaeology.cpp lifecycle, components_setup	implemented	Parent supplied at construction via harvest world.
 0x295efa0	c6::archaeology::World::Reset	tests/archaeology.cpp custom_sites	implemented	-
+0x295f000	c6::archaeology::World::Uninitialize	tests/archaeology.cpp lifecycle, components_setup	implemented	-
+0x295f010	c6::archaeology::World::DoTurn	tests/archaeology.cpp lifecycle	implemented	Inert in XP2.
 0x295f020	c6::archaeology::World::GenerateLandSites	tests/archaeology.cpp generate_sites	implemented	Caller supplies sites per major and schedules generation.
 0x295f060	c6::archaeology::World::GenerateAntiquitySites	tests/archaeology.cpp generate_sites	implemented	Supply moment history, map and rules. Uses shared descending sort.
 0x295f640	c6::archaeology::World::GenerateNavalSites	tests/archaeology.cpp generate_sites	implemented	Caller supplies sites per major and schedules generation.
@@ -31,6 +35,7 @@ rva	implementation	test	status	limits
 0x2960390	c6::archaeology::World::GetRandomEra	tests/archaeology.cpp site_history	implemented	Requires a positive chronology and the shared gameplay RNG.
 0x2960470	c6::archaeology::World::WriteRecord	tests/archaeology.cpp records	implemented	-
 0x29604f0	c6::archaeology::World::HaveAdjacentPlot	tests/archaeology.cpp site_rules	implemented	-
+0x2960aa0	c6::archaeology::Site::HigherPriority	tests/archaeology.cpp lifecycle, generate_sites	implemented	Descending signed priority.
 0x2961170	c6::archaeology::Moment::GetType	tests/archaeology.cpp site_history	implemented	-
 0x2961180	c6::archaeology::Moment::GetActionPlot	tests/archaeology.cpp site_history	implemented	-
 0x2961340	c6::archaeology::Site::Site	tests/archaeology.cpp site_history	implemented	-
@@ -43,7 +48,9 @@ rva	implementation	test	status	limits
 0x297abb0	c6::player_operations::Archaeology::SetGreatWorkIndex	tests/archaeology.cpp unit_state	implemented	-
 0x29dfd90	c6::archaeology::Moment::GetExtraData	tests/archaeology.cpp site_history	implemented	-
 0x2b59770	c6::player_operations::Archaeology::SetChoosingArtifact	tests/archaeology.cpp unit_state	implemented	-
-0x2ba6c30	c6::archaeology::World::GetNextExtractingArchaeologistID	tests/archaeology.cpp queue_and_choice	implemented	Supplied player roster in recycled slot order.
+0x2ba6c30	c6::archaeology::World::GetNextExtractingArchaeologistID	tests/archaeology.cpp queue_and_choice	implemented	Shared unit roster in recycled slot order.
+0x2c12090	c6::player_operations::Archaeology::Initialize	tests/archaeology.cpp unit_state	implemented	Parent identified by full roster ID.
+0x2c120d0	c6::player_operations::Archaeology::Reset	tests/archaeology.cpp unit_state	implemented	External home unsubscription hook.
 0x2d9d7e0	c6::archaeology::Register	tests/archaeology.cpp registration	implemented	-
 0x2d9d810	c6::archaeology::ExtractArtifact::Create	tests/archaeology.cpp registration	implemented	-
 0x2d9d850	c6::archaeology::ExtractArtifact::GetOperationType	tests/archaeology.cpp registration	implemented	-

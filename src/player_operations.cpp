@@ -366,13 +366,13 @@ void choose_artifact(Artifacts& a, Id owner) {
     const auto building = unit->home_building;
     const auto city = unit->home_city;
     if (a.free_slot(city, building) != -1) return;
-    for (auto& candidate : a.units) {
+    a.for_each_unit([&](const Archaeology& candidate) {
         // XP2 re-reads the extracting unit's building, even for another unit.
         if (unit->home_building == building && candidate.home_city == city && building != -1) {
             a.report_removal(candidate.unit, 0);
             a.delayed_destroy(candidate.unit);
         }
-    }
+    });
 }
 
 void move_work(Works& works, Id owner, Hash from, Hash to, Id work, Id src, Id dest, Id slot) {

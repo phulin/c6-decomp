@@ -1,4 +1,5 @@
 #include "c6/research_init.hpp"
+#include "c6/relics.hpp"
 #include "c6/research_stream.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/starting_grants.hpp"
@@ -120,6 +121,102 @@ void tech_component() {
     t->Initialize(nullptr);
     t->InitializePostLoad();
     expect(t->iteration.empty() && t->nodes.empty() && stream.calls == 4, "detached lifecycle");
+}
+
+void culture_component() {
+    Random stream;
+    stream.Initialize(2);
+    relics::Rules rules;
+    relics::Culture works{stream, rules};
+    works.works.emplace_back(67, 0, "old", 12);
+    components::Context context;
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    game.RegisterComponents();
+    std::vector<std::uint32_t> hashes;
+    const auto index = [&](std::uint32_t key) {
+        expect(works.works.empty(), "clear works before type lookups");
+        hashes.push_back(key);
+        return hashes.size() == 19 ? -1 : static_cast<int>(hashes.size());
+    };
+    auto id = game.RegisterComponent("Culture", [&] {
+        auto component = std::make_unique<civics::GameCulture>();
+        component->works = &works;
+        component->slot_index = index;
+        component->object_index = [&](std::uint32_t key) {
+            expect(works.slots && works.slots->art == 1 && works.slots->product == 9,
+                   "resolve slots before objects");
+            return index(key);
+        };
+        return component;
+    });
+    game.CreateComponents();
+    auto& c = dynamic_cast<civics::GameCulture&>(*game.EditComponentByIndex(id));
+    c.nodes = {{8}};
+    c.iteration = {8};
+    c.Initialize();
+    std::vector<std::uint32_t> expected;
+    for (const auto* key : {"GREATWORKSLOT_ART", "GREATWORKSLOT_ARTIFACT", "GREATWORKSLOT_CATHEDRAL",
+             "GREATWORKSLOT_MUSIC", "GREATWORKSLOT_PALACE", "GREATWORKSLOT_RELIC", "GREATWORKSLOT_WRITING",
+             "GREATWORKSLOT_HERO", "GREATWORKSLOT_PRODUCT", "GREATWORKOBJECT_SCULPTURE",
+             "GREATWORKOBJECT_PORTRAIT", "GREATWORKOBJECT_LANDSCAPE", "GREATWORKOBJECT_RELIGIOUS",
+             "GREATWORKOBJECT_ARTIFACT", "GREATWORKOBJECT_WRITING", "GREATWORKOBJECT_MUSIC",
+             "GREATWORKOBJECT_RELIC", "GREATWORKOBJECT_HERO", "GREATWORKOBJECT_PRODUCT"})
+        expected.push_back(initialization::MakeHash(key));
+    expect(hashes == expected && works.objects && works.objects->artifact == 14 &&
+           works.RelicObject() == 17 && works.objects->product == -1 &&
+           c.HasCivic(8) && c.iteration == IDs{8} && !stream.calls, "ordered lookups retain graph");
+    c.definitions = {{12}};
+    c.definitions[0].random_costs = {25, 35};
+    c.InitializePostLoad();
+    expect(c.HasCivic(8) && !stream.calls, "nonempty post-load does not validate or reroll");
+    works.works.emplace_back(0, 1, "", 9);
+    c.iteration.clear();
+    c.InitializePostLoad();
+    expect(c.iteration == IDs{0} && c.GetCivicCost(0) == 35 && stream.calls == 1,
+           "missing iteration rebuilds both vectors");
+    c.nodes.clear();
+    c.InitializePostLoad();
+    expect(c.GetCivicCost(0) == 25 && stream.calls == 2 && stream.seed == 1495354192u,
+           "missing nodes rebuild using shared RNG");
+    c.Reset();
+    expect(works.works.size() == 1 && c.nodes.empty(), "reset retains works");
+    c.InitializeNewGame();
+    expect(stream.calls == 3 && c.nodes.size() == 1, "registered new game");
+    game.UninitializeComponents();
+    expect(works.works.empty() && c.iteration.empty() && c.nodes.empty(), "shutdown clears both stores");
+}
+
+void validate_civics() {
+    civics::GameCulture game;
+    const auto key = static_cast<civics::CivicId>(0xabcd0123u);
+    game.definitions = {{53}, {5}, {9}, {2}};
+    game.definitions[0].hash = key;
+    game.definitions[1].present = false;
+    game.definitions[3].hash = 1;
+    game.nodes = {{1}, {2, false, -23, {3, -1, key, 1, 3, 99}}, {key}, {2}, {77}};
+    game.iteration = {99, 0, 3, 1, key, 0, -1};
+    const auto& node = game.nodes[1];
+    expect(node.GetType() == 2 && !node.IsActive() && node.GetCost() == -23 &&
+           &node.GetPrereqs() == &node.prerequisites && civics::detail::MatchesCivic(node, 2) &&
+           !civics::detail::MatchesCivic(node, 7), "node fields and exact lookup predicate");
+    expect(game.FindCivic(key) == &game.definitions[0] && game.FindCivic(3) == &game.definitions[3] &&
+           !game.FindCivic(1) && !game.FindCivic(99) && game.GetCivicCost(1) == -1 &&
+           game.GetCivicCost(key) == 53, "index before hash, including null entries");
+    expect(civics::detail::InvalidCivicNode(game, game.nodes[0]) &&
+           !civics::detail::InvalidCivicNode(game, node) &&
+           civics::detail::InvalidIterationCivic(game, 1) && !civics::detail::InvalidIterationCivic(game, key) &&
+           civics::detail::InvalidCivicPrereq(game, -1) && !civics::detail::InvalidCivicPrereq(game, 3),
+           "independent filters use definition presence");
+    game.ValidateCivics();
+    expect(game.nodes.size() == 3 && game.nodes[0].type == 2 && !game.nodes[0].active &&
+           game.nodes[0].cost_q8 == -23 && game.nodes[0].prerequisites == IDs{3, key, 3} &&
+           game.nodes[1].type == key && game.nodes[2].type == 2 && game.HasCivic(2) &&
+           game.iteration == IDs{0, 3, key, 0}, "filter without deduplication or cross-list checks");
+    game.definitions.clear();
+    game.ValidateCivics();
+    expect(game.iteration.empty() && game.nodes.empty(), "no surviving definitions");
 }
 
 void validate_techs() {
@@ -886,10 +983,14 @@ void archived(Game& game, Random& random) {
         for (auto& cost : row.random_costs) std::cin >> cost;
     }
     game.InitializeNewGame(random);
+    if constexpr (std::is_same_v<Game, civics::GameCulture>) {
+        game.ValidateCivics();
+        game.InitializePostLoad();
+    }
     std::cout << random.calls << ' ' << random.seed << '\n';
     for (const auto& node : game.nodes) {
-        std::cout << node.type << ' ' << node.active << ' ' << node.cost_q8;
-        for (auto ref : node.prerequisites) std::cout << ' ' << ref;
+        std::cout << node.GetType() << ' ' << node.IsActive() << ' ' << node.GetCost();
+        for (auto ref : node.GetPrereqs()) std::cout << ' ' << ref;
         std::cout << '\n';
     }
     for (auto id : game.iteration) std::cout << id << ' ';
@@ -925,6 +1026,8 @@ int main(int argc, char** argv) {
         graph_stream();
         tech_component();
         validate_techs();
+        culture_component();
+        validate_civics();
         tech_owner();
         nodes();
         fixed_graphs();

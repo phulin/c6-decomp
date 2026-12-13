@@ -255,6 +255,8 @@ void candidates() {
     game.current_era = 2;
     game.present[0].player = 2;
     game.rejections = {{1, 3}, {4, 7}};
+    check(game.rejections.front().MatchesIndividual(1) && !game.rejections.front().MatchesIndividual(3),
+          "match individual independently of rejecting player");
     check(!game.RemoveAndReplacePerson(game.present[1]) && game.RemoveAndReplacePerson(game.present[0]),
           "invalid and valid replacements");
     check(game.present[0].individual == 2 && game.past.timeline.back().individual == 1 &&

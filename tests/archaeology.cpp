@@ -1,4 +1,6 @@
 #include "c6/archaeology.hpp"
+#include "c6/culture_components.hpp"
+#include "c6/player_events.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/wonders.hpp"
 
@@ -44,7 +46,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     relics::Culture culture{gameplay, rules};
     World w{harvest, culture, artifact};
     ExtractArtifact extract{w};
-    Unit state{actor, capital, 0, -1, -1, false};
+    Unit& state() { return unit().archaeology; }
     const Plot& p = *map.GetPlot(site);
     py::Plot& tile = yields.plots.at(p.index);
     unit_operations::Definitions rows{{{0x80001}, {operation}}};
@@ -78,8 +80,8 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
         unit().operations.location = site;
-        unit().home_city = capital;
-        unit().home_building = 0;
+        state().home_city = capital;
+        state().home_building = 0;
         player.formation_locations.at(*moving().formation) = site;
         grants.occupants.AddUnit({0, actor}, site, 0, map);
         grants.layer_zero_counts[p.index] = 1;
@@ -98,7 +100,6 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         rules.definitions[0].era = 0;
         rules.definitions[1].era = rules.definitions[2].era = rules.definitions[4].era = 1;
         rules.definitions[3].era = 2;
-        w.units[0] = std::span(&state, 1);
         w.WriteRecord(9, adjacent, 1, 0, 2, 1);
         w.WriteRecord(5, site, 3, 0, 4, 1);
         w.unit_name = [](const StartingUnit& u) { return u.id == actor ? "Name" : ""; };
@@ -185,6 +186,24 @@ void registration() {
 }
 
 void unit_state() {
+    StartingUnit unit{0, 0, actor};
+    auto& live = unit.archaeology;
+    const auto& view = unit.GetArchaeology();
+    live = {7, capital, 12, 9, 18, true, true};
+    int calls = 0;
+    live.unsubscribe_home = [&] {
+        check(view.unit == actor && view.GetHomeBuilding() == -1 && !view.IsChoosingArtifact(),
+              "unsubscribe after parent and field reset");
+        ++calls;
+    };
+    live.Initialize(actor);
+    check(&view == &live && view.GetHomeCityID() == init::none && view.GetArtifactIndex() == -1 &&
+          view.GetGreatWorkIndex() == -1 && !view.IsCanExtractSeaArtifacts() && calls == 1,
+          "unit owns the archaeology component");
+    live.home_building = 33;
+    live.Reset();
+    check(view.unit == actor && view.home_building == -1 && calls == 1, "reset retains unit");
+
     Unit state{actor, capital, 5, -1, -1, false};
     check(state.GetHomeCityID() == capital && state.GetHomeBuilding() == 5, "home references");
     state.SetArtifactIndex(12);
@@ -211,11 +230,11 @@ void eligibility() {
     f.grants.types[0].archaeologist = false;
     check(!allows(true), "wrong unit");
     f.grants.types[0].archaeologist = true;
-    f.state.artifact = 0;
+    f.state().artifact = 0;
     check(!allows() && !allows(true), "pending record zero");
-    f.state.artifact = -2;
-    f.state.choosing = true;
-    f.state.work = 3;
+    f.state().artifact = -2;
+    f.state().choosing = true;
+    f.state().work = 3;
     f.moving().remaining_q8 = 0;
     check(allows(), "only signed artifact index gates the unit after type");
     f.tile.resource = 2;
@@ -226,9 +245,65 @@ void eligibility() {
     auto& other = f.yields.plots.at(f.map.GetPlotIndex(adjacent));
     other.resource = 0;
     check(!f.extract.CanStart(m, {}, adjacent, true), "sea disabled in visible check");
-    f.state.SetCanExtractSeaArtifacts(true);
+    f.state().SetCanExtractSeaArtifacts(true);
     check(f.extract.CanStart(m, {}, adjacent, false) && !allows(), "supplied plot controls admission");
     check(f.gameplay.calls == 0 && f.culture.works.empty() && f.events.empty(), "read-only admission");
+}
+
+void components_setup() {
+    Fixture f;
+    components::Context context;
+    components::XP2Game game{context, [](auto, auto) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    f.game.components = &game;
+    game.RegisterComponents();
+    great_people::GreatPeople people;
+    people.classes.resize(2);
+    f.culture.works.emplace_back(0, 1, "", 1);
+    game.RegisterComponent("Culture", [&] {
+        auto c = std::make_unique<civics::GameCulture>();
+        c->works = &f.culture;
+        c->slot_index = [](Hash) { return -1; };
+        c->object_index = [](Hash key) { return key == init::MakeHash("GREATWORKOBJECT_ARTIFACT") ? 4 : -1; };
+        return c;
+    });
+    game.RegisterComponent("GameArchaeology", [&] {
+        return std::make_unique<components::GameArchaeologyComponent>(f.w);
+    });
+    game.RegisterComponent("GreatPeople", [&] {
+        return std::make_unique<components::GreatPeopleComponent>(f.game, people);
+    });
+    game.CreateComponents();
+    f.game.InitializeBaseComponents();
+    check(f.w.records.empty() && f.culture.works.empty() && people.present.size() == 2 &&
+          !f.game.GetSignals().game_era_changed.Empty() && !f.gameplay.calls,
+          "ordered registered components initialize the shared worlds");
+    f.w.WriteRecord(5, site, 3, 0, 4, 1);
+    check(f.w.AssignArtifactType(f.p) == 4 && f.gameplay.calls == 1,
+          "artifact selection uses the initialized object index");
+    game.UninitializeComponents();
+    check(f.w.records.empty() && f.game.GetSignals().game_era_changed.Empty(),
+          "reverse shutdown clears sites and removes listeners");
+}
+
+void lifecycle() {
+    Fixture f;
+    auto& world = f.w;
+    world.land_generated = world.sea_generated = true;
+    world.DoTurn();
+    check(world.records.size() == 2 && world.land_generated && world.sea_generated &&
+          !f.gameplay.calls, "turn is inert");
+    world.Initialize();
+    check(world.records.empty() && !world.land_generated && !world.sea_generated &&
+          f.tile.resource == 1 && !f.gameplay.calls, "initialize only resets records and flags");
+    world.WriteRecord(5, site, 3, 0);
+    world.sea_generated = true;
+    world.Uninitialize();
+    check(world.records.empty() && !world.sea_generated && f.tile.resource == 1, "shutdown resets");
+    check(Site::HigherPriority({0, INT32_MAX, 2}, {1, INT32_MIN, 0}) &&
+          !Site::HigherPriority({0, 3, 2}, {1, 3, 0}) &&
+          !Site::HigherPriority({0, -1, 2}, {1, 1, 0}), "strict signed site priority");
 }
 
 void records() {
@@ -405,7 +480,7 @@ void generate_sites() {
     check(w.sea_generated && w.records.size() == 3 && w.records.back().type == 4 &&
           w.records.back().location == PlotCoord{8, 7} && f.yields.plots[78].resource == 0 &&
           w.GetPlayerCount(4) == 1 && !w.GetPlayerCount(2), "naval moment and reset usage");
-    check(f.execute() == ops::Result::started && f.state.artifact == 1 && f.state.work == 0 &&
+    check(f.execute() == ops::Result::started && f.state().artifact == 1 && f.state().work == 0 &&
           f.culture.works.front().player == 1 && f.gameplay.calls == 1, "generated site to queued extraction");
 
     Fixture zero;
@@ -469,14 +544,14 @@ void create_work() {
     Fixture f;
     check(f.w.AddArtifactToArchaeologist(f.unit(), true, -1) == -1 && f.culture.works.empty(),
           "invalid type leaves unit alone");
-    check(f.w.AddArtifactToArchaeologist(f.unit(), false, 1) == 0 && f.state.work == 0 &&
-          f.state.artifact == 1 && !f.state.choosing, "second participant");
+    check(f.w.AddArtifactToArchaeologist(f.unit(), false, 1) == 0 && f.state().work == 0 &&
+          f.state().artifact == 1 && !f.state().choosing, "second participant");
     const auto& work = f.culture.works[0];
     check(work.type == 1 && work.player == 4 && work.turn == 17 && work.name == "Name", "work fields");
     f.w.SetGreatWorkPlayer(0, 18);
     check(work.player == 18, "chosen provenance");
     f.w.records.clear();
-    check(f.w.AddArtifactToArchaeologist(f.unit(), true, 1) == -1 && f.state.work == 0 &&
+    check(f.w.AddArtifactToArchaeologist(f.unit(), true, 1) == -1 && f.state().work == 0 &&
           f.culture.works.size() == 1, "creation resolves record again");
 }
 
@@ -486,17 +561,17 @@ void start() {
     f.tile.owner = 6;
     f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, 44, 1);
     f.harvest.resource_removed = [&](const Plot& p, Id resource) {
-        check(&p == &f.p && resource == 1 && f.tile.resource == -1 && !f.state.choosing, "remove first");
+        check(&p == &f.p && resource == 1 && f.tile.resource == -1 && !f.state().choosing, "remove first");
         check(f.events.size() == 3, "both observer reports before resource removal");
         f.trace += "site ";
     };
     f.w.notify = [&](Id id, Hash type) {
-        check(!id && type == 0x6819cf98 && f.state.artifact == 1 && f.state.choosing &&
-              f.state.work == -1 && !f.gameplay.calls, "notification before draw");
+        check(!id && type == 0x6819cf98 && f.state().artifact == 1 && f.state().choosing &&
+              f.state().work == -1 && !f.gameplay.calls, "notification before draw");
         f.trace += "notice ";
     };
     f.w.at_war = [&](Id owner, Id actor) {
-        check(owner == 6 && actor == 0 && f.state.work == 0 && f.culture.works[0].player == 3,
+        check(owner == 6 && actor == 0 && f.state().work == 0 && f.culture.works[0].player == 3,
               "initial provenance before diplomacy");
         f.trace += "war ";
         return false;
@@ -540,8 +615,8 @@ void missing_work() {
     f.extract.Start(m, {}, data);
     check(f.events == std::vector<ops::Event>{{ops::EventType::started, operation, 0},
           {ops::EventType(archaeology_changed)}}, "foreign observer and revealed but unseen site");
-    check(f.trace == "started notice war changed " && f.state.choosing && f.state.artifact == -1 &&
-          f.state.work == -1 && f.tile.resource == -1 && data.action && data.remove &&
+    check(f.trace == "started notice war changed " && f.state().choosing && f.state().artifact == -1 &&
+          f.state().work == -1 && f.tile.resource == -1 && data.action && data.remove &&
           !f.moving().CanMove() && !f.gameplay.calls, "no record still starts and notifies");
 }
 
@@ -553,9 +628,9 @@ void shipwreck() {
     f.harvest.land_resource_count = {0, 0, 0};
     f.harvest.reveal.UpdateRevealedAt(&f.p, 1000);
     check(f.sight.GetRevealedResourceType(1000, f.p.index) == 0, "visible shipwreck");
-    f.state.SetCanExtractSeaArtifacts(true);
+    f.state().SetCanExtractSeaArtifacts(true);
     f.w.plot_override[f.p.index] = 3;
-    check(f.execute() == ops::Result::started && f.state.work == 0 && f.culture.works.at(0).type == 3 &&
+    check(f.execute() == ops::Result::started && f.state().work == 0 && f.culture.works.at(0).type == 3 &&
           !f.gameplay.calls && f.harvest.resource_count[0] == 0 && !f.harvest.land_resource_count[0] &&
           f.sight.GetRevealedResourceType(1000, f.p.index) == -1, "sea extraction with override");
 }
@@ -592,15 +667,16 @@ void museum() {
 
 void queue_and_choice() {
     Fixture f;
-    Unit ordered[]{{0x30000, 0, -1, 3, 4, true}, f.state};
-    ordered[1].choosing = true;
-    f.w.units[0] = ordered;
+    const auto earlier = 0x30000u;
+    auto& first = f.roster().units.emplace(earlier, StartingUnit{0, 0, earlier}).first->second;
+    first.archaeology.choosing = f.state().choosing = true;
     check(f.w.GetNextExtractingArchaeologistID(0) == 0x30000, "first choosing in recycled slot order");
-    f.w.units[0] = std::span(&f.state, 1);
+    f.roster().units.erase(earlier);
+    f.state().choosing = false;
     check(f.w.GetNextExtractingArchaeologistID(0) == init::none, "none choosing");
     f.tile.resource = 0;
     check(f.execute() == ops::Result::rejected_removed && f.unit().operations.queue.empty() &&
-          f.tile.resource == 0 && f.gameplay.calls == 0 && !f.state.choosing, "reject through queue");
+          f.tile.resource == 0 && f.gameplay.calls == 0 && !f.state().choosing, "reject through queue");
     f.tile.owner = 0;
     f.tile.resource = 1;
     check(f.execute() == ops::Result::started && f.unit().operations.queue.empty() &&
@@ -622,7 +698,7 @@ void queue_and_choice() {
     f.trace.clear();
     manager.Process(request);
     check(f.culture.works.at(0).player == 4 && museum.GetGreatWorkInSlot(0, 0) == 0 &&
-          !f.state.choosing && f.state.artifact == -1 && f.state.work == -1 &&
+          !f.state().choosing && f.state().artifact == -1 && f.state().work == -1 &&
           f.trace == "changed removed report " && f.unit().operations.delayed_death &&
           !f.unit().operations.location.IsValid() && f.gameplay.calls == 1, "choice fills museum and retires unit");
 }
@@ -634,6 +710,8 @@ int main() {
         registration();
         unit_state();
         eligibility();
+        components_setup();
+        lifecycle();
         records();
         custom_sites();
         site_rules();

@@ -42,6 +42,7 @@ struct Moment {
 struct Site {
     Id plot, priority, moment;
     Site(Id, Id, Id);
+    [[nodiscard]] static bool HigherPriority(const Site&, const Site&);
 };
 
 struct Record {
@@ -58,8 +59,6 @@ struct World {
     relics::Culture& culture;
     Id artifact_object;
     std::vector<Record> records{};
-    // Live unit components in player roster order. Keep spans valid through player choices.
-    std::map<Id, std::span<Unit>> units{};
     std::map<Id, Hash> plot_override{}; // Plot property 0x311d2410.
     std::map<Hash, Id> work_indices{}; // Great Work type hash to collection index.
     std::function<std::string(const StartingUnit&)> unit_name{};
@@ -81,7 +80,10 @@ struct World {
     std::map<Id, Site> candidates{};
     std::array<Id, 64> usage{};
 
+    void Initialize();
+    void Uninitialize();
     void Reset();
+    void DoTurn();
     void GenerateLandSites();
     void GenerateNavalSites();
     void GenerateAntiquitySites(bool sea, Id count);

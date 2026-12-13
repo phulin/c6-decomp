@@ -1,0 +1,33 @@
+#pragma once
+
+#include "c6/archaeology.hpp"
+#include "c6/great_people.hpp"
+
+#include <algorithm>
+
+namespace c6::components {
+
+// Local factory bindings for managers also borrowed by the turn and unit systems.
+struct GameArchaeologyComponent final : Component {
+    archaeology::World& world;
+    explicit GameArchaeologyComponent(archaeology::World& world) : world(world) {}
+    void Initialize() override { world.Initialize(); }
+    void Uninitialize() override { world.Uninitialize(); }
+};
+
+struct GreatPeopleComponent final : Component {
+    initialization::Initializer& game;
+    great_people::GreatPeople& people;
+    GreatPeopleComponent(initialization::Initializer& game, great_people::GreatPeople& people)
+        : game(game), people(people) {}
+    void Initialize() override {
+        const bool has_game_eras = game.components &&
+            std::ranges::any_of(game.components->live, [](const Entry& entry) {
+                return entry.name == "GameEras" && entry.instance;
+            });
+        people.Initialize(&game, has_game_eras);
+    }
+    void Uninitialize() override { people.Uninitialize(); }
+};
+
+} // namespace c6::components

@@ -134,6 +134,7 @@ struct Stats {
     void ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int delta);
     void SendDiploVPSignal(Int delta, bool flag) const;
 
+    [[nodiscard]] Int GetNumGreatWorks() const;
     [[nodiscard]] Int GetNumCivicsCulturevated(const civics::GameCulture&) const;
     [[nodiscard]] Int GetNumCivicsCompleted(const civics::GameCulture&) const;
     [[nodiscard]] Int GetNumCivicsCulturevatedPerEra(const civics::GameCulture&, Int era) const;

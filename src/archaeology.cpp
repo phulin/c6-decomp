@@ -1,4 +1,5 @@
 #include "c6/archaeology.hpp"
+#include "tourism_sort.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/clan_actions.hpp"
 #include "c6/unit_pillage.hpp"
@@ -6,8 +7,28 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
+
+// Linux XP2 RVA 0x203b760
+const c6::player_operations::Archaeology& c6::initialization::StartingUnit::GetArchaeology() const {
+    return archaeology;
+}
 
 namespace c6::player_operations {
+
+// Linux XP2 RVA 0x2c12090
+void Archaeology::Initialize(Hash unit_id) {
+    unit = unit_id;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2c120d0
+void Archaeology::Reset() {
+    home_city = UINT32_MAX;
+    home_building = artifact = work = -1;
+    choosing = can_extract_sea = false;
+    if (unsubscribe_home) std::exchange(unsubscribe_home, {})();
+}
 
 // Linux XP2 RVA 0x203b770
 Hash Archaeology::GetHomeCityID() const { return home_city; }
@@ -50,13 +71,6 @@ StartingUnit& actor(World& world, const ops::Manager& manager) {
     if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
         throw std::invalid_argument("archaeology requires the live unit and queue");
     return unit;
-}
-
-Unit& component(World& world, Id owner, Hash id) {
-    const auto roster = world.units.at(owner);
-    const auto it = std::ranges::find(roster, id, &Unit::unit);
-    if (it == roster.end()) throw std::invalid_argument("missing unit archaeology component");
-    return *it;
 }
 
 const Plot& location(World& world, const StartingUnit& unit) {
@@ -126,6 +140,16 @@ Site::Site(Id index, Id value, Id source) : plot(index), priority(value), moment
 Record::Record(Id type, PlotCoord plot, Id player1, Id era1, Id player2, Id era2)
     : type(type), location(plot), first_player(player1), first_era(era1),
       second_player(player2), second_era(era2) {}
+
+// Parent game is bound through the harvest world at construction.
+// Linux XP2 RVA 0x295ef90
+void World::Initialize() { Reset(); }
+
+// Linux XP2 RVA 0x295f000
+void World::Uninitialize() { Reset(); }
+
+// Linux XP2 RVA 0x295f010
+void World::DoTurn() {}
 
 // Linux XP2 RVA 0x295efa0
 void World::Reset() {
@@ -276,6 +300,11 @@ void World::RecordSite(const Site& site, Id land_resource, Id sea_resource) {
     }
 }
 
+// Linux XP2 RVA 0x2960aa0
+bool Site::HigherPriority(const Site& first, const Site& second) {
+    return first.priority > second.priority;
+}
+
 // Linux XP2 RVA 0x295f060
 void World::GenerateAntiquitySites(bool sea, Id count) {
     const Id land_resource = site_resource(*this, false);
@@ -307,12 +336,9 @@ void World::GenerateAntiquitySites(bool sea, Id count) {
     if (Id(candidates.size()) < count)
         for (Id index = 0; Hash(index) < map.GetPlotCount(); ++index) consider(index, 1, -1);
 
-    // Same descending comparison and 28-entry insertion threshold as tourism locations.
-    std::vector<civics::TourismLocation> order;
-    for (const auto& [index, site] : candidates) order.push_back({index, site.priority});
-    civics::TourismLocation::Sort(order);
     std::vector<Site> sites;
-    for (const auto& item : order) sites.push_back(candidates.at(item.plot));
+    for (const auto& pair : candidates) sites.push_back(pair.second);
+    c6::detail::SortTourismEntries(std::span(sites), Site::HigherPriority);
     TrackPlayerUsage(sites, count);
     for (const auto& site : sites) {
         RecordSite(site, land_resource, sea_resource);
@@ -382,8 +408,9 @@ Id World::AssignArtifactType(const Plot& plot) const {
     const Id era = chronology(record.first_era) < chronology(record.second_era)
                  ? record.first_era : record.second_era;
     const auto& defs = culture.rules.definitions;
+    const Id object = culture.objects ? culture.objects->artifact : artifact_object;
     const auto matches = [&](Id type) {
-        return Hash(type) < defs.size() && defs[type].object == artifact_object &&
+        return Hash(type) < defs.size() && defs[type].object == object &&
                defs[type].era != -1 && defs[type].era == era;
     };
     std::vector<Id> counts(defs.size());
@@ -407,7 +434,7 @@ Id World::AddArtifactToArchaeologist(const StartingUnit& unit, bool first, Id ty
     if (Hash(index) >= list.size()) return -1;
     const Id player = first ? list[index].first_player : list[index].second_player;
     culture.works.emplace_back(type, player, unit_name ? unit_name(unit) : std::string{}, turn);
-    auto& state = component(*this, unit.owner, unit.id);
+    auto& state = harvest.build.game.grants.players.at(unit.owner).units.at(unit.id).archaeology;
     state.SetArtifactIndex(index);
     state.SetGreatWorkIndex(Id(culture.works.size()) - 1);
     return state.GetGreatWorkIndex();
@@ -415,8 +442,8 @@ Id World::AddArtifactToArchaeologist(const StartingUnit& unit, bool first, Id ty
 
 // Linux XP2 RVA 0x2ba6c30
 Hash World::GetNextExtractingArchaeologistID(Id owner) const {
-    for (const auto& state : units.at(owner))
-        if (state.IsChoosingArtifact()) return state.unit;
+    for (const auto& [id, unit] : harvest.build.game.grants.players.at(owner).units)
+        if (unit.GetArchaeology().IsChoosingArtifact()) return id;
     return initialization::none;
 }
 
@@ -427,7 +454,7 @@ void World::SetGreatWorkPlayer(Id work, Id player) {
 
 // Linux XP2 RVA 0x2979270
 void World::AddArtifactToBuilding(StartingUnit& unit) {
-    const auto& state = component(*this, unit.owner, unit.id);
+    const auto& state = unit.GetArchaeology();
     const Id work = state.GetGreatWorkIndex();
     if (Hash(work) >= GetGreatWorks().size()) return;
     const Id type = GetGreatWorks()[work].type;
@@ -445,7 +472,8 @@ player_operations::Artifacts World::Choices(Id owner, ops::Effects& effects) {
     return {
         [this, owner]() -> Unit* {
             const Hash id = GetNextExtractingArchaeologistID(owner);
-            return id == initialization::none ? nullptr : &component(*this, owner, id);
+            return id == initialization::none ? nullptr
+                : &harvest.build.game.grants.players.at(owner).units.at(id).archaeology;
         },
         [this](Id work, Id player) { SetGreatWorkPlayer(work, player); },
         [this, owner](Unit& state) {
@@ -453,7 +481,10 @@ player_operations::Artifacts World::Choices(Id owner, ops::Effects& effects) {
         },
         [&effects, owner](Hash id) { effects.Send(owner, id, {ops::EventType(archaeology_changed)}); },
         [this, owner](Hash city, Id building) { return buildings(owner, city).GetFreeSlot(building); },
-        units.at(owner),
+        [this, owner](const auto& visit) {
+            for (const auto& pair : harvest.build.game.grants.players.at(owner).units)
+                visit(pair.second.GetArchaeology());
+        },
         [&effects, owner](Hash id, Id value) { effects.Send(owner, id, {ops::EventType(0xc1300ee7), 0, value}); },
         [this, owner](Hash id) {
             auto& game = harvest.build.game;
@@ -492,7 +523,7 @@ bool ExtractArtifact::CanStart(const ops::Manager& manager, const ops::Operation
     const auto& build = world.harvest.build;
     const auto& types = build.game.grants.types;
     if (Hash(unit.type) >= types.size() || !types[unit.type].archaeologist) return false;
-    const auto& state = component(world, unit.owner, unit.id);
+    const auto& state = unit.GetArchaeology();
     if (state.GetArtifactIndex() >= 0) return false;
     const auto* plot = coord ? build.yields.map.GetPlot(*coord) : nullptr;
     if (!plot) return false;
@@ -511,7 +542,7 @@ void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartD
                                     &world.harvest.visibility, hash, 0x438e7ea2);
     const auto& plot = location(world, unit);
     world.harvest.SetResourceType(plot, -1, 0);
-    auto& state = component(world, unit.owner, unit.id);
+    auto& state = unit.archaeology;
     state.SetArtifactIndex(world.GetObjectAtPlot(plot.index));
     state.SetChoosingArtifact(true);
     if (world.notify) world.notify(unit.owner, choose_artifact);

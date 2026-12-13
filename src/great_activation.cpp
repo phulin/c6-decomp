@@ -63,10 +63,10 @@ bool tagged(const GreatActivation& state, const Map::Plot& plot, Int player, Has
 } // namespace
 
 // Linux XP2 RVA 0x242a2f0
-Int GreatActivation::GetIndividual(const Unit& unit) { return unit.great_person_individual; }
+Int GreatActivation::GetIndividual(const Unit& unit) { return unit.GetGreatPerson().individual; }
 
 // Linux XP2 RVA 0x2429d50
-Int GreatActivation::GetClass(const Unit& unit) { return unit.great_person_class; }
+Int GreatActivation::GetClass(const Unit& unit) { return unit.GetGreatPerson().person_class; }
 
 // Linux XP2 RVA 0x2c19650
 const Individual* GreatActivation::GetIndividualDefinition(const Unit& unit) const {

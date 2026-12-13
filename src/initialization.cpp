@@ -561,7 +561,10 @@ void Initializer::SetEra(Id id, Hash era) {
     const Id previous = std::exchange(player.era, next);
     if (auto* events = player.EditEvents()) events->era_changed.Emit(id, next);
     effects.Run(Step::player_era_signal, id, next);
-    if (game_attached) effects.Run(Step::game_era_signal, id, previous);
+    if (game_attached) {
+        GetSignals().player_era_changed.Emit(id, previous, next);
+        effects.Run(Step::game_era_signal, id, previous);
+    }
     for (Id city : player.city_order) effects.Run(Step::city_era_report, id, city);
     effects.Run(Step::player_era_report, id, next);
 }

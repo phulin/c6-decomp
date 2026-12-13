@@ -1,4 +1,5 @@
 #include "c6/eras.hpp"
+#include "c6/player_events.hpp"
 #include "c6/city_transfer.hpp"
 
 #include <algorithm>
@@ -289,6 +290,7 @@ void GameEras::SetCurrentEra(Int era, Int turn) {
     people.current_era = technologies.current_era = civics.current_era = era;
     if (!game.game_attached || !configuration_present) return;
     start_turn = era == starting_era(game.config) ? game.config.GetStartTurn() : turn;
+    game.GetSignals().game_era_changed.Emit(previous, era);
     if (effects.era_changed) effects.era_changed(previous, era);
     report(effects, 0xf50673b7, previous, era);
 }

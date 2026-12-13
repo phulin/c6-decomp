@@ -190,6 +190,10 @@ struct Archaeology {
     Id home_building, artifact, work;
     bool choosing;
     bool can_extract_sea = false;
+    std::function<void()> unsubscribe_home{};
+
+    void Initialize(Hash unit_id);
+    void Reset();
 
     [[nodiscard]] Hash GetHomeCityID() const;
     [[nodiscard]] Id GetHomeBuilding() const;
@@ -209,7 +213,7 @@ struct Artifacts {
     std::function<void(Archaeology&)> add_to_building;
     std::function<void(Hash unit)> report_chosen;
     std::function<Id(Hash city, Id building)> free_slot;
-    std::span<Archaeology> units;
+    std::function<void(const std::function<void(const Archaeology&)>&)> for_each_unit;
     std::function<void(Hash unit, Id)> report_removal;
     std::function<void(Hash unit)> delayed_destroy;
 };

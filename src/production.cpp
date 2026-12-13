@@ -3283,7 +3283,7 @@ std::int32_t UnitTraining::GetNumUnitsFromCity(std::int32_t type, std::uint32_t 
     if (!creation) return 0;
     std::int32_t count = 0;
     for (const auto& [id, unit] : creation->grants.players.at(creation->owner).units) {
-        if (unit.type == type && unit.home_city == home_city) count = Add(count, 1);
+        if (unit.type == type && unit.GetArchaeology().GetHomeCityID() == home_city) count = Add(count, 1);
     }
     return count;
 }

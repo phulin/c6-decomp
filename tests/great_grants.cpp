@@ -147,6 +147,13 @@ void component() {
     auto& grants = f.grants;
     auto& people = f.people;
     Unit unit{0, 0, 11};
+    const auto view = unit.GetGreatPerson();
+    unit.great_person_individual = 0;
+    check(!view.IsGreatPerson() && !unit.IsGreatPerson(), "class missing");
+    unit.great_person_class = 0;
+    unit.great_person_individual = -1;
+    check(!view.IsGreatPerson() && !unit.IsGreatPerson(), "individual missing");
+    unit.great_person_class = -1;
     check(!unit.IsGreatPerson() && !grants.HasUsedActionCharges(unit) &&
           grants.GetGreatPersonEra(unit) == none && grants.GetGreatPersonEraChronologyIndex(unit) == none,
           "unassigned component");
@@ -157,6 +164,8 @@ void component() {
     };
     unit.action_charges = 7;
     grants.Set(unit, 0, 0, 3);
+    check(view.IsGreatPerson() && view.individual == 0 && view.person_class == 0 &&
+          view.charges == 3 && unit.IsGreatPerson(), "live component after assignment");
     grants.ChangeActionCharges(unit, -4);
     grants.ChangeActionCharges(unit, 0);
     check(f.trace == "33" && !grants.HasUsedActionCharges(unit), "negative result rejected, zero delta reports");
@@ -483,7 +492,7 @@ void world_guarantee() {
     } effects;
     Fixture f;
     WorldTurnManager turns{f.gameplay, effects};
-    turns.timeline_initialized = true;
+    f.people.timeline_initialized = true;
     turns.great_people = &f.people;
     f.people.gameplay = nullptr;
     f.people.map_limits = {{0, 1}, {1, 1}};
@@ -495,6 +504,81 @@ void world_guarantee() {
           units.begin()->second.operations.location == start && f.people.guarantees.empty() &&
           f.people.past.timeline.size() == 1 && f.people.gameplay == &f.gameplay && !f.gameplay.calls,
           "world turn awards the last available person once");
+    f.people.Reset();
+    turns.GreatPeopleDoTurn();
+    check(f.people.timeline_initialized && f.people.IsClassAvailable(0) && f.people.IsClassAvailable(1) &&
+          f.gameplay.calls == 2 && f.gameplay.seed == 0x1bc3e5b9, "reset restarts first turn rolls");
+}
+
+void game_lifecycle() {
+    Fixture f;
+    auto& people = f.people;
+    auto& events = f.game.GetSignals();
+    people.timeline_initialized = true;
+    people.past.timeline = people.present;
+    people.rejections = {{7, 2}};
+    people.AddGuarantee(0, 0, 2);
+    people.gameplay = nullptr;
+    people.initialize_logging = [&] {
+        check(people.parent == &f.game && people.gameplay == &f.gameplay && people.guarantees.empty()
+              && !events.great_person_points.Empty() && !events.game_era_changed.Empty() &&
+              events.player_era_changed.Empty(), "subscribe after reset, before logging");
+        f.trace += "L";
+    };
+    people.Initialize(&f.game, true);
+    check(f.trace == "L" && !people.timeline_initialized && people.present.size() == 2 &&
+          people.rejections.empty() && people.past.timeline.empty() && !f.gameplay.calls,
+          "initialization clears history, claims, rejections and guarantees without rolling");
+    for (Int i : {0, 1}) {
+        const auto& row = people.present[i];
+        check(!row.IsValid() && row.individual == none && row.person_class == i && row.player == none &&
+              row.era == none && row.cost == INT32_MAX && row.turn == none, "indexed empty slot");
+    }
+    f.owner.human = true;
+    people.present[0] = {0, none, 0, 1, 2};
+    f.points.SetPointsTotal(0, 512);
+    check(people.present[0].player == 0, "points producer dispatches claim");
+    people.UnsubscribeFromSignals();
+    people.present[0].player = none;
+    f.points.SetPointsTotal(0, 513);
+    check(people.present[0].player == none && events.game_era_changed.Empty() &&
+          events.great_person_points.Empty(), "detached producer cannot claim");
+    people.SubscribeToSignals(true);
+    people.Reset();
+    check(!events.game_era_changed.Empty() && !people.present[0].IsValid() &&
+          f.points.GetPointsTotal(0) == 513, "reset retains consumers and player balances");
+    f.grants.obsolete_religion = true;
+    people.classes[1].found_religion = true;
+    people.AddGuarantee(0, 1, 2);
+    people.AddGuarantee(1, 1, 2);
+    people.AddGuarantee(0, 1, none);
+    people.OnGameEraChanged(1, none);
+    people.OnPlayerEraChanged(none, 1, 2);
+    people.OnPlayerEraChanged(0, 1, none);
+    check(people.guarantees.size() == 3, "sentinels do not dispatch");
+    people.OnPlayerEraChanged(0, 1, 2);
+    check(people.guarantees.size() == 2 && people.guarantees[0].player == 1,
+          "player filter only considers the advancing player");
+    people.OnGameEraChanged(1, 2);
+    check(people.guarantees.size() == 1 && people.guarantees[0].era == none,
+          "game era considers all players without processing ordinary guarantees");
+    people.AddGuarantee(0, 1, 2);
+    f.eras.SetCurrentEra(2, 7);
+    check(people.guarantees.size() == 1, "world producer uses game era subscription");
+    people.SubscribeToSignals(false);
+    people.AddGuarantee(0, 1, 2);
+    f.game.config.eras = {{100, 0}, {101, 1}, {102, 2}};
+    f.game.SetEra(0, 2);
+    check(events.game_era_changed.Empty() && !events.player_era_changed.Empty() &&
+          people.guarantees.size() == 1 && !f.gameplay.calls, "player era producer without GameEras");
+    people.Uninitialize();
+    check(people.guarantees.empty() && events.great_person_points.Empty() &&
+          events.player_era_changed.Empty(), "shutdown resets and detaches");
+    people.initialize_logging = {};
+    people.classes.clear();
+    people.Initialize(nullptr, true);
+    check(!people.has_game && !people.gameplay && people.present.empty() && !people.listeners.points,
+          "detached game and empty catalog");
 }
 
 void guarantees() {
@@ -559,6 +643,7 @@ int main() {
         patronage();
         guarantees();
         world_guarantee();
+        game_lifecycle();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

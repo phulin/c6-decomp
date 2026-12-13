@@ -1,4 +1,5 @@
 #include "c6/research_init.hpp"
+#include "c6/relics.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/research_stream.hpp"
 #include "c6/score.hpp"
@@ -419,6 +420,75 @@ Int GameCulture::GetNumCivics() const {
 void GameCulture::ClearCivics() {
     nodes.clear();
     iteration.clear();
+}
+
+// Linux XP2 RVA 0x297a1d0
+bool detail::InvalidCivicNode(const GameCulture& game, const CivicNode& node) {
+    return !game.FindCivic(node.GetType());
+}
+
+// Linux XP2 RVA 0x297a290
+bool detail::InvalidIterationCivic(const GameCulture& game, CivicId id) {
+    return !game.FindCivic(id);
+}
+
+// Linux XP2 RVA 0x297a350
+bool detail::InvalidCivicPrereq(const GameCulture& game, CivicId id) {
+    return !game.FindCivic(id);
+}
+
+// Linux XP2 RVA 0x2977160
+void GameCulture::ValidateCivics() {
+    std::erase_if(nodes, [&](const CivicNode& node) { return detail::InvalidCivicNode(*this, node); });
+    std::erase_if(iteration, [&](CivicId id) { return detail::InvalidIterationCivic(*this, id); });
+    for (auto& node : nodes)
+        std::erase_if(node.prerequisites, [&](CivicId id) { return detail::InvalidCivicPrereq(*this, id); });
+}
+
+// Component factories bind the shared game state and collection lookups before initialization.
+// Linux XP2 RVA 0x29778d0
+void GameCulture::Initialize() {
+    if (!works || !slot_index || !object_index)
+        throw std::logic_error("culture initialization requires Great Works and both type registries");
+    works->works.clear();
+    auto& slots = works->slots.emplace();
+    slots.art = slot_index(0x699389cb);
+    slots.artifact = slot_index(0x6868a539);
+    slots.cathedral = slot_index(0x6db6854c);
+    slots.music = slot_index(0x2f6c7bc9);
+    slots.palace = slot_index(0xc8609506);
+    slots.relic = slot_index(0x8abfc848);
+    slots.writing = slot_index(0x00b22be8);
+    slots.hero = slot_index(0xd8878949);
+    slots.product = slot_index(0x3e60d2de);
+    auto& objects = works->objects.emplace();
+    objects.sculpture = object_index(0x05afb7a8);
+    objects.portrait = object_index(0x14aa6b96);
+    objects.landscape = object_index(0x1e0e0bf4);
+    objects.religious = object_index(0xaca72322);
+    objects.artifact = object_index(0xc90f3f41);
+    objects.writing = object_index(0xb6bb2d49);
+    objects.music = object_index(0xb487a51f);
+    objects.relic = object_index(0x1154169e);
+    objects.hero = object_index(0x579bef89);
+    objects.product = object_index(0x8869d47f);
+}
+
+// Linux XP2 RVA 0x2977a60
+void GameCulture::Uninitialize() {
+    if (works) works->works.clear();
+    ClearCivics();
+}
+
+// Adapter for the registered component's gameplay stream.
+void GameCulture::InitializeNewGame() {
+    if (works) InitializeNewGame(works->gameplay);
+    else ClearCivics();
+}
+
+// Linux XP2 RVA 0x29782e0
+void GameCulture::InitializePostLoad() {
+    if (iteration.empty() || nodes.empty()) InitializeNewGame();
 }
 
 // Linux XP2 RVA 0x2977a90

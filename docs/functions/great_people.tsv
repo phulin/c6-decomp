@@ -11,6 +11,10 @@ rva	implementation	test	status	limits
 0x291f320	c6::great_people::District::ChangeGreatPersonPointChange	tests/great_people.cpp generation	implemented	-
 0x291f370	c6::great_people::District::GetGreatPersonPointChange	tests/great_people.cpp generation	implemented	-
 0x29ce2b0	c6::plot_yield::TimelineEntry::IsValid	tests/great_people.cpp eligibility	implemented	-
+0x29ce8c0	c6::great_people::GreatPeople::Initialize	tests/great_grants.cpp game_lifecycle, tests/archaeology.cpp components_setup	implemented	Logging supplied. Resolved class definitions and signals.
+0x29ce8e0	c6::great_people::GreatPeople::SubscribeToSignals	tests/great_grants.cpp game_lifecycle	implemented	Registered GameEras presence selects the era callback.
+0x29ceb30	c6::great_people::GreatPeople::Uninitialize	tests/great_grants.cpp game_lifecycle	implemented	-
+0x29ceb50	c6::great_people::GreatPeople::UnsubscribeFromSignals	tests/great_grants.cpp game_lifecycle	implemented	-
 0x29ceb80	c6::great_people::GreatPeople::IsClassAvailable	tests/great_people.cpp eligibility	implemented	-
 0x29ceba0	c6::great_people::GreatPeople::GetAvailablePersonForClass	tests/great_people.cpp eligibility	implemented	-
 0x29cebe0	c6::great_people::GreatPeople::GetAvailablePersonByClass	tests/great_people.cpp eligibility	implemented	-
@@ -41,7 +45,11 @@ rva	implementation	test	status	limits
 0x29d2a30	c6::great_people::GreatPeople::RollNewPerson	tests/great_people.cpp candidates	implemented	Initialized rules and gameplay RNG
 0x29d2bb0	c6::great_people::GreatPeople::CalculatePersonCost	tests/great_people.cpp costs	implemented	Resolved era references, supported speed percentages and positive divisor
 0x29d2d30	c6::great_people::GreatPeople::CalculateNewPersonEra	tests/great_people.cpp costs	implemented	-
+0x29d2d50	c6::great_people::GreatPeople::Reset	tests/great_grants.cpp game_lifecycle, world_guarantee	implemented	One empty indexed slot per class.
 0x29d2e60	c6::great_people::GreatPeople::OnGreatPersonPointsChanged	tests/great_people.cpp claims	implemented	Alive players supplied in manager order
+0x29d2fc0	c6::great_people::GreatPeople::OnGameEraChanged	tests/great_grants.cpp game_lifecycle	implemented	-
+0x29d2fe0	c6::great_people::GreatPeople::OnPlayerEraChanged	tests/great_grants.cpp game_lifecycle	implemented	-
+0x29d3580	c6::great_people::Rejection::MatchesIndividual	tests/great_people.cpp candidates	implemented	-
 0x29d3be0	c6::great_people::GreatPeoplePoints::GetFreeGreatPersonPoints	tests/great_people.cpp balances	implemented	-
 0x29d4220	c6::great_people::ChooseAtRandom	tests/great_people.cpp candidates	implemented	Nonempty list, supplied gameplay stream
 0x2b11290	c6::great_people::GreatPeoplePoints::Initialize	tests/great_grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.

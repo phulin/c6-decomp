@@ -1221,9 +1221,12 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     if (component) {
         component(UnitComponent::rock_band, unit);
         component(UnitComponent::hero, unit);
-        if (type.archaeologist) component(UnitComponent::archaeology, unit);
-        if (type.spy) component(UnitComponent::espionage, unit);
     }
+    if (type.archaeologist) {
+        unit.archaeology.Initialize(unit.id);
+        if (component) component(UnitComponent::archaeology, unit);
+    }
+    if (component && type.spy) component(UnitComponent::espionage, unit);
     unit.SetExertsZOC(type.zoc);
     unit.SetActionCharges(type.action_charges);
     SetInvalidTerrain(moving, 16);
