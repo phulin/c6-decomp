@@ -1,4 +1,5 @@
 #include "c6/movement.hpp"
+#include "c6/diplomacy.hpp"
 
 #include "c6/fortify.hpp"
 #include "c6/starting_grants.hpp"
@@ -311,13 +312,19 @@ bool Placement::IsAtWarWith(int32_t a, int32_t b) const {
 
 // Linux XP2 RVA 0x2aa8730
 bool Placement::HasOpenBordersFrom(int32_t a, int32_t b) const {
-    return players.at(a).open_borders_from.at(b) != 0 || relations.IsAllied(a, b)
+    const auto& source = players.at(a);
+    const auto& open = source.diplomacy ? source.diplomacy->open_borders_from : source.open_borders_from;
+    return open.at(b) != 0 || relations.IsAllied(a, b)
         || relations.IsPermanentlyAllied(a, b);
+}
+
+bool PlacementPlayer::enforces() const {
+    return diplomacy ? diplomacy->enforce_borders : enforces_borders;
 }
 
 // Linux XP2 RVA 0x2ab1010
 bool PlacementPlayer::IsBlockedEntry(int32_t type) const {
-    return blocked_entry.at(type);
+    return (diplomacy ? diplomacy->blocked_entry : blocked_entry).at(type);
 }
 
 // Linux XP2 RVA 0x26ae6c0
@@ -684,7 +691,7 @@ int32_t Placement::IsValidLocation(const Unit& unit, PlotCoord dest, uint32_t op
             const bool war = IsAtWarWith(subject, territory);
             if (!war && (options & 3) != 3) {
                 if (!unit.IsEnterForeignLands() && !HasOpenBordersFrom(subject, territory)
-                    && players.at(territory).enforces_borders) {
+                    && players.at(territory).enforces()) {
                     rejected = true;
                 } else if (p.district_type != -1 && p.district && p.district->base_defense_q8 > 0) {
                     rejected = true;
@@ -917,7 +924,7 @@ void Placement::BindPath(PathQueries& q) const {
     q.plot_owner = [this](auto pos) { return plot(pos).owner; };
     q.at_war = [this](auto a, auto b) { return IsAtWarWith(a, b); };
     q.open_borders_from = [this](auto a, auto b) { return HasOpenBordersFrom(a, b); };
-    q.enforces_borders = [this](auto player) { return players.at(player).enforces_borders; };
+    q.enforces_borders = [this](auto player) { return players.at(player).enforces(); };
     q.clans_active = [this] { return clans_active; };
     q.bribe_turns = [this](auto tribe, auto player) { return bribe_turns(tribe, player).value(); };
 }
@@ -2373,7 +2380,10 @@ int32_t Unit::GetBaseMoves(int32_t requested_domain) const {
 // Linux XP2 RVA 0x2c27180
 int32_t Unit::GetMaxMoves() const {
     const auto& bonuses = GetMovementModifiers();
-    auto total = add(add(GetBaseMoves(), bonuses.GetExtraMoves()), bonuses.diplomatic_bonus);
+    const auto* owner = bonuses.diplomacy;
+    const auto extra = owner ? owner->GetCurrentDiplomaticMovementModifier(owner->current_turn())
+                             : bonuses.diplomatic_bonus;
+    auto total = add(add(GetBaseMoves(), bonuses.GetExtraMoves()), extra);
     if (bonuses.plot_cost) {
         if (!IsEmbarked() && *bonuses.plot_cost == 1) {
             total = add(total, bonuses.GetClearTerrainStartMovement());

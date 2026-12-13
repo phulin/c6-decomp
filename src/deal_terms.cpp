@@ -1,4 +1,6 @@
 #include "c6/deal_terms.hpp"
+#include "c6/player_events.hpp"
+#include "c6/diplomacy_state.hpp"
 #include "c6/treaty_terms.hpp"
 
 #include "c6/city_transfer.hpp"
@@ -402,13 +404,14 @@ void Cities::Enact(Id deal_id) {
     auto& world = trade.world;
     if (subtype == cede) {
         world.SetOccupied(*city, false);
+        world.cities.grants.game.GetSignals().city_ceded.Emit(from, city);
         if (trade.ceded) trade.ceded(from, *city);
         return;
     }
     const auto& majors = world.cities.grants.game.lists.majors;
     std::array<Int, 64> penalties{};
-    if (trade.penalty)
-        for (Int player : majors) penalties.at(player) = trade.penalty(*city, player);
+    for (Int player : majors)
+        penalties.at(player) = trade.penalty ? trade.penalty(*city, player) : diplomacy::GetLastWarmongerPenalty(*city, player);
 
     const bool conquered = city->key.owner != city_transfer::GetOriginalOwner(*city) ||
                            city->key.owner != city_transfer::GetOwnerBeforeOccupation(*city);
@@ -418,12 +421,15 @@ void Cities::Enact(Id deal_id) {
         world.state(*city).activation.SetJustConqueredFrom(from);
         if (world.effects.notify) world.effects.notify(to, 0xdac0133b, *city);
     }
-    if (trade.set_penalty)
-        for (Int player : majors) trade.set_penalty(*city, player, penalties.at(player));
+    const auto set_penalty = [&](Int player, Int amount) {
+        diplomacy::SetLastWarmongerPenalty(*city, player, amount);
+        if (trade.set_penalty) trade.set_penalty(*city, player, amount);
+    };
+    for (Int player : majors) set_penalty(player, penalties.at(player));
     if (world.effects.placement) world.effects.placement(city->key, 5);
+    world.cities.grants.game.GetSignals().city_returned.Emit(from, city);
     if (trade.transferred) trade.transferred(from, *city);
-    if (trade.set_penalty)
-        for (Int player : majors) trade.set_penalty(*city, player, 0);
+    for (Int player : majors) set_penalty(player, 0);
     SetCityID(UINT32_MAX);
 }
 

@@ -1,4 +1,6 @@
 #include "c6/turn.hpp"
+#include "c6/diplomacy_state.hpp"
+#include "c6/player_events.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/npc.hpp"
 #include "c6/quests.hpp"
@@ -169,7 +171,8 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
         effects.Run(begin_signal);
         if (upkeep && upkeep->diplomacy) {
             auto& owner = *upkeep->diplomacy;
-            if (owner.manager && owner.manager->wars)
+            if (owner.state) owner.state->contacts.game.GetSignals().player_turn_start.Emit(owner.player);
+            else if (owner.manager && owner.manager->wars)
                 owner.OnPlayerTurnStart(owner.player, upkeep->turn, *owner.manager->wars);
         }
         if (upkeep && upkeep->scoring) {
@@ -190,11 +193,21 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                 auto& gp = u.great_people;
                 switch (step) {
                 case research:
+                    if (u.diplomacy && u.diplomacy->state) {
+                        const auto yield = u.diplomacy->state->science;
+                        u.science.delegations = u.diplomacy->CalculateYieldPerDelegation(yield);
+                        u.science.embassies = u.diplomacy->CalculateYieldPerEmbassy(yield);
+                    }
                     if (gp) u.science.great_people_percent_q8 =
                         gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.science);
                     u.techs.DoResearch(u.tech_rules, u.science, u.research_effects);
                     break;
                 case tax:
+                    if (u.diplomacy && u.diplomacy->state) {
+                        const auto yield = u.diplomacy->state->gold;
+                        u.gold.delegations = u.diplomacy->CalculateYieldPerDelegation(yield);
+                        u.gold.embassies = u.diplomacy->CalculateYieldPerEmbassy(yield);
+                    }
                     if (gp) u.gold.great_people_percent_q8 =
                         gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.gold);
                     (void)u.treasury.DoTaxForGold(u.gold, u.disband);
@@ -207,6 +220,11 @@ void PlayerTurnManager::DoTurnActivate(bool first) {
                     }
                     break;
                 case culture:
+                    if (u.diplomacy && u.diplomacy->state) {
+                        const auto yield = u.diplomacy->state->culture;
+                        u.culture_turn.yield.delegations = u.diplomacy->CalculateYieldPerDelegation(yield);
+                        u.culture_turn.yield.embassies = u.diplomacy->CalculateYieldPerEmbassy(yield);
+                    }
                     if (gp) u.culture_turn.yield.great_people_percent_q8 =
                         gp->points.GetYieldModifierFromEarnedGreatPeople(gp->types.culture);
                     u.culture_turn.turn = u.turn;

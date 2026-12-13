@@ -29,7 +29,7 @@ namespace c6::stats { struct Stats; }
 namespace c6::trade { struct Player; }
 namespace c6::quests { struct PlayerQuests; }
 namespace c6::score { struct Scoring; }
-namespace c6::diplomacy { struct PlayerDiplomacy; }
+namespace c6::diplomacy { struct PlayerDiplomacy; struct DiplomacyState; }
 namespace c6::religion { struct PlayerReligion; }
 namespace c6::influence { struct PlayerInfluence; }
 namespace c6::great_people { class GreatPeoplePoints; }
@@ -174,6 +174,7 @@ struct PlayerLifecycle {
     std::function<void(PlayerManagerKind, const PlayerParameters&)> initialize{};
     std::function<void(PlayerManagerKind, Id)> uninitialize{};
     std::function<void(PlayerSignal, Id, bool subscribe)> signal{};
+    diplomacy::DiplomacyState* diplomacy = nullptr;
 };
 
 struct StartingValues {

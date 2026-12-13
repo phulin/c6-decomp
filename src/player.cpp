@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/diplomacy_state.hpp"
 #include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
 #include "c6/discovery.hpp"
@@ -280,13 +281,20 @@ religion::PlayerReligion* Player::EditReligion() {
 // Linux XP2 RVA 0x1fe5670
 const diplomacy::PlayerDiplomacy* Player::GetDiplomacy() const {
     auto* active = active_upkeep();
-    return active ? active->diplomacy : nullptr;
+    if (active && active->diplomacy) return active->diplomacy;
+    auto* state = game ? game->player_lifecycle.diplomacy : nullptr;
+    if (!state) return nullptr;
+    if (id == Initializer::scratch_id) return &state->scratch;
+    return state->contacts.relations.valid(id) ? &state->contacts.relations.player(id) : nullptr;
 }
 
 // Linux XP2 RVA 0x206da80
 diplomacy::PlayerDiplomacy* Player::EditDiplomacy() {
-    auto* active = active_upkeep();
-    return active ? active->diplomacy : nullptr;
+    if (auto* active = active_upkeep(); active && active->diplomacy) return active->diplomacy;
+    auto* state = game ? game->player_lifecycle.diplomacy : nullptr;
+    if (!state) return nullptr;
+    if (id == Initializer::scratch_id) return &state->scratch;
+    return state->contacts.relations.valid(id) ? &state->contacts.relations.player(id) : nullptr;
 }
 
 // Linux XP2 RVA 0x206f260
@@ -555,6 +563,14 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             if (auto* points = player.EditGreatPeoplePoints(); points && points->GetPlayer())
                 points->Initialize(points->EditPlayer());
         }
+        if (kind == Kind::diplomacy && player_lifecycle.diplomacy) {
+            auto& state = *player_lifecycle.diplomacy;
+            diplomacy::PlayerDiploInitParameters init;
+            init.scratch = params.scratch;
+            init.serialization = params.serialization;
+            auto& diplomacy = id == scratch_id ? state.scratch : state.contacts.relations.player(id);
+            diplomacy.Initialize(id, state, init);
+        }
         if (kind == Kind::events) {
             if (!player.events) player.events = std::make_shared<EventManager>();
             player.EditEvents()->Initialize(&player);
@@ -602,6 +618,10 @@ void Initializer::UninitializePlayerInstance(Id id) {
             grants->players.at(id).techs.Uninitialize();
         if (kind == Kind::great_people_points) {
             if (auto* points = player.EditGreatPeoplePoints()) points->Uninitialize();
+        }
+        if (kind == Kind::diplomacy && player_lifecycle.diplomacy) {
+            auto& state = *player_lifecycle.diplomacy;
+            (id == scratch_id ? state.scratch : state.contacts.relations.player(id)).Uninitialize();
         }
         if (kind == Kind::events && player.EditEvents())
             player.EditEvents()->Uninitialize(game_attached);

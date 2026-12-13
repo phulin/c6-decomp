@@ -1178,6 +1178,8 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit_state::AttackRangeModifiers{unit}.Reset();
     moving = {};
     moving.movement_owner = &player;
+    if (game.player_lifecycle.diplomacy)
+        moving.modifiers.diplomacy = game.players.at(unit.owner).GetDiplomacy();
     moving.owner = moving.original_owner = unit.owner;
     moving.type = unit.type;
     moving.attacks_remaining = moving.GetMaxNumAttacks();

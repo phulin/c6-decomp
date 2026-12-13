@@ -804,7 +804,11 @@ void World::Initialize(Record& city, const Parameters& params) {
         city.yields.reset();
     }
     city.gold.rates = city.yields ? &*city.yields : nullptr;
-    if (city.yields) city.yields->gold = &city.gold;
+    if (city.yields) {
+        city.yields->gold = &city.gold;
+        if (grants.game.player_lifecycle.diplomacy)
+            city.yields->diplomacy = grants.game.players.at(city.key.owner).GetDiplomacy();
+    }
     city.fallback = {};
     city.per_building_fallback = city.per_unit_fallback = city.per_terrain_class_fallback = 0;
     if (auto& yields = city.yields) {

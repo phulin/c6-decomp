@@ -1,4 +1,5 @@
 #include "c6/city_yield.hpp"
+#include "c6/diplomacy.hpp"
 #include "c6/treasury.hpp"
 #include "c6/found_city.hpp"
 #include "c6/tourism.hpp"
@@ -799,7 +800,9 @@ GameAttribute CityYields::CalculateYield(Index yield, Hash kind) const {
     if (row.per_title_percent_q8 && established_governor_titles) {
         modifier = add(modifier, multiply(row.per_title_percent_q8, q8(*established_governor_titles)));
     }
-    modifier = add(modifier, add(q8(row.modifier_percent), q8(row.diplomatic_percent)));
+    const auto diplomatic = diplomacy ? diplomacy->GetCurrentDiplomaticYieldModifier(yield, diplomacy->current_turn())
+                                      : row.diplomatic_percent;
+    modifier = add(modifier, add(q8(row.modifier_percent), q8(diplomatic)));
     modifier = add(modifier, GetPowerYieldModifier(yield));
     if (yield != rules.defs.types.food) {
         modifier = add(modifier, GetHappinessNonFoodYieldModifier(happiness, yield));

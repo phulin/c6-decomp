@@ -1,0 +1,465 @@
+#include "c6/diplomacy_state.hpp"
+
+#include "c6/city_transfer.hpp"
+#include "c6/congress.hpp"
+#include "c6/player_events.hpp"
+#include "c6/stats.hpp"
+#include "construction_fixture.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using namespace c6::diplomacy;
+
+void check(bool result, const char* message) {
+    if (!result) throw std::runtime_error(message);
+}
+
+struct Fixture : test::ConstructionFixture, skip_turn::Effects {
+    PlayerDiplomacy players[5];
+    diplomacy::Manager sessions;
+    DiplomaticRelations relations{5};
+    contact::Manager contacts{game, relations, sessions, 4};
+    Treasury money{0};
+    TreasuryInputs gold;
+    PlayerResources stock{Economic{100}, {}};
+    congress::Player congress[5];
+    stats::Stats observations{money, congress[0]};
+    deals::Treaties terms{relations};
+    deals::Context context;
+    WarContext wars{context};
+    ProposalEffects proposals{wars};
+    DiplomacyState state{contacts, proposals};
+    PlayerDiplomacy& owner = players[0];
+
+    Fixture() {
+        game.lists.majors = {2, 0, 1};
+        game.lists.alive = {2, 0, 1, 3, 4};
+        terms.alive = game.lists.alive;
+        processor.turn = context.turn = 12;
+        context.treaties = &terms;
+        for (Int i : game.lists.alive) {
+            game.players[i].id = i;
+            game.players[i].game = &game;
+            game.players[i].ever_alive = true;
+            config.slots[i].level = i < 3 ? initialization::major :
+                i == 3 ? contact::minor : initialization::barbarian;
+            if (!i) config.slots[i].SetAsHuman();
+            else config.slots[i].SetAsAI();
+            processor.players[i].valid = processor.players[i].alive = true;
+            players[i].player = i;
+            relations.players[i] = &players[i];
+            context.players.emplace(i, deals::Player{money, gold, stock});
+            context.players.at(i).major = i < 3;
+            proposals.congress[i] = &congress[i];
+            state.cities[i] = &cities.players[i];
+            state.stats[i] = &observations;
+        }
+        state.unit_count = 4;
+        state.city_world = &cities;
+        state.Bind();
+        PlayerDiploInitParameters init;
+        init.serialization = true;
+        for (Int i : game.lists.alive) players[i].Initialize(i, state, init);
+    }
+
+    ~Fixture() override { for (auto& p : players) p.Uninitialize(); }
+    std::optional<bool> CanStartOperation(Int, Int, Int) override { return {}; }
+    void Send(Int, movement::Id, skip_turn::Event) override {}
+    void ProcessPending() override {}
+    void UpdateEndTurnBlockingState(Int) override {}
+};
+
+void lifecycle() {
+    Fixture f;
+    auto& p = f.owner;
+    auto& signals = f.game.GetSignals();
+    PlayerDiploInitParameters init;
+    check(!init.scratch && !init.serialization && !f.gameplay.calls, "defaults and load path");
+    p.Uninitialize();
+    check(p.subscriptions.empty() && !p.state && p.blackboard.trackers.empty() && p.archive_id == UINT32_MAX,
+          "uninitialization");
+    p.messages.push_back({});
+    signals.player_connected.Emit(0);
+    check(p.messages.size() == 1, "listener removed");
+    int reports = 0;
+    f.state.report = [&](Id type, Int player, Int value) {
+        check(type == 0x52e2805c && value == 1 && player == 0 && p.messages.empty(), "initial border report");
+        ++reports;
+    };
+    p.Initialize(0, f.state, init);
+    Random reference;
+    for (int i = 0; i < 64; ++i) reference.Get(100);
+    for (int i = 0; i < 64; ++i)
+        check(p.blackboard.GetFirstImpression(i) == reference.Get(100), "second pass retained");
+    check(f.gameplay.calls == 128 && f.gameplay.seed == reference.seed && reports == 1 &&
+          p.archive_id == NotificationTarget{0, 0x18, 0}.GetBits(), "startup RNG and archive ID");
+    check(&GetPlayer(p) == &f.game.players[0] && &EditPlayer(p) == &f.game.players[0] &&
+          f.game.players[0].EditDiplomacy() == &p, "parent and live lookup");
+    p.SetWarmongerScalingMultiplier(91);
+    check(p.warmonger_scaling_q8 == 91, "raw signed scale");
+    p.denounced_turn[1] = 15;
+    p.gossip[1][55] = 3;
+    p.delegation[2] = p.blocked_entry[1] = true;
+    p.AddDiplomaticCombatModifier(2, 3, 4, false);
+    f.wars.rules[0].index = 0;
+    p.Reset(init);
+    check(f.gameplay.calls == 192 && p.warmonger_scaling_q8 == 256 && p.gossip.empty() &&
+          !p.delegation[2] && !p.blocked_entry[1] && p.blocked_entry.size() == 4 && p.combat_modifiers.empty() &&
+          p.denounced_turn[1] == -1 && f.wars.players[0].banned.size() == 1 && reports == 1, "reset state");
+    p.messages.push_back({});
+    p.OnPlayerConnected(1);
+    check(!p.messages.empty(), "unrelated connection");
+    p.OnPlayerConnected(0);
+    check(p.messages.empty(), "human reconnection");
+    f.players[1].messages.push_back({});
+    signals.player_connected.Emit(1);
+    check(f.players[1].messages.size() == 1, "AI retains retry queue");
+    f.state.report = {};
+    init.scratch = true;
+    f.game.scratch_player.scratch = true;
+    f.state.scratch.Initialize(64, f.state, init);
+    check(f.state.scratch.subscriptions.empty() && f.gameplay.calls == 192 &&
+          &GetPlayer(f.state.scratch) == &f.game.scratch_player, "scratch skips registration and draws");
+    f.state.scratch.Uninitialize();
+    p.Uninitialize();
+    initialization::PlayerParameters params;
+    params.id = 0;
+    params.serialization = true;
+    check(f.game.InitializePlayerInstance(params) && p.state == &f.state && !p.subscriptions.empty() &&
+          f.gameplay.calls == 192, "initializer binds the component and forwards the load flag");
+    f.game.UninitializePlayerInstance(0);
+    check(p.subscriptions.empty() && !p.state, "player teardown unsubscribes diplomacy");
+}
+
+void contacts() {
+    Fixture f;
+    auto& p = f.owner;
+    p.IncrementGossipReports(1, 42);
+    check(!p.GetNumGossipReports(1, 42) && p.gossip.empty(), "no implicit first contact");
+    p.SetHasMet(1, f.contacts);
+    p.SetHasMet(3, f.contacts);
+    p.SetHasMet(4, f.contacts);
+    p.IncrementGossipReports(1, 42);
+    p.IncrementGossipReports(1, 42);
+    p.IncrementGossipReports(3, 42);
+    check(p.GetNumGossipReports(1, 42) == 2 && !p.GetNumGossipReports(1, 41) &&
+          p.gossip.size() == 1 && p.GetNumMajorsMet(f.contacts) == 1 && p.GetNumPlayersMet(f.contacts) == 2,
+          "gossip and met rosters");
+    p.gossip[1][42] = UINT32_MAX;
+    p.IncrementGossipReports(1, 42);
+    check(!p.GetNumGossipReports(1, 42), "unsigned wrap");
+    f.game.players[0].era = 5;
+    f.game.GetSignals().players_met.Emit(0, 1);
+    check(p.GetMetEra(1, f.relations) == 5 && p.GetMetEra(0, f.relations) == -1 &&
+          p.GetMetEra(-1, f.relations) == -1, "era snapshot");
+
+    f.contacts.sources = {{.index = 0, .delegate = true}, {.index = 1, .tech = true}};
+    p.delegation[1] = true;
+    p.TechResearched(2, 7);
+    check(!p.visibility[1], "foreign technology ignored");
+    p.TechResearched(0, 7);
+    check(p.visibility[1] == 1, "recheck all other majors");
+    AddDiploVisibility visibility;
+    check(visibility.Initialize(2 * 256 + 1, 1) && visibility.Apply(p, f.contacts) &&
+          !visibility.Remove(p) && !visibility.SupportsRemove() && p.visibility[1] == 3 && p.visibility[2] == 2,
+          "dynamic visibility recalculated");
+    check(NameToDiplomaticSourceType(0x20e42219) == 0 && NameToDiplomaticSourceType(0x29aa130b) == 6 &&
+          NameToDiplomaticSourceType(0) == -1, "source type conversion");
+    f.wars.rules[17] = {.index = 1, .obsolete_civic = 3, .no_delegation = true};
+    f.wars.rules[19] = {.index = 0, .obsolete_civic = 3};
+    std::vector<Int> revoked;
+    f.wars.delegation = [&](Int, Int other, bool value) {
+        check(!value, "revocation"); revoked.push_back(other);
+    };
+    p.CivicCulturevated(0, 4);
+    p.CivicCulturevated(1, 3);
+    check(revoked.empty(), "obsolete civic gates");
+    f.game.GetSignals().civic_culturevated.Emit(0, 3);
+    check(revoked == std::vector<Int>{2, 1} && !p.delegation[1] && p.visibility[1] == 2, "civic and order");
+
+    p.promises[1][42] = {};
+    p.last_promises[1][42] = {};
+    p.AddIncursionData(1, 42, 1);
+    f.terms.SetAtWar(f.context, 0, 1, Int(war::surprise));
+    p.OnPlayerDestroyed(0);
+    check(f.relations.IsAtWar(0, 1), "own destruction ignored");
+    f.context.players.at(1).alive = false;
+    p.OnPlayerDestroyed(1);
+    check(!f.relations.IsAtWar(0, 1) && p.promises.at(1).empty() && p.incursions.at(1).empty() && p.last_promises.at(1).empty(),
+          "destroyed player cleanup");
+}
+
+void yields_and_effects() {
+    Fixture f;
+    auto& p = f.owner;
+    p.ChangeYieldPerDelegation(8, 3);
+    p.ChangeYieldPerDelegation(5, 3);
+    p.ChangeYieldPerEmbassy(6, 3);
+    p.ChangeYieldPerEmbassy(-2, 4);
+    p.ChangeYieldPerEmbassy(7, -1);
+    p.ChangeYieldPerDelegation(7, -1);
+    f.players[1].delegation[0] = f.players[2].delegation[0] = f.players[3].delegation[0] = true;
+    f.players[1].embassy[0] = p.embassy[2] = true;
+    check(p.GetYieldPerDelegation(3) == 5 && p.GetYieldPerEmbassy(3) == 6 &&
+          p.CalculateYieldPerDelegation(3) == 10 && p.CalculateYieldPerEmbassy(3) == 6 &&
+          p.CalculateYieldPerEmbassy(4) == 0 && !p.GetYieldPerEmbassy(-1) && !p.GetYieldPerDelegation(-1),
+          "incoming major delegations, replacement and nonpositive rates");
+    p.AddDiplomaticYieldModifier(2, 2, 0, -9, false);
+    p.AddDiplomaticYieldModifier(2, 2, 0, 4, false);
+    p.AddDiplomaticYieldModifier(2, 2, 0, 3, false);
+    p.AddDiplomaticYieldModifier(2, 2, 0, -1, true);
+    p.AddDiplomaticYieldModifier(2, 2, 3, 99, true);
+    p.AddDiplomaticMovementModifier(2, 2, 1);
+    p.AddDiplomaticCombatModifier(2, 2, -1, false);
+    check(!p.GetCurrentDiplomaticYieldModifier(0, 1), "zero stamp is inactive");
+    p.source_turn[2] = p.source_turn[7] = 10;
+    check(p.GetCurrentDiplomaticYieldModifier(0, 12) == 3 && !p.GetCurrentDiplomaticYieldModifier(0, 13),
+          "inclusive expiry and greatest nonstacking value");
+    p.RemoveDiplomaticYieldModifier(2, 2, 0, 4, false);
+    check(p.GetCurrentDiplomaticYieldModifier(0, 12) == 2, "next best row");
+    AddDiploYieldModifier yields;
+    check(yields.Initialize("CITY_CAPTURED", 0, 513, 7 * 256, true) && yields.SupportsRemove() &&
+          yields.Apply(p) && yields.Apply(p) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 16 &&
+          yields.Remove(p) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 2, "remove every identical row");
+    AddDiploMovementModifier moves;
+    check(moves.Initialize("WAR_DECLARATION_INITIATED", 512, 257) && moves.Apply(p) &&
+          !moves.Remove(p) && !moves.SupportsRemove(), "movement remains attached");
+    p.AddDiplomaticMovementModifier(7, 2, 90);
+    check(p.GetCurrentDiplomaticMovementModifier(12) == 2 && !p.GetCurrentDiplomaticMovementModifier(13),
+          "movement skips captured source");
+    movement::Unit unit;
+    unit.base_moves = 2;
+    unit.modifiers.diplomacy = &p;
+    check(unit.GetMaxMoves() == 4, "live movement bonus");
+    AddDiploCombatModifier combat;
+    check(combat.Initialize("WAR_DECLARATION_INITIATED", 512, -257, true) && combat.Apply(p) &&
+          !combat.SupportsRemove() && !combat.Remove(p), "religious modifier");
+    p.AddDiplomaticCombatModifier(7, 2, 90, true);
+    check(p.GetCurrentDiplomaticCombatModifier(true, 12) == -2 &&
+          p.GetCurrentDiplomaticCombatModifier(false, 12) == -1, "religious split and signed rounding");
+    c6::combat::MeleeUnit soldier;
+    c6::combat::MeleeContext melee;
+    f.state.BindCombat(melee);
+    check(!f.state.GetDiplomaticCombatBonus(nullptr, c6::combat::CombatType::melee) &&
+          f.state.GetDiplomaticCombatBonus(&soldier, c6::combat::CombatType::religious) == -512 &&
+          melee.bonus(c6::combat::Bonus::diplomatic, soldier, soldier, c6::combat::CombatType::melee, true) == -256,
+          "combat Q8 binding");
+    CityYields income{f.city.city, f.city.citizens, f.city.queue, f.yields, f.city.plot_state};
+    income.diplomacy = &p;
+    check(income.CalculateYield(0).modifier.Value() == 2 * 256, "live yield modifier");
+    check(yields.Initialize("PROTECTORATE_WAR_INITIATED") && yields.source == 8 &&
+          yields.Initialize("unknown") && yields.source == 8 && moves.Initialize() && moves.source == 1,
+          "default and unresolved action names");
+}
+
+void city_events() {
+    Fixture f;
+    auto& city = f.city;
+    auto& observer = f.players[1];
+    auto& owner = f.owner;
+    auto& second = f.cities.players[1].cities.try_emplace(9, WorkerCityID{1,9},
+        f.grants.State(1).religion).first->second;
+    city.city.population = 2;
+    city.founded = 12;
+    city.name = "Delta";
+    city.identity.original_owner = 1;
+    second.city.population = 6;
+    second.identity.location = {7, 6};
+    f.state.incursion_distance = 2;
+    f.state.primary_regions[1] = {-1, 5};
+    f.state.region = [](const auto&) { return 5; };
+    city.original_capital = true;
+    observer.OnCityBuilt(city, false);
+    check(observer.incursions.empty(), "original capital excluded");
+    city.original_capital = false;
+    observer.OnCityBuilt(city, true);
+    check(observer.GetIncursionsSince(0, 0xfadf5055, 0) == 1, "one settlement incursion within range");
+    f.state.city_percent = 50;
+    f.state.final_city = 200;
+    f.state.raze_percent = 150;
+    f.state.city_state_conquest = 30;
+    f.wars.rules[0x1b4d9d8f] = {.capture_percent = 82, .raze_percent = 120};
+    f.wars.rules[0x1379da9e] = {.capture_percent = 52, .raze_percent = 60};
+    check(owner.AdjustCityWarmongerBySize(41, city) == 21 &&
+          owner.AdjustCityWarmongerBySize(41, second) == 41, "truncate reduction before subtraction");
+    check(owner.ComputeCityWarmongerPoints(city, 1, war::peace, false) == 21 &&
+          owner.ComputeCityWarmongerPoints(city, 1, war::reconquest, false) == 13 &&
+          owner.ComputeCityWarmongerPoints(city, 3, war::peace, true) == 45, "capture rules and minor rate");
+    f.wars.players[4].free_cities = true;
+    check(!owner.ComputeCityWarmongerPoints(city, 4, war::formal, false), "free city exemption");
+    congress::EmergencyStore emergencies;
+    emergencies.entries.push_back({.target = 1, .start = 10, .end = 16, .members = {0}});
+    f.state.emergencies = &emergencies;
+    city.identity.original_owner = 0;
+    check(!owner.ComputeCityWarmongerPoints(city, 1, war::emergency, false) &&
+          owner.ComputeCityWarmongerPoints(city, 1, war::emergency, true) == 15, "emergency recapture");
+    city.identity.original_owner = 1;
+    observer.OnCityOccupied(1, city);
+    check(observer.source_turn[7] == 12 && f.relations.grievance_log.empty(), "stamp before contact gate");
+    f.relations.SetHasMet(0, 1, 1);
+    SetLastWarmongerPenalty(city, 1, 71);
+    check(GetLastWarmongerPenalty(city, 1) == 71 && !GetLastWarmongerPenalty(city, 2), "city penalties per observer");
+    observer.OnCityOccupied(1, city);
+    check(city.last_warmonger_penalty[1] == 21 && f.relations.GetGrievanceScore(1, 0) == 21 &&
+          f.relations.grievance_log.back().detail == "Delta", "occupation writes and reports");
+    observer.OnCityCeded(3, city);
+    check(f.relations.GetGrievanceScore(1, 0) == 42, "cession uses city owner");
+    f.state.refund_percent = -50;
+    observer.OnCityReturned(0, city);
+    check(f.relations.GetGrievanceScore(1, 0) == 32, "return uses former owner and negated refund");
+    observer.OnLastCityOccupied(1, city);
+    check(city.last_warmonger_penalty[1] == 42 && f.relations.GetGrievanceScore(1, 0) == 74,
+          "last major city multiplier");
+    observer.OnCityRazed(1, city);
+    check(f.relations.GetGrievanceScore(1, 0) == 104, "raze rate");
+    f.players[2].OnCityRazed(1, city);
+    owner.OnCityRazed(1, city);
+    check(owner.source_turn[7] == 12 && !f.players[2].source_turn[7], "raze stamps only owner");
+    observer.OnCityRazed(3, city);
+    check(f.relations.GetGrievanceScore(1, 0) == 149, "city-state raze without previous contact");
+    f.state.liberate_major = 6;
+    f.state.revive = 15;
+    f.state.liberation_points = 11;
+    owner.OnCityLiberated(0, second);
+    check(f.congress[0].favor == 21 && f.observations.GetHasRevivedPlayer(1), "liberation and revival");
+    f.game.GetSignals().city_liberated.Emit(0, &second);
+    check(f.congress[0].favor == 27 && observer.GetIncursionsSince(0, 0x626c7a34, 0) == 1 &&
+          f.relations.GetGrievanceScore(1, 0) == 138, "single revival and liberation forgiveness");
+}
+
+void declarations() {
+    Fixture f;
+    f.relations.SetHasMet(0, 1, 1);
+    f.relations.SetHasMet(0, 2, 1);
+    f.relations.SetHasDeclaredFriendship(1, 2, true, 1);
+    f.wars.rules[0x1b4d9d8f].warmonger_percent = 47;
+    f.state.friend_share = 50;
+    f.state.defensive = 100;
+    auto& p = f.owner;
+    p.OnWarDeclared(0, 1, war::surprise, false);
+    check(p.wars_declared == 1 && p.surprise_wars == 1 && p.source_turn[2] == 12 &&
+          p.source_turn[4] == 12, "declarer timestamps");
+    auto& target = f.players[1];
+    target.OnWarDeclared(0, 1, war::surprise, true);
+    check(target.source_turn[3] == 12 && f.relations.GetGrievanceScore(1, 0) == 47, "target grievance");
+    int warnings = 0;
+    f.state.grievance_notice = [&](Int observer, Int actor, Int victim, Int amount) {
+        check(observer == 2 && actor == 0 && victim == 1 && amount == 23, "grievance message");
+        ++warnings;
+    };
+    f.players[2].OnWarDeclared(0, 1, war::surprise, false);
+    check(warnings == 1 && f.relations.GetGrievanceScore(2, 0) == 23, "third party shares");
+    for (auto type : {war::territorial, war::liberation, war::protectorate})
+        f.game.GetSignals().diplomacy_war(f.game.players[0], 0, 1, type, false);
+    check(p.wars_declared == 4 && p.source_turn[5] && p.source_turn[6] && p.source_turn[8], "typed war stamps");
+    f.state.grievance_notice = {};
+    f.state.envoy_grievances = 9;
+    f.state.tokens = [](Int, Int) { return 1; };
+    f.players[2].OnWarDeclared(0, 3, war::formal, false);
+    check(f.observations.GetMetCityStateWarCounts(0) == -1 && f.relations.GetGrievanceScore(2, 0) == 32,
+          "minor war with envoys");
+}
+
+void expulsion() {
+    Fixture f;
+    auto& player = f.owner;
+    auto& host = f.players[1];
+    movement::Player owner;
+    movement::Plot tile;
+    tile.owner = 1;
+    movement::UnitDefinition def;
+    auto& unit = owner.units[4];
+    unit.type = 2;
+    unit.owner = 0;
+    unit.formation = 3;
+    owner.formations[3].members = {4};
+    const TerritoryFilter filter{1, 1}, block{1, 7};
+    check(filter(&tile, &unit, &def) && !block(&tile, &unit, &def) && block(&tile, &unit, nullptr),
+          "reason seven leaves defined units to normal placement");
+    def.trader = true;
+    check(!filter(&tile, &unit, &def), "trade exemption");
+    def.trader = false;
+    unit.enter_foreign = true;
+    check(!filter(&tile, &unit, &def), "foreign entry exemption");
+    unit.enter_foreign = false;
+    auto& roster = f.state.units[0];
+    roster.units = &owner;
+    roster.order = {4, 7};
+    owner.units[7] = unit;
+    owner.units[7].formation = 6;
+    owner.formations[6].members = {7};
+    movement::Placement placement{f.map, owner.formations[3], owner.units, 0, 0};
+    placement.players[1] = {};
+    f.state.BindPlacement(placement);
+    skip_turn::Context context{};
+    skip_turn::Operations operations;
+    operations.queue.emplace_back(skip_turn::Operation{context.skip_id});
+    skip_turn::Manager first{unit, operations, nullptr, context, f};
+    skip_turn::Manager second{owner.units[7], operations, nullptr, context, f};
+    roster.operations = [&](Id id) -> skip_turn::Manager& { return id == 4 ? first : second; };
+    roster.location = [](Id) { return PlotCoord{4, 4}; };
+    roster.plot = [&](PlotCoord) { return &tile; };
+    bool territory = true;
+    int moved = 0;
+    roster.validator = [&](Id id) {
+        return [&, id](const auto& u, auto pos, Id options, PlotCoord* result, Int range,
+                        movement::PlacementFilter reject) {
+            check(options == 16 && range == INT32_MAX && pos == PlotCoord{4, 4} &&
+                  bool(reject) == territory, "placement arguments");
+            if (reject && !reject(&tile, &u, &def) && !placement.players[1].IsBlockedEntry(u.type)) return 1;
+            *result = {Int(id), 5};
+            return 2;
+        };
+    };
+    roster.set = [&](Id id, PlotCoord to, Id flags, Id options) {
+        check(to == PlotCoord{Int(id), 5} && flags == 1 && !options, "formation set");
+        ++moved;
+    };
+    PlotCoord result{};
+    player.open_borders_from[1] = 1;
+    check(!player.ExpelFromTerritory(1, 1, &result) && !moved, "open borders avoid scan");
+    check(player.ExpelFromTerritory(1, 3, &result) && result == PlotCoord{7, 5} &&
+          operations.queue.empty() && first.unit.activity == skip_turn::awake && second.unit.activity == skip_turn::awake,
+          "war overrides, last result and wake");
+    player.open_borders_from[1] = 0;
+    int notices = 0, reports = 0;
+    f.state.notify = [&](Id type, Int recipient, Int other, PlotCoord dest) {
+        check(recipient == 0 && other == 1 && dest == PlotCoord{7, 5} &&
+              type == (host.blocked_entry[2] ? 0x90fa1800u : 0x84ad28f0u), "expulsion notice");
+        ++notices;
+    };
+    f.state.report = [&](Id type, Int actor, Int open) {
+        check(type == 0x52e2805c && actor == 1 && !open && notices == 1, "border report after moves");
+        ++reports;
+    };
+    host.SetCanEnforceBorders(true);
+    host.SetCanEnforceBorders(true);
+    check(reports == 1 && player.IsEnforcingBorders(1) && placement.players[1].enforces(),
+          "changed borders and live placement");
+    host.SetBlockedEntry(2, true);
+    host.SetBlockedEntry(2, true);
+    check(placement.players[1].IsBlockedEntry(2) && notices == 3 && moved == 8, "repeated blocks repeat scan");
+    host.SetBlockedEntry(2, false);
+    check(!placement.players[1].IsBlockedEntry(2) && notices == 3, "unblock skips scan");
+    territory = false;
+    f.state.occupants = [](PlotCoord) { return std::vector<std::pair<Int, Id>>{{1, 1}, {0, 12}, {0, 4}, {0, 7}}; };
+    first.unit.activity = 0;
+    check(player.ExpelFromTile(1, {4,4}, &result) && moved == 10 &&
+          result == PlotCoord{4, 5} && !first.unit.activity, "tile snapshot, first result and no wake");
+}
+} // namespace
+
+int main() try {
+    lifecycle();
+    contacts();
+    yields_and_effects();
+    city_events();
+    declarations();
+    expulsion();
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
+}

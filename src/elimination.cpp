@@ -136,6 +136,7 @@ void World::PlayerDefeated(Id listener, Id player, Id) {
                     city_transfer::GetOwnerBeforeOccupation(city) != player) continue;
                 transfers.SetOccupied(city, false);
                 const auto* current = transfers.Find(city.key);
+                if (current) game.GetSignals().city_ceded.Emit(player, current);
                 if (current && city_ceded) city_ceded(player, *current);
             }
         }

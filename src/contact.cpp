@@ -268,7 +268,7 @@ void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTar
             sessions.RequestSession(statement);
         }
     }
-    a.OnPlayersMet(first, second, *this);
+    if (!a.state) a.OnPlayersMet(first, second, *this);
     game.GetSignals().players_met.Emit(first, second);
     if (players_met) players_met(first, second);
 }

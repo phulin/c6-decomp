@@ -40,6 +40,7 @@ struct WarRule {
     Int alliance_type = -1, golden_commemoration = -1;
     std::optional<Int> favor_cost{};
     std::optional<Id> required_promise{};
+    Int capture_percent = 0, raze_percent = 0;
 };
 
 struct WarPlayer {

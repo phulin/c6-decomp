@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+namespace c6::diplomacy { struct PlayerDiplomacy; }
 namespace c6::visibility { struct Instance; }
 namespace c6::initialization { struct GrantPlayer; }
 
@@ -363,6 +364,7 @@ struct MovementModifiers {
     bool can_paradrop = false;
     std::int32_t direct_loyalty_damage = 0;
 
+    const diplomacy::PlayerDiplomacy* diplomacy = nullptr;
     void ChangeExtraMoves(std::int32_t delta);
     void ChangeClearTerrainStartMovement(std::int32_t delta);
     void ChangeFriendlyTerritoryStartMovement(std::int32_t delta);
@@ -816,6 +818,8 @@ struct PlacementPlayer {
     std::vector<std::int32_t> embark_passes{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{};
 
+    const diplomacy::PlayerDiplomacy* diplomacy = nullptr;
+    [[nodiscard]] bool enforces() const;
     [[nodiscard]] bool IsBlockedEntry(std::int32_t type) const;
     [[nodiscard]] bool HasEmbarkUnitPass(std::int32_t type) const;
 };

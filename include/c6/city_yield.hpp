@@ -12,6 +12,7 @@
 
 namespace c6 {
 
+namespace diplomacy { struct PlayerDiplomacy; }
 namespace tourism { struct City; }
 struct CityGold;
 namespace found_city { struct CityResources; }
@@ -229,6 +230,7 @@ struct CityYields {
     [[nodiscard]] Index GetYield(Index yield) const;
     [[nodiscard]] Index GetProductionYield() const;
     [[nodiscard]] Index GetProductionYield(Hash kind) const;
+    const diplomacy::PlayerDiplomacy* diplomacy = nullptr;
     void OnGameStateLocked(bool value);
     void ClearProjectYields();
 };

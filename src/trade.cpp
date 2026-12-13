@@ -1865,6 +1865,7 @@ void Manager::CleanupRemovedRoute(const Route& route, bool relocate, Int reason)
         const auto* origin = city(*this, from);
         RelocateTrader(&*it, origin && !origin->delayed_death ? origin->plot : -1);
     }
+    if (game_signals) game_signals->route_ended.Emit(from.owner, to.owner);
     if (effects.ended) effects.ended(route, reason == 0);
     if (path && effects.connectivity) {
         for (auto index : *path) {

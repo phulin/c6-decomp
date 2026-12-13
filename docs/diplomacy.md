@@ -94,6 +94,10 @@ and enactment stamps. Active copies retain destructor effects.
 
 ## Player activation
 
+[Player diplomacy state](diplomacy_state.md) connects initialization,
+research, city and war events, territory expulsion, timed modifiers and
+incoming delegation and embassy yields to the gameplay managers.
+
 Use one `PlayerDiplomacy` per owner with the shared manager, ordered living
 majors and current relationship state. At `0x2aa2c70` the [owned blackboard](diplomacy_blackboard.md) updates
 before the optional observer, weariness decay and city distribution. Decay only

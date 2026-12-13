@@ -47,6 +47,10 @@ ActivationCity* World::FindCity(Int owner, Hash id) {
 }
 
 void World::Signal(Step step, Record& city, Int value) const {
+    auto& signals = cities.grants.game.GetSignals();
+    if (step == Step::occupied) signals.city_occupied.Emit(value, &city);
+    if (step == Step::last_occupied) signals.last_occupied.Emit(value, &city);
+    if (step == Step::razed) signals.city_razed.Emit(value, &city);
     if (effects.signal) effects.signal(step, city, value);
 }
 
@@ -222,7 +226,7 @@ Int Diplomacy::GetNumCitiesRazed(Int other) const {
 
 // Linux XP2 RVA 0x2166c40
 bool Diplomacy::CanEnforceBorders() const {
-    return enforce_borders;
+    return relations && relations->state ? relations->enforce_borders : enforce_borders;
 }
 
 // Linux XP2 RVA 0x2aaa5e0

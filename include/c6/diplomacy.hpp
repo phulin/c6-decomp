@@ -19,6 +19,7 @@ namespace c6::city_range_attack { struct Manager; }
 namespace c6::religion { struct CityReligion; struct GameReligion; }
 namespace c6::city_transfer { struct World; }
 namespace c6::congress { struct Player; }
+namespace c6::found_city { struct Record; }
 namespace c6::gossip { struct Manager; }
 namespace c6::contact { struct Manager; struct VisibilitySource; }
 
@@ -386,6 +387,20 @@ struct DiploActionPrereqOverride {
 [[nodiscard]] Int GetPromiseCompletionTurns(Id type);
 [[nodiscard]] Int GetNumberOfTurnsIncurionIsRemembered(Id type);
 
+struct DiplomacyState;
+struct PlayerDiploInitParameters {
+    bool scratch, serialization;
+    PlayerDiploInitParameters();
+};
+
+struct DiplomaticYieldModifier {
+    Int source, turns, yield, amount;
+    bool stack;
+    bool operator==(const DiplomaticYieldModifier&) const = default;
+};
+struct DiplomaticMovementModifier { Int source, turns, amount; };
+struct DiplomaticCombatModifier { Int source, turns, amount; bool religious; };
+
 struct PlayerDiplomacy {
     Int player = -1;
     Manager* manager = nullptr;
@@ -609,6 +624,60 @@ struct PlayerDiplomacy {
     [[nodiscard]] bool HasFavorFor(Id reason) const;
     void SendKudoTo(Int other, Id reason, bool alternate);
     void SendWarningTo(Int other, Id reason, bool alternate);
+    DiplomacyState* state = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+    std::vector<std::function<void()>> subscriptions{};
+    std::vector<bool> blocked_entry{};
+    bool enforce_borders = false;
+    Int warmonger_scaling_q8 = 256, wars_declared = 0, surprise_wars = 0;
+    std::array<Int, 9> source_turn{};
+    std::vector<DiplomaticYieldModifier> yield_modifiers{};
+    std::vector<DiplomaticMovementModifier> movement_modifiers{};
+    std::vector<DiplomaticCombatModifier> combat_modifiers{};
+    std::vector<Int> per_delegation{}, per_embassy{};
+    [[nodiscard]] Int current_turn() const;
+    void Reset(const PlayerDiploInitParameters&);
+    void Initialize(Int owner, DiplomacyState&, const PlayerDiploInitParameters&);
+    void Uninitialize();
+    void OnPlayerDestroyed(Int other);
+    void OnPlayerConnected(Int actor);
+    void TechResearched(Int actor, Int tech);
+    void CivicCulturevated(Int actor, Int civic);
+    void OnCityBuilt(const found_city::Record&, bool);
+    void OnCityOccupied(Int previous, const found_city::Record&);
+    void OnLastCityOccupied(Int previous, const found_city::Record&);
+    void OnCityLiberated(Int liberator, const found_city::Record&);
+    void OnCityCeded(Int previous, const found_city::Record&);
+    void OnCityRazed(Int previous, const found_city::Record&);
+    void OnCityReturned(Int previous, const found_city::Record&);
+    void OnWarDeclared(Int actor, Int target, Id type, bool joint);
+    [[nodiscard]] Int ComputeCityWarmongerPoints(const found_city::Record&, Int previous, Id war, bool raze) const;
+    [[nodiscard]] Int AdjustCityWarmongerBySize(Int amount, const found_city::Record&) const;
+    void SetWarmongerScalingMultiplier(Int value_q8);
+    [[nodiscard]] Int GetMetEra(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] Int GetNumPlayersMet(const contact::Manager&) const;
+    [[nodiscard]] Int GetNumMajorsMet(const contact::Manager&) const;
+    [[nodiscard]] Id GetNumGossipReports(Int other, Id type) const;
+    void IncrementGossipReports(Int other, Id type);
+    bool ExpelFromTerritory(Int territory, Int reason, PlotCoord* result = nullptr);
+    bool ExpelFromTile(Int reason, PlotCoord tile, PlotCoord* result = nullptr);
+    void SetCanEnforceBorders(bool value);
+    [[nodiscard]] bool IsEnforcingBorders(Int other) const;
+    void SetBlockedEntry(Int unit, bool blocked);
+    [[nodiscard]] Int GetCurrentDiplomaticYieldModifier(Int yield, Int turn) const;
+    void AddDiplomaticYieldModifier(Int source, Int turns, Int yield, Int amount, bool stack);
+    void RemoveDiplomaticYieldModifier(Int source, Int turns, Int yield, Int amount, bool stack);
+    [[nodiscard]] Int GetCurrentDiplomaticMovementModifier(Int turn) const;
+    void AddDiplomaticMovementModifier(Int source, Int turns, Int amount);
+    [[nodiscard]] Int GetCurrentDiplomaticCombatModifier(bool religious, Int turn) const;
+    void AddDiplomaticCombatModifier(Int source, Int turns, Int amount, bool religious);
+    [[nodiscard]] Int GetYieldPerDelegation(Int yield) const;
+    [[nodiscard]] Int CalculateYieldPerDelegation(Int yield) const;
+    void ChangeYieldPerDelegation(Int amount, Int yield);
+    [[nodiscard]] Int GetYieldPerEmbassy(Int yield) const;
+    [[nodiscard]] Int CalculateYieldPerEmbassy(Int yield) const;
+    void ChangeYieldPerEmbassy(Int amount, Int yield);
+
     void DoTurn(Int turn);
 };
 
