@@ -157,6 +157,7 @@ cpp_checks!(game_requirements);
 cpp_checks!(relation_requirements);
 cpp_checks!(treaty_requirements);
 cpp_checks!(city_event_requirements);
+cpp_checks!(diplomatic_requirements);
 cpp_checks!(envoy_requirements);
 cpp_checks!(resource_requirements);
 cpp_checks!(plot_requirements);
