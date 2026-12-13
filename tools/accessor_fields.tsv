@@ -1,0 +1,8 @@
+owner	member	offset	scalar	logical	field
+GameCore::Player::Congress	m_iLastTurnConsideredCongress	720	i32	Player	last_considered
+GameCore::Player::Congress	m_iCongressStageCompleted	724	i32	Player	completed_turn
+Hex::SquareGridPolicyX_OptionalWrapX	m_bWrapX	8	bool	GridPolicy	wrap_x
+GameCore::Definition::Civic	m_Cost	28	i32	Civic	cost
+GameCore::Definition::Building	m_CollectionIndex	20	u32	Building	collection_index
+GameCore::Map::StartRegion::Instance	m_uiFertility	16	u32	StartRegion	fertility
+GameCore::Diplomacy::Deal::Instance	m_bIsGift	14	bool	Deal	gift
