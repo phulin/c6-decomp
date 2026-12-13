@@ -1,4 +1,5 @@
 #include "c6/eras.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -73,6 +74,214 @@ struct Fixture : init::Effects {
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
 };
+
+void TestScoreModifiers() {
+    Fixture f;
+    auto& w = f.world;
+    auto& words = f.scores.current[1].modifiers;
+    const auto verify = [&](auto effect, Int write, Int read, auto change, auto get) {
+        words.fill(0);
+        Ids deltas;
+        f.scores.report = [&](Int player, Int delta) {
+            check(player == 1, "only the valid player reports");
+            deltas.push_back(delta);
+        };
+        check(effect.Initialize() && !effect.amount && effect.Initialize(-257) &&
+              effect.amount == -2, "zero default and signed Q8");
+        f.game.game_attached = false;
+        check(!effect.Apply(w, 1) && !effect.Remove(w, 1), "detached game");
+        f.game.game_attached = true;
+        check(effect.Apply(w, 64) && effect.Remove(w, -1) && deltas.empty() &&
+              !(w.*get)(-1) && !(w.*get)(64), "invalid slots");
+        check(effect.Apply(w, 1) && words[write] == -2 && (w.*get)(1) == words[read],
+              "write and query native modifier slots");
+        check(effect.Remove(w, 1) && words[write] == 0, "effect removal");
+        words[read] = 17;
+        check((w.*get)(1) == 17, "live getter");
+        words[write] = std::numeric_limits<Int>::max();
+        (w.*change)(1, 1);
+        (w.*change)(1, 0);
+        check(words[write] == std::numeric_limits<Int>::min() &&
+              deltas == Ids{-2, 2, 1, 0} && f.scores.GetPlayerCurrentScore(1) == 0,
+              "wrapping modifier and zero report independent of points");
+        f.scores.report = {};
+    };
+    verify(AdjustPlayerEraScorePerTechBoost{}, 0, 0,
+           &GameEras::ChangePlayerEraScorePerTechBoost,
+           &GameEras::GetPlayerEraScorePerTechBoost);
+    verify(AdjustPlayerEraScorePerCivicBoost{}, 1, 1,
+           &GameEras::ChangePlayerEraScorePerCivicBoost,
+           &GameEras::GetPlayerEraScorePerCivicBoost);
+    verify(AdjustPlayerEraScorePerCurrentTech{}, 2, 2,
+           &GameEras::ChangePlayerEraScorePerCurrentTech,
+           &GameEras::GetPlayerEraScorePerCurrentTech);
+    verify(AdjustPlayerEraScorePerCurrentCivic{}, 3, 3,
+           &GameEras::ChangePlayerEraScorePerCurrentCivic,
+           &GameEras::GetPlayerEraScorePerCurrentCivic);
+    verify(AdjustPlayerEraScorePerCityReligionConversion{}, 4, 4,
+           &GameEras::ChangePlayerEraScorePerCityReligionConversion,
+           &GameEras::GetPlayerEraScorePerCityReligionConversion);
+    verify(AdjustPlayerEraScorePerDistrictConstructed{}, 5, 5,
+           &GameEras::ChangePlayerEraScorePerDistrictConstructed,
+           &GameEras::GetPlayerEraScorePerDistrictConstructed);
+    verify(AdjustPlayerEraScorePerCorpsKilled{}, 7, 7,
+           &GameEras::ChangePlayerEraScorePerCorpsKilled,
+           &GameEras::GetPlayerEraScorePerCorpsKilled);
+    verify(AdjustPlayerEraScorePerArmyKilled{}, 8, 8,
+           &GameEras::ChangePlayerEraScorePerArmyKilled,
+           &GameEras::GetPlayerEraScorePerArmyKilled);
+    verify(AdjustPlayerEraScorePerTradeRouteCompleted{}, 9, 9,
+           &GameEras::ChangePlayerEraScorePerTradeRouteCompleted,
+           &GameEras::GetPlayerEraScorePerTradeRouteCompleted);
+    verify(AdjustPlayerEraScorePerContinentDiscovered{}, 10, 10,
+           &GameEras::ChangePlayerEraScorePerContinentDiscovered,
+           &GameEras::GetPlayerEraScorePerContinentDiscovered);
+    verify(AdjustPlayerEraScorePerNaturalWonderDiscovered{}, 11, 11,
+           &GameEras::ChangePlayerEraScorePerNaturalWonderDiscovered,
+           &GameEras::GetPlayerEraScorePerNaturalWonderDiscovered);
+    verify(AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled{}, 12, 12,
+           &GameEras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled,
+           &GameEras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled);
+    verify(AdjustPlayerEraScorePerScienceBuildingConstructed{}, 13, 14,
+           &GameEras::ChangePlayerEraScorePerScienceBuildingConstructed,
+           &GameEras::GetPlayerEraScorePerScienceBuildingConstructed);
+    verify(AdjustPlayerEraScorePerCultureBuildingConstructed{}, 14, 13,
+           &GameEras::ChangePlayerEraScorePerCultureBuildingConstructed,
+           &GameEras::GetPlayerEraScorePerCultureBuildingConstructed);
+    verify(AdjustPlayerEraScorePerAerodromeBuildingConstructed{}, 15, 15,
+           &GameEras::ChangePlayerEraScorePerAerodromeBuildingConstructed,
+           &GameEras::GetPlayerEraScorePerAerodromeBuildingConstructed);
+    verify(AdjustPlayerEraScorePerIndustrialBuildingConstructed{}, 16, 16,
+           &GameEras::ChangePlayerEraScorePerIndustrialBuildingConstructed,
+           &GameEras::GetPlayerEraScorePerIndustrialBuildingConstructed);
+    verify(AdjustPlayerEraScorePerArtifactExtracted{}, 18, 18,
+           &GameEras::ChangePlayerEraScorePerArtifactExtracted,
+           &GameEras::GetPlayerEraScorePerArtifactExtracted);
+    verify(AdjustPlayerEraScorePerGreatPersonEarned{}, 19, 19,
+           &GameEras::ChangePlayerEraScorePerGreatPersonEarned,
+           &GameEras::GetPlayerEraScorePerGreatPersonEarned);
+    verify(AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR{}, 20, 20,
+           &GameEras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR,
+           &GameEras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR);
+    verify(AdjustPlayerEraScorePerUnitPromotionEarned{}, 21, 21,
+           &GameEras::ChangePlayerEraScorePerUnitPromotionEarned,
+           &GameEras::GetPlayerEraScorePerUnitPromotionEarned);
+}
+
+void TestScoreSignals() {
+    EraSignals signals;
+    Fixture f;
+    auto& w = f.world;
+    f.scores.current[0].points[4] = 12;
+    w.Initialize(signals);
+    check(w.listeners.handles.size() == 25 && w.GetCurrentEra() == 1 &&
+          w.GetCurrentEraStartTurn() == 4 && f.scores.GetPlayerCurrentScore(0) == 0,
+          "initialize resets the scores, subscribes and applies the starting era");
+    w.SubscribeToSignals(signals);
+    auto& words = f.scores.current[0].modifiers;
+    auto& points = f.scores.current[0].points;
+    Ids deltas;
+    f.scores.report = [&](Int, Int delta) { deltas.push_back(delta); };
+    signals.tech_boost.Emit(-1);
+    signals.tech_boost.Emit(0);
+    signals.civic.Emit(64);
+    check(deltas.empty(), "missing players and zero modifiers do not report");
+    for (Int i = 0; i < 22; ++i) words[i] = i + 1;
+    signals.tech_boost.Emit(0);
+    signals.civic_boost.Emit(0);
+    signals.technology.Emit(0);
+    signals.civic.Emit(0);
+    check(points[1] == 1 && points[2] == 2 && points[18] == 3 && points[19] == 4 &&
+          deltas == Ids{1, 2, 3, 4}, "rebinding replaces all research subscriptions");
+
+    test::ConstructionFixture city;
+    city.religions.religions.Edit().push_back({2, 0, {1, 1}});
+    auto& faith = city.city.faith;
+    faith.entries = {{.type = 2}};
+    signals.religion_changed.Emit(city.religions, faith, 3);
+    signals.religion_changed.Emit(city.religions, faith, 2);
+    faith.entries[0].initiated = true;
+    signals.religion_changed.Emit(city.religions, faith, 2);
+    check(points[3] == 5, "only an uninitiated city scores for the religion founder");
+
+    ScoreDistrict district{0};
+    signals.district.Emit(nullptr, true);
+    signals.district.Emit(&district, false);
+    for (auto flag : {&ScoreDistrict::pillaged, &ScoreDistrict::center, &ScoreDistrict::internal,
+                      &ScoreDistrict::specialty}) {
+        district.*flag = !(district.*flag);
+        signals.district.Emit(&district, true);
+        district.*flag = !(district.*flag);
+    }
+    signals.district.Emit(&district, true);
+    check(points[4] == 6, "only completed specialty districts qualify");
+
+    ScoreCombatant defeated{1, true, false, 1, 0};
+    ScoreCombatant attacker{0, false, false, 0, 2, true};
+    signals.combat.Emit({&attacker, &defeated});
+    check(points[5] == 8 && points[10] == 13 && points[20] == 21, "naval corps and attacker type");
+    defeated.barbarian = true;
+    signals.combat.Emit({&attacker, &defeated});
+    check(points[5] == 8 && points[10] == 13 && points[20] == 21, "barbarian exclusion");
+    defeated = {1, true, false, 2, 2, true};
+    signals.combat.Emit({&defeated, nullptr, -1, 0});
+    check(points[6] == 9 && points[20] == 42, "defending district gets attacker's type bonus");
+    signals.combat.Emit({nullptr, &defeated, 0, -1});
+    check(points[6] == 18 && points[20] == 42, "attacking district lacks an attacker unit");
+    f.scores.current[1].modifiers[8] = 1;
+    attacker.dead = true;
+    attacker.formation = 2;
+    signals.combat.Emit({&attacker, &defeated});
+    check(points[6] == 27 && f.scores.current[1].points[6] == 1, "both sides evaluated on mutual death");
+
+    signals.trade_ended.Emit(0, false);
+    signals.trade_ended.Emit(0, true);
+    signals.continent.Emit(0);
+    signals.wonder.Emit(0);
+    check(points[8] == 10 && points[9] == 23, "completed trade and shared discovery category");
+
+    const std::optional<Int> yields[] = {3, std::nullopt, 1, 3};
+    ScoreBuilding building{true, yields, 3, 1, 1, 4, 5};
+    signals.building.Emit(0, building);
+    check(points[11] == 0 && points[14] == 0, "wonder excluded");
+    building.wonder = false;
+    signals.building.Emit(0, building);
+    check(points[11] == 28 && points[12] == 15 && points[13] == 16 && points[14] == 17 &&
+          w.GetPlayerEraScorePerScienceBuildingConstructed(0) == 15 &&
+          w.GetPlayerEraScorePerCultureBuildingConstructed(0) == 14,
+          "listener uses writer slots and counts each science row");
+    signals.building.Emit(0, {.civic_chronology = 5});
+    signals.building.Emit(0, {.tech_chronology = 4});
+    check(points[14] == 34, "maximum prerequisite chronology includes civic alone");
+
+    for (auto& mission : signals.spy) mission.Emit(0, &city.city.city, false);
+    signals.artifact.Emit(0);
+    signals.great_person.Emit(0);
+    signals.promotion.Emit(0, 2, true);
+    signals.promotion.Emit(0, 4, false);
+    signals.promotion.Emit(0, 3, true);
+    check(points[15] == 180 && points[16] == 19 && points[17] == 20 && points[21] == 22,
+          "mission, artifact, great person and combat promotion channels");
+
+    w.golden[0] = w.dark[1] = true;
+    w.choices[0].active = {1};
+    signals.victory.Emit();
+    check(w.golden[0] && w.dark[1], "early victory leaves age state alone");
+    w.SetCurrentEra(2, 17);
+    f.reports.clear();
+    signals.victory.Emit();
+    check(!w.golden[0] && !w.dark[1] && w.choices[0].active.empty() &&
+          f.reports == Reports{{0x2c333ac8, 1, {}}, {0x2c333ac8, 0, {}}},
+          "last era clears age and dedication state in living-major order");
+
+    f.game.game_attached = false;
+    w.configuration_present = false;
+    w.Initialize(signals);
+    w.ChangePlayerEraScorePerTechBoost(0, 2);
+    signals.tech_boost.Emit(0);
+    check(w.listeners.handles.empty() && w.GetCurrentEra() == -1 &&
+          !f.scores.GetPlayerCurrentScore(0), "detached initialization removes old subscriptions");
+}
 
 void TestSpyMission() {
     Fixture f;
@@ -552,6 +761,8 @@ void TestTransition() {
 
 int main() {
     try {
+        TestScoreModifiers();
+        TestScoreSignals();
         TestSpyMission();
         TestPlayer();
         TestThresholds();

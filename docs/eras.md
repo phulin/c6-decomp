@@ -25,6 +25,14 @@ Thresholds start at the player's cumulative score plus the speed-adjusted base. 
 
 Dark Age losses exclude capitals, rank ascending raw identity pressure, then round a single-precision percentage of the eligible count. A nonzero percentage takes at least one eligible city. Above 28 cities median partitions can reorder ties before the final stable sort. The first living Free Cities player receives transfers in rank order.
 
+## Gameplay signals and era score
+
+`GameEras::Initialize` resets the game through the XP2 reset slot in the vtable at `0x3ac9960`, subscribes when `initializer.game_attached` is true, then sets the configured starting era and turn if the configuration exists. Supply an `EraSignals` instance and dispatch the 25 gameplay signals with resolved event data. Rebinding clears prior handles. The simulator omits logging initialization and the pride moment log subscriber.
+
+Each score modifier reads a signed Q8 amount. The effect changes the corresponding whole-point field and reports even zero changes. A listener skips a zero award. For science and culture buildings XP2 writes offsets `0x54` and `0x58` respectively, but their named getters read the opposite fields. The building listener reads the writer fields directly. It awards science once per matching yield row and culture once for a nonempty set of great work collections. Wonders are excluded. A district military domain of 1 and a maximum prerequisite chronology of at least 5 independently qualify for the other two awards.
+
+The combat listener checks each dead non-barbarian unit in attacker then defender order. A district owner can receive the credit when the opposing unit is absent. Both branches check the attacker's type for the Giant Death Robot bonus, even when the attacker died. The host resolves unit state and district owners. On victory in the final era each living major loses its dedications, clears both ages and reports the change.
+
 ## Espionage dedication
 
 `AdjustPlayerEraScorePerSpySuccessfulMission` accepts the resolved signed Q8 `Amount`, defaulting to zero. Applying or removing the effect requires an attached game. The current player's modifier at offset `0x64` changes by the whole amount or its negation. Valid slots report the change even for zero. The same score row carries this modifier into the era snapshots. The catalog below gives `COMMEMORATION_ESPIONAGE_QUEST` an amount of one.

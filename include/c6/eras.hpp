@@ -5,6 +5,7 @@
 #include "c6/identity.hpp"
 #include "c6/initialization.hpp"
 #include "c6/score.hpp"
+#include "c6/requirements.hpp"
 
 #include <array>
 #include <cstdint>
@@ -111,6 +112,54 @@ struct Effects {
     std::function<void(Int player, Hash type)> notify{};
 };
 
+struct ScoreDistrict {
+    Int owner;
+    bool pillaged = false, center = false, internal = false, specialty = true;
+};
+
+struct ScoreCombatant {
+    Int owner = -1;
+    bool dead = false, barbarian = false;
+    Int formation = 0, domain = 2;
+    bool giant_death_robot = false; // Both resolved definition hashes matched.
+};
+
+struct ScoreCombat {
+    const ScoreCombatant* attacker = nullptr;
+    const ScoreCombatant* defender = nullptr;
+    Int attacking_district_owner = -1, defending_district_owner = -1;
+};
+
+struct ScoreBuilding {
+    bool wonder = false;
+    std::span<const std::optional<Int>> yield_changes{}; // Resolved yield indices in row order
+    Int science = 3, work_collections = 0, district_domain = -1;
+    Int civic_chronology = -1, tech_chronology = -1;
+};
+
+struct EraSignals {
+    requirements::Signal<Int> tech_boost, civic_boost, technology, civic;
+    requirements::Signal<const religion::GameReligion&, const religion::CityReligion&, Int> religion_changed;
+    requirements::Signal<const ScoreDistrict*, bool> district;
+    requirements::Signal<const ScoreCombat&> combat;
+    requirements::Signal<Int, bool> trade_ended;
+    requirements::Signal<Int> continent, wonder;
+    requirements::Signal<Int, const ScoreBuilding&> building;
+    std::array<requirements::Signal<Int, const City*, bool>, 10> spy;
+    requirements::Signal<Int> artifact, great_person;
+    requirements::Signal<> victory;
+    requirements::Signal<Int, Int, bool> promotion;
+};
+
+struct EraListeners {
+    EraListeners() = default;
+    EraListeners(const EraListeners&) = delete;
+    EraListeners& operator=(const EraListeners&) = delete;
+    std::vector<requirements::Unsubscribe> handles;
+    void Clear();
+    ~EraListeners() { Clear(); }
+};
+
 struct GameEras {
     initialization::Initializer& game;
     great_people::GreatPeople& people;
@@ -134,6 +183,14 @@ struct GameEras {
     std::vector<score::PlayerScores> older_scores{};
     std::vector<PlayerChoices> choices{};
     std::vector<PlayerThresholds> thresholds{}, previous_thresholds{};
+
+    EraListeners listeners{};
+    void Initialize(EraSignals&);
+    void SubscribeToSignals(EraSignals&);
+    void Award(Int player, Int amount, Int type);
+    void OnCombatOccurred(const ScoreCombat&);
+    void OnBuildingConstructed(Int player, const ScoreBuilding&);
+    void OnTeamVictorious();
 
     // Call once for a fresh game, after resolving speed and global parameters.
     void Reset();
@@ -164,6 +221,48 @@ struct GameEras {
     [[nodiscard]] bool HasActiveCommemoration(Int player, Int choice) const;
     [[nodiscard]] bool IsPlayerAlwaysAllowedCommemorationQuest(Int player) const;
     void ChangePlayerAlwaysAllowedCommemorationQuestCount(Int player, Int delta);
+    void ChangeModifier(Int player, std::size_t slot, Int delta);
+    [[nodiscard]] Int Modifier(Int player, std::size_t slot) const;
+    void ChangePlayerEraScorePerTechBoost(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerTechBoost(Int player) const;
+    void ChangePlayerEraScorePerCivicBoost(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerCivicBoost(Int player) const;
+    void ChangePlayerEraScorePerCurrentTech(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerCurrentTech(Int player) const;
+    void ChangePlayerEraScorePerCurrentCivic(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerCurrentCivic(Int player) const;
+    void ChangePlayerEraScorePerCityReligionConversion(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerCityReligionConversion(Int player) const;
+    void ChangePlayerEraScorePerDistrictConstructed(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerDistrictConstructed(Int player) const;
+    void ChangePlayerEraScorePerCorpsKilled(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerCorpsKilled(Int player) const;
+    void ChangePlayerEraScorePerArmyKilled(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerArmyKilled(Int player) const;
+    void ChangePlayerEraScorePerTradeRouteCompleted(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerTradeRouteCompleted(Int player) const;
+    void ChangePlayerEraScorePerContinentDiscovered(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerContinentDiscovered(Int player) const;
+    void ChangePlayerEraScorePerNaturalWonderDiscovered(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerNaturalWonderDiscovered(Int player) const;
+    void ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerNonBarbarianUnitSeaKilled(Int player) const;
+    void ChangePlayerEraScorePerScienceBuildingConstructed(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerScienceBuildingConstructed(Int player) const;
+    void ChangePlayerEraScorePerCultureBuildingConstructed(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerCultureBuildingConstructed(Int player) const;
+    void ChangePlayerEraScorePerAerodromeBuildingConstructed(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerAerodromeBuildingConstructed(Int player) const;
+    void ChangePlayerEraScorePerIndustrialBuildingConstructed(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerIndustrialBuildingConstructed(Int player) const;
+    void ChangePlayerEraScorePerArtifactExtracted(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerArtifactExtracted(Int player) const;
+    void ChangePlayerEraScorePerGreatPersonEarned(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerGreatPersonEarned(Int player) const;
+    void ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(Int player) const;
+    void ChangePlayerEraScorePerUnitPromotionEarned(Int player, Int delta);
+    [[nodiscard]] Int GetPlayerEraScorePerUnitPromotionEarned(Int player) const;
     void ChangePlayerEraScorePerSpySuccessfulMission(Int player, Int delta);
     [[nodiscard]] Int GetPlayerEraScorePerSpySuccessfulMission(Int player) const;
     void OnSpySuccessfulMission(Int player, const City* city, bool detected);
@@ -175,6 +274,146 @@ struct GameEras {
     void HandleDarkAgeCityLoss(Int player);
     void DoGoldenAgesAndDarkAges(Int previous, Int next);
     void DoTurn(Int turn);
+};
+
+struct AdjustPlayerEraScorePerTechBoost {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerCivicBoost {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerCurrentTech {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerCurrentCivic {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerCityReligionConversion {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerDistrictConstructed {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerCorpsKilled {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerArmyKilled {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerTradeRouteCompleted {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerContinentDiscovered {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerNaturalWonderDiscovered {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerScienceBuildingConstructed {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerCultureBuildingConstructed {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerAerodromeBuildingConstructed {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerIndustrialBuildingConstructed {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerArtifactExtracted {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerGreatPersonEarned {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
+};
+
+struct AdjustPlayerEraScorePerUnitPromotionEarned {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(GameEras&, Int player) const;
+    bool Remove(GameEras&, Int player) const;
 };
 
 struct AdjustPlayerEraScorePerSpySuccessfulMission {
