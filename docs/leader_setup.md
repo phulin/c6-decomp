@@ -83,7 +83,10 @@ random slots in ID order, preserves their teams and closes overflow slots.
 
 Dependent resolution applies defaults and single-player difficulty first.
 The Barbarian and Free Cities resolvers then search from the highest slot
-down. The native disable options affect agendas, which are excluded here.
+down. Both allocate hidden players even when disabled. The corresponding
+game options select `NO_BARBARIAN_TRIBES` and `NO_FREE_CITIES` as agendas.
+Free Cities also sets its leader explicitly. Only the Barbarian resolver
+copies the civilization adjective.
 Any in-use minor suppresses automatic city-state addition. Otherwise
 the configured count defaults to zero on serialized maps and 150 percent
 of visible participants rounded down on generated maps. Positive counts
@@ -114,6 +117,8 @@ and apply pairs. The remaining PlayerPair addresses 0x29fb410,
 that storage behavior. `test_team_pairs` checks ten pairs with unsorted
 allocation order.
 
-The host supplies decoded variant values and rule data. SQL execution,
-file loading, localization, color, agenda assignments and AI decisions
-are outside this model. The name setters recognize ASCII keywords.
+Civilization defaults fill missing descriptions and adjectives, reset the
+color for a fixed civilization, and apply leader defaults using the supplied
+display names and historical agendas. The host supplies decoded variant
+values and rule data. SQL execution, localization and AI decisions remain
+outside this model. The name setters recognize ASCII keywords.

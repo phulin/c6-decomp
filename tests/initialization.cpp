@@ -235,6 +235,8 @@ void test_configuration_load() {
     game[MakeHash("GAME_SYNC_RANDOM_SEED")].Set(0xf1234567u);
     game[MakeHash("GAME_START_YEAR")].Set(-300);
     game[MakeHash("GAME_QUICK_MOVEMENT")].Set(true);
+    game[MakeHash("GAME_NO_BARBARIANS")].Set(true);
+    game[MakeHash("GAME_NO_FREE_CITIES")].Set(true);
     auto& map = child("MAP_ROOT");
     map[MakeHash("RANDOM_SEED")].Set(123u);
     child("PLAYER_0")[MakeHash("SLOT_STATUS")].Set(1);
@@ -246,6 +248,7 @@ void test_configuration_load() {
            "typed root assignment initializes views without allocating teams");
     map[MakeHash("RANDOM_SEED")].Set(456u);
     expect(config.GetMapConfiguration().GetRandomSeed() == 123 && config.GetMaxTurns() == 0 &&
+           config.no_barbarians && config.no_free_cities &&
            config.GetStoredStartYear() == -300 && config.IsQuickMovement() && !config.IsHotseat() &&
            config.GetGameSpeedType() == 0 && config.GetCalendarType() == 0 &&
            config.GetSyncRandomSeed() == 0xf1234567 && config.EditRootValues().values.at(713).AsInt() == 17 &&

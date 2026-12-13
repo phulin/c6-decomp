@@ -325,6 +325,7 @@ struct GameValues {
     std::optional<Id> realism;
     Hash game_mode = 0x0c67cee3;
     bool world_builder = false, quick_movement = false;
+    bool no_barbarians = false, no_free_cities = false;
     Id city_state_count = -1;
     std::optional<bool> no_duplicate_leaders{};
     Hash network_phase_type = none;

@@ -277,6 +277,15 @@ bool LeaderSetup::PickRandomLeader_DistinctLeader(const Pool& pool, std::uint32_
     return true;
 }
 
+namespace {
+
+void set_level(Slot& slot, const LeaderRules::Civilization& civ) {
+    slot.SetCivilizationLevelTypeName(civ.level_name.c_str());
+    if (civ.level_name.empty()) slot.level = civ.level;
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x28eb3b0
 bool LeaderSetup::SetCivilizationDefaults(Slot& slot) const {
     if (!slot.civilization) {
@@ -290,6 +299,7 @@ bool LeaderSetup::SetCivilizationDefaults(Slot& slot) const {
     }
     if (slot.civilization == none || !slot.civilization) {
         slot.SetLeaderTypeName(slot.civilization == none ? "RANDOM" : "UNDEFINED");
+        slot.SetAgendaTypeName(nullptr);
     } else {
         if (!slot.leader || slot.leader == none || slot.leader == random_type) {
             if (!rules.links_available) throw std::logic_error("civilization defaults need leader links");
@@ -305,12 +315,19 @@ bool LeaderSetup::SetCivilizationDefaults(Slot& slot) const {
         }
         for (const auto& civ : rules.civilizations) {
             if (MakeHash(civ.name.c_str()) == slot.civilization) {
-                slot.level = civ.level;
+                set_level(slot, civ);
+                if (slot.GetCivilizationDescription().empty())
+                    slot.SetCivilizationDescription(civ.description.c_str());
+                if (slot.GetCivilizationShortDescription().empty())
+                    slot.SetCivilizationShortDescription(civ.short_description.c_str());
+                if (slot.GetCivilizationAdjective().empty())
+                    slot.SetCivilizationAdjective(civ.adjective.c_str());
                 break;
             }
         }
+        slot.SetColor(none);
     }
-    // Display names, color and historical agenda defaults are outside setup gameplay.
+    slot.SetLeaderDefaults(game.config);
     return true;
 }
 
@@ -511,7 +528,8 @@ bool LeaderSetup::CITY_STATE_COUNT() const {
 namespace {
 
 // Both global slots search the cached participants first and allocate from the high end.
-Slot* add_global_player(Configuration& config, const LeaderRules& rules, const char* name) {
+Slot* add_global_player(Configuration& config, const LeaderRules& rules, const char* name,
+                        bool copy_adjective) {
     const auto type = MakeHash(name);
     for (const auto* slot : config.GetParticipants()) {
         if (slot->GetCivilizationTypeID() == type) return nullptr;
@@ -522,8 +540,11 @@ Slot* add_global_player(Configuration& config, const LeaderRules& rules, const c
         if (it->IsInUse()) continue;
         it->SetSlotStatus(1, &config);
         it->SetCivilizationTypeName(name);
-        it->hidden = true;
-        it->level = civ->level;
+        it->SetHidden(true);
+        it->SetCivilizationDescription(civ->description.c_str());
+        it->SetCivilizationShortDescription(civ->short_description.c_str());
+        set_level(*it, *civ);
+        if (copy_adjective) it->SetCivilizationAdjective(civ->adjective.c_str());
         return &*it;
     }
     return nullptr;
@@ -533,14 +554,18 @@ Slot* add_global_player(Configuration& config, const LeaderRules& rules, const c
 
 // Linux XP2 RVA 0x28e6f60
 bool LeaderSetup::NO_BARBARIANS() const {
-    add_global_player(game.config, rules, "CIVILIZATION_BARBARIAN");
+    if (auto* slot = add_global_player(game.config, rules, "CIVILIZATION_BARBARIAN", true)) {
+        slot->SetAgendaTypeName(game.config.GetGameValues().no_barbarians ? "NO_BARBARIAN_TRIBES" : nullptr);
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x28e7840
 bool LeaderSetup::FREE_CITIES() const {
-    if (auto* slot = add_global_player(game.config, rules, "CIVILIZATION_FREE_CITIES"))
+    if (auto* slot = add_global_player(game.config, rules, "CIVILIZATION_FREE_CITIES", false)) {
         slot->SetLeaderTypeName("LEADER_FREE_CITIES");
+        slot->SetAgendaTypeName(game.config.GetGameValues().no_free_cities ? "NO_FREE_CITIES" : nullptr);
+    }
     return true;
 }
 

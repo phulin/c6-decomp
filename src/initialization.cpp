@@ -336,6 +336,8 @@ void load_root(Configuration& config, Properties root) {
         if (auto* v = field("CALENDAR_TYPE")) game.calendar = v->AsUnsigned();
         if (auto* v = field("GAME_START_ERA")) game.start_era = v->AsUnsigned();
         if (auto* v = field("GAME_QUICK_MOVEMENT")) game.quick_movement = flag(*v);
+        if (auto* v = field("GAME_NO_BARBARIANS")) game.no_barbarians = flag(*v);
+        if (auto* v = field("GAME_NO_FREE_CITIES")) game.no_free_cities = flag(*v);
         if (auto* v = field("GAME_MODE")) game.game_mode = v->AsUnsigned();
         if (auto* v = field("GAME_HANDICAP")) game.handicap = v->AsUnsigned();
         if (auto* v = field("GAME_REALISM")) game.realism = v->AsInt();

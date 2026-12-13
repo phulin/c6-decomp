@@ -20,6 +20,7 @@ struct LeaderRules {
         std::string name;
         Hash level;
         bool allowed = true;
+        std::string description{}, short_description{}, adjective{}, level_name{};
     };
     struct MapStarts {
         std::vector<Hash> cleared{};

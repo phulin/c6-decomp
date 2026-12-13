@@ -219,16 +219,28 @@ void test_defaults() {
     f.rules.leaders = {{"first"}, {"Z"}, {"A"}};
     f.rules.civilizations = {{"Y", major}, {"X", religion::minor_level}};
     f.rules.civilization_leaders = {{"Z", "X"}, {"A", "X"}, {"Z", "Y"}};
+    auto& x = f.rules.civilizations[1];
+    x.description = "Long X";
+    x.short_description = "Short X";
+    x.adjective = "Xian";
+    f.config.historical_agendas["Z"] = "AGENDA_Z";
+    f.config.leader_display_names[MakeHash("Z")] = "Leader Z";
+    slot.color = 19;
+    slot.short_description = "Custom";
     slot.SetCivilizationTypeName("UNDEFINED");
     slot.SetLeaderTypeName("Z");
     expect(f.setup.SetCivilizationDefaults(slot) && slot.civilization_name == "X" &&
            slot.level == religion::minor_level, "infer first linked civilization and update level");
+    expect(slot.description == "Long X" && slot.short_description == "Custom" &&
+           slot.civilization_adjective == "Xian" && slot.color == none &&
+           slot.display_name == "Leader Z" && slot.agenda_name == "AGENDA_Z", "fill missing defaults only");
     slot.SetLeaderTypeName(nullptr);
     f.setup.SetCivilizationDefaults(slot);
     expect(slot.leader_name == "A", "lexically first leader for fixed civilization");
     slot.SetCivilizationTypeName("RANDOM");
     f.setup.SetCivilizationDefaults(slot);
-    expect(slot.leader == none && slot.leader_name == "", "random civilization clears leader");
+    expect(slot.leader == none && slot.leader_name == "" && slot.display_name.empty() &&
+           slot.agenda == none, "random civilization clears leader and agenda");
     slot.SetLeaderTypeName("unknown");
     slot.SetCivilizationTypeName("UNDEFINED");
     f.setup.SetCivilizationDefaults(slot);
@@ -443,11 +455,25 @@ void test_global_slots() {
     expect(f.setup.NO_BARBARIANS() && f.setup.FREE_CITIES() && c.participants.empty(),
            "missing definitions leave roster alone");
     f.rules.civilizations = {{"CIVILIZATION_BARBARIAN", barbarian}, {"CIVILIZATION_FREE_CITIES", free_cities}};
+    f.rules.civilizations[0].adjective = "Barbarian";
+    f.rules.civilizations[1].adjective = "Ignored";
+    f.rules.civilizations[1].description = "Free Cities";
+    c.no_barbarians = true;
     c.slots[63].status = 4;
     expect(f.setup.NO_BARBARIANS() && c.slots[62].level == barbarian && c.slots[62].IsHidden() &&
            c.slots[62].GetLeaderTypeID() == 0, "barbarians skip observer and leave leader unset");
     expect(f.setup.FREE_CITIES() && c.slots[61].level == free_cities && c.slots[61].IsHidden() &&
            c.slots[61].leader_name == "LEADER_FREE_CITIES", "free cities configure leader explicitly");
+    expect(c.slots[62].agenda_name == "NO_BARBARIAN_TRIBES" &&
+           c.slots[62].civilization_adjective == "Barbarian" && c.slots[61].agenda == none &&
+           c.slots[61].description == "Free Cities" && c.slots[61].civilization_adjective.empty(),
+           "special slots use independent option flags and adjective handling");
+    Fixture other;
+    other.rules = f.rules;
+    other.config.no_free_cities = true;
+    expect(other.setup.FREE_CITIES() && other.setup.NO_BARBARIANS() &&
+           other.config.slots[63].agenda_name == "NO_FREE_CITIES" &&
+           other.config.slots[62].agenda == none, "inverse hidden player flags");
     expect(f.setup.FREE_CITIES() && f.setup.NO_BARBARIANS() && c.participants == std::vector<Id>{61, 62},
            "do not duplicate existing special participants");
 }
