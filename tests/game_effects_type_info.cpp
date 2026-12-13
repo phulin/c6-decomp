@@ -1,358 +1,200 @@
+#include "c6/game_effects_type_info.hpp"
 
-#if 0 // XP2 scaffold
-// GameEffects::TypeInfo
-// XP2 test 0x241b550
-void test_0x241b550() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241b550";
-}
-// XP2 test 0x241b5a0
-void test_0x241b5a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241b5a0";
-}
-// XP2 test 0x23376f0
-void test_0x23376f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23376f0";
-}
-// XP2 test 0x2327990
-void test_0x2327990() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327990";
-}
-// XP2 test 0x233d010
-void test_0x233d010() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d010";
-}
-// XP2 test 0x2337700
-void test_0x2337700() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2337700";
-}
-// XP2 test 0x23279b0
-void test_0x23279b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23279b0";
-}
-// XP2 test 0x233d030
-void test_0x233d030() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d030";
-}
-// XP2 test 0x233d050
-void test_0x233d050() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d050";
-}
-// XP2 test 0x23279d0
-void test_0x23279d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23279d0";
-}
-// XP2 test 0x233d0a0
-void test_0x233d0a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d0a0";
-}
-// XP2 test 0x233d0c0
-void test_0x233d0c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d0c0";
-}
-// XP2 test 0x23279f0
-void test_0x23279f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23279f0";
-}
-// XP2 test 0x233d110
-void test_0x233d110() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d110";
-}
-// XP2 test 0x233d130
-void test_0x233d130() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d130";
-}
-// XP2 test 0x233d1d0
-void test_0x233d1d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d1d0";
-}
-// XP2 test 0x2327a10
-void test_0x2327a10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327a10";
-}
-// XP2 test 0x233d220
-void test_0x233d220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d220";
-}
-// XP2 test 0x233d2e0
-void test_0x233d2e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d2e0";
-}
-// XP2 test 0x233d240
-void test_0x233d240() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d240";
-}
-// XP2 test 0x2327a30
-void test_0x2327a30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327a30";
-}
-// XP2 test 0x233d340
-void test_0x233d340() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d340";
-}
-// XP2 test 0x233d360
-void test_0x233d360() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233d360";
-}
-// XP2 test 0x2327a50
-void test_0x2327a50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327a50";
-}
-// XP2 test 0x241f070
-void test_0x241f070() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f070";
-}
-// XP2 test 0x241f210
-void test_0x241f210() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f210";
-}
-// XP2 test 0x241f330
-void test_0x241f330() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f330";
-}
-// XP2 test 0x241f370
-void test_0x241f370() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f370";
-}
-// XP2 test 0x241f3f0
-void test_0x241f3f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f3f0";
-}
-// XP2 test 0x2426070
-void test_0x2426070() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2426070";
-}
-// XP2 test 0x241f0a0
-void test_0x241f0a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f0a0";
-}
-// XP2 test 0x241f1d0
-void test_0x241f1d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f1d0";
-}
-// XP2 test 0x241f240
-void test_0x241f240() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f240";
-}
-// XP2 test 0x241f2c0
-void test_0x241f2c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x241f2c0";
-}
-// XP2 test 0x2422990
-void test_0x2422990() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2422990";
-}
-// XP2 test 0x2424f20
-void test_0x2424f20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2424f20";
-}
-// XP2 test 0x24268e0
-void test_0x24268e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24268e0";
-}
-// XP2 test 0x2428950
-void test_0x2428950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2428950";
-}
-// XP2 test 0x2429da0
-void test_0x2429da0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2429da0";
-}
-// XP2 test 0x2429dd0
-void test_0x2429dd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2429dd0";
-}
-#endif // XP2 scaffold
+#include <stdexcept>
+#include <string_view>
 
-#if 0 // XP2 scaffold
-// GameEffects::TypeInfoArgument
-// XP2 test 0x2456880
-void test_0x2456880() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2456880";
+using namespace GameEffects;
+using namespace c6::modifiers::events;
+using namespace std::literals;
+
+static void Check(bool valid, const char* name) {
+    if (!valid) throw std::runtime_error(name);
 }
-// XP2 test 0x233ccc0
-void test_0x233ccc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233ccc0";
+
+int main() {
+    TypeInfo info;
+    TypeInfoArgument arg(nullptr);
+    Check(!arg.HasName() && arg.GetName() == ""sv, "initial Name");
+    Check(&arg.Name("a").Name("b") == &arg && arg.HasName() &&
+          arg.GetName() == "b"sv, "TypeInfoArgument Name");
+    arg.Name(nullptr);
+    Check(arg.GetName() == ""sv, "null Name");
+    Check(!arg.HasCommonName() && arg.GetCommonName() == ""sv, "initial CommonName");
+    Check(&arg.CommonName("a").CommonName("b") == &arg && arg.HasCommonName() &&
+          arg.GetCommonName() == "b"sv, "TypeInfoArgument CommonName");
+    arg.CommonName(nullptr);
+    Check(arg.GetCommonName() == ""sv, "null CommonName");
+    Check(!arg.HasDescription() && arg.GetDescription() == ""sv, "initial Description");
+    Check(&arg.Description("a").Description("b") == &arg && arg.HasDescription() &&
+          arg.GetDescription() == "b"sv, "TypeInfoArgument Description");
+    arg.Description(nullptr);
+    Check(arg.GetDescription() == ""sv, "null Description");
+    Check(!arg.HasArgumentType() && arg.GetArgumentType() == ""sv, "initial ArgumentType");
+    Check(&arg.ArgumentType("a").ArgumentType("b") == &arg && arg.HasArgumentType() &&
+          arg.GetArgumentType() == "b"sv, "TypeInfoArgument ArgumentType");
+    arg.ArgumentType(nullptr);
+    Check(arg.GetArgumentType() == ""sv, "null ArgumentType");
+    Check(!arg.HasDefaultValue() && arg.GetDefaultValue() == ""sv, "initial DefaultValue");
+    Check(&arg.DefaultValue("a").DefaultValue("b") == &arg && arg.HasDefaultValue() &&
+          arg.GetDefaultValue() == "b"sv, "TypeInfoArgument DefaultValue");
+    arg.DefaultValue(nullptr);
+    Check(arg.GetDefaultValue() == ""sv, "null DefaultValue");
+    Check(!arg.HasMinValue() && arg.GetMinValue() == ""sv, "initial MinValue");
+    Check(&arg.MinValue("a").MinValue("b") == &arg && arg.HasMinValue() &&
+          arg.GetMinValue() == "b"sv, "TypeInfoArgument MinValue");
+    arg.MinValue(nullptr);
+    Check(arg.GetMinValue() == ""sv, "null MinValue");
+    Check(!arg.HasMaxValue() && arg.GetMaxValue() == ""sv, "initial MaxValue");
+    Check(&arg.MaxValue("a").MaxValue("b") == &arg && arg.HasMaxValue() &&
+          arg.GetMaxValue() == "b"sv, "TypeInfoArgument MaxValue");
+    arg.MaxValue(nullptr);
+    Check(arg.GetMaxValue() == ""sv, "null MaxValue");
+    Check(!arg.HasDatabaseKind() && arg.GetDatabaseKind() == ""sv, "initial DatabaseKind");
+    Check(&arg.DatabaseKind("a").DatabaseKind("b") == &arg && arg.HasDatabaseKind() &&
+          arg.GetDatabaseKind() == "b"sv, "TypeInfoArgument DatabaseKind");
+    arg.DatabaseKind(nullptr);
+    Check(arg.GetDatabaseKind() == ""sv, "null DatabaseKind");
+    Check(!info.HasCommonName() && info.GetCommonName() == ""sv, "initial CommonName");
+    Check(&info.CommonName("a").CommonName("b") == &info && info.HasCommonName() &&
+          info.GetCommonName() == "b"sv, "TypeInfo CommonName");
+    info.CommonName(nullptr);
+    Check(info.GetCommonName() == ""sv, "null CommonName");
+    Check(!info.HasDescription() && info.GetDescription() == ""sv, "initial Description");
+    Check(&info.Description("a").Description("b") == &info && info.HasDescription() &&
+          info.GetDescription() == "b"sv, "TypeInfo Description");
+    info.Description(nullptr);
+    Check(info.GetDescription() == ""sv, "null Description");
+    Check(!info.HasTags() && info.GetTags() == ""sv, "initial Tags");
+    Check(&info.Tag("a").Tag("b") == &info && info.HasTags() &&
+          info.GetTags() == "a,b"sv, "TypeInfo Tag");
+    info.Tag(nullptr);
+    Check(info.GetTags() == "a,b"sv, "null Tag");
+    Check(!info.HasGameCapabilities() && info.GetGameCapabilities() == ""sv, "initial GameCapabilities");
+    Check(&info.GameCapability("a").GameCapability("b") == &info && info.HasGameCapabilities() &&
+          info.GetGameCapabilities() == "a,b"sv, "TypeInfo GameCapability");
+    info.GameCapability(nullptr);
+    Check(info.GetGameCapabilities() == "a,b"sv, "null GameCapability");
+    Check(!info.HasContextInterfaces() && info.GetContextInterfaces() == ""sv, "initial ContextInterfaces");
+    Check(&info.ContextInterface("a").ContextInterface("b") == &info && info.HasContextInterfaces() &&
+          info.GetContextInterfaces() == "a,b"sv, "TypeInfo ContextInterface");
+    info.ContextInterface(nullptr);
+    Check(info.GetContextInterfaces() == "a,b"sv, "null ContextInterface");
+    Check(!info.HasSubjectInterfaces() && info.GetSubjectInterfaces() == ""sv, "initial SubjectInterfaces");
+    Check(&info.SubjectInterface("a").SubjectInterface("b") == &info && info.HasSubjectInterfaces() &&
+          info.GetSubjectInterfaces() == "a,b"sv, "TypeInfo SubjectInterface");
+    info.SubjectInterface(nullptr);
+    Check(info.GetSubjectInterfaces() == "a,b"sv, "null SubjectInterface");
+    {
+        TypeInfo typed, direct;
+        typed.ContextInterface<IBeliefInterface>();
+        direct.ContextInterface(IBeliefInterface::GetInterfaceTypeId());
+        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IBeliefInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<IUnitInterface>();
+        direct.SubjectInterface(IUnitInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IUnitInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<ICityInterface>();
+        direct.SubjectInterface(ICityInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<ICityInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<IPlotInterface>();
+        direct.SubjectInterface(IPlotInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IPlotInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<IGovernorInterface>();
+        direct.SubjectInterface(IGovernorInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IGovernorInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<IProposedCombatInterface>();
+        direct.SubjectInterface(IProposedCombatInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IProposedCombatInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<IGameInterface>();
+        direct.SubjectInterface(IGameInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IGameInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.ContextInterface<IGameInterface>();
+        direct.ContextInterface(IGameInterface::GetInterfaceTypeId());
+        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IGameInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.ContextInterface<ITeamInterface>();
+        direct.ContextInterface(ITeamInterface::GetInterfaceTypeId());
+        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<ITeamInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.ContextInterface<ICityInterface>();
+        direct.ContextInterface(ICityInterface::GetInterfaceTypeId());
+        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<ICityInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.ContextInterface<IPlayerInterface>();
+        direct.ContextInterface(IPlayerInterface::GetInterfaceTypeId());
+        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IPlayerInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.ContextInterface<IUnitInterface>();
+        direct.ContextInterface(IUnitInterface::GetInterfaceTypeId());
+        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IUnitInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<IPlotYieldsInterface>();
+        direct.SubjectInterface(IPlotYieldsInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IPlotYieldsInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<ICombatResultsInterface>();
+        direct.SubjectInterface(ICombatResultsInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<ICombatResultsInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<IPlayerInterface>();
+        direct.SubjectInterface(IPlayerInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IPlayerInterface>");
+    }
+    {
+        TypeInfo typed, direct;
+        typed.SubjectInterface<ITeamInterface>();
+        direct.SubjectInterface(ITeamInterface::GetInterfaceTypeId());
+        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<ITeamInterface>");
+    }
+    Check(!arg.GetIsRequired() && arg.IsRequired().GetIsRequired(), "required flag");
+    auto* copy = new TypeInfoArgument(arg.Name("name").MinValue("2").DefaultValue("long enough to allocate outside small string storage"));
+    arg.Name(nullptr).MinValue(nullptr).DefaultValue(nullptr);
+    Check(copy->GetName() == "name"sv && copy->GetMinValue() == "2"sv &&
+          copy->HasDefaultValue() && copy->GetIsRequired(), "argument copy");
+    delete copy;
+    Check(info.GetArguments().empty(), "empty arguments");
+    auto& first = info.Argument("City").ArgumentType("ID");
+    Check(&first == &info.Argument("City"), "reuse argument");
+    info.Argument("city").IsRequired();
+    Check(info.GetArguments().size() == 2 && info.GetArguments()[0].GetArgumentType() == "ID"sv &&
+          info.GetArguments()[1].GetIsRequired(), "case-sensitive ordered arguments");
+    const ObjectTypeId id{{0x78, 0x56, 0x34, 0x12, 0xbc, 0x9a, 0xf0, 0xde, 1, 2, 3, 4, 5, 6, 7, 8}};
+    TypeInfo formatted;
+    formatted.SubjectInterface(id).ContextInterface(id);
+    const auto expected = "{12345678-9ABC-DEF0-0102-030405060708}"sv;
+    Check(formatted.GetSubjectInterfaces() == expected && formatted.GetContextInterfaces() == expected, "GUID");
 }
-// XP2 test 0x2438e00
-void test_0x2438e00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2438e00";
-}
-// XP2 test 0x2438e70
-void test_0x2438e70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2438e70";
-}
-// XP2 test 0x233ce20
-void test_0x233ce20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233ce20";
-}
-// XP2 test 0x2327b90
-void test_0x2327b90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327b90";
-}
-// XP2 test 0x233ce40
-void test_0x233ce40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233ce40";
-}
-// XP2 test 0x233ce60
-void test_0x233ce60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233ce60";
-}
-// XP2 test 0x2327bb0
-void test_0x2327bb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327bb0";
-}
-// XP2 test 0x233ce80
-void test_0x233ce80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233ce80";
-}
-// XP2 test 0x233cea0
-void test_0x233cea0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cea0";
-}
-// XP2 test 0x2327cb0
-void test_0x2327cb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327cb0";
-}
-// XP2 test 0x233cec0
-void test_0x233cec0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cec0";
-}
-// XP2 test 0x233cee0
-void test_0x233cee0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cee0";
-}
-// XP2 test 0x2327bd0
-void test_0x2327bd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327bd0";
-}
-// XP2 test 0x233cf00
-void test_0x233cf00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cf00";
-}
-// XP2 test 0x233cf20
-void test_0x233cf20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cf20";
-}
-// XP2 test 0x2327bf0
-void test_0x2327bf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327bf0";
-}
-// XP2 test 0x2328250
-void test_0x2328250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2328250";
-}
-// XP2 test 0x233cf40
-void test_0x233cf40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cf40";
-}
-// XP2 test 0x2327c10
-void test_0x2327c10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327c10";
-}
-// XP2 test 0x233cf50
-void test_0x233cf50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cf50";
-}
-// XP2 test 0x2327c20
-void test_0x2327c20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327c20";
-}
-// XP2 test 0x233cf70
-void test_0x233cf70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cf70";
-}
-// XP2 test 0x233cf90
-void test_0x233cf90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cf90";
-}
-// XP2 test 0x2327c50
-void test_0x2327c50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327c50";
-}
-// XP2 test 0x233cfb0
-void test_0x233cfb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cfb0";
-}
-// XP2 test 0x233cfd0
-void test_0x233cfd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cfd0";
-}
-// XP2 test 0x2327c80
-void test_0x2327c80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2327c80";
-}
-// XP2 test 0x233cff0
-void test_0x233cff0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x233cff0";
-}
-#endif // XP2 scaffold

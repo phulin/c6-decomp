@@ -69,6 +69,7 @@ cpp_checks!(roster_collections);
 cpp_checks!(diplomatic_collections);
 cpp_checks!(trade_collections);
 cpp_checks!(game_effects_interfaces_objects);
+cpp_checks!(game_effects_type_info);
 cpp_checks!(game_effects_objects_congress);
 cpp_checks!(game_effects_external_types);
 cpp_checks!(game_effects_objects_game);
