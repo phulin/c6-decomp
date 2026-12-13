@@ -1,4 +1,5 @@
 #include "c6/trade.hpp"
+#include "c6/found_city.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/production.hpp"
 #include "c6/relations.hpp"
@@ -2154,22 +2155,32 @@ Int Manager::GetYieldBonusForProgressDifference(Int owner, Int yield, Int other)
 Int ModifierCounts::DestinationSpecialties() const { return destination.specialties; }
 
 // Linux XP2 RVA 0x2c0cb40
-Int ModifierCounts::DestinationStrategic() const { return destination.strategic; }
+Int ModifierCounts::DestinationStrategic() const {
+    return destination.resources ? destination.resources->CountLocalResources(0xc163880a) : destination.strategic;
+}
 
 // Linux XP2 RVA 0x2c0cc30
-Int ModifierCounts::DestinationLuxury() const { return destination.luxury; }
+Int ModifierCounts::DestinationLuxury() const {
+    return destination.resources ? destination.resources->CountLocalResources(0xa9f06a65) : destination.luxury;
+}
 
 // Linux XP2 RVA 0x2c0cd20
 Int ModifierCounts::OriginSpecialties() const { return origin.specialties; }
 
 // Linux XP2 RVA 0x2c0ce20
-Int ModifierCounts::OriginBonus() const { return origin.bonus; }
+Int ModifierCounts::OriginBonus() const {
+    return origin.resources ? origin.resources->CountLocalResources(0xa3fcd07b) : origin.bonus;
+}
 
 // Linux XP2 RVA 0x2c0cf10
-Int ModifierCounts::OriginLuxury() const { return origin.luxury; }
+Int ModifierCounts::OriginLuxury() const {
+    return origin.resources ? origin.resources->CountLocalResources(0xa9f06a65) : origin.luxury;
+}
 
 // Linux XP2 RVA 0x2c0d000
-Int ModifierCounts::OriginStrategic() const { return origin.strategic; }
+Int ModifierCounts::OriginStrategic() const {
+    return origin.resources ? origin.resources->CountLocalResources(0xc163880a) : origin.strategic;
+}
 
 // Linux XP2 RVA 0x2c096f0
 Amounts Manager::CalculateOriginYieldsFromModifiers(CityID from, CityID to, Int resource,

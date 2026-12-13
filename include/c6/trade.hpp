@@ -18,6 +18,7 @@ namespace c6 {
 struct CityYields;
 class Random;
 namespace research { struct BoostWorld; }
+namespace found_city { struct CityResources; }
 namespace religion { struct ReligionStats; struct CityReligion; }
 }
 
@@ -220,6 +221,7 @@ struct CityTrade {
     std::vector<CityRates> rates{}; // One row per yield, all amounts in signed Q8.
 
     const religion::CityReligion* religion = nullptr;
+    const found_city::CityResources* resources = nullptr;
 
     CityTrade();
     CityTrade(CityID parent, Int plot = -1, Int yields = 6);

@@ -1,0 +1,69 @@
+rva	implementation	test	status	limits
+0x234e8a0	c6::resource_effects::AdjustPlayerFreeResourceImport::Initialize	tests/resource_effects.cpp imports	implemented	Resolved arguments.
+0x234e960	c6::resource_effects::AdjustPlayerFreeResourceImport::Apply	tests/resource_effects.cpp imports	implemented	Bound deals player and callbacks.
+0x234e980	c6::resource_effects::AdjustPlayerFreeResourceImport::Remove	tests/resource_effects.cpp imports	implemented	Bound deals player and callbacks.
+0x234e9d0	c6::resource_effects::AdjustPlayerFullAccessOneStrategic::Initialize	tests/resource_effects.cpp imports	implemented	Resolved arguments.
+0x234ea30	c6::resource_effects::AdjustPlayerFullAccessOneStrategic::Apply	tests/resource_effects.cpp imports	implemented	-
+0x234ea50	c6::resource_effects::AdjustPlayerFullAccessOneStrategic::Remove	tests/resource_effects.cpp imports	implemented	-
+0x234f800	c6::resource_effects::AdjustPlayerOwnedBonusResourceAmenities::Initialize	tests/resource_effects.cpp amenities	implemented	Resolved arguments.
+0x234f880	c6::resource_effects::AdjustPlayerOwnedBonusResourceAmenities::Apply	tests/resource_effects.cpp amenities	implemented	Bound allocator or callback.
+0x234f8a0	c6::resource_effects::AdjustPlayerOwnedBonusResourceAmenities::Remove	tests/resource_effects.cpp amenities	implemented	Bound allocator or callback.
+0x234f8e0	c6::resource_effects::AdjustPlayerOwnedLuxuryAmenities::Initialize	tests/resource_effects.cpp amenities	implemented	Resolved arguments.
+0x234f960	c6::resource_effects::AdjustPlayerOwnedLuxuryAmenities::Apply	tests/resource_effects.cpp amenities	implemented	Bound allocator or callback.
+0x234f980	c6::resource_effects::AdjustPlayerOwnedLuxuryAmenities::Remove	tests/resource_effects.cpp amenities	implemented	Bound allocator or callback.
+0x23a39c0	c6::resource_effects::AdjustCityResourceHarvestBonus::Initialize	tests/resource_effects.cpp harvest_effects	implemented	Resolved arguments.
+0x23a3a40	c6::resource_effects::AdjustCityResourceHarvestBonus::Apply	tests/resource_effects.cpp harvest_effects	implemented	-
+0x23a3a60	c6::resource_effects::AdjustCityResourceHarvestBonus::Remove	tests/resource_effects.cpp harvest_effects	implemented	-
+0x23ce710	c6::resource_effects::AdjustCityExtraAccumulate::Initialize	tests/resource_effects.cpp extraction	implemented	Resolved arguments.
+0x23ce790	c6::resource_effects::AdjustCityExtraAccumulate::Apply	tests/resource_effects.cpp extraction	implemented	-
+0x23ce7b0	c6::resource_effects::AdjustCityExtraAccumulate::Remove	tests/resource_effects.cpp extraction	implemented	-
+0x23ce7f0	c6::resource_effects::AdjustCityExtraAccumulateForStrategicDiversity::Initialize	tests/resource_effects.cpp extraction	implemented	Resolved arguments.
+0x23ce870	c6::resource_effects::AdjustCityExtraAccumulateForStrategicDiversity::Apply	tests/resource_effects.cpp extraction	implemented	-
+0x23ce890	c6::resource_effects::AdjustCityExtraAccumulateForStrategicDiversity::Remove	tests/resource_effects.cpp extraction	implemented	-
+0x23ce8d0	c6::resource_effects::AdjustCityExtraAccumulateSpecificResource::Initialize	tests/resource_effects.cpp extraction	implemented	Resolved arguments.
+0x23ce990	c6::resource_effects::AdjustCityExtraAccumulateSpecificResource::Apply	tests/resource_effects.cpp extraction	implemented	Requires valid resource index.
+0x23ce9b0	c6::resource_effects::AdjustCityExtraAccumulateSpecificResource::Remove	tests/resource_effects.cpp extraction	implemented	Requires valid resource index.
+0x23ce9f0	c6::resource_effects::AdjustCityExtraAmenityForLuxuryDiversity::Initialize	tests/resource_effects.cpp local_counts	implemented	Resolved arguments.
+0x23cea70	c6::resource_effects::AdjustCityExtraAmenityForLuxuryDiversity::Apply	tests/resource_effects.cpp local_counts	implemented	-
+0x23cea90	c6::resource_effects::AdjustCityExtraAmenityForLuxuryDiversity::Remove	tests/resource_effects.cpp local_counts	implemented	-
+0x23d01e0	c6::resource_effects::AdjustExtraAccumaltionTerrainModifier::Initialize	tests/resource_effects.cpp extraction	implemented	Resolved arguments.
+0x23d02a0	c6::resource_effects::AdjustExtraAccumaltionTerrainModifier::Apply	tests/resource_effects.cpp extraction	implemented	Requires valid terrain index.
+0x23d02c0	c6::resource_effects::AdjustExtraAccumaltionTerrainModifier::Remove	tests/resource_effects.cpp extraction	implemented	Requires valid terrain index.
+0x23d2b20	c6::resource_effects::AdjustPlayerBanResource::Initialize	tests/resource_effects.cpp amenities	implemented	Resolved arguments.
+0x23d2b90	c6::resource_effects::AdjustPlayerBanResource::Apply	tests/resource_effects.cpp amenities	implemented	-
+0x23d2bb0	c6::resource_effects::AdjustPlayerBanResource::Remove	tests/resource_effects.cpp amenities	implemented	-
+0x23d3a50	c6::resource_effects::AdjustPlayerFreeResourceImportExtraction::Initialize	tests/resource_effects.cpp imports	implemented	Resolved arguments.
+0x23d3b10	c6::resource_effects::AdjustPlayerFreeResourceImportExtraction::Apply	tests/resource_effects.cpp imports	implemented	-
+0x23d3b30	c6::resource_effects::AdjustPlayerFreeResourceImportExtraction::Remove	tests/resource_effects.cpp imports	implemented	-
+0x23d3e40	c6::resource_effects::AdjustPlayerNoCapResource::Initialize	tests/resource_effects.cpp amenities	implemented	Resolved arguments.
+0x23d3eb0	c6::resource_effects::AdjustPlayerNoCapResource::Apply	tests/resource_effects.cpp amenities	implemented	-
+0x23d3ed0	c6::resource_effects::AdjustPlayerNoCapResource::Remove	tests/resource_effects.cpp amenities	implemented	-
+0x23d4160	c6::resource_effects::AdjustPlayerPreventHarvestResource::Initialize	tests/resource_effects.cpp harvest_effects	implemented	Resolved arguments.
+0x23d41c0	c6::resource_effects::AdjustPlayerPreventHarvestResource::Apply	tests/resource_effects.cpp harvest_effects	implemented	-
+0x23d41f0	c6::resource_effects::AdjustPlayerPreventHarvestResource::Remove	tests/resource_effects.cpp harvest_effects	implemented	-
+0x23d43a0	c6::resource_effects::AdjustPlayerResourceAccumulationModifier::Initialize	tests/resource_effects.cpp extraction	implemented	Resolved arguments.
+0x23d4460	c6::resource_effects::AdjustPlayerResourceAccumulationModifier::Apply	tests/resource_effects.cpp extraction	implemented	-
+0x23d4540	c6::resource_effects::AdjustPlayerResourceAccumulationModifier::Remove	tests/resource_effects.cpp extraction	implemented	-
+0x23d4640	c6::resource_effects::AdjustPlayerResourceStockpileCap::Initialize	tests/resource_effects.cpp caps	implemented	Resolved arguments.
+0x23d4700	c6::resource_effects::AdjustPlayerResourceStockpileCap::Apply	tests/resource_effects.cpp caps	implemented	Report dispatch supplied.
+0x23d4890	c6::resource_effects::AdjustPlayerResourceStockpileCap::Remove	tests/resource_effects.cpp caps	implemented	Report dispatch supplied.
+0x23dcb70	c6::resource_effects::GrantFreeResourceExtracted::Initialize	tests/resource_effects.cpp grants	implemented	Resolved arguments.
+0x23dcc30	c6::resource_effects::GrantFreeResourceExtracted::Apply	tests/resource_effects.cpp grants	implemented	Supplied player lookup, unique resource hashes and dense definitions.
+0x23dcd10	c6::resource_effects::GrantFreeResourceExtracted::Remove	tests/resource_effects.cpp grants	implemented	Supplied player lookup, unique resource hashes and dense definitions.
+0x23dcf10	c6::resource_effects::GrantPlayerFreeResourceExtracted::Initialize	tests/resource_effects.cpp grants	implemented	Resolved arguments.
+0x23dcfd0	c6::resource_effects::GrantPlayerFreeResourceExtracted::Apply	tests/resource_effects.cpp grants	implemented	Assumes unique resource hashes and dense definitions.
+0x23dd0a0	c6::resource_effects::GrantPlayerFreeResourceExtracted::Remove	tests/resource_effects.cpp grants	implemented	Assumes unique resource hashes and dense definitions.
+0x24222e0	c6::found_city::Record::EditResources	tests/resource_effects.cpp city_state	implemented	-
+0x24286c0	c6::found_city::CityResources::ChangeHarvestBonusModifier	tests/resource_effects.cpp city_state	implemented	-
+0x242b280	c6::found_city::CityResources::ChangeExtraAccumulationModifier	tests/resource_effects.cpp city_state	implemented	-
+0x242b2a0	c6::found_city::CityResources::ChangeExtraAccumulationForStrategicDiversityModifier	tests/resource_effects.cpp city_state	implemented	-
+0x242b2c0	c6::found_city::CityResources::ChangeExtraAccumulationSpecificResourceModifier	tests/resource_effects.cpp city_state	implemented	Requires valid resource index.
+0x242b6d0	c6::found_city::CityResources::ChangeExtraAccumulationTerrainModifier	tests/resource_effects.cpp city_state	implemented	Requires valid terrain index.
+0x242c590	c6::PlayerResources::ChangePreventHarvestResource	tests/resource_effects.cpp harvest_effects	implemented	-
+0x28c65d0	c6::found_city::CityResources::Initialize	tests/resource_effects.cpp city_state	implemented	Definition counts supplied by the city yield view.
+0x28c6780	c6::found_city::CityResources::CountLocalResources	tests/resource_effects.cpp local_counts	implemented	Initialized city, plot and visibility layers. Class hashes supplied.
+0x28c6da0	c6::found_city::CityResources::GetCity	tests/resource_effects.cpp city_state	implemented	-
+0x28c6fb0	c6::found_city::CityResources::GetResourceYieldByCount	tests/resource_effects.cpp city_state	implemented	-
+0x28c6fc0	c6::found_city::CityResources::GetYieldByNumberOfResources	tests/resource_effects.cpp city_state	implemented	-
+0x2bcd360	c6::PlayerResources::IsPreventHarvestResource	tests/resource_effects.cpp harvest_effects	implemented	Shares RVA with existing harvest and wonder views.
+0x2be5980	c6::found_city::CityResources::GetHarvestBonusModifier	tests/resource_effects.cpp city_state	implemented	-

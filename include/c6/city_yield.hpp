@@ -14,6 +14,7 @@ namespace c6 {
 
 namespace tourism { struct City; }
 struct CityGold;
+namespace found_city { struct CityResources; }
 
 struct CityYieldEffects {
     std::int32_t extra_per_population_q8 = 0, per_district = 0;
@@ -164,6 +165,7 @@ struct CityYields {
     mutable std::vector<std::optional<Index>> cache = std::vector<std::optional<Index>>(effects.size());
 
     const tourism::City* great_work_source = nullptr;
+    const found_city::CityResources* resources = nullptr;
 
     [[nodiscard]] Index GetPlotWorkers(const Map::Plot& plot) const;
     [[nodiscard]] Index GetYieldFromTiles(Index yield) const;

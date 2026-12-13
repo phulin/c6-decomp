@@ -77,6 +77,7 @@ cpp_checks!(district_adjacency);
 cpp_checks!(district_placement);
 cpp_checks!(district_instance);
 cpp_checks!(stockpile);
+cpp_checks!(resource_effects);
 cpp_checks!(power);
 cpp_checks!(influence);
 cpp_checks!(envoy_orders);

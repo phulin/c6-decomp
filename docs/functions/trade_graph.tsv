@@ -63,10 +63,10 @@ rva	implementation	test	status	limits
 0x2c0c690	c6::trade::Manager::OnWarDeclared	tests/trade.cpp lifecycle, recorded_interruption	implemented	Storage order within each direction. External event relay. Archived position and RNG fields only.
 0x2c0c8d0	c6::trade::Manager::GetTempRoute	tests/trade.cpp graph_indexes	implemented	-
 0x2c0ca40	c6::trade::ModifierCounts::DestinationSpecialties	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
-0x2c0cb40	c6::trade::ModifierCounts::DestinationStrategic	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
-0x2c0cc30	c6::trade::ModifierCounts::DestinationLuxury	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
+0x2c0cb40	c6::trade::ModifierCounts::DestinationStrategic	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c0cc30	c6::trade::ModifierCounts::DestinationLuxury	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
 0x2c0cd20	c6::trade::ModifierCounts::OriginSpecialties	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
-0x2c0ce20	c6::trade::ModifierCounts::OriginBonus	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
-0x2c0cf10	c6::trade::ModifierCounts::OriginLuxury	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
-0x2c0d000	c6::trade::ModifierCounts::OriginStrategic	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
+0x2c0ce20	c6::trade::ModifierCounts::OriginBonus	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c0cf10	c6::trade::ModifierCounts::OriginLuxury	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c0d000	c6::trade::ModifierCounts::OriginStrategic	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
 0x2c66d40	c6::trade::Manager::IterateRoutes	tests/trade.cpp graph_indexes	implemented	-

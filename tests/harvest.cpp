@@ -294,7 +294,7 @@ void closest_and_scaling() {
     far.identity.location = {18, 11};
     f.plot.city_id = init::none;
     check(w.FindClosest(0, f.p, true, 0) == &far && !w.FindClosest(1, f.p, true, 0), "first slot wins tie");
-    w.players[0].city_bonus[capital] = 50;
+    f.city().EditResources().ChangeHarvestBonusModifier(50);
     check(w.CalculateHarvestYield(20, 0, f.p) == 21, "resource bonus requires owning city");
     f.plot.city_id = capital;
     f.plot.improvement = 0;
@@ -725,7 +725,7 @@ void harvest_start() {
           "empty deposit still sends start report");
     f.w.SetResourceType(f.p, copper, 4);
     f.grants.State(0).religion.ChangeFaithHarvestModifier(33);
-    f.w.players[0].city_bonus[capital] = 50;
+    f.city().EditResources().ChangeHarvestBonusModifier(50);
     f.w.resources[copper] = {{py::production, 20, mining}, {py::food, 10, 4},
                              {py::gold, 40}, {py::gold, -4}, {py::culture, 0}};
     check(f.manager().CanStart(ops::Operation{harvest_id}), "only first tech tested");

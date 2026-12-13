@@ -1,5 +1,6 @@
 #include "c6/city_yield.hpp"
 #include "c6/treasury.hpp"
+#include "c6/found_city.hpp"
 #include "c6/tourism.hpp"
 
 #include <algorithm>
@@ -557,25 +558,41 @@ Index CityYields::GetYieldFromMajorTradePartners(Index yield) const {
     return extra > 0 ? multiply(extra, q8(major_partners)) : 0;
 }
 
+namespace {
+template<class Visit>
+void for_local_resources(const CityYields& city, Visit visit) {
+    if (city.resources && city.resources->area) {
+        const auto& area = *city.resources->area;
+        for (Index i = 0; i < std::ssize(area.rules.defs.resources); ++i)
+            visit(area.CountLocalResourceTypes(i, true));
+    } else {
+        for (const auto count : city.local_resources) visit(count);
+    }
+}
+} // namespace
+
 // Linux XP2 RVA 0x28c6bc0
 Index CityYields::GetCalculatedResourceYieldByCount(Index yield) const {
     if (yield == -1) return 0;
-    const auto bonus = effects.at(yield).per_resource_count;
+    const auto bonus = resources ? resources->GetResourceYieldByCount(yield)
+                                 : effects.at(yield).per_resource_count;
     if (bonus <= 0) return 0;
     Index total = 0;
-    for (const auto count : local_resources) {
+    for_local_resources(*this, [&](Index count) {
         if (count > 0) total = add(total, product(product(count, bonus), count));
-    }
+    });
     return total;
 }
 
 // Linux XP2 RVA 0x28c6c70
 Index CityYields::GetCalculatedYieldByNumberOfResources(Index yield) const {
     if (yield == -1) return 0;
-    const auto bonus = effects.at(yield).per_resource_type;
+    const auto bonus = resources ? resources->GetYieldByNumberOfResources(yield)
+                                 : effects.at(yield).per_resource_type;
     if (bonus <= 0) return 0;
-    const auto count = std::ranges::count_if(local_resources, [](Index n) { return n > 0; });
-    return product(static_cast<Index>(count), bonus);
+    Index count = 0;
+    for_local_resources(*this, [&](Index n) { if (n > 0) ++count; });
+    return product(count, bonus);
 }
 
 // Linux XP2 RVA 0x28963f0

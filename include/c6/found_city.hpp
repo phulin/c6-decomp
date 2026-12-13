@@ -135,6 +135,23 @@ struct CityDistricts {
 struct CityResources {
     const WorkerCityID& city;
     const std::optional<CityYields>& rates;
+    const Record* parent = nullptr;
+    Id harvest_bonus = 0, extra = 0, diversity_bonus = 0;
+    std::vector<Id> terrain_modifiers{}, specific_modifiers{};
+    YieldIndexList by_count{}, by_type{};
+    std::optional<GrowthPlots> area{};
+
+    void Initialize(Record&, std::span<const Plot> plots);
+    [[nodiscard]] const Record& GetCity() const;
+    [[nodiscard]] Id CountLocalResources(Hash resource_class) const;
+    [[nodiscard]] Id GetResourceYieldByCount(Id yield) const;
+    [[nodiscard]] Id GetYieldByNumberOfResources(Id yield) const;
+    [[nodiscard]] Id GetHarvestBonusModifier() const;
+    void ChangeHarvestBonusModifier(Id delta);
+    void ChangeExtraAccumulationModifier(Id delta);
+    void ChangeExtraAccumulationForStrategicDiversityModifier(Id delta);
+    void ChangeExtraAccumulationSpecificResourceModifier(Id resource, Id delta);
+    void ChangeExtraAccumulationTerrainModifier(Id terrain, Id delta);
 };
 
 struct BuildingYieldRow {
@@ -215,6 +232,7 @@ struct Record {
     [[nodiscard]] const identity::CulturalIdentity& GetCulturalIdentity() const;
     [[nodiscard]] const religion::CityReligion& GetReligion() const;
     [[nodiscard]] const CityResources& GetResources() const;
+    [[nodiscard]] CityResources& EditResources();
     [[nodiscard]] const CityGold& GetGold() const;
     [[nodiscard]] const trade::CityTrade& GetTrade() const;
     [[nodiscard]] const CityCulture& GetCulture() const;

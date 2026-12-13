@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2bcbb00	c6::harvest::World::CanPlayerHarvestResource	tests/harvest.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
 0x2bcbe60	c6::harvest::World::CanUnitHarvestResource	tests/harvest.cpp eligibility	implemented	-
 0x2bcd360	c6::harvest::Player::IsPreventHarvestResource	tests/harvest.cpp eligibility	implemented	-
-0x2be3780	c6::harvest::World::CalculateHarvestYield	tests/harvest.cpp closest_and_scaling	implemented	Supplied city bonuses and initialized tech and civic trees.
+0x2be3780	c6::harvest::World::CalculateHarvestYield	tests/harvest.cpp closest_and_scaling	implemented	Live city harvest bonus and initialized tech and civic trees.
 0x2c12c70	c6::harvest::GetFormationClass	tests/harvest.cpp eligibility	implemented	-
 0x2d0bf00	c6::harvest::World::SetResourceType	tests/harvest.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
 0x2d0c470	c6::harvest::World::SetResourceCount	tests/harvest.cpp map_changes	implemented	-

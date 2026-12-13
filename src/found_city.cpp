@@ -5,6 +5,7 @@
 #include "c6/teleport_operations.hpp"
 #include "c6/terrain.hpp"
 #include "c6/plot_views.hpp"
+#include "c6/resource_effects.hpp"
 #include "c6/visibility.hpp"
 #include "c6/found_city_effects.hpp"
 #include "c6/formation_commands.hpp"
@@ -30,6 +31,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
     gold.record = this;
     faith.Initialize(view);
     turn.culture.Initialize(*this);
+    resources.Initialize(*this, {});
 }
 
 // Linux XP2 RVA 0x1fe6e30
@@ -825,6 +827,7 @@ void World::Initialize(Record& city, const Parameters& params) {
         if (live != rules->cities.end()) reset_plot_modifiers(*live);
     }
     city.districts.Initialize(city, *this);
+    BindResourcePlots(city, plots);
     city.growth.housing.housing_per_district = 0;
     city.max_unit_level = 2;
     city.unit_experience_q8 = 0;

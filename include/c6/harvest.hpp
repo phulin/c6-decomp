@@ -34,7 +34,6 @@ struct ChopBehavior {
 struct Player {
     Id prevent_harvest = 0;
     std::vector<ChopBehavior> behavior{};
-    std::map<Hash, Id> city_bonus{};
     const initialization::Player* live = nullptr;
     [[nodiscard]] bool IsPreventHarvestResource() const;
     [[nodiscard]] bool IsChopBanned(Id feature) const;
@@ -94,6 +93,7 @@ struct World {
     [[nodiscard]] Id GetDistrictZonedAtLocation(const CityBuildQueue&, Id plot) const;
     [[nodiscard]] Record* Find(Id player, Hash city) const;
     [[nodiscard]] Record* FindClosest(Id player, const Plot&, bool prefer_owner, Id owner) const;
+    [[nodiscard]] bool IsPreventHarvestResource(Id player) const;
     [[nodiscard]] Id CalculateHarvestYield(Id amount, Id player, const Plot&) const;
     [[nodiscard]] bool CanPlayerHarvestResource(const Plot*, Id player, bool visible_only,
                                               bool allow_improved, Preview* = nullptr) const;

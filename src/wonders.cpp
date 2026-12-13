@@ -285,10 +285,9 @@ bool World::IsChopBanned(Id player, Id feature) const {
 
 // Linux XP2 RVA 0x2bcd360
 bool World::IsPreventHarvestResource(Id player) const {
-    if (harvest) {
-        const auto it = harvest->players.find(player);
-        return it != harvest->players.end() && it->second.IsPreventHarvestResource();
-    }
+    if (harvest) return harvest->IsPreventHarvestResource(player);
+    const auto owner = builder.players.find(player);
+    if (owner != builder.players.end() && owner->second.stock) return owner->second.stock->IsPreventHarvestResource();
     const auto it = prevent_harvest.find(player);
     return it != prevent_harvest.end() && it->second > 0;
 }
@@ -324,11 +323,8 @@ bool World::CanPlayerRemoveFeature(const Plot* p, Id player, bool /* visible_onl
             const auto scaled = ProductionCosts{}.ComputeCostEscalation(1, change.amount, harvest->escalation, progress);
             auto amount = grants.AdjustForGameSpeed(scaled);
             if (const auto* city = harvest->FindClosest(player, *p, true, player)) {
-                const auto it = harvest->players.find(city->key.owner);
-                if (it != harvest->players.end() && it->second.city_bonus.contains(city->key.id)) {
-                    const auto bonus = it->second.city_bonus.at(city->key.id);
-                    amount = Id(Hash(amount) * (100u + Hash(bonus))) / 100;
-                }
+                const auto bonus = city->GetResources().GetHarvestBonusModifier();
+                amount = Id(Hash(amount) * (100u + Hash(bonus))) / 100;
             }
             if (const auto* key = feature_yield(builder.yields.defs.types, change.yield))
                 out->AddString(D::description, {key, {amount, change.yield}});

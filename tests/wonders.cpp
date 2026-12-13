@@ -372,7 +372,7 @@ void clearing_diagnostics() {
     f.culture.definitions.resize(1);
     auto& acquired = f.grants.players.at(0).techs.acquired;
     acquired = {false, false};
-    harvest.players[0].city_bonus[42] = 25;
+    f.city.EditResources().ChangeHarvestBonusModifier(25);
     f.plot.resource = f.plot.feature = f.plot.improvement = 0;
     f.cities.features[0].removable = true;
     harvest.resources[0] = {{py::gold, 40, 0}, {py::food, 0}, {py::science, -1}, {py::food, 12, 1}};

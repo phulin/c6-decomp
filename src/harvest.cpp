@@ -45,6 +45,7 @@ Id GetFormationClass(const initialization::StartingGrants& grants, const Startin
 
 // Linux XP2 RVA 0x2bcd360
 bool Player::IsPreventHarvestResource() const {
+    if (live && live->GetResources()) return live->GetResources()->IsPreventHarvestResource();
     return prevent_harvest > 0;
 }
 
@@ -116,7 +117,7 @@ Id World::Escalate(Id amount, Id player) const {
 
 Id World::ApplyBonus(Id amount, const Record* city) const {
     if (!city) return amount;
-    const Id bonus = lookup(State(city->key.owner).city_bonus, city->key.id);
+    const Id bonus = city->GetResources().GetHarvestBonusModifier();
     return percent(amount, add(100, bonus));
 }
 
@@ -137,6 +138,12 @@ bool World::Permitted(Id player, const Plot& p) const {
     return !tile.national_park && (!build.HasFallout(p.index) || build.can_work_fallout(player, p.index));
 }
 
+bool World::IsPreventHarvestResource(Id player) const {
+    const auto it = build.players.find(player);
+    if (it != build.players.end() && it->second.stock) return it->second.stock->IsPreventHarvestResource();
+    return State(player).IsPreventHarvestResource();
+}
+
 // Linux XP2 RVA 0x2bcbb00
 bool World::CanPlayerHarvestResource(const Plot* p, Id player, bool visible_only,
                                      bool allow_improved, Preview* out) const {
@@ -144,7 +151,7 @@ bool World::CanPlayerHarvestResource(const Plot* p, Id player, bool visible_only
     const auto& plot = build.yields.plots.at(p->index);
     if (plot.resource == -1 || (!allow_improved && plot.improvement != -1)) return false;
     const auto& rows = lookup(resources, plot.resource);
-    if (rows.empty() || !Permitted(player, *p) || State(player).IsPreventHarvestResource()) return false;
+    if (rows.empty() || !Permitted(player, *p) || IsPreventHarvestResource(player)) return false;
     if (visible_only) return true;
     if (out) {
         for (const auto& row : rows) {

@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x1fe56d0	c6::found_city::Record::IsCapital	tests/city_state.cpp test_components	implemented	-
 0x1fe5be0	c6::found_city::Record::GetCulturalIdentity	tests/city_state.cpp test_components	implemented	-
 0x2002a70	c6::found_city::Record::GetReligion	tests/city_state.cpp test_components	implemented	-
-0x2002be0	c6::found_city::Record::GetResources	tests/city_state.cpp test_components	implemented	Local resource counts and modifiers use the bound city yield view.
+0x2002be0	c6::found_city::Record::GetResources	tests/city_state.cpp test_components	implemented	Live resource component, map layers supplied through the city yield view.
 0x200de00	c6::found_city::Record::GetGold	tests/city_state.cpp test_components	implemented	Treasury rates require initialized yield rules.
 0x20216e0	c6::found_city::Record::SetAiController	tests/city_state.cpp identifiers	implemented	Stores the external controller ID only.
 0x20de150	c6::found_city::Record::GetCulture	tests/city_state.cpp test_components	implemented	-

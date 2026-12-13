@@ -120,8 +120,10 @@ visibility, district state and the corresponding map. Effect registration
 and event dispatch remain external.
 
 Supply [live Great Work yields](tourism.md) through `great_work_source`
-or set the whole amounts on the yield rows. The caller supplies route
-calculations and counts, local resource counts, city and queue effects,
+or set the whole amounts on the yield rows. A bound [resource component](stockpile.md)
+counts visible deposits with intact improvements by type. Isolated tests can supply
+those counts and the two resource bonuses. The caller supplies route
+calculations and counts, city and queue effects,
 current era, power, governor,
 diplomacy, happiness and loyalty. The religion component provides majority
 and followers. The worship callback resolves the founder and worship building.

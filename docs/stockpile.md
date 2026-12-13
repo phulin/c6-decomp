@@ -79,3 +79,51 @@ effects remain external. No direct random draw appears in these routines.
 The Iron result is a manual comparison to the archived observations. All other
 checks are unit tests derived from disassembly, including cap crossings, terrain,
 diversity and partial maintenance. No live native run or scheduler integration.
+
+## City resources and rule effects
+
+The [resource effect ledger](functions/resource_effects.tsv) links each function
+to a direct synthetic check. The local research in
+`c6-re/docs/linux-city-resources7-reader.md` establishes the reset of both yield
+lists. The `yield-monitor-headless-scope.json` audit identifies the class count
+used for trade. The pinned Linux XP2 disassembly supplies the branches,
+arguments and state changes. These checks involve no native execution.
+
+The city constructor calls the resource initializer at `0x2892eee`. The reset at
+`0x28c65d0` attaches the city, clears the general, harvest, diversity and extra
+amenity modifiers and initializes four independent lists. Yield lists include
+their out-of-range fallback. For a standalone record created before definition
+loading, `BindResourcePlots` completes allocation when the world binds its city
+yield view. This preserves existing values. The normal six-yield fallback
+applies to a view with no explicit yield definitions. Supply stable plot storage,
+visibility rules, working-city links and the plot rules' city roster.
+
+* Trade uses visible bonus, luxury and strategic counts from
+  `CountLocalResources` at `0x28c6780`. The class switch also accepts artifacts
+  and rejects all other hashes.
+  Working-city IDs are compared without checking the owner. Visibility uses the
+  querying city's owner. Deposits count once regardless of improvements.
+* City yields use `by_count` and `by_type` and query each type with the improved
+  flag. A pillaged tile drops out of those counts. The local luxury amenity
+  modifier uses the same live area. Harvest and removal read the city bonus
+  directly from the record. The builder player's stockpile supplies harvest
+  prevention when present.
+* Set `ResourceCity::live` to the record's resource component for extraction.
+  Bind each terrain view to its owning city. These views read modifier changes
+  at activation, including changes made after the views were created.
+
+`resource_effects::Arguments` supplies resolved definition indices, booleans
+and the signed Q8 amount. The host calls each effect's initializer and chooses
+the subject, application and removal time. City terrain and specific-resource
+effects require valid indices. Player accumulation and free extraction with
+resource −1 target accumulating types. The free grant path assumes dense rows
+with unique hashes and uses their resolved indices. Imported extraction is
+credited on activation. An ordinary free import uses the deal player's
+immediate import signal and stock change.
+
+The cap effect rejects a zero whole amount, includes only positive definition
+caps and reports once after all changes for the wildcard. An ineligible
+specific target succeeds silently. Removing an effect applies a separately
+scaled negative amount. The tests check these roundings, stacked harvest
+restrictions, the inverse access setting on removal and immediate luxury
+reallocation. Report delivery and the modifier scheduler remain external.

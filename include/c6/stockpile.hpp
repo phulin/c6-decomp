@@ -11,6 +11,8 @@
 
 namespace c6 {
 
+namespace found_city { struct CityResources; }
+
 enum class ResourceOwnership : std::int32_t { Owned, Imported, Exported };
 
 enum class ResourceClass { Other, Luxury, Bonus };
@@ -81,6 +83,7 @@ struct ResourceCity {
     const GrowthPlots* area = nullptr;  // Live diversity lookup overrides local_counts.
     std::span<const std::int32_t> specific_modifiers{};  // Overrides plot.specific_bonus.
     std::span<const std::int32_t> terrain_modifiers{};
+    const found_city::CityResources* live = nullptr; // Overrides supplied city modifiers and local counts.
 
     [[nodiscard]] std::int32_t GetExtraAccumulationModifier() const noexcept;
     [[nodiscard]] std::int32_t GetExtraAccumulationSpecificResourceModifier(std::int32_t type) const noexcept;
@@ -127,6 +130,11 @@ public:
     std::int32_t extra_per_owned_luxury = 0;
     std::int32_t extra_per_owned_bonus = 0;
 
+    void ChangePreventHarvestResource(std::int32_t delta) noexcept;
+    [[nodiscard]] bool IsPreventHarvestResource() const noexcept;
+    // Definition queries for effects that iterate over the player's resource indices.
+    [[nodiscard]] bool Accumulates(std::int32_t id) const;
+    [[nodiscard]] bool HasPositiveStockpileCap(std::int32_t id) const;
     void SetFullAccessOneStrategic(bool) noexcept;
     [[nodiscard]] bool IsFullAccessOneStrategic() const noexcept;
     [[nodiscard]] std::int32_t GetReservedResourceAmount(std::int32_t type) const noexcept;
@@ -198,6 +206,7 @@ private:
         std::int32_t power_demand_q8 = 0;
     };
     bool full_access_one_strategic_ = false;
+    std::int32_t prevent_harvest_ = 0;
     Economic economic_;
     std::vector<std::optional<ResourceConsumption>> consumption_;
     std::span<const ResourceDefinition> definitions_;
@@ -208,7 +217,6 @@ private:
     void RefreshLuxuries(const ResourceEffects& effects);
     [[nodiscard]] bool Valid(std::int32_t id) const noexcept;
     [[nodiscard]] bool HasDefinition(std::int32_t id) const noexcept;
-    [[nodiscard]] bool Accumulates(std::int32_t id) const;
     [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
 };
 

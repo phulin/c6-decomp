@@ -1,4 +1,5 @@
 #include "c6/stockpile.hpp"
+#include "c6/found_city.hpp"
 
 #include "c6/power.hpp"
 #include "c6/unit_activation.hpp"
@@ -48,6 +49,18 @@ bool PlayerResources::HasDefinition(Int id) const noexcept {
 bool PlayerResources::Accumulates(Int id) const {
     return HasDefinition(id) && consumption_[id] && consumption_[id]->accumulate;
 }
+
+bool PlayerResources::HasPositiveStockpileCap(Int id) const {
+    return HasDefinition(id) && consumption_[id] && consumption_[id]->stockpile_cap > 0;
+}
+
+// Linux XP2 RVA 0x242c590
+void PlayerResources::ChangePreventHarvestResource(Int delta) noexcept {
+    prevent_harvest_ = Add(prevent_harvest_, delta);
+}
+
+// Linux XP2 RVA 0x2bcd360
+bool PlayerResources::IsPreventHarvestResource() const noexcept { return prevent_harvest_ > 0; }
 
 // Linux XP2 RVA 0x2b6cf70
 Int PlayerResources::GetResourceAmount(Int id, Kind kind, bool subtract_reserved) const noexcept {
@@ -181,22 +194,24 @@ bool PlayerResources::IsObsolete(Int id, const ResourceEffects& effects) const {
 
 // Linux XP2 RVA 0x2b74d20
 Int ResourceCity::GetExtraAccumulationModifier() const noexcept {
-    return extra;
+    return live ? live->extra : extra;
 }
 
 // Linux XP2 RVA 0x2b74d30
 Int ResourceCity::GetExtraAccumulationSpecificResourceModifier(Int type) const noexcept {
-    return type >= 0 && std::cmp_less(type, specific_modifiers.size()) ? specific_modifiers[type] : 0;
+    const auto values = live ? std::span<const Int>{live->specific_modifiers} : specific_modifiers;
+    return type >= 0 && std::cmp_less(type, values.size()) ? values[type] : 0;
 }
 
 // Linux XP2 RVA 0x2b74d50
 Int ResourceCity::GetExtraAccumulationForStrategicDiversityModifier() const noexcept {
-    return diversity_bonus;
+    return live ? live->diversity_bonus : diversity_bonus;
 }
 
 // Linux XP2 RVA 0x21d5f70
 Int ResourceCity::GetExtraAccumulationTerrainModifier(Int terrain) const noexcept {
-    return terrain >= 0 && std::cmp_less(terrain, terrain_modifiers.size()) ? terrain_modifiers[terrain] : 0;
+    const auto values = live ? std::span<const Int>{live->terrain_modifiers} : terrain_modifiers;
+    return terrain >= 0 && std::cmp_less(terrain, values.size()) ? values[terrain] : 0;
 }
 
 Int PlayerResources::Extraction(const ResourceCity& city, const ResourcePlot& plot) const {
@@ -207,14 +222,15 @@ Int PlayerResources::Extraction(const ResourceCity& city, const ResourcePlot& pl
         rate = Add(rate, definition.improved_rate);
         rate = Add(rate, std::max(0, GetExtraAccumulationModifier(id)));
         rate = Add(rate, std::max(0, city.GetExtraAccumulationModifier()));
-        const Int specific = city.specific_modifiers.empty() ? plot.specific_bonus
+        const Int specific = !city.live && city.specific_modifiers.empty() ? plot.specific_bonus
             : city.GetExtraAccumulationSpecificResourceModifier(id);
         rate = Add(rate, std::max(0, specific));
         const Int diversity = city.GetExtraAccumulationForStrategicDiversityModifier();
         if (diversity > 0) {
+            const auto* area = city.live && city.live->area ? &*city.live->area : city.area;
             for (Int type = 0; Valid(type); ++type) {
                 if (!Accumulates(type)) continue;
-                const bool local = city.area ? city.area->CountLocalResourceTypes(type, true) > 0
+                const bool local = area ? area->CountLocalResourceTypes(type, true) > 0
                     : std::cmp_less(type, city.local_counts.size()) && city.local_counts[type] > 0;
                 if (local) rate = Add(rate, diversity);
             }
