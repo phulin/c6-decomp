@@ -23,6 +23,8 @@ struct Relationship {
     Int research_tech = -1, research_turn = -1;
     Int joint_target = -1, joint_turn = -1;
     Int war_turn = -1, aggressor = -1, aggressor_turn = -1;
+    bool shares_suzerain = false;
+    Int shared_turn = -1;
 };
 
 struct GovernorModifiers {
@@ -94,6 +96,9 @@ struct DiplomaticRelations : movement::Relations {
     [[nodiscard]] bool StartedWarWith(Int a, Int b) const;
     [[nodiscard]] Int GetWarType(Int a, Int b) const;
     [[nodiscard]] Int GetWarChangedTurn(Int a, Int b) const;
+    void SetSharesSuzerain(Int a, Int b, bool value, Int turn);
+    [[nodiscard]] bool SharesSuzerain(Int a, Int b) const;
+    [[nodiscard]] Int GetSharesSuzerainTurn(Int a, Int b) const;
     [[nodiscard]] Int GetAllianceType(Int a, Int b) const;
     [[nodiscard]] Int GetDeclaredAllianceTurn(Int a, Int b) const;
     void SetIsAllied(Int a, Int b, Int type, Int turn);

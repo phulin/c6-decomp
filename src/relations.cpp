@@ -181,6 +181,23 @@ Int DiplomaticRelations::GetWarChangedTurn(Int a, Int b) const {
     return a == b ? -1 : pairs.at(index(a, b)).war_turn;
 }
 
+// Linux XP2 RVA 0x2984ee0
+void DiplomaticRelations::SetSharesSuzerain(Int a, Int b, bool value, Int turn) {
+    auto& pair = pairs.at(index(a, b));
+    pair.shares_suzerain = value;
+    pair.shared_turn = turn;
+}
+
+// Linux XP2 RVA 0x2985010
+bool DiplomaticRelations::SharesSuzerain(Int a, Int b) const {
+    return a == b || pairs.at(index(a, b)).shares_suzerain;
+}
+
+// Linux XP2 RVA 0x2985030
+Int DiplomaticRelations::GetSharesSuzerainTurn(Int a, Int b) const {
+    return a == b ? -1 : pairs.at(index(a, b)).shared_turn;
+}
+
 // Linux XP2 RVA 0x2983b80
 Int DiplomaticRelations::GetAllianceType(Int a, Int b) const {
     return a == b ? -1 : alliance_types.at(index(a, b));

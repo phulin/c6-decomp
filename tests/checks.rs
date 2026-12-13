@@ -127,6 +127,7 @@ cpp_checks!(player_grants);
 cpp_checks!(player_bonuses);
 cpp_checks!(player_requirements);
 cpp_checks!(relation_requirements);
+cpp_checks!(envoy_requirements);
 cpp_checks!(research);
 cpp_checks!(research_init);
 cpp_checks!(production);

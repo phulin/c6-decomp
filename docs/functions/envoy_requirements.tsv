@@ -1,0 +1,27 @@
+rva	implementation	test	status	limits
+0x237c380	c6::requirements::PlayerCityStateProtector::OnInitialize	tests/envoy_requirements.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x237c5e0	c6::requirements::PlayerCityStateProtector::Test	tests/envoy_requirements.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x237c6a0	c6::requirements::PlayerCityStateProtector::OnTurnStarted	tests/envoy_requirements.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x23bd290	c6::requirements::PlayerHasGivenInfluenceTokens::OnInitialize	tests/envoy_requirements.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x23bd440	c6::requirements::PlayerHasGivenInfluenceTokens::Test	tests/envoy_requirements.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x23bd4e0	c6::requirements::PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken	tests/envoy_requirements.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x23c0630	c6::requirements::PlayerIsSuzerain::OnInitialize	tests/envoy_requirements.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0960	c6::requirements::PlayerIsSuzerain::Test	tests/envoy_requirements.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0a50	c6::requirements::PlayerIsSuzerain::OnPlayerGaveInfluenceToken	tests/envoy_requirements.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0aa0	c6::requirements::PlayerIsSuzerain::OnAllianceChanged	tests/envoy_requirements.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0b20	c6::requirements::PlayerIsSuzerainXType::OnInitialize	tests/envoy_requirements.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x23c0d20	c6::requirements::PlayerIsSuzerainXType::Test	tests/envoy_requirements.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x23c0e50	c6::requirements::PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken	tests/envoy_requirements.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x23f3c70	c6::requirements::PlayerIsSuzerainBonusEnabled::OnInitialize	tests/envoy_requirements.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x23f3da0	c6::requirements::PlayerIsSuzerainBonusEnabled::Test	tests/envoy_requirements.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x23f3de0	c6::requirements::PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged	tests/envoy_requirements.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x2400190	c6::requirements::PlayerCityStateProtector::OnInitialize lambda OnTurnStarted	tests/envoy_requirements.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x2414160	c6::requirements::PlayerHasGivenInfluenceTokens::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/envoy_requirements.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x24153d0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/envoy_requirements.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x24154b0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/envoy_requirements.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x24155b0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/envoy_requirements.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x24156b0	c6::requirements::PlayerIsSuzerainXType::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/envoy_requirements.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x241a980	c6::requirements::PlayerIsSuzerainBonusEnabled::OnInitialize lambda OnPlayerSuzerainUniqueBonusDisableChanged	tests/envoy_requirements.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x2984ee0	c6::diplomacy::DiplomaticRelations::SetSharesSuzerain	tests/envoy_requirements.cpp shared	implemented	Turn supplied. Diagnostic logging omitted.
+0x2985010	c6::diplomacy::DiplomaticRelations::SharesSuzerain	tests/envoy_requirements.cpp shared	implemented	-
+0x2985030	c6::diplomacy::DiplomaticRelations::GetSharesSuzerainTurn	tests/envoy_requirements.cpp shared	implemented	-

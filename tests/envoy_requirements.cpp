@@ -1,0 +1,196 @@
+#include "c6/envoy_requirements.hpp"
+
+#include "c6/dismissal_commands.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/relations.hpp"
+#include "c6/stats.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using namespace c6::requirements;
+using Int = std::int32_t;
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+struct Fixture {
+    diplomacy::DiplomaticRelations game{5};
+    diplomacy::PlayerDiplomacy diplomacy[5];
+    initialization::Player players[5];
+    PlayerView a{players[0]}, b{players[1]}, c{players[2]}, x{players[3]}, y{players[4]};
+    const PlayerView* views[5]{&a, &b, &c, &x, &y};
+    influence::PlayerInfluence influence[5];
+    dismissal_commands::Player levy[5];
+    influence::EnvoyOrders orders{game};
+    initialization::Configuration configuration;
+    Int turn = 7;
+    Int majors[3]{0, 1, 2};
+    PlayerSignals signals;
+    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(3),
+                      std::make_shared<ModifierObject>(0)};
+    PlayerQueries q{signals,
+        [](const Object& o) -> std::optional<Int> {
+            if (o) return o->instance_id;
+            return std::nullopt;
+        },
+        [this](Int id) { return id >= 0 && id < 5 ? views[id] : nullptr; },
+        nullptr, nullptr, &configuration};
+    RelationQueries r{game, turn, majors, [](Int) { return true; }};
+    EnvoyQueries envoys{r, orders};
+
+    Fixture() {
+        for (Int id = 0; id < 5; ++id) {
+            players[id].id = diplomacy[id].player = id;
+            game.players[id] = &diplomacy[id];
+            auto kind = id < 3 ? influence::Kind::major : influence::Kind::minor;
+            levy[id].level = influence::CivilizationLevel{id < 3, id >= 3};
+            orders.players.emplace(id, influence::EnvoyPlayer{influence[id], levy[id], kind});
+            orders.alive.push_back(id);
+        }
+    }
+};
+
+void shared() {
+    Fixture f;
+    auto& game = f.game;
+    check(game.SharesSuzerain(1, 1) && game.GetSharesSuzerainTurn(1, 1) == -1 &&
+          !game.SharesSuzerain(1, 0) && game.GetSharesSuzerainTurn(0, 1) == -1, "unset pairs");
+    game.SetSharesSuzerain(1, 0, true, 10);
+    check(game.SharesSuzerain(0, 1) && game.GetSharesSuzerainTurn(1, 0) == 10 &&
+          !game.SharesSuzerain(1, 2), "symmetric value and turn");
+    game.SetSharesSuzerain(0, 1, true, 12);
+    check(game.GetSharesSuzerainTurn(1, 0) == 12, "refresh date even on same value");
+    game.SetSharesSuzerain(0, 1, false, 15);
+    check(!game.SharesSuzerain(1, 0) && game.GetSharesSuzerainTurn(0, 1) == 15, "stop sharing");
+}
+
+void tokens() {
+    Fixture f;
+    PlayerHasGivenInfluenceTokens two(f.q, f.envoys, 767), zero(f.q, f.envoys);
+    check(two.Initialize(f.params) && !two.IsMet() && zero.Initialize(f.params) && zero.IsMet(),
+          "zero minimum and positive threshold");
+    auto& x = f.orders.players.at(3);
+    x.received[0] = 1;
+    x.virtual_tokens[0] = 1;
+    f.envoys.token.Emit(f.a, f.y, 1, 0, true);
+    check(!two.IsMet() && two.Test() == Met, "different recipient");
+    f.envoys.token.Emit(f.b, f.x, -3, 1, false);
+    check(two.IsMet(), "other sender triggers recount including virtual tokens");
+    x.virtual_tokens[0] = 0;
+    two.OnPlayerGaveInfluenceToken(f.a, f.x);
+    check(!two.IsMet(), "token loss");
+    f.params.context.reset();
+    check(zero.Initialize(f.params) && !zero.IsMet(), "missing context");
+}
+
+void suzerain() {
+    Fixture f;
+    PlayerIsSuzerain current(f.q, f.envoys);
+    check(current.Initialize(f.params) && current.Test() == NotMet, "no suzerain");
+    f.levy[3].suzerain = 0;
+    f.envoys.token.Emit(f.a, f.y, 1, -1, false);
+    check(!current.IsMet(), "other city");
+    f.envoys.token.Emit(f.b, f.x, 1, -1, false);
+    check(current.IsMet(), "direct suzerain");
+    f.levy[3].suzerain = 1;
+    current.OnPlayerGaveInfluenceToken(f.a, f.x);
+    check(!current.IsMet(), "changed suzerain");
+    f.game.SetSharesSuzerain(0, 1, true, f.turn);
+    f.r.allied.Emit(f.a, f.c, 0);
+    check(!current.IsMet(), "only the live suzerain's alliances trigger a refresh");
+    f.r.allied.Emit(f.b, f.c, 0);
+    check(current.IsMet(), "shared suzerain");
+    f.game.SetSharesSuzerain(1, 0, false, f.turn);
+    f.r.ended.Emit(f.a, f.b, 0);
+    check(!current.IsMet(), "sharing ended");
+    f.game.SetSharesSuzerain(0, 1, true, f.turn);
+    f.r.leveled.Emit(f.b, f.a, 2);
+    check(current.IsMet(), "level event");
+    f.params.subject = std::make_shared<ModifierObject>(4);
+    check(current.Initialize(f.params) && current.Test() == NeverMet, "minor cannot qualify");
+    f.params.subject.reset();
+    check(current.Initialize(f.params) && current.Test() == NeverMet, "missing subject");
+}
+
+void types() {
+    Fixture f;
+    f.configuration.slots[3].leader = 77;
+    f.configuration.slots[4].leader = 78;
+    f.envoys.inherited_leader = [](std::uint32_t hash) -> std::optional<Int> {
+        if (hash == 77 || hash == 78) return 6;
+        return std::nullopt;
+    };
+    PlayerIsSuzerainXType two(f.q, f.envoys, 6, 2 * 256), zero(f.q, f.envoys, 5);
+    check(two.Initialize(f.params) && zero.Initialize(f.params) && !zero.IsMet() && !two.IsMet(),
+          "zero still requires a suzerain");
+    f.levy[3].suzerain = 0;
+    f.envoys.token.Emit(f.b, f.y, 1, -1, false);
+    check(zero.IsMet() && !two.IsMet(), "unrelated token refreshes all minor counts");
+    f.levy[4].suzerain = 0;
+    two.OnPlayerGaveInfluenceToken(f.b, f.x);
+    check(two.IsMet(), "inherited leader type");
+    f.configuration.slots[4].leader = 99;
+    check(two.Test() == NotMet, "unknown leader");
+    f.configuration.slots[4].leader = 77;
+    f.orders.alive.pop_back();
+    check(two.Test() == NotMet, "dead minor excluded");
+}
+
+void unique_bonus() {
+    Fixture f;
+    PlayerIsSuzerainBonusEnabled enabled(f.q, f.envoys);
+    check(enabled.Initialize(f.params) && enabled.Test() == Met, "enabled");
+    f.orders.players.at(3).unique_bonus_disabled = 2;
+    f.envoys.disabled.Emit(nullptr, true);
+    f.envoys.disabled.Emit(&f.a, true);
+    check(enabled.IsMet(), "unrelated change ignored");
+    f.envoys.disabled.Emit(&f.x, false);
+    check(!enabled.IsMet(), "live disable count");
+    f.orders.players.at(3).unique_bonus_disabled = 0;
+    enabled.OnPlayerSuzerainUniqueBonusDisableChanged(&f.x, true);
+    check(enabled.IsMet(), "reenabled");
+    f.params.context.reset();
+    check(enabled.Initialize(f.params) && enabled.Test() == NeverMet, "missing player");
+}
+
+void protection() {
+    Fixture f;
+    Treasury treasury{3};
+    congress::Player congress;
+    stats::Stats stats{treasury, congress};
+    f.envoys.statistics = [&](Int player) { return player == 3 ? &stats : nullptr; };
+    PlayerCityStateProtector bounded(f.q, f.envoys, {511, 2 * 256});
+    PlayerCityStateProtector unbounded(f.q, f.envoys, {5 * 256, 0, true, true});
+    check(bounded.Initialize(f.params) && !bounded.IsMet() &&
+          unbounded.Initialize(f.params) && unbounded.IsMet(), "independent bounds");
+    stats.history.observations.wars[0] = 1;
+    f.r.started.Emit(&f.a);
+    check(!bounded.IsMet(), "only context turn");
+    f.r.started.Emit(&f.x);
+    check(bounded.IsMet(), "inclusive lower");
+    stats.history.observations.wars[0] = 2;
+    check(bounded.Test() == Met, "inclusive upper");
+    stats.history.observations.wars[0] = 3;
+    bounded.OnTurnStarted(f.x);
+    check(!bounded.IsMet() && unbounded.Test() == Met, "above upper");
+    f.params.subject = f.params.context;
+    check(unbounded.Initialize(f.params) && !unbounded.IsMet(), "self excluded");
+}
+} // namespace
+
+int main() try {
+    shared();
+    tokens();
+    suzerain();
+    types();
+    unique_bonus();
+    protection();
+    return 0;
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}
