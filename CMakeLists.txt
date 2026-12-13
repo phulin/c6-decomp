@@ -7,6 +7,8 @@ set(components random geometry map_turn terrain visibility contact calendar grow
 list(APPEND components sight_sharing)
 list(APPEND components unit_sight)
 list(APPEND components religion)
+list(APPEND components religion_effects)
+list(APPEND components religion_requirements)
 list(APPEND components religious_units)
 list(APPEND components apostle_operations)
 list(APPEND components religious_actions)

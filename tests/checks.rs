@@ -32,6 +32,8 @@ cpp_checks!(melee_operations);
 cpp_checks!(sight_sharing);
 cpp_checks!(unit_sight);
 cpp_checks!(religion);
+cpp_checks!(religion_effects);
+cpp_checks!(religion_requirements);
 cpp_checks!(religious_units);
 cpp_checks!(apostle_operations);
 cpp_checks!(religious_actions);

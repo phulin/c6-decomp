@@ -83,6 +83,11 @@ private:
     void ChangeCharges(Id& charges, Id delta, ops::Effects&);
 };
 
+// A city report uses the city component ID. Preserve the localization
+// arguments without rendering text. A missing definition gets an empty
+// name argument in XP2 and no name argument in the base operation.
+enum class NameArgument { omitted, empty, religion };
+
 struct SpreadRules {
     found_city::World& world;
     // Definition indices in collection iteration order.
@@ -91,6 +96,9 @@ struct SpreadRules {
     std::function<std::optional<bool>(const initialization::StartingUnit&)> inquisitor;
     const plot_yield::YieldTypes& indices;
     Id strength_multiplier = 200;
+    std::function<bool(Id)> observer_can_see{};
+    std::function<bool(PlotCoord)> local_visibility{};
+    std::function<void(const found_city::Record&, ops::Event, NameArgument)> city_report{};
 };
 
 struct Preview {

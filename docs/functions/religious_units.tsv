@@ -47,12 +47,12 @@ rva	implementation	test	status	limits
 0x2dacd60	c6::religious_units::SpreadReligion::GetOperationType	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
 0x2dacd90	c6::religious_units::SpreadReligion::SpreadReligion	tests/religious_units.cpp dispatch	implemented	-
 0x2dacdc0	c6::religious_units::SpreadReligion::CanStart	tests/religious_units.cpp eligibility	implemented	Resolved tag query. Numeric preview without localized text.
-0x2dad1f0	c6::religious_units::SpreadReligion::Start	tests/religious_units.cpp base_start	partial	Base flat grant. Observer, visibility and localized reports omitted.
+0x2dad1f0	c6::religious_units::SpreadReligion::Start	tests/religious_units.cpp base_start, spread_reports	implemented	Visibility queries supplied. Reports carry localization arguments.
 0x2dad800	c6::religious_units::SpreadReligion::GetEligibleTargetCity	tests/religious_units.cpp targets	implemented	Live record lookup by center coordinates.
 0x2dad960	c6::religious_units::SpreadReligion::ComputePressure	tests/religious_units.cpp pressure	implemented	Supplied strength multiplier. Damage from live roster.
 0x2dadaa0	c6::religious_units::SpreadReligion::MakeRequest	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
 0x2dadac0	c6::religious_units::SpreadReligion::GetOperationHash	tests/religious_units.cpp dispatch	implemented	-
 0x2dc85f0	c6::religious_units::xp2::SpreadReligion::GetOperationType	tests/religious_units.cpp dispatch	implemented	Supplied operation registry.
 0x2dc8620	c6::religious_units::xp2::SpreadReligion::SpreadReligion	tests/religious_units.cpp dispatch	implemented	-
-0x2dc8650	c6::religious_units::xp2::SpreadReligion::Start	tests/religious_units.cpp xp2_start, rejection	partial	Ordered yield definitions supplied. Observer, visibility and localized reports omitted.
+0x2dc8650	c6::religious_units::xp2::SpreadReligion::Start	tests/religious_units.cpp xp2_start, rejection, spread_reports	implemented	Ordered yields and visibility queries supplied. Reports carry localization arguments.
 0x2dc8cc0	c6::religious_units::xp2::SpreadReligion::GetOperationHash	tests/religious_units.cpp dispatch	implemented	-

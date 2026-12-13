@@ -1,5 +1,6 @@
 #include "c6/religious_units.hpp"
 #include "c6/found_city.hpp"
+#include "c6/plot_yield.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -339,17 +340,23 @@ bool RemoveHeresy::CanStart(const ops::Manager& manager, const ops::Operation&,
     return CheckTarget(manager, location, visible_only);
 }
 
-// Local factoring of both Start bodies. Observer and visibility checks only
-// gate presentation. Pressure, signals, charge reporting and disposal stay ordered.
+// Shared order of the base and expansion handlers.
 void SpreadReligion::ApplySpread(ops::Manager& manager, ops::StartData& data, bool per_population) const {
     auto& world = rules.world;
     auto& grants = world.grants;
     auto& actor = Actor(manager);
     auto& unit = actor.religion;
+    const auto observed = [&] { return rules.observer_can_see && rules.observer_can_see(actor.owner); };
+    if (observed()) {
+        const auto location = manager.operations.location;
+        manager.Send({ops::EventType(0xb6b48d9c), 0, location.x, location.y});
+    }
     const auto* plot = manager.context.has_plot ?
         world.religions.map.GetPlot(manager.operations.location) : nullptr;
     if (auto* city = GetEligibleTargetCity(manager, plot)) {
+        const bool visible = rules.local_visibility && rules.local_visibility(manager.operations.location);
         manager.Send({ops::EventType::started, hash, 0});
+        if (visible) manager.Send({ops::EventType(0x981a9186), 0xcfeda39a});
         const auto type = UnitReligion::GetReligionType(manager.unit);
         if (type != none) {
             const auto pressure = ComputePressure(manager, actor.owner != city->key.owner);
@@ -357,17 +364,33 @@ void SpreadReligion::ApplySpread(ops::Manager& manager, ops::StartData& data, bo
             if (Hash(actor.type) < grants.types.size() && unit.GetEvictPercent() > 0)
                 city->faith.RemoveOtherReligions(type, unit.GetEvictPercent());
             city->faith.AddReligiousPressure(type, pressure, actor.owner, world.religions);
+            const auto name = world.religions.GetReligion(type) ? NameArgument::religion :
+                              per_population ? NameArgument::empty : NameArgument::omitted;
+            constexpr auto report = ops::EventType(0x45b517d6);
+            if (rules.city_report) {
+                rules.city_report(*city, {report, Hash(rules.indices.faith), pressure >> 8,
+                                          type, city->view.location}, name);
+            }
             if (city->faith.GetMajorityReligion() == type && !initiated) {
+                const auto grant = [&](Id yield, Id amount) {
+                    grants.GrantYield(actor.owner, yield, whole(amount), rules.indices);
+                    if (!observed()) return;
+                    const auto& ids = rules.indices;
+                    const bool labeled = yield == ids.culture || yield == ids.faith ||
+                                         yield == ids.gold || yield == ids.science;
+                    manager.Send({report, Hash(yield), labeled ? std::optional{amount} : std::nullopt,
+                                  {}, manager.operations.location});
+                };
                 if (per_population) {
                     for (const auto yield : rules.yields) {
                         const auto flat_yield = unit.GetInitiationYield();
                         const auto rate = unit.GetInitiationYieldPopulation(yield);
                         auto amount = grants.AdjustForGameSpeed(Id(Wide{rate} * city->city.population));
                         if (yield == flat_yield) amount = add(amount, unit.GetInitiationAmount());
-                        if (amount > 0) grants.GrantYield(actor.owner, yield, whole(amount), rules.indices);
+                        if (amount > 0) grant(yield, amount);
                     }
                 } else if (const auto yield = unit.GetInitiationYield(); yield != none) {
-                    grants.GrantYield(actor.owner, yield, whole(unit.GetInitiationAmount()), rules.indices);
+                    grant(yield, unit.GetInitiationAmount());
                 }
             }
         }
@@ -383,13 +406,11 @@ void SpreadReligion::ApplySpread(ops::Manager& manager, ops::StartData& data, bo
     data.remove = true;
 }
 
-// Partial. Observer, visibility and localized reports omitted.
 // Linux XP2 RVA 0x2dad1f0
 void SpreadReligion::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
     ApplySpread(manager, data, false);
 }
 
-// Partial. Observer, visibility and localized reports omitted.
 // Linux XP2 RVA 0x2dc8650
 void xp2::SpreadReligion::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
     ApplySpread(manager, data, true);

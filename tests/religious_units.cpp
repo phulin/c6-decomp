@@ -1,4 +1,6 @@
 #include "c6/religious_units.hpp"
+#include "c6/religion_effects.hpp"
+#include "c6/religion_requirements.hpp"
 #include "c6/found_city.hpp"
 #include "c6/plot_yield.hpp"
 
@@ -432,6 +434,113 @@ void xp2_start() {
     f.unchanged_rng();
 }
 
+void spread_and_reception() {
+    namespace req = c6::requirements;
+    struct Scenario : Fixture {
+        req::ReligionSignals signals;
+        void CityChangedReligion(religion::CityReligion& row, Id old, Id current) override {
+            Fixture::CityChangedReligion(row, old, current);
+            const req::ReligionCity city{cities.players.at(1).cities.begin()->first, &row};
+            signals.conversion.Emit(&city, old, current);
+        }
+    } f;
+    auto& city = f.city(1, 2);
+    f.religions.religions.Edit().push_back({own, 0, origin, false, 1});
+    f.religions.ever_alive_cities = f.alive;
+    req::ReligionQueries queries{f.signals, f.balances, &f.religions, 10,
+        [](const auto& obj) { return obj->instance_id; },
+        [&](Id player) { return &f.grants.State(player).religion; }, {}, {}, {}, {}};
+    req::PlayerReligionReceived received{queries};
+    check(received.Initialize({std::make_shared<req::Definition>(),
+          std::make_shared<req::ModifierObject>(1), std::make_shared<req::ModifierObject>(0)}) &&
+          !received.IsMet(), "recipient starts with a different majority");
+    auto& unit = f.unit().religion;
+    religion_effects::AdjustUnitInitiationYieldPopulation reward;
+    check(reward.Initialize(2 * 256, faith), "population reward");
+    const auto stop = received.GetOnStateChanged().Subscribe([&](auto*, auto previous, auto current) {
+        check(previous == req::NotMet && current == req::Met && !city.faith.HasBeenInitiated(own) &&
+              unit.GetSpreadCharges() == 2, "reception before initiation and charge spend");
+        check(reward.Apply(unit), "apply reward during conversion");
+    });
+    check(f.manager().Execute(f.xp.MakeRequest(f.context)) == ops::Result::started &&
+          received.IsMet() && city.faith.HasBeenInitiated(own) &&
+          f.balances.players.at(0).GetFaithBalance() == 6 * 256,
+          "spread reads the live modifier after conversion");
+    stop();
+    f.unchanged_rng();
+}
+
+void spread_reports() {
+    constexpr auto location = ops::EventType(0xb6b48d9c);
+    constexpr auto visible = ops::EventType(0x981a9186);
+    constexpr auto report = ops::EventType(0x45b517d6);
+    Fixture f;
+    auto manager = f.manager();
+    f.rules.observer_can_see = [](Id owner) { return owner == 0; };
+    f.rules.local_visibility = [&](PlotCoord plot) {
+        check(plot == origin && f.events.size() == 1, "visibility sampled before start");
+        return true;
+    };
+    ops::StartData data;
+    f.base.Start(manager, f.node, data);
+    check(!data.action && data.remove && f.events == std::vector<ops::Event>{
+          {location, 0, origin.x, origin.y}}, "observer report even without a target");
+    f.events.clear();
+    auto& target = f.city(1, 2);
+    f.unit().religion.SetInitiationYield(gold);
+    f.unit().religion.SetInitiationAmount(-4);
+    f.unit().religion.SetForeignSpreadModifier(33);
+    f.rules.strength_multiplier = 125;
+    f.unit().health.damage = 22;
+    f.rules.city_report = [&](const auto& city, ops::Event event, NameArgument name) {
+        check(&city == &target && name == NameArgument::omitted &&
+              event == ops::Event{report, faith, 136, own, city.view.location} &&
+              city.faith.majority == own && f.rewards.empty(), "base pressure report after conversion");
+        f.trace.push_back("pressure");
+    };
+    f.base.Start(manager, f.node, data);
+    check(f.events == std::vector<ops::Event>{{location, 0, 0, 4},
+          {ops::EventType::started, f.base.hash, 0}, {visible, 0xcfeda39a},
+          {report, gold, -4, {}, origin}, {changed, 0, 1, 2}} &&
+          f.trace == std::vector<std::string>{"start", "city", "foreign", "followers",
+          "pressure", "grant", "charges", "moves", "moves"}, "base report order");
+    f.unchanged_rng();
+
+    Fixture g;
+    auto xp = g.manager();
+    auto& city = g.city(0, -1);
+    auto& state = g.unit().religion;
+    state.ChangeInitiationYieldPopulation(faith, 1);
+    state.ChangeInitiationYieldPopulation(gold, 2);
+    int queries = 0;
+    g.rules.observer_can_see = [&](Id) { return ++queries == 3; };
+    g.rules.local_visibility = [](PlotCoord) { return false; };
+    std::vector<NameArgument> names;
+    g.rules.city_report = [&](const auto& row, ops::Event event, NameArgument name) {
+        check(&row == &city && event == ops::Event{report, faith, 200, own, origin},
+              "XP2 city report independent of visibility");
+        names.push_back(name);
+    };
+    g.xp.Start(xp, g.node, data);
+    check(queries == 3 && g.events == std::vector<ops::Event>{
+          {ops::EventType::started, g.xp.hash, 0}, {report, gold, 6, {}, origin},
+          {changed, 0, 1, 2}}, "XP2 observer rechecked for each positive grant");
+    g.religions.religions.Edit().push_back({own, 0, origin});
+    g.xp.Start(xp, g.node, data);
+    check(names == std::vector<NameArgument>{NameArgument::empty, NameArgument::religion} &&
+          queries == 4, "XP2 missing name argument and already initiated report");
+    g.unchanged_rng();
+
+    Fixture h;
+    auto other_manager = h.manager();
+    h.city(0, -1);
+    h.rules.observer_can_see = [](Id) { return true; };
+    h.unit().religion.SetInitiationYield(indices.food);
+    h.base.Start(other_manager, h.node, data);
+    check(h.events.at(2) == ops::Event{report, Hash(indices.food), {}, {}, origin},
+          "unsupported yield still reports with empty text");
+}
+
 void rejection() {
     Fixture f;
     auto manager = f.manager();
@@ -476,6 +585,8 @@ int main() {
         grant_yield();
         base_start();
         xp2_start();
+        spread_and_reception();
+        spread_reports();
         rejection();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

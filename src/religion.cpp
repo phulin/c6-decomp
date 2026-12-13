@@ -72,7 +72,7 @@ void allocate(List& list, I32 population, Q8 total) {
 }
 
 const ReligionData* adopted_religion(const PlayerReligion& owner, const GameReligion& game) {
-    if (!owner.adopts_ally_religions || owner.suzerain == none) return nullptr;
+    if (!owner.AdoptsAllyFoundedReligions() || owner.suzerain == none) return nullptr;
     const auto* founded = game.GetReligionCreatedByPlayer(owner.suzerain);
     return founded && founded->type > 0 ? founded : nullptr;
 }
@@ -99,6 +99,55 @@ const ReligionData* GameReligion::GetReligionCreatedByPlayer(Id player) const {
     for (const auto& row : GetReligions()) if (row.founder == player) return &row;
     return nullptr;
 }
+
+// Linux XP2 RVA 0x2b61020
+bool PlayerReligion::IsReligionCreatedBy(Id type, Id founder, const GameReligion& game) const {
+    const auto* row = game.GetReligionCreatedByPlayer(id);
+    return row && row->type == type && row->founder == founder;
+}
+
+// Linux XP2 RVA 0x217a440
+bool PlayerReligion::GainsFounderBeliefOfMajorityReligion() const { return majority_founder_belief; }
+
+// Linux XP2 RVA 0x2421290
+void PlayerReligion::SetFounderBeliefOfMajorityReligion(bool value) { majority_founder_belief = value; }
+
+// Linux XP2 RVA 0x2b61600
+bool PlayerReligion::GainsAllFollowerBeliefs() const { return all_follower_beliefs; }
+
+// Linux XP2 RVA 0x2b61610
+void PlayerReligion::SetGainsAllFollowerBeliefs(bool value) { all_follower_beliefs = value; }
+
+// Linux XP2 RVA 0x28c52b0
+bool PlayerReligion::AdoptsAllyFoundedReligions() const { return adopts_ally_religions; }
+
+// Linux XP2 RVA 0x2b61650
+void PlayerReligion::SetAdoptsAllyFoundedReligions(bool value) { adopts_ally_religions = value; }
+
+// Linux XP2 RVA 0x2b616f0
+void PlayerReligion::SetSpreadModifier(Id amount, Id technology, Id extra) {
+    spread_modifier = amount;
+    spread_tech = technology;
+    tech_modifier = extra;
+}
+
+// Linux XP2 RVA 0x24222a0
+void PlayerReligion::ChangeSpreadDistance(Id delta) { spread_distance = add(spread_distance, delta); }
+
+// Linux XP2 RVA 0x2b625d0
+Id PlayerReligion::GetSpreadDistance() const { return spread_distance; }
+
+// Linux XP2 RVA 0x2422200
+void ReligionData::SetAwardsEnvoy(bool value) { awards_envoy = value; }
+
+// Linux XP2 RVA 0x28c5460
+bool ReligionData::IsAwardsEnvoy() const { return awards_envoy; }
+
+// Linux XP2 RVA 0x2422250
+void ReligionData::SetAutoSpreadsToNewCities(bool value) { auto_spreads = value; }
+
+// Linux XP2 RVA 0x2d9e7b0
+bool ReligionData::IsAutoSpreadsToNewCities() const { return auto_spreads; }
 
 // Linux XP2 RVA 0x2b61290
 bool PlayerReligion::HasLaunchedInquisition() const {
@@ -598,7 +647,7 @@ void CityReligion::RecomputeFollowers(Id previous, Id responsible, const GameRel
     const bool initiated = HasBeenInitiated(current);
     if (!initiated && owner.level == minor_level) {
         const auto* data = game.GetReligion(current);
-        if (data && data->awards_envoy) game.effects.GiveFreeTokenToPlayer(data->founder, owner.id);
+        if (data && data->IsAwardsEnvoy()) game.effects.GiveFreeTokenToPlayer(data->founder, owner.id);
     }
     game.effects.CityChangedReligion(*this, previous, current);
     if (!initiated) SetInitiated(current, true);
@@ -625,7 +674,7 @@ void CityReligion::DoPopulationChange(I32 delta, const GameReligion& game) {
 
 // Linux XP2 RVA 0x28c4d70
 void CityReligion::OnPlayerGaveInfluenceToken(const GameReligion& game) {
-    if (!parent->owner.is_major && parent->owner.adopts_ally_religions) {
+    if (!parent->owner.is_major && parent->owner.AdoptsAllyFoundedReligions()) {
         RecomputeFollowers(majority, none, game);
     }
 }
@@ -825,7 +874,7 @@ Q8 PlayerReligion::GetAdjacentCityReligiousPressure(Id type, const CityReligion&
     const auto distance = game.map.GetPlotDistance(game.map.GetPlotIndex(source.parent->location),
                                                    game.map.GetPlotIndex(target.parent->location));
     if (source.GetMajorityReligion() != type) return 0;
-    Q8 pressure = distance <= spread_distance ? source.GetPressureFromCity(game) : 0;
+    Q8 pressure = distance <= GetSpreadDistance() ? source.GetPressureFromCity(game) : 0;
     pressure = add(pressure, game.effects.TradePressure(source, target, type, false));
     return add(pressure, game.effects.TradePressure(source, target, type, true));
 }

@@ -2,6 +2,8 @@
 
 [Function and test index](functions/religion.tsv). The reconstruction uses the Linux XP2 library from build 15296837 with SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. The call sites in `target/inventory/edges.tsv` and profile entries in `worklist.tsv` led to the player and city functions. Branches, field writes and rounding come from disassembly of the pinned library. The pressure parameters default to the ordinary values in `Base/assets/gameplay/data/globalparameters.xml` with Standard speed. Supply the active rules for other configurations.
 
+See [religion modifiers](religion_modifiers.md) for the spread effects, founder benefits and requirements that listen for changes in these components.
+
 ## Player activation
 
 The player turn manager calls `DoReligion` at `0x2ba0c01` between culture and Great People. An `ActivationEffects::Run` implementation can call `player.DoReligion(game, inputs, effects)` for `ActivationStep::religion`. Use `FaithInputs{world.religion}` with the same `c6::world::Religion` that [selects the pantheon player](turn.md). This keeps one balance and pantheon per player. The caller supplies current human and anarchy flags, notification acceptance, city faith in owned city order, diplomacy results for living majors, definitions and external yield terms. All borrowed views must remain valid throughout the call.

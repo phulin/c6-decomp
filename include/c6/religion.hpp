@@ -44,6 +44,11 @@ struct ReligionData {
 
     Id anyone_condemns_favor = 0;
     bool condemn_prohibited = false;
+    bool auto_spreads = false;
+    [[nodiscard]] bool IsAutoSpreadsToNewCities() const;
+    void SetAutoSpreadsToNewCities(bool);
+    [[nodiscard]] bool IsAwardsEnvoy() const;
+    void SetAwardsEnvoy(bool);
     [[nodiscard]] bool IsAnyoneCondemns() const;
     [[nodiscard]] Id GetAnyoneCondemnsFavor() const;
     void ChangeAnyoneCondemnsFavor(Id);
@@ -199,6 +204,18 @@ struct PlayerReligion {
     Id start_inquisition_charges = -1;
     Id combat_loss = 0;
     std::vector<Id> strength_by_religion{}; // Indexed by the religion definition collection.
+    bool all_follower_beliefs = false;
+    bool majority_founder_belief = false;
+    [[nodiscard]] bool GainsAllFollowerBeliefs() const;
+    void SetGainsAllFollowerBeliefs(bool);
+    [[nodiscard]] bool GainsFounderBeliefOfMajorityReligion() const;
+    void SetFounderBeliefOfMajorityReligion(bool);
+    [[nodiscard]] bool AdoptsAllyFoundedReligions() const;
+    void SetAdoptsAllyFoundedReligions(bool);
+    [[nodiscard]] bool IsReligionCreatedBy(Id type, Id founder, const GameReligion&) const;
+    void SetSpreadModifier(Id amount, Id technology, Id extra);
+    void ChangeSpreadDistance(Id delta);
+    [[nodiscard]] Id GetSpreadDistance() const;
     void ChangeUnitsReligionStrengthByReligion(Id index, Id delta);
     [[nodiscard]] Id GetUnitsReligionStrengthByReligion(Id type, Id index) const;
     [[nodiscard]] Id GetCombatLoss() const;

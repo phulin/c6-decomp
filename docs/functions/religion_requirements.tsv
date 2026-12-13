@@ -1,0 +1,42 @@
+rva	implementation	test	status	limits
+0x2374b60	c6::requirements::CityFollowsPantheon::OnInitialize	tests/religion_requirements.cpp pantheons	implemented	Bound signal
+0x2374c90	c6::requirements::CityFollowsPantheon::Test	tests/religion_requirements.cpp pantheons	implemented	Live modifier interfaces supplied
+0x2374d10	c6::requirements::CityFollowsPantheon::OnCityChangedPantheon	tests/religion_requirements.cpp pantheons	implemented	-
+0x2374d90	c6::requirements::CityFollowsReligion::OnInitialize	tests/religion_requirements.cpp city_religion	implemented	Bound signal
+0x2374ec0	c6::requirements::CityFollowsReligion::Test	tests/religion_requirements.cpp city_religion	implemented	Live modifier interfaces supplied
+0x2374fd0	c6::requirements::CityFollowsReligion::OnCityChangedReligion	tests/religion_requirements.cpp city_religion	implemented	-
+0x2379c30	c6::requirements::FoundedNoReligion::OnInitialize	tests/religion_requirements.cpp founders	implemented	Bound signal
+0x2379d60	c6::requirements::FoundedNoReligion::Test	tests/religion_requirements.cpp founders	implemented	Live modifier interfaces supplied
+0x2379db0	c6::requirements::FoundedNoReligion::OnReligionFounded	tests/religion_requirements.cpp founders	implemented	-
+0x237ef30	c6::requirements::PlayerFoundedOurReligion::OnInitialize	tests/religion_requirements.cpp majorities	implemented	Bound signal
+0x237f060	c6::requirements::PlayerFoundedOurReligion::Test	tests/religion_requirements.cpp majorities	implemented	Live modifier interfaces supplied
+0x237f100	c6::requirements::PlayerFoundedOurReligion::OnCityChangesReligion	tests/religion_requirements.cpp majorities	implemented	-
+0x237f1f0	c6::requirements::PlayerFoundedReligionWithBelief::OnInitialize	tests/religion_requirements.cpp founders	implemented	Resolved argument supplied
+0x237f380	c6::requirements::PlayerFoundedReligionWithBelief::Test	tests/religion_requirements.cpp founders	implemented	Live modifier interfaces supplied
+0x237f440	c6::requirements::PlayerFoundedReligionWithBelief::OnBeliefAddedToReligion	tests/religion_requirements.cpp founders	implemented	-
+0x2384cc0	c6::requirements::PlayerHasPantheon::OnInitialize	tests/religion_requirements.cpp pantheons	implemented	Bound signal
+0x2384df0	c6::requirements::PlayerHasPantheon::Test	tests/religion_requirements.cpp pantheons	implemented	Live modifier interfaces supplied
+0x2384e70	c6::requirements::PlayerHasPantheon::OnCityChangedPantheon	tests/religion_requirements.cpp pantheons	implemented	-
+0x2386c00	c6::requirements::PlayerIsReligionFounder::Test	tests/religion_requirements.cpp founders	implemented	Live modifier interfaces supplied
+0x2387400	c6::requirements::PlayerMajorityReligionIsOwner::OnInitialize	tests/religion_requirements.cpp majorities	implemented	Bound signal
+0x2387530	c6::requirements::PlayerMajorityReligionIsOwner::Test	tests/religion_requirements.cpp majorities	implemented	Live modifier interfaces supplied
+0x2387620	c6::requirements::PlayerMajorityReligionIsOwner::OnCityChangedReligion	tests/religion_requirements.cpp majorities	implemented	-
+0x2388800	c6::requirements::PlayerReligionNotReceived::OnInitialize	tests/religion_requirements.cpp reception	implemented	Resolved argument supplied
+0x23889b0	c6::requirements::PlayerReligionNotReceived::Test	tests/religion_requirements.cpp reception	implemented	Live modifier interfaces supplied
+0x2388b00	c6::requirements::PlayerReligionNotReceived::OnCityChangedReligion	tests/religion_requirements.cpp reception	implemented	-
+0x2388b70	c6::requirements::PlayerReligionReceived::OnInitialize	tests/religion_requirements.cpp reception	implemented	Bound signal
+0x2388ca0	c6::requirements::PlayerReligionReceived::Test	tests/religion_requirements.cpp reception	implemented	Live modifier interfaces supplied
+0x2388db0	c6::requirements::PlayerReligionReceived::OnCityChangedReligion	tests/religion_requirements.cpp reception	implemented	-
+0x23baf10	c6::requirements::PlayerFoundedNoReligion::OnInitialize	tests/religion_requirements.cpp founders	implemented	Bound signal
+0x23bb040	c6::requirements::PlayerFoundedNoReligion::Test	tests/religion_requirements.cpp founders	implemented	Live modifier interfaces supplied
+0x23bb090	c6::requirements::PlayerFoundedNoReligion::OnReligionFounded	tests/religion_requirements.cpp founders	implemented	-
+0x23fd840	c6::requirements::CityFollowsPantheon::OnInitialize callback	tests/religion_requirements.cpp pantheons	implemented	-
+0x23fd920	c6::requirements::CityFollowsReligion::OnInitialize callback	tests/religion_requirements.cpp city_religion	implemented	-
+0x23ff910	c6::requirements::FoundedNoReligion::OnInitialize callback	tests/religion_requirements.cpp founders	implemented	-
+0x2400cf0	c6::requirements::PlayerFoundedOurReligion::OnInitialize callback	tests/religion_requirements.cpp majorities	implemented	-
+0x2400dd0	c6::requirements::PlayerFoundedReligionWithBelief::OnInitialize callback	tests/religion_requirements.cpp founders	implemented	-
+0x2403950	c6::requirements::PlayerHasPantheon::OnInitialize callback	tests/religion_requirements.cpp pantheons	implemented	-
+0x2404880	c6::requirements::PlayerMajorityReligionIsOwner::OnInitialize callback	tests/religion_requirements.cpp majorities	implemented	-
+0x2404de0	c6::requirements::PlayerReligionNotReceived::OnInitialize callback	tests/religion_requirements.cpp reception	implemented	-
+0x2404ec0	c6::requirements::PlayerReligionReceived::OnInitialize callback	tests/religion_requirements.cpp reception	implemented	-
+0x24131f0	c6::requirements::PlayerFoundedNoReligion::OnInitialize callback	tests/religion_requirements.cpp founders	implemented	-
