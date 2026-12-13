@@ -28,3 +28,21 @@ Tests cover the two roster orders, the first joint partner, event direction, the
 These three leaves always return the met state when evaluated. A triggered definition skips initial evaluation and emits a pulse on each applicable event. Forward the deal context's enactment callback to `RelationQueries::deal_enacted` and player turn notifications to `started`. The enacted check requires two distinct matching participants in either order. The turn check and the shield condition refresh on the context player's turn.
 
 At `0x23898c0`, a deal involving the subject is scanned for the peace subtype. Virtual slot `0x18` on the Linux agreement item points to `GetSubType`. Each other term originating from the subject assigns the fixed value 10. The amount and number of terms do not increase that value. Peace and a value strictly above the whole part of `AgreementValue` record promise `0xc704ab6b` for the context player against the subject at the current turn. Supply the shared promise history writer through `add_incursion`. The deal handler itself does not invalidate the shield condition.
+
+## Treaties, demands and promises
+
+`TreatySignals` binds eleven requirement types to player views, diplomatic
+relations, the active deal manager and proposal effects. Forward the
+corresponding events with players in native order. Delegation, embassy and
+demand callbacks expect the subject first. Open borders, defensive pacts
+and spy detection expect the context first. Denouncement only checks
+the recipient. A subject's turn refreshes alliances, friendship and
+denouncements of living major friends.
+
+The open borders test accepts a directed grant, alliance or permanent
+alliance. A positive grace period adds a context turn listener. The elapsed
+turn count must be nonnegative and strictly below the period. Detection
+updates the context player's promise about the subject before emitting
+the requirement pulse. The [direct tests](functions/treaty_requirements.tsv)
+use synthetic relations, active deals and a live promise record. No
+engine comparison was run for these cases.
