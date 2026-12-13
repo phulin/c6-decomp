@@ -4,6 +4,16 @@
 
 namespace c6::modifiers::events {
 
+// Linux XP2 RVA 0x254e760
+ObjectTypeId IRandomInterface::GetInterfaceTypeId() {
+    return std::bit_cast<ObjectTypeId>(std::array{0x4b78331698880eb5ULL, 0x643948eb8e6a1bbeULL});
+}
+
+// Linux XP2 RVA 0x2556550
+ObjectTypeId IUnitDeathInterface::GetInterfaceTypeId() {
+    return std::bit_cast<ObjectTypeId>(std::array{0x4134b5a78d36ca24ULL, 0xcf59d8cde201efafULL});
+}
+
 // Linux XP2 RVA 0x2561e60
 ObjectTypeId IAllianceInterface::GetInterfaceTypeId() {
     return std::bit_cast<ObjectTypeId>(std::array{0x4330895d9e5242bbULL, 0xfe69add9e4314994ULL});
@@ -196,10 +206,6 @@ GameEffects::IProposedCombatInterface::IProposedCombatInterface() {
 GameEffects::IRandomInterface::IRandomInterface() {
     throw "TODO: reconstruct 0x2424990";
 }
-// XP2 pending 0x254e760
-GameEffects::ModifierObjectInterfaceTypeId GameEffects::IRandomInterface::GetInterfaceTypeId() {
-    throw "TODO: reconstruct 0x254e760";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -231,10 +237,6 @@ GameEffects::ITradeRouteInterface::ITradeRouteInterface() {
 // XP2 pending 0x2424a80
 GameEffects::IUnitDeathInterface::IUnitDeathInterface() {
     throw "TODO: reconstruct 0x2424a80";
-}
-// XP2 pending 0x2556550
-GameEffects::ModifierObjectInterfaceTypeId GameEffects::IUnitDeathInterface::GetInterfaceTypeId() {
-    throw "TODO: reconstruct 0x2556550";
 }
 #endif // XP2 scaffold
 

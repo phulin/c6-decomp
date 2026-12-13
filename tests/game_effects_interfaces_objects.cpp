@@ -10,6 +10,8 @@ int main() {
             if (id.bytes[i] != static_cast<unsigned char>(bytes[i]))
                 throw std::runtime_error("interface GUID in Linux byte order");
     };
+    check(IRandomInterface::GetInterfaceTypeId(), "\xb5\x0e\x88\x98\x16\x33\x78\x4b\xbe\x1b\x6a\x8e\xeb\x48\x39\x64");
+    check(IUnitDeathInterface::GetInterfaceTypeId(), "\x24\xca\x36\x8d\xa7\xb5\x34\x41\xaf\xef\x01\xe2\xcd\xd8\x59\xcf");
     check(IAllianceInterface::GetInterfaceTypeId(), "\xbb\x42\x52\x9e\x5d\x89\x30\x43\x94\x49\x31\xe4\xd9\xad\x69\xfe");
     check(IBeliefInterface::GetInterfaceTypeId(), "\x60\xee\x58\xdc\x48\x2b\x7d\x44\xb9\xdf\xe6\x23\xa6\x7c\xa1\x69");
     check(ICityInterface::GetInterfaceTypeId(), "\x84\xb7\x7b\xde\x7f\x1e\x45\x42\x95\xd5\x51\x72\x02\xf0\xcb\x64");
@@ -152,11 +154,6 @@ void test_0x2424990() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2424990";
 }
-// XP2 test 0x254e760
-void test_0x254e760() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254e760";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -192,11 +189,6 @@ void test_0x242fee0() {
 void test_0x2424a80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2424a80";
-}
-// XP2 test 0x2556550
-void test_0x2556550() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2556550";
 }
 #endif // XP2 scaffold
 

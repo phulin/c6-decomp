@@ -1,42 +1,54 @@
 #pragma once
 
+#include "c6/game_effects_interfaces_objects.hpp"
+#include "c6/combat_results.hpp"
+
+namespace c6::requirements { struct CombatConditions; }
+
+namespace c6::modifiers::events {
+
+struct CombatResultsInterface : ObjectInterface {
+    virtual const ranged_operations::Results* GetCombatResults() const = 0;
+};
+
+// The caller keeps the combat record alive for the lifetime of the temporary object.
+struct CombatResultsObject final : ModifierObject, CombatResultsInterface, PlotInterface, RandomInterface {
+    CombatResultsObject(Objects& objects, const ranged_operations::Results* results);
+    ObjectTypeId GetTypeId() const override;
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    bool IsTemporary() const;
+    bool Less(const ModifierObject& other) const override;
+    bool Equal(const ModifierObject& other) const override;
+    const ranged_operations::Results* GetCombatResults() const override;
+    const Map::Plot* GetPlot() const override;
+    Id GetPlotIndex() const override;
+    PlotCoord GetPlotLocation() const override;
+    bool IsFixedLocation() const;
+    Id GetRandomValue(Id index) const override;
+private:
+    Objects& objects;
+    const ranged_operations::Results* results;
+    std::array<Id, 3> rolls;
+};
+
+Object MakeObject(Objects& objects, const ranged_operations::Results* results);
+void BindCombatResults(Objects&, requirements::CombatConditions&);
+
+} // namespace c6::modifiers::events
+
 #if 0 // XP2 scaffold
 // GameEffects::Objects::CombatResults
 namespace GameEffects::Objects {
 class CombatResults : public GameEffects::Objects::ModifierObject, public GameEffects::ICombatResultsInterface, public GameEffects::IPlotInterface, public GameEffects::IRandomInterface {
 public:
-    // XP2 declaration 0x2372b80
-    CombatResults(const GameCore::Combat::Results * results);
     // XP2 declaration 0x2372c40
     virtual ~CombatResults();  // virtual slot 0
-    // XP2 declaration 0x2372c60
-    virtual GameEffects::ModifierObjectTypeId GetTypeId() const;  // virtual slot 2
-    // XP2 declaration 0x2372d00
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x2372df0
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x2373020
-    virtual bool IsTemporary() const;  // virtual slot 10
     // XP2 declaration 0x2372c80
     virtual std::__1::string GetTypeName() const;  // virtual slot 8
     // XP2 declaration 0x2372cc0
     virtual std::__1::string GetName() const;  // virtual slot 7
-    // XP2 declaration 0x2372f30
-    virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x2372fc0
-    virtual bool operator==(const GameEffects::IModifierObject & rhs) const;  // virtual slot 24
-    // XP2 declaration 0x2373030  stock effect-adapter
-    virtual const GameCore::Combat::Results * GetCombatResults() const;  // virtual slot 26
-    // XP2 declaration 0x2373050  stock effect-adapter
-    virtual const GameEffects::PlotReference GetPlot() const;  // virtual slot 27
-    // XP2 declaration 0x23730a0  stock effect-adapter
-    virtual const GameEffects::PlotIndex GetPlotIndex() const;  // virtual slot 28
-    // XP2 declaration 0x23730e0  stock effect-adapter
-    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 29
-    // XP2 declaration 0x2434eb0  stock effect-adapter
-    virtual bool IsFixedLocation() const;  // virtual slot 30
-    // XP2 declaration 0x2373120
-    virtual int GetRandomValue(int iIndex) const;  // virtual slot 31
 private:
     const GameCore::Combat::Results * m_CombatResults;  // offset 0x110
     enum RandNumber { size = 3, };

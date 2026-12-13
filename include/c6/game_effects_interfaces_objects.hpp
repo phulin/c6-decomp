@@ -1,9 +1,15 @@
 #pragma once
 
-#include "c6/modifiers.hpp"
+#include "c6/effect_owners.hpp"
 
 namespace c6::modifiers::events {
 
+struct RandomInterface : ObjectInterface {
+    virtual Id GetRandomValue(Id index) const = 0;
+};
+
+struct IRandomInterface { static ObjectTypeId GetInterfaceTypeId(); };
+struct IUnitDeathInterface { static ObjectTypeId GetInterfaceTypeId(); };
 struct IAllianceInterface { static ObjectTypeId GetInterfaceTypeId(); };
 struct IBeliefInterface { static ObjectTypeId GetInterfaceTypeId(); };
 struct ICityInterface { static ObjectTypeId GetInterfaceTypeId(); };
@@ -231,8 +237,6 @@ class IRandomInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x2424990
     IRandomInterface();
-    // XP2 declaration 0x254e760
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual int GetRandomValue(int) const = 0;  // virtual slot 0
 };
@@ -293,8 +297,6 @@ class IUnitDeathInterface : public GameEffects::IModifierObjectInterface {
 public:
     // XP2 declaration 0x2424a80
     IUnitDeathInterface();
-    // XP2 declaration 0x2556550
-    static GameEffects::ModifierObjectInterfaceTypeId GetInterfaceTypeId();
     // No separate body
     virtual const GameCore::UnitTypes GetVictimUnitType() const = 0;  // virtual slot 0
     // No separate body
