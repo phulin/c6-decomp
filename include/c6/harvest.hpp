@@ -31,6 +31,7 @@ struct Player {
     Id prevent_harvest = 0, faith_percent = 0;
     std::vector<ChopBehavior> behavior{};
     std::map<Hash, Id> city_bonus{};
+    const initialization::Player* live = nullptr;
     [[nodiscard]] bool IsPreventHarvestResource() const;
     [[nodiscard]] bool IsChopBanned(Id feature) const;
     [[nodiscard]] Id GetChopExtraYield(Id feature, Id yield) const;

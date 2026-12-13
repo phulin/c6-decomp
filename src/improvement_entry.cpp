@@ -190,7 +190,9 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
     }
     if (!definition.IsRemoveOnEntry() && (unit || type != camp)) return false;
     auto& player = grants.State(owner);
-    const auto modified = player.GetModifiedGoody(type);
+    const auto* live = grants.game.GetPlayer(owner);
+    const auto modified = live && static_cast<Hash>(type) < live->hut_replacements.size()
+        ? live->hut_replacements[type] : player.GetModifiedGoody(type);
     const auto& defs = build.yields.defs;
     auto goody = [&] {
         return tile.IsGoodyHut(defs) || (modified != -1 && defs.improvements.at(modified).IsGoody());

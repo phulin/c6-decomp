@@ -1,3 +1,4 @@
+#include "c6/player_grants.hpp"
 #include "c6/builder.hpp"
 #include "c6/luxury.hpp"
 #include "c6/great_grants.hpp"
@@ -425,6 +426,12 @@ void eligibility() {
     check(w.CanEverHave(plantation, 0), "civilization trait");
     f.viewer.civilization_traits->clear();
     check(!legal() && !w.CanBuildImprovement(plantation, 0, 0, false), "trait denial");
+    auto* player = f.game.AllocateInstance(0);
+    player_effects::Grants grants{*player};
+    grants.AddSpecialAllowedImprovement(plantation);
+    check(legal() && w.CanBuildImprovement(plantation, 0, 0, false), "live grant overrides trait");
+    grants.RemoveSpecialAllowedImprovement(plantation);
+    check(!legal() && !w.CanBuildImprovement(plantation, 0, 0, false), "live grant removed");
     w.players[0].city_allowed[second].insert(plantation);
     check(!legal() && w.CanBuildImprovement(plantation, 0, 0, false), "different city allows candidate");
     w.players[0].city_allowed[capital].insert(plantation);

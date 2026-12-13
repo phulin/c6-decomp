@@ -47,6 +47,9 @@ bool Player::IsPreventHarvestResource() const {
 
 // Linux XP2 RVA 0x2b32350
 bool Player::IsChopBanned(Id feature) const {
+    if (live) return std::ranges::any_of(live->chop_behaviors, [feature](const auto& row) {
+        return row.feature == feature && row.ban;
+    });
     return std::ranges::any_of(behavior, [feature](const auto& row) {
         return row.feature == feature && row.banned;
     });
@@ -54,6 +57,11 @@ bool Player::IsChopBanned(Id feature) const {
 
 // Linux XP2 RVA 0x2b323a0
 Id Player::GetChopExtraYield(Id feature, Id yield) const {
+    if (live) {
+        for (const auto& row : live->chop_behaviors)
+            if (row.feature == feature && row.yield == yield) return row.amount;
+        return 0;
+    }
     for (const auto& row : behavior)
         if (row.feature == feature && row.yield == yield) return row.amount;
     return 0;

@@ -452,6 +452,11 @@ Id World::GetPlunderAmount(const StartingUnit& unit, const Plot& p, bool scaled)
 // Linux XP2 RVA 0x2b32980
 std::vector<Id> Player::GetAdditionalPillagingAmountImprovement(Id type, Plunder kind) const {
     std::vector<Id> amounts;
+    if (live) {
+        for (const auto& row : live->additional_pillage)
+            if (row.improvement == type && row.plunder == static_cast<Id>(kind)) amounts.push_back(row.amount);
+        return amounts;
+    }
     for (const auto& row : additional)
         if (row.improvement == type && row.kind == kind) amounts.push_back(row.amount);
     return amounts;
@@ -460,6 +465,11 @@ std::vector<Id> Player::GetAdditionalPillagingAmountImprovement(Id type, Plunder
 // Linux XP2 RVA 0x2b32a30
 std::vector<Id> Player::GetAdditionalPillagingAmountDistrict(Id type, Plunder kind) const {
     std::vector<Id> amounts;
+    if (live) {
+        for (const auto& row : live->additional_pillage)
+            if (row.district == type && row.plunder == static_cast<Id>(kind)) amounts.push_back(row.amount);
+        return amounts;
+    }
     for (const auto& row : additional)
         if (row.district == type && row.kind == kind) amounts.push_back(row.amount);
     return amounts;

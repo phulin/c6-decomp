@@ -1,5 +1,6 @@
 #include "c6/visibility.hpp"
 #include "c6/builder.hpp"
+#include "c6/player_grants.hpp"
 #include "c6/fallout.hpp"
 #include "c6/fortify.hpp"
 #include "c6/monopolies.hpp"
@@ -111,11 +112,17 @@ bool World::CanEverHave(Id type, Id player) const {
            (contains(*who->civilization_traits, trait) || contains(*who->leader_traits, trait));
 }
 
+static bool has_grant(const World& world, Id player, Id type) {
+    if (static_cast<Hash>(player) > initialization::Initializer::scratch_id) return false;
+    auto* instance = world.game.grants.game.GetPlayer(player);
+    return instance && player_effects::Grants{*instance}.GetSpecialAllowedImprovement(type);
+}
+
 // Linux XP2 RVA 0x2a3b270
 bool World::CanBuildImprovement(Id type, Id player, Id unit, bool check_unit) const {
     if (!valid(definitions, type)) return false;
     const auto& state = State(player);
-    if (player != -1 && !state.allowed.contains(type) &&
+    if (player != -1 && !state.allowed.contains(type) && !has_grant(*this, player, type) &&
         !std::ranges::any_of(state.city_allowed, [type](const auto& c) { return c.second.contains(type); })
         && !CanEverHave(type, player)) return false;
     if (!check_unit) return true;
@@ -326,7 +333,7 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
     const auto& state = State(player);
     const auto* city = CityAt(p);
     const auto& city_allowed = State(plot.owner).city_allowed;
-    if (player != -1 && !state.allowed.contains(type) &&
+    if (player != -1 && !state.allowed.contains(type) && !has_grant(*this, player, type) &&
         !(city && city_allowed.contains(plot.city_id) && city_allowed.at(plot.city_id).contains(type)) &&
         !CanEverHave(type, player)) return false;
     if (plot.IsCity(yields.defs) || tile.national_park || tile.flooded) return false;

@@ -1,3 +1,4 @@
+#include "c6/player_grants.hpp"
 #include "c6/visibility.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/clan_entry.hpp"
@@ -184,7 +185,9 @@ void activation() {
     f.grants.types[0].religious_all = true;
     check(!r.UnitActivateImprovement(f.unit, f.p), "religious tag rejected");
     f.grants.types[0].religious_all = false;
-    player.modified_goody[1] = 2;
+    auto& live = f.game.players[0];
+    live.hut_replacements.resize(3, -1);
+    player_effects::Grants{live}.SetModifiedGoody(1, 2);
     f.defs.improvements[2].goody = true;
     f.config.slots[0].level = init::barbarian;
     check(!r.UnitActivateImprovement(f.unit, f.p), "barbarian rejected");

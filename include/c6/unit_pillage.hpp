@@ -49,6 +49,7 @@ struct Player {
     Id local_loyalty = 0, foreign_loyalty = 0;
     std::vector<Extra> additional{};
     std::map<Hash, Modifiers> units{};
+    const initialization::Player* live = nullptr;
 
     [[nodiscard]] std::vector<Id> GetAdditionalPillagingAmountImprovement(Id, Plunder) const;
     [[nodiscard]] std::vector<Id> GetAdditionalPillagingAmountDistrict(Id, Plunder) const;
