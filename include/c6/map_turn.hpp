@@ -1,38 +1,15 @@
 #pragma once
 
-#include "c6/geometry.hpp"
+#include "c6/rivers.hpp"
 
 #include <cstdint>
 #include <functional>
-#include <optional>
-#include <span>
 #include <vector>
 
 namespace c6 {
-class Random;
-namespace plot_yield { struct Rules; struct River; struct Flood; }
 namespace world { struct Volcanoes; }
-namespace disaster_damage { struct Manager; }
 
 namespace map_turn {
-
-using Id = std::int32_t;
-
-struct Report {
-    enum class Type : std::uint32_t { eruption = 0x280f6a6f, flood = 0x1c8fa8d7 };
-    Type type;
-    PlotCoord location;
-    bool active;
-    Id revealed_state;
-    std::optional<bool> prevented{}; // Only present for the start of a flood.
-    bool operator==(const Report&) const = default;
-};
-
-struct Reports {
-    // A subscriber requires the local observer's visibility lookup.
-    std::function<Id(Id player, Id plot)> revealed_state{};
-    std::function<void(const Report&)> send{};
-};
 
 struct FeatureManager {
     const plot_yield::Rules& rules;
@@ -47,47 +24,6 @@ struct FeatureManager {
         Id feature, const world::Volcanoes& volcanoes) const;
     void GetEruptionSusceptibleTiles(Id player, std::vector<Id>& out,
         const std::function<bool(Id, Id)>& is_revealed) const;
-};
-
-struct RiverDataModel {
-    std::span<plot_yield::River* const> rivers;
-    std::span<const std::vector<Id>> plot_river_ids{};
-    [[nodiscard]] const plot_yield::River* GetRiverByID(Id id) const;
-    [[nodiscard]] std::vector<Id> GetRiverTypes(Id plot) const;
-    [[nodiscard]] const plot_yield::River* GetRiver(Id type) const;
-    [[nodiscard]] PlotCoord GetFloodplainLocation(Id type, const Map& map) const;
-    [[nodiscard]] Id GetNumFloods() const;
-    [[nodiscard]] const plot_yield::River* GetRiverInstanceForFloodplain(Id plot) const;
-    [[nodiscard]] Id GetRiverForFloodplain(Id plot) const;
-    [[nodiscard]] bool CanBeFlooded(Id plot) const;
-    [[nodiscard]] Id GetRiverEdgesAtPlot(Id plot) const;
-    [[nodiscard]] bool HasDistrictOnFloodplain(const plot_yield::Rules&, Id district, Id river,
-        bool operational, Id player, Id& owner) const;
-    [[nodiscard]] bool IsFlooded(Id plot, Id turn, plot_yield::Flood* out = nullptr) const;
-};
-
-struct RiverManager {
-    const plot_yield::Rules& rules;
-    // Same instances as Plot::floodplain_river, in river model order.
-    std::vector<plot_yield::River*> rivers{};
-    Reports reports{};
-    bool generating = false;
-
-    // Ordered instance IDs from the initialized river model, indexed by plot.
-    std::vector<std::vector<Id>> plot_river_ids{};
-
-    void DoTurn(Id turn);
-    void UpdateFloods(Id turn);
-    [[nodiscard]] std::vector<Id> GetRiverTypes(Id plot) const;
-    void DamageAllStructures(Id type, disaster_damage::Manager&) const;
-    [[nodiscard]] const plot_yield::River* GetRiver(Id type) const;
-    [[nodiscard]] Id GetRiverForFloodplain(Id plot) const;
-    [[nodiscard]] Id GetRiverEdgesAtPlot(Id plot) const;
-    [[nodiscard]] bool HasDistrictOnFloodplain(Id district, Id river, bool operational, Id player, Id& owner) const;
-    [[nodiscard]] PlotCoord GetFloodplainLocation(Id type) const;
-    [[nodiscard]] Id GetNumFloods() const;
-    [[nodiscard]] static Id GetDefaultFloodDuration(Id severity);
-    void MarkFlooded(Id type, Id severity, Id turn, bool prevented);
 };
 
 } // namespace map_turn

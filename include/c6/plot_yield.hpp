@@ -2,6 +2,7 @@
 
 #include "c6/civics.hpp"
 #include "c6/production.hpp"
+#include "c6/rivers.hpp"
 
 #include <array>
 #include <cstdint>
@@ -15,7 +16,6 @@
 #include <vector>
 
 namespace c6::visibility { struct Manager; }
-namespace c6::map_turn { struct RiverManager; }
 
 namespace c6::plot_yield {
 
@@ -212,31 +212,6 @@ struct FeatureManager {
     [[nodiscard]] Index GetPlotYield(Index plot, Index yield) const;
 };
 
-struct Flood {
-    Index start, duration, severity;
-    bool prevented = false;
-    bool operator==(const Flood&) const = default;
-};
-
-struct River {
-    Index type = -1;
-    std::vector<Index> floodplains{};
-    std::vector<Flood> floods{};
-    std::vector<PlotCoord> edges{}; // Pair of plot indices for each river edge.
-
-    Index id = -1;
-
-    [[nodiscard]] Index GetID() const;
-    [[nodiscard]] Index GetType() const;
-    [[nodiscard]] Index GetFloods(Index severity) const;
-    [[nodiscard]] Index GetNumFloods() const;
-    [[nodiscard]] bool IsFloodable() const;
-    [[nodiscard]] bool IsPlotInFloodplain(Index plot) const;
-    [[nodiscard]] bool IsFlooded(Index turn, Flood* out = nullptr) const;
-    void SetFlooded(const Flood& flood, const map_turn::RiverManager& manager);
-    void DoTurn(Index turn, const map_turn::RiverManager& manager);
-};
-
 struct Drought {
     Index type;
     bool active;
@@ -251,6 +226,7 @@ struct Climate {
 struct DistrictState {
     Index type;
     bool complete = false, pillaged = false, defensible = false;
+    std::optional<Index> owner{}; // Defaults to the plot owner for colocated district views.
 };
 
 struct TerrainModifier {

@@ -14,7 +14,7 @@ Both turn paths compare the current game turn with the latest record's start plu
 
 ## River structures
 
-For [Breach Dam](spy_operations.md#breach-dam), supply the initialized instance ID for each river and the per-plot ordered ID lists in `RiverManager::plot_river_ids`. Each ID resolves to the first matching instance. Missing IDs are skipped and repeated types remain in order. These lists are separate from floodplain membership. The host supplies them from map initialization.
+For [Breach Dam](spy_operations.md#breach-dam), supply the initialized instance ID for each river and the per-plot ordered ID lists in `RiverManager::plot_river_ids`. Each ID resolves to the first matching instance. Missing IDs are skipped and repeated types remain in order. These lists are separate from floodplain membership. The [river manager](rivers.md) can populate them through edge edits, or a host may load them from a map.
 
 `DamageAllStructures` at `0x2de95e0` looks up the first river with the selected type. On each floodplain plot it calls [district pillage](disaster_damage.md) if present, then checks the live improvement and pillages it if present. Use the same map and cities for both managers. The [mission tests](../tests/spy_operations.cpp) cover duplicate tiles, overlapping river footprints and an improvement added by a district callback.
 

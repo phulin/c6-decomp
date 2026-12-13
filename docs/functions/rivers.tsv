@@ -1,0 +1,95 @@
+rva	implementation	test	status	limits
+0x21d6940	c6::map_turn::RiverManager::GetRiverModel	tests/rivers.cpp model	implemented	-
+0x2a13550	c6::map_turn::RiverManager::GetNumFloodableRivers	tests/rivers.cpp model	implemented	-
+0x2a13660	c6::plot_yield::River::GetFloodplains	tests/rivers.cpp model	implemented	-
+0x2cce6b0	c6::map_turn::RiverManager::GetRiverIDAtEdge	tests/rivers.cpp manager_edges	implemented	-
+0x2d61500	c6::map_turn::RiverManager::GetRiverAtEdge	tests/rivers.cpp manager_edges	implemented	-
+0x2d626c0	c6::map_turn::RiverManager::EditRiverModel	tests/rivers.cpp model	implemented	-
+0x2d66fc0	c6::map_turn::RiverManager::GetNumRivers	tests/rivers.cpp model	implemented	-
+0x2d66fd0	c6::map_turn::RiverManager::GetRiverByIndex	tests/rivers.cpp model	implemented	-
+0x2d67000	c6::plot_yield::River::GetDiscoveringCiv	tests/rivers.cpp model	implemented	-
+0x2d67010	c6::plot_yield::River::GetCustomName	tests/rivers.cpp model	implemented	-
+0x2d67020	c6::plot_yield::River::SetType	tests/rivers.cpp model	implemented	-
+0x2d67030	c6::plot_yield::River::SetDiscoveringCiv	tests/rivers.cpp model	implemented	-
+0x2d67040	c6::plot_yield::River::SetCustomName	tests/rivers.cpp model	implemented	-
+0x2d724d0	c6::map_turn::RiverManager::EditRiverByID	tests/rivers.cpp model	implemented	-
+0x2d724f0	c6::plot_yield::River::GetPlots	tests/rivers.cpp model	implemented	-
+0x2d72880	c6::map_turn::RiverManager::GetRiverIDs	tests/rivers.cpp manager_edges	implemented	-
+0x2de40d0	c6::plot_yield::River::StoreRiverFloodingData	tests/rivers.cpp periods	implemented	Resolved event rows and configured realism. Rejects zero Q8 divisors.
+0x2de4690	c6::plot_yield::River::IsPlotInRiver	tests/rivers.cpp instance_edges	implemented	-
+0x2de46e0	c6::map_turn::RiverManager::IsPlotInRiverID	tests/rivers.cpp manager_edges	implemented	-
+0x2de4730	c6::plot_yield::River::IsEdgeInRiver	tests/rivers.cpp instance_edges	implemented	Plot and direction overload.
+0x2de4760	c6::plot_yield::River::IsEdgeInRiver	tests/rivers.cpp instance_edges	implemented	Plot pair overload.
+0x2de4800	c6::plot_yield::River::GetRiverEdgeIndex	tests/rivers.cpp instance_edges	implemented	Plot and direction overload.
+0x2de4830	c6::plot_yield::River::GetRiverEdgeIndex	tests/rivers.cpp instance_edges	implemented	Plot pair overload.
+0x2de48d0	c6::plot_yield::River::ValidatePlotInRiver	tests/rivers.cpp instance_edges	implemented	-
+0x2de4920	c6::plot_yield::River::InsertEdge	tests/rivers.cpp instance_edges	implemented	Plot and direction overload. Nonnegative position.
+0x2de4960	c6::plot_yield::River::InsertEdge	tests/rivers.cpp instance_edges	implemented	Plot pair overload. Nonnegative position.
+0x2de4a10	c6::plot_yield::River::RebuildPlotList	tests/rivers.cpp instance_edges	implemented	-
+0x2de4a90	c6::plot_yield::River::RemoveEdge	tests/rivers.cpp instance_edges	implemented	Plot pair overload.
+0x2de4b10	c6::plot_yield::River::RemoveEdge	tests/rivers.cpp instance_edges	implemented	Plot and direction overload.
+0x2de4b40	c6::plot_yield::River::AddPlot	tests/rivers.cpp instance_edges	implemented	-
+0x2de4ba0	c6::plot_yield::River::RemovePlot	tests/rivers.cpp instance_edges	implemented	-
+0x2de4d70	c6::map_turn::RiverDataModel::ClearRivers	tests/rivers.cpp model	implemented	Releases owned instances and detaches supplied entries.
+0x2de4df0	c6::map_turn::RiverDataModel::Initialize	tests/rivers.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
+0x2de4e50	c6::map_turn::RiverDataModel::GetNumRivers	tests/rivers.cpp model	implemented	-
+0x2de4e60	c6::map_turn::RiverDataModel::GetRiverTypeAtIndex	tests/rivers.cpp model	implemented	-
+0x2de4ea0	c6::map_turn::RiverDataModel::GetRiverIDAtIndex	tests/rivers.cpp model	implemented	-
+0x2de4ee0	c6::map_turn::RiverDataModel::GetRiverIndexByID	tests/rivers.cpp model	implemented	-
+0x2de4fc0	c6::map_turn::RiverDataModel::GetRiverByIndex	tests/rivers.cpp model	implemented	-
+0x2de4ff0	c6::map_turn::RiverDataModel::EditRiverByIndex	tests/rivers.cpp model	implemented	-
+0x2de5080	c6::map_turn::RiverDataModel::EditRiverByID	tests/rivers.cpp model	implemented	-
+0x2de51a0	c6::map_turn::RiverDataModel::GetRiverIDs	tests/rivers.cpp manager_edges	implemented	-
+0x2de5240	c6::map_turn::RiverDataModel::GetRiverIDAtEdge	tests/rivers.cpp manager_edges	implemented	Uses active map and instance membership tables.
+0x2de52d0	c6::map_turn::RiverDataModel::GetRiverAtEdge	tests/rivers.cpp manager_edges	implemented	Uses active map and instance membership tables.
+0x2de5360	c6::map_turn::RiverDataModel::EditRiverAtEdge	tests/rivers.cpp manager_edges	implemented	Uses active map and instance membership tables.
+0x2de53f0	c6::map_turn::RiverDataModel::GetRiverNameString	tests/rivers.cpp names	implemented	Localized names and two-name formatter supplied. Floodplain definition required.
+0x2de5700	c6::map_turn::RiverDataModel::GetRiverName	tests/rivers.cpp names	implemented	Localized names supplied in definition rows.
+0x2de5830	c6::map_turn::RiverDataModel::GetRiverEdges	tests/rivers.cpp model	implemented	-
+0x2de58b0	c6::map_turn::RiverDataModel::GetRiverEdgesAtIndex	tests/rivers.cpp model	implemented	-
+0x2de58f0	c6::map_turn::RiverDataModel::GetRiverPlotsAtIndex	tests/rivers.cpp model	implemented	-
+0x2de59f0	c6::map_turn::RiverDataModel::GetFloodplainPlots	tests/rivers.cpp model	implemented	-
+0x2de5a70	c6::map_turn::RiverDataModel::GetFloodplainPlotsAtIndex	tests/rivers.cpp model	implemented	-
+0x2de5ab0	c6::map_turn::RiverDataModel::GetNumFloodableRivers	tests/rivers.cpp model	implemented	-
+0x2de5da0	c6::map_turn::RiverDataModel::HasWonderOnFloodplain	tests/rivers.cpp prevention	implemented	Live district and owning city. Missing district owner defaults to plot owner.
+0x2de5f90	c6::map_turn::RiverDataModel::IsPlotFloodable	tests/rivers.cpp periods	implemented	-
+0x2de5fe0	c6::map_turn::RiverDataModel::GetFloodPeriod	tests/rivers.cpp periods	implemented	Nonnegative severity. Rejects zero Q8 divisors.
+0x2de6190	c6::map_turn::RiverDataModel::IsRiverInGame	tests/rivers.cpp discovery	implemented	-
+0x2de6420	c6::map_turn::RiverManager::Initialize	tests/rivers.cpp model	implemented	-
+0x2de6430	c6::map_turn::RiverManager::Uninitialize	tests/rivers.cpp model	implemented	-
+0x2de6440	c6::map_turn::RiverManager::Reset	tests/rivers.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
+0x2de6830	c6::map_turn::RiverManager::InitializeModel	tests/rivers.cpp model	implemented	Map-sized tables represent the two sparse layers.
+0x2de68c0	c6::map_turn::RiverManager::AppendRiver	tests/rivers.cpp model	implemented	-
+0x2de6920	c6::map_turn::RiverManager::AddRiver	tests/rivers.cpp model	implemented	-
+0x2de6a80	c6::map_turn::RiverManager::RemoveRiver	tests/rivers.cpp model	implemented	Releases owned instances. Host must detach external references.
+0x2de6bf0	c6::map_turn::RiverManager::AddRiverEdge	tests/rivers.cpp manager_edges	implemented	Plot pair overload.
+0x2de6c50	c6::map_turn::RiverManager::InsertRiverEdge	tests/rivers.cpp manager_edges	implemented	Plot pair overload. Nonnegative position.
+0x2de6dd0	c6::map_turn::RiverManager::AddRiverEdge	tests/rivers.cpp manager_edges	implemented	Plot and direction overload.
+0x2de6e30	c6::map_turn::RiverManager::InsertRiverEdge	tests/rivers.cpp manager_edges	implemented	Plot and direction overload. Nonnegative position.
+0x2de6e70	c6::map_turn::RiverManager::AddRiverEdge	tests/rivers.cpp manager_edges	implemented	Coordinate pair overload.
+0x2de6ed0	c6::map_turn::RiverManager::AddRiverEdge	tests/rivers.cpp manager_edges	implemented	Coordinate and direction overload.
+0x2de6f40	c6::map_turn::RiverManager::InsertRiverEdge	tests/rivers.cpp manager_edges	implemented	Coordinate pair overload. Nonnegative position.
+0x2de6fa0	c6::map_turn::RiverManager::RemoveRiverEdge	tests/rivers.cpp manager_edges	implemented	Plot pair overload.
+0x2de7130	c6::map_turn::RiverManager::RemoveRiverEdge	tests/rivers.cpp manager_edges	implemented	Coordinate pair overload.
+0x2de7190	c6::map_turn::RiverManager::RemoveRiverEdge	tests/rivers.cpp manager_edges	implemented	Plot and direction overload.
+0x2de71d0	c6::map_turn::RiverManager::DiscoverRiver	tests/rivers.cpp discovery	implemented	Caller supplies discovering civilization and gameplay RNG.
+0x2de7260	c6::map_turn::RiverManager::ChooseRiverName	tests/rivers.cpp discovery	implemented	Resolved civilization joins and ever-alive major roster. Gameplay RNG.
+0x2de7540	c6::map_turn::RiverManager::GenerateFloodplains	tests/rivers.cpp generation	implemented	Bound terrain builder, event settings and feature rules.
+0x2de7750	c6::map_turn::RiverManager::GenerateOneFloodplain	tests/rivers.cpp generation	implemented	Bound terrain builder and initialized feature rules.
+0x2de7960	c6::map_turn::RiverManager::GetValidFloodplain	tests/rivers.cpp generation	implemented	Resolved floodplain feature hashes and terrain builder.
+0x2de7a40	c6::map_turn::RiverManager::RestoreFloodplains	tests/rivers.cpp restoration	implemented	Resolved floodplain feature hashes and event settings.
+0x2de7b70	c6::map_turn::RiverManager::FindFloodplain	tests/rivers.cpp restoration	implemented	Resolved floodplain feature hashes.
+0x2de91a0	c6::map_turn::RiverManager::GetFloodPreventionDistrict	tests/rivers.cpp prevention	implemented	Ordered XP2 rows with resolved district joins.
+0x2de9220	c6::map_turn::RiverManager::GetFloodPreventionBuilding	tests/rivers.cpp prevention	implemented	Ordered XP2 rows with resolved building joins.
+0x2de9690	c6::map_turn::RiverManager::IsFloodplainRevealed	tests/rivers.cpp prevention	implemented	Supplied player visibility query.
+0x2de9720	c6::map_turn::RiverManager::HasFloodplainFeature	tests/rivers.cpp restoration	implemented	Resolved floodplain feature hashes.
+0x2de9790	c6::map_turn::RiverManager::OnPostWorldBuilderMapLoad	tests/rivers.cpp restoration	implemented	Resolved floodplain feature hashes and event settings.
+0x2de9cf0	c6::plot_yield::River::GetEdges	tests/rivers.cpp model	implemented	-
+0x2de9d30	c6::plot_yield::River::IsPlotFloodable	tests/rivers.cpp model	implemented	-
+0x2de9d90	c6::plot_yield::River::GetFloodPeriods	tests/rivers.cpp periods	implemented	-
+0x2de9f60	c6::map_turn::RiverManager::GetParent	tests/rivers.cpp model	implemented	-
+0x2dea0a0	c6::map_turn::RiverManager::GetRiverName	tests/rivers.cpp names	implemented	Localized names supplied in definition rows.
+0x2dea1a0	c6::map_turn::RiverManager::HasWonderOnFloodplain	tests/rivers.cpp prevention	implemented	Live district and owning city. Missing district owner defaults to plot owner.
+0x2dea1e0	c6::map_turn::RiverManager::AvoidsRandomEvent	tests/rivers.cpp prevention	implemented	Bound damage model avoidance query.
+0x2dea260	c6::map_turn::RiverManager::IsRiverInGame	tests/rivers.cpp discovery	implemented	-
+0x2dea300	c6::map_turn::choose_river_at_random	tests/rivers.cpp discovery	implemented	Nonempty list of uniformly weighted IDs. Gameplay RNG.

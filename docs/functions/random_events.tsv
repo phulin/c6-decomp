@@ -20,8 +20,8 @@ rva	implementation	test	status	limits
 0x2dd71a0	c6::random_events::Manager::EruptVolcanoNaturalWonders	tests/random_events.cpp eruptions	implemented	Supplied resolved feature rules, player damage and reporting.
 0x2dd7620	c6::random_events::Manager::SpreadNaturalWondersYields	tests/random_events.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
 0x2de7c60	c6::random_events::Manager::PopulateRiverEvents	tests/random_events.cpp weights	implemented	Initialized definitions and site histories.
-0x2de7e60	c6::random_events::Manager::TriggerRiverEvent	tests/random_events.cpp flooding	implemented	Supplied name, notification and prevention signal.
-0x2de8010	c6::random_events::Manager::FloodRiver	tests/random_events.cpp flooding	implemented	Live or supplied avoidance. Supplied protection, damage dispatch and reporting.
+0x2de7e60	c6::random_events::Manager::TriggerRiverEvent	tests/random_events.cpp flooding	implemented	River name from live model or supplied callback. Notification and prevention signal supplied.
+0x2de8010	c6::random_events::Manager::FloodRiver	tests/random_events.cpp flooding	implemented	Live prevention or supplied owner when the corresponding definition list is empty. Bound damage and reporting.
 0x2de8410	c6::random_events::Manager::SpreadRiverYields	tests/random_events.cpp fertility	implemented	Resolved feature and yield joins.
 0x29a91c0	c6::random_events::Manager::PopulatePossibleNuclearAccidents	tests/random_events.cpp accidents	implemented	Resolved settings, building definitions and owning city lookup
 0x29a9690	c6::random_events::Manager::TriggerNuclearAccident	tests/random_events.cpp accidents, tests/turn.cpp test_reactor_timing	implemented	Live building flag or caller-supplied pillage. City lookup, individual damage, reports and notification recipients supplied

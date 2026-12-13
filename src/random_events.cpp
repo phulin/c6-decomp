@@ -493,10 +493,20 @@ bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out,
     const auto location = rivers->GetFloodplainLocation(river);
     if (!row || !site) return false;
 
-    const auto district = prevention_districts.find(river);
-    const auto wonder = prevention_wonders.find(river);
-    const bool prevented = district != prevention_districts.end() || wonder != prevention_wonders.end();
-    if (prevented) protector = district != prevention_districts.end() ? district->second : wonder->second;
+    const auto district = rivers->GetFloodPreventionDistrict();
+    const auto building = rivers->GetFloodPreventionBuilding();
+    bool prevented = district != -1 && rivers->HasDistrictOnFloodplain(district, river, true, -1, protector);
+    if (rivers->districts.empty() && prevention_districts.contains(river)) {
+        protector = prevention_districts.at(river);
+        prevented = true;
+    }
+    if (!prevented) {
+        prevented = building != -1 && rivers->HasWonderOnFloodplain(building, river, true, -1, protector);
+        if (rivers->buildings.empty() && prevention_wonders.contains(river)) {
+            protector = prevention_wonders.at(river);
+            prevented = true;
+        }
+    }
     rivers->MarkFlooded(river, row->severity, turn, prevented);
     if (effects.report_event) {
         const auto plot = location.IsValid() ? rivers->rules.map.GetPlotIndex(location) : -1;
@@ -508,7 +518,7 @@ bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out,
     bool notified = false;
     for (const auto& rule : row->damage) {
         for (Id plot : site->floodplains) {
-            if (effects.avoids && effects.avoids(plot, type)) {
+            if (effects.avoids && rivers->AvoidsRandomEvent(plot, type, effects.avoids)) {
                 if (!notified && effects.notify_avoided) effects.notify_avoided(plot, type);
                 notified = true;
                 continue;
@@ -532,6 +542,7 @@ void Manager::TriggerRiverEvent(const PossibleEvent& event, HistoricalEvent& rec
     const auto* site = rivers->GetRiver(event.river);
     if (!site) throw std::invalid_argument("missing river");
     record_site(*this, event, record, site->floodplains.at(0), damage, fertility);
+    if (!effects.site_name) record.name = rivers->GetRiverName(event.river);
     if (protector != -1 && effects.prevention_signal)
         effects.prevention_signal(protector, event.river, event.type);
 }

@@ -26,7 +26,7 @@ macro_rules! cpp_checks {
     };
 }
 
-cpp_checks!(calendar, random, geometry, map_turn, terrain, visibility, contact, growth, combat, game);
+cpp_checks!(calendar, random, geometry, map_turn, terrain, rivers, visibility, contact, growth, combat, game);
 cpp_checks!(ranged_operations);
 cpp_checks!(melee_operations);
 cpp_checks!(sight_sharing);

@@ -345,7 +345,7 @@ bool RiverDataModel::IsFlooded(Id plot, Id turn, plot_yield::Flood* out) const {
 
 // Linux XP2 RVA 0x21d5990
 std::vector<Id> RiverManager::GetRiverTypes(Id plot) const {
-    return RiverDataModel{rivers, plot_river_ids}.GetRiverTypes(plot);
+    return GetRiverModel().GetRiverTypes(plot);
 }
 
 // Linux XP2 RVA 0x2de95e0
@@ -361,12 +361,12 @@ void RiverManager::DamageAllStructures(Id type, disaster_damage::Manager& damage
 
 // Linux XP2 RVA 0x21d59e0
 const plot_yield::River* RiverManager::GetRiver(Id type) const {
-    return RiverDataModel{rivers}.GetRiver(type);
+    return GetRiverModel().GetRiver(type);
 }
 
 // Linux XP2 RVA 0x2a13560
 Id RiverManager::GetNumFloods() const {
-    return RiverDataModel{rivers}.GetNumFloods();
+    return GetRiverModel().GetNumFloods();
 }
 
 // Linux XP2 RVA 0x2de67b0
@@ -393,7 +393,7 @@ Id RiverManager::GetDefaultFloodDuration(Id) {
 
 // Linux XP2 RVA 0x2dea170
 PlotCoord RiverManager::GetFloodplainLocation(Id type) const {
-    return RiverDataModel{rivers}.GetFloodplainLocation(type, rules.map);
+    return GetRiverModel().GetFloodplainLocation(type, rules.map);
 }
 
 } // namespace map_turn

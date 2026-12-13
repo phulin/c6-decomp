@@ -203,7 +203,7 @@ bool RiverDataModel::HasDistrictOnFloodplain(const plot_yield::Rules& rules, Id 
         const auto& plot = rules.plots.at(index);
         if (plot.GetDistrictType() != district || (player != -1 && plot.owner != player)) continue;
         if (!plot.district || (operational && (!plot.IsDistrictComplete() || plot.IsDistrictPillaged()))) continue;
-        owner = plot.owner;
+        owner = plot.district->owner.value_or(plot.owner);
         return true;
     }
     return false;
@@ -211,17 +211,17 @@ bool RiverDataModel::HasDistrictOnFloodplain(const plot_yield::Rules& rules, Id 
 
 // Linux XP2 RVA 0x285fe70
 Id RiverManager::GetRiverForFloodplain(Id plot) const {
-    return RiverDataModel{rivers}.GetRiverForFloodplain(plot);
+    return GetRiverModel().GetRiverForFloodplain(plot);
 }
 
 // Linux XP2 RVA 0x2a3e2c0
 Id RiverManager::GetRiverEdgesAtPlot(Id plot) const {
-    return RiverDataModel{rivers}.GetRiverEdgesAtPlot(plot);
+    return GetRiverModel().GetRiverEdgesAtPlot(plot);
 }
 
 // Linux XP2 RVA 0x2a3e2e0
 bool RiverManager::HasDistrictOnFloodplain(Id district, Id river, bool operational, Id player, Id& owner) const {
-    return RiverDataModel{rivers}.HasDistrictOnFloodplain(rules, district, river, operational, player, owner);
+    return GetRiverModel().HasDistrictOnFloodplain(rules, district, river, operational, player, owner);
 }
 
 } // namespace map_turn

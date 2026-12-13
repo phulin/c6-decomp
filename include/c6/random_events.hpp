@@ -145,7 +145,7 @@ struct Manager {
     bool extra_range = false;
     std::vector<Id> alive_players{};
     std::vector<Id> alive_majors{}; // Used for damage signals when weather is absent.
-    // Resolved HasDistrictOnFloodplain and HasWonderOnFloodplain owners, by river.
+    // Resolved owners by river when the corresponding XP2 definition list is absent.
     std::map<Id, Id> prevention_districts{}, prevention_wonders{};
     MapEffects effects{};
     weather::Manager* weather = nullptr;

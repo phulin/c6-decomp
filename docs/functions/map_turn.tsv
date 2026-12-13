@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x21d5990	c6::map_turn::RiverManager::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered per-plot ID lists supplied.
+0x21d5990	c6::map_turn::RiverManager::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
 0x21d59e0	c6::map_turn::RiverManager::GetRiver	tests/map_turn.cpp river_manager	implemented	-
 0x2a13560	c6::map_turn::RiverManager::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
 0x2a13670	c6::world::Volcano::GetAffectedPlots	tests/map_turn.cpp volcano	implemented	Initialized affected list
@@ -31,7 +31,7 @@ rva	implementation	test	status	limits
 0x2de4640	c6::plot_yield::River::IsPlotInFloodplain	tests/map_turn.cpp river	implemented	-
 0x2de4f50	c6::map_turn::RiverDataModel::GetRiver	tests/map_turn.cpp river_manager	implemented	-
 0x2de5020	c6::map_turn::RiverDataModel::GetRiverByID	tests/map_turn.cpp river_types	implemented	Initialized instances in model order.
-0x2de50e0	c6::map_turn::RiverDataModel::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered per-plot ID lists supplied.
+0x2de50e0	c6::map_turn::RiverDataModel::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
 0x2de5930	c6::map_turn::RiverDataModel::GetFloodplainLocation	tests/map_turn.cpp river_manager	implemented	Initialized floodplain indices
 0x2de5b00	c6::map_turn::RiverDataModel::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
 0x2de5b50	c6::map_turn::RiverDataModel::GetRiverInstanceForFloodplain	tests/map_turn.cpp river_manager	implemented	River model order

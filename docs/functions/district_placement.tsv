@@ -43,6 +43,6 @@ rva	implementation	test	status	limits
 0x2bd64d0	c6::district_placement::World::GetCanalDistrict	tests/district_placement.cpp water	implemented	Resolved XP2 indices or base order when omitted.
 0x2bd6610	c6::district_placement::World::IsAdjacentToCanalWonder	tests/district_placement.cpp public_admission	implemented	Resolved XP2 canal flags in building collection order.
 0x2de56e0	c6::map_turn::RiverDataModel::GetRiverForFloodplain	tests/district_placement.cpp rivers	implemented	-
-0x2de5bb0	c6::map_turn::RiverDataModel::GetRiverEdgesAtPlot	tests/district_placement.cpp rivers	implemented	Supplied plot index pairs.
+0x2de5bb0	c6::map_turn::RiverDataModel::GetRiverEdgesAtPlot	tests/district_placement.cpp rivers	implemented	Plot pairs from supplied data or live river edge edits.
 0x2de5c40	c6::map_turn::RiverDataModel::CanBeFlooded	tests/district_placement.cpp rivers	implemented	-
-0x2de5c70	c6::map_turn::RiverDataModel::HasDistrictOnFloodplain	tests/district_placement.cpp rivers	implemented	Ordered river plots and live district references.
+0x2de5c70	c6::map_turn::RiverDataModel::HasDistrictOnFloodplain	tests/district_placement.cpp rivers	implemented	Live district. Missing district owner defaults to plot owner.
