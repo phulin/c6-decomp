@@ -618,9 +618,9 @@ void Initializer::InitializeBaseComponents() {
 void Initializer::InitializeComponents() {
     InitializeBaseComponents();
     effects.Run(Step::register_xp2_commands);
-    auto* commands = city_commands;
-    if (!commands && components) commands = CityCommandRegistry::Edit(*components);
-    if (commands) commands->RegisterXP2();
+    auto* city_registry = city_commands;
+    if (!city_registry && components) city_registry = CityCommandRegistry::Edit(*components);
+    if (city_registry) city_registry->RegisterXP2();
     if (city_operations) {
         CityBuildOperation::RegisterBase(*city_operations);
         CityBuildOperation::RegisterXP2(*city_operations);
