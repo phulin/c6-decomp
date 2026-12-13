@@ -1,0 +1,80 @@
+#pragma once
+
+#include "c6/harvest.hpp"
+#include "c6/player_operations.hpp"
+#include "c6/relics.hpp"
+#include "c6/unit_operations.hpp"
+
+namespace c6::archaeology {
+
+using initialization::Hash;
+using initialization::Id;
+using initialization::StartingUnit;
+using unit_operations::Registry;
+using Unit = player_operations::Archaeology;
+using Plot = Map::Plot;
+namespace ops = skip_turn;
+
+inline constexpr Hash choose_artifact = 0x6819cf98, archaeology_changed = 0x9d4424f5,
+                      dig_promise = 0x1347b09f;
+
+struct AdjustUnitExtractSeaArtifacts {
+    bool extract = false;
+    bool Initialize(std::optional<bool> argument);
+    bool Apply(Unit&) const;
+    bool Remove(Unit&) const;
+};
+
+struct Record {
+    Id type;
+    PlotCoord location;
+    Id first_player, first_era, second_player, second_era;
+    Record(Id, PlotCoord, Id, Id, Id, Id);
+};
+
+[[nodiscard]] Id ChooseAtRandom(std::span<const Id> candidates, Random& gameplay);
+
+struct World {
+    harvest::World& harvest;
+    relics::Culture& culture;
+    Id artifact_object;
+    std::vector<Record> records{};
+    // Live unit components in player roster order. Keep spans valid through player choices.
+    std::map<Id, std::span<Unit>> units{};
+    std::map<Id, Hash> plot_override{}; // Plot property 0x311d2410.
+    std::map<Hash, Id> work_indices{}; // Great Work type hash to collection index.
+    std::function<std::string(const StartingUnit&)> unit_name{};
+    std::function<void(Id owner, Hash notice)> notify{};
+    std::function<bool(Id plot_owner, Id player)> at_war{};
+    std::function<void(Id plot_owner, Id player, Hash promise, Id turn)> add_incursion{};
+    std::function<void(Id plot_owner, Id player, Hash promise)> update_promise{};
+    std::function<void(StartingUnit&, const Plot&, Id type)> extracted{};
+    std::function<relics::Buildings&(Id owner, Hash city)> buildings{};
+    std::function<bool(StartingUnit&)> try_hero_artifact{};
+
+    void WriteRecord(Id type, PlotCoord, Id first_player, Id first_era, Id second_player, Id second_era);
+    [[nodiscard]] const std::vector<Record>& GetArchaeologyList() const;
+    [[nodiscard]] Id GetObjectAtPlot(Id index) const;
+    [[nodiscard]] const std::vector<relics::GreatWork>& GetGreatWorks() const;
+    [[nodiscard]] Id FindGreatWork(Hash) const;
+    [[nodiscard]] Id AssignArtifactType(const Plot&) const;
+    Id AddArtifactToArchaeologist(const StartingUnit&, bool first, Id type);
+    [[nodiscard]] Hash GetNextExtractingArchaeologistID(Id owner) const;
+    void SetGreatWorkPlayer(Id work, Id player);
+    void AddArtifactToBuilding(StartingUnit&);
+    [[nodiscard]] player_operations::Artifacts Choices(Id owner, ops::Effects&);
+};
+
+struct ExtractArtifact final : ops::BaseHandler {
+    World& world;
+    explicit ExtractArtifact(World&);
+    static std::unique_ptr<ExtractArtifact> Create(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+};
+
+bool Register(Registry&, World&);
+
+} // namespace c6::archaeology

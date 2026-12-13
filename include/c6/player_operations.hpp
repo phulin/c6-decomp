@@ -187,6 +187,18 @@ struct Archaeology {
     Hash unit, home_city;
     Id home_building, artifact, work;
     bool choosing;
+    bool can_extract_sea = false;
+
+    [[nodiscard]] Hash GetHomeCityID() const;
+    [[nodiscard]] Id GetHomeBuilding() const;
+    [[nodiscard]] Id GetArtifactIndex() const;
+    [[nodiscard]] Id GetGreatWorkIndex() const;
+    [[nodiscard]] bool IsChoosingArtifact() const;
+    [[nodiscard]] bool IsCanExtractSeaArtifacts() const;
+    void SetArtifactIndex(Id);
+    void SetGreatWorkIndex(Id);
+    void SetChoosingArtifact(bool);
+    void SetCanExtractSeaArtifacts(bool);
 };
 
 struct Artifacts {

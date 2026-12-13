@@ -76,6 +76,7 @@ cpp_checks!(elimination);
 cpp_checks!(blocking);
 cpp_checks!(civics);
 cpp_checks!(culture_operations);
+cpp_checks!(archaeology);
 cpp_checks!(identity);
 cpp_checks!(governors);
 cpp_checks!(congress);
