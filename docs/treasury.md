@@ -146,6 +146,9 @@ Balance saturation is separate (`0x294ae50`, `0x2b9c990`).
 
 ## Archived checks
 
+See the [player economy stream](player_economy_stream.md) for complete Treasury
+record comparisons and live player bindings.
+
 Both checks use local original observations under `c6-re/artifacts`. The
 version 10 treasury writer at `0x2b99260` places balance, income excluding trade,
 amenity loss and net income at byte offsets 4, 12, 16 and 36 in the record.

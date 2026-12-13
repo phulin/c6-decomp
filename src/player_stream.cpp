@@ -5,6 +5,7 @@
 #include "c6/message_stream.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/player_cities_stream.hpp"
+#include "c6/player_economy_stream.hpp"
 #include "c6/promotions.hpp"
 #include "c6/unit_stream.hpp"
 
@@ -480,6 +481,12 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
     if (records.district_stream && (&records.district_stream->manager != player.districts ||
         records.district_stream->manager.owner != &player))
         throw std::invalid_argument("player district manager belongs to another player");
+    if (records.resources_stream && (&records.resources_stream->resources != player.GetResources() ||
+        &records.resources_stream->resources.GetPlayer() != &player))
+        throw std::invalid_argument("resource account differs from player");
+    if (records.treasury_stream && (&records.treasury_stream->treasury != player.GetTreasury() ||
+        records.treasury_stream->treasury.GetPlayer() != player.id))
+        throw std::invalid_argument("treasury differs from player");
     if (records.unit_stream) {
         const auto& manager = records.unit_stream->manager;
         if (&manager.owner.movement.formations != &records.formations ||
@@ -502,6 +509,10 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->WriteDistricts(out);
         else if (part == PlayerPart::names && records.name_manager) out << *records.name_manager;
+        else if (part == PlayerPart::resources && records.resources_stream)
+            records.resources_stream->WriteResources(out);
+        else if (part == PlayerPart::treasury && records.treasury_stream)
+            records.treasury_stream->WriteTreasury(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -559,6 +570,10 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->ReadDistricts(in);
         else if (part == PlayerPart::names && records.name_manager) in >> *records.name_manager;
+        else if (part == PlayerPart::resources && records.resources_stream)
+            records.resources_stream->ReadResources(in);
+        else if (part == PlayerPart::treasury && records.treasury_stream)
+            records.treasury_stream->ReadTreasury(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };

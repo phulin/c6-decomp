@@ -14,6 +14,8 @@
 
 namespace c6 {
 
+namespace initialization { struct TreasuryStream; }
+
 struct DistrictUpkeep {
     std::int32_t cost;
     bool present;  // HasDistrict(type, true, false)
@@ -244,6 +246,7 @@ public:
         const TreasuryInputs& inputs, const std::function<void()>& disband = {});
 
 private:
+    friend struct initialization::TreasuryStream;
     std::int32_t player_id_;
     std::int32_t balance_q8_ = 0;
     std::int32_t rate_q8_ = 0;

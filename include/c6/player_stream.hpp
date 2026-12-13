@@ -19,6 +19,8 @@ enum class PlayerPart {
     behavior_trees, properties
 };
 
+struct TreasuryStream;
+struct ResourcesStream;
 struct DistrictStream;
 struct PlayerUnitStream;
 struct NameManager;
@@ -33,6 +35,8 @@ struct PlayerRecords {
     const DistrictStream* district_stream = nullptr;
     const PlayerUnitStream* unit_stream = nullptr;
     NameManager* name_manager = nullptr;
+    const ResourcesStream* resources_stream = nullptr;
+    const TreasuryStream* treasury_stream = nullptr;
 };
 
 struct PlayerStream {

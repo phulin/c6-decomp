@@ -12,7 +12,7 @@
 namespace c6 {
 
 namespace found_city { struct CityResources; }
-namespace initialization { struct Player; struct Initializer; }
+namespace initialization { struct Player; struct Initializer; struct ResourcesStream; }
 namespace influence { struct EnvoyOrders; }
 namespace builder { struct World; }
 namespace plot_yield { struct Player; }
@@ -242,12 +242,15 @@ public:
         std::optional<std::int32_t> chronology = std::nullopt, const ResourceEffects& effects = {});
 
 private:
+    friend struct initialization::ResourcesStream;
     struct Account {
         std::int32_t cap_modifier = 0;
         std::int32_t extra = 0;
         std::int32_t imported = 0, exported = 0;
         std::int32_t free = 0;
         std::int32_t accumulated_q8 = 0;
+        // Separate saved list. Live unit demand queries use UnitActivation.
+        std::int32_t unit_demand_q8 = 0;
         std::int32_t power_demand_q8 = 0;
     };
     initialization::Player* player_ = nullptr;

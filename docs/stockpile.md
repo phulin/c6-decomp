@@ -141,8 +141,9 @@ Bind `PlayerResources::Initialize` to the owner and the same plot-yield player
 used by the reveal manager. Both must outlive the stockpile binding. Reset
 clears visibility grants, stock, reservations, restrictions, rates and
 modifiers. The separate luxury allocation list survives until the next
-allocation pass. Uninitialize invalidates the archive ID. Serialization and
-archive synchronization remain external.
+allocation pass. Uninitialize invalidates the archive ID. The
+[player economy stream](player_economy_stream.md) handles component
+serialization. Live archive synchronization remains external.
 
 * The vector queries return whole units in resource order. Use resolved
   resource indices for extraction counters. The bonus vector adds imports
