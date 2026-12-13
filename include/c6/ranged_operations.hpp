@@ -5,6 +5,8 @@
 #include "c6/unit_operations.hpp"
 #include "c6/village.hpp"
 
+namespace c6::melee_operations { struct War; }
+
 namespace c6::ranged_operations {
 
 namespace ops = skip_turn;
@@ -28,6 +30,13 @@ struct Actor {
     bool attack_after_moving = false, target_air = false, free_cities = false;
     bool ignore_district_penalty = false, retreat_when_killed = false, force_retreat = false;
 
+    bool cannot_attack = false;
+    Id post_combat_heal = 0;
+
+    [[nodiscard]] bool IsCannotAttack() const;
+    [[nodiscard]] bool CanAttack() const;
+    [[nodiscard]] bool IsSuicide() const;
+    [[nodiscard]] Id GetPostCombatHeal() const;
     [[nodiscard]] Id GetRange() const;
     [[nodiscard]] Id GetFormationUnitCount() const;
     [[nodiscard]] bool GetCanAttackAfterMoving() const;
@@ -60,7 +69,12 @@ struct Results {
     Id attacker_max = 0, defender_max = 0, outer_max = 0;
     Id attacker_era = -1, defender_era = -1;
     Hash defense_type = UINT32_MAX;
-    bool advances = false, retaliates = false, retreat = false;
+    bool advances = false, retaliates = false, retreat = false, attacker_retreat = false;
+    bool individual_placement = false;
+    District* attacking_district = nullptr;
+
+    [[nodiscard]] Hash GetVersusType() const;
+    [[nodiscard]] bool GetAttackerAdvances() const;
 };
 
 struct Targets {
@@ -70,7 +84,8 @@ struct Targets {
 
 enum class Step {
     propose, forget, propose_melee, create_relic, defeated, death_notice, forget_melee,
-    multiplayer_notice, force_retreat, post_combat, weariness, stats, game_signal, player_signal
+    multiplayer_notice, force_retreat, post_combat, weariness, stats, game_signal, player_signal,
+    kill_points, attacker_defeated, attacker_death_notice
 };
 
 struct World {
@@ -90,6 +105,29 @@ struct World {
     std::function<Id(const Results&)> try_capture{};
     std::function<void(Id, Id, PlotCoord, Id)> joint_war_xp{};
     std::function<void(Step, const Results&)> effect{};
+
+    // Layer IDs in map order. Empty for a single layer (the attacker's).
+    std::vector<Id> layers{};
+    const melee_operations::War* war = nullptr;
+    // Other Move To branches need their own generation and resolution.
+    std::function<bool(Actor&, PlotCoord, Type, bool*)> other_attack{};
+
+    void BindMoveTo(ops::MoveServices&) const;
+    [[nodiscard]] const Unit* GetBestReligiousDefender(const movement::Placement&, movement::Occupants,
+                                                      Id, Id, const Unit*, Hash) const;
+    [[nodiscard]] const Unit* GetBestReligiousDefender(const movement::Placement&, PlotCoord,
+                                                      Id, Id, const Unit*, Hash) const;
+    [[nodiscard]] bool TestAttackInto(const Actor&, PlotCoord) const;
+    [[nodiscard]] bool TestAttackInto(const Actor&, Id x, Id y) const;
+    [[nodiscard]] bool TestAttackInto(const Actor&, const Map::Plot*) const;
+    bool AttackInto(Actor&, PlotCoord, bool* teleported = nullptr) const;
+    bool AttackInto(Actor&, Id x, Id y, bool* teleported = nullptr) const;
+    bool AttackInto(Actor&, const Map::Plot*, bool* teleported = nullptr) const;
+    void GenerateMeleeUnitVsUnitCombatResults(Results&, Random*) const;
+    bool GenerateMeleeCombatResults(Results*, Random*) const;
+    void ResolveMeleeCombat(const Results&) const;
+    void ResolveMeleeUnitVsUnitCombat(const Results&) const;
+    void AwardPostCombatEffects(const Results&) const;
 
     [[nodiscard]] bool CanAttackPlayer(const Actor&, Id player, Id target) const;
     [[nodiscard]] bool CanAttackTarget(const Actor&, Id player, const Site*, Type) const;
@@ -112,10 +150,12 @@ struct World {
     void ResolveRangedCombat(const Results&) const;
     void ResolveRangedUnitVsUnitCombat(const Results&) const;
     void ResolveRangedUnitVsDistrictCombat(const Results&) const;
-    void ResolveCombat(const Results&) const;
+    void ResolveCombat(Results&) const;
 
 private:
     const Unit* best_defender(const Actor&, PlotCoord) const;
+    const Unit* melee_defender(const Actor&, PlotCoord) const;
+    void advance(const Results&, PlotCoord, bool captured) const;
     void generate_unit(Results&, Type, Random*) const;
     void generate_district(Results&, Type, Random*) const;
     void emit(Step, const Results&) const;

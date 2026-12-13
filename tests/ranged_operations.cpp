@@ -438,6 +438,24 @@ void generation() {
     check(r.defense.damage_to == 65 && f.gameplay.calls == 601, "no draw for base zero");
 }
 
+void versus_type() {
+    Fixture f;
+    Results r;
+    check(r.GetVersusType() == 0xc6867715, "no attacking member");
+    r.attacking_district = &f.district;
+    check(r.GetVersusType() == 0xad159255, "district versus plot");
+    r.defender = &f.d.actor;
+    check(r.GetVersusType() == 0x068286ea, "district versus unit");
+    r.district = &f.district;
+    check(r.GetVersusType() == 0xc24a4f19, "district defender wins priority");
+    r.attacker = &f.a.actor;
+    check(r.GetVersusType() == 0xc2f3d823, "unit attacker wins priority");
+    r.district = nullptr;
+    check(r.GetVersusType() == 0x58e7998b, "unit versus unit");
+    r.defender = nullptr;
+    check(r.GetVersusType() == 0xadac056f, "unit versus plot");
+}
+
 void dispatch() {
     Fixture f;
     auto& w = f.combat_world;
@@ -610,7 +628,7 @@ void archive() {
         check(f.gameplay.seed == 0x0b018ff3 && f.gameplay.calls == 602, "archived sync RNG");
         std::vector<Stage> expected{Stage::propose, Stage::forget};
         if (initial) expected.insert(expected.end(), {Stage::propose_melee, Stage::defeated,
-            Stage::death_notice, Stage::forget_melee});
+            Stage::death_notice, Stage::forget_melee, Stage::kill_points});
         else expected.push_back(Stage::multiplayer_notice);
         expected.insert(expected.end(), {Stage::post_combat, Stage::weariness, Stage::stats,
             Stage::game_signal, Stage::player_signal});
@@ -627,6 +645,7 @@ int main() {
         targeting();
         experience();
         generation();
+        versus_type();
         dispatch();
         resolution();
         districts();

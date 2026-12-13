@@ -976,6 +976,19 @@ void SearchCache() {
 }
 
 void PlacementAndChildren() {
+    Walk combat;
+    combat.ops.needs_movement_completion = true;
+    combat.world.ordinary.report_move = [&](auto& member, auto from) {
+        Check(!member.operations.needs_movement_completion && from == combat.origin &&
+              member.operations.location == combat.middle && combat.events.size() == 1 &&
+              combat.events.front().type == EventType::movement_completed,
+              "direct placement completes movement before report");
+        combat.stages.emplace_back("direct");
+    };
+    Check(MoveExecution(combat.manager).SetUnit(combat.manager, combat.middle, 1, 0) == 1 &&
+          combat.stages == std::vector<std::string>{"remove", "add", "direct", "sight", "improvement", "aftermath"},
+          "individual combat advance");
+
     Walk w;
     MoveExecution m(w.manager);
     w.world.validate = [&](const auto&, auto p, auto opt, auto* out, auto, auto) {

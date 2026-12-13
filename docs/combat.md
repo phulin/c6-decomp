@@ -1,5 +1,8 @@
 # Unit strength and melee damage
 
+For queued attacks see [Move To melee](melee_operations.md). The operation
+integrates unit damage, retaliation, XP, movement and delayed death.
+
 The standalone entry point is `c6::combat::GenerateMeleeDamage`. It returns both
 members' base strength and modifier in signed Q8, damage taken in this exchange,
 and cumulative damage. The input units remain unchanged. A null random pointer

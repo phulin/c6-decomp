@@ -314,7 +314,7 @@ rva	implementation	test	status	limits
 0x2da3200	c6::fortify::ProcessingData	tests/skip_turn.cpp HandlerContracts	implemented	Default member initialization shared by both operation components.
 0x2da42e0	c6::skip_turn::MoveTo::MoveTo	tests/skip_turn.cpp MoveHandler	implemented	-
 0x2da4310	c6::skip_turn::MoveTo::Start	tests/skip_turn.cpp MoveHandler	implemented	Owner visibility supplied by the caller.
-0x2da4380	c6::skip_turn::MoveTo::Update	tests/skip_turn.cpp MoveUpdate, QueuedMovement, LegalRoutes	implemented	Supplied tutorial, visibility, attacks and entry effects. Stable actor and formation bindings.
+0x2da4380	c6::skip_turn::MoveTo::Update	tests/skip_turn.cpp MoveUpdate, QueuedMovement, LegalRoutes	implemented	Supplied tutorial, visibility and entry effects. Unit melee can bind the shared combat world.
 0x2da48f0	c6::skip_turn::MoveTo::CheckComplete	tests/skip_turn.cpp MoveHandler	implemented	-
 0x2da4950	c6::skip_turn::MoveTo::TimerComplete	tests/skip_turn.cpp MoveHandler	implemented	-
 0x2da4970	c6::skip_turn::MoveTo::GetTargetPlot	tests/skip_turn.cpp MoveHandler	implemented	-

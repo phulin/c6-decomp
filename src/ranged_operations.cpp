@@ -1,4 +1,5 @@
 #include "c6/ranged_operations.hpp"
+#include "c6/melee_operations.hpp"
 #include "c6/espionage.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/visibility.hpp"
@@ -331,12 +332,13 @@ Id CalculateExperienceEarned(const Results& r, bool attacking, bool kill) {
         (opponent.maintenance.unit.health.barbarian || opponent.free_cities) &&
         member->xp.state.GetLevel() >= 2) return 1;
     const auto& a = r.attacker->orders.unit;
-    const Id attack = q8(r.type == Type::ranged ? a.ranged_combat : a.bombard_combat);
+    const bool melee = r.type == Type::melee;
+    const Id attack = q8(melee ? a.combat : (r.type == Type::ranged ? a.ranged_combat : a.bombard_combat));
     const Id defense = q8(r.defender->orders.unit.combat);
     if (attack <= 0 || defense <= 0) return 0;
     const Id numerator = Id(Hash(attacking ? defense : attack) * (kill ? 2u : 1u));
     const auto ratio = Id((std::int64_t(numerator) * 256) / (attacking ? attack : defense));
-    const auto base = ceil_q8(add(q8(attacking ? 2 : 1), ratio));
+    const auto base = ceil_q8(add(q8((melee ? 2 : 1) + attacking), ratio));
     return std::min(10, ceil_q8(Id(Hash(base) * Hash(member->xp.GetExperienceModifier(attacking)))));
 }
 
@@ -494,26 +496,30 @@ bool World::GenerateBombardCombatResults(Results* r, Random* random) const {
     return true;
 }
 
-// Partial, the two primary members of a unit ranged operation.
+// Partial, the two primary members in unit melee, ranged or bombard combat.
 // Linux XP2 RVA 0x28cdef0
 bool World::GenerateCombatResults(Results& r, Random* random) const {
-    if (r.type == Type::ranged) {
+    if (r.type == Type::melee) {
+        if (!GenerateMeleeCombatResults(&r, random)) return false;
+    } else if (r.type == Type::ranged) {
         if (!GenerateRangedCombatResults(&r, random)) return false;
     } else if (r.type == Type::bombard) {
         if (!GenerateBombardCombatResults(&r, random)) return false;
     } else return false;
-    if (r.defender && r.defense.final_damage_to >= r.defender_max && r.defender->retreat_when_killed) {
-        r.retreat = true;
-        if (find_retreat(*r.defender, true).IsValid()) {
-            r.defense.final_damage_to = add(r.defender_max, -1);
-            r.defense.damage_to = Id(Hash(r.defense.final_damage_to) -
-                                     Hash(r.defender->maintenance.unit.health.damage));
+    const auto retreat = [&](Actor* unit, combat::MemberDamage& hit, Id maximum, bool& flag) {
+        if (!unit || hit.final_damage_to < maximum || !unit->retreat_when_killed) return;
+        flag = true;
+        if (find_retreat(*unit, true).IsValid()) {
+            hit.final_damage_to = add(maximum, -1);
+            hit.damage_to = Id(Hash(hit.final_damage_to) - Hash(unit->maintenance.unit.health.damage));
         }
-    }
+    };
+    retreat(r.attacker, r.attack, r.attacker_max, r.attacker_retreat);
+    retreat(r.defender, r.defense, r.defender_max, r.retreat);
     return true;
 }
 
-// Both explicit types used by RangeAttack have no support members at 0x28cd150.
+// Explicit melee, ranged and bombard lack support members at 0x28cd150.
 // Linux XP2 RVA 0x28ca120
 bool World::GenerateCombatResults(Type type, Actor* attacker, Actor* defender, Results& r) const {
     if (!attacker || !defender) return false;
@@ -598,11 +604,17 @@ void World::ResolveRangedCombat(const Results& r) const {
     else if (r.district) ResolveRangedUnitVsDistrictCombat(r);
 }
 
-// Partial, unit-initiated ranged and bombard outcomes only.
+// Partial, unit-initiated melee, ranged and bombard outcomes.
 // Linux XP2 RVA 0x28cbbe0
-void World::ResolveCombat(const Results& r) const {
+void World::ResolveCombat(Results& r) const {
     auto& a = *r.attacker;
-    ResolveRangedCombat(r);
+    if (r.type == Type::melee) {
+        // Visibility selects a gameplay placement path before deaths change sight.
+        const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
+        r.individual_placement = local.IsVisible(r.location) || local.IsVisible(a.orders.operations.location) ||
+            (r.defender && local.IsVisible(r.defender->orders.operations.location));
+        ResolveMeleeCombat(r);
+    } else ResolveRangedCombat(r);
     a.ChangeAttacksRemaining(-1);
     if (!a.GetCanMoveAfterAttacking()) {
         auto& player = sight.units.players.at(a.orders.unit.owner).movement;
@@ -611,8 +623,9 @@ void World::ResolveCombat(const Results& r) const {
         a.SyncMovesRemaining(player, reports);
     }
     if (r.defender && a.force_retreat) emit(Step::force_retreat, r);
-    emit(Step::post_combat, r);
-    emit(Step::weariness, r);
+    AwardPostCombatEffects(r);
+    if (war && r.defender) war->ApplyWarWeariness(r, placement(a));
+    else emit(Step::weariness, r);
     if (r.defender && r.defender->orders.unit.activity == fortify::sentry) {
         r.defender->orders.Clear();
         r.defender->orders.SetActivityType(ops::awake);

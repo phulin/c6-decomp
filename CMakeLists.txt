@@ -3,7 +3,7 @@ project(c6_decomp LANGUAGES CXX)
 
 option(C6_CHECKS "Build standalone checks for the C++ functions" OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(components random geometry map_turn terrain visibility contact calendar growth combat ranged_operations game)
+set(components random geometry map_turn terrain visibility contact calendar growth combat ranged_operations melee_operations game)
 list(APPEND components sight_sharing)
 list(APPEND components unit_sight)
 list(APPEND components religion)

@@ -468,6 +468,8 @@ std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUn
     return add(add(bonuses, context.other_defense_q8), penalties);
 }
 
+// Partial, damage fields shared with the full unit operation.
+// Linux XP2 RVA 0x28cf960
 MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defender,
                                 const MeleeContext& context, Random* random)
 {

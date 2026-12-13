@@ -572,7 +572,8 @@ std::int32_t MoveExecution::SetUnit(Manager& member, PlotCoord dest, std::uint32
     }
     const auto from = member.operations.location;
     const auto& map = *context.map;
-    if (!map.IsPlot(from) || !map.IsPlot(dest) || !(options & 2) || member.unit.domain == 1 ||
+    if (!map.IsPlot(from) || !map.IsPlot(dest) || (!(options & 2) && options != 1) ||
+        member.unit.domain == 1 ||
         member.unit.embarked || world.water(dest) ||
         map.GetPlotDistance(map.GetPlotIndex(from), map.GetPlotIndex(dest)) != 1) {
         throw std::invalid_argument("this placement requires the full Unit::Placement::Set");
@@ -584,7 +585,10 @@ std::int32_t MoveExecution::SetUnit(Manager& member, PlotCoord dest, std::uint32
         member.formation->location = dest;
     }
     effects.add(member, dest);
-    member.operations.SetNeedsMovementCompletion(true);
+    // Combat's individual advance uses option 1 and completes pending
+    // movement before the direct location report (0x2c41d5f).
+    if (options & 2) member.operations.SetNeedsMovementCompletion(true);
+    else member.CompleteMovement();
     effects.report_move(member, from);
     if (auto* sight = effects.unit_sight) {
         auto& unit = sight->units.State(member.context.owner).units.at(member.context.unit_id);

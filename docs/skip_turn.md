@@ -78,7 +78,9 @@ For [placement and stacking rules](movement.md), call
 the operation manager. Keep the map, owner, visibility, layer and member
 bindings consistent across both. The final stop in Update counts friendly
 units against the actor alone. Skip Turn and path search use the formation
-maximum. Independent callers can still supply these queries separately.
+maximum. For [unit melee](melee_operations.md), call
+`combat_world.BindMoveTo(moves)` to attach combat testing and execution.
+Independent callers can still supply these queries separately.
 
 * `MoveTo::Update` collects formation members for current-turn orders, then
   clears and wakes each other unit. Current-turn orders and orders with
