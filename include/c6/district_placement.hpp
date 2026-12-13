@@ -4,6 +4,8 @@
 #include "c6/wonders.hpp"
 
 namespace c6::harvest { struct World; }
+namespace c6::builder { struct Routes; }
+namespace c6::great_people { struct GreatPeople; }
 namespace c6::unit_pillage { struct World; }
 
 namespace c6::district_placement {
@@ -13,6 +15,8 @@ using builder::Hash;
 using Plot = Map::Plot;
 using CityRecord = found_city::Record;
 
+[[nodiscard]] bool IsDefensible(const DistrictWork& district);
+
 struct Permissions {
     bool potential = false, remove_feature = false, harvest = false, valid_feature = false;
 };
@@ -21,7 +25,10 @@ struct Permissions {
 struct Placed {
     plot_yield::DistrictState state;
     DistrictWork work;
-    Placed(Id type, Id plot) : state{type}, work{state, plot} {}
+    DistrictYields yields;
+    DistrictCombat defenses{};
+    TurnDistrict damage{UINT32_MAX, defenses.damage, defenses.outer_damage};
+    Placed(const plot_yield::Rules&, const Plot&, std::size_t person_classes);
     Placed(const Placed&) = delete;
     Placed& operator=(const Placed&) = delete;
 };
@@ -42,7 +49,20 @@ struct World {
     unit_pillage::World* pillage = nullptr;
     std::function<bool(Id district_owner, Id unit_owner)> at_war{};
     std::function<bool(Id owner, Id type, Id plot)> allocate{};
-    std::function<void(DistrictWork&, bool complete, bool)> set_complete{};
+    std::function<void(Id owner, DistrictWork&)> register_district{}, unregister_district{};
+    std::function<void(DistrictWork&, bool complete, bool)> set_complete{}; // Creation observer.
+    std::function<void(Id owner, Id type, Hash city)> player_completed{};
+    std::function<void(DistrictWork&, bool)> game_completed{};
+    builder::Routes* routes = nullptr;
+    std::function<CityDefenses(const CityRecord&)> city_defenses{};
+    great_people::GreatPeople* people = nullptr;
+    std::span<const Hash> person_unit_hashes{}; // Class definition order.
+    std::function<void(Id owner, Id person_class)> award_person{};
+    std::function<void(CityRecord&, Id type, PlotCoord)> create_unit{};
+    // Optional per-owner, per-district EASTL hash traversal order for multiple awards.
+    std::function<std::span<const Hash>(Id owner, Hash district)> grant_order{};
+    [[nodiscard]] Id GreatPersonClassTypeForUnitHash(Hash unit) const;
+    void SetComplete(DistrictWork*, bool complete, bool notify);
     [[nodiscard]] bool IsAdjacentToCanalWonder(PlotCoord, bool complete) const;
     [[nodiscard]] DistrictWork* EditDistrictAt(PlotCoord) const;
     [[nodiscard]] Id GetNumDistrictsOfType(Id player, Id district, bool pillaged, bool incomplete) const;

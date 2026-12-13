@@ -168,7 +168,7 @@ rva	implementation	test	status	limits
 0x2858a00	c6::CityBuildQueue::CheckIfUnitFinished	tests/production.cpp CheckUnitCompletion, CheckRecordedProduction	implemented	World creation, grants and signal subscribers supplied. Population uses City::ChangePopulation.
 0x2859020	c6::CityBuildQueue::CheckIfDistrictFinished	tests/production.cpp CheckDistrictPlacement, CheckDistrictRepair, CheckRecordedCampus	implemented	Unit creation and one-per-river cleanup supplied.
 0x2859360	c6::CityBuildQueue::CheckIfProjectFinished	tests/production.cpp CheckProjectCompletion, CheckProjectRepair	implemented	Capital transfer supplied. Healing uses live damage storage.
-0x2859b00	c6::CityBuildQueue::PostCreateDistrict	tests/production.cpp CheckDistrictPlacement, tests/district_placement.cpp creation	implemented	Live site setter and lookup when bound. Completion, canal, culture bomb, capital, visibility, appeal and grants supplied.
+0x2859b00	c6::CityBuildQueue::PostCreateDistrict	tests/production.cpp CheckDistrictPlacement, tests/district_placement.cpp creation	implemented	Live site setter, completion and route placement when bound. Canal, culture bomb, capital, visibility, appeal and starting buildings supplied.
 0x2859e60	c6::CityBuildQueue::PostCreateProject	tests/production.cpp CheckProjectCompletion	implemented	Group key supplied. XP2 building grant and signal subscribers external.
 0x285a170	c6::CityBuildQueue::CheckActiveProduction	tests/purchase.cpp CheckBuildingCreation	implemented	Bound front and production decision callbacks.
 0x285a1a0	c6::CityBuildQueue::RemoveReservedResources	tests/production.cpp CheckUnitProgress, CheckProjectProgress, CheckConstruction	implemented	One active item per node. Catalog costs and player stockpile bound.

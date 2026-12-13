@@ -335,10 +335,16 @@ void Record::GetCityBuildingPotentialYields(std::vector<BuildingYieldRow>& resul
         auto& row = result.emplace_back(type, std::vector<Id>(rates.effects.size()));
         const auto& def = rates.buildings[type];
         if (!def.valid) continue;
+        const DistrictWork* live = nullptr;
         const RegionalDistrict* regional = nullptr;
         const auto* roster = GetDistricts().production;
-        if (def.regional_range > 0 && def.prerequisite && roster) {
-            if (const auto* district = roster->GetDistrict(def.prerequisite->type, false)) {
+        if (def.regional_range > 0 && roster) {
+            const auto* production = queue.effects.buildings;
+            const Id required = production && type < std::ssize(production->definitions)
+                ? production->definitions[type].rules.prerequisite_district
+                : def.prerequisite ? def.prerequisite->type : -1;
+            if (const auto* district = required == -1 ? nullptr : roster->GetDistrict(required, false)) {
+                live = district->state.instance;
                 const auto it = rates.regional_districts.find(district->plot);
                 if (it != rates.regional_districts.end()) regional = &it->second;
             }
@@ -347,7 +353,9 @@ void Record::GetCityBuildingPotentialYields(std::vector<BuildingYieldRow>& resul
             const auto base = rates.CalculateYieldFromBuildingType(type, yield, powered);
             auto& value = row.amounts_q8[yield];
             value = rates.ApplyYieldModifiers(base, type, yield);
-            if (regional) {
+            if (live) {
+                value = add(value, static_cast<Id>(std::int64_t{live->GetExtraRegionalYield(yield)} * 256));
+            } else if (regional) {
                 for (const auto& extra : regional->extra) {
                     if (extra.yield == yield) value = add(value, static_cast<Id>(std::int64_t{extra.amount} * 256));
                 }

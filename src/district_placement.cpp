@@ -462,14 +462,20 @@ void World::DestroyDistrict(PlotCoord location) {
     auto* city = find_city(*this, plot.owner, plot.city_id);
     if (!city || !city->queue.effects.districts) return;
     auto& work = *city->queue.effects.districts;
-    const auto* current = work.EditDistrictAt(location);
+    auto* current = work.EditDistrictAt(location);
     if (!current) return;
     for (auto& state : rules.cities) {
         if (state.key == city->key) std::erase(state.districts, &current->state);
     }
+    std::erase(city->plot_state.districts, &current->state);
+    if (city->yields) {
+        for (auto& building : city->yields->buildings)
+            if (building.prerequisite == &current->state) building.prerequisite = nullptr;
+    }
     std::erase(work.districts, current);
     plot.district = nullptr;
     builder.game.plots.at(p->index).district = -1;
+    if (unregister_district) unregister_district(city->key.owner, *current);
     placed.erase(p->index);
 }
 
@@ -495,16 +501,32 @@ DistrictWork* Construction::Create(PlotCoord location, Id district, bool complet
     if (!p || !valid(world.definitions, district) || !city.queue.effects.districts) return nullptr;
     // Player::Districts::Create supplies a new instance or fails before city registration.
     if (world.allocate && !world.allocate(city.key.owner, district, p->index)) return nullptr;
-    const auto [it, inserted] = world.placed.try_emplace(p->index, district, p->index);
+    const auto [it, inserted] = world.placed.try_emplace(p->index, rules, *p, world.person_unit_hashes.size());
     if (!inserted) return nullptr;
     auto& entry = it->second;
+    if (world.register_district) world.register_district(city.key.owner, entry.work);
+    entry.damage.id = entry.work.id;
+    entry.work.SetLocation(rules.map, location.x, location.y);
+    entry.work.SetCity(city);
+    entry.work.SetType(district);
+    auto& combat = *entry.work.GetCombat();
+    combat.hit_points = world.definitions[district].hit_points;
+    combat.has_city = entry.work.GetCity(world) != nullptr;
+    entry.damage.city_center = entry.work.IsCityCenter(world);
+    entry.damage.garrison_max = combat.GetMaxDamage(Defense::garrison, 0);
+    const auto& local = city.GetCombat();
+    const auto defense = world.city_defenses ? world.city_defenses(city) : CityDefenses{};
+    const auto outer_hp = local.GetOuterDefenseHitPoints(defense, city.buildings);
+    entry.damage.outer_max = combat.GetMaxDamage(Defense::outer, outer_hp);
+    combat.Restore(outer_hp, builder.game.grants.State(city.key.owner).max_ranged, local);
     city.queue.effects.districts->districts.push_back(&entry.work);
+    city.plot_state.districts.push_back(&entry.state);
     for (auto& state : rules.cities) {
         if (state.key == city.key) state.districts.push_back(&entry.state);
     }
     rules.plots.at(p->index).district = &entry.state;
     builder.game.plots.at(p->index).district = district;
-    entry.state.complete = complete;
+    entry.work.SetComplete(complete, notify, &world);
     if (world.set_complete) world.set_complete(entry.work, complete, notify);
     return &entry.work;
 }
@@ -658,4 +680,17 @@ DistrictPlacement Construction::Probe(Id district, Id plot, bool admission) cons
 }
 
 } // namespace district_placement
+
+// Linux XP2 RVA 0x291e6f0
+const found_city::Record* DistrictWork::GetCity(const district_placement::World& world) const {
+    const Id owner = GetOwner(world.terrain.builder.yields);
+    return owner == -1 ? nullptr : district_placement::find_city(world, owner, city_id);
+}
+
+// Linux XP2 RVA 0x291e740
+found_city::Record* DistrictWork::EditCity(district_placement::World& world) {
+    const Id owner = GetOwner(world.terrain.builder.yields);
+    return owner == -1 ? nullptr : district_placement::find_city(world, owner, city_id);
+}
+
 } // namespace c6

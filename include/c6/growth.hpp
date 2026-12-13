@@ -58,6 +58,7 @@ struct GrowthRates {
 
 // Borrowed query data. One row per building definition with local ownership
 // and, for regional entertainment, all copies in the owner's cities.
+struct DistrictWork;
 struct RegionalBuilding {
     std::int32_t distance;
     std::int32_t extra_range = 0;
@@ -66,6 +67,7 @@ struct RegionalBuilding {
     bool pillaged = false;
     bool present = true;
     bool has_district = true;
+    const DistrictWork* instance = nullptr;
     [[nodiscard]] std::int32_t GetExtraRegionalRange() const noexcept;
     [[nodiscard]] std::int32_t GetExtraRegionalEntertainment() const noexcept;
 };
@@ -197,6 +199,7 @@ struct DistrictEntertainment {
     std::int32_t extra;
     bool present;  // HasDistrict(type, true, false)
     bool all_pillaged;
+    const DistrictWork* instance = nullptr;
     [[nodiscard]] std::int32_t GetExtraEntertainment() const noexcept;
 };
 

@@ -1033,8 +1033,9 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
                     return item && item->plot == center;
                 });
                 auto& district = **it;
-                district.state.complete = true;
                 districts->world.plots.at(center).district = &district.state;
+                if (districts->sites) districts->sites->world.SetComplete(&district, true, true);
+                else district.SetComplete(true, true, nullptr);
                 if (districts->completed) districts->completed(district);
             }
             Signal(Step::district_complete, &city, nullptr, center);

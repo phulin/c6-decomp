@@ -207,6 +207,8 @@ struct GrantPlayer {
     [[nodiscard]] StartingUnit* FindByID(movement::Id id);
     [[nodiscard]] Id GetBuildUnit(Id type) const;
     void ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta);
+    [[nodiscard]] const std::map<Hash, Hash>* GetAddOnDistrictFounding(Hash district, Hash* matched,
+        std::optional<Hash> replaces = {}) const;
     void UpdateMaxMeleeStrengthTrained(Id value);
     void UpdateMaxRangedStrengthTrained(Id value);
 };

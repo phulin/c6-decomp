@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x28547b0	c6::CityYields::GetProductionYield	tests/city_yield.cpp CheckProduction	implemented	Stock production yield index. Explicit kind.
 0x28654c0	c6::CityYields::GetYieldModifier	tests/city_yield.cpp CheckBuildings	implemented	-
 0x2865510	c6::CityYields::FindYieldModifier	tests/city_yield.cpp CheckBuildings	implemented	-
-0x2865780	c6::CityYields::GetYieldChange	tests/city_yield.cpp CheckBuildings	implemented	Supplied prerequisite district lookup and district yield query.
+0x2865780	c6::CityYields::GetYieldChange	tests/city_yield.cpp CheckBuildings	implemented	Live prerequisite replacement and district yield with bound production, otherwise supplied.
 0x2865970	c6::CityYields::FindYieldChange	tests/city_yield.cpp CheckBuildings	implemented	Supplied owner building replacements.
 0x2865b00	c6::CityYields::GetYieldChangeFromFeature	tests/city_yield.cpp CheckBuildings	implemented	-
 0x2865d10	c6::CityYields::GetYieldChangeCityStates	tests/city_yield.cpp CheckBuildings	implemented	-
@@ -14,14 +14,14 @@ rva	implementation	test	status	limits
 0x2889060	c6::CityYields::GetGoldFromCitizens	tests/city_yield.cpp CheckPopulation	implemented	-
 0x2894950	c6::CityYields::OnGameStateLocked	tests/city_yield.cpp CheckProduction	implemented	Host owns the lock flag and dispatches transitions.
 0x2894ea0	c6::CityYields::CalculateYield	tests/city_yield.cpp CheckProduction	implemented	Current queue kind. Numeric steps only.
-0x2896100	c6::CityYields::CalculateYieldFromDistricts	tests/city_yield.cpp CheckBase	implemented	Resolved district instances, district yield query and count.
+0x2896100	c6::CityYields::CalculateYieldFromDistricts	tests/city_yield.cpp CheckBase	implemented	Placed district yields and production count when bound, otherwise supplied.
 0x2896290	c6::CityYields::GetYieldFromOutgoingTradeRoutes	tests/city_yield.cpp CheckBase	implemented	Trade manager calculation supplied.
 0x28962e0	c6::CityYields::GetYieldFromIncomingTradeRoutes	tests/city_yield.cpp CheckBase	implemented	Trade manager calculation supplied.
 0x2896330	c6::CityYields::GetYieldFromMajorTradePartners	tests/city_yield.cpp CheckBase	implemented	Supplied count of outgoing major partners.
 0x28963f0	c6::CityYields::CalculateYieldPerTerrainType	tests/city_yield.cpp CheckTiles	implemented	Supplied working city IDs by plot.
 0x28965a0	c6::CityYields::AddProductionSpecificYield	tests/city_yield.cpp CheckProduction	implemented	Reads city bonuses and live queue multipliers per production kind.
 0x28968f0	c6::CityYields::CalculateProductionSpecificYield	tests/city_yield.cpp CheckProduction	implemented	-
-0x2896d00	c6::CityYields::CalculateRegionalYield	tests/city_yield.cpp CheckRegional	implemented	Regional selection lambda. Supplied city list, power and district adjustments.
+0x2896d00	c6::CityYields::CalculateRegionalYield	tests/city_yield.cpp CheckRegional	implemented	Supplied city list and power. Placed regional modifiers take precedence over supplied adjustments.
 0x2896ff0	c6::CityYields::IsAllowIncomingRegionalStacking	tests/city_yield.cpp CheckRegional	implemented	-
 0x2897270	c6::CityYields::GetYield	tests/city_yield.cpp CheckProduction	implemented	Supplied game lock state. Provide yield definitions for hash queries.
 0x2897370	c6::CityYields::GetYield	tests/city_yield.cpp CheckProduction	implemented	Explicit kind bypasses cache.

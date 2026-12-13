@@ -125,10 +125,55 @@ the start, new placement sends `0xc3183902` and a resumed site sends
 
 Supply initialized definitions, permissions, terrain, river crossings,
 movement occupancy, war state, unlocks and any external site search.
-Local pointers stand in for recycled district IDs. Player allocation,
-combat initialization, transfer bookkeeping, destruction and completion
-subscribers, citizen assignment and grant recipients remain external.
-Rebind after ownership changes.
+The [district instance records](functions/district_instance.tsv) cover
+identity, initialization, completion, building modifiers and regional
+bonuses. Rebind borrowed views after ownership changes.
+
+## District lifetime and completion
+
+The supplied Linux city and district state audit establishes the low-slot
+city lookup and the district component tag. The pinned XP2 disassembly
+at `0x291e020` initializes the instance. Construction gives the district
+stable damage storage, a combat view and its own yield lists. The optional
+`register_district` hook assigns a full player district ID before the
+location, parent city, type and combat restoration. Supply `city_defenses`
+for building and urban defense inputs. Without a roster binding, local
+references use stable map nodes and the district ID stays invalid.
+`unregister_district` runs after detaching the city and map references.
+Transfer bookkeeping and other destruction subscribers remain external.
+
+At `0x2884eae`, direct creation calls the instance setter after adding
+the district to the city and plot. City placement at `0x28bd4db` and queue
+completion at `0x2859bc5` call the city manager with both flags true.
+The manager checks the best route after instance completion, including
+when the flag is cleared. Bind `routes` for this step. The queue clears
+production progress after the route update.
+
+The instance writes the flag first. A true flag with a live city signals
+the player, then the game with the second flag. Repeated calls repeat
+these effects. An exact district grant map takes precedence over the
+replaced district's map even when all counts are zero. Every nonzero
+entry gets one attempt, then loses one count even on a missing unit
+definition. Bind `person_unit_hashes` in class order and `people` or
+`award_person` for Great Person awards. Regular grants resolve the player's
+unit replacement and use the first conflicting resident to search within
+one hex. Bind the city's training manager or `create_unit` for placement.
+For multiple entries, supply the native per-map iteration sequence through
+`grant_order`. The fallback uses ascending unit hashes and may differ
+from XP2. The instance setter itself makes no direct random draw.
+
+City yields use the live district's base and adjacency changes, appeal
+rows and regional modifiers. A building copying district yields resolves
+the player's replacement. A potential building's regional amount uses
+the exact prerequisite district. Bind the building production definitions
+to resolve both queries. The separate growth inputs accept a borrowed
+instance on each regional building copy and local district row. Discard
+borrowed rows before destroying their source.
+
+[District instance checks](../tests/district_instance.cpp) exercise
+the state changes, signal order, live training and alternate placement,
+route selection, building adjustments and regional effects with synthetic
+inputs. Archive dirty tracking and priority are outside this model.
 
 [Direct checks](../tests/district_placement.cpp) exercise these branches,
 including rejected orders, both kinds of district counts across cities,

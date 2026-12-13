@@ -235,7 +235,7 @@ Id Manager::GetFirstPillagableBuilding(const Record& city, const DistrictWork& d
     if (district.combat && district.combat->garrison_max > 0) return -1;
     if (builder.yields.defs.districts.at(district.state.type).internal_only) return -1;
     std::vector<Id> local;
-    (void)builder.yields.GetBuildingsAtLocation(city.buildings, district.plot, local);
+    (void)city.buildings.GetBuildingsAtLocation(district.plot, local);
     Id best = -1, cost = -1;
     for (Id type : local) {
         if (city.buildings.IsPillaged(type)) continue;

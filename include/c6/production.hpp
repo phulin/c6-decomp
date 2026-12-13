@@ -262,6 +262,8 @@ struct CityBuildings {
     std::vector<CityBuilding> entries;  // One per building definition.
 
     [[nodiscard]] std::int32_t GetNumUnitsSupported(std::int32_t index) const;
+    void ChangeNumUnitsSupported(std::int32_t index, std::int32_t delta);
+    std::uint32_t GetBuildingsAtLocation(std::int32_t plot, std::vector<std::int32_t>& buildings) const;
     [[nodiscard]] std::int32_t GetBuildingLocation(std::int32_t index) const noexcept;
     void SetBuildingLocation(std::int32_t index, std::int32_t plot, const BuildingProduction* = nullptr);
     void SetBuildingLocation(std::int32_t index, PlotCoord location, const Map& map,
@@ -698,7 +700,11 @@ struct ProductionCosts {
         std::int32_t parameter, std::int32_t count) const;
 };
 
-namespace district_placement { struct Construction; }
+namespace district_placement { struct Construction; struct World; }
+namespace found_city { struct Record; }
+struct NotificationTarget;
+struct DistrictCombat;
+struct DistrictYields;
 
 struct ZoningOptions {
     bool ignore_tech = false, ignore_civic = false, ignore_placement = false;
@@ -725,6 +731,8 @@ struct ZoningDefinition {
     bool coast = false, adjacent_land = false, no_adjacent_city = false, aqueduct = false;
     std::span<const std::int32_t> required_features{}, valid_terrains{};
     bool present = true;
+    std::optional<std::int32_t> hit_points{};
+    std::optional<std::uint32_t> replaces_hash{};
 };
 
 struct DistrictCreationUnit {
@@ -788,6 +796,45 @@ struct DistrictWork {
     TurnDistrict* combat = nullptr;
     std::int32_t military_domain = -1; // Pre-resolved fallback when no name is supplied.
     bool marked_for_delete = false;
+    std::uint32_t id = UINT32_MAX, city_id = UINT32_MAX;
+    std::optional<PlotCoord> location{}; // Legacy plot-only rows resolve through the map.
+    DistrictYields* yields = nullptr;
+    DistrictCombat* defenses = nullptr;
+    std::int32_t tourism = 0, extra_range = 0, regional_entertainment = 0, entertainment = 0;
+    std::vector<std::int32_t> regional_yields{}, tourism_modifiers{}, person_points_q8{};
+    std::int32_t person_multiplier = 0, person_adjuster = 0;
+    std::int32_t air_slots_modifier = 0, espionage_defense = 0;
+
+    void Initialize(std::size_t yield_count, std::size_t person_classes);
+    void SetLocation(const Map&, std::int32_t x, std::int32_t y);
+    void SetType(std::int32_t type);
+    void SetCity(const found_city::Record&);
+    void SetCityID(std::uint32_t);
+    [[nodiscard]] std::uint32_t GetID() const;
+    [[nodiscard]] std::uint32_t GetCityID() const;
+    [[nodiscard]] std::int32_t GetX(const Map&) const;
+    [[nodiscard]] std::int32_t GetY(const Map&) const;
+    [[nodiscard]] std::int32_t GetOwner(const plot_yield::Rules&) const;
+    [[nodiscard]] NotificationTarget GetComponentID(const plot_yield::Rules&) const;
+    [[nodiscard]] const found_city::Record* GetCity(const district_placement::World&) const;
+    [[nodiscard]] found_city::Record* EditCity(district_placement::World&);
+    [[nodiscard]] bool IsCityCenter(const district_placement::World&) const;
+    [[nodiscard]] const ZoningDefinition* GetDefinition(std::span<const ZoningDefinition>) const;
+    [[nodiscard]] std::uint32_t GetTypeHash(std::span<const ZoningDefinition>) const;
+    [[nodiscard]] DistrictCombat* GetCombat();
+    void SetComplete(bool complete, bool notify, district_placement::World* game);
+    void ChangeAirSlotsModifier(std::int32_t);
+    void ChangeWithinOneHexEspionageDefenseBonus(std::int32_t);
+    [[nodiscard]] std::int32_t GetWithinOneHexEspionageDefenseBonus() const;
+    void ChangeExtraEntertainment(std::int32_t);
+    void ChangeExtraRegionalEntertainment(std::int32_t);
+    void ChangeExtraRegionalRange(std::int32_t);
+    [[nodiscard]] std::int32_t GetExtraEntertainment() const;
+    [[nodiscard]] std::int32_t GetExtraRegionalEntertainment() const;
+    [[nodiscard]] std::int32_t GetExtraRegionalRange() const;
+    void SetExtraRegionalYield(std::int32_t yield, std::int32_t amount);
+    void ChangeExtraRegionalYield(std::int32_t yield, std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraRegionalYield(std::int32_t yield) const;
     void MarkForDelete() noexcept;
     [[nodiscard]] bool IsMarkedForDelete() const noexcept;
     [[nodiscard]] std::int32_t GetMilitaryDomain(const ZoningDefinition* definition) const;

@@ -1,5 +1,6 @@
 #include "c6/pillage.hpp"
 
+#include "c6/district_placement.hpp"
 #include "c6/fallout.hpp"
 #include "c6/found_city.hpp"
 #include "c6/plot_yield.hpp"
@@ -55,6 +56,7 @@ void CityBuildings::SetPillaged(Index index, bool value, bool force, Index playe
 void DistrictWork::SetPillaged(bool value) noexcept {
     state.pillaged = value;
     if (combat) combat->pillaged = value;
+    if (state.instance) state.defensible = district_placement::IsDefensible(*this);
 }
 
 // Linux XP2 RVA 0x291eb20
@@ -69,7 +71,7 @@ Index DistrictWork::GetType() const noexcept {
 
 // Linux XP2 RVA 0x2002c90
 PlotCoord DistrictWork::GetLocation(const Map& map) const {
-    return map.GetPlotXY(plot);
+    return location ? *location : map.GetPlotXY(plot);
 }
 
 // Linux XP2 RVA 0x291e640

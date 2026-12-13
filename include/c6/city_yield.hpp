@@ -57,6 +57,8 @@ struct DistrictYields {
     std::vector<DistrictAppeal> appeal{};
     std::vector<AdjacencyBonusMirror> mirrors{};
 
+    void AddAppealYieldChange(Index yield, Index minimum, Index amount);
+    void RemoveAppealYieldChange(Index yield, Index minimum, Index amount);
     void ChangeYieldChange(Index yield, Index amount);
     void ChangeBaseYieldChange(Index yield, Index amount);
     void ChangeAdjacencyYieldModifier(Index yield, Index percent);
@@ -167,6 +169,16 @@ struct CityYields {
     [[nodiscard]] Index GetYieldFromPopulation(Index yield) const;
     [[nodiscard]] Index GetGoldFromCitizens() const;
     [[nodiscard]] Index GetGenericEquivalent(Index type) const;
+    [[nodiscard]] BuildingAdjustment* FindUpdateModifier(Index type, Index yield);
+    void ChangeYieldModifier(Index type, Index yield, Index delta);
+    void RemoveYieldModifier(Index type, Index yield);
+    [[nodiscard]] BuildingAdjustment* FindUpdateChange(Index type, Index yield);
+    void ChangeYieldChange(Index type, Index yield, Index delta);
+    void RemoveYieldChange(Index type, Index yield);
+    [[nodiscard]] BuildingAdjustment* FindUpdateChangeCityStates(Index type, Index yield);
+    void ChangeYieldChangeCityStates(Index type, Index yield, Index delta);
+    void RemoveYieldChangeCityStates(Index type, Index yield);
+    void ChangeWonderYieldChange(Index yield, Index delta);
     [[nodiscard]] const BuildingAdjustment* FindYieldModifier(Index type, Index yield) const;
     [[nodiscard]] const BuildingAdjustment* FindYieldChange(Index type, Index yield) const;
     [[nodiscard]] const BuildingAdjustment* FindYieldChangeCityStates(Index type, Index yield) const;

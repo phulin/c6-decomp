@@ -33,15 +33,33 @@ Index sum_rows(const std::vector<plot_yield::Change>& rows, Index yield) {
     return total;
 }
 
-const BuildingAdjustment* first_adjustment(
-    const std::vector<BuildingAdjustment>& rows, Index type, Index yield,
-    const std::map<Index, Index>& replacements) {
-    for (const auto& row : rows) {
+template<class Rows>
+auto first_adjustment(
+    Rows& rows, Index type, Index yield,
+    const std::map<Index, Index>& replacements) -> decltype(rows.data()) {
+    for (auto& row : rows) {
         if (row.building == type && row.yield == yield) return &row;
         const auto it = replacements.find(row.building);
         if (it != replacements.end() && it->second == type && row.yield == yield) return &row;
     }
     return nullptr;
+}
+
+void remove_adjustment(std::vector<BuildingAdjustment>& rows, BuildingAdjustment* row) {
+    if (!row) return;
+    *row = rows.back();
+    rows.pop_back();
+}
+
+const DistrictWork* placed(const plot_yield::Rules& rules, Index plot) {
+    if (!rules.map.GetPlot(plot)) return nullptr;
+    const auto* state = rules.plots.at(plot).district;
+    return state ? state->instance : nullptr;
+}
+
+Index district_value(const CityYields& city, const plot_yield::DistrictState& state, Index yield) {
+    if (state.instance && state.instance->yields) return state.instance->yields->GetYield(yield);
+    return city.district_yield(state, yield);
 }
 
 GameAttribute zero_yield() {
@@ -109,6 +127,76 @@ Index CityYields::GetGenericEquivalent(Index type) const {
     return rows.empty() ? type : rows.front();
 }
 
+// Linux XP2 RVA 0x28653f0
+BuildingAdjustment* CityYields::FindUpdateModifier(Index type, Index yield) {
+    for (auto& row : modifiers)
+        if (row.building == type && row.yield == yield) return &row;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2865450
+void CityYields::RemoveYieldModifier(Index type, Index yield) {
+    remove_adjustment(modifiers, FindUpdateModifier(type, yield));
+}
+
+// Linux XP2 RVA 0x2865350
+void CityYields::ChangeYieldModifier(Index type, Index yield, Index delta) {
+    if (auto* row = FindUpdateModifier(type, yield)) {
+        const auto value = add(row->amount, delta);
+        if (value == 0) RemoveYieldModifier(type, yield);
+        else row->amount = value;
+    } else if (type != -1 && yield != -1) modifiers.push_back({type, yield, delta});
+}
+
+// Linux XP2 RVA 0x2865570
+void CityYields::ChangeWonderYieldChange(Index yield, Index delta) {
+    for (auto& row : wonder_changes) {
+        if (row.yield == yield) {
+            row.amount = add(row.amount, delta);
+            return;
+        }
+    }
+    wonder_changes.push_back({yield, delta});
+}
+
+// Linux XP2 RVA 0x2865680
+BuildingAdjustment* CityYields::FindUpdateChange(Index type, Index yield) {
+    return first_adjustment(adjustments, type, yield, build_building);
+}
+
+// Linux XP2 RVA 0x2865710
+void CityYields::RemoveYieldChange(Index type, Index yield) {
+    remove_adjustment(adjustments, FindUpdateChange(type, yield));
+}
+
+// Linux XP2 RVA 0x28655e0
+void CityYields::ChangeYieldChange(Index type, Index yield, Index delta) {
+    if (auto* row = FindUpdateChange(type, yield)) {
+        const auto value = add(row->amount, delta);
+        if (value == 0) RemoveYieldChange(type, yield);
+        else row->amount = value;
+    } else if (type != -1 && yield != -1) adjustments.push_back({type, yield, delta});
+}
+
+// Linux XP2 RVA 0x2865c10
+BuildingAdjustment* CityYields::FindUpdateChangeCityStates(Index type, Index yield) {
+    return first_adjustment(city_states, type, yield, build_building);
+}
+
+// Linux XP2 RVA 0x2865ca0
+void CityYields::RemoveYieldChangeCityStates(Index type, Index yield) {
+    remove_adjustment(city_states, FindUpdateChangeCityStates(type, yield));
+}
+
+// Linux XP2 RVA 0x2865b70
+void CityYields::ChangeYieldChangeCityStates(Index type, Index yield, Index delta) {
+    if (auto* row = FindUpdateChangeCityStates(type, yield)) {
+        const auto value = add(row->amount, delta);
+        if (value == 0) RemoveYieldChangeCityStates(type, yield);
+        else row->amount = value;
+    } else if (type != -1 && yield != -1) city_states.push_back({type, yield, delta});
+}
+
 // Linux XP2 RVA 0x2865510
 const BuildingAdjustment* CityYields::FindYieldModifier(Index type, Index yield) const {
     for (const auto& row : modifiers) {
@@ -135,8 +223,17 @@ Index CityYields::GetYieldChange(Index type, Index yield) const {
         if (row) copy = *row;
     }
     Index amount = 0;
-    if (copy.new_yield == yield && copy.old_yield != -1 && def.prerequisite) {
-        amount = district_yield(*def.prerequisite, copy.old_yield);
+    if (copy.new_yield == yield && copy.old_yield != -1) {
+        const auto* prerequisite = def.prerequisite;
+        const auto* work = queue.effects.districts;
+        const auto* production = queue.effects.buildings;
+        if (work && production && static_cast<Hash>(type) < production->definitions.size()) {
+            const auto required = production->definitions[type].rules.prerequisite_district;
+            const auto* district = required == -1 ? nullptr :
+                work->GetDistrict(work->player.GetBuildDistrict(required), false);
+            prerequisite = district ? &district->state : nullptr;
+        }
+        if (prerequisite) amount = district_value(*this, *prerequisite, copy.old_yield);
     }
     if (def.wonder) {
         for (const auto& row : wonder_changes) {
@@ -213,8 +310,11 @@ Index CityYields::CalculateYieldFromOwnedBuilding(Index type, Index yield) const
     if (age > 0) value = add(value, q8(product(age, sum_rows(def.per_era, yield))));
     value = ApplyYieldModifiers(value, type, yield);
     if (def.regional_range > 0) {
-        const auto it = regional_districts.find(owned->GetBuildingLocation(type));
-        if (it != regional_districts.end()) value = add(value, q8(sum_rows(it->second.extra, yield)));
+        const auto plot = owned->GetBuildingLocation(type);
+        if (const auto* source = placed(rules, plot))
+            value = add(value, q8(source->GetExtraRegionalYield(yield)));
+        else if (const auto it = regional_districts.find(plot); it != regional_districts.end())
+            value = add(value, q8(sum_rows(it->second.extra, yield)));
     }
     return value;
 }
@@ -230,13 +330,16 @@ Index CityYields::CalculateRegionalYield(Index type, Index yield, Index& sum_q8)
         const auto plot = owned->GetBuildingLocation(type);
         const auto it = regional_districts.find(plot);
         const auto extra = it == regional_districts.end() ? nullptr : &it->second;
-        const auto range = add(def.regional_range, extra ? extra->range : 0);
+        const auto* district = placed(rules, plot);
+        const auto range = add(def.regional_range, district ? district->GetExtraRegionalRange()
+                                                            : extra ? extra->range : 0);
         if (rules.map.GetPlotDistance(state.center, plot) > range) return;
         const bool local = source.key == state.key;
         const bool powered = local ? fully_powered : other_power.at(source.key.id);
         auto value = CalculateYieldFromBuildingType(type, yield, powered);
         if (local) value = ApplyYieldModifiers(value, type, yield);
-        if (extra) value = add(value, q8(sum_rows(extra->extra, yield)));
+        if (district) value = add(value, q8(district->GetExtraRegionalYield(yield)));
+        else if (extra) value = add(value, q8(sum_rows(extra->extra, yield)));
         sum_q8 = add(sum_q8, value);
         best = std::max(best, value);
     };
@@ -355,6 +458,19 @@ void DistrictYields::RemoveYieldAdjacencyBonusMirror(Index from, Index to) {
     }
 }
 
+// Linux XP2 RVA 0x291f1a0
+void DistrictYields::AddAppealYieldChange(Index yield, Index minimum, Index amount) {
+    appeal.push_back({yield, minimum, amount});
+}
+
+// Linux XP2 RVA 0x291f1d0
+void DistrictYields::RemoveAppealYieldChange(Index yield, Index minimum, Index amount) {
+    const auto it = std::ranges::find_if(appeal, [=](const auto& row) {
+        return row.yield == yield && row.minimum == minimum && row.amount == amount;
+    });
+    if (it != appeal.end()) appeal.erase(it);
+}
+
 // Linux XP2 RVA 0x291edc0
 Index DistrictYields::GetAppealYield(Index yield) const {
     Index total = 0;
@@ -404,11 +520,15 @@ TrackedValue CityYields::CalculateYieldFromDistricts(Index yield) const {
     TrackedValue total;
     for (const auto* instance : state.districts) {
         if (instance && instance->complete) {
-            total.total_q8 = add(total.total_q8, q8(district_yield(*instance, yield)));
+            total.total_q8 = add(total.total_q8, q8(district_value(*this, *instance, yield)));
         }
     }
     const auto extra = effects.at(yield).per_district;
-    if (extra > 0) total.total_q8 = add(total.total_q8, q8(product(district_count, extra)));
+    if (extra > 0) {
+        const auto* roster = queue.effects.districts;
+        const auto count = roster ? roster->GetNumDistricts(true, true, false, true, true) : district_count;
+        total.total_q8 = add(total.total_q8, q8(product(count, extra)));
+    }
     return total;
 }
 

@@ -1519,7 +1519,8 @@ bool CityBuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, b
                    : work.set_district_type && !work.set_district_type(index, plot)) return true;
     auto* district = work.sites ? work.sites->world.EditDistrictAt(p->location) : DistrictAt(work, plot);
     if (!district) return true;
-    district->state.complete = true;
+    if (work.sites) work.sites->world.SetComplete(district, true, true);
+    else district->SetComplete(true, true, nullptr);
     if (work.completed) work.completed(*district);
     RemoveDistrictProgress(district);
     const auto& def = work.player.definitions[index];
@@ -2176,6 +2177,14 @@ bool CityBuildings::HasBuilding(std::int32_t index) const noexcept {
 // Linux XP2 RVA 0x2864b60
 bool CityBuildings::IsPillaged(std::int32_t index) const noexcept {
     return static_cast<std::size_t>(index) < entries.size() && entries[index].pillaged;
+}
+
+// Linux XP2 RVA 0x2864540
+std::uint32_t CityBuildings::GetBuildingsAtLocation(std::int32_t plot, std::vector<std::int32_t>& result) const {
+    result.clear();
+    for (std::int32_t type = 0; type < std::ssize(entries); ++type)
+        if (GetBuildingLocation(type) == plot) result.push_back(type);
+    return static_cast<std::uint32_t>(result.size());
 }
 
 // Linux XP2 RVA 0x28646f0
@@ -3021,6 +3030,12 @@ bool CityBuildQueue::IsValidDomainForUnit(std::int32_t index) const {
         return training->creation->CanBuildUnitsOfDomain(effects.districts, 0, training->sea_domain_valid);
     return (effects.districts && effects.districts->HasDistrictOfMilitaryDomain(0)) ||
            training->sea_domain_valid;
+}
+
+// Linux XP2 RVA 0x24214e0
+void CityBuildings::ChangeNumUnitsSupported(std::int32_t index, std::int32_t delta) {
+    auto& count = entries.at(index).units_supported;
+    count = static_cast<std::int16_t>(count + static_cast<std::int16_t>(delta));
 }
 
 // Linux XP2 RVA 0x1fe2700

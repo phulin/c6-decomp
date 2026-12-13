@@ -1063,17 +1063,17 @@ std::int32_t GrowthBuilding::GetEntertainmentBonusWithPower() const noexcept {
 
 // Linux XP2 RVA 0x288c750
 std::int32_t RegionalBuilding::GetExtraRegionalRange() const noexcept {
-    return extra_range;
+    return instance ? instance->GetExtraRegionalRange() : extra_range;
 }
 
 // Linux XP2 RVA 0x288c760
 std::int32_t RegionalBuilding::GetExtraRegionalEntertainment() const noexcept {
-    return extra_entertainment;
+    return instance ? instance->GetExtraRegionalEntertainment() : extra_entertainment;
 }
 
 // Linux XP2 RVA 0x288c770
 std::int32_t DistrictEntertainment::GetExtraEntertainment() const noexcept {
-    return extra;
+    return instance ? instance->GetExtraEntertainment() : extra;
 }
 
 // Linux XP2 RVA 0x288c780

@@ -814,7 +814,7 @@ void production() {
 
 int main() {
     try {
-        modifiers();
+        ::modifiers();
         counts();
         ownership();
         front_results();
