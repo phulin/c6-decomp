@@ -50,6 +50,107 @@ GameCulture::GameCulture(Int speed_percent) : economic_(speed_percent) {
     (void)economic_.AdjustForGameSpeed(0);
 }
 
+// Linux XP2 RVA 0x210bf90
+std::int32_t Civic::GetDatabaseRowId() const { return database_row_id; }
+
+// Linux XP2 RVA 0x22286a0
+void Civic::SetDatabaseRowId(std::int32_t value) { database_row_id = value; }
+
+// Linux XP2 RVA 0x1fccdd0
+std::uint32_t Civic::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x22b5ec0
+void Civic::SetCollectionIndex(std::uint32_t value) { collection_index = value; }
+
+// Linux XP2 RVA 0x20172a0
+std::uint32_t Civic::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x231b2a0
+const char* Civic::GetTypeName() const { return type_name.c_str(); }
+
+// Linux XP2 RVA 0x2832d40
+bool Civic::IsBarbarianFree() const { return barbarian_free; }
+
+// Linux XP2 RVA 0x22286b0
+void Civic::SetIsBarbarianFree(bool value) { barbarian_free = value; }
+
+// Linux XP2 RVA 0x1fcebc0
+const char* Civic::GetCivicType() const { return type_name.c_str(); }
+
+// Linux XP2 RVA 0x297acd0
+std::uint32_t Civic::GetCivicTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x20a0e60
+std::int32_t Civic::GetCost() const { return cost; }
+
+// Linux XP2 RVA 0x22286c0
+void Civic::SetCost(std::int32_t value) { cost = value; }
+
+// Linux XP2 RVA 0x2baaa90
+bool Civic::IsEmbarkAll() const { return embark_all; }
+
+// Linux XP2 RVA 0x22286d0
+void Civic::SetIsEmbarkAll(bool value) { embark_all = value; }
+
+// Linux XP2 RVA 0x2baaaa0
+const char* Civic::GetEmbarkUnitType() const { return embark_unit_type ? embark_unit_type->c_str() : nullptr; }
+
+// Linux XP2 RVA 0x21ef240
+void Civic::SetEmbarkUnitType(const char* value) {
+    if (value) embark_unit_type = std::string(value);
+    else embark_unit_type.reset();
+}
+
+// Linux XP2 RVA 0x21e3a60
+const char* Civic::GetEraType() const { return era_type.c_str(); }
+
+// Linux XP2 RVA 0x21ef2a0
+void Civic::SetEraType(const char* value) { era_type = value ? value : ""; }
+
+// Linux XP2 RVA 0x2035480
+bool Civic::IsRepeatable() const { return repeatable; }
+
+// Linux XP2 RVA 0x22286e0
+void Civic::SetIsRepeatable(bool value) { repeatable = value; }
+
+// Linux XP2 RVA 0x1fcc9f0
+const std::optional<std::vector<std::int32_t>>& Civic::GetBoostCollectionRef() const { return boost_refs; }
+
+// Linux XP2 RVA 0x2288020
+void Civic::SetBoostCollectionRef(std::vector<std::int32_t>&& value) { boost_refs = std::move(value); }
+
+// Linux XP2 RVA 0x20de400
+std::int32_t Civic::GetEraReference() const { return era; }
+
+// Linux XP2 RVA 0x2288430
+void Civic::SetEraReference(std::int32_t value) { era = value; }
+
+// Linux XP2 RVA 0x25200d0
+const std::vector<CivicId>& Civic::GetPrereqCivicCollection() const { return prerequisites; }
+
+// Linux XP2 RVA 0x22891a0
+void Civic::SetPrereqCivicCollection(std::vector<CivicId>&& value) { prerequisites = std::move(value); }
+
+// Linux XP2 RVA 0x1fcc9d0
+const Civic* CivicCollection::At(std::uint32_t index) const {
+    if (index >= rows.size() || !rows[index].present) return nullptr;
+    return &rows[index];
+}
+
+// Linux XP2 RVA 0x210bf40
+const Civic* CivicCollection::AtRow(std::int32_t row_id) const {
+    for (const auto& row : rows) {
+        if (row.present && row.GetDatabaseRowId() == row_id) return &row;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2017410
+std::uint32_t CivicCollection::size() const { return static_cast<std::uint32_t>(rows.size()); }
+
+// Linux XP2 RVA 0x2017400
+std::uint32_t CivicCollection::GetCount() const { return size(); }
+
 // Linux XP2 RVA 0x2746770
 CivicId CivicNode::GetType() const { return type; }
 
@@ -65,9 +166,9 @@ bool CivicNode::IsActive() const { return active; }
 // Resolved rows have unique hashes. An in-range key never falls through to the hash index.
 // Linux XP2 RVA 0x2017180
 const Civic* GameCulture::FindCivic(std::uint32_t key) const {
-    if (key < definitions.size()) return definitions[key].present ? &definitions[key] : nullptr;
+    if (key < definitions.size()) return CivicCollection{definitions}.At(key);
     for (const auto& row : definitions)
-        if (row.present && row.hash == key) return &row;
+        if (row.present && row.GetTypeHash() == key) return &row;
     return nullptr;
 }
 
@@ -108,10 +209,11 @@ Int GameCulture::GetCivicCost(CivicId id, bool base_cost) const {
     if (!node || !row) return -1;
     const auto& civic = *row;
     const Int whole = node->GetCost() >> 8;
-    Int cost = Q8(whole == -1 ? civic.cost : whole);
+    Int cost = Q8(whole == -1 ? civic.GetCost() : whole);
     if (!base_cost) {
-        if (current_era != civic.era && Valid(eras, current_era) && Valid(eras, civic.era)) {
-            const bool later = great_people::GetMaxEra(eras, civic.era, current_era) == civic.era;
+        const auto era = civic.GetEraReference();
+        if (current_era != era && Valid(eras, current_era) && Valid(eras, era)) {
+            const bool later = great_people::GetMaxEra(eras, era, current_era) == era;
             const Int change = later ? after_era_percent_change : before_era_percent_change;
             cost = Scale(cost, Q8(Wrap(100LL + change)));
         }
@@ -123,7 +225,7 @@ Int GameCulture::GetCivicCost(CivicId id, bool base_cost) const {
 // Linux XP2 RVA 0x28428c0
 bool GameCulture::HasBoost(CivicId id) const {
     if (!Valid(definitions, id) || !definitions[id].present) return false;
-    const auto& refs = definitions[id].boost_refs;
+    const auto& refs = definitions[id].GetBoostCollectionRef();
     if (!refs) return std::ranges::find(boosts, id, &Boost::civic) != boosts.end();
     return std::ranges::any_of(*refs, [&](Int row) { return Valid(boosts, row); });
 }
@@ -420,7 +522,7 @@ void PlayerCulture::SetGovernmentChangeConsidered(bool value, const std::functio
 }
 
 // Linux XP2 RVA 0x2a7d590
-bool detail::UnitCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.hash == hash; }
+bool detail::UnitCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.GetCivicTypeHash() == hash; }
 
 // Linux XP2 RVA 0x2a77f50
 bool PlayerCulture::HasCivicsForUnit(const GameCulture& game, Int unit) const {
@@ -436,7 +538,7 @@ bool PlayerCulture::HasCivicsForUnit(const GameCulture& game, Int unit) const {
 }
 
 // Linux XP2 RVA 0x2a7d5d0
-bool detail::ImprovementCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.hash == hash; }
+bool detail::ImprovementCivicMatches(const Civic& civic, std::uint32_t hash) { return civic.GetCivicTypeHash() == hash; }
 
 // Linux XP2 RVA 0x2a78150
 bool PlayerCulture::HasCivicsForImprovement(const GameCulture& game, Int improvement) const {
@@ -657,7 +759,7 @@ Int PlayerCulture::GetPercentCompleteAllCivics(const GameCulture& game) const {
 // Linux XP2 RVA 0x2a7d540
 bool PlayerCulture::IsRemainingCivic(const GameCulture& game, CivicId id) const {
     return Valid(game.definitions, id) && game.definitions[id].present
-        && (game.definitions[id].repeatable || !HasCivic(game, id));
+        && (game.definitions[id].IsRepeatable() || !HasCivic(game, id));
 }
 
 // Linux XP2 RVA 0x2a77ee0
@@ -683,7 +785,7 @@ bool PlayerCulture::IsCivicRevealed(const GameCulture& game, CivicId id) const {
 bool PlayerCulture::CanProgress(const GameCulture& game, CivicId id) const {
     const auto* node = game.GetCivicNode(id);
     return node && node->active && IsCivicRevealed(game, id)
-        && (!HasCivic(game, id) || game.definitions[id].repeatable)
+        && (!HasCivic(game, id) || game.definitions[id].IsRepeatable())
         && std::ranges::all_of(game.GetCivicPrerequisites(id), [&](CivicId p) { return HasCivic(game, p); });
 }
 
@@ -715,7 +817,7 @@ void detail::Remove(std::vector<CivicId>& queue, std::span<const CivicId> other)
 void PlayerCulture::SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode,
     const Observer& report) {
     if (!Valid(game.definitions, id) || !game.definitions[id].present || !game.HasCivic(id)) return;
-    const bool available = !HasCivic(game, id) || game.definitions[id].repeatable;
+    const bool available = !HasCivic(game, id) || game.definitions[id].IsRepeatable();
     const bool current = IsProgressingCivic(id);
     switch (mode) {
     case InsertMode::Replace:
@@ -795,7 +897,7 @@ void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
     const bool owned = acquired[id];
     acquired[id] = value;
     if (!game.HasCivic(id) || !value) return;
-    if (owned && game.definitions[id].present && game.definitions[id].repeatable) {
+    if (owned && game.definitions[id].present && game.definitions[id].IsRepeatable()) {
         repeated = Wrap(Wide{repeated} + 1);
     }
     if (effects) {
@@ -864,7 +966,7 @@ bool PlayerCulture::ChangeCulturalProgress(const GameCulture& game, CivicId id, 
     const TourismWorld* tourism, const Observer& report) {
     CheckStorage(game);
     if (!Valid(progress_q8, id) || !game.HasCivic(id)
-        || (HasCivic(game, id) && !game.definitions[id].repeatable)) {
+        || (HasCivic(game, id) && !game.definitions[id].IsRepeatable())) {
         overflow_q8 = Wrap(Wide{overflow_q8} + delta_q8);
         if (report) report(Report::culture_changed, -1);
         return false;
@@ -1487,11 +1589,12 @@ void PlayerCulture::GrantRandomBoostGoodyHut(const GameCulture& game, Int count,
         if (!Valid(game.definitions, id) || !game.definitions[id].present
             || HasCivic(game, id) || HasBoostBeenTriggered(game, id)) continue;
         const auto& definition = game.definitions[id];
-        const auto era = definition.era;
+        const auto era = definition.GetEraReference();
+        const auto& refs = definition.GetBoostCollectionRef();
         // The first pass counts even null references. The pool requires a live one.
         if (Valid(game.eras, era)
             && (earliest == -1 || game.eras[era].chronology < game.eras[earliest].chronology)
-            && (definition.boost_refs ? !definition.boost_refs->empty() : game.HasBoost(id))) {
+            && (refs ? !refs->empty() : game.HasBoost(id))) {
             earliest = era;
         }
     }
@@ -1546,85 +1649,13 @@ c6::civics::Civic::~Civic() {
 c6::civics::Civic::~Civic() {
     throw "TODO: reconstruct 0x2279ac0";
 }
-// XP2 pending 0x210bf90
-int32 c6::civics::Civic::GetDatabaseRowId() const {
-    throw "TODO: reconstruct 0x210bf90";
-}
-// XP2 pending 0x22286a0
-void c6::civics::Civic::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x22286a0";
-}
-// XP2 pending 0x1fccdd0
-uint32 c6::civics::Civic::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fccdd0";
-}
-// XP2 pending 0x22b5ec0
-void c6::civics::Civic::SetCollectionIndex(uint32 index) {
-    throw "TODO: reconstruct 0x22b5ec0";
-}
-// XP2 pending 0x20172a0
-uint32 c6::civics::Civic::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20172a0";
-}
-// XP2 pending 0x231b2a0
-const char * c6::civics::Civic::GetTypeName() const {
-    throw "TODO: reconstruct 0x231b2a0";
-}
 // XP2 pending 0x21ef140
 void c6::civics::Civic::SetAdvisorType(const char * advisorType) {
     throw "TODO: reconstruct 0x21ef140";
 }
-// XP2 pending 0x2832d40
-bool c6::civics::Civic::IsBarbarianFree() const {
-    throw "TODO: reconstruct 0x2832d40";
-}
-// XP2 pending 0x22286b0
-void c6::civics::Civic::SetIsBarbarianFree(bool barbarianFree) {
-    throw "TODO: reconstruct 0x22286b0";
-}
-// XP2 pending 0x1fcebc0
-const char * c6::civics::Civic::GetCivicType() const {
-    throw "TODO: reconstruct 0x1fcebc0";
-}
-// XP2 pending 0x297acd0
-uint32 c6::civics::Civic::GetCivicTypeHash() const {
-    throw "TODO: reconstruct 0x297acd0";
-}
-// XP2 pending 0x20a0e60
-int32 c6::civics::Civic::GetCost() const {
-    throw "TODO: reconstruct 0x20a0e60";
-}
-// XP2 pending 0x22286c0
-void c6::civics::Civic::SetCost(int32 cost) {
-    throw "TODO: reconstruct 0x22286c0";
-}
 // XP2 pending 0x21ef1e0
 void c6::civics::Civic::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21ef1e0";
-}
-// XP2 pending 0x2baaa90
-bool c6::civics::Civic::IsEmbarkAll() const {
-    throw "TODO: reconstruct 0x2baaa90";
-}
-// XP2 pending 0x22286d0
-void c6::civics::Civic::SetIsEmbarkAll(bool embarkAll) {
-    throw "TODO: reconstruct 0x22286d0";
-}
-// XP2 pending 0x2baaaa0
-const char * c6::civics::Civic::GetEmbarkUnitType() const {
-    throw "TODO: reconstruct 0x2baaaa0";
-}
-// XP2 pending 0x21ef240
-void c6::civics::Civic::SetEmbarkUnitType(const char * embarkUnitType) {
-    throw "TODO: reconstruct 0x21ef240";
-}
-// XP2 pending 0x21e3a60
-const char * c6::civics::Civic::GetEraType() const {
-    throw "TODO: reconstruct 0x21e3a60";
-}
-// XP2 pending 0x21ef2a0
-void c6::civics::Civic::SetEraType(const char * eraType) {
-    throw "TODO: reconstruct 0x21ef2a0";
 }
 // XP2 pending 0x21e3a50
 const char * c6::civics::Civic::GetName() const {
@@ -1634,25 +1665,9 @@ const char * c6::civics::Civic::GetName() const {
 void c6::civics::Civic::SetName(const char * name) {
     throw "TODO: reconstruct 0x21ef2c0";
 }
-// XP2 pending 0x2035480
-bool c6::civics::Civic::IsRepeatable() const {
-    throw "TODO: reconstruct 0x2035480";
-}
-// XP2 pending 0x22286e0
-void c6::civics::Civic::SetIsRepeatable(bool repeatable) {
-    throw "TODO: reconstruct 0x22286e0";
-}
 // XP2 pending 0x22286f0
 void c6::civics::Civic::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
     throw "TODO: reconstruct 0x22286f0";
-}
-// XP2 pending 0x1fcc9f0
-const GameCore::Definition::BoostReferenceCollection & c6::civics::Civic::GetBoostCollectionRef() const {
-    throw "TODO: reconstruct 0x1fcc9f0";
-}
-// XP2 pending 0x2288020
-void c6::civics::Civic::SetBoostCollectionRef(GameCore::Definition::BoostReferenceCollection && boostCollectionRef) {
-    throw "TODO: reconstruct 0x2288020";
 }
 // XP2 pending 0x21d5620
 const GameCore::Definition::BuildingReferenceCollection & c6::civics::Civic::GetBuildingCollectionReference() const {
@@ -1669,14 +1684,6 @@ const GameCore::Definition::DistrictReferenceCollection & c6::civics::Civic::Get
 // XP2 pending 0x2288370
 void c6::civics::Civic::SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference) {
     throw "TODO: reconstruct 0x2288370";
-}
-// XP2 pending 0x20de400
-const GameCore::Definition::Era * c6::civics::Civic::GetEraReference() const {
-    throw "TODO: reconstruct 0x20de400";
-}
-// XP2 pending 0x2288430
-void c6::civics::Civic::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    throw "TODO: reconstruct 0x2288430";
 }
 // XP2 pending 0x20363d0
 const GameCore::Definition::GovernmentReferenceCollection & c6::civics::Civic::GetGovernmentCollection() const {
@@ -1705,14 +1712,6 @@ const GameCore::Definition::PolicyReferenceCollection & c6::civics::Civic::GetPo
 // XP2 pending 0x2288e20
 void c6::civics::Civic::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection) {
     throw "TODO: reconstruct 0x2288e20";
-}
-// XP2 pending 0x25200d0
-const GameCore::Definition::CivicPrereqReferenceCollection & c6::civics::Civic::GetPrereqCivicCollection() const {
-    throw "TODO: reconstruct 0x25200d0";
-}
-// XP2 pending 0x22891a0
-void c6::civics::Civic::SetPrereqCivicCollection(GameCore::Definition::CivicPrereqReferenceCollection && prereqCivicCollection) {
-    throw "TODO: reconstruct 0x22891a0";
 }
 // XP2 pending 0x2289520
 void c6::civics::Civic::SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection) {
@@ -1769,22 +1768,6 @@ c6::civics::GameCulture::iterator c6::civics::GameCulture::end() {
 // XP2 pending 0x203b160
 c6::civics::GameCulture::const_iterator c6::civics::GameCulture::end() const {
     throw "TODO: reconstruct 0x203b160";
-}
-// XP2 pending 0x1fcc9d0
-const GameCore::Definition::Civic * c6::civics::GameCulture::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fcc9d0";
-}
-// XP2 pending 0x210bf40
-const GameCore::Definition::Civic * c6::civics::GameCulture::AtRow(int32_t rowid) const {
-    throw "TODO: reconstruct 0x210bf40";
-}
-// XP2 pending 0x2017410
-uint32_t c6::civics::GameCulture::size() const {
-    throw "TODO: reconstruct 0x2017410";
-}
-// XP2 pending 0x2017400
-uint32_t c6::civics::GameCulture::GetCount() const {
-    throw "TODO: reconstruct 0x2017400";
 }
 #endif // XP2 scaffold
 

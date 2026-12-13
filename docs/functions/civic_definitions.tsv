@@ -1,0 +1,31 @@
+rva	implementation	test	status	limits
+0x210bf90	c6::civics::Civic::GetDatabaseRowId	tests/civics.cpp CheckCivic	implemented	Supplied signed database row ID.
+0x22286a0	c6::civics::Civic::SetDatabaseRowId	tests/civics.cpp CheckCivic	implemented	Supplied signed database row ID.
+0x1fccdd0	c6::civics::Civic::GetCollectionIndex	tests/civics.cpp CheckCivic	implemented	Supplied unsigned collection index.
+0x22b5ec0	c6::civics::Civic::SetCollectionIndex	tests/civics.cpp CheckCivic	implemented	Supplied unsigned collection index.
+0x20172a0	c6::civics::Civic::GetTypeHash	tests/civics.cpp CheckCivic	implemented	Shares the civic hash.
+0x231b2a0	c6::civics::Civic::GetTypeName	tests/civics.cpp CheckCivic	implemented	Borrows the civic type string.
+0x2832d40	c6::civics::Civic::IsBarbarianFree	tests/civics.cpp CheckCivic	implemented	Independent flag.
+0x22286b0	c6::civics::Civic::SetIsBarbarianFree	tests/civics.cpp CheckCivic	implemented	Independent flag.
+0x1fcebc0	c6::civics::Civic::GetCivicType	tests/civics.cpp CheckCivic	implemented	Borrows the type name.
+0x297acd0	c6::civics::Civic::GetCivicTypeHash	tests/civics.cpp CheckCivic	implemented	Shares the type hash.
+0x20a0e60	c6::civics::Civic::GetCost	tests/civics.cpp CheckCivic	implemented	Signed whole cost before game modifiers.
+0x22286c0	c6::civics::Civic::SetCost	tests/civics.cpp CheckCivic	implemented	Signed whole cost before game modifiers.
+0x2baaa90	c6::civics::Civic::IsEmbarkAll	tests/civics.cpp CheckCivic	implemented	Independent flag.
+0x22286d0	c6::civics::Civic::SetIsEmbarkAll	tests/civics.cpp CheckCivic	implemented	Independent flag.
+0x2baaaa0	c6::civics::Civic::GetEmbarkUnitType	tests/civics.cpp CheckCivic	implemented	Null and empty are distinct.
+0x21ef240	c6::civics::Civic::SetEmbarkUnitType	tests/civics.cpp CheckCivic	implemented	Null and empty are distinct.
+0x21e3a60	c6::civics::Civic::GetEraType	tests/civics.cpp CheckCivic	implemented	Null input clears the string.
+0x21ef2a0	c6::civics::Civic::SetEraType	tests/civics.cpp CheckCivic	implemented	Null input clears the string.
+0x2035480	c6::civics::Civic::IsRepeatable	tests/civics.cpp CheckCivic	implemented	Independent flag.
+0x22286e0	c6::civics::Civic::SetIsRepeatable	tests/civics.cpp CheckCivic	implemented	Independent flag.
+0x1fcc9f0	c6::civics::Civic::GetBoostCollectionRef	tests/civics.cpp CheckCivic	implemented	Ordered boost row indices. Disengaged optional requests local inference.
+0x2288020	c6::civics::Civic::SetBoostCollectionRef	tests/civics.cpp CheckCivic	implemented	Ordered boost row indices. Disengaged optional requests local inference.
+0x20de400	c6::civics::Civic::GetEraReference	tests/civics.cpp CheckCivic	implemented	Resolved era index with -1 for null.
+0x2288430	c6::civics::Civic::SetEraReference	tests/civics.cpp CheckCivic	implemented	Resolved era index with -1 for null.
+0x25200d0	c6::civics::Civic::GetPrereqCivicCollection	tests/civics.cpp CheckCivic	implemented	Ordered resolved prerequisite civic IDs.
+0x22891a0	c6::civics::Civic::SetPrereqCivicCollection	tests/civics.cpp CheckCivic	implemented	Ordered resolved prerequisite civic IDs.
+0x1fcc9d0	c6::civics::CivicCollection::At	tests/civics.cpp CheckCivicCollection	implemented	Missing rows model null definition pointers.
+0x210bf40	c6::civics::CivicCollection::AtRow	tests/civics.cpp CheckCivicCollection	implemented	First matching row. Simulator skips missing slots, native expects populated rows.
+0x2017410	c6::civics::CivicCollection::size	tests/civics.cpp CheckCivicCollection	implemented	Includes missing slots.
+0x2017400	c6::civics::CivicCollection::GetCount	tests/civics.cpp CheckCivicCollection	implemented	Delegates to size.

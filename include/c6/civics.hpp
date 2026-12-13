@@ -47,7 +47,40 @@ struct Civic {
     std::optional<std::vector<std::int32_t>> boost_refs{};
     std::uint32_t hash = 0;
     std::string type_name{};
+    std::int32_t database_row_id = -1;
+    std::uint32_t collection_index = 0;
+    bool barbarian_free = false;
+    bool embark_all = false;
+    std::optional<std::string> embark_unit_type{};
+    std::string era_type{};
+
     void SetCivicType(const char* name);
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t value);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t value);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] bool IsBarbarianFree() const;
+    void SetIsBarbarianFree(bool value);
+    [[nodiscard]] const char* GetCivicType() const;
+    [[nodiscard]] std::uint32_t GetCivicTypeHash() const;
+    [[nodiscard]] std::int32_t GetCost() const;
+    void SetCost(std::int32_t value);
+    [[nodiscard]] bool IsEmbarkAll() const;
+    void SetIsEmbarkAll(bool value);
+    [[nodiscard]] const char* GetEmbarkUnitType() const;
+    void SetEmbarkUnitType(const char* value);
+    [[nodiscard]] const char* GetEraType() const;
+    void SetEraType(const char* value);
+    [[nodiscard]] bool IsRepeatable() const;
+    void SetIsRepeatable(bool value);
+    [[nodiscard]] const std::optional<std::vector<std::int32_t>>& GetBoostCollectionRef() const;
+    void SetBoostCollectionRef(std::vector<std::int32_t>&& value);
+    [[nodiscard]] std::int32_t GetEraReference() const;
+    void SetEraReference(std::int32_t value);
+    [[nodiscard]] const std::vector<CivicId>& GetPrereqCivicCollection() const;
+    void SetPrereqCivicCollection(std::vector<CivicId>&& value);
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civic
@@ -65,66 +98,22 @@ public:
     GameCore::Definition::Civic & operator=(const GameCore::Definition::Civic &);
     // No separate body
     GameCore::Definition::Civic & operator=(GameCore::Definition::Civic &&);
-    // XP2 declaration 0x210bf90
-    int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x22286a0
-    void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fccdd0  stock catalog-id
-    uint32 GetCollectionIndex() const;
-    // XP2 declaration 0x22b5ec0
-    void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20172a0  stock catalog-id
-    uint32 GetTypeHash() const;
-    // XP2 declaration 0x231b2a0  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetAdvisorType() const;
     // XP2 declaration 0x21ef140
     void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x2832d40  stock definition
-    bool IsBarbarianFree() const;
-    // XP2 declaration 0x22286b0
-    void SetIsBarbarianFree(bool barbarianFree);
-    // XP2 declaration 0x1fcebc0  stock definition
-    const char * GetCivicType() const;
-    // XP2 declaration 0x297acd0  stock definition
-    uint32 GetCivicTypeHash() const;
-    // XP2 declaration 0x20a0e60  stock definition
-    int32 GetCost() const;
-    // XP2 declaration 0x22286c0
-    void SetCost(int32 cost);
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x21ef1e0
     void SetDescription(const char * description);
-    // XP2 declaration 0x2baaa90  stock definition
-    bool IsEmbarkAll() const;
-    // XP2 declaration 0x22286d0
-    void SetIsEmbarkAll(bool embarkAll);
-    // XP2 declaration 0x2baaaa0  stock definition
-    const char * GetEmbarkUnitType() const;
-    // XP2 declaration 0x21ef240
-    void SetEmbarkUnitType(const char * embarkUnitType);
-    // XP2 declaration 0x21e3a60  stock definition
-    const char * GetEraType() const;
-    // XP2 declaration 0x21ef2a0
-    void SetEraType(const char * eraType);
     // XP2 declaration 0x21e3a50
     const char * GetName() const;
     // XP2 declaration 0x21ef2c0
     void SetName(const char * name);
-    // XP2 declaration 0x2035480  stock definition
-    bool IsRepeatable() const;
-    // XP2 declaration 0x22286e0
-    void SetIsRepeatable(bool repeatable);
     // No separate body
     GameCore::Optional<int> GetUITreeRow() const;
     // XP2 declaration 0x22286f0
     void SetUITreeRow(const GameCore::Optional<int> & uITreeRow);
-    // XP2 declaration 0x1fcc9f0  stock definition
-    const GameCore::Definition::BoostReferenceCollection & GetBoostCollectionRef() const;
-    // XP2 declaration 0x2288020
-    void SetBoostCollectionRef(GameCore::Definition::BoostReferenceCollection && boostCollectionRef);
     // XP2 declaration 0x21d5620
     const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollectionReference() const;
     // XP2 declaration 0x22880e0
@@ -133,10 +122,6 @@ public:
     const GameCore::Definition::DistrictReferenceCollection & GetDistrictCollectionReference() const;
     // XP2 declaration 0x2288370
     void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
-    // XP2 declaration 0x20de400  stock definition
-    const GameCore::Definition::Era * GetEraReference() const;
-    // XP2 declaration 0x2288430
-    void SetEraReference(const GameCore::Definition::Era * eraReference);
     // XP2 declaration 0x20363d0
     const GameCore::Definition::GovernmentReferenceCollection & GetGovernmentCollection() const;
     // XP2 declaration 0x2288720
@@ -157,10 +142,6 @@ public:
     const GameCore::Definition::PolicyReferenceCollection & GetPolicyCollection() const;
     // XP2 declaration 0x2288e20
     void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
-    // XP2 declaration 0x25200d0  stock definition
-    const GameCore::Definition::CivicPrereqReferenceCollection & GetPrereqCivicCollection() const;
-    // XP2 declaration 0x22891a0
-    void SetPrereqCivicCollection(GameCore::Definition::CivicPrereqReferenceCollection && prereqCivicCollection);
     // No separate body
     const GameCore::Definition::StartingCivicReferenceCollection & GetStartingCivicCollection() const;
     // XP2 declaration 0x2289520
@@ -172,6 +153,15 @@ public:
     // XP2 declaration 0x231b270
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 #endif // XP2 scaffold
+};
+
+// Borrow the ordered definition slots owned by GameCulture.
+struct CivicCollection {
+    std::span<const Civic> rows;
+    [[nodiscard]] const Civic* At(std::uint32_t index) const;
+    [[nodiscard]] const Civic* AtRow(std::int32_t row_id) const;
+    [[nodiscard]] std::uint32_t size() const;
+    [[nodiscard]] std::uint32_t GetCount() const;
 };
 
 struct CivicNode {
@@ -304,20 +294,12 @@ public:
     c6::civics::GameCulture::const_iterator end() const;
     // No separate body
     c6::civics::GameCulture::const_iterator cend() const;
-    // XP2 declaration 0x1fcc9d0  stock catalog-lookup
-    const GameCore::Definition::Civic * At(uint32_t index) const;
-    // XP2 declaration 0x210bf40
-    const GameCore::Definition::Civic * AtRow(int32_t rowid) const;
     // No separate body
     const GameCore::Definition::Civic * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2017410  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2017400  stock catalog-lookup
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
