@@ -1,0 +1,528 @@
+#include "c6/player_stream.hpp"
+
+#include "c6/message_stream.hpp"
+#include "c6/player_bonuses.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::initialization {
+namespace {
+using message_stream::Write;
+using message_stream::Read;
+using Definitions = PlayerStream::Definitions;
+
+template<class T>
+T read(std::istream& in) {
+    T value;
+    Read(in, value);
+    return value;
+}
+
+void write_count(std::ostream& out, std::size_t count) {
+    if (count > UINT32_MAX) throw std::length_error("player sequence too large");
+    Write(out, Hash(count));
+}
+
+template<class T, class Decode>
+void read_vector(std::istream& in, std::vector<T>& values, Decode decode) {
+    const auto count = read<Hash>(in);
+    values.clear();
+    for (Hash i = 0; i < count; ++i) values.push_back(decode(in));
+}
+
+void read_ints(std::istream& in, std::vector<Id>& values) {
+    read_vector(in, values, read<Id>);
+}
+
+void write_ints(std::ostream& out, std::span<const Id> values) {
+    write_count(out, values.size());
+    for (Id value : values) Write(out, value);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2a53b90
+std::ostream& PlayerStream::WriteNode(std::ostream& out, const skip_turn::PathNode& node) {
+    Write(out, Id{1});
+    Write(out, node.data1_q8);
+    Write(out, node.data2);
+    Write(out, node.flags);
+    Write(out, node.x);
+    return Write(out, node.y);
+}
+
+// Linux XP2 RVA 0x2a53bf0
+std::istream& PlayerStream::ReadNode(std::istream& in, skip_turn::PathNode& node) {
+    read<Id>(in);
+    Read(in, node.data1_q8);
+    Read(in, node.data2);
+    Read(in, node.flags);
+    Read(in, node.x);
+    return Read(in, node.y);
+}
+
+// Linux XP2 RVA 0x2a53c50
+std::ostream& PlayerStream::WritePath(std::ostream& out, const std::vector<skip_turn::PathNode>& path) {
+    write_count(out, path.size());
+    for (const auto& node : path) WriteNode(out, node);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a53cb0
+std::istream& PlayerStream::ReadPath(std::istream& in, std::vector<skip_turn::PathNode>& path) {
+    read_vector(in, path, [](std::istream& input) {
+        skip_turn::PathNode node;
+        ReadNode(input, node);
+        return node;
+    });
+    return in;
+}
+
+// Linux XP2 RVA 0x293b440
+std::ostream& PlayerStream::WriteFormation(std::ostream& out, const movement::Formation& group) {
+    Write(out, Id{1});
+    Write(out, group.id);
+    Write(out, group.location);
+    WritePlayerID(out, group.owner);
+    Write(out, group.remaining_q8);
+    Write(out, group.domain);
+    Write(out, group.embarked);
+    Write(out, group.can_embark);
+    Write(out, group.can_attack);
+    Write(out, group.includes_ranged);
+    Write(out, group.can_capture);
+    Write(out, group.has_moved);
+    Write(out, group.moved_into_zoc);
+    Write(out, group.ignores_zoc);
+    WritePath(out, group.cache.path);
+    Write(out, group.cache.location);
+    write_count(out, group.members.size());
+    for (auto member : group.members) Write(out, member);
+    return out;
+}
+
+// The logical owner ID replaces the native cached player pointer.
+// Linux XP2 RVA 0x293b560
+std::istream& PlayerStream::ReadFormation(std::istream& in, movement::Formation& group) {
+    read<Id>(in);
+    Read(in, group.id);
+    Read(in, group.location);
+    ReadPlayerID(in, group.owner);
+    Read(in, group.remaining_q8);
+    Read(in, group.domain);
+    Read(in, group.embarked);
+    Read(in, group.can_embark);
+    Read(in, group.can_attack);
+    Read(in, group.includes_ranged);
+    Read(in, group.can_capture);
+    Read(in, group.has_moved);
+    Read(in, group.moved_into_zoc);
+    Read(in, group.ignores_zoc);
+    ReadPath(in, group.cache.path);
+    Read(in, group.cache.location);
+    read_vector(in, group.members, read<Hash>);
+    group.evaluating = false;
+    group.GetAutoArchive() = group.GetComponentID().GetBits();
+    return in;
+}
+
+namespace {
+constexpr Hash container_version = 0x10001;
+constexpr Hash max_slots = 1u << 16;
+
+void check_slot(std::vector<bool>& used, Hash index) {
+    if (index >= used.size() || used[index])
+        throw std::invalid_argument("invalid or duplicate formation slot");
+    used[index] = true;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2b04f20
+std::ostream& PlayerStream::WriteContainer(std::ostream& out, const Player::Formations& groups) {
+    // Entries are allocated in blocks of eight. ComponentSlots omits trailing
+    // fresh slots and stores the head at the back of the released vector.
+    const auto& slots = groups.slots;
+    const auto extent = groups.size() + slots.released.size();
+    if (extent > max_slots) throw std::length_error("too many formation slots");
+    const auto capacity = (Hash(extent) + 7u) & ~7u;
+    Write(out, container_version);
+    Write(out, Hash{16});
+    Write(out, capacity);
+    write_count(out, groups.size());
+    std::vector<bool> used(capacity);
+    for (const auto& [key, group] : groups) {
+        const auto slot = key & 0xffff;
+        check_slot(used, slot);
+        if (slot != (group.id & 0xffff)) throw std::invalid_argument("formation ID differs from slot");
+        Write(out, slot);
+        WriteFormation(out, group);
+    }
+    Write(out, slots.serial);
+    const Hash available = capacity - groups.size();
+    Write(out, available);
+    const Hash first = slots.released.empty() ? Hash(extent) : slots.released.back();
+    const Hash last = extent < capacity ? capacity - 1 : (available ? slots.released.front() : none);
+    Write(out, available ? first : none);
+    Write(out, last);
+    for (auto it = slots.released.rbegin(); it != slots.released.rend(); ++it) {
+        check_slot(used, *it);
+        Write(out, Hash(*it));
+    }
+    for (Hash slot = extent; slot < capacity; ++slot) {
+        check_slot(used, slot);
+        Write(out, slot);
+    }
+    return out;
+}
+
+// Load into a fresh roster. Reject inconsistent slot data before publishing it.
+// Linux XP2 RVA 0x2b050a0
+std::istream& PlayerStream::ReadContainer(std::istream& in, Player::Formations& groups) {
+    const auto tag = read<Hash>(in);
+    if (tag > container_version) throw std::invalid_argument("unknown formation container version");
+    if (tag >= max_slots && read<Hash>(in) != 16)
+        throw std::invalid_argument("unsupported formation slot width");
+    const Hash capacity = tag == container_version ? read<Hash>(in) : max_slots;
+    const Hash count = tag < max_slots ? tag : read<Hash>(in);
+    if (capacity > max_slots || capacity % 8 != 0 || count > capacity)
+        throw std::invalid_argument("invalid formation capacity");
+    Player::Formations next(groups.owner);
+    std::vector<bool> used(capacity);
+    for (Hash i = 0; i < count; ++i) {
+        const auto slot = read<Hash>(in);
+        check_slot(used, slot);
+        movement::Formation group;
+        ReadFormation(in, group);
+        if ((group.id & 0xffff) != slot) throw std::invalid_argument("formation ID differs from slot");
+        if (tag != container_version) next.slots.ReserveSlot(next.size(), slot);
+        next.try_emplace(group.id, std::move(group));
+    }
+    if (tag >= max_slots) Read(in, next.slots.serial);
+    if (tag == container_version) {
+        const auto free_count = read<Hash>(in);
+        const auto first = read<Hash>(in);
+        const auto last = read<Hash>(in);
+        if (free_count != capacity - count || (!free_count && (first != none || last != none)))
+            throw std::invalid_argument("invalid formation free list");
+        for (Hash i = 0; i < free_count; ++i) {
+            const auto slot = read<Hash>(in);
+            check_slot(used, slot);
+            if ((!i && slot != first) || (i + 1 == free_count && slot != last))
+                throw std::invalid_argument("invalid formation free list endpoints");
+            next.slots.released.push_back(static_cast<std::uint16_t>(slot));
+        }
+        std::ranges::reverse(next.slots.released);
+    }
+    groups = std::move(next);
+    return in;
+}
+
+// Linux XP2 RVA 0x2b04d70
+std::ostream& PlayerStream::WriteFormations(std::ostream& out, const Player::Formations& groups) {
+    Write(out, Id{1});
+    return WriteContainer(out, groups);
+}
+
+// Linux XP2 RVA 0x2b04da0
+std::istream& PlayerStream::ReadFormations(std::istream& in, Player::Formations& groups) {
+    read<Id>(in);
+    return ReadContainer(in, groups);
+}
+
+namespace {
+Id index_of(Definitions rows, Hash key) {
+    if (key < rows.size()) return Id(key);
+    const auto it = std::ranges::find(rows, key);
+    return it == rows.end() ? -1 : Id(it - rows.begin());
+}
+
+Hash hash_of(Definitions rows, Id index) {
+    if (Hash(index) < rows.size()) return rows[index];
+    return index_of(rows, Hash(index)) < 0 ? none : Hash(index);
+}
+
+void write_types(std::ostream& out, Definitions rows, const std::vector<Id>& values) {
+    write_count(out, values.size());
+    for (Id entry : values) Write(out, hash_of(rows, entry));
+}
+
+void read_types(std::istream& in, Definitions rows, std::vector<Id>& values) {
+    read_vector(in, values, [rows](std::istream& input) { return index_of(rows, read<Hash>(input)); });
+}
+
+template<class T>
+void write_array(std::ostream& out, Definitions rows, const std::vector<T>& values) {
+    if (values.size() != rows.size()) throw std::invalid_argument("player definition array size mismatch");
+    write_count(out, rows.size());
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        Write(out, rows[i]);
+        Write(out, values[i]);
+    }
+}
+
+template<class T>
+void read_array(std::istream& in, Definitions rows, std::vector<T>& values) {
+    values.resize(rows.size());
+    const auto count = read<Hash>(in);
+    for (Hash i = 0; i < count; ++i) {
+        const auto index = index_of(rows, read<Hash>(in));
+        const auto value = read<T>(in);
+        if (index >= 0) values[index] = value;
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x2b06130
+std::ostream& PlayerStream::WriteGoodies(std::ostream& out, const std::vector<Id>& counts) const {
+    Write(out, Id{1});
+    write_array(out, goodies, counts);
+    return out;
+}
+
+// Linux XP2 RVA 0x2b06180
+std::istream& PlayerStream::ReadGoodies(std::istream& in, std::vector<Id>& counts) const {
+    read<Id>(in);
+    read_array(in, goodies, counts);
+    return in;
+}
+
+// Linux XP2 RVA 0x2a562e0
+std::ostream& PlayerStream::WriteBonuses(std::ostream& out, const player_effects::Bonuses& bonuses) {
+    Write(out, Id{4});
+    write_count(out, bonuses.flat.size());
+    for (const auto& entry : bonuses.flat) {
+        Write(out, entry.hash);
+        Write(out, entry.amount);
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2a56330
+std::istream& PlayerStream::ReadBonuses(std::istream& in, player_effects::Bonuses& bonuses) {
+    const auto version = read<Id>(in);
+    for (auto& entry : bonuses.flat) entry.amount = 0;
+    if (version > 3) {
+        const auto count = read<Hash>(in);
+        for (Hash i = 0; i < count; ++i) {
+            const auto index = bonuses.GetTypeIndex(read<Hash>(in));
+            const auto value = read<Id>(in);
+            if (index >= 0) bonuses.flat.at(index).amount = value;
+        }
+    } else {
+        const auto count = read<Hash>(in);
+        for (Hash i = 0; i < count; ++i) {
+            const auto value = read<Id>(in);
+            if (i < bonuses.flat.size()) bonuses.flat[i].amount = value;
+        }
+        if (version <= 2) {
+            const int obsolete = version == 2 ? 5 : 4;
+            for (int i = 0; i < obsolete; ++i) {
+                const auto size = read<Hash>(in);
+                for (Hash j = 0; j < size; ++j) read<Id>(in);
+            }
+        }
+    }
+    return in;
+}
+
+namespace {
+Id era_index(const Configuration& config, Hash key) {
+    if (key < config.eras.size()) return Id(key);
+    const auto it = std::ranges::find(config.eras, key, &Era::type);
+    return it == config.eras.end() ? -1 : Id(it - config.eras.begin());
+}
+} // namespace
+
+// Linux XP2 RVA 0x2aee400
+std::ostream& PlayerStream::WriteEras(std::ostream& out, const Player& player) const {
+    Write(out, Id{2});
+    for (Id value : {player.era, player.game_era}) {
+        const Id index = era_index(config, Hash(value));
+        Write(out, index == -1 ? none : config.eras[index].type);
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2aee450
+std::istream& PlayerStream::ReadEras(std::istream& in, Player& player) const {
+    const auto version = read<Id>(in);
+    player.era = era_index(config, read<Hash>(in));
+    player.game_era = version >= 2 ? era_index(config, read<Hash>(in)) : -1;
+    return in;
+}
+
+// XP2 writes the feature as a signed integer but reads it via FeatureTypes.
+// Linux XP2 RVA 0x2b4ecc0
+std::ostream& PlayerStream::WriteChop(std::ostream& out, const Player::Chop& entry) {
+    Write(out, entry.feature);
+    Write(out, entry.ban);
+    Write(out, entry.yield);
+    return Write(out, entry.amount);
+}
+
+// Linux XP2 RVA 0x2b4ed10
+std::istream& PlayerStream::ReadChop(std::istream& in, Player::Chop& entry) const {
+    entry.feature = index_of(features, read<Hash>(in));
+    Read(in, entry.ban);
+    Read(in, entry.yield);
+    return Read(in, entry.amount);
+}
+
+// Linux XP2 RVA 0x2b4ed60
+std::ostream& PlayerStream::WritePillage(std::ostream& out, const Player::Pillage& entry) const {
+    Write(out, entry.plunder);
+    Write(out, hash_of(improvements, entry.improvement));
+    districts.Write(out, entry.district);
+    return Write(out, entry.amount);
+}
+
+// Linux XP2 RVA 0x2b4edb0
+std::istream& PlayerStream::ReadPillage(std::istream& in, Player::Pillage& entry) const {
+    Read(in, entry.plunder);
+    entry.improvement = index_of(improvements, read<Hash>(in));
+    entry.district = districts.Read(in);
+    return Read(in, entry.amount);
+}
+
+namespace {
+using enum PlayerPart;
+constexpr PlayerPart before_eras[]{
+    congress, cities, diplomacy, districts, names, culture, espionage, religion,
+    resources, stats, techs, treasury, units
+};
+constexpr PlayerPart after_eras[]{
+    trade, great_people_points, influence, quests, excluded_component,
+    improvements, governors, cultural_identity, heroes
+};
+constexpr PlayerPart participant_parts[]{
+    control, influence_map, planning, city_manager, culture_ai, diplomatic, economic,
+    governors_ai, grand_strategic, homeland, military, research, tactical, targets, behavior_trees
+};
+
+void check_bindings(const Player& player, const PlayerRecords& records) {
+    if (&records.bonuses.player != &player || records.formations.owner != player.id ||
+        (player.GetFormations() && player.GetFormations() != &records.formations))
+        throw std::invalid_argument("player record bindings differ from player");
+}
+} // namespace
+
+// Linux XP2 RVA 0x2b4ee00
+std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
+                                       const PlayerRecords& records, const Writer& write) const {
+    check_bindings(player, records);
+    auto component = [&](PlayerPart part) {
+        if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
+        if (!out) throw std::runtime_error("failed player component write");
+    };
+    WritePrefix(out, player);
+    WriteFormations(out, records.formations);
+    WriteGoodies(out, records.player_goodies);
+    WriteBonuses(out, records.bonuses);
+    for (auto part : before_eras) component(part);
+    WriteEras(out, player);
+    for (auto part : after_eras) component(part);
+
+    if (player.ever_alive) {
+        write_array(out, units, player.encountered_units);
+        write_array(out, features, player.revealed_features);
+        write_array(out, continents, player.found_continents);
+        for (auto part : participant_parts) component(part);
+        write_types(out, agendas, player.agendas);
+        write_ints(out, player.agenda_visibility);
+        write_types(out, promotion_classes, player.foreign_continent_units);
+        write_types(out, districts.rows, player.naval_districts);
+        write_types(out, improvements, player.allowed_improvements);
+        write_array(out, projects.rows, player.allowed_projects);
+        write_count(out, player.chop_behaviors.size());
+        for (const auto& entry : player.chop_behaviors) WriteChop(out, entry);
+        write_count(out, player.additional_pillage.size());
+        for (const auto& entry : player.additional_pillage) WritePillage(out, entry);
+        write_ints(out, player.co2_reductions);
+    }
+
+    component(PlayerPart::properties);
+    if (player.hut_replacements.size() != improvements.size())
+        throw std::invalid_argument("player replacement array size mismatch");
+    write_count(out, improvements.size());
+    for (std::size_t i = 0; i < improvements.size(); ++i) {
+        Write(out, improvements[i]);
+        Write(out, hash_of(improvements, player.hut_replacements[i]));
+    }
+    write_types(out, random_events, player.avoided_events);
+    write_ints(out, player.terrain_work_impassable);
+    write_ints(out, player.random_event_no_unit_damage);
+    write_ints(out, player.opposing_damage);
+    return out;
+}
+
+// Partial. Historical records can be inspected through ReadPrefix. Only the
+// version 47 body is supported. The host owns AI state and agenda setup.
+// Linux XP2 RVA 0x2b4f490
+std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerRecords records,
+                                      const Reader& consume) const {
+    check_bindings(player, records);
+    auto component = [&](PlayerPart part) {
+        if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
+        if (!in) throw std::runtime_error("short player component");
+    };
+    if (ReadPrefix(in, player) != 47) throw std::invalid_argument("unsupported player body version");
+    ReadFormations(in, records.formations);
+    ReadGoodies(in, records.player_goodies);
+    ReadBonuses(in, records.bonuses);
+    for (auto part : before_eras) component(part);
+    ReadEras(in, player);
+    for (auto part : after_eras) component(part);
+
+    if (player.ever_alive) {
+        read_array(in, units, player.encountered_units);
+        read_array(in, features, player.revealed_features);
+        read_array(in, continents, player.found_continents);
+        for (auto part : participant_parts) component(part);
+        const auto count = read<Id>(in);
+        if (count < 0) throw std::invalid_argument("negative agenda count");
+        player.agendas.resize(count, -1);
+        for (Id i = 0; i < count; ++i) {
+            const auto key = read<Hash>(in);
+            if (key == none) continue;
+            player.agendas[i] = index_of(agendas, key);
+            if (initialize_agenda) initialize_agenda(player, player.agendas[i]);
+        }
+        read_ints(in, player.agenda_visibility);
+        read_types(in, promotion_classes, player.foreign_continent_units);
+        read_types(in, districts.rows, player.naval_districts);
+        read_types(in, improvements, player.allowed_improvements);
+        player.allowed_projects.assign(projects.rows.size(), 0);
+        read_array(in, projects.rows, player.allowed_projects);
+        read_vector(in, player.chop_behaviors, [&](std::istream& input) {
+            Player::Chop entry;
+            ReadChop(input, entry);
+            return entry;
+        });
+        read_vector(in, player.additional_pillage, [&](std::istream& input) {
+            Player::Pillage entry;
+            ReadPillage(input, entry);
+            return entry;
+        });
+        player.co2_reductions.fill(0);
+        if (read<Hash>(in) != player.co2_reductions.size())
+            throw std::invalid_argument("unexpected player emissions vector size");
+        for (auto& entry : player.co2_reductions) Read(in, entry);
+    }
+
+    component(PlayerPart::properties);
+    player.hut_replacements.assign(improvements.size(), -1);
+    const auto count = read<Hash>(in);
+    for (Hash i = 0; i < count; ++i) {
+        const auto key = index_of(improvements, read<Hash>(in));
+        const auto value = index_of(improvements, read<Hash>(in));
+        if (key >= 0) player.hut_replacements[key] = value;
+    }
+    read_types(in, random_events, player.avoided_events);
+    read_ints(in, player.terrain_work_impassable);
+    read_ints(in, player.random_event_no_unit_damage);
+    read_ints(in, player.opposing_damage);
+    player.InitializeListeners(player.game->effects);
+    return in;
+}
+
+} // namespace c6::initialization

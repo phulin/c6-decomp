@@ -43,14 +43,50 @@ ordinary player count and walks that many allocation slots from the front.
 A scratch slot inside that prefix is visited. The simulator throws if a
 hole occurs there. The native writer assumes a populated prefix.
 
-The optional `PlayerStream` reads or writes the portion of a player record
-that precedes formations. The version 47 prefix occupies 98 bytes. Supply
-difficulty, district and project definitions in collection order. On read,
-the ID must match the allocation, and an external callback may initialize
-the player's influence map. The reader restores live flags on the processor
-and player, then rebuilds the alive, historical and team lists at
-`0x2b4f9ca`. The caller must handle the rest of each player record before
-the next ID. The prefix alone cannot load a game.
+Use `PlayerStream::WritePlayer` and `ReadPlayer` for version 47. Bind
+`PlayerRecords` to the player's formations, `GoodyHut::player_goodies` and
+government bonuses. Supply the definition hashes in collection order.
+`WritePrefix` and `ReadPrefix` remain available for the initial fields alone.
+The current prefix occupies 98 bytes. The owner ID must match the manager
+entry. The reader restores player and processor flags, then rebuilds the
+alive, historical and team lists at `0x2b4f9ca`. It rejects older body
+versions here, after applying the historical prefix conversions.
+
+The formation reader restores slot order, generation counter, free list,
+cached path and archive identity. Bind movement services to the restored
+formation's `cache`. Units are read later, so this pass does not attach them
+or recalculate moves. The native container assumes well-formed input. The
+local reader checks the capacity, occupied slots and free chain before
+replacing the roster. Loading a player as a whole is incremental. Failure
+can leave earlier state changes in place.
+
+The player operators include village counters, bonuses and both era fields.
+For each remaining `PlayerPart`, supply a callback that handles exactly that
+substream and returns true. Missing handlers and false returns throw. The
+caller owns the component codecs, including the properties map and external
+AI data. Influence-map initialization and agenda setup have separate hooks.
+The participant section runs for every player who was ever alive, including
+defeated players. It contains discovery arrays, external AI records, agendas,
+permissions and modifiers. The property map, hut replacements, avoided events
+and three terrain or damage vectors follow for all players. The reader then
+initializes listeners. The tests use synthetic callbacks for these boundaries.
+
+### Recorded player sections
+
+A local comparison used 2,832 version 47 `*-player-*-0.bin` files under
+`c6-re/artifacts`. Reading and rewriting the formations, village and bonus
+sections beginning at byte 98 matched 978,888 bytes. All 6,423 embedded
+formations also matched the corresponding separate formation files. In
+`linux-international-trade-completion/native-1/action/after-player-0-0.bin`,
+slot zero holds generation five. The restored free list and serial predict
+ID 524294 on the next allocation.
+
+The 98-byte prefixes and final 656 bytes also round-tripped for all 2,832
+records. For the latter check a local harness supplied a synthetic middle,
+then read the 42 improvement pairs, empty avoided event list and vectors of
+17, 29 and 29 integers. The harness obtained definition keys from each
+record. This checks wire preservation with those keys. The comparisons
+exclude the intervening substreams and do not exercise a live game load.
 
 The XP2 game reader calls `Player::InitializePostLoad` on each historical
 player at `0x2d7b2d3`. Bind a `city_transfer::Roster` for each such player.

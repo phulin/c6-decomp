@@ -1004,6 +1004,316 @@ void test_historical_player_prefix() {
     }
 }
 
+void test_formation_stream() {
+    using S = PlayerStream;
+    skip_turn::PathNode node{-77, 2, 0x300, -6, 0x1234}, restored;
+    std::stringstream item;
+    S::WriteNode(item, node);
+    S::ReadNode(item, restored);
+    expect(item.str().size() == 20 && item.str()[0] == 1 && item.str().substr(18) == "\x34\x12" &&
+           restored.data1_q8 == -77 && restored.data2 == 2 && restored.flags == 0x300 &&
+           restored.x == -6 && restored.y == 0x1234, "result node version, widths and signed fields");
+    std::vector<skip_turn::PathNode> path;
+    std::stringstream nodes;
+    S::WritePath(nodes, {node, {512, 4, 8, 20, 21}});
+    S::ReadPath(nodes, path);
+    expect(path.size() == 2 && path.front().x == -6 && path.back().data1_q8 == 512 &&
+           nodes.str().size() == 44, "counted path preserves order");
+
+    movement::Formation group({0x50000, 0x20001}), copy;
+    group.id = 0x50000;
+    group.owner = 3;
+    group.location = {10, 2};
+    group.domain = 2;
+    group.remaining_q8 = 321;
+    group.can_attack = group.can_capture = group.moved_into_zoc = true;
+    group.cache = {path, {20, 21}};
+    std::stringstream formation;
+    S::WriteFormation(formation, group);
+    copy.evaluating = true;
+    S::ReadFormation(formation, copy);
+    expect(formation.str().size() == 100 &&
+           formation.str().substr(28, 8) == std::string("\0\0\1\0\1\0\1\0", 8) &&
+           copy.id == group.id && copy.owner == 3 && copy.location == group.location &&
+           copy.remaining_q8 == 321 && copy.domain == 2 && copy.can_attack && copy.can_capture &&
+           copy.moved_into_zoc && !copy.evaluating && copy.archive_id == copy.GetComponentID().GetBits() &&
+           copy.cache.path.size() == 2 && copy.cache.location == PlotCoord{20, 21} &&
+           copy.members == group.members, "live formation, path cache and archive identity");
+
+    Player::Formations groups(3), loaded(3);
+    groups.try_emplace(group.id, group);
+    group.id = 0x20001;
+    group.cache.ClearPathCache();
+    group.members.resize(1);
+    groups.try_emplace(group.id, group);
+    groups.slots.serial = 0x50000;
+    groups.slots.released = {3, 2, 4};
+    std::stringstream slots;
+    S::WriteContainer(slots, groups);
+    S::ReadContainer(slots, loaded);
+    expect(slots.str().substr(0, 16) == std::string("\1\0\1\0\20\0\0\0\10\0\0\0\2\0\0\0", 16) &&
+           loaded.begin()->first == 0x50000 && loaded.at(0x20001).cache.path.empty() &&
+           loaded.slots.Allocate(2) == 0x60004 && loaded.slots.Allocate(3) == 0x70002,
+           "slot order is independent of generation, restored free list reuses released slots first");
+    std::stringstream manager;
+    S::WriteFormations(manager, groups);
+    S::ReadFormations(manager, loaded);
+    std::stringstream rewritten;
+    S::WriteFormations(rewritten, loaded);
+    expect(manager.str() == rewritten.str() && manager.str().substr(4) == slots.str(),
+           "formation manager preserves capacity, generations and linked free order");
+
+    for (auto data : {slots.str().substr(0, slots.str().size() - 1), slots.str()}) {
+        if (data.size() == slots.str().size()) data.back() = 1;
+        std::istringstream input(data);
+        bool rejected = false;
+        try { S::ReadContainer(input, loaded); }
+        catch (const std::runtime_error&) { rejected = true; }
+        catch (const std::invalid_argument&) { rejected = true; }
+        expect(rejected && loaded.slots.serial == 0x50000, "short or corrupt free list rejected");
+    }
+    for (Hash tag : {0u, 0x10000u}) {
+        std::stringstream legacy;
+        if (tag) {
+            message_stream::Write(legacy, tag);
+            message_stream::Write(legacy, 16);
+        }
+        message_stream::Write(legacy, 1);
+        message_stream::Write(legacy, 1);
+        S::WriteFormation(legacy, group);
+        if (tag) message_stream::Write(legacy, 0x30000);
+        S::ReadContainer(legacy, loaded);
+        expect(loaded.at(0x20001).id == group.id &&
+               loaded.slots.Allocate(1) == (tag ? 0x40000u : 0x10000u), "legacy sparse container");
+    }
+}
+
+void test_player_fields() {
+    Fixture f;
+    constexpr Hash districts[]{0x11223344}, improvements[]{0x66554433, 0x44332211};
+    constexpr Hash features[]{0x43210000}, huts[]{0x10001, 0x10002};
+    PlayerStream codec{f.config, {districts}};
+    codec.goodies = huts;
+    codec.features = features;
+    codec.improvements = improvements;
+    std::stringstream fields;
+    Player::Chop chop{};
+    Player::Pillage pillage{};
+    codec.WriteChop(fields, {0, true, -1, 5});
+    codec.WritePillage(fields, {4, 1, 0, -20});
+    codec.ReadChop(fields, chop);
+    codec.ReadPillage(fields, pillage);
+    expect(fields.str().size() == 29 && fields.str()[0] == 0 && fields.str()[4] == 1 &&
+           fields.str().substr(17, 8) == "\x11\x22\x33\x44\x44\x33\x22\x11" &&
+           chop.feature == 0 && chop.ban && chop.yield == -1 && chop.amount == 5 &&
+           pillage.plunder == 4 && pillage.improvement == 1 && !pillage.district && pillage.amount == -20,
+           "raw feature, plunder and yield, hashed improvement and district");
+    std::stringstream input;
+    codec.WriteGoodies(input, {9, -2});
+    Player player;
+    player_effects::Bonuses bonuses{player};
+    bonuses.Reset(huts);
+    bonuses.flat[0].amount = 42;
+    codec.WriteBonuses(input, bonuses);
+    player.era = 1;
+    player.game_era = 2;
+    codec.WriteEras(input, player);
+    expect(input.str().size() == 60 && input.str()[0] == 1 && input.str()[24] == 4 &&
+           input.str()[48] == 2, "component versions and hash array lengths");
+    player.era = player.game_era = -1;
+    constexpr Hash changed[]{0x10003, 0x10001};
+    codec.goodies = changed;
+    bonuses.Reset(changed);
+    bonuses.flat[0].amount = 777;
+    Ids counts{3, 4};
+    codec.ReadGoodies(input, counts);
+    codec.ReadBonuses(input, bonuses);
+    codec.ReadEras(input, player);
+    expect(counts == Ids{3, 9} && bonuses.flat[0].amount == 0 && bonuses.flat[1].amount == 42 &&
+           player.era == 1 && player.game_era == 2, "unknown hashes consumed and component defaults retained");
+    for (Id version : {1, 2, 3}) {
+        std::stringstream old;
+        for (Id value : {version, 1, -51}) message_stream::Write(old, value);
+        const int dropped = version == 3 ? 0 : version == 2 ? 5 : 4;
+        for (int i = 0; i < dropped; ++i) {
+            message_stream::Write(old, 1);
+            message_stream::Write(old, -8);
+        }
+        message_stream::Write(old, 1);
+        message_stream::Write(old, ancient);
+        codec.ReadBonuses(old, bonuses);
+        codec.ReadEras(old, player);
+        expect(bonuses.flat[0].amount == -51 && !bonuses.flat[1].amount &&
+               player.era == 0 && player.game_era == -1, "legacy bonuses and era alignment");
+    }
+}
+
+void test_player_body() {
+    using Part = PlayerPart;
+    const std::vector<Part> common{
+        Part::congress, Part::cities, Part::diplomacy, Part::districts, Part::names, Part::culture,
+        Part::espionage, Part::religion, Part::resources, Part::stats, Part::techs, Part::treasury,
+        Part::units, Part::trade, Part::great_people_points, Part::influence, Part::quests,
+        Part::excluded_component, Part::improvements, Part::governors, Part::cultural_identity, Part::heroes
+    };
+    const std::vector<Part> participant{
+        Part::control, Part::influence_map, Part::planning, Part::city_manager, Part::culture_ai,
+        Part::diplomatic, Part::economic, Part::governors_ai, Part::grand_strategic, Part::homeland,
+        Part::military, Part::research, Part::tactical, Part::targets, Part::behavior_trees
+    };
+    Fixture f;
+    f.slot(5);
+    f.game.InitializePlayerManager();
+    auto& p = *f.game.ManagerInitializePlayer(5, -1);
+    constexpr Hash rows[]{0x11002334, 0x80004123};
+    PlayerStream codec{f.config, {rows}, {rows}};
+    codec.goodies = codec.units = codec.features = codec.continents = rows;
+    codec.agendas = codec.promotion_classes = codec.improvements = codec.random_events = rows;
+    Player::Formations groups(5);
+    Ids goodies;
+    player_effects::Bonuses bonuses{p};
+    bonuses.Reset(rows);
+    PlayerRecords records{groups, goodies, bonuses};
+    for (bool historical : {true, false}) {
+        f.game.turn_state(5).alive = false;
+        p.ever_alive = historical;
+        p.era = 1;
+        p.game_era = 2;
+        p.score = -8;
+        groups.Reset();
+        auto* formation = groups.CreateAt(0x30002);
+        formation->id = 0x30002;
+        formation->owner = 5;
+        formation->members = {0x60007};
+        groups.slots.serial = 0x30000;
+        goodies = {8, 9};
+        bonuses.flat[1].amount = -11;
+        p.encountered_units = {true, false};
+        p.revealed_features = {false, true};
+        p.found_continents = {true, true};
+        p.agendas = {1, -1, 0};
+        p.agenda_visibility = {4, -1, 2};
+        p.foreign_continent_units = {0, 1};
+        p.naval_districts = {1};
+        p.allowed_improvements = {0, -1};
+        p.allowed_projects = {-28, 9};
+        p.chop_behaviors = {{1, false, 2, 33}};
+        p.additional_pillage = {{6, 1, 0, -5}};
+        p.co2_reductions = {2, 3, 5, 7};
+        p.hut_replacements = {1, -1};
+        p.avoided_events = {1};
+        p.terrain_work_impassable = {2, 3, 4};
+        p.random_event_no_unit_damage = {9, -11};
+        p.opposing_damage = {55, -3};
+        p.properties[123].Set(512);
+        auto expected = common;
+        if (historical) expected.insert(expected.end(), participant.begin(), participant.end());
+        expected.push_back(Part::properties);
+        std::vector<Part> calls;
+        auto write = [&](Part part, std::ostream& out, const Player& player) {
+            calls.push_back(part);
+            message_stream::Write(out, part);
+            if (part == Part::properties) message_stream::Write(out, player.properties.at(123).AsInt());
+            return true;
+        };
+        std::stringstream archive;
+        codec.WritePlayer(archive, p, records, write);
+        expect(calls == expected, "writer follows native boundaries and ever-alive branch");
+        const auto bytes = archive.str();
+        archive.put('!');
+        groups.Reset();
+        goodies.clear();
+        bonuses.flat[1].amount = 7;
+        p.era = p.game_era = p.score = 0;
+        p.ever_alive = !historical;
+        p.encountered_units.clear();
+        p.revealed_features.clear();
+        p.found_continents.clear();
+        p.agendas.clear();
+        p.agenda_visibility.clear();
+        p.foreign_continent_units.clear();
+        p.naval_districts.clear();
+        p.allowed_improvements.clear();
+        p.allowed_projects.clear();
+        p.chop_behaviors.clear();
+        p.additional_pillage.clear();
+        p.co2_reductions.fill(0);
+        p.hut_replacements.clear();
+        p.avoided_events.clear();
+        p.terrain_work_impassable.clear();
+        p.random_event_no_unit_damage.clear();
+        p.opposing_damage.clear();
+        p.properties.clear();
+        f.calls.clear();
+        calls.clear();
+        Ids initialized;
+        codec.initialize_agenda = [&](Player& owner, Id agenda) {
+            expect(&owner == &p && owner.agendas.size() == 3 && calls.back() == Part::behavior_trees,
+                   "agenda callbacks see the full resized list after the last participant component");
+            initialized.push_back(agenda);
+        };
+        auto consume = [&](Part part, std::istream& in, Player& player) {
+            calls.push_back(part);
+            Part marker;
+            message_stream::Read(in, marker);
+            expect(marker == part, "reader calls the right record");
+            if (part == Part::properties) {
+                Id value;
+                message_stream::Read(in, value);
+                player.EditDynamicProperties()[123].Set(value);
+            }
+            return true;
+        };
+        codec.ReadPlayer(archive, p, records, consume);
+        expect(calls == expected && archive.get() == '!' && f.calls.back() == Call{listeners, 5} &&
+               !f.gameplay.calls && groups.at(0x30002).members.at(0) == 0x60007 &&
+               goodies == Ids{8, 9} && bonuses.flat[1].amount == -11 && p.score == -8 &&
+               p.era == 1 && p.game_era == 2 && p.properties.at(123).AsInt() == 512 &&
+               p.hut_replacements == Ids{1, -1} && p.avoided_events == Ids{1} &&
+               p.terrain_work_impassable == Ids{2, 3, 4} && p.random_event_no_unit_damage == Ids{9, -11} &&
+               p.opposing_damage == Ids{55, -3}, "current player body restores live fields and listeners");
+        if (historical)
+            expect(initialized == Ids{1, 0} && p.agendas == Ids{1, -1, 0} && p.agenda_visibility == Ids{4, -1, 2} &&
+                   p.encountered_units[0] && p.revealed_features[1] && p.HasFoundAnyNewContinent() &&
+                   p.foreign_continent_units == Ids{0, 1} && p.naval_districts == Ids{1} &&
+                   p.allowed_improvements == Ids{0, -1} && p.allowed_projects == Ids{-28, 9} &&
+                   p.chop_behaviors.at(0).amount == 33 && p.additional_pillage.at(0).amount == -5 &&
+                   p.co2_reductions[3] == 7, "defeated participant keeps discovery and modifier state");
+        else
+            expect(initialized.empty() && p.agendas.empty() && p.allowed_projects.empty() &&
+                   p.encountered_units.empty(), "never-alive slot skips participant state");
+        std::ostringstream rewritten;
+        codec.WritePlayer(rewritten, p, records, write);
+        expect(rewritten.str() == bytes, "entire player record rewrites identically");
+
+        f.calls.clear();
+        bool rejected = false;
+        std::istringstream short_tail(bytes.substr(0, bytes.size() - 1));
+        try { codec.ReadPlayer(short_tail, p, records, consume); }
+        catch (const std::runtime_error&) { rejected = true; }
+        expect(rejected && !f.saw(listeners), "no listener initialization on truncated player tail");
+        rejected = false;
+        std::istringstream missing(bytes);
+        try { codec.ReadPlayer(missing, p, records, {}); }
+        catch (const std::logic_error&) { rejected = true; }
+        expect(rejected && !f.saw(listeners), "missing reader stops at the external boundary");
+        rejected = false;
+        std::ostringstream unhandled;
+        try {
+            codec.WritePlayer(unhandled, p, records,
+                [](Part, std::ostream&, const Player&) { return false; });
+        } catch (const std::logic_error&) { rejected = true; }
+        expect(rejected, "unhandled writer cannot silently omit a component");
+        auto unsupported = bytes;
+        unsupported[0] = 46;
+        std::istringstream old(unsupported);
+        rejected = false;
+        try { codec.ReadPlayer(old, p, records, consume); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        expect(rejected && old.tellg() == 98 && !f.saw(listeners), "unsupported body stops after prefix");
+    }
+}
+
 void test_player_stream() {
     std::stringstream ids;
     Id id = 0;
@@ -1928,6 +2238,9 @@ int main() {
         test_player_tables();
         test_player_prefix();
         test_historical_player_prefix();
+        test_formation_stream();
+        test_player_fields();
+        test_player_body();
         test_player_stream();
         test_player_stream_boundaries();
         test_loaded_player_views();

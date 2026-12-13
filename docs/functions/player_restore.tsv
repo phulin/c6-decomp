@@ -9,13 +9,33 @@ rva	implementation	test	status	limits
 0x286eb60	c6::CityCitizens::InitializePostLoad	tests/appeal.cpp loaded_citizens	implemented	Requires live appeal rules for pending updates.
 0x28c9370	c6::found_city::CityHexspace::EditPlotFromCityIndex	tests/appeal.cpp loaded_citizens	implemented	Borrowed city and map through appeal rules.
 0x28c93a0	c6::found_city::CityHexspace::EditPlotFromCenterLocation	tests/appeal.cpp loaded_citizens	implemented	Uses the existing city offsets and appeal map edit hook.
+0x293b440	c6::initialization::PlayerStream::WriteFormation	tests/initialization.cpp test_formation_stream	implemented	Version 1 including cached path, destination and member IDs.
+0x293b560	c6::initialization::PlayerStream::ReadFormation	tests/initialization.cpp test_formation_stream	implemented	Owner ID represents the player link. Clears evaluation and restores archive identity.
+0x2a53b90	c6::initialization::PlayerStream::WriteNode	tests/initialization.cpp test_formation_stream	implemented	Version 1 result node with two signed 16-bit coordinates.
+0x2a53bf0	c6::initialization::PlayerStream::ReadNode	tests/initialization.cpp test_formation_stream	implemented	Consumes the node version without branching.
+0x2a53c50	c6::initialization::PlayerStream::WritePath	tests/initialization.cpp test_formation_stream	implemented	Counted result nodes in cache order.
+0x2a53cb0	c6::initialization::PlayerStream::ReadPath	tests/initialization.cpp test_formation_stream	implemented	Replaces the cached path with the decoded node sequence.
+0x2a562e0	c6::initialization::PlayerStream::WriteBonuses	tests/initialization.cpp test_player_fields	implemented	Version 4. Uses the initialized government bonus order.
+0x2a56330	c6::initialization::PlayerStream::ReadBonuses	tests/initialization.cpp test_player_fields	implemented	Resets flat amounts. Includes older positional and discarded vectors.
 0x2a65360	c6::components::PlayerComponent::PlayerComponent	tests/game_components.cpp player_lifetime	implemented	Core initialization with C++ ownership.
 0x2a65380	c6::components::PlayerComponent::~PlayerComponent	tests/game_components.cpp player_lifetime	implemented	Non-deleting destructor.
 0x2a653a0	c6::components::CorePlayerComponent::CorePlayerComponent	tests/game_components.cpp player_lifetime	implemented	Borrowed parent and initial active flag.
 0x2a653c0	c6::components::CorePlayerComponent::~CorePlayerComponent	tests/game_components.cpp player_lifetime	implemented	Empty native body.
+0x2aee400	c6::initialization::PlayerStream::WriteEras	tests/initialization.cpp test_player_fields	implemented	Version 2. Configuration supplies era hashes for both player fields.
+0x2aee450	c6::initialization::PlayerStream::ReadEras	tests/initialization.cpp test_player_fields	implemented	Defaults the previous game era to -1 before version 2.
+0x2b04d70	c6::initialization::PlayerStream::WriteFormations	tests/initialization.cpp test_formation_stream	implemented	Version 1 and the recycled ID container.
+0x2b04da0	c6::initialization::PlayerStream::ReadFormations	tests/initialization.cpp test_formation_stream	implemented	Reads the manager version and replaces the roster.
+0x2b04f20	c6::initialization::PlayerStream::WriteContainer	tests/initialization.cpp test_formation_stream	implemented	Eight-slot blocks, 16-bit slots, explicit free order. Fresh trailing slots are implicit until written.
+0x2b050a0	c6::initialization::PlayerStream::ReadContainer	tests/initialization.cpp test_formation_stream	implemented	Fresh roster. Supports count-only and both versioned forms. Unknown tags, inconsistent IDs and malformed free lists throw locally.
+0x2b06130	c6::initialization::PlayerStream::WriteGoodies	tests/initialization.cpp test_player_fields	implemented	Version 1. Supply the live village counts and definition order.
+0x2b06180	c6::initialization::PlayerStream::ReadGoodies	tests/initialization.cpp test_player_fields	implemented	Unknown keys consume their values. Unmatched counts retain initialized values.
 0x2b32be0	c6::initialization::Player::InitializePostLoad	tests/appeal.cpp loaded_player	implemented	Nine external AI callbacks. Requires a bound city and unit roster, sight manager for missing sight, culture for occupied slots and appeal rules for pending updates.
-0x2b4ee00	c6::initialization::PlayerStream::WritePrefix	tests/initialization.cpp test_player_prefix	partial	Version 47 through modified tile count. Remainder starting with formations is external.
-0x2b4f490	c6::initialization::PlayerStream::ReadPrefix	tests/initialization.cpp test_player_prefix, test_historical_player_prefix	partial	Through membership rebuild. External influence map initialization and remaining player body. Mismatched owner rejected locally.
+0x2b4ecc0	c6::initialization::PlayerStream::WriteChop	tests/initialization.cpp test_player_fields	implemented	Raw feature integer, ban flag, yield and amount.
+0x2b4ed10	c6::initialization::PlayerStream::ReadChop	tests/initialization.cpp test_player_fields	implemented	Feature resolved by index or hash.
+0x2b4ed60	c6::initialization::PlayerStream::WritePillage	tests/initialization.cpp test_player_fields	implemented	Hashed improvement and district.
+0x2b4edb0	c6::initialization::PlayerStream::ReadPillage	tests/initialization.cpp test_player_fields	implemented	Supplied improvement and district order.
+0x2b4ee00	c6::initialization::PlayerStream::WritePlayer	tests/initialization.cpp test_player_body, test_player_prefix	implemented	Version 47. PlayerPart writers supply the remaining substreams in native order, including the property map.
+0x2b4f490	c6::initialization::PlayerStream::ReadPlayer	tests/initialization.cpp test_player_body, test_player_prefix, test_historical_player_prefix	partial	Only version 47 after the membership rebuild. PlayerPart readers, influence-map initialization and agenda callbacks are external. Mismatched IDs and unsupported body versions throw locally.
 0x2b51060	c6::initialization::Initializer::WritePlayerManager	tests/initialization.cpp test_player_stream, test_player_stream_boundaries	implemented	Supplied player writer. An empty slot in the saved allocation prefix throws locally.
 0x2b510f0	c6::initialization::Initializer::ReadPlayerManager	tests/initialization.cpp test_player_stream, test_player_stream_boundaries	implemented	Supplied player reader. Requires an initialized manager and IDs 0 through 64.
 0x2b51210	c6::components::PlayerManager::PlayerManager	tests/game_components.cpp player_lifetime	partial	Owns the component registries and count. Allocation tables, player instances, membership and properties live separately.

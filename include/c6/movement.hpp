@@ -2,6 +2,7 @@
 
 #include "c6/geometry.hpp"
 #include "c6/slot_order.hpp"
+#include "c6/path_cache.hpp"
 
 #include <array>
 #include <cstdint>
@@ -506,6 +507,7 @@ struct Formation {
     bool includes_ranged = false;
     bool can_capture = false;
 
+    skip_turn::PathCache cache{};
     bool evaluating = false;
     Id id = UINT32_MAX;
     std::int32_t owner = 0;

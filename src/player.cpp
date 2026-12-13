@@ -529,7 +529,7 @@ std::istream& PlayerStream::ReadBlocking(std::istream& in, Id& state) {
     return message_stream::Read(in, state);
 }
 
-// Partial. The caller supplies the remaining stream beginning with formations.
+// Prefix of WritePlayer, also available for inspecting partial records.
 // Linux XP2 RVA 0x2b4ee00
 std::ostream& PlayerStream::WritePrefix(std::ostream& out, const Player& player) const {
     using message_stream::Write;
@@ -564,7 +564,7 @@ std::ostream& PlayerStream::WritePrefix(std::ostream& out, const Player& player)
     return Write(out, m.tiles);
 }
 
-// Partial. Stop at the roster rebuild immediately before the formation reader.
+// Prefix of ReadPlayer, including the historical version conversions.
 // Linux XP2 RVA 0x2b4f490
 Id PlayerStream::ReadPrefix(std::istream& in, Player& player) const {
     using message_stream::Read;
