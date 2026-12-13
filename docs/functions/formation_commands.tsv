@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2424880	c6::formation_commands::GetUnitID	tests/formation_commands.cpp membership	implemented	-
 0x293c150	c6::formation_commands::State::CanAddUnit(id)	tests/formation_commands.cpp membership	implemented	Requires consistent live unit and movement stores.
 0x293c180	c6::formation_commands::State::CanAddUnit(pointer)	tests/formation_commands.cpp membership	implemented	Requires consistent live unit and movement stores.
-0x293c450	c6::formation_commands::State::AddUnit	tests/formation_commands.cpp membership	implemented	Uses the existing partial removal routine and supplied signal and report sinks.
+0x293c450	c6::formation_commands::State::AddUnit	tests/formation_commands.cpp membership	implemented	Uses the founding world removal routine and supplied signal and report sinks.
 0x2c28340	c6::formation_commands::SetFormation	tests/formation_commands.cpp membership	implemented	Optional roster ID represents the live formation reference.
 0x2d51ed0	c6::formation_commands::SingleUnit::Read(keys)	tests/formation_commands.cpp requests	implemented	Decoded scalar values.
 0x2d51fb0	c6::formation_commands::SingleUnit::Read(Values)	tests/formation_commands.cpp requests	implemented	Decoded scalar values.

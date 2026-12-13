@@ -1,4 +1,5 @@
 #include "c6/found_city_effects.hpp"
+#include "c6/formation_commands.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/purchase.hpp"
 #include "c6/city_transfer.hpp"
@@ -1351,6 +1352,65 @@ void test_recorded_plot_purchase() {
           !f.gameplay.locks && f.gameplay.sync == 1, "recorded gameplay random state");
 }
 
+void test_split_reports() {
+    Fixture f;
+    auto& w = f.w;
+    unit_lifetime::Manager lifetime{w};
+    formation_commands::State manager{lifetime, {}, {}, {}};
+    f.grants.formations = &manager;
+    auto& player = f.roster();
+    auto& roster = player.movement;
+    auto& group = roster.formations.at(first);
+    auto* third = f.grants.Create(0, f.grants.types[21].hash, init::none);
+    check(third, "third member");
+    group.members = {first, next, third->id};
+    roster.units.at(next).formation = first;
+    roster.units.at(third->id).formation = first;
+    roster.units.at(next).remaining_q8 = 127;
+    roster.units.at(third->id).remaining_q8 = 333;
+    using Component = unit_lifetime::Component;
+    using Report = std::tuple<Hash, Component, Component>;
+    const auto a = unit_lifetime::GetComponentID(f.unit());
+    const auto b = unit_lifetime::GetComponentID(player.units.at(next));
+    const auto c = unit_lifetime::GetComponentID(*third);
+    constexpr auto none = formation_commands::no_unit;
+    constexpr Hash split = 0x45b4e4f8, refresh = 0xcc1b6864;
+    std::vector<Report> reports;
+    manager.report = [&](Hash type, Component unit, Component partner) {
+        reports.emplace_back(type, unit, partner);
+    };
+    w.dispatch = [&](Step step, Record*, StartingUnit* unit, Id) {
+        check(step == Step::formation_changed && !roster.units.at(unit->id).formation &&
+              reports.empty() && group.remaining_q8 == (unit->id == first ? 127 : 333),
+              "detachment and attribute update precede split signal and report");
+        f.steps.push_back(step);
+    };
+    w.RemoveUnit(0, first, first);
+    check(group.members == std::vector<Hash>{next, third->id} &&
+          reports == std::vector<Report>{{split, a, none}, {refresh, c, none}, {refresh, c, none}},
+          "old end and shifted suffix repeat last member for three-unit group");
+    reports.clear();
+    w.RemoveUnit(0, first, first);
+    check(reports == std::vector<Report>{{refresh, b, none}, {refresh, c, none}} &&
+          f.steps.size() == 1, "absent member still refreshes live formation reports");
+    reports.clear();
+    w.RemoveUnit(0, first, next);
+    check(reports == std::vector<Report>{{split, b, c}, {refresh, c, none}},
+          "exactly one remaining member supplies the partner component");
+    reports.clear();
+    group.members.push_back(0xff01);
+    w.RemoveUnit(0, first, 0xff01);
+    check(reports == std::vector<Report>{{refresh, c, none}} && f.steps.size() == 2,
+          "unresolved ID erased without split signal");
+    reports.clear();
+    group.has_moved = group.can_capture = group.embarked = true;
+    w.RemoveUnit(0, first, third->id);
+    w.RemoveUnit(0, first, third->id);
+    check(group.members.empty() && group.domain == -1 && group.remaining_q8 == 9001 * 256 &&
+          group.has_moved && !group.can_capture && !group.embarked && reports.empty() &&
+          f.steps.size() == 2 && f.gameplay.calls == 601, "empty formation is refreshed without reports");
+}
+
 void test_removal() {
     Fixture f;
     auto& w = f.w;
@@ -1410,6 +1470,7 @@ int main() {
         test_plot_admission();
         test_base_plot_purchase();
         test_recorded_plot_purchase();
+        test_split_reports();
         test_removal();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

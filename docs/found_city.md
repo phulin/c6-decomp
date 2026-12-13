@@ -1,7 +1,7 @@
 # Settler founding on Linux XP2
 
 [Function records](functions/found_city.tsv) cover 89 distinct addresses.
-88 have their gameplay control flow implemented and one is partial. The
+All 89 have their gameplay control flow implemented. The
 [tests](../tests/found_city.cpp) call each directly.
 
 ## Using the operation
@@ -133,6 +133,16 @@ footprint. It then invalidates the unit location and emits the unit
 removal report. A city on the old tile gets the city report, otherwise
 a district gets the district report. Repeated removal has no effect.
 
+`World::RemoveUnit` refreshes attributes even when the last unit leaves.
+Bind `grants.formations->report` to receive split event 0x45b4e4f8 after
+the signal. Its partner is valid only for a sole remaining unit. The
+second pass issues 0xcc1b6864 for each scanned ID that still resolves to a
+unit in a formation, even if the requested ID was absent. The loop at
+0x293c630 retains its original end. Erase at 0x293e5e0 shifts the suffix
+and the unsigned destructor at 0x29446c0 returns immediately. Removing
+the first of three members thus reports the last member twice. The test
+uses a synthetic group and checks both the scan and the actual survivors.
+
 ## Plot ownership
 
 Founding and [gold purchases](purchase.md) share the city's owning and
@@ -220,7 +230,7 @@ temporary-subject path drops tracking without reversing the discarded data.
   at 0x23f1840, 0x23f1970 and the three collection initializers establishes
   modifier dispatch. The focused synthetic tests cover capture, visibility
   and reporting order, slot reuse, grants, activation, previews and removal.
-* The partial function covers removal from a unit group. City destruction and placement removal have
+* City destruction and placement removal have
   the limits documented for city transfer. Supply expulsion execution,
   notification delivery, naming, AI hooks,
   external rules and modifiers. District completion uses a direct state

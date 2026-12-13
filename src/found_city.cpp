@@ -6,6 +6,7 @@
 #include "c6/terrain.hpp"
 #include "c6/visibility.hpp"
 #include "c6/found_city_effects.hpp"
+#include "c6/formation_commands.hpp"
 #include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
@@ -1169,20 +1170,40 @@ void World::Remove(StartingUnit& unit) {
     else if (tile.district != -1) removal_report(0x4ce3627a, key, location);
 }
 
-// Partial. Update the surviving members and dispatch the split signal.
-// XP2 also sends reports for members of the former group.
 // Linux XP2 RVA 0x293c5c0
 void World::RemoveUnit(Id owner, movement::Id formation, movement::Id unit) {
     auto& player = grants.players.at(owner);
     auto& roster = player.movement;
-    auto& members = roster.formations.at(formation).members;
-    const auto it = std::ranges::find(members, unit);
-    if (it == members.end()) return;
-    if (roster.units.contains(unit)) roster.units.at(unit).formation.reset();
-    members.erase(it);
-    if (members.empty()) return;
-    roster.UpdateAttributes(formation, grants.reports);
-    if (player.units.contains(unit)) Signal(Step::formation_changed, nullptr, &player.units.at(unit));
+    auto& group = roster.formations.at(formation);
+    auto& members = group.members;
+    // XP2 caches the old end, but reads each ID after the previous erase
+    // shifted the suffix. The unsigned vector leaves its last word intact.
+    auto scanned = members;
+    for (std::size_t i = 0; i < scanned.size(); ++i) {
+        if (i < members.size()) scanned[i] = members[i];
+        if (scanned[i] != unit) continue;
+        auto* removed = player.FindByID(unit);
+        if (removed) formation_commands::SetFormation(roster.units.at(removed->id), {});
+        if (i < members.size()) members.erase(members.begin() + i);
+        roster.UpdateAttributes(formation, grants.reports);
+        const auto count = formation_commands::GetUnitCount(group);
+        if (!removed || !count) continue;
+        Signal(Step::formation_changed, nullptr, removed);
+        const auto* partner = count == 1
+            ? player.FindByID(formation_commands::GetUnitID(group, 0)) : nullptr;
+        if (grants.formations && grants.formations->report) {
+            grants.formations->report(0x45b4e4f8, unit_lifetime::GetComponentID(*removed),
+                partner ? unit_lifetime::GetComponentID(*partner) : formation_commands::no_unit);
+        }
+    }
+    for (auto id : scanned) {
+        auto* member = player.FindByID(id);
+        if (!member) continue;
+        const auto current = roster.units.at(member->id).formation;
+        if (current && roster.formations.contains(*current) && grants.formations && grants.formations->report)
+            grants.formations->report(0xcc1b6864, unit_lifetime::GetComponentID(*member),
+                                      formation_commands::no_unit);
+    }
 }
 
 // Linux XP2 RVA 0x2b04ee0
