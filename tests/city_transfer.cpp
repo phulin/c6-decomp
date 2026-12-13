@@ -625,7 +625,7 @@ void building_components() {
     slots.works = {{1, {{2, 3}}}};
     slots.extra = {{1, 2, 4}};
     city.identity.great_works = 1;
-    buildings.names = {{1, "Gallery"}};
+    buildings.names = {{1, {"Gallery"}}};
     buildings.entries[1] = {7, 2, true, 9};
     buildings.Reset(3, f.cities.unit_building_prerequisites, &yields, &slots);
     check(buildings.entries.size() == 3 && !buildings.HasBuilding(1) && !buildings.IsPillaged(1) &&
@@ -646,7 +646,7 @@ void building_components() {
     buildings.DoFoundCity();
     check(buildings.HasAnyWonders(defs) && buildings.GetNumWonders(defs) == 2 &&
           buildings.GetEraCreated(1) == -2 && buildings.IsPillaged(1), "pillaged wonders count, signed era");
-    buildings.names = {{1, "Gallery"}};
+    buildings.names = {{1, {"Gallery", {{SavedText{"Founder"}, "hero"}}}}};
     slots.works = {{1, {{2, 3}}}};
     check(&slots.GetGreatWorkBuildings() == &slots.works, "work collection is borrowed");
     yields.modifiers = yields.adjustments = {{0, 1, 3}};
@@ -666,7 +666,8 @@ void building_components() {
     target.buildings.CopyBuildings(std::move(copy), target_slots, &rates);
     check(&target.buildings.GetCity() == &target && target.buildings.GetBuildingLocation(1) == 0 &&
           target.buildings.GetEraCreated(1) == -2 && target.buildings.GetNumUnitsSupported(1) == 6 &&
-          target.buildings.IsPillaged(1) && target.buildings.names.at(0).second == "Gallery" &&
+          target.buildings.IsPillaged(1) && target.buildings.names.at(0).text.key == "Gallery" &&
+          std::get<SavedText>(target.buildings.names.at(0).text.arguments.at(0).value).key == "Founder" &&
           target_slots.GetGreatWorkInSlot(1, 0) == 3 && target_slots.extra.at(0).count == 4,
           "transfer owns the snapshot and preserves the destination parent");
     check(rates.modifiers.empty() && rates.adjustments.empty() && rates.city_states.at(0).amount == 8 &&
@@ -718,7 +719,7 @@ void captured_buildings() {
     const auto location = static_cast<std::int16_t>(f.map.GetPlotIndex(center));
     old.buildings.entries[0] = {location, 3, false};
     old.buildings.entries[3] = {location, 2, false};
-    old.buildings.names = {{4, "Named"}};
+    old.buildings.names = {{4, {"Named"}}};
     old.buildings.entries[4] = {location, 4, true};
     old.buildings.entries[5] = {location, 4, false};
     relics::Rules rules;
@@ -782,7 +783,7 @@ void captured_buildings() {
     auto* city = w.Transfer(old, 1, cultural);
     check(city && order == "STFBPE" && std::ranges::find(f.steps, Step::city_ai) == f.steps.end(),
           "property capture, original capital notices, and report boundaries");
-    check(&city->buildings.GetCity() == city && city->buildings.names.at(0).second == "Named",
+    check(&city->buildings.GetCity() == city && city->buildings.names.at(0).text.key == "Named",
           "restored building names with recipient binding");
     check(w.GreatWorks(successor).GetGreatWorkInSlot(1, 0) == 0 &&
           w.GreatWorks(receiver).GetGreatWorkInSlot(3, 0) == 1 &&
@@ -1452,10 +1453,10 @@ void building_replacements() {
     check(!GetBuildingNameOverride(city.buildings, -1, name) && city.buildings.names.empty() &&
           !GetBuildingNameOverride(city.buildings, 0, name) && name == "unchanged", "no name override");
     SetBuildingNameOverride(city.buildings, 0, "first");
-    city.buildings.names.emplace_back(0, "second");
+    city.buildings.names.push_back({0, {"second"}});
     SetBuildingNameOverride(city.buildings, 0, "third");
     check(GetBuildingNameOverride(city.buildings, 0, name) && name == "first" &&
-          city.buildings.names.back().second == "third", "read first override, edit last");
+          city.buildings.names.back().text.key == "third", "read first override, edit last");
     SetBuildingNameOverride(city.buildings, 0, "");
     SetBuildingNameOverride(city.buildings, 2, "");
     check(city.buildings.names.size() == 2 && GetBuildingNameOverride(city.buildings, 2, name) &&
@@ -1994,6 +1995,7 @@ void player_district_list() {
 void district_modifiers() {
     Fixture f;
     auto& instance = f.game.players.at(0);
+    instance.id = 0;
     ZoningDefinition defs[2]{};
     defs[1].technology = defs[1].civic = 3;
     PlayerDistrictProduction districts{defs, {}};

@@ -1,4 +1,5 @@
 #include "c6/city_stream.hpp"
+#include "c6/building_overrides.hpp"
 #include "c6/array_stream.hpp"
 #include "c6/property_stream.hpp"
 
@@ -8,6 +9,7 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 
 namespace {
 using namespace c6;
@@ -77,6 +79,122 @@ void load(const std::string& bytes, auto& row, const CityStream& stream = codec)
     check(&stream.Read(in, row) == &in && in.get() == '!', "reader stream identity and alignment");
 }
 
+template<class Error = std::runtime_error>
+void rejects(auto operation, const char* message) {
+    try { operation(); } catch (const Error&) { return; }
+    throw std::runtime_error(message);
+}
+
+void string_fields() {
+    std::string copy = "keep";
+    load(words({0}), copy);
+    check(copy == "keep", "zero length leaves destination untouched");
+    for (std::size_t n : {3, 2048, 2049}) {
+        std::string bytes(n, 'x');
+        bytes[1] = '\0';
+        bytes.back() = char(0xc2);
+        check(save(bytes) == words({Hash(n)}) + bytes, "counted city bytes");
+        load(save(bytes), copy);
+        check(copy == bytes, "short and long city byte strings");
+    }
+    const auto before = copy;
+    std::istringstream short_body(words({UINT32_MAX}) + "x");
+    rejects([&] { codec.Read(short_body, copy); }, "short city string");
+    check(copy == before, "string assigned after full read");
+    std::ostringstream failed;
+    failed.setstate(std::ios::badbit);
+    rejects([&] { codec.Write(failed, copy); }, "failed string output");
+}
+
+void building_names() {
+    SavedText source{"Hall", {{std::monostate{}}, {Id(-7)}, {std::int64_t(-2), "amount"},
+                              {Hash(0x7fc00021)}, {std::uint64_t(0xfff8000012345678ULL)},
+                              {SavedText{"Hero"}, "name"}}};
+    const auto prefix = words({UINT32_MAX}) + '\1';
+    const auto text = prefix + words({4}) + "Hall" + std::string("\6\0\1", 3) + words({Hash(-7)}) +
+        '\2' + words({Hash(-2), UINT32_MAX}) + '\3' + words({0x7fc00021}) +
+        '\4' + words({0x12345678, 0xfff80000}) + '\5' + prefix + words({4}) + "Hero" +
+        std::string("\0\0\2", 3) + words({2}) + '\1' + words({6}) + "amount" +
+        words({5}) + '\1' + words({4}) + "name";
+    check(save(source) == text, "current text prefix, argument widths, nested and named arguments");
+    SavedText copy;
+    load(text, copy);
+    check(copy.key == "Hall" && copy.arguments.size() == 6 &&
+          std::get<std::int64_t>(copy.arguments[2].value) == -2 && copy.arguments[2].name == "amount" &&
+          std::get<SavedText>(copy.arguments[5].value).key == "Hero" && save(copy) == text, "argument bits");
+
+    const BuildingName first{0, source}, second{1, {}};
+    const auto row = words({10, buildings[0]}) + text;
+    const auto empty = words({10, buildings[1]}) + prefix + std::string(6, '\0');
+    check(save(first) == row && save(second) == empty, "version, building hash, saved override");
+    BuildingName decoded;
+    load(row, decoded);
+    check(decoded.building == 0 && save(decoded.text) == text, "read building name");
+    const std::vector<BuildingName> names{first, second, first};
+    const auto list = words({3}) + row + empty + row;
+    check(save(names) == list, "name sequence retains duplicates");
+    std::vector<BuildingName> restored{second};
+    load(list, restored);
+    check(restored.size() == 3 && save(restored) == list, "name sequence replaces existing list");
+
+    Fixture a, b;
+    a.r.buildings.names = names;
+    a.r.buildings.entries[1].location = 502;
+    std::stringstream buildings_bytes;
+    check(&codec.WriteBuildings(buildings_bytes, a.state) == &buildings_bytes &&
+          buildings_bytes.str().ends_with(list), "building override vector follows feature adjustments");
+    auto reduced = codec;
+    reduced.production.buildings.rows = std::span{buildings}.last(1);
+    check(&reduced.ReadBuildings(buildings_bytes, b.state) == &buildings_bytes &&
+          buildings_bytes.peek() == EOF && b.r.buildings.names.size() == 3 &&
+          b.r.buildings.names[0].building == -1 && b.r.buildings.names[1].building == 0 &&
+          b.r.buildings.names[2].building == -1, "name references remap without filtering missing types");
+    const auto full = save(a.state);
+    load(full, b.state);
+    std::string key;
+    check(save(b.state) == full && city_transfer::GetBuildingNameOverride(b.r.buildings, 0, key) &&
+          key == "Hall", "restored override visible to building replacement");
+    city_transfer::SetBuildingNameOverride(b.r.buildings, 0, "updated");
+    check(b.r.buildings.names.back().text.arguments.empty() && save(b.r.buildings.names.front()) == row,
+          "replacing last duplicate clears only its arguments");
+
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        std::istringstream short_list(list.substr(0, i));
+        rejects([&] { codec.Read(short_list, restored); }, "truncated override sequence");
+    }
+    check(restored.size() == 3 && restored.back().building == 0, "append before reading nested name");
+    for (auto invalid : {prefix + words({0}) + "\1\6", prefix + words({0}) +
+                         std::string("\0\1", 2) + words({1}) + '\1', words({UINT32_MAX}) + '\2'}) {
+        std::istringstream in(invalid);
+        rejects([&] { codec.Read(in, copy); }, "malformed text argument or format");
+    }
+    SavedText nested;
+    auto* next = &nested;
+    for (int i = 0; i < 64; ++i)
+        next = &next->arguments.emplace_back().value.emplace<SavedText>();
+    auto at_limit = save(nested);
+    load(at_limit, copy);
+    check(save(copy) == at_limit, "bounded name recursion");
+    next->arguments.emplace_back().value.emplace<SavedText>();
+    rejects<std::invalid_argument>([&] { save(nested); }, "excessive output nesting");
+    std::istringstream too_deep(prefix + words({0}) + "\1\5" + at_limit + '\0');
+    rejects([&] { codec.Read(too_deep, copy); }, "excessive input nesting");
+    a.r.buildings.names[0].text.arguments.resize(256);
+    rejects<std::invalid_argument>([&] { save(a.r.buildings.names.front()); }, "bad name row");
+    rejects<std::invalid_argument>([&] { save(a.r.buildings.names); }, "bad name sequence");
+    std::istringstream missing_text(words({10, buildings[1]}));
+    rejects([&] { codec.Read(missing_text, decoded); }, "missing text in building name");
+    check(decoded.building == 1, "building reference precedes failed text read");
+    std::ostringstream out;
+    rejects<std::invalid_argument>([&] { codec.WriteBuildings(out, a.state); }, "argument count overflow");
+    rejects<std::invalid_argument>([&] { save(a.state); }, "city propagates invalid building override");
+    const auto short_record = buildings_bytes.str().substr(0, buildings_bytes.str().size() - 1);
+    std::istringstream in(short_record);
+    rejects([&] { codec.ReadBuildings(in, b.state); }, "truncated building override");
+    check(b.r.buildings.entries[1].location == 502 && b.r.buildings.names.size() == 3,
+          "previous fields remain after failed building read");
+}
+
 void modifier_rows() {
     plot_yield::DynamicAdjacencyBonus dynamic{0, 0, 0, 0, true, false, -1, 5, 2, 3}, copy{};
     const auto bytes = save(dynamic);
@@ -85,6 +203,19 @@ void modifier_rows() {
     load(bytes, copy);
     check(copy.feature == 0 && copy.improvement == 0 && copy.river && copy.yield == 5 &&
           copy.tiles_required == 2 && copy.amount == 3, "read adjacency");
+    dynamic.description = std::string("A\0B", 3);
+    const auto described = bytes.substr(0, bytes.size() - 4) + words({3}) + dynamic.description;
+    check(save(dynamic) == described, "adjacency carries counted description bytes");
+    load(described, copy);
+    check(copy.description == dynamic.description && save(copy) == described &&
+          copy.MatchesDynamic(0, 0, 0, true, -1, false, 5), "saved text excluded from matching");
+    load(bytes, copy);
+    check(copy.description == dynamic.description, "empty bonus description retains the previous bytes");
+    std::istringstream truncated(described.substr(0, described.size() - 1));
+    rejects([&] { codec.Read(truncated, copy); }, "truncated adjacency description");
+    std::ostringstream failed;
+    failed.setstate(std::ios::badbit);
+    rejects([&] { codec.Write(failed, dynamic); }, "failed adjacency output");
     load(words({14, districts[0], features[0], terrain[0]}) + '\1' + words({3, 4, 0}), copy);
     check(copy.improvement == -1 && !copy.river && copy.adjacent_district && copy.minimum_appeal == -1 &&
           copy.tiles_required == 1 && copy.yield == 3, "old adjacency raw yield");
@@ -472,6 +603,13 @@ void instance() {
     r.controller_id = 93;
     r.city_build_ai_id = 123;
     r.name = "Delta";
+    r.plot_state.dynamic_adjacency = {{0, 0, 0, 0, true, false, -1, 5, 2, 3, "river"}};
+    r.buildings.names = {{1, {"Granary", {{Id(12), "id"}}}}};
+    Random one, two;
+    one.Initialize(412);
+    two.Initialize(412);
+    r.queue.effects.new_front[1] = [&] { one.Get(5); return true; };
+    b.r.queue.effects.new_front[1] = [&] { two.Get(5); return true; };
     r.plot_state.allowed_improvements = {0};
     r.population_unit_created = {-1};
     r.trade.rates[3].per_major_partner = 48;
@@ -507,9 +645,9 @@ void instance() {
           dst.yields->effects[3].per_major_partner_q8 == 48 && dst.yields->effects[4].powered_row_bonus == 7,
           "live owner, view and manager bindings");
     same(bytes, save(b.state));
-    Random one, two;
-    one.Initialize(412);
-    two.Initialize(412);
+    check(one.seed == 412 && two.seed == 412 && !one.calls && !two.calls &&
+          dst.plot_state.dynamic_adjacency.at(0).description == "river" &&
+          dst.buildings.names.at(0).text.key == "Granary", "load and rejection leave gameplay RNG untouched");
     activate(a, 1, true, one);
     activate(b, 1, true, two);
     same(save(a.state), save(b.state));
@@ -525,14 +663,82 @@ void instance() {
           !resumed.r.queue.overflow_q8, "two reloads preserve overflow and external RNG consumption");
 }
 
+void property_payloads() {
+    using namespace message_stream;
+    Fixture a, b;
+    b.r.name = "old";
+    load(save(a.state), b.state);
+    check(b.r.name == "old", "empty saved name does not overwrite the destination");
+    a.r.name = "City";
+    auto& arrays = a.r.attribute_arrays;
+    a.r.attributes[12].Set(7);
+    arrays[12].SetValue(2, 2, std::string("A\0\0\0", 4), 0x01000000);
+    arrays[14].SetValue(std::uint64_t(0x8123456789abcdefULL));
+    arrays[15].entries = std::make_shared<plot_yield::PropertyMap>();
+    (*arrays[15].entries)[7].Set(-4);
+    std::ostringstream attributes;
+    WriteAttributes(attributes, a.r.attributes, arrays);
+    const auto expected = words({1, 12, 7, 3, 12, 0x21000002, 2, 65, 14, 0x80000000, 0,
+                                 0x89abcdef, 0x81234567, 15, 0x05000000, 0, 1, 7, 2, 0, 0, Hash(-4)});
+    check(attributes.str() == expected, "equal attribute keys, raw array, wide value and bare nested keys");
+    std::istringstream duplicate(expected + "!");
+    ReadAttributes(duplicate, b.r.attributes, b.r.attribute_arrays);
+    check(duplicate.get() == '!' && b.r.attributes.at(12).AsInt() == 7 &&
+          b.r.attribute_arrays.at(12).bytes == arrays.at(12).bytes &&
+          b.r.attribute_arrays.at(14).bits == arrays.at(14).bits &&
+          b.r.attribute_arrays.at(15).entries->at(7).AsInt() == -4, "untyped attribute arrays");
+
+    auto stream = codec;
+    std::vector<std::string> registered;
+    stream.property_names.find = [](Hash hash) { return hash == 7 ? "id" : ""; };
+    stream.property_names.register_key = [&](const char* name) { registered.emplace_back(name); };
+    auto& named = a.r.properties[7];
+    named.Set("ab");
+    named.modifiers = 1;
+    a.r.controller_id = 141;
+    const auto body = save(a.state, stream);
+    const auto typed = words({0x80000001, 1, 7, 0x64690002, 0x10005, 0x21000003, 1}) +
+        std::string("ab\0", 3);
+    check(body.find(typed) != std::string::npos && body.find(expected) != std::string::npos,
+          "typed map requests names and attribute children use bare keys");
+    load(body, b.state, stream);
+    const auto& restored = b.r.properties.at(7);
+    check(registered == std::vector<std::string>{"id"} && restored.modifiers == 1 &&
+          restored.bytes == named.bytes && b.r.controller_id == 141 && save(b.state, stream) == body,
+          "registered property name, raw bytes, modifiers and following fields");
+
+    for (std::size_t i = 0; i < expected.size(); ++i) {
+        std::istringstream short_data(expected.substr(0, i));
+        rejects([&] { ReadAttributes(short_data, b.r.attributes, b.r.attribute_arrays); }, "short attribute array");
+    }
+    check(b.r.attributes.at(12).AsInt() == 7 && b.r.attribute_arrays.at(14).bits == arrays.at(14).bits,
+          "truncation retains completed attributes");
+    std::istringstream overflow(words({0, 1, 4, 0x21000002, UINT32_MAX}));
+    rejects<std::invalid_argument>([&] { ReadAttributes(overflow, b.r.attributes, b.r.attribute_arrays); },
+                                   "oversize untyped array");
+    std::istringstream negative(words({UINT32_MAX, UINT32_MAX}) + "!");
+    ReadAttributes(negative, b.r.attributes, b.r.attribute_arrays);
+    check(negative.get() == '!' && b.r.attributes.empty() && b.r.attribute_arrays.empty(),
+          "negative section counts skip their loops");
+    arrays[12].bytes.pop_back();
+    rejects<std::invalid_argument>([&] { save(a.state); }, "wrong raw attribute width");
+    b.r.attribute_arrays[3].SetValue(11);
+    a.r.properties.clear();
+    a.r.attributes.clear();
+    arrays.clear();
+    load(save(a.state), b.state);
+    check(b.r.properties.empty() && b.r.attributes.empty() && b.r.attribute_arrays.empty(),
+          "empty save clears all property tables");
+}
+
 void boundaries() {
     Fixture a, b;
     a.r.properties[12].Set(90);
     a.r.attributes[12].Set(19);
     auto stream = codec;
     std::ostringstream attributes, properties;
-    message_stream::WriteAttributes(attributes, a.r.attributes);
-    message_stream::WriteProperties(properties, a.r.properties, message_stream::PropertyKeys::empty_names);
+    message_stream::WriteAttributes(attributes, a.r.attributes, a.r.attribute_arrays);
+    message_stream::WriteProperties(properties, a.r.properties, message_stream::PropertyKeys::names);
     check(attributes.str() == words({1, 12, 19, 0}) &&
           properties.str() == words({0x80000001, 1, 12, 0x20000, 0, 0}) + std::string(2, '\0') + words({90}),
           "untagged attributes and option-one typed properties");
@@ -550,18 +756,20 @@ void boundaries() {
     a.r.attributes[15] = group;
     bool rejected = false;
     try { save(a.state); } catch (const std::invalid_argument&) { rejected = true; }
-    check(rejected, "attribute maps require a custom codec");
+    check(rejected, "maps cannot be stored in the scalar table");
     a.r.attributes.erase(15);
     using Kind = CityStream::MapKind;
     std::vector<Kind> visits;
-    stream.write_map = [&](std::ostream& out, Kind kind, const auto& map) {
+    stream.write_map = [&](std::ostream& out, Kind kind, const auto& record) {
+        const auto& map = kind == Kind::attributes ? record.attributes : record.properties;
         visits.push_back(kind);
         message_stream::Write(out, map.at(12).AsInt());
     };
     b.r.citizens.assigned = -17;
     a.r.turn.power.free_percent = 17;
     a.r.founded = 25;
-    stream.read_map = [&](std::istream& in, Kind kind, auto& map) {
+    stream.read_map = [&](std::istream& in, Kind kind, auto& record) {
+        auto& map = kind == Kind::attributes ? record.attributes : record.properties;
         visits.push_back(kind);
         if (kind == Kind::attributes)
             check(b.r.citizens.assigned == -17 && b.r.max_unit_level == 2, "attributes before workers");
@@ -660,8 +868,8 @@ void versions() {
 // These offsets are specific to the archived player components. Read only
 // the city body and infer definition order from the first capture's arrays.
 void archived(const std::filesystem::path& root) {
-    const auto capture = [&](std::string label, int offset, int size) {
-        std::ifstream in(root / (label + "-player-0-0.bin"), std::ios::binary);
+    const auto capture = [&](std::string label, int offset, int size, std::string suffix = "-player-0-0.bin") {
+        std::ifstream in(root / (label + suffix), std::ios::binary);
         std::string bytes(size, 0);
         if (!in.seekg(offset).read(bytes.data(), size)) throw std::runtime_error("cannot load " + label);
         return bytes;
@@ -732,12 +940,106 @@ void archived(const std::filesystem::path& root) {
         "linux-small-city-campus/frozen-fc3f6b70/source/artifacts/native-small-city-campus-1/action/city-campus-";
     compare(first, campus + "selected", 747, 18673);
     compare(second, campus + "completed", 747, 18637);
-    std::cout << "Matched 16 archived city records and two Granary activation outputs\n";
+
+    // The query-only capture has one completed City Center next to
+    // the Campus. Supply just that neighborhood and no static bonuses.
+    const std::string action = "native-dynamic-adjacency-1/action/";
+    const auto before = capture(action + "before", 747, 19065, "-player-1-0.bin");
+    const auto after = capture(action + "after", 747, 19065, "-player-1-0.bin");
+    std::istringstream initial(capture(action + "before", 0, 18, "-random.bin"));
+    Random gameplay;
+    gameplay.Read(initial);
+    Fixture city;
+    city.owner.id = 1;
+    city.r.queue.effects.new_front[1] = [&] { gameplay.Get(5); return true; };
+    load(before, city.state, stream);
+    same(before, save(city.state, stream));
+    const auto& bonuses = city.r.plot_state.dynamic_adjacency;
+    check(city.r.key == WorkerCityID{1, 65536} && bonuses.size() == 6 &&
+          std::ranges::all_of(bonuses, [](const auto& row) { return !row.description.empty(); }) &&
+          bonuses.front().yield == 3 && bonuses.front().district == 2 && bonuses.front().adjacent_district,
+          "six archived dynamic bonuses including Campus science");
+    std::istringstream rows(before.substr(1784 - 747, 433));
+    std::ostringstream serialized;
+    for (const auto& saved : bonuses) {
+        plot_yield::DynamicAdjacencyBonus bonus{};
+        stream.Read(rows, bonus);
+        check(bonus.description == saved.description, "archived description alignment");
+        stream.Write(serialized, bonus);
+    }
+    check(rows.peek() == EOF && serialized.str() == before.substr(1784 - 747, 433),
+          "archived adjacency rows byte for byte");
+    plot_yield::Player owner;
+    city.defs.districts.resize(d.size());
+    city.rules.players.slots[1] = {0, &owner};
+    city.rules.cities.push_back(city.r.plot_state);
+    const auto* campus_plot = map.GetPlot(28, 17);
+    auto& tile = city.rules.plots.at(campus_plot->index);
+    tile.owner = 1;
+    tile.city_id = city.r.key.id;
+    plot_yield::DistrictState center{0, true};
+    auto& neighbor = city.rules.plots.at(city.r.plot_state.center);
+    neighbor.owner = 1;
+    neighbor.district = &center;
+    check(city.rules.GetPlayerDistrictYieldFrom(1, 65536, 2, 3, campus_plot) == 1 &&
+          city.rules.GetDistrictYieldFrom(2, 3, campus_plot) == 1 &&
+          city.rules.GetPlayerDistrictYieldFrom(1, UINT32_MAX, 2, 3, campus_plot) == 0,
+          "archived dynamic Science delta after load");
+    same(after, save(city.state, stream));
+    std::ostringstream final;
+    gameplay.Write(final);
+    same(capture(action + "after", 0, 18, "-random.bin"), final.str());
+    std::cout << "Matched 16 city records, two Granary activations and the dynamic adjacency query with RNG\n";
+}
+
+// Checkpoint metadata and owner-delimited records come from city_stream.py.
+void checkpoint() {
+    const auto count = [] {
+        Hash size;
+        message_stream::Read(std::cin, size);
+        return size;
+    };
+    const auto catalog = [&] {
+        std::vector<Hash> keys;
+        for (auto n = count(); n; --n) keys.push_back(count());
+        return keys;
+    };
+    const auto record = [&] {
+        std::string bytes(count(), '\0');
+        if (!std::cin.read(bytes.data(), bytes.size())) throw std::runtime_error("short checkpoint fixture");
+        return bytes;
+    };
+    const auto b = catalog(), d = catalog(), f = catalog(), t = catalog();
+    const CityStream stream{{map, {b}, {}, {d}, {}, f}, yields, t, {}};
+    Fixture city;
+    for (auto n = count(); n; --n) {
+        const auto bytes = record();
+        std::istringstream in(bytes);
+        stream.ReadBuildings(in, city.state);
+        check(in.peek() == EOF && city.r.buildings.names.empty(), "checkpoint building boundary");
+        std::ostringstream out;
+        stream.WriteBuildings(out, city.state);
+        same(bytes, out.str());
+    }
+    for (auto n = count(); n; --n) {
+        const auto bytes = record();
+        plot_yield::DynamicAdjacencyBonus row{};
+        load(bytes, row, stream);
+        check(!row.description.empty(), "checkpoint bonus description");
+        same(bytes, save(row, stream));
+    }
+    check(std::cin.peek() == EOF, "trailing checkpoint fixture data");
 }
 
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--checkpoint") {
+        checkpoint();
+        return 0;
+    }
+    string_fields();
+    building_names();
     modifier_rows();
     array_fields();
     economy();
@@ -748,6 +1050,7 @@ int main(int argc, char** argv) {
     trade_and_combat();
     power();
     instance();
+    property_payloads();
     boundaries();
     versions();
     if (argc == 2) archived(argv[1]);

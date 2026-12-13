@@ -49,9 +49,9 @@ the payload untouched. Type and modifiers still change. A bool assignment
 preserves all but the low byte. C++ owns the storage. Pointer identity,
 host allocations and malformed flag combinations are outside the model.
 The simulator limits nesting to 64, buffer sizes to 16 MiB and element
-counts to 24 bits. Other child containers and untyped city attribute
-arrays still require separate codecs. Host name lookup and registration
-for other owners need bindings.
+counts to 24 bits. The [city stream](city_stream.md) also handles untyped
+attribute arrays. Other child containers require separate codecs. Host
+name lookup and registration for other owners need bindings.
 
 ## Verification
 

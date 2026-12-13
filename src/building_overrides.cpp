@@ -101,7 +101,7 @@ bool GetBuildingNameOverride(const CityBuildings& buildings, Int type, std::stri
     if (type == -1) return false;
     for (const auto& [building, name] : buildings.names) {
         if (building != type) continue;
-        result = name;
+        result = name.key;
         return true;
     }
     return false;
@@ -112,12 +112,12 @@ void SetBuildingNameOverride(CityBuildings& buildings, Int type, const std::stri
     if (type == -1) return;
     auto& names = buildings.names;
     for (auto it = names.rbegin(); it != names.rend(); ++it) {
-        if (it->first != type) continue;
+        if (it->building != type) continue;
         if (name.empty()) names.erase(std::prev(it.base()));
-        else it->second = name;
+        else it->text = {name};
         return;
     }
-    names.emplace_back(type, name);
+    names.push_back({type, {name}});
 }
 
 // Linux XP2 RVA 0x26ac3c0

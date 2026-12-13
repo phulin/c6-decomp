@@ -154,12 +154,13 @@ void identifiers() {
     const auto& props = city.GetDynamicProperties();
     city.EditDynamicProperties()[16].Set(-100);
     city.attributes[16].Set(88);
+    city.attribute_arrays[16].Set(89);
     check(props.at(16).AsInt() == -100 && city.attributes.at(16).AsInt() == 88,
           "typed properties and attributes have separate storage");
     city.city.population = 9;
     city.Initialize({.original_owner = 4});
     check(!location.IsValid() && !city.view.location.IsValid() && city.attributes.empty() &&
-          props.empty() && city.GetOwner() == 3 && city.city.population == 9,
+          city.attribute_arrays.empty() && props.empty() && city.GetOwner() == 3 && city.city.population == 9,
           "base initialization clears both maps and invalidates location only");
 }
 

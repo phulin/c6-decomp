@@ -289,9 +289,28 @@ struct UnitBuildingPrerequisite {
     std::int32_t supported = -1;
 };
 
+// Building overrides survive capture and replacement. Only the base key
+// is queried by gameplay. The argument tags preserve the XP2 save fields.
+struct SavedText {
+    struct Argument;
+    std::string key{};
+    std::vector<Argument> arguments{};
+};
+
+struct SavedText::Argument {
+    // None, int, Linux long, raw float, raw double, nested text.
+    std::variant<std::monostate, std::int32_t, std::int64_t, std::uint32_t, std::uint64_t, SavedText> value{};
+    std::string name{};
+};
+
+struct BuildingName {
+    std::int32_t building = -1;
+    SavedText text{};
+};
+
 struct CityBuildings {
     std::vector<CityBuilding> entries;  // One per building definition.
-    std::vector<std::pair<std::int32_t, std::string>> names{};
+    std::vector<BuildingName> names{};
     const found_city::Record* parent = nullptr;
 
     void Reset(std::size_t count, std::span<const UnitBuildingPrerequisite> = {},

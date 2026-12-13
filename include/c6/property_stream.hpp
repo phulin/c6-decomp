@@ -16,7 +16,7 @@ enum class PropertyKeys { hashes, empty_names, names };
 
 void WriteProperties(std::ostream&, const plot_yield::PropertyMap&, PropertyKeys, const PropertyNames& = {});
 void ReadProperties(std::istream&, plot_yield::PropertyMap&, const PropertyNames& = {});
-void WriteAttributes(std::ostream&, const plot_yield::PropertyMap&);
-void ReadAttributes(std::istream&, plot_yield::PropertyMap&);
+void WriteAttributes(std::ostream&, const plot_yield::PropertyMap&, const plot_yield::PropertyMap& arrays);
+void ReadAttributes(std::istream&, plot_yield::PropertyMap&, plot_yield::PropertyMap& arrays);
 
 } // namespace c6::message_stream

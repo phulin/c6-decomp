@@ -254,6 +254,7 @@ struct DynamicAdjacencyBonus {
     Index district, terrain, feature, improvement;
     bool river, adjacent_district;
     Index minimum_appeal, yield, tiles_required, amount;
+    std::string description{}; // Counted save bytes. Not part of adjacency matching.
 
     [[nodiscard]] bool MatchesDynamic(Index type, Index terrain_type, Index feature_type,
         bool on_river, Index appeal, bool other_district, Index yield_type) const;

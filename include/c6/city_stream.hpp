@@ -2,6 +2,7 @@
 
 #include "c6/city_transfer.hpp"
 #include "c6/production_stream.hpp"
+#include "c6/property_stream.hpp"
 #include "c6/tourism.hpp"
 
 namespace c6 {
@@ -25,8 +26,9 @@ struct CityStream {
     std::span<const UnitBuildingPrerequisite> prerequisites{};
     // Attributes precede districts. Typed properties follow power.
     enum class MapKind { attributes, properties };
-    std::function<void(std::ostream&, MapKind, const plot_yield::PropertyMap&)> write_map{};
-    std::function<void(std::istream&, MapKind, plot_yield::PropertyMap&)> read_map{};
+    std::function<void(std::ostream&, MapKind, const found_city::Record&)> write_map{};
+    std::function<void(std::istream&, MapKind, found_city::Record&)> read_map{};
+    message_stream::PropertyNames property_names{};
 
     std::ostream& Write(std::ostream&, const State&) const;
     std::istream& Read(std::istream&, State&) const;
@@ -37,6 +39,14 @@ struct CityStream {
     std::istream& ReadGrowth(std::istream&, State&) const;
     std::ostream& WriteResources(std::ostream&, const found_city::Record&) const;
     std::istream& ReadResources(std::istream&, found_city::Record&) const;
+    std::ostream& Write(std::ostream&, const std::string&) const;
+    std::istream& Read(std::istream&, std::string&) const;
+    std::ostream& Write(std::ostream&, const SavedText&, unsigned depth = 0) const;
+    std::istream& Read(std::istream&, SavedText&, unsigned depth = 0) const;
+    std::ostream& Write(std::ostream&, const BuildingName&) const;
+    std::istream& Read(std::istream&, BuildingName&) const;
+    std::ostream& Write(std::ostream&, const std::vector<BuildingName>&) const;
+    std::istream& Read(std::istream&, std::vector<BuildingName>&) const;
     std::ostream& WriteBuildings(std::ostream&, const State&) const;
     std::istream& ReadBuildings(std::istream&, State&) const;
     std::ostream& Write(std::ostream&, const plot_yield::DynamicAdjacencyBonus&) const;

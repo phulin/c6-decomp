@@ -207,6 +207,7 @@ void Record::Initialize(const Parameters&) {
     trade.plot = -1;
     properties.clear();
     attributes.clear();
+    attribute_arrays.clear();
 }
 
 // Linux XP2 RVA 0x2894300

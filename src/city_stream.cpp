@@ -1,6 +1,6 @@
 #include "c6/city_stream.hpp"
 #include "c6/array_stream.hpp"
-#include "c6/property_stream.hpp"
+#include "c6/string_stream.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -102,29 +102,6 @@ void read_rows(In& in, const CityStream& codec, std::vector<T>& rows, Args... ar
     });
 }
 
-void write_string(Out& out, const std::string& name) {
-    put(out, Hash(name.size()));
-    if (!out.write(name.data(), name.size())) throw std::runtime_error("city string write failed");
-}
-
-std::string read_string(In& in) {
-    std::string result;
-    for (auto n = take<Hash>(in); n; --n) result.push_back(take<char>(in));
-    return result;
-}
-
-void save_map(const CityStream& codec, Out& out, CityStream::MapKind kind, const plot_yield::PropertyMap& map) {
-    if (codec.write_map) return codec.write_map(out, kind, map);
-    if (kind == CityStream::MapKind::attributes) return message_stream::WriteAttributes(out, map);
-    message_stream::WriteProperties(out, map, message_stream::PropertyKeys::empty_names);
-}
-
-void load_map(const CityStream& codec, In& in, CityStream::MapKind kind, plot_yield::PropertyMap& map) {
-    if (codec.read_map) return codec.read_map(in, kind, map);
-    if (kind == CityStream::MapKind::attributes) return message_stream::ReadAttributes(in, map);
-    message_stream::ReadProperties(in, map);
-}
-
 NotificationTarget component(WorkerCityID key) { return {std::int16_t(key.owner), 2, key.id}; }
 
 WorkerCityID city_key(In& in) {
@@ -134,13 +111,24 @@ WorkerCityID city_key(In& in) {
 
 } // namespace
 
+// The city and economy specializations use the same counted byte format.
+// Linux XP2 RVA 0x1ff5430
+Out& CityStream::Write(Out& out, const std::string& text) const {
+    return message_stream::WriteString(out, text);
+}
+
+// Linux XP2 RVA 0x1ff4d20
+In& CityStream::Read(In& in, std::string& text) const {
+    return message_stream::ReadString(in, text);
+}
+
 // Linux XP2 RVA 0x2890910
 Out& CityStream::Write(Out& out, const plot_yield::DynamicAdjacencyBonus& row) const {
     put(out, city_version);
     production.districts.WriteIndexToHash(out, row.district);
     put(out, hash(production.features, row.feature), hash(terrains, row.terrain), hash(improvements, row.improvement),
         row.river, row.adjacent_district, row.minimum_appeal, hash(yields, row.yield), row.tiles_required, row.amount);
-    return put(out, 0); // Empty description. The simulation has no localization state.
+    return Write(out, row.description);
 }
 
 // Linux XP2 RVA 0x28909f0
@@ -156,8 +144,7 @@ In& CityStream::Read(In& in, plot_yield::DynamicAdjacencyBonus& row) const {
     row.yield = v.number >= 15 ? index(in, yields) : take(in);
     v.since(22, row.tiles_required, 1);
     get(in, row.amount);
-    read_string(in);
-    return in;
+    return Read(in, row.description);
 }
 
 // Linux XP2 RVA 0x2890bf0
@@ -578,6 +565,90 @@ In& CityStream::Read(In& in, FeatureAdjustment& row) const {
     return get(in, row.yield, row.amount);
 }
 
+// Only the current XP2 writer format is supported. The simulation
+// never resolves names or evaluates the arguments.
+// Linux XP2 RVA 0x2d4e3c0
+Out& CityStream::Write(Out& out, const SavedText& text, unsigned depth) const {
+    if (depth > 64 || text.arguments.size() > UINT8_MAX) throw std::invalid_argument("city name arguments");
+    put(out, UINT32_MAX, std::uint8_t{1});
+    Write(out, text.key);
+    put(out, std::uint8_t(text.arguments.size()));
+    for (const auto& arg : text.arguments) {
+        put(out, std::uint8_t(arg.value.index()));
+        std::visit([&]<typename T>(const T& value) {
+            if constexpr (std::is_same_v<T, SavedText>) Write(out, value, depth + 1);
+            else if constexpr (sizeof(T) == 8) put(out, Hash(value), Hash(std::uint64_t(value) >> 32));
+            else if constexpr (!std::is_same_v<T, std::monostate>) put(out, value);
+        }, arg.value);
+    }
+    const auto named = std::ranges::count_if(text.arguments, [](const auto& a) { return !a.name.empty(); });
+    put(out, std::uint8_t(named));
+    for (Hash i = 0; i < text.arguments.size(); ++i) {
+        if (text.arguments[i].name.empty()) continue;
+        put(out, i, std::uint8_t{1});
+        Write(out, text.arguments[i].name);
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2d4e6e0
+In& CityStream::Read(In& in, SavedText& text, unsigned depth) const {
+    if (depth > 64 || take<Hash>(in) != UINT32_MAX || take<std::uint8_t>(in) != 1)
+        throw std::runtime_error("unsupported city name format");
+    text = {};
+    Read(in, text.key);
+    const auto wide = [&] {
+        const auto lo = take<Hash>(in);
+        return lo | (std::uint64_t(take<Hash>(in)) << 32);
+    };
+    for (auto n = take<std::uint8_t>(in); n; --n) {
+        auto& value = text.arguments.emplace_back().value;
+        switch (take<std::uint8_t>(in)) {
+        case 0: break;
+        case 1: value = take<Id>(in); break;
+        case 2: value = std::int64_t(wide()); break;
+        case 3: value = take<Hash>(in); break;
+        case 4: value = wide(); break;
+        case 5: Read(in, value.emplace<SavedText>(), depth + 1); break;
+        default: throw std::runtime_error("unsupported city name argument");
+        }
+    }
+    for (auto n = take<std::uint8_t>(in); n; --n) {
+        const auto i = take<Hash>(in);
+        if (i >= text.arguments.size() || take<std::uint8_t>(in) != 1 || !text.arguments[i].name.empty())
+            throw std::runtime_error("invalid named argument");
+        Read(in, text.arguments[i].name);
+    }
+    return in;
+}
+
+// Linux XP2 RVA 0x28627e0
+Out& CityStream::Write(Out& out, const BuildingName& row) const {
+    put(out, 10);
+    production.buildings.Write(out, row.building);
+    return Write(out, row.text);
+}
+
+// Linux XP2 RVA 0x2862820
+In& CityStream::Read(In& in, BuildingName& row) const {
+    take(in);
+    row.building = production.buildings.Read(in);
+    return Read(in, row.text);
+}
+
+// Linux XP2 RVA 0x2868a60
+Out& CityStream::Write(Out& out, const std::vector<BuildingName>& names) const {
+    write_rows(out, *this, names);
+    return out;
+}
+
+// Linux XP2 RVA 0x286b1a0
+In& CityStream::Read(In& in, std::vector<BuildingName>& names) const {
+    names.clear();
+    for (auto n = take<Hash>(in); n; --n) Read(in, names.emplace_back());
+    return in;
+}
+
 // Linux XP2 RVA 0x2862860
 Out& CityStream::WriteBuildings(Out& out, const State& state) const {
     const auto& b = state.record.buildings;
@@ -606,8 +677,7 @@ Out& CityStream::WriteBuildings(Out& out, const State& state) const {
         put(out, row.slot, row.count);
     });
     write_rows(out, *this, y.features);
-    if (!b.names.empty()) throw std::invalid_argument("localized building names unsupported");
-    return put(out, 0);
+    return Write(out, b.names);
 }
 
 // Linux XP2 RVA 0x2862c70
@@ -650,7 +720,7 @@ In& CityStream::ReadBuildings(In& in, State& state) const {
         }
     }
     if (version >= 9) read_rows(in, *this, y.features);
-    if (version >= 10 && take<Hash>(in)) throw std::invalid_argument("localized building names unsupported");
+    if (version >= 10) Read(in, b.names);
     return in;
 }
 
@@ -891,8 +961,9 @@ Out& CityStream::Write(Out& out, const State& state) const {
         r.great_person_bonus_percent, r.settler_consume_pop);
     write_array(out, yields, p.per_flood);
     put(out, r.espionage_defense, r.turn.project_production, r.prevent_bypass, r.prevent_melee);
-    write_string(out, r.name);
-    save_map(*this, out, MapKind::attributes, r.attributes);
+    Write(out, r.name);
+    if (write_map) write_map(out, MapKind::attributes, r);
+    else message_stream::WriteAttributes(out, r.attributes, r.attribute_arrays);
 
     Write(out, r.districts);
     Write(out, r.citizens);
@@ -907,7 +978,8 @@ Out& CityStream::Write(Out& out, const State& state) const {
     Write(out, r.trade);
     Write(out, c);
     Write(out, r.turn.power);
-    save_map(*this, out, MapKind::properties, r.properties);
+    if (write_map) write_map(out, MapKind::properties, r);
+    else message_stream::WriteProperties(out, r.properties, message_stream::PropertyKeys::names, property_names);
     put(out, r.controller_id, r.founded);
     write_list(out, p.allowed_improvements, [&](Id type) { put(out, hash(improvements, type)); });
     write_list(out, r.population_unit_created, [&](Id amount) { put(out, amount); });
@@ -1005,8 +1077,9 @@ In& CityStream::Read(In& in, State& state) const {
     v.since(48, r.prevent_bypass);
     v.since(48, r.prevent_melee);
     if (v.number == 33 || v.number == 34) take(in);
-    r.name = read_string(in);
-    load_map(*this, in, MapKind::attributes, r.attributes);
+    Read(in, r.name);
+    if (read_map) read_map(in, MapKind::attributes, r);
+    else message_stream::ReadAttributes(in, r.attributes, r.attribute_arrays);
 
     Read(in, r.districts);
     Read(in, r.citizens);
@@ -1029,7 +1102,8 @@ In& CityStream::Read(In& in, State& state) const {
     a.transfer_player = c.transfer_player;
     y.loyalty_q8 = c.loyalty_q8;
     if (v.number >= 36) Read(in, r.turn.power);
-    load_map(*this, in, MapKind::properties, r.properties);
+    if (read_map) read_map(in, MapKind::properties, r);
+    else message_stream::ReadProperties(in, r.properties, property_names);
     get(in, r.controller_id);
     v.since(8, r.founded);
     if (v.number >= 24) read_list(in, p.allowed_improvements, [&] { return index(in, improvements); });

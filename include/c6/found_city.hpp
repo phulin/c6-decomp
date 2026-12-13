@@ -227,9 +227,9 @@ struct Record {
     CityDistricts districts{queue.effects.districts, plot_state.districts};
     CityResources resources{key, yields};
     CityGold gold{};
-    trade::CityTrade trade{};
     Id expended_person_tiles = 0;
-    plot_yield::PropertyMap properties{}, attributes{};
+    trade::CityTrade trade{key};
+    plot_yield::PropertyMap properties{}, attributes{}, attribute_arrays{};
     std::uint64_t archive_id = 0;
     Hash controller_id = initialization::none;
     mutable std::shared_ptr<modifiers::ModifierObject> modifier{};

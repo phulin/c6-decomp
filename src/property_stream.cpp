@@ -25,11 +25,12 @@ bool raw_buffer(const plot_yield::Property& value) {
     return kind == owned || kind == (owned | array);
 }
 
-std::size_t buffer_size(const plot_yield::Property& value) {
+std::size_t buffer_size(const plot_yield::Property& value, bool typed) {
     const auto width = value.GetElementSize();
     const auto length = std::uint64_t(value.GetElementCount()) * width;
     if (!width || length > max_buffer || value.modifiers > 1)
         throw std::invalid_argument("invalid property buffer size");
+    if (!typed) return length;
     switch (value.type) {
         case 1: case 5: if (width == 1) return length; break;
         case 6: if (width == 2) return length; break;
@@ -43,6 +44,54 @@ void check_scalar(const plot_yield::Property& value) {
     if (value.modifiers || value.element_size || !value.bytes.empty() || value.entries ||
         (value.flags & ~wide) || value.type == 10)
         throw std::invalid_argument("unsupported property");
+}
+
+void write_properties(std::ostream&, const Properties&, PropertyKeys, const PropertyNames&, unsigned);
+void read_properties(std::istream&, Properties&, const PropertyNames&, unsigned);
+
+// Both tables use ArrayVariant. Only typed entries carry the type and
+// modifier prefix, so untyped buffers have no declared element type.
+void write_value(std::ostream& out, const plot_yield::Property& value, PropertyKeys keys,
+                 const PropertyNames& names, unsigned depth, bool typed) {
+    if ((!typed || value.type == 10) && value.entries) {
+        if ((value.flags && value.flags != typed_map) || value.modifiers ||
+            value.element_size || !value.bytes.empty())
+            throw std::invalid_argument("invalid property map");
+        Write(out, typed_map);
+        Write(out, 0u);
+        write_properties(out, *value.entries, keys, names, depth + 1);
+    } else if (raw_buffer(value)) {
+        if (value.entries || buffer_size(value, typed) != value.bytes.size())
+            throw std::invalid_argument("invalid property buffer");
+        Write(out, value.flags);
+        Write(out, value.element_size);
+        if (!out.write(value.bytes.data(), value.bytes.size()))
+            throw std::runtime_error("property buffer write failed");
+    } else {
+        check_scalar(value);
+        Write(out, value.flags);
+        Write(out, 0u);
+        Write(out, Hash(value.bits));
+        if (value.flags & wide) Write(out, Hash(value.bits >> 32));
+    }
+}
+
+void read_value(std::istream& in, plot_yield::Property& value, const PropertyNames& names,
+                unsigned depth, bool typed) {
+    Read(in, value.flags);
+    Read(in, value.element_size);
+    if ((!typed || value.type == 10) && value.flags == typed_map && !value.modifiers && !value.element_size) {
+        value.entries = std::make_shared<Properties>();
+        read_properties(in, *value.entries, names, depth + 1);
+    } else if (raw_buffer(value)) {
+        std::string bytes(buffer_size(value, typed), '\0');
+        if (!in.read(bytes.data(), bytes.size())) throw std::runtime_error("short property buffer");
+        value.SetValue(value.element_size, value.GetElementCount(), std::move(bytes), owned);
+    } else {
+        check_scalar(value);
+        value.bits = read<Hash>(in);
+        if (value.flags & wide) value.bits |= std::uint64_t(read<Hash>(in)) << 32;
+    }
 }
 
 void write_properties(std::ostream& out, const Properties& entries, PropertyKeys keys,
@@ -62,27 +111,7 @@ void write_properties(std::ostream& out, const Properties& entries, PropertyKeys
         }
         Write(out, value.type);
         Write(out, value.modifiers);
-        if (value.type == 10 && value.entries) {
-            if ((value.flags && value.flags != typed_map) || value.modifiers ||
-                value.element_size || !value.bytes.empty())
-                throw std::invalid_argument("invalid property map");
-            Write(out, typed_map);
-            Write(out, 0u);
-            write_properties(out, *value.entries, keys, names, depth + 1);
-        } else if (raw_buffer(value)) {
-            if (value.entries || buffer_size(value) != value.bytes.size())
-                throw std::invalid_argument("invalid property buffer");
-            Write(out, value.flags);
-            Write(out, value.element_size);
-            if (!out.write(value.bytes.data(), value.bytes.size()))
-                throw std::runtime_error("property buffer write failed");
-        } else {
-            check_scalar(value);
-            Write(out, value.flags);
-            Write(out, 0u);
-            Write(out, Hash(value.bits));
-            if (value.flags & wide) Write(out, Hash(value.bits >> 32));
-        }
+        write_value(out, value, keys, names, depth, true);
     }
 }
 
@@ -104,20 +133,7 @@ void read_properties(std::istream& in, Properties& entries, const PropertyNames&
         value.Clear();
         Read(in, value.type);
         Read(in, value.modifiers);
-        Read(in, value.flags);
-        Read(in, value.element_size);
-        if (value.type == 10 && value.flags == typed_map && !value.modifiers && !value.element_size) {
-            value.entries = std::make_shared<Properties>();
-            read_properties(in, *value.entries, names, depth + 1);
-        } else if (raw_buffer(value)) {
-            std::string bytes(buffer_size(value), '\0');
-            if (!in.read(bytes.data(), bytes.size())) throw std::runtime_error("short property buffer");
-            value.SetValue(value.element_size, value.GetElementCount(), std::move(bytes), owned);
-        } else {
-            check_scalar(value);
-            value.bits = read<Hash>(in);
-            if (value.flags & wide) value.bits |= std::uint64_t(read<Hash>(in)) << 32;
-        }
+        read_value(in, value, names, depth, true);
     }
 }
 
@@ -131,7 +147,8 @@ void ReadProperties(std::istream& in, Properties& entries, const PropertyNames& 
     read_properties(in, entries, names, 0);
 }
 
-void WriteAttributes(std::ostream& out, const Properties& entries) {
+void WriteAttributes(std::ostream& out, const Properties& entries, const Properties& arrays) {
+    if (entries.size() > INT32_MAX || arrays.size() > INT32_MAX) throw std::invalid_argument("attribute count");
     Write(out, Hash(entries.size()));
     for (const auto& [key, value] : entries) {
         if (value.entries || value.flags || value.modifiers || value.element_size || !value.bytes.empty() ||
@@ -140,16 +157,25 @@ void WriteAttributes(std::ostream& out, const Properties& entries) {
         Write(out, key);
         Write(out, Hash(value.bits));
     }
-    Write(out, 0u); // Separate array-variant table.
+    Write(out, Hash(arrays.size()));
+    for (const auto& [key, value] : arrays) {
+        Write(out, key);
+        write_value(out, value, PropertyKeys::hashes, {}, 0, false);
+    }
 }
 
-void ReadAttributes(std::istream& in, Properties& entries) {
+void ReadAttributes(std::istream& in, Properties& entries, Properties& arrays) {
     entries.clear();
-    for (auto n = read<Hash>(in); n; --n) {
+    arrays.clear();
+    for (auto n = read<std::int32_t>(in); n > 0; --n) {
         const auto key = read<Hash>(in);
         entries[key].Set(read<std::int32_t>(in));
     }
-    if (read<Hash>(in)) throw std::invalid_argument("city attribute arrays require a codec");
+    for (auto n = read<std::int32_t>(in); n > 0; --n) {
+        auto& value = arrays[read<Hash>(in)];
+        value.Clear();
+        read_value(in, value, {}, 0, false);
+    }
 }
 
 } // namespace c6::message_stream
