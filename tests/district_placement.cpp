@@ -587,7 +587,12 @@ void city_roster() {
           "player count includes registered districts outside the city projection");
     f.plot.city_id = UINT32_MAX;
     f.cities.plots[f.p->index].SetDistrict(0x10009);
-    check(f.sites.EditDistrictAt(f.p->location) == a, "plot lookup resolves the player slot without the city");
+    check(f.sites.EditDistrictAt(f.p->location) == a && f.sites.EditDistrictAt(unsigned(f.p->index)) == a &&
+          !f.sites.EditDistrictAt(UINT32_MAX), "plot lookup resolves the player slot without the city");
+    check(f.sites.EditDistrict({0, 2, 9}) == a && !f.sites.EditDistrict({-1, 3, 9}) &&
+          !f.sites.EditDistrict({0, 3, UINT32_MAX}) && f.sites.EditDistrict(0, 0xff010001) == b &&
+          !f.sites.EditDistrict(1, 1) && !f.sites.EditDistrict(0, 3) && !f.sites.EditDistrict(65, 9),
+          "district slot lookup ignores component type and generation but requires a valid player");
     f.plot.city_id = 42;
     roster.ids.insert(roster.ids.begin(), 0x20003);
     check(!roster.GetDistrictByIndex(0) && !roster.EditDistrictByIndex(0) &&

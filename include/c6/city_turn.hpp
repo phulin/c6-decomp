@@ -247,6 +247,10 @@ struct CityPower {
     std::vector<TemporaryPowerSource> temporary_sources{};
     std::vector<GeneratedPowerSource> generated_sources{};
 
+    const found_city::Record* parent = nullptr;
+
+    void Initialize(const found_city::Record&);
+    [[nodiscard]] const found_city::Record& GetCity() const;
     void InitializeLists();
     void ResetTemporaryPower();
     void ChangeFreePower(std::int32_t delta_q8, std::int32_t type, PlotCoord plot,
@@ -324,6 +328,8 @@ struct CityTurnState {
 
 struct CityTurnManager {
     CityTurnState* state = nullptr;
+    void Initialize(found_city::Record&);
+    void DoFoundCity();
     void DoTurnActivate(const CityTurnInputs& inputs) const;
 };
 

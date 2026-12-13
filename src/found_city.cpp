@@ -25,17 +25,42 @@ Id add(Id a, Id b) {
 
 } // namespace
 
-Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
+EventManager::~EventManager() { Uninitialize(); }
+
+// Linux XP2 RVA 0x28870c0
+void EventManager::Initialize(Record& city, initialization::GameSignals& signals) {
+    parent = &city;
+    auto next = signals.resource_traded.Subscribe([this](Id type, WorkerCityID from, WorkerCityID to) {
+        OnResourceTraded(type, from, to);
+    });
+    Uninitialize();
+    disconnect = std::move(next);
+}
+
+// Linux XP2 RVA 0x2887170
+void EventManager::Uninitialize() {
+    if (disconnect) disconnect();
+    disconnect = {};
+}
+
+// Linux XP2 RVA 0x2887180
+void EventManager::OnResourceTraded(Id, const WorkerCityID&, const WorkerCityID&) {}
+
+Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initialization::GameSignals* signals)
     : key(key), identity{city, key.owner, initialization::invalid},
       view{city, player, initialization::invalid} {
     queue.parent = this;
     buildings.parent = this;
     citizens.parent = this;
     gold.record = this;
-    faith.Initialize(view);
+    city.growth.Initialize(*this);
+    turn_manager.Initialize(*this);
+    if (signals) events.Initialize(*this, *signals);
     turn.combat.Initialize(*this);
     turn.culture.Initialize(*this);
     resources.Initialize(*this, {});
+    faith.Initialize(view);
+    turn.power.Initialize(*this);
 }
 
 // Linux XP2 RVA 0x1fe6e30
@@ -1010,13 +1035,13 @@ void Player::AddBlock() {
 }
 
 // Linux XP2 RVA 0x2a5c640
-Record* Player::Add(Id owner, const religion::PlayerReligion& faith) {
+Record* Player::Add(Id owner, const religion::PlayerReligion& faith, initialization::GameSignals* signals) {
     while (free_slots.empty() && slot_capacity <= 0xffff) AddBlock();
     if (free_slots.empty()) return nullptr;
     const auto slot = free_slots.back();
     free_slots.pop_back();
     const auto id = (++serial << 16) | slot;
-    return &cities.try_emplace(id, WorkerCityID{owner, id}, faith).first->second;
+    return &cities.try_emplace(id, WorkerCityID{owner, id}, faith, signals).first->second;
 }
 
 // The native destructor runs gameplay callbacks. Use an explicit release at
@@ -1047,7 +1072,7 @@ void Player::Remove(Hash id) {
 Record* World::Create(Id owner, const Parameters& params) {
     auto& player = players[owner];
     player.owner = &grants.game.players.at(owner);
-    auto* record = player.Add(owner, grants.State(owner).religion);
+    auto* record = player.Add(owner, grants.State(owner).religion, &grants.game.GetSignals());
     if (!record) return nullptr;
     auto& city = *record;
     player.peak = std::max(player.peak, static_cast<Hash>(player.cities.size()));
@@ -1239,11 +1264,12 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     effects.signal = [&](const City&, Id) { Signal(Step::population, &city); };
     city.city.ChangePopulation(population, &effects);
     if (!loading) {
-        // Growth and TurnManager::DoFoundCity are empty returns.
+        city.EditGrowth().DoFoundCity();
         DoFoundCity(city);
         city.citizens.DoFoundCity(city.city, Workers(city));
         city.buildings.DoFoundCity();
         city.queue.DoFoundCity();
+        city.EditTurnManager().DoFoundCity();
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, Geometry().GetPlot(center));
     else Signal(Step::activate_improvement, &city, nullptr, center);
@@ -1291,6 +1317,7 @@ Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bo
             // placement and release the city without creating new views.
             city_transfer::World teardown{*this};
             teardown.effects.removed = plot_report;
+            city->queue.effects.delayed_death = true;
             teardown.Remove(*city);
             const auto id = city->key.id;
             std::erase(grants.game.players.at(owner).city_order, static_cast<Id>(id));

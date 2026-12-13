@@ -20,8 +20,9 @@ std::int32_t FromWhole(std::int32_t value) noexcept {
     return static_cast<std::int32_t>(std::int64_t{value} * 256);
 }
 
-const ProjectPower* ActiveProject(const PowerContext& context) {
-    const auto project = context.queue.GetCurrentProduction(ProductionKind::project);
+const ProjectPower* ActiveProject(const CityPower& power, const PowerContext& context) {
+    const auto& queue = power.parent ? power.GetCity().GetBuildQueue() : context.queue;
+    const auto project = queue.GetCurrentProduction(ProductionKind::project);
     if (project == -1) {
         return nullptr;
     }
@@ -411,7 +412,7 @@ std::int32_t CityPower::GetMissingPower() const noexcept {
 
 // Linux XP2 RVA 0x28bf6a0
 bool CityPower::IsFullyPoweredByActiveProject(const PowerContext& context) const {
-    const auto* project = ActiveProject(context);
+    const auto* project = ActiveProject(*this, context);
     return project && project->fully_powered.value_or(false);
 }
 
@@ -462,14 +463,15 @@ void CityPower::RecalculatePower(const PowerContext& context) {
     const bool missing_before = GetMissingPower() > 0;
     const auto& rules = context.rules;
     if (rules.major) {
+        const auto& buildings = parent ? GetCity().GetBuildings() : context.buildings;
         for (const auto& [building, required] : rules.buildings) {
             const auto amount = FromWhole(required);
-            if (amount > 0 && building != -1 && context.buildings.HasBuilding(building)
-                && !context.buildings.IsPillaged(building)) {
+            if (amount > 0 && building != -1 && buildings.HasBuilding(building)
+                && !buildings.IsPillaged(building)) {
                 ChangeRequiredPower(amount, building, -1);
             }
         }
-        if (const auto* project = ActiveProject(context); project && project->required != 0) {
+        if (const auto* project = ActiveProject(*this, context); project && project->required != 0) {
             ChangeRequiredPower(FromWhole(project->required), -1, project->project);
         }
         if (required_from_modifiers_q8 != 0) {
@@ -571,6 +573,24 @@ bool CityTurnState::GetProjectProduction() const noexcept {
 void CityTurnState::SetProjectProduction(bool value) noexcept {
     project_production = value;
 }
+
+// Linux XP2 RVA 0x28be6a0
+void CityPower::Initialize(const found_city::Record& city) {
+    parent = &city;
+    InitializeLists();
+}
+
+// Linux XP2 RVA 0x28c0130
+const found_city::Record& CityPower::GetCity() const {
+    if (!parent) throw std::logic_error("City power requires a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x28c8f30
+void CityTurnManager::Initialize(found_city::Record& city) { state = &city.turn; }
+
+// Linux XP2 RVA 0x28c8f40
+void CityTurnManager::DoFoundCity() {}
 
 // Linux XP2 RVA 0x28c8f50
 void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {

@@ -454,6 +454,11 @@ struct CityGrowth {
     std::int32_t last_starving = INT32_MIN, last_food_focus = INT32_MIN;
     std::int32_t last_housing = INT32_MIN, last_low_amenities = INT32_MIN;
 
+    const found_city::Record* parent = nullptr;
+
+    void Initialize(const found_city::Record&);
+    [[nodiscard]] const found_city::Record& GetCity() const;
+    void DoFoundCity();
     void ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept;
 
     [[nodiscard]] std::int32_t GetExtraAppeal() const;

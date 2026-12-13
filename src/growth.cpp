@@ -772,8 +772,19 @@ std::int32_t CityGrowth::GetHousingFromBuildings(const GrowthSources& sources) n
     return static_cast<std::int32_t>(total + sources.housing.building_adjustment);
 }
 
+// Linux XP2 RVA 0x288a270
+void CityGrowth::Initialize(const found_city::Record& city) { parent = &city; }
+
 // Linux XP2 RVA 0x271a250
-const found_city::Record& GrowthPlots::GetCity() const noexcept { return city; }
+const found_city::Record& CityGrowth::GetCity() const {
+    if (!parent) throw std::logic_error("City growth requires a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x288a2a0
+void CityGrowth::DoFoundCity() {}
+
+const found_city::Record& GrowthPlots::GetCity() const noexcept { return city.GetGrowth().GetCity(); }
 
 // Linux XP2 RVA 0x2143460
 WorkerCityID GrowthPlots::GetWorkingCity(const found_city::Plot& plot) noexcept {

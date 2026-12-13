@@ -1190,7 +1190,8 @@ void liberation_commands() {
         };
         w.effects.signal = [&](Step step, Record& city, Int value) {
             if (step == Step::destroying) {
-                check(w.state(city).IsTransferring(), "transfer flag set before destroying old city");
+                check(city.IsDelayedDeath() && w.state(city).IsTransferring(),
+                      "death and transfer flags precede the destruction signal");
             }
             if (step == Step::transferring) {
                 check(value == target && w.state(city).activation.GetJustConqueredFrom() == -1,
@@ -1324,7 +1325,8 @@ void coastal_cleanup() {
     w.city_rules[0].governors = &governors;
     std::string order;
     w.effects.signal = [&](Step step, Record& c, Int) {
-        check(w.state(c).destroying && !w.state(c).IsTransferring(), "flags visible before destruction signal");
+        check(c.IsDelayedDeath() && w.state(c).destroying && !w.state(c).IsTransferring(),
+              "flags visible before destruction signal");
         if (step == Step::destroying) order += 'D';
         if (step == Step::displace_spies) order += 'S';
         if (step == Step::remove_parks) order += 'P';

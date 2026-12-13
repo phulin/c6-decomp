@@ -23,6 +23,7 @@ namespace c6::unit_operations { class Registry; struct Worlds; }
 namespace c6::visibility { struct Manager; struct Instance; }
 namespace c6::city_transfer { struct Roster; }
 namespace c6::found_city { struct Player; }
+namespace c6::ai_cities { struct CityManager; }
 namespace c6::identity { struct Player; }
 namespace c6::modifiers { struct ModifierObject; class ModifierSystem; }
 namespace c6::stats { struct Stats; }
@@ -57,6 +58,7 @@ struct Slot {
 
     // Unset names differ from empty strings in configuration lookups.
     std::optional<std::string> leader_name{}, civilization_name{}, leader_values{};
+    std::string civilization_adjective{};
     Hash leader_pool = 0;
     bool hidden = false, human_required = false;
 
@@ -66,6 +68,7 @@ struct Slot {
     void SetHandicapTypeID(Hash, const Configuration&);
     [[nodiscard]] bool IsHidden() const noexcept;
     void SetTeam(Id) noexcept;
+    [[nodiscard]] std::string_view GetCivilizationAdjective() const;
     [[nodiscard]] Id GetTeam() const noexcept;
     void SetAsAI() noexcept;
     void SetAsHuman() noexcept;
@@ -289,6 +292,8 @@ struct Player : StartingValues {
     void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
 
     [[nodiscard]] const identity::Player* GetCulturalIdentity() const;
+    [[nodiscard]] ai_cities::CityManager* GetCityManager();
+    [[nodiscard]] std::string_view GetCivilizationAdjective(const Configuration&) const;
     [[nodiscard]] const found_city::Player* GetCities() const;
     [[nodiscard]] found_city::Player* EditCities();
     [[nodiscard]] const GrantPlayer* GetUnits() const;

@@ -102,6 +102,20 @@ struct Parameters {
 // The city owns these views even when a host has not attached the production
 // roster or the map rules. Rebinding either is visible to existing readers.
 struct Record;
+struct EventManager {
+    Record* parent = nullptr;
+    EventManager() = default;
+    EventManager(const EventManager&) = delete;
+    EventManager& operator=(const EventManager&) = delete;
+    ~EventManager();
+    void Initialize(Record&, initialization::GameSignals&);
+    void Uninitialize();
+    void OnResourceTraded(Id, const WorkerCityID&, const WorkerCityID&);
+
+private:
+    std::function<void()> disconnect{};
+};
+
 struct CityDistricts {
     DistrictProduction* const& production;
     const std::vector<const plot_yield::DistrictState*>& states;
@@ -172,6 +186,8 @@ struct Record {
     CityBuildings buildings{};
     CityCitizens citizens{};
     CityTurnState turn{city, queue, citizens};
+    CityTurnManager turn_manager{};
+    EventManager events{};
     GrowthSources growth{};
     identity::CulturalIdentity identity;
     religion::CityView view;
@@ -206,7 +222,7 @@ struct Record {
     CityYieldEffects fallback{};
     Id per_unit_fallback = 0, per_building_fallback = 0, per_terrain_class_fallback = 0;
 
-    Record(WorkerCityID, const religion::PlayerReligion&);
+    Record(WorkerCityID, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
     Record(const Record&) = delete;
     Record& operator=(const Record&) = delete;
     void Initialize(const Parameters&);
@@ -229,6 +245,9 @@ struct Record {
     [[nodiscard]] const DistrictWork* GetDistrict() const;
     [[nodiscard]] const CityBuildings& GetBuildings() const;
     [[nodiscard]] const CityGrowth& GetGrowth() const;
+    [[nodiscard]] CityGrowth& EditGrowth();
+    [[nodiscard]] CityTurnManager& EditTurnManager();
+    [[nodiscard]] bool IsDelayedDeath() const;
     [[nodiscard]] const CityCitizens& GetCitizens() const;
     [[nodiscard]] const CityPower& GetPower() const;
     [[nodiscard]] const identity::CulturalIdentity& GetCulturalIdentity() const;
@@ -303,7 +322,7 @@ struct Player {
     Hash slot_capacity = 0;
     std::vector<std::uint16_t> free_slots{};
     void AddBlock();
-    Record* Add(Id owner, const religion::PlayerReligion&);
+    Record* Add(Id owner, const religion::PlayerReligion&, initialization::GameSignals* = nullptr);
     void Remove(Hash id);
     Id home_continent = -1, extra_off_continent = 0, modified_tiles = 0;
     std::vector<Id> continents{};
@@ -417,6 +436,20 @@ struct World {
     void SetValidDomains(const Map::Plot&);
     void RestoreValidDomainData();
     [[nodiscard]] const Plot& GetCityAttributes(const Map::Plot&) const;
+    [[nodiscard]] const Plot& GetAttributes(const Map::Plot*) const;
+    [[nodiscard]] const Plot& GetAttributes(Id index) const;
+    [[nodiscard]] const Plot& GetAttributes(Id x, Id y) const;
+    [[nodiscard]] const Plot& GetAttributes(PlotCoord) const;
+    Plot& EditAttributes(const Map::Plot*);
+    Plot& EditAttributes(Id index);
+    Plot& EditAttributes(Id x, Id y);
+    Plot& EditAttributes(PlotCoord);
+    [[nodiscard]] static PlotCoord GetLocation(const Record*);
+    [[nodiscard]] static PlotCoord GetLocation(const DistrictWork*, const Map&);
+    [[nodiscard]] static NotificationTarget GetComponentID(const Record*);
+    [[nodiscard]] static NotificationTarget GetComponentID(const DistrictWork*, const plot_yield::Rules&);
+    [[nodiscard]] static std::string_view GetName(const Record*);
+    [[nodiscard]] std::string_view GetOwnerCivilizationAdjective(const DistrictWork*) const;
     [[nodiscard]] Id GetWorkerCount(const Map::Plot&) const;
     [[nodiscard]] bool IsBeingWorked(const Map::Plot&) const;
     Plot& EditCityAttributes(const Map::Plot&);

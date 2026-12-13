@@ -2,7 +2,8 @@
 
 The [function records](functions/city_state.tsv) cover the component getters,
 identity, modifiers and yield lists on the [founding record](found_city.md).
-[Transfer](city_transfer.md) holds the separate destruction and transfer flags.
+[Startup and lookup records](functions/city_startup.tsv) cover component
+initialization, founding hooks, callbacks and player and plot queries.
 
 ## Ownership and initialization
 
@@ -36,6 +37,53 @@ name stayed the same. Both capital setters dispatch the same signal and
 report `0x7bbbe6e0`. Only the ordinary capital setter skips unchanged writes.
 The host supplies subscribers. The controller setter stores an external ID.
 
+## Startup, callbacks and removal
+
+The native constructor calls growth, turn and event initialization in
+sequence at `0x2892e6f` through `0x2892e85`. Power initialization follows
+religion and identity at `0x2892f56`. Growth and turn initialization only
+bind their parent. Power also clears all four lists while preserving
+the scalar balances. Bound power reads the parent's buildings and active
+project each time. Supply power rules, owner level and signal handlers.
+Standalone power uses the buildings and queue passed in the context.
+
+`World::Create` binds the city's event manager to the same resource trade
+signal as the player subscribers. A standalone record can receive that
+signal collection as its third constructor argument. Replacing the
+subscription releases the previous one. Destroying the record, including
+after failed placement, releases the current one. The resource trade
+listener and its target at `0x2887210` and `0x2887180` both return immediately.
+Growth and turn founding hooks also return immediately. Placement calls
+them first and last around culture, citizens, buildings and the queue.
+The [activation roster](city_transfer.md) uses the city's own turn manager.
+
+The assignment at `0x2a59226` sets delayed death before destruction
+listeners run. The city accessor reads the flag shared with production.
+The separate transfer flag records the destruction mode.
+`Player::GetCityManager` returns the existing city turn listener. The
+post-load registration at `0x201de05` distinguishes it from the city roster
+returned by `GetCities`. The caller still supplies decisions.
+
+## Map and player lookups
+
+Use `map::CityManager` with a live map instance, its player mappings and
+city rosters. For queries that select the cached core, supply a second
+read-only map instance and keep both maps alive. The simulator returns
+borrowed records and leaves cache population and export-interface lifetime
+to the host. A missing cache returns null. Both containers use the low
+sixteen slot bits, as seen in the live lookup at `0x2a5cc90`
+and the reflected lookup at `0x27c9920`. A lookup can return a record
+with a different generation. Component validity does not test the type tag.
+District edits use the placement world's valid player rosters.
+
+The founding world's attribute queries return empty attributes for a
+null plot or absent slot. Coordinate overloads compute the flat index
+directly. Edits require a valid plot and allocate its attributes on demand.
+For the district owner adjective, bind plot rules and the initializer's
+live players. The owner is read from the district plot. An unavailable owner
+returns `Unknown Owner`. A mapped player's missing configuration string
+returns an empty view. Player 64 uses the shared configuration fallback.
+
 ## Yields
 
 Bind plot rules before city initialization and supply aligned building and
@@ -66,4 +114,7 @@ roster. [Direct tests](../tests/city_state.cpp) use synthetic records,
 definitions and map data. [Founding](../tests/found_city.cpp) checks signal
 order, the two initialization paths and unchanged gameplay RNG calls.
 [Transfer](../tests/city_transfer.cpp) checks the saved property and transfer
-flag. No original-engine comparison was run for these functions.
+flag. [Map tests](../tests/map_instance.cpp) cover independent supplied
+views, missing slots, stale generations and edits on a wrapped map.
+The ownership contract comes from `c6-re/docs/linux-city-district-state.md`
+and the pinned ELF. No original-engine comparison ran for these functions.

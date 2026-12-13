@@ -158,6 +158,17 @@ const identity::Player* Player::GetCulturalIdentity() const {
     return it == pressure.inactive.end() ? nullptr : &*it;
 }
 
+// Linux XP2 RVA 0x1fd0e40
+ai_cities::CityManager* Player::GetCityManager() { return roster ? roster->city_manager : nullptr; }
+
+// Linux XP2 RVA 0x28eb270
+std::string_view Slot::GetCivilizationAdjective() const { return civilization_adjective; }
+
+// Linux XP2 RVA 0x2b31ad0
+std::string_view Player::GetCivilizationAdjective(const Configuration& config) const {
+    return config.GetPlayerConfiguration(GetID()).GetCivilizationAdjective();
+}
+
 // Linux XP2 RVA 0x1fccc20
 const found_city::Player* Player::GetCities() const { return city_manager(roster); }
 

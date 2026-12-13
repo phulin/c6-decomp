@@ -64,6 +64,9 @@ struct World {
     [[nodiscard]] Id GreatPersonClassTypeForUnitHash(Hash unit) const;
     void SetComplete(DistrictWork*, bool complete, bool notify);
     [[nodiscard]] bool IsAdjacentToCanalWonder(PlotCoord, bool complete) const;
+    [[nodiscard]] DistrictWork* EditDistrict(NotificationTarget) const;
+    [[nodiscard]] DistrictWork* EditDistrict(Id owner, Hash id) const;
+    [[nodiscard]] DistrictWork* EditDistrictAt(Hash index) const;
     [[nodiscard]] DistrictWork* EditDistrictAt(PlotCoord) const;
     [[nodiscard]] Id GetNumDistrictsOfType(Id player, Id district, bool pillaged, bool incomplete) const;
     [[nodiscard]] bool CanBeBuiltAdjacentToCity(Id district, Id player) const;

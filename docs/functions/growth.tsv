@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x271a220	c6::HousingSources::GetHousingFromGreatPeople	tests/growth.cpp CheckHousingSources	implemented	-
 0x271a230	c6::HousingSources::GetHousingFromStartingEra	tests/growth.cpp CheckHousingSources	implemented	-
 0x271a240	c6::HousingSources::GetHousingFromGreatWorks	tests/growth.cpp CheckHousingSources	implemented	-
-0x271a250	c6::GrowthPlots::GetCity	tests/growth.cpp CheckGrowthPlots	implemented	Bound founding record.
+0x271a250	c6::CityGrowth::GetCity	tests/city_state.cpp startup, tests/growth.cpp CheckGrowthPlots	implemented	Bound founding record.
 0x271a260	c6::AmenitySources::GetAmenitiesFromEntertainmentModified	tests/growth.cpp CheckAmenitySources	implemented	-
 0x271a270	c6::AmenitySources::GetAmenitiesFromCivics	tests/growth.cpp CheckAmenitySources	implemented	-
 0x271a280	c6::AmenitySources::GetAmenitiesFromGreatPeople	tests/growth.cpp CheckAmenitySources	implemented	-

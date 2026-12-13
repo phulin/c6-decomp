@@ -601,6 +601,28 @@ void World::DestroyDistrict(PlotCoord location) {
     if (auto* city = district->EditCity(*this)) terrain.DestroyDistrict(*city, district);
 }
 
+// Linux XP2 RVA 0x286e240
+DistrictWork* World::EditDistrict(NotificationTarget key) const {
+    return key.IsValid() ? EditDistrict(key.GetOwner(), key.GetID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x286e280
+DistrictWork* World::EditDistrict(Id owner, Hash id) const {
+    if (Hash(owner) > initialization::Initializer::scratch_id) return nullptr;
+    auto it = players.find(owner);
+    return it == players.end() || !it->second ? nullptr : found_city::lookup(*it->second, id);
+}
+
+// Linux XP2 RVA 0x286e340
+DistrictWork* World::EditDistrictAt(Hash index) const {
+    const auto& rules = terrain.builder.yields;
+    const auto* p = rules.map.GetPlot(Id(index));
+    if (!p) return nullptr;
+    const auto& plot = rules.plots.at(p->index);
+    const auto id = terrain.builder.game.plots.at(p->index).district_id;
+    return EditDistrict({static_cast<std::int16_t>(plot.owner), 3, id});
+}
+
 // Linux XP2 RVA 0x286e2c0
 DistrictWork* World::EditDistrictAt(PlotCoord location) const {
     if (!location.IsValid()) return nullptr;
@@ -610,10 +632,7 @@ DistrictWork* World::EditDistrictAt(PlotCoord location) const {
     const auto& plot = rules.plots.at(p->index);
     if (plot.owner == -1) return nullptr;
     const auto id = terrain.builder.game.plots.at(p->index).district_id;
-    if (id != UINT32_MAX) {
-        auto owner = players.find(plot.owner);
-        return owner == players.end() ? nullptr : found_city::lookup(*owner->second, id);
-    }
+    if (id != UINT32_MAX) return EditDistrict(plot.owner, id);
     if (!plot.district || plot.district->instance) return nullptr;
     auto* city = find_city(*this, plot.owner, plot.city_id);
     if (!city || !city->queue.effects.districts) return nullptr;

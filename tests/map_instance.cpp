@@ -99,6 +99,49 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     }
 };
 
+void city_manager() {
+    using Core = CityManager::Core;
+    Fixture game(5, 4, true), snapshot;
+    CityManager cities{game.world, &snapshot.world};
+    const NotificationTarget stale{64, 3, 0xfa000009};
+    py::Player mapped;
+    religion::PlayerReligion religion{64};
+    py::DistrictState center{0};
+    auto place = [&](Fixture& f, Hash id, Id index) -> found_city::Record& {
+        f.defs.districts = {{py::city_center}};
+        f.yields.players.slots[64] = {5, &mapped};
+        auto& plot = f.yields.plots[index];
+        plot.district = &center;
+        plot.owner = 64;
+        plot.city_id = stale.id;
+        return f.cities.players[64].cities.try_emplace(id, WorkerCityID{64, id}, religion).first->second;
+    };
+    auto& live = place(game, 0x10009, 9);
+    auto& cached = place(snapshot, 0x20009, 7);
+    check(cities.GetCityAt(9) == &live && !cities.GetCityAt(7) && !cities.GetCityAt(UINT32_MAX) &&
+          cities.GetCity(Core::live, stale) == &live && cities.GetCity(Core::cached, stale) == &cached,
+          "live and cached player 64 have independent slot generations");
+    check(cities.GetCityAt(Core::live, 9) == &live && cities.GetCityAt(Core::live, {-1, 1}) == &live &&
+          !cities.GetCityAt(Core::cached, {-1, 1}) && cities.GetCityAt(Core::cached, {2, 1}) == &cached &&
+          cities.GetCityAt(Core::cached, 7) == &cached && !cities.GetCityAt(Core::cached, 9),
+          "select the appropriate map before resolving city identity");
+    check(!cities.GetCity(Core::live, {}) && !cities.GetCity(Core::live, {65, 2, 9}) &&
+          !cities.GetCity(Core::live, {64, 2, UINT32_MAX}) && !cities.GetCity(Core::cached, {64, 2, 10}) &&
+          !cities.EditCityAt(PlotCoord::Default()) && !cities.EditCityAt(7) && !cities.EditCityAt(UINT32_MAX),
+          "missing city, player and plot");
+    auto* city = cities.EditCityAt({-1, 1});
+    check(city == &live && cities.EditCityAt(9) == city, "wrapped coordinate and index edit the live city");
+    city->city.population = 6;
+    check(cities.GetCityAt(9)->city.population == 6 && cached.city.population == 0,
+          "edits leave the supplied cache unchanged");
+    game.yields.players.slots[64].mapping = -1;
+    check(!cities.GetCityAt(9) && !cities.EditCityAt(9) && !cities.GetCity(Core::live, stale) &&
+          cities.GetCity(Core::cached, stale) == &cached, "player mapping checked in the chosen view");
+    cities.cache = nullptr;
+    check(!cities.GetCity(Core::cached, stale) && !cities.GetCityAt(Core::cached, 7) &&
+          !cities.GetCityAt(Core::cached, {2, 1}), "missing cache yields no city");
+}
+
 void storage() {
     Fixture f;
     auto& w = f.world;
@@ -881,6 +924,7 @@ int main(int argc, char** argv) try {
         return 0;
     }
     access();
+    city_manager();
     storage();
     observer();
     propagation();

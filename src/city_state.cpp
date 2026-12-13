@@ -1,8 +1,79 @@
 #include "c6/found_city.hpp"
 
+#include <stdexcept>
 #include <utility>
 
 namespace c6::found_city {
+
+// Linux XP2 RVA 0x286e3b0
+const Plot& World::GetAttributes(const Map::Plot* plot) const {
+    static const Plot empty;
+    return plot ? GetCityAttributes(*plot) : empty;
+}
+
+// Linux XP2 RVA 0x286e3d0
+const Plot& World::GetAttributes(Id index) const { return GetAttributes(Geometry().GetPlot(index)); }
+
+// Linux XP2 RVA 0x286e400
+const Plot& World::GetAttributes(Id x, Id y) const { return GetAttributes(Geometry().GetPlotIndex(x, y)); }
+
+// Linux XP2 RVA 0x286e430
+const Plot& World::GetAttributes(PlotCoord location) const {
+    return GetAttributes(Geometry().GetPlotIndex(location));
+}
+
+// Linux XP2 RVA 0x286e450
+Plot& World::EditAttributes(const Map::Plot* plot) {
+    if (!plot) throw std::invalid_argument("city attribute edits require a plot");
+    return EditCityAttributes(*plot);
+}
+
+// Linux XP2 RVA 0x286e460
+Plot& World::EditAttributes(Id index) { return EditAttributes(Geometry().GetPlot(index)); }
+
+// Linux XP2 RVA 0x286e480
+Plot& World::EditAttributes(Id x, Id y) { return EditAttributes(Geometry().GetPlotIndex(x, y)); }
+
+// Linux XP2 RVA 0x286e4b0
+Plot& World::EditAttributes(PlotCoord location) { return EditAttributes(Geometry().GetPlotIndex(location)); }
+
+// Linux XP2 RVA 0x286e590
+std::string_view World::GetOwnerCivilizationAdjective(const DistrictWork* district) const {
+    const auto* rules = YieldRules();
+    if (district && rules) {
+        const auto owner = district->GetOwner(*rules);
+        if (Hash(owner) <= initialization::Initializer::scratch_id) {
+            if (const auto* player = grants.game.GetPlayer(owner))
+                return player->GetCivilizationAdjective(grants.game.config);
+        }
+    }
+    return "Unknown Owner";
+}
+
+// Linux XP2 RVA 0x286e620
+std::string_view World::GetName(const Record* city) {
+    return city ? std::string_view(city->name) : "Unknown City";
+}
+
+// Linux XP2 RVA 0x286e710
+PlotCoord World::GetLocation(const Record* city) {
+    return city ? PlotCoord::Copy(city->GetLocation()) : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x286e740
+PlotCoord World::GetLocation(const DistrictWork* district, const Map& map) {
+    return district ? PlotCoord::Copy(district->GetLocation(map)) : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x286e770
+NotificationTarget World::GetComponentID(const Record* city) {
+    return city ? city->GetComponentID() : NotificationTarget{-1, 2, UINT32_MAX};
+}
+
+// Linux XP2 RVA 0x286e790
+NotificationTarget World::GetComponentID(const DistrictWork* district, const plot_yield::Rules& rules) {
+    return district ? district->GetComponentID(rules) : NotificationTarget{-1, 3, UINT32_MAX};
+}
 
 // Linux XP2 RVA 0x1fcd0d0
 const CityBuildQueue& Record::GetBuildQueue() const { return queue; }
@@ -15,6 +86,15 @@ const CityBuildings& Record::GetBuildings() const { return buildings; }
 
 // Linux XP2 RVA 0x1fe4ba0
 const CityGrowth& Record::GetGrowth() const { return city.growth; }
+
+// Linux XP2 RVA 0x241f9a0
+CityGrowth& Record::EditGrowth() { return city.growth; }
+
+// Linux XP2 RVA 0x28bdee0
+CityTurnManager& Record::EditTurnManager() { return turn_manager; }
+
+// Linux XP2 RVA 0x20bd090
+bool Record::IsDelayedDeath() const { return queue.effects.delayed_death; }
 
 // Linux XP2 RVA 0x1fe4bd0
 const CityCitizens& Record::GetCitizens() const { return citizens; }

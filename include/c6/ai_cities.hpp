@@ -194,6 +194,7 @@ struct CityManager {
 
     // Initialize once on a fresh control. The manager and roster must
     // outlive the signal registrations and retain their addresses.
+    ~CityManager();
     void Initialize(AIControl&);
     CityBuild& state(Id);
     std::vector<CityBuild*> ordered();

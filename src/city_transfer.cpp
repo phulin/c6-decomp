@@ -633,6 +633,7 @@ void World::Destroy(Record* city, bool transferring) {
     auto& grants = cities.grants;
     auto& game = grants.game;
     auto& flags = state(*city);
+    city->queue.effects.delayed_death = true;
     flags.destroying = true;
     flags.transferring = transferring;
     Signal(Step::destroying, *city);
@@ -1357,7 +1358,7 @@ void Roster::ActivateCity(Id key) {
     auto inputs = city_inputs(*city, player.world.state(*city).activation);
     inputs.growth.housing.owner_fresh_water_bonus =
         player.world.cities.players.at(player.owner).HasCitiesFreshWaterHousingBonus();
-    CityTurnManager{&city->turn}.DoTurnActivate(inputs);
+    city->EditTurnManager().DoTurnActivate(inputs);
 }
 
 void Roster::TransferCityByCulturalIdentity(Id key, Int target) {

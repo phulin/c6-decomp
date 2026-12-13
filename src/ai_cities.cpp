@@ -53,11 +53,16 @@ std::vector<CityBuild*> CityManager::ordered() {
     return result;
 }
 
+CityManager::~CityManager() {
+    if (roster.city_manager == this) roster.city_manager = nullptr;
+}
+
 // Partial. Use the live roster for creation and removal and the host's
 // stable registration lifetime instead of native signal handles.
 // Linux XP2 RVA 0x1fcf740
 void CityManager::Initialize(AIControl& control) {
     builds.clear();
+    roster.city_manager = this;
     roster.manager.ai_control = &control;
     control.player = roster.player.owner;
     control.human = owner(*this).human;

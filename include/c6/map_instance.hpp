@@ -15,6 +15,19 @@ using terrain::Boundaries;
 using initialization::MapParameters;
 struct Instance;
 
+// The caller supplies a read-only map and player view for cached core queries.
+struct CityManager {
+    Instance& live;
+    const Instance* cache = nullptr;
+    enum class Core { live, cached };
+    [[nodiscard]] const found_city::Record* GetCityAt(Hash index) const;
+    [[nodiscard]] const found_city::Record* GetCity(Core, NotificationTarget) const;
+    [[nodiscard]] const found_city::Record* GetCityAt(Core, Hash index) const;
+    [[nodiscard]] const found_city::Record* GetCityAt(Core, PlotCoord) const;
+    [[nodiscard]] found_city::Record* EditCityAt(Hash index) const;
+    [[nodiscard]] found_city::Record* EditCityAt(PlotCoord) const;
+};
+
 struct CityPlots {
     found_city::World& world;
     [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYieldData(Id) const;

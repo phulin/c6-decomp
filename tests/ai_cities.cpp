@@ -626,6 +626,8 @@ void sites() {
 void activation() {
     Fixture f;
     auto& m = f.manager;
+    check(f.game.players[0].GetCityManager() == &m && !f.game.players[1].GetCityManager() &&
+          f.game.players[0].GetCities() == &f.cities.players.at(0), "listener and city roster bindings");
     auto& a = f.ai();
     auto& ai = f.control;
     check(f.roster.manager.ai_control == &ai && ai.listeners.size() == 1 &&

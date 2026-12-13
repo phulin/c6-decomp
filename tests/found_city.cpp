@@ -2,6 +2,7 @@
 #include "c6/formation_commands.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/purchase.hpp"
+#include "c6/player_events.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/visibility.hpp"
 #include "c6/improvement_entry.hpp"
@@ -336,6 +337,65 @@ void test_initialize() {
     w.Initialize(city, {.founded = 0});
     check(!city.has_city_build_ai && city.city_build_ai_id == init::none && !city.founded &&
           f.gameplay.calls == 601, "missing component and explicit turn zero");
+}
+
+void test_city_events() {
+    Fixture f;
+    auto& traded = f.game.GetSignals().resource_traded;
+    check(traded.Empty() && !f.w.Create(0, {}, init::invalid, false) && traded.Empty(),
+          "failed placement disconnects its listener");
+    auto& city = *f.w.Create(0, {});
+    check(!traded.Empty() && city.events.parent == &city, "new city subscribes to the game");
+    city.EditGrowth().food_q8 = 18;
+    city.city.population = 3;
+    city.events.OnResourceTraded(4, {1, 22}, city.key);
+    traded.Emit(4, city.key, {1, 22});
+    check(city.city.population == 3 && city.GetGrowth().GetFood() == 18 && f.gameplay.calls == 601,
+          "trade callback changes neither growth nor gameplay RNG");
+    init::GameSignals other;
+    city.events.Initialize(city, other);
+    check(traded.Empty() && !other.resource_traded.Empty(), "rebind disconnects the old signal");
+    city.events.Uninitialize();
+    city.events.Uninitialize();
+    check(other.resource_traded.Empty() && city.events.parent == &city, "disconnect preserves the parent");
+    city.events.Initialize(city, f.game.GetSignals());
+    auto& second_city = *f.w.Create(0, {});
+    f.w.players.at(0).Remove(city.GetID());
+    check(!traded.Empty(), "one subscription remains");
+    f.w.players.at(0).Remove(second_city.GetID());
+    check(traded.Empty(), "removal disconnects the final subscription");
+}
+
+void test_district_owner() {
+    Fixture f;
+    auto& w = f.w;
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    plot_yield::Rules rules{f.map, defs};
+    w.BindPlotYields(rules);
+    plot_yield::DistrictState district{0};
+    DistrictWork work{district, 9};
+    auto& plot = rules.plots[9];
+    auto& player = f.game.players[2];
+    player.id = 2;
+    auto& slot = f.config.slots[2];
+    check(slot.GetCivilizationAdjective().empty() && w.GetOwnerCivilizationAdjective(nullptr) ==
+          "Unknown Owner" && w.GetOwnerCivilizationAdjective(&work) == "Unknown Owner", "absent owner");
+    plot.owner = 2;
+    f.processor.players[2].valid = false;
+    slot.civilization_adjective = "Riverine";
+    check(w.GetOwnerCivilizationAdjective(&work) == "Unknown Owner", "unmapped player");
+    f.processor.players[2].valid = true;
+    check(player.GetCivilizationAdjective(f.config) == "Riverine" &&
+          w.GetOwnerCivilizationAdjective(&work) == "Riverine", "owner configuration lookup");
+    slot.civilization_adjective.clear();
+    check(w.GetOwnerCivilizationAdjective(&work).empty(), "known owner lacks adjective");
+    plot.owner = 64;
+    f.game.scratch_turn.valid = true;
+    f.game.scratch_player.id = 64;
+    f.config.fallback.civilization_adjective = "Shared";
+    check(w.GetOwnerCivilizationAdjective(&work) == "Shared", "scratch player uses configuration fallback");
+    plot.owner = 65;
+    check(w.GetOwnerCivilizationAdjective(&work) == "Unknown Owner", "out of range player");
 }
 
 void test_city_slots() {
@@ -1018,8 +1078,15 @@ void test_attributes() {
     const auto& a = *f.map.GetPlot(14);
     const auto& b = *f.map.GetPlot(15);
     const auto& c = *f.map.GetPlot(16);
-    check(!w.plots[14].HasCityAttributes(), "reading default attributes does not allocate");
-    auto& tile = w.EditCityAttributes(a);
+    check(!w.GetAttributes(nullptr).HasCityAttributes() && !w.GetAttributes(-1).IsValid() &&
+          !w.GetAttributes(&a).HasCityAttributes() && !w.plots[14].HasCityAttributes() &&
+          w.next_attribute == 1, "reading default attributes does not allocate");
+    auto& tile = w.EditAttributes(&a);
+    check(&w.GetAttributes(a.index) == &tile && &w.GetAttributes(a.location) == &tile &&
+          &w.GetAttributes(a.location.x, a.location.y) == &tile && &w.GetAttributes(&a) == &tile &&
+          &w.EditAttributes(a.index) == &tile && &w.EditAttributes(a.location) == &tile &&
+          &w.EditAttributes(a.location.x, a.location.y) == &tile, "manager aliases the same sparse slot");
+    check(&w.GetAttributes(14 + 44, -1) == &tile, "coordinate overload uses flat index arithmetic");
     check(tile.HasCityAttributes() && tile.attributes == 1 && &w.EditCityAttributes(a) == &tile &&
           w.next_attribute == 2, "first edit allocates one sparse slot");
     tile.SetWorkingCity(7, next);
@@ -1574,6 +1641,8 @@ int main() {
         test_rules();
         test_instance_events();
         test_initialize();
+        test_city_events();
+        test_district_owner();
         test_city_slots();
         test_location();
         test_border_effects();

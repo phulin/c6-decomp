@@ -66,10 +66,78 @@ void test_components() {
     check(!city.GetDistrict(), "other district does not serve as city center");
 }
 
+void startup() {
+    Fixture f;
+    auto& city = f.city;
+    auto& growth = city.EditGrowth();
+    auto& turn = city.EditTurnManager();
+    auto& power = city.turn.power;
+    check(&growth == &city.GetGrowth() && &growth.GetCity() == &city &&
+          turn.state == &city.turn && &power.GetCity() == &city, "new city component parents");
+    growth.food_q8 = -31;
+    growth.last_starving = 22;
+    city.turn.SetProjectProduction(true);
+    growth.DoFoundCity();
+    turn.DoFoundCity();
+    check(growth.GetFood() == -31 && growth.last_starving == 22 && turn.state == &city.turn &&
+          turn.state->GetProjectProduction(), "founding hooks leave existing state alone");
+
+    Record next{{3, 0x20004}, f.owner};
+    growth.Initialize(next);
+    turn.Initialize(next);
+    check(&growth.GetCity() == &next && growth.GetFood() == -31 && growth.last_starving == 22 &&
+          turn.state == &next.turn && &turn.state->queue == &next.queue, "rebind growth and turn");
+    power.free_q8 = 19;
+    power.required_q8 = 76;
+    power.ever_powered = true;
+    power.free_sources.emplace_back(19, 2, 1, PlotCoord{2, 4});
+    power.generated_sources.emplace_back(1, 2, 3, city.key, PlotCoord{1, 1});
+    power.temporary_sources.emplace_back(1, 2, city.key);
+    power.sources.emplace_back(76, 0, -1);
+    power.Initialize(next);
+    check(&power.GetCity() == &next && power.free_sources.empty() && power.generated_sources.empty() &&
+          power.temporary_sources.empty() && power.sources.empty() && power.free_sources.capacity() >= 5 &&
+          power.free_q8 == 19 && power.required_q8 == 76 && power.ever_powered,
+          "power reinitialization clears lists but preserves scalar balances");
+    const BuildingPower buildings[] = {{0, 2}};
+    const ProjectPower projects[] = {{1, 3, true}};
+    PowerRules rules{.buildings = buildings, .projects = projects};
+    PowerContext context{city.buildings, city.queue, rules};
+    next.buildings.entries = {{1}};
+    next.queue.entries.push_back({{ProductionKind::project, 1}});
+    power.RecalculatePower(context);
+    check(power.GetRequiredPower() == 5 * 256 && power.IsFullyPoweredByActiveProject(context),
+          "power reads the current parent's queue and buildings");
+    next.buildings.entries.front().pillaged = true;
+    next.queue.entries.clear();
+    power.RecalculatePower(context);
+    check(power.GetRequiredPower() == 0 && !power.IsFullyPoweredByActiveProject(context),
+          "power sees the next change without rebinding");
+}
+
 void identifiers() {
     Fixture f;
     auto& city = f.city;
     const auto& location = city.GetLocation();
+    check(!city.IsDelayedDeath(), "new city is live");
+    city.queue.effects.delayed_death = true;
+    check(city.IsDelayedDeath(), "queue and city observe one death flag");
+    check(World::GetLocation(nullptr) == PlotCoord::Default() &&
+          World::GetComponentID(nullptr) == NotificationTarget{-1, 2, UINT32_MAX} &&
+          World::GetName(nullptr) == "Unknown City", "absent city sentinels");
+    city.name = "River";
+    city.identity.location = {3, 1};
+    const auto copy = World::GetLocation(&city);
+    city.identity.location = PlotCoord::Default();
+    check(copy == PlotCoord{3, 1} && World::GetComponentID(&city) == city.GetComponentID() &&
+          World::GetName(&city) == "River", "manager copies city location and reads live identity");
+    f.rules.plots[f.first.plot].owner = 7;
+    f.first.id = 0x30004;
+    check(World::GetLocation(nullptr, f.map) == PlotCoord::Default() &&
+          World::GetComponentID(nullptr, f.rules) == NotificationTarget{-1, 3, UINT32_MAX} &&
+          World::GetLocation(&f.first, f.map) == f.map.GetPlotXY(12) &&
+          World::GetComponentID(&f.first, f.rules) == NotificationTarget{7, 3, 0x30004},
+          "district sentinels and plot-derived owner");
     check(city.GetOwner() == 3 && city.GetID() == 0x12340005 &&
           city.GetComponentID() == NotificationTarget{3, 2, 0x12340005} &&
           !city.GetPlot(f.map), "unplaced identity");
@@ -268,6 +336,7 @@ void building_yields() {
 int main() {
     try {
         test_components();
+        startup();
         identifiers();
         bindings();
         counters();

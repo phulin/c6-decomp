@@ -259,6 +259,7 @@ struct Roster final : ActivationEffects {
     Player& player;
     initialization::GrantPlayer& grants;
     PlayerTurnManager manager;
+    ai_cities::CityManager* city_manager = nullptr;
     std::function<CityTurnInputs(Record&, ActivationCity&)> city_inputs{};
     std::function<void(ActivationStep)> run{};
     std::function<void(bool)> score{}, ai{};

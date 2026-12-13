@@ -2,6 +2,7 @@
 
 #include "c6/builder_operations.hpp"
 #include "c6/game_components.hpp"
+#include "c6/growth_effects.hpp"
 #include "c6/stats.hpp"
 #include "c6/teleport_operations.hpp"
 
@@ -965,6 +966,58 @@ bool Instance::GameSwapVisibility(Id previous) {
 void Instance::BindVisibility(AutoplayEffects& hooks) {
     hooks.restore_visibility = [this] { GameRestoreVisibility(); };
     hooks.swap_visibility = [this](Id previous) { GameSwapVisibility(previous); };
+}
+
+namespace {
+const found_city::Record* city_slot(const Instance& source, NotificationTarget key) {
+    if (!source.build.yields.players.GetValidPlayer(key.GetOwner())) return nullptr;
+    const auto& players = source.build.game.players;
+    const auto it = players.find(key.GetOwner());
+    return it == players.end() ? nullptr : teleport_operations::FindCity(it->second, key.GetID());
+}
+} // namespace
+
+// Linux XP2 RVA 0x286dd00
+const found_city::Record* CityManager::GetCityAt(Hash index) const {
+    const auto key = live.GetCity(index);
+    return key.IsValid() ? city_slot(live, key) : nullptr;
+}
+
+// Both the live and reflected containers index the low sixteen bits.
+// Return the borrowed city behind the native interface wrapper.
+// Linux XP2 RVA 0x286dd70
+const found_city::Record* CityManager::GetCity(Core core, NotificationTarget key) const {
+    if (!key.IsValid()) return nullptr;
+    if (core == Core::live) return city_slot(live, key);
+    return cache ? city_slot(*cache, key) : nullptr;
+}
+
+// Linux XP2 RVA 0x286de80
+const found_city::Record* CityManager::GetCityAt(Core core, PlotCoord location) const {
+    const auto* source = core == Core::live ? &live : cache;
+    const auto* plot = source ? source->grid.GetPlot(location) : nullptr;
+    return GetCity(core, plot ? source->GetCity(plot->index) : NotificationTarget{});
+}
+
+// Linux XP2 RVA 0x286dee0
+const found_city::Record* CityManager::GetCityAt(Core core, Hash index) const {
+    const auto* source = core == Core::live ? &live : cache;
+    return GetCity(core, source ? source->GetCity(index) : NotificationTarget{});
+}
+
+// Linux XP2 RVA 0x286dfc0
+found_city::Record* CityManager::EditCityAt(PlotCoord location) const {
+    if (!location.IsValid()) return nullptr;
+    const auto* plot = live.grid.GetPlot(location);
+    if (!plot) return nullptr;
+    const auto key = live.GetCity(plot->index);
+    return key.IsValid() ? growth_effects::EditCity(live.build, key.GetOwner(), key.GetID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x286e040
+found_city::Record* CityManager::EditCityAt(Hash index) const {
+    const auto key = live.GetCity(index);
+    return key.IsValid() ? growth_effects::EditCity(live.build, key.GetOwner(), key.GetID()) : nullptr;
 }
 
 // Linux XP2 RVA 0x2a41630
