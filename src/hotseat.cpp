@@ -10,6 +10,7 @@
 #include "c6/player_operation_requests.hpp"
 #include "c6/purchase.hpp"
 #include "c6/roster_collections.hpp"
+#include "c6/research_catalog.hpp"
 #include "c6/score.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/yield_effects.hpp"
@@ -17,6 +18,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <iomanip>
 #include <sstream>
 #include <stdexcept>
 
@@ -136,15 +138,21 @@ constexpr AutoDecision decisions[]{{DecisionType::ChooseCityProduction, 3, false
 constexpr Id chiefdom = 0, autocracy = 1, god_king = 2, urban_planning = 3;
 constexpr influence::Government influence_rows[]{{1, 100, 1}, {3, 100, 1}};
 
-policies::Rules starter_policies() {
+Id required_id(const auto& rows, std::string_view name) {
+    const auto row = std::ranges::find_if(rows, [&](const auto& r) { return r.type_name == name; });
+    require(row != rows.end());
+    return static_cast<Id>(row - rows.begin());
+}
+
+policies::Rules starter_policies(Id laws, Id philosophy) {
     policies::Rules rules;
     rules.allows_any = {false, false, false, false, true};
-    rules.policies = {{.type = 1, .civic = 0, .hash = 1795855951},
-                      {.type = 1, .civic = 0, .hash = 2441458279u},
-                      {.type = 0, .civic = 0, .hash = 2527634200u},
-                      {.type = 0, .civic = 0, .hash = 1036612372}};
+    rules.policies = {{.type = 1, .civic = laws, .hash = 1795855951},
+                      {.type = 1, .civic = laws, .hash = 2441458279u},
+                      {.type = 0, .civic = laws, .hash = 2527634200u},
+                      {.type = 0, .civic = laws, .hash = 1036612372}};
     rules.governments = {{.slots = {{1, 1}, {0, 1}}, .hash = 1855162266},
-                         {.slots = {{1, 1}, {0, 1}, {2, 1}, {4, 1}}, .civic = 1,
+                         {.slots = {{1, 1}, {0, 1}, {2, 1}, {4, 1}}, .civic = philosophy,
                           .tier = 0, .hash = 1163285806}};
     // Scale the price to the short graph and the starting Palace income.
     rules.unlock.speed = policies::UnlockSpeed{25, 5, 5};
@@ -163,7 +171,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     init::Initializer game;
     research::GameTechs techs;
     civics::GameCulture civics;
-    policies::Rules policies = starter_policies();
+    Id pottery = 0, mining = 0;
+    policies::Rules policies;
     civics_commands::World policy_world{turns, *this};
     init::StartingGrants grants{game, techs, civics, policies, round.religion, *this, *this};
     religion::GameReligion faith{map, *this};
@@ -272,7 +281,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     modifiers::ModifierSystem government_modifiers;
     modifiers::events::GameplayEvents events{objects, government_modifiers};
 
-    Hotseat(Game&, Hash first, Hash second);
+    Hotseat(Game&, Hash first, Hash second, const std::string& catalog);
     std::span<const Id> AliveMajors() const override { return game.lists.majors; }
     void BroadcastGameTurnComplete(GameTurnComplete message) override { context.BroadcastMessage(message); }
     void ReportOperation(Id, Hash) override {}
@@ -358,7 +367,7 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
         rows[i].completion = &completions[i];
         rows[i].rules.type_hash = building_hashes[i];
     }
-    rows[granary].technology = 0;
+    rows[granary].technology = h.pottery;
     rows[palace].capital = true;
     owner.construction.SetCanEverConstruct(rows, {.civilization = std::span<const Id>{}});
     production.player = &owner.construction;
@@ -423,21 +432,34 @@ CityTurnInputs GameSession::Hotseat::Capital::inputs(ActivationCity& activation)
     return result;
 }
 
-GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
+GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second, const std::string& catalog)
     : round{source.EditSyncRandom(), *this}, game{config, turns, source.gameplay, source.map, *this, &map} {
     world = &round;
     game.grants = &grants;
     game.messages = &messages;
     game.InitializePlayerManager();
     autoplay_effects.config = &config;
-    techs.definitions = {{5}, {8}};
-    techs.nodes = {{0}, {1}};
-    techs.nodes[1].prerequisites = {0};
-    techs.iteration = {0, 1};
-    civics.definitions = {{3}, {7}};
-    civics.nodes = {{0}, {1}};
-    civics.nodes[1].prerequisites = {0};
-    civics.iteration = {0, 1};
+    if (catalog.empty()) {
+        policies = starter_policies(0, 1);
+        techs.definitions = {{5}, {8}};
+        techs.nodes = {{0}, {1}};
+        techs.nodes[1].prerequisites = {0};
+        techs.iteration = {0, 1};
+        civics.definitions = {{3}, {7}};
+        civics.nodes = {{0}, {1}};
+        civics.nodes[1].prerequisites = {0};
+        civics.iteration = {0, 1};
+    } else {
+        research::LoadResearchCatalog(catalog, techs, civics);
+        pottery = required_id(techs.definitions, "TECH_POTTERY");
+        mining = required_id(techs.definitions, "TECH_MINING");
+        const auto laws = required_id(civics.definitions, "CIVIC_CODE_OF_LAWS");
+        policies = starter_policies(laws, required_id(civics.definitions, "CIVIC_POLITICAL_PHILOSOPHY"));
+        techs.current_era = techs.definitions[pottery].era;
+        civics.current_era = civics.definitions[laws].era;
+        civics.InitializeNewGame(source.gameplay);
+        techs.InitializeNewGame(source.gameplay);
+    }
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
     defs.terrains = {{111}, {112}, {113}};
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}},
@@ -833,18 +855,21 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
     fields >> command;
     auto& game = session.game;
     if (!session.live) {
-        if (command != "hotseat") {
+        if (command != "hotseat" && command != "hotseat-rules") {
             std::istringstream standalone(line);
             game_command(standalone, output, game);
             return;
         }
         const auto first = number<Hash>(fields);
         const auto second = number<Hash>(fields);
+        std::string catalog;
+        if (command == "hotseat-rules")
+            require(bool(fields >> std::quoted(catalog)) && !catalog.empty());
         finish(fields);
         require(game.initialized && game.cities.size() == 2 && first != second);
         for (auto id : {first, second})
             require(id != UINT32_MAX && game.cities.contains(id) && game.cities.at(id).population <= 2);
-        session.live = std::make_unique<GameSession::Hotseat>(game, first, second);
+        session.live = std::make_unique<GameSession::Hotseat>(game, first, second, catalog);
         session.live->status(output);
         return;
     }
@@ -852,7 +877,7 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
     if (command == "builders") {
         finish(fields);
         require(!live.units && live.turns.new_game);
-        auto& units = live.units.emplace(live.cities, live.context, live);
+        auto& units = live.units.emplace(live.cities, live.context, live, live.mining);
         for (auto& [id, capital] : live.capitals) {
             units.add(live.players.at(id).roster, capital.city);
             live.terrain.cities.push_back(capital.city.plot_state);
@@ -881,6 +906,27 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
         } else if (command == "end" || command == "force") {
             finish(fields);
             live.end(id, command == "end" ? 0xb6fa1284u : 0x720b6468u);
+        } else if (command == "technologies" || command == "civics") {
+            finish(fields);
+            require(live.capitals.contains(id));
+            const auto& player = session.player(id);
+            const bool science = command == "technologies";
+            const auto& order = science ? live.techs.iteration : live.civics.iteration;
+            std::vector<Id> choices;
+            for (auto index : order)
+                if (science ? player.techs.CanResearch(live.techs, index)
+                            : player.culture.CanProgress(live.civics, index))
+                    choices.push_back(index);
+            output << choices.size();
+            for (auto index : choices) {
+                const auto& name = science ? live.techs.definitions[index].type_name
+                                           : live.civics.definitions[index].type_name;
+                const auto cost = science ? player.techs.GetResearchCost(live.techs, index)
+                                          : player.culture.GetCultureCost(live.civics, index);
+                output << ' ' << index << ' ' << (name.empty() ? "-" : name) << ' ' << cost;
+            }
+            output << '\n';
+            return;
         } else if (command == "research" || command == "civic") {
             const auto index = number<Id>(fields);
             finish(fields);

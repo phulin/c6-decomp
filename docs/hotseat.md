@@ -7,6 +7,22 @@ their owners' rosters. Read those records through `capital`, player managers
 through `player` and scheduler state through `turns`. No session state is
 serialized.
 
+## XP2 research
+
+Use `hotseat-rules 9 6 "/path/to/gameplay.sqlite"` after setup and city
+creation to load [XP2 technologies and civics](research_init.md). Both
+players share the graphs and keep separate queues. The driver initializes
+Culture and then Technologies from the current gameplay RNG. It starts in
+the Ancient era at standard speed. The map, building rows, policy prices,
+available cards and governments remain scenario inputs. Boost triggers,
+later era transitions and the full set of object unlocks are outside this driver.
+
+`technologies 0` and `civics 0` list the first player's eligible rows in
+graph order. Use the returned index with `research 0 index` or `civic 0 index`.
+The short scenario prints a dash for each unnamed row. The optional
+`C6_XP2_RESEARCH_DB` test input for `check_game` expects batch 8258's
+gameplay.sqlite. The test supplies its inferred RNG entry after 30 draws.
+
 ## Scenario and boundaries
 
 The local scenario has one sequential phase, two human majors and two
@@ -88,7 +104,7 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat 9 6' \
 * `improve player unit_id index` sends the [Build Improvement](builder.md)
   operation for the Builder's current tile. A Farm (0) on ordinary owned land
   adds one food. Two Farms assigned to a city give one housing. A Mine (1)
-  on owned rough land requires technology 0 and adds one production. Building
+  on owned rough land requires Mining (short technology 0) and adds one production. Building
   ends movement and consumes a charge. The final charge removes the Builder
   from the map and `unit` returns −1 while the roster retains the delayed death.
 * All land is visible. Each Builder has three charges and two movement

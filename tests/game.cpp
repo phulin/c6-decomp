@@ -6,6 +6,7 @@
 #include "c6/turn.hpp"
 #include "c6/production.hpp"
 
+#include <cstdlib>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -257,13 +258,63 @@ void test_validation() {
     reject(game, "restore c6-game-v1 1 0 0 0 1 2 0 0 0 0 3 0 0 0 0 2 5 1 0 5 1 0");
 }
 
+void test_hotseat_rules(const char* path) {
+    c6::GameSession session;
+    for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0"}) run(session, line);
+    // Batch 8258 inferred entry to Culture, followed by Technologies.
+    session.game.gameplay.calls = 30;
+    session.game.gameplay.seed = 899892879;
+    run(session, std::string("hotseat-rules 9 6 \"") + path + "\"");
+    const auto& player = session.player(0);
+    check(session.game.gameplay.calls == 75 && session.game.gameplay.seed == 2369312128u,
+          "both XP2 graphs consumed gameplay draws in order");
+    check(player.tech_rules.GetTechCost(0) == 25 && player.civic_rules.GetCivicCost(0) == 20 &&
+          player.tech_rules.definitions.at(2).type_name == "TECH_MINING" &&
+          player.civic_rules.definitions.at(8).type_name == "CIVIC_POLITICAL_PHILOSOPHY",
+          "stock research costs and IDs");
+    for (auto line : {"builders", "step", "step"}) run(session, line);
+    const auto before = session.game.gameplay;
+    check(run(session, "technologies 0").find(" 2 TECH_MINING 25") != std::string::npos &&
+          run(session, "civics 0") == "1 0 CIVIC_CODE_OF_LAWS 20\n", "initial XP2 choices");
+    for (auto line : {"research 0 5", "civic 0 8", "build 0 9 2"}) {
+        try {
+            run(session, line);
+            throw std::runtime_error(std::string("missing prerequisite accepted for ") + line);
+        } catch (const std::invalid_argument&) {}
+    }
+    run(session, "research 0 2");
+    run(session, "civic 0 0");
+    check(player.techs.GetResearchingTech() == 2 && player.culture.GetProgressingCivic() == 0 &&
+          session.player(1).techs.GetResearchQueue().empty() && session.game.gameplay == before,
+          "catalog choices apply to the active player without gameplay draws");
+    run(session, "move 0 65536 501");
+    const auto wait_for_tech = [&](int tech) {
+        for (int round = 0; round < 14 && !player.techs.HasTech(player.tech_rules, tech); ++round)
+            for (auto line : {"end 0", "step", "end 1", "end 62", "step", "end 63", "step", "step", "step"})
+                run(session, line);
+    };
+    wait_for_tech(2);
+    check(player.techs.HasTech(player.tech_rules, 2) && !player.techs.HasTech(player.tech_rules, 0),
+          "Mining completed independently of Pottery");
+    run(session, "improve 0 65536 1");
+    try {
+        run(session, "build 0 9 2");
+        throw std::runtime_error("Mining unlocked the Granary");
+    } catch (const std::invalid_argument&) {}
+    run(session, "research 0 0");
+    wait_for_tech(0);
+    check(player.techs.HasTech(player.tech_rules, 0) && player.culture.HasCivic(player.civic_rules, 0),
+          "Pottery and Code of Laws completed at stock costs");
+    run(session, "build 0 9 2");
+}
+
 void test_hotseat() {
     c6::GameSession session;
     run(session, "setup 11 22 33");
     run(session, "city 9 1 3839");
     run(session, "city 6 1 0");
     const auto unchanged = run(session, "snapshot");
-    for (auto line : {"hotseat 9 9", "hotseat 9 7", "hotseat 6 9 extra"}) {
+    for (auto line : {"hotseat 9 9", "hotseat 9 7", "hotseat 6 9 extra", "hotseat-rules 9 6", "hotseat-rules 9 6 \"\""}) {
         try {
             run(session, line);
             throw std::runtime_error("accepted invalid hotseat setup");
@@ -271,6 +322,8 @@ void test_hotseat() {
         check(run(session, "snapshot") == unchanged, "setup rejection lost starting cities");
     }
     check(run(session, "hotseat 9 6") == "1 -1 -1 0 0\n", "start before first world update");
+    check(run(session, "technologies 0") == "1 0 - 5\n" && run(session, "civics 1") == "1 0 - 3\n",
+          "short graph choices");
     const auto& game = session.game;
     const auto& turns = session.turns();
     const auto& owner = session.player(0);
@@ -513,6 +566,7 @@ int main() {
         test_granary_activation();
         test_validation();
         test_hotseat();
+        if (const auto* path = std::getenv("C6_XP2_RESEARCH_DB")) test_hotseat_rules(path);
         test_hotseat_purchases();
         test_one_line();
     } catch (const std::exception& error) {

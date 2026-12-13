@@ -63,7 +63,7 @@ class HotseatUnits final : public skip_turn::Effects {
     void UpdateEndTurnBlockingState(Id id) override { effects.UpdateEndTurnBlockingState(id); }
 
 public:
-    HotseatUnits(found_city::World&, messages::Context&, player_operations::Effects&);
+    HotseatUnits(found_city::World&, messages::Context&, player_operations::Effects&, std::int32_t mining);
     void add(city_transfer::Roster&, const found_city::Record&);
     bool improve(Id, Hash, Id type);
     bool move(Id, Hash, Id plot);

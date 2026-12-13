@@ -21,7 +21,7 @@ constexpr std::array<mv::TerrainDefinition, 3> terrain_costs{{{2}, {1}, {2}}};
 } // namespace
 
 HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
-                           player_operations::Effects& host)
+                           player_operations::Effects& host, Id mining)
     : cities(world), grants(cities.grants), map(*grants.game.map), messages(context), effects(host),
       build{cities, *cities.yield_rules},
       cache{handlers, [this](Id id) { return messages.turns.players.at(id).IsTurnActive(); },
@@ -37,7 +37,7 @@ HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
     build.definitions[0].terrains = {{1}};
     build.definitions[0].housing = {1, 2};
     build.definitions[1].terrains = {{2}};
-    build.definitions[1].tech = 0;
+    build.definitions[1].tech = mining;
     for (auto& tile : build.tiles) tile.area = 0;
     build.areas[0].counts.resize(build.definitions.size());
     messages.manager.BindUnitOperations(cache, [this](Id owner) { return actors.contains(owner); });

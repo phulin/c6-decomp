@@ -61,23 +61,25 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 | Request | Effect |
 |---|---|
 | `hotseat first_id second_id` | Create players 0 and 1 and cityless slots 62 and 63. |
+| `hotseat-rules first_id second_id path` | Start with the pinned XP2 [research graphs](docs/hotseat.md#xp2-research) from a trusted gameplay.sqlite file. |
+| `technologies player` or `civics player` | List eligible choices as a count followed by index, type name and whole cost for each. |
 | `builders` | Before the first `step`, place one [Builder](docs/hotseat.md#builder-orders) at each capital. |
 | `unit player` | Read the Builder’s ID, formation ID, plot index, layer, unit and formation movement Q8, charges, formation moved flag and queue size. |
-| `improve player unit_id index` | Spend a charge on a Farm (0) or Mine (1) at the Builder’s location. Mines require technology 0. |
+| `improve player unit_id index` | Spend a charge on a Farm (0) or Mine (1) at the Builder’s location. Mines require Mining (technology 0 in the short scenario). |
 | `move player unit_id plot_index` | Send the ready human’s Builder to a legal destination reachable this turn. |
 | `status` | Read turn, phase, active player, human readiness and pending message flag. |
 | `step` | Deliver a pending completion or perform one game update. Stops at a decision. |
-| `research player index` or `civic player index` | Queue a choice for the ready human. In each graph, 0 unlocks 1. |
-| `government player index` | Adopt Chiefdom (0) or Autocracy (1). Civic 1 unlocks Autocracy. |
+| `research player index` or `civic player index` | Queue a choice for the ready human. In each short graph, 0 unlocks 1. |
+| `government player index` | Adopt Chiefdom (0) or Autocracy (1). Political Philosophy (short civic 1) unlocks Autocracy. |
 | `consider-government player` | Mark the government choice considered. |
-| `policy player index slot` | Place a starter card after civic 0. Slot numbers start at zero. |
+| `policy player index slot` | Place a starter card after Code of Laws (short civic 0). Slot numbers start at zero. |
 | `clear-policy player slot` | Remove a slotted card. |
 | `unlock-policies player` | Pay the current gold cost to reopen policy changes. |
 | `policies player` | Read [government, influence, slots and switch costs](docs/hotseat_policies.md). |
-| `build player city_id index` | Submit Monument (0) or Granary (2). Granary requires technology 0. |
+| `build player city_id index` | Submit Monument (0) or Granary (2). Granary requires Pottery (short technology 0). |
 | `land player` | Read the number of purchasable plots followed by map index and whole gold price for each. Quotes include unaffordable plots. |
 | `buy-plot player city_id plot_index` | Pay gold and annex a plot listed by `land`. |
-| `buy-building player city_id index` | Buy a Monument (0) for 240 gold or a Granary (2) for 260 gold after technology 0. |
+| `buy-building player city_id index` | Buy a Monument (0) for 240 gold or a Granary (2) for 260 gold after Pottery (short technology 0). |
 | `plots player` | Read the plot count followed by groups of four values for map index, workers, capacity and forced workers in city order. |
 | `citizen player city_id plot_index` | Toggle a worker lock on a plot with capacity. Use a map index from `plots`. |
 | `focus player city_id yield mode enabled` | Set favored (mode 0) or disfavored (mode 1) to 0 or 1. Yield indices 0–5 are food, production, gold, science, culture and faith. |
