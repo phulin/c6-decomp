@@ -12,13 +12,57 @@
 
 namespace c6::player_operations {
 
+Parameters::Parameters(std::initializer_list<Entry> input) {
+    for (const auto& entry : input) set(entry);
+}
+
+void Parameters::set(Entry entry) {
+    const auto it = find(entry.first);
+    if (it == end()) entries.push_back(std::move(entry));
+    else entries[it - begin()] = std::move(entry);
+}
+
+std::vector<Parameters::Entry>::const_iterator Parameters::find(Hash key) const {
+    return std::ranges::find(entries, key, &Entry::first);
+}
+
+const Value& Parameters::at(Hash key) const {
+    return entries.at(find(key) - begin()).second;
+}
+
+Value& Parameters::operator[](Hash key) {
+    const auto it = find(key);
+    if (it != end()) return entries[it - begin()].second;
+    return entries.emplace_back(Entry{key}).second;
+}
+
+void Parameters::erase(Hash key) {
+    const auto it = find(key);
+    if (it != end()) entries.erase(it);
+}
+
 // Linux XP2 RVA 0x203b5d0
 Request::Request() : type(Operation(0xffffffff)), mode(2) {}
+
+// Linux XP2 RVA 0x203e0b0
+Request::Request(const Request&) = default;
+
+// Linux XP2 RVA 0x203e150
+Request::Request(Request&&) noexcept = default;
+
+// Linux XP2 RVA 0x2d26ef0
+Request& Request::operator=(const Request&) = default;
+
+// Linux XP2 RVA 0x26a4d60
+Parameters& Request::EditParameters() { return parameters; }
+
+// Linux XP2 RVA 0x2b56060
+const Parameters& Request::GetParameters() const { return parameters; }
 
 // Linux XP2 RVA 0x2b55ff0
 void BaseHandler::Initialize(Id id, const Request& request) {
     player = id;
-    parameters = request.parameters;
+    parameters = request.GetParameters();
 }
 
 // Linux XP2 RVA 0x2b56020

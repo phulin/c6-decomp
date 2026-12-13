@@ -35,6 +35,7 @@ cpp_checks!(apostle_operations);
 cpp_checks!(religious_actions);
 cpp_checks!(found_religion);
 cpp_checks!(player_operations);
+cpp_checks!(player_operation_requests);
 cpp_checks!(unit_commands);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);

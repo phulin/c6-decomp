@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <map>
 #include <memory>
 #include <optional>
@@ -58,13 +59,47 @@ inline constexpr Hash tech = 0x14b7f8a8, civic = 0xa60f82f4, insert_mode = 0xac2
 // Scalar values retain their original 32 bits until the consumer converts them.
 using Array = std::vector<Hash>;
 using Value = std::variant<Hash, Array, std::string, std::vector<std::uint8_t>>;
-using Parameters = std::map<Hash, Value>;
+// TypedVariantVectorMap keeps the first insertion position on replacement.
+// The host's key names and signed integer tags do not change gameplay lookup.
+class Parameters {
+public:
+    struct Entry {
+        Hash first;
+        Value second{};
+        std::string name{};
+        bool signed_integer = false;
+        bool operator==(const Entry&) const = default;
+    };
+
+    Parameters() = default;
+    Parameters(std::initializer_list<Entry>);
+    auto begin() const { return entries.begin(); }
+    auto end() const { return entries.end(); }
+    auto size() const { return entries.size(); }
+    bool empty() const { return entries.empty(); }
+    void clear() { entries.clear(); }
+    std::vector<Entry>::const_iterator find(Hash) const;
+    bool contains(Hash key) const { return find(key) != end(); }
+    const Value& at(Hash) const;
+    Value& operator[](Hash);
+    void set(Entry);
+    void erase(Hash);
+    bool operator==(const Parameters&) const = default;
+
+private:
+    std::vector<Entry> entries;
+};
 
 struct Request {
     Operation type;
     Id mode;
     Parameters parameters{};
     Request();
+    Request(const Request&);
+    Request(Request&&) noexcept;
+    Request& operator=(const Request&);
+    [[nodiscard]] const Parameters& GetParameters() const;
+    Parameters& EditParameters();
 };
 
 struct BaseHandler {
