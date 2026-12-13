@@ -2,6 +2,7 @@
 
 #include "c6/dismissal_commands.hpp"
 #include "c6/envoy_orders.hpp"
+#include "c6/found_city.hpp"
 #include "c6/relations.hpp"
 #include "c6/stats.hpp"
 
@@ -157,6 +158,106 @@ void unique_bonus() {
     check(enabled.Initialize(f.params) && enabled.Test() == NeverMet, "missing player");
 }
 
+void competition() {
+    Fixture f;
+    f.params.context = std::make_shared<ModifierObject>(1);
+    PlayerCompetingMinors half(f.q, f.envoys, 50 * 256 + 255), any(f.q, f.envoys);
+    PlayerNotCompetingMinors separate(f.q, f.envoys);
+    check(half.Initialize(f.params) && any.Initialize(f.params) && separate.Initialize(f.params) &&
+          !half.IsMet() && !any.IsMet() && separate.IsMet(), "no investment");
+    auto& x = f.orders.players.at(3);
+    x.received[0] = 2;
+    f.envoys.token.Emit(f.a, f.x, 2, 0, false);
+    check(!any.IsMet() && separate.IsMet(), "context needs tokens");
+    x.received[1] = 4;
+    f.envoys.token.Emit(f.b, f.x, 4, 1, true);
+    check(!any.IsMet() && any.Test() == Met && separate.IsMet() && separate.Test() == NotMet,
+          "context token changes leave cached result untouched");
+    f.envoys.token.Emit(f.a, f.y, 1, 0, true);
+    check(!half.IsMet() && any.IsMet() && !separate.IsMet(), "strict half and any recipient");
+    x.virtual_tokens[0] = 1;
+    half.OnPlayerGaveInfluenceToken(f.a, f.x, 1);
+    check(half.IsMet(), "virtual tokens count");
+    x.virtual_tokens[0] = 0;
+    x.received[1] = 3;
+    check(half.Test() == Met, "truncate percent product");
+    x.received[1] = 1 << 30;
+    x.received[0] = 0;
+    check(half.Test() == Met && separate.Test() == Met, "signed 32-bit product wraps before division");
+    x.received[1] = x.received[0] = 3;
+    x.kind = influence::Kind::free_cities;
+    check(half.Test() == NotMet && separate.Test() == NotMet, "free cities only in wider scan");
+    x.kind = influence::Kind::barbarian;
+    separate.OnPlayerGaveInfluenceToken(f.a, f.x, -1);
+    check(separate.IsMet(), "barbarians excluded");
+    x.kind = influence::Kind::minor;
+    f.params.context = std::make_shared<ModifierObject>(3);
+    x.received[3] = 1;
+    check(any.Initialize(f.params) && !any.IsMet() && separate.Initialize(f.params) &&
+          !separate.IsMet(), "only competing skips the context's own row");
+    f.orders.alive.clear();
+    check(half.Test() == NotMet && separate.Test() == Met, "empty roster");
+}
+
+void involvement() {
+    Fixture f;
+    PlayerConqueringAllyingMinors involved(f.q, f.envoys);
+    PlayerNotInvolvedMinors clear(f.q, f.envoys);
+    check(involved.Initialize(f.params) && clear.Initialize(f.params) &&
+          !involved.IsMet() && clear.IsMet(), "neither war nor occupation nor suzerainty");
+    auto& kind = f.orders.players.at(3).kind;
+    auto& war = f.game.war_types[f.game.index(0, 3)];
+    war = 0;
+    f.r.war.Emit(f.b, f.x, 0, false);
+    check(!involved.IsMet() && clear.IsMet() && f.envoys.HasActiveDOWOnMinor(0),
+          "war between others ignored");
+    f.r.war.Emit(f.x, f.a, 0, true);
+    check(involved.IsMet() && !clear.IsMet(), "defender also qualifies");
+    for (auto excluded : {influence::Kind::major, influence::Kind::barbarian, influence::Kind::free_cities}) {
+        kind = excluded;
+        check(!f.envoys.HasActiveDOWOnMinor(0), "war status excludes special civilizations");
+    }
+    kind = influence::Kind::other;
+    check(f.envoys.HasActiveDOWOnMinor(0), "war excludes only three kinds");
+    war = -1;
+    f.r.peace.Emit(f.x, f.c);
+    check(involved.IsMet() && !clear.IsMet(), "peace between others ignored");
+    f.r.peace.Emit(f.a, f.x);
+    check(!involved.IsMet() && clear.IsMet(), "peace refresh");
+    kind = influence::Kind::free_cities;
+    f.levy[3].suzerain = 0;
+    f.envoys.token.Emit(f.c, f.x, 1, 2, false);
+    check(!involved.IsMet() && clear.IsMet(), "recipient alone does not trigger");
+    f.envoys.token.Emit(f.a, f.y, -1, 1, false);
+    check(involved.IsMet() && !clear.IsMet(), "suzerain scan includes free cities");
+    kind = influence::Kind::barbarian;
+    involved.OnPlayerGaveInfluenceToken(f.a, f.y, 0);
+    clear.OnPlayerGaveInfluenceToken(f.a, f.y, 0);
+    check(!involved.IsMet() && clear.IsMet(), "barbarian suzerainty ignored");
+    f.levy[3].suzerain = -1;
+    found_city::Player towns;
+    religion::PlayerReligion religion{0};
+    auto& city = towns.cities.try_emplace(4, WorkerCityID{0, 4}, religion).first->second;
+    f.game.sources[0].cities = &towns;
+    for (Int original : {0, 1, 3}) {
+        city.identity.original_owner = original;
+        check(!f.envoys.HasConqueredMinor(0), "own city, major and barbarian ignored");
+    }
+    kind = influence::Kind::free_cities;
+    f.orders.alive = {0, 1, 2, 4};
+    check(f.envoys.HasConqueredMinor(0), "original owner can be defeated");
+    f.game.sources[0].roster = &f.players[0];
+    check(!f.envoys.HasConqueredMinor(0), "city outside live roster");
+    f.players[0].city_order.push_back(4);
+    involved.OnWarDeclared(f.a, f.b, 0);
+    clear.OnWarDeclared(f.a, f.b, 0);
+    check(involved.IsMet() && !clear.IsMet(), "captured noncapital counts");
+    f.players[0].city_order.clear();
+    involved.OnPeaceDeclared(f.b, f.a);
+    clear.OnPeaceDeclared(f.b, f.a);
+    check(!involved.IsMet() && clear.IsMet(), "losing last captured city");
+}
+
 void protection() {
     Fixture f;
     Treasury treasury{3};
@@ -188,6 +289,8 @@ int main() try {
     suzerain();
     types();
     unique_bonus();
+    competition();
+    involvement();
     protection();
     return 0;
 } catch (const std::exception& e) {

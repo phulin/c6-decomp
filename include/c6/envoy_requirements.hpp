@@ -16,6 +16,9 @@ struct EnvoyQueries {
     std::function<std::optional<Int>(std::uint32_t)> inherited_leader{};
     Signal<const PlayerView&, const PlayerView&, Int, Int, bool> token{};
     Signal<const PlayerView*, bool> disabled{};
+
+    [[nodiscard]] bool HasConqueredMinor(Int subject) const;
+    [[nodiscard]] bool HasActiveDOWOnMinor(Int subject) const;
 };
 
 class EnvoyRequirement : public RelationRequirement {
@@ -79,6 +82,45 @@ public:
     void OnTurnStarted(View);
 private:
     WarCountBounds bounds_;
+};
+
+class PlayerCompetingMinors final : public EnvoyRequirement {
+public:
+    PlayerCompetingMinors(PlayerQueries queries, EnvoyQueries& envoys, Int percent_q8 = 0)
+        : EnvoyRequirement(std::move(queries), envoys), percent_(percent_q8 >> 8) {}
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnPlayerGaveInfluenceToken(View, View, Int);
+private:
+    Int percent_;
+};
+
+class PlayerNotCompetingMinors final : public EnvoyRequirement {
+public:
+    using EnvoyRequirement::EnvoyRequirement;
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnPlayerGaveInfluenceToken(View, View, Int);
+};
+
+class PlayerConqueringAllyingMinors final : public EnvoyRequirement {
+public:
+    using EnvoyRequirement::EnvoyRequirement;
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnWarDeclared(View, View, Int);
+    void OnPeaceDeclared(View, View);
+    void OnPlayerGaveInfluenceToken(View, View, Int);
+};
+
+class PlayerNotInvolvedMinors final : public EnvoyRequirement {
+public:
+    using EnvoyRequirement::EnvoyRequirement;
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnWarDeclared(View, View, Int);
+    void OnPeaceDeclared(View, View);
+    void OnPlayerGaveInfluenceToken(View, View, Int);
 };
 
 } // namespace c6::requirements

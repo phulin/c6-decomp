@@ -1,6 +1,7 @@
 #include "c6/envoy_requirements.hpp"
 
 #include "c6/envoy_orders.hpp"
+#include "c6/found_city.hpp"
 #include "c6/relations.hpp"
 #include "c6/stats.hpp"
 
@@ -150,6 +151,194 @@ State PlayerCityStateProtector::Test() {
 void PlayerCityStateProtector::OnTurnStarted(View player) {
     const auto* p = ResolvePlayer(GetContext());
     if (p && p->player.id == player.player.id) Invalidate();
+}
+
+// Linux XP2 RVA 0x2aacc20
+bool EnvoyQueries::HasConqueredMinor(Int subject) const {
+    const auto& src = world.relations.sources.at(subject);
+    if (!src.cities) return false;
+    auto taken = [this](const found_city::Record& city) {
+        const Int original = city.identity.original_owner;
+        if (city.key.owner == original) return false;
+        const auto kind = orders.players.at(original).kind;
+        return kind != influence::Kind::major && kind != influence::Kind::barbarian;
+    };
+    if (src.roster) {
+        for (Int id : src.roster->city_order)
+            if (taken(src.cities->cities.at(id))) return true;
+    } else {
+        for (const auto& [id, city] : src.cities->cities)
+            if (taken(city)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aacd00
+bool EnvoyQueries::HasActiveDOWOnMinor(Int subject) const {
+    for (Int other : orders.alive) {
+        if (subject == other || !world.IsAtWarWith(subject, other)) continue;
+        const auto kind = orders.players.at(other).kind;
+        if (kind != influence::Kind::barbarian && kind != influence::Kind::major &&
+            kind != influence::Kind::free_cities) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23b8c40
+bool PlayerCompetingMinors::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = envoys_.token.Subscribe(
+        // Linux XP2 RVA 0x2412250
+        [this](View a, View b, Int amount, Int, bool) { OnPlayerGaveInfluenceToken(a, b, amount); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b8df0
+State PlayerCompetingMinors::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!context || !subject) return NotMet;
+    const Int player = subject->player.id;
+    const auto& orders = envoys_.orders;
+    for (Int id : orders.alive) {
+        if (id == context->player.id || orders.players.at(id).kind != influence::Kind::minor) continue;
+        const Int tokens = orders.GetTokensReceived(id, context->player.id);
+        if (!tokens) continue;
+        const auto product = static_cast<Int>(static_cast<std::uint32_t>(tokens) * percent_);
+        if (orders.GetTokensReceived(id, player) > product / 100) return Met;
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23b8f20
+void PlayerCompetingMinors::OnPlayerGaveInfluenceToken(View sender, View, Int) {
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (subject && &subject->player == &sender.player) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c1720
+bool PlayerNotCompetingMinors::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = envoys_.token.Subscribe(
+        // Linux XP2 RVA 0x2415a30
+        [this](View a, View b, Int amount, Int, bool) { OnPlayerGaveInfluenceToken(a, b, amount); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c1850
+State PlayerNotCompetingMinors::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!context || !subject) return NotMet;
+    const Int player = subject->player.id;
+    const auto& orders = envoys_.orders;
+    for (Int id : orders.alive) {
+        const auto kind = orders.players.at(id).kind;
+        if (kind == influence::Kind::major || kind == influence::Kind::barbarian) continue;
+        if (orders.GetTokensReceived(id, context->player.id) && orders.GetTokensReceived(id, player) > 0)
+            return NotMet;
+    }
+    return Met;
+}
+
+// Linux XP2 RVA 0x23c1980
+void PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken(View sender, View, Int) {
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (subject && &subject->player == &sender.player) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b8f80
+bool PlayerConqueringAllyingMinors::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x2412330
+        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+    handles_[1] = world_.peace.Subscribe(
+        // Linux XP2 RVA 0x2412410
+        [this](View a, View b) { OnPeaceDeclared(a, b); });
+    handles_[2] = envoys_.token.Subscribe(
+        // Linux XP2 RVA 0x24124f0
+        [this](View a, View b, Int amount, Int, bool) { OnPlayerGaveInfluenceToken(a, b, amount); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b9220
+State PlayerConqueringAllyingMinors::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!context || !subject) return NotMet;
+    const Int player = subject->player.id;
+    const auto& orders = envoys_.orders;
+    if (envoys_.HasActiveDOWOnMinor(player) || envoys_.HasConqueredMinor(player)) return Met;
+    for (Int id : orders.alive) {
+        const auto kind = orders.players.at(id).kind;
+        if (kind == influence::Kind::major || kind == influence::Kind::barbarian) continue;
+        if (orders.GetSuzerain(id) == player) return Met;
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23b9340
+void PlayerConqueringAllyingMinors::OnWarDeclared(View a, View b, Int) {
+    if (SubjectInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b9390
+void PlayerConqueringAllyingMinors::OnPeaceDeclared(View a, View b) {
+    if (SubjectInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b93e0
+void PlayerConqueringAllyingMinors::OnPlayerGaveInfluenceToken(View sender, View, Int) {
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (subject && &subject->player == &sender.player) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c19e0
+bool PlayerNotInvolvedMinors::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x2415b10
+        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+    handles_[1] = world_.peace.Subscribe(
+        // Linux XP2 RVA 0x2415bf0
+        [this](View a, View b) { OnPeaceDeclared(a, b); });
+    handles_[2] = envoys_.token.Subscribe(
+        // Linux XP2 RVA 0x2415cd0
+        [this](View a, View b, Int amount, Int, bool) { OnPlayerGaveInfluenceToken(a, b, amount); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c1c80
+State PlayerNotInvolvedMinors::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!context || !subject) return NotMet;
+    const Int player = subject->player.id;
+    const auto& orders = envoys_.orders;
+    if (envoys_.HasActiveDOWOnMinor(player) || envoys_.HasConqueredMinor(player)) return NotMet;
+    for (Int id : orders.alive) {
+        const auto kind = orders.players.at(id).kind;
+        if (kind == influence::Kind::major || kind == influence::Kind::barbarian) continue;
+        if (orders.GetSuzerain(id) == player) return NotMet;
+    }
+    return Met;
+}
+
+// Linux XP2 RVA 0x23c1d90
+void PlayerNotInvolvedMinors::OnWarDeclared(View a, View b, Int) {
+    if (SubjectInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c1de0
+void PlayerNotInvolvedMinors::OnPeaceDeclared(View a, View b) {
+    if (SubjectInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c1e30
+void PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken(View sender, View, Int) {
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (subject && &subject->player == &sender.player) Invalidate();
 }
 
 } // namespace c6::requirements
