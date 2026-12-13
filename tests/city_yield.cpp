@@ -343,9 +343,11 @@ void CheckFaith() {
 void CheckProduction() {
     Fixture f;
     auto& y = f.yields;
-    y.building = {2, 288};
-    y.unit = {3, 224};
-    y.district = {4, 256};
+    y.ChangeBuildingProductionBonus(2);
+    y.ChangeUnitProductionBonus(3);
+    y.ChangeDistrictProductionBonus(4);
+    f.queue.building_q8 = 288;
+    f.queue.city_unit_q8 = 224;
     GameAttribute a;
     a.base.total_q8 = 1;
     y.AddProductionSpecificYield(a, food, unit_kind);

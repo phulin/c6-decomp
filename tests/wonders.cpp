@@ -1277,7 +1277,7 @@ void construction() {
     f.world.removable_improvements.insert(1);
     f.other(1).feature = 1;
     q.ChangeWonderAdjacentNaturalWonderProductionModifier(50, 1);
-    f.row.rules.river_q8 = 512;
+    q.ChangeRiverWonderProductionModifier(100);
 
     std::vector<int> order;
     site.pre_create = [&](int, int) { order.push_back(1); };

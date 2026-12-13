@@ -481,19 +481,58 @@ Index CityYields::GetYieldOffsetFromFaith(Index yield) const {
     return multiply(CalculateYield(faith).Value(), percent) / 100;
 }
 
+// Linux XP2 RVA 0x24202c0
+void CityYields::ChangeBuildingProductionBonus(Index delta) {
+    building.bonus = add(building.bonus, delta);
+}
+
+// Linux XP2 RVA 0x289c2c0
+Index CityYields::GetBuildingProductionBonus() const {
+    return building.bonus;
+}
+
+// Linux XP2 RVA 0x24202f0
+void CityYields::ChangeDistrictProductionBonus(Index delta) {
+    district.bonus = add(district.bonus, delta);
+}
+
+// Linux XP2 RVA 0x289c290
+Index CityYields::GetDistrictProductionBonus() const {
+    return district.bonus;
+}
+
+// Linux XP2 RVA 0x2420320
+void CityYields::ChangeUnitProductionBonus(Index delta) {
+    unit.bonus = add(unit.bonus, delta);
+}
+
+// Linux XP2 RVA 0x289c260
+Index CityYields::GetUnitProductionBonus() const {
+    return unit.bonus;
+}
+
 // Linux XP2 RVA 0x28965a0
 void CityYields::AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const {
     if (yield != rules.defs.types.production) return;
-    const ProductionYield* effect;
+    Index bonus, multiplier;
     switch (kind) {
-    case 0xd8a30267u: effect = &building; break;
-    case 0x080d3734u: effect = &district; break;
-    case 0x15d11e18u: effect = &unit; break;
+    case 0xd8a30267u:
+        bonus = GetBuildingProductionBonus();
+        multiplier = queue.GetBuildingProductionModifier();
+        break;
+    case 0x080d3734u:
+        bonus = GetDistrictProductionBonus();
+        multiplier = queue.GetDistrictProductionModifier();
+        break;
+    case 0x15d11e18u:
+        bonus = GetUnitProductionBonus();
+        multiplier = queue.GetCityUnitProductionModifier();
+        break;
     default: return;
     }
-    value.base.total_q8 = add(value.base.total_q8, q8(effect->bonus));
-    if (effect->multiplier_q8 != 256) {
-        const auto percent = multiply(q8(100), add(effect->multiplier_q8, -256));
+    value.base.total_q8 = add(value.base.total_q8, q8(bonus));
+    if (multiplier != 256) {
+        const auto percent = multiply(q8(100), add(multiplier, -256));
         const auto rounded = (percent >> 8) + ((percent >> 7) & 1);
         value.modifier.total_q8 = add(value.modifier.total_q8, q8(rounded));
     }

@@ -383,7 +383,7 @@ void wonder_production() {
     f.unchanged_rng();
 }
 
-void harvest() {
+void check_harvest() {
     Fixture f;
     f.wonder();
     pc::HarvestWonder command(f.commands);
@@ -437,5 +437,5 @@ int main() {
     districts();
     projects();
     wonder_production();
-    harvest();
+    check_harvest();
 }

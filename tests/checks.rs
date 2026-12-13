@@ -142,6 +142,7 @@ cpp_checks!(standing_requirements);
 cpp_checks!(research);
 cpp_checks!(research_init);
 cpp_checks!(production);
+cpp_checks!(production_modifiers);
 cpp_checks!(city_operation_requests);
 cpp_checks!(training);
 cpp_checks!(movement);

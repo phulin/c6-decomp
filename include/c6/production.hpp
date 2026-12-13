@@ -333,6 +333,9 @@ struct TrainingDefinition {
     bool enabled_by_religion = false, requires_inquisition = false, spy = false, trader = false;
     std::int32_t religious_strength = 0, hero_class = -1;
     std::uint32_t hash = 0;
+    // Optional native string pointers distinguish a null field from an empty name.
+    std::optional<std::string> domain_name{}, promotion_class{};
+    std::int32_t civic_era = -1, tech_era = -1;
 };
 
 struct PlayerUnitProduction {
@@ -352,6 +355,7 @@ struct PlayerUnitProduction {
     std::int32_t spy_capacity = 0;
     const PlayerEspionage* espionage = nullptr;
     const trade::Player* trade = nullptr;
+    void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
     [[nodiscard]] bool FindFreePass(std::int32_t index) const;
     [[nodiscard]] bool IsBuildDisabled(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetCorpsArmyUnlockCivic(bool land, bool corps) const;
@@ -515,6 +519,7 @@ struct BuildingDefinition {
     // Resolved Building_XP2 row, zero multipliers when absent.
     std::int32_t cost_per_tile = 0, cost_per_sea_level = 0;
     bool requires_placement = false, nuclear_reactor = false;
+    std::int32_t civic_era = -1, tech_era = -1;
 };
 
 struct CityCombat;
@@ -682,6 +687,7 @@ struct ZoningDefinition {
     std::string military_domain{};
     bool coast = false, adjacent_land = false, no_adjacent_city = false, aqueduct = false;
     std::span<const std::int32_t> required_features{}, valid_terrains{};
+    bool present = true;
 };
 
 struct DistrictCreationUnit {
@@ -778,8 +784,6 @@ struct DistrictProduction {
     plot_yield::Rules& world;
     std::vector<DistrictWork*> districts; // Resolved city order. The map owns the records.
     std::int32_t center = -1, repair_percent = default_repair_percent;
-    std::vector<std::int32_t> feature_multipliers_q8{};
-    std::int32_t river_q8 = 256, adjacent_city_river_q8 = 256;
     std::function<bool(std::int32_t direction)> river_crossing{};
     std::function<bool(std::int32_t plot, bool)> occupied_by_enemy{};
     std::function<bool(std::int32_t index, std::int32_t plot)> can_zone{};
@@ -874,6 +878,7 @@ struct ProjectDefinition {
     std::optional<std::int32_t> product_resource{};
     // Base project row, distinct from the XP2 required_building above.
     std::int32_t prerequisite_resource = -1, prerequisite_building = -1;
+    bool space_race = false, present = true;
 };
 
 struct ProjectStats {
@@ -925,7 +930,6 @@ struct ProjectProduction {
     OuterDefenseRepair* repair = nullptr;
     const BuildingCompletion* buildings = nullptr;
     ProductionRules visual_rules{};
-    std::function<std::int32_t(std::int32_t building)> building_multiplier_q8{};
     std::function<void(std::int32_t building)> remove_building{}, create_building{};
     std::function<void()> move_capital{};
     std::function<void(std::int32_t)> started{}, player_signal{}, game_signal{};
@@ -979,6 +983,10 @@ struct QueueEffects {
 
 struct CityBuildQueue {
     std::vector<BuildQueueNode> entries;
+    [[nodiscard]] const std::vector<BuildQueueNode>& GetQueue() const noexcept;
+    [[nodiscard]] std::vector<BuildQueueNode>& GetQueue() noexcept;
+    [[nodiscard]] bool IsEmpty() const noexcept;
+    [[nodiscard]] bool IsEmpty() noexcept;
     [[nodiscard]] const BuildQueueNode* Front() const noexcept;
     [[nodiscard]] BuildQueueNode* Front() noexcept;
     std::vector<std::int32_t> units_q8;
@@ -995,7 +1003,12 @@ struct CityBuildQueue {
     QueueEffects effects{};
     std::vector<CityUnitModifier> unit_modifiers{};
     std::vector<std::int16_t> zoning_plots{};
-    std::vector<std::int32_t> district_multipliers_q8{}, project_multipliers_q8{};
+    // One Q8 factor per definition, initialized to 256 when loading the catalog.
+    std::vector<std::int32_t> building_multipliers_q8{}, district_multipliers_q8{}, project_multipliers_q8{};
+    std::vector<std::int32_t> district_feature_multipliers_q8{};
+    std::int32_t wonder_q8 = 256, river_wonder_q8 = 256, river_district_q8 = 256;
+    std::int32_t building_q8 = 256, non_wonder_q8 = 256, city_unit_q8 = 256, district_q8 = 256;
+    std::int32_t adjacent_city_river_building_q8 = 256, adjacent_city_river_district_q8 = 256;
     std::int32_t strategic_resource_modifier_q8 = 0;
 
     [[nodiscard]] std::int32_t GetZoningPlot(std::int32_t index) const noexcept;
@@ -1038,6 +1051,27 @@ struct CityBuildQueue {
     void UpdateProjectProgress(const BuildQueueNode& node, const ProductionRules& rules,
         ProgressUpdateParameters& update);
     bool CheckIfProjectFinished(const ProductionRules& rules, BuildProgressStatus& status);
+
+    void ChangeBuildingProductionModifier(std::int32_t index, std::int32_t percent);
+    void ChangeDistrictProductionModifier(std::int32_t index, std::int32_t percent);
+    void ChangeProjectProductionModifier(std::int32_t index, std::int32_t percent);
+    void ChangeDistrictProductionModifier(std::int32_t percent) noexcept;
+    void ChangeRiverDistrictProductionModifier(std::int32_t percent) noexcept;
+    void ChangeRiverWonderProductionModifier(std::int32_t percent) noexcept;
+    void ChangeWonderProductionModifier(std::int32_t percent) noexcept;
+    void ChangeBuildingProductionModifier(std::int32_t percent) noexcept;
+    void ChangeBuildingNonWonderProductionModifier(std::int32_t percent) noexcept;
+    void ChangeCityUnitProductionModifier(std::int32_t percent) noexcept;
+    void ChangeAdjacentCityRiverBuildingProductionModifier(std::int32_t percent) noexcept;
+    void ChangeAdjacentCityRiverDistrictProductionModifier(std::int32_t percent) noexcept;
+    void ChangeDistrictAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature);
+    [[nodiscard]] std::int32_t GetBuildingProductionMultiplier(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetBuildingNonWonderProductionModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetAdjacentCityRiverBuildingProductionMultiplier() const noexcept;
+    [[nodiscard]] std::int32_t GetCityUnitProductionModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetDistrictProductionModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetBuildingProductionModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetAdjacentCityRiverBuildingProductionMultiplierCalculated(std::int32_t index) const;
 
     void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
     void ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent);

@@ -7,8 +7,10 @@ building bonuses, shared overflow, deferred salvage and the previous type
 hash. Two orders for the same unit share progress even if their formations
 differ. A completed front consumes one order at most.
 
-The caller supplies the definition hash, yield and resolved modifiers for
-the item being evaluated. Whole costs can come from the bound catalog
+The caller supplies the definition hash, yield and government inputs for
+the item being evaluated. The [production effects](#production-effects)
+update the queue multipliers and city bonuses. Whole costs can come
+from the bound catalog
 or an explicit cost in the rules. With unit training bound, the
 per-unit multiplier comes from player and city state. For an update, use the current
 formation's cost. For a front turn estimate or unit percent, XP2 asks for
@@ -56,6 +58,97 @@ all ones before reading both attribute values and applying progress.
 Bind these operations through `BuildYields`. The resolved Q8 overload
 assumes the caller has no pending project state. The generic yield also
 includes its own modifiers, which can affect the overflow cap.
+
+## Production effects
+
+The [function records](functions/production_modifiers.tsv) cover the queue
+accessors, production factors, flat city bonuses and effect handlers. Both
+`GetQueue` overloads return references to the same ordered storage.
+`IsEmpty` checks its size even when the front has an invalid definition
+index. Direct storage edits bypass order hooks.
+
+Use `production_modifiers::Arguments` with the values returned by the
+argument processor. Supply resolved definition indices, signed Q8 amounts
+and the original domain and promotion names. A scalar amount defaults to
+zero. List arguments retain order and duplicates up to 32 entries each.
+The caller decides when to initialize, apply and remove each effect.
+Automatic registration, requirement evaluation and dispatch are external.
+
+### Multiplier ownership and order
+
+* The nine queue scalars at native offsets `0x308` through `0x328` start
+  at 256 Q8, as seen in Reset at `0x284cf0f`. Size the building, district,
+  project and both feature multiplier vectors with 256 per definition.
+  A unit's city contribution starts at zero and its player factor at 256.
+  The city stores whole bonus amounts separately in `CityYields`.
+* Each change converts its signed percentage through binary32 times
+  0.01 and then to Q8. Apply and removal round separately. For example,
+  adding 10 percent and removing it changes 256 to 281 to 255. A project
+  index of −1 skips the write at `0x241fa8d`. Other indexed changes need
+  valid vectors and use checked access in the standalone model.
+* `AddProductionSpecificYield` at `0x28965a0` adds the flat amount for a
+  unit, building or district and rounds that category's multiplier to a
+  whole percentage. The generic yield used for overflow gets neither.
+  The queue then applies the item multiplier during estimates and progress.
+  The all-building effect defaults to including wonders. An explicit false
+  selects a separate non-wonder factor in the queue progress and estimate
+  paths. The wonder-only multiplier uses its own slot.
+* The building factor vector takes precedence over the supplied item
+  factor when initialized. A project that grants a building reads that
+  same vector at `0x2854711`. An empty vector leaves the project factor
+  unchanged. An unbound order can still supply resolved plot factors.
+  Bind the district manager's map, city center and river crossing query for
+  both building and district city-edge checks. The building path at
+  `0x28527b0` requires a factor above one, adjacent plots and a crossing
+  from the center toward the saved construction site. A wonder instead
+  uses its river status and neighboring feature factors.
+
+### Target selection
+
+* `AdjustBuildingProduction` scans each specified prerequisite district
+  before visiting explicit building types through player replacement.
+  Overlapping targets stack. `AdjustDistrictBuildingProduction` instead
+  appends a district and amount pair. Removal erases the first exact match.
+* `AdjustDistrictProduction` replaces its own district index on both
+  calls, including when replacement produces −1. For the all-district
+  scan, `NotSpecialty` skips population-requiring rows during application
+  at `0x2344b19`. Removal skips the opposite group at `0x2344bb9`.
+  District and project scans treat `present = false` as a null definition.
+  The space race effect additionally requires the space race flag.
+* Era ranges default to the chronology of the first and last collection
+  entries. Each present civic and technology prerequisite must fall within
+  the inclusive range. The military effect excludes missing formation
+  classes and class 2. A null promotion name bypasses its class filter.
+  The promotion and era effect requires an exact name. Its manager call
+  through vtable slot `+0xd8` resolves at relocation `0x3ab3218` to
+  `GetEra` at `0x26afa70`. Without a usable prerequisite it returns the
+  starting chronology, or −1 without a context. Otherwise it returns the
+  collection index of the later prerequisite, with technology winning ties.
+* A unit effect uses the city interface before the player interface.
+  A present but null city fails even if the player is available. At least
+  one amount is required. The unit's original position selects the amount
+  even if preceding replacements failed. Beyond the last amount the first
+  amount applies again. Supply the unit training binding for its live
+  replacement table and player, or bind its replacement callback.
+
+### Evidence
+
+I checked the pinned Linux XP2 instructions and read the Granary capture
+under `c6-re/artifacts/linux-granary-growth/native-1`. In the read-only
+`rules/gameplay.sqlite`, the two Ikkil district and wonder effects specify
+50 percent for feature hash `0x1ddfb95a`. The queue writer at `0x284c220`
+places the nine scalar factors before the two hash-indexed feature arrays.
+In `action/granary-round-1/after-player-0-0.bin` those scalars begin at
+byte 7213 and all equal 256. Arrays at 7249 and 7501 each contain 31 rows.
+Only feature 27 differs from 256, with value 384 at bytes 7473 and 7725.
+The same values occur at 7565 and 7817 in `action/before-player-0-0.bin`.
+
+`CheckRecordedGranaryFactors` reproduces the nine scalars and both arrays
+from supplied effect inputs. This checks the saved values only. The capture
+does not isolate either apply or removal. Other cases use synthetic
+definitions and disassembly-derived results, including two activations with
+a prevalidated building. No engine ran. The handlers have no direct RNG
+calls. Callback effects and any draws they make remain outside these checks.
 
 ## Build requests and admission
 
@@ -607,8 +700,8 @@ Bound district and project orders read costs, hashes and local multipliers
 from their context. The generic and district government percentages still
 come from `ProductionRules`.
 
-Size the two new Q8 multiplier vectors by definition and initialize them
-to 256. Initialize `zoning_plots` to −1. A node's `plot` is its resolved
+Initialize the district and project Q8 multiplier vectors to 256 per
+definition. Initialize `zoning_plots` to −1. A node's `plot` is its resolved
 order location. A district's zoning plot is independent of that field.
 Supply `rules_for` if a rejection can expose an order without a bound cost.
 `AddProgress` checks that new front after clearing carry. Overflow still uses

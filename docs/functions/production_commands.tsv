@@ -12,9 +12,9 @@ rva	implementation	test	status	limits
 0x2d80210	c6::production_commands::DistrictProduction::CanStart	tests/production_commands.cpp districts	implemented	-
 0x2d80380	c6::production_commands::DistrictProduction::Start	tests/production_commands.cpp districts	implemented	-
 0x2d805a0	c6::production_commands::DistrictProduction::MakeRequest	tests/production_commands.cpp registration	implemented	-
-0x2d835f0	c6::production_commands::HarvestWonder::HarvestWonder	tests/production_commands.cpp harvest	implemented	-
-0x2d83610	c6::production_commands::HarvestWonder::CanStart	tests/production_commands.cpp harvest	implemented	-
-0x2d83620	c6::production_commands::HarvestWonder::Start	tests/production_commands.cpp harvest	implemented	Only reachable through unchecked dispatch.
+0x2d835f0	c6::production_commands::HarvestWonder::HarvestWonder	tests/production_commands.cpp check_harvest	implemented	-
+0x2d83610	c6::production_commands::HarvestWonder::CanStart	tests/production_commands.cpp check_harvest	implemented	-
+0x2d83620	c6::production_commands::HarvestWonder::Start	tests/production_commands.cpp check_harvest	implemented	Only reachable through unchecked dispatch.
 0x2d838d0	c6::production_commands::HarvestWonder::MakeRequest	tests/production_commands.cpp registration	implemented	-
 0x2d8f4e0	c6::production_commands::ProjectProduction::ProjectProduction	tests/production_commands.cpp projects	implemented	-
 0x2d8f500	c6::production_commands::ProjectProduction::CanStart	tests/production_commands.cpp projects	implemented	-

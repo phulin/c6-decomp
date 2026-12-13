@@ -1570,10 +1570,10 @@ void CheckDistrictProgress() {
     Check(q.GetZoningPlot(0) == 503 && q.GetZoningPlot(4) == -1 && q.HasDistrictBeenPlaced(0) &&
           q.GetDistrictConstructionPlot(0) == 503 && q.GetDistrictConstructionPlot(-1) == -1,
           "signed short zoning location");
-    work.river_q8 = 384;
-    work.adjacent_city_river_q8 = 320;
+    q.ChangeRiverDistrictProductionModifier(50);
+    q.ChangeAdjacentCityRiverDistrictProductionModifier(25);
     work.river_crossing = [&](int d) { return d == f.map.GetDirectionToPlot(502, 503); };
-    work.feature_multipliers_q8 = {384, 128};
+    q.district_feature_multipliers_q8 = {384, 128};
     f.world.plots[503].river = true;
     f.world.plots[502].feature = f.world.plots[504].feature = 0;
     f.world.plots[503].feature = 1;
@@ -1785,7 +1785,7 @@ void CheckProjectCosts() {
           "cost group increment and base multiplier");
     q.project_multipliers_q8[0] = 301;
     def.create_building = 2;
-    f.work.building_multiplier_q8 = [](int index) { return index == 2 ? 307 : 0; };
+    q.building_multipliers_q8 = {256, 256, 307};
     Check(q.GetProjectProductionMultiplier(0) == 360 && q.GetTurnsLeft({}, 256) == 26,
           "created building bonus scales project estimate");
 }

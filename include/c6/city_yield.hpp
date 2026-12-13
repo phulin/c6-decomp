@@ -24,7 +24,6 @@ struct CityYieldEffects {
 
 struct ProductionYield {
     std::int32_t bonus = 0;
-    std::int32_t multiplier_q8 = 256;
 };
 
 struct DistrictCopy {
@@ -191,6 +190,12 @@ struct CityYields {
     [[nodiscard]] Index GetCalculatedYieldByNumberOfResources(Index yield) const;
     [[nodiscard]] Index CalculateYieldPerTerrainType(Index yield) const;
     [[nodiscard]] Index GetYieldOffsetFromFaith(Index yield) const;
+    void ChangeBuildingProductionBonus(Index delta);
+    [[nodiscard]] Index GetBuildingProductionBonus() const;
+    void ChangeDistrictProductionBonus(Index delta);
+    [[nodiscard]] Index GetDistrictProductionBonus() const;
+    void ChangeUnitProductionBonus(Index delta);
+    [[nodiscard]] Index GetUnitProductionBonus() const;
     void AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const;
     [[nodiscard]] GameAttribute CalculateProductionSpecificYield(Index yield, Hash kind) const;
     [[nodiscard]] Index GetCityHappinessYieldModifier(Happiness level, Index yield) const;

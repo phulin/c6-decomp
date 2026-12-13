@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x28962e0	c6::CityYields::GetYieldFromIncomingTradeRoutes	tests/city_yield.cpp CheckBase	implemented	Trade manager calculation supplied.
 0x2896330	c6::CityYields::GetYieldFromMajorTradePartners	tests/city_yield.cpp CheckBase	implemented	Supplied count of outgoing major partners.
 0x28963f0	c6::CityYields::CalculateYieldPerTerrainType	tests/city_yield.cpp CheckTiles	implemented	Supplied working city IDs by plot.
-0x28965a0	c6::CityYields::AddProductionSpecificYield	tests/city_yield.cpp CheckProduction	implemented	City bonuses and queue multipliers supplied per production kind.
+0x28965a0	c6::CityYields::AddProductionSpecificYield	tests/city_yield.cpp CheckProduction	implemented	Reads city bonuses and live queue multipliers per production kind.
 0x28968f0	c6::CityYields::CalculateProductionSpecificYield	tests/city_yield.cpp CheckProduction	implemented	-
 0x2896d00	c6::CityYields::CalculateRegionalYield	tests/city_yield.cpp CheckRegional	implemented	Regional selection lambda. Supplied city list, power and district adjustments.
 0x2896ff0	c6::CityYields::IsAllowIncomingRegionalStacking	tests/city_yield.cpp CheckRegional	implemented	-

@@ -1,0 +1,118 @@
+rva	implementation	test	status	limits
+0x1fe2420	c6::CityBuildQueue::IsEmpty	tests/production_modifiers.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
+0x1fe6b80	c6::CityBuildQueue::GetQueue	tests/production_modifiers.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
+0x1fe6ee0	c6::CityBuildQueue::GetQueue	tests/production_modifiers.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
+0x2344930	c6::production_modifiers::AdjustAllDistrictProductionModifier::Initialize	tests/production_modifiers.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23449b0	c6::production_modifiers::AdjustAllDistrictProductionModifier::Apply	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23449d0	c6::production_modifiers::AdjustAllDistrictProductionModifier::Remove	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x2344a10	c6::production_modifiers::AdjustAllDistrictsProduction::Initialize	tests/production_modifiers.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2344ac0	c6::production_modifiers::AdjustAllDistrictsProduction::Apply	tests/production_modifiers.cpp CheckDistricts	implemented	-
+0x2344b60	c6::production_modifiers::AdjustAllDistrictsProduction::Remove	tests/production_modifiers.cpp CheckDistricts	implemented	NotSpecialty selects population-requiring rows on removal.
+0x2344c20	c6::production_modifiers::AdjustAllProjectsProduction::Initialize	tests/production_modifiers.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2344ca0	c6::production_modifiers::AdjustAllProjectsProduction::Apply	tests/production_modifiers.cpp CheckProjects	implemented	-
+0x2344d30	c6::production_modifiers::AdjustAllProjectsProduction::Remove	tests/production_modifiers.cpp CheckProjects	implemented	-
+0x2344fa0	c6::production_modifiers::AdjustBuildingProduction::Initialize	tests/production_modifiers.cpp CheckBuildings	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2345150	c6::production_modifiers::AdjustBuildingProduction::Apply	tests/production_modifiers.cpp CheckBuildings	implemented	-
+0x23452a0	c6::production_modifiers::AdjustBuildingProduction::Remove	tests/production_modifiers.cpp CheckBuildings	implemented	-
+0x23459f0	c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::Initialize	tests/production_modifiers.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2345ba0	c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::Apply	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x2345de0	c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::Remove	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x23463c0	c6::production_modifiers::AdjustCityCorpsArmyProduction::Initialize	tests/production_modifiers.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2346500	c6::production_modifiers::AdjustCityCorpsArmyProduction::Apply	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x2346600	c6::production_modifiers::AdjustCityCorpsArmyProduction::Remove	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x2347420	c6::production_modifiers::AdjustCityProductionBuilding::Initialize	tests/production_modifiers.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23474b0	c6::production_modifiers::AdjustCityProductionBuilding::Apply	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23474d0	c6::production_modifiers::AdjustCityProductionBuilding::Remove	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x2347510	c6::production_modifiers::AdjustCityProductionDistrict::Initialize	tests/production_modifiers.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2347590	c6::production_modifiers::AdjustCityProductionDistrict::Apply	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23475b0	c6::production_modifiers::AdjustCityProductionDistrict::Remove	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23475f0	c6::production_modifiers::AdjustCityProductionUnit::Initialize	tests/production_modifiers.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2347670	c6::production_modifiers::AdjustCityProductionUnit::Apply	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x2347690	c6::production_modifiers::AdjustCityProductionUnit::Remove	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x234a8a0	c6::production_modifiers::AdjustDistrictProduction::Initialize	tests/production_modifiers.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x234a960	c6::production_modifiers::AdjustDistrictProduction::Apply	tests/production_modifiers.cpp CheckDistricts	implemented	-
+0x234a9c0	c6::production_modifiers::AdjustDistrictProduction::Remove	tests/production_modifiers.cpp CheckDistricts	implemented	-
+0x2353ee0	c6::production_modifiers::AdjustRiverDistrictProduction::Initialize	tests/production_modifiers.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2353f60	c6::production_modifiers::AdjustRiverDistrictProduction::Apply	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x2353f80	c6::production_modifiers::AdjustRiverDistrictProduction::Remove	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x2353fc0	c6::production_modifiers::AdjustRiverWonderProduction::Initialize	tests/production_modifiers.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2354040	c6::production_modifiers::AdjustRiverWonderProduction::Apply	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x2354060	c6::production_modifiers::AdjustRiverWonderProduction::Remove	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23540a0	c6::production_modifiers::AdjustSpaceRaceProjectsProduction::Initialize	tests/production_modifiers.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2354120	c6::production_modifiers::AdjustSpaceRaceProjectsProduction::Apply	tests/production_modifiers.cpp CheckProjects	implemented	-
+0x23541b0	c6::production_modifiers::AdjustSpaceRaceProjectsProduction::Remove	tests/production_modifiers.cpp CheckProjects	implemented	-
+0x2356ac0	c6::production_modifiers::AdjustUnitDomainProduction::Initialize	tests/production_modifiers.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2356c00	c6::production_modifiers::AdjustUnitDomainProduction::Apply	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x2356d00	c6::production_modifiers::AdjustUnitDomainProduction::Remove	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x235a230	c6::production_modifiers::AdjustUnitProduction::Initialize	tests/production_modifiers.cpp CheckUnitTargets	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235a3b0	c6::production_modifiers::AdjustUnitProduction::Apply	tests/production_modifiers.cpp CheckUnitTargets	implemented	Interface availability and instances supplied.
+0x235a420	c6::production_modifiers::AdjustUnitProduction::Apply	tests/production_modifiers.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235a500	c6::production_modifiers::AdjustUnitProduction::Apply	tests/production_modifiers.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235a5d0	c6::production_modifiers::AdjustUnitProduction::Remove	tests/production_modifiers.cpp CheckUnitTargets	implemented	Interface availability and instances supplied.
+0x235a640	c6::production_modifiers::AdjustUnitProduction::Remove	tests/production_modifiers.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235a730	c6::production_modifiers::AdjustUnitProduction::Remove	tests/production_modifiers.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235b960	c6::production_modifiers::AdjustUnitTagEraProduction::Initialize	tests/production_modifiers.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235bad0	c6::production_modifiers::AdjustUnitTagEraProduction::Apply	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x235bbf0	c6::production_modifiers::AdjustUnitTagEraProduction::Remove	tests/production_modifiers.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x235c720	c6::production_modifiers::AdjustWonderEraProduction::Initialize	tests/production_modifiers.cpp CheckEras	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235c840	c6::production_modifiers::AdjustWonderEraProduction::Apply	tests/production_modifiers.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
+0x235c9f0	c6::production_modifiers::AdjustWonderEraProduction::Remove	tests/production_modifiers.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
+0x235cbd0	c6::production_modifiers::AdjustWonderProduction::Initialize	tests/production_modifiers.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235cc50	c6::production_modifiers::AdjustWonderProduction::Apply	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x235cc70	c6::production_modifiers::AdjustWonderProduction::Remove	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23a16b0	c6::production_modifiers::AdjustAllBuildingProductionModifier::Initialize	tests/production_modifiers.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23a1760	c6::production_modifiers::AdjustAllBuildingProductionModifier::Apply	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23a1790	c6::production_modifiers::AdjustAllBuildingProductionModifier::Remove	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23a1980	c6::production_modifiers::AdjustAllUnitProductionModifier::Initialize	tests/production_modifiers.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23a1a00	c6::production_modifiers::AdjustAllUnitProductionModifier::Apply	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23a1a20	c6::production_modifiers::AdjustAllUnitProductionModifier::Remove	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x23a84f0	c6::production_modifiers::AdjustProjectProduction::Initialize	tests/production_modifiers.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23a85b0	c6::production_modifiers::AdjustProjectProduction::Apply	tests/production_modifiers.cpp CheckProjects	implemented	-
+0x23a85e0	c6::production_modifiers::AdjustProjectProduction::Remove	tests/production_modifiers.cpp CheckProjects	implemented	-
+0x23cceb0	c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::Initialize	tests/production_modifiers.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23ccf30	c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::Apply	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23ccf50	c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::Remove	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23ccf90	c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::Initialize	tests/production_modifiers.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cd010	c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::Apply	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23cd030	c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::Remove	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23cf430	c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::Initialize	tests/production_modifiers.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cf4b0	c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::Apply	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23cf4d0	c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::Remove	tests/production_modifiers.cpp CheckPlotEffects	implemented	-
+0x23cfce0	c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::Initialize	tests/production_modifiers.cpp CheckFeatures	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cfda0	c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::Apply	tests/production_modifiers.cpp CheckRecordedGranaryFactors	implemented	-
+0x23cfdd0	c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::Remove	tests/production_modifiers.cpp CheckFeatures	implemented	-
+0x23cff30	c6::production_modifiers::AdjustDistrictBuildingProduction::Initialize	tests/production_modifiers.cpp CheckBuildings	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cfff0	c6::production_modifiers::AdjustDistrictBuildingProduction::Apply	tests/production_modifiers.cpp CheckBuildings	implemented	-
+0x23d0020	c6::production_modifiers::AdjustDistrictBuildingProduction::Remove	tests/production_modifiers.cpp CheckBuildings	implemented	-
+0x23d8880	c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::Initialize	tests/production_modifiers.cpp CheckFeatures	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23d8940	c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::Apply	tests/production_modifiers.cpp CheckRecordedGranaryFactors	implemented	-
+0x23d8970	c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::Remove	tests/production_modifiers.cpp CheckFeatures	implemented	-
+0x241f940	c6::CityBuildQueue::ChangeBuildingProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x241f9d0	c6::CityBuildQueue::ChangeDistrictProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x241fa20	c6::CityBuildQueue::ChangeDistrictProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x241fa80	c6::CityBuildQueue::ChangeProjectProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x24202c0	c6::CityYields::ChangeBuildingProductionBonus	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x24202f0	c6::CityYields::ChangeDistrictProductionBonus	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x2420320	c6::CityYields::ChangeUnitProductionBonus	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x2422310	c6::CityBuildQueue::ChangeRiverDistrictProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x2422360	c6::CityBuildQueue::ChangeRiverWonderProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x2422f70	c6::PlayerUnitProduction::ChangeProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x24232e0	c6::CityBuildQueue::ChangeWonderProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x2428300	c6::CityBuildQueue::ChangeBuildingProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x2428340	c6::CityBuildQueue::ChangeBuildingNonWonderProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x24283a0	c6::CityBuildQueue::ChangeCityUnitProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x242ad80	c6::CityBuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x242add0	c6::CityBuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x242b630	c6::CityBuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x26afa70	c6::production_modifiers::GetEra	tests/production_modifiers.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
+0x28527b0	c6::CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated	tests/production_modifiers.cpp CheckPlotEffects	implemented	City center, map and river crossing query from the district binding.
+0x285f5e0	c6::CityBuildQueue::GetBuildingNonWonderProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x285f600	c6::CityBuildQueue::GetBuildingProductionMultiplier	tests/production_modifiers.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x285f880	c6::CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x285fe90	c6::CityBuildQueue::IsEmpty	tests/production_modifiers.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
+0x289c260	c6::CityYields::GetUnitProductionBonus	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x289c270	c6::CityBuildQueue::GetCityUnitProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x289c290	c6::CityYields::GetDistrictProductionBonus	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x289c2a0	c6::CityBuildQueue::GetDistrictProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-
+0x289c2c0	c6::CityYields::GetBuildingProductionBonus	tests/production_modifiers.cpp CheckCityYields	implemented	-
+0x289c2d0	c6::CityBuildQueue::GetBuildingProductionModifier	tests/production_modifiers.cpp CheckFactors	implemented	-

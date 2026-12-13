@@ -75,7 +75,7 @@ std::int32_t FromPercent(std::int32_t percent, float base) noexcept {
 }
 
 bool HasOrdinaryFront(const CityBuildQueue& queue) noexcept {
-    if (queue.entries.empty()) {
+    if (queue.IsEmpty()) {
         return false;
     }
     const auto kind = queue.entries.front().item.kind;
@@ -138,9 +138,19 @@ wonders::Construction* WonderFor(const CityBuildQueue& queue, std::int32_t index
 }
 
 ProductionRules BuildingModifiers(const CityBuildQueue& queue, std::int32_t index, ProductionRules rules) {
-    if (rules.wonder && WonderFor(queue, index)) {
-        if (!queue.IsConstructionPlotRiver(index)) rules.river_q8 = one;
-        rules.natural_wonder_q8 = queue.IsConstructionPlotValidAdjacentNaturalWonder(index);
+    if (!queue.building_multipliers_q8.empty())
+        rules.multiplier_q8 = queue.GetBuildingProductionMultiplier(index);
+    if (rules.wonder) {
+        if (queue.effects.buildings || queue.wonder_q8 != one) rules.wonder_q8 = queue.wonder_q8;
+        if (WonderFor(queue, index)) {
+            rules.river_q8 = queue.IsConstructionPlotRiver(index) ? queue.river_wonder_q8 : one;
+            rules.natural_wonder_q8 = queue.IsConstructionPlotValidAdjacentNaturalWonder(index);
+        }
+    } else {
+        if (queue.effects.buildings || queue.GetBuildingNonWonderProductionModifier() != one)
+            rules.non_wonder_q8 = queue.GetBuildingNonWonderProductionModifier();
+        if (queue.effects.districts)
+            rules.adjacent_city_river_q8 = queue.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(index);
     }
     return rules;
 }
@@ -224,9 +234,11 @@ void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion
 
 void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
     const BuildingCompletion* completion) {
-    if (!queue.entries.empty()) {
+    if (!queue.IsEmpty()) {
         const auto item = queue.entries.front().item;
         (void)ProgressList(queue, item.kind).at(item.index);
+        if (item.kind == ProductionKind::building && !queue.building_multipliers_q8.empty())
+            (void)queue.building_multipliers_q8.at(item.index);
         if (const auto* work = queue.effects.districts; work && item.kind == ProductionKind::district) {
             (void)queue.district_multipliers_q8.at(item.index);
             if (static_cast<std::size_t>(item.index) >= work->player.definitions.size())
@@ -236,6 +248,8 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
             static_cast<std::size_t>(item.index) < work->definitions.size()) {
             (void)queue.project_multipliers_q8.at(item.index);
             const auto& def = work->definitions[item.index];
+            if (def.create_building != -1 && !queue.building_multipliers_q8.empty())
+                (void)queue.building_multipliers_q8.at(def.create_building);
             for (const auto& row : def.conversions) {
                 if (row.yield == -1) continue;
                 if (!work->yields) throw std::invalid_argument("missing city project yields");
@@ -313,9 +327,9 @@ DistrictWork* DistrictAt(const DistrictProduction& work, std::int32_t plot) {
 }
 
 ProductionRules DistrictModifiers(const CityBuildQueue& queue, std::int32_t index, ProductionRules rules) {
-    if (auto* work = queue.effects.districts) {
+    if (queue.effects.districts) {
         rules.multiplier_q8 = queue.GetDistrictProductionMultiplier(index);
-        rules.river_q8 = queue.IsZoningPlotRiver(index) ? work->river_q8 : one;
+        rules.river_q8 = queue.IsZoningPlotRiver(index) ? queue.river_district_q8 : one;
         rules.natural_wonder_q8 = queue.IsZoningPlotValidAdjacentNaturalWonder(index);
         rules.adjacent_city_river_q8 = queue.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(index);
     }
@@ -517,7 +531,7 @@ std::int32_t CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t
     map.IterateNeighbors(plot->location.x, plot->location.y, 1, [&](const Map::Plot* neighbor) {
         const auto feature = work.world.plots.at(neighbor->index).feature;
         if (feature == -1) return;
-        const auto multiplier = work.feature_multipliers_q8.at(feature);
+        const auto multiplier = district_feature_multipliers_q8.at(feature);
         if (multiplier > one) result = Multiply(result, multiplier);
     });
     return result;
@@ -525,7 +539,7 @@ std::int32_t CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t
 
 // Linux XP2 RVA 0x285f940
 std::int32_t CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
-    return effects.districts->adjacent_city_river_q8;
+    return adjacent_city_river_district_q8;
 }
 
 // Linux XP2 RVA 0x2853480
@@ -1616,8 +1630,8 @@ std::int32_t CityBuildQueue::GetProjectProductionMultiplier(std::int32_t index) 
     const auto& work = *effects.projects;
     if (Valid(work.definitions, index)) {
         const auto building = work.definitions[index].create_building;
-        if (building != -1 && work.building_multiplier_q8)
-            value = Multiply(value, work.building_multiplier_q8(building));
+        if (building != -1 && !building_multipliers_q8.empty())
+            value = Multiply(value, GetBuildingProductionMultiplier(building));
     }
     return value;
 }
@@ -2059,14 +2073,16 @@ std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionR
     auto rate = yield_q8;
     switch (item.kind) {
     case ProductionKind::unit:
-    case ProductionKind::building:
-        rate = Multiply(rate, Add(item.kind == ProductionKind::unit && effects.units
-            ? GetUnitProductionMultiplier(item.index) : rules.multiplier_q8, adjustment_q8));
-        if (item.kind == ProductionKind::building) {
-            rate = ApplyPrerequisiteDistrict(rate, rules, *this);
-            rate = ApplyPlotModifiers(rate, BuildingModifiers(*this, item.index, rules), false);
-        }
+        rate = Multiply(rate, Add(effects.units ? GetUnitProductionMultiplier(item.index)
+                                               : rules.multiplier_q8, adjustment_q8));
         break;
+    case ProductionKind::building: {
+        const auto modifiers = BuildingModifiers(*this, item.index, rules);
+        rate = Multiply(rate, Add(modifiers.multiplier_q8, adjustment_q8));
+        rate = ApplyPrerequisiteDistrict(rate, modifiers, *this);
+        rate = ApplyPlotModifiers(rate, modifiers, false);
+        break;
+    }
     case ProductionKind::district: {
         const auto modifiers = DistrictModifiers(*this, item.index, rules);
         rate = ApplyPlotModifiers(rate, modifiers, true);
@@ -2483,6 +2499,12 @@ bool CityBuildQueue::CreateDistrict(std::int32_t index, std::int32_t plot, std::
     return true;
 }
 
+// Linux XP2 RVA 0x2422f70
+void PlayerUnitProduction::ChangeProductionModifier(std::int32_t index, std::int32_t percent) {
+    auto& factor = entries.at(index).multiplier_q8;
+    factor = Add(factor, FromPercent(percent, 0.0f));
+}
+
 // Linux XP2 RVA 0x21c1290
 std::int32_t PlayerUnitProduction::GetUnitProductionMultiplier(std::int32_t index) const {
     return entries.at(index).multiplier_q8;
@@ -2514,6 +2536,118 @@ std::int32_t PlayerUnitProduction::RecomputeResourceCost(std::int32_t index,
     }
     entries.at(index).resource_cost = cost;
     return cost;
+}
+
+// Linux XP2 RVA 0x241f940
+void CityBuildQueue::ChangeBuildingProductionModifier(std::int32_t index, std::int32_t percent) {
+    auto& factor = building_multipliers_q8.at(index);
+    factor = Add(factor, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x241fa20
+void CityBuildQueue::ChangeDistrictProductionModifier(std::int32_t index, std::int32_t percent) {
+    auto& factor = district_multipliers_q8.at(index);
+    factor = Add(factor, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x241fa80
+void CityBuildQueue::ChangeProjectProductionModifier(std::int32_t index, std::int32_t percent) {
+    if (index == -1) return;
+    auto& factor = project_multipliers_q8.at(index);
+    factor = Add(factor, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x241f9d0
+void CityBuildQueue::ChangeDistrictProductionModifier(std::int32_t percent) noexcept {
+    district_q8 = Add(district_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x2422310
+void CityBuildQueue::ChangeRiverDistrictProductionModifier(std::int32_t percent) noexcept {
+    river_district_q8 = Add(river_district_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x2422360
+void CityBuildQueue::ChangeRiverWonderProductionModifier(std::int32_t percent) noexcept {
+    river_wonder_q8 = Add(river_wonder_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x24232e0
+void CityBuildQueue::ChangeWonderProductionModifier(std::int32_t percent) noexcept {
+    wonder_q8 = Add(wonder_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x2428300
+void CityBuildQueue::ChangeBuildingProductionModifier(std::int32_t percent) noexcept {
+    building_q8 = Add(building_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x2428340
+void CityBuildQueue::ChangeBuildingNonWonderProductionModifier(std::int32_t percent) noexcept {
+    non_wonder_q8 = Add(non_wonder_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x24283a0
+void CityBuildQueue::ChangeCityUnitProductionModifier(std::int32_t percent) noexcept {
+    city_unit_q8 = Add(city_unit_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x242ad80
+void CityBuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier(std::int32_t percent) noexcept {
+    adjacent_city_river_building_q8 = Add(adjacent_city_river_building_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x242add0
+void CityBuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(std::int32_t percent) noexcept {
+    adjacent_city_river_district_q8 = Add(adjacent_city_river_district_q8, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x242b630
+void CityBuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature) {
+    auto& factor = district_feature_multipliers_q8.at(feature);
+    factor = Add(factor, FromPercent(percent, 0.0f));
+}
+
+// Linux XP2 RVA 0x285f600
+std::int32_t CityBuildQueue::GetBuildingProductionMultiplier(std::int32_t index) const {
+    return building_multipliers_q8.at(index);
+}
+
+// Linux XP2 RVA 0x285f5e0
+std::int32_t CityBuildQueue::GetBuildingNonWonderProductionModifier() const noexcept {
+    return non_wonder_q8;
+}
+
+// Linux XP2 RVA 0x285f880
+std::int32_t CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const noexcept {
+    return adjacent_city_river_building_q8;
+}
+
+// Linux XP2 RVA 0x289c270
+std::int32_t CityBuildQueue::GetCityUnitProductionModifier() const noexcept {
+    return city_unit_q8;
+}
+
+// Linux XP2 RVA 0x289c2a0
+std::int32_t CityBuildQueue::GetDistrictProductionModifier() const noexcept {
+    return district_q8;
+}
+
+// Linux XP2 RVA 0x289c2d0
+std::int32_t CityBuildQueue::GetBuildingProductionModifier() const noexcept {
+    return building_q8;
+}
+
+// Linux XP2 RVA 0x28527b0
+std::int32_t CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated(std::int32_t index) const {
+    const auto multiplier = GetAdjacentCityRiverBuildingProductionMultiplier();
+    if (multiplier <= one || !effects.districts) return one;
+    const auto& work = *effects.districts;
+    const auto& map = work.world.map;
+    const auto* plot = map.GetPlot(GetConstructionPlot(index));
+    if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return one;
+    const auto direction = map.GetDirectionToPlot(work.center, plot->index);
+    return work.river_crossing && work.river_crossing(direction) ? multiplier : one;
 }
 
 // Linux XP2 RVA 0x241ff60
@@ -3740,7 +3874,7 @@ bool CityBuildQueue::AddOrder(BuildQueueNode node, BuildInsertMode mode, std::in
     }
     if (mode == Mode::replace_all) Clear();
     const auto count = static_cast<std::int32_t>(GetSize());
-    bool check_front = count == 0;
+    bool check_front = IsEmpty();
     if (check_front) previous_type_hash = 0;
     if (mode == Mode::insert_at || mode == Mode::replace_at) {
         index = std::clamp(index, 0, count);
@@ -4358,6 +4492,26 @@ bool CityBuildQueue::DoTurnActivate(
     }, [] {}}, completion);
 }
 
+// Linux XP2 RVA 0x1fe6b80
+const std::vector<BuildQueueNode>& CityBuildQueue::GetQueue() const noexcept {
+    return entries;
+}
+
+// Linux XP2 RVA 0x1fe6ee0
+std::vector<BuildQueueNode>& CityBuildQueue::GetQueue() noexcept {
+    return entries;
+}
+
+// Linux XP2 RVA 0x1fe2420
+bool CityBuildQueue::IsEmpty() const noexcept {
+    return GetQueue().empty();
+}
+
+// Linux XP2 RVA 0x285fe90
+bool CityBuildQueue::IsEmpty() noexcept {
+    return GetQueue().empty();
+}
+
 // Linux XP2 RVA 0x285e970
 std::uint32_t CityBuildQueue::GetSize() const noexcept {
     return static_cast<std::uint32_t>(entries.size());
@@ -4434,12 +4588,12 @@ void CityBuildQueue::CheckProduction() {
 
 // Linux XP2 RVA 0x1fe5090
 const BuildQueueNode* CityBuildQueue::Front() const noexcept {
-    return entries.empty() ? nullptr : &entries.front();
+    return IsEmpty() ? nullptr : &GetQueue().front();
 }
 
 // Linux XP2 RVA 0x1fe48a0
 BuildQueueNode* CityBuildQueue::Front() noexcept {
-    return entries.empty() ? nullptr : &entries.front();
+    return IsEmpty() ? nullptr : &GetQueue().front();
 }
 
 // Linux XP2 RVA 0x2850fc0
