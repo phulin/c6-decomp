@@ -173,6 +173,47 @@ observations include `c6-re/evidence/linux/granary-turn-source.asm`,
 `native-arena-gpp-zero-happiness/luxury-ring-visitor.asm` under the same evidence
 directory. Direct inspection of the XP2 binary supplied the remaining branches.
 
+### Live contributions
+
+Pass the same `GrowthPlots` through `housing.area` and `amenities.area` to
+query improvements and luxuries on the map. This view borrows the founding
+record and plot array, the plot yield rules and the housing values by
+improvement type. Keep the player slots, city roster, plot arrays and
+definitions aligned. Each query reads the current state. An omitted binding
+uses the corresponding resolved rows or counts.
+
+- `0x2143460` and `0x2a41d20` resolve the working city from the plot owner and
+  working ID. Resolution uses the owner's recycled city slot, then the caller
+  compares the returned city's full ID. Housing also checks its owner.
+- The ring visitor at `0x288c450` counts each raw luxury plot at radius one,
+  including hidden, foreign and pillaged copies. Resource class hash
+  `0xa9f06a65` selects a luxury. The local count at `0x28c68f0` scans the
+  city's full radius including the center, compares only the working city's
+  ID, and asks the receiving owner's visibility rules. The bonus requires
+  any intact improvement. It applies once per qualifying type.
+- Set `amenities.city_id` and bind the owner's `resources` for current
+  [luxury assignments](luxury.md) and `diplomacy` for [weariness](diplomacy.md).
+  At `0x288bf80` and `0x2aaebc0` every matching city row contributes, including
+  signed duplicates. Distribution of player weariness into these rows remains
+  external. Bind `treasury` for current bankruptcy penalties at `0x271a2d0`.
+- Bind `faith` and `religion_types` for live follower queries in definition
+  order. The city demand wrapper at `0x288bfe0` reads current population
+  before asking the economic rules. Happiness calls those rules directly.
+
+The [growth function records](functions/growth.tsv) list the gameplay
+getters, modifier changes and direct checks. The stored contributions at
+`0x271a210` through `0x271a310` are signed values on gameplay objects. The
+nearby `Cache::City::Growth` accessors have separate addresses. Existing
+[founding](found_city.md) methods update the two era fields. The housing
+and amenity change methods wrap at 32 bits. Both fresh water suppression and
+adjacent luxury counting require a positive counter. At `0x24214c0` the
+suppression change always adds one, including for zero or negative arguments.
+The adjacent luxury change at `0x241f9b0` adds its signed argument.
+
+The stock `CITY_GROWTH_OCCUPATION_MULTIPLIER` is 0.0 in the Granary database.
+`0x288b040` converts that parameter directly to Q8 with the low byte of
+the scaled fractional part. The getter has no city occupation test.
+
 ## Forecasts
 
 `GetTurnsUntilGrowth` at `0x288ac90` returns −1 for a nonpositive surplus or
@@ -228,16 +269,20 @@ subsequent deficit takes food below zero.
 - The Tobacco records at `c6-re/artifacts/linux-plantation-luxury/native-1/action/plantation-{before-build,after-build,after-round}.json`
   give assigned luxuries 1→2 for both cities. With Palace entertainment in the
   first city, amenities match 3→4 and 1→2. The tests supply the recorded
-  assignments. Resource allocation itself remains external.
+  assignments. The separate [luxury](luxury.md) checks exercise allocation.
+  `CheckLiveAmenities` in `tests/growth.cpp` uses a synthetic allocation,
+  treasury penalty, religion changes and weariness rows through a growth
+  step. `CheckGrowthPlots` exercises a wrapping map with mixed working cities,
+  visibility and pillage. Both checks use instruction-derived expectations.
 - Non-neutral modifiers, rounding boundaries, forecasts and errors have
   instruction-derived unit tests. No live engine run was made for this change.
   The implementation defaults to enabled amenities and supports population
   between 1 and 1000. It checks for out-of-range food and growth calculations
   before committing city changes. These failures are simulator limits.
-- Callers still supply map lookups, working city matches, district counts,
-  building locations expressed as distances, regional copies across the owner's
-  cities (including local copies), local resource counts, power, followers,
-  project effects, losses and stored adjustments. Loyalty changes and effect
-  lifetimes remain external. Religion changes, signal subscribers and event
+- Callers still supply initialized map layers, water flags, district counts,
+  regional copies with distances, power, project effects and stored adjustments.
+  The map queries assume dense resource indices and unique type hashes. Missing
+  adjacent resource definitions and missing housing rows for intact improvements
+  raise input errors. Loyalty changes and effect lifetimes remain external. Religion changes, signal subscribers and event
   delivery require callbacks. The notification checks after `0x288a326`
   remain outside `DoCityGrowth`.

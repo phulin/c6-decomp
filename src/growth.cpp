@@ -1,5 +1,11 @@
 #include "c6/growth.hpp"
 
+#include "c6/found_city.hpp"
+#include "c6/plot_yield.hpp"
+#include "c6/power.hpp"
+#include "c6/stockpile.hpp"
+#include "c6/treasury.hpp"
+
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -15,6 +21,7 @@
 namespace c6 {
 namespace {
 
+constexpr std::uint32_t luxury_class = 0xa9f06a65u;
 constexpr std::int32_t q8_scale = 256;
 constexpr std::int32_t maximum_population = 1000;
 constexpr auto minimum_int = std::numeric_limits<std::int32_t>::min();
@@ -47,6 +54,10 @@ std::int32_t CheckedQ8(std::int64_t value_q8, const char* quantity = "food") {
         throw std::overflow_error(std::string(quantity) + " exceeds the signed 32-bit Q8 range");
     }
     return static_cast<std::int32_t>(value_q8);
+}
+
+std::int32_t AddPoints(std::int32_t points, std::int32_t delta) noexcept {
+    return static_cast<std::int32_t>(std::int64_t{points} + delta);
 }
 
 // Yield arithmetic stores the low 32 bits after each fixed-point operation.
@@ -652,6 +663,62 @@ std::int32_t CityGrowth::GetFoodSurplus(
     return CheckedQ8(static_cast<std::int64_t>(yield_q8) - consumption_q8);
 }
 
+// Linux XP2 RVA 0x271a210
+std::int32_t HousingSources::GetHousingFromCivics() const noexcept { return civics; }
+
+// Linux XP2 RVA 0x271a220
+std::int32_t HousingSources::GetHousingFromGreatPeople() const noexcept { return great_people; }
+
+// Linux XP2 RVA 0x271a230
+std::int32_t HousingSources::GetHousingFromStartingEra() const noexcept { return starting_era; }
+
+// Linux XP2 RVA 0x271a240
+std::int32_t HousingSources::GetHousingFromGreatWorks() const noexcept { return great_works; }
+
+// Linux XP2 RVA 0x288c670
+bool HousingSources::GetNoFreshWaterHousing() const noexcept { return no_fresh_water_housing > 0; }
+
+// Linux XP2 RVA 0x24232b0
+void HousingSources::ChangeHousingFromWaterModifier(std::int32_t delta) noexcept {
+    water_adjustment = AddPoints(water_adjustment, delta);
+}
+
+// Linux XP2 RVA 0x241fb10
+void HousingSources::ChangeHousingFromBuildingsModifier(std::int32_t delta) noexcept {
+    building_adjustment = AddPoints(building_adjustment, delta);
+}
+
+// Linux XP2 RVA 0x2421420
+void HousingSources::ChangeHousingFromImprovementsModifier(std::int32_t delta) noexcept {
+    improvement_adjustment = AddPoints(improvement_adjustment, delta);
+}
+
+// Linux XP2 RVA 0x2420df0
+void HousingSources::ChangeHousingFromDistrictsModifier(std::int32_t delta) noexcept {
+    district_adjustment = AddPoints(district_adjustment, delta);
+}
+
+// Linux XP2 RVA 0x24221d0
+void HousingSources::ChangeHousingFromCivicsModifier(std::int32_t delta) noexcept {
+    civics = AddPoints(civics, delta);
+}
+
+// Linux XP2 RVA 0x2420230
+void HousingSources::ChangeHousingFromGreatPeopleModifier(std::int32_t delta) noexcept {
+    great_people = AddPoints(great_people, delta);
+}
+
+// Linux XP2 RVA 0x2420250
+void HousingSources::ChangeHousingFromGreatWorksModifier(std::int32_t delta) noexcept {
+    great_works = AddPoints(great_works, delta);
+}
+
+// XP2 ignores the delta even for removal.
+// Linux XP2 RVA 0x24214c0
+void HousingSources::ChangeNoFreshWaterHousing(std::int32_t) noexcept {
+    no_fresh_water_housing = AddPoints(no_fresh_water_housing, 1);
+}
+
 // Linux XP2 RVA 0x288b6c0
 bool CityGrowth::HasAqueduct(const HousingSources& sources) noexcept {
     return std::any_of(sources.adjacent.begin(), sources.adjacent.end(), [](const auto& district) {
@@ -666,7 +733,7 @@ std::int32_t CityGrowth::GetHousingFromWater(const HousingSources& sources) noex
     }
 
     std::int32_t housing = 2;
-    if (!sources.no_fresh_water_housing) {
+    if (!sources.GetNoFreshWaterHousing()) {
         if (sources.owner_fresh_water_bonus || sources.fresh_water) {
             housing = 5;
         } else if (sources.coastal_land) {
@@ -690,15 +757,62 @@ std::int32_t CityGrowth::GetHousingFromBuildings(const GrowthSources& sources) n
     return static_cast<std::int32_t>(total + sources.housing.building_adjustment);
 }
 
+// Linux XP2 RVA 0x271a250
+const found_city::Record& GrowthPlots::GetCity() const noexcept { return city; }
+
+// Linux XP2 RVA 0x2143460
+WorkerCityID GrowthPlots::GetWorkingCity(const found_city::Plot& plot) noexcept {
+    return {static_cast<std::int8_t>(plot.owner), plot.working ? plot.working->id : UINT32_MAX};
+}
+
+// Linux XP2 RVA 0x2a41d20
+const plot_yield::CityState* GrowthPlots::GetWorkingCity(PlotCoord location) const {
+    const auto* plot = rules.map.GetPlot(location);
+    if (!plot) return nullptr;
+    if (static_cast<std::size_t>(plot->index) >= plots.size()) {
+        throw std::invalid_argument("missing working city plot");
+    }
+    const auto key = GetWorkingCity(plots[plot->index]);
+    return PowerCity::IsValidID(key) ? rules.FindCity(key.owner, key.id) : nullptr;
+}
+
+// Linux XP2 RVA 0x21d5ee0
+std::int32_t ImprovementHousingRule::GetHousing() const noexcept { return housing; }
+
+// Linux XP2 RVA 0x21d5ef0
+std::int32_t ImprovementHousingRule::GetTilesRequired() const noexcept { return tiles_required; }
+
 // Linux XP2 RVA 0x288b3f0
-std::int32_t CityGrowth::GetHousingFromImprovements(const HousingSources& sources) noexcept {
+std::int32_t CityGrowth::GetHousingFromImprovements(const HousingSources& sources) {
     std::int64_t total = 0;
     std::int32_t divisor = 1;
-    for (const auto& plot : sources.improvements) {
-        if (plot.working_city_matches && !plot.pillaged && plot.housing > 0) {
-            total += plot.housing;
-            // The last qualifying plot supplies the divisor for the entire sum.
-            divisor = std::max(1, plot.tiles_required);
+    // The last qualifying plot supplies the divisor for the entire sum.
+    const auto include = [&](std::int32_t points, std::int32_t tiles) {
+        total += points;
+        divisor = std::max(1, tiles);
+    };
+    if (const auto* area = sources.area) {
+        using found_city::CityHexspace;
+        const auto& city = area->GetCity();
+        for (std::uint32_t i = 0; i < CityHexspace::GetNumPlots(); ++i) {
+            const auto* plot = CityHexspace::GetPlotFromCityIndex(area->rules.map, city, i);
+            if (!plot) continue;
+            const auto* working = area->GetWorkingCity(plot->location);
+            if (!working || working->key.id != city.key.id || working->key.owner != city.key.owner)
+                continue;
+            const auto& tile = area->rules.plots.at(plot->index);
+            const auto type = tile.GetImprovementType();
+            if (type == -1 || tile.IsImprovementPillaged()) continue;
+            if (static_cast<std::uint32_t>(type) >= area->improvements.size())
+                throw std::invalid_argument("missing improvement housing rule");
+            const auto& rule = area->improvements[type];
+            if (const auto points = rule.GetHousing(); points > 0)
+                include(points, rule.GetTilesRequired());
+        }
+    } else {
+        for (const auto& plot : sources.improvements) {
+            if (plot.working_city_matches && !plot.pillaged && plot.housing > 0)
+                include(plot.housing, plot.tiles_required);
         }
     }
     const auto housing = static_cast<std::int32_t>(total) / divisor;
@@ -727,33 +841,226 @@ std::int32_t CityGrowth::GetHousingFromDistricts(const HousingSources& sources) 
 }
 
 // Linux XP2 RVA 0x288af70
-std::int32_t CityGrowth::GetHousing(const GrowthSources& sources) noexcept {
+std::int32_t CityGrowth::GetHousing(const GrowthSources& sources) {
     const auto& housing = sources.housing;
     std::int64_t total = GetHousingFromWater(housing);
     total += GetHousingFromBuildings(sources);
     total += GetHousingFromImprovements(housing);
     total += GetHousingFromDistricts(housing);
-    total += housing.civics;
-    total += housing.great_people;
-    total += housing.starting_era;
-    total += housing.great_works;
+    total += housing.GetHousingFromCivics();
+    total += housing.GetHousingFromGreatPeople();
+    total += housing.GetHousingFromStartingEra();
+    total += housing.GetHousingFromGreatWorks();
     return std::max(0, static_cast<std::int32_t>(total));
 }
 
-// Linux XP2 RVA 0x288b850
-std::int32_t CityGrowth::GetAmenitiesFromLuxuries(const AmenitySources& sources) noexcept {
-    std::int64_t total = sources.assigned_luxuries;
-    if (sources.add_per_adjacent_luxury) {
-        total += sources.adjacent_luxury_plots;
+// Linux XP2 RVA 0x271a260
+std::int32_t AmenitySources::GetAmenitiesFromEntertainmentModified() const noexcept {
+    return entertainment_adjustment;
+}
+
+// Linux XP2 RVA 0x271a270
+std::int32_t AmenitySources::GetAmenitiesFromCivics() const noexcept { return civics; }
+
+// Linux XP2 RVA 0x271a280
+std::int32_t AmenitySources::GetAmenitiesFromGreatPeople() const noexcept { return great_people; }
+
+// Linux XP2 RVA 0x271a290
+std::int32_t AmenitySources::GetAmenitiesFromCityStates() const noexcept { return city_states; }
+
+// Linux XP2 RVA 0x271a2a0
+std::int32_t AmenitySources::GetAmenitiesFromStartingEra() const noexcept { return starting_era; }
+
+// Linux XP2 RVA 0x271a2b0
+std::int32_t AmenitySources::GetAmenitiesFromImprovements() const noexcept { return improvements; }
+
+// Linux XP2 RVA 0x271a2c0
+std::int32_t AmenitySources::GetAmenitiesFromNationalParks() const noexcept { return national_parks; }
+
+// Linux XP2 RVA 0x271a2e0
+std::int32_t AmenitySources::GetAmenitiesFromGovernors() const noexcept { return governors; }
+
+// Linux XP2 RVA 0x271a2f0
+std::int32_t AmenitySources::GetAmenitiesFromDistricts() const noexcept { return districts; }
+
+// Linux XP2 RVA 0x271a300
+std::int32_t AmenitySources::GetAmenitiesFromNaturalWonders() const noexcept { return natural_wonders; }
+
+// Linux XP2 RVA 0x271a310
+std::int32_t AmenitySources::GetAmenitiesFromTraits() const noexcept { return traits; }
+
+// Linux XP2 RVA 0x288c720
+bool AmenitySources::GetAddAmenityPerAdjacentLuxury() const noexcept {
+    return add_per_adjacent_luxury > 0;
+}
+
+// Linux XP2 RVA 0x288c730
+std::int32_t AmenitySources::GetExtraAmenityModifier() const noexcept { return extra_per_local_luxury; }
+
+// Linux XP2 RVA 0x288c7a0
+std::int32_t AmenitySources::GetAmenitiesFromReligionAmenitiesFollowers() const noexcept {
+    return per_qualifying_religion;
+}
+
+// Linux XP2 RVA 0x288c7b0
+std::int32_t AmenitySources::GetAmenitiesFromReligionMinimumFollowers() const noexcept {
+    return minimum_followers;
+}
+
+// Linux XP2 RVA 0x24200a0
+void AmenitySources::ChangeAmenitiesFromEntertainmentModified(std::int32_t delta) noexcept {
+    entertainment_adjustment = AddPoints(entertainment_adjustment, delta);
+}
+
+// Linux XP2 RVA 0x24221b0
+void AmenitySources::ChangeAmenitiesFromCivics(std::int32_t delta) noexcept {
+    civics = AddPoints(civics, delta);
+}
+
+// Linux XP2 RVA 0x241ffe0
+void AmenitySources::ChangeAmenitiesFromGreatPeople(std::int32_t delta) noexcept {
+    great_people = AddPoints(great_people, delta);
+}
+
+// Linux XP2 RVA 0x241ffc0
+void AmenitySources::ChangeAmenitiesFromCityStates(std::int32_t delta) noexcept {
+    city_states = AddPoints(city_states, delta);
+}
+
+// Linux XP2 RVA 0x2420000
+void AmenitySources::ChangeAmenitiesFromReligion(std::int32_t delta) noexcept {
+    religion = AddPoints(religion, delta);
+}
+
+// Linux XP2 RVA 0x2a092b0
+void AmenitySources::ChangeAmenitiesFromNationalParks(std::int32_t delta) noexcept {
+    national_parks = AddPoints(national_parks, delta);
+}
+
+// Linux XP2 RVA 0x2428990
+void AmenitySources::ChangeAmenitiesFromImprovements(std::int32_t delta) noexcept {
+    improvements = AddPoints(improvements, delta);
+}
+
+// Linux XP2 RVA 0x24284b0
+void AmenitySources::ChangeAmenitiesFromGovernors(std::int32_t delta) noexcept {
+    governors = AddPoints(governors, delta);
+}
+
+// Linux XP2 RVA 0x2420cf0
+void AmenitySources::ChangeAmenitiesFromDistricts(std::int32_t delta) noexcept {
+    districts = AddPoints(districts, delta);
+}
+
+// Linux XP2 RVA 0x242bfb0
+void AmenitySources::ChangeAmenitiesFromNaturalWonders(std::int32_t delta) noexcept {
+    natural_wonders = AddPoints(natural_wonders, delta);
+}
+
+// Linux XP2 RVA 0x2428ee0
+void AmenitySources::ChangeAmenitiesFromTraits(std::int32_t delta) noexcept {
+    traits = AddPoints(traits, delta);
+}
+
+// Linux XP2 RVA 0x241f9b0
+void AmenitySources::ChangeAddAmenityPerAdjacentLuxury(std::int32_t delta) noexcept {
+    add_per_adjacent_luxury = AddPoints(add_per_adjacent_luxury, delta);
+}
+
+// Linux XP2 RVA 0x242b2f0
+void AmenitySources::ChangeExtraAmenityModifier(std::int32_t delta) noexcept {
+    extra_per_local_luxury = AddPoints(extra_per_local_luxury, delta);
+}
+
+// Linux XP2 RVA 0x242cb50
+void AmenitySources::ChangeAmenitiesFromReligionAmenitiesFollowers(std::int32_t delta) noexcept {
+    per_qualifying_religion = AddPoints(per_qualifying_religion, delta);
+}
+
+// Linux XP2 RVA 0x242cb60
+void AmenitySources::ChangeAmenitiesFromReligionMinimumFollowers(std::int32_t delta) noexcept {
+    minimum_followers = AddPoints(minimum_followers, delta);
+}
+
+// Linux XP2 RVA 0x1fcd1a0
+std::int32_t GrowthPlots::GetResourceType(const plot_yield::Plot& plot) noexcept {
+    return plot.resource;
+}
+
+// Linux XP2 RVA 0x20a0de0
+std::uint32_t GrowthPlots::GetResourceClassTypeHash(const plot_yield::Resource& row) noexcept {
+    return row.class_hash;
+}
+
+// Linux XP2 RVA 0x1fe7d80
+const plot_yield::Resource* GrowthPlots::FindResource(std::uint32_t key) const {
+    const auto& resources = rules.defs.resources;
+    if (key < resources.size()) return &resources[key];
+    // Keep the same hash tie order as plot yields.
+    for (auto it = resources.rbegin(); it != resources.rend(); ++it) {
+        if (it->hash == key) return &*it;
     }
-    if (sources.extra_per_local_luxury > 0) {
-        for (const auto count : sources.local_luxury_counts) {
-            if (count > 0) {
-                total += sources.extra_per_local_luxury;
-            }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x288c450
+void AdjacentLuxuryVisitor::operator()(const Map::Plot* plot) const {
+    if (!plot) return;
+    const auto& tile = area.rules.plots.at(plot->index);
+    if (area.GetResourceType(tile) == -1) return;
+    const auto* row = area.FindResource(area.GetResourceType(tile));
+    if (!row) throw std::invalid_argument("missing adjacent resource definition");
+    if (area.GetResourceClassTypeHash(*row) == luxury_class) count = AddPoints(count, 1);
+}
+
+// Linux XP2 RVA 0x28c68f0
+std::int32_t GrowthPlots::CountLocalResourceTypes(std::int32_t type, bool improved) const {
+    using found_city::CityHexspace;
+    std::int32_t count = 0;
+    for (std::uint32_t i = 0; i < CityHexspace::GetNumPlots(); ++i) {
+        const auto* plot = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
+        if (!plot) continue;
+        const auto* working = GetWorkingCity(plot->location);
+        // Unlike housing, this branch only compares city IDs.
+        if (!working || working->key.id != city.key.id) continue;
+        const auto& tile = rules.plots.at(plot->index);
+        const auto visible = rules.GetVisibleResource(city.key.owner, GetResourceType(tile));
+        if (visible == -1 || visible != type) continue;
+        if (improved && (tile.GetImprovementType() == -1 || tile.IsImprovementPillaged())) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x288b850
+std::int32_t CityGrowth::GetAmenitiesFromLuxuries(const AmenitySources& sources) {
+    auto total = sources.resources ? sources.resources->GetLuxuries(sources.city_id)
+                                   : sources.assigned_luxuries;
+    const auto* area = sources.area;
+    if (sources.GetAddAmenityPerAdjacentLuxury()) {
+        if (area) {
+            const auto center = area->GetCity().identity.location;
+            std::int32_t count = 0;
+            area->rules.map.IterateRing(center.x, center.y, 1, AdjacentLuxuryVisitor{count, *area});
+            total = AddPoints(total, count);
+        } else {
+            total = AddPoints(total, sources.adjacent_luxury_plots);
         }
     }
-    return static_cast<std::int32_t>(total);
+    if (sources.GetExtraAmenityModifier() <= 0) return total;
+    if (area) {
+        const auto& rows = area->rules.defs.resources;
+        for (std::size_t i = 0; i < rows.size(); ++i) {
+            if (area->GetResourceClassTypeHash(rows[i]) != luxury_class) continue;
+            if (area->CountLocalResourceTypes(static_cast<std::int32_t>(i), true) > 0)
+                total = AddPoints(total, sources.GetExtraAmenityModifier());
+        }
+    } else {
+        for (const auto count : sources.local_luxury_counts) {
+            if (count > 0) total = AddPoints(total, sources.GetExtraAmenityModifier());
+        }
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x288b9e0
@@ -799,47 +1106,74 @@ std::int32_t CityGrowth::GetAmenitiesFromEntertainment(const GrowthSources& sour
 
 // Linux XP2 RVA 0x288beb0
 std::int32_t CityGrowth::GetAmenitiesFromReligion(const AmenitySources& sources) noexcept {
-    std::int64_t total = sources.religion;
-    if (sources.per_qualifying_religion > 0 && sources.minimum_followers > 0) {
-        for (const auto count : sources.followers) {
-            if (count >= sources.minimum_followers) {
-                total += sources.per_qualifying_religion;
-            }
-        }
+    const auto base = sources.religion;
+    if (sources.GetAmenitiesFromReligionAmenitiesFollowers() <= 0 ||
+        sources.GetAmenitiesFromReligionMinimumFollowers() <= 0)
+        return base;
+    std::int32_t qualifying = 0;
+    const auto inspect = [&](std::int32_t count) {
+        if (count >= sources.GetAmenitiesFromReligionMinimumFollowers())
+            qualifying = AddPoints(qualifying, 1);
+    };
+    if (sources.faith) {
+        for (const auto type : sources.religion_types) inspect(sources.faith->GetNumFollowers(type));
+    } else {
+        for (const auto count : sources.followers) inspect(count);
     }
-    return static_cast<std::int32_t>(total);
+    const auto bonus = std::int64_t{qualifying} * sources.GetAmenitiesFromReligionAmenitiesFollowers();
+    return static_cast<std::int32_t>(base + bonus);
+}
+
+// Linux XP2 RVA 0x2aaebc0
+std::int32_t CityWarWeariness::GetCityWarWeariness(std::uint32_t city) const noexcept {
+    std::int32_t total = 0;
+    for (const auto& row : entries) {
+        if (row.city == city) total = AddPoints(total, row.amount);
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x288bf80
+std::int32_t CityGrowth::GetAmenitiesLostFromWarWeariness(const AmenitySources& sources) noexcept {
+    return sources.diplomacy ? sources.diplomacy->GetCityWarWeariness(sources.city_id)
+                             : sources.war_weariness;
 }
 
 // Linux XP2 RVA 0x288ab70
 std::int32_t CityGrowth::GetAmenities(
-    const GrowthSources& sources, const Economic& economic) noexcept {
+    const GrowthSources& sources, const Economic& economic) {
     if (!economic.AmenitiesEnabled()) {
         return 0;
     }
     const auto& amenities = sources.amenities;
     std::int64_t total = GetAmenitiesFromLuxuries(amenities);
     total += GetAmenitiesFromEntertainment(sources);
-    total += amenities.entertainment_adjustment;
-    total += amenities.civics;
-    total += amenities.great_people;
-    total += amenities.city_states;
+    total += amenities.GetAmenitiesFromEntertainmentModified();
+    total += amenities.GetAmenitiesFromCivics();
+    total += amenities.GetAmenitiesFromGreatPeople();
+    total += amenities.GetAmenitiesFromCityStates();
     total += GetAmenitiesFromReligion(amenities);
-    total += amenities.national_parks;
-    total += amenities.starting_era;
-    total += amenities.improvements;
-    total += amenities.governors;
-    total += amenities.districts;
-    total += amenities.natural_wonders;
-    total += amenities.traits;
-    total -= amenities.war_weariness;
-    total -= amenities.bankruptcy;
+    total += amenities.GetAmenitiesFromNationalParks();
+    total += amenities.GetAmenitiesFromStartingEra();
+    total += amenities.GetAmenitiesFromImprovements();
+    total += amenities.GetAmenitiesFromGovernors();
+    total += amenities.GetAmenitiesFromDistricts();
+    total += amenities.GetAmenitiesFromNaturalWonders();
+    total += amenities.GetAmenitiesFromTraits();
+    total -= GetAmenitiesLostFromWarWeariness(amenities);
+    total -= amenities.treasury ? amenities.treasury->GetBankruptcyAmenities() : amenities.bankruptcy;
     return static_cast<std::int32_t>(total);
+}
+
+// Linux XP2 RVA 0x288bfe0
+std::int32_t CityGrowth::GetAmenitiesNeeded(const City& city, const Economic& economic) {
+    return economic.GetAmenitiesNeeded(city.GetPopulation());
 }
 
 // Linux XP2 RVA 0x288aff0
 Happiness CityGrowth::GetHappiness(
     const City& city, std::int32_t amenities, const Economic& economic) {
-    const auto needed = economic.GetAmenitiesNeeded(city.population);
+    const auto needed = economic.GetAmenitiesNeeded(city.GetPopulation());
     const auto available = economic.AmenitiesEnabled() ? amenities : 0;
     const auto surplus = static_cast<std::int64_t>(available) - needed;
     return economic.GetHappinessFromSurplusAmenities(static_cast<std::int32_t>(surplus));
@@ -876,6 +1210,16 @@ std::int32_t CityGrowth::GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexc
     constexpr std::array factors{0, q8_scale / 4, 3 * q8_scale / 4, q8_scale};
     const auto level = GetLoyaltyLevel(loyalty_q8);
     return level == -1 ? q8_scale : factors[level];
+}
+
+// Linux XP2 RVA 0x288b040
+std::int32_t CityGrowth::GetOccupationGrowthModifier(float multiplier) noexcept {
+    const auto whole = std::floor(multiplier);
+    // The float assignment keeps the low byte of the truncated fraction.
+    // An out-of-range x86 conversion supplies INT_MIN, whose shifted bits vanish.
+    if (!(whole >= -0x1p31f && whole < 0x1p31f)) return 0;
+    const auto fraction = static_cast<std::int32_t>((multiplier - whole) * q8_scale);
+    return WholeToQ8(static_cast<std::int32_t>(whole)) | (fraction & 255);
 }
 
 // Linux XP2 RVA 0x288aeb0

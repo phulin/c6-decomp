@@ -209,7 +209,7 @@ rva	implementation	test	status	limits
 0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/growth.cpp CheckGrowthModifiers	partial	Uses resolved city inputs and rejects Q8 overflow.
 0x288a900	c6::CityGrowth::AddGrowth	tests/growth.cpp CheckPopulationChanges, CheckPopulationEffects	implemented	Population 1–1000. Signed Q8 addition checked before writes. Optional population services.
 0x288ab20	c6::CityGrowth::GetHousingGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Resolved housing and population 1–1000.
-0x288ab70	c6::CityGrowth::GetAmenities	tests/growth.cpp CheckAmenitySources	implemented	Caller supplies stored effects, war weariness and bankruptcy loss.
+0x288ab70	c6::CityGrowth::GetAmenities	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Stored effects and optional owner bindings. Supply city weariness rows.
 0x288ac90	c6::CityGrowth::GetTurnsUntilGrowth	tests/growth.cpp CheckGrowthForecasts	implemented	Current resolved modifiers and supported speed and population.
 0x288ada0	c6::CityGrowth::GetTurnsUntilStarvation	tests/growth.cpp CheckGrowthForecasts	implemented	Resolved food yield and population 1–1000.
 0x288ae70	c6::CityGrowth::GetHappinessGrowthModifier	tests/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
@@ -219,13 +219,13 @@ rva	implementation	test	status	limits
 0x288aff0	c6::CityGrowth::GetHappiness	tests/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
 0x288b250	c6::CityGrowth::GetHousingFromWater	tests/growth.cpp CheckHousingSources	implemented	Plot and owner water flags supplied.
 0x288b340	c6::CityGrowth::GetHousingFromBuildings	tests/growth.cpp CheckHousingSources	implemented	One row per building type.
-0x288b3f0	c6::CityGrowth::GetHousingFromImprovements	tests/growth.cpp CheckHousingSources	partial	Uses supplied plot order and match flag. Skips separate city ID and owner comparisons.
+0x288b3f0	c6::CityGrowth::GetHousingFromImprovements	tests/growth.cpp CheckHousingSources, CheckGrowthPlots	implemented	Live city plots and improvement rules or resolved plot rows.
 0x288b560	c6::CityGrowth::GetHousingFromDistricts	tests/growth.cpp CheckHousingSources	implemented	District count, instances and appeal rows supplied.
 0x288b6c0	c6::CityGrowth::HasAqueduct	tests/growth.cpp CheckHousingSources	implemented	Six resolved adjacent district records.
 0x288b7a0	c6::CityGrowth::AdjustHousingForAppeal	tests/growth.cpp CheckHousingSources	implemented	Caller supplies appeal and ordered changes.
-0x288b850	c6::CityGrowth::GetAmenitiesFromLuxuries	tests/growth.cpp CheckAmenitySources	partial	Uses precomputed adjacent luxury count and local counts. No ring traversal.
+0x288b850	c6::CityGrowth::GetAmenitiesFromLuxuries	tests/growth.cpp CheckAmenitySources, CheckGrowthPlots, CheckLiveAmenities	implemented	Live player assignments, ring traversal and local count or resolved inputs. Dense definition indices.
 0x288b9e0	c6::CityGrowth::GetAmenitiesFromEntertainment	tests/growth.cpp CheckAmenitySources	partial	Regional copies and district states supplied. Active project validity and bonus resolved externally.
-0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/growth.cpp CheckAmenitySources	implemented	Caller supplies follower counts in religion order.
+0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Supply religion types in definition order with live CityReligion or resolved follower counts.
 0x2894cf0	c6::City::ChangePopulation	tests/growth.cpp CheckPopulationEffects	implemented	Supply citizen component, religion, signal and report handlers. Without effects only population changes.
 0x28ba200	c6::BuildingStats::GetNumBuildings	tests/production.cpp CheckPlayerBuildings	implemented	World manager forwards to construction statistics.
 0x2a57e70	c6::PlayerBuildingProduction::SetCanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Resolved civilization and leader traits, building conditions, era chronology and ordered overrides.

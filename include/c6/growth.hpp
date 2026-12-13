@@ -40,6 +40,11 @@ private:
 };
 
 struct City;
+class PlayerResources;
+class Treasury;
+namespace found_city { struct Plot; struct Record; }
+namespace plot_yield { struct CityState; struct Plot; struct Resource; struct Rules; }
+namespace religion { struct CityReligion; }
 
 // Borrowed query data. One row per building definition with local ownership
 // and, for regional entertainment, all copies in the owner's cities.
@@ -74,6 +79,42 @@ struct GrowthBuilding {
     BuildingFood food{};
 };
 
+struct WorkerCityID {
+    std::int32_t owner;
+    std::uint32_t id;
+    bool operator==(const WorkerCityID&) const = default;
+};
+
+struct ImprovementHousingRule {
+    std::int32_t housing;
+    std::int32_t tiles_required;
+    [[nodiscard]] std::int32_t GetHousing() const noexcept;
+    [[nodiscard]] std::int32_t GetTilesRequired() const noexcept;
+};
+
+// Plot ownership comes from the city manager. Resources, improvements, pillage,
+// cities and player visibility use the same map and layers as plot yields.
+struct GrowthPlots {
+    const found_city::Record& city;
+    const plot_yield::Rules& rules;
+    std::span<const found_city::Plot> plots;
+    std::span<const ImprovementHousingRule> improvements{}; // By improvement type.
+
+    [[nodiscard]] const found_city::Record& GetCity() const noexcept;
+    [[nodiscard]] static WorkerCityID GetWorkingCity(const found_city::Plot& plot) noexcept;
+    [[nodiscard]] const plot_yield::CityState* GetWorkingCity(PlotCoord location) const;
+    [[nodiscard]] static std::int32_t GetResourceType(const plot_yield::Plot& plot) noexcept;
+    [[nodiscard]] static std::uint32_t GetResourceClassTypeHash(const plot_yield::Resource& row) noexcept;
+    [[nodiscard]] const plot_yield::Resource* FindResource(std::uint32_t key) const;
+    [[nodiscard]] std::int32_t CountLocalResourceTypes(std::int32_t type, bool improved) const;
+};
+
+struct AdjacentLuxuryVisitor {
+    std::int32_t& count;
+    const GrowthPlots& area;
+    void operator()(const Map::Plot* plot) const;
+};
+
 struct ImprovementHousing {
     std::int32_t housing;
     std::int32_t tiles_required;
@@ -105,7 +146,7 @@ struct HousingSources {
     bool fresh_water = false;
     bool coastal_land = false;
     bool owner_fresh_water_bonus = false;
-    bool no_fresh_water_housing = false;
+    std::int32_t no_fresh_water_housing = 0;
     std::array<AdjacentDistrict, 6> adjacent{};
     std::span<const ImprovementHousing> improvements{};  // City plot order.
     std::span<const DistrictHousing> districts{};  // Per instance.
@@ -119,6 +160,21 @@ struct HousingSources {
     std::int32_t great_people = 0;
     std::int32_t starting_era = 0;
     std::int32_t great_works = 0;
+    const GrowthPlots* area = nullptr; // Overrides resolved improvement rows.
+
+    [[nodiscard]] std::int32_t GetHousingFromCivics() const noexcept;
+    [[nodiscard]] std::int32_t GetHousingFromGreatPeople() const noexcept;
+    [[nodiscard]] std::int32_t GetHousingFromStartingEra() const noexcept;
+    [[nodiscard]] std::int32_t GetHousingFromGreatWorks() const noexcept;
+    [[nodiscard]] bool GetNoFreshWaterHousing() const noexcept;
+    void ChangeHousingFromWaterModifier(std::int32_t delta) noexcept;
+    void ChangeHousingFromBuildingsModifier(std::int32_t delta) noexcept;
+    void ChangeHousingFromImprovementsModifier(std::int32_t delta) noexcept;
+    void ChangeHousingFromDistrictsModifier(std::int32_t delta) noexcept;
+    void ChangeHousingFromCivicsModifier(std::int32_t delta) noexcept;
+    void ChangeHousingFromGreatPeopleModifier(std::int32_t delta) noexcept;
+    void ChangeHousingFromGreatWorksModifier(std::int32_t delta) noexcept;
+    void ChangeNoFreshWaterHousing(std::int32_t delta) noexcept;
 };
 
 struct DistrictEntertainment {
@@ -128,9 +184,19 @@ struct DistrictEntertainment {
     bool all_pillaged;
 };
 
+// Owner's diplomacy rows. The same city can appear more than once.
+struct CityWarWeariness {
+    struct Entry {
+        std::uint32_t city;
+        std::int32_t amount;
+    };
+    std::vector<Entry> entries{};
+    [[nodiscard]] std::int32_t GetCityWarWeariness(std::uint32_t city) const noexcept;
+};
+
 struct AmenitySources {
     std::int32_t assigned_luxuries = 0;
-    bool add_per_adjacent_luxury = false;
+    std::int32_t add_per_adjacent_luxury = 0;
     std::int32_t adjacent_luxury_plots = 0;
     std::int32_t extra_per_local_luxury = 0;
     std::span<const std::int32_t> local_luxury_counts{};  // Per luxury type.
@@ -154,17 +220,51 @@ struct AmenitySources {
     std::int32_t traits = 0;
     std::int32_t war_weariness = 0;
     std::int32_t bankruptcy = 0;
+
+    // Optional live bindings replace the corresponding resolved numbers.
+    const GrowthPlots* area = nullptr;
+    std::uint32_t city_id = UINT32_MAX; // Owner's resources and diplomacy use the full ID.
+    const PlayerResources* resources = nullptr;
+    const CityWarWeariness* diplomacy = nullptr;
+    const Treasury* treasury = nullptr;
+    const religion::CityReligion* faith = nullptr;
+    std::span<const std::int32_t> religion_types{}; // Definition order for faith.
+
+    [[nodiscard]] std::int32_t GetAmenitiesFromEntertainmentModified() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromCivics() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromGreatPeople() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromCityStates() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromStartingEra() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromImprovements() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromNationalParks() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromGovernors() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromDistricts() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromNaturalWonders() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromTraits() const noexcept;
+    [[nodiscard]] bool GetAddAmenityPerAdjacentLuxury() const noexcept;
+    [[nodiscard]] std::int32_t GetExtraAmenityModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromReligionAmenitiesFollowers() const noexcept;
+    [[nodiscard]] std::int32_t GetAmenitiesFromReligionMinimumFollowers() const noexcept;
+    void ChangeAmenitiesFromEntertainmentModified(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromCivics(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromGreatPeople(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromCityStates(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromReligion(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromNationalParks(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromImprovements(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromGovernors(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromDistricts(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromNaturalWonders(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromTraits(std::int32_t delta) noexcept;
+    void ChangeAddAmenityPerAdjacentLuxury(std::int32_t delta) noexcept;
+    void ChangeExtraAmenityModifier(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromReligionAmenitiesFollowers(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromReligionMinimumFollowers(std::int32_t delta) noexcept;
 };
 
 struct PlotWorkers {
     std::int32_t ordinary = 0;
     std::int32_t forced = 0;
-};
-
-struct WorkerCityID {
-    std::int32_t owner;
-    std::uint32_t id;
-    bool operator==(const WorkerCityID&) const = default;
 };
 
 struct WorkerBuilding {
@@ -310,15 +410,18 @@ struct CityGrowth {
     [[nodiscard]] static bool HasAqueduct(const HousingSources& sources) noexcept;
     [[nodiscard]] static std::int32_t GetHousingFromWater(const HousingSources& sources) noexcept;
     [[nodiscard]] static std::int32_t GetHousingFromBuildings(const GrowthSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetHousingFromImprovements(const HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromImprovements(const HousingSources& sources);
     [[nodiscard]] static std::int32_t AdjustHousingForAppeal(const DistrictHousing& district) noexcept;
     [[nodiscard]] static std::int32_t GetHousingFromDistricts(const HousingSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetHousing(const GrowthSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetAmenitiesFromLuxuries(const AmenitySources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousing(const GrowthSources& sources);
+    [[nodiscard]] static std::int32_t GetAmenitiesFromLuxuries(const AmenitySources& sources);
     [[nodiscard]] static std::int32_t GetAmenitiesFromEntertainment(const GrowthSources& sources) noexcept;
     [[nodiscard]] static std::int32_t GetAmenitiesFromReligion(const AmenitySources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetAmenitiesLostFromWarWeariness(
+        const AmenitySources& sources) noexcept;
     [[nodiscard]] static std::int32_t GetAmenities(
-        const GrowthSources& sources, const Economic& economic) noexcept;
+        const GrowthSources& sources, const Economic& economic);
+    [[nodiscard]] static std::int32_t GetAmenitiesNeeded(const City& city, const Economic& economic);
     [[nodiscard]] static Happiness GetHappiness(
         const City& city, std::int32_t amenities, const Economic& economic);
     [[nodiscard]] static std::int32_t GetHappinessGrowthModifier(
@@ -328,6 +431,7 @@ struct CityGrowth {
         const City& city, std::int32_t housing, const Economic& economic);
     [[nodiscard]] static std::int32_t GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept;
     [[nodiscard]] static std::int32_t GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexcept;
+    [[nodiscard]] static std::int32_t GetOccupationGrowthModifier(float multiplier = 0.0f) noexcept;
     [[nodiscard]] static std::int32_t GetOtherGrowthModifier(const GrowthInputs& inputs);
     [[nodiscard]] static std::int32_t GetOverallGrowthModifier(
         const City& city, const GrowthInputs& inputs, const Economic& economic);

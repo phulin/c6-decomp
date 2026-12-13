@@ -1,5 +1,10 @@
 #include "c6/growth.hpp"
 
+#include "c6/found_city.hpp"
+#include "c6/luxury.hpp"
+#include "c6/plot_yield.hpp"
+#include "c6/treasury.hpp"
+
 #include <array>
 #include <cstdint>
 #include <iostream>
@@ -503,6 +508,56 @@ void CheckFoodYield() {
         "consumption follows the yield modifier");
 }
 
+void CheckContributionChanges() {
+    using c6::AmenitySources;
+    using c6::HousingSources;
+    const auto check_delta = [](auto& state, std::int32_t& points, auto change) {
+        constexpr auto low = std::numeric_limits<std::int32_t>::min();
+        constexpr auto high = std::numeric_limits<std::int32_t>::max();
+        points = high;
+        (state.*change)(2);
+        Check(points == low + 1, "contribution adds to its own field with signed wrap");
+        (state.*change)(-2);
+        Check(points == high, "negative contribution restores the original amount");
+        points = 0;
+    };
+
+    HousingSources h;
+    check_delta(h, h.water_adjustment, &HousingSources::ChangeHousingFromWaterModifier);
+    check_delta(h, h.building_adjustment, &HousingSources::ChangeHousingFromBuildingsModifier);
+    check_delta(h, h.improvement_adjustment, &HousingSources::ChangeHousingFromImprovementsModifier);
+    check_delta(h, h.district_adjustment, &HousingSources::ChangeHousingFromDistrictsModifier);
+    check_delta(h, h.civics, &HousingSources::ChangeHousingFromCivicsModifier);
+    check_delta(h, h.great_people, &HousingSources::ChangeHousingFromGreatPeopleModifier);
+    check_delta(h, h.great_works, &HousingSources::ChangeHousingFromGreatWorksModifier);
+    h.ChangeNoFreshWaterHousing(-1);
+    Check(h.no_fresh_water_housing == 1, "water suppression increments even for a negative argument");
+    h.ChangeNoFreshWaterHousing(0);
+    Check(h.no_fresh_water_housing == 2, "water suppression stacks even for zero");
+    h.no_fresh_water_housing = -1;
+    Check(!h.GetNoFreshWaterHousing(), "negative water suppression counter is inactive");
+
+    AmenitySources a;
+    check_delta(a, a.entertainment_adjustment, &AmenitySources::ChangeAmenitiesFromEntertainmentModified);
+    check_delta(a, a.civics, &AmenitySources::ChangeAmenitiesFromCivics);
+    check_delta(a, a.great_people, &AmenitySources::ChangeAmenitiesFromGreatPeople);
+    check_delta(a, a.city_states, &AmenitySources::ChangeAmenitiesFromCityStates);
+    check_delta(a, a.religion, &AmenitySources::ChangeAmenitiesFromReligion);
+    check_delta(a, a.national_parks, &AmenitySources::ChangeAmenitiesFromNationalParks);
+    check_delta(a, a.improvements, &AmenitySources::ChangeAmenitiesFromImprovements);
+    check_delta(a, a.governors, &AmenitySources::ChangeAmenitiesFromGovernors);
+    check_delta(a, a.districts, &AmenitySources::ChangeAmenitiesFromDistricts);
+    check_delta(a, a.natural_wonders, &AmenitySources::ChangeAmenitiesFromNaturalWonders);
+    check_delta(a, a.traits, &AmenitySources::ChangeAmenitiesFromTraits);
+    check_delta(a, a.add_per_adjacent_luxury, &AmenitySources::ChangeAddAmenityPerAdjacentLuxury);
+    check_delta(a, a.extra_per_local_luxury, &AmenitySources::ChangeExtraAmenityModifier);
+    check_delta(a, a.per_qualifying_religion,
+        &AmenitySources::ChangeAmenitiesFromReligionAmenitiesFollowers);
+    check_delta(a, a.minimum_followers, &AmenitySources::ChangeAmenitiesFromReligionMinimumFollowers);
+    a.ChangeAddAmenityPerAdjacentLuxury(-1);
+    Check(!a.GetAddAmenityPerAdjacentLuxury(), "negative luxury counter is inactive");
+}
+
 void CheckHousingSources() {
     using c6::CityGrowth;
     c6::GrowthSources sources;
@@ -520,6 +575,7 @@ void CheckHousingSources() {
     Check(CityGrowth::HasAqueduct(housing), "check all six directions");
     Check(CityGrowth::GetHousingFromWater(housing) == 7, "aqueduct boost on fresh water");
     housing.no_fresh_water_housing = true;
+    Check(housing.GetNoFreshWaterHousing(), "positive water suppression counter");
     Check(CityGrowth::GetHousingFromWater(housing) == 6, "aqueduct minimum survives suppression");
     housing.adjacent[5].pillaged = true;
     Check(CityGrowth::GetHousingFromWater(housing) == 2, "suppression also skips the coast");
@@ -562,9 +618,13 @@ void CheckHousingSources() {
     Check(CityGrowth::GetHousingFromDistricts(housing) == 13,
         "per-district bonus plus complete intact districts with nonzero housing");
     housing.civics = 1;
+    Check(housing.GetHousingFromCivics() == 1, "civics housing");
     housing.great_people = 2;
+    Check(housing.GetHousingFromGreatPeople() == 2, "great people housing");
     housing.starting_era = 3;
+    Check(housing.GetHousingFromStartingEra() == 3, "starting era housing");
     housing.great_works = 4;
+    Check(housing.GetHousingFromGreatWorks() == 4, "great works housing");
     Check(CityGrowth::GetHousing(sources) == 26, "sum signed housing components before clamp");
     housing.great_works = -30;
     Check(CityGrowth::GetHousing(sources) == 0, "negative total housing clamps to zero");
@@ -580,9 +640,11 @@ void CheckAmenitySources() {
     amenities.assigned_luxuries = 1;
     amenities.local_luxury_counts = luxuries;
     amenities.extra_per_local_luxury = 2;
+    Check(amenities.GetExtraAmenityModifier() == 2, "bonus per local luxury type");
     amenities.adjacent_luxury_plots = 3;
     Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 5, "local bonus once per luxury type");
     amenities.add_per_adjacent_luxury = true;
+    Check(amenities.GetAddAmenityPerAdjacentLuxury(), "positive adjacent luxury counter");
     Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 8, "adjacency bonus counts plots");
     amenities.extra_per_local_luxury = -1;
     Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 4, "negative local bonus skipped");
@@ -591,7 +653,9 @@ void CheckAmenitySources() {
     amenities.followers = followers;
     amenities.religion = -1;
     amenities.per_qualifying_religion = 2;
+    Check(amenities.GetAmenitiesFromReligionAmenitiesFollowers() == 2, "bonus for each qualifying religion");
     amenities.minimum_followers = 2;
+    Check(amenities.GetAmenitiesFromReligionMinimumFollowers() == 2, "religion follower threshold");
     Check(CityGrowth::GetAmenitiesFromReligion(amenities) == 3, "bonus per qualifying religion");
     amenities.minimum_followers = 0;
     Check(CityGrowth::GetAmenitiesFromReligion(amenities) == -1, "zero threshold disables bonus");
@@ -615,16 +679,27 @@ void CheckAmenitySources() {
     Check(CityGrowth::GetAmenitiesFromEntertainment(sources) == 12,
         "powered local building, district base and extra, signed active project");
     amenities.entertainment_adjustment = 1;
+    Check(amenities.GetAmenitiesFromEntertainmentModified() == 1, "entertainment adjustment amenities");
     amenities.civics = 2;
+    Check(amenities.GetAmenitiesFromCivics() == 2, "civics amenities");
     amenities.great_people = 3;
+    Check(amenities.GetAmenitiesFromGreatPeople() == 3, "great people amenities");
     amenities.city_states = 4;
+    Check(amenities.GetAmenitiesFromCityStates() == 4, "city states amenities");
     amenities.national_parks = 5;
+    Check(amenities.GetAmenitiesFromNationalParks() == 5, "national parks amenities");
     amenities.starting_era = 6;
+    Check(amenities.GetAmenitiesFromStartingEra() == 6, "starting era amenities");
     amenities.improvements = 7;
+    Check(amenities.GetAmenitiesFromImprovements() == 7, "improvements amenities");
     amenities.governors = 8;
+    Check(amenities.GetAmenitiesFromGovernors() == 8, "governors amenities");
     amenities.districts = 9;
+    Check(amenities.GetAmenitiesFromDistricts() == 9, "districts amenities");
     amenities.natural_wonders = 10;
+    Check(amenities.GetAmenitiesFromNaturalWonders() == 10, "natural wonders amenities");
     amenities.traits = 11;
+    Check(amenities.GetAmenitiesFromTraits() == 11, "traits amenities");
     amenities.war_weariness = 3;
     amenities.bankruptcy = 2;
     Check(CityGrowth::GetAmenities(sources, standard) == 76, "net amenities before citizen demand");
@@ -635,6 +710,161 @@ void CheckAmenitySources() {
             disabled.GetAmenitiesNeeded(5) == 0, "capability disables supply and demand");
     Check(CityGrowth::GetHappiness({5, 0}, -8, disabled) == c6::Happiness::Content,
         "disabled amenities ignore resolved supply as well as demand");
+}
+
+void CheckGrowthPlots() {
+    using namespace c6;
+    constexpr std::uint32_t luxury = 0xa9f06a65;
+    const Map map{10, 8, true, false};
+    plot_yield::Definitions defs{};
+    defs.resources = {{123, luxury, "luxury"}, {111, luxury, "luxury"}, {222, 42, "bonus"}};
+    defs.conditions = {plot_yield::Condition{111, true}};
+    plot_yield::Rules rules{map, defs};
+    plot_yield::Player owner;
+    owner.unlocked = {true, false, true};
+    rules.players.slots[0] = {0, &owner};
+    const religion::PlayerReligion player{0};
+    found_city::Record record{{0, 65537}, player};
+    record.identity.location = {0, 4};
+    rules.cities = {{record.key}, {{1, 65537}}, {{0, 65538}}};
+    std::vector<found_city::Plot> plots(map.GetPlotCount());
+    constexpr ImprovementHousingRule improvements[]{{3, 1}, {1, 2}, {0, 1}};
+    const GrowthPlots area{record, rules, plots, improvements};
+    Check(&area.GetCity() == &record, "growth refers to the original city");
+    Check(improvements[1].GetHousing() == 1 && improvements[1].GetTilesRequired() == 2,
+        "distinct housing and divisor fields");
+    Check(area.GetResourceClassTypeHash(defs.resources[0]) == luxury &&
+          area.FindResource(2) == &defs.resources[2] && area.FindResource(111) == &defs.resources[1] &&
+          !area.FindResource(400), "resource index, type hash and missing definition");
+
+    const auto plot = [&](int i) {
+        return found_city::CityHexspace::GetPlotFromCityIndex(map, record, i);
+    };
+    const auto place = [&](int i, int resource, int improvement, WorkerCityID working) {
+        const auto index = plot(i)->index;
+        auto& tile = rules.plots.at(index);
+        tile.resource = resource;
+        tile.improvement = improvement;
+        plots[index].owner = working.owner;
+        plots[index].SetWorkingCity(working.owner, working.id);
+    };
+    place(0, 0, 0, record.key);
+    place(1, 0, 1, record.key);
+    place(2, 1, 0, {1, record.key.id}); // Same city ID under another owner.
+    place(3, 0, 0, record.key);
+    rules.plots[plot(3)->index].pillaged = true;
+    place(5, 1, 0, {0, 65538}); // Across the wrapping seam.
+    place(6, 2, 0, {-1, UINT32_MAX});
+    place(7, 1, -1, record.key);
+    place(8, 0, 2, record.key);
+    Check(plot(5)->location.x == 9, "wrapped fixture");
+    plots[plot(2)->index].working->owner = 0; // Owner comes from the plot.
+    Check(area.GetWorkingCity(plots[plot(2)->index]) == WorkerCityID{1, 65537} &&
+          area.GetWorkingCity(plot(2)->location) == &rules.cities[1],
+          "working city resolves through plot owner and player city slot");
+    Check(!area.GetWorkingCity(PlotCoord{0, -1}) && !area.GetWorkingCity(plot(6)->location),
+        "missing plot and invalid city component");
+    Check(area.GetResourceType(rules.plots.at(plot(4)->index)) == -1,
+        "sign extension preserves absent resource");
+    std::int32_t count = 0;
+    const AdjacentLuxuryVisitor visit{count, area};
+    visit(nullptr);
+    visit(plot(4));
+    visit(plot(6));
+    Check(count == 0, "missing plots, absent resources and other classes leave count unchanged");
+    visit(plot(2));
+    visit(plot(3));
+    visit(plot(5));
+    Check(count == 3, "adjacency ignores visibility, pillage and working city");
+    Check(area.CountLocalResourceTypes(0, false) == 4 && area.CountLocalResourceTypes(0, true) == 3,
+        "improved local count excludes pillage");
+    Check(!area.CountLocalResourceTypes(1, false) && !area.CountLocalResourceTypes(-1, false),
+        "hidden resource and empty plots never count");
+
+    auto& housing = record.growth.housing;
+    housing.area = &area;
+    Check(CityGrowth::GetHousingFromImprovements(housing) == 2,
+        "both owner and ID must match, last positive rule divides the combined four points");
+    auto& amenities = record.growth.amenities;
+    amenities.area = &area;
+    amenities.ChangeAddAmenityPerAdjacentLuxury(2);
+    amenities.ChangeExtraAmenityModifier(3);
+    Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 7,
+        "four adjacent plots and one local luxury type, excluding the center from the ring");
+    owner.unlocked[1] = true;
+    Check(area.CountLocalResourceTypes(1, false) == 2 && area.CountLocalResourceTypes(1, true) == 1,
+        "local count checks only working city ID and needs any intact improvement");
+    Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 10, "newly visible luxury type");
+    rules.plots[plot(1)->index].pillaged = true;
+    rules.plots[plot(2)->index].pillaged = true;
+    Check(CityGrowth::GetHousingFromImprovements(housing) == 3 &&
+          CityGrowth::GetAmenitiesFromLuxuries(amenities) == 7, "live pillage removes the last divisor and one type");
+    const GrowthPlots missing{record, rules, plots};
+    housing.area = &missing;
+    CheckThrows<std::invalid_argument>([&] { (void)CityGrowth::GetHousingFromImprovements(housing); },
+        "missing housing rule");
+    rules.plots[plot(5)->index].resource = 999;
+    Check(CityGrowth::GetAmenities(record.growth, Economic{100, false}) == 0,
+        "disabled amenities skip invalid map inputs");
+    CheckThrows<std::invalid_argument>([&] { visit(plot(5)); }, "missing adjacent resource definition");
+}
+
+void CheckLiveAmenities() {
+    using namespace c6;
+    constexpr std::uint32_t id = 65537;
+    CityWarWeariness weariness{{{id, 4}, {1, 90}, {id, -1}}};
+    Check(weariness.GetCityWarWeariness(id) == 3 && !weariness.GetCityWarWeariness(7),
+        "signed duplicate rows, full city ID and no matches");
+    weariness.entries.push_back({id, std::numeric_limits<std::int32_t>::max()});
+    Check(weariness.GetCityWarWeariness(id) == std::numeric_limits<std::int32_t>::min() + 2,
+        "city weariness wraps before subtraction");
+    weariness.entries.pop_back();
+
+    const ResourceDefinition definitions[]{{ResourceClass::Luxury, 4}};
+    PlayerResources resources{definitions};
+    Treasury treasury{0};
+    religion::CityReligion faith;
+    faith.entries = {{5, 2}, {0, 7}, {3, 1}};
+    constexpr std::int32_t types[]{3, 5, 7};
+    LuxuryCity cities[]{{id, 4}};
+    auto& sources = cities[0].sources;
+    auto& amenities = sources.amenities;
+    amenities.city_id = id;
+    amenities.resources = &resources;
+    amenities.treasury = &treasury;
+    amenities.diplomacy = &weariness;
+    amenities.faith = &faith;
+    amenities.religion_types = types;
+    amenities.war_weariness = amenities.bankruptcy = amenities.assigned_luxuries = 99;
+    amenities.ChangeAmenitiesFromReligionMinimumFollowers(2);
+    amenities.ChangeAmenitiesFromReligionAmenitiesFollowers(3);
+    Check(CityGrowth::GetAmenitiesLostFromWarWeariness(amenities) == 3 &&
+          CityGrowth::GetAmenitiesFromReligion(amenities) == 3 &&
+          CityGrowth::GetAmenities(sources, standard) == 0,
+          "live losses and followers replace isolated inputs, only listed religions count");
+    resources.Stock()[0].amounts[0] = 1;
+    resources.AllocateLuxuries(cities, standard);
+    treasury.SetGoldBalance(-256);
+    Check(treasury.ApplyBankruptcyPenalties() == 0 && treasury.GetBankruptcyAmenities() == 1,
+        "bankruptcy without a disband");
+    faith.entries[2].followers = 2;
+    weariness.entries.clear();
+    Check(CityGrowth::GetAmenitiesFromLuxuries(amenities) == 1 &&
+          CityGrowth::GetAmenities(sources, standard) == 6, "allocation plus two faith bonuses less bankruptcy");
+    resources.AllocateLuxuries({}, standard);
+    Check(CityGrowth::GetAmenities(sources, standard) == 5, "cleared allocation takes effect immediately");
+    City city{4, 0};
+    sources.housing.ChangeHousingFromCivicsModifier(5);
+    sources.food.other_base_q8 = 9 * 256;
+    const auto inputs = CityGrowth::ResolveInputs(city, sources, {}, standard);
+    Check(inputs.housing == 7 && inputs.amenities == 5 && CityGrowth::GetAmenitiesNeeded(city, standard) == 2,
+        "live contributions feed growth inputs");
+    CityGrowth::DoCityGrowth(city, inputs, standard);
+    Check(city.growth.GetFood() == 281, "Happy city gains Q8 surplus with no occupation adjustment");
+    city.ChangePopulation(1);
+    Check(CityGrowth::GetAmenitiesNeeded(city, standard) == 3 &&
+          CityGrowth::GetAmenitiesNeeded(city, Economic{100, false}) == 0,
+          "amenity demand uses current population and capability");
 }
 
 void CheckArchivedGrowthSources() {
@@ -714,6 +944,11 @@ void CheckAmenities() {
 }
 
 void CheckGrowthModifiers() {
+    Check(c6::CityGrowth::GetOccupationGrowthModifier() == 0 &&
+          c6::CityGrowth::GetOccupationGrowthModifier(1.5f) == 384 &&
+          c6::CityGrowth::GetOccupationGrowthModifier(-0.1f) == -26 &&
+          c6::CityGrowth::GetOccupationGrowthModifier(-0x1p-30f) == -256,
+          "occupation parameter is a Q8 fraction with a masked low byte");
     using c6::CityGrowth;
     const c6::City city{2, 0};
     Check(CityGrowth::GetHousingGrowthModifier(city, -5, standard) == 64,
@@ -958,8 +1193,11 @@ int main() {
         CheckPopulationEffects();
         CheckBuildingFood();
         CheckFoodYield();
+        CheckContributionChanges();
         CheckHousingSources();
         CheckAmenitySources();
+        CheckGrowthPlots();
+        CheckLiveAmenities();
         CheckArchivedGrowthSources();
         CheckHousingSurplusReduction();
         CheckAmenities();
