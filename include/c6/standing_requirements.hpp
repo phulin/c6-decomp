@@ -3,6 +3,7 @@
 #include "c6/relation_requirements.hpp"
 
 namespace c6::stats { struct Stats; }
+namespace c6::tourism { struct Player; }
 namespace c6::visibility { struct Instance; }
 
 namespace c6::requirements {
@@ -12,7 +13,8 @@ struct StandingQueries {
     RelationQueries& relations;
     std::function<const stats::Stats&(Int)> stats;
     std::function<visibility::Instance&(Int)> visibility;
-    std::function<Int(Int)> tourism_q8;
+    std::function<Int(Int)> tourism_q8{};
+    std::array<const tourism::Player*, 64> tourism{};
     Signal<const WorkerCityID*, Int> population{};
     Signal<const WorkerCityID*, Int, Int, bool> building_destroyed{};
     Signal<const WorkerCityID*, Int, bool> building_pillaged{};

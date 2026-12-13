@@ -149,7 +149,7 @@ tie intact for stable scoring inputs. The lowest signed team ID wins.
 The regression gives the higher ID a larger raw line item to test this.
 
 `TeamDominationVictory` counts original capitals founded by any major
-that was ever alive. A capital being destroyed counts only during a
+that was ever alive. A capital flagged for delayed death counts only during a
 transfer. Each living major with a peak city count of zero adds one to
 the target and prevents victory in the presence of an opponent. A team
 with no living opponents wins immediately. Missing teams and empty

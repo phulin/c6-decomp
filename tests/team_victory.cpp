@@ -111,6 +111,8 @@ void domination() {
           "major's original capital held by a rival counts even after elimination");
     auto& state = f.transfers.states[1][50];
     state.destroying = true;
+    check(rule.Test() == NotMet, "destruction started before delayed death still counts");
+    foreign.queue.effects.delayed_death = true;
     w.razed.Emit(1, nullptr);
     foreign.original_capital = false;
     w.razed.Emit(1, &foreign);

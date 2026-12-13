@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x23c2e00	c6::requirements::PlayerPopulationLead::Test	tests/standing_requirements.cpp cities	implemented	-
 0x23c2ec0	c6::requirements::PlayerPopulationLead::OnPopulationChanged	tests/standing_requirements.cpp cities	implemented	-
 0x23c34c0	c6::requirements::PlayerTourismLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
-0x23c36d0	c6::requirements::PlayerTourismLead::Test	tests/standing_requirements.cpp standings	implemented	Host supplies Q8 tourism query.
+0x23c36d0	c6::requirements::PlayerTourismLead::Test	tests/standing_requirements.cpp standings, live_tourism	implemented	Live tourism components or supplied Q8 query.
 0x23c37d0	c6::requirements::PlayerTourismLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
 0x23f2780	c6::requirements::PlayerDiploVPLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
 0x23f2990	c6::requirements::PlayerDiploVPLead::Test	tests/standing_requirements.cpp standings	implemented	-

@@ -4,7 +4,8 @@ The ten [requirements](functions/standing_requirements.tsv) compare the
 context player with the subject. Bind live player views and the turn-start
 signal through `StandingQueries`. The host resolves the definition's
 numeric arguments as Q8 and supplies the yield index or military domain.
-The tourism query returns Q8. District signals carry the resolved city.
+Bound [tourism](tourism.md) players supply live Q8 totals. Unbound slots
+use the host query. District signals carry the resolved city.
 An absent player, missing score view or invalid yield index fails locally.
 
 A positive ratio tests whether the subject reaches the context value

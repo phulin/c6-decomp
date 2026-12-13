@@ -2,6 +2,7 @@
 
 #include "c6/score.hpp"
 #include "c6/stats.hpp"
+#include "c6/tourism.hpp"
 #include "c6/visibility.hpp"
 
 #include <cstdlib>
@@ -266,8 +267,13 @@ State PlayerTourismLead::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
     if (!context || !subject) return NotMet;
-    const float a = static_cast<float>(data_.tourism_q8(context->player.id)) / 256.0f;
-    const float b = static_cast<float>(data_.tourism_q8(subject->player.id)) / 256.0f;
+    const auto tourism = [&](Int id) {
+        const auto* live = data_.tourism.at(id);
+        const Int value = live ? live->GetTourism() : data_.tourism_q8(id);
+        return static_cast<float>(value) / 256.0f;
+    };
+    const float a = tourism(context->player.id);
+    const float b = tourism(subject->player.id);
     if (a <= 0 && b <= 0) return NotMet;
     return std::abs(static_cast<Wide>(a) - static_cast<Wide>(b)) >= minimum_ &&
            Ratio(a, b) ? Met : NotMet;

@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x23c9060	c6::victory::TeamDominationVictory::GetProgress	tests/team_victory.cpp domination	implemented	Live roster and transfer flags.
 0x23c9260	c6::victory::TeamDominationVictory::OnInitialize	tests/team_victory.cpp domination	implemented	-
 0x23c9500	c6::victory::TeamDominationVictory::~TeamDominationVictory	tests/team_victory.cpp domination	implemented	-
-0x23c95f0	c6::victory::TeamDominationVictory::Test	tests/team_victory.cpp domination	implemented	Transfer state supplies the delayed destruction and transfer flags.
+0x23c95f0	c6::victory::TeamDominationVictory::Test	tests/team_victory.cpp domination	implemented	Reads delayed death from the live city and transfer state from its manager.
 0x23c9820	c6::victory::TeamDominationVictory::OnCityBuiltOrDestroyed	tests/team_victory.cpp domination	implemented	-
 0x23c9830	c6::victory::TeamDominationVictory::OnCityRazed	tests/team_victory.cpp domination	implemented	-
 0x23c9850	c6::victory::TeamDominationVictory::OnPlayerRemoved	tests/team_victory.cpp domination	implemented	-

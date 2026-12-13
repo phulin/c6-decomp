@@ -2,7 +2,9 @@
 #include "c6/relations.hpp"
 #include "c6/score.hpp"
 #include "c6/stats.hpp"
+#include "c6/tourism.hpp"
 #include "c6/visibility.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -106,6 +108,25 @@ void standings() {
     check(ratio.Initialize(f.parameters) && !ratio.IsMet(), "tourism ratio retains fractions");
     b.tourism += 2;
     check(ratio.Test() == Met, "tourism ratio equality");
+}
+
+void live_tourism() {
+    Fixture f;
+    test::ConstructionFixture cities;
+    cities.cities.BindPlotYields(cities.yields);
+    tourism::Rules rules{cities.cities};
+    auto& record = cities.cities.players[1].cities.try_emplace(45, WorkerCityID{1, 45},
+        cities.grants.State(1).religion).first->second;
+    tourism::City city{record, rules};
+    city.green_percent = 100;
+    record.turn.power.free_q8 = 100 * 256;
+    tourism::Player home{0}, away{1, {&city, 1}};
+    f.data.tourism = {&home, &away};
+    PlayerTourismLead lead(f.players, f.data);
+    check(lead.Initialize(f.parameters) && lead.IsMet(), "live green power reaches tourism threshold");
+    record.queue.effects.delayed_death = true;
+    f.refresh();
+    check(!lead.IsMet(), "delayed city death removes tourism before next comparison");
 }
 
 void economy() {
@@ -214,6 +235,7 @@ void cities() {
 int main() {
     try {
         standings();
+        live_tourism();
         economy();
         cities();
     } catch (const std::exception& e) {

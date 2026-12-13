@@ -45,7 +45,8 @@ bool TeamWorld::HasEverBuiltACity(Id player) const {
 bool TeamWorld::CountsForDomination(const Record& city) const {
     const auto& states = transfers.states.at(city.key.owner);
     const auto it = states.find(city.key.id);
-    if (it != states.end() && it->second.destroying && !it->second.transferring) return false;
+    if (city.queue.effects.delayed_death && (it == states.end() || !it->second.transferring))
+        return false;
     return city_transfer::IsOriginalCapital(city);
 }
 
