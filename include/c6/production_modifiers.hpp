@@ -16,6 +16,10 @@ struct Arguments {
     Index start_era = -1, end_era = -1, era = -1;
     std::string promotion_class = "XXX_NO_PROMOTION_CLASS_GIVEN_XXX";
     std::string domain{}, unit_domain{}, unit_promotion_class{};
+    Index unit = -1, building = -1;
+    std::string tag{};
+    bool ignore_prereqs = true, include_wonder = true;
+    Index yield = 0, unit_production_percent_q8 = 0, building_production_percent_q8 = 0;
 };
 
 struct UnitTarget {
@@ -220,12 +224,92 @@ struct AdjustUnitTagEraProduction {
 struct AdjustUnitProduction {
     std::vector<Index> units{}, amounts{};
     bool Initialize(const Arguments& args);
+    void AttachModifier(Index);
+    void DetachModifier(Index);
+    void BeforeUpdate(Index);
+    void AfterUpdate(Index);
+    [[nodiscard]] bool SupportsRemove() const;
     bool Apply(UnitTarget target) const;
     bool Apply(CityBuildQueue& queue) const;
     bool Apply(const UnitTraining& training) const;
     bool Remove(UnitTarget target) const;
     bool Remove(CityBuildQueue& queue) const;
     bool Remove(const UnitTraining& training) const;
+};
+
+struct AdjustExtraUnitCopy {
+    Index unit = -1, amount = 0;
+    bool Initialize(const Arguments& args);
+    void AttachModifier(Index);
+    void DetachModifier(Index);
+    void BeforeUpdate(Index);
+    void AfterUpdate(Index);
+    [[nodiscard]] bool SupportsRemove() const;
+    bool Apply(UnitTarget target) const;
+    bool Apply(CityBuildQueue& queue) const;
+    bool Apply(const UnitTraining& training) const;
+    bool Remove(UnitTarget target) const;
+    bool Remove(CityBuildQueue& queue) const;
+    bool Remove(const UnitTraining& training) const;
+};
+
+struct AdjustExtraUnitCopyTag {
+    std::string tag{};
+    Index amount = 0;
+    bool Initialize(const Arguments& args);
+    void AttachModifier(Index);
+    void DetachModifier(Index);
+    void BeforeUpdate(Index);
+    void AfterUpdate(Index);
+    [[nodiscard]] bool SupportsRemove() const;
+    bool Apply(UnitTarget target) const;
+    bool Apply(CityBuildQueue& queue) const;
+    bool Apply(const UnitTraining& training) const;
+    bool Remove(UnitTarget target) const;
+    bool Remove(CityBuildQueue& queue) const;
+    bool Remove(const UnitTraining& training) const;
+};
+
+struct GrantCityYieldUnitCreated {
+    Index yield = 0, percent = 0;
+    bool Initialize(const Arguments& args);
+    bool Apply(CompletionYields& city) const;
+    bool Remove(CompletionYields& city) const;
+};
+
+struct GrantCityYieldBuildingCreated {
+    Index yield = 0, percent = 0;
+    bool include_wonder = true;
+    bool Initialize(const Arguments& args);
+    bool Apply(CompletionYields& city, wonders::Construction& wonders) const;
+    bool Remove(CompletionYields& city, wonders::Construction& wonders) const;
+};
+
+struct GrantFreeBuilding {
+    Index building = -1;
+    bool ignore_prereqs = true;
+    bool Initialize(const Arguments& args);
+    bool Apply(CityBuildQueue& queue) const;
+    bool Remove(CityBuildQueue& queue) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct GrantFreeBuildingIgnore {
+    Index building = -1;
+    bool Initialize(const Arguments& args);
+    bool Apply(CityBuildQueue& queue) const;
+    bool Remove(CityBuildQueue& queue) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct GrantFreeCheapestBuilding {
+    Index amount = 0;
+    bool Initialize(const Arguments& args);
+    [[nodiscard]] static bool MatchesCivic(std::uint32_t candidate, std::uint32_t hash);
+    [[nodiscard]] static bool MatchesTech(std::uint32_t candidate, std::uint32_t hash);
+    bool Apply(CityBuildQueue& queue) const;
+    bool Remove(CityBuildQueue& queue) const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 } // namespace c6::production_modifiers

@@ -166,6 +166,23 @@ std::int32_t BuildingProgressMultiplier(const ProductionRules& rules, const City
 }
 
 template <typename Completion>
+std::span<const std::int32_t> CompletionRates(const Completion& completion) {
+    return completion.yield_percent;
+}
+
+std::span<const std::int32_t> CompletionRates(const UnitTraining& training) {
+    return training.completion_yields ? std::span{training.completion_yields->units} : training.yield_percent;
+}
+
+std::span<const std::int32_t> CompletionRates(const BuildingCompletion& completion) {
+    return completion.completion_yields ? std::span{completion.completion_yields->buildings} : completion.yield_percent;
+}
+
+std::int32_t CompletionPercent(const UnitTraining& training, std::int32_t yield) {
+    return training.GetYieldPerUnitComplete(yield);
+}
+
+template <typename Completion>
 std::int32_t CompletionPercent(const Completion& completion, std::int32_t yield) {
     return completion.yield_percent[yield];
 }
@@ -176,7 +193,7 @@ std::int32_t CompletionPercent(const BuildingCompletion& completion, std::int32_
 
 template <typename Completion>
 void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion) {
-    for (std::size_t yield = 0; yield < completion.yield_percent.size(); ++yield) {
+    for (std::size_t yield = 0; yield < CompletionRates(completion).size(); ++yield) {
         const auto percent = CompletionPercent(completion, static_cast<std::int32_t>(yield));
         if (percent > 0) {
             if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
@@ -209,7 +226,7 @@ void ChargeForUnit(const CityBuildQueue& queue, std::int32_t index, std::int32_t
 
 template <typename Completion>
 void ValidateGrants(std::int32_t cost, const Completion& completion) {
-    if (std::ranges::any_of(completion.yield_percent, [](auto percent) { return percent > 0; })) {
+    if (std::ranges::any_of(CompletionRates(completion), [](auto percent) { return percent > 0; })) {
         if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
         (void)completion.economic.AdjustForGameSpeed(FromWhole(cost));
     }
@@ -2510,6 +2527,96 @@ std::int32_t PlayerUnitProduction::GetUnitProductionMultiplier(std::int32_t inde
     return entries.at(index).multiplier_q8;
 }
 
+// Linux XP2 RVA 0x2d52d40
+bool TagRepository::GetTypeIndex(const char* name, Id& index) const {
+    const auto range = std::ranges::equal_range(type_names, name);
+    if (range.empty()) return false;
+    index = static_cast<Id>(range.begin() - type_names.begin());
+    return true;
+}
+
+// Linux XP2 RVA 0x2d52da0
+bool TagRepository::GetTagIndex(const char* name, Id& index) const {
+    const auto range = std::ranges::equal_range(tag_names, name);
+    if (range.empty()) return false;
+    index = static_cast<Id>(range.begin() - tag_names.begin());
+    return true;
+}
+
+// Linux XP2 RVA 0x2d52f70
+bool TagRepository::GetTagLookupId(const char* name, Id& index) const {
+    return GetTagIndex(name, index);
+}
+
+// Linux XP2 RVA 0x2d531d0
+bool TagRepository::GetTypeIndex(Id hash, Id& index) const {
+    const auto range = std::ranges::equal_range(hash_types, hash, {}, &Pair::first);
+    if (range.empty()) return false;
+    index = range.begin()->second;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d53230
+std::span<const TagRepository::Pair> TagRepository::GetTypeTagRange(Id index) const {
+    return std::ranges::equal_range(type_tags, index, {}, &Pair::first);
+}
+
+// Linux XP2 RVA 0x2d53390
+bool TagRepository::HasTag(Id hash, Id tag) const {
+    Id type;
+    if (!GetTypeIndex(hash, type)) return false;
+    const auto range = GetTypeTagRange(type);
+    return std::ranges::find(range, tag, &Pair::second) != range.end();
+}
+
+// Linux XP2 RVA 0x2d533e0
+bool TagRepository::HasTag(Id hash, const char* tag) const {
+    Id index = 0;
+    return GetTagLookupId(tag, index) && HasTag(hash, index);
+}
+
+// Linux XP2 RVA 0x2d53420
+bool TagRepository::HasTag(Id hash, const std::string& tag) const {
+    Id index = 0;
+    return GetTagLookupId(tag.c_str(), index) && HasTag(hash, index);
+}
+
+// Linux XP2 RVA 0x2d53470
+bool TagRepository::HasTag(const char* type, Id tag) const {
+    Id index;
+    if (!GetTypeIndex(type, index)) return false;
+    const auto range = GetTypeTagRange(index);
+    return std::ranges::find(range, tag, &Pair::second) != range.end();
+}
+
+// Linux XP2 RVA 0x2d534c0
+bool TagRepository::HasTag(const char* type, const char* tag) const {
+    Id index = 0;
+    return GetTagLookupId(tag, index) && HasTag(type, index);
+}
+
+// Linux XP2 RVA 0x2d53510
+bool TagRepository::HasTag(const char* type, const std::string& tag) const {
+    Id index = 0;
+    return GetTagLookupId(tag.c_str(), index) && HasTag(type, index);
+}
+
+// Linux XP2 RVA 0x2421070
+void PlayerUnitProduction::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) {
+    auto& copies = entries.at(index).extra_copies;
+    copies = Add(copies, delta);
+}
+
+// Linux XP2 RVA 0x2ba60b0
+void PlayerUnitProduction::ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta,
+    std::span<const TrainingDefinition> definitions, const TagRepository& tags) {
+    for (std::size_t i = 0; i < definitions.size(); ++i) {
+        if (!tags.HasTag(definitions[i].hash, tag)) continue;
+        auto& copies = entries.at(i).extra_copies;
+        copies = Add(copies, delta);
+    }
+}
+
 // Linux XP2 RVA 0x21c12c0
 std::int32_t PlayerUnitProduction::GetExtraUnitCopy(std::int32_t index) const {
     return entries.at(index).extra_copies;
@@ -2671,6 +2778,17 @@ void CityBuildQueue::ChangeStrategicResourceRequirementModifier(std::int32_t per
 void CityBuildQueue::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept {
     if (static_cast<std::size_t>(index) < unit_modifiers.size()) {
         auto& copies = unit_modifiers[index].extra_copies;
+        copies = Add(copies, delta);
+    }
+}
+
+// Linux XP2 RVA 0x28588f0
+void CityBuildQueue::ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta) {
+    const auto* training = effects.units;
+    if (!training || !training->tags) throw std::invalid_argument("missing unit tag repository");
+    for (std::size_t i = 0; i < training->definitions.size(); ++i) {
+        if (!training->tags->HasTag(training->definitions[i].type.c_str(), tag)) continue;
+        auto& copies = unit_modifiers.at(i).extra_copies;
         copies = Add(copies, delta);
     }
 }
@@ -4112,9 +4230,30 @@ void CityBuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) 
     }
 }
 
+// Linux XP2 RVA 0x2423b50
+void CompletionYields::ChangeYieldPerBuildingComplete(std::int32_t yield, std::int32_t delta) {
+    auto& value = Valid(buildings, yield) ? buildings[yield] : building_fallback;
+    value = Add(value, delta);
+}
+
+// Linux XP2 RVA 0x2423bc0
+void CompletionYields::ChangeYieldPerUnitComplete(std::int32_t yield, std::int32_t delta) {
+    auto& value = Valid(units, yield) ? units[yield] : unit_fallback;
+    value = Add(value, delta);
+}
+
+// Linux XP2 RVA 0x285fe40
+std::int32_t UnitTraining::GetYieldPerUnitComplete(std::int32_t yield) const noexcept {
+    const auto rates = CompletionRates(*this);
+    if (Valid(rates, yield)) return rates[yield];
+    return completion_yields ? completion_yields->unit_fallback : 0;
+}
+
 // Linux XP2 RVA 0x2860280
 std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield) const noexcept {
-    return Valid(yield_percent, yield) ? yield_percent[yield] : yield_fallback;
+    const auto rates = CompletionRates(*this);
+    if (Valid(rates, yield)) return rates[yield];
+    return completion_yields ? completion_yields->building_fallback : yield_fallback;
 }
 
 // Linux XP2 RVA 0x2bd7250

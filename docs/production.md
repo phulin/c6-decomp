@@ -124,12 +124,70 @@ Automatic registration, requirement evaluation and dispatch are external.
   `GetEra` at `0x26afa70`. Without a usable prerequisite it returns the
   starting chronology, or −1 without a context. Otherwise it returns the
   collection index of the later prerequisite, with technology winning ties.
-* A unit effect uses the city interface before the player interface.
+* `AdjustUnitProduction` uses the city interface before the player interface.
   A present but null city fails even if the player is available. At least
   one amount is required. The unit's original position selects the amount
   even if preceding replacements failed. Beyond the last amount the first
   amount applies again. Supply the unit training binding for its live
   replacement table and player, or bind its replacement callback.
+
+### Extra units and completion yields
+
+`AdjustExtraUnitCopy` uses the supplied unit index directly. City and
+player amounts stack. Both copy effects select the city interface first,
+including a failure when that interface has no city. The attach, detach
+and update hooks of both effects and `AdjustUnitProduction` do nothing.
+Their remove handlers subtract the original whole amounts.
+
+For a tag effect bind `UnitTraining::tags`. Supply sorted type names and
+tag names, unsigned hash to type index pairs sorted by hash, and type to
+tag index pairs grouped by type. At `0x28588f0` the city checks each unit
+definition by name. At `0x2ba60b0` the owner checks each by hash. Duplicate
+hashes select the first type. Both paths write the unit collection index.
+They repeat the lookup on removal. The city ignores an out-of-range scalar
+unit index. The owner scalar path and both tag paths need sized arrays.
+They use checked access here for XP2's unchecked writes.
+
+Bind a city's `CompletionYields` to its training and each building
+completion to edit the rates shared by ongoing orders. The effects use
+`UnitProductionPercent` and `BuildingProductionPercent` in signed Q8,
+with yield index zero by default. `IncludeWonder` defaults to true and
+updates the separate wonder rates after the ordinary building rates.
+The existing wonder binding requires a valid yield index. Without the
+shared rates the queue still reads its supplied percentage spans.
+
+`CheckCopyTraining` in `tests/training.cpp` combines a city tag effect
+with a player effect and removes the latter during the first creation
+signal. The live roster receives two units. Both pay out the production
+yield and each increments construction statistics. Gameplay and map RNG
+counters stay unchanged in this synthetic case.
+
+### Free buildings
+
+All three effects return false after applying the grant and have no
+removal action. Inspect building state and queue changes to see the
+result. Named grants check construction at the center, use player
+replacements and let placement choose the site. `GrantFreeBuilding`
+passes `IgnorePrereqs` to the civic and building checks, defaulting to
+true, and leaves the technology check enabled. `GrantFreeBuildingIgnore`
+skips all three checks and salvages queued progress into overflow.
+
+`GrantFreeCheapestBuilding` at `0x236a4c0` makes one pass per grant.
+It skips existing buildings, including pillaged ones, and earlier picks.
+After checking construction it separately requires each named civic and
+technology in that order. Supply raw prerequisite names and collection
+hashes to model unresolved names and duplicate hashes. The first match
+wins. The live civic catalog can supply its own hashes. With resolved
+indices alone the grant checks those indices directly. The owner can
+use the live research managers or the construction callbacks.
+
+A building must have both instance limits equal to −1 and cannot be a
+wonder. The lowest unadjusted `BuildingCompletion::definition_cost` wins,
+with collection order breaking ties. Any negative best cost still counts
+as unset. Empty passes record −1. Only after all passes does XP2 create
+each valid pick at the center with 100 percent completion, no replacement
+and no salvage. A failed placement consumes its pick. An earlier creation
+cannot unlock another building for the same batch.
 
 ### Evidence
 
@@ -147,8 +205,13 @@ The same values occur at 7565 and 7817 in `action/before-player-0-0.bin`.
 from supplied effect inputs. This checks the saved values only. The capture
 does not isolate either apply or removal. Other cases use synthetic
 definitions and disassembly-derived results, including two activations with
-a prevalidated building. No engine ran. The handlers have no direct RNG
-calls. Callback effects and any draws they make remain outside these checks.
+a prevalidated building. The same read-only rules catalog supplies
+one extra Scythian Horse Archer, one extra unit for the light cavalry
+tag and an amount of one for the non-capital cheapest building trait.
+These are argument checks only. Copy and building grant behavior comes
+from the pinned disassembly and synthetic tests. No engine ran.
+The handlers have no direct RNG calls. Callback effects and any draws
+they make remain outside these checks.
 
 ## Build requests and admission
 

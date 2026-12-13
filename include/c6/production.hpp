@@ -338,6 +338,33 @@ struct TrainingDefinition {
     std::int32_t civic_era = -1, tech_era = -1;
 };
 
+// Loaded repository views. Name and hash lookups both return a type table index.
+// Each table is ordered by its first key, independently of unit collection order.
+struct TagRepository {
+    using Id = std::uint32_t;
+    using Pair = std::pair<Id, Id>;
+    std::vector<std::string> type_names{}, tag_names{};
+    std::vector<Pair> hash_types{}, type_tags{};
+    bool GetTypeIndex(const char* name, Id& index) const;
+    bool GetTypeIndex(Id hash, Id& index) const;
+    bool GetTagIndex(const char* name, Id& index) const;
+    bool GetTagLookupId(const char* name, Id& index) const;
+    [[nodiscard]] std::span<const Pair> GetTypeTagRange(Id index) const;
+    [[nodiscard]] bool HasTag(Id hash, Id tag) const;
+    [[nodiscard]] bool HasTag(Id hash, const char* tag) const;
+    [[nodiscard]] bool HasTag(Id hash, const std::string& tag) const;
+    [[nodiscard]] bool HasTag(const char* type, Id tag) const;
+    [[nodiscard]] bool HasTag(const char* type, const char* tag) const;
+    [[nodiscard]] bool HasTag(const char* type, const std::string& tag) const;
+};
+
+struct CompletionYields {
+    std::vector<std::int32_t> units{}, buildings{};
+    std::int32_t unit_fallback = 0, building_fallback = 0;
+    void ChangeYieldPerUnitComplete(std::int32_t yield, std::int32_t delta);
+    void ChangeYieldPerBuildingComplete(std::int32_t yield, std::int32_t delta);
+};
+
 struct PlayerUnitProduction {
     struct Entry {
         std::int32_t multiplier_q8 = 256;
@@ -368,6 +395,9 @@ struct PlayerUnitProduction {
     [[nodiscard]] std::int32_t GetFavoredProductionYieldModifier() const noexcept;
     [[nodiscard]] std::int32_t GetCost(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitProductionMultiplier(std::int32_t index) const;
+    void ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta);
+    void ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta,
+        std::span<const TrainingDefinition> definitions, const TagRepository& tags);
     [[nodiscard]] std::int32_t GetExtraUnitCopy(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetResourceCost(std::int32_t index, std::int32_t formation,
         bool has_definition = true) const;
@@ -435,6 +465,9 @@ struct UnitTraining {
     std::function<bool(std::int32_t unit, bool preview, ProductionDiagnostics*)> hero_can_train{};
     bool sea_domain_valid = false, train_when_contaminated = false;
     bool corps_command = true, army_command = true;
+    const TagRepository* tags = nullptr;
+    const CompletionYields* completion_yields = nullptr; // Overrides the fixed yield_percent view.
+    [[nodiscard]] std::int32_t GetYieldPerUnitComplete(std::int32_t yield) const noexcept;
     void SetCanEverTrain(const TrainingTraits&) const;
     [[nodiscard]] bool CanEverTrain(std::int32_t index) const;
     [[nodiscard]] bool IsUnitObsolete(std::int32_t index) const;
@@ -497,6 +530,7 @@ struct BuildingCompletion {
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
     const BuildingWork* work = nullptr;
     std::int32_t yield_fallback = 0;
+    const CompletionYields* completion_yields = nullptr; // Shared by the city's building definitions.
     [[nodiscard]] std::int32_t GetYieldPerBuildingComplete(std::int32_t yield) const noexcept;
 };
 
@@ -520,6 +554,8 @@ struct BuildingDefinition {
     std::int32_t cost_per_tile = 0, cost_per_sea_level = 0;
     bool requires_placement = false, nuclear_reactor = false;
     std::int32_t civic_era = -1, tech_era = -1;
+    // The cheapest building grant also checks raw names, including unresolved references.
+    std::optional<std::string> prerequisite_civic_name{}, prerequisite_tech_name{};
 };
 
 struct CityCombat;
@@ -619,6 +655,7 @@ struct BuildingProduction {
     std::function<void(std::int32_t plot, bool)> culture_bomb{};
     std::function<void(BuildingEvent, std::int32_t building, std::int32_t plot,
         std::int32_t lowland, std::int32_t percent)> report_coastal{};
+    std::span<const std::uint32_t> civic_hashes{}, tech_hashes{}; // Definition order.
     void OnBuildingRemoved(std::int32_t index, std::int32_t plot, bool completed) const;
     void OnConstructionChanged(std::int32_t index, std::int32_t plot, std::int32_t percent, bool started) const;
     void OnConstructionComplete(CityBuildQueue&, std::int32_t index, std::int32_t plot, bool transfer) const;
@@ -1077,6 +1114,7 @@ struct CityBuildQueue {
     void ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent);
     void ChangeStrategicResourceRequirementModifier(std::int32_t percent) noexcept;
     void ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept;
+    void ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta);
     [[nodiscard]] std::int32_t GetExtraUnitCopy(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitProductionMultiplier(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetUnitResourceCost(std::int32_t index, std::int32_t formation) const;

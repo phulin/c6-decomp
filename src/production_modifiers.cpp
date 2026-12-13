@@ -2,6 +2,7 @@
 
 #include "c6/city_yield.hpp"
 #include "c6/training.hpp"
+#include "c6/wonders.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -654,6 +655,21 @@ bool AdjustUnitProduction::Initialize(const Arguments& args) {
     return true;
 }
 
+// Linux XP2 RVA 0x235a390
+void AdjustUnitProduction::AttachModifier(Index) {}
+
+// Linux XP2 RVA 0x235a3a0
+void AdjustUnitProduction::DetachModifier(Index) {}
+
+// Linux XP2 RVA 0x24334f0
+void AdjustUnitProduction::BeforeUpdate(Index) {}
+
+// Linux XP2 RVA 0x2433500
+void AdjustUnitProduction::AfterUpdate(Index) {}
+
+// Linux XP2 RVA 0x2433510
+bool AdjustUnitProduction::SupportsRemove() const { return true; }
+
 // Linux XP2 RVA 0x235a3b0
 bool AdjustUnitProduction::Apply(UnitTarget target) const {
     if (target.city) return *target.city && Apply(**target.city);
@@ -689,5 +705,309 @@ bool AdjustUnitProduction::Remove(const UnitTraining& training) const {
     if (amounts.empty()) return false;
     return ChangeUnits(training.player, training, *this, true);
 }
+
+// Linux XP2 RVA 0x234b8b0
+bool AdjustExtraUnitCopy::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    unit = args.unit;
+    return true;
+}
+
+// Linux XP2 RVA 0x234b970
+void AdjustExtraUnitCopy::AttachModifier(Index) {}
+
+// Linux XP2 RVA 0x234b980
+void AdjustExtraUnitCopy::DetachModifier(Index) {}
+
+// Linux XP2 RVA 0x2431b20
+void AdjustExtraUnitCopy::BeforeUpdate(Index) {}
+
+// Linux XP2 RVA 0x2431b30
+void AdjustExtraUnitCopy::AfterUpdate(Index) {}
+
+// Linux XP2 RVA 0x2431b40
+bool AdjustExtraUnitCopy::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x234b990
+bool AdjustExtraUnitCopy::Apply(UnitTarget target) const {
+    if (target.city) return *target.city && Apply(**target.city);
+    return target.player && Apply(*target.player);
+}
+
+// Linux XP2 RVA 0x234ba00
+bool AdjustExtraUnitCopy::Apply(CityBuildQueue& queue) const {
+    queue.ChangeExtraUnitCopy(unit, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ba20
+bool AdjustExtraUnitCopy::Apply(const UnitTraining& training) const {
+    training.player.ChangeExtraUnitCopy(unit, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ba40
+bool AdjustExtraUnitCopy::Remove(UnitTarget target) const {
+    if (target.city) return *target.city && Remove(**target.city);
+    return target.player && Remove(*target.player);
+}
+
+// Linux XP2 RVA 0x234bab0
+bool AdjustExtraUnitCopy::Remove(CityBuildQueue& queue) const {
+    queue.ChangeExtraUnitCopy(unit, -amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bad0
+bool AdjustExtraUnitCopy::Remove(const UnitTraining& training) const {
+    training.player.ChangeExtraUnitCopy(unit, -amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bb40
+bool AdjustExtraUnitCopyTag::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    tag = args.tag;
+    return true;
+}
+
+// Linux XP2 RVA 0x234bc80
+void AdjustExtraUnitCopyTag::AttachModifier(Index) {}
+
+// Linux XP2 RVA 0x234bc90
+void AdjustExtraUnitCopyTag::DetachModifier(Index) {}
+
+// Linux XP2 RVA 0x2431b80
+void AdjustExtraUnitCopyTag::BeforeUpdate(Index) {}
+
+// Linux XP2 RVA 0x2431b90
+void AdjustExtraUnitCopyTag::AfterUpdate(Index) {}
+
+// Linux XP2 RVA 0x2431ba0
+bool AdjustExtraUnitCopyTag::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x234bca0
+bool AdjustExtraUnitCopyTag::Apply(UnitTarget target) const {
+    if (target.city) return *target.city && Apply(**target.city);
+    return target.player && Apply(*target.player);
+}
+
+// Linux XP2 RVA 0x234bd10
+bool AdjustExtraUnitCopyTag::Apply(CityBuildQueue& queue) const {
+    queue.ChangeExtraUnitCopyTag(tag, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bd80
+bool AdjustExtraUnitCopyTag::Apply(const UnitTraining& training) const {
+    training.player.ChangeExtraUnitCopyTag(tag, amount, training.definitions, Bound(training.tags));
+    return true;
+}
+
+// Linux XP2 RVA 0x234bdf0
+bool AdjustExtraUnitCopyTag::Remove(UnitTarget target) const {
+    if (target.city) return *target.city && Remove(**target.city);
+    return target.player && Remove(*target.player);
+}
+
+// Linux XP2 RVA 0x234be60
+bool AdjustExtraUnitCopyTag::Remove(CityBuildQueue& queue) const {
+    queue.ChangeExtraUnitCopyTag(tag, -amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bed0
+bool AdjustExtraUnitCopyTag::Remove(const UnitTraining& training) const {
+    training.player.ChangeExtraUnitCopyTag(tag, -amount, training.definitions, Bound(training.tags));
+    return true;
+}
+
+// Linux XP2 RVA 0x2369e00
+bool GrantCityYieldBuildingCreated::Initialize(const Arguments& args) {
+    include_wonder = args.include_wonder;
+    yield = args.yield;
+    percent = args.building_production_percent_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2369ef0
+bool GrantCityYieldBuildingCreated::Apply(CompletionYields& city, wonders::Construction& wonders) const {
+    city.ChangeYieldPerBuildingComplete(yield, percent);
+    if (include_wonder) wonders.ChangeYieldPerWonderComplete(yield, percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369f30
+bool GrantCityYieldBuildingCreated::Remove(CompletionYields& city, wonders::Construction& wonders) const {
+    city.ChangeYieldPerBuildingComplete(yield, -percent);
+    if (include_wonder) wonders.ChangeYieldPerWonderComplete(yield, -percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369f90
+bool GrantCityYieldUnitCreated::Initialize(const Arguments& args) {
+    yield = args.yield;
+    percent = args.unit_production_percent_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x236a050
+bool GrantCityYieldUnitCreated::Apply(CompletionYields& city) const {
+    city.ChangeYieldPerUnitComplete(yield, percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x236a070
+bool GrantCityYieldUnitCreated::Remove(CompletionYields& city) const {
+    city.ChangeYieldPerUnitComplete(yield, -percent);
+    return true;
+}
+
+namespace {
+
+Index CityCenter(const CityBuildQueue& queue) {
+    const auto& work = Bound(queue.effects.buildings);
+    if (work.wonders) {
+        const auto& sites = *work.wonders;
+        return sites.world.builder.yields.map.GetPlotIndex(sites.city.identity.location);
+    }
+    if (work.city && work.game && work.game->grants.game.map)
+        return work.game->grants.game.map->GetPlotIndex(work.city->identity.location);
+    if (queue.effects.districts) return queue.effects.districts->center;
+    for (const auto& def : work.definitions) {
+        if (def.completion && def.completion->work) return def.completion->work->center;
+    }
+    return -1;
+}
+
+// CanConstruct uses resolved references. The grant checks the prerequisite names
+// independently, including names for which there is no corresponding definition.
+bool KnowsPrerequisite(const BuildingProduction& work, const BuildingDefinition& def, bool civic) {
+    const auto& name = civic ? def.prerequisite_civic_name : def.prerequisite_tech_name;
+    auto index = civic ? def.civic : def.technology;
+    if (!name && index == -1) return true;
+    const auto* game = work.wonders ? &work.wonders->world.builder.game : work.game;
+    if (name) {
+        const auto hash = initialization::MakeHash(name->c_str());
+        const auto hashes = civic ? work.civic_hashes : work.tech_hashes;
+        if (civic && hashes.empty() && game) {
+            const auto& definitions = game->grants.civics.definitions;
+            const auto row = std::ranges::find_if(definitions, [&](const auto& entry) {
+                return entry.present && GrantFreeCheapestBuilding::MatchesCivic(entry.hash, hash);
+            });
+            if (row == definitions.end()) return false;
+            index = static_cast<Index>(row - definitions.begin());
+        } else {
+            const auto matches = civic ? GrantFreeCheapestBuilding::MatchesCivic :
+                GrantFreeCheapestBuilding::MatchesTech;
+            const auto row = std::ranges::find_if(hashes, [&](auto candidate) { return matches(candidate, hash); });
+            if (row == hashes.end()) return false;
+            index = static_cast<Index>(row - hashes.begin());
+        }
+    }
+    const auto& knows = civic ? work.has_civic : work.has_tech;
+    if (knows) return knows(index);
+    const auto* city = work.wonders ? &work.wonders->city : work.city;
+    if (!city || !game) return false;
+    const auto& grants = game->grants;
+    const auto owner = grants.players.find(city->key.owner);
+    if (owner == grants.players.end()) return false;
+    return civic ? owner->second.culture.HasCivic(grants.civics, index) :
+        owner->second.techs.HasTech(grants.techs, index);
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x236a170
+bool GrantFreeBuilding::Initialize(const Arguments& args) {
+    building = args.building;
+    ignore_prereqs = args.ignore_prereqs;
+    return true;
+}
+
+// Linux XP2 RVA 0x236a210
+bool GrantFreeBuilding::Apply(CityBuildQueue& queue) const {
+    const ConstructionOptions options{false, ignore_prereqs, ignore_prereqs, true};
+    if (queue.CanConstruct(building, CityCenter(queue), false, options))
+        queue.CreateBuilding(building, -1, 100, true, false);
+    return false;
+}
+
+// Linux XP2 RVA 0x236a2b0
+bool GrantFreeBuilding::Remove(CityBuildQueue&) const { return false; }
+
+// Linux XP2 RVA 0x236a2c0
+bool GrantFreeBuilding::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236a2f0
+bool GrantFreeBuildingIgnore::Initialize(const Arguments& args) {
+    building = args.building;
+    return true;
+}
+
+// Linux XP2 RVA 0x236a360
+bool GrantFreeBuildingIgnore::Apply(CityBuildQueue& queue) const {
+    const ConstructionOptions options{true, true, true, true};
+    if (queue.CanConstruct(building, CityCenter(queue), false, options))
+        queue.CreateBuilding(building, -1, 100, true, true);
+    return false;
+}
+
+// Linux XP2 RVA 0x236a400
+bool GrantFreeBuildingIgnore::Remove(CityBuildQueue&) const { return false; }
+
+// Linux XP2 RVA 0x236a410
+bool GrantFreeBuildingIgnore::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236a440
+bool GrantFreeCheapestBuilding::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23fcdb0
+bool GrantFreeCheapestBuilding::MatchesCivic(std::uint32_t candidate, std::uint32_t hash) {
+    return candidate == hash;
+}
+
+// Linux XP2 RVA 0x23fcdd0
+bool GrantFreeCheapestBuilding::MatchesTech(std::uint32_t candidate, std::uint32_t hash) {
+    return candidate == hash;
+}
+
+// Linux XP2 RVA 0x236a4c0
+bool GrantFreeCheapestBuilding::Apply(CityBuildQueue& queue) const {
+    const auto& work = Bound(queue.effects.buildings);
+    std::vector<Index> selected;
+    for (Index pass = 0; pass < amount; ++pass) {
+        Index best = -1, cost = -1;
+        for (std::size_t i = 0; i < work.definitions.size(); ++i) {
+            const auto& def = work.definitions[i];
+            const auto index = static_cast<Index>(i);
+            if (!def.completion || def.completion->buildings.HasBuilding(index)) continue;
+            if (std::ranges::find(selected, index) != selected.end()) continue;
+            if (!queue.CanConstruct(index, CityCenter(queue))) continue;
+            if (!KnowsPrerequisite(work, def, true) || !KnowsPrerequisite(work, def, false)) continue;
+            if (def.max_world != -1 || def.max_player != -1 || def.rules.wonder) continue;
+            const auto candidate = def.completion->definition_cost;
+            if (cost < 0 || candidate < cost) {
+                best = index;
+                cost = candidate;
+            }
+        }
+        selected.push_back(best);
+    }
+    const auto center = CityCenter(queue);
+    for (const auto index : selected) {
+        if (index != -1) queue.CreateBuilding(index, center, 100, false, false);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x236a970
+bool GrantFreeCheapestBuilding::Remove(CityBuildQueue&) const { return false; }
+
+// Linux XP2 RVA 0x236a980
+bool GrantFreeCheapestBuilding::SupportsRemove() const { return false; }
 
 } // namespace c6::production_modifiers

@@ -2,6 +2,7 @@
 
 #include "c6/city_yield.hpp"
 #include "c6/initialization.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -445,8 +446,281 @@ void CheckUnitTargets() {
         f.unit_player.GetUnitProductionMultiplier(1) == 256 && effect.Remove(both) &&
         effect.Apply(player) && f.unit_player.GetUnitProductionMultiplier(1) == 192 && effect.Remove(player),
         "interface dispatch checks city first");
+    effect.AttachModifier(5);
+    effect.BeforeUpdate(6);
+    effect.AfterUpdate(7);
+    effect.DetachModifier(8);
+    Check(effect.SupportsRemove() && effect.units == std::vector{0, 1, 2, 3} &&
+          effect.amounts == std::vector{25, -50}, "lifecycle calls preserve targeting and amounts");
     Check(effect.Initialize({.amounts_q8 = amounts}) && effect.Apply(q) && effect.Remove(f.training),
         "no unit types is a successful no-op");
+}
+
+void CheckTagRepository() {
+    TagRepository tags{{"A", "B", "C"}, {"AIR", "LAND", "SEA"},
+        {{1, 2}, {5, 0}, {5, 1}, {UINT32_MAX, 1}}, {{0, 1}, {0, 2}, {1, 0}}};
+    std::uint32_t index = 30;
+    Check(!tags.GetTypeIndex("a", index) && index == 30 && tags.GetTypeIndex("B", index) && index == 1,
+        "type names are case sensitive and missing types leave the output untouched");
+    Check(tags.GetTypeIndex(5u, index) && index == 0 && !tags.GetTypeIndex(4u, index) && index == 0 &&
+        tags.GetTypeIndex(UINT32_MAX, index) && index == 1, "unsigned hashes use the first match");
+    Check(!tags.GetTagIndex("air", index) && index == 1 && tags.GetTagIndex("SEA", index) && index == 2 &&
+        tags.GetTagLookupId("AIR", index) && index == 0 && !tags.GetTagLookupId("ROAD", index) && !index,
+        "tag lookup uses the sorted tag position");
+    const auto range = tags.GetTypeTagRange(0);
+    Check(range.size() == 2 && range[0].second == 1 && range[1].second == 2 &&
+        tags.GetTypeTagRange(2).empty(), "range includes the whole group and stops at the next type");
+    Check(tags.HasTag(5u, 2u) && !tags.HasTag(5u, 0u) && !tags.HasTag(1u, 1u) &&
+        tags.HasTag(5u, "LAND") && !tags.HasTag(7u, "LAND") &&
+        tags.HasTag(UINT32_MAX, std::string{"AIR"}) && !tags.HasTag(5u, std::string{"road"}),
+        "hash overloads resolve names, missing tags and empty ranges");
+    Check(tags.HasTag("A", 2u) && !tags.HasTag("A", 0u) && !tags.HasTag("D", 1u) &&
+        tags.HasTag("B", "AIR") && !tags.HasTag("B", "LAND") &&
+        tags.HasTag("A", std::string{"SEA"}) && !tags.HasTag("A", std::string{}),
+        "name overloads search only the named type");
+}
+
+void CheckExtraUnitCopy() {
+    Fixture f;
+    auto& q = f.queue;
+    auto& player = f.unit_player;
+    player.ChangeExtraUnitCopy(0, std::numeric_limits<int>::max());
+    player.ChangeExtraUnitCopy(0, 1);
+    Check(q.GetExtraUnitCopy(0) == std::numeric_limits<int>::min(), "player copies wrap");
+    player.ChangeExtraUnitCopy(0, std::numeric_limits<int>::min());
+    AdjustExtraUnitCopy copy;
+    Check(copy.Initialize({}) && copy.unit == -1 && copy.amount == 0 && copy.Apply(q) && copy.Remove(q),
+        "missing UnitType is ignored by the bounded city mutation");
+    Check(copy.Initialize({.amount_q8 = 511, .unit = 0}) && copy.amount == 1, "copy count uses whole Q8");
+    copy.AttachModifier(9);
+    copy.BeforeUpdate(9);
+    copy.AfterUpdate(9);
+    copy.DetachModifier(9);
+    Check(copy.SupportsRemove() && copy.Apply(q) && copy.Apply(f.training) &&
+        q.GetExtraUnitCopy(0) == 2 && !q.GetExtraUnitCopy(1) && player.GetExtraUnitCopy(0) == 1 &&
+        copy.Remove(q) && copy.Remove(f.training) && !q.GetExtraUnitCopy(0),
+        "city and player stack on the original type despite the replacement map");
+    const UnitTarget both{&q, &f.training}, invalid{nullptr, &f.training}, owner{{}, &f.training};
+    Check(!copy.Apply(UnitTarget{}) && !copy.Remove(UnitTarget{}) && !copy.Apply(invalid) && !copy.Remove(invalid) &&
+        copy.Apply(both) && !player.GetExtraUnitCopy(0) && copy.Remove(both) &&
+        copy.Apply(owner) && player.GetExtraUnitCopy(0) == 1 && copy.Remove(owner), "dispatch and null city");
+    Check(copy.Initialize({.amount_q8 = -1, .unit = 1}) && copy.Apply(q) && q.GetExtraUnitCopy(1) == -1 &&
+        copy.Remove(q) && !q.GetExtraUnitCopy(1), "negative fractional copies use arithmetic shift");
+}
+
+void CheckExtraUnitCopyTag() {
+    Fixture f;
+    auto& q = f.queue;
+    auto& p = f.unit_player;
+    // Intentionally mismatch the last two hashes and names to distinguish both native lookups.
+    TagRepository tags{{"UNIT_HORSEMAN", "UNIT_OTHER"}, {"CLASS_LIGHT_CAVALRY"},
+        {{10, 1}, {1462612590, 0}}, {{0, 0}}};
+    f.training.tags = &tags;
+    f.units[0].type = f.units[1].type = "UNIT_HORSEMAN";
+    f.units[2].type = "UNIT_OTHER";
+    f.units[0].hash = f.units[2].hash = 1462612590;
+    f.units[1].hash = 10;
+    q.ChangeExtraUnitCopyTag("CLASS_LIGHT_CAVALRY", 2);
+    p.ChangeExtraUnitCopyTag("CLASS_LIGHT_CAVALRY", -2, f.units, tags);
+    Check(!q.GetExtraUnitCopy(0) && q.GetExtraUnitCopy(1) == 2 && q.GetExtraUnitCopy(2) == -2,
+        "city uses type names and player uses type hashes");
+    AdjustExtraUnitCopyTag copy;
+    Check(copy.Initialize({}) && copy.tag.empty() && !copy.amount && copy.Apply(q) && copy.Remove(f.training),
+        "default empty tag");
+    Check(copy.Initialize({.amount_q8 = 256, .tag = "CLASS_LIGHT_CAVALRY"}), "light cavalry argument");
+    copy.AttachModifier(4);
+    copy.BeforeUpdate(4);
+    copy.AfterUpdate(4);
+    copy.DetachModifier(4);
+    Check(copy.SupportsRemove() && copy.Apply(q) && copy.Apply(f.training) && q.GetExtraUnitCopy(0) == 2 &&
+        q.GetExtraUnitCopy(1) == 3 && q.GetExtraUnitCopy(2) == -1 && !q.GetExtraUnitCopy(3) &&
+        copy.Remove(f.training) && copy.Remove(q) && !q.GetExtraUnitCopy(0), "all matching definitions change");
+    const UnitTarget both{&q, &f.training}, invalid{nullptr, &f.training}, owner{{}, &f.training};
+    Check(!copy.Apply(UnitTarget{}) && !copy.Remove(UnitTarget{}) && !copy.Apply(invalid) && !copy.Remove(invalid) &&
+        copy.Apply(both) && q.GetExtraUnitCopy(1) == 3 && copy.Remove(both) &&
+        copy.Apply(owner) && q.GetExtraUnitCopy(2) == -1 && copy.Remove(owner), "tag dispatch and null city");
+    tags.type_tags.clear();
+    Check(copy.Remove(q) && q.GetExtraUnitCopy(1) == 2, "removal searches the current tag repository");
+}
+
+struct BuildingFixture : test::ConstructionFixture {
+    wonders::Construction sites{world, city};
+    BuildingStats stats{};
+    BuildingWork work{};
+    std::vector<BuildingCompletion> completions{};
+    std::vector<BuildingDefinition> rows;
+    BuildingProduction production;
+    std::vector<int> created{};
+    const int center = map.GetPlotIndex(city.identity.location);
+
+    explicit BuildingFixture(std::initializer_list<int> costs) : rows(costs.size()), production{rows} {
+        city.buildings.entries.resize(rows.size());
+        queue.construction_plots.assign(rows.size(), -1);
+        queue.buildings_q8.resize(rows.size());
+        stats.counts.resize(rows.size());
+        production.city = &city;
+        production.game = &cities;
+        queue.effects.buildings = &production;
+        work.game_constructed = [&](int building, int, bool) { created.push_back(building); };
+        completions.reserve(rows.size());
+        for (int cost : costs) {
+            auto& row = rows.at(completions.size());
+            row.rules.cost = 200 - cost;
+            completions.push_back({.buildings = city.buildings, .game_era = 4, .stats = &stats,
+                .definition_cost = cost, .work = &work});
+            row.completion = &completions.back();
+        }
+    }
+};
+
+void CheckCompletionYields() {
+    BuildingFixture f{50};
+    CompletionYields rates{{0, 0}, {0, 0}};
+    auto& completion = f.completions[0];
+    completion.completion_yields = &rates;
+    f.sites.yield_percent = {1, 2};
+    GrantCityYieldBuildingCreated building;
+    Check(building.Initialize({.yield = 1, .building_production_percent_q8 = 20 * 256 + 255}) &&
+        building.Apply(rates, f.sites) && completion.GetYieldPerBuildingComplete(1) == 20 &&
+        f.sites.GetYieldPerWonderComplete(1) == 22 && building.Remove(rates, f.sites) &&
+        f.sites.GetYieldPerWonderComplete(1) == 2 && !completion.GetYieldPerBuildingComplete(1),
+        "building bonus includes wonders by default");
+    Check(building.Initialize({.include_wonder = false, .yield = 1, .building_production_percent_q8 = 10 * 256}) &&
+        building.Apply(rates, f.sites) && f.sites.GetYieldPerWonderComplete(1) == 2, "exclude wonder branch");
+    std::vector<int> amounts;
+    completion.grant_yield = [&](int yield, int amount) {
+        Check(yield == 1, "building completion yield index");
+        amounts.push_back(amount);
+    };
+    Check(f.queue.CreateBuilding(0, f.center, 100, false, false) && amounts == std::vector{1280} &&
+        building.Remove(rates, f.sites) && !rates.buildings[1], "live building grant reads the city rate");
+    rates.ChangeYieldPerBuildingComplete(-1, -3);
+    rates.ChangeYieldPerUnitComplete(2, 4);
+    Fixture units;
+    units.training.completion_yields = &rates;
+    Check(completion.GetYieldPerBuildingComplete(2) == -3 && units.training.GetYieldPerUnitComplete(-1) == 4,
+        "invalid indices share a distinct fallback per category");
+    GrantCityYieldUnitCreated unit;
+    Check(unit.Initialize({.unit_production_percent_q8 = -1}) && unit.Apply(rates) &&
+        units.training.GetYieldPerUnitComplete(0) == -1 && unit.Remove(rates) && !rates.units[0],
+        "unit percent is signed Q8 and the default yield is zero");
+}
+
+void CheckFreeBuildings() {
+    for (const bool salvage : {false, true}) {
+        BuildingFixture f{30, 40, 50};
+        auto& q = f.queue;
+        PlayerBuildingProduction player;
+        player.build_buildings = {1, 1, 2};
+        f.production.player = &player;
+        const std::array required{2};
+        f.rows[1].prerequisites = required;
+        f.rows[1].technology = 8;
+        f.rows[1].civic = 9;
+        int tech = 0, civic = 0;
+        f.production.has_tech = [&](int) { ++tech; return false; };
+        f.production.has_civic = [&](int) { ++civic; return false; };
+        q.entries = {{{ProductionKind::building, 1}}};
+        q.buildings_q8[1] = 555;
+        q.overflow_q8 = 31;
+        GrantFreeBuilding ordinary;
+        GrantFreeBuildingIgnore ignore;
+        Check(ordinary.Initialize({.building = 0, .ignore_prereqs = false}) && !ordinary.Apply(q) &&
+            !q.IsEmpty() && tech == 1 && civic == 1 && f.created.empty(), "explicit prerequisite checks");
+        tech = civic = 0;
+        if (salvage) {
+            Check(ignore.Initialize({.building = 0}) && !ignore.Apply(q) && !ignore.Remove(q) &&
+                !ignore.SupportsRemove() && !tech && !civic, "ignore skips both research checks");
+        } else {
+            Check(ordinary.Initialize({.building = 0}) && !ordinary.Apply(q) && !ordinary.Remove(q) &&
+                !ordinary.SupportsRemove() && tech == 1 && !civic, "ordinary grant still checks technology");
+        }
+        Check(f.created == std::vector{1} && f.city.buildings.GetBuildingLocation(1) == f.center &&
+            q.IsEmpty() && !q.buildings_q8[1] && q.overflow_q8 == (salvage ? 586 : 31),
+            "named grants replace, complete and optionally salvage progress before returning false");
+    }
+}
+
+void CheckCheapestBuilding() {
+    using Grant = GrantFreeCheapestBuilding;
+    using initialization::MakeHash;
+    Grant effect;
+    Check(Grant::MatchesCivic(UINT32_MAX, UINT32_MAX) && !Grant::MatchesCivic(0, 1) &&
+        Grant::MatchesTech(2, 2) && !Grant::MatchesTech(1, 2), "prerequisite predicates use hash equality");
+    BuildingFixture f{1, 2, 3, 4, 5, 6, 7, 70, 30, 30, 20, 10};
+    auto& q = f.queue;
+    auto& rows = f.rows;
+    f.city.buildings.entries[0] = {.location = 42, .pillaged = true};
+    rows[1].max_world = 3;
+    rows[2].max_player = 2;
+    rows[3].rules.wonder = true;
+    f.production.wonders = &f.sites;
+    f.world.definitions[3] = {};
+    rows[4].prerequisite_civic_name = "ABSENT";
+    rows[5].prerequisite_tech_name = "ABSENT";
+    rows[6].civic = 0;
+    rows[7].technology = 2;
+    rows[8].prerequisite_civic_name = "C";
+    rows[8].prerequisite_tech_name = "T";
+    rows[9].prerequisite_tech_name = "T";
+    const std::array required{8};
+    rows[10].prerequisites = required;
+    rows[11].internal = true;
+    const std::array civics{1u, MakeHash("C"), MakeHash("C")};
+    const std::array techs{MakeHash("T"), 0u, MakeHash("T")};
+    f.production.civic_hashes = civics;
+    f.production.tech_hashes = techs;
+    std::vector<int> checks;
+    f.production.has_civic = [&](int index) { checks.push_back(10 + index); return index == 1; };
+    f.production.has_tech = [&](int index) { checks.push_back(20 + index); return index == 0; };
+    std::vector<int> visits;
+    f.production.requirements = [&](int i, bool queued) {
+        Check(!queued && f.created.empty(), "all candidates selected before creation");
+        visits.push_back(i);
+        return true;
+    };
+    Check(effect.Initialize({.amount_q8 = -1}) && !effect.Apply(q) && visits.empty(), "nonpositive count");
+    Check(effect.Initialize({.amount_q8 = 3 * 256 + 255}) && effect.amount == 3 && !effect.Apply(q) &&
+        !effect.SupportsRemove() && !effect.Remove(q), "cheapest grant is permanent and returns false");
+    Check(f.created == std::vector{8, 9} && f.city.buildings.GetBuildingLocation(8) == f.center &&
+        f.city.buildings.GetEraCreated(9) == 4 && f.stats.GetNumBuildingsBuilt(8) == 1 &&
+        !f.city.buildings.HasBuilding(10) && f.city.buildings.IsPillaged(0),
+        "first equal raw cost wins, no repair, no newly unlocked building in the same batch");
+    Check(visits == std::vector{1,2,3,4,5,6,7,8,9,10, 1,2,3,4,5,6,7,9,10, 1,2,3,4,5,6,7,10} &&
+        checks == std::vector{10,10,22,22,11,20,20, 10,10,22,22,20, 10,10,22,22},
+        "each pass rechecks eligibility, first matching civic then technology, even on exhausted selection");
+    Check(!f.gameplay.calls && !f.map_rng.calls, "building choice does not draw RNG");
+
+    BuildingFixture live{10};
+    live.culture.definitions = {{.cost = 10, .hash = MakeHash("C")}};
+    live.culture.nodes = {{0}};
+    live.techs.definitions = {{10}};
+    live.techs.nodes = {{0}};
+    auto& owner = live.grants.State(0);
+    owner.culture = civics::PlayerCulture{live.culture};
+    owner.techs.Reset(live.techs);
+    live.rows[0].prerequisite_civic_name = "C";
+    live.rows[0].prerequisite_tech_name = "T";
+    live.production.tech_hashes = techs;
+    Check(effect.Initialize({.amount_q8 = 256}) && !effect.Apply(live.queue) && live.created.empty(),
+        "unlearned civic blocks the grant");
+    owner.culture.SetCivic(live.culture, 0, true);
+    Check(!effect.Apply(live.queue) && live.created.empty(), "technology still missing");
+    owner.techs.SetTech(live.techs, 0, true);
+    Check(!effect.Apply(live.queue) && live.created == std::vector{0}, "current owner's acquired research");
+
+    BuildingFixture negative{-3, 8, 15};
+    Check(effect.Initialize({.amount_q8 = 256}) && !effect.Apply(negative.queue) &&
+        negative.created == std::vector{1}, "a negative best cost still acts as an unset sentinel");
+    BuildingFixture failure{1, 2, 3};
+    const std::array sites{failure.center + 1};
+    failure.rows[0].rules.prerequisite_district = 2;
+    failure.work.district_plots = sites;
+    failure.queue.entries = {{{ProductionKind::building, 1}}};
+    failure.queue.buildings_q8[1] = 333;
+    Check(effect.Initialize({.amount_q8 = 512}) && !effect.Apply(failure.queue) &&
+        failure.created == std::vector{1} && failure.queue.IsEmpty() && !failure.queue.overflow_q8,
+        "explicit center placement can fail without a retry, later selections continue without salvage");
 }
 
 } // namespace
@@ -466,6 +740,12 @@ int main() {
         CheckEras();
         CheckUnitFilters();
         CheckUnitTargets();
+        CheckTagRepository();
+        CheckExtraUnitCopy();
+        CheckExtraUnitCopyTag();
+        CheckCompletionYields();
+        CheckFreeBuildings();
+        CheckCheapestBuilding();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
