@@ -1,6 +1,7 @@
 rva	implementation	test	status	limits
 0x213ceb0	c6::ranged_operations::Actor::IsCannotAttack	tests/melee_operations.cpp legality	implemented	-
 0x2182390	c6::ranged_operations::Actor::CanAttack	tests/melee_operations.cpp legality	implemented	Resolved combat strengths and modifier flag.
+0x21a36e0	c6::melee_operations::GetMilitaryFormation	tests/melee_operations.cpp conquest_upgrades	implemented	Live starting unit rank.
 0x28c9790	c6::ranged_operations::World::AttackInto(Actor&, PlotCoord, bool*)	tests/melee_operations.cpp legality, resolution, capture, archive, siege_archive, religious_order	implemented	Bind movement, combat, religious actions and capture services.
 0x28c9d30	c6::ranged_operations::World::GetBestReligiousDefender(Placement, PlotCoord, ...)	tests/melee_operations.cpp selection	implemented	Ordered layer occupants supplied.
 0x28ca910	c6::ranged_operations::World::AwardPostCombatEffects	tests/melee_operations.cpp aftermath, religious_pressure, religious_order	partial	Unit winner healing and victory pressure. Great person points, loyalty and rewards supplied.
@@ -22,14 +23,15 @@ rva	implementation	test	status	limits
 0x28d5eb0	c6::melee_operations::War::ApplyWarWeariness	tests/melee_operations.cpp aftermath, conquest_decisions, tests/ranged_operations.cpp war_targets	implemented	Shared unit, district and plot rules. Supply live owners, major flags, diplomacy, declaration points, era value and multipliers.
 0x28d63e0	c6::ranged_operations::World::ResolveMeleeUnitVsUnitCombat	tests/melee_operations.cpp resolution, capture, stacked_captures, archive	implemented	Supply capture, joint-war awards, proposals, notifications and exceptional placement. Keep delayed deaths alive.
 0x28d75d0	c6::ranged_operations::World::ResolveMeleeUnitVsDistrictCombat	tests/melee_operations.cpp district_resolution, siege_archive	implemented	Supply joint war, notifications and placement services. Bind conquest on defeat.
-0x28d8380	c6::melee_operations::Conquest::Capture	tests/melee_operations.cpp conquest_decisions, siege_archive, district_resolution	partial	Supply district binding, pillage, formation upgrade, transfer effects and external decisions. Full capture archive has two unresolved RNG draws.
+0x28d8380	c6::melee_operations::Conquest::Capture	tests/melee_operations.cpp conquest_decisions, conquest_upgrades, siege_archive, district_resolution	implemented	Bind the live district, city transfer, placement, player formation and signal services. Disposition and defender assignment are external decisions.
 0x28ddac0	c6::ranged_operations::World::ResolveReligiousUnitVsUnitCombat	tests/melee_operations.cpp religious_resolution, religious_order	implemented	Supply lifetime, movement and notification services. Bind relic manager or handle its request.
-0x28df930	c6::melee_operations::Conquest::KillCaptureGarrisonUnits(World, District, Actor, CityID)	tests/melee_operations.cpp garrisons	implemented	Layers 0, 3, 1.
+0x28df930	c6::melee_operations::Conquest::KillCaptureGarrisonUnits(World, District, Id, Actor*, CityID)	tests/melee_operations.cpp garrisons	implemented	Layers 0, 3, 1.
 0x28df980	c6::melee_operations::Conquest::RemoveDefensiveBuildings	tests/melee_operations.cpp conquest_buildings	implemented	Supply district flag, building definitions and removal effects.
 0x28dfaa0	c6::melee_operations::Conquest::DestroyBuildingsOnCapture	tests/melee_operations.cpp conquest_buildings	implemented	Supply building definitions, costs and removal effects.
-0x28dfc30	c6::melee_operations::Conquest::KillCaptureGarrisonUnits(World, District, Actor, CityID, Id)	tests/melee_operations.cpp garrisons	implemented	Supply TryCaptureUnit, notices and religious effects. Keep delayed victims alive.
+0x28dfc30	c6::melee_operations::Conquest::KillCaptureGarrisonUnits(World, District, Id, Actor*, CityID, Id)	tests/melee_operations.cpp garrisons	implemented	Supply TryCaptureUnit, notices and religious effects. Keep delayed victims alive.
 0x28e09a0	c6::ranged_operations::Actor::IsSuicide	tests/melee_operations.cpp legality	implemented	Constant false in this build.
 0x28e09b0	c6::ranged_operations::Results::GetAttackerAdvances	tests/melee_operations.cpp generation	implemented	-
+0x28e1160	c6::melee_operations::ConquestFormation::IsUpgradeMilitaryFormationOnCityConquest	tests/melee_operations.cpp conquest_upgrades	implemented	Signed player modifier count.
 0x28e11c0	c6::ranged_operations::Actor::GetPostCombatHeal	tests/melee_operations.cpp aftermath	implemented	-
 0x28e32b0	c6::ranged_operations::Results::GetVersusType	tests/ranged_operations.cpp versus_type	implemented	-
 0x291f920	c6::ranged_operations::District::HasMaxDamage	tests/melee_operations.cpp district_generation	implemented	Read live garrison damage.

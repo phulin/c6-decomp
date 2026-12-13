@@ -139,7 +139,10 @@ victims alive through those calls.
 Supply building definitions in index order. Capture can remove buildings
 with positive outer HP citywide. The local pass removes capital buildings,
 spares wonders and pillages eligible buildings at the attacked plot.
-For a non-center, bind `pillage` to the district manager. For a center,
+A non-center uses the district production manager on the city queue with
+actor and transfer type -1. Supply `pillage` when this manager is absent.
+Capture takes the recipient and an optional attacking unit separately.
+For a center,
 supply `districts` in city order when other sites exist. Only unpillaged
 sites with positive garrison capacity receive additional scans.
 
@@ -149,10 +152,18 @@ sees the source, the post-transfer signal sees the recipient. Update
 placement ownership during transfer and keep the district wrapper alive
 through resolution. Source city and transfer state references expire on
 removal. The resolver does not read the old damage counters after capture.
-Supply formation upgrades, transfer subscribers and notification delivery.
+Bind the player's `formations` entry to the same training and creation
+managers as the live unit roster. A positive upgrade count checks standard
+to corps or corps to army once after the conquered signal, before restoring
+the pre-occupation owner. Supply air slot counts for carriers.
+Supply transfer subscribers and notification delivery.
 A human with multiple options receives Consider Raze City. A non-human
 choice is external. The `disposition` callback can supply a Destroy directive
-for the live command manager or leave the decision pending. No strategy
+from 0 through 3 for the live command manager or leave the decision pending.
+After a command the manager looks up the city again by location. An
+occupied city retained by the attacker can request an external defender
+assignment. Bind `center_district` when the post-transfer center needs a
+new wrapper. The returned district is null after destruction. No strategy
 runs in this path. The transfer manager's placement and restoration
 limits apply.
 
@@ -187,9 +198,24 @@ damage are read at player 1 file offsets 48261 and 48265. Warrior damage,
 movement and attacks are at offsets 65, 77 and 81. XP is at 2240 for
 survivors and 2208 on capture. The capture test also checks the recipient
 ID (0, 131073), pending former owner 1 and unoccupied flag observed in the
-separate Keep archive. **Capture RNG differs.** The modeled combat reaches
-607 calls. The original full action reaches 609 with seed `0xe5affbba`.
-The sources of the two additional calls remain unresolved. The test
-does not inject draws to match the endpoint. Building, garrison, recapture
-and command branches have synthetic tests. No engine run or whole-save
-comparison was performed.
+separate Keep archive.
+
+The lethal case matches the 18-byte RNG endpoint at call 609, seed
+`0xe5affbba`. The last two draws come from placement of the new city in
+`Transfer`. The transfer flag at `0x28bd1c0` skips starting buildings but
+still runs `DoFoundCity` at `0x287ff20`. The full civilization level grants
+six plots and the Ancient start adds zero. At row zero the first ring
+contains four plots. `AcquirePlots` at `0x28800d0` therefore calls
+`GetNextBuyablePlot` twice. The first draw selects the sole Crabs plot
+71. Scoring again leaves snow hills 116, 117 and 118 tied. The second
+draw selects 118. Restoring the former territory adds 117 back.
+
+The test uses the archived gameplay database's influence costs and supplies
+the relevant terrain, visible resources and whole yield totals. The map
+reader in `c6-re/tools/linux/map_state_audit.py` gives the previous seven
+plot IDs and the final eight from the two map records. The recipient owns
+and works 28, 29, 30, 71, 72, 73, 117 and 118. The candidate lists and
+draw order follow from the reconstruction. The archive records endpoints,
+without an intermediate draw trace. Building, garrison, formation,
+recapture and command branches have synthetic tests. No engine run or
+whole-save comparison was performed.

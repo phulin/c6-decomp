@@ -50,6 +50,15 @@ struct Building {
     bool capital = false, wonder = false, pillage = true;
 };
 
+struct ConquestFormation {
+    Id upgrades = 0;
+    const UnitTraining* training = nullptr;
+    std::function<Id(const Actor&)> air_slots{};
+    [[nodiscard]] bool IsUpgradeMilitaryFormationOnCityConquest() const;
+};
+
+[[nodiscard]] Id GetMilitaryFormation(const Actor&);
+
 struct Conquest {
     using City = found_city::Record;
     city_transfer::World& transfers;
@@ -59,19 +68,22 @@ struct Conquest {
     std::function<std::vector<District*>(City&)> districts{};
     std::function<void(District&)> pillage{};
     std::function<void(City&, Id)> remove_building{};
-    std::function<Id(Actor&, Actor&, PlotCoord, std::optional<WorkerCityID>)> try_capture{};
-    std::function<void(Actor&, Actor&, PlotCoord)> death_notice{};
-    std::function<void(Id, City&, Actor&)> before_transfer{};
+    std::function<Id(Actor&, Actor*, PlotCoord, std::optional<WorkerCityID>)> try_capture{};
+    std::function<void(Actor&, Actor*, PlotCoord)> death_notice{};
+    std::function<void(Id, Id, PlotCoord)> religious_death{};
+    std::function<void(Id, City&, Actor*)> before_transfer{};
     std::function<void(Id, City&)> after_transfer{};
-    std::function<void(Actor&)> upgrade_formation{};
+    std::map<Id, ConquestFormation> formations{};
+    std::function<void(City&, Actor&)> assign_defender{};
+    std::function<District*(City&)> center_district{};
     // Return an externally chosen Destroy directive or leave the decision pending.
     std::function<std::optional<Id>(City&)> disposition{};
 
-    void KillCaptureGarrisonUnits(const World&, District&, Actor&, std::optional<WorkerCityID>, Id layer) const;
-    void KillCaptureGarrisonUnits(const World&, District&, Actor&, std::optional<WorkerCityID>) const;
+    void KillCaptureGarrisonUnits(const World&, District&, Id owner, Actor*, std::optional<WorkerCityID>, Id layer) const;
+    void KillCaptureGarrisonUnits(const World&, District&, Id owner, Actor*, std::optional<WorkerCityID>) const;
     void RemoveDefensiveBuildings(City&, const District&) const;
     void DestroyBuildingsOnCapture(City&, const District&) const;
-    void Capture(const World&, District&, Actor&) const;
+    District* Capture(const World&, District&, Id owner, Actor*) const;
 };
 
 // Bind the same diplomacy state as the city ranged attack manager.

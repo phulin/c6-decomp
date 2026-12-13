@@ -5,6 +5,7 @@
 #include "c6/visibility.hpp"
 #include "c6/religious_actions.hpp"
 #include "c6/relics.hpp"
+#include "c6/training.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -160,7 +161,7 @@ Hash GetDefenderCount(const movement::Placement& rules, PlotCoord target, Id, bo
 }
 
 // Linux XP2 RVA 0x28dfc30
-void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Actor& a,
+void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Id captor, Actor* a,
                                         std::optional<WorkerCityID> city, Id layer) const {
     const auto owner = d.site.owner;
     auto& grants = world.sight.units;
@@ -178,15 +179,18 @@ void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Actor& 
         world.health.Kill(victim->health, true, -1);
         if (death_notice) death_notice(other, a, victim->operations.location);
         const auto& unit = other.orders.unit;
-        if (unit.religious_strength > 0)
-            a.orders.moves->captures.impact(-1, unit.religion, d.location, a.orders.unit.owner, true);
+        if (unit.religious_strength > 0) {
+            if (religious_death) religious_death(captor, unit.religion, d.location);
+            else if (a) a->orders.moves->captures.impact(-1, unit.religion, d.location, captor, true);
+            else throw std::logic_error("missing religious impact service");
+        }
     }
 }
 
 // Linux XP2 RVA 0x28df930
-void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Actor& a,
+void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Id captor, Actor* a,
                                         std::optional<WorkerCityID> city) const {
-    for (const Id layer : {0, 3, 1}) KillCaptureGarrisonUnits(world, d, a, city, layer);
+    for (const Id layer : {0, 3, 1}) KillCaptureGarrisonUnits(world, d, captor, a, city, layer);
 }
 
 // Linux XP2 RVA 0x28df980
@@ -214,32 +218,44 @@ void Conquest::DestroyBuildingsOnCapture(City& city, const District& d) const {
     }
 }
 
-// Partial, ordinary transfers. The caller supplies the formation upgrade,
-// district pillage and any non-human disposition. No strategy runs here.
+// Linux XP2 RVA 0x28e1160
+bool ConquestFormation::IsUpgradeMilitaryFormationOnCityConquest() const {
+    return upgrades > 0;
+}
+
+// Linux XP2 RVA 0x21a36e0
+Id GetMilitaryFormation(const Actor& unit) {
+    return unit.xp.state.unit.military_formation;
+}
+
+// Bind placement, signal subscribers and external disposition decisions.
 // Linux XP2 RVA 0x28d8380
-void Conquest::Capture(const World& world, District& d, Actor& a) const {
+District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a) const {
     auto& game = transfers.cities.grants.game;
     const auto index = game.map->GetPlotIndex(d.location);
     const auto key = transfers.cities.plots.at(index).purchased;
     auto* city = key ? transfers.Find(*key) : nullptr;
     if (!city || city->key.owner != d.site.owner) throw std::logic_error("missing captured district city");
-    const auto owner = a.orders.unit.owner;
     const bool center = d.damage.city_center;
-    KillCaptureGarrisonUnits(world, d, a, center ? key : std::nullopt);
+    KillCaptureGarrisonUnits(world, d, owner, a, center ? key : std::nullopt);
     RemoveDefensiveBuildings(*city, d);
     DestroyBuildingsOnCapture(*city, d);
     if (!center) {
         if (d.site.defensible) {
-            if (!pillage) throw std::logic_error("missing district pillage service");
-            pillage(d);
+            if (auto* manager = city->queue.effects.districts) {
+                const auto* site = manager->EditDistrictAt(d.location);
+                if (!site) throw std::logic_error("missing captured district");
+                manager->SetPillaged(site->GetType(), d.location, true, -1, -1, city->queue);
+            } else if (pillage) pillage(d);
+            else throw std::logic_error("missing district pillage service");
         }
-        return;
+        return &d;
     }
     const auto from = city->key.owner;
     if (districts) {
         for (auto* other : districts(*city)) {
             if (other && other != &d && !other->damage.pillaged && other->damage.garrison_max > 0)
-                KillCaptureGarrisonUnits(world, *other, a, key);
+                KillCaptureGarrisonUnits(world, *other, owner, a, key);
         }
     }
     const bool occupied = transfers.IsOccupied(*city, true);
@@ -248,21 +264,47 @@ void Conquest::Capture(const World& world, District& d, Actor& a) const {
     const auto& player = game.processor.players.at(owner);
     if (!player.major) {
         transfers.DestroyCity(city, false);
-        return;
+        return nullptr;
     }
     if (before_transfer) before_transfer(owner, *city, a);
     city = transfers.Transfer(*city, owner, city_transfer::combat);
-    if (!city) return;
+    if (!city) return nullptr;
     if (after_transfer) after_transfer(from, *city);
-    if (upgrade_formation) upgrade_formation(a);
+    const auto entry = formations.find(owner);
+    if (a && entry != formations.end() && entry->second.IsUpgradeMilitaryFormationOnCityConquest()) {
+        const Id rank = GetMilitaryFormation(*a);
+        if (rank == 0 || rank == 1) {
+            const auto& rules = entry->second;
+            if (!rules.training || !rules.training->creation)
+                throw std::logic_error("missing formation training managers");
+            auto& unit = a->xp.state.unit;
+            const auto& mover = a->orders.unit;
+            FormationUnit query{unit.type, mover.domain, rank, fortify::IsCombat(mover),
+                                rules.air_slots ? rules.air_slots(*a) : 0, mover.CanMove(), unit.levied};
+            if (rules.training->CanFormMilitaryFormation(mover.domain, rank + 1, &query))
+                rules.training->creation->SetMilitaryFormation(unit, rank + 1);
+        }
+    }
     city_transfer::SetOwnerBeforeOccupation(*city, previous);
     const Id choices = keep_all ? 1 : 2 + (original != owner) - (previous == owner) + transfers.CanRaze(*city, owner);
-    std::optional<Id> directive;
+    CityCommandContext context{transfers, *city};
+    CityCommandManager commands{game.processor, nullptr, transfers.paused, &context};
+    CityCommand command;
+
     if (!player.human || choices >= 2) {
         transfers.state(*city).activation.SetJustConqueredFrom(from);
         if (player.human) {
             if (transfers.effects.notify) transfers.effects.notify(owner, 0xdac0133b, *city);
-        } else if (disposition) directive = disposition(*city);
+        } else if (disposition) {
+            if (const auto directive = disposition(*city); directive && Hash(*directive) <= 3) {
+                city_transfer::Destroy destroy{transfers, commands.handlers.GetHandlerIDFromHash(CityCommand::destroy)};
+                city_transfer::Destroy::Request request;
+                if (destroy.MakeRequest(*directive, request)) {
+                    command.type = request.type;
+                    command.parameters = *directive;
+                }
+            }
+        }
     } else if (keep_all) {
         transfers.diplomacy.at(owner).SetOccupyingOriginalCity(previous, true);
         transfers.Signal(city_transfer::Step::occupied, *city, previous);
@@ -270,17 +312,17 @@ void Conquest::Capture(const World& world, District& d, Actor& a) const {
     if (!occupied) city_transfer::SetOwnerBeforeOccupation(*city, from);
     else if (previous == owner) transfers.SetOccupied(*city, false);
     transfers.CheckIfOccupyingCities(owner, previous);
-    if (directive) {
-        CityCommandContext context{transfers, *city};
-        CityCommandManager commands{game.processor, nullptr, transfers.paused, &context};
-        city_transfer::Destroy destroy{transfers, commands.handlers.GetHandlerIDFromHash(CityCommand::destroy)};
-        city_transfer::Destroy::Request request;
-        if (destroy.MakeRequest(*directive, request)) {
-            CityCommand command{request.type};
-            command.parameters = *directive;
-            if (commands.CanStart(command)) commands.Start(command);
-        }
+    if (commands.CanStart(command)) {
+        const auto location = city->identity.location;
+        commands.Start(command);
+        // A liberation replaces the recipient again. Razing can leave no city.
+        const auto& plot = transfers.cities.plots.at(game.map->GetPlotIndex(location));
+        city = plot.city && plot.purchased ? transfers.Find(*plot.purchased) : nullptr;
     }
+    if (!city) return nullptr;
+    if (a && city->key.owner == a->orders.unit.owner && transfers.IsOccupied(*city, false) &&
+        city->has_city_build_ai && assign_defender) assign_defender(*city, *a);
+    return center_district ? center_district(*city) : &world.district(d.site);
 }
 
 // Linux XP2 RVA 0x28d5eb0
@@ -765,7 +807,7 @@ void World::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
             emit(Step::attacker_death_notice, r);
         } else if (d->HasMaxDamage()) {
             if (!conquest) throw std::logic_error("missing district capture manager");
-            conquest->Capture(*this, *d, a);
+            conquest->Capture(*this, *d, owner, &a);
         }
     }
     m.Clear();
