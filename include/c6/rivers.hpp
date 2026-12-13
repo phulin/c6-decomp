@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/geometry.hpp"
+#include "c6/game_components.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -41,6 +42,9 @@ struct Flood {
 };
 
 struct River {
+    River();
+    River(Index type, std::vector<Index> plains = {}, std::vector<Flood> floods = {},
+          std::vector<PlotCoord> edges = {});
     Index type = -1;
     std::vector<Index> floodplains{};
     std::vector<Flood> floods{};
@@ -96,8 +100,6 @@ struct River {
 public:
     // XP2 declaration 0x2de9b90
     ~River();
-    // XP2 declaration 0x2de9de0  stock constructor
-    River();
     // No separate body
     const GameCore::Map::River::PlotIndexVector & GetRiverPlots() const;
     // No separate body
@@ -161,6 +163,8 @@ struct Prevention {
 };
 
 struct RiverDataModel {
+    RiverDataModel();
+    explicit RiverDataModel(std::vector<plot_yield::River*>, std::vector<std::vector<Id>> ids = {});
     // Instances created by AddRiver have stable addresses. Fixtures can also bind borrowed rows.
     std::vector<plot_yield::River*> rivers{};
     std::vector<std::vector<Id>> plot_river_ids{}, floodplain_river_ids{};
@@ -210,8 +214,6 @@ struct RiverDataModel {
 #if 0 // XP2 scaffold
 // GameCore::Map::River::RiverDataModel
 public:
-    // XP2 declaration 0x2de4c00
-    RiverDataModel(FAutoArchive & kParentArchive);
     // XP2 declaration 0x2de4d20
     // XP2 declaration 0x2de4dd0
     virtual ~RiverDataModel();  // virtual slot 0
@@ -219,6 +221,9 @@ public:
 };
 
 struct RiverManager : RiverDataModel {
+    static void RegisterComponent(components::Map&, const char*, components::MapFactory);
+    [[nodiscard]] static const RiverManager* Get(const components::Game&);
+    [[nodiscard]] static RiverManager* Edit(components::Game&);
     explicit RiverManager(const plot_yield::Rules&, std::vector<plot_yield::River*> initial = {});
 
     const plot_yield::Rules& rules;
@@ -303,26 +308,18 @@ public:
     // XP2 declaration 0x2dea460
     // XP2 declaration 0x2dea490
     virtual ~RiverManager();  // virtual slot 0
-    // XP2 declaration 0x2de46c0  stock game-access
-    static const GameCore::Map::River::Manager & Get();
     // XP2 declaration 0x2de61f0
     static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2de6210
     static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2de6230  stock game-access
-    static GameCore::Map::River::Manager & Edit();
     // XP2 declaration 0x2de6250
     static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2de6270
     static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2de6290
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
     // XP2 declaration 0x2de6300
     static GameCore::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // No separate body
     GameCore::XP2::Map::Instance & EditParent();
-    // XP2 declaration 0x2de6380
-    RiverManager(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2de6450
     virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
     // XP2 declaration 0x2de66e0

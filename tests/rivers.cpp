@@ -1,6 +1,7 @@
 #include "c6/rivers.hpp"
 
 #include "c6/random_events.hpp"
+#include "c6/world_turn.hpp"
 #include "c6/terrain.hpp"
 #include "construction_fixture.hpp"
 
@@ -39,10 +40,47 @@ struct Fixture {
     }
 };
 
+void river_slot() {
+    Fixture f;
+    components::Context context;
+    components::XP2Game game{context, {}};
+    check(!RiverManager::Get(game) && !RiverManager::Edit(game), "absent map");
+    game.map = game.CreateMap();
+    auto& map = *game.map;
+    game.resolve_map = [&](std::string_view name) -> components::MapFactory {
+        if (name == "River") return [&](auto&) { return std::make_unique<components::RiverComponent>(f.manager); };
+        return [](auto&) { return std::make_unique<components::Component>(); };
+    };
+    map.RegisterComponents();
+    check(map.route_index == 0 && map.feature_index == 1 && map.river_index == 2 &&
+          !RiverManager::Get(game) && !RiverManager::Edit(game), "registration precedes creation");
+    RiverManager::RegisterComponent(map, "River", [&](auto& owner) {
+        check(&owner == &map, "river factory receives live owner");
+        return std::make_unique<components::RiverComponent>(f.manager);
+    });
+    check(map.river_index == 2 && map.entries.size() == 6, "registration keeps the existing slot");
+    map.CreateComponents();
+    check(RiverManager::Get(game) == &f.manager && RiverManager::Edit(game) == &f.manager,
+          "shared river manager");
+    auto* row = RiverManager::Edit(game)->AppendRiver();
+    check(RiverManager::Get(game)->GetRiverByIndex(0) == row, "changes visible through const lookup");
+    map.river_index = map.feature_index;
+    check(!RiverManager::Get(game) && !RiverManager::Edit(game), "foreign slot");
+}
+
 void model() {
+    River blank;
+    check(blank.GetPlots().empty() && blank.GetEdges().empty() && blank.GetFloodplains().empty() &&
+          blank.GetCustomName().empty() && blank.floods.empty() && blank.periods_q8.empty() &&
+          blank.chances_q8.empty(), "constructed river containers");
+    map_turn::RiverDataModel fresh;
+    check(!fresh.next_id && !fresh.GetNumRivers() && fresh.owned.empty() &&
+          fresh.plot_river_ids.empty() && fresh.floodplain_river_ids.empty(), "fresh river model");
     Fixture f;
     auto& m = f.manager;
     RiverManager initial{f.rules};
+    check(initial.GetParent() == &f.map && !initial.GetNumRivers() && initial.plot_river_ids.empty(),
+          "river manager starts with an empty model and the supplied parent");
     check(initial.AppendRiver()->id == 0, "before reset the archived ID starts at zero");
     Map other{4, 3, false, false};
     m.Initialize(&other);
@@ -423,6 +461,7 @@ void prevention() {
 
 int main() {
     try {
+        river_slot();
         model();
         instance_edges();
         manager_edges();
@@ -444,11 +483,6 @@ int main() {
 void test_0x2de9b90() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2de9b90";
-}
-// XP2 test 0x2de9de0
-void test_0x2de9de0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de9de0";
 }
 // XP2 test 0x2d72510
 void test_0x2d72510() {
@@ -494,11 +528,6 @@ void test_0x2dea490() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dea490";
 }
-// XP2 test 0x2de46c0
-void test_0x2de46c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de46c0";
-}
 // XP2 test 0x2de61f0
 void test_0x2de61f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -508,11 +537,6 @@ void test_0x2de61f0() {
 void test_0x2de6210() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2de6210";
-}
-// XP2 test 0x2de6230
-void test_0x2de6230() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de6230";
 }
 // XP2 test 0x2de6250
 void test_0x2de6250() {
@@ -524,20 +548,10 @@ void test_0x2de6270() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2de6270";
 }
-// XP2 test 0x2de6290
-void test_0x2de6290() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de6290";
-}
 // XP2 test 0x2de6300
 void test_0x2de6300() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2de6300";
-}
-// XP2 test 0x2de6380
-void test_0x2de6380() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de6380";
 }
 // XP2 test 0x2de6450
 void test_0x2de6450() {
@@ -578,11 +592,6 @@ void test_0x21d5750() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::River::RiverDataModel
-// XP2 test 0x2de4c00
-void test_0x2de4c00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2de4c00";
-}
 // XP2 test 0x2de4d20
 void test_0x2de4d20() {
     // Arrange a direct call and check return, state, effects and RNG.

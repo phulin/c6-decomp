@@ -137,6 +137,32 @@ Map::Plot* Instance::EditPlot(Id x, Id y) {
     return grid.IsPlot(x, y) ? EditPlotUnchecked(grid.GetPlotIndex(x, y)) : nullptr;
 }
 
+// Linux XP2 RVA 0x2a48950
+initialization::Initializer& Instance::EditParent() { return game; }
+
+// Linux XP2 RVA 0x2a48c50
+Map::Plot* Instance::EditPlotCheckInvalid(Id x, Id y) {
+    if (x == PlotCoord::Default().x || y == PlotCoord::Default().y) return nullptr;
+    return &grid.plots_.at(grid.GetPlotIndex(x, y));
+}
+
+// Linux XP2 RVA 0x2a48cd0
+Map::Plot* Instance::EditPlotCheckInvalid(PlotCoord p) {
+    if (p.x == PlotCoord::Default().x || p.y == PlotCoord::Default().y) return nullptr;
+    return &grid.plots_.at(grid.GetPlotIndex(p.x, p.y));
+}
+
+// Linux XP2 RVA 0x2a48d60
+Map::Plot* Instance::EditPlotUnchecked(Id x, Id y) {
+    return &grid.plots_.at(grid.GetPlotIndex(x, y));
+}
+
+// Linux XP2 RVA 0x2a48dd0
+Map::Plot* Instance::EditPlotUnchecked(PlotCoord p) {
+    return &grid.plots_.at(grid.GetPlotIndex(p.x, p.y));
+}
+
+// Linux XP2 RVA 0x2a47590
 Instance::Instance(Map& grid, terrain::Builder& terrain)
     : grid(grid), terrain(terrain), resources(terrain.world), build(resources.build),
       game(build.game.grants.game), cities{build.game}, features{resources},
@@ -508,6 +534,34 @@ const FeaturePlots& Instance::GetFeaturePlots() const { return features; }
 // Linux XP2 RVA 0x2a488d0
 initialization::UnitContainer& Instance::EditUnits() { return build.game.grants.occupants; }
 
+// Linux XP2 RVA 0x2d01350
+Area::Area() = default;
+
+// Linux XP2 RVA 0x2ced6d0
+Area::Area(const Area& source) {
+    *this = source;
+    if (source.local) return;
+    const auto& world = terrain->world;
+    local = Counts{};
+    if (auto it = terrain->area_river_edges.find(id); it != terrain->area_river_edges.end())
+        local->edges = it->second;
+    if (auto it = world.area_wonders.find(id); it != world.area_wonders.end())
+        local->wonders = it->second;
+    if (auto it = world.area_resources.find(id); it != world.area_resources.end())
+        local->resources = it->second;
+    if (auto it = world.build.areas.find(id); it != world.build.areas.end())
+        local->improvements = it->second.counts;
+}
+
+Id& Area::river_edges() { return local ? local->edges : terrain->area_river_edges[id]; }
+Id& Area::natural_wonders() { return local ? local->wonders : terrain->world.area_wonders[id]; }
+std::vector<Id>& Area::resources() {
+    return local ? local->resources : terrain->world.area_resources[id];
+}
+std::vector<Id>& Area::improvements() {
+    return local ? local->improvements : terrain->world.build.areas[id].counts;
+}
+
 // Linux XP2 RVA 0x2003570
 Id Area::GetID() const { return id; }
 
@@ -521,7 +575,7 @@ Id Area::GetCoastalPlotCount() const { return coastal; }
 Id Area::GetCoastalHillMountainCount() const { return coastal_rough; }
 
 // Linux XP2 RVA 0x2cc5460
-Id Area::GetRiverEdgeCount() const { return terrain->area_river_edges.at(id); }
+Id Area::GetRiverEdgeCount() const { return local ? local->edges : terrain->area_river_edges.at(id); }
 
 // Linux XP2 RVA 0x2cc5470
 bool Area::IsWater() const { return water; }
@@ -536,15 +590,17 @@ bool Area::IsCanyons() const { return canyons; }
 bool Area::HasNoFlatCoast() const { return GetCoastalPlotCount() == GetCoastalHillMountainCount(); }
 
 // Linux XP2 RVA 0x2cc54c0
-Id Area::GetResourceCount(Id type) const { return terrain->world.area_resources.at(id).at(type); }
+Id Area::GetResourceCount(Id type) const {
+    return (local ? local->resources : terrain->world.area_resources.at(id)).at(type);
+}
 
 // Linux XP2 RVA 0x2cc54e0
 Id Area::GetImprovementCount(Id type) const {
-    return terrain->world.build.areas.at(id).counts.at(type);
+    return (local ? local->improvements : terrain->world.build.areas.at(id).counts).at(type);
 }
 
 // Linux XP2 RVA 0x2cc5500
-Id Area::GetTotalNaturalWonders() const { return terrain->world.area_wonders.at(id); }
+Id Area::GetTotalNaturalWonders() const { return local ? local->wonders : terrain->world.area_wonders.at(id); }
 
 // Linux XP2 RVA 0x2cc5510
 const Boundaries& Area::GetBoundaries() const { return boundaries; }
@@ -563,7 +619,7 @@ void Area::ChangeCoastalHillMountainCount(Id delta) { coastal_rough = add(coasta
 
 // Linux XP2 RVA 0x2d01520
 void Area::ChangeRiverEdgeCount(Id delta) {
-    terrain->area_river_edges.at(id) = add(GetRiverEdgeCount(), delta);
+    river_edges() = add(GetRiverEdgeCount(), delta);
 }
 
 // Linux XP2 RVA 0x2d01530
@@ -575,24 +631,24 @@ void Area::SetCanyons(bool value) { canyons = value; }
 // Linux XP2 RVA 0x2d01550
 void Area::ChangeResourceCount(Id type, Id delta) {
     if (type == -1) return;
-    auto& count = terrain->world.area_resources.at(id).at(type);
+    auto& count = resources().at(type);
     count = add(count, delta);
 }
 
 // Linux XP2 RVA 0x2d015e0
 void Area::ChangeNaturalWonderCount(Id delta) {
-    terrain->world.area_wonders.at(id) = add(GetTotalNaturalWonders(), delta);
+    natural_wonders() = add(GetTotalNaturalWonders(), delta);
 }
 
 // Linux XP2 RVA 0x2d014a0
 Id Area::GetTotalResources() const {
-    const auto& counts = terrain->world.area_resources.at(id);
+    const auto& counts = local ? local->resources : terrain->world.area_resources.at(id);
     return std::accumulate(counts.begin(), counts.end(), 0, add);
 }
 
 // Linux XP2 RVA 0x2d01590
 Id Area::GetTotalImprovements() const {
-    const auto& counts = terrain->world.build.areas.at(id).counts;
+    const auto& counts = local ? local->improvements : terrain->world.build.areas.at(id).counts;
     return std::accumulate(counts.begin(), counts.end(), 0, add);
 }
 
@@ -608,7 +664,7 @@ void Area::Reset() {
     water = mountains = canyons = false;
     plots = coastal = coastal_rough = 0;
     owned = units = cities = population = starts = 0;
-    terrain->area_river_edges[id] = world.area_wonders[id] = 0;
+    river_edges() = natural_wonders() = 0;
     player_units.fill(0);
     player_cities.fill(0);
     player_population.fill(0);
@@ -616,8 +672,8 @@ void Area::Reset() {
     for (auto& yields : player_yields) ResetPlayerYields(yields);
     revealed.fill(0);
     boundaries.north = boundaries.south = boundaries.east = boundaries.west = 0;
-    world.area_resources[id].assign(defs.resources.size(), 0);
-    world.build.areas[id].counts.assign(world.build.definitions.size(), 0);
+    resources().assign(defs.resources.size(), 0);
+    improvements().assign(world.build.definitions.size(), 0);
 }
 
 // Linux XP2 RVA 0x2d01470
@@ -698,6 +754,7 @@ Area* Areas::Get(Id id) { return slots.find(id); }
 // Linux XP2 RVA 0x2cec7f0
 Area* Areas::Add() {
     auto [area, id] = slots.add();
+    area->local.reset();
     area->terrain = &parent.terrain;
     area->id = Id(id);
     return area;
@@ -1263,14 +1320,6 @@ c6::map::Areas::~Areas() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Area::Instance
-// XP2 pending 0x2ced6d0
-c6::map::Area::Area(const GameCore::Map::Area::Instance &) {
-    throw "TODO: reconstruct 0x2ced6d0";
-}
-// XP2 pending 0x2d01350
-c6::map::Area::Area() {
-    throw "TODO: reconstruct 0x2d01350";
-}
 // XP2 pending 0x2d01420
 c6::map::Area::~Area() {
     throw "TODO: reconstruct 0x2d01420";
@@ -1359,10 +1408,6 @@ void c6::map::FeaturePlots::Read(Serialization::IStream & loadFrom) {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Instance
-// XP2 pending 0x2a47590
-c6::map::Instance::Instance(GameCore::Game::Instance * pkParent) {
-    throw "TODO: reconstruct 0x2a47590";
-}
 // XP2 pending 0x2a47950
 c6::map::Instance::~Instance() {
     throw "TODO: reconstruct 0x2a47950";
@@ -1379,22 +1424,6 @@ bool c6::map::Instance::IsKindOf(uint uiType) const {
 bool c6::map::Instance::IsFinalKindOf(uint uiType) const {
     throw "TODO: reconstruct 0x2a496e0";
 }
-// XP2 pending 0x2a48c50
-GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotCheckInvalid(int iX, int iY) {
-    throw "TODO: reconstruct 0x2a48c50";
-}
-// XP2 pending 0x2a48cd0
-GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotCheckInvalid(const GameCore::PlotCoord & kLocation) {
-    throw "TODO: reconstruct 0x2a48cd0";
-}
-// XP2 pending 0x2a48d60
-GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotUnchecked(int iX, int iY) {
-    throw "TODO: reconstruct 0x2a48d60";
-}
-// XP2 pending 0x2a48dd0
-GameCore::Map::Plot::Instance * c6::map::Instance::EditPlotUnchecked(const GameCore::PlotCoord & kLocation) {
-    throw "TODO: reconstruct 0x2a48dd0";
-}
 // XP2 pending 0x2a488a0
 GameCore::Map::Improvement::Yields & c6::map::Instance::GetImprovementYields() {
     throw "TODO: reconstruct 0x2a488a0";
@@ -1406,10 +1435,6 @@ bool c6::map::Instance::RestoreVisualState() {
 // XP2 pending 0x2a48970
 const GameCore::Game::Instance & c6::map::Instance::GetParent() const {
     throw "TODO: reconstruct 0x2a48970";
-}
-// XP2 pending 0x2a48950
-GameCore::Game::Instance & c6::map::Instance::EditParent() {
-    throw "TODO: reconstruct 0x2a48950";
 }
 // XP2 pending 0x2a47f30
 void c6::map::Instance::Setup() {

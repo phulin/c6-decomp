@@ -354,7 +354,8 @@ XP2Map::XP2Map(Game& game) : Map(game) {}
 void XP2Map::RegisterComponents() {
     Map::RegisterComponents();
     map_turn::FeatureManager::RegisterComponent(*this, "Feature", ResolveMap(parent, "Feature"));
-    for (const char* name : {"River", "Terrain", "Territories", "TerritoryBuilder"})
+    map_turn::RiverManager::RegisterComponent(*this, "River", ResolveMap(parent, "River"));
+    for (const char* name : {"Terrain", "Territories", "TerritoryBuilder"})
         RegisterComponent(name, ResolveMap(parent, name));
 }
 

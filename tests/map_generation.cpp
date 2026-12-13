@@ -1,4 +1,5 @@
 #include "c6/map_generation.hpp"
+#include "c6/starting_grants.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -188,6 +189,19 @@ void test_map_random() {
            "zero bound consumes a draw");
 }
 
+void test_catalog() {
+    Host host;
+    host.definitions.clear();
+    expect(!host.size() && !host.GetCount() && !host.At(0) && !host.Find("MAP_TEST"),
+           "empty map catalog");
+    host.definitions = {{MakeHash("MAP_FIRST"), 10, 4}, {MakeHash("MAP_TEST"), 20, 8}};
+    expect(host.size() == 2 && host.GetCount() == 2 && host.At(0) == &host.definitions.front() &&
+           host.At(1) == &host.definitions.back() && !host.At(2) && !host.At(UINT32_MAX),
+           "unsigned map definition bounds");
+    expect(host.Find("MAP_TEST") == host.At(1) && !host.Find("MAP_ABSENT") &&
+           !host.gameplay.calls && !host.map_random.calls, "hashed name resolves the live row");
+}
+
 void test_map_data() {
     Host h;
     Generator generator(h.game, "m.lua");
@@ -348,6 +362,7 @@ int main() {
         test_typed_starts();
         test_lifetime();
         test_map_random();
+        test_catalog();
         test_map_data();
         test_required_calls();
         test_overrides();
@@ -396,30 +411,10 @@ void test_0x22998a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22998a0";
 }
-// XP2 test 0x295bcb0
-void test_0x295bcb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295bcb0";
-}
 // XP2 test 0x2299c90
 void test_0x2299c90() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2299c90";
-}
-// XP2 test 0x2974b70
-void test_0x2974b70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2974b70";
-}
-// XP2 test 0x22e4100
-void test_0x22e4100() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22e4100";
-}
-// XP2 test 0x295bca0
-void test_0x295bca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295bca0";
 }
 #endif // XP2 scaffold
 

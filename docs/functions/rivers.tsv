@@ -17,6 +17,7 @@ rva	implementation	test	status	limits
 0x2d72880	c6::map_turn::RiverManager::GetRiverIDs	tests/rivers.cpp manager_edges	implemented	-
 0x2de40d0	c6::plot_yield::River::StoreRiverFloodingData	tests/rivers.cpp periods	implemented	Resolved event rows and configured realism. Rejects zero Q8 divisors.
 0x2de4690	c6::plot_yield::River::IsPlotInRiver	tests/rivers.cpp instance_edges	implemented	-
+0x2de46c0	c6::map_turn::RiverManager::Get	tests/rivers.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
 0x2de46e0	c6::map_turn::RiverManager::IsPlotInRiverID	tests/rivers.cpp manager_edges	implemented	-
 0x2de4730	c6::plot_yield::River::IsEdgeInRiver	tests/rivers.cpp instance_edges	implemented	Plot and direction overload.
 0x2de4760	c6::plot_yield::River::IsEdgeInRiver	tests/rivers.cpp instance_edges	implemented	Plot pair overload.
@@ -30,6 +31,7 @@ rva	implementation	test	status	limits
 0x2de4b10	c6::plot_yield::River::RemoveEdge	tests/rivers.cpp instance_edges	implemented	Plot and direction overload.
 0x2de4b40	c6::plot_yield::River::AddPlot	tests/rivers.cpp instance_edges	implemented	-
 0x2de4ba0	c6::plot_yield::River::RemovePlot	tests/rivers.cpp instance_edges	implemented	-
+0x2de4c00	c6::map_turn::RiverDataModel::RiverDataModel	tests/rivers.cpp model	implemented	Empty river list and sparse tables. Sync archive registration omitted.
 0x2de4d70	c6::map_turn::RiverDataModel::ClearRivers	tests/rivers.cpp model	implemented	Releases owned instances and detaches supplied entries.
 0x2de4df0	c6::map_turn::RiverDataModel::Initialize	tests/rivers.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
 0x2de4e50	c6::map_turn::RiverDataModel::GetNumRivers	tests/rivers.cpp model	implemented	-
@@ -55,6 +57,9 @@ rva	implementation	test	status	limits
 0x2de5f90	c6::map_turn::RiverDataModel::IsPlotFloodable	tests/rivers.cpp periods	implemented	-
 0x2de5fe0	c6::map_turn::RiverDataModel::GetFloodPeriod	tests/rivers.cpp periods	implemented	Nonnegative severity. Rejects zero Q8 divisors.
 0x2de6190	c6::map_turn::RiverDataModel::IsRiverInGame	tests/rivers.cpp discovery	implemented	-
+0x2de6230	c6::map_turn::RiverManager::Edit	tests/rivers.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
+0x2de6290	c6::map_turn::RiverManager::RegisterComponent	tests/rivers.cpp river_slot	implemented	The map retains its own slot index and the host supplies the factory.
+0x2de6380	c6::map_turn::RiverManager::RiverManager	tests/rivers.cpp model	implemented	Parent map from the supplied plot rules. Supports borrowed fixture rows and omits the sync archive.
 0x2de6420	c6::map_turn::RiverManager::Initialize	tests/rivers.cpp model	implemented	-
 0x2de6430	c6::map_turn::RiverManager::Uninitialize	tests/rivers.cpp model	implemented	-
 0x2de6440	c6::map_turn::RiverManager::Reset	tests/rivers.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
@@ -87,6 +92,7 @@ rva	implementation	test	status	limits
 0x2de9cf0	c6::plot_yield::River::GetEdges	tests/rivers.cpp model	implemented	-
 0x2de9d30	c6::plot_yield::River::IsPlotFloodable	tests/rivers.cpp model	implemented	-
 0x2de9d90	c6::plot_yield::River::GetFloodPeriods	tests/rivers.cpp periods	implemented	-
+0x2de9de0	c6::plot_yield::River::River	tests/rivers.cpp model	implemented	Empty containers and name. Simulator supplies safe defaults for scalars set separately by XP2.
 0x2de9f60	c6::map_turn::RiverManager::GetParent	tests/rivers.cpp model	implemented	-
 0x2dea0a0	c6::map_turn::RiverManager::GetRiverName	tests/rivers.cpp names	implemented	Localized names supplied in definition rows.
 0x2dea1a0	c6::map_turn::RiverManager::HasWonderOnFloodplain	tests/rivers.cpp prevention	implemented	Live district and owning city. Missing district owner defaults to plot owner.

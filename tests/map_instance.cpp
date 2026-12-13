@@ -600,6 +600,10 @@ void access() {
     const auto& r = w;
     check(&map::Get(f.game) == &r && &map::Edit(f.game) == &w &&
           &map::EditInstance(f.game) == &w && r.GetGame() == &f.game, "live map and game");
+    check(&w.EditParent() == &f.game && !w.GetOwnedPlotCount() && !w.GetNaturalWonderCount() &&
+          !w.GetLandPlotCount() && !w.GetAreas().GetCount() && f.terrain.recalculate_regions &&
+          f.terrain.build_continents && f.harvest.resource_count.empty() &&
+          f.harvest.land_resource_count.empty(), "fresh map counters, containers and callbacks");
     check(!w.EditPlot(-1) && !w.EditPlot(20) && w.EditPlot(19) == f.map.GetPlot(19) &&
           w.EditPlotUnchecked(19) == w.EditPlot(19), "checked and unchecked plot access");
     check(!w.EditPlot(-1, 1) && !w.EditPlot(0, 4) && w.EditPlot(4, 3) == w.EditPlot(19),
@@ -608,6 +612,15 @@ void access() {
     check(wrapped.world.EditPlot(-1, 2) == wrapped.map.GetPlot(14) &&
           !wrapped.world.EditPlot(-9999, 1) && !wrapped.world.EditPlot(2, -9999),
           "wrap after rejecting invalid coordinates");
+    auto& seam = wrapped.world;
+    check(!seam.EditPlotCheckInvalid(-9999, 2) && !seam.EditPlotCheckInvalid(1, -9999) &&
+          !seam.EditPlotCheckInvalid({-9999, 2}) && !seam.EditPlotCheckInvalid({1, -9999}),
+          "both sentinel axes reject before indexing");
+    check(seam.EditPlotCheckInvalid(-1, 2) == wrapped.map.GetPlot(9) &&
+          seam.EditPlotCheckInvalid({5, 1}) == wrapped.map.GetPlot(10) &&
+          seam.EditPlotUnchecked(-1, 2) == wrapped.map.GetPlot(9) &&
+          seam.EditPlotUnchecked({5, 1}) == wrapped.map.GetPlot(10),
+          "raw indices cross a row without wrapping");
     check(&w.GetAreaBuilder() == &r.GetAreaBuilder() && &w.area_builder.parent == &w &&
           &w.GetLandmassBuilder() == &r.GetLandmassBuilder() && &w.landmass_builder.parent == &w &&
           &w.GetRegionBuilder() == &r.GetRegionBuilder() && &r.GetRegionBuilder().map == &f.map &&
@@ -1122,6 +1135,42 @@ void counts() {
     check(w.GetFeatureCount(71) == 1, "unmatched lowest member");
 }
 
+void area_copies() {
+    Area empty;
+    check(empty.boundaries == Boundaries{} && empty.player_yields.size() == 64 &&
+          !empty.GetTotalImprovements() && !empty.GetTotalResources(), "empty area containers");
+    for (const auto& row : empty.player_yields) check(row.empty(), "empty player yields");
+
+    Fixture f;
+    auto* source = f.world.EditAreas().Add();
+    source->Initialize(source->id, true);
+    source->ChangePlotCount(12);
+    source->ChangeRiverEdgeCount(5);
+    source->ChangeNaturalWonderCount(3);
+    source->ChangeResourceCount(1, 11);
+    f.build.areas.at(source->id).ChangeImprovementCount(2, 4);
+    source->player_yields[63][1] = 37;
+    source->player_units[0] = 17;
+    source->boundaries.north = 2;
+    source->SetMountains(true);
+    Area copy(*source);
+    copy.ChangeResourceCount(1, 6);
+    copy.ChangeRiverEdgeCount(-2);
+    copy.ChangeNaturalWonderCount(-1);
+    copy.player_yields[63][1] = 18;
+    check(source->GetResourceCount(1) == 11 && source->GetRiverEdgeCount() == 5 &&
+          source->GetTotalNaturalWonders() == 3 && source->player_yields[63][1] == 37,
+          "editing a copy leaves the live area intact");
+    f.world.EditAreas().Remove(source->id);
+    Area second(copy);
+    copy.Reset();
+    check(second.GetPlotCount() == 12 && second.GetResourceCount(1) == 17 &&
+          second.GetImprovementCount(2) == 4 && second.GetRiverEdgeCount() == 3 &&
+          second.GetTotalNaturalWonders() == 2 && second.player_yields[63][1] == 18 &&
+          second.player_units[0] == 17 && second.boundaries.north == 2 &&
+          second.IsWater() && second.IsMountains(), "copies survive pool removal and independent reset");
+}
+
 void records() {
     Fixture f;
     auto& w = f.world;
@@ -1489,6 +1538,7 @@ int main(int argc, char** argv) try {
     script_resources();
     script_starts();
     counts();
+    area_copies();
     records();
     landmasses();
     fill();
@@ -1518,16 +1568,6 @@ void test_0x2cec5b0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Area::Instance
-// XP2 test 0x2ced6d0
-void test_0x2ced6d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2ced6d0";
-}
-// XP2 test 0x2d01350
-void test_0x2d01350() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d01350";
-}
 // XP2 test 0x2d01420
 void test_0x2d01420() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1634,11 +1674,6 @@ void test_0x2a42810() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Instance
-// XP2 test 0x2a47590
-void test_0x2a47590() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a47590";
-}
 // XP2 test 0x2a47950
 void test_0x2a47950() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1659,26 +1694,6 @@ void test_0x2a496e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a496e0";
 }
-// XP2 test 0x2a48c50
-void test_0x2a48c50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a48c50";
-}
-// XP2 test 0x2a48cd0
-void test_0x2a48cd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a48cd0";
-}
-// XP2 test 0x2a48d60
-void test_0x2a48d60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a48d60";
-}
-// XP2 test 0x2a48dd0
-void test_0x2a48dd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a48dd0";
-}
 // XP2 test 0x2a488a0
 void test_0x2a488a0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1693,11 +1708,6 @@ void test_0x2a48490() {
 void test_0x2a48970() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a48970";
-}
-// XP2 test 0x2a48950
-void test_0x2a48950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a48950";
 }
 // XP2 test 0x2a47f30
 void test_0x2a47f30() {

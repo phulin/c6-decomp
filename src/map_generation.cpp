@@ -1,5 +1,6 @@
 #include "c6/lua/lua_utility.hpp"
 #include "c6/map_generation.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/map_script.hpp"
 #include "c6/trade_operations.hpp"
 
@@ -41,9 +42,25 @@ std::optional<Id> Generator::GetRandomNumber(Initializer& game, std::optional<Id
     return GetRandom(game).Get(static_cast<std::uint16_t>(*bound));
 }
 
+// Linux XP2 RVA 0x22e4100
+Hash MapScripts::size() const { return static_cast<Hash>(definitions.size()); }
+
+// Linux XP2 RVA 0x295bca0
+Hash MapScripts::GetCount() const { return size(); }
+
+// Linux XP2 RVA 0x295bcb0
+const MapDefinition* MapScripts::At(Hash index) const {
+    return index < definitions.size() ? &definitions[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2974b70
+const MapDefinition* MapScripts::Find(const char* name) const {
+    return At(static_cast<Hash>(FindMap(MakeHash(name))));
+}
+
 // Linux XP2 RVA 0x29072c0
 Id MapScripts::FindMap(Hash key) const {
-    if (key < definitions.size()) return static_cast<Id>(key);
+    if (key < GetCount()) return static_cast<Id>(key);
     const auto found = std::ranges::find(definitions, key, &MapDefinition::type);
     return found == definitions.end() ? -1 : static_cast<Id>(found - definitions.begin());
 }
@@ -52,9 +69,9 @@ Id MapScripts::FindMap(Hash key) const {
 bool Generator::pGetMapInitData(MapLua& lua, const MapScripts& scripts, MapParameters& data,
                                 Hash index) {
     if (lua.GetGlobal("GetMapInitData") != Global::function) return false;
-    const Id found = scripts.FindMap(index);
-    if (found == -1) throw std::logic_error("GetMapInitData requires a valid map definition");
-    lua.CallFunction(static_cast<Id>(scripts.definitions[found].type), 1);
+    const auto* found = scripts.At(static_cast<Hash>(scripts.FindMap(index)));
+    if (!found) throw std::logic_error("GetMapInitData requires a valid map definition");
+    lua.CallFunction(static_cast<Id>(found->type), 1);
     if (!lua.IsTable()) return false;
     if (auto value = lua.Integer("Width")) data.width = *value;
     if (auto value = lua.Integer("Height")) data.height = *value;
@@ -69,8 +86,9 @@ bool Generator::pGetMapInitData(MapLua& lua, const MapScripts& scripts, MapParam
 bool Generator::GetMapInitData(MapParameters& data, Hash size) {
     if (!state) return false;
     const Id index = host->FindMap(size);
-    data.height = index == -1 ? 32 : host->definitions[index].height;
-    data.width = index == -1 ? 64 : host->definitions[index].width;
+    const auto* definition = host->At(static_cast<Hash>(index));
+    data.height = definition ? definition->height : 32;
+    data.width = definition ? definition->width : 64;
     data.size = static_cast<Hash>(index);
     bool supplied = false;
     host->CallCFunction(*state, [&] {
@@ -413,25 +431,9 @@ c6::initialization::MapScripts::iterator c6::initialization::MapScripts::begin()
 c6::initialization::MapScripts::iterator c6::initialization::MapScripts::end() {
     throw "TODO: reconstruct 0x22998a0";
 }
-// XP2 pending 0x295bcb0
-const GameCore::Definition::Map * c6::initialization::MapScripts::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295bcb0";
-}
 // XP2 pending 0x2299c90
 const GameCore::Definition::Map * c6::initialization::MapScripts::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2299c90";
-}
-// XP2 pending 0x2974b70
-const GameCore::Definition::Map * c6::initialization::MapScripts::Find(const char * t) const {
-    throw "TODO: reconstruct 0x2974b70";
-}
-// XP2 pending 0x22e4100
-uint32_t c6::initialization::MapScripts::size() const {
-    throw "TODO: reconstruct 0x22e4100";
-}
-// XP2 pending 0x295bca0
-uint32_t c6::initialization::MapScripts::GetCount() const {
-    throw "TODO: reconstruct 0x295bca0";
 }
 #endif // XP2 scaffold
 

@@ -85,6 +85,10 @@ struct MapScripts {
     virtual void Lock() = 0;
     virtual void Unlock() = 0;
 
+    [[nodiscard]] Hash size() const;
+    [[nodiscard]] Hash GetCount() const;
+    [[nodiscard]] const MapDefinition* At(Hash index) const;
+    [[nodiscard]] const MapDefinition* Find(const char* name) const;
     [[nodiscard]] Id FindMap(Hash key) const;
 
 #if 0 // XP2 scaffold
@@ -120,20 +124,12 @@ public:
     c6::initialization::MapScripts::const_iterator end() const;
     // No separate body
     c6::initialization::MapScripts::const_iterator cend() const;
-    // XP2 declaration 0x295bcb0  stock catalog-lookup
-    const GameCore::Definition::Map * At(uint32_t index) const;
     // XP2 declaration 0x2299c90
     const GameCore::Definition::Map * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2974b70  stock catalog-lookup
-    const GameCore::Definition::Map * Find(const char * t) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22e4100
-    uint32_t size() const;
-    // XP2 declaration 0x295bca0
-    uint32_t GetCount() const;
 #endif // XP2 scaffold
 };
 

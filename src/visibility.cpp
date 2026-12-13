@@ -1,5 +1,6 @@
 #include "c6/visibility.hpp"
 #include "c6/resource_reveal.hpp"
+#include "c6/trade_operations.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/contact.hpp"
@@ -21,6 +22,29 @@ Index linear(Index width, PlotCoord coord) {
     return static_cast<Index>(coord.y) * width + static_cast<Index>(coord.x);
 }
 } // namespace
+
+// Linux XP2 RVA 0x2bbab70
+Instance::Instance() = default;
+
+// Linux XP2 RVA 0x2bbb740
+std::vector<Instance::Layer>& Instance::EditGroupLayerArray(Group group) {
+    return layers_[group == own ? own : combined];
+}
+
+// Linux XP2 RVA 0x2bba4c0
+void Instance::Validate(const builder::World& world) {
+    auto validate = [&](Index id, const auto& rows) {
+        auto* layer = FindLayer(own, id);
+        if (!layer) return;
+        for (Index i = layer->GetSize(); i != 0; --i) {
+            const Id value = layer->GetCount(i - 1);
+            if (value != -1 && rows.GetIndex(Index(value)) == -1)
+                layer->SetCount(i - 1, -1);
+        }
+    };
+    validate(content[1], trade_operations::Resources{world.yields.defs});
+    validate(content[0], unit_operations::Improvements{world});
+}
 
 // Linux XP2 RVA 0x2bbab40
 void Instance::Layer::MoveCopy(Layer&& source) noexcept {
@@ -145,7 +169,7 @@ Instance::Layer& Instance::EditLayer(Group group, Index id) {
     }
     // Keep indices aligned, but allocate counts only for the requested group.
     for (Group g : {own, combined}) {
-        auto& layers = layers_[g];
+        auto& layers = EditGroupLayerArray(g);
         layers.push_back({id, static_cast<Index>(layers.size())});
         if (g == group) layers.back().Initialize(size_, width_);
     }
@@ -481,6 +505,14 @@ void Manager::Destroy() {
     initialized_ = false;
 }
 
+// Linux XP2 RVA 0x2bc1060
+bool Manager::InitializeIndex(Id index, Id player) {
+    if (index < 0 || !initialized_) return false;
+    if (Index(index) >= players_.size()) players_.resize(Index(index) + 1);
+    players_[index] = std::make_unique<Instance>();
+    return players_[index]->Initialize(this, player, width_, height_, wrap_x_, wrap_y_);
+}
+
 // Linux XP2 RVA 0x2bc1650
 void Manager::InitializePlayer(Id player) {
     if (!initialized_) return;
@@ -530,7 +562,12 @@ bool Manager::IsValid(Id player) const {
 const Instance& Manager::GetVisibility(Id player) const {
     if (player == 1000) return all_;
     if (!IsValid(player)) return none_;
-    const auto& view = players_.at(slot(player));
+    return GetVisibilityByIndex(slot(player));
+}
+
+// Linux XP2 RVA 0x2bc0fd0
+const Instance& Manager::GetVisibilityByIndex(Index index) const {
+    const auto& view = players_.at(index);
     if (!view) throw std::logic_error("Visibility player has not been initialized");
     return *view;
 }
@@ -538,7 +575,12 @@ const Instance& Manager::GetVisibility(Id player) const {
 // Linux XP2 RVA 0x2bc1960
 Instance& Manager::EditVisibility(Id player) {
     if (player == 1000) return all_;
-    auto& view = players_.at(slot(player));
+    return EditVisibilityByIndex(slot(player));
+}
+
+// Linux XP2 RVA 0x2bc1170
+Instance& Manager::EditVisibilityByIndex(Index index) {
+    auto& view = players_.at(index);
     if (!view) throw std::logic_error("Visibility player has not been initialized");
     return *view;
 }
@@ -821,10 +863,6 @@ Id Builder::ChangeVisibilityCount(Id player, Id plot, Id delta) {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Player::Visibility::Instance
-// XP2 pending 0x2bbab70
-c6::visibility::Instance::Instance() {
-    throw "TODO: reconstruct 0x2bbab70";
-}
 // XP2 pending 0x2bbb130
 c6::visibility::Instance::~Instance() {
     throw "TODO: reconstruct 0x2bbb130";
@@ -832,10 +870,6 @@ c6::visibility::Instance::~Instance() {
 // XP2 pending 0x2bbb6d0
 void c6::visibility::Instance::Uninitialize() {
     throw "TODO: reconstruct 0x2bbb6d0";
-}
-// XP2 pending 0x2bba4c0
-void c6::visibility::Instance::Validate() {
-    throw "TODO: reconstruct 0x2bba4c0";
 }
 // XP2 pending 0x28e04c0
 GameCore::Map::Player::Visibility::Manager & c6::visibility::Instance::GetParent() const {
@@ -848,10 +882,6 @@ bool c6::visibility::Instance::IsGroupLayerIndexVisible(GameCore::Map::Player::V
 // XP2 pending 0x2bba740
 AutoVariableString c6::visibility::Instance::toString() const {
     throw "TODO: reconstruct 0x2bba740";
-}
-// XP2 pending 0x2bbb740
-c6::visibility::Instance::LayerArray & c6::visibility::Instance::EditGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) {
-    throw "TODO: reconstruct 0x2bbb740";
 }
 // XP2 pending 0x2bbb760
 const c6::visibility::Instance::LayerArray & c6::visibility::Instance::GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
@@ -905,10 +935,6 @@ c6::visibility::Manager::Manager() {
 c6::visibility::Manager::~Manager() {
     throw "TODO: reconstruct 0x2bc1510";
 }
-// XP2 pending 0x2bc0fd0
-const GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::GetVisibilityByIndex(uint uiIndex) const {
-    throw "TODO: reconstruct 0x2bc0fd0";
-}
 // XP2 pending 0x2bc5210
 const GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::GetNoVisibilityInstance() const {
     throw "TODO: reconstruct 0x2bc5210";
@@ -937,17 +963,9 @@ AutoVariableString c6::visibility::Manager::toString() const {
 GameCore::Map::Player::Visibility::Manager & c6::visibility::Manager::GetInstance() {
     throw "TODO: reconstruct 0x2bc5250";
 }
-// XP2 pending 0x2bc1060
-bool c6::visibility::Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer) {
-    throw "TODO: reconstruct 0x2bc1060";
-}
 // XP2 pending 0x2bc13d0
 void c6::visibility::Manager::Validate() {
     throw "TODO: reconstruct 0x2bc13d0";
-}
-// XP2 pending 0x2bc1170
-GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::EditVisibilityByIndex(uint uiIndex) {
-    throw "TODO: reconstruct 0x2bc1170";
 }
 // XP2 pending 0x2bc5220
 GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::EditNoVisibilityInstance() {

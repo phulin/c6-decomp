@@ -28,6 +28,7 @@ rva	implementation	test	status	limits
 0x2a474e0	c6::map::Get	tests/map_instance.cpp access	implemented	Explicit game context with a bound map.
 0x2a47570	c6::map::EditInstance	tests/map_instance.cpp access	implemented	Explicit game context with a bound map.
 0x2a47580	c6::map::Edit	tests/map_instance.cpp access	implemented	Explicit game context with a bound map.
+0x2a47590	c6::map::Instance::Instance	tests/map_instance.cpp access	implemented	The supplied grid, builders and unit container hold the map state. No synchronization archive or allocator metadata.
 0x2a47b40	c6::map::Instance::Initialize()	tests/map_instance.cpp initialization_order	implemented	Registers the Feature name in the bound or map-local variant keys and reports to the host.
 0x2a47c00	c6::map::Instance::Initialize(const MapParameters&)	tests/map_instance.cpp initialization_order	implemented	Movement and signal subscribers are supplied. Requires a configured positive grid.
 0x2a47ca0	c6::map::Instance::Reset	tests/map_instance.cpp initialization_order	implemented	Positive pathfinder dimensions up to 32768 per axis. The host supplies formation and trade movement.
@@ -76,11 +77,16 @@ rva	implementation	test	status	limits
 0x2a48890	c6::map::Instance::GetCityPlots() const	tests/map_instance.cpp access	implemented	-
 0x2a488c0	c6::map::Instance::GetFeaturePlots() const	tests/map_instance.cpp access	implemented	-
 0x2a488d0	c6::map::Instance::EditUnits()	tests/map_instance.cpp access	implemented	-
+0x2a48950	c6::map::Instance::EditParent	tests/map_instance.cpp access	implemented	Per-simulation parent.
 0x2a48960	c6::map::Instance::GetGame	tests/map_instance.cpp access	implemented	Parent initializer owns the game state.
 0x2a48980	c6::map::Instance::EditPlot	tests/map_instance.cpp access	implemented	Coordinate overload. Dense plot identity without replication tracking.
+0x2a48c50	c6::map::Instance::EditPlotCheckInvalid	tests/map_instance.cpp access	implemented	Integer coordinates. Non-sentinel inputs require a valid linear index.
 0x2a48ca0	c6::Map::GetPlotCheckInvalid(int32_t, int32_t)	tests/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48cd0	c6::map::Instance::EditPlotCheckInvalid	tests/map_instance.cpp access	implemented	PlotCoord. Non-sentinel inputs require a valid linear index.
 0x2a48d20	c6::Map::GetPlotCheckInvalid(PlotCoord)	tests/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48d60	c6::map::Instance::EditPlotUnchecked	tests/map_instance.cpp access	implemented	Integer coordinates. Requires a valid linear index.
 0x2a48db0	c6::Map::GetPlotUnchecked(int32_t, int32_t)	tests/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48dd0	c6::map::Instance::EditPlotUnchecked	tests/map_instance.cpp access	implemented	PlotCoord. Requires a valid linear index.
 0x2a48e10	c6::Map::GetPlotUnchecked(PlotCoord)	tests/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
 0x2a49520	c6::map::GetLowestPlotIndex	tests/map_instance.cpp counts	implemented	Minimum derived from a nonempty layout. The native field caches it.
 0x2a496f0	c6::map::Instance::EditPlot	tests/map_instance.cpp access	implemented	Index overload checks allocated size. Replication tracking omitted.
@@ -125,6 +131,7 @@ rva	implementation	test	status	limits
 0x2cec890	c6::map::Areas::Next(Id& cursor, bool reverse)	tests/map_instance.cpp records	implemented	-
 0x2cec8b0	c6::map::Areas::FindBiggestArea	tests/map_instance.cpp records	implemented	-
 0x2cecaf0	c6::map::Areas::Clear	tests/map_instance.cpp records	implemented	-
+0x2ced6d0	c6::map::Area::Area	tests/map_instance.cpp area_copies	implemented	Copies the live count tables into independent storage. Terrain definitions and geometry remain shared.
 0x2cee7a0	c6::map::LandmassBuilder::LandmassBuilder	tests/map_instance.cpp fill	implemented	-
 0x2cee7b0	c6::map::LandmassBuilder::Initialize	tests/map_instance.cpp fill	implemented	-
 0x2cee7c0	c6::map::LandmassBuilder::Recalculate	tests/map_instance.cpp fill	implemented	-
@@ -140,6 +147,7 @@ rva	implementation	test	status	limits
 0x2ceeef0	c6::map::Landmasses::Clear	tests/map_instance.cpp landmasses	implemented	-
 0x2cefcd0	c6::map::Landmass::SetID	tests/map_instance.cpp landmasses	implemented	-
 0x2d011d0	c6::map::Area::Reset	tests/map_instance.cpp records	implemented	Requires the live area container and resolved definition counts.
+0x2d01350	c6::map::Area::Area	tests/map_instance.cpp area_copies	implemented	Empty containers and default boundaries. Simulator initializes remaining scalars before Initialize.
 0x2d01470	c6::map::Area::Initialize	tests/map_instance.cpp records	implemented	Area key assigned by the pool indexes the shared count tables.
 0x2d01490	c6::map::Area::Uninitialize	tests/map_instance.cpp records	implemented	-
 0x2d014a0	c6::map::Area::GetTotalResources	tests/map_instance.cpp records	implemented	-

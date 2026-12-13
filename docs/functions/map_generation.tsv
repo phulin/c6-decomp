@@ -1,5 +1,9 @@
 rva	implementation	test	status	limits
+0x22e4100	c6::initialization::MapScripts::size	tests/map_generation.cpp test_catalog	implemented	Dense map rows in collection order.
 0x29072c0	c6::initialization::MapScripts::FindMap	tests/map_generation.cpp test_map_data	implemented	Dense definition order with unique hashes.
+0x295bca0	c6::initialization::MapScripts::GetCount	tests/map_generation.cpp test_catalog	implemented	Delegates to size.
+0x295bcb0	c6::initialization::MapScripts::At	tests/map_generation.cpp test_catalog	implemented	Unsigned index into host-supplied map rows.
+0x2974b70	c6::initialization::MapScripts::Find	tests/map_generation.cpp test_catalog	implemented	Hashes the name and uses the existing index-first lookup with unique hashes.
 0x29fb8d0	c6::initialization::Generator::GetRandom	tests/map_generation.cpp test_map_random	implemented	One map stream per simulation.
 0x2cc35f0	c6::initialization::ScriptMap::GetGridSize	tests/map_instance.cpp script_terrain	implemented	Live grid dimensions in width and height order.
 0x2cc3640	c6::initialization::ScriptMap::GetPlotCount	tests/map_instance.cpp script_terrain	implemented	Live grid.

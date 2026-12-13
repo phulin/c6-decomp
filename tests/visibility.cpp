@@ -1,4 +1,5 @@
 #include "c6/visibility.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -137,6 +138,60 @@ void setup() {
     check(m.IsVisibleToAnyPlayer(5) && m.IsVisibleToAnyPlayer(0, 1), "any alive player");
     f.game.lists.alive = {7};
     check(!m.IsVisibleToAnyPlayer(5), "removed player excluded");
+}
+
+void indexed_views() {
+    Instance empty;
+    check(empty.GetPlayerID() == -1 && !empty.IsValid(0u) && !empty.GetLayerCount() &&
+          !empty.GetNumRevealedHexes() && empty.GetOutgoingVisibility().empty() &&
+          empty.GetOutgoingVisibilityBlockers().empty(), "unbound visibility state");
+    Fixture f;
+    Manager m{f.game};
+    check(!m.InitializeIndex(1, 2), "uninitialized manager rejects indexed allocation");
+    m.Initialize(5, 4, true, false);
+    check(!m.InitializeIndex(-1, 2) && m.GetVisibilityByIndex(1).GetPlayerID() == 2,
+          "negative index leaves allocation intact");
+    auto& v = m.EditVisibilityByIndex(1);
+    check(&m.GetVisibility(2) == &v && &m.GetVisibilityByIndex(1) == &v &&
+          &v.EditGroupLayerArray(own).front() == v.FindLayer(own, sight) &&
+          &v.EditGroupLayerArray(combined).front() == v.FindLayer(combined, sight) &&
+          &v.EditGroupLayerArray(Group(7)) == &v.EditGroupLayerArray(combined),
+          "indexed lookups and nonzero group selection");
+    v.SetGroupRevealed(own, 8, true);
+    check(m.InitializeIndex(1, 2) && !m.GetVisibility(2).IsRevealed(8) &&
+          m.GetVisibility(2).GetLayerCount() == 1 && m.GetPlayerCount() == 3,
+          "indexed initialization replaces the view with sight only");
+    check(m.InitializeIndex(8, 41) && m.GetVisibilityByIndex(8).GetPlayerID() == 41 &&
+          m.GetVisibilityByIndex(8).IsValid(19u) && !m.GetVisibilityByIndex(8).IsValid(20u) &&
+          m.GetVisibilityByIndex(0).GetPlayerID() == 7, "sparse growth with manager dimensions");
+}
+
+void validate_contents() {
+    test::ConstructionFixture world;
+    world.defs.resources.resize(2);
+    world.defs.resources[1].hash = 0xfffffffe;
+    world.defs.improvements.resize(1);
+    world.defs.improvements[0].hash = 7;
+    Instance empty;
+    empty.Validate(world.builder);
+    check(!empty.GetLayerCount(), "validation never creates missing layers");
+    Fixture f;
+    auto& m = f.manager;
+    auto& view = m.EditVisibility(7);
+    m.SetRevealedResourceType(7, 0, 3);
+    m.SetRevealedResourceType(7, 1, 1);
+    m.SetRevealedResourceType(7, 2, -2);
+    m.SetRevealedImprovementType(7, 0, 0);
+    m.SetRevealedImprovementType(7, 1, 7);
+    m.SetRevealedImprovementType(7, 19, 1);
+    m.SetRevealedRouteType(7, 1, 11);
+    view.AddLayer(combined, 0xd180288f).SetCount(0, 3);
+    view.Validate(world.builder);
+    check(m.GetRevealedResourceType(7, 0) == -1 && m.GetRevealedResourceType(7, 1) == 1 &&
+          m.GetRevealedResourceType(7, 2) == -2 && m.GetRevealedResourceType(7, 3) == -1 &&
+          m.GetRevealedImprovementType(7, 0) == 0 && m.GetRevealedImprovementType(7, 1) == -1 &&
+          m.GetRevealedImprovementType(7, 19) == -1 && m.GetRevealedRouteType(7, 1) == 11 &&
+          view.FindLayer(combined, 0xd180288f)->GetCount(0) == 3, "only invalid own content cleared");
 }
 
 void contents() {
@@ -368,6 +423,8 @@ int main() {
         layer_storage();
         layers();
         setup();
+        indexed_views();
+        validate_contents();
         contents();
         plot_queries();
         unit_queries();
@@ -382,11 +439,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Player::Visibility::Instance
-// XP2 test 0x2bbab70
-void test_0x2bbab70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bbab70";
-}
 // XP2 test 0x2bbb130
 void test_0x2bbb130() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -396,11 +448,6 @@ void test_0x2bbb130() {
 void test_0x2bbb6d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bbb6d0";
-}
-// XP2 test 0x2bba4c0
-void test_0x2bba4c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bba4c0";
 }
 // XP2 test 0x28e04c0
 void test_0x28e04c0() {
@@ -416,11 +463,6 @@ void test_0x2bbb890() {
 void test_0x2bba740() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bba740";
-}
-// XP2 test 0x2bbb740
-void test_0x2bbb740() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bbb740";
 }
 // XP2 test 0x2bbb760
 void test_0x2bbb760() {
@@ -485,11 +527,6 @@ void test_0x2bc1510() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bc1510";
 }
-// XP2 test 0x2bc0fd0
-void test_0x2bc0fd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bc0fd0";
-}
 // XP2 test 0x2bc5210
 void test_0x2bc5210() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -525,20 +562,10 @@ void test_0x2bc5250() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bc5250";
 }
-// XP2 test 0x2bc1060
-void test_0x2bc1060() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bc1060";
-}
 // XP2 test 0x2bc13d0
 void test_0x2bc13d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2bc13d0";
-}
-// XP2 test 0x2bc1170
-void test_0x2bc1170() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bc1170";
 }
 // XP2 test 0x2bc5220
 void test_0x2bc5220() {

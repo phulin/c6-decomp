@@ -13,6 +13,7 @@
 
 namespace c6::diplomacy { struct PlayerDiplomacy; struct DiplomaticRelations; }
 
+namespace c6::builder { struct World; }
 namespace c6::resource_reveal { struct Builder; }
 
 namespace c6::visibility {
@@ -87,6 +88,9 @@ private:
 #endif // XP2 scaffold
     };
 
+    Instance();
+    void Validate(const builder::World&);
+    std::vector<Layer>& EditGroupLayerArray(Group);
     bool Initialize(Manager* manager, Id player, Index width, Index height, bool wrap_x, bool wrap_y);
     void Destroy();
     Id GetPlayerID() const;
@@ -161,16 +165,12 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Map::Player::Visibility::Instance
 public:
-    // XP2 declaration 0x2bbab70  stock constructor
-    Instance();
     // XP2 declaration 0x2bbb130
     ~Instance();
     // XP2 declaration 0x2bbb6d0
     void Uninitialize();
     // No separate body
     bool IsInitialized() const;
-    // XP2 declaration 0x2bba4c0
-    void Validate();
     // XP2 declaration 0x28e04c0
     GameCore::Map::Player::Visibility::Manager & GetParent() const;
     // No separate body
@@ -204,8 +204,6 @@ protected:
     GameCore::Map::Player::Visibility::RevealedStateArray & EditGroupRevealedStateArray(GameCore::Map::Player::Visibility::VisibilityGroup);
     // No separate body
     void SetGroupVisibilityCount(GameCore::Map::Player::Visibility::VisibilityGroup, uint, int, uint);
-    // XP2 declaration 0x2bbb740  stock game-access
-    c6::visibility::Instance::LayerArray & EditGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup);
     // XP2 declaration 0x2bbb760
     const c6::visibility::Instance::LayerArray & GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const;
     // No separate body
@@ -252,6 +250,9 @@ struct Manager {
     void Initialize(Index width, Index height, bool wrap_x, bool wrap_y);
     void Destroy();
     void InitializePlayer(Id player);
+    bool InitializeIndex(Id index, Id player);
+    const Instance& GetVisibilityByIndex(Index index) const;
+    Instance& EditVisibilityByIndex(Index index);
     void InitializeCachedValues();
     Index GetPlayerCount() const;
     bool IsValid(Id player) const;
@@ -319,8 +320,6 @@ public:
     ~Manager();
     // No separate body
     bool IsInitialized() const;
-    // XP2 declaration 0x2bc0fd0
-    const GameCore::Map::Player::Visibility::Instance & GetVisibilityByIndex(uint uiIndex) const;
     // XP2 declaration 0x2bc5210
     const GameCore::Map::Player::Visibility::Instance & GetNoVisibilityInstance() const;
     // XP2 declaration 0x2bc5230
@@ -342,12 +341,8 @@ public:
     // XP2 declaration 0x2bc5250
     static GameCore::Map::Player::Visibility::Manager & GetInstance();
 protected:
-    // XP2 declaration 0x2bc1060
-    bool InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2bc13d0
     void Validate();
-    // XP2 declaration 0x2bc1170
-    GameCore::Map::Player::Visibility::Instance & EditVisibilityByIndex(uint uiIndex);
     // XP2 declaration 0x2bc5220
     GameCore::Map::Player::Visibility::Instance & EditNoVisibilityInstance();
     // XP2 declaration 0x2bc5240

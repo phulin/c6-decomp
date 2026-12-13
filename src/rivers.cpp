@@ -2,6 +2,7 @@
 
 #include "c6/random_events.hpp"
 #include "c6/terrain.hpp"
+#include "c6/world_turn.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -31,6 +32,13 @@ Id divide_q8(Id a, Id b) {
 } // namespace
 
 namespace plot_yield {
+
+// Linux XP2 RVA 0x2de9de0
+River::River() = default;
+
+River::River(Index type, std::vector<Index> plains, std::vector<Flood> floods,
+             std::vector<PlotCoord> edges)
+    : type(type), floodplains(std::move(plains)), floods(std::move(floods)), edges(std::move(edges)) {}
 
 // Linux XP2 RVA 0x2a13660
 const std::vector<Index>& River::GetFloodplains() const { return floodplains; }
@@ -311,7 +319,38 @@ Id RiverDataModel::GetFloodPeriod(Id plot, Id minimum_severity) const {
     return chance > 0 ? divide_q8(100 * 256, chance) : -256;
 }
 
-// Host binding for either an empty model or a borrowed roster.
+// Linux XP2 RVA 0x2de4c00
+RiverDataModel::RiverDataModel() = default;
+
+RiverDataModel::RiverDataModel(std::vector<River*> rows, std::vector<std::vector<Id>> ids)
+    : RiverDataModel() {
+    rivers = std::move(rows);
+    plot_river_ids = std::move(ids);
+}
+
+// Linux XP2 RVA 0x2de6290
+void RiverManager::RegisterComponent(components::Map& map, const char* name,
+                                     components::MapFactory factory) {
+    map.river_index = map.RegisterComponent(name, factory);
+}
+
+// Linux XP2 RVA 0x2de46c0
+const RiverManager* RiverManager::Get(const components::Game& game) {
+    if (!game.map) return nullptr;
+    const auto* slot = game.map->GetComponentByIndex(game.map->river_index);
+    const auto* binding = dynamic_cast<const components::RiverComponent*>(slot);
+    return binding ? &binding->manager : nullptr;
+}
+
+// Linux XP2 RVA 0x2de6230
+RiverManager* RiverManager::Edit(components::Game& game) {
+    if (!game.map) return nullptr;
+    auto* slot = game.map->EditComponentByIndex(game.map->river_index);
+    auto* binding = dynamic_cast<components::RiverComponent*>(slot);
+    return binding ? &binding->manager : nullptr;
+}
+
+// Linux XP2 RVA 0x2de6380
 RiverManager::RiverManager(const plot_yield::Rules& input, std::vector<River*> initial)
     : RiverDataModel{std::move(initial)}, rules(input), parent(&input.map) {}
 
@@ -715,10 +754,6 @@ bool RiverManager::AvoidsRandomEvent(Id plot, Id event,
 c6::plot_yield::River::~River() {
     throw "TODO: reconstruct 0x2de9b90";
 }
-// XP2 pending 0x2de9de0
-c6::plot_yield::River::River() {
-    throw "TODO: reconstruct 0x2de9de0";
-}
 // XP2 pending 0x2d72510
 GameCore::Map::River::PlotIndexVector & c6::plot_yield::River::EditPlots() {
     throw "TODO: reconstruct 0x2d72510";
@@ -755,10 +790,6 @@ c6::map_turn::RiverManager::~RiverManager() {
 c6::map_turn::RiverManager::~RiverManager() {
     throw "TODO: reconstruct 0x2dea490";
 }
-// XP2 pending 0x2de46c0
-const GameCore::Map::River::Manager & c6::map_turn::RiverManager::Get() {
-    throw "TODO: reconstruct 0x2de46c0";
-}
 // XP2 pending 0x2de61f0
 const GameCore::Map::River::Manager & c6::map_turn::RiverManager::Get(const GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2de61f0";
@@ -766,10 +797,6 @@ const GameCore::Map::River::Manager & c6::map_turn::RiverManager::Get(const Game
 // XP2 pending 0x2de6210
 const GameCore::Map::River::Manager & c6::map_turn::RiverManager::Get(const GameCore::Map::IInstance & kParent) {
     throw "TODO: reconstruct 0x2de6210";
-}
-// XP2 pending 0x2de6230
-GameCore::Map::River::Manager & c6::map_turn::RiverManager::Edit() {
-    throw "TODO: reconstruct 0x2de6230";
 }
 // XP2 pending 0x2de6250
 GameCore::Map::River::Manager & c6::map_turn::RiverManager::Edit(GameCore::Map::IInstance * pkParent) {
@@ -779,17 +806,9 @@ GameCore::Map::River::Manager & c6::map_turn::RiverManager::Edit(GameCore::Map::
 GameCore::Map::River::Manager & c6::map_turn::RiverManager::Edit(GameCore::Map::IInstance & kParent) {
     throw "TODO: reconstruct 0x2de6270";
 }
-// XP2 pending 0x2de6290
-void c6::map_turn::RiverManager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x2de6290";
-}
 // XP2 pending 0x2de6300
 GameCore::Map::River::Manager * c6::map_turn::RiverManager::CreateComponent(GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2de6300";
-}
-// XP2 pending 0x2de6380
-c6::map_turn::RiverManager::RiverManager(GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2de6380";
 }
 // XP2 pending 0x2de6450
 bool c6::map_turn::RiverManager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
@@ -823,10 +842,6 @@ GameCore::FixedPoint c6::map_turn::RiverManager::GetFloodPeriod(int plotIndex, i
 
 #if 0 // XP2 scaffold
 // GameCore::Map::River::RiverDataModel
-// XP2 pending 0x2de4c00
-c6::map_turn::RiverDataModel::RiverDataModel(FAutoArchive & kParentArchive) {
-    throw "TODO: reconstruct 0x2de4c00";
-}
 // XP2 pending 0x2de4d20
 c6::map_turn::RiverDataModel::~RiverDataModel() {
     throw "TODO: reconstruct 0x2de4d20";

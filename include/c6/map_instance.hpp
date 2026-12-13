@@ -177,6 +177,9 @@ protected:
 void InitializeUtilities(const plot_yield::Definitions&, std::vector<Id>& classes);
 
 struct Area {
+    Area();
+    Area(const Area&);
+    Area& operator=(const Area&) = default;
     // Resources, improvements, rivers and wonders live on the existing world
     // tables, which are also updated by harvest and construction.
     terrain::Builder* terrain = nullptr;
@@ -219,13 +222,22 @@ struct Area {
     [[nodiscard]] Id GetAreaMaxLatitude() const;
     [[nodiscard]] Id GetAreaMinLatitude() const;
 
+private:
+    friend struct Areas;
+    // Pool entries read the live world tables. Copies own independent counts.
+    struct Counts {
+        Id edges = 0, wonders = 0;
+        std::vector<Id> resources{}, improvements{};
+    };
+    std::optional<Counts> local{Counts{}};
+    Id& river_edges();
+    Id& natural_wonders();
+    std::vector<Id>& resources();
+    std::vector<Id>& improvements();
+
 #if 0 // XP2 scaffold
 // GameCore::Map::Area::Instance
 public:
-    // XP2 declaration 0x2ced6d0  stock constructor
-    Area(const GameCore::Map::Area::Instance &);
-    // XP2 declaration 0x2d01350  stock constructor
-    Area();
     // XP2 declaration 0x2d01420
     ~Area();
     // No separate body
@@ -396,6 +408,11 @@ struct Instance {
     [[nodiscard]] Map::Plot* EditPlot(Id index);
     [[nodiscard]] Map::Plot* EditPlotUnchecked(Id index);
     [[nodiscard]] Map::Plot* EditPlot(Id x, Id y);
+    [[nodiscard]] initialization::Initializer& EditParent();
+    [[nodiscard]] Map::Plot* EditPlotCheckInvalid(Id x, Id y);
+    [[nodiscard]] Map::Plot* EditPlotCheckInvalid(PlotCoord);
+    [[nodiscard]] Map::Plot* EditPlotUnchecked(Id x, Id y);
+    [[nodiscard]] Map::Plot* EditPlotUnchecked(PlotCoord);
     void RestoreMapSize(Hash size) { grid.map_size_ = size; }
     [[nodiscard]] NotificationTarget GetCity(Hash plot) const;
     [[nodiscard]] const found_city::Plot& GetCityAttributes(PlotCoord) const;
@@ -469,8 +486,6 @@ struct Instance {
 #if 0 // XP2 scaffold
 // GameCore::Map::Instance
 public:
-    // XP2 declaration 0x2a47590  stock constructor
-    Instance(GameCore::Game::Instance * pkParent);
     // XP2 declaration 0x2a47950
     // XP2 declaration 0x2a47b20
     virtual ~Instance();  // virtual slot 0
@@ -478,22 +493,12 @@ public:
     virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
     // XP2 declaration 0x2a496e0
     virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2a48c50
-    virtual GameCore::Map::Plot::Instance * EditPlotCheckInvalid(int iX, int iY);  // virtual slot 16
-    // XP2 declaration 0x2a48cd0
-    virtual GameCore::Map::Plot::Instance * EditPlotCheckInvalid(const GameCore::PlotCoord & kLocation);  // virtual slot 18
-    // XP2 declaration 0x2a48d60
-    virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(int iX, int iY);  // virtual slot 20
-    // XP2 declaration 0x2a48dd0
-    virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(const GameCore::PlotCoord & kLocation);  // virtual slot 22
     // XP2 declaration 0x2a488a0
     GameCore::Map::Improvement::Yields & GetImprovementYields();
     // XP2 declaration 0x2a48490
     bool RestoreVisualState();
     // XP2 declaration 0x2a48970
     const GameCore::Game::Instance & GetParent() const;
-    // XP2 declaration 0x2a48950
-    GameCore::Game::Instance & EditParent();
 protected:
     // XP2 declaration 0x2a47f30
     void Setup();
