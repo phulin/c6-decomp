@@ -1,0 +1,53 @@
+rva	implementation	test	status	limits
+0x2328730	c6::combat::CombatProposals::ForgetAllCombat	tests/combat_collections.cpp dispatch	implemented	-
+0x23413b0	c6::modifiers::collections::PlayerCombat::GetTypeName	tests/combat_collections.cpp collections_test	implemented	-
+0x23413d0	c6::modifiers::collections::PlayerCombat::GetItems	tests/combat_collections.cpp collections_test	implemented	-
+0x2341480	c6::combat::CombatProposals::GetCollection	tests/combat_collections.cpp dispatch	implemented	-
+0x2341490	c6::modifiers::collections::PlayerCombat::ObjectRelevant	tests/combat_collections.cpp collections_test	implemented	-
+0x23414d0	c6::modifiers::collections::PlayerCombat::OnInitialize	tests/combat_collections.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x2341590	c6::combat::CombatProposals::WhenPlayerCombatProposed	tests/combat_collections.cpp dispatch	implemented	-
+0x23416d0	c6::combat::ProposedCombat::HasPlayer	tests/combat_collections.cpp participants	implemented	-
+0x2341740	c6::modifiers::collections::PlayerCombat::OnCombatProposed	tests/combat_collections.cpp collections_test	implemented	-
+0x23433c0	c6::modifiers::collections::UnitCombat::GetTypeName	tests/combat_collections.cpp collections_test	implemented	-
+0x23433e0	c6::modifiers::collections::UnitCombat::GetItems	tests/combat_collections.cpp collections_test	implemented	-
+0x2343490	c6::modifiers::collections::UnitCombat::ObjectRelevant	tests/combat_collections.cpp collections_test	implemented	-
+0x23434f0	c6::modifiers::collections::UnitCombat::OnInitialize	tests/combat_collections.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x2343600	c6::combat::CombatProposals::WhenUnitCombatProposed	tests/combat_collections.cpp dispatch	implemented	-
+0x2343720	c6::combat::ProposedCombat::HasUnit	tests/combat_collections.cpp participants	implemented	-
+0x2343790	c6::modifiers::collections::UnitCombat::OnCombatProposed	tests/combat_collections.cpp collections_test	implemented	-
+0x23997a0	c6::modifiers::collections::AllianceCombats::GetTypeName	tests/combat_collections.cpp collections_test	implemented	-
+0x23997c0	c6::modifiers::collections::AllianceCombats::OnInitialize	tests/combat_collections.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x2399890	c6::combat::CombatProposals::GetCombatProposedEvent	tests/combat_collections.cpp dispatch	implemented	-
+0x23998c0	c6::modifiers::collections::AllianceCombats::GetItems	tests/combat_collections.cpp collections_test	implemented	-
+0x2399950	c6::modifiers::collections::AllianceCombats::ObjectRelevant	tests/combat_collections.cpp collections_test	implemented	-
+0x23999b0	c6::modifiers::collections::AllianceCombats::OnCombatProposed	tests/combat_collections.cpp collections_test	implemented	-
+0x239c2d0	c6::modifiers::collections::EmergencyCombats::GetTypeName	tests/combat_collections.cpp collections_test	implemented	-
+0x239c2f0	c6::modifiers::collections::EmergencyCombats::OnInitialize	tests/combat_collections.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x239c3d0	c6::modifiers::collections::EmergencyCombats::GetItems	tests/combat_collections.cpp collections_test	implemented	-
+0x239c460	c6::modifiers::collections::EmergencyCombats::ObjectRelevant	tests/combat_collections.cpp collections_test	implemented	-
+0x239c540	c6::modifiers::collections::EmergencyCombats::OnCombatProposed	tests/combat_collections.cpp collections_test	implemented	-
+0x23b4d70	c6::combat::ProposedCombat::GetVersusType	tests/combat_collections.cpp participants	implemented	-
+0x23ca1a0	c6::combat::CombatProposals::CombatProposals	tests/combat_collections.cpp dispatch	implemented	-
+0x23ca7c0	c6::combat::CombatProposals::GetModifiers	tests/combat_collections.cpp modifier_lifetime	implemented	Caller binds modifier system.
+0x23ca990	c6::combat::StrengthProposal::StrengthProposal(district,unit)	tests/combat_collections.cpp participants	implemented	Resolved district owner.
+0x23caa00	c6::combat::StrengthProposal::StrengthProposal(unit,district)	tests/combat_collections.cpp participants	implemented	Resolved district owner.
+0x23caa70	c6::combat::StrengthProposal::StrengthProposal(unit,plot)	tests/combat_collections.cpp participants	implemented	-
+0x23caae0	c6::combat::StrengthProposal::AdjustOpponentStrengthModifier	tests/combat_collections.cpp participants	implemented	-
+0x23ef160	c6::combat::ProposalObject::ProposalObject	tests/combat_collections.cpp objects	implemented	-
+0x23ef270	c6::combat::ProposalObject::GetTypeId	tests/combat_collections.cpp objects	implemented	-
+0x23ef290	c6::combat::ProposalObject::GetTypeName	tests/combat_collections.cpp objects	implemented	-
+0x23ef2d0	c6::combat::ProposalObject::GetName	tests/combat_collections.cpp objects	implemented	-
+0x23ef540	c6::combat::ProposalObject::Less	tests/combat_collections.cpp objects	implemented	-
+0x23ef5d0	c6::combat::ProposalObject::Equal	tests/combat_collections.cpp objects	implemented	-
+0x23ef630	c6::combat::ProposalObject::IsTemporary	tests/combat_collections.cpp objects	implemented	-
+0x23ef640	c6::combat::ProposalObject::EditCombat	tests/combat_collections.cpp objects	implemented	-
+0x23ef660	c6::combat::ProposalObject::GetCombat	tests/combat_collections.cpp objects	implemented	-
+0x23ef6c0	c6::combat::ProposalObject::GetPlot	tests/combat_collections.cpp objects	implemented	-
+0x23ef6e0	c6::combat::ProposalObject::GetPlotIndex	tests/combat_collections.cpp objects	implemented	-
+0x23ef710	c6::combat::ProposalObject::GetPlotLocation	tests/combat_collections.cpp objects	implemented	-
+0x23fb8d0	c6::modifiers::collections::PlayerCombat::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
+0x23fca90	c6::modifiers::collections::UnitCombat::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
+0x240b220	c6::modifiers::collections::AllianceCombats::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
+0x240c870	c6::modifiers::collections::EmergencyCombats::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
+0x2419690	c6::combat::CombatProposals::CombatProposals lambda player	tests/combat_collections.cpp dispatch	implemented	-
+0x2419860	c6::combat::CombatProposals::CombatProposals lambda unit	tests/combat_collections.cpp dispatch	implemented	-

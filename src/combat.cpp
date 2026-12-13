@@ -250,34 +250,210 @@ void StrengthProposal::AdjustPlayerStrengthModifier(std::int32_t player, std::in
     value = add(value, amount);
 }
 
+// Linux XP2 RVA 0x23ca990
+StrengthProposal::StrengthProposal(std::int32_t owner, const MeleeUnit& d, const Map::Plot* target,
+                                   CombatType combat)
+    : ProposedCombat{nullptr, owner, &d}, plot(target), type(combat) {}
+
+// Linux XP2 RVA 0x23caa00
+StrengthProposal::StrengthProposal(const MeleeUnit& a, std::int32_t owner, const Map::Plot* target,
+                                   CombatType combat)
+    : ProposedCombat{&a, {}, nullptr, owner}, plot(target), type(combat) {}
+
+// Linux XP2 RVA 0x23caa70
+StrengthProposal::StrengthProposal(const MeleeUnit& a, const Map::Plot* target)
+    : ProposedCombat{&a, {}, nullptr}, plot(target), type(static_cast<CombatType>(0x61c414a2)) {}
+
+// Linux XP2 RVA 0x23caae0
+void StrengthProposal::AdjustOpponentStrengthModifier(std::int32_t player, std::int32_t amount) {
+    auto& value = PlayerIsAttacking(player) ? defense : attack;
+    value = add(value, amount);
+}
+
+// Linux XP2 RVA 0x23416d0
+bool ProposedCombat::HasPlayer(std::int32_t owner) const {
+    return (attacker && attacker->owner == owner) || attacking_district_owner == owner ||
+           (defender && defender->owner == owner) || defending_district_owner == owner;
+}
+
+// Linux XP2 RVA 0x2343720
+bool ProposedCombat::HasUnit(ParticipantID id) const {
+    return (attacker && ParticipantID{attacker->owner, attacker->id} == id) ||
+           (defender && ParticipantID{defender->owner, defender->id} == id);
+}
+
+// Linux XP2 RVA 0x23b4d70
+std::uint32_t ProposedCombat::GetVersusType() const {
+    if (attacker) {
+        if (defending_district_owner) return 0xc2f3d823;
+        return defender ? 0x58e7998b : 0xadac056f;
+    }
+    if (!attacking_district_owner) return 0xc6867715;
+    if (defending_district_owner) return 0xc24a4f19;
+    return defender ? 0x068286ea : 0xad159255;
+}
+
+// Linux XP2 RVA 0x23ef160
+ProposalObject::ProposalObject(const StrengthProposal& proposal)
+    : ModifierObject(0), info_(proposal) {
+    temporary = true;
+}
+
+// Linux XP2 RVA 0x23ef270
+modifiers::ObjectTypeId ProposalObject::GetTypeId() const {
+    return {{0x79,0x41,0xf6,0x3f,0xc6,0x56,0x94,0x48,0x8a,0x19,0x8d,0x81,0x93,0x04,0x30,0x96}};
+}
+
+// Linux XP2 RVA 0x23ef290
+std::string ProposalObject::GetTypeName() const { return "LOC_MODIFIER_OBJECT_PROPOSED_COMBAT"; }
+
+// Linux XP2 RVA 0x23ef2d0
+std::string ProposalObject::GetName() const { return "ProposedCombat"; }
+
+// Linux XP2 RVA 0x23ef540
+bool ProposalObject::Less(const ModifierObject& other) const {
+    if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
+    return GetInstanceId() < other.GetInstanceId();
+}
+
+// Linux XP2 RVA 0x23ef5d0
+bool ProposalObject::Equal(const ModifierObject& other) const {
+    return other.GetTypeId() == GetTypeId() && GetInstanceId() == other.GetInstanceId();
+}
+
+// Linux XP2 RVA 0x23ef630
+bool ProposalObject::IsTemporary() const { return true; }
+
+// Linux XP2 RVA 0x23ef640
+StrengthProposal& ProposalObject::EditCombat() { return info_; }
+
+// Linux XP2 RVA 0x23ef660
+const StrengthProposal& ProposalObject::GetCombat() const { return info_; }
+
+// Linux XP2 RVA 0x23ef6c0
+const Map::Plot* ProposalObject::GetPlot() const { return info_.plot; }
+
+// Linux XP2 RVA 0x23ef6e0
+std::int32_t ProposalObject::GetPlotIndex() const { return GetPlot() ? GetPlot()->index : -1; }
+
+// Linux XP2 RVA 0x23ef710
+PlotCoord ProposalObject::GetPlotLocation() const {
+    return GetPlot() ? GetPlot()->location : PlotCoord::Default();
+}
+
+namespace {
+ParticipantID participant(const MeleeUnit* u) {
+    return u ? ParticipantID{u->owner, u->id} : ParticipantID{};
+}
+
+template<class Key>
+void emit_if_bound(std::map<Key, CombatProposals::Event>& signals, Key key, const modifiers::Object& obj) {
+    const auto it = signals.find(key);
+    if (it != signals.end()) it->second.Emit(obj);
+}
+
+template<class Key>
+requirements::Unsubscribe subscribe(std::map<Key, CombatProposals::Event>& signals,
+                                    Key key, CombatProposals::Event::Callback callback) {
+    auto off = signals[key].Subscribe(std::move(callback));
+    std::erase_if(signals, [](const auto& entry) { return entry.second.Empty(); });
+    return off;
+}
+} // namespace
+
+// Linux XP2 RVA 0x23ca1a0
+CombatProposals::CombatProposals(modifiers::ModifierSystem* system) : system_(system) {
+    event_.Subscribe(
+        // Linux XP2 RVA 0x2419690
+        [this](const modifiers::Object& obj) {
+            const auto* proposal = dynamic_cast<const ProposalObject*>(obj.get());
+            if (!proposal) return;
+            const auto& c = proposal->GetCombat();
+            auto a = c.attacker ? c.attacker->owner : c.attacking_district_owner.value_or(-1);
+            auto d = c.defender ? c.defender->owner : c.defending_district_owner.value_or(-1);
+            if (a != -1) emit_if_bound(by_player_, a, obj);
+            if (d != -1 && d != a) emit_if_bound(by_player_, d, obj);
+        });
+    event_.Subscribe(
+        // Linux XP2 RVA 0x2419860
+        [this](const modifiers::Object& obj) {
+            const auto* proposal = dynamic_cast<const ProposalObject*>(obj.get());
+            if (!proposal) return;
+            const auto& c = proposal->GetCombat();
+            const auto a = participant(c.attacker);
+            const auto d = participant(c.defender);
+            auto valid = [](ParticipantID id) {
+                return std::uint16_t(id.owner) != UINT16_MAX && id.id != UINT32_MAX;
+            };
+            if (valid(a)) emit_if_bound(by_unit_, a, obj);
+            if (valid(d) && d != a) emit_if_bound(by_unit_, d, obj);
+        });
+}
+
+// Linux XP2 RVA 0x2341480
+const modifiers::Objects& CombatProposals::GetCollection() const { return active_; }
+
+// Linux XP2 RVA 0x2399890
+CombatProposals::Event& CombatProposals::GetCombatProposedEvent() { return event_; }
+
+// Linux XP2 RVA 0x2341590
+requirements::Unsubscribe CombatProposals::WhenPlayerCombatProposed(std::int32_t key, Event::Callback fn) {
+    return subscribe(by_player_, key, std::move(fn));
+}
+
+// Linux XP2 RVA 0x2343600
+requirements::Unsubscribe CombatProposals::WhenUnitCombatProposed(ParticipantID key, Event::Callback fn) {
+    return subscribe(by_unit_, key, std::move(fn));
+}
+
 // Linux XP2 RVA 0x23ca480
-CombatProposals::Id CombatProposals::ProposeCombat(const StrengthProposal& combat)
-{
+CombatProposals::Id CombatProposals::ProposeCombat(const StrengthProposal& combat) {
     const Id id = ++serial_;
-    auto object = std::make_shared<StrengthProposal>(combat);
-    active_.emplace_back(id, object);
-    if (proposed) proposed(id, *object);
+    auto object = std::make_shared<ProposalObject>(combat);
+    object->SetInstanceId(static_cast<std::int32_t>(id));
+    active_.push_back(object);
+    event_.Emit(object);
+    if (proposed) proposed(id, object->EditCombat());
     return id;
 }
 
 // Linux XP2 RVA 0x23ca8a0
-const StrengthProposal* CombatProposals::GetCombatInfo(Id id) const
-{
-    for (const auto& [key, info] : active_) {
-        if (key == id) return info.get();
-    }
+const StrengthProposal* CombatProposals::GetCombatInfo(Id id) const {
+    for (const auto& obj : active_)
+        if (Id(obj->GetInstanceId()) == id) return &static_cast<const ProposalObject&>(*obj).GetCombat();
     return nullptr;
 }
 
+// Linux XP2 RVA 0x23ca7c0
+modifiers::Modifiers CombatProposals::GetModifiers(Id id) const {
+    if (system_) {
+        for (const auto& obj : active_)
+            if (Id(obj->GetInstanceId()) == id) return system_->GetModifiersAffecting(obj);
+    }
+    return {};
+}
+
+void CombatProposals::Destroy(const modifiers::Object& obj) {
+    if (system_) system_->ObjectDestroyed(obj);
+    else obj->GetOnDestroyed().Emit(obj);
+    if (destroyed) destroyed(Id(obj->GetInstanceId()), static_cast<ProposalObject&>(*obj).EditCombat());
+}
+
 // Linux XP2 RVA 0x23ca5d0
-void CombatProposals::ForgetCombat(Id id)
-{
+void CombatProposals::ForgetCombat(Id id) {
     const auto it = std::find_if(active_.begin(), active_.end(),
-                                 [id](const auto& entry) { return entry.first == id; });
+                                 [id](const auto& obj) { return Id(obj->GetInstanceId()) == id; });
     if (it == active_.end()) return;
-    auto object = std::move(it->second);
+    auto object = std::move(*it);
     active_.erase(it);
-    if (destroyed) destroyed(id, *object);
+    Destroy(object);
+}
+
+// Linux XP2 RVA 0x2328730
+void CombatProposals::ForgetAllCombat() {
+    modifiers::Objects previous;
+    previous.swap(active_);
+    for (const auto& object : previous) Destroy(object);
 }
 
 // Linux XP2 RVA 0x2bd8b80

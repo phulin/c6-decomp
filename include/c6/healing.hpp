@@ -86,11 +86,21 @@ struct AdjustUnitPostCombatHeal {
     bool Remove(ranged_operations::Actor&) const;
 };
 
+struct ParticipantID {
+    std::int32_t owner = -1;
+    std::uint32_t id = UINT32_MAX;
+    auto operator<=>(const ParticipantID&) const = default;
+};
+
 struct ProposedCombat {
     const MeleeUnit* attacker = nullptr;
     std::optional<std::int32_t> attacking_district_owner{};
     const MeleeUnit* defender = nullptr;
+    std::optional<std::int32_t> defending_district_owner{};
     [[nodiscard]] bool PlayerIsAttacking(std::int32_t owner) const;
+    [[nodiscard]] bool HasPlayer(std::int32_t owner) const;
+    [[nodiscard]] bool HasUnit(ParticipantID) const;
+    [[nodiscard]] std::uint32_t GetVersusType() const;
 };
 
 struct CombatQueries {

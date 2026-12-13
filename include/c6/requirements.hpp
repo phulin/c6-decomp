@@ -32,6 +32,10 @@ public:
         };
     }
 
+    [[nodiscard]] bool Empty() const {
+        return std::none_of(slots_.begin(), slots_.end(), [](const auto& slot) { return bool(*slot); });
+    }
+
     void Emit(Args... args) const {
         const auto snapshot = slots_;
         for (const auto& slot : snapshot) {

@@ -73,9 +73,9 @@ rva	implementation	test	status	limits
 0x23a4690	c6::combat::AdjustDisableHealing::Apply	tests/healing.cpp prohibitions	implemented	-
 0x23a46d0	c6::combat::AdjustDisableHealing::Remove	tests/healing.cpp prohibitions	implemented	-
 0x23a4720	c6::combat::AdjustDisableHealing::SupportsRemove	tests/healing.cpp prohibitions	implemented	-
-0x23ca480	c6::combat::CombatProposals::ProposeCombat	tests/combat.cpp check_proposal_lifetime	implemented	Bind proposal event subscribers.
-0x23ca5d0	c6::combat::CombatProposals::ForgetCombat	tests/combat.cpp check_proposal_lifetime	implemented	Bind modifier object destruction. Unique live IDs.
-0x23ca8a0	c6::combat::CombatProposals::GetCombatInfo	tests/combat.cpp check_proposal_lifetime	implemented	Unit proposals.
+0x23ca480	c6::combat::CombatProposals::ProposeCombat	tests/combat.cpp check_proposal_lifetime, tests/combat_collections.cpp modifier_lifetime	implemented	Stable unique live IDs. Caller binds modifier system.
+0x23ca5d0	c6::combat::CombatProposals::ForgetCombat	tests/combat.cpp check_proposal_lifetime, tests/combat_collections.cpp modifier_lifetime	implemented	Stable unique live IDs. Caller binds modifier system.
+0x23ca8a0	c6::combat::CombatProposals::GetCombatInfo	tests/combat.cpp check_proposal_lifetime, tests/combat_collections.cpp modifier_lifetime	implemented	Stable unique live IDs. Caller binds modifier system.
 0x23ca920	c6::combat::StrengthProposal::StrengthProposal	tests/combat.cpp check_proposal, check_proposal_effects	implemented	Unit versus unit overload.
 0x23cab00	c6::combat::StrengthProposal::GetPostCombatYields	tests/combat.cpp check_proposal_effects	implemented	-
 0x23cab20	c6::combat::StrengthProposal::AddPostCombatYield	tests/combat.cpp check_proposal_effects	implemented	-

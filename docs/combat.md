@@ -57,6 +57,26 @@ The manager owns a copy, publishes it after insertion and unlinks it before
 calling the object destruction handler. Keep unit and plot references alive
 until destruction. Supply the active ID for direct modifier queries.
 
+The [collection records](functions/combat_collections.tsv) cover the temporary
+proposal wrapper, player and unit event dispatch, and player, unit, alliance
+and emergency collections. Pass a modifier system to the proposal manager to
+query active effects and notify the system of subject destruction. A proposal
+has a signed instance ID for object ordering. Its manager supplies a unique
+serial number that must remain stable until removal.
+
+The manager dispatches the two player keys before the two unit keys. It
+skips invalid and duplicate keys on each pass. An individual owner uses the
+keyed event. Alliance and emergency collections filter the general event.
+District participants contribute their owner IDs to player matching. The
+host supplies resolved district owners and keeps them valid throughout each
+proposal. Clearing the manager detaches the whole current collection before
+the first destruction callback. New proposals created by those callbacks
+remain active.
+
+Synthetic tests cover all seven participant combinations, key filtering,
+reentrant clearing and an attached modifier changing a live proposal. The
+comparison uses pinned Linux XP2 disassembly. No engine comparison was run.
+
 `GenerateMeleeDamage` creates its own melee proposal when a manager is
 bound, skips it for civilians and forgets it after overkill resolution.
 The manager stores capture permissions and post-combat yield lists for

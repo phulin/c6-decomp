@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/healing.hpp"
+#include "c6/modifiers.hpp"
 
 #include <memory>
 
@@ -46,6 +47,10 @@ struct PostCombatYield {
 // Shares the participant view with the combat requirement leaves.
 struct StrengthProposal : ProposedCombat {
     StrengthProposal(const MeleeUnit&, const MeleeUnit&, const Map::Plot*, CombatType);
+    StrengthProposal(std::int32_t district_owner, const MeleeUnit&, const Map::Plot*, CombatType);
+    StrengthProposal(const MeleeUnit&, std::int32_t district_owner, const Map::Plot*, CombatType);
+    StrengthProposal(const MeleeUnit&, const Map::Plot*);
+    void AdjustOpponentStrengthModifier(std::int32_t player, std::int32_t amount);
     const Map::Plot* plot;
     CombatType type;
     std::int32_t attack = 0, defense = 0;
@@ -68,16 +73,48 @@ struct StrengthProposal : ProposedCombat {
     void AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount);
 };
 
+struct ProposalObject final : modifiers::ModifierObject {
+    explicit ProposalObject(const StrengthProposal&);
+    modifiers::ObjectTypeId GetTypeId() const override;
+    std::string GetName() const;
+    std::string GetTypeName() const;
+    bool Less(const ModifierObject&) const override;
+    bool Equal(const ModifierObject&) const override;
+    bool IsTemporary() const;
+    StrengthProposal& EditCombat();
+    const StrengthProposal& GetCombat() const;
+    const Map::Plot* GetPlot() const;
+    std::int32_t GetPlotIndex() const;
+    PlotCoord GetPlotLocation() const;
+private:
+    StrengthProposal info_;
+};
+
 struct CombatProposals {
     using Id = std::uint32_t;
+    using Event = requirements::Signal<const modifiers::Object&>;
+    explicit CombatProposals(modifiers::ModifierSystem* system = nullptr);
+    CombatProposals(const CombatProposals&) = delete;
+    CombatProposals& operator=(const CombatProposals&) = delete;
     std::function<void(Id, StrengthProposal&)> proposed{}, destroyed{};
     Id ProposeCombat(const StrengthProposal&);
     [[nodiscard]] const StrengthProposal* GetCombatInfo(Id) const;
+    [[nodiscard]] modifiers::Modifiers GetModifiers(Id) const;
+    [[nodiscard]] const modifiers::Objects& GetCollection() const;
+    Event& GetCombatProposedEvent();
+    requirements::Unsubscribe WhenPlayerCombatProposed(std::int32_t, Event::Callback);
+    requirements::Unsubscribe WhenUnitCombatProposed(ParticipantID, Event::Callback);
     void ForgetCombat(Id);
+    void ForgetAllCombat();
 
 private:
+    void Destroy(const modifiers::Object&);
     Id serial_ = 0;
-    std::vector<std::pair<Id, std::shared_ptr<StrengthProposal>>> active_{};
+    modifiers::ModifierSystem* system_;
+    modifiers::Objects active_{};
+    Event event_{};
+    std::map<std::int32_t, Event> by_player_{};
+    std::map<ParticipantID, Event> by_unit_{};
 };
 
 } // namespace c6::combat
