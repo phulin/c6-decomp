@@ -319,14 +319,6 @@ void Bind(messages::Context& context, diplomacy::Manager& sessions, deals::Manag
     });
 }
 
-namespace {
-const diplomacy::Statement* LastResponse(const diplomacy::Session& session, Int player) {
-    for (auto it = session.history.rbegin(); it != session.history.rend(); ++it)
-        if (it->to == player) return &*it;
-    return nullptr;
-}
-} // namespace
-
 // Linux XP2 RVA 0x2c74aa0
 Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding_to) const {
     using enum Action;
@@ -385,7 +377,7 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
         return 1;
     }
     std::optional<diplomacy::Statement> statement;
-    if (const auto* prior = LastResponse(*session, from)) {
+    if (const auto* prior = session->GetResponseStatement(from)) {
         if (prior->type != make_deal && prior->type != make_demand) return 1;
         statement = statements.make_response(*prior, action, responding_to, *deal);
     } else {

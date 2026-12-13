@@ -530,31 +530,8 @@ void Manager::RemoveNotifications(Int from, Int to) {
     RemovePendingNotificationsForAction(0x03d12c08, to, from);
 }
 
-// Partial. Only non-equivalent, unenacted gold and resource proposal terms.
-// Linux XP2 RVA 0x2c67f50
 deals::Instance& AssignDeal(deals::Instance& target, const deals::Instance& source) {
-    if (&source == &target) return target;
-    if (source.enacted) throw std::invalid_argument("expected an unenacted proposal");
-    for (const auto& term : source.items)
-        if (!dynamic_cast<const deals::Gold*>(term.get()) && !dynamic_cast<const deals::Resources*>(term.get()))
-            throw std::invalid_argument("unsupported proposal term");
-    target.ClearItems();
-    target.id = source.id;
-    target.first = source.first;
-    target.second = source.second;
-    target.demand = source.demand;
-    target.gift = source.gift;
-    for (const auto& term : source.items) {
-        const auto& t = *term;
-        if (auto* resource = dynamic_cast<const deals::Resources*>(&t))
-            target.Append<deals::Resources>(t.from, t.to, t.duration, t.amount, resource->resource);
-        else
-            target.Append<deals::Gold>(t.from, t.to, t.duration, t.amount);
-        auto& copy = *target.items.back();
-        if (t.id) copy.id = t.id;
-        copy.parent_id = t.parent_id;
-    }
-    return target;
+    return target.Assign(source);
 }
 
 // Linux XP2 RVA 0x2c74700

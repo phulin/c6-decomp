@@ -366,6 +366,7 @@ void TestDeals() {
     Instance proposal{ctx, 0, 1};
     proposal.gift = true;
     auto& gold = proposal.Append<Gold>(0, 1, 0, 4);
+    gold.parameters[99] = {0xdeadbeef, 3};
     proposal.Append<Resources>(1, 0, 3, 1, 2).parent_id = gold.id;
     Instance copied{ctx, 1, 0};
     AssignDeal(copied, proposal);
@@ -385,7 +386,11 @@ void TestDeals() {
     proposal.enacted = false;
     Check(!SetWorkingDeal(deals, Direction::outgoing, 0, 2, proposal), "unknown player");
     auto* outgoing_deal = SetWorkingDeal(deals, Direction::outgoing, 0, 1, proposal);
-    Check(outgoing_deal->items.size() == 2, "copy to existing deal manager");
+    Check(outgoing_deal->items.size() == 2 && outgoing_deal->items.front()->parameters == gold.parameters,
+          "working deal retains typed proposal parameters");
+    gold.parameters.clear();
+    Check(outgoing_deal->items.front()->parameters.at(99).bits == 0xdeadbeef,
+          "working deal owns its copy");
     proposal.RemoveItem(1);
     Check(m.ProcessDeal(8, 0, 1, proposal, false, deals) == 8 && m.pending_deals.size() == 1 &&
           outgoing_deal->items.size() == 2, "withdrawal clears pending and leaves working slots");

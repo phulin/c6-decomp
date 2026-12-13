@@ -18,6 +18,9 @@ managers, definitions, effects and world objects alive.
 | `BindTurns` | Complete a player or game turn, unready a player, run game updates |
 | `BindPlayerOperations` | Find the live player manager and process orders such as research |
 | `BindSession` | Update configured player slots and emit connection and snapshot signals |
+| `civics_commands::Bind` | Change government and policy slots |
+| `messages::BindDiplomacy` | Dispatch actions, sessions and statements |
+| `deal_messages::Bind` | Deliver diplomatic deals to the same diplomacy manager |
 | `BindPause` | Toggle a shared pause state and notify subscribers |
 | `BindRetirement` | Resolve retirement through the victory manager |
 | `BindUnitOperations` | Decode [unit orders](unit_operations.md) and update the unit's queue |

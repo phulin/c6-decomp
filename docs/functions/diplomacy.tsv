@@ -62,7 +62,6 @@ rva	implementation	test	status	limits
 0x2aaeab0	c6::diplomacy::PlayerDiplomacy::HasFavorFor	tests/diplomacy.cpp TestMessages	implemented	Caller supplies XP2 costs and Congress favor
 0x2b31580	c6::diplomacy::Participant::GetControlType	tests/diplomacy.cpp TestQueries	implemented	Resolved human or AI configuration
 0x2b52900	c6::diplomacy::Manager::IsAI	tests/diplomacy.cpp TestQueries	implemented	Valid player map and configuration
-0x2c67f50	c6::diplomacy::AssignDeal	tests/diplomacy.cpp TestDeals	partial	Only unenacted non-equivalent gold and resource proposals, no other terms or parameters
 0x2c74700	c6::diplomacy::SetWorkingDeal	tests/diplomacy.cpp TestDeals	implemented	Uses existing working slots and partial proposal copy
 0x2c74fb0	c6::diplomacy::Manager::ProcessDeal	tests/diplomacy.cpp TestDeals	implemented	Uses partial proposal copy, external AI disposition
 0x2c750a0	c6::diplomacy::Manager::RemoveNotifications	tests/diplomacy.cpp TestNotices	implemented	Recipient first if alive, two action hashes

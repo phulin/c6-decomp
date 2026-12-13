@@ -72,9 +72,9 @@ the existing [deal manager](deals.md) receives outgoing and incoming copies.
 A living AI recipient delegates to `ai_process_deal`. For a living human,
 action 1 calls `EnactWorkingDeal` and the wrapper returns 8 independently of
 the enactment result. Supply the same players and turn as for deal upkeep.
-Proposal assignment is partial. It supports the existing gold and resource
-terms on unenacted proposals with non-equivalent items. Other terms, general
-item parameters, associated items and reconciliation of duplicates remain open.
+Both working slots use the [deal assignment](deals.md) code. It copies
+unenacted gold and resource terms, their numeric parameters and parent
+links. Enacted proposals and other term classes remain unsupported.
 
 ## Player activation
 

@@ -2,6 +2,9 @@
 
 #include "c6/city_command_requests.hpp"
 #include "c6/city_operation_requests.hpp"
+#include "c6/civics_commands.hpp"
+#include "c6/deal_messages.hpp"
+#include "c6/diplomacy_messages.hpp"
 #include "c6/player_operation_requests.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/unit_commands.hpp"
@@ -388,11 +391,11 @@ void Manager::Initialize() {
     RegisterMessage({0x7ce9adc2, city_operations::Message::GetInstanceName()});
     RegisterMessage({city_command_requests::Message::type, "CityCommand"});
     RegisterMessage({player_operations::Message::type, player_operations::Message::GetInstanceName()});
-    RegisterMessage({0xe57882af, "CivicsCommand"});
-    RegisterMessage({0xa4172391, "DiplomacyStatement"});
-    RegisterMessage({0x08a6cf5f, "DiplomacySession"});
-    RegisterMessage({0xa797ad1c, "DiplomacyAction"});
-    RegisterMessage({0xf06250e4, "DiplomacyDeal"});
+    RegisterMessage({civics_commands::Message::type, civics_commands::Message::GetInstanceName()});
+    RegisterMessage({DiplomacyStatement::type, DiplomacyStatement::GetInstanceName()});
+    RegisterMessage({DiplomacySession::type, DiplomacySession::GetInstanceName()});
+    RegisterMessage({DiplomacyAction::type, DiplomacyAction::GetInstanceName()});
+    RegisterMessage({deal_messages::DiplomacyDeal::type, deal_messages::DiplomacyDeal::GetInstanceName()});
     RegisterMessage({PlayerConnectionChange::type, PlayerConnectionChange::GetInstanceName()});
     RegisterMessage({PlayerSwap::type, PlayerSwap::GetInstanceName()});
     RegisterMessage({PlayerSnapshotStatus::type, PlayerSnapshotStatus::GetInstanceName()});
