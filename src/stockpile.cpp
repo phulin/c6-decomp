@@ -41,8 +41,12 @@ bool PlayerResources::Valid(Int id) const noexcept {
     return id >= 0 && static_cast<std::size_t>(id) < accounts_.size();
 }
 
+bool PlayerResources::HasDefinition(Int id) const noexcept {
+    return Valid(id) && (definitions_.empty() || definitions_[id].present);
+}
+
 bool PlayerResources::Accumulates(Int id) const {
-    return Valid(id) && consumption_[id] && consumption_[id]->accumulate;
+    return HasDefinition(id) && consumption_[id] && consumption_[id]->accumulate;
 }
 
 // Linux XP2 RVA 0x2b6cf70
@@ -69,6 +73,7 @@ Int PlayerResources::GetAvailableResourceAmount(Int id, bool subtract_reserved) 
 std::vector<Int> PlayerResources::GetAvailableResourceAmounts() const {
     std::vector<Int> result(accounts_.size());
     for (Int id = 0; Valid(id); ++id) {
+        if (!HasDefinition(id)) continue;
         const Int available = GetAvailableResourceAmount(id);
         const Int cap = GetResourceStockpileCap(id);
         result[id] = cap > 0 ? std::min(available, cap) : available;
@@ -78,15 +83,22 @@ std::vector<Int> PlayerResources::GetAvailableResourceAmounts() const {
 
 // Linux XP2 RVA 0x2b6d820
 void PlayerResources::ChangeResourceAmount(Int id, Kind kind, Int delta, const ResourceEffects& effects) {
-    if (!Valid(id) || !ValidKind(kind)) return;
+    if (!ValidKind(kind) || !HasDefinition(id)) return;
     const bool accumulate = Accumulates(id);
     if (accumulate && kind != Kind::Owned) return;
     auto& amount = stock_[id].amounts[static_cast<Int>(kind)];
     amount = Add(amount, delta);
     if (accumulate) amount = std::max(0, amount);
-    if (effects.allocate_luxuries) effects.allocate_luxuries();
-    if (effects.amount_changed) effects.amount_changed(id, kind, delta);
+    if (effects.game_present) {
+        if (!effects.uninitializing) RefreshLuxuries(effects);
+        if (effects.amount_changed) effects.amount_changed(id, kind, delta);
+    }
     if (effects.report_change) effects.report_change(id);
+}
+
+// Linux XP2 RVA 0x2b6da40
+void PlayerResources::ChangeFreeResources(Int id, Int delta, const ResourceEffects& effects) {
+    ChangeResourceAmount(id, Kind::Owned, delta, effects);
 }
 
 // Linux XP2 RVA 0x2b6cff0
@@ -101,7 +113,7 @@ void PlayerResources::ChangeReservedResourceAmount(Int id, Int delta) {
 
 // Linux XP2 RVA 0x2b6d200
 Int PlayerResources::GetResourceStockpileCap(Int id) const {
-    if (!Valid(id) || !consumption_[id]) return 0;
+    if (!HasDefinition(id) || !consumption_[id]) return 0;
     const Int adjusted = economic_.AdjustForGameSpeed(ToQ8(consumption_[id]->stockpile_cap)) >> 8;
     return Add(adjusted, accounts_[id].cap_modifier);
 }
@@ -153,6 +165,40 @@ void PlayerResources::ChangeAccumulatedResourcesPerTurn(Int id, Int delta) {
     if (Valid(id)) accounts_[id].accumulated_q8 = Add(accounts_[id].accumulated_q8, ToQ8(delta));
 }
 
+// Linux XP2 RVA 0x2b74d60
+std::optional<Int> ResourceConsumption::GetTechnologyReference() const noexcept {
+    return obsolete_tech;
+}
+
+// Linux XP2 RVA 0x2b70200
+bool PlayerResources::IsObsolete(Int id, const ResourceEffects& effects) const {
+    if (!HasDefinition(id) || !consumption_[id]) return false;
+    const auto tech = consumption_[id]->GetTechnologyReference();
+    if (tech && effects.has_tech) (void)effects.has_tech(*tech);
+    // XP2 clears the result even after calling HasTech.
+    return false;
+}
+
+// Linux XP2 RVA 0x2b74d20
+Int ResourceCity::GetExtraAccumulationModifier() const noexcept {
+    return extra;
+}
+
+// Linux XP2 RVA 0x2b74d30
+Int ResourceCity::GetExtraAccumulationSpecificResourceModifier(Int type) const noexcept {
+    return type >= 0 && std::cmp_less(type, specific_modifiers.size()) ? specific_modifiers[type] : 0;
+}
+
+// Linux XP2 RVA 0x2b74d50
+Int ResourceCity::GetExtraAccumulationForStrategicDiversityModifier() const noexcept {
+    return diversity_bonus;
+}
+
+// Linux XP2 RVA 0x21d5f70
+Int ResourceCity::GetExtraAccumulationTerrainModifier(Int terrain) const noexcept {
+    return terrain >= 0 && std::cmp_less(terrain, terrain_modifiers.size()) ? terrain_modifiers[terrain] : 0;
+}
+
 Int PlayerResources::Extraction(const ResourceCity& city, const ResourcePlot& plot) const {
     const Int id = plot.visible_resource;
     const auto& definition = *consumption_[id];
@@ -160,17 +206,29 @@ Int PlayerResources::Extraction(const ResourceCity& city, const ResourcePlot& pl
     if ((plot.compatible_improvement && !plot.improvement_pillaged) || (plot.district && !plot.district_pillaged)) {
         rate = Add(rate, definition.improved_rate);
         rate = Add(rate, std::max(0, GetExtraAccumulationModifier(id)));
-        rate = Add(rate, std::max(0, city.extra));
-        rate = Add(rate, std::max(0, plot.specific_bonus));
-        if (city.diversity_bonus > 0) {
-            for (Int type = 0; Valid(type) && static_cast<std::size_t>(type) < city.local_counts.size(); ++type) {
-                if (Accumulates(type) && city.local_counts[type] > 0) rate = Add(rate, city.diversity_bonus);
+        rate = Add(rate, std::max(0, city.GetExtraAccumulationModifier()));
+        const Int specific = city.specific_modifiers.empty() ? plot.specific_bonus
+            : city.GetExtraAccumulationSpecificResourceModifier(id);
+        rate = Add(rate, std::max(0, specific));
+        const Int diversity = city.GetExtraAccumulationForStrategicDiversityModifier();
+        if (diversity > 0) {
+            for (Int type = 0; Valid(type); ++type) {
+                if (!Accumulates(type)) continue;
+                const bool local = city.area ? city.area->CountLocalResourceTypes(type, true) > 0
+                    : std::cmp_less(type, city.local_counts.size()) && city.local_counts[type] > 0;
+                if (local) rate = Add(rate, diversity);
             }
         }
     }
 
-    if (plot.terrain_percent <= 0) return rate;
-    const Int factor = ToQ8(Add(100, plot.terrain_percent));
+    Int percent = plot.terrain_percent;
+    if (plot.terrain) {
+        const auto [type, owner] = *plot.terrain;
+        if (type == -1) return rate;
+        percent = owner ? owner->GetExtraAccumulationTerrainModifier(type) : 1;
+    }
+    if (percent <= 0) return rate;
+    const Int factor = ToQ8(Add(100, percent));
     const Int product = static_cast<Int>((Wide{ToQ8(rate)} * factor) >> 8);
     const Int scaled = product / 100;
     return (scaled >> 8) + ((scaled & 255) != 0);
@@ -182,6 +240,7 @@ void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity
     if (effects.begin_change_block) effects.begin_change_block();
     for (Int id = 0; Valid(id); ++id) {
         if (!Accumulates(id)) continue;
+        (void)IsObsolete(id, effects);
         const Int imported = GetResourceImportedExtracted(id);
         if (imported > 0) ChangeResourceAmount(id, Kind::Owned, imported, effects);
         const Int free = GetFreeResourcesExtracted(id);
@@ -192,7 +251,9 @@ void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity
     for (const auto& city : cities) {
         for (const auto& plot : city.purchased_plots) {
             const Int id = plot.visible_resource;
-            if (!Accumulates(id)) continue;
+            if (!HasDefinition(id) || !consumption_[id]) continue;
+            (void)IsObsolete(id, effects);
+            if (!consumption_[id]->accumulate) continue;
             const Int delta = Extraction(city, plot);
             if (!delta) continue;
             ChangeResourceAmount(id, Kind::Owned, delta, effects);
@@ -207,7 +268,7 @@ void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity
 // Linux XP2 RVA 0x2b6e2d0
 void PlayerResources::DoTurnActivate(std::span<const ResourceCity> cities, const ResourceEffects& effects) {
     IncrementAccumulatedResources(cities, effects);
-    if (effects.allocate_luxuries) effects.allocate_luxuries();
+    RefreshLuxuries(effects);
     if (effects.compute_park_amenities) effects.compute_park_amenities();
 }
 

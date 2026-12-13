@@ -2,6 +2,7 @@
 
 #include "c6/stockpile.hpp"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace c6 {
@@ -27,6 +28,9 @@ struct Supply {
 
 [[nodiscard]] bool LowerSurplus(CityScore a, CityScore b) noexcept;
 [[nodiscard]] bool MorePoints(Supply a, Supply b) noexcept;
+
+void SortCities(std::span<CityScore> rows, std::size_t budget);
+void SortSupply(std::span<Supply> rows, std::size_t budget);
 
 }  // namespace luxury
 }  // namespace c6

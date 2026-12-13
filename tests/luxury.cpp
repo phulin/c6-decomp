@@ -7,6 +7,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string>
 
 namespace {
 
@@ -105,13 +106,6 @@ void CheckRanking() {
     // 80 and 1 catch up. Ties keep that ordering, then 80 drops to the back.
     CheckOrder(player, {{80, 1}, {1, 1}, {80, 0}, {1, 2}});
     Check(sources.assigned_luxuries == 4, "borrowed sources unchanged");
-    cities[0].population = 0;
-    try {
-        player.AllocateLuxuries(cities, standard);
-        throw std::runtime_error("accepted invalid growth input");
-    } catch (const std::invalid_argument&) {}
-    CheckOrder(player, {{80, 1}, {1, 1}, {80, 0}, {1, 2}});
-    cities[0].population = 1;
     for (auto& stock : player.Stock()) stock.bans = 1;
     player.AllocateLuxuries(cities, standard);
     CheckOrder(player, {});
@@ -164,6 +158,97 @@ void CheckModifiers() {
     CheckOrder(player, {{2, 2}});  // Signed overflow makes the first supply negative.
 }
 
+void CheckEvents() {
+    constexpr ResourceDefinition defs[]{{Luxury, 4, 1}, {Bonus, 0}, {Luxury, 99, {}, false}};
+    PlayerResources player{defs};
+    LuxuryCity cities[]{{5, 1}, {9, 1}, {3, 1}};
+    for (auto& city : cities) {
+        city.sources.amenities.resources = &player;
+        city.sources.amenities.city_id = city.id;
+    }
+    std::string trace;
+    ResourceEffects effects{};
+    effects.luxury_cities = cities;
+    effects.chronology = 2;
+    effects.report_luxuries = [&] { trace += "L" + std::to_string(player.Assignments().size()); };
+    effects.amount_changed = [&](auto, auto, auto) { trace += "S"; };
+    effects.report_change = [&](auto) { trace += "R"; };
+    effects.compute_park_amenities = [&] { trace += "P"; };
+    player.Stock()[2].amounts[0] = 1;
+    player.AllocateLuxuries(cities, standard, 2, effects);
+    Check(trace == "L0" && player.GetNumOwnedLuxuries() == 0, "empty supply reports, null slot ignored");
+
+    player.ChangeResourceAmount(0, Owned, 2, effects);
+    player.ChangeFreeResources(1, 1, effects);
+    CheckOrder(player, {{5, 0}, {9, 0}});
+    Check(trace == "L0L2SRL2SR", "era and allocation report precede signal and stock report");
+    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(1, effects);
+    player.ChangeExtraAmenitiesPerOwnedBonusResource(1, effects);
+    Check(player.GetExtraAmenitiesPerOwnedLuxuryResource() == 1 &&
+          player.GetExtraAmenitiesPerOwnedBonusResource() == 1 && trace == "L0L2SRL2SRL3L4",
+          "both modifier changes immediately reallocate");
+    CheckOrder(player, {{5, 0}, {9, 0}, {3, 0}, {5, 1}});
+
+    trace.clear();
+    player.ChangeNoCapResource(0, 1);
+    player.ChangeBannedResource(1, 2);
+    player.ChangeBannedResource(1, -1);
+    player.ChangeBannedResource(-1, 1);
+    player.ChangeNoCapResource(3, 1);
+    Check(trace.empty() && player.IsNoCapResource(0) && player.IsBannedResource(1) &&
+          player.Assignments().size() == 4, "counter changes alone do not reallocate");
+    player.DoTurnActivate({}, effects);
+    CheckOrder(player, {{5, 0}, {9, 0}, {3, 0}, {5, 0}, {9, 0}});
+    Check(trace == "L5P", "activation applies counters and reports before parks");
+    player.ChangeBannedResource(1, -3);
+    player.ChangeNoCapResource(0, -2);
+    Check(player.Stock()[1].bans == -2 && player.Stock()[0].no_cap == -1, "signed counter changes");
+
+    trace.clear();
+    effects.uninitializing = true;
+    player.ChangeResourceAmount(0, Owned, -2, effects);
+    Check(trace == "SR" && player.Assignments().size() == 5, "teardown preserves old assignments");
+    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(0, effects);
+    Check(trace == "SRL1", "modifier allocation is unconditional");
+    CheckOrder(player, {{5, 1}});
+    effects.luxury_cities = std::span<const LuxuryCity>{};
+    player.ChangeExtraAmenitiesPerOwnedBonusResource(-2, effects);
+    Check(trace == "SRL1L0" && player.Assignments().empty(), "empty roster still emits final event");
+}
+
+void CheckLiveAssignments() {
+    constexpr ResourceDefinition defs[]{{Luxury, 1}};
+    PlayerResources player{defs};
+    player.Stock()[0].amounts[0] = 1;
+    LuxuryCity cities[]{{1, 1}, {2, 1}};
+    auto& live = cities[1].sources.amenities;
+    live.resources = &player;
+    live.city_id = 2;
+    player.AllocateLuxuries(std::span{cities}.last(1), standard);
+    CheckOrder(player, {{2, 0}});
+    player.AllocateLuxuries(cities, Economic{100, false});
+    CheckOrder(player, {{1, 0}}); // Old live luxuries must be gone before querying either city.
+}
+
+void CheckHeapFallback() {
+    std::array<luxury::CityScore, 33> cities{};
+    std::array<luxury::Supply, 33> supply{};
+    for (unsigned i = 0; i < cities.size(); ++i) {
+        cities[i] = {i, 0};
+        supply[i] = {static_cast<int>(i), static_cast<int>(i % 5), false};
+    }
+    luxury::SortCities(cities, 0);
+    luxury::SortSupply(supply, 0);
+    Check(cities.front().id == 18 && cities[31].id == 14 && cities.back().id == 30,
+          "exhausted partition budget promotes the right child on ties");
+    Check(std::ranges::is_sorted(supply, luxury::MorePoints) && supply.front().points == 4 &&
+          supply.back().points == 0, "supply heap sorts by descending points");
+    luxury::SortCities(cities, cities.size());
+    luxury::SortSupply(supply, supply.size());
+    Check(cities.front().id == 18 && std::ranges::is_sorted(supply, luxury::MorePoints),
+          "normal partition budget handles equal cities and repeated point values");
+}
+
 void CheckLargeTies() {
     constexpr ResourceDefinition definitions[]{{Luxury, 1}};
     PlayerResources player{definitions};
@@ -188,6 +273,9 @@ int main() {
         CheckRanking();
         CheckSharedStock();
         CheckModifiers();
+        CheckEvents();
+        CheckLiveAssignments();
+        CheckHeapFallback();
         CheckLargeTies();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

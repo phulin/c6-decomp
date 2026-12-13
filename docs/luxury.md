@@ -8,7 +8,11 @@ rows and matching definitions to the same player.
 Populate `Stock()` by index and pass the owner's cities to `AllocateLuxuries` in
 player iterator order. To resolve [growth](growth.md) afterward, supply
 `player.GetLuxuries(city.id)` as `sources.amenities.assigned_luxuries`.
-The allocation pass leaves the borrowed cities and the player's stock unchanged.
+Alternatively, bind `sources.amenities.resources` and `city_id` to read the
+player's current assignments directly. The allocation pass leaves borrowed
+cities and stock unchanged. It clears the previous pairs before reading live
+amenities, then calls the player-bound `report_luxuries` hook for event
+`0x3f5e7f8d` at `0x2b6ee43`. This includes empty supply and empty city lists.
 
 ## Linux evidence
 
@@ -25,6 +29,8 @@ of the binary supplied the ordering, arithmetic and query details below.
 | HasResource | `0x2b6cf50` | Test for a positive amount after reservations. |
 | GetAvailableResourceAmount | `0x2b6d030` | Add owned and imported amounts. Channel 2 is exported stock, as seen at `0x2b6d2ff`. |
 | IsBannedResource, IsNoCapResource | `0x2b71100`, `0x2b6ffc0` | Test the respective counter for a positive value. Invalid index gives false. |
+| ChangeBannedResource, ChangeNoCapResource | `0x2b71140`, `0x2b71190` | Add signed deltas at valid indices. Neither change triggers allocation. |
+| Extra amenities per owned luxury or bonus | `0x2b74cb0`, `0x2b74cc0`, `0x2b70470`, `0x2b704b0` | Read or add to each class-specific modifier. Each change immediately requests allocation, including a zero delta. |
 | CanAccessResourceForAmenities | `0x2bcc800` | Require positive owned **or** imported stock and no ban. The sum can be nonpositive. |
 | GetNumOwnedLuxuries | `0x2b703c0` | Count owned luxury types, including banned ones. |
 | GetHappinessInEra | `0x2be30c0` | Nonpositive base gives zero. Missing current or peak era preserves positive base. Otherwise subtract twice the absolute chronology difference, with a minimum result of two. |
@@ -73,11 +79,13 @@ median sampling change at 42 rows at `0x2b72310`, and the heap fallback at
 - The era constants come from `GlobalParameters` in the Plantation fixture's
   `rules/gameplay.sqlite`. Stock positive-happiness types have no peak era.
   Era loss, scarce supply, modifiers, reservations, bans, overflow and tie
-  cases have instruction-derived tests. Large ranges and the heap fallback
-  have no native comparison. No original engine was run.
-- Callers supply current stocks, modifier counters, resolved chronology indices
-  and city growth sources. Allocation does not run resource change callbacks
-  or send the final reporting event `0x3f5e7f8d`. No random draw appears in
-  the allocation body. Population outside 1–1000 is a simulator error. To
-  preserve previous assignments on that error, the pass computes city scores
-  using cleared copies of the sources before replacing the list.
+  cases have instruction-derived tests. `CheckHeapFallback` supplies an
+  exhausted partition budget with 33 rows and checks tie movement and
+  descending supply order. Large ranges and the heap fallback have no native
+  comparison. No original engine was run.
+- `CheckEvents` binds the cities and chronology in `ResourceEffects`. Stock
+  changes report the completed allocation before the amount signal and stock
+  report. Player activation reports before park amenities. The host supplies
+  subscriber behavior, growth sources and resolved chronology indices.
+  Population demand uses `Economic::GetAmenitiesNeeded`. No direct random
+  draw appears in the allocation body.

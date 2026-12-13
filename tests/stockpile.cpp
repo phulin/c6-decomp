@@ -1,5 +1,8 @@
 #include "c6/stockpile.hpp"
 
+#include "c6/found_city.hpp"
+#include "c6/plot_yield.hpp"
+
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -83,6 +86,59 @@ void Accounts() {
     Check(player.GetResourceAccumulationPerTurn(0) == std::numeric_limits<Int>::min(), "Q8 wrap");
 }
 
+void Lifecycle() {
+    constexpr ResourceDefinition definitions[]{{}, {.present = false}};
+    PlayerResources player{Economic{100}, {iron, std::nullopt}, definitions};
+    std::string trace;
+    ResourceEffects effects{};
+    effects.allocate_luxuries = [&] {
+        Check(player.GetResourceAmount(0, Kind::Owned) == 3, "credit visible before allocation");
+        trace += "allocate ";
+    };
+    effects.amount_changed = [&](Int id, Kind kind, Int delta) {
+        Check(id == 0 && kind == Kind::Owned, "owner signal");
+        trace += "signal" + std::to_string(delta) + " ";
+    };
+    effects.report_change = [&](Int id) {
+        Check(id == 0, "report resource");
+        trace += "report ";
+    };
+    player.ChangeResourceAmount(1, Kind::Owned, 2, effects);
+    player.ChangeResourceAmount(0, static_cast<Kind>(-1), 2, effects);
+    Check(trace.empty() && !player.HasResource(1, Kind::Owned), "reject missing definition and bad channel");
+
+    player.ChangeFreeResources(0, 3, effects);
+    player.ChangeResourceAmount(0, Kind::Owned, 0, effects);
+    Check(trace == "allocate signal3 report allocate signal0 report " &&
+          player.GetFreeResourcesExtracted(0) == 0, "immediate free stock and zero delta both notify");
+    trace.clear();
+    effects.uninitializing = true;
+    player.ChangeResourceAmount(0, Kind::Owned, -5, effects);
+    Check(trace == "signal-5 report " && !player.HasResource(0, Kind::Owned),
+          "teardown skips allocation, signals requested debit");
+    trace.clear();
+    effects.game_present = false;
+    effects.uninitializing = false;
+    player.ChangeResourceAmount(0, Kind::Owned, 4, effects);
+    Check(trace == "report " && player.GetAvailableResourceAmount(0) == 4,
+          "no game still stores and reports change");
+}
+
+void SparseAmounts() {
+    constexpr ResourceDefinition definitions[]{{}, {.present = false}, {}, {}};
+    PlayerResources player{Economic{100}, {iron, iron, std::nullopt, iron}, definitions};
+    auto stock = player.Stock();
+    stock[0] = {{52, 1}, 2};
+    stock[1] = {{12, 1}};
+    stock[2] = {{120, 1}};
+    stock[3] = {{1, 2}, 5};
+    Check(player.GetAvailableResourceAmounts() == std::vector<Int>{50, 0, 121, -2},
+          "zero null slots, preserve definition indices and apply only positive caps");
+    Check(player.GetAvailableResourceAmount(1) == 13 && player.GetAvailableResourceAmount(0) == 51,
+          "vector query leaves scalar stock untouched");
+    Check(PlayerResources{Economic{100}, {}}.GetAvailableResourceAmounts().empty(), "empty collection");
+}
+
 void Caps() {
     PlayerResources player{Economic{67}, {iron, ResourceConsumption{true, 0, 0, 0}}};
     Check(player.GetResourceStockpileCap(0) == 33, "scaled cap");
@@ -150,6 +206,87 @@ void Extraction() {
           "persistent import and free rates without final plot report");
 }
 
+void Obsolescence() {
+    constexpr ResourceConsumption strategic{true, 0, 2, 50, 4};
+    constexpr ResourceConsumption ordinary{false, 9, 0, 0, 6};
+    constexpr ResourceDefinition definitions[]{{}, {}, {}, {}, {.present = false}};
+    PlayerResources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
+    Check(strategic.GetTechnologyReference() == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
+    std::string trace;
+    ResourceEffects effects{};
+    effects.has_tech = [&](Int tech) {
+        trace += std::to_string(tech);
+        return tech == 4;
+    };
+    for (int id : {-1, 0, 1, 2, 3, 4, 5})
+        Check(!player.IsObsolete(id, effects), "XP2 discards the player's acquisition result");
+    Check(trace == "46", "only resolved technology references call HasTech");
+
+    trace.clear();
+    effects.begin_change_block = [&] { trace += '['; };
+    effects.end_change_block = [&] { trace += ']'; };
+    effects.amount_changed = [&](Int, Kind, Int) { trace += '+'; };
+    effects.report_change = [&](Int) { trace += 'R'; };
+    player.ChangeFreeResourcesExtracted(0, 1);
+    player.ChangeFreeResourcesExtracted(4, 2);
+    const ResourcePlot purchased[]{{.visible_resource = 1}, {.visible_resource = 0},
+        {.visible_resource = 0, .district = true}, {.visible_resource = 3}, {.visible_resource = 4}};
+    const ResourceCity cities[]{{purchased}};
+    player.IncrementAccumulatedResources(cities, effects);
+    Check(trace == "[4+R644+R]R", "definition check follows accumulate, plot check precedes it");
+    Check(player.GetAvailableResourceAmount(0) == 3 && player.GetResourceAccumulationPerTurn(0) == 512 &&
+          player.GetAvailableResourceAmount(1) == 0, "known ObsoleteTech does not suppress extraction");
+}
+
+void TerrainAndDiversity() {
+    const Map map{10, 8, true, false};
+    plot_yield::Definitions defs{};
+    defs.resources = {{101, 1, "iron"}, {102, 1, "other"}};
+    plot_yield::Rules rules{map, defs};
+    plot_yield::Player owner;
+    owner.unlocked = {true, true};
+    rules.players.slots[0] = {0, &owner};
+    const religion::PlayerReligion faith{0};
+    found_city::Record record{{0, 65536}, faith};
+    record.identity.location = {3, 4};
+    rules.cities = {{record.key}};
+    std::vector<found_city::Plot> plots(map.GetPlotCount());
+    const GrowthPlots area{record, rules, plots};
+    const auto index = found_city::CityHexspace::GetPlotFromCityIndex(map, record, 0)->index;
+    auto& tile = rules.plots.at(index);
+    tile.resource = 1;
+    tile.improvement = 2;
+    plots[index].owner = 0;
+    plots[index].SetWorkingCity(0, record.key.id);
+
+    constexpr Int terrain[]{-20, 50};
+    const ResourceCity owner_city{.purchased_plots = {}, .terrain_modifiers = terrain};
+    const ResourcePlot purchased[]{
+        {.visible_resource = 0, .terrain = ResourceTerrain{-1}},
+        {.visible_resource = 0, .terrain = ResourceTerrain{0}},
+        {.visible_resource = 0, .terrain = ResourceTerrain{0, &owner_city}},
+        {.visible_resource = 0, .district = true, .specific_bonus = 100, .terrain = ResourceTerrain{1, &owner_city}},
+    };
+    constexpr Int specific[]{3, -1};
+    constexpr Int stale[]{1, 1};
+    const ResourceCity city{purchased, 1, 2, stale, &area, specific};
+    Check(city.GetExtraAccumulationModifier() == 1 && city.GetExtraAccumulationForStrategicDiversityModifier() == 2 &&
+          city.GetExtraAccumulationSpecificResourceModifier(0) == 3 &&
+          city.GetExtraAccumulationSpecificResourceModifier(1) == -1 &&
+          owner_city.GetExtraAccumulationTerrainModifier(0) == -20 &&
+          owner_city.GetExtraAccumulationTerrainModifier(1) == 50, "city and owning-city modifier indices");
+    PlayerResources player{Economic{100}, {ResourceConsumption{true, 1, 2, 50}, iron}};
+    std::vector<Int> rates;
+    ResourceEffects effects{};
+    effects.amount_changed = [&](Int, Kind, Int delta) { rates.push_back(delta); };
+    player.IncrementAccumulatedResources({&city, 1}, effects);
+    Check(rates == std::vector<Int>{1, 2, 1, 14}, "no terrain, missing owner, negative and positive modifiers");
+    tile.pillaged = true;
+    rates.clear();
+    player.IncrementAccumulatedResources({&city, 1}, effects);
+    Check(rates == std::vector<Int>{1, 2, 1, 11}, "diversity follows live improved plots each turn");
+}
+
 void Maintenance() {
     PlayerResources player{Economic{100}, {iron}};
     player.ChangeResourceAmount(0, Kind::Owned, 8);
@@ -177,8 +314,12 @@ int main() {
     try {
         Mine();
         Accounts();
+        Lifecycle();
+        SparseAmounts();
         Caps();
         Extraction();
+        Obsolescence();
+        TerrainAndDiversity();
         Maintenance();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

@@ -2,10 +2,13 @@
 
 `PlayerResources` holds the stock used by [luxury allocation](luxury.md).
 For mixed resources, pass `PlayerResources{economic, consumption, definitions}`.
-Each consumption index must have a corresponding resource definition. Use
+Definitions and consumption use the same collection indices. Set
+`ResourceDefinition::present` to false for a null definition slot. Use
 `std::nullopt` for a missing consumption row. The player borrows the definitions
-and owns the consumption rows. Bind `ResourceEffects::allocate_luxuries` to
-the same player's `AllocateLuxuries` with the current cities and chronology.
+and owns the consumption rows. Omitting the definition table assumes every slot
+exists for stock accounting. Bind `ResourceEffects::luxury_cities` and
+`chronology` to run allocation against the same player's stock and rules.
+Without a roster, the existing `allocate_luxuries` callback can supply that call.
 The [function ledger](functions/resources.tsv) covers both resource modules.
 
 The research starting point was `c6-re/evidence/linux/iron-mine-source/` (annotations,
@@ -24,8 +27,9 @@ methods unless indicated otherwise.
 | RVAs | Behavior |
 |---|---|
 | `0x2b6cf50`, `0x2b6cf70`, `0x2b6cff0`, `0x2b710b0` | HasResource tests for a positive amount. Reservations floor at zero and reduce only owned amounts when requested. The result can be negative. |
-| `0x2b6d030`, `0x2b6d0f0` | Available combines owned and imported. Only the vector query limits results to positive caps. |
-| `0x2b6d820` | ChangeResourceAmount rejects invalid indices and direct imported or exported changes for accumulating resources. Only accumulating amounts floor at zero after signed 32-bit wrap. The signal carries the requested delta. |
+| `0x2b6d030`, `0x2b6d0f0` | Available combines owned and imported. Only the vector query limits results to positive caps. The null check at `0x2b6d173` leaves those slots zero without shifting later indices. |
+| `0x2b6d820` | ChangeResourceAmount rejects missing definitions, invalid indices and direct imported or exported changes for accumulating resources. Only accumulating amounts floor at zero after signed 32-bit wrap. The signal carries the requested delta. |
+| `0x2b6da40` | ChangeFreeResources adjusts owned stock immediately through ChangeResourceAmount. It leaves the persistent free extraction rate alone. |
 | `0x2b6d200`, `0x2b71210`, `0x2b70290` | Scale the base cap and each modifier change separately. Deactivation debits excess positive unreserved holdings for accumulating types, even at zero cap. |
 | `0x2b70450`, `0x2b711e0` | Player extra accumulation rate getter and change. |
 | `0x2b6d560`, `0x2b6dae0`, `0x2b6db80`, `0x2b6db30` | Imported and free extraction getters and changes persist across turns. |
@@ -39,21 +43,38 @@ multiply, division and ceiling (`0x1fceb20`, `0x1fe55e0`, `0x20de330`).
 Positive terrain modifiers also affect base extraction on unimproved plots.
 The improved rate and positive player, city, resource and diversity bonuses
 apply once per eligible plot. Diversity counts each locally present accumulating
-type once. Activation calls IsObsolete but does not branch on its return value.
+type once. With `ResourceCity::area` supplied, diversity queries live improved
+resources via `GrowthPlots::CountLocalResourceTypes`. The city getters at
+`0x2b74d20`, `0x2b74d30` and `0x2b74d50` read the general, resource-specific
+and diversity modifiers respectively. The terrain getter at `0x21d5f70` uses
+the plot's owning city. A terrain type of −1 bypasses scaling. For a valid
+terrain without an owning city the branch at `0x2b6e90a` supplies 1%, so an
+extraction of one rounds up to two.
 
-## Boundary
+`IsObsolete` at `0x2b70200` resolves the optional ObsoleteTech reference
+(`0x2b74d60`), calls the player's HasTech if present, then clears the result
+at `0x2b7027c`. The definition pass checks obsolescence only for accumulating
+rows. The plot pass checks before testing the accumulation flag. Neither call
+suppresses a credit. The archived Iron row has a null ObsoleteTech. These
+branches and missing-owner arithmetic have synthetic tests.
 
-Supply dense resource collection indices in definition order, the usual supported
-game speeds, resolved visible resources, improvement compatibility, districts,
-city modifiers, local counts and building rows. For terrain supply zero if absent
-or the owning city's percentage if present. The missing owning-city branch uses
-1 at `0x2b6e90a`. Invalid indices are safely ignored even where the binary assumes
-valid input. Effects are synchronous hooks for an initialized game. The caller owns
-signals, reporting, park amenities and climate changes. The native change routine
-skips allocation during teardown and also skips the signal without a game.
-These two lifecycle checks are outside the current model.
-Power conversion and unit upkeep are separate work. No direct random draw appears
-in these routines. Callback RNG and side effects remain external.
+## Effects and boundaries
+
+For a successful change the write precedes luxury allocation, the signal and
+the report, including when the requested delta is zero. At `0x2b6d914` the
+missing-game branch skips allocation and the signal. At `0x2b6d920` teardown
+skips only allocation. All three paths request event `0x1153df52` with the
+owner and resource. During extraction the begin/end callbacks enclose these
+requests. The final unblocked request names the last nonzero plot's resource.
+
+Supply ordered purchased plots, visible resources, improvement compatibility,
+districts, building rows, game state and player-bound subscribers. Resource and
+technology references use resolved collection indices. An omitted city area,
+specific modifier table or terrain view uses the existing resolved count, bonus
+or percentage inputs. Invalid indices and missing definitions are ignored even
+where the binary assumes valid inputs. Report hooks describe synchronous send
+requests. Event delivery, suppression by the reporting manager and subscriber
+effects remain external. No direct random draw appears in these routines.
 
 The Iron result is a manual comparison to the archived observations. All other
 checks are unit tests derived from disassembly, including cap crossings, terrain,

@@ -108,6 +108,16 @@ void AllocationSort(std::span<T> rows, std::size_t budget, Less less) {
 
 }  // namespace
 
+// Linux XP2 RVA 0x2b71e70 (initial sort), 0x2b732d0 (after each resource)
+void luxury::SortCities(std::span<CityScore> rows, std::size_t budget) {
+    AllocationSort(rows, budget, LowerSurplus);
+}
+
+// Linux XP2 RVA 0x2b729d0
+void luxury::SortSupply(std::span<Supply> rows, std::size_t budget) {
+    AllocationSort(rows, budget, MorePoints);
+}
+
 // Linux XP2 RVA 0x2be30c0
 i32 ResourceDefinition::GetHappinessInEra(std::optional<i32> chronology) const noexcept {
     if (happiness <= 0) return 0;
@@ -130,6 +140,45 @@ bool PlayerResources::IsNoCapResource(i32 type) const noexcept {
     return type >= 0 && std::cmp_less(type, stock_.size()) && stock_[type].no_cap > 0;
 }
 
+// Linux XP2 RVA 0x2b71140
+void PlayerResources::ChangeBannedResource(i32 type, i32 delta) noexcept {
+    if (Valid(type)) stock_[type].bans = static_cast<i32>(i64{stock_[type].bans} + delta);
+}
+
+// Linux XP2 RVA 0x2b71190
+void PlayerResources::ChangeNoCapResource(i32 type, i32 delta) noexcept {
+    if (Valid(type)) stock_[type].no_cap = static_cast<i32>(i64{stock_[type].no_cap} + delta);
+}
+
+void PlayerResources::RefreshLuxuries(const ResourceEffects& effects) {
+    if (effects.luxury_cities)
+        AllocateLuxuries(*effects.luxury_cities, economic_, effects.chronology, effects);
+    else if (effects.allocate_luxuries)
+        effects.allocate_luxuries();
+}
+
+// Linux XP2 RVA 0x2b74cb0
+i32 PlayerResources::GetExtraAmenitiesPerOwnedLuxuryResource() const noexcept {
+    return extra_per_owned_luxury;
+}
+
+// Linux XP2 RVA 0x2b74cc0
+i32 PlayerResources::GetExtraAmenitiesPerOwnedBonusResource() const noexcept {
+    return extra_per_owned_bonus;
+}
+
+// Linux XP2 RVA 0x2b70470
+void PlayerResources::ChangeExtraAmenitiesPerOwnedLuxuryResource(i32 delta, const ResourceEffects& effects) {
+    extra_per_owned_luxury = static_cast<i32>(i64{extra_per_owned_luxury} + delta);
+    RefreshLuxuries(effects);
+}
+
+// Linux XP2 RVA 0x2b704b0
+void PlayerResources::ChangeExtraAmenitiesPerOwnedBonusResource(i32 delta, const ResourceEffects& effects) {
+    extra_per_owned_bonus = static_cast<i32>(i64{extra_per_owned_bonus} + delta);
+    RefreshLuxuries(effects);
+}
+
 // Linux XP2 RVA 0x2bcc800
 bool PlayerResources::CanAccessResourceForAmenities(i32 type) const noexcept {
     return (HasResource(type, ResourceOwnership::Owned) ||
@@ -140,7 +189,7 @@ bool PlayerResources::CanAccessResourceForAmenities(i32 type) const noexcept {
 i32 PlayerResources::GetNumOwnedLuxuries() const noexcept {
     i32 total = 0;
     for (i32 type = 0; std::cmp_less(type, definitions_.size()); ++type)
-        if (definitions_[type].resource_class == ResourceClass::Luxury &&
+        if (definitions_[type].present && definitions_[type].resource_class == ResourceClass::Luxury &&
             HasResource(type, ResourceOwnership::Owned)) ++total;
     return total;
 }
@@ -152,7 +201,8 @@ i32 PlayerResources::GetLuxuries(std::uint32_t city) const noexcept {
 
 // Linux XP2 RVA 0x2b6ea90
 void PlayerResources::AllocateLuxuries(std::span<const LuxuryCity> cities,
-    const Economic& economic, std::optional<i32> chronology) {
+    const Economic& economic, std::optional<i32> chronology, const ResourceEffects& effects) {
+    assignments_.clear();
     std::vector<luxury::CityScore> scores;
     scores.reserve(cities.size());
     for (const auto& city : cities) {
@@ -164,27 +214,23 @@ void PlayerResources::AllocateLuxuries(std::span<const LuxuryCity> cities,
         scores.push_back({city.id, static_cast<i32>(i64{amenities} - luxury - need)});
     }
 
-    assignments_.clear();
-    const auto rank_cities = [&] {
-        AllocationSort(std::span{scores}, scores.size(), luxury::LowerSurplus);
-    };
-    rank_cities();
+    luxury::SortCities(scores, scores.size());
 
     std::vector<luxury::Supply> supply;
     for (i32 type = 0; std::cmp_less(type, definitions_.size()); ++type) {
-        if (!CanAccessResourceForAmenities(type)) continue;
+        if (!definitions_[type].present || !CanAccessResourceForAmenities(type)) continue;
         const auto& definition = definitions_[type];
         const i32 copies = IsNoCapResource(type) ? GetAvailableResourceAmount(type) : 1;
         const auto happiness = definition.GetHappinessInEra(chronology);
         i64 points = i64{happiness} * copies;
         if (HasResource(type, ResourceOwnership::Owned)) {
-            if (definition.resource_class == ResourceClass::Luxury) points += extra_per_owned_luxury;
-            if (definition.resource_class == ResourceClass::Bonus) points += extra_per_owned_bonus;
+            if (definition.resource_class == ResourceClass::Luxury) points += GetExtraAmenitiesPerOwnedLuxuryResource();
+            if (definition.resource_class == ResourceClass::Bonus) points += GetExtraAmenitiesPerOwnedBonusResource();
         }
         const auto amount = static_cast<i32>(points);
         if (amount > 0) supply.push_back({type, amount, copies > 1});
     }
-    AllocationSort(std::span{supply}, supply.size(), luxury::MorePoints);
+    luxury::SortSupply(supply, supply.size());
 
     for (const auto& resource : supply) {
         std::size_t index = 0;
@@ -194,8 +240,9 @@ void PlayerResources::AllocateLuxuries(std::span<const LuxuryCity> cities,
             city.surplus = static_cast<i32>(i64{city.surplus} + 1);
             if (resource.repeat && index == scores.size()) index = 0;
         }
-        rank_cities();
+        luxury::SortCities(scores, scores.size());
     }
+    if (effects.report_luxuries) effects.report_luxuries();
 }
 
 }  // namespace c6

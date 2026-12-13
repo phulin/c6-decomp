@@ -19,6 +19,7 @@ struct ResourceDefinition {
     ResourceClass resource_class = ResourceClass::Other;
     std::int32_t happiness = 0;
     std::optional<std::int32_t> peak_chronology{};
+    bool present = true;  // False represents a null collection slot.
 
     [[nodiscard]] std::int32_t GetHappinessInEra(
         std::optional<std::int32_t> chronology) const noexcept;
@@ -49,6 +50,15 @@ struct ResourceConsumption {
     std::int32_t base_rate;
     std::int32_t improved_rate;
     std::int32_t stockpile_cap;
+    std::optional<std::int32_t> obsolete_tech{};
+
+    [[nodiscard]] std::optional<std::int32_t> GetTechnologyReference() const noexcept;
+};
+
+struct ResourceCity;
+struct ResourceTerrain {
+    std::int32_t type = -1;
+    const ResourceCity* owning_city = nullptr;
 };
 
 struct ResourcePlot {
@@ -58,7 +68,8 @@ struct ResourcePlot {
     bool district = false;
     bool district_pillaged = false;
     std::int32_t specific_bonus = 0;  // City's modifier for this resource.
-    std::int32_t terrain_percent = 0;  // From the plot's owning city.
+    std::int32_t terrain_percent = 0;  // Resolved modifier if terrain is omitted.
+    std::optional<ResourceTerrain> terrain{};
 };
 
 struct ResourceCity {
@@ -67,6 +78,14 @@ struct ResourceCity {
     std::int32_t diversity_bonus = 0;
     // CountLocalResourceTypes(type, true) in resource definition order.
     std::span<const std::int32_t> local_counts{};
+    const GrowthPlots* area = nullptr;  // Live diversity lookup overrides local_counts.
+    std::span<const std::int32_t> specific_modifiers{};  // Overrides plot.specific_bonus.
+    std::span<const std::int32_t> terrain_modifiers{};
+
+    [[nodiscard]] std::int32_t GetExtraAccumulationModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetExtraAccumulationSpecificResourceModifier(std::int32_t type) const noexcept;
+    [[nodiscard]] std::int32_t GetExtraAccumulationForStrategicDiversityModifier() const noexcept;
+    [[nodiscard]] std::int32_t GetExtraAccumulationTerrainModifier(std::int32_t terrain) const noexcept;
 };
 
 struct BuildingResourceCost {
@@ -80,11 +99,18 @@ struct BuildingResourceCost {
 struct ResourceEffects {
     std::function<void()> allocate_luxuries;
     std::function<void(std::int32_t, ResourceOwnership, std::int32_t)> amount_changed;
-    std::function<void(std::int32_t)> report_change;
+    std::function<void(std::int32_t)> report_change;  // 0x1153df52, player bound.
     std::function<void()> begin_change_block;
     std::function<void()> end_change_block;
     std::function<void(std::int32_t, std::int32_t)> consume_for_building;
     std::function<void()> compute_park_amenities;
+    bool game_present = true;
+    bool uninitializing = false;
+    std::function<bool(std::int32_t)> has_tech{};
+    // A bound roster (even empty) runs the player's allocator instead of allocate_luxuries.
+    std::optional<std::span<const LuxuryCity>> luxury_cities{};
+    std::optional<std::int32_t> chronology{};
+    std::function<void()> report_luxuries{};  // 0x3f5e7f8d, player bound.
 };
 
 class PlayerResources {
@@ -112,6 +138,7 @@ public:
     [[nodiscard]] std::vector<std::int32_t> GetAvailableResourceAmounts() const;
     void ChangeResourceAmount(std::int32_t id, ResourceOwnership kind, std::int32_t delta,
                               const ResourceEffects& effects = {});
+    void ChangeFreeResources(std::int32_t id, std::int32_t delta, const ResourceEffects& effects = {});
     void ChangeReservedResourceAmount(std::int32_t id, std::int32_t delta);
     [[nodiscard]] std::int32_t GetResourceStockpileCap(std::int32_t id) const;
     void ChangeResourceStockpileCapModifier(std::int32_t id, std::int32_t delta);
@@ -125,6 +152,7 @@ public:
     [[nodiscard]] std::int32_t GetResourceAccumulationPerTurn(std::int32_t id) const;
     void ChangeAccumulatedResourcesPerTurn(std::int32_t id, std::int32_t delta);
 
+    [[nodiscard]] bool IsObsolete(std::int32_t id, const ResourceEffects& effects = {}) const;
     void IncrementAccumulatedResources(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
     void DoTurnActivate(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
     // Ordered by city, then by Building_ResourceCost row.
@@ -146,13 +174,19 @@ public:
 
     [[nodiscard]] bool IsBannedResource(std::int32_t type) const noexcept;
     [[nodiscard]] bool IsNoCapResource(std::int32_t type) const noexcept;
+    void ChangeBannedResource(std::int32_t type, std::int32_t delta) noexcept;
+    void ChangeNoCapResource(std::int32_t type, std::int32_t delta) noexcept;
+    [[nodiscard]] std::int32_t GetExtraAmenitiesPerOwnedLuxuryResource() const noexcept;
+    [[nodiscard]] std::int32_t GetExtraAmenitiesPerOwnedBonusResource() const noexcept;
+    void ChangeExtraAmenitiesPerOwnedLuxuryResource(std::int32_t delta, const ResourceEffects& effects = {});
+    void ChangeExtraAmenitiesPerOwnedBonusResource(std::int32_t delta, const ResourceEffects& effects = {});
     [[nodiscard]] bool CanAccessResourceForAmenities(std::int32_t type) const noexcept;
     [[nodiscard]] std::int32_t GetNumOwnedLuxuries() const noexcept;
     [[nodiscard]] std::int32_t GetLuxuries(std::uint32_t city) const noexcept;
 
     // Supply owned cities in player iterator order. Previous assignments are discarded.
     void AllocateLuxuries(std::span<const LuxuryCity> cities, const Economic& economic,
-        std::optional<std::int32_t> chronology = std::nullopt);
+        std::optional<std::int32_t> chronology = std::nullopt, const ResourceEffects& effects = {});
 
 private:
     struct Account {
@@ -171,7 +205,9 @@ private:
     std::vector<CityResource> assignments_;
     std::vector<Account> accounts_;
 
+    void RefreshLuxuries(const ResourceEffects& effects);
     [[nodiscard]] bool Valid(std::int32_t id) const noexcept;
+    [[nodiscard]] bool HasDefinition(std::int32_t id) const noexcept;
     [[nodiscard]] bool Accumulates(std::int32_t id) const;
     [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
 };
