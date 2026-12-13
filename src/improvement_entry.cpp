@@ -222,7 +222,8 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
         if (unit) faith = grants.AdjustForGameSpeed(faith);
         if (faith > 0) player.religion.ChangeFaithBalance(whole(faith), grants.faith, grants.faith_effects);
         if (unit) {
-            const Id healing = player.GetHealingFromDispersal();
+            const Id healing = live && live->IsInitialized()
+                ? live->modifiers.healing_from_dispersal : player.GetHealingFromDispersal();
             if (healing > 0) unit->health.ChangeDamage(-healing, health);
         }
     }

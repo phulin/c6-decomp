@@ -441,12 +441,12 @@ Id World::GetPlunderAmount(const StartingUnit& unit, const Plot& p, bool scaled)
     const Id district = plot.GetDistrictType();
     if (district != -1) {
         const Id amount = scaled ? CalculateDistrictPlunder(&unit, district) : lookup(districts, district).amount;
-        return adjusted(amount, player.district_percent);
+        return adjusted(amount, player.live ? player.live->modifiers.pillage_district : player.district_percent);
     }
     if (plot.improvement == -1) return 0;
     const Id amount = scaled ? CalculateImprovementPlunder(&unit, plot.improvement)
                              : lookup(improvements, plot.improvement).amount;
-    return adjusted(amount, player.improvement_percent);
+    return adjusted(amount, player.live ? player.live->modifiers.pillage_improvement : player.improvement_percent);
 }
 
 // Linux XP2 RVA 0x2b32980
@@ -490,7 +490,7 @@ Id World::GetAdditionalPlunderAmounts(const StartingUnit* unit, const Plot& p, b
         // Even district extras pass the improvement index to the scaled overload.
         total += Hash(scaled ? CalculateAdditionalPlunder(unit, plot.improvement, amount) : amount);
     }
-    return adjusted(Id(total), player.improvement_percent);
+    return adjusted(Id(total), player.live ? player.live->modifiers.pillage_improvement : player.improvement_percent);
 }
 
 // Linux XP2 RVA 0x28df520

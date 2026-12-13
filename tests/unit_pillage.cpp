@@ -602,6 +602,11 @@ void plunder() {
           w.CalculateImprovementPlunder(nullptr, farm) == 10 &&
           w.CalculateAdditionalPlunder(&unit, farm, 1) == 5 &&
           w.CalculateAdditionalPlunder(&unit, -1, 6) == 0, "50 percent progress on model 1");
+    initialization::Player live;
+    live.modifiers.pillage_improvement = 100;
+    player.live = &live;
+    check(w.GetPlunderAmount(unit, f.p, false) == 20, "live improvement percentage");
+    player.live = nullptr;
     player.improvement_percent = 50;
     player.additional = {{Plunder::gold, farm, -1, 1}, {Plunder::gold, 0, 0, 2},
                          {Plunder::gold, farm, -1, 1}, {Plunder::science, farm, -1, 9}};
@@ -616,6 +621,10 @@ void plunder() {
     py::DistrictState district{0, true};
     f.plot.district = &district;
     w.districts[0] = {0xda2e0de6, 20};
+    live.modifiers.pillage_district = 50;
+    player.live = &live;
+    check(w.GetPlunderAmount(unit, f.p, false) == 30, "live district percentage");
+    player.live = nullptr;
     player.district_percent = 25;
     check(w.GetPlunderType(f.p) == Plunder::culture && w.CalculateDistrictPlunder(&unit, 0) == 110 &&
           w.GetPlunderAmount(unit, f.p, true) == 137 &&

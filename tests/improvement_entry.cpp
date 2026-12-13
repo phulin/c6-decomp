@@ -186,6 +186,8 @@ void activation() {
     check(!r.UnitActivateImprovement(f.unit, f.p), "religious tag rejected");
     f.grants.types[0].religious_all = false;
     auto& live = f.game.players[0];
+    live.initialized = true;
+    live.modifiers.healing_from_dispersal = 9;
     live.hut_replacements.resize(3, -1);
     player_effects::Grants{live}.SetModifiedGoody(1, 2);
     f.defs.improvements[2].goody = true;
@@ -201,7 +203,7 @@ void activation() {
         order += 'v';
     };
     r.removed = [&](auto*, const auto&, Id type, Id previous, Id gold) {
-        check(type == 1 && previous == 2 && gold == 13 && f.unit->health.damage == 14 &&
+        check(type == 1 && previous == 2 && gold == 13 && f.unit->health.damage == 11 &&
               f.plot.improvement == 1, "reward before removal");
         order += 'r';
     };
@@ -211,6 +213,7 @@ void activation() {
         order += 'c';
     };
     check(r.UnitActivateImprovement(f.unit, f.p) && order == "avrc" && f.plot.improvement == 2 &&
+          f.unit->health.damage == 11 &&
           player.treasury.GetGoldBalance() == 13 * 256 && f.faith.players[0].GetFaithBalance() == 4 * 256,
           "Q8 modifier truncated before speed adjustment and replacement");
 }
