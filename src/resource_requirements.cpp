@@ -150,10 +150,6 @@ void PlayerHasResourceImproved::OnPlayerResourcesChanged(const PlayerView* p, In
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDesiredLuxury
-// XP2 pending 0x2523750
-c6::requirements::PlayerHasDesiredLuxury::PlayerHasDesiredLuxury() {
-    throw "TODO: reconstruct 0x2523750";
-}
 // XP2 pending 0x2381640
 c6::requirements::PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury() {
     throw "TODO: reconstruct 0x2381640";
@@ -174,10 +170,6 @@ void c6::requirements::PlayerHasDesiredLuxury::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceImproved
-// XP2 pending 0x2631460
-c6::requirements::PlayerHasResourceImproved::PlayerHasResourceImproved() {
-    throw "TODO: reconstruct 0x2631460";
-}
 // XP2 pending 0x23f31c0
 c6::requirements::PlayerHasResourceImproved::~PlayerHasResourceImproved() {
     throw "TODO: reconstruct 0x23f31c0";
@@ -198,10 +190,6 @@ void c6::requirements::PlayerHasResourceImproved::GetTypeInfo(GameEffects::TypeI
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceOwned
-// XP2 pending 0x25c74d0
-c6::requirements::PlayerHasResourceOwned::PlayerHasResourceOwned() {
-    throw "TODO: reconstruct 0x25c74d0";
-}
 // XP2 pending 0x23be530
 c6::requirements::PlayerHasResourceOwned::~PlayerHasResourceOwned() {
     throw "TODO: reconstruct 0x23be530";
@@ -222,10 +210,6 @@ void c6::requirements::PlayerHasResourceOwned::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceVisibility
-// XP2 pending 0x25294d0
-c6::requirements::PlayerHasResourceVisibility::PlayerHasResourceVisibility() {
-    throw "TODO: reconstruct 0x25294d0";
-}
 // XP2 pending 0x2385000
 c6::requirements::PlayerHasResourceVisibility::~PlayerHasResourceVisibility() {
     throw "TODO: reconstruct 0x2385000";

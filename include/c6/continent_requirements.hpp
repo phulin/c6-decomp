@@ -35,7 +35,9 @@ protected:
 
 class PlayerHasCityOnEmergencyPlotContinent final : public ContinentRequirement {
 public:
-    using ContinentRequirement::ContinentRequirement;
+    // Linux XP2 RVA 0x25c27a0
+    PlayerHasCityOnEmergencyPlotContinent(PlayerQueries queries, ContinentQueries& data)
+        : ContinentRequirement(std::move(queries), data) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerTurnStart(const PlayerView*);
@@ -43,8 +45,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent
 public:
-    // XP2 declaration 0x25c27a0
-    PlayerHasCityOnEmergencyPlotContinent();
     // XP2 declaration 0x23bc8c0
     // XP2 declaration 0x23bc920
     virtual ~PlayerHasCityOnEmergencyPlotContinent();  // virtual slot 0
@@ -57,7 +57,9 @@ public:
 
 class PlayerAttackedContinent final : public ContinentRequirement {
 public:
-    using ContinentRequirement::ContinentRequirement;
+    // Linux XP2 RVA 0x25bb390
+    PlayerAttackedContinent(PlayerQueries queries, ContinentQueries& data)
+        : ContinentRequirement(std::move(queries), data) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnWarDeclared(View, View, Int);
@@ -65,8 +67,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAttackedContinent
 public:
-    // XP2 declaration 0x25bb390
-    PlayerAttackedContinent();
     // XP2 declaration 0x23b7fe0
     // XP2 declaration 0x23b8040
     virtual ~PlayerAttackedContinent();  // virtual slot 0
@@ -82,7 +82,9 @@ private:
 
 class PlayerPeacefulOnContinent final : public ContinentRequirement {
 public:
-    using ContinentRequirement::ContinentRequirement;
+    // Linux XP2 RVA 0x25cf910
+    PlayerPeacefulOnContinent(PlayerQueries queries, ContinentQueries& data)
+        : ContinentRequirement(std::move(queries), data) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPeaceDeclared(View, View);
@@ -90,8 +92,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerPeacefulOnContinent
 public:
-    // XP2 declaration 0x25cf910
-    PlayerPeacefulOnContinent();
     // XP2 declaration 0x23c25b0
     // XP2 declaration 0x23c2610
     virtual ~PlayerPeacefulOnContinent();  // virtual slot 0
@@ -104,6 +104,7 @@ public:
 
 class PlayerCoastalCities final : public ContinentRequirement {
 public:
+    // Linux XP2 RVA 0x25bc3e0
     PlayerCoastalCities(PlayerQueries queries, ContinentQueries& data, CityPercentage rule = {})
         : ContinentRequirement(std::move(queries), data), rule_(rule) {}
     bool OnInitialize(const Parameters&) override;
@@ -117,8 +118,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCoastalCities
 public:
-    // XP2 declaration 0x25bc3e0
-    PlayerCoastalCities();
     // XP2 declaration 0x23b87f0
     // XP2 declaration 0x23b88c0
     virtual ~PlayerCoastalCities();  // virtual slot 0
@@ -131,6 +130,7 @@ public:
 
 class PlayerMountainCities final : public ContinentRequirement {
 public:
+    // Linux XP2 RVA 0x25cd7b0
     PlayerMountainCities(PlayerQueries queries, ContinentQueries& data, CityPercentage rule = {})
         : ContinentRequirement(std::move(queries), data), rule_(rule) {}
     bool OnInitialize(const Parameters&) override;
@@ -145,8 +145,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMountainCities
 public:
-    // XP2 declaration 0x25cd7b0
-    PlayerMountainCities();
     // XP2 declaration 0x23c1220
     // XP2 declaration 0x23c12f0
     virtual ~PlayerMountainCities();  // virtual slot 0
@@ -159,7 +157,9 @@ public:
 
 class PlayerOnNonHomeContinent final : public ContinentRequirement {
 public:
-    using ContinentRequirement::ContinentRequirement;
+    // Linux XP2 RVA 0x25cf0b0
+    PlayerOnNonHomeContinent(PlayerQueries queries, ContinentQueries& data)
+        : ContinentRequirement(std::move(queries), data) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityBuilt(const WorkerCityID*);
@@ -169,8 +169,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerOnNonHomeContinent
 public:
-    // XP2 declaration 0x25cf0b0
-    PlayerOnNonHomeContinent();
     // XP2 declaration 0x23c20d0
     // XP2 declaration 0x23c21a0
     virtual ~PlayerOnNonHomeContinent();  // virtual slot 0
@@ -183,7 +181,9 @@ public:
 
 class PlayerSharesHomeContinent final : public ContinentRequirement {
 public:
-    using ContinentRequirement::ContinentRequirement;
+    // Linux XP2 RVA 0x25d1160
+    PlayerSharesHomeContinent(PlayerQueries queries, ContinentQueries& data)
+        : ContinentRequirement(std::move(queries), data) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityBuilt(const WorkerCityID*);
@@ -193,8 +193,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerSharesHomeContinent
 public:
-    // XP2 declaration 0x25d1160
-    PlayerSharesHomeContinent();
     // XP2 declaration 0x23c3130
     // XP2 declaration 0x23c3200
     virtual ~PlayerSharesHomeContinent();  // virtual slot 0

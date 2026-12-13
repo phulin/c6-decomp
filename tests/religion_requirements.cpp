@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/religion_requirements.hpp"
 #include "c6/turn.hpp"
 
@@ -226,10 +227,27 @@ void reception() {
     PlayerReligionNotReceived negative{f.queries, -1};
     check(negative.Initialize(p) && negative.Test() == Met, "negative Q8 shift");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(CityFollowsPantheon(f.queries));
+    CheckFreshRequirement(CityFollowsReligion(f.queries));
+    CheckFreshRequirement(FoundedNoReligion(f.queries));
+    CheckFreshRequirement(PlayerFoundedOurReligion(f.queries));
+    CheckFreshRequirement(PlayerFoundedReligionWithBelief(f.queries));
+    CheckFreshRequirement(PlayerHasPantheon(f.queries));
+    CheckFreshRequirement(PlayerMajorityReligionIsOwner(f.queries));
+    CheckFreshRequirement(PlayerReligionNotReceived(f.queries));
+    CheckFreshRequirement(PlayerReligionReceived(f.queries));
+    CheckFreshRequirement(PlayerFoundedNoReligion(f.queries));
+}
+
 } // namespace
 
 int main() {
     try {
+        test_constructors();
         pantheons();
         city_religion();
         founders();
@@ -243,11 +261,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityFollowsPantheon
-// XP2 test 0x24fe310
-void test_0x24fe310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24fe310";
-}
 // XP2 test 0x2374c10
 void test_0x2374c10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -272,11 +285,6 @@ void test_0x2374b50() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityFollowsReligion
-// XP2 test 0x24fed20
-void test_0x24fed20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24fed20";
-}
 // XP2 test 0x2374e40
 void test_0x2374e40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -301,11 +309,6 @@ void test_0x2374d80() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::FoundedNoReligion
-// XP2 test 0x250dbb0
-void test_0x250dbb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250dbb0";
-}
 // XP2 test 0x2379ce0
 void test_0x2379ce0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -330,11 +333,6 @@ void test_0x2379c20() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedNoReligion
-// XP2 test 0x25bf5f0
-void test_0x25bf5f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bf5f0";
-}
 // XP2 test 0x23bafc0
 void test_0x23bafc0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -359,11 +357,6 @@ void test_0x23baf00() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedOurReligion
-// XP2 test 0x251d240
-void test_0x251d240() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x251d240";
-}
 // XP2 test 0x237efe0
 void test_0x237efe0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -388,11 +381,6 @@ void test_0x237ef20() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedReligionWithBelief
-// XP2 test 0x251da50
-void test_0x251da50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x251da50";
-}
 // XP2 test 0x237f300
 void test_0x237f300() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -417,11 +405,6 @@ void test_0x237f1e0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasPantheon
-// XP2 test 0x2528cb0
-void test_0x2528cb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2528cb0";
-}
 // XP2 test 0x2384d70
 void test_0x2384d70() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -470,11 +453,6 @@ void test_0x2386bf0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMajorityReligionIsOwner
-// XP2 test 0x2532f10
-void test_0x2532f10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2532f10";
-}
 // XP2 test 0x23874b0
 void test_0x23874b0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -499,11 +477,6 @@ void test_0x23873f0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerReligionNotReceived
-// XP2 test 0x2535f80
-void test_0x2535f80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2535f80";
-}
 // XP2 test 0x2388930
 void test_0x2388930() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -528,11 +501,6 @@ void test_0x23887f0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerReligionReceived
-// XP2 test 0x2536790
-void test_0x2536790() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2536790";
-}
 // XP2 test 0x2388c20
 void test_0x2388c20() {
     // Arrange a direct call and check return, state, effects and RNG.

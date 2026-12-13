@@ -664,7 +664,9 @@ struct Fixture {
         c6::modifiers::RequirementSystem system;
         Check(name == T::GetTypeName() && events.Register(system, 1, name), "victory leaf name");
         auto leaf = system.leaf_types.at(1).create();
-        Check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "create victory leaf");
+        Check(std::dynamic_pointer_cast<T>(leaf) && leaf->GetInstanceId() == -1 &&
+              !leaf->IsActive() && !leaf->GetDefinition(), "fresh victory leaf");
+        Check(leaf->Initialize(params), "initialize victory leaf");
     }
 };
 

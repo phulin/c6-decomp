@@ -661,10 +661,6 @@ void c6::requirements::AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects:
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotImprovementDefenseStrength
-// XP2 pending 0x24fcf80
-c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotImprovementDefenseStrength() {
-    throw "TODO: reconstruct 0x24fcf80";
-}
 // XP2 pending 0x2374420
 c6::requirements::AttackerPlotImprovementDefenseStrength::~AttackerPlotImprovementDefenseStrength() {
     throw "TODO: reconstruct 0x2374420";
@@ -681,10 +677,6 @@ void c6::requirements::AttackerPlotImprovementDefenseStrength::GetTypeInfo(GameE
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotImprovementTypeMatches
-// XP2 pending 0x24fd840
-c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotImprovementTypeMatches() {
-    throw "TODO: reconstruct 0x24fd840";
-}
 // XP2 pending 0x23747f0
 c6::requirements::AttackerPlotImprovementTypeMatches::~AttackerPlotImprovementTypeMatches() {
     throw "TODO: reconstruct 0x23747f0";
@@ -701,10 +693,6 @@ void c6::requirements::AttackerPlotImprovementTypeMatches::GetTypeInfo(GameEffec
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotRequirement
-// XP2 pending 0x24fd020
-c6::requirements::AttackerPlotRequirement::AttackerPlotRequirement() {
-    throw "TODO: reconstruct 0x24fd020";
-}
 // XP2 pending 0x23744f0
 c6::requirements::AttackerPlotRequirement::~AttackerPlotRequirement() {
     throw "TODO: reconstruct 0x23744f0";

@@ -1,3 +1,5 @@
+#include "requirement_fixture.hpp"
+#include <stdexcept>
 #include "c6/continent_requirements.hpp"
 #include "c6/congress.hpp"
 #include "c6/relations.hpp"
@@ -181,9 +183,23 @@ void declarations() {
     f.params.context = f.params.subject;
     check(attack.Initialize(f.params) && attack.Test() == NeverMet, "self attack");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlayerAttackedContinent(f.players, f.data));
+    CheckFreshRequirement(PlayerCoastalCities(f.players, f.data));
+    CheckFreshRequirement(PlayerHasCityOnEmergencyPlotContinent(f.players, f.data));
+    CheckFreshRequirement(PlayerMountainCities(f.players, f.data));
+    CheckFreshRequirement(PlayerOnNonHomeContinent(f.players, f.data));
+    CheckFreshRequirement(PlayerPeacefulOnContinent(f.players, f.data));
+    CheckFreshRequirement(PlayerSharesHomeContinent(f.players, f.data));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     home();
     terrain_counts();
     emergency_continent();
@@ -196,11 +212,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAttackedContinent
-// XP2 test 0x25bb390
-void test_0x25bb390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bb390";
-}
 // XP2 test 0x23b7fe0
 void test_0x23b7fe0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -225,11 +236,6 @@ void test_0x23b7f20() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCoastalCities
-// XP2 test 0x25bc3e0
-void test_0x25bc3e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bc3e0";
-}
 // XP2 test 0x23b87f0
 void test_0x23b87f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -254,11 +260,6 @@ void test_0x23b84a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent
-// XP2 test 0x25c27a0
-void test_0x25c27a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c27a0";
-}
 // XP2 test 0x23bc8c0
 void test_0x23bc8c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -283,11 +284,6 @@ void test_0x23bc800() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMountainCities
-// XP2 test 0x25cd7b0
-void test_0x25cd7b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25cd7b0";
-}
 // XP2 test 0x23c1220
 void test_0x23c1220() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -312,11 +308,6 @@ void test_0x23c0e70() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerOnNonHomeContinent
-// XP2 test 0x25cf0b0
-void test_0x25cf0b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25cf0b0";
-}
 // XP2 test 0x23c20d0
 void test_0x23c20d0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -341,11 +332,6 @@ void test_0x23c1e80() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerPeacefulOnContinent
-// XP2 test 0x25cf910
-void test_0x25cf910() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25cf910";
-}
 // XP2 test 0x23c25b0
 void test_0x23c25b0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -370,11 +356,6 @@ void test_0x23c24f0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerSharesHomeContinent
-// XP2 test 0x25d1160
-void test_0x25d1160() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d1160";
-}
 // XP2 test 0x23c3130
 void test_0x23c3130() {
     // Arrange a direct call and check return, state, effects and RNG.

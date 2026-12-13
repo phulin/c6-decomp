@@ -97,7 +97,8 @@ public:
 };
 
 struct GameEraAtLeastExpansion final : GameRequirement {
-    using GameRequirement::GameRequirement;
+    // Linux XP2 RVA 0x25b2530
+    explicit GameEraAtLeastExpansion(GameConditions& data) : GameRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -108,8 +109,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraAtLeastExpansion
 public:
-    // XP2 declaration 0x25b2530
-    GameEraAtLeastExpansion();
     // XP2 declaration 0x23b4f30
     // XP2 declaration 0x23b4f90
     virtual ~GameEraAtLeastExpansion();  // virtual slot 0
@@ -119,7 +118,8 @@ public:
 };
 
 struct GameEraAtMostExpansion final : GameRequirement {
-    using GameRequirement::GameRequirement;
+    // Linux XP2 RVA 0x25b2d40
+    explicit GameEraAtMostExpansion(GameConditions& data) : GameRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -130,8 +130,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraAtMostExpansion
 public:
-    // XP2 declaration 0x25b2d40
-    GameEraAtMostExpansion();
     // XP2 declaration 0x23b51b0
     // XP2 declaration 0x23b5210
     virtual ~GameEraAtMostExpansion();  // virtual slot 0
@@ -141,7 +139,8 @@ public:
 };
 
 struct GameEraIs final : GameRequirement {
-    using GameRequirement::GameRequirement;
+    // Linux XP2 RVA 0x25b3550
+    explicit GameEraIs(GameConditions& data) : GameRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -152,8 +151,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraIs
 public:
-    // XP2 declaration 0x25b3550
-    GameEraIs();
     // XP2 declaration 0x23b5430
     // XP2 declaration 0x23b5490
     virtual ~GameEraIs();  // virtual slot 0

@@ -566,10 +566,6 @@ bool c6::requirements::DistrictRules::DistrictsMatch(const GameCore::District::I
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasBuilding
-// XP2 pending 0x24fff90
-c6::requirements::CityHasBuilding::CityHasBuilding() {
-    throw "TODO: reconstruct 0x24fff90";
-}
 // XP2 pending 0x2375620
 c6::requirements::CityHasBuilding::~CityHasBuilding() {
     throw "TODO: reconstruct 0x2375620";
@@ -590,10 +586,6 @@ void c6::requirements::CityHasBuilding::GetTypeInfo(GameEffects::TypeInfo & info
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasBuildingTier
-// XP2 pending 0x262c290
-c6::requirements::CityHasBuildingTier::CityHasBuildingTier() {
-    throw "TODO: reconstruct 0x262c290";
-}
 // XP2 pending 0x23f1ef0
 c6::requirements::CityHasBuildingTier::~CityHasBuildingTier() {
     throw "TODO: reconstruct 0x23f1ef0";
@@ -614,10 +606,6 @@ void c6::requirements::CityHasBuildingTier::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasDistrict
-// XP2 pending 0x25a6c80
-c6::requirements::CityHasDistrict::CityHasDistrict() {
-    throw "TODO: reconstruct 0x25a6c80";
-}
 // XP2 pending 0x23b0720
 c6::requirements::CityHasDistrict::~CityHasDistrict() {
     throw "TODO: reconstruct 0x23b0720";
@@ -638,10 +626,6 @@ void c6::requirements::CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasFeature
-// XP2 pending 0x2501030
-c6::requirements::CityHasFeature::CityHasFeature() {
-    throw "TODO: reconstruct 0x2501030";
-}
 // XP2 pending 0x2376190
 c6::requirements::CityHasFeature::~CityHasFeature() {
     throw "TODO: reconstruct 0x2376190";
@@ -662,10 +646,6 @@ void c6::requirements::CityHasFeature::GetTypeInfo(GameEffects::TypeInfo & info)
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasFullLoyalty
-// XP2 pending 0x25a74b0
-c6::requirements::CityHasFullLoyalty::CityHasFullLoyalty() {
-    throw "TODO: reconstruct 0x25a74b0";
-}
 // XP2 pending 0x23b0b40
 c6::requirements::CityHasFullLoyalty::~CityHasFullLoyalty() {
     throw "TODO: reconstruct 0x23b0b40";
@@ -686,10 +666,6 @@ void c6::requirements::CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo & i
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasGarrisonUnit
-// XP2 pending 0x25a7d10
-c6::requirements::CityHasGarrisonUnit::CityHasGarrisonUnit() {
-    throw "TODO: reconstruct 0x25a7d10";
-}
 // XP2 pending 0x23b0e50
 c6::requirements::CityHasGarrisonUnit::~CityHasGarrisonUnit() {
     throw "TODO: reconstruct 0x23b0e50";
@@ -710,10 +686,6 @@ void c6::requirements::CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasHighAdjacencyDistrict
-// XP2 pending 0x25a9a00
-c6::requirements::CityHasHighAdjacencyDistrict::CityHasHighAdjacencyDistrict() {
-    throw "TODO: reconstruct 0x25a9a00";
-}
 // XP2 pending 0x23b1db0
 c6::requirements::CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict() {
     throw "TODO: reconstruct 0x23b1db0";
@@ -734,10 +706,6 @@ void c6::requirements::CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::Ty
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasNationalPark
-// XP2 pending 0x2501cb0
-c6::requirements::CityHasNationalPark::CityHasNationalPark() {
-    throw "TODO: reconstruct 0x2501cb0";
-}
 // XP2 pending 0x2376660
 c6::requirements::CityHasNationalPark::~CityHasNationalPark() {
     throw "TODO: reconstruct 0x2376660";
@@ -758,10 +726,6 @@ void c6::requirements::CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXFeatureType
-// XP2 pending 0x25aaa40
-c6::requirements::CityHasXFeatureType::CityHasXFeatureType() {
-    throw "TODO: reconstruct 0x25aaa40";
-}
 // XP2 pending 0x23b2600
 c6::requirements::CityHasXFeatureType::~CityHasXFeatureType() {
     throw "TODO: reconstruct 0x23b2600";
@@ -782,10 +746,6 @@ void c6::requirements::CityHasXFeatureType::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXPopulation
-// XP2 pending 0x25ab260
-c6::requirements::CityHasXPopulation::CityHasXPopulation() {
-    throw "TODO: reconstruct 0x25ab260";
-}
 // XP2 pending 0x23b2980
 c6::requirements::CityHasXPopulation::~CityHasXPopulation() {
     throw "TODO: reconstruct 0x23b2980";
@@ -806,10 +766,6 @@ void c6::requirements::CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo & i
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXSpecialtyDistricts
-// XP2 pending 0x25aba90
-c6::requirements::CityHasXSpecialtyDistricts::CityHasXSpecialtyDistricts() {
-    throw "TODO: reconstruct 0x25aba90";
-}
 // XP2 pending 0x23b2e60
 c6::requirements::CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts() {
     throw "TODO: reconstruct 0x23b2e60";
@@ -830,10 +786,6 @@ void c6::requirements::CityHasXSpecialtyDistricts::GetTypeInfo(GameEffects::Type
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXTerrainType
-// XP2 pending 0x25ac300
-c6::requirements::CityHasXTerrainType::CityHasXTerrainType() {
-    throw "TODO: reconstruct 0x25ac300";
-}
 // XP2 pending 0x23b32c0
 c6::requirements::CityHasXTerrainType::~CityHasXTerrainType() {
     throw "TODO: reconstruct 0x23b32c0";
@@ -854,10 +806,6 @@ void c6::requirements::CityHasXTerrainType::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityIsOwnerCapitalContinent
-// XP2 pending 0x2503970
-c6::requirements::CityIsOwnerCapitalContinent::CityIsOwnerCapitalContinent() {
-    throw "TODO: reconstruct 0x2503970";
-}
 // XP2 pending 0x2377360
 c6::requirements::CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent() {
     throw "TODO: reconstruct 0x2377360";
@@ -878,10 +826,6 @@ void c6::requirements::CityIsOwnerCapitalContinent::GetTypeInfo(GameEffects::Typ
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityIsPowered
-// XP2 pending 0x262cab0
-c6::requirements::CityIsPowered::CityIsPowered() {
-    throw "TODO: reconstruct 0x262cab0";
-}
 // XP2 pending 0x23f21d0
 c6::requirements::CityIsPowered::~CityIsPowered() {
     throw "TODO: reconstruct 0x23f21d0";

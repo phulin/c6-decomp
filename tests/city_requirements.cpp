@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/city_requirements.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/city_yield.hpp"
@@ -492,10 +493,31 @@ void powered() {
     source.power.free_q8 = 256;
     check(condition.Initialize(f.params) && !condition.IsMet(), "power ignores context");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(CityHasBuilding(f.queries, 1));
+    CheckFreshRequirement(CityHasFeature(f.queries));
+    CheckFreshRequirement(CityHasNationalPark(f.queries));
+    CheckFreshRequirement(CityIsOwnerCapitalContinent(f.queries));
+    CheckFreshRequirement(CityHasDistrict(f.queries, 1));
+    CheckFreshRequirement(CityHasFullLoyalty(f.queries));
+    CheckFreshRequirement(CityHasGarrisonUnit(f.queries));
+    CheckFreshRequirement(CityHasHighAdjacencyDistrict(f.queries, 1, 2));
+    CheckFreshRequirement(CityHasXFeatureType(f.queries, 1));
+    CheckFreshRequirement(CityHasXPopulation(f.queries));
+    CheckFreshRequirement(CityHasXSpecialtyDistricts(f.queries));
+    CheckFreshRequirement(CityHasXTerrainType(f.queries, 1));
+    CheckFreshRequirement(CityHasBuildingTier(f.queries, 1));
+    CheckFreshRequirement(CityIsPowered(f.queries));
+}
+
 } // namespace
 
 int main() {
     try {
+        test_constructors();
         buildings();
         districts();
         population();
@@ -530,11 +552,6 @@ void test_0x26ad670() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasBuilding
-// XP2 test 0x24fff90
-void test_0x24fff90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24fff90";
-}
 // XP2 test 0x2375620
 void test_0x2375620() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -559,11 +576,6 @@ void test_0x23753e0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasBuildingTier
-// XP2 test 0x262c290
-void test_0x262c290() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x262c290";
-}
 // XP2 test 0x23f1ef0
 void test_0x23f1ef0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -588,11 +600,6 @@ void test_0x23f1d10() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasDistrict
-// XP2 test 0x25a6c80
-void test_0x25a6c80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a6c80";
-}
 // XP2 test 0x23b0720
 void test_0x23b0720() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -617,11 +624,6 @@ void test_0x23b0350() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasFeature
-// XP2 test 0x2501030
-void test_0x2501030() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2501030";
-}
 // XP2 test 0x2376190
 void test_0x2376190() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -646,11 +648,6 @@ void test_0x2375e30() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasFullLoyalty
-// XP2 test 0x25a74b0
-void test_0x25a74b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a74b0";
-}
 // XP2 test 0x23b0b40
 void test_0x23b0b40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -675,11 +672,6 @@ void test_0x23b0960() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasGarrisonUnit
-// XP2 test 0x25a7d10
-void test_0x25a7d10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a7d10";
-}
 // XP2 test 0x23b0e50
 void test_0x23b0e50() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -704,11 +696,6 @@ void test_0x23b0ce0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasHighAdjacencyDistrict
-// XP2 test 0x25a9a00
-void test_0x25a9a00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a9a00";
-}
 // XP2 test 0x23b1db0
 void test_0x23b1db0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -733,11 +720,6 @@ void test_0x23b1b70() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasNationalPark
-// XP2 test 0x2501cb0
-void test_0x2501cb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2501cb0";
-}
 // XP2 test 0x2376660
 void test_0x2376660() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -762,11 +744,6 @@ void test_0x23765a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXFeatureType
-// XP2 test 0x25aaa40
-void test_0x25aaa40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25aaa40";
-}
 // XP2 test 0x23b2600
 void test_0x23b2600() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -791,11 +768,6 @@ void test_0x23b23f0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXPopulation
-// XP2 test 0x25ab260
-void test_0x25ab260() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ab260";
-}
 // XP2 test 0x23b2980
 void test_0x23b2980() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -820,11 +792,6 @@ void test_0x23b2840() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXSpecialtyDistricts
-// XP2 test 0x25aba90
-void test_0x25aba90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25aba90";
-}
 // XP2 test 0x23b2e60
 void test_0x23b2e60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -849,11 +816,6 @@ void test_0x23b2ad0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXTerrainType
-// XP2 test 0x25ac300
-void test_0x25ac300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ac300";
-}
 // XP2 test 0x23b32c0
 void test_0x23b32c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -878,11 +840,6 @@ void test_0x23b3080() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityIsOwnerCapitalContinent
-// XP2 test 0x2503970
-void test_0x2503970() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2503970";
-}
 // XP2 test 0x2377360
 void test_0x2377360() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -907,11 +864,6 @@ void test_0x2377280() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityIsPowered
-// XP2 test 0x262cab0
-void test_0x262cab0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x262cab0";
-}
 // XP2 test 0x23f21d0
 void test_0x23f21d0() {
     // Arrange a direct call and check return, state, effects and RNG.

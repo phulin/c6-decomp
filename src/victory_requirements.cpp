@@ -202,10 +202,6 @@ void PlayerIsCloseToVictory::OnTurnStart(const PlayerView* player) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasHighestRankInAnyVictory
-// XP2 pending 0x25c64b0
-c6::requirements::PlayerHasHighestRankInAnyVictory::PlayerHasHighestRankInAnyVictory() {
-    throw "TODO: reconstruct 0x25c64b0";
-}
 // XP2 pending 0x23bde00
 c6::requirements::PlayerHasHighestRankInAnyVictory::~PlayerHasHighestRankInAnyVictory() {
     throw "TODO: reconstruct 0x23bde00";
@@ -246,10 +242,6 @@ void c6::requirements::PlayerHasScienceVP::PushTextArguments(GameEffects::Locali
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsCloseToVictory
-// XP2 pending 0x252d500
-c6::requirements::PlayerIsCloseToVictory::PlayerIsCloseToVictory() {
-    throw "TODO: reconstruct 0x252d500";
-}
 // XP2 pending 0x2385f10
 c6::requirements::PlayerIsCloseToVictory::~PlayerIsCloseToVictory() {
     throw "TODO: reconstruct 0x2385f10";
@@ -266,10 +258,6 @@ void c6::requirements::PlayerIsCloseToVictory::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TouristsExceedStaycationers
-// XP2 pending 0x2554c80
-c6::requirements::TouristsExceedStaycationers::TouristsExceedStaycationers() {
-    throw "TODO: reconstruct 0x2554c80";
-}
 // XP2 pending 0x2395c60
 c6::requirements::TouristsExceedStaycationers::~TouristsExceedStaycationers() {
     throw "TODO: reconstruct 0x2395c60";

@@ -562,10 +562,6 @@ void PlayerWallThreshold::OnBuildingPillageChanged(const WorkerCityID* city, Int
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerBuiltWonder
-// XP2 pending 0x2517500
-c6::requirements::PlayerBuiltWonder::PlayerBuiltWonder() {
-    throw "TODO: reconstruct 0x2517500";
-}
 // XP2 pending 0x237c1a0
 c6::requirements::PlayerBuiltWonder::~PlayerBuiltWonder() {
     throw "TODO: reconstruct 0x237c1a0";
@@ -582,10 +578,6 @@ void c6::requirements::PlayerBuiltWonder::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCanEverEarnGreatPersonClass
-// XP2 pending 0x25bbba0
-c6::requirements::PlayerCanEverEarnGreatPersonClass::PlayerCanEverEarnGreatPersonClass() {
-    throw "TODO: reconstruct 0x25bbba0";
-}
 // XP2 pending 0x23b8350
 c6::requirements::PlayerCanEverEarnGreatPersonClass::~PlayerCanEverEarnGreatPersonClass() {
     throw "TODO: reconstruct 0x23b8350";
@@ -602,10 +594,6 @@ void c6::requirements::PlayerCanEverEarnGreatPersonClass::GetTypeInfo(GameEffect
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDiploVPLead
-// XP2 pending 0x262eca0
-c6::requirements::PlayerDiploVPLead::PlayerDiploVPLead() {
-    throw "TODO: reconstruct 0x262eca0";
-}
 // XP2 pending 0x23f2910
 c6::requirements::PlayerDiploVPLead::~PlayerDiploVPLead() {
     throw "TODO: reconstruct 0x23f2910";
@@ -626,10 +614,6 @@ void c6::requirements::PlayerDiploVPLead::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerExplorationLead
-// XP2 pending 0x251be00
-c6::requirements::PlayerExplorationLead::PlayerExplorationLead() {
-    throw "TODO: reconstruct 0x251be00";
-}
 // XP2 pending 0x237e900
 c6::requirements::PlayerExplorationLead::~PlayerExplorationLead() {
     throw "TODO: reconstruct 0x237e900";
@@ -650,10 +634,6 @@ void c6::requirements::PlayerExplorationLead::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFavorLead
-// XP2 pending 0x262f4b0
-c6::requirements::PlayerFavorLead::PlayerFavorLead() {
-    throw "TODO: reconstruct 0x262f4b0";
-}
 // XP2 pending 0x23f2ca0
 c6::requirements::PlayerFavorLead::~PlayerFavorLead() {
     throw "TODO: reconstruct 0x23f2ca0";
@@ -674,10 +654,6 @@ void c6::requirements::PlayerFavorLead::GetTypeInfo(GameEffects::TypeInfo & info
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerGotGreatPerson
-// XP2 pending 0x25bfe00
-c6::requirements::PlayerGotGreatPerson::PlayerGotGreatPerson() {
-    throw "TODO: reconstruct 0x25bfe00";
-}
 // XP2 pending 0x23bb240
 c6::requirements::PlayerGotGreatPerson::~PlayerGotGreatPerson() {
     throw "TODO: reconstruct 0x23bb240";
@@ -694,10 +670,6 @@ void c6::requirements::PlayerGotGreatPerson::GetTypeInfo(GameEffects::TypeInfo &
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHappinessLead
-// XP2 pending 0x25c0630
-c6::requirements::PlayerHappinessLead::PlayerHappinessLead() {
-    throw "TODO: reconstruct 0x25c0630";
-}
 // XP2 pending 0x23bb7f0
 c6::requirements::PlayerHappinessLead::~PlayerHappinessLead() {
     throw "TODO: reconstruct 0x23bb7f0";
@@ -718,10 +690,6 @@ void c6::requirements::PlayerHappinessLead::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits
-// XP2 pending 0x251f4b0
-c6::requirements::PlayerHasAtLeastNumMilitaryUnits::PlayerHasAtLeastNumMilitaryUnits() {
-    throw "TODO: reconstruct 0x251f4b0";
-}
 // XP2 pending 0x237fb40
 c6::requirements::PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits() {
     throw "TODO: reconstruct 0x237fb40";
@@ -738,10 +706,6 @@ void c6::requirements::PlayerHasAtLeastNumMilitaryUnits::GetTypeInfo(GameEffects
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIncomeLead
-// XP2 pending 0x252bd30
-c6::requirements::PlayerIncomeLead::PlayerIncomeLead() {
-    throw "TODO: reconstruct 0x252bd30";
-}
 // XP2 pending 0x2385b20
 c6::requirements::PlayerIncomeLead::~PlayerIncomeLead() {
     throw "TODO: reconstruct 0x2385b20";
@@ -762,10 +726,6 @@ void c6::requirements::PlayerIncomeLead::GetTypeInfo(GameEffects::TypeInfo & inf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMilitaryStrengthLead
-// XP2 pending 0x2534770
-c6::requirements::PlayerMilitaryStrengthLead::PlayerMilitaryStrengthLead() {
-    throw "TODO: reconstruct 0x2534770";
-}
 // XP2 pending 0x23880e0
 c6::requirements::PlayerMilitaryStrengthLead::~PlayerMilitaryStrengthLead() {
     throw "TODO: reconstruct 0x23880e0";
@@ -786,10 +746,6 @@ void c6::requirements::PlayerMilitaryStrengthLead::GetTypeInfo(GameEffects::Type
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerPillageLead
-// XP2 pending 0x25d0120
-c6::requirements::PlayerPillageLead::PlayerPillageLead() {
-    throw "TODO: reconstruct 0x25d0120";
-}
 // XP2 pending 0x23c2980
 c6::requirements::PlayerPillageLead::~PlayerPillageLead() {
     throw "TODO: reconstruct 0x23c2980";
@@ -810,10 +766,6 @@ void c6::requirements::PlayerPillageLead::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerPopulationLead
-// XP2 pending 0x25d0930
-c6::requirements::PlayerPopulationLead::PlayerPopulationLead() {
-    throw "TODO: reconstruct 0x25d0930";
-}
 // XP2 pending 0x23c2d60
 c6::requirements::PlayerPopulationLead::~PlayerPopulationLead() {
     throw "TODO: reconstruct 0x23c2d60";
@@ -834,10 +786,6 @@ void c6::requirements::PlayerPopulationLead::GetTypeInfo(GameEffects::TypeInfo &
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerTourismLead
-// XP2 pending 0x25d19c0
-c6::requirements::PlayerTourismLead::PlayerTourismLead() {
-    throw "TODO: reconstruct 0x25d19c0";
-}
 // XP2 pending 0x23c3650
 c6::requirements::PlayerTourismLead::~PlayerTourismLead() {
     throw "TODO: reconstruct 0x23c3650";
@@ -858,10 +806,6 @@ void c6::requirements::PlayerTourismLead::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerWallThreshold
-// XP2 pending 0x25d21c0
-c6::requirements::PlayerWallThreshold::PlayerWallThreshold() {
-    throw "TODO: reconstruct 0x25d21c0";
-}
 // XP2 pending 0x23c4240
 c6::requirements::PlayerWallThreshold::~PlayerWallThreshold() {
     throw "TODO: reconstruct 0x23c4240";
@@ -878,10 +822,6 @@ void c6::requirements::PlayerWallThreshold::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerYieldLead
-// XP2 pending 0x2539250
-c6::requirements::PlayerYieldLead::PlayerYieldLead() {
-    throw "TODO: reconstruct 0x2539250";
-}
 // XP2 pending 0x2389c10
 c6::requirements::PlayerYieldLead::~PlayerYieldLead() {
     throw "TODO: reconstruct 0x2389c10";

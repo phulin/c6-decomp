@@ -48,7 +48,9 @@ protected:
 
 class CityHasGovernor final : public GovernorRequirement {
 public:
-    using GovernorRequirement::GovernorRequirement;
+    // Linux XP2 RVA 0x25a8530
+    CityHasGovernor(GovernorQueries queries, std::optional<bool> established = {})
+        : GovernorRequirement(std::move(queries), established) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
     requirements::State Test() override;
@@ -59,8 +61,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasGovernor
 public:
-    // XP2 declaration 0x25a8530
-    CityHasGovernor();
     // XP2 declaration 0x23b1360
     // XP2 declaration 0x23b1410
     virtual ~CityHasGovernor();  // virtual slot 0
@@ -71,6 +71,7 @@ public:
 
 class CityHasGovernorWithXTitles final : public GovernorRequirement {
 public:
+    // Linux XP2 RVA 0x25a8fa0
     CityHasGovernorWithXTitles(GovernorQueries queries, std::optional<Int> amount_q8 = {},
                                std::optional<bool> established = {});
     static std::string_view GetTypeName();
@@ -86,8 +87,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasGovernorWithXTitles
 public:
-    // XP2 declaration 0x25a8fa0
-    CityHasGovernorWithXTitles();
     // XP2 declaration 0x23b18e0
     // XP2 declaration 0x23b1990
     virtual ~CityHasGovernorWithXTitles();  // virtual slot 0
@@ -98,6 +97,7 @@ public:
 
 class CityHasSpecificGovernorPromotion final : public GovernorRequirement {
 public:
+    // Linux XP2 RVA 0x25aa220
     CityHasSpecificGovernorPromotion(GovernorQueries queries, Int promotion,
                                      std::optional<bool> established = {});
     static std::string_view GetTypeName();
@@ -111,8 +111,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasSpecificGovernorPromotion
 public:
-    // XP2 declaration 0x25aa220
-    CityHasSpecificGovernorPromotion();
     // XP2 declaration 0x23b2190
     // XP2 declaration 0x23b2210
     virtual ~CityHasSpecificGovernorPromotion();  // virtual slot 0

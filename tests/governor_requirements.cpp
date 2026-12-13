@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/governor_requirements.hpp"
 #include "c6/requirement_system.hpp"
 
@@ -174,10 +175,20 @@ void promotion() {
     f.signals.removed.Emit(f.site);
     check(!specific.IsMet() && !base.IsMet(), "matching removal");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(CityHasGovernor(f.queries));
+    CheckFreshRequirement(CityHasGovernorWithXTitles(f.queries));
+    CheckFreshRequirement(CityHasSpecificGovernorPromotion(f.queries, 1));
+}
+
 } // namespace
 
 int main() {
     try {
+        test_constructors();
         registry();
         assignment();
         titles();
@@ -190,11 +201,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasGovernor
-// XP2 test 0x25a8530
-void test_0x25a8530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a8530";
-}
 // XP2 test 0x23b1360
 void test_0x23b1360() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -214,11 +220,6 @@ void test_0x23b1140() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasGovernorWithXTitles
-// XP2 test 0x25a8fa0
-void test_0x25a8fa0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a8fa0";
-}
 // XP2 test 0x23b18e0
 void test_0x23b18e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -238,11 +239,6 @@ void test_0x23b1650() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasSpecificGovernorPromotion
-// XP2 test 0x25aa220
-void test_0x25aa220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25aa220";
-}
 // XP2 test 0x23b2190
 void test_0x23b2190() {
     // Arrange a direct call and check return, state, effects and RNG.

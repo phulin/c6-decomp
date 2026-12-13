@@ -135,7 +135,8 @@ protected:
 };
 
 struct PlotAdjacentFeatureTypeMatches final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    // Linux XP2 RVA 0x253a360
+    explicit PlotAdjacentFeatureTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     void OnFeaturePlacedOrRemoved(Int feature);
@@ -147,8 +148,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFeatureTypeMatches
 public:
-    // XP2 declaration 0x253a360
-    PlotAdjacentFeatureTypeMatches();
     // XP2 declaration 0x238a440
     // XP2 declaration 0x238a4c0
     virtual ~PlotAdjacentFeatureTypeMatches();  // virtual slot 0
@@ -243,7 +242,8 @@ public:
 };
 
 struct PlotFeatureTagMatches final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x2541d10
+    explicit PlotFeatureTagMatches(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     void OnFeaturePlacedOrRemoved();
@@ -254,8 +254,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotFeatureTagMatches
 public:
-    // XP2 declaration 0x2541d10
-    PlotFeatureTagMatches();
     // XP2 declaration 0x238ce70
     // XP2 declaration 0x238cf00
     virtual ~PlotFeatureTagMatches();  // virtual slot 0
@@ -265,7 +263,8 @@ public:
 };
 
 struct PlotFeatureTypeMatches final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x2542570
+    explicit PlotFeatureTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     void OnFeaturePlacedOrRemoved(Int feature);
@@ -277,8 +276,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotFeatureTypeMatches
 public:
-    // XP2 declaration 0x2542570
-    PlotFeatureTypeMatches();
     // XP2 declaration 0x238d190
     // XP2 declaration 0x238d210
     virtual ~PlotFeatureTypeMatches();  // virtual slot 0
@@ -430,7 +427,8 @@ public:
 };
 
 struct PlotHasAnyFeature final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25d7820
+    explicit PlotHasAnyFeature(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     void OnFeatureChanged(const Plot* plot, Int);
@@ -439,8 +437,6 @@ struct PlotHasAnyFeature final : PlotLeaf {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyFeature
 public:
-    // XP2 declaration 0x25d7820
-    PlotHasAnyFeature();
     // XP2 declaration 0x23c7410
     // XP2 declaration 0x23c7490
     virtual ~PlotHasAnyFeature();  // virtual slot 0
@@ -484,7 +480,8 @@ public:
 };
 
 struct PlotAdjacentImprovementTypeMatches final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    // Linux XP2 RVA 0x253c220
+    explicit PlotAdjacentImprovementTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -495,8 +492,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentImprovementTypeMatches
 public:
-    // XP2 declaration 0x253c220
-    PlotAdjacentImprovementTypeMatches();
     // XP2 declaration 0x238b830
     // XP2 declaration 0x238b900
     virtual ~PlotAdjacentImprovementTypeMatches();  // virtual slot 0
@@ -506,7 +501,8 @@ public:
 };
 
 struct PlotAdjacentResourceClassTypeMatches final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    // Linux XP2 RVA 0x253caa0
+    explicit PlotAdjacentResourceClassTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -517,8 +513,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches
 public:
-    // XP2 declaration 0x253caa0
-    PlotAdjacentResourceClassTypeMatches();
     // XP2 declaration 0x238bb40
     // XP2 declaration 0x238bbb0
     virtual ~PlotAdjacentResourceClassTypeMatches();  // virtual slot 0
@@ -528,7 +522,8 @@ public:
 };
 
 struct PlotHasAnyImprovement final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x2542db0
+    explicit PlotHasAnyImprovement(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot* plot) override;
@@ -537,8 +532,6 @@ struct PlotHasAnyImprovement final : PlotLeaf {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyImprovement
 public:
-    // XP2 declaration 0x2542db0
-    PlotHasAnyImprovement();
     // XP2 declaration 0x238d4e0
     // XP2 declaration 0x238d5b0
     virtual ~PlotHasAnyImprovement();  // virtual slot 0
@@ -550,6 +543,7 @@ public:
 struct PlotImprovementTypeMatches final : SimpleRequirement {
     using Plot = Map::Plot;
     using Int = std::int32_t;
+    // Linux XP2 RVA 0x25448d0
     explicit PlotImprovementTypeMatches(PlotConditions& data) : data_(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters& p) override;
@@ -564,8 +558,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotImprovementTypeMatches
 public:
-    // XP2 declaration 0x25448d0
-    PlotImprovementTypeMatches();
     // XP2 declaration 0x238e1c0
     // XP2 declaration 0x238e2b0
     virtual ~PlotImprovementTypeMatches();  // virtual slot 0
@@ -575,7 +567,8 @@ public:
 };
 
 struct PlotResourceClassTypeMatches final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x2549d10
+    explicit PlotResourceClassTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     State TestPlot(const Plot* plot) override;
@@ -586,8 +579,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceClassTypeMatches
 public:
-    // XP2 declaration 0x2549d10
-    PlotResourceClassTypeMatches();
     // XP2 declaration 0x238f520
     // XP2 declaration 0x238f590
     virtual ~PlotResourceClassTypeMatches();  // virtual slot 0
@@ -618,7 +609,8 @@ public:
 };
 
 struct PlotResourceTypeMatches final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x254ad60
+    explicit PlotResourceTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     State TestPlot(const Plot* plot) override;
@@ -629,8 +621,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceTypeMatches
 public:
-    // XP2 declaration 0x254ad60
-    PlotResourceTypeMatches();
     // XP2 declaration 0x238f820
     // XP2 declaration 0x238f890
     virtual ~PlotResourceTypeMatches();  // virtual slot 0
@@ -640,7 +630,8 @@ public:
 };
 
 struct PlotResourceVisible final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x254b5c0
+    explicit PlotResourceVisible(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot* plot) override;
@@ -649,8 +640,6 @@ struct PlotResourceVisible final : PlotLeaf {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceVisible
 public:
-    // XP2 declaration 0x254b5c0
-    PlotResourceVisible();
     // XP2 declaration 0x238fbf0
     // XP2 declaration 0x238fc50
     virtual ~PlotResourceVisible();  // virtual slot 0
@@ -660,7 +649,8 @@ public:
 };
 
 struct PlotHasAnyResource final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25d8060
+    explicit PlotHasAnyResource(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot* plot) override;
@@ -670,8 +660,6 @@ struct PlotHasAnyResource final : PlotLeaf {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyResource
 public:
-    // XP2 declaration 0x25d8060
-    PlotHasAnyResource();
     // XP2 declaration 0x23c7970
     // XP2 declaration 0x23c7a20
     virtual ~PlotHasAnyResource();  // virtual slot 0
@@ -681,7 +669,8 @@ public:
 };
 
 struct PlotImprovedResourceClassTypeMatches final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x2642a80
+    explicit PlotImprovedResourceClassTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     State TestPlot(const Plot* plot) override;
@@ -694,8 +683,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotImprovedResourceClassTypeMatches
 public:
-    // XP2 declaration 0x2642a80
-    PlotImprovedResourceClassTypeMatches();
     // XP2 declaration 0x2641a90
     // XP2 declaration 0x2641bc0
     virtual ~PlotImprovedResourceClassTypeMatches();  // virtual slot 0
@@ -705,7 +692,8 @@ public:
 };
 
 struct PlotAdjacentBuildingTypeMatches final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    // Linux XP2 RVA 0x2539a90
+    explicit PlotAdjacentBuildingTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -716,8 +704,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentBuildingTypeMatches
 public:
-    // XP2 declaration 0x2539a90
-    PlotAdjacentBuildingTypeMatches();
     // XP2 declaration 0x238a0d0
     // XP2 declaration 0x238a180
     virtual ~PlotAdjacentBuildingTypeMatches();  // virtual slot 0
@@ -727,7 +713,8 @@ public:
 };
 
 struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    // Linux XP2 RVA 0x25404b0
+    explicit PlotAdjacentToWonder(PlotConditions& data) : AdjacentPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters&) override;
     State TestAdjacentPlot(const Plot* center, const Plot* plot) override;
@@ -738,8 +725,6 @@ struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToWonder
 public:
-    // XP2 declaration 0x25404b0
-    PlotAdjacentToWonder();
     // XP2 declaration 0x238c540
     // XP2 declaration 0x238c5f0
     virtual ~PlotAdjacentToWonder();  // virtual slot 0
@@ -766,7 +751,8 @@ public:
 };
 
 struct PlotAdjacentDistrictTypeMatches final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    // Linux XP2 RVA 0x25d2a90
+    explicit PlotAdjacentDistrictTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -777,8 +763,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentDistrictTypeMatches
 public:
-    // XP2 declaration 0x25d2a90
-    PlotAdjacentDistrictTypeMatches();
     // XP2 declaration 0x23c4910
     // XP2 declaration 0x23c4990
     virtual ~PlotAdjacentDistrictTypeMatches();  // virtual slot 0
@@ -788,7 +772,8 @@ public:
 };
 
 struct PlotDistrictIsFunctioning final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25d5610
+    explicit PlotDistrictIsFunctioning(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot* plot) override;
@@ -797,8 +782,6 @@ struct PlotDistrictIsFunctioning final : PlotLeaf {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictIsFunctioning
 public:
-    // XP2 declaration 0x25d5610
-    PlotDistrictIsFunctioning();
     // XP2 declaration 0x23c5ed0
     // XP2 declaration 0x23c5fa0
     virtual ~PlotDistrictIsFunctioning();  // virtual slot 0
@@ -808,7 +791,8 @@ public:
 };
 
 struct PlotDistrictTagMatches final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25d5ea0
+    explicit PlotDistrictTagMatches(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     State TestPlot(const Plot* plot) override;
@@ -820,8 +804,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictTagMatches
 public:
-    // XP2 declaration 0x25d5ea0
-    PlotDistrictTagMatches();
     // XP2 declaration 0x23c6480
     // XP2 declaration 0x23c6560
     virtual ~PlotDistrictTagMatches();  // virtual slot 0
@@ -831,7 +813,8 @@ public:
 };
 
 struct PlotDistrictTypeMatches final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25d6750
+    explicit PlotDistrictTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     State TestPlot(const Plot* plot) override;
@@ -843,8 +826,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictTypeMatches
 public:
-    // XP2 declaration 0x25d6750
-    PlotDistrictTypeMatches();
     // XP2 declaration 0x23c6a60
     // XP2 declaration 0x23c6b30
     virtual ~PlotDistrictTypeMatches();  // virtual slot 0
@@ -854,7 +835,8 @@ public:
 };
 
 struct PlotHasAnyDistrict final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25d6fe0
+    explicit PlotHasAnyDistrict(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters& p) override;
     State TestPlot(const Plot* plot) override;
@@ -865,8 +847,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyDistrict
 public:
-    // XP2 declaration 0x25d6fe0
-    PlotHasAnyDistrict();
     // XP2 declaration 0x23c6f10
     // XP2 declaration 0x23c6fe0
     virtual ~PlotHasAnyDistrict();  // virtual slot 0

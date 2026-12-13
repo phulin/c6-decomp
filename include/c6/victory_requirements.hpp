@@ -36,7 +36,8 @@ protected:
 
 class TouristsExceedStaycationers final : public VictoryRequirement {
 public:
-    using VictoryRequirement::VictoryRequirement;
+    // Linux XP2 RVA 0x2554c80
+    explicit TouristsExceedStaycationers(VictorySignals& events) : VictoryRequirement(events) {}
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -48,8 +49,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TouristsExceedStaycationers
 public:
-    // XP2 declaration 0x2554c80
-    TouristsExceedStaycationers();
     // XP2 declaration 0x2395c60
     // XP2 declaration 0x2395cc0
     virtual ~TouristsExceedStaycationers();  // virtual slot 0
@@ -87,7 +86,8 @@ public:
 
 class PlayerHasHighestRankInAnyVictory final : public VictoryRequirement {
 public:
-    using VictoryRequirement::VictoryRequirement;
+    // Linux XP2 RVA 0x25c64b0
+    explicit PlayerHasHighestRankInAnyVictory(VictorySignals& events) : VictoryRequirement(events) {}
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -96,8 +96,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasHighestRankInAnyVictory
 public:
-    // XP2 declaration 0x25c64b0
-    PlayerHasHighestRankInAnyVictory();
     // XP2 declaration 0x23bde00
     // XP2 declaration 0x23bde60
     virtual ~PlayerHasHighestRankInAnyVictory();  // virtual slot 0
@@ -108,7 +106,8 @@ public:
 
 class PlayerIsCloseToVictory final : public VictoryRequirement {
 public:
-    using VictoryRequirement::VictoryRequirement;
+    // Linux XP2 RVA 0x252d500
+    explicit PlayerIsCloseToVictory(VictorySignals& events) : VictoryRequirement(events) {}
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -117,8 +116,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsCloseToVictory
 public:
-    // XP2 declaration 0x252d500
-    PlayerIsCloseToVictory();
     // XP2 declaration 0x2385f10
     // XP2 declaration 0x2385f70
     virtual ~PlayerIsCloseToVictory();  // virtual slot 0

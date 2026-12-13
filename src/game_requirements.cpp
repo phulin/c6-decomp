@@ -255,10 +255,6 @@ void c6::requirements::CivilizationLevel::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraAtLeastExpansion
-// XP2 pending 0x25b2530
-c6::requirements::GameEraAtLeastExpansion::GameEraAtLeastExpansion() {
-    throw "TODO: reconstruct 0x25b2530";
-}
 // XP2 pending 0x23b4f30
 c6::requirements::GameEraAtLeastExpansion::~GameEraAtLeastExpansion() {
     throw "TODO: reconstruct 0x23b4f30";
@@ -275,10 +271,6 @@ void c6::requirements::GameEraAtLeastExpansion::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraAtMostExpansion
-// XP2 pending 0x25b2d40
-c6::requirements::GameEraAtMostExpansion::GameEraAtMostExpansion() {
-    throw "TODO: reconstruct 0x25b2d40";
-}
 // XP2 pending 0x23b51b0
 c6::requirements::GameEraAtMostExpansion::~GameEraAtMostExpansion() {
     throw "TODO: reconstruct 0x23b51b0";
@@ -295,10 +287,6 @@ void c6::requirements::GameEraAtMostExpansion::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraIs
-// XP2 pending 0x25b3550
-c6::requirements::GameEraIs::GameEraIs() {
-    throw "TODO: reconstruct 0x25b3550";
-}
 // XP2 pending 0x23b5430
 c6::requirements::GameEraIs::~GameEraIs() {
     throw "TODO: reconstruct 0x23b5430";

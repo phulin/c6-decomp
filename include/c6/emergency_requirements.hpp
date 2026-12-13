@@ -177,6 +177,7 @@ protected:
 
 class PlayerInJointEmergency final : public EmergencyRequirement {
 public:
+    // Linux XP2 RVA 0x26324a0
     PlayerInJointEmergency(EmergencyQueries queries, bool hostile_only = false)
         : EmergencyRequirement(std::move(queries)), hostile_only_(hostile_only) {}
     bool OnInitialize(const Parameters&) override;
@@ -190,8 +191,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerInJointEmergency
 public:
-    // XP2 declaration 0x26324a0
-    PlayerInJointEmergency();
     // XP2 declaration 0x23f38a0
     // XP2 declaration 0x23f3920
     virtual ~PlayerInJointEmergency();  // virtual slot 0
@@ -203,7 +202,9 @@ public:
 };
 
 struct PlayerAtWarWithEmergencyPlayer final : EmergencyRequirement {
-    using EmergencyRequirement::EmergencyRequirement;
+    // Linux XP2 RVA 0x25ba350
+    explicit PlayerAtWarWithEmergencyPlayer(EmergencyQueries queries)
+        : EmergencyRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerTurnStart(Int player);
@@ -212,8 +213,6 @@ struct PlayerAtWarWithEmergencyPlayer final : EmergencyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer
 public:
-    // XP2 declaration 0x25ba350
-    PlayerAtWarWithEmergencyPlayer();
     // XP2 declaration 0x23b78c0
     // XP2 declaration 0x23b7920
     virtual ~PlayerAtWarWithEmergencyPlayer();  // virtual slot 0
@@ -225,7 +224,9 @@ public:
 };
 
 struct PlayerHasEnvoyWithEmergencyPlayer final : EmergencyRequirement {
-    using EmergencyRequirement::EmergencyRequirement;
+    // Linux XP2 RVA 0x25c41d0
+    explicit PlayerHasEnvoyWithEmergencyPlayer(EmergencyQueries queries)
+        : EmergencyRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerTurnStart(Int player);
@@ -234,8 +235,6 @@ struct PlayerHasEnvoyWithEmergencyPlayer final : EmergencyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer
 public:
-    // XP2 declaration 0x25c41d0
-    PlayerHasEnvoyWithEmergencyPlayer();
     // XP2 declaration 0x23bcfc0
     // XP2 declaration 0x23bd020
     virtual ~PlayerHasEnvoyWithEmergencyPlayer();  // virtual slot 0

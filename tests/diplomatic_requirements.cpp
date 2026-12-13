@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/diplomatic_requirements.hpp"
 #include "c6/city_event_requirements.hpp"
 #include "c6/stats.hpp"
@@ -234,10 +235,22 @@ void exchanges() {
     f.trade.borders_ended.Emit(f.a, f.b);
     check(!poorly.IsMet(), "opposite delegations and embassies");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlayerCivilized(f.events));
+    CheckFreshRequirement(PlayerIsNotWarmonger(f.events));
+    CheckFreshRequirement(NearCultureBorder(f.events));
+    CheckFreshRequirement(PlayerIsSameReligion(f.events));
+    CheckFreshRequirement(PlayerIsSharingInfo(f.events));
+}
+
 } // namespace
 
 int main() {
     try {
+        test_constructors();
         registration();
         camps();
         grievances();
@@ -252,11 +265,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::NearCultureBorder
-// XP2 test 0x25b4f50
-void test_0x25b4f50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b4f50";
-}
 // XP2 test 0x23b5ca0
 void test_0x23b5ca0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -276,11 +284,6 @@ void test_0x23b5ac0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCivilized
-// XP2 test 0x2518530
-void test_0x2518530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2518530";
-}
 // XP2 test 0x237c980
 void test_0x237c980() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -300,11 +303,6 @@ void test_0x237c700() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsNotWarmonger
-// XP2 test 0x252fd00
-void test_0x252fd00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x252fd00";
-}
 // XP2 test 0x2386a10
 void test_0x2386a10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -324,11 +322,6 @@ void test_0x2386830() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSameReligion
-// XP2 test 0x25ca610
-void test_0x25ca610() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ca610";
-}
 // XP2 test 0x23bf800
 void test_0x23bf800() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -348,11 +341,6 @@ void test_0x23bf740() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSharingInfo
-// XP2 test 0x25cbe10
-void test_0x25cbe10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25cbe10";
-}
 // XP2 test 0x23c0240
 void test_0x23c0240() {
     // Arrange a direct call and check return, state, effects and RNG.

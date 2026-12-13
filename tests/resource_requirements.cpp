@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/resource_requirements.hpp"
 #include "c6/found_city.hpp"
 #include "c6/stockpile.hpp"
@@ -154,9 +155,20 @@ void improvements() {
     plot.SetWorkingCity(0, 11);
     check(improved.Test() == NotMet, "other working city");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlayerHasDesiredLuxury(f.players, f.q));
+    CheckFreshRequirement(PlayerHasResourceVisibility(f.players, f.q, 1));
+    CheckFreshRequirement(PlayerHasResourceOwned(f.players, f.q, 1));
+    CheckFreshRequirement(PlayerHasResourceImproved(f.players, f.q, 1));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     luxury();
     ownership();
     improvements();
@@ -168,11 +180,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDesiredLuxury
-// XP2 test 0x2523750
-void test_0x2523750() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2523750";
-}
 // XP2 test 0x2381640
 void test_0x2381640() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -197,11 +204,6 @@ void test_0x23811c0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceImproved
-// XP2 test 0x2631460
-void test_0x2631460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2631460";
-}
 // XP2 test 0x23f31c0
 void test_0x23f31c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -226,11 +228,6 @@ void test_0x23f30a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceOwned
-// XP2 test 0x25c74d0
-void test_0x25c74d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c74d0";
-}
 // XP2 test 0x23be530
 void test_0x23be530() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -255,11 +252,6 @@ void test_0x23be410() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceVisibility
-// XP2 test 0x25294d0
-void test_0x25294d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25294d0";
-}
 // XP2 test 0x2385000
 void test_0x2385000() {
     // Arrange a direct call and check return, state, effects and RNG.

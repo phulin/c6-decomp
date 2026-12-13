@@ -51,7 +51,8 @@ private:
 
 class PlayerHasPantheon final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x2528cb0
+    explicit PlayerHasPantheon(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityChangedPantheon(const ReligionCity*, std::int32_t, std::int32_t);
@@ -59,8 +60,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasPantheon
 public:
-    // XP2 declaration 0x2528cb0
-    PlayerHasPantheon();
     // XP2 declaration 0x2384d70
     // XP2 declaration 0x2384dd0
     virtual ~PlayerHasPantheon();  // virtual slot 0
@@ -73,7 +72,8 @@ public:
 
 class CityFollowsPantheon final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x24fe310
+    explicit CityFollowsPantheon(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityChangedPantheon(const ReligionCity*, std::int32_t, std::int32_t);
@@ -81,8 +81,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityFollowsPantheon
 public:
-    // XP2 declaration 0x24fe310
-    CityFollowsPantheon();
     // XP2 declaration 0x2374c10
     // XP2 declaration 0x2374c70
     virtual ~CityFollowsPantheon();  // virtual slot 0
@@ -95,7 +93,8 @@ public:
 
 class CityFollowsReligion final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x24fed20
+    explicit CityFollowsReligion(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
@@ -103,8 +102,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityFollowsReligion
 public:
-    // XP2 declaration 0x24fed20
-    CityFollowsReligion();
     // XP2 declaration 0x2374e40
     // XP2 declaration 0x2374ea0
     virtual ~CityFollowsReligion();  // virtual slot 0
@@ -117,7 +114,8 @@ public:
 
 class FoundedNoReligion final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x250dbb0
+    explicit FoundedNoReligion(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnReligionFounded(std::int32_t, std::int32_t);
@@ -125,8 +123,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::FoundedNoReligion
 public:
-    // XP2 declaration 0x250dbb0
-    FoundedNoReligion();
     // XP2 declaration 0x2379ce0
     // XP2 declaration 0x2379d40
     virtual ~FoundedNoReligion();  // virtual slot 0
@@ -139,7 +135,8 @@ public:
 
 class PlayerFoundedNoReligion final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x25bf5f0
+    explicit PlayerFoundedNoReligion(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnReligionFounded(std::int32_t, std::int32_t);
@@ -147,8 +144,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedNoReligion
 public:
-    // XP2 declaration 0x25bf5f0
-    PlayerFoundedNoReligion();
     // XP2 declaration 0x23bafc0
     // XP2 declaration 0x23bb020
     virtual ~PlayerFoundedNoReligion();  // virtual slot 0
@@ -161,6 +156,7 @@ public:
 
 class PlayerFoundedReligionWithBelief final : public ReligionRequirement {
 public:
+    // Linux XP2 RVA 0x251da50
     PlayerFoundedReligionWithBelief(ReligionQueries& queries, std::int32_t belief = -1)
         : ReligionRequirement(queries), belief_(belief) {}
     bool OnInitialize(const Parameters&) override;
@@ -172,8 +168,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedReligionWithBelief
 public:
-    // XP2 declaration 0x251da50
-    PlayerFoundedReligionWithBelief();
     // XP2 declaration 0x237f300
     // XP2 declaration 0x237f360
     virtual ~PlayerFoundedReligionWithBelief();  // virtual slot 0
@@ -186,7 +180,8 @@ public:
 
 class PlayerFoundedOurReligion final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x251d240
+    explicit PlayerFoundedOurReligion(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityChangesReligion(const ReligionCity*, std::int32_t, std::int32_t);
@@ -194,8 +189,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedOurReligion
 public:
-    // XP2 declaration 0x251d240
-    PlayerFoundedOurReligion();
     // XP2 declaration 0x237efe0
     // XP2 declaration 0x237f040
     virtual ~PlayerFoundedOurReligion();  // virtual slot 0
@@ -208,7 +201,8 @@ public:
 
 class PlayerMajorityReligionIsOwner final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x2532f10
+    explicit PlayerMajorityReligionIsOwner(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
@@ -216,8 +210,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMajorityReligionIsOwner
 public:
-    // XP2 declaration 0x2532f10
-    PlayerMajorityReligionIsOwner();
     // XP2 declaration 0x23874b0
     // XP2 declaration 0x2387510
     virtual ~PlayerMajorityReligionIsOwner();  // virtual slot 0
@@ -230,7 +222,8 @@ public:
 
 class PlayerReligionReceived final : public ReligionRequirement {
 public:
-    using ReligionRequirement::ReligionRequirement;
+    // Linux XP2 RVA 0x2536790
+    explicit PlayerReligionReceived(ReligionQueries& queries) : ReligionRequirement(queries) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
@@ -238,8 +231,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerReligionReceived
 public:
-    // XP2 declaration 0x2536790
-    PlayerReligionReceived();
     // XP2 declaration 0x2388c20
     // XP2 declaration 0x2388c80
     virtual ~PlayerReligionReceived();  // virtual slot 0
@@ -252,6 +243,7 @@ public:
 
 class PlayerReligionNotReceived final : public ReligionRequirement {
 public:
+    // Linux XP2 RVA 0x2535f80
     PlayerReligionNotReceived(ReligionQueries& queries, std::int32_t founding_delay_q8 = 0)
         : ReligionRequirement(queries), delay_(founding_delay_q8 >> 8) {}
     bool OnInitialize(const Parameters&) override;
@@ -263,8 +255,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerReligionNotReceived
 public:
-    // XP2 declaration 0x2535f80
-    PlayerReligionNotReceived();
     // XP2 declaration 0x2388930
     // XP2 declaration 0x2388990
     virtual ~PlayerReligionNotReceived();  // virtual slot 0

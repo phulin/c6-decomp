@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/treaty_requirements.hpp"
 
 #include "c6/diplomacy_messages.hpp"
@@ -206,9 +207,27 @@ void intrusion() {
     leaf.OnEspionageDetected(f.a, f.b);
     check(pulses == 2, "repeated detection");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(Ally(f.events));
+    CheckFreshRequirement(DeclaredFriend(f.events));
+    CheckFreshRequirement(DefensivePact(f.events));
+    CheckFreshRequirement(Delegation(f.events));
+    CheckFreshRequirement(DemandReceived(f.events));
+    CheckFreshRequirement(Denounced(f.events));
+    CheckFreshRequirement(DenouncedFriend(f.events));
+    CheckFreshRequirement(EspionageIntrusionDetected(f.events));
+    CheckFreshRequirement(HadFriendlyMeeting(f.events));
+    CheckFreshRequirement(OpenBorders(f.events));
+    CheckFreshRequirement(ResidentEmbassy(f.events));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     registration();
     friendships();
     directed();
@@ -222,11 +241,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::Ally
-// XP2 test 0x24fc750
-void test_0x24fc750() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24fc750";
-}
 // XP2 test 0x2373f10
 void test_0x2373f10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -246,11 +260,6 @@ void test_0x2373fa0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DeclaredFriend
-// XP2 test 0x25092d0
-void test_0x25092d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25092d0";
-}
 // XP2 test 0x2378520
 void test_0x2378520() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -270,11 +279,6 @@ void test_0x23783d0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DefensivePact
-// XP2 test 0x2509b00
-void test_0x2509b00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2509b00";
-}
 // XP2 test 0x2378860
 void test_0x2378860() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -294,11 +298,6 @@ void test_0x2378740() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::Delegation
-// XP2 test 0x250a330
-void test_0x250a330() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250a330";
-}
 // XP2 test 0x2378b80
 void test_0x2378b80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -318,11 +317,6 @@ void test_0x2378a40() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DemandReceived
-// XP2 test 0x250ab50
-void test_0x250ab50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250ab50";
-}
 // XP2 test 0x2378e20
 void test_0x2378e20() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -342,11 +336,6 @@ void test_0x2378d60() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::Denounced
-// XP2 test 0x250b370
-void test_0x250b370() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250b370";
-}
 // XP2 test 0x2379160
 void test_0x2379160() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -366,11 +355,6 @@ void test_0x2379020() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DenouncedFriend
-// XP2 test 0x250bb90
-void test_0x250bb90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250bb90";
-}
 // XP2 test 0x2379400
 void test_0x2379400() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -390,11 +374,6 @@ void test_0x2379340() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::EspionageIntrusionDetected
-// XP2 test 0x250d3a0
-void test_0x250d3a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250d3a0";
-}
 // XP2 test 0x2379aa0
 void test_0x2379aa0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -414,11 +393,6 @@ void test_0x23799e0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::HadFriendlyMeeting
-// XP2 test 0x25115d0
-void test_0x25115d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25115d0";
-}
 // XP2 test 0x237ab90
 void test_0x237ab90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -438,11 +412,6 @@ void test_0x237aad0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::OpenBorders
-// XP2 test 0x25125d0
-void test_0x25125d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25125d0";
-}
 // XP2 test 0x237b100
 void test_0x237b100() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -462,11 +431,6 @@ void test_0x237ae70() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::ResidentEmbassy
-// XP2 test 0x254f6d0
-void test_0x254f6d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254f6d0";
-}
 // XP2 test 0x23915e0
 void test_0x23915e0() {
     // Arrange a direct call and check return, state, effects and RNG.

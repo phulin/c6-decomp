@@ -327,10 +327,6 @@ void PlayerSharesHomeContinent::OnCityDestroyed(const WorkerCityID* city) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAttackedContinent
-// XP2 pending 0x25bb390
-c6::requirements::PlayerAttackedContinent::PlayerAttackedContinent() {
-    throw "TODO: reconstruct 0x25bb390";
-}
 // XP2 pending 0x23b7fe0
 c6::requirements::PlayerAttackedContinent::~PlayerAttackedContinent() {
     throw "TODO: reconstruct 0x23b7fe0";
@@ -351,10 +347,6 @@ void c6::requirements::PlayerAttackedContinent::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCoastalCities
-// XP2 pending 0x25bc3e0
-c6::requirements::PlayerCoastalCities::PlayerCoastalCities() {
-    throw "TODO: reconstruct 0x25bc3e0";
-}
 // XP2 pending 0x23b87f0
 c6::requirements::PlayerCoastalCities::~PlayerCoastalCities() {
     throw "TODO: reconstruct 0x23b87f0";
@@ -375,10 +367,6 @@ void c6::requirements::PlayerCoastalCities::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent
-// XP2 pending 0x25c27a0
-c6::requirements::PlayerHasCityOnEmergencyPlotContinent::PlayerHasCityOnEmergencyPlotContinent() {
-    throw "TODO: reconstruct 0x25c27a0";
-}
 // XP2 pending 0x23bc8c0
 c6::requirements::PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent() {
     throw "TODO: reconstruct 0x23bc8c0";
@@ -399,10 +387,6 @@ void c6::requirements::PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo(GameEf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMountainCities
-// XP2 pending 0x25cd7b0
-c6::requirements::PlayerMountainCities::PlayerMountainCities() {
-    throw "TODO: reconstruct 0x25cd7b0";
-}
 // XP2 pending 0x23c1220
 c6::requirements::PlayerMountainCities::~PlayerMountainCities() {
     throw "TODO: reconstruct 0x23c1220";
@@ -423,10 +407,6 @@ void c6::requirements::PlayerMountainCities::GetTypeInfo(GameEffects::TypeInfo &
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerOnNonHomeContinent
-// XP2 pending 0x25cf0b0
-c6::requirements::PlayerOnNonHomeContinent::PlayerOnNonHomeContinent() {
-    throw "TODO: reconstruct 0x25cf0b0";
-}
 // XP2 pending 0x23c20d0
 c6::requirements::PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent() {
     throw "TODO: reconstruct 0x23c20d0";
@@ -447,10 +427,6 @@ void c6::requirements::PlayerOnNonHomeContinent::GetTypeInfo(GameEffects::TypeIn
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerPeacefulOnContinent
-// XP2 pending 0x25cf910
-c6::requirements::PlayerPeacefulOnContinent::PlayerPeacefulOnContinent() {
-    throw "TODO: reconstruct 0x25cf910";
-}
 // XP2 pending 0x23c25b0
 c6::requirements::PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent() {
     throw "TODO: reconstruct 0x23c25b0";
@@ -471,10 +447,6 @@ void c6::requirements::PlayerPeacefulOnContinent::GetTypeInfo(GameEffects::TypeI
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerSharesHomeContinent
-// XP2 pending 0x25d1160
-c6::requirements::PlayerSharesHomeContinent::PlayerSharesHomeContinent() {
-    throw "TODO: reconstruct 0x25d1160";
-}
 // XP2 pending 0x23c3130
 c6::requirements::PlayerSharesHomeContinent::~PlayerSharesHomeContinent() {
     throw "TODO: reconstruct 0x23c3130";

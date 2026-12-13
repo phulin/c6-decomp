@@ -77,7 +77,8 @@ public:
 };
 
 struct FriendlyCityOccupied final : CityEventRequirement {
-    using CityEventRequirement::CityEventRequirement;
+    // Linux XP2 RVA 0x250e3c0
+    explicit FriendlyCityOccupied(CityEventSignals& events) : CityEventRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -86,8 +87,6 @@ struct FriendlyCityOccupied final : CityEventRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::FriendlyCityOccupied
 public:
-    // XP2 declaration 0x250e3c0
-    FriendlyCityOccupied();
     // XP2 declaration 0x2379e90
     // XP2 declaration 0x2379ef0
     virtual ~FriendlyCityOccupied();  // virtual slot 0
@@ -97,7 +96,8 @@ public:
 };
 
 struct CityConverted final : CityEventRequirement {
-    using CityEventRequirement::CityEventRequirement;
+    // Linux XP2 RVA 0x25a6240
+    explicit CityConverted(CityEventSignals& events) : CityEventRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -106,8 +106,6 @@ struct CityConverted final : CityEventRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityConverted
 public:
-    // XP2 declaration 0x25a6240
-    CityConverted();
     // XP2 declaration 0x23b00e0
     // XP2 declaration 0x23b0140
     virtual ~CityConverted();  // virtual slot 0
@@ -117,7 +115,8 @@ public:
 };
 
 struct CityLiberated final : CityEventRequirement {
-    using CityEventRequirement::CityEventRequirement;
+    // Linux XP2 RVA 0x25acb20
+    explicit CityLiberated(CityEventSignals& events) : CityEventRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -128,8 +127,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityLiberated
 public:
-    // XP2 declaration 0x25acb20
-    CityLiberated();
     // XP2 declaration 0x23b3620
     // XP2 declaration 0x23b3680
     virtual ~CityLiberated();  // virtual slot 0
@@ -139,7 +136,8 @@ public:
 };
 
 struct CityOccupied final : CityEventRequirement {
-    using CityEventRequirement::CityEventRequirement;
+    // Linux XP2 RVA 0x25ad350
+    explicit CityOccupied(CityEventSignals& events) : CityEventRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -153,8 +151,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityOccupied
 public:
-    // XP2 declaration 0x25ad350
-    CityOccupied();
     // XP2 declaration 0x23b3b60
     // XP2 declaration 0x23b3c50
     virtual ~CityOccupied();  // virtual slot 0
@@ -164,7 +160,8 @@ public:
 };
 
 struct CityOwnerAllyIsAtWar final : CityEventRequirement {
-    using CityEventRequirement::CityEventRequirement;
+    // Linux XP2 RVA 0x25adbd0
+    explicit CityOwnerAllyIsAtWar(CityEventSignals& events) : CityEventRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -175,8 +172,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityOwnerAllyIsAtWar
 public:
-    // XP2 declaration 0x25adbd0
-    CityOwnerAllyIsAtWar();
     // XP2 declaration 0x23b41a0
     // XP2 declaration 0x23b4220
     virtual ~CityOwnerAllyIsAtWar();  // virtual slot 0
@@ -186,7 +181,8 @@ public:
 };
 
 struct CityRazed final : CityEventRequirement {
-    using CityEventRequirement::CityEventRequirement;
+    // Linux XP2 RVA 0x25ae3f0
+    explicit CityRazed(CityEventSignals& events) : CityEventRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -197,8 +193,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityRazed
 public:
-    // XP2 declaration 0x25ae3f0
-    CityRazed();
     // XP2 declaration 0x23b43e0
     // XP2 declaration 0x23b4440
     virtual ~CityRazed();  // virtual slot 0

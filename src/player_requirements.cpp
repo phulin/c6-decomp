@@ -473,10 +473,6 @@ bool PlayerIsEmergencyTarget::OnInitialize(const Parameters& p) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFinishedResearch
-// XP2 pending 0x251c610
-c6::requirements::PlayerFinishedResearch::PlayerFinishedResearch() {
-    throw "TODO: reconstruct 0x251c610";
-}
 // XP2 pending 0x237ec80
 c6::requirements::PlayerFinishedResearch::~PlayerFinishedResearch() {
     throw "TODO: reconstruct 0x237ec80";
@@ -517,10 +513,6 @@ void c6::requirements::PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasAtLeastNumCities
-// XP2 pending 0x25c1730
-c6::requirements::PlayerHasAtLeastNumCities::PlayerHasAtLeastNumCities() {
-    throw "TODO: reconstruct 0x25c1730";
-}
 // XP2 pending 0x23bc2e0
 c6::requirements::PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
     throw "TODO: reconstruct 0x23bc2e0";
@@ -541,10 +533,6 @@ void c6::requirements::PlayerHasAtLeastNumCities::GetTypeInfo(GameEffects::TypeI
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasBuilding
-// XP2 pending 0x25c1f90
-c6::requirements::PlayerHasBuilding::PlayerHasBuilding() {
-    throw "TODO: reconstruct 0x25c1f90";
-}
 // XP2 pending 0x23bc6c0
 c6::requirements::PlayerHasBuilding::~PlayerHasBuilding() {
     throw "TODO: reconstruct 0x23bc6c0";
@@ -565,10 +553,6 @@ void c6::requirements::PlayerHasBuilding::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCivic
-// XP2 pending 0x251fcd0
-c6::requirements::PlayerHasCivic::PlayerHasCivic() {
-    throw "TODO: reconstruct 0x251fcd0";
-}
 // XP2 pending 0x2380150
 c6::requirements::PlayerHasCivic::~PlayerHasCivic() {
     throw "TODO: reconstruct 0x2380150";
@@ -617,10 +601,6 @@ void c6::requirements::PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeI
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDarkAge
-// XP2 pending 0x25c2fb0
-c6::requirements::PlayerHasDarkAge::PlayerHasDarkAge() {
-    throw "TODO: reconstruct 0x25c2fb0";
-}
 // XP2 pending 0x23bcbc0
 c6::requirements::PlayerHasDarkAge::~PlayerHasDarkAge() {
     throw "TODO: reconstruct 0x23bcbc0";
@@ -641,10 +621,6 @@ void c6::requirements::PlayerHasDarkAge::GetTypeInfo(GameEffects::TypeInfo & inf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDistrict
-// XP2 pending 0x25c39c0
-c6::requirements::PlayerHasDistrict::PlayerHasDistrict() {
-    throw "TODO: reconstruct 0x25c39c0";
-}
 // XP2 pending 0x23bce80
 c6::requirements::PlayerHasDistrict::~PlayerHasDistrict() {
     throw "TODO: reconstruct 0x23bce80";
@@ -665,10 +641,6 @@ void c6::requirements::PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGoldenAge
-// XP2 pending 0x25c51f0
-c6::requirements::PlayerHasGoldenAge::PlayerHasGoldenAge() {
-    throw "TODO: reconstruct 0x25c51f0";
-}
 // XP2 pending 0x23bd610
 c6::requirements::PlayerHasGoldenAge::~PlayerHasGoldenAge() {
     throw "TODO: reconstruct 0x23bd610";
@@ -689,10 +661,6 @@ void c6::requirements::PlayerHasGoldenAge::GetTypeInfo(GameEffects::TypeInfo & i
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasSameGovernment
-// XP2 pending 0x2529ef0
-c6::requirements::PlayerHasSameGovernment::PlayerHasSameGovernment() {
-    throw "TODO: reconstruct 0x2529ef0";
-}
 // XP2 pending 0x23851f0
 c6::requirements::PlayerHasSameGovernment::~PlayerHasSameGovernment() {
     throw "TODO: reconstruct 0x23851f0";
@@ -713,10 +681,6 @@ void c6::requirements::PlayerHasSameGovernment::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasTechnology
-// XP2 pending 0x252a910
-c6::requirements::PlayerHasTechnology::PlayerHasTechnology() {
-    throw "TODO: reconstruct 0x252a910";
-}
 // XP2 pending 0x2385850
 c6::requirements::PlayerHasTechnology::~PlayerHasTechnology() {
     throw "TODO: reconstruct 0x2385850";
@@ -757,10 +721,6 @@ void c6::requirements::PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsHuman
-// XP2 pending 0x252dd20
-c6::requirements::PlayerIsHuman::PlayerIsHuman() {
-    throw "TODO: reconstruct 0x252dd20";
-}
 // XP2 pending 0x2386280
 c6::requirements::PlayerIsHuman::~PlayerIsHuman() {
     throw "TODO: reconstruct 0x2386280";

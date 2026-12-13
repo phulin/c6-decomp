@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/game_requirements.hpp"
 
 #include "c6/eras.hpp"
@@ -159,9 +160,19 @@ void feature() {
     f.args.feature = -1;
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing definition cannot match empty plot");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEraAtLeastExpansion(f.data));
+    CheckFreshRequirement(GameEraAtMostExpansion(f.data));
+    CheckFreshRequirement(GameEraIs(f.data));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     registration();
     era_thresholds();
     levels();
@@ -193,11 +204,6 @@ void test_0x2377b50() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraAtLeastExpansion
-// XP2 test 0x25b2530
-void test_0x25b2530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b2530";
-}
 // XP2 test 0x23b4f30
 void test_0x23b4f30() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -217,11 +223,6 @@ void test_0x23b4de0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraAtMostExpansion
-// XP2 test 0x25b2d40
-void test_0x25b2d40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b2d40";
-}
 // XP2 test 0x23b51b0
 void test_0x23b51b0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -241,11 +242,6 @@ void test_0x23b5060() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameEraIs
-// XP2 test 0x25b3550
-void test_0x25b3550() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b3550";
-}
 // XP2 test 0x23b5430
 void test_0x23b5430() {
     // Arrange a direct call and check return, state, effects and RNG.

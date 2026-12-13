@@ -39,7 +39,9 @@ protected:
 
 class PlayerHasDesiredLuxury final : public ResourceRequirement {
 public:
-    using ResourceRequirement::ResourceRequirement;
+    // Linux XP2 RVA 0x2523750
+    PlayerHasDesiredLuxury(PlayerQueries queries, ResourceQueries& resources)
+        : ResourceRequirement(std::move(queries), resources) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnLuxuriesChanged(const plot_yield::Plot*);
@@ -48,8 +50,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDesiredLuxury
 public:
-    // XP2 declaration 0x2523750
-    PlayerHasDesiredLuxury();
     // XP2 declaration 0x2381640
     // XP2 declaration 0x23817b0
     virtual ~PlayerHasDesiredLuxury();  // virtual slot 0
@@ -71,7 +71,9 @@ protected:
 
 class PlayerHasResourceVisibility final : public ResourceTypeRequirement {
 public:
-    using ResourceTypeRequirement::ResourceTypeRequirement;
+    // Linux XP2 RVA 0x25294d0
+    PlayerHasResourceVisibility(PlayerQueries queries, ResourceQueries& resources, Int resource)
+        : ResourceTypeRequirement(std::move(queries), resources, resource) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerResourceVisibilityChanged(const PlayerView*, Int);
@@ -79,8 +81,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceVisibility
 public:
-    // XP2 declaration 0x25294d0
-    PlayerHasResourceVisibility();
     // XP2 declaration 0x2385000
     // XP2 declaration 0x2385060
     virtual ~PlayerHasResourceVisibility();  // virtual slot 0
@@ -93,7 +93,9 @@ public:
 
 class PlayerHasResourceOwned final : public ResourceTypeRequirement {
 public:
-    using ResourceTypeRequirement::ResourceTypeRequirement;
+    // Linux XP2 RVA 0x25c74d0
+    PlayerHasResourceOwned(PlayerQueries queries, ResourceQueries& resources, Int resource)
+        : ResourceTypeRequirement(std::move(queries), resources, resource) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerResourcesChanged(const PlayerView*, Int);
@@ -101,8 +103,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceOwned
 public:
-    // XP2 declaration 0x25c74d0
-    PlayerHasResourceOwned();
     // XP2 declaration 0x23be530
     // XP2 declaration 0x23be590
     virtual ~PlayerHasResourceOwned();  // virtual slot 0
@@ -115,7 +115,9 @@ public:
 
 class PlayerHasResourceImproved final : public ResourceTypeRequirement {
 public:
-    using ResourceTypeRequirement::ResourceTypeRequirement;
+    // Linux XP2 RVA 0x2631460
+    PlayerHasResourceImproved(PlayerQueries queries, ResourceQueries& resources, Int resource)
+        : ResourceTypeRequirement(std::move(queries), resources, resource) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerResourcesChanged(const PlayerView*, Int);
@@ -123,8 +125,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasResourceImproved
 public:
-    // XP2 declaration 0x2631460
-    PlayerHasResourceImproved();
     // XP2 declaration 0x23f31c0
     // XP2 declaration 0x23f3220
     virtual ~PlayerHasResourceImproved();  // virtual slot 0

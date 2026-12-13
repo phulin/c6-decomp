@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/combat_requirements.hpp"
 
 #include "c6/combat_strength.hpp"
@@ -459,10 +460,19 @@ void results() {
     check(f.state_of<OpponentWasKilled>() == NeverMet && f.state_of<CombatResultsUnitDied>() == NeverMet,
           "missing attacker");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(AttackerPlotImprovementDefenseStrength(f.data));
+    CheckFreshRequirement(AttackerPlotImprovementTypeMatches(f.data));
+}
+
 } // namespace
 
 int main() {
     try {
+        test_constructors();
         registration();
         attacker_plot();
         types_and_players();
@@ -518,11 +528,6 @@ void test_0x23b4900() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotImprovementDefenseStrength
-// XP2 test 0x24fcf80
-void test_0x24fcf80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24fcf80";
-}
 // XP2 test 0x2374420
 void test_0x2374420() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -542,11 +547,6 @@ void test_0x2374150() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotImprovementTypeMatches
-// XP2 test 0x24fd840
-void test_0x24fd840() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24fd840";
-}
 // XP2 test 0x23747f0
 void test_0x23747f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -566,11 +566,6 @@ void test_0x2374650() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotRequirement
-// XP2 test 0x24fd020
-void test_0x24fd020() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24fd020";
-}
 // XP2 test 0x23744f0
 void test_0x23744f0() {
     // Arrange a direct call and check return, state, effects and RNG.

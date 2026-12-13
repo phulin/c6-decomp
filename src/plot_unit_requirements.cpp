@@ -650,10 +650,6 @@ bool PlotConditions::RegisterUnitPlot(modifiers::RequirementSystem& system, std:
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyTerritory
-// XP2 pending 0x25d32c0
-c6::requirements::PlotAdjacentFriendlyTerritory::PlotAdjacentFriendlyTerritory() {
-    throw "TODO: reconstruct 0x25d32c0";
-}
 // XP2 pending 0x23c4a60
 c6::requirements::PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory() {
     throw "TODO: reconstruct 0x23c4a60";
@@ -670,10 +666,6 @@ void c6::requirements::PlotAdjacentFriendlyTerritory::GetTypeInfo(GameEffects::T
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches
-// XP2 pending 0x253aba0
-c6::requirements::PlotAdjacentFriendlyUnitTagMatches::PlotAdjacentFriendlyUnitTagMatches() {
-    throw "TODO: reconstruct 0x253aba0";
-}
 // XP2 pending 0x238a860
 c6::requirements::PlotAdjacentFriendlyUnitTagMatches::~PlotAdjacentFriendlyUnitTagMatches() {
     throw "TODO: reconstruct 0x238a860";
@@ -690,10 +682,6 @@ void c6::requirements::PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffec
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches
-// XP2 pending 0x253b9f0
-c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::PlotAdjacentFriendlyUnitTypeMatches() {
-    throw "TODO: reconstruct 0x253b9f0";
-}
 // XP2 pending 0x238b030
 c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::~PlotAdjacentFriendlyUnitTypeMatches() {
     throw "TODO: reconstruct 0x238b030";
@@ -710,10 +698,6 @@ void c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::GetTypeInfo(GameEffe
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToOwner
-// XP2 pending 0x253f490
-c6::requirements::PlotAdjacentToOwner::PlotAdjacentToOwner() {
-    throw "TODO: reconstruct 0x253f490";
-}
 // XP2 pending 0x238c130
 c6::requirements::PlotAdjacentToOwner::~PlotAdjacentToOwner() {
     throw "TODO: reconstruct 0x238c130";
@@ -730,10 +714,6 @@ void c6::requirements::PlotAdjacentToOwner::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToOwnerAtWar
-// XP2 pending 0x25d4310
-c6::requirements::PlotAdjacentToOwnerAtWar::PlotAdjacentToOwnerAtWar() {
-    throw "TODO: reconstruct 0x25d4310";
-}
 // XP2 pending 0x23c52d0
 c6::requirements::PlotAdjacentToOwnerAtWar::~PlotAdjacentToOwnerAtWar() {
     throw "TODO: reconstruct 0x23c52d0";
@@ -750,10 +730,6 @@ void c6::requirements::PlotAdjacentToOwnerAtWar::GetTypeInfo(GameEffects::TypeIn
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentUnitTypeMatches
-// XP2 pending 0x2540d00
-c6::requirements::PlotAdjacentUnitTypeMatches::PlotAdjacentUnitTypeMatches() {
-    throw "TODO: reconstruct 0x2540d00";
-}
 // XP2 pending 0x238c950
 c6::requirements::PlotAdjacentUnitTypeMatches::~PlotAdjacentUnitTypeMatches() {
     throw "TODO: reconstruct 0x238c950";
@@ -770,10 +746,6 @@ void c6::requirements::PlotAdjacentUnitTypeMatches::GetTypeInfo(GameEffects::Typ
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches
-// XP2 pending 0x25d98c0
-c6::requirements::PlotNearbyFriendlyUnitTagMatches::PlotNearbyFriendlyUnitTagMatches() {
-    throw "TODO: reconstruct 0x25d98c0";
-}
 // XP2 pending 0x23c7e90
 c6::requirements::PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches() {
     throw "TODO: reconstruct 0x23c7e90";
@@ -790,10 +762,6 @@ void c6::requirements::PlotNearbyFriendlyUnitTagMatches::GetTypeInfo(GameEffects
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitCityHasAnyDistrict
-// XP2 pending 0x25da120
-c6::requirements::PlotUnitCityHasAnyDistrict::PlotUnitCityHasAnyDistrict() {
-    throw "TODO: reconstruct 0x25da120";
-}
 // XP2 pending 0x23c84c0
 c6::requirements::PlotUnitCityHasAnyDistrict::~PlotUnitCityHasAnyDistrict() {
     throw "TODO: reconstruct 0x23c84c0";
@@ -810,10 +778,6 @@ void c6::requirements::PlotUnitCityHasAnyDistrict::GetTypeInfo(GameEffects::Type
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner
-// XP2 pending 0x25da9d0
-c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotUnitCityHasDistrictSameOwner() {
-    throw "TODO: reconstruct 0x25da9d0";
-}
 // XP2 pending 0x23c8b50
 c6::requirements::PlotUnitCityHasDistrictSameOwner::~PlotUnitCityHasDistrictSameOwner() {
     throw "TODO: reconstruct 0x23c8b50";
@@ -830,10 +794,6 @@ void c6::requirements::PlotUnitCityHasDistrictSameOwner::GetTypeInfo(GameEffects
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitEmbarked
-// XP2 pending 0x25db230
-c6::requirements::PlotUnitEmbarked::PlotUnitEmbarked() {
-    throw "TODO: reconstruct 0x25db230";
-}
 // XP2 pending 0x23c8e70
 c6::requirements::PlotUnitEmbarked::~PlotUnitEmbarked() {
     throw "TODO: reconstruct 0x23c8e70";
@@ -850,10 +810,6 @@ void c6::requirements::PlotUnitEmbarked::GetTypeInfo(GameEffects::TypeInfo & inf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitFlanked
-// XP2 pending 0x254cde0
-c6::requirements::PlotUnitFlanked::PlotUnitFlanked() {
-    throw "TODO: reconstruct 0x254cde0";
-}
 // XP2 pending 0x2390140
 c6::requirements::PlotUnitFlanked::~PlotUnitFlanked() {
     throw "TODO: reconstruct 0x2390140";
@@ -870,10 +826,6 @@ void c6::requirements::PlotUnitFlanked::GetTypeInfo(GameEffects::TypeInfo & info
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitTypeMatches
-// XP2 pending 0x254d5f0
-c6::requirements::PlotUnitTypeMatches::PlotUnitTypeMatches() {
-    throw "TODO: reconstruct 0x254d5f0";
-}
 // XP2 pending 0x2390600
 c6::requirements::PlotUnitTypeMatches::~PlotUnitTypeMatches() {
     throw "TODO: reconstruct 0x2390600";

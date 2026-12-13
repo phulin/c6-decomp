@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/standing_requirements.hpp"
 #include "c6/relations.hpp"
 #include "c6/score.hpp"
@@ -387,10 +388,32 @@ void cities() {
     f.subject.score.cities = views;
     check(happiness.Test() == NotMet, "happiness uses per-city averages");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlayerBuiltWonder(f.players, f.data));
+    CheckFreshRequirement(PlayerExplorationLead(f.players, f.data));
+    CheckFreshRequirement(PlayerHasAtLeastNumMilitaryUnits(f.players, f.data));
+    CheckFreshRequirement(PlayerIncomeLead(f.players, f.data));
+    CheckFreshRequirement(PlayerMilitaryStrengthLead(f.players, f.data));
+    CheckFreshRequirement(PlayerYieldLead(f.players, f.data));
+    CheckFreshRequirement(PlayerCanEverEarnGreatPersonClass(f.players, f.data));
+    CheckFreshRequirement(PlayerGotGreatPerson(f.players, f.data));
+    CheckFreshRequirement(PlayerHappinessLead(f.players, f.data));
+    CheckFreshRequirement(PlayerPillageLead(f.players, f.data));
+    CheckFreshRequirement(PlayerPopulationLead(f.players, f.data));
+    CheckFreshRequirement(PlayerTourismLead(f.players, f.data));
+    CheckFreshRequirement(PlayerWallThreshold(f.players, f.data));
+    CheckFreshRequirement(PlayerDiploVPLead(f.players, f.data));
+    CheckFreshRequirement(PlayerFavorLead(f.players, f.data));
+}
+
 }
 
 int main() {
     try {
+        test_constructors();
         standings();
         live_tourism();
         economy();
@@ -405,11 +428,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerBuiltWonder
-// XP2 test 0x2517500
-void test_0x2517500() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2517500";
-}
 // XP2 test 0x237c1a0
 void test_0x237c1a0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -429,11 +447,6 @@ void test_0x237c060() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCanEverEarnGreatPersonClass
-// XP2 test 0x25bbba0
-void test_0x25bbba0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bbba0";
-}
 // XP2 test 0x23b8350
 void test_0x23b8350() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -453,11 +466,6 @@ void test_0x23b8230() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDiploVPLead
-// XP2 test 0x262eca0
-void test_0x262eca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x262eca0";
-}
 // XP2 test 0x23f2910
 void test_0x23f2910() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -482,11 +490,6 @@ void test_0x23f2770() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerExplorationLead
-// XP2 test 0x251be00
-void test_0x251be00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x251be00";
-}
 // XP2 test 0x237e900
 void test_0x237e900() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -511,11 +514,6 @@ void test_0x237e760() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFavorLead
-// XP2 test 0x262f4b0
-void test_0x262f4b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x262f4b0";
-}
 // XP2 test 0x23f2ca0
 void test_0x23f2ca0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -540,11 +538,6 @@ void test_0x23f2b00() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerGotGreatPerson
-// XP2 test 0x25bfe00
-void test_0x25bfe00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bfe00";
-}
 // XP2 test 0x23bb240
 void test_0x23bb240() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -564,11 +557,6 @@ void test_0x23bb0b0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHappinessLead
-// XP2 test 0x25c0630
-void test_0x25c0630() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c0630";
-}
 // XP2 test 0x23bb7f0
 void test_0x23bb7f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -593,11 +581,6 @@ void test_0x23bb430() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits
-// XP2 test 0x251f4b0
-void test_0x251f4b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x251f4b0";
-}
 // XP2 test 0x237fb40
 void test_0x237fb40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -617,11 +600,6 @@ void test_0x237f970() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIncomeLead
-// XP2 test 0x252bd30
-void test_0x252bd30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x252bd30";
-}
 // XP2 test 0x2385b20
 void test_0x2385b20() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -646,11 +624,6 @@ void test_0x2385980() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMilitaryStrengthLead
-// XP2 test 0x2534770
-void test_0x2534770() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2534770";
-}
 // XP2 test 0x23880e0
 void test_0x23880e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -675,11 +648,6 @@ void test_0x2387ee0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerPillageLead
-// XP2 test 0x25d0120
-void test_0x25d0120() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d0120";
-}
 // XP2 test 0x23c2980
 void test_0x23c2980() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -704,11 +672,6 @@ void test_0x23c27e0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerPopulationLead
-// XP2 test 0x25d0930
-void test_0x25d0930() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d0930";
-}
 // XP2 test 0x23c2d60
 void test_0x23c2d60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -733,11 +696,6 @@ void test_0x23c2b30() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerTourismLead
-// XP2 test 0x25d19c0
-void test_0x25d19c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d19c0";
-}
 // XP2 test 0x23c3650
 void test_0x23c3650() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -762,11 +720,6 @@ void test_0x23c34b0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerWallThreshold
-// XP2 test 0x25d21c0
-void test_0x25d21c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d21c0";
-}
 // XP2 test 0x23c4240
 void test_0x23c4240() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -786,11 +739,6 @@ void test_0x23c3830() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerYieldLead
-// XP2 test 0x2539250
-void test_0x2539250() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2539250";
-}
 // XP2 test 0x2389c10
 void test_0x2389c10() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/relation_requirements.hpp"
 
 #include "c6/congress.hpp"
@@ -301,7 +302,7 @@ void contact_checks() {
           "missing subject interface");
 }
 
-void history() {
+void test_history() {
     Fixture f;
     PlayerAtWarAndHaveMet seen(f.q, f.r);
     f.war(1, 2, 5);
@@ -424,15 +425,38 @@ void emergency_level() {
     level.OnAllianceLevelIncreased(0, 1, 2);
     check(!level.IsMet(), "roster updated");
 }
+
+void test_constructors() {
+    WarFixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(CultureBombed(f.q, f.r));
+    CheckFreshRequirement(PlayerDealEnacted(f.q, f.r));
+    CheckFreshRequirement(PlayerHasMet(f.q, f.r));
+    CheckFreshRequirement(PlayerIsNeighbor(f.q, f.data));
+    CheckFreshRequirement(PlayerMetXTurnsAgo(f.q, f.r));
+    CheckFreshRequirement(PlayerTurnStarted(f.q, f.r));
+    CheckFreshRequirement(PlayerWithShieldOrOnIt(f.q, f.r));
+    CheckFreshRequirement(PlayerAllianceLevelWithPlayer(f.q, f.r));
+    CheckFreshRequirement(PlayerAtWarAndHaveMet(f.q, f.r));
+    CheckFreshRequirement(PlayerAtWarWithNeighbor(f.q, f.data));
+    CheckFreshRequirement(PlayerDeclaredWar(f.q, f.data));
+    CheckFreshRequirement(PlayerHasActiveAllianceOfAtLeastLevel(f.q, f.r));
+    CheckFreshRequirement(PlayerHasManyAlliances(f.q, f.r));
+    CheckFreshRequirement(PlayerIsAtPeace(f.q, f.r));
+    CheckFreshRequirement(PlayerIsAtPeaceWithAllMajors(f.q, f.r));
+    CheckFreshRequirement(PlayerIsAtWar(f.q, f.r));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     culture_bombed();
     neighbors();
     declarations();
     deal_events();
     contact_checks();
-    history();
+    test_history();
     peace();
     alliances();
     emergency_level();
@@ -444,11 +468,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CultureBombed
-// XP2 test 0x25088a0
-void test_0x25088a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25088a0";
-}
 // XP2 test 0x2378240
 void test_0x2378240() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -473,11 +492,6 @@ void test_0x2378180() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAllianceLevelWithPlayer
-// XP2 test 0x25b86b0
-void test_0x25b86b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b86b0";
-}
 // XP2 test 0x23b6e60
 void test_0x23b6e60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -502,11 +516,6 @@ void test_0x23b6ef0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAtWarAndHaveMet
-// XP2 test 0x25b9b00
-void test_0x25b9b00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b9b00";
-}
 // XP2 test 0x23b7590
 void test_0x23b7590() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -531,11 +540,6 @@ void test_0x23b73a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAtWarWithNeighbor
-// XP2 test 0x25bab70
-void test_0x25bab70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bab70";
-}
 // XP2 test 0x23b7ce0
 void test_0x23b7ce0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -560,11 +564,6 @@ void test_0x23b7b90() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDealEnacted
-// XP2 test 0x2519570
-void test_0x2519570() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2519570";
-}
 // XP2 test 0x237d1a0
 void test_0x237d1a0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -584,11 +583,6 @@ void test_0x237d0e0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDeclaredWar
-// XP2 test 0x25bdcc0
-void test_0x25bdcc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bdcc0";
-}
 // XP2 test 0x23b9730
 void test_0x23b9730() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -613,11 +607,6 @@ void test_0x23b9430() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel
-// XP2 test 0x25c0ec0
-void test_0x25c0ec0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c0ec0";
-}
 // XP2 test 0x23bbbb0
 void test_0x23bbbb0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -642,11 +631,6 @@ void test_0x23bbc90() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasManyAlliances
-// XP2 test 0x25c6cc0
-void test_0x25c6cc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c6cc0";
-}
 // XP2 test 0x23be290
 void test_0x23be290() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -671,11 +655,6 @@ void test_0x23be110() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasMet
-// XP2 test 0x25265a0
-void test_0x25265a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25265a0";
-}
 // XP2 test 0x2383650
 void test_0x2383650() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -700,11 +679,6 @@ void test_0x2383590() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsAtPeace
-// XP2 test 0x25c7cf0
-void test_0x25c7cf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c7cf0";
-}
 // XP2 test 0x23be940
 void test_0x23be940() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -729,11 +703,6 @@ void test_0x23be660() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors
-// XP2 test 0x25c8560
-void test_0x25c8560() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c8560";
-}
 // XP2 test 0x23bee00
 void test_0x23bee00() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -758,11 +727,6 @@ void test_0x23bec50() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsAtWar
-// XP2 test 0x25c8db0
-void test_0x25c8db0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c8db0";
-}
 // XP2 test 0x23bf1a0
 void test_0x23bf1a0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -787,11 +751,6 @@ void test_0x23bf010() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsNeighbor
-// XP2 test 0x252f510
-void test_0x252f510() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x252f510";
-}
 // XP2 test 0x2386530
 void test_0x2386530() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -816,11 +775,6 @@ void test_0x23865d0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMetXTurnsAgo
-// XP2 test 0x2533f40
-void test_0x2533f40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2533f40";
-}
 // XP2 test 0x2387c60
 void test_0x2387c60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -845,11 +799,6 @@ void test_0x2387a80() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerTurnStarted
-// XP2 test 0x2537a10
-void test_0x2537a10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2537a10";
-}
 // XP2 test 0x2389370
 void test_0x2389370() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -869,11 +818,6 @@ void test_0x23892b0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerWithShieldOrOnIt
-// XP2 test 0x2538a20
-void test_0x2538a20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2538a20";
-}
 // XP2 test 0x23897a0
 void test_0x23897a0() {
     // Arrange a direct call and check return, state, effects and RNG.

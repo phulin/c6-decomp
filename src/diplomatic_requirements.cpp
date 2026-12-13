@@ -261,10 +261,6 @@ void PlayerIsSharingInfo::OnUpdate(View first, View second) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::NearCultureBorder
-// XP2 pending 0x25b4f50
-c6::requirements::NearCultureBorder::NearCultureBorder() {
-    throw "TODO: reconstruct 0x25b4f50";
-}
 // XP2 pending 0x23b5ca0
 c6::requirements::NearCultureBorder::~NearCultureBorder() {
     throw "TODO: reconstruct 0x23b5ca0";
@@ -281,10 +277,6 @@ void c6::requirements::NearCultureBorder::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCivilized
-// XP2 pending 0x2518530
-c6::requirements::PlayerCivilized::PlayerCivilized() {
-    throw "TODO: reconstruct 0x2518530";
-}
 // XP2 pending 0x237c980
 c6::requirements::PlayerCivilized::~PlayerCivilized() {
     throw "TODO: reconstruct 0x237c980";
@@ -301,10 +293,6 @@ void c6::requirements::PlayerCivilized::GetTypeInfo(GameEffects::TypeInfo & info
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsNotWarmonger
-// XP2 pending 0x252fd00
-c6::requirements::PlayerIsNotWarmonger::PlayerIsNotWarmonger() {
-    throw "TODO: reconstruct 0x252fd00";
-}
 // XP2 pending 0x2386a10
 c6::requirements::PlayerIsNotWarmonger::~PlayerIsNotWarmonger() {
     throw "TODO: reconstruct 0x2386a10";
@@ -321,10 +309,6 @@ void c6::requirements::PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo &
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSameReligion
-// XP2 pending 0x25ca610
-c6::requirements::PlayerIsSameReligion::PlayerIsSameReligion() {
-    throw "TODO: reconstruct 0x25ca610";
-}
 // XP2 pending 0x23bf800
 c6::requirements::PlayerIsSameReligion::~PlayerIsSameReligion() {
     throw "TODO: reconstruct 0x23bf800";
@@ -341,10 +325,6 @@ void c6::requirements::PlayerIsSameReligion::GetTypeInfo(GameEffects::TypeInfo &
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSharingInfo
-// XP2 pending 0x25cbe10
-c6::requirements::PlayerIsSharingInfo::PlayerIsSharingInfo() {
-    throw "TODO: reconstruct 0x25cbe10";
-}
 // XP2 pending 0x23c0240
 c6::requirements::PlayerIsSharingInfo::~PlayerIsSharingInfo() {
     throw "TODO: reconstruct 0x23c0240";

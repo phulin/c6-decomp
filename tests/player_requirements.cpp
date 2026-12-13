@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/player_requirements.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/eras.hpp"
@@ -371,9 +372,26 @@ void construction() {
     f.signals.district.Emit(0, false);
     check(district.GetState() == AlwaysMet && !unknown.IsMet(), "complete district");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlayerFinishedResearch(f.queries));
+    CheckFreshRequirement(PlayerHasCivic(f.queries, 1));
+    CheckFreshRequirement(PlayerHasSameGovernment(f.queries));
+    CheckFreshRequirement(PlayerHasTechnology(f.queries, 1));
+    CheckFreshRequirement(PlayerIsHuman(f.queries));
+    CheckFreshRequirement(PlayerHasAtLeastNumCities(f.queries));
+    CheckFreshRequirement(PlayerHasBuilding(f.queries, 1));
+    CheckFreshRequirement(PlayerHasDarkAge(f.queries));
+    CheckFreshRequirement(PlayerHasDistrict(f.queries, 1));
+    CheckFreshRequirement(PlayerHasGoldenAge(f.queries));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     constants();
     progress();
     differential();
@@ -391,11 +409,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFinishedResearch
-// XP2 test 0x251c610
-void test_0x251c610() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x251c610";
-}
 // XP2 test 0x237ec80
 void test_0x237ec80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -444,11 +457,6 @@ void test_0x237f460() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasAtLeastNumCities
-// XP2 test 0x25c1730
-void test_0x25c1730() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c1730";
-}
 // XP2 test 0x23bc2e0
 void test_0x23bc2e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -473,11 +481,6 @@ void test_0x23bc010() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasBuilding
-// XP2 test 0x25c1f90
-void test_0x25c1f90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c1f90";
-}
 // XP2 test 0x23bc6c0
 void test_0x23bc6c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -502,11 +505,6 @@ void test_0x23bc5a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCivic
-// XP2 test 0x251fcd0
-void test_0x251fcd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x251fcd0";
-}
 // XP2 test 0x2380150
 void test_0x2380150() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -565,11 +563,6 @@ void test_0x2380ed0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDarkAge
-// XP2 test 0x25c2fb0
-void test_0x25c2fb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c2fb0";
-}
 // XP2 test 0x23bcbc0
 void test_0x23bcbc0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -594,11 +587,6 @@ void test_0x23bcb00() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDistrict
-// XP2 test 0x25c39c0
-void test_0x25c39c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c39c0";
-}
 // XP2 test 0x23bce80
 void test_0x23bce80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -623,11 +611,6 @@ void test_0x23bcd60() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGoldenAge
-// XP2 test 0x25c51f0
-void test_0x25c51f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c51f0";
-}
 // XP2 test 0x23bd610
 void test_0x23bd610() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -652,11 +635,6 @@ void test_0x23bd550() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasSameGovernment
-// XP2 test 0x2529ef0
-void test_0x2529ef0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2529ef0";
-}
 // XP2 test 0x23851f0
 void test_0x23851f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -681,11 +659,6 @@ void test_0x2385130() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasTechnology
-// XP2 test 0x252a910
-void test_0x252a910() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x252a910";
-}
 // XP2 test 0x2385850
 void test_0x2385850() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -734,11 +707,6 @@ void test_0x23bf640() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsHuman
-// XP2 test 0x252dd20
-void test_0x252dd20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x252dd20";
-}
 // XP2 test 0x2386280
 void test_0x2386280() {
     // Arrange a direct call and check return, state, effects and RNG.

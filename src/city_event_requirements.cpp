@@ -315,10 +315,6 @@ void CityRazed::OnCityRazed(Int previous, const WorkerCityID* city) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityConverted
-// XP2 pending 0x25a6240
-c6::requirements::CityConverted::CityConverted() {
-    throw "TODO: reconstruct 0x25a6240";
-}
 // XP2 pending 0x23b00e0
 c6::requirements::CityConverted::~CityConverted() {
     throw "TODO: reconstruct 0x23b00e0";
@@ -335,10 +331,6 @@ void c6::requirements::CityConverted::GetTypeInfo(GameEffects::TypeInfo & info) 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityLiberated
-// XP2 pending 0x25acb20
-c6::requirements::CityLiberated::CityLiberated() {
-    throw "TODO: reconstruct 0x25acb20";
-}
 // XP2 pending 0x23b3620
 c6::requirements::CityLiberated::~CityLiberated() {
     throw "TODO: reconstruct 0x23b3620";
@@ -355,10 +347,6 @@ void c6::requirements::CityLiberated::GetTypeInfo(GameEffects::TypeInfo & info) 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityOccupied
-// XP2 pending 0x25ad350
-c6::requirements::CityOccupied::CityOccupied() {
-    throw "TODO: reconstruct 0x25ad350";
-}
 // XP2 pending 0x23b3b60
 c6::requirements::CityOccupied::~CityOccupied() {
     throw "TODO: reconstruct 0x23b3b60";
@@ -391,10 +379,6 @@ void c6::requirements::CityOriginalOwner::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityOwnerAllyIsAtWar
-// XP2 pending 0x25adbd0
-c6::requirements::CityOwnerAllyIsAtWar::CityOwnerAllyIsAtWar() {
-    throw "TODO: reconstruct 0x25adbd0";
-}
 // XP2 pending 0x23b41a0
 c6::requirements::CityOwnerAllyIsAtWar::~CityOwnerAllyIsAtWar() {
     throw "TODO: reconstruct 0x23b41a0";
@@ -411,10 +395,6 @@ void c6::requirements::CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo &
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityRazed
-// XP2 pending 0x25ae3f0
-c6::requirements::CityRazed::CityRazed() {
-    throw "TODO: reconstruct 0x25ae3f0";
-}
 // XP2 pending 0x23b43e0
 c6::requirements::CityRazed::~CityRazed() {
     throw "TODO: reconstruct 0x23b43e0";
@@ -447,10 +427,6 @@ void c6::requirements::CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::FriendlyCityOccupied
-// XP2 pending 0x250e3c0
-c6::requirements::FriendlyCityOccupied::FriendlyCityOccupied() {
-    throw "TODO: reconstruct 0x250e3c0";
-}
 // XP2 pending 0x2379e90
 c6::requirements::FriendlyCityOccupied::~FriendlyCityOccupied() {
     throw "TODO: reconstruct 0x2379e90";

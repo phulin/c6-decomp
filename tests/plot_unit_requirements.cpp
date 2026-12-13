@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/plot_unit_requirements.hpp"
 
 #include "c6/district_placement.hpp"
@@ -423,9 +424,28 @@ void flanked() {
     leaf.OnUnitMoved();
     check(leaf.GetState() == NeverMet, "missing context player");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlotNearbyFriendlyUnitTagMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentFriendlyUnitTagMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentFriendlyUnitTypeMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentToOwner(f.data));
+    CheckFreshRequirement(PlotAdjacentUnitTypeMatches(f.data));
+    CheckFreshRequirement(PlotUnitFlanked(f.data));
+    CheckFreshRequirement(PlotUnitTypeMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentFriendlyTerritory(f.data));
+    CheckFreshRequirement(PlotAdjacentToOwnerAtWar(f.data));
+    CheckFreshRequirement(PlotUnitCityHasAnyDistrict(f.data));
+    CheckFreshRequirement(PlotUnitCityHasDistrictSameOwner(f.data));
+    CheckFreshRequirement(PlotUnitEmbarked(f.data));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     registration();
     distance();
     war_distance();
@@ -444,11 +464,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyTerritory
-// XP2 test 0x25d32c0
-void test_0x25d32c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d32c0";
-}
 // XP2 test 0x23c4a60
 void test_0x23c4a60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -468,11 +483,6 @@ void test_0x23c4af0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches
-// XP2 test 0x253aba0
-void test_0x253aba0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x253aba0";
-}
 // XP2 test 0x238a860
 void test_0x238a860() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -492,11 +502,6 @@ void test_0x238a540() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches
-// XP2 test 0x253b9f0
-void test_0x253b9f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x253b9f0";
-}
 // XP2 test 0x238b030
 void test_0x238b030() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -516,11 +521,6 @@ void test_0x238ae20() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToOwner
-// XP2 test 0x253f490
-void test_0x253f490() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x253f490";
-}
 // XP2 test 0x238c130
 void test_0x238c130() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -540,11 +540,6 @@ void test_0x238bde0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToOwnerAtWar
-// XP2 test 0x25d4310
-void test_0x25d4310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d4310";
-}
 // XP2 test 0x23c52d0
 void test_0x23c52d0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -564,11 +559,6 @@ void test_0x23c4f90() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentUnitTypeMatches
-// XP2 test 0x2540d00
-void test_0x2540d00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2540d00";
-}
 // XP2 test 0x238c950
 void test_0x238c950() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -588,11 +578,6 @@ void test_0x238c810() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches
-// XP2 test 0x25d98c0
-void test_0x25d98c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d98c0";
-}
 // XP2 test 0x23c7e90
 void test_0x23c7e90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -612,11 +597,6 @@ void test_0x23c7c00() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitCityHasAnyDistrict
-// XP2 test 0x25da120
-void test_0x25da120() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25da120";
-}
 // XP2 test 0x23c84c0
 void test_0x23c84c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -636,11 +616,6 @@ void test_0x23c8160() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner
-// XP2 test 0x25da9d0
-void test_0x25da9d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25da9d0";
-}
 // XP2 test 0x23c8b50
 void test_0x23c8b50() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -660,11 +635,6 @@ void test_0x23c8760() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitEmbarked
-// XP2 test 0x25db230
-void test_0x25db230() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25db230";
-}
 // XP2 test 0x23c8e70
 void test_0x23c8e70() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -684,11 +654,6 @@ void test_0x23c8db0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitFlanked
-// XP2 test 0x254cde0
-void test_0x254cde0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254cde0";
-}
 // XP2 test 0x2390140
 void test_0x2390140() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -708,11 +673,6 @@ void test_0x2390080() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitTypeMatches
-// XP2 test 0x254d5f0
-void test_0x254d5f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254d5f0";
-}
 // XP2 test 0x2390600
 void test_0x2390600() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -286,10 +286,6 @@ void c6::requirements::CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(Gam
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer
-// XP2 pending 0x25ba350
-c6::requirements::PlayerAtWarWithEmergencyPlayer::PlayerAtWarWithEmergencyPlayer() {
-    throw "TODO: reconstruct 0x25ba350";
-}
 // XP2 pending 0x23b78c0
 c6::requirements::PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer() {
     throw "TODO: reconstruct 0x23b78c0";
@@ -370,10 +366,6 @@ void c6::requirements::PlayerGotLowTierScoreInEmergency::GetTypeInfo(GameEffects
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer
-// XP2 pending 0x25c41d0
-c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::PlayerHasEnvoyWithEmergencyPlayer() {
-    throw "TODO: reconstruct 0x25c41d0";
-}
 // XP2 pending 0x23bcfc0
 c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer() {
     throw "TODO: reconstruct 0x23bcfc0";
@@ -394,10 +386,6 @@ void c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::GetTypeInfo(GameEffect
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerInJointEmergency
-// XP2 pending 0x26324a0
-c6::requirements::PlayerInJointEmergency::PlayerInJointEmergency() {
-    throw "TODO: reconstruct 0x26324a0";
-}
 // XP2 pending 0x23f38a0
 c6::requirements::PlayerInJointEmergency::~PlayerInJointEmergency() {
     throw "TODO: reconstruct 0x23f38a0";

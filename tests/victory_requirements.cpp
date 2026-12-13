@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasHighestRankInAnyVictory
-// XP2 test 0x25c64b0
-void test_0x25c64b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c64b0";
-}
 // XP2 test 0x23bde00
 void test_0x23bde00() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -54,11 +49,6 @@ void test_0x23f3440() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsCloseToVictory
-// XP2 test 0x252d500
-void test_0x252d500() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x252d500";
-}
 // XP2 test 0x2385f10
 void test_0x2385f10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -78,11 +68,6 @@ void test_0x2386050() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TouristsExceedStaycationers
-// XP2 test 0x2554c80
-void test_0x2554c80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2554c80";
-}
 // XP2 test 0x2395c60
 void test_0x2395c60() {
     // Arrange a direct call and check return, state, effects and RNG.

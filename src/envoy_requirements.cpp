@@ -345,10 +345,6 @@ void PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken(View sender, View, Int)
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCityStateProtector
-// XP2 pending 0x2517d20
-c6::requirements::PlayerCityStateProtector::PlayerCityStateProtector() {
-    throw "TODO: reconstruct 0x2517d20";
-}
 // XP2 pending 0x237c560
 c6::requirements::PlayerCityStateProtector::~PlayerCityStateProtector() {
     throw "TODO: reconstruct 0x237c560";
@@ -369,10 +365,6 @@ void c6::requirements::PlayerCityStateProtector::GetTypeInfo(GameEffects::TypeIn
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCompetingMinors
-// XP2 pending 0x25bcc40
-c6::requirements::PlayerCompetingMinors::PlayerCompetingMinors() {
-    throw "TODO: reconstruct 0x25bcc40";
-}
 // XP2 pending 0x23b8d70
 c6::requirements::PlayerCompetingMinors::~PlayerCompetingMinors() {
     throw "TODO: reconstruct 0x23b8d70";
@@ -393,10 +385,6 @@ void c6::requirements::PlayerCompetingMinors::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerConqueringAllyingMinors
-// XP2 pending 0x25bd460
-c6::requirements::PlayerConqueringAllyingMinors::PlayerConqueringAllyingMinors() {
-    throw "TODO: reconstruct 0x25bd460";
-}
 // XP2 pending 0x23b9150
 c6::requirements::PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors() {
     throw "TODO: reconstruct 0x23b9150";
@@ -417,10 +405,6 @@ void c6::requirements::PlayerConqueringAllyingMinors::GetTypeInfo(GameEffects::T
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGivenInfluenceTokens
-// XP2 pending 0x25c49e0
-c6::requirements::PlayerHasGivenInfluenceTokens::PlayerHasGivenInfluenceTokens() {
-    throw "TODO: reconstruct 0x25c49e0";
-}
 // XP2 pending 0x23bd3c0
 c6::requirements::PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens() {
     throw "TODO: reconstruct 0x23bd3c0";
@@ -441,10 +425,6 @@ void c6::requirements::PlayerHasGivenInfluenceTokens::GetTypeInfo(GameEffects::T
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerain
-// XP2 pending 0x25cc710
-c6::requirements::PlayerIsSuzerain::PlayerIsSuzerain() {
-    throw "TODO: reconstruct 0x25cc710";
-}
 // XP2 pending 0x23c0870
 c6::requirements::PlayerIsSuzerain::~PlayerIsSuzerain() {
     throw "TODO: reconstruct 0x23c0870";
@@ -465,10 +445,6 @@ void c6::requirements::PlayerIsSuzerain::GetTypeInfo(GameEffects::TypeInfo & inf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerainBonusEnabled
-// XP2 pending 0x26334a0
-c6::requirements::PlayerIsSuzerainBonusEnabled::PlayerIsSuzerainBonusEnabled() {
-    throw "TODO: reconstruct 0x26334a0";
-}
 // XP2 pending 0x23f3d20
 c6::requirements::PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled() {
     throw "TODO: reconstruct 0x23f3d20";
@@ -489,10 +465,6 @@ void c6::requirements::PlayerIsSuzerainBonusEnabled::GetTypeInfo(GameEffects::Ty
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerainXType
-// XP2 pending 0x25ccf70
-c6::requirements::PlayerIsSuzerainXType::PlayerIsSuzerainXType() {
-    throw "TODO: reconstruct 0x25ccf70";
-}
 // XP2 pending 0x23c0c90
 c6::requirements::PlayerIsSuzerainXType::~PlayerIsSuzerainXType() {
     throw "TODO: reconstruct 0x23c0c90";
@@ -513,10 +485,6 @@ void c6::requirements::PlayerIsSuzerainXType::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerNotCompetingMinors
-// XP2 pending 0x25ce010
-c6::requirements::PlayerNotCompetingMinors::PlayerNotCompetingMinors() {
-    throw "TODO: reconstruct 0x25ce010";
-}
 // XP2 pending 0x23c17d0
 c6::requirements::PlayerNotCompetingMinors::~PlayerNotCompetingMinors() {
     throw "TODO: reconstruct 0x23c17d0";
@@ -537,10 +505,6 @@ void c6::requirements::PlayerNotCompetingMinors::GetTypeInfo(GameEffects::TypeIn
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerNotInvolvedMinors
-// XP2 pending 0x25ce840
-c6::requirements::PlayerNotInvolvedMinors::PlayerNotInvolvedMinors() {
-    throw "TODO: reconstruct 0x25ce840";
-}
 // XP2 pending 0x23c1bb0
 c6::requirements::PlayerNotInvolvedMinors::~PlayerNotInvolvedMinors() {
     throw "TODO: reconstruct 0x23c1bb0";

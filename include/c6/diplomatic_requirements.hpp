@@ -55,7 +55,8 @@ protected:
 
 class PlayerCivilized final : public DiplomaticRequirement {
 public:
-    using DiplomaticRequirement::DiplomaticRequirement;
+    // Linux XP2 RVA 0x2518530
+    explicit PlayerCivilized(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -67,8 +68,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCivilized
 public:
-    // XP2 declaration 0x2518530
-    PlayerCivilized();
     // XP2 declaration 0x237c980
     // XP2 declaration 0x237c9e0
     virtual ~PlayerCivilized();  // virtual slot 0
@@ -79,7 +78,8 @@ public:
 
 class PlayerIsNotWarmonger final : public DiplomaticRequirement {
 public:
-    using DiplomaticRequirement::DiplomaticRequirement;
+    // Linux XP2 RVA 0x252fd00
+    explicit PlayerIsNotWarmonger(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -88,8 +88,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsNotWarmonger
 public:
-    // XP2 declaration 0x252fd00
-    PlayerIsNotWarmonger();
     // XP2 declaration 0x2386a10
     // XP2 declaration 0x2386a70
     virtual ~PlayerIsNotWarmonger();  // virtual slot 0
@@ -100,7 +98,8 @@ public:
 
 class NearCultureBorder final : public DiplomaticRequirement {
 public:
-    using DiplomaticRequirement::DiplomaticRequirement;
+    // Linux XP2 RVA 0x25b4f50
+    explicit NearCultureBorder(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -111,8 +110,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::NearCultureBorder
 public:
-    // XP2 declaration 0x25b4f50
-    NearCultureBorder();
     // XP2 declaration 0x23b5ca0
     // XP2 declaration 0x23b5d00
     virtual ~NearCultureBorder();  // virtual slot 0
@@ -123,7 +120,8 @@ public:
 
 class PlayerIsSameReligion final : public DiplomaticRequirement {
 public:
-    using DiplomaticRequirement::DiplomaticRequirement;
+    // Linux XP2 RVA 0x25ca610
+    explicit PlayerIsSameReligion(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -133,8 +131,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSameReligion
 public:
-    // XP2 declaration 0x25ca610
-    PlayerIsSameReligion();
     // XP2 declaration 0x23bf800
     // XP2 declaration 0x23bf860
     virtual ~PlayerIsSameReligion();  // virtual slot 0
@@ -145,7 +141,8 @@ public:
 
 class PlayerIsSharingInfo final : public DiplomaticRequirement {
 public:
-    using DiplomaticRequirement::DiplomaticRequirement;
+    // Linux XP2 RVA 0x25cbe10
+    explicit PlayerIsSharingInfo(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -156,8 +153,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSharingInfo
 public:
-    // XP2 declaration 0x25cbe10
-    PlayerIsSharingInfo();
     // XP2 declaration 0x23c0240
     // XP2 declaration 0x23c03b0
     virtual ~PlayerIsSharingInfo();  // virtual slot 0

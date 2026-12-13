@@ -302,10 +302,6 @@ State PlayerIsReligionFounder::Test() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityFollowsPantheon
-// XP2 pending 0x24fe310
-c6::requirements::CityFollowsPantheon::CityFollowsPantheon() {
-    throw "TODO: reconstruct 0x24fe310";
-}
 // XP2 pending 0x2374c10
 c6::requirements::CityFollowsPantheon::~CityFollowsPantheon() {
     throw "TODO: reconstruct 0x2374c10";
@@ -326,10 +322,6 @@ void c6::requirements::CityFollowsPantheon::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityFollowsReligion
-// XP2 pending 0x24fed20
-c6::requirements::CityFollowsReligion::CityFollowsReligion() {
-    throw "TODO: reconstruct 0x24fed20";
-}
 // XP2 pending 0x2374e40
 c6::requirements::CityFollowsReligion::~CityFollowsReligion() {
     throw "TODO: reconstruct 0x2374e40";
@@ -350,10 +342,6 @@ void c6::requirements::CityFollowsReligion::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::FoundedNoReligion
-// XP2 pending 0x250dbb0
-c6::requirements::FoundedNoReligion::FoundedNoReligion() {
-    throw "TODO: reconstruct 0x250dbb0";
-}
 // XP2 pending 0x2379ce0
 c6::requirements::FoundedNoReligion::~FoundedNoReligion() {
     throw "TODO: reconstruct 0x2379ce0";
@@ -374,10 +362,6 @@ void c6::requirements::FoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedNoReligion
-// XP2 pending 0x25bf5f0
-c6::requirements::PlayerFoundedNoReligion::PlayerFoundedNoReligion() {
-    throw "TODO: reconstruct 0x25bf5f0";
-}
 // XP2 pending 0x23bafc0
 c6::requirements::PlayerFoundedNoReligion::~PlayerFoundedNoReligion() {
     throw "TODO: reconstruct 0x23bafc0";
@@ -398,10 +382,6 @@ void c6::requirements::PlayerFoundedNoReligion::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedOurReligion
-// XP2 pending 0x251d240
-c6::requirements::PlayerFoundedOurReligion::PlayerFoundedOurReligion() {
-    throw "TODO: reconstruct 0x251d240";
-}
 // XP2 pending 0x237efe0
 c6::requirements::PlayerFoundedOurReligion::~PlayerFoundedOurReligion() {
     throw "TODO: reconstruct 0x237efe0";
@@ -422,10 +402,6 @@ void c6::requirements::PlayerFoundedOurReligion::GetTypeInfo(GameEffects::TypeIn
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFoundedReligionWithBelief
-// XP2 pending 0x251da50
-c6::requirements::PlayerFoundedReligionWithBelief::PlayerFoundedReligionWithBelief() {
-    throw "TODO: reconstruct 0x251da50";
-}
 // XP2 pending 0x237f300
 c6::requirements::PlayerFoundedReligionWithBelief::~PlayerFoundedReligionWithBelief() {
     throw "TODO: reconstruct 0x237f300";
@@ -446,10 +422,6 @@ void c6::requirements::PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects:
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasPantheon
-// XP2 pending 0x2528cb0
-c6::requirements::PlayerHasPantheon::PlayerHasPantheon() {
-    throw "TODO: reconstruct 0x2528cb0";
-}
 // XP2 pending 0x2384d70
 c6::requirements::PlayerHasPantheon::~PlayerHasPantheon() {
     throw "TODO: reconstruct 0x2384d70";
@@ -490,10 +462,6 @@ void c6::requirements::PlayerIsReligionFounder::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMajorityReligionIsOwner
-// XP2 pending 0x2532f10
-c6::requirements::PlayerMajorityReligionIsOwner::PlayerMajorityReligionIsOwner() {
-    throw "TODO: reconstruct 0x2532f10";
-}
 // XP2 pending 0x23874b0
 c6::requirements::PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner() {
     throw "TODO: reconstruct 0x23874b0";
@@ -514,10 +482,6 @@ void c6::requirements::PlayerMajorityReligionIsOwner::GetTypeInfo(GameEffects::T
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerReligionNotReceived
-// XP2 pending 0x2535f80
-c6::requirements::PlayerReligionNotReceived::PlayerReligionNotReceived() {
-    throw "TODO: reconstruct 0x2535f80";
-}
 // XP2 pending 0x2388930
 c6::requirements::PlayerReligionNotReceived::~PlayerReligionNotReceived() {
     throw "TODO: reconstruct 0x2388930";
@@ -538,10 +502,6 @@ void c6::requirements::PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeI
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerReligionReceived
-// XP2 pending 0x2536790
-c6::requirements::PlayerReligionReceived::PlayerReligionReceived() {
-    throw "TODO: reconstruct 0x2536790";
-}
 // XP2 pending 0x2388c20
 c6::requirements::PlayerReligionReceived::~PlayerReligionReceived() {
     throw "TODO: reconstruct 0x2388c20";

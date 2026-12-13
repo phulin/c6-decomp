@@ -30,7 +30,8 @@ protected:
 };
 
 struct Ally final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x24fc750
+    explicit Ally(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -39,8 +40,6 @@ struct Ally final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::Ally
 public:
-    // XP2 declaration 0x24fc750
-    Ally();
     // XP2 declaration 0x2373f10
     // XP2 declaration 0x2373f70
     virtual ~Ally();  // virtual slot 0
@@ -50,7 +49,8 @@ public:
 };
 
 struct DeclaredFriend final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x25092d0
+    explicit DeclaredFriend(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -60,8 +60,6 @@ struct DeclaredFriend final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DeclaredFriend
 public:
-    // XP2 declaration 0x25092d0
-    DeclaredFriend();
     // XP2 declaration 0x2378520
     // XP2 declaration 0x23785a0
     virtual ~DeclaredFriend();  // virtual slot 0
@@ -71,7 +69,8 @@ public:
 };
 
 struct DefensivePact final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x2509b00
+    explicit DefensivePact(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -80,8 +79,6 @@ struct DefensivePact final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DefensivePact
 public:
-    // XP2 declaration 0x2509b00
-    DefensivePact();
     // XP2 declaration 0x2378860
     // XP2 declaration 0x23788e0
     virtual ~DefensivePact();  // virtual slot 0
@@ -91,7 +88,8 @@ public:
 };
 
 struct Delegation final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x250a330
+    explicit Delegation(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -100,8 +98,6 @@ struct Delegation final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::Delegation
 public:
-    // XP2 declaration 0x250a330
-    Delegation();
     // XP2 declaration 0x2378b80
     // XP2 declaration 0x2378c00
     virtual ~Delegation();  // virtual slot 0
@@ -111,7 +107,8 @@ public:
 };
 
 struct DemandReceived final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x250ab50
+    explicit DemandReceived(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -120,8 +117,6 @@ struct DemandReceived final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DemandReceived
 public:
-    // XP2 declaration 0x250ab50
-    DemandReceived();
     // XP2 declaration 0x2378e20
     // XP2 declaration 0x2378e80
     virtual ~DemandReceived();  // virtual slot 0
@@ -131,7 +126,8 @@ public:
 };
 
 struct Denounced final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x250b370
+    explicit Denounced(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -141,8 +137,6 @@ struct Denounced final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::Denounced
 public:
-    // XP2 declaration 0x250b370
-    Denounced();
     // XP2 declaration 0x2379160
     // XP2 declaration 0x23791e0
     virtual ~Denounced();  // virtual slot 0
@@ -152,7 +146,8 @@ public:
 };
 
 struct DenouncedFriend final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x250bb90
+    explicit DenouncedFriend(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -161,8 +156,6 @@ struct DenouncedFriend final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::DenouncedFriend
 public:
-    // XP2 declaration 0x250bb90
-    DenouncedFriend();
     // XP2 declaration 0x2379400
     // XP2 declaration 0x2379460
     virtual ~DenouncedFriend();  // virtual slot 0
@@ -172,7 +165,8 @@ public:
 };
 
 struct EspionageIntrusionDetected final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x250d3a0
+    explicit EspionageIntrusionDetected(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -181,8 +175,6 @@ struct EspionageIntrusionDetected final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::EspionageIntrusionDetected
 public:
-    // XP2 declaration 0x250d3a0
-    EspionageIntrusionDetected();
     // XP2 declaration 0x2379aa0
     // XP2 declaration 0x2379b00
     virtual ~EspionageIntrusionDetected();  // virtual slot 0
@@ -192,7 +184,8 @@ public:
 };
 
 struct HadFriendlyMeeting final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x25115d0
+    explicit HadFriendlyMeeting(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -201,8 +194,6 @@ struct HadFriendlyMeeting final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::HadFriendlyMeeting
 public:
-    // XP2 declaration 0x25115d0
-    HadFriendlyMeeting();
     // XP2 declaration 0x237ab90
     // XP2 declaration 0x237abf0
     virtual ~HadFriendlyMeeting();  // virtual slot 0
@@ -212,7 +203,8 @@ public:
 };
 
 struct OpenBorders final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x25125d0
+    explicit OpenBorders(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -225,8 +217,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::OpenBorders
 public:
-    // XP2 declaration 0x25125d0
-    OpenBorders();
     // XP2 declaration 0x237b100
     // XP2 declaration 0x237b1b0
     virtual ~OpenBorders();  // virtual slot 0
@@ -236,7 +226,8 @@ public:
 };
 
 struct ResidentEmbassy final : TreatyRequirement {
-    using TreatyRequirement::TreatyRequirement;
+    // Linux XP2 RVA 0x254f6d0
+    explicit ResidentEmbassy(TreatySignals& events) : TreatyRequirement(events) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -245,8 +236,6 @@ struct ResidentEmbassy final : TreatyRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::ResidentEmbassy
 public:
-    // XP2 declaration 0x254f6d0
-    ResidentEmbassy();
     // XP2 declaration 0x23915e0
     // XP2 declaration 0x2391660
     virtual ~ResidentEmbassy();  // virtual slot 0

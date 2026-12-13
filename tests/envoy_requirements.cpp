@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/envoy_requirements.hpp"
 
 #include "c6/diplomatic_collections.hpp"
@@ -313,9 +314,25 @@ void protection() {
     f.params.subject = f.params.context;
     check(unbounded.Initialize(f.params) && !unbounded.IsMet(), "self excluded");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlayerCityStateProtector(f.q, f.envoys));
+    CheckFreshRequirement(PlayerCompetingMinors(f.q, f.envoys));
+    CheckFreshRequirement(PlayerConqueringAllyingMinors(f.q, f.envoys));
+    CheckFreshRequirement(PlayerHasGivenInfluenceTokens(f.q, f.envoys));
+    CheckFreshRequirement(PlayerIsSuzerain(f.q, f.envoys));
+    CheckFreshRequirement(PlayerIsSuzerainXType(f.q, f.envoys, 1));
+    CheckFreshRequirement(PlayerNotCompetingMinors(f.q, f.envoys));
+    CheckFreshRequirement(PlayerNotInvolvedMinors(f.q, f.envoys));
+    CheckFreshRequirement(PlayerIsSuzerainBonusEnabled(f.q, f.envoys));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     shared();
     tokens();
     suzerain();
@@ -332,11 +349,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCityStateProtector
-// XP2 test 0x2517d20
-void test_0x2517d20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2517d20";
-}
 // XP2 test 0x237c560
 void test_0x237c560() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -361,11 +373,6 @@ void test_0x237c370() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCompetingMinors
-// XP2 test 0x25bcc40
-void test_0x25bcc40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bcc40";
-}
 // XP2 test 0x23b8d70
 void test_0x23b8d70() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -390,11 +397,6 @@ void test_0x23b8c30() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerConqueringAllyingMinors
-// XP2 test 0x25bd460
-void test_0x25bd460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bd460";
-}
 // XP2 test 0x23b9150
 void test_0x23b9150() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -419,11 +421,6 @@ void test_0x23b8f70() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGivenInfluenceTokens
-// XP2 test 0x25c49e0
-void test_0x25c49e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c49e0";
-}
 // XP2 test 0x23bd3c0
 void test_0x23bd3c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -448,11 +445,6 @@ void test_0x23bd280() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerain
-// XP2 test 0x25cc710
-void test_0x25cc710() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25cc710";
-}
 // XP2 test 0x23c0870
 void test_0x23c0870() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -477,11 +469,6 @@ void test_0x23c0620() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerainBonusEnabled
-// XP2 test 0x26334a0
-void test_0x26334a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26334a0";
-}
 // XP2 test 0x23f3d20
 void test_0x23f3d20() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -506,11 +493,6 @@ void test_0x23f3c60() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerainXType
-// XP2 test 0x25ccf70
-void test_0x25ccf70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ccf70";
-}
 // XP2 test 0x23c0c90
 void test_0x23c0c90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -535,11 +517,6 @@ void test_0x23c0b10() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerNotCompetingMinors
-// XP2 test 0x25ce010
-void test_0x25ce010() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ce010";
-}
 // XP2 test 0x23c17d0
 void test_0x23c17d0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -564,11 +541,6 @@ void test_0x23c1710() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerNotInvolvedMinors
-// XP2 test 0x25ce840
-void test_0x25ce840() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ce840";
-}
 // XP2 test 0x23c1bb0
 void test_0x23c1bb0() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -39,6 +39,7 @@ struct CombatConditions {
 
 class AttackerPlotRequirement : public SimpleRequirement {
 public:
+    // Linux XP2 RVA 0x24fd020
     explicit AttackerPlotRequirement(CombatConditions& data) : data_(data) {}
     bool IsFixedPlot();
     const Map::Plot* GetPlot() const;
@@ -57,8 +58,6 @@ protected:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotRequirement
 public:
-    // XP2 declaration 0x24fd020
-    AttackerPlotRequirement();
 protected:
     // XP2 declaration 0x23744f0
     // XP2 declaration 0x2374920
@@ -69,7 +68,8 @@ protected:
 };
 
 struct AttackerPlotImprovementDefenseStrength final : AttackerPlotRequirement {
-    using AttackerPlotRequirement::AttackerPlotRequirement;
+    // Linux XP2 RVA 0x24fcf80
+    explicit AttackerPlotImprovementDefenseStrength(CombatConditions& data) : AttackerPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AttackerPlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot*) override;
@@ -80,8 +80,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotImprovementDefenseStrength
 public:
-    // XP2 declaration 0x24fcf80
-    AttackerPlotImprovementDefenseStrength();
     // XP2 declaration 0x2374420
     // XP2 declaration 0x2374550
     virtual ~AttackerPlotImprovementDefenseStrength();  // virtual slot 0
@@ -91,7 +89,8 @@ public:
 };
 
 struct AttackerPlotImprovementTypeMatches final : AttackerPlotRequirement {
-    using AttackerPlotRequirement::AttackerPlotRequirement;
+    // Linux XP2 RVA 0x24fd840
+    explicit AttackerPlotImprovementTypeMatches(CombatConditions& data) : AttackerPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AttackerPlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot*) override;
@@ -102,8 +101,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AttackerPlotImprovementTypeMatches
 public:
-    // XP2 declaration 0x24fd840
-    AttackerPlotImprovementTypeMatches();
     // XP2 declaration 0x23747f0
     // XP2 declaration 0x2374870
     virtual ~AttackerPlotImprovementTypeMatches();  // virtual slot 0

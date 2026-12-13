@@ -31,6 +31,7 @@ protected:
 
 class PlayerHasGivenInfluenceTokens final : public EnvoyRequirement {
 public:
+    // Linux XP2 RVA 0x25c49e0
     PlayerHasGivenInfluenceTokens(PlayerQueries queries, EnvoyQueries& envoys, Int minimum_q8 = 0)
         : EnvoyRequirement(std::move(queries), envoys), minimum_(minimum_q8 >> 8) {}
     bool OnInitialize(const Parameters&) override;
@@ -42,8 +43,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGivenInfluenceTokens
 public:
-    // XP2 declaration 0x25c49e0
-    PlayerHasGivenInfluenceTokens();
     // XP2 declaration 0x23bd3c0
     // XP2 declaration 0x23bd420
     virtual ~PlayerHasGivenInfluenceTokens();  // virtual slot 0
@@ -56,7 +55,9 @@ public:
 
 class PlayerIsSuzerain final : public EnvoyRequirement {
 public:
-    using EnvoyRequirement::EnvoyRequirement;
+    // Linux XP2 RVA 0x25cc710
+    PlayerIsSuzerain(PlayerQueries queries, EnvoyQueries& envoys)
+        : EnvoyRequirement(std::move(queries), envoys) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerGaveInfluenceToken(View, View);
@@ -65,8 +66,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerain
 public:
-    // XP2 declaration 0x25cc710
-    PlayerIsSuzerain();
     // XP2 declaration 0x23c0870
     // XP2 declaration 0x23c0940
     virtual ~PlayerIsSuzerain();  // virtual slot 0
@@ -79,7 +78,9 @@ public:
 
 class PlayerIsSuzerainBonusEnabled final : public EnvoyRequirement {
 public:
-    using EnvoyRequirement::EnvoyRequirement;
+    // Linux XP2 RVA 0x26334a0
+    PlayerIsSuzerainBonusEnabled(PlayerQueries queries, EnvoyQueries& envoys)
+        : EnvoyRequirement(std::move(queries), envoys) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerSuzerainUniqueBonusDisableChanged(const PlayerView*, bool);
@@ -87,8 +88,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerainBonusEnabled
 public:
-    // XP2 declaration 0x26334a0
-    PlayerIsSuzerainBonusEnabled();
     // XP2 declaration 0x23f3d20
     // XP2 declaration 0x23f3d80
     virtual ~PlayerIsSuzerainBonusEnabled();  // virtual slot 0
@@ -101,6 +100,7 @@ public:
 
 class PlayerIsSuzerainXType final : public EnvoyRequirement {
 public:
+    // Linux XP2 RVA 0x25ccf70
     PlayerIsSuzerainXType(PlayerQueries queries, EnvoyQueries& envoys, Int leader, Int amount_q8 = 0)
         : EnvoyRequirement(std::move(queries), envoys), leader_(leader), amount_(amount_q8 >> 8) {}
     bool OnInitialize(const Parameters&) override;
@@ -112,8 +112,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsSuzerainXType
 public:
-    // XP2 declaration 0x25ccf70
-    PlayerIsSuzerainXType();
     // XP2 declaration 0x23c0c90
     // XP2 declaration 0x23c0d00
     virtual ~PlayerIsSuzerainXType();  // virtual slot 0
@@ -131,6 +129,7 @@ struct WarCountBounds {
 
 class PlayerCityStateProtector final : public EnvoyRequirement {
 public:
+    // Linux XP2 RVA 0x2517d20
     PlayerCityStateProtector(PlayerQueries queries, EnvoyQueries& envoys, WarCountBounds bounds = {})
         : EnvoyRequirement(std::move(queries), envoys), bounds_(bounds) {}
     bool OnInitialize(const Parameters&) override;
@@ -142,8 +141,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCityStateProtector
 public:
-    // XP2 declaration 0x2517d20
-    PlayerCityStateProtector();
     // XP2 declaration 0x237c560
     // XP2 declaration 0x237c5c0
     virtual ~PlayerCityStateProtector();  // virtual slot 0
@@ -156,6 +153,7 @@ public:
 
 class PlayerCompetingMinors final : public EnvoyRequirement {
 public:
+    // Linux XP2 RVA 0x25bcc40
     PlayerCompetingMinors(PlayerQueries queries, EnvoyQueries& envoys, Int percent_q8 = 0)
         : EnvoyRequirement(std::move(queries), envoys), percent_(percent_q8 >> 8) {}
     bool OnInitialize(const Parameters&) override;
@@ -167,8 +165,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerCompetingMinors
 public:
-    // XP2 declaration 0x25bcc40
-    PlayerCompetingMinors();
     // XP2 declaration 0x23b8d70
     // XP2 declaration 0x23b8dd0
     virtual ~PlayerCompetingMinors();  // virtual slot 0
@@ -181,7 +177,9 @@ public:
 
 class PlayerNotCompetingMinors final : public EnvoyRequirement {
 public:
-    using EnvoyRequirement::EnvoyRequirement;
+    // Linux XP2 RVA 0x25ce010
+    PlayerNotCompetingMinors(PlayerQueries queries, EnvoyQueries& envoys)
+        : EnvoyRequirement(std::move(queries), envoys) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerGaveInfluenceToken(View, View, Int);
@@ -189,8 +187,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerNotCompetingMinors
 public:
-    // XP2 declaration 0x25ce010
-    PlayerNotCompetingMinors();
     // XP2 declaration 0x23c17d0
     // XP2 declaration 0x23c1830
     virtual ~PlayerNotCompetingMinors();  // virtual slot 0
@@ -203,7 +199,9 @@ public:
 
 class PlayerConqueringAllyingMinors final : public EnvoyRequirement {
 public:
-    using EnvoyRequirement::EnvoyRequirement;
+    // Linux XP2 RVA 0x25bd460
+    PlayerConqueringAllyingMinors(PlayerQueries queries, EnvoyQueries& envoys)
+        : EnvoyRequirement(std::move(queries), envoys) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnWarDeclared(View, View, Int);
@@ -213,8 +211,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerConqueringAllyingMinors
 public:
-    // XP2 declaration 0x25bd460
-    PlayerConqueringAllyingMinors();
     // XP2 declaration 0x23b9150
     // XP2 declaration 0x23b9200
     virtual ~PlayerConqueringAllyingMinors();  // virtual slot 0
@@ -227,7 +223,9 @@ public:
 
 class PlayerNotInvolvedMinors final : public EnvoyRequirement {
 public:
-    using EnvoyRequirement::EnvoyRequirement;
+    // Linux XP2 RVA 0x25ce840
+    PlayerNotInvolvedMinors(PlayerQueries queries, EnvoyQueries& envoys)
+        : EnvoyRequirement(std::move(queries), envoys) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnWarDeclared(View, View, Int);
@@ -237,8 +235,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerNotInvolvedMinors
 public:
-    // XP2 declaration 0x25ce840
-    PlayerNotInvolvedMinors();
     // XP2 declaration 0x23c1bb0
     // XP2 declaration 0x23c1c60
     virtual ~PlayerNotInvolvedMinors();  // virtual slot 0

@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/emergency_requirements.hpp"
 
 #include "c6/dismissal_commands.hpp"
@@ -159,10 +160,20 @@ void turn() {
     }
     check(f.events.player_turn.Empty(), "turn unsubscription");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlayerAtWarWithEmergencyPlayer(f.q));
+    CheckFreshRequirement(PlayerHasEnvoyWithEmergencyPlayer(f.q));
+    CheckFreshRequirement(PlayerInJointEmergency(f.q));
+}
+
 } // namespace
 
 int main() {
     try {
+        test_constructors();
         constants();
         joint();
         turn();
@@ -250,11 +261,6 @@ void test_0x23f2430() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer
-// XP2 test 0x25ba350
-void test_0x25ba350() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ba350";
-}
 // XP2 test 0x23b78c0
 void test_0x23b78c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -351,11 +357,6 @@ void test_0x23f2fe0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer
-// XP2 test 0x25c41d0
-void test_0x25c41d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25c41d0";
-}
 // XP2 test 0x23bcfc0
 void test_0x23bcfc0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -380,11 +381,6 @@ void test_0x23bd050() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerInJointEmergency
-// XP2 test 0x26324a0
-void test_0x26324a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26324a0";
-}
 // XP2 test 0x23f38a0
 void test_0x23f38a0() {
     // Arrange a direct call and check return, state, effects and RNG.

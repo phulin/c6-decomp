@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/unit_requirements.hpp"
 
 #include "c6/congress.hpp"
@@ -308,9 +309,27 @@ void faith() {
     f.plot.city_id = UINT32_MAX;
     check(leaf.Test() == NotMet, "no owning city");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(UnitAdjacentToOwnerTerritory(f.data));
+    CheckFreshRequirement(UnitInEnemyTerritory(f.data));
+    CheckFreshRequirement(UnitInFormation(f.data));
+    CheckFreshRequirement(UnitInOwnerTerritory(f.data));
+    CheckFreshRequirement(UnitNearReligiousCity(f.data));
+    CheckFreshRequirement(UnitOnCoast(f.data));
+    CheckFreshRequirement(UnitOnHomeContinent(f.data));
+    CheckFreshRequirement(GreatPersonTypeMatches(f.data));
+    CheckFreshRequirement(UnitEmbarked(f.data));
+    CheckFreshRequirement(UnitInEmergencyTargetTerritory(f.data));
+    CheckFreshRequirement(UnitIsLevied(f.data));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     registration();
     great_person();
     constants();
@@ -326,11 +345,6 @@ int main() try {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GreatPersonTypeMatches
-// XP2 test 0x25b4530
-void test_0x25b4530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25b4530";
-}
 // XP2 test 0x23b58e0
 void test_0x23b58e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -350,11 +364,6 @@ void test_0x23b57a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitAdjacentToOwnerTerritory
-// XP2 test 0x2555490
-void test_0x2555490() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2555490";
-}
 // XP2 test 0x2395fd0
 void test_0x2395fd0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -393,11 +402,6 @@ void test_0x23968d0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitEmbarked
-// XP2 test 0x25de230
-void test_0x25de230() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25de230";
-}
 // XP2 test 0x23c9d60
 void test_0x23c9d60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -436,11 +440,6 @@ void test_0x2396a50() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInEmergencyTargetTerritory
-// XP2 test 0x25dea40
-void test_0x25dea40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25dea40";
-}
 // XP2 test 0x23c9f80
 void test_0x23c9f80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -460,11 +459,6 @@ void test_0x23c9ea0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInEnemyTerritory
-// XP2 test 0x255ae10
-void test_0x255ae10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x255ae10";
-}
 // XP2 test 0x2397190
 void test_0x2397190() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -484,11 +478,6 @@ void test_0x23970b0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInFormation
-// XP2 test 0x255b620
-void test_0x255b620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x255b620";
-}
 // XP2 test 0x2397460
 void test_0x2397460() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -508,11 +497,6 @@ void test_0x2397390() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInOwnerTerritory
-// XP2 test 0x255be40
-void test_0x255be40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x255be40";
-}
 // XP2 test 0x2397720
 void test_0x2397720() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -570,11 +554,6 @@ void test_0x23979c0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitIsLevied
-// XP2 test 0x26346e0
-void test_0x26346e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26346e0";
-}
 // XP2 test 0x23f4450
 void test_0x23f4450() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -594,11 +573,6 @@ void test_0x23f4380() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitNearReligiousCity
-// XP2 test 0x255d640
-void test_0x255d640() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x255d640";
-}
 // XP2 test 0x2397c90
 void test_0x2397c90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -618,11 +592,6 @@ void test_0x2397a30() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitOnCoast
-// XP2 test 0x255de90
-void test_0x255de90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x255de90";
-}
 // XP2 test 0x2398100
 void test_0x2398100() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -642,11 +611,6 @@ void test_0x2397fc0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitOnHomeContinent
-// XP2 test 0x255e6a0
-void test_0x255e6a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x255e6a0";
-}
 // XP2 test 0x2398350
 void test_0x2398350() {
     // Arrange a direct call and check return, state, effects and RNG.

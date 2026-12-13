@@ -536,10 +536,6 @@ bool UnitConditions::Register(modifiers::RequirementSystem& system, std::uint32_
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GreatPersonTypeMatches
-// XP2 pending 0x25b4530
-c6::requirements::GreatPersonTypeMatches::GreatPersonTypeMatches() {
-    throw "TODO: reconstruct 0x25b4530";
-}
 // XP2 pending 0x23b58e0
 c6::requirements::GreatPersonTypeMatches::~GreatPersonTypeMatches() {
     throw "TODO: reconstruct 0x23b58e0";
@@ -556,10 +552,6 @@ void c6::requirements::GreatPersonTypeMatches::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitAdjacentToOwnerTerritory
-// XP2 pending 0x2555490
-c6::requirements::UnitAdjacentToOwnerTerritory::UnitAdjacentToOwnerTerritory() {
-    throw "TODO: reconstruct 0x2555490";
-}
 // XP2 pending 0x2395fd0
 c6::requirements::UnitAdjacentToOwnerTerritory::~UnitAdjacentToOwnerTerritory() {
     throw "TODO: reconstruct 0x2395fd0";
@@ -592,10 +584,6 @@ void c6::requirements::UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitEmbarked
-// XP2 pending 0x25de230
-c6::requirements::UnitEmbarked::UnitEmbarked() {
-    throw "TODO: reconstruct 0x25de230";
-}
 // XP2 pending 0x23c9d60
 c6::requirements::UnitEmbarked::~UnitEmbarked() {
     throw "TODO: reconstruct 0x23c9d60";
@@ -628,10 +616,6 @@ void c6::requirements::UnitEraTypeMatches::GetTypeInfo(GameEffects::TypeInfo & i
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInEmergencyTargetTerritory
-// XP2 pending 0x25dea40
-c6::requirements::UnitInEmergencyTargetTerritory::UnitInEmergencyTargetTerritory() {
-    throw "TODO: reconstruct 0x25dea40";
-}
 // XP2 pending 0x23c9f80
 c6::requirements::UnitInEmergencyTargetTerritory::~UnitInEmergencyTargetTerritory() {
     throw "TODO: reconstruct 0x23c9f80";
@@ -648,10 +632,6 @@ void c6::requirements::UnitInEmergencyTargetTerritory::GetTypeInfo(GameEffects::
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInEnemyTerritory
-// XP2 pending 0x255ae10
-c6::requirements::UnitInEnemyTerritory::UnitInEnemyTerritory() {
-    throw "TODO: reconstruct 0x255ae10";
-}
 // XP2 pending 0x2397190
 c6::requirements::UnitInEnemyTerritory::~UnitInEnemyTerritory() {
     throw "TODO: reconstruct 0x2397190";
@@ -668,10 +648,6 @@ void c6::requirements::UnitInEnemyTerritory::GetTypeInfo(GameEffects::TypeInfo &
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInFormation
-// XP2 pending 0x255b620
-c6::requirements::UnitInFormation::UnitInFormation() {
-    throw "TODO: reconstruct 0x255b620";
-}
 // XP2 pending 0x2397460
 c6::requirements::UnitInFormation::~UnitInFormation() {
     throw "TODO: reconstruct 0x2397460";
@@ -688,10 +664,6 @@ void c6::requirements::UnitInFormation::GetTypeInfo(GameEffects::TypeInfo & info
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInOwnerTerritory
-// XP2 pending 0x255be40
-c6::requirements::UnitInOwnerTerritory::UnitInOwnerTerritory() {
-    throw "TODO: reconstruct 0x255be40";
-}
 // XP2 pending 0x2397720
 c6::requirements::UnitInOwnerTerritory::~UnitInOwnerTerritory() {
     throw "TODO: reconstruct 0x2397720";
@@ -740,10 +712,6 @@ void c6::requirements::UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitIsLevied
-// XP2 pending 0x26346e0
-c6::requirements::UnitIsLevied::UnitIsLevied() {
-    throw "TODO: reconstruct 0x26346e0";
-}
 // XP2 pending 0x23f4450
 c6::requirements::UnitIsLevied::~UnitIsLevied() {
     throw "TODO: reconstruct 0x23f4450";
@@ -760,10 +728,6 @@ void c6::requirements::UnitIsLevied::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitNearReligiousCity
-// XP2 pending 0x255d640
-c6::requirements::UnitNearReligiousCity::UnitNearReligiousCity() {
-    throw "TODO: reconstruct 0x255d640";
-}
 // XP2 pending 0x2397c90
 c6::requirements::UnitNearReligiousCity::~UnitNearReligiousCity() {
     throw "TODO: reconstruct 0x2397c90";
@@ -780,10 +744,6 @@ void c6::requirements::UnitNearReligiousCity::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitOnCoast
-// XP2 pending 0x255de90
-c6::requirements::UnitOnCoast::UnitOnCoast() {
-    throw "TODO: reconstruct 0x255de90";
-}
 // XP2 pending 0x2398100
 c6::requirements::UnitOnCoast::~UnitOnCoast() {
     throw "TODO: reconstruct 0x2398100";
@@ -800,10 +760,6 @@ void c6::requirements::UnitOnCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitOnHomeContinent
-// XP2 pending 0x255e6a0
-c6::requirements::UnitOnHomeContinent::UnitOnHomeContinent() {
-    throw "TODO: reconstruct 0x255e6a0";
-}
 // XP2 pending 0x2398350
 c6::requirements::UnitOnHomeContinent::~UnitOnHomeContinent() {
     throw "TODO: reconstruct 0x2398350";

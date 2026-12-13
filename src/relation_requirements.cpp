@@ -597,10 +597,6 @@ void PlayerWithShieldOrOnIt::OnDealEnacted(Int first, Int second, const deals::I
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CultureBombed
-// XP2 pending 0x25088a0
-c6::requirements::CultureBombed::CultureBombed() {
-    throw "TODO: reconstruct 0x25088a0";
-}
 // XP2 pending 0x2378240
 c6::requirements::CultureBombed::~CultureBombed() {
     throw "TODO: reconstruct 0x2378240";
@@ -621,10 +617,6 @@ void c6::requirements::CultureBombed::GetTypeInfo(GameEffects::TypeInfo & info) 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAllianceLevelWithPlayer
-// XP2 pending 0x25b86b0
-c6::requirements::PlayerAllianceLevelWithPlayer::PlayerAllianceLevelWithPlayer() {
-    throw "TODO: reconstruct 0x25b86b0";
-}
 // XP2 pending 0x23b6e60
 c6::requirements::PlayerAllianceLevelWithPlayer::~PlayerAllianceLevelWithPlayer() {
     throw "TODO: reconstruct 0x23b6e60";
@@ -645,10 +637,6 @@ void c6::requirements::PlayerAllianceLevelWithPlayer::GetTypeInfo(GameEffects::T
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAtWarAndHaveMet
-// XP2 pending 0x25b9b00
-c6::requirements::PlayerAtWarAndHaveMet::PlayerAtWarAndHaveMet() {
-    throw "TODO: reconstruct 0x25b9b00";
-}
 // XP2 pending 0x23b7590
 c6::requirements::PlayerAtWarAndHaveMet::~PlayerAtWarAndHaveMet() {
     throw "TODO: reconstruct 0x23b7590";
@@ -669,10 +657,6 @@ void c6::requirements::PlayerAtWarAndHaveMet::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerAtWarWithNeighbor
-// XP2 pending 0x25bab70
-c6::requirements::PlayerAtWarWithNeighbor::PlayerAtWarWithNeighbor() {
-    throw "TODO: reconstruct 0x25bab70";
-}
 // XP2 pending 0x23b7ce0
 c6::requirements::PlayerAtWarWithNeighbor::~PlayerAtWarWithNeighbor() {
     throw "TODO: reconstruct 0x23b7ce0";
@@ -693,10 +677,6 @@ void c6::requirements::PlayerAtWarWithNeighbor::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDealEnacted
-// XP2 pending 0x2519570
-c6::requirements::PlayerDealEnacted::PlayerDealEnacted() {
-    throw "TODO: reconstruct 0x2519570";
-}
 // XP2 pending 0x237d1a0
 c6::requirements::PlayerDealEnacted::~PlayerDealEnacted() {
     throw "TODO: reconstruct 0x237d1a0";
@@ -713,10 +693,6 @@ void c6::requirements::PlayerDealEnacted::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDeclaredWar
-// XP2 pending 0x25bdcc0
-c6::requirements::PlayerDeclaredWar::PlayerDeclaredWar() {
-    throw "TODO: reconstruct 0x25bdcc0";
-}
 // XP2 pending 0x23b9730
 c6::requirements::PlayerDeclaredWar::~PlayerDeclaredWar() {
     throw "TODO: reconstruct 0x23b9730";
@@ -737,10 +713,6 @@ void c6::requirements::PlayerDeclaredWar::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel
-// XP2 pending 0x25c0ec0
-c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::PlayerHasActiveAllianceOfAtLeastLevel() {
-    throw "TODO: reconstruct 0x25c0ec0";
-}
 // XP2 pending 0x23bbbb0
 c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::~PlayerHasActiveAllianceOfAtLeastLevel() {
     throw "TODO: reconstruct 0x23bbbb0";
@@ -761,10 +733,6 @@ void c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::GetTypeInfo(GameEf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasManyAlliances
-// XP2 pending 0x25c6cc0
-c6::requirements::PlayerHasManyAlliances::PlayerHasManyAlliances() {
-    throw "TODO: reconstruct 0x25c6cc0";
-}
 // XP2 pending 0x23be290
 c6::requirements::PlayerHasManyAlliances::~PlayerHasManyAlliances() {
     throw "TODO: reconstruct 0x23be290";
@@ -785,10 +753,6 @@ void c6::requirements::PlayerHasManyAlliances::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasMet
-// XP2 pending 0x25265a0
-c6::requirements::PlayerHasMet::PlayerHasMet() {
-    throw "TODO: reconstruct 0x25265a0";
-}
 // XP2 pending 0x2383650
 c6::requirements::PlayerHasMet::~PlayerHasMet() {
     throw "TODO: reconstruct 0x2383650";
@@ -809,10 +773,6 @@ void c6::requirements::PlayerHasMet::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsAtPeace
-// XP2 pending 0x25c7cf0
-c6::requirements::PlayerIsAtPeace::PlayerIsAtPeace() {
-    throw "TODO: reconstruct 0x25c7cf0";
-}
 // XP2 pending 0x23be940
 c6::requirements::PlayerIsAtPeace::~PlayerIsAtPeace() {
     throw "TODO: reconstruct 0x23be940";
@@ -833,10 +793,6 @@ void c6::requirements::PlayerIsAtPeace::GetTypeInfo(GameEffects::TypeInfo & info
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors
-// XP2 pending 0x25c8560
-c6::requirements::PlayerIsAtPeaceWithAllMajors::PlayerIsAtPeaceWithAllMajors() {
-    throw "TODO: reconstruct 0x25c8560";
-}
 // XP2 pending 0x23bee00
 c6::requirements::PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors() {
     throw "TODO: reconstruct 0x23bee00";
@@ -857,10 +813,6 @@ void c6::requirements::PlayerIsAtPeaceWithAllMajors::GetTypeInfo(GameEffects::Ty
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsAtWar
-// XP2 pending 0x25c8db0
-c6::requirements::PlayerIsAtWar::PlayerIsAtWar() {
-    throw "TODO: reconstruct 0x25c8db0";
-}
 // XP2 pending 0x23bf1a0
 c6::requirements::PlayerIsAtWar::~PlayerIsAtWar() {
     throw "TODO: reconstruct 0x23bf1a0";
@@ -881,10 +833,6 @@ void c6::requirements::PlayerIsAtWar::GetTypeInfo(GameEffects::TypeInfo & info) 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsNeighbor
-// XP2 pending 0x252f510
-c6::requirements::PlayerIsNeighbor::PlayerIsNeighbor() {
-    throw "TODO: reconstruct 0x252f510";
-}
 // XP2 pending 0x2386530
 c6::requirements::PlayerIsNeighbor::~PlayerIsNeighbor() {
     throw "TODO: reconstruct 0x2386530";
@@ -905,10 +853,6 @@ void c6::requirements::PlayerIsNeighbor::GetTypeInfo(GameEffects::TypeInfo & inf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerMetXTurnsAgo
-// XP2 pending 0x2533f40
-c6::requirements::PlayerMetXTurnsAgo::PlayerMetXTurnsAgo() {
-    throw "TODO: reconstruct 0x2533f40";
-}
 // XP2 pending 0x2387c60
 c6::requirements::PlayerMetXTurnsAgo::~PlayerMetXTurnsAgo() {
     throw "TODO: reconstruct 0x2387c60";
@@ -929,10 +873,6 @@ void c6::requirements::PlayerMetXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo & i
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerTurnStarted
-// XP2 pending 0x2537a10
-c6::requirements::PlayerTurnStarted::PlayerTurnStarted() {
-    throw "TODO: reconstruct 0x2537a10";
-}
 // XP2 pending 0x2389370
 c6::requirements::PlayerTurnStarted::~PlayerTurnStarted() {
     throw "TODO: reconstruct 0x2389370";
@@ -949,10 +889,6 @@ void c6::requirements::PlayerTurnStarted::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerWithShieldOrOnIt
-// XP2 pending 0x2538a20
-c6::requirements::PlayerWithShieldOrOnIt::PlayerWithShieldOrOnIt() {
-    throw "TODO: reconstruct 0x2538a20";
-}
 // XP2 pending 0x23897a0
 c6::requirements::PlayerWithShieldOrOnIt::~PlayerWithShieldOrOnIt() {
     throw "TODO: reconstruct 0x23897a0";

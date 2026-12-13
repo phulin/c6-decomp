@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/city_event_requirements.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/congress.hpp"
@@ -90,7 +91,7 @@ void registration() {
     check(!f.events.Register(system, 1, "UNKNOWN"), "unknown requirement");
 }
 
-void history() {
+void test_history() {
     Fixture f;
     CityOriginalOwner original(f.events);
     CityTransferTypeMatches matches(f.events);
@@ -256,12 +257,25 @@ void conversion() {
     f.views[1] = nullptr;
     check(leaf.Test() == NotMet, "unresolved subject");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(FriendlyCityOccupied(f.events));
+    CheckFreshRequirement(CityConverted(f.events));
+    CheckFreshRequirement(CityLiberated(f.events));
+    CheckFreshRequirement(CityOccupied(f.events));
+    CheckFreshRequirement(CityOwnerAllyIsAtWar(f.events));
+    CheckFreshRequirement(CityRazed(f.events));
+}
+
 } // namespace
 
 int main() {
     try {
+        test_constructors();
         registration();
-        history();
+        test_history();
         occupation();
         decisions();
         alliances();
@@ -274,11 +288,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityConverted
-// XP2 test 0x25a6240
-void test_0x25a6240() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a6240";
-}
 // XP2 test 0x23b00e0
 void test_0x23b00e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -298,11 +307,6 @@ void test_0x23b0020() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityLiberated
-// XP2 test 0x25acb20
-void test_0x25acb20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25acb20";
-}
 // XP2 test 0x23b3620
 void test_0x23b3620() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -322,11 +326,6 @@ void test_0x23b3510() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityOccupied
-// XP2 test 0x25ad350
-void test_0x25ad350() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ad350";
-}
 // XP2 test 0x23b3b60
 void test_0x23b3b60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -365,11 +364,6 @@ void test_0x23778e0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityOwnerAllyIsAtWar
-// XP2 test 0x25adbd0
-void test_0x25adbd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25adbd0";
-}
 // XP2 test 0x23b41a0
 void test_0x23b41a0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -389,11 +383,6 @@ void test_0x23b3f80() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityRazed
-// XP2 test 0x25ae3f0
-void test_0x25ae3f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25ae3f0";
-}
 // XP2 test 0x23b43e0
 void test_0x23b43e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -432,11 +421,6 @@ void test_0x23779c0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::FriendlyCityOccupied
-// XP2 test 0x250e3c0
-void test_0x250e3c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250e3c0";
-}
 // XP2 test 0x2379e90
 void test_0x2379e90() {
     // Arrange a direct call and check return, state, effects and RNG.

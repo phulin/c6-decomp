@@ -24,7 +24,8 @@ protected:
 };
 
 struct PlotAdjacentToOwner final : PlotPairRequirement {
-    using PlotPairRequirement::PlotPairRequirement;
+    // Linux XP2 RVA 0x253f490
+    explicit PlotAdjacentToOwner(PlotConditions& data) : PlotPairRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -32,8 +33,6 @@ struct PlotAdjacentToOwner final : PlotPairRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToOwner
 public:
-    // XP2 declaration 0x253f490
-    PlotAdjacentToOwner();
     // XP2 declaration 0x238c130
     // XP2 declaration 0x238c1b0
     virtual ~PlotAdjacentToOwner();  // virtual slot 0
@@ -43,7 +42,8 @@ public:
 };
 
 struct PlotAdjacentToOwnerAtWar final : PlotPairRequirement {
-    using PlotPairRequirement::PlotPairRequirement;
+    // Linux XP2 RVA 0x25d4310
+    explicit PlotAdjacentToOwnerAtWar(PlotConditions& data) : PlotPairRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -54,8 +54,6 @@ struct PlotAdjacentToOwnerAtWar final : PlotPairRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToOwnerAtWar
 public:
-    // XP2 declaration 0x25d4310
-    PlotAdjacentToOwnerAtWar();
     // XP2 declaration 0x23c52d0
     // XP2 declaration 0x23c5380
     virtual ~PlotAdjacentToOwnerAtWar();  // virtual slot 0
@@ -65,7 +63,8 @@ public:
 };
 
 struct PlotAdjacentFriendlyTerritory final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    // Linux XP2 RVA 0x25d32c0
+    explicit PlotAdjacentFriendlyTerritory(PlotConditions& data) : AdjacentPlotRequirement(data) {}
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters&) override;
     State TestAdjacentPlot(const Plot*, const Plot*) override;
@@ -74,8 +73,6 @@ struct PlotAdjacentFriendlyTerritory final : AdjacentPlotRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyTerritory
 public:
-    // XP2 declaration 0x25d32c0
-    PlotAdjacentFriendlyTerritory();
     // XP2 declaration 0x23c4a60
     // XP2 declaration 0x23c4ac0
     virtual ~PlotAdjacentFriendlyTerritory();  // virtual slot 0
@@ -85,7 +82,8 @@ public:
 };
 
 struct PlotUnitCityHasAnyDistrict final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25da120
+    explicit PlotUnitCityHasAnyDistrict(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -98,8 +96,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitCityHasAnyDistrict
 public:
-    // XP2 declaration 0x25da120
-    PlotUnitCityHasAnyDistrict();
     // XP2 declaration 0x23c84c0
     // XP2 declaration 0x23c85b0
     virtual ~PlotUnitCityHasAnyDistrict();  // virtual slot 0
@@ -109,7 +105,8 @@ public:
 };
 
 struct PlotUnitCityHasDistrictSameOwner final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25da9d0
+    explicit PlotUnitCityHasDistrictSameOwner(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot*) override;
@@ -121,8 +118,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner
 public:
-    // XP2 declaration 0x25da9d0
-    PlotUnitCityHasDistrictSameOwner();
     // XP2 declaration 0x23c8b50
     // XP2 declaration 0x23c8c20
     virtual ~PlotUnitCityHasDistrictSameOwner();  // virtual slot 0
@@ -132,7 +127,8 @@ public:
 };
 
 struct PlotUnitEmbarked final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x25db230
+    explicit PlotUnitEmbarked(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot*) override;
@@ -141,8 +137,6 @@ struct PlotUnitEmbarked final : PlotLeaf {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitEmbarked
 public:
-    // XP2 declaration 0x25db230
-    PlotUnitEmbarked();
     // XP2 declaration 0x23c8e70
     // XP2 declaration 0x23c8ed0
     virtual ~PlotUnitEmbarked();  // virtual slot 0
@@ -152,7 +146,8 @@ public:
 };
 
 struct PlotAdjacentFriendlyUnitTagMatches final : PlotPairRequirement {
-    using PlotPairRequirement::PlotPairRequirement;
+    // Linux XP2 RVA 0x253aba0
+    explicit PlotAdjacentFriendlyUnitTagMatches(PlotConditions& data) : PlotPairRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -166,8 +161,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches
 public:
-    // XP2 declaration 0x253aba0
-    PlotAdjacentFriendlyUnitTagMatches();
     // XP2 declaration 0x238a860
     // XP2 declaration 0x238a8d0
     virtual ~PlotAdjacentFriendlyUnitTagMatches();  // virtual slot 0
@@ -180,7 +173,8 @@ private:
 };
 
 struct PlotAdjacentFriendlyUnitTypeMatches final : PlotPairRequirement {
-    using PlotPairRequirement::PlotPairRequirement;
+    // Linux XP2 RVA 0x253b9f0
+    explicit PlotAdjacentFriendlyUnitTypeMatches(PlotConditions& data) : PlotPairRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -194,8 +188,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches
 public:
-    // XP2 declaration 0x253b9f0
-    PlotAdjacentFriendlyUnitTypeMatches();
     // XP2 declaration 0x238b030
     // XP2 declaration 0x238b090
     virtual ~PlotAdjacentFriendlyUnitTypeMatches();  // virtual slot 0
@@ -205,7 +197,8 @@ public:
 };
 
 struct PlotAdjacentUnitTypeMatches final : PlotPairRequirement {
-    using PlotPairRequirement::PlotPairRequirement;
+    // Linux XP2 RVA 0x2540d00
+    explicit PlotAdjacentUnitTypeMatches(PlotConditions& data) : PlotPairRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -216,8 +209,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentUnitTypeMatches
 public:
-    // XP2 declaration 0x2540d00
-    PlotAdjacentUnitTypeMatches();
     // XP2 declaration 0x238c950
     // XP2 declaration 0x238c9b0
     virtual ~PlotAdjacentUnitTypeMatches();  // virtual slot 0
@@ -227,7 +218,8 @@ public:
 };
 
 struct PlotUnitTypeMatches final : PlotPairRequirement {
-    using PlotPairRequirement::PlotPairRequirement;
+    // Linux XP2 RVA 0x254d5f0
+    explicit PlotUnitTypeMatches(PlotConditions& data) : PlotPairRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -238,8 +230,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitTypeMatches
 public:
-    // XP2 declaration 0x254d5f0
-    PlotUnitTypeMatches();
     // XP2 declaration 0x2390600
     // XP2 declaration 0x2390660
     virtual ~PlotUnitTypeMatches();  // virtual slot 0
@@ -249,7 +239,8 @@ public:
 };
 
 struct PlotNearbyFriendlyUnitTagMatches final : PlotPairRequirement {
-    using PlotPairRequirement::PlotPairRequirement;
+    // Linux XP2 RVA 0x25d98c0
+    explicit PlotNearbyFriendlyUnitTagMatches(PlotConditions& data) : PlotPairRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -261,8 +252,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches
 public:
-    // XP2 declaration 0x25d98c0
-    PlotNearbyFriendlyUnitTagMatches();
     // XP2 declaration 0x23c7e90
     // XP2 declaration 0x23c7f00
     virtual ~PlotNearbyFriendlyUnitTagMatches();  // virtual slot 0
@@ -272,7 +261,8 @@ public:
 };
 
 struct PlotUnitFlanked final : PlotLeaf {
-    using PlotLeaf::PlotLeaf;
+    // Linux XP2 RVA 0x254cde0
+    explicit PlotUnitFlanked(PlotConditions& data) : PlotLeaf(data) {}
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     State TestPlot(const Plot*) override;
@@ -281,8 +271,6 @@ struct PlotUnitFlanked final : PlotLeaf {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotUnitFlanked
 public:
-    // XP2 declaration 0x254cde0
-    PlotUnitFlanked();
     // XP2 declaration 0x2390140
     // XP2 declaration 0x23901a0
     virtual ~PlotUnitFlanked();  // virtual slot 0

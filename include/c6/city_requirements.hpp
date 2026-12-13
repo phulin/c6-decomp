@@ -118,6 +118,7 @@ protected:
 
 class CityHasBuilding final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x24fff90
     CityHasBuilding(CityQueries queries, std::int32_t building)
         : CityRequirement(std::move(queries)), building_(building) {}
     bool OnInitialize(const Parameters&) override;
@@ -129,8 +130,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasBuilding
 public:
-    // XP2 declaration 0x24fff90
-    CityHasBuilding();
     // XP2 declaration 0x2375620
     // XP2 declaration 0x23756d0
     virtual ~CityHasBuilding();  // virtual slot 0
@@ -143,6 +142,7 @@ public:
 
 class CityHasBuildingTier final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x262c290
     CityHasBuildingTier(CityQueries queries, std::uint32_t tier)
         : CityRequirement(std::move(queries)), tier_(tier) {}
     bool OnInitialize(const Parameters&) override;
@@ -155,8 +155,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasBuildingTier
 public:
-    // XP2 declaration 0x262c290
-    CityHasBuildingTier();
     // XP2 declaration 0x23f1ef0
     // XP2 declaration 0x23f1f70
     virtual ~CityHasBuildingTier();  // virtual slot 0
@@ -169,6 +167,7 @@ public:
 
 class CityHasDistrict final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x25a6c80
     CityHasDistrict(CityQueries queries, std::int32_t type, bool exact = false, bool functioning = true)
         : CityRequirement(std::move(queries)), type_(type), exact_(exact), functioning_(functioning) {}
     bool OnInitialize(const Parameters&) override;
@@ -181,8 +180,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasDistrict
 public:
-    // XP2 declaration 0x25a6c80
-    CityHasDistrict();
     // XP2 declaration 0x23b0720
     // XP2 declaration 0x23b07f0
     virtual ~CityHasDistrict();  // virtual slot 0
@@ -195,6 +192,7 @@ public:
 
 class CityHasXSpecialtyDistricts final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x25aba90
     explicit CityHasXSpecialtyDistricts(CityQueries queries, std::int32_t amount_q8 = 0,
                                         bool functioning = true)
         : CityRequirement(std::move(queries)), amount_q8_(amount_q8), functioning_(functioning) {}
@@ -208,8 +206,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXSpecialtyDistricts
 public:
-    // XP2 declaration 0x25aba90
-    CityHasXSpecialtyDistricts();
     // XP2 declaration 0x23b2e60
     // XP2 declaration 0x23b2f30
     virtual ~CityHasXSpecialtyDistricts();  // virtual slot 0
@@ -222,6 +218,7 @@ public:
 
 class CityHasXPopulation final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x25ab260
     explicit CityHasXPopulation(CityQueries queries, std::int32_t amount_q8 = 0)
         : CityRequirement(std::move(queries)), amount_q8_(amount_q8) {}
     bool OnInitialize(const Parameters&) override;
@@ -233,8 +230,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXPopulation
 public:
-    // XP2 declaration 0x25ab260
-    CityHasXPopulation();
     // XP2 declaration 0x23b2980
     // XP2 declaration 0x23b29e0
     virtual ~CityHasXPopulation();  // virtual slot 0
@@ -247,7 +242,8 @@ public:
 
 class CityHasFullLoyalty final : public CityRequirement {
 public:
-    using CityRequirement::CityRequirement;
+    // Linux XP2 RVA 0x25a74b0
+    explicit CityHasFullLoyalty(CityQueries queries) : CityRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityLoyaltyScoreChanged(const CityView&);
@@ -255,8 +251,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasFullLoyalty
 public:
-    // XP2 declaration 0x25a74b0
-    CityHasFullLoyalty();
     // XP2 declaration 0x23b0b40
     // XP2 declaration 0x23b0ba0
     virtual ~CityHasFullLoyalty();  // virtual slot 0
@@ -269,6 +263,7 @@ public:
 
 class CityHasGarrisonUnit final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x25a7d10
     explicit CityHasGarrisonUnit(CityQueries queries, std::int32_t military_formation = -1)
         : CityRequirement(std::move(queries)), formation_(military_formation) {}
     bool OnInitialize(const Parameters&) override;
@@ -281,8 +276,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasGarrisonUnit
 public:
-    // XP2 declaration 0x25a7d10
-    CityHasGarrisonUnit();
     // XP2 declaration 0x23b0e50
     // XP2 declaration 0x23b0eb0
     virtual ~CityHasGarrisonUnit();  // virtual slot 0
@@ -295,6 +288,7 @@ public:
 
 class CityHasFeature final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x2501030
     explicit CityHasFeature(CityQueries queries, std::int32_t feature = -1)
         : CityRequirement(std::move(queries)), feature_(feature) {}
     bool OnInitialize(const Parameters&) override;
@@ -308,8 +302,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasFeature
 public:
-    // XP2 declaration 0x2501030
-    CityHasFeature();
     // XP2 declaration 0x2376190
     // XP2 declaration 0x2376280
     virtual ~CityHasFeature();  // virtual slot 0
@@ -322,7 +314,8 @@ public:
 
 class CityHasNationalPark final : public CityRequirement {
 public:
-    using CityRequirement::CityRequirement;
+    // Linux XP2 RVA 0x2501cb0
+    explicit CityHasNationalPark(CityQueries queries) : CityRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnNationalParkBuilt(std::int32_t, PlotCoord);
@@ -330,8 +323,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasNationalPark
 public:
-    // XP2 declaration 0x2501cb0
-    CityHasNationalPark();
     // XP2 declaration 0x2376660
     // XP2 declaration 0x23766c0
     virtual ~CityHasNationalPark();  // virtual slot 0
@@ -344,7 +335,8 @@ public:
 
 class CityIsOwnerCapitalContinent final : public CityRequirement {
 public:
-    using CityRequirement::CityRequirement;
+    // Linux XP2 RVA 0x2503970
+    explicit CityIsOwnerCapitalContinent(CityQueries queries) : CityRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCapitalChanged(std::int32_t);
@@ -352,8 +344,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityIsOwnerCapitalContinent
 public:
-    // XP2 declaration 0x2503970
-    CityIsOwnerCapitalContinent();
     // XP2 declaration 0x2377360
     // XP2 declaration 0x23773c0
     virtual ~CityIsOwnerCapitalContinent();  // virtual slot 0
@@ -366,6 +356,7 @@ public:
 
 class CityHasHighAdjacencyDistrict final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x25a9a00
     CityHasHighAdjacencyDistrict(CityQueries queries, std::int32_t district, std::int32_t yield,
                                  std::int32_t amount_q8 = 0)
         : CityRequirement(std::move(queries)), district_(district), yield_(yield), amount_q8_(amount_q8) {}
@@ -379,8 +370,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasHighAdjacencyDistrict
 public:
-    // XP2 declaration 0x25a9a00
-    CityHasHighAdjacencyDistrict();
     // XP2 declaration 0x23b1db0
     // XP2 declaration 0x23b1e30
     virtual ~CityHasHighAdjacencyDistrict();  // virtual slot 0
@@ -393,6 +382,7 @@ public:
 
 class CityHasXFeatureType final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x25aaa40
     CityHasXFeatureType(CityQueries queries, std::int32_t feature, std::int32_t amount_q8 = 0)
         : CityRequirement(std::move(queries)), feature_(feature), amount_q8_(amount_q8) {}
     bool OnInitialize(const Parameters&) override;
@@ -404,8 +394,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXFeatureType
 public:
-    // XP2 declaration 0x25aaa40
-    CityHasXFeatureType();
     // XP2 declaration 0x23b2600
     // XP2 declaration 0x23b2680
     virtual ~CityHasXFeatureType();  // virtual slot 0
@@ -418,6 +406,7 @@ public:
 
 class CityHasXTerrainType final : public CityRequirement {
 public:
+    // Linux XP2 RVA 0x25ac300
     CityHasXTerrainType(CityQueries queries, std::int32_t terrain, std::int32_t amount_q8 = 0,
                         bool hills = false)
         : CityRequirement(std::move(queries)), terrain_(terrain), amount_q8_(amount_q8), hills_(hills) {}
@@ -431,8 +420,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasXTerrainType
 public:
-    // XP2 declaration 0x25ac300
-    CityHasXTerrainType();
     // XP2 declaration 0x23b32c0
     // XP2 declaration 0x23b3340
     virtual ~CityHasXTerrainType();  // virtual slot 0
@@ -445,7 +432,8 @@ public:
 
 class CityIsPowered final : public CityRequirement {
 public:
-    using CityRequirement::CityRequirement;
+    // Linux XP2 RVA 0x262cab0
+    explicit CityIsPowered(CityQueries queries) : CityRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityPowerChanged(const CityView&, bool);
@@ -453,8 +441,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityIsPowered
 public:
-    // XP2 declaration 0x262cab0
-    CityIsPowered();
     // XP2 declaration 0x23f21d0
     // XP2 declaration 0x23f2230
     virtual ~CityIsPowered();  // virtual slot 0

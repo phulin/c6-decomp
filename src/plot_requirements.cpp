@@ -1082,10 +1082,6 @@ c6::requirements::AdjacentPlotRequirement::AdjacentPlotRequirement() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentBuildingTypeMatches
-// XP2 pending 0x2539a90
-c6::requirements::PlotAdjacentBuildingTypeMatches::PlotAdjacentBuildingTypeMatches() {
-    throw "TODO: reconstruct 0x2539a90";
-}
 // XP2 pending 0x238a0d0
 c6::requirements::PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches() {
     throw "TODO: reconstruct 0x238a0d0";
@@ -1102,10 +1098,6 @@ void c6::requirements::PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects:
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentDistrictTypeMatches
-// XP2 pending 0x25d2a90
-c6::requirements::PlotAdjacentDistrictTypeMatches::PlotAdjacentDistrictTypeMatches() {
-    throw "TODO: reconstruct 0x25d2a90";
-}
 // XP2 pending 0x23c4910
 c6::requirements::PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches() {
     throw "TODO: reconstruct 0x23c4910";
@@ -1122,10 +1114,6 @@ void c6::requirements::PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects:
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFeatureTypeMatches
-// XP2 pending 0x253a360
-c6::requirements::PlotAdjacentFeatureTypeMatches::PlotAdjacentFeatureTypeMatches() {
-    throw "TODO: reconstruct 0x253a360";
-}
 // XP2 pending 0x238a440
 c6::requirements::PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches() {
     throw "TODO: reconstruct 0x238a440";
@@ -1142,10 +1130,6 @@ void c6::requirements::PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentImprovementTypeMatches
-// XP2 pending 0x253c220
-c6::requirements::PlotAdjacentImprovementTypeMatches::PlotAdjacentImprovementTypeMatches() {
-    throw "TODO: reconstruct 0x253c220";
-}
 // XP2 pending 0x238b830
 c6::requirements::PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches() {
     throw "TODO: reconstruct 0x238b830";
@@ -1162,10 +1146,6 @@ void c6::requirements::PlotAdjacentImprovementTypeMatches::GetTypeInfo(GameEffec
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches
-// XP2 pending 0x253caa0
-c6::requirements::PlotAdjacentResourceClassTypeMatches::PlotAdjacentResourceClassTypeMatches() {
-    throw "TODO: reconstruct 0x253caa0";
-}
 // XP2 pending 0x238bb40
 c6::requirements::PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches() {
     throw "TODO: reconstruct 0x238bb40";
@@ -1262,10 +1242,6 @@ void c6::requirements::PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToWonder
-// XP2 pending 0x25404b0
-c6::requirements::PlotAdjacentToWonder::PlotAdjacentToWonder() {
-    throw "TODO: reconstruct 0x25404b0";
-}
 // XP2 pending 0x238c540
 c6::requirements::PlotAdjacentToWonder::~PlotAdjacentToWonder() {
     throw "TODO: reconstruct 0x238c540";
@@ -1298,10 +1274,6 @@ void c6::requirements::PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictIsFunctioning
-// XP2 pending 0x25d5610
-c6::requirements::PlotDistrictIsFunctioning::PlotDistrictIsFunctioning() {
-    throw "TODO: reconstruct 0x25d5610";
-}
 // XP2 pending 0x23c5ed0
 c6::requirements::PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning() {
     throw "TODO: reconstruct 0x23c5ed0";
@@ -1318,10 +1290,6 @@ void c6::requirements::PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeI
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictTagMatches
-// XP2 pending 0x25d5ea0
-c6::requirements::PlotDistrictTagMatches::PlotDistrictTagMatches() {
-    throw "TODO: reconstruct 0x25d5ea0";
-}
 // XP2 pending 0x23c6480
 c6::requirements::PlotDistrictTagMatches::~PlotDistrictTagMatches() {
     throw "TODO: reconstruct 0x23c6480";
@@ -1338,10 +1306,6 @@ void c6::requirements::PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictTypeMatches
-// XP2 pending 0x25d6750
-c6::requirements::PlotDistrictTypeMatches::PlotDistrictTypeMatches() {
-    throw "TODO: reconstruct 0x25d6750";
-}
 // XP2 pending 0x23c6a60
 c6::requirements::PlotDistrictTypeMatches::~PlotDistrictTypeMatches() {
     throw "TODO: reconstruct 0x23c6a60";
@@ -1358,10 +1322,6 @@ void c6::requirements::PlotDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotFeatureTagMatches
-// XP2 pending 0x2541d10
-c6::requirements::PlotFeatureTagMatches::PlotFeatureTagMatches() {
-    throw "TODO: reconstruct 0x2541d10";
-}
 // XP2 pending 0x238ce70
 c6::requirements::PlotFeatureTagMatches::~PlotFeatureTagMatches() {
     throw "TODO: reconstruct 0x238ce70";
@@ -1378,10 +1338,6 @@ void c6::requirements::PlotFeatureTagMatches::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotFeatureTypeMatches
-// XP2 pending 0x2542570
-c6::requirements::PlotFeatureTypeMatches::PlotFeatureTypeMatches() {
-    throw "TODO: reconstruct 0x2542570";
-}
 // XP2 pending 0x238d190
 c6::requirements::PlotFeatureTypeMatches::~PlotFeatureTypeMatches() {
     throw "TODO: reconstruct 0x238d190";
@@ -1398,10 +1354,6 @@ void c6::requirements::PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyDistrict
-// XP2 pending 0x25d6fe0
-c6::requirements::PlotHasAnyDistrict::PlotHasAnyDistrict() {
-    throw "TODO: reconstruct 0x25d6fe0";
-}
 // XP2 pending 0x23c6f10
 c6::requirements::PlotHasAnyDistrict::~PlotHasAnyDistrict() {
     throw "TODO: reconstruct 0x23c6f10";
@@ -1418,10 +1370,6 @@ void c6::requirements::PlotHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo & i
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyFeature
-// XP2 pending 0x25d7820
-c6::requirements::PlotHasAnyFeature::PlotHasAnyFeature() {
-    throw "TODO: reconstruct 0x25d7820";
-}
 // XP2 pending 0x23c7410
 c6::requirements::PlotHasAnyFeature::~PlotHasAnyFeature() {
     throw "TODO: reconstruct 0x23c7410";
@@ -1438,10 +1386,6 @@ void c6::requirements::PlotHasAnyFeature::GetTypeInfo(GameEffects::TypeInfo & in
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyImprovement
-// XP2 pending 0x2542db0
-c6::requirements::PlotHasAnyImprovement::PlotHasAnyImprovement() {
-    throw "TODO: reconstruct 0x2542db0";
-}
 // XP2 pending 0x238d4e0
 c6::requirements::PlotHasAnyImprovement::~PlotHasAnyImprovement() {
     throw "TODO: reconstruct 0x238d4e0";
@@ -1458,10 +1402,6 @@ void c6::requirements::PlotHasAnyImprovement::GetTypeInfo(GameEffects::TypeInfo 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyResource
-// XP2 pending 0x25d8060
-c6::requirements::PlotHasAnyResource::PlotHasAnyResource() {
-    throw "TODO: reconstruct 0x25d8060";
-}
 // XP2 pending 0x23c7970
 c6::requirements::PlotHasAnyResource::~PlotHasAnyResource() {
     throw "TODO: reconstruct 0x23c7970";
@@ -1478,10 +1418,6 @@ void c6::requirements::PlotHasAnyResource::GetTypeInfo(GameEffects::TypeInfo & i
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotImprovedResourceClassTypeMatches
-// XP2 pending 0x2642a80
-c6::requirements::PlotImprovedResourceClassTypeMatches::PlotImprovedResourceClassTypeMatches() {
-    throw "TODO: reconstruct 0x2642a80";
-}
 // XP2 pending 0x2641a90
 c6::requirements::PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches() {
     throw "TODO: reconstruct 0x2641a90";
@@ -1498,10 +1434,6 @@ void c6::requirements::PlotImprovedResourceClassTypeMatches::GetTypeInfo(GameEff
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotImprovementTypeMatches
-// XP2 pending 0x25448d0
-c6::requirements::PlotImprovementTypeMatches::PlotImprovementTypeMatches() {
-    throw "TODO: reconstruct 0x25448d0";
-}
 // XP2 pending 0x238e1c0
 c6::requirements::PlotImprovementTypeMatches::~PlotImprovementTypeMatches() {
     throw "TODO: reconstruct 0x238e1c0";
@@ -1646,10 +1578,6 @@ void c6::requirements::PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::Typ
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceClassTypeMatches
-// XP2 pending 0x2549d10
-c6::requirements::PlotResourceClassTypeMatches::PlotResourceClassTypeMatches() {
-    throw "TODO: reconstruct 0x2549d10";
-}
 // XP2 pending 0x238f520
 c6::requirements::PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches() {
     throw "TODO: reconstruct 0x238f520";
@@ -1686,10 +1614,6 @@ void c6::requirements::PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceTypeMatches
-// XP2 pending 0x254ad60
-c6::requirements::PlotResourceTypeMatches::PlotResourceTypeMatches() {
-    throw "TODO: reconstruct 0x254ad60";
-}
 // XP2 pending 0x238f820
 c6::requirements::PlotResourceTypeMatches::~PlotResourceTypeMatches() {
     throw "TODO: reconstruct 0x238f820";
@@ -1706,10 +1630,6 @@ void c6::requirements::PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceVisible
-// XP2 pending 0x254b5c0
-c6::requirements::PlotResourceVisible::PlotResourceVisible() {
-    throw "TODO: reconstruct 0x254b5c0";
-}
 // XP2 pending 0x238fbf0
 c6::requirements::PlotResourceVisible::~PlotResourceVisible() {
     throw "TODO: reconstruct 0x238fbf0";

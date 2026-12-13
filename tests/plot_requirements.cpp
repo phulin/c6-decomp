@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/plot_requirements.hpp"
 #include "c6/found_city_effects.hpp"
 #include "c6/city_requirements.hpp"
@@ -589,9 +590,36 @@ void building_sites() {
     wonder.OnBuildingDestroyed(0, 0);
     check(!wonder.IsMet(), "destroyed wonder");
 }
+
+void test_constructors() {
+    Fixture f;
+    using c6::test::CheckFreshRequirement;
+    CheckFreshRequirement(PlotImprovedResourceClassTypeMatches(f.data));
+    CheckFreshRequirement(PlotDistrictTagMatches(f.data));
+    CheckFreshRequirement(PlotResourceTypeMatches(f.data));
+    CheckFreshRequirement(PlotResourceClassTypeMatches(f.data));
+    CheckFreshRequirement(PlotFeatureTagMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentResourceClassTypeMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentBuildingTypeMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentFeatureTypeMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentImprovementTypeMatches(f.data));
+    CheckFreshRequirement(PlotAdjacentToWonder(f.data));
+    CheckFreshRequirement(PlotFeatureTypeMatches(f.data));
+    CheckFreshRequirement(PlotHasAnyImprovement(f.data));
+    CheckFreshRequirement(PlotImprovementTypeMatches(f.data));
+    CheckFreshRequirement(PlotResourceVisible(f.data));
+    CheckFreshRequirement(PlotAdjacentDistrictTypeMatches(f.data));
+    CheckFreshRequirement(PlotDistrictIsFunctioning(f.data));
+    CheckFreshRequirement(PlotDistrictTypeMatches(f.data));
+    CheckFreshRequirement(PlotHasAnyDistrict(f.data));
+    CheckFreshRequirement(PlotHasAnyFeature(f.data));
+    CheckFreshRequirement(PlotHasAnyResource(f.data));
+}
+
 } // namespace
 
 int main() try {
+    test_constructors();
     registration();
     physical();
     terrain_types();
@@ -624,11 +652,6 @@ void test_0x2539b20() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentBuildingTypeMatches
-// XP2 test 0x2539a90
-void test_0x2539a90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2539a90";
-}
 // XP2 test 0x238a0d0
 void test_0x238a0d0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -648,11 +671,6 @@ void test_0x2389e70() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentDistrictTypeMatches
-// XP2 test 0x25d2a90
-void test_0x25d2a90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d2a90";
-}
 // XP2 test 0x23c4910
 void test_0x23c4910() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -672,11 +690,6 @@ void test_0x23c4770() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentFeatureTypeMatches
-// XP2 test 0x253a360
-void test_0x253a360() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x253a360";
-}
 // XP2 test 0x238a440
 void test_0x238a440() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -696,11 +709,6 @@ void test_0x238a280() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentImprovementTypeMatches
-// XP2 test 0x253c220
-void test_0x253c220() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x253c220";
-}
 // XP2 test 0x238b830
 void test_0x238b830() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -720,11 +728,6 @@ void test_0x238b5a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches
-// XP2 test 0x253caa0
-void test_0x253caa0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x253caa0";
-}
 // XP2 test 0x238bb40
 void test_0x238bb40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -839,11 +842,6 @@ void test_0x238c300() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentToWonder
-// XP2 test 0x25404b0
-void test_0x25404b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25404b0";
-}
 // XP2 test 0x238c540
 void test_0x238c540() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -882,11 +880,6 @@ void test_0x238cbf0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictIsFunctioning
-// XP2 test 0x25d5610
-void test_0x25d5610() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d5610";
-}
 // XP2 test 0x23c5ed0
 void test_0x23c5ed0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -906,11 +899,6 @@ void test_0x23c5ca0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictTagMatches
-// XP2 test 0x25d5ea0
-void test_0x25d5ea0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d5ea0";
-}
 // XP2 test 0x23c6480
 void test_0x23c6480() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -930,11 +918,6 @@ void test_0x23c60a0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotDistrictTypeMatches
-// XP2 test 0x25d6750
-void test_0x25d6750() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d6750";
-}
 // XP2 test 0x23c6a60
 void test_0x23c6a60() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -954,11 +937,6 @@ void test_0x23c6690() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotFeatureTagMatches
-// XP2 test 0x2541d10
-void test_0x2541d10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2541d10";
-}
 // XP2 test 0x238ce70
 void test_0x238ce70() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -978,11 +956,6 @@ void test_0x238cc60() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotFeatureTypeMatches
-// XP2 test 0x2542570
-void test_0x2542570() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2542570";
-}
 // XP2 test 0x238d190
 void test_0x238d190() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1002,11 +975,6 @@ void test_0x238cfa0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyDistrict
-// XP2 test 0x25d6fe0
-void test_0x25d6fe0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d6fe0";
-}
 // XP2 test 0x23c6f10
 void test_0x23c6f10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1026,11 +994,6 @@ void test_0x23c6c50() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyFeature
-// XP2 test 0x25d7820
-void test_0x25d7820() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d7820";
-}
 // XP2 test 0x23c7410
 void test_0x23c7410() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1050,11 +1013,6 @@ void test_0x23c7100() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyImprovement
-// XP2 test 0x2542db0
-void test_0x2542db0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2542db0";
-}
 // XP2 test 0x238d4e0
 void test_0x238d4e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1074,11 +1032,6 @@ void test_0x238d280() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasAnyResource
-// XP2 test 0x25d8060
-void test_0x25d8060() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25d8060";
-}
 // XP2 test 0x23c7970
 void test_0x23c7970() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1098,11 +1051,6 @@ void test_0x23c7540() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotImprovedResourceClassTypeMatches
-// XP2 test 0x2642a80
-void test_0x2642a80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2642a80";
-}
 // XP2 test 0x2641a90
 void test_0x2641a90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1122,11 +1070,6 @@ void test_0x2641530() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotImprovementTypeMatches
-// XP2 test 0x25448d0
-void test_0x25448d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25448d0";
-}
 // XP2 test 0x238e1c0
 void test_0x238e1c0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1298,11 +1241,6 @@ void test_0x238e800() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceClassTypeMatches
-// XP2 test 0x2549d10
-void test_0x2549d10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2549d10";
-}
 // XP2 test 0x238f520
 void test_0x238f520() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1346,11 +1284,6 @@ void test_0x238f690() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceTypeMatches
-// XP2 test 0x254ad60
-void test_0x254ad60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254ad60";
-}
 // XP2 test 0x238f820
 void test_0x238f820() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1370,11 +1303,6 @@ void test_0x238f810() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotResourceVisible
-// XP2 test 0x254b5c0
-void test_0x254b5c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254b5c0";
-}
 // XP2 test 0x238fbf0
 void test_0x238fbf0() {
     // Arrange a direct call and check return, state, effects and RNG.

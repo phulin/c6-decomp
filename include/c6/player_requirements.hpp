@@ -72,6 +72,7 @@ protected:
 
 class PlayerFinishedResearch final : public PlayerRequirement {
 public:
+    // Linux XP2 RVA 0x251c610
     PlayerFinishedResearch(PlayerQueries queries, std::int32_t differential_q8 = 0)
         : PlayerRequirement(std::move(queries)), differential_(differential_q8 >> 8) {}
     bool OnInitialize(const Parameters&) override;
@@ -84,8 +85,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerFinishedResearch
 public:
-    // XP2 declaration 0x251c610
-    PlayerFinishedResearch();
     // XP2 declaration 0x237ec80
     // XP2 declaration 0x237ed00
     virtual ~PlayerFinishedResearch();  // virtual slot 0
@@ -106,7 +105,9 @@ protected:
 
 class PlayerHasCivic final : public PlayerTargetRequirement {
 public:
-    using PlayerTargetRequirement::PlayerTargetRequirement;
+    // Linux XP2 RVA 0x251fcd0
+    PlayerHasCivic(PlayerQueries queries, std::int32_t target)
+        : PlayerTargetRequirement(std::move(queries), target) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCivicCompleted(const PlayerView&, std::int32_t);
@@ -115,8 +116,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCivic
 public:
-    // XP2 declaration 0x251fcd0
-    PlayerHasCivic();
     // XP2 declaration 0x2380150
     // XP2 declaration 0x23801b0
     virtual ~PlayerHasCivic();  // virtual slot 0
@@ -132,7 +131,9 @@ private:
 
 class PlayerHasTechnology final : public PlayerTargetRequirement {
 public:
-    using PlayerTargetRequirement::PlayerTargetRequirement;
+    // Linux XP2 RVA 0x252a910
+    PlayerHasTechnology(PlayerQueries queries, std::int32_t target)
+        : PlayerTargetRequirement(std::move(queries), target) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnTechnologyResearched(const PlayerView&, std::int32_t);
@@ -141,8 +142,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasTechnology
 public:
-    // XP2 declaration 0x252a910
-    PlayerHasTechnology();
     // XP2 declaration 0x2385850
     // XP2 declaration 0x23858b0
     virtual ~PlayerHasTechnology();  // virtual slot 0
@@ -204,7 +203,8 @@ public:
 
 class PlayerIsHuman final : public PlayerRequirement {
 public:
-    using PlayerRequirement::PlayerRequirement;
+    // Linux XP2 RVA 0x252dd20
+    explicit PlayerIsHuman(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
     bool IsEphemeral() const override;
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -214,8 +214,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerIsHuman
 public:
-    // XP2 declaration 0x252dd20
-    PlayerIsHuman();
     // XP2 declaration 0x2386280
     // XP2 declaration 0x2386300
     virtual ~PlayerIsHuman();  // virtual slot 0
@@ -228,7 +226,8 @@ public:
 
 class PlayerHasSameGovernment final : public PlayerRequirement {
 public:
-    using PlayerRequirement::PlayerRequirement;
+    // Linux XP2 RVA 0x2529ef0
+    explicit PlayerHasSameGovernment(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnGovernmentChanged(const PlayerView&, std::int32_t);
@@ -236,8 +235,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasSameGovernment
 public:
-    // XP2 declaration 0x2529ef0
-    PlayerHasSameGovernment();
     // XP2 declaration 0x23851f0
     // XP2 declaration 0x2385250
     virtual ~PlayerHasSameGovernment();  // virtual slot 0
@@ -250,7 +247,8 @@ public:
 
 class PlayerHasDarkAge final : public PlayerRequirement {
 public:
-    using PlayerRequirement::PlayerRequirement;
+    // Linux XP2 RVA 0x25c2fb0
+    explicit PlayerHasDarkAge(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerDarkAgeChanged(std::int32_t, bool);
@@ -258,8 +256,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDarkAge
 public:
-    // XP2 declaration 0x25c2fb0
-    PlayerHasDarkAge();
     // XP2 declaration 0x23bcbc0
     // XP2 declaration 0x23bcc20
     virtual ~PlayerHasDarkAge();  // virtual slot 0
@@ -272,7 +268,8 @@ public:
 
 class PlayerHasGoldenAge final : public PlayerRequirement {
 public:
-    using PlayerRequirement::PlayerRequirement;
+    // Linux XP2 RVA 0x25c51f0
+    explicit PlayerHasGoldenAge(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerGoldenAgeChanged(std::int32_t, bool);
@@ -280,8 +277,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGoldenAge
 public:
-    // XP2 declaration 0x25c51f0  stock constructor
-    PlayerHasGoldenAge();
     // XP2 declaration 0x23bd610
     // XP2 declaration 0x23bd670
     virtual ~PlayerHasGoldenAge();  // virtual slot 0
@@ -294,6 +289,7 @@ public:
 
 class PlayerHasAtLeastNumCities final : public PlayerRequirement {
 public:
+    // Linux XP2 RVA 0x25c1730
     PlayerHasAtLeastNumCities(PlayerQueries queries, std::int32_t amount_q8 = 0)
         : PlayerRequirement(std::move(queries)), amount_(amount_q8 >> 8) {}
     bool OnInitialize(const Parameters&) override;
@@ -307,8 +303,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasAtLeastNumCities
 public:
-    // XP2 declaration 0x25c1730
-    PlayerHasAtLeastNumCities();
     // XP2 declaration 0x23bc2e0
     // XP2 declaration 0x23bc3b0
     virtual ~PlayerHasAtLeastNumCities();  // virtual slot 0
@@ -321,7 +315,9 @@ public:
 
 class PlayerHasBuilding final : public PlayerTargetRequirement {
 public:
-    using PlayerTargetRequirement::PlayerTargetRequirement;
+    // Linux XP2 RVA 0x25c1f90
+    PlayerHasBuilding(PlayerQueries queries, std::int32_t target)
+        : PlayerTargetRequirement(std::move(queries), target) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnBuildingCompleted(const WorkerCityID&, std::int32_t, bool);
@@ -329,8 +325,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasBuilding
 public:
-    // XP2 declaration 0x25c1f90
-    PlayerHasBuilding();
     // XP2 declaration 0x23bc6c0
     // XP2 declaration 0x23bc720
     virtual ~PlayerHasBuilding();  // virtual slot 0
@@ -343,7 +337,9 @@ public:
 
 class PlayerHasDistrict final : public PlayerTargetRequirement {
 public:
-    using PlayerTargetRequirement::PlayerTargetRequirement;
+    // Linux XP2 RVA 0x25c39c0
+    PlayerHasDistrict(PlayerQueries queries, std::int32_t target)
+        : PlayerTargetRequirement(std::move(queries), target) {}
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnDistrictCompleted(std::int32_t owner, bool);
@@ -351,8 +347,6 @@ public:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasDistrict
 public:
-    // XP2 declaration 0x25c39c0
-    PlayerHasDistrict();
     // XP2 declaration 0x23bce80
     // XP2 declaration 0x23bcee0
     virtual ~PlayerHasDistrict();  // virtual slot 0

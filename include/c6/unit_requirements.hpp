@@ -48,7 +48,8 @@ protected:
 };
 
 struct GreatPersonTypeMatches final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x25b4530
+    explicit GreatPersonTypeMatches(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -59,8 +60,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GreatPersonTypeMatches
 public:
-    // XP2 declaration 0x25b4530
-    GreatPersonTypeMatches();
     // XP2 declaration 0x23b58e0
     // XP2 declaration 0x23b5940
     virtual ~GreatPersonTypeMatches();  // virtual slot 0
@@ -70,7 +69,8 @@ public:
 };
 
 struct UnitAdjacentToOwnerTerritory final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x2555490
+    explicit UnitAdjacentToOwnerTerritory(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -79,8 +79,6 @@ struct UnitAdjacentToOwnerTerritory final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitAdjacentToOwnerTerritory
 public:
-    // XP2 declaration 0x2555490
-    UnitAdjacentToOwnerTerritory();
     // XP2 declaration 0x2395fd0
     // XP2 declaration 0x2396030
     virtual ~UnitAdjacentToOwnerTerritory();  // virtual slot 0
@@ -124,7 +122,8 @@ public:
 };
 
 struct UnitInEnemyTerritory final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x255ae10
+    explicit UnitInEnemyTerritory(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -133,8 +132,6 @@ struct UnitInEnemyTerritory final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInEnemyTerritory
 public:
-    // XP2 declaration 0x255ae10
-    UnitInEnemyTerritory();
     // XP2 declaration 0x2397190
     // XP2 declaration 0x23971f0
     virtual ~UnitInEnemyTerritory();  // virtual slot 0
@@ -144,7 +141,8 @@ public:
 };
 
 struct UnitInFormation final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x255b620
+    explicit UnitInFormation(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -153,8 +151,6 @@ struct UnitInFormation final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInFormation
 public:
-    // XP2 declaration 0x255b620
-    UnitInFormation();
     // XP2 declaration 0x2397460
     // XP2 declaration 0x23974c0
     virtual ~UnitInFormation();  // virtual slot 0
@@ -164,7 +160,8 @@ public:
 };
 
 struct UnitInOwnerTerritory final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x255be40
+    explicit UnitInOwnerTerritory(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -174,8 +171,6 @@ struct UnitInOwnerTerritory final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInOwnerTerritory
 public:
-    // XP2 declaration 0x255be40
-    UnitInOwnerTerritory();
     // XP2 declaration 0x2397720
     // XP2 declaration 0x23977a0
     virtual ~UnitInOwnerTerritory();  // virtual slot 0
@@ -202,7 +197,8 @@ public:
 };
 
 struct UnitNearReligiousCity final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x255d640
+    explicit UnitNearReligiousCity(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -215,8 +211,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitNearReligiousCity
 public:
-    // XP2 declaration 0x255d640
-    UnitNearReligiousCity();
     // XP2 declaration 0x2397c90
     // XP2 declaration 0x2397d40
     virtual ~UnitNearReligiousCity();  // virtual slot 0
@@ -226,7 +220,8 @@ public:
 };
 
 struct UnitOnCoast final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x255de90
+    explicit UnitOnCoast(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -237,8 +232,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitOnCoast
 public:
-    // XP2 declaration 0x255de90
-    UnitOnCoast();
     // XP2 declaration 0x2398100
     // XP2 declaration 0x2398160
     virtual ~UnitOnCoast();  // virtual slot 0
@@ -248,7 +241,8 @@ public:
 };
 
 struct UnitOnHomeContinent final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x255e6a0
+    explicit UnitOnHomeContinent(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -257,8 +251,6 @@ struct UnitOnHomeContinent final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitOnHomeContinent
 public:
-    // XP2 declaration 0x255e6a0
-    UnitOnHomeContinent();
     // XP2 declaration 0x2398350
     // XP2 declaration 0x23983b0
     virtual ~UnitOnHomeContinent();  // virtual slot 0
@@ -319,7 +311,8 @@ public:
 };
 
 struct UnitEmbarked final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x25de230
+    explicit UnitEmbarked(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -328,8 +321,6 @@ struct UnitEmbarked final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitEmbarked
 public:
-    // XP2 declaration 0x25de230
-    UnitEmbarked();
     // XP2 declaration 0x23c9d60
     // XP2 declaration 0x23c9dc0
     virtual ~UnitEmbarked();  // virtual slot 0
@@ -339,7 +330,8 @@ public:
 };
 
 struct UnitInEmergencyTargetTerritory final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x25dea40
+    explicit UnitInEmergencyTargetTerritory(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -348,8 +340,6 @@ struct UnitInEmergencyTargetTerritory final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitInEmergencyTargetTerritory
 public:
-    // XP2 declaration 0x25dea40
-    UnitInEmergencyTargetTerritory();
     // XP2 declaration 0x23c9f80
     // XP2 declaration 0x23c9fe0
     virtual ~UnitInEmergencyTargetTerritory();  // virtual slot 0
@@ -359,7 +349,8 @@ public:
 };
 
 struct UnitIsLevied final : UnitRequirement {
-    using UnitRequirement::UnitRequirement;
+    // Linux XP2 RVA 0x26346e0
+    explicit UnitIsLevied(UnitConditions& data) : UnitRequirement(data) {}
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -368,8 +359,6 @@ struct UnitIsLevied final : UnitRequirement {
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitIsLevied
 public:
-    // XP2 declaration 0x26346e0
-    UnitIsLevied();
     // XP2 declaration 0x23f4450
     // XP2 declaration 0x23f44b0
     virtual ~UnitIsLevied();  // virtual slot 0
