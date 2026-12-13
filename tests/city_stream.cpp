@@ -1,0 +1,691 @@
+#include "c6/city_stream.hpp"
+#include "c6/message_stream.hpp"
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using Id = std::int32_t;
+using Hash = std::uint32_t;
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+std::string words(std::initializer_list<Hash> values) {
+    std::string bytes;
+    for (auto word : values)
+        for (int i = 0; i < 4; ++i) bytes.push_back(char(word >> (i * 8)));
+    return bytes;
+}
+
+constexpr Hash buildings[]{0x874bf3a0, 0xd26a83b4}, units[]{0xd0649d28};
+constexpr Hash districts[]{0x71d9cd60}, projects[]{0x81654321}, features[]{0xb1234567};
+constexpr Hash yields[]{0x24f057ec, 0xbb19ce0a, 0xb761634a, 0x3a81f8ab, 0xeb3f55e8, 0x7f0f8e76};
+constexpr Hash terrain[]{0x81234567}, resources[]{0x83456789}, improvements[]{0x84567890};
+constexpr Hash religions[]{0x85678901}, eras[]{0x86789012}, persons[]{0x87890123}, happy[]{0x88901234};
+const Map map(44, 26, true, false);
+constexpr Hash levels[]{0xaabbccdd, 0xaabbccde, 0xaabbccdf, 0x97585242};
+const CityStream codec{{map, {buildings}, {units}, {districts}, {projects}, features},
+                       yields, terrain, resources, improvements, religions, eras, persons, happy, levels};
+
+struct Fixture {
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    plot_yield::Rules rules{map, defs};
+    religion::PlayerReligion owner{0};
+    found_city::Record r{{0, 65536}, owner};
+    city_transfer::State transfer{};
+    relics::Buildings works{r.identity, r.buildings};
+    CityStream::State state{r, transfer, works};
+
+    Fixture() {
+        transfer.activation.owner = 0;
+        r.yields.emplace(CityYields{r.city, r.citizens, r.queue, rules, r.plot_state});
+        r.yields->gold = &r.gold;
+        r.yields->religion = &r.faith;
+        r.gold.rates = &*r.yields;
+        r.per_unit = r.per_building = r.per_wonder = r.per_terrain_class = r.plot_state.per_flood =
+            std::vector<Id>(6);
+        r.queue.Reset({2, 1, 1, 1, 1});
+        r.citizens.Initialize(r, 6);
+        r.buildings.entries.resize(2);
+        r.gold.unit_discount = r.gold.unit_faith = r.gold.district_discount = r.gold.terrain_modifiers = {0};
+        r.gold.building_discount = r.gold.building_faith = {0, 0};
+        r.resources.by_count.values.resize(6);
+        r.resources.by_type.values.resize(6);
+        r.resources.terrain_modifiers = r.resources.specific_modifiers = {0};
+        r.identity.location = {18, 11};
+        r.identity.original_owner = r.identity.owner_before_occupation = 0;
+        r.city.population = 1;
+    }
+};
+
+std::string save(const auto& row, const CityStream& stream = codec) {
+    std::ostringstream out;
+    check(&stream.Write(out, row) == &out, "writer stream identity");
+    return out.str();
+}
+
+void load(const std::string& bytes, auto& row, const CityStream& stream = codec) {
+    std::istringstream in(bytes + "!");
+    check(&stream.Read(in, row) == &in && in.get() == '!', "reader stream identity and alignment");
+}
+
+void modifier_rows() {
+    plot_yield::DynamicAdjacencyBonus dynamic{0, 0, 0, 0, true, false, -1, 5, 2, 3}, copy{};
+    const auto bytes = save(dynamic);
+    check(bytes == words({51, districts[0], features[0], terrain[0], improvements[0]}) +
+          std::string("\1\0", 2) + words({UINT32_MAX, yields[5], 2, 3, 0}), "adjacency field order");
+    load(bytes, copy);
+    check(copy.feature == 0 && copy.improvement == 0 && copy.river && copy.yield == 5 &&
+          copy.tiles_required == 2 && copy.amount == 3, "read adjacency");
+    load(words({14, districts[0], features[0], terrain[0]}) + '\1' + words({3, 4, 0}), copy);
+    check(copy.improvement == -1 && !copy.river && copy.adjacent_district && copy.minimum_appeal == -1 &&
+          copy.tiles_required == 1 && copy.yield == 3, "old adjacency raw yield");
+    TerrainYield t{0, 4, -2};
+    check(save(t) == words({51, terrain[0], yields[4], Hash(-2)}), "terrain yield hashes");
+    load(words({50, terrain[0], yields[3], 53}), t);
+    check(t.yield == 3 && t.amount_q8 == 53, "terrain Q8");
+    load(words({49}), t);
+    check(t.terrain == -1 && t.yield == -1 && !t.amount_q8, "old terrain defaults");
+    HappinessYield h{Happiness::Revolt, 4, 15, 0, 21};
+    check(save(h) == words({0, persons[0], 4, 15, 21}), "raw happiness, class hash");
+    load(words({happy[0], UINT32_MAX, 3, 5, 7}), h);
+    check(h.happiness == Happiness::Revolt && h.person_class == -1 && h.yield == 3 && h.points == 7,
+          "happiness reader also accepts hash");
+    plot_yield::TerrainModifier a{0, 0, {3, 11}};
+    check(save(a) == words({terrain[0], improvements[0], 3, 11}), "terrain modifier");
+    load(words({terrain[0], UINT32_MAX, 4, 9}), a);
+    check(a.improvement == -1 && a.change.amount == 9, "terrain null improvement");
+    plot_yield::CityState::ValidTerrain valid{0, 0};
+    check(save(valid) == words({terrain[0], improvements[0]}), "valid terrain");
+    load(words({UINT32_MAX, improvements[0]}), valid);
+    check(valid.terrain == -1 && valid.improvement == 0, "valid improvement");
+    plot_yield::TerrainClassModifier m{0, {2, 15}};
+    check(save(m) == words({improvements[0], 2, 15}), "class modifier");
+    load(words({improvements[0], 3, 9}), m);
+    check(m.change.yield == 3 && m.change.amount == 9, "class change");
+}
+
+void economy() {
+    Fixture a, b;
+    a.r.districts.ids = {0x20001, 0x10004};
+    auto bytes = save(a.r.districts);
+    check(bytes == words({4, 2, 0x20001, 0x10004, 0}), "district count and extra");
+    load(bytes, b.r.districts);
+    check(a.r.districts.ids == b.r.districts.ids, "district IDs preserve order");
+    auto& c = a.r.citizens;
+    c.plots[8] = {1, 3};
+    c.unassigned = 2;
+    c.assigned = 4;
+    c.focus[2].favored = c.focus[1].disfavored = true;
+    bytes = save(c);
+    auto& loaded = b.r.citizens;
+    load(bytes, loaded);
+    check(loaded.assigned == 4 && loaded.unassigned == 2 && loaded.focus[2].favored &&
+          loaded.focus[1].disfavored && loaded.plots[8].forced == 3 && !loaded.pending_post_load,
+          "workers, locks and focus");
+    bytes[0] = 1;
+    bytes.pop_back();
+    load(bytes, loaded);
+    check(loaded.pending_post_load, "v1 schedules appeal update");
+    auto& g = a.r.gold;
+    g.unit_discount = {-7};
+    g.building_faith = {0, 9};
+    g.siphoned_gold = -21;
+    g.purchase_districts = true;
+    g.gold_per_citizen = 5;
+    auto reversed = codec;
+    constexpr Hash swapped[]{buildings[1], buildings[0]};
+    reversed.production.buildings.rows = swapped;
+    load(save(g), b.r.gold, reversed);
+    check(b.r.gold.building_faith[0] == 9 && b.r.gold.unit_discount[0] == -7 &&
+          b.r.gold.siphoned_gold == -21 && b.r.gold.purchase_districts && b.r.gold.gold_per_citizen == 5,
+          "purchase rows remap by hash");
+    std::istringstream old_gold(words({5, 1, 1, 2, 2, 3, 4, 5, 1}) + '\1' + words({1}) + '\0');
+    codec.Read(old_gold, b.r.gold);
+    check(b.r.gold.siphoned_gold == 5 && !b.r.gold.purchase_districts && !b.r.gold.gold_per_citizen &&
+          old_gold.peek() == EOF, "legacy cost and discarded faith lists");
+    auto& r = a.r.resources;
+    r.by_count.values[2] = -20;
+    r.by_type.values[1] = 31;
+    r.specific_modifiers = {-1};
+    a.r.growth.amenities.extra_per_local_luxury = 4;
+    std::stringstream resource;
+    codec.WriteResources(resource, a.r);
+    check(resource.str().starts_with(words({10, 0x20000, 65536, 0})), "resource parent ID precedes yield tables");
+    codec.ReadResources(resource, b.r);
+    check(b.r.resources.by_count.values[2] == -20 && b.r.resources.by_type.values[1] == 31 &&
+          b.r.resources.specific_modifiers[0] == -1 && b.r.growth.amenities.extra_per_local_luxury == 4 &&
+          b.r.resources.parent == &b.r, "local resource owner and bonuses");
+}
+
+void culture() {
+    tourism::Modifier m{0, 3, true, false, 5, -17};
+    const auto bytes = save(m);
+    check(bytes == words({17, improvements[0], 3}) + std::string("\1\0", 2) + words({5, Hash(-17)}),
+          "tourism flags");
+    load(words({10, improvements[0], 2}) + '\1' + words({9}), m);
+    check(m.wonder && !m.religious && m.source == 0 && m.percent == 9, "legacy tourism");
+    CityCulture::GreatWorkYield w{1, 4, 20, 9};
+    check(save(w) == words({17, 1, 4, 20, 9}), "work yield fields");
+    load(words({6, 2, 23}), w);
+    check(w.object == 2 && w.yield == 0 && !w.change && w.percent == 23, "old work uses food");
+    Fixture a, b;
+    std::istringstream old(words({2, 1024, 5, 6, 21}) + '\1' + words({eras[0], 50}));
+    codec.ReadCulture(old, b.state);
+    check(b.r.turn.culture.min_era == 0 && b.r.turn.culture.enhanced_percent == 50 &&
+          old.peek() == EOF, "v2 discards one integer and one flag");
+    auto& c = a.r.turn.culture;
+    c.great_work_yields = {w};
+    c.min_era = 0;
+    c.next_plot = 77;
+    c.no_expansion = true;
+    a.state.expended_person_tiles = -8;
+    a.state.plots_from_culture = 3;
+    a.r.identity.citizens_per_work = 2;
+    std::stringstream out;
+    codec.WriteCulture(out, a.state);
+    check(out.str().starts_with(words({17, 0, 0, 0, eras[0]})), "minimum era hash");
+    codec.ReadCulture(out, b.state);
+    check(b.r.turn.culture.great_work_yields == c.great_work_yields && b.r.turn.culture.next_plot == 77 &&
+          b.r.turn.culture.no_expansion && b.state.plots_from_culture == 3 &&
+          b.state.expended_person_tiles == -8 && b.r.identity.citizens_per_work == 2, "culture state split");
+}
+
+void growth() {
+    Fixture a, b;
+    auto& g = a.r.city.growth;
+    g.food_q8 = -387;
+    g.feature_appeal = {{0, -5}};
+    g.last_housing = 22;
+    a.r.growth.housing.great_works = 7;
+    a.r.growth.amenities.minimum_followers = 12;
+    std::stringstream stream;
+    codec.WriteGrowth(stream, a.state);
+    check(stream.str().size() == 141 && stream.str().ends_with(words({1, features[0], Hash(-5)})),
+          "growth size with one appeal modifier");
+    codec.ReadGrowth(stream, b.state);
+    check(b.r.city.growth.last_housing == 22 && b.r.city.growth.food_q8 == -387 &&
+          b.r.city.growth.GetFeatureAppealModifier(0) == -5 && b.r.growth.housing.great_works == 7 &&
+          b.r.growth.amenities.minimum_followers == 12, "growth modifiers");
+    std::istringstream old(words({9, 300, 7, 1, 2, 3, 4, 5, 6, 7, 8}) + '\1' +
+                           words({9, 10, 11, 100, 101, 0, 333}));
+    codec.ReadGrowth(old, b.state);
+    check(b.r.city.growth.last_housing == INT32_MIN && b.r.city.growth.feature_appeal.empty() &&
+          b.r.growth.amenities.religion == 11 && b.state.universal_fresh_water &&
+          b.r.growth.housing.great_works == 0 && old.tellg() == std::streamoff(old.str().size() - 4),
+          "legacy growth discards two words");
+}
+
+void religion_and_identity() {
+    religion::ReligionInCity row{0, 2, 251, 7, true};
+    check(save(row) == words({5, religions[0], 2, 251}) + '\1', "religion excludes remainder");
+    load(words({3, UINT32_MAX, 1, 256}), row);
+    check(row.type == -1 && !row.initiated && row.remainder == 7, "old religion row");
+    Fixture a, b;
+    auto& r = a.r.faith;
+    r.entries = {{0, 6, 912, 0, true}};
+    r.majority = r.previous_majority = 0;
+    r.turns = -1;
+    r.extra_promotions = 2;
+    r.ignore_pressure = true;
+    load(save(r), b.r.faith);
+    check(b.r.faith.entries == r.entries && b.r.faith.ignore_pressure && b.r.faith.turns == -1 &&
+          b.r.faith.extra_promotions == 2 && b.r.faith.previous_majority == 0, "religion forecast");
+    identity::Presence p{2, -17, true};
+    check(save(p) == words({14, 2, Hash(-17)}) + '\1', "presence rejection flag");
+    load(words({5, 3, 4, 78}), p);
+    check(p.amount_q8 == 4 * 20 * 256 && !p.rejected, "old presence conversion");
+    auto& c = a.r.identity;
+    c.accumulated = {p};
+    c.cached_level = 2;
+    c.age_q8 = 100;
+    c.governor_domestic_q8 = 101;
+    c.governor_foreign_q8 = 102;
+    c.transfer_player = 9;
+    c.trend = identity::Trend::falling;
+    auto bytes = save(c);
+    check(bytes.ends_with(words({levels[2], 0})), "cached level uses a hash");
+    load(bytes, b.r.identity);
+    check(b.r.identity.cached_level == 2 && b.r.identity.transfer_player == 9 &&
+          b.r.identity.governor_foreign_q8 == 102 && b.r.identity.accumulated[0].player == 3 &&
+          b.r.identity.trend == identity::Trend::falling, "loyalty and transfer");
+}
+
+void buildings_test() {
+    relics::Slot slot{3, 72};
+    check(save(slot) == words({10, 3, 72}), "slot and work indices");
+    load(words({4, 9, 22, 8}), slot);
+    check(slot.type == 9 && slot.work == -1, "old slots discard obsolete object and work");
+    FeatureAdjustment f{0, 4, -3};
+    check(save(f) == words({10, features[0], 4, Hash(-3)}), "feature hash, raw yield");
+    load(words({10, 0, 5, 9}), f);
+    check(f.feature == 0 && f.yield == 5 && f.amount == 9, "feature index accepted");
+    Fixture a, b;
+    a.r.buildings.entries[1] = {502, 4, true, 7};
+    a.works.works = {{1, {{3, 77}, {4, -1}}}};
+    a.works.extra = {{1, 2, 5}};
+    a.r.yields->modifiers = {{0, 2, 13}, {1, 3, -3}};
+    a.r.yields->wonder_changes = {{1, 21}};
+    a.r.yields->features = {f};
+    std::stringstream stream;
+    codec.WriteBuildings(stream, a.state);
+    auto reduced = codec;
+    reduced.production.buildings.rows = std::span{buildings}.last(1);
+    reduced.ReadBuildings(stream, b.state);
+    check(b.r.buildings.entries.size() == 1 && b.r.buildings.GetBuildingLocation(0) == 502 &&
+          b.r.buildings.IsPillaged(0) && b.r.buildings.GetEraCreated(0) == 4 &&
+          b.r.buildings.entries[0].units_supported == 7 && b.r.yields->modifiers.size() == 1 &&
+          b.r.yields->modifiers[0].building == 0 && b.r.yields->modifiers[0].amount == -3 &&
+          b.r.yields->features[0].amount == 9 && b.r.yields->wonder_changes[0].amount == 21 &&
+          b.works.extra[0].count == 5 && b.r.identity.great_works == 1 && b.works.works[0].building == 0,
+          "building state, skipped definitions and slots");
+}
+
+void trade_and_combat() {
+    Fixture a, b;
+    auto& t = a.r.trade;
+    t.posts[21] = true;
+    t.foreign_routes = 3;
+    t.rates[3].per_foreign_route = 10;
+    t.rates[1].per_major_partner = -100;
+    t.rates[2].domestic_bonus = 41;
+    auto bytes = save(t);
+    check(bytes.size() == 76 + 14 * 52 && bytes[29] == 1, "post vector and fourteen trade arrays");
+    load(bytes, b.r.trade);
+    check(b.r.trade.posts[21] && b.r.trade.rates[2].domestic_bonus == 41 &&
+          b.r.trade.rates[3].per_foreign_route == 10 && b.r.trade.rates[1].per_major_partner == -100,
+          "trade yield rates");
+    load(words({1}), b.r.trade);
+    check(!b.r.trade.rates[1].per_major_partner && !b.r.trade.foreign_routes, "v1 rate defaults");
+    auto& c = a.r.turn.combat;
+    c.outer_strength = 3;
+    c.hit_points_modifier = -4;
+    c.siege_protection = true;
+    check(save(c) == words({7, 3, 0, 0}) + '\1' + words({0, 0, 0, 0, Hash(-4)}), "defense field order");
+    load(words({1, 8, 9, 10}), c);
+    check(c.ranged_modifier == 10 && !c.siege_protection && !c.hit_points_modifier, "legacy defense");
+}
+
+void power() {
+    const FreePowerSource free{256, 12, 2, {7, 3}};
+    const TemporaryPowerSource temporary{22, 0, {5, 33}};
+    const RequiredPowerSource required{19, 1, -1};
+    const GeneratedPowerSource generated{5, 0, 6, {7, 65}, {8, 9}};
+    check(save(free) == words({10, 256, 12, 2, 7, 3}) &&
+          save(temporary) == words({10, 22, resources[0], 0x20005, 33}) &&
+          save(required) == words({10, 19, buildings[1], UINT32_MAX}) &&
+          save(generated) == words({10, 5, resources[0], 6, 0x20007, 65, 8, 9}), "power field widths");
+    auto f = free;
+    auto t = temporary;
+    auto r = required;
+    auto g = generated;
+    load(words({6, 1, 5}), f);
+    load(words({6, 0, UINT32_MAX}), t);
+    load(words({6, 7, UINT32_MAX, projects[0]}), r);
+    load(words({8, 2, resources[0], 0x20007, 65}), g);
+    check(f.plot == PlotCoord::Default() && !f.count && t.generator == temporary.generator &&
+          t.resource == -1 && r.project == 0 && r.building == -1 && g.plot == PlotCoord::Default() &&
+          !g.fuel_q8 && g.recipient == generated.recipient, "source version gates");
+    CityPower p, copy;
+    p.free_sources = {free};
+    p.temporary_sources = {temporary};
+    p.sources = {required};
+    p.generated_sources = {generated};
+    p.ever_powered = true;
+    p.free_percent = 41;
+    load(save(p), copy);
+    check(copy.free_sources == p.free_sources && copy.temporary_sources == p.temporary_sources &&
+          copy.sources == p.sources && copy.generated_sources == p.generated_sources &&
+          copy.ever_powered && copy.free_percent == 41, "all power lists");
+    load(words({1, 5, 7}), copy);
+    check(copy.sources.empty() && copy.free_sources.empty() && !copy.ever_powered &&
+          copy.free_q8 == 5 && copy.temporary_q8 == 7, "reset before old power");
+}
+
+struct Events final : religion::Effects {
+    void GiveFreeTokenToPlayer(int, int) override { throw std::runtime_error("unexpected envoy"); }
+    void CityChangedReligion(religion::CityReligion&, int, int) override {}
+    void ReportReligion(const religion::CityReligion&, int) override {}
+    void PlayerSignal(int, int, int) override {}
+    void SetHasCityConvertedBy(int, int, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(int, int) const override { return false; }
+    int TradePressure(const religion::CityReligion&, const religion::CityReligion&, int, bool) const override {
+        return 0;
+    }
+};
+
+// The host supplies production rates, culture, eligible plots and a Monument
+// order between activations. Growth reads the actual city workers and buildings.
+void activate(Fixture& city, Id granary, bool first, Random& rng) {
+    auto& r = city.r;
+    BuildingWork work{.center = 502};
+    BuildingCompletion completion{r.buildings, 0};
+    completion.work = &work;
+    BorderExpansion border{map, rng, true, true, true, 10, 3, 1.5f};
+    border.culture_yield_q8 = [] { return 409; };
+    border.buyable_plots = [] { return std::vector<Id>{591}; };
+    CityTurnInputs inputs{completion, border, {}, {}};
+    inputs.production = first ? ProductionRules{65, buildings[1]} : ProductionRules{60, buildings[0]};
+    inputs.yield_q8 = inputs.base_q8 = first ? 1024 : 1280;
+    std::vector<GrowthBuilding> rows(r.buildings.entries.size());
+    if (granary == 3) rows[1] = {.housing = 1, .entertainment = 2};
+    rows[granary] = {.housing = 2, .food = {.base = 1}};
+    inputs.growth = r.growth;
+    inputs.growth.buildings = rows;
+    inputs.growth.housing.fresh_water = true;
+    std::vector<WorkerPlot> plots(r.citizens.plots.size());
+    for (auto& p : plots) p.present = false;
+    for (int i : {0, 1, 3}) plots[i] = {.location = {i, 0}, .owner = 0};
+    PopulationEffects pop{r.citizens, {.city = r.key, .plots = plots, .yields = r.citizens.focus}};
+    pop.workers.get_yield = [](int, int type, int) { return type == 0 ? 2 : 0; };
+    pop.workers.food_surplus_q8 = [&] {
+        return CityGrowth::GetFoodSurplus(r.city, r.turn.ResolveGrowth(inputs).food_yield_q8, completion.economic);
+    };
+    Events events;
+    religion::CityReligion* live[]{&r.faith};
+    religion::GameReligion faith{map, events, {}, {}, live, live};
+    pop.religion = [&](City&, int delta) { r.faith.DoPopulationChange(delta, faith); };
+    inputs.population = &pop;
+    identity::Player owner{.id = 0, .capital = &r.identity};
+    const identity::CulturalIdentity* sources[]{&r.identity};
+    identity::Context context{.map = &map, .alive = {&owner, 1}, .cities = sources};
+    inputs.identity.emplace(r.identity, context, city.transfer.activation);
+    if (!first) {
+        faith.UpdateNextReligionForCities();
+        r.queue.effects.new_front[1] = [] { return true; };
+        check(r.queue.AddOrder({{ProductionKind::building, 0}}, BuildInsertMode::back), "external Monument");
+    }
+    r.turn_manager.DoTurnActivate(inputs);
+}
+
+void same(const std::string& expected, const std::string& actual) {
+    const auto mismatch = std::ranges::mismatch(expected, actual);
+    if (mismatch.in1 != expected.end() || mismatch.in2 != actual.end())
+        throw std::runtime_error("city replay mismatch at " + std::to_string(mismatch.in1 - expected.begin()));
+}
+
+void instance() {
+    Fixture a, b;
+    auto& r = a.r;
+    r.city.growth.food_q8 = 3839;
+    r.citizens.plots[0].ordinary = r.citizens.plots[3].ordinary = 1;
+    r.citizens.assigned = 1;
+    r.faith.entries = {{-1, 1, 12800, 0, true}};
+    r.queue.entries.push_back({{ProductionKind::building, 1}});
+    r.queue.construction_plots[1] = 502;
+    r.queue.buildings_q8[1] = 16639;
+    r.growth.amenities.entertainment_adjustment = 2;
+    r.identity.capital = r.original_capital = true;
+    r.last_warmonger_penalty[63] = -3;
+    r.founded = 43;
+    r.controller_id = 93;
+    r.city_build_ai_id = 123;
+    r.name = "Delta";
+    r.plot_state.allowed_improvements = {0};
+    r.population_unit_created = {-1};
+    r.trade.rates[3].per_major_partner = 48;
+    r.yields->effects[4].powered_row_bonus = 7;
+    a.transfer.activation.just_conquered_from = 5;
+    a.transfer.activation.just_rebelled_from = 3;
+    const auto bytes = save(a.state);
+    check(bytes.starts_with(words({51, 65536, 18, 11, 0, 0, 0, UINT32_MAX, 123, 1}) + "\1\1") &&
+          bytes.substr(311, 4) == words({Hash(-3)}) &&
+          bytes.substr(bytes.size() - 12, 4) == words({7}), "city prefix, static player array, final yield");
+    auto& dst = b.r;
+    dst.key = {1, 22};
+    dst.yields->cache.assign(8, 91);
+    codec.ResetCache(*dst.yields);
+    check(dst.yields->cache.size() == 6 && !dst.yields->cache[4], "reset cache uses current definition count");
+    dst.yields->cache[0] = 92;
+    dst.archive_id = 100;
+    bool failed = false;
+    try {
+        std::istringstream short_read(bytes.substr(0, bytes.size() - 1));
+        codec.Read(short_read, b.state);
+    } catch (const std::runtime_error&) { failed = true; }
+    check(failed && dst.founded == 43 && dst.archive_id == 100 && dst.yields->cache[0] == 92 &&
+          dst.queue.GetCurrentBuildProgress() == 16639, "late truncation precedes archive and cache reset");
+    load(bytes, b.state);
+    check(dst.archive_id == dst.GetComponentID().GetBits() && !dst.yields->cache[0] &&
+          dst.key == dst.plot_state.key && dst.view.location == dst.identity.location &&
+          dst.trade.plot == 502 && dst.trade.key == dst.key && dst.queue.parent == &dst &&
+          dst.turn_manager.state == &dst.turn && &dst.turn.queue == &dst.queue &&
+          dst.identity.capital && dst.original_capital && dst.name == "Delta" &&
+          dst.population_unit_created[0] == -1 && dst.plot_state.allowed_improvements[0] == 0 &&
+          b.transfer.activation.just_conquered_from == 5 && b.transfer.activation.just_rebelled_from == 3 &&
+          dst.yields->effects[3].per_major_partner_q8 == 48 && dst.yields->effects[4].powered_row_bonus == 7,
+          "live owner, view and manager bindings");
+    same(bytes, save(b.state));
+    Random one, two;
+    one.Initialize(412);
+    two.Initialize(412);
+    activate(a, 1, true, one);
+    activate(b, 1, true, two);
+    same(save(a.state), save(b.state));
+    check(dst.city.population == 2 && dst.city.growth.food_q8 == 767 && dst.buildings.HasBuilding(1) &&
+          dst.faith.entries[0].followers == 2 && dst.queue.overflow_q8 == 1023, "growth after reload");
+    Fixture resumed;
+    load(save(b.state), resumed.state);
+    activate(a, 1, false, one);
+    activate(resumed, 1, false, two);
+    same(save(a.state), save(resumed.state));
+    check(one.seed == two.seed && one.calls == 2 && two.calls == 2 &&
+          resumed.r.city.growth.food_q8 == 1535 && resumed.r.queue.GetCurrentBuildProgress() == 2303 &&
+          !resumed.r.queue.overflow_q8, "two reloads preserve overflow and external RNG consumption");
+}
+
+void boundaries() {
+    Fixture a, b;
+    a.r.properties[12].Set(90);
+    a.r.attributes[12].Set(19);
+    auto stream = codec;
+    bool rejected = false;
+    try { save(a.state); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected, "nonempty maps require a codec");
+    using Kind = CityStream::MapKind;
+    std::vector<Kind> visits;
+    stream.write_map = [&](std::ostream& out, Kind kind, const auto& map) {
+        visits.push_back(kind);
+        message_stream::Write(out, map.at(12).AsInt());
+    };
+    b.r.citizens.assigned = -17;
+    a.r.turn.power.free_percent = 17;
+    a.r.founded = 25;
+    stream.read_map = [&](std::istream& in, Kind kind, auto& map) {
+        visits.push_back(kind);
+        if (kind == Kind::attributes)
+            check(b.r.citizens.assigned == -17 && b.r.max_unit_level == 2, "attributes before workers");
+        else check(b.r.turn.power.free_percent == 17 && b.r.founded == -1, "properties after power");
+        Id value;
+        message_stream::Read(in, value);
+        map[12].Set(value);
+    };
+    load(save(a.state, stream), b.state, stream);
+    check(visits == std::vector{Kind::attributes, Kind::properties, Kind::attributes, Kind::properties} &&
+          b.r.properties.at(12).AsInt() == 90 && b.r.attributes.at(12).AsInt() == 19 && b.r.founded == 25,
+          "map boundaries in reader and writer");
+}
+
+// Vary the outer version independently of the nested components.
+void versions() {
+    Fixture source;
+    std::stringstream children;
+    auto& r = source.r;
+    codec.Write(children, r.districts);
+    codec.Write(children, r.citizens);
+    codec.WriteCulture(children, source.state);
+    codec.Write(children, r.gold);
+    codec.WriteGrowth(children, source.state);
+    codec.Write(children, r.faith);
+    codec.WriteResources(children, r);
+    codec.production.Write(children, r.queue);
+    codec.WriteBuildings(children, source.state);
+    codec.Write(children, r.turn.combat);
+    codec.Write(children, r.trade);
+    for (Hash v = 1; v <= 51; ++v) {
+        auto data = words({v, 65536, 18, 11, 0, 4});
+        auto word = [&](Hash first, Hash value = 0) { if (v >= first) data += words({value}); };
+        auto flag = [&](Hash first) { if (v >= first) data += '\1'; };
+        word(5, 3);
+        word(31, 7);
+        data += words({9, 1});
+        flag(1);
+        flag(3);
+        word(28, 10);
+        if (v >= 6) word(6, 8);
+        else flag(2);
+        word(29, 9);
+        word(9, 45);
+        flag(4);
+        if (v >= 43) for (Hash i = 0; i < 64; ++i) word(43, i);
+        else word(13, 91);
+        word(7, 1);
+        word(7, 2);
+        word(7, 3);
+        word(14, 4);
+        flag(1);
+        flag(12);
+        if (v >= 37 && v <= 44) data += words({1, yields[0], 191});
+        word(1);
+        word(1);
+        word(34);
+        word(1);
+        word(1);
+        if (v >= 21) data += words({1, yields[2], Hash(-2)});
+        for (auto first : {26, 16, 47, 47, 41, 10, 49, 19, 40, 42, 44}) word(first);
+        word(11, 112);
+        word(20, 5);
+        word(1);
+        word(50);
+        data += words({3, 4});
+        word(18, 2);
+        word(19, 7);
+        flag(23);
+        word(38);
+        word(25);
+        flag(32);
+        word(48, 6);
+        word(48, 7);
+        if (v == 33 || v == 34) word(33, 97);
+        data += words({1}) + "X" + words({0, 0}) + children.str();
+        if (v >= 17) data += save(r.identity);
+        if (v >= 36) data += save(r.turn.power);
+        data += words({0, 73});
+        word(8, 52);
+        word(24);
+        word(39);
+        word(46);
+        Fixture dest;
+        auto& d = dest.r;
+        load(data, dest.state);
+        check(d.identity.owner_before_occupation == (v >= 5 ? 3 : 0) &&
+              d.identity.liberator == (v >= 31 ? 7 : -1) && d.name == "X" &&
+              d.last_warmonger_penalty[15] == (v >= 43 ? 15 : v >= 13 ? 91 : 0) &&
+              d.yields->effects[2].extra_per_population_q8 == (v >= 30 ? -2 : v >= 21 ? -512 : 0) &&
+              d.turn.combat.attacks_per_turn == (v >= 18 ? 2 : 1) && d.controller_id == 73 &&
+              d.founded == (v >= 8 ? 52 : 0) && d.IsDelayedDeath(), "city version gates");
+    }
+}
+
+// These offsets are specific to the archived player components. Read only
+// the city body and infer definition order from the first capture's arrays.
+void archived(const std::filesystem::path& root) {
+    const auto capture = [&](std::string label, int offset, int size) {
+        std::ifstream in(root / (label + "-player-0-0.bin"), std::ios::binary);
+        std::string bytes(size, 0);
+        if (!in.seekg(offset).read(bytes.data(), size)) throw std::runtime_error("cannot load " + label);
+        return bytes;
+    };
+    const std::string prefix = "linux-granary-growth/native-1/action/";
+    std::istringstream sample(capture(prefix + "before", 747, 18669));
+    const auto catalog = [&](Id offset, Hash count) {
+        sample.seekg(offset - 747);
+        Hash n;
+        message_stream::Read(sample, n);
+        check(n == count, "archived catalog size");
+        std::vector<Hash> rows(n);
+        for (auto& key : rows) {
+            message_stream::Read(sample, key);
+            sample.ignore(4);
+        }
+        return rows;
+    };
+    const auto y = catalog(1080, 6), t = catalog(4416, 17), r = catalog(6837, 52);
+    const auto b = catalog(3312, 109), u = catalog(2380, 116), d = catalog(4188, 28);
+    const auto p = catalog(10539, 34), f = catalog(7341, 31);
+    const CityStream stream{{map, {b}, {u}, {d}, {p}, f}, y, t, r, {}, {}, {}, {}, {}, levels};
+    const auto compare = [&](Fixture& city, std::string name, int start, int size) {
+        const auto body = capture(name, start, size);
+        load(body, city.state, stream);
+        const auto bytes = save(city.state, stream);
+        if (bytes != body) {
+            const auto mismatch = std::ranges::mismatch(body, bytes);
+            throw std::runtime_error(name + " first mismatch at " + std::to_string(start + (mismatch.in1 - body.begin())));
+        }
+    };
+    Fixture first, second, third;
+    compare(first, prefix + "before", 747, 18669);
+    compare(second, prefix + "granary-round-1/after", 691, 18633);
+    compare(third, prefix + "after", 691, 18669);
+    check(first.r.city.population == 1 && first.r.city.growth.food_q8 == 3839 &&
+          first.r.queue.Front()->item == ProductionItem{ProductionKind::building, 3} &&
+          first.r.queue.buildings_q8.at(3) == 16639, "Granary before");
+    check(second.r.city.population == 2 && second.r.city.growth.food_q8 == 767 &&
+          second.r.queue.IsEmpty() && second.r.buildings.entries.at(3).location == 502,
+          "Granary first activation");
+    check(third.r.city.population == 2 && third.r.city.growth.food_q8 == 1535 &&
+          third.r.queue.GetSize() == 1, "Granary second activation");
+    Random rng;
+    rng.Initialize(1);
+    activate(first, 3, true, rng);
+    same(save(second.state, stream), save(first.state, stream));
+    Fixture resumed;
+    load(save(first.state, stream), resumed.state, stream);
+    activate(resumed, 3, false, rng);
+    same(save(third.state, stream), save(resumed.state, stream));
+    const std::string settler = "linux-settler-production/native-1/action/";
+    compare(first, settler + "before", 747, 18673);
+    compare(second, settler + "after", 747, 18633);
+    for (const std::string order : {
+        "linux-city-builder/frozen-26d65f2/source/artifacts/native-city-builder-1/action/city-builder-",
+        "linux-city-scout/frozen-5963fb92/source/artifacts/native-city-scout-2/action/city-builder-",
+        "linux-city-scout/frozen-5963fb92/source/artifacts/native-city-warrior-1/action/city-builder-"}) {
+        compare(first, order + "selected", 747, 18673);
+        compare(second, order + "completed", 803, 18633);
+    }
+    const std::string monument =
+        "linux-city-production/frozen-0308dce/source/artifacts/native-city-production-1/action/city-monument-";
+    compare(first, monument + "selected", 747, 18669);
+    compare(second, monument + "progress", 747, 18669);
+    compare(third, monument + "completed", 747, 18633);
+    const std::string campus =
+        "linux-small-city-campus/frozen-fc3f6b70/source/artifacts/native-small-city-campus-1/action/city-campus-";
+    compare(first, campus + "selected", 747, 18673);
+    compare(second, campus + "completed", 747, 18637);
+    std::cout << "Matched 16 archived city records and two Granary activation outputs\n";
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    modifier_rows();
+    economy();
+    culture();
+    growth();
+    religion_and_identity();
+    buildings_test();
+    trade_and_combat();
+    power();
+    instance();
+    boundaries();
+    versions();
+    if (argc == 2) archived(argv[1]);
+}

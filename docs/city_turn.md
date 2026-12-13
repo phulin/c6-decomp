@@ -11,6 +11,8 @@ Monument retains all 1023 Q8 overflow through deactivation, then receives
 2303 Q8 progress on the next activation. The initial Granary progress,
 building catalog and world inputs are supplied.
 
+See [city save records](city_stream.md) for the XP2 reload path and the two archived Granary activation comparisons.
+
 ## Ordered state changes
 
 1. The build queue applies salvage and production to the front order. Bind `CityTurnInputs::yields` to the same city, queue, workers and buildings to calculate the selected and generic production yields, reset project yields, and query food again after production. `BuildingCompletion` supplies the live building collection, era and economic rules.

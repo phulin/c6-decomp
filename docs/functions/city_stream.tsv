@@ -1,0 +1,60 @@
+rva	implementation	test	status	limits
+0x2862690	c6::CityStream::Write(relics::Slot)	tests/city_stream.cpp buildings_test	implemented	Unhashed slot and work indices.
+0x28626d0	c6::CityStream::Read(relics::Slot)	tests/city_stream.cpp buildings_test	implemented	Discards obsolete object and resets work through v5.
+0x2862740	c6::CityStream::Write(FeatureAdjustment)	tests/city_stream.cpp buildings_test	implemented	Feature hash followed by raw yield and change.
+0x2862790	c6::CityStream::Read(FeatureAdjustment)	tests/city_stream.cpp buildings_test	implemented	Accepts a feature ordinal or hash.
+0x2862860	c6::CityStream::WriteBuildings	tests/city_stream.cpp buildings_test	partial	Localized name overrides unsupported. Bound Great Work and yield views.
+0x2862c70	c6::CityStream::ReadBuildings	tests/city_stream.cpp buildings_test	partial	Resets first and remaps definitions. Rejects nonempty localized overrides.
+0x286e7b0	c6::CityStream::Write(CityCitizens)	tests/city_stream.cpp economy	implemented	Parallel worker arrays and hash-indexed focus flags.
+0x286e890	c6::CityStream::Read(CityCitizens)	tests/city_stream.cpp economy	partial	Ordinary equal-length arrays only. V1 schedules an appeal refresh.
+0x2871980	c6::CityStream::Write(CityCombat)	tests/city_stream.cpp trade_and_combat	implemented	City defense fields only. Attacks per turn belong to the outer record.
+0x2871a10	c6::CityStream::Read(CityCombat)	tests/city_stream.cpp trade_and_combat	implemented	Versions 2 through 7 add flags and modifiers.
+0x2872120	c6::CityStream::Write(identity::Presence)	tests/city_stream.cpp religion_and_identity	implemented	Player, Q8 amount and rejection flag.
+0x2872170	c6::CityStream::Read(identity::Presence)	tests/city_stream.cpp religion_and_identity	implemented	Converts pre-v6 total and consumes obsolete Q8 value.
+0x2872220	c6::CityStream::Write(identity::CulturalIdentity)	tests/city_stream.cpp religion_and_identity	implemented	Loyalty level uses a definition hash.
+0x2872340	c6::CityStream::Read(identity::CulturalIdentity)	tests/city_stream.cpp religion_and_identity	implemented	Requires current loyalty levels. Owner and location belong to the outer record.
+0x287f7d0	c6::CityStream::Write(tourism::Modifier)	tests/city_stream.cpp culture	implemented	Improvement hash, object, flags, percent and source.
+0x287f840	c6::CityStream::Read(tourism::Modifier)	tests/city_stream.cpp culture	implemented	Defaults the second flag and source for older rows.
+0x287f8f0	c6::CityStream::Write(CityCulture::GreatWorkYield)	tests/city_stream.cpp culture	implemented	Unhashed object and yield ordinals.
+0x287f950	c6::CityStream::Read(CityCulture::GreatWorkYield)	tests/city_stream.cpp culture	implemented	Uses the supplied food yield before version 8.
+0x287f9e0	c6::CityStream::WriteCulture	tests/city_stream.cpp culture	implemented	Version 17. Bind tourism when present.
+0x287fad0	c6::CityStream::ReadCulture	tests/city_stream.cpp culture	implemented	Older era and expansion fields. Nonzero tourism requires a live tourism view.
+0x2884a40	c6::CityStream::Write(found_city::CityDistricts)	tests/city_stream.cpp economy	implemented	Ordered IDs and extra count from district production.
+0x2884a90	c6::CityStream::Read(found_city::CityDistricts)	tests/city_stream.cpp economy	implemented	Extra count needs a manager. V3 pillage migration needs a player roster and has no archived check.
+0x2887340	c6::CityStream::Write(CityGold)	tests/city_stream.cpp economy	implemented	Six hashed cost and faith arrays.
+0x2887460	c6::CityStream::Read(CityGold)	tests/city_stream.cpp economy	implemented	Legacy boolean faith lists are consumed into temporaries. Early cost conversion has synthetic evidence only.
+0x2889970	c6::CityStream::WriteGrowth	tests/city_stream.cpp growth	implemented	Version 23. Requires valid feature indices.
+0x2889bf0	c6::CityStream::ReadGrowth	tests/city_stream.cpp growth	implemented	Restores food, housing, amenities, appeal and notification turns. External player housing stays separate.
+0x2890910	c6::CityStream::Write(plot_yield::DynamicAdjacencyBonus)	tests/city_stream.cpp modifier_rows	partial	Writes the numeric fields with an empty description.
+0x28909f0	c6::CityStream::Read(plot_yield::DynamicAdjacencyBonus)	tests/city_stream.cpp modifier_rows	partial	Consumes the description without storing it. Legacy yield ordinals and versioned hashes.
+0x2890bf0	c6::CityStream::Write(TerrainYield)	tests/city_stream.cpp modifier_rows	implemented	Terrain and yield hashes with signed Q8 amount.
+0x2890c50	c6::CityStream::Read(TerrainYield)	tests/city_stream.cpp modifier_rows	implemented	Pre-v50 fields default to absent and zero.
+0x2890d00	c6::CityStream::Write(HappinessYield)	tests/city_stream.cpp modifier_rows	implemented	Raw happiness and yield ordinals. Great Person class hash.
+0x2890d60	c6::CityStream::Read(HappinessYield)	tests/city_stream.cpp modifier_rows	implemented	Accepts a happiness ordinal or hash. Requires the happiness catalog.
+0x2890db0	c6::CityStream::Write(plot_yield::TerrainModifier)	tests/city_stream.cpp modifier_rows	implemented	Terrain and improvement hashes and raw yield.
+0x2890e00	c6::CityStream::Read(plot_yield::TerrainModifier)	tests/city_stream.cpp modifier_rows	implemented	Remaps both definitions.
+0x2890e50	c6::CityStream::Write(plot_yield::CityState::ValidTerrain)	tests/city_stream.cpp modifier_rows	implemented	Terrain followed by improvement.
+0x2890e80	c6::CityStream::Read(plot_yield::CityState::ValidTerrain)	tests/city_stream.cpp modifier_rows	implemented	Missing references become -1.
+0x2890eb0	c6::CityStream::Write(plot_yield::TerrainClassModifier)	tests/city_stream.cpp modifier_rows	implemented	Improvement hash and raw yield.
+0x2890ef0	c6::CityStream::Read(plot_yield::TerrainClassModifier)	tests/city_stream.cpp modifier_rows	implemented	Reads the signed change without scaling.
+0x2890f30	c6::CityStream::Write(State)	tests/city_stream.cpp instance, boundaries, archived	partial	Version 51. Nonempty maps require codecs. Localized overrides and adjacency descriptions incomplete.
+0x28913c0	c6::CityStream::Read(State)	tests/city_stream.cpp instance, boundaries, versions, archived	partial	Outer v1 to v51 gates. Same nested limits. In-place read with supplied views and matching resources parent. No roster insertion.
+0x2891fc0	c6::CityStream::ResetCache	tests/city_stream.cpp instance	implemented	Replaces cached yields with one empty entry per definition.
+0x28bdf70	c6::CityStream::Write(FreePowerSource)	tests/city_stream.cpp power	implemented	Source type, count and plot.
+0x28bdfd0	c6::CityStream::Read(FreePowerSource)	tests/city_stream.cpp power	implemented	Count since v7 and coordinates since v9.
+0x28be070	c6::CityStream::Write(TemporaryPowerSource)	tests/city_stream.cpp power	implemented	Resource hash and generator component ID.
+0x28be0c0	c6::CityStream::Read(TemporaryPowerSource)	tests/city_stream.cpp power	implemented	Preserves prior generator before v7.
+0x28be120	c6::CityStream::Write(RequiredPowerSource)	tests/city_stream.cpp power	implemented	Uses production building and project codecs.
+0x28be170	c6::CityStream::Read(RequiredPowerSource)	tests/city_stream.cpp power	implemented	Reads both type slots.
+0x28be1c0	c6::CityStream::Write(GeneratedPowerSource)	tests/city_stream.cpp power	implemented	Resource hash, fuel, recipient component ID and plot.
+0x28be220	c6::CityStream::Read(GeneratedPowerSource)	tests/city_stream.cpp power	implemented	Pre-v9 fuel and plot defaults.
+0x28be2d0	c6::CityStream::Write(CityPower)	tests/city_stream.cpp power	implemented	All four source lists and aggregate amounts.
+0x28be390	c6::CityStream::Read(CityPower)	tests/city_stream.cpp power	implemented	Initializes lists before reading the version.
+0x28c2810	c6::CityStream::Write(religion::ReligionInCity)	tests/city_stream.cpp religion_and_identity	implemented	Omits the temporary allocation remainder.
+0x28c2870	c6::CityStream::Read(religion::ReligionInCity)	tests/city_stream.cpp religion_and_identity	implemented	Pre-v4 initiation defaults to false.
+0x28c28e0	c6::CityStream::Write(religion::CityReligion)	tests/city_stream.cpp religion_and_identity	implemented	Ordered entries, forecast and modifiers.
+0x28c29b0	c6::CityStream::Read(religion::CityReligion)	tests/city_stream.cpp religion_and_identity	implemented	Keeps the city view and player binding.
+0x28c6190	c6::CityStream::WriteResources	tests/city_stream.cpp economy	implemented	Writes the parent component ID before local modifiers.
+0x28c6270	c6::CityStream::ReadResources	tests/city_stream.cpp economy	partial	Restores only the matching parent. No lookup of another city. Legacy discarded tables lack native comparison.
+0x28c71e0	c6::CityStream::Write(trade::CityTrade)	tests/city_stream.cpp trade_and_combat	implemented	Posts, foreign routes and fourteen yield arrays.
+0x28c73f0	c6::CityStream::Read(trade::CityTrade)	tests/city_stream.cpp trade_and_combat	implemented	Resizes live rates first and restores arrays in version order.
