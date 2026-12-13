@@ -16,6 +16,7 @@ namespace c6::found_city { struct Record; }
 namespace c6::builder { struct World; struct Parameters; }
 namespace c6::city_transfer { struct World; }
 namespace c6::initialization { struct Player; struct StartingUnit; }
+namespace c6::research { struct Technology; }
 namespace c6::trade { struct Manager; }
 
 namespace c6::monopolies {
@@ -104,6 +105,10 @@ struct Manager final : components::Component {
     bool RestoreVisualState(Int sequence);
     void GetPlayerIndustries(std::vector<Business>&) const;
     void GetPlayerCorporations(std::vector<PlayerCorporation>&) const;
+    [[nodiscard]] bool CityHasImprovementType(const found_city::Record*, Int type) const;
+    static bool IndustryTechMatches(const research::Technology&, Hash);
+    static bool CorporationTechMatches(const research::Technology&, Hash);
+    void BindBusinessRules(Int industry_required, Int corporation_required);
     [[nodiscard]] std::string GetCorporationName(Int player, Int resource) const;
     void SetCorporationName(Int player, Int resource, std::string name);
     [[nodiscard]] bool CityHasResourceCorporation(const found_city::Record*, Int resource,

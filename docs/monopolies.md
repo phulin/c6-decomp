@@ -19,7 +19,9 @@ world. After loading definitions, `Initialize` subscribes to eight game
 signals when the economic mode is active and then calls `Reset`. The default
 binding connects construction, research, pillage, repair, both destruction
 events, city transfer and tile resource visibility to the live game.
-Set the game's `signals.build` to the shared builder. An optional
+Set the game's `signals.build` to the shared builder. Call
+`BindBusinessRules` with the two required resource counts to resolve
+Currency and Economics against the loaded technology definitions. An optional
 `subscribe` adapter replaces all eight bindings. Shutdown clears gameplay
 storage before releasing the listeners. Reset clears the
 summaries, totals, 64 player rows, industries and corporations.

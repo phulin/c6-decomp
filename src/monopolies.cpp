@@ -273,6 +273,42 @@ void Manager::OnCityTransferred(const found_city::Record* city, Int player) {
             remove_duplicate(*this, player, *plot);
 }
 
+// Linux XP2 RVA 0x264acc0
+bool Manager::CityHasImprovementType(const found_city::Record* city, Int type) const {
+    if (!city) return false;
+    const auto count = static_cast<Int>(found_city::CityHexspace::GetNumPlots());
+    for (Int index = 0; index < count; ++index) {
+        const auto* plot = found_city::CityHexspace::GetPlotFromCityIndex(world->yields.map, *city, index);
+        if (!plot) continue;
+        const Int actual = world->yields.plots.at(plot->index).GetImprovementType();
+        if (actual == type && actual != -1) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x264be80
+bool Manager::IndustryTechMatches(const research::Technology& row, Hash hash) {
+    return row.GetTypeHash() == hash;
+}
+
+// Linux XP2 RVA 0x264bea0
+bool Manager::CorporationTechMatches(const research::Technology& row, Hash hash) {
+    return row.GetTypeHash() == hash;
+}
+
+void Manager::BindBusinessRules(Int industry_required, Int corporation_required) {
+    const auto& definitions = world->game.grants.techs.definitions;
+    const auto resolve = [&](const char* name, auto matches) -> Int {
+        const auto hash = initialization::MakeHash(name);
+        for (Int index = 0; valid(definitions, index); ++index)
+            if (definitions[index].present && matches(definitions[index], hash)) return index;
+        return -1;
+    };
+    world->economy.emplace(builder::BusinessRules{
+        *this, resolve("TECH_CURRENCY", IndustryTechMatches),
+        resolve("TECH_ECONOMICS", CorporationTechMatches), industry_required, corporation_required});
+}
+
 // Linux XP2 RVA 0x264a1b0
 bool Manager::CityHasResourceCorporation(const found_city::Record* city, Int resource,
                                          bool final_check, ProductionDiagnostics* diagnostics) const {

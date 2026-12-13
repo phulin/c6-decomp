@@ -5,3 +5,6 @@ rva	implementation	test	status	limits
 0x2646520	c6::monopolies::Manager::CreateComponent	tests/monopolies.cpp TestComponent	implemented	Standard allocation
 0x2646590	c6::monopolies::Manager::Manager	tests/monopolies.cpp TestComponent	implemented	State and archive ID. Host supplies synchronization
 0x26468d0	c6::monopolies::Manager::~Manager	tests/monopolies.cpp TestComponent	implemented	Reverse release of signal handles. Standard container destruction
+0x264acc0	c6::monopolies::Manager::CityHasImprovementType	tests/monopolies.cpp TestIndustryChanges	implemented	City hexspace includes foreign and pillaged improvements.
+0x264be80	c6::monopolies::Manager::IndustryTechMatches	tests/monopolies.cpp TestOpportunities	implemented	Currency hash equality.
+0x264bea0	c6::monopolies::Manager::CorporationTechMatches	tests/monopolies.cpp TestOpportunities	implemented	Economics hash equality.

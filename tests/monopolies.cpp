@@ -308,7 +308,18 @@ void TestOpportunities() {
     f.techs.definitions[1].hash = init::MakeHash("TECH_ECONOMICS");
     f.techs.nodes = {{0}, {1}};
     f.grants.State(0).techs.acquired = {true, true};
-    f.world.economy.emplace(builder::BusinessRules{m, 0, 1, 1, 2});
+    const auto& currency = f.techs.definitions[0];
+    auto& economics = f.techs.definitions[1];
+    check(Manager::IndustryTechMatches(currency, currency.hash) &&
+          !Manager::IndustryTechMatches(economics, currency.hash) &&
+          Manager::CorporationTechMatches(economics, economics.hash) &&
+          !Manager::CorporationTechMatches(currency, economics.hash), "business technology keys");
+    economics.present = false;
+    m.BindBusinessRules(1, 2);
+    check(f.world.economy->currency == 0 && f.world.economy->economics == -1, "absent economics");
+    economics.present = true;
+    m.BindBusinessRules(1, 2);
+    check(f.world.economy->economics == 1, "bound economics");
     m.map_resources = {3, 2, 1, 2};
     for (Int i : {0, 1, 2, 3}) f.deposit(i, 0, i);
     f.deposit(4, 0, 0);
@@ -367,6 +378,14 @@ void TestIndustryChanges() {
     auto& city = f.cities.players[1].cities.try_emplace(
         0x10000, WorkerCityID{1, 0x10000}, f.grants.State(1).religion).first->second;
     city.identity.location = f.map.GetPlotXY(2);
+    own.pillaged = true;
+    check(m.CityHasImprovementType(&city, 0) && !m.CityHasImprovementType(&city, -1) &&
+          !m.CityHasImprovementType(&city, 1) && !m.CityHasImprovementType(nullptr, 0),
+          "hexspace ignores missing plots and the absent improvement sentinel");
+    own.improvement = 1;
+    check(m.CityHasImprovementType(&city, 1), "a pillaged improvement on another owner's tile counts");
+    own.improvement = 0;
+    own.pillaged = false;
     m.OnCityTransferred(nullptr, 1);
     m.OnCityTransferred(&city, -1);
     check(adjacent.improvement == 0, "city transfer guards");
