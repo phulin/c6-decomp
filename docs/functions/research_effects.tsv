@@ -1,0 +1,61 @@
+rva	implementation	test	status	limits
+0x23499f0	c6::research_effects::AdjustCivicBoost::Initialize	tests/research_effects.cpp adjustments	implemented	Resolved argument values supplied.
+0x2349ac0	c6::research_effects::AdjustCivicBoost::AttachModifier	tests/research_effects.cpp adjustments	implemented	-
+0x2349ad0	c6::research_effects::AdjustCivicBoost::DetachModifier	tests/research_effects.cpp adjustments	implemented	-
+0x2349ae0	c6::research_effects::AdjustCivicBoost::BeforeUpdate	tests/research_effects.cpp adjustments	implemented	-
+0x2349af0	c6::research_effects::AdjustCivicBoost::AfterUpdate	tests/research_effects.cpp adjustments	implemented	-
+0x2349b00	c6::research_effects::AdjustCivicBoost::Apply	tests/research_effects.cpp adjustments	implemented	Player interface resolved on the retained owner.
+0x2349b40	c6::research_effects::AdjustCivicBoost::Remove	tests/research_effects.cpp adjustments	implemented	Player interface resolved on the retained owner.
+0x234c700	c6::research_effects::AdjustFreeCivicBoostWonderEra::Initialize	tests/research_effects.cpp wonders	implemented	Resolved argument values supplied.
+0x234c780	c6::research_effects::AdjustFreeCivicBoostWonderEra::Apply	tests/research_effects.cpp wonders	implemented	Counter only. Wonder completion dispatch remains external.
+0x234c7a0	c6::research_effects::AdjustFreeCivicBoostWonderEra::Remove	tests/research_effects.cpp wonders	implemented	-
+0x234c7c0	c6::research_effects::AdjustFreeCivicBoostWonderEra::SupportsRemove	tests/research_effects.cpp wonders	implemented	-
+0x234c8e0	c6::research_effects::AdjustFreeTechBoostWonderEra::Initialize	tests/research_effects.cpp wonders	implemented	Resolved argument values supplied.
+0x234c960	c6::research_effects::AdjustFreeTechBoostWonderEra::Apply	tests/research_effects.cpp wonders	implemented	Counter only. Wonder completion dispatch remains external.
+0x234c980	c6::research_effects::AdjustFreeTechBoostWonderEra::Remove	tests/research_effects.cpp wonders	implemented	-
+0x234c9a0	c6::research_effects::AdjustFreeTechBoostWonderEra::SupportsRemove	tests/research_effects.cpp wonders	implemented	-
+0x2354600	c6::research_effects::AdjustTechnologyBoost::Initialize	tests/research_effects.cpp adjustments	implemented	Resolved argument values supplied.
+0x23546e0	c6::research_effects::AdjustTechnologyBoost::AttachModifier	tests/research_effects.cpp adjustments	implemented	-
+0x23546f0	c6::research_effects::AdjustTechnologyBoost::DetachModifier	tests/research_effects.cpp adjustments	implemented	-
+0x2354700	c6::research_effects::AdjustTechnologyBoost::BeforeUpdate	tests/research_effects.cpp adjustments	implemented	-
+0x2354710	c6::research_effects::AdjustTechnologyBoost::AfterUpdate	tests/research_effects.cpp adjustments	implemented	-
+0x2354720	c6::research_effects::AdjustTechnologyBoost::Apply	tests/research_effects.cpp adjustments	implemented	Player interface resolved on the retained owner.
+0x2354760	c6::research_effects::AdjustTechnologyBoost::Remove	tests/research_effects.cpp adjustments	implemented	Player interface resolved on the retained owner.
+0x2369ae0	c6::research_effects::GrantAllTechnologyBoostByEra::Initialize	tests/research_effects.cpp era_boosts	implemented	Resolved argument values supplied.
+0x2369b90	c6::research_effects::GrantAllTechnologyBoostByEra::Apply	tests/research_effects.cpp era_boosts	implemented	Initialized technology graph and research listeners supplied.
+0x2369bb0	c6::research_effects::GrantAllTechnologyBoostByEra::Remove	tests/research_effects.cpp era_boosts	implemented	-
+0x2369bc0	c6::research_effects::GrantAllTechnologyBoostByEra::SupportsRemove	tests/research_effects.cpp era_boosts	implemented	-
+0x236bcf0	c6::research_effects::GrantPlayerRandomCivic::Initialize	tests/research_effects.cpp random_grants	implemented	Resolved argument values supplied.
+0x236bd70	c6::research_effects::GrantPlayerRandomCivic::Apply	tests/research_effects.cpp random_grants	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236bdb0	c6::research_effects::GrantPlayerRandomCivic::SupportsRemove	tests/research_effects.cpp random_grants	implemented	-
+0x236bde0	c6::research_effects::GrantPlayerRandomTechnology::Initialize	tests/research_effects.cpp random_grants	implemented	Resolved argument values supplied.
+0x236be60	c6::research_effects::GrantPlayerRandomTechnology::Apply	tests/research_effects.cpp random_grants	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236bea0	c6::research_effects::GrantPlayerRandomTechnology::SupportsRemove	tests/research_effects.cpp random_grants	implemented	-
+0x236bfb0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::Initialize	tests/research_effects.cpp great_person	implemented	Resolved argument values supplied.
+0x236c0a0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::AttachModifier	tests/research_effects.cpp great_person	implemented	-
+0x236c0b0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::DetachModifier	tests/research_effects.cpp great_person	implemented	-
+0x236c0c0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::BeforeUpdate	tests/research_effects.cpp great_person	implemented	-
+0x236c0d0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::AfterUpdate	tests/research_effects.cpp great_person	implemented	-
+0x236c0e0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::Apply	tests/research_effects.cpp great_person	implemented	Owner lookup and research listeners supplied.
+0x236c1a0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::Remove	tests/research_effects.cpp great_person	implemented	-
+0x236c1b0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::SupportsRemove	tests/research_effects.cpp great_person	implemented	-
+0x236c210	c6::research_effects::GrantPlayerSpecificTechnology::Initialize	tests/research_effects.cpp specific_technology	implemented	Resolved argument values supplied.
+0x236c280	c6::research_effects::GrantPlayerSpecificTechnology::Apply	tests/research_effects.cpp specific_technology	implemented	Initialized technology graph and research listeners supplied.
+0x236c2d0	c6::research_effects::GrantPlayerSpecificTechnology::Remove	tests/research_effects.cpp specific_technology	implemented	-
+0x236c2e0	c6::research_effects::GrantPlayerSpecificTechnology::SupportsRemove	tests/research_effects.cpp specific_technology	implemented	-
+0x236c9d0	c6::research_effects::GrantRandomCivicBoostByEra::Initialize	tests/research_effects.cpp era_boosts	implemented	Resolved argument values supplied.
+0x236cac0	c6::research_effects::GrantRandomCivicBoostByEra::Apply	tests/research_effects.cpp era_boosts	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236caf0	c6::research_effects::GrantRandomCivicBoostByEra::Remove	tests/research_effects.cpp era_boosts	implemented	-
+0x236cb00	c6::research_effects::GrantRandomCivicBoostByEra::SupportsRemove	tests/research_effects.cpp era_boosts	implemented	-
+0x236cb30	c6::research_effects::GrantRandomCivicBoostsOnNewEra::Initialize	tests/research_effects.cpp new_era	implemented	Resolved argument values supplied.
+0x236cbe0	c6::research_effects::GrantRandomCivicBoostsOnNewEra::Apply	tests/research_effects.cpp new_era	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236cc00	c6::research_effects::GrantRandomCivicBoostsOnNewEra::Remove	tests/research_effects.cpp new_era	implemented	-
+0x236ccd0	c6::research_effects::GrantRandomTechnologyBoostByEra::Initialize	tests/research_effects.cpp era_boosts	implemented	Resolved argument values supplied.
+0x236cdc0	c6::research_effects::GrantRandomTechnologyBoostByEra::Apply	tests/research_effects.cpp era_boosts	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236cdf0	c6::research_effects::GrantRandomTechnologyBoostByEra::Remove	tests/research_effects.cpp era_boosts	implemented	-
+0x236ce00	c6::research_effects::GrantRandomTechnologyBoostByEra::SupportsRemove	tests/research_effects.cpp era_boosts	implemented	-
+0x236ce30	c6::research_effects::GrantRandomTechnologyBoostsOnNewEra::Initialize	tests/research_effects.cpp new_era, modifier_lifetime	implemented	Resolved argument values supplied.
+0x236cee0	c6::research_effects::GrantRandomTechnologyBoostsOnNewEra::Apply	tests/research_effects.cpp new_era, modifier_lifetime	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236cf00	c6::research_effects::GrantRandomTechnologyBoostsOnNewEra::Remove	tests/research_effects.cpp new_era, modifier_lifetime	implemented	-
+0x2421250	c6::research::PlayerTechs::ChangeFreeTechBoostWonderEra	tests/research_effects.cpp wonders	implemented	Counter only. Wonder completion dispatch remains external.
+0x2b8d500	c6::research::PlayerTechs::GrantRandomTechs	tests/research_effects.cpp random_recheck, random_grants	implemented	Initialized technology graph, gameplay stream and research listeners supplied.

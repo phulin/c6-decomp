@@ -117,7 +117,7 @@ struct Veteran : Fixture {
     }
 };
 
-void modifiers() {
+void experience_modifiers() {
     Veteran f;
     auto& e = f.experience;
     expect(e.CanEarnExperience(), "missing XP2 row");
@@ -346,6 +346,8 @@ void tech_boost() {
     };
     expect(!grant(f.hut, {1}) && f.grants.State(1).techs.boost_triggered.at(0) &&
            f.gameplay.calls == 1 && sources == std::vector<Int>{7, 7}, "single technology boost");
+    expect(!grant.SupportsRemove() && !grant.Remove() && f.gameplay.calls == 1 &&
+           f.grants.State(1).techs.boost_triggered.at(0), "village technology boost persists");
 }
 
 void civic_boost() {
@@ -365,6 +367,8 @@ void civic_boost() {
     effects.boost = [&](auto, Int, Int, Int source) { sources.push_back(source); };
     expect(!grant(f.hut, {1}) && f.grants.State(1).culture.boost_triggered.at(0) &&
            f.gameplay.calls == 1 && sources == std::vector<Int>{1, 1}, "single civic boost");
+    expect(!grant.SupportsRemove() && !grant.Remove() && f.gameplay.calls == 1 &&
+           f.grants.State(1).culture.boost_triggered.at(0), "village civic boost persists");
 }
 
 void attachments() {
@@ -754,7 +758,7 @@ int main() try {
     lifecycle();
     start_era();
     upgrades();
-    modifiers();
+    experience_modifiers();
     eligibility();
     selection();
     yield_grant();

@@ -535,6 +535,27 @@ void PlayerTechs::GrantAllBoostsByEra(const GameTechs& game, Int first, Int last
     }
 }
 
+// Linux XP2 RVA 0x2421250
+void PlayerTechs::ChangeFreeTechBoostWonderEra(Int delta) {
+    free_boost_wonder_era = Wrap(Wide{free_boost_wonder_era} + delta);
+}
+
+// Linux XP2 RVA 0x2b8d500
+void PlayerTechs::GrantRandomTechs(const GameTechs& game, Int count, Random& gameplay,
+    const ResearchEffects& effects) {
+    detail::Pool pool;
+    for (const auto id : game.iteration) {
+        if (InRange(game.definitions, id) && game.definitions[id].present
+            && !HasTech(game, id) && CanResearch(game, id)) pool.push_back({id, 1});
+    }
+    for (Int n = 0; n < count && !pool.empty(); ++n) {
+        const auto id = detail::RemoveAtRandom(pool, gameplay);
+        if (!HasTech(game, id)) {
+            SetResearchProgress(game, id, Q8(GetResearchCost(game, id)), effects);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2b8d680
 void PlayerTechs::SetNumFreeTechBoostOnNewEra(const GameTechs& game, Int change,
     bool immediate, Int player_era, Random& gameplay, const ResearchEffects& effects) {

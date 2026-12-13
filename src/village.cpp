@@ -9,6 +9,7 @@
 #include "c6/plot_yield.hpp"
 #include "c6/relations.hpp"
 #include "c6/relics.hpp"
+#include "c6/research_effects.hpp"
 #include "c6/trade.hpp"
 #include "c6/training.hpp"
 #include "c6/unit_activation.hpp"
@@ -235,6 +236,12 @@ bool AdjustPlayerRandomTechnologyBoostGoodyHut::operator()(GoodyHut& hut, const 
     return false;
 }
 
+// Linux XP2 RVA 0x234ff50
+bool AdjustPlayerRandomTechnologyBoostGoodyHut::Remove() const { return false; }
+
+// Linux XP2 RVA 0x234ff60
+bool AdjustPlayerRandomTechnologyBoostGoodyHut::SupportsRemove() const { return false; }
+
 // Linux XP2 RVA 0x234fc90
 bool AdjustPlayerRandomCivicBoostGoodyHut::Initialize(Int amount_q8, std::string_view source_name) {
     count = amount_q8 >> 8;
@@ -248,6 +255,12 @@ bool AdjustPlayerRandomCivicBoostGoodyHut::operator()(GoodyHut& hut, const Subje
     grants.State(target.player).culture.GrantRandomBoostGoodyHut(grants.civics, count, grants.game.gameplay, source);
     return false;
 }
+
+// Linux XP2 RVA 0x234fdd0
+bool AdjustPlayerRandomCivicBoostGoodyHut::Remove() const { return false; }
+
+// Linux XP2 RVA 0x234fde0
+bool AdjustPlayerRandomCivicBoostGoodyHut::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23e4b20
 void GoodyHut::OnUnitGoodyHutTriggered_AttachGameEffects(Unit* unit, const SubType* row) {
@@ -313,30 +326,18 @@ bool AddFavor::operator()(GoodyHut&, const Subject&) const {
     return true;
 }
 
-// Linux XP2 RVA 0x2b8d500
 void GoodyHut::GrantRandomTechs(Int player, Int count) {
     auto& state = grants.State(player);
-    const auto& game = grants.techs;
-    auto& techs = state.techs;
-    research::detail::Pool pool;
-    for (Int id : game.iteration) {
-        if (Hash(id) < game.definitions.size() && game.definitions[id].present &&
-            !techs.HasTech(game, id) && techs.CanResearch(game, id)) pool.push_back({id, 1});
-    }
-    for (Int n = 0; n < count && !pool.empty(); ++n) {
-        const Int id = research::detail::RemoveAtRandom(pool, grants.game.gameplay);
-        if (!techs.HasTech(game, id)) {
-            const auto cost = static_cast<Int>(Hash(techs.GetResearchCost(game, id)) << 8);
-            techs.SetResearchProgress(game, id, cost, state.research_effects);
-        }
-    }
+    state.techs.GrantRandomTechs(grants.techs, count, grants.game.gameplay, state.research_effects);
 }
 
-// Linux XP2 RVA 0x236be60
 bool GrantPlayerRandomTechnology::operator()(GoodyHut& hut, const Subject& target) const {
     if (target.player == -1) return false;
-    hut.GrantRandomTechs(target.player, count);
-    return true;
+    auto& grants = hut.grants;
+    auto& state = grants.State(target.player);
+    research_effects::Player player{grants.techs, grants.civics, state.techs, state.culture,
+        state.research_effects, grants.game.gameplay};
+    return research_effects::GrantPlayerRandomTechnology{count}.Apply(&player);
 }
 
 // Linux XP2 RVA 0x23d1f50

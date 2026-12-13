@@ -232,6 +232,9 @@ struct PlayerTechs {
         std::int32_t first, std::int32_t last, Random& gameplay, const ResearchEffects& = {});
     void GrantRandomBoostGoodyHut(const GameTechs& game, std::int32_t count, Random& gameplay,
         std::int32_t source = 1, const ResearchEffects& = {});
+    void GrantRandomTechs(const GameTechs& game, std::int32_t count, Random& gameplay,
+        const ResearchEffects& = {});
+    void ChangeFreeTechBoostWonderEra(std::int32_t delta);
     void SetNumFreeTechBoostOnNewEra(const GameTechs& game, std::int32_t change,
         bool immediate, std::int32_t player_era, Random& gameplay, const ResearchEffects& = {});
     void OnPlayerTechResearched(const GameTechs& game, TechId id, PlayerKind source,

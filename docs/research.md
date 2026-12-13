@@ -88,3 +88,56 @@ is zero. Grant callers can pass the same player-bound `ResearchEffects`.
 These transitions were checked with direct tests and
 Linux instructions, using the acquisition sequence in
 `c6-re/docs/linux-research.md` as a starting point.
+
+## Research and civic modifiers
+
+[Research effects](../include/c6/research_effects.hpp) borrow both player
+components, both initialized graphs, the player's research observers and
+the gameplay stream. Supply the current player era and culture turn inputs
+when needed. The host resolves player interfaces on each invocation.
+`BindOwner` and `BindSubject` adapt an initialized effect to
+`modifiers::DynamicModifier`. The host still selects the effect, resolves
+arguments and supplies the collection. Keep the components and observers
+alive through synchronous callbacks.
+
+The [function records](functions/research_effects.tsv) give the Linux XP2
+entry addresses and direct tests. The amount is signed Q8 with default
+zero. The argument processor's whole conversion shifts right eight bits.
+Technology and era definition lookups default to −1. Both boolean options
+default to false. I checked the argument names in the pinned module and
+the values used in the archived
+`c6-re/artifacts/linux-village-research-boost/native-3/rules/gameplay.sqlite`
+catalog. That catalog includes an amount of ten for both boost
+adjustments and one for both wonder counters. I found no
+`GrantTechIfBoosted` argument on the Great Person technology boost rows.
+
+* The two boost adjustments retain the initialization context. Applying
+  and removing query that owner even if a different subject was selected.
+  A missing interface still returns true. Attach, detach and the two
+  update hooks are empty. The wonder effects instead adjust counters on
+  the supplied player. Wonder completion dispatch remains external.
+* At `0x236bd70` and `0x236be60`, random civic and technology grants
+  return false for a missing player. Otherwise they return true, including
+  when there are no draws. Both use the current subject. The technology
+  pool at `0x2b8d500` is built once in graph iteration order, excluding
+  absent definitions, owned entries and ineligible choices. Each draw
+  consumes a slot before the ownership recheck. A technology acquired
+  during an earlier callback can use up a draw. [Villages](village.md)
+  call the same implementation. The civic grant forwards the full turn
+  inputs for tourism, reports and policy obsolescence.
+* At `0x236c0e0`, the Great Person effect queries its retained owner.
+  It triggers source 3 unless `GrantTechIfBoosted` is true and the player
+  already has the boost. In that case, an unowned technology gets absolute
+  progress equal to its current research cost. At `0x236c280`, the specific
+  technology grant instead sets ownership directly, preserving the queue
+  and saved progress. Both effects return false even after a grant.
+* Era range grants forward the two resolved bounds, return false and
+  cannot be removed. Random grants draw from the shared stream. Applying
+  a new-era effect changes the signed counter and passes
+  `ApplyImmediately` to the player. Removal always passes false, even
+  when negating the stored amount makes the change positive. Prior
+  boosts persist. The host supplies subsequent era transitions.
+
+The new checks use instruction-derived examples and exact gameplay seeds
+and call counts. The catalog establishes argument usage only. There was
+no new engine run or recorded state comparison for these modifiers.

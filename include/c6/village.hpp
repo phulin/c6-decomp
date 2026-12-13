@@ -89,6 +89,8 @@ struct AdjustPlayerRandomTechnologyBoostGoodyHut {
     Int source = 1;
     bool Initialize(Int amount_q8 = 0, std::string_view source_name = {});
     bool operator()(GoodyHut&, const Subject&) const;
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct AdjustPlayerRandomCivicBoostGoodyHut {
@@ -96,6 +98,8 @@ struct AdjustPlayerRandomCivicBoostGoodyHut {
     Int source = 1;
     bool Initialize(Int amount_q8 = 0, std::string_view source_name = {});
     bool operator()(GoodyHut&, const Subject&) const;
+    bool Remove() const;
+    [[nodiscard]] bool SupportsRemove() const;
 };
 
 struct GrantInfluenceToken {
