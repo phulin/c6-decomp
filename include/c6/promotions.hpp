@@ -17,11 +17,23 @@ struct UnitManager {
     GrantPlayer& owner;
     UnitTraining& training;
     PlayerPromotions& promotions;
-    bool no_settling = false, no_foreign_heal = false, no_neutral_heal = false;
-    Id extra_build = 0, extra_spread = 0, embarked_modifier = 0, upgrade_on_conquest = 0;
-    Id wall_attack = 0, upgrade_cost_q8 = 0;
-    std::vector<Id> fuel_demands{}, extra_build_by_type{}, wall_attack_by_class{}, embark_passes{};
+    bool& no_settling = owner.no_settling;
+    bool no_foreign_heal = false, no_neutral_heal = false;
+    Id extra_build = 0, extra_spread = 0, upgrade_on_conquest = 0;
+    Id& embarked_modifier = owner.embarked_modifier;
+    Id wall_attack = 0;
+    Id& upgrade_cost_q8 = owner.upgrade_cost_q8;
+    std::vector<Id> fuel_demands{}, embark_passes{};
+    std::vector<Id>& extra_build_by_type = owner.extra_build_by_type;
+    std::vector<Id>& wall_attack_by_class = owner.wall_attack_by_class;
 
+    Player* parent = nullptr;
+    std::uint64_t archive_id = none;
+    void Initialize(Player&, const TrainingTraits&, const BuildingCosts&, std::size_t resources,
+                    std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
+    void RecomputeAllCosts();
+    void UpdateTechUnlocks(Hash formation, movement::Reporter&);
+    void DoTechUpdates(movement::Reporter&);
     void Reset(const TrainingTraits&, const BuildingCosts&, std::size_t resources,
                std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
     void InitializeResourceCosts();

@@ -4,6 +4,7 @@
 #include "c6/estimates.hpp"
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
+#include "c6/slot_order.hpp"
 #include "c6/stockpile.hpp"
 
 #include <array>
@@ -386,6 +387,9 @@ struct PlayerUnitProduction {
     const trade::Player* trade = nullptr;
     void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
     [[nodiscard]] bool FindFreePass(std::int32_t index) const;
+    void SetBuildDisabled(std::int32_t index, bool value);
+    void SetFavoredProductionYield(PurchaseYield yield);
+    void ChangeFavoredProductionYieldModifier(std::int32_t percent);
     [[nodiscard]] bool IsBuildDisabled(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetCorpsArmyUnlockCivic(bool land, bool corps) const;
     [[nodiscard]] std::int32_t GetCorpsArmyUnlockTech(bool land, bool corps) const;
@@ -736,7 +740,10 @@ struct ZoningDefinition {
 };
 
 struct DistrictCreationUnit {
-    std::int32_t district, unit; // Unit resolved through the unit definition catalog.
+    std::int32_t district;
+    std::uint32_t unit; // Definition hash, or index for a pre-resolved fixture.
+    [[nodiscard]] bool MatchesRemoval(std::int32_t type) const;
+    [[nodiscard]] bool MatchesCreation(std::int32_t type) const;
 };
 
 struct DistrictCreateYield {
@@ -746,6 +753,9 @@ struct DistrictCreateYield {
     [[nodiscard]] bool Matches(std::int32_t yield, std::int32_t district) const;
 };
 
+namespace initialization { struct Player; }
+struct DistrictWork;
+
 struct PlayerDistrictProduction {
     std::span<const ZoningDefinition> definitions;
     std::vector<std::int32_t> costs;
@@ -754,7 +764,7 @@ struct PlayerDistrictProduction {
     std::optional<std::int32_t> era_rate{};
     std::function<std::int32_t(std::int32_t)> district_count{};
     std::function<std::int32_t()> average_constructable_q8{};
-    std::span<const DistrictCreationUnit> creation_units{};
+    std::vector<DistrictCreationUnit> creation_units{};
     // Empty replacement table means identity for valid definitions.
     std::span<const std::int32_t> build_districts{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{}, modified_tech{}, modified_civic{}, banned{};
@@ -762,6 +772,23 @@ struct PlayerDistrictProduction {
     std::vector<std::int32_t> banned_districts{};
     std::vector<DistrictCreateYield> creation_yields{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
+    // District placement owns the objects. The player indexes occupied slots.
+    using List = std::map<std::uint32_t, const DistrictWork*, initialization::SlotOrder>;
+    List districts{};
+    const initialization::Player* owner = nullptr;
+    std::vector<std::pair<std::int32_t, std::int32_t>> unlock_techs{}, unlock_civics{};
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] const List& GetList() const;
+    [[nodiscard]] List::const_iterator Begin() const;
+    [[nodiscard]] List::const_iterator End() const;
+    [[nodiscard]] std::uint32_t GetCount() const;
+    void SetDistrictUnlockTech(std::int32_t district, std::int32_t tech);
+    void SetDistrictUnlockCivic(std::int32_t district, std::int32_t civic);
+    [[nodiscard]] bool HasDistrictUnlockModifiedTech(std::int32_t district) const;
+    [[nodiscard]] bool HasDistrictUnlockModifiedCivic(std::int32_t district) const;
+    void AddDistrictCreateUnit(std::int32_t district, std::int32_t unit);
+    void RemoveDistrictCreateUnit(std::int32_t district);
+    [[nodiscard]] std::int32_t ResolveCreationUnit(std::uint32_t unit) const;
     void AddDistrictCreateYield(std::int32_t yield, std::int32_t district, std::int32_t amount,
         bool per_appeal, bool require_improvement, std::int32_t improvement);
     void RemoveDistrictCreateYield(std::int32_t yield, std::int32_t district);

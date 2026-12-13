@@ -87,4 +87,4 @@ rva	implementation	test	status	limits
 0x2d9e1a0	c6::found_city::FoundCity::CanStart	tests/found_city.cpp test_preview, test_opening	implemented	FoundCity and feature definition flags supplied. Optional preview result.
 0x2d9e2b0	c6::found_city::FoundCity::Start	tests/found_city.cpp test_founding_reports, test_second, test_opening	implemented	Roster and operation must refer to the same placed unit. Optional terrain and sight.
 0x2d9e790	c6::found_city::FoundCity::GetOperationHash	tests/found_city.cpp test_preview	implemented	-
-0x2d9e7a0	c6::found_city::Player::IsSettlingDisabled	tests/found_city.cpp test_preview	implemented	-
+0x2d9e7a0	c6::initialization::GrantPlayer::IsSettlingDisabled	tests/found_city.cpp test_preview	implemented	-

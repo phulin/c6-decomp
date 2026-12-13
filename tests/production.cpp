@@ -1553,8 +1553,7 @@ void CheckProductionCosts() {
     q.SetDistrictPercentComplete(0, 50);
     Check(f.instance.GetCost() == 31 && q.GetDistrictProductionCost(0, 1) == 31 &&
           q.districts_q8[0] == 15 * 256, "positive locked district cost overrides feature surcharge");
-    const c6::DistrictCreationUnit units[]{{1, 2}, {0, 5}, {0, 6}};
-    player.creation_units = units;
+    player.creation_units = {{1, 2}, {0, 5}, {0, 6}};
     Check(player.GetDistrictCreationUnit(0) == 5 && player.GetDistrictCreationUnit(2) == -1,
           "first matching creation unit");
 }
@@ -1655,8 +1654,7 @@ void CheckDistrictPlacement() {
     work.report = [&](c6::DistrictEvent event, int, int, int) {
         if (event == c6::DistrictEvent::finished) log.push_back(q.Front() ? 7 : 8);
     };
-    const c6::DistrictCreationUnit units[]{{0, 3}};
-    f.player.creation_units = units;
+    f.player.creation_units = {{0, 3}};
     work.religious_strength = [](int) { return 1; };
     work.create_unit = [&](int index) { log.push_back(index + 6); };
     work.remove_one_per_river = [&](int, int plot) {

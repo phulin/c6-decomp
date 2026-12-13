@@ -439,7 +439,7 @@ std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
 // Linux XP2 RVA 0x2ae1e10
 std::int32_t PlayerDistrictProduction::GetDistrictCreationUnit(std::int32_t index) const {
     for (const auto& row : creation_units) {
-        if (row.district == index) return row.unit;
+        if (row.MatchesCreation(index)) return ResolveCreationUnit(row.unit);
     }
     return -1;
 }
@@ -616,7 +616,8 @@ bool PlayerDistrictProduction::CanEverZone(std::int32_t index) const {
 bool PlayerDistrictProduction::HaveTechToZone(std::int32_t index, std::int32_t* missing) const {
     if (!Valid(definitions, index)) return true;
     const auto technology = definitions[index].technology;
-    if (technology == -1 || (has_tech && has_tech(technology)) || (modified_tech && modified_tech(index)))
+    if (technology == -1 || (has_tech && has_tech(technology)) ||
+        HasDistrictUnlockModifiedTech(index) || (modified_tech && modified_tech(index)))
         return true;
     if (missing) *missing = technology;
     return false;
@@ -626,7 +627,8 @@ bool PlayerDistrictProduction::HaveTechToZone(std::int32_t index, std::int32_t* 
 bool PlayerDistrictProduction::HaveCivicToZone(std::int32_t index, std::int32_t* missing) const {
     if (!Valid(definitions, index)) return true;
     const auto civic = definitions[index].civic;
-    if (civic == -1 || (has_civic && has_civic(civic)) || (modified_civic && modified_civic(index)))
+    if (civic == -1 || (has_civic && has_civic(civic)) ||
+        HasDistrictUnlockModifiedCivic(index) || (modified_civic && modified_civic(index)))
         return true;
     if (missing) *missing = civic;
     return false;

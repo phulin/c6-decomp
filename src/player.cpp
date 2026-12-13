@@ -7,8 +7,12 @@
 #include "c6/stats.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/player_yields.hpp"
+#include "c6/player_districts.hpp"
+#include "c6/promotions.hpp"
+#include "c6/training.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <utility>
 
@@ -693,6 +697,375 @@ void Initializer::UninitializePlayerManager() {
     allocation.clear();
     processor.local_player = local_observer = -1;
     ClearLists();
+}
+
+} // namespace c6::initialization
+
+namespace c6::found_city {
+
+// Linux XP2 RVA 0x2a5c5b0
+const initialization::Player& Player::GetPlayer() const {
+    if (!owner) throw std::logic_error("missing city manager owner");
+    return *owner;
+}
+
+// Linux XP2 RVA 0x20039a0
+const Player::List& Player::GetList() const { return cities; }
+
+// Linux XP2 RVA 0x1fcd090
+Player::List::const_iterator Player::Begin() const { return cities.begin(); }
+
+// Linux XP2 RVA 0x1fcd0b0
+Player::List::const_iterator Player::End() const { return cities.end(); }
+
+// Linux XP2 RVA 0x20a8d10
+Player::List::iterator Player::Begin() { return cities.begin(); }
+
+// Linux XP2 RVA 0x20a8d20
+Player::List::iterator Player::End() { return cities.end(); }
+
+// Linux XP2 RVA 0x2425490
+Hash Player::GetPeakCities() const { return peak; }
+
+// Linux XP2 RVA 0x2a5b0e0
+Id Player::GetNumOriginalCapitalsCaptured() const {
+    Id count = 0;
+    for (const auto& [id, city] : GetList()) {
+        if (city.GetOwner() != city_transfer::GetOriginalOwner(city) && city_transfer::IsOriginalCapital(city))
+            ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x241ff20
+void Player::SetCitiesFreshWaterHousingBonus(bool enabled) { fresh_water_housing = enabled; }
+
+// Linux XP2 RVA 0x288c680
+bool Player::HasCitiesFreshWaterHousingBonus() const { return fresh_water_housing; }
+
+// Linux XP2 RVA 0x28bcf90
+void Player::SetHomeContinent(Id continent) { home_continent = continent; }
+
+// Linux XP2 RVA 0x2a5a1d0
+void Player::ChangeExtraStartingPopulationOffHomeContinent(Id delta) {
+    if (delta != 0) extra_off_continent = static_cast<Id>(Hash(extra_off_continent) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x287ecd0
+Id Player::GetExtraStartingPopulationOffHomeContinent() const { return extra_off_continent; }
+
+} // namespace c6::found_city
+
+namespace c6 {
+namespace {
+
+// Both unit percentage setters multiply in single precision before converting
+// to Q8. The native constructor splits at floor, including for negative values.
+std::int32_t change_percent(std::int32_t value, std::int32_t percent) {
+    const auto fraction = static_cast<float>(percent) * 0.01f;
+    const auto delta = static_cast<std::int64_t>(std::floor(fraction * 256.0f));
+    return static_cast<std::int32_t>(value + delta);
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2429640
+void PlayerUnitProduction::SetBuildDisabled(std::int32_t index, bool value) {
+    entries.at(index).build_disabled = value;
+}
+
+// Linux XP2 RVA 0x242c1e0
+void PlayerUnitProduction::SetFavoredProductionYield(PurchaseYield yield) { favored = yield; }
+
+// Linux XP2 RVA 0x242c200
+void PlayerUnitProduction::ChangeFavoredProductionYieldModifier(std::int32_t percent) {
+    favored_modifier_q8 = change_percent(favored_modifier_q8, percent);
+}
+
+// Linux XP2 RVA 0x2ae4310
+const initialization::Player& PlayerDistrictProduction::GetPlayer() const {
+    if (!owner) throw std::logic_error("missing district manager owner");
+    return *owner;
+}
+
+// Linux XP2 RVA 0x20bd0a0
+const PlayerDistrictProduction::List& PlayerDistrictProduction::GetList() const { return districts; }
+
+// Linux XP2 RVA 0x21433b0
+PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::Begin() const {
+    return districts.begin();
+}
+
+// Linux XP2 RVA 0x21433c0
+PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::End() const {
+    return districts.end();
+}
+
+// Linux XP2 RVA 0x2428160
+std::uint32_t PlayerDistrictProduction::GetCount() const {
+    return static_cast<std::uint32_t>(districts.size());
+}
+
+// Linux XP2 RVA 0x2ae2300
+void PlayerDistrictProduction::SetDistrictUnlockCivic(std::int32_t district, std::int32_t civic) {
+    unlock_civics.emplace_back(district, civic);
+}
+
+// Linux XP2 RVA 0x2ae2410
+void PlayerDistrictProduction::SetDistrictUnlockTech(std::int32_t district, std::int32_t tech) {
+    unlock_techs.emplace_back(district, tech);
+}
+
+// Linux XP2 RVA 0x2ae2240
+bool PlayerDistrictProduction::HasDistrictUnlockModifiedCivic(std::int32_t district) const {
+    for (const auto& [type, civic] : unlock_civics) {
+        if (type != district) continue;
+        if (has_civic) {
+            if (has_civic(civic)) return true;
+        } else {
+            const auto& player = GetPlayer();
+            if (const auto* culture = player.GetCulture();
+                culture && culture->HasCivic(player.roster->player.world.cities.grants.civics, civic)) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ae2350
+bool PlayerDistrictProduction::HasDistrictUnlockModifiedTech(std::int32_t district) const {
+    for (const auto& [type, tech] : unlock_techs) {
+        if (type != district) continue;
+        if (has_tech) {
+            if (has_tech(tech)) return true;
+        } else {
+            const auto& player = GetPlayer();
+            if (const auto* techs = player.GetTechs();
+                techs && techs->HasTech(player.roster->player.world.cities.grants.techs, tech)) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ae1cd0
+void PlayerDistrictProduction::AddDistrictCreateUnit(std::int32_t district, std::int32_t unit) {
+    const auto* roster = GetPlayer().roster;
+    if (!roster) throw std::logic_error("missing unit definitions for district creation");
+    const auto& types = roster->player.world.cities.grants.types;
+    creation_units.push_back({district, types.at(unit).hash});
+}
+
+// Linux XP2 RVA 0x2ae2fd0
+bool DistrictCreationUnit::MatchesRemoval(std::int32_t type) const { return district == type; }
+
+// Linux XP2 RVA 0x2ae1d60
+void PlayerDistrictProduction::RemoveDistrictCreateUnit(std::int32_t district) {
+    const auto it = std::ranges::find_if(creation_units, [district](const auto& row) {
+        return row.MatchesRemoval(district);
+    });
+    if (it != creation_units.end()) creation_units.erase(it);
+}
+
+// Linux XP2 RVA 0x2ae2fe0
+bool DistrictCreationUnit::MatchesCreation(std::int32_t type) const { return district == type; }
+
+std::int32_t PlayerDistrictProduction::ResolveCreationUnit(std::uint32_t unit) const {
+    if (!owner || !owner->roster) return static_cast<std::int32_t>(unit);
+    const auto& grants = owner->roster->player.world.cities.grants;
+    const auto* definition = grants.FindUnitDefinition(unit);
+    if (!definition) throw std::logic_error("unknown district creation unit");
+    return static_cast<std::int32_t>(definition - grants.types.data());
+}
+
+} // namespace c6
+
+namespace c6::initialization {
+
+// Linux XP2 RVA 0x20bd020
+const GrantPlayer::List& GrantPlayer::GetList() const { return units; }
+
+// Linux XP2 RVA 0x2020c20
+GrantPlayer::List::iterator GrantPlayer::Begin() { return units.begin(); }
+
+// Linux XP2 RVA 0x2020c30
+GrantPlayer::List::iterator GrantPlayer::End() { return units.end(); }
+
+// Linux XP2 RVA 0x2021450
+GrantPlayer::List::const_iterator GrantPlayer::Begin() const { return units.begin(); }
+
+// Linux XP2 RVA 0x2021470
+GrantPlayer::List::const_iterator GrantPlayer::End() const { return units.end(); }
+
+// Linux XP2 RVA 0x1fe4ee0
+Hash GrantPlayer::GetCount() const { return static_cast<Hash>(units.size()); }
+
+// Linux XP2 RVA 0x24254a0
+Hash GrantPlayer::GetPeakUnits() const { return peak_units; }
+
+// Linux XP2 RVA 0x2ba5680
+Id GrantPlayer::GetNumUnitsOfType(Id type) const {
+    Id count = 0;
+    for (auto it = Begin(); it != End(); ++it) {
+        if (it->second.GetType() == type) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2ba7290
+Hash GrantPlayer::GetUnitIDs(std::vector<Hash>& out) const {
+    out.clear();
+    if (GetCount() != 0) {
+        for (auto it = Begin(); it != End(); ++it) out.push_back(it->second.GetID());
+    }
+    return static_cast<Hash>(out.size());
+}
+
+// Linux XP2 RVA 0x2428830
+void GrantPlayer::SetSettlingDisabled(bool value) { no_settling = value; }
+
+// Linux XP2 RVA 0x2d9e7a0
+bool GrantPlayer::IsSettlingDisabled() const { return no_settling; }
+
+// Linux XP2 RVA 0x2421000
+void GrantPlayer::ChangeEmbarkedMovementModifier(Id delta) {
+    embarked_modifier = static_cast<Id>(Hash(embarked_modifier) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x2c2c380
+Id GrantPlayer::GetEmbarkedMovementModifier() const { return embarked_modifier; }
+
+// Linux XP2 RVA 0x242c6f0
+void GrantPlayer::ChangeRockBandAlbumSalesModifier(Id delta) {
+    album_sales_modifier = static_cast<Id>(Hash(album_sales_modifier) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x2c45830
+Id GrantPlayer::GetRockBandAlbumSalesModifier() const { return album_sales_modifier; }
+
+// Linux XP2 RVA 0x242ca60
+void GrantPlayer::ChangeUpgradeCostModifier(Id percent) {
+    upgrade_cost_q8 = change_percent(upgrade_cost_q8, percent);
+}
+
+// Linux XP2 RVA 0x2c496a0
+Id GrantPlayer::GetUpgradeCostModifier() const { return upgrade_cost_q8; }
+
+// Linux XP2 RVA 0x2422550
+void GrantPlayer::ChangeExtraBuildCharges(Id type, Id delta) {
+    if (type < 0 || std::size_t(type) >= extra_build_by_type.size()) return;
+    auto& count = extra_build_by_type[type];
+    count = std::max(0, static_cast<Id>(Hash(count) + Hash(delta)));
+}
+
+// Linux XP2 RVA 0x242ce90
+void GrantPlayer::ChangeEnableWallAttackWholeGamePromotionClass(Id promotion_class, Id delta) {
+    auto& count = wall_attack_by_class.at(promotion_class);
+    count = static_cast<Id>(Hash(count) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x2ba4e90
+void UnitManager::Initialize(Player& player, const TrainingTraits& traits, const BuildingCosts& era,
+                             std::size_t resources, std::size_t classes, FormationUnlock corps,
+                             FormationUnlock army) {
+    parent = &player;
+    archive_id = player.IsParticipant()
+        ? NotificationTarget{static_cast<std::int16_t>(player.GetID()), 0x28, 0}.GetBits() : none;
+    Reset(traits, era, resources, classes, corps, army);
+}
+
+// Linux XP2 RVA 0x2ba5c00
+void UnitManager::RecomputeAllCosts() {
+    for (std::size_t i = 0; i < training.definitions.size(); ++i) {
+        if (!training.creation) throw std::logic_error("missing unit cost inputs");
+        training.creation->RecomputeCost(training, static_cast<Id>(i));
+        training.player.RecomputeResourceCost(static_cast<Id>(i), training.definitions[i], training.economic);
+    }
+}
+
+// Linux XP2 RVA 0x293d410
+void UnitManager::UpdateTechUnlocks(Hash formation, movement::Reporter& reports) {
+    owner.movement.UpdateAttributes(formation, reports);
+}
+
+// Linux XP2 RVA 0x2ba8410
+void UnitManager::DoTechUpdates(movement::Reporter& reports) {
+    if (!owner.GetCount()) return;
+    for (auto it = owner.Begin(); it != owner.End(); ++it) {
+        auto& member = it->second;
+        if (member.operations.IsDelayedDeath()) continue;
+        const auto* unit = owner.FindByID(member.GetID());
+        if (!unit) continue;
+        const auto link = owner.movement.units.at(unit->GetID()).formation;
+        if (link && owner.movement.formations.contains(*link)) UpdateTechUnlocks(*link, reports);
+    }
+}
+
+// Linux XP2 RVA 0x2ae1160
+void DistrictManager::Initialize(Player& player, const DistrictTraits& traits, std::size_t features) {
+    owner = &player;
+    player.districts = this;
+    archive_id = player.IsParticipant()
+        ? NotificationTarget{static_cast<std::int16_t>(player.GetID()), 0x19, 0}.GetBits() : none;
+    Reset(traits, features);
+}
+
+// Linux XP2 RVA 0x2ae0da0
+void DistrictManager::SetCanEverZone(const DistrictTraits& traits) {
+    replacements.assign(definitions.size(), -1);
+    build_districts = replacements;
+    if (!traits.civilization && !traits.leader) return;
+    if (traits.rows.size() != definitions.size()) throw std::invalid_argument("district trait row count");
+    const auto owns = [&](Id trait) {
+        return (traits.civilization && std::ranges::find(*traits.civilization, trait) != traits.civilization->end()) ||
+               (traits.leader && std::ranges::find(*traits.leader, trait) != traits.leader->end());
+    };
+    for (std::size_t i = 0; i < definitions.size(); ++i) {
+        if (replacements[i] != -1) continue;
+        const auto type = static_cast<Id>(i);
+        replacements[i] = type;
+        const auto& row = traits.rows[i];
+        bool allowed = true;
+        if (row.trait != -1) {
+            allowed = owns(row.trait);
+            if (allowed) {
+                for (Id base : row.replaces) replacements.at(base) = type;
+            }
+        }
+        // Exclusion applies to the unique entry after its aliases have been installed.
+        for (Id exclusion : row.exclusions) {
+            if (exclusion != -1 && owns(exclusion)) allowed = false;
+        }
+        if (!allowed) replacements[i] = -1;
+    }
+}
+
+// Linux XP2 RVA 0x2ae0b30
+void DistrictManager::Reset(const DistrictTraits& traits, std::size_t features) {
+    districts.clear();
+    free_buildings = non_specialty_envoys = 0;
+    creation_yields.clear();
+    creation_units.clear();
+    ability_grants.clear();
+    SetCanEverZone(traits);
+    costs.assign(definitions.size(), 0);
+    free_building_exceptions.assign(definitions.size(), 0);
+    district_envoys.assign(definitions.size(), 0);
+    no_adjacent_city.assign(definitions.size(), 0);
+    required_features.assign(features, 0);
+    for (std::size_t i = 0; i < definitions.size(); ++i) costs[i] = definitions[i].cost;
+    unlock_techs.clear();
+    unlock_civics.clear();
+}
+
+// Linux XP2 RVA 0x2ae0a90
+void DistrictManager::Uninitialize() {
+    archive_id = none;
+    districts.clear();
+    costs.clear();
+    creation_yields.clear();
+    creation_units.clear();
+    ability_grants.clear();
+    unlock_techs.clear();
+    unlock_civics.clear();
 }
 
 } // namespace c6::initialization

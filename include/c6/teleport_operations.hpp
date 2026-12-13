@@ -18,7 +18,7 @@ inline constexpr Hash targets = 0x7341ab55;
 [[nodiscard]] bool IsImpassable(const plot_yield::Plot&);
 [[nodiscard]] bool IsCity(const plot_yield::Plot&, const plot_yield::Definitions&);
 [[nodiscard]] NotificationTarget GetOwningCity(const plot_yield::Plot&);
-[[nodiscard]] const found_city::Record* FindSlot(const std::map<Hash, found_city::Record>&, Hash);
+[[nodiscard]] const found_city::Record* FindSlot(const found_city::Player::List&, Hash);
 [[nodiscard]] const found_city::Record* FindCity(const found_city::Player&, Hash);
 [[nodiscard]] bool IsSpy(const initialization::UnitType&);
 [[nodiscard]] Id GetOperation(const ops::Operations&);

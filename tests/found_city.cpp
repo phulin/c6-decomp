@@ -434,9 +434,9 @@ void test_preview() {
     auto& p = f.w.players[0];
     auto& h = f.handler;
     check(h.hash == 0x5733ac6c && FoundCity::GetOperationHash() == h.hash, "handler");
-    p.settling_disabled = true;
-    check(p.IsSettlingDisabled() && !h.CanStart(manager, {}, center, true), "disabled");
-    p.settling_disabled = false;
+    f.roster().SetSettlingDisabled(true);
+    check(f.roster().IsSettlingDisabled() && !h.CanStart(manager, {}, center, true), "disabled");
+    f.roster().SetSettlingDisabled(false);
     f.unit().type = -1;
     check(!h.CanStart(manager, {}, center, false), "missing type");
     f.unit().type = 21;
@@ -622,8 +622,8 @@ void test_placement() {
     w.AddPalace(*c);
     check(c->buildings.GetNumBuildingsAtLocation(502) == 2, "all capital buildings");
     auto& player = w.players.at(0);
-    player.home_continent = 4;
-    player.extra_off_continent = 2;
+    player.SetHomeContinent(4);
+    player.ChangeExtraStartingPopulationOffHomeContinent(2);
     f.tile(second).continent = 3;
     auto* other = w.Create(0, {});
     f.steps.clear();

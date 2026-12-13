@@ -6,6 +6,7 @@
 #include "c6/religion.hpp"
 #include "c6/religious_units.hpp"
 #include "c6/research_init.hpp"
+#include "c6/slot_order.hpp"
 #include "c6/treasury.hpp"
 #include "c6/unit_sight.hpp"
 
@@ -163,13 +164,6 @@ struct ComponentSlots {
     void ReserveSlot(std::size_t count, Hash id);
 };
 
-struct SlotOrder {
-    bool operator()(movement::Id a, movement::Id b) const {
-        if ((a & 0xffff) != (b & 0xffff)) return (a & 0xffff) < (b & 0xffff);
-        return a < b;
-    }
-};
-
 struct GrantPlayer {
     Treasury treasury;
     religion::PlayerReligion religion;
@@ -180,7 +174,8 @@ struct GrantPlayer {
     policies::Observer policy_observer{};
     movement::Player movement{};
     ComponentSlots unit_slots{}, formation_slots{};
-    std::map<movement::Id, StartingUnit, SlotOrder> units{};
+    using List = std::map<movement::Id, StartingUnit, SlotOrder>;
+    List units{};
     std::map<movement::Id, PlotCoord> formation_locations{};
     std::vector<Id> build_units{};
     std::vector<BasePromotion> base_promotions{};
@@ -194,6 +189,30 @@ struct GrantPlayer {
     // Indexed by non-naval domain and corps rank respectively.
     Id formation_strength[2][2]{};
     stats::Stats* statistics = nullptr;
+    bool no_settling = false;
+    Id embarked_modifier = 0, upgrade_cost_q8 = 0, album_sales_modifier = 0;
+    std::vector<Id> extra_build_by_type{}, wall_attack_by_class{};
+
+    [[nodiscard]] const List& GetList() const;
+    [[nodiscard]] List::iterator Begin();
+    [[nodiscard]] List::iterator End();
+    [[nodiscard]] List::const_iterator Begin() const;
+    [[nodiscard]] List::const_iterator End() const;
+    [[nodiscard]] Hash GetCount() const;
+    [[nodiscard]] Hash GetPeakUnits() const;
+    [[nodiscard]] Id GetNumUnitsOfType(Id type) const;
+    Hash GetUnitIDs(std::vector<Hash>& out) const;
+    void SetSettlingDisabled(bool value);
+    [[nodiscard]] bool IsSettlingDisabled() const;
+    void ChangeEmbarkedMovementModifier(Id delta);
+    [[nodiscard]] Id GetEmbarkedMovementModifier() const;
+    void ChangeRockBandAlbumSalesModifier(Id delta);
+    [[nodiscard]] Id GetRockBandAlbumSalesModifier() const;
+    void ChangeUpgradeCostModifier(Id percent);
+    [[nodiscard]] Id GetUpgradeCostModifier() const;
+    void ChangeExtraBuildCharges(Id type, Id delta);
+    void ChangeEnableWallAttackWholeGamePromotionClass(Id promotion_class, Id delta);
+
     void SetModifiedArmyCorpsStrength(bool non_naval, bool corps, Id delta);
     void RefreshFormationStrength(StartingUnit&) const;
     [[nodiscard]] Id GetModifiedArmyCorpsStrength(bool non_naval, bool corps) const;

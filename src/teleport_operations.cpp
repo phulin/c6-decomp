@@ -48,18 +48,17 @@ NotificationTarget World::GetCity(PlotCoord location) const {
 }
 
 // Linux XP2 RVA 0x2a5cc90
-const found_city::Record* FindSlot(const std::map<Hash, found_city::Record>& cities, Hash id) {
+const found_city::Record* FindSlot(const found_city::Player::List& cities, Hash id) {
     if (id == UINT32_MAX) return nullptr;
     // This lookup uses only the slot, even for a stale serial number.
-    for (const auto& [key, city] : cities) {
-        if ((key & 0xffff) == (id & 0xffff)) return &city;
-    }
-    return nullptr;
+    const auto slot = id & 0xffff;
+    const auto it = cities.lower_bound(slot);
+    return it != cities.end() && (it->first & 0xffff) == slot ? &it->second : nullptr;
 }
 
 // Linux XP2 RVA 0x2a597e0
 const found_city::Record* FindCity(const found_city::Player& player, Hash id) {
-    return FindSlot(player.cities, id);
+    return FindSlot(player.GetList(), id);
 }
 
 // Linux XP2 RVA 0x286dc40

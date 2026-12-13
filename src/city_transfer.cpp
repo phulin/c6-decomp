@@ -6,6 +6,7 @@
 #include "c6/governors.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/improvement_entry.hpp"
+#include "c6/player_grants.hpp"
 #include "c6/spy_operations.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/unit_lifetime.hpp"
@@ -438,6 +439,7 @@ void World::DestroyAll(Record& city) {
         work->districts.pop_back();
         if (!district) continue;
         // External allocation without a placement manager.
+        std::erase_if(work->player.districts, [district](const auto& row) { return row.second == district; });
         district->MarkForDelete();
         auto& tile = cities.plots.at(district->plot);
         tile.district = -1;
@@ -1123,7 +1125,11 @@ Roster::Roster(Player& owner)
     manager.city_transfers = &player;
     auto& game = player.world.cities.grants.game;
     manager.gameplay = &game.gameplay;
-    game.players.at(player.owner).roster = this;
+    auto& instance = game.players.at(player.owner);
+    auto& cities = player.world.cities.players[player.owner];
+    cities.owner = &instance;
+    if (instance.districts) instance.districts->owner = &instance;
+    instance.roster = this;
 }
 
 Roster::~Roster() {
@@ -1136,8 +1142,9 @@ void Roster::CalculateScore(bool value) { if (score) score(value); }
 void Roster::ActivateAIControl(bool first) { if (ai) ai(first); }
 
 std::span<const Hash> Roster::CityOrder() const {
-    const auto& order = player.world.cities.grants.game.players.at(player.owner).city_order;
-    cities.assign(order.begin(), order.end());
+    cities.clear();
+    const auto& owner = player.world.cities.players.at(player.owner);
+    for (auto it = owner.Begin(); it != owner.End(); ++it) cities.push_back(it->second.GetID());
     return cities;
 }
 
@@ -1150,6 +1157,8 @@ void Roster::ActivateCity(Id key) {
     if (!city) return;
     if (!city_inputs) throw std::logic_error("missing activation inputs for live city");
     auto inputs = city_inputs(*city, player.world.state(*city).activation);
+    inputs.growth.housing.owner_fresh_water_bonus =
+        player.world.cities.players.at(player.owner).HasCitiesFreshWaterHousingBonus();
     CityTurnManager{&city->turn}.DoTurnActivate(inputs);
 }
 
@@ -1158,8 +1167,7 @@ void Roster::TransferCityByCulturalIdentity(Id key, Int target) {
 }
 
 std::span<const Hash> Roster::UnitOrder() const {
-    units.clear();
-    for (const auto& [id, unit] : grants.units) units.push_back(id);
+    grants.GetUnitIDs(units);
     return units;
 }
 
@@ -1177,5 +1185,162 @@ std::span<const Hash> Roster::FormationOrder() const {
 }
 
 void Roster::Send(movement::Event event) { player.world.cities.grants.reports.Send(event); }
+
+// Linux XP2 RVA 0x2a5c400
+void CityRules::Clear(found_city::Player& manager) {
+    manager.cities.clear();
+    manager.free_slots.clear();
+    for (Hash i = manager.slot_capacity; i != 0; --i)
+        manager.free_slots.push_back(static_cast<std::uint16_t>(i - 1));
+    manager.serial = 0;
+    if (manager.owner) manager.owner->city_order.clear();
+}
+
+// Linux XP2 RVA 0x2a58a70
+void CityRules::Reset(found_city::Player& manager, std::span<const BuildingDefinition> definitions,
+                      const BuildingTraits& traits) {
+    if (!buildings || !manager.owner || !manager.owner->districts)
+        throw std::logic_error("missing city production managers");
+    Clear(manager);
+    buildings->cities = {};
+    buildings->build_buildings.clear();
+    buildings->SetCanEverConstruct(definitions, traits);
+    manager.fresh_water_housing = false;
+    buildings->urban_defenses = 0;
+    manager.peak = 0;
+    manager.SetHomeContinent(-1);
+    manager.continents.clear();
+    manager.extra_off_continent = 0;
+    population_after_conquest = 0;
+    buildings->banned.clear();
+    manager.owner->districts->banned_districts.clear();
+    buildings->district_bans.clear();
+    banned_projects.clear();
+}
+
+// Linux XP2 RVA 0x2a58b80
+void CityRules::Initialize(initialization::Player& player, found_city::Player& manager,
+                           std::span<const BuildingDefinition> definitions, const BuildingTraits& traits,
+                           const std::function<Disconnect(LockHandler)>& subscribe) {
+    manager.owner = &player;
+    archive_id = player.IsParticipant()
+        ? NotificationTarget{static_cast<std::int16_t>(manager.GetPlayer().GetID()), 0x15, 0}.GetBits()
+        : initialization::none;
+    Reset(manager, definitions, traits);
+    auto next = subscribe([&manager](bool locked) { OnGameStateLocked(manager, locked); });
+    if (unsubscribe) unsubscribe();
+    unsubscribe = std::move(next);
+    initialized = true;
+}
+
+// Linux XP2 RVA 0x2a58ca0
+void CityRules::OnGameStateLocked(found_city::Player& manager, bool locked) {
+    for (auto it = manager.Begin(); it != manager.End(); ++it) {
+        if (auto& yields = it->second.yields) yields->OnGameStateLocked(locked);
+    }
+}
+
+// Linux XP2 RVA 0x2a58d30
+void CityRules::Uninitialize(found_city::Player& manager, std::span<const BuildingDefinition> definitions,
+                             const BuildingTraits& traits, const std::function<void(Record&)>& before_clear) {
+    archive_id = initialization::none;
+    if (before_clear) {
+        for (auto it = manager.Begin(); it != manager.End(); ++it) before_clear(it->second);
+    }
+    Reset(manager, definitions, traits);
+    if (unsubscribe) unsubscribe();
+    unsubscribe = {};
+    initialized = false;
+}
+
+// Linux XP2 RVA 0x2a5b460
+void CityRules::SetCityUrbanDefenses(const found_city::Player& manager, Int value) {
+    if (!buildings) throw std::logic_error("missing building production manager");
+    buildings->urban_defenses = value;
+    if (report) report(0x93556d2d, manager.GetPlayer().GetID(), value);
+}
+
+namespace {
+
+void unban(std::vector<Int>& entries, Int type) {
+    const auto it = std::ranges::find(entries, type);
+    if (it != entries.end()) entries.erase(it);
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2a5a4f0
+void CityRules::SetProjectProductionBanned(found_city::Player& manager, Int project, bool ban) {
+    if (project == -1) return;
+    if (!ban) return unban(banned_projects, project);
+    if (!manager.owner) throw std::logic_error("missing city manager owner");
+    banned_projects.push_back(project);
+    player_effects::Grants grants{*manager.owner};
+    grants.report_order = report_order;
+    for (auto it = manager.Begin(); it != manager.End(); ++it) {
+        auto& queue = it->second.queue;
+        if (queue.GetCurrentProduction(ProductionKind::project) == project)
+            grants.RemoveProject(queue, project);
+    }
+}
+
+// Linux XP2 RVA 0x2a5a6f0
+bool CityRules::IsProjectProductionBanned(Int project) const {
+    return std::ranges::find(banned_projects, project) != banned_projects.end();
+}
+
+// Linux XP2 RVA 0x2a5a390
+void CityRules::SetDistrictProductionBanned(found_city::Player& manager, Int district, bool ban) {
+    if (district == -1) return;
+    if (!manager.owner || !manager.owner->districts) throw std::logic_error("missing district manager");
+    auto& entries = manager.owner->districts->banned_districts;
+    if (!ban) return unban(entries, district);
+    entries.push_back(district);
+    for (auto it = manager.Begin(); it != manager.End(); ++it) {
+        auto& city = it->second;
+        if (city.GetBuildQueue().GetCurrentProduction(ProductionKind::district) == district)
+            RemoveDistrict(city, district);
+    }
+}
+
+// Linux XP2 RVA 0x285ca20
+bool CityRules::JustRemoveDistrict(Record& city, Int district) {
+    auto& queue = city.queue;
+    auto* work = queue.effects.districts;
+    if (work) district = work->player.GetDistrictIndex(district);
+    if (district == -1) return false;
+    if (auto* instance = work ? work->GetDistrict(district) : nullptr; instance && !instance->IsComplete()) {
+        if (!work->sites) throw std::logic_error("missing placement manager for district removal");
+        queue.RemoveDistrictProgress(instance);
+        work->sites->world.terrain.DestroyDistrict(city, instance);
+    }
+    bool removed = false;
+    for (std::size_t i = 0; i < queue.entries.size();) {
+        const auto& node = queue.entries[i];
+        if (node.item.kind != ProductionKind::district || node.GetDistrictType() != district) {
+            ++i;
+            continue;
+        }
+        if (i == 0) queue.JustPopFront();
+        else queue.entries.erase(queue.entries.begin() + i);
+        if (!queue.effects.delayed_death) {
+            if (report_order) report_order(queue, 2, -1);
+            if (queue.entries.empty()) {
+                if (queue.effects.report) queue.effects.report(QueueChange::cleared);
+            } else if (queue.effects.report_removed) queue.effects.report_removed(static_cast<Int>(i));
+        }
+        removed = true;
+        i = 0;
+    }
+    queue.CheckProduction();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285cc30
+bool CityRules::RemoveDistrict(Record& city, Int district) {
+    const auto removed = JustRemoveDistrict(city, district);
+    if (removed) city.queue.DoNewFrontCheck();
+    return removed;
+}
 
 } // namespace c6::city_transfer

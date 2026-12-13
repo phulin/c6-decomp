@@ -272,11 +272,11 @@ rva	implementation	test	status	limits
 0x2a5b4b0	c6::PlayerBuildingProduction::GetNumBuildings	tests/production.cpp CheckPlayerBuildings	implemented	Bound city building records, including pillaged buildings.
 0x2ae12f0	c6::PlayerDistrictProduction::GetCost	tests/production.cpp CheckProductionCosts	implemented	Player cache indexed by definition.
 0x2ae1310	c6::PlayerDistrictProduction::RecomputeCost	tests/production.cpp CheckProductionCosts	implemented	Counts, average and era rate supplied.
-0x2ae1e10	c6::PlayerDistrictProduction::GetDistrictCreationUnit	tests/production.cpp CheckProductionCosts	implemented	Unit references resolved.
+0x2ae1e10	c6::PlayerDistrictProduction::GetDistrictCreationUnit	tests/production.cpp CheckProductionCosts	implemented	Live owner resolves unit hashes. Unbound fixtures supply indices.
 0x2ae2620	c6::PlayerDistrictProduction::CanEverZone	tests/production.cpp CheckZoningAdmission	implemented	Resolved definition indices and player replacements.
 0x2ae2660	c6::PlayerDistrictProduction::GetBuildDistrict	tests/production.cpp CheckBuildingDistricts	implemented	Uses district type resolution and initialized player replacements.
-0x2ae2690	c6::PlayerDistrictProduction::HaveTechToZone	tests/production.cpp CheckZoningAdmission	implemented	Tech and modifier queries supplied.
-0x2ae2720	c6::PlayerDistrictProduction::HaveCivicToZone	tests/production.cpp CheckZoningAdmission	implemented	Civic and modifier queries supplied.
+0x2ae2690	c6::PlayerDistrictProduction::HaveTechToZone	tests/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner research or a supplied query.
+0x2ae2720	c6::PlayerDistrictProduction::HaveCivicToZone	tests/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner culture or a supplied query.
 0x2ae27b0	c6::PlayerDistrictProduction::HaveTechAndCivicToZone	tests/production.cpp CheckZoningAdmission, CheckCanProduce	implemented	Both checks run in order. Diagnostic names represented by definition indices.
 0x2b2bc40	c6::PlayerBuildingProduction::ObsoleteWonders	tests/production.cpp CheckPlayerBuildings	implemented	Supplied era chronology and resolved building reference.
 0x2b35590	c6::Treasury::ChangeGoldRateChange	tests/treasury.cpp CheckRateEvents	implemented	Signed Q8 addition through the change-sensitive setter.

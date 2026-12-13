@@ -171,11 +171,6 @@ void Record::ChangeAmenitiesFromStartingEra(Id delta) {
     amount = add(amount, delta);
 }
 
-// Linux XP2 RVA 0x2d9e7a0
-bool Player::IsSettlingDisabled() const {
-    return settling_disabled;
-}
-
 // Linux XP2 RVA 0x2a59a90
 const Record* World::GetOriginalCapitalCity(Id owner) const {
     for (Id id : grants.game.lists.ever_alive) {
@@ -866,6 +861,7 @@ void Player::Remove(Hash id) {
 // Linux XP2 RVA 0x2a58e10
 Record* World::Create(Id owner, const Parameters& params) {
     auto& player = players[owner];
+    player.owner = &grants.game.players.at(owner);
     auto* record = player.Add(owner, grants.State(owner).religion);
     if (!record) return nullptr;
     auto& city = *record;
@@ -1019,7 +1015,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     city.trade.continent = city.identity.continent = tile.continent;
     if (tile.continent != -1 && player.home_continent != -1 &&
         tile.continent != player.home_continent) {
-        population = add(population, player.extra_off_continent);
+        population = add(population, player.GetExtraStartingPopulationOffHomeContinent());
     }
     if (center_district != -1) {
         const bool placed = !districts || (districts->sites
@@ -1111,7 +1107,7 @@ Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bo
     }
     Signal(Step::created, city);
     const Id continent = plots.at(p->index).continent;
-    if (player.cities.size() == 1) player.home_continent = continent;
+    if (player.cities.size() == 1) player.SetHomeContinent(continent);
     if (std::ranges::find(player.continents, continent) == player.continents.end()) {
         player.continents.push_back(continent);
         if (!transfer) Signal(Step::new_continent, city);
@@ -1254,9 +1250,9 @@ Hash FoundCity::GetOperationHash() {
 bool FoundCity::CanStart(const skip_turn::Manager& manager, const skip_turn::Operation&,
                          std::optional<PlotCoord> location, bool visible_only) const {
     const auto owner = manager.context.owner;
-    const auto player = world.players.find(owner);
-    if (player != world.players.end() && player->second.IsSettlingDisabled()) return false;
-    const auto& unit = world.grants.players.at(owner).units.at(manager.context.unit_id);
+    const auto& units = world.grants.players.at(owner);
+    if (units.IsSettlingDisabled()) return false;
+    const auto& unit = units.GetList().at(manager.context.unit_id);
     if (static_cast<std::size_t>(unit.type) >= world.grants.types.size() ||
         !world.founders.contains(unit.type) || !manager.unit.CanMove() || !location) return false;
     const auto* p = world.grants.game.map ? world.grants.game.map->GetPlot(*location) : nullptr;

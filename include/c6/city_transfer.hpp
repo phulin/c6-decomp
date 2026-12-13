@@ -31,8 +31,29 @@ struct Rules {
 
 struct CityRules {
     Int population_after_conquest = 0;
-    const PlayerBuildingProduction* buildings = nullptr;
+    PlayerBuildingProduction* buildings = nullptr;
     governors::Governors* governors = nullptr;
+    std::vector<Int> banned_projects{};
+    std::uint64_t archive_id = initialization::none;
+    std::function<void(Hash, Int owner, Int value)> report{};
+    std::function<void(CityBuildQueue&, Int kind, Int removed)> report_order{};
+    void Reset(found_city::Player&, std::span<const BuildingDefinition>, const BuildingTraits&);
+    bool initialized = false;
+    using LockHandler = std::function<void(bool)>;
+    using Disconnect = std::function<void()>;
+    Disconnect unsubscribe{};
+    static void Clear(found_city::Player&);
+    void Initialize(initialization::Player&, found_city::Player&, std::span<const BuildingDefinition>,
+                    const BuildingTraits&, const std::function<Disconnect(LockHandler)>& subscribe);
+    void Uninitialize(found_city::Player&, std::span<const BuildingDefinition>, const BuildingTraits&,
+                      const std::function<void(Record&)>& before_clear = {});
+    static void OnGameStateLocked(found_city::Player&, bool locked);
+    void SetCityUrbanDefenses(const found_city::Player&, Int value);
+    void SetProjectProductionBanned(found_city::Player&, Int project, bool ban);
+    [[nodiscard]] bool IsProjectProductionBanned(Int project) const;
+    void SetDistrictProductionBanned(found_city::Player&, Int district, bool ban);
+    bool JustRemoveDistrict(Record&, Int district);
+    bool RemoveDistrict(Record&, Int district);
     void SetPopulationAfterConquest(Int percent);
     [[nodiscard]] Int CityPopulationAfterConquest(Int population, const Rules&) const;
 };

@@ -7,6 +7,7 @@
 #include "c6/espionage.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/player_yields.hpp"
+#include "c6/player_districts.hpp"
 #include "c6/quests.hpp"
 #include "c6/stats.hpp"
 #include "c6/upkeep.hpp"
@@ -1151,6 +1152,397 @@ void ai_decisions() {
     }
 }
 
+void player_city_list() {
+    Fixture f;
+    auto& instance = f.game.players.at(0);
+    Roster roster{f.source};
+    auto& manager = *instance.EditCities();
+    const auto& cities = *instance.GetCities();
+    check(&cities.GetPlayer() == &instance && &cities.GetList() == &manager.cities &&
+          manager.Begin() == manager.End() && cities.Begin() == cities.End() &&
+          !cities.GetPeakCities() && !cities.GetNumOriginalCapitalsCaptured(), "empty owner city list");
+
+    auto& old = f.create();
+    auto& other = f.create(0, {21, 7});
+    auto& third = f.create(0, {32, 10});
+    f.world.Destroy(&old);
+    check(cities.GetPeakCities() == 3 && cities.GetList().size() == 2 &&
+          &cities.Begin()->second == &other, "destroyed city leaves peak and advances first occupied slot");
+    auto& replacement = f.create();
+    check(replacement.key.id > third.key.id && &manager.Begin()->second == &replacement &&
+          std::prev(manager.End())->first == third.key.id &&
+          std::ranges::equal(roster.CityOrder(), std::array{replacement.key.id, other.key.id, third.key.id}),
+          "new serial reuses first slot in activation order");
+    manager.Begin()->second.original_capital = true;
+    other.identity.original_owner = 2;
+    check(cities.Begin()->second.original_capital && !cities.GetNumOriginalCapitalsCaptured(),
+          "exclude own original capital and foreign ordinary city");
+    other.original_capital = true;
+    replacement.identity.original_owner = 1;
+    check(cities.GetNumOriginalCapitalsCaptured() == 2 && std::distance(cities.Begin(), cities.End()) == 3,
+          "foreign original capitals counted regardless of current capital");
+    check(!cities.HasCitiesFreshWaterHousingBonus(), "no city housing bonus by default");
+    manager.SetCitiesFreshWaterHousingBonus(true);
+    check(cities.HasCitiesFreshWaterHousingBonus(), "fresh water flag reaches owner view");
+    manager.SetCitiesFreshWaterHousingBonus(false);
+    manager.SetHomeContinent(4);
+    manager.ChangeExtraStartingPopulationOffHomeContinent(INT32_MAX);
+    manager.ChangeExtraStartingPopulationOffHomeContinent(0);
+    check(cities.GetExtraStartingPopulationOffHomeContinent() == INT32_MAX && cities.home_continent == 4,
+          "home selection and zero change");
+    manager.ChangeExtraStartingPopulationOffHomeContinent(1);
+    manager.SetHomeContinent(-1);
+    check(cities.GetExtraStartingPopulationOffHomeContinent() == INT32_MIN && cities.home_continent == -1 &&
+          !cities.HasCitiesFreshWaterHousingBonus() && !f.gameplay.calls, "signed city modifier wrap");
+}
+
+void player_unit_list() {
+    Fixture f;
+    Roster roster{f.source};
+    auto& instance = f.game.players.at(0);
+    auto& manager = *instance.EditUnits();
+    const auto& units = *instance.GetUnits();
+    std::vector<Hash> ids{8, 9};
+    check(&units.GetList() == &manager.units && !units.GetCount() &&
+          manager.Begin() == manager.End() && units.Begin() == units.End() &&
+          !units.GetUnitIDs(ids) && ids.empty(), "empty unit query clears caller output");
+    constexpr Hash a = 0x70000, b = 0x20007, c = 0x10008;
+    for (auto id : {b, c, a})
+        manager.units.emplace(id, init::StartingUnit{0, id == b ? 7 : 9, id});
+    manager.peak_units = 5;
+    manager.Begin()->second.operations.delayed_death = true;
+    check(units.GetCount() == 3 && units.GetPeakUnits() == 5 &&
+          units.Begin()->second.operations.delayed_death && std::prev(manager.End())->first == c &&
+          std::distance(units.Begin(), units.End()) == 3, "live unit iterators and historical peak");
+    check(units.GetNumUnitsOfType(9) == 2 && units.GetNumUnitsOfType(7) == 1 &&
+          !units.GetNumUnitsOfType(-1) && units.GetUnitIDs(ids) == 3 &&
+          ids == std::vector<Hash>{a, b, c} && std::ranges::equal(roster.UnitOrder(), ids),
+          "all slots including pending death, no type replacement or rank weighting");
+    manager.units.erase(b);
+    check(units.GetUnitIDs(ids) == 2 && ids == std::vector<Hash>{a, c} &&
+          units.GetPeakUnits() == 5 && !f.gameplay.calls, "unit output replaced after deletion");
+}
+
+void player_unit_modifiers() {
+    Fixture f;
+    Roster roster{f.source};
+    auto& manager = *f.game.players.at(0).EditUnits();
+    manager.SetSettlingDisabled(true);
+    manager.ChangeEmbarkedMovementModifier(INT32_MIN);
+    manager.ChangeEmbarkedMovementModifier(-1);
+    manager.ChangeRockBandAlbumSalesModifier(3);
+    manager.ChangeRockBandAlbumSalesModifier(-8);
+    check(manager.IsSettlingDisabled() && manager.GetEmbarkedMovementModifier() == INT32_MAX &&
+          manager.GetRockBandAlbumSalesModifier() == -5, "unit flags and independent wrapping counters");
+    manager.ChangeUpgradeCostModifier(1);
+    check(manager.GetUpgradeCostModifier() == 2, "one percent truncates to two Q8 units");
+    manager.ChangeUpgradeCostModifier(-1);
+    check(manager.GetUpgradeCostModifier() == -1, "negative one percent floors before accumulation");
+    manager.extra_build_by_type = {1, INT32_MAX};
+    manager.ChangeExtraBuildCharges(-1, 5);
+    manager.ChangeExtraBuildCharges(2, 5);
+    manager.ChangeExtraBuildCharges(1, 1);
+    manager.ChangeExtraBuildCharges(0, 2);
+    check(manager.extra_build_by_type == std::vector<Int>{3, 0}, "ignore invalid types and clamp after wrap");
+    manager.ChangeExtraBuildCharges(0, -8);
+    manager.wall_attack_by_class = {0, INT32_MAX};
+    manager.ChangeEnableWallAttackWholeGamePromotionClass(1, 1);
+    manager.ChangeEnableWallAttackWholeGamePromotionClass(0, -2);
+    check(!manager.extra_build_by_type[0] && manager.wall_attack_by_class == std::vector<Int>{-2, INT32_MIN},
+          "build charges clamp and promotion counters remain signed");
+    PlayerUnitProduction production;
+    production.entries.resize(2);
+    production.SetBuildDisabled(1, true);
+    production.SetFavoredProductionYield(PurchaseYield::faith);
+    production.ChangeFavoredProductionYieldModifier(25);
+    production.ChangeFavoredProductionYieldModifier(-1);
+    check(!production.IsBuildDisabled(0) && production.IsBuildDisabled(1) &&
+          production.GetFavoredProductionYield() == PurchaseYield::faith &&
+          production.GetFavoredProductionYieldModifier() == 61, "live training entry and Q8 modifier");
+    production.SetBuildDisabled(1, false);
+    production.SetFavoredProductionYield(PurchaseYield::none);
+    check(!production.IsBuildDisabled(1) && production.GetFavoredProductionYield() == PurchaseYield::none &&
+          !f.gameplay.calls, "clear production settings without RNG");
+}
+
+void player_district_list() {
+    Fixture f;
+    auto& instance = f.game.players.at(0);
+    PlayerDistrictProduction manager{};
+    instance.districts = &manager;
+    Roster roster{f.source};
+    const auto& districts = *instance.GetDistricts();
+    check(&districts.GetPlayer() == &instance && &districts.GetList() == &manager.districts &&
+          districts.Begin() == districts.End() && districts.GetCount() == 0, "empty owner district registry");
+    plot_yield::DistrictState state_a{1}, state_b{2};
+    DistrictWork a{state_a, 24}, b{state_b, 93};
+    instance.EditDistricts()->districts = {{0x10008, &a}, {0x90002, &b}};
+    auto it = districts.Begin();
+    check(districts.GetCount() == 2 && (it++)->second == &b && (it++)->second == &a &&
+          it == districts.End(), "district traversal crosses blocks in slot order");
+    manager.districts.erase(0x90002);
+    check(districts.GetCount() == 1 && districts.Begin()->second == &a &&
+          districts.GetList().size() == 1 && !f.gameplay.calls, "district removal visible to borrowed views");
+}
+
+void district_modifiers() {
+    Fixture f;
+    auto& instance = f.game.players.at(0);
+    ZoningDefinition defs[2]{};
+    defs[1].technology = defs[1].civic = 3;
+    PlayerDistrictProduction districts{defs, {}};
+    instance.districts = &districts;
+    Roster roster{f.source};
+    districts.SetDistrictUnlockTech(0, 2);
+    districts.SetDistrictUnlockTech(1, 0);
+    districts.SetDistrictUnlockTech(1, 1);
+    districts.SetDistrictUnlockTech(1, 2);
+    districts.SetDistrictUnlockCivic(0, 2);
+    districts.SetDistrictUnlockCivic(1, 0);
+    districts.SetDistrictUnlockCivic(1, 1);
+    districts.SetDistrictUnlockCivic(1, 1);
+    std::vector<Int> visits;
+    districts.has_tech = districts.has_civic = [&](Int id) { visits.push_back(id); return id == 1; };
+    check(districts.HasDistrictUnlockModifiedTech(1) && districts.HasDistrictUnlockModifiedCivic(1) &&
+          !districts.HasDistrictUnlockModifiedTech(3) && !districts.HasDistrictUnlockModifiedCivic(3) &&
+          visits == std::vector<Int>{0, 1, 0, 1}, "only matching rows visited to first success");
+    visits.clear();
+    check(!districts.HasDistrictUnlockModifiedTech(0) && !districts.HasDistrictUnlockModifiedCivic(0) &&
+          visits == std::vector<Int>{2, 2} && districts.unlock_civics.size() == 4,
+          "unsatisfied overrides and duplicate appends");
+    districts.has_tech = districts.has_civic = {};
+    f.techs.nodes = {{0}, {1}};
+    f.culture.nodes = {{0}, {1}};
+    roster.grants.techs.acquired = {false, true};
+    roster.grants.culture.acquired = {true, false};
+    check(districts.HaveTechAndCivicToZone(1), "live alternate unlocks reach zoning");
+    roster.grants.techs.acquired[1] = false;
+    f.culture.nodes[0].active = false;
+    check(!districts.HaveTechToZone(1) && !districts.HaveCivicToZone(1), "eligibility follows owner graphs");
+
+    f.grants.types.resize(2);
+    f.grants.types[0].hash = 0xabcdef12;
+    f.grants.types[1].hash = 0x54321098;
+    districts.AddDistrictCreateUnit(1, 0);
+    districts.AddDistrictCreateUnit(0, 0);
+    districts.AddDistrictCreateUnit(1, 1);
+    const auto& row = districts.creation_units.front();
+    check(row.unit == 0xabcdef12 && row.MatchesCreation(1) && !row.MatchesCreation(0) &&
+          row.MatchesRemoval(1) && !row.MatchesRemoval(0), "both predicates compare district only");
+    std::swap(f.grants.types[0], f.grants.types[1]);
+    check(districts.GetDistrictCreationUnit(1) == 1, "resolve stored hash against current definition order");
+    districts.RemoveDistrictCreateUnit(2);
+    districts.RemoveDistrictCreateUnit(1);
+    check(districts.creation_units.size() == 2 && districts.GetDistrictCreationUnit(1) == 0 &&
+          districts.GetDistrictCreationUnit(0) == 1, "remove just the first match");
+    districts.RemoveDistrictCreateUnit(1);
+    check(districts.GetDistrictCreationUnit(1) == -1 && !f.gameplay.calls, "no remaining creation grant");
+}
+
+void city_manager_lifecycle() {
+    Fixture f;
+    auto& instance = f.game.players.at(0);
+    instance.id = 0;
+    instance.ever_alive = true;
+    instance.scratch = true;
+    PlayerDistrictProduction districts{};
+    instance.districts = &districts;
+    auto& manager = f.cities.players[0];
+    auto& rules = f.world.city_rules[0];
+    PlayerBuildingProduction buildings;
+    rules.buildings = &buildings;
+    const BuildingDefinition defs[2]{};
+    BuildingTraits traits;
+    traits.civilization = std::span<const Int>{};
+    rules.Clear(manager);
+    check(manager.free_slots.empty() && !manager.serial, "clear without allocated blocks");
+    manager.Add(0, f.grants.State(0).religion);
+    manager.peak = 3;
+    manager.continents = {1, 5};
+    manager.SetHomeContinent(4);
+    manager.ChangeExtraStartingPopulationOffHomeContinent(7);
+    manager.SetCitiesFreshWaterHousingBonus(true);
+    rules.banned_projects = buildings.banned = buildings.district_bans = districts.banned_districts = {1};
+    rules.population_after_conquest = 20;
+    buildings.urban_defenses = 9;
+    manager.owner = &instance;
+    rules.Reset(manager, defs, traits);
+    check(manager.cities.empty() && manager.free_slots.size() == 8 && manager.free_slots.back() == 0 &&
+          manager.slot_capacity == 8 && !manager.peak && !manager.serial &&
+          manager.continents.empty() && manager.home_continent == -1 && !manager.extra_off_continent &&
+          !manager.fresh_water_housing && !rules.population_after_conquest && !buildings.urban_defenses &&
+          rules.banned_projects.empty() && buildings.banned.empty() && buildings.district_bans.empty() &&
+          districts.banned_districts.empty() && buildings.build_buildings == std::vector<Int>{0, 1},
+          "reset preserves allocated blocks, rebuilds constructibility and clears modifiers");
+    auto* row = manager.Add(0, f.grants.State(0).religion);
+    check(row && row->GetID() == first, "first slot and serial after reset");
+    rules.Clear(manager);
+    check(manager.free_slots.size() == 8 && !manager.serial && manager.cities.empty(),
+          "clear occupied blocks resets slots and serial");
+
+    CityRules::LockHandler lock;
+    const auto subscribe = [&](CityRules::LockHandler handler) {
+        check(!rules.initialized && manager.cities.empty(), "subscribe after reset before initialized");
+        lock = std::move(handler);
+        return [&] {
+            check(manager.cities.empty() && rules.initialized, "unsubscribe after reset");
+            lock = {};
+        };
+    };
+    rules.Initialize(instance, manager, defs, traits, subscribe);
+    check(rules.initialized && rules.archive_id == 0x150000 && &manager.GetPlayer() == &instance && lock,
+          "participant archive includes manager type for scratch player");
+    auto* one = f.cities.Create(0, {});
+    auto* two = f.cities.Create(0, {});
+    for (auto* city : {one, two}) {
+        city->yields.emplace(CityYields{city->city, city->citizens, city->queue, f.plots, city->plot_state});
+        city->yields->cache.at(1) = 17;
+    }
+    rules.OnGameStateLocked(manager, false);
+    check(one->yields->cache[1] && two->yields->cache[1], "unlock retains cached yields");
+    lock(true);
+    check(!one->yields->cache[1] && !two->yields->cache[1], "lock dispatched to every city");
+    std::vector<Hash> visits;
+    rules.Uninitialize(manager, defs, traits, [&](Record& city) {
+        check(rules.archive_id == init::none && manager.cities.size() == 2, "archive invalid before callbacks");
+        visits.push_back(city.GetID());
+    });
+    check(!rules.initialized && !lock && instance.city_order.empty() &&
+          visits == std::vector<Hash>{first, 131073}, "ordered pre-clear signals then disconnection");
+    instance.ever_alive = false;
+    rules.Initialize(instance, manager, defs, traits, subscribe);
+    check(rules.archive_id == init::none && rules.initialized, "nonparticipant still subscribes");
+    rules.Uninitialize(manager, defs, traits);
+}
+
+void city_manager_bans() {
+    Fixture f;
+    auto& instance = f.game.players.at(0);
+    instance.id = 0;
+    ZoningDefinition defs[2]{};
+    PlayerDistrictProduction districts{defs, {0, 0}};
+    instance.districts = &districts;
+    Roster roster{f.source};
+    auto& manager = *instance.EditCities();
+    auto& rules = f.world.city_rules.at(0);
+    PlayerBuildingProduction buildings;
+    rules.buildings = &buildings;
+    Int reports = 0;
+    rules.report = [&](Hash event, Int owner, Int value) {
+        check(event == 0x93556d2d && owner == 0 && value == -3 && buildings.GetCityUrbanDefenses() == -3,
+              "defenses committed before reporting");
+        ++reports;
+    };
+    rules.SetCityUrbanDefenses(manager, -3);
+    rules.SetCityUrbanDefenses(manager, -3);
+    check(reports == 2, "identical defense writes still report");
+    auto& first_city = *f.cities.Create(0, {});
+    auto& second_city = *f.cities.Create(0, {});
+    auto& a = first_city.queue;
+    auto& b = second_city.queue;
+    const BuildQueueNode project{{ProductionKind::project, 1}}, district{{ProductionKind::district, 1}};
+    a.entries = {project, district, project};
+    b.entries = {district, project};
+    a.projects_q8 = b.projects_q8 = {0, 512};
+    std::vector<Int> orders;
+    rules.report_order = [&](CityBuildQueue& queue, Int kind, Int removed) {
+        check(removed == -1, "queue removed item sentinel");
+        orders.push_back((&queue == &a ? 10 : 20) + kind);
+    };
+    rules.SetProjectProductionBanned(manager, -1, true);
+    rules.SetDistrictProductionBanned(manager, -1, true);
+    check(rules.banned_projects.empty() && districts.banned_districts.empty(), "invalid bans ignored");
+    rules.SetProjectProductionBanned(manager, 1, true);
+    rules.SetProjectProductionBanned(manager, 1, true);
+    rules.SetProjectProductionBanned(manager, 1, false);
+    check(rules.IsProjectProductionBanned(1) && !rules.IsProjectProductionBanned(2) &&
+          a.GetSize() == 1 && b.GetSize() == 2 && !a.projects_q8[1] && b.projects_q8[1] == 512 &&
+          orders == std::vector<Int>{13, 13}, "project ban filters by front, removes all matching orders");
+    rules.SetProjectProductionBanned(manager, 1, false);
+    check(!rules.IsProjectProductionBanned(1), "project unban removes one copy");
+    rules.SetDistrictProductionBanned(manager, 1, true);
+    rules.SetDistrictProductionBanned(manager, 1, true);
+    rules.SetDistrictProductionBanned(manager, 1, false);
+    check(districts.IsCityProductionBanned(1) && a.IsEmpty() && b.GetSize() == 1 &&
+          orders == std::vector<Int>{13, 13, 12, 22}, "district ban visits current queues in slot order");
+    rules.SetDistrictProductionBanned(manager, 1, false);
+    check(!districts.IsCityProductionBanned(1), "district unban removes one copy");
+
+    builder::World builder{f.cities, f.plots};
+    wonders::World terrain{builder};
+    district_placement::World sites{terrain, defs};
+    district_placement::Construction construction{sites, first_city};
+    DistrictProduction production{districts, f.plots, {}};
+    construction.Bind(production);
+    auto* placed = construction.Create(center, 1, false, false);
+    check(placed, "district placement for removal");
+    a.districts_q8 = {0, 650};
+    a.zoning_plots = {-1, static_cast<std::int16_t>(placed->plot)};
+    a.entries = {district, project, district};
+    a.effects.delayed_death = true;
+    check(!rules.JustRemoveDistrict(first_city, -1) && a.GetSize() == 3 &&
+          rules.JustRemoveDistrict(first_city, 1) && a.GetSize() == 1 && a.pending_front &&
+          !a.districts_q8[1] && a.zoning_plots[1] == -1 && production.districts.empty() &&
+          sites.placed.empty() && orders.size() == 4, "remove incomplete site before orders, suppress reports");
+    check(!rules.RemoveDistrict(first_city, 1) && a.pending_front, "no new front check on miss");
+    a.entries = {district, project};
+    check(rules.RemoveDistrict(first_city, 1) && !a.pending_front && !f.gameplay.calls,
+          "remove triggers new front work after all matches");
+}
+
+void district_manager_lifecycle() {
+    Fixture f;
+    auto& player = f.game.players.at(2);
+    player.id = 2;
+    player.ever_alive = true;
+    ZoningDefinition definitions[6]{};
+    definitions[2].cost = 80;
+    init::DistrictManager manager;
+    manager.definitions = definitions;
+    const Int civilization[]{4}, leader[]{8};
+    const init::DistrictTraits::Row rows[]{
+        {4, {2}, {-1}}, {8, {3}, {4}}, {9}, {}, {5}, {-1, {}, {8}}
+    };
+    init::DistrictTraits traits{civilization, leader, rows};
+    manager.Initialize(player, traits, 2);
+    check(player.GetDistricts() == &manager && manager.archive_id == 0x190002 &&
+          &manager.GetPlayer() == &player && manager.GetCost(2) == 80 &&
+          std::ranges::equal(manager.build_districts, std::array{0, -1, 0, 1, -1, -1}),
+          "civilization and leader replacements run before exclusions and skip mapped bases");
+    manager.SetCanEverZone({});
+    check(!manager.CanEverZone(0) && manager.GetBuildDistrict(3) == -1, "missing definitions deny all");
+    manager.SetCanEverZone({std::span<const Int>{}, {}, rows});
+    check(manager.CanEverZone(3) && manager.CanEverZone(5) && !manager.CanEverZone(4),
+          "present definition with empty trait list enables ordinary districts");
+    manager.free_buildings = manager.non_specialty_envoys = 1;
+    manager.free_building_exceptions[1] = manager.district_envoys[2] = 4;
+    manager.ability_grants.push_back({1, 2, 3});
+    manager.creation_units.push_back({4, 2});
+    manager.creation_yields.push_back({1, 2, 3, false, false, -1});
+    manager.SetDistrictUnlockTech(1, 3);
+    manager.SetDistrictUnlockCivic(2, 1);
+    manager.AddDistrictCannotBeBuiltAdjacentToCity(0);
+    manager.AddFeatureRequiredForSpecialtyDistricts(1);
+    manager.banned_districts.push_back(2);
+    manager.Reset(traits, 4);
+    check(!manager.free_buildings && !manager.non_specialty_envoys &&
+          manager.free_building_exceptions == std::vector<Int>(6) && manager.district_envoys == std::vector<Int>(6) &&
+          manager.no_adjacent_city == std::vector<Int>(6) && manager.required_features == std::vector<Int>(4) &&
+          manager.ability_grants.empty() && manager.creation_units.empty() && manager.creation_yields.empty() &&
+          manager.unlock_techs.empty() && manager.unlock_civics.empty() && manager.IsCityProductionBanned(2),
+          "district reset retains separate city ban state");
+    manager.SetDistrictUnlockCivic(1, 3);
+    manager.AddDistrictCannotBeBuiltAdjacentToCity(2);
+    manager.Uninitialize();
+    check(manager.archive_id == init::none && manager.costs.empty() && manager.unlock_civics.empty() &&
+          manager.GetDistrictCannotBeBuiltAdjacentToCity(2) && manager.GetBuildDistrict(2) == 0,
+          "uninitialization retains modifier counts and build table");
+    player.ever_alive = false;
+    manager.Initialize(player, traits, 0);
+    check(manager.archive_id == init::none && manager.GetCost(2) == 80 && !f.gameplay.calls,
+          "nonparticipant district reset");
+}
+
 void player_views() {
     Fixture f;
     const auto key = f.create(2).key.id;
@@ -1425,7 +1817,15 @@ int main() {
         archived_dispositions();
         rebellion();
         ai_decisions();
+        city_manager_lifecycle();
+        city_manager_bans();
+        district_manager_lifecycle();
         player_views();
+        player_city_list();
+        player_unit_list();
+        player_unit_modifiers();
+        player_district_list();
+        district_modifiers();
         player_yields();
         activation();
         dark_age();

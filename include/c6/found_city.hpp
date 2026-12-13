@@ -246,7 +246,8 @@ struct CityHexspace {
 };
 
 struct Player {
-    std::map<Hash, Record> cities{};
+    using List = std::map<Hash, Record, initialization::SlotOrder>;
+    List cities{};
     Hash peak = 0, serial = 0;
     // The back is the free-list head. Blocks append eight ascending slots.
     Hash slot_capacity = 0;
@@ -256,10 +257,23 @@ struct Player {
     void Remove(Hash id);
     Id home_continent = -1, extra_off_continent = 0, modified_tiles = 0;
     std::vector<Id> continents{};
-    bool settling_disabled = false, annex_with_tokens = false;
+    bool fresh_water_housing = false, annex_with_tokens = false;
     Id most_tokens = 0;
     std::map<Id, Id> tokens{};
-    [[nodiscard]] bool IsSettlingDisabled() const;
+    initialization::Player* owner = nullptr;
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] const List& GetList() const;
+    [[nodiscard]] List::iterator Begin();
+    [[nodiscard]] List::iterator End();
+    [[nodiscard]] List::const_iterator Begin() const;
+    [[nodiscard]] List::const_iterator End() const;
+    [[nodiscard]] Hash GetPeakCities() const;
+    [[nodiscard]] Id GetNumOriginalCapitalsCaptured() const;
+    void SetCitiesFreshWaterHousingBonus(bool enabled);
+    [[nodiscard]] bool HasCitiesFreshWaterHousingBonus() const;
+    void SetHomeContinent(Id continent);
+    void ChangeExtraStartingPopulationOffHomeContinent(Id delta);
+    [[nodiscard]] Id GetExtraStartingPopulationOffHomeContinent() const;
 };
 
 enum class Step {

@@ -173,7 +173,7 @@ Both the command manager and the message update the original owner's
   construction queries. Other callbacks deliver synchronous subscribers,
   reporting, expulsion, blocking updates and placement effects.
 
-A `city_transfer::Roster` binds one player's starting grants, live city order,
+A [player roster](player_containers.md) binds one player's starting grants, live city order,
 transfer records, unit store and formations to a player turn manager. Pass
 the stable address of `roster.manager` to the scheduler and supply
 `roster.city_inputs` for the current city's rules. The referenced completion

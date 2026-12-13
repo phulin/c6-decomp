@@ -1,6 +1,7 @@
 #include "c6/training.hpp"
 
 #include "c6/purchase.hpp"
+#include "c6/promotions.hpp"
 #include "c6/production_modifiers.hpp"
 #include "c6/found_city.hpp"
 #include "c6/espionage.hpp"
@@ -475,6 +476,66 @@ void CheckReligion() {
           "holy hero needs no religion");
 }
 
+void CheckUnitManager() {
+    Fixture f;
+    std::array<PromotionUnitType, count> types{};
+    PlayerPromotions promotions{f.gameplay, 5, types, {}};
+    UnitManager manager{f.player, f.training, promotions};
+    auto& player = f.game.players.at(0);
+    player.id = 0;
+    player.ever_alive = true;
+    player.scratch = true;
+    const BuildingCosts era{f.config, {}};
+    f.player.SetSettlingDisabled(true);
+    f.player.ChangeUpgradeCostModifier(15);
+    f.player.ChangeEmbarkedMovementModifier(3);
+    manager.Initialize(player, {major}, era, 2, 1);
+    Check(manager.parent == &player && manager.archive_id == 0x280000 &&
+          !f.player.IsSettlingDisabled() && !f.player.GetUpgradeCostModifier() &&
+          !f.player.GetEmbarkedMovementModifier() && f.player.extra_build_by_type.size() == count &&
+          f.player.wall_attack_by_class.size() == 1, "participant archive and shared unit reset");
+    player.ever_alive = false;
+    manager.Initialize(player, {major}, era, 0, 0);
+    Check(manager.archive_id == none, "nonparticipant archive");
+    f.defs[0].cost = 12;
+    f.defs[0].resource_cost = 5;
+    f.defs[0].strategic_resource = 2;
+    f.defs.back().cost = 14;
+    f.defs.back().resource_cost = 6;
+    f.costs.entries.back().resource_cost = 41;
+    f.training.economic = Economic{50};
+    manager.RecomputeAllCosts();
+    Check(f.costs.entries[0].cost == 6 && f.costs.entries[0].resource_cost == 2 &&
+          f.costs.entries[1].cost == 15 && f.costs.entries.back().cost == 7 &&
+          !f.costs.entries.back().resource_cost, "full production and resource cost refresh");
+
+    struct Reports final : movement::Reporter {
+        std::vector<movement::Event> events;
+        void Send(movement::Event event) override { events.push_back(event); }
+    } reports;
+    manager.DoTechUpdates(reports);
+    Check(reports.events.empty(), "no technology work on empty roster");
+    auto& moving = f.player.movement;
+    constexpr Hash active = 0x30000, delayed = 0x10001, detached = 0x20002;
+    for (auto key : {active, delayed, detached}) {
+        f.player.units.emplace(key, StartingUnit{0, 0, key});
+        moving.units[key].remaining_q8 = 256;
+        moving.units[key].can_embark = true;
+        if (key != detached) {
+            moving.units[key].formation = key;
+            moving.formations[key].members = {key};
+        }
+    }
+    f.player.units.at(delayed).operations.delayed_death = true;
+    manager.DoTechUpdates(reports);
+    Check(moving.formations.at(active).can_embark && !moving.formations.at(delayed).can_embark &&
+          reports.events == std::vector<movement::Event>{{movement::EventType::unit_moves, active, 256}},
+          "technology updates skip delayed death and absent formations");
+    manager.UpdateTechUnlocks(delayed, reports);
+    Check(moving.formations.at(delayed).can_embark && reports.events.size() == 2 &&
+          reports.events.back().id == delayed, "formation refresh itself has no death filter");
+}
+
 void CheckFormationAndCost() {
     Fixture f;
     std::vector<Hash> trace;
@@ -777,8 +838,7 @@ void CheckSpecialUnits() {
 
 void CheckDistrictGrant() {
     Fixture f;
-    const DistrictCreationUnit grant[]{{0, 1}};
-    f.district_costs.creation_units = grant;
+    f.district_costs.creation_units = {{0, 1}};
     f.player.build_units[1] = scout;
     f.districts.districts = {&f.first};
     f.a.complete = false;
@@ -806,6 +866,7 @@ int main() {
         CheckCreationExits();
         CheckDomains();
         CheckReligion();
+        CheckUnitManager();
         CheckFormationAndCost();
         CheckLiveEligibility();
         CheckTrainingSites();
