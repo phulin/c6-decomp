@@ -412,7 +412,10 @@ Int City::GetNonreligiousTourism() const {
     total = add(total, GetTourismFromFeatures());
     total = add(total, GetTourismFromDistricts());
     total = add(total, GetTourismFromGreenEnergy());
-    auto parks = rules.parks ? rules.parks->GetParkTourismForCity(record) : 0;
+    const auto* manager = rules.parks;
+    if (!manager && rules.world.grants.game.components)
+        manager = culture_operations::NationalParks::Get(*rules.world.grants.game.components);
+    auto parks = manager ? manager->GetParkTourismForCity(record) : 0;
     if (GetNationalParkTourismModifier() > 0)
         parks = percent(parks, add(100, GetNationalParkTourismModifier()));
     total = add(total, parks);

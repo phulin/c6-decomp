@@ -16,6 +16,7 @@
 namespace c6 { struct PlayerDistrictProduction; struct ZoningDefinition; }
 namespace c6::initialization { struct Player; }
 namespace c6::tourism { struct City; struct Player; }
+namespace c6::culture_operations { struct NationalParks; }
 namespace c6::policies {
 struct Rules;
 struct PlayerPolicies;
@@ -220,6 +221,7 @@ struct TourismWorld {
     bool game_present = true;
     bool winning_team = false;
     bool culture_victory_enabled = true;
+    culture_operations::NationalParks* parks = nullptr; // Live manager takes precedence over record_parks.
 };
 
 enum class CivicStep {

@@ -1,4 +1,5 @@
 #include "c6/plot_requirements.hpp"
+#include "c6/parks.hpp"
 
 #include "c6/city_requirements.hpp"
 #include "c6/district_placement.hpp"
@@ -1058,6 +1059,8 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<PlotDistrictTypeMatches>(*this); };
     else if (name == PlotHasAnyDistrict::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotHasAnyDistrict>(*this); };
+    else if (name == UnitPlotHasNationalPark::GetTypeName())
+        factory.create = [this] { return std::make_shared<UnitPlotHasNationalPark>(*this); };
     else return RegisterUnitPlot(system, type, name);
     system.leaf_types[type] = std::move(factory);
     return true;

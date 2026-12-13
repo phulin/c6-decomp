@@ -27,8 +27,8 @@ rva	implementation	test	status	limits
 0x2a04b60	c6::culture_operations::Park::GetID	tests/culture_operations.cpp park_reports	implemented	-
 0x2a04ea0	c6::culture_operations::NationalParks::DesignatePark	tests/culture_operations.cpp park_effects, park_reports	implemented	Name resolver and construction subscribers supplied. Reports require visibility.
 0x2a051f0	c6::culture_operations::NationalParks::RestoreVisualState	tests/culture_operations.cpp park_reports	implemented	Reports only. No rendering.
-0x2a05350	c6::culture_operations::NationalParks::RemoveParks	tests/culture_operations.cpp park_removal	implemented	Caller schedules removal before city ownership changes.
-0x2a057e0	c6::culture_operations::NationalParks::RemovePark	tests/culture_operations.cpp park_removal	implemented	Caller schedules removal. Requires valid stored park plots.
+0x2a05350	c6::culture_operations::NationalParks::RemoveParks	tests/culture_operations.cpp park_removal	implemented	Registered manager runs before placement cleanup during non-transfer destruction.
+0x2a057e0	c6::culture_operations::NationalParks::RemovePark	tests/culture_operations.cpp park_removal	implemented	Terrain cleanup can resolve the registered manager. Requires valid stored park plots.
 0x2a05c20	c6::culture_operations::NationalParks::GetPossibleParks	tests/culture_operations.cpp park_tiles	implemented	Uses live appeal and builder mountain flags.
 0x2a06030	c6::culture_operations::NationalParks::IsValidParkTile	tests/culture_operations.cpp park_tiles	implemented	-
 0x2a060d0	c6::culture_operations::NationalParks::HasPassableTile	tests/culture_operations.cpp park_tiles	implemented	-
@@ -43,7 +43,7 @@ rva	implementation	test	status	limits
 0x2a06820	c6::culture_operations::NationalParks::GetNationalParkName	tests/culture_operations.cpp park_reports	implemented	Caller supplies localization at designation.
 0x2a06880	c6::culture_operations::NationalParks::GetParkTourismForCity	tests/culture_operations.cpp park_effects	implemented	-
 0x2a06990	c6::culture_operations::NationalParks::GetTourismFromPark	tests/culture_operations.cpp park_effects	implemented	-
-0x2a06a30	c6::culture_operations::NationalParks::RecordTourismFromParks	tests/culture_operations.cpp park_effects	implemented	Caller binds the culture callback.
+0x2a06a30	c6::culture_operations::NationalParks::RecordTourismFromParks	tests/culture_operations.cpp park_effects	implemented	Bind TourismWorld::parks or supply the culture callback.
 0x2a06b10	c6::culture_operations::NationalParks::ComputeParkAmenitiesForPlayer	tests/culture_operations.cpp park_effects	implemented	Caller schedules amenities recomputation.
 0x2a06cc0	c6::culture_operations::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/culture_operations.cpp park_effects	implemented	Initialized city records in recycled slot order.
 0x2a06e60	c6::culture_operations::NationalParks::RestoreVisibility	tests/culture_operations.cpp park_reports	implemented	Reports observer state through the supplied sink.

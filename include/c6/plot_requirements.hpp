@@ -29,6 +29,7 @@ struct PlotArguments {
     bool exact_match = false, must_be_functioning = true;
     std::int32_t unit_type = -1, layer_q8 = 0;
     std::optional<bool> include_center{};
+    bool same_owner = false;
 };
 
 struct PlotConditions {

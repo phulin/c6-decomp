@@ -11,6 +11,43 @@ Call `culture_operations::RegisterAvailable(registry, tourism)` after loading op
 * Supply the placement query used by `StartingGrants::IsValidLocation`, the performing player's [tourism roster](civics.md) with live culture components, major-war status for peace bonuses, and the city's identity context for loyalty. Bind construction and performance subscribers through `constructed` and `performed`. Keep these views stable through each call.
 * For park and concert visibility, bind the initialized [visibility manager](visibility.md) to `Initializer::visibility` and supply its team visibility query. An unbound manager suppresses visibility-dependent reports. Local player visibility at `0x290b9f0` falls back to the local observer when the player is −1.
 
+## Park component and unit requirement
+
+[Park function records](functions/parks.tsv) cover 20 additional Linux XP2
+addresses. The supplied research lists the removal call in
+`tools/linux/small_fixture_city_raze.py`. The behavior here comes from
+disassembly of the pinned Linux XP2 library. The [park tests](../tests/parks.cpp)
+and the registered manager case in [city transfer](../tests/city_transfer.cpp)
+use synthetic state. No engine comparison was run.
+
+For the `GameNationalParks` entry in the [game registry](game_components.md),
+return a factory calling `NationalParks::CreateComponent(builder)`. The
+builder must outlive the manager. The registered game supplies the index for
+`Get` and `Edit`. XP2 initialization at `0x2a04e30` binds the game and clears
+the park list. Reset and shutdown clear the list without dispatching park
+removal events. All three clear the corresponding builder flags in this
+simulator. The player tourism modifiers and city amenity balances remain
+intact. The native turn method at `0x2a04e90` returns immediately. Save
+archive synchronization and allocator metadata are outside the simulation.
+
+Register `REQUIREMENT_UNIT_PLOT_HAS_NATIONAL_PARK` through
+`PlotConditions::Register`. Bind the harvest world's parks or install the
+game component before initializing the requirement. Keep the manager stable
+while subscribed. Supply `PlotConditions::unit`, the context plot interface
+and resolved arguments. Forward movement through `PlotConditions::unit_moved`.
+Construction and removal dispatch automatically. Any park change invalidates
+the requirement. At `0x23f4a70` each matching context or subject unit ID
+causes a separate invalidation, even when both refer to one unit.
+
+At `0x23f48c0` the center comes from the context unit. The visitor at
+`0x241ae60` tests each park tile against inclusive signed distance bounds.
+`MinDistance` and `MaxDistance` use the plot arguments' Q8 range fields and
+default to one. A range including zero admits the unit's own tile.
+`SameOwner` defaults to false. Enabling it compares the current owner of the
+visited tile with the unit owner. The simulator rejects negative maxima
+before the unsigned radius conversion. In particular, a native radius of
+`UINT32_MAX` would keep iterating after rollover.
+
 ## Designate Park
 
 At `0x2d9c550` the visible-only check stops after location and charge checks. Full admission searches the eligible tiles for the unit's actual position. Candidate diamonds share a city ID and must have a passable tile. A mountain or natural wonder bypasses the minimum appeal of two. Candidates are sorted by total appeal before excluding adjacent bases and vertical overlaps. The code shares the descending sort used by tourism locations, including its tie behavior.
@@ -19,9 +56,11 @@ Execution at `0x2d9c6c0` repeats full admission, resolves the base, reports the 
 
 At `0x2a04ea0` the last natural wonder in base, northwest, northeast and north order supplies the feature name. In its absence the base tile's owning city supplies the name. Bind `park_name` to resolve and format it at creation. The stored name defaults to empty. A park ID has the founding player, component type `0x48` and base plot index. After construction subscribers run, the manager reports the base and then the local observer's revealed state for each corner. Disabling visibility messages suppresses those reports.
 
-Call `RemovePark` for a tile or `RemoveParks` while the base still belongs to the city being removed. The first report uses the selected tile or city base. After rebuilding the park list and clearing the builder flags, the manager reports each removed park's base and current owner and dispatches `removed`. The host still schedules removal during transfers. Report subscribers must keep the park list stable during traversal.
+Call `RemovePark` for a tile or `RemoveParks` while the base still belongs to the city being removed. The first report uses the selected tile or city base. After rebuilding the park list and clearing the builder flags, the manager reports each removed park's base and current owner and dispatches `removed`. At `0x2a594d5` ordinary city destruction calls the registered manager before placement cleanup. A transfer skips that call. Terrain that becomes impassable also removes its park. The explicit harvest manager takes precedence over the registry. Report subscribers must keep the park list stable during traversal.
 
-Run `ComputeParkAmenitiesForPlayer` at the amenities update, and bind `RecordTourismFromParks` to the player's `TourismWorld::record_parks` callback. City tourism can query `GetParkTourismForCity`. The base tile's current owner receives the credit. Positive appeal totals use the founder's Q8 modifier truncated to an integer multiplier.
+Bind `ComputeParkAmenitiesForPlayer` to `ResourceEffects::compute_park_amenities`. The two ranking callbacks compare descending signed appeal and ascending map distance from the base to the candidate city. Both use the same partition order as the tourism sort. The initial order for cities is recycled slot order.
+
+Bind `TourismWorld::parks` to record park tourism after city tourism. This takes precedence over the `record_parks` callback. City tourism queries `GetParkTourismForCity` through `tourism::Rules::parks` or the registered manager. The base tile's current owner receives the credit. Positive appeal totals use the founder's Q8 modifier truncated to an integer multiplier.
 
 ## Concert modifiers and venue search
 

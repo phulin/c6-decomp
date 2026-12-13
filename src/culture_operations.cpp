@@ -1,6 +1,7 @@
 #include "c6/culture_operations.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/harvest.hpp"
+#include "tourism_sort.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -144,7 +145,7 @@ bool NationalParks::HasPassableTile(Id base) const {
 // Linux XP2 RVA 0x2a05c20
 std::vector<Id> NationalParks::GetPossibleParks(Id player) const {
     const auto& map = world.yields.map;
-    std::vector<civics::TourismLocation> candidates;
+    std::vector<PotentialPark> candidates;
     for (Hash i = 0; i < map.GetPlotCount(); ++i) {
         const auto* base = map.GetPlot(i);
         if (!IsValidParkTile(base, player)) continue;
@@ -159,16 +160,15 @@ std::vector<Id> NationalParks::GetPossibleParks(Id player) const {
         candidates.push_back({base->index, appeal});
     }
 
-    // The same descending EASTL sort with a 28-element insertion threshold.
-    civics::TourismLocation::Sort(candidates);
+    c6::detail::SortTourismEntries(std::span(candidates), HigherAppeal);
     std::vector<Id> accepted;
     for (const auto& candidate : candidates) {
-        const auto a = map.GetPlotXY(candidate.plot);
+        const auto a = map.GetPlotXY(candidate.base);
         if (std::ranges::none_of(accepted, [&](Id prior) {
                 const auto b = map.GetPlotXY(prior);
                 return (a.x == b.x && (a.y - b.y == 2 || a.y - b.y == -2))
-                    || map.GetPlotDistance(candidate.plot, prior) < 2;
-            })) accepted.push_back(candidate.plot);
+                    || map.GetPlotDistance(candidate.base, prior) < 2;
+            })) accepted.push_back(candidate.base);
     }
     return accepted;
 }
@@ -241,6 +241,7 @@ void NationalParks::DesignatePark(Id player, PlotCoord base) {
     for (const auto* plot : plots) park.plots.push_back(plot->index);
     parks.push_back(park);
     for (Id index : park.plots) world.tiles.at(index).national_park = true;
+    park_constructed.Emit(player, base);
     if (constructed) constructed(player, base);
     if (!parks.empty()) RestoreVisualState(&parks.back());
 }
@@ -261,6 +262,7 @@ void remove_matching(NationalParks& manager, Matches matches) {
         const auto coord = manager.world.yields.map.GetPlotXY(base);
         const Id owner = manager.world.yields.plots.at(base).owner;
         if (manager.report) manager.report({ParkEvent::removed, coord, park.GetID(), owner});
+        manager.park_removed.Emit(owner, coord);
         if (manager.removed) manager.removed(owner, coord);
     }
 }
@@ -342,19 +344,16 @@ void NationalParks::RecordTourismFromParks(Id player) {
 void NationalParks::ApplyNationalParkAmenityToNearbyCities(
     Id player, const Plot& base, const found_city::Record& owner) {
     auto& cities = world.game.players.at(player).cities;
-    const auto& map = world.yields.map;
-    std::vector<civics::TourismLocation> candidates;
-    for (const auto& [id, city] : cities) {
-        if (id == owner.key.id) continue;
-        candidates.push_back({Id(id), -map.GetPlotDistance(base.index, map.GetPlotIndex(city.identity.location))});
-    }
-    // Recycled-ID order before sorting on increasing distance.
-    std::ranges::sort(candidates, initialization::SlotOrder{}, &civics::TourismLocation::plot);
-    civics::TourismLocation::Sort(candidates);
+    std::vector<WorkerCityID> candidates;
+    for (const auto& [id, city] : cities)
+        if (id != owner.key.id) candidates.push_back(city.key);
+    c6::detail::SortTourismEntries(std::span(candidates),
+        [&](WorkerCityID first, WorkerCityID second) { return CloserCity(base, first, second); });
     Id count = 0;
     for (const auto& candidate : candidates) {
-        auto& value = cities.at(candidate.plot).growth.amenities.national_parks;
-        value = add(value, 1);
+        const auto city = cities.find(candidate.id);
+        if (city == cities.end()) continue;
+        city->second.growth.amenities.ChangeAmenitiesFromNationalParks(1);
         if (++count >= nearby_cities) break;
     }
 }
@@ -369,8 +368,7 @@ void NationalParks::ComputeParkAmenitiesForPlayer(Id player) {
         const auto& plot = world.yields.plots.at(base->index);
         if (plot.owner != player) continue;
         if (auto* owner = city_at(world, plot)) {
-            auto& value = owner->growth.amenities.national_parks;
-            value = add(value, owning_amenities);
+            owner->growth.amenities.ChangeAmenitiesFromNationalParks(owning_amenities);
             ApplyNationalParkAmenityToNearbyCities(player, *base, *owner);
         }
     }

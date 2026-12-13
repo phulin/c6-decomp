@@ -1,4 +1,5 @@
 #include "c6/city_transfer.hpp"
+#include "c6/culture_operations.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/deal_terms.hpp"
 #include "c6/district_placement.hpp"
@@ -655,7 +656,11 @@ void World::Destroy(Record* city, bool transferring) {
                              game.map->GetPlotXY(index));
         }
     }
-    if (!transferring) Signal(Step::remove_parks, *city);
+    if (!transferring) {
+        auto* parks = game.components ? culture_operations::NationalParks::Edit(*game.components) : nullptr;
+        if (parks) parks->RemoveParks(*city);
+        else Signal(Step::remove_parks, *city);
+    }
     Remove(*city);
     if (eras) eras->players.at(key.owner).cities.erase(static_cast<Int>(key.id));
     std::erase(game.players.at(key.owner).city_order, static_cast<Int>(key.id));

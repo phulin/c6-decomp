@@ -70,7 +70,7 @@ rva	implementation	test	status	limits
 0x2a723d0	c6::civics::PlayerCulture::GetCultureYield	tests/civics.cpp CheckCultureYield	implemented	-
 0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckActivation	implemented	-
 0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/civics.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
-0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/civics.cpp CheckLocations	implemented	Live cities or supplied recording callbacks. Bind national park handler.
+0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/civics.cpp CheckLocations	implemented	Live cities and park manager or supplied recording callbacks. See also tests/parks.cpp park_tourism.
 0x2a726a0	c6::civics::PlayerCulture::ApplyTourism	tests/civics.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
 0x2a727f0	c6::civics::PlayerCulture::DistributeTourists	tests/civics.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
 0x2a72a70	c6::civics::PlayerCulture::CheckForDominance	tests/civics.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.

@@ -191,7 +191,8 @@ these actions remain separate.
 
 Raze increments a counter for the owner before occupation and signals
 CityRazed while the record is live. Non-transfer destruction signals spy
-displacement and park removal. Placement teardown invalidates the city location, clears the queue,
+displacement and calls the registered [park manager](culture_operations.md)
+before placement cleanup. Without the manager it dispatches `remove_parks`. Placement teardown invalidates the city location, clears the queue,
 removes buildings in definition order, destroys districts from the back
 of the roster and clears remaining improvements. After both removal
 reports it releases plot effects and owners in descending plot order.
@@ -269,8 +270,8 @@ tests use synthetic definitions and verify relocation without a successor,
 building replacement, district and wonder reconstruction, governor release,
 coastal domains and improvement ownership. They supply external choices
 and check selected subscribers. No native transfer trace was available.
-Supply the live governor managers or removal subscriber, park and spy
-effects, unit displacement, resource monopoly
+Supply the live governor managers or removal subscriber, park manager or
+removal callback, spy effects, unit displacement, resource monopoly
 updates, diplomatic grievances and requirement subscribers. Rebind borrowed
 city views after removal. The city build AI step only dispatches a signal.
 The building store models location, era, pillage, supported units and

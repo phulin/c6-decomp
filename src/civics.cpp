@@ -7,9 +7,10 @@
 #include "c6/found_city.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/tourism.hpp"
+#include "c6/culture_operations.hpp"
+#include "tourism_sort.hpp"
 
 #include <algorithm>
-#include <bit>
 #include <stdexcept>
 #include <utility>
 
@@ -1042,7 +1043,8 @@ void PlayerCulture::RecordTourism(const TourismWorld& world) {
         if (city.live) city.live->RecordTourism();
         else if (city.record) city.record(*this);
     }
-    if (world.record_parks) world.record_parks(*this);
+    if (world.parks) world.parks->RecordTourismFromParks(world.owner.id);
+    else if (world.record_parks) world.record_parks(*this);
 }
 
 // Linux XP2 RVA 0x2a78be0
@@ -1173,50 +1175,7 @@ bool TourismLocation::HigherTourism(const TourismLocation& first, const TourismL
 // The order of tied plots affects which plots receive the remaining tourists.
 // Linux XP2 RVA 0x2a7d620
 void TourismLocation::Sort(std::span<TourismLocation> plots) {
-    if (plots.empty()) return;
-    // The depth-limit path moves the lesser child up, choosing the right
-    // child on ties, then promotes the displaced entry from the leaf.
-    const auto heap_sort = [](std::span<TourismLocation> range) {
-        const auto adjust = [&](std::size_t root, std::size_t length, TourismLocation value) {
-            auto hole = root;
-            while (2 * hole + 1 < length) {
-                auto child = 2 * hole + 1;
-                if (child + 1 < length && !HigherTourism(range[child + 1], range[child])) ++child;
-                range[hole] = range[child];
-                hole = child;
-            }
-            while (hole > root && HigherTourism(range[(hole - 1) / 2], value)) {
-                range[hole] = range[(hole - 1) / 2];
-                hole = (hole - 1) / 2;
-            }
-            range[hole] = value;
-        };
-        for (auto i = range.size() / 2; i > 0; --i) adjust(i - 1, range.size(), range[i - 1]);
-        for (auto n = range.size(); n > 1; --n) {
-            const auto value = std::exchange(range[n - 1], range[0]);
-            adjust(0, n - 1, value);
-        }
-    };
-    const auto partition = [&](auto&& self, std::span<TourismLocation> range, int depth) -> void {
-        if (depth == 0) return heap_sort(range);
-        if (range.size() <= 28) return;
-        std::array<Int, 3> sample{
-            range.front().tourism, range[range.size() / 2].tourism, range.back().tourism};
-        std::ranges::sort(sample);
-        const Int pivot = sample[1];
-        std::size_t i = 0, j = range.size();
-        while (true) {
-            while (range[i].tourism > pivot) ++i;
-            do { --j; } while (range[j].tourism < pivot);
-            if (i >= j) break;
-            std::swap(range[i++], range[j]);
-        }
-        self(self, range.subspan(i), depth - 1);
-        self(self, range.first(i), depth - 1);
-    };
-    partition(partition, plots, 2 * (static_cast<int>(std::bit_width(plots.size())) - 1));
-    // A stable final pass preserves the partition order within ties.
-    std::stable_sort(plots.begin(), plots.end(), HigherTourism);
+    c6::detail::SortTourismEntries(plots, HigherTourism);
 }
 
 // Linux XP2 RVA 0x2a727f0

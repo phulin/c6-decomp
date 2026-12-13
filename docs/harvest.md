@@ -59,7 +59,8 @@ flags, optional layouts and impassability rules.
 A change in either direction updates both plot views before the terrain
 report. Only a transition to impassable runs cleanup. The optional
 `became_impassable` observer runs at the start of cleanup. Bind the park
-and route managers to this builder and supply the portal removal call.
+manager here or through the registered game component. Bind the route
+manager to this builder and supply the portal removal call.
 XP2 removes the park, resource, route and portals in that order.
 
 The owning city resolves the district at the plot. A district at the

@@ -2,6 +2,8 @@
 
 #include "c6/builder.hpp"
 #include "c6/espionage.hpp"
+#include "c6/game_components.hpp"
+#include "c6/requirements.hpp"
 #include "c6/unit_lifetime.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/visibility.hpp"
@@ -44,7 +46,11 @@ struct ParkReport {
     bool operator==(const ParkReport&) const = default;
 };
 
-struct NationalParks {
+struct PotentialPark {
+    Id base, appeal;
+};
+
+struct NationalParks final : components::Component {
     builder::World& world;
     std::vector<Park> parks{};
     std::map<Id, Id> modifier_q8{};
@@ -54,6 +60,20 @@ struct NationalParks {
     std::function<void(ParkReport)> report{};
     // Localization is external. Exactly one argument identifies the name source.
     std::function<std::string(Id feature, const found_city::Record* city)> park_name{};
+
+    requirements::Signal<Id, PlotCoord> park_constructed{}, park_removed{};
+    initialization::Initializer* game = nullptr;
+
+    explicit NationalParks(builder::World&);
+    [[nodiscard]] static std::unique_ptr<NationalParks> CreateComponent(builder::World&);
+    [[nodiscard]] static const NationalParks* Get(const components::Game&);
+    [[nodiscard]] static NationalParks* Edit(components::Game&);
+    void Initialize() override;
+    void Uninitialize() override;
+    void Reset();
+    void DoTurn();
+    static bool HigherAppeal(const PotentialPark&, const PotentialPark&);
+    bool CloserCity(const Plot& base, WorkerCityID first, WorkerCityID second) const;
 
     [[nodiscard]] const Park* FindParkID(NotificationTarget) const;
     [[nodiscard]] Hash GetCount() const;

@@ -1,4 +1,5 @@
 #include "c6/city_transfer.hpp"
+#include "c6/culture_operations.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/eras.hpp"
 #include "c6/governors.hpp"
@@ -353,6 +354,38 @@ void destroy_and_relocate() {
           w.GreatWorks(next).GetGreatWorkInSlot(1, 0) == 0 && w.pressure.player(0).capital == &next.identity &&
           std::ranges::count(f.steps, Step::remove_parks) == 1 && !f.gameplay.calls,
           "save palace works before deletion and relocate only after roster removal");
+}
+
+void registered_parks() {
+    for (bool transferring : {false, true}) {
+        Fixture f;
+        auto& source = f.create();
+        const auto key = source.key;
+        builder::World builder{f.cities, f.plots};
+        components::Context context;
+        components::Game registry{context, [](auto, auto) {
+            return [] { return std::make_unique<components::Component>(); };
+        }};
+        using culture_operations::NationalParks;
+        registry.RegisterComponent("GameNationalParks", [&] { return NationalParks::CreateComponent(builder); });
+        registry.CreateComponents();
+        f.game.components = &registry;
+        auto* parks = NationalParks::Edit(registry);
+        const PlotCoord base{14, 8};
+        auto& plot = f.plots.plots.at(f.map.GetPlotIndex(base));
+        plot.owner = key.owner;
+        plot.city_id = key.id;
+        parks->DesignatePark(0, base);
+        bool removed = false;
+        parks->removed = [&](int owner, PlotCoord location) {
+            removed = owner == 0 && base == location && f.world.Find(key) == &source &&
+                source.identity.location == center && !parks->IsNationalPark(base);
+        };
+        f.world.Destroy(&source, transferring);
+        check(removed != transferring && parks->IsNationalPark(base) == transferring &&
+              !f.world.Find(key) && !std::ranges::count(f.steps, Step::remove_parks) && !f.gameplay.calls,
+              "registered parks survive transfer, otherwise removal precedes placement cleanup");
+    }
 }
 
 void destroy_by_district() {
@@ -2115,6 +2148,7 @@ int main() {
         move_capital();
         capital_production();
         destroy_and_relocate();
+        registered_parks();
         destroy_by_district();
         loyalty();
         transfer();

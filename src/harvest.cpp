@@ -1,4 +1,5 @@
 #include "c6/harvest.hpp"
+#include "c6/parks.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/fortify.hpp"
@@ -277,7 +278,7 @@ void World::OnTerrainOrFeatureChanged(const Plot& p) {
         terrain_report(0x73d763a3, p.location, blocked);
     if (!blocked) return;
     if (became_impassable) became_impassable(p);
-    if (parks) parks->RemovePark(p.index);
+    if (auto* manager = culture_operations::ResolveParks(*this)) manager->RemovePark(p.index);
     SetResourceType(p, -1, 0);
     if (routes) routes->SetRouteType(&p, -1, -1);
     if (remove_portals) remove_portals(p.location);

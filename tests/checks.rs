@@ -98,6 +98,7 @@ cpp_checks!(civics);
 cpp_checks!(tourism);
 cpp_checks!(tourism_effects);
 cpp_checks!(culture_operations);
+cpp_checks!(parks);
 cpp_checks!(rock_band_effects);
 cpp_checks!(archaeology);
 cpp_checks!(identity);
