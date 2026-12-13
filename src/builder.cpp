@@ -1,5 +1,6 @@
 #include "c6/visibility.hpp"
 #include "c6/builder.hpp"
+#include "c6/fallout.hpp"
 #include "c6/fortify.hpp"
 
 #include <algorithm>
@@ -39,6 +40,10 @@ bool adjacent_required(const Improvement& row) {
 
 World::World(found_city::World& game, plot_yield::Rules& yields)
     : game(game), yields(yields), tiles(yields.map.GetPlotCount()) {}
+
+bool World::HasFallout(Id plot) const {
+    return fallout ? fallout->HasFallout(plot) : tiles.at(plot).fallout;
+}
 
 const Player& World::State(Id id) const {
     static const Player empty{};
@@ -596,7 +601,7 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
     const auto* p = world.yields.map.GetPlot(*location);
     if (!p) return false;
     const auto& plot = world.yields.plots.at(p->index);
-    if (world.tiles.at(p->index).fallout && !world.can_work_fallout(plot.owner, p->index)) return false;
+    if (world.HasFallout(p->index) && !world.can_work_fallout(plot.owner, p->index)) return false;
     const Id key = op.parameters ? op.parameters->improvement : -1;
     const Id type = world.GetImprovementReference(key);
     if (type != -1 && world.definitions.at(type).IsBuildOnAdjacentPlot()) return false;

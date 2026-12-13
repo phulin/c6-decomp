@@ -144,7 +144,8 @@ bool World::CanHaveWonder(const Plot* p, Id building, Id player, Permissions fla
             on_feature = true;
         }
     }
-    if ((fallout ? fallout->GetFalloutPreventsWork(p->index) : tile.fallout) ||
+    const auto* contamination = fallout ? fallout : builder.fallout;
+    if ((contamination ? contamination->GetFalloutPreventsWork(p->index) : tile.fallout) ||
         (climate ? climate->IsFlooded(p->index) : tile.flooded)) return false;
     // Only the building's own matching feature bypasses terrain. XP2 IsCanyon always returns false.
     if (!on_feature) {
@@ -177,7 +178,7 @@ namespace {
 bool can_clear(const World& world, Id player, const Plot& p) {
     const auto& tile = world.builder.tiles.at(p.index);
     if (tile.national_park) return false;
-    const bool fallout = world.fallout ? world.fallout->HasFallout(p.index) : tile.fallout;
+    const bool fallout = world.fallout ? world.fallout->HasFallout(p.index) : world.builder.HasFallout(p.index);
     return !fallout || (world.builder.can_work_fallout && world.builder.can_work_fallout(player, p.index));
 }
 

@@ -202,7 +202,7 @@ bool RemoveImprovement::CanStart(const ops::Manager& manager, const ops::Operati
     const auto& plot = world.yields.plots.at(p->index);
     const auto& tile = world.tiles.at(p->index);
     if (plot.improvement == -1 || !world.definitions.at(plot.improvement).IsRemovable() ||
-        tile.fallout || tile.flooded) return false;
+        world.HasFallout(p->index) || tile.flooded) return false;
     if (plot.owner == unit.owner || world.game.plots.at(p->index).improvement_owner == unit.owner)
         return true;
     const auto* other = world.yields.players.GetValidPlayer(plot.owner);
@@ -570,7 +570,7 @@ bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::
     const auto& map = rules.map;
     const auto* source = location ? map.GetPlot(*location) : nullptr;
     if (!source) return false;
-    if (world.tiles.at(source->index).fallout &&
+    if (world.HasFallout(source->index) &&
         !world.can_work_fallout(rules.plots.at(source->index).owner, source->index)) return false;
     const Id key = op.parameters ? op.parameters->improvement : -1;
     const Id type = GetImprovementReference(key);

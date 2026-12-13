@@ -4,6 +4,8 @@
 #include "c6/plot_yield.hpp"
 #include "c6/stockpile.hpp"
 
+namespace c6::world { struct Fallout; }
+
 namespace c6::builder {
 
 using initialization::Hash;
@@ -122,6 +124,9 @@ struct World {
     std::vector<std::optional<ResourceConsumption>> consumption{};
     std::vector<Boost> boosts{};
     // The host resolves external manager queries and signal subscribers in the same world.
+    // A bound manager takes precedence over the supplied tile snapshot.
+    const world::Fallout* fallout = nullptr;
+    [[nodiscard]] bool HasFallout(Id plot) const;
     std::function<bool(Id, Id)> can_work_fallout{};
     std::function<bool(Id, Id, const Plot&, Mode)> economic_allowed{};
     std::function<Id(const Plot&, const StartingUnit&, bool)> city_build_ai{};
