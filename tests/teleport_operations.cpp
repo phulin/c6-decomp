@@ -373,11 +373,14 @@ void placement() {
               "embark listener sees completion, movement, health, turn view and layer");
         f.order.push_back(embarked ? 8 : 9);
     };
+    land.unit.modifiers.embarked_base = 0;
     check(f.state.SetUnit(land, away, 0, 0) == 1 && land.unit.embarked &&
+          !land.unit.remaining_q8 && !land.formation->formation.remaining_q8 &&
           f.grants.layer_zero_counts[f.remote] == 1 &&
-          f.order == std::vector<Hash>{7, 8, 2, 3, 4, 5}, "teleport embarks before report");
+          f.order == std::vector<Hash>{7, 8, 6, 2, 3, 4, 5},
+          "zero embarked maximum exhausts moves after embark and before placement report");
     f.order.clear();
-    check(f.state.SetUnit(land, port, 8, 0) == 1 && !land.unit.embarked &&
+    check(f.state.SetUnit(land, port, 8, 0) == 1 && !land.unit.embarked && !land.unit.remaining_q8 &&
           f.capture.plots[f.remote].layer_zero.empty() && f.grants.layer_zero_counts[f.remote] == 0 &&
           f.order == std::vector<Hash>{9, 2, 3, 4, 5}, "teleport disembarks at dry port");
     auto& aircraft = f.add(1);

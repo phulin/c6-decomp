@@ -949,7 +949,7 @@ void test_annex_transition() {
     f.grants.layer_zero_counts[p.index] = 1;
     w.expel = [&](PlotCoord at, const ExpelOptions& options) {
         check(at == center && options.mode == 0 && options.filter == 0 &&
-              options.failure(&actor, at) == 1, "annex failure action for air");
+              options.failure(&actor, at, nullptr) == 1, "annex failure action for air");
         trace += 'E';
     };
     w.plot_report = [&](Hash event, WorkerCityID key, auto at) {

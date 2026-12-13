@@ -1,4 +1,6 @@
 #include "unit_placement.hpp"
+#include "c6/placement_rules.hpp"
+#include "c6/diplomacy.hpp"
 #include "c6/rebase.hpp"
 #include "c6/unit_state.hpp"
 #include "c6/unit_progression.hpp"
@@ -23,6 +25,12 @@ namespace {
 
 Id whole(Id value) {
     return static_cast<Id>(static_cast<Hash>(value) << 8);
+}
+
+Id default_layer(const StartingGrants& grants, const StartingUnit& unit) {
+    // Retain a supplied nonzero layer on synthetic definitions.
+    const auto layer = grants.types.at(unit.GetType()).layer;
+    return layer ? layer : components::PlacementRules::GetDefaultMapLayer(grants, &unit);
 }
 
 bool earlier(const Configuration& config, Id chronology, Id era) {
@@ -656,7 +664,7 @@ const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit,
     if (!game.map || !plot) throw std::logic_error("alternate placement requires map queries");
     const auto& map = *game.map;
     Id layer = unit.GetLocationLayer(occupants);
-    if (layer == -1) layer = types.at(unit.type).layer;
+    if (layer == -1) layer = default_layer(*this, unit);
     const auto* origin = map.GetPlot(center);
     if (!origin) return nullptr;
     const auto home = plot(unit, *origin);
@@ -704,7 +712,12 @@ Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location,
              (moving.domain == 0 && !tile.water && !(flags & 0x80)))) invalid_plot = true;
         if (type && type->spy && !tile.district) invalid_plot = true;
         const bool foreign = tile.owner != -1 && tile.owner != unit.owner;
-        if (foreign && tile.blocked_entry) invalid_plot = true;
+        if (foreign) {
+            const auto* host = Hash(tile.owner) < game.players.size()
+                ? game.players[tile.owner].GetDiplomacy() : nullptr;
+            invalid_plot |= host && Hash(unit.type) < host->blocked_entry.size()
+                ? host->blocked_entry[unit.type] : tile.blocked_entry;
+        }
         // Both calls run even on terrain rejection, with a fresh filter copy per candidate.
         const auto selected = defender ? defender(unit, location, 0x108 | ((flags >> 3) & 1))
             : (tile.defender ? std::optional{tile.defender_embarked} : std::nullopt);
@@ -894,7 +907,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     const bool transition = open_water
         ? !was_embarked && (rules ? rules->CanEmbark(moving) : moving.can_embark) : was_embarked;
     if (occupants) {
-        if (layer == -1) layer = grants ? grants->types.at(unit->GetType()).layer : moving.layer;
+        if (layer == -1) layer = grants ? default_layer(*grants, *unit) : moving.layer;
         moving.layer = layer;
         if (unit) unit->layer = layer;
         occupants->AddUnit(key, destination, layer, map);
@@ -940,6 +953,9 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
             if (turn) turn->health.embarked = open_water;
             if (effects && effects->embark_changed) effects->embark_changed(*actor, open_water, from.IsValid());
             else if (grants && grants->embark_changed) grants->embark_changed(*unit, open_water, from.IsValid());
+            components::PlacementRules::EmbarkedStateChange(
+                services ? services->player : roster->movement, key.id, open_water, from.IsValid(),
+                services ? services->reports : grants->reports);
         }
     }
     const bool air = moving.GetDomain() == 1;

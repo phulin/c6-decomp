@@ -55,6 +55,18 @@ void layer_storage() {
     check(layer.ChangeCount(5, 32767) == -32768 && layer.ChangeCount(5, -1) == 32767, "low word addition");
     layer.Initialize(6, 3);
     check(layer.GetCount(5) == 0 && layer.GetSize() == 6, "resize reallocates");
+    auto* entry = layer.GetEntry(2);
+    *entry = -7;
+    Instance::Layer moved{10, 2};
+    moved.MoveCopy(std::move(layer));
+    check(moved.id == 99 && moved.index == 3 && moved.width == 3 && moved.GetEntry(2) == entry &&
+          moved.GetCount(2) == -7 && !layer.IsInitialized() && !layer.GetSize() &&
+          layer.id == 99 && layer.index == 3 && layer.width == 3, "move transfers only storage ownership");
+    Instance::Layer again{std::move(moved)};
+    check(again.GetEntry(2) == entry && !moved.IsInitialized() && moved.width == 3,
+          "layer relocation preserves count addresses");
+    layer.Initialize(6, 3);
+    check(!layer.GetCount(2) && again.GetCount(2) == -7, "moved source can allocate independently");
     layer.Destroy();
     check(!layer.IsInitialized() && layer.GetCount(1) == 0, "destroy clears storage");
 }

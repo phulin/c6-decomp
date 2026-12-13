@@ -43,6 +43,12 @@ struct PathNode {
     std::int32_t data1_q8, data2, flags;
     std::int16_t x, y;
 
+    PathNode();
+    // Local constructor for supplying an already populated cache.
+    PathNode(std::int32_t moves, std::int32_t turns, std::int32_t mask,
+             std::int16_t column, std::int16_t row)
+        : data1_q8(moves), data2(turns), flags(mask), x(column), y(row) {}
+    void Clear();
     PathNode& operator=(const movement::PathNode&);
     [[nodiscard]] PlotCoord GetLocation() const;
     [[nodiscard]] std::int32_t GetTurn() const;

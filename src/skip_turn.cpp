@@ -261,6 +261,15 @@ void MoveTo::Start(Manager& manager, const Node& node, StartData&) const {
     }
 }
 
+// Linux XP2 RVA 0x26b17f0
+void PathNode::Clear() {
+    x = y = -1;
+    data1_q8 = data2 = flags = 0;
+}
+
+// Linux XP2 RVA 0x26b17d0
+PathNode::PathNode() { Clear(); }
+
 // Linux XP2 RVA 0x2a52740
 PathNode& PathNode::operator=(const movement::PathNode& working) {
     x = working.x;

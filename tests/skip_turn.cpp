@@ -926,6 +926,13 @@ void ResultNodes() {
     Walk w;
     mv::PathNode a{-3, 4, nullptr, 512, 1}, b{2, 4, &a, 100, 1}, c{3, 4, &b, 0, 2};
     PathNode result{100, 3, 4, 1, 1};
+    result.Clear();
+    Check(result.GetLocation() == PlotCoord{-1, -1} && !result.data1_q8 && !result.data2 &&
+          !result.flags, "result reset uses signed short sentinels");
+    PathNode fresh;
+    Check(fresh.GetLocation() == result.GetLocation() && !fresh.data1_q8 && !fresh.data2 &&
+          !fresh.flags, "new path cache entries start cleared");
+    result.SetFlag(4);
     Check(&(result = a) == &result && result.data1_q8 == 512 && !result.flags &&
           result.GetTurn() == 1 && result.GetTurns() == 1 &&
           result.GetLocation() == PlotCoord{-3, 4}, "signed working coordinates, reset flags");
@@ -1345,6 +1352,7 @@ struct LegalWalk : Walk {
 
 void ShorePlacement() {
     LegalWalk w;
+    w.unit.modifiers.embarked_base = 1;
     w.Tile(w.middle).water = true;
     w.rules.unlock_embarkation = true;
     w.ops.needs_movement_completion = true;
@@ -1371,7 +1379,8 @@ void ShorePlacement() {
     MoveExecution move(w.manager);
     Check(move.SetUnit(w.manager, w.middle, 2, 0) == 1 && w.unit.embarked &&
           !w.ops.needs_movement_completion && w.stages == std::vector<std::string>{
-              "complete","visible","embark","report","complete","sight","improvement","aftermath"},
+              "complete","visible","embark","points","points","report","complete","sight","improvement","aftermath"}
+          && w.unit.remaining_q8 == 256 && w.formation.remaining_q8 == 256,
           "arrival visibility precedes embark and the new move completes before sight");
     w.stages.clear();
     Check(move.SetUnit(w.manager, w.goal, 2, 0) == 1 && !w.unit.embarked &&

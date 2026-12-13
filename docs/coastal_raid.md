@@ -48,8 +48,9 @@ healing call is absent. A non-advanced raider finishes moves even on capture
 or when the site no longer yields a reward.
 
 `Capture::TryCaptureUnit` uses the first resolved conversion row for each
-victim type. Bind retreat locations and the victim's operation manager for
-retreats. The return codes are 0 for rejection, 1 for capture and 2 for
+victim type. For [retreats](placement_rules.md), bind the owner's district
+list and the victim's operation manager. An explicit `best_retreat`
+overrides district selection. The return codes are 0 for rejection, 1 for capture and 2 for
 retreat. The same-domain combat branch consumes one gameplay draw below 100
 after permission and barbarian checks. A draw equal to the chance succeeds.
 The strength difference divisor defaults to 20. The chance calculation takes

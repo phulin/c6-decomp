@@ -1,0 +1,35 @@
+rva	implementation	test	status	limits
+0x26b17d0	c6::skip_turn::PathNode::PathNode	tests/skip_turn.cpp ResultNodes	implemented	-
+0x26b17f0	c6::skip_turn::PathNode::Clear	tests/skip_turn.cpp ResultNodes	implemented	-
+0x2882f20	c6::found_city::ExpelOptions::ExpelOptions	tests/placement_rules.cpp options	implemented	-
+0x2a4eb20	c6::components::PlacementRules::ChangeUnitLayer	tests/placement_rules.cpp lifecycle	implemented	Container, zero-layer counts and local layer views share the same roster.
+0x2bbab40	c6::visibility::Instance::Layer::MoveCopy	tests/visibility.cpp layer_storage	implemented	Transfers vector storage. Source retains identifiers and width.
+0x2bbc0d0	c6::visibility::Instance::Layer::Layer(id,index)	tests/visibility.cpp layer_storage	implemented	-
+0x2bbc980	c6::visibility::Instance::Layer::Layer(move)	tests/visibility.cpp layer_storage	implemented	-
+0x2becef0	c6::components::MovementRules::Initialize	tests/placement_rules.cpp lifecycle	implemented	-
+0x2becf00	c6::components::MovementRules::InitializePostLoad	tests/placement_rules.cpp lifecycle	implemented	-
+0x2bedff0	c6::components::MovementRules::GetBestRetreatLocation	tests/placement_rules.cpp retreat	implemented	Bind owner's district list, city plots and placement queries. Unbound list treated as empty.
+0x2bef010	c6::found_city::ExpelOptions::Clear	tests/placement_rules.cpp options	implemented	-
+0x2bef1a0	c6::components::PlacementRules::Initialize	tests/placement_rules.cpp lifecycle	implemented	-
+0x2bef1b0	c6::components::PlacementRules::InitializePostLoad	tests/placement_rules.cpp lifecycle	implemented	Requires loaded rules version, map and live roster.
+0x2bef360	c6::components::PlacementRules::GetDefaultMapLayer(unit)	tests/placement_rules.cpp lifecycle	implemented	-
+0x2bef3a0	c6::components::PlacementRules::GetDefaultMapLayer(type)	tests/placement_rules.cpp lifecycle	implemented	Loaded unit hashes and CLASS_RELIGIOUS_ALL tag.
+0x2bef410	c6::components::PlacementRules::AwardPostMoveBonuses	tests/placement_rules.cpp bonuses	implemented	Live features and charge reports.
+0x2bef4b0	c6::components::PlacementRules::NotifyBarbarianApproach	tests/placement_rules.cpp approach	implemented	Live city state and alive order. Notification delivery supplied.
+0x2bef6d0	c6::components::PlacementRules::EmbarkedStateChange	tests/placement_rules.cpp embarkation, tests/skip_turn.cpp ShorePlacement, tests/teleport_operations.cpp placement	implemented	Uses the current movement modifiers after the embarkation callback.
+0x2befcd0	c6::components::PlacementRules::GetExpelFailedFunction(reason)	tests/placement_rules.cpp options	implemented	-
+0x2befcf0	c6::components::PlacementRules::GetExpelFailedFunction(options)	tests/placement_rules.cpp options	implemented	-
+0x2befd40	c6::components::PlacementRules::InitializeToDefault	tests/placement_rules.cpp options	implemented	-
+0x2befd80	c6::components::PlacementRules::GetExpelPlayerTerritoryCheckFunction(reason)	tests/placement_rules.cpp options	implemented	-
+0x2befdc0	c6::components::PlacementRules::GetExpelPlayerTerritoryCheckFunction(options)	tests/placement_rules.cpp options	implemented	-
+0x2befe10	c6::components::PlacementRules::GetExpelCityTerritoryCheckFunction(reason)	tests/placement_rules.cpp options	implemented	-
+0x2befe50	c6::components::PlacementRules::GetExpelCityTerritoryCheckFunction(options)	tests/placement_rules.cpp options	implemented	-
+0x2befea0	c6::components::PlacementRules::ExpelFromPlot	tests/placement_rules.cpp expel, expel_city	implemented	Live unit layers, pairing and death. Supply connected operation managers, placement queries and rebase.
+0x2bf0620	c6::components::PlacementRules::ExpelFromCity(options)	tests/placement_rules.cpp expel_city	implemented	Purchased plot snapshot from city transfer or the same reverse plot order.
+0x2bf0750	c6::components::PlacementRules::ExpelFromCity(city,reason)	tests/placement_rules.cpp expel_city	implemented	-
+0x2bf08e0	c6::components::PlacementRules::ExpelFailed	tests/placement_rules.cpp options	implemented	Notification delivery supplied.
+0x2bf0a90	c6::components::PlacementRules::CheckPlayer	tests/placement_rules.cpp options	implemented	Current ownership and foreign-entry ability. Supply team friendship.
+0x2bf0c20	c6::components::PlacementRules::CheckCity	tests/placement_rules.cpp options	implemented	Current purchased city and foreign-entry ability. Supply team friendship.
+0x2bf0e30	c6::components::PlacementRules::ExpelFilter::operator()	tests/placement_rules.cpp options	implemented	-
+0x2bf0ec0	c6::found_city::Record::GetLastBarbarianInvasionTurn	tests/placement_rules.cpp approach	implemented	-
+0x2bf0ed0	c6::found_city::Record::SetLastBarbarianInvasionTurn	tests/placement_rules.cpp approach	implemented	-

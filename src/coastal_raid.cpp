@@ -1,4 +1,5 @@
 #include "c6/coastal_raid.hpp"
+#include "c6/placement_rules.hpp"
 
 #include "c6/clan_entry.hpp"
 #include "c6/formation_commands.hpp"
@@ -135,7 +136,8 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     auto& grants = lifetime.world.grants;
     if (grants.types.at(victim->type).spy) return 0;
     if (retreat_types.contains(victim->type)) {
-        const auto retreat = best_retreat(*victim, city);
+        const auto retreat = best_retreat ? best_retreat(*victim, city)
+            : components::MovementRules::GetBestRetreatLocation(lifetime.world, victim, city);
         if (!retreat.IsValid() || grants.Set(*victim, retreat, false) != 1) return 0;
         grants.players.at(victim->owner).movement.FinishUnitMoves(victim->id, grants.reports);
         operations(*victim).Clear();

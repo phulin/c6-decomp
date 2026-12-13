@@ -145,7 +145,9 @@ A custom location filter returns true to reject. XP2 queries the defender
 with 0x108 or 0x109 and calls the filter even after terrain rejection.
 The alternate search copies the filter for each candidate and checks
 visibility and occupancy only after validation. It reads the current
-layer from map membership and falls back to the unit type's layer. The
+layer from map membership and falls back to the unit type's layer.
+Placement reads the territory owner's live diplomacy entry block when
+available. Otherwise the plot query supplies that flag. The
 local `c6-re/docs/linux-shore-placement.md` research identifies the early domain
 checks. For barbarian units, bind the active barbarian and clan managers
 and the owner's resolved unit definitions. A positive bribe blocks
@@ -159,9 +161,10 @@ manager's `effects.team_visibility` query for live unit sight. A supplied
 completes prior movement before the new step. Option 2 defers completion
 for adjacent moves or aircraft. Option 4 allows a distant step to defer
 as well. Losing visibility or changing embarkation completes the new step.
-The host can bind `embark_changed` for the rule callback after the flag
-changes. Open water preserves an already embarked unit even if its
-capability expires.
+The host can bind `embark_changed` after the flag changes. XP2 then
+subtracts any positive Q8 excess over the unit's current maximum through
+the movement manager, including reports and formation synchronization.
+Open water preserves an already embarked unit even if its capability expires.
 
 After the improvement listener runs, supply the current improvement grant,
 pillaged state and ordered building grants. Set `improvement` even for
@@ -176,6 +179,9 @@ relocations at 0x3ae3ab0 and 0x3ae3ab8 identify `rule_60` as
 AwardPostMoveBonuses and `rule_68` as NotifyBarbarianApproach. The
 diplomacy and unit listeners receive the previous coordinate through
 discovery or the two fallback callbacks. Presentation is external.
+
+Bind [placement rules](placement_rules.md) to install both destination
+listeners and connect the city expulsion calls to the unit roster.
 
 The placement report hook receives the unit and a typed event record.
 A first placement reports the larger of build and spread charges and the

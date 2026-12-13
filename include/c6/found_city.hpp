@@ -232,6 +232,8 @@ struct Record {
     [[nodiscard]] Id GetOwner() const;
     [[nodiscard]] Hash GetID() const;
     [[nodiscard]] const PlotCoord& GetLocation() const;
+    [[nodiscard]] Id GetLastBarbarianInvasionTurn() const;
+    void SetLastBarbarianInvasionTurn(Id);
     [[nodiscard]] Id GetX() const;
     [[nodiscard]] Id GetY() const;
     [[nodiscard]] const Map::Plot* GetPlot(const Map&) const;
@@ -353,9 +355,15 @@ enum class Step {
 };
 
 struct ExpelOptions {
-    // The two differing native fields at +0x60 and +0x64.
-    Id mode = 0, filter = -1;
-    std::function<Id(const StartingUnit*, PlotCoord)> failure{};
+    using Failure = std::function<Id(StartingUnit*, PlotCoord, ExpelOptions*)>;
+    using Check = std::function<bool(ExpelOptions*, const Map::Plot*, const StartingUnit*,
+                                     const initialization::UnitType*)>;
+    Id mode, filter, reason;
+    Failure failure{};
+    Check check{};
+    NotificationTarget expeller{-1, 0, UINT32_MAX}, expelled{-1, 0, UINT32_MAX};
+    ExpelOptions();
+    void Clear();
 };
 
 // Per-game city stores, shared map queries, definitions and subscriber hooks.
@@ -385,7 +393,7 @@ struct World {
     std::function<void(Hash event, WorkerCityID, PlotCoord)> plot_report{};
     std::function<void(WorkerCityID, Id state)> revealed_report{}; // 0x1d355e83
     std::function<void(Id, Record&, const Map::Plot&, std::optional<WorkerCityID>)> annex_signal{};
-    std::function<void(PlotCoord, const ExpelOptions&)> expel{};
+    std::function<void(PlotCoord, ExpelOptions&)> expel{};
     std::function<void(Hash, const StartingUnit&, PlotCoord)> notify{};
     std::map<Id, Feature> features{};
     std::set<Id> founders{}, auto_spread{}, capturable_improvements{};

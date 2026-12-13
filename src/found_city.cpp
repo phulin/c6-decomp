@@ -866,9 +866,14 @@ void World::AnnexPlot(Record& city, PlotCoord location) {
         if (capturable_improvements.contains(improvement)) set(improvement, owner);
     }
     if (grants.layer_zero_counts.contains(p->index) && grants.layer_zero_counts.at(p->index) > 0) {
-        if (expel) expel(location, {0, 0, [this](const StartingUnit* unit, PlotCoord at) {
-            return AnnexFailure(unit, at);
-        }});
+        if (expel) {
+            ExpelOptions options;
+            options.filter = 0;
+            options.failure = [this](StartingUnit* unit, PlotCoord at, ExpelOptions*) {
+                return AnnexFailure(unit, at);
+            };
+            expel(location, options);
+        }
         Signal(Step::expel, &city, nullptr, p->index);
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, p);
@@ -1289,7 +1294,11 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
         if (state != visibility::State::unknown && revealed_report)
             revealed_report(city.key, static_cast<Id>(state));
     }
-    if (expel) expel(p->location, {1, -1});
+    if (expel) {
+        ExpelOptions options;
+        options.mode = 1;
+        expel(p->location, options);
+    }
     Signal(Step::expel, &city, nullptr, center);
     if (plot_report) plot_report(0x2b1ba0f8, city.key, p->location);
     return true;

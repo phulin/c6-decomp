@@ -39,6 +39,12 @@ struct Instance {
         Index width = 0;
         std::vector<Count> counts{};
 
+        Layer(Index id, Index index);
+        Layer(const Layer&) = default;
+        Layer& operator=(const Layer&) = default;
+        Layer(Layer&&) noexcept;
+        Layer& operator=(Layer&&) noexcept = default;
+        void MoveCopy(Layer&&) noexcept;
         void Destroy();
         void Initialize(Index size, Index row_width);
         bool IsInitialized() const;

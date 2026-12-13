@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace c6::visibility {
 namespace {
@@ -20,6 +21,21 @@ Index linear(Index width, PlotCoord coord) {
     return static_cast<Index>(coord.y) * width + static_cast<Index>(coord.x);
 }
 } // namespace
+
+// Linux XP2 RVA 0x2bbab40
+void Instance::Layer::MoveCopy(Layer&& source) noexcept {
+    id = source.id;
+    index = source.index;
+    width = source.width;
+    counts = std::move(source.counts);
+    source.counts.clear();
+}
+
+// Linux XP2 RVA 0x2bbc980
+Instance::Layer::Layer(Layer&& source) noexcept { MoveCopy(std::move(source)); }
+
+// Linux XP2 RVA 0x2bbc0d0
+Instance::Layer::Layer(Index id, Index index) : id(id), index(index) {}
 
 // Linux XP2 RVA 0x2bbaa50
 void Instance::Layer::Destroy() {
