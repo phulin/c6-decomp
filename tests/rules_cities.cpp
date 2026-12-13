@@ -1,9 +1,12 @@
 #include "c6/rules_cities.hpp"
+#include "c6/climate.hpp"
 #include "c6/district_placement.hpp"
+#include "c6/player_events.hpp"
 #include "construction_fixture.hpp"
 
 #include <array>
 #include <iostream>
+#include <sstream>
 
 namespace {
 using namespace c6;
@@ -42,6 +45,129 @@ struct Fixture : test::ConstructionFixture {
     }
     int direction() const { return instance.GetCanalWonderDirection(*p); }
 };
+
+void lifecycle() {
+    Fixture f;
+    auto& signals = f.game.GetSignals();
+    auto empty = [&] {
+        return signals.plot_city_ownership_changed.Empty() && signals.plot_submerged_state_changed.Empty();
+    };
+    rules::cities::Owner owner{new rules::cities::Instance(f.sites)};
+    auto* rules = rules::cities::Get(owner);
+    check(rules == owner.get() && rules->last_read_version == 0 && empty(), "initial city rule state");
+    constexpr auto id = 0xd65a8912u;
+    check(rules->GetID() == id && rules->IsKindOf(id) && rules->IsKindOf(0) &&
+          !rules->IsKindOf(1) && rules->IsFinalKindOf(id) && !rules->IsFinalKindOf(0) &&
+          !rules->IsFinalKindOf(1), "city rule type and base");
+    std::istringstream input("\x12\x34\x56\x87!");
+    rules->Read(input);
+    rules->InitializePostLoad();
+    std::ostringstream output;
+    rules->Write(output);
+    check(rules->last_read_version == 0x87563412 && input.get() == '!' && output.str().empty() &&
+          empty(), "read one unsigned version, no write payload or post-load effects");
+    rules->Initialize();
+    check(!rules->last_read_version && !signals.plot_city_ownership_changed.Empty() &&
+          !signals.plot_submerged_state_changed.Empty(), "initialize resets version and subscribes twice");
+    rules->UnsubscribeFromSignals();
+    rules->UnsubscribeFromSignals();
+    check(empty(), "remove both handles once");
+    rules->last_read_version = 7;
+    rules->SubscribeToSignals();
+    check(!empty() && rules->last_read_version == 7, "direct subscription preserves version");
+    rules->Uninitialize(owner);
+    check(empty() && !rules::cities::Get(owner), "uninitialize releases game owner");
+    f.instance.Uninitialize(owner);
+    check(empty(), "uninitialize without registered game instance");
+    {
+        rules::cities::Instance temporary{f.sites};
+        temporary.Initialize();
+        temporary.SubscribeToSignals();
+        temporary.UnsubscribeFromSignals();
+        check(!signals.plot_city_ownership_changed.Empty() && !signals.plot_submerged_state_changed.Empty(),
+              "replaced handles leave the first pair subscribed");
+    }
+    check(empty(), "destroyed receiver has no live callbacks");
+    auto* detached = new rules::cities::Instance(f.sites);
+    detached->SubscribeToSignals();
+    rules::cities::DeleteInstance{}(detached);
+    check(empty(), "deleting destructor disconnects both live handles");
+}
+
+void submergence() {
+    Fixture f;
+    const auto calls = f.gameplay.GetCallCount();
+    ResourceClimate resources;
+    resources.roster = &f.game;
+    climate::Manager climate{resources, &f.yields};
+    f.world.climate = &climate;
+    climate.lowlands = {{0, f.p->index}};
+    std::array<BuildingDefinition, 5> definitions{};
+    for (int i : {0, 1, 3, 4}) definitions[i].blocks_coastal_flooding = true;
+    f.game.GetSignals().buildings = definitions;
+    f.queue.construction_plots = {-2, 15, 16, -1, 18};
+    std::vector<int> reported;
+    climate.effects.report_coastal = [&](BuildingEvent event, WorkerCityID key, int building,
+                                         PlotCoord site, PlotCoord tile, int percent) {
+        check(event == BuildingEvent::coastal_removed && key == f.city.key && tile == f.p->location &&
+              site == f.map.GetPlotXY(building == 1 ? 15 : 18) && !percent, "coastal removal payload");
+        reported.push_back(building);
+    };
+    auto& rules = f.instance;
+    rules.OnPlotSubmergedStateChanged({0, -1}, true);
+    f.plot.city_id = 43;
+    rules.OnPlotSubmergedStateChanged(f.p->location, false);
+    f.plot.city_id = 42;
+    f.yields.players.slots[0].mapping = -1;
+    rules.OnPlotSubmergedStateChanged(f.p->location, true);
+    f.yields.players.slots[0].mapping = 0;
+    f.world.shutting_down = true;
+    rules.OnPlotSubmergedStateChanged(f.p->location, true);
+    check(reported.empty(), "invalid location, absent city and shutdown skip reports");
+    f.world.shutting_down = false;
+    rules.OnPlotSubmergedStateChanged(f.p->location, false);
+    check(reported == std::vector{1, 4}, "both state values inspect all placed barriers in definition order");
+    reported.clear();
+    BuildingProduction production{definitions};
+    f.queue.effects.buildings = &production;
+    f.game.GetSignals().buildings = {};
+    rules.Initialize();
+    auto stop = f.game.GetSignals().plot_submerged_state_changed.Subscribe([&](PlotCoord tile, bool state) {
+        check(state && tile == f.p->location && f.plot.terrain == 15 && reported == std::vector{1, 4},
+              "post-submergence signal carries true after terrain replacement and city reports");
+    });
+    climate.effects.submerge_signal = [&](int plot, bool before) {
+        check(plot == f.p->index && (before ? reported.empty() : reported == std::vector{1, 4}),
+              "city callback runs only at post-submergence");
+    };
+    climate.SubmergeTile(f.p->index);
+    check(climate.IsSubmerged(f.p->index) && f.plot.terrain == 15 && reported == std::vector{1, 4} &&
+          f.queue.GetConstructionPlot(1) == 15 && f.queue.GetConstructionPlot(4) == 18,
+          "live post-submergence report leaves construction sites intact");
+    stop();
+    rules.UnsubscribeFromSignals();
+    f.game.GetSignals().plot_submerged_state_changed.Emit(f.p->location, true);
+    check(reported.size() == 2 && calls == f.gameplay.GetCallCount(), "unsubscribed and no gameplay draws");
+}
+
+void nearest() {
+    Fixture f;
+    const rules::cities::shared::Instance shared;
+    const auto nearest = [&](int owner, int radius) {
+        return shared.GetNearestPlayerCity(f.sites, owner, f.p->location, radius);
+    };
+    check(!nearest(-1, 2) && !nearest(1, 2) && !nearest(0, 0) && !nearest(0, -1) &&
+          !nearest(0, INT32_MAX) && nearest(0, 1) == &f.city, "player validation and wrapping radius + 1");
+    auto& cities = f.cities.players.at(0).cities;
+    const WorkerCityID key{0, 65539};
+    auto& first = cities.try_emplace(key.id, key, f.grants.State(0).religion).first->second;
+    first.identity.location = {7, 6};
+    check(nearest(0, 1) == &first, "equal distances retain first recycled slot");
+    first.identity.location = {9, 6};
+    check(nearest(0, 4) == &f.city, "strict improvement replaces earlier city");
+    cities.clear();
+    check(!nearest(0, 3), "empty player city list");
+}
 
 void directions() {
     for (int d = 0; d < 3; ++d) {
@@ -168,6 +294,9 @@ void outlets() {
 } // namespace
 
 int main() try {
+    lifecycle();
+    submergence();
+    nearest();
     directions();
     precreation();
     rejection();
@@ -178,100 +307,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Cities::Instance
-// XP2 test 0x2bd7be0
-void test_0x2bd7be0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd7be0";
-}
-// XP2 test 0x2bd7c10
-void test_0x2bd7c10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd7c10";
-}
-// XP2 test 0x2bd4110
-void test_0x2bd4110() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd4110";
-}
-// XP2 test 0x2bd40e0
-void test_0x2bd40e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd40e0";
-}
-// XP2 test 0x2bd4100
-void test_0x2bd4100() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd4100";
-}
-// XP2 test 0x2bd7c30
-void test_0x2bd7c30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd7c30";
-}
-// XP2 test 0x2bd41a0
-void test_0x2bd41a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd41a0";
-}
-// XP2 test 0x2bd4320
-void test_0x2bd4320() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd4320";
-}
-// XP2 test 0x2bd4330
-void test_0x2bd4330() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd4330";
-}
-// XP2 test 0x2bd68e0
-void test_0x2bd68e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd68e0";
-}
-// XP2 test 0x2bd4180
-void test_0x2bd4180() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd4180";
-}
-// XP2 test 0x2bd4190
-void test_0x2bd4190() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd4190";
-}
-// XP2 test 0x2bd41b0
-void test_0x2bd41b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd41b0";
-}
-// XP2 test 0x2bd4360
-void test_0x2bd4360() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd4360";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Cities::Shared::Instance
-// XP2 test 0x26ac210
-void test_0x26ac210() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ac210";
-}
-// XP2 test 0x26ac590
-void test_0x26ac590() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26ac590";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2bd40d0
-void test_0x2bd40d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd40d0";
-}
-#endif // XP2 scaffold

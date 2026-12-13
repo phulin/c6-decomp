@@ -9,7 +9,6 @@
 #include "c6/city_transfer.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/teleport_operations.hpp"
-#include "c6/climate.hpp"
 #include "c6/terrain.hpp"
 #include "c6/plot_views.hpp"
 #include "c6/map_instance.hpp"
@@ -552,10 +551,9 @@ void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
     }
     const auto current = tile.purchased;
     if (owner_report) owner_report(p.location, before);
-    if (lowlands) {
-        constexpr WorkerCityID invalid{-1, initialization::none};
-        lowlands->OnPlotCityOwnershipChanged(p.location, current.value_or(invalid), old.value_or(invalid));
-    }
+    constexpr WorkerCityID invalid{-1, initialization::none};
+    grants.game.GetSignals().plot_city_ownership_changed.Emit(
+        p.location, current.value_or(invalid), old.value_or(invalid));
     if (owner_signal) owner_signal(p.location, current, old);
     if (before != player) sight(player, 1);
 }

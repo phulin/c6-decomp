@@ -729,6 +729,8 @@ void Manager::SubmergeTile(Int plot) {
     const Int resource = tile.resource;
     set_resource(-1, 0);
     if (resource != -1 && sea_resources.contains(resource)) set_resource(resource, 1);
+    const auto* roster = world ? &world->build.game.grants.game : resources.roster;
+    if (roster) roster->signals->plot_submerged_state_changed.Emit(p.location, true);
     if (effects.submerge_signal) effects.submerge_signal(plot, false);
 }
 

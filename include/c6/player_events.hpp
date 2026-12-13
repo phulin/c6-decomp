@@ -44,6 +44,8 @@ struct GameSignals {
     Signal<Id, Id> team_victorious{};
     Signal<Id, Id> route_ended{};
     Signal<WorkerCityID, Id> coastal_flood_mitigated;
+    Signal<PlotCoord, WorkerCityID, WorkerCityID> plot_city_ownership_changed;
+    Signal<PlotCoord, bool> plot_submerged_state_changed;
     Signal<const City*, Id> city_power_generated_from_resource;
     Signal<Id, Id, Id> river_flood_mitigated;
     Signal<Id> random_event_sea_level;

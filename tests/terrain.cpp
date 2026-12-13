@@ -1,4 +1,6 @@
 #include "terrain_fixture.hpp"
+#include "c6/district_placement.hpp"
+#include "c6/rules_cities.hpp"
 #include "c6/city_stream.hpp"
 #include "c6/random_events.hpp"
 
@@ -103,7 +105,10 @@ void ownership_protection() {
     incoming.buildings.entries = {{}, {8, -1, true}};
     f.cities.BindPlotYields(f.yields);
     f.cities.SetOwner(f.p, old.owner, old.id);
-    f.cities.lowlands = &lowlands;
+    f.land.climate = &lowlands;
+    district_placement::World sites{f.land, {}};
+    rules::cities::Instance listener{sites};
+    listener.Initialize();
     std::string order;
     WorkerCityID expected = old;
     lowlands.effects.report_coastal = [&](BuildingEvent event, WorkerCityID id, Id building,
@@ -146,6 +151,11 @@ void ownership_protection() {
     lowlands.lowlands.front().submerged = true;
     lowlands.OnPlotCityOwnershipChanged(f.p.location, next, next);
     check(order == "r-" && !lowlands.IsProtected(f.p.index), "submerged tiles lose protection");
+    listener.UnsubscribeFromSignals();
+    lowlands.lowlands.front().submerged = false;
+    f.cities.SetOwner(f.p, old.owner, old.id);
+    f.cities.SetOwner(f.p, next.owner, next.id);
+    check(order == "r-" && !lowlands.IsProtected(f.p.index), "detached rules leave protection alone");
 }
 
 void lowland_rivers() {

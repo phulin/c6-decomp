@@ -1,74 +1,54 @@
 #pragma once
 
 #include "c6/geometry.hpp"
+#include "c6/requirements.hpp"
 
 namespace c6::district_placement { struct World; }
+namespace c6::found_city { struct Record; }
 
 namespace c6::rules::cities {
 
+namespace shared {
 struct Instance {
+    Instance();
+    [[nodiscard]] static const found_city::Record* GetNearestPlayerCity(
+        const district_placement::World&, std::int32_t player, PlotCoord location, std::int32_t max_distance);
+};
+} // namespace shared
+
+struct Instance;
+struct DeleteInstance {
+    void operator()(Instance*) const;
+};
+using Owner = std::unique_ptr<Instance, DeleteInstance>;
+[[nodiscard]] Instance* Get(const Owner&);
+
+struct Instance : shared::Instance {
+    explicit Instance(const district_placement::World&);
+    Instance(const Instance&) = delete;
+    Instance& operator=(const Instance&) = delete;
+    ~Instance();
+
     const district_placement::World& sites;
+    std::uint32_t last_read_version;
+    [[nodiscard]] bool IsKindOf(std::uint32_t) const;
+    [[nodiscard]] bool IsFinalKindOf(std::uint32_t) const;
+    [[nodiscard]] std::uint32_t GetID() const;
+    void Initialize();
+    void InitializePostLoad();
+    void Uninitialize(Owner&);
+    void Read(std::istream&);
+    void Write(std::ostream&);
+    void SubscribeToSignals();
+    void UnsubscribeFromSignals();
+    void OnPlotSubmergedStateChanged(const PlotCoord&, bool);
     [[nodiscard]] std::int32_t GetCanalWonderDirection(const Map::Plot& site) const;
+
+private:
+    requirements::Unsubscribe ownership{}, submerged{};
+    // Message::Handle move assignment leaves the old subscription active.
+    // Retain it for safe cleanup when the receiver is destroyed.
+    std::vector<requirements::Unsubscribe> superseded{};
 };
 
 } // namespace c6::rules::cities
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Cities::Instance
-namespace GameCore::Rules::Cities {
-class Instance : public GameCore::Rules::Cities::Shared::Instance, public GameCore::Rules::IInstance {
-public:
-    // XP2 declaration 0x2bd7be0
-    // XP2 declaration 0x2bd7c10
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2bd4110
-    Instance();
-    // XP2 declaration 0x2bd40e0
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2bd4100
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2bd7c30
-    virtual uint GetID() const;  // virtual slot 4
-    // XP2 declaration 0x2bd41a0  stock wiring
-    virtual void Initialize();  // virtual slot 5
-    // XP2 declaration 0x2bd4320
-    virtual void InitializePostLoad();  // virtual slot 6
-    // XP2 declaration 0x2bd4330
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2bd68e0  stock other-body
-    virtual void OnPlotSubmergedStateChanged(const GameCore::PlotCoord & kLocation, bool bState);  // virtual slot 25
-    // XP2 declaration 0x2bd4180
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2bd4190
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-private:
-    // XP2 declaration 0x2bd41b0  stock wiring
-    void SubscribeToSignals();
-    // XP2 declaration 0x2bd4360
-    void UnsubscribeFromSignals();
-    uint m_uiLastReadVersion;  // offset 0x8
-    GameCore::Message::Handle m_plotCityOwnershipChanged;  // offset 0x10
-    GameCore::Message::Handle m_plotSubmergedStateChanged;  // offset 0x20
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Cities::Shared::Instance
-namespace GameCore::Rules::Cities::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ac210
-    Instance();
-    // XP2 declaration 0x26ac590
-    static const GameCore::City::Instance * GetNearestPlayerCity(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation, int iMaxDistance);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2bd40d0  stock game-access
-    // DWARF Rules_Cities.cpp:64
-    GameCore::Rules::Cities::Instance & GameCore::Rules::Cities::Get();
-#endif // XP2 scaffold
