@@ -46,6 +46,8 @@ struct FeaturePlot {
     std::uint16_t layout = 0;
     std::optional<Id> direction{};
     void SetDirection(Id direction);
+    [[nodiscard]] Id GetFeatureLayoutIndex() const;
+    void SetFeatureLayoutIndex(Id);
 };
 
 struct Preview {

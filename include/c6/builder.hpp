@@ -79,6 +79,9 @@ struct Parameters {
 struct Tile {
     Id area = -1;
     std::uint16_t resource_count = 0;
+    [[nodiscard]] Id GetResourceCount() const;
+    void SetResourceCount(Id);
+    void ChangeResourceCount(Id);
     std::optional<Hash> directions{};
     bool fallout = false, national_park = false, flooded = false;
     bool mountain = false, canyon = false, coastal_land = false;

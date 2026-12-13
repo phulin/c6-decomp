@@ -1,0 +1,101 @@
+rva	implementation	test	status	limits
+0x1fe23d0	c6::plot_yield::Plot::GetOwner	tests/plot_views.cpp attributes	implemented	-
+0x1fe2400	c6::found_city::World::IsBeingWorked	tests/plot_views.cpp workers	implemented	-
+0x1fe25f0	c6::plot_yield::Plot::GetWonderType	tests/plot_views.cpp attributes	implemented	-
+0x2002a50	c6::plot_views::Instance::GetRegion	tests/plot_views.cpp boundaries	implemented	Const overload with supplied region owners.
+0x2003560	c6::plot_views::Instance::GetArea	tests/plot_views.cpp boundaries	implemented	Const overload via the area table.
+0x2004120	c6::found_city::Plot::GetPlayer	tests/plot_views.cpp attributes, tests/found_city.cpp test_recorded_plot_purchase	implemented	-
+0x206f2f0	c6::plot_views::DistrictID	tests/plot_views.cpp attributes	implemented	-
+0x20ded90	c6::plot_views::Instance::IsRiver	tests/plot_views.cpp rivers	implemented	-
+0x20e35a0	c6::plot_yield::Plot::GetTerrainType	tests/plot_views.cpp terrain_flags	implemented	-
+0x212a1c0	c6::builder::Tile::GetResourceCount	tests/plot_views.cpp resources	implemented	-
+0x213d1f0	c6::plot_yield::Plot::IsOwned	tests/plot_views.cpp attributes	implemented	-
+0x21674b0	c6::found_city::Plot::GetDistrict	tests/plot_views.cpp attributes	implemented	-
+0x21d5a10	c6::plot_views::Instance::GetDistrictType	tests/plot_views.cpp terrain_flags	implemented	-
+0x2422b50	c6::plot_yield::Terrain::IsHills	tests/plot_views.cpp terrain_flags	implemented	Initialized terrain definition.
+0x27bbc20	c6::found_city::Plot::Initialize	tests/plot_views.cpp attributes	implemented	Resets the attribute values and resolved yield views while retaining the slot.
+0x27c41c0	c6::found_city::Plot::SetPlayer	tests/plot_views.cpp attributes	implemented	-
+0x27c41d0	c6::found_city::Plot::SetOwningCity	tests/plot_views.cpp attributes	implemented	Raw city ID overload.
+0x27c41e0	c6::found_city::Plot::SetDistrict	tests/plot_views.cpp attributes	implemented	Component key distinct from the resolved district type.
+0x27f8c40	c6::found_city::Plot::IsValid	tests/plot_views.cpp attributes	implemented	-
+0x286dc00	c6::plot_views::FindCity	tests/plot_views.cpp workers	implemented	Component ID overload via the city roster.
+0x286e0b0	c6::plot_views::FindDistrict	tests/plot_views.cpp workers	implemented	Valid player mapping and supplied district spans.
+0x28bdf20	c6::plot_views::Instance::IsDistrict	tests/plot_views.cpp terrain_flags	implemented	-
+0x28bdf40	c6::plot_views::Instance::GetLandmass	tests/plot_views.cpp boundaries	implemented	Landmass ID and size table.
+0x293b370	c6::plot_views::Feature::GetType	tests/plot_views.cpp features	implemented	-
+0x293b380	c6::plot_views::Feature::GetLayout	tests/plot_views.cpp features	implemented	-
+0x293b390	c6::plot_views::Feature::GetDirection	tests/plot_views.cpp features	implemented	Keyed property or existing optional terrain direction.
+0x293b3c0	c6::plot_views::Feature::GetProperties	tests/plot_views.cpp features	implemented	-
+0x293b420	c6::plot_views::Feature::EditProperties	tests/plot_views.cpp features	implemented	Edit handle required.
+0x294af40	c6::plot_views::Instance::IsUnit	tests/plot_views.cpp resources	implemented	Layer-zero count.
+0x2a3ddd0	c6::plot_views::Instance::GetArea	tests/plot_views.cpp boundaries	implemented	Mutable overload via the area table.
+0x2a42500	c6::plot_views::GetAttributes	tests/plot_views.cpp attributes	implemented	Plot-backed sparse slots. Invalid handles use the default.
+0x2a42580	c6::plot_views::AllocateAttributes	tests/plot_views.cpp attributes	implemented	Requires a representable 16-bit slot.
+0x2a42590	c6::plot_views::DeallocateAttributes	tests/plot_views.cpp attributes	implemented	Logical sparse slots. Effects use the live city world.
+0x2a42640	c6::found_city::Plot::SetWorkingCity	tests/plot_views.cpp attributes	implemented	Component ID overload ignores the supplied player.
+0x2a42950	c6::plot_views::GetLayoutIndex	tests/plot_views.cpp features	implemented	Resolved feature layout slots.
+0x2a42970	c6::plot_views::GetLayout	tests/plot_views.cpp features	implemented	Coordinate overload.
+0x2a43030	c6::harvest::FeaturePlot::GetFeatureLayoutIndex	tests/plot_views.cpp features	implemented	-
+0x2a43070	c6::harvest::FeaturePlot::SetFeatureLayoutIndex	tests/plot_views.cpp features	implemented	-
+0x2a4f620	c6::plot_views::GetTerrainClassType	tests/plot_views.cpp terrain_flags	implemented	Initialized terrain-to-class table.
+0x2bc80f0	c6::found_city::Plot::Update	tests/plot_views.cpp attributes	implemented	Decoded reflection fields. Changed component keys invalidate resolved views.
+0x2bc82a0	c6::plot_yield::Plot::IsInternalOnlyDistrict	tests/plot_views.cpp terrain_flags	implemented	Resolved district and definition.
+0x2bc8310	c6::plot_views::GetCity	tests/plot_views.cpp workers	implemented	Bound city manager.
+0x2bc8320	c6::plot_views::GetDistrict	tests/plot_views.cpp workers	implemented	Bound district manager.
+0x2bc8340	c6::found_city::Plot::AreAllDomainsValid	tests/plot_views.cpp attributes, tests/found_city.cpp test_recorded_plot_purchase	implemented	-
+0x2bc83b0	c6::found_city::Plot::SetDomainTypeValid	tests/plot_views.cpp attributes	implemented	Domain enum overload.
+0x2bc8c60	c6::plot_views::Instance::GetSerializationVersion	tests/plot_views.cpp initialize	implemented	-
+0x2bc8c70	c6::plot_views::Instance::Default	tests/plot_views.cpp initialize	implemented	Returns the sentinel identity and resets bound plot layers.
+0x2bc8cb0	c6::plot_views::Instance::Initialize	tests/plot_views.cpp initialize	implemented	Caller provides index. Returns narrowed coordinates. Optional region and route layers. Untouched found-location bit remains external.
+0x2bc8d70	c6::plot_yield::Plot::IsKindOf	tests/plot_views.cpp terrain_flags	implemented	-
+0x2bc9820	c6::plot_views::Instance::GetAreaID	tests/plot_views.cpp boundaries	implemented	Requires an assigned area.
+0x2bc9830	c6::plot_views::Instance::IsAdjacentToArea	tests/plot_views.cpp boundaries	implemented	Initialized neighboring areas.
+0x2bc98a0	c6::plot_views::Instance::SharesAdjacentArea	tests/plot_views.cpp boundaries	implemented	Initialized neighboring areas.
+0x2bc9a40	c6::plot_yield::Plot::IsHills	tests/plot_views.cpp terrain_flags	implemented	Missing terrain definitions return false.
+0x2bc9ad0	c6::plot_yield::Plot::IsAllowImpassableMovement	tests/plot_views.cpp terrain_flags	implemented	-
+0x2bc9b00	c6::plot_views::Instance::IsFreshWater	tests/plot_views.cpp rivers	implemented	Bound terrain, feature and landmass definitions.
+0x2bc9c00	c6::plot_yield::Plot::IsCanyon	tests/plot_views.cpp terrain_flags	implemented	-
+0x2bc9d30	c6::plot_views::Instance::ChangeRiverCrossingCount	tests/plot_views.cpp rivers	implemented	Updates the parallel plot river flag.
+0x2bc9d70	c6::plot_views::Instance::IsRiverCrossingFlowClockwise	tests/plot_views.cpp rivers	implemented	Uses only the stored flow bytes.
+0x2bc9e50	c6::plot_views::Instance::GetRiverSWFlowDirection	tests/plot_views.cpp rivers	implemented	-
+0x2bc9e60	c6::plot_views::Instance::GetRiverEFlowDirection	tests/plot_views.cpp rivers	implemented	-
+0x2bc9e70	c6::plot_views::Instance::GetRiverSEFlowDirection	tests/plot_views.cpp rivers	implemented	-
+0x2bc9f80	c6::plot_views::Instance::IsRiverConnection	tests/plot_views.cpp rivers	implemented	-
+0x2bca020	c6::plot_views::Instance::GetRiverInfo	tests/plot_views.cpp rivers	implemented	Logical six-edge reflection record.
+0x2bca1c0	c6::plot_views::Instance::GetNearestLandArea	tests/plot_views.cpp boundaries	implemented	-
+0x2bca1e0	c6::plot_views::Instance::GetNearestLandPlot	tests/plot_views.cpp boundaries	implemented	Starts at distance zero.
+0x2bca1f0	c6::plot_views::Instance::GetNearestLandPlot	tests/plot_views.cpp boundaries	implemented	Explicit distance. Iterative equivalent of recursive search.
+0x2bca350	c6::plot_views::Instance::IsAdjacentOwned	tests/plot_views.cpp boundaries	implemented	-
+0x2bca3b0	c6::plot_views::Instance::IsAdjacentPlayer	tests/plot_views.cpp boundaries	implemented	-
+0x2bca430	c6::plot_views::Instance::IsAdjacentOwnedByOtherPlayer	tests/plot_views.cpp boundaries	implemented	-
+0x2bca500	c6::plot_yield::Plot::HasSpecialImprovement	tests/plot_views.cpp terrain_flags	implemented	-
+0x2bca600	c6::builder::Tile::SetResourceCount	tests/plot_views.cpp resources	implemented	-
+0x2bca610	c6::builder::Tile::ChangeResourceCount	tests/plot_views.cpp resources	implemented	-
+0x2bca670	c6::plot_yield::Plot::IsForcedWorkedState	tests/plot_views.cpp features	implemented	Resolved improvement property map.
+0x2bca6f0	c6::found_city::World::GetWorkerCount	tests/plot_views.cpp workers	implemented	Live roster and citizens. City-index mapping or hexspace center supplied.
+0x2bca780	c6::found_city::World::GetCityAttributes	tests/plot_views.cpp attributes, tests/found_city.cpp test_recorded_plot_purchase	implemented	Attribute data lives on the owning plot with a shared default.
+0x2bca7e0	c6::found_city::Plot::InitializeCityAttributes	tests/plot_views.cpp attributes	implemented	-
+0x2bca9a0	c6::plot_views::Instance::GetTerrainClassType	tests/plot_views.cpp terrain_flags	implemented	Initialized terrain-to-class table.
+0x2bca9b0	c6::plot_views::Instance::GetFeatureLayout	tests/plot_views.cpp features	implemented	-
+0x2bca9f0	c6::plot_views::Instance::GetFeature	tests/plot_views.cpp features	implemented	-
+0x2bcaa10	c6::plot_views::Instance::EditFeature	tests/plot_views.cpp features	implemented	-
+0x2bcaad0	c6::plot_views::Instance::GetMap	tests/plot_views.cpp boundaries	implemented	Borrowed map.
+0x2bcade0	c6::plot_yield::Feature::IsAddsFreshWater	tests/plot_views.cpp rivers	implemented	Initialized feature definition.
+0x2bcadf0	c6::plot_views::Instance::IsNEOfRiver	tests/plot_views.cpp rivers	implemented	-
+0x2bcae00	c6::plot_views::Instance::IsWOfRiver	tests/plot_views.cpp rivers	implemented	-
+0x2bcae10	c6::plot_views::Instance::IsNWOfRiver	tests/plot_views.cpp rivers	implemented	-
+0x2bcae20	c6::plot_views::Instance::IsNEOfCliff	tests/plot_views.cpp rivers	implemented	-
+0x2bcae30	c6::plot_views::Instance::IsWOfCliff	tests/plot_views.cpp rivers	implemented	-
+0x2bcae40	c6::plot_views::Instance::IsNWOfCliff	tests/plot_views.cpp rivers	implemented	-
+0x2bcae60	c6::plot_views::Feature::Feature	tests/plot_views.cpp features	implemented	-
+0x2beef70	c6::plot_views::IsRouteBridged	tests/plot_views.cpp resources	implemented	Bound route state.
+0x2c8af80	c6::plot_views::Feature::IsValid	tests/plot_views.cpp features	implemented	-
+0x2c929e0	c6::plot_views::Instance::GetRiverCrossingCount	tests/plot_views.cpp rivers	implemented	-
+0x2cc9d30	c6::plot_views::Instance::IsAt	tests/plot_views.cpp boundaries	implemented	-
+0x2cc9e00	c6::plot_yield::Plot::IsFlatlands	tests/plot_views.cpp terrain_flags	implemented	-
+0x2cc9e30	c6::plot_yield::Plot::IsOpenGround	tests/plot_views.cpp terrain_flags	implemented	Rough-feature bit and stock mountain indices.
+0x2cc9e70	c6::plot_yield::Plot::IsRoughGround	tests/plot_views.cpp terrain_flags	implemented	Rough-feature bit and stock mountain indices.
+0x2d06400	c6::plot_views::Instance::GetRegion	tests/plot_views.cpp boundaries	implemented	Mutable overload with supplied region owners.
+0x2d13480	c6::plot_views::SetStartingPlot	tests/plot_views.cpp resources	implemented	Uses the initializer starting-plot set.
+0x2d67050	c6::found_city::Plot::SetWorkingCity	tests/plot_views.cpp attributes	implemented	Raw city ID overload.
+0x2dd90f0	c6::plot_yield::Plot::SetFeatureAsVolatile	tests/plot_views.cpp features	implemented	-

@@ -377,17 +377,17 @@ bool Plot::IsNaturalWonder(const Definitions& defs) const {
 
 // Linux XP2 RVA 0x2bc8100
 bool Rules::IsWonderComplete(const Plot& plot) const {
-    if (plot.wonder == -1) {
+    if (plot.GetWonderType() == -1) {
         return false;
     }
     const auto* city = owning_city(plot);
-    return city && required(city->buildings).HasBuilding(plot.wonder);
+    return city && required(city->buildings).HasBuilding(plot.GetWonderType());
 }
 
 // Linux XP2 RVA 0x2bc96c0
 Index Rules::GetAppeal(const Map::Plot& plot) const {
     const auto& data = plots.at(plot.index);
-    if (data.owner != -1) {
+    if (data.IsOwned()) {
         return data.GetCachedAppeal();
     }
     if (!unowned_appeal) {
@@ -670,7 +670,7 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
             if (found != changes.end() && found->district == district) {
                 contribute();
             }
-            if (!defs.districts.at(district).internal_only && other.IsDistrictComplete()
+            if (!other.IsInternalOnlyDistrict(defs) && other.IsDistrictComplete()
                 && !other.IsDistrictPillaged()) {
                 contribute();
             }

@@ -1,0 +1,472 @@
+#include "c6/plot_views.hpp"
+
+#include "c6/builder_operations.hpp"
+#include "c6/teleport_operations.hpp"
+#include "c6/unit_activation.hpp"
+
+#include <iostream>
+#include <stdexcept>
+#include <utility>
+
+namespace {
+using namespace c6;
+using namespace c6::plot_views;
+namespace init = c6::initialization;
+namespace py = c6::plot_yield;
+
+void check(bool value, const char* message) {
+    if (!value) throw std::runtime_error(message);
+}
+
+struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, combat::HealthEffects,
+                 movement::Reporter {
+    init::Configuration config;
+    Processor processor;
+    Random gameplay{true}, map_rng;
+    Map map{8, 6, true, false};
+    init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture culture;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
+    religion::GameReligion religions{map, *this};
+    found_city::World cities{grants, religions};
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    py::Rules yields{map, defs};
+    builder::World build{cities, yields};
+    visibility::Manager sight{game};
+    harvest::World harvest{build, sight};
+    wonders::World land{build};
+    terrain::Builder terrain{harvest, land};
+    const Map::Plot& p = *map.GetPlot(0, 2);
+    py::Plot& live = yields.plots.at(p.index);
+    Instance view{terrain, p};
+
+    Fixture() {
+        cities.plots.resize(map.GetPlotCount());
+        defs.terrains = {{1}, {2}, {3}, {4, true}};
+        defs.terrains[1].hills = true;
+        defs.features = {{10}, {11}};
+        defs.features[1].adds_fresh_water = true;
+        defs.districts = {{py::city_center}, {12, true}};
+        for (auto& tile : yields.plots) tile.terrain = 0;
+        cities.BindPlotYields(yields);
+    }
+
+    Id neighbor(Id direction) const {
+        return map.GetAdjacentPlot(p.location, direction)->index;
+    }
+    void Send(movement::Event) override {}
+    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+    void ClearOperations(combat::MeleeUnit&) override {}
+    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Run(init::Step, Id, Id) override {}
+    bool AIActive() const override { return false; }
+    std::uint32_t ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return 0; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
+    init::Script ResolveScriptPath() override { return init::Script::lua; }
+    bool GenerateRandomMap() override { return true; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
+    bool CanTrain(Hash, Id) override { return false; }
+    bool CanConstruct(Hash, Id) override { return false; }
+    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
+    void Notify(Id, religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+        return 0;
+    }
+};
+
+void attributes() {
+    Fixture f;
+    auto& world = f.cities;
+    check(!world.GetCityAttributes(f.p).IsValid() && world.next_attribute == 1, "reserved zero");
+    auto& a = world.EditCityAttributes(f.p);
+    check(&world.GetCityAttributes(f.p) == &a, "allocated attribute lookup");
+    a.SetPlayer(0x180);
+    a.SetOwningCity(0xffff0001);
+    a.SetWorkingCity(0x80000006);
+    a.SetDistrict(0x80000009);
+    check(a.GetPlayer() == -128 && a.IsValid() && a.purchased == WorkerCityID{-128, 0xffff0001} &&
+          a.working == WorkerCityID{-128, 0x80000006} &&
+          a.GetDistrict() == NotificationTarget{-128, 3, 0x80000009}, "packed player, full IDs");
+    a.SetWorkingCity(WorkerCityID{11, 88});
+    a.SetPlayer(257);
+    check(a.working == WorkerCityID{1, 88} && a.purchased->owner == 1 &&
+          a.GetDistrict() == DistrictID(1, 0x80000009), "one player for all components");
+    check(DistrictID(0x10002, 8) == NotificationTarget{2, 3, 8}, "component owner width");
+    a.SetDomainTypeValid(2, true);
+    a.SetDomainTypeValid(4, true);
+    a.SetDomainTypeValid(-1, true);
+    check(a.AreAllDomainsValid(0) && a.AreAllDomainsValid(20) && !a.AreAllDomainsValid(21) &&
+          a.valid_domains == 28, "all bits and invalid domain fallback");
+    a.SetDomainTypeValid(4, false);
+    check(!a.AreAllDomainsValid(20) && a.valid_domains == 12, "clear domain");
+    a.Update({4, 5, 6, INT16_MIN, 0xdeadbeef, 7, -1234}, f.live);
+    check(a.working == WorkerCityID{7, 4} && a.purchased == WorkerCityID{7, 5} &&
+          a.GetDistrict() == NotificationTarget{7, 3, 6} && a.AreAllDomainsValid(0x10000) &&
+          a.GetPlotYieldEffect() == 0xdeadbeef && f.live.GetOwner() == 7 && f.live.city_id == 5 &&
+          f.live.GetWonderType() == -1234 && f.live.IsOwned(), "reflection, signed short mask");
+    a.Initialize(f.live);
+    check(!a.working && !a.purchased && a.district_id == UINT32_MAX && !a.valid_domains &&
+          !a.yield_effect && !a.IsValid() && a.attributes == 1 &&
+          !f.live.IsOwned() && f.live.GetWonderType() == -1 && f.live.terrain == 0, "attributes only");
+    a.SetPlayer(6);
+    a.InitializeCityAttributes();
+    check(!a.HasCityAttributes() && a.IsValid() && !world.GetCityAttributes(f.p).IsValid() &&
+          world.free_attributes.empty(), "reset handle without freeing the slot");
+    a.attributes = 50;
+    check(!world.GetCityAttributes(f.p).IsValid(), "unallocated slot");
+    a.attributes = 1;
+    DeallocateAttributes(world, a);
+    DeallocateAttributes(world, a);
+    a.attributes = 0;
+    DeallocateAttributes(world, a);
+    a.attributes = 80;
+    DeallocateAttributes(world, a);
+    a.attributes = 1;
+    check(world.free_attributes == std::vector<std::uint16_t>{1} &&
+          !GetAttributes(world, a).IsValid(), "deallocate once and reject invalid handles");
+    check(!world.GetCityAttributes(f.p).IsValid(), "free slot");
+    check(AllocateAttributes(world) == 1 && AllocateAttributes(world) == 2 &&
+          world.next_attribute == 3 && &GetAttributes(world, a) == &a, "reuse then grow");
+}
+
+void workers() {
+    Fixture f;
+    auto& world = f.cities;
+    check(!world.IsBeingWorked(f.p) && !world.GetWorkerCount(f.p), "no working city");
+    auto& a = world.EditCityAttributes(f.p);
+    a.SetWorkingCity(3);
+    check(!world.GetWorkerCount(f.p), "invalid player");
+    a.SetOwningCity({0, 17});
+    check(!world.GetWorkerCount(f.p), "missing roster");
+    religion::PlayerReligion religion{0};
+    auto& city = world.players[0].cities.try_emplace(65539, WorkerCityID{0, 65539}, religion).first->second;
+    city.identity.location = f.p.location;
+    city.citizens.plots = {{1, 2}, {3, 4}};
+    check(world.GetWorkerCount(f.p) == 3 && world.IsBeingWorked(f.p), "working city slot at center");
+    city.plot_state.plots = {0, f.p.index};
+    city.yields.emplace(CityYields{city.city, city.citizens, city.queue, f.yields, city.plot_state});
+    check(world.GetWorkerCount(f.p) == 7, "live worker list");
+    city.citizens.plots[1] = {-3, 1};
+    check(world.GetWorkerCount(f.p) == -2 && !world.IsBeingWorked(f.p), "signed positive test");
+    a.SetWorkingCity(5);
+    check(!world.GetWorkerCount(f.p), "missing city slot");
+    a.SetWorkingCity(UINT32_MAX);
+    check(!a.working && !world.GetWorkerCount(f.p), "invalid working ID");
+
+    const CaptureDistrict district{{0, 3, 45}, f.p.index, 0};
+    TrainingDistricts districts{f.map, {}};
+    districts.players[0] = {&district, 1};
+    teleport_operations::World manager{f.land, districts};
+    const NotificationTarget key{0, 2, 3};
+    check(!FindCity(manager, key) && !FindDistrict(manager, district.key), "unmapped player");
+    py::Player viewer;
+    f.yields.players.slots[0] = {0, &viewer};
+    check(FindCity(manager, key) == &city && GetCity(manager, key) == &city &&
+          !FindCity(manager, {}) && !GetCity(manager, {0, 2, UINT32_MAX}), "city manager dispatch");
+    check(FindDistrict(manager, district.key) == &district && GetDistrict(manager, district.key) == &district &&
+          !FindDistrict(manager, {}) && !GetDistrict(manager, {0, 3, 43}), "district manager dispatch");
+}
+
+void terrain_flags() {
+    Fixture f;
+    auto& p = f.live;
+    const std::array<Id, 2> classes{90, 83};
+    check(p.GetTerrainType() == 0 && !p.IsHills(f.defs) && p.IsFlatlands(f.defs) &&
+          p.IsOpenGround(f.defs) && !p.IsRoughGround(f.defs) && !p.IsCanyon() &&
+          !p.IsAllowImpassableMovement() && !p.HasSpecialImprovement(), "flat plot");
+    check(p.IsKindOf(0) && !p.IsKindOf(1), "plot kind");
+    p.rough_feature = true;
+    check(!p.IsOpenGround(f.defs) && p.IsRoughGround(f.defs) && p.IsFlatlands(f.defs),
+          "rough feature still flat");
+    p.rough_feature = false;
+    p.terrain = 1;
+    check(f.defs.terrains[1].IsHills() && p.IsHills(f.defs) && p.IsRoughGround(f.defs) &&
+          !p.IsFlatlands(f.defs) && !p.IsOpenGround(f.defs), "hills from definition");
+    check(f.view.GetTerrainClassType(classes) == 83 && GetTerrainClassType(classes, 0) == 90 &&
+          GetTerrainClassType(classes, 2) == -1, "class vector");
+    p.terrain = 2;
+    check(!p.IsOpenGround(f.defs) && !p.IsFlatlands(f.defs) && p.IsRoughGround(f.defs), "mountains");
+    p.terrain = 3;
+    check(p.IsOpenGround(f.defs) && !p.IsFlatlands(f.defs), "water can be open");
+    p.terrain = -2;
+    check(!p.IsHills(f.defs) && p.GetTerrainType() == -2 && f.view.GetTerrainClassType(classes) == -1,
+          "signed missing terrain");
+    check(!f.view.IsDistrict() && f.view.GetDistrictType() == -1 && !p.IsInternalOnlyDistrict(f.defs),
+          "absent district");
+    py::DistrictState d{1};
+    p.district = &d;
+    check(f.view.IsDistrict() && f.view.GetDistrictType() == 1 && p.IsInternalOnlyDistrict(f.defs),
+          "internal district");
+    d.type = 0;
+    check(!p.IsInternalOnlyDistrict(f.defs) && f.view.GetDistrictType() == 0, "live district type");
+}
+
+void features() {
+    Fixture f;
+    auto& p = f.live;
+    auto& storage = f.harvest;
+    Feature empty(nullptr, nullptr);
+    Feature direct(&storage, &f.p);
+    auto view = f.view.GetFeature();
+    check(!empty.IsValid() && direct.IsValid() && view.IsValid() && view.GetType() == -1 &&
+          !view.GetLayout() && view.GetDirection() == -1 && view.GetProperties().empty() &&
+          storage.feature_plots.empty(), "feature identity is independent of type");
+    p.feature = 1;
+    p.SetFeatureAsVolatile(true);
+    auto& data = storage.feature_plots[f.p.index];
+    data.SetDirection(5);
+    data.SetFeatureLayoutIndex(-1);
+    check(p.feature_volatile && view.GetType() == 1 && view.GetDirection() == 5 &&
+          data.GetFeatureLayoutIndex() == 65535 && !f.view.GetFeatureLayout(), "live feature fields");
+    p.SetFeatureAsVolatile(false);
+    data.SetFeatureLayoutIndex(65538);
+    auto& layout = storage.layouts[2];
+    layout = {16, 12};
+    check(!p.feature_volatile && data.GetFeatureLayoutIndex() == 2 &&
+          f.view.GetFeatureLayout() == &layout && view.GetLayout() == &layout &&
+          GetLayoutIndex(storage, 2) == &layout && GetLayout(storage, 8, 2) == &layout &&
+          !GetLayoutIndex(storage, 0) && !GetLayoutIndex(storage, 65538) &&
+          !GetLayout(storage, 0, -1) && !GetLayout(storage, 1, 2), "layout slot and wrapped location");
+    auto editable = f.view.EditFeature();
+    auto* properties = editable.EditProperties();
+    check(properties && properties == &view.GetProperties(), "borrow mutable properties");
+    (*properties)[0x4344acef].Set(3);
+    check(view.GetDirection() == 3, "keyed feature direction");
+    bool rejected = false;
+    try { (void)view.EditProperties(); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected, "const feature edit");
+    check(!p.IsForcedWorkedState(), "missing improvement");
+    p.improvement = 1;
+    check(!p.IsForcedWorkedState(), "missing property");
+    auto& flag = (*p.EditImprovement().EditProperties())[0xd4c291d2];
+    flag.Set(-9);
+    check(p.IsForcedWorkedState(), "negative forced state");
+    flag.Set(0);
+    check(!p.IsForcedWorkedState(), "zero forced state");
+}
+
+void resources() {
+    Fixture f;
+    auto& tile = f.build.tiles.at(f.p.index);
+    tile.SetResourceCount(-1);
+    check(tile.GetResourceCount() == 65535, "unsigned quantity");
+    tile.ChangeResourceCount(1);
+    check(tile.GetResourceCount() == 0, "wrap upward");
+    tile.ChangeResourceCount(-2);
+    tile.ChangeResourceCount(INT32_MAX);
+    check(tile.GetResourceCount() == 65533, "wrap downward and 32-bit overflow");
+    check(f.harvest.SetResourceCount(f.p, 77) && !tile.GetResourceCount(),
+          "manager clears quantity for missing resource");
+    f.live.resource = 1;
+    check(f.harvest.SetResourceCount(f.p, 65541) && tile.GetResourceCount() == 5, "live quantity");
+    SetStartingPlot(f.game.starts, f.p.index, true);
+    check(f.harvest.reveal.IsStartingPlot(f.p), "set start");
+    SetStartingPlot(f.game.starts, f.p.index, false);
+    check(!f.harvest.reveal.IsStartingPlot(f.p), "clear start");
+    unit_pillage::Route route;
+    check(!IsRouteBridged(route), "unbridged");
+    route.movement.bridged = true;
+    check(IsRouteBridged(route), "bridge bit independent of route type");
+    check(!f.view.IsUnit(), "empty plot");
+    f.grants.layer_zero_counts[f.p.index] = 1;
+    check(f.view.IsUnit(), "live count");
+    f.grants.layer_zero_counts[f.p.index] = 128;
+    check(!f.view.IsUnit(), "negative count");
+}
+
+void boundaries() {
+    Fixture f;
+    auto& v = f.view;
+    const auto& c = std::as_const(v);
+    check(&v.GetMap() == &f.map && v.IsAt(0, 2) && !v.IsAt(8, 2) && !v.IsAt(0, 1), "identity");
+    check(!v.GetArea() && !c.GetArea() && !v.GetLandmass() && !v.GetRegion() && !c.GetRegion(),
+          "unresolved geography");
+    std::vector<regions::Instance*> owners(f.map.GetPlotCount());
+    v.regions = owners;
+    // Region identities are borrowed opaque pointers and are never dereferenced here.
+    alignas(std::max_align_t) std::byte marker{};
+    auto* region = reinterpret_cast<regions::Instance*>(&marker);
+    owners[f.p.index] = region;
+    check(v.GetRegion() == region && c.GetRegion() == region, "live region owners");
+    auto& city = f.cities.plots[f.p.index];
+    city.landmass = 19;
+    f.cities.landmass_sizes[19] = 90;
+    check(v.GetLandmass() == &*f.cities.landmass_sizes.find(19), "landmass identity");
+    f.build.areas[1] = {};
+    f.build.areas[2] = {};
+    for (auto& tile : f.build.tiles) tile.area = 1;
+    v.GetArea()->second.counts.push_back(8);
+    check(v.GetAreaID() == 1 && c.GetArea() == &*f.build.areas.find(1) &&
+          c.GetArea()->second.counts.at(0) == 8, "mutable area");
+    const Id west = f.neighbor(4);
+    f.build.tiles[west].area = 2;
+    const Instance far{f.terrain, *f.map.GetPlot(4, 0)};
+    check(v.IsAdjacentToArea(2) && !far.IsAdjacentToArea(2) &&
+          v.SharesAdjacentArea(far), "shared first area, wrapped neighbor");
+    for (Id d = 0; d < 6; ++d) f.build.tiles[f.neighbor(d)].area = 2;
+    check(!v.SharesAdjacentArea(far), "disjoint neighborhoods");
+    check(!v.IsAdjacentOwned() && !v.IsAdjacentPlayer(0, false) &&
+          !v.IsAdjacentOwnedByOtherPlayer(0), "unowned neighbors");
+    auto& tile = f.yields.plots.at(west);
+    tile.owner = 5;
+    tile.terrain = 3;
+    check(v.IsAdjacentOwned() && v.IsAdjacentPlayer(5, false) && !v.IsAdjacentPlayer(5, true) &&
+          v.IsAdjacentOwnedByOtherPlayer(3) && !v.IsAdjacentOwnedByOtherPlayer(5),
+          "adjacent owned water");
+    tile.terrain = 0;
+    check(v.IsAdjacentPlayer(5, true), "adjacent owned land");
+    check(v.GetNearestLandPlot() == &f.p && v.GetNearestLandPlot(-1) == &f.p &&
+          v.GetNearestLandPlot(1) == f.map.GetPlot(west), "distance zero and first wrapped tie");
+    f.live.terrain = 3;
+    check(v.GetNearestLandPlot() == f.map.GetPlot(west) && v.GetNearestLandArea()->first == 2,
+          "water to land");
+    for (auto& entry : f.yields.plots) entry.terrain = 3;
+    check(!v.GetNearestLandPlot() && !v.GetNearestLandArea() && !v.GetNearestLandPlot(9),
+          "exhausted water map");
+}
+
+void rivers() {
+    Fixture f;
+    auto& v = f.view;
+    check(!v.IsRiver() && !v.IsFreshWater() && v.GetRiverCrossingCount() == 0 &&
+          v.GetRiverEFlowDirection() == -1 && !v.IsRiverConnection(-1) &&
+          !v.IsRiverCrossingFlowClockwise(6) && f.terrain.edges.empty(), "missing river record");
+    v.ChangeRiverCrossingCount(127);
+    check(v.IsRiver() && v.IsFreshWater() && f.live.river, "live river positive");
+    f.live.impassable = true;
+    check(!v.IsFreshWater(), "impassable before river");
+    f.live.impassable = false;
+    for (Id type : {2, 3}) {
+        f.live.terrain = type;
+        check(!v.IsFreshWater(), "mountain or water before river");
+    }
+    f.live.terrain = 0;
+    v.ChangeRiverCrossingCount(1);
+    check(v.GetRiverCrossingCount() == -128 && !v.IsRiver() && !f.live.river, "signed counter wrap");
+    v.ChangeRiverCrossingCount(-128);
+    check(v.GetRiverCrossingCount() == 0, "counter returns to zero");
+    auto& e = f.terrain.edges[f.p.index];
+    e.rivers = 10;
+    e.cliffs = 4;
+    e.flow = {3, 4, 5};
+    check(v.IsWOfRiver() && !v.IsNWOfRiver() && v.IsNEOfRiver() &&
+          !v.IsWOfCliff() && v.IsNWOfCliff() && !v.IsNEOfCliff(), "local edge order");
+    check(v.GetRiverEFlowDirection() == 3 && v.GetRiverSEFlowDirection() == 4 &&
+          v.GetRiverSWFlowDirection() == 5, "local flows");
+    e.river_count = 2;
+    e.river_crossings = 10;
+    RiverInfo info{};
+    v.GetRiverInfo(nullptr);
+    v.GetRiverInfo(&info);
+    check(info.flow == std::array<std::int8_t, 6>{3, 4, 5, -1, -1, -1} && info.count == 2 &&
+          info.crossings == 10 && info.edges == std::array<bool, 6>{true, false, true, false, false, false},
+          "only the three local edges populate river info");
+    e.rivers = 4;
+    e.cliffs = 10;
+    check(!v.IsWOfRiver() && v.IsNWOfRiver() && !v.IsNEOfRiver() &&
+          v.IsWOfCliff() && !v.IsNWOfCliff() && v.IsNEOfCliff(), "opposite local bits");
+    f.terrain.edges[f.neighbor(0)].flow[2] = 2;
+    f.terrain.edges[f.neighbor(4)].flow[0] = 0;
+    f.terrain.edges[f.neighbor(5)].flow[1] = 1;
+    for (Id d = 0; d < 6; ++d) {
+        check(v.IsRiverCrossingFlowClockwise(d), "clockwise flow lookup");
+        for (Id i = 0; i < 6; ++i) {
+            e.river_crossings = 1 << i;
+            check(v.IsRiverConnection(d) == (i == (d + 1) % 6 || i == (d + 5) % 6),
+                  "only flanking crossings connect");
+        }
+    }
+    e.flow[0] = 0;
+    const Instance edge{f.terrain, *f.map.GetPlot(0, 5)};
+    check(!v.IsRiverCrossingFlowClockwise(1) && !edge.IsRiverCrossingFlowClockwise(0),
+          "reversed or absent flow");
+    e.river_count = 0;
+    f.live.river = false;
+    f.live.feature = 1;
+    check(f.defs.features[1].IsAddsFreshWater() && v.IsFreshWater(), "center included");
+    f.live.feature = 0;
+    check(!v.IsFreshWater(), "feature without water");
+    const Id west = f.neighbor(4);
+    f.yields.plots[west].terrain = 3;
+    f.cities.plots[west].landmass = 2;
+    f.cities.landmass_sizes[2] = 1;
+    check(v.IsFreshWater(), "wrapped adjacent lake");
+    f.cities.landmass_sizes[2] = 100;
+    check(!v.IsFreshWater(), "sea excluded");
+    f.yields.plots[west].feature = 1;
+    check(v.IsFreshWater(), "adjacent fresh water feature");
+}
+
+void initialize() {
+    Fixture f;
+    const Id i = f.p.index;
+    unit_pillage::World pillage{f.build, f};
+    ResourceClimate climate;
+    builder::Routes routes{pillage, climate};
+    f.harvest.routes = &routes;
+    pillage.routes[i] = {1, {true, true, 2.0f}};
+    routes.route_era[i] = 7;
+    f.live.feature = f.live.improvement = f.live.resource = 3;
+    f.live.appeal = 9;
+    f.live.feature_volatile = f.live.impassable = f.live.pillaged = true;
+    f.live.EditDynamicProperties()[99].Set(12);
+    f.cities.EditCityAttributes(f.p);
+    f.harvest.feature_plots[i].layout = 3;
+    f.grants.layer_zero_counts[i] = 2;
+    f.build.tiles[i].area = 5;
+    f.build.tiles[i].resource_count = 4;
+    f.terrain.edges[i].river_count = 3;
+    SetStartingPlot(f.game.starts, i, true);
+    std::vector<regions::Instance*> owners(f.map.GetPlotCount());
+    const auto identity = Instance::Initialize(f.terrain, i, 65537, 32768, owners);
+    check(Instance::GetSerializationVersion() == 6 && identity.index == i &&
+          identity.location == PlotCoord{1, -32768}, "version and packed coordinates");
+    check(f.live.feature == -1 && f.live.terrain == -1 && f.live.improvement == -1 &&
+          f.live.resource == -1 && !f.live.appeal && !f.live.pillaged && !f.live.feature_volatile &&
+          !f.live.properties && !f.live.impassable && !f.cities.plots[i].HasCityAttributes() &&
+          f.cities.free_attributes.empty() && !f.harvest.feature_plots.contains(i) &&
+          !f.view.IsUnit() && !f.view.IsRiver() && !f.harvest.reveal.IsStartingPlot(f.p) &&
+          f.build.tiles[i].area == -1 && !f.build.tiles[i].resource_count &&
+          !pillage.routes[i].IsRoute() && !IsRouteBridged(pillage.routes[i]) &&
+          !routes.route_era.contains(i) && f.yields.plots[i + 1].terrain == 0,
+          "reset the selected live plot layers");
+    const auto blank = Instance::Default(f.terrain, i);
+    check(blank.location == PlotCoord::Default() && blank.index == i, "constructor sentinel");
+}
+
+} // namespace
+
+int main() {
+    try {
+        attributes();
+        workers();
+        terrain_flags();
+        features();
+        resources();
+        boundaries();
+        rivers();
+        initialize();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

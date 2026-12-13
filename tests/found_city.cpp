@@ -1403,6 +1403,14 @@ void test_recorded_plot_purchase() {
     check(f.w.yield_serial == 8 && f.w.yield_effects.size() == 8 && tile.yield_effect == 8 &&
           f.w.yield_effects.back().city == city.key && f.w.yield_effects.back().plot == 591 &&
           tile.valid_domains == 22, "yield effect follows center and first ring on supplied land");
+    // Comparison-only territory snapshot for case 63283, in yield-effect ID order.
+    constexpr std::array<Id, 8> plots_by_effect{502, 547, 501, 459, 458, 503, 546, 591};
+    for (Hash index = 0; index < plots_by_effect.size(); ++index) {
+        const auto& attr = f.w.GetCityAttributes(*f.map.GetPlot(plots_by_effect[index]));
+        check(attr.GetPlayer() == 0 && attr.purchased == WorkerCityID{0, first} &&
+              attr.GetPlotYieldEffect() == index + 1 && attr.valid_domains == 22 &&
+              attr.AreAllDomainsValid(22), "archived purchase plot owner, effect and domain mask");
+    }
     check(border.stored_q8 == 712 && list.size() == 14 && list.front() == 548 &&
           p.GetPlotPurchaseCost({20, 14}) == 75 && city.citizens.assigned == 1 && !city.queue.Front(),
           "new third-ring options without culture or production spending");

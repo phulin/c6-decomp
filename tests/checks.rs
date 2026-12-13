@@ -64,6 +64,7 @@ cpp_checks!(requirement_system);
 cpp_checks!(relations);
 cpp_checks!(monopolies);
 cpp_checks!(plot_yield);
+cpp_checks!(plot_views);
 cpp_checks!(plot_effects);
 cpp_checks!(appeal);
 cpp_checks!(resource_reveal);

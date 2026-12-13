@@ -57,10 +57,12 @@ struct Terrain {
     std::vector<Index> classes{};
     Index sight_modifier = 0, sight_through_modifier = 0;
 
+    [[nodiscard]] bool IsHills() const;
     [[nodiscard]] Index GetSightModifier() const;
     [[nodiscard]] Index GetSightThroughModifier() const;
     Index appeal = 0;
     [[nodiscard]] Index GetAppeal() const;
+    bool hills = false;
 };
 
 struct Feature {
@@ -74,8 +76,10 @@ struct Feature {
     [[nodiscard]] Index GetSightThroughModifier() const;
 
     [[nodiscard]] bool IsNoResource() const;
+    [[nodiscard]] bool IsAddsFreshWater() const;
     Index appeal = 0;
     [[nodiscard]] Index GetAppeal() const;
+    bool adds_fresh_water = false;
 };
 
 struct Resource {
@@ -397,6 +401,23 @@ struct Plot {
     const PlotYieldData* effects = nullptr;
     std::shared_ptr<PropertyMap> properties{};
     Index continent = -1;
+    bool rough_feature = false, feature_volatile = false;
+
+    [[nodiscard]] Index GetTerrainType() const;
+    [[nodiscard]] Index GetOwner() const;
+    [[nodiscard]] bool IsOwned() const;
+    [[nodiscard]] Index GetWonderType() const;
+    [[nodiscard]] bool IsInternalOnlyDistrict(const Definitions&) const;
+    [[nodiscard]] bool IsHills(const Definitions&) const;
+    [[nodiscard]] bool IsFlatlands(const Definitions&) const;
+    [[nodiscard]] bool IsOpenGround(const Definitions&) const;
+    [[nodiscard]] bool IsRoughGround(const Definitions&) const;
+    [[nodiscard]] bool IsCanyon() const;
+    [[nodiscard]] bool IsAllowImpassableMovement() const;
+    [[nodiscard]] bool HasSpecialImprovement() const;
+    [[nodiscard]] bool IsForcedWorkedState() const;
+    [[nodiscard]] bool IsKindOf(Hash type) const;
+    void SetFeatureAsVolatile(bool);
 
     [[nodiscard]] static bool IsFinalKindOf(Hash type);
     [[nodiscard]] const PropertyMap& GetDynamicProperties() const;

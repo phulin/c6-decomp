@@ -21,6 +21,14 @@ using initialization::Hash;
 using initialization::Id;
 using initialization::StartingUnit;
 
+struct CityAttributes1 {
+    Hash working = UINT32_MAX, owning = UINT32_MAX, district = UINT32_MAX;
+    std::int16_t valid_domains = 0;
+    Hash yield_effect = 0;
+    std::int8_t player = -1;
+    std::int16_t wonder = -1;
+};
+
 struct Plot {
     Id owner = -1, landmass = -1, continent = -1;
     bool water = false, impassable = false, city = false;
@@ -30,6 +38,20 @@ struct Plot {
     std::int16_t valid_domains = 0;
     Hash yield_effect = 0;
     std::uint16_t attributes = 0;
+    Hash district_id = UINT32_MAX; // Component ID, separate from the resolved district type.
+    void Initialize(plot_yield::Plot& live);
+    void Update(const CityAttributes1&, plot_yield::Plot& live);
+    [[nodiscard]] bool IsValid() const;
+    [[nodiscard]] Id GetPlayer() const;
+    void SetPlayer(Id player);
+    void SetOwningCity(Hash city);
+    void SetWorkingCity(Hash city);
+    void SetWorkingCity(WorkerCityID key);
+    void SetDistrict(Hash id);
+    [[nodiscard]] NotificationTarget GetDistrict() const;
+    [[nodiscard]] bool AreAllDomainsValid(Id mask) const;
+    void SetDomainTypeValid(Id domain, bool enabled);
+    void InitializeCityAttributes();
     [[nodiscard]] bool HasCityAttributes() const;
     void SetOwningCity(WorkerCityID);
     [[nodiscard]] Hash GetPlotYieldEffect() const;
@@ -327,6 +349,9 @@ struct World {
     [[nodiscard]] bool IsValidForDomain(const Map::Plot&, Id domain) const;
     void SetValidDomains(const Map::Plot&);
     void RestoreValidDomainData();
+    [[nodiscard]] const Plot& GetCityAttributes(const Map::Plot&) const;
+    [[nodiscard]] Id GetWorkerCount(const Map::Plot&) const;
+    [[nodiscard]] bool IsBeingWorked(const Map::Plot&) const;
     Plot& EditCityAttributes(const Map::Plot&);
     void ClearCityAttributes(const Map::Plot&);
     void SetOwner(const Map::Plot&, Id player, Hash city);

@@ -208,9 +208,9 @@ bool World::CanUnitRemoveFeature(const Plot* p, const StartingUnit* unit, bool, 
 // Linux XP2 RVA 0x2d0c470
 bool World::SetResourceCount(const Plot& p, Id count) {
     if (build.yields.plots.at(p.index).resource == -1) count = 0;
-    auto& current = build.tiles.at(p.index).resource_count;
-    if (current == count) return false;
-    current = static_cast<std::uint16_t>(count);
+    auto& tile = build.tiles.at(p.index);
+    if (tile.GetResourceCount() == count) return false;
+    tile.SetResourceCount(count);
     return true;
 }
 
@@ -228,7 +228,7 @@ bool World::SetResourceType(const Plot& p, Id resource, Id count) {
     };
     if (old != -1) change(old, -1);
     plot.resource = static_cast<std::int16_t>(resource);
-    tile.resource_count = static_cast<std::uint16_t>(count);
+    tile.SetResourceCount(count);
     if (resource != -1) change(resource, 1);
     else if (resource_removed) resource_removed(p, old);
     const auto& game = build.game.grants.game;
@@ -336,7 +336,7 @@ void World::RemoveFeature(const Plot& p, Hash depth) {
     }
     plot.feature = -1;
     build.game.plots.at(p.index).feature = -1;
-    tile.layout = 0;
+    tile.SetFeatureLayoutIndex(0);
     tile.SetDirection(-1);
     if (depth <= 1 && build.yields.defs.features[old].natural_wonder) {
         natural_wonders = add(natural_wonders, -1);

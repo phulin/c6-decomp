@@ -4,6 +4,7 @@
 #include "c6/district_placement.hpp"
 #include "c6/teleport_operations.hpp"
 #include "c6/terrain.hpp"
+#include "c6/plot_views.hpp"
 #include "c6/visibility.hpp"
 #include "c6/found_city_effects.hpp"
 #include "c6/formation_commands.hpp"
@@ -305,7 +306,7 @@ void World::SetValidDomains(const Map::Plot& p) {
     auto& tile = EditCityAttributes(p);
     tile.valid_domains = 0;
     for (Id domain : {0, 2, 4, 1}) {
-        if (IsValidForDomain(p, domain)) tile.SetDomainValid(movement::Plot::GetDomainMask(domain), true);
+        if (IsValidForDomain(p, domain)) tile.SetDomainTypeValid(domain, true);
     }
 }
 
@@ -316,9 +317,8 @@ bool Plot::HasCityAttributes() const {
 
 // Linux XP2 RVA 0x2bcac40
 void Plot::SetOwningCity(WorkerCityID key) {
-    owner = static_cast<std::int8_t>(key.owner);
-    purchased = WorkerCityID{owner, key.id};
-    if (working) working->owner = owner;
+    SetPlayer(key.owner);
+    SetOwningCity(key.id);
 }
 
 // Linux XP2 RVA 0x2a42610
@@ -334,43 +334,18 @@ void Plot::SetPlotYieldEffect(Hash id) {
 // Linux XP2 RVA 0x2bca790
 Plot& World::EditCityAttributes(const Map::Plot& p) {
     auto& tile = plots.at(p.index);
-    if (!tile.HasCityAttributes()) {
-        if (free_attributes.empty()) {
-            if (next_attribute > UINT16_MAX) throw std::length_error("city attribute slots exhausted");
-            tile.attributes = static_cast<std::uint16_t>(next_attribute++);
-        } else {
-            tile.attributes = free_attributes.front();
-            free_attributes.erase(free_attributes.begin());
-        }
-    }
+    if (!tile.HasCityAttributes()) tile.attributes = plot_views::AllocateAttributes(*this);
     return tile;
 }
 
 // Linux XP2 RVA 0x2bca7c0
 void World::ClearCityAttributes(const Map::Plot& p) {
     auto& tile = plots.at(p.index);
-    if (tile.HasCityAttributes()) {
-        if (tile.GetPlotYieldEffect()) RemovePlotYields(tile.GetPlotYieldEffect());
-        // SparseVector::Free inserts before the head or immediately after it.
-        auto pos = free_attributes.begin();
-        if (pos != free_attributes.end() && *pos < tile.attributes) ++pos;
-        free_attributes.insert(pos, tile.attributes);
-        tile.attributes = 0;
-    }
-    tile.owner = tile.district = -1;
-    tile.purchased.reset();
-    tile.working.reset();
-    tile.city = false;
-    tile.valid_domains = 0;
-    tile.SetPlotYieldEffect(0);
-    if (auto* rules = YieldRules()) {
-        auto& live = rules->plots.at(p.index);
-        live.owner = -1;
-        live.city_id = initialization::none;
-        live.district = nullptr;
-        live.wonder = -1;
-        live.effects = nullptr;
-    }
+    plot_views::DeallocateAttributes(*this, tile);
+    tile.InitializeCityAttributes();
+    plot_yield::Plot detached;
+    auto* rules = YieldRules();
+    tile.Initialize(rules ? rules->plots.at(p.index) : detached);
 }
 
 // Linux XP2 RVA 0x2a41a10
@@ -667,8 +642,7 @@ void World::SetWorkingCity(PlotCoord location, Id owner, Hash city) {
 // Linux XP2 RVA 0x2a42630
 void Plot::SetWorkingCity(Id, Hash city) {
     // Only the city ID is stored. The player comes from the owning city.
-    if (city == initialization::none) working.reset();
-    else working = WorkerCityID{owner, city};
+    SetWorkingCity(city);
 }
 
 // Linux XP2 RVA 0x2882a00
