@@ -5,6 +5,7 @@
 #include "c6/espionage.hpp"
 #include "c6/great_people.hpp"
 #include "c6/harvest.hpp"
+#include "c6/healing.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/relations.hpp"
 #include "c6/relics.hpp"
@@ -193,11 +194,8 @@ bool GrantYield::operator()(GoodyHut& hut, const Subject& target) {
 // Linux XP2 RVA 0x2358100
 bool AdjustUnitHeal::operator()(GoodyHut& hut, const Subject& target) const {
     auto& health = required(target.unit).health;
-    if (health.damage > 0) {
-        const auto after = static_cast<Int>(Hash(health.damage) - amount);
-        health.SetDamage(std::max(0, after), required(hut.health_effects));
-    }
-    return false;
+    if (health.damage <= 0) return false;
+    return combat::AdjustUnitHeal{amount}.Apply(health, required(hut.health_effects));
 }
 
 // Linux XP2 RVA 0x2357c50

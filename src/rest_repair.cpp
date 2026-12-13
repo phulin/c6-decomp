@@ -124,12 +124,7 @@ bool RestRepair::CanStart(const Manager& manager, const Operation&, std::optiona
         if (!plot || (!rules.religious_plot && *plot != manager.operations.location))
             throw std::invalid_argument("missing religious healing plot");
         const auto target = rules.religious_plot ? rules.religious_plot(*plot) : current;
-        const Int improvement = target.owned_plot && !target.improvement_pillaged
-            ? std::max(0, target.improvement_religious_rate) : 0;
-        Int rate = std::max(target.district_religious_rate, improvement);
-        rate = add(rate, modifier(health.religious_healing, territory));
-        if (target.owned_plot) rate = add(rate, target.city_extra_religious_heal);
-        return rate > 0;
+        return target.religious_rate(health, territory) > 0;
     }
     if ((territory == Territory::enemy || territory == Territory::neutral) && unit.embarked)
         return false;

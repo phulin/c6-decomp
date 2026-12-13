@@ -1,4 +1,6 @@
 #include "c6/rest_repair.hpp"
+#include "c6/healing.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -144,15 +146,16 @@ void repair_eligibility() {
     healing.strategic_resource = combat::HealingResource{false, 2, -2};
     check(!f.can(f.repair) && f.can(f.repair, true), "access needed even with positive owned stock");
     healing.strategic_resource->ignores_requirement = true;
-    healing.no_foreign_heal = true;
+    combat::PlayerHealing player;
+    healing.player = &player;
+    player.SetNoForeignHeal(true);
     check(!f.can(f.repair) && f.can(f.repair, true), "only full check sees territory veto");
-    healing.no_foreign_heal = false;
+    player.SetNoForeignHeal(false);
     health.healing = {-5, -10, -15};
     healing.owned_plot = healing.city = true;
-    healing.governor_extra_heal = 100;
     for (auto t : {Territory::enemy, Territory::neutral, Territory::friendly, Territory::none}) {
         healing.territory = t;
-        check(!f.can(f.repair), "zero rate despite city or governor");
+        check(!f.can(f.repair), "zero rate despite city");
     }
     health.healing = {-4, -9, -14};
     for (auto t : {Territory::enemy, Territory::neutral, Territory::friendly}) {
@@ -221,24 +224,30 @@ void religious_rate() {
     f.health.religious_healing = {-10, -100, -100};
     combat::HealingContext other{};
     other.territory = Territory::friendly;
-    other.owned_plot = true;
-    other.improvement_religious_rate = 10;
+    test::ConstructionFixture live;
+    const int rates[]{10};
+    combat::HealingWorld healing_world{world, live.cities, {}, districts, rates};
+    auto& tile = world.plots.at(map.GetPlotIndex(target));
+    tile.owner = f.health.owner = 0;
+    tile.city_id = live.city.key.id;
+    tile.improvement = 0;
+    other.world = &healing_world;
+    other.location = target;
     int calls = 0;
     f.rules.religious_plot = [&](PlotCoord location) {
         ++calls;
         check(location == target, "religion uses supplied plot");
-        other.district_religious_rate = GetReligionHealRate(map, districts, location);
         return other;
     };
     auto allowed = [&] { return f.repair.CanStart(f.manager, f.node, target, false); };
     check(f.can(f.repair, true) && !calls && !allowed(), "preview bypasses plot, full takes maximum");
-    other.city_extra_religious_heal = 1;
+    live.city.faith.ChangeExtraReligiousHeal(1);
     check(allowed(), "current enemy modifier plus target city bonus");
-    other.improvement_pillaged = true;
+    tile.pillaged = true;
     check(!allowed(), "pillaged improvement excluded");
-    other.city_extra_religious_heal = 2;
+    live.city.faith.ChangeExtraReligiousHeal(1);
     check(allowed(), "district and city after pillage");
-    other.owned_plot = false;
+    tile.owner = 2;
     check(!allowed(), "foreign city excluded");
     f.healing.territory = Territory::none;
     check(allowed(), "unclassified territory retains religious rate");

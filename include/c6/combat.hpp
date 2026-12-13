@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/geometry.hpp"
+
 #include <cstdint>
 #include <iosfwd>
 #include <optional>
@@ -79,6 +81,26 @@ struct HealingModifiers {
     std::int32_t friendly = 0;
 
     bool operator==(const HealingModifiers&) const = default;
+    void ChangeUniversalHealing(std::int32_t delta);
+    void ChangeFriendlyTerritoryHeal(std::int32_t delta);
+    void ChangeNeutralTerritoryHeal(std::int32_t delta);
+    void ChangeEnemyTerritoryHeal(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraFriendlyHeal() const;
+    [[nodiscard]] std::int32_t GetExtraNeutralHeal() const;
+    [[nodiscard]] std::int32_t GetExtraEnemyHeal() const;
+};
+
+struct HealthReligionModifiers {
+    std::int32_t enemy = 0, neutral = 0, friendly = 0;
+
+    bool operator==(const HealthReligionModifiers&) const = default;
+    void ChangeUniversalHealingReligion(std::int32_t delta);
+    void ChangeFriendlyTerritoryHealReligion(std::int32_t delta);
+    void ChangeNeutralTerritoryHealReligion(std::int32_t delta);
+    void ChangeEnemyTerritoryHealReligion(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraFriendlyHealReligion() const;
+    [[nodiscard]] std::int32_t GetExtraNeutralHealReligion() const;
+    [[nodiscard]] std::int32_t GetExtraEnemyHealReligion() const;
 };
 
 // Supply the converted dynamic property if present.
@@ -125,7 +147,10 @@ struct MeleeUnit {
     bool naval_domain = false;
     std::int32_t religious_strength = 0;
     HealingModifiers healing{};
-    HealingModifiers religious_healing{};
+    HealthReligionModifiers religious_healing{};
+
+    [[nodiscard]] const HealingModifiers& GetHealthModifiers() const;
+    [[nodiscard]] const HealthReligionModifiers& GetHealthReligionModifiers() const;
 
     [[nodiscard]] bool IsDead() const;
     void SetDamage(std::int32_t value, HealthEffects& effects);
@@ -164,20 +189,32 @@ struct HealingResource {
     std::int32_t imported = 0;
 };
 
-struct HealingContext {
-    bool has_plot = false;
-    Territory territory = Territory::none;
+struct PlayerHealing {
     bool no_foreign_heal = false;
     bool no_neutral_heal = false;
+    void SetNoForeignHeal(bool value);
+    void SetNoNeutralHeal(bool value);
+    [[nodiscard]] bool IsNoForeignHeal() const;
+    [[nodiscard]] bool IsNoNeutralHeal() const;
+};
+
+struct HealingWorld;
+
+struct HealingContext : PlayerHealing {
+    bool has_plot = false;
+    Territory territory = Territory::none;
     std::optional<HealingResource> strategic_resource;
     bool city = false;
     bool owned_plot = false;
-    // Supply only for the purchasing city's established governor.
-    std::int32_t governor_extra_heal = 0;
     std::int32_t district_religious_rate = 0;
     std::int32_t improvement_religious_rate = 0;
     bool improvement_pillaged = false;
-    std::int32_t city_extra_religious_heal = 0;
+    // Bind the player for shared restrictions and the world for live plot and city queries.
+    const PlayerHealing* player = nullptr;
+    const HealingWorld* world = nullptr;
+    PlotCoord location = PlotCoord::Default();
+    [[nodiscard]] const PlayerHealing& restrictions() const { return player ? *player : *this; }
+    [[nodiscard]] std::int32_t religious_rate(const MeleeUnit&, Territory current) const;
 };
 
 bool CanAccessResourceForUnitHealing(const HealingResource& resource);

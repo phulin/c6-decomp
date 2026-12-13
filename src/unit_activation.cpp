@@ -36,8 +36,8 @@ Int penalty(Int missing, Int demand, Int maximum) {
 }
 
 bool blocked(const combat::HealingContext& context) {
-    return (context.territory == combat::Territory::enemy && context.no_foreign_heal) ||
-           (context.territory == combat::Territory::neutral && context.no_neutral_heal);
+    return (context.territory == combat::Territory::enemy && context.restrictions().IsNoForeignHeal()) ||
+           (context.territory == combat::Territory::neutral && context.restrictions().IsNoNeutralHeal());
 }
 
 }  // namespace

@@ -147,57 +147,6 @@ std::int32_t float_q8(float value)
     return q8(truncate_to_i32(whole)) | fraction;
 }
 
-void change_healing(HealingModifiers& modifiers, Territory territory, std::int32_t delta)
-{
-    if (territory == Territory::all || territory == Territory::enemy) {
-        modifiers.enemy = add(modifiers.enemy, delta);
-    }
-    if (territory == Territory::all || territory == Territory::neutral) {
-        modifiers.neutral = add(modifiers.neutral, delta);
-    }
-    if (territory == Territory::all || territory == Territory::friendly) {
-        modifiers.friendly = add(modifiers.friendly, delta);
-    }
-}
-
-std::int32_t healing_rate(const MeleeUnit& unit, const HealingContext& context)
-{
-    const auto territory = context.territory;
-    if (unit.naval_domain) {
-        switch (territory) {
-        case Territory::friendly: return add(20, unit.healing.friendly);
-        case Territory::neutral: return unit.healing.neutral;
-        case Territory::enemy: return unit.healing.enemy;
-        default: return 0;
-        }
-    }
-
-    if (unit.religious_strength > 0) {
-        const auto improvement = context.owned_plot && !context.improvement_pillaged
-            ? std::max(0, context.improvement_religious_rate) : 0;
-        auto rate = std::max(context.district_religious_rate, improvement);
-        switch (territory) {
-        case Territory::friendly: rate = add(rate, unit.religious_healing.friendly); break;
-        case Territory::neutral: rate = add(rate, unit.religious_healing.neutral); break;
-        case Territory::enemy: rate = add(rate, unit.religious_healing.enemy); break;
-        default: break;
-        }
-        return context.owned_plot ? add(rate, context.city_extra_religious_heal) : rate;
-    }
-
-    std::int32_t rate = 0;
-    if (territory == Territory::friendly) {
-        rate = add(context.city ? 20 : 15, unit.healing.friendly);
-    } else if (!unit.embarked) {
-        if (territory == Territory::enemy) {
-            rate = add(5, unit.healing.enemy);
-        } else if (territory == Territory::neutral) {
-            rate = add(10, unit.healing.neutral);
-        }
-    }
-    return context.owned_plot ? add(rate, context.governor_extra_heal) : rate;
-}
-
 std::int32_t health_and_fuel(const MeleeUnit& unit)
 {
     std::int32_t modifier = 0;
@@ -271,6 +220,7 @@ std::int32_t GetStrengthReductionForDamage(std::int32_t damage_percent, std::int
     return q8_multiply(float_q8(static_cast<float>(damage_percent) * 0.01f), adjusted);
 }
 
+// Linux XP2 RVA 0x2c27600
 std::int32_t GetMaxDamage(std::optional<std::int32_t> override_value)
 {
     return override_value.value_or(max_hit_points);
@@ -319,44 +269,6 @@ bool DoDelayedDeath(MeleeUnit& unit, DeathEffects& effects)
     }
     effects.Kill(unit, false, -1);
     return true;
-}
-
-void MeleeUnit::ChangeTerritoryHealing(Territory territory, std::int32_t delta)
-{
-    change_healing(healing, territory, delta);
-}
-
-void MeleeUnit::ChangeTerritoryHealingReligion(Territory territory, std::int32_t delta)
-{
-    change_healing(religious_healing, territory, delta);
-}
-
-bool CanAccessResourceForUnitHealing(const HealingResource& resource)
-{
-    return resource.ignores_requirement || add(resource.owned, resource.imported) >= 1;
-}
-
-void HealUnit(MeleeUnit* unit, const HealingContext& context, HealthEffects& effects)
-{
-    if (!unit || !unit->eligible_to_heal || unit->delayed_death || !context.has_plot) {
-        return;
-    }
-    if (context.strategic_resource) {
-        const auto& resource = *context.strategic_resource;
-        if (!CanAccessResourceForUnitHealing(resource) && resource.owned <= 0) {
-            return;
-        }
-    }
-    if ((context.territory == Territory::enemy && context.no_foreign_heal)
-        || (context.territory == Territory::neutral && context.no_neutral_heal)) {
-        return;
-    }
-    const auto rate = healing_rate(*unit, context);
-    if (rate > 0) {
-        const auto previous = unit->damage;
-        unit->ChangeDamage(-rate, effects);
-        effects.UnitHealed(*unit, rate, subtract(previous, unit->damage));
-    }
 }
 
 std::int32_t MeleeUnit::GetEraStrengthModifier() const

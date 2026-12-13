@@ -345,7 +345,7 @@ void check_healing_modifiers()
     unit.ChangeTerritoryHealingReligion(Territory::friendly, 9);
     unit.ChangeTerritoryHealingReligion(static_cast<Territory>(4), 123);
     check(unit.healing == HealingModifiers{-2, 5, i32_min + 2}, "ordinary healing uses wrapped territory changes");
-    check(unit.religious_healing == HealingModifiers{3, -8, 8}, "religious modifiers stored separately");
+    check(unit.religious_healing == HealthReligionModifiers{3, -8, 8}, "religious modifiers stored separately");
 }
 
 void check_healing_gates()
@@ -399,7 +399,6 @@ void check_healing_rates()
     unit.healing = {2, 3, 4};
     HealingContext context;
     context.has_plot = true;
-    context.governor_extra_heal = 6;
     auto expect = [&](Territory territory, std::int32_t rate, std::string_view message) {
         HealthLog log;
         context.territory = territory;
@@ -415,15 +414,14 @@ void check_healing_rates()
     expect(Territory::neutral, 0, "no embarked neutral healing");
     expect(Territory::friendly, 19, "embarked friendly healing");
     context.owned_plot = context.city = true;
-    expect(Territory::friendly, 30, "garrison plus governor");
+    expect(Territory::friendly, 24, "friendly garrison");
     unit.religious_strength = 1;
     unit.religious_healing = {1, 2, 3};
     context.district_religious_rate = 9;
     context.improvement_religious_rate = 12;
-    context.city_extra_religious_heal = 4;
-    expect(Territory::friendly, 19, "higher improvement replaces district plus religious bonuses");
+    expect(Territory::friendly, 15, "higher improvement replaces district plus religious territory");
     context.improvement_pillaged = true;
-    expect(Territory::friendly, 16, "pillaged improvement");
+    expect(Territory::friendly, 12, "pillaged improvement");
     context.improvement_pillaged = context.owned_plot = false;
     expect(Territory::neutral, 11, "foreign plot excludes improvement and purchasing city");
     expect(Territory::enemy, 10, "religious enemy bonus survives embarkation");

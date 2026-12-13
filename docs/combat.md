@@ -99,11 +99,62 @@ The following addresses refer to the same Linux XP2 binary as above.
 | `0x2bf4d38`–`0x2bf50e3` | Naval uses 20/0/0 plus ordinary modifiers in friendly/neutral/enemy territory. Other units with positive religious strength take the larger of district rate and positive intact owned improvement rate, then religious territory and owned purchasing city extras. Remaining units use 15/10/5, with 20 in a friendly city. Embarkation suppresses ordinary neutral and enemy rates including modifiers. Only this last branch adds the owned purchasing city's established governor bonus. |
 | `0x2bf5051` | A positive rate always calls instance ChangeDamage with its negative, then signals UnitHealed with the rate and the before-minus-after difference, even when zero HP was restored. Eligibility is unchanged. |
 
-The caller supplies eligibility (see movement restoration), diplomatic
-territory, plot ownership, definition and resource values, and district,
-improvement, city and governor queries. Absent bonuses are zero. Naval domain
-is independent of formation class. Stock rates and the strategic minimum
-come from the base global parameters XML. No local RNG draw occurs.
+### Live healing inputs
+
+Bind `HealingContext::world` to a `HealingWorld` with the map yield layers,
+city roster, governor managers by player, the healing player's districts and
+improvement definition rates. Keep `location` current with the unit and set
+`has_plot` for a placed unit. The turn manager refreshes the placement flag
+and eligibility. Supply diplomatic territory separately from ownership,
+along with the definition and strategic resource inputs. A bound
+`PlayerHealing` shares the player's current prohibitions with the unit and
+its [orders](rest_repair.md). Without those bindings, isolated tests can
+supply plot flags, district and improvement rates and local prohibitions.
+City and governor bonuses require the live stores.
+
+`GetPurchasedByCity` at `0x2a41fc0` checks the plot's owning city ID, then
+uses the owner's city manager to find the slot. The working city is
+irrelevant. HealUnit reads the purchasing city's religion at `0x2bf4f96`
+or queries the city's owner's assigned governor at `0x2bf502b`. It checks
+establishment before reading the governor's current bonus. The land branch
+still performs this check when embarkation or unclassified territory left
+the base rate at zero. Naval domain is independent of formation class.
+Stock rates and the strategic minimum come from the base global parameters
+XML.
+
+### Healing effects and combat requirements
+
+The [function records](functions/core.tsv) identify each effect and its
+direct tests. Numeric arguments arrive in signed Q8 and convert by arithmetic
+right shift. Both territory effects store the amount before checking the
+exact Type string. Valid values are `ALL`, `FRIENDLY`, `NEUTRAL` and `ENEMY`.
+Apply and Remove succeed even with a null subject. Governor establishment
+and removal can attach and detach `AdjustExtraHealGovernor` through the
+[governor manager](governors.md).
+
+* `AdjustDisableHealing` writes one player flag. Foreign selects enemy
+  territory, otherwise the effect selects neutral. Removal writes the
+  inverse of Disable. Both arguments default to false.
+* `AdjustUnitHeal` writes only on positive damage. It calls SetDamage
+  directly, can clear a leading Heal order and returns false after the
+  write. The [village](village.md) reward uses the same body. The
+  post-combat effect instead changes the attack actor's cumulative bonus.
+* `GrantHealAfterAction` toggles the movement permission read during action
+  processing. Explicit removal clears it even though SupportsRemove returns
+  false.
+* `CombatQueries` registers two constant requirements. Bind the proposed
+  combat and context player interfaces and the MinimumAmount argument.
+  OpponentIsWounded requires the attacking player and a defender with
+  positive damage. UnitDamageMinimum compares the defender's signed damage
+  inclusively with the threshold. It rejects initialization when the
+  proposal interface is absent. Both snapshot their result at initialization.
+
+The supplied `c6-re/docs/linux-unit-healing.md` notes and the pinned XP2
+disassembly support these branches. The tests use synthetic state, including
+the live governor, city, district, operation and movement records. No
+original-engine comparison ran for this path. The audited healing functions
+make no direct RNG draw. Proposal generation, modifier argument resolution,
+signal subscribers and any draws they perform remain caller responsibilities.
 
 Forward the Kill callback to `unit_lifetime::Manager` for units owned by
 the starting roster. The manager handles nearby formations, paired units,

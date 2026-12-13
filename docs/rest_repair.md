@@ -41,14 +41,14 @@ the damage handler reads it.
 ### Rate for Rest/Repair
 
 The full check uses the actor's current diplomatic territory. Positive
-religious strength takes precedence over naval rules. Supply the target
-plot's owner match, district rate, improvement rate and pillage state, and
-purchasing city's extra religious healing through `Rules::religious_plot`.
-For the current plot the default is the live healing context. Use zero for
-absent improvement and city bonuses. The higher of district and positive
-owned intact improvement applies, then the territory modifier and owned
-city extra. For the district rate pass the owner's districts in container
-order to `GetReligionHealRate`. Only completed districts allowing a Holy
+religious strength takes precedence over naval rules. Return a
+[healing context](combat.md#live-healing-inputs) for the target location
+from `Rules::religious_plot`. For the current plot the default is the
+unit's healing context. The higher of the district and positive owned
+intact improvement rates applies, then the territory modifier and the
+owned purchasing city's live religion bonus. The shared healing world
+passes the owner's districts in container order to `GetReligionHealRate`.
+Only completed districts allowing a Holy
 City within distance one qualify. The maximum starts at zero. Each product
 uses whole Faith, including base building changes on that district's plot.
 Building rows use the initialized collection order and exclude missing,

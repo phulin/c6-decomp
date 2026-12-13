@@ -118,6 +118,13 @@ struct AdjustCanFaithPurchaseDistricts {
     bool Remove(Governors&, Instance&) const;
 };
 
+struct AdjustExtraHealGovernor {
+    Int amount = 0;
+    bool Initialize(std::optional<Int> amount_q8);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
 struct AdjustFeatureNoImprovementAppealGovernor {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8);
@@ -159,7 +166,8 @@ struct Modifier {
         AdjustCanFaithPurchaseDistricts, AdjustFeatureNoImprovementAppealGovernor,
         AdjustCityYieldModifierPerGovernorTitle, AdjustCityAmenitiesFromGovernors,
         GovernorAdjustCityTokensGranted, GovernorAdjustCityTokensGrantedModifier,
-        GovernorAdjustCityCopyLuxuriesForImport, GovernorAdjustCityCopyStrategicsForImport> effect;
+        GovernorAdjustCityCopyLuxuriesForImport, GovernorAdjustCityCopyStrategicsForImport,
+        AdjustExtraHealGovernor> effect;
     std::string id{}; // Optional explicit join to the modifier library.
 };
 
@@ -213,6 +221,10 @@ struct Instance {
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 
     Int resource_power_change = 0, faith_purchase_districts = 0;
+
+    Int extra_heal = 0;
+    void ChangeExtraHeal(Int delta);
+    [[nodiscard]] Int GetExtraHeal() const;
 
     Int feature_no_improvement_appeal = 0;
     void ChangeFeatureNoImprovementAppealModifier(Int delta);

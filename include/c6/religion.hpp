@@ -382,6 +382,9 @@ struct CityReligion {
     bool ignore_pressure = false;
     bool ignore_combat = false;
     Id religious_combat_bonus = 0;
+    Id extra_religious_heal = 0;
+    void ChangeExtraReligiousHeal(Id delta);
+    [[nodiscard]] Id GetExtraReligiousHeal() const;
     void ChangeReligiousCombatBonus(Id delta);
     [[nodiscard]] Id GetReligiousCombatBonus() const;
     [[nodiscard]] bool IsReligionIgnoreCombat() const;

@@ -1,4 +1,5 @@
 #include "c6/melee_operations.hpp"
+#include "c6/healing.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
 #include "c6/npc.hpp"
@@ -1330,13 +1331,18 @@ void aftermath() {
     Fixture f;
     auto r = f.result();
     auto& w = f.combat_world;
-    f.a.actor.post_combat_heal = 11;
+    combat::AdjustUnitPostCombatHeal bonus;
+    check(bonus.Initialize({}) && bonus.amount == 0 && bonus.Initialize(10 * 256 + 1),
+          "post-combat effect reads integer amount");
+    combat::ChangePostCombatHeal(f.a.actor, 1);
+    check(bonus.Apply(f.a.actor) && f.a.actor.GetPostCombatHeal() == 11, "post-combat bonus stacks");
     f.a.unit.health.damage = 9;
     w.AwardPostCombatEffects(r);
     check(f.a.unit.health.damage == 9 && f.a.actor.GetPostCombatHeal() == 11, "heal only after a kill");
     f.d.unit.health.damage = 100;
     w.AwardPostCombatEffects(r);
     check(!f.a.unit.health.damage && f.hits == std::vector<Id>{0}, "winner heals through instance damage");
+    check(bonus.Remove(f.a.actor) && f.a.actor.GetPostCombatHeal() == 1, "remove only the effect's amount");
     diplomacy::PlayerDiplomacy a, d;
     War war{[&](Id owner, Id) {
         using city_range_attack::Weariness;

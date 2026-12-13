@@ -1,0 +1,125 @@
+#pragma once
+
+#include "c6/combat.hpp"
+#include "c6/requirements.hpp"
+
+#include <map>
+#include <span>
+
+namespace c6::found_city { struct Record; struct World; }
+namespace c6::governors { struct Governors; }
+namespace c6::modifiers { class RequirementSystem; }
+namespace c6::movement { struct Unit; }
+namespace c6::plot_yield { struct Rules; }
+namespace c6::ranged_operations { struct Actor; }
+namespace c6::religion { struct CityReligion; }
+namespace c6::rest_repair { struct District; }
+
+namespace c6::combat {
+
+// Bind the shared city and plot stores. Districts are those of the healing
+// unit's player. Improvement rates are indexed by definition collection index.
+struct HealingWorld {
+    const plot_yield::Rules& plots;
+    const found_city::World& cities;
+    std::map<std::int32_t, const governors::Governors*> governors{};
+    std::span<const rest_repair::District> districts{};
+    std::span<const std::int32_t> improvement_rates{};
+    [[nodiscard]] const found_city::Record* GetPurchasedByCity(PlotCoord) const;
+};
+
+struct AdjustUnitHeal {
+    std::int32_t amount = 0;
+    bool Initialize(std::optional<std::int32_t> amount_q8);
+    bool Apply(MeleeUnit&, HealthEffects&) const;
+    bool Remove(MeleeUnit&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustUnitHealingModifiers {
+    std::int32_t amount = 0;
+    Territory territory = Territory::none;
+    bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
+    bool Apply(MeleeUnit*) const;
+    bool Remove(MeleeUnit*) const;
+};
+
+struct AdjustUnitHealingReligionModifiers {
+    std::int32_t amount = 0;
+    Territory territory = Territory::none;
+    bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
+    bool Apply(MeleeUnit*) const;
+    bool Remove(MeleeUnit*) const;
+};
+
+struct AdjustCityReligiousHeal {
+    std::int32_t amount = 0;
+    bool Initialize(std::optional<std::int32_t> amount_q8);
+    bool Apply(religion::CityReligion&) const;
+    bool Remove(religion::CityReligion&) const;
+};
+
+struct AdjustDisableHealing {
+    bool disable = false, foreign = false;
+    bool Initialize(std::optional<bool> disable, std::optional<bool> foreign);
+    bool Apply(PlayerHealing&) const;
+    bool Remove(PlayerHealing&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+// These counters already live on the movement unit and the combat actor.
+void SetHealAfterAction(movement::Unit&, bool);
+[[nodiscard]] bool CanHealAfterAction(const movement::Unit&);
+
+struct GrantHealAfterAction {
+    bool Apply(movement::Unit&) const;
+    bool Remove(movement::Unit&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+void ChangePostCombatHeal(ranged_operations::Actor&, std::int32_t delta);
+
+struct AdjustUnitPostCombatHeal {
+    std::int32_t amount = 0;
+    bool Initialize(std::optional<std::int32_t> amount_q8);
+    bool Apply(ranged_operations::Actor&) const;
+    bool Remove(ranged_operations::Actor&) const;
+};
+
+struct ProposedCombat {
+    const MeleeUnit* attacker = nullptr;
+    std::optional<std::int32_t> attacking_district_owner{};
+    const MeleeUnit* defender = nullptr;
+    [[nodiscard]] bool PlayerIsAttacking(std::int32_t owner) const;
+};
+
+struct CombatQueries {
+    std::function<const ProposedCombat*(const requirements::Object&)> proposal;
+    std::function<std::optional<std::int32_t>(const requirements::Object&)> player;
+    std::function<std::optional<std::int32_t>(const requirements::Parameters&)> minimum_amount_q8{};
+    bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name) const;
+};
+
+// Both native leaves store a constant state at initialization.
+class CombatCondition : public requirements::SimpleRequirement {
+public:
+    explicit CombatCondition(CombatQueries queries) : queries_(std::move(queries)) {}
+    requirements::State Test() override { return state_; }
+protected:
+    CombatQueries queries_;
+    requirements::State state_ = requirements::NeverMet;
+};
+
+struct OpponentIsWounded final : CombatCondition {
+    using CombatCondition::CombatCondition;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const requirements::Parameters&) override;
+};
+
+struct UnitDamageMinimum final : CombatCondition {
+    using CombatCondition::CombatCondition;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const requirements::Parameters&) override;
+};
+
+} // namespace c6::combat
