@@ -14,6 +14,7 @@
 #include "c6/score.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/yield_effects.hpp"
+#include "c6/yield_monitor.hpp"
 
 #include <algorithm>
 #include <array>
@@ -185,6 +186,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         [this](const auto& message) { context.BroadcastMessage(message); }};
     py::Definitions defs{{0, 1, 2, 3, 4, 5}};
     py::Rules terrain{map, defs};
+    trade::Manager routes{map};
+    yield_monitor::Context yields{{terrain, routes, turns}};
     orders::Registry registry;
     NotificationManager notices;
     Id requested = -1;
@@ -517,6 +520,14 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second, const std::
     owners.RefreshViews();
     messages.Initialize();
     messages.BindTurns(turns, *this);
+    yield_monitor::EditInstance(yields).Initialize();
+    messages.signal = [this](Hash event) { yields.Send(event); };
+    routes.effects.started = [this](const trade::Route& route) {
+        yields.Send(0x5d706996, {0, route.origin, route.destination});
+    };
+    routes.effects.ended = [this](const trade::Route& route, bool) {
+        yields.Send(0x5d706996, {0, route.origin, route.destination});
+    };
     owners.effects.update_blocking = [this](Id id) { UpdateEndTurnBlockingState(id); };
     command_world.purchase = [this](found_city::Record& record) -> const CityPurchase* {
         const auto it = capitals.find(record.key.owner);

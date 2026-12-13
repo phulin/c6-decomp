@@ -7,6 +7,7 @@
 #include "c6/quests.hpp"
 #include "c6/random_events.hpp"
 #include "c6/trade.hpp"
+#include "c6/yield_monitor.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/weather.hpp"
 #include "c6/capabilities.hpp"
@@ -1007,6 +1008,11 @@ void post_load() {
     std::stringstream in;
     in << source.stream;
     f.stream.plots = &f.world;
+    trade::Manager routes{f.map};
+    yield_monitor::Context observer{{f.yields, routes, f.processor}};
+    f.stream.monitor = &observer;
+    f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
+                     {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
     f.cities.BindPlotYields(f.yields);
     f.defs.districts[2].internal_only = true;
     const ZoningDefinition zone{.hash = 301, .canal = true};
@@ -1050,6 +1056,9 @@ void post_load() {
     check(valid(20, 1) && valid(21, 1) && !valid(25, 1) && valid(30, 1) && valid(60, 4) &&
           f.yields.plots[20].effects && f.cities.yield_effects.size() == 1,
           "working plot effect, canals, adjacent city, incomplete district and completed bridge");
+    check(observer.monitor.plot_yields.size() == f.map.GetPlotCount() &&
+          observer.monitor.plot_yields[21][0] == f.defs.city_food && observer.monitor.bindings.size() == 4 &&
+          std::ranges::find(f.steps, S::yield_monitor) == f.steps.end(), "monitor sees restored city center");
     check(removed == std::vector<Hash>{2, 3} && owner.cities.empty(), "destroy in recycled city order");
     check(f.game.GetAlive() == std::vector<Id>{0} && !f.processor.players[1].alive &&
           f.game.GetWasEverAlive() == std::vector<Id>{4, 0, 1} && rng(f.gameplay) == rng(source.gameplay),

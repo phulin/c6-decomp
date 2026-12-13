@@ -11,6 +11,7 @@
 #include "c6/placement_rules.hpp"
 #include "c6/climate.hpp"
 #include "c6/victory.hpp"
+#include "c6/yield_monitor.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -244,7 +245,8 @@ void post_load(GameStream& stream) {
     auto& game = stream.game;
     game.InitializeLocalPlayer();
     restore_plots(stream);
-    stream.run(RestoreStep::yield_monitor);
+    if (stream.monitor) yield_monitor::EditInstance(*stream.monitor).Initialize();
+    else stream.run(RestoreStep::yield_monitor);
     if (game.graphs) {
         game.graphs->techs.InitializePostLoad();
         game.graphs->culture.InitializePostLoad();

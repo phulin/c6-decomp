@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x2c660d0	c6::yield_monitor::Instance::Initialize	tests/yield_monitor.cpp setup, tests/game_stream.cpp post_load	implemented	Initialized map, definitions and trade manager with matching yield counts. Synthetic fixtures only.
+0x2c660f0	c6::yield_monitor::Instance::InitializePlotYields	tests/yield_monitor.cpp plots	implemented	Uses the live turn processor's local observer and plot yield rules.
+0x2c661f0	c6::yield_monitor::Instance::InitializeTradeYields	tests/yield_monitor.cpp routes	implemented	Active trade graph in manager iteration order.
+0x2c662b0	c6::yield_monitor::Instance::RegisterEvents	tests/yield_monitor.cpp events	implemented	Per-game delivery table with empty cache callback at 0x2c66950. Host supplies events outside hotseat messages and route hooks.
+0x2c663d0	c6::yield_monitor::Instance::Uninitialize	tests/yield_monitor.cpp setup	implemented	Only the plot cache is cleared. Event dispatcher lifetime is external.
+0x2c66430	c6::yield_monitor::Instance::OnMessagesProcessed	tests/yield_monitor.cpp events	implemented	Active humans come from the live processor.
+0x2c66450	c6::yield_monitor::Instance::OnTradeRouteActivityChanged	tests/yield_monitor.cpp routes	implemented	Typed event supplies directed city pair.
+0x2c665a0	c6::yield_monitor::Instance::OnTunerRequestUpdate	tests/yield_monitor.cpp events	implemented	Typed request hash supplied externally. No script system.
+0x2c665d0	c6::yield_monitor::Instance::OnRandomEventOccurred	tests/yield_monitor.cpp events	implemented	Host delivers random event.
+0x2c665f0	c6::yield_monitor::Instance::CheckForPlotYieldChanges	tests/yield_monitor.cpp plots	implemented	Stable map and yield catalog. Synchronous report hooks supplied externally.
+0x2c66740	c6::yield_monitor::Instance::OnTradeRouteAdded	tests/yield_monitor.cpp routes	implemented	Live trade manager scalar Q8 queries for both endpoints.
+0x2c668b0	c6::yield_monitor::Instance::CheckForTradeYieldChanges	tests/yield_monitor.cpp routes, unmatched	implemented	Includes visitor at 0x2c66a30. Only the lower bound end is checked. Report hook supplied externally.
+0x2c66940	c6::yield_monitor::EditInstance	tests/yield_monitor.cpp setup	implemented	One mutable instance per simulation context.
+0x2c67050	c6::yield_monitor::Instance::TradeYieldsKey::TradeYieldsKey	tests/yield_monitor.cpp keys	implemented	Directed city IDs.
+0x2c67090	c6::yield_monitor::Instance::TradeYieldsKey::operator!=	tests/yield_monitor.cpp keys	implemented	City component type implicit.
+0x2c67660	c6::yield_monitor::Instance::TradeYieldsKey::operator<	tests/yield_monitor.cpp keys	implemented	Packed unsigned component IDs.

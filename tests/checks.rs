@@ -97,6 +97,7 @@ cpp_checks!(relations);
 cpp_checks!(monopolies);
 cpp_checks!(economic_stream);
 cpp_checks!(plot_yield);
+cpp_checks!(yield_monitor);
 cpp_checks!(plot_views);
 cpp_checks!(map_instance);
 cpp_checks!(configuration_map, configuration_utility);

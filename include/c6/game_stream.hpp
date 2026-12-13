@@ -6,6 +6,7 @@ namespace c6::deals { class Manager; }
 namespace c6::elimination { struct World; }
 namespace c6::messages { struct PauseState; }
 namespace c6::wonders { struct World; }
+namespace c6::yield_monitor { struct Context; }
 namespace c6 { struct ZoningDefinition; }
 
 namespace c6::initialization {
@@ -61,6 +62,7 @@ struct GameStream {
     wonders::World* plots = nullptr;
     std::span<const ZoningDefinition> districts{};
     RuleStream rules{};
+    yield_monitor::Context* monitor = nullptr;
 
     void Uninitialize();
     void Reset();
