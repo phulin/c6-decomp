@@ -1,4 +1,6 @@
+#include "c6/map/game_core_map_component_id_vector.hpp"
 #include "c6/utilities.hpp"
+#include "c6/culture_operations.hpp"
 #include "c6/heroes.hpp"
 #include "c6/player_events.hpp"
 #include "c6/teleport_operations.hpp"
@@ -162,7 +164,10 @@ GrantPlayer& StartingGrants::State(Id owner) {
     auto* parent = static_cast<Hash>(owner) < game.players.size() ? &game.players[owner] : nullptr;
     GrantPlayer state{Treasury{owner}, religion::PlayerReligion{owner, slot.level, slot.IsMajor()},
         research::PlayerTechs{parent}, civics::PlayerCulture{civics, parent}, policies::PlayerPolicies{policies},
-        research::ResearchEffects{.player = owner, .team = slot.team, .boost_manager = boost_manager}};
+        research::ResearchEffects{}};
+    state.research_effects.player = owner;
+    state.research_effects.team = slot.team;
+    state.research_effects.boost_manager = boost_manager;
     if (parent) state.techs.Initialize(techs, *parent);
     else state.techs.Reset(techs);
     state.grants = this;
@@ -206,6 +211,17 @@ const UnitType* StartingGrants::FindUnitDefinition(Hash key) const {
     const auto it = std::find_if(types.rbegin(), types.rend(),
         [key](const UnitType& type) { return type.hash == key; });
     return it == types.rend() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x290b650
+Id StartingGrants::FindIndex(Hash key) const {
+    const auto* type = FindUnitDefinition(key);
+    return type ? static_cast<Id>(type - types.data()) : -1;
+}
+
+// Linux XP2 RVA 0x2907780
+Id StartingGrants::FindIndex(const char* name) const {
+    return FindIndex(MakeHash(name));
 }
 
 Id StartingGrants::ConfiguredEra() const {
@@ -552,6 +568,11 @@ const Occupant* FindOccupant(const std::vector<Occupant>& units, Occupant unit) 
     return it == units.end() ? nullptr : &*it;
 }
 
+// Linux XP2 RVA 0x2bf1050
+void AddOccupant(std::vector<Occupant>& units, Occupant unit) {
+    if (!FindOccupant(units, unit)) units.push_back(unit);
+}
+
 // Linux XP2 RVA 0x2a4ed80
 bool RemoveOccupant(std::vector<Occupant>& units, Occupant unit) {
     const auto it = std::ranges::find(units, unit);
@@ -766,7 +787,7 @@ bool UnitLayer::Add(Occupant unit, Hash index) {
     if (index >= grid_size) return false;
     auto [it, created] = plots.try_emplace(index);
     if (created) ++allocations;
-    if (!FindOccupant(it->second, unit)) it->second.push_back(unit);
+    AddOccupant(it->second, unit);
     return true;
 }
 
@@ -808,13 +829,24 @@ std::span<const Occupant> UnitContainer::GetUnits(Id x, Id y, Id layer) const {
     return {};
 }
 
-// Linux XP2 RVA 0x2a4e7f0
+// Linux XP2 RVA 0x27f3fa0
 void UnitContainer::AddUnit(Occupant unit, PlotCoord location, Id layer, const Map& map) {
-    AddLayer(layer, map).Add(unit, location);
+    AddUnit(unit, location.x, location.y, layer, map);
+}
+
+// Linux XP2 RVA 0x2a4e7f0
+void UnitContainer::AddUnit(Occupant unit, Id x, Id y, Id layer, const Map& map) {
+    AddLayer(layer, map).Add(unit, {x, y});
+}
+
+// Linux XP2 RVA 0x27f4010
+Id UnitContainer::RemoveUnit(Occupant unit, PlotCoord location, Id layer) {
+    return RemoveUnit(unit, location.x, location.y, layer);
 }
 
 // Linux XP2 RVA 0x2a4e820
-Id UnitContainer::RemoveUnit(Occupant unit, PlotCoord location, Id layer) {
+Id UnitContainer::RemoveUnit(Occupant unit, Id x, Id y, Id layer) {
+    const PlotCoord location{x, y};
     Id last = -1;
     for (auto& grid : layers) {
         if ((layer == -1 || grid.id == layer) && grid.Remove(unit, location)) last = grid.id;
@@ -937,6 +969,32 @@ Id StartingGrants::Set(StartingUnit& unit, Id x, Id y, Hash options, Hash valida
 // Linux XP2 RVA 0x2c41520
 Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, Hash validation) {
     return UnitPlacement(*this, unit).Set(destination, options, validation);
+}
+
+// Linux XP2 RVA 0x2c299b0
+bool StartingUnit::RestoreVisibility(StartingGrants& grants) {
+    if (health.IsDead() || operations.IsDelayedDeath() || !GetLocation().IsValid()) return true;
+    auto& moving = grants.players.at(owner).movement.units.at(id);
+    const auto& game = grants.game;
+    Id state = 0;
+    if (game.visibility) {
+        TurnUnit view{moving, health, operations, {}, nullptr, GetLocation(), type, hero_class, IsHuman(game)};
+        state = static_cast<Id>(culture_operations::GetLocalPlayerVisibility(game, *game.visibility)
+                                    .GetRevealedState(&view));
+    }
+    const auto send = [&](PlacementReport report) {
+        report.target = unit_lifetime::GetComponentID(*this);
+        if (grants.placement.report) grants.placement.report(*this, report);
+    };
+    if (state) send({.event = 0xc1300ee7, .location = GetLocation(), .visible = state == 2,
+                     .visibility_state = state});
+    if (health.damage) send({.event = 0xf8a5ab14, .location = GetLocation(),
+                             .damage = health.damage, .max_damage = health.max_damage});
+    const Id charges = std::max(builder::GetBuildCharges(*this), GetReligion().GetSpreadCharges());
+    if (charges) send({.event = 0xb2176dc4, .location = GetLocation(), .charges = charges});
+    if (moving.activity != skip_turn::awake)
+        send({.event = 0xe23b112d, .location = GetLocation(), .activity = moving.activity});
+    return true;
 }
 
 UnitPlacement::UnitPlacement(StartingGrants& world, StartingUnit& subject)
@@ -1143,6 +1201,10 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
             else if (bases) moved.parent = bases->owner.pairing.GetParent(
                 {static_cast<std::int16_t>(key.owner), 1, key.id});
         }
+        if (moved.parent && !moved.parent->IsValid()) moved.parent.reset();
+        moved.moved.emplace(NotificationTarget{static_cast<std::int16_t>(key.owner), 1, key.id},
+                            moved.location, was_visible, visible, transition_type,
+                            moved.parent.value_or(NotificationTarget{}));
         Report(moved);
     } else {
         complete();
@@ -1844,14 +1906,6 @@ c6::initialization::StartingGrants::const_iterator c6::initialization::StartingG
 const GameCore::Definition::Unit * c6::initialization::StartingGrants::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2114a20";
 }
-// XP2 pending 0x290b650
-int32_t c6::initialization::StartingGrants::FindIndex(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x290b650";
-}
-// XP2 pending 0x2907780
-int32_t c6::initialization::StartingGrants::FindIndex(const char * t) const {
-    throw "TODO: reconstruct 0x2907780";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1907,14 +1961,6 @@ c6::initialization::UnitContainer::UnitContainer(const GameCore::Map::UnitContai
 // XP2 pending 0x2a4e350
 GameCore::Map::UnitContainer & c6::initialization::UnitContainer::operator=(const GameCore::Map::UnitContainer & rhs) {
     throw "TODO: reconstruct 0x2a4e350";
-}
-// XP2 pending 0x27f3fa0
-void c6::initialization::UnitContainer::AddUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID) {
-    throw "TODO: reconstruct 0x27f3fa0";
-}
-// XP2 pending 0x27f4010
-uint c6::initialization::UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID) {
-    throw "TODO: reconstruct 0x27f4010";
 }
 // XP2 pending 0x2a4ebe0
 AutoVariableString c6::initialization::UnitContainer::toString() const {
@@ -1975,10 +2021,6 @@ GameCore::PlayerTypes c6::initialization::StartingUnit::GetBarbarianTargetPlayer
 // XP2 pending 0x2c29880
 bool c6::initialization::StartingUnit::RestoreVisualState() {
     throw "TODO: reconstruct 0x2c29880";
-}
-// XP2 pending 0x2c299b0
-bool c6::initialization::StartingUnit::RestoreVisibility() {
-    throw "TODO: reconstruct 0x2c299b0";
 }
 // XP2 pending 0x2c27370
 void c6::initialization::StartingUnit::SetImmobile(bool bValue) {

@@ -5,6 +5,7 @@
 #include "c6/policies.hpp"
 #include "c6/player_operations.hpp"
 #include "c6/religion.hpp"
+#include "c6/reporting_event_units.hpp"
 #include "c6/religious_units.hpp"
 #include "c6/research_init.hpp"
 #include "c6/slot_order.hpp"
@@ -193,6 +194,7 @@ struct StartingUnit {
     void InitializeDomain(const StartingGrants&, movement::Unit&) const;
     void InitializeDefinition(const StartingGrants&, Hash key);
     void InitializePostLoad(const StartingGrants&);
+    bool RestoreVisibility(StartingGrants&);
     [[nodiscard]] const UnitType* GetDefinition(const StartingGrants&) const;
     [[nodiscard]] Id GetType() const;
     [[nodiscard]] Hash GetID() const;
@@ -284,8 +286,6 @@ public:
     GameCore::PlayerTypes GetBarbarianTargetPlayer() const;
     // XP2 declaration 0x2c29880
     bool RestoreVisualState();
-    // XP2 declaration 0x2c299b0
-    bool RestoreVisibility();
     // XP2 declaration 0x2c27370
     void SetImmobile(bool bValue);
     // No separate body
@@ -524,6 +524,8 @@ struct UnitContainer {
     [[nodiscard]] Id GetLayerCount() const;
     [[nodiscard]] std::span<const Occupant> GetUnitsByIndex(PlotCoord, Id index) const;
     [[nodiscard]] std::span<const Occupant> GetUnitsByIndex(Id x, Id y, Id index) const;
+    void AddUnit(Occupant, Id x, Id y, Id layer, const Map& map);
+    Id RemoveUnit(Occupant, Id x, Id y, Id layer);
     void AddUnit(Occupant, PlotCoord, Id layer, const Map& map);
     Id RemoveUnit(Occupant, PlotCoord, Id layer);
 
@@ -536,10 +538,6 @@ public:
     UnitContainer(const GameCore::Map::UnitContainer & rhs);
     // XP2 declaration 0x2a4e350
     GameCore::Map::UnitContainer & operator=(const GameCore::Map::UnitContainer & rhs);
-    // XP2 declaration 0x27f3fa0
-    void AddUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID);
-    // XP2 declaration 0x27f4010
-    uint RemoveUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID);
     // No separate body
     const GameCore::Map::SparseComponentIDGridVector & GetLayers() const;
     // XP2 declaration 0x2a4ebe0
@@ -560,6 +558,9 @@ struct PlacementReport {
     bool first_placement = false, team_visible = false;
     std::optional<NotificationTarget> parent{};
     NotificationTarget target{};
+    std::optional<reporting::UnitMoved> moved{};
+    Id damage = 0, previous = 0, max_damage = 0;
+    Hash activity = none;
 };
 
 struct PlacementEffects {
@@ -643,6 +644,8 @@ struct StartingGrants {
     [[nodiscard]] const UnitType* Find(const char* name) const;
     [[nodiscard]] Hash size() const;
     [[nodiscard]] Hash GetCount() const;
+    [[nodiscard]] Id FindIndex(Hash key) const;
+    [[nodiscard]] Id FindIndex(const char* name) const;
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
     [[nodiscard]] Id AdjustForGameSpeed(Id value) const;
     void GrantYield(Id owner, Id yield, Id amount_q8, const plot_yield::YieldTypes& indices);
@@ -722,10 +725,6 @@ public:
     c6::initialization::StartingGrants::const_iterator cend() const;
     // XP2 declaration 0x2114a20
     const GameCore::Definition::Unit * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x290b650
-    int32_t FindIndex(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x2907780
-    int32_t FindIndex(const char * t) const;
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold

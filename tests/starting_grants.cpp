@@ -1,3 +1,4 @@
+#include "c6/map/game_core_map_component_id_vector.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/eras.hpp"
 #include "c6/promotions.hpp"
@@ -456,6 +457,9 @@ void test_lookup() {
     g.types[3].hash = settler_hash;
     expect(g.FindUnitDefinition(1) == &g.types[1] && g.FindUnitDefinition(settler_hash) == &g.types[3] &&
         !g.FindUnitDefinition(9999), "numeric lookup precedes hash, newest collision wins");
+    expect(g.FindIndex(1u) == 1 && g.FindIndex(settler_hash) == 3 && g.FindIndex(9999u) == -1 &&
+           g.FindIndex("UNIT_SETTLER") == 3 && g.FindIndex("missing") == -1,
+           "unit collection index, name, hash and misses");
     expect(!g.InitUnitByName(0, "missing", center), "unknown name");
     auto* unit = g.InitUnitByName(0, "UNIT_SETTLER", center);
     auto& s = g.State(0);
@@ -1182,8 +1186,11 @@ void test_layers() {
         container.RemoveUnit(a, center, 9) == -1 && container.RemoveUnit(a, center, -1) == 3 &&
         container.GetUnits(center, 8).empty() && container.GetUnits(center, 3).empty(),
         "wildcard removes across layers and returns the last match in insertion order");
-    container.AddUnit(b, center, 8, f.map);
+    container.AddUnit(b, center.x, center.y, 8, f.map);
     expect(container.RemoveUnit(b, center, 8) == 8, "targeted removal");
+    container.AddUnit(b, west, -3, f.map);
+    expect(container.RemoveUnit(b, center.x, center.y, -3) == -1 &&
+           container.RemoveUnit(b, west.x, west.y, -3) == -3, "forward both coordinates and layer bits");
 }
 
 void test_layer_queries() {
@@ -1196,6 +1203,10 @@ void test_layer_queries() {
     expect(FindOccupant(ids, b) == ids.data() && FindOccupant(view, a) == ids.data() + 1 &&
            RemoveOccupant(ids, b) && ids == std::vector<Occupant>{a, b} &&
            !RemoveOccupant(ids, {1, second}), "component lookup and first match erase");
+    AddOccupant(ids, a);
+    AddOccupant(ids, {1, second});
+    expect(ids == std::vector<Occupant>{a, b, {1, second}},
+           "duplicate ID keeps its position and a new ID appends");
     const Hash width = f.map.GetGridWidth(), height = f.map.GetGridHeight();
     grid.Initialize(width, height);
     expect(grid.GetUnitCount(center) == 0 && !grid.FindLayer(0), "empty container");
@@ -1529,10 +1540,63 @@ void test_placement_reports() {
     expect(g.Set(unit, center, 14) == 1 && reports.size() == 4 && reports[1].event == 0xbe121408 &&
            reports[1].parent == NotificationTarget{0, 1, 40} && reports[2].event == 0x89facdc3 &&
            reports[3].event == 0x4ce3627a, "aircraft parent, city arrival and district departure");
+    expect(reports[1].moved &&
+           std::get<NotificationTarget>(reports[1].moved->Get().at(0xc02eac8a)) == *reports[1].parent &&
+           std::get<bool>(reports[1].moved->Get().at(0xc6a27b74)) &&
+           !std::get<bool>(reports[1].moved->Get().at(0x476bda03)), "live aircraft move parameters");
     reports.clear();
     destination.impassable = true;
     expect(!g.Set(unit, west, 1) && reports.empty() && unit.operations.location == center &&
            !f.gameplay.calls && !f.map_random.calls, "no reports or draws for rejected placement");
+}
+
+void test_restore_visibility() {
+    Fixture f;
+    auto& g = f.grants;
+    f.game.allocation = f.game.lists.ever_alive = {0, 1};
+    f.processor.local_player = 1;
+    visibility::Manager manager{f.game};
+    f.game.visibility = &manager;
+    manager.Initialize(44, 26, true, false);
+    manager.effects.team_visibility = [](const TurnUnit&) { return false; };
+    auto& viewer = manager.EditVisibility(1);
+    const auto plot = f.map.GetPlotIndex(center);
+    g.types[1].spread_charges = 4;
+    auto& unit = *g.Create(0, 1);
+    auto& moving = g.State(0).movement.units.at(unit.id);
+    std::vector<PlacementReport> reports;
+    g.placement.report = [&](const StartingUnit& subject, const PlacementReport& report) {
+        expect(&subject == &unit && report.target == NotificationTarget{0, 1, unit.id},
+               "restore reports use unit component");
+        reports.push_back(report);
+    };
+    unit.health.damage = unit.health.max_damage = 85;
+    unit.build_charges = 3;
+    moving.activity = skip_turn::sleep;
+    expect(unit.RestoreVisibility(g) && reports.empty(), "dead unit");
+    unit.health.damage = 7;
+    expect(unit.RestoreVisibility(g) && reports.empty(), "unplaced unit");
+    unit.operations.SetLocation(center);
+    unit.operations.delayed_death = true;
+    expect(unit.RestoreVisibility(g) && reports.empty(), "delayed death");
+    unit.operations.delayed_death = false;
+    expect(unit.RestoreVisibility(g) && reports.size() == 3 && reports[0].event == 0xf8a5ab14 &&
+           reports[0].damage == 7 && !reports[0].previous && reports[0].max_damage == 85 &&
+           reports[1].event == 0xb2176dc4 && reports[1].charges == 4 && !reports[1].previous &&
+           reports[2].event == 0xe23b112d && reports[2].activity == skip_turn::sleep,
+           "unknown plot still reports damage, larger spread count and activity");
+    viewer.SetGroupRevealed(visibility::own, plot, true);
+    reports.clear();
+    unit.build_charges = 5;
+    expect(unit.RestoreVisibility(g) && reports.size() == 4 && reports[0].event == 0xc1300ee7 &&
+           reports[0].visibility_state == 1 && reports[2].charges == 5, "revealed plot and build count");
+    viewer.SetGroupVisibilityCount(visibility::combined, plot, 1);
+    unit.health.damage = unit.build_charges = 0;
+    unit.religion = {};
+    moving.activity = skip_turn::awake;
+    reports.clear();
+    expect(unit.RestoreVisibility(g) && reports.size() == 1 && reports[0].visibility_state == 2 &&
+           !f.gameplay.calls && !f.map_random.calls, "visible and awake with zero damage and charges");
 }
 
 void test_placement_visibility() {
@@ -1650,6 +1714,7 @@ int main() {
         test_placement_effects();
         test_placement_filters();
         test_placement_reports();
+        test_restore_visibility();
         test_placement_visibility();
         test_water_search();
         test_names();
@@ -1710,16 +1775,6 @@ void test_0x1fe2670() {
 void test_0x2114a20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2114a20";
-}
-// XP2 test 0x290b650
-void test_0x290b650() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x290b650";
-}
-// XP2 test 0x2907780
-void test_0x2907780() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2907780";
 }
 #endif // XP2 scaffold
 
@@ -1786,16 +1841,6 @@ void test_0x2a4e2d0() {
 void test_0x2a4e350() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a4e350";
-}
-// XP2 test 0x27f3fa0
-void test_0x27f3fa0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27f3fa0";
-}
-// XP2 test 0x27f4010
-void test_0x27f4010() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x27f4010";
 }
 // XP2 test 0x2a4ebe0
 void test_0x2a4ebe0() {
@@ -1869,11 +1914,6 @@ void test_0x2805b90() {
 void test_0x2c29880() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c29880";
-}
-// XP2 test 0x2c299b0
-void test_0x2c299b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c299b0";
 }
 // XP2 test 0x2c27370
 void test_0x2c27370() {

@@ -20,3 +20,4 @@ rva	implementation	test	status	limits
 0x2bde430	c6::combat::GetAttackStrengthModifier(unit,unit,plot,context)	tests/combat.cpp check_strength_rules	implemented	Resolved target plot and bound proposal manager.
 0x2bdf470	c6::combat::GetAttackStrengthModifier(unit,district,ignore,plot,context)	tests/ranged_operations.cpp district_modifiers	implemented	Resolved target plot and bound proposal manager.
 0x2bdf560	c6::combat::GetAttackStrengthModifier(unit,district,ignore,context)	tests/ranged_operations.cpp district_modifiers	implemented	Stock ranged penalty. Supply territory, religion and policy queries. Preview text omitted.
+0x2bd88a0	c6::combat::StrengthRules::Get	tests/combat.cpp check_strength_rules	implemented	COMBAT instance scoped to the supplied game rule manager. Null before creation.

@@ -149,6 +149,10 @@ public:
 #endif // XP2 scaffold
 };
 
+struct BaseRemoveFeature {
+    [[nodiscard]] static Hash GetOperationHash();
+};
+
 struct RemoveFeature : skip_turn::BaseHandler {
     static std::unique_ptr<RemoveFeature> Create(World& world);
     static bool Register(unit_operations::Registry&, World& world);
@@ -169,8 +173,6 @@ public:
     static void Register();
     // XP2 declaration 0x2da8b00
     static GameCore::Unit::Operations::RemoveFeature * Create();
-    // XP2 declaration 0x2da9720  stock game-access
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     // XP2 declaration 0x2da8b40
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2da8b70

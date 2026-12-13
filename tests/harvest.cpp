@@ -181,6 +181,7 @@ void eligibility() {
     auto& unit = f.unit();
     auto& player = w.players[0];
     const auto* p = &f.p;
+    check(BaseRemoveFeature::GetOperationHash() == 0xd1fde2e6, "base RemoveFeature hash");
     check(f.harvest.hash == 0xf4027acc && f.harvest.GetOperationHash() == f.harvest.hash &&
           f.remove.hash == 0xd1fde2e6 && f.remove.GetOperationHash() == f.remove.hash, "registered hashes");
     check(NameToFormationClassType(init::MakeHash("FORMATION_CLASS_LAND_COMBAT")) == 0 &&
@@ -843,11 +844,6 @@ void test_0x2da8ad0() {
 void test_0x2da8b00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2da8b00";
-}
-// XP2 test 0x2da9720
-void test_0x2da9720() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da9720";
 }
 // XP2 test 0x2da8b40
 void test_0x2da8b40() {

@@ -1,5 +1,12 @@
 #pragma once
 
+#include <vector>
+
+namespace c6::initialization {
+struct Occupant;
+void AddOccupant(std::vector<Occupant>&, Occupant);
+}
+
 #if 0 // XP2 scaffold
 // GameCore::Map::ComponentIDFixedVector
 namespace GameCore::Map {
@@ -11,8 +18,6 @@ public:
     GameCore::Map::ComponentIDFixedVector & operator=(const GameCore::Map::ComponentIDFixedVector &);
     // XP2 declaration 0x2a4eec0
     ComponentIDFixedVector();
-    // XP2 declaration 0x2bf1050
-    void Add(const GameCore::Player::ComponentID & kInfo);
 };
 }
 #endif // XP2 scaffold

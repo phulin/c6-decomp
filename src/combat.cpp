@@ -825,6 +825,12 @@ std::int32_t GetUnusedMovementCombatBonus(const MeleeUnit& unit)
     return amount > 0 ? q8_multiply(unit.remaining_moves_q8, q8(amount)) : 0;
 }
 
+// Linux XP2 RVA 0x2bd88a0
+StrengthRules* StrengthRules::Get(const components::RuleManager& rules)
+{
+    return dynamic_cast<StrengthRules*>(rules.GetRules(initialization::MakeHash("COMBAT")));
+}
+
 // Linux XP2 RVA 0x2bd8930
 void StrengthRules::Initialize()
 {
@@ -1286,13 +1292,5 @@ AutoVariableString c6::combat::HealingModifiers::toString() const {
 // XP2 pending 0x2c2ca60
 AutoVariableString c6::combat::HealthReligionModifiers::toString() const {
     throw "TODO: reconstruct 0x2c2ca60";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2bd88a0
-GameCore::Rules::Combat::Instance & GameCore::Rules::Combat::Get() {
-    throw "TODO: reconstruct 0x2bd88a0";
 }
 #endif // XP2 scaffold

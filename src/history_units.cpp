@@ -110,8 +110,7 @@ void UnitDispatchers::OnUnitCreated(const Unit* unit, const found_city::Record*)
 // Linux XP2 RVA 0x29e7650
 bool UnitDispatchers::InitializeUnitPromoted() {
     const auto& grants = roster(manager);
-    const auto* row = grants.FindUnitDefinition(initialization::MakeHash("UNIT_SPY"));
-    spy = row ? Id(row - grants.types.data()) : -1;
+    spy = grants.FindIndex("UNIT_SPY");
     auto& game = manager.eras.game;
     if (game.game_attached)
         manager.dispatcher_listeners.push_back(game.GetSignals().unit_promoted.Subscribe(

@@ -219,7 +219,7 @@ void check_live_support()
     c6::policies::Rules policies;
     c6::initialization::GrantPlayer owner{c6::Treasury{1}, c6::religion::PlayerReligion{1},
         c6::research::PlayerTechs{techs}, c6::civics::PlayerCulture{culture},
-        c6::policies::PlayerPolicies{policies}};
+        c6::policies::PlayerPolicies{policies}, c6::research::ResearchEffects{}};
     const c6::PlotCoord center{0, 0}, across_seam{3, 0};
     CombatMap world{map, occupants, [&](int id) { return id == 1 ? &owner : nullptr; },
                     {1, 0}, center, {2, 2}};
@@ -1022,7 +1022,14 @@ void check_read_combat_inputs()
 void check_strength_rules()
 {
     using namespace c6::combat;
-    StrengthRules rules;
+    c6::components::RuleManager manager;
+    manager.Register("COMBAT", {});
+    check(!StrengthRules::Get(manager), "no combat rules before creation");
+    manager.Initialize();
+    auto* instance = StrengthRules::Get(manager);
+    check(instance && instance == manager.GetRules(c6::initialization::MakeHash("COMBAT")),
+          "combat rule manager owns the live instance");
+    auto& rules = *instance;
     rules.state = 55;
     rules.turn = 12;
     rules.Initialize();
@@ -1284,14 +1291,5 @@ void test_0x2c2ca00() {
 void test_0x2c2ca60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c2ca60";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2bd88a0
-void test_0x2bd88a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bd88a0";
 }
 #endif // XP2 scaffold

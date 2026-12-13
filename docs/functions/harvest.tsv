@@ -28,3 +28,4 @@ rva	implementation	test	status	limits
 0x2dc7380	c6::harvest::RemoveFeature::RemoveFeature	tests/harvest.cpp eligibility	implemented	Active XP2 registration.
 0x2dc73b0	c6::harvest::RemoveFeature::Start	tests/harvest.cpp remove_start	implemented	Archived chop checks selected fields in capture. External signal subscribers.
 0x2dc78b0	c6::harvest::RemoveFeature::GetOperationHash	tests/harvest.cpp eligibility	implemented	-
+0x2da9720	c6::harvest::BaseRemoveFeature::GetOperationHash	tests/harvest.cpp eligibility	implemented	Base registry key. The XP2 handler uses its own getter.

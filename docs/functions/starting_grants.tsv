@@ -101,3 +101,9 @@ rva	implementation	test	status	limits
 0x2a4ef50	c6::initialization::UnitLayer::GetGridSize	tests/starting_grants.cpp test_grid_construction	implemented	-
 0x2a4e1e0	c6::initialization::UnitContainer::UnitContainer	tests/starting_grants.cpp test_grid_construction	implemented	Standard containers own layer and cell storage.
 0x2beef60	c6::initialization::LayeredPlotCoord::GetLayerID	tests/starting_grants.cpp test_grid_construction	implemented	-
+0x27f3fa0	c6::initialization::UnitContainer::AddUnit	tests/starting_grants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
+0x27f4010	c6::initialization::UnitContainer::RemoveUnit	tests/starting_grants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
+0x2907780	c6::initialization::StartingGrants::FindIndex	tests/starting_grants.cpp test_lookup	implemented	Name hashed with MakeHash.
+0x290b650	c6::initialization::StartingGrants::FindIndex	tests/starting_grants.cpp test_lookup	implemented	Collection index is the offset into the live unit definition vector. Numeric indices take priority.
+0x2c299b0	c6::initialization::StartingUnit::RestoreVisibility	tests/starting_grants.cpp test_restore_visibility	implemented	Uses local unit sight and placement reports. Absent visibility manager means unknown. Host invokes restoration and consumes reports.
+0x2bf1050	c6::initialization::AddOccupant	tests/starting_grants.cpp test_layer_queries	implemented	Live unit occupants have implicit unit type and compare owner plus ID. Uses std::vector storage.

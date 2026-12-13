@@ -478,6 +478,11 @@ void HarvestResource::Start(ops::Manager& manager, const ops::Node&, ops::StartD
 // Linux XP2 RVA 0x2dc7380
 RemoveFeature::RemoveFeature(World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
+// Linux XP2 RVA 0x2da9720
+Hash BaseRemoveFeature::GetOperationHash() {
+    return 0xd1fde2e6;
+}
+
 // Linux XP2 RVA 0x2dc78b0
 Hash RemoveFeature::GetOperationHash() {
     return 0xd1fde2e6;
@@ -564,10 +569,6 @@ void c6::harvest::RemoveFeature::Register() {
 // XP2 pending 0x2da8b00
 GameCore::Unit::Operations::RemoveFeature * c6::harvest::RemoveFeature::Create() {
     throw "TODO: reconstruct 0x2da8b00";
-}
-// XP2 pending 0x2da9720
-GameCore::Unit::Operations::Types::TypeHash c6::harvest::RemoveFeature::GetOperationHash() {
-    throw "TODO: reconstruct 0x2da9720";
 }
 // XP2 pending 0x2da8b40
 GameCore::UnitOperationTypes c6::harvest::RemoveFeature::GetOperationType() {

@@ -57,10 +57,6 @@ AutoVariableString GameCore::Player::CounterSpyYieldAward::toString() const {
 GameCore::Player::OffMapSpy::~OffMapSpy() {
     throw "TODO: reconstruct 0x2af4b60";
 }
-// XP2 pending 0x2af8800
-GameCore::Player::OffMapSpy::OffMapSpy(GameCore::Player::OffMapSpy &&) {
-    throw "TODO: reconstruct 0x2af8800";
-}
 // XP2 pending 0x2af8990
 GameCore::Player::OffMapSpy & GameCore::Player::OffMapSpy::operator=(GameCore::Player::OffMapSpy &&) {
     throw "TODO: reconstruct 0x2af8990";
@@ -68,14 +64,6 @@ GameCore::Player::OffMapSpy & GameCore::Player::OffMapSpy::operator=(GameCore::P
 // XP2 pending 0x2afe670
 GameCore::Player::OffMapSpy & GameCore::Player::OffMapSpy::operator=(const GameCore::Player::OffMapSpy &) {
     throw "TODO: reconstruct 0x2afe670";
-}
-// XP2 pending 0x2afe740
-GameCore::Player::OffMapSpy::OffMapSpy(const GameCore::Player::OffMapSpy &) {
-    throw "TODO: reconstruct 0x2afe740";
-}
-// XP2 pending 0x2af4a50
-GameCore::Player::OffMapSpy::OffMapSpy() {
-    throw "TODO: reconstruct 0x2af4a50";
 }
 // XP2 pending 0x2af5340
 AutoVariableString GameCore::Player::OffMapSpy::toString() const {

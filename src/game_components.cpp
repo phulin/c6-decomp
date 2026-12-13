@@ -1,6 +1,7 @@
 #include "c6/game_components.hpp"
 #include "c6/elimination.hpp"
 #include "c6/game_stats.hpp"
+#include "c6/combat_strength.hpp"
 #include "c6/placement_rules.hpp"
 #include "c6/spy_operations.hpp"
 #include "c6/blocking.hpp"
@@ -44,6 +45,7 @@ struct RuleService final : Component {
 
 Factory builtin_rule(std::string_view name) {
     if (name == "PLAYERS") return [] { return std::make_unique<elimination::PlayerRules>(); };
+    if (name == "COMBAT") return [] { return std::make_unique<combat::StrengthRules>(); };
     if (name == "DISTRICTS") return [] { return std::make_unique<DistrictRules>(); };
     if (name == "MOVEMENT") return [] { return std::make_unique<MovementRules>(); };
     if (name == "ESPIONAGE") return [] { return std::make_unique<spy_operations::EspionageRules>(); };

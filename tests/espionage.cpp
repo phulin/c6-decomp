@@ -37,6 +37,19 @@ struct Fixture {
 };
 
 void constructors() {
+    OffMapSpy blank;
+    check(!blank.type_hash && blank.name == -1 && blank.level == 1 && !blank.experience &&
+          !blank.return_turn && blank.controller == UINT32_MAX && blank.destination == PlotCoord{-9999, -9999} &&
+          blank.destination_owner == -1 && blank.promotions.empty() && blank.previous_id == UINT32_MAX,
+          "off-map spy defaults");
+    const OffMapSpy original{0xabcd4321, 8, 3, 115, -1, 0xff001122, target, 34, {9, 2, 9}, 0x80001234};
+    OffMapSpy duplicate(original);
+    check(duplicate == original && duplicate.promotions.data() != original.promotions.data(),
+          "off-map spy copy owns promotions");
+    const auto* storage = duplicate.promotions.data();
+    OffMapSpy moved(std::move(duplicate));
+    check(moved == original && moved.promotions.data() == storage && duplicate.destination == target &&
+          duplicate.previous_id == original.previous_id, "move transfers promotions and retains source IDs");
     Fixture f;
     elimination::Captivity captivity;
     captivity.spies.push_back({1, 20, 42, 1});
@@ -371,7 +384,9 @@ void turn() {
     m.CheckNotifications();
     check(types == std::vector<unsigned>{0x23d49db5, 0x652183a2}, "two unconditional requests");
     m.sources.push_back({city, 8});
-    m.off_map.push_back(OffMapSpy{.return_turn = 8, .destination = target});
+    auto& returning = m.off_map.emplace_back();
+    returning.return_turn = 8;
+    returning.destination = target;
     m.city_at = [&](PlotCoord) {
         check(m.sources.empty(), "expiry first");
         return city;

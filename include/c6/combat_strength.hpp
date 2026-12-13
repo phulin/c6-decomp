@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/object_interfaces.hpp"
+#include "c6/game_components.hpp"
 
 #include "c6/healing.hpp"
 #include "c6/modifiers.hpp"
@@ -29,7 +30,8 @@ namespace c6::combat {
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, const religion::GameReligion&,
                                              std::span<const religion::PlayerReligion* const> ever_alive);
 
-struct StrengthRules {
+struct StrengthRules : components::Component {
+    static StrengthRules* Get(const components::RuleManager&);
     // The initialization store at offset 8 has no identified consumer.
     std::uint32_t state = 0;
     std::int32_t turn = 0;
@@ -38,7 +40,7 @@ struct StrengthRules {
         bool major = false;
     };
     std::map<std::int32_t, Player> players{};
-    void Initialize();
+    void Initialize() override;
     [[nodiscard]] std::int32_t GetDiplomaticCombatBonus(const MeleeUnit*, CombatType) const;
     [[nodiscard]] std::int32_t GetEspionageCombatBonus(const MeleeUnit*, std::int32_t opponent) const;
 };

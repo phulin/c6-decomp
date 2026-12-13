@@ -10,6 +10,7 @@
 #include <optional>
 #include <span>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace c6 {
@@ -37,7 +38,25 @@ struct OffMapSpy {
     PlotCoord destination{-9999, -9999};
     std::int32_t destination_owner = -1;
     std::vector<std::int32_t> promotions{};
+    // The native default constructor leaves the old ID unwritten.
     movement::Id previous_id = UINT32_MAX;
+
+    // Linux XP2 RVA 0x2af4a50
+    OffMapSpy() = default;
+    // Linux XP2 RVA 0x2afe740
+    OffMapSpy(const OffMapSpy&) = default;
+    // Linux XP2 RVA 0x2af8800
+    OffMapSpy(OffMapSpy&&) noexcept = default;
+    OffMapSpy& operator=(const OffMapSpy&) = default;
+    OffMapSpy& operator=(OffMapSpy&&) noexcept = default;
+
+    OffMapSpy(std::uint32_t type, std::int32_t name, std::int32_t level = 1,
+              std::int32_t experience = 0, std::int32_t turn = 0, std::uint32_t controller = UINT32_MAX,
+              PlotCoord destination = {-9999, -9999}, std::int32_t owner = -1,
+              std::vector<std::int32_t> promotions = {}, movement::Id previous = UINT32_MAX)
+        : type_hash(type), name(name), level(level), experience(experience), return_turn(turn),
+          controller(controller), destination(destination), destination_owner(owner),
+          promotions(std::move(promotions)), previous_id(previous) {}
     bool operator==(const OffMapSpy&) const = default;
 };
 

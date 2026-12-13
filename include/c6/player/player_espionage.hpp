@@ -66,16 +66,10 @@ struct OffMapSpy {
 public:
     // XP2 declaration 0x2af4b60
     ~OffMapSpy();
-    // XP2 declaration 0x2af8800  stock constructor
-    OffMapSpy(GameCore::Player::OffMapSpy &&);
     // XP2 declaration 0x2af8990
     GameCore::Player::OffMapSpy & operator=(GameCore::Player::OffMapSpy &&);
     // XP2 declaration 0x2afe670
     GameCore::Player::OffMapSpy & operator=(const GameCore::Player::OffMapSpy &);
-    // XP2 declaration 0x2afe740  stock constructor
-    OffMapSpy(const GameCore::Player::OffMapSpy &);
-    // XP2 declaration 0x2af4a50  stock constructor
-    OffMapSpy();
     uint m_eUnitTypeHash;  // offset 0x0
     int m_iNameIndex;  // offset 0x4
     int m_iLevel;  // offset 0x8

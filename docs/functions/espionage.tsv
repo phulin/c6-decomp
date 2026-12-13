@@ -36,3 +36,6 @@ rva	implementation	test	status	limits
 0x2c189e0	c6::UnitExperience::GetLevel	tests/espionage.cpp experience	implemented	-
 0x2c18d30	c6::UnitExperience::SetVeteranName	tests/espionage.cpp experience	implemented	Name table identity by index. Reporting subscriber supplied.
 0x2c18db0	c6::UnitExperience::SetLevelAndExperience	tests/espionage.cpp experience	implemented	-
+0x2af4a50	c6::OffMapSpy::OffMapSpy()	tests/espionage.cpp constructors	implemented	Defaulted member initialization follows .rodata 0x2f5dfc0. XP2 leaves old unit ID unwritten. Simulator uses UINT32_MAX.
+0x2af8800	c6::OffMapSpy::OffMapSpy(OffMapSpy&&)	tests/espionage.cpp constructors	implemented	Defaulted move transfers std::vector promotion storage and copies the scalar fields.
+0x2afe740	c6::OffMapSpy::OffMapSpy(const OffMapSpy&)	tests/espionage.cpp constructors	implemented	Defaulted copy duplicates the ordered promotion list.
