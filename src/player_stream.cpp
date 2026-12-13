@@ -13,6 +13,7 @@
 #include "c6/player_economy_stream.hpp"
 #include "c6/player_faith_stream.hpp"
 #include "c6/player_governor_stream.hpp"
+#include "c6/player_spy_stream.hpp"
 #include "c6/player_stats_stream.hpp"
 #include "c6/player_council_stream.hpp"
 #include "c6/player_grants.hpp"
@@ -547,6 +548,12 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
     if (records.treasury_stream && (&records.treasury_stream->treasury != player.GetTreasury() ||
         records.treasury_stream->treasury.GetPlayer() != player.id))
         throw std::invalid_argument("treasury differs from player");
+    if (records.spy_stream) {
+        const auto& state = records.spy_stream->state;
+        if (state.owner != player.id || (state.parent && state.parent != &player) ||
+            (player.GetEspionage() && player.GetEspionage() != &state))
+            throw std::invalid_argument("espionage belongs to another player");
+    }
     if (records.religion_stream) {
         const auto& religion = records.religion_stream->player;
         if (religion.id != player.id || (religion.parent && religion.parent != &player) ||
@@ -632,6 +639,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
             records.resources_stream->WriteResources(out);
         else if (part == PlayerPart::treasury && records.treasury_stream)
             records.treasury_stream->WriteTreasury(out);
+        else if (part == PlayerPart::espionage && records.spy_stream)
+            records.spy_stream->WriteEspionage(out);
         else if (part == PlayerPart::religion && records.religion_stream)
             records.religion_stream->WriteReligion(out);
         else if (part == PlayerPart::great_people_points && records.great_people_points_stream)
@@ -717,6 +726,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.resources_stream->ReadResources(in);
         else if (part == PlayerPart::treasury && records.treasury_stream)
             records.treasury_stream->ReadTreasury(in);
+        else if (part == PlayerPart::espionage && records.spy_stream)
+            records.spy_stream->ReadEspionage(in);
         else if (part == PlayerPart::religion && records.religion_stream)
             records.religion_stream->ReadReligion(in);
         else if (part == PlayerPart::great_people_points && records.great_people_points_stream)

@@ -34,6 +34,7 @@ struct PlayerGovernorStream;
 struct CongressStream;
 struct InfluenceStream;
 struct PlayerHeroesStream;
+struct PlayerSpyStream;
 
 // These borrow live state, including GoodyHut::player_goodies. A roster can
 // also be supplied before the player has an activation manager.
@@ -58,6 +59,7 @@ struct PlayerRecords {
     const research::GameTechs* tech_rules = nullptr;
     const research::stream::CultureCatalog* culture_catalog = nullptr;
     const PlayerGovernorStream* governor_stream = nullptr;
+    const PlayerSpyStream* spy_stream = nullptr;
 };
 
 struct PlayerStream {

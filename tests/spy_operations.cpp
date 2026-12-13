@@ -3015,7 +3015,7 @@ int main() {
         archived_registry();
         unit_state();
         timing();
-        history();
+        ::history();
         eligibility();
         spy_visibility();
         gain_handler();

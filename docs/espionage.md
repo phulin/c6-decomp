@@ -4,6 +4,9 @@
 
 The [Linux XP2 worklist](inventory.md) traces the call from player activation at `0x2ba0c88`. The existing Linux research and samples identify this path but give no turn-output fixture for returning spies. The pinned module in [HANDOFF](../HANDOFF.md) supplies the branches, constants, signed comparisons, call targets and order below. The tests use synthetic state. No live or recorded native output comparison was performed.
 
+See [player espionage saves](player_spy_stream.md) for live state bindings,
+record versions and archived byte comparisons.
+
 ## Activation order
 
 1. Drop source entries expiring on or before the current turn. Gain Sources appends an entry using the operation's base turns times the duration multiplier, scaled once at game speed. Lookups compare both owner and city ID. The first matching entry supplies the remaining turns, which can be negative before cleanup.

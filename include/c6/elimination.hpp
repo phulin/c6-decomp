@@ -30,6 +30,7 @@ struct CapturedSpy {
     Hash type;
     Id name, level;
     std::vector<Id> promotions{};
+    Id legacy_promotion = -1; // Independent of the vector even in current saves.
     [[nodiscard]] bool OwnedBy(Id player) const;
 };
 
