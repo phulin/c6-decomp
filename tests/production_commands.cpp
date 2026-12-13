@@ -56,8 +56,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         sight.SetGroupVisibilityCount(visibility::combined, p->index, 1);
         commands.local_visibility = &sight;
         commands.observer_can_see = [](int id) { return id == 0; };
+        manager.worlds.production = &commands;
         manager.Initialize();
-        commands.Register(manager);
         plot.district = &district;
         queue.effects.districts = &districts;
         queue.districts_q8.resize(3);
@@ -101,6 +101,30 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     void ProcessPending() override { throw std::logic_error("pending"); }
     void UpdateEndTurnBlockingState(int) override { throw std::logic_error("blocking"); }
 };
+
+void factories() {
+    Fixture f;
+    unit_commands::Manager registry;
+    using namespace c6::production_commands;
+    check(pc::DistrictProduction::Create(f.commands)->GetHash() == district, "DistrictProduction factory");
+    pc::DistrictProduction::Register(registry, f.commands);
+    check(dynamic_cast<pc::DistrictProduction*>(registry.GetHandlerFromHash(district)), "DistrictProduction registration");
+    check(WonderProduction::Create(f.commands)->GetHash() == wonder, "WonderProduction factory");
+    WonderProduction::Register(registry, f.commands);
+    check(dynamic_cast<WonderProduction*>(registry.GetHandlerFromHash(wonder)), "WonderProduction registration");
+    check(HarvestWonder::Create(f.commands)->GetHash() == harvest_wonder, "HarvestWonder factory");
+    HarvestWonder::Register(registry, f.commands);
+    check(dynamic_cast<HarvestWonder*>(registry.GetHandlerFromHash(harvest_wonder)), "HarvestWonder registration");
+    check(pc::BuildingProduction::Create(f.commands)->GetHash() == building, "BuildingProduction factory");
+    pc::BuildingProduction::Register(registry, f.commands);
+    check(dynamic_cast<pc::BuildingProduction*>(registry.GetHandlerFromHash(building)), "BuildingProduction registration");
+    check(pc::ProjectProduction::Create(f.commands)->GetHash() == project, "ProjectProduction factory");
+    pc::ProjectProduction::Register(registry, f.commands);
+    check(dynamic_cast<pc::ProjectProduction*>(registry.GetHandlerFromHash(project)), "ProjectProduction registration");
+    check(XP2DistrictProduction::Create(f.commands)->GetHash() == district, "XP2DistrictProduction factory");
+    XP2DistrictProduction::Register(registry, f.commands);
+    check(dynamic_cast<XP2DistrictProduction*>(registry.GetHandlerFromHash(district)), "XP2DistrictProduction registration");
+}
 
 void registration() {
     Fixture f;
@@ -399,6 +423,7 @@ void harvest() {
 } // namespace
 
 int main() {
+    factories();
     registration();
     buildings();
     districts();

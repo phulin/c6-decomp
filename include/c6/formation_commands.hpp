@@ -60,6 +60,8 @@ struct State {
 struct FormArmy final : BaseHandler {
     State& state;
     explicit FormArmy(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<FormArmy> Create(State&);
     static Int GetCommandType(const Manager&);
     static bool MakeRequests(const Manager&, Component, Request&);
     static bool MakeRequests(const Manager&, Int owner, Hash id, Request&);
@@ -71,6 +73,8 @@ struct FormArmy final : BaseHandler {
 struct FormCorps final : BaseHandler {
     State& state;
     explicit FormCorps(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<FormCorps> Create(State&);
     static Int GetCommandType(const Manager&);
     static bool MakeRequests(const Manager&, Component, Request&);
     static bool MakeRequests(const Manager&, Int owner, Hash id, Request&);
@@ -82,6 +86,8 @@ struct FormCorps final : BaseHandler {
 struct EnterFormation final : BaseHandler {
     State& state;
     explicit EnterFormation(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<EnterFormation> Create(State&);
     static Int GetCommandType(const Manager&);
     static bool MakeRequests(const Manager&, Component, Request&);
     static bool MakeRequests(const Manager&, Int owner, Hash id, Request&);
@@ -93,6 +99,8 @@ struct EnterFormation final : BaseHandler {
 struct ExitFormation final : BaseHandler {
     State& state;
     explicit ExitFormation(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<ExitFormation> Create(State&);
     static Int GetCommandType(const Manager&);
     static bool MakeRequests(const Manager&, Request&);
     bool CanStart(const Actor&, const Command&, bool, Values*) override;

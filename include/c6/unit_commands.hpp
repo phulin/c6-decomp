@@ -18,6 +18,13 @@ struct ClanDispersal;
 struct ClanEntry;
 struct TurnUnit;
 namespace unit_upgrade { struct Manager; }
+namespace formation_commands { struct State; }
+namespace dismissal_commands { struct State; }
+namespace great_people { struct GreatActivation; }
+namespace production_commands { struct World; }
+namespace relocation_commands { struct State; }
+namespace religious_actions { struct Rules; }
+namespace trade_operations { struct World; }
 struct PromoteUnit;
 namespace combat { class HealthEffects; }
 }
@@ -116,6 +123,16 @@ struct Manager {
     std::function<std::unique_ptr<BaseHandler>(Hash, bool)> factory{};
 
     ClanDispersal* clans = nullptr;
+    // Bind before Initialize. Each object must outlive registered handlers.
+    struct Worlds {
+        dismissal_commands::State* dismissal = nullptr;
+        formation_commands::State* formation = nullptr;
+        great_people::GreatActivation* great_people = nullptr;
+        production_commands::World* production = nullptr;
+        relocation_commands::State* relocation = nullptr;
+        religious_actions::Rules* religious = nullptr;
+        trade_operations::World* trade = nullptr;
+    } worlds;
 
     void Initialize();
     void Uninitialize();
@@ -143,6 +160,7 @@ struct Manager {
 private:
     std::vector<std::unique_ptr<BaseHandler>> handlers{};
     std::map<Hash, Int> ids{};
+    bool RegisterBound(Hash, bool expansion);
     void RegisterExternal(Hash, bool expansion = false);
 };
 

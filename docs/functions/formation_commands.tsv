@@ -40,3 +40,11 @@ rva	implementation	test	status	limits
 0x2d83260	c6::formation_commands::ExitFormation::CanStart	tests/formation_commands.cpp escorts	implemented	Live roster and supplied definition tags.
 0x2d83290	c6::formation_commands::ExitFormation::Start	tests/formation_commands.cpp escorts	implemented	Existing roster, placement and removal limits.
 0x2d83320	c6::formation_commands::ExitFormation::MakeRequests	tests/formation_commands.cpp requests	implemented	-
+0x2d828b0	c6::formation_commands::EnterFormation::Register	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d82930	c6::formation_commands::EnterFormation::Create	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d83160	c6::formation_commands::ExitFormation::Register	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d831e0	c6::formation_commands::ExitFormation::Create	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d81d90	c6::formation_commands::FormCorps::Register	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d81e10	c6::formation_commands::FormCorps::Create	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d80ca0	c6::formation_commands::FormArmy::Register	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d80d20	c6::formation_commands::FormArmy::Create	tests/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.

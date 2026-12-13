@@ -65,10 +65,8 @@ struct Scenario : Fixture {
         check(handlers.GetHandlerIDFromHash(heal) == 55, "register heal");
         handlers.Bind(context);
         commands.hold_cycling[dissent] = false;
+        commands.worlds.religious = &rules;
         commands.Initialize();
-        CondemnHeretic::Register(rules);
-        SpreadDissent::Register(rules);
-        XP2CondemnHeretic::Register(rules);
     }
 
     Unit& target(Id owner, Id type, PlotCoord location = center, Id damage = 42) {

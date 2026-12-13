@@ -29,3 +29,15 @@ rva	implementation	test	status	limits
 0x2d93210	c6::production_commands::XP2DistrictProduction::CanStart	tests/production_commands.cpp districts	implemented	-
 0x2d93390	c6::production_commands::XP2DistrictProduction::CanAddProduction	tests/production_commands.cpp districts	implemented	Ordered resolved charge rows.
 0x2d934a0	c6::production_commands::XP2DistrictProduction::Start	tests/production_commands.cpp districts	implemented	-
+0x2d80130	c6::production_commands::DistrictProduction::Register	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d801b0	c6::production_commands::DistrictProduction::Create	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d92210	c6::production_commands::WonderProduction::Register	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d92290	c6::production_commands::WonderProduction::Create	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d83530	c6::production_commands::HarvestWonder::Register	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d835b0	c6::production_commands::HarvestWonder::Create	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d7e950	c6::production_commands::BuildingProduction::Register	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d7e9d0	c6::production_commands::BuildingProduction::Create	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8f420	c6::production_commands::ProjectProduction::Register	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8f4a0	c6::production_commands::ProjectProduction::Create	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d93100	c6::production_commands::XP2DistrictProduction::Register	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d93180	c6::production_commands::XP2DistrictProduction::Create	tests/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.

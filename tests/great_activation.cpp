@@ -90,7 +90,10 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
         state.founding = &prophet;
         state.holy_site = 3;
         state.at_war = [](Int a, Int b) { return a == 0 && b == 2; };
+        registry.worlds.great_people = &state;
         registry.Initialize();
+        check(dynamic_cast<ActivateGreatPerson*>(registry.GetHandlerFromHash(activate_great_person)),
+              "registered great person command");
         auto original = registry.GetHandlerIDFromHash(activate_great_person);
         ActivateGreatPerson::Register(registry, state);
         check(original >= 0 && registry.MakeRequest(activate_great_person, {}, request) &&

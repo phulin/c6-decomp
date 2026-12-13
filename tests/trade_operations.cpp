@@ -78,7 +78,10 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         registry.Initialize();
         registry.RegisterAvailable({.trade = &state});
         check(dynamic_cast<XP2MakeTradeRoute*>(registry.GetHandler(1)), "automatic trade registration");
+        commands.worlds.trade = &state;
         commands.Initialize();
+        check(dynamic_cast<XP2PlunderTradeRoute*>(commands.GetHandlerFromHash(plunder_route)),
+              "automatic XP2 plunder command");
         check(state.Register(registry, commands), "live XP2 registration");
         registry.Bind(context);
     }

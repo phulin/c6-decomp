@@ -58,11 +58,51 @@ Component target(const Command& cmd) {
 }
 }
 
+// Linux XP2 RVA 0x2d828b0
+void EnterFormation::Register(Manager& manager, State& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d82930
+std::unique_ptr<EnterFormation> EnterFormation::Create(State& state) {
+    return std::make_unique<EnterFormation>(state);
+}
+
+// Linux XP2 RVA 0x2d83160
+void ExitFormation::Register(Manager& manager, State& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d831e0
+std::unique_ptr<ExitFormation> ExitFormation::Create(State& state) {
+    return std::make_unique<ExitFormation>(state);
+}
+
+// Linux XP2 RVA 0x2d81d90
+void FormCorps::Register(Manager& manager, State& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d81e10
+std::unique_ptr<FormCorps> FormCorps::Create(State& state) {
+    return std::make_unique<FormCorps>(state);
+}
+
+// Linux XP2 RVA 0x2d80ca0
+void FormArmy::Register(Manager& manager, State& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d80d20
+std::unique_ptr<FormArmy> FormArmy::Create(State& state) {
+    return std::make_unique<FormArmy>(state);
+}
+
 void State::Register(Manager& manager) {
-    manager.Register(std::make_unique<EnterFormation>(*this));
-    manager.Register(std::make_unique<ExitFormation>(*this));
-    manager.Register(std::make_unique<FormCorps>(*this));
-    manager.Register(std::make_unique<FormArmy>(*this));
+    EnterFormation::Register(manager, *this);
+    ExitFormation::Register(manager, *this);
+    FormCorps::Register(manager, *this);
+    FormArmy::Register(manager, *this);
 }
 
 // Linux XP2 RVA 0x2d80d60

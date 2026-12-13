@@ -63,9 +63,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             tile.water = cities.plots[plot.index].water;
             return tile;
         };
+        commands.worlds.relocation = &state;
         commands.Initialize();
         commands.hold_cycling = {{airlift, false}, {jump, false}, {paradrop, true}};
-        state.Register();
         state.fields = [&](Int owner) -> const ImprovementCapture& {
             check(owner == fields.player, "owner airfields");
             return fields;
@@ -217,6 +217,20 @@ void modifiers() {
     check(ability.Initialize(-1) && ability.range == -1 && ability.Initialize(1023) &&
           ability.Apply(unit) && m.GetJumpRange() == 3 && ability.Remove(unit) &&
           !m.GetJumpRange(), "signed Q8 conversion and logical negation");
+}
+
+void factories() {
+    Fixture f;
+    unit_commands::Manager registry;
+    check(Airlift::Create(f.state)->GetHash() == airlift, "Airlift factory");
+    Airlift::Register(registry, f.state);
+    check(dynamic_cast<Airlift*>(registry.GetHandlerFromHash(airlift)), "Airlift registration");
+    check(Jump::Create(f.state)->GetHash() == jump, "Jump factory");
+    Jump::Register(registry, f.state);
+    check(dynamic_cast<Jump*>(registry.GetHandlerFromHash(jump)), "Jump registration");
+    check(Paradrop::Create(f.state)->GetHash() == paradrop, "Paradrop factory");
+    Paradrop::Register(registry, f.state);
+    check(dynamic_cast<Paradrop*>(registry.GetHandlerFromHash(paradrop)), "Paradrop registration");
 }
 
 void requests() {
@@ -606,6 +620,7 @@ void rejected() {
 } // namespace
 
 int main() {
+    factories();
     modifiers();
     requests();
     drop_locations();

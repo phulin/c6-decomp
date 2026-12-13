@@ -21,6 +21,23 @@ on the underlying managers take precedence over default event delivery.
 
 ## Registration and dispatch
 
+Before calling `Initialize`, assign the live game objects to `Manager::worlds`.
+The manager borrows these objects. A custom factory takes precedence when
+it returns a handler. A null result lets the manager use its normal binding.
+
+| Field | Commands |
+|---|---|
+| `dismissal` | Delete, Unlevy |
+| `formation` | Enter Formation, Exit Formation, Form Corps, Form Army |
+| `great_people` | Activate Great Person |
+| `production` | District, Wonder, Building and Project Production, Harvest Wonder |
+| `relocation` | Airlift, Jump, Paradrop |
+| `religious` | Condemn Heretic, Spread Dissent |
+| `trade` | Plunder Trade Route |
+
+The relocation and religion objects must refer to the same command manager.
+Manual registration after initialization can still replace a handler.
+
 * `Initialize` releases old handlers in slot order, clears both indexes, reserves 16 entries and runs the XP2 registration pass. The 43 registrations produce 40 dense IDs. XP2 Condemn Heretic, District Production and Name Unit replace slots 9, 6 and 10. XP2 Plunder Trade Route adds slot 39. Bind `Initializer::commands` to replace slot 15 at the end of component initialization, or call `RegisterXP2Upgrade` directly. This second stage is the tail call at `0x2d77f17`.
 * `Register` takes ownership. Replacement preserves both the ID and hash mapping. The host can provide a factory for external handlers, with a flag distinguishing expansion registrations, or replace them later. An unbound command keeps its slot and throws when invoked. Wake, Cancel, Promote and Upgrade have built-in implementations. Bind the clan rules before initialization for Raid Clan and Disperse Clan.
 * `MakeRequest` writes the ID before testing for a miss. The base handler replaces the shared parameters and reads optional scalar fields at keys `0xc65a8ea6` and `0x97b20a17` before dispatching to the parameter reader. The names of these fields and the extra request byte are local conventions. Inputs are decoded 32-bit values. Generic typed variant conversion remains external.

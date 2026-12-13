@@ -1,6 +1,6 @@
 # Unit commands for city production
 
-After [unit command initialization](unit_commands.md), call `production_commands::World::Register(manager)` and keep the world alive for the lifetime of the handlers. This local adapter replaces five existing slots, including the base district handler followed by the XP2 override in slot 6. The [function records](functions/production_commands.tsv) cover 30 distinct Linux XP2 addresses.
+Set `manager.worlds.production` before [unit command initialization](unit_commands.md) or call `production_commands::World::Register(manager)` afterward. Keep the world alive for the lifetime of the handlers. Both paths bind five slots, including the base district handler followed by the XP2 override in slot 6. The [function records](functions/production_commands.tsv) include each handler's factory and registration.
 
 The world borrows the [builder world](builder.md). Use the same live starting unit, movement record, operations, city and plot for each call. Supply the modifier totals by owner, ordered charge rows with resolved definition indices, the wonder command's maximum era, the observer query and the local visibility instance. Missing player modifiers default to zero. A missing observer query or visibility instance suppresses that report.
 

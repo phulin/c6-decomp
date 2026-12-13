@@ -37,8 +37,8 @@ struct Game : Fixture {
             if (next) next->levied = levy;
             return next;
         };
+        registry.worlds.dismissal = &state;
         registry.Initialize();
-        state.Register(registry);
     }
 
     void UpdateEndTurnBlockingState(Id owner) override { refreshed = owner; }

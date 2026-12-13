@@ -1,5 +1,11 @@
 #include "c6/unit_commands.hpp"
 
+#include "c6/dismissal_commands.hpp"
+#include "c6/great_activation.hpp"
+#include "c6/production_commands.hpp"
+#include "c6/relocation_commands.hpp"
+#include "c6/religious_actions.hpp"
+#include "c6/trade_operations.hpp"
 #include "c6/fortify.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/message_stream.hpp"
@@ -99,8 +105,71 @@ struct Unbound final : BaseHandler {
 };
 }
 
+bool Manager::RegisterBound(Hash hash, bool expansion) {
+    if (auto* state = worlds.dismissal) {
+        switch (hash) {
+        case dismissal_commands::delete_unit: dismissal_commands::Delete::Register(*this, *state); return true;
+        case dismissal_commands::unlevy: dismissal_commands::Unlevy::Register(*this, *state); return true;
+        }
+    }
+    if (auto* state = worlds.formation) {
+        using namespace formation_commands;
+        switch (hash) {
+        case enter: EnterFormation::Register(*this, *state); return true;
+        case exit_formation: ExitFormation::Register(*this, *state); return true;
+        case form_corps: FormCorps::Register(*this, *state); return true;
+        case form_army: FormArmy::Register(*this, *state); return true;
+        }
+    }
+    if (worlds.great_people && hash == great_people::activate_great_person) {
+        great_people::ActivateGreatPerson::Register(*this, *worlds.great_people);
+        return true;
+    }
+    if (auto* state = worlds.production) {
+        using namespace production_commands;
+        switch (hash) {
+        case district:
+            if (expansion) XP2DistrictProduction::Register(*this, *state);
+            else production_commands::DistrictProduction::Register(*this, *state);
+            return true;
+        case building: production_commands::BuildingProduction::Register(*this, *state); return true;
+        case wonder: WonderProduction::Register(*this, *state); return true;
+        case harvest_wonder: HarvestWonder::Register(*this, *state); return true;
+        case project: production_commands::ProjectProduction::Register(*this, *state); return true;
+        }
+    }
+    if (auto* state = worlds.relocation) {
+        using namespace relocation_commands;
+        if (&state->registry != this) throw std::invalid_argument("relocation registry mismatch");
+        switch (hash) {
+        case airlift: Airlift::Register(*this, *state); return true;
+        case jump: Jump::Register(*this, *state); return true;
+        case paradrop: Paradrop::Register(*this, *state); return true;
+        }
+    }
+    if (auto* rules = worlds.religious) {
+        using namespace religious_actions;
+        if (&rules->commands != this) throw std::invalid_argument("religious command registry mismatch");
+        if (hash == condemn) {
+            if (expansion) XP2CondemnHeretic::Register(*rules);
+            else CondemnHeretic::Register(*rules);
+            return true;
+        }
+        if (hash == dissent) {
+            SpreadDissent::Register(*rules);
+            return true;
+        }
+    }
+    if (worlds.trade && expansion && hash == trade_operations::plunder_route) {
+        trade_operations::XP2PlunderTradeRoute::Register(*this, *worlds.trade);
+        return true;
+    }
+    return false;
+}
+
 void Manager::RegisterExternal(Hash hash, bool expansion) {
     auto handler = factory ? factory(hash, expansion) : nullptr;
+    if (!handler && RegisterBound(hash, expansion)) return;
     if (!handler && hash == upgrade) {
         if (expansion) handler = XP2Upgrade::Create();
         else handler = Upgrade::Create();

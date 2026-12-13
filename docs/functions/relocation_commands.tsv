@@ -37,3 +37,9 @@ rva	implementation	test	status	limits
 0x2d8d9f0	c6::relocation_commands::Paradrop::MakeParameters	tests/relocation_commands.cpp requests	implemented	-
 0x2d8db50	c6::relocation_commands::Paradrop::InspectTarget	tests/relocation_commands.cpp drop_targets	implemented	Supplied placement and map queries.
 0x2d8dd20	c6::relocation_commands::Paradrop::InspectAirfield	tests/relocation_commands.cpp airfields	implemented	Owner airfields, improvement definitions and occupation.
+0x2d7d290	c6::relocation_commands::Airlift::Register	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d7d310	c6::relocation_commands::Airlift::Create	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8a910	c6::relocation_commands::Jump::Register	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8a990	c6::relocation_commands::Jump::Create	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8cff0	c6::relocation_commands::Paradrop::Register	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8d070	c6::relocation_commands::Paradrop::Create	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.

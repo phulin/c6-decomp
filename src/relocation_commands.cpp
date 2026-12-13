@@ -158,10 +158,40 @@ void relocate(Actor& actor, PlotCoord target, Hash options) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x2d7d290
+void Airlift::Register(Manager& manager, State& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d7d310
+std::unique_ptr<Airlift> Airlift::Create(State& state) {
+    return std::make_unique<Airlift>(state);
+}
+
+// Linux XP2 RVA 0x2d8a910
+void Jump::Register(Manager& manager, State& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d8a990
+std::unique_ptr<Jump> Jump::Create(State& state) {
+    return std::make_unique<Jump>(state);
+}
+
+// Linux XP2 RVA 0x2d8cff0
+void Paradrop::Register(Manager& manager, State& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d8d070
+std::unique_ptr<Paradrop> Paradrop::Create(State& state) {
+    return std::make_unique<Paradrop>(state);
+}
+
 void State::Register() {
-    registry.Register(std::make_unique<Airlift>(*this));
-    registry.Register(std::make_unique<Jump>(*this));
-    registry.Register(std::make_unique<Paradrop>(*this));
+    Airlift::Register(registry, *this);
+    Jump::Register(registry, *this);
+    Paradrop::Register(registry, *this);
 }
 
 // Linux XP2 RVA 0x2bee9c0

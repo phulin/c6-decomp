@@ -50,6 +50,8 @@ struct World {
 struct BuildingProduction final : BaseHandler {
     World& world;
     explicit BuildingProduction(World&);
+    static void Register(Manager&, World&);
+    static std::unique_ptr<BuildingProduction> Create(World&);
     bool CanAddProduction(const initialization::StartingUnit&, Int building, Int& percent) const;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
@@ -58,6 +60,8 @@ struct BuildingProduction final : BaseHandler {
 struct DistrictProduction : BaseHandler {
     World& world;
     explicit DistrictProduction(World&);
+    static void Register(Manager&, World&);
+    static std::unique_ptr<DistrictProduction> Create(World&);
     static Request MakeRequest(const Manager&);
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
@@ -66,6 +70,8 @@ struct DistrictProduction : BaseHandler {
 
 struct XP2DistrictProduction final : DistrictProduction {
     explicit XP2DistrictProduction(World&);
+    static void Register(Manager&, World&);
+    static std::unique_ptr<XP2DistrictProduction> Create(World&);
     bool CanAddProduction(const initialization::StartingUnit&, Int district, Int& percent) const;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
@@ -74,6 +80,8 @@ struct XP2DistrictProduction final : DistrictProduction {
 struct ProjectProduction final : BaseHandler {
     World& world;
     explicit ProjectProduction(World&);
+    static void Register(Manager&, World&);
+    static std::unique_ptr<ProjectProduction> Create(World&);
     static Request MakeRequest(const Manager&);
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
@@ -83,6 +91,8 @@ struct ProjectProduction final : BaseHandler {
 struct WonderProduction final : BaseHandler {
     World& world;
     explicit WonderProduction(World&);
+    static void Register(Manager&, World&);
+    static std::unique_ptr<WonderProduction> Create(World&);
     static Request MakeRequest(const Manager&);
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
@@ -92,6 +102,8 @@ struct WonderProduction final : BaseHandler {
 struct HarvestWonder final : BaseHandler {
     World& world;
     explicit HarvestWonder(World&);
+    static void Register(Manager&, World&);
+    static std::unique_ptr<HarvestWonder> Create(World&);
     static Request MakeRequest(const Manager&);
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;

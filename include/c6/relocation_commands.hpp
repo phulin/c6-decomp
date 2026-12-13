@@ -61,6 +61,8 @@ struct State {
 struct Airlift final : BaseHandler {
     State& state;
     explicit Airlift(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<Airlift> Create(State&);
     static Int GetCommandType(const Manager&);
     static bool MakeRequests(const Manager&, PlotCoord, Request&);
     std::shared_ptr<Parameters> MakeParameters() const override;
@@ -75,6 +77,8 @@ struct Airlift final : BaseHandler {
 struct Paradrop final : BaseHandler {
     State& state;
     explicit Paradrop(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<Paradrop> Create(State&);
     static Int GetCommandType(const Manager&);
     static bool MakeRequests(const Manager&, PlotCoord, Request&);
     std::shared_ptr<Parameters> MakeParameters() const override;
@@ -88,6 +92,8 @@ struct Paradrop final : BaseHandler {
 struct Jump final : BaseHandler {
     State& state;
     explicit Jump(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<Jump> Create(State&);
     static Int GetCommandType(const Manager&);
     static bool MakeRequests(const Manager&, PlotCoord, Request&);
     std::shared_ptr<Parameters> MakeParameters() const override;

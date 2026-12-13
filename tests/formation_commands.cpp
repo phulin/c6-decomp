@@ -57,8 +57,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
             row.combat = i == 0 ? 20 : 0;
             row.formation_class = formation_classes[i];
         }
+        commands.worlds.formation = &state;
         commands.Initialize();
-        state.Register(commands);
         gameplay.Initialize(123);
     }
 
@@ -101,6 +101,23 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
     void ClearOperations(combat::MeleeUnit&) override {}
     void UnitHealed(const combat::MeleeUnit&, Int, Int) override {}
 };
+
+void factories() {
+    Fixture f;
+    unit_commands::Manager registry;
+    check(EnterFormation::Create(f.state)->GetHash() == enter, "EnterFormation factory");
+    EnterFormation::Register(registry, f.state);
+    check(dynamic_cast<EnterFormation*>(registry.GetHandlerFromHash(enter)), "EnterFormation registration");
+    check(ExitFormation::Create(f.state)->GetHash() == exit_formation, "ExitFormation factory");
+    ExitFormation::Register(registry, f.state);
+    check(dynamic_cast<ExitFormation*>(registry.GetHandlerFromHash(exit_formation)), "ExitFormation registration");
+    check(FormCorps::Create(f.state)->GetHash() == form_corps, "FormCorps factory");
+    FormCorps::Register(registry, f.state);
+    check(dynamic_cast<FormCorps*>(registry.GetHandlerFromHash(form_corps)), "FormCorps registration");
+    check(FormArmy::Create(f.state)->GetHash() == form_army, "FormArmy factory");
+    FormArmy::Register(registry, f.state);
+    check(dynamic_cast<FormArmy*>(registry.GetHandlerFromHash(form_army)), "FormArmy registration");
+}
 
 void requests() {
     Unit0 key;
@@ -437,6 +454,7 @@ void merge_army() {
 }
 
 int main() {
+    factories();
     requests();
     membership();
     escorts();

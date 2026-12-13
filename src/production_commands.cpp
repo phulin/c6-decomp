@@ -358,13 +358,73 @@ void HarvestWonder::Start(Actor& actor, const Command& command) {
     BaseHandler::Start(actor, command);
 }
 
+// Linux XP2 RVA 0x2d80130
+void DistrictProduction::Register(Manager& manager, World& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d801b0
+std::unique_ptr<DistrictProduction> DistrictProduction::Create(World& state) {
+    return std::make_unique<DistrictProduction>(state);
+}
+
+// Linux XP2 RVA 0x2d92210
+void WonderProduction::Register(Manager& manager, World& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d92290
+std::unique_ptr<WonderProduction> WonderProduction::Create(World& state) {
+    return std::make_unique<WonderProduction>(state);
+}
+
+// Linux XP2 RVA 0x2d83530
+void HarvestWonder::Register(Manager& manager, World& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d835b0
+std::unique_ptr<HarvestWonder> HarvestWonder::Create(World& state) {
+    return std::make_unique<HarvestWonder>(state);
+}
+
+// Linux XP2 RVA 0x2d7e950
+void BuildingProduction::Register(Manager& manager, World& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d7e9d0
+std::unique_ptr<BuildingProduction> BuildingProduction::Create(World& state) {
+    return std::make_unique<BuildingProduction>(state);
+}
+
+// Linux XP2 RVA 0x2d8f420
+void ProjectProduction::Register(Manager& manager, World& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d8f4a0
+std::unique_ptr<ProjectProduction> ProjectProduction::Create(World& state) {
+    return std::make_unique<ProjectProduction>(state);
+}
+
+// Linux XP2 RVA 0x2d93100
+void XP2DistrictProduction::Register(Manager& manager, World& state) {
+    manager.Register(Create(state));
+}
+
+// Linux XP2 RVA 0x2d93180
+std::unique_ptr<XP2DistrictProduction> XP2DistrictProduction::Create(World& state) {
+    return std::make_unique<XP2DistrictProduction>(state);
+}
+
 void World::Register(Manager& manager) {
-    manager.Register(std::make_unique<DistrictProduction>(*this));
-    manager.Register(std::make_unique<WonderProduction>(*this));
-    manager.Register(std::make_unique<HarvestWonder>(*this));
-    manager.Register(std::make_unique<BuildingProduction>(*this));
-    manager.Register(std::make_unique<ProjectProduction>(*this));
-    manager.Register(std::make_unique<XP2DistrictProduction>(*this));
+    DistrictProduction::Register(manager, *this);
+    WonderProduction::Register(manager, *this);
+    HarvestWonder::Register(manager, *this);
+    BuildingProduction::Register(manager, *this);
+    ProjectProduction::Register(manager, *this);
+    XP2DistrictProduction::Register(manager, *this);
 }
 
 } // namespace c6::production_commands
