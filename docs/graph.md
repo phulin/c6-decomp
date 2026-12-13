@@ -22,7 +22,9 @@ implementations from the pending count.
 
 These are planning estimates for external player choices and supplied
 catalog inputs. The walk filters 33,439 entries and leaves 106,553
-unvisited. Neither group is proof of irrelevance. Library templates
+unvisited. The [unvisited breakdown](unvisited.md) identifies 134 larger
+behavior or access functions outside both estimates with at least one
+non-excluded caller. Neither group is proof of irrelevance. Library templates
 can share an implementation, while a single indirect call can hide
 gameplay behavior. The number of indexed addresses is not a measure
 of gameplay fidelity.
