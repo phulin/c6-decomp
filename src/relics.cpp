@@ -155,6 +155,20 @@ Int Buildings::GetNumGreatWorks(const Culture& game, Int object) const {
     return count;
 }
 
+// Linux XP2 RVA 0x2977590
+GreatWork::GreatWork() : type(-1), player(-1), turn(-1) {}
+
+// Linux XP2 RVA 0x2978790
+Int Culture::FindOrAddGreatWork(Int type) {
+    for (Int i = 0; i < std::ssize(works); ++i)
+        if (works[i].type == type) return i;
+    GreatWork work;
+    work.type = type;
+    work.turn = current_turn;
+    works.push_back(work);
+    return static_cast<Int>(works.size() - 1);
+}
+
 // Linux XP2 RVA 0x29775b0
 GreatWork::GreatWork(Int type, Int player, std::string name, Int current_turn)
     : type(type), player(player), turn(current_turn), name(std::move(name)) {}

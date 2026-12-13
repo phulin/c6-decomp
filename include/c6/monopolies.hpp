@@ -1,14 +1,19 @@
 #pragma once
 
+#include "c6/attachment_effects.hpp"
 #include "c6/geometry.hpp"
 
+#include <array>
+#include <map>
 #include <cstdint>
 #include <functional>
 #include <vector>
 
+namespace c6 { struct ProjectProduction; struct ProductionDiagnostics; }
+namespace c6::found_city { struct Record; }
 namespace c6::builder { struct World; }
 namespace c6::city_transfer { struct World; }
-namespace c6::initialization { struct Player; }
+namespace c6::initialization { struct Player; struct StartingUnit; }
 namespace c6::trade { struct Manager; }
 
 namespace c6::monopolies {
@@ -35,10 +40,15 @@ struct Business {
 [[nodiscard]] bool IsResourceExtractableAt(const builder::World&, Int player, const Map::Plot*);
 [[nodiscard]] bool HasRouteTo(const trade::Manager&, Int player, Int other);
 
+enum class Signal {
+    constructed, pillaged, repaired, destroyed, destroyed_by_unit,
+    technology_researched, city_transferred, tile_resource_visibility_changed
+};
+
 struct Manager {
     // The builder and city transfer managers must share the same founding world.
-    const builder::World* world = nullptr;
-    const city_transfer::World* cities = nullptr;
+    builder::World* world = nullptr;
+    city_transfer::World* cities = nullptr;
     const trade::Manager* trade = nullptr;
     Parameters parameters{};
     std::function<bool(Hash)> capability{};
@@ -50,6 +60,26 @@ struct Manager {
     std::vector<Int> map_resources{};
     std::vector<Business> industries{}, corporations{};
 
+    using Release = std::function<void()>;
+    std::function<Release(Signal, Manager&)> subscribe{};
+    // GreatWork_ImprovementType resource hashes keyed by Great Work collection index.
+    std::map<Int, Hash> product_resources{};
+    Int corporation_improvement = -1;
+    std::function<void(found_city::Record&, Int type)> work_added{};
+    std::function<void(Hash event, Int player, const found_city::Record&, Int building, Int work)> report{};
+    std::function<void(Hash notice, const found_city::Record&, Int building, Int type)> notify{};
+
+    void Initialize();
+    void SubscribeToSignals();
+    void UnsubscribeFromSignals();
+    void Uninitialize();
+    void GetPlayerIndustries(std::vector<Business>&) const;
+    [[nodiscard]] bool CityHasResourceCorporation(const found_city::Record*, Int resource,
+                                                  bool final_check, ProductionDiagnostics*) const;
+    [[nodiscard]] bool CanCreateNewProduct(Int player, Int resource) const;
+    [[nodiscard]] bool HasAvailableBuildingForProduct(Int player) const;
+    bool GrantRandomProduct(Int player, found_city::Record*, Int resource);
+    void BindProducts(found_city::Record&, ProjectProduction&) const;
     void Reset();
     [[nodiscard]] bool IsActive() const;
     [[nodiscard]] bool IsAllowedToUse(Int player) const;
@@ -70,6 +100,9 @@ struct Manager {
     void OnImprovementPillaged(const Map::Plot*, Int type);
     void OnImprovementRepaired(const Map::Plot*, Int type);
     void OnImprovementDestroyed(const Map::Plot*, Int previous_owner, Int type, bool pillaged);
+    void OnImprovementDestroyedByUnit(Int type, const initialization::StartingUnit*);
+    void OnPlotAnnexed(Int player, const Map::Plot*);
+    void OnCityTransferred(const found_city::Record*, Int player);
     void EstablishIndustry(Int player, PlotCoord location);
     void DeactivateIndustry(Int player, PlotCoord location);
     void DeactivateCorporation(Int player, PlotCoord location);
@@ -88,8 +121,23 @@ struct Manager {
     [[nodiscard]] Int GetTourismFromMonopolies(Int player) const;
 
 private:
+    std::array<Release, 8> subscriptions_{};
+    [[nodiscard]] std::vector<Int> products(Int resource) const;
     std::vector<ResourceMonopolySummary> summaries_{};
     std::vector<std::vector<Int>> controlled_{};
+};
+
+struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
+    explicit CityGrantRandomResourceProduct(Manager& manager) : manager(manager) {}
+    Manager& manager;
+    Int resource = -1;
+    static std::string_view GetTypeName();
+    [[nodiscard]] Int GetDefinitionIndex(const modifiers::ArgumentProcessor&, std::string_view, Int fallback) const;
+    bool Initialize(const modifiers::Definition&) override;
+    bool Apply(const modifiers::Object&) override;
+    bool Apply(found_city::Record*);
+    bool Remove(const modifiers::Object&) override;
+    bool SupportsRemove() const override;
 };
 
 } // namespace c6::monopolies

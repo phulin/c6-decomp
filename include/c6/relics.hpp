@@ -58,6 +58,7 @@ struct Rules {
 struct GreatWork {
     Int type, player, turn;
     std::string name;
+    GreatWork();
     GreatWork(Int type, Int player, std::string name, Int current_turn);
 };
 
@@ -151,6 +152,7 @@ struct Culture {
     std::optional<Objects> objects{};
     [[nodiscard]] Int RelicObject() const { return objects ? objects->relic : rules.relic_object; }
 
+    Int FindOrAddGreatWork(Int type);
     [[nodiscard]] bool HasGreatWorkBeenCreated(Int type) const;
     [[nodiscard]] bool IsValidObjectForSlot(Int slot, Int object) const;
     Int AddRelic(Buildings&, Int building, Int slot, Hash source);

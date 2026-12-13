@@ -2,10 +2,13 @@
 
 #include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/effect_owners.hpp"
+#include "c6/player_events.hpp"
 #include "c6/relations.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <stdexcept>
 
 namespace c6::monopolies {
@@ -76,6 +79,253 @@ void toggle_copy(const std::vector<Business>& businesses, Int player,
 
 // Linux XP2 RVA 0x264f800
 ResourceMonopolySummary::ResourceMonopolySummary() : player(-1), count(0) {}
+
+// Linux XP2 RVA 0x26469b0
+void Manager::Initialize() {
+    SubscribeToSignals();
+    Reset();
+}
+
+// Linux XP2 RVA 0x2646a50
+void Manager::SubscribeToSignals() {
+    if (!IsActive()) return;
+    auto connect = [this](Signal event) -> Release {
+        if (subscribe) return subscribe(event, *this);
+        auto& signals = world->game.grants.game.GetSignals();
+        switch (event) {
+        case Signal::pillaged:
+            return signals.improvement_pillaged.Subscribe(
+                [this](const auto* plot, Int type) { OnImprovementPillaged(plot, type); });
+        case Signal::repaired:
+            return signals.improvement_repaired.Subscribe(
+                [this](const auto* plot, Int type) { OnImprovementRepaired(plot, type); });
+        case Signal::destroyed:
+            return signals.improvement_destroyed.Subscribe(
+                [this](const auto* plot, Int owner, Int type, bool pillaged) {
+                    OnImprovementDestroyed(plot, owner, type, pillaged);
+                });
+        case Signal::destroyed_by_unit:
+            return signals.improvement_destroyed_by_unit.Subscribe(
+                [this](Int type, const auto* unit) { OnImprovementDestroyedByUnit(type, unit); });
+        default: return {};
+        }
+    };
+    for (Signal event : {Signal::constructed, Signal::pillaged, Signal::repaired, Signal::destroyed,
+                         Signal::destroyed_by_unit, Signal::technology_researched,
+                         Signal::city_transferred, Signal::tile_resource_visibility_changed}) {
+        auto next = connect(event);
+        auto& previous = subscriptions_[static_cast<unsigned>(event)];
+        if (previous) previous();
+        previous = std::move(next);
+    }
+}
+
+// Linux XP2 RVA 0x2646ed0
+void Manager::UnsubscribeFromSignals() {
+    for (auto& release : subscriptions_)
+        if (auto callback = std::exchange(release, {})) callback();
+}
+
+// Linux XP2 RVA 0x2646e50
+void Manager::Uninitialize() {
+    map_resources.clear();
+    summaries_.clear();
+    controlled_.clear();
+    industries.clear();
+    corporations.clear();
+    UnsubscribeFromSignals();
+}
+
+// Linux XP2 RVA 0x264a030
+void Manager::GetPlayerIndustries(std::vector<Business>& result) const {
+    result.clear();
+    for (const auto& industry : industries) result.push_back(industry);
+}
+
+// Linux XP2 RVA 0x2648440
+void Manager::OnImprovementDestroyedByUnit(Int type, const initialization::StartingUnit* unit) {
+    RecalculateValues();
+    if (!unit || !valid(world->definitions, type)) return;
+    const auto player = unit->GetOwner();
+    const auto* plot = world->yields.map.GetPlot(unit->GetLocation());
+    if (!plot) return;
+    const auto resource = world->yields.plots.at(plot->index).resource;
+    const auto mode = world->definitions[type].mode;
+    if (mode == builder::Mode::industry && !world->CanHaveIndustry(player, resource, nullptr))
+        RemoveIndustry(player, plot->location);
+    else if (mode == builder::Mode::corporation && !world->CanHaveCorporation(player, resource, nullptr))
+        RemoveCorporation(player, plot->location);
+}
+
+namespace {
+void remove_duplicate(Manager& manager, Int player, const Map::Plot& plot) {
+    auto& world = *manager.world;
+    const auto& tile = world.yields.plots.at(plot.index);
+    if (tile.GetOwner() == player || !valid(world.definitions, tile.improvement) ||
+        world.definitions[tile.improvement].mode != builder::Mode::industry ||
+        !manager.HasIndustryOf(player, tile.resource)) return;
+    world.SetImprovementType(&plot, -1, player, -1, false);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2649e50
+void Manager::OnPlotAnnexed(Int player, const Map::Plot* plot) {
+    if (player != -1 && plot) remove_duplicate(*this, player, *plot);
+}
+
+// Linux XP2 RVA 0x2648a80
+void Manager::OnCityTransferred(const found_city::Record* city, Int player) {
+    if (!city || player == -1) return;
+    const auto count = static_cast<Int>(found_city::CityHexspace::GetNumPlots());
+    for (Int index = 0; index < count; ++index)
+        if (const auto* plot = found_city::CityHexspace::GetPlotFromCityIndex(world->yields.map, *city, index))
+            remove_duplicate(*this, player, *plot);
+}
+
+// Linux XP2 RVA 0x264a1b0
+bool Manager::CityHasResourceCorporation(const found_city::Record* city, Int resource,
+                                         bool final_check, ProductionDiagnostics* diagnostics) const {
+    if (!city) return false;
+    std::vector<Int> plots;
+    cities->GetPurchasedPlots(city->key, plots);
+    for (Int index : plots) {
+        if (!world->yields.map.GetPlot(index)) continue;
+        const auto& plot = world->yields.plots.at(index);
+        const auto improvement = plot.GetImprovement();
+        if (improvement.GetType() != corporation_improvement || resource == -1 || plot.resource != resource)
+            continue;
+        if (!final_check || !improvement.IsPillaged()) return true;
+        if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure,
+                                                {"LOC_PROJECT_FAILED_PRODUCT_CORPORATION_PILLAGED"});
+        return false;
+    }
+    return false;
+}
+
+std::vector<Int> Manager::products(Int resource) const {
+    const auto hash = world->yields.defs.resources.at(resource).hash;
+    const auto& culture = *cities->culture;
+    std::vector<Int> result;
+    const auto& definitions = culture.rules.definitions;
+    for (Int type = 0; type < std::ssize(definitions); ++type) {
+        if (definitions[type].object != culture.objects.value().product ||
+            culture.HasGreatWorkBeenCreated(type)) continue;
+        const auto found = product_resources.find(type);
+        if (found != product_resources.end() && found->second == hash) result.push_back(type);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x264ad20
+bool Manager::CanCreateNewProduct(Int, Int resource) const {
+    return !products(resource).empty();
+}
+
+// Linux XP2 RVA 0x264b5d0
+bool Manager::HasAvailableBuildingForProduct(Int player) const {
+    if (player == -1) return false;
+    for (Int id : game(*this).players.at(player).city_order) {
+        auto* city = cities->Find({player, static_cast<Hash>(id)});
+        if (city && cities->GreatWorks(*city).GetNumFreeSlots(cities->culture->slots.value().product) > 0)
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x264ae20
+bool Manager::GrantRandomProduct(Int player, found_city::Record* origin, Int resource) {
+    if (!origin) return false;
+    const auto candidates = products(resource);
+    if (candidates.empty()) return false;
+    auto& culture = *cities->culture;
+    const Int type = relics::ChooseAtRandom(candidates, culture.gameplay);
+    const Int work = culture.FindOrAddGreatWork(type);
+    Int building = -1;
+    auto announce = [&](found_city::Record& city, Int index) {
+        if (work_added) work_added(city, type);
+        if (report) report(0x1a71e9f0, player, city, building, index);
+        if (notify) notify(0x3fa86954, city, building, type);
+    };
+    auto& local = cities->GreatWorks(*origin);
+    if (local.CanAddGreatWork(work, culture, &building)) {
+        const auto slot = local.GetFreeSlot(building);
+        if (slot >= 0) {
+            const auto index = culture.FindOrAddGreatWork(type);
+            culture.works.at(index).player = player;
+            local.AddGreatWorkToSlot(index, building, slot, culture);
+            if (building != -1) {
+                announce(*origin, index);
+                return true;
+            }
+        }
+    }
+    // The alternate-city branch reuses the first index without setting its owner.
+    const auto owner = origin->GetOwner();
+    for (Int id : game(*this).players.at(owner).city_order) {
+        auto* city = cities->Find({owner, static_cast<Hash>(id)});
+        if (!city || city->GetID() == origin->GetID()) continue;
+        auto& other = cities->GreatWorks(*city);
+        if (!other.CanAddGreatWork(work, culture, &building)) continue;
+        const auto slot = other.GetFreeSlot(building);
+        if (slot < 0) return false;
+        other.AddGreatWorkToSlot(work, building, slot, culture);
+        if (building == -1) return false;
+        announce(*city, work);
+        return true;
+    }
+    return false;
+}
+
+void Manager::BindProducts(found_city::Record& city, ProjectProduction& projects) const {
+    projects.products_allowed = [this, &city] { return IsAllowedToUse(city.GetOwner()); };
+    projects.can_create_product = [this, &city](Int resource) {
+        return CanCreateNewProduct(city.GetOwner(), resource);
+    };
+    projects.product_slot = [this, &city] { return HasAvailableBuildingForProduct(city.GetOwner()); };
+    projects.corporation = [this, &city](Int resource, bool final_check, ProductionDiagnostics* diagnostics) {
+        return CityHasResourceCorporation(&city, resource, final_check, diagnostics);
+    };
+}
+
+// Linux XP2 RVA 0x235eda0
+std::string_view CityGrantRandomResourceProduct::GetTypeName() {
+    return "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT";
+}
+
+// Linux XP2 RVA 0x20dfe20
+Int CityGrantRandomResourceProduct::GetDefinitionIndex(const modifiers::ArgumentProcessor& args,
+                                                        std::string_view key, Int fallback) const {
+    std::string type;
+    if (!args.TryGetValue(key, type)) return fallback;
+    const auto& resources = manager.world->yields.defs.resources;
+    for (Int i = 0; i < std::ssize(resources); ++i)
+        if (resources[i].name == type) return i;
+    return fallback;
+}
+
+// Linux XP2 RVA 0x235edf0
+bool CityGrantRandomResourceProduct::Initialize(const modifiers::Definition& definition) {
+    resource = GetDefinitionIndex(modifiers::ArgumentProcessor(definition, context), "ResourceType", -1);
+    return true;
+}
+
+bool CityGrantRandomResourceProduct::Apply(const modifiers::Object& object) {
+    const auto* subject = dynamic_cast<const modifiers::events::CityObject*>(object.get());
+    const auto* city = subject ? subject->GetCity() : nullptr;
+    return Apply(city ? manager.cities->Find(city->key) : nullptr);
+}
+
+// Linux XP2 RVA 0x235ee60
+bool CityGrantRandomResourceProduct::Apply(found_city::Record* city) {
+    if (city && resource != -1) manager.GrantRandomProduct(city->GetOwner(), city, resource);
+    return false;
+}
+
+// Linux XP2 RVA 0x235eea0
+bool CityGrantRandomResourceProduct::Remove(const modifiers::Object&) { return false; }
+
+// Linux XP2 RVA 0x235eeb0
+bool CityGrantRandomResourceProduct::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2646f40
 void Manager::Reset() {

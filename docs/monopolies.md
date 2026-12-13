@@ -13,7 +13,12 @@ mode here.
 
 Bind `monopolies::Manager::world` to the [builder](builder.md) and
 `cities` to the [transfer manager](city_transfer.md) for the same founding
-world. Call `Reset` after loading resource definitions. This clears the
+world. After loading definitions, `Initialize` subscribes to eight game
+signals when the economic mode is active and then calls `Reset`. The default
+binding connects pillage, repair and both destruction events to the live
+game. Supply `subscribe` to route all eight events, including construction,
+research, transfer and tile resource visibility. Shutdown clears gameplay
+storage before releasing the listeners. Reset clears the
 summaries, totals, 64 player rows, industries and corporations. Supply
 `map_resources` in definition order. XP2 loads these cached totals separately
 at `0x26470f0` during restoration. Recalculation leaves them unchanged.
@@ -68,8 +73,34 @@ the improvement mode. Deactivation and reactivation leave the stored entries
 unchanged. For corporations the native flag write is to a temporary copy,
 and the industry loops have no persistent store. Destruction removes the
 first matching entry by current plot owner and resource. Industry creation
-permits duplicates. Corporation founding, product creation, construction
-eligibility and subscription setup remain external.
+permits duplicates. Corporation founding and some construction handlers
+remain external.
+
+Annexation and transfer check the incoming player against the plot's
+current owner. If ownership still differs and that player already has an
+industry for the resource, the builder removes the duplicate. Transfer
+checks every plot in city hex order. Destruction by a unit first recomputes
+resource control, then checks eligibility at the unit's location.
+
+## Corporation products
+
+The [product functions](functions/products.tsv) use the transfer manager's
+Great Work list and the same building slots used by culture. Set
+`corporation_improvement` to the resolved improvement index. Supply
+`product_resources` as resource type hashes keyed by Great Work index.
+Use `BindProducts` on the project production state to check permission,
+the city's purchased plots, worldwide product availability and free
+slots. Preview accepts a pillaged corporation. The final check rejects
+it with the production diagnostic.
+
+The grant effect resolves the first exact resource name match. Its return
+value is always false. A nonempty pool costs one draw even for a single
+candidate. XP2 records the work before testing placement. A compatible
+building in the original city receives the work in its first vacant slot.
+The alternate-city path preserves the work's unset player. If placement
+fails, the work still counts as created. Successful placement emits the
+Great Work signal, report and notification in order. The tests check these
+mutations and RNG counts against disassembly using synthetic state.
 
 Bind `trade` for foreign gold. An omitted graph represents no routes.
 Gold uses whole percentages and adds a bonus once per other living major

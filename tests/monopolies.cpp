@@ -2,6 +2,8 @@
 
 #include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/effect_owners.hpp"
+#include "c6/player_events.hpp"
 #include "c6/trade.hpp"
 
 #include <iostream>
@@ -127,6 +129,190 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         return 0;
     }
 };
+
+void TestLifecycle() {
+    Fixture f;
+    auto& m = f.manager;
+    std::vector<Signal> added, removed;
+    const std::vector<Signal> order{Signal::constructed, Signal::pillaged, Signal::repaired,
+        Signal::destroyed, Signal::destroyed_by_unit, Signal::technology_researched,
+        Signal::city_transferred, Signal::tile_resource_visibility_changed};
+    m.subscribe = [&](Signal event, Manager& owner) {
+        check(&owner == &m && m.industries.size() == 2, "subscribe before reset");
+        added.push_back(event);
+        return [&, event] {
+            check(m.map_resources.empty() && m.industries.empty() && m.corporations.empty(),
+                  "clear before releasing signal");
+            removed.push_back(event);
+        };
+    };
+    m.industries = {{2, 3, true}, {1, 2}};
+    std::vector<Business> copy{{4, 3}};
+    m.GetPlayerIndustries(copy);
+    check(copy.size() == 2 && copy.front().player == 2 && copy.front().deactivated &&
+          copy.back().resource == 2 && !copy.back().deactivated, "replace industry snapshot in order");
+    m.Initialize();
+    check(added == order && m.industries.empty() && m.map_resources.size() == 4, "startup");
+    m.corporations.push_back({1, 2});
+    m.Uninitialize();
+    check(removed == order, "ordered shutdown");
+    f.active = false;
+    m.SubscribeToSignals();
+    m.UnsubscribeFromSignals();
+    check(added == order && removed == order, "inactive subscriptions and repeated release");
+}
+
+void TestIndustryChanges() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& signals = f.game.GetSignals();
+    m.Initialize();
+    f.world.definitions[0].mode = builder::Mode::industry;
+    auto& tile = f.deposit(1, 2, 0);
+    auto& adjacent = f.deposit(2, 2, 0);
+    auto& own = f.deposit(3, 1, 0);
+    const auto* plot = f.map.GetPlot(1);
+    m.OnPlotAnnexed(1, plot);
+    check(tile.improvement == 0, "first industry retained");
+    m.industries = {{1, 0}};
+    m.OnPlotAnnexed(-1, plot);
+    m.OnPlotAnnexed(1, nullptr);
+    m.OnPlotAnnexed(2, plot);
+    check(tile.improvement == 0, "annexation guards");
+    m.OnPlotAnnexed(1, plot);
+    check(tile.improvement == -1, "annexation removes duplicate through builder");
+    auto& city = f.cities.players[1].cities.try_emplace(
+        0x10000, WorkerCityID{1, 0x10000}, f.grants.State(1).religion).first->second;
+    city.identity.location = f.map.GetPlotXY(2);
+    m.OnCityTransferred(nullptr, 1);
+    m.OnCityTransferred(&city, -1);
+    check(adjacent.improvement == 0, "city transfer guards");
+    m.OnCityTransferred(&city, 1);
+    check(adjacent.improvement == -1 && own.improvement == 0, "city scan skips current owner");
+    initialization::StartingUnit unit{1, 0, 0};
+    unit.operations.location = plot->location;
+    m.OnImprovementDestroyedByUnit(0, nullptr);
+    check(m.industries.size() == 1, "absent destroyer");
+    m.OnImprovementDestroyedByUnit(0, &unit);
+    check(m.industries.empty(), "industry removal uses unit owner and resource at its location");
+    f.world.definitions[0].mode = builder::Mode::corporation;
+    m.corporations = {{1, 0}};
+    signals.improvement_destroyed_by_unit.Emit(0, &unit);
+    check(m.corporations.empty(), "live destruction signal");
+    m.Uninitialize();
+    check(signals.improvement_destroyed_by_unit.Empty() && signals.improvement_destroyed.Empty() &&
+          signals.improvement_pillaged.Empty() && signals.improvement_repaired.Empty(), "listeners released");
+}
+
+void TestProducts() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& transfers = f.transfers;
+    relics::Rules rules;
+    rules.definitions = {{4}, {7}, {7}, {7}, {7}, {7}};
+    rules.valid = {{9, 7}};
+    relics::Culture culture{f.gameplay, rules};
+    culture.objects.emplace().product = 7;
+    culture.slots.emplace().product = 9;
+    transfers.culture = &culture;
+    const relics::GreatWork empty;
+    check(empty.type == -1 && empty.turn == -1 && empty.player == -1 && empty.name.empty(),
+          "default work sentinels");
+    culture.current_turn = 8;
+    check(culture.FindOrAddGreatWork(1) == 0 && culture.works[0].turn == 8, "new work");
+    culture.current_turn = 12;
+    check(culture.FindOrAddGreatWork(1) == 0 && culture.works.size() == 1 &&
+          culture.works[0].turn == 8, "existing work keeps turn");
+    m.product_resources = {{0, 100}, {1, 100}, {2, 101}, {3, 100}, {4, 100}};
+    m.corporation_improvement = 2;
+    auto create = [&](Hash id) -> found_city::Record& {
+        return f.cities.players[0].cities.try_emplace(id, WorkerCityID{0, id},
+                                                     f.grants.State(0).religion).first->second;
+    };
+    auto& first = create(0x10000);
+    auto& other = create(0x10001);
+    f.game.players[0].city_order.push_back(0x10001);
+    auto& local = transfers.GreatWorks(first);
+    auto& next = transfers.GreatWorks(other);
+    local.works = {{1, {{5}, {9}}}};
+    next.works = {{2, {{9}}}};
+    check(!m.HasAvailableBuildingForProduct(-1) && m.HasAvailableBuildingForProduct(0) &&
+          m.CanCreateNewProduct(0, 0) && m.CanCreateNewProduct(-1, 1) && !m.CanCreateNewProduct(1, 2),
+          "global product pool and player building availability");
+    auto& tile = f.deposit(3, 0, 0);
+    tile.improvement = m.corporation_improvement;
+    check(!m.CityHasResourceCorporation(nullptr, 0, false, nullptr) &&
+          !m.CityHasResourceCorporation(&first, -1, false, nullptr) &&
+          !m.CityHasResourceCorporation(&other, 0, false, nullptr) &&
+          m.CityHasResourceCorporation(&first, 0, true, nullptr), "resource on purchased city plot");
+    ProjectDefinition def;
+    def.product_resource = 0;
+    ProjectStats stats{};
+    ProjectProduction project{{&def, 1}, stats};
+    m.BindProducts(first, project);
+    first.queue.effects.projects = &project;
+    ProductionDiagnostics diagnostics;
+    tile.pillaged = true;
+    check(first.queue.CanAdvance(0, false, true) && !first.queue.CanAdvance(0, false, false, &diagnostics) &&
+          std::get<ProductionDiagnostics::Messages>(diagnostics.values.at(ProductionDiagnostics::failure))
+              .back().key == "LOC_PROJECT_FAILED_PRODUCT_CORPORATION_PILLAGED", "final check only");
+    tile.pillaged = false;
+    check(first.queue.CanAdvance(0), "live corporation project");
+    std::vector<Int> trace;
+    m.work_added = [&](const auto& city, Int type) {
+        check(culture.HasGreatWorkBeenCreated(type), "registered before signaling");
+        trace.push_back(city.GetID());
+    };
+    m.report = [&](Hash event, Int player, const auto&, Int building, Int work) {
+        check(event == 0x1a71e9f0 && player == 0 && building == work, "report payload");
+        trace.push_back(-1);
+    };
+    m.notify = [&](Hash notice, const auto&, Int, Int) {
+        check(notice == 0x3fa86954, "notification type");
+        trace.push_back(-2);
+    };
+    const auto before = f.gameplay.calls;
+    Random expected;
+    expected = f.gameplay;
+    const Int chosen = 3 + expected.Get(2);
+    check(!m.GrantRandomProduct(0, nullptr, 0) && !m.GrantRandomProduct(0, &first, 2) &&
+          f.gameplay.calls == before, "empty and absent origin preserve RNG");
+    check(m.GrantRandomProduct(0, &first, 0) && culture.works.at(1).type == chosen &&
+          culture.works.at(1).player == 0 && culture.works.at(1).turn == 12 &&
+          local.GetGreatWorkInSlot(1, 0) == 1 && local.GetGreatWorkInSlot(1, 1) == -1 &&
+          f.gameplay.calls == before + 1, "compatible building then first vacant slot");
+    local.works[0].slots[1].work = 0;
+    check(m.GrantRandomProduct(0, &first, 0) && next.GetGreatWorkInSlot(2, 0) == 2 &&
+          culture.works.at(2).player == -1 && culture.works.at(2).type != chosen &&
+          trace == std::vector<Int>{0x10000, -1, -2, 0x10001, -1, -2} &&
+          !m.HasAvailableBuildingForProduct(0) && !m.CanCreateNewProduct(0, 0),
+          "alternate city retains default work owner");
+    check(!m.GrantRandomProduct(0, &first, 1) && culture.works.size() == 4 &&
+          culture.works.back().type == 2 && !m.CanCreateNewProduct(0, 1) &&
+          f.gameplay.calls == before + 3 && trace.size() == 6, "no slot leaves unplaced product registered");
+
+    CityGrantRandomResourceProduct effect{m};
+    auto defn = std::make_shared<modifiers::SimpleModifierDefinition>();
+    f.defs.resources[0].name = "RESOURCE_A";
+    f.defs.resources[1].name = "RESOURCE_A";
+    defn->arguments = {{"ResourceType", "resource_a"}};
+    check(effect.GetTypeName() == "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT" &&
+          effect.Initialize(defn) && effect.resource == -1 && !effect.Apply(&first),
+          "resource names are case sensitive");
+    defn->arguments[0].value = "RESOURCE_A";
+    const modifiers::ArgumentProcessor args(defn, {});
+    check(effect.GetDefinitionIndex(args, "missing", -7) == -7 &&
+          effect.GetDefinitionIndex(args, "ResourceType", -7) == 0 &&
+          effect.Initialize(defn) && effect.resource == 0 && !effect.Apply(nullptr) &&
+          f.gameplay.calls == before + 3, "first matching resource and null city");
+    m.product_resources[5] = 100;
+    local.works.push_back({4, {{9}}});
+    modifiers::events::Objects objects{f.cities, f.yields, {}};
+    auto subject = objects.MakeObject(&first);
+    check(!effect.Apply(subject) && local.GetGreatWorkInSlot(4, 0) == 4 &&
+          culture.works.back().type == 5 && !effect.SupportsRemove() && !effect.Remove(subject) &&
+          f.gameplay.calls == before + 4, "one-shot product grant returns false even when placed");
+}
 
 void TestGate() {
     Fixture f;
@@ -404,6 +590,9 @@ void TestReset() {
 
 int main() {
     try {
+        TestLifecycle();
+        TestIndustryChanges();
+        TestProducts();
         TestGate();
         TestControl();
         TestThresholds();
