@@ -60,3 +60,43 @@ object lifetime notifications, collection producers, modifier removal
 by ID and requirement lookup. Archive metadata,
 desync tracking, logging and arbitrary reentrancy during removal are outside
 the tested behavior. No original engine comparison ran for this component.
+
+## Attaching by definition
+
+[ModifierSystem](functions/modifier_system.tsv) owns active and inactive
+modifier instances. Populate its library with the game-specific collection
+and effect factories and the default owner collection type. The definition
+registration hook can supply default arguments before insertion. The first
+definition with a given name wins.
+
+The two attach calls at `0x232f2d0` and `0x232f380` return these codes.
+
+| Code | Condition |
+| --- | --- |
+| 0 | Registered, with optional immediate activation |
+| 1 | Missing definition by name or unregistered factory |
+| 2 | Invalid owner or empty name on the name path, or failed factory creation with validation result 2 |
+| 3 | Missing owner or definition on the definition path, or other creation failure |
+| 4 | Owner limit already reached |
+
+A successful factory uses the owner's primary object as the collection and
+effect context. The modifier itself keeps the original owner. The manager
+checks the definition name and owner equality for stacking, including
+inactive instances. A valid new modifier receives an ID and enters the
+instance map before activation. The initial ID is 1. If restoring a sequence
+manually, supply an unused next ID.
+
+The [tests](../tests/modifier_system.cpp) use a synthetic governor with a
+city as primary object. Removing a modifier from the system drops the
+registry reference. An outstanding result or query can retain it, deferring
+cleanup until the last reference goes away. While retained, its affected
+object can list an ID absent from the registry. Lookup by affected object
+preserves the empty slot. Lookup by owner skips it. Object destruction
+clears owned modifiers before broadcasting the event to remaining listeners.
+
+Evidence comes from the pinned XP2 factory at `0x2327e00`, attachment calls
+above, dispatch through `0x2330750` and removal and query paths at
+`0x2330fd0` through `0x233158b`. The original library setup, definition
+argument overrides, archive loading and precise release order within an
+entire detached map remain separate. Effect state and the requirement
+resolver must live as long as any modifier using them.

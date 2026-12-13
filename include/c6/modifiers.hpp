@@ -3,6 +3,7 @@
 #include "c6/requirements.hpp"
 
 #include <map>
+#include <optional>
 
 namespace c6::modifiers {
 
@@ -15,8 +16,10 @@ struct SimpleModifierDefinition {
     bool permanent = false, run_once = false, new_only = false, repeatable = false;
     std::uint16_t owner_limit = 0, subject_limit = 0;
     std::string owner_set, subject_set;
+    std::uint32_t type = 0;
 
     const std::string& GetId() const;
+    std::uint32_t GetTypeId() const;
     bool IsPermanent() const;
     bool IsRunOnce() const;
     bool IsNewOnly() const;
@@ -35,6 +38,7 @@ struct ModifierObject : requirements::ModifierObject,
                         std::enable_shared_from_this<ModifierObject> {
     explicit ModifierObject(Id id) : requirements::ModifierObject{id} {}
     virtual ~ModifierObject() = default;
+    virtual bool Equal(const ModifierObject& other) const { return instance_id == other.instance_id; }
     virtual bool Less(const ModifierObject& other) const { return instance_id < other.instance_id; }
     virtual Object GetPrimaryObject();
     Id GetInstanceId() const;
@@ -66,10 +70,6 @@ struct DynamicModifierComparator {
     bool operator()(const Object& a, const Object& b) const;
 };
 
-struct ModifierSystem {
-    static Id GetModifierAffectedByCount(const std::string& name, const Object& subject);
-};
-
 class SimpleCollection : public std::enable_shared_from_this<SimpleCollection> {
 public:
     SimpleCollection();
@@ -98,7 +98,6 @@ struct Owner final : SimpleCollection {
 };
 
 // Virtual calls into the concrete gameplay effect.
-
 struct Effect {
     std::function<void(Id)> activate, deactivate, before_update, after_update;
     std::function<bool(const Object&, Id)> apply, remove;
@@ -173,6 +172,83 @@ private:
     Id pending_ = 0;
     std::map<Object, TrackedSubject, DynamicModifierComparator> tracked_;
     Objects subjects_;
+};
+
+using Modifier = std::shared_ptr<DynamicModifier>;
+using Modifiers = std::vector<Modifier>;
+
+struct AttachModifierResult {
+    Id code;
+    Modifier modifier;
+    explicit AttachModifierResult(Id code);
+    AttachModifierResult(Id code, Modifier modifier);
+};
+
+struct CollectionFactory {
+    std::uint32_t type;
+    std::function<std::shared_ptr<SimpleCollection>(const Object&)> create;
+};
+struct EffectFactory {
+    std::uint32_t type;
+    std::function<std::optional<Effect>(const Definition&, const Object&)> create;
+    std::function<Id(const Definition&)> validate;
+};
+
+struct DynamicModifierFactory {
+    DynamicModifierFactory(Resolve resolve, std::shared_ptr<CollectionFactory> collection,
+                           std::shared_ptr<EffectFactory> effect);
+    Modifier Create(const Object& object, const Definition& definition, std::function<void(Id)> clear) const;
+    Id ValidateDefinition(const Definition& definition) const;
+    std::uint32_t GetCollectionTypeId() const;
+    std::uint32_t GetEffectTypeId() const;
+
+    Resolve resolve;
+    std::shared_ptr<CollectionFactory> collection;
+    std::shared_ptr<EffectFactory> effect;
+    std::function<void(const Definition&)> extend_arguments;
+};
+
+struct ModifierLibrary {
+    std::map<std::uint32_t, std::shared_ptr<DynamicModifierFactory>> factories;
+    std::uint32_t owner_type = 0;
+    std::shared_ptr<DynamicModifierFactory> GetModifierFactoryByType(std::uint32_t type) const;
+};
+
+class ModifierSystem {
+public:
+    ModifierSystem();
+    ModifierSystem(const ModifierSystem&) = delete;
+    ModifierSystem& operator=(const ModifierSystem&) = delete;
+    Id GetNextModifierId() const;
+    void SetNextModifierId(Id id);
+    ModifierLibrary& GetLibrary();
+    void AddModifierDefinition(const Definition& definition);
+    Definition GetModifierDefinition(const std::string& name) const;
+    bool GetDynamicModifierDetails(std::uint32_t type, std::uint32_t& collection, std::uint32_t& effect) const;
+    void ClearAllModifierDefinitions();
+    AttachModifierResult AttachModifier(const Object& owner, const std::string& name, bool activate);
+    AttachModifierResult AttachModifier(const Object& owner, const Definition& definition, bool activate);
+    Modifier GetModifier(Id id) const;
+    Modifiers GetAllModifiers() const;
+    Modifiers GetModifiersOwnedBy(const Object& object) const;
+    Modifiers GetModifiersAffecting(const Object& object) const;
+    Modifiers GetModifiersReferencing(const Object& object) const;
+    Id GetModifierOwnedByCount(const std::string& name, const Object& object) const;
+    static Id GetModifierAffectedByCount(const std::string& name, const Object& subject);
+    void ClearModifier(const Modifier& modifier);
+    bool ClearModifier(Id id);
+    void ClearModifiers(const Object& owner);
+    void ClearAllModifiers();
+    void DisableAllModifiers();
+    void ObjectDestroyed(const Object& object);
+
+private:
+    ModifierLibrary library_;
+    std::map<std::string, Definition> definitions_;
+    Id next_ = 1;
+    // Instances returned by AttachModifier can outlive this manager.
+    std::shared_ptr<int> lifetime_ = std::make_shared<int>();
+    std::map<Id, Modifier> instances_;
 };
 
 } // namespace c6::modifiers
