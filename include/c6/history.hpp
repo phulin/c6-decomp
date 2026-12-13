@@ -107,6 +107,11 @@ struct BuildingConstructedMomentDispatcher : Dispatcher {
     void OnBuildingConstructed(const found_city::Record*, Id building, Id plot, bool constructed) const;
 };
 
+struct ArtifactExtracted : Dispatcher {
+    bool Initialize();
+    void OnSignal(const initialization::StartingUnit* unit, const Map::Plot* plot, Id work) const;
+};
+
 struct CongressDispatchers : Dispatcher {
     bool InitializeVictoryPoints();
     bool InitializeEmergencies();
@@ -202,6 +207,7 @@ struct Manager final : components::Component {
     void OnPlayerLevyMilitary(Id owner, Id target);
 
 private:
+    friend struct ArtifactExtracted;
     friend struct CongressDispatchers;
     friend struct ReligionDispatchers;
     friend struct UnitDispatchers;

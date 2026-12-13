@@ -110,7 +110,6 @@ void Manager::Initialize(VariantKeys& keys) {
     SubscribeToSignals();
 }
 
-// The separate dispatcher registry is partially reconstructed.
 // Linux XP2 RVA 0x29da220
 void Manager::SubscribeToSignals() {
     auto& game = eras.game;
@@ -135,48 +134,51 @@ void Manager::SubscribeToSignals() {
     listeners.push_back(SubscribeUnitTriggerGoodyHut());
     listeners.push_back(SubscribeWarDeclared());
     listeners.push_back(SubscribeWorldCircumnavigated());
-    ResourceMonopolyGained{{*this}}.Initialize();
-    BuildingConstructedMomentDispatcher{{*this}}.Initialize();
-    CityBuiltMomentDispatcher{{*this}}.Initialize();
-    CityPopulationChangedMomentDispatcher{{*this}}.Initialize();
-    CityTransferredMomentDispatcher{{*this}}.Initialize();
-    ReligionDispatchers faith{{*this}};
-    faith.InitializeBeliefAdded();
-    faith.InitializeInquisitionLaunched();
-    faith.InitializeReligionFounded();
-    faith.InitializeCityChangesReligion();
-    faith.InitializeGovernorAppointed();
-    faith.InitializeGovernorPromoted();
+
+    // Static registry order from the XP2 moment handler initializer at 0x1fc5540.
     UnitDispatchers units{{*this}};
+    ReligionDispatchers faith{{*this}};
+    EraDispatchers events{{*this}};
+    CongressDispatchers session{{*this}};
     units.InitializeHeroCreated();
     units.InitializeHeroExpired();
-    units.InitializeUnitPromoted();
-    units.InitializeArmyFormed();
-    units.InitializeCorpsFormed();
-    units.InitializeUnitCreated();
-    units.InitializeConcert();
-    EraDispatchers events{{*this}};
+    ResourceMonopolyGained{{*this}}.Initialize();
+    ArtifactExtracted{{*this}}.Initialize();
+    faith.InitializeBeliefAdded();
+    BuildingConstructedMomentDispatcher{{*this}}.Initialize();
+    CityBuiltMomentDispatcher{{*this}}.Initialize();
+    faith.InitializeCityChangesReligion();
+    CityPopulationChangedMomentDispatcher{{*this}}.Initialize();
+    CityPowerGeneratedFromResource{{*this}}.Initialize();
+    CityTransferredMomentDispatcher{{*this}}.Initialize();
     events.InitializeCivics();
-    CongressDispatchers session{{*this}};
-    session.InitializeVictoryPoints();
+    CoastalFloodMitigated{{*this}}.Initialize();
     CombatOccurredMomentDispatcher{{*this}}.Initialize();
+    session.InitializeVictoryPoints();
     DisloyalCityKeptMomentDispatcher{{*this}}.Initialize();
     DistrictConstructedMomentDispatcher{{*this}}.Initialize();
     session.InitializeEmergencies();
     events.InitializeEraChanges();
     events.InitializeGovernment();
+    faith.InitializeGovernorPromoted();
+    faith.InitializeGovernorAppointed();
     ImprovementConstructedMomentDispatcher{{*this}}.Initialize();
+    faith.InitializeInquisitionLaunched();
     NationalParkCreatedDispatcher{{*this}}.Initialize();
     ProjectCompletedMomentDispatcher{{*this}}.Initialize();
-    events.InitializeTechnologies();
-    session.InitializeBids();
-    session.InitializeVotes();
-    CityPowerGeneratedFromResource{{*this}}.Initialize();
-    CoastalFloodMitigated{{*this}}.Initialize();
     RandomEventSeaLevelDispatcher{{*this}}.Initialize();
+    faith.InitializeReligionFounded();
     RiverFloodMitigated{{*this}}.Initialize();
     RouteChangedDispatched{{*this}}.Initialize();
+    events.InitializeTechnologies();
     TradingPostChangedDispatcher{{*this}}.Initialize();
+    units.InitializeUnitPromoted();
+    units.InitializeArmyFormed();
+    units.InitializeCorpsFormed();
+    units.InitializeUnitCreated();
+    units.InitializeConcert();
+    session.InitializeBids();
+    session.InitializeVotes();
 }
 
 // Linux XP2 RVA 0x29da450
@@ -468,6 +470,32 @@ void Manager::OnWorldCircumnavigated(Id player, PlotCoord location) {
         }
     }
     Moment moment(type, player, location);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e39d0
+bool ArtifactExtracted::Initialize() {
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().artifact_extracted.Subscribe(
+            [self = *this](const initialization::StartingUnit* unit, const Map::Plot* plot, Id work) {
+                self.OnSignal(unit, plot, work);
+            }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29e3a40
+void ArtifactExtracted::OnSignal(const initialization::StartingUnit* unit, const Map::Plot* plot, Id work) const {
+    if (!unit || !plot || work == -1) return;
+    const auto& terrain = manager.cities.terrain.builder.yields;
+    const Id owner = unit->GetOwner();
+    Hash type = 0x2e88a3fe;
+    if (terrain.plots.at(plot->index).IsWater(terrain.defs)) {
+        if (!HasMoment(0x5fcb8a95, -1)) type = 0x5fcb8a95;
+        else if (!HasMoment(0x5fcb8a95, owner) && !HasMoment(0xe7e0eed9, owner)) type = 0xe7e0eed9;
+    }
+    Moment moment(type, owner, plot->GetLocation());
+    moment.SetExtraData(0x2403a7a2, work);
     HandleMoment(moment);
 }
 

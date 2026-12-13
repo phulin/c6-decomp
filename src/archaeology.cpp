@@ -1,4 +1,5 @@
 #include "c6/archaeology.hpp"
+#include "c6/player_events.hpp"
 #include "tourism_sort.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/clan_actions.hpp"
@@ -543,7 +544,10 @@ void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartD
         world.update_promise(owner, unit.owner, dig_promise);
     }
     manager.Send({ops::EventType(archaeology_changed)});
-    if (type != -1 && world.extracted) world.extracted(unit, plot, type);
+    if (type != -1) {
+        grants.game.GetSignals().artifact_extracted.Emit(&unit, &plot, type);
+        if (world.extracted) world.extracted(unit, plot, type);
+    }
     grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
     data.remove = true;
 }

@@ -1,6 +1,9 @@
 #include "c6/history.hpp"
 
 #include "c6/archaeology.hpp"
+#include "c6/builder_operations.hpp"
+#include "c6/power.hpp"
+#include "c6/unit_pillage.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/contact.hpp"
 #include "c6/player_events.hpp"
@@ -398,6 +401,91 @@ void villages() {
           "village payloads store player IDs even with missing subtype definitions");
     units();
     plots();
+    f.verify_rng();
+}
+
+void registry() {
+    struct Health : combat::HealthEffects {
+        void Kill(combat::MeleeUnit&, bool, Id) override { throw std::logic_error("unexpected death"); }
+        void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
+        bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
+        void ClearOperations(combat::MeleeUnit&) override {}
+        void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    } health;
+    Fixture f;
+    auto& s = f.signals;
+    auto& r = f.religions;
+    great_people::GreatGrants grants{f.grants, f.ages, f.defs};
+    f.people.grants = &grants;
+    const ProjectDefinition projects[] = {{"PROJECT_LAUNCH_MARS_BASE"}};
+    f.people.projects = projects;
+    ResourceClimate fuel;
+    unit_pillage::World roads{f.builder, health};
+    builder::Routes routes{roads, fuel};
+    routes.definitions = {{init::MakeHash("ROUTE_RAILROAD"), 2}};
+    s.routes = &routes;
+    congress::Manager congress;
+    diplomacy::Manager diplomacy;
+    emergency::Events events;
+    emergency::Manager emergencies{congress, diplomacy};
+    emergencies.Initialize(&events);
+    f.history.emergencies = &emergencies;
+
+    const auto connected = [](bool state, const auto&... signals) {
+        return ((!signals.Empty() == state) && ...);
+    };
+    const auto direct = [&](bool state) {
+        return connected(state, s.great_person_created, s.find_new_continent, s.find_wonder,
+            s.improvement_destroyed_by_unit, r.pantheon_founded, s.gave_influence_token,
+            s.player_levy_military, s.players_met, s.plot_trigger_goody_hut, s.unit_trigger_goody_hut,
+            s.war_declared, s.world_circumnavigated);
+    };
+    const auto registered = [&](bool state) {
+        return connected(state, s.hero_created, s.hero_expired, s.resource_monopoly_gained,
+            s.artifact_extracted, r.belief_added, s.building_constructed, s.city_built,
+            r.city_changed_religion, s.city_population_changed, s.city_power_generated_from_resource,
+            s.city_transferred, s.civic_culturevated, s.coastal_flood_mitigated, s.combat_occurred,
+            s.diplomatic_vp_changed, s.disloyal_city_kept, s.district_constructed, events.ended,
+            s.game_era_changed, s.government_enacted, s.governor_promoted, s.governor_appointed,
+            s.improvement_constructed, r.inquisition_launched, s.park_constructed, s.project_completed,
+            s.random_event_sea_level, r.religion_founded, s.river_flood_mitigated, s.route_changed,
+            s.tech_researched, s.trading_post_changed, s.unit_promoted, s.unit_army_formed,
+            s.unit_corps_formed, s.unit_created, s.unit_tourism_bomb, s.resolution_bid_successful,
+            s.resolution_vote_successful);
+    };
+    check(direct(false) && registered(false), "clean event sources");
+    f.history.SubscribeToSignals();
+    check(direct(true) && registered(true), "twelve direct and 39 registered history listeners");
+    f.history.Reset();
+    check(direct(false) && registered(true), "reset retains registered dispatchers");
+    f.history.UnsubscribeFromSignals();
+    check(direct(false) && registered(false), "release all history listeners");
+    f.verify_rng();
+}
+
+void artifacts() {
+    Fixture f;
+    f.define({0x2e88a3fe, 0x5fcb8a95, 0xe7e0eed9});
+    auto& a = f.grants.State(0).units.try_emplace(3, 0, 5, 3u).first->second;
+    auto& b = f.grants.State(1).units.try_emplace(4, 1, 5, 4u).first->second;
+    ArtifactExtracted d{{f.history}};
+    check(d.Initialize(), "subscribe artifact extraction");
+    d.OnSignal(nullptr, f.p, 3);
+    d.OnSignal(&a, nullptr, 3);
+    d.OnSignal(&a, f.p, -1);
+    check(f.list.empty(), "missing archaeologist, plot or work type");
+    d.OnSignal(&a, f.p, 3);
+    check(f.list.size() == 1 && f.list[0].type == 0x2e88a3fe &&
+          f.list[0].location == f.p->GetLocation() && f.list[0].GetExtraData(0x2403a7a2) == 3,
+          "land artifact and work type at the excavation plot");
+    f.plot.terrain = 1;
+    f.signals.artifact_extracted.Emit(&a, f.p, 4);
+    d.OnSignal(&a, f.p, 5);
+    d.OnSignal(&b, f.p, 6);
+    d.OnSignal(&b, f.p, 7);
+    check(f.list.size() == 5 && f.list[1].type == 0x5fcb8a95 && f.list[1].actor == 0 &&
+          f.list[2].type == 0x2e88a3fe && f.list[3].type == 0xe7e0eed9 && f.list[3].actor == 1 &&
+          f.list[4].type == 0x2e88a3fe, "first sea artifact globally and per player, then normal awards");
     f.verify_rng();
 }
 
@@ -824,6 +912,8 @@ int main() {
         exploration();
         villages();
         founding_and_diplomacy();
+        registry();
+        artifacts();
         diplomacy_moments();
         advances();
         ages_and_governments();

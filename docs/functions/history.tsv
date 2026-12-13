@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x299e4c0	c6::history::Moment::GetTurn	tests/history.cpp moments	implemented	-
-0x29da1d0	c6::history::Manager::Initialize	tests/history.cpp recording	implemented	Parent bound at construction. Uses supplied variant keys and partial subscriber registration.
-0x29da220	c6::history::Manager::SubscribeToSignals	tests/history.cpp rejection, person_moment, advances, ages_and_governments, diplomacy_moments	partial	All twelve direct subscriptions with bound managers. Partial dispatcher registry. See history.md for required bindings and remaining inputs.
+0x29da1d0	c6::history::Manager::Initialize	tests/history.cpp recording	implemented	Parent bound at construction. Uses supplied variant keys and live event sources.
+0x29da220	c6::history::Manager::SubscribeToSignals	tests/history.cpp registry, rejection, person_moment	implemented	Twelve direct subscriptions and 39 dispatchers in XP2 static registration order with bound managers. Project dispatcher remains partial.
 0x29da450	c6::history::Manager::Uninitialize	tests/history.cpp recording	implemented	-
 0x29da470	c6::history::Manager::UnsubscribeFromSignals	tests/history.cpp rejection	implemented	Dispatchers represented by their registered unsubscribe handles.
 0x29da520	c6::history::Manager::GetMomentList	tests/history.cpp recording	implemented	-
@@ -66,3 +66,5 @@ rva	implementation	test	status	limits
 0x29e8210	c6::history::CongressDispatchers::OnSuccessfulBid	tests/history.cpp diplomacy_moments	implemented	Explicit success signal. Phase-end application is a different XP2 event.
 0x29e82b0	c6::history::CongressDispatchers::InitializeVotes	tests/history.cpp diplomacy_moments	implemented	Explicit success signal. Phase-end application is a different XP2 event.
 0x29e8320	c6::history::CongressDispatchers::OnSuccessfulVote	tests/history.cpp diplomacy_moments	implemented	Explicit success signal. Phase-end application is a different XP2 event.
+0x29e39d0	c6::history::ArtifactExtracted::Initialize	tests/history.cpp artifacts	implemented	Live plot terrain and prior sea artifact awards.
+0x29e3a40	c6::history::ArtifactExtracted::OnSignal	tests/history.cpp artifacts	implemented	Live plot terrain and prior sea artifact awards.

@@ -591,13 +591,20 @@ void start() {
         check(owner == 6 && actor == 0 && promise == 0x1347b09f, "promise");
         f.trace += "promise ";
     };
+    auto release = f.game.GetSignals().artifact_extracted.Subscribe(
+        [&](const StartingUnit* unit, const Plot* plot, Id type) {
+            check(unit == &f.unit() && plot == &f.p && type == 2 && f.moving().CanMove(),
+                  "live artifact event before movement finishes");
+            f.trace += "artifact ";
+        });
     f.w.extracted = [&](StartingUnit& unit, const Plot& p, Id type) {
         check(&unit == &f.unit() && &p == &f.p && type == 2 && f.moving().CanMove(), "signal before finish");
         f.trace += "signal ";
     };
     ops::StartData data;
     f.extract.Start(m, {}, data);
-    check(f.trace == "started site notice war incursion promise changed signal ", "ordered effects");
+    release();
+    check(f.trace == "started site notice war incursion promise changed artifact signal ", "ordered effects");
     check(f.events == std::vector<ops::Event>{{ops::EventType(0xb6b48d9c), 0, 4, 4},
           {ops::EventType::started, operation, 0}, {ops::EventType(0x981a9186), 0x438e7ea2},
           {ops::EventType(0x9d4424f5)}} && data.remove && !data.action, "reports and start flags");

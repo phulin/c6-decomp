@@ -27,6 +27,7 @@ struct GameSignals {
     using City = found_city::Record;
     template<class... Args> using Signal = requirements::Signal<Args...>;
     Signal<bool> state_locked;
+    Signal<const StartingUnit*, const Plot*, Id> artifact_extracted;
     Signal<Id, Id, bool> diplomatic_vp_changed;
     Signal<congress::Manager&, const congress::Resolution&, Id> resolution_bid_successful;
     Signal<congress::Manager&, const congress::Resolution&> resolution_vote_successful;

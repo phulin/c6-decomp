@@ -1,12 +1,12 @@
 # Historical moments and era score
 
-The [function records](functions/history.tsv) identify each direct test and the remaining gaps in dispatcher registration. Four existing [archaeology getters](functions/archaeology.tsv) now use the shared moment type. Evidence comes from the supplied Linux XP2 build 15296837, with the pinned library hash in the handoff. The prior Linux research in `tribal-village-source-resolved.txt` and `iron-mine-source/circumnavigated.asm` shows the common moment construction and handling calls. The contact entry is in the local inventory at `0x29e2a00`. The [tests](../tests/history.cpp) use synthetic inputs. No live engine comparison was run.
+The [function records](functions/history.tsv) identify the direct tests and required inputs. Four existing [archaeology getters](functions/archaeology.tsv) now use the shared moment type. Evidence comes from the supplied Linux XP2 build 15296837, with the pinned library hash in the handoff. The prior Linux research in `tribal-village-source-resolved.txt` and `iron-mine-source/circumnavigated.asm` shows the common moment construction and handling calls. The contact entry is in the local inventory at `0x29e2a00`. The [tests](../tests/history.cpp) use synthetic inputs. No live engine comparison was run.
 
 ## Integration
 
 Construct `history::Manager` with the game's [eras](eras.md), the city and plot lookups shared with teleport operations, and live relation queries. Set the initializer's capability manager and supply moment definitions keyed by type hash, building definitions on the game signals, and the player's resolved civilization and leader trait spans. The default capital lookup uses the live city roster. The building comparison uses the direct replacement links in the definitions. Keep all borrowed views alive and consistent. The separate World Builder generation flag is a host input.
 
-Call `Initialize(keys)` once after installing definitions. It registers two variant names, resets records and subscribes. The reset slot is at `0x3acff40` in the XP2 vtable. The subscription capability is `0xf10572be`. The recording capability is `0xdf1fe6a1`. Reset removes the twelve direct subscriptions. Registry dispatchers remain until shutdown. Call `Uninitialize()` before reinitialization. Registration is partial while additional native dispatchers remain outstanding.
+Call `Initialize(keys)` once after installing definitions. It registers two variant names, resets records and subscribes. The reset slot is at `0x3acff40` in the XP2 vtable. The subscription capability is `0xf10572be`. The recording capability is `0xdf1fe6a1`. Reset removes the twelve direct subscriptions. Registry dispatchers remain until shutdown. Call `Uninitialize()` before reinitialization. XP2 registers 39 dispatchers in the static initializer at `0x1fc5540`. The manager invokes their initializers in that order after the twelve direct subscriptions at `0x29da220`. The registry test checks each event before registration, after subscription, after reset and after shutdown. Individual handlers can still need external state or have missing branches.
 
 Bind `eras.people.grants` before initialization to subscribe to Great Person creation. Use `EnvoyOrders::BindGame` for live suzerain and levy changes. Provide statistics for each player who was ever alive and `government_tier_hashes` in definition order.
 
@@ -15,8 +15,8 @@ Bind `eras.people.grants` before initialization to subscribe to Great Person cre
 * War declarations require two major players and an eligible declaration type. Great Person patronage records the individual at the unit's location.
 * The first technology or civic in a later era uses the live acquisition counts. The actor must have exactly one. Another player's prior acquisition changes the award from a world first to a personal first. The moment stores the era hash.
 * Game era changes skip the starting era and record each living major's age in roster order with the era index. Government enactment awards a world first and subsequent personal firsts separately for each of the four tiers.
-
 * [Contact](contact.md) emits after both met flags change. XP2 checks every living major against every other living major. Both participants can be first to meet everyone during the same contact. Only a qualifying third party displaces that first award.
+* Archaeology extraction records the work type and dig plot. Sea artifacts distinguish a world first and a personal first. Subsequent sea finds use the same award as land finds.
 * Camp removal keeps the first owned city in the radius-six traversal. It records the unit location and the owner's personal era, even for the remote camp case.
 * A levy uses the target capital and the last qualifying enemy major city in that radius. The levy signal follows spending statistics.
 * Construction can record a wonder at the city center, a unique building at its placement plot, and one qualifying district award in that order. The district checks stop at the first matching pair even if its moment already exists.
@@ -26,6 +26,12 @@ Bind `eras.people.grants` before initialization to subscribe to Great Person cre
 The [city dispatchers](functions/history_cities.tsv) handle founding, population changes, transfers and keeping a disloyal city. Founding scans need visibility, diplomatic relations and the live river and volcano models. The volcano model can supply its shared rivers.
 
 The [construction dispatchers](functions/history_construction.tsv) handle districts, improvements, national parks, resource monopolies and four space project milestones. Project registration and handling remain partial. Bind `GameSignals::build` to the builder and `district_traits` to the trait rows in district definition order. Supply the placed districts, aligned zoning and plot definitions, `eras.people.projects` and per-player production statistics. Renewable power improvements share a single first award.
+
+## Other event sources
+
+* [Religion and governors](functions/history_religion.tsv) use the shared religion world and the governor manager for each player in `DiplomaticRelations::sources`. Bind the game via `game_eras` or `societies`. The governor promotion lookup uses the inverse mapping in the definitions.
+* [Unit events](history_units.md) distinguish creation from post-placement initialization. [Result awards](functions/history_results.tsv) follow the hero callback. Supply ability hashes in definition order, initialized players, the live roster and terrain. Two archived results matched both the history record fingerprints and the gameplay RNG state.
+* [Flood, sea level, power, railroad and trading post awards](functions/history_climate_trade.tsv) use `ResourceClimate::roster` for climate and power and `GameSignals::routes` for railroads. Bind the routes before subscription. Trading posts require the trade manager, shared signals and city records with matching IDs.
 
 ## Congress and emergencies
 
