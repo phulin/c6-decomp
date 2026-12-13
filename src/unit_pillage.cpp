@@ -1,3 +1,4 @@
+#include "c6/unit_operations.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/player_events.hpp"
 
@@ -558,6 +559,30 @@ void World::AwardPlunder(StartingUnit& unit, const Plot& p) {
 
 } // namespace c6::unit_pillage
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2da5db0
+unit_operations::PillageParameters* unit_pillage::Pillage::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::PillageParameters*>(parameters);
+}
+
+// Linux XP2 RVA 0x2da5dc0
+const unit_operations::PillageParameters* unit_pillage::Pillage::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::PillageParameters*>(parameters);
+}
+
+// Linux XP2 RVA 0x2daa7e0
+unit_operations::RepairParameters* unit_pillage::Repair::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::RepairParameters*>(parameters);
+}
+
+// Linux XP2 RVA 0x2daa7f0
+const unit_operations::RepairParameters* unit_pillage::Repair::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::RepairParameters*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Unit::Operations::Pillage
 // XP2 pending 0x2da5d90
@@ -583,14 +608,6 @@ GameCore::UnitOperationTypes c6::unit_pillage::Pillage::GetOperationType() {
 // XP2 pending 0x2da53c0
 c6::unit_pillage::Pillage::Pillage() {
     throw "TODO: reconstruct 0x2da53c0";
-}
-// XP2 pending 0x2da5db0
-c6::unit_pillage::Pillage::ClassParameters * c6::unit_pillage::Pillage::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da5db0";
-}
-// XP2 pending 0x2da5dc0
-const c6::unit_pillage::Pillage::ClassParameters * c6::unit_pillage::Pillage::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da5dc0";
 }
 // XP2 pending 0x2da5bb0
 GameCore::ImprovementTypes c6::unit_pillage::Pillage::GetRequestImprovementType(const GameCore::SharedParameters::InstanceRef pkOperationRequest) {
@@ -643,14 +660,6 @@ GameCore::UnitOperationTypes c6::unit_pillage::Repair::GetOperationType() {
 // XP2 pending 0x2daa280
 c6::unit_pillage::Repair::Repair() {
     throw "TODO: reconstruct 0x2daa280";
-}
-// XP2 pending 0x2daa7e0
-c6::unit_pillage::Repair::ClassParameters * c6::unit_pillage::Repair::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2daa7e0";
-}
-// XP2 pending 0x2daa7f0
-const c6::unit_pillage::Repair::ClassParameters * c6::unit_pillage::Repair::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2daa7f0";
 }
 // XP2 pending 0x2daa590
 bool c6::unit_pillage::Repair::MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest) {

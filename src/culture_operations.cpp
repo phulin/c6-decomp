@@ -1,3 +1,4 @@
+#include "c6/unit_operations.hpp"
 #include "c6/park_candidates.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/player_events.hpp"
@@ -1128,6 +1129,30 @@ void RegisterAvailable(Registry& registry, Tourism& rules) {
 
 } // namespace c6::culture_operations
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2d9c9f0
+unit_operations::SingleLocation* culture_operations::DesignatePark::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2d9ca00
+const unit_operations::SingleLocation* culture_operations::DesignatePark::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2dca9c0
+unit_operations::SingleLocation* culture_operations::TourismBomb::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2dca9d0
+const unit_operations::SingleLocation* culture_operations::TourismBomb::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::SingleLocation*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Game::NationalParks
 // XP2 pending 0x2a04bf0
@@ -1202,14 +1227,6 @@ AutoVariableString c6::culture_operations::Park::toString() const {
 c6::culture_operations::DesignatePark::~DesignatePark() {
     throw "TODO: reconstruct 0x2d9c9d0";
 }
-// XP2 pending 0x2d9c9f0
-c6::culture_operations::DesignatePark::ClassParameters * c6::culture_operations::DesignatePark::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d9c9f0";
-}
-// XP2 pending 0x2d9ca00
-const c6::culture_operations::DesignatePark::ClassParameters * c6::culture_operations::DesignatePark::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d9ca00";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1217,14 +1234,6 @@ const c6::culture_operations::DesignatePark::ClassParameters * c6::culture_opera
 // XP2 pending 0x2dca9a0
 c6::culture_operations::TourismBomb::~TourismBomb() {
     throw "TODO: reconstruct 0x2dca9a0";
-}
-// XP2 pending 0x2dca9c0
-c6::culture_operations::TourismBomb::ClassParameters * c6::culture_operations::TourismBomb::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2dca9c0";
-}
-// XP2 pending 0x2dca9d0
-const c6::culture_operations::TourismBomb::ClassParameters * c6::culture_operations::TourismBomb::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2dca9d0";
 }
 #endif // XP2 scaffold
 

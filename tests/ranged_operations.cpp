@@ -2097,16 +2097,6 @@ void test_0x2d95630() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2d95630";
 }
-// XP2 test 0x2d956e0
-void test_0x2d956e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d956e0";
-}
-// XP2 test 0x2d956f0
-void test_0x2d956f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d956f0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -2115,16 +2105,6 @@ void test_0x2d956f0() {
 void test_0x2da77e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2da77e0";
-}
-// XP2 test 0x2da7800
-void test_0x2da7800() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da7800";
-}
-// XP2 test 0x2da7810
-void test_0x2da7810() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da7810";
 }
 #endif // XP2 scaffold
 

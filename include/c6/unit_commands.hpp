@@ -414,6 +414,9 @@ public:
 };
 
 struct Promote final : BaseHandler {
+    struct ClassParameters;
+    static unit_commands::Promote::ClassParameters* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const unit_commands::Promote::ClassParameters* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
     struct ClassParameters final : Parameters {
         Int promotion;
         ClassParameters();
@@ -447,10 +450,6 @@ public:
     static void Register();
     // XP2 declaration 0x2d8f990
     static GameCore::Unit::Commands::Promote * Create();
-    // XP2 declaration 0x2d90170
-    static c6::unit_commands::Promote::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    // XP2 declaration 0x2d900c0  stock game-access
-    static const c6::unit_commands::Promote::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
 #endif // XP2 scaffold
 };
 

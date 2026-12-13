@@ -3,6 +3,9 @@
 #include "c6/builder.hpp"
 #include "c6/stats.hpp"
 
+namespace c6::unit_operations { struct PillageParameters; }
+namespace c6::unit_operations { struct RepairParameters; }
+
 namespace c6::coastal_raid { struct World; }
 
 namespace c6::unit_pillage {
@@ -126,6 +129,8 @@ private:
 [[nodiscard]] Plunder NameToPlunderType(Hash);
 
 struct Pillage : skip_turn::BaseHandler {
+    static unit_operations::PillageParameters* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::PillageParameters* GetParameters(const skip_turn::Parameters*);
     static std::unique_ptr<Pillage> Create(World& world);
     static bool Register(unit_operations::Registry&, World& world);
     World& world;
@@ -154,10 +159,6 @@ public:
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2da53c0
     Pillage();
-    // XP2 declaration 0x2da5db0
-    virtual c6::unit_pillage::Pillage::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2da5dc0
-    virtual const c6::unit_pillage::Pillage::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
     // XP2 declaration 0x2da5bb0
     static GameCore::ImprovementTypes GetRequestImprovementType(const GameCore::SharedParameters::InstanceRef pkOperationRequest);
     // XP2 declaration 0x2da5bd0
@@ -168,6 +169,8 @@ public:
 };
 
 struct Repair : skip_turn::BaseHandler {
+    static unit_operations::RepairParameters* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::RepairParameters* GetParameters(const skip_turn::Parameters*);
     static std::unique_ptr<Repair> Create(World& world);
     static bool Register(unit_operations::Registry&, World& world);
     World& world;
@@ -195,10 +198,6 @@ public:
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2daa280
     Repair();
-    // XP2 declaration 0x2daa7e0
-    virtual c6::unit_pillage::Repair::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2daa7f0
-    virtual const c6::unit_pillage::Repair::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
     // XP2 declaration 0x2daa590
     static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
 #endif // XP2 scaffold

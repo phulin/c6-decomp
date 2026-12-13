@@ -47,11 +47,12 @@ bool SingleUnit::Read(const Values& input) {
 }
 
 namespace {
+template<class Handler>
 SingleUnit& make_target(const Manager& manager, Int id, Request& request) {
     request.runtime_id = id;
     if (!manager.MakeParameters(request) || !request.parameters)
         throw std::logic_error("missing formation command registration");
-    return dynamic_cast<SingleUnit&>(*request.parameters);
+    return *Handler::EditParameters(request.parameters);
 }
 
 Component target(const Command& cmd) {
@@ -116,13 +117,13 @@ FormArmy::FormArmy(State& state) : BaseHandler(form_army), state(state) {}
 
 // Linux XP2 RVA 0x2d81640
 bool FormArmy::MakeRequests(const Manager& manager, Component unit, Request& out) {
-    make_target(manager, GetCommandType(manager), out).SetAsUnitID(unit);
+    make_target<FormArmy>(manager, GetCommandType(manager), out).SetAsUnitID(unit);
     return true;
 }
 
 // Linux XP2 RVA 0x2d816e0
 bool FormArmy::MakeRequests(const Manager& manager, Int owner, Hash id, Request& out) {
-    make_target(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
+    make_target<FormArmy>(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
     return true;
 }
 
@@ -141,13 +142,13 @@ FormCorps::FormCorps(State& state) : BaseHandler(form_corps), state(state) {}
 
 // Linux XP2 RVA 0x2d826a0
 bool FormCorps::MakeRequests(const Manager& manager, Component unit, Request& out) {
-    make_target(manager, GetCommandType(manager), out).SetAsUnitID(unit);
+    make_target<FormCorps>(manager, GetCommandType(manager), out).SetAsUnitID(unit);
     return true;
 }
 
 // Linux XP2 RVA 0x2d82740
 bool FormCorps::MakeRequests(const Manager& manager, Int owner, Hash id, Request& out) {
-    make_target(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
+    make_target<FormCorps>(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
     return true;
 }
 
@@ -166,13 +167,13 @@ EnterFormation::EnterFormation(State& state) : BaseHandler(enter), state(state) 
 
 // Linux XP2 RVA 0x2d82f90
 bool EnterFormation::MakeRequests(const Manager& manager, Component unit, Request& out) {
-    make_target(manager, GetCommandType(manager), out).SetAsUnitID(unit);
+    make_target<EnterFormation>(manager, GetCommandType(manager), out).SetAsUnitID(unit);
     return true;
 }
 
 // Linux XP2 RVA 0x2d83030
 bool EnterFormation::MakeRequests(const Manager& manager, Int owner, Hash id, Request& out) {
-    make_target(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
+    make_target<EnterFormation>(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
     return true;
 }
 
@@ -662,6 +663,40 @@ Formations::List::iterator Formations::End() { return end(); }
 
 } // namespace c6::movement
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2d81810
+const formation_commands::SingleUnit* formation_commands::FormArmy::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<const formation_commands::SingleUnit*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d81990
+formation_commands::SingleUnit* formation_commands::FormArmy::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<formation_commands::SingleUnit*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d82870
+const formation_commands::SingleUnit* formation_commands::FormCorps::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<const formation_commands::SingleUnit*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d82880
+formation_commands::SingleUnit* formation_commands::FormCorps::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<formation_commands::SingleUnit*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d833c0
+const formation_commands::SingleUnit* formation_commands::EnterFormation::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<const formation_commands::SingleUnit*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d833d0
+formation_commands::SingleUnit* formation_commands::EnterFormation::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<formation_commands::SingleUnit*>(parameters.get());
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::SharedParameters::SingleUnit
 // XP2 pending 0x2d52040
@@ -680,14 +715,6 @@ AutoVariableString c6::formation_commands::SingleUnit::toString() const {
 c6::formation_commands::EnterFormation::~EnterFormation() {
     throw "TODO: reconstruct 0x2d833e0";
 }
-// XP2 pending 0x2d833d0
-c6::formation_commands::EnterFormation::ClassParameters * c6::formation_commands::EnterFormation::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d833d0";
-}
-// XP2 pending 0x2d833c0
-const c6::formation_commands::EnterFormation::ClassParameters * c6::formation_commands::EnterFormation::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d833c0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -704,14 +731,6 @@ c6::formation_commands::ExitFormation::~ExitFormation() {
 c6::formation_commands::FormArmy::~FormArmy() {
     throw "TODO: reconstruct 0x2d81a70";
 }
-// XP2 pending 0x2d81990
-c6::formation_commands::FormArmy::ClassParameters * c6::formation_commands::FormArmy::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d81990";
-}
-// XP2 pending 0x2d81810
-const c6::formation_commands::FormArmy::ClassParameters * c6::formation_commands::FormArmy::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d81810";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -719,13 +738,5 @@ const c6::formation_commands::FormArmy::ClassParameters * c6::formation_commands
 // XP2 pending 0x2d82890
 c6::formation_commands::FormCorps::~FormCorps() {
     throw "TODO: reconstruct 0x2d82890";
-}
-// XP2 pending 0x2d82880
-c6::formation_commands::FormCorps::ClassParameters * c6::formation_commands::FormCorps::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d82880";
-}
-// XP2 pending 0x2d82870
-const c6::formation_commands::FormCorps::ClassParameters * c6::formation_commands::FormCorps::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d82870";
 }
 #endif // XP2 scaffold

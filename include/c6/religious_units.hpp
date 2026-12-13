@@ -125,6 +125,8 @@ struct Preview {
 };
 
 struct SpreadReligion : ops::BaseHandler {
+    static skip_turn::Parameters* EditParameters(skip_turn::Parameters*);
+    static const skip_turn::Parameters* GetParameters(const skip_turn::Parameters*);
     static std::unique_ptr<SpreadReligion> Create(SpreadRules& rules);
     static bool Register(unit_operations::Registry&, SpreadRules& rules);
     explicit SpreadReligion(SpreadRules&, Preview* = nullptr);
@@ -151,10 +153,6 @@ protected:
 public:
     // XP2 declaration 0x2dadae0
     virtual ~SpreadReligion();  // virtual slot 0
-    // XP2 declaration 0x2da9d00
-    virtual c6::religious_units::SpreadReligion::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2da9d10
-    virtual const c6::religious_units::SpreadReligion::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

@@ -4,6 +4,8 @@
 #include "c6/religion.hpp"
 #include "c6/treasury.hpp"
 
+namespace c6::city_command_requests { struct Parameters; struct Purchase; }
+
 namespace c6 {
 namespace found_city { struct World; }
 namespace governors { struct Governors; struct Instance; }
@@ -11,6 +13,8 @@ namespace governors { struct Governors; struct Instance; }
 // Bind one city, its owner and the current turn's faith inputs. The three
 // modifier lists are indexed by definition. Empty lists mean all zeroes.
 struct CityPurchase {
+    static const city_command_requests::Purchase* GetParameters(const city_command_requests::Parameters*);
+    static city_command_requests::Purchase* EditParameters(city_command_requests::Parameters*);
     CityBuildQueue& queue;
     std::uint32_t city;
     Treasury& treasury;
@@ -155,10 +159,6 @@ public:
     static bool MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest);
     // XP2 declaration 0x28213b0
     static bool MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x2705d50
-    virtual GameCore::City::Commands::XP1::Purchase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
-    // XP2 declaration 0x2705d60  stock game-access
-    virtual const GameCore::City::Commands::XP1::Purchase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
 };
 }
 #endif // XP2 scaffold

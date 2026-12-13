@@ -78,15 +78,17 @@ bool publish(Values* out, Targets& choices) {
     return true;
 }
 
+template<class Handler>
 bool make_request(const Manager& manager, Int id, PlotCoord target, Request& request) {
     request.runtime_id = id;
     if (!manager.MakeParameters(request) || !request.parameters) return false;
-    dynamic_cast<Location&>(*request.parameters).SetAsLocation(target);
+    Handler::EditParameters(request.parameters)->SetAsLocation(target);
     return true;
 }
 
+template<class Handler>
 PlotCoord destination(const Command& command) {
-    return command.parameters ? dynamic_cast<const Location&>(*command.parameters).target
+    return command.parameters ? Handler::GetParameters(command.parameters)->target
                               : initialization::invalid;
 }
 
@@ -229,7 +231,7 @@ Int Airlift::GetCommandType(const Manager& manager) {
 
 // Linux XP2 RVA 0x2d7de10
 bool Airlift::MakeRequests(const Manager& manager, PlotCoord target, Request& out) {
-    return make_request(manager, GetCommandType(manager), target, out);
+    return make_request<Airlift>(manager, GetCommandType(manager), target, out);
 }
 
 // Linux XP2 RVA 0x2d7dea0
@@ -279,7 +281,7 @@ bool Airlift::CanStart(const Actor& actor, const Command& command, bool, Values*
     const auto it = std::ranges::find(techs, "TECH_ADVANCED_FLIGHT");
     const Int building = it == techs.end() ? -1 : Int(it - techs.begin());
     if (!IsValidAirliftLocation(actor, from, building)) return false;
-    const auto target = destination(command);
+    const auto target = destination<Airlift>(command);
     if (target.IsValid()) {
         if (!IsValidAirliftLocation(actor, target, building)) return false;
         const auto& grants = state.lifetime.world.grants;
@@ -319,7 +321,7 @@ bool Airlift::CanStart(const Actor& actor, const Command& command, bool, Values*
 
 // Linux XP2 RVA 0x2d7dbc0
 void Airlift::Start(Actor& actor, const Command& command) {
-    const auto target = destination(command);
+    const auto target = destination<Airlift>(command);
     if (!target.IsValid() || !valid(actor, target, 5) || !airlift_space(state, actor, target)) return;
     announce(state, actor, hash, 0xa84839a6, target);
     relocate(actor, target, 1);
@@ -337,7 +339,7 @@ Int Paradrop::GetCommandType(const Manager& manager) {
 // Linux XP2 RVA 0x2d8d960
 bool Paradrop::MakeRequests(const Manager& manager, PlotCoord target, Request& out) {
     // As in Jump::MakeRequests, XP2 looks up PriorityTarget here.
-    return make_request(manager, manager.GetHandlerIDFromHash(priority_target), target, out);
+    return make_request<Paradrop>(manager, manager.GetHandlerIDFromHash(priority_target), target, out);
 }
 
 // Linux XP2 RVA 0x2d8d9f0
@@ -393,7 +395,7 @@ bool Paradrop::CanStart(const Actor& actor, const Command& command, bool preview
         return fail(out, "LOC_UNITCOMMAND_PARADROP_FAILURE_FRIENDLY_TERRITORY");
     if (ops::MoveExecution(op).IsInZOC()) return fail(out, in_zoc);
 
-    const auto target = destination(command);
+    const auto target = destination<Paradrop>(command);
     const auto range = IsDepartingFromAirfield(actor, from) ? state.long_range : state.short_range;
     if (target.IsValid()) {
         const auto* plot = map.GetPlot(target);
@@ -409,7 +411,7 @@ bool Paradrop::CanStart(const Actor& actor, const Command& command, bool preview
 
 // Linux XP2 RVA 0x2d8d6d0
 void Paradrop::Start(Actor& actor, const Command& command) {
-    const auto target = destination(command);
+    const auto target = destination<Paradrop>(command);
     if (!target.IsValid() || !valid(actor, target, 5) || !state.CanDropOnLocation(actor, target)) return;
     split(state, actor);
     announce(state, actor, hash, 0x2e056017, target);
@@ -428,7 +430,7 @@ Int Jump::GetCommandType(const Manager& manager) {
 
 // Linux XP2 RVA 0x2d8b090
 bool Jump::MakeRequests(const Manager& manager, PlotCoord target, Request& out) {
-    return make_request(manager, manager.GetHandlerIDFromHash(priority_target), target, out);
+    return make_request<Jump>(manager, manager.GetHandlerIDFromHash(priority_target), target, out);
 }
 
 // Linux XP2 RVA 0x2d8b120
@@ -452,7 +454,7 @@ bool Jump::CanStart(const Actor& actor, const Command& command, bool preview, Va
     if (!from.IsValid()) return false;
     if (op.unit.HasMoved()) return fail(out, full_moves);
     if (ops::MoveExecution(op).IsInZOC()) return fail(out, in_zoc);
-    const auto target = destination(command);
+    const auto target = destination<Jump>(command);
     const auto range = op.unit.modifiers.GetJumpRange();
     const auto& map = *op.context.map;
     if (target.IsValid()) {
@@ -467,7 +469,7 @@ bool Jump::CanStart(const Actor& actor, const Command& command, bool preview, Va
 
 // Linux XP2 RVA 0x2d8ae40
 void Jump::Start(Actor& actor, const Command& command) {
-    const auto target = destination(command);
+    const auto target = destination<Jump>(command);
     if (!target.IsValid() || !valid(actor, target, 5) || !state.CanDropOnLocation(actor, target)) return;
     split(state, actor);
     auto& op = actor.operations;
@@ -482,19 +484,45 @@ void Jump::Start(Actor& actor, const Command& command) {
 
 } // namespace c6::relocation_commands
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2d7e4c0
+const relocation_commands::Location* relocation_commands::Airlift::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<const relocation_commands::Location*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d7e570
+relocation_commands::Location* relocation_commands::Airlift::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<relocation_commands::Location*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d8b380
+const relocation_commands::Location* relocation_commands::Jump::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<const relocation_commands::Location*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d8b390
+relocation_commands::Location* relocation_commands::Jump::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<relocation_commands::Location*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d8de30
+const relocation_commands::Location* relocation_commands::Paradrop::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<const relocation_commands::Location*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d8de60
+relocation_commands::Location* relocation_commands::Paradrop::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<relocation_commands::Location*>(parameters.get());
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Unit::Commands::Airlift
 // XP2 pending 0x2d7e620
 c6::relocation_commands::Airlift::~Airlift() {
     throw "TODO: reconstruct 0x2d7e620";
-}
-// XP2 pending 0x2d7e570
-c6::relocation_commands::Airlift::ClassParameters * c6::relocation_commands::Airlift::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d7e570";
-}
-// XP2 pending 0x2d7e4c0
-const c6::relocation_commands::Airlift::ClassParameters * c6::relocation_commands::Airlift::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d7e4c0";
 }
 #endif // XP2 scaffold
 
@@ -504,14 +532,6 @@ const c6::relocation_commands::Airlift::ClassParameters * c6::relocation_command
 c6::relocation_commands::Jump::~Jump() {
     throw "TODO: reconstruct 0x2d8b3a0";
 }
-// XP2 pending 0x2d8b390
-c6::relocation_commands::Jump::ClassParameters * c6::relocation_commands::Jump::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d8b390";
-}
-// XP2 pending 0x2d8b380
-const c6::relocation_commands::Jump::ClassParameters * c6::relocation_commands::Jump::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d8b380";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -519,14 +539,6 @@ const c6::relocation_commands::Jump::ClassParameters * c6::relocation_commands::
 // XP2 pending 0x2d8de70
 c6::relocation_commands::Paradrop::~Paradrop() {
     throw "TODO: reconstruct 0x2d8de70";
-}
-// XP2 pending 0x2d8de60
-c6::relocation_commands::Paradrop::ClassParameters * c6::relocation_commands::Paradrop::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d8de60";
-}
-// XP2 pending 0x2d8de30
-const c6::relocation_commands::Paradrop::ClassParameters * c6::relocation_commands::Paradrop::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d8de30";
 }
 #endif // XP2 scaffold
 

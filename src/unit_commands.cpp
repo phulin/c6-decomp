@@ -661,7 +661,7 @@ bool Promote::MakeRequests(const Manager& manager, Int promotion, Request& reque
     request.runtime_id = manager.GetHandlerIDFromHash(promote);
     if (!manager.MakeParameters(request) || !request.parameters)
         throw std::logic_error("missing Promote registration");
-    dynamic_cast<ClassParameters&>(*request.parameters).promotion = promotion;
+    EditParameters(request.parameters)->promotion = promotion;
     return true;
 }
 
@@ -674,7 +674,7 @@ Promotions& promotions(const Actor& actor) {
 bool choices(const UnitExperience& xp, const Command& cmd, Values* results) {
     if (!results) {
         if (!cmd.parameters) return false;
-        const auto id = dynamic_cast<const Promote::ClassParameters&>(*cmd.parameters).promotion;
+        const auto id = Promote::GetParameters(cmd.parameters)->promotion;
         return id != -1 && xp.CanEarnPromotion(id, false);
     }
     std::vector<Int> available;
@@ -759,7 +759,7 @@ void Promotions::Promote(const Actor& actor, Int promotion) {
 // Linux XP2 RVA 0x2d8fe30
 void Promote::Start(Actor& actor, const Command& cmd) {
     if (!cmd.parameters) throw std::invalid_argument("Promote requires a promotion");
-    const auto id = dynamic_cast<const ClassParameters&>(*cmd.parameters).promotion;
+    const auto id = GetParameters(cmd.parameters)->promotion;
     auto& manager = actor.operations;
     manager.Send({command_started, GetHash(), id});
     auto& state = promotions(actor);
@@ -1021,6 +1021,20 @@ void Codec::SetFromBufferBody(std::istream& in, UnitCommand& message) const {
 
 } // namespace c6::unit_commands
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2d900c0
+const unit_commands::Promote::ClassParameters* unit_commands::Promote::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<const unit_commands::Promote::ClassParameters*>(parameters.get());
+}
+
+// Linux XP2 RVA 0x2d90170
+unit_commands::Promote::ClassParameters* unit_commands::Promote::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
+    return static_cast<unit_commands::Promote::ClassParameters*>(parameters.get());
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Cache::Unit::Manager
 // XP2 pending 0x2805fd0
@@ -1250,14 +1264,6 @@ void c6::unit_commands::Promote::Register() {
 // XP2 pending 0x2d8f990
 GameCore::Unit::Commands::Promote * c6::unit_commands::Promote::Create() {
     throw "TODO: reconstruct 0x2d8f990";
-}
-// XP2 pending 0x2d90170
-c6::unit_commands::Promote::ClassParameters * c6::unit_commands::Promote::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d90170";
-}
-// XP2 pending 0x2d900c0
-const c6::unit_commands::Promote::ClassParameters * c6::unit_commands::Promote::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    throw "TODO: reconstruct 0x2d900c0";
 }
 #endif // XP2 scaffold
 

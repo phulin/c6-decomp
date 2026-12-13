@@ -73,6 +73,8 @@ struct State {
 };
 
 struct FormArmy final : BaseHandler {
+    static formation_commands::SingleUnit* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const formation_commands::SingleUnit* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
     State& state;
     explicit FormArmy(State&);
     static void Register(Manager&, State&);
@@ -89,14 +91,12 @@ struct FormArmy final : BaseHandler {
 public:
     // XP2 declaration 0x2d81a70
     virtual ~FormArmy();  // virtual slot 0
-    // XP2 declaration 0x2d81990
-    static c6::formation_commands::FormArmy::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    // XP2 declaration 0x2d81810  stock game-access
-    static const c6::formation_commands::FormArmy::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
 #endif // XP2 scaffold
 };
 
 struct FormCorps final : BaseHandler {
+    static formation_commands::SingleUnit* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const formation_commands::SingleUnit* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
     State& state;
     explicit FormCorps(State&);
     static void Register(Manager&, State&);
@@ -113,14 +113,12 @@ struct FormCorps final : BaseHandler {
 public:
     // XP2 declaration 0x2d82890
     virtual ~FormCorps();  // virtual slot 0
-    // XP2 declaration 0x2d82880
-    static c6::formation_commands::FormCorps::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    // XP2 declaration 0x2d82870  stock game-access
-    static const c6::formation_commands::FormCorps::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
 #endif // XP2 scaffold
 };
 
 struct EnterFormation final : BaseHandler {
+    static formation_commands::SingleUnit* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const formation_commands::SingleUnit* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
     State& state;
     explicit EnterFormation(State&);
     static void Register(Manager&, State&);
@@ -137,10 +135,6 @@ struct EnterFormation final : BaseHandler {
 public:
     // XP2 declaration 0x2d833e0
     virtual ~EnterFormation();  // virtual slot 0
-    // XP2 declaration 0x2d833d0
-    static c6::formation_commands::EnterFormation::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    // XP2 declaration 0x2d833c0  stock game-access
-    static const c6::formation_commands::EnterFormation::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
 #endif // XP2 scaffold
 };
 

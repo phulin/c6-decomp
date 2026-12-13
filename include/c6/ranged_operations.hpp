@@ -477,6 +477,8 @@ public:
 };
 
 struct AirAttack final : ops::BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     World& world;
     explicit AirAttack(World&);
     static std::unique_ptr<AirAttack> Create(World&);
@@ -497,14 +499,12 @@ struct AirAttack final : ops::BaseHandler {
 public:
     // XP2 declaration 0x2d95630
     virtual ~AirAttack();  // virtual slot 0
-    // XP2 declaration 0x2d956e0
-    virtual c6::ranged_operations::AirAttack::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2d956f0  stock game-access
-    virtual const c6::ranged_operations::AirAttack::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 
 struct RangeAttack final : ops::BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     World& world;
     explicit RangeAttack(World&);
     static std::unique_ptr<RangeAttack> Create(World&);
@@ -526,10 +526,6 @@ struct RangeAttack final : ops::BaseHandler {
 public:
     // XP2 declaration 0x2da77e0
     virtual ~RangeAttack();  // virtual slot 0
-    // XP2 declaration 0x2da7800
-    virtual c6::ranged_operations::RangeAttack::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2da7810  stock game-access
-    virtual const c6::ranged_operations::RangeAttack::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

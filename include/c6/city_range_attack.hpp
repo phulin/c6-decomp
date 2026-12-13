@@ -5,10 +5,14 @@
 #include "c6/unit_sight.hpp"
 #include "c6/village.hpp"
 
+namespace c6::city_command_requests { struct Parameters; struct RangeAttack; }
+
 namespace c6 {
 namespace diplomacy { struct PlayerDiplomacy; }
 
 struct RangeAttack {
+    static const city_command_requests::RangeAttack* GetParameters(const city_command_requests::Parameters*);
+    static city_command_requests::RangeAttack* EditParameters(city_command_requests::Parameters*);
     static void SetParameters(PlotCoord, city_command_requests::RangeAttack&);
     static bool MakeRequest(const CityCommandRegistry&, PlotCoord, city_command_requests::Request&);
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
@@ -24,10 +28,6 @@ public:
     static GameCore::City::Commands::RangeAttack * Create();
     // XP2 declaration 0x281de10
     RangeAttack();
-    // XP2 declaration 0x281e810
-    virtual c6::RangeAttack::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
-    // XP2 declaration 0x281e820  stock game-access
-    virtual const c6::RangeAttack::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
 #endif // XP2 scaffold
 };
 

@@ -113,6 +113,8 @@ struct World {
 // XP2 replaces the base registration before gameplay. Only its request
 // factory and shared plot test are needed from the base handler.
 struct CoastalRaid : ops::BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     World& world;
     explicit CoastalRaid(World&);
     static Hash GetOperationHash();
@@ -133,10 +135,6 @@ public:
     virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);  // virtual slot 9
     // XP2 declaration 0x2d9a7c0
     virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;  // virtual slot 3
-    // XP2 declaration 0x2d9b060
-    virtual c6::coastal_raid::CoastalRaid::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2d9b070  stock game-access
-    virtual const c6::coastal_raid::CoastalRaid::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

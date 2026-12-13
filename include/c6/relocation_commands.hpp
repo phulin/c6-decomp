@@ -85,6 +85,8 @@ struct State {
 };
 
 struct Airlift final : BaseHandler {
+    static relocation_commands::Location* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const relocation_commands::Location* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
     State& state;
     explicit Airlift(State&);
     static void Register(Manager&, State&);
@@ -104,14 +106,12 @@ struct Airlift final : BaseHandler {
 public:
     // XP2 declaration 0x2d7e620
     virtual ~Airlift();  // virtual slot 0
-    // XP2 declaration 0x2d7e570
-    static c6::relocation_commands::Airlift::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    // XP2 declaration 0x2d7e4c0  stock game-access
-    static const c6::relocation_commands::Airlift::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
 #endif // XP2 scaffold
 };
 
 struct Paradrop final : BaseHandler {
+    static relocation_commands::Location* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const relocation_commands::Location* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
     State& state;
     explicit Paradrop(State&);
     static void Register(Manager&, State&);
@@ -130,14 +130,12 @@ struct Paradrop final : BaseHandler {
 public:
     // XP2 declaration 0x2d8de70
     virtual ~Paradrop();  // virtual slot 0
-    // XP2 declaration 0x2d8de60
-    static c6::relocation_commands::Paradrop::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    // XP2 declaration 0x2d8de30  stock game-access
-    static const c6::relocation_commands::Paradrop::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
 #endif // XP2 scaffold
 };
 
 struct Jump final : BaseHandler {
+    static relocation_commands::Location* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const relocation_commands::Location* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
     State& state;
     explicit Jump(State&);
     static void Register(Manager&, State&);
@@ -154,10 +152,6 @@ struct Jump final : BaseHandler {
 public:
     // XP2 declaration 0x2d8b3a0
     virtual ~Jump();  // virtual slot 0
-    // XP2 declaration 0x2d8b390
-    static c6::relocation_commands::Jump::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    // XP2 declaration 0x2d8b380  stock game-access
-    static const c6::relocation_commands::Jump::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
 #endif // XP2 scaffold
 };
 

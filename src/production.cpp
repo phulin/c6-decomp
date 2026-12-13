@@ -5198,6 +5198,20 @@ void CityBuildQueue::ClearOverflow() noexcept {
 
 }  // namespace c6
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2822ab0
+BuildParameters* CityBuildOperation::EditParameters(BuildQueueNode* parameters) {
+    return static_cast<BuildParameters*>(parameters);
+}
+
+// Linux XP2 RVA 0x2822ac0
+const BuildParameters* CityBuildOperation::GetParameters(const BuildQueueNode* parameters) {
+    return static_cast<const BuildParameters*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::City::BuildQueue
 // XP2 pending 0x285ce10
@@ -5439,14 +5453,6 @@ GameCore::City::Operations::Build * c6::CityBuildOperation::Create() {
 // XP2 pending 0x2821a10
 c6::CityBuildOperation::CityBuildOperation() {
     throw "TODO: reconstruct 0x2821a10";
-}
-// XP2 pending 0x2822ab0
-c6::CityBuildOperation::ClassParameters * c6::CityBuildOperation::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2822ab0";
-}
-// XP2 pending 0x2822ac0
-const c6::CityBuildOperation::ClassParameters * c6::CityBuildOperation::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2822ac0";
 }
 #endif // XP2 scaffold
 

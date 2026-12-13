@@ -437,6 +437,8 @@ public:
 };
 
 struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
+    static const builder::AdjacentParameters* GetParameters(const skip_turn::Parameters*);
+    static builder::AdjacentParameters* EditParameters(skip_turn::Parameters*);
     World& world;
     Routes* routes;
     explicit BuildImprovementAdjacent(World&, Routes* = nullptr);
@@ -460,10 +462,6 @@ struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
 public:
     // XP2 declaration 0x2dc5260
     virtual ~BuildImprovementAdjacent();  // virtual slot 0
-    // XP2 declaration 0x2dc5280
-    virtual c6::builder::BuildImprovementAdjacent::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2dc5290
-    virtual const c6::builder::BuildImprovementAdjacent::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

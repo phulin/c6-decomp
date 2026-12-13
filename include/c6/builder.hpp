@@ -6,6 +6,8 @@
 
 #include <variant>
 
+namespace c6::unit_operations { struct BuildParameters; }
+
 namespace c6::world { struct Fallout; }
 namespace c6::monopolies { struct Manager; }
 namespace c6::unit_pillage { struct World; }
@@ -371,6 +373,8 @@ struct CultureBomb {
 };
 
 struct BuildImprovement : skip_turn::BaseHandler {
+    static unit_operations::BuildParameters* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::BuildParameters* GetParameters(const skip_turn::Parameters*);
     static std::unique_ptr<BuildImprovement> Create(World& world);
     static bool Register(unit_operations::Registry&, World& world);
     World& world;
@@ -394,10 +398,6 @@ public:
     virtual ~BuildImprovement();  // virtual slot 0
     // XP2 declaration 0x2dc2090
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2dc3a30
-    virtual c6::builder::BuildImprovement::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2dc3a40
-    virtual const c6::builder::BuildImprovement::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

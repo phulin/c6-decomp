@@ -910,6 +910,20 @@ void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& nod
 
 } // namespace c6::builder
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2dc5280
+builder::AdjacentParameters* builder::BuildImprovementAdjacent::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<builder::AdjacentParameters*>(parameters);
+}
+
+// Linux XP2 RVA 0x2dc5290
+const builder::AdjacentParameters* builder::BuildImprovementAdjacent::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const builder::AdjacentParameters*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Route
 // XP2 pending 0x226d110
@@ -1203,14 +1217,6 @@ bool c6::builder::RemoveImprovement::CanStart(const GameCore::Unit::Instance * p
 // XP2 pending 0x2dc5260
 c6::builder::BuildImprovementAdjacent::~BuildImprovementAdjacent() {
     throw "TODO: reconstruct 0x2dc5260";
-}
-// XP2 pending 0x2dc5280
-c6::builder::BuildImprovementAdjacent::ClassParameters * c6::builder::BuildImprovementAdjacent::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2dc5280";
-}
-// XP2 pending 0x2dc5290
-const c6::builder::BuildImprovementAdjacent::ClassParameters * c6::builder::BuildImprovementAdjacent::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2dc5290";
 }
 #endif // XP2 scaffold
 

@@ -1,3 +1,4 @@
+#include "c6/unit_operations.hpp"
 #include "c6/coastal_raid.hpp"
 #include "c6/placement_rules.hpp"
 
@@ -422,6 +423,20 @@ void xp2::CoastalRaid::Start(ops::Manager& manager, const ops::Node& node, ops::
 
 } // namespace c6::coastal_raid
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2d9b060
+unit_operations::SingleLocation* coastal_raid::CoastalRaid::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2d9b070
+const unit_operations::SingleLocation* coastal_raid::CoastalRaid::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::SingleLocation*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Unit::Operations::CoastalRaid
 // XP2 pending 0x2d9b040
@@ -439,14 +454,6 @@ void c6::coastal_raid::CoastalRaid::Start(GameCore::Unit::Instance * pkUnit, con
 // XP2 pending 0x2d9a7c0
 bool c6::coastal_raid::CoastalRaid::CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const {
     throw "TODO: reconstruct 0x2d9a7c0";
-}
-// XP2 pending 0x2d9b060
-c6::coastal_raid::CoastalRaid::ClassParameters * c6::coastal_raid::CoastalRaid::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d9b060";
-}
-// XP2 pending 0x2d9b070
-const c6::coastal_raid::CoastalRaid::ClassParameters * c6::coastal_raid::CoastalRaid::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d9b070";
 }
 #endif // XP2 scaffold
 

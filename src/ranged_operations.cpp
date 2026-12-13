@@ -1,3 +1,4 @@
+#include "c6/unit_operations.hpp"
 #include "c6/ranged_operations.hpp"
 #include "c6/game_stats.hpp"
 #include "c6/heroes.hpp"
@@ -1261,6 +1262,30 @@ bool World::RangedAttackInto(Actor& a, const Map::Plot* plot) const {
 
 } // namespace c6::ranged_operations
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2d956e0
+unit_operations::SingleLocation* ranged_operations::AirAttack::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2d956f0
+const unit_operations::SingleLocation* ranged_operations::AirAttack::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2da7800
+unit_operations::SingleLocation* ranged_operations::RangeAttack::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2da7810
+const unit_operations::SingleLocation* ranged_operations::RangeAttack::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::SingleLocation*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Combat::Manager
 // XP2 pending 0x28c9780
@@ -1419,14 +1444,6 @@ uint32_t c6::ranged_operations::PromotionClasses::GetCount() const {
 c6::ranged_operations::AirAttack::~AirAttack() {
     throw "TODO: reconstruct 0x2d95630";
 }
-// XP2 pending 0x2d956e0
-c6::ranged_operations::AirAttack::ClassParameters * c6::ranged_operations::AirAttack::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d956e0";
-}
-// XP2 pending 0x2d956f0
-const c6::ranged_operations::AirAttack::ClassParameters * c6::ranged_operations::AirAttack::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d956f0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1434,14 +1451,6 @@ const c6::ranged_operations::AirAttack::ClassParameters * c6::ranged_operations:
 // XP2 pending 0x2da77e0
 c6::ranged_operations::RangeAttack::~RangeAttack() {
     throw "TODO: reconstruct 0x2da77e0";
-}
-// XP2 pending 0x2da7800
-c6::ranged_operations::RangeAttack::ClassParameters * c6::ranged_operations::RangeAttack::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da7800";
-}
-// XP2 pending 0x2da7810
-const c6::ranged_operations::RangeAttack::ClassParameters * c6::ranged_operations::RangeAttack::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da7810";
 }
 #endif // XP2 scaffold
 

@@ -263,6 +263,8 @@ public:
 
 // A standalone binding represents the standard initialized XP2 registry.
 struct CityBuildOperation {
+    static const BuildParameters* GetParameters(const BuildQueueNode*);
+    static BuildParameters* EditParameters(BuildQueueNode*);
     static constexpr std::uint32_t hash = 0x2c0f4a46;
     const CityOperationManager* manager = nullptr;
     [[nodiscard]] std::int32_t GetOperationType() const;
@@ -294,10 +296,6 @@ public:
     static GameCore::City::Operations::Build * Create();
     // XP2 declaration 0x2821a10
     CityBuildOperation();
-    // XP2 declaration 0x2822ab0
-    virtual c6::CityBuildOperation::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
-    // XP2 declaration 0x2822ac0
-    virtual const c6::CityBuildOperation::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 10
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold

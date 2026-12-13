@@ -11,6 +11,8 @@
 #include <optional>
 #include <vector>
 
+namespace c6::unit_operations { struct SingleLocation; }
+
 namespace c6::initialization { struct StartingGrants; struct PlacementReport; }
 namespace c6::visibility { struct Discovery; }
 namespace c6::unit_sight { struct Manager; }
@@ -224,6 +226,8 @@ struct Effects {
 };
 
 struct BaseHandler {
+    static skip_turn::Parameters* EditParameters(skip_turn::Parameters*);
+    static const skip_turn::Parameters* GetParameters(const skip_turn::Parameters*);
     // Local registration helper for built-in and supplied handlers.
     explicit BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
     virtual ~BaseHandler() = default;
@@ -268,10 +272,6 @@ public:
     // XP2 declaration 0x2d95620
     // XP2 declaration 0x2d96880
     virtual ~BaseHandler();  // virtual slot 0
-    // XP2 declaration 0x2d95d10
-    virtual GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2d95d20
-    virtual const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
     // XP2 declaration 0x2d96840
     virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
     // XP2 declaration 0x2d96860
@@ -299,6 +299,8 @@ public:
 };
 
 struct MoveTo : BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
 protected:
     // The shore operation subclasses replace the native Move To hash.
     explicit MoveTo(std::uint32_t derived_hash) : BaseHandler(derived_hash) {}
@@ -328,10 +330,6 @@ public:
 public:
     // XP2 declaration 0x2da4df0
     virtual ~MoveTo();  // virtual slot 0
-    // XP2 declaration 0x2d9cb60  stock game-access
-    virtual c6::skip_turn::MoveTo::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2d9cb70  stock game-access
-    virtual const c6::skip_turn::MoveTo::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

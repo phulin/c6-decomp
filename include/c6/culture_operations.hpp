@@ -152,6 +152,8 @@ public:
 void ChangeParkCharges(StartingUnit&, Id change, ops::Effects&);
 
 struct DesignatePark final : ops::BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     NationalParks& parks;
     explicit DesignatePark(NationalParks&);
     static std::unique_ptr<DesignatePark> Create(NationalParks&);
@@ -168,10 +170,6 @@ struct DesignatePark final : ops::BaseHandler {
 public:
     // XP2 declaration 0x2d9c9d0
     virtual ~DesignatePark();  // virtual slot 0
-    // XP2 declaration 0x2d9c9f0
-    virtual c6::culture_operations::DesignatePark::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2d9ca00
-    virtual const c6::culture_operations::DesignatePark::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 
@@ -317,6 +315,8 @@ struct Preview {
 };
 
 struct TourismBomb final : ops::BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     Tourism& rules;
     // Optional numeric preview for direct admission queries.
     Preview* preview = nullptr;
@@ -335,10 +335,6 @@ struct TourismBomb final : ops::BaseHandler {
 public:
     // XP2 declaration 0x2dca9a0
     virtual ~TourismBomb();  // virtual slot 0
-    // XP2 declaration 0x2dca9c0
-    virtual c6::culture_operations::TourismBomb::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2dca9d0  stock game-access
-    virtual const c6::culture_operations::TourismBomb::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

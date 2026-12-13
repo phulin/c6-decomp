@@ -1,3 +1,4 @@
+#include "c6/unit_operations.hpp"
 #include "c6/movement_operations.hpp"
 
 #include "c6/fortify.hpp"
@@ -242,7 +243,7 @@ namespace {
 
 auto unit_id(const ops::Operation& order) {
     if (!order.parameters) throw std::invalid_argument("Move To Unit requires target parameters");
-    return dynamic_cast<const UnitTarget&>(*order.parameters).unit.AsUnitID();
+    return MoveToUnit::GetParameters(order.parameters.get())->unit.AsUnitID();
 }
 
 // The live player/roster provider is reached only for valid component IDs.
@@ -460,7 +461,7 @@ ops::Request SwapUnits::MakeRequest(const Registry& registry, Id x, Id y, Id fla
     if (!handler) return {};
     ops::Request request{{handler->GetType()}};
     request.parameters = handler->MakeParameters();
-    dynamic_cast<unit_operations::SingleLocation&>(*request.parameters).SetAsLocation(x, y);
+    SwapUnits::EditParameters(request.parameters.get())->SetAsLocation(x, y);
     request.parameters->modifiers = request.flags = flags;
     return request;
 }
@@ -501,7 +502,7 @@ namespace {
 
 PlotCoord destination(const ops::Operation& order) {
     return order.parameters
-        ? dynamic_cast<const unit_operations::SingleLocation&>(*order.parameters).AsLocation()
+        ? SwapUnits::GetParameters(order.parameters.get())->AsLocation()
         : PlotCoord{-9999, -9999};
 }
 
@@ -612,6 +613,30 @@ void WaitFor::Insert(ops::Manager& actor, const ops::Manager& target) {
 
 } // namespace c6::movement_operations
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2da51c0
+movement_operations::UnitTarget* movement_operations::MoveToUnit::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<movement_operations::UnitTarget*>(parameters);
+}
+
+// Linux XP2 RVA 0x2da51d0
+const movement_operations::UnitTarget* movement_operations::MoveToUnit::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const movement_operations::UnitTarget*>(parameters);
+}
+
+// Linux XP2 RVA 0x2db7eb0
+unit_operations::SingleLocation* movement_operations::SwapUnits::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2db7ec0
+const unit_operations::SingleLocation* movement_operations::SwapUnits::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::SingleLocation*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Unit::Operations::AutomateExplore
 // XP2 pending 0x2d96450
@@ -642,14 +667,6 @@ c6::movement_operations::Embark::~Embark() {
 c6::movement_operations::MoveToUnit::~MoveToUnit() {
     throw "TODO: reconstruct 0x2da51a0";
 }
-// XP2 pending 0x2da51c0
-c6::movement_operations::MoveToUnit::ClassParameters * c6::movement_operations::MoveToUnit::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da51c0";
-}
-// XP2 pending 0x2da51d0
-const c6::movement_operations::MoveToUnit::ClassParameters * c6::movement_operations::MoveToUnit::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da51d0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -665,14 +682,6 @@ c6::movement_operations::RouteTo::~RouteTo() {
 // XP2 pending 0x2db7e90
 c6::movement_operations::SwapUnits::~SwapUnits() {
     throw "TODO: reconstruct 0x2db7e90";
-}
-// XP2 pending 0x2db7eb0
-c6::movement_operations::SwapUnits::ClassParameters * c6::movement_operations::SwapUnits::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2db7eb0";
-}
-// XP2 pending 0x2db7ec0
-const c6::movement_operations::SwapUnits::ClassParameters * c6::movement_operations::SwapUnits::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2db7ec0";
 }
 #endif // XP2 scaffold
 

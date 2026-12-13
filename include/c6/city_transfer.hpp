@@ -5,6 +5,8 @@
 #include "c6/npc.hpp"
 #include "c6/relics.hpp"
 
+namespace c6::city_command_requests { struct Parameters; struct Destroy; }
+
 namespace c6 { struct CityCommandContext; }
 namespace c6::builder { struct World; }
 namespace c6::unit_pillage { struct World; }
@@ -440,6 +442,8 @@ void SetTurnCityFounded(Record&, Int turn);
 
 // The registered XP1 Destroy handler supplies all five decisions in XP2.
 struct Destroy {
+    static const city_command_requests::Destroy* GetParameters(const city_command_requests::Parameters*);
+    static city_command_requests::Destroy* EditParameters(city_command_requests::Parameters*);
     World& world;
     std::optional<Int> handler = 0; // Resolved type index of command 0x7b72d9ea.
     struct Request {
@@ -465,10 +469,6 @@ public:
     static GameCore::City::Commands::Destroy * Create();
     // XP2 declaration 0x2819b60
     Destroy();
-    // XP2 declaration 0x281a580  stock game-access
-    virtual c6::city_transfer::Destroy::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
-    // XP2 declaration 0x281a590  stock game-access
-    virtual const c6::city_transfer::Destroy::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold

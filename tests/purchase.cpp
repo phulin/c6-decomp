@@ -1022,16 +1022,6 @@ void test_0x28213b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28213b0";
 }
-// XP2 test 0x2705d50
-void test_0x2705d50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2705d50";
-}
-// XP2 test 0x2705d60
-void test_0x2705d60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2705d60";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold

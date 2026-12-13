@@ -101,6 +101,8 @@ struct UnitTarget final : ops::Parameters {
 };
 
 struct MoveToUnit final : ops::BaseHandler {
+    static movement_operations::UnitTarget* EditParameters(skip_turn::Parameters*);
+    static const movement_operations::UnitTarget* GetParameters(const skip_turn::Parameters*);
     const World& world;
     explicit MoveToUnit(const World&);
     static Hash GetOperationHash();
@@ -120,10 +122,6 @@ struct MoveToUnit final : ops::BaseHandler {
 public:
     // XP2 declaration 0x2da51a0
     virtual ~MoveToUnit();  // virtual slot 0
-    // XP2 declaration 0x2da51c0
-    virtual c6::movement_operations::MoveToUnit::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2da51d0  stock game-access
-    virtual const c6::movement_operations::MoveToUnit::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 
@@ -175,6 +173,8 @@ public:
 };
 
 struct SwapUnits final : ops::BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     const World& world;
     explicit SwapUnits(const World&);
     static Hash GetOperationHash();
@@ -192,10 +192,6 @@ struct SwapUnits final : ops::BaseHandler {
 public:
     // XP2 declaration 0x2db7e90
     virtual ~SwapUnits();  // virtual slot 0
-    // XP2 declaration 0x2db7eb0
-    virtual c6::movement_operations::SwapUnits::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2db7ec0  stock game-access
-    virtual const c6::movement_operations::SwapUnits::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

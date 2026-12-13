@@ -1,3 +1,4 @@
+#include "c6/city_command_requests.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/roster_lifetime.hpp"
 #include "c6/monopolies.hpp"
@@ -1625,6 +1626,20 @@ bool CityRules::RemoveDistrict(Record& city, Int district) {
 
 } // namespace c6::city_transfer
 
+namespace c6 {
+
+// Linux XP2 RVA 0x281a580
+city_command_requests::Destroy* city_transfer::Destroy::EditParameters(city_command_requests::Parameters* parameters) {
+    return static_cast<city_command_requests::Destroy*>(parameters);
+}
+
+// Linux XP2 RVA 0x281a590
+const city_command_requests::Destroy* city_transfer::Destroy::GetParameters(const city_command_requests::Parameters* parameters) {
+    return static_cast<const city_command_requests::Destroy*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::AI::Diplomatic
 // XP2 pending 0x205d5a0
@@ -2034,14 +2049,6 @@ GameCore::City::Commands::Destroy * c6::city_transfer::Destroy::Create() {
 // XP2 pending 0x2819b60
 c6::city_transfer::Destroy::Destroy() {
     throw "TODO: reconstruct 0x2819b60";
-}
-// XP2 pending 0x281a580
-c6::city_transfer::Destroy::ClassParameters * c6::city_transfer::Destroy::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281a580";
-}
-// XP2 pending 0x281a590
-const c6::city_transfer::Destroy::ClassParameters * c6::city_transfer::Destroy::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281a590";
 }
 #endif // XP2 scaffold
 

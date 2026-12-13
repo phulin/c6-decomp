@@ -1392,6 +1392,30 @@ Result UnitOperation::Execute(const std::function<bool(std::int32_t)>& valid_own
 
 }  // namespace c6::skip_turn
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2d95d10
+skip_turn::Parameters* skip_turn::BaseHandler::EditParameters(skip_turn::Parameters* parameters) {
+    return parameters;
+}
+
+// Linux XP2 RVA 0x2d95d20
+const skip_turn::Parameters* skip_turn::BaseHandler::GetParameters(const skip_turn::Parameters* parameters) {
+    return parameters;
+}
+
+// Linux XP2 RVA 0x2d9cb60
+unit_operations::SingleLocation* skip_turn::MoveTo::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::SingleLocation*>(parameters);
+}
+
+// Linux XP2 RVA 0x2d9cb70
+const unit_operations::SingleLocation* skip_turn::MoveTo::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::SingleLocation*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Messages::UnitOperation
 // XP2 pending 0x28079d0
@@ -1421,14 +1445,6 @@ c6::skip_turn::BaseHandler::~BaseHandler() {
 // XP2 pending 0x2d96880
 c6::skip_turn::BaseHandler::~BaseHandler() {
     throw "TODO: reconstruct 0x2d96880";
-}
-// XP2 pending 0x2d95d10
-GameCore::SharedParameters::Instance * c6::skip_turn::BaseHandler::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d95d10";
-}
-// XP2 pending 0x2d95d20
-const GameCore::SharedParameters::Instance * c6::skip_turn::BaseHandler::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d95d20";
 }
 // XP2 pending 0x2d96840
 Localization::String c6::skip_turn::BaseHandler::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -1489,14 +1505,6 @@ Localization::String c6::skip_turn::Manager::GetOperationDetailText(GameCore::Un
 // XP2 pending 0x2da4df0
 c6::skip_turn::MoveTo::~MoveTo() {
     throw "TODO: reconstruct 0x2da4df0";
-}
-// XP2 pending 0x2d9cb60
-c6::skip_turn::MoveTo::ClassParameters * c6::skip_turn::MoveTo::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d9cb60";
-}
-// XP2 pending 0x2d9cb70
-const c6::skip_turn::MoveTo::ClassParameters * c6::skip_turn::MoveTo::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2d9cb70";
 }
 #endif // XP2 scaffold
 

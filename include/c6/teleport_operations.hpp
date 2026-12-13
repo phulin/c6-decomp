@@ -42,6 +42,8 @@ struct World {
 };
 
 struct TeleportTo final : ops::BaseHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     const World& world;
     explicit TeleportTo(const World&);
     static Hash GetOperationHash();
@@ -60,14 +62,12 @@ struct TeleportTo final : ops::BaseHandler {
 public:
     // XP2 declaration 0x2db85f0
     virtual ~TeleportTo();  // virtual slot 0
-    // XP2 declaration 0x2db8610
-    virtual c6::teleport_operations::TeleportTo::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2db8620  stock game-access
-    virtual const c6::teleport_operations::TeleportTo::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 
 struct TeleportToCity : unit_operations::PreviewHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     const World& world;
     explicit TeleportToCity(const World&);
     static Hash GetOperationHash();
@@ -90,10 +90,6 @@ protected:
 public:
     // XP2 declaration 0x2db8d70
     virtual ~TeleportToCity();  // virtual slot 0
-    // XP2 declaration 0x2db8d90
-    virtual c6::teleport_operations::TeleportToCity::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2db8da0  stock game-access
-    virtual const c6::teleport_operations::TeleportToCity::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 
@@ -118,6 +114,8 @@ public:
 } // namespace xp1
 
 struct ReBase final : unit_operations::PreviewHandler {
+    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
+    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
     const World& world;
     explicit ReBase(const World&);
     static Hash GetOperationHash();
@@ -139,10 +137,6 @@ struct ReBase final : unit_operations::PreviewHandler {
 public:
     // XP2 declaration 0x2da8260
     virtual ~ReBase();  // virtual slot 0
-    // XP2 declaration 0x2da8280
-    virtual c6::teleport_operations::ReBase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
-    // XP2 declaration 0x2da8290  stock game-access
-    virtual const c6::teleport_operations::ReBase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
 #endif // XP2 scaffold
 };
 

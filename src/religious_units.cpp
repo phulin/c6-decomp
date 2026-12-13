@@ -419,6 +419,20 @@ void xp2::SpreadReligion::Start(ops::Manager& manager, const ops::Node&, ops::St
 
 } // namespace c6::religious_units
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2da9d00
+skip_turn::Parameters* religious_units::SpreadReligion::EditParameters(skip_turn::Parameters* parameters) {
+    return parameters;
+}
+
+// Linux XP2 RVA 0x2da9d10
+const skip_turn::Parameters* religious_units::SpreadReligion::GetParameters(const skip_turn::Parameters* parameters) {
+    return parameters;
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Unit::Operations::RemoveHeresy
 // XP2 pending 0x2da9ce0
@@ -432,14 +446,6 @@ c6::religious_units::RemoveHeresy::~RemoveHeresy() {
 // XP2 pending 0x2dadae0
 c6::religious_units::SpreadReligion::~SpreadReligion() {
     throw "TODO: reconstruct 0x2dadae0";
-}
-// XP2 pending 0x2da9d00
-c6::religious_units::SpreadReligion::ClassParameters * c6::religious_units::SpreadReligion::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da9d00";
-}
-// XP2 pending 0x2da9d10
-const c6::religious_units::SpreadReligion::ClassParameters * c6::religious_units::SpreadReligion::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2da9d10";
 }
 #endif // XP2 scaffold
 

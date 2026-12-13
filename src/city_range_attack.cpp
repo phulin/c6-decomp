@@ -1,3 +1,4 @@
+#include "c6/city_command_requests.hpp"
 #include "c6/city_range_attack.hpp"
 #include "city_combat.hpp"
 
@@ -689,6 +690,20 @@ void AdjustRetreats(const World& world, Results& r) {
 
 } // namespace c6::city_combat
 
+namespace c6 {
+
+// Linux XP2 RVA 0x281e810
+city_command_requests::RangeAttack* RangeAttack::EditParameters(city_command_requests::Parameters* parameters) {
+    return static_cast<city_command_requests::RangeAttack*>(parameters);
+}
+
+// Linux XP2 RVA 0x281e820
+const city_command_requests::RangeAttack* RangeAttack::GetParameters(const city_command_requests::Parameters* parameters) {
+    return static_cast<const city_command_requests::RangeAttack*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::City::Commands::RangeAttack
 // XP2 pending 0x281e7e0
@@ -702,13 +717,5 @@ GameCore::City::Commands::RangeAttack * c6::RangeAttack::Create() {
 // XP2 pending 0x281de10
 c6::RangeAttack::RangeAttack() {
     throw "TODO: reconstruct 0x281de10";
-}
-// XP2 pending 0x281e810
-c6::RangeAttack::ClassParameters * c6::RangeAttack::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281e810";
-}
-// XP2 pending 0x281e820
-const c6::RangeAttack::ClassParameters * c6::RangeAttack::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x281e820";
 }
 #endif // XP2 scaffold

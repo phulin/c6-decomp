@@ -1,3 +1,4 @@
+#include "c6/unit_operations.hpp"
 #include "c6/visibility.hpp"
 #include "c6/player_events.hpp"
 #include "c6/improvement_rules.hpp"
@@ -1291,6 +1292,20 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
 
 } // namespace c6::builder
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2dc3a30
+unit_operations::BuildParameters* builder::BuildImprovement::EditParameters(skip_turn::Parameters* parameters) {
+    return static_cast<unit_operations::BuildParameters*>(parameters);
+}
+
+// Linux XP2 RVA 0x2dc3a40
+const unit_operations::BuildParameters* builder::BuildImprovement::GetParameters(const skip_turn::Parameters* parameters) {
+    return static_cast<const unit_operations::BuildParameters*>(parameters);
+}
+
+}  // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_XP2
 // XP2 pending 0x223d5a0
@@ -1392,13 +1407,5 @@ c6::builder::BuildImprovement::~BuildImprovement() {
 // XP2 pending 0x2dc2090
 GameCore::UnitOperationTypes c6::builder::BuildImprovement::GetOperationType() {
     throw "TODO: reconstruct 0x2dc2090";
-}
-// XP2 pending 0x2dc3a30
-c6::builder::BuildImprovement::ClassParameters * c6::builder::BuildImprovement::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2dc3a30";
-}
-// XP2 pending 0x2dc3a40
-const c6::builder::BuildImprovement::ClassParameters * c6::builder::BuildImprovement::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    throw "TODO: reconstruct 0x2dc3a40";
 }
 #endif // XP2 scaffold
