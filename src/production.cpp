@@ -370,7 +370,9 @@ void CityBuildQueue::CopyFromOperationNode(BuildQueueNode& node, const BuildOper
     const auto* parameters = CityBuildOperation::GetParameters(operation);
     if (!parameters) throw std::invalid_argument("missing build parameters");
     // Operation subtype is represented by the active kind in our decoded block.
+    const auto flags = node.flags;
     node = *parameters;
+    node.flags = flags;
 }
 
 // Linux XP2 RVA 0x270bb80
@@ -1509,8 +1511,10 @@ bool CityBuildQueue::OnNewFrontDistrict() {
     const auto index = order->GetDistrictType();
     bool changed = false;
     if (Valid(work.player.definitions, index)) {
-        if (work.player.definitions[index].requires_placement && order->plot < 0 && HasDistrictBeenPlaced(index))
+        if (work.player.definitions[index].requires_placement && order->plot < 0 && HasDistrictBeenPlaced(index)) {
             order->plot = GetDistrictConstructionPlot(index);
+            if (const auto* site = work.world.map.GetPlot(order->plot)) order->raw_location = site->location;
+        }
         const auto plot = order->plot;
         if (!CanZoneFront(index, plot)) JustPopFront();
         else if (const auto* p = work.world.map.GetPlot(plot)) {

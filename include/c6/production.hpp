@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <iosfwd>
 #include <map>
 #include <memory>
 #include <optional>
@@ -34,6 +35,9 @@ struct ProductionItem {
     bool operator==(const ProductionItem&) const = default;
 };
 
+using BuildFields = std::map<std::uint32_t, std::uint32_t>;
+struct ProductionStream;
+
 struct BuildQueueNode {
     ProductionItem item{static_cast<ProductionKind>(-1), -1};
     std::int32_t formation = -1;
@@ -42,14 +46,28 @@ struct BuildQueueNode {
     // The native subtype selects one slot. Operation copies retain all four.
     std::array<std::int32_t, 4> other_types{{-1, -1, -1, -1}};
     std::optional<PlotCoord> raw_location{};
+    std::int32_t flags = 0; // Queue flags are separate from operation flags and build modifiers.
     [[nodiscard]] std::int32_t Type(ProductionKind kind) const {
         return item.kind == kind ? item.index : other_types.at(static_cast<std::size_t>(kind));
     }
 
     // Linux XP2 RVA 0x285ed00
     BuildQueueNode() = default;
+    // Linux XP2 RVA 0x270bf00
+    BuildQueueNode(const BuildQueueNode&) = default;
+    // Linux XP2 RVA 0x270bfe0
+    BuildQueueNode(BuildQueueNode&&) noexcept = default;
+    // Linux XP2 RVA 0x2861a10
+    BuildQueueNode& operator=(BuildQueueNode&&) noexcept = default;
+    // Linux XP2 RVA 0x2861b20
+    BuildQueueNode& operator=(const BuildQueueNode&) = default;
     BuildQueueNode(ProductionItem target, std::int32_t formation = 0, std::int32_t location = -1)
         : item(target), formation(formation), plot(location) {}
+    bool Read(std::istream&);
+    bool Write(std::ostream&) const;
+    bool ReadParameters(const BuildFields&, const ProductionStream&);
+    bool Read(const BuildFields&, const ProductionStream&);
+    bool Write(BuildFields&) const;
     [[nodiscard]] ProductionKind GetOrderType() const noexcept;
     [[nodiscard]] std::int32_t GetUnitType() const noexcept;
     [[nodiscard]] std::int32_t GetMilitaryFormationType() const noexcept;
@@ -65,11 +83,8 @@ enum class BuildInsertMode : std::int32_t {
     remove_back = 6, remove_at = 7, swap = 9, move = 10, replace_at = 11
 };
 
-// Integer members of the decoded operation map. Signed parameters use the
-// same low 32 bits. Failure vectors retain localization keys and arguments
-// (definition indices for names) without invoking presentation services.
-using BuildFields = std::map<std::uint32_t, std::uint32_t>;
-
+// Failure vectors retain localization keys and arguments (definition
+// indices for names) without invoking presentation services.
 struct ProductionDiagnostic {
     std::string key;
     std::vector<std::int32_t> arguments{};
@@ -1178,6 +1193,10 @@ struct CityBuildQueue {
     found_city::Record* parent = nullptr;
     PurchaseYield production_yield = PurchaseYield::production;
 
+    // Linux XP2 RVA 0x284d2a0
+    CityBuildQueue() = default;
+    bool Write(std::ostream&, const BuildQueueNode&, const ProductionStream&) const;
+    bool Read(std::istream&, BuildQueueNode&, const ProductionStream&);
     void Reset(ProductionCatalogSizes);
     void Initialize(found_city::Record&, PurchaseYield, ProductionCatalogSizes);
     [[nodiscard]] const found_city::Record& GetCity() const;

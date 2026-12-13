@@ -1,0 +1,25 @@
+rva	implementation	test	status	limits
+0x270bf00	c6::BuildQueueNode::BuildQueueNode(const BuildQueueNode&)	tests/production_stream.cpp nodes	implemented	Value copy of all logical fields.
+0x270bfe0	c6::BuildQueueNode::BuildQueueNode(BuildQueueNode&&)	tests/production_stream.cpp nodes	implemented	Value fields remain readable on the source.
+0x28217f0	c6::BuildQueueNode::ReadParameters	tests/production_stream.cpp variants	implemented	Decoded integer fields only. Uses supplied definition index and hash tables.
+0x284c120	c6::ProductionStream::Write(FeatureOverride)	tests/production_stream.cpp rows	implemented	District and feature types in loaded catalog order.
+0x284c160	c6::ProductionStream::Read(FeatureOverride)	tests/production_stream.cpp rows	implemented	Unknown hashes become -1.
+0x284c1a0	c6::ProductionStream::Write(DistrictBuildingModifier)	tests/production_stream.cpp rows	implemented	Signed whole percentage.
+0x284c1e0	c6::ProductionStream::Read(DistrictBuildingModifier)	tests/production_stream.cpp rows	implemented	Consumes the version without branching.
+0x284c220	c6::ProductionStream::Write(CityBuildQueue)	tests/production_stream.cpp mixed, rejected, archived	implemented	Version 16. Requires vectors sized to the current catalog.
+0x284c5d0	c6::CityBuildQueue::Write	tests/production_stream.cpp nodes, mixed, archived	implemented	Version 2. Raw coordinates take precedence over the resolved plot.
+0x284c6e0	c6::ProductionStream::Read(CityBuildQueue)	tests/production_stream.cpp mixed, versions, rejected, archived, tests/city_turn.cpp test_granary	implemented	Live map and ordered hash tables. Legacy branches tested synthetically. Short reads throw with partial state.
+0x284d070	c6::CityBuildQueue::Read	tests/production_stream.cpp nodes, mixed, rejected, archived	implemented	Pre-v2 formation preserved. Unknown orders consume no type word.
+0x284d180	c6::BuildQueueNode::Read(istream)	tests/production_stream.cpp variants	implemented	Empty virtual hook.
+0x284d190	c6::BuildQueueNode::Write(ostream)	tests/production_stream.cpp variants	implemented	Empty virtual hook.
+0x284d1a0	c6::BuildQueueNode::Read(BuildFields)	tests/production_stream.cpp variants	implemented	Decoded integer fields. Preserves omitted fields.
+0x284d200	c6::BuildQueueNode::Write(BuildFields)	tests/production_stream.cpp variants	implemented	Always false.
+0x284d2a0	c6::CityBuildQueue::CityBuildQueue	tests/production_stream.cpp nodes	implemented	Unbound logical state. Standalone scalar defaults before Initialize. Omits logging.
+0x284d8f0	c6::build_queue::MoveAssign	tests/production_stream.cpp mixed	implemented	Explicit native move operation. Preserves destination owner, bindings and pending check.
+0x284dd50	c6::build_queue::PushFront	tests/production_stream.cpp queries	implemented	Release before operation copy and front check.
+0x2854b30	c6::build_queue::GetCurrentProductionTypeHash	tests/production_stream.cpp queries	implemented	Dense definition spans. Returns zero for unknown or absent orders.
+0x285df80	c6::build_queue::HasBeenPlaced	tests/production_stream.cpp queries	implemented	Building lookup before district lookup.
+0x285e000	c6::build_queue::GetConstructionPlot	tests/production_stream.cpp queries	implemented	Index keys select building sites. Uses current definition spans.
+0x285e1f0	c6::build_queue::DoTurnDeactivate	tests/production_stream.cpp mixed	implemented	Empty native hook.
+0x2861a10	c6::BuildQueueNode::operator=(BuildQueueNode&&)	tests/production_stream.cpp nodes	implemented	Value fields move together.
+0x2861b20	c6::BuildQueueNode::operator=(const BuildQueueNode&)	tests/production_stream.cpp nodes	implemented	Value fields copy together.

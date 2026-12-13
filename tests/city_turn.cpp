@@ -1,6 +1,7 @@
 #include "c6/city_turn.hpp"
 #include "c6/city_requirements.hpp"
 #include "c6/city_operation_requests.hpp"
+#include "c6/production_stream.hpp"
 #include "c6/messages.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
@@ -14,6 +15,7 @@
 
 #include <iostream>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 
@@ -502,10 +504,17 @@ void test_granary() {
     inputs.production = {.cost = 65, .type_hash = 0xd26a83b4u};
     BuildingWork work{.center = center};
     completion.work = &work;
-    queue.buildings_q8.resize(4);
-    queue.construction_plots.resize(4, -1);
-    queue.entries.push_back({{ProductionKind::building, granary}});
-    check(!queue.AddProgress(inputs.production, 16639, &completion), "preload Granary");
+    const std::uint32_t hashes[]{0x874bf3a0u, 0x9010, 0x9011, inputs.production.type_hash};
+    const ProductionStream stream{map, {hashes}};
+    CityBuildQueue previous;
+    previous.Reset({4, 0, 0, 0, 0});
+    previous.entries.push_back({{ProductionKind::building, granary}});
+    check(!previous.AddProgress(inputs.production, 16639, &completion), "preload Granary");
+    std::stringstream first_save;
+    stream.Write(first_save, previous);
+    stream.Read(first_save, queue);
+    check(queue.GetCurrentBuildProgress() == 16639 && queue.GetConstructionPlot(granary) == center &&
+          !queue.pending_front && rng.calls == 0, "restore Granary progress and construction without starting again");
 
     GrowthBuilding rows[4]{};
     rows[palace] = {.housing = 1, .entertainment = 2};
@@ -751,7 +760,6 @@ void test_granary() {
     BuildingProduction construction{catalogue};
     queue.effects.buildings = &construction;
     CityOperationManager operations{game.turns, 0};
-    const std::uint32_t hashes[]{inputs.production.type_hash, 1, 2, 0xd26a83b4u};
     city_operations::Codec codec{operations, map, {hashes}};
     city_operations::Cache cache{operations, map, queue};
     cache.player.active = game.turns.players[0].IsTurnActive();
@@ -772,6 +780,14 @@ void test_granary() {
     check(queue.Front() && queue.Front()->item.index == monument && queue.overflow_q8 == 1023 &&
           refreshes == 1 && game.completions == 1 && game.turns.IsNewTurn() &&
           !game.context.HasPendingMessages(), "production order preserves overflow through end turn");
+    std::stringstream next_save;
+    stream.Write(next_save, queue);
+    queue.Reset({4, 0, 0, 0, 0});
+    stream.Read(next_save, queue);
+    check(queue.effects.buildings == &construction && queue.Front()->GetBuildingType() == monument &&
+          queue.GetConstructionPlot(monument) == center && queue.overflow_q8 == 1023 &&
+          queue.GetCurrentBuildProgress() == 0 && !queue.pending_front && rng.calls == 1,
+          "restore external order and carry in the live city before second activation");
     game.activate(2);
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},

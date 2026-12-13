@@ -42,6 +42,64 @@ live. The final reset uses existing vector lengths. Ordinary C++ scope
 exit only releases storage. Hosts that discard a standalone city directly
 must run this hook first if they need its gameplay callbacks.
 
+## Saving and resuming production
+
+`ProductionStream` takes the live map and ordered building, unit, district,
+project and feature hashes. Call `Read(input, queue)` on the city's queue.
+The [XP2 queue reader](functions/production_stream.tsv) at `0x284c6e0`
+resets the catalog vectors and appends the saved orders in order. It keeps
+the parent and gameplay callbacks. This bypasses admission, reservation,
+placement and new front reports. The pending front check stays clear.
+The writer at `0x284c220` emits version 16. The host supplies the rest of
+the city, including the buildings, district instances and existing stock
+reservations. This component has no direct RNG calls.
+
+* Each node has an outer and inner Build hash. Both are consumed without
+  validation. The queue's own `Read` and `Write` methods handle the inner
+  record. The separate virtual node stream methods return success without
+  consuming or emitting bytes. Version 2 writes the directive, signed queue
+  flags, selected definition hash, formation for units, modifier bits and
+  two signed 32-bit coordinates. Older nodes leave formation untouched.
+  Other type slots are absent from the stream. Unsupported directives omit
+  even the selected hash. A missing definition resolves to −1. The existing
+  standalone activation guards reject these fronts before spending salvage.
+* The arrays carry definition hashes and remap to current indices. Unknown
+  rows are consumed and discarded. New definitions retain reset values.
+  Construction and zoning use separate signed 16-bit site arrays. The
+  previous hash stays raw. Synthetic records exercise queue versions 1
+  through 16, including the single shared project multiplier in 5 and 6.
+  A truncated stream throws after the fields already read. A write with
+  mismatched catalog and vector sizes throws.
+* `build_queue::MoveAssign` transfers the queue state into an already
+  bound destination while preserving its pending check. XP2 compares the
+  inline allocators by address at `0x2860980`, so distinct queues copy
+  their order lists. It moves the separate progress and modifier arrays.
+  `build_queue::PushFront` runs the old front removal hook before copying
+  the operation. This differs from ordinary insertion at index zero.
+* The [city activation test](city_turn.md) reloads the Granary at 16639
+  Q8 progress before round one. It then saves and reloads the external
+  Monument order while 1023 Q8 overflow remains. Round two spends this
+  once and ends at 2303 Q8 progress. The production, map and RNG inputs
+  in that test are synthetic.
+
+After building `check_production_stream`, run the optional archived check
+with the supplied artifact directory.
+
+```sh
+target/cpp/check_production_stream /home/phulin/c6-re/artifacts
+```
+
+The comparison matched all 15 queue records byte for byte. It reads and
+rewrites the seven selected or in-progress queues documented below,
+checks the Monument after its first increment and compares all seven
+completed queues after applying production. The completed queues occupy
+8054 bytes each. Each unit order adds 40 bytes and the building and
+district orders add 36 each. Catalog order comes from the Granary
+snapshot's own hash arrays. The check supplies costs and production
+amounts, a Campus site and ordinary building completion state. It covers
+only queue state. Unit creation, the rest of each player component, RNG
+and project order bytes have no archived comparison here. No engine ran.
+
 ## Linux XP2 evidence
 
 I inspected the supplied Linux `libGameCore_XP2.so`, Steam build 15296837,

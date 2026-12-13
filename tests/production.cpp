@@ -1633,7 +1633,9 @@ void CheckDistrictPlacement() {
           tile.improvement == -1 && tile.district == &f.state && f.instance.cost == 15 &&
           f.player.GetCost(0) == 10 && log == std::vector<int>{1, 2}, "lock cost, then recalculate");
     q.entries = {{district}};
-    Check(q.OnNewFrontDistrict() && q.Front()->plot == 503, "front restores zoning");
+    q.Front()->raw_location = c6::PlotCoord::Default();
+    Check(q.OnNewFrontDistrict() && q.Front()->plot == 503 &&
+          q.Front()->raw_location == f.world.map.GetPlotXY(503), "front restores zoning and saved coordinates");
     Check(!q.PostCreateDistrict(0, -1, true) && !f.state.complete, "absent plot stops creation");
     work.set_district_type = [](int, int) { return false; };
     Check(q.PostCreateDistrict(0, 503, true) && !f.state.complete, "valid plot but unsuccessful assignment");
