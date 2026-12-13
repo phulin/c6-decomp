@@ -60,6 +60,7 @@ struct Fixture : test::ConstructionFixture {
         sites.person_unit_hashes = classes;
         sites.city_defenses = [](const auto&) { return CityDefenses{.urban_defenses = 80}; };
         build.Bind(production);
+        check(city.districts.parent == &city && city.districts.world == &cities, "bind attaches the district world");
         yields.plots.at(production.center).owner = 0;
         yields.plots.at(production.center).city_id = 42;
         gameplay.Initialize(551);

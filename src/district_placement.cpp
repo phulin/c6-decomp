@@ -678,7 +678,7 @@ DistrictWork* Construction::Create(PlotCoord location, Id district, bool complet
     const auto* p = rules.map.GetPlot(location);
     if (!p || !valid(world.definitions, district) || !city.queue.effects.districts) return nullptr;
     auto& work = *city.queue.effects.districts;
-    if (!city.districts.parent) city.districts.Initialize(city, builder.game);
+    if (!city.districts.world || !city.districts.parent) city.districts.Initialize(city, builder.game);
     auto* instance = city.districts.EditOwnerDistricts().Create(world, PlotCoord::Copy(location), district, city);
     if (!instance) return nullptr;
     city.districts.ids.push_back(instance->GetID());
@@ -746,7 +746,7 @@ void Construction::Bind(DistrictProduction& work) {
     work.player.sites = &world;
     world.players[city.key.owner] = &work.player;
     city.queue.effects.districts = &work;
-    if (!city.districts.parent) city.districts.Initialize(city, game);
+    if (!city.districts.world || !city.districts.parent) city.districts.Initialize(city, game);
     work.sites = this;
     work.player.no_adjacent_city.resize(world.definitions.size());
     work.player.free_building_exceptions.resize(world.definitions.size());
