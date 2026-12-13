@@ -216,6 +216,7 @@ struct Instance {
     void Initialize(const MapParameters&);
     void Reset(const MapParameters&);
     void InitPlots();
+    void RestoreMapSize(Hash size) { grid.map_size_ = size; }
     [[nodiscard]] NotificationTarget GetCity(Hash plot) const;
     [[nodiscard]] const found_city::Plot& GetCityAttributes(PlotCoord) const;
     [[nodiscard]] const plot_yield::Rules& GetImprovementYields() const;

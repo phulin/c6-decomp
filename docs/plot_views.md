@@ -21,7 +21,7 @@ attribute handle without recycling it. Use it while populating plot storage,
 before attaching subscribers or creating occupants. It does not rebuild area
 totals, free a feature layout or remove an effect subject. The native mask
 preserves the valid-found-location bit. That state stays outside these layers.
-The version query returns six. This component does not parse plot save records.
+The version query returns six. The [map stream](map_stream.md) restores these layers from saved records.
 
 The [founding world](found_city.md) keeps the sparse handle and attribute
 values on the owning tile. Invalid handles read the reserved default.

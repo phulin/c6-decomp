@@ -143,6 +143,8 @@ struct Edges {
     std::int8_t river_count = 0, river_crossings = 0, cliff_crossings = 0;
     // Flow bytes for the local east, southeast and southwest edges.
     std::array<std::int8_t, 3> flow{-1, -1, -1};
+    // Reflected flags are independent of the definition and neighbor queries.
+    bool hills = false, adjacent_to_land = false;
     [[nodiscard]] bool IsRiverCrossing(Id direction) const;
 };
 
@@ -157,6 +159,7 @@ struct Continent {
     Boundaries boundaries{};
     Id plots = 0;
     Hash fertility = 0;
+    Id id = -1;
     [[nodiscard]] Id GetContinentType() const;
     void SetContinentType(Id);
     void ChangePlotCount(Id);
