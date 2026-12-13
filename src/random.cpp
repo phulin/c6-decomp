@@ -24,10 +24,16 @@ void write_word(SerializedRandom& bytes, std::size_t offset, std::uint32_t word)
     }
 }
 
-std::uint32_t read_word(const SerializedRandom& bytes, std::size_t offset) noexcept {
+std::uint8_t read_byte(std::istream& input) {
+    const auto byte = input.get();
+    if (byte == std::char_traits<char>::eof()) throw std::invalid_argument("truncated random state");
+    return static_cast<std::uint8_t>(byte);
+}
+
+std::uint32_t read_word(std::istream& input) {
     std::uint32_t word = 0;
     for (unsigned index = 0; index < 4; ++index) {
-        word |= static_cast<std::uint32_t>(bytes[offset + index]) << (8 * index);
+        word |= std::uint32_t{read_byte(input)} << (8 * index);
     }
     return word;
 }
@@ -72,24 +78,30 @@ std::string hex_bytes(const std::string& bytes) {
 
 } // namespace
 
+// Linux XP2 RVA 0x2d48c40
 Random::Random(bool) noexcept : resets(0) {}
 
+// Linux XP2 RVA 0x2d48c60
 Random::Random(const Random& other) noexcept
     : seed(other.seed), calls(other.calls), resets(other.resets), sync(other.sync) {}
 
+// Linux XP2 RVA 0x2d48c90
 bool Random::operator==(const Random& other) const noexcept {
     return seed == other.seed;
 }
 
+// Linux XP2 RVA 0x2d48c30
 void Random::Reset(std::uint32_t new_seed) noexcept {
     seed = new_seed;
     ++resets;
 }
 
+// Linux XP2 RVA 0x2d48e70
 void Random::Reseed(std::uint32_t new_seed) noexcept {
     Reset(new_seed);
 }
 
+// Linux XP2 RVA 0x2d48cf0
 void Random::Initialize(std::uint32_t initial_seed) noexcept {
     Reset(initial_seed);
     calls = 0;
@@ -97,42 +109,51 @@ void Random::Initialize(std::uint32_t initial_seed) noexcept {
     locks = 0;
 }
 
+// Linux XP2 RVA 0x2d48ea0
 void Random::Lock() noexcept {
     ++locks;
 }
 
+// Linux XP2 RVA 0x2d48eb0
 void Random::Unlock() noexcept {
     if (locks != 0) {
         --locks;
     }
 }
 
+// Linux XP2 RVA 0x2d48e60
 std::uint32_t Random::GetSeed() const noexcept {
     return seed;
 }
 
+// Linux XP2 RVA 0x2d48e80
 std::uint32_t Random::GetCallCount() const noexcept {
     return calls;
 }
 
+// Linux XP2 RVA 0x2d48e90
 std::uint32_t Random::GetResetCount() const noexcept {
     return resets;
 }
 
+// Linux XP2 RVA 0x2662080
 void Random::SetSynchronous(bool synchronous) noexcept {
     sync = synchronous;
 }
 
+// Linux XP2 RVA 0x2d48d60
 std::uint16_t Random::Get(std::uint16_t bound) noexcept {
     const auto value = next_value(seed, bound);
     ++calls;
     return value;
 }
 
+// Linux XP2 RVA 0x2d4d050
 std::uint16_t ScopedRandom::Get(std::uint16_t bound) noexcept {
     return next_value(seed, bound);
 }
 
+// Linux XP2 RVA 0x2d48a20
 void Random::Write(std::ostream& output) const {
     SerializedRandom bytes{};
     write_word(bytes, 0, 1);
@@ -145,19 +166,31 @@ void Random::Write(std::ostream& output) const {
     }
 }
 
+// Linux XP2 RVA 0x2d48ab0
 void Random::Read(std::istream& input) {
-    SerializedRandom bytes;
-    if (!input.read(reinterpret_cast<char*>(bytes.data()), bytes.size())) {
-        throw std::invalid_argument("truncated random state");
+    Reset(0);
+    (void)read_word(input); // Version is consumed but ignored.
+    seed = read_word(input);
+    calls = read_word(input);
+    resets = read_word(input);
+    sync = read_byte(input);
+    if (read_byte(input)) {
+        // XP2 creates a temporary vector and destroys it immediately.
+        const auto count = read_word(input);
+        for (std::uint32_t i = 0; i < count; ++i) (void)read_word(input);
     }
-    if (bytes[17] != 0) {
-        throw std::invalid_argument("legacy random state vectors are unsupported");
-    }
+}
 
-    seed = read_word(bytes, 4);
-    calls = read_word(bytes, 8);
-    resets = read_word(bytes, 12);
-    sync = bytes[16];
+// Linux XP2 RVA 0x2d48a90
+std::istream& operator>>(std::istream& input, Random& random) {
+    random.Read(input);
+    return input;
+}
+
+// Linux XP2 RVA 0x2d48a00
+std::ostream& operator<<(std::ostream& output, const Random& random) {
+    random.Write(output);
+    return output;
 }
 
 void random_command(std::istream& input, std::ostream& output, std::array<Random, 4>& streams) {
@@ -227,7 +260,7 @@ void random_command(std::istream& input, std::ostream& output, std::array<Random
         }
         std::istringstream binary(bytes);
         state.Read(binary);
-        consumed = static_cast<std::size_t>(binary.gcount());
+        consumed = static_cast<std::size_t>(binary.tellg());
         break;
     }
     }

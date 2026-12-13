@@ -28,7 +28,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 
 | Files under include/c6, src and tests | Scope and evidence |
 |---|---|
-| random | Random and ScopedRandom, counters, lock behavior, seed-only equality, copy vs assignment, normal 18-byte serialization. Live native comparisons cover Random operations and the normal wire format. ScopedRandom has direct tests. Legacy vectors are rejected. |
+| random | Random and ScopedRandom, counters, lock behavior, seed-only equality, copy vs assignment, normal 18-byte serialization. Live native comparisons cover Random operations and the normal wire format. Direct tests cover ScopedRandom and reading historical vectors. The loader discards their elements and leaves the next record aligned. |
 | [geometry](docs/geometry.md) | Live distance and adjacency checks on 44×26 and 84×54 horizontal cylinders. Commit 094b184 corrected the subtraction order for 103 edge cases. Dense plot lookup, directions, neighbors and ring traversal have direct unit tests. |
 | [combat](docs/combat.md) | Non-air melee strength, damage and retaliation, health changes, death requests and healing. Damage checks include recorded RNG states. Tests for the full exchange and health effects use synthetic inputs. Attack legality and destruction remain external. |
 | [growth](docs/growth.md) | City owns population and food in signed Q8 units. Housing and amenities include checks against the Granary and Tobacco fixtures. DoCityGrowth applies resolved food, housing, amenities, loyalty and modifiers. Citizen assignment and religious pressure can run during growth. Other subscribers are external. |

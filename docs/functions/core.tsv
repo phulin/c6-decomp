@@ -190,14 +190,16 @@ rva	implementation	test	status	limits
 0x2d027b0	c6::PlotCoord::operator+=	tests/geometry.cpp coordinates	implemented	-
 0x2d03240	c6::PlotCoord::operator-	tests/geometry.cpp coordinates	implemented	-
 0x2d084f0	c6::PlotCoord::FromInt2	tests/geometry.cpp coordinates	implemented	Integer vector supplied as a pair of signed 32-bit components
+0x2d48a00	c6::operator<<(std::ostream&, const Random&)	tests/random.cpp serialization	implemented	-
 0x2d48a20	c6::Random::Write	tests/random.cpp serialization	implemented	Successful 18-byte writes
-0x2d48ab0	c6::Random::Read	tests/random.cpp serialization	partial	Rejects legacy vectors and truncated records before changing state
+0x2d48a90	c6::operator>>(std::istream&, Random&)	tests/random.cpp serialization	implemented	-
+0x2d48ab0	c6::Random::Read	tests/random.cpp serialization	implemented	Consumes legacy words without retaining the temporary vector. Short input throws at the first incomplete scalar.
 0x2d48c10	c6::Random::Random()	tests/random.cpp construction_and_counters	implemented	-
 0x2d48c30	c6::Random::Reset	tests/random.cpp construction_and_counters	implemented	-
 0x2d48c40	c6::Random::Random(bool)	tests/random.cpp construction_and_counters	implemented	-
 0x2d48c60	c6::Random::Random(const Random&)	tests/random.cpp construction_and_counters	implemented	-
 0x2d48c90	c6::Random::operator==	tests/random.cpp construction_and_counters	implemented	-
-0x2d48ca0	c6::Random::operator==	tests/random.cpp construction_and_counters	implemented	C++20 rewrites the tested inequality as negated equality
+0x2d48ca0	c6::Random::operator!=	tests/random.cpp construction_and_counters	implemented	-
 0x2d48cf0	c6::Random::Initialize	tests/random.cpp construction_and_counters	implemented	RNG state only. Logging omitted.
 0x2d48d60	c6::Random::Get	tests/random.cpp random_values	implemented	Draw and RNG state only. Logging omitted.
 0x2d48e60	c6::Random::GetSeed	tests/random.cpp expect_state	implemented	-
@@ -206,7 +208,9 @@ rva	implementation	test	status	limits
 0x2d48e90	c6::Random::GetResetCount	tests/random.cpp expect_state	implemented	-
 0x2d48ea0	c6::Random::Lock	tests/random.cpp construction_and_counters	implemented	-
 0x2d48eb0	c6::Random::Unlock	tests/random.cpp construction_and_counters	implemented	-
-0x2d4d030	c6::ScopedRandom::ScopedRandom	tests/random.cpp random_values	partial	Only a zero seed is tested through the first draw
+0x2d4d030	c6::ScopedRandom::ScopedRandom	tests/random.cpp random_values	implemented	-
+0x2d4d040	c6::ScopedRandom::Reset	tests/random.cpp random_values	implemented	-
 0x2d4d050	c6::ScopedRandom::Get	tests/random.cpp random_values	implemented	-
+0x2d4d070	c6::ScopedRandom::GetSeed	tests/random.cpp random_values	implemented	-
 0x2d613f0	c6::Map::GetDirectionToPlot(int32_t, int32_t)	tests/geometry.cpp direction	implemented	-
 0x2d61480	c6::Map::GetAdjacentPlotIndex	tests/geometry.cpp direction	implemented	Directions -1 through 5

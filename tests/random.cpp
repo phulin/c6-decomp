@@ -72,6 +72,12 @@ void random_values() {
     Random random;
     random.calls = std::numeric_limits<std::uint32_t>::max();
     random.Lock();
+    c6::ScopedRandom seeded(0xffffffff);
+    expect(seeded.GetSeed() == 0xffffffff && seeded.Get(65535) == 48696 &&
+           seeded.GetSeed() == 0xbe39e1cc, "nonzero scoped seed");
+    seeded.Reset(0x80000001);
+    expect(seeded.GetSeed() == 0x80000001 && seeded.Get(65535) == 49605 &&
+           seeded.GetSeed() == 0xc1c67ea6, "reset replaces the full scoped seed");
     c6::ScopedRandom scoped(0);
 
     struct Draw {
@@ -119,23 +125,44 @@ void serialization() {
     Random loaded;
     loaded.locks = 13;
     loaded.Read(input);
-    expect(input.gcount() == 18 && input.peek() == 's', "random read consumed the suffix");
+    expect(input.tellg() == 18 && input.peek() == 's', "random read consumed the suffix");
     expect_state(loaded, 0x12345678, 0x87654321, 0x80706050, 13, 255);
 
-    std::string legacy(18, '\0');
-    legacy.back() = '\x01';
-    const std::array bad_states = {expected.substr(0, 17), legacy};
-    for (const auto& bytes : bad_states) {
-        std::istringstream invalid(bytes);
-        bool rejected = false;
+    std::ostringstream encoded;
+    expect(&(encoded << loaded) == &encoded && encoded.str() == expected,
+           "binary writer returns its stream and canonicalizes the version");
+    auto legacy = expected;
+    legacy[17] = '\x80';
+    legacy.append("\x02\0\0\0\xfe\xff\xff\xff\x11\x22\x33\x44", 12);
+    std::istringstream records(legacy + expected + "tail");
+    expect(&(records >> loaded) == &records && records.tellg() == 30,
+           "noncanonical legacy flag consumes both historical words");
+    expect_state(loaded, 0x12345678, 0x87654321, 0x80706050, 13, 255);
+    loaded.Read(records);
+    expect(records.tellg() == 48 && records.peek() == 't', "next owner stays aligned");
+    legacy[17] = 1;
+    std::istringstream empty(legacy.substr(0, 18) + std::string(4, '\0') + "next");
+    loaded.Read(empty);
+    expect(empty.peek() == 'n', "empty legacy vector still consumes its size");
+
+    for (std::size_t n = 0; n < legacy.size(); ++n) {
+        std::istringstream invalid(legacy.substr(0, n));
+        loaded.seed = 91;
+        loaded.calls = 32;
+        loaded.resets = 7;
+        loaded.sync = 1;
         try {
             loaded.Read(invalid);
-        } catch (const std::invalid_argument&) {
-            rejected = true;
-        }
-        expect(rejected, "accepted an invalid serialized random state");
-        expect_state(loaded, 0x12345678, 0x87654321, 0x80706050, 13, 255);
+            throw std::runtime_error("accepted truncated random state");
+        } catch (const std::invalid_argument&) {}
+        expect_state(loaded, n >= 8 ? 0x12345678 : 0, n >= 12 ? 0x87654321 : 32,
+                     n >= 16 ? 0x80706050 : 8, 13, n >= 17 ? 255 : 1);
     }
+    std::istringstream huge(legacy.substr(0, 18) + std::string(4, '\xff'));
+    try {
+        loaded.Read(huge);
+        throw std::runtime_error("accepted missing legacy items");
+    } catch (const std::invalid_argument&) {}
 }
 
 std::string command(const std::string& line, std::array<Random, 4>& streams) {
@@ -170,6 +197,9 @@ void protocol() {
     expect(command("6 2 20 0 0 0 17 0 04 00 00 FF ef cd ab 89 09 00 00 00 "
                    "08 00 00 00 FE 00 0c 0b", streams) == "0 2309737967 9 8 17 254 18 \n",
            "read command differs");
+    expect(command("6 2 27 0 0 0 17 0 04 00 00 FF ef cd ab 89 09 00 00 00 "
+                   "08 00 00 00 FE 01 01 00 00 00 aa bb cc dd ee", streams) ==
+               "0 2309737967 9 8 17 254 26 \n", "legacy byte count excludes the suffix");
 
     constexpr std::array invalid_commands = {
         "10 1 0 0 0 0 0 256",
