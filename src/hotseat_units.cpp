@@ -1,0 +1,208 @@
+#include "hotseat_units.hpp"
+
+#include "c6/builder.hpp"
+#include "c6/movement_definitions.hpp"
+#include "c6/upkeep.hpp"
+
+#include <array>
+#include <ostream>
+#include <stdexcept>
+
+namespace c6 {
+namespace {
+namespace init = initialization;
+namespace mv = movement;
+namespace op = skip_turn;
+namespace orders = unit_operations;
+
+// City centers cap their underlying terrain cost at one. The tile west of
+// each capital uses rough land with the same yields as the ordinary plains.
+constexpr mv::Parameters costs{1, 2, 2, 2};
+constexpr std::array<mv::TerrainDefinition, 3> terrain_costs{{{2}, {1}, {2}}};
+} // namespace
+
+HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
+                           player_operations::Effects& host)
+    : cities(world), grants(cities.grants), map(*grants.game.map), messages(context), effects(host),
+      cache{handlers, [this](Id id) { return messages.turns.players.at(id).IsTurnActive(); },
+            [this](const auto& packet) { messages.BroadcastMessage(packet, orders::Codec{handlers}); },
+            [this](Id owner, Hash id) { return find(owner, id); }},
+      plots(map.GetPlotCount()), occupants(map.GetPlotCount()) {
+    handlers.Initialize();
+    if (!op::MoveTo::Register(handlers)) throw std::logic_error("missing Move To");
+    messages.manager.BindUnitOperations(cache, [this](Id owner) { return actors.contains(owner); });
+    grants.operation_definitions = &rows;
+    grants.types = {{.hash = init::MakeHash("UNIT_BUILDER"),
+                     .formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN"),
+                     .base_moves = 2, .sight = 2, .build_charges = 3}};
+    grants.plot = [this](const Unit& unit, const auto& plot) {
+        const auto& p = tile(plot.location);
+        return init::PlacementPlot{.terrain = p.terrain, .owner = p.owner,
+            .impassable = p.impassable, .revealed = true, .water = p.water,
+            .city_domain_valid = p.city_domain_valid, .district = p.city,
+            .borders_closed = p.owner != -1 && p.owner != unit.owner, .city = p.city};
+    };
+}
+
+void HotseatUnits::add(city_transfer::Roster& roster, const found_city::Record& capital) {
+    const auto center = capital.GetLocation();
+    const auto index = map.GetPlotIndex(center);
+    cities.plots.at(index).city = true;
+    cities.plots.at(index - 1).terrain = cities.yield_rules->plots.at(index - 1).terrain = 2;
+    auto* unit = grants.InitUnit(capital.key.owner, center, grants.types.front().hash, capital.key.id);
+    if (!unit || unit->GetLocation() != center || unit->GetLocationLayer(grants.occupants) != 0)
+        throw std::logic_error("Builder did not reach its capital");
+    actors.try_emplace(unit->owner, *this, *unit, roster);
+}
+
+const mv::Plot& HotseatUnits::tile(PlotCoord pos) {
+    const auto index = map.GetPlotIndex(pos);
+    const auto& source = cities.plots.at(index);
+    auto& tile = plots.at(index);
+    tile.location = pos;
+    tile.terrain = source.terrain;
+    tile.terrain_cost = terrain_costs.at(tile.terrain).GetMovementCost();
+    tile.owner = source.owner;
+    tile.city = source.city;
+    tile.city_owner = tile.city ? source.owner : -1;
+    tile.has_city_attributes = source.HasCityAttributes();
+    tile.city_domain_valid = tile.city;
+    tile.city_domains = tile.city ? mv::Plot::GetDomainMask(2) : source.valid_domains;
+    tile.water = source.water;
+    tile.impassable = source.impassable;
+    return tile;
+}
+
+// Keep a separate borrowed view per plot so a neighboring query cannot
+// invalidate the current stack. There is only one occupied layer.
+mv::Occupants HotseatUnits::stack(PlotCoord pos, Id layer) {
+    if (layer != 0) return {};
+    auto& list = occupants.at(map.GetPlotIndex(pos));
+    list.clear();
+    for (const auto key : grants.occupants.GetUnits(pos, layer)) {
+        auto& roster = grants.players.at(key.owner);
+        const auto* unit = roster.FindByID(key.id);
+        list.push_back(unit ? &roster.movement.units.at(unit->id) : nullptr);
+    }
+    return list;
+}
+
+HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster& roster)
+    : unit(record), player(roster.grants.movement), moving(player.units.at(unit.id)),
+      group(player.formations.at(*moving.formation)),
+      context{unit.owner, unit.id, -1, -1, 0, -1, -1, false, false, true,
+              false, false, true, true, 0, 1},
+      formation{group, group.GetLocation(), [this](Hash id) { return id == unit.id ? &manager : nullptr; }},
+      placement{w.map, group, player.units, unit.owner, unit.layer},
+      services{player, roster}, manager{moving, unit.operations, &group.cache, context, w, &formation, &services},
+      turn{moving, unit.health, unit.operations, {}, nullptr, unit.GetLocation(), unit.type, -1, true},
+      maintenance{unit.owner, w.climate} {
+    w.handlers.Bind(context);
+    context.map = &w.map;
+    context.disabled_operations = &*unit.disabled_operations;
+    context.visible_to_owner = [](const auto&) { return true; };
+    context.visible_to_any_human = [](PlotCoord) { return true; };
+    context.adjacent_cost = [this](const auto& plot) -> std::optional<Id> {
+        if (placement.IsValidLocation(moving, plot.location, 0) != 1) return {};
+        return placement.plot(plot.location).GetMovementCost(costs.city_cost);
+    };
+
+    placement.definitions[unit.type] = {"UNIT_BUILDER", init::MakeHash("DOMAIN_LAND"),
+                                         unit.GetDefinition(w.grants)->formation_class};
+    for (Id id : {0, 1}) {
+        auto& slot = placement.players[id];
+        slot.player = &w.grants.players.at(id).movement;
+        slot.valid = slot.alive = slot.visibility = slot.enforces_borders = true;
+        slot.team = w.grants.game.GetTeam(id);
+        slot.blocked_entry = {false};
+    }
+    placement.relations = {2, {-1}, {-1}, {false}};
+    placement.plot = [&w](PlotCoord pos) -> const mv::Plot& { return w.tile(pos); };
+    placement.occupants = [&w](PlotCoord pos, Id layer) { return w.stack(pos, layer); };
+    placement.unit_layer = [&w](Id owner, Hash id, PlotCoord pos) {
+        return w.grants.occupants.GetUnitLayerID({owner, id}, pos.x, pos.y);
+    };
+    placement.visible = [](Id, PlotCoord) { return true; };
+    const auto subject = [&w](const mv::Unit& u) -> const Unit& { return w.actors.at(u.owner).unit; };
+    placement.location = [subject](const auto& u) { return subject(u).GetLocation(); };
+    placement.delayed_death = [subject](const auto& u) { return subject(u).operations.IsDelayedDeath(); };
+    placement.dead = [subject](const auto& u) { return subject(u).health.IsDead(); };
+    placement.zoc = [subject](const auto& u) { return subject(u).zoc; };
+
+    paths.Initialize(w.map);
+    services.finder = paths.finders.front().get();
+    services.BindPlacement(placement);
+    services.ordinary.grants = &w.grants;
+    services.ordinary.report_move = [this](auto&, PlotCoord) { turn.location = unit.GetLocation(); };
+    services.children = [](auto&) { return std::vector<op::Child>{}; };
+    services.tutorial = [](auto&, PlotCoord) { return 0; };
+    auto& q = services.finder->path.queries;
+    q.edge = services.edge = [this](PlotCoord from, PlotCoord to) {
+        const auto& dest = placement.plot(to);
+        return mv::Step{costs, services.finder->path.grid, placement.plot(from), dest,
+            group.GetIgnores(player.units, dest.terrain, -1), group.can_embark, false, false, {}, &group};
+    };
+    q.is_automated = [this](Hash) { return unit.operations.IsAutomated(); };
+    q.revealed = [](PlotCoord) { return true; };
+    q.feature = [](PlotCoord) { return std::nullopt; };
+    q.portal_exits = [](PlotCoord) { return std::span<const PlotCoord>{}; };
+    q.canyon = q.hills = [](PlotCoord) { return false; };
+    q.adjacent_nonrevealed = [](PlotCoord) { return 0; };
+
+    maintenance.units.emplace(unit.id, UnitMaintenance{turn});
+    roster.manager.upkeep->unit_activation = &maintenance;
+    start.actors.emplace(unit.id, UnitStartActor{turn, manager});
+    roster.manager.unit_start = &start;
+}
+
+op::Manager* HotseatUnits::find(Id owner, Hash id) {
+    auto it = actors.find(owner);
+    if (it == actors.end() || it->second.unit.GetID() != id) return nullptr;
+    auto& actor = it->second;
+    auto& context = actor.context;
+    auto& turns = messages.turns;
+    context.turn = turns.turn;
+    context.turn_active = turns.players.at(owner).IsTurnActive();
+    context.local_player = turns.local_player;
+    context.automation_player = turns.GetPlayerProcessingAutomation();
+    context.tactical_commands = turns.IsAllowTacticalCommands(owner);
+    return &actor.manager;
+}
+
+void HotseatUnits::refresh(Id id, PlayerDecisions& player) {
+    if (!actors.contains(id)) return;
+    auto& a = actors.at(id);
+    const auto& ops = a.unit.operations;
+    a.decision = {a.unit.HasProcessedTurn(), a.unit.health.delayed_death, a.moving.NeedsAttention(),
+                  a.moving.CanMove(), a.manager.CanCyclePast(), a.manager.IsReadyToMove(),
+                  ops.IsAutomated(), a.unit.ai_type, a.group.HasMoved()};
+    player.units = {&a.decision, 1};
+}
+
+bool HotseatUnits::move(Id owner, Hash id, Id plot) {
+    if (!messages.PlayerDecisionReady(owner)) return false;
+    auto* actor = find(owner, id);
+    const auto* target = map.GetPlot(plot);
+    if (!actor || !target || !actor->IsReadyToMove()) return false;
+    const auto pos = target->location;
+    const orders::Arguments args{{orders::key::x, Hash(pos.x)}, {orders::key::y, Hash(pos.y)}};
+    const orders::UnitOperations api{cache};
+    if (!api.CanStart(owner, id, op::move_to_hash, args, false)) return false;
+    // XP2 CanStart checks the operation, not reachability. Restrict this
+    // external order to paths finishing now, without touching the live cache.
+    const op::MoveExecution preview(*actor);
+    if (preview.TestMoveTo(pos, 0) != 1) return false;
+    api.Request(owner, id, op::move_to_hash, args);
+    messages.ProcessMessages();
+    return true;
+}
+
+void HotseatUnits::inspect(Id owner, std::ostream& out) const {
+    const auto& a = actors.at(owner);
+    out << a.unit.GetID() << ' ' << a.group.GetID() << ' ' << a.unit.GetPlot(map)->index << ' '
+        << a.unit.GetLocationLayer(grants.occupants) << ' ' << a.moving.GetMovesRemaining() << ' '
+        << a.group.GetMovesRemaining() << ' ' << builder::GetBuildCharges(a.unit) << ' '
+        << a.group.HasMoved() << ' ' << a.unit.GetOperationQueue().size() << '\n';
+}
+
+} // namespace c6

@@ -1,4 +1,5 @@
 #include "c6/movement.hpp"
+#include "c6/movement_definitions.hpp"
 #include "c6/diplomacy.hpp"
 
 #include "c6/fortify.hpp"
@@ -15,6 +16,16 @@
 #include <utility>
 
 namespace c6::movement {
+
+// Linux XP2 RVA 0x2bcad60
+std::int32_t TerrainDefinition::GetMovementCost() const { return movement_cost; }
+
+// Linux XP2 RVA 0x20df1d0
+std::int32_t GetBaseMoves(const initialization::UnitType& row) { return row.base_moves; }
+
+// Linux XP2 RVA 0x1fe5280
+std::int32_t GetBuildCharges(const initialization::UnitType& row) { return row.build_charges; }
+
 namespace {
 
 using std::int32_t;

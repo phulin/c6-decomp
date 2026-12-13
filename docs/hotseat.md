@@ -55,10 +55,51 @@ invalid ID 4294967295.
   and subsequent yields. Border choices draw from the gameplay stream.
   The round-end game completion goes through the same queue.
 
-The scenario has no units, city transfers, active diplomacy, trade routes,
+The default scenario has no units, city transfers, active diplomacy, trade routes,
 disasters, Congress, world era progression or built-in decisions. Optional
 managers without scenario data and outside event subscribers stay unbound.
 It does not generate a map, initialize a full match or load stock rule tables.
+
+## Builder orders
+
+Send `builders` once after `hotseat` and before the first `step`. For example,
+both players have a unit ID of 65536 in this scenario. Each belongs to
+a different roster.
+
+```sh
+printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat 9 6' \
+  builders 'unit 0' step step 'move 0 65536 504' 'unit 0' 'end 0' step \
+  'move 1 65536 523' 'unit 1' | target/cpp/c6-decomp game
+```
+
+* `unit player` reads unit ID, formation ID, plot index, layer, remaining
+  unit and formation movement in Q8, charges, formation moved flag and
+  operation queue size. The C++ session exposes the same rosters and
+  occupancy through `units()`.
+* `move player unit_id plot_index` requires a ready human and the full
+  current unit ID. The local driver checks readiness and path duration
+  because the XP2 Move To operation can also accept a future destination.
+  Only paths arriving this turn are sent. The operation goes through
+  [unit operation requests](unit_operations.md), message delivery and
+  [Move To](skip_turn.md). Preview and execution use the same formation,
+  terrain, ownership and map occupants. Placement updates the live map
+  container and the layer-zero counts. Activation restores each owner's
+  movement and checks the same unit operation queue.
+* All land is visible. Each Builder has three charges and two movement
+  points (512 Q8). Plots 501 and 523 cost two points to enter. Other land
+  costs one, including both capitals under the city cost cap. Both players
+  enforce borders at peace. Synthetic terrain, costs, visibility and the
+  Builder row are scenario inputs. The session has no building improvements,
+  other unit orders, expulsion after annexation, sight updates or combat.
+
+The [three definition getters](functions/hotseat_units.tsv) read signed
+32-bit fields in the pinned Linux XP2 ELF. The terrain rule calls the
+movement getter at `0x2bed651` and initialization reads build charges at
+`0x2c26ec8`. The unit base movement query ends in the definition getter
+at `0x2c27a81`. The scenario resolves this last value during unit creation.
+The commands and connections in `src/hotseat_units.cpp` are local glue.
+The research starting points were `c6-re/docs/linux-unit-placement.md`,
+`linux-unit-restore-movement.md` and `linux-move-to-native-contract.md`.
 
 ## Evidence
 
@@ -78,3 +119,9 @@ passes. `tests/turn.py` compares the resulting scheduling fields at 54
 boundaries to the pinned six-round Plantation captures. The capture checks
 neither city and player values nor the scenario's RNG sequence. No engine
 was run.
+
+`tests/hotseat_units.cpp` checks signed definition reads, first placement,
+movement by both humans, rejected orders, occupied destinations and
+restoration across six rounds. It compares scheduler output and all three
+random streams with an otherwise identical unitless session. The inputs
+and expected results are synthetic. No native run was used for these checks.

@@ -1,4 +1,5 @@
 #include "c6/hotseat.hpp"
+#include "hotseat_units.hpp"
 
 #include "c6/city_command_requests.hpp"
 #include "c6/city_operation_requests.hpp"
@@ -48,7 +49,7 @@ void finish(std::istream& fields) {
     require(fields.eof());
 }
 
-// Local scenario boundaries. No map generation, AI jobs, network, units,
+// Local scenario boundaries. No map generation, AI jobs, network,
 // faith purchases, alliances, trade routes or disasters.
 struct Services : init::Effects, movement::Reporter, religion::Effects, religion::FaithEffects,
                   world::Effects, TurnEffects, NotificationEffects {
@@ -261,6 +262,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         CityTurnInputs inputs(ActivationCity&);
     };
     std::map<Id, Capital> capitals;
+    std::optional<HotseatUnits> units;
     modifiers::events::Objects objects{cities, terrain, {}};
     modifiers::collections::Roster subjects;
     std::array<modifiers::collections::Player, 2> yield_players{};
@@ -433,11 +435,12 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
     civics.nodes[1].prerequisites = {0};
     civics.iteration = {0, 1};
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
-    defs.terrains = {{111}, {112}};
-    defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
+    defs.terrains = {{111}, {112}, {113}};
+    defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}},
+                            {113, {py::food, 2}}, {113, {py::production, 1}}};
     defs.districts = {{py::city_center}};
     cities.plots.resize(map.GetPlotCount());
-    for (Id i = 0; i < map.GetPlotCount(); ++i)
+    for (Hash i = 0; i < map.GetPlotCount(); ++i)
         cities.plots[i].terrain = terrain.plots[i].terrain = 1;
     cities.BindPlotYields(terrain);
     cities.plot_influence = {3, 10, 12, 6, -3, -5, -7, -1};
@@ -507,6 +510,7 @@ void GameSession::Hotseat::external_step(Id id, ActivationStep step) {
 void GameSession::Hotseat::refresh_decisions(Id id) {
     auto& player = players.at(id);
     auto& current = player.pending.decisions;
+    if (units) units->refresh(id, current);
     if (auto it = capitals.find(id); it != capitals.end()) {
         const auto& city = it->second.city;
         player.target = city.GetComponentID();
@@ -806,6 +810,7 @@ const GameSession::Hotseat& GameSession::state() const {
     if (!live) throw std::logic_error("hotseat has not started");
     return *live;
 }
+const initialization::StartingGrants& GameSession::units() const { return state().grants; }
 const Processor& GameSession::turns() const { return state().turns; }
 const PlayerUpkeep& GameSession::player(Id id) const { return state().players.at(id).upkeep; }
 const found_city::Record& GameSession::capital(Id id) const { return state().capitals.at(id).city; }
@@ -839,12 +844,27 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
         return;
     }
     auto& live = *session.live;
-    if (command == "step" || command == "status") {
+    if (command == "builders") {
+        finish(fields);
+        require(!live.units && live.turns.new_game);
+        auto& units = live.units.emplace(live.cities, live.context, live);
+        for (auto& [id, capital] : live.capitals) units.add(live.players.at(id).roster, capital.city);
+    } else if (command == "step" || command == "status") {
         finish(fields);
         if (command == "step") live.step();
     } else {
         const auto id = number<Id>(fields);
-        if (command == "end" || command == "force") {
+        if (command == "unit") {
+            finish(fields);
+            require(live.units && live.capitals.contains(id));
+            live.units->inspect(id, output);
+            return;
+        } else if (command == "move") {
+            const auto unit = number<Hash>(fields);
+            const auto plot = number<Id>(fields);
+            finish(fields);
+            require(live.units && live.units->move(id, unit, plot));
+        } else if (command == "end" || command == "force") {
             finish(fields);
             live.end(id, command == "end" ? 0xb6fa1284u : 0x720b6468u);
         } else if (command == "research" || command == "civic") {

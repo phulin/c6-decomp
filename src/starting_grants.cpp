@@ -4,6 +4,7 @@
 #include "c6/roster_lifetime.hpp"
 #include "unit_placement.hpp"
 #include "c6/placement_rules.hpp"
+#include "c6/movement_definitions.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/rebase.hpp"
 #include "c6/unit_state.hpp"
@@ -1512,13 +1513,13 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     moving.combat = unit.health.combat = type.combat;
     moving.ranged_combat = type.ranged;
     moving.bombard_combat = type.bombard;
-    moving.base_moves = type.base_moves;
+    moving.base_moves = movement::GetBaseMoves(type);
     moving.can_capture = type.capture;
     moving.can_attack = type.attack;
     unit_sight::SightModifiers::SetSightRange(unit, type.sight);
     unit.range = type.range;
     moving.remaining_q8 = whole(moving.GetMaxMoves());
-    unit.build_charges = type.build_charges;
+    unit.build_charges = movement::GetBuildCharges(type);
     unit.park_charges = type.park_charges;
     unit.disaster_charges = type.disaster_charges;
     unit.religion.Initialize(unit, moving, type);
