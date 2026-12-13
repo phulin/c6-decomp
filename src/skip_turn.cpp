@@ -403,7 +403,11 @@ void MoveServices::BindPlacement(const movement::Placement& rules) {
     if (!finder || &rules.units != &player.units) {
         throw std::invalid_argument("placement needs a finder and the same live unit map");
     }
-    rules.BindPath(finder->path.queries);
+    rules.BindPath(finder->path);
+    slowed_by_zoc = [&rules](auto from, auto to, auto dest) {
+        return rules.IsSlowedByZOC(from, to, dest);
+    };
+    in_zoc = [&rules](auto pos) { return rules.IsSlowedByZOC(pos, pos, std::nullopt); };
     validate = rules.Validator();
     water = finder->path.queries.water;
     friendly_count = [&rules](const Manager& actor) {
@@ -470,7 +474,7 @@ std::uint32_t MoveExecution::SearchFlags(std::uint32_t flags) const {
         flags |= 0x100;
     }
     const auto& units = world.player.units;
-    if (formation.domain == 0 && formation.members.size() >= 2 &&
+    if (formation.GetDomain() == 0 && formation.members.size() >= 2 &&
         (formation.IncludesUnitOfDomain(units, 2) || formation.IncludesUnitOfDomain(units, 4))) {
         flags |= 0x2000;
     }

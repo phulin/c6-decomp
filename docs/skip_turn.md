@@ -72,7 +72,7 @@ owner, including paired children. Keep the bindings stable for each
 invocation. Supply reached effects and queries synchronously. Failure
 preserves earlier writes.
 
-For [placement and stacking rules](movement.md), call
+For [placement, stacking and zone of control](movement.md), call
 `MoveServices::BindPlacement` after setting the finder. It installs
 `movement::Placement` queries for that formation on both the finder and
 the operation manager. Keep the map, owner, visibility, layer and member
@@ -112,6 +112,11 @@ Independent callers can still supply these queries separately.
   from the original location. The caller supplies the resolved terrain,
   routes, ignores and other edge facts. The executor fills in the live
   formation budget. Attack-capable formations bypass the edge ZOC minimum.
+  With placement bound, preview and orders use the requested destination
+  as the exception plot. After placement `IsInZOC` checks the new location
+  with no exception, including for formations that bypassed the minimum.
+  The synthetic `ControlledStep` test uses a pool-created finder, moves next
+  to an enemy, checks the balance and report and then embarks the enemy.
   A later-turn step or an unaffordable step after the first move returns
   -1. A successful first move can overspend. Every member receives the
   same signed Q8 delta through `ChangeFormationMovesRemaining`.
@@ -142,8 +147,9 @@ placement, formation removal and creation, pending diplomacy and blocking
 calls remain external. The best-defender query uses no designated defender, the
 formation owner, no attacker and flags 0x101. Keep member lists stable
 while traversed and borrowed queue nodes alive until their last use.
-The caller maintains the layered occupancy view. Native pathfinder pooling,
-locking, archive tracking, logging, snapshots, turn scheduling and game
+The caller maintains the layered occupancy view and borrows a finder from
+the initialized pool. Native locking, archive tracking, logging, snapshots,
+turn scheduling and game
 driver integration remain outside this component.
 
 ## Evidence and checks

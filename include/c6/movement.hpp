@@ -8,6 +8,7 @@
 #include <span>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,6 +47,10 @@ struct PlacementDistrict {
     bool pillaged = false;
 };
 
+struct ImprovementControl {
+    std::optional<std::int32_t> center{}, adjacent{}; // 0x7d27db83, 0x8634aa0f
+};
+
 // A missing definition contributes no change. A missing district has no free-embark flag.
 struct Plot {
     PlotCoord location{};
@@ -66,6 +71,9 @@ struct Plot {
     std::int8_t cliffs = 0;
     std::int16_t city_domains = 0;
     std::optional<PlacementDistrict> district{};
+    std::int8_t river_crossings = 0;
+    std::int32_t improvement = -1, improvement_owner = -1;
+    bool improvement_pillaged = false;
 
     [[nodiscard]] bool IsShallowWater() const;
     [[nodiscard]] bool IsCliffCrossing(std::int32_t direction) const;
@@ -228,6 +236,7 @@ struct PathQueries {
     std::function<std::int32_t(PlotCoord)> adjacent_nonrevealed;
     std::function<std::span<const PlotCoord>(PlotCoord)> portal_exits;
     std::function<bool(std::uint32_t)> is_automated;
+    std::function<std::int32_t(PlotCoord)> location_layer{};
 };
 
 [[nodiscard]] std::uint32_t MoveOptionsToPlacementValidateOptions(std::uint32_t flags);
@@ -249,8 +258,14 @@ struct PathSearch {
     bool abort = false;
     std::array<std::int32_t, 5> base_moves{};
     bool embarked = false, ignores_zoc = false;
+    std::int32_t religion = -1, layer = -1;
 
+    [[nodiscard]] std::int32_t GetOwner() const;
+    [[nodiscard]] std::int32_t GetDomainType() const;
+    [[nodiscard]] std::int32_t GetReligion() const;
+    [[nodiscard]] bool IgnoresZOC() const;
     void PathInitialize(const PathFormation&);
+    void PathUninitialize() const;
     [[nodiscard]] std::int32_t PathCost(const PathNode& parent, const PathNode& child);
     [[nodiscard]] std::int32_t PathNodeExtraChildrenCount(const PathNode&) const;
     bool PathNodeGetExtraChildren(const PathNode&, std::int32_t index, PlotCoord& result) const;
@@ -331,7 +346,10 @@ struct Unit {
     bool hidden_visibility = false, bypass_combat = false;
     bool ignore_cliffs = false, enter_foreign = false;
     std::optional<std::int32_t> movement_plot{}; // Dynamic property 0xa281ca07
+    bool ignore_terrain_cost = false;
 
+    [[nodiscard]] bool HasEscortMobility() const;
+    [[nodiscard]] bool GetIgnoreTerrainCost() const;
     [[nodiscard]] std::int32_t GetOriginalOwner() const;
     void SetOriginalOwner(std::int32_t);
     [[nodiscard]] bool GetInvalidTerrain(std::int32_t index) const;
@@ -380,6 +398,10 @@ struct Formation {
     bool can_capture = false;
 
     [[nodiscard]] std::uint32_t GetUnits(const Units&, std::vector<const Unit*>& out) const;
+    [[nodiscard]] std::int32_t GetReligionType(const Units&) const;
+    [[nodiscard]] std::int32_t GetDomain() const;
+    [[nodiscard]] bool IgnoresZOC() const;
+    [[nodiscard]] bool GetIgnoreCost(const Units&) const;
     [[nodiscard]] bool GetIgnoreCliffs(const Units&) const;
     [[nodiscard]] bool IncludesUnitOfDomain(const Units&, std::int32_t domain) const;
     [[nodiscard]] bool HasMoved() const;
@@ -420,11 +442,19 @@ struct TwoLayer {
     Execution execution;
     PathSearch path{};
     PathNode* last_node = nullptr;
-    // Formation initialization installs this delegate. Generic searches can omit it.
+    // Standalone callers may use a heuristic. Movement::Initialize binds null.
     decltype(&PathSearch::PathHeuristic) heuristic = &PathSearch::PathHeuristic;
     bool reset_on_data_change = false;
     bool force_reset = false;
+    void* scratch1 = nullptr;
+    void* scratch2 = nullptr;
 
+    [[nodiscard]] std::int32_t GetWidth() const;
+    [[nodiscard]] std::int32_t GetHeight() const;
+    void SetWrap(bool x, bool y);
+    void ForceReset();
+    void SetScratchPointer1(void*);
+    void SetScratchPointer2(void*);
     void SetData(const Formation*);
 
     bool GeneratePath(const PathFormation&, PlotCoord from, PlotCoord to,
@@ -452,6 +482,23 @@ private:
     std::vector<PathNode> normal_nodes, partial_nodes;
     std::list<PathNode*> open;
     std::vector<PathNode*> closed, pending;
+};
+
+// Single-threaded host. A bound finder is borrowed until the pool changes.
+struct Movement {
+    // Linux XP2 RVA 0x2945f10
+    explicit Movement(TwoLayer::Execution execution) : execution(execution) {}
+    TwoLayer::Execution execution;
+    const Map* map = nullptr;
+    std::vector<std::unique_ptr<TwoLayer>> finders{};
+
+    void SetMaxPathFinders(std::uint32_t);
+    [[nodiscard]] std::uint32_t GetMaxPathFinders() const;
+    void Initialize(const std::function<std::uint32_t(std::uint32_t, std::uint32_t)>& option);
+    void Initialize(const Map&);
+
+private:
+    std::uint32_t maximum = 1;
 };
 
 enum class EventType : std::uint32_t {
@@ -554,7 +601,21 @@ struct Placement {
     std::function<bool(std::int32_t)> clan_excludes{};
     std::function<const Plot*(const Unit&, PlotCoord, std::int32_t, bool, PlacementFilter)>
         find_alternate{};
+    std::map<std::int32_t, ImprovementControl> improvements{};
+    std::function<bool(const Unit&)> dead{}, zoc{};
+    // Optional live lookup for the first member. Otherwise use the resolved layer.
+    std::function<std::int32_t(std::int32_t, Id, PlotCoord)> unit_layer{};
+    std::uint32_t plot_unit_limit = 1;
 
+    [[nodiscard]] std::int32_t GetLocationLayer(PlotCoord formation_location) const;
+    [[nodiscard]] bool ExertsZOC(const Unit&) const;
+    void CheckImprovementZOC(bool& found, std::int32_t player, PlotCoord center, PlotCoord pos) const;
+    [[nodiscard]] bool IsInEnemyZOC(std::int32_t player, std::int32_t domain, std::int32_t religion,
+        PlotCoord to, std::int32_t layer_id, std::optional<PlotCoord> exception, bool full) const;
+    [[nodiscard]] bool IsSlowedByZOC(PlotCoord formation_location, PlotCoord to,
+        std::optional<PlotCoord> exception) const;
+    [[nodiscard]] bool IsSlowedByZOC(PlotCoord to, std::optional<PlotCoord> exception,
+        const PathSearch&) const;
     [[nodiscard]] bool IsAtWarWith(std::int32_t a, std::int32_t b) const;
     [[nodiscard]] bool HasOpenBordersFrom(std::int32_t a, std::int32_t b) const;
     [[nodiscard]] bool AreOnSameTeam(std::int32_t a, std::int32_t b) const;
@@ -591,6 +652,7 @@ struct Placement {
 
     [[nodiscard]] UnitPlacement Validator() const;
     void BindPath(PathQueries&) const;
+    void BindPath(PathSearch&) const;
 
 private:
     [[nodiscard]] const UnitDefinition* Definition(std::int32_t type) const;
@@ -598,6 +660,7 @@ private:
 };
 
 [[nodiscard]] bool AreSameFormationClass(const UnitDefinition*, const UnitDefinition*);
+[[nodiscard]] std::int32_t TurnAround(std::int32_t direction);
 [[nodiscard]] bool IsBetterDefenderThan(const Unit* candidate, const Unit* incumbent);
 
 }  // namespace c6::movement

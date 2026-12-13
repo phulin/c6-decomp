@@ -103,6 +103,221 @@ struct Board {
     }
 };
 
+void CheckIgnoreCost() {
+    Board b;
+    auto& g = b.group;
+    auto& units = b.player.units;
+    g.members = {99};
+    Check(g.GetIgnoreCost(units), "missing members leave all-ignoring result set");
+    g.members = {1, 99, 2, 1};
+    b.friend_unit.ignore_terrain_cost = true;
+    b.actor.ignore_terrain = {true};
+    b.actor.escort_mobility = true;
+    Check(!b.actor.GetIgnoreTerrainCost() && b.actor.HasEscortMobility() &&
+          b.friend_unit.GetIgnoreTerrainCost() && !b.friend_unit.HasEscortMobility() &&
+          !g.GetIgnoreCost(units), "unindexed cost ignore is separate and must belong to escort");
+    b.friend_unit.escort_mobility = true;
+    Check(g.GetIgnoreCost(units), "ignoring escort overrides earlier non-ignoring member");
+    b.actor.escort_mobility = b.friend_unit.escort_mobility = false;
+    b.actor.ignore_terrain_cost = true;
+    Check(g.GetIgnoreCost(units), "all members ignore without an escort");
+}
+
+void CheckFormationControl() {
+    Board b;
+    auto& g = b.group;
+    auto& rules = b.rules;
+    g.members = {99, 1, 2};
+    b.friend_unit.religion = 12;
+    g.domain = 4;
+    g.ignores_zoc = true;
+    Check(g.GetDomain() == 4 && g.IgnoresZOC() && g.GetReligionType(rules.units) == -1,
+          "first resolved member determines religion even when unconverted");
+    b.actor.religion = 3;
+    Check(g.GetReligionType(rules.units) == 3 && rules.GetLocationLayer(b.origin.location) == 3,
+          "resolved first religion and layer");
+    int calls = 0;
+    rules.unit_layer = [&](int owner, Id id, auto pos) {
+        ++calls;
+        Check(owner == 0 && id == 99 && pos == b.origin.location, "layer uses first ID even if unresolved");
+        return 7;
+    };
+    Check(rules.GetLocationLayer(b.origin.location) == 7 &&
+          rules.GetLocationLayer({-9999, 1}) == -1, "invalid formation plot suppresses layer lookup");
+    g.members.clear();
+    Check(rules.GetLocationLayer(b.origin.location) == -1 && calls == 1 &&
+          g.GetReligionType(rules.units) == -1, "empty group has neither layer nor religion");
+}
+
+void CheckImprovementControl() {
+    Board b;
+    auto& r = b.rules;
+    auto& t = b.target;
+    const auto center = b.origin.location;
+    bool found = false;
+    const auto check = [&] { r.CheckImprovementZOC(found, 0, center, t.location); };
+    check();
+    t.improvement = 5;
+    check();
+    t.improvement_owner = 1;
+    check();
+    r.relations.war_types[2] = 0;
+    check();
+    Check(!found, "missing improvement, owner, war or definition never controls");
+    r.improvements[5] = {9, -1};
+    check();
+    Check(!found, "neighbor reads signed adjacent property only");
+    r.improvements[5] = {{}, 3};
+    r.CheckImprovementZOC(found, 0, t.location, t.location);
+    t.improvement_pillaged = true;
+    check();
+    Check(!found, "absent center property and pillaged neighbor");
+    t.improvement_pillaged = false;
+    check();
+    Check(found && r.IsInEnemyZOC(0, 2, -1, center, 0, t.location, false) && b.visits == 0,
+          "adjacent improvement uses improvement owner and overrides destination exception");
+    r.improvements[5] = {1, 0};
+    Check(r.IsInEnemyZOC(0, 2, -1, t.location, 3, {}, false) && !b.visits,
+          "radius one includes center before district and unit queries");
+    r.plot = {};
+    check();
+    Check(found, "subsequent improvement callbacks do not read the plot");
+}
+
+void CheckUnitControl() {
+    Board b;
+    auto& r = b.rules;
+    auto& enemy = b.other;
+    const auto center = b.origin.location;
+    const auto exception = b.target.location;
+    const auto slowed = [&](bool full = false) {
+        return r.IsInEnemyZOC(0, 2, 8, center, 0, exception, full);
+    };
+    Check(TurnAround(-1) == -1 && TurnAround(6) == -1 && TurnAround(0) == 3 &&
+          TurnAround(5) == 2 && TurnAround(4) == 1, "opposite direction with invalid sentinels");
+    enemy.embarked = true;
+    Check(!r.ExertsZOC(enemy), "embarkation bypasses exertion flag");
+    enemy.embarked = false;
+    r.zoc = [&](const Unit& u) { return &u == &enemy; };
+    Check(r.ExertsZOC(enemy) && !r.ExertsZOC(b.actor), "live exertion flag");
+    b.list = {nullptr, &b.actor, &enemy};
+    r.occupants = [&](auto pos, int layer) -> Occupants {
+        return pos == exception && layer == 0 ? Occupants{b.list} : Occupants{};
+    };
+    Check(!slowed(true), "ordinary layer checks war before health");
+    r.relations.war_types[2] = 0;
+    r.dead = [](const auto&) { return true; };
+    r.delayed_death = {};
+    Check(!slowed(true), "dead unit skips delayed death");
+    r.dead = [](const auto&) { return false; };
+    b.dead = &enemy;
+    r.delayed_death = [&](const auto& u) { return &u == b.dead; };
+    Check(!slowed(true), "delayed death excludes controller");
+    b.dead = nullptr;
+    Check(!slowed(true), "domain mismatch");
+    enemy.domain = 2;
+    enemy.hidden_visibility = true;
+    Check(!slowed(true), "cannot detect hidden controller");
+    b.hidden = true;
+    b.seen = false;
+    Check(!slowed(true), "hidden layer alone insufficient");
+    b.seen = true;
+    r.definitions[0].team_visibility = true;
+    Check(!slowed(true), "owner-only controller");
+    r.definitions[0].team_visibility = false;
+    Check(slowed(true) && !slowed() && r.IsInEnemyZOC(0, 2, 8, center, 0, {}, false),
+          "visible enemy across seam controls unless it is the destination with room to stop");
+    b.target.river_crossings = 1 << 4;
+    Check(slowed(true), "uses reversed direction on neighboring plot");
+    b.target.river_crossings = 1 << 1;
+    Check(!slowed(true), "river blocks unit");
+    b.target.city = true;
+    Check(slowed(true), "city projects unit control across river");
+    b.target.city = false;
+    b.target.district = PlacementDistrict{.owner = 1, .defensible = true};
+    Check(!slowed(true), "district owner does not replace plot owner");
+    b.target.owner = 1;
+    b.seen = false;
+    Check(slowed(true) && !slowed(), "unseen defensible district precedes river and unit gates");
+    auto& earlier = b.tiles[b.map.GetAdjacentPlot(center, 0)->index];
+    earlier.owner = 1;
+    earlier.district = b.target.district;
+    Check(!slowed(), "later excepted district cancels earlier control");
+    b.target.district.reset();
+    b.target.river_crossings = 0;
+    Check(slowed(), "invisible exception cannot cancel earlier district");
+    b.seen = true;
+    Check(!slowed(), "later visible excepted unit cancels earlier control");
+}
+
+void CheckSlowingQueries() {
+    Board b;
+    auto& r = b.rules;
+    auto& group = b.group;
+    auto& other = b.other;
+    group.domain = other.domain = 2;
+    b.actor.religion = 8;
+    other.religion = 9;
+    other.embarked = true;
+    b.list = {&other};
+    r.dead = [](auto&) { return false; };
+    const auto to = b.origin.location;
+    const auto dest = b.target.location;
+    const auto live = [&] { return r.IsSlowedByZOC(to, to, {}); };
+    Check(live(), "religious layer ignores war and exertion");
+    other.religion = 8;
+    Check(!live(), "same religion");
+    other.religion = 9;
+    other.owner = 0;
+    Check(!live(), "own unit of another religion");
+    other.owner = 1;
+    other.domain = 1;
+    Check(!live(), "religious layer still requires matching domain");
+    other.domain = 2;
+    std::vector<const Unit*> friends{&b.actor};
+    r.occupants = [&](auto pos, int layer) -> Occupants {
+        ++b.visits;
+        if (layer != 3) return {};
+        if (pos == to) return friends;
+        return pos == dest ? Occupants{b.list} : Occupants{};
+    };
+    Check(r.IsSlowedByZOC(to, to, dest), "unadjusted friendly count includes moving unit at origin");
+    r.plot_unit_limit = 2;
+    Check(!r.IsSlowedByZOC(to, to, dest), "below limit exception lets unit stop");
+    PathSearch s = PlainSearch();
+    s.origin = to;
+    s.destination = dest;
+    r.BindPath(s);
+    s.queries.is_automated = [](auto) { return false; };
+    s.PathInitialize({&group, r.units, 0, -1, true, 2});
+    Check(!r.IsSlowedByZOC(to, dest, s) && s.layer == 3 && s.religion == 8 &&
+          !s.queries.slowed_by_zoc(dest, to) && !s.queries.renewal_zoc(dest, to),
+          "both path queries use final destination for exception");
+    r.plot_unit_limit = 1;
+    Check(r.IsSlowedByZOC(to, dest, s), "renewal uses current global limit");
+    r.layer = 0;
+    b.actor.religious_strength = other.religious_strength = 5;
+    Check(s.queries.friendly_count(to) == 1 && s.queries.occupants(dest).enemy_unit,
+          "path occupancy retains layer selected during initialization");
+    b.actor.religion = 9;
+    group.domain = 1;
+    group.ignores_zoc = true;
+    b.visits = 0;
+    Check(!live() && !s.queries.slowed_by_zoc(dest, to) && !b.visits,
+          "live immunity precedes any occupancy query");
+    Check(s.queries.renewal_zoc(dest, to) && b.visits > 0,
+          "renewal reads cached domain, layer, religion and immunity");
+    PathNode parent{1, 2, nullptr, 0, 1}, child{0, 2};
+    parent.cache.revealed = true;
+    s.land_base = 3;
+    s.CalculateMovementPoints(&parent, child);
+    Check(s.last.turn == 2 && s.last.cost_q8 == 768 && !s.last.remaining_q8,
+          "renewed preview consumes the cached ZOC minimum despite live immunity");
+    s.ignores_zoc = true;
+    r.occupants = {};
+    Check(!r.IsSlowedByZOC(to, {}, s), "cached immunity bypasses occupancy");
+}
+
 void CheckPlacementRelations() {
     Board b;
     auto& r = b.rules;
@@ -839,8 +1054,12 @@ void CheckPathInitialize() {
     unit.modifiers.embarked_base = 4;
     group.ignores_zoc = true;
     group.remaining_q8 = 135;
+    unit.religion = 31;
+    s.queries.location_layer = [](auto) { return 3; };
     s.last.turn = 5;
     s.PathInitialize(f.input);
+    Check(s.GetOwner() == 5 && s.GetDomainType() == 2 && s.GetReligion() == 31 &&
+          s.IgnoresZOC() && s.layer == 3, "path cache records control attributes");
     Check(s.domain == 2 && s.includes_land && !s.includes_naval && !s.embarked &&
           !s.automated && !s.can_attack && s.ignores_zoc && s.maximum == 0 &&
           s.naval_base == 4 && s.land_base == 2 && s.starting_q8 == 135 &&
@@ -868,6 +1087,62 @@ void CheckPathInitialize() {
     group.members.clear();
     s.PathInitialize(f.input);
     Check(s.domain == 4 && s.land_base == Limits::max(), "empty formation retains domain");
+}
+
+void CheckMovementPool() {
+    Movement pool{{false, true}};
+    Check(!pool.map && pool.finders.empty() && pool.GetMaxPathFinders() == 1,
+          "movement singleton starts with one unallocated finder");
+    pool.Initialize([](auto section, auto key) {
+        Check(section == 0xfbb4e6a9u && key == 0xc181eb6eu, "pathfinder local option hashes");
+        return 2u;
+    });
+    pool.Initialize([](auto, auto) { return 0u; });
+    Check(pool.GetMaxPathFinders() == 2 && pool.finders.empty(), "zero option retains existing maximum");
+    c6::Map first(6, 4, false, false);
+    pool.Initialize(first);
+    Check(pool.map == &first && pool.finders.size() == 2, "allocate configured pool");
+    auto* kept = pool.finders[0].get();
+    auto& second = *pool.finders[1];
+    Check(kept->GetWidth() == 6 && kept->GetHeight() == 4 &&
+          !kept->heuristic && !second.heuristic && !kept->force_reset &&
+          !kept->scratch1 && !kept->scratch2, "new finder has null heuristic and scratch pointers");
+    second.SetWrap(false, true);
+    second.ForceReset();
+    Check(!second.path.grid.wrap_x && second.path.grid.wrap_y && second.force_reset,
+          "wrap and reset setters");
+    kept->SetScratchPointer1(&first);
+    kept->SetScratchPointer2(&second);
+    Check(kept->scratch1 == &first && kept->scratch2 == &second, "independent scratch pointers");
+    kept->normal({2, 1}).turn = 7;
+    pool.SetMaxPathFinders(3);
+    c6::Map wrapped(6, 4, true, false);
+    pool.Initialize(wrapped);
+    Check(pool.finders.size() == 3 && pool.finders.front().get() == kept &&
+          pool.finders[1].get() == &second && kept->normal({2, 1}).turn == 7 &&
+          kept->force_reset && second.path.grid.wrap_x && !second.path.grid.wrap_y &&
+          !kept->scratch1 && !kept->scratch2 && !pool.finders.back()->force_reset,
+          "retain storage and force reset on same dimensions, then grow and clear scratch");
+    pool.SetMaxPathFinders(0);
+    Check(pool.GetMaxPathFinders() == 1 && pool.finders.size() == 3, "clamp now, trim on map change");
+    c6::Map taller(6, 5, false, false);
+    pool.Initialize(taller);
+    Check(pool.finders.size() == 1 && pool.finders.front()->GetHeight() == 5 &&
+          pool.finders.front()->normal({2, 1}).turn == 0 && !pool.finders.front()->force_reset,
+          "replace height mismatch");
+    c6::Map wider(7, 5, false, false);
+    pool.Initialize(wider);
+    auto& finder = *pool.finders.front();
+    Check(finder.GetWidth() == 7 && !finder.force_reset, "replace width mismatch");
+    RouteSearch f;
+    finder.path.queries = f.s.queries;
+    finder.path.queries.friendly_count = [](auto) { return 0u; };
+    Check(finder.GeneratePath(f.input, {1, 1}, {3, 2}, 0, false) &&
+          finder.normal({1, 1}).heuristic == 0 && finder.last_node->turn == 1,
+          "initialized formation finder expands without heuristic");
+    const auto saved = finder.path.last;
+    finder.path.PathUninitialize();
+    Check(finder.path.last == saved, "uninitialize leaves memo intact");
 }
 
 void CheckPathOrder() {
@@ -1585,6 +1860,11 @@ int main(int argc, char** argv) {
             }
             return 0;
         }
+        CheckIgnoreCost();
+        CheckFormationControl();
+        CheckImprovementControl();
+        CheckUnitControl();
+        CheckSlowingQueries();
         CheckPlacementRelations();
         CheckEmbarkGrants();
         CheckStacking();
@@ -1600,6 +1880,7 @@ int main(int argc, char** argv) {
         CheckPathTerritory();
         CheckPathCost();
         CheckPathInitialize();
+        CheckMovementPool();
         CheckPathOrder();
         CheckPathPropagation();
         CheckPathExpansion();

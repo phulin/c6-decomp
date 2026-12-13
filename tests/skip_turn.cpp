@@ -1338,6 +1338,46 @@ struct LegalWalk : Walk {
     }
 };
 
+void ControlledStep() {
+    LegalWalk w;
+    mv::Movement pool{{false, true}};
+    pool.Initialize(w.map);
+    auto& finder = *pool.finders.front();
+    finder.path.queries = w.finder.path.queries;
+    finder.path.queries.is_automated = [](auto) { return false; };
+    w.world.finder = &finder;
+    w.world.BindPlacement(w.rules);
+    const auto adjacent = w.map.GetAdjacentPlot(w.middle, 0)->location;
+    w.List(adjacent).push_back(&w.other);
+    w.other.domain = 2;
+    w.rules.relations.war_types[0] = 0;
+    w.rules.dead = [](auto&) { return false; };
+    w.rules.zoc = [&](const auto& unit) { return &unit == &w.other; };
+    w.rules.location = [&](const auto& unit) { return &unit == &w.other ? adjacent : w.ops.location; };
+    MoveExecution execution(w.manager);
+    Check(!execution.IsInZOC() && execution.TestMoveTo(w.middle, 0) == 1 &&
+          w.cache.GetPathFirstNode()->data1_q8 == 0 && w.unit.remaining_q8 == 512,
+          "preview spends full budget on controlled step without moving");
+    auto request = MoveTo::MakeRequest(w.ctx, w.middle.x, w.middle.y, 0);
+    Check(w.manager.Execute(request) == Result::continued && w.entered == std::vector{w.middle} &&
+          !w.unit.remaining_q8 && !w.formation.remaining_q8 && w.formation.HasMovedIntoZOC() &&
+          execution.IsInZOC() && w.reports.back() == mv::Event{mv::EventType::formation_zoc, 7, 1},
+          "queued step pays live control cost and reports control at new location");
+    w.other.embarked = true;
+    Check(!execution.IsInZOC() && w.formation.HasMovedIntoZOC(),
+          "new query sees changed controller without rewriting reported state");
+
+    LegalWalk attack;
+    attack.unit.can_attack = attack.formation.can_attack = true;
+    attack.Tile(attack.middle).improvement = 5;
+    attack.Tile(attack.middle).improvement_owner = 0;
+    attack.rules.relations.war_types[0] = 0;
+    attack.rules.improvements[5] = {1, 0};
+    Check(MoveExecution(attack.manager).MoveTo(attack.middle, 0) == 1 &&
+          attack.formation.HasMovedIntoZOC() && attack.unit.remaining_q8 == 256,
+          "attack-capable mover bypasses cost minimum but still records improvement control");
+}
+
 void PreviewRoutes() {
     LegalWalk w;
     MoveExecution movement(w.manager);
@@ -1574,6 +1614,7 @@ int main() {
         EntryCaptures();
         MoveUpdate();
         PreviewRoutes();
+        ControlledStep();
         LegalRoutes();
         AlternativeRoutes();
         QueuedMovement();

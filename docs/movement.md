@@ -29,11 +29,12 @@ to 32 bits. Comparisons use signed values.
 | CrossingPortal, IsAdjacentPlotCoord | `2bed8f0`, `26b1030` | Search six neighbors of the destination using the existing wrapped grid geometry. A portal adds cost only for a connected nonadjacent pair. |
 | Embarking, Disembarking | `2bed9f0`, `2bedbb0` | A water endpoint with city attributes valid for the formation domain needs no embarkation. Both district lookups test completion on the source. A destination district replaces the source free-embark flag. Even a free transition adds any remaining points above base to the exit cost. |
 | Unit terrain and feature ignores | `2c27cc0`, `2c27d00` | Use definition indices. The terrain bound comes from the invalid-terrain vector, then the ignore-terrain vector supplies the value. |
+| Formation GetIgnoreCost without an index | `293d420` | Read the separate member terrain-cost flag at `293e9e0`. Missing members are skipped. Any ignoring escort suffices, otherwise all found members must ignore. The reviewed nine phases use the indexed queries. |
 | Formation terrain, feature, river and shore ignores | `293d4d0`, `293d590`, `293d830`, `293d6d0` | All found units must ignore the cost unless an ignoring escort confers it. |
 
 The caller supplies resolved definition values, city and district facts, source
-river direction result, portal connectivity, formation embark ability, and the
-spatial zone-of-control result including any exception plot. Missing optionals
+river direction result, portal connectivity and formation embark ability.
+`Placement` can compute the zone-of-control input below. Missing optionals
 mean absent definitions or entities. Unresolved queries must be resolved before
 calling. The float profile assumes ordinary masked Linux x86-64 floating-point
 exceptions, round-to-nearest and subnormal support.
@@ -117,6 +118,51 @@ Direct tests check the path functions against static evidence, including
 state after rejection, memo reuse, hidden movement, wrapped attack adjacency
 and independent influence queries. The functions make no direct RNG draws.
 
+## Zone of control
+
+The Linux notes `linux-movement-cost.md` and `linux-movement-cost-native-review.md`
+identify the direct and cached queries and the requested destination argument.
+The XP2 call sites at `0x2945a20`, `0x29491a0` and `0x294880a` distinguish
+renewal, ordinary movement and the current-plot check. Bind a stable
+`PathSearch` through `Placement::BindPath(search)`, or bind both preview and
+orders with `MoveServices::BindPlacement`. The overload taking only
+`PathQueries` leaves zone-of-control callbacks to its caller.
+
+* Direct `IsSlowedByZOC` at `0x2949740` first checks immunity. It uses the
+  formation's current domain, the first resolved member's religion and
+  the first member ID's layer at the formation location. That location
+  can differ from the proposed edge's source. Supply `unit_layer` for a
+  live container lookup or keep the resolved `Placement::layer` current.
+  The renewal overload at `0x2949060` uses the owner, domain, religion,
+  layer and immunity saved by `PathInitialize`. Both read the formation's
+  current friendly count at the step without subtracting the mover.
+  Keep `Placement::plot_unit_limit` consistent with the global limit used
+  for the operation and search. Both checks compare it as unsigned.
+* `IsInEnemyZOC` at `0x2becf40` runs the improvement visitor at `0x2beebe0`
+  on the center and radius-one neighbors. An intact enemy improvement
+  controls immediately when its definition has a positive integer property
+  at `0x7d27db83` for the center or `0x8634aa0f` for a neighbor. Supply the
+  improvement owner separately from plot ownership.
+* Scan six directions in order. A defensible district on an enemy-owned
+  plot controls before river or visibility checks. Otherwise the neighbor's
+  river mask in the opposite direction blocks units unless it is a city.
+  Skip missing, own, dead, delayed-death and different-domain units.
+  Layer 3 requires another religion and skips war and exertion checks.
+  Other layers require war and an unembarked unit with the exertion flag.
+  Visibility includes the hidden layer and definition's owner-only check.
+* A qualifying district or visible unit on the requested destination
+  cancels even earlier unit or district control if the step has room.
+  A full step disables that exception. The current-plot query after
+  placement supplies no exception.
+
+Supply `dead`, `delayed_death` and `zoc` from unit health, operations and
+the stored exertion flag. Occupancy supplies ordered, resolved pointers for
+the requested layer. Missing IDs use null, so their owner lookup is skipped.
+Keep map coordinates canonical and all read-only views stable. The direct
+and queued tests use synthetic inputs. The archived cost capture supplies
+the result and cannot verify the spatial calculation. These checks draw
+no gameplay randomness.
+
 ## Unit placement, stacking and shores
 
 `movement::Placement` binds one map, formation, owner unit map and movement
@@ -197,6 +243,17 @@ draws randomness directly. Supplied callees may have effects.
 
 ## Two-layer formation search
 
+`movement::Movement` starts with capacity for one finder. The options
+initializer at `0x29475d0` only applies a nonzero setting. The explicit setter
+clamps to at least one. Map initialization at `0x2945f40` trims the pool
+first, removes incompatible dimensions, updates wrap flags and requests a
+reset on retained finders. It then fills missing slots and clears both
+scratch pointers on every finder. The formation callbacks are direct
+methods in C++. XP2 installs a null heuristic at `0x294613b`. Pool-created
+finders therefore search without it. A standalone `TwoLayer` retains the
+optional heuristic for direct callback work. Use a finder from the
+initialized pool in `MoveServices::finder` and rebind after map changes.
+
 `movement::TwoLayer` owns a normal and a partial node per plot. Give it the
 grid once, supply the host execution state, and bind `path.queries` to the
 formation, its owner, location layer and destination. Call `GeneratePath`
@@ -216,8 +273,8 @@ starting with the two Linux path notes cited above. The
   predicates and domain for every request. The minimum of member maxima
   starts at zero. The five domain minima start at INT_MAX. Escort bonuses
   do not replace these reductions. The caller supplies owner, tribe,
-  human status, unit limit and automation. Visibility, religion and layer
-  dependencies stay in the world queries. Domain lookup requires
+  human status, unit limit, automation, visibility and layer lookup.
+  Religion comes from the owner unit map. Domain lookup requires
   resolvable members.
 * In `0x2a50940` reuse requires a matching start and flags with no forced
   reset. The destination may change. Initialization precedes origin

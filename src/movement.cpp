@@ -1,6 +1,7 @@
 #include "c6/movement.hpp"
 
 #include "c6/fortify.hpp"
+#include "c6/terrain.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -59,7 +60,7 @@ int32_t formation_moves(const Formation& formation, const Units& units, int32_t 
         const auto& unit = found->second;
         const auto value = query(unit);
         minimum = std::min(minimum, value);
-        if (unit.escort_mobility) {
+        if (unit.HasEscortMobility()) {
             escort = std::max(escort, value);
         }
     }
@@ -76,7 +77,7 @@ bool ignores(const Formation& formation, const Units& units, Predicate predicate
         }
         if (!predicate(found->second)) {
             all = false;
-        } else if (found->second.escort_mobility) {
+        } else if (found->second.HasEscortMobility()) {
             return true;
         }
     }
@@ -769,22 +770,124 @@ bool Placement::CanDisembarkTo(PlotCoord from, PlotCoord to, bool allow_unembark
         && IsAdjacentToLand(from) && ShoreAllowed(plot(from), plot(to), allow_naval ? 129 : 1);
 }
 
-void Placement::BindPath(PathQueries& q) const {
-    q.placement = [this](auto pos, auto options) {
-        return formation.IsValidLocation(units, pos, options, nullptr, INT32_MAX, {}, Validator());
+// Linux XP2 RVA 0x2424340
+int32_t TurnAround(int32_t direction) {
+    return static_cast<uint32_t>(direction) < 6 ? (direction + 3) % 6 : -1;
+}
+
+// Linux XP2 RVA 0x2c28e10
+bool Placement::ExertsZOC(const Unit& unit) const {
+    return !unit.embarked && zoc(unit);
+}
+
+// Linux XP2 RVA 0x2beebe0
+void Placement::CheckImprovementZOC(bool& found, int32_t player, PlotCoord center,
+                                    PlotCoord pos) const {
+    if (found) return;
+    const auto& tile = plot(pos);
+    if (tile.improvement == -1 || tile.improvement_owner == -1 || tile.improvement_pillaged ||
+        !IsAtWarWith(player, tile.improvement_owner)) return;
+    const auto def = improvements.find(tile.improvement);
+    if (def == improvements.end()) return;
+    const auto& control = def->second;
+    found = (pos == center ? control.center : control.adjacent).value_or(0) > 0;
+}
+
+// Linux XP2 RVA 0x2becf40
+bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion, PlotCoord to,
+        int32_t layer_id, std::optional<PlotCoord> exception, bool full) const {
+    bool found = false;
+    map.IterateNeighbors(to.x, to.y, 1, [&](const Map::Plot* tile) {
+        CheckImprovementZOC(found, player, to, tile->location);
+    });
+    if (found) return true;
+
+    // A later exception can cancel a district or unit found in an earlier direction.
+    for (int32_t d = 0; d < 6; ++d) {
+        const auto* adjacent = map.GetAdjacentPlot(to, d);
+        if (!adjacent) continue;
+        const auto pos = adjacent->location;
+        const auto& tile = plot(pos);
+        if (tile.district && tile.district->defensible && IsAtWarWith(player, tile.owner)) {
+            if (!full && exception == pos) return false;
+            found = true;
+            continue;
+        }
+        const terrain::Edges edges{.river_crossings = tile.river_crossings};
+        if (edges.IsRiverCrossing(TurnAround(d)) && !tile.city) continue;
+        for (const auto* unit : occupants(pos, layer_id)) {
+            if (!unit || unit->owner == player ||
+                (layer_id != 3 && !IsAtWarWith(player, unit->owner)) ||
+                dead(*unit) || delayed_death(*unit) || unit->domain != domain) continue;
+            if (layer_id == 3 ? unit->religion == religion : !ExertsZOC(*unit)) continue;
+            // For a valid observer the unit visibility gates match the zero-flags plot query.
+            if (!IsUnitVisible(player, unit, 0)) continue;
+            if (!full && exception == pos) return false;
+            found = true;
+        }
+    }
+    return found;
+}
+
+// XP2 ignores the traversed source. The layer lookup uses the formation's actual location.
+// Linux XP2 RVA 0x2949740
+bool Placement::IsSlowedByZOC(PlotCoord formation_location, PlotCoord to,
+                               std::optional<PlotCoord> exception) const {
+    if (formation.IgnoresZOC()) return false;
+    const auto domain = formation.GetDomain();
+    const auto religion = formation.GetReligionType(units);
+    const auto current_layer = GetLocationLayer(formation_location);
+    const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, current_layer), false);
+    return IsInEnemyZOC(owner, domain, religion, to, current_layer, exception, count >= plot_unit_limit);
+}
+
+// Linux XP2 RVA 0x2949060
+bool Placement::IsSlowedByZOC(PlotCoord to, std::optional<PlotCoord> exception,
+                               const PathSearch& cache) const {
+    if (cache.IgnoresZOC()) return false;
+    const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, cache.layer), false);
+    return IsInEnemyZOC(cache.GetOwner(), cache.GetDomainType(), cache.GetReligion(), to,
+                        cache.layer, exception, count >= plot_unit_limit);
+}
+
+namespace {
+
+void bind_path_occupancy(const Placement& rules, PathQueries& q, const int32_t& layer) {
+    q.friendly_count = [&rules, &layer](auto pos) {
+        return rules.GetFriendlyUnitsOfTypeCount(rules.occupants(pos, layer), false);
     };
-    q.friendly_count = [this](auto pos) {
-        return GetFriendlyUnitsOfTypeCount(occupants(pos, layer), false);
-    };
-    q.occupants = [this](auto pos) {
-        const auto& p = plot(pos);
+    q.occupants = [&rules, &layer](auto pos) {
+        const auto& p = rules.plot(pos);
         PathOccupants out{p.city_owner, {}, false, false};
         if (p.district && p.district->defensible) {
             out.defensible_district_owner = p.district->owner;
         }
-        out.enemy_unit = HasVisibleEnemyUnit(&formation, occupants(pos, layer), &out.enemy_obstructs);
+        out.enemy_unit = rules.HasVisibleEnemyUnit(&rules.formation, rules.occupants(pos, layer),
+                                                   &out.enemy_obstructs);
         return out;
     };
+}
+
+}  // namespace
+
+void Placement::BindPath(PathSearch& search) const {
+    auto& q = search.queries;
+    BindPath(q);
+    bind_path_occupancy(*this, q, search.layer);
+    q.location_layer = [this](auto pos) { return GetLocationLayer(pos); };
+    q.slowed_by_zoc = [this, &search](auto, auto to) {
+        return IsSlowedByZOC(search.origin, to, search.destination);
+    };
+    q.renewal_zoc = [this, &search](auto, auto to) {
+        return IsSlowedByZOC(to, search.destination, search);
+    };
+}
+
+void Placement::BindPath(PathQueries& q) const {
+    q.placement = [this](auto pos, auto options) {
+        return formation.IsValidLocation(units, pos, options, nullptr, INT32_MAX, {}, Validator());
+    };
+    bind_path_occupancy(*this, q, layer);
     q.can_embark = [this](auto from, auto to) { return CanEmbarkTo(from, to, true); };
     q.can_disembark = [this](auto from, auto to, bool naval) {
         return CanDisembarkTo(from, to, true, naval);
@@ -1068,8 +1171,53 @@ int32_t AddClamped(int32_t a, int32_t b, bool* overflow) {
     return static_cast<int32_t>(result);
 }
 
-// Partial. Visibility, layer, religion and destination-specific world queries
-// are bound by the caller. IncludesUnitOfDomain requires a complete formation.
+// Linux XP2 RVA 0x293dba0
+int32_t Formation::GetReligionType(const Units& units) const {
+    for (const auto id : members) {
+        auto member = units.find(id);
+        if (member != units.end()) return member->second.religion;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x293daf0
+int32_t Placement::GetLocationLayer(PlotCoord formation_location) const {
+    if (!formation_location.IsValid() || formation.members.empty()) return -1;
+    return unit_layer ? unit_layer(owner, formation.members.front(), formation_location) : layer;
+}
+
+// Linux XP2 RVA 0x2702e40
+int32_t Formation::GetDomain() const {
+    return domain;
+}
+
+// Linux XP2 RVA 0x294aed0
+bool Formation::IgnoresZOC() const {
+    return ignores_zoc;
+}
+
+// Linux XP2 RVA 0x294acf0
+int32_t PathSearch::GetOwner() const {
+    return owner;
+}
+
+// Linux XP2 RVA 0x294adb0
+int32_t PathSearch::GetDomainType() const {
+    return domain;
+}
+
+// Linux XP2 RVA 0x294af60
+int32_t PathSearch::GetReligion() const {
+    return religion;
+}
+
+// Linux XP2 RVA 0x294af50
+bool PathSearch::IgnoresZOC() const {
+    return ignores_zoc;
+}
+
+// Partial. Visibility and destination-specific world queries are bound by the caller.
+// IncludesUnitOfDomain requires a complete formation.
 // Linux XP2 RVA 0x2947210
 void PathSearch::PathInitialize(const PathFormation& input) {
     const auto& formation = *input.formation;
@@ -1078,7 +1226,8 @@ void PathSearch::PathInitialize(const PathFormation& input) {
     includes_naval = formation.IncludesUnitOfDomain(input.units, 0);
     const bool air = formation.IncludesUnitOfDomain(input.units, 1);
     const bool hover = formation.IncludesUnitOfDomain(input.units, 4);
-    ignores_zoc = formation.ignores_zoc;
+    religion = formation.GetReligionType(input.units);
+    ignores_zoc = formation.IgnoresZOC();
     tribe = input.tribe;
     embarked = automated = can_attack = false;
     maximum = 0;
@@ -1110,6 +1259,7 @@ void PathSearch::PathInitialize(const PathFormation& input) {
     } else if (hover) {
         domain = 4;
     }
+    layer = queries.location_layer ? queries.location_layer(origin) : -1;
     last = {};
     starting_q8 = formation.GetMovesRemaining();
 }
@@ -1209,6 +1359,81 @@ TwoLayer::TwoLayer(Grid grid, Execution host) : execution(host) {
         }
     }
     partial_nodes = normal_nodes;
+}
+
+// Linux XP2 RVA 0x294aab0
+int32_t TwoLayer::GetWidth() const {
+    return path.grid.width;
+}
+
+// Linux XP2 RVA 0x294aac0
+int32_t TwoLayer::GetHeight() const {
+    return path.grid.height;
+}
+
+// Linux XP2 RVA 0x294aad0
+void TwoLayer::SetWrap(bool x, bool y) {
+    path.grid.wrap_x = x;
+    path.grid.wrap_y = y;
+}
+
+// Linux XP2 RVA 0x294aae0
+void TwoLayer::ForceReset() {
+    force_reset = true;
+}
+
+// Linux XP2 RVA 0x2949bf0
+void TwoLayer::SetScratchPointer1(void* value) {
+    scratch1 = value;
+}
+
+// Linux XP2 RVA 0x294ab80
+void TwoLayer::SetScratchPointer2(void* value) {
+    scratch2 = value;
+}
+
+// Linux XP2 RVA 0x2947610
+void Movement::SetMaxPathFinders(uint32_t count) {
+    maximum = std::max(1u, count);
+}
+
+// Linux XP2 RVA 0x2947670
+uint32_t Movement::GetMaxPathFinders() const {
+    return maximum;
+}
+
+// Linux XP2 RVA 0x29475d0
+void Movement::Initialize(const std::function<uint32_t(uint32_t, uint32_t)>& option) {
+    const auto count = option(0xfbb4e6a9, 0xc181eb6e);
+    if (count) SetMaxPathFinders(count);
+}
+
+// Linux XP2 RVA 0x2945f40
+void Movement::Initialize(const Map& world) {
+    map = &world;
+    if (finders.size() > maximum) finders.resize(maximum);
+    const Grid grid{world.GetGridWidth(), world.GetGridHeight(), world.IsWrapX(), world.IsWrapY()};
+    for (auto it = finders.begin(); it != finders.end();) {
+        auto& finder = **it;
+        if (finder.GetWidth() != grid.width || finder.GetHeight() != grid.height) {
+            it = finders.erase(it);
+            continue;
+        }
+        finder.SetWrap(grid.wrap_x, grid.wrap_y);
+        finder.ForceReset();
+        ++it;
+    }
+    while (finders.size() < maximum) {
+        // The formation methods are bound directly in TwoLayer. XP2 explicitly
+        // clears the heuristic delegate at 0x294613b.
+        auto finder = std::make_unique<TwoLayer>(grid, execution);
+        finder->heuristic = nullptr;
+        finders.push_back(std::move(finder));
+    }
+    for (auto& finder : finders) {
+        finder->SetScratchPointer1(nullptr);
+        finder->SetScratchPointer2(nullptr);
+    }
 }
 
 // Linux XP2 RVA 0x2a521f0
@@ -1428,7 +1653,10 @@ int32_t TwoLayer::Step() {
     return last_node ? static_cast<int32_t>(path.PathDest(last_node->location())) : -1;
 }
 
-// Partial. Formation callback configuration. PathUninitialize (0x2947500) is empty.
+// Linux XP2 RVA 0x2947500
+void PathSearch::PathUninitialize() const {}
+
+// Partial. Formation callback configuration.
 // Linux XP2 RVA 0x2a50940
 bool TwoLayer::GenerateInstancePath(const PathFormation& input, PlotCoord from, PlotCoord to,
                                     uint32_t flags, bool reuse) {
@@ -1438,6 +1666,7 @@ bool TwoLayer::GenerateInstancePath(const PathFormation& input, PlotCoord from, 
     path.flags = flags;
     path.PathInitialize(input);
     if (!isValid(from)) {
+        path.PathUninitialize();
         return false;
     }
     if (!reuse) {
@@ -1466,16 +1695,19 @@ bool TwoLayer::GenerateInstancePath(const PathFormation& input, PlotCoord from, 
         path.PathAdd(nullptr, root, 0);
     }
     if (!path.PathDestValid(to, true)) {
+        path.PathUninitialize();
         return false;
     }
     if (isValid(to) && normal(to).status == PathNode::Status::closed) {
         last_node = &normal(to);
+        path.PathUninitialize();
         return true;
     }
     int32_t result;
     do {
         result = Step();
     } while (result == 0);
+    path.PathUninitialize();
     return result != -1;
 }
 
@@ -1497,12 +1729,29 @@ bool TwoLayer::GeneratePath(const PathFormation& input, PlotCoord from, PlotCoor
     return GenerateInstancePath(input, from, to, flags, reuse);
 }
 
+// Linux XP2 RVA 0x293e9e0
+bool Unit::GetIgnoreTerrainCost() const {
+    return ignore_terrain_cost;
+}
+
+// Linux XP2 RVA 0x293e9f0
+bool Unit::HasEscortMobility() const {
+    return escort_mobility;
+}
+
+// Linux XP2 RVA 0x293d420
+bool Formation::GetIgnoreCost(const Units& units) const {
+    return ignores(*this, units, [](const Unit& unit) { return unit.GetIgnoreTerrainCost(); });
+}
+
+// Linux XP2 RVA 0x2c27cc0
 bool Unit::GetIgnoreTerrain(int32_t index) const {
     // XP2 bounds this read using the separate invalid-terrain vector.
     return index >= 0 && static_cast<std::size_t>(index) < invalid_terrain.size()
         && ignore_terrain.at(index);
 }
 
+// Linux XP2 RVA 0x2c27d00
 bool Unit::GetIgnoreFeature(int32_t index) const {
     return index >= 0 && static_cast<std::size_t>(index) < ignore_feature.size()
         && ignore_feature[index];
