@@ -232,6 +232,36 @@ void validity() {
           "creation and city listeners refresh validity");
 }
 
+void manager_lifecycle() {
+    Fixture f;
+    NpcGame game;
+    game.conversion = &f.conversion;
+    game.occupants = &f.grants.occupants;
+    int count = 0;
+    game.subscribe = [&](NpcGame::Signal, NpcGame::Receiver) {
+        check(f.conversion.turns_since_claim == 0 && f.conversion.threshold == 151,
+              "manager resets conversion before subscribing");
+        ++count;
+        return [&] { --count; };
+    };
+    f.grants.economic = Economic{150};
+    f.conversion.standard_points = 101;
+    f.conversion.turns_since_claim = 8;
+    f.manager.Initialize(game);
+    check(count == 13 && f.manager.tribes.size() == 1, "clan initialization preserves tribes");
+    f.conversion.turns_since_claim = 4;
+    f.npc.remove_tree = [&](unsigned) {
+        check(!count && f.conversion.turns_since_claim == 4, "clan disconnect before tribe reset");
+    };
+    f.manager.Uninitialize();
+    check(!f.conversion.turns_since_claim && f.manager.tribes.empty(), "conversion reset after tribes");
+    capabilities::Manager caps;
+    f.game.capability_manager = &caps;
+    f.conversion.turns_since_claim = 7;
+    f.manager.Initialize(game);
+    check(!count && !f.conversion.turns_since_claim, "inactive capability still resets conversion");
+}
+
 void percent_and_era() {
     Fixture f;
     auto& c = f.conversion;
@@ -570,6 +600,7 @@ void selection_edges() {
 
 int main() {
     validity();
+    manager_lifecycle();
     percent_and_era();
     stats_and_training();
     claims();

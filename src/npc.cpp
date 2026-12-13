@@ -1,5 +1,5 @@
 #include "c6/npc.hpp"
-#include "c6/clan_entry.hpp"
+#include "c6/tribe_conversion.hpp"
 #include "c6/turn.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -14,6 +14,24 @@ namespace {
 
 using Int = std::int32_t;
 using UInt = std::uint32_t;
+using Signal = NpcGame::Signal;
+
+void disconnect(NpcGame::Handle& handle) {
+    if (handle) std::exchange(handle, {})();
+}
+
+bool clans_active(const BarbarianManager& manager) {
+    if (manager.game && manager.game->conversion)
+        return manager.game->conversion->lifecycle.rules.active();
+    return manager.clans != nullptr;
+}
+
+Int last_owner(const NpcGame& game, PlotCoord location) {
+    if (!game.occupants) throw std::invalid_argument("missing unit occupancy");
+    const auto units = game.occupants->GetUnits(location, 0);
+    return units.empty() ? -1 : units.back().owner;
+}
+
 constexpr UInt none = 0xffffffff;
 constexpr PlotCoord invalid{-9999, -9999};
 
@@ -204,13 +222,130 @@ void AIControl::DoTurnActivate(bool first, Random& gameplay) {
     step(Step::report);
 }
 
+// Linux XP2 RVA 0x294e0b0
+void FreeCitiesManager::Initialize(NpcGame& instance) {
+    game = &instance;
+}
+
+// Linux XP2 RVA 0x294e100
+void FreeCitiesManager::UninitializeSignals() {
+    for (auto& handle : handles) disconnect(handle);
+}
+
+// Linux XP2 RVA 0x294da20
+void FreeCitiesManager::InitializeSignals() {
+    UninitializeSignals();
+    if (!player) return;
+    if (!game) throw std::invalid_argument("missing Free Cities game");
+    constexpr std::array order{Signal::city_transferred, Signal::improvement_pillaged,
+        Signal::building_pillaged, Signal::district_pillaged, Signal::combat, Signal::location};
+    for (std::size_t i = 0; i < order.size(); ++i)
+        handles[i] = game->subscribe(order[i], this);
+}
+
+// Linux XP2 RVA 0x294e0c0
+void FreeCitiesManager::Reset() {
+    UninitializeSignals();
+    player = nullptr;
+}
+
+// Linux XP2 RVA 0x294e150
+void FreeCitiesManager::Uninitialize() {
+    Reset();
+    archive_id = none;
+}
+
+// Linux XP2 RVA 0x294e7f0
+PlotCoord FreeCitiesManager::GetFreeCityLocation(Int owner, Int index) const {
+    if (owner != player->id || index < 0 || index >= std::ssize(cities)) return invalid;
+    return cities[index].location;
+}
+
+// Linux XP2 RVA 0x294e8f0
+const FreeCity* FreeCitiesManager::GetFreeCityAt(PlotCoord location) const {
+    if (!location.IsValid()) return nullptr;
+    for (const auto& city : cities)
+        if (city.alive && city.location == location) return &city;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x294e870
+void FreeCitiesManager::RetaliateForCityAt(PlotCoord location, Int target) {
+    for (auto& city : cities) {
+        if (city.alive && city.location == location) {
+            start_retaliation(city, target);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x294e400
+void FreeCitiesManager::OnImprovementPillaged(const Map::Plot& tile) {
+    const auto& world = player->world;
+    const auto& plot = world.plots.at(tile.index);
+    if (plot.owner != player->id) return;
+    const auto target = last_owner(*game, tile.location);
+    const auto* city = world.FindCity(plot.owner, plot.city_id);
+    if (target != -1 && city) RetaliateForCityAt(world.map.GetPlotXY(city->center), target);
+}
+
+// Linux XP2 RVA 0x294e530
+void FreeCitiesManager::OnBuildingPillaged(const plot_yield::CityState* city, bool pillaged) {
+    if (!city || !pillaged || city->key.owner != player->id) return;
+    const auto location = player->world.map.GetPlotXY(city->center);
+    const auto target = last_owner(*game, location);
+    if (target != -1) RetaliateForCityAt(location, target);
+}
+
+// Linux XP2 RVA 0x294e630
+void FreeCitiesManager::OnDistrictPillaged(const Map::Plot* district) {
+    if (!district) return;
+    const auto& world = player->world;
+    const auto& plot = world.plots.at(district->index);
+    if (plot.owner != player->id) return;
+    const auto target = last_owner(*game, district->location);
+    if (target == -1) return;
+    const auto* city = world.FindCity(plot.owner, plot.city_id);
+    if (!city) throw std::invalid_argument("missing pillaged district city");
+    RetaliateForCityAt(world.map.GetPlotXY(city->center), target);
+}
+
+// Linux XP2 RVA 0x294e740
+void FreeCitiesManager::OnCombatOccurred(Int attacker, Int defender, const Map::Plot* district) {
+    if (defender != player->id || !district) return;
+    const auto& world = player->world;
+    const auto& plot = world.plots.at(district->index);
+    if (const auto* city = world.FindCity(plot.owner, plot.city_id))
+        RetaliateForCityAt(world.map.GetPlotXY(city->center), attacker);
+}
+
+// Linux XP2 RVA 0x2167860
+Int FreeCity::GetUrbanDefenses() const { return urban_defenses; }
+
+// Linux XP2 RVA 0x294c230
+void FreeCity::Reset(NpcPlayer& player) {
+    alive = false;
+    turns_since_unit = urban_defenses = 0;
+    retaliation_target = -1;
+    player.remove_tree(retaliation_tree);
+    retaliation_tree = none;
+    buildable_units.assign(player.definitions.size(), false);
+    buildable_walls.assign(player.world.defs.buildings.size(), false);
+}
+
+// Linux XP2 RVA 0x294c2a0
+void FreeCity::Uninitialize(NpcPlayer& player) {
+    Reset(player);
+}
+
 // Linux XP2 RVA 0x294e170
 void FreeCitiesManager::InitializePlayer(NpcPlayer& candidate, const initialization::Slot& slot,
     const std::function<void(Int)>& reveal_all, const std::function<void()>& initialize_signals) {
     if (slot.level != initialization::free_cities) return;
     player = &candidate;
     reveal_all(player->id);
-    initialize_signals();
+    if (initialize_signals) initialize_signals();
+    else InitializeSignals();
 }
 
 // Linux XP2 RVA 0x294e290
@@ -369,6 +504,141 @@ void FreeCity::OnTurnActivate(FreeCitiesManager& m, Random& gameplay) {
     if (wall != -1) request({ProductionKind::building, wall}, invalid);
 }
 
+// Linux XP2 RVA 0x2637070
+void Clans::SubscribeToSignals() {
+    if (!clans_active(*manager)) return;
+    constexpr std::array order{Signal::tribe_created, Signal::tribe_destroyed, Signal::tech_stolen,
+        Signal::unique_unit_claimed, Signal::converted, Signal::raided, Signal::hired, Signal::bribed,
+        Signal::bribe_expired, Signal::ransomed, Signal::incited, Signal::turn_ended, Signal::city_built};
+    for (std::size_t i = 0; i < order.size(); ++i)
+        handles[i] = manager->game->subscribe(order[i], this);
+}
+
+// Linux XP2 RVA 0x26377b0
+void Clans::UnsubscribeFromSignals() {
+    for (auto& handle : handles) disconnect(handle);
+}
+
+// Linux XP2 RVA 0x2637020
+void Clans::Initialize(BarbarianManager& parent) {
+    manager = &parent;
+    if (manager->game->conversion) manager->game->conversion->Reset();
+    SubscribeToSignals();
+}
+
+// Linux XP2 RVA 0x26377a0
+void Clans::Uninitialize() {
+    UnsubscribeFromSignals();
+}
+
+// Linux XP2 RVA 0x282e610
+void BarbarianManager::Initialize(NpcGame& instance) {
+    game = &instance;
+    if (clans) clans->Initialize(*this);
+    else if (game->conversion) game->conversion->Reset();
+}
+
+// Linux XP2 RVA 0x282d5a0
+void BarbarianManager::InitializeSignals() {
+    if (!game || !player) throw std::invalid_argument("missing barbarian game or player");
+    archive_id = 0x440000u | static_cast<std::uint16_t>(player->id);
+    constexpr std::array order{Signal::tree_notice, Signal::location, Signal::combat,
+        Signal::game_started, Signal::improvement_created, Signal::improvement_destroyed,
+        Signal::city_spotted, Signal::pillage, Signal::turn_activate};
+    for (std::size_t i = 0; i < order.size(); ++i)
+        handles[i] = game->subscribe(order[i], this);
+    for (Int i = 0; i < std::ssize(player->definitions); ++i)
+        if (tagged(player->definitions[i], "CLASS_ANTI_CAVALRY")) defender_types.push_back(i);
+}
+
+// Linux XP2 RVA 0x2825e70
+void BarbarianTribe::Reset(NpcPlayer& player) {
+    for (auto* tree : {&scouting_tree, &raiding_tree, &attack_tree}) {
+        player.remove_tree(*tree);
+        *tree = none;
+    }
+    bribes.assign(64, 0);
+    stats.clear();
+    stats.resize(64);
+    incite_targets.clear();
+    local_food = 0;
+}
+
+// Linux XP2 RVA 0x2825f10
+void BarbarianTribe::Uninitialize(NpcPlayer& player) {
+    Reset(player);
+    bribes.clear();
+    stats.clear();
+    incite_targets.clear();
+}
+
+// Linux XP2 RVA 0x282e720
+void BarbarianManager::Reset() {
+    if (game && game->signals_available) {
+        // Pillage is disconnected before city spotting.
+        for (int i : {2, 3, 4, 5, 7, 6}) disconnect(handles[i]);
+    }
+    const bool connected = player && player->initialized;
+    for (int i : {0, 1, 8}) {
+        if (connected) disconnect(handles[i]);
+        else handles[i] = {};
+    }
+    for (auto& tribe : tribes) tribe.Uninitialize(*player);
+    tribes.clear();
+    if (game && game->conversion) game->conversion->Reset();
+    regions.clear();
+    previous_camps.clear();
+    defender_types.clear();
+    num_camps = total_camps_placed = 0;
+    improvement = -1;
+    player = nullptr;
+}
+
+// Linux XP2 RVA 0x282e8e0
+void BarbarianManager::Uninitialize() {
+    if (clans) clans->Uninitialize();
+    Reset();
+    archive_id = none;
+}
+
+// Linux XP2 RVA 0x282f740
+void BarbarianManager::OnCitySpotted(const NpcUnit& unit, const Map::Plot& tile) {
+    if (!unit.record) throw std::invalid_argument("city spotting requires live unit");
+    const auto& record = *unit.record;
+    if (record.owner != player->id || record.GetBarbarianTribeIndex() < 0) return;
+    const auto& world = player->world;
+    const auto& plot = world.plots.at(tile.index);
+    if (plot.owner == -1) return;
+    auto& tribe = tribes.at(record.GetBarbarianTribeIndex());
+    if (clans_active(*this)) tribe.AddInciteTarget(plot.owner);
+    if (unit.GetAIType() != 2 || current_turn < allowed_raid_turn.at(plot.owner)) return;
+    if (plot.GetImprovementType() == -1 && plot.GetDistrictType() == -1) return;
+    city_spotted(tribe, unit, world.FindCity(plot.owner, plot.city_id));
+    const auto difficulty = handicap(plot.owner);
+    const auto reduction = multiply(lower_throttle_per_difficulty, difficulty);
+    const auto wait = static_cast<Int>(static_cast<UInt>(max_throttle_per_raid) - reduction);
+    allowed_raid_turn.at(plot.owner) = add(current_turn, std::max(0, wait));
+}
+
+// Linux XP2 RVA 0x282eee0
+void BarbarianManager::OnBehaviorTreeNotice(UInt tree, Int index) {
+    if (index >= 0 && index < std::ssize(tribes)) tree_notice(tribes[index], tree);
+}
+
+// Linux XP2 RVA 0x282ee00
+const BarbarianTribe* BarbarianManager::GetRaidingTribe(Int target) const {
+    for (const auto& tribe : tribes)
+        if (tribe.GetRaidingTarget(*player) == target) return &tribe;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x282ee60
+const BarbarianTribe* BarbarianManager::GetAttackingTribe(Int target) const {
+    for (const auto& tribe : tribes)
+        if (tribe.GetAttackTarget(*player) == target) return &tribe;
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x282e4b0
 void BarbarianManager::InitializePlayer(NpcPlayer& candidate, const initialization::Slot& slot,
     UInt agenda, std::span<const Int> camp_improvements, Int max_per_major,
@@ -380,7 +650,8 @@ void BarbarianManager::InitializePlayer(NpcPlayer& candidate, const initializati
     for (Int id : camp_improvements) improvement = id;
     desired_camps = static_cast<UInt>(alive_majors.size()) * max_per_major;
     if (agenda == initialization::MakeHash("NO_BARBARIAN_TRIBES")) desired_camps = 0;
-    initialize_signals();
+    if (initialize_signals) initialize_signals();
+    else InitializeSignals();
 }
 
 // Linux XP2 RVA 0x282f160

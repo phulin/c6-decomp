@@ -14,12 +14,19 @@ rva	implementation	test	status	limits
 0x2020dc0	c6::AIController::IsValid	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
 0x2020dd0	c6::AIController::MarkForDestroy	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
 0x2020df0	c6::AIController::ShouldDestroy	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x2167860	c6::FreeCity::GetUrbanDefenses	tests/npc.cpp free_reset	implemented	-
+0x2637020	c6::Clans::Initialize	tests/npc.cpp clan_signals	implemented	Configured conversion manager. Also tested by tests/tribe_conversion.cpp manager_lifecycle. Logging omitted.
+0x2637070	c6::Clans::SubscribeToSignals	tests/npc.cpp clan_signals	implemented	Supplied signal service and capability. City-built listener delegated to host.
+0x26377a0	c6::Clans::Uninitialize	tests/npc.cpp clan_signals	implemented	Supplied disconnect handles.
+0x26377b0	c6::Clans::UnsubscribeFromSignals	tests/npc.cpp clan_signals	implemented	Supplied disconnect handles.
 0x28256e0	c6::BarbarianTribe::Initialize	tests/npc.cpp units	implemented	Configuration presence and editor gate resolved. Also tested by names.
 0x2825950	c6::BarbarianTribe::SetWarriorSpawnRate	tests/npc.cpp units	implemented	Supported Economic speeds.
 0x2825a00	c6::BarbarianTribe::CreateDefender	tests/npc.cpp units	implemented	Excludes diagnostic logging.
 0x2825bc0	c6::BarbarianTribe::CreateScouts	tests/npc.cpp units	implemented	Resolved tribe scout tag.
 0x2825cd0	c6::BarbarianTribe::CreateBonusUnits	tests/npc.cpp units	implemented	Bonus definition join supplied in order.
 0x2825de0	c6::BarbarianTribe::RecalculateLocalFoodYield	tests/npc.cpp tribe_turn	implemented	Uses live plot yields. Includes 0x2828f20 visitor.
+0x2825e70	c6::BarbarianTribe::Reset	tests/npc.cpp tribe_reset	implemented	Tree removal supplied. Rebuilds all 64 player entries.
+0x2825f10	c6::BarbarianTribe::Uninitialize	tests/npc.cpp tribe_reset	implemented	Tree removal supplied.
 0x2825fb0	c6::BarbarianTribe::FindBestAvailableUnit	tests/npc.cpp units	implemented	Resolved unit tags and optional clans callback.
 0x2826130	c6::BarbarianTribe::OnTurnActivate	tests/npc.cpp tribe_turn	implemented	Bindings for cities, trees and optional clans decisions. Also tested by operations and clans.
 0x28267b0	c6::BarbarianTribe::IsConversionEnabled	tests/npc.cpp clans	implemented	-
@@ -35,11 +42,19 @@ rva	implementation	test	status	limits
 0x2828330	c6::BarbarianTribe::SetHasClanTech	tests/npc.cpp clans	implemented	Assumes unique stored technology IDs.
 0x2829930	c6::BarbarianTribe::ResetRaidScore	tests/npc.cpp operations	implemented	-
 0x282b3b0	c6::ClanPlayerStats::ClanPlayerStats	tests/npc.cpp units	implemented	-
+0x282d5a0	c6::BarbarianManager::InitializeSignals	tests/npc.cpp barbarian_signals	implemented	Host subscribes manager methods and binds AIControl. Unit definition tags resolved.
 0x282dae0	c6::BarbarianManager::InitializeCampEvaluators	tests/npc.cpp evaluation	implemented	Supplied region order and membership, area counts.
-0x282e4b0	c6::BarbarianManager::InitializePlayer	tests/npc.cpp initialization_and_transfer	implemented	Supplied improvement matches and signal registration.
+0x282e4b0	c6::BarbarianManager::InitializePlayer	tests/npc.cpp initialization_and_transfer	implemented	Supplied improvement matches. Optional signal registration override.
+0x282e610	c6::BarbarianManager::Initialize	tests/npc.cpp clan_signals	implemented	Configured clans and conversion state. Also tested by barbarian_signals and tests/tribe_conversion.cpp manager_lifecycle. Logging omitted.
+0x282e720	c6::BarbarianManager::Reset	tests/npc.cpp barbarian_signals	implemented	Host game availability, initialized player and tree removal. Also tested by tests/tribe_conversion.cpp manager_lifecycle.
+0x282e8e0	c6::BarbarianManager::Uninitialize	tests/npc.cpp barbarian_signals	implemented	Supplied disconnect handles. Also tested by clan_signals.
 0x282eca0	c6::BarbarianManager::CanTribeTrainUnitNow	tests/npc.cpp units	implemented	CanEverTrain and XP2 fields resolved. Clan tech also tested by clans.
+0x282ee00	c6::BarbarianManager::GetRaidingTribe	tests/npc.cpp barbarian_events	implemented	Host tree target lookup.
+0x282ee60	c6::BarbarianManager::GetAttackingTribe	tests/npc.cpp barbarian_events	implemented	Host tree target lookup.
+0x282eee0	c6::BarbarianManager::OnBehaviorTreeNotice	tests/npc.cpp barbarian_events	implemented	Host supplies tribe tree listener.
 0x282f160	c6::BarbarianManager::OnGameStarted	tests/npc.cpp initialization_and_transfer	implemented	Region order supplied. Optional clans callback.
 0x282f190	c6::BarbarianManager::OnImprovementCreated	tests/npc.cpp names	implemented	Supplied improvement builder, optional clan type and subscribers. Includes 0x28318d0 visitor.
+0x282f740	c6::BarbarianManager::OnCitySpotted	tests/npc.cpp barbarian_events	implemented	Requires live unit, owner and city data. Tribe response and handicap query supplied.
 0x282f980	c6::BarbarianManager::DoTurnActivate	tests/npc.cpp acquisition	implemented	Configured manager bindings. Also tested by camps and clans.
 0x282fa50	c6::BarbarianManager::AcquireTechsAndCivics	tests/npc.cpp acquisition	implemented	Uses initialized graphs and external acquisition subscribers.
 0x282fcb0	c6::BarbarianManager::CreateCamps	tests/npc.cpp camps	implemented	Synchronous region work. External builder, revealed state and notifications.
@@ -51,10 +66,24 @@ rva	implementation	test	status	limits
 0x283d580	c6::CampSite::operator<	tests/npc.cpp evaluation	implemented	-
 0x294bce0	c6::FreeCity::Initialize	tests/npc.cpp initialization_and_transfer	implemented	Old owner training, building eligibility and urban defenses supplied.
 0x294c040	c6::FreeCity::CreateUnits	tests/npc.cpp free_units	implemented	Host creation, destruction and occupancy. Includes 0x294cf00 placement visitor.
+0x294c230	c6::FreeCity::Reset	tests/npc.cpp free_reset	implemented	Initialized definition collections and tree removal callback.
+0x294c2a0	c6::FreeCity::Uninitialize	tests/npc.cpp free_reset	implemented	Initialized definition collections and tree removal callback.
 0x294c2b0	c6::FreeCity::SetAlive	tests/npc.cpp initialization_and_transfer	implemented	Destruction effects supplied.
 0x294c420	c6::FreeCity::OnTurnActivate	tests/npc.cpp free_units	implemented	City plot order, targets, district status and operations supplied. Also tested by repairs.
 0x294cdb0	c6::FreeCity::NearbyTarget	tests/npc.cpp free_units	implemented	Resolved high-priority type and unit reference.
-0x294e170	c6::FreeCitiesManager::InitializePlayer	tests/npc.cpp initialization_and_transfer	implemented	External reveal and signal registration.
+0x294da20	c6::FreeCitiesManager::InitializeSignals	tests/npc.cpp free_signals	implemented	Host binds receiver methods in subscription order. Activation bound separately.
+0x294e0b0	c6::FreeCitiesManager::Initialize	tests/npc.cpp free_signals	implemented	Borrowed game services.
+0x294e0c0	c6::FreeCitiesManager::Reset	tests/npc.cpp free_signals	implemented	Supplied disconnect handles. City slots retained.
+0x294e100	c6::FreeCitiesManager::UninitializeSignals	tests/npc.cpp free_signals	implemented	Supplied disconnect handles.
+0x294e150	c6::FreeCitiesManager::Uninitialize	tests/npc.cpp free_signals	implemented	Supplied disconnect handles.
+0x294e170	c6::FreeCitiesManager::InitializePlayer	tests/npc.cpp initialization_and_transfer	implemented	External reveal and optional signal registration override.
 0x294e1f0	c6::FreeCitiesManager::DoTurnActivate	tests/npc.cpp free_units	implemented	Stable city slots in registration order.
 0x294e290	c6::FreeCitiesManager::OnCityTransferred	tests/npc.cpp initialization_and_transfer	implemented	Bound before ownership changes. Transfer reason unused.
+0x294e400	c6::FreeCitiesManager::OnImprovementPillaged	tests/npc.cpp free_events	implemented	Live plot ownership, city roster and layer zero. Improvement type unused.
+0x294e530	c6::FreeCitiesManager::OnBuildingPillaged	tests/npc.cpp free_events	implemented	Live city centers and layer zero. Building type unused.
+0x294e630	c6::FreeCitiesManager::OnDistrictPillaged	tests/npc.cpp free_events	implemented	Resolve district owner and city from its plot. Requires live city for occupied district.
+0x294e740	c6::FreeCitiesManager::OnCombatOccurred	tests/npc.cpp free_events	implemented	Host supplies combat participants and defending district plot.
+0x294e7f0	c6::FreeCitiesManager::GetFreeCityLocation	tests/npc.cpp free_events	implemented	Initialized owner. Includes inactive city slots.
+0x294e870	c6::FreeCitiesManager::RetaliateForCityAt	tests/npc.cpp free_events	implemented	Host handles the retaliation behavior request.
+0x294e8f0	c6::FreeCitiesManager::GetFreeCityAt	tests/npc.cpp free_events	implemented	-
 0x2a0d560	c6::AIControl::HasOutOfTurnProcessing	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.

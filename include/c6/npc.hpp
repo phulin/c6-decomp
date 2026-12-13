@@ -26,7 +26,26 @@ struct TribeConversion;
 namespace builder { struct World; }
 namespace unit_lifetime { struct Manager; }
 struct FreeCitiesManager;
-namespace initialization { struct Slot; }
+namespace initialization { struct Slot; struct UnitContainer; }
+struct Clans;
+
+// Borrowed game services. Subscribe binds the indicated receiver method and
+// returns its disconnect operation. Keep receivers stable while subscribed.
+struct NpcGame {
+    enum class Signal {
+        city_transferred, improvement_pillaged, building_pillaged, district_pillaged,
+        combat, location, tree_notice, game_started, improvement_created,
+        improvement_destroyed, city_spotted, pillage, turn_activate,
+        tribe_created, tribe_destroyed, tech_stolen, unique_unit_claimed, converted,
+        raided, hired, bribed, bribe_expired, ransomed, incited, turn_ended, city_built
+    };
+    using Receiver = std::variant<BarbarianManager*, FreeCitiesManager*, Clans*>;
+    using Handle = std::function<void()>;
+    std::function<Handle(Signal, Receiver)> subscribe{};
+    const initialization::UnitContainer* occupants = nullptr;
+    TribeConversion* conversion = nullptr;
+    bool signals_available = true;
+};
 
 struct NpcUnit {
     std::uint32_t controller = 0xffffffff;
@@ -119,6 +138,7 @@ struct NpcPlayer {
     std::function<void(std::uint32_t, std::uint32_t)> destroy_tree{};
     std::function<std::optional<TreeTarget>(std::uint32_t)> tree_target{};
     std::function<void(std::uint32_t)> remove_tree{};
+    bool initialized = true;
 };
 
 struct NpcKnowledge {
@@ -235,6 +255,8 @@ struct BarbarianTribe {
     void SetRampageTarget(std::int32_t player);
     [[nodiscard]] initialization::StartingUnit* FindFirstRansomUnit(
         initialization::GrantPlayer& barbarians, std::int32_t player) const;
+    void Reset(NpcPlayer&);
+    void Uninitialize(NpcPlayer&);
     void Initialize(BarbarianManager&, std::int32_t id, std::int32_t tribe_name, PlotCoord location);
     void SetWarriorSpawnRate(const BarbarianManager&, std::int32_t turns);
     void RecalculateLocalFoodYield(const plot_yield::Rules& world);
@@ -303,6 +325,12 @@ struct Clans {
     std::function<void(BarbarianTribe&, std::int32_t, std::int32_t)> hired{}, incited{};
     std::function<void(BarbarianTribe&, initialization::StartingUnit&, std::int32_t)> ransomed{};
     std::function<void(std::int32_t tribe)> destroyed_log{};
+    BarbarianManager* manager = nullptr;
+    std::array<NpcGame::Handle, 13> handles{};
+    void Initialize(BarbarianManager&);
+    void SubscribeToSignals();
+    void UnsubscribeFromSignals();
+    void Uninitialize();
     void OnTribeDestroyed(const BarbarianTribe*);
     [[nodiscard]] bool IsClanExcludeUnitType(const NpcPlayer&, std::int32_t type) const;
 };
@@ -336,6 +364,22 @@ struct BarbarianManager {
     std::vector<std::int32_t> allowed_raid_turn{};
     std::function<void(BarbarianTribe&)> tribe_destroyed{};
     std::int32_t boldness_per_scout_lost = 0, boldness_per_unit_lost = 0, boldness_per_kill = 0;
+    NpcGame* game = nullptr;
+    std::uint64_t archive_id = 0xffffffff;
+    std::vector<std::int32_t> defender_types{};
+    std::array<NpcGame::Handle, 9> handles{};
+    void Initialize(NpcGame&);
+    void InitializeSignals();
+    void Reset();
+    void Uninitialize();
+    std::function<void(BarbarianTribe&, std::uint32_t)> tree_notice{};
+    std::int32_t max_throttle_per_raid = 0, lower_throttle_per_difficulty = 0;
+    std::function<std::int32_t(std::int32_t owner)> handicap{};
+    std::function<void(BarbarianTribe&, const NpcUnit&, const plot_yield::CityState*)> city_spotted{};
+    void OnCitySpotted(const NpcUnit&, const Map::Plot&);
+    void OnBehaviorTreeNotice(std::uint32_t tree, std::int32_t index);
+    [[nodiscard]] const BarbarianTribe* GetRaidingTribe(std::int32_t target) const;
+    [[nodiscard]] const BarbarianTribe* GetAttackingTribe(std::int32_t target) const;
     [[nodiscard]] PlotCoord GetCampForTribe(std::int32_t owner, std::int32_t index) const;
     void OnCombatOccurred(const initialization::StartingUnit* attacker, const initialization::StartingUnit* defender);
     void OnPillage(const initialization::StartingUnit*, std::int32_t improvement, std::int32_t building,
@@ -353,7 +397,7 @@ struct BarbarianManager {
     BarbarianTribe* GetTribeByCampLocation(PlotCoord);
     void InitializePlayer(NpcPlayer&, const initialization::Slot&, std::uint32_t agenda,
         std::span<const std::int32_t> camp_improvements, std::int32_t max_per_major,
-        const std::function<void()>& initialize_signals);
+        const std::function<void()>& initialize_signals = {});
     void OnGameStarted(std::span<const std::int32_t> region_order);
     void AcquireTechsAndCivics();
     [[nodiscard]] bool CanTribeTrainUnitNow(std::int32_t tribe, std::int32_t unit) const;
@@ -398,6 +442,9 @@ struct FreeCity {
     std::int32_t turns_since_unit = 0, urban_defenses = 0, retaliation_target = -1;
     std::uint32_t retaliation_tree = 0xffffffff;
     std::vector<bool> buildable_units{}, buildable_walls{};
+    void Reset(NpcPlayer&);
+    void Uninitialize(NpcPlayer&);
+    [[nodiscard]] std::int32_t GetUrbanDefenses() const;
     void Initialize(NpcPlayer&, const FreeCityTransfer&, std::int32_t id);
     void SetAlive(NpcPlayer&, bool value);
     [[nodiscard]] bool NearbyTarget(const Map&, FreeCityTarget target) const;
@@ -412,8 +459,25 @@ struct FreeCitiesManager {
     std::vector<FreeCity> cities{};
     std::vector<FreeCityTarget> targets{};
     std::function<FreeCitySite*(PlotCoord)> city_at{};
+    NpcGame* game = nullptr;
+    std::uint64_t archive_id = 0xffffffff;
+    std::array<NpcGame::Handle, 6> handles{};
+    std::function<void(FreeCity&, std::int32_t)> start_retaliation{};
+    void Initialize(NpcGame&);
+    void InitializeSignals();
+    void UninitializeSignals();
+    void Reset();
+    void Uninitialize();
+    [[nodiscard]] PlotCoord GetFreeCityLocation(std::int32_t owner, std::int32_t index) const;
+    [[nodiscard]] const FreeCity* GetFreeCityAt(PlotCoord) const;
+    void RetaliateForCityAt(PlotCoord, std::int32_t target);
+    void OnImprovementPillaged(const Map::Plot&);
+    void OnBuildingPillaged(const plot_yield::CityState*, bool pillaged);
+    void OnDistrictPillaged(const Map::Plot* district);
+    void OnCombatOccurred(std::int32_t attacker, std::int32_t defender,
+                          const Map::Plot* defending_district);
     void InitializePlayer(NpcPlayer&, const initialization::Slot&,
-        const std::function<void(std::int32_t)>& reveal_all, const std::function<void()>& initialize_signals);
+        const std::function<void(std::int32_t)>& reveal_all, const std::function<void()>& initialize_signals = {});
     void OnCityTransferred(const FreeCityTransfer&, std::int32_t new_owner);
     void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
 };

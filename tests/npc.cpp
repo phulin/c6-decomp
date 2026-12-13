@@ -118,6 +118,350 @@ struct Fixture {
     }
 };
 
+using Signal = NpcGame::Signal;
+
+void free_signals() {
+    Fixture f;
+    FreeCitiesManager m;
+    f.player.id = 62;
+    std::vector<Signal> connected, removed;
+    bool revealed = false;
+    std::function<PlotCoord(int,int)> locate;
+    NpcGame game;
+    game.subscribe = [&](Signal signal, NpcGame::Receiver receiver) {
+        check(revealed && std::get<FreeCitiesManager*>(receiver) == &m && m.player == &f.player,
+              "free signal recipient after reveal");
+        if (signal == Signal::location) {
+            check(!locate, "location disconnected before replacement");
+            locate = [owner = std::get<FreeCitiesManager*>(receiver)](int id, int index) {
+                return owner->GetFreeCityLocation(id, index);
+            };
+        }
+        connected.push_back(signal);
+        return [&, signal] {
+            removed.push_back(signal);
+            if (signal == Signal::location) locate = {};
+        };
+    };
+    m.archive_id = 51;
+    m.cities.emplace_back().alive = true;
+    m.cities[0].location = center;
+    m.Initialize(game);
+    check(m.game == &game && m.archive_id == 51 && !m.player && connected.empty(), "free parent link");
+    m.InitializeSignals();
+    check(connected.empty(), "absent player skips registration");
+    initialization::Slot slot;
+    slot.level = initialization::free_cities;
+    m.InitializePlayer(f.player, slot, [&](int id) { revealed = id == 62; });
+    const std::vector order{Signal::city_transferred, Signal::improvement_pillaged,
+        Signal::building_pillaged, Signal::district_pillaged, Signal::combat, Signal::location};
+    check(connected == order && removed.empty() && locate(62, 0) == center,
+          "five game listeners then player location");
+    connected.clear();
+    m.InitializeSignals();
+    check(connected == order && removed == order, "reinitialize disconnects all before rebinding");
+    removed.clear();
+    m.UninitializeSignals();
+    m.UninitializeSignals();
+    check(removed == order && m.player && !locate, "idempotent disconnect retains player");
+    removed.clear();
+    m.InitializeSignals();
+    m.player = nullptr;
+    m.InitializeSignals();
+    check(removed == order && connected.size() == 2 * order.size(), "disconnect even without player");
+    m.player = &f.player;
+    m.InitializeSignals();
+    removed.clear();
+    m.Reset();
+    check(!m.player && m.cities[0].alive && m.archive_id == 51 && removed == order,
+          "manager reset preserves free city slots");
+    m.player = &f.player;
+    m.Uninitialize();
+    check(!m.player && m.game == &game && m.archive_id == none && m.cities.size() == 1,
+          "free uninitialize invalidates archive");
+}
+
+void free_events() {
+    Fixture f;
+    f.player.id = 62;
+    FreeCitiesManager m{&f.player};
+    initialization::UnitContainer occupants;
+    NpcGame game;
+    game.occupants = &occupants;
+    m.Initialize(game);
+    m.cities.resize(4);
+    for (int i = 0; i < 4; ++i) {
+        auto& city = m.cities[i];
+        city.index = i;
+        if (i != 3) city.location = center;
+        city.alive = i != 0;
+    }
+    check(m.GetFreeCityLocation(62, 0) == center && !m.GetFreeCityLocation(0, 1).IsValid() &&
+          !m.GetFreeCityLocation(62, -1).IsValid() && !m.GetFreeCityLocation(62, 4).IsValid(),
+          "index lookup includes inactive slots");
+    check(m.GetFreeCityAt(center) == &m.cities[1] && !m.GetFreeCityAt({1,1}) &&
+          !m.GetFreeCityAt({-9999,-9999}), "coordinate lookup requires valid location and live slot");
+    std::vector<int> targets;
+    m.start_retaliation = [&](FreeCity& city, int owner) {
+        check(city.index == 1, "first live match");
+        targets.push_back(owner);
+    };
+    m.RetaliateForCityAt({1, 1}, 21);
+    m.RetaliateForCityAt(center, 22);
+    const auto* tile = f.map.GetPlot(4);
+    auto& plot = f.world.plots.at(4);
+    plot.owner = 62;
+    plot.city_id = 9;
+    f.world.cities.push_back({{62,9}, f.map.GetPlotIndex(center)});
+    auto* city = &f.world.cities[0];
+    occupants.AddUnit({7, 110}, tile->location, 1, f.map);
+    m.OnImprovementPillaged(*tile);
+    m.OnDistrictPillaged(tile);
+    m.OnBuildingPillaged(city, true);
+    check(targets == std::vector{22}, "absent layer zero");
+    occupants.AddUnit({5, 111}, tile->location, 0, f.map);
+    occupants.AddUnit({4, 112}, tile->location, 0, f.map);
+    occupants.AddUnit({6, 113}, center, 0, f.map);
+    occupants.AddUnit({8, 114}, center, 0, f.map);
+    m.OnImprovementPillaged(*tile);
+    m.OnDistrictPillaged(tile);
+    m.OnBuildingPillaged(city, true);
+    m.OnCombatOccurred(11, 62, tile);
+    check(targets == std::vector{22,4,4,8,11}, "last layer-zero owner at pillage site or attacker");
+    m.OnCombatOccurred(9, 61, tile);
+    m.OnCombatOccurred(9, 62, nullptr);
+    m.OnBuildingPillaged(nullptr, true);
+    m.OnBuildingPillaged(city, false);
+    m.OnDistrictPillaged(nullptr);
+    plot.city_id = 10;
+    m.OnCombatOccurred(9, 62, tile);
+    m.OnImprovementPillaged(*tile);
+    city->key.owner = plot.owner = 61;
+    plot.city_id = 9;
+    m.OnBuildingPillaged(city, true);
+    m.OnDistrictPillaged(tile);
+    m.OnImprovementPillaged(*tile);
+    plot.owner = city->key.owner = 62;
+    occupants.AddUnit({-1, 115}, tile->location, 0, f.map);
+    m.OnImprovementPillaged(*tile);
+    m.OnDistrictPillaged(tile);
+    check(targets.size() == 5 && !f.rng.calls, "foreign, repaired, missing and invalid owner cases");
+}
+
+void free_reset() {
+    Fixture f;
+    FreeCity city;
+    city.index = 8;
+    city.location = center;
+    city.alive = true;
+    city.turns_since_unit = 4;
+    city.urban_defenses = 5;
+    city.retaliation_target = 2;
+    city.retaliation_tree = 41;
+    city.buildable_units = {true,false,true};
+    city.buildable_walls = {true};
+    f.defs.buildings = {{100},{101}};
+    check(city.GetUrbanDefenses() == 5, "urban defense value");
+    std::vector<unsigned> removed;
+    f.player.remove_tree = [&](unsigned tree) {
+        check(!city.alive && !city.turns_since_unit && !city.GetUrbanDefenses() &&
+              city.retaliation_target == -1 && city.retaliation_tree == tree,
+              "free reset state at removal");
+        removed.push_back(tree);
+    };
+    city.Reset(f.player);
+    check(city.index == 8 && city.location == center && city.retaliation_tree == none &&
+          city.buildable_units == std::vector<bool>(f.units.size()) && city.buildable_walls == std::vector<bool>(2),
+          "free reset preserves identity and rebuilds lists from definition counts");
+    city.alive = true;
+    city.Uninitialize(f.player);
+    check(!city.alive && removed == std::vector<unsigned>{41, none}, "uninitialize resets invalid tree too");
+}
+
+void tribe_reset() {
+    Fixture f;
+    auto& t = f.tribe();
+    t.scouting_tree = 11;
+    t.attack_tree = 42;
+    t.local_food = 8;
+    t.bribes = {6};
+    t.stats.resize(1);
+    t.stats[0].hired = {12};
+    t.incite_targets = {{2,1}};
+    std::vector<unsigned> removed;
+    f.player.remove_tree = [&](unsigned tree) { removed.push_back(tree); };
+    t.Reset(f.player);
+    check(removed == std::vector<unsigned>{11,none,42} && t.scouting_tree == none &&
+          t.attack_tree == none && t.raiding_tree == none && t.bribes == std::vector<int>(64) &&
+          t.stats.size() == 64 && t.stats.front().hired.empty() && t.stats.back().last_turns[0] == -1 &&
+          t.incite_targets.empty() && !t.local_food && t.alive && t.camp == center, "tribe reset");
+    t.incite_targets.emplace_back(3, 4);
+    t.Uninitialize(f.player);
+    check(removed.size() == 6 && t.bribes.empty() && t.stats.empty() && t.incite_targets.empty(),
+          "tribe uninitialize releases player state");
+}
+
+void barbarian_signals() {
+    Fixture f;
+    auto& m = f.m;
+    NpcGame game;
+    AIControl control;
+    std::vector<Signal> connected, removed;
+    const std::vector order{Signal::tree_notice, Signal::location, Signal::combat, Signal::game_started,
+        Signal::improvement_created, Signal::improvement_destroyed, Signal::city_spotted,
+        Signal::pillage, Signal::turn_activate};
+    game.subscribe = [&](Signal signal, NpcGame::Receiver receiver) {
+        check(std::get<BarbarianManager*>(receiver) == &m && m.archive_id == 0x44003f,
+              "archive before registration");
+        connected.push_back(signal);
+        if (signal == Signal::turn_activate) control.listeners.emplace_back(&m);
+        return [&, signal] {
+            removed.push_back(signal);
+            if (signal == Signal::turn_activate) control.listeners.pop_back();
+        };
+    };
+    f.units[1].tags.push_back("CLASS_ANTI_CAVALRY");
+    f.units[4].tags.push_back("CLASS_ANTI_CAVALRY");
+    m.Initialize(game);
+    check(m.game == &game && connected.empty(), "unmodded manager initialization");
+    initialization::Slot slot;
+    slot.level = initialization::barbarian;
+    m.InitializePlayer(f.player, slot, 0, std::array{0}, 3);
+    check(connected == order && m.defender_types == std::vector{1,4} &&
+          std::get<BarbarianManager*>(control.listeners.at(0)) == &m, "signal order and defender scan");
+    f.knowledge.free_techs = {true};
+    control.DoTurnActivate(false, f.rng);
+    check(!f.owned.acquired[0], "registered listener skips repeat activation");
+    control.DoTurnActivate(true, f.rng);
+    check(f.owned.acquired[0] && !f.rng.calls, "registered listener acquires tech on first activation");
+    m.num_camps = m.total_camps_placed = 3;
+    m.desired_camps = 8;
+    m.allowed_raid_turn[2] = 15;
+    m.previous_camps.push_back(10);
+    m.regions.push_back({2, {}});
+    f.tribe();
+    f.player.remove_tree = [&](unsigned) { check(removed.size() == 9, "disconnect before tribes"); };
+    m.Reset();
+    check(removed == std::vector{Signal::combat, Signal::game_started, Signal::improvement_created,
+          Signal::improvement_destroyed, Signal::pillage, Signal::city_spotted, Signal::tree_notice,
+          Signal::location, Signal::turn_activate} && control.listeners.empty(), "disconnect order");
+    check(!m.player && m.tribes.empty() && m.regions.empty() && m.previous_camps.empty() &&
+          m.defender_types.empty() && !m.num_camps && !m.total_camps_placed && m.improvement == -1 &&
+          m.desired_camps == 8 && m.allowed_raid_turn[2] == 15 && m.archive_id == 0x44003f,
+          "barbarian manager selective reset");
+    m.player = &f.player;
+    connected.clear();
+    removed.clear();
+    m.InitializeSignals();
+    m.InitializeSignals();
+    check(connected.size() == 18 && removed.empty() && m.defender_types == std::vector{1,4,1,4},
+          "repeat barbarian setup appends defenders and overwrites handles");
+    game.signals_available = false;
+    f.player.initialized = false;
+    control.listeners.clear();
+    m.Uninitialize();
+    check(!m.player && m.archive_id == none && removed.empty() && !m.handles[0] && !m.handles[8],
+          "unavailable game and torn-down player");
+}
+
+void clan_signals() {
+    Fixture f;
+    auto& m = f.m;
+    Clans clans{};
+    NpcGame game;
+    const std::vector order{Signal::tribe_created, Signal::tribe_destroyed, Signal::tech_stolen,
+        Signal::unique_unit_claimed, Signal::converted, Signal::raided, Signal::hired, Signal::bribed,
+        Signal::bribe_expired, Signal::ransomed, Signal::incited, Signal::turn_ended, Signal::city_built};
+    std::vector<Signal> connected, removed;
+    game.subscribe = [&](Signal signal, NpcGame::Receiver receiver) {
+        check(m.game == &game && clans.manager == &m && std::get<Clans*>(receiver) == &clans,
+              "parent links before clan subscriptions");
+        connected.push_back(signal);
+        return [&, signal] { removed.push_back(signal); };
+    };
+    m.Initialize(game);
+    clans.Initialize(m);
+    check(clans.manager == &m && connected.empty(), "inactive clan capability");
+    m.clans = &clans;
+    clans.SubscribeToSignals();
+    check(connected == order, "clan subscriptions");
+    clans.UnsubscribeFromSignals();
+    check(removed == order, "clan unsubscribe order");
+    connected.clear();
+    removed.clear();
+    m.Initialize(game);
+    check(connected == order, "barbarian initializes active clans");
+    clans.Uninitialize();
+    check(removed == order && clans.manager == &m, "clan cleanup preserves parent");
+    removed.clear();
+    clans.Initialize(m);
+    m.Uninitialize();
+    check(removed == order && !m.player, "manager delegates clan teardown");
+}
+
+void barbarian_events() {
+    Fixture f;
+    auto& m = f.m;
+    m.tribes.resize(2);
+    auto& t = m.tribes.front();
+    t.raiding_tree = 5;
+    m.tribes[1].attack_tree = 8;
+    f.player.tree_target = [](unsigned id) { return TreeTarget{int(id), 1 + int(id)}; };
+    check(m.GetRaidingTribe(6) == &t && !m.GetRaidingTribe(9) &&
+          m.GetAttackingTribe(9) == &m.tribes[1] && !m.GetAttackingTribe(6),
+          "match resolved target even in inactive slots");
+    int notices = 0;
+    m.tree_notice = [&](BarbarianTribe& tribe, unsigned id) {
+        check(&tribe == &t && id == 12, "notice receiver");
+        ++notices;
+    };
+    for (auto index : {-1, 0, 2}) m.OnBehaviorTreeNotice(12, index);
+    check(notices == 1, "notice bounds");
+    Clans clans{};
+    m.clans = &clans;
+    m.allowed_raid_turn.resize(64);
+    m.max_throttle_per_raid = 10;
+    m.lower_throttle_per_difficulty = 3;
+    m.current_turn = 4;
+    m.handicap = [&](int owner) { check(owner == 2, "spotted owner"); return 2; };
+    const auto& tile = *f.map.GetPlot(4);
+    auto& plot = f.world.plots.at(4);
+    plot.owner = 2;
+    initialization::StartingUnit record{1, 0, 14};
+    NpcUnit scout;
+    scout.record = &record;
+    int alerts = 0;
+    m.city_spotted = [&](BarbarianTribe& tribe, const NpcUnit& unit, const plot_yield::CityState* city) {
+        check(&tribe == &t && &unit == &scout && (!alerts ? !city : city == &f.world.cities[0]),
+              "forward resolved or missing city");
+        ++alerts;
+    };
+    m.OnCitySpotted(scout, tile);
+    record.owner = 63;
+    m.OnCitySpotted(scout, tile);
+    record.barbarian_tribe = 0;
+    m.OnCitySpotted(scout, tile);
+    scout.ai_type = 2;
+    m.OnCitySpotted(scout, tile);
+    check(!alerts && t.incite_targets == InciteTargets{{2,2}}, "incite before scout and improvement gates");
+    plot.improvement = 0;
+    m.OnCitySpotted(scout, tile);
+    m.OnCitySpotted(scout, tile);
+    check(alerts == 1 && m.allowed_raid_turn[2] == 8 && t.incite_targets == InciteTargets{{2,4}},
+          "throttle even after missing city");
+    m.current_turn = 8;
+    m.handicap = [](int) { return 4; };
+    m.clans = nullptr;
+    plot.improvement = -1;
+    plot_yield::DistrictState district{0};
+    plot.district = &district;
+    plot.city_id = 11;
+    f.world.cities.push_back({{2,11}, 4});
+    m.OnCitySpotted(scout, tile);
+    check(alerts == 2 && m.allowed_raid_turn[2] == 8 && t.incite_targets == InciteTargets{{2,4}} &&
+          !f.rng.calls, "district at threshold and zero-clamped delay");
+}
+
 void initialization_and_transfer() {
     Fixture f;
     BarbarianManager m;
@@ -823,6 +1167,13 @@ void camps() {
 } // namespace
 
 int main() try {
+    free_signals();
+    free_events();
+    free_reset();
+    tribe_reset();
+    barbarian_signals();
+    clan_signals();
+    barbarian_events();
     initialization_and_transfer();
     controller_lifetime();
     control_turn();
