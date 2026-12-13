@@ -31,6 +31,214 @@ struct Fixture : test::ConstructionFixture {
     }
 };
 
+void culture_binding() {
+    Fixture f;
+    auto& culture = f.city.turn.culture;
+    check(&culture.GetCity() == &f.city && &culture.GetPlayer(f.grants) == &f.player
+          && &culture.EditPlayer(f.grants) == &f.player, "record constructor binds the live owner");
+    auto& other = f.cities.players[1].cities.try_emplace(44, WorkerCityID{1, 44},
+        f.grants.State(1).religion).first->second;
+    CityCulture view{.stored_q8 = 11};
+    view.Initialize(f.city);
+    view.Initialize(other);
+    check(&view.GetCity() == &other && &view.GetPlayer(f.grants) == &f.grants.State(1)
+          && view.stored_q8 == 11, "initialize replaces only parent");
+    auto& yields = f.city.yields.emplace(f.city.city, f.city.GetCitizens(), f.queue, f.yields, f.city.plot_state);
+    yields.effects[4].project_q8 = 333;
+    check(culture.GetCultureYield() == 333, "culture query keeps Q8 fraction");
+    yields.effects[4].project_q8 = 512;
+    BorderExpansion border{f.map, f.gameplay, true, true, true, 100};
+    border.buyable_plots = [] { return std::vector<Int>{}; };
+    culture.DoBorderExpansion(border, f.grants.economic);
+    check(culture.stored_q8 == 512 && !f.gameplay.GetCallCount(), "live border accumulation");
+}
+
+void work_yields() {
+    Fixture f;
+    auto& culture = f.city.turn.culture;
+    culture.ChangeGreatWorkYieldModifier(0, 4, 0, 0);
+    check(culture.great_work_yields.empty() && !culture.GetGreatWorkYieldChange(0, 4)
+          && culture.GetGreatWorkYieldModifier(0, 4) == 100, "empty change ignored");
+    culture.ChangeGreatWorkYieldModifier(0, 4, 2, 125);
+    culture.ChangeGreatWorkYieldModifier(0, 4, 2, 125);
+    culture.ChangeGreatWorkYieldModifier(0, 4, 3, 150);
+    culture.ChangeGreatWorkYieldModifier(0, 4, -1, 90);
+    culture.ChangeGreatWorkYieldModifier(0, 3, 4, -5);
+    culture.ChangeGreatWorkYieldModifier(1, 4, 5, 0);
+    check(culture.GetGreatWorkYieldModifier(0, 4) == 210 && culture.GetGreatWorkYieldChange(0, 4) == 2
+          && culture.GetGreatWorkYieldModifier(0, 3) == 100 && culture.GetGreatWorkYieldChange(0, 3) == 4,
+          "first positive change and truncated sequential percentage products");
+    culture.ChangeGreatWorkYieldModifier(0, 4, -2, 0);
+    check(culture.great_work_yields.size() == 6, "both values must match");
+    culture.ChangeGreatWorkYieldModifier(0, 4, -2, -125);
+    check(culture.great_work_yields.size() == 4 && culture.GetGreatWorkYieldChange(0, 4) == 3
+          && culture.GetGreatWorkYieldModifier(0, 4) == 135, "remove all exact pairs");
+    culture.ChangeGreatWorkYieldModifier(2, 4, 0, INT32_MAX);
+    check(culture.GetGreatWorkYieldModifier(2, 4) == -1, "product narrows before division");
+
+    auto& city = f.tourism;
+    relics::Rules defs;
+    defs.relic_object = 1;
+    defs.definitions = {{0, -1, {}, "A"}, {0, -1, {}, "A"}, {0}, {1}};
+    defs.buildings = {{{{0, 3, 0, 50, true}}}, {{{1, 1}}}};
+    relics::Culture game{f.gameplay, defs};
+    for (Int type : {0, 1, 2, 3, -1}) game.works.emplace_back(type, 0, "", 1);
+    relics::Buildings slots{f.city.identity, f.city.buildings,
+        {{0, {{0, 0}, {0, 1}, {0, 2}, {0, 4}, {0}}}, {1, {{1, 3}}}}};
+    city.buildings = &slots;
+    f.rules.great_works = &game;
+    f.rules.buildings = {{false, -1, -1, 8, 1}, {}};
+    f.rules.works = {{0, false, {{4, 2}, {-1, 3}, {5, 7}}},
+                     {0, false, {{4, 9}}}, {0, false, {{4, 8}}}, {0, false, {{4, 4}}}};
+    check(city.GetBuildingYieldFromGreatWorks(4, 0) == 6 + 5 + 4
+          && city.GetBuildingYieldFromGreatWorks(4, 1) == 9
+          && !city.GetBuildingYieldFromGreatWorks(4, 2)
+          && city.GetYieldFromGreatWorks(4) == 24 && city.GetYieldFromGreatWorks(3) == 12,
+          "duplicate and anonymous creators, flat amounts even for absent yield rows");
+    slots.works[0].slots.resize(2);
+    defs.definitions[1].person = "B";
+    check(city.GetBuildingYieldFromGreatWorks(4, 0) == 33, "theme scales whole building after per-work truncation");
+    f.player.culture.ChangeAllGreatWorksYieldReplacement(80);
+    auto& yields = f.city.yields.emplace(f.city.city, f.city.GetCitizens(), f.queue, f.yields, f.city.plot_state);
+    yields.great_work_source = &city;
+    yields.effects[4].great_works = 777;
+    check(city.GetBuildingYieldFromGreatWorks(4, 0) == 39 && culture.GetCultureYield() == 48 * 256,
+          "live work output and replacement enter city culture");
+    slots.works[1].slots[0].work = -1;
+    check(culture.GetCultureYield() == 39 * 256 && !f.gameplay.GetCallCount(), "slot change visible without draws");
+
+    // Feed the same building through both paths of the player culture turn.
+    f.city.buildings.entries = {{17}, {18}};
+    f.rules.works[0].tourism = 5;
+    f.culture.eras = {{2}};
+    culture.SetMinEraEnhancedTourismModifier(0, 50);
+    std::array majors{civics::Major{0, 0, f.player.culture}, civics::Major{1, 1, f.grants.State(1).culture}};
+    majors[0].met.set(1);
+    majors[1].era = 0;
+    const std::array cities{civics::TourismCity{.live = &city}};
+    const civics::TourismWorld world{majors[0], majors, 2, cities};
+    const CityYields* rates[]{&yields};
+    civics::CultureTurn turn;
+    turn.yield.cities = rates;
+    turn.tourism = &world;
+    f.player.culture.DoCulture(f.culture, turn);
+    check(f.player.culture.overflow_q8 == 39 * 256 && f.player.culture.GetTourismOn(1) == 7 * 256
+          && f.player.culture.locations == std::vector<civics::TourismLocation>{{17, 5}}
+          && !f.gameplay.GetCallCount(), "one culture turn uses live yields, locations and enhanced tourism");
+}
+
+void recording() {
+    Fixture f;
+    auto& c = f.tourism;
+    auto& player = f.player.culture;
+    auto& out = player.locations;
+    using List = std::vector<civics::TourismLocation>;
+    player.ChangeTourismModifier(50);
+    plot_yield::DistrictState state{1, true};
+    DistrictYields yields{f.yields, state, *f.neighbor(1)};
+    yields.ChangeBaseYieldChange(3, 7);
+    t::District district{yields, 3}, penalty{yields, -2};
+    district.adjacency_percent[3] = 100;
+    district.allows_holy_city = true;
+    const t::District* districts[]{nullptr, &district, &penalty};
+    c.districts = districts;
+    const Int site = yields.plot.index;
+    c.RecordTourismFromDistricts();
+    check(out == List{{site, 4}}, "positive flat district only");
+    out.clear();
+    std::array roster{&f.city.faith};
+    f.religions.ever_alive_cities = roster;
+    f.player.religion.holy_city = f.city.view.location;
+    c.ChangeTourism(-1, -1, false, true, 140, 1);
+    c.RecordTourismFromDistricts();
+    check(out == List{{site, 20}}, "holy and flat entries truncate separately");
+
+    out.clear();
+    f.plot.improvement = 0;
+    f.defs.improvements = {{71}};
+    f.rules.improvements[71] = {0xd73035a6, 0, 0};
+    f.culture.nodes = {{0}};
+    f.techs.nodes = {{0}};
+    f.player.techs.acquired = {true};
+    c.RecordTourismFromImprovements();
+    check(out.empty(), "missing civic skips recording");
+    player.acquired = {true};
+    f.plot.appeal = 0;
+    c.RecordTourismFromImprovements();
+    check(out == List{{f.p->index, 0}}, "eligible zero amount creates location");
+    out.clear();
+    f.plot.appeal = 5;
+    f.other(2) = f.plot;
+    f.other(2).city_id = 44;
+    f.other(2).feature = 1;
+    f.other(3) = f.plot;
+    f.other(3).improvement = -1;
+    f.other(3).feature = 1;
+    c.RecordTourismFromFeatures();
+    check(out.empty(), "nonpositive feature rate");
+    c.ChangeTourismPerFeature(3);
+    c.RecordTourismFromFeatures();
+    check(out == List{{f.neighbor(3)->index, 4}}, "owned features only");
+    out.clear();
+    relics::Rules defs;
+    defs.relic_object = 1;
+    defs.definitions = {{1}, {2}};
+    defs.buildings = {{{{0, 2}}}, {{{0, 1}}}};
+    relics::Culture game{f.gameplay, defs};
+    for (Int type : {0, 1}) game.works.emplace_back(type, 0, "", 1);
+    relics::Buildings slots{f.city.identity, f.city.buildings, {{0, {{0, 0}, {0, 1}}}, {1, {{0}}}}};
+    c.buildings = &slots;
+    f.rules.great_works = &game;
+    f.rules.music = 2;
+    f.rules.works = {{1}, {3}};
+    f.rules.buildings = {{}, {}, {true}, {true}, {true}};
+    f.city.buildings.entries = {{23}, {24}, {25}, {26, -1, true}, {}};
+    c.RecordTourismFromGreatWorks();
+    check(out == List{{23, 6}}, "combine both groups before player modifier and skip empty building");
+    out.clear();
+    f.config.eras = {{10, 3}};
+    f.game.players[0].era = 0;
+    c.ChangeTourism(-1, -1, true, false, 150, 9);
+    c.RecordTourismFromWonders();
+    check(out == List{{25, 9}}, "record active wonder only");
+    out.clear();
+    c.green_percent = 100;
+    f.city.turn.power.free_q8 = 7 * 256;
+    c.RecordTourism();
+    check(out == List{{site, 20}, {f.p->index, 7}, {f.neighbor(3)->index, 4}, {23, 6}, {25, 9}},
+          "ordered city recording excludes green and adjacency amounts");
+    const std::array cities{civics::TourismCity{.live = &c}};
+    const civics::Major me{0, 0, player};
+    civics::TourismWorld world{me, {}, 1, cities};
+    world.record_parks = [](auto& p) { p.AddTourismAtPlot(27, 2); };
+    player.RecordTourism(world);
+    check(out == List{{site, 40}, {f.p->index, 14}, {f.neighbor(3)->index, 8}, {23, 12}, {25, 18}, {27, 3}}
+          && !f.gameplay.GetCallCount(), "player accumulates live city then parks");
+}
+
+void enhanced_era() {
+    Fixture f;
+    auto& c = f.city.turn.culture;
+    auto& player = f.player.culture;
+    f.culture.eras = {{4}, {1}, {7}};
+    const civics::Major me{0, 0, player};
+    civics::Major other{1, 1, f.grants.State(1).culture};
+    const std::array cities{civics::TourismCity{.nonreligious = 999, .live = &f.tourism}};
+    civics::TourismWorld world{me, {}, 2, cities};
+    f.tourism.green_percent = 100;
+    f.city.turn.power.free_q8 = 5 * 256;
+    check(c.GetMinEraEnhancedTourism() == -1 && !c.GetEnhancedTourismModifier(), "default era");
+    c.SetMinEraEnhancedTourismModifier(0, 50);
+    other.era = 1;
+    check(c.GetMinEraEnhancedTourism() == 0 && c.GetEnhancedTourismModifier() == 50
+          && player.ComputeTourismOn(f.culture, world, other) == 5 * 256, "earlier chronology");
+    other.era = 0;
+    check(player.ComputeTourismOn(f.culture, world, other) == 7 * 256, "inclusive chronology and truncation");
+    c.SetMinEraEnhancedTourismModifier(1, -50);
+    f.city.turn.power.free_q8 = 6 * 256;
+    check(player.ComputeTourismOn(f.culture, world, other) == 3 * 256, "live rate and power");
+}
+
 void tourism_modifiers() {
     Fixture f;
     auto& c = f.tourism;
@@ -477,6 +685,10 @@ void player_totals() {
 } // namespace
 
 int main() try {
+    culture_binding();
+    work_yields();
+    recording();
+    enhanced_era();
     tourism_modifiers();
     power_and_districts();
     plots();

@@ -15,7 +15,7 @@
 
 namespace c6 { struct PlayerDistrictProduction; }
 namespace c6::initialization { struct Player; }
-namespace c6::tourism { struct Player; }
+namespace c6::tourism { struct City; struct Player; }
 namespace c6::policies {
 struct Rules;
 struct PlayerPolicies;
@@ -192,6 +192,7 @@ struct TourismCity {
     std::int32_t min_era = -1;
     std::int32_t enhanced_percent = 0;
     std::function<void(PlayerCulture&)> record{};
+    const tourism::City* live = nullptr; // Supplies both recording and current outputs when bound.
 };
 
 struct Major {

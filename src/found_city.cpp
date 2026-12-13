@@ -27,6 +27,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
       view{city, player, initialization::invalid} {
     gold.record = this;
     faith.Initialize(view);
+    turn.culture.Initialize(*this);
 }
 
 // Linux XP2 RVA 0x1fe6e30

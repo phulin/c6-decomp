@@ -1,6 +1,7 @@
 #include "c6/city_turn.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
+#include "c6/found_city.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -30,6 +31,72 @@ const ProjectPower* ActiveProject(const PowerContext& context) {
 }
 
 }  // namespace
+
+// Linux XP2 RVA 0x287fe70
+void CityCulture::Initialize(const found_city::Record& city) { parent = &city; }
+
+// Linux XP2 RVA 0x2882cf0
+const found_city::Record& CityCulture::GetCity() const {
+    if (!parent) throw std::logic_error("City culture requires a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x287fea0
+const initialization::GrantPlayer& CityCulture::GetPlayer(const initialization::StartingGrants& grants) const {
+    return grants.players.at(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x287fee0
+initialization::GrantPlayer& CityCulture::EditPlayer(initialization::StartingGrants& grants) const {
+    return grants.players.at(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x2880490
+std::int32_t CityCulture::GetCultureYield() const {
+    const auto& rates = GetCity().yields.value();
+    return rates.GetYield(rates.rules.defs.types.culture);
+}
+
+// Linux XP2 RVA 0x24204f0
+void CityCulture::SetMinEraEnhancedTourismModifier(std::int32_t era, std::int32_t percent) {
+    min_era = era;
+    enhanced_percent = percent;
+}
+
+// Linux XP2 RVA 0x2a81450
+std::int32_t CityCulture::GetMinEraEnhancedTourism() const { return min_era; }
+
+// Linux XP2 RVA 0x2a81460
+std::int32_t CityCulture::GetEnhancedTourismModifier() const { return enhanced_percent; }
+
+// Linux XP2 RVA 0x2881830
+void CityCulture::ChangeGreatWorkYieldModifier(std::int32_t object, std::int32_t yield,
+                                              std::int32_t change, std::int32_t percent) {
+    if (change > 0 || percent > 0) {
+        great_work_yields.push_back({object, yield, change, percent});
+    } else if (change < 0 || percent < 0) {
+        std::erase(great_work_yields, GreatWorkYield{object, yield, static_cast<std::int32_t>(0u - change),
+                                                    static_cast<std::int32_t>(0u - percent)});
+    }
+}
+
+// Linux XP2 RVA 0x2881940
+std::int32_t CityCulture::GetGreatWorkYieldModifier(std::int32_t object, std::int32_t yield) const {
+    std::int32_t result = 100;
+    for (const auto& row : great_work_yields) {
+        if (row.object == object && row.yield == yield && row.percent > 0)
+            result = static_cast<std::int32_t>(std::int64_t{row.percent} * result) / 100;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x28819c0
+std::int32_t CityCulture::GetGreatWorkYieldChange(std::int32_t object, std::int32_t yield) const {
+    for (const auto& row : great_work_yields) {
+        if (row.object == object && row.yield == yield && row.change > 0) return row.change;
+    }
+    return 0;
+}
 
 // Linux XP2 RVA 0x241faf0
 void CityCulture::ChangeBorderExpansionModifier(std::int32_t delta) noexcept {
@@ -168,7 +235,7 @@ void CityCulture::DoBorderExpansion(const BorderExpansion& border, const Economi
         return;
     }
     if (*border.can_annex) {
-        auto amount = border.culture_yield_q8();
+        auto amount = border.culture_yield_q8 ? border.culture_yield_q8() : GetCultureYield();
         const auto modifier = GetBorderExpansionModifier();
         if (modifier != 0) {
             // The multiply stores a signed Q8 intermediate before the division.

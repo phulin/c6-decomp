@@ -14,7 +14,21 @@ Int percent(Int amount, Int rate) { return Int(Hash(amount) * Hash(rate)) / 100;
 Int q8(Int amount) { return Int(Hash(amount) << 8); }
 
 const initialization::GrantPlayer& owner(const City& city) {
-    return city.rules.world.grants.players.at(city.record.key.owner);
+    return city.record.GetCulture().GetPlayer(city.rules.world.grants);
+}
+
+civics::PlayerCulture& edit_culture(const City& city) {
+    return city.record.GetCulture().EditPlayer(city.rules.world.grants).culture;
+}
+
+bool is_holy_city(const City& city) {
+    const auto& world = city.rules.world;
+    const auto* holy = owner(city).religion.GetHolyCity(world.religions);
+    if (!holy) return false;
+    // The native comparison uses the recycled city ID even after a transfer.
+    const auto& cities = world.players.at(holy->parent->owner.id).cities;
+    const auto found = cities.find(city.record.GetID());
+    return found != cities.end() && &found->second.faith == holy;
 }
 
 template<class Match>
@@ -25,20 +39,18 @@ Int modifier(const City& city, Match match) {
     return result;
 }
 
-template<class Query>
-Int from_owned_plots(const City& city, Query query) {
+template<class Visit>
+void visit_owned_plots(const City& city, Visit visit) {
     const auto* yields = city.rules.world.yield_rules;
-    if (!yields) return 0;
+    if (!yields) return;
     const auto count = found_city::CityHexspace::GetNumPlots();
-    Int total = 0;
     for (Hash i = 0; i < count; ++i) {
         const auto* plot = found_city::CityHexspace::GetPlotFromCityIndex(yields->map, city.record, i);
         if (!plot) continue;
         const auto& data = yields->plots.at(plot->index);
         if (data.owner == city.record.key.owner && data.city_id == city.record.key.id)
-            total = add(total, query(*yields, *plot, data));
+            visit(*yields, *plot, data);
     }
-    return total;
 }
 } // namespace
 
@@ -167,22 +179,31 @@ Int City::GetTourismFromImprovementOnPlot(Int source, const plot_yield::Rules& y
     return amount;
 }
 
+namespace {
+template<class Visit>
+void visit_improvements(const City& city, Visit visit) {
+    const auto& grants = city.rules.world.grants;
+    const auto& player = owner(city);
+    visit_owned_plots(city, [&](const plot_yield::Rules& yields, const Map::Plot& plot,
+                               const plot_yield::Plot& data) {
+        const auto type = data.GetImprovementType();
+        if (type == -1) return;
+        const auto it = city.rules.improvements.find(yields.defs.improvements.at(type).hash);
+        if (it == city.rules.improvements.end()) return;
+        const auto& row = it->second;
+        if (row.civic != -1 && !player.culture.HasCivic(grants.civics, row.civic)) return;
+        if (row.tech != -1 && !player.techs.HasTech(grants.techs, row.tech)) return;
+        visit(plot.index, City::GetTourismFromImprovementOnPlot(NameToTourismSourceType(row.source),
+            yields, plot, city.GetImprovementTourismModifier(type), &city));
+    });
+}
+} // namespace
+
 // Linux XP2 RVA 0x2880c30
 Int City::GetTourismFromImprovements() const {
-    const auto& grants = rules.world.grants;
-    const auto& player = owner(*this);
-    return from_owned_plots(*this, [&](const plot_yield::Rules& yields, const Map::Plot& plot,
-                                       const plot_yield::Plot& data) {
-        const auto type = data.GetImprovementType();
-        if (type == -1) return 0;
-        const auto it = rules.improvements.find(yields.defs.improvements.at(type).hash);
-        if (it == rules.improvements.end()) return 0;
-        const auto& row = it->second;
-        if (row.civic != -1 && !player.culture.HasCivic(grants.civics, row.civic)) return 0;
-        if (row.tech != -1 && !player.techs.HasTech(grants.techs, row.tech)) return 0;
-        return GetTourismFromImprovementOnPlot(NameToTourismSourceType(row.source), yields, plot,
-            GetImprovementTourismModifier(type), this);
-    });
+    Int total = 0;
+    visit_improvements(*this, [&](Int, Int amount) { total = add(total, amount); });
+    return total;
 }
 
 // Linux XP2 RVA 0x28825a0
@@ -192,9 +213,11 @@ Int City::GetTourismFromFeatureOnPlot(const plot_yield::Plot& plot) const {
 
 // Linux XP2 RVA 0x2880e50
 Int City::GetTourismFromFeatures() const {
-    return from_owned_plots(*this, [&](const auto&, const auto&, const plot_yield::Plot& data) {
-        return data.feature == -1 ? 0 : GetTourismFromFeatureOnPlot(data);
+    Int total = 0;
+    visit_owned_plots(*this, [&](const auto&, const auto&, const plot_yield::Plot& data) {
+        if (data.feature != -1) total = add(total, GetTourismFromFeatureOnPlot(data));
     });
+    return total;
 }
 
 // Linux XP2 RVA 0x2867710
@@ -255,6 +278,77 @@ Int GetAllGreatWorksTourismReplacement(const civics::PlayerCulture& player) {
     return player.all_great_works_tourism_modifier;
 }
 
+namespace {
+// A creator is counted once per matching row in the yield path and once per
+// work in the tourism path. The two penalties use distinct building columns.
+Int creator_amount(const City& city, Int type, Int building, Int amount, bool yield,
+                   std::vector<Hash>& creators) {
+    const auto& rules = city.rules;
+    const auto& game = *rules.great_works;
+    const auto& defs = game.rules;
+    const auto& work = defs.definitions.at(type);
+    const auto object = work.object;
+    if (object == defs.relic_object || object == rules.artifact || object == rules.writing
+        || object == rules.music || object == rules.hero || object == rules.product
+        || city.buildings->IsBuildingThemedCorrectly(building, game, &owner(city).culture))
+        return amount;
+    if (!work.person) return 0;
+    const auto hash = initialization::MakeHash(work.person->c_str());
+    if (std::ranges::find(creators, hash) == creators.end()) {
+        creators.push_back(hash);
+        return amount;
+    }
+    if (std::size_t(building) >= defs.buildings.size() || defs.buildings[building].rows.empty()) return 0;
+    const auto& row = rules.buildings.at(building);
+    return yield ? row.non_unique_person_yield : row.non_unique_person;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2866cd0
+Int City::GetBuildingYieldFromGreatWorks(Int yield, Int building) const {
+    if (!buildings || !rules.great_works) return 0;
+    const auto& game = *rules.great_works;
+    const auto& culture = record.GetCulture();
+    const auto& player = owner(*this).culture;
+    Int total = 0;
+    for (const auto& row : buildings->works) {
+        if (row.building != building) continue;
+        std::vector<Hash> creators;
+        for (const auto& slot : row.slots) {
+            if (slot.work == -1) continue;
+            const auto type = game.works.at(slot.work).type;
+            if (type == -1) continue;
+            const auto object = game.rules.definitions.at(type).object;
+            Int amount = 0;
+            for (const auto& change : rules.works.at(type).yields) {
+                if (change.yield != -1 && change.yield == yield)
+                    amount = add(amount, creator_amount(*this, type, building, change.amount, true, creators));
+            }
+            amount = add(amount, culture.GetGreatWorkYieldChange(object, yield));
+            const auto rate = culture.GetGreatWorkYieldModifier(object, yield);
+            total = add(total, rate == 100 ? amount : percent(amount, rate));
+        }
+        if (buildings->IsBuildingThemedCorrectly(building, game, &player)
+            && std::size_t(building) < game.rules.buildings.size()) {
+            Int bonus = 0;
+            for (const auto& rule : game.rules.buildings[building].rows)
+                bonus = add(bonus, rule.yield_multiplier);
+            bonus = std::max(bonus, player.GetAllGreatWorksYieldReplacement());
+            if (bonus != 0) total = percent(total, add(100, bonus));
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2866c60
+Int City::GetYieldFromGreatWorks(Int yield) const {
+    Int total = 0;
+    if (buildings)
+        for (const auto& row : buildings->works)
+            total = add(total, GetBuildingYieldFromGreatWorks(yield, row.building));
+    return total;
+}
+
 // Linux XP2 RVA 0x2867210
 Int City::GetBuildingTourismFromGreatWorks(bool religious, Int building) const {
     if (!buildings || !rules.great_works) return 0;
@@ -274,23 +368,8 @@ Int City::GetBuildingTourismFromGreatWorks(bool religious, Int building) const {
             const auto object = work.object;
             if (GetGreatWorkObjectNoTourism(player, object)) continue;
 
-            Int amount = rules.works.at(type).tourism;
-            if (object != defs.relic_object && object != rules.artifact && object != rules.writing
-                && object != rules.music && object != rules.hero && object != rules.product
-                && !buildings->IsBuildingThemedCorrectly(building, game, &player)) {
-                if (!work.person) {
-                    amount = 0;
-                } else {
-                    const auto hash = initialization::MakeHash(work.person->c_str());
-                    if (std::ranges::find(creators, hash) == creators.end()) {
-                        creators.push_back(hash);
-                    } else {
-                        amount = defined && !defs.buildings[building].rows.empty()
-                            ? rules.buildings.at(building).non_unique_person : 0;
-                    }
-                }
-            }
-
+            const Int amount = creator_amount(*this, type, building, rules.works.at(type).tourism,
+                                              false, creators);
             // An unthemed creator can be counted even when this work belongs to the other group.
             if (rules.IsGreatWorkReligious(type) != religious) continue;
             auto rate = add(GetGreatWorkTourismModifier(object),
@@ -320,16 +399,7 @@ Int City::GetTourismFromGreatWorks(bool religious) const {
 // Linux XP2 RVA 0x28809e0
 Int City::GetReligiousTourism() const {
     const auto& player = owner(*this);
-    const auto& world = rules.world;
-    Int holy = 0;
-    if (const auto* holy_city = player.religion.GetHolyCity(world.religions)) {
-        // Resolve the religion component back to its recycled city ID. The native
-        // comparison uses only that ID, including when a holy city changed hands.
-        const auto& cities = world.players.at(holy_city->parent->owner.id).cities;
-        const auto found = cities.find(record.key.id);
-        if (found != cities.end() && &found->second.faith == holy_city)
-            holy = percent(rules.holy_city, GetReligiousTourismModifier());
-    }
+    const Int holy = is_holy_city(*this) ? percent(rules.holy_city, GetReligiousTourismModifier()) : 0;
     const auto total = add(holy, GetTourismFromGreatWorks(true));
     return percent(total, add(100, player.culture.GetTourismModifier()));
 }
@@ -353,6 +423,63 @@ Int City::GetNonreligiousTourism() const {
 Int City::GetTourism() const {
     const auto religious = GetReligiousTourism();
     return add(religious, GetNonreligiousTourism());
+}
+
+// Linux XP2 RVA 0x2881120
+void City::RecordTourismFromDistricts() const {
+    auto& culture = edit_culture(*this);
+    for (const auto* district : districts) {
+        if (!district) continue;
+        const auto plot = district->yields.plot.index;
+        const auto change = district->GetTourismChange();
+        if (change > 0) culture.AddTourismAtPlot(plot, change);
+        if (district->allows_holy_city && is_holy_city(*this))
+            culture.AddTourismAtPlot(plot, percent(rules.holy_city, GetReligiousTourismModifier()));
+    }
+}
+
+// Linux XP2 RVA 0x28812b0
+void City::RecordTourismFromImprovements() const {
+    auto& culture = edit_culture(*this);
+    visit_improvements(*this, [&](Int plot, Int amount) { culture.AddTourismAtPlot(plot, amount); });
+}
+
+// Linux XP2 RVA 0x28814d0
+void City::RecordTourismFromFeatures() const {
+    auto& culture = edit_culture(*this);
+    if (GetTourismPerFeature() <= 0) return;
+    visit_owned_plots(*this, [&](const auto&, const Map::Plot& plot, const plot_yield::Plot& data) {
+        if (data.feature != -1) culture.AddTourismAtPlot(plot.index, GetTourismFromFeatureOnPlot(data));
+    });
+}
+
+// Linux XP2 RVA 0x2867840
+void City::RecordTourismFromGreatWorks() const {
+    auto& culture = edit_culture(*this);
+    if (!buildings) return;
+    for (const auto& row : buildings->works) {
+        const auto religious = GetBuildingTourismFromGreatWorks(true, row.building);
+        const auto amount = add(religious, GetBuildingTourismFromGreatWorks(false, row.building));
+        if (amount > 0) culture.AddTourismAtPlot(record.buildings.GetBuildingLocation(row.building), amount);
+    }
+}
+
+// Linux XP2 RVA 0x28678f0
+void City::RecordTourismFromWonders() const {
+    auto& culture = edit_culture(*this);
+    for (Int i = 0; i < Int(rules.buildings.size()); ++i) {
+        if (record.buildings.HasBuilding(i) && !record.buildings.IsPillaged(i) && rules.buildings[i].wonder)
+            culture.AddTourismAtPlot(record.buildings.GetBuildingLocation(i), GetTourismFromOneWonder(i));
+    }
+}
+
+// Linux XP2 RVA 0x28810d0
+void City::RecordTourism() const {
+    RecordTourismFromDistricts();
+    RecordTourismFromImprovements();
+    RecordTourismFromFeatures();
+    RecordTourismFromGreatWorks();
+    RecordTourismFromWonders();
 }
 
 // Linux XP2 RVA 0x2a7c070

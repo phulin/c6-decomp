@@ -12,6 +12,8 @@
 
 namespace c6 {
 
+namespace tourism { struct City; }
+
 struct CityYieldEffects {
     std::int32_t extra_per_population_q8 = 0, per_district = 0;
     std::int32_t per_major_partner_q8 = 0, per_foreign_route_q8 = 0;
@@ -158,6 +160,8 @@ struct CityYields {
     Hash project = 0xffffffffu;
     bool locked = false;
     mutable std::vector<std::optional<Index>> cache = std::vector<std::optional<Index>>(effects.size());
+
+    const tourism::City* great_work_source = nullptr;
 
     [[nodiscard]] Index GetPlotWorkers(const Map::Plot& plot) const;
     [[nodiscard]] Index GetYieldFromTiles(Index yield) const;

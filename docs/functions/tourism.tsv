@@ -1,16 +1,25 @@
 rva	implementation	test	status	limits
 0x21f1570	c6::tourism::NameToTourismSourceType	tests/tourism.cpp plots	implemented	-
+0x24204f0	c6::CityCulture::SetMinEraEnhancedTourismModifier	tests/tourism.cpp enhanced_era	implemented	-
 0x2420e50	c6::tourism::District::ChangeTourismChange	tests/tourism.cpp power_and_districts	implemented	-
 0x2429200	c6::tourism::Player::SetAllianceTourismMultiplier	tests/tourism.cpp player_totals	implemented	-
 0x242b370	c6::tourism::City::ChangeImprovementTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
 0x242b390	c6::tourism::City::ChangeNationalParkTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
 0x242b4f0	c6::tourism::City::ChangeTourismPerFeature	tests/tourism.cpp tourism_modifiers	implemented	-
 0x26ac310	c6::tourism::Rules::IsGreatWorkReligious	tests/tourism.cpp great_works	implemented	Property 0xb9bfa949 supplied as a boolean.
+0x2866c60	c6::tourism::City::GetYieldFromGreatWorks	tests/tourism.cpp work_yields	implemented	Live work slots in building order.
+0x2866cd0	c6::tourism::City::GetBuildingYieldFromGreatWorks	tests/tourism.cpp work_yields	implemented	Resolved object indices, work yield changes and building columns supplied.
 0x28671a0	c6::tourism::City::GetTourismFromGreatWorks	tests/tourism.cpp great_works	implemented	Bind the city and global Great Work collections.
 0x2867210	c6::tourism::City::GetBuildingTourismFromGreatWorks	tests/tourism.cpp great_works	implemented	Supply work and building tourism columns and object indices. Uses live relics slots and theming.
 0x2867670	c6::tourism::City::GetTourismFromWonders	tests/tourism.cpp wonder_output	implemented	Building rules supplied in collection order.
 0x2867710	c6::tourism::City::GetTourismFromOneWonder	tests/tourism.cpp wonder_output	implemented	Requires resolved prerequisites and era chronology.
+0x2867840	c6::tourism::City::RecordTourismFromGreatWorks	tests/tourism.cpp recording	implemented	Bind work and building views.
+0x28678f0	c6::tourism::City::RecordTourismFromWonders	tests/tourism.cpp recording	implemented	Building and prerequisite rules in collection order.
 0x2869d70	c6::tourism::GetAllGreatWorksTourismReplacement	tests/tourism.cpp great_works	implemented	-
+0x287fe70	c6::CityCulture::Initialize	tests/tourism.cpp culture_binding	implemented	Borrowed parent bound in Record construction.
+0x287fea0	c6::CityCulture::GetPlayer	tests/tourism.cpp culture_binding	implemented	Owner looked up in supplied player manager.
+0x287fee0	c6::CityCulture::EditPlayer	tests/tourism.cpp culture_binding	implemented	Mutable owner looked up in supplied player manager.
+0x2880490	c6::CityCulture::GetCultureYield	tests/tourism.cpp culture_binding	implemented	Requires live CityYields.
 0x28809c0	c6::tourism::City::GetTourism	tests/tourism.cpp city_totals	implemented	-
 0x28809e0	c6::tourism::City::GetReligiousTourism	tests/tourism.cpp city_totals	implemented	Holy city must be registered in the world and religion roster.
 0x2880ac0	c6::tourism::City::GetNonreligiousTourism	tests/tourism.cpp city_totals	implemented	Optional city sources omitted when unbound.
@@ -19,12 +28,20 @@ rva	implementation	test	status	limits
 0x2880e50	c6::tourism::City::GetTourismFromFeatures	tests/tourism.cpp plots	implemented	Bind plot yields.
 0x2880f80	c6::tourism::City::GetTourismFromDistricts	tests/tourism.cpp power_and_districts	implemented	Ordered district lookups and loaded yield count supplied.
 0x2881060	c6::tourism::City::GetTourismFromGreenEnergy	tests/tourism.cpp power_and_districts	implemented	-
+0x28810d0	c6::tourism::City::RecordTourism	tests/tourism.cpp recording	implemented	Live city and player bindings. National parks recorded separately by player.
+0x2881120	c6::tourism::City::RecordTourismFromDistricts	tests/tourism.cpp recording	implemented	Ordered district views with AllowsHolyCity. Bind holy city and roster.
+0x28812b0	c6::tourism::City::RecordTourismFromImprovements	tests/tourism.cpp recording	implemented	Map and improvement tourism rules supplied.
+0x28814d0	c6::tourism::City::RecordTourismFromFeatures	tests/tourism.cpp recording	implemented	Bind plot ownership and feature state.
 0x2881610	c6::tourism::City::ChangeTourism	tests/tourism.cpp tourism_modifiers	implemented	-
 0x2881730	c6::tourism::City::GetImprovementTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	Improvement type overload.
 0x2881780	c6::tourism::City::GetGreatWorkTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
 0x28817d0	c6::tourism::City::GetWonderTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
+0x2881830	c6::CityCulture::ChangeGreatWorkYieldModifier	tests/tourism.cpp work_yields	implemented	-
+0x2881940	c6::CityCulture::GetGreatWorkYieldModifier	tests/tourism.cpp work_yields	implemented	-
+0x28819c0	c6::CityCulture::GetGreatWorkYieldChange	tests/tourism.cpp work_yields	implemented	-
 0x28824a0	c6::tourism::City::GetTourismFromImprovementOnPlot	tests/tourism.cpp plots	implemented	Caller resolves owning city.
 0x28825a0	c6::tourism::City::GetTourismFromFeatureOnPlot	tests/tourism.cpp plots	implemented	-
+0x2882cf0	c6::CityCulture::GetCity	tests/tourism.cpp culture_binding	implemented	Throws locally on an uninitialized component.
 0x2882d70	c6::tourism::City::GetNationalParkTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	-
 0x28830b0	c6::tourism::City::GetTourismFromGreenEnergyModifier	tests/tourism.cpp power_and_districts	implemented	-
 0x28831f0	c6::tourism::City::GetImprovementTourismModifier	tests/tourism.cpp tourism_modifiers	implemented	City-wide adjustment.
@@ -36,6 +53,8 @@ rva	implementation	test	status	limits
 0x2a7c5c0	c6::tourism::Player::GetGreatWorksInCity	tests/tourism.cpp work_roster	implemented	Player city order and live slot views supplied.
 0x2a7cd20	c6::tourism::GetGreatWorkObjectTourismModifier	tests/tourism.cpp great_works	implemented	-
 0x2a7cdf0	c6::tourism::GetGreatWorkObjectNoTourism	tests/tourism.cpp great_works	implemented	-
+0x2a81450	c6::CityCulture::GetMinEraEnhancedTourism	tests/tourism.cpp enhanced_era	implemented	-
+0x2a81460	c6::CityCulture::GetEnhancedTourismModifier	tests/tourism.cpp enhanced_era	implemented	-
 0x2aab450	c6::tourism::Player::GetTourismFromAlliances	tests/tourism.cpp player_totals	implemented	Bind Treaties and a valid-player lookup with city rosters.
 0x2b83350	c6::tourism::Player::CalculateTourism	tests/tourism.cpp player_totals	implemented	Manager order supplied. Uses the city queue delayed death flag. Localized labels omitted.
 0x2b83580	c6::tourism::Player::GetTourism	tests/tourism.cpp player_totals	implemented	Signed Q8.

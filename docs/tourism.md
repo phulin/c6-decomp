@@ -42,6 +42,40 @@ wrap to signed 32 bits before division toward zero.
   and products bypass this test. The larger of the sum of theming multipliers
   and the player's replacement enters the modifier for themed works.
 
+## Live culture and plot recording
+
+The city constructor calls `CityCulture::Initialize` at `0x2892ed9`. The
+component borrows the city and resolves the current owner at each player
+lookup. Border expansion calls `GetCultureYield` when no explicit callback
+is bound. Supply the city's yield view for this path. The result retains
+the full signed Q8 value.
+
+Bind `civics::TourismCity::live` to the same tourism view for recording and
+for tourism against other majors. It takes precedence over the supplied
+amounts, era, rate and recording callback. The owner must be the active
+major. The enhanced rate applies to a positive whole amount if the target
+reaches the minimum era's chronology. The city stores the two settings
+together. Removing the effect resets them to −1 and zero.
+
+`City::RecordTourism` at `0x28810d0` writes the owner's plot history in
+the following order. Each addition applies the player's percentage and
+truncates separately, including consecutive additions at one plot.
+
+1. Districts contribute positive flat changes. A district with
+   `allows_holy_city` in the owner's holy city adds the religiously
+   modified holy-city amount in a second call.
+2. Eligible improvements record the same amount as the improvement
+   calculation. Even a zero result can create a plot record.
+3. A positive per-feature rate applies on each owned feature.
+4. Great Works combine both religious groups within each building and
+   record a positive sum at its location.
+5. Each owned, unpillaged wonder records its output at its location.
+
+The player records national parks after all cities. District adjacency
+and green power contribute to city output only. For a synthetic building,
+the [turn test](../tests/tourism.cpp) banks 39 culture, records 5 tourism
+and applies 7 tourism to a major that meets the era threshold.
+
 ## Great Work queries and player modifiers
 
 `Player::HasSlotForGreatWork` checks cities in order with
@@ -56,7 +90,33 @@ and never create new rows. The player-wide tourism and yield replacements,
 selected building and automatic theming thresholds overwrite previous
 values. City tourism supplies the owner's live settings for theme checks
 unless the caller supplies an explicit `relics::AutoTheme` override.
-Great Work yield calculation and modifier dispatch remain external.
+
+Bind `CityYields::great_work_source` to a stable tourism view with live
+slots and shared definitions. Populate `Work::yields` with resolved
+yield rows. A yield of −1 represents a missing reference. The duplicate
+creator penalty for yields uses `Building::non_unique_person_yield`.
+At `0x2866cd0` only matching yield rows participate in creator tracking.
+After adding the rows, each work receives the first positive flat change
+for its object and yield even if the base was zero. Positive scaling
+factors compound in order, starting at 100 and truncating each signed
+32-bit product divided by 100. The per-work result truncates again before
+addition. A themed building applies the larger of its summed yield
+multipliers and the player's replacement to the running building total.
+Unbound yield views retain their supplied whole amounts.
+
+The [effects](functions/tourism_effects.tsv) take resolved collection
+indices, booleans and signed Q8 arguments. `AsInt` at `0x1fccdb0` uses an
+arithmetic right shift. Any nonzero whole yield change clears its scaling
+factor. A positive field appends a row. Otherwise negative inputs erase
+every exact inverse pair with the same object and yield. Zeroes do nothing.
+Removing player-wide replacements and automatic theming thresholds writes
+the negated amount. Extra slots are permanent. The per-work grant calls
+the player's yield handler once and returns false after the grant.
+
+`AdjustCityTourism::Bind` dispatches through `modifiers::Effect` with a
+borrowed city on a `CityObject`. The host provides effect registration,
+resolved arguments, live subject views and the player building replacement
+table. Park adjustments use the existing national park manager.
 
 ## Diplomatic favor
 

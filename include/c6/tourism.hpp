@@ -33,11 +33,13 @@ struct Building {
     bool wonder = false;
     Int civic = -1, tech = -1;
     Int non_unique_person = 0; // First Building_GreatWorks row.
+    Int non_unique_person_yield = 0;
 };
 
 struct Work {
     Int tourism;
     bool religious = false; // Property 0xb9bfa949.
+    std::vector<plot_yield::Change> yields{};
 };
 
 struct Rules {
@@ -63,6 +65,7 @@ struct District {
     const DistrictYields& yields;
     Int change = 0;
     std::vector<Int> adjacency_percent = std::vector<Int>(yields.changes.values.size());
+    bool allows_holy_city = false;
     void ChangeTourismChange(Int delta);
     [[nodiscard]] Int GetTourismChange() const;
     [[nodiscard]] Int GetTourismAdjacencyYieldModifier(Int yield) const;
@@ -102,6 +105,14 @@ struct City {
     [[nodiscard]] Int GetTourismFromWonders() const;
     [[nodiscard]] Int GetBuildingTourismFromGreatWorks(bool religious, Int building) const;
     [[nodiscard]] Int GetTourismFromGreatWorks(bool religious) const;
+    [[nodiscard]] Int GetBuildingYieldFromGreatWorks(Int yield, Int building) const;
+    [[nodiscard]] Int GetYieldFromGreatWorks(Int yield) const;
+    void RecordTourismFromDistricts() const;
+    void RecordTourismFromImprovements() const;
+    void RecordTourismFromFeatures() const;
+    void RecordTourismFromGreatWorks() const;
+    void RecordTourismFromWonders() const;
+    void RecordTourism() const;
     [[nodiscard]] Int GetReligiousTourism() const;
     [[nodiscard]] Int GetNonreligiousTourism() const;
     [[nodiscard]] Int GetTourism() const;

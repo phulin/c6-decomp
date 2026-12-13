@@ -1,0 +1,68 @@
+rva	implementation	test	status	limits
+0x23469a0	c6::tourism::AdjustCityGreatWorkYield::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x2346b50	c6::tourism::AdjustCityGreatWorkYield::Apply	tests/tourism_effects.cpp work_rules	implemented	-
+0x2346b80	c6::tourism::AdjustCityGreatWorkYield::Remove	tests/tourism_effects.cpp work_rules	implemented	-
+0x2347f30	c6::tourism::AdjustCityTourismLateEras::Initialize	tests/tourism_effects.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x2347ff0	c6::tourism::AdjustCityTourismLateEras::Apply	tests/tourism_effects.cpp city_rules	implemented	-
+0x2348010	c6::tourism::AdjustCityTourismLateEras::Remove	tests/tourism_effects.cpp city_rules	implemented	-
+0x234ad10	c6::tourism::AdjustDistrictTourismChange::Initialize	tests/tourism_effects.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x234ad90	c6::tourism::AdjustDistrictTourismChange::Apply	tests/tourism_effects.cpp city_rules	implemented	-
+0x234adb0	c6::tourism::AdjustDistrictTourismChange::Remove	tests/tourism_effects.cpp city_rules	implemented	-
+0x234b6e0	c6::tourism::AdjustExtraGreatWorkSlots::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x234b820	c6::tourism::AdjustExtraGreatWorkSlots::Apply	tests/tourism_effects.cpp work_rules	implemented	Resolved player building replacements and slot definitions.
+0x234b870	c6::tourism::AdjustExtraGreatWorkSlots::Remove	tests/tourism_effects.cpp work_rules	implemented	-
+0x234b880	c6::tourism::AdjustExtraGreatWorkSlots::SupportsRemove	tests/tourism_effects.cpp work_rules	implemented	-
+0x234e0c0	c6::tourism::AdjustPlayerAlwaysFullReligiousTourism::Initialize	tests/tourism_effects.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x234e120	c6::tourism::AdjustPlayerAlwaysFullReligiousTourism::Apply	tests/tourism_effects.cpp player_rules	implemented	-
+0x234e140	c6::tourism::AdjustPlayerAlwaysFullReligiousTourism::Remove	tests/tourism_effects.cpp player_rules	implemented	-
+0x234e190	c6::tourism::AdjustPlayerAutoThemedBuilding::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x234e210	c6::tourism::AdjustPlayerAutoThemedBuilding::Apply	tests/tourism_effects.cpp work_rules	implemented	Remaps the stored building in place using player replacements.
+0x234e260	c6::tourism::AdjustPlayerAutoThemedBuilding::Remove	tests/tourism_effects.cpp work_rules	implemented	-
+0x234ff90	c6::tourism::AdjustPlayerReligiousTourismReduction::Initialize	tests/tourism_effects.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x2350010	c6::tourism::AdjustPlayerReligiousTourismReduction::Apply	tests/tourism_effects.cpp player_rules	implemented	-
+0x2350030	c6::tourism::AdjustPlayerReligiousTourismReduction::Remove	tests/tourism_effects.cpp player_rules	implemented	-
+0x2350d30	c6::tourism::AdjustPlayerTourism::Initialize	tests/tourism_effects.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x2350db0	c6::tourism::AdjustPlayerTourism::Apply	tests/tourism_effects.cpp player_rules	implemented	-
+0x2350dd0	c6::tourism::AdjustPlayerTourism::Remove	tests/tourism_effects.cpp player_rules	implemented	-
+0x2351410	c6::tourism::AdjustPlayerTradeRouteTourismModifier::Initialize	tests/tourism_effects.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x2351490	c6::tourism::AdjustPlayerTradeRouteTourismModifier::Apply	tests/tourism_effects.cpp player_rules	implemented	-
+0x23514b0	c6::tourism::AdjustPlayerTradeRouteTourismModifier::Remove	tests/tourism_effects.cpp player_rules	implemented	-
+0x236f300	c6::tourism::GrantYieldPerGreatWorkInCity::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x236f430	c6::tourism::GrantYieldPerGreatWorkInCity::Apply	tests/tourism_effects.cpp work_rules	implemented	Uses live work slots and GrantYield. Returns false even after the grant.
+0x236f4a0	c6::tourism::GrantYieldPerGreatWorkInCity::Remove	tests/tourism_effects.cpp work_rules	implemented	-
+0x236f4b0	c6::tourism::GrantYieldPerGreatWorkInCity::SupportsRemove	tests/tourism_effects.cpp work_rules	implemented	-
+0x23a3c30	c6::tourism::AdjustCityTourism::Initialize	tests/tourism_effects.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23a3dc0	c6::tourism::AdjustCityTourism::Apply	tests/tourism_effects.cpp city_rules	implemented	City overload with supplied modifier ID.
+0x23a3e00	c6::tourism::AdjustCityTourism::Remove	tests/tourism_effects.cpp city_rules	implemented	City overload with supplied modifier ID.
+0x23a3e40	c6::tourism::AdjustCityTourism::Apply	tests/tourism_effects.cpp city_rules	implemented	Modifier object overload with a live CityObject.
+0x23a3e80	c6::tourism::AdjustCityTourism::Remove	tests/tourism_effects.cpp city_rules	implemented	Modifier object overload with a live CityObject.
+0x23a7f40	c6::tourism::AdjustPlayerTourismFromNationalParks::Initialize	tests/tourism_effects.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23a7fc0	c6::tourism::AdjustPlayerTourismFromNationalParks::Apply	tests/tourism_effects.cpp player_rules	implemented	Player modifier stored in NationalParks.
+0x23a7fe0	c6::tourism::AdjustPlayerTourismFromNationalParks::Remove	tests/tourism_effects.cpp player_rules	implemented	Player modifier stored in NationalParks.
+0x23cd2f0	c6::tourism::AdjustAllGreatWorksTourismModifier::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cd370	c6::tourism::AdjustAllGreatWorksTourismModifier::Apply	tests/tourism_effects.cpp work_rules	implemented	-
+0x23cd390	c6::tourism::AdjustAllGreatWorksTourismModifier::Remove	tests/tourism_effects.cpp work_rules	implemented	Overwrites with the negative amount.
+0x23cd3d0	c6::tourism::AdjustAllGreatWorksYieldsModifier::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cd450	c6::tourism::AdjustAllGreatWorksYieldsModifier::Apply	tests/tourism_effects.cpp work_rules	implemented	-
+0x23cd470	c6::tourism::AdjustAllGreatWorksYieldsModifier::Remove	tests/tourism_effects.cpp work_rules	implemented	Overwrites with the negative amount.
+0x23cdd00	c6::tourism::AdjustAutoThemedBuildingsWithXSlots::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cddb0	c6::tourism::AdjustAutoThemedBuildingsWithXSlots::Apply	tests/tourism_effects.cpp work_rules	implemented	-
+0x23cddf0	c6::tourism::AdjustAutoThemedBuildingsWithXSlots::Remove	tests/tourism_effects.cpp work_rules	implemented	Overwrites with the negative amount.
+0x23cef40	c6::tourism::AdjustCityImprovementTourism::Initialize	tests/tourism_effects.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cefc0	c6::tourism::AdjustCityImprovementTourism::Apply	tests/tourism_effects.cpp city_rules	implemented	-
+0x23cefe0	c6::tourism::AdjustCityImprovementTourism::Remove	tests/tourism_effects.cpp city_rules	implemented	-
+0x23cf020	c6::tourism::AdjustCityNationalParkTourism::Initialize	tests/tourism_effects.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cf0a0	c6::tourism::AdjustCityNationalParkTourism::Apply	tests/tourism_effects.cpp city_rules	implemented	-
+0x23cf0c0	c6::tourism::AdjustCityNationalParkTourism::Remove	tests/tourism_effects.cpp city_rules	implemented	-
+0x23cf510	c6::tourism::AdjustCityTourismPerFeature::Initialize	tests/tourism_effects.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cf590	c6::tourism::AdjustCityTourismPerFeature::Apply	tests/tourism_effects.cpp city_rules	implemented	-
+0x23cf5b0	c6::tourism::AdjustCityTourismPerFeature::Remove	tests/tourism_effects.cpp city_rules	implemented	-
+0x23d12c0	c6::tourism::AdjustGreatWorkObjectNoTourism::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23d1360	c6::tourism::AdjustGreatWorkObjectNoTourism::Apply	tests/tourism_effects.cpp work_rules	implemented	-
+0x23d1380	c6::tourism::AdjustGreatWorkObjectNoTourism::Remove	tests/tourism_effects.cpp work_rules	implemented	-
+0x23d13d0	c6::tourism::AdjustGreatWorkObjectTourismModifier::Initialize	tests/tourism_effects.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23d1490	c6::tourism::AdjustGreatWorkObjectTourismModifier::Apply	tests/tourism_effects.cpp work_rules	implemented	-
+0x23d14b0	c6::tourism::AdjustGreatWorkObjectTourismModifier::Remove	tests/tourism_effects.cpp work_rules	implemented	-
+0x23d3f10	c6::tourism::AdjustPlayerOverallTourismReduction::Initialize	tests/tourism_effects.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23d3f90	c6::tourism::AdjustPlayerOverallTourismReduction::Apply	tests/tourism_effects.cpp player_rules	implemented	-
+0x23d3fb0	c6::tourism::AdjustPlayerOverallTourismReduction::Remove	tests/tourism_effects.cpp player_rules	implemented	-

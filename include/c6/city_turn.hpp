@@ -10,6 +10,9 @@
 #include <span>
 #include <vector>
 
+namespace c6::found_city { struct Record; }
+namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
+
 namespace c6 {
 
 // Indexed by map plot. Resource visibility and current whole yields are
@@ -62,6 +65,27 @@ struct CityCulture {
     std::int32_t expansion_modifier = 0;
     std::int32_t next_plot = -1;
     bool no_expansion = false;
+
+    struct GreatWorkYield {
+        std::int32_t object, yield, change, percent;
+        bool operator==(const GreatWorkYield&) const = default;
+    };
+    const found_city::Record* parent = nullptr;
+    std::int32_t min_era = -1, enhanced_percent = 0;
+    std::vector<GreatWorkYield> great_work_yields{};
+
+    void Initialize(const found_city::Record&);
+    [[nodiscard]] const found_city::Record& GetCity() const;
+    [[nodiscard]] const initialization::GrantPlayer& GetPlayer(const initialization::StartingGrants&) const;
+    [[nodiscard]] initialization::GrantPlayer& EditPlayer(initialization::StartingGrants&) const;
+    [[nodiscard]] std::int32_t GetCultureYield() const;
+    void SetMinEraEnhancedTourismModifier(std::int32_t era, std::int32_t percent);
+    [[nodiscard]] std::int32_t GetMinEraEnhancedTourism() const;
+    [[nodiscard]] std::int32_t GetEnhancedTourismModifier() const;
+    void ChangeGreatWorkYieldModifier(std::int32_t object, std::int32_t yield,
+                                     std::int32_t change, std::int32_t percent);
+    [[nodiscard]] std::int32_t GetGreatWorkYieldModifier(std::int32_t object, std::int32_t yield) const;
+    [[nodiscard]] std::int32_t GetGreatWorkYieldChange(std::int32_t object, std::int32_t yield) const;
 
     void ChangeBorderExpansionModifier(std::int32_t delta) noexcept;
     [[nodiscard]] std::int32_t GetBorderExpansionModifier() const noexcept;

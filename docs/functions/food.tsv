@@ -7,4 +7,4 @@ rva	implementation	test	status	limits
 0x2897020	c6::CityYields::CalculateYieldFromOwnedBuilding	tests/city_yield.cpp CheckBuildings	implemented	Resolved era rows, local power and extra regional yield.
 0x2895b60	c6::CityYields::CalculateYieldFromBuildings	tests/city_yield.cpp CheckRegional	implemented	Includes regional selection and stacking. No localized labels.
 0x2895f50	c6::CityYields::GetYieldFromPopulation	tests/city_yield.cpp CheckPopulation	implemented	Stock science, culture and unassigned gold parameters.
-0x2894ee0	c6::CityYields::CalculateYield	tests/city_yield.cpp CheckBase, CheckModifiers, CheckProduction, CheckGranary	implemented	Explicit production kind. Numeric steps only. Supplied trade, district, Great Work, religion, governor, diplomacy and power inputs.
+0x2894ee0	c6::CityYields::CalculateYield	tests/city_yield.cpp CheckBase, CheckModifiers, CheckProduction, CheckGranary	implemented	Explicit production kind. Numeric steps only. Optional live Great Work output. Supply trade, district, religion, governor, diplomacy and power inputs.

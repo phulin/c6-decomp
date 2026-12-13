@@ -1,4 +1,5 @@
 #include "c6/city_yield.hpp"
+#include "c6/tourism.hpp"
 
 #include <algorithm>
 #include <array>
@@ -710,7 +711,8 @@ GameAttribute CityYields::CalculateYield(Index yield, Hash kind) const {
     base = add(base, GetYieldFromIncomingTradeRoutes(yield));
     base = add(base, GetYieldFromMajorTradePartners(yield));
     base = add(base, GetYieldFromForeignRoutesPassingThrough(yield));
-    base = add(base, q8(row.great_works));
+    base = add(base, q8(great_work_source ? great_work_source->GetYieldFromGreatWorks(yield)
+                                           : row.great_works));
     base = add(base, q8(GetCalculatedResourceYieldByCount(yield)));
     base = add(base, q8(GetCalculatedYieldByNumberOfResources(yield)));
     base = add(base, q8(CalculateYieldPerTerrainType(yield)));

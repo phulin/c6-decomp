@@ -994,7 +994,8 @@ void PlayerCulture::AddTourismAtPlot(Int plot, Int amount) {
 // Linux XP2 RVA 0x2a725c0
 void PlayerCulture::RecordTourism(const TourismWorld& world) {
     for (const auto& city : world.cities) {
-        if (city.record) city.record(*this);
+        if (city.live) city.live->RecordTourism();
+        else if (city.record) city.record(*this);
     }
     if (world.record_parks) world.record_parks(*this);
 }
@@ -1004,7 +1005,7 @@ Int PlayerCulture::ComputeTourismOn(const GameCulture& game, const TourismWorld&
     const Major& other) const {
     Int total = 0;
     for (const auto& city : world.cities) {
-        Int religious = city.religious;
+        Int religious = city.live ? city.live->GetReligiousTourism() : city.religious;
         if (religious > 0) {
             const Int reduction = other.culture.GetReligiousTourismReduction();
             if (reduction > 0 && !IsAlwaysFullReligiousTourism()) {
@@ -1015,11 +1016,15 @@ Int PlayerCulture::ComputeTourismOn(const GameCulture& game, const TourismWorld&
                 religious = WholePercent(religious, 100LL - game.different_religion_reduction);
             }
         }
-        Int amount = Wrap(Wide{religious} + city.nonreligious);
+        const Int nonreligious = city.live ? city.live->GetNonreligiousTourism() : city.nonreligious;
+        Int amount = Wrap(Wide{religious} + nonreligious);
         if (amount <= 0) continue;
-        if (Valid(game.eras, city.min_era) && Valid(game.eras, other.era)
-            && game.eras[other.era].chronology >= game.eras[city.min_era].chronology) {
-            amount = WholePercent(amount, 100LL + city.enhanced_percent);
+        const auto* culture = city.live ? &city.live->record.GetCulture() : nullptr;
+        const Int era = culture ? culture->GetMinEraEnhancedTourism() : city.min_era;
+        if (Valid(game.eras, era) && Valid(game.eras, other.era)
+            && game.eras[other.era].chronology >= game.eras[era].chronology) {
+            const Int rate = culture ? culture->GetEnhancedTourismModifier() : city.enhanced_percent;
+            amount = WholePercent(amount, 100LL + rate);
         }
         total = Wrap(Wide{total} + Q8(amount));
     }

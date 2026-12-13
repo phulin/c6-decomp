@@ -119,8 +119,10 @@ district modifiers. Supply initialized definition rows, city bonuses,
 visibility, district state and the corresponding map. Effect registration
 and event dispatch remain external.
 
-The caller supplies route calculations and counts, local resource counts,
-Great Work yields, city and queue effects, current era, power, governor,
+Supply [live Great Work yields](tourism.md) through `great_work_source`
+or set the whole amounts on the yield rows. The caller supplies route
+calculations and counts, local resource counts, city and queue effects,
+current era, power, governor,
 diplomacy, happiness and loyalty. The religion component provides majority
 and followers. The worship callback resolves the founder and worship building.
 Empty trade callbacks signify no applicable routes. Localized breakdowns and

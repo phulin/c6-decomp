@@ -63,7 +63,7 @@ rva	implementation	test	status	limits
 0x2a723d0	c6::civics::PlayerCulture::GetCultureYield	tests/civics.cpp CheckCultureYield	implemented	-
 0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckActivation	implemented	-
 0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/civics.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
-0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/civics.cpp CheckLocations	implemented	City and national park handlers supplied.
+0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/civics.cpp CheckLocations	implemented	Live cities or supplied recording callbacks. Bind national park handler.
 0x2a726a0	c6::civics::PlayerCulture::ApplyTourism	tests/civics.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
 0x2a727f0	c6::civics::PlayerCulture::DistributeTourists	tests/civics.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
 0x2a72a70	c6::civics::PlayerCulture::CheckForDominance	tests/civics.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.
@@ -163,7 +163,7 @@ rva	implementation	test	status	limits
 0x2a78980	c6::civics::PlayerCulture::RemoveImprovementCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
 0x2a78a20	c6::civics::PlayerCulture::IsBuildingCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
 0x2a78aa0	c6::civics::PlayerCulture::IsDistrictCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	Uses PlayerDistrictProduction for district replacements.
-0x2a78be0	c6::civics::PlayerCulture::ComputeTourismOn	tests/civics.cpp CheckTourismYield	implemented	Resolved city, government, diplomatic, economic and religious queries.
+0x2a78be0	c6::civics::PlayerCulture::ComputeTourismOn	tests/civics.cpp CheckTourismYield	implemented	Live or supplied city tourism. Resolved government, diplomatic, economic and religious queries.
 0x2a790d0	c6::civics::PlayerCulture::ChangeTourismOn	tests/civics.cpp CheckTourismYield, CheckTouristFlows, CheckActivation	implemented	-
 0x2a79140	c6::civics::PlayerCulture::RecomputeTourismOn	tests/civics.cpp CheckTouristFlows	implemented	-
 0x2a791b0	c6::civics::PlayerCulture::ComputeTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	-
