@@ -2,6 +2,7 @@
 
 #include "c6/diplomacy_messages.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/treaty_terms.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -392,6 +393,37 @@ void TestOfferDelivery() {
     Check(actions.size() == 3 && actions.back() == c6::diplomacy::close_command, "close local decline");
 }
 
+void TestTreatyDelivery() {
+    c6::diplomacy::PlayerDiplomacy players[2];
+    c6::diplomacy::DiplomaticRelations relations{2};
+    const Int alive[]{0, 1};
+    for (Int id : alive) {
+        players[id].player = id;
+        players[id].alive_majors = {0, 1};
+        relations.players[id] = &players[id];
+    }
+    Treaties treaties{relations, {}, {}, alive};
+    Game g;
+    g.context.treaties = &treaties;
+    g.requests.statements = {};
+    c6::messages::BindDiplomacy(g.queue, g.sessions, g.turns, g.effects);
+    auto* offer = g.cache.GetWorkingDeal(outgoing, 0, 1);
+    offer->Append<Agreements>(0, 1, 3, Agreements::open_borders);
+    Check(g.requests.SendWorkingDeal(proposed, 0, 1) == 1, "propose open borders");
+    g.queue.ProcessMessages();
+    Check(!players[1].open_borders_from[0], "proposal alone grants no access");
+    g.sessions.local_player = 1;
+    g.cache.CopyIncomingToOutgoingWorkingDeal(1, 0);
+    Check(g.requests.SendWorkingDeal(accepted, 1, 0, proposed) == 1, "accept open borders");
+    g.queue.ProcessMessages();
+    Check(players[1].open_borders_from[0] == 1 && !players[0].open_borders_from[1] &&
+          Agreements::Find(g.deals, 0, 1, Agreements::open_borders), "one-way access after delivery");
+    g.context.turn += 3;
+    g.deals.DoTurn(1);
+    Check(!players[1].open_borders_from[0] && players[1].borders_closed_turn[0] == g.context.turn,
+          "receiver upkeep expires the delivered agreement");
+}
+
 void TestDispatch() {
     Game g;
     auto& time = g.effects.events;
@@ -588,6 +620,7 @@ int main() {
         TestMessageStream();
         TestOfferFields();
         TestOfferDelivery();
+        TestTreatyDelivery();
         TestDispatch();
         TestRequests();
         TestExternalChoices();

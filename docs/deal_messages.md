@@ -96,7 +96,9 @@ writer substitutes its definition hash in a temporary map. The reader
 resolves the hash and translates the result again through the existing
 resource index lookup. Version 1 resource tails carry an extra hash.
 
-This path handles trusted unenacted gold and resource proposals. Unknown
+This path handles trusted unenacted gold, resource and [agreement](treaty_terms.md)
+proposals. The queued open borders test checks one-way access after
+acceptance and revocation during recipient upkeep three turns later. Unknown
 classes, unsupported parameter representations and active terms raise
 exceptions. The active term check keeps a temporary resource destructor
 from revoking live stock. The native default constructor leaves the message
