@@ -1,0 +1,48 @@
+rva	implementation	test	status	limits
+0x26b0d90	c6::ranged_operations::Actor::GetAttacksRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
+0x28b93e0	c6::ranged_operations::ChangeDamage	tests/ranged_operations.cpp districts	implemented	Supply turn and city end effects.
+0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/ranged_operations.cpp dispatch	implemented	Unit and district with no support members for either supported type.
+0x28ca120	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/ranged_operations.cpp dispatch	implemented	Unit pair with no support members for either supported type.
+0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/ranged_operations.cpp resolution	partial	Unit ranged and bombard aftermath only. Supply retreat, post-combat, weariness, stats and signal handlers.
+0x28cc5a0	c6::ranged_operations::World::RangedAttackInto(Actor&, PlotCoord)	tests/ranged_operations.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
+0x28cca30	c6::ranged_operations::World::RangedAttackInto(Actor&, Id, Id)	tests/ranged_operations.cpp update	implemented	-
+0x28cca60	c6::ranged_operations::World::RangedAttackInto(Actor&, Plot*)	tests/ranged_operations.cpp update	implemented	-
+0x28ccce0	c6::ranged_operations::GetCombatType(Unit*, Unit*)	tests/ranged_operations.cpp legality	implemented	-
+0x28ccde0	c6::ranged_operations::World::TestRangedAttackInto	tests/ranged_operations.cpp legality	implemented	Live placement and pre-bound actors.
+0x28ccf20	c6::ranged_operations::GetCombatType(Unit*, Site*)	tests/ranged_operations.cpp legality	implemented	-
+0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*)	tests/ranged_operations.cpp generation	partial	Ranged and bombard with primary unit attacker only. Supply retreat plot search. No support member attribution.
+0x28cf220	c6::ranged_operations::World::GenerateRangedCombatResults	tests/ranged_operations.cpp dispatch	partial	Attacking unit cases only.
+0x28cf290	c6::ranged_operations::World::GenerateBombardCombatResults	tests/ranged_operations.cpp dispatch	implemented	-
+0x28d08c0	c6::ranged_operations::World::GenerateRangedUnitVsUnitCombatResults	tests/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses. Preview text excluded.
+0x28d0de0	c6::ranged_operations::World::GenerateRangedUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Supply district base modifiers, bonuses, effects and bypass.
+0x28d1750	c6::ranged_operations::World::GenerateBombardUnitVsUnitCombatResults	tests/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses.
+0x28d1b80	c6::ranged_operations::World::GenerateBombardUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Supply district base modifiers, bonuses, effects and bypass.
+0x28d5590	c6::ranged_operations::World::ResolveRangedCombat	tests/ranged_operations.cpp dispatch	partial	Attacking unit cases only.
+0x28d89a0	c6::ranged_operations::World::ResolveRangedUnitVsUnitCombat	tests/ranged_operations.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
+0x28d9280	c6::ranged_operations::World::ResolveRangedUnitVsDistrictCombat	tests/ranged_operations.cpp districts	implemented	Supply district state, city end effects and joint war XP.
+0x28e0800	c6::ranged_operations::Actor::GetCanMoveAfterAttacking	tests/ranged_operations.cpp actor_fields	implemented	-
+0x293d400	c6::ranged_operations::Actor::SyncMovesRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
+0x2bd8cc0	c6::ranged_operations::World::CalculateDamage	tests/ranged_operations.cpp districts	partial	Ranged and bombard only. Supply urban defense and bypass queries.
+0x2bd91a0	c6::ranged_operations::World::CanAttackTarget(Actor, Site, Type)	tests/ranged_operations.cpp legality	implemented	Unit vs district overload.
+0x2bd93b0	c6::ranged_operations::CalculateExperienceEarned	tests/ranged_operations.cpp experience	partial	Unit ranged and bombard attacks only. District attacks have a separate path.
+0x2be01e0	c6::ranged_operations::District::GetDefenseType	tests/ranged_operations.cpp districts	implemented	Supplied bypass query.
+0x2be0240	c6::ranged_operations::World::CanAttackTarget(player, Site*, Type)	tests/ranged_operations.cpp legality	implemented	Player vs district overload.
+0x2be0290	c6::ranged_operations::World::CanAttackPlayer	tests/ranged_operations.cpp legality	implemented	Supply declaration permission and both banned-action queries.
+0x2be0340	c6::ranged_operations::World::CanAttackTarget(Actor, Actor, Type)	tests/ranged_operations.cpp legality	implemented	Unit vs unit overload. Resolved strengths and formation classes.
+0x2be0720	c6::ranged_operations::CanAttackDomain	tests/ranged_operations.cpp legality	implemented	-
+0x2be11f0	c6::ranged_operations::CanFightWhileEmbarked	tests/ranged_operations.cpp legality	implemented	-
+0x2c27e40	c6::ranged_operations::Actor::ChangeAttacksRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
+0x2c27f20	c6::ranged_operations::Actor::GetCanAttackAfterMoving	tests/ranged_operations.cpp actor_fields	implemented	Base moves from the loaded definition.
+0x2c281e0	c6::ranged_operations::Actor::GetFormationUnitCount	tests/ranged_operations.cpp actor_fields	implemented	-
+0x2c289f0	c6::ranged_operations::Actor::GetRange	tests/ranged_operations.cpp actor_fields	implemented	-
+0x2da6c20	c6::ranged_operations::RangeAttack::Register	tests/ranged_operations.cpp registration	implemented	-
+0x2da6c50	c6::ranged_operations::RangeAttack::Create	tests/ranged_operations.cpp registration	implemented	-
+0x2da6c90	c6::ranged_operations::RangeAttack::GetOperationType	tests/ranged_operations.cpp registration	implemented	-
+0x2da6cc0	c6::ranged_operations::RangeAttack::RangeAttack	tests/ranged_operations.cpp registration	implemented	-
+0x2da6cf0	c6::ranged_operations::RangeAttack::Update	tests/ranged_operations.cpp update	implemented	Requires populated SingleLocation data.
+0x2da6d80	c6::ranged_operations::RangeAttack::HasNecessaryVisionOfPlot	tests/ranged_operations.cpp targeting	implemented	Loaded unit sight and player visibility.
+0x2da6de0	c6::ranged_operations::RangeAttack::CanStart	tests/ranged_operations.cpp targeting	implemented	Targets represents the two array keys in the output map.
+0x2da7470	c6::ranged_operations::RangeAttack::MakeRequest	tests/ranged_operations.cpp registration	implemented	-
+0x2da7530	c6::ranged_operations::RangeAttack::MakeParameters	tests/ranged_operations.cpp registration	implemented	-
+0x2da76b0	c6::ranged_operations::RangeAttack::VisitRing	tests/ranged_operations.cpp targeting	implemented	Long-range CanStart visitor.
+0x2da7770	c6::ranged_operations::RangeAttack::GetOperationHash	tests/ranged_operations.cpp registration	implemented	-

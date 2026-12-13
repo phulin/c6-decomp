@@ -1,0 +1,147 @@
+#pragma once
+
+#include "c6/fortify.hpp"
+#include "c6/unit_activation.hpp"
+#include "c6/unit_operations.hpp"
+#include "c6/village.hpp"
+
+namespace c6::ranged_operations {
+
+namespace ops = skip_turn;
+using Hash = std::uint32_t;
+using Id = std::int32_t;
+using Registry = unit_operations::Registry;
+using Unit = movement::Unit;
+using Site = movement::PlacementDistrict;
+
+enum class Type : Hash {
+    none = UINT32_MAX, melee = 0x2ca3edd1, ranged = 0x2ec4ce4d,
+    air = 0x46a0d8c5, bombard = 0x4fc9163d, religious = 0x5e2f7468
+};
+
+// Borrow the same unit from all three managers. As in movement::Placement,
+// combat, ranged_combat and bombard_combat on the mover are resolved values.
+struct Actor {
+    ops::Manager& orders;
+    UnitMaintenance& maintenance;
+    village::Experience xp;
+    bool attack_after_moving = false, target_air = false, free_cities = false;
+    bool ignore_district_penalty = false, retreat_when_killed = false, force_retreat = false;
+
+    [[nodiscard]] Id GetRange() const;
+    [[nodiscard]] Id GetFormationUnitCount() const;
+    [[nodiscard]] bool GetCanAttackAfterMoving() const;
+    [[nodiscard]] bool GetCanMoveAfterAttacking() const;
+    [[nodiscard]] Id GetAttacksRemaining() const;
+    bool ChangeAttacksRemaining(Id delta);
+    void SyncMovesRemaining(movement::Player&, movement::Reporter&) const;
+};
+
+struct District {
+    const Site& site;
+    TurnDistrict& damage;
+    CityEndEffects& effects;
+    Id defense_modifier_q8 = 0, garrison_reduction_percent = 0; // Base modifiers and garrison effect.
+    PlotCoord location{-9999, -9999};
+    bool free_cities = false, barbarian = false;
+    bool bypass = false, urban_defenses = false, prevent_bypass = false;
+
+    [[nodiscard]] Hash GetDefenseType() const;
+};
+
+struct Results {
+    Actor* attacker = nullptr;
+    Actor* defender = nullptr;
+    District* district = nullptr;
+    PlotCoord location{-9999, -9999};
+    Type type = Type::none;
+    combat::MemberDamage attack{}, defense{};
+    Id outer = 0, final_outer = 0, attacker_xp = 0, defender_xp = 0;
+    Id attacker_max = 0, defender_max = 0, outer_max = 0;
+    Id attacker_era = -1, defender_era = -1;
+    Hash defense_type = UINT32_MAX;
+    bool advances = false, retaliates = false, retreat = false;
+};
+
+struct Targets {
+    std::vector<Hash> plots{}, types{};
+    bool any = false;
+};
+
+enum class Step {
+    propose, forget, propose_melee, create_relic, defeated, death_notice, forget_melee,
+    multiplayer_notice, force_retreat, post_combat, weariness, stats, game_signal, player_signal
+};
+
+struct World {
+    unit_sight::Manager& sight;
+    Random& gameplay;
+    combat::HealthEffects& health;
+    movement::Reporter& reports;
+    std::function<Actor&(const Unit&)> actor;
+    std::function<const movement::Placement&(const Actor&)> placement;
+    std::function<District&(const Site&)> district;
+    // Resolved strength inputs, including any contributions of the active proposal.
+    std::function<combat::MeleeContext(const Results&)> modifiers{};
+    std::function<bool(Id, Id)> can_declare{};
+    std::function<bool(Id, Hash)> banned{};
+    std::function<PlotCoord(Actor&, bool)> find_retreat{};
+    std::function<bool(const Results&)> capture_allowed{};
+    std::function<Id(const Results&)> try_capture{};
+    std::function<void(Id, Id, PlotCoord, Id)> joint_war_xp{};
+    std::function<void(Step, const Results&)> effect{};
+
+    [[nodiscard]] bool CanAttackPlayer(const Actor&, Id player, Id target) const;
+    [[nodiscard]] bool CanAttackTarget(const Actor&, Id player, const Site*, Type) const;
+    [[nodiscard]] bool CanAttackTarget(const Actor&, const Site&, Type) const;
+    [[nodiscard]] bool CanAttackTarget(const Actor&, const Actor&, Type) const;
+    [[nodiscard]] bool TestRangedAttackInto(const Actor&, PlotCoord) const;
+    bool RangedAttackInto(Actor&, PlotCoord) const;
+    bool RangedAttackInto(Actor&, Id x, Id y) const;
+    bool RangedAttackInto(Actor&, const Map::Plot*) const;
+    [[nodiscard]] Id CalculateDamage(const Results&, Hash defense, Random*) const;
+    void GenerateRangedUnitVsUnitCombatResults(Results&, Random*) const;
+    void GenerateBombardUnitVsUnitCombatResults(Results&, Random*) const;
+    void GenerateRangedUnitVsDistrictCombatResults(Results&, Random*) const;
+    void GenerateBombardUnitVsDistrictCombatResults(Results&, Random*) const;
+    bool GenerateRangedCombatResults(Results*, Random*) const;
+    bool GenerateBombardCombatResults(Results*, Random*) const;
+    bool GenerateCombatResults(Results&, Random*) const;
+    bool GenerateCombatResults(Type, Actor*, Actor*, Results&) const;
+    bool GenerateCombatResults(Type, Actor*, District*, Results&) const;
+    void ResolveRangedCombat(const Results&) const;
+    void ResolveRangedUnitVsUnitCombat(const Results&) const;
+    void ResolveRangedUnitVsDistrictCombat(const Results&) const;
+    void ResolveCombat(const Results&) const;
+
+private:
+    const Unit* best_defender(const Actor&, PlotCoord) const;
+    void generate_unit(Results&, Type, Random*) const;
+    void generate_district(Results&, Type, Random*) const;
+    void emit(Step, const Results&) const;
+};
+
+[[nodiscard]] Type GetCombatType(const Unit*, const Unit*);
+[[nodiscard]] Type GetCombatType(const Unit*, const Site*);
+[[nodiscard]] bool CanAttackDomain(const Unit&, Id domain);
+[[nodiscard]] bool CanFightWhileEmbarked(const Unit&, Type);
+[[nodiscard]] Id CalculateExperienceEarned(const Results&, bool attacking, bool kill);
+void ChangeDamage(District*, Id delta, Hash defense, Id owner, Id turn);
+
+struct RangeAttack final : ops::BaseHandler {
+    World& world;
+    explicit RangeAttack(World&);
+    static std::unique_ptr<RangeAttack> Create(World&);
+    static bool Register(Registry&, World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    bool HasNecessaryVisionOfPlot(const Actor&, PlotCoord, PlotCoord, Id range, bool indirect) const;
+    void VisitRing(const Actor&, const Map::Plot*, Targets&) const;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets* out) const;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+};
+
+} // namespace c6::ranged_operations

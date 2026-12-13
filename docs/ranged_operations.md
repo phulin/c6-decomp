@@ -1,0 +1,39 @@
+# Unit ranged attacks
+
+[Function records](functions/ranged_operations.tsv) identify the Linux XP2 entries and direct checks in [ranged_operations.cpp](../tests/ranged_operations.cpp). This path covers a unit initiating ranged or bombard combat against another unit or a defensible district. City strikes have a different attacker.
+
+## Binding an order
+
+Call `RangeAttack::Register(registry, world)` after initializing the unit operation registry with the loaded definitions. Bind the registry to each participating operation context. The registry resolves hash `0x09d0292a` to a runtime slot and creates `SingleLocation` parameters. The ordinary queue can execute the request.
+
+The host binds each movement unit to an `Actor` referencing its operation manager, maintenance and experience state. Placement supplies the map, occupants, diplomatic relations and defender selection. District bindings expose the live garrison and outer defense damage counters. Keep these objects alive until resolution completes, including on delayed death. Supply the loaded unit strengths, formation classes, abilities, sight, placement and player state. Declaration permission and both banned-action tests are separate queries when the players are at peace.
+
+## Targeting and execution
+
+* `CanStart` checks formation, movement, embarkation, domain and attack strength before the visible-only return. With an explicit target it checks distance, player visibility, unit sight through range two and `TestRangedAttackInto`. Modifier **equal to** 16 additionally requires a combat occupant.
+* With no target and no output map, eligibility succeeds after the stacking check. When output is requested, short ranges enumerate sight plots. Longer ranges enumerate visible rings starting at one. `Targets` represents the two arrays keyed by `0x7341ab55` and `0x257d8b5f`. Each candidate has a plot index and either `0x34fec04d` or zero. An empty enumeration leaves existing output untouched.
+* `Update` repeats the attack test. A defensible enemy district takes priority. Otherwise the placement manager finds the best defender with flags 1 or 17 according to the attacker's ability to target air. A ranged and bombard strength tie falls back to combat type selection for the test. Execution uses ranged on ties.
+* At `0x28cc5a0`, the operation-manager virtual call with argument -1 resolves to `SetAutomateType` (slot +0xc0), which can clear orders. The later calls during resolution use `Clear` (+0x70). This distinction follows the pinned library's relocations. The attacker also loses fortification and concealment and completes pending movement before resolution.
+
+## Gameplay effects
+
+Damage uses the existing [combat](combat.md) helpers. The caller can supply bonuses from active proposals and other effects. The stock strength penalty is 17 for land ranged against naval units, bombard against land units and non-naval ranged against districts without the exemption. Ordinary positive-strength unit hits consume one gameplay draw. There is no retaliation or advance. Experience uses the base strength ratio, a ceiling before applying the experience modifier, then another ceiling and a cap of ten. The level-two barbarian and Free Cities unit limit returns one early. Kill experience precedes the retreat check.
+
+District attacks generate garrison damage then outer defense damage. Ordinary ranged attacks halve the wall roll unless exempt. Application updates walls first when present, then garrison. Damage and XP use the existing district, health and experience managers. Resolution decrements attacks, finishes formation movement after the last attack unless movement is allowed, and refreshes formation attributes. A surviving defender can receive a multiplayer notice. A lethal hit requests delayed death and takes the capture or defeat path.
+
+The host supplies proposal effects, retreat search and movement, capture, relic creation, joint-war awards, notifications, weariness, statistics and signal subscribers. The shared combat dispatch and XP routines cover the unit-initiated branches here. Support-member attribution, unrelated combat types, presentation and subsequent removal of dead units are outside these checks.
+
+## Evidence
+
+The starting references were the Linux evidence files `ranged-combat-source.json`, `ranged-combat-ghidra-annotation-plan.json`, `ranged-combat-native-41615.json` and `ranged-wounded-native-75317.json` under the local c6-re checkout. The function boundaries, branches, constants and call targets were checked against the pinned Linux XP2 library and stock gameplay parameters.
+
+The tests reconstruct two archived orders from the frozen small-ranged cases `fea098b3` and `9ab912ed`. On a 44×26 map, Archer (0, 196610) at (18, 12) attacks Warrior (63, 65536) at (18, 13). The checks compare an FNV-1a fingerprint of the 40-byte command body excluding the message type, and both complete 18-byte gameplay RNG records. The runtime slot is 26. The draw with bound 12 yields zero and changes seed and call count from `0xb3d48262`, 601 to `0x0b018ff3`, 602.
+
+| Case | Initial Warrior damage | Computed roll | Stored damage | Archer XP gained |
+|---|---:|---:|---:|---:|
+| 41615 | 0 | 29 | 29 | 3 |
+| 75317 | 90 | 41 | 100 | 4 |
+
+The archived fields include unit damage (offset 65), remaining movement (77), attacks (81), XP (2192), formation movement (20) and moved flag (33). The wounded roll before clamping comes from the damage calculation and supporting annotations. The archive stores the clamped result. Both orders exhaust Archer attacks and movement, leaving it on the original plot.
+
+These are selected state comparisons using supplied setup and reconstructed queue execution. The wounded case checks the delayed-death request. It stops before the archived removal from the plot. Fortification, concealment and pending movement setup are synthetic. District and bombard attacks, rejection cases, retreat and effect ordering also use synthetic tests. No original-engine run was performed for this module.
