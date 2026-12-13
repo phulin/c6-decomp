@@ -1,0 +1,32 @@
+rva	implementation	test	status	limits
+0x2343d90	c6::great_people::AddExpendedGreatPersonTiles::Initialize	tests/great_activation.cpp tiles	implemented	Resolved Amount in Q8
+0x2343e10	c6::great_people::AddExpendedGreatPersonTiles::Apply	tests/great_activation.cpp tiles	implemented	-
+0x2343e30	c6::great_people::AddExpendedGreatPersonTiles::Remove	tests/great_activation.cpp tiles	implemented	-
+0x241f8c0	c6::great_people::ActivationCity::ChangeExpendedGreatPersonTiles	tests/great_activation.cpp tiles	implemented	-
+0x2429d50	c6::great_people::GreatActivation::GetClass	tests/great_activation.cpp command	implemented	-
+0x242a2f0	c6::great_people::GreatActivation::GetIndividual	tests/great_activation.cpp command	implemented	-
+0x2865fe0	c6::great_people::GreatActivation::CanAddGreatWorkToBuilding	tests/great_activation.cpp works	implemented	-
+0x28660c0	c6::great_people::GreatActivation::AddGreatWorkToBuilding	tests/great_activation.cpp works	implemented	Slot assignment precedes global append
+0x28823a0	c6::great_people::ActivationCity::OnGreatPersonExpended	tests/great_activation.cpp tiles	implemented	Live purchased plots, supplied border and worker queries
+0x2883150	c6::great_people::ActivationCity::GetExpendedGreatPersonTiles	tests/great_activation.cpp tiles	implemented	-
+0x2899800	c6::great_people::ActivationCity::OnActivation	tests/great_activation.cpp tiles	implemented	City listener registered by the host
+0x29785d0	c6::great_people::GreatActivation::CanAddGreatWork	tests/great_activation.cpp works	implemented	Individual references in loaded order
+0x29786b0	c6::great_people::GreatActivation::CanAddGreatWorkToTile	tests/great_activation.cpp works	implemented	Matching live city and Great Work views
+0x2978860	c6::great_people::GreatActivation::AddGreatWorkToTile	tests/great_activation.cpp works	implemented	Supplied unit name, current turn and report subscriber
+0x29793c0	c6::great_people::GreatActivation::GetFreeGreatWorkForSlot	tests/great_activation.cpp works	implemented	Resolved definition order, type hashes and object indices
+0x2c19650	c6::great_people::GreatActivation::GetIndividualDefinition	tests/great_activation.cpp command	implemented	-
+0x2c19680	c6::great_people::GreatActivation::GetClassDefinition	tests/great_activation.cpp command	implemented	-
+0x2c19960	c6::great_people::GreatActivation::CanActivate (unit)	tests/great_activation.cpp command, plots	implemented	Unit definition and culture bindings
+0x2c19aa0	c6::great_people::GreatActivation::CanActivate (definition)	tests/great_activation.cpp sites, nearby, plots, works	implemented	Resolved rule columns, map attributes, diplomacy, resource visibility and experience eligibility
+0x2c1ae90	c6::great_people::GreatActivation::GetActivationPlots	tests/great_activation.cpp plots	implemented	Initialized map, definitions and player visibility
+0x2c1afb0	c6::great_people::GreatActivation::InspectActivationPlot	tests/great_activation.cpp plots	implemented	-
+0x2c1b3a0	c6::great_people::GreatActivation::InspectOwner	tests/great_activation.cpp sites	implemented	-
+0x2c1b490	c6::great_people::GreatActivation::InspectTagA	tests/great_activation.cpp nearby	implemented	Resolved unit tags
+0x2c1b670	c6::great_people::GreatActivation::InspectTagB	tests/great_activation.cpp nearby	implemented	Resolved unit tags
+0x2c1b850	c6::great_people::GreatActivation::InspectLandUnit	tests/great_activation.cpp nearby	implemented	-
+0x2c1ba00	c6::great_people::GreatActivation::InspectEnemy	tests/great_activation.cpp nearby	implemented	Supplied diplomacy
+0x2d7c160	c6::great_people::ActivateGreatPerson::Register	tests/great_activation.cpp command	implemented	Shared registry after initialization
+0x2d7c1e0	c6::great_people::ActivateGreatPerson::Create	tests/great_activation.cpp command	implemented	-
+0x2d7c220	c6::great_people::ActivateGreatPerson::ActivateGreatPerson	tests/great_activation.cpp command	implemented	-
+0x2d7c240	c6::great_people::ActivateGreatPerson::CanStart	tests/great_activation.cpp command	implemented	Resolved stacking query, localized text excluded
+0x2d7cce0	c6::great_people::ActivateGreatPerson::Start	tests/great_activation.cpp command	implemented	City acquisition connected, remaining signal subscribers and visibility queries supplied, excludes logs

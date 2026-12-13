@@ -120,6 +120,7 @@ cpp_checks!(relocation_commands);
 cpp_checks!(score);
 cpp_checks!(great_people);
 cpp_checks!(great_grants);
+cpp_checks!(great_activation);
 cpp_checks!(relics);
 cpp_checks!(village);
 cpp_checks!(trade);
