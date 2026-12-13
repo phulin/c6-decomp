@@ -28,6 +28,7 @@ struct GameSignals {
     using City = found_city::Record;
     template<class... Args> using Signal = requirements::Signal<Args...>;
     MapInitializedSignal map_initialized;
+    Signal<Hash> map_generation_complete;
     Signal<bool> state_locked;
     Signal<const StartingUnit*, const Plot*, Id> artifact_extracted;
     Signal<Id, Id, bool> diplomatic_vp_changed;

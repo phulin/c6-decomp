@@ -107,11 +107,35 @@ struct Territories {
     const Map& map;
     std::map<std::uint16_t, Territory> entries{}; // By recycled slot.
     std::vector<Id> by_plot{};
+    std::vector<std::uint16_t> recycled{};
+    Hash serial = 0;
+    Id next_slot = 0;
+
+    explicit Territories(const Map&);
+    static const Territories& Get(const map::Instance*);
+    static const Territories& Get(const map::Instance&);
+    static Territories& Edit(map::Instance*);
+    static Territories& Edit(map::Instance&);
+    [[nodiscard]] Id GetCount() const;
+    [[nodiscard]] Id GetLandCount() const;
+    [[nodiscard]] Id GetCountOfSize(Id minimum, bool land_only) const;
+    [[nodiscard]] const Territory* Get(Id) const;
+    [[nodiscard]] Territory* Get(Id);
+    Territory* Add();
+    void Remove(Id);
+    [[nodiscard]] const Territory* GetAtPlot(Id) const;
+    [[nodiscard]] const Territory* GetAtPlot(PlotCoord) const;
+    const Territory* First(Id& cursor, bool reverse) const;
+    Territory* First(Id& cursor, bool reverse);
+    const Territory* Next(Id& cursor, bool reverse) const;
+    Territory* Next(Id& cursor, bool reverse);
+    [[nodiscard]] const Territory* FindLargest(bool water) const;
+    [[nodiscard]] Id GetSizeNthSmallest(Id n, bool must_be_land);
     void Initialize();
     void Uninitialize();
     void Reset();
     [[nodiscard]] const Map& GetParent() const;
-    Territory* Find(Id id);
+    const Territory* Find(Id id) const;
     Territory* EditAtPlot(Id plot);
     Territory* EditAtPlot(PlotCoord location);
     void SetAtPlot(Id plot, const Territory&);
@@ -122,22 +146,12 @@ struct Territories {
 public:
     // XP2 declaration 0x2d1e1d0
     static const GameCore::Map::Territory::Container & Get();
-    // XP2 declaration 0x2d1e1f0
-    static const GameCore::Map::Territory::Container & Get(const GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2d1e210  stock game-access
-    static const GameCore::Map::Territory::Container & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2d1e250  stock game-access
-    static GameCore::Map::Territory::Container & Edit(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2d1e270  stock game-access
-    static GameCore::Map::Territory::Container & Edit(GameCore::Map::IInstance & kParent);
     // XP2 declaration 0x2d1e290
     static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
     // XP2 declaration 0x2d1e300
     static GameCore::Map::Territory::Container * CreateComponent(GameCore::Map::IInstance * pkParent);
     // No separate body
     GameCore::Map::Instance & EditParent();
-    // XP2 declaration 0x2d1e380
-    Territories(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2d1e3e0
     // XP2 declaration 0x2d1e410
     virtual ~Territories();  // virtual slot 0
@@ -145,36 +159,6 @@ public:
     virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
     // XP2 declaration 0x2d1ea10
     virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
-    // XP2 declaration 0x2ccef60  stock game-access
-    int GetCount() const;
-    // XP2 declaration 0x2d1e430
-    int GetLandCount() const;
-    // XP2 declaration 0x2d1e4e0
-    int GetCountOfSize(int iPlotCount, bool bMustBeLand) const;
-    // XP2 declaration 0x2d1e5c0
-    const GameCore::Map::Territory::Instance * Get(GameCore::Map::Territory::IDType iID) const;
-    // XP2 declaration 0x2d1e5d0
-    GameCore::Map::Territory::Instance * Get(GameCore::Map::Territory::IDType iID);
-    // XP2 declaration 0x2d1e5e0  stock conditional
-    GameCore::Map::Territory::Instance * Add();
-    // XP2 declaration 0x2d1e610
-    void Remove(GameCore::Map::Territory::IDType iID);
-    // XP2 declaration 0x2d1ea50  stock game-access
-    const GameCore::Map::Territory::Instance * GetAtPlot(int iPlotIndex) const;
-    // XP2 declaration 0x2d1eaa0  stock game-access
-    const GameCore::Map::Territory::Instance * GetAtPlot(const GameCore::PlotCoord & kLocation) const;
-    // XP2 declaration 0x2d1e620
-    const GameCore::Map::Territory::Instance * First(int * pIterIdx, bool bRev) const;
-    // XP2 declaration 0x2d1e640
-    GameCore::Map::Territory::Instance * First(int * pIterIdx, bool bRev);
-    // XP2 declaration 0x2d1e660
-    const GameCore::Map::Territory::Instance * Next(int * pIterIdx, bool bRev) const;
-    // XP2 declaration 0x2d1e680
-    GameCore::Map::Territory::Instance * Next(int * pIterIdx, bool bRev);
-    // XP2 declaration 0x2d1e6a0
-    const GameCore::Map::Territory::Instance * FindLargest(bool bCheckWater) const;
-    // XP2 declaration 0x2d1e770
-    int GetSizeNthSmallest(int n, bool bMustBeLand);
     // No separate body
     const GameCore::Map::Territory::TerritoryArray & GetTerritorys() const;
 #endif // XP2 scaffold

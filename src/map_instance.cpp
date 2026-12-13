@@ -219,6 +219,7 @@ void Instance::Initialize(const MapParameters& params) {
 // Linux XP2 RVA 0x2a44590
 void Instance::InitializeComponents() {
     EditTerritories().Initialize();
+    territory_builder.Initialize(*this);
     auto* registry = game.components ? game.components->map.get() : nullptr;
     if (!registry) return;
     for (Hash i = 0; i < registry->entries.size(); ++i)
@@ -232,6 +233,7 @@ void Instance::UninitializeComponents() {
         for (auto i = registry->entries.size(); i != 0; --i)
             registry->entries.at(i - 1).instance->Uninitialize();
     }
+    territory_builder.Uninitialize();
     EditTerritories().Uninitialize();
 }
 

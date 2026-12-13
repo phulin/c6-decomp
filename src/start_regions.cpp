@@ -1,7 +1,7 @@
 #include "c6/start_regions.hpp"
+#include "map_generation_sort.hpp"
 
 #include <algorithm>
-#include <bit>
 #include <cstdlib>
 #include <limits>
 #include <memory>
@@ -18,39 +18,6 @@ template<class T>
 Id definition(const std::vector<T>& rows, Hash key) {
     const auto it = std::ranges::find(rows, key, &T::hash);
     return it == rows.end() ? -1 : Id(it - rows.begin());
-}
-
-// XP2 partitions ranges larger than 28 before the final insertion pass.
-// Swaps across equal keys affect which region receives the next division.
-template<class T, class Compare>
-void partition_starts(std::span<T> rows, int depth, Compare before) {
-    if (!depth) {
-        std::partial_sort(rows.begin(), rows.end(), rows.end(), before);
-        return;
-    }
-    if (rows.size() <= 28) return;
-    const auto& a = rows.front();
-    const auto& b = rows[rows.size() / 2];
-    const auto& c = rows.back();
-    const T pivot = before(a, b) ? (before(b, c) ? b : before(a, c) ? c : a)
-                                 : (before(a, c) ? a : before(b, c) ? c : b);
-    auto left = rows.begin(), right = rows.end();
-    for (;;) {
-        while (before(*left, pivot)) ++left;
-        do { --right; } while (before(pivot, *right));
-        if (left >= right) break;
-        std::iter_swap(left++, right);
-    }
-    const auto cut = left - rows.begin();
-    partition_starts(rows.subspan(cut), depth - 1, before);
-    partition_starts(rows.first(cut), depth - 1, before);
-}
-
-template<class T, class Compare>
-void sort_starts(std::vector<T>& rows, Compare before) {
-    if (rows.empty()) return;
-    partition_starts(std::span(rows), 2 * (std::bit_width(rows.size()) - 1), before);
-    std::stable_sort(rows.begin(), rows.end(), before);
 }
 
 } // namespace
@@ -349,7 +316,7 @@ void StartRegions::ComputeTileFertilityValues() {
         match->ChangeFertility(fertility);
         AddAreaInfo(plot, fertility);
     }
-    sort_starts(areas, MoreFertileArea);
+    map_generation::sort_map_rows(areas, MoreFertileArea);
 }
 
 // Linux XP2 RVA 0x2d0d310
@@ -415,7 +382,7 @@ bool StartRegions::MinorDivisionPriority(const StartRegion& a, const StartRegion
 // Linux XP2 RVA 0x2d0d540
 void StartRegions::ComputeNumMajorDivisionsNeeded(Id count) {
     while (!majors.empty() && GetNumDivisionsPlanned(true) < count) {
-        sort_starts(majors, MajorDivisionPriority);
+        map_generation::sort_map_rows(majors, MajorDivisionPriority);
         majors.front().ChangeNumDivisions(1);
     }
 }
@@ -423,7 +390,7 @@ void StartRegions::ComputeNumMajorDivisionsNeeded(Id count) {
 // Linux XP2 RVA 0x2d0d900
 void StartRegions::ComputeNumMinorDivisionsNeeded(Id count) {
     while (!minors.empty() && GetNumDivisionsPlanned(false) < count) {
-        sort_starts(minors, MinorDivisionPriority);
+        map_generation::sort_map_rows(minors, MinorDivisionPriority);
         minors.front().ChangeNumDivisions(1);
     }
 }
@@ -583,7 +550,7 @@ void StartRegions::DivideMapIntoMajorRegions(Id count, std::uint32_t major_min, 
     requested = count;
     ComputeNumMajorDivisionsNeeded(count);
     DivideMajorRegions();
-    sort_starts(majors, MoreFertileMajor);
+    map_generation::sort_map_rows(majors, MoreFertileMajor);
 }
 
 // Linux XP2 RVA 0x2d0d660
@@ -596,7 +563,7 @@ void StartRegions::DivideMapIntoMinorRegions(Id count) {
     RecomputeRegionFertility();
     ComputeNumMinorDivisionsNeeded(count);
     DivideMinorRegions();
-    sort_starts(minors, MoreFertileMinor);
+    map_generation::sort_map_rows(minors, MoreFertileMinor);
 }
 
 namespace {
@@ -701,7 +668,7 @@ Id StartRegions::PlaceOceanStartCivs(bool reduced, Id count, std::span<const Id>
         while (Id(chosen.size()) < count) {
             std::vector<OceanCandidate> ranked;
             for (Id plot : eligible) ranked.push_back({plot, FindNearestCiv(plot, land, chosen)});
-            sort_starts(ranked, MoreDistant);
+            map_generation::sort_map_rows(ranked, MoreDistant);
             chosen.push_back(ranked.front().plot);
             // Native copies and restores the full eligible list, including the winner.
         }

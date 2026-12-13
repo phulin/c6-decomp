@@ -115,6 +115,29 @@ the area count check later prevents stamping. The fallback size ranking
 uses descending order. Bind region recalculation and continent building
 through `recalculate_regions` and `build_continents`.
 
+## Building territories
+
+Map component initialization binds the territory builder to the game's
+map generation signal. Both Lua and World Builder completion trigger a
+recalculation if the container is empty. Provide terrain classes in the
+simulator's resolved class order and assign water landmasses first.
+The builder creates lakes in slot order, then visits larger bodies of
+water in descending size order. Bind `map::TerritoryBuilder::subdivide`
+to populate split territories and return true, or return false for a
+single sea. A missing binding on a non-lake water region raises an error.
+
+The land search groups adjacent plots of the same terrain class. Each
+seed gets its territory ID before the search closes it. The duplicate
+guard leaves the seed out of the counts and centroid, including for
+one-plot territories. The scan overwrites the search bounds at the seed,
+then expands at most one edge per subsequent visit. Multi-plot natural
+wonders count as one feature at the lowest plot index.
+
+Tests use synthetic maps, injected subdivision results and a live simulator
+generation sequence. There is no native territory comparison. XP2 uses
+one-based descending ranks in `GetSizeNthSmallest` and retains only water
+when the flag is set. Nonpositive ranks return -1 here.
+
 ## Territory discovery
 
 Bind `terrain::Discovery::OnPlotVisibilityChanged` to the player rules
@@ -126,8 +149,8 @@ a source of type 1 that resolves to a unit. The three floodplain definitions
 are checked separately. An additional direct hash comparison cannot match
 the signed 16-bit feature index.
 
-Supply the registered volcano lists, river manager and territory IDs for
-the same map. `Territories::by_plot` holds one ID per plot, with -1 for no
+Supply the registered volcano lists and river manager for the same map.
+Use the map’s territory container or provide equivalent territory IDs. `Territories::by_plot` holds one ID per plot, with -1 for no
 territory. The lookup resolves the low 16 bits of each valid ID against
 the active slots. Use resolved terrain classes and the current map size's XP2
 label thresholds. Water territories test lake before sea and otherwise

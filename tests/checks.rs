@@ -85,6 +85,7 @@ cpp_checks!(economic_stream);
 cpp_checks!(plot_yield);
 cpp_checks!(plot_views);
 cpp_checks!(map_instance);
+cpp_checks!(territory_builder);
 cpp_checks!(map_stream);
 cpp_checks!(player_property_stream);
 cpp_checks!(fractal);

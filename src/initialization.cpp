@@ -1655,6 +1655,7 @@ bool Initializer::InitializeNewGame() {
             effects.ReportError(Error::generate_map, 0x5c1317d7);
         } else {
             effects.Run(Step::map_generated, 0x1386bf43);
+            if (signals) GetSignals().map_generation_complete.Emit(0x1386bf43);
             success = InitializePlayersFromStartPositions(false);
             if (!success) effects.ReportError(Error::initialize_players, 0x5c1317d7);
         }
@@ -1669,6 +1670,7 @@ bool Initializer::InitializeNewGame() {
             effects.Run(Step::read_required_configuration);
             effects.Run(Step::read_game_state);
             effects.Run(Step::map_generated, 0x19a71e52);
+            if (signals) GetSignals().map_generation_complete.Emit(0x19a71e52);
             DisableVisibilityUpdateMessages(true);
             success = InitializePlayersFromStartPositions(true);
             if (success) {

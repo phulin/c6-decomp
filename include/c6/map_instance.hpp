@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/plot_views.hpp"
+#include "c6/map/territory_builder.hpp"
 #include "c6/regions.hpp"
 #include "c6/start_regions.hpp"
 #include "c6/variant_keys.hpp"
@@ -365,6 +366,7 @@ struct Instance {
     CityPlots cities;
     FeaturePlots features;
     terrain::Territories territories{grid};
+    TerritoryBuilder territory_builder{*this};
     world::Fallout* fallout = nullptr;
     culture_operations::NationalParks* parks = nullptr;
     Areas areas;

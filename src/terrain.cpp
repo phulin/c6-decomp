@@ -11,6 +11,7 @@
 #include <cmath>
 #include <numeric>
 #include <stdexcept>
+#include <utility>
 
 // Linux XP2 RVA 0x293b3e0
 void c6::harvest::FeaturePlot::SetDirection(Id value) {
@@ -319,6 +320,137 @@ const std::string& Territory::GetName() const { return name.key; }
 // Linux XP2 RVA 0x2d04530
 void Territory::SetName(const std::string& value) { name = SavedText{value}; }
 
+// Linux XP2 RVA 0x2d1e380
+Territories::Territories(const Map& grid) : map(grid) {}
+
+// Linux XP2 RVA 0x2d1e1f0
+const Territories& Territories::Get(const map::Instance* parent) { return parent->territories; }
+
+// Linux XP2 RVA 0x2d1e210
+const Territories& Territories::Get(const map::Instance& parent) { return parent.territories; }
+
+// Linux XP2 RVA 0x2d1e250
+Territories& Territories::Edit(map::Instance* parent) { return parent->territories; }
+
+// Linux XP2 RVA 0x2d1e270
+Territories& Territories::Edit(map::Instance& parent) { return parent.territories; }
+
+// Linux XP2 RVA 0x2ccef60
+Id Territories::GetCount() const { return Id(entries.size()); }
+
+// Linux XP2 RVA 0x2d1e430
+Id Territories::GetLandCount() const {
+    Id count = 0;
+    for (const auto& [slot, t] : entries)
+        count += t.GetPrimaryTerrainClass() != TerrainClass::water;
+    return count;
+}
+
+// Linux XP2 RVA 0x2d1e4e0
+Id Territories::GetCountOfSize(Id minimum, bool land_only) const {
+    Id count = 0;
+    for (const auto& [slot, t] : entries)
+        if (t.GetPlotCount() >= minimum && (!land_only || t.GetPrimaryTerrainClass() != TerrainClass::water))
+            ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2d1e5c0
+const Territory* Territories::Get(Id id) const { return Find(id); }
+
+// Linux XP2 RVA 0x2d1e5d0
+Territory* Territories::Get(Id id) { return const_cast<Territory*>(Find(id)); }
+
+// Linux XP2 RVA 0x2d1e5e0
+Territory* Territories::Add() {
+    Id slot;
+    if (recycled.empty()) {
+        while (next_slot <= UINT16_MAX && entries.contains(next_slot)) ++next_slot;
+        if (next_slot > UINT16_MAX) throw std::overflow_error("territory slots exhausted");
+        slot = next_slot++;
+    } else {
+        slot = recycled.back();
+        recycled.pop_back();
+    }
+    auto& t = entries.try_emplace(slot).first->second;
+    serial += 0x10000u;
+    t.id = Id(serial | Hash(slot));
+    return &t;
+}
+
+// Linux XP2 RVA 0x2d1e610
+void Territories::Remove(Id id) {
+    const auto slot = std::uint16_t(id);
+    if (entries.erase(slot)) recycled.push_back(slot);
+}
+
+// Linux XP2 RVA 0x2d1ea50
+const Territory* Territories::GetAtPlot(Id plot) const {
+    if (Hash(plot) >= by_plot.size() || by_plot[plot] == -1) return nullptr;
+    return Find(by_plot[plot]);
+}
+
+// Linux XP2 RVA 0x2d1eaa0
+const Territory* Territories::GetAtPlot(PlotCoord p) const {
+    return GetAtPlot(GetParent().GetPlotIndex(p));
+}
+
+// Linux XP2 RVA 0x2d1e620
+const Territory* Territories::First(Id& cursor, bool reverse) const {
+    const auto last = entries.empty() ? 0 : Id(entries.rbegin()->first);
+    cursor = reverse ? std::max(last, next_slot - 1) : 0;
+    return Next(cursor, reverse);
+}
+
+// Linux XP2 RVA 0x2d1e640
+Territory* Territories::First(Id& cursor, bool reverse) {
+    return const_cast<Territory*>(std::as_const(*this).First(cursor, reverse));
+}
+
+// Linux XP2 RVA 0x2d1e660
+const Territory* Territories::Next(Id& cursor, bool reverse) const {
+    const auto last = std::max(entries.empty() ? 0 : Id(entries.rbegin()->first), next_slot - 1);
+    while (reverse ? cursor >= 0 : cursor <= last) {
+        const Id slot = cursor;
+        cursor += reverse ? -1 : 1;
+        if (const auto* t = Find(slot)) return t;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2d1e680
+Territory* Territories::Next(Id& cursor, bool reverse) {
+    return const_cast<Territory*>(std::as_const(*this).Next(cursor, reverse));
+}
+
+// Linux XP2 RVA 0x2d1e6a0
+const Territory* Territories::FindLargest(bool water) const {
+    const Territory* largest = nullptr;
+    Id size = 0;
+    for (const auto& [slot, t] : entries) {
+        if ((t.GetPrimaryTerrainClass() == TerrainClass::water) != water) continue;
+        if (t.GetPlotCount() > size) {
+            size = t.GetPlotCount();
+            largest = &t;
+        }
+    }
+    return largest;
+}
+
+// Linux XP2 RVA 0x2d1e770
+Id Territories::GetSizeNthSmallest(Id n, bool must_be_land) {
+    if (n <= 0 || n > GetCount()) return -1;
+    // XP2 keeps water when the flag is set and compares sizes with signed greater-than.
+    std::vector<Id> sizes;
+    sizes.reserve(entries.size());
+    for (const auto& [slot, t] : entries)
+        if (!must_be_land || t.GetPrimaryTerrainClass() == TerrainClass::water)
+            sizes.push_back(t.GetPlotCount());
+    if (n > Id(sizes.size())) return -1;
+    std::ranges::sort(sizes, std::greater{});
+    return sizes[n - 1];
+}
+
 // Linux XP2 RVA 0x2d1e8f0
 void Territories::Initialize() {
     by_plot.assign(map.GetPlotCount(), -1);
@@ -327,6 +459,8 @@ void Territories::Initialize() {
 // Linux XP2 RVA 0x2d1e940
 void Territories::Uninitialize() {
     entries.clear();
+    recycled.clear();
+    serial = next_slot = 0;
     by_plot.clear();
 }
 
@@ -334,13 +468,15 @@ void Territories::Uninitialize() {
 void Territories::Reset() {
     by_plot.assign(map.GetPlotCount(), -1);
     entries.clear();
+    recycled.clear();
+    serial = next_slot = 0;
 }
 
 // Linux XP2 RVA 0x2d1fee0
 const Map& Territories::GetParent() const { return map; }
 
 // Linux XP2 RVA 0x2d1f500
-Territory* Territories::Find(Id id) {
+const Territory* Territories::Find(Id id) const {
     if (id == -1) return nullptr;
     const auto it = entries.find(std::uint16_t(id));
     return it == entries.end() ? nullptr : &it->second;
@@ -349,7 +485,7 @@ Territory* Territories::Find(Id id) {
 // Linux XP2 RVA 0x2d1ead0
 Territory* Territories::EditAtPlot(Id plot) {
     if (Hash(plot) >= by_plot.size() || by_plot[plot] == -1) return nullptr;
-    return Find(by_plot[plot]);
+    return Get(by_plot[plot]);
 }
 
 // Linux XP2 RVA 0x2d1eb20
@@ -1672,22 +1808,6 @@ bool c6::terrain::Manager::FillCache(int iPlotIndex, GameCore::Map::Reflection::
 const GameCore::Map::Territory::Container & c6::terrain::Territories::Get() {
     throw "TODO: reconstruct 0x2d1e1d0";
 }
-// XP2 pending 0x2d1e1f0
-const GameCore::Map::Territory::Container & c6::terrain::Territories::Get(const GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2d1e1f0";
-}
-// XP2 pending 0x2d1e210
-const GameCore::Map::Territory::Container & c6::terrain::Territories::Get(const GameCore::Map::IInstance & kParent) {
-    throw "TODO: reconstruct 0x2d1e210";
-}
-// XP2 pending 0x2d1e250
-GameCore::Map::Territory::Container & c6::terrain::Territories::Edit(GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2d1e250";
-}
-// XP2 pending 0x2d1e270
-GameCore::Map::Territory::Container & c6::terrain::Territories::Edit(GameCore::Map::IInstance & kParent) {
-    throw "TODO: reconstruct 0x2d1e270";
-}
 // XP2 pending 0x2d1e290
 void c6::terrain::Territories::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
     throw "TODO: reconstruct 0x2d1e290";
@@ -1695,10 +1815,6 @@ void c6::terrain::Territories::RegisterComponent(const char * pszComponentID, Ga
 // XP2 pending 0x2d1e300
 GameCore::Map::Territory::Container * c6::terrain::Territories::CreateComponent(GameCore::Map::IInstance * pkParent) {
     throw "TODO: reconstruct 0x2d1e300";
-}
-// XP2 pending 0x2d1e380
-c6::terrain::Territories::Territories(GameCore::Map::IInstance * pkParent) {
-    throw "TODO: reconstruct 0x2d1e380";
 }
 // XP2 pending 0x2d1e3e0
 c6::terrain::Territories::~Territories() {
@@ -1715,65 +1831,5 @@ bool c6::terrain::Territories::Read(Serialization::IStream & loadFrom, uint uiBl
 // XP2 pending 0x2d1ea10
 bool c6::terrain::Territories::Write(Serialization::OStream & saveTo) const {
     throw "TODO: reconstruct 0x2d1ea10";
-}
-// XP2 pending 0x2ccef60
-int c6::terrain::Territories::GetCount() const {
-    throw "TODO: reconstruct 0x2ccef60";
-}
-// XP2 pending 0x2d1e430
-int c6::terrain::Territories::GetLandCount() const {
-    throw "TODO: reconstruct 0x2d1e430";
-}
-// XP2 pending 0x2d1e4e0
-int c6::terrain::Territories::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
-    throw "TODO: reconstruct 0x2d1e4e0";
-}
-// XP2 pending 0x2d1e5c0
-const GameCore::Map::Territory::Instance * c6::terrain::Territories::Get(GameCore::Map::Territory::IDType iID) const {
-    throw "TODO: reconstruct 0x2d1e5c0";
-}
-// XP2 pending 0x2d1e5d0
-GameCore::Map::Territory::Instance * c6::terrain::Territories::Get(GameCore::Map::Territory::IDType iID) {
-    throw "TODO: reconstruct 0x2d1e5d0";
-}
-// XP2 pending 0x2d1e5e0
-GameCore::Map::Territory::Instance * c6::terrain::Territories::Add() {
-    throw "TODO: reconstruct 0x2d1e5e0";
-}
-// XP2 pending 0x2d1e610
-void c6::terrain::Territories::Remove(GameCore::Map::Territory::IDType iID) {
-    throw "TODO: reconstruct 0x2d1e610";
-}
-// XP2 pending 0x2d1ea50
-const GameCore::Map::Territory::Instance * c6::terrain::Territories::GetAtPlot(int iPlotIndex) const {
-    throw "TODO: reconstruct 0x2d1ea50";
-}
-// XP2 pending 0x2d1eaa0
-const GameCore::Map::Territory::Instance * c6::terrain::Territories::GetAtPlot(const GameCore::PlotCoord & kLocation) const {
-    throw "TODO: reconstruct 0x2d1eaa0";
-}
-// XP2 pending 0x2d1e620
-const GameCore::Map::Territory::Instance * c6::terrain::Territories::First(int * pIterIdx, bool bRev) const {
-    throw "TODO: reconstruct 0x2d1e620";
-}
-// XP2 pending 0x2d1e640
-GameCore::Map::Territory::Instance * c6::terrain::Territories::First(int * pIterIdx, bool bRev) {
-    throw "TODO: reconstruct 0x2d1e640";
-}
-// XP2 pending 0x2d1e660
-const GameCore::Map::Territory::Instance * c6::terrain::Territories::Next(int * pIterIdx, bool bRev) const {
-    throw "TODO: reconstruct 0x2d1e660";
-}
-// XP2 pending 0x2d1e680
-GameCore::Map::Territory::Instance * c6::terrain::Territories::Next(int * pIterIdx, bool bRev) {
-    throw "TODO: reconstruct 0x2d1e680";
-}
-// XP2 pending 0x2d1e6a0
-const GameCore::Map::Territory::Instance * c6::terrain::Territories::FindLargest(bool bCheckWater) const {
-    throw "TODO: reconstruct 0x2d1e6a0";
-}
-// XP2 pending 0x2d1e770
-int c6::terrain::Territories::GetSizeNthSmallest(int n, bool bMustBeLand) {
-    throw "TODO: reconstruct 0x2d1e770";
 }
 #endif // XP2 scaffold
