@@ -2,11 +2,11 @@
 
 ## Current implementation estimate
 
-At `a2b4df87` the project records 19,530 implemented addresses and 40 partials.
-The stock walk reaches 38,450 addresses, including 14,503 with records and
-14 partials. The role screen selects 607 undocumented addresses, including
-279 closures. After folding closures there are **328 distinct pending
-functions** on the stock path and **603** in the union with both
+At `210b8478` the project records 19,908 implemented addresses and 40 partials.
+The stock walk reaches 38,450 addresses, including 14,704 with records and
+14 partials. The role screen selects 426 undocumented addresses, including
+279 closures. After folding closures there are **147 distinct pending
+functions** on the stock path and **294** in the union with both
 sensitivity scenarios. These totals exclude partials.
 
 Run `python3 tools/graph_scope.py` to refresh the counts in
