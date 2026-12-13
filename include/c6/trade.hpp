@@ -60,6 +60,8 @@ struct Route {
     bool finalizing = false;
 
     void Initialize(Int number, Int start, UnitID unit, CityID from, CityID to, Int yields);
+    [[nodiscard]] CityID GetOriginCity() const;
+    [[nodiscard]] CityID GetDestinationCity() const;
     void AdjustOriginYieldAmount(Int yield, Int delta);
     void AdjustDestinationYieldAmount(Int yield, Int delta);
     Int GetOriginYieldBonus(Int yield) const;
@@ -102,6 +104,7 @@ struct Graph {
     bool HasRoute(CityID from, CityID to, UnitID trader) const;
     bool RemoveRouteByCityPair(CityID from, CityID to, Route& removed);
     void RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed);
+    void IterateOutgoingRoutes(CityID city, const std::function<void(const Route&)>& visit) const;
     Int CountOutgoingRoutes(CityID city) const;
     Int CountIncomingRoutes(CityID city) const;
     Int CountOutgoingRoutesYield(Manager& game, CityID city, Int yield) const;
@@ -168,6 +171,7 @@ struct CityTrade {
     std::vector<LocalPlot> hexspace{};
     std::map<Int, CityRates> rates{};
 
+    void IterateOutgoingRoutes(const Manager* game, const std::function<void(const Route&)>& visit) const;
     bool HasActiveTradingPost(Int owner, const Manager& game) const;
     bool HasInactiveTradingPost(Int owner, const Manager& game) const;
     void SetHasConstructedTradingPost(Int owner, bool value, Manager* game);
@@ -395,6 +399,9 @@ struct Manager {
     void DoTurnActivate(Int owner);
     void UpdatePathsForIdleTrader(const Unit& unit);
     void CheckCapacityNotification(Int owner);
+    void IterateOutgoingRoutes(CityID city, const std::function<void(const Route&)>& visit) const;
+    void IterateTempRoutes(const std::function<void(const Route&)>& visit) const;
+    [[nodiscard]] Int CountTempRoutes() const;
     Int CountOutgoingRoutes(Int owner) const;
     Int CountOutgoingRoutesTo(CityID from, Int other) const;
     Int CountOutgoingMajorTradingPartners(CityID city) const;

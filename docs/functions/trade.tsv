@@ -1,4 +1,9 @@
 rva	implementation	test	status	limits
+0x20e0820	c6::trade::Manager::IterateOutgoingRoutes	tests/trade_collections.cpp queries	implemented	-
+0x20e35b0	c6::trade::Route::GetDestinationCity	tests/trade_collections.cpp queries	implemented	-
+0x20e3620	c6::trade::Route::GetOriginCity	tests/trade_collections.cpp queries	implemented	-
+0x2427e40	c6::trade::Manager::CountTempRoutes	tests/trade_collections.cpp queries	implemented	-
+0x28c7d20	c6::trade::CityTrade::IterateOutgoingRoutes	tests/trade_collections.cpp queries	implemented	-
 0x28c85d0	c6::trade::CityTrade::HasActiveTradingPost	tests/trade.cpp expiration	implemented	Initialized city and supplied war state.
 0x28c8680	c6::trade::CityTrade::HasInactiveTradingPost	tests/trade.cpp expiration	implemented	-
 0x28c86d0	c6::trade::CityTrade::SetHasConstructedTradingPost	tests/trade.cpp expiration	implemented	Initialized post slots and supplied signal subscriber.
@@ -13,6 +18,7 @@ rva	implementation	test	status	limits
 0x2bf9400	c6::trade::Edge::RemoveCurrentRoute	tests/trade.cpp graph	implemented	-
 0x2bf94a0	c6::trade::Edge::AddNewPathFromCacheResult	tests/trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
 0x2bf9ad0	c6::trade::Graph::RemoveRouteByCityPair	tests/trade.cpp graph	implemented	City vertices only. Success flag is local.
+0x2bfa910	c6::trade::Graph::IterateOutgoingRoutes	tests/trade_collections.cpp queries	implemented	City edges in supplied adjacency order.
 0x2bfac10	c6::trade::Graph::CountOutgoingRoutes	tests/trade.cpp graph	implemented	City vertices only.
 0x2bfad40	c6::trade::Graph::CountIncomingRoutes	tests/trade.cpp graph	implemented	City vertices only.
 0x2bfae90	c6::trade::Graph::CountOutgoingRoutesYield	tests/trade.cpp city_yields	implemented	City vertices only.
@@ -63,6 +69,7 @@ rva	implementation	test	status	limits
 0x2c0b9a0	c6::trade::Manager::CountOutgoingRoutesTo	tests/trade.cpp eligibility	implemented	-
 0x2c0bac0	c6::trade::Manager::CountOutgoingMajorTradingPartners(CityID)	tests/trade.cpp eligibility	implemented	-
 0x2c0be40	c6::trade::Manager::GetEarliestEndTurnForRoute	tests/trade.cpp expiration	implemented	Resolved duration and current era definition. Supported Economic speeds.
+0x2c0c890	c6::trade::Manager::IterateTempRoutes	tests/trade_collections.cpp queries	implemented	-
 0x2c10290	c6::trade::Manager::MoveTo	tests/trade.cpp movement	implemented	Single trader formation. Placement, road availability, connectivity and annexation use resolved inputs or callbacks.
 0x2c10500	c6::trade::Manager::GetNearestPlayerCity	tests/trade.cpp movement	implemented	-
 0x2c117c0	c6::trade::Route::Initialize	tests/trade.cpp graph, expiration	implemented	-

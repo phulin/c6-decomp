@@ -1,0 +1,34 @@
+rva	implementation	test	status	limits
+0x239a320	c6::modifiers::collections::AllianceTradeRoutes::GetTypeName	tests/trade_collections.cpp snapshots	implemented	-
+0x239a340	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize	tests/trade_collections.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239a620	c6::modifiers::collections::AllianceTradeRoutes::GetItems	tests/trade_collections.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239a930	c6::modifiers::collections::AllianceTradeRoutes::OnTradeRouteAdded	tests/trade_collections.cpp events	implemented	-
+0x239a9d0	c6::modifiers::collections::TradeRoster::MakeTradeRouteObject	tests/trade_collections.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239a9e0	c6::modifiers::collections::AllianceTradeRoutes::OnTradeRouteRemoved	tests/trade_collections.cpp events	implemented	-
+0x239aa80	c6::modifiers::collections::AllianceTradeRoutes::OnPotentialTradeRouteAdded	tests/trade_collections.cpp events	implemented	-
+0x239ab20	c6::modifiers::collections::TradeRoster::MakePotentialTradeRouteObject	tests/trade_collections.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239ab30	c6::modifiers::collections::AllianceTradeRoutes::OnPotentialTradeRouteRemoved	tests/trade_collections.cpp events	implemented	-
+0x239d0a0	c6::modifiers::collections::EmergencyTradeRoutes::GetTypeName	tests/trade_collections.cpp snapshots	implemented	-
+0x239d0c0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize	tests/trade_collections.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239d3a0	c6::modifiers::collections::EmergencyTradeRoutes::GetItems	tests/trade_collections.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239d700	c6::modifiers::collections::EmergencyTradeRoutes::OnTradeRouteAdded	tests/trade_collections.cpp events	implemented	-
+0x239d7d0	c6::modifiers::collections::EmergencyTradeRoutes::OnTradeRouteRemoved	tests/trade_collections.cpp events	implemented	-
+0x239d8a0	c6::modifiers::collections::EmergencyTradeRoutes::OnPotentialTradeRouteAdded	tests/trade_collections.cpp events	implemented	-
+0x239d970	c6::modifiers::collections::EmergencyTradeRoutes::OnPotentialTradeRouteRemoved	tests/trade_collections.cpp events	implemented	-
+0x23ddb50	c6::modifiers::collections::TradeRoster::MakeObject	tests/trade_collections.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x240b5a0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda started	tests/trade_collections.cpp events	implemented	-
+0x240b680	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda preview	tests/trade_collections.cpp events	implemented	-
+0x240b7a0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda ended	tests/trade_collections.cpp events	implemented	-
+0x240b8c0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda finalized	tests/trade_collections.cpp events	implemented	-
+0x240b9a0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda cleared	tests/trade_collections.cpp events	implemented	-
+0x240ba80	c6::modifiers::collections::AllianceTradeRoutes::GetItems lambda first partner	tests/trade_collections.cpp snapshots	implemented	-
+0x240bbb0	c6::modifiers::collections::AllianceTradeRoutes::GetItems lambda second partner	tests/trade_collections.cpp snapshots	implemented	-
+0x240bce0	c6::modifiers::collections::AllianceTradeRoutes::GetItems lambda potential	tests/trade_collections.cpp snapshots	implemented	-
+0x240cbf0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda started	tests/trade_collections.cpp events	implemented	-
+0x240ccd0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda preview	tests/trade_collections.cpp events	implemented	-
+0x240cdf0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda ended	tests/trade_collections.cpp events	implemented	-
+0x240cf10	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda finalized	tests/trade_collections.cpp events	implemented	-
+0x240cff0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda cleared	tests/trade_collections.cpp events	implemented	-
+0x240d0d0	c6::modifiers::collections::EmergencyTradeRoutes::GetItems lambda target	tests/trade_collections.cpp snapshots	implemented	-
+0x240d200	c6::modifiers::collections::EmergencyTradeRoutes::GetItems lambda member	tests/trade_collections.cpp snapshots	implemented	-
+0x240d330	c6::modifiers::collections::EmergencyTradeRoutes::GetItems lambda potential	tests/trade_collections.cpp snapshots	implemented	-

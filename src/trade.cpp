@@ -823,6 +823,37 @@ void Graph::RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& remov
     }
 }
 
+// Linux XP2 RVA 0x20e3620
+CityID Route::GetOriginCity() const { return origin; }
+
+// Linux XP2 RVA 0x20e35b0
+CityID Route::GetDestinationCity() const { return destination; }
+
+// Linux XP2 RVA 0x2bfa910
+void Graph::IterateOutgoingRoutes(CityID city, const std::function<void(const Route&)>& visit) const {
+    // This graph stores city vertices only. Host edge order supplies adjacency order.
+    for (const auto& edge : edges)
+        if (edge.origin == city && edge.active) visit(edge.route);
+}
+
+// Linux XP2 RVA 0x20e0820
+void Manager::IterateOutgoingRoutes(CityID city, const std::function<void(const Route&)>& visit) const {
+    graph.IterateOutgoingRoutes(city, visit);
+}
+
+// Linux XP2 RVA 0x28c7d20
+void CityTrade::IterateOutgoingRoutes(const Manager* game, const std::function<void(const Route&)>& visit) const {
+    if (game) game->IterateOutgoingRoutes(key, visit);
+}
+
+// Linux XP2 RVA 0x2427e40
+Int Manager::CountTempRoutes() const { return static_cast<Int>(temporary.size()); }
+
+// Linux XP2 RVA 0x2c0c890
+void Manager::IterateTempRoutes(const std::function<void(const Route&)>& visit) const {
+    for (const auto& route : temporary) visit(route);
+}
+
 // Linux XP2 RVA 0x2bfac10
 Int Graph::CountOutgoingRoutes(CityID city) const {
     Int n = 0;
