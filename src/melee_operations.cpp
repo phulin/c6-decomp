@@ -830,7 +830,8 @@ void World::AwardPostCombatEffects(const Results& r) const {
         const auto& key = actor->xp.state.unit;
         auto* unit = units.players.at(key.owner).FindByID(key.id);
         if (!unit) return;
-        const auto destination = find_retreat(*actor, false);
+        const auto destination = find_retreat ? find_retreat(*actor, false)
+                                              : FindRetreatWhenKilledPlot(actor, false);
         if (destination.IsValid()) units.Set(*unit, destination, 0, 0);
     };
     for (Slot slot : {Slot::attacker, Slot::defender, Slot::interceptor, Slot::anti_air})

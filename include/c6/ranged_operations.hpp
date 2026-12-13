@@ -10,7 +10,7 @@
 
 namespace c6 { struct FreeCitiesManager; struct PlayerBuildingProduction; }
 namespace c6::city_range_attack { struct District; struct Manager; }
-namespace c6::found_city { struct Record; }
+namespace c6::found_city { struct Player; struct Record; }
 namespace c6::religion { struct GameReligion; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
 namespace c6::unit_pillage { struct World; }
@@ -142,6 +142,16 @@ enum class Step {
     interceptor_defeated, interceptor_death_notice, interception, anti_air
 };
 
+struct RetreatRule {
+    Hash unit;
+    Id building = -1, improvement = -1; // Already resolved definition indices.
+};
+
+struct RetreatSites {
+    const found_city::Player* cities = nullptr;
+    std::vector<Id> improvement_plots{};
+};
+
 struct World {
     unit_sight::Manager& sight;
     Random& gameplay;
@@ -187,6 +197,13 @@ struct World {
     city_transfer::World* territory = nullptr;
     std::map<Id, VictoryBonuses> victory{};
     const PlotDefense* plot_defense = nullptr;
+    std::vector<RetreatRule> retreat_rules{};
+    std::map<Id, RetreatSites> retreats{};
+
+    static void Initialize(const std::function<void(Hash)>& register_log);
+    [[nodiscard]] static bool IsEnemyOrZOC(Id player, PlotCoord, const movement::Placement&);
+    [[nodiscard]] PlotCoord FindRetreatWhenKilledPlot(const Actor*, bool first_valid) const;
+    bool TryForcedRetreat(Actor*, Actor*, const Results&, Hash report_id) const;
 
     static Type GetCombatTypeFromMembers(const Results&);
     static void SetCombatTypeFromMembers(Results*);
@@ -270,7 +287,7 @@ struct World {
     void ResolveCombat(Results&) const;
 
 private:
-    static void strengths(Results&, combat::MeleeContext);
+    void strengths(Results&, combat::MeleeContext) const;
     Id support_modifier(const Unit& defender, const Unit& attacker) const;
     void generate_support(Results&, Random*) const;
     void generate_air_strike(Results&, Type) const;

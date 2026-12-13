@@ -3,10 +3,15 @@
 #include "c6/healing.hpp"
 #include "c6/modifiers.hpp"
 
+#include <array>
+#include <map>
 #include <memory>
 #include <span>
 
 namespace c6::policies { struct Rules; struct PlayerPolicies; }
+namespace c6::diplomacy { struct PlayerDiplomacy; }
+namespace c6::city_range_attack { struct District; }
+namespace c6::ranged_operations { struct District; }
 
 namespace c6::religion {
 struct ReligionStats;
@@ -21,6 +26,43 @@ namespace c6::combat {
 // Signed Q8. Bind live ever-alive players in manager order or supply a resolved count.
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, const religion::GameReligion&,
                                              std::span<const religion::PlayerReligion* const> ever_alive);
+
+struct StrengthRules {
+    // The initialization store at offset 8 has no identified consumer.
+    std::uint32_t state = 0;
+    std::int32_t turn = 0;
+    struct Player {
+        const diplomacy::PlayerDiplomacy* diplomacy = nullptr;
+        bool major = false;
+    };
+    std::map<std::int32_t, Player> players{};
+    void Initialize();
+    [[nodiscard]] std::int32_t GetDiplomaticCombatBonus(const MeleeUnit*, CombatType) const;
+    [[nodiscard]] std::int32_t GetEspionageCombatBonus(const MeleeUnit*, std::int32_t opponent) const;
+};
+
+std::int32_t GetGovernorAgainstDistrictCombatBonus(const MeleeUnit*);
+
+// District queries with a live proposal ID supplied in the context.
+std::int32_t GetAttackStrengthModifier(const MeleeUnit&, const ranged_operations::District&,
+                                       bool ignore_ranged_penalty, const MeleeContext&);
+std::int32_t GetDefenseStrengthModifier(const ranged_operations::District&, const MeleeUnit&,
+                                        const MeleeContext&);
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit&, std::int32_t district_owner,
+                                        bool barbarian, const MeleeContext&);
+
+// Standalone queries create, use and release their own proposal.
+std::int32_t GetAttackStrengthModifier(const MeleeUnit&, const MeleeUnit&, const Map::Plot*, MeleeContext);
+std::int32_t GetAttackStrengthModifier(const MeleeUnit&, const ranged_operations::District&,
+                                       bool ignore_ranged_penalty, const Map::Plot*, MeleeContext);
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit&, const MeleeUnit&, const Map::Plot*, MeleeContext);
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit&, const city_range_attack::District&,
+                                        const Map::Plot*, MeleeContext);
+std::int32_t GetDefenseStrengthModifier(const ranged_operations::District&, const MeleeUnit&,
+                                        MeleeContext, CombatProposals&);
+
+// Signed Q8. Bind the owner's created religion and holy-site count, or
+// the loaded SLOT_MILITARY index and live cards, in MeleeContext::bonus.
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, std::int32_t created_religion,
                                              std::int32_t following_holy_sites);
 std::int32_t GetNumberMilitaryPoliciesCombatBonus(const MeleeUnit*, const policies::Rules&,

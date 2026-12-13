@@ -38,7 +38,7 @@ rva	implementation	test	status	limits
 0x2bd9300	c6::city_range_attack::Manager::CalculateDamage	tests/city_range_attack.cpp damage	implemented	Stock global parameters.
 0x2bd93b0	c6::city_range_attack::Manager::CalculateExperienceEarned	tests/city_range_attack.cpp damage	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
 0x2bd93b0	c6::city_combat::CalculateExperienceEarned	tests/city_range_attack.cpp damage, tests/ranged_operations.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
-0x2bdc950	c6::city_range_attack::Manager::GetDefenseStrengthModifier	tests/city_range_attack.cpp damage	implemented	Ranged combat under stock rules. External additive bonuses, proposal and terrain. Preview text omitted.
+0x2bdc950	c6::city_range_attack::Manager::GetDefenseStrengthModifier	tests/city_range_attack.cpp damage, district_strength	implemented	Ranged combat under stock rules. Bind terrain, proposal and player bonuses. Preview text omitted.
 0x2bdd140	c6::city_range_attack::Manager::GetDistrictStrengthReductionForDamage	tests/city_range_attack.cpp damage	implemented	Stock district multiplier.
-0x2bdefe0	c6::city_range_attack::Manager::GetAttackStrengthModifier	tests/city_range_attack.cpp damage	implemented	Supplied garrison and proposal adjustment. Preview text omitted.
+0x2bdefe0	c6::city_range_attack::Manager::GetAttackStrengthModifier	tests/city_range_attack.cpp damage, district_strength	implemented	Live or supplied garrison and proposal adjustment. Preview text omitted.
 0x2bdfdf0	c6::city_range_attack::Manager::IsBetterDefenderThan	tests/city_range_attack.cpp defenders	implemented	District overload.

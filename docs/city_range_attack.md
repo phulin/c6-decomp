@@ -48,10 +48,9 @@ city ranged strength adjustment. Damage to outer defenses, or to the garrison
 if there are no outer hit points, reduces the attack using the garrison's
 reduction modifier. Unit defense uses the district wound multiplier, then
 fuel. An embarked defender unable to fight stops there. Ranged attacks skip
-river and support bonuses. Supply terrain and the other additive defense
-bonuses in `Modifiers::terrain`, including territory, religion, policies,
-diplomacy and adjacent-unit effects in `other_defense_q8`. Supply proposal
-adjustments separately as whole points. Forget the proposal before the
+river and support bonuses. Bind [strength queries](combat.md#district-strength-and-diplomatic-bonuses)
+in `Modifiers::terrain`. Supply other additive bonuses in `other_defense_q8`.
+Proposal adjustments can use an active ID or supplied whole points. Forget the proposal before the
 single damage roll. The public average calculation skips the draw.
 
 The district overload first binds the source and defender, overwrites the

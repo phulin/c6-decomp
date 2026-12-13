@@ -1710,6 +1710,176 @@ void victory_yields() {
           "defending winner selects own rewards");
 }
 
+void retreat_search() {
+    Fixture f;
+    auto& w = f.combat_world;
+    Hash log = 0;
+    w.Initialize([&](Hash key) { log = key; });
+    check(log == 0x13f5d8ac, "combat log registration");
+    auto& placement = f.placement;
+    check(w.IsEnemyOrZOC(0, to, placement), "enemy on plot bypasses zone query");
+    placement.dead = [](const auto&) { return false; };
+    placement.zoc = [](const auto&) { return true; };
+    auto& terrain = f.terrain.at(f.grid.GetPlotIndex(from));
+    check(w.IsEnemyOrZOC(0, from, placement), "adjacent land zone");
+    terrain.water = true;
+    check(!w.IsEnemyOrZOC(0, from, placement), "land zone misses water");
+    f.d.move.domain = 0;
+    check(w.IsEnemyOrZOC(0, from, placement), "water zone");
+    f.d.move.domain = 2;
+    check(!w.FindRetreatWhenKilledPlot(nullptr, false).IsValid() &&
+          !w.FindRetreatWhenKilledPlot(&f.d.actor, true).IsValid(), "missing unit or definition");
+    f.grants.types.push_back({.hash = 100});
+    auto& sites = w.retreats[enemy];
+    const PlotCoord far{12, 12}, close{19, 12}, equal{17, 12}, blocked{18, 13};
+    const auto index = [&](PlotCoord p) { return f.grid.GetPlotIndex(p); };
+    auto& city = f.cities.players[enemy].cities.try_emplace(22, WorkerCityID{enemy, 22},
+        f.grants.State(enemy).religion).first->second;
+    city.buildings.entries.resize(2);
+    city.buildings.SetBuildingLocation(0, index(to));
+    city.buildings.SetBuildingLocation(1, index(far));
+    sites.cities = &f.cities.players[enemy];
+    w.retreat_rules = {{101, 1, 6}, {100, 0, -1}, {100, 1, 7}};
+    sites.improvement_plots = {-1, index(to), index(blocked), index(close), index(equal)};
+    for (auto p : {to, blocked, close, equal}) f.tiles.plots.at(index(p)).improvement = 7;
+    f.terrain.at(index(blocked)).impassable = true;
+    check(w.FindRetreatWhenKilledPlot(&f.d.actor, true) == far &&
+          w.FindRetreatWhenKilledPlot(&f.d.actor, false) == close,
+          "probe takes first valid building, placement chooses nearest and keeps first tie");
+    f.tiles.plots.at(index(close)).pillaged = true;
+    check(w.FindRetreatWhenKilledPlot(&f.d.actor, false) == equal, "pillaged improvements skipped");
+    f.tiles.plots.at(index(equal)).improvement = 6;
+    f.terrain.at(index(far)).impassable = true;
+    check(!w.FindRetreatWhenKilledPlot(&f.d.actor, false).IsValid(), "no valid site");
+    f.tiles.plots.at(index(close)).pillaged = false;
+    auto r = f.result();
+    f.d.unit.health.damage = 95;
+    check(w.GenerateCombatResults(r, nullptr) && r.defense.GetFlag(0) &&
+          r.GetFinalDamageTo(Slot::defender) == 99, "matching retreat definition protects last point");
+    f.grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{}; };
+    w.AwardPostCombatEffects(r);
+    check(f.d.orders.operations.location == close && f.gameplay.calls == 601,
+          "post-combat placement reruns search without a draw");
+}
+
+void forced_retreat() {
+    Fixture f;
+    auto& w = f.combat_world;
+    auto& a = f.a;
+    auto& d = f.d;
+    auto r = f.result();
+    auto retreat = [&] { return w.TryForcedRetreat(&a.actor, &d.actor, r, 1); };
+    check(!retreat() && !w.TryForcedRetreat(nullptr, &d.actor, r, 1), "tie or missing attacker");
+    r.SetDamageTo(Slot::attacker, 15);
+    r.SetDamageTo(Slot::defender, 20);
+    d.move.combat = 0;
+    check(!retreat(), "noncombat defender");
+    d.move.combat = 20;
+    d.orders.formation = nullptr;
+    check(!retreat(), "no formation");
+    d.orders.formation = &d.group;
+    using Direction = Hexspace::Direction;
+    const auto dir = Direction::TurnAround(f.grid.GetDirectionToPlot(to, from));
+    const auto beyond = f.grid.GetAdjacentPlotLocation(to, dir);
+    const auto right = f.grid.GetAdjacentPlotLocation(to, Direction::TurnRight(dir));
+    const auto left = f.grid.GetAdjacentPlotLocation(to, Direction::TurnLeft(dir));
+    ops::MoveServices defense{d.player, f};
+    d.orders.moves = &defense;
+    std::vector<PlotCoord> tried;
+    auto chosen = initialization::invalid;
+    defense.validate = [&](const auto&, PlotCoord p, auto, auto*, auto, auto) {
+        tried.push_back(p);
+        return int(p == chosen);
+    };
+    r.SetCombatStrength(Slot::attacker, 18);
+    r.SetStrengthModifier(Slot::attacker, 2);
+    r.SetCombatStrength(Slot::defender, 21);
+    r.SetStrengthModifier(Slot::defender, -1);
+    d.unit.health.damage = 20;
+    check(!retreat() && tried == std::vector<PlotCoord>{beyond, right, left} &&
+          d.unit.health.damage == 44 && f.gameplay.calls == 601 && r.GetDamageTo(Slot::defender) == 20,
+          "blocked retreat applies average damage difference without mutating results or RNG");
+    tried.clear();
+    r.SetDamageTo(Slot::defender, 55);
+    check(!retreat() && d.unit.health.damage == 33, "negative pushback difference is applied");
+    tried.clear();
+    d.orders.operations.location = center;
+    a.orders.operations.location = approach;
+    check(!retreat() && tried.empty() && d.unit.health.damage == 33, "map edge bypasses side plots and damage");
+    d.orders.operations.location = to;
+    a.orders.operations.location = from;
+
+    defense.finder = &f.finder;
+    chosen = left;
+    std::string order;
+    defense.placement = [&](ops::Manager& m, PlotCoord p, Hash flags, Hash validate) {
+        check(&m == &d.orders && p == chosen && flags == 1 && !validate, "defender placement");
+        order += 'D';
+        m.operations.SetNeedsMovementCompletion(true);
+        m.operations.location = m.formation->location = p;
+        return 1;
+    };
+    f.moves.placement = [&](ops::Manager& m, PlotCoord p, Hash flags, Hash validate) {
+        check(&m == &a.orders && p == to && flags == 1 && !validate &&
+              !d.orders.operations.GetNeedsMovementCompletion(), "defender completes before attacker");
+        order += 'A';
+        m.operations.SetNeedsMovementCompletion(true);
+        m.operations.location = m.formation->location = p;
+        return 1;
+    };
+    Fighter victim{f.grants.State(enemy), enemy, 99, to, f.promotions, f};
+    victim.move.combat = 0;
+    victim.move.religious_strength = 25;
+    victim.move.religion = 4;
+    Fighter spy{f.grants.State(enemy), enemy, 98, to, f.promotions, f};
+    spy.move.combat = 0;
+    spy.unit.type = 1;
+    f.grants.types.resize(2);
+    f.grants.types[1].spy = true;
+    f.grants.occupants.AddUnit({enemy, 98}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({enemy, 99}, to, 0, f.grid);
+    w.actor = [&](const Unit& u) -> Actor& {
+        if (&u == &victim.move) return victim.actor;
+        if (&u == &spy.move) return spy.actor;
+        return &u == &d.move ? d.actor : a.actor;
+    };
+    a.group.formation.can_capture = true;
+    auto& effects = f.moves.captures;
+    effects.try_capture = [&](auto& unit, auto& captor, PlotCoord p) {
+        check(&unit == &victim.orders && &captor == &a.orders && p == to &&
+              captor.operations.GetNeedsMovementCompletion(), "capture before attacker completion");
+        order += 'C';
+        return 0;
+    };
+    effects.kill = [&](auto&, bool delay, Id who) { check(delay && !who, "capture failure"); order += 'K'; };
+    effects.notify = [&](auto&, auto&, Hash kind, PlotCoord p) {
+        check(kind == 0x3f11d594 && p == to, "death notice");
+        order += 'N';
+    };
+    effects.impact = [&](Id winner, Id religion, PlotCoord p, Id owner, bool killed) {
+        check(winner == -1 && religion == 4 && p == to && !owner && killed, "religious impact");
+        order += 'R';
+    };
+    check(retreat() && order == "DACKNR" && tried == std::vector<PlotCoord>{beyond, right, left} &&
+          d.orders.operations.location == left && !a.orders.operations.GetNeedsMovementCompletion() &&
+          f.gameplay.calls == 601, "left fallback, spy excluded, capture failure ordering");
+
+    Fixture blocked;
+    auto hit = blocked.result();
+    hit.type = Type::ranged;
+    hit.SetDamageTo(Slot::defender, 20);
+    hit.SetCombatStrength(Slot::attacker, 20);
+    hit.SetCombatStrength(Slot::defender, 20);
+    ops::MoveServices services{blocked.d.player, blocked};
+    blocked.d.orders.moves = &services;
+    services.validate = [](const auto&, PlotCoord, auto, auto*, auto, auto) { return 0; };
+    blocked.a.actor.force_retreat = true;
+    blocked.combat_world.ResolveCombat(hit);
+    check(blocked.d.unit.health.damage == 44 && blocked.hits == std::vector<Id>{enemy, enemy} &&
+          blocked.gameplay.calls == 601 && std::ranges::find(blocked.stages, Stage::force_retreat) == blocked.stages.end(),
+          "resolution applies the second hit through live movement and health services");
+}
+
 void retreat_placement() {
     Fixture f;
     auto& w = f.combat_world;
@@ -1795,6 +1965,8 @@ int main() {
         victory_points();
         victory_loyalty();
         victory_yields();
+        retreat_search();
+        forced_retreat();
         retreat_placement();
         archive();
         wall_modifiers();

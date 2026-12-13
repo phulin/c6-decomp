@@ -2,6 +2,8 @@
 #include "city_combat.hpp"
 
 #include "c6/city_combat_state.hpp"
+#include "c6/combat_strength.hpp"
+#include "c6/stats.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/espionage.hpp"
 #include "c6/fortify.hpp"
@@ -124,6 +126,74 @@ bool RangeAttack::UpdatesEndTurnBlockingState() {
 
 namespace city_range_attack {
 
+// Linux XP2 RVA 0x2920550
+const Unit* District::GetGarrisonedUnit() const {
+    if (!complete || internal_only) return nullptr;
+    if (!strength) return garrison;
+    const auto* best = strength->placement.GetBestDefender(location, -1, -1, nullptr, 0);
+    return best && fortify::IsCombat(*best) ? strength->resolve(*best) : nullptr;
+}
+
+// Linux XP2 RVA 0x29204f0
+bool District::HasGarrisonedUnit() const {
+    return GetGarrisonedUnit() != nullptr;
+}
+
+// Linux XP2 RVA 0x291f950
+Int District::GetBaseDefenseStrength() const {
+    if (combat.hit_points.value_or(0) <= 0) return 0;
+    if (!strength) throw std::logic_error("district defense requires a strength binding");
+    const auto owner = defenses.free_cities ? city.identity.original_owner : key.owner;
+    const auto& player = strength->units.players.at(owner);
+    const auto trained = player.statistics ? player.statistics->GetMaxMeleeStrengthTrained() : player.max_melee;
+    return Q8(Add(trained, -10));
+}
+
+// Linux XP2 RVA 0x291fa60
+Int District::GetBaseDefenseStrengthModifiers(bool ignore_garrison) const {
+    const auto base = GetBaseDefenseStrength();
+    if (combat.hit_points.value_or(0) <= 0) return 0;
+    Int total = 0;
+    // This lookup always runs and excludes air. It has no completion or internal-only test.
+    const auto* best = strength->placement.GetBestDefender(location, -1, -1, nullptr, 0x10);
+    if (best && !ignore_garrison) {
+        const auto* unit = strength->resolve(*best);
+        if (!unit) throw std::logic_error("district defender missing from unit roster");
+        const auto& health = unit->health;
+        const auto wound = combat::GetStrengthReductionForDamage(Multiply(health.damage, 100) / 100,
+            health.GetStrengthReductionForDamageModifier());
+        const Int adjusted = Int(Hash(Q8(health.GetCombat())) - Hash(wound));
+        if (adjusted > base) total = Int(Hash(adjusted) - Hash(base));
+    }
+    if (combat.HasWalls(OuterHP())) {
+        Int walls = 0;
+        for (std::size_t i = 0; i < strength->outer_strength.size(); ++i)
+            if (city.GetBuildings().HasBuilding(Int(i))) walls = Add(walls, strength->outer_strength[i]);
+        if (walls > 0) total = Add(total, Q8(Add(walls, city.GetCombat().GetOuterDefenseStrengthModifier())));
+    }
+    Int districts = 0;
+    const auto& roster = city.GetDistricts();
+    for (auto id : roster) {
+        const auto* work = roster.Find(id);
+        if (!work || !work->state.complete || work->state.pillaged) continue;
+        const auto type = static_cast<std::size_t>(work->state.type);
+        if (type >= strength->city_strength.size()) throw std::out_of_range("district strength definition");
+        districts = Add(districts, strength->city_strength[type]);
+    }
+    if (districts > 0) total = Add(total, Q8(districts));
+    if (strength->most_tokens) {
+        const auto envoys = strength->most_tokens(key.owner);
+        if (envoys && *envoys > 0) total = Add(total, Q8(*envoys));
+    }
+    return Add(total, Q8(city.GetCombat().GetInnerDefenseStrengthModifier()));
+}
+
+// Linux XP2 RVA 0x29200f0
+Int District::GetDefenseStrength(bool ignore_garrison) const {
+    const auto base = GetBaseDefenseStrength();
+    return Add(base, GetBaseDefenseStrengthModifiers(ignore_garrison));
+}
+
 Int District::OuterHP() const {
     return city.turn.combat.GetOuterDefenseHitPoints(defenses, city.buildings);
 }
@@ -211,32 +281,25 @@ Int Manager::GetAttackStrengthModifier(const District& source, const Modifiers& 
     const auto maximum = state.GetMaxDamage(defense, outer);
     if (!maximum) throw std::invalid_argument("attacking district without hit points");
     const auto percent = Int(Hash(state.GetDamage(defense)) * 100) / maximum;
-    const auto reduction = source.garrison ? source.garrison->health.reduction_percent : 0;
+    const auto* garrison = source.GetGarrisonedUnit();
+    const auto reduction = garrison ? garrison->health.GetStrengthReductionForDamageModifier() : 0;
     const auto penalty = GetDistrictStrengthReductionForDamage(percent, reduction);
     // XP2 adds this modifier again after computing the district's base strength.
     const auto bonus = state.has_city ? source.city.turn.combat.GetRangedStrikeStrengthModifier() : 0;
-    return Int(Hash(Q8(Add(bonus, mods.proposed_attack))) - Hash(penalty));
+    auto total = Add(bonus, mods.proposed_attack);
+    if (const auto* manager = mods.terrain.proposals)
+        if (const auto* info = manager->GetCombatInfo(mods.terrain.proposal_id)) total = Add(total, info->attack);
+    return Int(Hash(Q8(total)) - Hash(penalty));
 }
 
-// Other defense bonuses are supplied in terrain.other_defense_q8.
 // Linux XP2 RVA 0x2bdc950
 Int Manager::GetDefenseStrengthModifier(const Unit& target, const Modifiers& mods) {
     auto defender = target.health;
-    auto total = Hash(0) - Hash(GetDistrictStrengthReductionForDamage(defender.damage, defender.reduction_percent));
-    if (defender.major && defender.fuel_reduction > 0) total -= Q8(defender.fuel_reduction);
-    if (defender.embarked && !defender.can_fight_embarked) return Int(total);
-
     defender.fortify_turns = fortify::GetFortifyTurns(target.operations);
     auto terrain = mods.terrain;
-    terrain.river_crossing = false;
-    total += combat::GetBonusesVsOpponent(defender, mods.attacker_barbarian);
-    total += combat::GetTerrainBonus({}, terrain);
-    total += combat::GetFortificationBonus(defender);
-    total += combat::GetUnusedMovementCombatBonus(defender);
-    total += combat::GetCityFriendlyCombatBonus(defender, terrain);
-    total += terrain.other_defense_q8;
-    total += Q8(mods.proposed_defense);
-    return Int(total);
+    terrain.type = combat::CombatType::ranged;
+    terrain.other_defense_q8 = Add(terrain.other_defense_q8, Q8(mods.proposed_defense));
+    return combat::GetDefenseStrengthModifier(defender, mods.attacker_owner, mods.attacker_barbarian, terrain);
 }
 
 // Linux XP2 RVA 0x2bd9300
@@ -269,7 +332,9 @@ bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, Random*
     auto& d = result.defender;
     a.strength.base_q8 = source.Strength();
     d.strength.base_q8 = Q8(unit.health.GetCombat());
-    const auto modifiers = propose ? propose(result) : Modifiers{};
+    auto modifiers = propose ? propose(result) : Modifiers{};
+    modifiers.attacker_owner = source.key.owner;
+    modifiers.attacker_barbarian |= source.barbarian;
     a.strength.modifier_q8 = GetAttackStrengthModifier(source, modifiers);
     d.strength.modifier_q8 = GetDefenseStrengthModifier(unit, modifiers);
     if (forget) forget();
@@ -611,9 +676,14 @@ void AdjustRetreats(const World& world, Results& r) {
     adjust({side(Slot::attacker), side(Slot::defender), side(Slot::interceptor), side(Slot::anti_air)},
         [&](auto index) {
             auto* actor = r.GetUnit(Slot(index));
-            if (!actor->retreat_when_killed) return false;
+            if (!actor->retreat_when_killed) {
+                const auto* def = actor->xp.state.unit.GetDefinition(world.sight.units);
+                if (!def || std::ranges::none_of(world.retreat_rules,
+                    [&](const auto& row) { return row.unit == def->hash; })) return false;
+            }
             r.EditCombatMember(Slot(index))->SetFlag(0, true);
-            return world.find_retreat(*actor, true).IsValid();
+            return (world.find_retreat ? world.find_retreat(*actor, true)
+                                       : world.FindRetreatWhenKilledPlot(actor, true)).IsValid();
         }, [&](auto index, Id damage) { r.SetDamageFrom(Slot(index), damage); });
 }
 

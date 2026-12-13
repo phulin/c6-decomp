@@ -300,6 +300,7 @@ struct CombatMap {
 };
 
 struct CombatProposals;
+struct StrengthRules;
 struct CityCombatPlots;
 
 // Callees whose player or map state is managed outside the strength rules.
@@ -336,6 +337,7 @@ struct MeleeContext {
     std::function<std::int32_t(bool, bool)> experience{};
     std::function<std::uint32_t()> defender_count{};
     const CityCombatPlots* cities = nullptr;
+    const StrengthRules* rules = nullptr;
 };
 
 // Bonus and penalty helpers return raw signed Q8.

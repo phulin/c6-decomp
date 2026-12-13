@@ -89,6 +89,51 @@ XP or assumes fewer than two defenders. The queued operation has its own
 XP and defender count bindings. Attack legality, resolution, death,
 movement and notification dispatch remain separate.
 
+## District strength and diplomatic bonuses
+
+The [strength records](functions/combat_strength.tsv) cover standalone
+queries and the live district path. Bind `MeleeContext::rules` to read
+diplomatic combat effects and reciprocal visibility from the same live
+`PlayerDiplomacy`. Supply the event turns for each diplomatic source
+and refresh `StrengthRules::turn` with the game. Sources 1 through 6 and
+8 qualify when the event turn is positive. The final turn is inclusive.
+Only a religious combat type selects the religious rows. Both players
+must be major for the visibility bonus. The unit's per-level amount uses
+its full visibility and its higher-visibility amount applies to a positive
+difference. Without this binding the two queries use the bonus hook.
+
+For live district defense, bind `ranged_operations::District::strike` and
+attach `DistrictStrength` to the strike district. Keep the damage views
+synchronized. Supply building outer strength and district city strength in
+definition order, the live placement and unit lookup, and the most envoys
+received if the player accepts influence. Initialize the city's district
+list and player lookup. The rules use the original owner's training record
+for Free Cities. They subtract ten from the trained maximum. The defender
+lookup with flag 16 can replace that base with a stronger wounded unit.
+Ordinary garrison queries use flags zero and check completion and internal
+district status. Walls require a positive sum from owned buildings before
+the outer city adjustment applies. Completed intact districts contribute
+a positive combined sum. The stock envoy rate is one. The signed inner
+city adjustment applies last.
+
+The attack against a district skips unit flanking and the ordinary city
+combat bonus. It still checks friendly city bonuses and positive district
+bonuses on units without religious strength. The defense query always
+uses garrison damage, including when outer defenses are targeted. Its
+terrain and proposal adjustments are separate from the base modifiers.
+Bind `World::proposals` to create one shared proposal for the pair. For a
+standalone query pass the plot and a context with a proposal manager.
+The standalone district defense overload takes the manager directly and
+proposes combat with a null plot.
+
+Evidence comes from the Linux `city-siege-strength-source.json`,
+`city-ranged-source.json` and `city-melee-source.json` research, the
+pinned XP2 instructions and stock global parameters. The diplomatic
+source dispatch table at `0x2f59960` skips source 7. Combat rules
+initialization clears one word whose meaning remains unknown. Manager
+initialization only registers a log. Synthetic checks cover the new
+calculations and proposal lifetimes. No original-engine comparison ran.
+
 ## Instruction evidence
 
 RVAs refer to the supplied Linux XP2 library, SHA-256

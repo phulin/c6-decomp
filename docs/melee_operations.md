@@ -73,13 +73,42 @@ defender must die. Bind the shared `World::people` and each player's
   -100 when nonpositive. Later rows retain that value, even if the era
   check skipped the religious grant.
 * The four retreat flags apply even outside these combat types. Each
-  flagged unit gets a second `find_retreat` call with false, in attacker,
+  flagged unit gets a second search with false, in attacker,
   defender, interceptor and anti-air order. A valid result runs the live
   starting grants placement with both flags zero. Bind its map queries
   and movement subscribers. Keep actors alive until resolution ends.
 
 These branches have synthetic tests against the pinned Linux instructions.
-Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Retreat search, forced retreat, capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
+Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
+
+### Retreat searches and forced movement
+
+Supply `World::retreat_rules` in definition order with building and
+improvement references resolved to indices. Bind the owner's live city
+roster and ordered improvement plot indices in `World::retreats`. The
+probe stops at the first valid location. Placement searches again for
+the closest location, keeping the first on a tie. Each rule visits
+buildings before improvements, excludes the origin and requires placement
+status one with option 8. Pillaged improvements are skipped. The optional
+`find_retreat` override still supports externally resolved searches.
+
+For forced retreat bind both operation managers to their movement
+services, including the defender's pathfinder and the attacker's capture
+callbacks. Without those services resolution emits the existing
+`force_retreat` step. The defender must be a combat unit that took more
+damage than the attacker. The search tests straight away, right and
+left in order. A missing first plot ends the attempt. Three blocked
+directions cause a second damage change based on average damage with
+ten extra attack strength, minus the original hit. This can reduce damage.
+A successful retreat completes defender movement before moving the
+attacker and checking occupants for capture in reverse order.
+
+The pinned XP2 instructions at `0x28cf430`, `0x28d56d0` and the resolution
+call site at `0x28cbef3` support these paths. The [function records](functions/combat_strength.tsv)
+link to synthetic tests of location ordering, both damage signs, capture
+callbacks, completion and unchanged gameplay RNG. The separate
+`IsEnemyOrZOC` query can supply the lifetime manager's siege check using
+the same placement world. No live retreat comparison ran.
 
 ## Unit evidence
 
@@ -169,7 +198,8 @@ remain external.
 
 Bind `World::district` to the live site, its `TurnDistrict` and the same
 `CityEndEffects` used by city upkeep. Keep the placement and combat views
-consistent, including whether a district is the city center. Supply the
+consistent, including whether a district is the city center. Bind the
+[live defense queries](combat.md#district-strength-and-diplomatic-bonuses) or supply the
 district's base and modifier strengths, the garrison's wound reduction
 modifier and the [district defense inputs](ranged_operations.md#district-defenses).
 The strength proposal ends before the rolls. XP2

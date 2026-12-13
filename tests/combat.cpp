@@ -1,4 +1,5 @@
 #include "c6/combat.hpp"
+#include "c6/diplomacy.hpp"
 #include "c6/combat_strength.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/random.hpp"
@@ -1018,6 +1019,71 @@ void check_read_combat_inputs()
     check(static_cast<bool>(input >> seed >> calls) && seed == 115 && calls == 42, "leave random arguments available");
 }
 
+void check_strength_rules()
+{
+    using namespace c6::combat;
+    StrengthRules rules;
+    rules.state = 55;
+    rules.turn = 12;
+    rules.Initialize();
+    check(!rules.state && rules.turn == 12, "initialize resets only the rules word");
+    c6::diplomacy::PlayerDiplomacy first, second;
+    for (int source = 0; source <= 9; ++source)
+        first.AddDiplomaticCombatModifier(source, 2, source, false);
+    first.AddDiplomaticCombatModifier(2, 1, -3, true);
+    first.AddDiplomaticCombatModifier(3, 1, 5, false);
+    first.source_turn.fill(10);
+    check(first.combat_modifiers.size() == 12 && first.combat_modifiers.back().amount == 5 &&
+        first.GetCurrentDiplomaticCombatModifier(false, 12) == 29 &&
+        first.GetCurrentDiplomaticCombatModifier(true, 11) == -3 &&
+        first.GetCurrentDiplomaticCombatModifier(true, 12) == 0, "source filter and inclusive expiry");
+    first.source_turn[1] = 0;
+    first.source_turn[2] = 11;
+    check(first.GetCurrentDiplomaticCombatModifier(false, 12) == 28, "zero event excluded");
+    rules.players[1] = {&first, true};
+    rules.players[2] = {&second, true};
+    MeleeUnit a{.owner = 1}, d{.owner = 2};
+    check(rules.GetDiplomaticCombatBonus(&a, CombatType::melee) == 28 * 256 &&
+        rules.GetDiplomaticCombatBonus(&a, CombatType::religious) == -3 * 256 &&
+        !rules.GetDiplomaticCombatBonus(nullptr, CombatType::melee), "diplomacy reason and unit gate");
+    first.visibility[2] = 4;
+    second.visibility[1] = 1;
+    a.ChangeEachDiploVizCombatModifier(1);
+    a.ChangeHigherDiploVizCombatModifier(3);
+    check(rules.GetEspionageCombatBonus(&a, 2) == 13 * 256 &&
+        !rules.GetEspionageCombatBonus(&a, -1) && !rules.GetEspionageCombatBonus(nullptr, 1),
+        "visibility advantage and absolute term");
+    first.visibility[2] = 1;
+    second.visibility[1] = 3;
+    check(rules.GetEspionageCombatBonus(&a, 2) == 256, "negative advantage ignored");
+    rules.players[2].major = false;
+    check(!rules.GetEspionageCombatBonus(&a, 2), "major opponent required");
+    a.ChangeCombatBonusAgainstDistrict(5);
+    check(GetGovernorAgainstDistrictCombatBonus(&a) == 5 * 256, "district attack bonus");
+    a.religious_strength = 1;
+    check(!GetGovernorAgainstDistrictCombatBonus(&a), "religious unit excluded");
+    a.religious_strength = 0;
+    a.ChangeCombatBonusAgainstDistrict(-7);
+    check(!GetGovernorAgainstDistrictCombatBonus(&a), "nonpositive district bonus");
+    CombatProposals proposals;
+    MeleeContext context;
+    context.rules = &rules;
+    context.proposals = &proposals;
+    c6::Map map{5, 5, false, false};
+    const auto* target = map.GetPlot(1, 1);
+    std::string order;
+    proposals.proposed = [&](auto, auto& info) {
+        check(info.plot == target && info.type == CombatType::melee, "standalone target");
+        order += 'P';
+        info.attack = 2;
+        info.defense = -4;
+    };
+    proposals.destroyed = [&](auto, auto&) { order += 'F'; };
+    check(GetAttackStrengthModifier(a, d, target, context) == 30 * 256 &&
+        GetDefenseStrengthModifier(d, a, target, context) == -4 * 256 &&
+        order == "PFPF" && proposals.GetCollection().empty(), "independent attack and defense proposals");
+}
+
 void check_command()
 {
     const std::string valid = "256 256 100 0 0 4294967295 256 1 24 -2147483648 2147483647 +0";
@@ -1077,6 +1143,7 @@ int main()
         check_damage_parameters();
         check_random();
         check_read_combat_inputs();
+        check_strength_rules();
         check_command();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

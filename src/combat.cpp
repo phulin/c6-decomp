@@ -1,6 +1,9 @@
 #include "c6/combat.hpp"
 #include "c6/combat_strength.hpp"
 #include "c6/city_combat_state.hpp"
+#include "c6/city_range_attack.hpp"
+#include "c6/ranged_operations.hpp"
+#include "c6/diplomacy.hpp"
 #include "c6/found_city.hpp"
 #include "c6/fortify.hpp"
 #include "c6/policies.hpp"
@@ -798,6 +801,44 @@ std::int32_t GetUnusedMovementCombatBonus(const MeleeUnit& unit)
     return amount > 0 ? q8_multiply(unit.remaining_moves_q8, q8(amount)) : 0;
 }
 
+// Linux XP2 RVA 0x2bd8930
+void StrengthRules::Initialize()
+{
+    state = 0;
+}
+
+// Linux XP2 RVA 0x2bdbbd0
+std::int32_t StrengthRules::GetDiplomaticCombatBonus(const MeleeUnit* unit, CombatType type) const
+{
+    if (!unit || unit->owner == -1) return 0;
+    const auto player = players.find(unit->owner);
+    if (player == players.end() || !player->second.diplomacy) return 0;
+    return q8(player->second.diplomacy->GetCurrentDiplomaticCombatModifier(type == CombatType::religious, turn));
+}
+
+// Linux XP2 RVA 0x2bdbce0
+std::int32_t StrengthRules::GetEspionageCombatBonus(const MeleeUnit* unit, std::int32_t opponent) const
+{
+    if (!unit || unit->owner == -1 || opponent == -1) return 0;
+    const auto owner = players.find(unit->owner), other = players.find(opponent);
+    if (owner == players.end() || !owner->second.major || other == players.end() || !other->second.major)
+        return 0;
+    const auto each = unit->GetEachDiploVizCombatModifier();
+    const auto higher = unit->GetHigherDiploVizCombatModifier();
+    if ((!each && !higher) || !owner->second.diplomacy || !other->second.diplomacy) return 0;
+    const auto seen = owner->second.diplomacy->GetVisibilityOn(opponent);
+    const auto reverse = other->second.diplomacy->GetVisibilityOn(unit->owner);
+    const auto advantage = seen > reverse ? subtract(seen, reverse) : 0;
+    return q8(add(multiply(each, seen), multiply(higher, advantage)));
+}
+
+// Linux XP2 RVA 0x2bde350
+std::int32_t GetGovernorAgainstDistrictCombatBonus(const MeleeUnit* unit)
+{
+    if (!unit || unit->religious_strength > 0) return 0;
+    return q8(std::max(0, unit->GetCombatBonusAgainstDistrict()));
+}
+
 namespace {
 
 struct StrengthQueries {
@@ -808,22 +849,28 @@ struct StrengthQueries {
 
     std::int32_t bonus(Bonus kind) const
     {
+        if (context.rules && kind == Bonus::diplomatic)
+            return context.rules->GetDiplomaticCombatBonus(&unit, context.type);
+        if (context.rules && kind == Bonus::espionage)
+            return context.rules->GetEspionageCombatBonus(&unit, opponent.owner);
         if (context.cities && kind == Bonus::city) return GetCityCombatBonus(unit, context);
         if (context.cities && kind == Bonus::friendly_city) return GetCityFriendlyCombatBonus(unit, context);
         if (context.bonus) return context.bonus(kind, unit, opponent, context.type, attacking);
         return kind == Bonus::neighbor ? GetNeighborCombatBonus(&unit, context, attacking) : 0;
     }
 
-    std::int32_t common_bonuses(std::int32_t total) const
+    std::int32_t common_bonuses(std::int32_t total, bool district = false) const
     {
         for (const auto kind : {Bonus::holy_cities, Bonus::neighbor, Bonus::military_policies,
-                                Bonus::diplomatic, Bonus::espionage, Bonus::city}) {
+                                Bonus::diplomatic, Bonus::espionage}) {
             total = add(total, bonus(kind));
         }
+        if (!district) total = add(total, bonus(Bonus::city));
         total = add(total, GetAdjacentLevyBonus(unit, context, attacking));
         total = add(total, GetNumberAlliesCombatBonus(unit));
         total = add(total, GetUnusedMovementCombatBonus(unit));
         total = add(total, bonus(Bonus::friendly_city));
+        if (district && attacking) total = add(total, GetGovernorAgainstDistrictCombatBonus(&unit));
         return add(total, bonus(Bonus::player_religion));
     }
 
@@ -896,6 +943,114 @@ std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUn
     }
     bonuses = add(bonuses, query.proposed_strength());
     return add(add(bonuses, context.other_defense_q8), penalties);
+}
+
+// Linux XP2 RVA 0x2bdf560
+std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const ranged_operations::District& district,
+                                       bool ignore_ranged_penalty, const MeleeContext& context)
+{
+    auto total = add(health_and_fuel(attacker), GetAmphibiousAttackPenalty(attacker, context));
+    if (context.type == CombatType::ranged && attacker.combat_domain() != 0 && !ignore_ranged_penalty)
+        total = subtract(total, q8(17));
+    const MeleeUnit opponent{.owner = district.site.owner, .barbarian = district.barbarian};
+    const StrengthQueries query{context, attacker, opponent, true};
+    total = add(total, GetBonusesVsOpponent(attacker, district.barbarian));
+    total = add(total, query.bonus(Bonus::territory));
+    total = add(total, GetMiscellaneousAttackBonus(attacker));
+    total = query.common_bonuses(total, true);
+    return add(add(total, query.proposed_strength()), context.other_attack_q8);
+}
+
+// Linux XP2 RVA 0x2bdd250
+std::int32_t GetDefenseStrengthModifier(const ranged_operations::District& district,
+                                        const MeleeUnit& attacker, const MeleeContext& context)
+{
+    const auto& damage = district.damage;
+    if (!damage.garrison_max) return 0;
+    const auto percent = multiply(damage.garrison_damage, 100) / damage.garrison_max;
+    auto reduction = district.garrison_reduction_percent;
+    if (district.strike) {
+        const auto* unit = district.strike->GetGarrisonedUnit();
+        reduction = unit ? unit->health.GetStrengthReductionForDamageModifier() : 0;
+    }
+    auto total = subtract(0, city_range_attack::Manager::GetDistrictStrengthReductionForDamage(percent, reduction));
+    total = add(total, GetTerrainBonus(attacker, context));
+    const auto* info = context.proposals ? context.proposals->GetCombatInfo(context.proposal_id) : nullptr;
+    return add(add(total, info ? q8(info->defense) : 0), context.other_defense_q8);
+}
+
+// Linux XP2 RVA 0x2bdc950
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, std::int32_t district_owner,
+                                        bool barbarian, const MeleeContext& context)
+{
+    const auto percent = multiply(defender.damage, 100) / max_hit_points;
+    auto total = subtract(0, city_range_attack::Manager::GetDistrictStrengthReductionForDamage(
+        percent, defender.GetStrengthReductionForDamageModifier()));
+    if (defender.major && defender.fuel_reduction > 0) total = subtract(total, q8(defender.fuel_reduction));
+    if (defender.embarked && !defender.can_fight_embarked) return total;
+    const MeleeUnit opponent{.owner = district_owner, .barbarian = barbarian};
+    const StrengthQueries query{context, defender, opponent, false};
+    total = add(total, GetBonusesVsOpponent(defender, barbarian));
+    total = add(total, query.bonus(Bonus::territory));
+    total = add(total, GetTerrainBonus(opponent, context));
+    total = add(total, GetFortificationBonus(defender));
+    total = add(total, GetSupportBonus(defender, context));
+    total = query.common_bonuses(total, true);
+    return add(add(total, query.proposed_strength()), context.other_defense_q8);
+}
+
+namespace {
+template<class Query>
+std::int32_t with_proposal(MeleeContext& context, const StrengthProposal& proposal, Query query)
+{
+    if (!context.proposals) return query();
+    auto& manager = *context.proposals;
+    context.proposal_id = manager.ProposeCombat(proposal);
+    const auto result = query();
+    manager.ForgetCombat(context.proposal_id);
+    return result;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bde430
+std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const MeleeUnit& defender,
+                                       const Map::Plot* plot, MeleeContext context)
+{
+    return with_proposal(context, {attacker, defender, plot, context.type},
+        [&] { return GetAttackStrengthModifier(attacker, defender, context); });
+}
+
+// Linux XP2 RVA 0x2bd98f0
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUnit& attacker,
+                                        const Map::Plot* plot, MeleeContext context)
+{
+    return with_proposal(context, {attacker, defender, plot, context.type},
+        [&] { return GetDefenseStrengthModifier(defender, attacker, context); });
+}
+
+// Linux XP2 RVA 0x2bdf470
+std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const ranged_operations::District& district,
+                                       bool ignore_ranged_penalty, const Map::Plot* plot, MeleeContext context)
+{
+    return with_proposal(context, {attacker, district.site.owner, plot, context.type},
+        [&] { return GetAttackStrengthModifier(attacker, district, ignore_ranged_penalty, context); });
+}
+
+// Linux XP2 RVA 0x2bdd180
+std::int32_t GetDefenseStrengthModifier(const ranged_operations::District& district, const MeleeUnit& attacker,
+                                        MeleeContext context, CombatProposals& proposals)
+{
+    context.proposals = &proposals;
+    return with_proposal(context, {attacker, district.site.owner, nullptr, context.type},
+        [&] { return GetDefenseStrengthModifier(district, attacker, context); });
+}
+
+// Linux XP2 RVA 0x2bdc870
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const city_range_attack::District& district,
+                                        const Map::Plot* plot, MeleeContext context)
+{
+    return with_proposal(context, {district.key.owner, defender, plot, context.type},
+        [&] { return GetDefenseStrengthModifier(defender, district.key.owner, district.barbarian, context); });
 }
 
 // Capture chance is queried only to format preview text, outside the simulation.

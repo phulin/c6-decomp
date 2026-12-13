@@ -1,3 +1,4 @@
+#include "c6/combat_strength.hpp"
 #include "c6/ranged_operations.hpp"
 #include "c6/melee_operations.hpp"
 #include "c6/espionage.hpp"
@@ -665,6 +666,64 @@ void resolution() {
     w.ResolveRangedUnitVsUnitCombat(r);
     check(f.kills == 1 && f.stages == std::vector<Stage>{Stage::propose_melee, Stage::forget_melee},
           "capture suppresses death report");
+}
+
+void district_modifiers() {
+    Fixture f;
+    auto& a = f.a.unit.health;
+    auto& district = f.district;
+    combat::CombatProposals proposals;
+    combat::MeleeContext context;
+    context.type = combat::CombatType::ranged;
+    context.proposals = &proposals;
+    context.plot_defense = 4;
+    context.bonus = [](combat::Bonus kind, const auto&, const auto& other, auto type, bool attacking) {
+        check(attacking && other.owner == barbarian && kind != combat::Bonus::city &&
+              type == combat::CombatType::ranged, "district-specific query order");
+        return kind == combat::Bonus::territory ? -256 : 0;
+    };
+    a.ChangeCombatBonusAgainstDistrict(5);
+    a.ChangeVersusBarbarian(1);
+    a.damage = 50;
+    district.barbarian = true;
+    f.hp = 50;
+    district.garrison_reduction_percent = 50;
+    const auto* plot = f.grid.GetPlot(to);
+    std::vector<const Map::Plot*> seen;
+    proposals.proposed = [&](auto, auto& info) {
+        seen.push_back(info.plot);
+        info.attack = 2;
+        info.defense = -3;
+    };
+    check(combat::GetAttackStrengthModifier(a, district, false, plot, context) == -15 * 256 &&
+          combat::GetDefenseStrengthModifier(district, a, context, proposals) == -64 &&
+          seen == std::vector<const Map::Plot*>{plot, nullptr} && proposals.GetCollection().empty(),
+          "distinct target and null-plot district wrappers");
+    check(combat::GetAttackStrengthModifier(a, district, true, context) == 0 &&
+          combat::GetDefenseStrengthModifier(district, a, context) == 704,
+          "penalty exemption, fractional garrison wounds");
+    a.domain = 0;
+    check(!combat::GetAttackStrengthModifier(a, district, false, context), "sea attacker exemption");
+    a.domain = 2;
+    f.damage.garrison_max = 0;
+    check(!combat::GetDefenseStrengthModifier(district, a, context), "no maximum skips terrain");
+    f.damage.garrison_max = 200;
+    f.game.players[0].era = f.game.players[barbarian].era = 2;
+    f.grants.State(barbarian).max_melee = 35;
+    DistrictCombat state{200};
+    CityDefenses defenses;
+    city_range_attack::District strike{{barbarian, 8}, to, f.city, state, defenses, 2, true};
+    city_range_attack::DistrictStrength live{f.grants, f.placement, [&](const auto&) { return &f.d.unit; }};
+    strike.strength = &live;
+    f.city.EditCombat().ChangeInnerDefenseStrengthModifier(1);
+    district.strike = &strike;
+    f.combat_world.proposals = &proposals;
+    f.combat_world.modifiers = [&](const auto&) { return context; };
+    auto r = f.buildings();
+    f.combat_world.GenerateRangedUnitVsDistrictCombatResults(r, nullptr);
+    check(r.attack.strength.modifier_q8 == -15 * 256 && r.defense.strength.base_q8 == 25 * 256 &&
+          r.defense.strength.modifier_q8 == 0 && seen.size() == 3 && seen.back() == plot &&
+          proposals.GetCollection().empty(), "one shared proposal and live district base, garrison and inner strength");
 }
 
 void districts() {
@@ -1548,6 +1607,7 @@ int main() {
         versus_type();
         dispatch();
         resolution();
+        district_modifiers();
         districts();
         update();
         priority_eligibility();

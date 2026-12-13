@@ -1,4 +1,5 @@
 #include "c6/ranged_operations.hpp"
+#include "c6/combat_strength.hpp"
 #include "city_combat.hpp"
 #include "c6/melee_operations.hpp"
 #include "c6/espionage.hpp"
@@ -594,6 +595,7 @@ namespace {
 combat::MeleeUnit snapshot(const Actor& actor) {
     auto unit = actor.maintenance.unit.health;
     const auto& movement = actor.orders.unit;
+    unit.domain = movement.domain;
     unit.remaining_moves_q8 = movement.GetMovesRemaining();
     unit.embarked = movement.embarked;
     unit.can_fight_embarked = movement.fight_while_embarked;
@@ -605,13 +607,14 @@ combat::MeleeUnit snapshot(const Actor& actor) {
 
 } // namespace
 
-void World::strengths(Results& r, combat::MeleeContext context) {
+void World::strengths(Results& r, combat::MeleeContext context) const {
     const auto& a = r.attacker->orders.unit;
     const bool ranged = r.GetAttackIsRanged();
     auto& attack = r.attack.strength;
     auto& defense = r.defense.strength;
     const bool melee = r.type == Type::melee;
     if (!melee) context.river_crossing = context.coastal_land = false;
+    context.type = combat::CombatType(r.type);
     context.pass_results_to_modifiers = !r.execution;
     auto attacker = snapshot(*r.attacker);
     attacker.ignore_rivers = a.ignore_rivers;
@@ -621,27 +624,23 @@ void World::strengths(Results& r, combat::MeleeContext context) {
     if (r.defender) {
         const auto defender = snapshot(*r.defender);
         const auto& d = r.defender->orders.unit;
-        if ((r.GetAttackIsBombard() && d.domain == 2) || (ranged && a.domain == 2 && d.domain == 0))
-            context.other_attack_q8 = add(context.other_attack_q8, q8(-17));
         defense.base_q8 = q8(d.combat);
         attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, defender, context);
         defense.modifier_q8 = combat::GetDefenseStrengthModifier(defender, attacker, context);
     } else {
         const auto& district = *r.district;
-        combat::MeleeUnit opponent;
-        opponent.barbarian = district.barbarian;
-        if (ranged && a.domain != 0 && !r.attacker->GetIgnoreRangedVsDistrictPenalty())
-            context.other_attack_q8 = add(context.other_attack_q8, q8(-17));
-        attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, opponent, context);
-        defense.base_q8 = district.site.base_defense_q8;
-        defense.modifier_q8 = district.defense_modifier_q8;
-        if (const auto maximum = district.damage.garrison_max) {
-            const Id percent = Id(Hash(district.damage.garrison_damage) * 100u) / maximum;
-            const auto penalty = combat::GetStrengthReductionForDamage(percent,
-                                    district.garrison_reduction_percent, 10);
-            const Id bonus = add(context.other_defense_q8, combat::GetTerrainBonus(attacker, context));
-            defense.modifier_q8 = add(defense.modifier_q8, Id(Hash(bonus) - Hash(penalty)));
+        const auto* live = district.strike && district.strike->strength ? district.strike : nullptr;
+        defense.base_q8 = live ? live->GetBaseDefenseStrength() : district.site.base_defense_q8;
+        const Id base_mods = live ? live->GetBaseDefenseStrengthModifiers(false) : district.defense_modifier_q8;
+        if (proposals) {
+            context.proposals = proposals;
+            const auto* plot = sight.tiles.map.GetPlot(r.location);
+            context.proposal_id = proposals->ProposeCombat({attacker, district.site.owner, plot, context.type});
         }
+        attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, district,
+            r.attacker->GetIgnoreRangedVsDistrictPenalty(), context);
+        defense.modifier_q8 = add(base_mods, combat::GetDefenseStrengthModifier(district, attacker, context));
+        if (proposals) proposals->ForgetCombat(context.proposal_id);
     }
 }
 
@@ -1028,6 +1027,129 @@ void World::ResolveRangedCombat(const Results& r) const {
     }
 }
 
+// Linux XP2 RVA 0x28c9750
+void World::Initialize(const std::function<void(Hash)>& register_log) {
+    // Only the combat log registration is observable. The CSV header is presentation.
+    if (register_log) register_log(0x13f5d8ac);
+}
+
+// Linux XP2 RVA 0x28ceb00
+bool World::IsEnemyOrZOC(Id player, PlotCoord location, const movement::Placement& rules) {
+    if (rules.GetBestDefender(location, -1, player, nullptr, 1)) return true;
+    const auto domain = rules.plot(location).water ? 0 : 2;
+    return rules.IsInEnemyZOC(player, domain, -1, location, 0, {}, false);
+}
+
+// Linux XP2 RVA 0x28cf430
+PlotCoord World::FindRetreatWhenKilledPlot(const Actor* subject, bool first_valid) const {
+    const auto* map = sight.units.game.map;
+    if (!subject || !map) return PlotCoord::Default();
+    const auto& unit = subject->xp.state.unit;
+    const auto* origin = unit.GetPlot(*map);
+    if (!origin || unit.owner == -1 || !sight.units.game.GetPlayer(unit.owner)) return PlotCoord::Default();
+    const auto* definition = unit.GetDefinition(sight.units);
+    const auto sites = retreats.find(unit.owner);
+    if (!definition || sites == retreats.end()) return PlotCoord::Default();
+    const auto& locations = sites->second;
+    auto best = PlotCoord::Default();
+    Id nearest = INT32_MAX;
+    const auto consider = [&](const Map::Plot& tile) {
+        if (tile.location == origin->location ||
+            placement(*subject).IsValidLocation(subject->orders.unit, tile.location, 8) != 1) return false;
+        if (first_valid) {
+            best = tile.location;
+            return true;
+        }
+        const auto distance = map->GetPlotDistance(tile.location, origin->location);
+        if (distance < nearest) {
+            nearest = distance;
+            best = tile.location;
+        }
+        return false;
+    };
+    for (const auto& rule : retreat_rules) {
+        if (rule.unit != definition->hash) continue;
+        if (rule.building != -1 && locations.cities) {
+            for (const auto& [id, city] : locations.cities->GetList()) {
+                const auto& buildings = city.GetBuildings();
+                if (!buildings.HasBuilding(rule.building)) continue;
+                const auto* tile = map->GetPlot(buildings.GetBuildingLocation(rule.building));
+                if (tile && consider(*tile)) return best;
+            }
+        }
+        if (rule.improvement != -1) {
+            for (const auto index : locations.improvement_plots) {
+                const auto* tile = map->GetPlot(index);
+                if (!tile || tile->location == origin->location) continue;
+                const auto& info = sight.tiles.plots.at(index);
+                if (info.GetImprovementType() == rule.improvement && !info.IsImprovementPillaged() &&
+                    consider(*tile)) return best;
+            }
+        }
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x28d56d0
+bool World::TryForcedRetreat(Actor* attacker, Actor* defender, const Results& results, Hash /*report_id*/) const {
+    const auto* map = sight.units.game.map;
+    if (!attacker || !defender || !map || !fortify::IsCombat(defender->orders.unit) ||
+        results.GetDamageTo(Slot::defender) <= results.GetDamageTo(Slot::attacker)) return false;
+    auto& a = attacker->orders;
+    auto& d = defender->orders;
+    const auto from = d.operations.location;
+    using Direction = Hexspace::Direction;
+    const auto away = Direction::TurnAround(map->GetDirectionToPlot(from, a.operations.location));
+    const auto* target = map->GetAdjacentPlot(from, away);
+    // No side search or additional damage if the initial neighbor is off the map.
+    if (!target || !d.formation) return false;
+    ops::MoveExecution retreat(d);
+    if (retreat.TestMoveTo(target, 0) <= 0) {
+        target = map->GetAdjacentPlot(from, Direction::TurnRight(away));
+        if (!target || retreat.TestMoveTo(target, 0) <= 0) {
+            target = map->GetAdjacentPlot(from, Direction::TurnLeft(away));
+            if (target && retreat.TestMoveTo(target, 0) <= 0) target = nullptr;
+        }
+    }
+    if (!target) {
+        const combat::Strength defense{q8(results.GetCombatStrength(Slot::defender)),
+                                       q8(results.GetStrengthModifier(Slot::defender))};
+        const combat::Strength attack{q8(results.GetCombatStrength(Slot::attacker)),
+                                      q8(add(10, results.GetStrengthModifier(Slot::attacker)))};
+        const auto damage = combat::CalculateUnitVsUnitDamage(defense, attack, nullptr);
+        combat::ChangeDamage(defender->maintenance.unit.health,
+            damage - results.GetDamageTo(Slot::defender), a.unit.owner, health);
+        return false;
+    }
+    retreat.SetFormation(target->location, 1, 0);
+    d.formation->CompleteMovement();
+    ops::MoveExecution(a).SetFormation(from, 1, 0);
+    auto& group = *a.formation;
+    if (group.formation.CanCapture()) {
+        const auto& rules = placement(*attacker);
+        const auto layer = rules.GetLocationLayer(group.location);
+        for (auto i = rules.occupants(from, layer).size(); i > 0; --i) {
+            const auto occupants = rules.occupants(from, layer);
+            if (i > occupants.size()) continue;
+            const auto* other = occupants[i - 1];
+            if (!other || rules.delayed_death(*other) || fortify::IsCombat(*other)) continue;
+            auto& victim = actor(*other);
+            const auto* def = victim.xp.state.unit.GetDefinition(sight.units);
+            if ((def && def->spy) || !rules.IsAtWarWith(a.unit.owner, other->owner)) continue;
+            auto* captor = group.EditCombatUnit();
+            if (!captor) continue;
+            auto& effects = a.moves->captures;
+            if (effects.try_capture(victim.orders, *captor, victim.orders.operations.location)) continue;
+            effects.kill(victim.orders, true, a.unit.owner);
+            effects.notify(victim.orders, *captor, 0x3f11d594, from);
+            if (other->religious_strength > 0)
+                effects.impact(-1, other->religion, group.location, a.unit.owner, true);
+        }
+    }
+    a.formation->CompleteMovement();
+    return true;
+}
+
 // Linux XP2 RVA 0x28cbbe0
 void World::ResolveCombat(Results& r) const {
     const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
@@ -1063,7 +1185,10 @@ void World::ResolveCombat(Results& r) const {
                 player.FinishFormationMoves(a->orders.unit.formation.value(), reports);
             a->SyncMovesRemaining(player, reports);
         }
-        if (d && a->force_retreat) emit(Step::force_retreat, r);
+        if (d && a->force_retreat) {
+            if (a->orders.moves && d->orders.moves) TryForcedRetreat(a, d, r, 0);
+            else emit(Step::force_retreat, r);
+        }
     }
     AwardPostCombatEffects(r);
     if (war && a) war->ApplyWarWeariness(r, placement(*a), &sight.units.game);

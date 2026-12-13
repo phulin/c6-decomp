@@ -1,3 +1,4 @@
+#include "c6/combat_strength.hpp"
 #include "c6/city_range_attack.hpp"
 
 #include "c6/city_transfer.hpp"
@@ -259,6 +260,101 @@ void admission() {
     check(f.api.CanStart(actor, hash, {}) && !RangeAttack::Start(manager, {1, invalid}) && f.log == "C" &&
         !RangeAttack::Start(manager, {1}) && f.log == "C" && f.gameplay.calls == 601,
         "empty target may pass but only emits base report");
+}
+
+void district_strength() {
+    Fixture f;
+    auto& site = f.source;
+    auto& city = f.town;
+    auto& unit = f.warrior;
+    auto& moves = f.moves;
+    moves.domain = 2;
+    f.grants.State(0).max_melee = 24;
+    f.grants.State(63).max_melee = 8;
+    city.identity.original_owner = 63;
+    std::vector<const movement::Unit*> occupants{&moves};
+    f.placement.occupants = [&](PlotCoord pos, Int layer) -> movement::Occupants {
+        check(pos == center && !layer, "garrison query on district layer zero");
+        return occupants;
+    };
+    f.placement.delayed_death = [&](auto&) { return unit.health.delayed_death; };
+    Int walls[7]{0, 0, 0, 0, 0, 0, 3}, bonuses[]{2, 4};
+    DistrictStrength strength{f.grants, f.placement, [&](const auto&) { return &unit; }, walls, bonuses};
+    site.strength = &strength;
+    check(site.GetGarrisonedUnit() == &unit && site.HasGarrisonedUnit(), "live district garrison");
+    site.complete = false;
+    check(!site.GetGarrisonedUnit() && !site.HasGarrisonedUnit(), "unfinished district");
+    site.complete = site.internal_only = true;
+    check(!site.HasGarrisonedUnit() && !site.GetGarrisonedUnit(), "internal-only district");
+    site.internal_only = false;
+    unit.health.delayed_death = true;
+    check(!site.HasGarrisonedUnit(), "dying defender");
+    unit.health.delayed_death = false;
+    check(site.GetBaseDefenseStrength() == 14 * 256, "trained maximum minus militia");
+    f.defenses.free_cities = true;
+    check(site.GetBaseDefenseStrength() == -2 * 256, "free city uses original owner with no floor");
+    f.defenses.free_cities = false;
+    f.state.hit_points.reset();
+    check(!site.GetBaseDefenseStrength() && !site.GetBaseDefenseStrengthModifiers(false),
+          "hit points definition required");
+    f.state.hit_points = 0;
+    check(!site.GetDefenseStrength(false), "positive definition required");
+    f.state.hit_points = 200;
+    unit.health.damage = 25;
+    unit.health.no_reduction_for_damage = true;
+    city.EditCombat().ChangeOuterDefenseStrengthModifier(-1);
+    city.EditCombat().ChangeInnerDefenseStrengthModifier(1);
+    strength.most_tokens = [](Int owner) { check(!owner, "city influence owner"); return 3; };
+    plot_yield::DistrictState one{0, true}, two{1, true, true};
+    DistrictWork first{one, 2}, second{two, 3};
+    PlayerDistrictProduction player{{}, {}};
+    DistrictProduction districts{player, f.tiles, {&first, &second}};
+    city.queue.effects.districts = &districts;
+    city.districts.Initialize(city, f.cities);
+    city.districts.ids = {4, 7, 8};
+    player.districts = {{4, &first}, {8, &second}};
+    check(site.GetBaseDefenseStrengthModifiers(false) == 11 * 256 + 128 &&
+          site.GetDefenseStrength(false) == 25 * 256 + 128 && site.GetDefenseStrength(true) == 22 * 256,
+          "wounded garrison, walls, intact districts, envoys, inner bonus");
+    moves.domain = 1;
+    check(site.HasGarrisonedUnit() && site.GetDefenseStrength(false) == 22 * 256,
+          "air excluded only from strength substitution");
+    f.state.outer_damage = 100;
+    one.complete = false;
+    two.pillaged = false;
+    strength.most_tokens = {};
+    check(site.GetDefenseStrength(false) == 19 * 256, "depleted walls, live district state");
+    moves.domain = 2;
+    unit.health.combat = 10;
+    check(site.GetDefenseStrength(false) == 19 * 256, "weaker defender does not replace militia");
+
+    combat::CombatProposals proposals;
+    combat::MeleeContext context;
+    context.type = combat::CombatType::ranged;
+    context.proposals = &proposals;
+    unit.health.damage = 0;
+    unit.health.ChangeVersusBarbarian(2);
+    site.barbarian = true;
+    context.plot_defense = 3;
+    context.bonus = [](combat::Bonus kind, const auto&, const auto& opponent, auto, bool attack) {
+        check(!attack && !opponent.owner && kind != combat::Bonus::city, "district attack query");
+        return kind == combat::Bonus::territory ? 256 : 0;
+    };
+    proposals.proposed = [&](auto, auto& proposal) {
+        check(proposal.plot == f.field.GetPlot(target), "district attack proposal plot");
+        proposal.attack = 3;
+        proposal.defense = 4;
+    };
+    check(combat::GetDefenseStrengthModifier(unit.health, site, f.field.GetPlot(target), context) == 10 * 256 &&
+          proposals.GetCollection().empty(), "unit defense against district proposal");
+    const auto id = proposals.ProposeCombat({0, unit.health, f.field.GetPlot(target), context.type});
+    Modifiers mods{context};
+    mods.terrain.proposal_id = id;
+    mods.attacker_owner = 0;
+    mods.attacker_barbarian = true;
+    check(Manager::GetDefenseStrengthModifier(unit, mods) == 10 * 256 &&
+          Manager::GetAttackStrengthModifier(site, mods) == -7 * 256, "city attack uses both proposal fields");
+    proposals.ForgetCombat(id);
 }
 
 void damage() {
@@ -603,6 +699,7 @@ int main() {
         parameters();
         defenders();
         admission();
+        district_strength();
         damage();
         results();
         generation_controls();

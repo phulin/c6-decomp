@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x28b93e0	c6::ranged_operations::ChangeDamage	tests/ranged_operations.cpp districts	implemented	Supply turn and city end effects.
 0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/ranged_operations.cpp dispatch	implemented	Unit and district. Default support flags, explicit combat type.
 0x28ca120	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/ranged_operations.cpp dispatch, tests/melee_operations.cpp religious_generation	implemented	Unit pair. Default support flags, explicit combat type.
-0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/ranged_operations.cpp resolution, all_members, district_strike, tests/melee_operations.cpp religious_order	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, forced retreats, report, stats and signal consumers.
+0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/ranged_operations.cpp resolution, all_members, district_strike, tests/melee_operations.cpp religious_order	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, movement for forced retreats, report, stats and signal consumers.
 0x28cc5a0	c6::ranged_operations::World::RangedAttackInto(Actor&, PlotCoord)	tests/ranged_operations.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
 0x28cca30	c6::ranged_operations::World::RangedAttackInto(Actor&, Id, Id)	tests/ranged_operations.cpp update	implemented	-
 0x28cca60	c6::ranged_operations::World::RangedAttackInto(Actor&, Plot*)	tests/ranged_operations.cpp update	implemented	-
@@ -26,14 +26,14 @@ rva	implementation	test	status	limits
 0x28ccde0	c6::ranged_operations::World::TestRangedAttackInto	tests/ranged_operations.cpp legality	implemented	Live placement and pre-bound actors.
 0x28ccf20	c6::ranged_operations::GetCombatType(Unit*, Site*)	tests/ranged_operations.cpp legality	implemented	-
 0x28cd390	c6::ranged_operations::World::GetCombatTypeFromMembers	tests/ranged_operations.cpp all_members, district_strike	implemented	Bind the strike district for ordinary district attack inference.
-0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*, bool)	tests/ranged_operations.cpp generation, all_members, district_strike, tests/melee_operations.cpp religious_generation	implemented	Shared type inference and four-member retreat pass. Supply retreat lookup, special generator and individual combat rules.
+0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*, bool)	tests/ranged_operations.cpp generation, all_members, district_strike, tests/melee_operations.cpp religious_generation	implemented	Shared type inference and four-member retreat pass. Supply retreat sites, special generator and individual combat rules.
 0x28cf1a0	c6::ranged_operations::World::SetCombatTypeFromMembers	tests/ranged_operations.cpp all_members	implemented	-
 0x28cf220	c6::ranged_operations::World::GenerateRangedCombatResults	tests/ranged_operations.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
 0x28cf290	c6::ranged_operations::World::GenerateBombardCombatResults	tests/ranged_operations.cpp dispatch	implemented	-
 0x28d08c0	c6::ranged_operations::World::GenerateRangedUnitVsUnitCombatResults	tests/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses. Preview text excluded.
-0x28d0de0	c6::ranged_operations::World::GenerateRangedUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Supply district base modifiers, bonuses and effects.
+0x28d0de0	c6::ranged_operations::World::GenerateRangedUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
 0x28d1750	c6::ranged_operations::World::GenerateBombardUnitVsUnitCombatResults	tests/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses.
-0x28d1b80	c6::ranged_operations::World::GenerateBombardUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Supply district base modifiers, bonuses and effects.
+0x28d1b80	c6::ranged_operations::World::GenerateBombardUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
 0x28d5590	c6::ranged_operations::World::ResolveRangedCombat	tests/ranged_operations.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
 0x28d89a0	c6::ranged_operations::World::ResolveRangedUnitVsUnitCombat	tests/ranged_operations.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
 0x28d9280	c6::ranged_operations::World::ResolveRangedUnitVsDistrictCombat	tests/ranged_operations.cpp districts	implemented	Supply district state, city end effects and joint war XP.

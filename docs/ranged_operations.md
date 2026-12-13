@@ -68,7 +68,7 @@ Damage uses the existing [combat](combat.md) helpers. The caller can supply bonu
 
 District attacks generate garrison damage then outer defense damage. Ordinary ranged attacks halve the wall roll unless exempt. Application updates walls first when present, then garrison. Damage and XP use the existing district, health and experience managers. Resolution decrements attacks, finishes formation movement after the last attack unless movement is allowed, and refreshes formation attributes. A surviving defender can receive a multiplayer notice. A lethal hit requests delayed death and takes the capture or defeat path.
 
-The host supplies proposal effects, retreat search, capture, relic creation, joint-war awards, notifications, statistics and signal subscribers. The shared [melee and ranged resolver](melee_operations.md) also handles [victory awards and retreat placement](melee_operations.md#victory-bonuses-and-retreat) and can apply unit war weariness when diplomacy is bound. The host also supplies any special combat generator and resolver through `generate_icbm` and `resolve_icbm`. Presentation and final removal of dead units remain external.
+The host supplies proposal effects, [retreat inputs](melee_operations.md#retreat-searches-and-forced-movement), capture, relic creation, joint-war awards, notifications, statistics and signal subscribers. The shared [melee and ranged resolver](melee_operations.md) also handles [victory awards and retreat placement](melee_operations.md#victory-bonuses-and-retreat) and can apply unit war weariness when diplomacy is bound. The host also supplies any special combat generator and resolver through `generate_icbm` and `resolve_icbm`. Presentation and final removal of dead units remain external.
 
 ## Shared combat dispatch
 
@@ -84,7 +84,7 @@ The [result members](combat_results.md) store component IDs, locations,
 damage, experience, strengths, eras and flags for all four slots.
 After any attempted generation, even one returning false, inspect attacker,
 defender, interceptor and anti-air in that order. A lethal hit against a
-unit with a retreat rule sets its retreat flag before the supplied search.
+unit with a retreat rule sets its retreat flag before the search.
 The city binding combines eligibility and search into one query. If a plot
 is valid, the result leaves one hit point. XP stays fixed. The first other
 valid member gets damage credit using the *updated* damage plus the same
@@ -108,6 +108,8 @@ These branches use the pinned XP2 disassembly, the Linux evidence files
 checks. The archived unit orders below exercise ordinary ranged outcomes.
 
 ## District defenses
+
+For strength and garrison queries see [district strength](combat.md#district-strength-and-diplomatic-bonuses).
 
 Bind the district to its owning city through `CityWalls` and share that
 record across the city's districts. Set the unit flags and class tables on

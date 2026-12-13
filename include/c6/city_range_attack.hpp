@@ -22,6 +22,15 @@ using Hash = std::uint32_t;
 using Unit = initialization::StartingUnit;
 inline constexpr Hash ranged = 0x2ec4ce4d, district_vs_unit = 0x068286ea;
 
+struct DistrictStrength {
+    const initialization::StartingGrants& units;
+    const movement::Placement& placement;
+    std::function<const Unit*(const movement::Unit&)> resolve;
+    std::span<const Int> outer_strength{}, city_strength{};
+    // Nullopt means the owner cannot receive influence.
+    std::function<std::optional<Int>(Int)> most_tokens{};
+};
+
 // Borrow the city and the same district state restored on turn activation.
 struct District {
     WorkerCityID key;
@@ -31,7 +40,15 @@ struct District {
     const CityDefenses& defenses;
     std::optional<Int> definition_range{};
     bool complete = false, pillaged = false;
-    const Unit* garrison = nullptr;
+    const Unit* garrison = nullptr; // Resolved fallback for standalone city strikes.
+    const DistrictStrength* strength = nullptr;
+    bool internal_only = false, barbarian = false;
+
+    [[nodiscard]] const Unit* GetGarrisonedUnit() const;
+    [[nodiscard]] bool HasGarrisonedUnit() const;
+    [[nodiscard]] Int GetBaseDefenseStrength() const;
+    [[nodiscard]] Int GetBaseDefenseStrengthModifiers(bool ignore_garrison) const;
+    [[nodiscard]] Int GetDefenseStrength(bool ignore_garrison) const;
 
     [[nodiscard]] Int OuterHP() const;
     [[nodiscard]] Int Strength() const;
@@ -44,6 +61,7 @@ struct Modifiers {
     combat::MeleeContext terrain{};
     Int proposed_attack = 0, proposed_defense = 0;
     bool attacker_barbarian = false;
+    Int attacker_owner = -1;
 };
 
 struct Support {
