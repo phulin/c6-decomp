@@ -1,25 +1,25 @@
 # Unvisited Linux XP2 entries
 
 The [stock walk](graph.md) leaves **106,553** non-excluded addresses
-unvisited. Of these, 5,035 have records. Treating the recorded functions
-as additional roots reaches 6,601 more and leaves 94,917 outside the
+unvisited. Of these, 5,039 have records. Treating the recorded functions
+as additional roots reaches 6,597 more and leaves 94,917 outside the
 expanded walk. These counts describe reachability. An unvisited function
 may still be called through a registration or a scenario-specific binding.
 
 Run `python3 tools/unvisited.py` after [graph_scope.py](../tools/graph_scope.py).
 The local `target/graph/unvisited.tsv` takes `outside` and `record-only` rows
 of `scope.tsv` with `group != excluded`. The first matching category wins.
-Counts use one symbol per RVA at `93da4088`. Library ownership follows the defining namespace even
+Counts use one symbol per RVA at `4810c107`. Library ownership follows the defining namespace even
 when the function returns a different library's type.
 
 | Category | RVAs | Typical contents |
 |---|---:|---|
-| documented | 5,035 | 5,015 implemented and 20 partial |
+| documented | 5,039 | 5,039 implemented |
 | std | 30,208 | Shared pointers, containers and callable wrappers |
 | eastl | 9,781 | Containers and algorithms |
 | effect-factory | 18,594 | Factories, allocators, automatic registration and registry templates |
 | catalog | 12,251 | Definitions, collection builders, configuration and globals |
-| archive | 11,442 | Tracked variables, streams and serializers |
+| archive | 11,438 | Tracked variables, streams and serializers |
 | static-init | 1,853 | Compiler-generated global initialization and cleanup |
 | bindings-output | 3,634 | Lua, cache exports, reporting, formatting and visual state |
 | other-template | 6,391 | Remaining shared templates including Types containers, sorting and weighted choice |

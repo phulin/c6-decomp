@@ -2,16 +2,16 @@
 
 ## Current implementation estimate
 
-At `93da4088` the project records 20,419 implemented addresses and 30 partials.
-The stock walk reaches 38,450 addresses, including 14,876 with records and
-9 partials. All 279 remaining stock candidates are closures with recorded
-owners. After folding closures, **zero selected functions lack a record**
-in either the stock or broader walk.
+At `4810c107` the project records 20,456 implemented addresses and no
+remaining partial records. The stock walk reaches 38,450 addresses,
+including 14,877 with records. All 279 remaining stock candidates
+are closures with recorded owners. After folding closures, **zero selected
+functions lack a record** in either the stock or broader walk.
 
-The nine stock partials cover five air combat paths, the game signal
-constructor, city construction and the player manager constructor and
-destructor. See the [function records](functions/README.md) for the
-limits of each implementation.
+The [function records](functions/README.md) identify tests and supplied
+dependencies. A completed caller may still rely on a host callback. For
+example, the deal tables use host localization and city archives can
+report their registrations to an external synchronization service.
 
 Run `python3 tools/graph_scope.py` to refresh the counts in
 `target/graph/scope.json` under `implementation`. In `implementation.tsv`,
