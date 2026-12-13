@@ -228,6 +228,7 @@ cpp_checks!(diplomacy_messages);
 cpp_checks!(war_declaration);
 cpp_checks!(quests);
 cpp_checks!(stats);
+cpp_checks!(player_stats_stream);
 cpp_checks!(rebase);
 cpp_checks!(relocation_commands);
 cpp_checks!(score);

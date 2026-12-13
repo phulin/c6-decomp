@@ -135,3 +135,49 @@ performed for this component.
 cmake --build target/cpp --target check_stats check_ranged_operations check_victory
 cargo nextest run --locked -E 'test(=stats) | test(=ranged_operations) | test(=victory)'
 ```
+
+## Player save records
+
+Bind `PlayerRecords::stats_stream` to a [PlayerStatsStream](../include/c6/player_stats_stream.hpp)
+to read or write the live Stats component between resources and technologies.
+Without a binding the player callback handles it. Bind the same GrantPlayer,
+Congress and score views used by gameplay. Supply unit, project and yield
+hashes in collection order. A load resets Stats after reading the version,
+then applies the fields in order without replaying gameplay signals. Missing
+definitions consume their values, duplicate keys overwrite earlier assignments
+and new definitions retain zero. Short reads can leave partial state.
+
+The [stream functions](functions/player_stats_stream.tsv) follow the pinned
+XP2 operators at `0x2b7c710` and `0x2b7cb00`. Constructor field names and
+versioned reads disambiguate the strength and disaster counter order. Versions
+20 through 26 store integer diplomatic victory points. Through version 25
+the reader doubles them before converting to signed Q8, with wrapping at
+both shifts. Version 27 stores a recursive tracked value. Its loader keeps
+absent bounds and appends steps to the supplied value. Stats resets it first.
+
+Nonempty histories need host callbacks for each localized label in stream
+order. The simulation retains numeric steps, priorities, IDs, inclusion
+flags and bounds. Existing Congress queries still use the raw total.
+Depth over 64 and observation vectors with a count other than 64 are local
+errors. Archive change tracking remains external.
+
+The [tests](../tests/player_stats_stream.cpp) exercise versions 1 through 27,
+nested steps with stand-in label callbacks, truncation at every prefix of a
+synthetic current record, player activation after load and unchanged gameplay
+RNG. Run the optional offline comparison with
+
+```sh
+target/cpp/check_player_stats_stream /home/phulin/c6-re/artifacts
+```
+
+The fixture selectors use the first record offsets in
+`c6-re/evidence/linux/player-stats.json` and `player-stats23-raw-reader.json`.
+The first version 27 record supplies the current definition order.
+Both current Core streams (SHA-256 prefixes `ff31f4c5` and `85d858ef`)
+round-tripped **43 records and 141,049 bytes each**. Their Stats bytes
+are identical. Loading **43 version 23 records, 124,064 bytes** from
+`a66736f0` with that same current catalog and writing version 27 matched
+each corresponding current record byte for byte. The unit and project
+tables grow from 114 and 29 entries to 116 and 34. The archived tracked
+values have no bounds or steps. This checks saved components in isolation.
+No engine ran and no live native RNG comparison was made.

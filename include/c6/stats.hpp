@@ -63,6 +63,8 @@ struct DiplomaticStep {
     Hash source;
     TrackedValue points;
     Int priority = 0;
+    bool include_steps = true;
+    std::vector<DiplomaticStep> steps{};
 };
 
 struct History {
@@ -74,6 +76,9 @@ struct History {
     Int levy_gold = 0, emergencies = 0, governors = 0, assignments = 0;
     Int previous_favor = 0, current_favor = 0, favor_gains = 0;
     Int science_q8 = 0, science_per_turn_q8 = 0;
+    // Congress owns the raw total. Bounds and source history belong to this player.
+    std::optional<Int> diplomatic_minimum_q8{}, diplomatic_maximum_q8{};
+    bool include_diplomatic_steps = true;
     std::vector<DiplomaticStep> diplomatic_steps{};
     Observations observations{};
     Damage drought{}, flood{}, storm{}, volcano{};

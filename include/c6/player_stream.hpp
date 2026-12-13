@@ -26,6 +26,7 @@ struct PlayerUnitStream;
 struct NameManager;
 struct PlayerReligionStream;
 struct GreatPeoplePointsStream;
+struct PlayerStatsStream;
 
 // These borrow live state, including GoodyHut::player_goodies. A roster can
 // also be supplied before the player has an activation manager.
@@ -41,6 +42,7 @@ struct PlayerRecords {
     const TreasuryStream* treasury_stream = nullptr;
     const PlayerReligionStream* religion_stream = nullptr;
     const GreatPeoplePointsStream* great_people_points_stream = nullptr;
+    const PlayerStatsStream* stats_stream = nullptr;
 };
 
 struct PlayerStream {

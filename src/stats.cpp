@@ -378,7 +378,8 @@ void Stats::AddDiplomaticStep(Hash source, Int priority, Int delta_q8) {
     auto& points = ChangeDiplomaticVictoryPoints();
     points = subtract(points, removed);
     const auto replacement = add(removed, delta_q8);
-    history.diplomatic_steps.push_back({source, {replacement}, priority});
+    if (history.include_diplomatic_steps)
+        history.diplomatic_steps.push_back({source, {replacement}, priority});
     points = add(points, replacement);
 }
 

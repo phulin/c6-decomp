@@ -7,6 +7,7 @@
 #include "c6/player_cities_stream.hpp"
 #include "c6/player_economy_stream.hpp"
 #include "c6/player_faith_stream.hpp"
+#include "c6/player_stats_stream.hpp"
 #include "c6/promotions.hpp"
 #include "c6/unit_stream.hpp"
 
@@ -500,6 +501,13 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
             (stream.points.GetPlayer() && stream.points.GetPlayer() != &stream.owner) ||
             (player.GetGreatPeoplePoints() && player.GetGreatPeoplePoints() != &stream.points))
             throw std::invalid_argument("Great Person points belong to another player");
+}
+    if (records.stats_stream) {
+        const auto& s = records.stats_stream->state;
+        if (s.congress.id != player.id || (player.GetStats() && player.GetStats() != &s) ||
+            (player.GetUnits() && player.GetUnits() != s.player) ||
+            (records.unit_stream && &records.unit_stream->manager.owner != s.player))
+            throw std::invalid_argument("statistics belong to another player");
     }
     if (records.unit_stream) {
         const auto& manager = records.unit_stream->manager;
@@ -533,6 +541,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
             records.religion_stream->WriteReligion(out);
         else if (part == PlayerPart::great_people_points && records.great_people_points_stream)
             records.great_people_points_stream->WritePoints(out);
+        else if (part == PlayerPart::stats && records.stats_stream)
+            records.stats_stream->WriteStats(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -598,6 +608,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.religion_stream->ReadReligion(in);
         else if (part == PlayerPart::great_people_points && records.great_people_points_stream)
             records.great_people_points_stream->ReadPoints(in);
+        else if (part == PlayerPart::stats && records.stats_stream)
+            records.stats_stream->ReadStats(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };
