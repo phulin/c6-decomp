@@ -36,6 +36,27 @@ fraction to the city's persistent adjustment. Overall growth includes that
 field plus any supplied `city_modifier_q8`. Supply only adjustments that the
 city has yet to accumulate.
 
+## Definition inputs
+
+Growth and production can borrow one array of project definitions.
+`ProjectDefinition` aliases `ProjectAmenities`. Set `.while_active` by name
+for a growth-only row. The queue reads the base project fields from this same
+row. Supplied prerequisite pointers and nonempty reference collections take
+precedence over the compact indices and spans. Populate collection indices on
+the referenced rows and keep the targets alive through all queries.
+`model` still supplies the resolved cost progression enum independently of the
+raw model hash. The base building prerequisite and the XP2 building requirement
+apply at different stages of admission.
+
+`BuildingDefinition::BindXP2` copies the two flood barrier cost factors and
+the coastal flooding and reactor flags from an initialized `GrowthBuilding`.
+The definition's pillage flag is independent of the city's current damage.
+The resource and StartEra catalogs use dense rows. Their `At` queries accept
+only positions, and `GrowthPlots::FindIndex` returns the matched resource's
+stored collection index. These lookups and the production bindings have
+synthetic tests. Database resolution and live engine comparisons for the new
+accessors remain outside those tests.
+
 ## Evidence and calculation
 
 The addresses below are RVAs in Linux `libGameCore_XP2.so`, Steam build

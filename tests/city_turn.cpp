@@ -852,7 +852,7 @@ void test_growth_activation() {
     config.start_era = 0x3000;
     const int rates[] = {50};
     GrowthRates growth_rates{config, rates};
-    const ProjectAmenities projects[] = {{3}};
+    const ProjectAmenities projects[] = {{.while_active = 3}};
     CityTurnInputs inputs{completion, border, [] {}, [] {}};
     inputs.growth.amenities.projects = projects;
     queue.entries.push_back({{ProductionKind::project, 0}});

@@ -45,7 +45,7 @@ void ChangeProjects(CityBuildQueue& queue, Index amount, bool space_only) {
     const auto definitions = Bound(queue.effects.projects).definitions;
     for (std::size_t i = 0; i < definitions.size(); ++i) {
         const auto& def = definitions[i];
-        if (def.present && (!space_only || def.space_race))
+        if (def.present && (!space_only || def.IsSpaceRace()))
             queue.ChangeProjectProductionModifier(static_cast<Index>(i), amount);
     }
 }

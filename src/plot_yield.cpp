@@ -82,6 +82,9 @@ bool matches(const Change& change, Index yield) {
 
 } // namespace
 
+// Linux XP2 RVA 0x1fcd1c0
+std::uint32_t Resource::GetCollectionIndex() const noexcept { return collection_index; }
+
 // Linux XP2 RVA 0x20e3240
 std::uint32_t Terrain::GetCollectionIndex() const { return collection_index; }
 
@@ -1764,10 +1767,6 @@ int32 c6::plot_yield::Resource::GetDatabaseRowId() const {
 // XP2 pending 0x226b640
 void c6::plot_yield::Resource::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x226b640";
-}
-// XP2 pending 0x1fcd1c0
-uint32 c6::plot_yield::Resource::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fcd1c0";
 }
 // XP2 pending 0x22fccb0
 void c6::plot_yield::Resource::SetCollectionIndex(uint32 index) {

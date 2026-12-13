@@ -69,3 +69,43 @@ rva	implementation	test	status	limits
 0x2a41d20	c6::GrowthPlots::GetWorkingCity	tests/growth.cpp CheckGrowthPlots	implemented	Coordinate overload. Supply matching founding plots and city roster.
 0x2aaebc0	c6::CityWarWeariness::GetCityWarWeariness	tests/growth.cpp CheckLiveAmenities	implemented	Owner city weariness rows supplied by diplomacy.
 0x2b2be90	c6::GrowthRates::GetGrowthRate	tests/growth.cpp CheckGrowthRates	implemented	Initialized Era and StartEra collections with aligned rate column. Missing definition returns 1.
+0x29d4460	c6::GrowthRates::At	tests/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
+0x2306600	c6::GrowthRates::size	tests/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
+0x29fb720	c6::GrowthRates::GetCount	tests/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
+0x20a3030	c6::GrowthBuilding::GetTypeHash	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x21d5410	c6::GrowthBuilding::IsBlocksCoastalFlooding	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x28696c0	c6::GrowthBuilding::IsBridge	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x277ebc0	c6::GrowthBuilding::GetBuildingTypeHash	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x2a3e3f0	c6::GrowthBuilding::IsCanalWonder	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x285f830	c6::GrowthBuilding::GetCostMultiplierPerSeaLevel	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x285f820	c6::GrowthBuilding::GetCostMultiplierPerTile	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x242d240	c6::GrowthBuilding::IsNuclearReactor	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x28e1190	c6::GrowthBuilding::IsPillage	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x2dea3d0	c6::GrowthBuilding::IsPreventsFloods	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x21d5400	c6::GrowthBuilding::GetRequiredPower	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x20a1270	c6::GrowthBuilding::GetResourceTypeConvertedToPowerReference	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe6ab0	c6::GrowthPlots::At	tests/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
+0x2b74a20	c6::GrowthPlots::FindIndex	tests/growth.cpp CheckGrowthPlots	implemented	Caller populates collection indices. Assumes unique hashes.
+0x1ff90b0	c6::GrowthPlots::size	tests/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
+0x1fe3fa0	c6::GrowthPlots::GetCount	tests/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
+0x1fe2770	c6::ProjectAmenities::GetCollectionIndex	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe2840	c6::ProjectAmenities::GetTypeHash	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x20e2c50	c6::ProjectAmenities::GetTypeName	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x20a0f90	c6::ProjectAmenities::GetCost	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x285f860	c6::ProjectAmenities::GetCostProgressionModelHash	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x285f870	c6::ProjectAmenities::GetCostProgressionParam1	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe2780	c6::ProjectAmenities::GetMaxPlayerInstances	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x21d60e0	c6::ProjectAmenities::IsOuterDefenseRepair	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe4b30	c6::ProjectAmenities::GetProjectType	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x21d5fc0	c6::ProjectAmenities::GetProjectTypeHash	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x29e1310	c6::ProjectAmenities::GetShortName	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x20a0f80	c6::ProjectAmenities::IsSpaceRace	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe2850	c6::ProjectAmenities::IsUnlocksFromEffect	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x21d6080	c6::ProjectAmenities::GetGreatPersonPointsReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28a0	c6::ProjectAmenities::GetPrereqCivicReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28d0	c6::ProjectAmenities::GetPrereqDistrictReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28f0	c6::ProjectAmenities::GetPrereqProjectCollectionReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x21d5ff0	c6::ProjectAmenities::GetPrereqResourceReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28c0	c6::ProjectAmenities::GetPrereqTechReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28e0	c6::ProjectAmenities::GetRequiredBuildingReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x285f750	c6::ProjectAmenities::GetYieldConversionsCollectionReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.

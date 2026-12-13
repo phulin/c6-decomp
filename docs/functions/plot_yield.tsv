@@ -67,3 +67,4 @@ rva	implementation	test	status	limits
 0x2bf6b70	c6::plot_yield::CityState::GetYieldPerFlood	tests/plot_yield.cpp CheckLateBonuses	implemented	-
 0x2dd39b0	c6::plot_yield::FeatureManager::GetPlotYield	tests/plot_yield.cpp CheckBase	implemented	Initialized sparse data and default list
 0x2de4080	c6::plot_yield::River::GetFloods	tests/plot_yield.cpp CheckLateBonuses	implemented	Supplied flood history
+0x1fcd1c0	c6::plot_yield::Resource::GetCollectionIndex	tests/plot_yield.cpp CheckResourceIndex	implemented	Supplied collection index.

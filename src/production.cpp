@@ -1,5 +1,12 @@
 #include "c6/production.hpp"
 #include "c6/project_definitions.hpp"
+#include "c6/civics.hpp"
+#include "c6/research.hpp"
+#include "c6/definition/definition_building.hpp"
+#include "c6/definition/definition_district.hpp"
+#include "c6/definition/definition_project_prereq.hpp"
+#include "c6/definition/definition_project_yield_conversion.hpp"
+#include "c6/definition/definition_yield.hpp"
 #include "c6/score.hpp"
 #include "c6/stats.hpp"
 #include "c6/player_events.hpp"
@@ -254,6 +261,23 @@ void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion
     }
 }
 
+// Initialized definitions take precedence over the compact fixture inputs.
+std::int32_t ReferenceIndex(const auto* reference, std::int32_t fallback) {
+    return reference ? static_cast<std::int32_t>(reference->GetCollectionIndex()) : fallback;
+}
+
+void ForProjectConversions(const ProjectDefinition& def, auto visit) {
+    const auto& conversions = def.GetYieldConversionsCollectionReference().m_Items;
+    if (conversions.empty()) {
+        for (const auto& row : def.conversions) visit(row);
+        return;
+    }
+    for (const auto* row : conversions) {
+        if (!row) continue;
+        visit(ProjectConversion{ReferenceIndex(row->GetYieldReference(), -1), row->GetPercentOfProductionRate()});
+    }
+}
+
 void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
     const BuildingCompletion* completion) {
     if (!queue.IsEmpty()) {
@@ -272,11 +296,11 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
             const auto& def = work->definitions[item.index];
             if (def.create_building != -1 && !queue.building_multipliers_q8.empty())
                 (void)queue.building_multipliers_q8.at(def.create_building);
-            for (const auto& row : def.conversions) {
-                if (row.yield == -1) continue;
+            ForProjectConversions(def, [&](const ProjectConversion& row) {
+                if (row.yield == -1) return;
                 if (!work->yields) throw std::invalid_argument("missing city project yields");
                 (void)work->yields->effects.at(row.yield);
-            }
+            });
         }
         if (const auto* training = queue.effects.units; training && item.kind == ProductionKind::unit) {
             (void)queue.unit_modifiers.at(item.index);
@@ -1740,7 +1764,8 @@ ProjectDefinitions::ProjectDefinitions(Rows input) : rows(input) {
     for (std::uint32_t i = 0; i < rows.size(); ++i) {
         const auto& row = rows[i];
         if (!row.present) continue;
-        const auto hash = row.hash || row.type.empty() ? row.hash : initialization::MakeHash(row.type.c_str());
+        auto hash = row.GetTypeHash();
+        if (!hash && !row.type.empty()) hash = initialization::MakeHash(row.GetTypeName());
         by_hash.emplace_back(hash, i);
     }
     std::ranges::sort(by_hash);
@@ -1845,18 +1870,18 @@ std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const 
     if (!row) return -1;
     const auto& def = *row;
     const auto& scaling = work.scaling;
-    auto cost = def.cost;
-    if (def.outer_repair) {
+    auto cost = def.GetCost();
+    if (def.IsOuterDefenseRepair()) {
         if (!work.repair) throw std::invalid_argument("missing city defenses");
         cost = work.repair->GetHighestOuterDefenseDamage();
         if (work.repair->heal > 0) cost /= work.repair->heal;
     } else if (def.model == 1) {
-        cost = scaling.ComputeCostEscalation(1, cost, def.parameter,
+        cost = scaling.ComputeCostEscalation(1, cost, def.GetCostProgressionParam1(),
             std::max(scaling.tech_percent, scaling.civic_percent));
     } else if (def.model == 8) {
         const auto group = work.GetProjectCostGroup(index);
         const auto count = group ? project_group_count(project_owner(project_city(*this)), work, group) : 0;
-        if (count > 0) cost = scaling.ComputeCostEscalation(8, cost, def.parameter, count);
+        if (count > 0) cost = scaling.ComputeCostEscalation(8, cost, def.GetCostProgressionParam1(), count);
     }
     return AdjustWholeForGameSpeed(scaling.economic, cost);
 }
@@ -1892,7 +1917,7 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
             world->transfers->city_rules.at(city.GetOwner()).IsProjectProductionBanned(index)) return false;
     }
     // Base, XP1 and XP2 each query the same live permission independently.
-    for (bool required : {def.unlocks_from_effect, def.xp1_unlocks_from_effect, def.xp2_unlocks_from_effect}) {
+    for (bool required : {def.IsUnlocksFromEffect(), def.xp1_unlocks_from_effect, def.xp2_unlocks_from_effect}) {
         if (required && (!work.allowed || !work.allowed(index))) return false;
     }
     const auto count_others = [&](std::int32_t total) {
@@ -1907,16 +1932,27 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
         const auto* stats = owner ? owner->GetStats() : nullptr;
         return (stats ? stats->projects : work.stats).GetNumProjectsAdvanced(project);
     };
-    if (def.player_limit && count_others(completed(index)) >= *def.player_limit) return false;
+    if (const auto limit = def.GetMaxPlayerInstances(); limit && count_others(completed(index)) >= *limit) return false;
     if (def.hero && (!work.hero_requirements || !work.hero_requirements(index, preview, diagnostics))) return false;
     bool satisfied = true;
-    for (const auto& row : def.prerequisites) {
-        if (row.project != -1 && completed(row.project) < row.minimum) satisfied = false;
+    const auto& prerequisites = def.GetPrereqProjectCollectionReference().m_Items;
+    if (prerequisites.empty()) {
+        for (const auto& row : def.prerequisites) {
+            if (row.project != -1 && completed(row.project) < row.minimum) satisfied = false;
+        }
+    } else {
+        for (const auto* row : prerequisites) {
+            const auto* project = row ? row->GetPrereqProjectReference() : nullptr;
+            if (project && completed(project->GetCollectionIndex()) < row->GetMinimumPlayerInstances())
+                satisfied = false;
+        }
     }
     if (!satisfied) return false;
-    if (def.technology != -1 && (!work.has_tech || !work.has_tech(def.technology))) return false;
-    if (def.civic != -1 && (!work.has_civic || !work.has_civic(def.civic))) return false;
-    auto district_type = def.prerequisite_district;
+    const auto technology = ReferenceIndex(def.GetPrereqTechReference(), def.technology);
+    if (technology != -1 && (!work.has_tech || !work.has_tech(technology))) return false;
+    const auto civic = ReferenceIndex(def.GetPrereqCivicReference(), def.civic);
+    if (civic != -1 && (!work.has_civic || !work.has_civic(civic))) return false;
+    auto district_type = ReferenceIndex(def.GetPrereqDistrictReference(), def.prerequisite_district);
     auto* districts = effects.districts;
     if (district_type != -1) {
         if (!districts) return false;
@@ -1954,7 +1990,7 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     }
     if (work.move_capital_project == index && (work.capital || !work.original_owner || !work.owns_original_capital))
         return false;
-    if (def.outer_repair) {
+    if (def.IsOuterDefenseRepair()) {
         const auto* repair = work.repair;
         if (!repair || !repair->hit_points || !repair->GetHighestOuterDefenseDamage() ||
             repair->turn < Add(repair->GetLastTurnAnyDistrictDamaged(), repair->cooldown)) return false;
@@ -1973,9 +2009,9 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
         if (districts->IsContaminated(district_type)) return Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
     }
     if (!queued) {
-        if (def.prerequisite_resource != -1 &&
-            (!work.can_access_resource || !work.can_access_resource(def.prerequisite_resource)))
-            return Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {def.prerequisite_resource});
+        const auto resource = ReferenceIndex(def.GetPrereqResourceReference(), def.prerequisite_resource);
+        if (resource != -1 && (!work.can_access_resource || !work.can_access_resource(resource)))
+            return Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {resource});
         for (const auto& row : work.costs) {
             if (row.project != index || row.resource < 0) continue;
             if (!work.resources) throw std::invalid_argument("project start cost requires resources");
@@ -1984,9 +2020,9 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
             if (Subtract(amount, owned) > 0) return Shortage(diagnostics, "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
                 "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", row.resource, amount, owned);
         }
-        if (def.prerequisite_building != -1) {
-            const auto type = effects.buildings ? BuildBuilding(*effects.buildings, def.prerequisite_building)
-                                               : def.prerequisite_building;
+        const auto building = ReferenceIndex(def.GetRequiredBuildingReference(), def.prerequisite_building);
+        if (building != -1) {
+            const auto type = effects.buildings ? BuildBuilding(*effects.buildings, building) : building;
             if (type != -1) {
                 if (!has_building(type)) return Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {type});
                 if (work.buildings->buildings.IsPillaged(type))
@@ -2063,17 +2099,17 @@ void CityBuildQueue::UpdateProjectProgress(const BuildQueueNode& node, const Pro
     if (work) {
         const auto& def = work->definitions[index];
         bool converted = false;
-        for (const auto& row : def.conversions) {
-            if (row.yield == -1) continue;
+        ForProjectConversions(def, [&](const ProjectConversion& row) {
+            if (row.yield == -1) return;
             if (!work->yields) throw std::invalid_argument("missing city project yields");
-            if (row.yield == work->yields->rules.defs.types.production) continue;
+            if (row.yield == work->yields->rules.defs.types.production) return;
             auto amount = Multiply(basis, PercentRatio(row.percent));
             amount = Add(amount, Multiply(amount, PercentRatio(work->conversion_bonus_percent)));
             auto& value = work->yields->effects.at(row.yield).project_q8;
             value = Add(value, std::max(0, amount));
             converted = true;
-        }
-        if (converted) work->yields->project = def.hash;
+        });
+        if (converted) work->yields->project = def.GetTypeHash();
         if (work->report) work->report(ProjectEvent::progress, index, -1);
         const auto visual = def.visual_building;
         if (visual != -1) {
@@ -2164,7 +2200,7 @@ bool CityBuildQueue::CheckIfProjectFinished(const ProductionRules& rules, BuildP
     if (!Valid(projects_q8, index) || (work && !ProjectDefinitions::At(work->definitions, index))) return false;
     status.progress_q8 = projects_q8[index];
     status.finished = status.progress_q8 >= FromWhole(status.cost);
-    if (work && work->definitions[index].outer_repair) {
+    if (work && work->definitions[index].IsOuterDefenseRepair()) {
         status.finished = false;
         const auto heal = Multiply(status.progress_q8, FromWhole(work->repair->heal));
         projects_q8[index] = 0;
@@ -2174,7 +2210,7 @@ bool CityBuildQueue::CheckIfProjectFinished(const ProductionRules& rules, BuildP
     if (work && work->move_capital_project == index) move_capital(*this, work->move_capital);
     projects_q8[index] = 0;
     JustPopFront();
-    previous_type_hash = work ? work->definitions[index].hash : rules.type_hash;
+    previous_type_hash = work ? work->definitions[index].GetTypeHash() : rules.type_hash;
     if (work) PostCreateProject(index);
     return true;
 }
@@ -4186,6 +4222,14 @@ std::int32_t climate::Manager::GetFloodBarrierCostMultiplier(const plot_yield::R
         tiles = Product(tiles, per_tile);
     }
     return Product(Product(tiles, per_sea_level), Add(GetSeverityForLastSeaLevelEvent(), 1));
+}
+
+// Resolve the expansion columns used by the production and climate adapters.
+void BuildingDefinition::BindXP2(const GrowthBuilding& row) noexcept {
+    blocks_coastal_flooding = row.IsBlocksCoastalFlooding();
+    cost_per_tile = row.GetCostMultiplierPerTile();
+    cost_per_sea_level = row.GetCostMultiplierPerSeaLevel();
+    nuclear_reactor = row.IsNuclearReactor();
 }
 
 // Linux XP2 RVA 0x2854870

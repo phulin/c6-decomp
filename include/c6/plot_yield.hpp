@@ -385,6 +385,8 @@ struct Resource {
     std::vector<Index> valid_terrains{};
     bool no_river = false, lake_eligible = false, requires_river = false, adjacent_land = false;
 
+    std::uint32_t collection_index = 0;
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const noexcept;
     [[nodiscard]] bool IsNoRiver() const;
     [[nodiscard]] bool IsLakeEligible() const;
     [[nodiscard]] bool IsRequiresRiver() const;
@@ -410,8 +412,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x226b640
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fcd1c0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22fccb0
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x1fe7d70  stock catalog-id

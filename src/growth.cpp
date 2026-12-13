@@ -1127,10 +1127,31 @@ std::uint32_t GrowthPlots::GetResourceClassTypeHash(const plot_yield::Resource& 
     return row.class_hash;
 }
 
+// Linux XP2 RVA 0x1fe6ab0
+const GameCore::Definition::Resource* GrowthPlots::At(std::uint32_t index) const noexcept {
+    return index < rules.defs.resources.size() ? &rules.defs.resources[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2b74a20
+std::int32_t GrowthPlots::FindIndex(std::uint32_t key) const noexcept {
+    const auto* row = FindResource(key);
+    return row ? static_cast<std::int32_t>(row->GetCollectionIndex()) : -1;
+}
+
+// Linux XP2 RVA 0x1ff90b0
+std::uint32_t GrowthPlots::size() const noexcept {
+    return static_cast<std::uint32_t>(rules.defs.resources.size());
+}
+
+// Linux XP2 RVA 0x1fe3fa0
+std::uint32_t GrowthPlots::GetCount() const noexcept {
+    return size();
+}
+
 // Linux XP2 RVA 0x1fe7d80
-const plot_yield::Resource* GrowthPlots::FindResource(std::uint32_t key) const {
+const plot_yield::Resource* GrowthPlots::FindResource(std::uint32_t key) const noexcept {
     const auto& resources = rules.defs.resources;
-    if (key < resources.size()) return &resources[key];
+    if (const auto* row = At(key)) return row;
     // Keep the same hash tie order as plot yields.
     for (auto it = resources.rbegin(); it != resources.rend(); ++it) {
         if (it->hash == key) return &*it;
@@ -1198,6 +1219,66 @@ std::int32_t CityGrowth::GetAmenitiesFromLuxuries(const AmenitySources& sources)
     return total;
 }
 
+// Linux XP2 RVA 0x20a3030
+std::uint32_t GrowthBuilding::GetTypeHash() const noexcept {
+    return building_type_hash;
+}
+
+// Linux XP2 RVA 0x21d5410
+bool GrowthBuilding::IsBlocksCoastalFlooding() const noexcept {
+    return blocks_coastal_flooding;
+}
+
+// Linux XP2 RVA 0x28696c0
+bool GrowthBuilding::IsBridge() const noexcept {
+    return bridge;
+}
+
+// Linux XP2 RVA 0x277ebc0
+std::uint32_t GrowthBuilding::GetBuildingTypeHash() const noexcept {
+    return building_type_hash;
+}
+
+// Linux XP2 RVA 0x2a3e3f0
+bool GrowthBuilding::IsCanalWonder() const noexcept {
+    return canal_wonder;
+}
+
+// Linux XP2 RVA 0x285f830
+std::int32_t GrowthBuilding::GetCostMultiplierPerSeaLevel() const noexcept {
+    return cost_per_sea_level;
+}
+
+// Linux XP2 RVA 0x285f820
+std::int32_t GrowthBuilding::GetCostMultiplierPerTile() const noexcept {
+    return cost_per_tile;
+}
+
+// Linux XP2 RVA 0x242d240
+bool GrowthBuilding::IsNuclearReactor() const noexcept {
+    return nuclear_reactor;
+}
+
+// Linux XP2 RVA 0x28e1190
+bool GrowthBuilding::IsPillage() const noexcept {
+    return pillage;
+}
+
+// Linux XP2 RVA 0x2dea3d0
+bool GrowthBuilding::IsPreventsFloods() const noexcept {
+    return prevents_floods;
+}
+
+// Linux XP2 RVA 0x21d5400
+std::int32_t GrowthBuilding::GetRequiredPower() const noexcept {
+    return required_power;
+}
+
+// Linux XP2 RVA 0x20a1270
+const GameCore::Definition::Resource* GrowthBuilding::GetResourceTypeConvertedToPowerReference() const noexcept {
+    return resource_converted_to_power;
+}
+
 // Linux XP2 RVA 0x288c740
 std::int32_t GrowthBuilding::GetEntertainmentBonusWithPower() const noexcept {
     return power_bonus;
@@ -1216,6 +1297,111 @@ std::int32_t RegionalBuilding::GetExtraRegionalEntertainment() const noexcept {
 // Linux XP2 RVA 0x288c770
 std::int32_t DistrictEntertainment::GetExtraEntertainment() const noexcept {
     return instance ? instance->GetExtraEntertainment() : extra;
+}
+
+// Linux XP2 RVA 0x1fe2770
+std::uint32_t ProjectAmenities::GetCollectionIndex() const noexcept {
+    return collection_index;
+}
+
+// Linux XP2 RVA 0x1fe2840
+std::uint32_t ProjectAmenities::GetTypeHash() const noexcept {
+    return hash;
+}
+
+// Linux XP2 RVA 0x20e2c50
+const char* ProjectAmenities::GetTypeName() const noexcept {
+    return type.c_str();
+}
+
+// Linux XP2 RVA 0x20a0f90
+std::int32_t ProjectAmenities::GetCost() const noexcept {
+    return cost;
+}
+
+// Linux XP2 RVA 0x285f860
+std::uint32_t ProjectAmenities::GetCostProgressionModelHash() const noexcept {
+    return cost_progression_model_hash;
+}
+
+// Linux XP2 RVA 0x285f870
+std::int32_t ProjectAmenities::GetCostProgressionParam1() const noexcept {
+    return parameter;
+}
+
+// Linux XP2 RVA 0x1fe2780
+std::optional<std::int32_t> ProjectAmenities::GetMaxPlayerInstances() const noexcept {
+    return player_limit;
+}
+
+// Linux XP2 RVA 0x21d60e0
+bool ProjectAmenities::IsOuterDefenseRepair() const noexcept {
+    return outer_repair;
+}
+
+// Linux XP2 RVA 0x1fe4b30
+const char* ProjectAmenities::GetProjectType() const noexcept {
+    return type.c_str();
+}
+
+// Linux XP2 RVA 0x21d5fc0
+std::uint32_t ProjectAmenities::GetProjectTypeHash() const noexcept {
+    return hash;
+}
+
+// Linux XP2 RVA 0x29e1310
+const char* ProjectAmenities::GetShortName() const noexcept {
+    return short_name.c_str();
+}
+
+// Linux XP2 RVA 0x20a0f80
+bool ProjectAmenities::IsSpaceRace() const noexcept {
+    return space_race;
+}
+
+// Linux XP2 RVA 0x1fe2850
+bool ProjectAmenities::IsUnlocksFromEffect() const noexcept {
+    return unlocks_from_effect;
+}
+
+// Linux XP2 RVA 0x21d6080
+const ProjectAmenities::Points& ProjectAmenities::GetGreatPersonPointsReference() const noexcept {
+    return great_person_points;
+}
+
+// Linux XP2 RVA 0x1fe28a0
+const GameCore::Definition::Civic* ProjectAmenities::GetPrereqCivicReference() const noexcept {
+    return prereq_civic;
+}
+
+// Linux XP2 RVA 0x1fe28d0
+const GameCore::Definition::District* ProjectAmenities::GetPrereqDistrictReference() const noexcept {
+    return prereq_district;
+}
+
+// Linux XP2 RVA 0x1fe28f0
+const ProjectAmenities::Prereqs& ProjectAmenities::GetPrereqProjectCollectionReference() const noexcept {
+    return prereq_projects;
+}
+
+// Linux XP2 RVA 0x21d5ff0
+const GameCore::Definition::Resource* ProjectAmenities::GetPrereqResourceReference() const noexcept {
+    return prereq_resource;
+}
+
+// Linux XP2 RVA 0x1fe28c0
+const GameCore::Definition::Technology* ProjectAmenities::GetPrereqTechReference() const noexcept {
+    return prereq_tech;
+}
+
+// Linux XP2 RVA 0x1fe28e0
+const GameCore::Definition::Building* ProjectAmenities::GetRequiredBuildingReference() const noexcept {
+    return required_building_reference;
+}
+
+// Linux XP2 RVA 0x285f750
+const ProjectAmenities::Conversions& ProjectAmenities::GetYieldConversionsCollectionReference() const noexcept {
+    return yield_conversions;
 }
 
 // Linux XP2 RVA 0x288c780
@@ -1373,11 +1559,26 @@ std::int32_t CityGrowth::GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexc
     return level == -1 ? q8_scale : factors[level];
 }
 
+// Linux XP2 RVA 0x29d4460
+const initialization::StartEra* GrowthRates::At(std::uint32_t index) const noexcept {
+    return index < configuration.start_eras.size() ? &configuration.start_eras[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2306600
+std::uint32_t GrowthRates::size() const noexcept {
+    return static_cast<std::uint32_t>(configuration.start_eras.size());
+}
+
+// Linux XP2 RVA 0x29fb720
+std::uint32_t GrowthRates::GetCount() const noexcept {
+    return size();
+}
+
 // Linux XP2 RVA 0x28e5c10
 const std::int32_t* GrowthRates::FindStartEra(std::uint32_t key) const {
     const auto& rows = configuration.start_eras;
     std::size_t index = key;
-    if (index >= rows.size()) {
+    if (!At(key)) {
         const auto match = std::ranges::find(rows, key, &initialization::StartEra::type);
         if (match == rows.end()) return nullptr;
         index = static_cast<std::size_t>(match - rows.begin());
@@ -1587,57 +1788,29 @@ void c6::GrowthBuilding::SetDatabaseRowId(int32 rowId) {
 void c6::GrowthBuilding::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b2920";
 }
-// XP2 pending 0x20a3030
-uint32 c6::GrowthBuilding::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20a3030";
-}
 // XP2 pending 0x231b0b0
 const char * c6::GrowthBuilding::GetTypeName() const {
     throw "TODO: reconstruct 0x231b0b0";
-}
-// XP2 pending 0x21d5410
-bool c6::GrowthBuilding::IsBlocksCoastalFlooding() const {
-    throw "TODO: reconstruct 0x21d5410";
 }
 // XP2 pending 0x22279f0
 void c6::GrowthBuilding::SetIsBlocksCoastalFlooding(bool blocksCoastalFlooding) {
     throw "TODO: reconstruct 0x22279f0";
 }
-// XP2 pending 0x28696c0
-bool c6::GrowthBuilding::IsBridge() const {
-    throw "TODO: reconstruct 0x28696c0";
-}
 // XP2 pending 0x2227a00
 void c6::GrowthBuilding::SetIsBridge(bool bridge) {
     throw "TODO: reconstruct 0x2227a00";
-}
-// XP2 pending 0x277ebc0
-uint32 c6::GrowthBuilding::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x277ebc0";
 }
 // XP2 pending 0x21ee370
 void c6::GrowthBuilding::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ee370";
 }
-// XP2 pending 0x2a3e3f0
-bool c6::GrowthBuilding::IsCanalWonder() const {
-    throw "TODO: reconstruct 0x2a3e3f0";
-}
 // XP2 pending 0x2227a10
 void c6::GrowthBuilding::SetIsCanalWonder(bool canalWonder) {
     throw "TODO: reconstruct 0x2227a10";
 }
-// XP2 pending 0x285f830
-int32 c6::GrowthBuilding::GetCostMultiplierPerSeaLevel() const {
-    throw "TODO: reconstruct 0x285f830";
-}
 // XP2 pending 0x2227a20
 void c6::GrowthBuilding::SetCostMultiplierPerSeaLevel(int32 costMultiplierPerSeaLevel) {
     throw "TODO: reconstruct 0x2227a20";
-}
-// XP2 pending 0x285f820
-int32 c6::GrowthBuilding::GetCostMultiplierPerTile() const {
-    throw "TODO: reconstruct 0x285f820";
 }
 // XP2 pending 0x2227a30
 void c6::GrowthBuilding::SetCostMultiplierPerTile(int32 costMultiplierPerTile) {
@@ -1647,17 +1820,9 @@ void c6::GrowthBuilding::SetCostMultiplierPerTile(int32 costMultiplierPerTile) {
 void c6::GrowthBuilding::SetEntertainmentBonusWithPower(int32 entertainmentBonusWithPower) {
     throw "TODO: reconstruct 0x2227a40";
 }
-// XP2 pending 0x242d240
-bool c6::GrowthBuilding::IsNuclearReactor() const {
-    throw "TODO: reconstruct 0x242d240";
-}
 // XP2 pending 0x2227a50
 void c6::GrowthBuilding::SetIsNuclearReactor(bool nuclearReactor) {
     throw "TODO: reconstruct 0x2227a50";
-}
-// XP2 pending 0x28e1190
-bool c6::GrowthBuilding::IsPillage() const {
-    throw "TODO: reconstruct 0x28e1190";
 }
 // XP2 pending 0x2227a60
 void c6::GrowthBuilding::SetIsPillage(bool pillage) {
@@ -1667,17 +1832,9 @@ void c6::GrowthBuilding::SetIsPillage(bool pillage) {
 void c6::GrowthBuilding::SetIsPreventsDrought(bool preventsDrought) {
     throw "TODO: reconstruct 0x2227a70";
 }
-// XP2 pending 0x2dea3d0
-bool c6::GrowthBuilding::IsPreventsFloods() const {
-    throw "TODO: reconstruct 0x2dea3d0";
-}
 // XP2 pending 0x2227a80
 void c6::GrowthBuilding::SetIsPreventsFloods(bool preventsFloods) {
     throw "TODO: reconstruct 0x2227a80";
-}
-// XP2 pending 0x21d5400
-int32 c6::GrowthBuilding::GetRequiredPower() const {
-    throw "TODO: reconstruct 0x21d5400";
 }
 // XP2 pending 0x2227a90
 void c6::GrowthBuilding::SetRequiredPower(int32 requiredPower) {
@@ -1694,10 +1851,6 @@ const GameCore::Definition::Building * c6::GrowthBuilding::GetBuildingReference(
 // XP2 pending 0x2287b90
 void c6::GrowthBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     throw "TODO: reconstruct 0x2287b90";
-}
-// XP2 pending 0x20a1270
-const GameCore::Definition::Resource * c6::GrowthBuilding::GetResourceTypeConvertedToPowerReference() const {
-    throw "TODO: reconstruct 0x20a1270";
 }
 // XP2 pending 0x2287bc0
 void c6::GrowthBuilding::SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference) {
@@ -1747,25 +1900,9 @@ c6::GrowthPlots::iterator c6::GrowthPlots::end() {
 c6::GrowthPlots::const_iterator c6::GrowthPlots::end() const {
     throw "TODO: reconstruct 0x1ffc5f0";
 }
-// XP2 pending 0x1fe6ab0
-const GameCore::Definition::Resource * c6::GrowthPlots::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fe6ab0";
-}
 // XP2 pending 0x2283720
 const GameCore::Definition::Resource * c6::GrowthPlots::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2283720";
-}
-// XP2 pending 0x2b74a20
-int32_t c6::GrowthPlots::FindIndex(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2b74a20";
-}
-// XP2 pending 0x1ff90b0
-uint32_t c6::GrowthPlots::size() const {
-    throw "TODO: reconstruct 0x1ff90b0";
-}
-// XP2 pending 0x1fe3fa0
-uint32_t c6::GrowthPlots::GetCount() const {
-    throw "TODO: reconstruct 0x1fe3fa0";
 }
 #endif // XP2 scaffold
 
@@ -1807,21 +1944,9 @@ c6::GrowthRates::iterator c6::GrowthRates::end() {
 c6::GrowthRates::const_iterator c6::GrowthRates::end() const {
     throw "TODO: reconstruct 0x2965060";
 }
-// XP2 pending 0x29d4460
-const GameCore::Definition::StartEra * c6::GrowthRates::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x29d4460";
-}
 // XP2 pending 0x2291a60
 const GameCore::Definition::StartEra * c6::GrowthRates::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2291a60";
-}
-// XP2 pending 0x2306600
-uint32_t c6::GrowthRates::size() const {
-    throw "TODO: reconstruct 0x2306600";
-}
-// XP2 pending 0x29fb720
-uint32_t c6::GrowthRates::GetCount() const {
-    throw "TODO: reconstruct 0x29fb720";
 }
 #endif // XP2 scaffold
 
@@ -1847,21 +1972,9 @@ int32 c6::ProjectAmenities::GetDatabaseRowId() const {
 void c6::ProjectAmenities::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22421d0";
 }
-// XP2 pending 0x1fe2770
-uint32 c6::ProjectAmenities::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fe2770";
-}
 // XP2 pending 0x22f1150
 void c6::ProjectAmenities::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f1150";
-}
-// XP2 pending 0x1fe2840
-uint32 c6::ProjectAmenities::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe2840";
-}
-// XP2 pending 0x20e2c50
-const char * c6::ProjectAmenities::GetTypeName() const {
-    throw "TODO: reconstruct 0x20e2c50";
 }
 // XP2 pending 0x2205d80
 void c6::ProjectAmenities::SetAdvisorType(const char * advisorType) {
@@ -1871,25 +1984,13 @@ void c6::ProjectAmenities::SetAdvisorType(const char * advisorType) {
 void c6::ProjectAmenities::SetAmenitiesWhileActive(const GameCore::Optional<int> & amenitiesWhileActive) {
     throw "TODO: reconstruct 0x22421e0";
 }
-// XP2 pending 0x20a0f90
-int32 c6::ProjectAmenities::GetCost() const {
-    throw "TODO: reconstruct 0x20a0f90";
-}
 // XP2 pending 0x22421f0
 void c6::ProjectAmenities::SetCost(int32 cost) {
     throw "TODO: reconstruct 0x22421f0";
 }
-// XP2 pending 0x285f860
-uint32 c6::ProjectAmenities::GetCostProgressionModelHash() const {
-    throw "TODO: reconstruct 0x285f860";
-}
 // XP2 pending 0x2205de0
 void c6::ProjectAmenities::SetCostProgressionModel(const char * costProgressionModel) {
     throw "TODO: reconstruct 0x2205de0";
-}
-// XP2 pending 0x285f870
-int32 c6::ProjectAmenities::GetCostProgressionParam1() const {
-    throw "TODO: reconstruct 0x285f870";
 }
 // XP2 pending 0x2242200
 void c6::ProjectAmenities::SetCostProgressionParam1(int32 costProgressionParam1) {
@@ -1898,10 +1999,6 @@ void c6::ProjectAmenities::SetCostProgressionParam1(int32 costProgressionParam1)
 // XP2 pending 0x2205e20
 void c6::ProjectAmenities::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x2205e20";
-}
-// XP2 pending 0x1fe2780
-GameCore::Optional<int> c6::ProjectAmenities::GetMaxPlayerInstances() const {
-    throw "TODO: reconstruct 0x1fe2780";
 }
 // XP2 pending 0x2242210
 void c6::ProjectAmenities::SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances) {
@@ -1914,10 +2011,6 @@ const char * c6::ProjectAmenities::GetName() const {
 // XP2 pending 0x2205e80
 void c6::ProjectAmenities::SetName(const char * name) {
     throw "TODO: reconstruct 0x2205e80";
-}
-// XP2 pending 0x21d60e0
-bool c6::ProjectAmenities::IsOuterDefenseRepair() const {
-    throw "TODO: reconstruct 0x21d60e0";
 }
 // XP2 pending 0x2242220
 void c6::ProjectAmenities::SetIsOuterDefenseRepair(bool outerDefenseRepair) {
@@ -1943,14 +2036,6 @@ void c6::ProjectAmenities::SetPrereqResource(const char * prereqResource) {
 void c6::ProjectAmenities::SetPrereqTech(const char * prereqTech) {
     throw "TODO: reconstruct 0x2206050";
 }
-// XP2 pending 0x1fe4b30
-const char * c6::ProjectAmenities::GetProjectType() const {
-    throw "TODO: reconstruct 0x1fe4b30";
-}
-// XP2 pending 0x21d5fc0
-uint32 c6::ProjectAmenities::GetProjectTypeHash() const {
-    throw "TODO: reconstruct 0x21d5fc0";
-}
 // XP2 pending 0x22060c0
 void c6::ProjectAmenities::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x22060c0";
@@ -1959,25 +2044,13 @@ void c6::ProjectAmenities::SetProjectType(const char * projectType) {
 void c6::ProjectAmenities::SetRequiredBuilding(const char * requiredBuilding) {
     throw "TODO: reconstruct 0x2206100";
 }
-// XP2 pending 0x29e1310
-const char * c6::ProjectAmenities::GetShortName() const {
-    throw "TODO: reconstruct 0x29e1310";
-}
 // XP2 pending 0x2206170
 void c6::ProjectAmenities::SetShortName(const char * shortName) {
     throw "TODO: reconstruct 0x2206170";
 }
-// XP2 pending 0x20a0f80
-bool c6::ProjectAmenities::IsSpaceRace() const {
-    throw "TODO: reconstruct 0x20a0f80";
-}
 // XP2 pending 0x2242240
 void c6::ProjectAmenities::SetIsSpaceRace(bool spaceRace) {
     throw "TODO: reconstruct 0x2242240";
-}
-// XP2 pending 0x1fe2850
-bool c6::ProjectAmenities::IsUnlocksFromEffect() const {
-    throw "TODO: reconstruct 0x1fe2850";
 }
 // XP2 pending 0x2242260
 void c6::ProjectAmenities::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
@@ -2003,57 +2076,29 @@ const GameCore::Definition::ProjectPrereqReferenceCollection & c6::ProjectAmenit
 void c6::ProjectAmenities::SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference) {
     throw "TODO: reconstruct 0x229aee0";
 }
-// XP2 pending 0x21d6080
-const GameCore::Definition::Project_GreatPersonPointReferenceCollection & c6::ProjectAmenities::GetGreatPersonPointsReference() const {
-    throw "TODO: reconstruct 0x21d6080";
-}
 // XP2 pending 0x229b260
 void c6::ProjectAmenities::SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
     throw "TODO: reconstruct 0x229b260";
-}
-// XP2 pending 0x1fe28a0
-const GameCore::Definition::Civic * c6::ProjectAmenities::GetPrereqCivicReference() const {
-    throw "TODO: reconstruct 0x1fe28a0";
 }
 // XP2 pending 0x229b320
 void c6::ProjectAmenities::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     throw "TODO: reconstruct 0x229b320";
 }
-// XP2 pending 0x1fe28d0
-const GameCore::Definition::District * c6::ProjectAmenities::GetPrereqDistrictReference() const {
-    throw "TODO: reconstruct 0x1fe28d0";
-}
 // XP2 pending 0x229b350
 void c6::ProjectAmenities::SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference) {
     throw "TODO: reconstruct 0x229b350";
-}
-// XP2 pending 0x1fe28f0
-const GameCore::Definition::ProjectPrereqReferenceCollection & c6::ProjectAmenities::GetPrereqProjectCollectionReference() const {
-    throw "TODO: reconstruct 0x1fe28f0";
 }
 // XP2 pending 0x229b380
 void c6::ProjectAmenities::SetPrereqProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference) {
     throw "TODO: reconstruct 0x229b380";
 }
-// XP2 pending 0x21d5ff0
-const GameCore::Definition::Resource * c6::ProjectAmenities::GetPrereqResourceReference() const {
-    throw "TODO: reconstruct 0x21d5ff0";
-}
 // XP2 pending 0x229b3b0
 void c6::ProjectAmenities::SetPrereqResourceReference(const GameCore::Definition::Resource * prereqResourceReference) {
     throw "TODO: reconstruct 0x229b3b0";
 }
-// XP2 pending 0x1fe28c0
-const GameCore::Definition::Technology * c6::ProjectAmenities::GetPrereqTechReference() const {
-    throw "TODO: reconstruct 0x1fe28c0";
-}
 // XP2 pending 0x229b3e0
 void c6::ProjectAmenities::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     throw "TODO: reconstruct 0x229b3e0";
-}
-// XP2 pending 0x1fe28e0
-const GameCore::Definition::Building * c6::ProjectAmenities::GetRequiredBuildingReference() const {
-    throw "TODO: reconstruct 0x1fe28e0";
 }
 // XP2 pending 0x229b410
 void c6::ProjectAmenities::SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference) {
@@ -2066,10 +2111,6 @@ const GameCore::Definition::Building * c6::ProjectAmenities::GetVisualBuildingRe
 // XP2 pending 0x229b440
 void c6::ProjectAmenities::SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference) {
     throw "TODO: reconstruct 0x229b440";
-}
-// XP2 pending 0x285f750
-const GameCore::Definition::Project_YieldConversionReferenceCollection & c6::ProjectAmenities::GetYieldConversionsCollectionReference() const {
-    throw "TODO: reconstruct 0x285f750";
 }
 // XP2 pending 0x229b730
 void c6::ProjectAmenities::SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference) {

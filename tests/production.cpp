@@ -1,5 +1,12 @@
 #include "c6/production.hpp"
 #include "c6/city_operation_requests.hpp"
+#include "c6/civics.hpp"
+#include "c6/research.hpp"
+#include "c6/definition/definition_building.hpp"
+#include "c6/definition/definition_district.hpp"
+#include "c6/definition/definition_project_prereq.hpp"
+#include "c6/definition/definition_project_yield_conversion.hpp"
+#include "c6/definition/definition_yield.hpp"
 #include "c6/found_city.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/turn.hpp"
@@ -1500,9 +1507,13 @@ void CheckBuildingCosts() {
     completion.economic = c6::Economic{100};
     completion.definition_cost = 100;
     Check(q.GetBuildingProductionCost(0) == 98, "Q8 division rounds before multiplication");
-    f.building_row.cost_per_tile = 1;
+    c6::GrowthBuilding xp2{.blocks_coastal_flooding = true, .nuclear_reactor = true, .cost_per_tile = 1};
+    f.building_row.BindXP2(xp2);
+    Check(f.building_row.blocks_coastal_flooding && f.building_row.nuclear_reactor &&
+          f.building_row.cost_per_tile == 1, "bind expansion building columns");
     Check(q.GetBuildingProductionCost(0) == 98, "both climate multipliers must be positive");
-    f.building_row.cost_per_sea_level = 1;
+    xp2.cost_per_sea_level = 1;
+    f.building_row.BindXP2(xp2);
     CheckThrows<std::invalid_argument>([&] { (void)q.GetBuildingProductionCost(0); },
           "bound barrier cost requires a city and climate");
 }
@@ -1853,6 +1864,47 @@ void CheckProjectGrants() {
     Check(!f.q.CanAdvance(0), "live player ban on the created building blocks the project");
 }
 
+void CheckProjectReferences() {
+    ProjectFixture f;
+    auto& def = f.types[0];
+    GameCore::Definition::ProjectPrereq prior{};
+    prior.m_PrereqProjectReference = &f.types[1];
+    prior.m_MinimumPlayerInstances = 1;
+    f.types[1].collection_index = 1;
+    def.prereq_projects.m_Items = {nullptr, &prior};
+    Check(!f.q.CanAdvance(0), "referenced project has no completions");
+    f.stats.ProjectAdvanced(1);
+    Check(f.q.CanAdvance(0), "referenced project completed");
+    c6::research::Technology tech{20};
+    c6::civics::Civic civic{30};
+    tech.collection_index = 3;
+    civic.collection_index = 4;
+    def.prereq_tech = &tech;
+    def.prereq_civic = &civic;
+    f.work.has_tech = [](int type) { return type == 3; };
+    Check(!f.q.CanAdvance(0), "referenced civic unavailable");
+    f.work.has_civic = [](int type) { return type == 4; };
+    Check(f.q.CanAdvance(0), "referenced technology and civic available");
+    GameCore::Definition::District district{};
+    district.m_CollectionIndex = 2;
+    def.prereq_district = &district;
+    Check(!f.q.CanAdvance(0), "referenced district unavailable");
+    def.prereq_district = nullptr;
+    py::Resource resource{13, 12, "bonus"};
+    resource.collection_index = 5;
+    def.prereq_resource = &resource;
+    Check(!f.q.CanAdvance(0, false) && f.q.CanAdvance(0), "resource is required when starting a project");
+    f.work.can_access_resource = [](int type) { return type == 5; };
+    GameCore::Definition::Building required{};
+    required.m_CollectionIndex = 2;
+    def.required_building_reference = &required;
+    Check(!f.q.CanAdvance(0, false) && f.q.CanAdvance(0), "base building reference only checked on admission");
+    f.buildings.SetBuildingLocation(2, 503);
+    Check(f.q.CanAdvance(0, false), "base building present");
+    def.required_building = 1;
+    Check(!f.q.CanAdvance(0), "expansion building requirement still checked while queued");
+}
+
 void CheckProjectEligibility() {
     ProjectFixture f;
     auto& q = f.q;
@@ -2012,7 +2064,12 @@ void CheckProjectYields() {
     c6::BuildYields query{[](auto) { return c6::GameAttribute{10}; }, [&] { yields.ClearProjectYields(); }};
     Check(!q.DoBuilds({}, query) && yields.project == 0xffffffffu && !yields.effects[2].project_q8,
           "production and unresolved references do not set a new project hash");
-    f.types[0].conversions = std::span{conversions}.last(1);
+    GameCore::Definition::Yield yield{};
+    yield.m_CollectionIndex = 3;
+    GameCore::Definition::Project_YieldConversion conversion{};
+    conversion.m_YieldReference = &yield;
+    conversion.m_PercentOfProductionRate = -20;
+    f.types[0].yield_conversions.m_Items = {nullptr, &conversion};
     Check(!q.DoBuilds({}, query) && yields.project == 125 && !yields.effects[3].project_q8,
           "clamped zero conversion still supplies project identity");
 }
@@ -3188,6 +3245,7 @@ int main() {
         CheckRecordedCampus();
         CheckProjectCosts();
         CheckProjectGrants();
+        CheckProjectReferences();
         CheckProjectEligibility();
         CheckProjectProgress();
         CheckProjectYields();

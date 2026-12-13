@@ -61,6 +61,12 @@ struct Fixture {
     Plot& neighbor(Index dir) { return rules.plots.at(index(dir)); }
 };
 
+void CheckResourceIndex() {
+    Resource resource{123, 456, "bonus"};
+    resource.collection_index = 0x80000007u;
+    Check(resource.GetCollectionIndex() == 0x80000007u, "resource index preserves high bit");
+}
+
 void CheckTerrainDefinition() {
     Terrain terrain{0xf1234567u};
     terrain.collection_index = 0x80000002u;
@@ -746,6 +752,7 @@ void CheckGranary() {
 
 int main() {
     try {
+        CheckResourceIndex();
         CheckTerrainDefinition();
         CheckFeatureDefinition();
         CheckNamesAndPlayers();
@@ -1503,11 +1510,6 @@ void test_0x2283780() {
 void test_0x226b640() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x226b640";
-}
-// XP2 test 0x1fcd1c0
-void test_0x1fcd1c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcd1c0";
 }
 // XP2 test 0x22fccb0
 void test_0x22fccb0() {

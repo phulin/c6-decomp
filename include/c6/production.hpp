@@ -840,6 +840,7 @@ struct BuildingDefinition {
     std::int32_t civic_era = -1, tech_era = -1;
     // The cheapest building grant also checks raw names, including unresolved references.
     std::optional<std::string> prerequisite_civic_name{}, prerequisite_tech_name{};
+    void BindXP2(const GrowthBuilding& row) noexcept;
 };
 
 struct CityCombat;
@@ -1346,40 +1347,11 @@ public:
 #endif // XP2 scaffold
 };
 
-struct ProjectConversion {
-    std::int32_t yield, percent;
-};
-
-struct ProjectRequirement {
-    std::int32_t project, minimum;
-};
-
 struct ProjectStartCost {
     std::int32_t project, resource, amount;
 };
 
-struct ProjectDefinition {
-    std::string type{};
-    std::uint32_t hash = 0;
-    std::optional<std::string> cost_group{}; // Project property 0x49a686f6.
-    std::int32_t cost = 0, model = -1, parameter = 0;
-    std::int32_t visual_building = -1, create_building = -1;
-    std::span<const ProjectConversion> conversions{};
-    std::span<const std::int32_t> consumed_buildings{};
-    bool outer_repair = false, unlocks_from_effect = false;
-    bool xp1_unlocks_from_effect = false, xp2_unlocks_from_effect = false;
-    bool hero = false;
-    std::optional<std::int32_t> simultaneous_limit{}, player_limit{};
-    std::span<const ProjectRequirement> prerequisites{};
-    std::int32_t technology = -1, civic = -1, required_building = -1;
-    std::int32_t prerequisite_district = -1;
-    std::span<const std::int32_t> replacements{};
-    // A present Project_MODE row with unresolved resource uses -1.
-    std::optional<std::int32_t> product_resource{};
-    // Base project row, distinct from the XP2 required_building above.
-    std::int32_t prerequisite_resource = -1, prerequisite_building = -1;
-    bool space_race = false, present = true;
-};
+using ProjectDefinition = ProjectAmenities;
 
 struct ProjectStats {
     std::vector<std::int32_t> counts;
