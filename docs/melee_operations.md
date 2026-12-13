@@ -13,7 +13,25 @@ Set the finder on the attacker's `skip_turn::MoveServices`, call `BindPlacement`
 
 ## Unit exchange and aftermath
 
-The defender's automation ends before generation. The attacker's fortification and automation end after generation. Pending movement completes before resolution. Melee calls the existing damage calculation inside the proposal lifetime. Supply terrain, adjacency, proposal effects and other bonuses through `World::modifiers`. Execution passes null results to the modifier calculations. Civilian formation class skips both proposal and damage draws.
+The defender's automation ends before generation. The attacker's fortification and automation end after generation. Pending movement completes before resolution.
+
+The [strength calculation](combat.md) uses the two live unit locations,
+the battle plot and the starting grants roster for adjacency. Bind
+`World::proposals` to publish the exchange and forget it after damage
+rolls. Supply `plot_defense` with terrain and feature defense modifiers
+in definition order. The river mask comes from the battle plot looking
+toward the attacker. The landing check uses `territory` or the city
+manager bound to `conquest`. Supply improvement, building and other
+bonuses through `World::modifiers`. An explicit combat map or adjacency
+lists there override the live adjacency lookup. Execution passes null
+results to the modifier calculations. Preview can suppress bonuses for
+an embarked defender. Civilian formation class skips the proposal and
+both damage draws.
+
+The result stores signed 16-bit strengths, damage, maxima and XP.
+Only the defender's damage-from field receives the retaliatory hit.
+The XP checks use cumulative damage before narrowing. The defender
+count follows both XP writes and controls the advance flag.
 
 Melee XP starts at two, adds one for the attacker and adds the base strength ratio with the same ceilings and cap as ranged. Both XP calls use defender cumulative damage against the stock 100 HP threshold for the kill bonus. XP is calculated before retreat adjustments. The attacker's retreat flag sets the Move To output even when the supplied plot search found no escape.
 
@@ -75,7 +93,14 @@ The two cases use `legal-combat-native-8521.json` and `winning-combat-native-727
 
 Both attacks leave zero movement and attacks, with the formation marked moved. The wounded defender has delayed death set and an invalid plot after removal. Compared unit offsets include coordinates 28 and 32, damage 65, movement 77, attacks 81, delayed death 123 and attacker XP 2192. Formation offsets include coordinates 8 and 12, movement 20 and moved flag 33.
 
-These are selected field comparisons with supplied setup. The unwounded defender's net strength advantage of eight is inferred from the damage and known draws, represented as a plot bonus. The checks do not independently verify that bonus or its composition. Other branches and callback ordering have synthetic checks. No live engine run or whole-state comparison was performed.
+In both `before-map--1-0.bin` records the attacker's plot 501 starts at
+offset 157863, with river mask 3. The defender's plot 546 starts at
+160718 and has river mask 56, including direction 3 toward the attacker.
+The terrain and feature hashes resolve through the archived gameplay
+database to Grassland (0) and Woods (+3). Crossing the river adds five.
+These inputs account for the eight points of unwounded defense.
+Other branches and callback ordering have synthetic checks. No live
+engine run or whole-state comparison was performed.
 
 ## Religious combat
 

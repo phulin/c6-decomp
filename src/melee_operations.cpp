@@ -8,6 +8,7 @@
 #include "c6/religious_actions.hpp"
 #include "c6/relics.hpp"
 #include "c6/training.hpp"
+#include "c6/terrain.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -611,30 +612,75 @@ void World::ResolveReligiousUnitVsUnitCombat(const Results& r) const {
     a->maintenance.unit.SetEligibleToHeal(m.unit.can_heal_after_action);
 }
 
-// Partial, non-air gameplay. Capture preview text is omitted.
+// Linux XP2 RVA 0x2bc95d0
+Id PlotDefense::GetDefenseModifier(const plot_yield::Plot& plot) const {
+    if (plot.terrain == -1) return 0;
+    const auto base = terrains.at(plot.terrain);
+    return plot.feature == -1 ? base : Id(Hash(base) + Hash(features.at(plot.feature)));
+}
+
+// The capture chance query only supplies localized preview text.
 // Linux XP2 RVA 0x28cf960
 void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) const {
     r.type = Type::melee;
-    const auto a = member(*r.attacker);
-    const auto d = member(*r.defender);
+    auto a = member(*r.attacker);
+    auto d = member(*r.defender);
+    a.domain = r.attacker->orders.unit.GetDomain();
+    d.domain = r.defender->orders.unit.GetDomain();
     const bool civilian = d.formation_class == combat::FormationClass::civilian;
+    const auto& rules = placement(*r.attacker);
+    auto& units = sight.units;
+    combat::CombatMap live{rules.map, units.occupants, [&](Id player) -> initialization::GrantPlayer* {
+        const auto it = units.players.find(player);
+        return it == units.players.end() ? nullptr : &it->second;
+    }, r.attacker->orders.operations.location, r.defender->orders.operations.location, r.location};
+    const auto* target = rules.map.GetPlot(r.location);
     if (!civilian) emit(Step::propose, r);
     auto context = !civilian && modifiers ? modifiers(r) : combat::MeleeContext{};
-    context.pass_results_to_modifiers = false;
+    context.pass_results_to_modifiers = !r.execution;
+    context.has_target_plot = target != nullptr;
+    context.has_attacker_plot = rules.map.IsPlot(live.attacker);
+    context.has_defender_plot = rules.map.IsPlot(live.defender);
+    if (!context.world && context.adjacent_to_attacker.empty() && context.adjacent_to_defender.empty())
+        context.world = &live;
+    if (proposals) context.proposals = proposals;
+    if (target && a.embarked) {
+        const auto* cities = territory ? territory : (conquest ? &conquest->transfers : nullptr);
+        if (cities) context.coastal_land = cities->cities.IsCoastalLand(*target, -1);
+    }
+    if (target && !civilian) {
+        if (plot_defense) context.plot_defense = plot_defense->GetDefenseModifier(sight.tiles.plots.at(target->index));
+        if (context.has_attacker_plot && !context.river_crossing) {
+            const terrain::Edges edges{.river_crossings = rules.plot(r.location).river_crossings};
+            context.river_crossing = edges.IsRiverCrossing(rules.map.GetDirectionToPlot(r.location, live.attacker));
+        }
+    }
+
+    // The operation writes the damage fields before XP and the occupant query.
+    context.experience = {};
+    context.defender_count = {};
     const auto damage = combat::GenerateMeleeDamage(a, d, context, random);
     if (!civilian) emit(Step::forget, r);
-    r.attack = damage.attacker;
-    r.defense = damage.defender;
-    r.attacker_max = a.max_damage;
-    r.defender_max = d.max_damage;
-    // Both checks at 0x28cffee and 0x28d003d use the defender's cumulative damage.
-    const bool kill = r.defense.final_damage_to >= 100;
-    r.defender_xp = CalculateExperienceEarned(r, false, kill);
-    r.attacker_xp = CalculateExperienceEarned(r, true, kill);
-    const auto& rules = placement(*r.attacker);
+    // Results::Set* stores the low word. Keep the public strength view in Q8.
+    const auto store = [](combat::MemberDamage hit) {
+        hit.damage_to = std::int16_t(hit.damage_to);
+        hit.final_damage_to = std::int16_t(hit.final_damage_to);
+        hit.strength.base_q8 = std::int16_t(hit.strength.base_q8 >> 8) * 256;
+        hit.strength.modifier_q8 = std::int16_t(hit.strength.modifier_q8 >> 8) * 256;
+        return hit;
+    };
+    r.defense = store(damage.defender);
+    r.defender_damage_from = std::int16_t(damage.attacker.damage_to);
+    r.attack = store(damage.attacker);
+    r.attacker_max = std::int16_t(damage.attacker_max);
+    r.defender_max = std::int16_t(damage.defender_max);
+    // Both checks at 0x28cffee and 0x28d003d use the defender's full cumulative damage.
+    const bool kill = damage.defender.final_damage_to >= 100;
+    r.defender_xp = std::int16_t(CalculateExperienceEarned(r, false, kill));
+    r.attacker_xp = std::int16_t(CalculateExperienceEarned(r, true, kill));
     const auto ids = layers.empty() ? std::span(&rules.layer, 1) : std::span(layers);
     r.advances = melee_operations::GetDefenderCount(rules, r.location, d.owner, false, ids) < 2;
-    r.retaliates = true;
+    r.retaliates = damage.retaliates;
 }
 
 // Linux XP2 RVA 0x28cf1c0

@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x28cf0a0	c6::melee_operations::IsEnemyDefensibleDistrict	tests/melee_operations.cpp legality	implemented	Placement provides district attributes.
 0x28cf1c0	c6::ranged_operations::World::GenerateMeleeCombatResults	tests/melee_operations.cpp generation, district_generation	implemented	Both melee dispatch cases.
 0x28cf3f0	c6::ranged_operations::World::GenerateReligiousCombatResults	tests/melee_operations.cpp religious_generation	implemented	Only unit pairs qualify.
-0x28cf960	c6::ranged_operations::World::GenerateMeleeUnitVsUnitCombatResults	tests/melee_operations.cpp generation, archive	partial	Non-air gameplay. Supply aggregate modifiers and proposal effects. Preview text omitted.
+0x28cf960	c6::ranged_operations::World::GenerateMeleeUnitVsUnitCombatResults	tests/melee_operations.cpp generation, live_generation, archive	implemented	Gameplay exchange with live adjacency, terrain, proposals, XP and defender count. Supply improvements, buildings, additional bonuses and proposal subscribers. Preview text omitted.
 0x28d0110	c6::ranged_operations::World::GenerateMeleeUnitVsDistrictCombatResults	tests/melee_operations.cpp district_generation, siege_archive	implemented	Supply base defense, modifier inputs, support abilities and proposals. Gameplay results only.
 0x28d5000	c6::ranged_operations::World::GenerateReligiousUnitVsUnitCombatResults	tests/melee_operations.cpp religious_generation, religious_bonuses, religious_order	implemented	Gameplay fields. Supply additional strength and proposal effects. Preview text omitted.
 0x28d5540	c6::ranged_operations::World::ResolveMeleeCombat	tests/melee_operations.cpp resolution, district_resolution	implemented	Both melee dispatch cases.
@@ -38,6 +38,7 @@ rva	implementation	test	status	limits
 0x28e11f0	c6::ranged_operations::VictoryBonuses::GetAdditionalGoldenAgePostCombatLoyalty	tests/melee_operations.cpp victory_loyalty	implemented	Player modifier.
 0x28e32b0	c6::ranged_operations::Results::GetVersusType	tests/ranged_operations.cpp versus_type	implemented	-
 0x291f920	c6::ranged_operations::District::HasMaxDamage	tests/melee_operations.cpp district_generation	implemented	Read live garrison damage.
+0x2bc95d0	c6::ranged_operations::PlotDefense::GetDefenseModifier	tests/melee_operations.cpp live_generation, archive	implemented	Supply terrain and feature defense modifiers in definition order.
 0x2bdadd0	c6::melee_operations::ReligiousCombat::GetTerritoryBonus	tests/melee_operations.cpp religious_bonuses	implemented	Supply friendly modifier and live city ownership.
 0x2bdb630	c6::melee_operations::GetReligiousSupportBonus	tests/melee_operations.cpp religious_bonuses	implemented	Layer 3 occupants from live placement.
 0x2bdc740	c6::melee_operations::ReligiousCombat::GetPlayerReligionSpecificReligionCombatBonus	tests/melee_operations.cpp religious_bonuses	implemented	Supply player bonus vector and resolved definition index.

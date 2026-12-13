@@ -916,11 +916,13 @@ void archive() {
         auto& a = f.a;
         auto& d = f.d;
         d.unit.health.damage = initial;
-        f.combat_world.modifiers = [](const Results&) {
-            combat::MeleeContext c;
-            c.plot_defense = 8; // Inferred net advantage for the unwounded defender.
-            return c;
-        };
+        // Both before-map records have Grass, Forest and a southwest crossing on 546.
+        const ranged_operations::PlotDefense defense{{0}, {0, 0, 0, 3}};
+        f.combat_world.plot_defense = &defense;
+        f.tiles.plots.at(546).terrain = 0;
+        f.tiles.plots.at(546).feature = 3;
+        f.terrain.at(546).river_crossings = 56;
+        f.terrain.at(501).river_crossings = 3;
         ops::Request request;
         check(ops::MoveTo::MakeRequest(f.registry, to, request), "coordinate request");
         request.parameters->modifiers = 16;
@@ -1337,6 +1339,89 @@ void generation() {
           "no civilian proposal or draw");
 }
 
+void live_generation() {
+    Fixture f;
+    auto& w = f.combat_world;
+    auto r = f.result();
+    ranged_operations::PlotDefense defense{{-1, 3}, {3, -2}};
+    auto& plot = f.tiles.plots.at(f.grid.GetPlotIndex(to));
+    plot.feature = 0;
+    check(!defense.GetDefenseModifier(plot), "absent terrain ignores feature");
+    plot.terrain = 0;
+    check(defense.GetDefenseModifier(plot) == 2, "signed terrain and feature defense");
+    plot.feature = -1;
+    check(defense.GetDefenseModifier(plot) == -1, "terrain without feature");
+    plot.terrain = 1;
+    plot.feature = 1;
+    w.plot_defense = &defense;
+    f.terrain.at(f.grid.GetPlotIndex(to)).river_crossings = 1 << f.grid.GetDirectionToPlot(to, from);
+    auto& owner = f.grants.State(0);
+    Fighter flanker{owner, 0, 2, {17, 12}, f.promotions, f};
+    flanker.unit.levied = true;
+    f.grants.occupants.AddUnit({0, 2}, {17, 12}, 0, f.grid);
+    f.a.unit.health.combat_adjacency = true;
+    f.a.unit.health.per_adjacent_levy = 1;
+    combat::CombatProposals proposals;
+    w.proposals = &proposals;
+    std::string events;
+    proposals.proposed = [&](Hash id, auto& proposal) {
+        check(proposal.plot == f.grid.GetPlot(to) && proposal.type == combat::CombatType::melee &&
+              proposals.GetCombatInfo(id) == &proposal, "live combat proposal");
+        proposal.AdjustPlayerStrengthModifier(0, 4);
+        proposal.AdjustPlayerStrengthModifier(enemy, 2);
+        events += 'p';
+    };
+    proposals.destroyed = [&](Hash, auto&) { events += 'd'; };
+    w.modifiers = [](const auto&) {
+        combat::MeleeContext context;
+        context.other_attack_q8 = 128;
+        return context;
+    };
+    r.attacker_damage_from = 9;
+    const auto occupants = f.placement.occupants;
+    bool counted = false;
+    f.placement.occupants = [&](PlotCoord p, Id layer) {
+        check(r.attack.damage_to > 0 && r.defender_damage_from == r.attack.damage_to && events == "pd" &&
+              r.attacker_xp == 4 && r.defender_xp == 3 && !r.retaliates && !r.advances,
+              "proposal, damage and XP before defender count");
+        counted = true;
+        return occupants(p, layer);
+    };
+    w.GenerateMeleeUnitVsUnitCombatResults(r, nullptr);
+    f.placement.occupants = occupants;
+    check(counted && r.retaliates && r.advances, "advance and retaliation after defender count");
+    check(r.attack.strength.modifier_q8 == 8 * 256 && r.defense.strength.modifier_q8 == 8 * 256 &&
+          r.defender_damage_from == r.attack.damage_to && r.attacker_damage_from == 9 &&
+          events == "pd" && !proposals.GetCombatInfo(1), "live flank, levy, plot, river and proposal bonuses");
+    f.d.move.embarked = true;
+    check(w.GenerateCombatResults(r, nullptr, false) && !r.defense.strength.modifier_q8 &&
+          !r.defender_damage_from && r.retaliates, "embarked preview suppresses bonuses and retaliation roll");
+    f.a.move.ignore_rivers = true;
+    check(w.GenerateCombatResults(r, nullptr, true) && r.defense.strength.modifier_q8 == 3 * 256 &&
+          !r.attack.damage_to && events == "pdpdpd", "execution keeps defense effects and ignores river");
+    f.d.unit.health.formation_class = combat::FormationClass::civilian;
+    f.d.unit.health.max_damage = 65537;
+    f.d.unit.health.combat = 32768;
+    f.d.move.embarked = false;
+    w.GenerateMeleeUnitVsUnitCombatResults(r, &f.gameplay);
+    check(r.defender_max == 1 && r.defense.strength.base_q8 == -32768 * 256 && events == "pdpdpd" &&
+          !r.defense.damage_to && f.gameplay.calls == 601, "signed short member storage and civilian bypass");
+
+    city_transfer::World territory{f.cities};
+    w.territory = &territory;
+    f.a.move.embarked = true;
+    f.a.unit.health.era = combat::Era{0, 11};
+    auto& water = f.cities.plots.at(f.grid.GetPlotIndex(from));
+    water.water = true;
+    water.landmass = 3;
+    f.cities.landmass_sizes[3] = 9;
+    w.GenerateMeleeUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.base_q8 == 11 * 256, "small lake does not override embarkation");
+    f.cities.landmass_sizes[3] = 10;
+    w.GenerateMeleeUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.base_q8 == 20 * 256, "coastal landing applies before civilian branch");
+}
+
 void resolution() {
     for (const bool lethal : {false, true}) {
         Fixture f;
@@ -1684,6 +1769,7 @@ int main() {
         religious_pressure();
         religious_order();
         generation();
+        live_generation();
         resolution();
         capture();
         stacked_captures();

@@ -14,6 +14,7 @@ namespace c6::religion { struct GameReligion; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
 namespace c6::unit_pillage { struct World; }
 namespace c6::city_transfer { struct World; }
+namespace c6::plot_yield { struct Plot; }
 namespace c6::great_people { struct GreatPeople; class GreatPeoplePoints; }
 namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCombat; }
 
@@ -77,6 +78,12 @@ struct Actor {
     [[nodiscard]] Id GetAttacksRemaining() const;
     bool ChangeAttacksRemaining(Id delta);
     void SyncMovesRemaining(movement::Player&, movement::Reporter&) const;
+};
+
+// DefenseModifier from each terrain and feature definition in collection order.
+struct PlotDefense {
+    std::vector<Id> terrains{}, features{};
+    [[nodiscard]] Id GetDefenseModifier(const plot_yield::Plot&) const;
 };
 
 struct VictoryBonuses {
@@ -211,6 +218,7 @@ struct World {
     const great_people::GreatPeople* people = nullptr;
     city_transfer::World* territory = nullptr;
     std::map<Id, VictoryBonuses> victory{};
+    const PlotDefense* plot_defense = nullptr;
 
     static Type GetCombatTypeFromMembers(const Results&);
     static void SetCombatTypeFromMembers(Results*);
