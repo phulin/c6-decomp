@@ -1,9 +1,11 @@
 #include "c6/map_instance.hpp"
 #include "c6/player_events.hpp"
 #include "c6/stats.hpp"
+#include "c6/teleport_operations.hpp"
 #include "../map_generation_sort.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 
 namespace c6::map {
@@ -162,10 +164,9 @@ void TerritoryBuilder::BuildBodiesOfWater() {
     map_generation::sort_map_rows(seas, [](const WaterRegion& a, const WaterRegion& b) {
         return a.plots > b.plots;
     });
-    for (auto region : seas) {
-        if (!subdivide) throw std::logic_error("ocean subdivision requires an OceanSplitter binding");
-        if (!subdivide(*this, region.id)) build(region.id, false);
-    }
+    OceanSplitter splitter(*this);
+    for (auto region : seas)
+        if (!splitter.SubdivideLandmassIntoTerritories(region.id)) build(region.id, false);
 }
 
 // Linux XP2 RVA 0x2d1a910
@@ -209,6 +210,274 @@ void TerritoryBuilder::Calculate() {
     }
 }
 
+// Linux XP2 RVA 0x2d1cf70
+OceanSplitter::MarkData::MarkData() : mark(0) {}
+
+// Linux XP2 RVA 0x2d1d090
+OceanSplitter::MarkData::MarkData(Mark value) : mark(value) {}
+
+// Linux XP2 RVA 0x2d1d050
+OceanSplitter::FloodFillNode::FloodFillNode() : axial{} {}
+
+// Linux XP2 RVA 0x2d1bfc0
+OceanSplitter::OceanSplitter(TerritoryBuilder& owner)
+    : builder(owner), map(owner.EditParent()), terrain(map.grid.GetPlotCount()),
+      temp_a(terrain.size()), temp_b(terrain.size()), stack(terrain.size()),
+      singular_points(terrain.size()) {}
+
+// Linux XP2 RVA 0x2d1cca0
+OceanSplitter::~OceanSplitter() = default;
+
+namespace {
+// Host HEXVec_i::TRANSLATIONS and TRANSLATIONS_CLOCKWISE in Hexspace order.
+constexpr int translations[] = {0, 4, 2, 3, 1, 5};
+constexpr int clockwise[] = {0, 5, 4, 3, 2, 1};
+
+PlotCoord step(PlotCoord h, int d) {
+    return {h.x + Hexspace::Direction::X(d), h.y + Hexspace::Direction::Y(d)};
+}
+} // namespace
+
+PlotCoord OceanSplitter::axial_at(int i) const {
+    const auto p = map.grid.GetPlotXY(i);
+    return {Hexspace::PlotXToX(p), p.y};
+}
+
+int OceanSplitter::index_at(PlotCoord h) const {
+    // The queue keeps the unwrapped hex. Only lookups normalize X.
+    int x = Hexspace::XToPlotX(h);
+    if (map.grid.IsWrapX()) {
+        const int width = map.grid.GetGridWidth();
+        x %= width;
+        if (x < 0) x += width;
+    }
+    return map.grid.IsPlot(x, h.y) ? map.grid.GetPlotIndex(x, h.y) : -1;
+}
+
+// Linux XP2 RVA 0x2d1d0a0
+unsigned OceanSplitter::MarkLandmass(MarkGrid& grid, Mark mark, Id id) const {
+    // Linux XP2 RVA 0x2d1de30
+    const auto matches = [&](Id i) {
+        const auto* mass = map.landmasses.Get(map.build.game.plots.at(i).landmass);
+        return mass && mass->GetID() == id;
+    };
+    unsigned count = 0;
+    for (Id i = 0; i < Id(grid.size()); ++i) {
+        if (!matches(i)) continue;
+        grid[i].mark = mark;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2d1dab0
+unsigned OceanSplitter::MarkImpassable(MarkGrid& grid, Mark mark) const {
+    // Linux XP2 RVA 0x2d1de90
+    const auto matches = [&](Id i) {
+        return temp_a[i].mark != 0xfe && teleport_operations::IsImpassable(map.build.yields.plots.at(i));
+    };
+    unsigned count = 0;
+    for (Id i = 0; i < Id(grid.size()); ++i) {
+        if (!matches(i)) continue;
+        grid[i].mark = mark;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2d1d160
+void OceanSplitter::CopyMarkGrid(MarkGrid& dst, const MarkGrid& src) const {
+    std::copy_n(src.begin(), dst.size(), dst.begin());
+}
+
+// Linux XP2 RVA 0x2d1d540
+bool OceanSplitter::FindMark(PlotCoord& axial, const MarkGrid& grid, Mark mark) const {
+    const auto it = std::ranges::find(grid, mark, &MarkData::mark);
+    if (it == grid.end()) return false;
+    axial = axial_at(Id(it - grid.begin()));
+    return true;
+}
+
+// Linux XP2 RVA 0x2d1da10
+unsigned OceanSplitter::CountMark(const MarkGrid& grid, unsigned mark) const {
+    return std::ranges::count(grid, mark, &MarkData::mark);
+}
+
+// Linux XP2 RVA 0x2d1d950
+unsigned OceanSplitter::ReplaceMark(MarkGrid& grid, Mark old, Mark replacement) const {
+    unsigned count = 0;
+    for (auto& cell : grid) {
+        if (cell.mark != old) continue;
+        cell.mark = replacement;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2d1d600
+void OceanSplitter::SetFloodfillSeedLocation(unsigned pos, PlotCoord h, MarkGrid& grid, Mark mark) {
+    auto& seed = stack.at(pos);
+    seed.axial = h;
+    seed.distance = 0;
+    grid.at(index_at(h)).mark = mark;
+}
+
+// Linux XP2 RVA 0x2d1d1b0
+unsigned OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(
+    unsigned start, Mark first, Mark second, MarkGrid& grid, Mark mark) {
+    for (Id i = 0; i < Id(grid.size()); ++i) {
+        if (grid[i].mark != first) continue;
+        const auto h = axial_at(i);
+        for (int d : translations) {
+            const auto j = index_at(step(h, d));
+            if (j < 0 || grid[j].mark != second) continue;
+            SetFloodfillSeedLocation(start++, h, grid, mark);
+            break;
+        }
+    }
+    return start;
+}
+
+unsigned OceanSplitter::flood(MarkGrid& grid, unsigned tail, Mark old, int range, bool collect) {
+    unsigned points = 0;
+    for (unsigned head = 0; head < tail; ++head) {
+        const auto& node = stack.at(head);
+        if (node.distance + 1 >= range) break;
+        const auto prev = tail;
+        for (int d : translations) {
+            const auto h = step(node.axial, d);
+            const auto i = index_at(h);
+            if (i < 0 || grid[i].mark != old) continue;
+            grid[i].mark = grid[index_at(node.axial)].mark;
+            auto& next = stack.at(tail++);
+            next.axial = h;
+            next.distance = node.distance + 1;
+        }
+        if (collect && tail == prev && node.distance > 0)
+            singular_points[points++] = node;
+    }
+    return collect ? points : tail;
+}
+
+// Linux XP2 RVA 0x2d1d390
+unsigned OceanSplitter::ExecuteFloodfillWithRange(MarkGrid& grid, unsigned seeds, int range, Mark old) {
+    return flood(grid, seeds, old, range, false);
+}
+
+// Linux XP2 RVA 0x2d1d660
+unsigned OceanSplitter::ExecuteFloodfill(MarkGrid& grid, unsigned seeds, Mark old) {
+    return flood(grid, seeds, old, std::numeric_limits<int>::max(), false);
+}
+
+// Linux XP2 RVA 0x2d1db60
+unsigned OceanSplitter::FindSingularPoints(MarkGrid& grid, unsigned seeds, Mark old) {
+    return flood(grid, seeds, old, std::numeric_limits<int>::max(), true);
+}
+
+// Linux XP2 RVA 0x2d1d820
+void OceanSplitter::BuildTerritoryFromMark(const MarkGrid& grid, Mark mark, bool sea) {
+    auto& sites = Territories::Edit(map);
+    auto* t = sites.Add();
+    t->Initialize(t->GetID(), TerrainClass::water, map.build.yields.defs);
+    t->SetIsSea(sea);
+    for (Id i = 0; i < Id(grid.size()); ++i)
+        if (grid[i].mark == mark) builder.AddPlotToTerritory(sites, *t, map.grid.GetPlotXY(i));
+}
+
+// Linux XP2 RVA 0x2d1c140
+bool OceanSplitter::SubdivideLandmassIntoTerritories(Id id) {
+    constexpr Mark water = 0xff, outside = 0xfe, fringe = 0xfd, deep = 0xfc,
+                   margin = 0xfb, shallow = 0xfa;
+    std::ranges::fill(terrain, MarkData(outside));
+    if (!MarkLandmass(terrain, water, id)) return false;
+    auto& grid = temp_a;
+    CopyMarkGrid(grid, terrain);
+
+    auto boundary = [&](Mark first, Mark second, Mark mark, unsigned start = 0) {
+        return AppendFloodfillSeedLocationsFromMarkBoundary(start, first, second, grid, mark);
+    };
+    auto paint = [&](PlotCoord h, Mark old, Mark mark) {
+        SetFloodfillSeedLocation(0, h, grid, mark);
+        return ExecuteFloodfill(grid, 1, old);
+    };
+    PlotCoord h{};
+    // Remove tiny deep pockets and expand back through the coastal fringe.
+    ExecuteFloodfillWithRange(grid, boundary(water, outside, fringe), 3, water);
+    while (FindMark(h, grid, water))
+        if (paint(h, water, deep) <= 4) paint(h, deep, fringe);
+    ExecuteFloodfillWithRange(grid, boundary(fringe, deep, margin), 3, fringe);
+    ExecuteFloodfillWithRange(grid, boundary(margin, fringe, water), 2, fringe);
+    while (FindMark(h, grid, fringe))
+        if (paint(h, fringe, shallow) <= 4) paint(h, shallow, water);
+
+    auto seeds = boundary(margin, water, margin);
+    seeds = boundary(shallow, water, shallow, seeds);
+    ExecuteFloodfill(grid, seeds, water);
+
+    // Number connected interiors first, then compete for the removed shoreline.
+    boundary(shallow, outside, fringe);
+    unsigned seas = 0;
+    while (FindMark(h, grid, shallow)) {
+        if (paint(h, shallow, Mark(seas)) <= 2) paint(h, Mark(seas), fringe);
+        else if (++seas > 0xf8) break;
+    }
+    seeds = 0;
+    for (Mark m = 0; m < seas; ++m) seeds = boundary(m, fringe, m, seeds);
+    ExecuteFloodfill(grid, seeds, fringe);
+    for (Mark m = 0; m < seas; ++m) {
+        if (!FindMark(h, grid, m)) continue;
+        BuildTerritoryFromMark(grid, m, true);
+        paint(h, m, outside);
+    }
+    while (FindMark(h, grid, fringe)) {
+        paint(h, fringe, 0);
+        BuildTerritoryFromMark(grid, 0, true);
+        paint(h, 0, outside);
+    }
+
+    ReplaceMark(grid, deep, water);
+    ReplaceMark(grid, margin, water);
+    CopyMarkGrid(terrain, grid);
+    MarkImpassable(grid, 1);
+    seeds = boundary(water, outside, 0);
+    seeds = boundary(water, 1, 0, seeds);
+    const auto points = FindSingularPoints(grid, seeds, water);
+    if (!points) {
+        BuildTerritoryFromMark(grid, 0, true);
+        return true;
+    }
+
+    // Keep distant terminal nodes as ocean centers, including impassable
+    // tiles in the restored grid for the second expansion.
+    CopyMarkGrid(grid, terrain);
+    for (unsigned i = 0; i < points; ++i) {
+        const auto& point = singular_points[i];
+        if (point.distance >= 4) grid[index_at(point.axial)].mark = 0;
+    }
+    Mark limit = 1;
+    while (FindMark(h, grid, 0)) paint(h, 0, limit++);
+    seeds = 0;
+    for (Id i = 0; i < Id(grid.size()); ++i)
+        if (grid[i].mark < limit) SetFloodfillSeedLocation(seeds++, axial_at(i), grid, grid[i].mark);
+
+    const auto ends = FindSingularPoints(grid, seeds, water);
+    // Merge adjacent labels at short dead ends in clockwise order.
+    for (unsigned i = 0; i < ends; ++i) {
+        const auto& point = singular_points[i];
+        if (point.distance > 2) break;
+        const auto mark = grid[index_at(point.axial)].mark;
+        if (mark >= limit) continue;
+        for (int d : clockwise) {
+            const auto j = index_at(step(point.axial, d));
+            if (j < 0 || grid[j].mark >= limit || grid[j].mark == mark) continue;
+            paint(point.axial, grid[j].mark, mark);
+        }
+    }
+    for (unsigned m = 1; m < limit; ++m)
+        if (CountMark(grid, m)) BuildTerritoryFromMark(grid, Mark(m), false);
+    return true;
+}
+
 } // namespace c6::map
 
 #if 0 // XP2 scaffold
@@ -232,81 +501,5 @@ GameCore::Map::Territory::Builder * GameCore::Map::Territory::Builder::CreateCom
 // XP2 pending 0x2d1a4c0
 GameCore::Map::Territory::Builder::~Builder() {
     throw "TODO: reconstruct 0x2d1a4c0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter
-// XP2 pending 0x2d1bfc0
-GameCore::Map::Territory::OceanSplitter::OceanSplitter(GameCore::Map::Territory::Builder * pBuilder) {
-    throw "TODO: reconstruct 0x2d1bfc0";
-}
-// XP2 pending 0x2d1cca0
-GameCore::Map::Territory::OceanSplitter::~OceanSplitter() {
-    throw "TODO: reconstruct 0x2d1cca0";
-}
-// XP2 pending 0x2d1c140
-bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerritories(int iLandmassID) {
-    throw "TODO: reconstruct 0x2d1c140";
-}
-// XP2 pending 0x2d1d1b0
-uint GameCore::Map::Territory::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(uint nStartPosition, uint8 mFirstMark, uint8 mSecondMark, GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark) {
-    throw "TODO: reconstruct 0x2d1d1b0";
-}
-// XP2 pending 0x2d1d600
-void GameCore::Map::Territory::OceanSplitter::SetFloodfillSeedLocation(uint nPosition, HEXVec_i hiSeed, GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark) {
-    throw "TODO: reconstruct 0x2d1d600";
-}
-// XP2 pending 0x2d1d660
-uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfill(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint nSeedLocations, uint8 mOld) {
-    throw "TODO: reconstruct 0x2d1d660";
-}
-// XP2 pending 0x2d1d390
-uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint nSeedLocations, int iMaxDistance, uint8 mOld) {
-    throw "TODO: reconstruct 0x2d1d390";
-}
-// XP2 pending 0x2d1db60
-uint GameCore::Map::Territory::OceanSplitter::FindSingularPoints(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint nSeedLocations, uint8 mOld) {
-    throw "TODO: reconstruct 0x2d1db60";
-}
-// XP2 pending 0x2d1d540
-bool GameCore::Map::Territory::OceanSplitter::FindMark(HEXVec_i & hOut, const GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark) {
-    throw "TODO: reconstruct 0x2d1d540";
-}
-// XP2 pending 0x2d1da10
-uint GameCore::Map::Territory::OceanSplitter::CountMark(const GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint mMark) {
-    throw "TODO: reconstruct 0x2d1da10";
-}
-// XP2 pending 0x2d1d160
-void GameCore::Map::Territory::OceanSplitter::CopyMarkGrid(GameCore::Map::Territory::OceanSplitter::MarkGrid & kDst, GameCore::Map::Territory::OceanSplitter::MarkGrid & kSrc) {
-    throw "TODO: reconstruct 0x2d1d160";
-}
-// XP2 pending 0x2d1d950
-uint GameCore::Map::Territory::OceanSplitter::ReplaceMark(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mOldMark, uint8 mNewMark) {
-    throw "TODO: reconstruct 0x2d1d950";
-}
-// XP2 pending 0x2d1d820
-void GameCore::Map::Territory::OceanSplitter::BuildTerritoryFromMark(const GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark, bool bIsSea) {
-    throw "TODO: reconstruct 0x2d1d820";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter::FloodFillNode
-// XP2 pending 0x2d1d050
-GameCore::Map::Territory::OceanSplitter::FloodFillNode::FloodFillNode() {
-    throw "TODO: reconstruct 0x2d1d050";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter::MarkData
-// XP2 pending 0x2d1cf70
-GameCore::Map::Territory::OceanSplitter::MarkData::MarkData() {
-    throw "TODO: reconstruct 0x2d1cf70";
-}
-// XP2 pending 0x2d1d090
-GameCore::Map::Territory::OceanSplitter::MarkData::MarkData(uint8 m) {
-    throw "TODO: reconstruct 0x2d1d090";
 }
 #endif // XP2 scaffold

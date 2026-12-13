@@ -140,35 +140,133 @@ void plots() {
           !t->boundaries.south && !t->boundaries.west, "bounds include initial zeros");
 }
 
+void marks() {
+    Fixture f;
+    map::Instance w(f.map, f.b);
+    w.InitializeComponents();
+    auto* mass = w.landmasses.Add();
+    mass->Initialize(mass->GetID(), true);
+    for (Id i : {32, 63, 68}) f.cities.plots[i].landmass = mass->GetID();
+    f.yields.plots[32].impassable = f.yields.plots[33].impassable = true;
+    {
+        using Splitter = map::OceanSplitter;
+        Splitter s(w.territory_builder);
+        Splitter::FloodFillNode node;
+        check(Splitter::MarkData{}.mark == 0 && Splitter::MarkData(255).mark == 255 &&
+              node.axial == PlotCoord{0, 0} && &s.builder == &w.territory_builder && &s.map == &w &&
+              s.terrain.size() == 512 && s.stack.size() == 512 && s.singular_points.size() == 512 &&
+              s.temp_b.size() == 512 && s.CountMark(s.temp_a, 0) == 512, "splitter storage");
+        check(!s.SubdivideLandmassIntoTerritories(-1) && !w.territories.GetCount() &&
+              s.CountMark(s.terrain, 254) == 512, "absent mass leaves outside marks");
+        check(s.MarkLandmass(s.terrain, 255, mass->GetID()) == 3 &&
+              s.CountMark(s.terrain, 511) == 0, "match resolved ID and compare full count argument");
+        s.CopyMarkGrid(s.temp_a, s.terrain);
+        check(s.MarkImpassable(s.temp_a, 1) == 1 && s.temp_a[32].mark == 1 &&
+              s.temp_a[33].mark == 254 && s.terrain[32].mark == 255, "impassable excludes outside");
+        PlotCoord h{};
+        check(s.ReplaceMark(s.temp_a, 255, 7) == 2 && s.FindMark(h, s.temp_a, 7) &&
+              h == PlotCoord{31, 1} && !s.FindMark(h, s.temp_a, 255) && h == PlotCoord{31, 1},
+              "row order and unchanged output on miss");
+        s.BuildTerritoryFromMark(s.temp_a, 7, false);
+        s.BuildTerritoryFromMark(s.temp_a, 1, true);
+    }
+    auto& sites = w.territories;
+    check(sites.GetAtPlot(63) == sites.GetAtPlot(68) && sites.Get(0)->plots == 2 &&
+          sites.Get(0)->primary == TerrainClass::water && !sites.Get(0)->IsSea() &&
+          sites.GetAtPlot(32)->IsSea() && !sites.GetAtPlot(33), "territories outlive splitter");
+}
+
+void flood() {
+    Fixture f;
+    map::Instance w(f.map, f.b);
+    map::OceanSplitter s(w.territory_builder);
+    auto& g = s.temp_a;
+    s.SetFloodfillSeedLocation(0, {0, 0}, g, 9);
+    check(s.ExecuteFloodfillWithRange(g, 1, 1, 0) == 1 &&
+          s.ExecuteFloodfillWithRange(g, 1, 2, 0) == 5 && g[31].mark == 9 &&
+          s.stack[1].axial == PlotCoord{0, 1} && s.stack[2].axial == PlotCoord{-1, 0} &&
+          s.stack[3].axial == PlotCoord{1, 0} && s.stack[4].axial == PlotCoord{-1, 1} &&
+          s.stack[4].distance == 1, "exclusive range, X seam, clipped Y and native direction order");
+    s.SetFloodfillSeedLocation(0, {5, 0}, g, 2);
+    s.SetFloodfillSeedLocation(1, {7, 0}, g, 3);
+    check(!s.ExecuteFloodfill(g, 0, 0) && s.ExecuteFloodfill(g, 2, 0) == 507 &&
+          g[6].mark == 2 && g[7].mark == 3 && !s.CountMark(g, 0), "first seed wins ties");
+    std::ranges::fill(g, map::OceanSplitter::MarkData{});
+    for (Id i : {0, 1, 2, 3, 4}) g[i].mark = 8;
+    g[31].mark = 5;
+    g[5].mark = 6;
+    auto n = s.AppendFloodfillSeedLocationsFromMarkBoundary(0, 8, 5, g, 1);
+    n = s.AppendFloodfillSeedLocationsFromMarkBoundary(n, 8, 6, g, 2);
+    check(n == 2 && s.stack[0].axial == PlotCoord{0, 0} && s.stack[1].axial == PlotCoord{4, 0} &&
+          !s.stack[1].distance && g[0].mark == 1 && g[4].mark == 2, "append both boundaries");
+    check(s.FindSingularPoints(g, n, 8) == 2 && s.singular_points[0].axial == PlotCoord{3, 0} &&
+          s.singular_points[0].distance == 1 && s.singular_points[1].axial == PlotCoord{2, 0} &&
+          s.singular_points[1].distance == 2 && !s.FindSingularPoints(g, n, 8) &&
+          !s.FindSingularPoints(g, 0, 8), "only non-seed nodes without new neighbors qualify");
+}
+
+void oceans() {
+    Fixture f;
+    map::Instance w(f.map, f.b);
+    w.InitializeComponents();
+    auto* mass = w.landmasses.Add();
+    mass->Initialize(mass->GetID(), true);
+    mass->ChangePlotCount(384);
+    for (Id i = 64; i < 448; ++i) {
+        f.terrain_at(i, 15);
+        f.cities.plots[i].landmass = mass->GetID();
+    }
+    map::OceanSplitter s(w.territory_builder);
+    auto& sites = w.territories;
+    check(s.SubdivideLandmassIntoTerritories(mass->GetID()) && sites.GetCount() == 1 &&
+          !sites.Get(0)->IsSea() && sites.Get(0)->plots == 384 && !sites.GetAtPlot(63),
+          "distant terminal rows join as one ocean");
+    sites.Reset();
+    for (Id i = 64; i < 448; ++i)
+        f.yields.plots[i].impassable = i % 32 == 0 || i % 32 == 16;
+    w.territory_builder.BuildBodiesOfWater();
+    check(sites.GetCount() == 2 && !sites.Get(0)->IsSea() && !sites.Get(1)->IsSea() &&
+          sites.Get(0)->plots + sites.Get(1)->plots == 384 &&
+          sites.GetAtPlot(232) != sites.GetAtPlot(248) && sites.GetAtPlot(224) &&
+          !f.map_rng.calls && !f.gameplay.calls, "impassable lines split centers then rejoin the flood");
+
+    sites.Reset();
+    for (Id i = 64; i < 448; ++i) f.yields.plots[i].impassable = false;
+    const auto trim = [&](Id first, Id end) {
+        mass->ChangePlotCount(first - end);
+        for (Id i = first; i < end; ++i) {
+            f.terrain_at(i, 0);
+            f.cities.plots[i].landmass = -1;
+        }
+    };
+    trim(320, 448);
+    check(s.SubdivideLandmassIntoTerritories(mass->GetID()) && !sites.GetCount() &&
+          s.CountMark(s.temp_a, 255) == 256, "distance three leaves no eligible ocean centers");
+    trim(160, 320);
+    check(s.SubdivideLandmassIntoTerritories(mass->GetID()) && sites.GetCount() == 2 &&
+          sites.Get(0)->IsSea() && sites.Get(0)->plots == 96 && !sites.Get(1)->plots &&
+          s.CountMark(s.temp_a, 254) == 512, "numbered sea recovers both shoreline rows");
+}
+
 void water_order() {
     Fixture f;
     map::Instance w(f.map, f.b);
     w.InitializeComponents();
-    std::vector<Id> ids;
+    const auto start = [](Id i) { return 32 * (i / 3) + 10 * (i % 3); };
     for (Id i = 0; i < 29; ++i) {
         auto* m = w.landmasses.Add();
         m->Initialize(m->GetID(), true);
         m->ChangePlotCount(10);
-        ids.push_back(m->GetID());
-        for (Id j = i * 10; j < i * 10 + 10; ++j) {
+        for (Id j = start(i); j < start(i) + 10; ++j) {
             f.terrain_at(j, 15);
             f.cities.plots[j].landmass = m->GetID();
         }
     }
     auto& b = w.territory_builder;
-    bool missing = false;
-    try { b.BuildBodiesOfWater(); }
-    catch (const std::logic_error&) { missing = true; }
-    check(missing && !w.territories.GetCount(), "subdivision needs a binding");
-    std::vector<Id> order;
-    b.subdivide = [&](TerritoryBuilder&, Id id) {
-        order.push_back(id);
-        return false;
-    };
     b.BuildBodiesOfWater();
-    std::ranges::reverse(ids);
-    check(order == ids && w.territories.GetAtPlot(280)->id == 0x10000,
-          "partition swaps equal regions above the 28-element cutoff");
+    for (Id i = 0; i < 29; ++i)
+        check(w.territories.GetAtPlot(start(i)) == w.territories.Get(2 * (28 - i)),
+              "partition swaps equal regions above the 28-element cutoff");
 }
 
 void water() {
@@ -186,33 +284,23 @@ void water() {
             f.terrain_at(i, 15);
             f.cities.plots[i].landmass = m->GetID();
         }
-        return m->GetID();
     };
-    const auto small = mass(1, 10);
+    mass(1, 10);
     mass(15, 2);
-    const auto big = mass(32, 12);
+    mass(32, 12);
     w.landmasses.Publish();
-    std::vector<Id> order;
-    b.subdivide = [&](TerritoryBuilder& owner, Id id) {
-        check(&owner == &b && sites.GetAtPlot(15)->IsLake(), "lakes assigned before splitting");
-        order.push_back(id);
-        if (id == small) return false;
-        auto* ocean = sites.Add();
-        ocean->Initialize(ocean->id, TerrainClass::water, f.defs);
-        for (Id i = 32; i < 44; ++i) owner.AddPlotToTerritory(sites, *ocean, f.map.GetPlotXY(i));
-        return true;
-    };
     b.BuildBodiesOfWater();
-    check(order == std::vector{big, small} && sites.GetCount() == 3 && sites.Get(0)->plots == 2 &&
-          !sites.Get(1)->IsSea() && sites.Get(1)->plots == 12 && sites.Get(2)->IsSea() &&
-          sites.GetAtPlot(10)->plots == 10 && !sites.GetAtPlot(0), "split success and sea fallback");
+    check(sites.GetCount() == 5 && sites.Get(0)->IsLake() && sites.Get(0)->plots == 2 &&
+          sites.Get(1)->IsSea() && sites.Get(1)->plots == 12 && sites.Get(2)->IsSea() &&
+          !sites.Get(2)->plots && sites.Get(3)->plots == 10 && sites.Get(4)->IsSea() &&
+          !sites.Get(4)->plots && !sites.GetAtPlot(0), "lakes first, then seas and empty final marks");
     sites.Reset();
     b.Calculate();
-    check(sites.GetCount() == 4 && sites.GetLandCount() == 1 && sites.GetAtPlot(0)->plots == 487 &&
+    check(sites.GetCount() == 6 && sites.GetLandCount() == 1 && sites.GetAtPlot(0)->plots == 487 &&
           sites.GetAtPlot(0)->boundaries.north == 15 && sites.GetAtPlot(0)->boundaries.east == 31,
           "water before land flood");
     b.Recalculate();
-    check(sites.GetCount() == 4 && sites.GetAtPlot(0)->id == 0x40003 &&
+    check(sites.GetCount() == 6 && sites.GetAtPlot(0)->id == 0x60005 &&
           sites.GetAtPlot(15)->plots == 2 && !f.map_rng.calls && !f.gameplay.calls,
           "recalculate clears previous records and leaves random streams untouched");
 }
@@ -222,6 +310,9 @@ int main() {
     container();
     lifecycle();
     plots();
+    marks();
+    flood();
+    oceans();
     water();
     water_order();
 }
@@ -252,97 +343,5 @@ void test_0x2d1a3b0() {
 void test_0x2d1a4c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2d1a4c0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter
-// XP2 test 0x2d1bfc0
-void test_0x2d1bfc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1bfc0";
-}
-// XP2 test 0x2d1cca0
-void test_0x2d1cca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1cca0";
-}
-// XP2 test 0x2d1c140
-void test_0x2d1c140() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1c140";
-}
-// XP2 test 0x2d1d1b0
-void test_0x2d1d1b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d1b0";
-}
-// XP2 test 0x2d1d600
-void test_0x2d1d600() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d600";
-}
-// XP2 test 0x2d1d660
-void test_0x2d1d660() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d660";
-}
-// XP2 test 0x2d1d390
-void test_0x2d1d390() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d390";
-}
-// XP2 test 0x2d1db60
-void test_0x2d1db60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1db60";
-}
-// XP2 test 0x2d1d540
-void test_0x2d1d540() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d540";
-}
-// XP2 test 0x2d1da10
-void test_0x2d1da10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1da10";
-}
-// XP2 test 0x2d1d160
-void test_0x2d1d160() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d160";
-}
-// XP2 test 0x2d1d950
-void test_0x2d1d950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d950";
-}
-// XP2 test 0x2d1d820
-void test_0x2d1d820() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d820";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter::FloodFillNode
-// XP2 test 0x2d1d050
-void test_0x2d1d050() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d050";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter::MarkData
-// XP2 test 0x2d1cf70
-void test_0x2d1cf70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1cf70";
-}
-// XP2 test 0x2d1d090
-void test_0x2d1d090() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d1d090";
 }
 #endif // XP2 scaffold

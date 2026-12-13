@@ -36,7 +36,48 @@ struct TerritoryBuilder : movement::PathCallbacks {
     terrain::Territory* current = nullptr;
     std::unique_ptr<movement::TwoLayer> finder{};
     std::function<void()> unsubscribe{};
-    std::function<bool(TerritoryBuilder&, builder::Id)> subdivide{};
+};
+
+struct OceanSplitter {
+    using Mark = std::uint8_t;
+    struct MarkData {
+        MarkData();
+        explicit MarkData(Mark);
+        Mark mark;
+    };
+    using MarkGrid = std::vector<MarkData>;
+    struct FloodFillNode {
+        FloodFillNode();
+        PlotCoord axial;
+        int distance = 0;
+    };
+
+    explicit OceanSplitter(TerritoryBuilder&);
+    ~OceanSplitter();
+    bool SubdivideLandmassIntoTerritories(builder::Id);
+    unsigned MarkLandmass(MarkGrid&, Mark, builder::Id) const;
+    unsigned MarkImpassable(MarkGrid&, Mark) const;
+    unsigned AppendFloodfillSeedLocationsFromMarkBoundary(unsigned start, Mark first, Mark second,
+                                                         MarkGrid&, Mark);
+    void SetFloodfillSeedLocation(unsigned, PlotCoord axial, MarkGrid&, Mark);
+    unsigned ExecuteFloodfill(MarkGrid&, unsigned seeds, Mark old);
+    unsigned ExecuteFloodfillWithRange(MarkGrid&, unsigned seeds, int range, Mark old);
+    unsigned FindSingularPoints(MarkGrid&, unsigned seeds, Mark old);
+    bool FindMark(PlotCoord& axial, const MarkGrid&, Mark) const;
+    unsigned CountMark(const MarkGrid&, unsigned) const;
+    void CopyMarkGrid(MarkGrid& dst, const MarkGrid& src) const;
+    unsigned ReplaceMark(MarkGrid&, Mark old, Mark replacement) const;
+    void BuildTerritoryFromMark(const MarkGrid&, Mark, bool sea);
+
+    TerritoryBuilder& builder;
+    Instance& map;
+    MarkGrid terrain, temp_a, temp_b;
+    std::vector<FloodFillNode> stack, singular_points;
+
+private:
+    PlotCoord axial_at(int index) const;
+    int index_at(PlotCoord axial) const;
+    unsigned flood(MarkGrid&, unsigned seeds, Mark old, int range, bool collect);
 };
 
 } // namespace c6::map
@@ -65,81 +106,6 @@ protected:
     GameCore::Map::Territory::Instance * m_pkBuildTerritory;  // offset 0x18
     GameCore::Pathfinder::Instance * m_pkTerritoryFinder;  // offset 0x20
     GameCore::Message::Handle m_MapGenerationCompleteSignal;  // offset 0x28
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter
-namespace GameCore::Map::Territory {
-class OceanSplitter {
-private:
-    struct MarkData;
-    using MarkGrid = Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>;
-    using DynamicMarkGrid = Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >;
-public:
-    // XP2 declaration 0x2d1bfc0  stock conditional
-    OceanSplitter(GameCore::Map::Territory::Builder * pBuilder);
-    // XP2 declaration 0x2d1cca0
-    ~OceanSplitter();
-    // XP2 declaration 0x2d1c140  stock conditional
-    bool SubdivideLandmassIntoTerritories(int iLandmassID);
-private:
-    // XP2 declaration 0x2d1d1b0  stock conditional
-    uint AppendFloodfillSeedLocationsFromMarkBoundary(uint nStartPosition, uint8 mFirstMark, uint8 mSecondMark, GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark);
-    // XP2 declaration 0x2d1d600  stock conditional
-    void SetFloodfillSeedLocation(uint nPosition, HEXVec_i hiSeed, GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark);
-    // XP2 declaration 0x2d1d660  stock conditional
-    uint ExecuteFloodfill(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint nSeedLocations, uint8 mOld);
-    // XP2 declaration 0x2d1d390  stock conditional
-    uint ExecuteFloodfillWithRange(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint nSeedLocations, int iMaxDistance, uint8 mOld);
-    // XP2 declaration 0x2d1db60  stock conditional
-    uint FindSingularPoints(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint nSeedLocations, uint8 mOld);
-    // XP2 declaration 0x2d1d540  stock conditional
-    bool FindMark(HEXVec_i & hOut, const GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark);
-    // XP2 declaration 0x2d1da10  stock conditional
-    uint CountMark(const GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint mMark);
-    // XP2 declaration 0x2d1d160  stock conditional
-    void CopyMarkGrid(GameCore::Map::Territory::OceanSplitter::MarkGrid & kDst, GameCore::Map::Territory::OceanSplitter::MarkGrid & kSrc);
-    // XP2 declaration 0x2d1d950  stock conditional
-    uint ReplaceMark(GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mOldMark, uint8 mNewMark);
-    // XP2 declaration 0x2d1d820  stock conditional
-    void BuildTerritoryFromMark(const GameCore::Map::Territory::OceanSplitter::MarkGrid & kGrid, uint8 mMark, bool bIsSea);
-    GameCore::Map::Territory::Builder * m_pBuilder;  // offset 0x0
-    GameCore::Map::IInstance * m_pMap;  // offset 0x8
-    GameCore::Map::Territory::OceanSplitter::DynamicMarkGrid m_kTerrainGrid;  // offset 0x10
-    GameCore::Map::Territory::OceanSplitter::DynamicMarkGrid m_kTempGridA;  // offset 0x38
-    GameCore::Map::Territory::OceanSplitter::DynamicMarkGrid m_kTempGridB;  // offset 0x60
-    struct FloodFillNode;
-    Types::DynamicArray<GameCore::Map::Territory::OceanSplitter::FloodFillNode, Platform::HeapAllocator<0, 0>, false> m_aStack;  // offset 0x88
-    Types::DynamicArray<GameCore::Map::Territory::OceanSplitter::FloodFillNode, Platform::HeapAllocator<0, 0>, false> m_aSingularPoints;  // offset 0xa0
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter::FloodFillNode
-namespace GameCore::Map::Territory {
-struct OceanSplitter::FloodFillNode {
-public:
-    // XP2 declaration 0x2d1d050
-    FloodFillNode();
-    HEXVec_i hiPos;  // offset 0x0
-    int iDistance;  // offset 0xc
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::OceanSplitter::MarkData
-namespace GameCore::Map::Territory {
-struct OceanSplitter::MarkData {
-public:
-    // XP2 declaration 0x2d1cf70
-    MarkData();
-    // XP2 declaration 0x2d1d090
-    MarkData(uint8 m);
-    uint8 mMark;  // offset 0x0
 };
 }
 #endif // XP2 scaffold

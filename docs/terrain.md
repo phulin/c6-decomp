@@ -122,9 +122,19 @@ map generation signal. Both Lua and World Builder completion trigger a
 recalculation if the container is empty. Provide terrain classes in the
 simulator's resolved class order and assign water landmasses first.
 The builder creates lakes in slot order, then visits larger bodies of
-water in descending size order. Bind `map::TerritoryBuilder::subdivide`
-to populate split territories and return true, or return false for a
-single sea. A missing binding on a non-lake water region raises an error.
+water in descending size order. A single `map::OceanSplitter` handles
+these bodies in turn. Missing landmass references on land are treated as
+nonmatches. Water plots still require valid landmasses.
+
+The splitter first labels narrow seas using distance from the shoreline.
+It expands competing labels in queue order with horizontal wrapping only.
+The ocean search also uses impassable plots as obstacles. It restores the
+water mask before expanding from connected groups of terminal nodes at
+distance four or greater. Short dead ends can merge adjacent groups.
+When the first ocean search has no terminal nodes, XP2 creates a sea for
+mark zero even if that yields an empty record. If there are terminal nodes
+but none reaches distance four, the splitter can leave plots unassigned
+for the subsequent terrain-class search.
 
 The land search groups adjacent plots of the same terrain class. Each
 seed gets its territory ID before the search closes it. The duplicate
@@ -133,7 +143,7 @@ one-plot territories. The scan overwrites the search bounds at the seed,
 then expands at most one edge per subsequent visit. Multi-plot natural
 wonders count as one feature at the lowest plot index.
 
-Tests use synthetic maps, injected subdivision results and a live simulator
+Tests use synthetic maps, including impassable ocean strips, and a simulator
 generation sequence. There is no native territory comparison. XP2 uses
 one-based descending ranks in `GetSizeNthSmallest` and retains only water
 when the flag is set. Nonpositive ranks return -1 here.
