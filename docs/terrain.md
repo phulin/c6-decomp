@@ -60,7 +60,8 @@ volcanoes require a `store_volcano_data` binding for affected plots and
 event frequencies. The plot lookup stores the list kind and index. Removal
 does not unregister volcanoes in the observed change handlers. Reports,
 appeal and cleanup when a plot becomes impassable use the harvest world
-hooks. The caller maintains landmass membership, area sizes and independent
+hooks. [Appeal](appeal.md) can bind these updates to live map and city records.
+The caller maintains landmass membership, area sizes and independent
 builder snapshots such as mountain and coastal land flags. The tests check
 that terrain and feature changes make no direct gameplay or map RNG draws.
 Subscribers can consume RNG.

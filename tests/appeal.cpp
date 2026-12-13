@@ -1,0 +1,479 @@
+#include "c6/appeal.hpp"
+
+#include "c6/builder_operations.hpp"
+#include "c6/governor_effects.hpp"
+#include "c6/pillage.hpp"
+#include "c6/terrain.hpp"
+#include "construction_fixture.hpp"
+
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using namespace c6::appeal;
+namespace req = c6::requirements;
+namespace py = c6::plot_yield;
+constexpr int maximum = std::numeric_limits<int>::max();
+constexpr int minimum = std::numeric_limits<int>::min();
+
+void check(bool value, const char* why) {
+    if (!value) throw std::runtime_error(why);
+}
+
+struct Fixture : test::ConstructionFixture {
+    visibility::Manager sight{game};
+    harvest::World harvest{builder, sight};
+    terrain::Builder terrain{harvest, world};
+    builder::Planting planting{terrain};
+    Instance rules{planting};
+    identity::Player player{.id = 0};
+    identity::Context context{.map = &map};
+    governors::Rules governor_defs;
+    governors::Governors governors{player, context, governor_defs};
+
+    Fixture() {
+        rules.governors_by_owner[0] = &governors;
+        rules.BindMap();
+        defs.terrains[2].water = false;
+        defs.improvements = {{303}};
+        terrain.features.resize(defs.features.size());
+        culture.definitions.resize(2);
+        culture.nodes = {{0}, {1}};
+        grants.State(0).culture.acquired = {false, false};
+        game.visibility_disabled = false;
+    }
+};
+
+void growth() {
+    City city{1, 0};
+    auto& g = city.growth;
+    g.ChangeExtraAppeal(maximum);
+    g.ChangeExtraAppeal(1);
+    check(g.GetExtraAppeal() == minimum, "city extra appeal wraps");
+    g.ChangeExtraAppeal(minimum);
+    check(g.FindFeatureAppealModifier(2) == g.feature_appeal.end() &&
+          g.FindUpdateFeatureAppealModifier(2) == g.feature_appeal.end() &&
+          !g.GetFeatureAppealModifier(2), "missing feature lookup");
+    g.ChangeFeatureAppealModifier(2, 0);
+    g.ChangeFeatureAppealModifier(3, -2);
+    g.ChangeFeatureAppealModifier(4, maximum);
+    check(g.feature_appeal.size() == 3 && g.FindFeatureAppealModifier(2) == g.feature_appeal.begin(),
+          "append even zero change to a missing key");
+    g.ChangeFeatureAppealModifier(4, 1);
+    check(g.GetFeatureAppealModifier(4) == minimum, "feature modifier wraps");
+    g.ChangeFeatureAppealModifier(2, 0);
+    check(g.feature_appeal.size() == 2 && g.feature_appeal.front().feature == 4,
+          "cancelling moves last element to hole");
+    g.RemoveFeatureAppealModifier(3);
+    check(g.feature_appeal.size() == 1, "remove last");
+    g.RemoveFeatureAppealModifier(4);
+    check(g.feature_appeal.empty(), "single-entry clear");
+    g.feature_appeal = {{4, 5}, {4, 6}};
+    check(g.FindFeatureAppealModifier(4)->amount == 5 &&
+          g.FindUpdateFeatureAppealModifier(4)->amount == 5, "first duplicate wins");
+
+    AdjustCityAppeal bonus;
+    check(bonus.Initialize({}) && bonus.amount == 0 && bonus.Initialize(-257) &&
+          bonus.Apply(city) && g.GetExtraAppeal() == -2 && bonus.Remove(city) &&
+          g.GetExtraAppeal() == 0, "city argument default, negative fraction and removal");
+    AdjustFeatureAppealModifier feature;
+    check(feature.Initialize({}, {}) && feature.feature == -1 && feature.amount == 0 &&
+          feature.Initialize(767, 4) && feature.Apply(city) && g.GetFeatureAppealModifier(4) == 7 &&
+          feature.Remove(city) && g.GetFeatureAppealModifier(4) == 5, "resolved feature effect");
+}
+
+void adjacent() {
+    Fixture f;
+    auto& tile = f.other(0);
+    auto& city = f.city;
+    auto& def = f.defs;
+    tile.owner = 0;
+    tile.city_id = 0x1002a;
+    py::DistrictState district{1, false, true};
+    tile.district = &district;
+    tile.terrain = 0;
+    tile.feature = 0;
+    tile.improvement = 0;
+    tile.pillaged = true;
+    def.districts[1].appeal = 6;
+    def.features[0].appeal = -3;
+    def.terrains[0].appeal = 4;
+    def.improvements[0].appeal = -2;
+    check(def.districts[1].GetAppeal() == 6 && def.features[0].GetAppeal() == -3 &&
+          def.terrains[0].GetAppeal() == 4 && def.improvements[0].GetAppeal() == -2,
+          "definition contributions");
+    city.city.growth.ChangeFeatureAppealModifier(0, 5);
+    const auto contribution = [&] {
+        int total = 8;
+        f.rules.AccumulateAdjacent(*f.neighbor(0), total);
+        return total;
+    };
+    check(contribution() == 11, "incomplete district ignored, pillaged improvement still contributes");
+    district.complete = true;
+    check(contribution() == 16, "district plus independent penalty");
+    tile.wonder = 0;
+    check(contribution() == 11, "unbuilt wonder suppresses district");
+    city.buildings.entries[0] = {10, 0, true};
+    district.complete = false;
+    check(contribution() == 17, "built wonder ignores district and building condition");
+    tile.city_id = 43;
+    check(contribution() == 6, "absent city skips district and feature modifier");
+    tile.city_id = 42;
+    tile.wonder = -1;
+    district.complete = true;
+    district.type = 80;
+    tile.improvement = 80;
+    tile.terrain = -2;
+    def.features[0].appeal = 0;
+    check(contribution() == 12, "present zero feature still applies modifier, absent rows skip");
+    tile.feature = 90;
+    city.city.growth.ChangeFeatureAppealModifier(90, 8);
+    check(contribution() == 7, "absent feature definition suppresses growth adjustment");
+    tile.feature = 0;
+    tile.pillaged = false;
+    def.features[0].appeal = maximum;
+    check(contribution() == minimum + 12, "neighbor sum wraps");
+}
+
+void governor() {
+    Fixture f;
+    auto& governor = f.governors.instances[0];
+    auto& other = f.other(4);
+    other.owner = 0;
+    other.city_id = 42;
+    other.feature = 0;
+    governor.assigned = f.city.key;
+    governor.ChangeFeatureNoImprovementAppealModifier(-1);
+    check(governor.GetFeatureNoImprovementAppealModifier() == -1, "signed governor change");
+    governors::AdjustFeatureNoImprovementAppealGovernor effect;
+    check(effect.Initialize({}) && !effect.amount && effect.Initialize(3 * 256 + 255) &&
+          effect.Apply(f.governors, governor) && governor.GetFeatureNoImprovementAppealModifier() == 2,
+          "initialized governor amount");
+    check(!f.rules.GetAppeal(*f.p), "governor in transit");
+    governor.established = true;
+    check(f.rules.GetAppeal(*f.p) == 2, "neighbor's established governor");
+    other.improvement = 0;
+    check(!f.rules.GetAppeal(*f.p), "any improvement blocks");
+    other.improvement = -1;
+    other.feature = -1;
+    check(!f.rules.GetAppeal(*f.p), "no feature");
+    other.feature = 90;
+    check(f.rules.GetAppeal(*f.p) == 2, "governor checks raw ID");
+    check(effect.Remove(f.governors, governor) && !f.rules.GetAppeal(*f.p), "negative ignored");
+    f.governor_defs.modifiers.push_back({0, effect});
+    check(governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, false) &&
+          f.rules.GetAppeal(*f.p) == 2 && governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, true)
+          && !f.rules.GetAppeal(*f.p), "row dispatch and removal");
+}
+
+void calculation() {
+    Fixture f;
+    auto& rules = f.rules;
+    auto& tile = f.plot;
+    auto& g = f.city.city.growth;
+    rules.state = 91;
+    rules.Initialize();
+    check(!rules.state && rules.GetID() == 0x997e7b28, "initialization");
+    g.ChangeExtraAppeal(6);
+    tile.terrain = 2;
+    tile.feature = 1;
+    tile.river = tile.pillaged = true;
+    f.defs.terrains[2].water = true;
+    f.other(5).feature = 0;
+    f.defs.features[0].appeal = 8;
+    check(rules.GetAppeal(*f.p) == 11, "natural wonder wins even over water");
+    tile.feature = -1;
+    check(!rules.GetAppeal(*f.p), "water discards city bonus");
+    f.defs.terrains[2].water = false;
+    check(rules.GetAppeal(*f.p) == 10, "mountain excludes ring and penalties");
+    tile.terrain = 0;
+    py::DistrictState district{1, true, true};
+    tile.district = &district;
+    check(rules.GetAppeal(*f.p) == 13, "river and both pillage penalties");
+    district.complete = false;
+    check(rules.GetAppeal(*f.p) == 14, "incomplete district excludes penalty");
+    district.complete = true;
+    tile.city_id = 43;
+    check(rules.GetAppeal(*f.p) == 8, "missing city excludes district");
+    tile.feature = 2;
+    auto& acquired = f.grants.State(0).culture.acquired;
+    acquired[0] = true;
+    check(!rules.HasFeatureBeenAdded(*f.p) && rules.GetAddCivicReference(2) == -1 &&
+          rules.GetAppeal(*f.p) == 8, "missing add civic");
+    f.planting.add_civic[2] = 0;
+    check(rules.GetAddCivicReference(2) == 0 && rules.GetAppeal(*f.p) == 9, "ordinary civic");
+    acquired[0] = false;
+    f.planting.unlocks[0] = {{2, 1}};
+    check(rules.GetAppeal(*f.p) == 8, "unlock still locked");
+    acquired[1] = true;
+    check(rules.GetAppeal(*f.p) == 9, "modified unlock");
+    f.planting.SetFeatureHasBeenAdded(*f.p, true);
+    check(rules.HasFeatureBeenAdded(*f.p) && rules.GetAppeal(*f.p) == 8, "added flag suppresses");
+    f.planting.SetFeatureHasBeenAdded(*f.p, false);
+    tile.owner = -1;
+    tile.appeal = 80;
+    check(f.yields.GetAppeal(*f.p) == 8 && tile.appeal == 80, "unowned query bypasses cache and civic");
+}
+
+void cache() {
+    Fixture f;
+    auto& tile = f.plot;
+    auto& rules = f.rules;
+    tile.SetAppeal(0xfffe);
+    check(tile.GetCachedAppeal() == -2, "signed low 16 bits");
+    tile.SetAppeal(0);
+    int edits = 0;
+    rules.track_plot_edit = [&] { ++edits; };
+    check(!rules.EditPlot(PlotCoord::Default()) && !rules.EditPlot({1, -1}) &&
+          rules.EditPlot({22, 6}) == f.p && edits == 1, "edit tracking only after successful lookup");
+    std::vector<int> events;
+    rules.changed.Subscribe([&](const Plot& plot, int value) {
+        check(&plot == f.p && tile.GetCachedAppeal() == -32768 && value == 32768,
+              "signal sees narrowed cache and full value");
+        events.push_back(1);
+    });
+    rules.report = [&](Hash type, PlotCoord location) {
+        check(type == 0x359703a2 && location == f.p->location, "report payload");
+        events.push_back(2);
+    };
+    rules.UpdateOnly(nullptr);
+    rules.UpdateOnly(f.p);
+    check(events.empty(), "null and unchanged updates");
+    f.city.city.growth.ChangeExtraAppeal(32768);
+    rules.UpdateOnly(f.p);
+    rules.UpdateOnly(f.p);
+    check(events == std::vector{1, 2, 1, 2}, "compare before narrowing on every update");
+}
+
+void propagation() {
+    Fixture f;
+    auto& rules = f.rules;
+    for (auto& tile : f.yields.plots) tile.appeal = 99;
+    std::vector<int> order;
+    int edits = 0;
+    rules.track_plot_edit = [&] { ++edits; };
+    rules.changed.Subscribe([&](const Plot& plot, int) { order.push_back(plot.index); });
+    rules.Update(nullptr);
+    rules.Update(PlotCoord::Default());
+    rules.Update({-10000, 1});
+    rules.Update({5, -1});
+    check(order.empty() && !edits, "null, invalid and off-grid");
+    rules.Update(f.p->location);
+    std::vector<int> expected{f.p->index};
+    for (int d = 0; d < 6; ++d) expected.push_back(f.neighbor(d)->index);
+    check(order == expected && edits == 7, "coordinate update edits center then directions");
+    order.clear();
+    f.other(1).appeal = 99;
+    rules.Update(f.p);
+    check(order == std::vector{f.neighbor(1)->index} && edits == 13,
+          "pointer updates neighbors even if center unchanged");
+    order.clear();
+    const auto* edge = f.map.GetPlot(0, 0);
+    rules.Update(edge);
+    check(order.size() == 5 && edits == 17, "horizontal seam and clipped south edge");
+    order.clear();
+    f.plot.appeal = 91;
+    int tests = 0;
+    rules.UpdateAndTestAdjacent(nullptr, {});
+    rules.UpdateAndTestAdjacent(f.p, [&](const Plot& plot) {
+        check(&plot == f.neighbor(tests) && !f.other(tests).appeal, "predicate after first update");
+        f.other(tests).appeal = 44;
+        return tests++ % 2 == 0;
+    });
+    check(tests == 6 && f.plot.appeal == 91 &&
+          order == std::vector{f.neighbor(0)->index, f.neighbor(2)->index, f.neighbor(4)->index},
+          "true repeats same neighbor, false leaves predicate mutation");
+    order.clear();
+    rules.UpdateAndTestAdjacent(edge, [&](const Plot&) { ++tests; return false; });
+    check(tests == 10 && order.empty(), "clipped neighbors skipped");
+}
+
+void bindings() {
+    Fixture f;
+    const auto* center = f.p;
+    const auto* neighbor = f.neighbor(1);
+    auto& adjacent = f.other(1);
+    adjacent.owner = 0;
+    adjacent.city_id = 42;
+    adjacent.terrain = 0;
+    f.defs.features[2].appeal = 3;
+    f.defs.terrains[2].appeal = 1;
+    f.defs.improvements[0].appeal_yield = py::food;
+    f.defs.improvements[0].appeal_percent = 100;
+    adjacent.improvement = 0;
+    f.terrain.SetTerrainType(center, 2);
+    check(f.plot.appeal == 4 && adjacent.appeal == 1, "terrain setter propagates to ring");
+    check(f.terrain.SetFeatureType(*center, 2, -1) && adjacent.appeal == 4 &&
+          f.yields.GetYield(*neighbor, 0, 0) == 4, "feature setter updates improvement yield");
+    check(f.harvest.ClearFeature(*center) && adjacent.appeal == 1, "clear feature through harvest");
+    f.game.visibility_disabled = true;
+    f.terrain.SetTerrainType(center, 0);
+    check(f.plot.appeal == 4 && adjacent.appeal == 1 && f.rules.GetAppeal(*neighbor) == 0,
+          "visibility gate suppresses setter update");
+    f.game.visibility_disabled = false;
+    f.terrain.SetTerrainType(center, 2);
+
+    std::array<WorkerPlot, 3> plots{{{center->location}, {neighbor->location}, {{}, false}}};
+    const WorkerYield food[] = {{0}};
+    WorkerInputs workers{.city = f.city.key, .plots = plots, .yields = food};
+    workers.food_surplus_q8 = [] { return 0; };
+    workers.get_yield = py::WorkerQuery{f.yields, plots};
+    f.rules.BindWorkers(workers);
+    adjacent.appeal = 0;
+    auto& citizens = f.city.citizens;
+    citizens.plots.resize(plots.size());
+    citizens.unassigned = 1;
+    check(citizens.TryAssignAllWorkers(false, workers) && adjacent.appeal == 1 &&
+          citizens.GetPlotIndexWorkers(1) == 1, "worker refresh before yield capacity query");
+    int repeat = 0;
+    f.rules.changed.Subscribe([&](const Plot& plot, int) {
+        if (&plot == neighbor) ++repeat;
+    });
+    f.city.city.growth.ChangeExtraAppeal(65536);
+    workers.update_appeal(0, OtherOwningCity{f.city.key});
+    workers.update_appeal(0, OtherOwningCity{{1, 42}});
+    check(repeat == 3, "only another owning city triggers second comparison");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no RNG draws");
+}
+
+void completion() {
+    Fixture f;
+    BuildingStats stats{{0}};
+    BuildingCompletion completion{f.city.buildings, 3, &stats};
+    PillageEffects effects{f.map};
+    PlayerDistrictProduction player{};
+    DistrictProduction districts{player, f.yields, {}};
+    f.queue.effects.pillage = &effects;
+    f.queue.effects.districts = &districts;
+    f.queue.construction_plots = {-1};
+    py::DistrictState district{1};
+    f.plot.district = &district;
+    f.plot.wonder = 0;
+    f.defs.districts[1].appeal = 2;
+    effects.update_appeal = f.rules.CityUpdater();
+    int fallback = 0;
+    districts.update_appeal = [&](int) { ++fallback; };
+    f.rules.changed.Subscribe([&](const Plot&, int value) {
+        check(value == 2 && !stats.GetNumBuildingsBuilt(0) &&
+              f.city.buildings.GetEraCreated(0) == 3 && f.queue.GetConstructionPlot(0) == -1,
+              "appeal after location and era, before construction stats");
+    });
+    f.game.visibility_disabled = true;
+    f.rules.CityUpdater()(-1);
+    check(!f.queue.PostCreateBuilding(0, -1, completion) && !f.other(2).appeal, "missing construction plot");
+    f.queue.SetConstructionPlot(0, f.p->index);
+    check(f.queue.PostCreateBuilding(0, -1, completion) && f.other(2).appeal == 2 &&
+          stats.GetNumBuildingsBuilt(0) == 1 && !fallback, "building placement activates wonder appeal");
+    effects.update_appeal = {};
+    check(f.queue.PostCreateBuilding(0, f.p->index, completion) && fallback == 1,
+          "district appeal callback is the fallback for building changes");
+}
+
+struct ConstantRequirement final : PlotRequirement {
+    using PlotRequirement::PlotRequirement;
+    req::State result = req::AlwaysMet;
+    req::State TestPlot(const Plot*) override { return result; }
+};
+
+void requirement() {
+    Fixture f;
+    req::Parameters params{std::make_shared<req::Definition>()};
+    params.subject = std::make_shared<req::ModifierObject>(4);
+    const auto* current = f.p;
+    req::Signal<> moved;
+    bool mobile = false;
+    int reads = 0;
+    PlotQueries queries{
+        [&](const auto& subject) {
+            check(subject == params.subject, "current plot resolved for subject");
+            ++reads;
+            return current;
+        },
+        [&](const auto& subject) {
+            check(subject == params.subject, "unit query for subject");
+            return mobile ? &moved : nullptr;
+        }};
+    ConstantRequirement constant(queries);
+    check(constant.PlotRequirement_OnInitialize(params) && constant.Initialize(params) &&
+          constant.IsFixedPlot() && constant.Test() == req::AlwaysMet, "fixed plot keeps always");
+    constant.result = req::NeverMet;
+    check(constant.Test() == req::NeverMet, "fixed plot keeps never");
+    mobile = true;
+    check(constant.OnInitialize(params) && !constant.IsFixedPlot() && constant.Test() == req::NotMet,
+          "mobile never is not met");
+    constant.result = req::AlwaysMet;
+    check(constant.Test() == req::Met, "mobile always becomes met");
+    constant.Deactivate();
+
+    {
+        PlotIsAppealBetween leaf(queries, f.rules, -1, 2 * 256 + 255);
+        check(leaf.Initialize(params) && leaf.PlotRequirement_OnInitialize(params) && leaf.IsMet(),
+              "reinitialize subscription");
+        check(leaf.TestPlot(nullptr) == req::NotMet, "null plot");
+        for (const int value : {-2, -1, 2, 3}) {
+            f.plot.appeal = value;
+            check((leaf.TestPlot(f.p) == req::Met) == (value >= -1 && value <= 2),
+                  "inclusive signed Q8 thresholds");
+        }
+        leaf.OnPlotAppealChanged(*f.neighbor(0));
+        check(leaf.IsMet(), "other plot ignored");
+        leaf.OnPlotAppealChanged(*f.p);
+        check(!leaf.IsMet(), "same plot invalidated");
+        f.rules.changed.Emit(*f.p, 1);
+        check(!leaf.IsMet(), "subscriber ignores signal payload");
+        int state_changes = 0;
+        leaf.GetOnStateChanged().Subscribe([&](auto*, auto, auto) { ++state_changes; });
+        f.rules.report = [&](Hash, PlotCoord) {
+            check(state_changes == 1 && leaf.IsMet(), "requirement changed before report");
+        };
+        f.rules.UpdateOnly(f.p);
+        f.rules.report = {};
+        current = nullptr;
+        moved.Emit();
+        check(!leaf.IsMet() && leaf.Test() == req::NotMet, "moving off map invalidates");
+        current = f.neighbor(1);
+        moved.Emit();
+        check(leaf.IsMet(), "move to unowned plot uses live appeal");
+    }
+    reads = 0;
+    f.rules.changed.Emit(*f.p, 1);
+    moved.Emit();
+    check(!reads, "listeners released");
+    current = f.p;
+    mobile = false;
+    int subject_index = -1;
+    queries.plot_index = [&](const auto&) { return subject_index; };
+    PlotIsAppealBetween defaults(queries, f.rules);
+    check(defaults.Initialize(params), "default bounds");
+    f.plot.appeal = 1001;
+    defaults.OnPlotAppealChanged(*current);
+    check(defaults.IsMet(), "independent subject index not resolved");
+    subject_index = current->index;
+    defaults.OnPlotAppealChanged(*current);
+    check(!defaults.IsMet(), "subject index resolved");
+    for (const int value : {-1001, -1000, 1000, 1001}) {
+        f.plot.appeal = value;
+        check((defaults.TestPlot(f.p) == req::Met) == (value >= -1000 && value <= 1000),
+              "default minimum and maximum");
+    }
+}
+} // namespace
+
+int main() {
+    try {
+        growth();
+        adjacent();
+        governor();
+        calculation();
+        cache();
+        propagation();
+        bindings();
+        completion();
+        requirement();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

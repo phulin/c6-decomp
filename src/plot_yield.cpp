@@ -248,7 +248,7 @@ bool Rules::IsWonderComplete(const Plot& plot) const {
 Index Rules::GetAppeal(const Map::Plot& plot) const {
     const auto& data = plots.at(plot.index);
     if (data.owner != -1) {
-        return data.appeal;
+        return data.GetCachedAppeal();
     }
     if (!unowned_appeal) {
         throw std::invalid_argument("missing unowned appeal calculation");

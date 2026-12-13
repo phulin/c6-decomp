@@ -12,5 +12,5 @@ rva	implementation	test	status	limits
 0x28bcd80	c6::BuildingStats::GetNumBuildingsBuilt	tests/production.cpp::CheckBuildingRecords	implemented	-
 0x2855900	c6::CityBuildQueue::GetConstructionPlot	tests/production.cpp::CheckBuildingRecords	implemented	-
 0x2858710	c6::CityBuildQueue::SetConstructionPlot	tests/production.cpp::CheckBuildingRecords	implemented	-
-0x2859570	c6::CityBuildQueue::PostCreateBuilding	tests/production.cpp::CheckBuildingCompletion, tests/wonders.cpp construction	partial	Ordinary and wonder yields. Free plots via hook. Omits defense, appeal and global winner effects.
+0x2859570	c6::CityBuildQueue::PostCreateBuilding	tests/production.cpp::CheckBuildingCompletion, tests/wonders.cpp construction, tests/appeal.cpp completion	partial	Ordinary and wonder yields. Free plots and appeal via hooks. Omits defense and global winner effects.
 0x2858e80	c6::CityBuildQueue::CheckIfBuildingFinished	tests/production.cpp::CheckBuildingCompletion, tests/wonders.cpp construction	partial	Front order only. Resolved plots, ordinary and wonder completion, local repairs.

@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x2bc8250	c6::plot_yield::Plot::IsDistrictPillaged	tests/plot_yield.cpp CheckDistricts	implemented	Resolved district instance
 0x2bc9650	c6::plot_yield::Rules::GetPlotYield	tests/plot_yield.cpp CheckVisibility	implemented	Explicit player and natural-only flag
 0x2bc9690	c6::plot_yield::Rules::GetPlotYield	tests/plot_yield.cpp CheckVisibility	implemented	Supplied local observer
-0x2bc96c0	c6::plot_yield::Rules::GetAppeal	tests/plot_yield.cpp CheckBonuses	implemented	Unowned appeal calculation supplied
+0x2bc96c0	c6::plot_yield::Rules::GetAppeal	tests/plot_yield.cpp CheckBonuses	implemented	Use appeal::Instance::BindMap or supply unowned calculation.
 0x2bc97d0	c6::plot_yield::Plot::IsWater	tests/plot_yield.cpp CheckBase	implemented	-
 0x2bca640	c6::plot_yield::Plot::IsNaturalWonder	tests/plot_yield.cpp CheckBase	implemented	-
 0x2bcba20	c6::plot_yield::Rules::GetVisibleResource	tests/plot_yield.cpp CheckVisibility	implemented	Player index and observer bypass

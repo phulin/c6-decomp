@@ -58,6 +58,8 @@ struct Terrain {
 
     [[nodiscard]] Index GetSightModifier() const;
     [[nodiscard]] Index GetSightThroughModifier() const;
+    Index appeal = 0;
+    [[nodiscard]] Index GetAppeal() const;
 };
 
 struct Feature {
@@ -71,6 +73,8 @@ struct Feature {
     [[nodiscard]] Index GetSightThroughModifier() const;
 
     [[nodiscard]] bool IsNoResource() const;
+    Index appeal = 0;
+    [[nodiscard]] Index GetAppeal() const;
 };
 
 struct Resource {
@@ -117,6 +121,8 @@ struct District {
     std::vector<AppealChange> adjacent{};
     std::vector<Index> replaced_by{}; // -1 for a null row or reference.
     std::vector<Index> adjacency{}; // Indices in Definitions::adjacency, -1 for null.
+    Index appeal = 0;
+    [[nodiscard]] Index GetAppeal() const;
 };
 
 struct Building {
@@ -159,6 +165,8 @@ struct Improvement {
     Index appeal_percent = 0;
     bool goody = false, goody_notify = false;
     [[nodiscard]] bool IsGoody() const;
+    Index appeal = 0;
+    [[nodiscard]] Index GetAppeal() const;
 };
 
 struct DroughtRule {
@@ -357,6 +365,8 @@ struct Plot {
     std::map<Hash, Index> improvement_yields{};
     Index continent = -1;
 
+    [[nodiscard]] Index GetCachedAppeal() const;
+    void SetAppeal(Index value);
     [[nodiscard]] Index GetContinentType() const;
     [[nodiscard]] Index GetImprovementType() const;
     [[nodiscard]] bool IsImprovementPillaged() const;

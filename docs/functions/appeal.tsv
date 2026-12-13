@@ -1,0 +1,45 @@
+rva	implementation	test	status	limits
+0x21d58e0	c6::plot_yield::District::GetAppeal	tests/appeal.cpp adjacent	implemented	-
+0x21d6770	c6::plot_yield::Feature::GetAppeal	tests/appeal.cpp adjacent	implemented	-
+0x23462e0	c6::appeal::AdjustCityAppeal::Initialize	tests/appeal.cpp growth	implemented	Resolved numeric argument in Q8.
+0x2346360	c6::appeal::AdjustCityAppeal::Apply	tests/appeal.cpp growth	implemented	-
+0x2346380	c6::appeal::AdjustCityAppeal::Remove	tests/appeal.cpp growth	implemented	-
+0x234c070	c6::appeal::AdjustFeatureAppealModifier::Initialize	tests/appeal.cpp growth	implemented	Resolved feature index and Q8 argument.
+0x234c130	c6::appeal::AdjustFeatureAppealModifier::Apply	tests/appeal.cpp growth	implemented	-
+0x234c150	c6::appeal::AdjustFeatureAppealModifier::Remove	tests/appeal.cpp growth	implemented	-
+0x2373e70	c6::appeal::PlotRequirement::IsFixedPlot	tests/appeal.cpp requirement	implemented	-
+0x238e4a0	c6::appeal::PlotIsAppealBetween::PlotRequirement_OnInitialize	tests/appeal.cpp requirement	implemented	Resolved numeric arguments in Q8.
+0x238e620	c6::appeal::PlotIsAppealBetween::TestPlot	tests/appeal.cpp requirement	implemented	-
+0x238e660	c6::appeal::PlotIsAppealBetween::OnPlotAppealChanged	tests/appeal.cpp requirement	implemented	Caller resolves subject plot index.
+0x238f0c0	c6::appeal::PlotRequirement::OnInitialize	tests/appeal.cpp requirement	implemented	Caller resolves assigned unit movement signal.
+0x238f1c0	c6::appeal::PlotRequirement::PlotRequirement_OnInitialize	tests/appeal.cpp requirement	implemented	-
+0x238f1d0	c6::appeal::PlotRequirement::Test	tests/appeal.cpp requirement	implemented	Caller supplies current subject plot.
+0x23d03e0	c6::governors::AdjustFeatureNoImprovementAppealGovernor::Initialize	tests/appeal.cpp governor	implemented	Resolved numeric argument in Q8.
+0x23d0460	c6::governors::AdjustFeatureNoImprovementAppealGovernor::Apply	tests/appeal.cpp governor	implemented	-
+0x23d0480	c6::governors::AdjustFeatureNoImprovementAppealGovernor::Remove	tests/appeal.cpp governor	implemented	-
+0x2406f50	c6::appeal::PlotIsAppealBetween::PlotRequirement_OnInitialize appeal callback	tests/appeal.cpp requirement	implemented	-
+0x2407320	c6::appeal::PlotRequirement::OnInitialize movement callback	tests/appeal.cpp requirement	implemented	-
+0x2420020	c6::CityGrowth::ChangeExtraAppeal	tests/appeal.cpp growth	implemented	-
+0x242b720	c6::governors::Instance::ChangeFeatureNoImprovementAppealModifier	tests/appeal.cpp governor	implemented	-
+0x288c010	c6::CityGrowth::GetFeatureAppealModifier	tests/appeal.cpp growth	implemented	-
+0x288c040	c6::CityGrowth::FindFeatureAppealModifier	tests/appeal.cpp growth	implemented	-
+0x288c090	c6::CityGrowth::ChangeFeatureAppealModifier	tests/appeal.cpp growth	implemented	-
+0x288c110	c6::CityGrowth::FindUpdateFeatureAppealModifier	tests/appeal.cpp growth	implemented	-
+0x288c160	c6::CityGrowth::RemoveFeatureAppealModifier	tests/appeal.cpp growth	implemented	Requires an existing modifier. Invalid multi-row lookup throws.
+0x2a48ae0	c6::appeal::Instance::EditPlot	tests/appeal.cpp cache	implemented	Mutable lookup uses a callback for plot-vector edit tracking.
+0x2bc96f0	c6::plot_yield::Plot::GetCachedAppeal	tests/appeal.cpp cache	implemented	-
+0x2bc9700	c6::plot_yield::Plot::SetAppeal	tests/appeal.cpp cache	implemented	-
+0x2bd3570	c6::appeal::Instance::Initialize	tests/appeal.cpp calculation	implemented	Initializes one signed field. Its later use is unknown.
+0x2bd35c0	c6::appeal::Instance::GetAppeal	tests/appeal.cpp calculation	implemented	Resolved district, river flag and consistent landmass water status.
+0x2bd37f0	c6::appeal::Instance::UpdateOnly	tests/appeal.cpp cache	implemented	Local signal and supplied event reporter.
+0x2bd3870	c6::appeal::Instance::Update(const Plot*)	tests/appeal.cpp propagation	implemented	-
+0x2bd3900	c6::appeal::Instance::Update(PlotCoord)	tests/appeal.cpp propagation	implemented	-
+0x2bd3930	c6::appeal::Instance::UpdateAndTestAdjacent	tests/appeal.cpp propagation	implemented	-
+0x2bd3ab0	c6::appeal::Instance::AccumulateAdjacent	tests/appeal.cpp adjacent	implemented	Dense definitions, live founding records and supplied governor managers.
+0x2bd3d00	c6::CityGrowth::GetExtraAppeal	tests/appeal.cpp growth	implemented	-
+0x2bd3d10	c6::appeal::Instance::HasFeatureBeenAdded	tests/appeal.cpp calculation	implemented	-
+0x2bd3d20	c6::appeal::Instance::GetAddCivicReference	tests/appeal.cpp calculation	implemented	Resolved add civic from planting definitions.
+0x2bd3de0	c6::appeal::Instance::GetID	tests/appeal.cpp calculation	implemented	-
+0x2bd3e10	c6::plot_yield::Terrain::GetAppeal	tests/appeal.cpp adjacent	implemented	-
+0x2bd3e20	c6::plot_yield::Improvement::GetAppeal	tests/appeal.cpp adjacent	implemented	-
+0x2bd3e30	c6::governors::Instance::GetFeatureNoImprovementAppealModifier	tests/appeal.cpp governor	implemented	-

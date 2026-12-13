@@ -90,12 +90,19 @@ struct AdjustCanFaithPurchaseDistricts {
     bool Remove(Governors&, Instance&) const;
 };
 
+struct AdjustFeatureNoImprovementAppealGovernor {
+    Int amount = 0;
+    bool Initialize(std::optional<Int> amount_q8);
+    bool Apply(Governors&, Instance&) const;
+    bool Remove(Governors&, Instance&) const;
+};
+
 struct Modifier {
     Int promotion;
     std::variant<AdjustCityYieldModifier, AdjustGovernorIdentityPressure,
         GovernorAdjustIdentityPerTitle, AdjustIgnoreIdentityPressure,
         AdjustChangeResourcePowerProvidedGovernor, AdjustCityCanPurchaseDistricts,
-        AdjustCanFaithPurchaseDistricts> effect;
+        AdjustCanFaithPurchaseDistricts, AdjustFeatureNoImprovementAppealGovernor> effect;
 };
 
 struct Promotion {
@@ -138,6 +145,10 @@ struct Instance {
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 
     Int resource_power_change = 0, faith_purchase_districts = 0;
+
+    Int feature_no_improvement_appeal = 0;
+    void ChangeFeatureNoImprovementAppealModifier(Int delta);
+    [[nodiscard]] Int GetFeatureNoImprovementAppealModifier() const;
 
     Hash GetID() const;
     Int GetType() const;

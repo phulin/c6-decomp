@@ -391,7 +391,10 @@ The queue forwards its context during completion. A standalone unbound
 setter changes only the local record.
 
 Bound wonders use a separate completion yield table and free-plot hook.
-Defense, city rules callbacks, appeal, reports and other signal listeners
+The [appeal update](appeal.md) runs at `0x2859971` after construction plot
+clearing and before statistics, even with visibility messages disabled.
+It uses the same callback as building repair.
+Defense, city rules callbacks, reports and other signal listeners
 remain outside this reconstruction. The local path draws no RNG.
 
 ## Unit eligibility

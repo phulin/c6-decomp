@@ -1,0 +1,388 @@
+#include "c6/appeal.hpp"
+
+#include "c6/builder_operations.hpp"
+#include "c6/stats.hpp"
+#include "c6/terrain.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+
+namespace c6 {
+namespace {
+using Int = std::int32_t;
+
+Int add(Int a, Int b) { return Int(std::uint32_t(a) + std::uint32_t(b)); }
+Int negative(Int n) { return Int(0u - std::uint32_t(n)); }
+
+template<class T>
+const T* at(const std::vector<T>& rows, Int type) {
+    return std::uint32_t(type) < rows.size() ? &rows[type] : nullptr;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bd3d00
+Int CityGrowth::GetExtraAppeal() const { return extra_appeal; }
+
+// Linux XP2 RVA 0x2420020
+void CityGrowth::ChangeExtraAppeal(Int delta) { extra_appeal = add(extra_appeal, delta); }
+
+// Linux XP2 RVA 0x288c040
+std::vector<CityGrowth::FeatureAppeal>::const_iterator CityGrowth::FindFeatureAppealModifier(
+    Int feature) const {
+    return std::ranges::find(feature_appeal, feature, &FeatureAppeal::feature);
+}
+
+// Linux XP2 RVA 0x288c110
+std::vector<CityGrowth::FeatureAppeal>::iterator CityGrowth::FindUpdateFeatureAppealModifier(
+    Int feature) {
+    return std::ranges::find(feature_appeal, feature, &FeatureAppeal::feature);
+}
+
+// Linux XP2 RVA 0x288c010
+Int CityGrowth::GetFeatureAppealModifier(Int feature) const {
+    auto it = FindFeatureAppealModifier(feature);
+    return it == feature_appeal.end() ? 0 : it->amount;
+}
+
+// Linux XP2 RVA 0x288c160
+void CityGrowth::RemoveFeatureAppealModifier(Int feature) {
+    auto it = FindUpdateFeatureAppealModifier(feature);
+    if (feature_appeal.size() == 1) {
+        feature_appeal.clear();
+        return;
+    }
+    if (it == feature_appeal.end()) throw std::invalid_argument("missing feature appeal modifier");
+    *it = feature_appeal.back();
+    feature_appeal.pop_back();
+}
+
+// Linux XP2 RVA 0x288c090
+void CityGrowth::ChangeFeatureAppealModifier(Int feature, Int delta) {
+    auto it = FindUpdateFeatureAppealModifier(feature);
+    if (it == feature_appeal.end()) {
+        feature_appeal.push_back({feature, delta});
+    } else if (const auto amount = add(it->amount, delta)) {
+        it->amount = amount;
+    } else {
+        RemoveFeatureAppealModifier(feature);
+    }
+}
+
+namespace governors {
+// Linux XP2 RVA 0x2bd3e30
+Int Instance::GetFeatureNoImprovementAppealModifier() const {
+    return feature_no_improvement_appeal;
+}
+
+// Linux XP2 RVA 0x242b720
+void Instance::ChangeFeatureNoImprovementAppealModifier(Int delta) {
+    feature_no_improvement_appeal = add(feature_no_improvement_appeal, delta);
+}
+
+// Linux XP2 RVA 0x23d03e0
+bool AdjustFeatureNoImprovementAppealGovernor::Initialize(std::optional<Int> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0460
+bool AdjustFeatureNoImprovementAppealGovernor::Apply(Governors&, Instance& governor) const {
+    governor.ChangeFeatureNoImprovementAppealModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0480
+bool AdjustFeatureNoImprovementAppealGovernor::Remove(Governors&, Instance& governor) const {
+    governor.ChangeFeatureNoImprovementAppealModifier(negative(amount));
+    return true;
+}
+} // namespace governors
+
+namespace plot_yield {
+// Linux XP2 RVA 0x21d58e0
+Index District::GetAppeal() const { return appeal; }
+
+// Linux XP2 RVA 0x21d6770
+Index Feature::GetAppeal() const { return appeal; }
+
+// Linux XP2 RVA 0x2bd3e10
+Index Terrain::GetAppeal() const { return appeal; }
+
+// Linux XP2 RVA 0x2bd3e20
+Index Improvement::GetAppeal() const { return appeal; }
+
+// Linux XP2 RVA 0x2bc96f0
+Index Plot::GetCachedAppeal() const { return appeal; }
+
+// Linux XP2 RVA 0x2bc9700
+void Plot::SetAppeal(Index value) { appeal = std::int16_t(value); }
+} // namespace plot_yield
+
+namespace appeal {
+// Linux XP2 RVA 0x23462e0
+bool AdjustCityAppeal::Initialize(std::optional<Index> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2346360
+bool AdjustCityAppeal::Apply(City& city) const {
+    city.growth.ChangeExtraAppeal(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2346380
+bool AdjustCityAppeal::Remove(City& city) const {
+    city.growth.ChangeExtraAppeal(negative(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234c070
+bool AdjustFeatureAppealModifier::Initialize(std::optional<Index> amount_q8,
+                                            std::optional<Index> resolved_feature) {
+    amount = amount_q8.value_or(0) >> 8;
+    feature = resolved_feature.value_or(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c130
+bool AdjustFeatureAppealModifier::Apply(City& city) const {
+    city.growth.ChangeFeatureAppealModifier(feature, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c150
+bool AdjustFeatureAppealModifier::Remove(City& city) const {
+    city.growth.ChangeFeatureAppealModifier(feature, negative(amount));
+    return true;
+}
+
+plot_yield::Rules& Instance::Yields() const { return planting.terrain.world.build.yields; }
+
+// Linux XP2 RVA 0x2bd3570
+void Instance::Initialize() { state = 0; }
+
+// Linux XP2 RVA 0x2bd3de0
+Hash Instance::GetID() const { return 0x997e7b28; }
+
+// Linux XP2 RVA 0x2bd3d10
+bool Instance::HasFeatureBeenAdded(const Plot& plot) const {
+    const auto& plots = planting.terrain.world.feature_plots;
+    const auto it = plots.find(plot.index);
+    return it != plots.end() && it->second.added;
+}
+
+// Linux XP2 RVA 0x2bd3d20
+Index Instance::GetAddCivicReference(Index feature) const {
+    const auto it = planting.add_civic.find(feature);
+    return it == planting.add_civic.end() ? -1 : it->second;
+}
+
+// Linux XP2 RVA 0x2bd3ab0
+void Instance::AccumulateAdjacent(const Plot& plot, Index& total) const {
+    const auto& defs = Yields().defs;
+    const auto& tile = Yields().plots.at(plot.index);
+    const auto* district = tile.district;
+    const auto* city = planting.terrain.world.Find(tile.owner, tile.city_id);
+    if (district && city) {
+        if (const auto* def = at(defs.districts, district->type)) {
+            if (tile.wonder != -1) {
+                if (city->buildings.HasBuilding(tile.wonder)) total = add(total, def->GetAppeal());
+            } else if (district->complete) {
+                total = add(total, def->GetAppeal());
+                if (district->pillaged) total = add(total, -1);
+            }
+        }
+    }
+    const Index feature = tile.feature;
+    if (const auto* def = at(defs.features, feature)) {
+        total = add(total, def->GetAppeal());
+        if (city) total = add(total, city->city.growth.GetFeatureAppealModifier(feature));
+    }
+    if (const auto* def = at(defs.terrains, tile.terrain)) total = add(total, def->GetAppeal());
+    if (tile.IsImprovementPillaged()) total = add(total, -1);
+    const auto improvement = tile.GetImprovementType();
+    if (const auto* def = at(defs.improvements, improvement)) total = add(total, def->GetAppeal());
+    if (!city) return;
+    const auto manager = governors_by_owner.find(city->key.owner);
+    if (manager == governors_by_owner.end() || !manager->second) return;
+    const auto* governor = manager->second->GetAssignedGovernor(city->key);
+    if (!governor || !governor->IsEstablished()) return;
+    const auto bonus = governor->GetFeatureNoImprovementAppealModifier();
+    if (feature != -1 && improvement == -1 && bonus > 0)
+        total = add(total, governor->GetFeatureNoImprovementAppealModifier());
+}
+
+// Linux XP2 RVA 0x2bd35c0
+Index Instance::GetAppeal(const Plot& plot) const {
+    const auto& rules = Yields();
+    const auto& tile = rules.plots.at(plot.index);
+    const auto* city = planting.terrain.world.Find(tile.owner, tile.city_id);
+    Index total = city ? city->city.growth.GetExtraAppeal() : 0;
+    if (tile.IsNaturalWonder(rules.defs)) return add(total, 5);
+    if (tile.IsWater(rules.defs)) return 0;
+    if (stats::IsMountain(tile)) return add(total, 4);
+    if (tile.river || planting.terrain.land.IsLake(plot)) total = add(total, 1);
+    if (city && tile.IsDistrictComplete() && tile.IsDistrictPillaged()) total = add(total, -1);
+    if (tile.IsImprovementPillaged()) total = add(total, -1);
+    rules.map.IterateRing(&plot, 1, [&](const Plot* other) { AccumulateAdjacent(*other, total); });
+
+    if (HasFeatureBeenAdded(plot)) return total;
+    const Index feature = tile.feature;
+    const Index owner = tile.owner;
+    if (owner == -1 || !at(rules.defs.features, feature)) return total;
+    const auto civic = GetAddCivicReference(feature);
+    if (civic == -1) return total;
+    const auto& grants = planting.terrain.world.build.game.grants;
+    if (grants.players.at(owner).culture.HasCivic(grants.civics, civic) ||
+        planting.HasFeaturesModifiedUnlock(owner, feature)) total = add(total, 1);
+    return total;
+}
+
+// Linux XP2 RVA 0x2a48ae0
+const Plot* Instance::EditPlot(PlotCoord location) const {
+    const auto* plot = Yields().map.GetPlot(location);
+    if (plot && track_plot_edit) track_plot_edit();
+    return plot;
+}
+
+// Linux XP2 RVA 0x2bd37f0
+void Instance::UpdateOnly(const Plot* plot) {
+    if (!plot) return;
+    const Index value = GetAppeal(*plot);
+    auto& tile = Yields().plots.at(plot->index);
+    if (value == tile.GetCachedAppeal()) return;
+    tile.SetAppeal(value);
+    changed.Emit(*plot, value);
+    if (report) report(0x359703a2, plot->GetLocation());
+}
+
+// Linux XP2 RVA 0x2bd3870
+void Instance::Update(const Plot* plot) {
+    if (!plot) return;
+    UpdateOnly(plot);
+    const auto center = plot->GetLocation();
+    for (Index direction = 0; direction < 6; ++direction) {
+        const auto location = Yields().map.GetAdjacentPlotLocation(center, direction);
+        if (location.IsValid()) UpdateOnly(EditPlot(location));
+    }
+}
+
+// Linux XP2 RVA 0x2bd3900
+void Instance::Update(PlotCoord location) {
+    if (location.IsValid()) Update(EditPlot(location));
+}
+
+// Linux XP2 RVA 0x2bd3930
+void Instance::UpdateAndTestAdjacent(const Plot* plot, std::function<bool(const Plot&)> test) {
+    if (!plot) return;
+    const auto center = plot->GetLocation();
+    for (Index direction = 0; direction < 6; ++direction) {
+        const auto location = Yields().map.GetAdjacentPlotLocation(center, direction);
+        if (!location.IsValid()) continue;
+        const auto* other = EditPlot(location);
+        if (!other) continue;
+        UpdateOnly(other);
+        if (test(*other)) UpdateOnly(other);
+    }
+}
+
+void Instance::BindMap() {
+    Yields().unowned_appeal = [this](const Plot& plot) { return GetAppeal(plot); };
+    planting.terrain.world.update_appeal = [this](const Plot& plot) { Update(plot.GetLocation()); };
+}
+
+std::function<void(Index)> Instance::CityUpdater() {
+    return [this](Index index) {
+        if (const auto* plot = Yields().map.GetPlot(index)) Update(plot->GetLocation());
+    };
+}
+
+void Instance::BindWorkers(WorkerInputs& inputs) {
+    inputs.update_appeal = [this, plots = inputs.plots](Index index, OtherOwningCity other) {
+        if (Hash(index) >= plots.size() || !plots[index].present) return;
+        UpdateAndTestAdjacent(EditPlot(plots[index].location), [&](const Plot& adjacent) {
+            const auto& tile = Yields().plots.at(adjacent.index);
+            return other({tile.owner, tile.city_id});
+        });
+    };
+}
+
+namespace req = requirements;
+
+PlotRequirement::PlotRequirement(PlotQueries queries) : queries_(std::move(queries)) {}
+
+PlotRequirement::~PlotRequirement() {
+    if (moved_) moved_();
+}
+
+// Linux XP2 RVA 0x238f0c0
+bool PlotRequirement::OnInitialize(const req::Parameters& parameters) {
+    if (moved_) std::exchange(moved_, {})();
+    auto* moves = queries_.unit_moves ? queries_.unit_moves(GetSubject()) : nullptr;
+    fixed_ = !moves;
+    if (moves) {
+        moved_ = moves->Subscribe(
+            // Linux XP2 RVA 0x2407320
+            [this] { Invalidate(); });
+    }
+    return PlotRequirement_OnInitialize(parameters);
+}
+
+// Linux XP2 RVA 0x238f1c0
+bool PlotRequirement::PlotRequirement_OnInitialize(const req::Parameters&) { return true; }
+
+// Linux XP2 RVA 0x2373e70
+bool PlotRequirement::IsFixedPlot() const { return fixed_; }
+
+// Linux XP2 RVA 0x238f1d0
+req::State PlotRequirement::Test() {
+    const auto* plot = queries_.plot(GetSubject());
+    if (!plot) return req::NotMet;
+    auto result = TestPlot(plot);
+    if (!IsFixedPlot()) {
+        if (result == req::AlwaysMet) return req::Met;
+        if (result == req::NeverMet) return req::NotMet;
+    }
+    return result;
+}
+
+PlotIsAppealBetween::PlotIsAppealBetween(PlotQueries queries, Instance& rules,
+                                         std::optional<Index> minimum_q8,
+                                         std::optional<Index> maximum_q8)
+    : PlotRequirement(std::move(queries)), rules_(rules),
+      minimum_q8_(minimum_q8), maximum_q8_(maximum_q8) {}
+
+PlotIsAppealBetween::~PlotIsAppealBetween() {
+    if (changed_) changed_();
+}
+
+// Linux XP2 RVA 0x238e4a0
+bool PlotIsAppealBetween::PlotRequirement_OnInitialize(const req::Parameters&) {
+    minimum_ = minimum_q8_.value_or(-1000 * 256) >> 8;
+    maximum_ = maximum_q8_.value_or(1000 * 256) >> 8;
+    if (changed_) changed_();
+    changed_ = rules_.changed.Subscribe(
+        // Linux XP2 RVA 0x2406f50
+        [this](const Plot& plot, Index) { OnPlotAppealChanged(plot); });
+    return true;
+}
+
+// Linux XP2 RVA 0x238e620
+req::State PlotIsAppealBetween::TestPlot(const Plot* plot) {
+    if (!plot) return req::NotMet;
+    const Index value = rules_.Yields().GetAppeal(*plot);
+    return value >= minimum_ && value <= maximum_ ? req::Met : req::NotMet;
+}
+
+// Linux XP2 RVA 0x238e660
+void PlotIsAppealBetween::OnPlotAppealChanged(const Plot& plot) {
+    Index index = -1;
+    if (queries_.plot_index) index = queries_.plot_index(GetSubject());
+    else if (const auto* current = queries_.plot(GetSubject())) index = current->index;
+    if (index == plot.GetIndex(rules_.Yields().map)) Invalidate();
+}
+
+} // namespace appeal
+} // namespace c6

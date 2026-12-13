@@ -3775,7 +3775,7 @@ std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield)
     return Valid(yield_percent, yield) ? yield_percent[yield] : yield_fallback;
 }
 
-// Partial. Defense, appeal, global winner effects and other listeners remain external.
+// Partial. Defense, global winner effects and other listeners remain external.
 // Linux XP2 RVA 0x2859570
 bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     const BuildingCompletion& completion) {
@@ -3806,6 +3806,9 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     else buildings.SetBuildingLocation(index, plot, effects.buildings);
     buildings.SetEraCreatedToGameEra(index, completion.game_era);
     SetConstructionPlot(index, -1);
+    // Use the same city appeal callback as building damage and repair.
+    if (effects.pillage && effects.pillage->update_appeal) effects.pillage->update_appeal(plot);
+    else if (effects.districts && effects.districts->update_appeal) effects.districts->update_appeal(plot);
     if (completion.stats) {
         completion.stats->OnBuildingConstructed(index, buildings.GetBuildingLocation(index), true);
     }

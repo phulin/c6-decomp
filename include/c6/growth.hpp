@@ -400,6 +400,19 @@ struct GrowthInputs {
 
 struct CityGrowth {
     std::int32_t food_q8 = 0;
+    std::int32_t extra_appeal = 0;
+    struct FeatureAppeal { std::int32_t feature, amount; };
+    std::vector<FeatureAppeal> feature_appeal{};
+
+    [[nodiscard]] std::int32_t GetExtraAppeal() const;
+    void ChangeExtraAppeal(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetFeatureAppealModifier(std::int32_t feature) const;
+    [[nodiscard]] std::vector<FeatureAppeal>::const_iterator FindFeatureAppealModifier(
+        std::int32_t feature) const;
+    [[nodiscard]] std::vector<FeatureAppeal>::iterator FindUpdateFeatureAppealModifier(
+        std::int32_t feature);
+    void ChangeFeatureAppealModifier(std::int32_t feature, std::int32_t delta);
+    void RemoveFeatureAppealModifier(std::int32_t feature);
 
     [[nodiscard]] std::int32_t GetFood() const noexcept;
     [[nodiscard]] static GrowthInputs ResolveInputs(
