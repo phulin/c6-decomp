@@ -47,6 +47,9 @@ void GetUnitCounts(std::span<const UnitDecision> units, bool human, UnitCounts& 
 struct CityCommandManager;
 namespace city_command_requests { struct Definitions; }
 
+struct DecisionSources;
+struct ActivationCity;
+
 struct CityDecision {
     std::uint32_t id;
     bool delayed_death;
@@ -54,6 +57,7 @@ struct CityDecision {
     std::int32_t just_conquered_from = -1;
     // Null when the center lookup finds no district.
     const CityCommandManager* center_commands = nullptr;
+    const ActivationCity* activation = nullptr;
 };
 
 struct PolicyDecision {
@@ -83,6 +87,7 @@ struct PlayerDecisions {
     std::int32_t start_turn = 0;
     bool has_era = false, has_start_era = false;
     std::span<const bool> starting_government_changes{};
+    const DecisionSources* sources = nullptr;
 
     [[nodiscard]] bool GetStartingGovernmentNotification() const;
     [[nodiscard]] std::uint32_t GetFirstRangedAttackCityID() const;
@@ -151,7 +156,37 @@ struct NotificationTarget {
     }
 };
 
+struct PromoteUnit {
+    NotificationTarget target{-1, 0, UINT32_MAX};
+    std::vector<NotificationTarget> units{};
+    [[nodiscard]] const NotificationTarget& GetTarget() const noexcept;
+    void SetTarget(const NotificationTarget&) noexcept;
+    bool operator==(const PromoteUnit&) const = default;
+    void AddPromotableUnit(NotificationTarget unit);
+};
+
 enum class DecisionType : std::uint32_t {
+    AcknowledgeEmergency = 0x7dc3b971,
+    ChooseArtifactPlayer = 0x6819cf98,
+    ChooseBelief = 0x276cf66c,
+    ChooseDragnetPriority = 0x652183a2,
+    ChooseEscapeRoute = 0x23d49db5,
+    ChoosePantheon = 0x9456ed4a,
+    ChooseReligion = 0xa6fdd52e,
+    ClaimGreatPerson = 0xeb9cfe56,
+    CommemorationAvailable = 0x403ba153,
+    CongressInSession = 0x3b627e38,
+    CongressResults = 0x05c859e1,
+    ConsiderCongress = 0x35600c64,
+    ConsiderDisloyalCity = 0x291bf084,
+    ForeignCityBecameFreeCity = 0x01084acd,
+    GiveInfluenceToken = 0x579b28d1,
+    GovernorAppointment = 0x77af5297,
+    GovernorIdleNotification = 0x22508f03,
+    GovernorOpportunity = 0x66b458a0,
+    GovernorPromotionNotification = 0xe713cfb6,
+    PlayerDefeated = 0x85ace716,
+    PromoteUnit = 0x2ba6e111,
     ChooseCityProduction = 0x40fb81ed,
     ChooseCivic = 0xe1d3d3ac,
     ChooseTech = 0x592df4c8,
@@ -182,6 +217,8 @@ struct NotificationParameters {
     bool expires_this_turn = false, expires_next_turn = false;
     bool can_user_dismiss = true, allow_duplicates = false;
     std::optional<std::int32_t> duplicate_key{};
+    std::int32_t defeated_player = -1;
+    bool request_defeat_session = false;
 };
 
 struct NotificationRequest {
@@ -218,6 +255,13 @@ struct Notification {
 
     std::shared_ptr<NotificationPool> pool{};
     const DiplomacyNotification* diplomacy = nullptr;
+    std::optional<PromoteUnit> promotion{};
+    std::int32_t defeated_player = -1;
+    bool request_defeat_session = false, defeat_expired = false;
+
+    [[nodiscard]] bool IsTargetValid() const;
+    [[nodiscard]] bool BaseExpired(const PlayerDecisions&) const;
+    void ActivateDefeat(std::int32_t player, NotificationEffects&);
 
     static Notification Create(const std::shared_ptr<NotificationPool>&, const AutoDecision&,
                                const PlayerDecisions&, bool base, const NotificationRequest& = {});
@@ -281,6 +325,8 @@ struct FillCivicSlot {
 class NotificationEffects {
 public:
     virtual ~NotificationEffects() = default;
+    // Request a session with the current local player. Only used by PlayerDefeated.
+    virtual void RequestSession(std::int32_t from, std::uint32_t statement);
     virtual void Added(std::int32_t player, const Notification& record) = 0;
     virtual void Activated(std::int32_t player, const Notification& record, bool activation_flag) = 0;
     virtual void Dismissed(std::int32_t player, const Notification& record) = 0;

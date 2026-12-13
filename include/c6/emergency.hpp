@@ -159,6 +159,7 @@ struct Manager {
     void PrepareEmergencyForCongress(Int target, Int type);
     void RejectEmergency(Int player, Int target, Int type);
     void PlayerGlancedAtEmergency(Int player, Instance*);
+    [[nodiscard]] bool GetNextEmergencyThatNeedsPlayerAttention(Int player, Int& target, Int& type) const;
     void DoTurn(Int turn);
     [[nodiscard]] Int ConfirmEmergency(const Instance*, bool check_goal) const;
     void FillEmergency(Instance*);

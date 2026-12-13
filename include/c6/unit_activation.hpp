@@ -85,14 +85,6 @@ struct UnitActivation {
     void DoTurnActivate(PlayerTurnManager&, PlayerResources&, const ResourceEffects&);
 };
 
-struct PromoteUnit {
-    NotificationTarget target{-1, 0, UINT32_MAX};
-    std::vector<NotificationTarget> units{};
-    [[nodiscard]] const NotificationTarget& GetTarget() const noexcept;
-    void SetTarget(const NotificationTarget&) noexcept;
-    void AddPromotableUnit(NotificationTarget unit);
-};
-
 struct AlertSight {
     const Map& map;
     // Resolve layer-zero occupants in plot order, including null entries.

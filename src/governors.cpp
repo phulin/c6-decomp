@@ -401,6 +401,16 @@ Int Instance::GetModifiedGrievancePointsCalculated(Int turn) const {
     return total;
 }
 
+// Linux XP2 RVA 0x27d80d0
+Int Governors::GetGovernorPoints() const {
+    return points;
+}
+
+// Linux XP2 RVA 0x27d8170
+bool Governors::HasTitleBeenConsidered() const {
+    return considered;
+}
+
 // Linux XP2 RVA 0x2d2cee0
 bool Governors::AppointmentExpired(bool human) const {
     return !human || GetGovernorPoints() <= GetGovernorPointsSpent() || HasTitleBeenConsidered();

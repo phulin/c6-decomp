@@ -1,4 +1,5 @@
 #include "c6/messages.hpp"
+#include "c6/decision_expiry.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/turn.hpp"
 #include "c6/improvement_entry.hpp"
@@ -2820,6 +2821,33 @@ void test_bound_notifications() {
     s.players[0].turn_complete = true;
     s.Update(f);
     check(records.size() == 1 && events.changes.size() == 2, "completed turn skips expiry pass");
+
+    s.players[0].turn_complete = false;
+    s.phases[0].segment->strategic = true;
+    influence::PlayerInfluence account;
+    influence::Player sender{0, true, influence::CivilizationLevel{true, false}};
+    influence::Recipient recipients[]{{{2, true, influence::CivilizationLevel{false, true}}, {}, true}};
+    DecisionSources sources{.influence = &account, .sender = &sender, .recipients = recipients};
+    binding.decisions.sources = &sources;
+    auto owner = binding.decisions;
+    owner.player = 0;
+    owner.human = true;
+    owner.turn = s.turn;
+    const auto calls = f.game.gameplay.calls;
+    const auto signal = [&](const influence::PlayerInfluence&, influence::Signal event) {
+        if (event == influence::Signal::SendTokenNotification) {
+            auto n = manager.Create({DecisionType::GiveInfluenceToken, 2, false},
+                                    owner, binding.update, {.automatic = false});
+            manager.Send(std::move(n), true, owner, binding.update, events);
+        }
+        if (event == influence::Signal::UpdateEndTurnBlocking) s.UpdateEndTurnBlockingState(0, f);
+    };
+    account.SetTokensToGive(1, signal);
+    check(records.size() == 1 && unsigned(s.players[0].blocking_state) == 0xf7228303,
+          "unspent envoy blocks the strategic phase");
+    account.SetGivingTokensConsidered(true, signal);
+    check(records.empty() && !s.players[0].blocking_state && account.GetTokensToGive() == 1 &&
+          f.game.gameplay.calls == calls, "external consideration clears blocker without spending or RNG");
 }
 
 void test_player_selection() {

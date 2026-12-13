@@ -150,4 +150,4 @@ rva	implementation	test	status	limits
 0x2b0da20	c6::governors::Instance::ClearAssignedCityID	tests/governors.cpp TestAssignmentReasons	implemented	-
 0x2b0da30	c6::governors::Instance::Instance(const Instance&)	tests/governors.cpp TestInstance	implemented	Memberwise copy with standard containers
 0x2b0e190	c6::governors::Governors::AddBlock	tests/governors.cpp TestSlots	implemented	Eight-slot blocks. Host allocation assumed successful
-0x2d2cee0	c6::governors::Governors::AppointmentExpired	tests/governors.cpp TestTitles	implemented	GovernorAppointment expiry query only. Notification routing external
+0x2d2cee0	c6::governors::Governors::AppointmentExpired	tests/governors.cpp TestTitles	implemented	Live appointment state, routed through the notification manager.

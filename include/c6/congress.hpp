@@ -409,6 +409,9 @@ struct Manager {
     bool SubmitDiscussionDecision(Int player, Int target, Int discussion, const world::Congress&);
     [[nodiscard]] const Discussion* FindDiscussion(Int player, Int target) const;
     [[nodiscard]] const Emergency* DiscussionToEmergency(const Discussion&) const;
+    void FindDiscussionOptions(Int player, Int target, std::vector<Hash>& result) const;
+    bool GetDiscussionsToDecideOn(std::vector<Hash>& types, std::vector<Int>& targets,
+                                  std::vector<Hash>& reasons, Int player, const world::Congress&) const;
     bool GetDiscussionsToVoteOn(std::vector<const Discussion*>& result,
                                 std::vector<Hash>& reasons, Int player) const;
     void GetDiscussionsToApplyThisTurn(std::vector<Discussion*>& result);

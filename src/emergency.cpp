@@ -473,6 +473,17 @@ void Manager::PlayerGlancedAtEmergency(Int player, Instance* e) {
     if (e) e->SetPlayerExamined(player, true);
 }
 
+// Linux XP2 RVA 0x292f160
+bool Manager::GetNextEmergencyThatNeedsPlayerAttention(Int player, Int& target, Int& type) const {
+    for (const auto& e : congress.emergencies.entries) {
+        if (e.complete || e.HasPlayerExamined(player)) continue;
+        target = e.target;
+        type = e.type;
+        return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2930920
 void Manager::RejectEmergency(Int player, Int target, Int type) {
     auto* e = congress.emergencies.EditEmergency(target, type);

@@ -1806,6 +1806,51 @@ const Discussion* Manager::FindDiscussion(Int player, Int target) const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2c4d6e0
+void Manager::FindDiscussionOptions(Int player, Int target, std::vector<Hash>& result) const {
+    for (const auto& d : discussion_definitions) {
+        if (d.emergency == -1) continue;
+        if (!emergency_manager) throw std::invalid_argument("missing emergency manager");
+        auto* e = emergency_manager->congress.emergencies.EditEmergency(target, d.emergency);
+        if (!e) continue;
+        // Searching the available choices can close an emergency before the
+        // membership test, even when the session interval prevents proposing.
+        if (e->end == -1 && emergency_manager->ConfirmEmergency(e, false) != -1) {
+            e->complete = true;
+            e->end = e->start;
+            continue;
+        }
+        if (!e->ContainsPlayerID(player) || e->GetTarget() == -1 || e->end != -1) continue;
+        const auto hostile = emergency_manager->definitions.at(d.emergency).hostile;
+        if (hostile && *hostile == (player != target)) result.push_back(d.hash);
+    }
+}
+
+// Linux XP2 RVA 0x2c4b1c0
+bool Manager::GetDiscussionsToDecideOn(std::vector<Hash>& types, std::vector<Int>& targets,
+                                        std::vector<Hash>& reasons, Int player, const Congress& world) const {
+    const bool allowed = CanCallSpecialSession(world);
+    if (segment == Congress::regular || segment == Congress::special) return false;
+    bool available = false;
+    for (const auto target : alive_majors) {
+        if (!players.at(target).met.contains(player) && target != player) continue;
+        std::vector<Hash> options;
+        FindDiscussionOptions(player, target, options);
+        for (const auto type : options) {
+            const auto* existing = FindDiscussion(player, target);
+            types.push_back(type);
+            targets.push_back(target);
+            if (!allowed) reasons.push_back(0x4adc9496);
+            else if (existing) reasons.push_back(0xbfae978c);
+            else {
+                reasons.push_back(UINT32_MAX);
+                available = true;
+            }
+        }
+    }
+    return available;
+}
+
 // Linux XP2 RVA 0x2c4dc20
 bool Manager::GetDiscussionsToVoteOn(std::vector<const Discussion*>& result,
                                      std::vector<Hash>& reasons, Int player) const {

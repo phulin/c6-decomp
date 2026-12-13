@@ -1,4 +1,5 @@
 #include "c6/quests.hpp"
+#include "c6/decision_expiry.hpp"
 #include "c6/civics.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/eras.hpp"
@@ -232,6 +233,11 @@ void TestCommemorationRequirement() {
     auto& world = f.eras;
     auto& turns = f.processor;
     CommemorationAvailable notice{2};
+    c6::DecisionSources sources{.eras = &world};
+    c6::PlayerDecisions owner{.player = 2, .sources = &sources};
+    c6::Notification record;
+    record.InitializeDecision(c6::DecisionType::CommemorationAvailable, owner);
+    Check(record.GetEndTurnBlocking(owner) == 0x31782ea7, "remaining commemoration blocker");
     Check(!notice.IsExpired(world) && notice.IsValidForPhase(turns), "one choice, no phase");
     turns.phase = 0;
     turns.phases[0].segment->tactical = false;
@@ -283,7 +289,8 @@ void TestCommemorationRequirement() {
         Check(tests == 0 && !requirement.IsMet(), "missing and unrelated player events ignored");
         world.effects.commemorated = [&](Id type, Id player) { begun.Emit(type, player); };
         world.Commemorate(2, 0);
-        Check(tests == 1 && requirement.IsMet() && notice.IsExpired(world),
+        Check(tests == 1 && requirement.IsMet() && notice.IsExpired(world) &&
+              record.GetEndTurnBlocking(owner) == 0,
               "matching event forwards player once after remaining choices change");
         Check(effect.Remove(world, 2) && world.always_allowed[2] == 0, "count removed");
         requirement.OnCommemorationBegun(none, 2);

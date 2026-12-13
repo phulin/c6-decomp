@@ -1,6 +1,9 @@
 #include "c6/blocking.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/deal_messages.hpp"
+#include "c6/decision_expiry.hpp"
+#include "c6/governors.hpp"
+#include "c6/quests.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/policies.hpp"
 
@@ -97,7 +100,7 @@ void Notification::Initialize(std::uint32_t hash, const PlayerDecisions& player,
                               const AutoDecision* definition, const NotificationParameters& parameters,
                               const Map* map) {
     const auto previous_id = GetID();
-    auto previous_target = target;
+    auto previous_target = promotion ? promotion->GetTarget() : target;
     previous_target.Reset();
     *this = Notification{.type = hash, .id = previous_id.id, .owner = previous_id.owner,
                          .component_type = previous_id.type, .automatic = is_automatic};
@@ -141,6 +144,8 @@ void Notification::Initialize(std::uint32_t hash, const PlayerDecisions& player,
         expire_delta = std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(expire_delta) + 1);
     allow_duplicates = parameters.allow_duplicates;
     duplicate_key = parameters.duplicate_key;
+    defeated_player = parameters.defeated_player;
+    request_defeat_session = parameters.request_defeat_session;
 }
 
 // Linux XP2 RVA 0x2d2e3e0
@@ -287,6 +292,8 @@ void Notification::Activate(std::int32_t player, bool flag, NotificationEffects&
                                        diplomacy->queue, diplomacy->paused);
         return;
     }
+    if (!base_only && type == static_cast<std::uint32_t>(DecisionType::PlayerDefeated))
+        return ActivateDefeat(player, effects);
     activated = true;
     effects.Activated(player, *this, flag);
 }
@@ -398,8 +405,97 @@ bool FillCivicSlot::IsValidForPhase(const PlayerDecisions& player) {
 // Linux XP2 RVA 0x2d2a9c0
 // Linux XP2 RVA 0x2d2a9e0
 // Linux XP2 RVA 0x2d2b730
+// Linux XP2 RVA 0x2d28e30
+// Linux XP2 RVA 0x2d293c0
+// Linux XP2 RVA 0x2d29600
+// Linux XP2 RVA 0x2d29c10
+// Linux XP2 RVA 0x2d29da0
+// Linux XP2 RVA 0x2d29f40
+// Linux XP2 RVA 0x2d2a0f0
+// Linux XP2 RVA 0x2d2a830
+// Linux XP2 RVA 0x2d2ac10
+// Linux XP2 RVA 0x2d2ae20
+// Linux XP2 RVA 0x2d2afd0
+// Linux XP2 RVA 0x2d2b0d0
+// Linux XP2 RVA 0x2d2b320
+// Linux XP2 RVA 0x2d2ccf0
+// Linux XP2 RVA 0x2d2ceb0
+// Linux XP2 RVA 0x2d2d070
+// Linux XP2 RVA 0x2d2d220
+// Linux XP2 RVA 0x2d2d3e0
+// Linux XP2 RVA 0x2d313f0
+// Linux XP2 RVA 0x2d31800
 void Notification::InitializeDecision(DecisionType kind, const PlayerDecisions& player) {
     switch (kind) {
+    case DecisionType::ForeignCityBecameFreeCity:
+        // This class inherits the base initializer unchanged.
+        type = static_cast<std::uint32_t>(kind);
+        return;
+    case DecisionType::PromoteUnit:
+        promotion.emplace();
+        promotion->target = target;
+        promotion->units.reserve(8);
+        [[fallthrough]];
+    case DecisionType::PlayerDefeated:
+        type = static_cast<std::uint32_t>(kind);
+        can_user_dismiss = true;
+        check_expiry_on_add = false;
+        expire_delta = blocking = 0;
+        return;
+    case DecisionType::AcknowledgeEmergency:
+        blocking = std::bit_cast<std::int32_t>(0x7014723au);
+        break;
+    case DecisionType::ChooseArtifactPlayer:
+        blocking = std::bit_cast<std::int32_t>(0xf1ff2b17u);
+        break;
+    case DecisionType::ChooseBelief:
+        blocking = std::bit_cast<std::int32_t>(0x09bf97d5u);
+        break;
+    case DecisionType::ChooseDragnetPriority:
+        blocking = std::bit_cast<std::int32_t>(0x7a1a0383u);
+        break;
+    case DecisionType::ChooseEscapeRoute:
+        blocking = std::bit_cast<std::int32_t>(0x52971241u);
+        break;
+    case DecisionType::ChoosePantheon:
+        blocking = std::bit_cast<std::int32_t>(0x9be487a6u);
+        break;
+    case DecisionType::ChooseReligion:
+        blocking = std::bit_cast<std::int32_t>(0xa94fbfc2u);
+        break;
+    case DecisionType::ClaimGreatPerson:
+        blocking = std::bit_cast<std::int32_t>(0xc44c30aeu);
+        break;
+    case DecisionType::CommemorationAvailable:
+        blocking = std::bit_cast<std::int32_t>(0x31782ea7u);
+        break;
+    case DecisionType::CongressInSession:
+        blocking = std::bit_cast<std::int32_t>(0xb8251565u);
+        break;
+    case DecisionType::CongressResults:
+        blocking = std::bit_cast<std::int32_t>(0xf7c224a5u);
+        break;
+    case DecisionType::ConsiderCongress:
+        blocking = std::bit_cast<std::int32_t>(0x672ed501u);
+        break;
+    case DecisionType::ConsiderDisloyalCity:
+        blocking = std::bit_cast<std::int32_t>(0xdb118dc0u);
+        break;
+    case DecisionType::GiveInfluenceToken:
+        blocking = std::bit_cast<std::int32_t>(0xf7228303u);
+        break;
+    case DecisionType::GovernorAppointment:
+        blocking = std::bit_cast<std::int32_t>(0x37acd856u);
+        break;
+    case DecisionType::GovernorIdleNotification:
+        blocking = std::bit_cast<std::int32_t>(0x2e8dba23u);
+        break;
+    case DecisionType::GovernorOpportunity:
+        blocking = std::bit_cast<std::int32_t>(0x4a1de3c5u);
+        break;
+    case DecisionType::GovernorPromotionNotification:
+        blocking = std::bit_cast<std::int32_t>(0x764af0dcu);
+        break;
     case DecisionType::CityRangeAttack:
         return CityRangeAttackNotice::Initialize(*this);
     case DecisionType::ConsiderGovernmentChange:
@@ -426,9 +522,9 @@ void Notification::InitializeDecision(DecisionType kind, const PlayerDecisions& 
         throw std::invalid_argument("unsupported decision type");
     }
     type = static_cast<std::uint32_t>(kind);
-    can_user_dismiss = false;
+    can_user_dismiss = kind == DecisionType::ConsiderCongress || kind == DecisionType::GovernorIdleNotification;
     check_expiry_on_add = true;
-    expire_delta = 0;
+    if (kind != DecisionType::CongressResults) expire_delta = 0;
 }
 
 // Linux XP2 RVA 0x2d2e4d0
@@ -452,12 +548,55 @@ bool Notification::IsAutoActivate(bool network) const {
 // Linux XP2 RVA 0x2d299d0
 // Linux XP2 RVA 0x2d2a320
 // Linux XP2 RVA 0x2d2aab0
-// Linux XP2 RVA 0x2d2e250
-// Linux XP2 RVA 0x2d2e2b0
 // Linux XP2 RVA 0x2d2b760
 bool Notification::IsExpired(const PlayerDecisions& player) const {
     if (diplomacy) return diplomacy->IsExpired(*this);
     switch (static_cast<DecisionType>(base_only ? 0 : type)) {
+    case DecisionType::AcknowledgeEmergency:
+        return decisions::AcknowledgeEmergencyExpired(player);
+    case DecisionType::ChooseArtifactPlayer:
+        return decisions::ChooseArtifactPlayerExpired(player);
+    case DecisionType::ChooseBelief:
+        return decisions::ChooseBeliefExpired(player);
+    case DecisionType::ChooseDragnetPriority:
+        return decisions::ChooseDragnetPriorityExpired(player);
+    case DecisionType::ChooseEscapeRoute:
+        return decisions::ChooseEscapeRouteExpired(player);
+    case DecisionType::ChoosePantheon:
+        return decisions::ChoosePantheonExpired(player);
+    case DecisionType::ChooseReligion:
+        return decisions::ChooseReligionExpired(player);
+    case DecisionType::ClaimGreatPerson:
+        return decisions::ClaimGreatPersonExpired(player);
+    case DecisionType::CommemorationAvailable:
+        if (!player.sources || !player.sources->eras) throw std::invalid_argument("missing eras");
+        return quests::CommemorationAvailable{player.player}.IsExpired(*player.sources->eras);
+    case DecisionType::CongressInSession:
+        return decisions::CongressInSessionExpired(player);
+    case DecisionType::CongressResults:
+        return decisions::CongressResultsExpired();
+    case DecisionType::ConsiderCongress:
+        return decisions::ConsiderCongressExpired(player);
+    case DecisionType::ConsiderDisloyalCity:
+        return decisions::ConsiderDisloyalCityExpired(player);
+    case DecisionType::ForeignCityBecameFreeCity:
+        return decisions::ForeignCityBecameFreeCityExpired(*this, player);
+    case DecisionType::GiveInfluenceToken:
+        return decisions::GiveInfluenceTokenExpired(player);
+    case DecisionType::GovernorAppointment:
+        if (!player.human) return true;
+        if (!player.sources || !player.sources->governors) throw std::invalid_argument("missing governors");
+        return player.sources->governors->AppointmentExpired(player.human);
+    case DecisionType::GovernorIdleNotification:
+        return decisions::GovernorIdleExpired(player);
+    case DecisionType::GovernorOpportunity:
+        return decisions::GovernorOpportunityExpired(player);
+    case DecisionType::GovernorPromotionNotification:
+        return decisions::GovernorPromotionExpired(player);
+    case DecisionType::PlayerDefeated:
+        return decisions::PlayerDefeatedExpired(*this);
+    case DecisionType::PromoteUnit:
+        return decisions::PromoteUnitExpired(promotion.value());
     case DecisionType::CityRangeAttack:
         return CityRangeAttackNotice::IsExpired(player);
     case DecisionType::ConsiderGovernmentChange:
@@ -483,11 +622,16 @@ bool Notification::IsExpired(const PlayerDecisions& player) const {
         return current <= 0 || current != count;
     }
     default:
-        // The native deadline wraps at 32 bits before the signed comparison.
-        const auto deadline = static_cast<std::uint32_t>(added_turn) +
-                              static_cast<std::uint32_t>(expire_delta);
-        return expire_delta > 0 && player.turn >= std::bit_cast<std::int32_t>(deadline);
+        return BaseExpired(player);
     }
+}
+
+// Linux XP2 RVA 0x2d2e250
+// Linux XP2 RVA 0x2d2e2b0
+bool Notification::BaseExpired(const PlayerDecisions& player) const {
+    // The native deadline wraps at 32 bits before the signed comparison.
+    const auto deadline = static_cast<std::uint32_t>(added_turn) + static_cast<std::uint32_t>(expire_delta);
+    return expire_delta > 0 && player.turn >= std::bit_cast<std::int32_t>(deadline);
 }
 
 // Linux XP2 RVA 0x2d29200
@@ -497,6 +641,25 @@ bool Notification::IsExpired(const PlayerDecisions& player) const {
 // Linux XP2 RVA 0x2d2aae0
 // Linux XP2 RVA 0x2d2be30
 // Linux XP2 RVA 0x2d2b820
+// Linux XP2 RVA 0x2d28ea0
+// Linux XP2 RVA 0x2d294d0
+// Linux XP2 RVA 0x2d29690
+// Linux XP2 RVA 0x2d29c70
+// Linux XP2 RVA 0x2d29e10
+// Linux XP2 RVA 0x2d29fc0
+// Linux XP2 RVA 0x2d2a1c0
+// Linux XP2 RVA 0x2d2a8b0
+// Linux XP2 RVA 0x2d2ae90
+// Linux XP2 RVA 0x2d2b000
+// Linux XP2 RVA 0x2d2b1e0
+// Linux XP2 RVA 0x2d2b410
+// Linux XP2 RVA 0x2d2cd80
+// Linux XP2 RVA 0x2d2cf40
+// Linux XP2 RVA 0x2d2d0f0
+// Linux XP2 RVA 0x2d2d2b0
+// Linux XP2 RVA 0x2d2d470
+// Linux XP2 RVA 0x2d31430
+// Linux XP2 RVA 0x2d318b0
 bool Notification::IsValidForPhase(const PlayerDecisions& player) const {
     if (diplomacy) return player.strategic_commands;
     switch (static_cast<DecisionType>(base_only ? 0 : type)) {
@@ -508,11 +671,32 @@ bool Notification::IsValidForPhase(const PlayerDecisions& player) const {
         return FillCivicSlot::IsValidForPhase(player);
     case DecisionType::ChooseCityProduction:
     case DecisionType::ChooseCivic:
+    case DecisionType::AcknowledgeEmergency:
+    case DecisionType::ChooseBelief:
+    case DecisionType::ChooseDragnetPriority:
+    case DecisionType::ChooseEscapeRoute:
+    case DecisionType::ChoosePantheon:
+    case DecisionType::ChooseReligion:
+    case DecisionType::ClaimGreatPerson:
+    case DecisionType::ConsiderCongress:
+    case DecisionType::GiveInfluenceToken:
+    case DecisionType::GovernorAppointment:
+    case DecisionType::GovernorIdleNotification:
+    case DecisionType::GovernorOpportunity:
+    case DecisionType::GovernorPromotionNotification:
+    case DecisionType::PlayerDefeated:
     case DecisionType::ChooseTech:
         return player.strategic_commands;
     case DecisionType::ConsiderRazeCity:
+    case DecisionType::ChooseArtifactPlayer:
+    case DecisionType::CommemorationAvailable:
+    case DecisionType::ConsiderDisloyalCity:
+    case DecisionType::PromoteUnit:
     case DecisionType::CommandUnits:
         return player.tactical_commands;
+    case DecisionType::CongressInSession:
+    case DecisionType::CongressResults:
+    case DecisionType::ForeignCityBecameFreeCity:
     default:
         return true;
     }
@@ -531,12 +715,19 @@ bool Notification::IsNeeded(const PlayerDecisions& player) const {
 // Linux XP2 RVA 0x2d2aa70
 // Linux XP2 RVA 0x2d2a500
 // Linux XP2 RVA 0x2d2e2d0
+// Linux XP2 RVA 0x2d31440
+// Linux XP2 RVA 0x2d31850
 bool Notification::IsDuplicate(const Notification& existing) const {
     if (diplomacy) return false;
+    if (!base_only && type == static_cast<std::uint32_t>(DecisionType::PlayerDefeated) &&
+        defeated_player != existing.defeated_player) return false;
     const bool compare_count = !base_only &&
-        (type == static_cast<std::uint32_t>(DecisionType::CommandUnits) ||
+        (type == static_cast<std::uint32_t>(DecisionType::PromoteUnit) ||
+         type == static_cast<std::uint32_t>(DecisionType::CommandUnits) ||
          type == static_cast<std::uint32_t>(DecisionType::CityRangeAttack));
-    return type == existing.type && location == existing.location && target == existing.target &&
+    const auto& current_target = promotion ? promotion->GetTarget() : target;
+    const auto& other_target = existing.promotion ? existing.promotion->GetTarget() : existing.target;
+    return type == existing.type && location == existing.location && current_target == other_target &&
            !allow_duplicates && duplicate_key == existing.duplicate_key &&
            (!compare_count || count == existing.count);
 }
@@ -711,7 +902,18 @@ void NotificationManager::Initialize(bool has_game) {
     for (const auto kind : {DecisionType::ChooseCityProduction, DecisionType::ChooseTech,
                             DecisionType::ChooseCivic, DecisionType::CommandUnits,
                             DecisionType::ConsiderRazeCity, DecisionType::FillCivicSlot,
-                            DecisionType::CityRangeAttack, DecisionType::ConsiderGovernmentChange}) {
+                            DecisionType::CityRangeAttack, DecisionType::ConsiderGovernmentChange,
+                            DecisionType::AcknowledgeEmergency, DecisionType::ChooseArtifactPlayer,
+                            DecisionType::ChooseBelief, DecisionType::ChooseDragnetPriority,
+                            DecisionType::ChooseEscapeRoute, DecisionType::ChoosePantheon,
+                            DecisionType::ChooseReligion, DecisionType::ClaimGreatPerson,
+                            DecisionType::CommemorationAvailable, DecisionType::CongressInSession,
+                            DecisionType::CongressResults, DecisionType::ConsiderCongress,
+                            DecisionType::ConsiderDisloyalCity, DecisionType::ForeignCityBecameFreeCity,
+                            DecisionType::GiveInfluenceToken, DecisionType::GovernorAppointment,
+                            DecisionType::GovernorIdleNotification, DecisionType::GovernorOpportunity,
+                            DecisionType::GovernorPromotionNotification, DecisionType::PlayerDefeated,
+                            DecisionType::PromoteUnit}) {
         creators.emplace(kind, [pool = std::make_shared<NotificationPool>()](
                                     const AutoDecision& definition, const PlayerDecisions& player,
                                     const NotificationRequest& request) {

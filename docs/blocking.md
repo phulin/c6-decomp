@@ -167,8 +167,8 @@ Definitions, player queries, the result of variant conversion, initial
 pool contents and reporting subscribers remain external. Offline
 activation uses `force_offline_activation` for definitions that suppress
 the single-player icon. The manager registers the six stock automatic
-classes, production and Consider Raze. Other specialized classes need
-bindings. Unknown decision initializers throw. Unregistered types use
+classes, production, Consider Raze and the event-driven classes below.
+Other specialized classes need bindings. Unknown decision initializers throw. Unregistered types use
 base behavior. A custom activation that immediately selects the same
 unlocked record again throws locally to avoid an infinite loop.
 Out-of-range player indices throw. The simulation uses ordinary C++
@@ -180,8 +180,57 @@ No snapshot or complete match integration is implied.
 Set `TurnEffects::notifications[id]` to a live `TurnNotifications` binding.
 The scheduler supplies the current phase permissions, owner, human flag,
 turn, local player, activity and network state. The caller owns the unit
-and city spans, research and civic state, automatic definitions, configured
-human and cloud flags. The same binding supplies the timer's three blocker
+and city spans, research and civic state, decision sources, automatic
+definitions, configured human and cloud flags. The same binding supplies the timer's three blocker
 queries, the unit count pass and the first phase update. The manager virtual
 slot at offset 0xc0 resolves to HasEndTurnBlocking in the pinned XP2 vtable.
 The new integration checks use synthetic decisions and events.
+
+## Event-driven decisions
+
+[DecisionSources](../include/c6/decision_expiry.hpp) borrows live gameplay
+components through `PlayerDecisions::sources`. Bind the components needed
+by the owner's pending records. Send a definition and a non-automatic
+request through `Create` and `Send` when the gameplay event occurs.
+After the external player acts, refresh with the same sources. The
+[turn test](../tests/turn.cpp) connects the influence observer's send and
+update signals to the manager and processor. Considering the envoy choice
+clears the blocker and leaves the token available. The host still sends
+the signals and supplies the choices.
+
+| Pending decision | Source and expiry |
+| --- | --- |
+| Choose Pantheon, Religion or Belief | Bind the game religions, owner's religion and world faith state. Pantheon eligibility includes faith. Earned beliefs keep the founding choice pending before founding, then the belief choice until the earned count is filled. |
+| Choose Escape Route or Dragnet Priority | Supply the owner's spies and the ordered major unit views. Only a human with an escaping spy has a pending escape. Dragnet Priority always expires. XP2 calls the tracking query for humans and overwrites its result. |
+| Choose Artifact Player | Supply the ordered archaeology components. Any choosing unit with a home building keeps this tactical blocker pending. |
+| Consider Disloyal City | Bind each owned city's activation record. A rebellion marker anywhere in that roster keeps the tactical choice open. |
+| Foreign City Became Free City | Bind the foreign city lookup by full component ID. The base deadline runs first. The city must still exist at the reported location and be free of delayed death. |
+| Claim Great Person, Give Influence Token | Bind the timeline or the owner's influence, sender and recipient views. The human needs a current claim or a positive unconsidered token balance with an eligible recipient. |
+| Governor Appointment, Promotion, Opportunity or Idle | Bind the owner's governors. The first three check unspent points, the last checks for idle governors. Considering a title clears all four. |
+| Commemoration Available | Bind the era manager for the remaining choices and game presence. Requires tactical permission. |
+| Acknowledge Emergency | Bind Congress with its attached emergency manager. The first incomplete unexamined entry wins, independent of its expiry bit. |
+| Congress in Session, Results or Consider Congress | Session completion is tested against the current turn. Results ignore the base deadline and require dismissal. Both are valid in every phase. Consider Congress uses the special-session rules and the player's last consideration turn. |
+| Player Defeated | Converted parameters `0xf06a2af2` and `0x2c48e22f` provide the defeated player and session flag. Activation sets the separate expiry flag, optionally requests statement `0x07ad627c` with the local player via `NotificationEffects::RequestSession`, then dismisses. |
+| Promote Unit | Use the record's owned `promotion` as the existing [unit activation](unit_activation.md) and removal handlers' group. Its target follows the surviving units. Expiry reads group size independently of the duplicate count. |
+
+The [Congress](congress.md) proposal query appends parallel type hashes,
+targets and restriction reasons. It visits alive majors who have met the
+proposer, plus the proposer. Pending hostile emergencies allow a member
+to propose against another player. Non-hostile emergencies require a
+self-proposal. A blocked interval takes priority over an existing
+discussion. The search can complete an emergency and set its end to its
+start when confirmation produces a result, even during a blocked interval.
+Keep the proposal definitions, emergency definitions, turn and current
+segment synchronized. The regular and special segments skip the search.
+
+The [function records](functions/decision_expiry.tsv) and
+[tests](../tests/decision_expiry.cpp) cover the pinned Linux XP2 expiry
+callbacks, associated overrides and decision queries. The checks use
+synthetic state and static control flow. The second founder lookup at
+`0x2d2a178` requires a positive type after a missing founder, which cannot
+occur with the same stable religion table. The defeat dismissal call
+resolves through the relocation at `0x3af64f8`. The supplied
+`c6-re/docs/linux-governor-notification-expiry.md` documents the appointment
+query. The policy-obsolescence catalog above confirms all 21 registration
+hashes and that none of these classes auto-notifies. Only Congress Results
+auto-activates among these rows. No original engine was run for these checks.
