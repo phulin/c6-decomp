@@ -372,25 +372,29 @@ public:
 
 // Bind to the same mutable geometry used by all of the plot views. The
 // initializer and referenced managers outlive this instance.
-struct Instance {
+struct InstanceValues {
+    InstanceValues(Instance&, Map&, terrain::Builder&);
     Map& grid;
     terrain::Builder& terrain;
     harvest::World& resources;
     builder::World& build;
     initialization::Initializer& game;
-    CityPlots cities;
-    FeaturePlots features;
-    terrain::Territories territories{grid};
-    TerritoryBuilder territory_builder{*this};
-    terrain::Manager* terrain_manager = nullptr;
-    world::Fallout* fallout = nullptr;
-    culture_operations::NationalParks* parks = nullptr;
     Areas areas;
     AreaBuilder area_builder;
     Landmasses landmasses;
     LandmassBuilder landmass_builder;
     regions::Builder regions;
     initialization::StartRegions starts;
+    CityPlots cities;
+    FeaturePlots features;
+};
+
+struct Instance : InstanceValues {
+    terrain::Territories territories{grid};
+    TerritoryBuilder territory_builder{*this};
+    terrain::Manager* terrain_manager = nullptr;
+    world::Fallout* fallout = nullptr;
+    culture_operations::NationalParks* parks = nullptr;
     Id owned_plots = 0;
     std::vector<Id> terrain_classes{};
     std::function<void(std::string_view)> register_key{};

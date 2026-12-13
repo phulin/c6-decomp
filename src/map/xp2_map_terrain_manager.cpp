@@ -105,14 +105,6 @@ AutoVariableString GameCore::Map::Terrain::NamedTerritory::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::Map::Terrain::CoastalLowlandDataHandler
-// XP2 pending 0x2df1f50
-const GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & GameCore::Map::Terrain::CoastalLowlandDataHandler::GetParent() const {
-    throw "TODO: reconstruct 0x2df1f50";
-}
-// XP2 pending 0x2df1f70
-GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & GameCore::Map::Terrain::CoastalLowlandDataHandler::EditParent() {
-    throw "TODO: reconstruct 0x2df1f70";
-}
 // XP2 pending 0x2df22f0
 GameCore::Map::Terrain::CoastalLowlandDataHandler::CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive) {
     throw "TODO: reconstruct 0x2df22f0";
@@ -120,10 +112,6 @@ GameCore::Map::Terrain::CoastalLowlandDataHandler::CoastalLowlandDataHandler(Gam
 // XP2 pending 0x2defe80
 void GameCore::Map::Terrain::CoastalLowlandDataHandler::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
     throw "TODO: reconstruct 0x2defe80";
-}
-// XP2 pending 0x2df2660
-GameCore::Map::Terrain::CoastalLowlandList & GameCore::Map::Terrain::CoastalLowlandDataHandler::EditList() {
-    throw "TODO: reconstruct 0x2df2660";
 }
 #endif // XP2 scaffold
 
@@ -136,17 +124,5 @@ GameCore::Map::Terrain::CoastalLowlandDataModel::~CoastalLowlandDataModel() {
 // XP2 pending 0x2dedbd0
 GameCore::Map::Terrain::CoastalLowlandDataModel::CoastalLowlandDataModel(GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType * pkParent) {
     throw "TODO: reconstruct 0x2dedbd0";
-}
-// XP2 pending 0x2df1ec0
-const GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType & GameCore::Map::Terrain::CoastalLowlandDataModel::GetParent() const {
-    throw "TODO: reconstruct 0x2df1ec0";
-}
-// XP2 pending 0x2df2700
-const GameCore::Map::Terrain::CoastalLowlandList & GameCore::Map::Terrain::CoastalLowlandDataModel::GetList() const {
-    throw "TODO: reconstruct 0x2df2700";
-}
-// XP2 pending 0x2dedcd0
-GameCore::Map::Terrain::CoastalLowlandDataModel::CoastalLowlandDataModel(GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType * pkParent, FAutoArchive & kParentArchive) {
-    throw "TODO: reconstruct 0x2dedcd0";
 }
 #endif // XP2 scaffold

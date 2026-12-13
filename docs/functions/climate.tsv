@@ -98,7 +98,7 @@ rva	implementation	test	status	limits
 0x2dd82c0	c6::climate::Manager::GetIceLossEvent	tests/climate.cpp ice_and_flags	implemented	-
 0x2dea090	c6::climate::AtmosphereModel::HaltFloodFertility	tests/climate.cpp models	implemented	-
 0x2dea550	c6::climate::ClimateData::HaltFloodFertility	tests/climate.cpp models	implemented	-
-0x2dedc20	c6::climate::Manager::InitializeCoastalLowlands	tests/terrain.cpp flood_protection	implemented	BuildingDefinition carries the resolved XP2 flag.
+0x2dedc20	c6::climate::CoastalLowlandDataModel::InitializeCoastalLowlands	tests/terrain.cpp flood_protection	implemented	BuildingDefinition carries the resolved XP2 flag.
 0x2dedd70	c6::climate::Manager::GetCoastalLowLand	tests/climate.cpp ice_and_flags	implemented	-
 0x2deddc0	c6::climate::Manager::GetCoastalLowlandType	tests/climate.cpp ice_and_flags	implemented	-
 0x2dedde0	c6::climate::Manager::IsFlooded	tests/climate.cpp ice_and_flags	implemented	-

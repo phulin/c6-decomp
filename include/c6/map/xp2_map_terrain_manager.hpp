@@ -99,16 +99,10 @@ class CoastalLowlandDataHandler : public GameCore::Map::Terrain::CoastalLowlandD
 private:
     using HandlerParentType = GameCore::Map::Instance;
 public:
-    // XP2 declaration 0x2df1f50
-    const GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & GetParent() const;
-    // XP2 declaration 0x2df1f70  stock game-access
-    GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & EditParent();
     // XP2 declaration 0x2df22f0
     CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive);
     // XP2 declaration 0x2defe80
     void ClearCoastalFlooding(const GameCore::Player::CityID kCityID);
-    // XP2 declaration 0x2df2660
-    GameCore::Map::Terrain::CoastalLowlandList & EditList();
 };
 }
 #endif // XP2 scaffold
@@ -126,18 +120,12 @@ private:
 public:
     // XP2 declaration 0x2dedbd0
     CoastalLowlandDataModel(GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType * pkParent);
-    // XP2 declaration 0x2df1ec0
-    const GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType & GetParent() const;
     // No separate body
     GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType & EditParent();
 private:
     using CityLowlandsEnumerator = std::__1::function<void (GameCore::PlotCoord)>;
 public:
-    // XP2 declaration 0x2df2700
-    const GameCore::Map::Terrain::CoastalLowlandList & GetList() const;
 protected:
-    // XP2 declaration 0x2dedcd0
-    CoastalLowlandDataModel(GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType * pkParent, FAutoArchive & kParentArchive);
 private:
     using BuildingTypesArray = eastl::vector<GameCore::BuildingTypes, eastl::allocator>;
 protected:

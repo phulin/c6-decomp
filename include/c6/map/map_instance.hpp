@@ -7,8 +7,6 @@ class InstanceValues {
 public:
     // XP2 declaration 0x2a49220
     ~InstanceValues();
-    // XP2 declaration 0x2a47330  stock constructor
-    InstanceValues(GameCore::Map::Instance * pkParent);
     GameCore::Map::Player::Visibility::Manager m_kPlayerVisibility;  // offset 0x0
     GameCore::Map::Terrain::Builder m_kTerrainBuilder;  // offset 0x58
     GameCore::Map::Improvement::Builder m_kImprovementBuilder;  // offset 0x59

@@ -379,7 +379,24 @@ public:
 struct StormModel;
 struct DroughtModel;
 
-struct Manager final : components::Component, ClimateDataHandler {
+struct CoastalLowlandDataModel {
+    CoastalLowlandDataModel(plot_yield::Rules*, std::span<const BuildingDefinition>);
+    void InitializeCoastalLowlands(std::span<const BuildingDefinition>);
+    const plot_yield::Rules* GetParent() const;
+    const std::vector<Lowland>& GetList() const;
+    std::vector<Int> flood_protection_buildings{};
+    plot_yield::Rules* map;
+    std::vector<Lowland> lowlands{};
+};
+
+struct CoastalLowlandDataHandler : CoastalLowlandDataModel {
+    using CoastalLowlandDataModel::CoastalLowlandDataModel;
+    const plot_yield::Rules* GetParent() const;
+    plot_yield::Rules* EditParent();
+    std::vector<Lowland>& EditList();
+};
+
+struct Manager final : components::Component, ClimateDataHandler, CoastalLowlandDataHandler {
     static const Manager* Get(const components::Game&);
     static Manager* Edit(components::Game&);
     static void RegisterComponent(components::Game&, const char*, components::Factory);
@@ -392,7 +409,6 @@ struct Manager final : components::Component, ClimateDataHandler {
     std::uint64_t archive_id;
     components::Game* game = nullptr;
 
-    plot_yield::Rules* map = nullptr;
     // Optional parallel view in dense plot order for roads and terrain.
     std::span<movement::Plot> movement_plots{};
     MapEffects effects{};
@@ -406,8 +422,6 @@ struct Manager final : components::Component, ClimateDataHandler {
     std::vector<Int> ever_alive{};
     std::vector<const stats::Stats*> alive_barbarians{};
     std::function<void(Int player, Int amount)> report_sequestered{};
-    std::vector<Lowland> lowlands{};
-    std::vector<Int> flood_protection_buildings{};
     std::vector<Ice> ice{};
     std::set<Int> volatile_features{};
     weather::Manager* weather = nullptr;
@@ -518,7 +532,6 @@ struct Manager final : components::Component, ClimateDataHandler {
     [[nodiscard]] Int GetCoastalLowlandType(Int plot) const;
     [[nodiscard]] bool IsFlooded(Int plot) const;
     [[nodiscard]] bool IsSubmerged(Int plot) const;
-    void InitializeCoastalLowlands(std::span<const BuildingDefinition>);
     void OnPlotCityOwnershipChanged(PlotCoord location, WorkerCityID current, WorkerCityID previous);
     [[nodiscard]] bool IsProtected(Int plot) const;
     void GetProtectedPlots(std::vector<Int>& out, WorkerCityID, Int type = -1) const;

@@ -106,6 +106,12 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
 
 void restore_yields() {
     Fixture f;
+    InstanceValues values(f.world, f.map, f.terrain);
+    check(&values.areas.parent == &f.world && &values.landmasses.parent == &f.world &&
+          &values.landmass_builder.parent == &f.world && &values.area_builder.parent == &f.world &&
+          &values.cities.world == &f.cities && &values.features.world == &f.harvest &&
+          &values.resources.visibility == &f.sight && values.landmasses.slots.entries.empty() &&
+          values.landmasses.slots.entries.capacity() >= 16, "map value bindings and initial slots");
     f.world.Initialize();
     auto& plots = f.world.GetCityPlots();
     auto& world = f.cities;

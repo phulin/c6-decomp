@@ -155,8 +155,8 @@ std::unique_ptr<Manager> Manager::CreateComponent(components::Game& game, Resour
 
 // Linux XP2 RVA 0x296afb0
 Manager::Manager(ResourceClimate& fuel, plot_yield::Rules* rules, std::span<movement::Plot> plots)
-    : ClimateDataHandler{fuel}, archive_id(NotificationTarget{-1, 0x4f, 0}.GetBits()),
-      map(rules), movement_plots(plots) {}
+    : ClimateDataHandler{fuel}, CoastalLowlandDataHandler(rules, {}), archive_id(NotificationTarget{-1, 0x4f, 0}.GetBits()),
+      movement_plots(plots) {}
 
 // Linux XP2 RVA 0x296b090
 Manager::~Manager() = default;
@@ -467,8 +467,26 @@ void ClimateDataHandler::ChangeTilesSubmerged(Int delta) {
     tiles_submerged = narrow(Wide{tiles_submerged} + delta);
 }
 
+// Linux XP2 RVA 0x2dedcd0
+CoastalLowlandDataModel::CoastalLowlandDataModel(plot_yield::Rules* parent,
+                                               std::span<const BuildingDefinition> definitions)
+    : map(parent) {
+    InitializeCoastalLowlands(definitions);
+}
+
+// Linux XP2 RVA 0x2df1ec0
+const plot_yield::Rules* CoastalLowlandDataModel::GetParent() const { return map; }
+// Linux XP2 RVA 0x2df1f50
+const plot_yield::Rules* CoastalLowlandDataHandler::GetParent() const { return map; }
+// Linux XP2 RVA 0x2df1f70
+plot_yield::Rules* CoastalLowlandDataHandler::EditParent() { return map; }
+// Linux XP2 RVA 0x2df2660
+std::vector<Lowland>& CoastalLowlandDataHandler::EditList() { return lowlands; }
+// Linux XP2 RVA 0x2df2700
+const std::vector<Lowland>& CoastalLowlandDataModel::GetList() const { return lowlands; }
+
 // Linux XP2 RVA 0x2dedc20
-void Manager::InitializeCoastalLowlands(std::span<const BuildingDefinition> buildings) {
+void CoastalLowlandDataModel::InitializeCoastalLowlands(std::span<const BuildingDefinition> buildings) {
     for (Int i = 0; i < std::ssize(buildings); ++i)
         if (buildings[i].blocks_coastal_flooding) flood_protection_buildings.push_back(i);
 }
@@ -483,7 +501,7 @@ bool Manager::IsProtected(Int plot) const {
 void Manager::GetProtectedPlots(std::vector<Int>& out, WorkerCityID city, Int type) const {
     out.clear();
     if (!HasFloodProtection(city) || !map) return;
-    for (const auto& row : lowlands) {
+    for (const auto& row : GetList()) {
         if (type != -1 && type != row.type) continue;
         const auto& tile = map->plots.at(row.plot);
         if (WorkerCityID{tile.owner, tile.city_id} == city) out.push_back(row.plot);
@@ -601,7 +619,7 @@ void Manager::AddCoastalLowland(Int plot, Hash key) {
                 rivers.count = std::int8_t(rivers.count + 1);
             }
         }
-        lowlands.push_back(fresh);
+        EditList().push_back(fresh);
         change = LowlandChange::added;
     }
     if (!resources.generating && effects.report_lowland) {

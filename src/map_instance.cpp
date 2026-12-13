@@ -162,12 +162,16 @@ Map::Plot* Instance::EditPlotUnchecked(PlotCoord p) {
     return &grid.plots_.at(grid.GetPlotIndex(p.x, p.y));
 }
 
+// Linux XP2 RVA 0x2a47330
+InstanceValues::InstanceValues(Instance& parent, Map& grid, terrain::Builder& terrain)
+    : grid(grid), terrain(terrain), resources(terrain.world), build(resources.build),
+      game(build.game.grants.game), areas(parent), area_builder(parent),
+      landmasses(parent), landmass_builder(parent), regions(terrain.land), starts(terrain),
+      cities{build.game}, features{resources} {}
+
 // Linux XP2 RVA 0x2a47590
 Instance::Instance(Map& grid, terrain::Builder& terrain)
-    : grid(grid), terrain(terrain), resources(terrain.world), build(resources.build),
-      game(build.game.grants.game), cities{build.game}, features{resources},
-      areas(*this), area_builder(*this), landmasses(*this), landmass_builder(*this),
-      regions(terrain.land), starts(terrain) {
+    : InstanceValues(*this, grid, terrain) {
     if (game.map != &grid || &build.yields.map != &grid || &terrain.land.builder != &build)
         throw std::invalid_argument("map builders must share geometry and plot state");
     regions.Bind(terrain);

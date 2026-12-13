@@ -40,6 +40,14 @@ void flood_protection() {
           "empty protection list clears both outputs");
     std::array<BuildingDefinition, 4> definitions{};
     definitions[0].blocks_coastal_flooding = definitions[2].blocks_coastal_flooding = true;
+    climate::CoastalLowlandDataHandler handler(&f.yields, definitions);
+    const climate::CoastalLowlandDataModel& model = handler;
+    check(handler.GetParent() == &f.yields && handler.EditParent() == &f.yields &&
+          model.GetParent() == &f.yields && model.GetList().empty() &&
+          handler.flood_protection_buildings == std::vector{0, 2}, "initialize lowland ownership");
+    handler.EditList().push_back({.type = 0, .plot = 3});
+    check(&handler.EditList() == &model.GetList() && model.GetList().front().plot == 3,
+          "model observes live lowland edits");
     climate.InitializeCoastalLowlands(definitions);
     climate.InitializeCoastalLowlands(definitions);
     check(climate.flood_protection_buildings == std::vector{0, 2, 0, 2}, "append ordered XP2 building joins");
