@@ -57,6 +57,7 @@ struct Fixture {
         building_player.build_buildings = {2, 1, 2, -1};
         unit_player.build_units = {1, 1, -1, 3, 4};
         unit_player.entries.resize(5);
+        unit_player.build_disabled = std::vector<bool>(5);
         queue.unit_modifiers.resize(5);
         queue.building_multipliers_q8.assign(4, 256);
         queue.district_multipliers_q8.assign(3, 256);

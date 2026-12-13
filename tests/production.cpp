@@ -761,7 +761,8 @@ void CheckTrainableUnits() {
     training.SetCanEverTrain(traits);
     Check(!player.IsBuildDisabled(-1) && !player.IsBuildDisabled(1) && queue.CanTrain(1, 0, false),
           "civilization trait unlocks the replacement");
-    player.entries[1].build_disabled = true;
+    player.build_disabled = std::vector<bool>(defs.size());
+    player.SetBuildDisabled(1, true);
     Check(player.IsBuildDisabled(1) && !queue.CanTrain(1, 0, false) && !queue.CanTrain(0, 0, false),
           "disabled and replaced types fail admission");
 }

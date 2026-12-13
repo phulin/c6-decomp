@@ -274,12 +274,10 @@ std::ostream& PlayerUnitStream::WriteContainer(std::ostream& out) const {
 
 // External component stores borrow unit addresses and must release them
 // while the old slot and its movement entry are both still live.
-// Linux XP2 RVA 0x2babd80
 void PlayerUnitStream::DestroyContainer() const {
     auto& owner = manager.owner;
     if (discard) for (auto& [id, u] : owner.units) discard(u);
-    UnitManager::Clear(owner);
-    owner.unit_slots.released.clear();
+    owner.DestroyUnitSlots();
 }
 
 // Linux XP2 RVA 0x2babde0

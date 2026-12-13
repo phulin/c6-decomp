@@ -437,9 +437,10 @@ struct PlayerUnitProduction {
         std::int32_t extra_copies = 0;
         std::int32_t resource_cost = 0;
         std::int32_t cost = 0; // Current player cost, before city and formation modifiers.
-        bool build_disabled = false;
     };
     std::vector<Entry> entries{};
+    // XP2 retains these when it clears all four cost and copy arrays.
+    std::vector<bool> build_disabled{};
     PurchaseYield banned = PurchaseYield::none, favored = PurchaseYield::none;
     std::int32_t favored_modifier_q8 = 0;
     std::vector<std::int32_t> free_passes{}, build_units{}; // Standalone table without a grants roster.

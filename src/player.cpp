@@ -157,6 +157,14 @@ GrantPlayer* grant_state(const Player& player) {
     return it == grants->players.end() ? nullptr : &it->second;
 }
 
+UnitManager* units_for(Player& player) {
+    auto* state = grant_state(player);
+    auto* manager = state ? state->unit_manager : nullptr;
+    if (manager && &manager->owner != state)
+        throw std::invalid_argument("unit manager bound to another roster");
+    return manager;
+}
+
 found_city::Player* city_manager(city_transfer::Roster* roster) {
     if (!roster) return nullptr;
     auto& cities = roster->player.world.cities.players;
@@ -912,7 +920,11 @@ void Player::Construct(Initializer& owner, Id slot) {
     turn.blocking_state = 0;
     for (Kind kind : manager_order) {
         if (kind == Kind::events) events = std::make_shared<EventManager>(this);
-        else if (game->player_lifecycle.construct) game->player_lifecycle.construct(kind, *this);
+        else {
+            if (game->player_lifecycle.construct) game->player_lifecycle.construct(kind, *this);
+            if (kind == Kind::units)
+                if (auto* units = units_for(*this)) units->Construct();
+        }
     }
 }
 
@@ -924,7 +936,13 @@ void Player::Destroy() {
         if (kind == Kind::events) {
             if (events.use_count() > 1) events->Uninitialize(true);
             events.reset();
-        } else if (game && game->player_lifecycle.destroy) game->player_lifecycle.destroy(kind, *this);
+        } else {
+            if (kind == Kind::units) {
+                if (auto* units = units_for(*this)) units->Destroy();
+                else if (auto* state = grant_state(*this)) state->ReleaseUnitSlots();
+            }
+            if (game && game->player_lifecycle.destroy) game->player_lifecycle.destroy(kind, *this);
+        }
     }
     auto* manager = game && game->components ? game->components->ActiveManager() : nullptr;
     const auto slot = id;
@@ -993,6 +1011,13 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
                 init.serialization = params.serialization;
                 auto& diplomacy = id == scratch_id ? state->scratch : state->contacts.relations.player(id);
                 diplomacy.Initialize(id, *state, init);
+            }
+            break;
+        case Kind::units:
+            if (auto* units = units_for(player); units && units->rules) {
+                const auto& rules = *units->rules;
+                units->Initialize(player, rules.traits, rules.era, rules.resources, rules.promotion_classes,
+                                  rules.corps, rules.army);
             }
             break;
         case Kind::formations:
@@ -1067,7 +1092,8 @@ void Initializer::UninitializePlayerInstance(Id id) {
             if (auto* formations = formations_for(player)) formations->Uninitialize();
             break;
         case Kind::units:
-            if (!player_lifecycle.uninitialize)
+            if (auto* units = units_for(player)) units->Uninitialize();
+            else if (!player_lifecycle.uninitialize)
                 if (auto* state = grant_state(player)) UnitManager::Clear(*state);
             break;
         case Kind::diplomacy:
@@ -1157,7 +1183,10 @@ bool Player::Reset() {
     else external(Kind::formations);
     external(Kind::cities);
     external(Kind::districts);
-    if (game->player_lifecycle.reset) external(Kind::units);
+    if (auto* units = units_for(*this); units && units->rules) {
+        const auto& rules = *units->rules;
+        units->Reset(rules.traits, rules.era, rules.resources, rules.promotion_classes, rules.corps, rules.army);
+    } else if (game->player_lifecycle.reset) external(Kind::units);
     else if (auto* state = grant_state(*this)) UnitManager::Clear(*state);
     diplomacy::PlayerDiploInitParameters params;
     params.scratch = IsScratch(); // Read after SharedClears, including for slot 64.
@@ -1485,7 +1514,7 @@ std::int32_t change_percent(std::int32_t value, std::int32_t percent) {
 
 // Linux XP2 RVA 0x2429640
 void PlayerUnitProduction::SetBuildDisabled(std::int32_t index, bool value) {
-    entries.at(index).build_disabled = value;
+    build_disabled.at(index) = value;
 }
 
 // Linux XP2 RVA 0x242c1e0

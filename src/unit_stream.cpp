@@ -702,7 +702,7 @@ std::ostream& PlayerUnitStream::Write(std::ostream& out) const {
     put_entries(out, hashes, entries, &Entry::multiplier_q8);
     put_entries(out, hashes, entries, &Entry::extra_copies);
     put_array(out, unit.types.promotion_classes, manager.wall_attack_by_class);
-    put_entries(out, hashes, entries, &Entry::build_disabled);
+    put_array(out, hashes, production.build_disabled);
     put(out, manager.no_settling, manager.no_foreign_heal, manager.no_neutral_heal);
     put(out, Hash(owner.on_district.size()));
     for (const auto& [district, grants] : owner.on_district) {
@@ -754,8 +754,8 @@ std::istream& PlayerUnitStream::Read(std::istream& in) const {
     get_entries(in, hashes, entries, &Entry::extra_copies);
     if (version >= 19) get_array(in, unit.types.promotion_classes, manager.wall_attack_by_class);
     else if (version >= 16) get_list(in, manager.wall_attack_by_class, [&](Id& value) { get(in, value); });
-    if (version >= 10) get_entries(in, hashes, entries, &Entry::build_disabled);
-    else for (auto& entry : entries) entry.build_disabled = false;
+    if (version >= 10) get_array(in, hashes, production.build_disabled);
+    else production.build_disabled.assign(hashes.size(), false);
     versioned(in, version, 10, manager.no_settling);
     versioned(in, version, 11, manager.no_foreign_heal);
     versioned(in, version, 11, manager.no_neutral_heal);

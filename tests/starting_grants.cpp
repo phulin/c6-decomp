@@ -459,7 +459,8 @@ void test_unit_reset() {
     units[1].resource_cost = 7;
     units[2].cost = 1;
     PlayerUnitProduction production;
-    production.entries = {{300, 3, 5, 8, true}};
+    production.entries = {{300, 3, 5, 8}};
+    production.build_disabled = {true};
     production.free_passes = {0};
     production.favored = PurchaseYield::faith;
     production.unlock_techs[3] = 9;
@@ -481,7 +482,7 @@ void test_unit_reset() {
     expect(!manager.no_settling && manager.fuel_demands == std::vector<Id>{0, 0} &&
            manager.extra_build_by_type == std::vector<Id>{3, 0, 0} &&
            manager.wall_attack_by_class == std::vector<Id>{5, 0} && manager.embark_passes.empty() &&
-           production.favored == PurchaseYield::none && !production.entries[0].build_disabled &&
+           production.favored == PurchaseYield::none && !production.IsBuildDisabled(0) &&
            production.entries[0].multiplier_q8 == 300 && production.entries[0].extra_copies == 3 &&
            production.entries[1].multiplier_q8 == 256, "clear versus resize");
     expect(production.unlock_civics == std::array<Id, 4>{4, 7, 4, 7} &&
@@ -506,16 +507,169 @@ void test_unit_reset() {
     owner.base_promotions = {{1, 2, 1}};
     player.unlimited = production.free_passes = {2};
     player.proposed.push_back({2, 4});
-    production.entries[0].build_disabled = true;
+    production.SetBuildDisabled(0, true);
     owner.units.emplace(owner.unit_slots.Allocate(0), StartingUnit{0, 0, first});
     manager.Uninitialize();
     expect(manager.archive_id == none && owner.units.empty() && manager.extra_build_by_type.empty() &&
            manager.wall_attack_by_class.empty() && manager.fuel_demands.empty() && manager.embark_passes.empty() &&
            owner.base_promotions.empty() && player.proposed.empty() && player.selections.empty() &&
-           production.free_passes.empty() && production.entries[0].multiplier_q8 == 256 &&
-           !production.entries[0].extra_copies && !production.entries[0].cost &&
-           production.entries[0].build_disabled && player.unlimited == std::vector<Id>{2} &&
+           production.free_passes.empty() && production.entries.empty() &&
+           production.IsBuildDisabled(0) && player.unlimited == std::vector<Id>{2} &&
            !f.gameplay.calls && !f.map_random.calls, "unit teardown retains disabled and unlimited choices");
+
+    bool rejected = false;
+    try { (void)production.GetCost(0); } catch (const std::out_of_range&) { rejected = true; }
+    expect(rejected && production.build_disabled == std::vector<bool>{true, false, false},
+           "a retained disable bit no longer exposes a zero cost entry");
+    production.SetBuildDisabled(1, true);
+    manager.Uninitialize();
+    expect(production.IsBuildDisabled(1) && owner.UnitCapacity() == 8, "repeat teardown retains flags and slots");
+    auto& parent = f.game.players[0];
+    parent.id = 0;
+    parent.ever_alive = true;
+    manager.Initialize(parent, {major}, costs, 1, 2);
+    expect(manager.parent == &parent && manager.archive_id == 0x280000 &&
+           production.build_disabled == std::vector<bool>(3) && production.entries.size() == 3 &&
+           production.GetUnitProductionMultiplier(0) == 256 && !production.GetExtraUnitCopy(0) &&
+           production.GetCost(0) == 30 && production.GetResourceCost(1, 0) == 3 &&
+           manager.wall_attack_by_class == std::vector<Id>(2) && manager.extra_build_by_type == std::vector<Id>(3) &&
+           player.unlimited.empty() && owner.AddUnitSlot()->id == first && !f.gameplay.calls && !f.map_random.calls,
+           "reinitialize rebuilds fresh arrays and reuses slot zero without consuming RNG");
+}
+
+void test_unit_slot_lifetime() {
+    Fixture f;
+    auto& state = f.grants.State(0);
+    state.unit_slots = {first, {3, 1}};
+    state.ConstructUnitSlots();
+    expect(!state.UnitCapacity() && !state.unit_slots.serial && !state.GetCount(),
+           "fresh unit container has no blocks");
+    auto* high = state.AddUnitSlotAt(0x10009);
+    auto* low = state.AddUnitSlotAt(0x20001);
+    bool rejected = false;
+    try { state.ConstructUnitSlots(); } catch (const std::logic_error&) { rejected = true; }
+    expect(rejected && state.FindUnitSlot(1) == low && state.FindUnitSlot(9) == high &&
+           state.UnitCapacity() == 16, "refuse construction over live slots");
+    std::vector<Hash> released;
+    for (auto* unit : {high, low}) {
+        unit->archaeology.unsubscribe_home = [&, unit] {
+            expect(state.FindUnitSlot(unit->id) == unit && state.movement.units.contains(unit->id),
+                   "both slot views survive until release");
+            released.push_back(unit->id);
+        };
+    }
+    state.DestroyUnitSlots();
+    expect(released == std::vector<Hash>{0x20001, 0x10009} && !state.UnitCapacity() &&
+           state.units.empty() && state.movement.units.empty(), "destroy releases occupied slots in index order");
+    auto* next = state.AddUnitSlot();
+    expect(next->id == first, "first slot after block destruction");
+    next->archaeology.unsubscribe_home = [&] { released.push_back(first); };
+    state.ReleaseUnitSlots();
+    expect(!state.UnitCapacity() && !state.unit_slots.serial && released.size() == 3 &&
+           released.back() == first, "container destructor releases the new block once");
+    state.unit_slots.released.resize(65537);
+    rejected = false;
+    try { state.ReleaseUnitSlots(); } catch (const std::length_error&) { rejected = true; }
+    expect(rejected && state.unit_slots.released.size() == 65537 && released.size() == 3 &&
+           f.gameplay.seed == f.config.sync_seed && !f.gameplay.calls && !f.gameplay.resets &&
+           f.map_random.seed == f.config.map_seed && !f.map_random.calls && !f.map_random.resets,
+           "reject invalid local slot extent without releases or RNG changes");
+}
+
+void test_unit_manager_lifetime() {
+    Fixture f;
+    auto& state = f.grants.State(0);
+    PromotionUnitType types[2]{};
+    PlayerPromotions promotions{f.gameplay, 5, types, {}};
+    TrainingDefinition definitions[2]{};
+    PlayerUnitProduction production;
+    UnitTraining training{definitions, production, nullptr};
+    UnitManager units{state, training, promotions};
+    state.peak_units = state.album_sales_modifier = state.formation_strength[1][0] = 5;
+    units.extra_spread = units.upgrade_cost_q8 = units.wall_attack = 9;
+    units.no_settling = units.no_foreign_heal = units.no_neutral_heal = true;
+    production.unlock_civics.fill(3);
+    production.unlock_techs.fill(7);
+    production.favored = production.banned = PurchaseYield::gold;
+    production.spy_capacity = 3;
+    units.Construct();
+    const std::array<Id, 4> locked{-1, -1, -1, -1};
+    expect(!units.parent && units.archive_id == none && !state.peak_units && !state.album_sales_modifier &&
+           !state.formation_strength[1][0] && !units.extra_spread && !units.upgrade_cost_q8 && !units.wall_attack &&
+           !units.no_settling && !units.no_foreign_heal && !units.no_neutral_heal &&
+           production.unlock_civics == locked && production.unlock_techs == locked &&
+           production.favored == PurchaseYield::none && production.banned == PurchaseYield::none &&
+           production.spy_capacity == 3 && state.build_units.empty() && !state.UnitCapacity(),
+           "constructor sets unit defaults without touching borrowed non-unit data");
+    const Id rates[]{0, 0, 0};
+    UnitManagerRules rules{{major}, {f.config, rates}, 2, 3, {6, 7}};
+    auto& player = f.game.players[0];
+    player.ever_alive = true;
+    units.Initialize(player, rules.traits, rules.era, 2, 3);
+    promotions.unlimited = {1};
+    production.SetBuildDisabled(1, true);
+    state.on_district[2][3] = 4;
+    auto* unit = state.AddUnitSlot();
+    int releases = 0;
+    unit->archaeology.unsubscribe_home = [&] {
+        expect(units.archive_id == none && units.parent == &player && state.FindByID(first) == unit &&
+               production.entries.size() == 2 && production.IsBuildDisabled(1) && promotions.unlimited.size() == 1,
+               "archive detaches before units and unit tables outlive callbacks");
+        ++releases;
+    };
+    bool rejected = false;
+    try { units.Construct(); } catch (const std::logic_error&) { rejected = true; }
+    expect(rejected && units.parent == &player && production.IsBuildDisabled(1) && !releases,
+           "reject overwriting a live manager");
+    units.Destroy();
+    expect(releases == 1 && !units.parent && !state.UnitCapacity() && state.build_units.empty() &&
+           production.entries.empty() && production.build_disabled.empty() && promotions.unlimited.empty() &&
+           state.on_district.empty() && production.spy_capacity == 3 && !f.gameplay.calls && !f.map_random.calls,
+           "destructor uninitializes then releases retained tables and slot blocks");
+
+    auto& game = f.game;
+    game.InitializePlayerManager();
+    UnitManager unrelated{f.grants.State(1), training, promotions};
+    state.unit_manager = &unrelated;
+    rejected = false;
+    try { (void)game.AllocateInstance(0); } catch (const std::invalid_argument&) { rejected = true; }
+    expect(rejected && !game.GetPlayer(0) && !unrelated.owner.build_units.empty(),
+           "reject a foreign manager before publishing the player or constructing units");
+    state.unit_manager = &units;
+    units.rules = &rules;
+    definitions[0].cost = 24;
+    auto* live = game.ManagerInitializePlayer(0, 0);
+    expect(live == &player && units.parent == live && units.archive_id == 0x280000 &&
+           production.GetCost(0) == 24 && production.unlock_techs[0] == 7 && units.wall_attack_by_class.size() == 3,
+           "player startup constructs and initializes the bound manager");
+    production.entries[0].extra_copies = 3;
+    production.SetBuildDisabled(1, true);
+    expect(live->Reset() && !production.IsBuildDisabled(1) && production.GetExtraUnitCopy(0) == 3,
+           "player reset retains the live copy count");
+    production.SetBuildDisabled(1, true);
+    promotions.unlimited = {1};
+    state.on_district[2][3] = 4;
+    state.album_sales_modifier = 7;
+    expect(state.AddUnitSlot()->id == first, "first live unit");
+    game.UninitializePlayerInstance(0);
+    expect(units.parent == live && units.archive_id == none && production.entries.empty() &&
+           production.IsBuildDisabled(1) && !state.GetCount() && state.UnitCapacity() == 8 &&
+           state.on_district.at(2).at(3) == 4 && promotions.unlimited == std::vector<Id>{1},
+           "uninitialization leaves retained tables and parent alive");
+    expect(game.InitializePlayerInstance(0, 0) && !production.GetExtraUnitCopy(0) &&
+           !production.IsBuildDisabled(1) && state.album_sales_modifier == 7 && state.on_district.empty(),
+           "same slot reinitialization keeps the album modifier");
+    game.UninitializePlayerManager();
+    expect(!units.parent && !state.UnitCapacity() && production.build_disabled.empty(),
+           "deallocation destroys the bound manager");
+    game.InitializePlayerManager();
+    expect(game.ManagerInitializePlayer(0, 0) == live && !state.album_sales_modifier &&
+           units.parent == live && production.GetCost(0) == 24,
+           "fresh allocation initializes constructor-only fields");
+    game.UninitializePlayerManager();
+    expect(f.gameplay.seed == f.config.sync_seed && !f.gameplay.calls && !f.gameplay.resets &&
+           f.map_random.seed == f.config.map_seed && !f.map_random.calls && !f.map_random.resets,
+           "construction, reuse, rejection and destruction leave both RNGs unchanged");
 }
 
 void test_unit_clear() {
@@ -1405,6 +1559,8 @@ int main() {
         test_lookup();
         test_formation_strength();
         test_unit_reset();
+        test_unit_slot_lifetime();
+        test_unit_manager_lifetime();
         test_unit_clear();
         test_base_promotions();
         test_unit_startup();

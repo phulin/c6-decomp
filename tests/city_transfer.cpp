@@ -1958,7 +1958,7 @@ void player_unit_modifiers() {
     check(!manager.extra_build_by_type[0] && manager.wall_attack_by_class == std::vector<Int>{-2, INT32_MIN},
           "build charges clamp and promotion counters remain signed");
     PlayerUnitProduction production;
-    production.entries.resize(2);
+    production.build_disabled = std::vector<bool>(2);
     production.SetBuildDisabled(1, true);
     production.SetFavoredProductionYield(PurchaseYield::faith);
     production.ChangeFavoredProductionYieldModifier(25);
@@ -2027,6 +2027,8 @@ void district_modifiers() {
     f.culture.nodes = {{0}, {1}};
     roster.grants.techs.acquired = {false, true};
     roster.grants.culture.acquired = {true, false};
+    check(instance.GetTechs() == &roster.grants.techs && instance.GetCulture() == &roster.grants.culture,
+          "attached roster owns the grant state before player ID publication");
     check(districts.HaveTechAndCivicToZone(1), "live alternate unlocks reach zoning");
     roster.grants.techs.acquired[1] = false;
     f.culture.nodes[0].active = false;

@@ -283,9 +283,9 @@ void CheckDispatch() {
     stale.SetPlot({1, 2});
     stale.SetUnit(2, 1, 0, Yield::faith);
     Check(!stale.plot && stale.parameters->item.index == 2, "unit replaces plot request");
-    f.units.entries[0].build_disabled = true;
+    f.units.build_disabled = {true};
     Check(!manager.CanStart(faith_unit, true), "purchase preview checks player training restrictions");
-    f.units.entries[0].build_disabled = false;
+    f.units.SetBuildDisabled(0, false);
     Check(!manager.CanStart(gold_unit) && manager.CanStart(faith_unit, true), "inactive only previews");
     player.active = true;
     turns.phases[0].segment->strategic = false;

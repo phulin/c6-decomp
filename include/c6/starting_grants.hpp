@@ -240,6 +240,8 @@ struct WeightedChoice {
     Id index, weight;
 };
 
+struct UnitManager;
+
 struct GrantPlayer {
     Treasury treasury;
     religion::PlayerReligion religion;
@@ -269,6 +271,7 @@ struct GrantPlayer {
     std::vector<Id> extra_build_by_type{}, wall_attack_by_class{};
     // Borrowed for slot construction and teardown, including stream loads.
     StartingGrants* grants = nullptr;
+    UnitManager* unit_manager = nullptr; // Optional borrowed manager for the player lifetime.
 
     [[nodiscard]] const List& GetList() const;
     [[nodiscard]] List::iterator Begin();
@@ -301,6 +304,9 @@ struct GrantPlayer {
     [[nodiscard]] static bool MatchesType(const StartingUnit&, Id type);
     [[nodiscard]] const StartingUnit* Find(Id type) const;
     // Recycled container operations only. No placement, signals or promotion work.
+    void ConstructUnitSlots();
+    void DestroyUnitSlots();
+    void ReleaseUnitSlots();
     [[nodiscard]] Hash UnitCapacity() const;
     [[nodiscard]] StartingUnit* FindUnitSlot(Hash id);
     [[nodiscard]] StartingUnit* AddUnitSlot();

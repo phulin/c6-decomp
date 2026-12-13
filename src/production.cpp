@@ -3193,7 +3193,7 @@ bool UnitTraining::CanEverTrain(std::int32_t index) const {
 
 // Linux XP2 RVA 0x285fa00
 bool PlayerUnitProduction::IsBuildDisabled(std::int32_t index) const {
-    return Valid(entries, index) && entries[index].build_disabled;
+    return Valid(build_disabled, index) && build_disabled[index];
 }
 
 // Linux XP2 RVA 0x2bf4560

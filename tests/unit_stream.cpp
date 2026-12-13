@@ -497,6 +497,7 @@ struct Roster : World {
         manager.extra_build_by_type.resize(2);
         manager.fuel_demands.resize(2);
         production.entries.resize(2);
+        production.build_disabled.resize(2);
         rows[0].can_train = rows[1].can_train = false;
         manager.parent = &parent;
         parent.game = &game;
@@ -855,7 +856,8 @@ void player_units() {
     init::AssignFormation(a, source.moving(a), group.id);
     source.moving(a).remaining_q8 = 211;
     auto& p = source.production;
-    p.entries[1] = {-123, 7, 9, 24, true};
+    p.entries[1] = {-123, 7, 9, 24};
+    p.SetBuildDisabled(1, true);
     p.free_passes = {1, 1};
     p.unlock_civics = {1, 0, -1, 1};
     p.unlock_techs = {0, -1, -1, 0};
@@ -909,7 +911,7 @@ void player_units() {
           t.movement.GetFormation(b->id) && t.movement.GetFormation(b->id)->id == group.id && b->health.formation_adjustment == 21 &&
           t.GetModifiedArmyCorpsStrength(false, false) == -2 && t.GetPeakUnits() == 99,
           "nested player restores roster after formations, reapplies formation modifiers");
-    check(e.cost == 24 && e.multiplier_q8 == -123 && e.resource_cost == 9 && e.build_disabled &&
+    check(e.cost == 24 && e.multiplier_q8 == -123 && e.resource_cost == 9 && q.IsBuildDisabled(1) &&
           e.extra_copies == 7 && q.banned == p.banned && q.favored == p.favored &&
           q.favored_modifier_q8 == 37 && q.free_passes == p.free_passes && q.unlock_civics == p.unlock_civics &&
           q.unlock_techs == p.unlock_techs && t.GetBuildUnit(0) == -1 && t.GetBuildUnit(1) == 1,
@@ -1002,7 +1004,7 @@ void historical_rosters() {
         check(next(old) == 0xbeef && p.entries[1].cost == 33 && f.manager.extra_spread == -3 &&
               p.entries[1].resource_cost == (v >= 14 ? 23 : 16) && f.manager.extra_build_by_type[0] ==
               (v >= 21 ? 7 : 4) && f.manager.wall_attack_by_class[1] == (v >= 16 ? 9 : 0) &&
-              f.manager.no_foreign_heal == (v >= 11) && p.entries[1].build_disabled == (v >= 10) &&
+              f.manager.no_foreign_heal == (v >= 11) && p.IsBuildDisabled(1) == (v >= 10) &&
               p.free_passes.size() == (v >= 3) && p.unlock_civics[0] == (v >= 4 ? 1 : -1) &&
               f.manager.embark_passes.size() == (v >= 22) && f.owner.HasBasePromotion(1, 0) == (v >= 20) &&
               f.manager.fuel_demands[0] == (v >= 18 ? -5 : 0), "historical unit manager conversions");

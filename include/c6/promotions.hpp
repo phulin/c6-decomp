@@ -11,6 +11,14 @@ struct FormationUnlock {
     Id civic = -1, tech = -1;
 };
 
+// Borrowed by a live manager for player startup and reset.
+struct UnitManagerRules {
+    TrainingTraits traits;
+    BuildingCosts era;
+    std::size_t resources, promotion_classes;
+    FormationUnlock corps{}, army{};
+};
+
 // One manager per player. The training and promotion definitions must have
 // the same order. The owner, training and promotion stores remain live.
 struct UnitManager {
@@ -29,6 +37,9 @@ struct UnitManager {
 
     Player* parent = nullptr;
     std::uint64_t archive_id = none;
+    const UnitManagerRules* rules = nullptr;
+    void Construct();
+    void Destroy();
     void Initialize(Player&, const TrainingTraits&, const BuildingCosts&, std::size_t resources,
                     std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
     static void Clear(GrantPlayer&);

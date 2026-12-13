@@ -320,6 +320,27 @@ const StartingUnit* GrantPlayer::Find(Id type) const {
     return nullptr;
 }
 
+// The simulator constructs the recycled container in an existing grant
+// roster. Refuse to overwrite live units without their teardown callbacks.
+// Linux XP2 RVA 0x2ba9800
+void GrantPlayer::ConstructUnitSlots() {
+    if (!units.empty() || !movement.units.empty())
+        throw std::logic_error("constructing a unit container with live slots");
+    unit_slots = {};
+}
+
+// Linux XP2 RVA 0x2babd80
+void GrantPlayer::DestroyUnitSlots() {
+    UnitManager::Clear(*this);
+    unit_slots.released.clear();
+}
+
+// Linux XP2 RVA 0x2baa140
+void GrantPlayer::ReleaseUnitSlots() {
+    DestroyUnitSlots();
+    unit_slots = {};
+}
+
 // ComponentSlots omits unused trailing entries of the last eight-slot block.
 // Linux XP2 RVA 0x2bab610
 Hash GrantPlayer::UnitCapacity() const {
@@ -1189,17 +1210,58 @@ void UnitManager::Clear(GrantPlayer& player) {
     player.unit_slots.serial = 0;
 }
 
-// Partial. Production stores four cleared arrays with a retained disable
-// flag in one entry. Reset their fields in place until the next Initialize.
+// The backing stores survive the player slot. Only the unit manager's
+// fields belong to this lifetime, not the other systems using those stores.
+// Linux XP2 RVA 0x2ba2f90
+void UnitManager::Construct() {
+    owner.ConstructUnitSlots();
+    parent = nullptr;
+    archive_id = none;
+    owner.peak_units = 0;
+    promotions.unlimited.clear();
+    owner.build_units.clear();
+    auto& production = training.player;
+    production.build_units.clear();
+    no_settling = no_foreign_heal = no_neutral_heal = false;
+    production.build_disabled.clear();
+    production.entries.clear();
+    wall_attack_by_class.clear();
+    production.free_passes.clear();
+    embark_passes.clear();
+    owner.on_district.clear();
+    extra_build = 0;
+    extra_build_by_type.clear();
+    extra_spread = embarked_modifier = upgrade_on_conquest = 0;
+    promotions.selections.clear();
+    promotions.proposed.clear();
+    owner.base_promotions.clear();
+    production.unlock_civics.fill(-1);
+    production.unlock_techs.fill(-1);
+    for (auto& domain : owner.formation_strength) domain[0] = domain[1] = 0;
+    wall_attack = owner.album_sales_modifier = 0;
+    production.banned = production.favored = PurchaseYield::none;
+    production.favored_modifier_q8 = upgrade_cost_q8 = 0;
+    fuel_demands.clear();
+}
+
+// Linux XP2 RVA 0x2ba40d0
+void UnitManager::Destroy() {
+    Uninitialize();
+    owner.on_district.clear();
+    training.player.build_disabled.clear();
+    training.player.build_units.clear();
+    owner.build_units.clear();
+    promotions.unlimited.clear();
+    owner.ReleaseUnitSlots();
+    parent = nullptr;
+}
+
 // Linux XP2 RVA 0x2ba4510
 void UnitManager::Uninitialize() {
     archive_id = none;
     Clear(owner);
     auto& production = training.player;
-    for (auto& entry : production.entries) {
-        entry.cost = entry.extra_copies = entry.resource_cost = 0;
-        entry.multiplier_q8 = 256;
-    }
+    production.entries.clear();
     extra_build_by_type.clear();
     wall_attack_by_class.clear();
     production.free_passes.clear();
@@ -1222,9 +1284,9 @@ void UnitManager::Reset(const TrainingTraits& traits, const BuildingCosts& era, 
     no_settling = no_foreign_heal = no_neutral_heal = false;
     // Costs and disabled flags are cleared, but XP2 only resizes the
     // multipliers and extra-copy arrays, preserving the common prefix.
+    production.build_disabled.assign(count, false);
     production.entries.resize(count);
     for (auto& entry : production.entries) {
-        entry.build_disabled = false;
         entry.cost = entry.resource_cost = 0;
     }
     fuel_demands.assign(resources, 0);

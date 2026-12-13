@@ -37,11 +37,36 @@ players before reinitializing the manager. Research, culture, treasury
 and formations can live in a separate starting grant roster across that
 boundary. Player startup rebinds the owner and resets research, policies
 and balances. Bound statistics, envoy, quest and loyalty managers also
-participate in startup and teardown. Unit and formation containers
-clear during teardown. Bind `UnitManager::Uninitialize` at the units
-callback for training and promotion cleanup. With no callback the grant
-roster still releases unit objects and movement entries. The unit free
-list reuses blocks of eight, starting again at slot zero. The map owns tile occupancy separately.
+participate in startup and teardown.
+
+### Player units
+
+Bind `GrantPlayer::unit_manager` before player allocation or in the units
+step of `PlayerLifecycle::construct`. Keep the manager and its backing
+stores alive through the units step of `PlayerLifecycle::destroy`. Supply
+`UnitManager::rules` for automatic initialization and reset. The rules
+borrow the era configuration, production rates and civilization traits.
+The training and promotion definitions must have matching collection
+order. The simulator rejects a manager attached to another roster and
+refuses to construct over live unit slots.
+
+The constructor initializes the unit fields in all three stores. Both
+formation prerequisite arrays start at -1. An ordinary reset preserves
+the common prefix of production multipliers and extra copies, while
+clearing build-disabled flags. It also keeps the album sales modifier.
+
+`Uninitialize` invalidates the archive ID before releasing units in slot
+order. It clears production entries, charge and class arrays, passes,
+promotion offers, fuel demand and base promotions. The parent, disabled
+flags, build map, district grants, unlimited choices and scalar modifiers
+survive. Reinitializing the same manager restores default multipliers and
+copy counts. Slots reuse blocks of eight, starting again at slot zero.
+
+The destructor calls `Uninitialize` even after normal shutdown, releases
+the retained tables and destroys the recycled slot container. A fresh
+construction resets the album sales modifier. With no manager or callback
+the grant roster still releases unit objects and movement entries. The
+map owns tile occupancy separately.
 
 ## Resetting an existing player
 
@@ -62,8 +87,8 @@ rejects an unbound player before editing any state.
 
 Supply `PlayerLifecycle::reset` for managers needing additional world
 data, including city, district and unit rules, religion, espionage,
-villages and improvements. Bind the unit manager's `Reset` there when
-using training and promotion state. With no callback, only the unit container is cleared for that step. Other calls use live
+villages and improvements. Without bound unit rules or a reset callback,
+only the unit container is cleared for that step. Other calls use live
 bindings when available, falling back to the callback. The registered
 bonuses and governor components receive `ResetPlayer`. The name, scoring
 and Congress managers have no reset call in this sequence. Built-in
@@ -106,6 +131,13 @@ Bind upkeep for those four rates and include its faith inputs for faith
 queries and changes. Reports go through the existing component observers.
 
 ## Evidence
+
+The unit array order comes from `c6-re/docs/linux-player-units.md`.
+The XP2 constructor at `0x2ba2f90` names each field. The teardown calls
+at `0x2ba40d7` and `0x2ba42cf` distinguish uninitialization from container
+destruction. The clear sequence at `0x2ba4510` skips the flag vector read
+by `IsBuildDisabled` at `0x285fa00`. The starting grant tests cover direct
+teardown, reinitialization, player reuse and unchanged RNG counters.
 
 The supplied Linux research in `native/linux/domain_metadata.c`,
 `native/linux/unit_movement_query_fixture.c` and
