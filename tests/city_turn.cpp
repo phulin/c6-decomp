@@ -1,4 +1,5 @@
 #include "c6/city_turn.hpp"
+#include "c6/city_requirements.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/messages.hpp"
 #include "c6/city_yield.hpp"
@@ -645,6 +646,23 @@ void test_granary() {
     identity::Player players[]{{.id = 0}, {.id = 2, .major = false, .free_cities = true}};
     const identity::CulturalIdentity* sources[]{&loyalty};
     identity::Context context{.map = &map, .alive = players, .cities = sources};
+    requirements::CitySignals signals;
+    requirements::CityView requirement_city{owner.id, loyalty};
+    requirements::Parameters params{std::make_shared<requirements::Definition>(), {},
+                                    std::make_shared<requirements::ModifierObject>()};
+    requirements::CityQueries queries{signals,
+        [&](const requirements::Object& object) -> std::optional<const requirements::CityView*> {
+            if (object == params.subject) return &requirement_city;
+            return {};
+        }, &context.rules};
+    requirements::CityHasXPopulation two_citizens(queries, 2 * 256);
+    requirements::CityHasFullLoyalty full_loyalty(queries);
+    check(two_citizens.Initialize(params) && !two_citizens.IsMet() &&
+          full_loyalty.Initialize(params) && full_loyalty.IsMet(), "starting city requirements");
+    population.signal = [&](const City& changed, int delta) {
+        check(&changed == &city && !owner.trace.empty() && owner.trace.back() == "religion", "religion before population signal");
+        signals.population.Emit(&requirement_city, delta);
+    };
     governors::Site site{owner.id, loyalty, &rates};
     governors::Rules appointments;
     appointments.base_turns = 2;
@@ -667,6 +685,8 @@ void test_granary() {
     context.signal = [&](const auto& changed) {
         check(state.culture.next_plot == 503 && rng.calls == (first ? 1u : 2u), "culture before identity");
         check(&changed.city == &city && city.population == 2, "loyalty reads the new population");
+        check(two_citizens.IsMet(), "population requirement updated before loyalty");
+        signals.loyalty.Emit(requirement_city);
         owner.trace.push_back("identity");
     };
     inputs.identity.emplace(loyalty, context, owner.record);
@@ -755,7 +775,7 @@ void test_granary() {
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},
           "second activation and transfer order");
-    check(loyalty.GetLoyalty() == 0 && loyalty.GetTransferPlayer() == 2 &&
+    check(!full_loyalty.IsMet() && loyalty.GetLoyalty() == 0 && loyalty.GetTransferPlayer() == 2 &&
           owner.record.transfer_player == 2 && rates.loyalty_q8 == 0,
           "loyalty selects Free Cities and updates yield context before transfer");
     const auto governor_owner = bonuses.Find(*educator);

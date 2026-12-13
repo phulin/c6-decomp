@@ -86,6 +86,7 @@ cpp_checks!(identity);
 cpp_checks!(governors);
 cpp_checks!(governor_effects);
 cpp_checks!(governor_requirements);
+cpp_checks!(city_requirements);
 cpp_checks!(congress);
 cpp_checks!(eras);
 cpp_checks!(city_transfer);

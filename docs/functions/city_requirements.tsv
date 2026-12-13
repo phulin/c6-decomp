@@ -1,0 +1,13 @@
+rva	implementation	test	status	limits
+0x23b0970	c6::requirements::CityHasFullLoyalty::OnInitialize	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
+0x23b0bc0	c6::requirements::CityHasFullLoyalty::Test	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
+0x23b0c50	c6::requirements::CityHasFullLoyalty::OnCityLoyaltyScoreChanged	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
+0x23b0cf0	c6::requirements::CityHasGarrisonUnit::OnInitialize	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
+0x23b0ed0	c6::requirements::CityHasGarrisonUnit::Test	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
+0x23b1050	c6::requirements::CityHasGarrisonUnit::OnUnitMoved	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
+0x23b2850	c6::requirements::CityHasXPopulation::OnInitialize	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
+0x23b2a00	c6::requirements::CityHasXPopulation::Test	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
+0x23b2a60	c6::requirements::CityHasXPopulation::OnCityPopulationChanged	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
+0x240f730	c6::requirements::CityHasFullLoyalty::OnInitialize callback	tests/city_requirements.cpp loyalty	implemented	Live loyalty and supplied maximum.
+0x240f850	c6::requirements::CityHasGarrisonUnit::OnInitialize callback	tests/city_requirements.cpp garrison	implemented	Resolved formation, unit and district queries. Borrowed moving unit.
+0x2410500	c6::requirements::CityHasXPopulation::OnInitialize callback	tests/city_requirements.cpp population	implemented	Resolved numeric argument in Q8.
