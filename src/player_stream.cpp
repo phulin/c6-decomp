@@ -6,6 +6,7 @@
 #include "c6/player_bonuses.hpp"
 #include "c6/player_cities_stream.hpp"
 #include "c6/player_economy_stream.hpp"
+#include "c6/player_faith_stream.hpp"
 #include "c6/promotions.hpp"
 #include "c6/unit_stream.hpp"
 
@@ -487,6 +488,19 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
     if (records.treasury_stream && (&records.treasury_stream->treasury != player.GetTreasury() ||
         records.treasury_stream->treasury.GetPlayer() != player.id))
         throw std::invalid_argument("treasury differs from player");
+    if (records.religion_stream) {
+        const auto& religion = records.religion_stream->player;
+        if (religion.id != player.id || (religion.parent && religion.parent != &player) ||
+            (player.GetReligion() && player.GetReligion() != &religion))
+            throw std::invalid_argument("religion belongs to another player");
+    }
+    if (records.great_people_points_stream) {
+        const auto& stream = *records.great_people_points_stream;
+        if (stream.owner.id != player.id ||
+            (stream.points.GetPlayer() && stream.points.GetPlayer() != &stream.owner) ||
+            (player.GetGreatPeoplePoints() && player.GetGreatPeoplePoints() != &stream.points))
+            throw std::invalid_argument("Great Person points belong to another player");
+    }
     if (records.unit_stream) {
         const auto& manager = records.unit_stream->manager;
         if (&manager.owner.movement.formations != &records.formations ||
@@ -504,6 +518,8 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
 std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
                                        const PlayerRecords& records, const Writer& write) const {
     check_bindings(player, records);
+    if (records.great_people_points_stream && !records.great_people_points_stream->points.GetPlayer())
+        throw std::invalid_argument("unattached Great Person points in player writer");
     auto component = [&](PlayerPart part) {
         if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
         else if (part == PlayerPart::districts && records.district_stream)
@@ -513,6 +529,10 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
             records.resources_stream->WriteResources(out);
         else if (part == PlayerPart::treasury && records.treasury_stream)
             records.treasury_stream->WriteTreasury(out);
+        else if (part == PlayerPart::religion && records.religion_stream)
+            records.religion_stream->WriteReligion(out);
+        else if (part == PlayerPart::great_people_points && records.great_people_points_stream)
+            records.great_people_points_stream->WritePoints(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -574,6 +594,10 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.resources_stream->ReadResources(in);
         else if (part == PlayerPart::treasury && records.treasury_stream)
             records.treasury_stream->ReadTreasury(in);
+        else if (part == PlayerPart::religion && records.religion_stream)
+            records.religion_stream->ReadReligion(in);
+        else if (part == PlayerPart::great_people_points && records.great_people_points_stream)
+            records.great_people_points_stream->ReadPoints(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };

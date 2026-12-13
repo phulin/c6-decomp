@@ -294,7 +294,8 @@ void lifecycle() {
     p.AddBeliefYield(rel::BeliefYieldType::cities, 5, 2, 1);
     p.AddReligiousBuildingModifier(1, 2, true);
     p.building_discount = p.combat_loss = p.faith_harvest = p.faith_chop = p.faith_barbarian_plunder = 6;
-    p.all_follower_beliefs = p.majority_founder_belief = p.adopts_ally_religions = true;
+    p.all_follower_beliefs = p.majority_founder_belief = true;
+    p.adopts_ally_religions = 1;
     p.ally_capital_as_holy_city = p.holy_sites_as_holy_cities = p.launched_inquisition = 1;
     p.SetSpreadModifier(10, 20, 30);
     p.natural_wonder_relic = p.dispersal_faith = p.great_person_pressure = 5;

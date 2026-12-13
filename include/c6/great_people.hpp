@@ -9,7 +9,7 @@
 #include <span>
 #include <vector>
 
-namespace c6::initialization { struct StartingUnit; struct Initializer; struct GameSignals; }
+namespace c6::initialization { struct StartingUnit; struct Initializer; struct GameSignals; struct GreatPeoplePointsStream; }
 namespace c6 { struct PlayerUpkeep; }
 
 namespace c6::great_people {
@@ -172,6 +172,7 @@ public:
     [[nodiscard]] Q8 GetYieldModifierFromEarnedGreatPeople(Int yield) const;
 
 private:
+    friend struct initialization::GreatPeoplePointsStream;
     GreatPeople& game;
     Player* player;
     std::vector<Q8> totals, earned, bonus;

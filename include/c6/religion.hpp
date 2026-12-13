@@ -200,7 +200,7 @@ struct PlayerReligion {
     std::uint32_t level = 0;
     bool is_major = true;
     Id suzerain = none;
-    bool adopts_ally_religions = false;
+    Id adopts_ally_religions = 0;
     Id ally_capital_as_holy_city = 0;
     Id holy_sites_as_holy_cities = 0;
     std::int32_t spread_distance = 10;
