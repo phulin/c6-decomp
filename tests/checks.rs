@@ -168,6 +168,7 @@ cpp_checks!(builder_operations);
 cpp_checks!(routes);
 cpp_checks!(cleanup_orders);
 cpp_checks!(wonders);
+cpp_checks!(rules_cities);
 cpp_checks!(production_commands);
 cpp_checks!(harvest);
 cpp_checks!(unit_pillage);

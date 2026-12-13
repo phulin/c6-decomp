@@ -3,6 +3,7 @@
 
 #include "c6/climate.hpp"
 #include "c6/district_placement.hpp"
+#include "c6/rules_cities.hpp"
 #include "c6/stats.hpp"
 #include "c6/fallout.hpp"
 #include "c6/improvement_capture.hpp"
@@ -216,7 +217,13 @@ bool World::CanHaveWonder(const Plot* p, Id building, Id player, Permissions fla
     if (def.bridge) {
         if (!bridge_site(*this, *p)) return false;
     } else if (def.canal) {
-        if (can_have_canal(*p) || canal_wonder_direction(*p) == -1) return false;
+        const auto* districts = city ? city->queue.effects.districts : nullptr;
+        if (districts && districts->sites) {
+            const auto& sites = districts->sites->world;
+            if (sites.CanHaveCanal(p, nullptr, false) ||
+                rules::cities::Instance{sites}.GetCanalWonderDirection(*p) == -1) return false;
+        } else if (!can_have_canal || can_have_canal(*p) ||
+                   !canal_wonder_direction || canal_wonder_direction(*p) == -1) return false;
     }
 
     const bool district_ok = def.adjacent_district == -1 || flags.skip_district || adjacent([&](const Plot& q) {
@@ -639,8 +646,10 @@ bool Construction::OnPreCreateWonder(Id building, const Plot& site) {
     auto* districts = city.queue.effects.districts;
     if (!districts || !world.definitions.contains(building) || !world.definitions.at(building).canal) return true;
     const auto canal = canal_type(*districts);
-    if (canal == -1 || !world.canal_wonder_direction) return true;
-    const auto direction = world.canal_wonder_direction(site);
+    if (canal == -1 || (!districts->sites && !world.canal_wonder_direction)) return true;
+    const auto direction = districts->sites
+        ? rules::cities::Instance{districts->sites->world}.GetCanalWonderDirection(site)
+        : world.canal_wonder_direction(site);
     const auto& rules = world.builder.yields;
     for (auto d : {direction, Hexspace::Direction::TurnAround(direction)}) {
         const auto* p = rules.map.GetAdjacentPlot(site.location, d);

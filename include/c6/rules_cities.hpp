@@ -1,5 +1,18 @@
 #pragma once
 
+#include "c6/geometry.hpp"
+
+namespace c6::district_placement { struct World; }
+
+namespace c6::rules::cities {
+
+struct Instance {
+    const district_placement::World& sites;
+    [[nodiscard]] std::int32_t GetCanalWonderDirection(const Map::Plot& site) const;
+};
+
+} // namespace c6::rules::cities
+
 #if 0 // XP2 scaffold
 // GameCore::Rules::Cities::Instance
 namespace GameCore::Rules::Cities {
@@ -22,8 +35,6 @@ public:
     virtual void InitializePostLoad();  // virtual slot 6
     // XP2 declaration 0x2bd4330
     virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2bd5f10  stock behavior
-    virtual GameCore::DirectionTypes GetCanalWonderDirection(const GameCore::Map::Plot::Instance * pkPlot);  // virtual slot 15
     // XP2 declaration 0x2bd68e0  stock other-body
     virtual void OnPlotSubmergedStateChanged(const GameCore::PlotCoord & kLocation, bool bState);  // virtual slot 25
     // XP2 declaration 0x2bd4180
