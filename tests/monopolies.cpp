@@ -3,6 +3,7 @@
 #include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/effect_owners.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/player_events.hpp"
 #include "c6/trade.hpp"
 
@@ -160,6 +161,138 @@ void TestLifecycle() {
     m.SubscribeToSignals();
     m.UnsubscribeFromSignals();
     check(added == order && removed == order, "inactive subscriptions and repeated release");
+}
+
+void TestRestore() {
+    Fixture f;
+    auto& m = f.manager;
+    f.active = false;
+    check(!m.RestoreVisualState(1), "inactive restoration");
+    f.active = true;
+    check(m.RestoreVisualState(0) && !m.GetNumResourceType(0), "other sequence skips map");
+    wonders::World land{f.world};
+    visibility::Manager sight{f.game};
+    harvest::World harvest{f.world, sight};
+    terrain::Builder terrain{harvest, land};
+    map::Instance instance{f.map, terrain};
+    f.game.map_instance = &instance;
+    harvest.resource_count = {3, 0, 5, 2};
+    check(m.InitializeVisualState(1) && m.map_resources == harvest.resource_count,
+          "map cache includes non-luxury and zero counts");
+    instance.ChangeResourceCount(0, 1);
+    check(m.RestoreVisualState(2) && m.GetNumResourceType(0) == 3 &&
+          m.RestoreVisualState(1) && m.GetNumResourceType(0) == 4, "first sequence refreshes totals");
+}
+
+void TestCorporations() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& signals = f.game.GetSignals();
+    signals.build = &f.world;
+    m.Initialize();
+    const Business empty;
+    const PlayerCorporation corp;
+    check(empty.player == -1 && empty.resource == -1 && !empty.deactivated &&
+          corp.player == -1 && corp.resource == -1 && !corp.deactivated &&
+          !corp.location.IsValid() && corp.name.empty(), "business defaults");
+    f.world.definitions[0].mode = builder::Mode::corporation;
+    const auto* old = f.map.GetPlot(1);
+    const auto* site = f.map.GetPlot(3);
+    f.deposit(1, 1, 0).improvement = -1;
+    f.deposit(3, 0, 0).improvement = -1;
+    using Event = std::tuple<Hash, PlotCoord, Int, Int, Int>;
+    std::vector<Event> events;
+    m.corporation_report = [&](Hash h, PlotCoord p, Int id, Int type, Int count) {
+        events.emplace_back(h, p, id, type, count);
+        check(m.HasCorporationOf(id, type) == (h == 0xe5612b81), "synchronous corporation event");
+    };
+    m.rename_report = [&](Hash h, PlotCoord p, Int id, Int type) {
+        events.emplace_back(h, p, id, type, -1);
+        check(m.GetCorporationName(id, type) == "Blue", "new name visible at report");
+    };
+    m.business_notice = [&](Hash h, Int id, Int type, PlotCoord p) {
+        events.emplace_back(h, p, id, type, -2);
+    };
+    m.FoundCorporation(-1, old->location);
+    m.FoundCorporation(0, PlotCoord::Default());
+    m.FoundCorporation(0, f.map.GetPlotXY(2));
+    check(events.empty() && m.corporations.empty(), "reject invalid founding");
+    f.world.SetImprovementType(old, 0, 1, -1, false);
+    m.SetCorporationName(1, 1, "wrong resource");
+    m.SetCorporationName(0, 0, "wrong owner");
+    check(m.GetCorporationName(1, 0).empty() && events.size() == 1, "unmatched rename");
+    m.SetCorporationName(1, 0, "Blue");
+    m.corporations.front().deactivated = true;
+    std::vector<PlayerCorporation> copy(2);
+    m.GetPlayerCorporations(copy);
+    const PlayerCorporation saved(copy.at(0));
+    copy.front().name.clear();
+    check(copy.size() == 1 && saved.name == "Blue" && saved.deactivated &&
+          saved.player == 1 && saved.resource == 0 && saved.location == old->location &&
+          m.GetCorporationName(1, 0) == "Blue", "independent name and location snapshot");
+    f.world.SetImprovementType(site, 0, 0, -1, false);
+    check(events == std::vector<Event>{{0xe5612b81, old->location, 1, 0, 1},
+                                       {0xd924d25e, old->location, 1, 0, -1},
+                                       {0x92fe2b1f, old->location, 1, 0, 0},
+                                       {0x4e8a93d6, old->location, 1, 0, -2},
+                                       {0xe5612b81, site->location, 0, 0, 1}},
+          "takeover removes previous site before notification and new report");
+    check(f.yields.plots[1].improvement == -1 && m.corporations.size() == 1 &&
+          m.corporations.front().location == site->location && !m.corporations.front().deactivated &&
+          m.GetCorporationName(0, 0).empty(), "new corporation has fresh state");
+    m.corporation_report = {};
+    m.FoundCorporation(1, old->location);
+    m.FoundCorporation(0, site->location);
+    check(m.corporations.size() == 2 && events.size() == 6, "skip previous site with no improvement");
+    m.Uninitialize();
+}
+
+void TestOpportunities() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& signals = f.game.GetSignals();
+    m.Initialize();
+    f.game.players[0].id = 0;
+    f.techs.definitions = {{20}, {30}};
+    f.techs.definitions[0].hash = init::MakeHash("TECH_CURRENCY");
+    f.techs.definitions[1].hash = init::MakeHash("TECH_ECONOMICS");
+    f.techs.nodes = {{0}, {1}};
+    f.grants.State(0).techs.acquired = {true, true};
+    f.world.economy.emplace(builder::BusinessRules{m, 0, 1, 1, 2});
+    m.map_resources = {3, 2, 1, 2};
+    for (Int i : {0, 1, 2, 3}) f.deposit(i, 0, i);
+    f.deposit(4, 0, 0);
+    f.deposit(5, 1, 0);
+    const auto* rival = f.map.GetPlot(5);
+    using Notice = std::tuple<Hash, Int, Int, PlotCoord>;
+    std::vector<Notice> notices;
+    m.business_notice = [&](Hash h, Int id, Int type, PlotCoord p) {
+        notices.emplace_back(h, id, type, p);
+    };
+    m.OnImprovementConstructed(rival, {-1, 0, -1, false});
+    check(notices.empty() && m.GetNumControlledResources(0, 0) == 2, "recalculate before invalid type");
+    m.OnImprovementConstructed(rival, {0, 0, -1, false});
+    f.world.definitions[0].mode = builder::Mode::industry;
+    signals.improvement_constructed.Emit(f.map.GetPlot(0), {0, 0, -1, false});
+    check(m.HasIndustryOf(0, 0), "constructed industry uses parameter owner");
+    f.world.definitions[0].mode = builder::Mode::ordinary;
+    signals.improvement_constructed.Emit(rival, {0, 0, -1, false});
+    m.corporations = {{1, 0}};
+    signals.improvement_constructed.Emit(rival, {0, 0, -1, false});
+    const auto none = PlotCoord::Default();
+    check(notices == std::vector<Notice>{{0xa31cad92, 1, 0, rival->location},
+                                         {0x9f2162f6, 1, 0, rival->location},
+                                         {0x013eb5b8, 0, 0, none}}, "plot owner vs takeover recipient");
+    notices.clear();
+    m.OnTechResearched(nullptr, 0);
+    m.OnTechResearched(&f.game.players[0], -1);
+    signals.tech_researched.Emit(0, 1);
+    check(notices.empty(), "Economics alone does not trigger either pass");
+    signals.tech_researched.Emit(0, 0);
+    check(notices == std::vector<Notice>{{0xa31cad92, 0, 1, none}, {0xa31cad92, 0, 3, none},
+                                         {0x9f2162f6, 0, 0, none}}, "Currency passes in luxury collection order");
+    m.Uninitialize();
+    check(signals.improvement_constructed.Empty() && signals.tech_researched.Empty(), "listeners released");
 }
 
 void TestIndustryChanges() {
@@ -573,7 +706,8 @@ void TestReset() {
     m.map_resources = {1, 0, 0, 0};
     f.deposit(0, 1, 0);
     m.RecalculateValues();
-    m.industries = m.corporations = {{1, 0}};
+    m.industries = {{1, 0}};
+    m.corporations = {{1, 0}};
     std::vector<Int> totals{9};
     m.GetMapResources(totals);
     check(totals == std::vector<Int>{9, 1, 0, 0, 0} && m.GetNumResourceType(0) == 1, "map appends");
@@ -591,6 +725,9 @@ void TestReset() {
 int main() {
     try {
         TestLifecycle();
+        TestRestore();
+        TestCorporations();
+        TestOpportunities();
         TestIndustryChanges();
         TestProducts();
         TestGate();

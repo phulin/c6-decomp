@@ -15,13 +15,15 @@ Bind `monopolies::Manager::world` to the [builder](builder.md) and
 `cities` to the [transfer manager](city_transfer.md) for the same founding
 world. After loading definitions, `Initialize` subscribes to eight game
 signals when the economic mode is active and then calls `Reset`. The default
-binding connects pillage, repair and both destruction events to the live
-game. Supply `subscribe` to route all eight events, including construction,
-research, transfer and tile resource visibility. Shutdown clears gameplay
+binding connects construction, research, pillage, repair and both destruction
+events to the live game. Set the game's `signals.build` to the shared builder.
+Supply `subscribe` to route all eight events, including transfer and tile
+resource visibility. Shutdown clears gameplay
 storage before releasing the listeners. Reset clears the
-summaries, totals, 64 player rows, industries and corporations. Supply
-`map_resources` in definition order. XP2 loads these cached totals separately
-at `0x26470f0` during restoration. Recalculation leaves them unchanged.
+summaries, totals, 64 player rows, industries and corporations.
+Sequence 1 of `InitializeVisualState` and `RestoreVisualState` loads
+`map_resources` from the game's map instance in resource definition order,
+including non-luxuries. Recalculation leaves these totals unchanged.
 The parameter defaults come from the fallback arguments at
 `0x29af72e–0x29af7ed`. Supply loaded overrides if the rules change them.
 
@@ -73,8 +75,21 @@ the improvement mode. Deactivation and reactivation leave the stored entries
 unchanged. For corporations the native flag write is to a temporary copy,
 and the industry loops have no persistent store. Destruction removes the
 first matching entry by current plot owner and resource. Industry creation
-permits duplicates. Corporation founding and some construction handlers
-remain external.
+permits duplicates.
+
+The [corporation handlers](functions/corporations.tsv) process construction
+after recalculating ownership. Ordinary improvements can generate industry
+and corporation notices for the tile owner. A takeover opportunity goes
+to the builder without a location. Research checks the hash of
+`TECH_CURRENCY` twice, first for industry opportunities and then for
+corporation opportunities. The latter still require Economics.
+
+Founding replaces existing sites for the same resource through the builder.
+The destruction signal removes the old corporation and updates its owner's
+resource count before the loss report and notification. The new record
+starts with an empty name. The gain report sees the new record. A stale
+entry whose site has no improvement survives the scan. The tests cover
+notification IDs, recipients and sites. Localized text remains external.
 
 Annexation and transfer check the incoming player against the plot's
 current owner. If ownership still differs and that player already has an

@@ -3,6 +3,7 @@
 #include "c6/builder.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/effect_owners.hpp"
+#include "c6/map_instance.hpp"
 #include "c6/player_events.hpp"
 #include "c6/relations.hpp"
 
@@ -55,7 +56,7 @@ const plot_yield::Plot* site(const builder::World& world, Int player, PlotCoord 
     return data.resource == -1 ? nullptr : &data;
 }
 
-void remove_business(std::vector<Business>& businesses, Int player, const plot_yield::Plot* plot) {
+void remove_business(auto& businesses, Int player, const plot_yield::Plot* plot) {
     if (!plot) return;
     const auto match = std::ranges::find_if(businesses, [&](const Business& item) {
         return item.player == player && item.resource == plot->resource;
@@ -64,7 +65,7 @@ void remove_business(std::vector<Business>& businesses, Int player, const plot_y
 }
 
 // The native loops work on a copy. Even a matching record stays unchanged.
-void toggle_copy(const std::vector<Business>& businesses, Int player,
+void toggle_copy(const auto& businesses, Int player,
                  const plot_yield::Plot* plot, bool deactivated) {
     if (!plot || plot->improvement == -1) return;
     for (auto item : businesses) {
@@ -80,6 +81,15 @@ void toggle_copy(const std::vector<Business>& businesses, Int player,
 // Linux XP2 RVA 0x264f800
 ResourceMonopolySummary::ResourceMonopolySummary() : player(-1), count(0) {}
 
+// Linux XP2 RVA 0x264cb80
+Business::Business() : player(-1), resource(-1) {}
+
+// Linux XP2 RVA 0x264cc20
+PlayerCorporation::PlayerCorporation() = default;
+
+// Linux XP2 RVA 0x264cbe0
+PlayerCorporation::PlayerCorporation(const PlayerCorporation&) = default;
+
 // Linux XP2 RVA 0x26469b0
 void Manager::Initialize() {
     SubscribeToSignals();
@@ -93,6 +103,14 @@ void Manager::SubscribeToSignals() {
         if (subscribe) return subscribe(event, *this);
         auto& signals = world->game.grants.game.GetSignals();
         switch (event) {
+        case Signal::constructed:
+            return signals.improvement_constructed.Subscribe(
+                [this](const auto* plot, const auto& params) { OnImprovementConstructed(plot, params); });
+        case Signal::technology_researched:
+            return signals.tech_researched.Subscribe([this](Int player, Int tech) {
+                const auto& live = game(*this);
+                OnTechResearched(valid(live.players, player) ? live.GetPlayer(player) : nullptr, tech);
+            });
         case Signal::pillaged:
             return signals.improvement_pillaged.Subscribe(
                 [this](const auto* plot, Int type) { OnImprovementPillaged(plot, type); });
@@ -140,6 +158,44 @@ void Manager::Uninitialize() {
 void Manager::GetPlayerIndustries(std::vector<Business>& result) const {
     result.clear();
     for (const auto& industry : industries) result.push_back(industry);
+}
+
+// Linux XP2 RVA 0x264a0c0
+void Manager::GetPlayerCorporations(std::vector<PlayerCorporation>& result) const {
+    result.clear();
+    for (const auto& entry : corporations) result.push_back(entry);
+}
+
+// Linux XP2 RVA 0x264bbe0
+std::string Manager::GetCorporationName(Int player, Int resource) const {
+    for (const auto& entry : corporations)
+        if (entry.player == player && entry.resource == resource && !entry.name.empty())
+            return entry.name;
+    return {};
+}
+
+// Linux XP2 RVA 0x264bcd0
+void Manager::SetCorporationName(Int player, Int resource, std::string name) {
+    for (auto& entry : corporations) {
+        if (entry.player != player || entry.resource != resource) continue;
+        entry.name = std::move(name);
+        if (rename_report) rename_report(0xd924d25e, entry.location, player, resource);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2647070
+bool Manager::InitializeVisualState(Int sequence) { return RestoreVisualState(sequence); }
+
+// Linux XP2 RVA 0x2647080
+bool Manager::RestoreVisualState(Int sequence) {
+    if (!IsActive()) return false;
+    if (sequence != 1 || map_resources.empty()) return true;
+    const auto* map = game(*this).map_instance;
+    if (!map || &map->build != world) throw std::logic_error("missing matching economic map");
+    for (Int resource = 0; valid(map_resources, resource); ++resource)
+        map_resources[resource] = map->GetResourceCount(resource);
+    return true;
 }
 
 // Linux XP2 RVA 0x2648440
@@ -488,6 +544,52 @@ void Manager::GetPlayerControlledResources(std::vector<std::vector<Int>>& result
     result = controlled_;
 }
 
+// Linux XP2 RVA 0x2647b60
+void Manager::OnImprovementConstructed(const Map::Plot* plot, const builder::Parameters& params) {
+    RecalculateValues();
+    if (!plot || !valid(world->definitions, params.type)) return;
+    const auto mode = world->definitions[params.type].mode;
+    if (mode == builder::Mode::industry) return EstablishIndustry(params.owner, plot->location);
+    if (mode == builder::Mode::corporation) return FoundCorporation(params.owner, plot->location);
+
+    const auto& tile = world->yields.plots.at(plot->index);
+    const Int resource = tile.resource;
+    if (resource == -1) return;
+    if (world->CanHaveIndustry(params.owner, resource, nullptr) && business_notice)
+        business_notice(0xa31cad92, tile.owner, resource, plot->location);
+    if (!world->CanHaveCorporation(params.owner, resource, nullptr)) return;
+    const Int rival = GetCorporationPlayer(resource);
+    if (rival == -1) {
+        if (business_notice) business_notice(0x9f2162f6, tile.owner, resource, plot->location);
+    } else if (GetNumControlledResources(rival, resource) <
+               GetNumControlledResources(params.owner, resource) && business_notice) {
+        business_notice(0x013eb5b8, params.owner, resource, PlotCoord::Default());
+    }
+}
+
+// Linux XP2 RVA 0x2648580
+void Manager::OnTechResearched(const initialization::Player* player, Int tech) {
+    if (!player) return;
+    const auto& definitions = world->game.grants.techs.definitions;
+    if (!valid(definitions, tech) || !definitions[tech].present) return;
+    const auto& resources = world->yields.defs.resources;
+    // Both passes hash the same literal in XP2. The second still checks the
+    // Economics prerequisite inside CanHaveCorporation.
+    const auto currency = initialization::MakeHash("TECH_CURRENCY");
+    if (definitions[tech].GetTypeHash() == currency) {
+        for (Int i = 0; valid(resources, i); ++i)
+            if (resources[i].class_hash == luxury &&
+                world->CanHaveIndustry(player->GetID(), i, nullptr) && business_notice)
+                business_notice(0xa31cad92, player->GetID(), i, PlotCoord::Default());
+    }
+    if (definitions[tech].GetTypeHash() == currency) {
+        for (Int i = 0; valid(resources, i); ++i)
+            if (resources[i].class_hash == luxury &&
+                world->CanHaveCorporation(player->GetID(), i, nullptr) && business_notice)
+                business_notice(0x9f2162f6, player->GetID(), i, PlotCoord::Default());
+    }
+}
+
 // Linux XP2 RVA 0x26481c0
 void Manager::OnImprovementPillaged(const Map::Plot* plot, Int type) {
     RecalculateValues();
@@ -522,6 +624,41 @@ void Manager::OnImprovementDestroyed(const Map::Plot* plot, Int, Int type, bool)
 void Manager::EstablishIndustry(Int player, PlotCoord location) {
     if (const auto* plot = site(*world, player, location))
         industries.push_back({player, plot->resource});
+}
+
+// Linux XP2 RVA 0x2648ce0
+void Manager::FoundCorporation(Int player, PlotCoord location) {
+    const auto* tile = site(*world, player, location);
+    if (!tile) return;
+    const Int resource = tile->resource;
+    for (std::size_t index = 0; index < corporations.size();) {
+        const auto& current = corporations[index];
+        if (current.resource != resource) {
+            ++index;
+            continue;
+        }
+        const PlayerCorporation old = current;
+        const auto* previous = world->yields.map.GetPlot(old.location);
+        if (!previous || world->yields.plots.at(previous->index).improvement == -1) {
+            ++index;
+            continue;
+        }
+        // Destruction synchronously removes the old record. XP2 checks the
+        // same position again, now occupied by the next corporation.
+        world->SetImprovementType(previous, -1, old.player, -1, false);
+        if (corporation_report)
+            corporation_report(0x92fe2b1f, old.location, old.player, resource,
+                               GetNumControlledResources(old.player, resource));
+        if (valid(world->yields.defs.resources, resource) && business_notice)
+            business_notice(0x4e8a93d6, old.player, resource, old.location);
+    }
+    PlayerCorporation entry;
+    entry.player = player;
+    entry.resource = resource;
+    entry.location = location;
+    corporations.push_back(entry);
+    if (corporation_report)
+        corporation_report(0xe5612b81, location, player, resource, GetNumControlledResources(player, resource));
 }
 
 // Linux XP2 RVA 0x2649940
