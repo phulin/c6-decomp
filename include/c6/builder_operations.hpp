@@ -80,10 +80,8 @@ struct AdjacentParameters final : skip_turn::Parameters {
     bool Read(const unit_operations::Arguments&) override;
 };
 
-struct AdjacentPreview {
+struct AdjacentPreview : Description {
     std::vector<Id> improvements{}, plots{};
-    std::vector<plot_yield::Change> yields{};
-    Id missing_tech = -1, missing_civic = -1;
 };
 
 struct PlantForest final : skip_turn::BaseHandler {

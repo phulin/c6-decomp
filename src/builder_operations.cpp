@@ -209,10 +209,10 @@ bool RemoveImprovement::CanStart(const ops::Manager& manager, const ops::Operati
     return plot.owner != -1 && other && other->suzerain == unit.owner;
 }
 
-// Partial. Observer report omitted.
 // Linux XP2 RVA 0x2da9f50
 void RemoveImprovement::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
     auto& unit = actor(world, manager);
+    world.ReportObserver(manager, unit);
     const auto* p = world.yields.map.GetPlot(unit.operations.location);
     if (!p) throw std::invalid_argument("Remove Improvement requires a placed unit");
     const Id old = world.yields.plots.at(p->index).improvement;
@@ -559,7 +559,6 @@ bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::
     return CanStart(manager, op, location, visible_only, nullptr);
 }
 
-// Partial. Keep candidate lists, positive yields and missing prerequisites. Omit description text.
 // Linux XP2 RVA 0x2dc3cf0
 bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::Operation& op,
                                          std::optional<PlotCoord> location, bool visible_only,
@@ -594,12 +593,7 @@ bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::
             const Id amount = rules.GetYieldFrom(key, change.yield, p, nullptr);
             if (amount > 0) result->yields.push_back({change.yield, amount});
         }
-        const Id yield = rules.defs.types.NameToYieldType(def.appeal_yield);
-        if (valid(rules.defs.yields, yield)) {
-            const Id product = Id(Hash(rules.GetAppeal(*p)) * Hash(def.appeal_percent) * 256u);
-            const Id amount = (product / 100) >> 8;
-            if (amount > 0) result->yields.push_back({yield, amount});
-        }
+        world.Describe(*p, type, *result);
     }
     if (!world.Prerequisites(unit.owner, row.tech, -1)) {
         if (result) result->missing_tech = row.tech;
@@ -620,11 +614,11 @@ bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::
            world.CanHaveImprovement(*p, type, unit.owner, false);
 }
 
-// Partial. Observer, local visibility and city reports omitted.
 // Linux XP2 RVA 0x2dc4730
 void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& node,
                                      ops::StartData& data) const {
     auto& unit = actor(world, manager);
+    world.ReportObserver(manager, unit);
     const Id type = GetImprovementReference(node.parameters ? node.parameters->improvement : -1);
     if (type != -1) {
         const auto& row = world.definitions.at(type);
@@ -638,10 +632,11 @@ void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& nod
             const Id route = routes->GetBestRouteToBuild(target, unit.owner, unit.type);
             routes->SetRouteType(target, route, -1);
         }
-        const auto& bombs = world.State(unit.owner).culture_bombs;
-        if (const auto it = bombs.find(type); it != bombs.end())
-            world.culture_bomb(unit.operations.location, it->second);
+        bool capture_owned;
+        if (world.State(unit.owner).IsCultureBombTrigger(type, &capture_owned))
+            world.culture_bomb(unit.operations.location, capture_owned);
         manager.Send({ops::EventType::started, hash, type});
+        world.ReportBuild(manager, unit);
         const auto* current = map.GetPlot(unit.operations.location);
         if (!current) throw std::invalid_argument("adjacent construction requires a placed unit");
         (void)world.yields.GetVisibleResource(unit.owner, world.yields.plots.at(current->index).resource);
@@ -658,6 +653,7 @@ void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& nod
                 auto inputs = world.game.workers(*city);
                 inputs.city = city->key;
                 city->citizens.ReallocateCitizens(city->city, inputs);
+                if (world.city_report) world.city_report(0xe808a01e, city->key);
             }
         }
         ChangeBuildCharges(unit, -1, manager.effects);

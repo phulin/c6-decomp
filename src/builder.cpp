@@ -2,6 +2,9 @@
 #include "c6/builder.hpp"
 #include "c6/fallout.hpp"
 #include "c6/fortify.hpp"
+#include "c6/monopolies.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/unit_pillage.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -206,6 +209,114 @@ bool World::ValidFeature(Id player, Id type, Id feature) const {
     return false;
 }
 
+bool World::EconomicMode(Id player) const {
+    return economy ? economy->manager.IsAllowedToUse(player) : State(player).economic_mode;
+}
+
+// Linux XP2 RVA 0x2649140
+bool World::CanHaveIndustry(Id player, Id resource, Preview* out) const {
+    if (player == -1 || !economy || !EconomicMode(player)) return false;
+    const auto& business = economy->manager;
+    if (business.HasIndustryOf(player, resource)) {
+        if (out) out->business = BusinessFailure::industry_present;
+        return false;
+    }
+    if (business.HasCorporationOf(player, resource)) {
+        if (out) out->business = BusinessFailure::corporation_present;
+        return false;
+    }
+    if (economy->currency == -1 || !Prerequisites(player, economy->currency, -1) ||
+        !valid(yields.defs.resources, resource) || !valid(business.map_resources, resource)) return false;
+    if (yields.defs.resources[resource].class_hash != 0xa9f06a65) {
+        if (out) out->business = BusinessFailure::not_luxury;
+        return false;
+    }
+    const Id count = business.GetNumControlledResources(player, resource);
+    if (count >= economy->industry_required) return true;
+    if (out) {
+        out->business = BusinessFailure::insufficient_resources;
+        out->required = economy->industry_required;
+        out->controlled = count;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x26494f0
+bool World::CanHaveCorporation(Id player, Id resource, Preview* out) const {
+    if (player == -1 || resource == -1 || !economy || !EconomicMode(player)) return false;
+    const auto& business = economy->manager;
+    for (const auto& rival : business.corporations) {
+        if (rival.resource != resource) continue;
+        if (rival.player == player) {
+            if (out) out->business = BusinessFailure::corporation_present;
+            return false;
+        }
+        const Id theirs = business.GetNumControlledResources(rival.player, resource);
+        const Id ours = business.GetNumControlledResources(player, resource);
+        if (theirs >= ours) {
+            if (out) {
+                out->business = BusinessFailure::rival_corporation;
+                out->required = theirs;
+                out->controlled = ours;
+            }
+            return false;
+        }
+    }
+    if (!business.HasIndustryOf(player, resource)) {
+        if (out) out->business = BusinessFailure::missing_industry;
+        return false;
+    }
+    if (!valid(yields.defs.resources, resource) || economy->economics == -1 ||
+        !Prerequisites(player, economy->economics, -1) || !valid(business.map_resources, resource) ||
+        yields.defs.resources[resource].class_hash != 0xa9f06a65) return false;
+    const Id required = std::min(economy->corporation_required, business.GetNumResourceType(resource));
+    const Id count = business.GetNumControlledResources(player, resource);
+    if (count >= required) return true;
+    if (out) {
+        out->business = BusinessFailure::insufficient_resources;
+        out->required = required;
+        out->controlled = count;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x264a730
+bool World::CanCreateIndustryAt(Id player, Id type, const Plot* p, Preview* out) const {
+    if (!EconomicMode(player) || player == -1 || !p) return false;
+    if (!economy) return economic_allowed(player, type, *p, Mode::industry);
+    const auto& plot = yields.plots.at(p->index);
+    if (plot.owner != player || !CanHaveIndustry(player, plot.resource, out)) return false;
+    const auto* city = CityAt(*p);
+    if (type == -1 || !city) return false;
+    const auto* cities = economy->manager.cities;
+    if (!cities || &cities->cities != &game) throw std::logic_error("missing matching city plots");
+    std::vector<Id> purchased;
+    cities->GetPurchasedPlots(city->key, purchased);
+    for (Id index : purchased) {
+        const auto& other = yields.plots.at(index);
+        if (other.owner != player || other.city_id != city->key.id || other.improvement == -1) continue;
+        if (definitions.at(other.improvement).mode != Mode::ordinary) {
+            if (out) out->city_has_business = true;
+            return false;
+        }
+    }
+    return valid(definitions, type) && definitions[type].mode == Mode::industry &&
+           Compatible(type, plot.resource);
+}
+
+// Linux XP2 RVA 0x264aa30
+bool World::CanFoundCorporationAt(Id player, Id type, const Plot* p, Preview* out) const {
+    if (!EconomicMode(player) || player == -1 || !p) return false;
+    if (!economy) return economic_allowed(player, type, *p, Mode::corporation);
+    const auto& plot = yields.plots.at(p->index);
+    if (!CanHaveCorporation(player, plot.resource, out) ||
+        plot.improvement == -1 || plot.pillaged) return false;
+    const Id existing = GetImprovementReference(plot.improvement);
+    return existing != -1 && definitions.at(existing).mode == Mode::industry &&
+           valid(definitions, type) && definitions[type].mode == Mode::corporation &&
+           Compatible(type, plot.resource);
+}
+
 // Linux XP2 RVA 0x2a398f0
 bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential) const {
     if (!valid(definitions, type)) return false;
@@ -262,7 +373,7 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
     if (row.no_specialty && owner != -1 && neighbor(yields, p, [&](const auto& q) {
         return q.owner == owner && q.IsDistrictComplete() && specialty_districts.contains(q.GetDistrictType());
     })) return false;
-    if (row.mode == Mode::ordinary || !state.economic_mode) {
+    if (row.mode == Mode::ordinary || !EconomicMode(player)) {
         if ((row.domain == Domain::land && plot.IsWater(yields.defs)) ||
             (row.domain == Domain::sea && !plot.IsWater(yields.defs))) return false;
     }
@@ -287,8 +398,8 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
     };
     const Id resource = yields.GetVisibleResource(player, plot.resource);
     if (valid(yields.defs.resources, resource)) {
-        if (row.mode != Mode::ordinary && (!state.economic_mode ||
-            !economic_allowed(player, type, p, row.mode))) return false;
+        if (row.mode == Mode::industry && !CanCreateIndustryAt(player, type, &p, nullptr)) return false;
+        if (row.mode == Mode::corporation && !CanFoundCorporationAt(player, type, &p, nullptr)) return false;
         for (const auto& match : row.resources) {
             if (!valid(yields.defs.resources, match.type) ||
                 yields.defs.resources[match.type].hash != yields.defs.resources[resource].hash) continue;
@@ -443,6 +554,111 @@ void Player::RemoveImprovement(Id index) {
     if (index >= 0) std::erase(improved, index);
 }
 
+// Linux XP2 RVA 0x2a78b50
+bool Player::IsCultureBombTrigger(Id type, bool* capture_owned) const {
+    bool found = false;
+    for (auto [improvement, capture] : culture_bombs) {
+        if (improvement != type) continue;
+        if (!capture_owned) return true;
+        if (capture) {
+            *capture_owned = true;
+            return true;
+        }
+        found = true;
+    }
+    if (found) *capture_owned = false;
+    return found;
+}
+
+// Linux XP2 RVA 0x2be4ab0
+bool CultureBomb::AcquireCultureBombTile(found_city::Record& city, PlotCoord target, PlotCoord center) {
+    const auto* p = world.yields.map.GetPlot(target);
+    if (!p) return false;
+    auto& plot = world.yields.plots.at(p->index);
+    const Id previous = plot.owner;
+    const Id owner = city.key.owner;
+    const auto annex = [&] {
+        world.game.AnnexPlot(city, target);
+        // Without the improvement entry manager, founding only updates its own plot view.
+        if (!world.game.grants.entry) {
+            const auto& live = world.game.plots.at(p->index);
+            plot.owner = static_cast<std::int8_t>(live.owner);
+            plot.city_id = live.purchased ? live.purchased->id : initialization::none;
+            plot.improvement = static_cast<std::int16_t>(live.improvement);
+        }
+    };
+    if (previous == -1) {
+        annex();
+        return true;
+    }
+    auto* prior = world.CityAt(*p);
+    const auto& religion = world.game.grants.players.at(owner).religion;
+    auto& religions = world.game.religions;
+    const Id majority = religion.GetReligionInMajorityOfCities(religions);
+    const bool convert = converts_city.contains(owner) && religion.HasCreatedReligion(religions) &&
+                         prior && prior->faith.GetMajorityReligion() != majority;
+    Id wonder = -1, improvement = -1;
+    const Id district = plot.GetDistrictType();
+    if (district != -1 || world.tiles.at(p->index).national_park) {
+        if (plot.wonder != -1) {
+            if (world.yields.IsWonderComplete(plot) || !prior) return false;
+            wonder = plot.wonder;
+            remove_wonder(*prior, wonder);
+        } else {
+            if (district == -1 || plot.IsDistrictComplete() || !prior) return false;
+            remove_district(*prior, district);
+            dequeue_district(*prior, district);
+        }
+        annex();
+    } else if (plot.improvement != -1) {
+        improvement = plot.improvement;
+        const bool damaged = plot.pillaged;
+        world.SetImprovementType(p, -1, -1, -1, false);
+        annex();
+        if (world.CanBuildImprovement(improvement, owner, -1, false)) {
+            world.SetImprovementType(p, improvement, owner, -1, false);
+            if (damaged) {
+                if (!pillage) throw std::logic_error("culture bomb requires improvement pillage handler");
+                pillage->SetImprovementPillaged(p, true, -1);
+            }
+            auto inputs = world.game.workers(city);
+            inputs.city = city.key;
+            city.citizens.ReallocateCitizens(city.city, inputs);
+        }
+    } else {
+        annex();
+    }
+    if (convert) {
+        const Id pressure = prior->faith.PressureNeededForMajority(majority);
+        prior->faith.AddReligiousPressure(majority, add(pressure, pressure), -1, religions);
+    }
+    if (change_tiles_bombed) change_tiles_bombed(owner, previous, 1);
+    if (acquired) acquired(owner, target, center, wonder, improvement, previous);
+    return true;
+}
+
+// Linux XP2 RVA 0x2be46c0
+void CultureBomb::DoCultureBombAt(PlotCoord center, bool capture_owned) {
+    const auto& map = world.yields.map;
+    const auto* source = map.GetPlot(center);
+    auto* city = source ? world.CityAt(*source) : nullptr;
+    if (!city) return;
+    const Id owner = city->key.owner;
+    std::vector<Id> recipients;
+    for (Id d = 0; d < 6; ++d) {
+        const auto* target = map.GetAdjacentPlot(center, d);
+        if (!target) continue;
+        const Id previous = world.yields.plots.at(target->index).owner;
+        if (previous == owner || (!capture_owned && previous != -1) ||
+            map.GetPlotDistance(city->identity.location, target->location) > max_buy_range) continue;
+        if (AcquireCultureBombTile(*city, target->location, center) && !contains(recipients, previous))
+            recipients.push_back(previous);
+    }
+    if (notify) {
+        for (Id previous : recipients) notify(0x67fc6cfc, previous, center, owner);
+    }
+}
+
 // Linux XP2 RVA 0x2bc9260
 void World::SetImprovementOwner(const Plot& p, Id owner) {
     auto& old = game.plots.at(p.index).improvement_owner;
@@ -461,6 +677,7 @@ void World::SetImprovementOwner(const Plot& p, Id owner) {
     if (old != -1) {
         sight(old, -1);
         players.at(old).RemoveImprovement(p.index);
+        if (plot_report) plot_report(0xa625c726, p.location, old);
     }
     if (owner != -1 && yields.players.IsValid(owner)) {
         old = static_cast<std::int8_t>(owner);
@@ -469,6 +686,7 @@ void World::SetImprovementOwner(const Plot& p, Id owner) {
     } else {
         old = -1;
     }
+    if (plot_report) plot_report(0xa625c726, p.location, old);
 }
 
 // Linux XP2 RVA 0x2a39130
@@ -481,7 +699,29 @@ void World::SetImprovementType(const Plot* p, Id type, Id owner, Id direction, b
     SetImprovementType(p, Parameters{type, owner, direction, flag});
 }
 
-// Partial. Selected construction and destruction subscribers. Visual updates omitted.
+// Linux XP2 RVA 0x2a39380
+bool World::RestoreVisualState(const Plot& p) {
+    const Id type = yields.plots.at(p.index).improvement;
+    if (type == -1) return true;
+    auto& setup = game.grants.game;
+    if (!setup.visibility_disabled && plot_report)
+        plot_report(0xe5b20b82, p.location, game.plots.at(p.index).improvement_owner);
+    auto* sight = setup.visibility;
+    if (!sight) return true;
+    for (Id player : setup.lists.alive) {
+        if (sight->GetVisibility(player).IsRevealed(p.location))
+            sight->SetRevealedImprovementType(player, p.index, type);
+    }
+    sight->SetRevealedImprovementType(1000, p.index, type);
+    const Id local = setup.local_observer;
+    if (!sight->AreVisibilityUpdateMessagesDisabled() &&
+        sight->GetRevealedImprovementType(local, p.index) == type && plot_report) {
+        const auto state = sight->GetVisibility(local).GetRevealedState(p.index);
+        plot_report(0xf391d7b3, p.location, static_cast<Id>(state));
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2a391d0
 void World::SetImprovementType(const Plot* p, const Parameters& params) {
     if (!p) return;
@@ -505,6 +745,8 @@ void World::SetImprovementType(const Plot* p, const Parameters& params) {
         if (plot.owner != -1 && State(plot.owner).stock)
             OnImprovementDestroyed(plot.owner, p, previous, old, pillaged);
         if (destroyed) destroyed(*p, previous, old, pillaged);
+        if (!game.grants.game.visibility_disabled && plot_report)
+            plot_report(0xb1a27578, p->location, previous);
     }
     write(params.type);
     if (params.type == -1) return;
@@ -515,7 +757,9 @@ void World::SetImprovementType(const Plot* p, const Parameters& params) {
         OnImprovementConstructed(plot.owner, p, params);
     for (const auto& boost : boosts) OnImprovementConstructed(*p, params.type, boost);
     if (constructed) constructed(*p, params);
-    if (calculate_monopolies) calculate_monopolies();
+    RestoreVisualState(*p);
+    if (economy) economy->manager.CalculateResourceMonopolies();
+    else if (calculate_monopolies) calculate_monopolies();
 }
 
 // Linux XP2 RVA 0x20deef0
@@ -591,7 +835,30 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
     return CanStart(manager, op, location, visible_only, nullptr);
 }
 
-// Partial. Retain candidate IDs and positive yield previews, omit localized descriptions.
+// Common suffix of the two explicit improvement previews.
+void World::Describe(const Plot& p, Id type, Description& result) const {
+    const auto& def = yields.defs.improvements.at(type);
+    const Id yield = yields.defs.types.NameToYieldType(def.appeal_yield);
+    if (valid(yields.defs.yields, yield)) {
+        const Id product = Id(Hash(yields.GetAppeal(p)) * Hash(def.appeal_percent) * 256u);
+        const Id amount = (product / 100) >> 8;
+        if (amount > 0) {
+            result.yields.push_back({yield, amount});
+            result.last_yield_from_appeal = true;
+        }
+    }
+    const auto& row = definitions.at(type);
+    if (Id housing = row.housing.GetHousing(); housing > 0) {
+        const Id tiles = row.housing.GetTilesRequired();
+        if (tiles > 0) result.housing = float(housing) / float(tiles);
+        else result.housing = housing;
+    }
+    if (row.defense_modifier > 0) result.defense = row.defense_modifier;
+    // XP2 sends the defense value again when GrantFortification is nonzero.
+    if (row.fortification != 0) result.fortification = row.defense_modifier;
+    if (row.air_slots > 0) result.air_slots = row.air_slots;
+}
+
 // Linux XP2 RVA 0x2dc2230
 bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
                                 std::optional<PlotCoord> location, bool visible_only, Preview* out) const {
@@ -607,7 +874,10 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
     if (type != -1 && world.definitions.at(type).IsBuildOnAdjacentPlot()) return false;
     if (visible_only) return true;
     const auto drought = world.yields.climate.GetActiveDroughtTypeAtPlot(p->index);
-    if (drought != -1 && world.IsDroughtRelatedImprovement(drought, key)) return false;
+    if (drought != -1 && world.IsDroughtRelatedImprovement(drought, key)) {
+        if (out) out->drought = true;
+        return false;
+    }
     const auto matches = [&](const Improvement& definition) {
         return std::ranges::any_of(definition.units,
             [&](const BuildUnit& r) { return world.MatchesUnit(r, unit.type); });
@@ -634,19 +904,69 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
         if (valid(world.yields.defs.resources, resource) &&
             world.Prerequisites(owner, world.yields.defs.resources[resource].tech, -1) &&
             valid(world.consumption, resource) && world.consumption[resource] &&
-            world.CanHaveImprovement(*p, type, owner, false)) {
+            world.CanHaveImprovement(*p, key, owner, false)) {
             const Id rate = world.consumption[resource]->improved_rate;
-            if (rate > 0) out->extraction = rate;
+            if (rate > 0) {
+                out->extraction = rate;
+                out->resource = resource;
+            }
+        }
+        world.Describe(*p, type, *out);
+        if (row.mode != Mode::ordinary && valid(world.yields.defs.resources, plot.resource)) {
+            const auto it = world.resource_effects.find({row.mode, plot.resource});
+            if (it != world.resource_effects.end()) out->resource_effect = it->second;
         }
     }
-    if (!world.Prerequisites(owner, row.tech, row.civic)) return false;
-    if (world.used_great_person_charges && world.used_great_person_charges(unit)) return false;
-    if (row.mode != Mode::ordinary && world.State(owner).economic_mode &&
-        !world.economic_allowed(owner, key, *p, row.mode)) return false;
+    if (!world.Prerequisites(owner, row.tech, -1)) {
+        if (out) out->missing_tech = row.tech;
+        return false;
+    }
+    if (!world.Prerequisites(owner, -1, row.civic)) {
+        if (out) out->missing_civic = row.civic;
+        return false;
+    }
+    if (unit.IsGreatPerson()) {
+        if (world.used_great_person_charges(unit)) {
+            if (out) out->used_action = true;
+            return false;
+        }
+        if (out) out->will_retire = true;
+    }
+    if (row.mode != Mode::ordinary && world.EconomicMode(owner)) {
+        if (row.mode == Mode::industry && !world.CanCreateIndustryAt(owner, key, p, out)) return false;
+        if (row.mode == Mode::corporation && !world.CanFoundCorporationAt(owner, key, p, out)) {
+            // The failure branch retests the requested mode even on an existing industry.
+            if (out) out->needs_industry = true;
+            return false;
+        }
+    }
     return matches(row) && world.CanHaveImprovement(*p, type, owner, false);
 }
 
-// Partial. Observer, local visibility and city reports omitted.
+// Linux XP2 RVA 0x290b9f0
+const visibility::Instance* World::GetLocalPlayerVisibility() const {
+    const auto& setup = game.grants.game;
+    Id player = setup.processor.local_player;
+    if (player == -1) player = setup.local_observer;
+    return setup.visibility ? &setup.visibility->GetVisibility(player) : nullptr;
+}
+
+// Shared report sequence in the operation handlers.
+void World::ReportObserver(ops::Manager& manager, const StartingUnit& unit) const {
+    const Id observer = game.grants.game.local_observer;
+    const auto location = unit.operations.location;
+    if (observer == unit.owner || observer == 1000)
+        manager.Send({ops::EventType(0xb6b48d9c), 0, location.x, location.y});
+}
+
+void World::ReportBuild(ops::Manager& manager, StartingUnit& unit) const {
+    const auto* local = GetLocalPlayerVisibility();
+    if (!local || !game.grants.game.visibility->effects.team_visibility) return;
+    const TurnUnit view{manager.unit, unit.health, unit.operations, {}, nullptr,
+                        unit.operations.location, unit.type};
+    if (local->IsVisible(&view)) manager.Send({ops::EventType(0x981a9186), 0xe74dc69d});
+}
+
 // Linux XP2 RVA 0x2dc32f0
 void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::StartData& data) const {
     const auto owner = manager.context.owner;
@@ -655,6 +975,7 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
     auto& unit = player.units.at(manager.context.unit_id);
     if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
         throw std::invalid_argument("Build Improvement requires the live unit and operation queue");
+    world.ReportObserver(manager, unit);
     const Id type = world.GetImprovementReference(node.parameters ? node.parameters->improvement : -1);
     if (type != -1) {
         const auto& row = world.definitions.at(type);
@@ -662,11 +983,14 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
         const auto* p = map.GetPlot(unit.operations.location);
         if (!p) throw std::invalid_argument("Build Improvement requires a placed unit");
         world.SetImprovementType(p, type, owner, -1, false);
-        const auto& bombs = world.State(owner).culture_bombs;
-        if (const auto it = bombs.find(type); it != bombs.end())
-            world.culture_bomb(unit.operations.location, it->second);
+        bool capture_owned;
+        if (world.State(owner).IsCultureBombTrigger(type, &capture_owned))
+            world.culture_bomb(unit.operations.location, capture_owned);
         manager.Send({ops::EventType::started, hash, type});
-        (void)world.yields.GetVisibleResource(owner, world.yields.plots.at(p->index).resource);
+        world.ReportBuild(manager, unit);
+        const auto* source = map.GetPlot(unit.operations.location);
+        if (!source) throw std::invalid_argument("Build Improvement requires a placed unit");
+        (void)world.yields.GetVisibleResource(owner, world.yields.plots.at(source->index).resource);
         if (row.fortification > 0) {
             for (auto occupant : grants.occupants.GetUnits(unit.operations.location, 0)) {
                 auto& other = grants.players.at(occupant.owner).units.at(occupant.id);
@@ -679,6 +1003,7 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
                 auto inputs = world.game.workers(*city);
                 inputs.city = city->key;
                 city->citizens.ReallocateCitizens(city->city, inputs);
+                if (world.city_report) world.city_report(0xe808a01e, city->key);
             }
         }
         const auto match = std::ranges::find_if(row.units,

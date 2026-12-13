@@ -33,16 +33,16 @@ rva	implementation	test	status	limits
 0x2da6650	c6::builder::PlantForest::MakeRequest	tests/builder_operations.cpp requests	implemented	-
 0x2da6670	c6::builder::PlantForest::GetOperationHash	tests/builder_operations.cpp requests	implemented	-
 0x2da6680	c6::builder::Planting::SetFeatureHasBeenAdded	tests/builder_operations.cpp forest	implemented	-
-0x2da9f50	c6::builder::RemoveImprovement::Start	tests/builder_operations.cpp removal	partial	Observer report omitted. Destruction uses the existing improvement subscribers.
+0x2da9f50	c6::builder::RemoveImprovement::Start	tests/builder_operations.cpp removal	implemented	Destruction uses the shared improvement subscribers.
 0x2daa070	c6::builder::RemoveImprovement::MakeRequest	tests/builder_operations.cpp requests	implemented	-
 0x2dc3ab0	c6::builder::BuildImprovementAdjacent::Register	tests/builder_operations.cpp requests	implemented	-
 0x2dc3ae0	c6::builder::BuildImprovementAdjacent::Create	tests/builder_operations.cpp requests	implemented	-
 0x2dc3b20	c6::builder::BuildImprovementAdjacent::GetOperationType	tests/builder_operations.cpp requests	implemented	-
 0x2dc3bf0	c6::builder::AdjacentParameters::Read	tests/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.
 0x2dc3cc0	c6::builder::BuildImprovementAdjacent::BuildImprovementAdjacent	tests/builder_operations.cpp requests	implemented	-
-0x2dc3cf0	c6::builder::BuildImprovementAdjacent::CanStart	tests/builder_operations.cpp adjacency	partial	Candidate lists, positive yields and prerequisites only. Omits descriptive preview entries.
+0x2dc3cf0	c6::builder::BuildImprovementAdjacent::CanStart	tests/builder_operations.cpp adjacency	implemented	Structured preview values before localization. Supplied fallout permissions.
 0x2dc4690	c6::builder::BuildImprovementAdjacent::GetImprovementReference	tests/builder_operations.cpp requests	implemented	Shares index and hash lookup with BuildImprovement.
-0x2dc4730	c6::builder::BuildImprovementAdjacent::Start	tests/builder_operations.cpp adjacency	partial	Observer, local visibility and city reports omitted. Culture bomb and worker inputs supplied.
+0x2dc4730	c6::builder::BuildImprovementAdjacent::Start	tests/builder_operations.cpp adjacency	implemented	Bind culture bomb, visibility team query, worker inputs and report handlers.
 0x2dc4b70	c6::builder::BuildImprovementAdjacent::MakeRequest	tests/builder_operations.cpp requests	implemented	-
 0x2dc4c60	c6::builder::BuildImprovementAdjacent::MakeParameters	tests/builder_operations.cpp requests	implemented	-
 0x2dc4e50	c6::builder::BuildImprovementAdjacent::CollectAdjacent	tests/builder_operations.cpp adjacency	implemented	Ring visitor. Aligned rule collections required.

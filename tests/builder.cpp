@@ -1,5 +1,10 @@
 #include "c6/builder.hpp"
 #include "c6/luxury.hpp"
+#include "c6/great_grants.hpp"
+#include "c6/eras.hpp"
+#include "c6/monopolies.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/visibility.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -251,13 +256,157 @@ void requests() {
     check(!m.CanStart(request), "wrong builder");
     row.units.push_back({0});
     f.w.used_great_person_charges = [](const StartingUnit&) { return true; };
-    check(!m.CanStart(request), "spent Great Person actions");
+    check(m.CanStart(request), "ordinary builder skips Great Person action check");
     f.w.used_great_person_charges = {};
     m.unit.remaining_q8 = 0;
     check(!m.CanStart(request, {}, true), "exhausted unit");
     m.unit.remaining_q8 = 512;
     SetBuildCharges(f.unit(), 0);
     check(!m.CanStart(request, {}, true), "zero charges");
+}
+
+void previews() {
+    Fixture f;
+    auto m = f.manager();
+    auto& row = f.w.definitions[plantation];
+    row.civic = 0;
+    row.housing = {2, 3};
+    row.defense_modifier = 7;
+    row.fortification = 2;
+    row.air_slots = 3;
+    auto& def = f.defs.improvements[plantation];
+    def.appeal_yield = py::food;
+    def.appeal_percent = 50;
+    f.plot.appeal = 5;
+    Preview out;
+    const auto preview = [&] {
+        out = {};
+        return f.handler.CanStart(m, f.request(plantation), f.p.location, false, &out);
+    };
+    f.w.drought_improvements[3] = {plantation};
+    f.yields.climate.droughts.push_back(py::Drought{3, true, {f.p.index}});
+    check(!preview() && out.drought && out.yields.empty(), "drought blocks preview before yields");
+    f.yields.climate.droughts.clear();
+    check(!preview() && out.missing_tech == irrigation && out.missing_civic == -1 &&
+          out.yields.size() == 2 && out.last_yield_from_appeal && out.yields.back().yield == 0 &&
+          out.yields.back().amount == 2 && std::get<float>(out.housing) == 2.0f / 3.0f &&
+          out.defense == 7 && out.fortification == 7 && out.air_slots == 3,
+          "positive appeal and descriptive values before tech rejection");
+    f.roster().techs.acquired[irrigation] = true;
+    row.housing = {3, 0};
+    f.plot.appeal = -3;
+    row.defense_modifier = -1;
+    row.air_slots = 0;
+    check(!preview() && out.missing_civic == 0 && !out.last_yield_from_appeal &&
+          std::get<Id>(out.housing) == 3 && !out.defense && out.fortification == -1 && !out.air_slots,
+          "whole housing and nonpositive defense in fortification description");
+    f.roster().culture.acquired[0] = true;
+    great_people::GreatPeople people{.individuals = {{0, 0, 2}}};
+    score::Eras scores;
+    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    great_people::GreatGrants grants{f.grants, eras, f.defs};
+    f.w.used_great_person_charges = [&](const StartingUnit& u) { return grants.HasUsedActionCharges(u); };
+    grants.Set(f.unit(), 0, 0, 2);
+    check(preview() && out.will_retire && !out.used_action, "fresh Great Person warning");
+    grants.ChangeActionCharges(f.unit(), -1);
+    check(!preview() && out.used_action && !out.will_retire && !m.CanStart(f.request(plantation)) &&
+          f.plot.improvement == -1 && f.unit().build_charges == 3 && f.gameplay.calls == 601,
+          "spent action rejection without placement or charge loss");
+}
+
+void business() {
+    Fixture f;
+    auto& w = f.w;
+    auto m = f.manager();
+    auto& industry = w.definitions[plantation];
+    industry.mode = Mode::industry;
+    industry.tech = -1;
+    auto& corporation = w.definitions[farm];
+    corporation.mode = Mode::corporation;
+    corporation.resources = {{tobacco}};
+    w.resource_effects[{Mode::industry, tobacco}] = "industry effect";
+    w.resource_effects[{Mode::corporation, tobacco}] = "corporation effect";
+    city_transfer::World cities{f.cities};
+    monopolies::Manager manager;
+    manager.world = &w;
+    manager.cities = &cities;
+    manager.capability = [](Hash) { return true; };
+    manager.allowance = [](Id, Hash) { return 1; };
+    manager.Reset();
+    manager.map_resources[tobacco] = 3;
+    check(!w.CanCreateIndustryAt(0, plantation, &f.p, nullptr), "economic mode disabled");
+    w.economy.emplace(BusinessRules{manager, mining, irrigation, 2, 3});
+    f.game.lists.majors = {0};
+    f.game.players[0].city_order = {Id(capital)};
+    f.cities.plots[f.p.index].purchased = WorkerCityID{0, capital};
+    Preview out;
+    const auto preview = [&](Id id) {
+        out = {};
+        return f.handler.CanStart(m, f.request(id), f.p.location, false, &out);
+    };
+    check(!w.CanHaveIndustry(0, tobacco, &out) && out.business == BusinessFailure::none,
+          "Currency prerequisite");
+    f.roster().techs.acquired[mining] = true;
+    check(!w.CanHaveIndustry(0, iron, &out) && out.business == BusinessFailure::not_luxury,
+          "industry requires luxury");
+    manager.corporations = {{1, tobacco, true}};
+    check(!w.CanHaveCorporation(0, tobacco, &out) && out.business == BusinessFailure::rival_corporation &&
+          out.required == 0 && out.controlled == 0, "tied rival beats missing industry");
+    w.definitions[mine].resources = {{tobacco}};
+    for (Id index : {0, 1}) {
+        f.cities.plots[index].purchased = WorkerCityID{0, capital};
+        auto& deposit = f.yields.plots[index];
+        deposit.owner = 0;
+        deposit.city_id = capital;
+        deposit.resource = tobacco;
+        deposit.improvement = mine;
+        w.tiles[index].resource_count = 1;
+        manager.CalculatePlayerControlledResources();
+        if (!index) check(!w.CanHaveIndustry(0, tobacco, &out) && out.required == 2 &&
+                          out.controlled == 1, "industry needs full quantity");
+    }
+    check(w.CanHaveIndustry(0, tobacco, nullptr), "foreign corporation does not block industry");
+    check(w.CanCreateIndustryAt(0, plantation, &f.p, nullptr) && preview(plantation) &&
+          out.resource_effect == "industry effect", "owned site with matching resource");
+    check(!w.CanFoundCorporationAt(0, farm, &f.p, nullptr) && !preview(farm) && out.needs_industry &&
+          out.resource_effect == "corporation effect", "corporation requires industry");
+    check(out.business == BusinessFailure::missing_industry, "missing player industry");
+    const auto index = f.map.GetAdjacentPlot(f.p.location, 0)->index;
+    f.cities.plots[index].purchased = WorkerCityID{0, capital};
+    auto& other = f.adjacent(0);
+    other.owner = 0;
+    other.city_id = capital;
+    other.improvement = farm;
+    check(!preview(plantation) && out.city_has_business, "same-city corporation blocks industry");
+    other.improvement = plantation;
+    check(!preview(plantation) && out.city_has_business, "same-city industry blocks industry");
+    other.city_id = second;
+    check(preview(plantation) && !out.city_has_business, "different owning city");
+    manager.industries = {{0, tobacco, true}};
+    check(!w.CanHaveIndustry(0, tobacco, &out) && out.business == BusinessFailure::industry_present,
+          "existing industry even if deactivated");
+    check(!w.CanHaveCorporation(0, tobacco, nullptr), "Economics prerequisite");
+    f.roster().techs.acquired[irrigation] = true;
+    check(!w.CanHaveCorporation(0, tobacco, &out) && out.required == 3 && out.controlled == 2,
+          "corporation quantity after defeating rival");
+    manager.map_resources[tobacco] = 2;
+    check(w.CanHaveCorporation(0, tobacco, nullptr), "map supply caps required quantity");
+    f.plot.improvement = plantation;
+    check(w.CanFoundCorporationAt(0, farm, &f.p, nullptr) && preview(farm), "upgrade active industry");
+    f.plot.pillaged = true;
+    check(!preview(farm) && out.needs_industry, "corporation failure rechecks requested mode");
+    f.plot.pillaged = false;
+    manager.corporations.push_back({0, tobacco});
+    check(!preview(farm) && out.needs_industry && out.business == BusinessFailure::corporation_present,
+          "resource eligibility checked before upgrade");
+    manager.corporations.clear();
+    corporation.resources.clear();
+    check(!w.CanFoundCorporationAt(0, farm, &f.p, nullptr), "corporation resource row required");
+    f.plot.improvement = -1;
+    w.SetImprovementType(&f.p, plantation, 0, -1, false);
+    check(manager.GetResourceMonopolyPlayer(tobacco) == 0, "placement recalculates monopolies");
+    f.plot.owner = 1;
+    check(!w.CanCreateIndustryAt(0, plantation, &f.p, nullptr), "foreign industry site");
 }
 
 void eligibility() {
@@ -480,6 +629,58 @@ void placement() {
     check(order == std::vector<Id>{farm, 8, -1, plantation, 8, -1}, "signal and monopoly order");
 }
 
+void revealed_improvements() {
+    Fixture f;
+    auto& w = f.w;
+    auto& game = f.game;
+    game.allocation = game.lists.ever_alive = {0, 1, 2, 3};
+    game.lists.alive = {2, 0, 1};
+    visibility::Manager sight{game};
+    game.visibility = &sight;
+    sight.Initialize(44, 26, true, false);
+    const Id index = f.p.index;
+    game.local_observer = 1;
+    for (Id player : {1, 3}) sight.SetGroupRevealed(visibility::combined, player, index, true);
+    std::vector<std::pair<Hash, Id>> reports;
+    w.plot_report = [&](Hash event, PlotCoord location, Id value) {
+        check(location == f.p.location, "report location");
+        reports.emplace_back(event, value);
+    };
+    check(w.RestoreVisualState(f.p) && reports.empty(), "bare tile skips updates");
+    w.constructed = [&](const Plot&, const Parameters& params) {
+        reports.emplace_back(1, params.type);
+    };
+    w.destroyed = [&](const Plot&, Id, Id type, bool) { reports.emplace_back(2, type); };
+    w.calculate_monopolies = [&] { reports.emplace_back(3, sight.GetRevealedImprovementType(1000, index)); };
+    w.SetImprovementType(&f.p, farm, 0, -1, false);
+    check(sight.GetRevealedImprovementType(0, index) == farm &&
+          sight.GetRevealedImprovementType(1, index) == farm &&
+          sight.GetRevealedImprovementType(2, index) == -1 &&
+          sight.GetRevealedImprovementType(3, index) == -1, "revealed living players only");
+    using Reports = decltype(reports);
+    check(reports == Reports{{0xa625c726, 0}, {1, farm}, {0xe5b20b82, 0},
+          {0xf391d7b3, 1}, {3, farm}}, "observer sees revealed state after cache write");
+    reports.clear();
+    game.visibility_disabled = true;
+    w.SetImprovementType(&f.p, plantation, 0, -1, false);
+    check(sight.GetRevealedImprovementType(1, index) == plantation &&
+          reports == Reports{{0xa625c726, 0}, {0xa625c726, -1}, {2, farm},
+          {0xa625c726, 0}, {1, plantation}, {3, plantation}}, "muted replacement still updates caches");
+    reports.clear();
+    game.visibility_disabled = false;
+    game.local_observer = 2;
+    check(w.RestoreVisualState(f.p) && reports == Reports{{0xe5b20b82, 0}},
+          "unrevealed observer skips state message");
+    game.local_observer = 1000;
+    check(w.RestoreVisualState(f.p) && reports.back() == Reports::value_type{0xf391d7b3, 2},
+          "all-seeing observer");
+    reports.clear();
+    w.SetImprovementType(&f.p, -1, -1, -1, false);
+    check(reports == Reports{{0xa625c726, 0}, {0xa625c726, -1}, {2, plantation}, {0xb1a27578, 0}} &&
+          sight.GetRevealedImprovementType(1, index) == plantation,
+          "destruction reports previous owner after signal without restoring cache");
+}
+
 void resources() {
     Fixture f;
     auto& w = f.w;
@@ -548,6 +749,47 @@ void charges() {
     }
 }
 
+void build_reports() {
+    Fixture f;
+    auto m = f.manager();
+    auto& game = f.game;
+    game.allocation = game.lists.ever_alive = game.lists.alive = {0, 1};
+    visibility::Manager sight{game};
+    check(!f.w.GetLocalPlayerVisibility(), "unbound sight");
+    game.visibility = &sight;
+    sight.Initialize(44, 26, true, false);
+    game.local_observer = 1000;
+    check(f.w.GetLocalPlayerVisibility() == &sight.GetVisibility(1000), "observer fallback");
+    game.processor.local_player = 0;
+    check(f.w.GetLocalPlayerVisibility() == &sight.GetVisibility(0), "local player takes precedence");
+    sight.effects.team_visibility = [&](const TurnUnit& unit) {
+        check(unit.location == f.p.location && unit.type == 0 && &unit.movement == &m.unit,
+              "visible report uses live unit");
+        return false;
+    };
+    ops::StartData data;
+    const ops::Event observer{ops::EventType(0xb6b48d9c), 0, f.p.location.x, f.p.location.y};
+    f.handler.Start(m, ops::Node{f.request(99)}, data);
+    check(data.remove && !data.action && f.events == std::vector<ops::Event>{observer},
+          "report before resolution");
+    f.events.clear();
+    data = {};
+    f.w.city_report = [&](Hash event, WorkerCityID key) {
+        check(event == 0xe808a01e && key == WorkerCityID{0, capital} && f.reallocations == 1 &&
+              f.unit().build_charges == 3, "city report after workers before charges");
+        f.events.push_back({ops::EventType(event)});
+    };
+    f.handler.Start(m, ops::Node{f.request(plantation)}, data);
+    check(f.events == std::vector<ops::Event>{observer,
+          {ops::EventType::started, f.handler.hash, plantation},
+          {ops::EventType(0x981a9186), 0xe74dc69d}, {ops::EventType(0xe808a01e)},
+          {ops::EventType(0xb2176dc4), 0, 2, 3}}, "construction reports in native order");
+    game.processor.local_player = 1;
+    f.events.clear();
+    f.w.ReportBuild(m, f.unit());
+    check(f.events.empty(), "unseen builder despite omniscient observer");
+}
+
 void plantation_capture() {
     Fixture f;
     std::array<ResourceDefinition, 52> defs{};
@@ -605,6 +847,10 @@ void mine_capture() {
     Preview preview;
     check(f.handler.CanStart(m, request, f.p.location, false, &preview) && preview.extraction == 2,
           "improved extraction preview");
+    check(preview.resource == iron, "extraction preview identifies resource");
+    Preview hashed;
+    check(f.handler.CanStart(m, f.request(Id(f.defs.improvements[mine].hash)), f.p.location, false, &hashed) &&
+          !hashed.extraction && hashed.yields.empty(), "preview uses raw key while placement resolves hash");
     w.boosts = {{0x15, mine, 1, -1, true, wheel}, {0xb, mine, 0, iron, false, iron_working},
                 {0x15, mine, 3}, {0xb, mine, 0, tobacco}};
     std::vector<Id> awards;
@@ -638,10 +884,108 @@ void mine_capture() {
     check(awards.size() == 2 && f.gameplay.calls == 601, "boost uses revealed layer without RNG");
 }
 
+void culture_bombs() {
+    Fixture f;
+    auto& city = f.cities.players[0].cities.at(capital);
+    city.identity.location = city.view.location = f.p.location;
+    city.faith.Initialize(city.view);
+    city.faith.majority = 1;
+    f.grants.State(1);
+    f.yields.players.slots[1] = {1, &f.viewer};
+    auto& prior = f.cities.players[1].cities.try_emplace(
+        second, WorkerCityID{1, second}, f.grants.players.at(1).religion).first->second;
+    prior.city.ChangePopulation(1);
+    prior.citizens.plots.resize(2);
+    prior.view.location = {21, 8};
+    prior.faith.Initialize(prior.view);
+    prior.faith.entries = {{-1, 1, 256}};
+    f.religions.religions.Edit().push_back({1, 0, f.p.location});
+    religion::CityReligion* cities[] = {&city.faith, &prior.faith};
+    f.religions.ever_alive_cities = cities;
+    const auto target = [&](Id d) { return f.map.GetAdjacentPlot(f.p.location, d); };
+    for (Id d : {1, 2, 3, 4, 5}) {
+        auto& tile = f.cities.plots[target(d)->index];
+        tile.purchased = prior.key;
+        tile.owner = f.adjacent(d).owner = 1;
+        f.adjacent(d).city_id = second;
+        f.adjacent(d).terrain = 0;
+    }
+    f.w.SetImprovementType(target(2), farm, 1, -1, false);
+    f.w.tiles[target(3)->index].national_park = true;
+    py::DistrictState district{1, true};
+    f.adjacent(4).district = &district;
+    f.adjacent(5).district = &district;
+    f.adjacent(5).wonder = 3;
+    CultureBomb bomb{f.w, 0};
+    bomb.converts_city.insert(0);
+    std::vector<Id> acquired, notified;
+    Id count = 0;
+    bomb.change_tiles_bombed = [&](Id owner, Id previous, Id change) {
+        check(owner == 0 && previous == 1 && change == 1, "culture bomb diplomacy");
+        ++count;
+    };
+    bomb.acquired = [&](Id owner, PlotCoord location, PlotCoord center, Id wonder, Id improvement,
+                        Id previous) {
+        const Id index = f.map.GetPlotIndex(location);
+        check(owner == 0 && previous == 1 && center == f.p.location &&
+              f.yields.plots[index].owner == owner && count == Id(acquired.size()) + 1 &&
+              wonder == (index == target(5)->index ? 3 : -1) &&
+              improvement == (index == target(2)->index ? farm : -1) &&
+              prior.faith.GetMajorityReligion() == 1, "annexation and conversion precede signal");
+        acquired.push_back(index);
+    };
+    bomb.notify = [&](Hash event, Id previous, PlotCoord center, Id owner) {
+        check(event == 0x67fc6cfc && center == f.p.location && owner == 0,
+              "culture bomb notification");
+        notified.push_back(previous);
+    };
+    bomb.remove_wonder = [&](found_city::Record& old, Id building) {
+        check(&old == &prior && building == 3 && f.adjacent(5).owner == 1, "cancel unfinished wonder");
+        f.adjacent(5).wonder = -1;
+        f.adjacent(5).district = nullptr;
+    };
+    bomb.DoCultureBombAt(f.p.location, true);
+    check(notified.empty() && !f.reallocations, "buy distance from city center");
+    bomb.max_buy_range = 1;
+    bomb.DoCultureBombAt(f.p.location, false);
+    check(notified == std::vector<Id>{-1} && acquired.empty() && f.adjacent(0).owner == 0,
+          "unowned annexation skips diplomacy but requests notification");
+    f.w.culture_bomb = [&](PlotCoord center, bool capture) { bomb.DoCultureBombAt(center, capture); };
+    f.w.players[0].culture_bombs = {{plantation, true}};
+    auto m = f.manager();
+    ops::StartData data;
+    f.handler.Start(m, ops::Node{f.request(plantation)}, data);
+    check(data.action && acquired == std::vector<Id>{target(1)->index, target(2)->index, target(5)->index} &&
+          notified == std::vector<Id>{-1, 1} && f.adjacent(2).improvement == farm &&
+          f.cities.plots[target(2)->index].improvement_owner == 0 && f.adjacent(3).owner == 1 &&
+          f.adjacent(4).owner == 1, "ordered acquisition, improvement restoration and grouped notices");
+    check(!bomb.AcquireCultureBombTile(city, target(4)->location, f.p.location), "complete district");
+    district.complete = false;
+    bool removed = false;
+    bomb.remove_district = [&](found_city::Record& old, Id type) {
+        check(&old == &prior && type == 1, "unfinished district");
+        f.adjacent(4).district = nullptr;
+        removed = true;
+    };
+    bomb.dequeue_district = [&](found_city::Record& old, Id type) {
+        check(removed && &old == &prior && type == 1, "district removed before dequeue");
+    };
+    check(bomb.AcquireCultureBombTile(city, target(4)->location, f.p.location) && count == 4 &&
+          f.adjacent(4).owner == 0 && f.gameplay.calls == 601, "direct district acquisition");
+}
+
 void effects() {
     Fixture f;
     auto m = f.manager();
-    f.w.players[0].culture_bombs[plantation] = true;
+    auto& player = f.w.players[0];
+    bool capture = true;
+    player.culture_bombs = {{mine, true}, {plantation, false}};
+    check(!player.IsCultureBombTrigger(farm, &capture) && capture &&
+          player.IsCultureBombTrigger(plantation, nullptr) &&
+          player.IsCultureBombTrigger(plantation, &capture) && !capture, "trigger presence and output");
+    player.culture_bombs.emplace_back(plantation, true);
+    player.culture_bombs.emplace_back(plantation, false);
+    check(player.IsCultureBombTrigger(plantation, &capture) && capture, "any capture trigger wins");
     std::vector<Id> trace;
     f.w.constructed = [&](const Plot&, const Parameters&) { trace.push_back(1); };
     f.w.calculate_monopolies = [&] { trace.push_back(2); };
@@ -664,13 +1008,18 @@ void effects() {
 int main() {
     try {
         requests();
+        previews();
+        business();
         eligibility();
         adjacency();
         placement();
+        revealed_improvements();
         resources();
         charges();
+        build_reports();
         plantation_capture();
         mine_capture();
+        culture_bombs();
         effects();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

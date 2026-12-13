@@ -342,17 +342,21 @@ void removal() {
     f.plot.owner = 0;
     check(legal(), "plot owner");
     f.build.destroyed = [&](const Plot&, Id, Id type, bool) {
-        check(type == 0 && f.events.size() == 1 && m.unit.CanMove(), "destruction before finishing moves");
+        check(type == 0 && f.events.size() == 2 && m.unit.CanMove(), "destruction before finishing moves");
     };
     ops::StartData data;
     handler.Start(m, {}, data);
     check(data.action && data.remove && f.plot.improvement == -1 && !m.unit.CanMove() &&
-          f.unit().build_charges == 1 && f.events == std::vector<ops::Event>{{ops::EventType::started, remove_hash, 0}},
+          f.unit().build_charges == 1 && f.events == std::vector<ops::Event>{
+          {ops::EventType(0xb6b48d9c), 0, home.x, home.y}, {ops::EventType::started, remove_hash, 0}},
           "remove without charge cost");
     data = {};
     handler.Start(m, {}, data);
-    check(data.remove && !data.action && f.events.size() == 1 && f.gameplay.calls == 5,
-          "already cleared target just removes the node");
+    check(data.remove && !data.action && f.events.size() == 3 && f.events.back() == f.events.front() &&
+          f.gameplay.calls == 5, "already cleared target still reports to owner");
+    f.game.local_observer = 1;
+    handler.Start(m, {}, data);
+    check(f.events.size() == 3, "foreign observer skips report");
 }
 
 void route_selection() {
@@ -488,6 +492,39 @@ void route_build() {
     check(data.remove && !data.action && g.events.size() == 1, "missing route at execution");
 }
 
+void captured_improvement() {
+    Fixture f;
+    f.cities.players[0].cities.try_emplace(city_id, WorkerCityID{0, city_id}, f.roster().religion);
+    auto& city = f.cities.players[0].cities.at(city_id);
+    city.city.ChangePopulation(1);
+    city.citizens.plots.resize(2);
+    std::array<WorkerPlot, 2> plots{};
+    std::array<WorkerYield, 2> yields{{{0}, {1}}};
+    plots[0].location = home;
+    plots[1].location = next;
+    Id workers = 0;
+    f.cities.workers = [&](found_city::Record& record) {
+        ++workers;
+        WorkerInputs inputs{record.key, plots, yields};
+        inputs.food_surplus_q8 = [] { return 0; };
+        inputs.get_yield = py::WorkerQuery{f.yields, plots};
+        return inputs;
+    };
+    f.grants.State(1);
+    f.yields.players.slots[1] = {1, &f.viewer};
+    auto& live = f.cities.plots.at(f.target.index);
+    live.owner = f.adjacent.owner = 1;
+    f.build.SetImprovementType(&f.target, 1, 1, -1, false);
+    f.adjacent.pillaged = true;
+    CultureBomb bomb{f.build, 3, &f.pillage};
+    bool restored = false;
+    f.pillage.improvement_changed = [&](const Plot& p, Id type, bool value) {
+        restored = p.index == f.target.index && type == 1 && value && live.improvement_owner == 0;
+    };
+    check(bomb.AcquireCultureBombTile(city, next, home) && restored && f.adjacent.pillaged &&
+          f.adjacent.improvement == 1 && workers == 2, "restore pillage damage after changing owner");
+}
+
 void adjacency() {
     Fixture f;
     BuildImprovementAdjacent handler(f.build, &f.routes);
@@ -514,9 +551,15 @@ void adjacency() {
     f.defs.improvements[0].appeal_yield = py::food;
     f.defs.improvements[0].appeal_percent = 50;
     f.adjacent.appeal = 5;
+    row.housing = {1, 2};
+    row.defense_modifier = 4;
+    row.fortification = 1;
+    row.air_slots = 2;
     check(handler.CanStart(m, request, home, true) && !handler.CanStart(m, request, home, false, &preview) &&
           preview.missing_tech == 0 && preview.yields.size() == 2 && preview.yields[0].amount == 2 &&
-          preview.yields[1].amount == 2, "preview yields before tech");
+          preview.yields[1].amount == 2 && preview.last_yield_from_appeal &&
+          std::get<float>(preview.housing) == 0.5f && preview.defense == 4 &&
+          preview.fortification == 4 && preview.air_slots == 2, "target description before tech");
     f.roster().techs.acquired[0] = true;
     check(!handler.CanStart(m, request, home, false, &preview) && preview.missing_civic == 0, "missing civic");
     f.roster().culture.acquired[0] = true;
@@ -570,21 +613,30 @@ void adjacency() {
         check(p == next && type == 0 && owner == -1, "free route under impassable improvement");
         order.push_back(2);
     };
-    f.build.players[0].culture_bombs[0] = true;
+    f.game.visibility = &f.sight;
+    f.sight.effects.team_visibility = [](const TurnUnit&) { return false; };
+    f.build.city_report = [&](Hash event, WorkerCityID key) {
+        check(event == 0xe808a01e && key == city.key && f.unit().build_charges == 2,
+              "target city report before charge");
+        order.push_back(5);
+    };
+    const ops::Event observer{ops::EventType(0xb6b48d9c), 0, home.x, home.y};
+    f.build.players[0].culture_bombs = {{0, true}};
     f.build.culture_bomb = [&](PlotCoord p, bool flag) {
-        check(p == home && flag && f.events.empty(), "culture bomb uses builder location");
+        check(p == home && flag && f.events == std::vector<ops::Event>{observer}, "culture bomb uses builder location");
         order.push_back(3);
     };
     ops::StartData data;
     handler.Start(m, request, data);
     check(data.action && data.remove && f.unit().build_charges == 1 && !m.unit.CanMove() &&
           f.plot.improvement == -1 && f.adjacent.improvement == 0 && f.unit().operations.fortify_turns == 0 &&
-          order == std::vector<Id>{1, 2, 3, 4} && f.events.size() == 3 &&
-          f.events.front() == ops::Event{ops::EventType::started, adjacent_hash, 0} &&
+          order == std::vector<Id>{1, 2, 3, 4, 5} && f.events.size() == 5 &&
+          f.events[0] == observer && f.events[1] == ops::Event{ops::EventType::started, adjacent_hash, 0} &&
+          f.events[2] == ops::Event{ops::EventType(0x981a9186), 0xe74dc69d} &&
           f.events.back().type == charges && f.gameplay.calls == 5, "adjacent effects and unconditional charge");
     data = {};
     handler.Start(m, {}, data);
-    check(!data.action && data.remove && f.events.size() == 3, "unknown improvement");
+    check(!data.action && data.remove && f.events.size() == 6 && f.events.back() == observer, "unknown improvement");
     for (Id kind = 0; kind < 3; ++kind) {
         Fixture g;
         auto other = g.manager();
@@ -610,6 +662,7 @@ int main() {
         route_selection();
         route_build();
         adjacency();
+        captured_improvement();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

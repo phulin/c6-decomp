@@ -4,7 +4,12 @@
 #include "c6/plot_yield.hpp"
 #include "c6/stockpile.hpp"
 
+#include <variant>
+
 namespace c6::world { struct Fallout; }
+namespace c6::monopolies { struct Manager; }
+namespace c6::unit_pillage { struct World; }
+namespace c6::visibility { struct Instance; }
 
 namespace c6::builder {
 
@@ -54,6 +59,8 @@ struct Improvement {
     Id dispersal_gold = 0;
     Hash on_remove = 0;
     bool removable = false, allow_impassable_movement = false;
+    ImprovementHousingRule housing{};
+    Id defense_modifier = 0, air_slots = 0;
     [[nodiscard]] bool IsRemovable() const;
     [[nodiscard]] bool IsBuildOnAdjacentPlot() const;
     [[nodiscard]] bool IsAllowImpassableMovement() const;
@@ -89,7 +96,8 @@ struct Player {
     std::set<Id> allowed{}, open_borders_from{}, trainable{};
     std::map<Hash, std::set<Id>> city_allowed{};
     std::map<Hash, std::set<std::pair<Id, Id>>> city_terrains{}; // Improvement, terrain
-    std::map<Id, bool> culture_bombs{};
+    std::vector<std::pair<Id, bool>> culture_bombs{}; // Improvement, may capture owned plots
+    [[nodiscard]] bool IsCultureBombTrigger(Id type, bool* capture_owned) const;
     bool economic_mode = false;
     PlayerResources* stock = nullptr;
     ResourceEffects effects{};
@@ -105,11 +113,36 @@ struct Boost {
     Id technology = -1, civic = -1;
 };
 
-struct Preview {
+// Values sent to the preview description and rejection entries before localization.
+struct Description {
+    std::vector<plot_yield::Change> yields{};
+    bool last_yield_from_appeal = false;
+    std::variant<std::monostate, Id, float> housing{};
+    std::optional<Id> defense{}, fortification{}, air_slots{};
+    Id missing_tech = -1, missing_civic = -1;
+};
+
+enum class BusinessFailure {
+    none, industry_present, corporation_present, not_luxury, insufficient_resources,
+    rival_corporation, missing_industry
+};
+
+struct BusinessRules {
+    monopolies::Manager& manager;
+    Id currency, economics; // Resolved technology indices
+    Id industry_required, corporation_required;
+};
+
+struct Preview : Description {
     std::vector<Id> candidates{};
     Id best = -1;
-    std::vector<plot_yield::Change> yields{};
     std::optional<Id> extraction{};
+    Id resource = -1;
+    std::optional<std::string> resource_effect{};
+    bool drought = false, used_action = false, will_retire = false;
+    bool city_has_business = false, needs_industry = false;
+    BusinessFailure business = BusinessFailure::none;
+    Id required = 0, controlled = 0;
 };
 
 struct World {
@@ -128,12 +161,16 @@ struct World {
     const world::Fallout* fallout = nullptr;
     [[nodiscard]] bool HasFallout(Id plot) const;
     std::function<bool(Id, Id)> can_work_fallout{};
-    std::function<bool(Id, Id, const Plot&, Mode)> economic_allowed{};
+    std::map<std::pair<Mode, Id>, std::string> resource_effects{}; // Mode and raw resource to localization key
+    std::optional<BusinessRules> economy{};
+    std::function<bool(Id, Id, const Plot&, Mode)> economic_allowed{}; // Fallback without live rules
     std::function<Id(const Plot&, const StartingUnit&, bool)> city_build_ai{};
     std::function<bool(const StartingUnit&)> used_great_person_charges{};
     std::function<void(Id, Id, Id)> visibility{}; // Player, index, delta
     std::function<void(const Plot&, Id, Id, bool)> destroyed{};
     std::function<void(const Plot&, const Parameters&)> constructed{};
+    std::function<void(Hash, PlotCoord, Id)> plot_report{};
+    std::function<void(Hash, WorkerCityID)> city_report{};
     std::function<void()> calculate_monopolies{};
     std::function<void(Id, const Boost&)> trigger_boost{};
     std::function<void(PlotCoord, bool)> culture_bomb{};
@@ -142,6 +179,10 @@ struct World {
     [[nodiscard]] Id GetBarbarianCampImprovement() const;
     [[nodiscard]] Id GetImprovementReference(Id key) const;
     [[nodiscard]] bool IsDroughtRelatedImprovement(Id event, Id type) const;
+    [[nodiscard]] bool CanHaveIndustry(Id player, Id resource, Preview*) const;
+    [[nodiscard]] bool CanHaveCorporation(Id player, Id resource, Preview*) const;
+    [[nodiscard]] bool CanCreateIndustryAt(Id player, Id type, const Plot*, Preview*) const;
+    [[nodiscard]] bool CanFoundCorporationAt(Id player, Id type, const Plot*, Preview*) const;
     [[nodiscard]] bool CanEverHave(Id type, Id player) const;
     [[nodiscard]] bool CanBuildImprovement(Id type, Id player, Id unit, bool check_unit) const;
     [[nodiscard]] Id GetCountImprovementsAdjacent(const Plot&, Id type) const;
@@ -163,13 +204,20 @@ struct World {
     void OnImprovementConstructed(const Plot&, Id type, const Boost&);
 
     void SetImprovementOwner(const Plot&, Id owner);
+    bool RestoreVisualState(const Plot&);
+    [[nodiscard]] const visibility::Instance* GetLocalPlayerVisibility() const;
+    void ReportObserver(skip_turn::Manager&, const StartingUnit&) const;
+    void ReportBuild(skip_turn::Manager&, StartingUnit&) const;
     void SetImprovementType(const Plot*, const Parameters&);
     void SetImprovementType(const Plot*, Id type, Id owner, Id direction, bool flag);
     void SetImprovementType(Id x, Id y, Id type, Id owner, Id direction, bool flag);
 
 private:
+    friend struct CultureBomb;
     friend struct BuildImprovement;
     friend struct BuildImprovementAdjacent;
+    [[nodiscard]] bool EconomicMode(Id player) const;
+    void Describe(const Plot&, Id type, Description&) const;
     [[nodiscard]] bool Prerequisites(Id player, Id tech, Id civic) const;
     [[nodiscard]] bool MatchesUnit(const BuildUnit&, Id unit) const;
     [[nodiscard]] bool Compatible(Id type, Id resource) const;
@@ -180,6 +228,19 @@ private:
 [[nodiscard]] Id GetBuildCharges(const StartingUnit&);
 void SetBuildCharges(StartingUnit&, Id value);
 void ChangeBuildCharges(StartingUnit&, Id delta, skip_turn::Effects&);
+
+struct CultureBomb {
+    World& world;
+    Id max_buy_range;
+    unit_pillage::World* pillage = nullptr;
+    std::set<Id> converts_city{};
+    std::function<void(found_city::Record&, Id)> remove_wonder{}, remove_district{}, dequeue_district{};
+    std::function<void(Id, Id, Id)> change_tiles_bombed{}; // Acquirer, previous owner, delta
+    std::function<void(Id, PlotCoord, PlotCoord, Id, Id, Id)> acquired{};
+    std::function<void(Hash, Id, PlotCoord, Id)> notify{}; // Type, previous owner, center, acquirer
+    void DoCultureBombAt(PlotCoord center, bool capture_owned);
+    bool AcquireCultureBombTile(found_city::Record&, PlotCoord target, PlotCoord center);
+};
 
 struct BuildImprovement : skip_turn::BaseHandler {
     static std::unique_ptr<BuildImprovement> Create(World& world);

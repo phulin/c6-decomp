@@ -3,7 +3,8 @@
 [Function records](functions/builder.tsv) cover the Linux XP2 Build Improvement
 operation, plot eligibility and placement, resource changes, a construction boost
 handler and unit charges. This operation builds on the unit's own plot. The
-separate Build Improvement Adjacent operation is outside this component.
+[adjacent operation](builder_operations.md) shares its placement, visibility,
+description and culture bomb logic.
 
 ## Integration
 
@@ -12,8 +13,12 @@ initialized runtime ID. `MakeRequest` finds the handler by hash and allocates
 fresh parameters. The `parameters->improvement` field holds the improvement
 reference separately from [request modifiers](unit_operations.md). Queued copies share
 the same object. The manager supplies no result map. Call the preview overload
-directly with a fresh `Preview` to query choices or positive yield and extraction
-changes. A missing or unresolved reference can list choices but cannot execute.
+directly with a fresh `Preview` to query choices, projected effects and reasons
+for failure. A missing or unresolved reference can list choices but cannot execute.
+The preview represents description and rejection values before localization.
+Bind `used_great_person_charges` to `GreatGrants::HasUsedActionCharges` for
+Great People. A fresh individual produces a retirement warning. The warning
+itself has no effect on the unit's remaining charges.
 
 Bind `builder::World` to a [founding world](found_city.md) and the
 [plot yield rules](plot_yield.md) for the same initialized map. Supply aligned
@@ -37,6 +42,47 @@ of visibility by prerequisite. Supply the boost rows and trigger dispatcher.
 The Iron test dispatches to the existing technology award function. General
 boost requirements and other subscribers remain external.
 
+## Economic rules
+
+Bind `World::economy` to a [monopoly manager](monopolies.md) sharing the same
+world and purchased plots. Supply the resolved Currency and Economics indices
+and the two required resource counts. The manager owns control totals, business
+records, map supply and player allowances. Construction invokes
+`CalculateResourceMonopolies` after revealed improvement updates. Supply the
+game's other signal subscribers to refresh counts and business records. Without
+this binding the caller can still supply the player allowance, site query and
+monopoly calculation.
+
+- `0x2649140` requires Currency, a luxury resource, enough controlled copies and
+  no matching domestic Industry or Corporation. `0x264a730` additionally checks
+  ownership, the resource row and the absence of either business anywhere on
+  the owning city's purchased plots.
+- `0x26494f0` checks each existing Corporation. Ties favor the incumbent.
+  The challenger needs an Industry on the resource, Economics and enough
+  controlled copies, capped by world supply. `0x264aa30` also requires an
+  unpillaged Industry on the target and a compatible Corporation definition.
+  On failure the outer handler rechecks the requested mode and can report
+  a missing Industry even when an Industry occupies the target.
+
+## Culture bombs
+
+Populate the player's ordered trigger list. Any matching true flag enables
+taking owned plots. Bind `World::culture_bomb` to `CultureBomb::DoCultureBombAt`
+with the maximum purchase range and synchronous effects. The six directions
+are processed immediately. Distance uses the source tile's owning city.
+Notifications follow the scan in order of first successful acquisition per
+previous owner, including the unowned sentinel at the send boundary.
+
+`0x2be4ab0` annexes unowned plots directly. Owned plots can require removal of
+unfinished construction or an improvement. A buildable improvement is restored
+after annexation, including its prior pillage state. Bind the pillage manager
+for damaged improvements. The acquiring player can convert the previous city
+by applying twice the pressure needed for a majority. Supply the conversion
+permissions, queue and district removal callbacks, diplomacy accounting and
+signal handlers. The city manager performs [annexation](found_city.md) and
+worker reallocation. Keep the improvement entry manager bound for synchronized
+plot state during annexation signals.
+
 ## Native decisions
 
 - At `0x2dc2230`, movement, positive charges, fallout permission and exclusion
@@ -44,6 +90,10 @@ boost requirements and other subscribers remain external.
   drought test compares the raw request value. Hash lookup at `0x2dc3150`
   treats unsigned values below 2048 as indices. The explicit request checks
   tech, civic, spent Great Person actions, economic rules, unit type and plot.
+  Positive yields and extraction use the raw request value. Appeal uses
+  Q8 arithmetic and housing uses single precision when divided by a positive
+  tile count. A nonzero fortification grant adds a description with the defense
+  modifier as its numeric argument. Actual fortification uses the grant value.
 - The candidate list uses prerequisites, valid units and build permissions.
   It can include improvements illegal on this plot. Independently,
   `0x2dc31b0` requires a vacant plot with a city, accepts the city's AI choice
@@ -60,6 +110,16 @@ boost requirements and other subscribers remain external.
   the center then six directions. Selected resource and boost subscribers run
   synchronously before the supplied construction hook. The relative order of
   all native subscribers is unverified.
+- The inventory classifies `0x2a39380` as presentation, but the function also
+  updates the revealed improvement cache for living players who have revealed
+  the tile and for observer 1000. Disabling visibility messages suppresses
+  plot reports while preserving those writes and the owner reports. Removal
+  alone leaves the cached type to other subscribers.
+- Observer reports use the actor's coordinates before request resolution. Unit
+  visibility uses the local player's sight, falling back to the observer only
+  if the local player is absent. Supply the visibility manager's team visibility
+  query for unit reports. After worker reallocation the city report carries
+  that city's owner and component ID.
 - At `0x2dc32f0`, placement and any culture bomb precede the start report,
   fortification grants and worker reassignment. The first matching unit row
   controls charge consumption, with a default of one charge. Change wraps the
@@ -89,8 +149,9 @@ simulate the preceding production or movement or the full intervening turn.
 The rejection, worker scoring, adjacency, special permissions, final charges,
 signal order and unchanged random state checks are synthetic. No live engine
 comparison was run. The selected paths contain no direct random draw. External
-AI, scripts, sight effects, monopoly calculations, climate and economic queries,
-culture bombs and omitted subscribers may change additional state or use RNG.
-Localized previews and presentation reports are omitted. Definition references
+decisions, scripts, sight effects, annexation, climate and signal subscribers
+may change additional state or use RNG. The new business, cache, culture bomb
+and report tests use synthetic states and pinned disassembly. Localized text
+and report delivery remain external. Definition references
 are resolved on input. Malformed rows, stale city IDs and serialization are
 outside these checks.
