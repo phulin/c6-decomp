@@ -101,7 +101,7 @@ public:
     void Activate();
     void Deactivate();
     [[nodiscard]] bool IsActive() const;
-    [[nodiscard]] bool IsEphemeral() const;
+    [[nodiscard]] virtual bool IsEphemeral() const;
     void Invalidate();
     void SetState(bool notify);
     void SetState(State result, bool notify);
