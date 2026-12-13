@@ -44,7 +44,8 @@ struct GameSignals {
     Signal<Id, WorkerCityID, WorkerCityID> resource_traded;
     Signal<const trade::CityTrade*, Id> trade_post_creating;
     Signal<WorkerCityID, WorkerCityID> route_started;
-    Signal<Id, Id> players_met;
+    Signal<Id, Id> players_met, player_levy_military;
+    Signal<Id, Hash, Id> moment_recorded;
     Signal<Id, Id, Hash, bool> war_declared;
     Signal<Id, Id> peace_declared;
     Signal<const Plot*, Id> feature_removed, feature_placed;

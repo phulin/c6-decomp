@@ -2,6 +2,7 @@
 
 #include "c6/fortify.hpp"
 #include "c6/harvest.hpp"
+#include "c6/player_events.hpp"
 #include "c6/purchase.hpp"
 #include "c6/visibility.hpp"
 
@@ -313,6 +314,7 @@ void State::LevyMilitary(Int owner, Int target) {
     }
     IncrementLevyTurnCounter(target);
     stats->ChangeGoldSpentLevying(cost);
+    grants.game.GetSignals().player_levy_military.Emit(owner, target);
     if (levied) levied(owner, target);
 }
 

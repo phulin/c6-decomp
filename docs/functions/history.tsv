@@ -1,0 +1,37 @@
+rva	implementation	test	status	limits
+0x299e4c0	c6::history::Moment::GetTurn	tests/history.cpp moments	implemented	-
+0x29da1d0	c6::history::Manager::Initialize	tests/history.cpp recording	implemented	Parent bound at construction. Uses supplied variant keys and partial subscriber registration.
+0x29da220	c6::history::Manager::SubscribeToSignals	tests/history.cpp rejection	partial	Three of twelve direct subscriptions and the building dispatcher. Other listeners remain external.
+0x29da450	c6::history::Manager::Uninitialize	tests/history.cpp recording	implemented	-
+0x29da470	c6::history::Manager::UnsubscribeFromSignals	tests/history.cpp rejection	implemented	Dispatchers represented by their registered unsubscribe handles.
+0x29da520	c6::history::Manager::GetMomentList	tests/history.cpp recording	implemented	-
+0x29da530	c6::history::Manager::GetMomentByID	tests/history.cpp recording	implemented	-
+0x29da5d0	c6::history::Manager::GetEraScore	tests/history.cpp recording	implemented	Supplied definitions keyed by moment hash and live pride bonus.
+0x29da970	c6::history::Manager::HandleMoment	tests/history.cpp recording	implemented	Resolved definitions, shared era, game speed and city queries. Excludes archive bookkeeping and presentation.
+0x29dafd0	c6::history::Manager::Reset	tests/history.cpp recording	implemented	-
+0x29db020	c6::history::Manager::EditMomentByID	tests/history.cpp recording	implemented	-
+0x29db620	c6::history::Moment::GetID	tests/history.cpp moments	implemented	-
+0x29db750	c6::history::Moment::GetCityName	tests/history.cpp moments	implemented	-
+0x29dddd0	c6::history::Moment::GetGameEra	tests/history.cpp moments	implemented	-
+0x29dfa10	c6::history::Moment::SetExtraData	tests/history.cpp moments	implemented	-
+0x29dfa60	c6::history::Moment::Moment	tests/history.cpp moments	implemented	-
+0x29dfb00	c6::history::Moment::Moment	tests/history.cpp moments	implemented	-
+0x29dfd30	c6::history::Moment::SetGameData	tests/history.cpp moments	implemented	-
+0x29dfd60	c6::history::Moment::SetID	tests/history.cpp moments	implemented	-
+0x29dfd70	c6::history::Moment::SetEraScore	tests/history.cpp moments	implemented	-
+0x29dfd80	c6::history::Moment::SetHasEverBeenCommemorated	tests/history.cpp moments	implemented	-
+0x29dfe40	c6::history::Moment::SetCityName	tests/history.cpp moments	implemented	-
+0x29e1730	c6::history::Dispatcher::HandleMoment	tests/history.cpp recording	implemented	-
+0x29e1760	c6::history::Dispatcher::HasMoment	tests/history.cpp recording	implemented	-
+0x29e17e0	c6::history::Dispatcher::HasMomentWithData	tests/history.cpp recording	implemented	-
+0x29e1880	c6::history::Dispatcher::HasMomentWithActionPlot	tests/history.cpp recording	implemented	-
+0x29e1f50	c6::history::Manager::SubscribeImprovementDestroyedByUnit	tests/history.cpp camps	implemented	-
+0x29e1fc0	c6::history::Manager::OnImprovementDestroyedByUnit	tests/history.cpp camps	implemented	Live builder definition, unit and city views. Invalid definition or missing owner rejected defensively.
+0x29e2730	c6::history::Manager::SubscribePlayerLevyMilitary	tests/history.cpp levies	implemented	-
+0x29e27a0	c6::history::Manager::OnPlayerLevyMilitary	tests/history.cpp levies	implemented	Bind the capital lookup and relation queries to the live roster.
+0x29e2990	c6::history::Manager::SubscribePlayersMet	tests/history.cpp contacts	implemented	-
+0x29e2a00	c6::history::Manager::OnPlayersMet	tests/history.cpp contacts	implemented	Event player IDs resolve through the roster. Supply World Builder generation state.
+0x29e3ce0	c6::history::BuildingConstructedMomentDispatcher::Initialize	tests/history.cpp buildings	implemented	Definition indices resolved from building and district hashes.
+0x29e84f0	c6::history::Manager::VisitCampNeighbor	tests/history.cpp camps	implemented	First qualifying city in native neighborhood order.
+0x29e8620	c6::history::Manager::VisitLevyNeighbor	tests/history.cpp levies	implemented	Last qualifying enemy major in native neighborhood order.
+0x29e87d0	c6::history::BuildingConstructedMomentDispatcher::OnBuildingConstructed	tests/history.cpp buildings	implemented	Supply both trait collections and the building replacement comparison. Uses live city districts.

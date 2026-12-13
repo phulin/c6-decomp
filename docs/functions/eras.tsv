@@ -144,7 +144,7 @@ rva	implementation	test	status	limits
 0x2999ac0	c6::eras::GameEras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR	tests/eras.cpp TestScoreModifiers	implemented	-
 0x2999b00	c6::eras::GameEras::GetPlayerEraScorePerUnitPromotionEarned	tests/eras.cpp TestScoreModifiers	implemented	-
 0x2999b40	c6::eras::GameEras::Commemorate	tests/eras.cpp TestChoices	implemented	Command legality external, excludes logging
-0x2999d50	c6::eras::GameEras::ComplimentPrideMoment	tests/eras.cpp TestChoices	implemented	History supplied as moment IDs, types and actors
+0x2999d50	c6::eras::GameEras::ComplimentPrideMoment	tests/eras.cpp TestChoices	implemented	Uses live history when bound. Otherwise supply moment IDs, types and actors.
 0x2999e70	c6::eras::GameEras::ChangePlayerAlwaysAllowedCommemorationQuestCount	tests/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
 0x2999ec0	c6::eras::GameEras::Reset	tests/eras.cpp TestShifts	implemented	Initializes all 64 player slots for a fresh game
 0x299a2a0	c6::eras::GameEras::SetGoldenAge	tests/eras.cpp TestAges	implemented	Bound world, signals supplied

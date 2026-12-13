@@ -1,4 +1,5 @@
 #include "c6/eras.hpp"
+#include "c6/history.hpp"
 #include "c6/player_events.hpp"
 #include "c6/city_transfer.hpp"
 
@@ -1158,6 +1159,12 @@ void GameEras::ComplimentPrideMoment(Int player, Int moment) {
     if (std::ranges::find(offered, moment) == offered.end()) return;
     offered.clear();
     if (!game.game_attached) return;
+    if (live_history) {
+        const auto* entry = live_history->GetMomentByID(moment);
+        if (entry && entry->actor != -1 && effects.complimented)
+            effects.complimented(moment, Int(entry->type), player, entry->actor);
+        return;
+    }
     const auto it = moments.find(moment);
     if (it != moments.end() && it->second.actor != -1 && effects.complimented)
         effects.complimented(moment, it->second.type, player, it->second.actor);

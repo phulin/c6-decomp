@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/harvest.hpp"
+#include "c6/history.hpp"
 #include "c6/player_operations.hpp"
 #include "c6/relics.hpp"
 #include "c6/unit_operations.hpp"
@@ -28,16 +29,7 @@ struct AdjustUnitExtractSeaArtifacts {
     bool Remove(Unit&) const;
 };
 
-struct Moment {
-    Hash type;
-    Id actor;
-    PlotCoord location;
-    std::vector<std::pair<Hash, Id>> extra{};
-    [[nodiscard]] Hash GetType() const;
-    [[nodiscard]] Id GetActingPlayerID() const;
-    [[nodiscard]] PlotCoord GetActionPlot() const;
-    [[nodiscard]] Id GetExtraData(Hash key) const;
-};
+using history::Moment;
 
 struct Site {
     Id plot, priority, moment;
@@ -72,6 +64,7 @@ struct World {
 
     // Borrow the ordered history and live route/landmass data for site generation.
     std::span<const Moment> history{};
+    const c6::history::Manager* live_history = nullptr;
     std::span<const unit_pillage::Route> routes{};
     const wonders::World* landmasses = nullptr;
     std::vector<Id> terrain_priority{}, feature_priority{};

@@ -17,6 +17,7 @@
 #include <vector>
 
 namespace c6::city_transfer { struct Player; }
+namespace c6::history { struct Manager; }
 
 namespace c6::eras {
 
@@ -172,6 +173,7 @@ struct GameEras {
     std::vector<Duration> durations{}; // XP1 and XP2 columns resolved by era index
     std::vector<Commemoration> commemorations{};
     std::map<Int, Moment> moments{};
+    const history::Manager* live_history = nullptr;
     std::vector<Difficulty> difficulties{};
     const identity::Context* pressure = nullptr;
     std::array<Player, 64> players{};

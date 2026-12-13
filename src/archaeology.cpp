@@ -117,22 +117,6 @@ bool AdjustUnitExtractSeaArtifacts::Remove(Unit& unit) const {
     return true;
 }
 
-// Linux XP2 RVA 0x2961170
-Hash Moment::GetType() const { return type; }
-
-// Linux XP2 RVA 0x29613e0
-Id Moment::GetActingPlayerID() const { return actor; }
-
-// Linux XP2 RVA 0x2961180
-PlotCoord Moment::GetActionPlot() const { return location; }
-
-// Linux XP2 RVA 0x29dfd90
-Id Moment::GetExtraData(Hash key) const {
-    for (auto [type, value] : extra)
-        if (type == key) return value;
-    return -1;
-}
-
 // Linux XP2 RVA 0x2961340
 Site::Site(Id index, Id value, Id source) : plot(index), priority(value), moment(source) {}
 
@@ -227,6 +211,7 @@ bool World::ClearWithinOneHex(Id plot) const { return !HavePlot(plot) && !HaveAd
 
 // Linux XP2 RVA 0x295fed0
 void World::TrackPlayerUsage(std::span<const Site> sites, Id count) {
+    const auto history = live_history ? std::span(live_history->GetMomentList()) : this->history;
     usage.fill(0);
     for (const auto& site : sites) {
         if (site.moment >= 0) {
@@ -273,6 +258,7 @@ Id World::GetRandomEra(Id era) const {
 
 // Linux XP2 RVA 0x295ffd0
 void World::RecordSite(const Site& site, Id land_resource, Id sea_resource) {
+    const auto history = live_history ? std::span(live_history->GetMomentList()) : this->history;
     const auto& build = harvest.build;
     const auto* plot = build.yields.map.GetPlot(site.plot);
     Id type, first, second, era1, era2;
@@ -307,6 +293,7 @@ bool Site::HigherPriority(const Site& first, const Site& second) {
 
 // Linux XP2 RVA 0x295f060
 void World::GenerateAntiquitySites(bool sea, Id count) {
+    const auto history = live_history ? std::span(live_history->GetMomentList()) : this->history;
     const Id land_resource = site_resource(*this, false);
     const Id sea_resource = site_resource(*this, true);
     auto& generated = sea ? sea_generated : land_generated;

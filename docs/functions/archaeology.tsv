@@ -36,17 +36,17 @@ rva	implementation	test	status	limits
 0x2960470	c6::archaeology::World::WriteRecord	tests/archaeology.cpp records	implemented	-
 0x29604f0	c6::archaeology::World::HaveAdjacentPlot	tests/archaeology.cpp site_rules	implemented	-
 0x2960aa0	c6::archaeology::Site::HigherPriority	tests/archaeology.cpp lifecycle, generate_sites	implemented	Descending signed priority.
-0x2961170	c6::archaeology::Moment::GetType	tests/archaeology.cpp site_history	implemented	-
-0x2961180	c6::archaeology::Moment::GetActionPlot	tests/archaeology.cpp site_history	implemented	-
+0x2961170	c6::history::Moment::GetType	tests/archaeology.cpp site_history	implemented	-
+0x2961180	c6::history::Moment::GetActionPlot	tests/archaeology.cpp site_history	implemented	-
 0x2961340	c6::archaeology::Site::Site	tests/archaeology.cpp site_history	implemented	-
-0x29613e0	c6::archaeology::Moment::GetActingPlayerID	tests/archaeology.cpp site_history	implemented	-
+0x29613e0	c6::history::Moment::GetActingPlayerID	tests/archaeology.cpp site_history	implemented	-
 0x29614a0	c6::archaeology::World::GetPlayerCount	tests/archaeology.cpp site_history	implemented	-
 0x29790f0	c6::archaeology::World::AddArtifactToArchaeologist	tests/archaeology.cpp create_work	implemented	Unit name supplied. Uses live game turn.
 0x2979270	c6::archaeology::World::AddArtifactToBuilding	tests/archaeology.cpp museum	implemented	Supplied city buildings and hero diversion.
 0x2979530	c6::archaeology::World::SetGreatWorkPlayer	tests/archaeology.cpp create_work	implemented	Requires a valid Great Work list index.
 0x297aba0	c6::player_operations::Archaeology::SetArtifactIndex	tests/archaeology.cpp unit_state	implemented	-
 0x297abb0	c6::player_operations::Archaeology::SetGreatWorkIndex	tests/archaeology.cpp unit_state	implemented	-
-0x29dfd90	c6::archaeology::Moment::GetExtraData	tests/archaeology.cpp site_history	implemented	-
+0x29dfd90	c6::history::Moment::GetExtraData	tests/archaeology.cpp site_history	implemented	-
 0x2b59770	c6::player_operations::Archaeology::SetChoosingArtifact	tests/archaeology.cpp unit_state	implemented	-
 0x2ba6c30	c6::archaeology::World::GetNextExtractingArchaeologistID	tests/archaeology.cpp queue_and_choice	implemented	Shared unit roster in recycled slot order.
 0x2c12090	c6::player_operations::Archaeology::Initialize	tests/archaeology.cpp unit_state	implemented	Parent identified by full roster ID.

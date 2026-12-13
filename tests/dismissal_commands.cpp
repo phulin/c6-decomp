@@ -1,5 +1,6 @@
 #include "c6/dismissal_commands.hpp"
 
+#include "c6/player_events.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/visibility.hpp"
 #include "unit_owner_fixture.hpp"
@@ -314,6 +315,9 @@ void costs() {
     auto& treasury = f.grants.State(0).treasury;
     treasury.SetGoldBalance(26 * 256);
     check(!f.state.CanLevyMilitary(0, 1), "equal balance rejected");
+    f.game.GetSignals().player_levy_military.Subscribe([](Id, Id) {
+        check(false, "rejected levy signaled");
+    });
     f.state.LevyMilitary(0, 1);
     check(treasury.GetGoldBalance() == 26 * 256 && f.reports.empty() && !lender.HasLevyActive(),
           "rejection no effects");
@@ -341,7 +345,12 @@ void military() {
     auto* first = f.grants.InitUnit(1, warrior, center);
     auto* second = f.grants.InitUnit(1, warrior, {1, 4});
     auto* civilian = f.grants.InitUnit(1, apostle, {2, 4});
+    bool dispatched = false;
+    f.game.GetSignals().player_levy_military.Subscribe([&](Id owner, Id target) {
+        dispatched = owner == 0 && target == 1 && f.stats.GetGoldSpentLevying() == 80;
+    });
     f.state.levied = [&](Id owner, Id target) {
+        check(dispatched, "game levy signal after stats");
         check(owner == 0 && target == 1 && f.stats.GetGoldSpentLevying() == 80 &&
               f.reports == std::vector<Id>{1}, "counter and stats before signal");
         f.trace += "levied ";
