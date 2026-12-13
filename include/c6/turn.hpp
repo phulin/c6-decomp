@@ -270,6 +270,8 @@ struct PlayerTurnManager {
     improvement_entry::Rules* entry = nullptr;
     gossip::Manager* gossip = nullptr; // Uses upkeep->diplomacy on major deactivation.
     Random& Gameplay() const;
+    PlayerTurnManager(movement::Player& owner, ActivationEffects& effects,
+                      PlayerUpkeep* upkeep = nullptr) noexcept;
     static PlayerTurnManager Initialize(movement::Player& owner, ActivationEffects& effects);
     void Uninitialize() noexcept;
     void Reset() noexcept;
@@ -425,6 +427,15 @@ struct TurnSegments {
     std::vector<bool> disabled;
 
     bool operator==(const TurnSegments&) const = default;
+    [[nodiscard]] Id HashToIndex(std::uint32_t hash) const;
+    [[nodiscard]] std::uint32_t IndexToHash(std::uint32_t index) const;
+    void WriteIndexToHash(std::ostream&, std::uint32_t index) const;
+    std::ostream& WriteSegment(std::ostream&, std::uint32_t index) const;
+    std::istream& ReadSegment(std::istream&, std::uint32_t& index) const;
+    bool WriteIndexHashArray(std::ostream&) const;
+    bool ReadIndexHashArray(std::istream&);
+    std::ostream& Write(std::ostream&) const;
+    std::istream& Read(std::istream&);
     void SetTurnSegmentDisabled(std::uint32_t type, bool value);
     [[nodiscard]] bool IsTurnSegmentDisabled(std::uint32_t type) const;
 };
@@ -582,6 +593,7 @@ public:
     virtual void DoTurn(std::int32_t player) = 0;
     virtual void DoInactiveAITurn(std::int32_t player) = 0;
     virtual void ReportTurn(TurnReport report) = 0;
+    virtual void ReportLastTurnPhaseType(std::uint32_t, initialization::Configuration&) {}
     virtual std::int32_t EndTurnBlockingState(std::int32_t player, bool refresh) = 0;
     virtual bool IsDoneTurn(std::int32_t npc) = 0;
     virtual void DoSetTurnComplete(std::int32_t player, std::uint32_t reason) = 0;
@@ -689,6 +701,15 @@ public:
     bool hotseat = true;
     Autoplay autoplay{};
 
+    // XP2 processor records only. Supply the complete segment catalog in segments.indices.
+    void WritePlayerProcessor(std::ostream&) const;
+    void ReadPlayerProcessor(std::istream&);
+    void WritePhaseProcessor(std::ostream&, const WorldTurnManager* world = nullptr) const;
+    void ReadPhaseProcessor(std::istream&, const initialization::Configuration&,
+                            WorldTurnManager* world = nullptr);
+    void Write(std::ostream&, const WorldTurnManager* world = nullptr) const;
+    void Read(std::istream&, const initialization::Configuration&, WorldTurnManager* world = nullptr);
+    void InitializePostLoad(initialization::Configuration&, TurnEffects&);
     void PostInitialize(bool loaded, const AutoplayEffects&);
     void PlayerTypeChanged(std::int32_t player);
     void SetAsHuman(std::int32_t player, const AutoplayEffects&);

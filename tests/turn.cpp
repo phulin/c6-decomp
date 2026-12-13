@@ -3,6 +3,7 @@
 #include "c6/decision_expiry.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/turn.hpp"
+#include "c6/initialization.hpp"
 #include "c6/improvement_entry.hpp"
 #include "construction_fixture.hpp"
 #include "c6/npc.hpp"
@@ -1013,6 +1014,14 @@ struct Activation : c6::ActivationEffects {
     }
     std::span<const Id> FormationOrder() const override { return formation_order; }
 };
+
+void test_turn_manager_constructor() {
+    Activation host;
+    c6::movement::Player owner;
+    c6::PlayerTurnManager manager{owner, host};
+    check(&manager.player == &owner && &manager.effects == &host && !manager.upkeep &&
+          host.steps.empty() && !host.ai_activations, "constructor binds owner without activation");
+}
 
 void test_influence_map() {
     Activation a;
@@ -2413,6 +2422,327 @@ void test_player_predicates() {
     }
 }
 
+void test_player_processor_stream() {
+    Processor source;
+    source.players[63].needs_activation_event = true;
+    source.players[4].first_activation = true;
+    source.players[9].needs_activation = true;
+    source.players[19].automation_processed = true;
+    source.players[25].turn_complete = true;
+    source.players[1].game_turn_complete = true;
+    source.players[63].phase_updates = 0xabcdef12;
+    source.players[0].turn_updates = 42;
+    source.players[60].ai_updates = UINT32_MAX;
+    source.human_first_activated = true;
+    source.active_count = 2;
+    std::ostringstream out;
+    source.WritePlayerProcessor(out);
+    std::string bytes(1161, '\0');
+    bytes[0] = 2;
+    bytes[4 + 63] = bytes[68 + 4] = bytes[132 + 9] = 1;
+    bytes[196 + 19] = bytes[260 + 25] = bytes[324 + 1] = 1;
+    bytes.replace(388 + 63 * 4, 4, "\x12\xef\xcd\xab");
+    bytes[644] = 42;
+    bytes.replace(900 + 60 * 4, 4, "\xff\xff\xff\xff");
+    bytes[1156] = 2;
+    bytes[1160] = 1;
+    check(out.str() == bytes, "player version, column order, widths and unallocated slots");
+
+    Processor loaded;
+    loaded.players[5] = human;
+    loaded.players[5].active = true;
+    loaded.players[5].simultaneous = true;
+    loaded.players[5].blocking_state = 4;
+    loaded.processing_automation = 17;
+    source.players[5] = loaded.players[5];
+    source.processing_automation = 17;
+    std::istringstream current(bytes + "!");
+    loaded.ReadPlayerProcessor(current);
+    check(current.get() == '!' && source == loaded, "player load changed unsaved instance fields");
+    bytes[0] = 1;
+    bytes.erase(324, 64);
+    std::istringstream old(bytes + "!");
+    loaded.players[1].game_turn_complete = false;
+    loaded.players[7].game_turn_complete = true;
+    loaded.players[0].turn_updates = 0;
+    loaded.ReadPlayerProcessor(old);
+    check(old.get() == '!' && loaded.players[0].turn_updates == 42 &&
+          !loaded.players[1].game_turn_complete && loaded.players[7].game_turn_complete,
+          "v1 preserves existing game completion and reads counters immediately");
+}
+
+void test_segment_stream() {
+    using world::TurnSegments;
+    constexpr std::uint32_t a = 0xff443322, b = 0x01020304, c = 0x22334455;
+    TurnSegments saved{{{a, 0}, {b, 1}}, {true, false}};
+    check(saved.HashToIndex(b) == 1 && saved.HashToIndex(c) == -1 &&
+          saved.IndexToHash(0) == a && saved.IndexToHash(b) == b &&
+          saved.IndexToHash(c) == UINT32_MAX, "segment index, hash and unknown conversions");
+    const std::string first("\x22\x33\x44\xff"), second("\x04\x03\x02\x01");
+    std::ostringstream hashes;
+    saved.WriteIndexToHash(hashes, 0);
+    check(&saved.WriteSegment(hashes, 1) == &hashes && hashes.str() == first + second,
+          "index serialization resolves through the turn segment catalog");
+    TurnSegments loaded{{{c, 0}, {a, 1}}, {true, false}};
+    std::istringstream ids(hashes.str());
+    std::uint32_t id = 42;
+    check(&loaded.ReadSegment(ids, id) == &ids && id == 1, "segment maps to the new index");
+    loaded.ReadSegment(ids, id);
+    check(id == UINT32_MAX, "unknown last segment becomes the invalid index");
+
+    const std::string pairs = std::string("\2\0\0\0", 4) + first + '\1' + second + '\0';
+    std::ostringstream array;
+    check(saved.WriteIndexHashArray(array) && array.str() == pairs,
+          "disabled flags use index order and explicit one-byte values");
+    std::ostringstream list;
+    check(&saved.Write(list) == &list && list.str() == pairs, "index list framing");
+    std::istringstream raw(pairs + '!');
+    check(loaded.ReadIndexHashArray(raw) && loaded.disabled == std::vector<bool>{true, true} &&
+          raw.get() == '!', "array overlay consumes removed hashes and writes to new indices");
+    std::istringstream input(pairs + '!');
+    check(&loaded.Read(input) == &input && loaded.disabled == std::vector<bool>{false, true} &&
+          input.get() == '!', "index list resets missing flags before loading");
+    std::istringstream repeated(std::string("\2\0\0\0", 4) + first + '\1' + first + '\0');
+    saved.Read(repeated);
+    check(saved.disabled == std::vector<bool>{false, false}, "last duplicate wins at index zero");
+    std::istringstream empty(std::string(4, '\0') + '!');
+    loaded.Read(empty);
+    check(loaded.disabled == std::vector<bool>{false, false} && empty.get() == '!',
+          "empty list still resets the full catalog");
+}
+
+void test_phase_processor_stream() {
+    using namespace c6;
+    constexpr auto a = TurnSegment::single_player, b = world::Congress::regular;
+    Processor saved;
+    saved.phase = 1;
+    saved.phase_time_limit = -2;
+    saved.last_valid_phase = a;
+    saved.segments = {{{a, 0}, {b, 1}}, {false, false}};
+    World live;
+    live.manager.congress.segments = {{{b, 1}}, {false, true}};
+    std::ostringstream out;
+    saved.WritePhaseProcessor(out, &live.manager);
+    const std::string bytes("\3\0\0\0\1\0\0\0\xfe\xff\xff\xff\2\0\0\0"
+                            "\x7b\x65\x80\xf9\0\x7b\x66\x2a\xb5\1\x7b\x65\x80\xf9", 30);
+    check(out.str() == bytes && !saved.segments.disabled[1], "phase v3 writes live flags and last hash");
+    initialization::Configuration config;
+    config.game_mode = 0xe75806e8;
+    config.network_phase_type = 42;
+    TurnPhase later{TurnPhase::simultaneous, b, TurnSegment{b}, 42, 9};
+    TurnPhase earlier{TurnPhase::dynamic, a, TurnSegment{a}, 42, -1};
+    config.phase_definitions = std::vector<TurnPhase>{later, {}, earlier};
+    Processor loaded;
+    loaded.segments = {{{a, 1}, {b, 0}}, {}};
+    live.manager.congress.segments.disabled[1] = false;
+    std::istringstream current(bytes + '!');
+    loaded.ReadPhaseProcessor(current, config, &live.manager);
+    check(current.get() == '!' && loaded.phase == 1 && loaded.phase_time_limit == -2 &&
+          loaded.GetPhaseTurnMode() == TurnPhase::simultaneous &&
+          loaded.phases == std::vector<TurnPhase>{earlier, later} && loaded.last_valid_phase == 1 &&
+          loaded.segments.disabled == std::vector<bool>{true, false} &&
+          live.manager.congress.segments.disabled[1], "reload resolves the new catalog and live flags");
+    std::ostringstream remapped;
+    loaded.WritePhaseProcessor(remapped);
+    check(remapped.str().substr(26) == bytes.substr(26), "loaded last index still writes the same hash");
+
+    auto older = bytes.substr(0, 26);
+    older[0] = 2;
+    std::istringstream v2(older + '!');
+    loaded.last_valid_phase = 30;
+    loaded.segments.disabled[0] = false;
+    loaded.ReadPhaseProcessor(v2, config);
+    check(v2.get() == '!' && loaded.last_valid_phase == 30 && loaded.segments.disabled[0],
+          "phase v2 ends after flags and preserves last segment");
+    older.resize(12);
+    older[0] = 1;
+    std::istringstream v1(older + '!');
+    loaded.segments.disabled[0] = false;
+    config.game_mode = 0x0c67cee3;
+    loaded.ReadPhaseProcessor(v1, config, &live.manager);
+    check(v1.get() == '!' && loaded.last_valid_phase == 30 && !loaded.segments.disabled[0] &&
+          live.manager.congress.segments.disabled[1] && loaded.phases == std::vector<TurnPhase>{{}},
+          "phase v1 preserves both flag stores but rebuilds definitions");
+}
+
+void test_processor_stream() {
+    c6::initialization::Configuration config;
+    Processor saved;
+    saved.last_initial_ai[0] = 0x12345678;
+    saved.last_initial_ai[63] = 15;
+    std::swap(saved.turn_order[1], saved.turn_order[63]);
+    saved.last_ai_turn = 71;
+    saved.turn_complete = true;
+    saved.advance_turn = false;
+    saved.players[4].ai_updates = 77;
+    saved.phase_time_limit = 101;
+    std::ostringstream out, nested;
+    saved.Write(out);
+    saved.WritePlayerProcessor(nested);
+    saved.WritePhaseProcessor(nested);
+    auto bytes = out.str();
+    check(bytes.size() == 523 + nested.str().size() && bytes.substr(523) == nested.str() &&
+          bytes.substr(0, 8) == std::string("\2\0\0\0\x78\x56\x34\x12", 8) && bytes[256] == 15 &&
+          bytes[264] == 63 && bytes[512] == 1 &&
+          bytes.substr(516, 7) == std::string("\x47\0\0\0\1\0\1", 7),
+          "game v2 timestamps, order, flags and nested records");
+    Processor loaded;
+    loaded.new_game = false;
+    loaded.needs_update = true;
+    loaded.local_player = 8;
+    loaded.turn = 42;
+    saved.needs_update = true;
+    saved.local_player = 8;
+    saved.turn = 42;
+    std::istringstream current(bytes + '!');
+    loaded.Read(current, config);
+    check(current.get() == '!' && loaded == saved, "game read leaves external state intact");
+    bytes[0] = 1;
+    bytes.erase(522, 1);
+    std::istringstream v1(bytes + '!');
+    loaded.players[4].ai_updates = 0;
+    saved.new_game = false;
+    loaded.Read(v1, config);
+    check(v1.get() == '!' && loaded == saved, "game v1 forces new game false before player record");
+    loaded = {};
+    std::istringstream truncated(bytes.substr(0, 521));
+    bool failed = false;
+    try {
+        loaded.Read(truncated, config);
+    } catch (const std::runtime_error&) {
+        failed = true;
+    }
+    check(failed && loaded.last_ai_turn == 71 && loaded.turn_complete && loaded.new_game,
+          "short read reports failure and preserves earlier writes");
+}
+
+void test_initialize_post_load() {
+    using namespace c6;
+    using enum TurnReport::Type;
+    struct Load : Fixture {
+        std::size_t reports_at_change = 0;
+        unsigned changes = 0;
+        void ReportLastTurnPhaseType(std::uint32_t event, initialization::Configuration& config) override {
+            check(event == 0x2e6f8494 && config.GetLastTurnPhaseType() == config.GetTurnPhaseType(),
+                  "configuration event follows last phase assignment");
+            reports_at_change = reports.size();
+            ++changes;
+        }
+    } f;
+    initialization::Configuration config;
+    check(config.GetLastTurnPhaseType() == UINT32_MAX, "absent last phase type");
+    config.SetLastTurnPhaseType(TurnPhase::local);
+    check(config.GetLastTurnPhaseType() == TurnPhase::local, "stored last phase type");
+    auto& p = f.state;
+    p.phase = 0;
+    p.new_game = false;
+    p.phases[0].mode = TurnPhase::dynamic;
+    p.alive_order = {5, 6, 3, 1, 0, 2, 62, 63};
+    for (Id id : {2, 3, 5, 6}) p.players[id] = human;
+    for (Id id : {5, 3, 1, 62}) p.players[id].active = true;
+    p.active_count = 4;
+    p.players[0].simultaneous = p.players[6].simultaneous = true;
+    p.players[0].needs_activation = p.players[6].needs_activation = true;
+    p.players[5].automation_processed = true;
+    const auto snapshot = p;
+    p.InitializePostLoad(config, f);
+    check(!f.changes && f.reports.empty() && p == snapshot, "matching phase type bypasses migration");
+
+    config.SetLastTurnPhaseType(77);
+    p.InitializePostLoad(config, f);
+    check(f.changes == 1 && f.reports_at_change == 4 && p.active_count == 4 &&
+          p.players[1].active && p.players[62].active && p.players[3].NeedsTurnActivate() &&
+          p.players[5].NeedsTurnActivate() && !p.players[5].automation_processed &&
+          !p.players[2].needs_activation && p.players[0].NeedsTurnActivateUpdate() &&
+          p.players[6].NeedsTurnActivateUpdate(), "keep lowest sequential human and activate simultaneous");
+    check(f.reports == std::vector<TurnReport>{{other_inactive, 5}, {other_inactive, 3},
+              {local_active, 6}, {local_active, 0}} && p.local_player == 0,
+          "migration reports deactivations then activations in living order");
+
+    config.game_mode = 0x10ff95a6;
+    config.SetLastTurnPhaseType(9);
+    p.players[0].simultaneous = false;
+    p.players[0].active = false;
+    p.active_count--;
+    p.InitializePostLoad(config, f);
+    check(f.changes == 2 && f.reports.size() == 4 && p.players[2].NeedsTurnActivate() &&
+          !p.players[0].needs_activation && p.players[6].active && !p.players[62].needs_activation,
+          "cloud adds only later inactive sequential humans and preserves simultaneous players");
+    p.players[1].active = false;
+    p.players[2].needs_activation = false;
+    p.active_count--;
+    config.SetLastTurnPhaseType(9);
+    p.InitializePostLoad(config, f);
+    check(!p.players[2].needs_activation && f.changes == 3, "cloud requires a sequential anchor");
+
+    for (auto flag : {&Processor::new_game, &Processor::advance_turn, &Processor::turn_complete}) {
+        Load blocked;
+        auto& state = blocked.state;
+        state.new_game = false;
+        state.*flag = true;
+        state.phase = 0;
+        state.phases[0].mode = TurnPhase::simultaneous;
+        state.players[1].needs_activation = true;
+        config.SetLastTurnPhaseType(9);
+        state.InitializePostLoad(config, blocked);
+        check(blocked.changes == 1 && blocked.reports.empty() && state.players[1].NeedsTurnActivate(),
+              "each round flag prevents simultaneous activation independently");
+        state.*flag = false;
+        config.SetLastTurnPhaseType(9);
+        state.InitializePostLoad(config, blocked);
+        check(state.active_count == 1 && state.players[1].active && !state.players[0].active &&
+              blocked.changes == 2, "simultaneous activation works without a sequential anchor");
+    }
+}
+
+void restore_decision(const Processor& before, QueuedTurns& after) {
+    std::stringstream data;
+    before.Write(data);
+    c6::initialization::Configuration config;
+    config.SetLastTurnPhaseType(c6::TurnPhase::local);
+    config.phase_definitions = std::vector<c6::TurnPhase>{{}};
+    // Instance state, local configuration and the game turn have their own owners.
+    after.state = Processor{};
+    after.state.turn = before.turn;
+    after.state.local_player = before.local_player;
+    for (std::size_t id = 0; id < before.players.size(); ++id) {
+        auto& to = after.state.players[id];
+        const auto& from = before.players[id];
+        to.valid = from.valid;
+        to.alive = from.alive;
+        to.human = from.human;
+        to.major = from.major;
+        to.active = from.active;
+        to.blocking_state = from.blocking_state;
+        to.simultaneous = from.simultaneous;
+    }
+    after.state.Read(data, config);
+    after.state.InitializePostLoad(config, after);
+}
+
+void test_restored_handoff() {
+    QueuedTurns before, after;
+    before.state.Update(before);
+    before.state.Update(before);
+    check(before.state.PlayerDecisionReady(0, false, false), "save at first human decision");
+    const auto snapshot = after.snapshot();
+    restore_decision(before.state, after);
+    check(before.state == after.state && after.reports.empty() && after.trace.empty(),
+          "ordinary load preserves active human without rerunning activation");
+    before.trace.clear();
+    before.reports.clear();
+    before.complete(0);
+    after.complete(0);
+    check(before.state == after.state && after.state.ActivePlayer() == 1 &&
+          after.state.local_player == 1 && !after.state.PlayerDecisionReady(1, false, false),
+          "restored queued completion leaves the second human waiting for activation");
+    before.state.Update(before);
+    after.state.Update(after);
+    check(before.state == after.state && before.trace == after.trace && before.reports == after.reports &&
+          after.state.PlayerDecisionReady(1, false, false) && after.snapshot() == snapshot,
+          "restored decision matches uninterrupted schedule and preserves inert fixture RNGs");
+}
+
 void test_handoffs() {
     QueuedTurns f;
     auto& state = f.state;
@@ -3719,7 +4049,7 @@ void test_rejections_and_direct_end() {
           "turn increment and both reports wrap in the native word width");
 }
 
-void trace_handoffs() {
+void trace_handoffs(std::ostream& trace, bool restore) {
     QueuedTurns f;
     auto& state = f.state;
     state.Update(f);
@@ -3728,6 +4058,11 @@ void trace_handoffs() {
         for (Id owner : {0, 1}) {
             check(state.PlayerDecisionReady(owner, f.context.HasPendingMessages(), f.ai_processing),
                   "human turn did not become ready");
+            if (restore) {
+                const auto saved = state;
+                restore_decision(saved, f);
+                check(state.PlayerDecisionReady(owner, false, false), "restored human lost readiness");
+            }
             f.complete(owner);
             const Id target = 1 - owner;
             const auto& player = state.players[target];
@@ -3735,7 +4070,7 @@ void trace_handoffs() {
                 check(pass <= 32, "fixture did not progress");
                 const bool pending = f.context.HasPendingMessages();
                 const bool ready = state.PlayerDecisionReady(target, pending, f.ai_processing);
-                std::cout << pass << ' ' << state.turn << ' ' << state.phase << ' '
+                trace << pass << ' ' << state.turn << ' ' << state.phase << ' '
                           << state.local_player << ' ' << pending << ' ' << state.needs_update
                           << ' ' << state.advance_turn << ' ' << f.ai_processing << ' '
                           << state.turn_complete << ' ' << state.IsNewTurn() << ' '
@@ -3761,7 +4096,11 @@ void trace_handoffs() {
 int main(int argc, char** argv) {
     try {
         if (argc == 2 && std::string_view(argv[1]) == "--trace") {
-            trace_handoffs();
+            std::ostringstream uninterrupted, restored;
+            trace_handoffs(uninterrupted, false);
+            trace_handoffs(restored, true);
+            check(uninterrupted.str() == restored.str(), "reload changed handoff observations");
+            std::cout << restored.str();
             return 0;
         }
         check(argc == 1, "expected no arguments or --trace");
@@ -3778,6 +4117,7 @@ int main(int argc, char** argv) {
         test_weather_turn();
         test_world_capabilities();
         test_congress();
+        test_turn_manager_constructor();
         test_influence_map();
         test_visibility_deactivation();
         test_player_activation();
@@ -3804,6 +4144,12 @@ int main(int argc, char** argv) {
         test_barbarian_activation();
         test_unit_resets();
         test_player_predicates();
+        test_player_processor_stream();
+        test_segment_stream();
+        test_phase_processor_stream();
+        test_processor_stream();
+        test_initialize_post_load();
+        test_restored_handoff();
         test_handoffs();
         test_live_diplomacy();
         test_automation_queries();

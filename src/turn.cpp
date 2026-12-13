@@ -153,6 +153,11 @@ void PlayerCities::DoTurnActivate(std::int32_t player) noexcept {
 // Linux XP2 RVA 0x269be70
 void PlayerHeroes::DoTurn() noexcept {}
 
+// Linux XP2 RVA 0x2ba0b10
+PlayerTurnManager::PlayerTurnManager(movement::Player& owner, ActivationEffects& effects,
+                                     PlayerUpkeep* upkeep) noexcept
+    : player(owner), effects(effects), upkeep(upkeep) {}
+
 // Linux XP2 RVA 0x2ba0b30
 PlayerTurnManager PlayerTurnManager::Initialize(movement::Player& owner, ActivationEffects& effects) {
     return {owner, effects};

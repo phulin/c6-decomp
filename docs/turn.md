@@ -33,6 +33,52 @@ must preserve the roster and avoid reentrant scheduler calls. Exceptions from
 effects have no rollback guarantee. Integrating this state and the queue
 into `Game`, snapshots and the CLI is separate work.
 
+## Restoring the scheduler
+
+Use `Processor::Write(out, effects.world)` for the XP2 processor record.
+Supply the full, densely indexed turn segment catalog in
+`processor.segments.indices` and its flags in `disabled`. The bound world's
+Congress flags take precedence for matching hashes, as in phase traversal.
+
+Start with initialized players and configuration. Call
+`Processor::Read(in, config, effects.world)`, then
+`Processor::InitializePostLoad(config, effects)` once player instances and
+their living order are available. Supply the game turn, local player,
+player activity, blocking states and dynamic mode eligibility separately.
+The active count must agree with those instances before the next update.
+RNGs, the message queue, autoplay and the outer save format remain external.
+The CLI snapshot format is unchanged.
+
+| Record | Version and behavior |
+| --- | --- |
+| Game, `0x2a0b120`, `0x2a0b1c0` | Version 2 writes both 64-word arrays, the global AI turn, round completion, advance and new game, then the player and phase records. Older reads clear new game. |
+| Player, `0x2b5a620`, `0x2b5a6f0` | Version 2 writes six arrays of 64 one-byte flags, three arrays of 64 unsigned counters, the active count and the first-human flag. Older reads skip the game completion array and retain its previous contents. |
+| Phase, `0x2a54690`, `0x2a547c0` | Version 3 writes phase index and time limit, a counted list of segment hash and disabled flag pairs added in version 2, then the last valid segment added in version 3. Older reads preserve omitted fields. Supplied phase definitions are filtered and sorted again after reading. |
+
+The segment list resets all flags before reading. Removed definitions
+consume their saved flag, repeated hashes overwrite the same slot and
+index zero is writable during load. At `0x2d51af0`, the last segment can be
+a collection index or an existing type hash. The writer tries an index
+first. Reading at `0x2d4fa00` resolves the hash to a current index, using
+−1 for a missing definition. The result can differ from the hash held by
+an uninterrupted scheduler. Truncated input throws locally after earlier
+field assignments.
+
+At `0x2a0b390`, matching current and last configured phase types skip all
+migration. On a change, the lowest active sequential human ID stays active.
+Other active sequential humans deactivate and queue for another activation.
+In play by cloud, later sequential humans also queue when needed. If new
+game, advance and round completion are all clear, pending simultaneous
+humans activate in living order. The processor then updates configuration
+and reports the last phase type change through the host.
+
+The [function records](functions/turn_stream.tsv) refer to synthetic tests
+based on instructions and version constants from the pinned Linux XP2
+binary. The handoff test saves at player 0's decision, restores into a
+fresh fixture and compares the queued completion and player 1's next
+decision with uninterrupted play. These checks use inert gameplay hooks.
+No native save capture or engine run verified the processor stream.
+
 ## Linux XP2 evidence
 
 RVAs refer to Steam build 15296837, Aspyr 1.0.12.9,
@@ -282,8 +328,10 @@ and city state remain unchanged with inert world hooks.
 
 `tests/turn.py` checks SHA-256 pins for the twelve readiness files and the
 event log under
-`c6-re/artifacts/linux-plantation-luxury/native-1`. The test runs a continuous
-six-round C++ fixture and compares 54 observed boundaries. It checks the
+`c6-re/artifacts/linux-plantation-luxury/native-1`. The test compares the continuous
+six-round C++ fixture with a second pass that reloads the processor before
+each of twelve human completions. It checks that both traces agree, then
+compares the reloaded trace with 54 archived boundaries. It checks the
 turn, phase, local and observed players, target activity, activation status,
 processing flags and player decision readiness. For the twelve pending
 observations it also checks the queued NPC owner and counts policy returns

@@ -159,6 +159,9 @@ struct Configuration {
     [[nodiscard]] Id FindMatchingPlayer(const Slot&) const;
 
     Hash network_phase_type = none;
+    std::optional<Hash> last_turn_phase_type{};
+    [[nodiscard]] Hash GetLastTurnPhaseType() const noexcept;
+    void SetLastTurnPhaseType(Hash type) noexcept;
     std::optional<std::vector<TurnPhase>> phase_definitions{};
     [[nodiscard]] bool IsNetworkMultiplayer() const noexcept;
     [[nodiscard]] Hash GetTurnPhaseType() const noexcept;
