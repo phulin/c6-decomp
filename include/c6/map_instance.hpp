@@ -31,6 +31,7 @@ struct CityManager {
 
 struct CityPlots {
     found_city::World& world;
+    void RestorePlotYieldData();
     [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYieldData(Id) const;
     [[nodiscard]] WorkerCityID GetPurchasedByCityID(PlotCoord) const;
     [[nodiscard]] found_city::Plot& EditAttributes(found_city::Plot&);
@@ -214,6 +215,7 @@ struct Instance {
     Instance& operator=(const Instance&) = delete;
     void Initialize();
     void Initialize(const MapParameters&);
+    void Uninitialize();
     void Reset(const MapParameters&);
     void InitPlots();
     void RestoreMapSize(Hash size) { grid.map_size_ = size; }

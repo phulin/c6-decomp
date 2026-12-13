@@ -336,6 +336,10 @@ bool Initializer::InitializeGame() {
     initializing = true;
     game_state_locks = 0;
     gameplay.Lock();
+    // The simulator initializes the game aggregate here. The native game
+    // constructor (0x266088a) and teardown both set this flag.
+    processor.auto_player_game = true;
+    if (!signals) signals = make_signals();
     effects.Run(Step::create_signals);
     effects.Run(Step::create_game_effects);
     effects.Run(Step::global_parameters);

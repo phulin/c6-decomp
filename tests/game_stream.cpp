@@ -1,0 +1,613 @@
+#include "construction_fixture.hpp"
+#include "c6/deals.hpp"
+#include "c6/elimination.hpp"
+#include "c6/game_stream.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/messages.hpp"
+#include "c6/player_stream.hpp"
+
+#include <algorithm>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+
+namespace {
+using namespace c6;
+using namespace c6::initialization;
+using R = GameRecord;
+using S = RestoreStep;
+using message_stream::Write;
+
+void check(bool value, const char* what) {
+    if (!value) throw std::runtime_error(what);
+}
+
+auto rng(const Random& r) { return std::tuple(r.seed, r.calls, r.resets, r.sync, r.locks); }
+
+struct Fixture : test::ConstructionFixture, TurnEffects {
+    using test::ConstructionFixture::world;
+    messages::Manager messages;
+    messages::Context queue_context{messages, processor, *this};
+    messages::PauseState pause;
+    deals::Context deal_context{};
+    deals::Manager deals{deal_context};
+    PlayerStream players{config};
+    GameStream stream{game, *this, pause, deals};
+    ContextStream context{stream};
+    city_transfer::World transfers{cities};
+    std::map<Id, city_transfer::Player> owners;
+    std::map<Id, city_transfer::Roster> rosters;
+    std::vector<R> records;
+    std::vector<S> steps;
+    std::vector<Id> order, activated;
+    int paused_reports = 0, waits = 0;
+    bool phase_report = false;
+
+    Fixture() {
+        game.messages = &messages;
+        for (auto id : {0, 1, 4}) config.slots[id] = Slot{3, 123, 345, initialization::major};
+        queue_context.broadcast = [&](std::string_view bytes) {
+            queue_context.QueueMessage(processor.local_player, bytes);
+        };
+        stream.write_player = [&](std::ostream& out, const initialization::Player& player) {
+            players.WritePrefix(out, player);
+        };
+        stream.read_player = [&](std::istream& in, initialization::Player& player) {
+            check(players.ReadPrefix(in, player) == 47, "player prefix");
+            auto& owner = owners.try_emplace(player.id, transfers, player.id).first->second;
+            rosters.erase(player.id);
+            rosters.try_emplace(player.id, owner);
+        };
+        stream.write = [&](R record, std::ostream& out) {
+            records.push_back(record);
+            out.put(static_cast<char>(record));
+        };
+        stream.read = [&](R record, std::istream& in) {
+            check(in.get() == static_cast<int>(record), "wrong owner or misaligned stream");
+            records.push_back(record);
+            if (record == R::game_effects) check(waits > 0, "wait for jobs before effects");
+        };
+        stream.run = [&](S step) {
+            steps.push_back(step);
+            if (step == S::analysis) order.push_back(-10);
+            if (step == S::rules) order.push_back(-20);
+            if (step == S::global_ai) order.push_back(-30);
+        };
+        game.player_lifecycle.post_load = [&](PlayerPostLoad step, Id id) {
+            if (step == PlayerPostLoad::targets) order.push_back(id);
+        };
+        stream.leader_type = [&](const initialization::Player& player) {
+            order.push_back(100 + player.id);
+            return 1;
+        };
+    }
+
+    void Run(Step step, Id id, Id) override {
+        if (step == Step::deals) deals.Initialize();
+        if (step == Step::global_defeats) order.push_back(-21);
+        if (step == Step::player_victory) order.push_back(10 + id);
+        if (step == Step::load_gameplay_scripts) order.push_back(-50);
+        if (step == Step::free_cities_player) {
+            if (!rosters.contains(id)) {
+                auto& owner = owners.try_emplace(id, transfers, id).first->second;
+                rosters.try_emplace(id, owner);
+            }
+            order.push_back(200 + id);
+        }
+        if (step == Step::register_xp2_commands)
+            messages.BindTurns(processor, *this, [&] { return pause.IsPaused(); });
+    }
+    void WaitForJobs() override { ++waits; }
+    void ReportLastTurnPhaseType(Hash, Configuration&) override {
+        order.push_back(-40);
+        phase_report = true;
+    }
+    void BeginPlayerTurn(Id) override {}
+    void BeginWorldTurn(Id) override {}
+    void BeginPhase(Id) override {}
+    void DoTurnActivate(Id id, bool) override { activated.push_back(id); }
+    void DoTurn(Id) override {}
+    void DoInactiveAITurn(Id) override {}
+    void ReportTurn(TurnReport r) override {
+        if (r.type == TurnReport::Type::paused_completion) ++paused_reports;
+    }
+    Id EndTurnBlockingState(Id, bool) override { return 0; }
+    bool IsDoneTurn(Id) override { return false; }
+    void DoSetTurnComplete(Id, Hash) override {}
+    bool DoAutomation(Id) override { return false; }
+    void DoTurnDeactivate(Id) override {}
+    void EndPhase(Id) override {}
+    void EndPlayerTurn(Id) override {}
+    void StartEndTurnTimer() override {}
+    double EndTurnSeconds() const override { return 0; }
+    void ReportRound(RoundReport) override {}
+    void BroadcastGameTurnComplete(GameTurnComplete) override {}
+    void EndWorldTurn(Id) override {}
+    bool TestAutoPlayEndTurn() override { return false; }
+    void ProcessPendingDiplomacy() override {}
+
+    void start() {
+        game.InitializeGame();
+        for (Id id : {4, 0, 1}) {
+            game.ManagerInitializePlayer(id, -1)->score = 200 + id;
+            processor.players[id].simultaneous = false;
+        }
+        game.InitializeAliveState(4, false);
+        game.InitializeLists();
+        game.InitializeLocalPlayer();
+        processor.Update(*this);
+        processor.Update(*this);
+        check(queue_context.PlayerDecisionReady(0), "source ready");
+        processor.turn = 333;
+        game.max_turns = 600;
+        gameplay.Initialize(112233);
+        gameplay.Get(19);
+        gameplay.Get(20);
+        gameplay.SetSynchronous(true);
+        gameplay.Reseed(555);
+        deals.next_id = 3321;
+        activated.clear();
+    }
+
+    void complete() {
+        check(!queue_context.RequestEndTurnIfReady(1) && queue_context.RequestEndTurnIfReady(0),
+              "only the active player can queue an order");
+        queue_context.ProcessMessages();
+    }
+};
+
+void lifecycle() {
+    Fixture f;
+    auto& game = f.game;
+    auto& processor = f.processor;
+    processor.autoplay.turns = 9;
+    const auto state = processor;
+    UninitializeAutoplay(processor.autoplay);
+    check(processor == state, "empty autoplay cleanup");
+    UninitializeProcessor(processor);
+    check(processor == state, "processor cleanup only delegates");
+    f.stream.Uninitialize();
+    check(f.steps.empty(), "no shutdown before initialization");
+    f.stream.Reset();
+    check(processor.auto_player_game, "game creation starts with inactive processing suppressed");
+    auto previous = game.signals;
+    game.ManagerInitializePlayer(0, -1);
+    game.game_state_locks = 7;
+    f.processor.turn = 18;
+    f.gameplay.Initialize(8);
+    const auto before = rng(f.gameplay);
+    f.stream.Reset();
+    check(f.steps == std::vector<S>{S::uninitialize_components, S::unsubscribe_lua,
+              S::unsubscribe_map, S::uninitialize_victory, S::uninitialize_analysis,
+              S::destroy_effects, S::uninitialize_summary, S::uninitialize_diplomacy,
+              S::uninitialize_operations, S::uninitialize_combat, S::uninitialize_trade_movement,
+              S::uninitialize_formation_movement, S::uninitialize_map, S::uninitialize_rules,
+              S::clear_keyed_parameters}, "ordered teardown with bound messages and deals");
+    check(game.signals && game.signals != previous && game.manager_initialized && game.initialized &&
+          !game.GetPlayer(0) && !game.game_state_locks && !game.uninitializing &&
+          processor.turn == 1 && rng(f.gameplay) == before, "reset uses base initialization, no reseed");
+    processor.auto_player_game = false;
+    f.stream.Uninitialize();
+    check(processor.auto_player_game && !game.initialized && !game.manager_initialized && !game.uninitializing && !game.signals &&
+          !f.deal_context.registered, "release game-owned state");
+}
+
+void handoff() {
+    Fixture source, loaded;
+    source.start();
+    source.pause.paused = true;
+    std::stringstream bytes;
+    auto snapshot = rng(source.gameplay);
+    check(&(bytes << source.stream) == &bytes && rng(source.gameplay) == snapshot,
+          "save preserves gameplay random");
+    const std::vector<R> expected{R::keyed_parameters, R::map, R::religion, R::global_ai,
+        R::barbarians, R::free_cities, R::trade, R::great_people, R::quests, R::emergencies,
+        R::climate, R::random_events, R::national_parks, R::stats, R::history, R::eras,
+        R::archaeology, R::pairings, R::relations, R::gossip, R::names, R::congress, R::fallout,
+        R::societies, R::heroes, R::economy, R::culture, R::techs, R::properties,
+        R::game_effects, R::notifications, R::summary, R::victory};
+    check(source.records == expected && bytes.str().substr(0, 4) == std::string("\26\0\0\0", 4),
+          "game v22 writer order");
+    bytes.put('!');
+    loaded.gameplay.Initialize(999);
+    loaded.map_rng.Initialize(64);
+    auto map_state = rng(loaded.map_rng);
+    int pause_reports = 0;
+    loaded.pause.changed = [&](Hash, bool) { ++pause_reports; };
+    check(&(bytes >> loaded.stream) == &bytes && bytes.get() == '!' && loaded.records == expected,
+          "save/load stream alignment");
+    check(loaded.steps == std::vector<S>{S::outgoing_visibility, S::plot_yields, S::valid_domains,
+          S::district_domains, S::yield_monitor, S::techs, S::culture, S::heroes, S::analysis,
+          S::rules, S::barbarians, S::global_ai} && loaded.waits == 1 &&
+          loaded.order == std::vector<Id>{-10, 4, 0, 1, -20, -21, 10, 11, 100, 101, -30, -40},
+          "post-load includes eliminated players, victory and leader checks only for living players");
+    check(loaded.processor == source.processor && loaded.activated.empty() && loaded.phase_report &&
+          loaded.game.GetMaxGameTurns() == 600 && loaded.game.players[4].score == 204 &&
+          loaded.deals.next_id == 3321 && rng(loaded.gameplay) == snapshot &&
+          rng(loaded.map_rng) == map_state && !pause_reports && loaded.pause.paused,
+          "continue at same decision without reports, allocation drift or draws");
+    loaded.complete();
+    check(loaded.paused_reports == 1 && loaded.processor == source.processor &&
+          rng(loaded.gameplay) == snapshot, "paused rejection leaves the live decision intact");
+    for (auto* fixture : {&source, &loaded}) {
+        fixture->pause.paused = false;
+        fixture->complete();
+        check(fixture->processor.ActivePlayer() == 1 && !fixture->queue_context.PlayerDecisionReady(1),
+              "end turn hands off before activation");
+        fixture->processor.Update(*fixture);
+        check(fixture->queue_context.PlayerDecisionReady(1) && fixture->activated == std::vector<Id>{1},
+              "next activation exactly once");
+    }
+    check(loaded.processor == source.processor && rng(loaded.gameplay) == snapshot &&
+          rng(loaded.map_rng) == map_state, "restored schedule agrees with uninterrupted schedule");
+    check(loaded.game.GetRandNum(201) == source.game.GetRandNum(201) &&
+          rng(loaded.gameplay) == rng(source.gameplay) && loaded.gameplay.calls == 3,
+          "first subsequent gameplay draw");
+}
+
+void rules() {
+    RuleStream rules;
+    check(rules.PlacementID() == 0xf3e6941e, "placement hash");
+    std::stringstream data;
+    rules.WritePlacement(data);
+    check(data.str() == std::string("\x1e\x94\xe6\xf3\1\0\0\0", 8), "placement hash and version");
+    data.ignore(4);
+    Hash field = 45;
+    rules.ReadPlacement(data, field);
+    check(field == 1, "reader enters after ID");
+    std::stringstream current;
+    rules.Write(current);
+    check(current.str() == std::string("\1\0\0\0\1\0\0\0", 8) + data.str(), "exact rules v1");
+    rules.Read(current, nullptr);
+    check(rules.placement_version == 1, "read placement");
+    std::stringstream wrong;
+    for (auto v : {1u, 17u, 55u, 23u}) Write(wrong, v);
+    rules.Read(wrong, nullptr);
+    check(wrong.tellg() == 12 && rules.placement_version == 1, "unknown v1 ID has no skipped payload");
+    std::stringstream legacy;
+    for (auto v : {2u, 15u, 93u, rules.PlacementID(), 29u, 0u}) Write(legacy, v);
+    std::vector<Hash> looked_up;
+    rules.read_legacy_rule = [&](Hash key, std::istream& in) {
+        looked_up.push_back(key);
+        if (key == 15) in.ignore(4);
+    };
+    rules.Read(legacy, nullptr);
+    check(looked_up == std::vector<Hash>{15, 0} && rules.placement_version == 29 &&
+          legacy.tellg() == 24, "legacy sentinel comes after lookup");
+}
+
+void metadata() {
+    Fixture f;
+    auto& context = f.context;
+    context.SetLoadingState(true);
+    check(context.IsLoading(), "loading setter");
+    context.SetLoadingState(false);
+    check(!context.IsLoading(), "clear loading");
+    auto& index = context.indices;
+    index.SetNoVersion();
+    check(index.GetVersion() == -1, "no index version before v4");
+    std::stringstream versions;
+    index.SaveVersion(versions);
+    Write(versions, 9);
+    check(versions.str() == std::string("\1\0\0\0\11\0\0\0", 8), "writer always saves current version");
+    index.LoadVersion(versions);
+    check(index.GetVersion() == 1, "read index");
+    index.LoadVersion(versions);
+    check(index.GetVersion() == 9, "index read has no version gate");
+    index.InitializePostLoad();
+    check(index.GetVersion() == 1, "post-load resets the version");
+    const auto meta = context.MakeMetaData();
+    check(meta.major == 1 && meta.minor == 0 && meta.guid == "347AB2C4-678F-4AE1-BCC5-211FB7A53AB2",
+          "XP2 identity");
+    check(context.ReadMetaData({1, UINT32_MAX, "347ab2c4-678f-4ae1-bcc5-211fb7a53ab2"}) == 0 &&
+          context.ReadMetaData({0, 0, "00000000-0000-0000-0000-000000000000"}) == 0 &&
+          context.ReadMetaData({2, 0, {}}) == 2 &&
+          context.ReadMetaData({1, 0, "347AB2C4-678F-4AE1-BCC5-211FB7A53AB3"}) == 2,
+          "unsigned major and nonempty GUID are enforced, minor ignored");
+    context.InitializeExistingGame();
+    check(f.steps == std::vector<S>{S::startup_scripts, S::startup_achievements, S::startup_summary} &&
+          f.order == std::vector<Id>{-50}, "script load and startup hooks");
+    f.steps.clear();
+    context.scripting = context.achievements = f.game.game_attached = false;
+    context.InitializeExistingGame();
+    check(f.steps.empty() && f.order.size() == 1, "absent context services");
+}
+
+void context() {
+    Fixture source, target;
+    source.start();
+    std::stringstream data;
+    const auto state = rng(source.gameplay);
+    check(source.context.Write(data) == 0 && source.records.end()[-2] == R::tutorial &&
+          source.records.back() == R::achievements && rng(source.gameplay) == state, "context write");
+    const auto raw = data.str();
+    target.start();
+    const auto prior = target.game.signals;
+    for (int offset : {0, 44, 97}) {
+        auto broken = raw;
+        broken.at(offset) = offset == 0 ? 6 : offset == 44 ? '5' : 2;
+        std::istringstream in(broken);
+        check(target.context.Read(in) == 2 && !target.context.IsLoading() && target.steps.empty() &&
+              target.game.signals == prior && rng(target.gameplay) == state &&
+              target.queue_context.PlayerDecisionReady(0) && in.tellg() == (offset ? 101 : 4),
+              "reject context before index, reset, players or RNG");
+    }
+    const auto read = target.stream.read;
+    target.stream.read = [&](R record, std::istream& in) {
+        check(target.context.IsLoading(), "loading spans all game and trailer records");
+        read(record, in);
+    };
+    check(target.context.Read(data) == 0 && !target.context.IsLoading() &&
+          target.game.signals != prior && target.records == source.records && data.peek() == EOF &&
+          target.processor == source.processor && rng(target.gameplay) == state &&
+          target.order.end()[-2] == -40 && target.order.back() == -50,
+          "context resumes after final processor callback");
+    for (Id version : {1, 2, 3, 4}) {
+        Fixture old;
+        std::stringstream bytes;
+        Write(bytes, version);
+        if (version >= 4) Write(bytes, 7);
+        if (version <= 1) bytes.put(static_cast<char>(R::legacy_configuration));
+        bytes << source.stream;
+        bytes.put(static_cast<char>(R::tutorial));
+        if (version >= 3) bytes.put(static_cast<char>(R::achievements));
+        auto load = old.stream.read;
+        old.stream.read = [&](R record, std::istream& in) {
+            check(old.context.indices.GetVersion() == (version < 4 ? -1 : 7), "historical index");
+            load(record, in);
+        };
+        check(old.context.Read(bytes) == 0 && bytes.peek() == EOF && old.context.indices.GetVersion() == 1 &&
+              rng(old.gameplay) == state && old.records.back() == (version >= 3 ? R::achievements : R::tutorial),
+              "historical context alignment");
+    }
+
+    // Truncation is a local scalar-stream exception. The game reader resets
+    // before the first word and does not roll back already performed work.
+    std::istringstream short_input;
+    try {
+        short_input >> target.stream;
+        throw std::logic_error("truncated game accepted");
+    } catch (const std::runtime_error&) {
+        check(target.game.initialized && target.game.GetAlive().empty() && target.processor.turn == 1 &&
+              rng(target.gameplay) == state, "reset precedes failed version read");
+    }
+}
+
+void history() {
+    for (Id version = 1; version <= 23; ++version) {
+        Fixture f;
+        f.game.InitializeGame();
+        f.gameplay.Initialize(933);
+        f.gameplay.Get(4);
+        f.pause.paused = false;
+        std::stringstream in;
+        auto record = [&](R r) { in.put(static_cast<char>(r)); };
+        Write(in, version);
+        if (version >= 14) f.stream.rules.Write(in);
+        f.processor.Write(in);
+        Write(in, 5);
+        Write(in, 899);
+        WritePlayerID(in, 17);
+        record(R::keyed_parameters);
+        record(R::map);
+        if (version >= 9) record(R::religion);
+        if (version == 14) {
+            f.config.slots[3] = Slot{1, 10, 20, initialization::free_cities};
+            f.game.ManagerInitializePlayer(3, -1);
+        }
+        f.game.WritePlayerManager(in, f.stream.write_player);
+        record(R::global_ai);
+        record(R::barbarians);
+        if (version >= 15) record(R::free_cities);
+        const auto saved = rng(f.gameplay);
+        in << f.gameplay;
+        record(R::trade);
+        record(R::great_people);
+        record(R::quests);
+        if (version >= 13) record(R::emergencies);
+        if (version <= 8) record(R::religion);
+        if (version >= 18) {
+            record(R::climate);
+            record(R::random_events);
+        }
+        if (version >= 8) record(R::national_parks);
+        if (version >= 3) {
+            record(R::stats);
+            record(R::history);
+        }
+        if (version >= 12) record(R::eras);
+        if (version >= 4) record(R::archaeology);
+        record(R::pairings);
+        record(R::relations);
+        record(R::gossip);
+        if (version >= 6) record(R::names);
+        if (version >= 19) record(R::congress);
+        if (version >= 7) record(R::fallout);
+        if (version >= 20) record(R::societies);
+        if (version >= 21) record(R::heroes);
+        if (version >= 22) record(R::economy);
+        if (version >= 2) record(R::culture);
+        if (version >= 19) record(R::techs);
+        record(R::properties);
+        if (version <= 16) Write(in, -35);
+        if (version >= 16) Write(in, true);
+        record(R::game_effects);
+        if (version >= 5) f.deals.Write(in);
+        record(R::notifications);
+        if (version >= 10) record(R::summary);
+        if (version >= 11) record(R::victory);
+
+        if (version == 13) {
+            const auto run = f.stream.run;
+            f.stream.run = [&, run](S step) {
+                run(step);
+                if (step == S::resolve_free_cities)
+                    f.config.slots[3] = Slot{1, 10, 20, initialization::free_cities};
+            };
+        }
+        f.gameplay.Initialize(100);
+        const auto load = f.stream.read;
+        f.stream.read = [&](R r, std::istream& in) {
+            if (r == R::keyed_parameters) check(f.game.GetLocalPlayer() == 17 && f.game.GetLocalObserver() == 17,
+                                        "saved local ID precedes map and allocated roster");
+            if (r == R::barbarians) check(f.gameplay.seed == 100, "RNG not restored too early");
+            if (r == R::trade) check(rng(f.gameplay) == saved, "RNG restored before trade");
+            load(r, in);
+        };
+        in >> f.stream;
+        check(in.peek() == EOF && f.game.GetCurrentGameTurn() == 5 && f.game.max_turns == 899 &&
+              f.game.GetLocalPlayer() == 1000 && f.pause.paused == (version >= 16) &&
+              f.stream.rules.placement_version == Hash(version >= 14) && rng(f.gameplay) == saved,
+              "historical game alignment, local player reevaluation and pause gate");
+        check(std::ranges::count(f.steps, S::resolve_free_cities) == (version < 14) &&
+              std::ranges::count(f.order, 203) == (version == 13 || version == 14), "pre-v15 Free Cities fallback");
+        if (version == 13)
+            check(f.config.slots[3].alive && f.game.GetAliveFreeCities() == std::vector<Id>{3},
+                  "legacy configuration resolves the missing Free Cities player");
+    }
+}
+
+void post_load() {
+    Fixture source, f;
+    source.start();
+    std::stringstream in;
+    in << source.stream;
+    f.stream.plots = &f.world;
+    f.cities.BindPlotYields(f.yields);
+    f.defs.districts[2].internal_only = true;
+    const ZoningDefinition zone{.hash = 301, .canal = true};
+    f.stream.districts = {&zone, 1};
+    f.world.definitions[0].bridge = true;
+    f.world.definitions[1].canal = true;
+    f.city.buildings.entries[0].location = 60;
+    const plot_yield::DistrictState canal{1, true}, work{1, false}, internal{2, true}, center{0, true};
+    auto place = [&](Id i, const plot_yield::DistrictState& district, Id wonder = -1) {
+        auto& tile = f.cities.EditCityAttributes(*f.map.GetPlot(i));
+        tile.owner = 0;
+        tile.valid_domains = 0;
+        auto& view = f.yields.plots.at(i);
+        view.district = &district;
+        view.wonder = wonder;
+        view.owner = 0;
+        view.city_id = 42;
+    };
+    place(20, canal);
+    place(21, center);
+    place(25, work);
+    place(30, internal, 1);
+    place(60, internal, 0);
+    f.cities.plots[60].water = true;
+    f.cities.plots[20].working = f.city.key;
+    auto& owner = f.cities.players[1];
+    for (Hash id : {3, 2}) owner.cities.try_emplace(id, WorkerCityID{1, id}, f.grants.State(1).religion);
+    std::vector<Hash> removed;
+    f.transfers.effects.signal = [&](city_transfer::Step step, found_city::Record& city, Id) {
+        if (step == city_transfer::Step::destroying) {
+            check(f.processor.players[1].alive && f.transfers.state(city).IsTransferring(),
+                  "destroy cities while their owner is alive");
+            removed.push_back(city.key.id);
+        }
+    };
+    elimination::World deaths{f.transfers, f};
+    f.stream.elimination = &deaths;
+    f.stream.leader_type = [](const initialization::Player& player) { return player.id == 1 ? -1 : 4; };
+    in >> f.stream;
+    auto valid = [&](Id i, Id mask) { return f.cities.plots[i].AreAllDomainsValid(mask); };
+    check(valid(20, 1) && valid(21, 1) && !valid(25, 1) && valid(30, 1) && valid(60, 4) &&
+          f.yields.plots[20].effects && f.cities.yield_effects.size() == 1,
+          "working plot effect, canals, adjacent city, incomplete district and completed bridge");
+    check(removed == std::vector<Hash>{2, 3} && owner.cities.empty(), "destroy in recycled city order");
+    check(f.game.GetAlive() == std::vector<Id>{0} && !f.processor.players[1].alive &&
+          f.game.GetWasEverAlive() == std::vector<Id>{4, 0, 1} && rng(f.gameplay) == rng(source.gameplay),
+          "missing leader defeated before processor post-load");
+}
+void graph_rng() {
+    Fixture source, target;
+    source.start();
+    source.gameplay.Initialize(2);
+    relics::Rules rules;
+    relics::Culture works{target.gameplay, rules};
+    target.culture.works = &works;
+    target.techs.Initialize(&target.gameplay);
+    target.techs.definitions = {{12}};
+    target.culture.definitions = {{12}};
+    target.techs.definitions[0].random_costs = {25, 35};
+    target.culture.definitions[0].random_costs = {25, 35};
+    ResearchComponents graphs{target.culture, target.techs, 0, 1};
+    target.game.graphs = &graphs;
+
+    std::stringstream bytes;
+    bytes << source.stream;
+    target.gameplay.Initialize(8);
+    target.gameplay.Lock();
+    bytes >> target.stream;
+    check(target.techs.GetTechCost(0) == 35 && target.culture.GetCivicCost(0) == 25 &&
+          target.gameplay.seed == 1495354192u && target.gameplay.calls == 2 &&
+          !target.gameplay.resets && target.gameplay.locks == 1 && !target.map_rng.calls,
+          "missing graphs draw from restored RNG, tech before culture, retaining runtime lock");
+    bytes.seekg(0);
+    bytes >> target.stream;
+    check(target.gameplay.seed == 2 && !target.gameplay.calls && !target.gameplay.resets &&
+          target.gameplay.locks == 1 && !target.map_rng.calls, "populated graphs have no draw");
+}
+
+// Stop exactly at the first delegated owner. No map, player or trailer bytes
+// are treated as reconstructed input. The catalog is supplied by the fixture.
+void archive(const char* path, bool current) {
+    std::ifstream in(path, std::ios::binary);
+    check(bool(in), "missing archive");
+    Fixture f;
+    auto& segments = f.processor.segments;
+    for (Hash hash : {0x4c376b13u, 0x7bcc921du, 0x8ac162adu, 0xb52a667bu, 0x2c2337c1u, 0xd74f83e5u})
+        segments.indices.emplace(hash, segments.indices.size());
+    segments.disabled.resize(segments.indices.size());
+    struct EndPrefix {};
+    f.stream.read = [&](R r, std::istream&) {
+        check(r == R::keyed_parameters, "unexpected prefix reader");
+        throw EndPrefix{};
+    };
+    f.stream.write = [&](R r, std::ostream&) {
+        check(r == R::keyed_parameters, "unexpected prefix writer");
+        throw EndPrefix{};
+    };
+    try {
+        f.context.Read(in);
+        throw std::runtime_error("archive stopped before keyed_parameters");
+    } catch (EndPrefix) {}
+    const auto size = current ? 1876 : 1779;
+    check(in.tellg() == size && f.stream.rules.placement_version == 1 &&
+          f.context.indices.GetVersion() == 1 && f.processor.turn == 592 && !f.game.max_turns &&
+          f.processor.phase == 0 && f.processor.phase_time_limit == 345 && !f.game.GetLocalPlayer() &&
+          !f.gameplay.calls && !f.map_rng.calls, "archive prefix fields and alignment");
+    std::ostringstream out;
+    try {
+        f.context.Write(out);
+    } catch (EndPrefix) {}
+    in.seekg(0);
+    std::string prefix(size, 0);
+    in.read(prefix.data(), size);
+    if (current) check(out.str() == prefix, "current context and game prefix round trip");
+    else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
+    std::cout << "Read " << size << " archive bytes and matched " << (current ? size : size - 12)
+              << " re-encoded bytes.\n";
+}
+} // namespace
+
+int main(int argc, char** argv) try {
+    if (argc == 3) {
+        archive(argv[1], true);
+        archive(argv[2], false);
+        return 0;
+    }
+    lifecycle();
+    rules();
+    handoff();
+    metadata();
+    context();
+    history();
+    post_load();
+    graph_rng();
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

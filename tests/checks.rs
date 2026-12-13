@@ -134,6 +134,7 @@ cpp_checks!(emergency_requirements);
 cpp_checks!(turn);
 cpp_checks!(messages);
 cpp_checks!(initialization, player_events);
+cpp_checks!(game_stream);
 cpp_checks!(leader_setup);
 cpp_checks!(map_generation);
 cpp_checks!(start_regions);

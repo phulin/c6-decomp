@@ -101,6 +101,52 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     }
 };
 
+void restore_yields() {
+    Fixture f;
+    f.world.Initialize();
+    auto& plots = f.world.GetCityPlots();
+    auto& world = f.cities;
+    religion::PlayerReligion religion{2};
+    const WorkerCityID key{2, 0x10009};
+    world.players[2].cities.try_emplace(key.id, key, religion);
+    for (Id i : {2, 3, 4, 5, 6}) {
+        auto& tile = world.EditCityAttributes(*f.map.GetPlot(i));
+        tile.SetPlotYieldEffect(88);
+        tile.owner = 2;
+        tile.working = key;
+    }
+    world.plots[2].working->id = 0x20009; // Same recycled slot.
+    world.plots[3].working->id = 10;
+    world.plots[4].owner = -1;
+    world.plots[5].working->id = UINT32_MAX;
+    std::vector<Id> order;
+    world.yield_added = [&](const found_city::PlotYieldEffect& effect) {
+        check(effect.city == key && effect.improvement == -1 &&
+              world.plots.at(effect.plot).GetPlotYieldEffect() == 88, "publish before rebinding");
+        order.push_back(effect.plot);
+    };
+    plots.RestorePlotYieldData();
+    check(order == std::vector<Id>{2, 6} && world.plots[2].yield_effect == 1 &&
+          world.plots[6].yield_effect == 2 && world.plots[3].yield_effect == 88 &&
+          plots.GetPlotYieldData(6) == f.yields.plots[6].effects && plots.GetPlotYieldData(6) &&
+          !f.gameplay.calls && !f.map_rng.calls, "rebind only working plots with a live city in map order");
+}
+
+void teardown() {
+    Fixture f;
+    auto& map = f.world;
+    map.Initialize();
+    check(map.cities.initialized && map.features.initialized && map.regions.initialized, "setup");
+    map.Uninitialize();
+    check(!map.cities.initialized && !map.features.initialized && !map.regions.initialized &&
+          !map.regions.finder && !f.sight.GetPlayerCount(), "release map managers");
+    map.Uninitialize();
+    map.Initialize();
+    check(map.cities.initialized && map.features.initialized && map.regions.initialized &&
+          f.map.GetPlot(19)->index == 19 && !f.gameplay.calls && !f.map_rng.calls,
+          "reallocate plot storage from preserved dimensions");
+}
+
 void city_manager() {
     using Core = CityManager::Core;
     Fixture game(5, 4, true), snapshot;
@@ -981,6 +1027,8 @@ int main(int argc, char** argv) try {
         return 0;
     }
     access();
+    restore_yields();
+    teardown();
     city_manager();
     map_queries();
     storage();

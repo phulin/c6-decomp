@@ -45,6 +45,26 @@ void InitializeUtilities(const plot_yield::Definitions& defs, std::vector<Id>& c
     }
 }
 
+// Linux XP2 RVA 0x2a41900
+void CityPlots::RestorePlotYieldData() {
+    const auto& grid = *world.grants.game.map;
+    const auto count = grid.GetPlotCount();
+    for (Hash i = 0; i < count; ++i) {
+        const auto* plot = grid.GetPlot(i);
+        if (!plot) continue;
+        const auto key = GrowthPlots::GetWorkingCity(world.GetCityAttributes(*plot));
+        if (key.owner == -1 || key.id == UINT32_MAX) continue;
+        const auto owner = world.players.find(key.owner);
+        if (owner == world.players.end()) continue;
+        const auto* city = teleport_operations::FindCity(owner->second, key.id);
+        if (!city) continue;
+        // Loaded IDs have no corresponding effect to remove in the new manager.
+        const auto effect = world.AddPlotYields(*plot, *city, -1);
+        world.EditCityAttributes(*plot).SetPlotYieldEffect(effect);
+        if (world.yield_rules) world.yield_rules->plots.at(i).effects = world.GetPlotYields(effect);
+    }
+}
+
 // Linux XP2 RVA 0x2a41bb0
 bool CityPlots::Initialize() {
     if (!initialized) {
@@ -159,6 +179,20 @@ bool Instance::IsNearContinent(const Map::Plot* origin, Id continent, Id range) 
 // Linux XP2 RVA 0x2a459a0
 VariantKeys& Instance::GetPropertyValueManager() const {
     return variants ? *variants : local_property_keys;
+}
+
+// Linux XP2 RVA 0x2a47a70
+void Instance::Uninitialize() {
+    UninitializeComponents();
+    if (!grid.plots_.empty()) {
+        GetCityPlots().Uninitialize();
+        EditFeaturePlots().Uninitialize();
+    }
+    std::vector<Map::Plot>().swap(grid.plots_);
+    GetRegionBuilder().Uninitialize();
+    EditRegions().Uninitialize();
+    GetStartPositioner().Uninitialize();
+    EditPlayerVisibility().Destroy();
 }
 
 // Linux XP2 RVA 0x2a47b40

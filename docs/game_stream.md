@@ -1,0 +1,35 @@
+# Linux XP2 game stream
+
+`initialization::GameStream` binds the [initializer](initialization.md), [turn processor](turn.md), pause state and [deals](deals.md) to the same gameplay state. Its stream operators cover the Game v22 record. `ContextStream` supplies the outer Context v5 record, metadata, index version and startup sequence. These are inner GameCore streams. The complete save container and the CLI snapshot format have separate owners.
+
+## Bindings
+
+The host must implement `read` and `write` for each `GameRecord` it encounters, using the supplied stream. These callbacks have no added length or framing. They include keyed parameters, Map, the campaign managers, global AI data, typed dynamic properties, effects, notifications and the two Context trailers. The keyed parameters use the ordinary variant map. The separate dynamic properties call uses option 1 for writing and 0 for reading.
+
+Supply `read_player` and `write_player` for the contents of individual players. Reading must bind the city and unit roster of each historical player before post-load. The manager handles allocation order and player IDs. Supply a shared `Step::deals` initialization hook and bind message receivers after message initialization. The game stream handles active deal records itself. The host owns script startup and the remaining lifecycle hooks in `RestoreStep`. Bind the external leader lookup for each living player and an elimination world if a leader can be missing.
+
+## Restore order
+
+Context rejects an outer version above 5, a newer major or a mismatched nonempty GUID with result 2 before resetting gameplay. Older contexts lack the typed map. The simulator uses zero for missing numeric metadata, an assumption about host conversion. The metadata adapter supports the observed unsigned keys and canonical GUID array. Truncation or an unsupported field throws locally and can leave an interrupted load, including the loading flag and prior mutations.
+
+The Game reader resets before reading the signed game version. Reset tears down the previous game when initialized and calls ordinary game initialization. The simulator sets the initial auto-player flag there, following the native constructor store at `0x266088a`. This leaves the initial inactive-player pass suppressed until a completed turn clears it. New-game research generation and seed selection are separate paths.
+
+Rules and processor state precede the game turn, limit and saved local player. The reader installs this local ID before reading the map and players, then recalculates outgoing visibility. The gameplay random record follows Free Cities and precedes trade. It preserves the destination lock count. The game pause byte is assigned without a change report. The reader waits for external jobs before game effects.
+
+The second local-player selection sees the restored roster. Working plots regain yield effects before valid domains, canals and bridges. Research checks technologies before civics. Missing graphs can draw from the restored gameplay stream. Historical players restore their unit and city state before rules, barbarians and victory registration. Missing leaders cause city removal and defeat. Global AI lifecycle and processor reconciliation finish the Game record. Context then reads the trailers, starts existing-game services and resets the index version.
+
+## Verification
+
+The pinned Linux module supplied the function bodies, virtual targets, class members and constants. The local research notes `linux-context-versions.md`, `linux-game-header-versions.md` and `linux-game-random-wire.md` identify the record boundaries. [Function records](functions/game_stream.tsv) separate reconstructed calls from missing behavior.
+
+The optional offline check takes two local files. It stops at keyed parameters, with the seven turn segment hashes supplied by the fixture.
+
+```sh
+target/cpp/check_game_stream \
+  /home/phulin/c6-re/artifacts/linux-placement-metadata/native-1/before.bin \
+  /home/phulin/c6-re/artifacts/saves/xp2-gamecore-stream.bin
+```
+
+The Context 5, Game 22 archive beginning with SHA-256 `ff31f4c543e0` matched all 1,876 re-encoded prefix bytes. The Context 4, Game 19 archive beginning with `a66736f0423e` consumed 1,779 bytes. Its 1,767 bytes from Rules through local player matched the current writer. The first 12 bytes contain older version headers.
+
+The remaining checks are synthetic. They exercise Context versions 1 through 5 and Game version gates 1 through 23 with one-byte markers for external sections and the player prefix for each player. They check pause rejection, the next hotseat handoff and subsequent draw, graph rebuilding, city destruction, domain repair, teardown and partial reads. This evidence does not establish a full archived load, live engine agreement or compatibility of historical subsystem records.
