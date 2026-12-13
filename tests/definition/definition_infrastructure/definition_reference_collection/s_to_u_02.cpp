@@ -151,11 +151,6 @@ void test_0x2b2c660() {
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingCivic>
-// XP2 test 0x22799d0
-void test_0x22799d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22799d0";
-}
 // XP2 test 0x2279ae0
 void test_0x2279ae0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -360,11 +355,6 @@ void test_0x20dfcf0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>
-// XP2 test 0x2280a70
-void test_0x2280a70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2280a70";
-}
 // XP2 test 0x2280b80
 void test_0x2280b80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -468,16 +458,6 @@ void test_0x2427290() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2427290";
 }
-// XP2 test 0x2a4f7b0
-void test_0x2a4f7b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a4f7b0";
-}
-// XP2 test 0x2a4f7a0
-void test_0x2a4f7a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a4f7a0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -535,11 +515,6 @@ void test_0x2915660() {
 void test_0x2915670() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2915670";
-}
-// XP2 test 0x2425a10
-void test_0x2425a10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2425a10";
 }
 #endif // XP2 scaffold
 
@@ -797,11 +772,6 @@ void test_0x26aeb60() {
 void test_0x26aeb70() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x26aeb70";
-}
-// XP2 test 0x2bf54e0
-void test_0x2bf54e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf54e0";
 }
 #endif // XP2 scaffold
 

@@ -3329,8 +3329,6 @@ public:
     const GameCore::Definition::GovernorPromotionModifier * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::GovernorPromotionModifier * AtRow(int32_t) const;
-    // XP2 declaration 0x22d6c00  stock catalog-lookup
-    uint32_t size() const;
     // No separate body
     uint32_t GetCount() const;
 private:
@@ -3488,10 +3486,6 @@ public:
     const GameCore::Definition::GovernorReplace * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::GovernorReplace * AtRow(int32_t) const;
-    // XP2 declaration 0x22d7500  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2b0d580  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GovernorReplace *, std::__1::allocator<GameCore::Definition::GovernorReplace *> > m_Definitions;  // offset 0x0
 };
@@ -4120,8 +4114,6 @@ public:
     GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::const_iterator cend() const;
-    // XP2 declaration 0x2a3e4d0  stock catalog-lookup
-    const GameCore::Definition::Improvement_ValidFeature * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::Improvement_ValidFeature * AtRow(int32_t) const;
     // XP2 declaration 0x22e0300
@@ -4226,8 +4218,6 @@ public:
     GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::const_iterator cend() const;
-    // XP2 declaration 0x2a3e150  stock catalog-lookup
-    const GameCore::Definition::Improvement_ValidTerrain * At(uint32_t index) const;
     // XP2 declaration 0x2322860
     const GameCore::Definition::Improvement_ValidTerrain * AtRow(int32_t rowid) const;
     // XP2 declaration 0x22e0900

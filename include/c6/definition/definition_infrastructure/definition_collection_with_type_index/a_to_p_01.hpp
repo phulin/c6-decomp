@@ -39,22 +39,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::const_iterator cend() const;
-    // XP2 declaration 0x1fce7d0  stock catalog-lookup
-    const GameCore::Definition::Agenda * At(uint32_t index) const;
     // XP2 declaration 0x210b3b0
     const GameCore::Definition::Agenda * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2104040
-    const GameCore::Definition::Agenda * Find(uint32_t uiHashOrIndex) const;
     // XP2 declaration 0x21de220
     const GameCore::Definition::Agenda * Find(const char * t) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x210b290  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x210b280  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Agenda *, std::__1::allocator<GameCore::Definition::Agenda *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Agenda *, std::__1::allocator<GameCore::Definition::Agenda *> > m_DefinitionsByHash;  // offset 0x18
@@ -225,22 +217,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiOperationType>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiOperationType>::const_iterator cend() const;
-    // XP2 declaration 0x214fe40
-    const GameCore::Definition::AiOperationType * At(uint32_t index) const;
     // XP2 declaration 0x2114350
     const GameCore::Definition::AiOperationType * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x206dd60
-    const GameCore::Definition::AiOperationType * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::AiOperationType * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2114230
-    uint32_t size() const;
-    // XP2 declaration 0x2114220
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::AiOperationType *, std::__1::allocator<GameCore::Definition::AiOperationType *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::AiOperationType *, std::__1::allocator<GameCore::Definition::AiOperationType *> > m_DefinitionsByHash;  // offset 0x18
@@ -291,18 +275,12 @@ public:
     const GameCore::Definition::AiScoutUse * At(uint32_t index) const;
     // XP2 declaration 0x210f960
     const GameCore::Definition::AiScoutUse * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x21512f0
-    const GameCore::Definition::AiScoutUse * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::AiScoutUse * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x210f840
-    uint32_t size() const;
-    // XP2 declaration 0x210f830
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::AiScoutUse *, std::__1::allocator<GameCore::Definition::AiScoutUse *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::AiScoutUse *, std::__1::allocator<GameCore::Definition::AiScoutUse *> > m_DefinitionsByHash;  // offset 0x18
@@ -349,22 +327,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::const_iterator cend() const;
-    // XP2 declaration 0x206f900
-    const GameCore::Definition::Alliance * At(uint32_t index) const;
     // XP2 declaration 0x21128c0
     const GameCore::Definition::Alliance * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x206f1a0  stock catalog-lookup
-    const GameCore::Definition::Alliance * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Alliance * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x207f420  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x207f3a0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Alliance *, std::__1::allocator<GameCore::Definition::Alliance *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Alliance *, std::__1::allocator<GameCore::Definition::Alliance *> > m_DefinitionsByHash;  // offset 0x18
@@ -535,8 +505,6 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribe>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribe>::const_iterator cend() const;
-    // XP2 declaration 0x263cf80  stock catalog-lookup
-    const GameCore::Definition::BarbarianTribe * At(uint32_t index) const;
     // XP2 declaration 0x2283b80
     const GameCore::Definition::BarbarianTribe * AtRow(int32_t rowid) const;
     // No separate body
@@ -597,8 +565,6 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribeName>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribeName>::const_iterator cend() const;
-    // XP2 declaration 0x26b3270  stock catalog-lookup
-    const GameCore::Definition::BarbarianTribeName * At(uint32_t index) const;
     // XP2 declaration 0x22837b0
     const GameCore::Definition::BarbarianTribeName * AtRow(int32_t rowid) const;
     // XP2 declaration 0x2829e70
@@ -721,22 +687,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::const_iterator cend() const;
-    // XP2 declaration 0x20e90d0  stock catalog-lookup
-    const GameCore::Definition::Belief * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::Belief * AtRow(int32_t) const;
-    // XP2 declaration 0x20e9100  stock catalog-lookup
-    const GameCore::Definition::Belief * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Belief * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x20e9170  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x20e90c0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Belief *, std::__1::allocator<GameCore::Definition::Belief *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Belief *, std::__1::allocator<GameCore::Definition::Belief *> > m_DefinitionsByHash;  // offset 0x18
@@ -973,8 +931,6 @@ public:
     const GameCore::Definition::Building_TourismBomb_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Building_TourismBomb_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2bf3be0  stock catalog-lookup
-    const GameCore::Definition::Building_TourismBomb_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Building_TourismBomb_XP2 * Find(const char *) const;
     // No separate body
@@ -1221,8 +1177,6 @@ public:
     const GameCore::Definition::Civic_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Civic_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x297af00  stock catalog-lookup
-    const GameCore::Definition::Civic_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Civic_XP2 * Find(const char *) const;
     // No separate body
@@ -1279,22 +1233,12 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civilization>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civilization>::const_iterator cend() const;
-    // XP2 declaration 0x263d5e0  stock catalog-lookup
-    const GameCore::Definition::Civilization * At(uint32_t index) const;
     // XP2 declaration 0x2299070
     const GameCore::Definition::Civilization * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x1fce240  stock catalog-lookup
-    const GameCore::Definition::Civilization * Find(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x28e8be0  stock catalog-lookup
-    const GameCore::Definition::Civilization * Find(const char * t) const;
     // XP2 declaration 0x29076e0
     int32_t FindIndex(uint32_t uiHashOrIndex) const;
     // XP2 declaration 0x29076c0
     int32_t FindIndex(const char * t) const;
-    // XP2 declaration 0x22b7510  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295ba10  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Civilization *, std::__1::allocator<GameCore::Definition::Civilization *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Civilization *, std::__1::allocator<GameCore::Definition::Civilization *> > m_DefinitionsByHash;  // offset 0x18
@@ -1345,8 +1289,6 @@ public:
     const GameCore::Definition::CivilizationLevel * At(uint32_t index) const;
     // XP2 declaration 0x228c150
     const GameCore::Definition::CivilizationLevel * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x1fe22a0  stock catalog-lookup
-    const GameCore::Definition::CivilizationLevel * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::CivilizationLevel * Find(const char *) const;
     // No separate body
@@ -1403,22 +1345,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>::const_iterator cend() const;
-    // XP2 declaration 0x295e7f0
-    const GameCore::Definition::CoastalLowland * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::CoastalLowland * AtRow(int32_t) const;
-    // XP2 declaration 0x295e810  stock catalog-lookup
-    const GameCore::Definition::CoastalLowland * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::CoastalLowland * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22b8e50  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295e7e0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::CoastalLowland *, std::__1::allocator<GameCore::Definition::CoastalLowland *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::CoastalLowland *, std::__1::allocator<GameCore::Definition::CoastalLowland *> > m_DefinitionsByHash;  // offset 0x18
@@ -1465,22 +1399,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Continent>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Continent>::const_iterator cend() const;
-    // XP2 declaration 0x295bcf0  stock catalog-lookup
-    const GameCore::Definition::Continent * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::Continent * AtRow(int32_t) const;
-    // XP2 declaration 0x2907510  stock catalog-lookup
-    const GameCore::Definition::Continent * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Continent * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22ba7a0  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x27990e0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Continent *, std::__1::allocator<GameCore::Definition::Continent *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Continent *, std::__1::allocator<GameCore::Definition::Continent *> > m_DefinitionsByHash;  // offset 0x18
@@ -1531,8 +1457,6 @@ public:
     const GameCore::Definition::DealItem * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::DealItem * AtRow(int32_t) const;
-    // XP2 declaration 0x2c70e40
-    const GameCore::Definition::DealItem * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::DealItem * Find(const char *) const;
     // No separate body
@@ -1713,22 +1637,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty>::const_iterator cend() const;
-    // XP2 declaration 0x20e9340  stock catalog-lookup
-    const GameCore::Definition::Difficulty * At(uint32_t index) const;
     // XP2 declaration 0x2282ef0
     const GameCore::Definition::Difficulty * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x20e9370  stock catalog-lookup
-    const GameCore::Definition::Difficulty * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Difficulty * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x20e93e0
-    uint32_t size() const;
-    // XP2 declaration 0x20e9330
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Difficulty *, std::__1::allocator<GameCore::Definition::Difficulty *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Difficulty *, std::__1::allocator<GameCore::Definition::Difficulty *> > m_DefinitionsByHash;  // offset 0x18
@@ -1775,22 +1691,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>::const_iterator cend() const;
-    // XP2 declaration 0x20181e0
-    const GameCore::Definition::DiplomaticAction * At(uint32_t index) const;
     // XP2 declaration 0x2112e70
     const GameCore::Definition::DiplomaticAction * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2017f40  stock catalog-lookup
-    const GameCore::Definition::DiplomaticAction * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::DiplomaticAction * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2018200  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x20181d0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::DiplomaticAction *, std::__1::allocator<GameCore::Definition::DiplomaticAction *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::DiplomaticAction *, std::__1::allocator<GameCore::Definition::DiplomaticAction *> > m_DefinitionsByHash;  // offset 0x18
@@ -1841,8 +1749,6 @@ public:
     const GameCore::Definition::DiplomaticAction_XP1 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::DiplomaticAction_XP1 * AtRow(int32_t) const;
-    // XP2 declaration 0x208ecb0  stock catalog-lookup
-    const GameCore::Definition::DiplomaticAction_XP1 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::DiplomaticAction_XP1 * Find(const char *) const;
     // No separate body
@@ -1903,8 +1809,6 @@ public:
     const GameCore::Definition::DiplomaticAction_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::DiplomaticAction_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2ab6e10  stock catalog-lookup
-    const GameCore::Definition::DiplomaticAction_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::DiplomaticAction_XP2 * Find(const char *) const;
     // No separate body
@@ -1961,8 +1865,6 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticState>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticState>::const_iterator cend() const;
-    // XP2 declaration 0x208c480  stock catalog-lookup
-    const GameCore::Definition::DiplomaticState * At(uint32_t index) const;
     // XP2 declaration 0x228bcf0
     const GameCore::Definition::DiplomaticState * AtRow(int32_t rowid) const;
     // XP2 declaration 0x2097f60
@@ -2085,22 +1987,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource>::const_iterator cend() const;
-    // XP2 declaration 0x29b3480  stock catalog-lookup
-    const GameCore::Definition::DiplomaticVisibilitySource * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::DiplomaticVisibilitySource * AtRow(int32_t) const;
-    // XP2 declaration 0x29b3650
-    const GameCore::Definition::DiplomaticVisibilitySource * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::DiplomaticVisibilitySource * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22c1320
-    uint32_t size() const;
-    // XP2 declaration 0x29b3150
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::DiplomaticVisibilitySource *, std::__1::allocator<GameCore::Definition::DiplomaticVisibilitySource *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::DiplomaticVisibilitySource *, std::__1::allocator<GameCore::Definition::DiplomaticVisibilitySource *> > m_DefinitionsByHash;  // offset 0x18
@@ -2151,8 +2045,6 @@ public:
     const GameCore::Definition::DiplomaticVisibilitySource_XP1 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::DiplomaticVisibilitySource_XP1 * AtRow(int32_t) const;
-    // XP2 declaration 0x21b6f10  stock catalog-lookup
-    const GameCore::Definition::DiplomaticVisibilitySource_XP1 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::DiplomaticVisibilitySource_XP1 * Find(const char *) const;
     // No separate body
@@ -2209,22 +2101,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>::const_iterator cend() const;
-    // XP2 declaration 0x295e120
-    const GameCore::Definition::Discussion * At(uint32_t index) const;
     // XP2 declaration 0x210e460
     const GameCore::Definition::Discussion * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2038d50  stock catalog-lookup
-    const GameCore::Definition::Discussion * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Discussion * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x210e450  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x210e440  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Discussion *, std::__1::allocator<GameCore::Definition::Discussion *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Discussion *, std::__1::allocator<GameCore::Definition::Discussion *> > m_DefinitionsByHash;  // offset 0x18
@@ -2275,8 +2159,6 @@ public:
     const GameCore::Definition::DistrictReplace * At(uint32_t) const;
     // XP2 declaration 0x228f1b0
     const GameCore::Definition::DistrictReplace * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2baaf80  stock catalog-lookup
-    const GameCore::Definition::DistrictReplace * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::DistrictReplace * Find(const char *) const;
     // No separate body
@@ -2337,8 +2219,6 @@ public:
     const GameCore::Definition::District_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::District_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x21d5680  stock catalog-lookup
-    const GameCore::Definition::District_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::District_XP2 * Find(const char *) const;
     // No separate body
@@ -2399,8 +2279,6 @@ public:
     const GameCore::Definition::EmergencyAlliance_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::EmergencyAlliance_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x203baf0  stock catalog-lookup
-    const GameCore::Definition::EmergencyAlliance_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::EmergencyAlliance_XP2 * Find(const char *) const;
     // No separate body
@@ -2643,22 +2521,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::const_iterator cend() const;
-    // XP2 declaration 0x2036910  stock catalog-lookup
-    const GameCore::Definition::Era * At(uint32_t index) const;
     // XP2 declaration 0x2284180
     const GameCore::Definition::Era * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x21de190  stock catalog-lookup
-    const GameCore::Definition::Era * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Era * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x205b720  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2059b00  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Era *, std::__1::allocator<GameCore::Definition::Era *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Era *, std::__1::allocator<GameCore::Definition::Era *> > m_DefinitionsByHash;  // offset 0x18
@@ -2709,8 +2579,6 @@ public:
     const GameCore::Definition::Era_XP1 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Era_XP1 * AtRow(int32_t) const;
-    // XP2 declaration 0x299dd80  stock catalog-lookup
-    const GameCore::Definition::Era_XP1 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Era_XP1 * Find(const char *) const;
     // No separate body
@@ -2771,8 +2639,6 @@ public:
     const GameCore::Definition::Era_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Era_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2988970  stock catalog-lookup
-    const GameCore::Definition::Era_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Era_XP2 * Find(const char *) const;
     // No separate body
@@ -2895,8 +2761,6 @@ public:
     const GameCore::Definition::Feature_Floodplain * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Feature_Floodplain * AtRow(int32_t) const;
-    // XP2 declaration 0x2dea360  stock catalog-lookup
-    const GameCore::Definition::Feature_Floodplain * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Feature_Floodplain * Find(const char *) const;
     // No separate body
@@ -3019,8 +2883,6 @@ public:
     const GameCore::Definition::Feature_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Feature_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x21d54e0  stock catalog-lookup
-    const GameCore::Definition::Feature_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Feature_XP2 * Find(const char *) const;
     // No separate body
@@ -3263,22 +3125,12 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHut>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHut>::const_iterator cend() const;
-    // XP2 declaration 0x2b079f0  stock catalog-lookup
-    const GameCore::Definition::GoodyHut * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::GoodyHut * AtRow(int32_t) const;
-    // XP2 declaration 0x29edfa0
-    const GameCore::Definition::GoodyHut * Find(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x29eb660
-    const GameCore::Definition::GoodyHut * Find(const char * t) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22cf420  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2b079d0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GoodyHut *, std::__1::allocator<GameCore::Definition::GoodyHut *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GoodyHut *, std::__1::allocator<GameCore::Definition::GoodyHut *> > m_DefinitionsByHash;  // offset 0x18
@@ -3325,12 +3177,8 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType>::const_iterator cend() const;
-    // XP2 declaration 0x242f980  stock catalog-lookup
-    const GameCore::Definition::GoodyHutSubType * At(uint32_t index) const;
     // XP2 declaration 0x2294630
     const GameCore::Definition::GoodyHutSubType * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x29eb5f0
-    const GameCore::Definition::GoodyHutSubType * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GoodyHutSubType * Find(const char *) const;
     // No separate body
@@ -3391,8 +3239,6 @@ public:
     const GameCore::Definition::GoodyHutSubType_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::GoodyHutSubType_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2b07be0  stock catalog-lookup
-    const GameCore::Definition::GoodyHutSubType_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GoodyHutSubType_XP2 * Find(const char *) const;
     // No separate body
@@ -3573,22 +3419,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentBonusName>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentBonusName>::const_iterator cend() const;
-    // XP2 declaration 0x295c930
-    const GameCore::Definition::GovernmentBonusName * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::GovernmentBonusName * AtRow(int32_t) const;
-    // XP2 declaration 0x295c950  stock catalog-lookup
-    const GameCore::Definition::GovernmentBonusName * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GovernmentBonusName * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22d2810  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295c920  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GovernmentBonusName *, std::__1::allocator<GameCore::Definition::GovernmentBonusName *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GovernmentBonusName *, std::__1::allocator<GameCore::Definition::GovernmentBonusName *> > m_DefinitionsByHash;  // offset 0x18
@@ -3635,22 +3473,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentSlot>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentSlot>::const_iterator cend() const;
-    // XP2 declaration 0x203b470  stock catalog-lookup
-    const GameCore::Definition::GovernmentSlot * At(uint32_t index) const;
     // XP2 declaration 0x2294e80
     const GameCore::Definition::GovernmentSlot * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x203c3f0  stock catalog-lookup
-    const GameCore::Definition::GovernmentSlot * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GovernmentSlot * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2052460  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x203a7a0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GovernmentSlot *, std::__1::allocator<GameCore::Definition::GovernmentSlot *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GovernmentSlot *, std::__1::allocator<GameCore::Definition::GovernmentSlot *> > m_DefinitionsByHash;  // offset 0x18
@@ -3697,22 +3527,12 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentTier>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentTier>::const_iterator cend() const;
-    // XP2 declaration 0x2a829b0
-    const GameCore::Definition::GovernmentTier * At(uint32_t index) const;
     // XP2 declaration 0x22843f0
     const GameCore::Definition::GovernmentTier * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x284a570  stock catalog-lookup
-    const GameCore::Definition::GovernmentTier * Find(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x2849ce0  stock catalog-lookup
-    const GameCore::Definition::GovernmentTier * Find(const char * t) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22d3850  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2a80130  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GovernmentTier *, std::__1::allocator<GameCore::Definition::GovernmentTier *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GovernmentTier *, std::__1::allocator<GameCore::Definition::GovernmentTier *> > m_DefinitionsByHash;  // offset 0x18
@@ -3763,8 +3583,6 @@ public:
     const GameCore::Definition::Government_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Government_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x21d5b00  stock catalog-lookup
-    const GameCore::Definition::Government_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Government_XP2 * Find(const char *) const;
     // No separate body
@@ -3883,22 +3701,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>::const_iterator cend() const;
-    // XP2 declaration 0x21195a0  stock catalog-lookup
-    const GameCore::Definition::GovernorPromotion * At(uint32_t index) const;
     // XP2 declaration 0x2294f40
     const GameCore::Definition::GovernorPromotion * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x21195d0
-    const GameCore::Definition::GovernorPromotion * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GovernorPromotion * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2115760  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2104350  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GovernorPromotion *, std::__1::allocator<GameCore::Definition::GovernorPromotion *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GovernorPromotion *, std::__1::allocator<GameCore::Definition::GovernorPromotion *> > m_DefinitionsByHash;  // offset 0x18
@@ -4011,8 +3821,6 @@ public:
     const GameCore::Definition::Governor_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Governor_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2b0d7c0  stock catalog-lookup
-    const GameCore::Definition::Governor_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Governor_XP2 * Find(const char *) const;
     // No separate body
@@ -4069,22 +3877,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::const_iterator cend() const;
-    // XP2 declaration 0x20de5b0  stock catalog-lookup
-    const GameCore::Definition::GreatPersonClass * At(uint32_t index) const;
     // XP2 declaration 0x2287630
     const GameCore::Definition::GreatPersonClass * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x20de6d0  stock catalog-lookup
-    const GameCore::Definition::GreatPersonClass * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GreatPersonClass * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x20e9b60  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x20e9b50  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GreatPersonClass *, std::__1::allocator<GameCore::Definition::GreatPersonClass *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GreatPersonClass *, std::__1::allocator<GameCore::Definition::GreatPersonClass *> > m_DefinitionsByHash;  // offset 0x18
@@ -4131,22 +3931,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::const_iterator cend() const;
-    // XP2 declaration 0x203be70
-    const GameCore::Definition::GreatWorkObjectType * At(uint32_t index) const;
     // XP2 declaration 0x22876e0
     const GameCore::Definition::GreatWorkObjectType * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x203bea0  stock catalog-lookup
-    const GameCore::Definition::GreatWorkObjectType * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GreatWorkObjectType * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x203c0a0  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2035590  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GreatWorkObjectType *, std::__1::allocator<GameCore::Definition::GreatWorkObjectType *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GreatWorkObjectType *, std::__1::allocator<GameCore::Definition::GreatWorkObjectType *> > m_DefinitionsByHash;  // offset 0x18
@@ -4197,18 +3989,12 @@ public:
     const GameCore::Definition::GreatWorkSlotType * At(uint32_t index) const;
     // XP2 declaration 0x2296970
     const GameCore::Definition::GreatWorkSlotType * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x295cbb0  stock catalog-lookup
-    const GameCore::Definition::GreatWorkSlotType * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GreatWorkSlotType * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22db1f0  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295cb80  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::GreatWorkSlotType *, std::__1::allocator<GameCore::Definition::GreatWorkSlotType *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::GreatWorkSlotType *, std::__1::allocator<GameCore::Definition::GreatWorkSlotType *> > m_DefinitionsByHash;  // offset 0x18
@@ -4321,8 +4107,6 @@ public:
     const GameCore::Definition::GreatWork_MODE * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::GreatWork_MODE * AtRow(int32_t) const;
-    // XP2 declaration 0x297a9c0  stock catalog-lookup
-    const GameCore::Definition::GreatWork_MODE * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::GreatWork_MODE * Find(const char *) const;
     // No separate body
@@ -4379,22 +4163,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness>::const_iterator cend() const;
-    // XP2 declaration 0x242d310  stock catalog-lookup
-    const GameCore::Definition::Happiness * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::Happiness * AtRow(int32_t) const;
-    // XP2 declaration 0x284bf10
-    const GameCore::Definition::Happiness * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Happiness * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22dba20  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295d3f0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Happiness *, std::__1::allocator<GameCore::Definition::Happiness *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Happiness *, std::__1::allocator<GameCore::Definition::Happiness *> > m_DefinitionsByHash;  // offset 0x18
@@ -4445,8 +4221,6 @@ public:
     const GameCore::Definition::Happiness_XP1 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Happiness_XP1 * AtRow(int32_t) const;
-    // XP2 declaration 0x2be58d0  stock catalog-lookup
-    const GameCore::Definition::Happiness_XP1 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Happiness_XP1 * Find(const char *) const;
     // No separate body
@@ -4565,22 +4339,8 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::const_iterator cend() const;
-    // XP2 declaration 0x1fe5b30  stock catalog-lookup
-    const GameCore::Definition::Improvement * At(uint32_t index) const;
     // XP2 declaration 0x2282010
     const GameCore::Definition::Improvement * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x1ffbea0  stock catalog-lookup
-    const GameCore::Definition::Improvement * Find(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x29077c0  stock catalog-lookup
-    const GameCore::Definition::Improvement * Find(const char * t) const;
-    // XP2 declaration 0x28e13f0  stock catalog-lookup
-    int32_t FindIndex(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x29ec8c0
-    int32_t FindIndex(const char * t) const;
-    // XP2 declaration 0x1fe8290  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x1fe2270  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Improvement *, std::__1::allocator<GameCore::Definition::Improvement *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Improvement *, std::__1::allocator<GameCore::Definition::Improvement *> > m_DefinitionsByHash;  // offset 0x18
@@ -4631,8 +4391,6 @@ public:
     const GameCore::Definition::Improvement_MODE * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Improvement_MODE * AtRow(int32_t) const;
-    // XP2 declaration 0x264ca30  stock catalog-lookup
-    const GameCore::Definition::Improvement_MODE * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Improvement_MODE * Find(const char *) const;
     // No separate body
@@ -4693,8 +4451,6 @@ public:
     const GameCore::Definition::Improvement_Tourism * At(uint32_t) const;
     // XP2 declaration 0x22887d0
     const GameCore::Definition::Improvement_Tourism * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2883160  stock catalog-lookup
-    const GameCore::Definition::Improvement_Tourism * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Improvement_Tourism * Find(const char *) const;
     // No separate body
@@ -4875,22 +4631,12 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::const_iterator cend() const;
-    // XP2 declaration 0x1fcc2f0  stock catalog-lookup
-    const GameCore::Definition::Leader * At(uint32_t index) const;
     // XP2 declaration 0x2282d20
     const GameCore::Definition::Leader * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2425920  stock catalog-lookup
-    const GameCore::Definition::Leader * Find(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x28e8c00  stock catalog-lookup
-    const GameCore::Definition::Leader * Find(const char * t) const;
     // XP2 declaration 0x2d70c30
     int32_t FindIndex(uint32_t uiHashOrIndex) const;
     // XP2 declaration 0x2d70b60
     int32_t FindIndex(const char * t) const;
-    // XP2 declaration 0x2115770  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x2104390  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Leader *, std::__1::allocator<GameCore::Definition::Leader *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Leader *, std::__1::allocator<GameCore::Definition::Leader *> > m_DefinitionsByHash;  // offset 0x18
@@ -4941,8 +4687,6 @@ public:
     const GameCore::Definition::Leader_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Leader_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2b352c0  stock catalog-lookup
-    const GameCore::Definition::Leader_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Leader_XP2 * Find(const char *) const;
     // No separate body
@@ -4999,8 +4743,6 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::LoyaltyLevel>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::LoyaltyLevel>::const_iterator cend() const;
-    // XP2 declaration 0x288c590  stock catalog-lookup
-    const GameCore::Definition::LoyaltyLevel * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::LoyaltyLevel * AtRow(int32_t) const;
     // XP2 declaration 0x295d440
@@ -5127,8 +4869,6 @@ public:
     const GameCore::Definition::Map_XP2 * At(uint32_t) const;
     // No separate body
     const GameCore::Definition::Map_XP2 * AtRow(int32_t) const;
-    // XP2 declaration 0x2973db0  stock catalog-lookup
-    const GameCore::Definition::Map_XP2 * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Map_XP2 * Find(const char *) const;
     // No separate body
@@ -5185,22 +4925,12 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus>::const_iterator cend() const;
-    // XP2 declaration 0x20e95a0
-    const GameCore::Definition::MinorCivBonus * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::MinorCivBonus * AtRow(int32_t) const;
-    // XP2 declaration 0x20e95d0  stock catalog-lookup
-    const GameCore::Definition::MinorCivBonus * Find(uint32_t uiHashOrIndex) const;
-    // XP2 declaration 0x2b35330  stock catalog-lookup
-    const GameCore::Definition::MinorCivBonus * Find(const char * t) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x20a2d10  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x20a2d00  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::MinorCivBonus *, std::__1::allocator<GameCore::Definition::MinorCivBonus *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::MinorCivBonus *, std::__1::allocator<GameCore::Definition::MinorCivBonus *> > m_DefinitionsByHash;  // offset 0x18
@@ -5251,8 +4981,6 @@ public:
     const GameCore::Definition::Moment * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::Moment * AtRow(int32_t) const;
-    // XP2 declaration 0x242fad0  stock catalog-lookup
-    const GameCore::Definition::Moment * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Moment * Find(const char *) const;
     // No separate body
@@ -5499,8 +5227,6 @@ public:
     const GameCore::Definition::NamedDesert * At(uint32_t index) const;
     // XP2 declaration 0x2299f90
     const GameCore::Definition::NamedDesert * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x295d880  stock catalog-lookup
-    const GameCore::Definition::NamedDesert * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::NamedDesert * Find(const char *) const;
     // No separate body
@@ -5561,8 +5287,6 @@ public:
     const GameCore::Definition::NamedLake * At(uint32_t) const;
     // XP2 declaration 0x229a0a0
     const GameCore::Definition::NamedLake * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2df2890  stock catalog-lookup
-    const GameCore::Definition::NamedLake * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::NamedLake * Find(const char *) const;
     // No separate body
@@ -5623,8 +5347,6 @@ public:
     const GameCore::Definition::NamedMountain * At(uint32_t index) const;
     // XP2 declaration 0x229a1b0
     const GameCore::Definition::NamedMountain * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x295daa0  stock catalog-lookup
-    const GameCore::Definition::NamedMountain * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::NamedMountain * Find(const char *) const;
     // No separate body
@@ -5685,8 +5407,6 @@ public:
     const GameCore::Definition::NamedOcean * At(uint32_t) const;
     // XP2 declaration 0x229a2c0
     const GameCore::Definition::NamedOcean * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2df29c0  stock catalog-lookup
-    const GameCore::Definition::NamedOcean * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::NamedOcean * Find(const char *) const;
     // No separate body
@@ -5743,22 +5463,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedRiver>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedRiver>::const_iterator cend() const;
-    // XP2 declaration 0x295dca0
-    const GameCore::Definition::NamedRiver * At(uint32_t index) const;
     // XP2 declaration 0x229a3d0
     const GameCore::Definition::NamedRiver * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x295dcc0  stock catalog-lookup
-    const GameCore::Definition::NamedRiver * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::NamedRiver * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22ebb20  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295dc90  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::NamedRiver *, std::__1::allocator<GameCore::Definition::NamedRiver *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::NamedRiver *, std::__1::allocator<GameCore::Definition::NamedRiver *> > m_DefinitionsByHash;  // offset 0x18
@@ -5809,8 +5521,6 @@ public:
     const GameCore::Definition::NamedSea * At(uint32_t) const;
     // XP2 declaration 0x229a4e0
     const GameCore::Definition::NamedSea * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2df2930  stock catalog-lookup
-    const GameCore::Definition::NamedSea * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::NamedSea * Find(const char *) const;
     // No separate body
@@ -5867,22 +5577,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedVolcano>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedVolcano>::const_iterator cend() const;
-    // XP2 declaration 0x295dec0
-    const GameCore::Definition::NamedVolcano * At(uint32_t index) const;
     // XP2 declaration 0x229a5f0
     const GameCore::Definition::NamedVolcano * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x2907590  stock catalog-lookup
-    const GameCore::Definition::NamedVolcano * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::NamedVolcano * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22ed180  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295deb0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::NamedVolcano *, std::__1::allocator<GameCore::Definition::NamedVolcano *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::NamedVolcano *, std::__1::allocator<GameCore::Definition::NamedVolcano *> > m_DefinitionsByHash;  // offset 0x18
@@ -5995,8 +5697,6 @@ public:
     const GameCore::Definition::Notification * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::Notification * AtRow(int32_t) const;
-    // XP2 declaration 0x2c85140  stock catalog-lookup
-    const GameCore::Definition::Notification * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Notification * Find(const char *) const;
     // No separate body
@@ -6115,22 +5815,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::const_iterator cend() const;
-    // XP2 declaration 0x20367e0  stock catalog-lookup
-    const GameCore::Definition::Policy * At(uint32_t index) const;
     // XP2 declaration 0x210c780
     const GameCore::Definition::Policy * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x203c1c0  stock catalog-lookup
-    const GameCore::Definition::Policy * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Policy * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x2052610  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x203a870  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Policy *, std::__1::allocator<GameCore::Definition::Policy *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Policy *, std::__1::allocator<GameCore::Definition::Policy *> > m_DefinitionsByHash;  // offset 0x18
@@ -6177,22 +5869,14 @@ public:
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Religion>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Religion>::const_iterator cend() const;
-    // XP2 declaration 0x217a720  stock catalog-lookup
-    const GameCore::Definition::Religion * At(uint32_t index) const;
     // XP2 declaration 0x2289e10
     const GameCore::Definition::Religion * AtRow(int32_t rowid) const;
-    // XP2 declaration 0x217a750  stock catalog-lookup
-    const GameCore::Definition::Religion * Find(uint32_t uiHashOrIndex) const;
     // No separate body
     const GameCore::Definition::Religion * Find(const char *) const;
     // No separate body
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x217a7c0  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x217a710  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Religion *, std::__1::allocator<GameCore::Definition::Religion *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Religion *, std::__1::allocator<GameCore::Definition::Religion *> > m_DefinitionsByHash;  // offset 0x18
@@ -6247,10 +5931,6 @@ public:
     int32_t FindIndex(uint32_t) const;
     // No separate body
     int32_t FindIndex(const char *) const;
-    // XP2 declaration 0x22bbb00  stock catalog-lookup
-    uint32_t size() const;
-    // XP2 declaration 0x295c6b0  stock catalog-lookup
-    uint32_t GetCount() const;
 private:
     std::__1::vector<GameCore::Definition::Defeat *, std::__1::allocator<GameCore::Definition::Defeat *> > m_Definitions;  // offset 0x0
     std::__1::vector<GameCore::Definition::Defeat *, std::__1::allocator<GameCore::Definition::Defeat *> > m_DefinitionsByHash;  // offset 0x18

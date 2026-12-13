@@ -125,10 +125,6 @@ GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Starti
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingCivic>
-// XP2 pending 0x22799d0
-GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingCivic>::DefinitionReferenceCollection() {
-    throw "TODO: reconstruct 0x22799d0";
-}
 // XP2 pending 0x2279ae0
 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingCivic>::~DefinitionReferenceCollection() {
     throw "TODO: reconstruct 0x2279ae0";
@@ -297,10 +293,6 @@ GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Techno
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>
-// XP2 pending 0x2280a70
-GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>::DefinitionReferenceCollection() {
-    throw "TODO: reconstruct 0x2280a70";
-}
 // XP2 pending 0x2280b80
 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>::~DefinitionReferenceCollection() {
     throw "TODO: reconstruct 0x2280b80";
@@ -385,14 +377,6 @@ GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrai
 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::const_iterator GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::end() const {
     throw "TODO: reconstruct 0x2427290";
 }
-// XP2 pending 0x2a4f7b0
-const GameCore::Definition::TerrainClass * GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::At(uint32 index) const {
-    throw "TODO: reconstruct 0x2a4f7b0";
-}
-// XP2 pending 0x2a4f7a0
-uint32 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::GetCount() const {
-    throw "TODO: reconstruct 0x2a4f7a0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -440,10 +424,6 @@ GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>
 // XP2 pending 0x2915670
 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::const_iterator GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::end() const {
     throw "TODO: reconstruct 0x2915670";
-}
-// XP2 pending 0x2425a10
-bool GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::Contains(const GameCore::Definition::Trait * ref) const {
-    throw "TODO: reconstruct 0x2425a10";
 }
 #endif // XP2 scaffold
 
@@ -656,10 +636,6 @@ GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitRe
 // XP2 pending 0x26aeb70
 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitReplace>::const_iterator GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitReplace>::end() const {
     throw "TODO: reconstruct 0x26aeb70";
-}
-// XP2 pending 0x2bf54e0
-uint32 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitReplace>::GetCount() const {
-    throw "TODO: reconstruct 0x2bf54e0";
 }
 #endif // XP2 scaffold
 

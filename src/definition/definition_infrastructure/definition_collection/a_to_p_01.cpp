@@ -2617,10 +2617,6 @@ GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromoti
 GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionModifier>::const_iterator GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionModifier>::end() const {
     throw "TODO: reconstruct 0x242fa70";
 }
-// XP2 pending 0x22d6c00
-uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionModifier>::size() const {
-    throw "TODO: reconstruct 0x22d6c00";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -2732,14 +2728,6 @@ GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace
 // XP2 pending 0x2b0d5a0
 GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace>::const_iterator GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace>::end() const {
     throw "TODO: reconstruct 0x2b0d5a0";
-}
-// XP2 pending 0x22d7500
-uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace>::size() const {
-    throw "TODO: reconstruct 0x22d7500";
-}
-// XP2 pending 0x2b0d580
-uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace>::GetCount() const {
-    throw "TODO: reconstruct 0x2b0d580";
 }
 #endif // XP2 scaffold
 
@@ -3229,10 +3217,6 @@ GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_Val
 GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::const_iterator GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::end() const {
     throw "TODO: reconstruct 0x2a3e4c0";
 }
-// XP2 pending 0x2a3e4d0
-const GameCore::Definition::Improvement_ValidFeature * GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x2a3e4d0";
-}
 // XP2 pending 0x22e0300
 uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::size() const {
     throw "TODO: reconstruct 0x22e0300";
@@ -3316,10 +3300,6 @@ GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_Val
 // XP2 pending 0x2a3e140
 GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::const_iterator GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::end() const {
     throw "TODO: reconstruct 0x2a3e140";
-}
-// XP2 pending 0x2a3e150
-const GameCore::Definition::Improvement_ValidTerrain * GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x2a3e150";
 }
 // XP2 pending 0x2322860
 const GameCore::Definition::Improvement_ValidTerrain * GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::AtRow(int32_t rowid) const {

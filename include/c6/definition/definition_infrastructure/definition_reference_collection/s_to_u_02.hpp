@@ -244,8 +244,6 @@ private:
     using iterator = std::__1::vector<const GameCore::Definition::StartingCivic *, std::__1::allocator<const GameCore::Definition::StartingCivic *> >::iterator;
     using const_iterator = std::__1::vector<const GameCore::Definition::StartingCivic *, std::__1::allocator<const GameCore::Definition::StartingCivic *> >::const_iterator;
 public:
-    // XP2 declaration 0x22799d0
-    DefinitionReferenceCollection();
     // XP2 declaration 0x2279ae0
     ~DefinitionReferenceCollection();
     // No separate body
@@ -526,8 +524,6 @@ private:
     using iterator = std::__1::vector<const GameCore::Definition::TechnologyPrereq *, std::__1::allocator<const GameCore::Definition::TechnologyPrereq *> >::iterator;
     using const_iterator = std::__1::vector<const GameCore::Definition::TechnologyPrereq *, std::__1::allocator<const GameCore::Definition::TechnologyPrereq *> >::const_iterator;
 public:
-    // XP2 declaration 0x2280a70
-    DefinitionReferenceCollection();
     // XP2 declaration 0x2280b80
     ~DefinitionReferenceCollection();
     // No separate body
@@ -646,12 +642,8 @@ public:
     GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::const_iterator cend() const;
-    // XP2 declaration 0x2a4f7b0  stock catalog-lookup
-    const GameCore::Definition::TerrainClass * At(uint32 index) const;
     // No separate body
     bool Contains(const GameCore::Definition::TerrainClass *) const;
-    // XP2 declaration 0x2a4f7a0  stock catalog-lookup
-    uint32 GetCount() const;
 private:
     std::__1::vector<const GameCore::Definition::TerrainClass *, std::__1::allocator<const GameCore::Definition::TerrainClass *> > m_Items;  // offset 0x0
 };
@@ -742,8 +734,6 @@ public:
     GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::const_iterator cend() const;
     // No separate body
     const GameCore::Definition::Trait * At(uint32) const;
-    // XP2 declaration 0x2425a10  stock catalog-lookup
-    bool Contains(const GameCore::Definition::Trait * ref) const;
     // No separate body
     uint32 GetCount() const;
 private:
@@ -1120,8 +1110,6 @@ public:
     const GameCore::Definition::UnitReplace * At(uint32) const;
     // No separate body
     bool Contains(const GameCore::Definition::UnitReplace *) const;
-    // XP2 declaration 0x2bf54e0  stock catalog-lookup
-    uint32 GetCount() const;
 private:
     std::__1::vector<const GameCore::Definition::UnitReplace *, std::__1::allocator<const GameCore::Definition::UnitReplace *> > m_Items;  // offset 0x0
 };

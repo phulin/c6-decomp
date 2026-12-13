@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
+#include <utility>
 #include <optional>
 #include <string>
 #include <vector>
@@ -116,6 +118,22 @@ class Yield;
 template<class T>
 struct DefinitionReferenceCollection {
     std::vector<const T*> m_Items;
+
+    DefinitionReferenceCollection() {}
+    DefinitionReferenceCollection(const DefinitionReferenceCollection&) = default;
+    DefinitionReferenceCollection(DefinitionReferenceCollection&&) noexcept = default;
+    DefinitionReferenceCollection& operator=(const DefinitionReferenceCollection&) = default;
+    DefinitionReferenceCollection& operator=(DefinitionReferenceCollection&& rhs) noexcept {
+        if (this != &rhs) m_Items = std::move(rhs.m_Items);
+        return *this;
+    }
+    [[nodiscard]] std::uint32_t GetCount() const { return static_cast<std::uint32_t>(m_Items.size()); }
+    [[nodiscard]] const T* At(std::uint32_t index) const {
+        return index < m_Items.size() ? m_Items[index] : nullptr;
+    }
+    [[nodiscard]] bool Contains(const T* item) const {
+        return std::find(m_Items.begin(), m_Items.end(), item) != m_Items.end();
+    }
 };
 
 } // namespace GameCore::Definition

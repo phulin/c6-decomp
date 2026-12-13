@@ -265,10 +265,6 @@ GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Dam
 GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::iterator GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::end() {
     throw "TODO: reconstruct 0x229d9c0";
 }
-// XP2 pending 0x2a133c0
-const GameCore::Definition::RandomEvent_Damage * GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x2a133c0";
-}
 // XP2 pending 0x229c800
 const GameCore::Definition::RandomEvent_Damage * GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x229c800";
@@ -488,10 +484,6 @@ GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Not
 // XP2 pending 0x2974c70
 GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::const_iterator GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::end() const {
     throw "TODO: reconstruct 0x2974c70";
-}
-// XP2 pending 0x2974f70
-const GameCore::Definition::RandomEvent_Notification * GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x2974f70";
 }
 // XP2 pending 0x22f9f50
 uint32_t GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::size() const {

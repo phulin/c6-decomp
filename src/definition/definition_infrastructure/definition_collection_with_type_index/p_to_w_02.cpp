@@ -29,10 +29,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Po
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::end() {
     throw "TODO: reconstruct 0x229ab70";
 }
-// XP2 pending 0x2036820
-const GameCore::Definition::Policy_XP1 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2036820";
-}
 // XP2 pending 0x22f0340
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::size() const {
     throw "TODO: reconstruct 0x22f0340";
@@ -68,10 +64,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Pr
 // XP2 pending 0x231d5c0
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::end() {
     throw "TODO: reconstruct 0x231d5c0";
-}
-// XP2 pending 0x285fdc0
-const GameCore::Definition::Project_MODE * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x285fdc0";
 }
 // XP2 pending 0x22f1f70
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::size() const {
@@ -109,10 +101,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Pr
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::end() {
     throw "TODO: reconstruct 0x231d630";
 }
-// XP2 pending 0x21d6110
-const GameCore::Definition::Project_XP1 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x21d6110";
-}
 // XP2 pending 0x22f2aa0
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::size() const {
     throw "TODO: reconstruct 0x22f2aa0";
@@ -148,10 +136,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Pr
 // XP2 pending 0x229ba10
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::end() {
     throw "TODO: reconstruct 0x229ba10";
-}
-// XP2 pending 0x1fe27d0
-const GameCore::Definition::Project_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x1fe27d0";
 }
 // XP2 pending 0x22f32c0
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::size() const {
@@ -277,25 +261,9 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Ps
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::end() const {
     throw "TODO: reconstruct 0x203c780";
 }
-// XP2 pending 0x1ff84f0
-const GameCore::Definition::PseudoYield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1ff84f0";
-}
 // XP2 pending 0x210f040
 const GameCore::Definition::PseudoYield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x210f040";
-}
-// XP2 pending 0x1ff8220
-const GameCore::Definition::PseudoYield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x1ff8220";
-}
-// XP2 pending 0x1ff81e0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::size() const {
-    throw "TODO: reconstruct 0x1ff81e0";
-}
-// XP2 pending 0x1ff81d0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::GetCount() const {
-    throw "TODO: reconstruct 0x1ff81d0";
 }
 #endif // XP2 scaffold
 
@@ -329,21 +297,9 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Ra
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::end() {
     throw "TODO: reconstruct 0x229bec0";
 }
-// XP2 pending 0x29fbcf0
-const GameCore::Definition::RandomAgenda * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x29fbcf0";
-}
 // XP2 pending 0x22825c0
 const GameCore::Definition::RandomAgenda * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x22825c0";
-}
-// XP2 pending 0x22f6180
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::size() const {
-    throw "TODO: reconstruct 0x22f6180";
-}
-// XP2 pending 0x29fbad0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::GetCount() const {
-    throw "TODO: reconstruct 0x29fbad0";
 }
 #endif // XP2 scaffold
 
@@ -465,10 +421,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Ra
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::end() {
     throw "TODO: reconstruct 0x229c750";
 }
-// XP2 pending 0x29fbb70
-const GameCore::Definition::RandomAgenda_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x29fbb70";
-}
 // XP2 pending 0x22f69b0
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::size() const {
     throw "TODO: reconstruct 0x22f69b0";
@@ -513,25 +465,9 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Ra
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::end() const {
     throw "TODO: reconstruct 0x2602640";
 }
-// XP2 pending 0x295d820
-const GameCore::Definition::RandomEvent * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295d820";
-}
 // XP2 pending 0x229d9d0
 const GameCore::Definition::RandomEvent * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x229d9d0";
-}
-// XP2 pending 0x29077e0
-const GameCore::Definition::RandomEvent * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x29077e0";
-}
-// XP2 pending 0x22f8840
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::size() const {
-    throw "TODO: reconstruct 0x22f8840";
-}
-// XP2 pending 0x295d810
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::GetCount() const {
-    throw "TODO: reconstruct 0x295d810";
 }
 #endif // XP2 scaffold
 
@@ -572,14 +508,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Re
 // XP2 pending 0x25f2b70
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::end() const {
     throw "TODO: reconstruct 0x25f2b70";
-}
-// XP2 pending 0x295df00
-const GameCore::Definition::RealismSetting * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295df00";
-}
-// XP2 pending 0x295df20
-const GameCore::Definition::RealismSetting * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x295df20";
 }
 // XP2 pending 0x22fb170
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::size() const {
@@ -660,10 +588,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Re
 // XP2 pending 0x231e030
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::end() {
     throw "TODO: reconstruct 0x231e030";
-}
-// XP2 pending 0x2d98730
-const GameCore::Definition::ResourceIndustry * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2d98730";
 }
 // XP2 pending 0x2300250
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::size() const {
@@ -961,10 +885,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Sc
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringCategory>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringCategory>::end() const {
     throw "TODO: reconstruct 0x2b7c550";
 }
-// XP2 pending 0x27e35e0
-const GameCore::Definition::ScoringCategory * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringCategory>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x27e35e0";
-}
 // XP2 pending 0x2320ed0
 const GameCore::Definition::ScoringCategory * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringCategory>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2320ed0";
@@ -1249,10 +1169,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::St
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::end() {
     throw "TODO: reconstruct 0x231e590";
 }
-// XP2 pending 0x2b2c250
-const GameCore::Definition::StartEra_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2b2c250";
-}
 // XP2 pending 0x2306e30
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::size() const {
     throw "TODO: reconstruct 0x2306e30";
@@ -1349,22 +1265,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Ta
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::end() {
     throw "TODO: reconstruct 0x231e7f0";
 }
-// XP2 pending 0x213d780
-const GameCore::Definition::TargetType * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x213d780";
-}
-// XP2 pending 0x21699b0
-const GameCore::Definition::TargetType * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x21699b0";
-}
-// XP2 pending 0x21ad210
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::size() const {
-    throw "TODO: reconstruct 0x21ad210";
-}
-// XP2 pending 0x21ad200
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::GetCount() const {
-    throw "TODO: reconstruct 0x21ad200";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1396,10 +1296,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Te
 // XP2 pending 0x231e8b0
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::end() {
     throw "TODO: reconstruct 0x231e8b0";
-}
-// XP2 pending 0x2a2e6c0
-const GameCore::Definition::Technology_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2a2e6c0";
 }
 // XP2 pending 0x230a690
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::size() const {
@@ -1505,25 +1401,9 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Te
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::end() const {
     throw "TODO: reconstruct 0x254bed0";
 }
-// XP2 pending 0x295ba90
-const GameCore::Definition::TerrainClass * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295ba90";
-}
 // XP2 pending 0x2322c00
 const GameCore::Definition::TerrainClass * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2322c00";
-}
-// XP2 pending 0x295bab0
-const GameCore::Definition::TerrainClass * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x295bab0";
-}
-// XP2 pending 0x230bfd0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::size() const {
-    throw "TODO: reconstruct 0x230bfd0";
-}
-// XP2 pending 0x295ba80
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::GetCount() const {
-    throw "TODO: reconstruct 0x295ba80";
 }
 #endif // XP2 scaffold
 
@@ -1560,10 +1440,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Tr
 // XP2 pending 0x2282970
 const GameCore::Definition::Trait * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2282970";
-}
-// XP2 pending 0x2425990
-const GameCore::Definition::Trait * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2425990";
 }
 // XP2 pending 0x230c800
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::size() const {
@@ -1785,30 +1661,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Un
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::end() const {
     throw "TODO: reconstruct 0x20e3320";
 }
-// XP2 pending 0x20dfb90
-const GameCore::Definition::UnitAbility * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x20dfb90";
-}
-// XP2 pending 0x242e000
-const GameCore::Definition::UnitAbility * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x242e000";
-}
-// XP2 pending 0x2929e90
-int32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::FindIndex(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x2929e90";
-}
-// XP2 pending 0x2921ad0
-int32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::FindIndex(const char * t) const {
-    throw "TODO: reconstruct 0x2921ad0";
-}
-// XP2 pending 0x2311d70
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::size() const {
-    throw "TODO: reconstruct 0x2311d70";
-}
-// XP2 pending 0x295b9d0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::GetCount() const {
-    throw "TODO: reconstruct 0x295b9d0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -1913,10 +1765,6 @@ const GameCore::Definition::UnitCommand * GameCore::Definition::DefinitionCollec
 const GameCore::Definition::UnitCommand * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2296bf0";
 }
-// XP2 pending 0x285fac0
-const GameCore::Definition::UnitCommand * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x285fac0";
-}
 // XP2 pending 0x23136b0
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand>::size() const {
     throw "TODO: reconstruct 0x23136b0";
@@ -2013,29 +1861,13 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Un
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::end() const {
     throw "TODO: reconstruct 0x20b44b0";
 }
-// XP2 pending 0x21d6340
-const GameCore::Definition::UnitPromotion * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x21d6340";
-}
 // XP2 pending 0x23252b0
 const GameCore::Definition::UnitPromotion * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x23252b0";
 }
-// XP2 pending 0x242df90
-const GameCore::Definition::UnitPromotion * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x242df90";
-}
 // XP2 pending 0x29074f0
 const GameCore::Definition::UnitPromotion * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::Find(const char * t) const {
     throw "TODO: reconstruct 0x29074f0";
-}
-// XP2 pending 0x2314f20
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::size() const {
-    throw "TODO: reconstruct 0x2314f20";
-}
-// XP2 pending 0x26b0c30
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::GetCount() const {
-    throw "TODO: reconstruct 0x26b0c30";
 }
 #endif // XP2 scaffold
 
@@ -2109,10 +1941,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Un
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::end() {
     throw "TODO: reconstruct 0x231ed10";
 }
-// XP2 pending 0x21d6430
-const GameCore::Definition::Unit_MODE * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x21d6430";
-}
 // XP2 pending 0x2310200
 uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::size() const {
     throw "TODO: reconstruct 0x2310200";
@@ -2161,18 +1989,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Un
 const GameCore::Definition::Unit_RockbandResult_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::At(uint32_t index) const {
     throw "TODO: reconstruct 0x295e150";
 }
-// XP2 pending 0x295e170
-const GameCore::Definition::Unit_RockbandResult_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x295e170";
-}
-// XP2 pending 0x2310d20
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::size() const {
-    throw "TODO: reconstruct 0x2310d20";
-}
-// XP2 pending 0x295e140
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::GetCount() const {
-    throw "TODO: reconstruct 0x295e140";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -2204,10 +2020,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Un
 // XP2 pending 0x231ee00
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::end() {
     throw "TODO: reconstruct 0x231ee00";
-}
-// XP2 pending 0x21c1030
-const GameCore::Definition::Unit_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x21c1030";
 }
 // XP2 pending 0x21d6370
 const GameCore::Definition::Unit_XP2 * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::Find(const char * t) const {
@@ -2429,22 +2241,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Wa
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::end() const {
     throw "TODO: reconstruct 0x2c6db00";
 }
-// XP2 pending 0x295cf90
-const GameCore::Definition::War * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x295cf90";
-}
-// XP2 pending 0x295cfb0
-const GameCore::Definition::War * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::Find(uint32_t uiHashOrIndex) const {
-    throw "TODO: reconstruct 0x295cfb0";
-}
-// XP2 pending 0x2319140
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::size() const {
-    throw "TODO: reconstruct 0x2319140";
-}
-// XP2 pending 0x295cf80
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::GetCount() const {
-    throw "TODO: reconstruct 0x295cf80";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -2489,14 +2285,6 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Vi
 const GameCore::Definition::Victory * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x2321a40";
 }
-// XP2 pending 0x2317090
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::size() const {
-    throw "TODO: reconstruct 0x2317090";
-}
-// XP2 pending 0x295c8d0
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::GetCount() const {
-    throw "TODO: reconstruct 0x295c8d0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -2537,20 +2325,8 @@ GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yi
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::end() const {
     throw "TODO: reconstruct 0x2003a30";
 }
-// XP2 pending 0x1fe47a0
-const GameCore::Definition::Yield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::At(uint32_t index) const {
-    throw "TODO: reconstruct 0x1fe47a0";
-}
 // XP2 pending 0x21100d0
 const GameCore::Definition::Yield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::AtRow(int32_t rowid) const {
     throw "TODO: reconstruct 0x21100d0";
-}
-// XP2 pending 0x1fe8430
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::size() const {
-    throw "TODO: reconstruct 0x1fe8430";
-}
-// XP2 pending 0x1fe2360
-uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const {
-    throw "TODO: reconstruct 0x1fe2360";
 }
 #endif // XP2 scaffold

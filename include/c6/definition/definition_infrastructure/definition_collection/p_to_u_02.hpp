@@ -357,8 +357,6 @@ public:
     GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::const_iterator cend() const;
-    // XP2 declaration 0x2a133c0  stock catalog-lookup
-    const GameCore::Definition::RandomEvent_Damage * At(uint32_t index) const;
     // XP2 declaration 0x229c800
     const GameCore::Definition::RandomEvent_Damage * AtRow(int32_t rowid) const;
     // XP2 declaration 0x22f9050
@@ -622,8 +620,6 @@ public:
     GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::const_iterator end() const;
     // No separate body
     GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::const_iterator cend() const;
-    // XP2 declaration 0x2974f70  stock catalog-lookup
-    const GameCore::Definition::RandomEvent_Notification * At(uint32_t index) const;
     // No separate body
     const GameCore::Definition::RandomEvent_Notification * AtRow(int32_t) const;
     // XP2 declaration 0x22f9f50
