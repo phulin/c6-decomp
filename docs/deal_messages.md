@@ -1,0 +1,98 @@
+# Deal orders and messages
+
+The [function records](functions/deal_messages.tsv) cover submission,
+serialization and execution for the Linux XP2 `DiplomacyDeal` message.
+Use one [deal manager](deals.md), one [diplomacy manager](diplomacy.md)
+and the same [message context](messages.md) as the turn processor.
+
+## Binding
+
+Call `deal_messages::Bind(context, diplomacy, deals)` after message manager
+initialization. Bind `context.effects.diplomacy` to the same diplomacy
+manager for pending statement processing. Keep all of these objects and
+the deal context alive through receiver destruction. Resource messages
+also require `deals::Context::definitions` pointing to the loaded
+`plot_yield::Definitions`, with resource indices matching the stockpiles.
+
+Construct `deal_messages::Requests{context, diplomacy, deals, statements}`
+and a `deal_messages::Cache` referring to those requests. The cache wraps
+the working deal lookup, copy, clear and send calls. Use the outgoing slot
+for terms. Supply all three `Statements` callbacks for the MakeDeal and
+MakeDemand subclasses, including any retained payload. The callbacks receive
+a borrowed deal and the action pair. Copy what they need before returning.
+The dispatcher supplies a type hash to `create`. Its result goes to
+`RequestSession` for a new session. With an open session the dispatcher
+calls `set_response` on a new statement or asks `make_response` for a reply
+to the last statement addressed to the sender. A different prior statement
+type stops this part of the request. The host also supplies the statement
+transport, subscribers and choices for externally controlled players.
+
+## Request and dispatch
+
+At `0x2c74aa0`, a disabled action or unavailable working deal returns zero.
+Close skips validation. Other actions return any non-success status before
+changing flags. Demand sets only the demand flag. Gift sets only the gift
+flag and becomes Propose. Propose and Inspect infer a gift when all terms
+are from the sender and at least one term exists. The proposal's party order
+can differ from the sender and recipient order.
+
+* With two externally controlled participants, processing is direct. With
+  a human sender and an externally controlled recipient, actions 3–7 also
+  process directly, passing true as the final flag. With two humans, only
+  the local sender proceeds past the flag changes.
+* The remaining path appends a directed pending pair, even if already
+  present. Actions 1, 2, 8 and 12 can broadcast a deal packet. For an
+  externally controlled sender, this requires the local recipient and a
+  previous action other than Equalize or Inspect.
+* Broadcast precedes statement creation. The current or previous Demand
+  selects the demand statement class. A reply to Equalize or Inspect in
+  an open session calls `ProcessStatement` immediately. Other replies call
+  `AddStatement`. A return of 1 alone does not establish delivery or enactment.
+* `DiplomacyDeal::Execute` at `0x2d22660` calls `ProcessDeal` with false and
+  then `Processor::GameUpdate` regardless of the returned disposition.
+  Enactment validates again and affects live treasuries and stockpiles.
+  The message never requests turn unready. The pending queue owns encoded
+  bytes and reuses one receiver per binding.
+
+## Wire evidence and limits
+
+The matching Linux XP2 library and host have the SHA-256 identities recorded
+in `c6-re/docs/linux-unit-wire-variants.md`. Static instructions, DWARF and
+ELF relocations supply the following layout.
+
+| Part | Fields in write order |
+|---|---|
+| Message | Type `0xf06250e4`, signed action, sender, recipient, deal |
+| Deal | Version 5, ID, two players, enacted, demand, gift, count, then each class hash and item |
+| Item | Version 5, ID, parent ID, stored type, subtype, enactment turn, duration, from, to, renewed flags, locked, unacceptable, parameters |
+| Parameters | Version 1 and an ordinary typed variant map |
+| Gold | Class `0x05eb0df7`, item, version 1, amount |
+| Resource | Class `0xc03f9783`, item, version 2, amount |
+
+Flags are single bytes. Other fixed fields are little-endian 32-bit words.
+The stored type starts at zero independently of the class hash. The name
+pointer at `0x3c005c0` resolves to `0x2f7ba65`. The host's map wrapper
+at `0x3961f20` supplies option zero, so the writer uses an unsigned count
+and numeric keys in ascending unsigned order without names. The local
+adapter handles inline signed or unsigned 32-bit scalars. On read it
+consumes optional names without global registration. A resource item
+represents parameter `0x234988cf` with its live `resource` index. The
+writer substitutes its definition hash in a temporary map. The reader
+resolves the hash and translates the result again through the existing
+resource index lookup. Version 1 resource tails carry an extra hash.
+
+This path handles trusted unenacted gold and resource proposals. Unknown
+classes, unsupported parameter representations and active terms raise
+exceptions. The active term check keeps a temporary resource destructor
+from revoking live stock. The native default constructor leaves the message
+scalars unset. Local defaults are action zero and players −1. Debug output,
+allocator bookkeeping and localized reason maps are omitted.
+
+[Direct tests](../tests/deal_messages.cpp) use synthetic byte expectations,
+legacy version gates, an invalid acceptance, external responses, queue
+delivery, recording and replay. The accepted offer pays four gold and
+exports two resource units for two turns. The replay checks the same
+effects and processes a pending statement after the player update.
+No captured deal message or live engine result was compared. The traced
+deal paths make no direct RNG calls. Downstream updates and supplied
+subscribers can consume gameplay RNG.

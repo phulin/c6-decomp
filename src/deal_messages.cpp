@@ -1,0 +1,423 @@
+#include "c6/deal_messages.hpp"
+
+#include "c6/pillage.hpp"
+#include "c6/trade_operations.hpp"
+
+#include <stdexcept>
+
+namespace c6::deal_messages {
+namespace wire = message_stream;
+
+// Linux XP2 RVA 0x2d22770
+void WriteAction(std::ostream& out, Action action) {
+    wire::Write(out, action);
+}
+
+// Linux XP2 RVA 0x2d22790
+Action ReadAction(std::istream& in) {
+    Action action;
+    wire::Read(in, action);
+    return action;
+}
+
+// Linux XP2 RVA 0x2c729c0
+void WriteItemType(std::ostream& out, Id type) {
+    wire::Write(out, Int(type));
+}
+
+// Linux XP2 RVA 0x2c729a0
+Id ReadItemType(std::istream& in) {
+    Int type;
+    wire::Read(in, type);
+    return Id(type);
+}
+
+// Linux XP2 RVA 0x2954890
+Id GetResourceTypeHash(const plot_yield::Definitions& definitions, Id value) {
+    if (value < definitions.resources.size()) return definitions.resources[value].hash;
+    return IsHash(value) ? value : UINT32_MAX;
+}
+
+} // namespace c6::deal_messages
+
+namespace c6::deals {
+namespace wire = message_stream;
+namespace {
+
+const plot_yield::Definitions& Definitions(const Context& context) {
+    if (!context.definitions) throw std::logic_error("missing deal resource definitions");
+    return *context.definitions;
+}
+
+// Host TypedVariantMap with option zero, ordered by unsigned key. Only
+// inline integer entries are represented. Names are consumed on input.
+using Parameters = std::map<Id, Parameter>;
+
+void WriteMap(std::ostream& out, const Parameters& parameters) {
+    wire::Write(out, Id(parameters.size()));
+    for (const auto& [key, value] : parameters) {
+        if (value.tag != 2 && value.tag != 3) throw std::invalid_argument("deal parameter type");
+        wire::Write(out, key);
+        wire::Write(out, value.tag);
+        wire::Write(out, std::uint16_t{0});
+        wire::Write(out, 0u);
+        wire::Write(out, 0u);
+        wire::Write(out, value.bits);
+    }
+}
+
+void ReadMap(std::istream& in, Parameters& parameters) {
+    parameters.clear();
+    Id header;
+    wire::Read(in, header);
+    Id count = header;
+    if (header >> 31) wire::Read(in, count);
+    for (; count; --count) {
+        Id key, flags, width;
+        std::uint16_t modifiers;
+        Parameter value;
+        wire::Read(in, key);
+        if ((header & 0x80000001) == 0x80000001) {
+            std::uint16_t length;
+            wire::Read(in, length);
+            in.ignore(length);
+        }
+        wire::Read(in, value.tag);
+        wire::Read(in, modifiers);
+        wire::Read(in, flags);
+        wire::Read(in, width);
+        if ((value.tag != 2 && value.tag != 3) || modifiers || flags || width)
+            throw std::runtime_error("unsupported deal parameter");
+        wire::Read(in, value.bits);
+        parameters[key] = value;
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x2c72250
+void Item::WriteParameters(std::ostream& out) const {
+    wire::Write(out, 1);
+    WriteMap(out, parameters);
+}
+
+// Linux XP2 RVA 0x2c72220
+void Item::ReadParameters(std::istream& in) {
+    Int version;
+    wire::Read(in, version);
+    ReadMap(in, parameters);
+}
+
+// Linux XP2 RVA 0x2c73390
+void Resources::WriteParameters(std::ostream& out) const {
+    auto copy = parameters;
+    copy[value_key] = {deal_messages::GetResourceTypeHash(Definitions(context), Id(resource))};
+    wire::Write(out, 1);
+    WriteMap(out, copy);
+}
+
+// Linux XP2 RVA 0x2c73300
+void Resources::ReadParameters(std::istream& in) {
+    Int version;
+    wire::Read(in, version);
+    ReadMap(in, parameters);
+    const trade_operations::Resources table{Definitions(context)};
+    auto node = parameters.extract(value_key);
+    const Id value = node ? node.mapped().bits : UINT32_MAX;
+    // ReadParameters resolves once, then SetValueType translates that index again.
+    resource = table.GetIndex(Id(table.GetIndex(value)));
+}
+
+// Linux XP2 RVA 0x2c72150
+void Item::Write(std::ostream& out) const {
+    wire::Write(out, 5);
+    wire::Write(out, id);
+    wire::Write(out, parent_id);
+    deal_messages::WriteItemType(out, stored_type);
+    wire::Write(out, subtype);
+    wire::Write(out, enacted_turn);
+    wire::Write(out, duration);
+    wire::Write(out, from);
+    wire::Write(out, to);
+    wire::Write(out, from_renewed);
+    wire::Write(out, to_renewed);
+    wire::Write(out, locked);
+    wire::Write(out, unacceptable);
+    WriteParameters(out);
+}
+
+// Partial. This reader is for proposals, never an active deal save.
+// Linux XP2 RVA 0x2c72030
+void Item::Read(std::istream& in) {
+    Int version, stamp;
+    wire::Read(in, version);
+    wire::Read(in, id);
+    if (version >= 5) wire::Read(in, parent_id);
+    else parent_id = 0;
+    stored_type = deal_messages::ReadItemType(in);
+    if (version >= 2) wire::Read(in, subtype);
+    wire::Read(in, stamp);
+    // Never let a temporary resource item revoke a live export on destruction.
+    if (stamp >= 0) throw std::invalid_argument("active deal term in proposal");
+    enacted_turn = stamp;
+    wire::Read(in, duration);
+    wire::Read(in, from);
+    wire::Read(in, to);
+    wire::Read(in, from_renewed);
+    wire::Read(in, to_renewed);
+    if (version >= 3) wire::Read(in, locked);
+    if (version >= 4) wire::Read(in, unacceptable);
+    else unacceptable = false;
+    if (version >= 2) ReadParameters(in);
+}
+
+// Linux XP2 RVA 0x2c70940
+void Gold::Write(std::ostream& out) const {
+    Item::Write(out);
+    wire::Write(out, 1);
+    wire::Write(out, amount);
+}
+
+// Linux XP2 RVA 0x2c70900
+void Gold::Read(std::istream& in) {
+    Item::Read(in);
+    Int version;
+    wire::Read(in, version);
+    wire::Read(in, amount);
+}
+
+// Linux XP2 RVA 0x2c732c0
+void Resources::Write(std::ostream& out) const {
+    Item::Write(out);
+    wire::Write(out, 2);
+    wire::Write(out, amount);
+}
+
+// Linux XP2 RVA 0x2c73270
+void Resources::Read(std::istream& in) {
+    Item::Read(in);
+    Int version;
+    wire::Read(in, version);
+    wire::Read(in, amount);
+    if (version == 1) {
+        Id hash;
+        wire::Read(in, hash);
+        const trade_operations::Resources table{Definitions(context)};
+        resource = table.GetIndex(Id(table.GetTypeIndex(hash)));
+    }
+}
+
+} // namespace c6::deals
+
+namespace c6::deal_messages {
+
+// Linux XP2 RVA 0x2c67c20
+std::ostream& WriteDeal(std::ostream& out, const deals::Instance& deal) {
+    wire::Write(out, 5);
+    wire::Write(out, deal.id);
+    wire::Write(out, deal.first);
+    wire::Write(out, deal.second);
+    wire::Write(out, deal.enacted);
+    wire::Write(out, deal.demand);
+    wire::Write(out, deal.gift);
+    wire::Write(out, Id(deal.items.size()));
+    for (const auto& item : deal.items) {
+        wire::Write(out, item->GetType());
+        item->Write(out);
+    }
+    return out;
+}
+
+// Partial. Reject unsupported classes and active deal saves on this order stream.
+// Linux XP2 RVA 0x2c67d00
+std::istream& ReadDeal(std::istream& in, deals::Instance& deal) {
+    Int version;
+    wire::Read(in, version);
+    if (version == 2 || version == 3) {
+        Id obsolete;
+        wire::Read(in, obsolete);
+    }
+    deal.ClearItems();
+    wire::Read(in, deal.id);
+    wire::Read(in, deal.first);
+    wire::Read(in, deal.second);
+    wire::Read(in, deal.enacted);
+    if (deal.enacted) throw std::invalid_argument("expected an unenacted proposal");
+    if (version >= 3) wire::Read(in, deal.demand);
+    if (version >= 5) wire::Read(in, deal.gift);
+    Id count;
+    wire::Read(in, count);
+    for (; count; --count) {
+        Id type;
+        wire::Read(in, type);
+        auto item = deals::Manager::CreateDealItem(deal.context, type);
+        if (!item) throw std::invalid_argument("unsupported deal term");
+        item->Read(in);
+        deal.AddItem(item);
+    }
+    return in;
+}
+
+// Linux XP2 RVA 0x2d22760
+std::string_view DiplomacyDeal::GetInstanceName() { return "DiplomacyDeal"; }
+
+// Linux XP2 RVA 0x2d22560
+DiplomacyDeal::DiplomacyDeal(deals::Context& context)
+    : name(GetInstanceName()), proposal(context) {}
+
+// Linux XP2 RVA 0x2d225b0
+DiplomacyDeal::DiplomacyDeal(Action action, Int from, Int to, const deals::Instance& deal)
+    : DiplomacyDeal(deal.context) {
+    Init(action, from, to, deal);
+}
+
+// Linux XP2 RVA 0x2d22640
+void DiplomacyDeal::Init(Action next, Int sender, Int recipient, const deals::Instance& deal) {
+    action = next;
+    from = sender;
+    to = recipient;
+    proposal.Assign(deal);
+}
+
+// Linux XP2 RVA 0x2d227d0
+std::unique_ptr<DiplomacyDeal> DiplomacyDeal::CreateMessage(deals::Context& context) {
+    return std::make_unique<DiplomacyDeal>(context);
+}
+
+// Linux XP2 RVA 0x2d22840
+bool DiplomacyDeal::GetUnreadiesTurn() const { return false; }
+
+// Linux XP2 RVA 0x2d22690
+void DiplomacyDeal::PutInBufferBody(std::ostream& out) const {
+    WriteAction(out, action);
+    wire::Write(out, from);
+    wire::Write(out, to);
+    WriteDeal(out, proposal);
+}
+
+// Linux XP2 RVA 0x2d226e0
+void DiplomacyDeal::SetFromBufferBody(std::istream& in) {
+    action = ReadAction(in);
+    wire::Read(in, from);
+    wire::Read(in, to);
+    ReadDeal(in, proposal);
+}
+
+// Linux XP2 RVA 0x2d22660
+void DiplomacyDeal::Execute(diplomacy::Manager& sessions, deals::Manager& manager,
+                            Processor& turns, TurnEffects& effects) const {
+    sessions.ProcessDeal(Int(action), from, to, proposal, false, manager);
+    turns.GameUpdate(effects);
+}
+
+void Bind(messages::Context& context, diplomacy::Manager& sessions, deals::Manager& manager) {
+    std::shared_ptr<DiplomacyDeal> message = DiplomacyDeal::CreateMessage(manager.GetContext());
+    context.manager.Bind(DiplomacyDeal::type, {
+        [message](std::istream& in) { wire::SetFromBuffer(in, messages::Codec{}, *message); },
+        [message, &sessions, &manager, &turns = context.turns, &effects = context.effects] {
+            message->Execute(sessions, manager, turns, effects);
+        }
+    });
+}
+
+namespace {
+const diplomacy::Statement* LastResponse(const diplomacy::Session& session, Int player) {
+    for (auto it = session.history.rbegin(); it != session.history.rend(); ++it)
+        if (it->to == player) return &*it;
+    return nullptr;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2c74aa0
+Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding_to) const {
+    using enum Action;
+    constexpr Id make_deal = 0x84e9dc8a, make_demand = 0x134ca13e;
+    if (!diplomacy.IsActionAllowed(make_deal, 0)) return 0;
+    auto* deal = deals.GetWorkingDeal(deals::Direction::outgoing, from, to);
+    if (!deal) return 0;
+    if (action != closed) {
+        const Int status = deal->IsValid();
+        if (status != 1) return status;
+        if (action == demanded) {
+            deal->demand = true;
+            deal->gift = false;
+        } else if (action == gifted) {
+            deal->demand = false;
+            deal->gift = true;
+            action = proposed;
+        } else if (action == proposed || action == inspect) {
+            const auto count = [&](Int a, Int b) {
+                return deal->GetItemCount(a, b, deals::Instance::any_type, UINT32_MAX);
+            };
+            const Int forward = count(deal->first, deal->second);
+            const Int reverse = count(deal->second, deal->first);
+            deal->demand = false;
+            deal->gift = (forward > 0 && !reverse && deal->first == from) ||
+                         (reverse > 0 && !forward && deal->second == from);
+        }
+    }
+
+    const bool recipient = diplomacy.players.contains(to) && !diplomacy.IsAI(to);
+    const bool sender = diplomacy.players.contains(from) && !diplomacy.IsAI(from);
+    const bool immediate = responding_to == equalize || responding_to == inspect;
+    if (!recipient) {
+        if (!sender || (action >= adjusted && action <= inspect)) {
+            diplomacy.ProcessDeal(Int(action), from, to, *deal, sender, deals);
+            return 1;
+        }
+    } else if (sender && from != diplomacy.local_player) return 1;
+
+    // XP2 visits previous pending pairs but never branches on the match.
+    diplomacy.pending_deals.emplace_back(from, to);
+    if ((sender || (to == diplomacy.local_player && !immediate)) &&
+        (action == accepted || action == rejected || action == closed || action == rejected_permanent)) {
+        DiplomacyDeal message{deal->context};
+        message.Init(action, from, to, *deal);
+        messages.BroadcastMessage(message);
+    }
+
+    auto* session = diplomacy.FindOpenSession(from, to);
+    const auto create = [&] {
+        const Id type = responding_to == demanded || action == demanded ? make_demand : make_deal;
+        return statements.create(type, from, to, *deal, action, responding_to);
+    };
+    if (!session) {
+        if (auto statement = create()) diplomacy.RequestSession(*statement);
+        return 1;
+    }
+    std::optional<diplomacy::Statement> statement;
+    if (const auto* prior = LastResponse(*session, from)) {
+        if (prior->type != make_deal && prior->type != make_demand) return 1;
+        statement = statements.make_response(*prior, action, responding_to, *deal);
+    } else {
+        statement = create();
+        if (statement) statements.set_response(*statement, action, responding_to, *deal);
+    }
+    if (!statement) return 1;
+    if (immediate) {
+        statement->session = session->id;
+        diplomacy.ProcessStatement(*statement);
+    } else diplomacy.AddStatement(session->id, *statement);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2722920
+deals::Instance* Cache::GetWorkingDeal(deals::Direction direction, Int first, Int second) const {
+    return requests.deals.GetWorkingDeal(direction, first, second);
+}
+
+// Linux XP2 RVA 0x2722930
+void Cache::CopyIncomingToOutgoingWorkingDeal(Int first, Int second) const {
+    requests.deals.CopyIncomingToOutgoingWorkingDeal(first, second);
+}
+
+// Linux XP2 RVA 0x2722940
+Int Cache::SendWorkingDeal(Action action, Int from, Int to, Action responding_to) const {
+    return requests.SendWorkingDeal(action, from, to, responding_to);
+}
+
+// Linux XP2 RVA 0x2722980
+void Cache::ClearWorkingDeal(deals::Direction direction, Int first, Int second) const {
+    requests.deals.ClearWorkingDeal(direction, first, second);
+}
+
+} // namespace c6::deal_messages

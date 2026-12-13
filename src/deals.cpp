@@ -1,6 +1,7 @@
 #include "c6/deals.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 
 namespace c6::deals {
 namespace {
@@ -236,6 +237,242 @@ void Resources::DoTurn(Id) {
 // Linux XP2 RVA 0x2c72c40
 Resources::~Resources() {
     Revoke();
+}
+
+// Linux XP2 RVA 0x2c71d10
+Item::Item(Context& context) : Item(context, -1, -1, 0, 0) {}
+
+// Linux XP2 RVA 0x2c704a0
+Gold::Gold(Context& context) : Item(context) {}
+
+// Linux XP2 RVA 0x2c72b90
+Resources::Resources(Context& context) : Item(context), resource(-1) {}
+
+// Linux XP2 RVA 0x2c70ee0
+Id Gold::GetType() const { return type; }
+
+// Linux XP2 RVA 0x2c73a10
+Id Resources::GetType() const { return type; }
+
+// Linux XP2 RVA 0x2c6e4d0
+bool Item::IsBidirectional() const { return false; }
+
+// Linux XP2 RVA 0x2c71dc0
+Int Item::GetOtherPlayer(Int player) const { return player == from ? to : from; }
+
+// Linux XP2 RVA 0x2c72560
+bool Item::IsEquivalent(const Item& other) const {
+    return GetType() == other.GetType() && stored_type == other.stored_type &&
+           subtype == other.subtype && enacted_turn == other.enacted_turn &&
+           duration == other.duration && from == other.from && to == other.to;
+}
+
+// Linux XP2 RVA 0x2c70c70
+bool Gold::IsEquivalent(const Item& other) const {
+    return Item::IsEquivalent(other) && amount == other.amount;
+}
+
+// Linux XP2 RVA 0x2c73800
+bool Resources::IsEquivalent(const Item& other) const {
+    return Item::IsEquivalent(other) && resource == dynamic_cast<const Resources&>(other).resource &&
+           (duration != 0 || parent_id == other.parent_id);
+}
+
+// Linux XP2 RVA 0x2c725e0
+bool Item::IsAssociatedWith(const Item& other) const {
+    return other.parent_id == id || parent_id == other.id;
+}
+
+// Linux XP2 RVA 0x2c71f40
+Item& Item::Assign(const Item& source) {
+    if (&source == this) return *this;
+    id = source.id;
+    parent_id = source.parent_id;
+    stored_type = source.stored_type;
+    subtype = source.subtype;
+    enacted_turn = source.enacted_turn;
+    duration = source.duration;
+    from = source.from;
+    to = source.to;
+    from_renewed = source.from_renewed;
+    to_renewed = source.to_renewed;
+    locked = source.locked;
+    unacceptable = source.unacceptable;
+    parameters = source.parameters;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2c708b0
+Gold& Gold::Assign(const Item& source) {
+    if (this != &source && GetType() == source.GetType()) {
+        Item::Assign(source);
+        amount = source.amount;
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x2c73220
+Resources& Resources::Assign(const Item& source) {
+    if (this != &source && GetType() == source.GetType()) {
+        Item::Assign(source);
+        resource = dynamic_cast<const Resources&>(source).resource;
+        amount = source.amount;
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x2c67ee0
+Instance::Instance(Context& context) : Instance(context, -1, -1) {}
+
+// Linux XP2 RVA 0x2c67f10
+Instance::Instance(const Instance& source) : Instance(source.context) { Assign(source); }
+
+// Partial. Proposal copies exclude active deals and unsupported item classes.
+// Linux XP2 RVA 0x2c67f50
+Instance& Instance::Assign(const Instance& source) {
+    if (&source == this) return *this;
+    if (source.enacted) throw std::invalid_argument("expected an unenacted proposal");
+    for (const auto& item : source.items) {
+        if (item->IsEnacted() || (item->GetType() != Gold::type && item->GetType() != Resources::type))
+            throw std::invalid_argument("unsupported proposal term");
+    }
+    ClearItems();
+    id = source.id;
+    first = source.first;
+    second = source.second;
+    demand = source.demand;
+    gift = source.gift;
+    for (const auto& item : source.items) {
+        auto copy = Manager::CreateDealItem(context, item->GetType());
+        copy->Assign(*item);
+        AddItem(copy);
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x2c68040
+bool Instance::IsEquivalent(const Instance& other) const {
+    if (&other == this) return true;
+    if (items.size() != other.items.size()) return false;
+    std::vector<const Item*> matched;
+    for (const auto& item : items) {
+        const auto* match = other.FindEquivalent(*item, matched);
+        if (!match) return false;
+        matched.push_back(match);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c68120
+const Item* Instance::FindEquivalent(const Item& other, std::span<const Item* const> exclude) const {
+    for (const auto& item : items) {
+        if (std::ranges::find(exclude, item.get()) != exclude.end()) continue;
+        if (item->IsEquivalent(other)) return item.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c68700
+bool Instance::FindAssociatedItems(const Item& term, std::vector<Item*>& result) const {
+    result.clear();
+    for (const auto& item : items) {
+        if (item && item.get() != &term && term.IsAssociatedWith(*item))
+            result.push_back(item.get());
+    }
+    return !result.empty();
+}
+
+// Linux XP2 RVA 0x2c68620
+bool Instance::RemoveItemByPointer(Item* term) {
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (items[i].get() != term) continue;
+        std::vector<Item*> linked;
+        FindAssociatedItems(*term, linked);
+        RemoveItem(i);
+        for (auto* other : linked) RemoveItemByPointer(other);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c684d0
+bool Instance::RemoveItemByID(Id item_id) {
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (items[i]->id != item_id) continue;
+        std::vector<Item*> linked;
+        FindAssociatedItems(*items[i], linked);
+        RemoveItem(i);
+        for (auto* other : linked) RemoveItemByPointer(other);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c68350
+Item* Instance::AddItem(Id type) {
+    auto term = Manager::CreateDealItem(context, type);
+    return AddItem(term);
+}
+
+// Linux XP2 RVA 0x2c67ec0
+Item* Instance::AddItem(std::unique_ptr<Item>& item) {
+    return item ? AddItem(std::move(item)) : nullptr;
+}
+
+// The native pointer overload takes ownership of the released term.
+// Linux XP2 RVA 0x2c683d0
+Item* Instance::AddItem(std::unique_ptr<Item>&& item) {
+    if (!item) return nullptr;
+    if (const auto* old = FindEquivalent(*item); old && !old->IsBidirectional())
+        RemoveItemByID(old->id);
+    items.push_back(std::move(item));
+    Item* result = items.back().get();
+    result->deal = this;
+    if (!result->id) result->id = GetNextItemID();
+    return result;
+}
+
+// Linux XP2 RVA 0x2c68880
+Int Instance::GetItemCount(Int from, Int to, Id type, Id value) const {
+    Int count = 0;
+    for (const auto& item : items) {
+        if (type != any_type && item->GetType() != type) continue;
+        if ((item->from != from || item->to != to) &&
+            (!item->IsBidirectional() || item->GetOtherPlayer(from) != to)) continue;
+        if (value != UINT32_MAX) {
+            const auto* resource = dynamic_cast<const Resources*>(item.get());
+            const auto param = item->parameters.find(Item::value_key);
+            Id bits = resource ? Id(resource->resource) :
+                param != item->parameters.end() ? param->second.bits : UINT32_MAX;
+            if (bits != value) continue;
+        }
+        count = Add(count, 1);
+    }
+    return count;
+}
+
+// Partial. Only the two implemented registrations are available.
+// Linux XP2 RVA 0x2c745c0
+std::unique_ptr<Item> Manager::CreateDealItem(Context& context, Id type) {
+    switch (type) {
+    case Gold::type: return std::make_unique<Gold>(context);
+    case Resources::type: return std::make_unique<Resources>(context);
+    default: return {};
+    }
+}
+
+// Linux XP2 RVA 0x2c74480
+bool Manager::AreWorkingDealsEqual(Int first, Int second) {
+    auto* in = GetWorkingDeal(Direction::incoming, first, second);
+    auto* out = GetWorkingDeal(Direction::outgoing, first, second);
+    return in && out && in->IsEquivalent(*out);
+}
+
+// Linux XP2 RVA 0x2c743e0
+void Manager::CopyIncomingToOutgoingWorkingDeal(Int first, Int second) {
+    auto* out = GetWorkingDeal(Direction::outgoing, first, second);
+    const auto* in = GetWorkingDeal(Direction::incoming, first, second);
+    if (out && in) out->Assign(*in);
 }
 
 // Linux XP2 RVA 0x2c682e0

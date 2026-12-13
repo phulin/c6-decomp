@@ -38,6 +38,21 @@ discards the other party's corresponding incoming proposal and evaluates
 diplomacy effects before enactment. The manager rechecks both directions of
 visibility, reports enactment and then removes expired deals.
 
+## Copying and comparing proposals
+
+[Deal messages](deal_messages.md) copy and serialize proposals. Use
+`Instance::AddItem` for native insertion and `Instance::Assign` for detached
+copies. Both paths rebind terms to their new owner. An equivalent one-way
+item is removed by ID before insertion. Removal also visits direct parent
+and child links recursively. A zero ID is assigned after inserting the item.
+
+Equivalence compares class hash, stored type, subtype, enactment turn,
+duration and parties. Gold also compares amount. Resources compare the
+resource index and, only for duration zero, the parent ID. Resource amounts
+do not enter that comparison. Whole proposals match each term once,
+independently of order, deal flags and deal IDs. Copying the incoming
+working slot into the outgoing slot preserves the original party order.
+
 ## Observed state changes
 
 * `0x2c69230` validates distinct living participants first, then visits every
@@ -106,8 +121,9 @@ ELF relocations for the gold and resource vtables at `0x3aea510` and
 of 10 comes from `GlobalParameters` in the local
 `c6-re/artifacts/linux-granary-growth/native-1/rules/gameplay.sqlite`.
 
-Proposal generation, equivalent-item replacement, negotiation, associated
-items, other deal types and serialization remain outside this component.
+The proposal factory and assignment paths support unenacted gold and
+resource items. Other item classes, generation of new associated terms,
+negotiation choices and active deal saves remain outside this component.
 War relations, AI valuations, the exemption query, diplomacy blackboard
 changes, visibility and event subscribers are supplied. Omitted queries
 default to peace, no exemption and no AI valuation. Callbacks must preserve

@@ -34,6 +34,157 @@ struct Game {
     }
 };
 
+void TestProposalTerms() {
+    Game g;
+    auto& c = g.context;
+    struct Custom : Item {
+        explicit Custom(Context& context) : Item(context) {}
+        void DoTurn(Id) override {}
+        bool IsBidirectional() const override { return true; }
+    };
+    Custom custom{c};
+    Check(custom.from == -1 && custom.to == -1 && !custom.duration && !custom.amount &&
+          custom.enacted_turn == -1 && !custom.deal, "base item defaults");
+    Instance both{c, 0, 1};
+    auto term = std::make_unique<Custom>(c);
+    term->from = 0;
+    term->to = 1;
+    both.AddItem(std::move(term));
+    Check(both.GetItemCount(1, 0, Instance::any_type, UINT32_MAX) == 1,
+          "bidirectional item included in reverse");
+    Gold gold{c};
+    Resources resource{c};
+    Check(!gold.id && !gold.parent_id && !gold.deal && !gold.stored_type && !gold.subtype &&
+          gold.enacted_turn == -1 && !gold.duration && gold.from == -1 && gold.to == -1 &&
+          !gold.locked && !gold.unacceptable && !gold.from_renewed && !gold.to_renewed &&
+          !gold.amount && gold.parameters.empty() && gold.GetType() == 0x05eb0df7 &&
+          resource.GetType() == 0xc03f9783 && resource.resource == -1 && !resource.amount,
+          "default terms, class hash distinct from stored type");
+    Instance owner{c};
+    Check(owner.first == -1 && owner.second == -1 && !owner.enacted && !owner.demand &&
+          !owner.gift && !owner.id && owner.items.empty(), "detached proposal defaults");
+    Gold other{c, 0, 1, 2, 6};
+    other.id = 40;
+    other.parent_id = 10;
+    other.stored_type = 11;
+    other.subtype = 12;
+    other.from_renewed = other.to_renewed = other.unacceptable = other.locked = true;
+    other.parameters[4] = {99, 3};
+    gold.deal = &owner;
+    Check(&gold.Item::Assign(other) == &gold && gold.Item::IsEquivalent(other) &&
+          !gold.IsEquivalent(other) && !gold.amount && gold.deal == &owner &&
+          gold.id == 40 && gold.parent_id == 10 && gold.from_renewed && gold.to_renewed &&
+          gold.locked && gold.unacceptable && gold.parameters == other.parameters,
+          "base assignment preserves owner, skips derived amount");
+    Check(!gold.IsBidirectional() && gold.GetOtherPlayer(0) == 1 && gold.GetOtherPlayer(4) == 0,
+          "one-way term and other party fallback");
+    Check(&gold.Assign(resource) == &gold && gold.id == 40 && !gold.amount &&
+          &gold.Assign(other) == &gold && gold.IsEquivalent(other), "gold class dispatch");
+    other.parent_id = 55;
+    other.locked = false;
+    other.parameters.clear();
+    Check(gold.IsEquivalent(other) && gold.parameters.size() == 1 && gold.locked,
+          "equivalence ignores flags and parameters");
+    other.subtype = 44;
+    Check(!gold.Item::IsEquivalent(other) && !resource.IsEquivalent(other), "subtype and class mismatch");
+    Resources ore{c, 1, 0, 3, 1, 2};
+    ore.id = 10;
+    Check(gold.IsAssociatedWith(ore) && ore.IsAssociatedWith(gold) &&
+          !ore.IsAssociatedWith(other), "either parent direction");
+    resource.Assign(ore);
+    resource.Assign(gold);
+    Check(resource.amount == 1 && resource.resource == 2 && resource.IsEquivalent(ore),
+          "cross-type resource assignment ignored");
+    ore.amount = 7;
+    ore.parent_id = 5;
+    Check(resource.IsEquivalent(ore), "timed resource ignores parent and amount");
+    resource.duration = ore.duration = 0;
+    Check(!resource.IsEquivalent(ore), "immediate resource requires same parent");
+    resource.parent_id = 5;
+    Check(resource.IsEquivalent(ore), "immediate amount ignored");
+    ore.resource = 1;
+    Check(!resource.IsEquivalent(ore), "resource identity matters");
+}
+
+void TestProposalOwnership() {
+    Game g;
+    auto& c = g.context;
+    Instance source{c, 0, 1};
+    auto gold = Manager::CreateDealItem(c, Gold::type);
+    auto ore = Manager::CreateDealItem(c, Resources::type);
+    auto unknown = Manager::CreateDealItem(c, 0);
+    Check(dynamic_cast<Gold*>(gold.get()) && dynamic_cast<Resources*>(ore.get()) &&
+          !unknown && !source.AddItem(unknown) && !source.AddItem(std::move(unknown)),
+          "creator lookup and null terms");
+    gold->Assign(Gold{c, 0, 1, 0, 4});
+    auto* first = source.AddItem(gold);
+    Check(!gold && first->deal == &source && first->id == 2, "transferred ownership and new id");
+    ore->Assign(Resources{c, 1, 0, 3, 1, 2});
+    ore->id = 12;
+    ore->parent_id = first->id;
+    auto* second = source.AddItem(std::move(ore));
+    auto& child = source.Append<Gold>(1, 0, 2, 9);
+    child.parent_id = second->id;
+    const Item* excluded[]{first};
+    Check(!ore && second->id == 12 && child.id == 13 && source.FindEquivalent(*first) == first &&
+          !source.FindEquivalent(*first, excluded), "lookup exclusion and preserved IDs");
+    std::vector<Item*> linked{nullptr};
+    Check(source.FindAssociatedItems(*second, linked) && linked == std::vector<Item*>{first, &child},
+          "associated terms in deal order");
+    Check(source.GetItemCount(1, 0, Instance::any_type, UINT32_MAX) == 2 &&
+          source.GetItemCount(1, 0, Resources::type, 2) == 1 &&
+          !source.GetItemCount(1, 0, Resources::type, 3) &&
+          !source.GetItemCount(0, 1, Resources::type, 2), "direction, type and value filters");
+    source.id = 7;
+    source.gift = true;
+    child.locked = true;
+    child.parameters[123] = {456};
+    Instance copied{source};
+    Check(&copied.Assign(copied) == &copied && copied.id == 7 && copied.gift &&
+          copied.items.at(2).get() != &child && copied.items.at(2)->parameters == child.parameters &&
+          copied.items[2]->locked && copied.items[2]->deal == &copied, "deep copy to detached proposal");
+    Check(!source.RemoveItemByID(99) && source.RemoveItemByID(2) && source.items.empty(),
+          "remove ID and recursively linked terms");
+    source.Assign(copied);
+    Check(!source.RemoveItemByPointer(copied.items[1].get()) &&
+          source.RemoveItemByPointer(source.items[1].get()) && source.items.empty(),
+          "pointer identity and removal of parent and child");
+    source.Assign(copied);
+    auto replacement = std::make_unique<Gold>(c, 0, 1, 0, 4);
+    replacement->id = 27;
+    Check(source.AddItem(std::move(replacement))->id == 27 && source.items.size() == 1 &&
+          !source.FindAssociatedItems(*source.items.front(), linked) && linked.empty(),
+          "equivalent term replaces old family");
+    source.enacted = true;
+    bool rejected = false;
+    try { copied.Assign(source); } catch (const std::invalid_argument&) { rejected = true; }
+    Check(rejected && copied.items.size() == 3 && !copied.enacted, "reject active source before mutation");
+
+    auto& m = g.manager;
+    m.CopyIncomingToOutgoingWorkingDeal(-1, 0);
+    auto* in = m.GetWorkingDeal(incoming, 1, 0);
+    in->Assign(copied);
+    m.CopyIncomingToOutgoingWorkingDeal(1, 0);
+    auto* out = m.GetWorkingDeal(outgoing, 1, 0);
+    Check(out->first == 0 && out->second == 1 && out->items[2]->locked &&
+          out->items[1].get() != in->items[1].get() && out->items[1]->deal == out,
+          "copy incoming preserves ordering of original parties");
+    std::swap(out->items[0], out->items[1]);
+    Check(!m.AreWorkingDealsEqual(-1, 0) && m.AreWorkingDealsEqual(1, 0) &&
+          in->IsEquivalent(*in) && in->IsEquivalent(*out), "distinct unordered matches");
+    out->items[0]->amount += 1;
+    Check(in->IsEquivalent(*out), "amount ignored for equivalent resources");
+    out->items[1]->amount += 1;
+    Check(!m.AreWorkingDealsEqual(1, 0), "gold amount differs");
+    Instance pair{c}, others{c};
+    Check(!pair.AddItem(0u) && pair.AddItem(Gold::type)->id == 2 &&
+          !pair.IsEquivalent(others), "type factory and unequal count");
+    pair.Append<Gold>(-1, -1, 0, 0);
+    others.AddItem(Gold::type);
+    others.AddItem(Resources::type);
+    Check(!pair.IsEquivalent(others), "cannot reuse a single matching term");
+}
+
 void TestItem() {
     Game g;
     auto& c = g.context;
@@ -487,6 +638,8 @@ void TestUpkeep() {
 
 int main() {
     try {
+        TestProposalTerms();
+        TestProposalOwnership();
         TestItem();
         TestGold();
         TestImports();
