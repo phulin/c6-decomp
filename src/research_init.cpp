@@ -959,7 +959,7 @@ void BoostManager::CheckNumCityStatesMet(const BoostPlayer& first, const BoostPl
 Int BoostPlayer::GetNumUniqueDistrictsCompleted(bool specialty) const {
     const auto& score = *stats->score;
     Int total = 0;
-    for (std::size_t i = 0; i < score.district_definitions.size(); ++i) {
+    for (std::size_t i = 0; i < score.DistrictDefinitionCount(); ++i) {
         const auto type = static_cast<Int>(i);
         if (specialty && !score.IsSpecialtyDistrict(type)) continue;
         if (score.GetNumDistrictsOfType(type, false, false, true) > 0) ++total;

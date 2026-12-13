@@ -1015,6 +1015,16 @@ void CheckBoosts() {
     game.boosts[0].boost_kind = 33;
     game.boosts[0].num_items = 3;
     Check(!eligible(1), "district availability threshold");
+    c6::initialization::Player owner;
+    c6::ZoningDefinition definitions[3]{};
+    for (auto& definition : definitions) definition.requires_population = true;
+    c6::PlayerDistrictProduction districts{};
+    districts.definitions = definitions;
+    owner.districts = &districts;
+    player.parent = &owner;
+    Check(eligible(1), "bound districts replace the supplied count");
+    definitions[2].requires_population = false;
+    Check(!eligible(1), "availability only counts specialty districts");
     game.boosts[0].boosting_tech = 1;
     Check(eligible(1), "boosting technology takes precedence over district count");
     researcher.SetTech(techs, 0, false);
@@ -1024,6 +1034,7 @@ void CheckBoosts() {
     researcher.SetTech(techs, 1, true);
     Check(!eligible(1), "already completed boosting technology");
 
+    player.parent = nullptr;
     Check(game.GetBoostValue(game.boosts[0]) == 16, "nominal whole award");
     player.TriggerBoost(game, 1);
     Check(player.HasBoostBeenTriggered(game, 1) && player.progress_q8[1] == 15 * 256

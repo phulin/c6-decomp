@@ -49,7 +49,7 @@ rva	implementation	test	status	limits
 0x27cb5e0	c6::civics::PlayerCulture::GetAutoThemedBuilding	tests/tourism.cpp work_modifiers	implemented	-
 0x2842870	c6::research::GameTechs::HasBoost	tests/research.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
 0x28428c0	c6::civics::GameCulture::HasBoost	tests/civics.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
-0x2842910	c6::civics::PlayerCulture::CanTriggerThisBoost	tests/civics.cpp CheckBoosts	implemented	Object prerequisite pairs in native order and available district count supplied.
+0x2842910	c6::civics::PlayerCulture::CanTriggerThisBoost	tests/civics.cpp CheckBoosts	implemented	Resolved object prerequisite pairs. Bound parent districts supply specialty availability, otherwise use the supplied count.
 0x2842cd0	c6::research::GameTechs::GetBoostValue, c6::civics::GameCulture::GetBoostValue	tests/research.cpp CheckGrantEffects, CheckBoosts, tests/civics.cpp CheckBoosts	implemented	Mixed rows require the linked civic graph. Absent references use -1.
 0x2869c00	c6::civics::PlayerCulture::GetAutoThemedWondersWithXSlots	tests/tourism.cpp work_modifiers	implemented	-
 0x2869c10	c6::civics::PlayerCulture::GetAutoThemedBuildingsWithXSlots	tests/tourism.cpp work_modifiers	implemented	-

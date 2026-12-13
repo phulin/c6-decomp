@@ -159,6 +159,8 @@ struct DistrictCombat {
     std::int32_t attacks_remaining = 0;
     bool has_city = true;  // Result of the city lookup after CanAttack.
 
+    DistrictWork* parent = nullptr;
+    void Initialize(DistrictWork*);
     [[nodiscard]] std::int32_t GetDamage(Defense type) const noexcept;
     [[nodiscard]] std::int32_t GetMaxDamage(Defense type, std::int32_t outer_hp) const noexcept;
     [[nodiscard]] bool HasWalls(std::int32_t outer_hp) const noexcept;

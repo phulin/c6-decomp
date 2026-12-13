@@ -224,3 +224,49 @@ shared placement, cost locking, completion, overflow and unchanged
 gameplay and map RNG counters. These are synthetic checks. The Campus
 cost and progress values parallel the existing recorded example in
 [production](production.md). No new native comparison was run.
+
+## Availability and cost
+
+Bind `score::Player::zoning` to the same `PlayerDistrictProduction` that
+owns the player's district slots. The [district rules](functions/district_rules.tsv)
+use its definitions, knowledge queries and replacement table.
+`GetNumUniqueDistrictsAvailable` checks technology and civic eligibility
+before testing whether the player can ever zone the type. Boost kind 33
+uses this count when the culture component has a parent with districts.
+The Linux research note `c6-re/docs/native-arena-minimal-cache-producers.md`
+lists a false argument. The pinned XP2 caller sets the argument to 1 at
+`0x2842cac` before the call at `0x2842cb4`. The simulator therefore counts
+only specialty types for that boost. The test changes one definition's
+population requirement while leaving the player's knowledge unchanged.
+
+The average at `0x2b82530` divides completed instances of available
+specialty types by the number of those types. It includes pillaged
+instances and uses exact types. Single-precision division precedes Q8
+conversion. A zero denominator returns zero. For [production](production.md)
+the count of the requested type also includes replacements and unfinished
+instances. When the player has an era, the lookup at `0x2b2bf10` resolves
+the configured starting era's index, then reads the start row at that index.
+A missing row yields a rate of 1. Explicit count, average and rate inputs
+remain available for isolated queues.
+
+## Ownership and effects
+
+Bind `found_city::World::lowlands` to the [climate manager](climate.md).
+Its terrain and plot views must share the city's map. The ownership listener
+at `0x2bd5360` runs after the new plot owner is visible to yields. If the new
+city resolves, the listener reports any old protection before checking the
+new city's building. A complete barrier drains and protects the plot before
+reporting its location. An unfinished barrier or submerged plot loses
+protection. The local binding runs before the optional host ownership
+callback. Relative order with other native listeners remains unverified.
+
+`CaptureDistrict::district` reads the slot modifier from the placed district.
+The unit effect changes the corresponding unit's slot counter. Both effects
+take the whole part of signed Q8 Amount. Recommissioning checks the city's
+location, then visits joined XP2 building rows in order and requests an age
+reset for the first reactor with a nonnegative building location. The request
+succeeds even if the [age manager](fallout.md) has no matching record.
+
+These checks use synthetic C++ state and pinned XP2 disassembly. The archive
+`c6-re/evidence/linux/turn-active-player-caches-33670.json` identifies the
+availability, knowledge and eligibility methods. No engine comparison was run.

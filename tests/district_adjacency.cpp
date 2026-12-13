@@ -263,6 +263,11 @@ void CheckDistrictModifiers() {
     district.AddYieldAdjacencyBonusMirror(science, production);
     district.AddYieldAdjacencyBonusMirror(science, production);
     district.AddYieldAdjacencyBonusMirror(science, gold);
+    const auto& mirror = district.mirrors.front();
+    Check(mirror.MatchesAddition(science, production) && !mirror.MatchesAddition(gold, production)
+        && !mirror.MatchesAddition(science, gold), "add matches both ordered yields independently of count");
+    Check(mirror.MatchesRemoval(science, production) && !mirror.MatchesRemoval(gold, production)
+        && !mirror.MatchesRemoval(science, gold), "remove matches both ordered yields independently of count");
     Check(district.mirrors.size() == 2 && district.mirrors.front().count == 2
         && district.GetBaseYield(production) == 7 && district.GetYield(science) == 12,
         "two grants mirror just one copy of modified science adjacency");

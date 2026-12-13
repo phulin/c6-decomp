@@ -82,6 +82,68 @@ void flood_protection() {
           "completed barrier prevents both changes and flood signal precedes report");
 }
 
+void ownership_protection() {
+    Fixture f;
+    ResourceClimate fuel;
+    climate::Manager lowlands{fuel, &f.yields};
+    lowlands.effects.terrain = &f.b;
+    lowlands.lowlands = {{0, f.p.index}};
+    lowlands.flood_protection_buildings = {1};
+    lowlands.SetFlooded(f.p.index, true);
+    lowlands.SetProtected(f.p.index, true);
+    const WorkerCityID old{0, 14}, next{0, 15};
+    auto& player = f.grants.State(0);
+    auto& cities = f.cities.players[0].cities;
+    auto& prior = cities.try_emplace(old.id, old, player.religion).first->second;
+    auto& incoming = cities.try_emplace(next.id, next, player.religion).first->second;
+    incoming.buildings.entries = {{}, {8, -1, true}};
+    f.cities.BindPlotYields(f.yields);
+    f.cities.SetOwner(f.p, old.owner, old.id);
+    f.cities.lowlands = &lowlands;
+    std::string order;
+    WorkerCityID expected = old;
+    lowlands.effects.report_coastal = [&](BuildingEvent event, WorkerCityID id, Id building,
+                                          PlotCoord site, PlotCoord tile, Id percent) {
+        check(tile == f.p.location, "ownership report tile");
+        if (event == BuildingEvent::coastal_removed) {
+            check(id == expected && building == -1 && site == tile && !percent &&
+                  lowlands.IsProtected(f.p.index), "prior protection reported before any changes");
+            order += 'r';
+        } else {
+            check(event == BuildingEvent::coastal_started && id == next && building == 1 &&
+                  site == f.map.GetPlotXY(8) && percent == 100 && !lowlands.IsFlooded(f.p.index) &&
+                  lowlands.IsProtected(f.p.index), "new barrier and location reported after draining");
+            order += 'b';
+        }
+    };
+    lowlands.effects.report_change = [&](Id plot, bool submerged, bool flooded) {
+        check(plot == f.p.index && !submerged && !flooded, "drain lowland");
+        order += 'd';
+    };
+    lowlands.effects.report_protection = [&](Id, bool value) { order += value ? '+' : '-'; };
+    lowlands.OnPlotCityOwnershipChanged(f.p.location, {-1, next.id}, old);
+    lowlands.OnPlotCityOwnershipChanged(f.p.location, {0, UINT32_MAX}, old);
+    lowlands.OnPlotCityOwnershipChanged(f.p.location, {0, 16}, old);
+    lowlands.OnPlotCityOwnershipChanged({0, -1}, next, old);
+    check(order.empty() && lowlands.IsProtected(f.p.index), "invalid keys, missing city and negative plot");
+    f.cities.SetOwner(f.p, next.owner, next.id);
+    check(f.tile.city_id == next.id && order == "rdb" && !lowlands.GetTilesFlooded(),
+          "owner and yield map updated before listener, existing protection retained");
+    order.clear();
+    expected = next;
+    prior.queue.construction_plots = {-1, 5};
+    prior.queue.buildings_q8 = {0, 75 * 256};
+    f.cities.SetOwner(f.p, old.owner, old.id);
+    check(order == "r-" && !lowlands.IsProtected(f.p.index), "unfinished barrier cannot protect");
+    order.clear();
+    f.cities.SetOwner(f.p, next.owner, next.id);
+    check(order == "+b", "new coverage without previous protection");
+    order.clear();
+    lowlands.lowlands.front().submerged = true;
+    lowlands.OnPlotCityOwnershipChanged(f.p.location, next, next);
+    check(order == "r-" && !lowlands.IsProtected(f.p.index), "submerged tiles lose protection");
+}
+
 void lowland_rivers() {
     Fixture f;
     ResourceClimate resources;
@@ -1009,6 +1071,7 @@ void volcano_sites() {
 int main() {
     discovery();
     flood_protection();
+    ownership_protection();
     lowland_rivers();
     flood_notices();
     combined_terrain();

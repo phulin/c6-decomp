@@ -1,3 +1,4 @@
+#include "c6/production.hpp"
 #include "c6/score.hpp"
 
 #include <iostream>
@@ -129,6 +130,44 @@ void TestEmpire() {
           p.GetNumDistrictsCompleted(true, true) == 3, "replacement and own type both count");
     Check(score.GetRawScore({districts}) == 3 && score.GetCategoryScore(1) == 28 &&
           score.GetCategoryScore(5) == 15, "stock empire and wonder weights");
+}
+
+void TestDistrictAvailability() {
+    c6::PlayerDistrictProduction player{};
+    Player stats{.zoning = &player};
+    Check(!stats.GetNumUniqueDistrictsAvailable(false) && !stats.GetAverageNumConstructableDistricts(),
+          "empty collection");
+    c6::ZoningDefinition definitions[6]{};
+    player.definitions = definitions;
+    const Int replacements[]{0, 2, 2, 3, 4, 5};
+    player.build_districts = replacements;
+    for (auto& definition : definitions) definition.requires_population = true;
+    definitions[0].requires_population = false;
+    definitions[1].technology = 8;
+    definitions[4].technology = 7;
+    definitions[4].civic = 9;
+    definitions[5].present = false;
+    bool learned = false;
+    std::vector<Int> seen;
+    player.has_tech = [&](Int t) { seen.push_back(t); return learned; };
+    player.has_civic = [&](Int c) { seen.push_back(c); return true; };
+    Check(stats.GetNumUniqueDistrictsAvailable(true) == 2 && seen == std::vector<Int>{8, 7, 9} &&
+          stats.GetNumUniqueDistrictsAvailable(false) == 3, "prerequisites before replacement and both unlocks");
+    c6::plot_yield::DistrictState a{2, true, true}, b{2, true}, c{3, false}, d{1, true};
+    c6::DistrictWork first{a, 0}, second{b, 1}, third{c, 2}, fourth{d, 3};
+    Check(player.Add(first) && player.Add(second) && player.Add(third) && player.Add(fourth), "bind districts");
+    Check(stats.GetNumDistrictsOfType(1, false, true, false) == 2 &&
+          stats.GetNumDistrictsCompleted(true, false) == 3 &&
+          stats.GetAverageNumConstructableDistricts() == 256, "completed and pillaged, exact types for average");
+    learned = true;
+    Check(stats.GetNumUniqueDistrictsAvailable(true) == 3 &&
+          stats.GetAverageNumConstructableDistricts() == 170, "two thirds truncated in Q8");
+    c.complete = true;
+    Check(stats.GetAverageNumConstructableDistricts() == 256 && player.Remove(first.GetID()) &&
+          stats.GetAverageNumConstructableDistricts() == 170, "completion and removal read occupied slots");
+    for (auto& definition : definitions) definition.requires_population = false;
+    Check(!stats.GetAverageNumConstructableDistricts() && !stats.GetNumUniqueDistrictsAvailable(true),
+          "no available specialty types");
 }
 
 void TestKnowledge() {
@@ -298,6 +337,7 @@ int main() {
         TestOpening();
         TestWeights();
         TestEmpire();
+        TestDistrictAvailability();
         TestKnowledge();
         TestReligion();
         TestScenario();

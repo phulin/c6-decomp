@@ -85,6 +85,8 @@ struct Slot {
 struct StartEra {
     Hash type;
     Id year;
+    Id district_production_rate = 0;
+    [[nodiscard]] Id GetDistrictProductionRate() const;
 };
 
 struct Era {
@@ -462,6 +464,7 @@ struct ResearchComponents {
 };
 
 struct Initializer {
+    [[nodiscard]] static Id GetDistrictProductionRate(const Configuration&);
     Configuration& config;
     Processor& processor;
     Random& gameplay;

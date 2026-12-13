@@ -14,6 +14,7 @@ namespace c6 {
 
 namespace diplomacy { struct PlayerDiplomacy; }
 namespace tourism { struct City; }
+namespace builder { struct Player; }
 struct CityGold;
 namespace found_city { struct CityResources; }
 
@@ -48,6 +49,8 @@ struct YieldIndexList {
 
 struct AdjacencyBonusMirror {
     std::int32_t old_yield, new_yield, count = 1;
+    [[nodiscard]] bool MatchesAddition(std::int32_t from, std::int32_t to) const;
+    [[nodiscard]] bool MatchesRemoval(std::int32_t from, std::int32_t to) const;
 };
 
 // Whole units. Changes and modifiers are indexed by the initialized yield collection.
@@ -169,6 +172,7 @@ struct CityYields {
 
     const tourism::City* great_work_source = nullptr;
     const found_city::CityResources* resources = nullptr;
+    const builder::Player* improvements = nullptr; // Borrow the live list for outside-territory yields.
 
     [[nodiscard]] Index GetPlotWorkers(const Map::Plot& plot) const;
     [[nodiscard]] Index GetYieldFromTiles(Index yield) const;

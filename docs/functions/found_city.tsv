@@ -90,7 +90,7 @@ rva	implementation	test	status	limits
 0x2ba5310	c6::found_city::World::Destroy	tests/unit_lifetime.cpp test_promotions, tests/found_city.cpp test_second	implemented	Caller supplies destruction timing and promotion lookup.
 0x2ba54b0	c6::found_city::World::DelayedDestroy	tests/found_city.cpp test_removal, tests/unit_lifetime.cpp test_promotions	implemented	Retains the roster until disposal.
 0x2bc8390	c6::found_city::Plot::SetDomainValid	tests/found_city.cpp test_plot_domains	implemented	-
-0x2bc8db0	c6::found_city::World::SetOwner	tests/found_city.cpp test_ownership, test_attributes, tests/improvement_entry.cpp live_sight	implemented	Grant roster supplies player mapping. Sight and sparse attributes are live. Report and signal delivery supplied.
+0x2bc8db0	c6::found_city::World::SetOwner	tests/found_city.cpp test_ownership, test_attributes, tests/improvement_entry.cpp live_sight, tests/terrain.cpp ownership_protection	implemented	Grant roster supplies player mapping. Live sight, sparse attributes and optional coastal protection listener. Other subscribers supplied.
 0x2bc9710	c6::found_city::World::IsCoastalLand	tests/found_city.cpp test_plot_domains	implemented	Supplied landmass sizes. Stock ocean minimum ten.
 0x2bca790	c6::found_city::World::EditCityAttributes	tests/found_city.cpp test_attributes	implemented	Logical sparse handles. Requires a representable 16-bit slot.
 0x2bca7b0	c6::found_city::Plot::HasCityAttributes	tests/found_city.cpp test_attributes	implemented	-

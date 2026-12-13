@@ -1,4 +1,7 @@
 #include "c6/player_effects.hpp"
+#include "c6/fallout.hpp"
+#include "c6/found_city.hpp"
+#include "c6/rebase.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -95,6 +98,61 @@ Id NameToResourceUsageType(Hash hash) {
     default: return -1;
     }
 }
+
+// Linux XP2 RVA 0x234a0e0
+bool AdjustDistrictAirSlots::Initialize(const Arguments& args) {
+    amount = AsInt(args.amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a160
+bool AdjustDistrictAirSlots::Apply(DistrictWork& district) const {
+    district.ChangeAirSlotsModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a180
+bool AdjustDistrictAirSlots::Remove(DistrictWork& district) const {
+    district.ChangeAirSlotsModifier(static_cast<Id>(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2369a00
+bool GrantAirSlots::Initialize(const Arguments& args) {
+    amount = AsInt(args.amount_q8);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369a80
+bool GrantAirSlots::Apply(RebaseMember& unit) const {
+    unit.ChangeAirSlotModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369aa0
+bool GrantAirSlots::Remove(RebaseMember& unit) const {
+    unit.ChangeAirSlotModifier(static_cast<Id>(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d9900
+bool CityRecommissionReactor::Initialize() const { return true; }
+
+// Linux XP2 RVA 0x23d9910
+bool CityRecommissionReactor::Apply(const found_city::Record& city, world::Fallout& manager) const {
+    if (!city.GetLocation().IsValid()) return false;
+    for (const auto& row : manager.buildings) {
+        if (!row.reactor || !row.index) continue;
+        const Id plot = city.buildings.GetBuildingLocation(*row.index);
+        if (plot < 0) continue;
+        manager.ResetReactorAge(plot);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23d99f0
+bool CityRecommissionReactor::Remove(const found_city::Record&) const { return false; }
 
 // Linux XP2 RVA 0x23d4240
 bool AdjustPlayerRandomEventsAvoided::Initialize(const Arguments& args) {

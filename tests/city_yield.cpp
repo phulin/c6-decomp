@@ -1,3 +1,4 @@
+#include "c6/builder.hpp"
 #include "c6/city_yield.hpp"
 
 #include <iostream>
@@ -54,6 +55,14 @@ void CheckTiles() {
     Check(y.GetYieldFromTiles(production) == 8 * 256, "positive workers and present plots only");
     y.capital = true;
     Check(y.GetYieldFromTiles(production) == 10 * 256, "capital adds matching improvement plots once");
+    builder::Player player;
+    y.improvements = &player;
+    Check(y.GetYieldFromTiles(production) == 8 * 256, "live player supersedes supplied improvement list");
+    player.AddImprovement(503);
+    Check(y.GetYieldFromTiles(production) == 10 * 256, "capital follows builder additions");
+    player.Reset();
+    Check(y.GetYieldFromTiles(production) == 8 * 256, "player reset detaches outside improvements");
+    player.AddImprovement(503);
     f.rules.plots[503].improvement = -1;
     Check(y.GetYieldFromTiles(production) == 8 * 256, "improvement was removed");
     y.working_cities = {{499, 9}, {500, 9}, {501, 9}, {502, 7}};

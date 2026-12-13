@@ -171,6 +171,13 @@ void district_identity() {
 void reset() {
     Fixture f;
     auto& d = f.make();
+    DistrictCombat detached{123, 10, 4, 2};
+    detached.Initialize(&d);
+    check(detached.parent == &d && detached.hit_points == 123 && detached.damage == 10 &&
+          detached.outer_damage == 4 && detached.attacks_remaining == 2, "binding only changes parent");
+    detached.Initialize(nullptr);
+    check(!detached.parent && d.GetCombat()->parent == &d, "independent parent links");
+    d.GetCombat()->Initialize(nullptr);
     d.ChangeAirSlotsModifier(-3);
     d.ChangeWithinOneHexEspionageDefenseBonus(9);
     d.ChangeWithinOneHexEspionageDefenseBonus(-1);
@@ -193,7 +200,8 @@ void reset() {
     d.Initialize(4, 2);
     check(d.GetID() == UINT32_MAX && d.GetCityID() == UINT32_MAX && d.GetType() == -1 &&
           d.GetLocation(f.map) == PlotCoord::Default() && !d.GetPlot(f.map) && !d.GetCost(), "reset identity");
-    check(!d.IsComplete() && !d.IsPillaged() && !d.combat->besieged && !d.combat->pillaged &&
+    check(d.GetCombat()->parent == &d && !d.IsComplete() && !d.IsPillaged() &&
+          !d.combat->besieged && !d.combat->pillaged &&
           d.GetLastTurnDamaged() == -100 && !d.GetCombat()->attacks_remaining &&
           !d.GetCombat()->damage && !d.GetCombat()->outer_damage, "reset combat");
     check(d.marked_for_delete && y.appeal.size() == 1 && y.mirrors.empty() &&
@@ -203,6 +211,40 @@ void reset() {
     check(d.person_points_q8 == std::vector<int>(2) && !d.person_adjuster && !d.person_multiplier &&
           !d.air_slots_modifier && !d.espionage_defense && !d.extra_range && !d.entertainment &&
           !d.regional_entertainment && !d.tourism, "reset modifier state");
+}
+
+void district_costs() {
+    Fixture f;
+    auto& cfg = f.config;
+    cfg.eras = {{base, 0}, {campus, 1}};
+    cfg.start_eras = {{campus, -100, -5}, {base, 200, 25}};
+    cfg.start_era = campus;
+    check(cfg.start_eras.front().GetDistrictProductionRate() == -5 &&
+          initialization::Initializer::GetDistrictProductionRate(cfg) == 25,
+          "resolve the era index before indexing the start rows");
+    cfg.start_era = 0;
+    check(initialization::Initializer::GetDistrictProductionRate(cfg) == -5, "index argument");
+    cfg.start_era = scout;
+    check(initialization::Initializer::GetDistrictProductionRate(cfg) == 1, "unknown era rate");
+    cfg.start_era = 1;
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    f.player.owner = &owner;
+    f.types[0].requires_population = f.types[1].requires_population = true;
+    f.types[0].cost = 100;
+    f.types[0].model = 5;
+    f.types[0].parameter = 40;
+    auto& placed = f.make();
+    placed.state.complete = true;
+    check(f.player.RecomputeCost(0) == 100, "no era or whole average");
+    plot_yield::DistrictState state{1, true, true};
+    DistrictWork other{state, 2};
+    check(f.player.Add(other) && f.player.RecomputeCost(0) == 60, "two completed districts grant discount");
+    owner.era = 0;
+    check(f.player.RecomputeCost(0) == 45, "current era enables configured start rate");
+    cfg.start_eras.pop_back();
+    check(initialization::Initializer::GetDistrictProductionRate(cfg) == 1 &&
+          f.player.RecomputeCost(0) == 59, "missing start row applies one percent rate");
 }
 
 void completion() {
@@ -475,6 +517,7 @@ int main() try {
     player_creation();
     district_identity();
     reset();
+    district_costs();
     completion();
     production();
     training();

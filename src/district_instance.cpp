@@ -59,6 +59,11 @@ district_placement::Placed::Placed(const plot_yield::Rules& rules, const Plot& p
     work.Initialize(yields.changes.values.size(), classes);
 }
 
+// Linux XP2 RVA 0x291cb30
+void DistrictCombat::Initialize(DistrictWork* district) {
+    parent = district;
+}
+
 // Linux XP2 RVA 0x291e020
 void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classes) {
     id = UINT32_MAX;
@@ -93,6 +98,7 @@ void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classe
         combat->city_center = false;
     }
     SetPillaged(false);
+    if (defenses) defenses->Initialize(this);
 }
 
 // Linux XP2 RVA 0x21a36c0

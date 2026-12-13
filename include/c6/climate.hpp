@@ -14,7 +14,7 @@
 #include <span>
 #include <vector>
 
-namespace c6 { struct BuildingDefinition; }
+namespace c6 { struct BuildingDefinition; enum class BuildingEvent : std::uint32_t; }
 namespace c6::terrain { struct Builder; }
 namespace c6::trade { struct Manager; }
 namespace c6::initialization { struct StartingUnit; }
@@ -113,6 +113,8 @@ struct MapEffects {
     std::function<void(Int player, PlotCoord, Int type, Int event)> flood_notification{};
     std::function<void(Int player)> report_flood{};
     std::function<void(WorkerCityID)> report_protected{};
+    std::function<void(BuildingEvent, WorkerCityID, Int building, PlotCoord site,
+                       PlotCoord tile, Int percent)> report_coastal{};
 };
 
 struct ClimateData {
@@ -387,6 +389,7 @@ struct Manager : ClimateData {
     [[nodiscard]] bool IsFlooded(Int plot) const;
     [[nodiscard]] bool IsSubmerged(Int plot) const;
     void InitializeCoastalLowlands(std::span<const BuildingDefinition>);
+    void OnPlotCityOwnershipChanged(PlotCoord location, WorkerCityID current, WorkerCityID previous);
     [[nodiscard]] bool IsProtected(Int plot) const;
     void GetProtectedPlots(std::vector<Int>& out, WorkerCityID, Int type = -1) const;
     [[nodiscard]] bool HasFloodProtection(WorkerCityID, Int* building = nullptr, Int* progress = nullptr) const;

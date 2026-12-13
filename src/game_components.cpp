@@ -23,6 +23,24 @@ Id Install(std::vector<Entry>& entries, const char* name, Factory create) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x2be2ca0
+void DistrictRules::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2be2cb0
+void DistrictRules::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2bea940
+void ImprovementRules::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2bea950
+void ImprovementRules::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2bf5a80
+void YieldRules::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2bf5a90
+void YieldRules::InitializePostLoad() {}
+
 // Linux XP2 RVA 0x2be2e50
 void EconomicRules::Initialize() { last_read_version = 0; }
 

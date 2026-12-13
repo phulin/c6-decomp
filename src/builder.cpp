@@ -11,6 +11,7 @@
 #include "c6/relations.hpp"
 
 #include <algorithm>
+#include <memory>
 #include <stdexcept>
 
 namespace c6::builder {
@@ -653,6 +654,28 @@ void Area::ChangeImprovementCount(Id type, Id delta) {
     if (type != -1) counts.at(type) = add(counts.at(type), delta);
 }
 
+// Linux XP2 RVA 0x2b1d570
+const initialization::Player& Player::GetPlayer() const { return *parent; }
+
+// Linux XP2 RVA 0x2b1cfb0
+void Player::Reset() {
+    improved.clear();
+    improvement_array_size = 0;
+}
+
+// Linux XP2 RVA 0x2b1cf40
+void Player::Initialize(const initialization::Player& player) {
+    parent = &player;
+    Reset();
+    archive_id = NotificationTarget{static_cast<std::int16_t>(GetPlayer().GetID()), 0x2a, 0}.GetBits();
+}
+
+// Linux XP2 RVA 0x2b1d110
+void Player::GetImprovementPlots(Id* plots, Hash capacity) const {
+    if (!plots) return;
+    for (Hash i = 0; i < capacity && i < improved.size(); ++i) plots[i] = improved[i];
+}
+
 // Linux XP2 RVA 0x2b1d000
 void Player::AddImprovement(Id index) {
     if (index >= 0 && !contains(improved, index)) improved.push_back(index);
@@ -677,6 +700,36 @@ CultureBombRecord::CultureBombRecord(CultureBombRecord&& other) noexcept
 // Linux XP2 RVA 0x2be5400
 bool CultureBombRecord::SamePlayer(const CultureBombRecord& other) const {
     return previous == other.previous;
+}
+
+// Linux XP2 RVA 0x2be55b0
+CultureBombRecord* CultureBombRecord::UninitializedMove(
+    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
+    return std::uninitialized_move(first, last, out);
+}
+
+// Linux XP2 RVA 0x2be5560
+CultureBombRecord* CultureBombRecord::MoveBackward(
+    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
+    return MoveBackwardGeneric(first, last, out);
+}
+
+// Linux XP2 RVA 0x2be5650
+CultureBombRecord* CultureBombRecord::MoveBackwardGeneric(
+    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
+    return MoveBackwardChooser(first, last, out);
+}
+
+// Linux XP2 RVA 0x2be5660
+CultureBombRecord* CultureBombRecord::MoveBackwardChooser(
+    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
+    return MoveBackwardImpl(first, last, out);
+}
+
+// Linux XP2 RVA 0x2be5670
+CultureBombRecord* CultureBombRecord::MoveBackwardImpl(
+    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
+    return std::move_backward(first, last, out);
 }
 
 void CultureBomb::BindImprovements() {

@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x286f480	c6::CityCitizens::GetPlotIndexWorkers	tests/growth.cpp CheckPlotWorkers	implemented	-
 0x286ec00	c6::CityCitizens::AssignCitizenToWorkPlot	tests/growth.cpp CheckPlotWorkers, CheckWorkerReports	implemented	Resolved index and capacity. Optional worker-change reports.
-0x2895950	c6::CityYields::GetYieldFromTiles	tests/city_yield.cpp CheckTiles	implemented	Resolved capital improvement rows and player plot list. Uses plot_yield::Rules.
+0x2895950	c6::CityYields::GetYieldFromTiles	tests/city_yield.cpp CheckTiles	implemented	Resolved capital improvement types. Live player plot list when bound. Uses plot_yield::Rules.
 0x28969f0	c6::CityYields::CalculateYieldFromBuildingType	tests/city_yield.cpp CheckBuildings	implemented	Powered rows joined by building and yield index.
 0x2896bb0	c6::CityYields::ApplyYieldModifiers	tests/city_yield.cpp CheckBuildings	implemented	Uses common numeric steps with the food projection.
 0x2897020	c6::CityYields::CalculateYieldFromOwnedBuilding	tests/city_yield.cpp CheckBuildings	implemented	Resolved era rows, local power and extra regional yield.

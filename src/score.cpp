@@ -1,3 +1,4 @@
+#include "c6/production.hpp"
 #include "c6/score.hpp"
 
 #include <algorithm>
@@ -150,13 +151,20 @@ Int Player::GetNumWonders() const {
     return total;
 }
 
+std::size_t Player::DistrictDefinitionCount() const {
+    return zoning ? zoning->definitions.size() : district_definitions.size();
+}
+
 // Linux XP2 RVA 0x2be36c0
 bool Player::IsSpecialtyDistrict(Int type) const {
+    if (zoning) return Valid(zoning->definitions, type) && zoning->definitions[type].present &&
+                       zoning->definitions[type].requires_population;
     return Valid(district_definitions, type) && district_definitions[type].requires_population;
 }
 
 // Linux XP2 RVA 0x2ae2660
 Int Player::GetBuildDistrict(Int type) const {
+    if (zoning) return zoning->GetBuildDistrict(type);
     if (type < 0) return -1;
     if (build_districts.empty()) return type;
     return Valid(build_districts, type) ? build_districts[type] : -1;
@@ -165,6 +173,14 @@ Int Player::GetBuildDistrict(Int type) const {
 // Linux XP2 RVA 0x2b82100
 Int Player::GetNumDistrictsOfType(Int type, bool incomplete, bool replacements, bool pillaged) const {
     Int total = 0;
+    if (zoning) {
+        for (const auto& [id, district] : zoning->GetList()) {
+            if (district->GetType() != type &&
+                !(replacements && district->GetType() == GetBuildDistrict(type))) continue;
+            if ((district->IsComplete() || incomplete) && (!district->IsPillaged() || pillaged)) ++total;
+        }
+        return total;
+    }
     for (const auto& district : districts) {
         if (district.type != type && !(replacements && district.type == GetBuildDistrict(type)))
             continue;
@@ -176,13 +192,42 @@ Int Player::GetNumDistrictsOfType(Int type, bool incomplete, bool replacements, 
 // Linux XP2 RVA 0x2b82250
 Int Player::GetNumDistrictsCompleted(bool specialty, bool replacements) const {
     Int total = 0;
-    for (std::size_t i = 0; i < district_definitions.size(); ++i) {
+    for (std::size_t i = 0; i < DistrictDefinitionCount(); ++i) {
         const Int type = static_cast<Int>(i);
         if (specialty && !IsSpecialtyDistrict(type)) continue;
         const Int count = GetNumDistrictsOfType(type, false, replacements, true);
         total = Add(total, std::max<Int>(0, count));
     }
     return total;
+}
+
+// Linux XP2 RVA 0x2b82470
+Int Player::GetNumUniqueDistrictsAvailable(bool specialty) const {
+    const auto& player = Required(zoning);
+    Int available = 0;
+    for (std::size_t i = 0; i < player.definitions.size(); ++i) {
+        const Int type = static_cast<Int>(i);
+        if (!player.definitions[i].present || (specialty && !IsSpecialtyDistrict(type))) continue;
+        if (player.HaveTechAndCivicToZone(type) && player.CanEverZone(type)) ++available;
+    }
+    return available;
+}
+
+// Linux XP2 RVA 0x2b82530
+Int Player::GetAverageNumConstructableDistricts() const {
+    const auto& player = Required(zoning);
+    Int available = 0, completed = 0;
+    for (std::size_t i = 0; i < player.definitions.size(); ++i) {
+        const Int type = static_cast<Int>(i);
+        if (!IsSpecialtyDistrict(type) || !player.HaveTechAndCivicToZone(type) ||
+            !player.CanEverZone(type)) continue;
+        ++available;
+        completed = Add(completed, GetNumDistrictsOfType(type, false, false, true));
+    }
+    if (!available) return 0;
+    // The roster has at most 65536 slots. Its nonnegative average fits in signed Q8.
+    const float average = static_cast<float>(completed) / static_cast<float>(available);
+    return static_cast<Int>(average * 256.0f);
 }
 
 // Linux XP2 RVA 0x29cec40

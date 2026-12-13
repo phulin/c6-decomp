@@ -26,8 +26,8 @@ rva	implementation	test	status	limits
 0x2b802a0	c6::score::Player::GetPopulation	tests/score.cpp TestEmpire	implemented	Uses City population
 0x2b80bb0	c6::score::Player::GetNumBuildingsCompleted	tests/score.cpp TestEmpire	implemented	Supplied building definitions in collection order
 0x2b80c40	c6::score::Player::GetNumWonders	tests/score.cpp TestEmpire	implemented	Uses CityBuildings and supplied wonder flags
-0x2b82100	c6::score::Player::GetNumDistrictsOfType	tests/score.cpp TestEmpire	implemented	Supplied district list and player build mapping
-0x2b82250	c6::score::Player::GetNumDistrictsCompleted	tests/score.cpp TestEmpire	implemented	Resolved district definitions
+0x2b82100	c6::score::Player::GetNumDistrictsOfType	tests/score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
+0x2b82250	c6::score::Player::GetNumDistrictsCompleted	tests/score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
 0x2b82e60	c6::score::Player::GetNumBeliefsInReligion	tests/score.cpp TestReligion	implemented	Caller binds beliefs from the player's founded religion
 0x2b83210	c6::score::Player::GetNumGreatPeopleEarned	tests/score.cpp TestKnowledge	implemented	Borrowed game timeline
 0x2b95dc0	c6::score::Player::GetOutgoingRouteCapacity	tests/score.cpp TestScenario	implemented	Player route capacity

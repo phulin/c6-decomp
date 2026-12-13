@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x26b0aa0	c6::Rebase::MoveUnit	tests/rebase.cpp placement	implemented	Uses live formation movement.
 0x26b0b20	c6::Rebase::PlaceUnit	tests/rebase.cpp placement	implemented	Uses shared placement with the aircraft adapter.
 0x26b11a0	c6::CaptureDefinition::GetAirSlots	tests/rebase.cpp slots	implemented	Improvement definition.
-0x291f5a0	c6::CaptureDistrict::GetAirSlots	tests/rebase.cpp slots	implemented	Definition slots and signed adjustment.
+0x291f5a0	c6::CaptureDistrict::GetAirSlots	tests/rebase.cpp slots, tests/player_effects.cpp air_slots	implemented	Definition slots and the live district modifier when bound.
 0x2a4e7d0	c6::Rebase::GetUnits	tests/rebase.cpp rebase_unit	implemented	Coordinate overload uses layer zero.
 0x2bee230	c6::Rebase::GetReBaseLocations	tests/rebase.cpp locations	implemented	Ordered owner records, valid cities and nonnegative search radius.
 0x2beedb0	c6::Rebase::InspectImprovement	tests/rebase.cpp inspect	implemented	Owner visibility supplied. Occupation uses the improvement type.

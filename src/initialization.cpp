@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/pillage.hpp"
 #include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
 #include "c6/map_generation.hpp"
@@ -143,6 +144,18 @@ bool Configuration::IsAnyMultiplayer() const noexcept {
 // Linux XP2 RVA 0x28e4d70
 bool Configuration::IsHotseat() const noexcept {
     return game_mode == 0x0c67cee3;
+}
+
+// Linux XP2 RVA 0x2b2c630
+Id StartEra::GetDistrictProductionRate() const { return district_production_rate; }
+
+// Linux XP2 RVA 0x2b2bf10
+Id Initializer::GetDistrictProductionRate(const Configuration& config) {
+    const Hash key = config.start_era;
+    if (key >= config.eras.size() && !IsHash(key)) return 1;
+    const Id index = find_index(config.eras, key);
+    const Id row = find_index(config.start_eras, static_cast<Hash>(index));
+    return row == -1 ? 1 : config.start_eras[row].GetDistrictProductionRate();
 }
 
 // Linux XP2 RVA 0x28e49c0

@@ -104,6 +104,14 @@ struct Player {
     PlayerResources* stock = nullptr;
     ResourceEffects effects{};
 
+    const initialization::Player* parent = nullptr;
+    std::uint64_t archive_id = initialization::none;
+    Hash improvement_array_size = 0;
+
+    void Initialize(const initialization::Player&);
+    void Reset();
+    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    void GetImprovementPlots(Id* plots, Hash capacity) const;
     void AddImprovement(Id index);
     void RemoveImprovement(Id index);
 };
@@ -240,7 +248,13 @@ struct CultureBombRecord {
     CultureBombRecord();
     CultureBombRecord(const CultureBombRecord&);
     CultureBombRecord(CultureBombRecord&&) noexcept;
+    CultureBombRecord& operator=(CultureBombRecord&&) = default;
     [[nodiscard]] bool SamePlayer(const CultureBombRecord&) const;
+    static CultureBombRecord* UninitializedMove(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
+    static CultureBombRecord* MoveBackward(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
+    static CultureBombRecord* MoveBackwardGeneric(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
+    static CultureBombRecord* MoveBackwardChooser(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
+    static CultureBombRecord* MoveBackwardImpl(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
 };
 
 struct CultureBomb {

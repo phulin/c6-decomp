@@ -2,6 +2,10 @@
 
 #include "c6/initialization.hpp"
 
+namespace c6 { struct DistrictWork; struct RebaseMember; }
+namespace c6::found_city { struct Record; }
+namespace c6::world { struct Fallout; }
+
 namespace c6::player_effects {
 
 using initialization::Id;
@@ -18,6 +22,26 @@ struct Arguments {
 
 [[nodiscard]] Id NameToResourceUsageType(Hash hash);
 [[nodiscard]] Id AsInt(Id amount_q8);
+
+struct AdjustDistrictAirSlots {
+    Id amount = 0;
+    bool Initialize(const Arguments&);
+    bool Apply(DistrictWork&) const;
+    bool Remove(DistrictWork&) const;
+};
+
+struct GrantAirSlots {
+    Id amount = 0;
+    bool Initialize(const Arguments&);
+    bool Apply(RebaseMember&) const;
+    bool Remove(RebaseMember&) const;
+};
+
+struct CityRecommissionReactor {
+    bool Initialize() const;
+    bool Apply(const found_city::Record&, world::Fallout&) const;
+    bool Remove(const found_city::Record&) const;
+};
 
 struct AdjustPlayerRandomEventsAvoided {
     Id event = -1;

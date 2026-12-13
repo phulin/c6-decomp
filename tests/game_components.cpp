@@ -48,12 +48,17 @@ void rules() {
     units.last_read_version = UINT32_MAX;
     units.Initialize();
     check(!units.last_read_version, "fresh unit rules clear the version");
-    EconomicRules economic;
-    economic.last_read_version = 42;
-    economic.InitializePostLoad();
-    check(economic.last_read_version == 42, "post-load preserves the version");
-    economic.Initialize();
-    check(!economic.last_read_version, "fresh economic rules clear the last read version");
+    const auto version = [](auto rule) {
+        rule.last_read_version = 42;
+        rule.InitializePostLoad();
+        check(rule.last_read_version == 42, "post-load preserves the version");
+        rule.Initialize();
+        check(!rule.last_read_version, "fresh rules clear the last read version");
+    };
+    version(EconomicRules{});
+    version(DistrictRules{});
+    version(ImprovementRules{});
+    version(YieldRules{});
 
     Fixture f;
     RuleManager rules;

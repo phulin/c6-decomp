@@ -32,6 +32,24 @@ struct UnitRules final : Component {
     void Initialize() override;
 };
 
+struct DistrictRules final : Component {
+    Hash last_read_version = 0;
+    void Initialize() override;
+    void InitializePostLoad() override;
+};
+
+struct ImprovementRules final : Component {
+    Hash last_read_version = 0;
+    void Initialize() override;
+    void InitializePostLoad() override;
+};
+
+struct YieldRules final : Component {
+    Hash last_read_version = 0;
+    void Initialize() override;
+    void InitializePostLoad() override;
+};
+
 struct EconomicRules final : Component {
     Hash last_read_version = 0;
     void Initialize() override;

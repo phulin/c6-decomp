@@ -1,4 +1,5 @@
 #include "c6/civics.hpp"
+#include "c6/score.hpp"
 #include "c6/player_events.hpp"
 #include "c6/research_init.hpp"
 #include "c6/resource_reveal.hpp"
@@ -1393,7 +1394,12 @@ bool PlayerCulture::CanTriggerThisBoost(const GameCulture& game, const Boost& bo
         return !known(boost.boosting_tech)
             && std::ranges::all_of(techs.GetTechPrerequisites(boost.boosting_tech), known);
     }
-    return boost.boost_kind != 33 || unique_districts_available >= boost.num_items;
+    if (boost.boost_kind != 33) return true;
+    if (const auto* districts = parent ? GetPlayer().GetDistricts() : nullptr) {
+        const score::Player stats{.zoning = districts};
+        return stats.GetNumUniqueDistrictsAvailable(true) >= boost.num_items;
+    }
+    return unique_districts_available >= boost.num_items;
 }
 
 // Linux XP2 RVA 0x2a76770

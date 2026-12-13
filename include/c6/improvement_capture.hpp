@@ -10,6 +10,7 @@
 namespace c6::components { struct Game; }
 
 namespace c6 {
+struct DistrictWork;
 
 // The same player component key is also used for notification targets.
 struct ObjectPairing {
@@ -39,6 +40,7 @@ struct CaptureDistrict {
     bool complete = true, has_city = true, pillaged = false;
     bool marked_for_delete = false, city_delayed_death = false;
     std::int32_t extra_air_slots = 0;
+    const DistrictWork* district = nullptr; // Bound placements own their slot modifier.
 
     [[nodiscard]] bool IsMarkedForDelete() const noexcept;
     [[nodiscard]] std::int32_t GetAirSlots() const noexcept;

@@ -13,6 +13,7 @@ namespace c6 { struct PromoteUnit; }
 namespace c6::modifiers { struct ModifierObject; }
 namespace c6::city_transfer { struct World; }
 namespace c6::terrain { struct Builder; }
+namespace c6::climate { struct Manager; }
 namespace c6::appeal { struct Instance; }
 
 namespace c6::found_city {
@@ -383,6 +384,7 @@ struct World {
     plot_yield::Rules* yield_rules = nullptr;
     plot_yield::PlotEffects preview_effects{};
     terrain::Builder* terrain_builder = nullptr;
+    climate::Manager* lowlands = nullptr;
     appeal::Instance* appeal = nullptr;
     std::vector<PlotYieldEffect> yield_effects{};
     std::function<void(const PlotYieldEffect&)> yield_added{}, yield_destroyed{};

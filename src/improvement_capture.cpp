@@ -1,4 +1,5 @@
 #include "c6/improvement_capture.hpp"
+#include "c6/production.hpp"
 #include "c6/fortify.hpp"
 
 #include <algorithm>
@@ -78,7 +79,8 @@ bool CaptureDistrict::IsMarkedForDelete() const noexcept {
 
 // Linux XP2 RVA 0x291f5a0
 std::int32_t CaptureDistrict::GetAirSlots() const noexcept {
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(air_slots) + extra_air_slots);
+    const auto modifier = district ? district->air_slots_modifier : extra_air_slots;
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(air_slots) + modifier);
 }
 
 // Linux XP2 RVA 0x26b11a0

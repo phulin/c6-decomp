@@ -10,6 +10,8 @@
 #include <span>
 #include <vector>
 
+namespace c6 { struct PlayerDistrictProduction; }
+
 namespace c6::score {
 
 using Int = std::int32_t;
@@ -107,6 +109,11 @@ struct Player {
     std::function<void(Int player)> report_capacity{}; // 0xa5423bfe
     Int scenario1 = 0, scenario2 = 0, scenario3 = 0;
 
+    // When bound, use this player's definitions, replacements and occupied slots.
+    const PlayerDistrictProduction* zoning = nullptr;
+    [[nodiscard]] std::size_t DistrictDefinitionCount() const;
+    [[nodiscard]] Int GetNumUniqueDistrictsAvailable(bool specialty) const;
+    [[nodiscard]] Int GetAverageNumConstructableDistricts() const; // Q8
     [[nodiscard]] Int GetNumCities() const;
     [[nodiscard]] Int GetPopulation() const;
     [[nodiscard]] Int GetNumBuildings(Int type) const;

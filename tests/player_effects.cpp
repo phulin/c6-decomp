@@ -1,5 +1,8 @@
 #include "c6/player_effects.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/fallout.hpp"
+#include "c6/found_city.hpp"
+#include "c6/rebase.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <iostream>
@@ -26,6 +29,59 @@ void validity() {
     p.id = 64;
     config.fallback.civilization = 0;
     check(p.IsValid(config) && p.GetCivilizationType(config) == 0, "fallback configuration");
+}
+
+void air_slots() {
+    c6::plot_yield::DistrictState state{2};
+    c6::DistrictWork district{state, 12};
+    c6::CaptureDistrict view{{3, 3, 19}, 12, 5};
+    view.district = &district;
+    AdjustDistrictAirSlots adjust;
+    check(adjust.Initialize({.amount_q8 = -257}) && adjust.amount == -2 &&
+          adjust.Apply(district) && adjust.Apply(district) && view.GetAirSlots() == 1 &&
+          adjust.Remove(district) && view.GetAirSlots() == 3, "district modifiers accumulate on the placement");
+    check(adjust.Initialize({}) && adjust.Remove(district) && view.GetAirSlots() == 3,
+          "missing amount resets the effect to zero");
+
+    c6::movement::Unit movement;
+    c6::combat::MeleeUnit health;
+    c6::skip_turn::Operations operations;
+    c6::TurnUnit unit{movement, health, operations};
+    c6::RebaseMember member{unit, nullptr, 2};
+    GrantAirSlots grant;
+    check(grant.Initialize({.amount_q8 = 767}) && grant.amount == 2 && grant.Apply(member) &&
+          member.GetAirSlots() == 4 && grant.Remove(member) && member.GetAirSlots() == 2,
+          "unit slot count uses whole signed amount");
+    check(grant.Initialize({.amount_q8 = -1}) && grant.Apply(member) && member.extra_air_slots == -1 &&
+          grant.Initialize({}) && grant.Remove(member) && member.extra_air_slots == -1,
+          "negative unit amounts round down and defaults clear the previous amount");
+}
+
+void recommission() {
+    c6::Map map{6, 5, false, false};
+    c6::world::Fallout manager{map};
+    manager.buildings = {{false, 0}, {true, {}}, {true, 1}, {true, 2}, {true, 3}};
+    c6::religion::PlayerReligion religion{0};
+    c6::found_city::Record city{{0, 12}, religion};
+    city.buildings.entries = {{0}, {}, {3, -1, true}, {4}};
+    manager.AddNuclearReactor(3, 0);
+    manager.AddNuclearReactor(4, 0);
+    manager.UpdateNuclearReactorStatus();
+    std::vector<Id> reports;
+    manager.report_reset = [&](Id plot) { reports.push_back(plot); };
+    CityRecommissionReactor effect;
+    city.identity.location = c6::PlotCoord::Default();
+    check(effect.Initialize() && !effect.Apply(city, manager) && manager.GetReactorAge(3) == 1,
+          "invalid city location bypasses building lookup");
+    city.identity.location = {1, 1};
+    check(effect.Apply(city, manager) && !manager.GetReactorAge(3) && manager.GetReactorAge(4) == 1 &&
+          reports == std::vector<Id>{3}, "first located reactor only, including a pillaged one");
+    check(!effect.Remove(city) && !manager.GetReactorAge(3), "removal cannot undo age reset");
+    manager.RemoveNuclearReactor(3);
+    check(effect.Apply(city, manager) && reports.size() == 1 && manager.GetReactorAge(4) == 1,
+          "success depends on the building location even if the age record is absent");
+    city.buildings.entries.resize(2);
+    check(!effect.Apply(city, manager), "no located reactor");
 }
 
 void avoidance() {
@@ -117,6 +173,8 @@ void carbon() {
 
 int main() try {
     validity();
+    air_slots();
+    recommission();
     avoidance();
     terrain();
     hazards();

@@ -1,3 +1,4 @@
+#include "c6/builder.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/treasury.hpp"
@@ -96,7 +97,7 @@ Index CityYields::GetYieldFromTiles(Index yield) const {
     if (capital) {
         for (const auto type : outside_improvements) {
             if (type == -1) continue;
-            for (const auto index : improvement_plots) {
+            for (const auto index : improvements ? improvements->improved : improvement_plots) {
                 const auto* plot = rules.map.GetPlot(index);
                 if (plot && rules.plots.at(index).improvement == type) {
                     total = add(total, q8(rules.GetPlotYield(*plot, yield, state.key.owner, false)));
@@ -448,10 +449,15 @@ Index DistrictYields::GetAdjacencyYieldModifier(Index yield) const {
     return adjacency_percent[yield];
 }
 
+// Linux XP2 RVA 0x2920ba0
+bool AdjacencyBonusMirror::MatchesAddition(Index from, Index to) const {
+    return old_yield == from && new_yield == to;
+}
+
 // Linux XP2 RVA 0x291efb0
 void DistrictYields::AddYieldAdjacencyBonusMirror(Index from, Index to) {
     for (auto& row : mirrors) {
-        if (row.old_yield == from && row.new_yield == to) {
+        if (row.MatchesAddition(from, to)) {
             row.count = add(row.count, 1);
             return;
         }
@@ -459,10 +465,15 @@ void DistrictYields::AddYieldAdjacencyBonusMirror(Index from, Index to) {
     mirrors.push_back({from, to, 1});
 }
 
+// Linux XP2 RVA 0x2920bc0
+bool AdjacencyBonusMirror::MatchesRemoval(Index from, Index to) const {
+    return old_yield == from && new_yield == to;
+}
+
 // Linux XP2 RVA 0x291f0b0
 void DistrictYields::RemoveYieldAdjacencyBonusMirror(Index from, Index to) {
     for (auto it = mirrors.begin(); it != mirrors.end(); ++it) {
-        if (it->old_yield == from && it->new_yield == to) {
+        if (it->MatchesRemoval(from, to)) {
             if (it->count > 1) --it->count;
             else mirrors.erase(it);
             return;

@@ -443,6 +443,28 @@ bool Manager::HasFloodProtection(WorkerCityID id, Int* building, Int* progress) 
     return best != -1;
 }
 
+// Linux XP2 RVA 0x2bd5360
+void Manager::OnPlotCityOwnershipChanged(PlotCoord location, WorkerCityID current, WorkerCityID previous) {
+    if (current.owner == -1 || current.id == UINT32_MAX || !effects.terrain || !map) return;
+    const auto* city = effects.terrain->world.Find(current.owner, current.id);
+    if (!city) return;
+    const Int plot = map->map.GetPlotIndex(location);
+    if (plot < 0) return;
+    if (IsProtected(plot) && effects.report_coastal)
+        effects.report_coastal(BuildingEvent::coastal_removed, previous, -1, location, location, 0);
+
+    Int building = -1;
+    if (IsSubmerged(plot) || !HasFloodProtectionAt(current, location, &building)) {
+        SetProtected(plot, false);
+        return;
+    }
+    SetFlooded(plot, false);
+    SetProtected(plot, true);
+    const auto site = map->map.GetPlotXY(city->buildings.GetBuildingLocation(building));
+    if (effects.report_coastal)
+        effects.report_coastal(BuildingEvent::coastal_started, current, building, site, location, 100);
+}
+
 // Linux XP2 RVA 0x2dee130
 bool Manager::HasFloodProtectionAt(WorkerCityID id, PlotCoord location, Int* building, Int* progress) const {
     if (!map) return false;

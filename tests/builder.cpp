@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 
 namespace {
@@ -749,12 +750,37 @@ void placement() {
     Fixture f;
     auto& w = f.w;
     auto& state = w.players[0];
+    init::Player parent;
+    parent.id = 7;
+    state.improvement_array_size = 20;
+    state.AddImprovement(33);
+    state.Initialize(parent);
+    const auto key = NotificationTarget{7, 0x2a, 0}.GetBits();
+    check(&state.GetPlayer() == &parent && state.improved.empty() && state.archive_id == key &&
+          !state.improvement_array_size, "initialize resets plots and binds even an inactive player");
+    state.improvement_array_size = 10;
+    state.AddImprovement(17);
+    state.Reset();
+    check(&state.GetPlayer() == &parent && state.improved.empty() && state.archive_id == key &&
+          !state.improvement_array_size, "reset retains parent and archive identity");
     state.AddImprovement(-1);
     state.AddImprovement(9);
     state.AddImprovement(9);
     state.AddImprovement(42);
     check(state.improved == std::vector<Id>{9, 42}, "distinct ordered improvement plots");
+    std::array<Id, 3> output{-1, -2, -3};
+    state.GetImprovementPlots(nullptr, 2);
+    state.GetImprovementPlots(output.data(), 0);
+    check(output[0] == -1, "zero capacity does not write");
+    state.GetImprovementPlots(output.data(), 1);
+    check(output == std::array<Id, 3>{9, -2, -3}, "bounded plot prefix");
+    state.GetImprovementPlots(output.data(), output.size());
+    check(output == std::array<Id, 3>{9, 42, -3} && !state.improvement_array_size,
+          "stop at improvement count, leaving tail and archived size untouched");
     state.improved.push_back(9);
+    state.improvement_array_size = 1;
+    state.GetImprovementPlots(output.data(), output.size());
+    check(output == std::array<Id, 3>{9, 42, 9}, "copy preserves duplicates regardless of size word");
     state.RemoveImprovement(9);
     check(state.improved == std::vector<Id>{42}, "erase every match");
     state.RemoveImprovement(42);
@@ -1078,6 +1104,32 @@ void bomb_records() {
     check(!c.SamePlayer(b), "unowned recipient is a separate group");
 }
 
+void bomb_moves() {
+    using Row = CultureBombRecord;
+    Row rows[3];
+    for (auto move : {Row::MoveBackward, Row::MoveBackwardGeneric,
+                      Row::MoveBackwardChooser, Row::MoveBackwardImpl}) {
+        rows[0].previous = 7;
+        rows[0].center = {1, 2};
+        rows[1].previous = -1;
+        rows[1].center = {3, 4};
+        check(move(rows, rows, rows + 3) == rows + 3 &&
+              move(rows, rows + 2, rows + 3) == rows + 1 &&
+              rows[1].previous == 7 && rows[1].center == PlotCoord{1, 2} &&
+              rows[2].previous == -1 && rows[2].center == PlotCoord{3, 4},
+              "move backward retains overlapping records and returns first destination");
+    }
+    std::allocator<Row> storage;
+    auto* out = storage.allocate(2);
+    const bool moved = Row::UninitializedMove(rows, rows, out) == out &&
+                       Row::UninitializedMove(rows + 1, rows + 3, out) == out + 2 &&
+                       out[0].previous == 7 && out[1].previous == -1 &&
+                       out[1].center == rows[2].center && rows[2].center == PlotCoord{3, 4};
+    std::destroy_n(out, 2);
+    storage.deallocate(out, 2);
+    check(moved, "uninitialized move constructs in order and returns destination end");
+}
+
 void culture_bombs() {
     Fixture f;
     auto& city = f.cities.players[0].cities.at(capital);
@@ -1335,6 +1387,7 @@ int main() {
         plantation_capture();
         mine_capture();
         construction_bombs();
+        bomb_moves();
         bomb_records();
         culture_bombs();
         effects();

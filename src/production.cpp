@@ -1,4 +1,5 @@
 #include "c6/production.hpp"
+#include "c6/score.hpp"
 #include "c6/player_events.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/city_transfer.hpp"
@@ -479,13 +480,15 @@ std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
     if (!Valid(definitions, index)) throw std::out_of_range("district definition");
     const auto& def = definitions[index];
     auto cost = def.cost;
+    const score::Player stats{.zoning = this};
     if (def.model >= 0 && def.model <= 5) {
         std::int32_t count;
         if (def.model == 1) count = std::max(scaling.tech_percent, scaling.civic_percent);
         else if (def.model == 3) count = city_count;
-        else count = district_count(index);
+        else count = district_count ? district_count(index) : stats.GetNumDistrictsOfType(index, true, true, true);
         if (def.model == 4 || def.model == 5) {
-            const auto average = average_constructable_q8();
+            const auto average = average_constructable_q8 ? average_constructable_q8()
+                                                          : stats.GetAverageNumConstructableDistricts();
             const auto value = AsFloat(average);
             const auto n = static_cast<float>(count);
             if (def.model == 4) {
@@ -496,7 +499,10 @@ std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
         }
         cost = scaling.ComputeCostEscalation(def.model, cost, def.parameter, count);
     }
-    const auto multiplier = era_rate ? PercentRatio(Subtract(100, *era_rate)) : one;
+    auto rate = era_rate;
+    if (!rate && owner && owner->game && owner->GetEra() != -1)
+        rate = initialization::Initializer::GetDistrictProductionRate(owner->game->config);
+    const auto multiplier = rate ? PercentRatio(Subtract(100, *rate)) : one;
     const auto adjusted = FromWhole(AdjustWholeForGameSpeed(scaling.economic, cost));
     return costs.at(index) = std::max(1, Multiply(adjusted, multiplier) >> 8);
 }
