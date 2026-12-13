@@ -7,6 +7,7 @@
 #include "c6/eras.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/player_events.hpp"
+#include "c6/project_definitions.hpp"
 #include "c6/relation_requirements.hpp"
 #include "c6/relations.hpp"
 #include "c6/stats.hpp"
@@ -140,6 +141,44 @@ void parks() {
     f.verify_rng();
 }
 
+void project_definitions() {
+    Fixture f;
+    constexpr Hash high = 0xf0011234;
+    const ProjectDefinition rows[] = {
+        {.type = "ALIAS", .hash = high}, {.hash = 1, .present = false}, {.hash = 1},
+        {.hash = high}, {.type = "SYNTHETIC"}, {.hash = 22, .present = false}, {.hash = 17}
+    };
+    const ProjectDefinitions definitions(rows);
+    check(ProjectDefinitions::At(rows, 6) == &rows[6] && !ProjectDefinitions::At(rows, 1) &&
+          !ProjectDefinitions::At(rows, 7) && !ProjectDefinitions::At(rows, UINT32_MAX),
+          "direct row bounds and empty slots");
+    check(definitions.Find(2) == &rows[2] && !definitions.Find(1) && !definitions.Find(22) &&
+          !definitions.Find(100) && definitions.Find(high) == &rows[0] && definitions.Find(17) == &rows[6],
+          "direct index takes precedence over hash, then first equal hash");
+    check(definitions.FindIndex(0u) == 0 && definitions.FindIndex(high) == 0 &&
+          definitions.FindIndex(1u) == -1 && definitions.FindIndex(100u) == -1,
+          "numeric project lookup preserves collection order");
+    check(definitions.FindIndex("ALIAS") == -1 && definitions.FindIndex("SYNTHETIC") == 4 &&
+          definitions.FindIndex("MISSING") == -1, "type lookup uses the hash index");
+    ProjectStats stats{std::vector<Id>(std::size(rows))};
+    ProjectProduction work{rows, stats};
+    f.queue.effects.projects = &work;
+    CityOperationManager operations{f.processor, 0};
+    BuildRequest request;
+    check(operations.build.MakeRequest(f.queue, f.map, {{0xa803a54b, high}}, request) &&
+          request.parameters->GetProjectType() == 0 &&
+          !operations.build.MakeRequest(f.queue, f.map, {{0xa803a54b, 1}}, request),
+          "project order resolves a hash and rejects an empty slot");
+    f.queue.entries = {{{ProductionKind::project, 1}}};
+    f.queue.projects_q8 = {0, 512};
+    BuildProgressStatus status;
+    check(!f.queue.CanAdvance(1) && f.queue.GetProjectProductionCost(1) == -1 &&
+          !f.queue.CheckIfProjectFinished({}, status) && !status.finished && status.cost == -1 &&
+          f.queue.Front() && f.queue.projects_q8[1] == 512 && !stats.GetNumProjectsAdvanced(1),
+          "an absent definition cannot advance or finish");
+    f.verify_rng();
+}
+
 void projects() {
     Fixture f;
     constexpr Hash world[] = {0x29ef36a2, 0x8df27a48, 0xa1c27ccd, 0xd539c8d1};
@@ -148,11 +187,17 @@ void projects() {
     ProjectCompletedMomentDispatcher dispatch{{f.history}};
     check(dispatch.Initialize() && f.signals.project_completed.Empty(), "no project definitions");
     ProjectDefinition defs[5]{};
+    defs[0].type = "PROJECT_LAUNCH_EARTH_SATELLITE";
+    defs[0].hash = 777;
     defs[1].type = "PROJECT_LAUNCH_EARTH_SATELLITE";
+    defs[1].present = false;
+    f.people.projects = defs;
+    check(dispatch.Initialize() && f.signals.project_completed.Empty() &&
+          dispatch.projects == std::array{-1, -1, -1, -1}, "missing and mismatched project hashes");
+    defs[1].present = true;
     defs[2].type = "PROJECT_LAUNCH_MOON_LANDING";
     defs[3].hash = init::MakeHash("PROJECT_LAUNCH_MARS_BASE");
     defs[4].type = "PROJECT_LAUNCH_EXOPLANET_EXPEDITION";
-    f.people.projects = defs;
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.project_completed.Empty(), "detached project initialization");
     f.game.game_attached = true;
@@ -171,13 +216,12 @@ void projects() {
     f.game.InitializeLists();
     f.city.districts.world = &f.cities;
     ProjectProduction work{defs, current.projects};
-    BuildingProduction buildings{.definitions = {}, .city = &f.city};
-    f.queue.effects.buildings = &buildings;
     f.queue.effects.projects = &work;
     dispatch.OnProjectCompleted(&f.city, 1);
     dispatch.OnProjectCompleted(nullptr, 2);
     dispatch.OnProjectCompleted(&f.city, -1);
-    check(f.queue.PostCreateProject(0) && f.list.empty(), "zero completions and unknown projects");
+    check(!f.queue.PostCreateProject(-1) && !f.queue.PostCreateProject(5) &&
+          f.queue.PostCreateProject(0) && f.list.empty(), "zero completions and unknown projects");
     std::string order;
     work.player_signal = [&](Id) { order += 'P'; };
     const auto release = f.signals.moment_recorded.Subscribe([&](Id, Hash, Id) { order += 'M'; });
@@ -192,6 +236,22 @@ void projects() {
     }
     release();
     f.history.Reset();
+    current.projects.counts[1] = 1;
+    other.grants.statistics = nullptr;
+    dispatch.OnProjectCompleted(&f.city, 0);
+    bool missing_stats = false;
+    try {
+        dispatch.OnProjectCompleted(&f.city, 1);
+    } catch (const std::logic_error&) {
+        missing_stats = true;
+    }
+    check(missing_stats && f.list.empty(), "a missing rival history cannot establish a world first");
+    other.grants.statistics = &previous;
+    dispatch.OnProjectCompleted(&f.city, 1);
+    check(f.list.size() == 1 && f.list[0].type == world[0] && f.list[0].actor == 0 &&
+          f.list[0].extra == decltype(Moment::extra){{0x6305dd79, 1}},
+          "world first with the owner as the only finisher");
+    f.history.Reset();
     for (Id i = 1; i <= 4; ++i) {
         current.projects.counts[i] = 1;
         previous.projects.counts[i] = 2;
@@ -205,6 +265,87 @@ void projects() {
     check(f.list.size() == 4, "actor absent from ever-alive order");
     f.history.UnsubscribeFromSignals();
     check(f.signals.project_completed.Empty(), "disconnect project");
+    f.verify_rng();
+}
+
+void project_queue_history() {
+    Fixture f;
+    const Hash satellite = init::MakeHash("PROJECT_LAUNCH_EARTH_SATELLITE");
+    const Hash group = init::MakeHash("launches");
+    const ProjectRequirement prerequisite[] = {{0, 1}};
+    const ProjectDefinition rows[] = {
+        {.hash = satellite, .cost_group = "launches", .cost = 2, .model = 8, .parameter = 3, .player_limit = 1},
+        {.type = "PROJECT_LAUNCH_MOON_LANDING", .cost = 7, .prerequisites = prerequisite}
+    };
+    f.people.projects = rows;
+    f.define({0x29ef36a2, 0x1f577b4e, 0x8df27a48});
+    city_transfer::World transfers{f.cities};
+    city_transfer::Player first{transfers, 0}, second{transfers, 1};
+    city_transfer::Roster a{first}, b{second};
+    congress::Player congress_a, congress_b;
+    stats::Stats leader{.treasury = a.grants.treasury, .congress = congress_a, .project_count = 2};
+    stats::Stats rival{.treasury = b.grants.treasury, .congress = congress_b, .project_count = 2};
+    a.grants.statistics = &leader;
+    b.grants.statistics = &rival;
+    auto& player = f.game.players[0];
+    player.events = std::make_shared<init::EventManager>(&player);
+    auto& rival_city = f.cities.players[1].cities.try_emplace(90, WorkerCityID{1, 90}, b.grants.religion).first->second;
+    ProjectStats standalone{{0, 0}, {{group, 99}}};
+    ProjectProduction work{rows, standalone};
+    for (auto* city : {&f.city, &rival_city}) {
+        city->districts.world = &f.cities;
+        city->queue.Reset({0, 0, 0, 2, 0});
+        city->queue.effects.projects = &work;
+    }
+    f.history.SubscribeToSignals();
+    player.EditDynamicProperties()[group].Set(-1);
+    check(f.queue.GetProjectProductionCost(0) == 2, "nonpositive group count preserves base cost");
+    player.EditDynamicProperties()[group].Set(2);
+    std::string order;
+    const auto release_player = player.EditEvents()->project_advanced.Subscribe([&](Id project, Hash city) {
+        check(project == 0 && city == 42 && leader.projects.GetNumProjectsAdvanced(0) == 1 &&
+              player.GetDynamicProperties().at(group).AsInt() == 3 && f.queue.IsEmpty() &&
+              f.queue.previous_type_hash == satellite && f.list.empty(),
+              "player listener sees cleared queue, owner stats and group before history");
+        order += 'P';
+    });
+    const auto release_game = f.signals.project_completed.Subscribe([&](const found_city::Record* city, Id project) {
+        check(project == 0 && !f.list.empty() && f.list.back().actor == city->GetOwner() &&
+              f.list.back().GetExtraData(0x6305dd79) == 0 &&
+              f.scores.GetPlayerCurrentScore(city->GetOwner()) == 1,
+              "game listener after history sees correct player score");
+        order += 'G';
+    });
+    CityOperationManager operations{f.processor, 0};
+    BuildRequest request;
+    auto& build = operations.build;
+    check(build.MakeProject(1, request) && !build.Start(f.queue, request) && f.queue.IsEmpty() &&
+          !f.queue.CanAdvance(1) && f.list.empty(), "prior launch required");
+    check(f.queue.GetProjectProductionCost(0) == 8 && rival_city.queue.GetProjectProductionCost(0) == 2 &&
+          !f.game.players[1].GetDynamicProperties().contains(group), "read-only group cost follows owner");
+    check(build.MakeRequest(f.queue, f.map, {{0xa803a54b, satellite}}, request) && build.Start(f.queue, request) &&
+          !f.queue.AddProgress({}, 2047) && f.queue.projects_q8[0] == 2047 && f.list.empty() &&
+          !leader.projects.GetNumProjectsAdvanced(0) && order.empty(), "unfinished launch leaves history alone");
+    check(f.queue.AddProgress({}, 1) && order == "PG" && f.list.size() == 1 &&
+          f.list[0].type == 0x29ef36a2 && !f.queue.CanAdvance(0) && f.queue.CanAdvance(1) &&
+          f.queue.GetProjectProductionCost(0) == 11, "completion unlocks the next project and raises cost");
+    check(!build.Start(f.queue, request) && f.queue.IsEmpty() && order == "PG" &&
+          f.scores.GetPlayerCurrentScore(0) == 1 && leader.projects.GetNumProjectsAdvanced(0) == 1,
+          "repeat order hits live player limit without a second award");
+    f.processor.players[0].alive = false;
+    f.game.InitializeLists();
+    CityOperationManager rival_operations{f.processor, 1};
+    check(rival_city.queue.CanAdvance(0) && !rival_city.queue.CanAdvance(1) &&
+          rival_operations.build.Start(rival_city.queue, request) && rival_city.queue.AddProgress({}, 512) &&
+          order == "PGG" && f.list.size() == 2 && f.list[1].type == 0x1f577b4e && f.list[1].actor == 1 &&
+          rival.projects.GetNumProjectsAdvanced(0) == 1 &&
+          f.game.players[1].GetDynamicProperties().at(group).AsInt() == 1 &&
+          player.GetDynamicProperties().at(group).AsInt() == 3, "eliminated leader still precludes a world first");
+    check(standalone.groups.at(group) == 99 && !standalone.GetNumProjectsAdvanced(0) &&
+          leader.projects.groups.empty() && rival.projects.groups.empty(), "no duplicate statistics or group writes");
+    release_game();
+    release_player();
+    f.history.UnsubscribeFromSignals();
     f.verify_rng();
 }
 
@@ -386,7 +527,9 @@ int main() {
     try {
         monopoly();
         parks();
+        project_definitions();
         projects();
+        project_queue_history();
         districts();
         improvements();
         subscriptions();

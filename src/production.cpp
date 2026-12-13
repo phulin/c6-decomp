@@ -1,5 +1,7 @@
 #include "c6/production.hpp"
+#include "c6/project_definitions.hpp"
 #include "c6/score.hpp"
+#include "c6/stats.hpp"
 #include "c6/player_events.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/city_transfer.hpp"
@@ -1732,6 +1734,41 @@ bool CityBuildQueue::CheckIfDistrictFinished(const ProductionRules& rules, Build
     return true;
 }
 
+// Local catalog binding. Synthetic rows may supply just the type string.
+ProjectDefinitions::ProjectDefinitions(Rows input) : rows(input) {
+    by_hash.reserve(rows.size());
+    for (std::uint32_t i = 0; i < rows.size(); ++i) {
+        const auto& row = rows[i];
+        if (!row.present) continue;
+        const auto hash = row.hash || row.type.empty() ? row.hash : initialization::MakeHash(row.type.c_str());
+        by_hash.emplace_back(hash, i);
+    }
+    std::ranges::sort(by_hash);
+}
+
+// Linux XP2 RVA 0x1fe4b10
+const ProjectDefinition* ProjectDefinitions::At(Rows rows, std::uint32_t index) {
+    return index < rows.size() && rows[index].present ? &rows[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x1ffc3f0
+const ProjectDefinition* ProjectDefinitions::Find(std::uint32_t key) const {
+    if (key < rows.size()) return At(rows, key);
+    const auto matches = std::ranges::equal_range(by_hash, key, {}, [](auto entry) { return entry.first; });
+    return matches.empty() ? nullptr : &rows[matches.front().second];
+}
+
+// Linux XP2 RVA 0x29f2b70
+std::int32_t ProjectDefinitions::FindIndex(std::uint32_t key) const {
+    const auto* row = Find(key);
+    return row ? static_cast<std::int32_t>(row - rows.data()) : -1;
+}
+
+// Linux XP2 RVA 0x29ecad0
+std::int32_t ProjectDefinitions::FindIndex(const char* type) const {
+    return FindIndex(initialization::MakeHash(type));
+}
+
 // Linux XP2 RVA 0x2b826f0
 void ProjectStats::ProjectAdvanced(std::int32_t index) {
     IncrementNumProjectsAdvanced(index);
@@ -1774,11 +1811,39 @@ std::uint32_t ProjectProduction::GetProjectCostGroup(std::int32_t index) const {
     return property ? initialization::MakeHash(property->c_str()) : 0;
 }
 
+namespace {
+// Standalone queues can borrow a city from construction. An initialized
+// queue always follows its own parent, even without building production.
+const found_city::Record* project_city(const CityBuildQueue& queue) {
+    if (queue.parent) return &queue.GetCity();
+    if (const auto* buildings = queue.effects.buildings; buildings && buildings->city) return buildings->city;
+    const auto* completion = queue.effects.projects->buildings;
+    return completion ? completion->buildings.parent : nullptr;
+}
+
+initialization::Player* project_owner(const found_city::Record* city) {
+    if (!city || !city->districts.world) return nullptr;
+    return city->districts.world->grants.game.GameGetPlayer(city->GetOwner());
+}
+
+std::int32_t project_group_count(const initialization::Player* owner, const ProjectProduction& work,
+                                 std::uint32_t group) {
+    if (owner) {
+        const auto& properties = owner->GetDynamicProperties();
+        const auto it = properties.find(group);
+        return it == properties.end() ? 0 : it->second.AsInt();
+    }
+    const auto it = work.stats.groups.find(group);
+    return it == work.stats.groups.end() ? 0 : it->second;
+}
+} // namespace
+
 // Linux XP2 RVA 0x2855620
 std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const {
     const auto& work = *effects.projects;
-    if (!Valid(work.definitions, index)) return -1;
-    const auto& def = work.definitions[index];
+    const auto* row = ProjectDefinitions::At(work.definitions, index);
+    if (!row) return -1;
+    const auto& def = *row;
     const auto& scaling = work.scaling;
     auto cost = def.cost;
     if (def.outer_repair) {
@@ -1790,9 +1855,8 @@ std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const 
             std::max(scaling.tech_percent, scaling.civic_percent));
     } else if (def.model == 8) {
         const auto group = work.GetProjectCostGroup(index);
-        const auto found = work.stats.groups.find(group);
-        if (group && found != work.stats.groups.end() && found->second > 0)
-            cost = scaling.ComputeCostEscalation(8, cost, def.parameter, found->second);
+        const auto count = group ? project_group_count(project_owner(project_city(*this)), work, group) : 0;
+        if (count > 0) cost = scaling.ComputeCostEscalation(8, cost, def.parameter, count);
     }
     return AdjustWholeForGameSpeed(scaling.economic, cost);
 }
@@ -1815,8 +1879,10 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     ProductionDiagnostics* diagnostics) const {
     if (!effects.projects) return false;
     const auto& work = *effects.projects;
-    if (effects.delayed_death || !Valid(work.definitions, index)) return false;
-    const auto& def = work.definitions[index];
+    if (effects.delayed_death) return false;
+    const auto* definition = ProjectDefinitions::At(work.definitions, index);
+    if (!definition) return false;
+    const auto& def = *definition;
     if (work.banned) {
         if (work.banned({ProductionKind::project, index})) return false;
     } else if (parent) {
@@ -1836,11 +1902,16 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
         return total;
     };
     if (def.simultaneous_limit && count_others(0) >= *def.simultaneous_limit) return false;
-    if (def.player_limit && count_others(work.stats.GetNumProjectsAdvanced(index)) >= *def.player_limit) return false;
+    const auto* owner = project_owner(project_city(*this));
+    const auto completed = [&](std::int32_t project) {
+        const auto* stats = owner ? owner->GetStats() : nullptr;
+        return (stats ? stats->projects : work.stats).GetNumProjectsAdvanced(project);
+    };
+    if (def.player_limit && count_others(completed(index)) >= *def.player_limit) return false;
     if (def.hero && (!work.hero_requirements || !work.hero_requirements(index, preview, diagnostics))) return false;
     bool satisfied = true;
     for (const auto& row : def.prerequisites) {
-        if (row.project != -1 && work.stats.GetNumProjectsAdvanced(row.project) < row.minimum) satisfied = false;
+        if (row.project != -1 && completed(row.project) < row.minimum) satisfied = false;
     }
     if (!satisfied) return false;
     if (def.technology != -1 && (!work.has_tech || !work.has_tech(def.technology))) return false;
@@ -2045,12 +2116,17 @@ void CityBuildings::RemoveBuilding(std::int32_t index, const std::function<void(
 
 // Linux XP2 RVA 0x2859e60
 bool CityBuildQueue::PostCreateProject(std::int32_t index) {
+    if (!effects.projects || !ProjectDefinitions::At(effects.projects->definitions, index)) return false;
     auto& work = *effects.projects;
     const auto& def = work.definitions[index];
-    work.stats.ProjectAdvanced(index);
+    const auto* city = project_city(*this);
+    auto* owner = project_owner(city);
+    auto* stats = owner ? owner->EditStats() : nullptr;
+    (stats ? stats->projects : work.stats).ProjectAdvanced(index);
     if (const auto group = work.GetProjectCostGroup(index)) {
-        auto& count = work.stats.groups[group];
-        count = Add(count, 1);
+        const auto count = Add(project_group_count(owner, work, group), 1);
+        if (owner) owner->EditDynamicProperties()[group].Set(count);
+        else work.stats.groups[group] = count;
     }
     const auto visual = def.visual_building;
     if (work.buildings) {
@@ -2062,11 +2138,8 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
         }
     }
     if (def.create_building != -1 && work.create_building) work.create_building(def.create_building);
-    const auto* city = effects.buildings ? effects.buildings->city : nullptr;
-    if (!city && work.buildings) city = work.buildings->buildings.parent;
-    if (city && city->districts.world) {
-        auto& owner = city->districts.world->grants.game.players.at(city->GetOwner());
-        if (auto* events = owner.EditEvents()) events->project_advanced.Emit(index, city->GetID());
+    if (owner) {
+        if (auto* events = owner->EditEvents()) events->project_advanced.Emit(index, city->GetID());
     }
     if (work.player_signal) work.player_signal(index);
     if (city && city->districts.world)
@@ -2084,7 +2157,7 @@ bool CityBuildQueue::CheckIfProjectFinished(const ProductionRules& rules, BuildP
     auto* work = effects.projects;
     const auto index = Front()->GetProjectType();
     status.cost = OrderCost(*this, Front()->item, rules);
-    if (!Valid(projects_q8, index) || (work && !Valid(work->definitions, index))) return false;
+    if (!Valid(projects_q8, index) || (work && !ProjectDefinitions::At(work->definitions, index))) return false;
     status.progress_q8 = projects_q8[index];
     status.finished = status.progress_q8 >= FromWhole(status.cost);
     if (work && work->definitions[index].outer_repair) {
@@ -3831,7 +3904,7 @@ std::int32_t FindProduction(const CityBuildQueue& queue, ProductionKind kind, st
         if (effects.districts) return FindDefinition(effects.districts->player.definitions, key, &ZoningDefinition::hash);
         break;
     case ProductionKind::project:
-        if (effects.projects) return FindDefinition(effects.projects->definitions, key, &ProjectDefinition::hash);
+        if (effects.projects) return ProjectDefinitions(effects.projects->definitions).FindIndex(key);
         break;
     }
     return -1;

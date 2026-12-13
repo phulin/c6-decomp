@@ -2,10 +2,12 @@
 
 #include "c6/eras.hpp"
 #include "c6/player_events.hpp"
+#include "c6/project_definitions.hpp"
 #include "c6/stats.hpp"
 #include "c6/teleport_operations.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 
 namespace c6::history {
 namespace {
@@ -73,14 +75,8 @@ void NationalParkCreatedDispatcher::OnSignal(Id player, PlotCoord plot) const {
 bool ProjectCompletedMomentDispatcher::Initialize() {
     constexpr const char* names[] = {"PROJECT_LAUNCH_EARTH_SATELLITE", "PROJECT_LAUNCH_MOON_LANDING",
                                     "PROJECT_LAUNCH_MARS_BASE", "PROJECT_LAUNCH_EXOPLANET_EXPEDITION"};
-    const auto definitions = manager.eras.people.projects;
-    for (std::size_t i = 0; i < projects.size(); ++i) {
-        const auto hash = initialization::MakeHash(names[i]);
-        const auto row = std::ranges::find_if(definitions, [&](const auto& def) {
-            return def.present && (def.hash == hash || def.type == names[i]);
-        });
-        projects[i] = row == definitions.end() ? -1 : Id(row - definitions.begin());
-    }
+    const ProjectDefinitions definitions(manager.eras.people.projects);
+    for (std::size_t i = 0; i < projects.size(); ++i) projects[i] = definitions.FindIndex(names[i]);
     auto& game = manager.eras.game;
     if (game.game_attached && std::ranges::any_of(projects, [](Id id) { return id != -1; }))
         manager.dispatcher_listeners.push_back(game.GetSignals().project_completed.Subscribe(
@@ -99,10 +95,11 @@ void ProjectCompletedMomentDispatcher::OnProjectCompleted(const found_city::Reco
     const auto& game = manager.eras.game;
     bool first_for_owner = false, first_in_world = true;
     for (Id id : game.GetWasEverAlive()) {
-        const auto& player = id == game.scratch_id ? game.scratch_player : game.players.at(id);
-        const auto* stats = player.GetStats();
-        const Id count = stats ? stats->projects.GetNumProjectsAdvanced(project) : 0;
-        if (player.GetID() == owner) first_for_owner = count == 1;
+        const auto* player = game.GetPlayer(id);
+        const auto* stats = player ? player->GetStats() : nullptr;
+        if (!stats) throw std::logic_error("project moment requires player statistics");
+        const Id count = stats->projects.GetNumProjectsAdvanced(project);
+        if (player->GetID() == owner) first_for_owner = count == 1;
         else if (count > 0) first_in_world = false;
     }
     if (!first_for_owner) return;

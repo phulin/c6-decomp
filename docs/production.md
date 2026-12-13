@@ -966,6 +966,14 @@ the previous front's remaining cost.
 
 ### Projects
 
+Supply the same project rows in collection order to production and
+`eras.people.projects`. XP2 project lookup at `0x1ffc3f0` tries an unsigned
+index first, even for an empty slot. Larger keys use the first matching
+entry in the type hash index. History hashes each name at `0x29ecad0`
+and resolves its index at `0x29f2b70`. The local index builder derives
+missing hashes from nonempty type strings and uses collection order for ties.
+Admission, cost and completion use direct row access at `0x1fe4b10`.
+
 * `CanAdvance` at `0x2853600` handles preview, admission and queued work.
   After the production ban, each effect-only row calls the player's
   `GetSpecialAllowedProject` with the original project index. Base,
@@ -1011,9 +1019,16 @@ the previous front's remaining cost.
   project finishes only when none still has positive outer damage.
 * A capital move precedes clearing progress, popping and recording the
   hash. `PostCreateProject` at `0x2859e60` increments statistics and the
-  optional group count. It finishes the visual building, removes each
+  optional group count. The parent city supplies the owner independently
+  of building production. Bind the city world and size each owner's
+  `Stats::projects` to the catalog. Admission reads those same counters.
+  Model 8 reads the group from player dynamic properties, where completion
+  increments it. Standalone queues can supply `ProjectProduction::stats`
+  for missing player statistics and its group map for a missing owner.
+  Completion finishes the visual building, removes each
   present consumed building, requests the XP2 building grant, signals
   player then game, reports completion and removes the visual building.
+  The game signal can record [space milestones](history.md#city-and-construction-events).
   Supply the ordinary visual building's completion context and bind
   `create_building` for the full grant with player replacements.
   Building removal at `0x28642c0` takes the owning queue to resolve the

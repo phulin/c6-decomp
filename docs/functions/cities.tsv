@@ -3,10 +3,12 @@ rva	implementation	test	status	limits
 0x1fe2700	c6::CityBuildings::GetNumUnitsSupported	tests/training.cpp CheckSpecialUnits	implemented	Signed 16-bit support count per building.
 0x1fe29e0	c6::PlayerBuildingProduction::CanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Checks the initialized player replacement table.
 0x1fe4a50	c6::BuildRequest::BuildRequest	tests/production.cpp CheckBuildRequests	implemented	Decoded request with shared parameters and trailing flag.
+0x1fe4b10	c6::ProjectDefinitions::At	tests/history_construction.cpp project_definitions	implemented	Borrowed project span in collection order. An absent row represents a null slot.
 0x1fe4b40	c6::CityBuildOperation::GetParameters	tests/production.cpp CheckOperationFields	implemented	Borrowed view of the shared Build block.
 0x1fe4b50	c6::BuildQueueNode::GetUnitType	tests/production.cpp CheckOperationFields	implemented	Reads the corresponding slot even when inactive.
 0x1fe4bc0	c6::City::GetPopulation	tests/growth.cpp CheckPopulationEffects	implemented	-
 0x1fe57b0	c6::CityBuildOperation::EditParameters	tests/production.cpp CheckOperationFields	implemented	Mutable view of the shared Build block.
+0x1ffc3f0	c6::ProjectDefinitions::Find	tests/history_construction.cpp project_definitions	implemented	Unsigned index first, otherwise first equal type hash. Local index construction uses collection order to break ties.
 0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
 0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
 0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
@@ -70,7 +72,7 @@ rva	implementation	test	status	limits
 0x2821a30	c6::CityBuildOperation::StartBase	tests/production.cpp CheckOperationRegistry	implemented	Calls category checks. Exposes insertion result for testing.
 0x2821b60	c6::CityBuildOperation::CanStartBase	tests/production.cpp CheckOperationRegistry	implemented	Formation zero. Calls category checks.
 0x2821c80	c6::CityBuildOperation::GetOperationType	tests/production.cpp CheckOperationRegistry	implemented	Live registry when bound. Standalone constructors assume ID zero.
-0x2821cb0	c6::CityBuildOperation::MakeRequest	tests/production.cpp CheckOperationFields	implemented	Integer fields and aliases. Coordinates resolve through the bound map. Single active target.
+0x2821cb0	c6::CityBuildOperation::MakeRequest	tests/production.cpp CheckOperationFields, tests/history_construction.cpp project_definitions	implemented	Integer fields and aliases. Coordinates resolve through the bound map. Single active target.
 0x2822180	c6::CityBuildOperation::MakeBuilding	tests/production.cpp CheckBuildRequests, CheckRecordedGranary	implemented	Unplaced building. Standalone operation assumes ID zero.
 0x2822230	c6::CityBuildOperation::MakeBuilding	tests/production.cpp CheckBuildRequests	implemented	Explicit plot resolved by caller.
 0x2822300	c6::CityBuildOperation::MakeUnit	tests/production.cpp CheckBuildRequests	implemented	Formation zero.
@@ -131,7 +133,7 @@ rva	implementation	test	status	limits
 0x2853330	c6::CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder	tests/production.cpp CheckDistrictProgress	implemented	Feature multiplier list and map supplied.
 0x2853480	c6::CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated	tests/production.cpp CheckDistrictProgress	implemented	City edge crossing query supplied.
 0x28535a0	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	District cost supplied.
-0x2853600	c6::CityBuildQueue::CanAdvance	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckProjectEligibility, CheckProjectGrants, CheckProjectRepair, CheckProjectAdmission, tests/player_grants.cpp projects	implemented	Separate base, XP1 and XP2 grant checks. Preview, admission and queued checks. Hero and product queries supplied, names represented by indices.
+0x2853600	c6::CityBuildQueue::CanAdvance	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckProjectEligibility, CheckProjectGrants, CheckProjectRepair, CheckProjectAdmission, tests/player_grants.cpp projects, tests/history_construction.cpp project_definitions, project_queue_history	implemented	Separate base, XP1 and XP2 grant checks. Preview, admission and queued checks. Hero and product queries supplied, names represented by indices. Bound queues use owner statistics for prerequisite and player limit checks.
 0x2854680	c6::CityBuildQueue::GetProjectProductionMultiplier	tests/production.cpp CheckProjectCosts	implemented	Uses the queue building factor for a granted building when the vector is initialized.
 0x2854730	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Project cost supplied.
 0x28547f0	c6::CityBuildQueue::SetBuildingPercentComplete	tests/production.cpp CheckPercentSetters	implemented	Caller supplies building cost and catalog size.
@@ -148,7 +150,7 @@ rva	implementation	test	status	limits
 0x28552f0	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, CheckProjectCosts	implemented	Project work optionally supplies cost and multiplier. Generic yield supplied.
 0x28553d0	c6::CityBuildQueue::GetUnitProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Resolved type, player cost and city modifiers.
 0x2855510	c6::CityBuildQueue::GetDistrictProductionCost	tests/production.cpp CheckProductionCosts	implemented	Builder cost and feature removal availability supplied.
-0x2855620	c6::CityBuildQueue::GetProjectProductionCost	tests/production.cpp CheckProjectCosts, CheckProjectRepair	implemented	Resolved model and player group counts.
+0x2855620	c6::CityBuildQueue::GetProjectProductionCost	tests/production.cpp CheckProjectCosts, CheckProjectRepair, tests/history_construction.cpp project_definitions, project_queue_history	implemented	Model 8 reads the owning player’s group property. Standalone queues use supplied counts. Model 1 progress supplied.
 0x28557c0	c6::CityBuildQueue::GetUnitCorpsProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
 0x2855860	c6::CityBuildQueue::GetUnitArmyProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
 0x2855940	c6::CityBuildQueue::GetZoningPlot	tests/production.cpp CheckDistrictProgress	implemented	-
@@ -174,9 +176,9 @@ rva	implementation	test	status	limits
 0x2858990	c6::CityBuildQueue::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	-
 0x2858a00	c6::CityBuildQueue::CheckIfUnitFinished	tests/production.cpp CheckUnitCompletion, CheckRecordedProduction	implemented	World creation, grants and signal subscribers supplied. Population uses City::ChangePopulation.
 0x2859020	c6::CityBuildQueue::CheckIfDistrictFinished	tests/production.cpp CheckDistrictPlacement, CheckDistrictRepair, CheckRecordedCampus, tests/district_placement.cpp river_conflict	implemented	Unit creation and river cleanup use live bindings or supplied handlers.
-0x2859360	c6::CityBuildQueue::CheckIfProjectFinished	tests/production.cpp CheckProjectCompletion, CheckProjectRepair, tests/city_transfer.cpp capital_production	implemented	Live capital transfer with district placement and city transfers bound. Healing uses live damage storage.
+0x2859360	c6::CityBuildQueue::CheckIfProjectFinished	tests/production.cpp CheckProjectCompletion, CheckProjectRepair, tests/city_transfer.cpp capital_production, tests/history_construction.cpp project_definitions	implemented	Live capital transfer with district placement and city transfers bound. Healing uses live damage storage.
 0x2859b00	c6::CityBuildQueue::PostCreateDistrict	tests/production.cpp CheckDistrictPlacement, tests/district_placement.cpp creation, tests/city_transfer.cpp capital_production, tests/builder.cpp construction_bombs	implemented	Live placement, completion, culture bomb and capital move when bound. Supply canal, visibility, appeal and starting buildings.
-0x2859e60	c6::CityBuildQueue::PostCreateProject	tests/production.cpp CheckProjectCompletion	implemented	Updates project group count and dispatches player progress with a bound city. Building grant and other subscribers supplied.
+0x2859e60	c6::CityBuildQueue::PostCreateProject	tests/production.cpp CheckProjectCompletion, tests/history_construction.cpp projects, project_queue_history	implemented	Parent queue uses live owner statistics and dynamic properties before player and game signals. Supply visual completion and building grant. Local index adapter rejects absent rows.
 0x285a170	c6::CityBuildQueue::CheckActiveProduction	tests/purchase.cpp CheckBuildingCreation	implemented	Bound front and production decision callbacks.
 0x285a1a0	c6::CityBuildQueue::RemoveReservedResources	tests/production.cpp CheckUnitProgress, CheckProjectProgress, CheckConstruction	implemented	One active item per node. Catalog costs and player stockpile bound.
 0x285a4b0	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
@@ -278,6 +280,8 @@ rva	implementation	test	status	limits
 0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Supply religion types in definition order with live CityReligion or resolved follower counts.
 0x2894cf0	c6::City::ChangePopulation	tests/growth.cpp CheckPopulationEffects, tests/history_cities.cpp population, construction	implemented	Bound cities emit the game signal after citizen and religion effects. The caller supplies these effects and reporting.
 0x28ba200	c6::BuildingStats::GetNumBuildings	tests/production.cpp CheckPlayerBuildings	implemented	World manager forwards to construction statistics.
+0x29ecad0	c6::ProjectDefinitions::FindIndex	tests/history_construction.cpp project_definitions	implemented	Type string overload. MakeHash uses a NUL-terminated string.
+0x29f2b70	c6::ProjectDefinitions::FindIndex	tests/history_construction.cpp project_definitions	implemented	Numeric overload. The row offset is the collection index.
 0x2a57e70	c6::PlayerBuildingProduction::SetCanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Resolved civilization and leader traits, building conditions, era chronology and ordered overrides.
 0x2a5a220	c6::PlayerBuildingProduction::SetCityProductionBanned	tests/production.cpp CheckPlayerBuildings	implemented	Building overload. Requires active city queues in player order.
 0x2a5a650	c6::PlayerBuildingProduction::IsCityProductionBanned	tests/production.cpp CheckPlayerBuildings	implemented	Building overload.
