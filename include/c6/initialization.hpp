@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/geometry.hpp"
+#include "c6/plot_yield.hpp"
 #include "c6/turn.hpp"
 
 #include <array>
@@ -19,7 +20,19 @@ namespace c6 { struct CityCommandRegistry; struct CityOperationManager; }
 namespace c6::unit_commands { struct Manager; }
 namespace c6::messages { class Manager; }
 namespace c6::unit_operations { class Registry; struct Worlds; }
-namespace c6::visibility { struct Manager; }
+namespace c6::visibility { struct Manager; struct Instance; }
+namespace c6::city_transfer { struct Roster; }
+namespace c6::found_city { struct Player; }
+namespace c6::modifiers { struct ModifierObject; }
+namespace c6::stats { struct Stats; }
+namespace c6::trade { struct Player; }
+namespace c6::quests { struct PlayerQuests; }
+namespace c6::score { struct Scoring; }
+namespace c6::diplomacy { struct PlayerDiplomacy; }
+namespace c6::religion { struct PlayerReligion; }
+namespace c6::influence { struct PlayerInfluence; }
+namespace c6::great_people { class GreatPeoplePoints; }
+namespace c6 { class Treasury; struct PlayerEspionage; }
 namespace c6::research { struct BoostManager; struct GameTechs; }
 namespace c6::civics { struct GameCulture; }
 
@@ -178,6 +191,13 @@ struct PlayerModifiers {
     Id ignore_strategic_resource_levied = 0, healing_from_dispersal = 0;
 };
 
+struct GrantPlayer;
+
+struct MinorCivBonuses {
+    std::map<Hash, std::string> leader_bonus; // Leader_XP2 rows keyed by the base leader hash.
+    std::map<std::string, Id> indices;
+};
+
 struct Player : StartingValues {
     bool initialized = false, ever_alive = false;
     Id difficulty = -1, era = -1;
@@ -201,6 +221,72 @@ struct Player : StartingValues {
     struct Pillage { Id plunder, improvement, district, amount; };
     std::vector<Chop> chop_behaviors;
     std::vector<Pillage> additional_pillage;
+
+    mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
+    plot_yield::PropertyMap properties{};
+    // Borrow the same components used by activation. A missing binding returns
+    // null, and read access never constructs a player or fills a manager slot.
+    city_transfer::Roster* roster = nullptr;
+    PlayerDistrictProduction* districts = nullptr;
+
+    [[nodiscard]] Id GetID() const noexcept;
+    [[nodiscard]] Hash GetLevel(const Configuration&) const noexcept;
+    [[nodiscard]] bool IsFreeCities(const Configuration&) const noexcept;
+    [[nodiscard]] Id GetMinorCivBonus(const Configuration&, const MinorCivBonuses&) const;
+    [[nodiscard]] bool HasCombatAdjacency() const noexcept;
+    [[nodiscard]] bool HasFoundAnyNewContinent() const noexcept;
+    [[nodiscard]] const std::vector<Id>& GetAgendas() const noexcept;
+    [[nodiscard]] Id GetVisibilityForAgenda(Id agenda) const;
+    [[nodiscard]] const visibility::Instance& GetVisibility(const visibility::Manager&) const;
+    [[nodiscard]] visibility::Instance& EditVisibility(visibility::Manager&);
+    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
+    [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
+    void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
+
+    [[nodiscard]] const found_city::Player* GetCities() const;
+    [[nodiscard]] found_city::Player* EditCities();
+    [[nodiscard]] const GrantPlayer* GetUnits() const;
+    [[nodiscard]] GrantPlayer* EditUnits();
+    using Formations = std::map<movement::Id, movement::Formation>;
+    [[nodiscard]] const Formations* GetFormations() const;
+    [[nodiscard]] Formations* EditFormations();
+    [[nodiscard]] const PlayerDistrictProduction* GetDistricts() const;
+    [[nodiscard]] PlayerDistrictProduction* EditDistricts();
+    [[nodiscard]] const ImprovementCapture* GetImprovements() const;
+    [[nodiscard]] ImprovementCapture* EditImprovements();
+    [[nodiscard]] PlayerTurnManager* EditTurnManager();
+    [[nodiscard]] const eras::PlayerEras* GetEras() const;
+    [[nodiscard]] eras::PlayerEras* EditEras();
+    [[nodiscard]] Id GetEra() const;
+
+    [[nodiscard]] const trade::Player* GetTrade() const;
+    [[nodiscard]] trade::Player* EditTrade();
+    [[nodiscard]] const research::PlayerTechs* GetTechs() const;
+    [[nodiscard]] research::PlayerTechs* EditTechs();
+    [[nodiscard]] const PlayerResources* GetResources() const;
+    [[nodiscard]] PlayerResources* EditResources();
+    [[nodiscard]] const stats::Stats* GetStats() const;
+    [[nodiscard]] stats::Stats* EditStats();
+    [[nodiscard]] const civics::PlayerCulture* GetCulture() const;
+    [[nodiscard]] civics::PlayerCulture* EditCulture();
+    [[nodiscard]] const religion::PlayerReligion* GetReligion() const;
+    [[nodiscard]] religion::PlayerReligion* EditReligion();
+    [[nodiscard]] const diplomacy::PlayerDiplomacy* GetDiplomacy() const;
+    [[nodiscard]] diplomacy::PlayerDiplomacy* EditDiplomacy();
+    [[nodiscard]] const PlayerEspionage* GetEspionage() const;
+    [[nodiscard]] PlayerEspionage* EditEspionage();
+    [[nodiscard]] const Treasury* GetTreasury() const;
+    [[nodiscard]] Treasury* EditTreasury();
+    [[nodiscard]] const influence::PlayerInfluence* GetInfluence() const;
+    [[nodiscard]] influence::PlayerInfluence* EditInfluence();
+    [[nodiscard]] const great_people::GreatPeoplePoints* GetGreatPeoplePoints() const;
+    [[nodiscard]] great_people::GreatPeoplePoints* EditGreatPeoplePoints();
+    [[nodiscard]] quests::PlayerQuests* EditQuests();
+    [[nodiscard]] score::Scoring* EditScoring();
+    [[nodiscard]] Id GetFavor(const congress::Manager&) const;
+    [[nodiscard]] Id GetYieldRate(Hash yield, const plot_yield::Definitions&) const;
+    void ChangeYieldRate(Id yield, Id delta, const plot_yield::YieldTypes&);
 
     [[nodiscard]] const StartingValues& GetStartingValues() const noexcept;
     [[nodiscard]] StartingValues& EditStartingValues() noexcept;

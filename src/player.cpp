@@ -1,8 +1,16 @@
 #include "c6/initialization.hpp"
 #include "c6/game_components.hpp"
 #include "c6/discovery.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/congress.hpp"
+#include "c6/eras.hpp"
+#include "c6/stats.hpp"
+#include "c6/upkeep.hpp"
+#include "c6/player_yields.hpp"
 
 #include <algorithm>
+#include <stdexcept>
+#include <utility>
 
 namespace c6 {
 
@@ -19,7 +27,357 @@ void PlayerTurnManager::UpdateInfluenceMap() {
 
 } // namespace c6
 
+namespace c6::plot_yield {
+
+// The simulator uses the dense yield collection with unique type hashes.
+// XP2 also keeps a separate hash-sorted index.
+// Linux XP2 RVA 0x1ff7290
+const Yield* FindYield(const Definitions& defs, Hash key) {
+    if (key < defs.yields.size()) return &defs.yields[key];
+    const auto it = std::ranges::find(defs.yields, key, &Yield::hash);
+    return it == defs.yields.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2b35520
+Index FindYieldIndex(const Definitions& defs, Hash key) {
+    const auto* row = FindYield(defs, key);
+    return row ? static_cast<Index>(row - defs.yields.data()) : -1;
+}
+
+} // namespace c6::plot_yield
+
 namespace c6::initialization {
+
+// Linux XP2 RVA 0x1fcc140
+Id Player::GetID() const noexcept { return id; }
+
+// Linux XP2 RVA 0x2b315a0
+Hash Player::GetLevel(const Configuration& config) const noexcept {
+    return config.GetPlayerConfiguration(GetID()).level;
+}
+
+// Linux XP2 RVA 0x2b315b0
+bool Player::IsFreeCities(const Configuration& config) const noexcept {
+    return GetLevel(config) == free_cities;
+}
+
+// Linux XP2 RVA 0x2b31610
+Id Player::GetMinorCivBonus(const Configuration& config, const MinorCivBonuses& definitions) const {
+    const auto key = config.GetPlayerConfiguration(GetID()).leader;
+    if (key == none) return -1;
+    const auto leader = key < config.leaders.size()
+        ? std::ranges::find(config.leaders, static_cast<Id>(key), &std::pair<const Hash, Id>::second)
+        : config.leaders.find(key);
+    if (leader == config.leaders.end()) return -1;
+    const auto xp2 = definitions.leader_bonus.find(leader->first);
+    if (xp2 == definitions.leader_bonus.end()) return -1;
+    const auto bonus = definitions.indices.find(xp2->second);
+    return bonus == definitions.indices.end() ? -1 : bonus->second;
+}
+
+// Linux XP2 RVA 0x2be2330
+bool Player::HasCombatAdjacency() const noexcept { return military_combat_adjacency; }
+
+// Linux XP2 RVA 0x2b31d70
+bool Player::HasFoundAnyNewContinent() const noexcept {
+    return std::ranges::count(found_continents, true) > 1;
+}
+
+// Linux XP2 RVA 0x21de240
+const std::vector<Id>& Player::GetAgendas() const noexcept { return agendas; }
+
+// Linux XP2 RVA 0x2b31a00
+Id Player::GetVisibilityForAgenda(Id agenda) const {
+    for (std::size_t i = 0; i < agendas.size(); ++i)
+        if (agendas[i] == agenda) return agenda_visibility.at(i);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2b31ef0
+const visibility::Instance& Player::GetVisibility(const visibility::Manager& manager) const {
+    return manager.GetVisibility(GetID());
+}
+
+// Linux XP2 RVA 0x2b31f00
+visibility::Instance& Player::EditVisibility(visibility::Manager& manager) {
+    return manager.EditVisibility(GetID());
+}
+
+// Linux XP2 RVA 0x2421a10
+const plot_yield::PropertyMap& Player::GetDynamicProperties() const { return properties; }
+
+// Linux XP2 RVA 0x2421870
+plot_yield::PropertyMap& Player::EditDynamicProperties() { return properties; }
+
+// Linux XP2 RVA 0x2b32de0
+std::shared_ptr<modifiers::ModifierObject> Player::GetModifierObject() const {
+    return modifier;
+}
+
+// Linux XP2 RVA 0x2b2f450
+void Player::SetModifierObject(std::shared_ptr<modifiers::ModifierObject> object) const {
+    modifier = std::move(object);
+}
+
+namespace {
+// These adapters only borrow existing storage. A roster can be installed
+// before upkeep is attached, and the host may rebind upkeep between turns.
+PlayerUpkeep* upkeep(city_transfer::Roster* roster) {
+    return roster ? roster->manager.upkeep : nullptr;
+}
+
+found_city::Player* city_manager(city_transfer::Roster* roster) {
+    if (!roster) return nullptr;
+    auto& cities = roster->player.world.cities.players;
+    const auto it = cities.find(roster->player.owner);
+    return it == cities.end() ? nullptr : &it->second;
+}
+
+trade::Player* trade_manager(PlayerUpkeep* active) {
+    if (!active || !active->trade) return nullptr;
+    auto& players = active->trade->manager.players;
+    const auto it = players.find(active->trade->player);
+    return it == players.end() ? nullptr : &it->second;
+}
+} // namespace
+
+// Linux XP2 RVA 0x1fccc20
+const found_city::Player* Player::GetCities() const { return city_manager(roster); }
+
+// Linux XP2 RVA 0x20a8cb0
+found_city::Player* Player::EditCities() { return city_manager(roster); }
+
+// Linux XP2 RVA 0x1fccc70
+const GrantPlayer* Player::GetUnits() const { return roster ? &roster->grants : nullptr; }
+
+// Linux XP2 RVA 0x1fe4d90
+GrantPlayer* Player::EditUnits() { return roster ? &roster->grants : nullptr; }
+
+// Linux XP2 RVA 0x27ffd10
+const Player::Formations* Player::GetFormations() const {
+    return roster ? &roster->manager.player.formations : nullptr;
+}
+
+// Linux XP2 RVA 0x26b0d20
+Player::Formations* Player::EditFormations() {
+    return roster ? &roster->manager.player.formations : nullptr;
+}
+
+// Linux XP2 RVA 0x1fcccd0
+const PlayerDistrictProduction* Player::GetDistricts() const { return districts; }
+
+// Linux XP2 RVA 0x24243d0
+PlayerDistrictProduction* Player::EditDistricts() { return districts; }
+
+// Linux XP2 RVA 0x20e0980
+const ImprovementCapture* Player::GetImprovements() const {
+    return roster ? roster->manager.improvements : nullptr;
+}
+
+// Linux XP2 RVA 0x2b34bd0
+ImprovementCapture* Player::EditImprovements() {
+    return roster ? roster->manager.improvements : nullptr;
+}
+
+// Linux XP2 RVA 0x299e450
+PlayerTurnManager* Player::EditTurnManager() { return roster ? &roster->manager : nullptr; }
+
+// Linux XP2 RVA 0x2036930
+const eras::PlayerEras* Player::GetEras() const { return roster ? roster->manager.player_eras : nullptr; }
+
+// Linux XP2 RVA 0x263d8e0
+eras::PlayerEras* Player::EditEras() { return roster ? roster->manager.player_eras : nullptr; }
+
+// Linux XP2 RVA 0x2b31770
+Id Player::GetEra() const {
+    // PlayerEras references this same field when the turn manager is installed.
+    const auto* component = GetEras();
+    return component ? component->GetEra() : era;
+}
+
+// Linux XP2 RVA 0x1fcd0f0
+const trade::Player* Player::GetTrade() const { return trade_manager(upkeep(roster)); }
+
+// Linux XP2 RVA 0x24204c0
+trade::Player* Player::EditTrade() { return trade_manager(upkeep(roster)); }
+
+// Linux XP2 RVA 0x1fcd110
+const research::PlayerTechs* Player::GetTechs() const {
+    if (auto* active = upkeep(roster)) return &active->techs;
+    return roster ? &roster->grants.techs : nullptr;
+}
+
+// Linux XP2 RVA 0x2189e70
+research::PlayerTechs* Player::EditTechs() {
+    if (auto* active = upkeep(roster)) return &active->techs;
+    return roster ? &roster->grants.techs : nullptr;
+}
+
+// Linux XP2 RVA 0x1fcd190
+const PlayerResources* Player::GetResources() const {
+    auto* active = upkeep(roster);
+    return active ? &active->resources : nullptr;
+}
+
+// Linux XP2 RVA 0x2421650
+PlayerResources* Player::EditResources() {
+    auto* active = upkeep(roster);
+    return active ? &active->resources : nullptr;
+}
+
+// Linux XP2 RVA 0x1fe27b0
+const stats::Stats* Player::GetStats() const {
+    if (auto* active = upkeep(roster); active && active->stats) return active->stats;
+    return roster ? roster->grants.statistics : nullptr;
+}
+
+// Linux XP2 RVA 0x2423e20
+stats::Stats* Player::EditStats() {
+    if (auto* active = upkeep(roster); active && active->stats) return active->stats;
+    return roster ? roster->grants.statistics : nullptr;
+}
+
+// Linux XP2 RVA 0x1fe28b0
+const civics::PlayerCulture* Player::GetCulture() const {
+    if (auto* active = upkeep(roster)) return &active->culture;
+    return roster ? &roster->grants.culture : nullptr;
+}
+
+// Linux XP2 RVA 0x2037910
+civics::PlayerCulture* Player::EditCulture() {
+    if (auto* active = upkeep(roster)) return &active->culture;
+    return roster ? &roster->grants.culture : nullptr;
+}
+
+// Linux XP2 RVA 0x1fe51f0
+const religion::PlayerReligion* Player::GetReligion() const {
+    if (auto* active = upkeep(roster); active && active->faith) return &active->faith->player;
+    return roster ? &roster->grants.religion : nullptr;
+}
+
+// Linux XP2 RVA 0x241f780
+religion::PlayerReligion* Player::EditReligion() {
+    if (auto* active = upkeep(roster); active && active->faith) return &active->faith->player;
+    return roster ? &roster->grants.religion : nullptr;
+}
+
+// Linux XP2 RVA 0x1fe5670
+const diplomacy::PlayerDiplomacy* Player::GetDiplomacy() const {
+    auto* active = upkeep(roster);
+    return active ? active->diplomacy : nullptr;
+}
+
+// Linux XP2 RVA 0x206da80
+diplomacy::PlayerDiplomacy* Player::EditDiplomacy() {
+    auto* active = upkeep(roster);
+    return active ? active->diplomacy : nullptr;
+}
+
+// Linux XP2 RVA 0x206f260
+const PlayerEspionage* Player::GetEspionage() const {
+    auto* active = upkeep(roster);
+    return active ? active->espionage : nullptr;
+}
+
+// Linux XP2 RVA 0x24215d0
+PlayerEspionage* Player::EditEspionage() {
+    auto* active = upkeep(roster);
+    return active ? active->espionage : nullptr;
+}
+
+// Linux XP2 RVA 0x206f340
+const Treasury* Player::GetTreasury() const {
+    if (auto* active = upkeep(roster)) return &active->treasury;
+    return roster ? &roster->grants.treasury : nullptr;
+}
+
+// Linux XP2 RVA 0x24212e0
+Treasury* Player::EditTreasury() {
+    if (auto* active = upkeep(roster)) return &active->treasury;
+    return roster ? &roster->grants.treasury : nullptr;
+}
+
+// Linux XP2 RVA 0x208ec20
+const influence::PlayerInfluence* Player::GetInfluence() const {
+    auto* active = upkeep(roster);
+    return active ? &active->influence : nullptr;
+}
+
+// Linux XP2 RVA 0x208ec80
+influence::PlayerInfluence* Player::EditInfluence() {
+    auto* active = upkeep(roster);
+    return active ? &active->influence : nullptr;
+}
+
+// Linux XP2 RVA 0x20a1090
+const great_people::GreatPeoplePoints* Player::GetGreatPeoplePoints() const {
+    auto* active = upkeep(roster);
+    return active && active->great_people ? &active->great_people->points : nullptr;
+}
+
+// Linux XP2 RVA 0x2421350
+great_people::GreatPeoplePoints* Player::EditGreatPeoplePoints() {
+    auto* active = upkeep(roster);
+    return active && active->great_people ? &active->great_people->points : nullptr;
+}
+
+// Linux XP2 RVA 0x2b34bc0
+quests::PlayerQuests* Player::EditQuests() {
+    auto* active = upkeep(roster);
+    return active ? active->quests : nullptr;
+}
+
+// Linux XP2 RVA 0x2907230
+score::Scoring* Player::EditScoring() {
+    auto* active = upkeep(roster);
+    return active ? active->scoring : nullptr;
+}
+
+// Linux XP2 RVA 0x2b32e10
+Id Player::GetFavor(const congress::Manager& manager) const {
+    return stats::GetDiplomaticFavor(manager.players.at(GetID()));
+}
+
+namespace {
+bool player_yield(Id index, const plot_yield::YieldTypes& types) {
+    return index == types.culture || index == types.gold || index == types.science || index == types.faith;
+}
+
+PlayerUpkeep& yield_sources(city_transfer::Roster* roster) {
+    auto* active = upkeep(roster);
+    if (!active) throw std::logic_error("missing player yield sources");
+    return *active;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2b31be0
+Id Player::GetYieldRate(Hash key, const plot_yield::Definitions& defs) const {
+    const auto index = plot_yield::FindYieldIndex(defs, key);
+    if (!player_yield(index, defs.types)) return 0;
+    const auto& active = yield_sources(roster);
+    if (index == defs.types.culture) return GetCulture()->GetCultureYield(active.culture_turn.yield);
+    if (index == defs.types.gold) return GetTreasury()->GetGoldYield(active.gold);
+    if (index == defs.types.science) return GetTechs()->GetScienceYield(active.science);
+    const auto& faith = active.faith.value();
+    return GetReligion()->GetFaithYield(faith.game, faith.inputs);
+}
+
+// Linux XP2 RVA 0x2b31c90
+void Player::ChangeYieldRate(Id yield, Id delta, const plot_yield::YieldTypes& types) {
+    // The change path takes an index directly, without a definition lookup.
+    if (!player_yield(yield, types)) return;
+    auto& active = yield_sources(roster);
+    const Id amount = static_cast<Id>(static_cast<Hash>(delta) << 8);
+    if (yield == types.culture) {
+        EditCulture()->ChangeCultureRateChange(amount, active.culture_turn.report);
+    } else if (yield == types.gold) {
+        EditTreasury()->ChangeGoldRateChange(amount);
+    } else if (yield == types.science) {
+        EditTechs()->ChangeScienceRateChange(amount, active.research_effects.report);
+    } else {
+        EditReligion()->ChangeFaithRateChange(amount, active.faith.value().effects);
+    }
+}
 
 PlayerTurn& Initializer::turn_state(Id id) {
     return id == scratch_id ? scratch_turn : processor.players.at(id);
@@ -302,7 +660,7 @@ void Initializer::DeallocateInstance(Id id, Player* instance) {
     if (it != allocation.end()) {
         *it = -1;
         if (auto* manager = components ? components->ActiveManager() : nullptr) {
-            manager->roster.at(id) = {};
+            manager->roster.at(id).Clear();
             if (id < scratch_id) --manager->allocated;
         }
     }

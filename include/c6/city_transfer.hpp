@@ -205,6 +205,7 @@ struct Roster final : ActivationEffects {
     std::function<void(Id, Int)> attacks{};
 
     explicit Roster(Player& owner);
+    ~Roster() override;
     Roster(const Roster&) = delete;
     Roster& operator=(const Roster&) = delete;
     void Run(ActivationStep step) override;

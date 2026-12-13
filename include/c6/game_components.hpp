@@ -48,6 +48,13 @@ struct RuleManager {
 };
 
 struct PlayerComponents {
+    PlayerComponents();
+    ~PlayerComponents();
+    PlayerComponents(const PlayerComponents&) = delete;
+    PlayerComponents& operator=(const PlayerComponents&) = delete;
+    PlayerComponents(PlayerComponents&&) noexcept = default;
+    PlayerComponents& operator=(PlayerComponents&&) noexcept;
+    void Clear();
     std::vector<std::unique_ptr<Component>> regular, ai;
     [[nodiscard]] Hash GetComponentCount() const;
     [[nodiscard]] Hash GetAIComponentCount() const;

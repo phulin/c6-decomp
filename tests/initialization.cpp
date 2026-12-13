@@ -1,6 +1,7 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
 #include "c6/game_components.hpp"
+#include "c6/modifiers.hpp"
 #include "c6/religion.hpp"
 #include "c6/visibility.hpp"
 #include "c6/capabilities.hpp"
@@ -664,6 +665,107 @@ void test_roster_queries() {
            g.processor.alive_order.empty() && g.IsMajor(5), "clear preserves allocation");
     g.InitializeLists();
     expect(g.GetTeamPlayers(9) && g.lists.alive == Ids{2, 3, 4, 1}, "rebuild after team change");
+}
+
+void test_player_identity() {
+    Fixture f;
+    f.slot(7);
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    const auto* allocated = g.AllocateInstance(7);
+    expect(allocated->GetID() == 7 && !allocated->IsInitialized(), "construction sets the player ID");
+    auto& p = *g.ManagerInitializePlayer(7, 1);
+    expect(p.GetID() == 7 && p.GetLevel(f.config) == major && !p.IsFreeCities(f.config),
+           "allocated identity and live level");
+    auto& slot = f.config.slots[7];
+    slot.level = free_cities;
+    expect(p.GetLevel(f.config) == free_cities && p.IsFreeCities(f.config) && g.IsFreeCities(7),
+           "manager sees a changed level");
+    MinorCivBonuses bonuses;
+    bonuses.leader_bonus[0x1111] = "bonus";
+    bonuses.indices["bonus"] = 5;
+    expect(p.GetMinorCivBonus(f.config, bonuses) == 5, "leader hash to bonus index");
+    slot.leader = 0;
+    expect(p.GetMinorCivBonus(f.config, bonuses) == 5, "leader index resolves to base type hash");
+    for (auto missing : {none, 0x1234u, 0x1112u}) {
+        slot.leader = missing;
+        expect(p.GetMinorCivBonus(f.config, bonuses) == -1, "absent leader or expansion row");
+    }
+    bonuses.leader_bonus[0x1112] = "unknown";
+    expect(p.GetMinorCivBonus(f.config, bonuses) == -1, "unresolved bonus name");
+    expect(!p.HasCombatAdjacency() && !p.HasFoundAnyNewContinent(), "fresh flags");
+    p.military_combat_adjacency = true;
+    p.found_continents = {false, true, false};
+    expect(p.HasCombatAdjacency() && !p.HasFoundAnyNewContinent(), "one continent is insufficient");
+    p.SetHasFoundContinent(2, true);
+    expect(p.HasFoundAnyNewContinent(), "two known continents");
+
+    expect(&p.GetAgendas() == &p.agendas && p.GetVisibilityForAgenda(9) == -1, "empty agenda list");
+    p.agendas = {8, -1, 9, 9};
+    p.agenda_visibility = {0, 2, 4, 3};
+    expect(p.GetVisibilityForAgenda(-1) == 2 && p.GetVisibilityForAgenda(9) == 4 &&
+           p.GetVisibilityForAgenda(10) == -1, "first match including the sentinel, and missing ID");
+    visibility::Manager sight(g);
+    sight.Initialize(10, 6, true, false);
+    auto& writable = p.EditVisibility(sight);
+    writable.SetGroupRevealed(visibility::own, 3, true);
+    expect(&p.GetVisibility(sight) == &writable && writable.GetPlayerID() == 7 &&
+           p.GetVisibility(sight).IsRevealedToGroup(visibility::own, 3), "same player sight layers");
+    auto& scratch = *g.GetScratchPlayer(false);
+    expect(scratch.GetID() == 64 && &scratch.GetVisibility(sight) == &sight.GetVisibility(-1),
+           "scratch reads the unmatched-player cache");
+    expect(f.gameplay.calls == 0, "identity lookups do not draw randomness");
+}
+
+void test_player_ownership() {
+    Fixture f;
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    auto& p = *g.AllocateInstance(3);
+    const auto& read = p;
+    expect(!read.GetModifierObject() && read.GetDynamicProperties().empty(), "empty owned state");
+    auto& properties = p.EditDynamicProperties();
+    properties[7].Set(-5);
+    expect(&read.GetDynamicProperties() == &properties && read.GetDynamicProperties().at(7).AsInt() == -5,
+           "read current properties");
+    auto object = std::make_shared<modifiers::ModifierObject>(8);
+    std::weak_ptr<modifiers::ModifierObject> first = object;
+    read.SetModifierObject(std::move(object));
+    auto held = read.GetModifierObject();
+    expect(!object && held->GetInstanceId() == 8 && held.use_count() == 2,
+           "setter takes ownership and getter copies the shared handle");
+    read.SetModifierObject(std::make_shared<modifiers::ModifierObject>(9));
+    expect(held.use_count() == 1 && read.GetModifierObject()->GetInstanceId() == 9,
+           "old handle remains valid across replacement");
+    held.reset();
+    expect(first.expired(), "replaced object released");
+    read.SetModifierObject(nullptr);
+    expect(!read.GetModifierObject(), "explicit clear");
+    read.SetModifierObject(std::make_shared<modifiers::ModifierObject>(10));
+    first = read.GetModifierObject();
+    g.DeallocateInstance(3, &p);
+    expect(first.expired() && g.AllocateInstance(3)->GetDynamicProperties().empty(),
+           "reused slots start without properties or modifiers");
+}
+
+void test_component_ownership() {
+    Ids order;
+    struct Owned final : components::Component {
+        Ids& order;
+        Id index;
+        Owned(Ids& order, Id index) : order(order), index(index) {}
+        ~Owned() override { order.push_back(index); }
+    };
+    {
+        components::PlayerComponents components;
+        expect(!components.GetComponentCount() && !components.GetAIComponentCount(),
+               "both owned vectors start empty");
+        components.AddComponent(std::make_unique<Owned>(order, 1));
+        components.AddComponent(std::make_unique<Owned>(order, 2));
+        components.AddAIComponent(std::make_unique<Owned>(order, 3));
+        components.AddAIComponent(std::make_unique<Owned>(order, 4));
+    }
+    expect(order == Ids{4, 3, 2, 1}, "release second vector first and entries from back to front");
 }
 
 void test_player_lookup() {
@@ -1410,6 +1512,9 @@ int main() {
         test_operation_registration();
         test_bound_game_components();
         test_roster_queries();
+        test_player_identity();
+        test_player_ownership();
+        test_component_ownership();
         test_player_lookup();
         test_scratch_player();
         test_player_removal();

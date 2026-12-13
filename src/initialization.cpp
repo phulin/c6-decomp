@@ -396,6 +396,7 @@ Player* Initializer::AllocateInstance(Id id) {
     else *hole = id;
     turn_state(id).valid = true;
     auto* instance = GetPlayer(id);
+    instance->id = id; // The native constructor stores it before component creation.
     if (auto* manager = components ? components->ActiveManager() : nullptr) {
         auto& attached = manager->roster.at(id);
         if (id < scratch_id) ++manager->allocated;
@@ -443,7 +444,7 @@ bool Initializer::IsBarbarian(Id id) const {
 
 // Linux XP2 RVA 0x2b52800
 bool Initializer::IsFreeCities(Id id) const {
-    return allocated(*this, id) && GetConfiguration(id).level == free_cities;
+    return allocated(*this, id) && GetPlayer(id)->IsFreeCities(config);
 }
 
 // Linux XP2 RVA 0x2b52840

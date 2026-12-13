@@ -215,6 +215,9 @@ An invalid reference there raises an exception.
 
 ## Player lookup and lifetime
 
+The [gameplay views](player_views.md) describe access to a player's live
+managers and the lifetime of its owned state.
+
 The [player functions](functions/player.tsv) use the existing initializer
 and processor. The manager looks up IDs 0 through 64 directly. For the
 64 gameplay players the processor's valid bit represents an occupied

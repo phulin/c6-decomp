@@ -4,6 +4,12 @@
 #include "c6/governors.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/espionage.hpp"
+#include "c6/improvement_capture.hpp"
+#include "c6/player_yields.hpp"
+#include "c6/quests.hpp"
+#include "c6/stats.hpp"
+#include "c6/upkeep.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -113,7 +119,10 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     void Notify(Int, religion::FaithNotice) override {}
     void PurchaseSignal(Int, Int, Int) override {}
     void BalanceSignal(Int, Int) override {}
-    void Report(Int, religion::FaithReport) override {}
+    Int faith_reports = 0;
+    void Report(Int, religion::FaithReport report) override {
+        if (report == religion::FaithReport::rate) ++faith_reports;
+    }
     void GiveFreeTokenToPlayer(Int, Int) override {}
     void CityChangedReligion(religion::CityReligion&, Int, Int) override {}
     void ReportReligion(const religion::CityReligion&, Int) override {}
@@ -1142,6 +1151,180 @@ void ai_decisions() {
     }
 }
 
+void player_views() {
+    Fixture f;
+    const auto key = f.create(2).key.id;
+    Player source{f.world, 2};
+    auto& p = f.game.players[2];
+    p.id = 2;
+    p.era = 4;
+    const auto& view = p;
+    check(!view.GetCities() && !view.GetUnits() && !view.GetFormations() && !view.GetDistricts() &&
+          !view.GetImprovements() && !p.EditTurnManager() && !view.GetEras() && view.GetEra() == 4,
+          "unbound player has no manager views");
+    {
+        Roster roster{source};
+        auto& owner = roster.grants;
+        check(p.EditTurnManager() == &roster.manager && view.GetCities() == &f.cities.players.at(2) &&
+              p.EditCities() == view.GetCities() && view.GetCities()->cities.contains(key),
+              "turn manager and owner city container");
+        check(view.GetUnits() == &owner && p.EditUnits() == &f.grants.State(2) &&
+              p.EditFormations() == &owner.movement.formations &&
+              view.GetFormations() == p.EditFormations(), "unit and formation ownership");
+        check(view.GetTechs() == &owner.techs && p.EditTechs() == &owner.techs &&
+              view.GetCulture() == &owner.culture && p.EditCulture() == &owner.culture &&
+              view.GetTreasury() == &owner.treasury && p.EditTreasury() == &owner.treasury &&
+              view.GetReligion() == &owner.religion && p.EditReligion() == &owner.religion,
+              "starting components are available before upkeep");
+        check(!view.GetTrade() && !view.GetStats() && !view.GetResources() && !view.GetDiplomacy() &&
+              !view.GetEspionage() && !view.GetInfluence() && !view.GetGreatPeoplePoints() &&
+              !p.EditQuests() && !p.EditScoring(), "unattached optional components");
+        eras::PlayerEras eras{f.ages, 2};
+        p.EditTurnManager()->player_eras = &eras;
+        check(view.GetEras() == &eras && p.EditEras() == &eras && view.GetEra() == 4,
+              "era comes from the active era manager");
+        p.EditEras()->Reset();
+        check(p.era == -1 && view.GetEra() == -1, "era reset reaches player storage");
+        PlayerDistrictProduction districts{};
+        p.districts = &districts;
+        check(view.GetDistricts() == &districts && p.EditDistricts() == &districts,
+              "district production component");
+        p.EditDistricts()->costs.push_back(83);
+        check(view.GetDistricts()->GetCost(0) == 83, "district costs remain live");
+        p.districts = nullptr;
+        ObjectPairing pairs;
+        ImprovementCapture improvements{2, true, f.map, pairs};
+        roster.manager.improvements = &improvements;
+        check(view.GetImprovements() == &improvements && p.EditImprovements() == &improvements,
+              "same improvements used for activation");
+
+        influence::PlayerInfluence influence;
+        PlayerResources resources{Economic{100}, {}};
+        PlayerUpkeep active{f.techs, owner.techs, owner.treasury, f.culture, owner.culture,
+                            influence, resources};
+        roster.manager.upkeep = &active;
+        active.faith.emplace(owner.religion, f.religions, religion::FaithInputs{f.faith}, f);
+        trade::Manager trade{f.map};
+        active.trade.emplace(trade, 2);
+        check(!view.GetTrade() && !p.EditTrade() && trade.players.empty(), "trade lookup never inserts");
+        auto& routes = trade.players[2];
+        congress::Manager congress;
+        congress.players[0].favor = 43;
+        auto& voter = congress.players[2];
+        voter.favor = 12;
+        stats::Stats stats{owner.treasury, voter};
+        owner.statistics = &stats;
+        check(view.GetStats() == &stats && p.EditStats() == &stats, "training statistics fallback");
+        owner.statistics = nullptr;
+        active.stats = &stats;
+        diplomacy::PlayerDiplomacy diplo;
+        active.diplomacy = &diplo;
+        PlayerEspionage spies{2};
+        active.espionage = &spies;
+        great_people::GreatPeoplePoints points{f.people, nullptr};
+        active.great_people.emplace(points, plot_yield::YieldTypes{0,1,2,3,4,5});
+        quests::PlayerQuests quests;
+        active.quests = &quests;
+        score::Player scores{.id = 2};
+        score::Scoring scoring{scores};
+        active.scoring = &scoring;
+
+        check(view.GetTrade() == &routes && p.EditTrade() == &routes &&
+              view.GetResources() == &resources && p.EditResources() == &resources &&
+              view.GetInfluence() == &influence && p.EditInfluence() == &influence,
+              "trade, resources and influence borrow the active managers");
+        check(view.GetStats() == &stats && p.EditStats() == &stats &&
+              view.GetDiplomacy() == &diplo && p.EditDiplomacy() == &diplo &&
+              view.GetEspionage() == &spies && p.EditEspionage() == &spies,
+              "statistics, diplomacy and espionage identity");
+        check(view.GetGreatPeoplePoints() == &points && p.EditGreatPeoplePoints() == &points &&
+              p.EditQuests() == &quests && p.EditScoring() == &scoring, "points, quests and scoring");
+        p.EditInfluence()->tokens_to_give = 3;
+        p.EditDiplomacy()->met[5] = true;
+        check(view.GetInfluence()->GetTokensToGive() == 3 && diplo.met[5] && view.GetFavor(congress) == 12,
+              "live changes and favor selected by player ID");
+        voter.favor = 9;
+        check(view.GetFavor(congress) == 9 && f.gameplay.calls == 0, "favor changes are uncached");
+        roster.manager.upkeep = nullptr;
+        check(!p.EditTrade() && !p.EditStats() && !p.EditResources() && !p.EditDiplomacy() &&
+              !p.EditEspionage() && !p.EditInfluence() && !p.EditGreatPeoplePoints(),
+              "detaching upkeep leaves no stale pointers");
+    }
+    check(!p.EditTurnManager() && !p.EditCities() && !p.EditUnits() && !p.EditFormations() &&
+          !p.EditEras() && !p.EditImprovements(), "roster destruction unbinds the player");
+}
+
+void player_yields() {
+    Fixture f;
+    auto& p = f.game.players[0];
+    p.id = 0;
+    auto& defs = f.defs;
+    defs.types = {5, 3, 1, 4, 2, 0};
+    const auto& types = defs.types;
+    defs.yields = {{plot_yield::faith}, {plot_yield::gold}, {plot_yield::culture},
+                   {plot_yield::production}, {plot_yield::science}, {plot_yield::food}, {0x9999}};
+    check(plot_yield::FindYield(defs, 0) == &defs.yields[0] &&
+          plot_yield::FindYield(defs, plot_yield::culture) == &defs.yields[2] &&
+          !plot_yield::FindYield(defs, 0x1234) &&
+          plot_yield::FindYieldIndex(defs, plot_yield::gold) == 1 &&
+          plot_yield::FindYieldIndex(defs, 4) == 4 && plot_yield::FindYieldIndex(defs, init::none) == -1,
+          "yield lookups by position and type");
+    check(!p.GetYieldRate(0x1234, defs) && !p.GetYieldRate(plot_yield::food, defs) &&
+          !p.GetYieldRate(3, defs) && !p.GetYieldRate(0x9999, defs), "unsupported yields need no source");
+    p.ChangeYieldRate(types.food, 6, types);
+    p.ChangeYieldRate(static_cast<Int>(plot_yield::gold), 8, types);
+    bool missing = false;
+    try { (void)p.GetYieldRate(types.gold, defs); }
+    catch (const std::logic_error&) { missing = true; }
+    check(missing, "an unbound supported yield is explicit");
+
+    Roster roster{f.source};
+    auto& owner = roster.grants;
+    influence::PlayerInfluence influence;
+    PlayerResources resources{Economic{100}, {}};
+    PlayerUpkeep active{f.techs, owner.techs, owner.treasury, f.culture, owner.culture,
+                        influence, resources};
+    roster.manager.upkeep = &active;
+    active.faith.emplace(owner.religion, f.religions, religion::FaithInputs{f.faith}, f);
+    active.faith->inputs.tokens = 33;
+    active.gold.beliefs_q8 = 65;
+    active.culture_turn.yield.tokens_q8 = 129;
+    active.science.tributaries_q8 = 257;
+    std::vector<Int> reports;
+    active.culture_turn.report = [&](civics::Report report, Int civic) {
+        check(report == civics::Report::culture_changed && civic == -1, "culture report");
+        reports.push_back(types.culture);
+    };
+    active.research_effects.report = [&](research::Report report, Int tech) {
+        check(report == research::Report::science_changed && tech == -1, "science report");
+        reports.push_back(types.science);
+    };
+    owner.treasury.gold_report = [&](Int id) {
+        check(id == 0, "gold report");
+        reports.push_back(types.gold);
+    };
+    check(p.GetYieldRate(plot_yield::culture, defs) == 129 && p.GetYieldRate(types.gold, defs) == 65 &&
+          p.GetYieldRate(types.science, defs) == 257 && p.GetYieldRate(plot_yield::faith, defs) == 33,
+          "component yields preserve fractions");
+    p.ChangeYieldRate(types.culture, 2, types);
+    p.ChangeYieldRate(types.gold, -1, types);
+    p.ChangeYieldRate(types.science, 0x1000003, types);
+    p.ChangeYieldRate(types.faith, 4, types);
+    p.ChangeYieldRate(types.culture, 0, types);
+    p.ChangeYieldRate(static_cast<Int>(plot_yield::gold), 99, types);
+    p.ChangeYieldRate(types.production, 99, types);
+    check(owner.culture.GetCultureRateChange() == 512 && owner.treasury.GetGoldRateChange() == -256 &&
+          owner.techs.GetScienceRateChange() == 768 && owner.religion.GetFaithRateChange() == 1024,
+          "whole amounts wrap to signed Q8 and hashes do not mutate");
+    check(reports == std::vector<Int>{2, 1, 4} && f.faith_reports == 1,
+          "one report per changed rate in dispatch order");
+    check(p.GetYieldRate(types.culture, defs) == 641 && p.GetYieldRate(plot_yield::gold, defs) == -191 &&
+          p.GetYieldRate(plot_yield::science, defs) == 1025 && p.GetYieldRate(types.faith, defs) == 1057,
+          "current rates reach all four dispatch paths");
+    active.science.in_anarchy = true;
+    check(!p.GetYieldRate(types.science, defs) && f.gameplay.calls == 0, "live queries without RNG");
+}
+
 void activation() {
     Fixture f;
     const auto first_id = f.create().key.id;
@@ -1242,6 +1425,8 @@ int main() {
         archived_dispositions();
         rebellion();
         ai_decisions();
+        player_views();
+        player_yields();
         activation();
         dark_age();
     } catch (const std::exception& error) {

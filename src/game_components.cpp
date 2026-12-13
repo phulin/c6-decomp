@@ -65,6 +65,28 @@ void RuleManager::Uninitialize() {
     UninitializeRules();
 }
 
+// Linux XP2 RVA 0x2b1c5e0
+PlayerComponents::PlayerComponents() = default;
+
+// Linux XP2 RVA 0x2b1c600
+PlayerComponents::~PlayerComponents() { Clear(); }
+
+// Release the two arrays in XP2 order, including reverse element destruction
+// within each array. Reused simulator slots remain constructed after release.
+void PlayerComponents::Clear() {
+    while (!ai.empty()) ai.pop_back();
+    while (!regular.empty()) regular.pop_back();
+}
+
+PlayerComponents& PlayerComponents::operator=(PlayerComponents&& source) noexcept {
+    if (this != &source) {
+        Clear();
+        regular = std::move(source.regular);
+        ai = std::move(source.ai);
+    }
+    return *this;
+}
+
 // Linux XP2 RVA 0x2b1c650
 const Component* PlayerComponents::GetComponentByIndex(Hash index) const {
     return index < regular.size() ? regular[index].get() : nullptr;

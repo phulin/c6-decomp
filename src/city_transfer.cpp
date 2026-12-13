@@ -1121,7 +1121,14 @@ Roster::Roster(Player& owner)
     : player(owner), grants(player.world.cities.grants.State(player.owner)),
       manager(PlayerTurnManager::Initialize(grants.movement, *this)) {
     manager.city_transfers = &player;
-    manager.gameplay = &player.world.cities.grants.game.gameplay;
+    auto& game = player.world.cities.grants.game;
+    manager.gameplay = &game.gameplay;
+    game.players.at(player.owner).roster = this;
+}
+
+Roster::~Roster() {
+    auto& binding = player.world.cities.grants.game.players.at(player.owner).roster;
+    if (binding == this) binding = nullptr;
 }
 
 void Roster::Run(ActivationStep step) { if (run) run(step); }
