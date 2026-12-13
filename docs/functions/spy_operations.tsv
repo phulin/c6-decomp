@@ -45,6 +45,7 @@ rva	implementation	test	status	limits
 0x2af5120	c6::MissionHistoryRecord::MissionHistoryRecord	tests/spy_operations.cpp history	implemented	-
 0x2b315d0	c6::spy_operations::World::IsMinor	tests/spy_operations.cpp city_mission_rules	implemented	Uses the configured player level.
 0x2b59760	c6::spy_operations::UnitEspionage::SetEscapeRoute	tests/spy_operations.cpp unit_state	implemented	-
+0x2be6270	c6::spy_operations::EspionageRules::Get	tests/spy_operations.cpp rule_component	implemented	Game rule manager replaces singleton storage.
 0x2be6300	c6::spy_operations::EspionageRules::Initialize	tests/spy_operations.cpp rule_component	implemented	Clear the unsigned archive version. Supply the ESPIONAGE component factory.
 0x2be6310	c6::spy_operations::EspionageRules::InitializePostLoad	tests/spy_operations.cpp rule_component	implemented	Empty native body.
 0x2be6350	c6::spy_operations::World::GetEspionageResult	tests/spy_operations.cpp result_weights	implemented	Gameplay RNG through WeightedVector. No native mission replay.
@@ -87,6 +88,7 @@ rva	implementation	test	status	limits
 0x2bea390	c6::spy_operations::UnitEspionage::GetCounterSpyAdjacentLevelBoost	tests/spy_operations.cpp assignment_modifiers	implemented	-
 0x2bea440	c6::spy_operations::UnitEspionage::GetEstablishInCityTimeReduction	tests/spy_operations.cpp assignment_modifiers	implemented	-
 0x2bea510	c6::spy_operations::EspionageRules::GetID	tests/spy_operations.cpp rule_component	implemented	-
+0x2c15f80	c6::spy_operations::UnitEspionage::UnitEspionage	tests/spy_operations.cpp unit_modifiers	implemented	Binds the unit and definitions without resetting the active operation.
 0x2c160b0	c6::spy_operations::UnitEspionage::SetOperation	tests/spy_operations.cpp unit_state	implemented	-
 0x2c16240	c6::spy_operations::UnitEspionage::GetEspionageBonus	tests/spy_operations.cpp result_weights	implemented	Initialized bonus rows with operation indices.
 0x2c162c0	c6::spy_operations::UnitEspionage::AddEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	-

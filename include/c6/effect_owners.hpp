@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/object_interfaces.hpp"
+
 #include "c6/game_effect_events.hpp"
 #include "c6/unit_lifetime.hpp"
 
@@ -43,20 +45,8 @@ public:
 #endif // XP2 scaffold
 };
 
-struct Objects;
-using Game = initialization::Initializer;
 using ReligionReference = std::pair<Id, Id>;
 using BeliefReference = std::pair<Id, ReligionReference>;
-
-struct ObjectInterface {
-protected:
-    virtual ~ObjectInterface() = default;
-};
-
-struct GameInterface : ObjectInterface {
-    virtual Game* EditGame() = 0;
-    virtual const Game* GetGame() const = 0;
-};
 
 struct TeamInterface : ObjectInterface {
     virtual Id GetTeam() const = 0;
@@ -67,12 +57,6 @@ struct PlayerInterface : ObjectInterface {
     virtual Player* EditPlayer() = 0;
     virtual const Player* GetPlayer() const = 0;
     virtual Id GetPlayerId() const = 0;
-};
-
-struct PlotInterface : ObjectInterface {
-    virtual const Map::Plot* GetPlot() const = 0;
-    virtual Id GetPlotIndex() const = 0;
-    virtual PlotCoord GetPlotLocation() const = 0;
 };
 
 struct BeliefInterface : ObjectInterface {

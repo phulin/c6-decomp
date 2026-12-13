@@ -679,9 +679,22 @@ struct InitializationParameters {
     explicit InitializationParameters(const Map&);
 };
 
+struct PathfinderInstance : PathDelegates {
+    PathfinderInstance();
+    PathSearch path{};
+    PathNode* last_node = nullptr;
+    bool reset_on_data_change = false;
+    bool force_reset = false;
+    void* scratch1 = nullptr;
+    void* scratch2 = nullptr;
+protected:
+    const void* data = nullptr;
+    std::recursive_mutex lock;
+};
+
 // The node arrays own every link, including the chain borrowed by CopyPath.
 // Configure queries for the active formation, layer and final destination.
-struct TwoLayer : PathDelegates {
+struct TwoLayer : PathfinderInstance {
     struct Execution {
         bool app_thread;
         bool core_executing;
@@ -692,12 +705,6 @@ struct TwoLayer : PathDelegates {
     TwoLayer(const TwoLayer&) = delete;
     TwoLayer& operator=(const TwoLayer&) = delete;
     Execution execution{};
-    PathSearch path{};
-    PathNode* last_node = nullptr;
-    bool reset_on_data_change = false;
-    bool force_reset = false;
-    void* scratch1 = nullptr;
-    void* scratch2 = nullptr;
 
     [[nodiscard]] std::int32_t GetWidth() const;
     [[nodiscard]] std::int32_t GetHeight() const;
@@ -764,8 +771,6 @@ struct TwoLayer : PathDelegates {
     std::int32_t Step();
 
 private:
-    const void* data = nullptr;
-    std::recursive_mutex lock;
     std::vector<PathNode> normal_nodes, partial_nodes;
     std::list<PathNode*> open;
     std::vector<PathNode*> closed, pending;
@@ -883,8 +888,6 @@ public:
     static int MoveTo(GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, uint);
     // No separate body
     static int TestMoveTo(GameCore::Formation::Instance *, int, int, uint);
-    // XP2 declaration 0x26b0db0
-    static int TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers);
     // No separate body
     static int TestMoveTo(const GameCore::Formation::Instance *, int, int, uint);
     // No separate body
@@ -1170,8 +1173,6 @@ public:
 namespace GameCore::Pathfinder {
 class Instance {
 public:
-    // XP2 declaration 0x2a50340  stock constructor
-    Instance();
     // XP2 declaration 0x2a50500
     // XP2 declaration 0x2a50570
     virtual ~Instance();  // virtual slot 0
@@ -1289,11 +1290,4 @@ public:
     AutoVariableString toString() const;
 };
 }
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2bece60  stock game-access
-    // DWARF Rules_Movement.cpp:53
-    GameCore::Rules::Movement::Instance & GameCore::Rules::Movement::Get();
 #endif // XP2 scaffold

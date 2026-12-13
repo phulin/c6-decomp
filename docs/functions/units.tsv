@@ -24,6 +24,7 @@ rva	implementation	test	status	limits
 0x26b0c10	c6::movement::Formation::HasMovedIntoZOC	tests/movement.cpp CheckFinishAndRestore	implemented	-
 0x26b0c90	c6::TurnUnit::SetEligibleToHeal	tests/turn.cpp test_end_unit	implemented	Updates the movement and combat views.
 0x26b0d90	c6::movement::Unit::GetAttacksRemaining	tests/movement.cpp CheckUnit	implemented	Signed balance.
+0x26b0db0	c6::skip_turn::MoveExecution::TestMoveTo(output&,coord,flags) const	tests/skip_turn.cpp PreviewRoutes	implemented	Forwards to the pointer overload using the bound formation.
 0x26b1010	c6::skip_turn::PathNode::GetLocation	tests/skip_turn.cpp ResultNodes	implemented	-
 0x26b1030	c6::movement::Grid::IsAdjacentPlotCoord	tests/movement.cpp CheckPortalAndShore	implemented	-
 0x2702cd0	c6::skip_turn::Operations::HasPendingOperations	tests/skip_turn.cpp Automation	implemented	-

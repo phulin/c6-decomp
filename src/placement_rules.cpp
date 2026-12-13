@@ -35,6 +35,11 @@ PlacementRules* PlacementRules::Get(const RuleManager& rules) {
     return dynamic_cast<PlacementRules*>(rules.GetRules(initialization::MakeHash("PLACEMENT")));
 }
 
+// Linux XP2 RVA 0x2bece60
+MovementRules* MovementRules::Get(const components::RuleManager& rules) {
+    return dynamic_cast<MovementRules*>(rules.GetRules(initialization::MakeHash("MOVEMENT")));
+}
+
 using initialization::StartingGrants;
 using initialization::Occupant;
 using initialization::StartingUnit;

@@ -1,6 +1,8 @@
 #include "c6/game_components.hpp"
 #include "c6/elimination.hpp"
 #include "c6/game_stats.hpp"
+#include "c6/placement_rules.hpp"
+#include "c6/spy_operations.hpp"
 #include "c6/blocking.hpp"
 #include "c6/research_init.hpp"
 #include "c6/congress.hpp"
@@ -43,6 +45,8 @@ struct RuleService final : Component {
 Factory builtin_rule(std::string_view name) {
     if (name == "PLAYERS") return [] { return std::make_unique<elimination::PlayerRules>(); };
     if (name == "DISTRICTS") return [] { return std::make_unique<DistrictRules>(); };
+    if (name == "MOVEMENT") return [] { return std::make_unique<MovementRules>(); };
+    if (name == "ESPIONAGE") return [] { return std::make_unique<spy_operations::EspionageRules>(); };
     if (name == "ECONOMIC") return [] { return std::make_unique<EconomicRules>(); };
     if (name == "IMPROVEMENT") return [] { return std::make_unique<ImprovementRules>(); };
     if (name == "UNITS") return [] { return std::make_unique<UnitRules>(); };
@@ -487,6 +491,14 @@ void XP2Game::RegisterComponents() {
             BarbarianManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "UnitManager")
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "UnitCommands")
+            unit_commands_index = RegisterComponent(name, resolve(Group::game, name));
+        else if (std::string_view{name} == "UnitOperations")
+            unit_operations_index = RegisterComponent(name, resolve(Group::game, name));
+        else if (std::string_view{name} == "ObjectPairing")
+            pairing_index = RegisterComponent(name, resolve(Group::game, name));
+        else if (std::string_view{name} == "UnitUpgrade")
+            unit_upgrade_index = RegisterComponent(name, resolve(Group::game, name));
         else if (std::string_view{name} == "GameArchaeology")
             GameArchaeologyComponent::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GreatPeople")

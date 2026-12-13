@@ -206,16 +206,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::ObjectPairing::Manager
-// XP2 test 0x2696440
-void test_0x2696440() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2696440";
-}
-// XP2 test 0x2696460
-void test_0x2696460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2696460";
-}
 // XP2 test 0x2696480
 void test_0x2696480() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -225,11 +215,6 @@ void test_0x2696480() {
 void test_0x2696500() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2696500";
-}
-// XP2 test 0x2696570
-void test_0x2696570() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2696570";
 }
 // XP2 test 0x26966e0
 void test_0x26966e0() {

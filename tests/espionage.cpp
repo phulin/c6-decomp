@@ -1,4 +1,5 @@
 #include "c6/espionage.hpp"
+#include "c6/elimination.hpp"
 
 #include "c6/npc.hpp"
 #include "c6/starting_grants.hpp"
@@ -34,6 +35,45 @@ struct Fixture {
         health.id = unit.id;
     }
 };
+
+void constructors() {
+    Fixture f;
+    elimination::Captivity captivity;
+    captivity.spies.push_back({1, 20, 42, 1});
+    auto spies = PlayerEspionage::Create(2, captivity);
+    check(spies.owner == 2 && !spies.parent && spies.subscriptions.empty() && !spies.capacity &&
+          !spies.global_offense && !spies.global_defense && !spies.extra_boosts &&
+          spies.sources.empty() && spies.off_map.empty() && spies.history.empty() && captivity.spies.empty() &&
+          spies.target_yields.empty() && spies.counter_yields.empty(), "new player espionage resets owned lists");
+    f.unit.promotions = {1, 4};
+    f.unit.citizen_name = 4;
+    f.unit.veteran_name = "old";
+    f.ready = f.notify = true;
+    auto xp = UnitExperience::Create(f.unit, f.player, f.ready, f.notify);
+    check(!f.ready && !f.notify && xp.level == 1 && !xp.points && xp.general_q8 == 256 &&
+          !xp.attacking_q8 && f.unit.promotions.empty() && f.unit.citizen_name == -1 &&
+          f.unit.veteran_name.empty(), "new experience calls reset");
+    f.unit.promotions = {0, 3};
+    f.unit.veteran_name = "veteran";
+    f.unit.citizen_name = 7;
+    f.unit.stored_promotions = 2;
+    xp.level = 3;
+    xp.points = 41;
+    xp.general_q8 = 413;
+    xp.attacking_q8 = -27;
+    xp.no_finish_moves = 4;
+    xp.at_threshold = f.ready = true;
+    initialization::StartingUnit next{2, 0, 10};
+    bool ready = false, notify = true;
+    auto copy = UnitExperience::Copy(xp, next, ready, notify);
+    check(ready && !notify && copy.at_threshold && copy.points == 41 && copy.level == 3 &&
+          copy.general_q8 == 413 && copy.attacking_q8 == -27 && copy.no_finish_moves == 4 &&
+          next.stored_promotions == 2 && next.veteran_name == "veteran" && next.citizen_name == 7 &&
+          next.promotions == f.unit.promotions && &copy.health == &next.health, "experience copy");
+    copy.Reset();
+    check(f.unit.promotions.size() == 2 && f.ready && f.unit.veteran_name == "veteran" &&
+          !f.rng.calls, "copy owns independent promotions and consumes no RNG");
+}
 
 void sources() {
     PlayerEspionage spies{2};
@@ -373,6 +413,7 @@ void decisions() {
 } // namespace
 
 int main() {
+    constructors();
     sources();
     promotion_choices();
     promotion_predicates();
@@ -387,11 +428,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Espionage
-// XP2 test 0x2af0700
-void test_0x2af0700() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2af0700";
-}
 // XP2 test 0x2af0df0
 void test_0x2af0df0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -414,16 +450,6 @@ void test_0x2af5460() {
 void test_0x2c3b410() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c3b410";
-}
-// XP2 test 0x2d900d0
-void test_0x2d900d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d900d0";
-}
-// XP2 test 0x2c17fe0
-void test_0x2c17fe0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c17fe0";
 }
 // XP2 test 0x2c180e0
 void test_0x2c180e0() {

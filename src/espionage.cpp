@@ -31,6 +31,40 @@ bool pursued(const SpyDecisionUnit& u, Int owner) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x2af0700
+PlayerEspionage PlayerEspionage::Create(Int owner, elimination::Captivity& captivity) {
+    PlayerEspionage state{owner};
+    state.Reset(captivity);
+    return state;
+}
+
+// Linux XP2 RVA 0x2c17fe0
+UnitExperience UnitExperience::Create(initialization::StartingUnit& unit, PlayerPromotions& player,
+                                      bool& ready, bool& notify) {
+    UnitExperience state{unit, unit.health, player, ready, notify};
+    state.Reset();
+    return state;
+}
+
+// Linux XP2 RVA 0x2d900d0
+UnitExperience UnitExperience::Copy(const UnitExperience& source, initialization::StartingUnit& unit,
+                                    bool& ready, bool& notify) {
+    UnitExperience state{unit, unit.health, source.player, ready, notify};
+    ready = source.can_promote;
+    notify = source.notify_needed;
+    state.at_threshold = source.at_threshold;
+    state.level = source.level;
+    state.points = source.points;
+    unit.stored_promotions = source.unit.stored_promotions;
+    unit.citizen_name = source.unit.citizen_name;
+    unit.veteran_name = source.unit.veteran_name;
+    state.general_q8 = source.general_q8;
+    state.attacking_q8 = source.attacking_q8;
+    unit.promotions = source.unit.promotions;
+    state.no_finish_moves = source.no_finish_moves;
+    return state;
+}
+
 // Linux XP2 RVA 0x2af47c0
 const initialization::Player& PlayerEspionage::GetPlayer() const { return *parent; }
 
@@ -538,6 +572,7 @@ void UnitExperience::Reset() {
     general_q8 = 256;
     attacking_q8 = 0;
     unit.citizen_name = -1;
+    unit.veteran_name.clear();
     unit.promotions.clear();
 }
 
@@ -679,10 +714,6 @@ void UnitExperience::SetLevelAndExperience(Int new_level, Int experience) {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Espionage
-// XP2 pending 0x2af0700
-c6::PlayerEspionage::PlayerEspionage() {
-    throw "TODO: reconstruct 0x2af0700";
-}
 // XP2 pending 0x2af0df0
 c6::PlayerEspionage::~PlayerEspionage() {
     throw "TODO: reconstruct 0x2af0df0";
@@ -702,14 +733,6 @@ AutoVariableString c6::MissionHistoryRecord::toString() const {
 // XP2 pending 0x2c3b410
 GameCore::Unit::Experience & c6::UnitExperience::operator=(const GameCore::Unit::Experience &) {
     throw "TODO: reconstruct 0x2c3b410";
-}
-// XP2 pending 0x2d900d0
-c6::UnitExperience::UnitExperience(const GameCore::Unit::Experience &) {
-    throw "TODO: reconstruct 0x2d900d0";
-}
-// XP2 pending 0x2c17fe0
-c6::UnitExperience::UnitExperience() {
-    throw "TODO: reconstruct 0x2c17fe0";
 }
 // XP2 pending 0x2c180e0
 c6::UnitExperience::~UnitExperience() {

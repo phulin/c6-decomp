@@ -571,6 +571,11 @@ bool MoveExecution::UpdatePathCache(PlotCoord dest, std::uint32_t flags) {
     return context.map->GetPlot(location) && retry(location);
 }
 
+// Linux XP2 RVA 0x26b0db0
+std::int32_t MoveExecution::TestMoveTo(PathCache& output, PlotCoord dest, std::uint32_t flags) const {
+    return TestMoveTo(&output, dest, flags);
+}
+
 // Linux XP2 RVA 0x2948a30
 std::int32_t MoveExecution::TestMoveTo(PathCache* output, PlotCoord dest, std::uint32_t flags) const {
     if (group.location == dest || !context.map->IsPlot(dest)) {
@@ -1458,10 +1463,6 @@ Localization::String c6::skip_turn::BaseHandler::GetOperationDetailText(GameCore
 
 #if 0 // XP2 scaffold
 // GameCore::Unit::Operations::Manager
-// XP2 pending 0x2da2e10
-c6::skip_turn::Manager::Manager() {
-    throw "TODO: reconstruct 0x2da2e10";
-}
 // XP2 pending 0x2da3230
 c6::skip_turn::Manager::~Manager() {
     throw "TODO: reconstruct 0x2da3230";
@@ -1469,14 +1470,6 @@ c6::skip_turn::Manager::~Manager() {
 // XP2 pending 0x2da3260
 c6::skip_turn::Manager::~Manager() {
     throw "TODO: reconstruct 0x2da3260";
-}
-// XP2 pending 0x2da1260
-const GameCore::Unit::Operations::Manager & c6::skip_turn::Manager::Get() {
-    throw "TODO: reconstruct 0x2da1260";
-}
-// XP2 pending 0x2da1280
-GameCore::Unit::Operations::Manager & c6::skip_turn::Manager::Edit() {
-    throw "TODO: reconstruct 0x2da1280";
 }
 // XP2 pending 0x2da12a0
 void c6::skip_turn::Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {

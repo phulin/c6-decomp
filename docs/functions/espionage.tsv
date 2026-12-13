@@ -2,6 +2,7 @@ rva	implementation	test	status	limits
 0x1fe5c10	c6::SpyUnit::SetAiController	tests/espionage.cpp transfer	implemented	-
 0x21d63a0	c6::PlayerEspionage::GetNumSpiesOffMap	tests/espionage.cpp transfer	implemented	-
 0x2704950	c6::PlayerEspionage::GetNthOffMapSpy	tests/espionage.cpp transfer	implemented	Valid indices.
+0x2af0700	c6::PlayerEspionage::Create	tests/espionage.cpp constructors	implemented	Named constructor with explicit player captivity store. Empty subscriptions represent unbound handles. Sync infrastructure omitted.
 0x2af1ad0	c6::PlayerEspionage::DoTurn	tests/espionage.cpp turn	implemented	Current turn supplied at activation.
 0x2af1af0	c6::PlayerEspionage::TurnStartExpireSources	tests/espionage.cpp sources	implemented	-
 0x2af1bc0	c6::PlayerEspionage::TurnStartReturnSpies	tests/espionage.cpp returns	implemented	Host city and capital lookups, unit creation and notification delivery. Stable city owners.

@@ -57,11 +57,16 @@ void lifecycle() {
         return std::make_unique<PlacementRules>(f.lifetime, f, f.plots);
     });
     check(!PlacementRules::Get(registry), "no placement singleton before creation");
+    registry.Register("MOVEMENT", {});
+    check(!MovementRules::Get(registry), "no movement rule before creation");
     registry.CreateRules();
     auto* placement = PlacementRules::Get(registry);
     check(placement && placement == registry.entries.front().instance.get() &&
           &placement->lifetime == &f.lifetime, "get the live placement rules from this game");
-    MovementRules movement;
+    auto* instance = MovementRules::Get(registry);
+    check(instance && instance == registry.GetRules(initialization::MakeHash("MOVEMENT")),
+          "live movement rule");
+    auto& movement = *instance;
     movement.last_read_version = 9;
     movement.InitializePostLoad();
     check(movement.last_read_version == 9, "post-load preserves movement version");

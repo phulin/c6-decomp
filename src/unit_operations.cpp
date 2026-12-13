@@ -28,6 +28,20 @@
 
 namespace c6::unit_operations {
 
+// Linux XP2 RVA 0x2da2e10
+Registry::Registry(const Definitions& rows) : definitions(rows) {}
+
+// Linux XP2 RVA 0x2da1260
+const Registry* Registry::Get(const components::Game& game) {
+    return dynamic_cast<const Registry*>(game.GetComponentByIndex(game.unit_operations_index));
+}
+
+// Linux XP2 RVA 0x2da1280
+Registry* Registry::Edit(components::Game& game) {
+    return dynamic_cast<Registry*>(game.EditComponentByIndex(game.unit_operations_index));
+}
+
+
 // Linux XP2 RVA 0x270bbb0
 bool IsIndex(Hash value) {
     return value < 0x800;

@@ -31,6 +31,7 @@ using unit_operations::Id;
 using unit_operations::Registry;
 
 struct EspionageRules final : components::Component {
+    static EspionageRules* Get(const components::RuleManager&);
     Hash last_read_version = 0;
 
     void Initialize() override;
@@ -61,6 +62,7 @@ struct Reduction {
 
 // The operation index is owned by the starting unit's live operation queue.
 struct UnitEspionage {
+    UnitEspionage(SpyUnit&, const Types&);
     SpyUnit& spy;
     const Types& types;
     std::vector<Reduction> reductions{};
@@ -115,8 +117,6 @@ struct UnitEspionage {
 public:
     // XP2 declaration 0x2c2d440
     GameCore::Unit::Espionage & operator=(const GameCore::Unit::Espionage &);
-    // XP2 declaration 0x2c15f80  stock constructor
-    UnitEspionage();
     // XP2 declaration 0x2c15fe0
     ~UnitEspionage();
     // No separate body
@@ -1234,10 +1234,3 @@ public:
 
 } // namespace xp2
 } // namespace c6::spy_operations
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2be6270  stock game-access
-    // DWARF Rules_Espionage.cpp:56
-    GameCore::Rules::Espionage::Instance & GameCore::Rules::Espionage::Get();
-#endif // XP2 scaffold

@@ -68,40 +68,15 @@ void test_0x23ef250() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ef250";
 }
-// XP2 test 0x23ef310
-void test_0x23ef310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ef310";
-}
 // XP2 test 0x23ef400
 void test_0x23ef400() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23ef400";
 }
-// XP2 test 0x23ef680
-void test_0x23ef680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ef680";
-}
-// XP2 test 0x23ef6a0
-void test_0x23ef6a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ef6a0";
-}
-// XP2 test 0x23ef760
-void test_0x23ef760() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ef760";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::ProposedCombat
-// XP2 test 0x242ff60
-void test_0x242ff60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242ff60";
-}
 // XP2 test 0x242ffd0
 void test_0x242ffd0() {
     // Arrange a direct call and check return, state, effects and RNG.

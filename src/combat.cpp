@@ -1,4 +1,5 @@
 #include "c6/combat.hpp"
+#include "c6/game_effects_interfaces_objects.hpp"
 #include "c6/combat_strength.hpp"
 #include "c6/city_combat_state.hpp"
 #include "c6/city_range_attack.hpp"
@@ -299,8 +300,8 @@ std::uint32_t ProposedCombat::GetVersusType() const {
 }
 
 // Linux XP2 RVA 0x23ef160
-ProposalObject::ProposalObject(const StrengthProposal& proposal)
-    : ModifierObject(0), info_(proposal) {
+ProposalObject::ProposalObject(const StrengthProposal& proposal, modifiers::events::Objects* objects)
+    : ModifierObject(0), info_(proposal), objects_(objects) {
     temporary = true;
 }
 
@@ -308,6 +309,29 @@ ProposalObject::ProposalObject(const StrengthProposal& proposal)
 modifiers::ObjectTypeId ProposalObject::GetTypeId() const {
     return {{0x79,0x41,0xf6,0x3f,0xc6,0x56,0x94,0x48,0x8a,0x19,0x8d,0x81,0x93,0x04,0x30,0x96}};
 }
+
+// Linux XP2 RVA 0x23ef310
+modifiers::events::ObjectInterface* ProposalObject::QueryInterface(const modifiers::ObjectTypeId& type, bool report) {
+    using namespace modifiers::events;
+    if (type == IProposedCombatInterface::GetInterfaceTypeId()) return static_cast<ProposedCombatInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
+    if (report && objects_ && objects_->unsupported_interface) objects_->unsupported_interface(*this, type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ef680
+initialization::Initializer* ProposalObject::EditGame() {
+    return objects_ ? &objects_->world.grants.game : nullptr;
+}
+
+// Linux XP2 RVA 0x23ef6a0
+const initialization::Initializer* ProposalObject::GetGame() const {
+    return objects_ ? &objects_->world.grants.game : nullptr;
+}
+
+// Linux XP2 RVA 0x23ef760
+bool ProposalObject::IsFixedLocation() const { return true; }
 
 // Linux XP2 RVA 0x23ef290
 std::string ProposalObject::GetTypeName() const { return "LOC_MODIFIER_OBJECT_PROPOSED_COMBAT"; }
@@ -414,7 +438,7 @@ requirements::Unsubscribe CombatProposals::WhenUnitCombatProposed(ParticipantID 
 // Linux XP2 RVA 0x23ca480
 CombatProposals::Id CombatProposals::ProposeCombat(const StrengthProposal& combat) {
     const Id id = ++serial_;
-    auto object = std::make_shared<ProposalObject>(combat);
+    auto object = std::make_shared<ProposalObject>(combat, objects);
     object->SetInstanceId(static_cast<std::int32_t>(id));
     active_.push_back(object);
     event_.Emit(object);

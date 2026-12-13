@@ -1081,6 +1081,12 @@ struct RouteSearch {
 };
 
 void CheckScratchAccessors() {
+    PathfinderInstance base;
+    Check(!base.is_path_dest && !base.dest_valid && !base.heuristic && !base.edge_cost && !base.valid &&
+          !base.notify_child && !base.notify_list && !base.extra_count && !base.extra_child &&
+          !base.initialize && !base.uninitialize && !base.last_node && !base.path.abort &&
+          !base.scratch1 && !base.scratch2 && !base.force_reset && !base.reset_on_data_change,
+          "fresh pathfinder delegates and scratch state");
     RouteSearch route;
     auto& f = route.finder;
     auto& s = f.GetScratchBuffer();
@@ -2604,11 +2610,6 @@ void test_0x2945f30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2945f30";
 }
-// XP2 test 0x26b0db0
-void test_0x26b0db0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x26b0db0";
-}
 // XP2 test 0x2142ae0
 void test_0x2142ae0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2657,11 +2658,6 @@ void test_0x294b950() {
 
 #if 0 // XP2 scaffold
 // GameCore::Pathfinder::Instance
-// XP2 test 0x2a50340
-void test_0x2a50340() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a50340";
-}
 // XP2 test 0x2a50500
 void test_0x2a50500() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -2799,14 +2795,5 @@ void test_0x2c05060() {
 void test_0x2a539b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a539b0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2bece60
-void test_0x2bece60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bece60";
 }
 #endif // XP2 scaffold

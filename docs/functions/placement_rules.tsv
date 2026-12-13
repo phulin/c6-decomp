@@ -7,6 +7,7 @@ rva	implementation	test	status	limits
 0x2bbab40	c6::visibility::Instance::Layer::MoveCopy	tests/visibility.cpp layer_storage	implemented	Transfers vector storage. Source retains identifiers and width.
 0x2bbc0d0	c6::visibility::Instance::Layer::Layer(id,index)	tests/visibility.cpp layer_storage	implemented	-
 0x2bbc980	c6::visibility::Instance::Layer::Layer(move)	tests/visibility.cpp layer_storage	implemented	-
+0x2bece60	c6::components::MovementRules::Get	tests/placement_rules.cpp lifecycle	implemented	Game rule manager replaces singleton storage.
 0x2becef0	c6::components::MovementRules::Initialize	tests/placement_rules.cpp lifecycle	implemented	-
 0x2becf00	c6::components::MovementRules::InitializePostLoad	tests/placement_rules.cpp lifecycle	implemented	-
 0x2bedff0	c6::components::MovementRules::GetBestRetreatLocation	tests/placement_rules.cpp retreat	implemented	Bind owner's district list, city plots and placement queries. Unbound list treated as empty.

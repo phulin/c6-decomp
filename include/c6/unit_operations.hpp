@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/game_components.hpp"
+
 #include "c6/skip_turn.hpp"
 #include <string>
 
@@ -402,12 +404,15 @@ struct Worlds {
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager
 // borrows these registrations through Context.
-class Registry {
+class Registry : public components::Component {
 public:
-    explicit Registry(const Definitions& definitions) : definitions(definitions) {}
+    static const Registry* Get(const components::Game&);
+    static Registry* Edit(components::Game&);
+
+    explicit Registry(const Definitions&);
     Registry(Definitions&&) = delete;
-    void Initialize();
-    void Uninitialize();
+    void Initialize() override;
+    void Uninitialize() override;
     void Reset();
     bool Register(std::unique_ptr<ops::BaseHandler>);
 

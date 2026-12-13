@@ -173,9 +173,11 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 
 void rule_component() {
     components::RuleManager rules;
-    rules.Register("ESPIONAGE", [] { return std::make_unique<EspionageRules>(); });
+    rules.Register("ESPIONAGE", {});
+    check(!EspionageRules::Get(rules), "no spy rule before creation");
     rules.CreateRules();
-    auto* state = dynamic_cast<EspionageRules*>(rules.GetRules(0x34668093));
+    auto* state = EspionageRules::Get(rules);
+    check(state == rules.GetRules(0x34668093), "live espionage rule");
     check(state && state->GetID() == init::MakeHash("ESPIONAGE"), "registered spy rule ID");
     state->last_read_version = UINT32_MAX;
     state->InitializePostLoad();
@@ -1238,7 +1240,10 @@ void unit_modifiers() {
           "reduction on the first different operation affects live duration");
     unit_operations::Definitions defs{{{siphon, false, 0, true}, {listen}, {steal, false, 0, true}}};
     Types rows{defs, {4, 5, 6}};
+    const auto active = f.operations.espionage_operation;
     UnitEspionage other{f.spy, rows};
+    check(other.bonuses.empty() && other.reductions.empty() && other.destination == PlotCoord::Default() &&
+          &other.spy == &f.spy && f.operations.espionage_operation == active, "construct without resetting orders");
     other.AddEspionageTimeReduction(steal, 2);
     AdjustSpyOffensiveOperationTime all;
     check(defs.At(0)->IsOffensive() && !defs.At(1)->IsOffensive() &&
@@ -3142,11 +3147,6 @@ void test_0x2c2d440() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c2d440";
 }
-// XP2 test 0x2c15f80
-void test_0x2c15f80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c15f80";
-}
 // XP2 test 0x2c15fe0
 void test_0x2c15fe0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3900,14 +3900,5 @@ void test_0x23aea40() {
 void test_0x23aea50() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23aea50";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2be6270
-void test_0x2be6270() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2be6270";
 }
 #endif // XP2 scaffold

@@ -1442,11 +1442,11 @@ void PreviewRoutes() {
           "turns-only preview preserves cached order");
     Check(preview.GetPathTurns(w.finder.last_node) == 1 && preview.GetPathTurns(nullptr) == INT32_MAX,
           "working node turns and null sentinel");
-    Check(preview.TestMoveTo(&output, w.goal, 0) == 1 && output.path.size() == 3 &&
+    Check(preview.TestMoveTo(output, w.goal, 0) == 1 && output.path.size() == 3 &&
           output.location == w.origin && w.last_flags == 0x100 && w.searches.size() == 2,
           "independent preview chain without cache coordinates");
     w.Tile(w.goal).impassable = true;
-    Check(!preview.TestMoveTo(&output, w.goal, 0) && !preview.TestMoveTo(&output, w.origin, 0)
+    Check(!preview.TestMoveTo(output, w.goal, 0) && !preview.TestMoveTo(&output, w.origin, 0)
           && !preview.TestMoveTo(&output, {-2, -2}, 0) && output.path.size() == 3 &&
           w.searches.size() == 2, "early rejection preserves supplied output");
     w.Tile(w.goal).impassable = false;
@@ -1728,11 +1728,6 @@ void test_0x2d96860() {
 
 #if 0 // XP2 scaffold
 // GameCore::Unit::Operations::Manager
-// XP2 test 0x2da2e10
-void test_0x2da2e10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da2e10";
-}
 // XP2 test 0x2da3230
 void test_0x2da3230() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1742,16 +1737,6 @@ void test_0x2da3230() {
 void test_0x2da3260() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2da3260";
-}
-// XP2 test 0x2da1260
-void test_0x2da1260() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da1260";
-}
-// XP2 test 0x2da1280
-void test_0x2da1280() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2da1280";
 }
 // XP2 test 0x2da12a0
 void test_0x2da12a0() {

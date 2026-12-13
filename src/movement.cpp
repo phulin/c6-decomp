@@ -1620,6 +1620,9 @@ InitializationParameters::InitializationParameters() = default;
 InitializationParameters::InitializationParameters(const Map& map)
     : grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()} {}
 
+// Linux XP2 RVA 0x2a50340
+PathfinderInstance::PathfinderInstance() = default;
+
 // Linux XP2 RVA 0x2a53e50
 TwoLayer::TwoLayer() = default;
 
@@ -2829,10 +2832,6 @@ c6::movement::Formation::~Formation() {
 c6::movement::Movement::~Movement() {
     throw "TODO: reconstruct 0x2945f30";
 }
-// XP2 pending 0x26b0db0
-int c6::movement::Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers) {
-    throw "TODO: reconstruct 0x26b0db0";
-}
 // XP2 pending 0x2142ae0
 GameCore::Formation::Movement & c6::movement::Movement::GetInstance() {
     throw "TODO: reconstruct 0x2142ae0";
@@ -2873,10 +2872,6 @@ c6::movement::MovementPathFinder::~MovementPathFinder() {
 
 #if 0 // XP2 scaffold
 // GameCore::Pathfinder::Instance
-// XP2 pending 0x2a50340
-GameCore::Pathfinder::Instance::Instance() {
-    throw "TODO: reconstruct 0x2a50340";
-}
 // XP2 pending 0x2a50500
 GameCore::Pathfinder::Instance::~Instance() {
     throw "TODO: reconstruct 0x2a50500";
@@ -2992,13 +2987,5 @@ GameCore::Pathfinder::ResultNode::ResultNode(const GameCore::Pathfinder::ResultN
 // XP2 pending 0x2a539b0
 AutoVariableString GameCore::Pathfinder::ResultNode::toString() const {
     throw "TODO: reconstruct 0x2a539b0";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2bece60
-GameCore::Rules::Movement::Instance & GameCore::Rules::Movement::Get() {
-    throw "TODO: reconstruct 0x2bece60";
 }
 #endif // XP2 scaffold

@@ -69,6 +69,9 @@ void registration() {
         registry.GetHandlerFromHash(42) == current && registry.GetHandler(0) == current &&
         m.GetHandler(1) == m.GetHandlerFromHash(UINT32_MAX) && m.GetHandlerIDFromHash(UINT32_MAX) == 1 &&
         !m.GetHandler(-2) && !registry.GetHandler(2), "stable slot on replacement");
+    m.Reset();
+    check(registry.GetHandlerFromHash(42) == current && registry.GetHandlerIDFromHash(UINT32_MAX) == 1 &&
+          removals == std::vector{1}, "reset preserves command handlers and IDs");
     m.UnregisterCommands();
     check(removals == std::vector{1, 3, 2} && !m.GetHandler(0) &&
         !m.GetHandlerFromHash(42), "ordered release and both indexes cleared");
@@ -974,21 +977,6 @@ void test_0x21403f0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Unit::Commands::Manager
-// XP2 test 0x2d7bfb0
-void test_0x2d7bfb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d7bfb0";
-}
-// XP2 test 0x2d8b3c0
-void test_0x2d8b3c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d8b3c0";
-}
-// XP2 test 0x2d8b3e0
-void test_0x2d8b3e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d8b3e0";
-}
 // XP2 test 0x2d8b400
 void test_0x2d8b400() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1008,11 +996,6 @@ void test_0x2d8b510() {
 void test_0x2d8b570() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2d8b570";
-}
-// XP2 test 0x2d8b5d0
-void test_0x2d8b5d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d8b5d0";
 }
 // XP2 test 0x2d8b5e0
 void test_0x2d8b5e0() {

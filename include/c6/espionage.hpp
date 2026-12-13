@@ -193,6 +193,9 @@ public:
 // Share the unit's citizen name and promotion set. Bind the two flags to
 // UnitStartActor when using the later promotion notification pass.
 struct UnitExperience {
+    // Existing roster views can also attach to populated units without resetting them.
+    static UnitExperience Create(initialization::StartingUnit&, PlayerPromotions&, bool&, bool&);
+    static UnitExperience Copy(const UnitExperience&, initialization::StartingUnit&, bool&, bool&);
     initialization::StartingUnit& unit;
     const combat::MeleeUnit& health;
     PlayerPromotions& player;
@@ -232,10 +235,6 @@ struct UnitExperience {
 public:
     // XP2 declaration 0x2c3b410
     GameCore::Unit::Experience & operator=(const GameCore::Unit::Experience &);
-    // XP2 declaration 0x2d900d0  stock constructor
-    UnitExperience(const GameCore::Unit::Experience &);
-    // XP2 declaration 0x2c17fe0  stock constructor
-    UnitExperience();
     // XP2 declaration 0x2c180e0
     ~UnitExperience();
     // No separate body
@@ -275,6 +274,7 @@ public:
 };
 
 struct PlayerEspionage {
+    static PlayerEspionage Create(std::int32_t owner, elimination::Captivity&);
     static constexpr std::uint32_t escape_route = 0x23d49db5, dragnet_priority = 0x652183a2,
                                    mission_aborted = 0xc50ce99b;
     std::int32_t owner;
@@ -357,8 +357,6 @@ struct PlayerEspionage {
 #if 0 // XP2 scaffold
 // GameCore::Player::Espionage
 public:
-    // XP2 declaration 0x2af0700  stock constructor
-    PlayerEspionage();
     // XP2 declaration 0x2af0df0
     ~PlayerEspionage();
     // No separate body

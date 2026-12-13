@@ -7,6 +7,17 @@
 #include <stdexcept>
 
 namespace c6::unit_upgrade {
+
+// Linux XP2 RVA 0x2c48a20
+const Manager* Manager::Get(const components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.unit_upgrade_index));
+}
+
+// Linux XP2 RVA 0x2c48a40
+Manager* Manager::Edit(components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.unit_upgrade_index));
+}
+
 namespace {
 
 using Wide = std::int64_t;
@@ -476,14 +487,6 @@ c6::unit_upgrade::Manager::Manager() {
 // XP2 pending 0x2c496c0
 c6::unit_upgrade::Manager::~Manager() {
     throw "TODO: reconstruct 0x2c496c0";
-}
-// XP2 pending 0x2c48a20
-const GameCore::Unit::Upgrade::Manager & c6::unit_upgrade::Manager::Get() {
-    throw "TODO: reconstruct 0x2c48a20";
-}
-// XP2 pending 0x2c48a40
-GameCore::Unit::Upgrade::Manager & c6::unit_upgrade::Manager::Edit() {
-    throw "TODO: reconstruct 0x2c48a40";
 }
 // XP2 pending 0x2c48a60
 void c6::unit_upgrade::Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {

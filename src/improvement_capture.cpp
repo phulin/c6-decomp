@@ -9,6 +9,20 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2696570
+ObjectPairing::ObjectPairing() = default;
+
+// Linux XP2 RVA 0x2696440
+const ObjectPairing* ObjectPairing::Get(const components::Game& game) {
+    return dynamic_cast<const ObjectPairing*>(game.GetComponentByIndex(game.pairing_index));
+}
+
+// Linux XP2 RVA 0x2696460
+ObjectPairing* ObjectPairing::Edit(components::Game& game) {
+    return dynamic_cast<ObjectPairing*>(game.EditComponentByIndex(game.pairing_index));
+}
+
+
 // Linux XP2 RVA 0x2696740
 void ObjectPairing::Initialize(components::Game* parent) { game = parent; }
 
@@ -245,14 +259,6 @@ void ImprovementCapture::ExecuteImprovementCaptures() {
 
 #if 0 // XP2 scaffold
 // GameCore::ObjectPairing::Manager
-// XP2 pending 0x2696440
-const GameCore::ObjectPairing::Manager & c6::ObjectPairing::Get() {
-    throw "TODO: reconstruct 0x2696440";
-}
-// XP2 pending 0x2696460
-GameCore::ObjectPairing::Manager & c6::ObjectPairing::Edit() {
-    throw "TODO: reconstruct 0x2696460";
-}
 // XP2 pending 0x2696480
 void c6::ObjectPairing::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     throw "TODO: reconstruct 0x2696480";
@@ -260,10 +266,6 @@ void c6::ObjectPairing::RegisterComponent(const char * pszComponentID, GameCore:
 // XP2 pending 0x2696500
 GameCore::ObjectPairing::Manager * c6::ObjectPairing::CreateComponent() {
     throw "TODO: reconstruct 0x2696500";
-}
-// XP2 pending 0x2696570
-c6::ObjectPairing::ObjectPairing() {
-    throw "TODO: reconstruct 0x2696570";
 }
 // XP2 pending 0x26966e0
 c6::ObjectPairing::~ObjectPairing() {

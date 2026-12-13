@@ -1,4 +1,5 @@
 #include "c6/combat_effects.hpp"
+#include "c6/game_effects_interfaces_objects.hpp"
 
 #include "c6/city_transfer.hpp"
 #include "c6/combat_collections.hpp"
@@ -87,6 +88,38 @@ struct Fixture : c6::test::ConstructionFixture {
         data.yield_type = [](std::string_view key) { return key == "gold" ? 3 : -1; };
     }
 };
+
+void proposal_interfaces() {
+    Fixture f;
+    events::Objects owners{f.cities, f.yields, {}};
+    CombatProposals proposals;
+    proposals.objects = &owners;
+    f.info.attack = -7;
+    f.info.attack_yields.emplace_back(2, 33, 1, 0);
+    f.info.defense_yields.emplace_back(3, -5, 0, 1);
+    StrengthProposal copy(f.info);
+    copy.attack_yields.clear();
+    copy.defense_yields.front().yield = 5;
+    check(copy.attack == -7 && copy.attacker == f.info.attacker && f.info.attack_yields.size() == 1 &&
+          f.info.defense_yields.front().yield == 3, "proposal copies both independent yield lists");
+    proposals.ProposeCombat(copy);
+    auto& proposal = dynamic_cast<ProposalObject&>(*proposals.GetCollection().front());
+    int reports = 0;
+    owners.unsupported_interface = [&](const ModifierObject& source, ObjectTypeId type) {
+        check(&source == &proposal && type == ObjectTypeId{}, "unsupported interface report");
+        ++reports;
+    };
+    check(proposal.QueryInterface(events::IProposedCombatInterface::GetInterfaceTypeId(), true) ==
+              static_cast<ProposedCombatInterface*>(&proposal) &&
+          proposal.QueryInterface(events::IPlotInterface::GetInterfaceTypeId(), true) ==
+              static_cast<events::PlotInterface*>(&proposal) &&
+          proposal.QueryInterface(events::IGameInterface::GetInterfaceTypeId(), true) ==
+              static_cast<events::GameInterface*>(&proposal) && proposal.IsFixedLocation() &&
+          proposal.GetGame() == &f.game && proposal.EditGame() == &f.game, "live proposal interfaces");
+    check(!proposal.QueryInterface({}, false) && !reports && !proposal.QueryInterface({}, true) &&
+          reports == 1, "only requested misses report");
+    f.unchanged_rng();
+}
 
 void player_strength() {
     Fixture f;
@@ -326,6 +359,7 @@ void dispatch() {
 
 int main() try {
     support();
+    proposal_interfaces();
     player_strength();
     player_limits();
     sides();

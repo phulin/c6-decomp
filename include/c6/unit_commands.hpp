@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/game_components.hpp"
+
 #include "c6/espionage.hpp"
 #include "c6/skip_turn.hpp"
 
@@ -182,7 +184,12 @@ public:
 #endif // XP2 scaffold
 };
 
-struct Manager {
+struct Manager : public components::Component {
+    static const Manager* Get(const components::Game&);
+    static Manager* Edit(components::Game&);
+    Manager();
+    void Reset();
+
     // Loaded UnitCommands entries indexed by type hash. Absent definitions
     // remain registered, but cannot hold cycling.
     std::map<Hash, bool> hold_cycling{};
@@ -203,8 +210,8 @@ struct Manager {
         ranged_operations::World* ranged = nullptr;
     } worlds;
 
-    void Initialize();
-    void Uninitialize();
+    void Initialize() override;
+    void Uninitialize() override;
     void RegisterCommands();
     void Bind(ClanEntry&, std::function<Actor(TurnUnit&)> resolve);
     void RegisterUpgrade();
@@ -235,12 +242,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Unit::Commands::Manager
 public:
-    // XP2 declaration 0x2d7bfb0  stock constructor
-    Manager();
-    // XP2 declaration 0x2d8b3c0  stock game-access
-    static const GameCore::Unit::Commands::Manager & Get();
-    // XP2 declaration 0x2d8b3e0  stock game-access
-    static GameCore::Unit::Commands::Manager & Edit();
     // XP2 declaration 0x2d8b400
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x2d8b480
@@ -248,8 +249,6 @@ public:
     // XP2 declaration 0x2d8b510
     // XP2 declaration 0x2d8b570
     virtual ~Manager();  // virtual slot 0
-    // XP2 declaration 0x2d8b5d0
-    virtual void Reset();  // virtual slot 4
     // XP2 declaration 0x2d8b5e0
     virtual void RegisterCommands();  // virtual slot 22
 #endif // XP2 scaffold

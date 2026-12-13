@@ -37,17 +37,22 @@ rva	implementation	test	status	limits
 0x23ef270	c6::combat::ProposalObject::GetTypeId	tests/combat_collections.cpp objects	implemented	-
 0x23ef290	c6::combat::ProposalObject::GetTypeName	tests/combat_collections.cpp objects	implemented	-
 0x23ef2d0	c6::combat::ProposalObject::GetName	tests/combat_collections.cpp objects	implemented	-
+0x23ef310	c6::combat::ProposalObject::QueryInterface	tests/combat_effects.cpp proposal_interfaces	implemented	Optional diagnostic callback for unsupported interfaces.
 0x23ef540	c6::combat::ProposalObject::Less	tests/combat_collections.cpp objects	implemented	-
 0x23ef5d0	c6::combat::ProposalObject::Equal	tests/combat_collections.cpp objects	implemented	-
 0x23ef630	c6::combat::ProposalObject::IsTemporary	tests/combat_collections.cpp objects	implemented	-
 0x23ef640	c6::combat::ProposalObject::EditCombat	tests/combat_collections.cpp objects	implemented	-
 0x23ef660	c6::combat::ProposalObject::GetCombat	tests/combat_collections.cpp objects	implemented	-
+0x23ef680	c6::combat::ProposalObject::EditGame	tests/combat_effects.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
+0x23ef6a0	c6::combat::ProposalObject::GetGame	tests/combat_effects.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
 0x23ef6c0	c6::combat::ProposalObject::GetPlot	tests/combat_collections.cpp objects	implemented	-
 0x23ef6e0	c6::combat::ProposalObject::GetPlotIndex	tests/combat_collections.cpp objects	implemented	-
 0x23ef710	c6::combat::ProposalObject::GetPlotLocation	tests/combat_collections.cpp objects	implemented	-
+0x23ef760	c6::combat::ProposalObject::IsFixedLocation	tests/combat_effects.cpp proposal_interfaces	implemented	-
 0x23fb8d0	c6::modifiers::collections::PlayerCombat::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
 0x23fca90	c6::modifiers::collections::UnitCombat::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
 0x240b220	c6::modifiers::collections::AllianceCombats::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
 0x240c870	c6::modifiers::collections::EmergencyCombats::OnInitialize lambda	tests/combat_collections.cpp collections_test	implemented	-
 0x2419690	c6::combat::CombatProposals::CombatProposals lambda player	tests/combat_collections.cpp dispatch	implemented	-
 0x2419860	c6::combat::CombatProposals::CombatProposals lambda unit	tests/combat_collections.cpp dispatch	implemented	-
+0x242ff60	c6::combat::StrengthProposal::StrengthProposal(copy)	tests/combat_effects.cpp proposal_interfaces	implemented	Participant references shared. Both yield vectors copied by value.

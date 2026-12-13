@@ -3,6 +3,9 @@ rva	implementation	test	status	limits
 0x1fe5c30	c6::NotificationTarget::GetBits	tests/improvement_capture.cpp test_pairing	implemented	Player component ID.
 0x20e0990	c6::ImprovementCapture::GetImprovementPlots	tests/improvement_capture.cpp test_occupation	implemented	Live player plot list.
 0x2166b20	c6::NotificationTarget::GetType	tests/improvement_capture.cpp test_pairing	implemented	Player component ID.
+0x2696440	c6::ObjectPairing::Get	tests/unit_upgrade.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
+0x2696460	c6::ObjectPairing::Edit	tests/unit_upgrade.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
+0x2696570	c6::ObjectPairing::ObjectPairing	tests/unit_upgrade.cpp registered_managers	implemented	Empty parent and child maps with archive ID. Sync infrastructure omitted.
 0x2696740	c6::ObjectPairing::Initialize	tests/improvement_capture.cpp test_pairing	implemented	-
 0x2696760	c6::ObjectPairing::Reset	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.
 0x2696790	c6::ObjectPairing::DoTurn	tests/improvement_capture.cpp test_pairing	implemented	The host supplies pairing event subscribers.

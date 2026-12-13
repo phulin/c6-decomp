@@ -81,6 +81,12 @@ std::int32_t PlayerEspionage::GetExtraStealTechBoosts() const { return extra_boo
 
 namespace spy_operations {
 
+// Linux XP2 RVA 0x2be6270
+EspionageRules* EspionageRules::Get(const components::RuleManager& rules) {
+    return dynamic_cast<EspionageRules*>(rules.GetRules(initialization::MakeHash("ESPIONAGE")));
+}
+
+
 // Linux XP2 RVA 0x2be6300
 void EspionageRules::Initialize() { last_read_version = 0; }
 
@@ -105,6 +111,10 @@ Id Types::GetIndex(Hash value) const {
 Id Types::GetTurns(Hash index) const {
     return turns.at(index);
 }
+
+// Linux XP2 RVA 0x2c15f80
+UnitEspionage::UnitEspionage(SpyUnit& owner, const Types& rows)
+    : spy(owner), types(rows), destination(PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x2c16000
 void UnitEspionage::Initialize() {
@@ -3685,10 +3695,6 @@ c6::spy_operations::World::World() {
 GameCore::Unit::Espionage & c6::spy_operations::UnitEspionage::operator=(const GameCore::Unit::Espionage &) {
     throw "TODO: reconstruct 0x2c2d440";
 }
-// XP2 pending 0x2c15f80
-c6::spy_operations::UnitEspionage::UnitEspionage() {
-    throw "TODO: reconstruct 0x2c15f80";
-}
 // XP2 pending 0x2c15fe0
 c6::spy_operations::UnitEspionage::~UnitEspionage() {
     throw "TODO: reconstruct 0x2c15fe0";
@@ -4324,13 +4330,5 @@ const char * c6::spy_operations::KillEmergencyTargetSpyInCity::GetTypeName() {
 // XP2 pending 0x23aea50
 void c6::spy_operations::KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x23aea50";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2be6270
-GameCore::Rules::Espionage::Instance & GameCore::Rules::Espionage::Get() {
-    throw "TODO: reconstruct 0x2be6270";
 }
 #endif // XP2 scaffold

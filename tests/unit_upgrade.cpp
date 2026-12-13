@@ -1,4 +1,5 @@
 #include "c6/unit_upgrade.hpp"
+#include "c6/improvement_capture.hpp"
 #include "c6/unit_commands.hpp"
 #include "c6/unit_operations.hpp"
 #include "c6/city_commands.hpp"
@@ -176,6 +177,40 @@ void prices() {
     check(rules.GetUpgradeCost(f.grants, f.costs, 0, warrior, -1, 0, 0, nullptr) == 0, "no target");
     f.config.slots[0].level = init::barbarian;
     check(quote() == 0, "barbarian quote");
+}
+
+void registered_managers() {
+    Fixture f;
+    components::Context context;
+    unit_operations::Definitions rows{{{ops::skip_hash}}};
+    using Commands = unit_commands::Manager;
+    using Operations = unit_operations::Registry;
+    components::XP2Game game{context, [&](components::Group, std::string_view name) -> components::Factory {
+        if (name == "ObjectPairing") return [] { return std::make_unique<ObjectPairing>(); };
+        if (name == "UnitCommands") return [] { return std::make_unique<Commands>(); };
+        if (name == "UnitOperations") return [&] { return std::make_unique<Operations>(rows); };
+        if (name == "UnitUpgrade") return [&] { return std::make_unique<Manager>(f.manager); };
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    game.RegisterComponents();
+    check(!ObjectPairing::Get(game) && !Commands::Edit(game) && !Operations::Get(game) &&
+          !Manager::Edit(game), "registration alone creates no live managers");
+    game.CreateComponents();
+    auto* pairs = ObjectPairing::Edit(game);
+    auto* commands = Commands::Edit(game);
+    auto* operations = Operations::Edit(game);
+    auto* upgrades = Manager::Edit(game);
+    check(pairs && pairs == ObjectPairing::Get(game) && commands && commands == Commands::Get(game) &&
+          operations && operations == Operations::Get(game) && upgrades && upgrades == Manager::Get(game),
+          "read and write access share the four registered components");
+    check(pairs->archive_id == 0x11ffff && !pairs->game && !pairs->GetNumChildren({0, 1, 1}) &&
+          !commands->GetHandler(0) && !operations->SlotCount() &&
+          operations->GetHandlerIDFromHash(ops::skip_hash) == -1, "fresh managers before initialization");
+    f.game.components = &game;
+    upgrades->Initialize();
+    operations->Initialize();
+    check(Manager::Get(game)->game == &game && &upgrades->live == &f.live &&
+          Operations::Get(game)->SlotCount() == 1, "live ownership and definition count");
 }
 
 void lifecycle_and_discounts() {
@@ -697,6 +732,7 @@ void failed_creation() {
 } // namespace
 
 int main() {
+    registered_managers();
     lifecycle_and_discounts();
     prices();
     quotes();
@@ -737,16 +773,6 @@ void test_0x2c49660() {
 void test_0x2c496c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c496c0";
-}
-// XP2 test 0x2c48a20
-void test_0x2c48a20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c48a20";
-}
-// XP2 test 0x2c48a40
-void test_0x2c48a40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c48a40";
 }
 // XP2 test 0x2c48a60
 void test_0x2c48a60() {

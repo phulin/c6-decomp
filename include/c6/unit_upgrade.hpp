@@ -62,7 +62,15 @@ enum class Event { command, operation, embarked, levied, processed, unit_signal,
 
 // Bind one player's production, formation and stats views to the same starting
 // roster as the lifetime manager. Experience objects must survive delayed death.
-struct Manager {
+struct Manager : public components::Component {
+    static const Manager* Get(const components::Game&);
+    static Manager* Edit(components::Game&);
+    Manager(unit_lifetime::Manager& lifetime, UnitTraining& training, CityTraining& live,
+            ResourceClimate& climate, combat::HealthEffects& health, skip_turn::Effects& effects,
+            std::function<UnitExperience&(Unit&)> experience)
+        : lifetime(lifetime), training(training), live(live), climate(climate), health(health),
+          effects(effects), experience(std::move(experience)) {}
+
     unit_lifetime::Manager& lifetime;
     UnitTraining& training;
     CityTraining& live;
@@ -73,8 +81,9 @@ struct Manager {
     Rules rules{};
     Territory territory{};
     components::Game* game = nullptr;
+    void Initialize() override { Initialize(live.grants.game.components); }
     void Initialize(components::Game*);
-    void Uninitialize();
+    void Uninitialize() override;
     void Reset();
     Id government_percent = 0;
     bool ignore_strategic = false, ignore_levied = false;
@@ -126,10 +135,6 @@ public:
     Manager();
     // XP2 declaration 0x2c496c0
     virtual ~Manager();  // virtual slot 0
-    // XP2 declaration 0x2c48a20  stock game-access
-    static const GameCore::Unit::Upgrade::Manager & Get();
-    // XP2 declaration 0x2c48a40  stock game-access
-    static GameCore::Unit::Upgrade::Manager & Edit();
     // XP2 declaration 0x2c48a60
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x2c48ae0

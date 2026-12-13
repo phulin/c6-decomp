@@ -431,15 +431,9 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::Unit::Operations::Manager
 public:
-    // XP2 declaration 0x2da2e10  stock constructor
-    Manager();
     // XP2 declaration 0x2da3230
     // XP2 declaration 0x2da3260
     virtual ~Manager();  // virtual slot 0
-    // XP2 declaration 0x2da1260  stock game-access
-    static const GameCore::Unit::Operations::Manager & Get();
-    // XP2 declaration 0x2da1280  stock game-access
-    static GameCore::Unit::Operations::Manager & Edit();
     // XP2 declaration 0x2da12a0
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x2da1320
@@ -534,6 +528,7 @@ struct MoveExecution {
     void AddPathMetaData(PathCache* output = nullptr) const;
     bool UpdatePathCache(PlotCoord, std::uint32_t flags);
     // Const overloads leave the formation operation cache alone.
+    std::int32_t TestMoveTo(PathCache& output, PlotCoord, std::uint32_t flags) const;
     std::int32_t TestMoveTo(PathCache* output, PlotCoord, std::uint32_t flags) const;
     std::int32_t TestMoveTo(PlotCoord, std::uint32_t flags) const;
     std::int32_t TestMoveTo(const Map::Plot*, std::uint32_t flags);

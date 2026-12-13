@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/game_components.hpp"
+
 #include "c6/turn.hpp"
 
 #include <functional>
@@ -14,12 +16,18 @@ namespace c6 {
 struct DistrictWork;
 
 // The same player component key is also used for notification targets.
-struct ObjectPairing {
+struct ObjectPairing : public components::Component {
+    static const ObjectPairing* Get(const components::Game&);
+    static ObjectPairing* Edit(components::Game&);
+    ObjectPairing();
+    const std::uint64_t archive_id = Key{-1, 17, 0}.GetBits();
+
     using Key = NotificationTarget;
     static constexpr Key invalid{-1, 0, UINT32_MAX};
     enum Event : std::uint32_t { added = 0x9442ce92, removed = 0x67872549 };
     std::function<void(Event subtype, Key parent, Key child)> report{};
     components::Game* game = nullptr;
+    using components::Component::Initialize;
     void Initialize(components::Game*);
     void Reset();
     void DoTurn() noexcept;
@@ -37,10 +45,6 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::ObjectPairing::Manager
 public:
-    // XP2 declaration 0x2696440
-    static const GameCore::ObjectPairing::Manager & Get();
-    // XP2 declaration 0x2696460  stock game-access
-    static GameCore::ObjectPairing::Manager & Edit();
     // XP2 declaration 0x2696480
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x2696500
@@ -49,8 +53,6 @@ public:
     const GameCore::Game::Instance & GetParent() const;
     // No separate body
     GameCore::Game::Instance & EditParent();
-    // XP2 declaration 0x2696570  stock constructor
-    ObjectPairing();
     // XP2 declaration 0x26966e0
     // XP2 declaration 0x2696720
     virtual ~ObjectPairing();  // virtual slot 0

@@ -28,6 +28,8 @@ rva	implementation	test	status	limits
 0x2d96820	c6::skip_turn::BaseHandler::MakeParameters	tests/unit_operations.cpp requests	implemented	-
 0x2d96830	c6::skip_turn::BaseHandler::GetTimeToComplete	tests/unit_operations.cpp requests	implemented	-
 0x2da1050	c6::skip_turn::Operations::GetAt	tests/unit_operations.cpp queue	implemented	-
+0x2da1260	c6::unit_operations::Registry::Get	tests/unit_upgrade.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
+0x2da1280	c6::unit_operations::Registry::Edit	tests/unit_upgrade.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
 0x2da13b0	c6::unit_operations::Registry::Initialize	tests/unit_operations.cpp registration	implemented	Loaded definition count. Logging omitted.
 0x2da1450	c6::unit_operations::Registry::Uninitialize	tests/unit_operations.cpp registration	implemented	-
 0x2da14b0	c6::unit_operations::Registry::Reset	tests/unit_operations.cpp registration	implemented	-
@@ -46,6 +48,7 @@ rva	implementation	test	status	limits
 0x2da2b50	c6::unit_operations::Registry::MakeParameters	tests/unit_operations.cpp requests	implemented	-
 0x2da2b90	c6::unit_operations::Registry::HoldCycling	tests/unit_operations.cpp cycling_results	implemented	Fresh result map per holding slot. Registry structure must remain stable.
 0x2da2ce0	c6::unit_operations::Registry::GetTimeToComplete	tests/unit_operations.cpp requests	implemented	Requires registered index and corresponding time override.
+0x2da2e10	c6::unit_operations::Registry::Registry	tests/unit_upgrade.cpp registered_managers	implemented	Definition table supplied by the host. Per-unit queues bind separately.
 0x2da3220	c6::unit_operations::Definition::IsHoldCycling	tests/unit_operations.cpp definitions	implemented	-
 0x2da4240	c6::skip_turn::MoveTo::Register	tests/unit_operations.cpp registration	implemented	-
 0x2da4270	c6::skip_turn::MoveTo::Create	tests/unit_operations.cpp requests	implemented	-

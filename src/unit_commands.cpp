@@ -26,6 +26,23 @@
 
 namespace c6::unit_commands {
 
+// Linux XP2 RVA 0x2d7bfb0
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x2d8b5d0
+void Manager::Reset() {}
+
+// Linux XP2 RVA 0x2d8b3c0
+const Manager* Manager::Get(const components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.unit_commands_index));
+}
+
+// Linux XP2 RVA 0x2d8b3e0
+Manager* Manager::Edit(components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.unit_commands_index));
+}
+
+
 // Linux XP2 RVA 0x2021b80
 Command::Command() : runtime_id(-1), parameters(), flags(0) {}
 
@@ -1205,18 +1222,6 @@ c6::unit_commands::Command::Command(const GameCore::Unit::Commands::Command &) {
 
 #if 0 // XP2 scaffold
 // GameCore::Unit::Commands::Manager
-// XP2 pending 0x2d7bfb0
-c6::unit_commands::Manager::Manager() {
-    throw "TODO: reconstruct 0x2d7bfb0";
-}
-// XP2 pending 0x2d8b3c0
-const GameCore::Unit::Commands::Manager & c6::unit_commands::Manager::Get() {
-    throw "TODO: reconstruct 0x2d8b3c0";
-}
-// XP2 pending 0x2d8b3e0
-GameCore::Unit::Commands::Manager & c6::unit_commands::Manager::Edit() {
-    throw "TODO: reconstruct 0x2d8b3e0";
-}
 // XP2 pending 0x2d8b400
 void c6::unit_commands::Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     throw "TODO: reconstruct 0x2d8b400";
@@ -1232,10 +1237,6 @@ c6::unit_commands::Manager::~Manager() {
 // XP2 pending 0x2d8b570
 c6::unit_commands::Manager::~Manager() {
     throw "TODO: reconstruct 0x2d8b570";
-}
-// XP2 pending 0x2d8b5d0
-void c6::unit_commands::Manager::Reset() {
-    throw "TODO: reconstruct 0x2d8b5d0";
 }
 // XP2 pending 0x2d8b5e0
 void c6::unit_commands::Manager::RegisterCommands() {

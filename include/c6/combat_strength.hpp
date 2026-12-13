@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/object_interfaces.hpp"
+
 #include "c6/healing.hpp"
 #include "c6/modifiers.hpp"
 
@@ -131,6 +133,8 @@ public:
 
 // Shares the participant view with the combat requirement leaves.
 struct StrengthProposal : ProposedCombat {
+    // Linux XP2 RVA 0x242ff60
+    StrengthProposal(const StrengthProposal&) = default;
     StrengthProposal(const MeleeUnit&, const MeleeUnit&, const Map::Plot*, CombatType);
     StrengthProposal(std::int32_t district_owner, const MeleeUnit&, const Map::Plot*, CombatType);
     StrengthProposal(const MeleeUnit&, std::int32_t district_owner, const Map::Plot*, CombatType);
@@ -160,28 +164,37 @@ struct StrengthProposal : ProposedCombat {
 #if 0 // XP2 scaffold
 // GameEffects::ProposedCombat
 public:
-    // XP2 declaration 0x242ff60  stock constructor
-    StrengthProposal(const GameEffects::ProposedCombat &);
     // XP2 declaration 0x242ffd0
     ~StrengthProposal();
 #endif // XP2 scaffold
 };
 
-struct ProposalObject final : modifiers::ModifierObject {
-    explicit ProposalObject(const StrengthProposal&);
+struct ProposedCombatInterface : modifiers::events::ObjectInterface {
+    virtual StrengthProposal& EditCombat() = 0;
+    virtual const StrengthProposal& GetCombat() const = 0;
+};
+
+struct ProposalObject final : modifiers::ModifierObject, modifiers::events::GameInterface,
+                              ProposedCombatInterface, modifiers::events::PlotInterface {
+    explicit ProposalObject(const StrengthProposal&, modifiers::events::Objects* = nullptr);
+    modifiers::events::ObjectInterface* QueryInterface(const modifiers::ObjectTypeId&, bool report);
+    initialization::Initializer* EditGame() override;
+    const initialization::Initializer* GetGame() const override;
+    bool IsFixedLocation() const;
     modifiers::ObjectTypeId GetTypeId() const override;
     std::string GetName() const;
     std::string GetTypeName() const;
     bool Less(const ModifierObject&) const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
-    StrengthProposal& EditCombat();
-    const StrengthProposal& GetCombat() const;
-    const Map::Plot* GetPlot() const;
-    std::int32_t GetPlotIndex() const;
-    PlotCoord GetPlotLocation() const;
+    StrengthProposal& EditCombat() override;
+    const StrengthProposal& GetCombat() const override;
+    const Map::Plot* GetPlot() const override;
+    std::int32_t GetPlotIndex() const override;
+    PlotCoord GetPlotLocation() const override;
 private:
     StrengthProposal info_;
+    modifiers::events::Objects* objects_;
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::ProposedCombat
@@ -189,16 +202,8 @@ public:
     // XP2 declaration 0x23ef200
     // XP2 declaration 0x23ef250
     virtual ~ProposalObject();  // virtual slot 0
-    // XP2 declaration 0x23ef310
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23ef400
     virtual std::__1::string ToString() const;  // virtual slot 9
-    // XP2 declaration 0x23ef680  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 28
-    // XP2 declaration 0x23ef6a0  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 29
-    // XP2 declaration 0x23ef760
-    virtual bool IsFixedLocation() const;  // virtual slot 33
 #endif // XP2 scaffold
 };
 
@@ -206,6 +211,7 @@ struct CombatProposals {
     using Id = std::uint32_t;
     using Event = requirements::Signal<const modifiers::Object&>;
     explicit CombatProposals(modifiers::ModifierSystem* system = nullptr);
+    modifiers::events::Objects* objects = nullptr;
     CombatProposals(const CombatProposals&) = delete;
     CombatProposals& operator=(const CombatProposals&) = delete;
     std::function<void(Id, StrengthProposal&)> proposed{}, destroyed{};

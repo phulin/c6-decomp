@@ -30,7 +30,7 @@ class HotseatUnits final : public skip_turn::Effects {
         bool ready = false, notify = false;
         UnitExperience state;
         Experience(Unit& unit, Random& random)
-            : promotions{random, 5, {}, {}}, state{unit, unit.health, promotions, ready, notify} {}
+            : promotions{random, 5, {}, {}}, state(UnitExperience::Create(unit, promotions, ready, notify)) {}
     };
     std::map<Unit*, Experience> experience;
     std::vector<movement::Plot> plots;

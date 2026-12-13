@@ -6,6 +6,7 @@
 namespace c6::components {
 
 struct MovementRules final : Component {
+    static MovementRules* Get(const components::RuleManager&);
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
