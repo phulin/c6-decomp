@@ -19,8 +19,9 @@ The reader calls their counterparts at `0x2b4faac` and `0x2b4fb3b`.
 Omitted bindings still use the corresponding component callback.
 
 The player accessors borrow current upkeep state when installed. Otherwise
-they look up existing starting grants, including while the player manager
-is restoring a player before attaching a city roster. The culture record
+an attached city roster supplies its owner's grant record directly, even
+before the player ID is initialized. During restoration before roster
+attachment the accessors look up existing grants by player ID. The culture record
 also restores the policy state from that same turn context or grant record.
 Mismatched graphs or policy contexts are rejected before processing the
 player prefix. The synthetic `player_body` test in `tests/research_stream.cpp`

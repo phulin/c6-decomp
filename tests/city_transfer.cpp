@@ -1999,6 +1999,10 @@ void district_modifiers() {
     PlayerDistrictProduction districts{defs, {}};
     instance.districts = &districts;
     Roster roster{f.source};
+    check(instance.GetID() == -1 && instance.GetTechs() == &roster.grants.techs &&
+          instance.EditTechs() == &roster.grants.techs && instance.GetCulture() == &roster.grants.culture &&
+          instance.EditCulture() == &roster.grants.culture && !f.gameplay.calls,
+          "attached roster supplies research before the player ID is initialized");
     districts.SetDistrictUnlockTech(0, 2);
     districts.SetDistrictUnlockTech(1, 0);
     districts.SetDistrictUnlockTech(1, 1);

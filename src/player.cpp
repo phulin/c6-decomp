@@ -149,6 +149,8 @@ StartingGrants* grants_for(const Player& player) {
 }
 
 GrantPlayer* grant_state(const Player& player) {
+    // A roster binds its owner's slot even before player initialization sets the ID.
+    if (player.roster) return &player.roster->grants;
     auto* grants = grants_for(player);
     if (!grants) return nullptr;
     auto it = grants->players.find(player.GetID());
