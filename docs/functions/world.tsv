@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2a0f990	c6::world::EventChoices::ChooseEvent	tests/turn.cpp test_event_choice	implemented	Provider must supply valid indices, no native archive tracking
 0x2a11f30	c6::world::RandomEvents::GetExpectedGameTurns	tests/turn.cpp test_random_events	implemented	Speed increments supplied, empty for absent configuration or definition
 0x2a160c0	c6::world::Religion::DoTurn	tests/turn.cpp test_pantheon_rotation	implemented	Requires ordered living majors and religion state including previous winner
-0x2a480e0	c6::WorldTurnManager::MapDoTurn	tests/turn.cpp test_world_dispatch, test_live_map_turn	implemented	Supplied count and order, optional river and feature bindings
+0x2a480e0	c6::WorldTurnManager::MapDoTurn	tests/turn.cpp test_world_dispatch, test_live_map_turn, tests/game_stream.cpp world_registry	implemented	Live map registry or supplied component order and map callbacks.
 0x2a54f90	c6::world::TurnSegments::IsTurnSegmentDisabled	tests/turn.cpp test_congress	implemented	Resolved segment indices
 0x2a55380	c6::world::TurnSegments::SetTurnSegmentDisabled	tests/turn.cpp test_congress	implemented	Resolved segment indices, index zero is read-only
 0x2b5abe0	c6::Processor::EndPlayerPhase	tests/turn.cpp test_phase_reports	implemented	Current phase report recipient supplied.
@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x2c4a830	c6::world::Congress::AwardFavor	tests/turn.cpp test_congress	implemented	Bound Congress players or external Q8 favor yield and balance change.
 0x2d23260	c6::GameTurnComplete::GameTurnComplete	tests/turn.cpp test_end_broadcast	implemented	Resolved message with type, name and sender. No serialization.
 0x2d233c0	c6::GameTurnComplete::GetUnreadiesTurn	tests/turn.cpp test_end_broadcast	implemented	-
-0x2d77fa0	c6::WorldTurnManager::DoBeginTurn	tests/turn.cpp test_world_dispatch, test_era_quest_trade, test_bound_congress, test_bound_emergency	implemented	Stock manager dispatch, remaining managers injected
+0x2d77fa0	c6::WorldTurnManager::DoBeginTurn	tests/turn.cpp test_world_dispatch, test_era_quest_trade, test_bound_congress, test_bound_emergency, tests/game_stream.cpp world_registry	implemented	Registry or supplied managers. Remaining subscribers and manager inputs are external.
 0x2dd4200	c6::world::Volcanoes::SetVolcanoActive	tests/turn.cpp test_volcanoes	implemented	Gameplay RNG and activation turn, report and visibility callbacks, no localization
 0x2dd45d0	c6::world::Volcanoes::SetVolcanoInactive	tests/turn.cpp test_volcanoes	implemented	Gameplay RNG and reset to -1, report and visibility callbacks, no localization
 0x2dd63a0	c6::world::Volcanoes::GetPercentVolcanoesActive	tests/turn.cpp test_volcanoes	implemented	Includes natural wonders in integer percentage

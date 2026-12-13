@@ -8,6 +8,29 @@
 
 namespace c6::initialization {
 
+// Host callbacks cover only missing managers and queries. The live game
+// always supplies the roster and the map component traversal.
+struct WorldEffects final : world::Effects {
+    explicit WorldEffects(Initializer& game) : game(game) {}
+    Initializer& game;
+    world::Effects* host = nullptr;
+    void Run(world::Step) override;
+    Hash MapComponentCount() const override;
+    void MapComponentTurn(Hash) override;
+    void CheckGuarantees(Id, Id) override;
+    std::span<const Id> AliveMajors() const override;
+    std::optional<Id> PercentVolcanoesActive(Id) const override;
+    void ReportVolcano(Id, bool) override;
+    bool IsRevealed(Id, Id) const override;
+    void NotifyVolcano(Id, Id, Hash) override;
+    void CompilePossibleEvents(Id, world::EventChoices&) override;
+    void LogPossibleEvents(Id) override;
+    void ApplyEvent(const world::PossibleEvent&) override;
+    Id DiplomaticFavorPerTurnQ8(Id, bool) const override;
+    void ChangeDiplomaticFavor(Id, Id, Id) override;
+    bool HasDiscussions() const override;
+};
+
 // The ordinary simulator bindings borrow their receiver. Keep those references
 // stable for the lifetime of a game, including during GameStream::Reset.
 struct GameState {
@@ -24,6 +47,9 @@ struct GameState {
     std::unique_ptr<modifiers::ModifierSystem> effects;
     MessageHandle map_initialized;
 
+    WorldEffects world_effects{game};
+    WorldTurnManager world{.gameplay = gameplay, .effects = world_effects, .game = &game};
+    void BindWorldTurn(TurnEffects&, world::Effects* host = nullptr);
     void OnMapInitialized(map::Instance*);
 };
 

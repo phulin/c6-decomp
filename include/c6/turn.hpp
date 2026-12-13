@@ -469,6 +469,8 @@ namespace great_people { struct GreatPeople; }
 namespace trade { struct Manager; }
 namespace monopolies { struct Manager; }
 
+namespace initialization { struct Initializer; }
+
 struct WorldTurnManager {
     Random& gameplay;
     world::Effects& effects;
@@ -496,6 +498,8 @@ struct WorldTurnManager {
     MapSlot<map_turn::RiverManager> rivers{};
     monopolies::Manager* economy = nullptr;
     heroes::Manager* hero_manager = nullptr;
+
+    initialization::Initializer* game = nullptr; // Present for the owned XP2 registry.
 
     void MapDoTurn(std::int32_t turn);
     std::uint32_t ClearTempRoutes();

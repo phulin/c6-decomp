@@ -1,4 +1,8 @@
 #include "c6/turn.hpp"
+#include "c6/calendar.hpp"
+#include "c6/game_instance.hpp"
+#include "c6/world_turn.hpp"
+#include "c6/culture_components.hpp"
 #include "c6/diplomacy_state.hpp"
 #include "c6/player_events.hpp"
 #include "c6/improvement_entry.hpp"
@@ -1098,10 +1102,26 @@ void Congress::DoTurn(Effects& effects) {
 
 // Linux XP2 RVA 0x2a480e0
 void WorldTurnManager::MapDoTurn(std::int32_t turn) {
+    if (game) {
+        features = {};
+        rivers = {};
+    }
     for (std::uint32_t i = 0; i < effects.MapComponentCount(); ++i) {
-        if (features.manager && i == features.index)
-            features.manager->DoTurn(turn, random_events.volcanoes);
-        else if (rivers.manager && i == rivers.index)
+        if (game) {
+            auto* slot = game->components->map->EditComponentByIndex(i);
+            if (auto* component = dynamic_cast<components::MapComponent*>(slot)) {
+                component->DoTurn();
+                continue;
+            }
+            if (auto* feature = dynamic_cast<components::FeatureComponent*>(slot))
+                features = {i, &feature->manager};
+            if (auto* river = dynamic_cast<components::RiverComponent*>(slot))
+                rivers = {i, &river->manager};
+        }
+        if (features.manager && i == features.index) {
+            auto* events = game ? random_events::Component::Get(*game->components) : nullptr;
+            features.manager->DoTurn(turn, (events ? events->world : random_events).volcanoes);
+        } else if (rivers.manager && i == rivers.index)
             rivers.manager->DoTurn(turn);
         else
             effects.MapComponentTurn(i);
@@ -1165,41 +1185,139 @@ void WorldTurnManager::EconomicDoTurn() {
 // Linux XP2 RVA 0x2661e40
 void WorldTurnManager::BaseDoBeginTurn() noexcept {}
 
+namespace {
+
+// The standalone managers take a Random reference. Propagate nested draws
+// to the owning game's sync flag, including when a later callback throws.
+struct WorldDraws {
+    initialization::Initializer* game;
+    std::uint32_t calls;
+    ~WorldDraws() {
+        if (game && calls != game->gameplay.GetCallCount()) initialization::EditGameplay(*game);
+    }
+};
+
+void update_event_inputs(initialization::Initializer& game, world::RandomEvents& events) {
+    events.capabilities = game.capability_manager;
+    const auto& config = game.config;
+    if (events.capabilities ? events.capabilities->HasCapability(0x72ce2afbu) : events.enabled) {
+        events.game_start = game.GetGameStartTurn();
+        events.game_end = game.GetGameEndTurn();
+        events.speed_turns = config.speed_turns;
+        const auto speed = GameSpeedIndex(config.game_speeds, config.speed);
+        if (events.speed_turns.empty() && speed != -1)
+            for (const auto& row : config.game_speeds[speed].increments)
+                events.speed_turns.emplace_back(row.turns);
+    }
+    if (auto* manager = events.manager) {
+        manager->alive_players = game.GetAlive();
+        manager->alive_majors = game.GetAliveMajors();
+        manager->local_player = game.GetLocalPlayer();
+        manager->multiplayer = config.IsAnyMultiplayer();
+        if (manager->weather) manager->weather->alive_majors = game.GetAliveMajors();
+    }
+}
+
+void update_climate_players(initialization::Initializer& game, climate::Manager& manager) {
+    manager.ever_alive = game.GetWasEverAlive();
+    manager.ever_alive_majors = game.GetWasEverAliveMajors();
+    manager.alive_barbarians.clear();
+    for (const auto id : game.GetAliveBarbarians()) {
+        if (auto* owner = game.GetPlayer(id))
+            if (auto* stats = owner->GetStats()) manager.alive_barbarians.push_back(stats);
+    }
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x2d77fa0
 void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     using enum world::Step;
-    if (quest_manager) quest_manager->turn = turn;
+    auto* registry = game ? game->components : nullptr;
+    WorldDraws draws{game, gameplay.GetCallCount()};
+    if (!registry && quest_manager) quest_manager->turn = turn;
     MapDoTurn(turn);
+    if (registry) climate_manager = climate::Manager::Edit(*registry);
     auto* atmosphere = climate_manager;
-    if (auto* events = random_events.manager) {
-        atmosphere = &events->climate;
-        if (fallout) events->fallout = fallout;
-        if (features.manager) events->features = features.manager;
-        if (rivers.manager) events->rivers = rivers.manager;
-    }
+    auto* event_slot = registry ? random_events::Component::Get(*registry) : nullptr;
+    auto& settings = event_slot ? event_slot->world : random_events;
+    if (settings.manager && (!registry || !atmosphere)) atmosphere = &settings.manager->climate;
     if (atmosphere) {
-        atmosphere->DoTurn(turn, effects.AliveMajors(), random_events.GetRealism());
+        if (game) update_climate_players(*game, *atmosphere);
+        atmosphere->DoTurn(turn, effects.AliveMajors(), settings.GetRealism());
     } else effects.Run(climate);
-    if (trade) trade->turn = turn;
+
+    if (registry) trade = components::TradeComponent::Edit(*registry);
+    if (trade) {
+        trade->turn = turn;
+        if (game) trade->ever_alive = game->GetWasEverAlive();
+    }
     TradeDoTurn();
-    if (great_people) great_people->turn = turn;
+    if (registry) great_people = components::GreatPeopleComponent::Edit(*registry);
+    if (great_people) {
+        great_people->turn = turn;
+        if (game) {
+            great_people->alive.clear();
+            for (auto id : game->GetAlive()) {
+                auto* player = game->GetPlayer(id);
+                if (auto* points = player ? player->EditGreatPeoplePoints() : nullptr)
+                    great_people->alive.push_back(points);
+            }
+        }
+    }
     GreatPeopleDoTurn();
-    religion.DoTurn(effects.AliveMajors());
-    quests.DoTurn();
-    random_events.DoTurn(turn, gameplay, effects);
+    auto* faith = registry ? religion::GameReligionComponent::Edit(*registry) : nullptr;
+    (faith ? faith->world : religion).DoTurn(effects.AliveMajors());
+
+    if (registry) {
+        quest_manager = components::QuestsComponent::Edit(*registry);
+        if (quest_manager) {
+            quest_manager->turn = turn;
+            quest_manager->ever_alive = game->GetWasEverAlive();
+        }
+    }
+    (quest_manager ? quest_manager->records : quests).DoTurn();
+
+    auto* slot = registry ? random_events::Component::Edit(*registry) : nullptr;
+    auto& events = slot ? slot->world : random_events;
+    if (slot) events.manager = &slot->events;
+    if (game) update_event_inputs(*game, events);
+    if (auto* manager = events.manager) {
+        if (fallout) manager->fallout = fallout;
+        if (registry || features.manager) manager->features = features.manager;
+        if (registry || rivers.manager) manager->rivers = rivers.manager;
+    }
+    events.DoTurn(turn, gameplay, effects);
     FalloutDoTurn();
-    if (relations) relations->DoTurn(turn, effects.AliveMajors());
-    else effects.Run(diplomatic_relations);
+    if (registry) relations = diplomacy::DiplomaticRelations::Edit(*registry);
+    if (relations) {
+        if (game) {
+            relations->ever_alive_majors = game->GetWasEverAliveMajors();
+            relations->trade = trade;
+        }
+        relations->DoTurn(turn, effects.AliveMajors());
+    } else effects.Run(diplomatic_relations);
+    if (registry) game_eras = components::ErasComponent::Edit(*registry);
     if (game_eras) {
         game_eras->DoTurn(turn);
         congress.era = game_eras->GetCurrentEra();
     } else effects.Run(eras);
-    if (auto* session = congress.manager; session && session->emergency_manager) {
-        session->current_turn = turn;
+
+    auto* emergencies = registry ? components::EmergencyComponent::Edit(*registry)
+                                : congress.manager ? congress.manager->emergency_manager : nullptr;
+    if (emergencies) {
+        auto& session = emergencies->congress;
+        session.current_turn = turn;
         const auto living = effects.AliveMajors();
-        session->alive_majors.assign(living.begin(), living.end());
-        session->emergency_manager->DoTurn(turn);
+        session.alive_majors.assign(living.begin(), living.end());
+        emergencies->DoTurn(turn);
     } else effects.Run(emergency);
+    if (registry) {
+        congress.manager = components::CongressComponent::Edit(*registry);
+        congress.capabilities = game->capability_manager;
+        congress.diplomacy_rules = dynamic_cast<diplomacy::DiplomacyRules*>(
+            registry->rules.GetRules(initialization::MakeHash("DIPLOMACY")));
+    }
     // Emergency actions can change player state before the favor pass.
     if (auto* session = congress.manager) {
         session->current_turn = turn;
@@ -1225,7 +1343,9 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         }
     }
     congress.DoTurn(effects);
+    if (registry) economy = monopolies::Manager::Edit(*registry);
     EconomicDoTurn();
+    if (registry) hero_manager = components::HeroesComponent::Edit(*registry);
     if (hero_manager) hero_manager->DoTurn(turn, effects.AliveMajors());
     else effects.Run(heroes);
 }
@@ -1695,6 +1815,7 @@ void Processor::BeginPhase(std::uint32_t previous, TurnEffects& effects) {
         auto& session = *effects.world->congress.manager;
         session.current_turn = turn;
         session.segment = GetCurrentTurnSegment();
+        WorldDraws draws{effects.world->game, effects.world->gameplay.GetCallCount()};
         session.OnNewPhaseStarted(std::bit_cast<std::int32_t>(previous), effects.world->gameplay);
     }
     effects.BeginPhase(previous, GetCurrentPhase());
@@ -1804,6 +1925,8 @@ void Processor::BeginPlayerTurns(TurnEffects& effects) {
 // Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn(TurnEffects& effects) {
     ValidateRoster();
+    if (effects.world && effects.world->game && &effects.world->game->processor != this)
+        throw std::invalid_argument("world belongs to another processor");
     if (!IsNewTurn() || ActivePlayer() != -1 || phase != -1) {
         throw std::invalid_argument("cannot begin turn during an activation or phase");
     }

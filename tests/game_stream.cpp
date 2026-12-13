@@ -1,4 +1,14 @@
 #include "construction_fixture.hpp"
+#include "c6/world_turn.hpp"
+#include "c6/culture_components.hpp"
+#include "c6/emergency.hpp"
+#include "c6/heroes.hpp"
+#include "c6/monopolies.hpp"
+#include "c6/quests.hpp"
+#include "c6/random_events.hpp"
+#include "c6/trade.hpp"
+#include "c6/unit_activation.hpp"
+#include "c6/weather.hpp"
 #include "c6/capabilities.hpp"
 #include "c6/deals.hpp"
 #include "c6/elimination.hpp"
@@ -176,6 +186,259 @@ struct InstanceHost : Fixture {
         state->game.messages = &messages;
     }
 };
+
+struct Envoys final : influence::EnvoyEffects {
+    Id GetSuzerain(Id) const override { return -1; }
+    Id GetTokensReceived(Id, Id) const override { return 0; }
+    Id GetVirtualTokensReceived(Id, Id) const override { return 0; }
+    Id GetCurrentGovernment(Id) const override { return -1; }
+    bool HasAnyRoute(Id, Id) const override { return false; }
+    Id GetReligionInMajorityOfCities(Id) const override { return -1; }
+    void ChangeTokensReceived(Id, Id, Id) override {}
+    void LogTokenGiven(Id, Id, bool) override {}
+};
+
+void world_registry() {
+    namespace cc = components;
+    InstanceHost f;
+    cc::XP2Context parent;
+    cc::XP2Game owner(parent, [](cc::Group, std::string_view) -> cc::Factory {
+        return [] { return std::make_unique<cc::Component>(); };
+    }, f.config, f.map_rng, f);
+    auto& state = *owner.state;
+    auto& game = state.game;
+    auto& turns = state.processor;
+    auto& world = state.world;
+    f.Attach(state);
+    state.BindWorldTurn(f);
+    check(f.TurnEffects::world == &world && &world.gameplay == &game.gameplay, "owned world binding");
+    const auto untouched = rng(game.gameplay);
+    owner.RegisterComponents();
+    const auto registered = owner.factories.size();
+    Envoys envoys;
+    trade::Manager routes{f.map};
+    world::Quests records;
+    quests::Manager quests{records, state.gameplay, envoys};
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras eras{game, people, f.techs, f.culture, scores};
+    congress::Manager session;
+    diplomacy::Manager diplomacy;
+    emergency::Manager emergencies{session, diplomacy};
+    identity::Context identity;
+    heroes::Manager heroes{identity};
+    auto bind = [&]<class Component>(const char* name, auto& manager, Hash& index, Hash& hash) {
+        check(!Component::Edit(owner), "no live manager before creation");
+        const auto expected = index;
+        Component::RegisterComponent(owner, name,
+            [&manager] { return std::make_unique<Component>(manager); });
+        check(index == expected && index < registered && hash == MakeHash(name) &&
+              owner.factories.at(index).name == name, "re-registration preserves the native index and hash");
+    };
+    bind.operator()<cc::TradeComponent>("TradeManager", routes, owner.trade_index, owner.trade_hash);
+    bind.operator()<cc::QuestsComponent>("GameQuests", quests, owner.quests_index, owner.quests_hash);
+    bind.operator()<cc::ErasComponent>("GameEras", eras, owner.eras_index, owner.eras_hash);
+    bind.operator()<cc::EmergencyComponent>("EmergencyManager", emergencies,
+                                           owner.emergency_index, owner.emergency_hash);
+    bind.operator()<cc::CongressComponent>("WorldCongress", session, owner.congress_index, owner.congress_hash);
+    bind.operator()<cc::HeroesComponent>("HeroesManager", heroes, owner.heroes_index, owner.heroes_hash);
+    using Faith = religion::GameReligionComponent;
+    check(!Faith::Edit(owner), "no religion before creation");
+    Faith::RegisterComponent(owner, "GameReligion", [&] { return std::make_unique<Faith>(f.religions, f.faith); });
+    check(owner.religion_index == 10 && owner.religion_hash == MakeHash("GameReligion") &&
+          owner.factories.size() == registered, "religion registration replaces the original factory");
+    cc::GreatPeopleComponent::RegisterComponent(owner, "GreatPeople", [&] {
+        return cc::GreatPeopleComponent::CreateComponent(game, people);
+    });
+    ResourceClimate fuel;
+    climate::Manager::RegisterComponent(owner, "GameClimate", [&] {
+        return climate::Manager::CreateComponent(owner, fuel);
+    });
+    world::RandomEvents event_state;
+    std::unique_ptr<random_events::Manager> events;
+    random_events::Component::RegisterComponent(owner, "RandomEvents", [&] {
+        events = std::make_unique<random_events::Manager>(*climate::Manager::Edit(owner));
+        return random_events::Component::CreateComponent(event_state, *events);
+    });
+    diplomacy::DiplomaticRelations::RegisterComponent(owner, "DiplomaticRelations",
+                                                      diplomacy::DiplomaticRelations::CreateComponent);
+    monopolies::Manager::RegisterComponent(owner, "GameEconomic", [&] {
+        auto manager = monopolies::Manager::CreateComponent();
+        manager->world = &f.builder;
+        return manager;
+    });
+
+    cc::Map empty{owner};
+    empty.RegisterComponent("absent", [](cc::Map&) { return std::unique_ptr<cc::Component>{}; });
+    check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
+    empty.CreateComponents();
+    check(empty.GetComponentCount() == 1 && !empty.EditComponentByIndex(0), "null map slot retains its index");
+    map_turn::FeatureManager features{f.yields};
+    map_turn::RiverManager rivers{f.yields};
+    owner.resolve_map = [&](std::string_view name) -> cc::MapFactory {
+        if (name == "Feature") return [&](cc::Map&) { return std::make_unique<cc::FeatureComponent>(features); };
+        if (name == "River") return [&](cc::Map&) { return std::make_unique<cc::RiverComponent>(rivers); };
+        return [](cc::Map&) { return std::make_unique<cc::MapComponent>(); };
+    };
+    owner.CreateComponents();
+    check(owner.map->GetComponentCount() == 6 && owner.map->EditComponentByIndex(1) ==
+          owner.map->entries[1].instance.get() && !owner.map->EditComponentByIndex(6) &&
+          !owner.map->EditComponentByIndex(UINT32_MAX), "exact map count and unsigned bounds");
+    auto* route = dynamic_cast<cc::MapComponent*>(owner.map->EditComponentByIndex(0));
+    check(route && route == owner.map->entries[0].instance.get(), "base map turn receiver");
+    route->DoTurn();
+    check(owner.map->GetComponentCount() == 6 && rng(state.gameplay) == untouched, "inert base map turn");
+    check(cc::TradeComponent::Edit(owner) == &routes && cc::QuestsComponent::Edit(owner) == &quests &&
+          cc::ErasComponent::Edit(owner) == &eras && cc::EmergencyComponent::Edit(owner) == &emergencies &&
+          cc::CongressComponent::Edit(owner) == &session && cc::HeroesComponent::Edit(owner) == &heroes &&
+          &Faith::Edit(owner)->world == &f.faith, "component edits resolve borrowed managers");
+    auto reject = [&](auto edit, Hash& index) {
+        auto old = std::exchange(index, 0);
+        check(!edit(owner), "unrelated component type rejected");
+        index = old;
+    };
+    reject(cc::TradeComponent::Edit, owner.trade_index);
+    reject(cc::QuestsComponent::Edit, owner.quests_index);
+    reject(cc::ErasComponent::Edit, owner.eras_index);
+    reject(cc::EmergencyComponent::Edit, owner.emergency_index);
+    reject(cc::CongressComponent::Edit, owner.congress_index);
+    reject(cc::HeroesComponent::Edit, owner.heroes_index);
+    reject(Faith::Edit, owner.religion_index);
+    check(rng(state.gameplay) == untouched, "no registration or lookup draws");
+
+    game.map = &f.map;
+    f.config.start_era = 0x10000;
+    f.config.eras = {{0x10000, 0}};
+    f.config.start_eras = {{0x10000, -4000}};
+    f.config.sync_seed = 3;
+    capabilities::Manager capabilities;
+    capabilities.Initialize(capabilities::Rules{{0x7237dec9u, 0x72ce2afbu}});
+    game.capability_manager = &capabilities;
+    people.eras = {{0, 50}};
+    people.classes.resize(1);
+    people.individuals = {{0, 0}, {0, 0}};
+    people.start_era = 0;
+    game.InitializeGameInstance();
+    for (Id id : {1, 0}) game.ManagerInitializePlayer(id, -1);
+    game.InitializeLocalPlayer();
+    check(game.GetAliveMajors() == std::vector<Id>{1, 0}, "allocation order differs from turn order");
+    eras.Reset();
+    session.Initialize(&world.congress);
+    world.congress.turns_between_sessions = 20;
+    session.rules.baseline = 2;
+    for (Id id : game.GetAliveMajors()) session.players[id].id = id;
+    emergencies.signals.emplace_back(0, congress::Emergency{}, 1);
+    auto& relations = *diplomacy::DiplomaticRelations::Edit(owner);
+    diplomacy::PlayerDiplomacy a, b;
+    a.player = 0;
+    b.player = 1;
+    relations.players[0] = &a;
+    relations.players[1] = &b;
+    relations.SetHasMet(0, 1, 1);
+    relations.grievance_decay_rate = 4;
+    relations.ChangeGrievanceScore(0, 1, 11, 0);
+    fuel.definitions[0] = {4, 500};
+    fuel.ConsumeResource(0, 0, 2, 3, true);
+    auto& climate = *climate::Manager::Edit(owner);
+    routes.temporary.emplace_back();
+    records.current = {{2, 1, 0, 3, 4, 1, 7, -1, -1}, {3, 1, 0, 3, 5, 2, 7, -1, -1}};
+    plot_yield::River river{7, {3}, {{7, 1, 2, true}}};
+    rivers.rivers = {&river};
+    event_state.volcanoes.normal = {{2, 6, 5, {1}, {{6, 2, 1}}}};
+    event_state.configured_realism = 3;
+    event_state.choices.events = {{17}};
+    std::vector<std::string> log;
+    features.reports.revealed_state = [](int, int) { return 2; };
+    features.reports.send = [&](const map_turn::Report& report) {
+        check(!report.active && climate.first_resource_turn == -1, "map expiry before climate");
+        log.emplace_back(report.type == map_turn::Report::Type::eruption ? "eruption" : "flood");
+    };
+    rivers.reports = features.reports;
+    people.report_timeline = [&] {
+        check(climate.first_resource_turn == 7 && routes.temporary.empty() && f.faith.pantheon_player == -1 &&
+              records.current.size() == 2 && people.turn == 8 && state.gameplay_changed,
+              "map, climate and trade precede timeline and the report observes the dirty RNG");
+        log.emplace_back("timeline");
+    };
+    eras.effects.era_changed = [&](Id, Id) {
+        check(f.faith.pantheon_player == 1 && records.completed.size() == 1 && event_state.choices.events.empty() &&
+              a.GetGrievancesFromPlayer(1, relations) == 7 && !emergencies.signals.empty(),
+              "religion, quests, events and grievance decay precede eras and emergency");
+        log.emplace_back("era");
+    };
+    auto& economy = *monopolies::Manager::Edit(owner);
+    heroes::Manager next_heroes{identity};
+    economy.capability = [&](Hash) {
+        check(emergencies.signals.empty() && session.players[1].favor == 2 &&
+              session.players[0].this_co2 == 2 && session.average_last_co2 == 1,
+              "Congress consumes current emissions and awards favor before economy");
+        log.emplace_back("economy");
+        owner.live.at(owner.heroes_index).instance = std::make_unique<cc::HeroesComponent>(next_heroes);
+        return false;
+    };
+    next_heroes.track = [&](int turn, auto players, auto) {
+        check(turn == 8 && players.size() == 2 && players[0].id == 1 && players[1].id == 0,
+              "hero manager receives the live major order");
+        log.emplace_back("heroes");
+    };
+    turns.turn = 7;
+    turns.new_game = false;
+    turns.turn_complete = turns.advance_turn = true;
+    state.gameplay_changed = false;
+    const auto map_before = rng(f.map_rng);
+    f.processor.players[0].valid = true;
+    try {
+        f.processor.BeginTurn(f);
+        throw std::runtime_error("accepted another game's processor");
+    } catch (const std::invalid_argument&) {}
+    check(log.empty() && !state.gameplay_changed && routes.temporary.size() == 1,
+          "foreign processor rejected before any world work");
+    turns.BeginTurn(f);
+    check(log == std::vector<std::string>{"eruption", "eruption", "flood", "timeline", "era", "economy", "heroes"} &&
+          turns.turn == 8 && turns.ActivePlayer() == 0 && world.features.manager == &features &&
+          events->rivers == &rivers && world.relations == &relations && world.economy == &economy &&
+          world.hero_manager == &next_heroes, "ordered world activation resolves each receiver at its call site");
+    check(people.GetAvailablePersonByClass(0) == 1 && state.gameplay.calls == 1 &&
+          state.gameplay.seed == 0xc5531b80 && state.gameplay_changed && rng(f.map_rng) == map_before,
+          "single first-turn timeline draw from the owned synchronous stream");
+    check(routes.turn == 8 && routes.ever_alive == game.GetWasEverAlive() && quests.turn == 8 &&
+          quests.ever_alive == game.GetWasEverAlive() && records.current.empty() &&
+          records.completed.front().id == 4 && events->alive_players == game.GetAlive() &&
+          events->alive_majors == game.GetAliveMajors() && climate.realism == 3 &&
+          event_state.GetExpectedGameTurns() == 500 && world.congress.era == 0 &&
+          session.alive_majors == game.GetAliveMajors(), "current player lists and game settings");
+    const auto after = rng(state.gameplay);
+    state.gameplay_changed = false;
+    routes.temporary.emplace_back();
+    try {
+        turns.BeginTurn(f);
+        throw std::runtime_error("second begin accepted");
+    } catch (const std::invalid_argument&) {}
+    check(routes.temporary.size() == 1 && rng(state.gameplay) == after && !state.gameplay_changed,
+          "rejected duplicate leaves the world and random streams alone");
+    game.InitializeAliveState(1, false);
+    game.InitializeLists();
+    next_heroes.track = {};
+    economy.capability = {};
+    event_state.choices.events = {{9}};
+    capabilities.Initialize(capabilities::Rules{});
+    world.DoBeginTurn(9);
+    check(routes.temporary.empty() && quests.turn == 9 && session.alive_majors == std::vector<Id>{0} &&
+          session.players[0].favor == 2 && event_state.choices.events.size() == 1 &&
+          events->alive_majors == game.GetAliveMajors() && climate.ever_alive_majors == std::vector<Id>{1, 0} &&
+          rng(state.gameplay) == after && !state.gameplay_changed && rng(f.map_rng) == map_before,
+          "changed roster, disabled capabilities and initialized timeline consume no RNG");
+    capabilities.Initialize(capabilities::Rules{{0x72ce2afbu}});
+    events->definitions = {{.type = 0, .effect_operator = random_events::drought, .frequencies = {{3, 1.f}}}};
+    world.DoBeginTurn(10);
+    check(event_state.choices.GetTotalWeight() == 5000 && event_state.choices.events.size() == 2 &&
+          events->history.empty() && state.gameplay_changed && state.gameplay.calls == 2 &&
+          state.gameplay.seed == 0x1bc3e5b9 && rng(f.map_rng) == map_before,
+          "roll 542 selects the no-event entry after the drought weight of ten");
+    GameStream stream{game, f, state.pause, f.deals};
+    stream.run = [](S) {};
+    stream.Uninitialize();
+}
 
 void instance_lifetime() {
     InstanceHost f;
@@ -830,6 +1093,7 @@ int main(int argc, char** argv) try {
         archive(argv[2], false);
         return 0;
     }
+    world_registry();
     instance_lifetime();
     instance_destruction();
     lifecycle();

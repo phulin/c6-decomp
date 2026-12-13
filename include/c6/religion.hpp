@@ -447,6 +447,8 @@ struct GameReligion {
 struct GameReligionComponent final : components::Component {
     GameReligion& game;
     world::Religion& world;
+    static GameReligionComponent* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
     GameReligionComponent(GameReligion& game, world::Religion& world) : game(game), world(world) {}
     void Initialize() override { game.Initialize(world); }
     void Uninitialize() override { game.Uninitialize(); }

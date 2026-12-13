@@ -153,6 +153,9 @@ struct Map {
     Game& parent;
     std::vector<Entry> entries;
     Id RegisterComponent(const char*, MapFactory);
+    Hash live_count = 0;
+    [[nodiscard]] Hash GetComponentCount() const;
+    [[nodiscard]] Component* EditComponentByIndex(Hash);
     virtual void RegisterComponents();
     void CreateComponents();
 };
@@ -200,6 +203,13 @@ struct Game : GameComponents {
     Hash relations_index = UINT32_MAX, relations_hash = 0;
     Hash history_index = UINT32_MAX, history_hash = 0;
     Hash society_index = UINT32_MAX, society_hash = 0;
+    Hash trade_index = UINT32_MAX, trade_hash = 0;
+    Hash religion_index = UINT32_MAX, religion_hash = 0;
+    Hash quests_index = UINT32_MAX, quests_hash = 0;
+    Hash eras_index = UINT32_MAX, eras_hash = 0;
+    Hash emergency_index = UINT32_MAX, emergency_hash = 0;
+    Hash congress_index = UINT32_MAX, congress_hash = 0;
+    Hash heroes_index = UINT32_MAX, heroes_hash = 0;
     Hash economic_index = UINT32_MAX, economic_hash = 0;
     RuleManager rules;
     PlayerSlot players;

@@ -14,6 +14,7 @@ auto& state = *owner.state;
 auto& game = state.game;
 owner.RegisterComponents();
 owner.CreateComponents();
+state.BindWorldTurn(turns);
 // Attach the map, player services and external decisions to game.
 game.InitializeGameInstance();
 initialization::GameStream stream{game, turns, state.pause, deals};
@@ -31,7 +32,8 @@ without a draw. The seed is zero, the reset count is one and the call and
 lock counts are zero. The game archive key is `0x4ffff` from player −1, type
 4 and object 0. The local `c6-re/docs/linux-rng-inventory.md`
 identifies the wrapper edit. The simulator tracks this one changed variable
-on game access, with no tracking for raw references used elsewhere.
+on game access. [World turns](turn.md#game-owned-world-turns) also track
+draws by managers that borrow the stream. Other raw references still bypass tracking.
 Host archive registration, keyed parameters and their cleanup remain
 external, so the constructor and destructor are partial.
 

@@ -42,7 +42,7 @@ rva	implementation	test	status	limits
 0x29d2620	c6::great_people::GreatPeople::CountPeopleAnywhereInTimeline	tests/great_people.cpp candidates	implemented	Valid past and present entries
 0x29d26f0	c6::great_people::GreatPeople::GetMaximumPeopleAllowedInTimeline	tests/great_people.cpp candidates	implemented	Resolved map limits, class unit and belief class indexes
 0x29d28d0	c6::great_people::GreatPeople::FindNewPeopleCandidates	tests/great_people.cpp candidates	implemented	Resolved definition order, equal weights
-0x29d2a30	c6::great_people::GreatPeople::RollNewPerson	tests/great_people.cpp candidates	implemented	Initialized rules and gameplay RNG
+0x29d2a30	c6::great_people::GreatPeople::RollNewPerson	tests/great_people.cpp candidates, tests/game_stream.cpp world_registry	implemented	Initialized rules and gameplay RNG
 0x29d2bb0	c6::great_people::GreatPeople::CalculatePersonCost	tests/great_people.cpp costs	implemented	Resolved era references, supported speed percentages and positive divisor
 0x29d2d30	c6::great_people::GreatPeople::CalculateNewPersonEra	tests/great_people.cpp costs	implemented	-
 0x29d2d50	c6::great_people::GreatPeople::Reset	tests/great_grants.cpp game_lifecycle, world_guarantee	implemented	One empty indexed slot per class.

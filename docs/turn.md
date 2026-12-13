@@ -36,6 +36,53 @@ must preserve the roster and avoid reentrant scheduler calls. Exceptions from
 effects have no rollback guarantee. Integrating this state and the queue
 into `Game`, snapshots and the CLI is separate work.
 
+## Game-owned world turns
+
+For the five-argument [XP2Game constructor](game_components.md), call
+`owner.state->BindWorldTurn(turns, host)` before updating the owned
+processor. The optional `world::Effects*` supplies missing manager calls,
+gameplay queries and subscribers. Without a host, missing callbacks do
+nothing, optional lookups return empty and unresolved predicates return
+false. The game supplies the gameplay stream, map component count, current
+turn and living major order. A different processor rejects the binding
+before starting a round. This guard is local.
+
+The [registry adapters](../include/c6/world_turn.hpp) borrow initialized
+managers. Keep those managers, their player records and their rules alive
+while in use. Set up the same Congress instance with
+`session.Initialize(&owner.state->world.congress)`. Use the game's
+gameplay RNG for the quest manager and the registered climate manager for
+random events. Register feature and river adapters in the map registry.
+The Route, Terrain, Territories and TerritoryBuilder slots can use
+`components::MapComponent` directly. The pinned Linux XP2 relocations at
+`0x3ae2518`, `0x3b05678`, `0x3af3dc8` and `0x3af3c58` all select the
+empty base call at `0x2a426a0`. Other unbound map slots use the host.
+
+The ordering follows `c6-re/docs/linux-turn-progression.md` and the
+pinned XP2 instructions at `0x2a0c460`, `0x2d77fa0` and `0x2a480e0`.
+Each manager lookup uses the registered index at its call site. A
+religion or event adapter can borrow separate world records. Quest
+cleanup uses the manager's own records. The host still provides player
+effects, missing definition inputs and any unsupported manager work.
+See the [function records](functions/world_turn.tsv) for the map
+queries and registration and edit calls. The adapters and the binding
+method are local.
+
+The [two-player test](../tests/game_stream.cpp) runs an advancing turn
+through the processor. It checks map expiry before climate, route cleanup
+before timeline selection, pantheon priority in allocation order, quest
+archival, grievance decay, an era change and emergency cleanup before
+Congress. Replacing the heroes adapter during economic recalculation
+affects that same turn. A duplicate begin leaves the next route intact.
+The direct world calls check updated player lists after elimination,
+disabled capabilities and a weighted no-event result. Seed 3 yields
+`0xc5531b80` on the timeline draw and `0x1bc3e5b9` on the event draw.
+The Great Person selection marks gameplay RNG changed before the timeline
+report. Other nested draws through borrowed RNG references mark it on
+exit from world upkeep or the Congress phase callback. Intermediate
+archive visibility for those draws remains unverified. These are
+synthetic tests with no original engine comparison.
+
 ## Work and decision readiness
 
 The [readiness records](functions/turn_readiness.tsv) use the pinned XP2

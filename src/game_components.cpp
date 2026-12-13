@@ -1,4 +1,6 @@
 #include "c6/game_components.hpp"
+#include "c6/world_turn.hpp"
+#include "c6/religion.hpp"
 #include "c6/culture_components.hpp"
 #include "c6/monopolies.hpp"
 #include "c6/secret_societies.hpp"
@@ -291,7 +293,11 @@ void XP2Map::RegisterComponents() {
 
 // Linux XP2 RVA 0x2a44520
 void Map::CreateComponents() {
-    for (auto& entry : entries) entry.instance = entry.create();
+    live_count = 0;
+    for (auto& entry : entries) {
+        entry.instance = entry.create();
+        ++live_count;
+    }
 }
 
 // Linux XP2 RVA 0x29f5300
@@ -388,6 +394,20 @@ void XP2Game::RegisterComponents() {
             secret_societies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GameEconomic")
             monopolies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "TradeManager")
+            TradeComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GameReligion")
+            religion::GameReligionComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GameQuests")
+            QuestsComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GameEras")
+            ErasComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "EmergencyManager")
+            EmergencyComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "WorldCongress")
+            CongressComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "HeroesManager")
+            HeroesComponent::RegisterComponent(*this, name, resolve(Group::game, name));
         else RegisterComponent(name, resolve(Group::game, name));
     }
     for (const char* name : {

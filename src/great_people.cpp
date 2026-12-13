@@ -1,5 +1,6 @@
 #include "c6/great_people.hpp"
 
+#include "c6/game_instance.hpp"
 #include "c6/great_activation.hpp"
 #include "c6/player_events.hpp"
 #include "c6/pillage.hpp"
@@ -642,7 +643,8 @@ Entry GreatPeople::RollNewPerson(Int type, Int era, bool ignore_map, Int player)
     }
     if (candidates.empty()) return NewTimelineEntry();
     if (!gameplay) throw std::logic_error("missing Great People gameplay RNG");
-    const auto person = ChooseAtRandom(candidates, *gameplay);
+    auto& stream = parent && &parent->gameplay == gameplay ? initialization::EditGameplay(*parent) : *gameplay;
+    const auto person = ChooseAtRandom(candidates, stream);
     const auto actual = GetClassOfIndividual(person);
     if (actual == none) return NewTimelineEntry();
     const auto selected_era = individuals[person].era;
