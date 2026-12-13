@@ -644,6 +644,81 @@ bool StartPosInfo::operator==(const StartPosInfo& other) const noexcept {
     return type == other.type && index == other.index;
 }
 
+// Linux XP2 RVA 0x29fb750
+const std::map<Id, StartPosInfo>& StartPositions::GetStartPositions() const {
+    return game.starts.positions;
+}
+
+// Linux XP2 RVA 0x29fbe20
+StartPosInfo StartPositions::Info(StartType type) {
+    return {type, -1};
+}
+
+// Linux XP2 RVA 0x29fb850
+StartPosInfo StartPositions::RandomMajor() {
+    return Info(StartType::random_major);
+}
+
+// Linux XP2 RVA 0x29fb870
+StartPosInfo StartPositions::RandomMinor() {
+    return Info(StartType::random_minor);
+}
+
+// Linux XP2 RVA 0x2b35b50
+StartPosInfo StartPositions::PlayerInfo(Id player) {
+    return {StartType::player, player};
+}
+
+static Id start_index(const std::map<Hash, Id>& types, Hash key) {
+    if (key >= types.size() && key <= 0x7ff) return -1;
+    return find_index(types, key);
+}
+
+// Linux XP2 RVA 0x2d0f800
+StartPosInfo StartPositions::Info(Leader leader) const {
+    return {StartType::leader, start_index(game.config.leaders, leader.type)};
+}
+
+// Linux XP2 RVA 0x2d0f820
+StartPosInfo StartPositions::Info(Civilization civ) const {
+    return {StartType::civilization, start_index(game.config.civilizations, civ.type)};
+}
+
+// Linux XP2 RVA 0x29fb770
+Id StartPositions::GetStartPositionCount(Leader leader) const {
+    return game.starts.GetStartPositionCount(Info(leader));
+}
+
+// Linux XP2 RVA 0x29fb7a0
+Id StartPositions::GetStartPositionByIndex(Id index, Leader leader) const {
+    return game.starts.GetStartPositionByIndex(index, Info(leader));
+}
+
+// Linux XP2 RVA 0x29fb7e0
+Id StartPositions::GetStartPositionCount(Civilization civ) const {
+    return game.starts.GetStartPositionCount(Info(civ));
+}
+
+// Linux XP2 RVA 0x29fb810
+Id StartPositions::GetStartPositionByIndex(Id index, Civilization civ) const {
+    return game.starts.GetStartPositionByIndex(index, Info(civ));
+}
+
+// Linux XP2 RVA 0x2b32f20
+void StartPositions::SetStartPosition(Id plot, Id player) {
+    game.SetStartPosition(plot, PlayerInfo(player));
+}
+
+// Linux XP2 RVA 0x2d670f0
+void StartPositions::SetStartPosition(Id plot, Leader leader) {
+    game.SetStartPosition(plot, Info(leader));
+}
+
+// Linux XP2 RVA 0x2d67130
+void StartPositions::SetStartPosition(Id plot, Civilization civ) {
+    game.SetStartPosition(plot, Info(civ));
+}
+
 // Linux XP2 RVA 0x2d0f390
 Id StartPositioner::GetStartPosition(StartPosInfo info) const {
     for (const auto& [plot, value] : positions) {
@@ -723,7 +798,7 @@ void Initializer::SetLocation(Id id, PlotCoord location) {
     if (configured != location) {
         if (!map) throw std::logic_error("setting a start position requires a map");
         if (location.IsValid()) {
-            SetStartPosition(map->GetPlotIndex(location), {StartType::player, id});
+            StartPositions{*this}.SetStartPosition(map->GetPlotIndex(location), id);
         } else if (configured.IsValid()) {
             ClearStartPosition(map->GetPlotIndex(configured));
         }
@@ -768,13 +843,14 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
     if (config.world_builder) return true;
     if (!map) throw std::logic_error("starting positions require a generated map");
     const auto settler_type = static_cast<Id>(MakeHash("UNIT_SETTLER"));
-    const bool initially_empty = starts.positions.empty();
+    const StartPositions positions{*this};
+    const bool initially_empty = positions.GetStartPositions().empty();
     bool missing_plot = false;
-    const auto choose = [&](StartPosInfo info) {
-        const Id count = starts.GetStartPositionCount(info);
+    const auto choose = [&](const auto& source, auto info) {
+        const Id count = source.GetStartPositionCount(info);
         if (!count) return Id{-1};
         const Id index = count == 1 ? 0 : GetRandNum(static_cast<std::uint16_t>(count));
-        return starts.GetStartPositionByIndex(index, info);
+        return source.GetStartPositionByIndex(index, info);
     };
     for (Id id : lists.alive) {
         const auto& slot = config.slots[id];
@@ -793,13 +869,13 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
         } else if (slot.position.IsValid() && map->GetPlot(slot.position)) {
             SetLocation(id, slot.position);
         } else {
-            Id plot = choose({StartType::leader, find_index(config.leaders, slot.leader)});
+            Id plot = choose(positions, StartPositions::Leader{slot.leader});
             if (plot == -1) {
-                plot = choose({StartType::civilization, find_index(config.civilizations, slot.civilization)});
+                plot = choose(positions, StartPositions::Civilization{slot.civilization});
             }
             if (plot == -1) {
                 if (slot.level == free_cities) continue;
-                plot = choose({slot.IsMajor() ? StartType::random_major : StartType::random_minor});
+                plot = choose(starts, slot.IsMajor() ? positions.RandomMajor() : positions.RandomMinor());
             }
             if (map->IsPlot(plot)) SetLocation(id, map->GetPlotXY(plot));
             else missing_plot = true;

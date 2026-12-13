@@ -119,6 +119,39 @@ struct Host : MapScripts, MapLua, Effects {
     }
 };
 
+void test_typed_starts() {
+    Host h;
+    StartPositions positions{h.game};
+    h.config.leaders = {{3000, 1}, {3010, 0}, {300, 2}};
+    h.config.civilizations = {{3000, 0}, {3010, 1}};
+    const StartPositions::Leader leader{3000};
+    const StartPositions::Civilization civ{3000};
+    expect(positions.Info(leader) == StartPosInfo{StartType::leader, 1} &&
+           positions.Info(civ) == StartPosInfo{StartType::civilization, 0} &&
+           positions.Info(StartPositions::Leader{none}) == StartPosInfo{StartType::leader, -1} &&
+           positions.Info(StartPositions::Leader{300}).index == -1 &&
+           positions.Info(StartPositions::Civilization{1}).index == 1, "resolve typed hashes or indices");
+    expect(positions.RandomMajor() == StartPosInfo{StartType::random_major, -1} &&
+           positions.RandomMinor() == StartPosInfo{StartType::random_minor, -1} &&
+           positions.Info(StartType::empty) == StartPosInfo{StartType::empty, -1} &&
+           positions.PlayerInfo(5) == StartPosInfo{StartType::player, 5}, "start tags");
+    const auto& tree = positions.GetStartPositions();
+    positions.SetStartPosition(5, leader);
+    positions.SetStartPosition(8, civ);
+    positions.SetStartPosition(12, 5);
+    expect(&tree == &h.game.starts.positions && tree.size() == 3 &&
+           h.config.slots[5].position == PlotCoord{2, 1}, "write through to player configuration");
+    h.game.starts.positions[3] = positions.Info(leader);
+    h.game.starts.positions[11] = positions.Info(civ);
+    expect(positions.GetStartPositionCount(leader) == 2 && positions.GetStartPositionCount(civ) == 2 &&
+           positions.GetStartPositionByIndex(0, leader) == 3 &&
+           positions.GetStartPositionByIndex(1, leader) == 5 &&
+           positions.GetStartPositionByIndex(-1, civ) == 8 &&
+           positions.GetStartPositionByIndex(1, civ) == 11 &&
+           positions.GetStartPositionByIndex(2, civ) == -1 && !h.gameplay.calls &&
+           !h.map_random.calls, "typed queries preserve tree order without draws");
+}
+
 void test_lifetime() {
     Host h;
     {
@@ -312,6 +345,7 @@ void test_script_order() {
 
 int main() {
     try {
+        test_typed_starts();
         test_lifetime();
         test_map_random();
         test_map_data();

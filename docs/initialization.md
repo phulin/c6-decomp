@@ -15,7 +15,9 @@ two distinct Random streams and an Effects implementation. Keep these objects
 alive throughout setup. Use a fresh processor and initializer for a fresh game.
 The setup model borrows the generated geometry through `map`. Assign it before
 player start selection. The map generator can write `parameters`, install
-starting plots through `SetStartPosition` and use both streams. The existing
+starting plots through `SetStartPosition` and use both streams. The host can
+[divide starting regions and query plot fertility](start_regions.md) on
+the generated terrain before choosing player starts. The existing
 CLI setup command and snapshots are independent.
 
 If `Initializer::visibility` is bound, supply the map by the end of the

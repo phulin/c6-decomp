@@ -109,6 +109,7 @@ cpp_checks!(turn);
 cpp_checks!(messages);
 cpp_checks!(initialization);
 cpp_checks!(map_generation);
+cpp_checks!(start_regions);
 cpp_checks!(regions);
 cpp_checks!(game_components);
 cpp_checks!(starting_grants);

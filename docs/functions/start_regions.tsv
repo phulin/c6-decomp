@@ -1,0 +1,80 @@
+rva	implementation	test	status	limits
+0x29fb750	c6::initialization::StartPositions::GetStartPositions	tests/map_generation.cpp test_typed_starts	implemented	-
+0x29fb770	c6::initialization::StartPositions::GetStartPositionCount	tests/map_generation.cpp test_typed_starts	implemented	Leader type. Dense indices and supplied unique hashes.
+0x29fb7a0	c6::initialization::StartPositions::GetStartPositionByIndex	tests/map_generation.cpp test_typed_starts	implemented	Leader type.
+0x29fb7e0	c6::initialization::StartPositions::GetStartPositionCount	tests/map_generation.cpp test_typed_starts	implemented	Civilization type. Dense indices and supplied unique hashes.
+0x29fb810	c6::initialization::StartPositions::GetStartPositionByIndex	tests/map_generation.cpp test_typed_starts	implemented	Civilization type.
+0x29fb850	c6::initialization::StartPositions::RandomMajor	tests/map_generation.cpp test_typed_starts	implemented	-
+0x29fb870	c6::initialization::StartPositions::RandomMinor	tests/map_generation.cpp test_typed_starts	implemented	-
+0x29fbe20	c6::initialization::StartPositions::Info	tests/map_generation.cpp test_typed_starts	implemented	Start type.
+0x2b32f20	c6::initialization::StartPositions::SetStartPosition	tests/map_generation.cpp test_typed_starts	implemented	Player ID.
+0x2b35b50	c6::initialization::StartPositions::PlayerInfo	tests/map_generation.cpp test_typed_starts	implemented	-
+0x2ccd690	c6::initialization::StartRegions::GetMajorStartRegions	tests/start_regions.cpp lifetime	implemented	-
+0x2ccd6c0	c6::initialization::StartRegions::GetMinorStartRegions	tests/start_regions.cpp lifetime	implemented	-
+0x2ccd6e0	c6::initialization::StartRegion::GetBoundaries	tests/start_regions.cpp records	implemented	-
+0x2ccd6f0	c6::initialization::StartRegion::GetLandmassID	tests/start_regions.cpp records	implemented	-
+0x2ccd700	c6::initialization::StartRegions::GetOceanStartTile	tests/start_regions.cpp lifetime	implemented	Valid ocean index.
+0x2d03db0	c6::initialization::StartRegion::StartRegion	tests/start_regions.cpp records	implemented	-
+0x2d03df0	c6::initialization::StartRegion::Initialize	tests/start_regions.cpp records	implemented	Native bool unused. Retains bounds.
+0x2d03e10	c6::initialization::StartRegion::ChangePlotCount	tests/start_regions.cpp records	implemented	-
+0x2d03e20	c6::initialization::StartRegion::GetContinentType	tests/start_regions.cpp records	implemented	-
+0x2d03e30	c6::initialization::StartRegion::SetContinentType	tests/start_regions.cpp records	implemented	-
+0x2d03e40	c6::initialization::StartRegion::GetFertility	tests/start_regions.cpp records	implemented	-
+0x2d03e50	c6::initialization::StartRegion::SetFertility	tests/start_regions.cpp records	implemented	-
+0x2d03e60	c6::initialization::StartRegion::SetBoundaries	tests/start_regions.cpp records	implemented	-
+0x2d0cd10	c6::initialization::StartRegions::StartRegions	tests/start_regions.cpp lifetime	implemented	One positioner per initialized map.
+0x2d0cde0	c6::initialization::StartRegions::Uninitialize	tests/start_regions.cpp lifetime	implemented	Per-simulation caches. Tundra fields retained.
+0x2d0cf40	c6::initialization::StartRegions::Initialize	tests/start_regions.cpp lifetime	implemented	Host supplies global parameters and loaded definitions.
+0x2d0d140	c6::initialization::StartRegions::DivideMapIntoMajorRegions	tests/start_regions.cpp generation	implemented	Live terrain and yield layers. External script selects starts.
+0x2d0d1d0	c6::initialization::StartRegions::ComputeTileFertilityValues	tests/start_regions.cpp areas	implemented	Requires stamped continents. Omits transient increments discarded with the native per-plot copy.
+0x2d0d310	c6::initialization::StartRegions::FindLargestLandmass	tests/start_regions.cpp areas	implemented	Supply occupied landmasses in container order.
+0x2d0d3e0	c6::initialization::StartRegions::CreateMajorRegions	tests/start_regions.cpp areas	implemented	-
+0x2d0d540	c6::initialization::StartRegions::ComputeNumMajorDivisionsNeeded	tests/start_regions.cpp planning	implemented	Heap fallback tie order unverified.
+0x2d0d5c0	c6::initialization::StartRegions::DivideMajorRegions	tests/start_regions.cpp chopping	implemented	-
+0x2d0d660	c6::initialization::StartRegions::DivideMapIntoMinorRegions	tests/start_regions.cpp generation	implemented	Host registers major starts before the minor pass.
+0x2d0d750	c6::initialization::StartRegions::RecomputeRegionFertility	tests/start_regions.cpp generation	implemented	-
+0x2d0d900	c6::initialization::StartRegions::ComputeNumMinorDivisionsNeeded	tests/start_regions.cpp planning	implemented	Heap fallback tie order unverified.
+0x2d0d980	c6::initialization::StartRegions::DivideMinorRegions	tests/start_regions.cpp chopping	implemented	-
+0x2d0da20	c6::initialization::StartRegions::MarkMajorRegionUsed	tests/start_regions.cpp lifetime	implemented	Valid region index.
+0x2d0da40	c6::initialization::StartRegions::PlaceOceanStartCivs	tests/start_regions.cpp ocean	implemented	Host supplies land starts. Heap fallback tie order unverified.
+0x2d0def0	c6::initialization::StartRegions::FindNearestCiv	tests/start_regions.cpp ocean	implemented	-
+0x2d0e020	c6::initialization::StartRegions::GetTotalOceanStartCandidates	tests/start_regions.cpp ocean	implemented	-
+0x2d0e110	c6::initialization::StartRegions::GetTotalMapFertility	tests/start_regions.cpp areas	implemented	-
+0x2d0e160	c6::initialization::StartRegions::GetTotalMajorRegionFertility	tests/start_regions.cpp areas	implemented	-
+0x2d0e1b0	c6::initialization::StartRegions::GetNumDivisionsPlanned	tests/start_regions.cpp planning	implemented	-
+0x2d0e240	c6::initialization::StartRegions::GetPlotFertility	tests/start_regions.cpp fertility	implemented	Supply fresh water query, populated plot layers, grant graphs and rules.
+0x2d0e6d0	c6::initialization::StartRegions::AddAreaInfo	tests/start_regions.cpp areas	implemented	-
+0x2d0e820	c6::initialization::StartRegions::DivideContinentIntoRegions	tests/start_regions.cpp chopping	implemented	-
+0x2d0e830	c6::initialization::StartRegions::SubdivideRegion	tests/start_regions.cpp chopping	implemented	-
+0x2d0ea50	c6::initialization::StartRegions::ChopIntoTwoRegions	tests/start_regions.cpp chopping	implemented	-
+0x2d0ec90	c6::initialization::StartRegions::ChopIntoThreeRegions	tests/start_regions.cpp chopping	implemented	-
+0x2d0ecd0	c6::initialization::StartRegions::ComputeRowFertility	tests/start_regions.cpp chopping	implemented	-
+0x2d0edd0	c6::initialization::StartRegions::IsTooCloseToRegionEdge	tests/start_regions.cpp penalties	implemented	Checked access for one-past index. Uses Y on all four edges.
+0x2d0eee0	c6::initialization::StartRegions::GetRegionEdgePenalty	tests/start_regions.cpp penalties	implemented	Ordinary map coordinates. Checked access for one-past index.
+0x2d0f040	c6::initialization::StartRegions::GetTooCloseFertilityPenalty	tests/start_regions.cpp penalties	implemented	-
+0x2d0f800	c6::initialization::StartPositions::Info	tests/map_generation.cpp test_typed_starts	implemented	Leader type. Supply dense unique definition mapping.
+0x2d0f820	c6::initialization::StartPositions::Info	tests/map_generation.cpp test_typed_starts	implemented	Civilization type. Supply dense unique definition mapping.
+0x2d0fd80	c6::initialization::StartRegions::MoreFertileMajor	tests/start_regions.cpp planning	implemented	-
+0x2d10660	c6::initialization::StartRegions::MoreFertileMinor	tests/start_regions.cpp planning	implemented	-
+0x2d11170	c6::initialization::StartRegions::MoreDistant	tests/start_regions.cpp ocean	implemented	-
+0x2d113b0	c6::initialization::StartRegions::MatchesContinent	tests/start_regions.cpp areas	implemented	-
+0x2d11850	c6::initialization::StartRegions::MoreFertileArea	tests/start_regions.cpp areas	implemented	-
+0x2d12040	c6::initialization::StartRegions::MajorDivisionPriority	tests/start_regions.cpp planning	implemented	-
+0x2d12940	c6::initialization::StartRegions::MinorDivisionPriority	tests/start_regions.cpp planning	implemented	-
+0x2d12d00	c6::initialization::StartRegions::SameArea	tests/start_regions.cpp areas	implemented	-
+0x2d12ef0	c6::initialization::StartRegion::SetUsed	tests/start_regions.cpp records	implemented	-
+0x2d12f00	c6::initialization::StartRegion::SetNumDivisions	tests/start_regions.cpp records	implemented	-
+0x2d12f90	c6::initialization::StartRegion::GetNumDivisions	tests/start_regions.cpp records	implemented	-
+0x2d13020	c6::initialization::StartRegion::SetLandmassID	tests/start_regions.cpp records	implemented	-
+0x2d13040	c6::initialization::StartRegion::ChangeNumDivisions	tests/start_regions.cpp records	implemented	-
+0x2d130a0	c6::initialization::StartRegion::SetChoppedNorthEdge	tests/start_regions.cpp records	implemented	-
+0x2d130b0	c6::initialization::StartRegion::SetChoppedSouthEdge	tests/start_regions.cpp records	implemented	-
+0x2d130c0	c6::initialization::StartRegion::SetChoppedEastEdge	tests/start_regions.cpp records	implemented	-
+0x2d130d0	c6::initialization::StartRegion::SetChoppedWestEdge	tests/start_regions.cpp records	implemented	-
+0x2d130f0	c6::initialization::ContinentStartInfo::ContinentStartInfo	tests/start_regions.cpp records	implemented	-
+0x2d13150	c6::initialization::StartRegion::WasChoppedNorthEdge	tests/start_regions.cpp records	implemented	-
+0x2d13160	c6::initialization::StartRegion::WasChoppedSouthEdge	tests/start_regions.cpp records	implemented	-
+0x2d13170	c6::initialization::StartRegion::WasChoppedEastEdge	tests/start_regions.cpp records	implemented	-
+0x2d13180	c6::initialization::StartRegion::WasChoppedWestEdge	tests/start_regions.cpp records	implemented	-
+0x2d670f0	c6::initialization::StartPositions::SetStartPosition	tests/map_generation.cpp test_typed_starts	implemented	Leader type.
+0x2d67130	c6::initialization::StartPositions::SetStartPosition	tests/map_generation.cpp test_typed_starts	implemented	Civilization type.

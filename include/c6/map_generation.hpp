@@ -7,6 +7,28 @@
 
 namespace c6::initialization {
 
+// Map script and initializer entry points share the explicit start tree.
+struct StartPositions {
+    struct Leader { Hash type; };
+    struct Civilization { Hash type; };
+    Initializer& game;
+
+    [[nodiscard]] const std::map<Id, StartPosInfo>& GetStartPositions() const;
+    [[nodiscard]] static StartPosInfo Info(StartType type);
+    [[nodiscard]] static StartPosInfo RandomMajor();
+    [[nodiscard]] static StartPosInfo RandomMinor();
+    [[nodiscard]] static StartPosInfo PlayerInfo(Id player);
+    [[nodiscard]] StartPosInfo Info(Leader) const;
+    [[nodiscard]] StartPosInfo Info(Civilization) const;
+    [[nodiscard]] Id GetStartPositionCount(Leader) const;
+    [[nodiscard]] Id GetStartPositionCount(Civilization) const;
+    [[nodiscard]] Id GetStartPositionByIndex(Id index, Leader) const;
+    [[nodiscard]] Id GetStartPositionByIndex(Id index, Civilization) const;
+    void SetStartPosition(Id plot, Id player);
+    void SetStartPosition(Id plot, Leader);
+    void SetStartPosition(Id plot, Civilization);
+};
+
 struct MapDefinition {
     Hash type;
     Id width, height;
