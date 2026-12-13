@@ -1,5 +1,64 @@
 #pragma once
 
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <vector>
+
+namespace c6::weighted {
+using Roll = std::function<std::uint16_t(std::uint16_t, const char*)>;
+
+enum class Civic : std::int32_t {};
+enum class Direction : std::int32_t {};
+enum class Discussion : std::int32_t {};
+enum class District : std::int32_t {};
+enum class GreatPersonClass : std::int32_t {};
+enum class NamedDesert : std::int32_t {};
+enum class NamedLake : std::int32_t {};
+enum class NamedMountain : std::int32_t {};
+enum class NamedOcean : std::int32_t {};
+enum class NamedSea : std::int32_t {};
+enum class NamedVolcano : std::int32_t {};
+enum class Tech : std::int32_t {};
+enum class Unit : std::int32_t {};
+
+template<class T, unsigned InlineCount>
+struct WeightedVector {
+    using Value = T;
+    struct Element {
+        T value{};
+        std::int32_t weight = 0;
+    };
+    std::vector<Element> items;
+
+    [[nodiscard]] std::int32_t GetTotalWeight() const {
+        std::uint32_t sum = 0;
+        for (const auto& item : items) sum += item.weight;
+        return static_cast<std::int32_t>(sum);
+    }
+    [[nodiscard]] T ChooseByWeight(const Roll& roll, const char* label) const {
+        std::uint32_t left = roll(static_cast<std::uint16_t>(GetTotalWeight()), label);
+        T value{};
+        for (const auto& item : items) {
+            value = item.value;
+            left -= item.weight;
+            if (static_cast<std::int32_t>(left) < 0) break;
+        }
+        return value;
+    }
+    [[nodiscard]] T ChooseAtRandom(const Roll& roll, const char* label) const {
+        return items.at(roll(static_cast<std::uint16_t>(items.size()), label)).value;
+    }
+    T RemoveAtRandom(const Roll& roll, const char* label) {
+        const auto index = roll(static_cast<std::uint16_t>(items.size()), label);
+        T value = items.at(index).value;
+        items.erase(items.begin() + index);
+        return value;
+    }
+};
+
+} // namespace c6::weighted
+
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int> *, 1>
 namespace GameCore::Utilities {
@@ -214,8 +273,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // No separate body
     void SetWeight(unsigned int, int);
-    // XP2 declaration 0x2976860  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x2974850
     unsigned int push_back(const GameCore::DirectionTypes & element, int iWeight);
     // No separate body
@@ -246,8 +303,6 @@ public:
     GameCore::DirectionTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     GameCore::DirectionTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x29748a0  stock weighted
-    GameCore::DirectionTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::DirectionTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -339,8 +394,6 @@ public:
     GameCore::DiscussionTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     GameCore::DiscussionTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2c4fa30  stock weighted
-    GameCore::DiscussionTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::DiscussionTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -404,8 +457,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // No separate body
     void SetWeight(unsigned int, int);
-    // XP2 declaration 0x2bea640  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x2704980
     unsigned int push_back(const GameCore::DistrictTypes & element, int iWeight);
     // XP2 declaration 0x2c9a700
@@ -434,10 +485,6 @@ public:
     GameCore::DistrictTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
     // XP2 declaration 0x27049d0
     GameCore::DistrictTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
-    // XP2 declaration 0x2c9a690  stock weighted
-    GameCore::DistrictTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
-    // XP2 declaration 0x2bea460  stock weighted
-    GameCore::DistrictTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::DistrictTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -529,8 +576,6 @@ public:
     GameCore::GreatPersonClassTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     GameCore::GreatPersonClassTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2c97140  stock weighted
-    GameCore::GreatPersonClassTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::GreatPersonClassTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -622,8 +667,6 @@ public:
     void StableSortItems();
     // No separate body
     GameCore::NamedDesertTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2df2b10  stock weighted
-    GameCore::NamedDesertTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::NamedDesertTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -717,8 +760,6 @@ public:
     void StableSortItems();
     // No separate body
     GameCore::NamedLakeTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2df2d80  stock weighted
-    GameCore::NamedLakeTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::NamedLakeTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -812,8 +853,6 @@ public:
     void StableSortItems();
     // No separate body
     GameCore::NamedMountainTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2df2c40  stock weighted
-    GameCore::NamedMountainTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::NamedMountainTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -907,8 +946,6 @@ public:
     void StableSortItems();
     // No separate body
     GameCore::NamedOceanTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2df2ec0  stock weighted
-    GameCore::NamedOceanTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::NamedOceanTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -1002,8 +1039,6 @@ public:
     void StableSortItems();
     // No separate body
     GameCore::NamedSeaTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2df3000  stock weighted
-    GameCore::NamedSeaTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::NamedSeaTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -1097,8 +1132,6 @@ public:
     void StableSortItems();
     // No separate body
     GameCore::NamedVolcanoTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2dd96f0  stock weighted
-    GameCore::NamedVolcanoTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::NamedVolcanoTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -1574,8 +1607,6 @@ public:
     GameCore::UnitTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     GameCore::UnitTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2c987b0  stock weighted
-    GameCore::UnitTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     GameCore::UnitTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -1762,8 +1793,6 @@ public:
     void StableSortItems();
     // No separate body
     const char * ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x294d280  stock weighted
-    const char * ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     const char * RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -1829,8 +1858,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // No separate body
     void SetWeight(unsigned int, int);
-    // XP2 declaration 0x2b08f80  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x2b07a80
     unsigned int push_back(const int & element, int iWeight);
     // No separate body
@@ -1861,8 +1888,6 @@ public:
     int ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2b07ad0  stock weighted
-    int ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -1924,8 +1949,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // No separate body
     void SetWeight(unsigned int, int);
-    // XP2 declaration 0x29ff330  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x29fee30
     unsigned int push_back(const std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > & element, int iWeight);
     // No separate body
@@ -1956,8 +1979,6 @@ public:
     std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x29feea0  stock weighted
-    std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -2023,8 +2044,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // No separate body
     void SetWeight(unsigned int, int);
-    // XP2 declaration 0x29feb50  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x29fc9e0
     unsigned int push_back(const unsigned int & element, int iWeight);
     // No separate body
@@ -2055,8 +2074,6 @@ public:
     unsigned int ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     unsigned int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x29fca20  stock weighted
-    unsigned int ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     unsigned int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -2118,8 +2135,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // No separate body
     void SetWeight(unsigned int, int);
-    // XP2 declaration 0x2a04860  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x2a02490
     unsigned int push_back(const unsigned int & element, int iWeight);
     // No separate body
@@ -2150,8 +2165,6 @@ public:
     unsigned int ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
     unsigned int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
-    // XP2 declaration 0x2a024d0  stock weighted
-    unsigned int ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName);
     // No separate body
     unsigned int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
     // No separate body
@@ -2283,8 +2296,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // XP2 declaration 0x297b020
     void SetWeight(unsigned int iIndex, int iWeight);
-    // XP2 declaration 0x2980620  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x297aec0
     unsigned int push_back(const GameCore::CivicTypes & element, int iWeight);
     // XP2 declaration 0x2c99490
@@ -2728,8 +2739,6 @@ public:
     void IncreaseWeight(unsigned int, int);
     // XP2 declaration 0x2a2e7e0
     void SetWeight(unsigned int iIndex, int iWeight);
-    // XP2 declaration 0x2a316f0  stock weighted
-    int GetTotalWeight();
     // XP2 declaration 0x2a2e680
     unsigned int push_back(const GameCore::TechTypes & element, int iWeight);
     // XP2 declaration 0x2c99df0

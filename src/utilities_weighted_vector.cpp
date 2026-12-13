@@ -1,3 +1,59 @@
+#include "c6/utilities_weighted_vector.hpp"
+
+namespace c6::weighted {
+
+// Linux XP2 RVA 0x2980620
+template std::int32_t WeightedVector<Civic, 1>::GetTotalWeight() const;
+// Linux XP2 RVA 0x2976860
+template std::int32_t WeightedVector<Direction, 1>::GetTotalWeight() const;
+// Linux XP2 RVA 0x29748a0
+template Direction WeightedVector<Direction, 1>::ChooseByWeight(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2c4fa30
+template Discussion WeightedVector<Discussion, 1>::RemoveAtRandom(const Roll&, const char*);
+// Linux XP2 RVA 0x2bea640
+template std::int32_t WeightedVector<District, 1>::GetTotalWeight() const;
+// Linux XP2 RVA 0x2c9a690
+template District WeightedVector<District, 1>::RemoveAtRandom(const Roll&, const char*);
+// Linux XP2 RVA 0x2bea460
+template District WeightedVector<District, 1>::ChooseByWeight(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2c97140
+template GreatPersonClass WeightedVector<GreatPersonClass, 1>::RemoveAtRandom(const Roll&, const char*);
+// Linux XP2 RVA 0x2df2b10
+template NamedDesert WeightedVector<NamedDesert, 1>::ChooseAtRandom(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2df2d80
+template NamedLake WeightedVector<NamedLake, 1>::ChooseAtRandom(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2df2c40
+template NamedMountain WeightedVector<NamedMountain, 1>::ChooseAtRandom(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2df2ec0
+template NamedOcean WeightedVector<NamedOcean, 1>::ChooseAtRandom(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2df3000
+template NamedSea WeightedVector<NamedSea, 1>::ChooseAtRandom(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2dd96f0
+template NamedVolcano WeightedVector<NamedVolcano, 1>::ChooseAtRandom(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2a316f0
+template std::int32_t WeightedVector<Tech, 1>::GetTotalWeight() const;
+// Linux XP2 RVA 0x2c987b0
+template Unit WeightedVector<Unit, 1>::RemoveAtRandom(const Roll&, const char*);
+// Linux XP2 RVA 0x294d280
+template const char* WeightedVector<const char*, 1>::ChooseAtRandom(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2b08f80
+template std::int32_t WeightedVector<std::int32_t, 20>::GetTotalWeight() const;
+// Linux XP2 RVA 0x2b07ad0
+template std::int32_t WeightedVector<std::int32_t, 20>::ChooseByWeight(const Roll&, const char*) const;
+// Linux XP2 RVA 0x29ff330
+template std::int32_t WeightedVector<std::string, 1>::GetTotalWeight() const;
+// Linux XP2 RVA 0x29feea0
+template std::string WeightedVector<std::string, 1>::ChooseByWeight(const Roll&, const char*) const;
+// Linux XP2 RVA 0x29feb50
+template std::int32_t WeightedVector<std::uint32_t, 1>::GetTotalWeight() const;
+// Linux XP2 RVA 0x29fca20
+template std::uint32_t WeightedVector<std::uint32_t, 1>::ChooseByWeight(const Roll&, const char*) const;
+// Linux XP2 RVA 0x2a04860
+template std::int32_t WeightedVector<std::uint32_t, 25>::GetTotalWeight() const;
+// Linux XP2 RVA 0x2a024d0
+template std::uint32_t WeightedVector<std::uint32_t, 25>::ChooseByWeight(const Roll&, const char*) const;
+
+} // namespace c6::weighted
 
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int> *, 1>
@@ -97,10 +153,6 @@ GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1>::WeightedVector
 GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1>::~WeightedVector() {
     throw "TODO: reconstruct 0x2974930";
 }
-// XP2 pending 0x2976860
-int GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x2976860";
-}
 // XP2 pending 0x2974850
 unsigned int GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1>::push_back(const GameCore::DirectionTypes & element, int iWeight) {
     throw "TODO: reconstruct 0x2974850";
@@ -108,10 +160,6 @@ unsigned int GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1>::p
 // XP2 pending 0x2974890
 int GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2974890";
-}
-// XP2 pending 0x29748a0
-GameCore::DirectionTypes GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1>::ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x29748a0";
 }
 #endif // XP2 scaffold
 
@@ -141,10 +189,6 @@ GameCore::Utilities::WeightedVector<GameCore::DiscussionTypes, 1>::~WeightedVect
 unsigned int GameCore::Utilities::WeightedVector<GameCore::DiscussionTypes, 1>::push_back(const GameCore::DiscussionTypes & element, int iWeight) {
     throw "TODO: reconstruct 0x2c4f9f0";
 }
-// XP2 pending 0x2c4fa30
-GameCore::DiscussionTypes GameCore::Utilities::WeightedVector<GameCore::DiscussionTypes, 1>::RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2c4fa30";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -169,10 +213,6 @@ GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::WeightedVector(
 GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::~WeightedVector() {
     throw "TODO: reconstruct 0x2704a20";
 }
-// XP2 pending 0x2bea640
-int GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x2bea640";
-}
 // XP2 pending 0x2704980
 unsigned int GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::push_back(const GameCore::DistrictTypes & element, int iWeight) {
     throw "TODO: reconstruct 0x2704980";
@@ -188,14 +228,6 @@ int GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::size() cons
 // XP2 pending 0x27049d0
 GameCore::DistrictTypes GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
     throw "TODO: reconstruct 0x27049d0";
-}
-// XP2 pending 0x2c9a690
-GameCore::DistrictTypes GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2c9a690";
-}
-// XP2 pending 0x2bea460
-GameCore::DistrictTypes GameCore::Utilities::WeightedVector<GameCore::DistrictTypes, 1>::ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2bea460";
 }
 #endif // XP2 scaffold
 
@@ -233,10 +265,6 @@ void GameCore::Utilities::WeightedVector<GameCore::GreatPersonClassTypes, 1>::cl
 int GameCore::Utilities::WeightedVector<GameCore::GreatPersonClassTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2c97130";
 }
-// XP2 pending 0x2c97140
-GameCore::GreatPersonClassTypes GameCore::Utilities::WeightedVector<GameCore::GreatPersonClassTypes, 1>::RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2c97140";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -268,10 +296,6 @@ unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedDesertTypes, 1>:
 // XP2 pending 0x2df2ad0
 int GameCore::Utilities::WeightedVector<GameCore::NamedDesertTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2df2ad0";
-}
-// XP2 pending 0x2df2b10
-GameCore::NamedDesertTypes GameCore::Utilities::WeightedVector<GameCore::NamedDesertTypes, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2df2b10";
 }
 #endif // XP2 scaffold
 
@@ -305,10 +329,6 @@ unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedLakeTypes, 1>::p
 int GameCore::Utilities::WeightedVector<GameCore::NamedLakeTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2df2d40";
 }
-// XP2 pending 0x2df2d80
-GameCore::NamedLakeTypes GameCore::Utilities::WeightedVector<GameCore::NamedLakeTypes, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2df2d80";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -340,10 +360,6 @@ unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedMountainTypes, 1
 // XP2 pending 0x2df2c00
 int GameCore::Utilities::WeightedVector<GameCore::NamedMountainTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2df2c00";
-}
-// XP2 pending 0x2df2c40
-GameCore::NamedMountainTypes GameCore::Utilities::WeightedVector<GameCore::NamedMountainTypes, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2df2c40";
 }
 #endif // XP2 scaffold
 
@@ -377,10 +393,6 @@ unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedOceanTypes, 1>::
 int GameCore::Utilities::WeightedVector<GameCore::NamedOceanTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2df2e80";
 }
-// XP2 pending 0x2df2ec0
-GameCore::NamedOceanTypes GameCore::Utilities::WeightedVector<GameCore::NamedOceanTypes, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2df2ec0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -413,10 +425,6 @@ unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedSeaTypes, 1>::pu
 int GameCore::Utilities::WeightedVector<GameCore::NamedSeaTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2df2fc0";
 }
-// XP2 pending 0x2df3000
-GameCore::NamedSeaTypes GameCore::Utilities::WeightedVector<GameCore::NamedSeaTypes, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2df3000";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -448,10 +456,6 @@ unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedVolcanoTypes, 1>
 // XP2 pending 0x2dd96b0
 int GameCore::Utilities::WeightedVector<GameCore::NamedVolcanoTypes, 1>::size() const {
     throw "TODO: reconstruct 0x2dd96b0";
-}
-// XP2 pending 0x2dd96f0
-GameCore::NamedVolcanoTypes GameCore::Utilities::WeightedVector<GameCore::NamedVolcanoTypes, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2dd96f0";
 }
 #endif // XP2 scaffold
 
@@ -661,10 +665,6 @@ void GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1>::reserve(uint u
 int GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1>::size() const {
     throw "TODO: reconstruct 0x1fe58c0";
 }
-// XP2 pending 0x2c987b0
-GameCore::UnitTypes GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1>::RemoveAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2c987b0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -737,10 +737,6 @@ GameCore::Utilities::WeightedVector<const char *, 1>::~WeightedVector() {
 unsigned int GameCore::Utilities::WeightedVector<const char *, 1>::push_back(const char *const & element, int iWeight) {
     throw "TODO: reconstruct 0x294d230";
 }
-// XP2 pending 0x294d280
-const char * GameCore::Utilities::WeightedVector<const char *, 1>::ChooseAtRandom(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x294d280";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -765,10 +761,6 @@ GameCore::Utilities::WeightedVector<int, 20>::WeightedVector() {
 GameCore::Utilities::WeightedVector<int, 20>::~WeightedVector() {
     throw "TODO: reconstruct 0x2b07b60";
 }
-// XP2 pending 0x2b08f80
-int GameCore::Utilities::WeightedVector<int, 20>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x2b08f80";
-}
 // XP2 pending 0x2b07a80
 unsigned int GameCore::Utilities::WeightedVector<int, 20>::push_back(const int & element, int iWeight) {
     throw "TODO: reconstruct 0x2b07a80";
@@ -776,10 +768,6 @@ unsigned int GameCore::Utilities::WeightedVector<int, 20>::push_back(const int &
 // XP2 pending 0x2b07ac0
 int GameCore::Utilities::WeightedVector<int, 20>::size() const {
     throw "TODO: reconstruct 0x2b07ac0";
-}
-// XP2 pending 0x2b07ad0
-int GameCore::Utilities::WeightedVector<int, 20>::ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2b07ad0";
 }
 #endif // XP2 scaffold
 
@@ -805,17 +793,9 @@ GameCore::Utilities::WeightedVector<std::__1::basic_string<char>, 1>::WeightedVe
 GameCore::Utilities::WeightedVector<std::__1::basic_string<char>, 1>::~WeightedVector() {
     throw "TODO: reconstruct 0x29fef70";
 }
-// XP2 pending 0x29ff330
-int GameCore::Utilities::WeightedVector<std::__1::basic_string<char>, 1>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x29ff330";
-}
 // XP2 pending 0x29fee30
 unsigned int GameCore::Utilities::WeightedVector<std::__1::basic_string<char>, 1>::push_back(const std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > & element, int iWeight) {
     throw "TODO: reconstruct 0x29fee30";
-}
-// XP2 pending 0x29feea0
-std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > GameCore::Utilities::WeightedVector<std::__1::basic_string<char>, 1>::ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x29feea0";
 }
 #endif // XP2 scaffold
 
@@ -849,10 +829,6 @@ GameCore::Utilities::WeightedVector<unsigned int, 1>::WeightedVector() {
 GameCore::Utilities::WeightedVector<unsigned int, 1>::~WeightedVector() {
     throw "TODO: reconstruct 0x29fcab0";
 }
-// XP2 pending 0x29feb50
-int GameCore::Utilities::WeightedVector<unsigned int, 1>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x29feb50";
-}
 // XP2 pending 0x29fc9e0
 unsigned int GameCore::Utilities::WeightedVector<unsigned int, 1>::push_back(const unsigned int & element, int iWeight) {
     throw "TODO: reconstruct 0x29fc9e0";
@@ -860,10 +836,6 @@ unsigned int GameCore::Utilities::WeightedVector<unsigned int, 1>::push_back(con
 // XP2 pending 0x29fc9d0
 void GameCore::Utilities::WeightedVector<unsigned int, 1>::reserve(uint uiNewSize) {
     throw "TODO: reconstruct 0x29fc9d0";
-}
-// XP2 pending 0x29fca20
-unsigned int GameCore::Utilities::WeightedVector<unsigned int, 1>::ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x29fca20";
 }
 #endif // XP2 scaffold
 
@@ -889,17 +861,9 @@ GameCore::Utilities::WeightedVector<unsigned int, 25>::WeightedVector() {
 GameCore::Utilities::WeightedVector<unsigned int, 25>::~WeightedVector() {
     throw "TODO: reconstruct 0x2a02560";
 }
-// XP2 pending 0x2a04860
-int GameCore::Utilities::WeightedVector<unsigned int, 25>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x2a04860";
-}
 // XP2 pending 0x2a02490
 unsigned int GameCore::Utilities::WeightedVector<unsigned int, 25>::push_back(const unsigned int & element, int iWeight) {
     throw "TODO: reconstruct 0x2a02490";
-}
-// XP2 pending 0x2a024d0
-unsigned int GameCore::Utilities::WeightedVector<unsigned int, 25>::ChooseByWeight(GameCore::Random::RandomNumberDelegate * rndFcn, const char * szRollName) {
-    throw "TODO: reconstruct 0x2a024d0";
 }
 #endif // XP2 scaffold
 
@@ -952,10 +916,6 @@ const GameCore::CivicTypes & GameCore::Utilities::WeightedVector<GameCore::Civic
 // XP2 pending 0x297b020
 void GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::SetWeight(unsigned int iIndex, int iWeight) {
     throw "TODO: reconstruct 0x297b020";
-}
-// XP2 pending 0x2980620
-int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x2980620";
 }
 // XP2 pending 0x297aec0
 unsigned int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::push_back(const GameCore::CivicTypes & element, int iWeight) {
@@ -1148,10 +1108,6 @@ const GameCore::TechTypes & GameCore::Utilities::WeightedVector<GameCore::TechTy
 // XP2 pending 0x2a2e7e0
 void GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::SetWeight(unsigned int iIndex, int iWeight) {
     throw "TODO: reconstruct 0x2a2e7e0";
-}
-// XP2 pending 0x2a316f0
-int GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::GetTotalWeight() {
-    throw "TODO: reconstruct 0x2a316f0";
 }
 // XP2 pending 0x2a2e680
 unsigned int GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>::push_back(const GameCore::TechTypes & element, int iWeight) {

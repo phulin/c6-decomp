@@ -1,3 +1,99 @@
+#include "c6/utilities_weighted_vector.hpp"
+
+#include <stdexcept>
+#include <string_view>
+#include <type_traits>
+
+namespace {
+using namespace c6::weighted;
+
+template<class V>
+auto value(int n) {
+    using T = typename V::Value;
+    if constexpr (std::is_same_v<T, std::string>) return std::to_string(n);
+    else if constexpr (std::is_same_v<T, const char*>) return n == 1 ? "first" : "second";
+    else return static_cast<T>(n);
+}
+
+template<class V>
+void sum(const char* rva) {
+    V v;
+    if (v.GetTotalWeight()) throw std::runtime_error(rva);
+    v.items = {{value<V>(1), INT32_MAX}, {value<V>(2), 1}};
+    if (v.GetTotalWeight() != INT32_MIN) throw std::runtime_error(rva);
+    v.items.back().weight = -4;
+    if (v.GetTotalWeight() != INT32_MAX - 4) throw std::runtime_error(rva);
+}
+
+template<class V>
+void weighted(const char* rva) {
+    V v;
+    int draws = 0;
+    auto draw = [&](std::uint16_t bound, const char* label) {
+        if (label != rva || bound != (draws ? 3 : 0)) throw std::runtime_error(rva);
+        return draws++ == 1 ? 1 : 2;
+    };
+    if (v.ChooseByWeight(draw, rva) != typename V::Value{}) throw std::runtime_error(rva);
+    v.items = {{value<V>(1), 2}, {value<V>(2), 65537}};
+    if (v.ChooseByWeight(draw, rva) != value<V>(1) || v.ChooseByWeight(draw, rva) != value<V>(2) ||
+        draws != 3) throw std::runtime_error(rva);
+    v.items = {{value<V>(1), 0}, {value<V>(2), 0}};
+    if (v.ChooseByWeight([](auto, auto) { return 0; }, rva) != value<V>(2)) throw std::runtime_error(rva);
+}
+
+template<class V>
+void uniform(const char* rva) {
+    V v;
+    v.items = {{value<V>(1), 1000}, {value<V>(2), 0}};
+    int draws = 0;
+    const auto chosen = v.ChooseAtRandom([&](auto bound, auto label) {
+        if (bound != 2 || label != rva) throw std::runtime_error(rva);
+        ++draws;
+        return 1;
+    }, rva);
+    if (chosen != value<V>(2) || v.items.size() != 2 || draws != 1) throw std::runtime_error(rva);
+}
+
+template<class V>
+void remove(const char* rva) {
+    V v;
+    v.items = {{value<V>(1), 2}, {value<V>(2), 0}, {value<V>(3), 4}};
+    const auto selected = v.RemoveAtRandom([&](auto bound, auto label) {
+        if (bound != 3 || label != rva) throw std::runtime_error(rva);
+        return 1;
+    }, rva);
+    if (selected != value<V>(2) || v.items.size() != 2 || v.items[0].value != value<V>(1) ||
+        v.items[1].value != value<V>(3) || v.items[1].weight != 4) throw std::runtime_error(rva);
+}
+}
+
+int main() {
+    sum<WeightedVector<Civic, 1>>("0x2980620");
+    sum<WeightedVector<Direction, 1>>("0x2976860");
+    weighted<WeightedVector<Direction, 1>>("0x29748a0");
+    remove<WeightedVector<Discussion, 1>>("0x2c4fa30");
+    sum<WeightedVector<District, 1>>("0x2bea640");
+    remove<WeightedVector<District, 1>>("0x2c9a690");
+    weighted<WeightedVector<District, 1>>("0x2bea460");
+    remove<WeightedVector<GreatPersonClass, 1>>("0x2c97140");
+    uniform<WeightedVector<NamedDesert, 1>>("0x2df2b10");
+    uniform<WeightedVector<NamedLake, 1>>("0x2df2d80");
+    uniform<WeightedVector<NamedMountain, 1>>("0x2df2c40");
+    uniform<WeightedVector<NamedOcean, 1>>("0x2df2ec0");
+    uniform<WeightedVector<NamedSea, 1>>("0x2df3000");
+    uniform<WeightedVector<NamedVolcano, 1>>("0x2dd96f0");
+    sum<WeightedVector<Tech, 1>>("0x2a316f0");
+    remove<WeightedVector<Unit, 1>>("0x2c987b0");
+    uniform<WeightedVector<const char*, 1>>("0x294d280");
+    sum<WeightedVector<std::int32_t, 20>>("0x2b08f80");
+    weighted<WeightedVector<std::int32_t, 20>>("0x2b07ad0");
+    sum<WeightedVector<std::string, 1>>("0x29ff330");
+    weighted<WeightedVector<std::string, 1>>("0x29feea0");
+    sum<WeightedVector<std::uint32_t, 1>>("0x29feb50");
+    weighted<WeightedVector<std::uint32_t, 1>>("0x29fca20");
+    sum<WeightedVector<std::uint32_t, 25>>("0x2a04860");
+    weighted<WeightedVector<std::uint32_t, 25>>("0x2a024d0");
+}
 
 #if 0 // XP2 scaffold
 // GameCore::Utilities::WeightedVector<GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int> *, 1>
@@ -117,11 +213,6 @@ void test_0x2974930() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2974930";
 }
-// XP2 test 0x2976860
-void test_0x2976860() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2976860";
-}
 // XP2 test 0x2974850
 void test_0x2974850() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -131,11 +222,6 @@ void test_0x2974850() {
 void test_0x2974890() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2974890";
-}
-// XP2 test 0x29748a0
-void test_0x29748a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29748a0";
 }
 #endif // XP2 scaffold
 
@@ -170,11 +256,6 @@ void test_0x2c4f9f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c4f9f0";
 }
-// XP2 test 0x2c4fa30
-void test_0x2c4fa30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c4fa30";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -203,11 +284,6 @@ void test_0x2704a20() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2704a20";
 }
-// XP2 test 0x2bea640
-void test_0x2bea640() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bea640";
-}
 // XP2 test 0x2704980
 void test_0x2704980() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -227,16 +303,6 @@ void test_0x27049c0() {
 void test_0x27049d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x27049d0";
-}
-// XP2 test 0x2c9a690
-void test_0x2c9a690() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c9a690";
-}
-// XP2 test 0x2bea460
-void test_0x2bea460() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bea460";
 }
 #endif // XP2 scaffold
 
@@ -281,11 +347,6 @@ void test_0x2c97130() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c97130";
 }
-// XP2 test 0x2c97140
-void test_0x2c97140() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c97140";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -323,11 +384,6 @@ void test_0x2df2a90() {
 void test_0x2df2ad0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2df2ad0";
-}
-// XP2 test 0x2df2b10
-void test_0x2df2b10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2df2b10";
 }
 #endif // XP2 scaffold
 
@@ -367,11 +423,6 @@ void test_0x2df2d40() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2df2d40";
 }
-// XP2 test 0x2df2d80
-void test_0x2df2d80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2df2d80";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -409,11 +460,6 @@ void test_0x2df2bc0() {
 void test_0x2df2c00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2df2c00";
-}
-// XP2 test 0x2df2c40
-void test_0x2df2c40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2df2c40";
 }
 #endif // XP2 scaffold
 
@@ -453,11 +499,6 @@ void test_0x2df2e80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2df2e80";
 }
-// XP2 test 0x2df2ec0
-void test_0x2df2ec0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2df2ec0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -496,11 +537,6 @@ void test_0x2df2fc0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2df2fc0";
 }
-// XP2 test 0x2df3000
-void test_0x2df3000() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2df3000";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -538,11 +574,6 @@ void test_0x2dd9670() {
 void test_0x2dd96b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2dd96b0";
-}
-// XP2 test 0x2dd96f0
-void test_0x2dd96f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2dd96f0";
 }
 #endif // XP2 scaffold
 
@@ -794,11 +825,6 @@ void test_0x1fe58c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x1fe58c0";
 }
-// XP2 test 0x2c987b0
-void test_0x2c987b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c987b0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -885,11 +911,6 @@ void test_0x294d230() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x294d230";
 }
-// XP2 test 0x294d280
-void test_0x294d280() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x294d280";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
@@ -918,11 +939,6 @@ void test_0x2b07b60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b07b60";
 }
-// XP2 test 0x2b08f80
-void test_0x2b08f80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b08f80";
-}
 // XP2 test 0x2b07a80
 void test_0x2b07a80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -932,11 +948,6 @@ void test_0x2b07a80() {
 void test_0x2b07ac0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b07ac0";
-}
-// XP2 test 0x2b07ad0
-void test_0x2b07ad0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b07ad0";
 }
 #endif // XP2 scaffold
 
@@ -966,20 +977,10 @@ void test_0x29fef70() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29fef70";
 }
-// XP2 test 0x29ff330
-void test_0x29ff330() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29ff330";
-}
 // XP2 test 0x29fee30
 void test_0x29fee30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29fee30";
-}
-// XP2 test 0x29feea0
-void test_0x29feea0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29feea0";
 }
 #endif // XP2 scaffold
 
@@ -1019,11 +1020,6 @@ void test_0x29fcab0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29fcab0";
 }
-// XP2 test 0x29feb50
-void test_0x29feb50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29feb50";
-}
 // XP2 test 0x29fc9e0
 void test_0x29fc9e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1033,11 +1029,6 @@ void test_0x29fc9e0() {
 void test_0x29fc9d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29fc9d0";
-}
-// XP2 test 0x29fca20
-void test_0x29fca20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29fca20";
 }
 #endif // XP2 scaffold
 
@@ -1067,20 +1058,10 @@ void test_0x2a02560() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a02560";
 }
-// XP2 test 0x2a04860
-void test_0x2a04860() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a04860";
-}
 // XP2 test 0x2a02490
 void test_0x2a02490() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a02490";
-}
-// XP2 test 0x2a024d0
-void test_0x2a024d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a024d0";
 }
 #endif // XP2 scaffold
 
@@ -1143,11 +1124,6 @@ void test_0x297b010() {
 void test_0x297b020() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x297b020";
-}
-// XP2 test 0x2980620
-void test_0x2980620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2980620";
 }
 // XP2 test 0x297aec0
 void test_0x297aec0() {
@@ -1381,11 +1357,6 @@ void test_0x2a2e7d0() {
 void test_0x2a2e7e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a2e7e0";
-}
-// XP2 test 0x2a316f0
-void test_0x2a316f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a316f0";
 }
 // XP2 test 0x2a2e680
 void test_0x2a2e680() {

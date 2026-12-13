@@ -1,6 +1,7 @@
 #include "c6/game_name_manager.hpp"
 #include "c6/found_city.hpp"
 #include "c6/rules_catalog.hpp"
+#include "c6/utilities_weighted_vector.hpp"
 
 #include <algorithm>
 
@@ -204,15 +205,13 @@ void NameManager::MarkCityNamedAsUnused(const std::string& name) {
 // Linux XP2 RVA 0x2a00b40
 bool NameManager::PickWeightedRandomName(const Names& names, std::string& name) {
     if (names.empty()) return false;
-    // WeightedVector<unsigned,25>::ChooseByWeight narrows the sum to a ushort.
+    weighted::WeightedVector<std::uint32_t, 25> choices;
     const auto count = static_cast<std::uint32_t>(names.size());
-    const auto total = static_cast<std::uint64_t>(count) * (count + 1ull) / 2;
-    auto roll = world.grants.game.GetRandNum(static_cast<std::uint16_t>(total));
-    std::uint32_t index = 0;
-    while (roll >= count - index) {
-        roll -= count - index;
-        ++index;
-    }
+    choices.items.reserve(count);
+    for (std::uint32_t i = 0; i < count; ++i)
+        choices.items.push_back({i, static_cast<std::int32_t>(count - i)});
+    const auto index = choices.ChooseByWeight(
+        [this](std::uint16_t bound, const char*) { return world.grants.game.GetRandNum(bound); }, nullptr);
     name = names[index];
     return true;
 }

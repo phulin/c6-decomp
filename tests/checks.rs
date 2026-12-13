@@ -30,6 +30,7 @@ cpp_checks!(calendar, random, geometry, map_turn, terrain, rivers, visibility, c
 cpp_checks!(definition_scalars, definition_properties, definition_values);
 cpp_checks!(definition_collections);
 cpp_checks!(rules_catalog);
+cpp_checks!(utilities_weighted_vector);
 cpp_checks!(unit_modifiers);
 cpp_checks!(combat_effects);
 cpp_checks!(ranged_operations);
