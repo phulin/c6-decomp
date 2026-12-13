@@ -10,6 +10,7 @@
 #include <map>
 #include <optional>
 #include <span>
+#include <variant>
 #include <vector>
 
 namespace c6::contact { struct Manager; struct VisibilitySource; }
@@ -33,18 +34,50 @@ struct Notice {
     [[nodiscard]] bool RequiresResponse() const;
 };
 
+// Statement variants retain insertion order. Action parameters use an unsigned
+// key tree and can own the complete statement of a StatementResult.
+using Variant = std::variant<bool, Int, Id, PlotCoord>;
+using Fields = std::vector<std::pair<Id, Variant>>;
+using ActionFields = std::map<Id, std::variant<bool, Int, Id, Fields>>;
+
 struct Participant {
     bool ai = false, alive = true, major = true, active = false;
     PlayerNotifications* notifications = nullptr;
     std::map<Id, Notice> notices{};
+    std::map<Id, Fields> notice_statements{};
 
     [[nodiscard]] Int GetControlType() const;
 };
 
+struct Statement;
+struct Session;
+struct MeetingEffects;
+
 struct Action {
     Int from, to;
     Id type;
+    Id subtype = UINT32_MAX, flags = 0;
+    Int ai_state = -1;
+    Id reason = UINT32_MAX;
+    bool enabled = false, alternate = false;
+    Int parameter = -1, duration = -1;
+    Fields result{};
     bool operator==(const Action&) const = default;
+
+    void ToVariants(ActionFields&) const;
+    void FromVariants(const ActionFields&);
+    void DelegationToVariants(ActionFields&) const;
+    void DelegationFromVariants(const ActionFields&);
+    void FriendToVariants(ActionFields&) const;
+    void FriendFromVariants(const ActionFields&);
+    void PromiseToVariants(ActionFields&) const;
+    void PromiseFromVariants(const ActionFields&);
+    void WarToVariants(ActionFields&) const;
+    void WarFromVariants(const ActionFields&, std::span<const Id> wars);
+    void ResultToVariants(ActionFields&) const;
+    void ResultFromVariants(const ActionFields&);
+    static Action CreateResult(const Statement&);
+
 };
 
 struct Statement {
@@ -53,10 +86,21 @@ struct Statement {
     Id session = MakeID(from, to);
     Int initiator = -1;
     Id response = 0;
-    Int ai_state = 0;
-    Id reason = 0;
+    Int ai_state = -1;
+    Id reason = UINT32_MAX;
     Id subtype = 0xb6fa1284;
     PlotCoord hospitality_city{-9999, -9999};
+    Id from_mood = UINT32_MAX, to_mood = UINT32_MAX;
+
+    void ToVariants(Fields&, const Session* = nullptr) const;
+    void FromVariants(const Fields&);
+    void MeetingToVariants(Fields&, const Session* = nullptr) const;
+    void MeetingFromVariants(const Fields&);
+    Statement MakeResponse(Id reply) const;
+    Statement MakeResponse(Id reply, Id sub) const;
+    Statement MakeResponse(Id reply, Id sub, std::optional<Statement> target) const;
+    Statement MeetingResponse(Id reply, Id sub, std::optional<Statement> target) const;
+
 };
 
 struct Manager;
@@ -66,6 +110,13 @@ struct Session {
     Id id = MakeID(from, to);
     std::list<Statement> pending{}, queued{}, history{};
 
+    const Statement* GetResponseStatement(Int player) const;
+    Id GetStatementCount(Int player, Int direction) const;
+    bool AddStatement(Int actor, Id type, const Fields* fields, Manager&);
+    bool AddResponse(Int actor, Id reply, const Fields* fields, Manager&);
+    bool AddCommand(Id command, Int actor, const Fields* fields, Manager&);
+    bool Close(Int actor, Manager&);
+    void Process(Id command, Int actor, const Fields&);
     bool Add(Statement statement, Manager& manager);
     [[nodiscard]] bool HasPendingStatement(Int player, Int direction) const;
     [[nodiscard]] std::optional<Statement> RemoveNextPendingStatement(Int player, Int other, Int direction);
@@ -86,6 +137,7 @@ struct Manager {
     bool diplomacy_enabled = true, deals_enabled = true;
     std::list<Session> open, closed;
     std::vector<Action> actions;
+    std::vector<Id> war_types{};
     std::vector<std::pair<Int, Int>> pending_deals;
 
     // Virtual statement/action behavior and message delivery are synchronous.
@@ -97,6 +149,8 @@ struct Manager {
     std::function<void(Id)> report_closed;
     std::function<void(Action, Id)> broadcast_action;
     std::function<void(Action)> process_action;
+    std::function<void(Id, Id, Int)> broadcast_command;
+    MeetingEffects* meetings = nullptr;
     NotificationEffects* notification_effects = nullptr;
     std::function<Int(Int, const deals::Instance&, bool)> ai_process_deal;
 
@@ -118,6 +172,17 @@ struct Manager {
     [[nodiscard]] bool HasPendingSessionStatements(Int player, Int other, Int direction) const;
     [[nodiscard]] bool HasPendingControlStatements(Int control, Int direction) const;
     [[nodiscard]] bool HasQueuedSession(Int player) const;
+    Int GetSessionMemberType(Id id) const;
+    bool RestoreSession(Statement);
+    void DismissMatching(const Statement&);
+    void DismissMatching(Int player, const Statement&);
+    bool RequestSession(Int from, Int to, Id type, const Fields* fields = nullptr);
+    bool AddStatement(Id id, Int actor, Id type, const Fields* fields = nullptr);
+    bool AddResponse(Id id, Int actor, Id reply, const Fields* fields = nullptr);
+    bool AddCommand(Id id, Id command, Int actor, const Fields* fields = nullptr);
+    bool CloseSession(Id id);
+    bool ProcessSession(Id id, Id command, Int actor, const Fields&);
+    bool ProcessStatement(Int from, Int to, const Fields&);
     bool RequestSession(Statement statement);
     bool AddStatement(Id id, Statement statement);
     bool AbandonSession(Id id, Int actor);
@@ -134,7 +199,13 @@ struct Manager {
     [[nodiscard]] bool HasPendingAction(Int player, Int direction) const;
     void RemovePendingAction(Action action);
     bool ProcessAction(std::optional<Action> decoded);
-    bool SendAction(std::optional<Action> action, Id flags = 0);
+    bool ProcessAction(Int from, Int to, const ActionFields&);
+    bool SendAction(Int from, Int to, Id type, const ActionFields* fields = nullptr);
+    bool SendAction(std::optional<Action> action);
+    bool SendAction(std::optional<Action> action, Id flags);
+    bool SendActionFrom(Int sender, Action action, Id flags);
+    void Dispatch(const Statement&, Session*);
+    void Dispatch(const Action&);
 
     [[nodiscard]] bool HasPendingDeal(Int player, Int direction) const;
     [[nodiscard]] bool HasPendingDealBetween(Int from, Int to) const;
@@ -201,7 +272,7 @@ struct PlayerDiplomacy {
     std::array<Int, 64> open_borders_from{}, borders_closed_turn{};
 
     std::map<Int, std::map<Id, Id>> gossip{};
-    std::array<bool, 64> delegation{}, embassy{};
+    std::array<bool, 64> delegation{}, embassy{}, friendly_meeting{};
     std::array<Int, 64> visibility{};
     std::array<Int, 64> visibility_source = [] {
         std::array<Int, 64> sources;
@@ -221,6 +292,8 @@ struct PlayerDiplomacy {
     void SetHasMet(Int other, const contact::Manager&);
     void OnPlayersMet(Int first, Int second, const contact::Manager&);
     [[nodiscard]] bool HasAllied(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] bool HadFriendlyMeeting(Int other) const;
+    void SetHadFriendlyMeeting(Int other, bool value);
     [[nodiscard]] bool HasDelegationAt(Int other) const;
     [[nodiscard]] bool HasEmbassyAt(Int other) const;
     [[nodiscard]] Int GetVisibilityOn(Int other) const;

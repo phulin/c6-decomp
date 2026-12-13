@@ -20,13 +20,12 @@ rva	implementation	test	status	limits
 0x2912d00	c6::diplomacy::Manager::SetActiveSession	tests/diplomacy.cpp TestQueries	implemented	Unknown ID clears active session
 0x2912d70	c6::diplomacy::Manager::HandleCloseSession	tests/diplomacy.cpp TestProcessing	implemented	Actor authorization and supplied reporting
 0x2912eb0	c6::diplomacy::Manager::HasQueuedSession	tests/diplomacy.cpp TestValidation	implemented	Either endpoint
-0x2912f20	c6::diplomacy::Manager::ProcessAction	tests/diplomacy.cpp TestActions	implemented	Action supplied after factory and variant decoding, virtual execution supplied
 0x29131c0	c6::diplomacy::Manager::RemovePendingAction	tests/diplomacy.cpp TestActions	implemented	Remove first matching action type and directed pair
 0x2913290	c6::diplomacy::Manager::HasPendingDeal	tests/diplomacy.cpp TestDeals	implemented	Native direction argument discarded
 0x2913300	c6::diplomacy::Manager::CloseAllOpenSessions	tests/diplomacy.cpp TestProcessing	implemented	Snapshot IDs before closing
 0x2913420	c6::diplomacy::Manager::Process	tests/diplomacy.cpp TestProcessing	implemented	Local player and AI state supplied
 0x2913510	c6::diplomacy::Manager::ProcessPending	tests/diplomacy.cpp TestProcessing	implemented	Caller supplies ever-alive order and AI state
-0x2913b70	c6::diplomacy::Manager::SendAction	tests/diplomacy.cpp TestActions	implemented	Resolved action and flags, serialization and execution supplied
+0x2913b70	c6::diplomacy::Manager::SendAction	tests/diplomacy.cpp TestActions	implemented	Authority routing. Optional message queue and first-meeting bindings
 0x2913d30	c6::diplomacy::Manager::IsActionAllowed	tests/diplomacy.cpp TestActions	implemented	Capability and game mode flags supplied
 0x2913ef0	c6::diplomacy::Manager::HasPendingAction	tests/diplomacy.cpp TestActions	implemented	Direction and participant filter
 0x2913f90	c6::diplomacy::Manager::HasPendingSessionStatements	tests/diplomacy.cpp TestQueries	implemented	No-argument overload checks open session count

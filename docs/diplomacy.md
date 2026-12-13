@@ -42,11 +42,12 @@ abandoned session is destroyed immediately.
   the close and calls this function. The turn-ended listener closes a
   snapshot of open IDs.
 
-The caller supplies concrete statement validity, processing, notification
-and message callbacks. Omitted validity accepts the statement. Other empty
-callbacks have no effects. The manager models decoded statement fields and
-action keys. The caller handles variant decoding, subclass payloads, delivery
-and AI choices. Supply pending actions and deals in native order. Sending
+The [diplomacy message bindings](diplomacy_messages.md) handle typed
+requests, delivery, first meetings, responses and session commands. The
+caller supplies the remaining concrete statement validity, processing and
+notification callbacks. Omitted validity accepts the statement. Other empty
+callbacks have no effects. The caller supplies other subclass payloads and
+all player choices. Supply pending actions and deals in native order. Sending
 an action can broadcast or execute it immediately. The observed send path
 does not append a pending action. Processing removes only the first matching
 type and directed pair. Callbacks must keep referenced records alive during
@@ -99,7 +100,7 @@ ever-alive ID order, including eliminated players. The processor updates
 activity, controller, major status, local player, game modes and any bound
 notification lists. It validates pending sessions before NPC deactivation
 and calls ProcessPending after GameUpdate's processor work. The round end
-signal closes remaining sessions. The host still delivers responses.
+signal closes remaining sessions. The host chooses responses.
 
 Bind `PlayerUpkeep::diplomacy` for the player-specific weariness,
 denouncements and messages. Supply the same manager, living majors and

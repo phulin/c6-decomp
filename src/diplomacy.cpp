@@ -185,7 +185,7 @@ bool Manager::RequestSession(Statement statement) {
     if (!IsDiplomacyAllowed(0) || !players.at(statement.from).major) return false;
     if (!statement.response) statement.response = 0x7e9d1c4a;
     if (players.at(statement.from).ai && players.at(statement.to).ai) {
-        if (process_statement) process_statement(statement, nullptr);
+        Dispatch(statement, nullptr);
         return true;
     }
     if (FindOpenSession(statement.from, statement.to)) return false;
@@ -277,7 +277,7 @@ void Session::Process(std::optional<Statement> statement, Manager& manager) {
     if (!statement) return;
     history.push_back(*statement);
     RemoveMatchingPendingStatement(*statement);
-    if (manager.process_statement) manager.process_statement(history.back(), this);
+    manager.Dispatch(history.back(), this);
 }
 
 // Linux XP2 RVA 0x2917b10
@@ -382,26 +382,28 @@ bool Manager::HasPendingAction(Int player, Int direction) const {
 
 // Linux XP2 RVA 0x29131c0
 void Manager::RemovePendingAction(Action action) {
-    auto it = std::ranges::find(actions, action);
+    auto it = std::ranges::find_if(actions, [&](const Action& entry) {
+        return entry.from == action.from && entry.to == action.to && entry.type == action.type;
+    });
     if (it != actions.end()) actions.erase(it);
 }
 
-// Linux XP2 RVA 0x2912f20
 bool Manager::ProcessAction(std::optional<Action> decoded) {
     if (!decoded) return false;
     RemovePendingAction(*decoded);
-    if (process_action) process_action(*decoded);
+    Dispatch(*decoded);
     return true;
 }
 
 // Linux XP2 RVA 0x2913b70
-bool Manager::SendAction(std::optional<Action> action, Id flags) {
+bool Manager::SendAction(std::optional<Action> action) {
     if (!action || !IsActionAllowed(action->type, 0)) return false;
+    const Id flags = action->flags;
     const Int sender = (flags & 2) ? action->to : action->from;
     const Int recipient = (flags & 2) ? action->from : action->to;
     const auto human = [&](Int player) { return players.contains(player) && !IsAI(player); };
     if (!human(sender)) {
-        if (process_action) process_action(*action);
+        Dispatch(*action);
     } else if (local_player == sender || (human(recipient) && local_player == recipient) || synchronous) {
         if (broadcast_action) broadcast_action(*action, flags);
     }
