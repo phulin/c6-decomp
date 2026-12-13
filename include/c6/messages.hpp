@@ -71,11 +71,20 @@ struct GameUpdate {
     void Execute(Processor&, TurnEffects&, const std::function<void(Hash)>& notify) const;
 };
 
+struct Session {
+    Processor& turns;
+    TurnEffects& effects;
+    std::function<void(Id)> slot_changed{};
+    std::function<void(Hash, Id)> notify{}, event{};
+    std::function<void(Id, bool)> connection{};
+};
+
 struct PlayerSwap {
     static constexpr Hash type = 0x05498ea9;
     Id player = -1;
     Id other = -1;
 
+    void Execute(Session&) const;
     PlayerSwap();
     PlayerSwap(Id, Id);
     void PutInBufferBody(std::ostream&) const;
@@ -92,6 +101,7 @@ struct PlayerSnapshotStatus {
     Id snapshot = -1;
     bool flag = false;
 
+    void Execute(Session&) const;
     PlayerSnapshotStatus();
     PlayerSnapshotStatus(Id, bool, Id, bool);
     void PutInBufferBody(std::ostream&) const;
@@ -107,6 +117,8 @@ struct PlayerConnectionChange {
     bool connected = false;
     bool flag = false;
 
+    void Execute(Session&) const;
+    void TriggerAIUpdate(Session&) const;
     PlayerConnectionChange();
     PlayerConnectionChange(Id, bool, bool);
     void PutInBufferBody(std::ostream&) const;
@@ -197,6 +209,7 @@ public:
     void BindCityOperations(const city_operations::Codec&, const city_operations::Cache&);
     void BindCityCommands(const city_command_requests::World&);
     void BindPlayerOperations(std::function<const player_operations::Manager*(Id)>);
+    void BindSession(Session&);
     void BindPause(PauseState&);
     void BindRetirement(victory::VictoryManager&);
     void Bind(Hash, Receiver);

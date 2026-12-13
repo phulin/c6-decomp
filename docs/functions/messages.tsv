@@ -112,3 +112,7 @@ rva	implementation	test	status	limits
 0x2d57dc0	c6::messages::GetNumberOrHash	tests/turn.cpp test_request_action	implemented	Scalar numbers and strings. Other variant conversions outside the input model.
 0x2c7d490	c6::messages::Context::RequestAction(Hash,Id)	tests/turn.cpp test_request_action, captured_turn	implemented	Empty map forwards to parameterized dispatch.
 0x2c7d4f0	c6::messages::Context::RequestAction(Hash,Id,Parameters)	tests/turn.cpp test_request_action, test_unready_message	partial	Ten packet branches. Numeric fields use 32-bit inputs. Notification-only actions omitted.
+0x2d26580	c6::messages::PlayerConnectionChange::Execute	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d26ac0	c6::messages::PlayerConnectionChange::TriggerAIUpdate	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d271c0	c6::messages::PlayerSnapshotStatus::Execute	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d277f0	c6::messages::PlayerSwap::Execute	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.

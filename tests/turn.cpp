@@ -2526,6 +2526,72 @@ void test_unready_message() {
     check(s.GetActivePlayerCount() == 3 && s.GetActiveAIPlayerCount() == 1, "NPC activity count");
 }
 
+void test_session_messages() {
+    using namespace c6::messages;
+    Fixture f;
+    auto& s = f.state;
+    auto& slots = s.slot_status;
+    std::vector<std::pair<Hash, Id>> log;
+    Session session{s, f};
+    session.slot_changed = [&](Id id) { log.emplace_back(slots[id], id); };
+    session.notify = session.event = [&](Hash type, Id id) { log.emplace_back(type, id); };
+    session.connection = [&](Id id, bool value) { log.emplace_back(value ? 100 : 101, id); };
+    Manager manager;
+    manager.Initialize();
+    manager.BindSession(session);
+    Context context{manager, s, f};
+    context.broadcast = [&](std::string_view bytes) { context.QueueMessage(0, bytes); };
+    PlayerConnectionChange{-1, true, false}.Execute(session);
+    PlayerSwap{0, 64}.Execute(session);
+    PlayerSwap{-1, 1}.Execute(session);
+    check(log.empty() && f.trace.empty(), "invalid slots");
+    context.RequestAction(action::connect, 1);
+    context.ProcessMessages();
+    check(log == decltype(log){{3, 1}, {0xab88859d, 1}, {0x7ecbee7d, 1}, {100, 1}} &&
+          f.trace.empty(), "new turn suppresses connection update");
+    log.clear();
+    PlayerConnectionChange{1, false, true}.Execute(session);
+    PlayerConnectionChange{1, false, false}.Execute(session);
+    check(log == decltype(log){{0xabd3c7ba, 1}, {1, 1}, {0x77d72c0d, 1}, {101, 1}},
+          "disconnect reports before slot change and ignores duplicate");
+    log.clear();
+    slots[1] = 4;
+    PlayerConnectionChange{1, true, false}.Execute(session);
+    PlayerConnectionChange{1, false, false}.Execute(session);
+    check(log == decltype(log){{0xab88859d, 1}, {0x7ecbee7d, 1}, {100, 1}} && slots[1] == 4,
+          "observer status preserved");
+    log.clear();
+    PlayerSnapshotStatus{1, true, 1, false}.Execute(session);
+    s.network_multiplayer = true;
+    s.local_player = 0;
+    PlayerSnapshotStatus{0, true, 1, false}.Execute(session);
+    PlayerSnapshotStatus{64, true, 1, false}.Execute(session);
+    PlayerSnapshotStatus{1, true, -1, false}.Execute(session);
+    PlayerSnapshotStatus{1, true, 1, true}.Execute(session);
+    context.RequestAction(action::begin_snapshot, 1);
+    context.RequestAction(action::end_snapshot, 1);
+    context.ProcessMessages();
+    check(log == decltype(log){{0x8578b1f0, 1}, {0x15d8627a, 1}, {0x32adab1e, 1}},
+          "remote network snapshot notifications");
+    log.clear();
+    s.network_multiplayer = false;
+    slots[0] = 1;
+    context.RequestAction(action::swap, 0, {{action::other_player, 1u}});
+    context.ProcessMessages();
+    check(log == decltype(log){{3, 0}, {4, 1}, {100, 0}, {100, 1}} &&
+          f.trace.back() == "diplomacy", "observer swap converts vacant slot and always updates");
+    PlayerSwap{0, 1}.Execute(session);
+    check(slots[0] == 4 && slots[1] == 3, "observer and human exchange");
+    slots[1] = 1;
+    PlayerSwap{0, 1}.Execute(session);
+    check(slots[0] == 4 && slots[1] == 3, "observer in first position");
+    s.new_game = false;
+    s.advance_turn = false;
+    f.trace.clear();
+    PlayerConnectionChange{}.TriggerAIUpdate(session);
+    check(!f.trace.empty() && f.trace.back() == "diplomacy", "mid-turn connection triggers game update");
+}
+
 void test_request_action() {
     using namespace c6::messages;
     Fixture f;
@@ -3409,6 +3475,7 @@ int main(int argc, char** argv) {
         test_live_diplomacy();
         test_automation_queries();
         test_unready_message();
+        test_session_messages();
         test_request_action();
         test_message_context();
         test_bound_notifications();

@@ -222,6 +222,30 @@ PlayerSwap::PlayerSwap() = default;
 PlayerSwap::PlayerSwap(Id player, Id other)
     : player(player), other(other) {}
 
+// Linux XP2 RVA 0x2d277f0
+void PlayerSwap::Execute(Session& session) const {
+    if (Hash(player) >= 64 || Hash(other) >= 64) return;
+    auto& slots = session.turns.slot_status;
+    const auto first = slots[player], second = slots[other];
+    if (first == 4 && second != 4 && second != 3) {
+        slots[other] = 3;
+    } else if (second == 4 && first != 4 && first != 3) {
+        slots[player] = 3;
+    } else {
+        slots[other] = first;
+        slots[player] = second;
+    }
+    if (session.slot_changed) {
+        session.slot_changed(player);
+        session.slot_changed(other);
+    }
+    if (session.connection) {
+        session.connection(player, true);
+        session.connection(other, true);
+    }
+    session.turns.GameUpdate(session.effects);
+}
+
 // Linux XP2 RVA 0x2d27980
 void PlayerSwap::PutInBufferBody(std::ostream& out) const {
     WritePlayer(out, player);
@@ -249,6 +273,15 @@ PlayerSnapshotStatus::PlayerSnapshotStatus() = default;
 // Linux XP2 RVA 0x2d27160
 PlayerSnapshotStatus::PlayerSnapshotStatus(Id player, bool active, Id snapshot, bool flag)
     : player(player), active(active), snapshot(snapshot), flag(flag) {}
+
+// Linux XP2 RVA 0x2d271c0
+void PlayerSnapshotStatus::Execute(Session& session) const {
+    if (Hash(player) >= 64 || !session.turns.network_multiplayer) return;
+    if (active && Hash(snapshot) > 2) return;
+    if (player == session.turns.local_player || !session.notify) return;
+    const Hash type = !active ? 0x32adab1e : snapshot == 1 ? 0x8578b1f0 : 0x15d8627a;
+    session.notify(type, player);
+}
 
 // Linux XP2 RVA 0x2d275e0
 void PlayerSnapshotStatus::PutInBufferBody(std::ostream& out) const {
@@ -281,6 +314,32 @@ PlayerConnectionChange::PlayerConnectionChange() = default;
 // Linux XP2 RVA 0x2d26530
 PlayerConnectionChange::PlayerConnectionChange(Id player, bool connected, bool flag)
     : player(player), connected(connected), flag(flag) {}
+
+// Linux XP2 RVA 0x2d26580
+void PlayerConnectionChange::Execute(Session& session) const {
+    if (Hash(player) >= 64) return;
+    auto& status = session.turns.slot_status[player];
+    if (connected) {
+        if (status != 4) {
+            status = 3;
+            if (session.slot_changed) session.slot_changed(player);
+        }
+        if (session.notify) session.notify(0xab88859d, player);
+    } else {
+        if (status == 4 || status == 1) return;
+        if (session.notify) session.notify(flag ? 0xabd3c7ba : 0xe282348f, player);
+        status = 1;
+        if (session.slot_changed) session.slot_changed(player);
+    }
+    if (session.event) session.event(connected ? 0x7ecbee7d : 0x77d72c0d, player);
+    if (session.connection) session.connection(player, connected);
+    TriggerAIUpdate(session);
+}
+
+// Linux XP2 RVA 0x2d26ac0
+void PlayerConnectionChange::TriggerAIUpdate(Session& session) const {
+    if (!session.turns.IsNewTurn()) session.turns.GameUpdate(session.effects);
+}
 
 // Linux XP2 RVA 0x2d26ae0
 void PlayerConnectionChange::PutInBufferBody(std::ostream& out) const {
@@ -569,6 +628,13 @@ void Manager::BindPlayerOperations(std::function<const player_operations::Manage
         if (Hash(command.owner) >= 64) return;
         if (auto* player = find(command.owner)) command.Execute(*player);
     });
+}
+
+void Manager::BindSession(Session& session) {
+    const auto execute = [&session](const auto& command) { command.Execute(session); };
+    bind_message<PlayerConnectionChange>(*this, Codec{}, execute);
+    bind_message<PlayerSwap>(*this, Codec{}, execute);
+    bind_message<PlayerSnapshotStatus>(*this, Codec{}, execute);
 }
 
 void Manager::BindPause(PauseState& state) {

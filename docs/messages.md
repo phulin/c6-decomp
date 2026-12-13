@@ -17,12 +17,18 @@ managers, definitions, effects and world objects alive.
 |---|---|
 | `BindTurns` | Complete a player or game turn, unready a player, run game updates |
 | `BindPlayerOperations` | Find the live player manager and process orders such as research |
+| `BindSession` | Update configured player slots and emit connection and snapshot signals |
 | `BindPause` | Toggle a shared pause state and notify subscribers |
 | `BindRetirement` | Resolve retirement through the victory manager |
 | `BindUnitOperations` | Decode [unit orders](unit_operations.md) and update the unit's queue |
 | `BindUnitCommands` | Revalidate and execute [unit commands](unit_commands.md) |
 | `BindCityOperations` | Send [production orders](city_operation_requests.md) to the bound owner's queues |
 | `BindCityCommands` | Resolve and execute [city commands](city_command_requests.md) |
+
+The session shares the processor's slot configuration. The host supplies
+notification, event and signal subscribers. A connection runs a game
+update outside a new turn. Swaps update even at a turn boundary.
+Decision-making remains external. Localized strings are omitted.
 
 Use the same pause state for the `BindTurns` pause query. For a cache
 broadcast, encode the message with `messages::Encode` and the corresponding
