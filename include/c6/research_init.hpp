@@ -3,6 +3,7 @@
 #include "c6/civics.hpp"
 #include "c6/requirements.hpp"
 
+namespace c6::found_city { struct Record; }
 namespace c6::stats { struct Stats; }
 namespace c6::trade { struct Manager; }
 namespace c6::plot_yield { struct Plot; }
@@ -32,6 +33,7 @@ struct BoostRule {
     std::int32_t unit = -1, unit2 = -1, district = -1, resource = -1, improvement = -1;
     std::vector<std::int32_t> valid_improvements{}; // Resource definition order.
     std::string requirement_set{};
+    std::int32_t building = -1;
 };
 
 // Resolved signal inputs. A missing combat member is different from a
@@ -71,10 +73,10 @@ struct BoostPlayer {
 
 // Signals whose remaining Boost::Manager callbacks need host bindings.
 enum class BoostSignal {
-    building_constructed, city_founded, improvement_constructed, gold_changed,
+    city_founded, improvement_constructed, gold_changed,
     unit_created, unit_promoted, government_changed, policy_enacted, war_declared,
     continent_discovered, alliance_declared, city_religion_changed, district_constructed,
-    research_agreement, building_themed, great_person_activated, player_activation,
+    research_agreement, great_person_activated, player_activation,
     suzerain_changed, alliance_level_changed
 };
 
@@ -97,6 +99,8 @@ struct BoostWorld {
     std::function<bool(std::int32_t, std::int32_t)> same_or_replacement{};
     const trade::Manager* trade = nullptr;
     std::int32_t barbarian_camp = -1;
+    // Bind construction directly to the game when available.
+    initialization::GameSignals* game_signals = nullptr;
     // Adapter for builder::World::OnImprovementConstructed.
     std::function<void(const plot_yield::Plot&, std::int32_t, const BoostRule&)> improvement{};
 };
@@ -105,6 +109,8 @@ struct BoostWorld {
 struct BoostSignals {
     using Id = std::int32_t;
     requirements::Signal<Id, Id> technology, civic, unit_encountered;
+    requirements::Signal<found_city::Record*, Id, Id, bool> building_constructed;
+    requirements::Signal<const found_city::Record&, Id> building_themed;
     requirements::Signal<const BoostCombat&> combat;
     requirements::Signal<const BoostUnit&> unit_created, army_formed, corps_formed,
         artifact_extracted, pillaged;
@@ -140,6 +146,12 @@ struct BoostManager {
     void CheckKillSpecificUnit(const BoostCombat&, const BoostRule&) const;
     void CheckKillWith(const BoostCombat&, const BoostRule&) const;
     void CheckNumBarbKills(const BoostCombat&, const BoostRule&) const;
+    void CheckNumBuildings(const found_city::Record&, std::int32_t building, const BoostRule&) const;
+    void CheckBuildingMountain(const found_city::Record&, std::int32_t building, const BoostRule&) const;
+    void CheckNumThemedBuildings(const found_city::Record&, std::int32_t building, const BoostRule&) const;
+    void CheckNumWonders(const found_city::Record&, std::int32_t building, const BoostRule&) const;
+    void CheckWonderPastEra(const found_city::Record&, std::int32_t building, const BoostRule&) const;
+    void OnBuildingConstructed(const found_city::Record&, std::int32_t building, const BoostRule&) const;
     void CheckNumCities(const BoostDistrict&, const BoostRule&) const;
     void CheckNumDistricts(const BoostDistrict&, const BoostRule&) const;
     void CheckNumLandUnits(const BoostUnit&, const BoostRule&) const;
@@ -202,22 +214,12 @@ private:
     void CheckGoldProfit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843160  stock behavior
     void CheckGreatPersonCount(const GameCore::Unit::Instance * unit, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843570  stock behavior
-    void CheckNumBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843620  stock behavior
-    void CheckBuildingMountain(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843750  stock behavior
     void CheckDistrictMinAppeal(const GameCore::District::Instance * district, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843940  stock behavior
     void CheckNumImprovements(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes eImprovement, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843af0
     void CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843b50  stock behavior
-    void CheckNumThemedBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843c30  stock behavior
-    void CheckNumWonders(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843c90  stock behavior
-    void CheckWonderPastEra(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843d60
     void CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2843fb0
@@ -232,8 +234,6 @@ private:
     void CheckResourceRevealed(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844300  stock behavior
     void CheckUnitAndImprovement(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x28444b0  stock behavior
-    void OnBuildingConstructed(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844750  stock behavior
     void OnAllianceDeclared(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x28447e0

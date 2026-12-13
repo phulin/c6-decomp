@@ -7,6 +7,9 @@
 #include "c6/score.hpp"
 #include "c6/stats.hpp"
 #include "c6/trade.hpp"
+#include "c6/tourism.hpp"
+#include "c6/player_events.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -502,7 +505,7 @@ void listeners() {
         manager.parent = nullptr;
     });
     manager.Reset();
-    expect(manager.parent == &world && order == IDs{1, 2, 3} && manager.handles.size() == 2,
+    expect(manager.parent == &world && order == IDs{1, 2, 3} && manager.handles.size() == 3,
            "reset restores original parent and renews listeners");
     techs.Reset(t);
     culture = civics::PlayerCulture(c);
@@ -710,6 +713,115 @@ void unit_boosts() {
     expect(f.awards == IDs{61, 47}, "formation signals");
 }
 
+void building_boosts() {
+    BoostFixture f;
+    auto& m = f.manager;
+    test::ConstructionFixture game;
+    found_city::Record city{{1, 40}, game.grants.State(1).religion};
+    city.buildings.entries = {{}, {7, -1, true}};
+    score::CityView cities[]{{city.city, city.buildings}};
+    score::BuildingDefinition flags[]{{false}, {true}};
+    f.score.cities = cities;
+    f.score.building_definitions = flags;
+    BuildingDefinition definitions[2];
+    definitions[0].rules.prerequisite_district = 0;
+    PlayerBuildingProduction owner;
+    owner.build_buildings = {-1, 1};
+    BuildingProduction buildings{definitions};
+    buildings.player = &owner;
+    city.queue.effects.buildings = &buildings;
+    auto built = rule(4, 99), count = rule(16), mountain = rule(41);
+    m.OnBuildingConstructed(city, 1, built);
+    m.CheckNumBuildings(city, 1, count);
+    m.CheckBuildingMountain(city, 1, mountain);
+    expect(f.lookups.empty(), "missing building reference avoids player lookup");
+    built.building = count.building = mountain.building = 0;
+    m.OnBuildingConstructed(city, -1, built);
+    m.CheckNumBuildings(city, -1, count);
+    owner.build_buildings[0] = 1;
+    m.OnBuildingConstructed(city, 0, built);
+    m.CheckNumBuildings(city, 0, count);
+    count.num_items = 2;
+    m.CheckNumBuildings(city, 1, count);
+    m.CheckNumWonders(city, 0, rule(31, 2));
+    expect(f.awards.empty(), "unbuildable, wrong type and counts below threshold");
+    f.lookups.clear();
+    m.OnBuildingConstructed(city, 1, built);
+    expect(f.lookups == IDs{1, 1}, "construction resolves owner again for the award");
+    count.num_items = 1;
+    m.CheckNumBuildings(city, 1, count);
+    m.CheckNumWonders(city, 0, rule(31));
+    expect(f.awards == IDs{4, 16, 31}, "replacement counted and wonder total ignores event type");
+
+    ZoningDefinition zones[2];
+    PlayerDistrictProduction player{zones, {}};
+    const int replacements[]{1, 1};
+    player.build_districts = replacements;
+    plot_yield::DistrictState state{0};
+    DistrictWork work{state, game.p->index};
+    DistrictProduction districts{player, game.yields, {&work}};
+    city.queue.effects.districts = &districts;
+    game.other(5).terrain = 2;
+    m.CheckBuildingMountain(city, 1, mountain);
+    state.type = 1;
+    m.CheckBuildingMountain(city, 0, mountain);
+    game.other(5).terrain = 1;
+    game.plot.terrain = 2;
+    m.CheckBuildingMountain(city, 1, mountain);
+    expect(f.awards.size() == 3, "missing district replacement, wrong building or mountain only at center");
+    game.other(5).terrain = 14;
+    m.CheckBuildingMountain(city, 1, mountain);
+    expect(f.awards.back() == 41, "original building prerequisite, replaced district, last neighbor");
+
+    auto& wonder = definitions[1];
+    f.c.definitions = {{20, 0}};
+    f.c.eras = {{6}};
+    f.t.definitions[0].era = 0;
+    f.t.eras = {{8}};
+    m.CheckWonderPastEra(city, 1, rule(42, 0));
+    wonder.rules.wonder = true;
+    m.CheckWonderPastEra(city, 1, rule(42));
+    wonder.civic = 0;
+    m.CheckWonderPastEra(city, 1, rule(42, 7));
+    expect(f.awards.size() == 4, "ordinary building, no prerequisites and early civic");
+    wonder.technology = 0;
+    m.CheckWonderPastEra(city, 1, rule(42, 8));
+    expect(f.awards.back() == 42, "later technology chronology meets inclusive threshold");
+
+    relics::Rules slots;
+    slots.buildings.resize(2);
+    slots.buildings[1].rows = {{0, 1, 10}};
+    relics::Culture works{game.gameplay, slots};
+    works.works.emplace_back(0, 1, "", 0);
+    relics::Buildings collection{city.identity, city.buildings, {{1, {{0}}}}};
+    tourism::Rules rules{game.cities};
+    rules.great_works = &works;
+    tourism::City view{city, rules, &collection};
+    tourism::Player tourism_player{1, {&view, 1}};
+    f.congress.visitor_stats = &tourism_player;
+    m.CheckNumThemedBuildings(city, 0, rule(52));
+    expect(f.awards.size() == 5, "empty slot blocks theme");
+    collection.works[0].slots[0].work = 0;
+    m.CheckNumThemedBuildings(city, 0, rule(52));
+    expect(f.awards.back() == 52, "themed count ignores event building");
+
+    f.t.eras[0].chronology = 3;
+    f.world.game_signals = &game.game.GetSignals();
+    f.bind({count, rule(31), mountain, built, rule(42, 6), rule(52)});
+    const auto calls = f.random.GetCallCount();
+    f.world.game_signals->building_constructed.Emit(&city, 1, -1, false);
+    expect(f.awards == IDs{16, 31, 41, 4, 42}, "construction order, false built flag, later civic");
+    works.themed = [&](const relics::Buildings&, int type) { m.signals.building_themed.Emit(city, type); };
+    collection.CheckForThemedBuilding(1, works);
+    expect(f.awards.back() == 52 && f.random.GetCallCount() == calls && !game.gameplay.GetCallCount(),
+           "themed producer and no gameplay draws");
+    m.Uninitialize();
+    f.lookups.clear();
+    f.world.game_signals->building_constructed.Emit(&city, 1, 7, true);
+    collection.CheckForThemedBuilding(1, works);
+    expect(f.lookups.empty() && m.signals.building_themed.Empty(), "building listeners detached");
+}
+
 void city_boosts() {
     BoostFixture f;
     auto& m = f.manager;
@@ -894,13 +1006,13 @@ void registration() {
     for (int i = -1; i <= 64; ++i) rows.push_back(rule(i));
     f.bind(rows);
     expect(m.handles.size() == 73 && subscribed == std::vector<Binding>{
-        {4, building_constructed}, {7, city_founded}, {12, improvement_constructed},
-        {14, gold_changed}, {15, unit_created}, {15, gold_changed}, {16, building_constructed},
+        {7, city_founded}, {12, improvement_constructed},
+        {14, gold_changed}, {15, unit_created}, {15, gold_changed},
         {23, unit_promoted}, {24, unit_promoted}, {26, government_changed}, {26, policy_enacted},
-        {27, war_declared}, {31, building_constructed}, {34, continent_discovered},
-        {40, policy_enacted}, {41, building_constructed}, {42, building_constructed},
+        {27, war_declared}, {34, continent_discovered},
+        {40, policy_enacted},
         {44, alliance_declared}, {45, city_religion_changed}, {46, district_constructed},
-        {50, research_agreement}, {52, building_themed}, {53, war_declared},
+        {50, research_agreement}, {53, war_declared},
         {54, improvement_constructed}, {54, district_constructed}, {55, great_person_activated},
         {56, city_religion_changed}, {57, player_activation}, {58, player_activation},
         {59, suzerain_changed}, {60, unit_created}, {60, improvement_constructed},
@@ -1034,6 +1146,7 @@ int main(int argc, char** argv) {
         listeners();
         combat_boosts();
         unit_boosts();
+        building_boosts();
         city_boosts();
         contact_boosts();
         resource_boosts();
@@ -1118,16 +1231,6 @@ void test_0x2843160() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2843160";
 }
-// XP2 test 0x2843570
-void test_0x2843570() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843570";
-}
-// XP2 test 0x2843620
-void test_0x2843620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843620";
-}
 // XP2 test 0x2843750
 void test_0x2843750() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1142,21 +1245,6 @@ void test_0x2843940() {
 void test_0x2843af0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2843af0";
-}
-// XP2 test 0x2843b50
-void test_0x2843b50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843b50";
-}
-// XP2 test 0x2843c30
-void test_0x2843c30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843c30";
-}
-// XP2 test 0x2843c90
-void test_0x2843c90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2843c90";
 }
 // XP2 test 0x2843d60
 void test_0x2843d60() {
@@ -1192,11 +1280,6 @@ void test_0x2844180() {
 void test_0x2844300() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2844300";
-}
-// XP2 test 0x28444b0
-void test_0x28444b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28444b0";
 }
 // XP2 test 0x2844750
 void test_0x2844750() {

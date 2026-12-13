@@ -1,6 +1,7 @@
 #include "c6/stats.hpp"
 #include "c6/found_city.hpp"
 #include "c6/tourism.hpp"
+#include "c6/relics.hpp"
 #include "c6/game_stats.hpp"
 #include "c6/player_events.hpp"
 #include "c6/ranged_operations.hpp"
@@ -441,6 +442,21 @@ Int Stats::GetNumTechnologiesResearchedPerEra(const research::GameTechs& game, I
 // Linux XP2 RVA 0x2b80b90
 Int Stats::GetNumBuildingsOfType(Int type) const {
     return required(score).GetNumBuildings(type);
+}
+
+// Linux XP2 RVA 0x2b80d70
+Int Stats::GetNumThemedBuildings() const {
+    Int total = 0;
+    for (const auto& city : required(congress.visitor_stats).cities) {
+        const auto& works = required(city.rules.great_works);
+        for (std::size_t i = 0; i < works.rules.buildings.size(); ++i) {
+            const auto type = static_cast<Int>(i);
+            if (!city.record.buildings.HasBuilding(type)) continue;
+            total = add(total, required(city.buildings).IsBuildingThemedCorrectly(
+                type, works, player ? &player->culture : nullptr));
+        }
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x2b80880
@@ -973,10 +989,6 @@ c6::stats::Stats::~Stats() {
 // XP2 pending 0x2b80640
 int c6::stats::Stats::GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const {
     throw "TODO: reconstruct 0x2b80640";
-}
-// XP2 pending 0x2b80d70
-int c6::stats::Stats::GetNumThemedBuildings() const {
-    throw "TODO: reconstruct 0x2b80d70";
 }
 // XP2 pending 0x2b82050
 int c6::stats::Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {

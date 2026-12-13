@@ -124,8 +124,8 @@ outside 0 through 63, including missing names, and value 48 install no
 listener. The archived batch 8258 `BoostNames` table provides the names for
 these values. The signal identities, registration order and checks come
 from the pinned Linux executable. With one row of each kind, XP2 makes
-73 ordinary subscriptions. The local signals implement 38. For the other
-35, `world.subscribe(signal, row)` returns an unsubscribe function. Bind
+73 ordinary subscriptions. The manager handles 44 locally. For the other
+29, `world.subscribe(signal, row)` returns an unsubscribe function. Bind
 these to the corresponding local signal when one exists or to the host
 producer. Omitting the hook leaves those callbacks inactive. The
 [registration test](../tests/research_init.cpp) checks their exact order.
@@ -134,11 +134,28 @@ producer. Omitting the hook leaves those callbacks inactive. The
 |---|---|
 | 0, 13, 35 | Check the two players in event order. Kind 0 requires two majors. Kind 35 requires a second player before checking either minor count. Kind 13 also runs for a newly constructed district, with just the owner. Multiply the major contact count by 100 and divide by the full living major count before checking the referenced district. |
 | 1, 2, 3, 9, 28, 47, 61 | Check encounters, creation and formation events. Creation checks the player's build replacement before matching the created unit. Kind 3 looks up both replacements but counts the two original types. Corps exclude fleets. Armies include armadas. |
+| 4, 16, 41 | Match the constructed building against the owner's replacement for the referenced type. Kind 4 awards immediately. Kind 16 counts that replacement across the empire. Kind 41 resolves the original building's prerequisite district through the owner's district replacements and checks its six neighbors for a mountain. |
+| 31, 42, 52 | Kind 31 counts all owned wonders on any building construction. Kind 42 requires a wonder whose latest civic or technology prerequisite reaches the threshold chronology. The initial chronology is zero when the civic is absent. Kind 52 counts themed buildings across the empire on a theming event. |
 | 5, 37, 49 | Supply combat members with live death and district damage results. A qualifying attacking unit gets first chance at kind 5, including a district at maximum damage. A defending unit can qualify on an attacker death. Kind 49 checks the defeated defending unit only. Kind 37 credits each dead barbarian in attacker then defender order to the opposing unit owner, falling back to the opposing district owner. The counter advances even after the boost has triggered. |
 | 6, 8, 17, 18, 25, 32, 36, 43, 51 | Deliver camp clearance, natural wonder discovery, pillage, repair, conquest, pantheon, religion, artifact and national park events. Pass the conquered city's owner. Repair skips unowned plots. |
 | 10, 39 | Technology and civic completion callbacks resolve the player only on a matching reference. Both ordinary completions and earlier-era passes at `0x2b8c6b0` and `0x2a76c10` deliver these signals. |
 | 11, 21 | Bind `world.improvement` to the [builder](builder.md) handler for construction, plot acquisition and repair. The resource event for kind 11 separately checks ownership, the resource and an unpillaged improvement accepted by that resource. The row needs an improvement reference, which can differ from the valid improvement on the plot. |
 | 19, 20, 22, 29, 30, 33 | Count outgoing routes across the origin owner's cities, completed districts, cities, empire or city population, and distinct completed specialty districts. The city population event uses the live population regardless of its delta. Distinct types include pillaged completions. |
+
+For [building boosts](functions/building_boosts.tsv), set `world.game_signals`
+before manager initialization to receive construction from production and
+city transfer. Otherwise emit `manager.signals.building_constructed` locally.
+The five stock callbacks ignore the plot and built flag. Bind the city's
+queue to the owner's building production and district views. Supply stock
+terrain indices and resolved civic, technology and era definitions. The
+score view supplies the building and wonder counts.
+
+Forward `relics::Culture::themed` to `manager.signals.building_themed` with
+the owning city record and building type. Bind `Stats::congress.visitor_stats`
+to the player's ordered tourism cities and supply the Great Work catalog
+in building definition order. Bind the player for automatic theming or
+supply the city's explicit theme settings. The count checks ownership
+before reading slots and includes pillaged buildings.
 
 Kind 38 resolves a nonempty requirement set ID for each living major in
 roster order, using that player as both context and subject. Missing sets

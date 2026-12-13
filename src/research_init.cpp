@@ -1,5 +1,7 @@
 #include "c6/research_init.hpp"
 #include "c6/relics.hpp"
+#include "c6/found_city.hpp"
+#include "c6/player_events.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/research_stream.hpp"
 #include "c6/score.hpp"
@@ -521,6 +523,8 @@ void BoostManager::Initialize(BoostWorld* game) {
 
     // Linux XP2 RVA 0x28417f0
     const auto keep = [this](BoostHandle handle) { handles.push_back(std::move(handle)); };
+    auto& constructed = game->game_signals ? game->game_signals->building_constructed
+                                           : signals.building_constructed;
     using enum BoostSignal;
     using Plot = plot_yield::Plot;
     for (const auto& row : game->definitions) {
@@ -550,7 +554,13 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x2848840
                 [this, row](const BoostUnit& unit) { CheckForTwoUnitTypes(unit, row); }));
             break;
-        case 4: external(building_constructed); break;
+        case 4:
+            keep(constructed.Subscribe(
+                // Linux XP2 RVA 0x2845990
+                [this, row](found_city::Record* city, Int type, Int, bool) {
+                    if (city) OnBuildingConstructed(*city, type, row);
+                }));
+            break;
         case 5:
             keep(signals.combat.Subscribe(
                 // Linux XP2 RVA 0x2847dd0
@@ -603,7 +613,13 @@ void BoostManager::Initialize(BoostWorld* game) {
             break;
         case 14: external(gold_changed); break;
         case 15: external(unit_created); external(gold_changed); break;
-        case 16: external(building_constructed); break;
+        case 16:
+            keep(constructed.Subscribe(
+                // Linux XP2 RVA 0x2846ad0
+                [this, row](found_city::Record* city, Int type, Int, bool) {
+                    if (city) CheckNumBuildings(*city, type, row);
+                }));
+            break;
         case 17:
             keep(signals.pillaged.Subscribe(
                 // Linux XP2 RVA 0x2848a20
@@ -667,7 +683,13 @@ void BoostManager::Initialize(BoostWorld* game) {
                     OnCityPopulationChanged(owner, city, change, row);
                 }));
             break;
-        case 31: external(building_constructed); break;
+        case 31:
+            keep(constructed.Subscribe(
+                // Linux XP2 RVA 0x2847a10
+                [this, row](found_city::Record* city, Int type, Int, bool) {
+                    if (city) CheckNumWonders(*city, type, row);
+                }));
+            break;
         case 32:
             keep(signals.pantheon.Subscribe(
                 // Linux XP2 RVA 0x2845b90
@@ -719,7 +741,20 @@ void BoostManager::Initialize(BoostWorld* game) {
                 [this, row](Int owner, civics::CivicId id) { OnCulturvatedCivic(owner, id, row); }));
             break;
         case 40: external(policy_enacted); break;
-        case 41: case 42: external(building_constructed); break;
+        case 41:
+            keep(constructed.Subscribe(
+                // Linux XP2 RVA 0x2846440
+                [this, row](found_city::Record* city, Int type, Int, bool) {
+                    if (city) CheckBuildingMountain(*city, type, row);
+                }));
+            break;
+        case 42:
+            keep(constructed.Subscribe(
+                // Linux XP2 RVA 0x2846800
+                [this, row](found_city::Record* city, Int type, Int, bool) {
+                    if (city) CheckWonderPastEra(*city, type, row);
+                }));
+            break;
         case 43:
             keep(signals.artifact_extracted.Subscribe(
                 // Linux XP2 RVA 0x28455c0
@@ -748,7 +783,13 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x2845aa0
                 [this, row](Int owner) { TriggerFromPlayer(owner, row); }));
             break;
-        case 52: external(building_themed); break;
+        case 52:
+            keep(signals.building_themed.Subscribe(
+                // Linux XP2 RVA 0x2847820
+                [this, row](const found_city::Record& city, Int type) {
+                    CheckNumThemedBuildings(city, type, row);
+                }));
+            break;
         case 53: external(war_declared); break;
         case 54: external(improvement_constructed); external(district_constructed); break;
         case 55: external(great_person_activated); break;
@@ -829,6 +870,87 @@ std::optional<BoostPlayer> BoostManager::FindPlayer(Int owner) const {
 bool BoostManager::SameUnit(Int first, Int second) const {
     return parent && parent->same_or_replacement
         ? parent->same_or_replacement(first, second) : first == second;
+}
+
+namespace {
+bool MatchesBuilding(const found_city::Record& city, Int reference, Int type) {
+    const auto* buildings = city.queue.effects.buildings;
+    if (!buildings || !buildings->player) return false;
+    const auto build = buildings->player->GetBuildBuilding(reference);
+    return build != -1 && build == type;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2843570
+void BoostManager::CheckNumBuildings(const found_city::Record& city, Int type, const BoostRule& row) const {
+    if (row.building == -1) return;
+    const auto player = FindPlayer(city.key.owner);
+    if (!player || !MatchesBuilding(city, row.building, type)) return;
+    if (player->stats && player->stats->GetNumBuildingsOfType(type) >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843620
+void BoostManager::CheckBuildingMountain(const found_city::Record& city, Int type, const BoostRule& row) const {
+    if (row.building == -1) return;
+    const auto player = FindPlayer(city.key.owner);
+    if (!player || !MatchesBuilding(city, row.building, type)) return;
+    const auto definitions = city.queue.effects.buildings->definitions;
+    const auto* districts = city.queue.effects.districts;
+    if (!districts || std::size_t(row.building) >= definitions.size()) return;
+    const auto prereq = definitions[row.building].rules.prerequisite_district;
+    const auto* district = districts->GetDistrict(districts->player.GetBuildDistrict(prereq), false);
+    if (!district) return;
+    const auto& world = districts->world;
+    const auto location = district->GetLocation(world.map);
+    for (Int direction = 0; direction < 6; ++direction) {
+        const auto* plot = world.map.GetAdjacentPlot(location, direction);
+        if (plot && stats::IsMountain(world.plots.at(plot->index))) {
+            TriggerBoost(row, &*player);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2843b50
+void BoostManager::CheckNumThemedBuildings(const found_city::Record& city, Int, const BoostRule& row) const {
+    const auto player = FindPlayer(city.key.owner);
+    if (player && player->stats && player->stats->GetNumThemedBuildings() >= row.num_items)
+        TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843c30
+void BoostManager::CheckNumWonders(const found_city::Record& city, Int, const BoostRule& row) const {
+    const auto player = FindPlayer(city.key.owner);
+    if (player && player->stats && player->stats->score &&
+        player->stats->score->GetNumWonders() >= row.num_items) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x2843c90
+void BoostManager::CheckWonderPastEra(const found_city::Record& city, Int type, const BoostRule& row) const {
+    const auto player = FindPlayer(city.key.owner);
+    const auto* buildings = city.queue.effects.buildings;
+    if (!player || !buildings || std::size_t(type) >= buildings->definitions.size()) return;
+    const auto& building = buildings->definitions[type];
+    Int chronology = 0;
+    if (building.civic != civics::no_civic) {
+        const auto era = parent->culture.definitions.at(building.civic).era;
+        chronology = parent->culture.eras.at(era).chronology;
+    }
+    if (building.technology != no_tech) {
+        const auto era = parent->techs.definitions.at(building.technology).era;
+        chronology = std::max(chronology, parent->techs.eras.at(era).chronology);
+    }
+    if (chronology >= row.num_items && building.rules.wonder) TriggerBoost(row, &*player);
+}
+
+// Linux XP2 RVA 0x28444b0
+void BoostManager::OnBuildingConstructed(const found_city::Record& city, Int type, const BoostRule& row) const {
+    if (row.building == -1) return;
+    const auto owner = FindPlayer(city.key.owner);
+    if (!owner || !MatchesBuilding(city, row.building, type)) return;
+    const auto player = FindPlayer(city.key.owner);
+    TriggerBoost(row, player ? &*player : nullptr);
 }
 
 // Linux XP2 RVA 0x2842f40
@@ -1138,14 +1260,6 @@ void c6::research::BoostManager::CheckGoldProfit(GameCore::PlayerTypes ePlayer, 
 void c6::research::BoostManager::CheckGreatPersonCount(const GameCore::Unit::Instance * unit, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2843160";
 }
-// XP2 pending 0x2843570
-void c6::research::BoostManager::CheckNumBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843570";
-}
-// XP2 pending 0x2843620
-void c6::research::BoostManager::CheckBuildingMountain(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843620";
-}
 // XP2 pending 0x2843750
 void c6::research::BoostManager::CheckDistrictMinAppeal(const GameCore::District::Instance * district, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2843750";
@@ -1157,18 +1271,6 @@ void c6::research::BoostManager::CheckNumImprovements(GameCore::Map::Plot::Insta
 // XP2 pending 0x2843af0
 void c6::research::BoostManager::CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2843af0";
-}
-// XP2 pending 0x2843b50
-void c6::research::BoostManager::CheckNumThemedBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843b50";
-}
-// XP2 pending 0x2843c30
-void c6::research::BoostManager::CheckNumWonders(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843c30";
-}
-// XP2 pending 0x2843c90
-void c6::research::BoostManager::CheckWonderPastEra(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x2843c90";
 }
 // XP2 pending 0x2843d60
 void c6::research::BoostManager::CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost) {
@@ -1197,10 +1299,6 @@ void c6::research::BoostManager::CheckResourceRevealed(const GameCore::Player::I
 // XP2 pending 0x2844300
 void c6::research::BoostManager::CheckUnitAndImprovement(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
     throw "TODO: reconstruct 0x2844300";
-}
-// XP2 pending 0x28444b0
-void c6::research::BoostManager::OnBuildingConstructed(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
-    throw "TODO: reconstruct 0x28444b0";
 }
 // XP2 pending 0x2844750
 void c6::research::BoostManager::OnAllianceDeclared(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost) {

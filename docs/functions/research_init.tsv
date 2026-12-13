@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x2746770	c6::civics::CivicNode::GetType	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	-
 0x2746780	c6::civics::CivicNode::GetCost	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	Raw signed Q8.
 0x27467a0	c6::civics::CivicNode::GetPrereqs	tests/research_init.cpp validate_civics, tests/research_init.py	implemented	-
-0x283eb90	c6::research::BoostManager::Initialize	tests/research_init.cpp registration, listeners, requirement_boosts	implemented	All 64 switch entries. Host binds 35 ordinary subscriptions and resolves requirement sets. Logging excluded.
+0x283eb90	c6::research::BoostManager::Initialize	tests/research_init.cpp registration, listeners, building_boosts, requirement_boosts	implemented	All 64 switch entries. Host binds 29 ordinary subscriptions and resolves requirement sets. Logging excluded.
 0x28417f0	c6::research::BoostManager::Initialize lambda keep	tests/research_init.cpp registration	implemented	Handle storage in registration order.
 0x2842120	c6::research::BoostManager::Uninitialize	tests/research_init.cpp listeners, registration, requirement_boosts	implemented	External unsubscription operations supplied.
 0x2842200	c6::research::BoostManager::Reset	tests/research_init.cpp listeners, requirement_boosts	implemented	-

@@ -170,6 +170,7 @@ struct Stats {
     [[nodiscard]] Int GetNumTechsResearched() const;
     [[nodiscard]] Int GetNumTechnologiesResearchedPerEra(const research::GameTechs&, Int era) const;
 
+    [[nodiscard]] Int GetNumThemedBuildings() const;
     [[nodiscard]] Int GetNumBuildingsOfType(Int type) const;
     [[nodiscard]] Int GetOverallHappiness() const;
     [[nodiscard]] Int GetNumOwnedTiles(const plot_yield::Rules& map) const;
@@ -272,8 +273,6 @@ public:
     int GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const;
     // No separate body
     int GetNumCivicsCompletedPerEra(GameCore::EraTypes) const;
-    // XP2 declaration 0x2b80d70  stock behavior
-    int GetNumThemedBuildings() const;
     // XP2 declaration 0x2b82050
     int GetNumWMDsOfType(GameCore::WMDTypes eWMD) const;
     // XP2 declaration 0x2b82300

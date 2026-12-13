@@ -1,4 +1,7 @@
 #include "c6/stats.hpp"
+#include "c6/relics.hpp"
+#include "c6/tourism.hpp"
+#include "construction_fixture.hpp"
 #include "c6/game_stats.hpp"
 #include "c6/player_events.hpp"
 #include "c6/score.hpp"
@@ -52,6 +55,38 @@ struct Town {
         rules.players.slots[1] = {1, &player};
     }
 };
+
+void TestThemedBuildings() {
+    test::ConstructionFixture game;
+    auto& owner = game.grants.State(0);
+    found_city::Record second{{0, 43}, owner.religion};
+    relics::Rules defs;
+    defs.buildings.resize(3);
+    for (auto& building : defs.buildings) building.rows = {{0, 1, 5}};
+    relics::Culture works{game.gameplay, defs};
+    works.works.emplace_back(0, 0, "", 1);
+    tourism::Rules rules{game.cities};
+    rules.great_works = &works;
+    game.city.buildings.entries = {{1, -1, true}, {}, {3}};
+    second.buildings.entries = {{4}, {5}, {}};
+    relics::Buildings a{game.city.identity, game.city.buildings,
+        {{2, {{0, 0}}}, {1, {{0, 99}}}, {0, {{0, 0}}}}};
+    relics::Buildings b{second.identity, second.buildings, {{0, {{0}}}, {1, {{0, 0}}}}};
+    const tourism::City cities[]{{game.city, rules, &a}, {second, rules, &b}};
+    tourism::Player player{0};
+    congress::Player congress;
+    congress.visitor_stats = &player;
+    Stats stats{owner.treasury, congress};
+    stats.player = &owner;
+    Check(!stats.GetNumThemedBuildings(), "no cities");
+    player.cities = cities;
+    Check(stats.GetNumThemedBuildings() == 3, "owned buildings only, including pillaged, across cities");
+    b.works[0].slots[0].work = 0;
+    Check(stats.GetNumThemedBuildings() == 4, "live slot changes include duplicate type across cities");
+    second.buildings.entries[1].location = -1;
+    Check(stats.GetNumThemedBuildings() == 3 && !game.gameplay.GetCallCount(),
+          "removed building leaves stale slots uncounted and consumes no draws");
+}
 
 void TestGameStats() {
     initialization::GameSignals signals;
@@ -580,6 +615,7 @@ void TestLifecycle() {
 
 int main() {
     try {
+        TestThemedBuildings();
         TestGameStats();
         TestActivation();
         TestYields();
@@ -615,11 +651,6 @@ void test_0x2b7f0e0() {
 void test_0x2b80640() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b80640";
-}
-// XP2 test 0x2b80d70
-void test_0x2b80d70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b80d70";
 }
 // XP2 test 0x2b82050
 void test_0x2b82050() {
