@@ -31,6 +31,8 @@ struct UnitManager {
     std::uint64_t archive_id = none;
     void Initialize(Player&, const TrainingTraits&, const BuildingCosts&, std::size_t resources,
                     std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
+    static void Clear(GrantPlayer&);
+    void Uninitialize();
     void RecomputeAllCosts();
     void UpdateTechUnlocks(Hash formation, movement::Reporter&);
     void DoTechUpdates(movement::Reporter&);

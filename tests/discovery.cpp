@@ -110,6 +110,15 @@ void memory() {
     f.defs.improvements[1].goody = true;
     f.defs.improvements[1].goody_notify = false;
     check(!tile.IsGoodyNotify(f.defs), "silent village");
+    p.SetHasEncountered(0, true);
+    f.units.types.resize(4);
+    f.defs.features.resize(3);
+    f.defs.terrains.resize(5);
+    f.rules.continent_count = 1;
+    check(p.Reset() && p.encountered_units == std::vector<bool>(4) &&
+          p.revealed_features == std::vector<bool>(3) && p.found_continents == std::vector<bool>(1) &&
+          p.terrain_work_impassable == std::vector<Id>(5) && !f.gameplay.calls && !f.map_random.calls,
+          "reset sizes discovery memory from live definitions");
 }
 
 void units() {

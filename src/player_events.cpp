@@ -123,7 +123,15 @@ influence::EnvoyOrders* EventManager::envoys() const {
     return orders && orders->players.contains(owner->GetID()) ? orders : nullptr;
 }
 
-EventManager::~EventManager() { Uninitialize(true); }
+// Linux XP2 RVA 0x2afff60
+EventManager::EventManager(Player* player) : owner(player) {}
+
+// Each outstanding message handle releases its subscription on destruction.
+// Linux XP2 RVA 0x2b003d0
+EventManager::~EventManager() {
+    for (auto it = handles.rbegin(); it != handles.rend(); ++it)
+        if (*it) (*it)();
+}
 
 // Linux XP2 RVA 0x2b00540
 void EventManager::Initialize(Player* player) { owner = player; }

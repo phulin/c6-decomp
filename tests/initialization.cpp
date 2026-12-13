@@ -1,6 +1,7 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
 #include "c6/player_bonuses.hpp"
+#include "c6/player_events.hpp"
 #include "c6/player_stream.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/game_components.hpp"
@@ -380,6 +381,148 @@ void test_player_lifecycle() {
     g.UninitializePlayerManager();
 }
 
+void test_player_lifetime() {
+    using K = PlayerManagerKind;
+    Fixture f;
+    auto& game = f.game;
+    f.gameplay.Initialize(31);
+    f.map_random.Initialize(93);
+    game.InitializePlayerManager();
+    auto& turn = game.turn_state(2);
+    game.players[2].move_capital_project = 8;
+    game.players[2].properties[99].Set(4);
+    turn.turn_updates = 9;
+    turn.needs_activation = true;
+    std::vector<K> created, released;
+    const std::vector<K> order{K::trade, K::units, K::cities, K::names, K::diplomacy, K::districts,
+        K::culture, K::espionage, K::resources, K::scoring, K::stats, K::techs, K::religion,
+        K::formations, K::goody_hut, K::eras, K::great_people_points, K::influence, K::quests,
+        K::improvements, K::heroes, K::cultural_identity, K::treasury, K::turns};
+    auto& lifecycle = game.player_lifecycle;
+    lifecycle.construct = [&](K kind, Player& p) {
+        expect(!game.GetPlayer(2) && !game.PlayerCount() && p.id == 2 && p.game == &game &&
+               !p.EditEvents() && !p.in_use && !p.has_signals && !p.initialized && turn.simultaneous &&
+               !turn.active && !turn.alive && !turn.blocking_state && !p.score &&
+               p.difficulty == -1 && p.move_capital_district == -1 && p.move_capital_project == -1 &&
+               p.location == invalid && p.properties.empty() && !p.modifier, "unpublished constructor state");
+        created.push_back(kind);
+    };
+    std::weak_ptr<modifiers::ModifierObject> handle;
+    std::weak_ptr<EventManager> events;
+    lifecycle.destroy = [&](K kind, Player& p) {
+        expect(game.GetPlayer(2) == &p && game.PlayerCount() == 1 && game.allocation == Ids{-1} &&
+               handle.expired() && p.properties.contains(10) && !events.expired() &&
+               !game.GetSignals().players_met.Empty(), "manager release precedes member disposal");
+        released.push_back(kind);
+    };
+    auto* p = game.AllocateInstance(2);
+    events = p->events;
+    expect(created == order && p->EditEvents() && p->EditEvents()->owner == p &&
+           turn.turn_updates == 9 && turn.needs_activation && turn.valid,
+           "event manager exists at publication and processor state survives");
+    p->EditDynamicProperties()[10].Set(3);
+    p->SetModifierObject(std::make_shared<modifiers::ModifierObject>(11));
+    handle = p->GetModifierObject();
+    p->InitializeListeners(f);
+    expect(game.AllocateInstance(2) == p && created == order, "duplicate allocation");
+    game.DeallocateInstance(-1, p);
+    game.DeallocateInstance(2, nullptr);
+    expect(released.empty() && !events.expired() && !handle.expired(), "rejected deallocation");
+    game.DeallocateInstance(2, p);
+    expect(released == order && events.expired() && game.GetSignals().players_met.Empty() &&
+           !game.GetPlayer(2) && !game.PlayerCount(), "raw disposal releases owned listeners");
+    created.clear();
+    expect(game.AllocateInstance(2) == p && created == order && p->EditEvents()->owner == p &&
+           !f.gameplay.calls && f.gameplay.seed == 31 && !f.map_random.calls && f.map_random.seed == 93,
+           "clean slot reuse without draws");
+    auto retained = p->events;
+    p->InitializeListeners(f);
+    lifecycle.destroy = {};
+    game.DeallocateInstance(2, p);
+    expect(retained->era_changed.Empty() && game.GetSignals().players_met.Empty(),
+           "retaining a diagnostic handle cannot keep subscriptions alive");
+}
+
+void test_player_reset() {
+    using K = PlayerManagerKind;
+    Fixture f;
+    auto& g = f.game;
+    auto& lifecycle = g.player_lifecycle;
+    f.slot(5);
+    f.gameplay.Initialize(71);
+    f.map_random.Initialize(82);
+    g.InitializePlayerManager();
+    bool rejected = false;
+    try { g.players[5].Reset(); }
+    catch (const std::logic_error&) { rejected = true; }
+    expect(rejected && !g.GetPlayer(5) && g.allocation.empty(), "unbound simulator slot rejected");
+    lifecycle.definitions = {3, 2, 3, 2, 1, 1, 0, 2, 1};
+    auto& p = *g.ManagerInitializePlayer(5, 7);
+    auto& turn = g.turn_state(5);
+    p.InitializeListeners(f);
+    auto* events = p.EditEvents();
+    p.location = {1, 2};
+    p.era = 3;
+    p.game_era = 4;
+    p.score = p.modifiers.golden_age_routes = p.move_capital_district = p.move_capital_project = 6;
+    turn.active = p.circumnavigated = p.military_combat_adjacency = true;
+    turn.simultaneous = false;
+    turn.blocking_state = 12;
+    turn.phase_updates = 7;
+    p.encountered_units[1] = p.revealed_features[0] = p.found_continents[2] = true;
+    p.agendas[0] = p.agenda_visibility[0] = p.random_event_no_unit_damage[0] = 3;
+    p.opposing_damage[0] = p.co2_reductions[1] = p.terrain_work_impassable[0] = 7;
+    p.allowed_projects[0] = p.hut_replacements[0] = 5;
+    p.allowed_improvements = p.avoided_events = p.foreign_continent_units = p.naval_districts = {9};
+    p.chop_behaviors.push_back({2, true, 0, 4});
+    p.additional_pillage.push_back({5, 4, 3, 9});
+    p.EditDynamicProperties()[13].Set(5);
+    p.SetModifierObject(std::make_shared<modifiers::ModifierObject>(27));
+    lifecycle.definitions = {2, 1, 4, 3, 0, 0, 0, 3, 4};
+    std::vector<K> reset;
+    lifecycle.reset = [&](K kind, Player& current) {
+        expect(&current == &p && !p.IsParticipant() && !turn.alive && !turn.active &&
+               !p.score && !p.modifiers.golden_age_routes && p.encountered_units == std::vector<bool>(2) &&
+               p.revealed_features == std::vector<bool>(1) && p.found_continents == std::vector<bool>(4) &&
+               p.hut_replacements == Ids{5} && p.allowed_projects == Ids{5,0} &&
+               p.terrain_work_impassable == Ids{7,0} && !p.chop_behaviors.empty(),
+               "manager reset between discovery and permission changes");
+        if (kind == K::cultural_identity) lifecycle.definitions.terrain = 5;
+        reset.push_back(kind);
+    };
+    f.calls.clear();
+    expect(p.Reset() && reset == std::vector<K>{K::formations, K::cities, K::districts, K::units,
+        K::diplomacy, K::culture, K::religion, K::bonuses, K::espionage, K::resources, K::stats,
+        K::techs, K::treasury, K::eras, K::turns, K::goody_hut, K::trade, K::great_people_points,
+        K::influence, K::quests, K::heroes, K::improvements, K::governors, K::cultural_identity},
+        "reset order omits name, scoring and Congress managers");
+    expect(p.terrain_work_impassable == Ids(5) && p.allowed_projects == Ids(3) &&
+           p.hut_replacements == Ids(4, -1) && p.allowed_improvements.empty() && p.avoided_events.empty() &&
+           p.foreign_continent_units.empty() && p.naval_districts.empty() && p.chop_behaviors.empty() &&
+           p.era == -1 && p.difficulty == -1 && p.move_capital_district == -1 &&
+           !p.circumnavigated && !p.military_combat_adjacency && turn.simultaneous && !turn.blocking_state,
+           "definition sized arrays and shared clears");
+    expect(g.GetPlayer(5) == &p && p.IsInitialized() && p.in_use && p.has_signals && p.archive_id == 0x120005 &&
+           p.EditEvents() == events && !g.GetSignals().players_met.Empty() && p.location == PlotCoord{1, 2} &&
+           p.game_era == 4 && p.move_capital_project == 6 && p.agendas == Ids{3} && p.agenda_visibility == Ids{3} &&
+           p.random_event_no_unit_damage == Ids{3} && p.opposing_damage == Ids{7} && p.co2_reductions[1] == 7 &&
+           p.additional_pillage.size() == 1 && p.additional_pillage[0].amount == 9 &&
+           p.properties.at(13).AsInt() == 5 && p.modifier->GetInstanceId() == 27 && turn.phase_updates == 7 &&
+           turn.human && turn.major && f.config.slots[5].alive && g.GetAlive() == Ids{5} && f.calls.empty(),
+           "reset retains archive, listeners, properties, cached roster and non-reset arrays");
+    lifecycle.reset = {};
+    lifecycle.definitions = {};
+    expect(p.Reset() && p.encountered_units.empty() && p.hut_replacements.empty() &&
+           p.terrain_work_impassable.empty() && p.allowed_projects.empty(), "second reset with empty definitions");
+    lifecycle.definitions.projects = 2;
+    lifecycle.definitions.improvements = 3;
+    g.UninitializePlayerInstance(5);
+    expect(p.allowed_projects == Ids(2) && p.hut_replacements == Ids(3, -1) &&
+           p.additional_pillage.empty() && p.agendas.empty() && g.GetSignals().players_met.Empty() &&
+           !f.gameplay.calls && f.gameplay.seed == 71 && !f.map_random.calls && f.map_random.seed == 82,
+           "teardown rebuilds current indices and removes remaining state without draws");
+}
+
 void test_player_parameters() {
     PlayerParameters params;
     expect(params.id == -1 && params.difficulty == -1 && params.alive && !params.scratch &&
@@ -439,6 +582,10 @@ void test_bonus_components() {
            component->state->GetIndex(keys[1]) == 1, "registered bonus component binds the live player");
     component->state->ChangeNumberOfModifiedCityTiles(4);
     expect(player->modifiers.tiles == 4, "component modifies player state");
+    component->state->ChangeFlatBonus(keys[0], 9);
+    expect(component->state->GetFlatBonus(keys[0]) == 9 && player->Reset() &&
+           !player->modifiers.tiles && !component->state->GetFlatBonus(keys[0]) &&
+           component->state->archive_id == 0x130003, "bound bonus reset retains its archive");
     f.game.UninitializePlayerInstance(3);
     expect(component->state->archive_id == UINT32_MAX, "component teardown");
 }
@@ -2225,6 +2372,8 @@ int main() {
         test_bonus_components();
         test_player_components();
         test_player_lifecycle();
+        test_player_lifetime();
+        test_player_reset();
         test_player_parameters();
         test_game_setup();
         test_operation_registration();

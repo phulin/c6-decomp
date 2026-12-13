@@ -1,10 +1,9 @@
 # Linux XP2 player state and manager access
 
 The [function records](functions/player_views.tsv) link the native addresses
-to direct tests. The existing [initializer](initialization.md) owns each
-player. Allocation sets the ID before creating components. The constructor
-at `0x2b2c900` passes the ID to its stored field at `0x2b2c980`. This
-observation covers the ID assignment only.
+to direct tests. The [initializer](initialization.md) owns each player.
+See the [lifetime records](functions/player_lifetime.tsv) for the separate
+construction, reset and destruction paths.
 
 ## Ownership
 
@@ -15,6 +14,60 @@ the corresponding slot in `components::PlayerManager`. Teardown visits the
 second component array before the first, in reverse order within each
 array. The slot can then be reused. The simulator omits the native archive
 and synchronization bookkeeping on property edits.
+
+## Allocation and teardown
+
+The player table keeps stable addresses. `AllocateInstance` constructs a
+player before publishing its ID in the manager tables. The slot starts
+with simultaneous turns enabled. Activation flags and update counters
+belong to the processor and may already have been restored. The player's
+event manager receives its owner at construction. Its listeners connect
+later, when the game calls `InitializeListeners`.
+
+Bind borrowed managers in `PlayerLifecycle::construct` using the player
+reference passed to the callback. `GetPlayer` cannot see the new player
+at this point. XP2 creates and destroys these managers in the same
+order, including scoring between resources and stats. The simulator
+owns the event manager directly. Registered components are created
+after publication and released last. The modifier handle is dropped
+before `PlayerLifecycle::destroy` runs. Validation logging is omitted.
+
+A [game stream](game_stream.md) restart uninitializes and deallocates
+players before reinitializing the manager. Research, culture, treasury
+and formations can live in a separate starting grant roster across that
+boundary. Player startup rebinds the owner and resets research, policies
+and balances. Bound statistics, envoy, quest and loyalty managers also
+participate in startup and teardown. Unit and formation containers
+clear during teardown. Bind `UnitManager::Uninitialize` at the units
+callback for training and promotion cleanup. With no callback the grant
+roster still releases unit objects and movement entries. The unit free
+list reuses blocks of eight, starting again at slot zero. The map owns tile occupancy separately.
+
+## Resetting an existing player
+
+`Player::Reset` at `0x2b30ef0` keeps the player initialized, along with
+the archive ID, subscriptions, starting location, capital project, agendas,
+properties, event damage modifiers, emissions reductions and extra pillage
+rewards. It clears life and participation flags without refreshing cached
+rosters or writing configuration. Discovery arrays use the current unit,
+feature and continent counts. Manager resets run next, followed by the
+permission lists, chop behaviors and terrain array. Project and hut lists
+use the current definition counts even during teardown.
+
+Diplomacy reads the scratch flag after `SharedClears` clears it. With a
+live diplomacy state, reset therefore draws 64 first impressions from
+gameplay RNG, including for a player previously marked scratch. The map
+stream is untouched. Reset has no native failure branch. The simulator
+rejects an unbound player before editing any state.
+
+Supply `PlayerLifecycle::reset` for managers needing additional world
+data, including city, district and unit rules, religion, espionage,
+villages and improvements. Bind the unit manager's `Reset` there when
+using training and promotion state. With no callback, only the unit container is cleared for that step. Other calls use live
+bindings when available, falling back to the callback. The registered
+bonuses and governor components receive `ResetPlayer`. The name, scoring
+and Congress managers have no reset call in this sequence. Built-in
+strategy and excluded manager categories are omitted.
 
 ## Live managers
 
@@ -59,7 +112,10 @@ The supplied Linux research in `native/linux/domain_metadata.c`,
 `tools/linux/small_fixture_metadata.py` identifies the city, district,
 unit, diplomacy and influence views. The pinned XP2 disassembly confirms
 the paired loads, shared ownership, component release order and yield
-dispatch. The synthetic initialization and city-transfer tests check
+dispatch. The same binary shows the reset order and post-clear scratch
+read at `0x2b3101c`, the improvement index assignment at `0x2b351a0`
+and the project index assignment at `0x2b4e0d0`. The synthetic
+initialization and city-transfer tests check
 aliasing, lifetime, lookup misses, signed Q8 arithmetic and RNG counters.
 They supply the manager bindings and rules. No live engine comparison
 was run for this set.

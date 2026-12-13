@@ -199,7 +199,7 @@ enum class PlayerManagerKind {
     resources, stats, techs, treasury, eras, turns, events, bonuses, espionage, culture,
     diplomacy, religion, districts, cities, names, units, formations, goody_hut, trade,
     great_people_points, influence, quests, wmds, heroes, improvements, governors,
-    cultural_identity, congress, ai_governors
+    cultural_identity, congress, ai_governors, scoring
 };
 
 enum class PlayerSignal {
@@ -211,6 +211,8 @@ enum class PlayerPostLoad {
     targets, behavior_trees, culture, diplomatic, economic, grand_strategic, religious, research, control
 };
 
+struct Player;
+
 struct PlayerLifecycle {
     PlayerDefinitions definitions{};
     std::function<void(PlayerManagerKind, const PlayerParameters&)> initialize{};
@@ -218,6 +220,10 @@ struct PlayerLifecycle {
     std::function<void(PlayerSignal, Id, bool subscribe)> signal{};
     diplomacy::DiplomacyState* diplomacy = nullptr;
     std::function<void(PlayerPostLoad, Id)> post_load{}; // External AI lifecycle only.
+    // Borrowed managers are bound before the player is published and released
+    // before the registered components. Reset keeps the same bindings.
+    using ManagerCall = std::function<void(PlayerManagerKind, Player&)>;
+    ManagerCall construct{}, destroy{}, reset{};
 };
 
 struct StartingValues {
@@ -356,6 +362,10 @@ struct Player : StartingValues {
     [[nodiscard]] bool IsParticipant() const noexcept;
     [[nodiscard]] bool IsInitialized() const noexcept;
     [[nodiscard]] bool IsObserver() const noexcept;
+    // Explicit lifetime of a slot in the fixed player table.
+    void Construct(Initializer&, Id);
+    void Destroy();
+    bool Reset();
     void SharedClears(PlayerTurn&);
     [[nodiscard]] Id GetCivilizationType(const Configuration&) const;
     [[nodiscard]] bool IsValid(const Configuration&) const;

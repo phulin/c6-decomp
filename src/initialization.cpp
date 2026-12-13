@@ -440,6 +440,8 @@ void Initializer::InitializeAliveState(Id id, bool alive) {
 // Linux XP2 RVA 0x2b519d0
 Player* Initializer::AllocateInstance(Id id) {
     if (auto* instance = GetPlayer(id)) return instance;
+    auto* instance = id == scratch_id ? &scratch_player : &players.at(id);
+    instance->Construct(*this, id);
     const auto hole = std::ranges::find(allocation, -1);
     const Id index = static_cast<Id>(hole - allocation.begin());
     if (hole == allocation.end()) allocation.push_back(id);
@@ -447,8 +449,6 @@ Player* Initializer::AllocateInstance(Id id) {
     turn_state(id).valid = true;
     player_to_index.at(id) = index;
     player_to_id.at(id) = id;
-    auto* instance = GetPlayer(id);
-    instance->id = id; // The native constructor stores it before component creation.
     if (id < scratch_id) ++PlayerCount();
     if (auto* manager = components ? components->ActiveManager() : nullptr) {
         auto& attached = manager->roster.at(id);

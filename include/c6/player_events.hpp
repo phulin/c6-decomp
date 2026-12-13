@@ -117,7 +117,7 @@ void TechBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owne
 void CivicBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owner, Id type, bool constructed);
 
 struct EventManager {
-    EventManager() = default;
+    explicit EventManager(Player* = nullptr);
     EventManager(const EventManager&) = delete;
     EventManager& operator=(const EventManager&) = delete;
     ~EventManager();

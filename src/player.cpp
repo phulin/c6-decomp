@@ -6,6 +6,10 @@
 #include "c6/city_transfer.hpp"
 #include "c6/congress.hpp"
 #include "c6/eras.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/governors.hpp"
+#include "c6/heroes.hpp"
+#include "c6/quests.hpp"
 #include "c6/stats.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/player_yields.hpp"
@@ -734,6 +738,15 @@ constexpr PlayerSignal player_signals[] = {
 };
 
 using Kind = PlayerManagerKind;
+// XP2 deletes these managers explicitly in the same order as construction.
+// Registered components have a separate lifetime in the base class.
+constexpr Kind manager_order[] = {
+    Kind::trade, Kind::units, Kind::cities, Kind::names, Kind::diplomacy, Kind::districts,
+    Kind::culture, Kind::espionage, Kind::resources, Kind::scoring, Kind::stats, Kind::techs,
+    Kind::religion, Kind::formations, Kind::goody_hut, Kind::eras, Kind::great_people_points,
+    Kind::influence, Kind::quests, Kind::improvements, Kind::heroes, Kind::cultural_identity,
+    Kind::treasury, Kind::turns, Kind::events
+};
 constexpr Kind startup_order[] = {
     Kind::resources, Kind::stats, Kind::techs, Kind::treasury, Kind::eras, Kind::turns,
     Kind::events, Kind::bonuses, Kind::espionage, Kind::culture, Kind::diplomacy, Kind::religion,
@@ -751,6 +764,106 @@ constexpr Kind shutdown_order[] = {
     Kind::cultural_identity, Kind::bonuses, Kind::espionage, Kind::events
 };
 
+PlayerDefinitions definition_counts(const Initializer& game) {
+    auto* visibility = game.visibility;
+    auto counts = game.player_lifecycle.definitions;
+    if (visibility && visibility->discovery) {
+        const auto& discovery = *visibility->discovery;
+        counts.units = static_cast<Hash>(discovery.units.types.size());
+        counts.features = static_cast<Hash>(discovery.tiles.defs.features.size());
+        counts.continents = discovery.continent_count;
+        counts.terrain = static_cast<Hash>(discovery.tiles.defs.terrains.size());
+    }
+    return counts;
+}
+
+void reset_discovery(Player& player) {
+    const auto counts = definition_counts(*player.game);
+    player.encountered_units.assign(counts.units, false);
+    player.revealed_features.assign(counts.features, false);
+    player.found_continents.assign(counts.continents, false);
+}
+
+void clear_permissions(Player& player) {
+    const auto& counts = player.game->player_lifecycle.definitions;
+    player.allowed_improvements.clear();
+    player.hut_replacements.assign(counts.improvements, -1);
+    player.avoided_events.clear();
+    player.foreign_continent_units.clear();
+    player.naval_districts.clear();
+    player.allowed_projects.assign(counts.projects, 0);
+    player.chop_behaviors.clear();
+}
+
+// A grant state can predate allocation, survive teardown or be installed
+// through a city roster. Never create a new one during cleanup.
+StartingGrants* grants_for(Player& player) {
+    return player.roster ? &player.roster->player.world.cities.grants : player.game->grants;
+}
+
+GrantPlayer* grant_state(Player& player) {
+    auto* grants = grants_for(player);
+    if (!grants) return nullptr;
+    auto it = grants->players.find(player.GetID());
+    return it == grants->players.end() ? nullptr : &it->second;
+}
+
+stats::Stats* stats_for(Player& player) {
+    if (auto* stats = player.EditStats()) return stats;
+    if (auto* state = grant_state(player)) return state->statistics;
+    return nullptr;
+}
+
+influence::EnvoyPlayer* envoys_for(Player& player) {
+    auto* orders = player.game->signals ? player.game->signals->envoys : nullptr;
+    if (!orders) return nullptr;
+    auto it = orders->players.find(player.GetID());
+    return it == orders->players.end() ? nullptr : &it->second;
+}
+
+identity::Player* identity_for(Player& player) {
+    if (!player.roster) return nullptr;
+    auto& world = player.roster->player.world;
+    for (auto* list : {&world.loyalty, &world.inactive}) {
+        auto it = std::ranges::find(*list, player.GetID(), &identity::Player::id);
+        if (it != list->end()) return &*it;
+    }
+    return nullptr;
+}
+
+movement::Formations* formations_for(Player& player) {
+    if (auto* formations = player.EditFormations()) return formations;
+    if (auto* state = grant_state(player)) return &state->movement.formations;
+    return nullptr;
+}
+
+Treasury* treasury_for(Player& player) {
+    if (auto* treasury = player.EditTreasury()) return treasury;
+    if (auto* state = grant_state(player)) return &state->treasury;
+    return nullptr;
+}
+
+template<class F>
+bool with_techs(Player& player, F visit) {
+    if (auto* active = player.active_upkeep()) visit(active->techs, active->tech_rules);
+    else if (auto* state = grant_state(player)) visit(state->techs, grants_for(player)->techs);
+    else return false;
+    return true;
+}
+
+template<class F>
+bool with_culture(Player& player, F visit) {
+    auto* active = player.active_upkeep();
+    if (active && active->culture_turn.policies && active->culture_turn.context) {
+        const auto& turn = active->culture_turn;
+        visit(active->culture, active->civic_rules, *turn.policies, turn.context->rules);
+    } else if (auto* state = grant_state(player); state && (!active || &active->culture == &state->culture)) {
+        auto* grants = grants_for(player);
+        visit(state->culture, grants->civics, state->policies, grants->policies);
+    } else return false;
+    return true;
+}
+
 components::Component* attached_component(components::Game* game, Id id, Kind kind) {
     auto* manager = game ? game->ActiveManager() : nullptr;
     if (!manager) return nullptr;
@@ -764,6 +877,45 @@ components::Component* attached_component(components::Game* game, Id id, Kind ki
     }
 }
 } // namespace
+
+// The host may attach a roster, district production and upkeep before
+// allocation. Only those borrowed views survive placement in a fresh slot.
+// Linux XP2 RVA 0x2b2c900
+void Player::Construct(Initializer& owner, Id slot) {
+    Player fresh;
+    fresh.roster = roster;
+    fresh.districts = districts;
+    fresh.upkeep = upkeep;
+    *this = std::move(fresh);
+    game = &owner;
+    id = slot;
+    auto& turn = game->turn_state(id);
+    // Activation flags and counters belong to the processor, which may have
+    // already restored them from the game stream.
+    turn.alive = turn.active = false;
+    turn.simultaneous = true;
+    turn.blocking_state = 0;
+    for (Kind kind : manager_order) {
+        if (kind == Kind::events) events = std::make_shared<EventManager>(this);
+        else if (game->player_lifecycle.construct) game->player_lifecycle.construct(kind, *this);
+    }
+}
+
+// The native modifier reference check only logs diagnostics.
+// Linux XP2 RVA 0x2b2e9f0
+void Player::Destroy() {
+    SetModifierObject(nullptr);
+    for (Kind kind : manager_order) {
+        if (kind == Kind::events) {
+            if (events.use_count() > 1) events->Uninitialize(true);
+            events.reset();
+        } else if (game && game->player_lifecycle.destroy) game->player_lifecycle.destroy(kind, *this);
+    }
+    auto* manager = game && game->components ? game->components->ActiveManager() : nullptr;
+    const auto slot = id;
+    *this = {};
+    if (manager) manager->roster.at(slot).Clear();
+}
 
 Player* Initializer::ManagerInitializePlayer(Id id, Id difficulty) {
     return ManagerInitializePlayer(new_player(id, difficulty));
@@ -793,40 +945,63 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
     }
     player.archive_id = player.IsParticipant() && !player.IsScratch()
         ? NotificationTarget{static_cast<std::int16_t>(id), 0x12, 0}.GetBits() : none;
-    auto counts = player_lifecycle.definitions;
-    if (visibility && visibility->discovery) {
-        const auto& discovery = *visibility->discovery;
-        counts.units = static_cast<Hash>(discovery.units.types.size());
-        counts.features = static_cast<Hash>(discovery.tiles.defs.features.size());
-        counts.continents = discovery.continent_count;
-        counts.terrain = static_cast<Hash>(discovery.tiles.defs.terrains.size());
-    }
-    player.encountered_units.assign(counts.units, false);
-    player.revealed_features.assign(counts.features, false);
-    player.found_continents.assign(counts.continents, false);
+    reset_discovery(player);
     player.has_signals = true;
     auto initialize = [&](Kind kind) {
-        // A grant state can predate allocation or survive a previous teardown.
-        if (kind == Kind::techs && grants && grants->players.contains(id))
-            grants->players.at(id).techs.Initialize(grants->techs, player);
-        if (kind == Kind::eras) {
+        switch (kind) {
+        case Kind::stats:
+            if (auto* stats = stats_for(player))
+                if (auto* state = grant_state(player)) stats->Initialize(*state, params.scratch);
+            break;
+        case Kind::techs:
+            with_techs(player, [&](auto& techs, const auto& rules) { techs.Initialize(rules, player); });
+            break;
+        case Kind::treasury:
+            if (auto* treasury = treasury_for(player)) treasury->Initialize(id, player.IsParticipant());
+            break;
+        case Kind::eras:
             if (auto* eras = player.EditEras()) eras->Initialize(player);
-        }
-        if (kind == Kind::great_people_points) {
+            break;
+        case Kind::events:
+            if (!player.events) player.events = std::make_shared<EventManager>(&player);
+            player.EditEvents()->Initialize(&player);
+            break;
+        case Kind::culture:
+            with_culture(player, [&](auto& culture, const auto& civics, auto& policies, const auto& rules) {
+                culture.Initialize(player, civics, policies, rules);
+            });
+            break;
+        case Kind::diplomacy:
+            if (auto* state = player_lifecycle.diplomacy) {
+                diplomacy::PlayerDiploInitParameters init;
+                init.scratch = params.scratch;
+                init.serialization = params.serialization;
+                auto& diplomacy = id == scratch_id ? state->scratch : state->contacts.relations.player(id);
+                diplomacy.Initialize(id, *state, init);
+            }
+            break;
+        case Kind::formations:
+            if (auto* formations = formations_for(player)) formations->Initialize(id);
+            break;
+        case Kind::trade:
+            if (auto* trade = player.EditTrade()) trade->Initialize(id, player.IsParticipant(), trade->definitions);
+            break;
+        case Kind::great_people_points:
             if (auto* points = player.EditGreatPeoplePoints(); points && points->GetPlayer())
                 points->Initialize(points->EditPlayer());
-        }
-        if (kind == Kind::diplomacy && player_lifecycle.diplomacy) {
-            auto& state = *player_lifecycle.diplomacy;
-            diplomacy::PlayerDiploInitParameters init;
-            init.scratch = params.scratch;
-            init.serialization = params.serialization;
-            auto& diplomacy = id == scratch_id ? state.scratch : state.contacts.relations.player(id);
-            diplomacy.Initialize(id, state, init);
-        }
-        if (kind == Kind::events) {
-            if (!player.events) player.events = std::make_shared<EventManager>();
-            player.EditEvents()->Initialize(&player);
+            break;
+        case Kind::influence:
+            if (auto* envoys = envoys_for(player))
+                envoys->Initialize(id, static_cast<Hash>(envoys->yield_per_given_token.size()));
+            break;
+        case Kind::quests:
+            if (auto* quests = player.EditQuests(); quests && quests->parent)
+                quests->Initialize(*quests->parent, player.IsParticipant());
+            break;
+        case Kind::cultural_identity:
+            if (auto* identity = identity_for(player)) identity->Initialize(player);
+            break;
+        default: break;
         }
         if (auto* component = attached_component(components, id, kind))
             component->InitializePlayer(id);
@@ -839,6 +1014,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
         for (auto kind : {Kind::improvements, Kind::governors, Kind::cultural_identity, Kind::congress})
             initialize(kind);
     }
+    const auto counts = definition_counts(*this);
     player.terrain_work_impassable.assign(counts.terrain, 0);
     player.random_event_no_unit_damage.assign(counts.random_events, 0);
     player.opposing_damage.assign(counts.random_events, 0);
@@ -867,20 +1043,53 @@ void Initializer::UninitializePlayerInstance(Id id) {
     player.archive_id = none;
     player.SharedClears(turn_state(id));
     auto uninitialize = [&](Kind kind) {
-        if (kind == Kind::techs && grants && grants->players.contains(id))
-            grants->players.at(id).techs.Uninitialize();
-        if (kind == Kind::eras) {
+        switch (kind) {
+        case Kind::formations:
+            if (auto* formations = formations_for(player)) formations->Uninitialize();
+            break;
+        case Kind::units:
+            if (!player_lifecycle.uninitialize)
+                if (auto* state = grant_state(player)) UnitManager::Clear(*state);
+            break;
+        case Kind::diplomacy:
+            if (auto* state = player_lifecycle.diplomacy)
+                (id == scratch_id ? state->scratch : state->contacts.relations.player(id)).Uninitialize();
+            break;
+        case Kind::culture:
+            with_culture(player, [](auto& culture, const auto&, auto&, const auto&) { culture.Uninitialize(); });
+            break;
+        case Kind::stats:
+            if (auto* stats = stats_for(player)) stats->Uninitialize();
+            break;
+        case Kind::techs:
+            with_techs(player, [](auto& techs, const auto&) { techs.Uninitialize(); });
+            break;
+        case Kind::treasury:
+            if (auto* treasury = treasury_for(player)) treasury->Uninitialize();
+            break;
+        case Kind::eras:
             if (auto* eras = player.EditEras()) eras->Uninitialize();
-        }
-        if (kind == Kind::great_people_points) {
+            break;
+        case Kind::events:
+            if (auto* manager = player.EditEvents()) manager->Uninitialize(game_attached);
+            break;
+        case Kind::trade:
+            if (auto* trade = player.EditTrade()) trade->Uninitialize();
+            break;
+        case Kind::great_people_points:
             if (auto* points = player.EditGreatPeoplePoints()) points->Uninitialize();
+            break;
+        case Kind::influence:
+            if (auto* envoys = envoys_for(player)) envoys->Uninitialize();
+            break;
+        case Kind::quests:
+            if (auto* quests = player.EditQuests()) quests->Uninitialize();
+            break;
+        case Kind::cultural_identity:
+            if (auto* identity = identity_for(player)) identity->Uninitialize();
+            break;
+        default: break;
         }
-        if (kind == Kind::diplomacy && player_lifecycle.diplomacy) {
-            auto& state = *player_lifecycle.diplomacy;
-            (id == scratch_id ? state.scratch : state.contacts.relations.player(id)).Uninitialize();
-        }
-        if (kind == Kind::events && player.EditEvents())
-            player.EditEvents()->Uninitialize(game_attached);
         if (auto* component = attached_component(components, id, kind))
             component->Uninitialize();
         else if (player_lifecycle.uninitialize)
@@ -893,13 +1102,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     player.revealed_features.clear();
     player.found_continents.clear();
     for (auto kind : shutdown_order) uninitialize(kind);
-    player.allowed_improvements.clear();
-    std::ranges::fill(player.hut_replacements, -1);
-    player.avoided_events.clear();
-    player.foreign_continent_units.clear();
-    player.naval_districts.clear();
-    std::ranges::fill(player.allowed_projects, 0);
-    player.chop_behaviors.clear();
+    clear_permissions(player);
     player.additional_pillage.clear();
     player.agendas.clear();
     player.agenda_visibility.clear();
@@ -914,6 +1117,76 @@ void Player::InitializeCivilization() {}
 void Player::InitializeListeners(Effects& effects) {
     if (auto* manager = EditEvents()) manager->InitializeListeners(game && game->IsInstanced() ? game : nullptr);
     effects.Run(Step::listeners, GetID());
+}
+
+// Reset retains the subscriptions, archive and initialized flag. Managers
+// needing external rules or world state use the lifecycle binding in place.
+// Linux XP2 RVA 0x2b30ef0
+bool Player::Reset() {
+    if (!game) throw std::logic_error("reset requires a bound player");
+    SharedClears(game->turn_state(GetID()));
+    reset_discovery(*this);
+
+    const auto external = [&](Kind kind) {
+        if (game->player_lifecycle.reset) game->player_lifecycle.reset(kind, *this);
+    };
+    if (auto* formations = formations_for(*this)) formations->Reset();
+    else external(Kind::formations);
+    external(Kind::cities);
+    external(Kind::districts);
+    if (game->player_lifecycle.reset) external(Kind::units);
+    else if (auto* state = grant_state(*this)) UnitManager::Clear(*state);
+    diplomacy::PlayerDiploInitParameters params;
+    params.scratch = IsScratch(); // Read after SharedClears, including for slot 64.
+    if (auto* diplomacy = EditDiplomacy(); diplomacy && diplomacy->state) diplomacy->Reset(params);
+    else external(Kind::diplomacy);
+    if (!with_culture(*this, [](auto& culture, const auto& civics, auto& policies, const auto& rules) {
+        culture.Reset(civics, policies, rules);
+    })) external(Kind::culture);
+    external(Kind::religion);
+    if (auto* bonuses = attached_component(game->components, id, Kind::bonuses)) bonuses->ResetPlayer();
+    else external(Kind::bonuses);
+    external(Kind::espionage);
+    if (auto* resources = EditResources()) resources->Reset();
+    else external(Kind::resources);
+    if (auto* stats = stats_for(*this)) stats->Reset();
+    else external(Kind::stats);
+    if (!with_techs(*this, [](auto& techs, const auto& rules) { techs.Reset(rules); }))
+        external(Kind::techs);
+    if (auto* treasury = treasury_for(*this)) treasury->Reset();
+    else external(Kind::treasury);
+    if (auto* eras = EditEras()) eras->Reset();
+    else {
+        era = -1;
+        external(Kind::eras);
+    }
+    if (auto* turns = EditTurnManager()) turns->Reset();
+    else external(Kind::turns);
+    if (auto* manager = EditEvents()) manager->Reset();
+    external(Kind::goody_hut);
+    if (auto* trade = EditTrade()) trade->Reset(trade->definitions);
+    else external(Kind::trade);
+    if (auto* points = EditGreatPeoplePoints()) points->Reset();
+    else external(Kind::great_people_points);
+    if (auto* envoys = envoys_for(*this))
+        envoys->Reset(static_cast<Hash>(envoys->yield_per_given_token.size()));
+    else external(Kind::influence);
+    if (auto* quests = EditQuests()) quests->Reset();
+    else external(Kind::quests);
+    auto* grants = grants_for(*this);
+    auto* heroes = grants ? grants->hero_manager : nullptr;
+    if (heroes && heroes->players.contains(id)) heroes->players.at(id).Reset();
+    else external(Kind::heroes);
+    external(Kind::improvements);
+    if (auto* governors = attached_component(game->components, id, Kind::governors)) governors->ResetPlayer();
+    else if (auto* active = active_upkeep(); active && active->governors) active->governors->Reset();
+    else external(Kind::governors);
+    if (auto* identity = identity_for(*this)) identity->Reset();
+    else external(Kind::cultural_identity);
+
+    clear_permissions(*this);
+    terrain_work_impassable.assign(definition_counts(*game).terrain, 0);
+    return true;
 }
 
 // Linux XP2 RVA 0x2103ff0
@@ -1081,12 +1354,8 @@ void Initializer::ReleaseScratchPlayer() {
 void Initializer::DeallocateInstance(Id id, Player* instance) {
     if (id == -1 || !instance) return;
     const Id index = player_to_index.at(id);
-    if (index >= 0) {
-        allocation.at(index) = -1;
-        if (auto* manager = components ? components->ActiveManager() : nullptr)
-            manager->roster.at(id).Clear();
-    }
-    *instance = {};
+    if (index >= 0) allocation.at(index) = -1;
+    instance->Destroy();
     turn_state(id) = {};
     player_to_index.at(id) = -1;
     player_to_id.at(id) = -1;

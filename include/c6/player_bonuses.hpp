@@ -82,6 +82,7 @@ struct BonusComponent final : components::PlayerComponent {
     static void Register(components::PlayerManager&, const char*, components::Factory);
     static std::unique_ptr<BonusComponent> Create(initialization::Initializer&, std::span<const Hash>);
     void InitializePlayer(Id id) override;
+    void ResetPlayer() override;
     void Uninitialize() override;
 
     static const BonusComponent* Get(const components::PlayerManager&, Id);

@@ -2356,6 +2356,18 @@ void player_views() {
         check(!p.EditTrade() && !p.EditStats() && !p.EditResources() && !p.EditDiplomacy() &&
               !p.EditEspionage() && !p.EditInfluence() && !p.EditGreatPeoplePoints(),
               "detaching upkeep leaves no stale pointers");
+        p.game = &f.game;
+        f.world.loyalty.front().loyal_coast = 4;
+        check(p.Reset() && !p.GetCulturalIdentity()->loyal_coast && !f.gameplay.calls,
+              "reset updates the bound loyalty manager");
+        std::erase(f.game.lists.alive, 2);
+        f.world.RefreshViews();
+        f.world.inactive.front().loyal_coast = 2;
+        check(f.game.InitializePlayerInstance(2, -1) && p.GetCulturalIdentity()->archive_id == 0x2b0002 &&
+              !p.GetCulturalIdentity()->loyal_coast, "initialization rebinds an inactive identity");
+        f.game.UninitializePlayerInstance(2);
+        check(p.GetCulturalIdentity()->archive_id == UINT32_MAX && !f.gameplay.calls && !f.map_random.calls,
+              "teardown unregisters identity even for an inactive player");
     }
     check(!p.GetCulturalIdentity() && !p.EditTurnManager() && !p.EditCities() && !p.EditUnits() &&
           !p.EditFormations() && !p.EditEras() && !p.EditImprovements(), "roster destruction unbinds the player");

@@ -23,6 +23,7 @@ struct Component {
     virtual ~Component() = default;
     virtual void Initialize() {}
     virtual void InitializePlayer(Id) { Initialize(); }
+    virtual void ResetPlayer() {}
     virtual void InitializeNewGame() {}
     virtual void InitializePostLoad() {}
     virtual void Uninitialize() {}

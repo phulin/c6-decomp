@@ -11,6 +11,7 @@
 #include "c6/relation_requirements.hpp"
 #include "c6/relations.hpp"
 #include "c6/teleport_operations.hpp"
+#include "c6/player_events.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -177,7 +178,12 @@ void lifecycle() {
     f.stream.Reset();
     check(processor.auto_player_game, "game creation starts with inactive processing suppressed");
     auto previous = game.signals;
-    game.ManagerInitializePlayer(0, -1);
+    auto* owner = game.ManagerInitializePlayer(0, -1);
+    owner->InitializeListeners(f);
+    owner->score = 237;
+    owner->additional_pillage.push_back({1, 2, 3, 4});
+    std::weak_ptr<initialization::EventManager> events = owner->events;
+    check(!previous->players_met.Empty(), "previous game listeners active");
     game.game_state_locks = 7;
     f.processor.turn = 18;
     f.gameplay.Initialize(8);
@@ -192,6 +198,10 @@ void lifecycle() {
     check(game.signals && game.signals != previous && game.manager_initialized && game.initialized &&
           !game.GetPlayer(0) && !game.game_state_locks && !game.uninitializing &&
           processor.turn == 1 && rng(f.gameplay) == before, "reset uses base initialization, no reseed");
+    check(events.expired() && previous->players_met.Empty() && game.ManagerInitializePlayer(0, 3) == owner &&
+          owner->EditEvents()->owner == owner && owner->additional_pillage.empty() && !owner->score &&
+          game.GetSignals().players_met.Empty() && rng(f.gameplay) == before,
+          "game restart releases old player listeners and creates fresh state on demand");
     processor.auto_player_game = false;
     f.stream.Uninitialize();
     check(processor.auto_player_game && !game.initialized && !game.manager_initialized && !game.uninitializing && !game.signals &&

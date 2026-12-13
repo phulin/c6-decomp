@@ -67,6 +67,10 @@ void BonusComponent::InitializePlayer(Id id) {
     state->Initialize(definitions);
 }
 
+void BonusComponent::ResetPlayer() {
+    if (state) state->Reset(definitions);
+}
+
 void BonusComponent::Uninitialize() {
     if (state) state->Uninitialize();
 }

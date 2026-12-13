@@ -176,6 +176,39 @@ void test_technology_lifecycle() {
            techs.queue.empty(), "participant reinitialization resets the existing manager");
 }
 
+void test_reused_managers() {
+    Fixture f;
+    auto& g = f.game;
+    g.InitializePlayerManager();
+    auto& state = f.grants.State(0);
+    auto& formations = state.movement.formations;
+    auto& player = *g.ManagerInitializePlayer(0, 0);
+    state.treasury.SetGoldBalance(123);
+    state.culture.queue = {2};
+    state.techs.queue = {1};
+    state.policies.current = 0;
+    formations.CreateAt(first);
+    state.units.emplace(first, StartingUnit{0, 0, first});
+    expect(player.Reset() && formations.empty() && !formations.owner && state.units.empty() &&
+           state.techs.queue.empty() &&
+           state.culture.queue.empty() && state.policies.current == -1 && !state.treasury.GetGoldBalance() &&
+           state.treasury.archive_id == 0x240000 && state.culture.archive_id == 0x170000,
+           "reset reaches grant managers before a roster is bound");
+    state.treasury.SetGoldBalance(456);
+    state.culture.queue = {1};
+    formations.CreateAt(first);
+    state.units.emplace(state.unit_slots.Allocate(0), StartingUnit{0, 0, first});
+    g.UninitializePlayerManager();
+    expect(formations.empty() && state.units.empty() && !state.unit_slots.serial && state.treasury.archive_id == UINT32_MAX &&
+           state.culture.archive_id == UINT32_MAX && state.treasury.GetGoldBalance() == 456 &&
+           state.culture.queue == std::vector<Id>{1}, "shutdown preserves data until the next initialization");
+    g.InitializePlayerManager();
+    expect(g.ManagerInitializePlayer(0, 2) == &player && state.culture.queue.empty() &&
+           !state.treasury.GetGoldBalance() && state.treasury.archive_id == 0x240000 &&
+           state.culture.archive_id == 0x170000 && &state.culture.GetPlayer() == &player &&
+           !f.gameplay.calls && !f.map_random.calls, "previous game balances and queues do not leak");
+}
+
 void test_previous() {
     Fixture f;
     auto& g = f.grants;
@@ -468,6 +501,46 @@ void test_unit_reset() {
     manager.Reset({major}, costs, 0, 0);
     expect(production.entries[0].cost == 30 && owner.build_units[0] == -1 &&
            player.selections.size() == 2 && !f.gameplay.calls, "missing era, cleared passes and no draws");
+    manager.archive_id = 0x280000;
+    manager.embark_passes = manager.wall_attack_by_class = manager.fuel_demands = {1};
+    owner.base_promotions = {{1, 2, 1}};
+    player.unlimited = production.free_passes = {2};
+    player.proposed.push_back({2, 4});
+    production.entries[0].build_disabled = true;
+    owner.units.emplace(owner.unit_slots.Allocate(0), StartingUnit{0, 0, first});
+    manager.Uninitialize();
+    expect(manager.archive_id == none && owner.units.empty() && manager.extra_build_by_type.empty() &&
+           manager.wall_attack_by_class.empty() && manager.fuel_demands.empty() && manager.embark_passes.empty() &&
+           owner.base_promotions.empty() && player.proposed.empty() && player.selections.empty() &&
+           production.free_passes.empty() && production.entries[0].multiplier_q8 == 256 &&
+           !production.entries[0].extra_copies && !production.entries[0].cost &&
+           production.entries[0].build_disabled && player.unlimited == std::vector<Id>{2} &&
+           !f.gameplay.calls && !f.map_random.calls, "unit teardown retains disabled and unlimited choices");
+}
+
+void test_unit_clear() {
+    Fixture f;
+    auto& state = f.grants.State(0);
+    UnitManager::Clear(state);
+    expect(state.unit_slots.released.empty() && !state.unit_slots.serial, "empty unit container");
+    for (int i = 0; i < 9; ++i) {
+        const auto id = state.unit_slots.Allocate(state.units.size());
+        state.units.emplace(id, StartingUnit{0, 0, id});
+        state.movement.units[id] = {};
+    }
+    state.movement.formations.CreateAt(first);
+    state.peak_units = 11;
+    UnitManager::Clear(state);
+    expect(state.units.empty() && state.movement.units.empty() && state.movement.formations.contains(first) &&
+           state.unit_slots.released.size() == 16 && state.peak_units == 11, "two blocks retained");
+    UnitManager::Clear(state);
+    for (Hash i = 0; i < 16; ++i)
+        expect(state.unit_slots.Allocate(i) == ((i + 1) << 16 | i), "ascending slots and reset serial");
+    state.unit_slots.released.resize(65537);
+    bool rejected = false;
+    try { UnitManager::Clear(state); } catch (const std::length_error&) { rejected = true; }
+    expect(rejected && state.unit_slots.released.size() == 65537 && !f.gameplay.calls &&
+           !f.map_random.calls, "reject inconsistent local capacity before changing slots");
 }
 
 void test_base_promotions() {
@@ -1323,6 +1396,7 @@ int main() {
     try {
         test_recorded_start();
         test_technology_lifecycle();
+        test_reused_managers();
         test_previous();
         test_previous_boosts();
         test_boosts_and_balances();
@@ -1331,6 +1405,7 @@ int main() {
         test_lookup();
         test_formation_strength();
         test_unit_reset();
+        test_unit_clear();
         test_base_promotions();
         test_unit_startup();
         test_initial_abilities();

@@ -1130,15 +1130,46 @@ void UnitManager::InitializeResourceCosts() {
     }
 }
 
+// Linux XP2 RVA 0x2baa170
+void UnitManager::Clear(GrantPlayer& player) {
+    const auto capacity = player.UnitCapacity();
+    while (!player.units.empty()) player.units.erase(player.units.begin());
+    player.movement.units.clear();
+    auto& free = player.unit_slots.released;
+    free.resize(capacity);
+    for (std::size_t i = 0; i < capacity; ++i)
+        free[i] = static_cast<std::uint16_t>(capacity - 1 - i);
+    player.unit_slots.serial = 0;
+}
+
+// Partial. Production stores four cleared arrays with a retained disable
+// flag in one entry. Reset their fields in place until the next Initialize.
+// Linux XP2 RVA 0x2ba4510
+void UnitManager::Uninitialize() {
+    archive_id = none;
+    Clear(owner);
+    auto& production = training.player;
+    for (auto& entry : production.entries) {
+        entry.cost = entry.extra_copies = entry.resource_cost = 0;
+        entry.multiplier_q8 = 256;
+    }
+    extra_build_by_type.clear();
+    wall_attack_by_class.clear();
+    production.free_passes.clear();
+    embark_passes.clear();
+    promotions.selections.clear();
+    promotions.proposed.clear();
+    fuel_demands.clear();
+    owner.base_promotions.clear();
+}
+
 // Linux XP2 RVA 0x2ba4620
 void UnitManager::Reset(const TrainingTraits& traits, const BuildingCosts& era, std::size_t resources,
                         std::size_t promotion_classes, FormationUnlock corps, FormationUnlock army) {
     auto& production = training.player;
     const auto count = training.definitions.size();
     if (count != promotions.types.size()) throw std::invalid_argument("inconsistent unit definitions");
-    owner.units.clear();
-    owner.movement.units.clear();
-    owner.unit_slots = {};
+    Clear(owner);
     training.SetCanEverTrain(traits);
     if (!training.creation) owner.build_units = production.build_units;
     no_settling = no_foreign_heal = no_neutral_heal = false;

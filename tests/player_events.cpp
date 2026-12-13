@@ -7,6 +7,7 @@
 #include "c6/map_instance.hpp"
 #include "c6/modifiers.hpp"
 #include "c6/relations.hpp"
+#include "c6/quests.hpp"
 #include "c6/stats.hpp"
 #include "c6/trade.hpp"
 #include "c6/unit_pillage.hpp"
@@ -147,6 +148,12 @@ void lifecycle() {
     Fixture f;
     auto& manager = f.events();
     check(manager.owner == &f.owner && &manager == f.owner.EditEvents(), "player owns event manager");
+    {
+        EventManager bound(&f.owner);
+        check(bound.owner == &f.owner && bound.era_changed.Empty(), "constructed before subscriptions");
+        bound.InitializeListeners(&f.game);
+        check(!bound.era_changed.Empty(), "temporary event manager bound");
+    }
     EventManager standalone;
     standalone.Initialize(&f.owner);
     standalone.Reset();
@@ -175,6 +182,69 @@ void lifecycle() {
     check(!f.signals.players_met.Empty(), "listener restart");
     f.game.UninitializePlayerInstance(0);
     check(f.signals.players_met.Empty() && manager.project_advanced.Empty(), "teardown");
+}
+
+void player_reset() {
+    Fixture f;
+    trade::Manager routes(f.map);
+    f.active.trade.emplace(routes, 0);
+    auto& trader = routes.players[0];
+    trader.capacity = 4;
+    trader.definitions = {3, 7, 5};
+    f.stock.ChangeResourceAmount(0, Owned, 7);
+    f.treasury.SetGoldBalance(900);
+    f.tech.queue = {1};
+    f.civ.queue = {0};
+    policies::PlayerPolicies policies(f.policies);
+    policies::Context context{f.policies, f.culture, f.civ, f.techs, f.tech};
+    f.active.culture_turn.policies = &policies;
+    f.active.culture_turn.context = &context;
+    diplomacy::DiplomaticRelations relations{2};
+    dismissal_commands::Player levy;
+    influence::EnvoyOrders orders{relations};
+    auto& envoys = orders.players.emplace(0, influence::EnvoyPlayer{
+        f.influence, levy, influence::Kind::major}).first->second;
+    envoys.Initialize(0, 2);
+    f.signals.envoys = &orders;
+    envoys.received[1] = f.influence.tokens_to_give = envoys.yield_per_given_token[1] = 3;
+    great_people::GreatPeople people;
+    people.classes.resize(2);
+    great_people::Player owner{.id = 0};
+    great_people::GreatPeoplePoints points{people, &owner};
+    f.active.great_people.emplace(points, f.defs.types);
+    points.ChangeFreeGreatPersonPoints(4);
+    identity::Player player;
+    identity::Context world;
+    governors::Rules rules;
+    governors::Governors governors{player, world, rules};
+    governors.considered = true;
+    f.active.governors = &governors;
+    congress::Player voter;
+    stats::Stats stats{f.treasury, voter};
+    voter.victory_points_q8 = 512;
+    f.active.stats = &stats;
+    influence::Player participant{0};
+    quests::PlayerQuests quests;
+    quests.Initialize(participant, true);
+    f.active.quests = &quests;
+    const auto* events = f.owner.EditEvents();
+    check(f.owner.Reset() && !f.amount() && !f.treasury.GetGoldBalance() &&
+          f.tech.queue.empty() && f.civ.queue.empty() && !trader.capacity && trader.definitions.terrains == 5 &&
+          f.owner.EditEvents() == events && !f.signals.players_met.Empty() &&
+          !f.gameplay.calls && f.gameplay.seed == 1 && !f.map_rng.calls,
+          "reset uses live upkeep and retains event listeners");
+    check(!envoys.received[1] && !f.influence.tokens_to_give && f.influence.initialized &&
+          envoys.yield_per_given_token == std::vector<Id>(2) && !voter.victory_points_q8 &&
+          !points.GetFreeGreatPersonPoints() && !governors.considered && quests.archive_id == 0x1e0000,
+          "envoys, stats, points and governors reset with quest archive retained");
+    f.game.grants = &f.grants;
+    f.game.UninitializePlayerInstance(0);
+    check(!f.influence.initialized && quests.archive_id == UINT32_MAX, "detached influence and quests");
+    envoys.received[1] = voter.victory_points_q8 = 9;
+    check(f.game.InitializePlayerInstance(0, 3) && f.influence.initialized && !envoys.received[1] &&
+          !voter.victory_points_q8 && stats.GetPlayer() == &f.grants.State(0) &&
+          quests.archive_id == 0x1e0000 && !f.gameplay.calls && !f.map_rng.calls,
+          "rebinding the same upkeep after a previous game");
 }
 
 void project_points() {
@@ -612,6 +682,7 @@ int main() {
         game_access();
         locks();
         lifecycle();
+        player_reset();
         project_points();
         research_and_era();
         government_and_city();

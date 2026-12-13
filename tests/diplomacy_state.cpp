@@ -134,6 +134,42 @@ void lifecycle() {
     check(p.subscriptions.empty() && !p.state, "player teardown unsubscribes diplomacy");
 }
 
+void player_reset() {
+    Fixture f;
+    auto& game = f.game;
+    auto& player = game.players[0];
+    f.gameplay.Initialize(91);
+    f.map_rng.Initialize(13);
+    Random reference;
+    reference.Initialize(91);
+    auto& diplomacy = f.owner;
+    diplomacy.delegation[1] = true;
+    const auto subscriptions = diplomacy.subscriptions.size();
+    const auto archive = diplomacy.archive_id;
+    check(player.Reset() && !diplomacy.delegation[1] && !player.IsParticipant() &&
+          diplomacy.archive_id == archive && diplomacy.subscriptions.size() == subscriptions &&
+          f.gameplay.calls == 64, "one diplomacy reset after loading a player");
+    for (int i = 0; i < 64; ++i)
+        check(diplomacy.blackboard.GetFirstImpression(i) == reference.Get(100), "first impression order");
+    check(f.gameplay.seed == reference.seed, "diplomacy reset final state");
+
+    auto& scratch = game.scratch_player;
+    initialization::PlayerParameters params;
+    params.id = initialization::Initializer::scratch_id;
+    params.scratch = true;
+    params.serialization = true;
+    check(game.InitializePlayerInstance(params) && scratch.IsScratch() && f.gameplay.calls == 64,
+          "scratch initialization bypasses impressions");
+    check(scratch.Reset() && !scratch.IsScratch() && scratch.IsInitialized() &&
+          f.state.scratch.subscriptions.empty() && f.gameplay.calls == 128,
+          "scratch cleared before diplomacy arguments are read");
+    for (int i = 0; i < 64; ++i)
+        check(f.state.scratch.blackboard.GetFirstImpression(i) == reference.Get(100), "scratch impression order");
+    game.UninitializePlayerInstance(params.id);
+    check(!f.state.scratch.state && f.gameplay.calls == 128 && f.gameplay.seed == reference.seed &&
+          !f.map_rng.calls && f.map_rng.seed == 13, "teardown uses slot ID and does not draw");
+}
+
 void contacts() {
     Fixture f;
     auto& p = f.owner;
@@ -459,6 +495,7 @@ void expulsion() {
 
 int main() try {
     lifecycle();
+    player_reset();
     contacts();
     yields_and_effects();
     city_events();
