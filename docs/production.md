@@ -7,8 +7,9 @@ building bonuses, shared overflow, deferred salvage and the previous type
 hash. Two orders for the same unit share progress even if their formations
 differ. A completed front consumes one order at most.
 
-The caller supplies the definition hash, whole cost, yield and resolved
-modifiers for the item being evaluated. With unit training bound, the
+The caller supplies the definition hash, yield and resolved modifiers for
+the item being evaluated. Whole costs can come from the bound catalog
+or an explicit cost in the rules. With unit training bound, the
 per-unit multiplier comes from player and city state. For an update, use the current
 formation's cost. For a front turn estimate or unit percent, XP2 asks for
 the default formation's cost. The `yield_q8` argument is the city's yield
@@ -254,6 +255,65 @@ RNG lie outside the comparison.
   to compare. The new paths draw no RNG directly. Callback RNG remains
   outside this comparison.
 
+## Queries by hash
+
+The [queue records](functions/queue_query.tsv) cover the five HashID
+overloads. Each walks building, unit, district and project definitions in
+that order, accepting the first match. Within each collection a direct
+unsigned index wins over a hash. The simulator shares this lookup with
+`ProductionHashToOrderType` at `0x285de50`. Its two optional outputs remain
+untouched on failure. The native overloads each contain the search.
+
+* `NumEntries` at `0x285a6b0` and `GetPercentComplete` at `0x2855a10` first
+  reject values through `0x7ff` using `IsHash`. They return zero for those
+  values and for missing definitions. Percent uses formation zero for
+  units and includes overflow.
+* `GetProgress` at `0x2855b80` and `HasProductionProgress` at `0x285dd60`
+  accept direct indices. The first returns whole stored production,
+  the second tests raw Q8 positivity. Both ignore overflow. A missing
+  definition returns zero or false.
+* `GetTurnsLeft` at `0x285dc00` accepts direct indices and returns −1 for
+  an unknown key. Pass the city's live `CityYields`. It selects the matching
+  production kind for buildings, units and districts. Projects read ordinary
+  production, which can depend on the queue's current front. Only units use
+  the supplied formation. All four calls use zero adjustment.
+
+## Building costs
+
+Bind `BuildingProduction::costs` to `BuildingCosts` with the game
+configuration, production rates in StartEra order and removal row counts
+in feature order. Supply the definition cost and speed in the building's
+completion binding. Keep `ProductionRules::cost` as the resolved cost for
+queues without this binding. The queue uses derived costs for percent,
+time, required production, completion and overflow. Building and wonder
+charge commands use the same cost at `0x2d7ed69` and `0x2d9256f`.
+
+1. `GetBuildingProductionCost` at `0x2854870` returns −1 for a missing
+   definition. `GetProductionRate` at `0x2b2bed0` resolves the configured
+   era in the Era collection and uses that index to search StartEra.
+   A missing row gives 1. The Q8 factor is (100 − rate) / 100.
+2. Supply the matching Building_XP2 multipliers on the definition.
+   When both are positive, multiply the base cost by
+   `GetFloodBarrierCostMultiplier` at `0x296c4c0` before adjusting speed.
+   This multiplies the lowland count by both multipliers and by one plus
+   the latest sea-level severity. Each product retains the low 32 bits.
+   The visitor at `0x2972c50` rechecks the owning city and type. Submerged
+   lowlands still count toward cost even though they fail the construction
+   site test. The caller supplies the city, plot rules and climate manager.
+3. Apply whole game speed adjustment, then multiply by the Q8 era factor
+   and take the arithmetic whole part. There is no minimum. A feature
+   with zero removal rows adds half the normal formation Builder cost,
+   truncated toward zero. A missing Builder adds nothing. The resource
+   argument is unused.
+
+`CheckRecordedGranary` derives 65 from the base cost at Standard speed
+with a zero era rate. The archived setup in
+`linux-granary-growth/native-1/action/setup-turn0/granary-turn-setup.json`
+reports 16639 Q8 entered and one Q8 remaining. The local checks of whole
+progress and percentage use those raw inputs. The hash dispatch, climate
+pricing and alternative speeds use synthetic inputs and pinned Linux
+disassembly. No live engine comparison ran.
+
 ## Required production
 
 [GetCurrentBuildProgressRequired](functions/queue_query.tsv) returns the
@@ -266,8 +326,8 @@ The query forwards the signed result without subtracting progress or carry.
 
 Bind `ProductionCostQueries` to the city and owner. The native owner lookup
 before reading the front ends in a pointer read at `0x1fcc1b0` whose result
-is unused. Bound district and project contexts perform their own cost
-calculations. This query still accepts supplied unit and building costs.
+is unused. Bound district, project and building cost contexts perform their
+own calculations. Unit costs and other unbound paths use the supplied callbacks.
 Purchases can use the queue’s unit cost calculation.
 `CheckRequiredProgress` checks dispatch and arguments directly. Its injected Monument and Campus
 costs match the `required(queue)` observations in the archived city batches
@@ -280,9 +340,11 @@ Pass a borrowed `BuildingCompletion` to the queue update to connect it to
 the city's `CityBuildings` and optionally game-wide `BuildingStats`. Omitting
 the argument retains the isolated queue accounting path. Size the building
 records, construction plots and progress by building definition and initialize
-unused construction plots to −1. Placement legality is an input. A nonnegative
-plot index represents a valid, resolved map location. The native coordinate
-conversion and map lookup at `0x2864270` are outside this component.
+unused construction plots to −1. Placement legality is an input.
+When a map is bound, completion converts the resolved plot back to coordinates.
+The setter at `0x2864270` rejects invalid coordinates, looks up the plot
+with the map's wrapping rules and passes a successful lookup to the integer
+setter. Unbound queues accept a resolved index directly.
 
 The [per-function table](functions/building_completion.tsv) lists the direct
 tests and RVAs. The Linux XP2 call sites in `edges.tsv` and disassembly show
@@ -300,7 +362,9 @@ the following sequence.
 3. Otherwise plot −1 skips creation. `PostCreateBuilding` at `0x2859570`
    falls back to the stored plot for an invalid direct argument. For ordinary
    buildings the loop at `0x2859744` grants positive completion percentages
-   in yield definition order. A caller-supplied player yield sink receives
+   in yield definition order. `GetYieldPerBuildingComplete` at `0x2860280`
+   reads the supplied city percentage list with a shared fallback for
+   invalid indices. A caller-supplied player yield sink receives
    Q8 amounts. The definition cost goes through whole speed adjustment
    (`0x2be38b0`) before `ScaleByPercentage` (`0x1fe7310`) divides the widened
    Q8 product by 25600. These one-time grants are independent of recurring
@@ -315,10 +379,20 @@ the following sequence.
 5. In all three completion cases the queue clears progress and marks the
    status finished. Overflow is calculated afterward by `AddProgress`.
 
-The creation path assumes ordinary noncapital buildings without Great Work
-slots, placement effects or defenses. Bound wonders use a separate completion
-yield table and free-plot hook. City rules callbacks, appeal, reports and other signal
-listeners remain outside this reconstruction. The local path draws no RNG.
+The integer setter at `0x2863f50` returns on an invalid index or an unchanged
+signed 16-bit location. It writes the new location first. For a plot other
+than −1, a capital building calls the founding world's `SetAsCapital`, then
+the bound relics manager adds any Great Work slots. Bind `great_works`
+and `slot_rules` together. For a building with `requires_placement`, the
+wonder manager clears an old matching wonder before placing the new one.
+Passing −1 to this setter alone leaves capital status and slots intact.
+The coordinate and integer forms accept the same optional building context.
+The queue forwards its context during completion. A standalone unbound
+setter changes only the local record.
+
+Bound wonders use a separate completion yield table and free-plot hook.
+Defense, city rules callbacks, appeal, reports and other signal listeners
+remain outside this reconstruction. The local path draws no RNG.
 
 ## Unit eligibility
 
@@ -663,8 +737,8 @@ decoding.
 
 ## Boundaries
 
-The component still requires some external legality checks, unit and
-building cost derivation, occupancy queries, world
+The component still requires some external legality checks, player unit
+costs, loaded building rules, occupancy queries, world
 creation, notifications and other subscribers. Queue vectors must be sized for the definition catalog.
 Out-of-range indexed updates throw before changing state. A positive cost
 that wraps to a zero Q8 denominator throws instead of attempting native

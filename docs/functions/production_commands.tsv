@@ -7,7 +7,7 @@ rva	implementation	test	status	limits
 0x2d7ea30	c6::production_commands::BuildingProduction::BuildingProduction	tests/production_commands.cpp buildings	implemented	-
 0x2d7ea50	c6::production_commands::BuildingProduction::CanStart	tests/production_commands.cpp buildings	implemented	-
 0x2d7ebd0	c6::production_commands::BuildingProduction::CanAddProduction	tests/production_commands.cpp buildings	implemented	Ordered resolved charge rows.
-0x2d7ecb0	c6::production_commands::BuildingProduction::Start	tests/production_commands.cpp buildings	implemented	Resolved building cost and live queue.
+0x2d7ecb0	c6::production_commands::BuildingProduction::Start	tests/production_commands.cpp buildings	implemented	Bound building cost or supplied rules and live queue.
 0x2d801f0	c6::production_commands::DistrictProduction::DistrictProduction	tests/production_commands.cpp districts	implemented	-
 0x2d80210	c6::production_commands::DistrictProduction::CanStart	tests/production_commands.cpp districts	implemented	-
 0x2d80380	c6::production_commands::DistrictProduction::Start	tests/production_commands.cpp districts	implemented	-
@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x2d8f8d0	c6::production_commands::Player::GetUnitModifiedProjectPercent	tests/production_commands.cpp registration	implemented	-
 0x2d922d0	c6::production_commands::WonderProduction::WonderProduction	tests/production_commands.cpp wonder_production	implemented	-
 0x2d922f0	c6::production_commands::WonderProduction::CanStart	tests/production_commands.cpp wonder_production	implemented	Loaded maximum era and prerequisite references.
-0x2d924d0	c6::production_commands::WonderProduction::Start	tests/production_commands.cpp wonder_production	implemented	Resolved building cost and live queue.
+0x2d924d0	c6::production_commands::WonderProduction::Start	tests/production_commands.cpp wonder_production	implemented	Bound building cost or supplied rules and live queue.
 0x2d926f0	c6::production_commands::WonderProduction::MakeRequest	tests/production_commands.cpp registration	implemented	-
 0x2d931f0	c6::production_commands::XP2DistrictProduction::XP2DistrictProduction	tests/production_commands.cpp districts	implemented	-
 0x2d93210	c6::production_commands::XP2DistrictProduction::CanStart	tests/production_commands.cpp districts	implemented	-

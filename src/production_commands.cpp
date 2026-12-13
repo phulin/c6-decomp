@@ -107,10 +107,9 @@ ProductionRules front_rules(const CityBuildQueue& queue) {
 void add_building(CityBuildQueue& queue, Int index, Int percent) {
     const auto rules = front_rules(queue);
     auto cost = rules.cost;
-    if (index != queue.GetCurrentProductionBuilding()) {
-        const auto* def = definition(queue, index);
-        if (!def) throw std::invalid_argument("missing wonder production cost");
-        cost = def->rules.cost;
+    if (index != queue.GetCurrentProductionBuilding() || (queue.effects.buildings && queue.effects.buildings->costs)) {
+        if (!definition(queue, index)) throw std::invalid_argument("missing wonder production cost");
+        cost = queue.GetBuildingProductionCost(index);
     }
     queue.AddProgress(rules, contribution(cost, percent), 0, true);
 }

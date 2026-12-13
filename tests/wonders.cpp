@@ -3,6 +3,7 @@
 #include "c6/improvement_capture.hpp"
 #include "c6/fallout.hpp"
 #include "c6/climate.hpp"
+#include "c6/relics.hpp"
 
 #include <stdexcept>
 
@@ -377,6 +378,70 @@ void setter() {
     check(!w.SetWonderType(f.p, 0, 0) && f.plot.wonder == -1, "district creation failed");
 }
 
+void building_location() {
+    Site f;
+    auto& buildings = f.city.buildings;
+    auto& production = f.production;
+    relics::Buildings works{f.city.identity, buildings};
+    relics::Rules slots;
+    slots.buildings.resize(1);
+    slots.buildings[0].rows = {{4, 2}};
+    production.great_works = &works;
+    production.slot_rules = &slots;
+    f.row.capital = true;
+    f.row.requires_placement = true;
+    int signals = 0;
+    f.cities.dispatch = [&](auto step, auto* city, auto*, int) {
+        if (step != found_city::Step::capital_changed) return;
+        ++signals;
+        check(city == &f.city && buildings.GetBuildingLocation(0) == f.p->index &&
+              works.works.empty() && f.plot.wonder == -1, "capital follows location and precedes slots");
+    };
+    const auto create = f.districts.set_district_type;
+    f.districts.set_district_type = [&](int type, int plot) {
+        check(works.GetNumGreatWorkSlots(0) == 2 && buildings.GetEraCreated(0) == -1,
+              "slot allocation precedes placement and era");
+        return create(type, plot);
+    };
+    check(f.queue.PostCreateBuilding(0, f.p->index, f.completion) && signals == 1 &&
+          f.game.players[0].capital == f.city.identity.location && f.plot.wonder == 0 &&
+          buildings.GetEraCreated(0) == 3 && works.works.size() == 1, "bound completion places the building");
+    buildings.SetBuildingLocation(0, f.p->index + 65536, &production);
+    buildings.SetBuildingLocation(3, f.p->index, &production);
+    buildings.SetBuildingLocation(0, {0, -9999}, f.map, &production);
+    check(works.works.size() == 1 && signals == 1 && f.plot.wonder == 0, "narrowed equality and invalid requests");
+    auto& next = f.other(0);
+    const auto* target = f.neighbor(0);
+    next.owner = 0;
+    next.city_id = f.city.key.id;
+    py::DistrictState existing{3, true};
+    next.district = &existing;
+    int clears = 0;
+    f.world.destroy_district = [&](auto&, int index) {
+        ++clears;
+        check(index == f.p->index && buildings.GetBuildingLocation(0) == target->index &&
+              works.works.size() == 2 && next.wonder == -1, "old wonder cleared after slots and before new placement");
+    };
+    buildings.SetBuildingLocation(0, target->location, f.map, &production);
+    check(f.plot.wonder == -1 && next.wonder == 0 && clears == 1, "coordinate setter moves the wonder");
+    next.wonder = 1;
+    buildings.SetBuildingLocation(0, -1, &production);
+    check(!buildings.HasBuilding(0) && next.wonder == 1 && works.works.size() == 2 &&
+          f.city.identity.capital && clears == 1, "removal leaves an unrelated wonder, slots and capital alone");
+    f.row.requires_placement = false;
+    buildings.SetBuildingLocation(0, target->index, &production);
+    check(next.wonder == 1 && works.works.size() == 3, "ordinary buildings also add slots");
+    f.row.requires_placement = true;
+    next.wonder = 0;
+    f.world.destroy_district = [&](auto&, int index) {
+        ++clears;
+        check(index == target->index && !buildings.HasBuilding(0), "cleared location before district removal");
+    };
+    buildings.SetBuildingLocation(0, -1, &production);
+    check(next.wonder == -1 && clears == 2 && works.works.size() == 3, "remove matching wonder without adding slots");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "location changes draw no RNG");
+}
+
 void coastal_sites() {
     Site f;
     ResourceClimate resources;
@@ -402,7 +467,34 @@ void coastal_sites() {
     visits.clear();
     terrain.EnumerateCityCoastalLowlands(key, record);
     check(visits == std::vector{adjacent->location, f.p->location}, "coastal list order retained");
+    check(climate.GetSeverityForLastSeaLevelEvent() == 0 &&
+          climate.GetFloodBarrierCostMultiplier(f.yields, key, 2, 3) == 12,
+          "pricing counts both dry and submerged coastal lowlands");
+    climate.last_severity = 2;
+    check(climate.GetSeverityForLastSeaLevelEvent() == 2 &&
+          climate.GetFloodBarrierCostMultiplier(f.yields, key, 2, 3) == 36 &&
+          climate.GetFloodBarrierCostMultiplier(f.yields, key, -2, 3) == 0 &&
+          climate.GetFloodBarrierCostMultiplier(f.yields, key, INT32_MAX, 2) == -12 &&
+          climate.GetFloodBarrierCostMultiplier(f.yields, key, 1, -1) == -6,
+          "positive tile multiplier and signed sea-level multiplier scale severity plus one");
     other.owner = 2;
+    CoastalBuildingCost count{terrain, key};
+    count({0, -1});
+    count(adjacent->location);
+    count(f.neighbor(1)->location);
+    count(f.p->location);
+    check(count.count == 1, "cost checks the full owning city and includes submerged lowlands");
+    f.config.eras = {{0x901, 0}};
+    f.config.start_eras = {{0x901, -4000}};
+    f.config.start_era = 0;
+    const int rates[]{25};
+    BuildingCosts costs{f.config, rates};
+    f.production.costs = &costs;
+    f.completion.definition_cost = 7;
+    f.completion.economic = Economic{67};
+    f.row.cost_per_tile = 2;
+    f.row.cost_per_sea_level = 3;
+    check(f.queue.GetBuildingProductionCost(0) == 63, "multiply 7 by 18 before speed and start era discounts");
     CoastalBuildingSite test{terrain, key};
     test({0, -1});
     test(adjacent->location);
@@ -419,7 +511,8 @@ void coastal_sites() {
     test(adjacent->location);
     check(test.found && f.queue.CanConstruct(0, -1), "flooded but unsubmerged coast qualifies");
     climate.lowlands[1].type = -1;
-    check(!f.queue.CanConstruct(0, -1), "invalid coastal type does not qualify");
+    check(!f.queue.CanConstruct(0, -1) && f.queue.GetBuildingProductionCost(0) == 0,
+          "invalid coastal type does not qualify or add cost");
     check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no coastal eligibility RNG");
 }
 
@@ -615,6 +708,7 @@ int main() {
     water();
     permissions();
     setter();
+    building_location();
     coastal_sites();
     city_requirements();
     selection();

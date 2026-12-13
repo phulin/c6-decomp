@@ -1,6 +1,8 @@
 rva	implementation	test	status	limits
 0x2863e90	c6::CityBuildings::GetBuildingLocation	tests/production.cpp::CheckBuildingRecords	implemented	-
-0x2863f50	c6::CityBuildings::SetBuildingLocation	tests/production.cpp::CheckBuildingRecords	partial	Ordinary buildings only. Omits capital, Great Works and placement effects.
+0x2863f50	c6::CityBuildings::SetBuildingLocation	tests/production.cpp CheckBuildingRecords, tests/wonders.cpp building_location	implemented	Integer plot. Bind capital, Great Work slots and wonder managers for special effects. Wonder district creation remains partial.
+0x2864270	c6::CityBuildings::SetBuildingLocation	tests/production.cpp CheckBuildingRecords, tests/wonders.cpp building_location	implemented	Coordinate lookup on the bound map, followed by the integer setter.
+0x2860280	c6::BuildingCompletion::GetYieldPerBuildingComplete	tests/production.cpp CheckBuildingCompletion	implemented	Borrowed city percentages and index list fallback.
 0x2863e70	c6::CityBuildings::HasBuilding	tests/production.cpp::CheckBuildingRecords	implemented	-
 0x2864b60	c6::CityBuildings::IsPillaged	tests/production.cpp::CheckBuildingRecords	implemented	-
 0x28646f0	c6::CityBuildings::GetNumBuildingsAtLocation	tests/production.cpp::CheckBuildingRecords	implemented	-

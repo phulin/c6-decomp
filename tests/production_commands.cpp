@@ -201,6 +201,14 @@ void buildings() {
     f.queue.SetConstructionPlot(0, f.p->index);
     check(eligible() && out.scalars.size() == 1 && out.scalars.at(2) == 4 && out.arrays.empty(), "preview");
     f.building.rules.multiplier_q8 = 384;
+    f.building.rules.cost = 12;
+    f.config.eras = {{0x1234, 0}};
+    f.config.start_eras = {{0x1234, -4000}};
+    f.config.start_era = 0;
+    const int rates[]{50};
+    BuildingCosts costs{f.config, rates};
+    f.buildings.costs = &costs;
+    f.completion.definition_cost = 202;
     f.queue.overflow_q8 = 1;
     f.manager.Execute(f.actor, request);
     check(f.queue.buildings_q8[0] == 6594 && !f.queue.overflow_q8 && f.unit.build_charges == 2 &&

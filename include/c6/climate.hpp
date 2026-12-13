@@ -122,6 +122,10 @@ struct Manager {
     [[nodiscard]] Int GetClimateChangeFromRealism() const;
     [[nodiscard]] Int GetClimateChangeLevel() const;
     [[nodiscard]] Int GetClimateChangeForLastSeaLevelEvent() const;
+    // Linux XP2 RVA 0x2974520
+    [[nodiscard]] Int GetSeverityForLastSeaLevelEvent() const { return last_severity; }
+    [[nodiscard]] Int GetFloodBarrierCostMultiplier(const plot_yield::Rules&, WorkerCityID,
+        Int per_tile, Int per_sea_level) const;
     [[nodiscard]] Int GetCO2FootprintModifier() const;
     [[nodiscard]] Int GetTotalForestedTiles() const;
     [[nodiscard]] Int GetTurnFirstResourceConsumed() const;

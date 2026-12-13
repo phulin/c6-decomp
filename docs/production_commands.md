@@ -20,7 +20,7 @@ For both tables, an unresolved reference skips a row. A matching row supplies it
 
 ## Effects
 
-The production starts multiply the whole cost and whole percentage as signed Q8 values before dividing by 100. The city receives the result through [AddProgress](production.md), with base production zero and overflow allowed. This preserves the city's modifiers and existing overflow. Districts and projects use the queue's bound cost routines. Building and wonder costs come from the front rules callback or the bound building's resolved production rules. The caller supplies any additional production modifiers through the queue's rules callback.
+The production starts multiply the whole cost and whole percentage as signed Q8 values before dividing by 100. The city receives the result through [AddProgress](production.md), with base production zero and overflow allowed. This preserves the city's modifiers and existing overflow. Districts and projects use the queue's bound cost routines. Building and wonder commands use the queue’s [building cost calculation](production.md#building-costs) when bound. Otherwise they read the resolved cost from the front rules callback or the building definition. The caller supplies any additional production modifiers through the queue's rules callback.
 
 After progress, the handlers send a location report if the observer can see the player, then an action report when the unit's plot is visible locally. Building, district and wonder production spend one charge and finish movement if charges remain. The last charge reports removal and requests delayed destruction. All successful starts end with the base handler's local-owner command report.
 

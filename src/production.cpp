@@ -10,6 +10,7 @@
 #include "c6/trade.hpp"
 #include "c6/climate.hpp"
 #include "c6/fallout.hpp"
+#include "c6/pillage.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -152,9 +153,18 @@ std::int32_t BuildingProgressMultiplier(const ProductionRules& rules, const City
 }
 
 template <typename Completion>
+std::int32_t CompletionPercent(const Completion& completion, std::int32_t yield) {
+    return completion.yield_percent[yield];
+}
+
+std::int32_t CompletionPercent(const BuildingCompletion& completion, std::int32_t yield) {
+    return completion.GetYieldPerBuildingComplete(yield);
+}
+
+template <typename Completion>
 void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion) {
     for (std::size_t yield = 0; yield < completion.yield_percent.size(); ++yield) {
-        const auto percent = completion.yield_percent[yield];
+        const auto percent = CompletionPercent(completion, static_cast<std::int32_t>(yield));
         if (percent > 0) {
             if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
             // The integer speed adjustment discards fractions before ScaleByPercentage.
@@ -308,6 +318,8 @@ ProductionRules DistrictModifiers(const CityBuildQueue& queue, std::int32_t inde
 }
 
 std::int32_t OrderCost(const CityBuildQueue& queue, ProductionItem item, const ProductionRules& rules) {
+    if (item.kind == ProductionKind::building && queue.effects.buildings && queue.effects.buildings->costs)
+        return queue.GetBuildingProductionCost(item.index);
     if (item.kind == ProductionKind::district && queue.effects.districts)
         return queue.GetDistrictProductionCost(item.index);
     if (item.kind == ProductionKind::project && queue.effects.projects)
@@ -1803,7 +1815,8 @@ std::int32_t CityBuildQueue::GetCurrentBuildProgressRequired(const ProductionCos
     const auto index = front.item.index;
     switch (front.item.kind) {
     case ProductionKind::unit: return costs.unit(index, front.formation);
-    case ProductionKind::building: return costs.building(index, -1);
+    case ProductionKind::building: return effects.buildings && effects.buildings->costs
+        ? GetBuildingProductionCost(index) : costs.building(index, -1);
     case ProductionKind::district: return effects.districts ? GetDistrictProductionCost(index) : costs.district(index, -1);
     case ProductionKind::project: return effects.projects ? GetProjectProductionCost(index) : costs.project(index);
     }
@@ -1911,10 +1924,43 @@ std::int32_t CityBuildings::GetBuildingLocation(std::int32_t index) const noexce
 }
 
 // Linux XP2 RVA 0x2863f50
-void CityBuildings::SetBuildingLocation(std::int32_t index, std::int32_t plot) noexcept {
-    if (static_cast<std::size_t>(index) < entries.size()) {
-        entries[index].location = static_cast<std::int16_t>(plot);
+void CityBuildings::SetBuildingLocation(std::int32_t index, std::int32_t plot,
+    const BuildingProduction* production) {
+    if (!Valid(entries, index)) return;
+    const auto old = entries[index].location;
+    const auto location = static_cast<std::int16_t>(plot);
+    if (old == location) return;
+    entries[index].location = location;
+    if (!production || !Valid(production->definitions, index)) return;
+    const auto& def = production->definitions[index];
+    auto* sites = production->wonders;
+    if (plot != -1) {
+        if (def.capital) {
+            auto* game = sites ? &sites->world.builder.game : production->game;
+            auto* city = sites ? &sites->city : production->city;
+            if (!game || !city) throw std::invalid_argument("missing capital placement context");
+            game->SetAsCapital(*city, true);
+        }
+        if (production->great_works) {
+            if (!production->slot_rules) throw std::invalid_argument("missing Great Work slot rules");
+            production->great_works->AddGreatWorkSlots(index, *production->slot_rules);
+        }
     }
+    if (!def.requires_placement) return;
+    if (!sites) throw std::invalid_argument("missing wonder placement context");
+    auto& world = sites->world;
+    const auto& rules = world.builder.yields;
+    const auto owner = sites->city.key.owner;
+    if (old != -1 && Valid(rules.plots, old) && rules.plots[old].wonder == index)
+        world.SetWonderType(rules.map.GetPlot(old), -1, owner);
+    if (plot != -1) world.SetWonderType(rules.map.GetPlot(plot), index, owner);
+}
+
+// Linux XP2 RVA 0x2864270
+void CityBuildings::SetBuildingLocation(std::int32_t index, PlotCoord location, const Map& map,
+    const BuildingProduction* production) {
+    if (!location.IsValid()) return;
+    if (const auto* plot = map.GetPlot(location)) SetBuildingLocation(index, plot->index, production);
 }
 
 // Linux XP2 RVA 0x2863e70
@@ -2205,7 +2251,7 @@ bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::
             }
         } else {
             percent = std::max(0, percent);
-            SetBuildingPercentComplete(index, def.rules.cost, percent);
+            SetBuildingPercentComplete(index, GetBuildingProductionCost(index), percent);
             const auto site = GetConstructionPlot(index);
             if (site >= 0) {
                 if (work.update) work.update(index, site, percent);
@@ -3044,26 +3090,27 @@ bool CityOperationManager::MakeRequest(std::uint32_t hash, const CityBuildQueue&
 namespace {
 // DefinitionCollectionWithTypeIndex::Find tries a direct unsigned index
 // before looking up a type hash. The loaded spans are in collection order.
+std::int32_t FindDefinition(const auto& rows, std::uint32_t key, auto hash) {
+    if (key < rows.size()) return static_cast<std::int32_t>(key);
+    const auto it = std::ranges::find(rows, key, hash);
+    return it == rows.end() ? -1 : static_cast<std::int32_t>(it - rows.begin());
+}
+
 std::int32_t FindProduction(const CityBuildQueue& queue, ProductionKind kind, std::uint32_t key) {
-    const auto find = [key](auto rows, auto hash) -> std::int32_t {
-        if (key < rows.size()) return static_cast<std::int32_t>(key);
-        const auto it = std::ranges::find(rows, key, hash);
-        return it == rows.end() ? -1 : static_cast<std::int32_t>(it - rows.begin());
-    };
     const auto& effects = queue.effects;
     switch (kind) {
     case ProductionKind::building:
-        if (effects.buildings) return find(effects.buildings->definitions,
+        if (effects.buildings) return FindDefinition(effects.buildings->definitions, key,
             [](const BuildingDefinition& def) { return def.rules.type_hash; });
         break;
     case ProductionKind::unit:
-        if (effects.units) return find(effects.units->definitions, &TrainingDefinition::hash);
+        if (effects.units) return FindDefinition(effects.units->definitions, key, &TrainingDefinition::hash);
         break;
     case ProductionKind::district:
-        if (effects.districts) return find(effects.districts->player.definitions, &ZoningDefinition::hash);
+        if (effects.districts) return FindDefinition(effects.districts->player.definitions, key, &ZoningDefinition::hash);
         break;
     case ProductionKind::project:
-        if (effects.projects) return find(effects.projects->definitions, &ProjectDefinition::hash);
+        if (effects.projects) return FindDefinition(effects.projects->definitions, key, &ProjectDefinition::hash);
         break;
     }
     return -1;
@@ -3282,23 +3329,155 @@ bool CityOperationManager::Add(CityBuildQueue& queue, const BuildRequest& reques
     return handler->xp2 ? build.Start(queue, request) : build.StartBase(queue, request);
 }
 
+// Linux XP2 RVA 0x2955370
+std::int32_t BuildingCosts::EraIndex(std::uint32_t type) const {
+    const auto& eras = configuration.eras;
+    if (type < eras.size()) return static_cast<std::int32_t>(type);
+    if (!IsHash(type)) return -1;
+    const auto match = std::ranges::find(eras, type, &initialization::Era::type);
+    return match == eras.end() ? -1 : static_cast<std::int32_t>(match - eras.begin());
+}
+
+// Linux XP2 RVA 0x2b2bed0
+std::int32_t BuildingCosts::GetProductionRate() const {
+    const auto key = static_cast<std::uint32_t>(EraIndex(configuration.start_era));
+    const auto index = FindDefinition(configuration.start_eras, key, &initialization::StartEra::type);
+    if (index == -1) return 1;
+    if (!Valid(production_rates, index)) throw std::invalid_argument("missing start era production rate");
+    return production_rates[index];
+}
+
+// Linux XP2 RVA 0x2972c50
+void CoastalBuildingCost::operator()(PlotCoord location) {
+    const auto* plot = terrain.world.map.GetPlot(location);
+    if (!plot) return;
+    const auto& tile = terrain.world.plots.at(plot->index);
+    if (WorkerCityID{tile.owner, tile.city_id} == city && terrain.GetCoastalLowlandType(plot->index) != -1)
+        count = Add(count, 1);
+}
+
+// Linux XP2 RVA 0x296c4c0
+std::int32_t climate::Manager::GetFloodBarrierCostMultiplier(const plot_yield::Rules& world, WorkerCityID city,
+    std::int32_t per_tile, std::int32_t per_sea_level) const {
+    std::int32_t tiles = 0;
+    if (per_tile > 0) {
+        const BuildingTerrain terrain{world, *this};
+        CoastalBuildingCost visit{terrain, city};
+        terrain.EnumerateCityCoastalLowlands(city, std::ref(visit));
+        tiles = Product(visit.count, per_tile);
+    }
+    return Product(Product(tiles, per_sea_level), Add(GetSeverityForLastSeaLevelEvent(), 1));
+}
+
+// Linux XP2 RVA 0x2854870
+std::int32_t CityBuildQueue::GetBuildingProductionCost(std::int32_t index, std::int32_t feature,
+    std::int32_t /* resource */) const {
+    const auto* production = effects.buildings;
+    if (!production || !Valid(production->definitions, index)) return -1;
+    const auto& def = production->definitions[index];
+    const auto* costs = production->costs;
+    if (!costs) return def.rules.cost;
+    if (!def.completion) throw std::invalid_argument("missing building cost and game speed");
+    const auto factor = PercentRatio(Subtract(100, costs->GetProductionRate()));
+    auto cost = def.completion->definition_cost;
+    if (def.cost_per_tile > 0 && def.cost_per_sea_level > 0) {
+        const auto* sites = production->wonders;
+        const auto* city = sites ? &sites->city : production->city;
+        const auto* climate = sites && sites->world.climate ? sites->world.climate : production->climate;
+        const auto* world = sites ? &sites->world.builder.yields : effects.districts ? &effects.districts->world :
+            climate ? climate->map : nullptr;
+        if (!city || !world || !climate) throw std::invalid_argument("missing flood barrier cost context");
+        cost = Product(cost, climate->GetFloodBarrierCostMultiplier(*world, city->key,
+            def.cost_per_tile, def.cost_per_sea_level));
+    }
+    cost = AdjustWholeForGameSpeed(def.completion->economic, cost);
+    cost = Multiply(FromWhole(cost), factor) >> 8;
+    if (feature != -1 && Valid(costs->feature_removal_counts, feature) && !costs->feature_removal_counts[feature]) {
+        const auto builder = FindProduction(*this, ProductionKind::unit, initialization::MakeHash("UNIT_BUILDER"));
+        if (builder != -1) cost = Add(cost, GetUnitProductionCost(builder, 0) / 2);
+    }
+    return cost;
+}
+
+// Linux XP2 RVA 0x285de50
+bool CityBuildQueue::ProductionHashToOrderType(std::uint32_t key, ProductionKind* kind, std::int32_t* index) const {
+    for (auto type : {ProductionKind::building, ProductionKind::unit, ProductionKind::district, ProductionKind::project}) {
+        const auto match = FindProduction(*this, type, key);
+        if (match == -1) continue;
+        if (kind) *kind = type;
+        if (index) *index = match;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x285a6b0
+std::uint32_t CityBuildQueue::NumEntries(std::uint32_t key) const {
+    ProductionItem item;
+    if (!IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
+    return NumEntries(item);
+}
+
+// Linux XP2 RVA 0x2855b80
+std::int32_t CityBuildQueue::GetProgress(std::uint32_t key) const {
+    ProductionItem item;
+    if (!ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
+    return GetProgress(item);
+}
+
+// Linux XP2 RVA 0x285dd60
+bool CityBuildQueue::HasProductionProgress(std::uint32_t key) const {
+    ProductionItem item;
+    return ProductionHashToOrderType(key, &item.kind, &item.index) && HasProductionProgress(item);
+}
+
+// Linux XP2 RVA 0x2855a10
+std::int32_t CityBuildQueue::GetPercentComplete(std::uint32_t key) const {
+    ProductionItem item;
+    if (!IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
+    switch (item.kind) {
+    case ProductionKind::building: return GetPercentComplete(item, GetBuildingProductionCost(item.index));
+    case ProductionKind::unit: return GetPercentComplete(item, GetUnitProductionCost(item.index, 0));
+    case ProductionKind::district: return GetPercentComplete(item, GetDistrictProductionCost(item.index));
+    case ProductionKind::project: return GetPercentComplete(item, GetProjectProductionCost(item.index));
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x285dc00
+std::int32_t CityBuildQueue::GetTurnsLeft(std::uint32_t key, std::uint32_t formation,
+    const CityYields& yields) const {
+    ProductionItem item;
+    if (!ProductionHashToOrderType(key, &item.kind, &item.index)) return -1;
+    switch (item.kind) {
+    case ProductionKind::building:
+        return GetTurnsLeft(item, effects.buildings->definitions[item.index].rules,
+            yields.GetProductionYield(0xd8a30267u));
+    case ProductionKind::unit: {
+        const auto rate = yields.GetProductionYield(0x15d11e18u);
+        const auto cost = GetUnitProductionCost(item.index, static_cast<std::int32_t>(formation));
+        return GetTurnsLeft(item, {.cost = cost}, rate);
+    }
+    case ProductionKind::district: return GetTurnsLeft(item, {}, yields.GetProductionYield(0x080d3734u));
+    case ProductionKind::project: return GetTurnsLeft(item, {}, yields.GetProductionYield());
+    }
+    return -1;
+}
+
 // Linux XP2 RVA 0x285d8a0
 bool CityBuildQueue::CanProduce(const CityOperationManager& manager, std::uint32_t hash, bool preview,
     std::int32_t plot, ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death) return false;
+    ProductionItem item;
+    if (!ProductionHashToOrderType(hash, &item.kind, &item.index)) return false;
     BuildRequest request;
-    for (auto kind : {ProductionKind::building, ProductionKind::unit, ProductionKind::district, ProductionKind::project}) {
-        const auto index = FindProduction(*this, kind, hash);
-        if (index == -1) continue;
-        switch (kind) {
-        case ProductionKind::building: manager.build.MakeBuilding(index, plot, request); break;
-        case ProductionKind::unit: manager.build.MakeUnit(index, request); break;
-        case ProductionKind::district: manager.build.MakeDistrict(index, plot, request); break;
-        case ProductionKind::project: manager.build.MakeProject(index, request); break;
-        }
-        return manager.CanStart(*this, request, preview, diagnostics);
+    switch (item.kind) {
+    case ProductionKind::building: manager.build.MakeBuilding(item.index, plot, request); break;
+    case ProductionKind::unit: manager.build.MakeUnit(item.index, request); break;
+    case ProductionKind::district: manager.build.MakeDistrict(item.index, plot, request); break;
+    case ProductionKind::project: manager.build.MakeProject(item.index, request); break;
     }
-    return false;
+    return manager.CanStart(*this, request, preview, diagnostics);
 }
 
 // Linux XP2 RVA 0x285dae0
@@ -3529,7 +3708,8 @@ void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Pr
     buildings_q8[index] = Add(buildings_q8[index], update.amount_q8);
     if (work) {
         if (!HasBuildingBeenPlaced(index)) PreCreateBuilding(index, -1, rules, *completion);
-        const auto percent = GetPercentComplete({ProductionKind::building, index}, rules.cost);
+        const ProductionItem item{ProductionKind::building, index};
+        const auto percent = GetPercentComplete(item, OrderCost(*this, item, rules));
         if (work->report) work->report(BuildingEvent::progress, index, -1, 0);
         const auto plot = GetConstructionPlot(index);
         if (percent < 100 && plot >= 0) {
@@ -3590,6 +3770,11 @@ void CityBuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) 
     }
 }
 
+// Linux XP2 RVA 0x2860280
+std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield) const noexcept {
+    return Valid(yield_percent, yield) ? yield_percent[yield] : yield_fallback;
+}
+
 // Partial. Defense, appeal, global winner effects and other listeners remain external.
 // Linux XP2 RVA 0x2859570
 bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
@@ -3610,7 +3795,15 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
         GrantCompletionYields(completion.definition_cost, completion);
     }
     auto& buildings = completion.buildings;
-    buildings.SetBuildingLocation(index, plot);
+    const Map* map = nullptr;
+    if (const auto* production = effects.buildings) {
+        if (production->wonders) map = &production->wonders->world.builder.yields.map;
+        else if (production->game) map = production->game->grants.game.map;
+        else if (effects.districts) map = &effects.districts->world.map;
+        else if (production->climate && production->climate->map) map = &production->climate->map->map;
+    }
+    if (map) buildings.SetBuildingLocation(index, map->GetPlotXY(plot), *map, effects.buildings);
+    else buildings.SetBuildingLocation(index, plot, effects.buildings);
     buildings.SetEraCreatedToGameEra(index, completion.game_era);
     SetConstructionPlot(index, -1);
     if (completion.stats) {
@@ -3627,7 +3820,7 @@ bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, Build
         return false;
     }
     const auto index = entries.front().item.index;
-    status.cost = rules.cost;
+    status.cost = OrderCost(*this, entries.front().item, rules);
     if (static_cast<std::size_t>(index) >= buildings_q8.size()) {
         return false;
     }
@@ -3642,7 +3835,7 @@ bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, Build
     if (completion) {
         auto& buildings = completion->buildings;
         if (buildings.IsPillaged(index)) {
-            buildings.SetPillaged(index, false, false, -1, *this, rules.cost);
+            buildings.SetPillaged(index, false, false, -1, *this, status.cost);
             SetConstructionPlot(index, -1);
             buildings.SetEraCreatedToGameEra(index, completion->game_era);
         } else if (const auto plot = GetConstructionPlot(index); plot != -1) {

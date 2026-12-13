@@ -248,12 +248,16 @@ struct CityBuilding {
     std::int16_t units_supported = -1;
 };
 
+struct BuildingProduction;
+
 struct CityBuildings {
     std::vector<CityBuilding> entries;  // One per building definition.
 
     [[nodiscard]] std::int32_t GetNumUnitsSupported(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetBuildingLocation(std::int32_t index) const noexcept;
-    void SetBuildingLocation(std::int32_t index, std::int32_t plot) noexcept;
+    void SetBuildingLocation(std::int32_t index, std::int32_t plot, const BuildingProduction* = nullptr);
+    void SetBuildingLocation(std::int32_t index, PlotCoord location, const Map& map,
+        const BuildingProduction* = nullptr);
     void RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove = {});
     [[nodiscard]] bool HasBuilding(std::int32_t index) const noexcept;
     [[nodiscard]] bool IsPillaged(std::int32_t index) const noexcept;
@@ -279,7 +283,7 @@ struct BuildingStartCost {
     std::int32_t amount;
 };
 
-namespace relics { struct Buildings; }
+namespace relics { struct Buildings; struct Rules; }
 namespace trade { struct Player; }
 namespace religion { struct CityReligion; }
 struct PlayerEspionage;
@@ -474,6 +478,8 @@ struct BuildingCompletion {
     std::span<const std::int32_t> yield_percent{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
     const BuildingWork* work = nullptr;
+    std::int32_t yield_fallback = 0;
+    [[nodiscard]] std::int32_t GetYieldPerBuildingComplete(std::int32_t yield) const noexcept;
 };
 
 // The completion binding is per definition because the prerequisite plots,
@@ -492,6 +498,9 @@ struct BuildingDefinition {
     std::int32_t outer_defense_hp = 0, outer_defense_strength = 0;
     std::int32_t adjacent_district = -1, city_adjacent_terrain = -1;
     bool requires_adjacent_river = false, requires_religion = false, blocks_coastal_flooding = false;
+    // Resolved Building_XP2 row, zero multipliers when absent.
+    std::int32_t cost_per_tile = 0, cost_per_sea_level = 0;
+    bool requires_placement = false;
 };
 
 namespace wonders { struct Construction; }
@@ -539,6 +548,24 @@ struct CoastalBuildingSite {
     void operator()(PlotCoord);
 };
 
+struct CoastalBuildingCost {
+    const BuildingTerrain& terrain;
+    WorkerCityID city;
+    std::int32_t count = 0;
+    void operator()(PlotCoord);
+};
+
+namespace initialization { struct Configuration; }
+
+struct BuildingCosts {
+    const initialization::Configuration& configuration;
+    // Indexed by StartEra and Feature collection positions respectively.
+    std::span<const std::int32_t> production_rates;
+    std::span<const std::uint32_t> feature_removal_counts{};
+    [[nodiscard]] std::int32_t EraIndex(std::uint32_t type) const;
+    [[nodiscard]] std::int32_t GetProductionRate() const;
+};
+
 struct BuildingProduction {
     std::span<const BuildingDefinition> definitions;
     bool major = true;
@@ -555,10 +582,14 @@ struct BuildingProduction {
     const PlayerBuildingProduction* player = nullptr;
     const OuterDefenseRepair* defense = nullptr;
     // The wonder binding already includes the city, game, map and optional climate.
-    const found_city::Record* city = nullptr;
-    const found_city::World* game = nullptr;
+    found_city::Record* city = nullptr;
+    found_city::World* game = nullptr;
     const climate::Manager* climate = nullptr;
     std::span<const std::int32_t> government_tier_sorting{};
+    // With this binding the queue derives costs from completion.definition_cost and speed.
+    const BuildingCosts* costs = nullptr;
+    relics::Buildings* great_works = nullptr;
+    const relics::Rules* slot_rules = nullptr;
 };
 
 struct ConstructionOptions {
@@ -955,6 +986,8 @@ struct CityBuildQueue {
     bool CheckIfBuildFinished(const ProductionRules& rules, BuildProgressStatus& status,
         const BuildingCompletion* completion = nullptr);
 
+    [[nodiscard]] std::int32_t GetBuildingProductionCost(std::int32_t index, std::int32_t feature = -1,
+        std::int32_t resource = -1) const;
     [[nodiscard]] std::int32_t GetCurrentProductionBuilding() const noexcept;
     [[nodiscard]] bool CanIgnoreStrategicResourceRequirements() const noexcept;
     void SetIgnoreStrategicResourceRequirements(bool value) noexcept;
@@ -983,6 +1016,12 @@ struct CityBuildQueue {
     void CheckActiveProduction();
     void CheckProduction();
 
+    [[nodiscard]] bool ProductionHashToOrderType(std::uint32_t key, ProductionKind* kind, std::int32_t* index) const;
+    [[nodiscard]] std::uint32_t NumEntries(std::uint32_t key) const;
+    [[nodiscard]] std::int32_t GetProgress(std::uint32_t key) const;
+    [[nodiscard]] bool HasProductionProgress(std::uint32_t key) const;
+    [[nodiscard]] std::int32_t GetPercentComplete(std::uint32_t key) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(std::uint32_t key, std::uint32_t formation, const CityYields&) const;
     [[nodiscard]] std::uint32_t NumEntries(ProductionItem item) const noexcept;
     [[nodiscard]] bool IsBuildingQueued(std::int32_t index) const noexcept;
     [[nodiscard]] std::int32_t GetCurrentProduction(ProductionKind kind) const noexcept;

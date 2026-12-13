@@ -443,6 +443,13 @@ void CheckBuildingRecords() {
     Check(buildings.IsPillaged(1) && !buildings.IsPillaged(-1) && !buildings.IsPillaged(3)
         && buildings.GetNumBuildingsAtLocation(2) == 2 && buildings.GetNumBuildingsAtLocation(-32768) == 0,
         "location count includes pillaged buildings and excludes absent ones");
+    c6::Map map{44, 26, true, false};
+    buildings.SetBuildingLocation(0, {-10000, 1}, map);
+    buildings.SetBuildingLocation(0, {9, 26}, map);
+    Check(buildings.GetBuildingLocation(0) == 2, "invalid and off-map coordinates preserve prior placement");
+    buildings.SetBuildingLocation(0, {-1, 1}, map);
+    Check(buildings.GetBuildingLocation(0) == 87, "coordinate placement wraps through the bound map");
+    buildings.SetBuildingLocation(0, {2, 0}, map);
     buildings.SetEraCreatedToGameEra(1, 65534);
     Check(buildings.GetEraCreated(1) == -2, "signed era storage");
 
@@ -594,6 +601,10 @@ void CheckBuildingCompletion() {
                 && queue.GetConstructionPlot(0) == 9, "grant precedes location, era and statistics");
             grants.emplace_back(yield, amount);
         }};
+    completion.yield_fallback = -20;
+    Check(completion.GetYieldPerBuildingComplete(1) == 7 && completion.GetYieldPerBuildingComplete(2) == -4 &&
+          completion.GetYieldPerBuildingComplete(-1) == -20 && completion.GetYieldPerBuildingComplete(4) == -20,
+          "building completion reads the signed city percentage or the shared fallback");
     c6::BuildProgressStatus status;
     Check(!status.cost && !status.progress_q8 && !status.finished, "initial progress status");
     status.cost = 11;
@@ -1142,10 +1153,18 @@ void CheckRecordedGranary() {
     const int centers[]{502};
     c6::BuildingWork work{.center = 502, .district_plots = centers};
     c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .stats = &stats, .work = &work};
-    const ProductionRules granary{.cost = 65, .type_hash = 0xd26a83b4u, .prerequisite_district = 0};
+    completion.definition_cost = 65;
+    const ProductionRules granary{.type_hash = 0xd26a83b4u, .prerequisite_district = 0};
     std::array<c6::BuildingDefinition, 4> definitions{};
     definitions[3] = {.rules = granary, .completion = &completion, .technology = 0};
     c6::BuildingProduction production{definitions};
+    c6::initialization::Configuration config;
+    config.eras = {{0x1234, 0}};
+    config.start_eras = {{0x1234, -4000}};
+    config.start_era = 0x1234;
+    const int rates[]{0};
+    const c6::BuildingCosts costs{config, rates};
+    production.costs = &costs;
     bool pottery = false;
     production.has_tech = [&](int id) { return id == 0 && pottery; };
     queue.effects.buildings = &production;
@@ -1174,8 +1193,12 @@ void CheckRecordedGranary() {
     Check(queue.CanConstruct(3, result) && result.technology == -1 && queue.CanConstruct(3, 502) &&
           updates == 1 && city.queue.GetSize() == 1 && !queue.GetCurrentBuildProgress() &&
           queue.GetConstructionPlot(3) == 502, "Granary selection after Pottery");
+    Check(queue.GetBuildingProductionCost(3) == 65 && queue.GetCurrentBuildProgressRequired({}) == 65 &&
+          queue.NumEntries(granary.type_hash) == 1, "Granary derives its cost from the definition");
     Check(!queue.AddProgress(granary, 16639, &completion) && !buildings.HasBuilding(3)
         && queue.GetConstructionPlot(3) == 502, "Granary before activation");
+    Check(queue.GetProgress(granary.type_hash) == 64 && queue.GetPercentComplete(granary.type_hash) == 99,
+          "Granary remaining fraction before activation");
     Check(queue.DoTurnActivate(granary, 1024, 1024, &completion) && queue.entries.empty()
         && queue.GetConstructionPlot(3) == -1 && queue.previous_type_hash == granary.type_hash
         && queue.buildings_q8[3] == 0 && queue.overflow_q8 == 1023, "Granary queue after activation");
@@ -1205,6 +1228,144 @@ struct DistrictFixture {
         q.zoning_plots.assign(3, -1);
     }
 };
+
+struct QueryFixture : DistrictFixture {
+    c6::BuildingDefinition building_row;
+    c6::BuildingProduction buildings{{&building_row, 1}};
+    c6::TrainingDefinition unit_row;
+    c6::PlayerUnitProduction owner;
+    c6::UnitTraining units{{&unit_row, 1}, owner, nullptr};
+    c6::ProjectDefinition project_row;
+    c6::ProjectStats stats{{0}};
+    c6::ProjectProduction projects{{&project_row, 1}, stats};
+
+    QueryFixture() {
+        building_row.rules = {.cost = 20, .type_hash = 0x800};
+        unit_row.hash = 0x801;
+        owner.entries = {{.cost = 12}};
+        types[0].hash = 0x802;
+        project_row = {.hash = 0x803, .cost = 18};
+        q.effects.buildings = &buildings;
+        q.effects.units = &units;
+        q.effects.projects = &projects;
+        q.unit_modifiers.resize(1);
+        q.project_multipliers_q8 = {256};
+        q.entries = {{building}, {unit, 1}, {unit, 2}, {district}, {project}};
+        q.buildings_q8[0] = 3 * 256;
+        q.units_q8[0] = 1;
+        q.districts_q8[0] = -1;
+        q.projects_q8[0] = 2 * 256;
+        q.overflow_q8 = 256;
+    }
+};
+
+void CheckProductionLookup() {
+    QueryFixture f;
+    auto& q = f.q;
+    ProductionItem result{ProductionKind::unit, 9};
+    Check(!q.ProductionHashToOrderType(0x804, &result.kind, &result.index) &&
+          result == ProductionItem{ProductionKind::unit, 9}, "missing key leaves both outputs untouched");
+    Check(q.ProductionHashToOrderType(0x800, nullptr, nullptr) &&
+          q.ProductionHashToOrderType(1, nullptr, &result.index) && result.index == 1 &&
+          q.ProductionHashToOrderType(0x803, &result.kind, nullptr) && result.kind == project.kind,
+          "nullable outputs and a direct district index");
+    Check(q.ProductionHashToOrderType(0x801, &result.kind, &result.index) && result == unit &&
+          q.ProductionHashToOrderType(0x802, &result.kind, &result.index) && result == district &&
+          q.ProductionHashToOrderType(0, &result.kind, &result.index) && result == building,
+          "collection order resolves overlapping indices");
+    Check(q.NumEntries(0x800) == 1 && q.NumEntries(0x801) == 2 && q.NumEntries(0x802) == 1 &&
+          q.NumEntries(0x803) == 1 && !q.NumEntries(0) && !q.NumEntries(0x804),
+          "hash-only counts include every unit formation");
+    Check(q.GetProgress(0) == 3 && q.GetProgress(0x800) == 3 && q.GetProgress(0x801) == 0 &&
+          q.GetProgress(0x802) == -1 && q.GetProgress(0x803) == 2 && !q.GetProgress(0x804),
+          "whole progress accepts direct indices, rounds down and excludes overflow");
+    Check(q.HasProductionProgress(0) && q.HasProductionProgress(0x800) && q.HasProductionProgress(0x801) &&
+          !q.HasProductionProgress(0x802) && q.HasProductionProgress(0x803) && !q.HasProductionProgress(0x804),
+          "raw positivity includes a single fractional unit");
+    f.building_row.rules.type_hash = 0x801;
+    q.buildings_q8[0] = 0;
+    Check(q.NumEntries(0x801) == 1 && !q.HasProductionProgress(0x801),
+          "first matching catalog wins even with no progress");
+    f.unit_row.hash = 0x7ff;
+    Check(!q.NumEntries(0x7ff) && q.HasProductionProgress(0x7ff),
+          "only entry count checks the hash threshold before lookup");
+}
+
+void CheckProductionEstimates() {
+    QueryFixture f;
+    auto& q = f.q;
+    Check(q.GetPercentComplete(0x800) == 20 && q.GetPercentComplete(0x801) == 8 &&
+          q.GetPercentComplete(0x802) == 9 && q.GetPercentComplete(0x803) == 16,
+          "percent includes carry for each type and uses default unit formation");
+    Check(q.GetPercentComplete(0) == 0 && q.GetPercentComplete(0x804) == 0,
+          "percent rejects direct index and unknown hash");
+    c6::City city{1, 0};
+    c6::CityCitizens citizens;
+    py::CityState state{{0, 7}, 502};
+    c6::CityYields yields{city, citizens, q, f.world, state};
+    yields.effects[1].change = 1;
+    yields.building.bonus = 1;
+    yields.unit.bonus = 2;
+    yields.district.bonus = 3;
+    Check(q.GetTurnsLeft(0x800, 2, yields) == 8 && q.GetTurnsLeft(0, 2, yields) == 8 &&
+          q.GetTurnsLeft(0x802, 2, yields) == 3 && q.GetTurnsLeft(0x804, 0, yields) == -1,
+          "query type picks production yield and ignores irrelevant formation");
+    Check(q.GetTurnsLeft(0x801, 0, yields) == 4 && q.GetTurnsLeft(0x801, 1, yields) == 8 &&
+          q.GetTurnsLeft(0x801, 2, yields) == 12 && q.GetTurnsLeft(0x801, UINT32_MAX, yields) == 4,
+          "turns forward the full unit formation argument");
+    Check(q.GetTurnsLeft(0x803, 0, yields) == 8, "project uses ordinary production with current building front");
+    q.entries.clear();
+    Check(q.GetTurnsLeft(0x803, 0, yields) == 15, "project projection follows a change in current production");
+    f.building_row.rules.type_hash = 0x801;
+    f.building_row.rules.cost = 0;
+    Check(q.GetPercentComplete(0x801) == -1 && q.GetTurnsLeft(0x801, 1, yields) == 1,
+          "matching building takes precedence over unit even with zero cost");
+    Check(q.overflow_q8 == 256 && q.units_q8[0] == 1 && q.buildings_q8[0] == 768,
+          "hash estimates leave carry and progress intact");
+}
+
+void CheckBuildingCosts() {
+    QueryFixture f;
+    auto& q = f.q;
+    c6::initialization::Configuration config;
+    config.eras = {{0x900, 0}, {0x901, 1}, {0x902, 2}};
+    config.start_eras = {{0x901, -4000}, {0x900, 100}};
+    int rates[]{0, 33};
+    const unsigned removal[]{1, 0};
+    c6::BuildingCosts costs{config, rates, removal};
+    Check(costs.EraIndex(1) == 1 && costs.EraIndex(0x901) == 1 &&
+          costs.EraIndex(3) == -1 && costs.EraIndex(0x903) == -1, "era hash and direct index lookup");
+    config.start_era = 0x902;
+    Check(costs.GetProductionRate() == 1, "missing start era returns one");
+    config.start_era = 0x901;
+    Check(costs.GetProductionRate() == 33, "start era lookup uses the era index before hash");
+    c6::CityBuildings owned;
+    c6::BuildingCompletion completion{owned, 0, nullptr, 65, c6::Economic{67}};
+    f.building_row.completion = &completion;
+    f.buildings.costs = &costs;
+    Check(q.GetBuildingProductionCost(-1) == -1 && q.GetBuildingProductionCost(1) == -1 &&
+          q.GetBuildingProductionCost(0) == 28 && q.GetBuildingProductionCost(0, 1) == 28,
+          "whole speed adjustment precedes Q8 rate and missing Builder adds nothing");
+    f.unit_row.hash = c6::initialization::MakeHash("UNIT_BUILDER");
+    f.owner.entries[0].cost = 51;
+    Check(q.GetBuildingProductionCost(0, 0, 3) == 28 && q.GetBuildingProductionCost(0, 1, 3) == 53 &&
+          q.GetBuildingProductionCost(0, 1, -1) == 53, "half Builder added after scaling only without removal rows");
+    f.owner.entries[0].cost = -3;
+    Check(q.GetBuildingProductionCost(0, 1) == 27, "half Builder truncates toward zero");
+    rates[1] = 100;
+    Check(q.GetBuildingProductionCost(0) == 0, "building cost has no minimum");
+    rates[1] = 101;
+    Check(q.GetBuildingProductionCost(0) == -1, "negative fixed-point factor shifts down");
+    rates[1] = 1;
+    completion.economic = c6::Economic{100};
+    completion.definition_cost = 100;
+    Check(q.GetBuildingProductionCost(0) == 98, "Q8 division rounds before multiplication");
+    f.building_row.cost_per_tile = 1;
+    Check(q.GetBuildingProductionCost(0) == 98, "both climate multipliers must be positive");
+    f.building_row.cost_per_sea_level = 1;
+    CheckThrows<std::invalid_argument>([&] { (void)q.GetBuildingProductionCost(0); },
+          "bound barrier cost requires a city and climate");
+}
 
 void CheckProductionCosts() {
     c6::ProductionCosts costs{.tech_percent = 50, .civic_percent = 25,
@@ -2699,6 +2860,9 @@ int main() {
         CheckUnitUpgrade();
         CheckUnitCompletion();
         CheckRecordedGranary();
+        CheckProductionLookup();
+        CheckProductionEstimates();
+        CheckBuildingCosts();
         CheckProductionCosts();
         CheckDistrictProgress();
         CheckDistrictPlacement();
