@@ -32,7 +32,6 @@
 #include <algorithm>
 #include <bit>
 #include <iterator>
-#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -1299,7 +1298,7 @@ void Processor::SyncDiplomacy(TurnEffects& effects) const {
 }
 
 void Processor::ValidateRoster() const {
-    bool alive_major = false;
+    bool occupied = false;
     for (const auto& player : players) {
         // PlayerDefeated sets the completion flag after removing the player
         // from the living roster. The next update still owes a deactivation.
@@ -1307,10 +1306,10 @@ void Processor::ValidateRoster() const {
             (player.active && !player.alive && !player.IsTurnComplete())) {
             throw std::invalid_argument("invalid turn player state");
         }
-        alive_major |= player.alive && player.major;
+        occupied |= player.valid;
     }
-    if (!alive_major) {
-        throw std::invalid_argument("turn processing without a living major is unsupported");
+    if (!occupied) {
+        throw std::invalid_argument("turn processing requires an initialized roster");
     }
 }
 
@@ -1617,26 +1616,8 @@ static AIControl* bind_control(TurnEffects& effects, const PlayerTurn& player, s
     return ai;
 }
 
-// Linux XP2 RVA 0x2a0c460
-void Processor::BeginTurn(TurnEffects& effects) {
-    BeginTurn(effects, false);
-}
-
-// Partial. Player and world work depend on manager bindings.
-// Linux XP2 RVA 0x2a0c460
-void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
-    ValidateRoster();
-    if (!IsNewTurn() || ActivePlayer() != -1 || phase != -1) {
-        throw std::invalid_argument("cannot begin turn during an activation or phase");
-    }
-    if (advance_turn && turn == std::numeric_limits<std::int32_t>::max()) {
-        throw std::invalid_argument("turn number exceeds the supported range");
-    }
-
-    if (from_update) {
-        autoplay.Update(*this, effects.autoplay_effects);
-        SetNeedsUpdate(false);
-    }
+// Linux XP2 RVA 0x2b5a8c0
+void Processor::BeginPlayerTurns(TurnEffects& effects) {
     active_count = 0;
     human_first_activated = false;
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
@@ -1649,9 +1630,8 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
         player.game_turn_complete = false;
         player.turn_updates = 0;
         player.ai_updates = 0;
-        if (player.valid) {
-            player.blocking_state = 0;
-        }
+        if (!player.valid) continue;
+        player.blocking_state = 0;
         if (player.alive) {
             if (auto* manager = effects.managers[id]) {
                 bind_control(effects, player, id);
@@ -1661,11 +1641,21 @@ void Processor::BeginTurn(TurnEffects& effects, bool from_update) {
             }
         }
     }
+}
 
-    BeginPhaseTurn();
-    if (advance_turn) {
-        ++turn;
+// Linux XP2 RVA 0x2a0c460
+void Processor::BeginTurn(TurnEffects& effects) {
+    ValidateRoster();
+    if (!IsNewTurn() || ActivePlayer() != -1 || phase != -1) {
+        throw std::invalid_argument("cannot begin turn during an activation or phase");
     }
+    const auto upcoming = [&] {
+        return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(turn) + unsigned(advance_turn));
+    };
+    effects.ReportRound({RoundReport::Type::upcoming_turn, upcoming()});
+    BeginPlayerTurns(effects);
+    BeginPhaseTurn();
+    if (advance_turn) turn = upcoming();
     SyncDiplomacy(effects);
     if (effects.world) {
         effects.world->DoBeginTurn(turn);
@@ -1996,45 +1986,51 @@ std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects
     return selected;
 }
 
-// Partial. The host supplies AI jobs and completion messages.
 // Linux XP2 RVA 0x2a0cb70
 void Processor::Update(TurnEffects& effects) {
-    if (IsNewTurn()) {
-        BeginTurn(effects, true);
-        const auto selected = GetPlayersToProcess(effects);
-        if (std::ranges::any_of(selected, [&](auto id) {
-                return players[id].human && players[id].alive;
-            })) return;
-    } else {
-        ValidateRoster();
-        if ((phase < 0 && !network_multiplayer) || phase >= std::ssize(phases) ||
-            !active_count || active_count != std::ranges::count(players, true, &PlayerTurn::active)) {
-            throw std::invalid_argument("inconsistent active roster or turn phase");
-        }
-        autoplay.Update(*this, effects.autoplay_effects);
-        SetNeedsUpdate(false);
+    ValidateRoster();
+    if (active_count != std::ranges::count(players, true, &PlayerTurn::active) ||
+        (!IsNewTurn() && ((phase < 0 && !network_multiplayer) || phase >= std::ssize(phases)))) {
+        throw std::invalid_argument("inconsistent active roster or turn phase");
     }
 
-    for (int pass = 0; pass < 100; ++pass) {
-        bool human = false;
+    autoplay.Update(*this, effects.autoplay_effects);
+    SetNeedsUpdate(false);
+    bool yield = false;
+    if (IsNewTurn()) {
+        BeginTurn(effects);
         for (auto id : GetPlayersToProcess(effects)) {
-            human |= players[id].human;
+            yield |= players[id].human && players[id].alive;
+        }
+    }
+
+    for (int pass = 0; !yield && pass < 100; ++pass) {
+        for (auto id : GetPlayersToProcess(effects)) {
+            yield |= players[id].human;
             UpdatePlayer(id, effects);
         }
         for (auto id : GetPlayersToDeactivate(effects)) DeactivatePlayer(id, effects);
         if (!active_count) {
-            const bool changed = ActivateNextPlayer(effects);
-            if (!active_count && !changed) EndTurn(effects);
-            return;
+            // A phase change keeps the loop running even after processing a human.
+            // A sequential handoff or the end of the round yields to the caller.
+            yield = !ActivateNextPlayer(effects);
+            if (!active_count && yield && std::ranges::any_of(players, [](const auto& p) {
+                    return p.alive && p.major;
+                })) {
+                EndTurn(effects);
+            }
         }
         effects.WaitForJobs();
-        if (human) return;
-        if (!any_multiplayer) {
+        if (!yield && !any_multiplayer) {
             for (auto id : LivingPlayers()) {
-                if (players.at(id).active && pending_diplomacy(effects, id, true)) return;
+                if (players.at(id).active && pending_diplomacy(effects, id, true)) {
+                    yield = true;
+                    break;
+                }
             }
         }
     }
+    autoplay.Update(*this, effects.autoplay_effects);
 }
 
 // Linux XP2 RVA 0x2a5b570
@@ -2094,16 +2090,20 @@ bool Processor::NeedsTurnAdvance() const noexcept {
 // Linux XP2 RVA 0x2b5bb00
 bool Processor::RequestTurnUnready(const PlayerTurn& player, std::uint32_t reason,
                                    TurnEffects& effects) const {
-    const auto it = std::ranges::find_if(players, [&](const auto& p) { return &p == &player; });
-    if (it == players.end()) throw std::invalid_argument("unbound player");
-    const auto id = static_cast<std::int32_t>(it - players.begin());
+    auto id = static_cast<std::int32_t>(std::ssize(players));
+    if (&player != effects.scratch_turn) {
+        const auto it = std::ranges::find_if(players, [&](const auto& p) { return &p == &player; });
+        if (it == players.end()) throw std::invalid_argument("unbound player");
+        id = static_cast<std::int32_t>(it - players.begin());
+    }
     return IsAllowTurnUnready(id) && effects.ApproveTurnUnready(id, reason);
 }
 
-// Partial. The native ID overload also forwards slot 64 to the global resolver.
 // Linux XP2 RVA 0x2b5b8d0
 bool Processor::RequestTurnUnready(std::int32_t id, std::uint32_t reason, TurnEffects& effects) const {
-    return id >= 0 && id < std::ssize(players) && RequestTurnUnready(players[id], reason, effects);
+    if (static_cast<std::uint32_t>(id) > players.size()) return false;
+    const auto* player = id == std::ssize(players) ? effects.scratch_turn : &players[id];
+    return player && RequestTurnUnready(*player, reason, effects);
 }
 
 // Linux XP2 RVA 0x2d24090

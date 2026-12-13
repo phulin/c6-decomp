@@ -1,7 +1,7 @@
 # Turn processing and phases
 
-The C++ `Processor` models the scheduler for a fixed roster with at least one living
-major civilization. The sequential hotseat fixture begins on turn 1 with humans 0 and 1
+The C++ `Processor` models the scheduler for a roster of up to 64 players.
+When no major civilization survives, processing stops before the end-turn broadcast. The sequential hotseat fixture begins on turn 1 with humans 0 and 1
 and nonhumans 62 and 63. The human who just finished remains the local player
 through NPC activations. A new human activation becomes decision-ready on a
 subsequent update.
@@ -51,7 +51,7 @@ The following rules come from its instructions and symbol relocations.
 | `0x2b5c720`, `0x2b5ac00`, `0x2b5acb0`, `0x2b5bd70` | Clear first-activation and event bits before the activation callback. Increment unsigned phase, turn and AI update counters after player work. Invalidate the blocker on the first phase update and refresh it unless complete. |
 | `0x2b5ad20`, `0x2b5b1a0`, `0x2a0cae0`, `0x2a54880` | Clear active before automation. Successful unready during deactivation suppresses a second activation event. The tactical phase revisits outstanding automation before it ends. |
 | `0x2a0ca90`, `0x2a0c750`, `0x2b5aa00`, `0x2a54870` | Phase end precedes round end. Set advance and completion, end living players' turns, clear phase to −1 and signal the ending turn. The turn number stays unchanged. |
-| `0x2a0c460`, `0x2b5a8c0`, `0x2a54860`, `0x2d77fa0`, `0x2a0c9e0`, `0x2b5ab10` | Begin players in slot order before incrementing the signed turn number if advancing. The virtual world call resolves to Game Instance DoBeginTurn. Begin the enabled phase, reset phase counters and activate the first player before clearing round flags. |
+| `0x2a0c460`, `0x2b5a8c0`, `0x2a54860`, `0x2d77fa0`, `0x2a0c9e0`, `0x2b5ab10` | Report the upcoming turn (0x1e39e493) before player upkeep. Begin players in slot order and then increment the 32-bit turn number if advancing. The virtual world call resolves to Game Instance DoBeginTurn. Begin the enabled phase, reset phase counters and activate the first player before clearing round flags. |
 
 The base gameplay data in `turnphases.xml` describes the sequential phase.
 `expansion2_turnphases.xml` adds World Congress segments. Supply filtered definitions in native
@@ -75,7 +75,7 @@ mode prioritizes sequential NPCs before phase selection. Use the active bits
 or count with simultaneous turns. The single-player convenience query
 `ActivePlayer` rejects multiple active slots. Multi-phase, dynamic and
 network-priority cases have synthetic tests only. The API rejects unsupported
-rosters, inactive senders and signed turn overflow. These are local checks.
+rosters and inactive senders. Turn numbers wrap at the signed 32-bit boundary. These are local checks.
 Stock ignores some invalid messages and has no equivalent active-sender guard
 in the inspected message handler.
 
@@ -94,8 +94,9 @@ host owns message transport. These tests use an in-memory queue.
 The two checks follow `c6-re/docs/linux-gameplay-oracle-scope.md` and the
 pinned entry points at `0x2d24090`, `0x2d281c0`, `0x2b31700` and
 `0x2b5bb00`. The direct ID overload at `0x2b5b8d0` permits ID 64 in
-the native comparison. The standalone roster only resolves IDs 0–63.
-The message handler itself rejects 64.
+the native comparison. Bind the initializer's scratch turn to
+`TurnEffects::scratch_turn` to forward that ID for phase and engine approval.
+An unbound scratch slot fails locally. The message handler itself rejects 64.
 
 ## Player selection and pending diplomacy
 
@@ -118,6 +119,11 @@ activates next and the order of deactivations. Keep both lists current.
   and direction 1. At `0x2a0d280` the scheduler waits for AI jobs and also
   yields for open sessions before repeating an NPC pass. Hotseat is a
   multiplayer mode (`0x28e4cf0`, `0x28e4d70`).
+* The job wait also follows a sequential handoff or an end-turn broadcast.
+  The phase-change result from `ActivateNextPlayer` determines whether to
+  repeat. A new phase runs immediately, even after processing a human. A
+  sequential handoff yields. The outstanding automation count and ID list
+  at `0x2a0cfe5` and `0x2a0d004` feed diagnostics only.
 * These branches have direct synthetic tests. The archived replay supplies
   NPC decisions. The scheduler refreshes the bound upkeep turn at activation
   so score and culture use the current round.
@@ -499,8 +505,9 @@ then clears the phase, reports `0x66ade3b3`, signals the ending turn and
 runs `Autoplay::EndTurn` at `0x2824910`. Active autoplay decrements a
 nonnegative count, requests a stop on expiration and tests the
 `AutoPlayEndTurn` script even on expiration. The end signal flag is set
-also for inactive autoplay. The next valid update checks [pending changes](autoplay.md)
-and consumes the signal. Rejected updates preserve it.
+also for inactive autoplay. The processor checks [pending changes](autoplay.md)
+both on entry and on exit. The exit check consumes an end signal raised
+within the update. A direct `EndTurn` leaves it pending until the next check.
 
 The new paths have direct synthetic tests. The archived comparison keeps
 its external player policies and does not verify these gameplay changes,

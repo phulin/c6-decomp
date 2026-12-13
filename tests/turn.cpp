@@ -2544,8 +2544,19 @@ void test_unready_message() {
     check(!s.RequestTurnUnready(-1, reason, f) && !s.RequestTurnUnready(64, reason, f) &&
           f.requests.empty(), "bad sender must not reach the provider");
     s.phases[0].segment->unready = false;
-    check(!s.RequestTurnUnready(p, reason, f) && f.requests.empty(), "phase gate before approval");
+    PlayerTurn scratch{.valid = true};
+    f.scratch_turn = &scratch;
+    check(!s.RequestTurnUnready(p, reason, f) && !s.RequestTurnUnready(64, reason, f) &&
+          f.requests.empty(), "phase gate before approval");
     s.phases[0].segment->unready = true;
+    f.approve = true;
+    message.Execute(s, f);
+    check(!s.RequestTurnUnready(65, reason, f) && f.requests.empty() &&
+          s.RequestTurnUnready(64, reason, f) && s.RequestTurnUnready(scratch, reason, f) &&
+          f.requests == std::vector<std::pair<Id, unsigned>>{{64, reason}, {64, reason}},
+          "scratch ID resolves for direct requests only");
+    f.requests.clear();
+    f.approve = false;
     std::vector<PlayerTurnUnready> sent;
     auto send = [&](auto m) { sent.push_back(m); };
     check(!s.HandleSendTurnUnready(false, f, send) && !s.HandleSendTurnUnready(true, f, send) &&
@@ -3237,9 +3248,10 @@ void test_phase_progression() {
     check(s.phase == 2 && s.active_count == 2 && s.GetPhaseTimeLimit() == 60 &&
           s.last_valid_phase == TurnSegment::single_player && f.begun.back().first == s.last_valid_phase &&
           f.ended == std::vector<Id>{0}, "skip disabled segment and begin both human turns");
-    // The completing sender is active again, so the message has already run its second update.
-    check(s.players[0].phase_updates == 1 && s.players[1].phase_updates == 1,
-          "update both humans in a single pass");
+    // The scheduler enters the new phase immediately. The still-active sender
+    // also causes the completion message to run its second update.
+    check(s.players[0].phase_updates == 2 && s.players[1].phase_updates == 2,
+          "both humans receive the phase transition and message updates");
     f.complete(1);
     check(s.ActivePlayer() == 0, "remaining simultaneous player stays active");
     f.complete(0);
@@ -3294,7 +3306,7 @@ void test_phase_reports() {
           "phase end signal and report");
     Fixture g;
     g.state.BeginTurn(g);
-    check(g.rounds == std::vector<c6::RoundReport>{{begin_turn, 1}, {begin_phase, 0}},
+    check(g.rounds == std::vector<c6::RoundReport>{{upcoming_turn, 1}, {begin_turn, 1}, {begin_phase, 0}},
           "round begin report before phase report");
 }
 
@@ -3376,6 +3388,59 @@ void test_end_broadcast() {
     check(g.ai_turn_time == 1 && g.outbox.size() == 1, "invalid timing reset or broadcast");
 }
 
+void test_scheduler_boundaries() {
+    using enum c6::RoundReport::Type;
+    struct Host final : Fixture {
+        std::vector<Id> waits;
+        void WaitForJobs() override { waits.push_back(state.ActivePlayer()); }
+        void BeginPlayerTurn(Id id) override {
+            check(rounds.size() == 1 && rounds.front().type == upcoming_turn &&
+                  rounds.front().first == 8 && state.turn == 7,
+                  "the preview precedes player upkeep on the old turn");
+            Fixture::BeginPlayerTurn(id);
+        }
+    } f;
+    auto& s = f.state;
+    s.players[62] = s.players[63] = {};
+    s.turn = 7;
+    s.advance_turn = s.turn_complete = true;
+    s.Update(f);
+    check(f.waits.empty() && s.turn == 8 && s.ActivePlayer() == 0,
+          "initial human selection yields before waiting for jobs");
+    s.players[0].turn_complete = true;
+    s.Update(f);
+    check(f.waits == std::vector<Id>{1} && s.players[1].turn_updates == 0,
+          "jobs run after the handoff and before the next activation update");
+    s.players[1].turn_complete = true;
+    s.Update(f);
+    check(f.waits == std::vector<Id>{1, -1} && s.IsNewTurn() && !s.autoplay.end_turn_signaled,
+          "end of round waits for jobs and consumes the autoplay signal");
+
+    Fixture empty;
+    auto& e = empty.state;
+    e.new_game = false;
+    e.phase = 0;
+    e.players.fill({});
+    e.players[1].valid = true;
+    e.players[1].active = e.players[1].turn_complete = true;
+    e.active_count = 1;
+    e.Update(empty);
+    check(e.active_count == 0 && empty.outbox.empty() && !e.IsNewTurn(),
+          "after the final major is defeated there is no end-turn broadcast");
+
+    Fixture player;
+    auto& p = player.state;
+    p.players[0].turn_updates = 3;
+    p.players[2].blocking_state = 32;
+    p.players[2].turn_complete = true;
+    p.players[3].valid = true;
+    p.players[3].blocking_state = 24;
+    p.BeginPlayerTurns(player);
+    check(player.trace.size() == 4 && player.rounds.empty() && p.players[0].turn_updates == 0 &&
+          p.players[2].blocking_state == 32 && !p.players[2].turn_complete &&
+          p.players[3].blocking_state == 0, "all slot flags reset, valid blockers only, living upkeep");
+}
+
 void test_autoplay_update() {
     Fixture f;
     auto& s = f.state;
@@ -3384,8 +3449,9 @@ void test_autoplay_update() {
     s.autoplay.SetTurns(1);
     s.autoplay.SetObserveAsPlayer(1);
     s.Update(f);
-    check(s.players[0].human && s.players[0].active && s.autoplay.pending_change,
-          "new turn checks autoplay before activating the local player");
+    check(!s.players[0].human && s.players[0].active && !s.autoplay.pending_change &&
+          s.autoplay.active && s.NeedsUpdate() && s.players[0].ai_updates == 0,
+          "exit check applies pending autoplay after activation and before AI work");
     s.Update(f);
     check(s.autoplay.active && !s.players[0].human && s.players[0].ai_updates > 0 &&
           s.local_player == -1 && s.local_observer == 1 && !s.NeedsUpdate(),
@@ -3458,8 +3524,14 @@ void test_rejections_and_direct_end() {
     state.EndTurn(f);
     check(state.IsNewTurn() && state.phase == -1 && state.local_player == -1,
           "EndTurn must yield before increment");
-    reject([&] { state.BeginTurn(f); });
-    reject([&] { state.Update(f); });
+    f.rounds.clear();
+    state.Update(f);
+    using enum c6::RoundReport::Type;
+    constexpr auto first = std::numeric_limits<Id>::min();
+    check(state.turn == first && state.players[1].active &&
+          f.rounds == std::vector<c6::RoundReport>{{upcoming_turn, first}, {begin_turn, first},
+                                                   {begin_phase, 0}},
+          "turn increment and both reports wrap in the native word width");
 }
 
 void trace_handoffs() {
@@ -3566,6 +3638,7 @@ int main(int argc, char** argv) {
         test_phase_progression();
         test_phase_reports();
         test_end_broadcast();
+        test_scheduler_boundaries();
         test_autoplay_update();
         test_autoplay_end();
         test_rejections_and_direct_end();

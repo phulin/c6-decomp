@@ -131,13 +131,13 @@ rva	implementation	test	status	limits
 0x2a0c0c0	c6::Processor::GetPlayersToProcess	tests/turn.cpp test_player_selection	implemented	AI Control supplies out-of-turn work.
 0x2a0c2b0	c6::Processor::GetPlayersToDeactivate	tests/turn.cpp test_deactivation_diplomacy	implemented	Caller supplies AI completion, unit and pending diplomacy queries.
 0x2a0c430	c6::Processor::IsNewTurn	tests/turn.cpp test_handoffs	implemented	-
-0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs, test_world_dispatch	partial	Optional WorldTurnManager, preloaded phase definitions. Rejects signed turn overflow.
+0x2a0c460	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs, test_world_dispatch, test_scheduler_boundaries, test_rejections_and_direct_end	implemented	World upkeep and report subscribers use bound managers or host callbacks.
 0x2a0c750	c6::Processor::EndTurn	tests/turn.cpp test_end_broadcast	implemented	Local admission checks require an exhausted phase. Platform logging excluded.
 0x2a0c9d0	c6::Processor::IsTurnProcessing	tests/turn.cpp test_phase_reports	implemented	Round completion bit. Also checked in test_end_broadcast.
 0x2a0c9e0	c6::Processor::BeginPhase	tests/turn.cpp test_phase_activation	implemented	Host receives previous segment and current phase.
 0x2a0ca90	c6::Processor::EndPhase	tests/turn.cpp test_phase_reports	implemented	Phase signal and separate report.
 0x2a0cae0	c6::Processor::DoAutomation	tests/turn.cpp test_phase_progression	implemented	Live unit managers or host automation.
-0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs, test_autoplay_update	partial	Fixed roster. Host supplies AI jobs and completions. No full network or automation loop.
+0x2a0cb70	c6::Processor::Update	tests/turn.cpp test_handoffs, test_autoplay_update, test_scheduler_boundaries, test_phase_progression	implemented	Host supplies NPC decisions and job waits. Skips diagnostics and stopwatch instrumentation.
 0x2a0d4a0	c6::Processor::NeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/turn.cpp test_phase_reports	implemented	-
 0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/turn.cpp test_completion_delivery	implemented	-
@@ -185,7 +185,7 @@ rva	implementation	test	status	limits
 0x2b316a0	c6::PlayerTurn::IsSimultaneousTurns	tests/turn.cpp test_phase_activation	implemented	-
 0x2b316e0	c6::PlayerTurn::IsTurnActiveComplete	tests/turn.cpp test_player_predicates	implemented	-
 0x2b31700	c6::PlayerTurn::CanUnreadyTurn	tests/turn.cpp test_unready_message	implemented	-
-0x2b5a8c0	c6::Processor::BeginTurn	tests/turn.cpp test_handoffs	implemented	Fixed valid roster and injected player upkeep.
+0x2b5a8c0	c6::Processor::BeginPlayerTurns	tests/turn.cpp test_scheduler_boundaries	implemented	Bound player managers or injected player upkeep.
 0x2b5aa00	c6::Processor::EndPlayerTurns	tests/turn.cpp test_end_broadcast	implemented	Host supplies timer readings and broadcast transport.
 0x2b5ab10	c6::Processor::BeginPlayerPhase	tests/turn.cpp test_phase_reports	implemented	Living human activation requests, all counters and phase report.
 0x2b5ac00	c6::Processor::DoTurnActivate	tests/turn.cpp test_activation_events, test_bound_emergency	implemented	Bound manager and synchronous report recipient.
@@ -196,7 +196,7 @@ rva	implementation	test	status	limits
 0x2b5b7d0	c6::PlayerTurn::SetNeedsTurnActivate	tests/turn.cpp test_unit_automation	implemented	-
 0x2b5b7f0	c6::Processor::SetPlayerRevived	tests/turn.cpp test_unit_automation	implemented	-
 0x2b5b840	c6::Processor::SetTurnComplete	tests/turn.cpp test_completion_delivery	implemented	Bound city queues or supplied synchronous completion hook.
-0x2b5b8d0	c6::Processor::RequestTurnUnready	tests/turn.cpp test_unready_message	partial	Native forwards ID 64 to a global resolver. The local roster rejects it.
+0x2b5b8d0	c6::Processor::RequestTurnUnready	tests/turn.cpp test_unready_message	implemented	Direct requests resolve ID 64 through a separately bound scratch turn.
 0x2b5bb00	c6::Processor::RequestTurnUnready	tests/turn.cpp test_unready_message	implemented	Uses the phase permission and external engine decision.
 0x2b5bb60	c6::PlayerTurn::IsTurnComplete	tests/turn.cpp test_activation_events	implemented	-
 0x2b5bb80	c6::PlayerTurn::IsGameTurnComplete	tests/turn.cpp test_activation_events	implemented	-

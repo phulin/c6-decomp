@@ -492,7 +492,8 @@ struct WorldTurnManager {
 
 struct RoundReport {
     enum class Type : std::uint32_t {
-        begin_turn = 0x21535587, begin_phase = 0xd3f37746, end_phase = 0x93dd170f,
+        upcoming_turn = 0x1e39e493, begin_turn = 0x21535587,
+        begin_phase = 0xd3f37746, end_phase = 0x93dd170f,
         timing = 0x1be52206, end_turn = 0x66ade3b3
     };
     Type type;
@@ -531,6 +532,8 @@ public:
     // If bound, the processor runs XP2 upkeep before the BeginWorldTurn signal.
     WorldTurnManager* world = nullptr;
     AutoplayEffects autoplay_effects{};
+    // Bind the initializer's scratch_turn separately from the 64 playable slots.
+    const PlayerTurn* scratch_turn = nullptr;
     diplomacy::Manager* diplomacy = nullptr;
     // For bound slots, use the manager instead of the five player turn hooks.
     std::array<PlayerTurnManager*, 64> managers{};
@@ -712,6 +715,7 @@ public:
     void SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& effects);
     void ActivatePlayersAtTurnStart(TurnEffects& effects);
     bool ActivateNextPlayer(TurnEffects& effects);
+    void BeginPlayerTurns(TurnEffects& effects);
     void BeginTurn(TurnEffects& effects);
     void BeginPlayerPhase(TurnEffects& effects);
     void EndPlayerPhase(TurnEffects& effects);
@@ -747,7 +751,7 @@ private:
     PlayerDecisions CurrentDecisions(std::int32_t id, const TurnNotifications& binding) const;
     void SyncDiplomacy(TurnEffects& effects) const;
     void ValidateRoster() const;
-    void BeginTurn(TurnEffects& effects, bool from_update);
+
     std::vector<std::int32_t> LivingPlayers() const;
 };
 
