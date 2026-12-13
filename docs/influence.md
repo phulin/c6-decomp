@@ -42,6 +42,8 @@ The prior Linux notes in `c6-re/docs/declare-war-report-boundary.md` and `c6-re/
 
 [EnvoyOrders](envoy_orders.md) implements `EnvoyEffects` with live receipt counts, suzerain changes, religious pressure, favor and ordered signals. The caller can also supply a custom implementation. The `FreeToken` and `PaidToken` tests use a recording recipient, including changes of control and newly available bonuses between grants. Neither sender function draws RNG directly. No native grant comparison was run.
 
+For the native player stream, see [Congress and Influence records](player_council_stream.md).
+
 ## Archived comparisons
 
 The tests encode selected field expectations from two existing Linux captures under `c6-re/artifacts`. To locate the fields, search the player stream for the unique little-endian base Q8, earning restriction byte, threshold and award tuple. Read the preceding signed 32-bit progress and following signed 32-bit available count. This interpretation follows constructor order and the observed changes. It is independent of a full stream decoder.

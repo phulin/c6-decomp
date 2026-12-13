@@ -127,6 +127,7 @@ cpp_checks!(governor_effects);
 cpp_checks!(governor_requirements);
 cpp_checks!(city_requirements);
 cpp_checks!(congress);
+cpp_checks!(player_council_stream);
 cpp_checks!(eras);
 cpp_checks!(history);
 cpp_checks!(history_stream);

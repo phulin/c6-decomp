@@ -8,6 +8,7 @@
 #include "c6/player_economy_stream.hpp"
 #include "c6/player_faith_stream.hpp"
 #include "c6/player_stats_stream.hpp"
+#include "c6/player_council_stream.hpp"
 #include "c6/promotions.hpp"
 #include "c6/unit_stream.hpp"
 
@@ -472,6 +473,19 @@ constexpr PlayerPart participant_parts[]{
 };
 
 void check_bindings(const Player& player, const PlayerRecords& records) {
+    if (records.congress_stream) {
+        const auto& c = *records.congress_stream;
+        if (c.council.id != player.id || (c.envoys.congress && c.envoys.congress != &c.council) ||
+            (records.influence_stream && &records.influence_stream->envoys != &c.envoys))
+            throw std::invalid_argument("Congress binding differs from player");
+    }
+    if (records.influence_stream || records.congress_stream) {
+        const auto& state = records.influence_stream ? records.influence_stream->envoys.influence
+                                                     : records.congress_stream->envoys.influence;
+        if (((state.initialized || state.owner != -1) && state.owner != player.id) ||
+            (player.GetInfluence() && player.GetInfluence() != &state))
+            throw std::invalid_argument("influence binding differs from player");
+    }
     if (records.name_manager && (records.name_manager->owner != player.id ||
         &records.name_manager->grants.game.players.at(player.id) != &player))
         throw std::invalid_argument("name manager belongs to another player");
@@ -528,8 +542,14 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
     check_bindings(player, records);
     if (records.great_people_points_stream && !records.great_people_points_stream->points.GetPlayer())
         throw std::invalid_argument("unattached Great Person points in player writer");
+    if (records.influence_stream && records.influence_stream->envoys.influence.owner != player.id)
+        throw std::invalid_argument("unbound influence owner");
     auto component = [&](PlayerPart part) {
-        if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
+        if (part == PlayerPart::congress && records.congress_stream)
+            records.congress_stream->WriteCongress(out, records.bonuses);
+        else if (part == PlayerPart::influence && records.influence_stream)
+            records.influence_stream->WriteInfluence(out);
+        else if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->WriteDistricts(out);
         else if (part == PlayerPart::names && records.name_manager) out << *records.name_manager;
@@ -596,7 +616,11 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
                                       const Reader& consume) const {
     check_bindings(player, records);
     auto component = [&](PlayerPart part) {
-        if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
+        if (part == PlayerPart::congress && records.congress_stream)
+            records.congress_stream->ReadCongress(in, records.bonuses);
+        else if (part == PlayerPart::influence && records.influence_stream)
+            records.influence_stream->ReadInfluence(in, player.id);
+        else if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->ReadDistricts(in);
         else if (part == PlayerPart::names && records.name_manager) in >> *records.name_manager;
