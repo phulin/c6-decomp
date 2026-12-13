@@ -332,7 +332,7 @@ Id CalculateExperienceEarned(const Results& r, bool attacking, bool kill) {
         (opponent.maintenance.unit.health.barbarian || opponent.free_cities) &&
         member->xp.state.GetLevel() >= 2) return 1;
     const auto& a = r.attacker->orders.unit;
-    const bool melee = r.type == Type::melee;
+    const bool melee = r.type != Type::ranged && r.type != Type::bombard;
     const Id attack = q8(melee ? a.combat : (r.type == Type::ranged ? a.ranged_combat : a.bombard_combat));
     const Id defense = q8(r.defender->orders.unit.combat);
     if (attack <= 0 || defense <= 0) return 0;
@@ -362,7 +362,9 @@ combat::MeleeUnit snapshot(const Actor& actor) {
     return unit;
 }
 
-void strengths(Results& r, combat::MeleeContext context) {
+} // namespace
+
+void World::strengths(Results& r, combat::MeleeContext context) {
     const auto& a = r.attacker->orders.unit;
     const bool ranged = r.type == Type::ranged;
     auto& attack = r.attack.strength;
@@ -378,7 +380,7 @@ void strengths(Results& r, combat::MeleeContext context) {
     if (r.defender) {
         const auto defender = snapshot(*r.defender);
         const auto& d = r.defender->orders.unit;
-        if ((!ranged && d.domain == 2) || (ranged && a.domain == 2 && d.domain == 0))
+        if ((r.type == Type::bombard && d.domain == 2) || (ranged && a.domain == 2 && d.domain == 0))
             context.other_attack_q8 = add(context.other_attack_q8, q8(-17));
         defense.base_q8 = q8(d.combat);
         attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, defender, context);
@@ -401,8 +403,6 @@ void strengths(Results& r, combat::MeleeContext context) {
         }
     }
 }
-
-} // namespace
 
 void World::generate_unit(Results& r, Type type, Random* random) const {
     r.type = type;
@@ -558,13 +558,15 @@ bool World::GenerateBombardCombatResults(Results* r, Random* random) const {
     return true;
 }
 
-// Partial, the two primary members in unit melee, religious, ranged or bombard combat.
+// Partial, unit melee, religious, ranged, bombard and air with interceptor retreat.
 // Linux XP2 RVA 0x28cdef0
 bool World::GenerateCombatResults(Results& r, Random* random) const {
     if (r.type == Type::melee) {
         if (!GenerateMeleeCombatResults(&r, random)) return false;
     } else if (r.type == Type::religious) {
         if (!GenerateReligiousCombatResults(&r, random)) return false;
+    } else if (r.type == Type::air) {
+        if (!GenerateAirCombatResults(&r, random)) return false;
     } else if (r.type == Type::ranged) {
         if (!GenerateRangedCombatResults(&r, random)) return false;
     } else if (r.type == Type::bombard) {
@@ -580,6 +582,8 @@ bool World::GenerateCombatResults(Results& r, Random* random) const {
     };
     retreat(r.attacker, r.attack, r.attacker_max, r.attacker_retreat);
     retreat(r.defender, r.defense, r.defender_max, r.retreat);
+    auto& support = r.interceptor;
+    retreat(support.actor, support.hit, support.maximum, support.retreat);
     return true;
 }
 
@@ -592,6 +596,7 @@ bool World::GenerateCombatResults(Type type, Actor* attacker, Actor* defender, R
     r.district = nullptr;
     if (!r.location.IsValid()) r.location = defender->orders.operations.location;
     r.type = type;
+    AddSupportMembers(&r, 0);
     return GenerateCombatResults(r, &gameplay);
 }
 
@@ -603,6 +608,7 @@ bool World::GenerateCombatResults(Type type, Actor* attacker, District* district
     r.district = district;
     r.location = district->location;
     r.type = type;
+    AddSupportMembers(&r, 0);
     return GenerateCombatResults(r, &gameplay);
 }
 
@@ -668,7 +674,7 @@ void World::ResolveRangedCombat(const Results& r) const {
     else if (r.district) ResolveRangedUnitVsDistrictCombat(r);
 }
 
-// Partial, unit-initiated melee, religious, ranged and bombard outcomes.
+// Partial, unit-initiated melee, religious, ranged, bombard and air outcomes.
 // Linux XP2 RVA 0x28cbbe0
 void World::ResolveCombat(Results& r) const {
     auto& a = *r.attacker;
@@ -679,7 +685,8 @@ void World::ResolveCombat(Results& r) const {
             (r.defender && local.IsVisible(r.defender->orders.operations.location));
         if (r.type == Type::religious) ResolveReligiousCombat(r);
         else ResolveMeleeCombat(r);
-    } else ResolveRangedCombat(r);
+    } else if (r.type == Type::air) ResolveAirCombat(r);
+    else ResolveRangedCombat(r);
     a.ChangeAttacksRemaining(-1);
     if (!a.GetCanMoveAfterAttacking()) {
         auto& player = sight.units.players.at(a.orders.unit.owner).movement;

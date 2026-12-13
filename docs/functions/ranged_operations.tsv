@@ -1,16 +1,16 @@
 rva	implementation	test	status	limits
 0x26b0d90	c6::ranged_operations::Actor::GetAttacksRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
 0x28b93e0	c6::ranged_operations::ChangeDamage	tests/ranged_operations.cpp districts	implemented	Supply turn and city end effects.
-0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/ranged_operations.cpp dispatch	implemented	Unit and district with no support members for either supported type.
-0x28ca120	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/ranged_operations.cpp dispatch, tests/melee_operations.cpp religious_generation	implemented	Unit pair with no support members for melee, religious, ranged or bombard.
-0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/ranged_operations.cpp resolution, tests/melee_operations.cpp religious_order	partial	Unit melee, religious, ranged and bombard. Supply retreat, reward, stats and signal handlers. Optional unit and district melee weariness binding.
+0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/ranged_operations.cpp dispatch	implemented	Unit and district. Default support flags, explicit combat type.
+0x28ca120	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/ranged_operations.cpp dispatch, tests/melee_operations.cpp religious_generation	implemented	Unit pair. Default support flags, explicit combat type.
+0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/ranged_operations.cpp resolution, tests/melee_operations.cpp religious_order	partial	Unit melee, religious, ranged, bombard and conventional air. Supply retreat, reward, stats and signal handlers. Optional unit and district melee weariness binding.
 0x28cc5a0	c6::ranged_operations::World::RangedAttackInto(Actor&, PlotCoord)	tests/ranged_operations.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
 0x28cca30	c6::ranged_operations::World::RangedAttackInto(Actor&, Id, Id)	tests/ranged_operations.cpp update	implemented	-
 0x28cca60	c6::ranged_operations::World::RangedAttackInto(Actor&, Plot*)	tests/ranged_operations.cpp update	implemented	-
 0x28ccce0	c6::ranged_operations::GetCombatType(Unit*, Unit*)	tests/ranged_operations.cpp legality	implemented	-
 0x28ccde0	c6::ranged_operations::World::TestRangedAttackInto	tests/ranged_operations.cpp legality	implemented	Live placement and pre-bound actors.
 0x28ccf20	c6::ranged_operations::GetCombatType(Unit*, Site*)	tests/ranged_operations.cpp legality	implemented	-
-0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*)	tests/ranged_operations.cpp generation, tests/melee_operations.cpp religious_generation	partial	Melee, religious, ranged and bombard with primary unit attacker only. Supply retreat plot search. No support member attribution.
+0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*)	tests/ranged_operations.cpp generation, tests/melee_operations.cpp religious_generation	partial	Unit melee, religious, ranged, bombard and conventional air. Supply retreat search. Retreat damage attribution remains open.
 0x28cf220	c6::ranged_operations::World::GenerateRangedCombatResults	tests/ranged_operations.cpp dispatch	partial	Attacking unit cases only.
 0x28cf290	c6::ranged_operations::World::GenerateBombardCombatResults	tests/ranged_operations.cpp dispatch	implemented	-
 0x28d08c0	c6::ranged_operations::World::GenerateRangedUnitVsUnitCombatResults	tests/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses. Preview text excluded.
@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x293d400	c6::ranged_operations::Actor::SyncMovesRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
 0x2bd8cc0	c6::ranged_operations::World::CalculateDamage	tests/ranged_operations.cpp districts, tests/melee_operations.cpp district_generation	partial	Melee, ranged and bombard. Supply urban defense, bypass, siege support and permanent allowances.
 0x2bd91a0	c6::ranged_operations::World::CanAttackTarget(Actor, Site, Type)	tests/ranged_operations.cpp legality	implemented	Unit vs district overload.
-0x2bd93b0	c6::ranged_operations::CalculateExperienceEarned	tests/ranged_operations.cpp experience	partial	Unit melee, ranged and bombard attacks only. District attacks have a separate path.
+0x2bd93b0	c6::ranged_operations::CalculateExperienceEarned	tests/ranged_operations.cpp experience	partial	Physical attacks including air subtypes. District attacks have a separate path.
 0x2be01e0	c6::ranged_operations::District::GetDefenseType	tests/ranged_operations.cpp districts	implemented	Supplied bypass query.
 0x2be0240	c6::ranged_operations::World::CanAttackTarget(player, Site*, Type)	tests/ranged_operations.cpp legality	implemented	Player vs district overload.
 0x2be0290	c6::ranged_operations::World::CanAttackPlayer	tests/ranged_operations.cpp legality	implemented	Supply declaration permission and both banned-action queries.

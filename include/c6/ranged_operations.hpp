@@ -5,6 +5,8 @@
 #include "c6/unit_operations.hpp"
 #include "c6/village.hpp"
 
+namespace c6::diplomacy { struct DiplomaticRelations; }
+namespace c6::unit_pillage { struct World; }
 namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCombat; }
 
 namespace c6::ranged_operations {
@@ -32,6 +34,9 @@ struct Actor {
 
     bool cannot_attack = false;
     Id post_combat_heal = 0;
+    Id anti_air_modifier = 0;
+
+    [[nodiscard]] Id GetAntiAirCombat() const;
 
     [[nodiscard]] bool IsCannotAttack() const;
     [[nodiscard]] bool CanAttack() const;
@@ -64,6 +69,13 @@ struct District {
     [[nodiscard]] Hash GetDefenseType() const;
 };
 
+struct AirSupport {
+    Actor* actor = nullptr;
+    combat::MemberDamage hit{};
+    Id damage_from = 0, maximum = 0, xp = 0;
+    bool retreat = false;
+};
+
 struct Results {
     Actor* attacker = nullptr;
     Actor* defender = nullptr;
@@ -80,6 +92,9 @@ struct Results {
     District* attacking_district = nullptr;
     Id district_owner = -1; // The combat member keeps the original defender after transfer.
     bool district_major = false;
+    AirSupport interceptor{}, anti_air{};
+    Id defender_damage_from = 0;
+    bool location_pillaged = false;
 
     [[nodiscard]] Hash GetVersusType() const;
     [[nodiscard]] bool GetAttackerAdvances() const;
@@ -93,7 +108,8 @@ struct Targets {
 enum class Step {
     propose, forget, propose_melee, create_relic, defeated, death_notice, forget_melee,
     multiplayer_notice, force_retreat, post_combat, weariness, stats, game_signal, player_signal,
-    kill_points, attacker_defeated, attacker_death_notice
+    kill_points, attacker_defeated, attacker_death_notice,
+    interceptor_defeated, interceptor_death_notice, interception, anti_air
 };
 
 struct World {
@@ -122,6 +138,31 @@ struct World {
     std::function<bool(Actor&, PlotCoord, Type, bool*)> other_attack{};
 
     const melee_operations::ReligiousCombat* religious = nullptr;
+
+    const diplomacy::DiplomaticRelations* relations = nullptr;
+    unit_pillage::World* air_pillage = nullptr;
+
+    [[nodiscard]] bool AreTeamsFriendly(const Actor&, Id target) const;
+    [[nodiscard]] bool CanAttackPlot(const Actor*, const Map::Plot*) const;
+    [[nodiscard]] bool CanAirPillage(const Actor&, Id incoming, PlotCoord) const;
+    [[nodiscard]] bool TestAirAttackInto(const Actor&, PlotCoord) const;
+    [[nodiscard]] bool TestAirAttackInto(const Actor&, Id x, Id y) const;
+    [[nodiscard]] bool TestAirAttackInto(const Actor&, const Map::Plot*) const;
+    [[nodiscard]] bool IsBetterAntiAirThan(const Unit*, const Unit*, const Unit*) const;
+    [[nodiscard]] const Unit* GetBestAntiAir(const movement::Placement&, PlotCoord, const Unit* excluded,
+                                            Id defender, Id attacker, const Unit*, Hash flags) const;
+    void AddSupportMembers(Results*, Hash flags) const;
+    bool AirAttackInto(Actor&, PlotCoord) const;
+    bool AirAttackInto(Actor&, Id x, Id y) const;
+    bool AirAttackInto(Actor&, const Map::Plot*) const;
+    bool GenerateAirCombatResults(Results*, Random*) const;
+    void GenerateAirUnitVsUnitCombatResults(Results&, Random*) const;
+    void GenerateAirUnitVsDistrictCombatResults(Results&, Random*) const;
+    void GenerateAirUnitVsLocationCombatResults(Results&, Random*) const;
+    void ResolveAirCombat(const Results&) const;
+    void ResolveAirUnitVsUnitCombat(const Results&) const;
+    void ResolveAirUnitVsDistrictCombat(const Results&) const;
+    void ResolveAirUnitVsLocationCombat(const Results&) const;
 
     void BindMoveTo(ops::MoveServices&) const;
     [[nodiscard]] const Unit* GetBestReligiousDefender(const movement::Placement&, movement::Occupants,
@@ -170,6 +211,12 @@ struct World {
     void ResolveCombat(Results&) const;
 
 private:
+    static void strengths(Results&, combat::MeleeContext);
+    Id support_modifier(const Unit& defender, const Unit& attacker) const;
+    void generate_support(Results&, Random*) const;
+    void generate_air_strike(Results&, Type) const;
+    void resolve_support(const Results&, Id initial_damage) const;
+    void pillage_location(const Results&, const Map::Plot&) const;
     const Unit* best_defender(const Actor&, PlotCoord) const;
     const Unit* melee_defender(const Actor&, PlotCoord) const;
     Id melee_move_cost(Actor&, PlotCoord) const;
@@ -186,6 +233,21 @@ private:
 [[nodiscard]] bool CanFightWhileEmbarked(const Unit&, Type);
 [[nodiscard]] Id CalculateExperienceEarned(const Results&, bool attacking, bool kill);
 void ChangeDamage(District*, Id delta, Hash defense, Id owner, Id turn);
+
+struct AirAttack final : ops::BaseHandler {
+    World& world;
+    explicit AirAttack(World&);
+    static std::unique_ptr<AirAttack> Create(World&);
+    static bool Register(Registry&, World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    void VisitNeighbor(const Actor&, PlotCoord origin, Id range, const Map::Plot&, Targets&) const;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets*) const;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+};
 
 struct RangeAttack final : ops::BaseHandler {
     World& world;

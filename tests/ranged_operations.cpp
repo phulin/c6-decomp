@@ -1,5 +1,8 @@
 #include "c6/ranged_operations.hpp"
 #include "c6/espionage.hpp"
+#include "c6/relations.hpp"
+#include "c6/score.hpp"
+#include "c6/unit_pillage.hpp"
 #include "c6/visibility.hpp"
 #include "construction_fixture.hpp"
 
@@ -26,6 +29,7 @@ Orders definitions() {
     std::vector<unit_operations::Definition> rows;
     for (Hash i = 0; i < 26; ++i) rows.push_back({0x10000000 + i});
     rows.push_back({0x09d0292a});
+    rows.push_back({0x1f633b1e});
     return Orders{std::move(rows)};
 }
 
@@ -431,7 +435,7 @@ void generation() {
     w.find_retreat = [](Actor&, bool test) { check(test, "test retreat"); return from; };
     check(w.GenerateCombatResults(r, nullptr) && r.retreat && r.defense.damage_to == 9 &&
           r.defense.final_damage_to == 99 && r.attacker_xp == 3, "retreat adjustment follows XP");
-    r.type = Type::air;
+    r.type = Type::none;
     check(!w.GenerateCombatResults(r, nullptr), "reject other result types");
     f.d.move.combat = 0;
     w.GenerateBombardUnitVsUnitCombatResults(r, &f.gameplay);
@@ -636,6 +640,372 @@ void archive() {
     }
 }
 
+struct AirFixture : Fixture {
+    Participant i{grants.State(barbarian), barbarian, 10, from, promotions, *this};
+    Participant aa{grants.State(barbarian), barbarian, 11, from, promotions, *this};
+    std::vector<const movement::Unit*> nearby{};
+    diplomacy::DiplomaticRelations contacts;
+    builder::World build{cities, tiles};
+    unit_pillage::World pillage{build, *this};
+    congress::Player congress;
+    score::Player score;
+    stats::Stats stats{grants.State(0).treasury, congress};
+    const Map::Plot* dest = grid.GetPlot(to);
+    plot_yield::Plot& tile = tiles.plots.at(dest->index);
+    AirAttack air{combat_world};
+    std::vector<Hash> hits;
+    std::vector<std::pair<Hash, Id>> deaths;
+
+    AirFixture() {
+        grants.types.resize(2);
+        a.move.domain = i.move.domain = 1;
+        a.move.combat = a.unit.health.combat = 20;
+        a.actor.target_air = true;
+        i.move.activity = ops::intercept;
+        aa.unit.health.anti_air_combat = 20;
+        combat_world.actor = [&](const auto& u) -> Actor& {
+            if (&u == &i.move) return i.actor;
+            if (&u == &aa.move) return aa.actor;
+            return &u == &a.move ? a.actor : d.actor;
+        };
+        combat_world.relations = &contacts;
+        combat_world.air_pillage = &pillage;
+        cities.plots.resize(grid.GetPlotCount());
+        stats.score = &score;
+        pillage.players[0].stats = &stats;
+        placement.occupants = [&](PlotCoord location, Id layer) -> movement::Occupants {
+            if (layer != d.move.layer) return {};
+            if (location == to) return defenders;
+            if (location == from) return nearby;
+            return {};
+        };
+        check(AirAttack::Register(registry, combat_world), "register air attack");
+        registry.Bind(a.context);
+        check(AirAttack::MakeRequest(registry, to, request), "air request");
+    }
+
+    void Kill(combat::MeleeUnit& victim, bool delay, Id killer) override {
+        check(delay, "air death is delayed");
+        deaths.emplace_back(victim.id, killer);
+        victim.delayed_death = true;
+        for (auto* member : {&a, &d, &i, &aa})
+            if (&member->unit.health == &victim) member->unit.operations.delayed_death = true;
+    }
+    void DamageChanged(const combat::MeleeUnit& victim, Id, Id, Id) override {
+        hits.push_back(victim.id);
+    }
+};
+
+void air_orders() {
+    AirFixture f;
+    auto& a = f.a;
+    auto& w = f.combat_world;
+    auto& h = f.air;
+    auto& order = f.request;
+    check(AirAttack::GetOperationHash() == 0x1f633b1e && h.hash == 0x1f633b1e &&
+          h.GetType() == -1 && AirAttack::Create(w)->hash == h.hash &&
+          AirAttack::GetOperationType(a.context) == 27 && order.runtime_id == 27 &&
+          order.parameters->target == to, "air handler and synthetic runtime slot");
+    auto p = h.MakeParameters();
+    check(dynamic_cast<unit_operations::SingleLocation*>(p.get()) && !p->target.IsValid(),
+          "air SingleLocation");
+    Orders none{{}};
+    Registry missing{none};
+    check(!AirAttack::Register(missing, w) && !AirAttack::MakeRequest(missing, from, order) &&
+          order.parameters->target == to, "air missing definition");
+    a.move.domain = 2;
+    check(!h.CanStart(a.manager, order, from, true), "non-air domain");
+    a.move.domain = 1;
+    a.move.combat = a.move.ranged_combat = 0;
+    check(!h.CanStart(a.manager, order, from, true), "noncombat plane");
+    a.move.combat = 20;
+    a.move.ranged_combat = 25;
+    a.unit.range = 0;
+    check(h.CanStart(a.manager, {}, from, true) && !h.CanStart(a.manager, order, to, false) &&
+          !h.CanStart(a.manager, {}, from, false), "visible only, distance and absent target");
+    a.unit.range = 1;
+    a.unit.vision.plots.clear();
+    check(h.CanStart(a.manager, order, from, false), "air uses player visibility");
+    Targets out;
+    h.VisitNeighbor(a.actor, from, 0, *f.dest, out);
+    check(out.plots.empty(), "neighbor range check");
+    h.VisitNeighbor(a.actor, from, 1, *f.dest, out);
+    check(out.any && out.plots == std::vector<Hash>{Hash(f.dest->index)} &&
+          out.types == std::vector<Hash>{0x34fec04d}, "neighbor target marker");
+    auto& vis = f.vision.EditVisibility(0);
+    vis.SetGroupVisibilityCount(visibility::combined, f.dest->index, 0);
+    check(!h.CanStart(a.manager, order, from, false) && !h.CanStart(a.manager, {}, false, &out) &&
+          out.any, "unseen target, empty scan leaves output alone");
+    vis.SetGroupVisibilityCount(visibility::combined, f.dest->index, 1);
+    a.move.attacks_remaining = 0;
+    check(!h.CanStart(a.manager, {}, false, &out) && !out.any && out.types == std::vector<Hash>{0},
+          "candidate without an attack");
+    ops::ProcessingData data;
+    ops::Node node{order, 1, ops::intercept};
+    check(!h.Update(a.manager, node, data) && data.done && !data.action &&
+          a.move.activity == ops::intercept && f.gameplay.calls == 601, "failed update completes and restores patrol");
+    check(a.manager.Execute(order) == ops::Result::rejected_removed && f.gameplay.calls == 601,
+          "queue rejects exhausted attack");
+    a.move.attacks_remaining = 1;
+    a.move.activity = ops::intercept;
+    a.move.move_after_attacking = 1;
+    a.unit.operations.fortify_turns = 2;
+    f.d.unit.operations.automation = 5;
+    check(a.manager.Execute(order) == ops::Result::continued && a.unit.operations.queue.empty() &&
+          a.move.activity == ops::intercept && a.unit.operations.fortify_turns == 2 &&
+          !a.move.remaining_q8 && !a.move.attacks_remaining && f.d.unit.operations.automation == -1 &&
+          f.d.unit.health.damage == 29 && f.gameplay.calls == 602 && f.gameplay.seed == 0x0b018ff3,
+          "queued air strike clears automation, exhausts formation and restores patrol");
+}
+
+void air_targets() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    auto& a = f.a.actor;
+    check(w.TestAirAttackInto(a, to) && w.TestAirAttackInto(a, 18, 13) &&
+          w.TestAirAttackInto(a, f.dest) && !w.TestAirAttackInto(a, nullptr), "air test overloads");
+    f.contacts.SetHasDeclaredFriendship(0, barbarian, true, 1);
+    check(w.AreTeamsFriendly(a, barbarian) && !w.TestAirAttackInto(a, to) &&
+          !w.AreTeamsFriendly(a, -1), "friendly target blocked before combat rules");
+    f.contacts.SetHasDeclaredFriendship(0, barbarian, false, 2);
+    f.game.lists.alive.push_back(1);
+    f.placement.players[1].team = 0;
+    f.contacts.permanent.at(f.contacts.index(1, barbarian)) = true;
+    check(w.AreTeamsFriendly(a, barbarian), "permanent alliance through teammate");
+    f.placement.players[0].team = -1;
+    check(!w.AreTeamsFriendly(a, barbarian), "absent team checks direct pair");
+    std::ranges::fill(f.placement.relations.war_types, -1);
+    w.can_declare = [](Id, Id) { return true; };
+    w.banned = [](Id, Hash) { return false; };
+    check(w.TestAirAttackInto(a, to), "air preview includes legal declaration targets");
+    std::ranges::fill(f.placement.relations.war_types, 0);
+    f.defenders.clear();
+    f.target.district = f.site;
+    check(!w.TestAirAttackInto(a, to), "incomplete district");
+    f.target.district->complete = true;
+    check(w.TestAirAttackInto(a, to), "complete defensible district");
+    f.target.district.reset();
+    f.tile.owner = barbarian;
+    check(!w.CanAttackPlot(nullptr, f.dest) && !w.CanAttackPlot(&a, nullptr) &&
+          w.CanAttackPlot(&a, f.dest), "foreign owned plot");
+    f.tile.impassable = true;
+    check(!w.CanAttackPlot(&a, f.dest), "impassable plot");
+    f.tile.impassable = false;
+    f.tile.improvement = 1;
+    f.cities.plots.at(f.dest->index).improvement_owner = barbarian;
+    check(!w.CanAirPillage(a, 0, to), "ranged plane cannot pillage");
+    f.a.move.bombard_combat = 26;
+    f.a.unit.health.damage = 40;
+    check(w.CanAirPillage(a, 10, to) && !w.CanAirPillage(a, 11, to) &&
+          w.TestAirAttackInto(a, to), "incoming damage, ordinary threshold");
+    f.pillage.players[0].units[archer].advanced = true;
+    check(w.CanAirPillage(a, 59, to) && !w.CanAirPillage(a, 60, to), "advanced threshold");
+    f.cities.plots.at(f.dest->index).improvement_owner = 0;
+    check(!w.CanAirPillage(a, 0, to), "improvement owner distinct from plot owner");
+    f.tile.improvement = -1;
+    f.target.district = f.site;
+    f.target.district_type = 1;
+    f.target.district->defensible = false;
+    f.target.district->complete = true;
+    check(w.CanAirPillage(a, 0, to), "pillagable district");
+    f.defs.districts[1].internal_only = true;
+    check(!w.CanAirPillage(a, 0, to), "internal district");
+}
+
+void air_support() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    auto& u = f.aa.unit.health;
+    u.formation = combat::MilitaryFormation::corps;
+    u.era = combat::Era{3, 0};
+    u.strength_per_era = 2;
+    f.aa.actor.anti_air_modifier = -2;
+    check(f.aa.actor.GetAntiAirCombat() == 33 && !f.d.actor.GetAntiAirCombat(), "anti-air corps and era");
+    u.formation = combat::MilitaryFormation::army;
+    f.aa.actor.anti_air_modifier = 3;
+    check(f.aa.actor.GetAntiAirCombat() == 36, "army has same anti-air increment");
+    f.d.unit.health.anti_air_combat = 36;
+    check(w.IsBetterAntiAirThan(nullptr, nullptr, nullptr) &&
+          !w.IsBetterAntiAirThan(nullptr, &f.d.move, nullptr) &&
+          !w.IsBetterAntiAirThan(&f.aa.move, &f.d.move, nullptr), "strict anti-air comparison");
+    f.d.unit.health.damage = 20;
+    check(w.IsBetterAntiAirThan(&f.aa.move, &f.d.move, &f.a.move), "air defense modifiers");
+    f.nearby = {&f.i.move, &f.aa.move};
+    auto best = [&](const Unit* excluded, Id defender, Hash flags) {
+        return w.GetBestAntiAir(f.placement, to, excluded, defender, 0, &f.a.move, flags);
+    };
+    check(best(nullptr, -1, 1) == &f.d.move && best(&f.d.move, barbarian, 1) == &f.aa.move &&
+          !best(&f.d.move, 0, 0) && !best(&f.d.move, -1, 0x40), "center priority, exclusion, owner and visibility");
+    f.aa.move.embarked = true;
+    check(!best(&f.d.move, -1, 0), "embarked support");
+    f.aa.move.fight_while_embarked = true;
+    f.aa.move.remaining_q8 = 0;
+    check(best(&f.d.move, -1, 0) && !best(&f.d.move, -1, 4), "optional movement gate");
+    Results r{&f.a.actor, &f.d.actor, nullptr, {-9999,-9999}, Type::air};
+    f.i.unit.operations.automation = 2;
+    w.AddSupportMembers(&r, 0);
+    check(r.interceptor.actor == &f.i.actor && r.anti_air.actor == &f.aa.actor &&
+          f.i.unit.operations.automation == 2, "defender fallback, patrol and support exclusion");
+    r.district = &f.district;
+    r.defender = nullptr;
+    w.AddSupportMembers(&r, 0);
+    check(r.anti_air.actor == &f.d.actor && f.i.unit.operations.automation == -1, "district support disables automation");
+    r.type = Type::ranged;
+    w.AddSupportMembers(&r, 0);
+    check(!r.interceptor.actor && !r.anti_air.actor, "clear support for ordinary ranged attacks");
+}
+
+void air_units() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    Results r{&f.a.actor, &f.d.actor, nullptr, to, Type::air};
+    Results none;
+    check(!w.GenerateAirCombatResults(nullptr, nullptr) && !w.GenerateAirCombatResults(&none, nullptr),
+          "reject absent air members");
+    f.a.unit.health.damage = 50;
+    w.GenerateAirUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.modifier_q8 == -10 * 256 && r.defense.damage_to == 25 &&
+          !r.attack.damage_to && r.attack.final_damage_to == 50 && r.attacker_xp == 3,
+          "air strike accounts for wounds twice");
+    f.a.unit.health.damage = 0;
+    f.a.move.bombard_combat = 25;
+    w.GenerateAirUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.base_q8 == 20 * 256 && r.defense.damage_to == 30 &&
+          r.attacker_xp == 4 && !r.retaliates, "tied land strike uses ordinary combat and XP");
+    f.a.move.bombard_combat = 0;
+    f.d.unit.health.anti_air_combat = 25;
+    check(w.GenerateAirCombatResults(&r, nullptr) && r.defense.strength.base_q8 == 25 * 256 &&
+          r.defense.damage_to == 30 && r.defender_damage_from == 30 && !r.retaliates,
+          "ground anti-air returns damage despite retaliation flag");
+    f.d.move.domain = 1;
+    f.grants.types[0].promotion_class = "PROMOTION_CLASS_AIR_FIGHTER";
+    check(w.GenerateCombatResults(r, &f.gameplay) && r.type == Type::air && r.retaliates &&
+          r.attack.strength.base_q8 == 20 * 256 && r.defense.strength.base_q8 == 20 * 256 &&
+          r.defense.damage_to == 24 && r.attack.damage_to == 26 && f.gameplay.seed == 0x327884b0,
+          "fighter ignores anti-air strength, both hits rolled");
+    w.ResolveAirUnitVsUnitCombat(r);
+    check(f.hits == std::vector<Hash>{warrior, archer} && f.a.unit.health.damage == 26 &&
+          f.d.unit.health.damage == 24 && f.a.move.remaining_q8 == 0 && f.a.move.attacks_remaining == 1,
+          "fighter damage order and formation movement before common accounting");
+    AirFixture g;
+    g.nearby = {&g.i.move, &g.aa.move};
+    g.i.unit.operations.automation = 3;
+    g.a.move.attacks_remaining = 2;
+    Results result;
+    g.combat_world.effect = [&](Stage step, const Results& current) {
+        if (step == Stage::stats) result = current;
+    };
+    check(g.combat_world.AirAttackInto(g.a.actor, 18, 13) && g.gameplay.calls == 605 &&
+          g.gameplay.seed == 0x5e7c62ae && result.interceptor.damage_from == 24 &&
+          result.interceptor.hit.damage_to == 26 && result.anti_air.damage_from == 30 &&
+          g.hits == std::vector<Hash>{warrior, archer, 10} && g.a.unit.health.damage == 54 &&
+          g.i.unit.operations.automation == -1 && g.a.move.attacks_remaining == 1 &&
+          !g.a.move.remaining_q8 && !g.aa.unit.health.damage, "four draws with support and direct attack");
+    AirFixture lethal;
+    lethal.d.unit.health.anti_air_combat = 25;
+    lethal.a.unit.health.damage = 95;
+    ops::Node node{lethal.request, 1, ops::intercept};
+    ops::ProcessingData data;
+    check(!lethal.air.Update(lethal.a.manager, node, data) && data.done &&
+          lethal.deaths == std::vector<std::pair<Hash, Id>>{{archer, barbarian}} &&
+          lethal.a.move.activity != ops::intercept, "dead attacker does not resume patrol");
+}
+
+void air_districts() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    f.target.district = f.site;
+    f.target.district->complete = true;
+    f.game.players[0].era = 2;
+    f.game.players[barbarian].era = 4;
+    f.a.move.bombard_combat = 30;
+    auto r = f.buildings();
+    r.type = Type::air;
+    w.GenerateAirUnitVsDistrictCombatResults(r, nullptr);
+    check(r.type == Type::air && r.defense.damage_to == 1 && r.outer == 44 &&
+          r.attacker_era == 2 && r.defender_era == 4 && r.attacker_xp == 3 &&
+          !r.attack.damage_to && f.gameplay.calls == 601, "average air bombard");
+    w.ResolveAirUnitVsDistrictCombat(r);
+    check(f.wall == 44 && f.hp == 1 && f.damage_types == std::vector<Hash>{outer, garrison} &&
+          f.a.xp.points == 3 && f.a.move.remaining_q8, "walls then garrison and XP");
+    f.wall = f.hp = 0;
+    check(!w.AirAttackInto(f.a.actor, nullptr) && w.AirAttackInto(f.a.actor, f.dest) &&
+          f.wall == 38 && f.hp == 1 && f.gameplay.seed == 0x327884b0 && f.gameplay.calls == 603 &&
+          !f.d.unit.health.damage && !f.a.move.attacks_remaining, "air attack district priority");
+}
+
+void air_locations() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    f.defenders.clear();
+    f.tile.owner = barbarian;
+    f.tile.improvement = 0;
+    f.cities.plots.at(f.dest->index).improvement_owner = barbarian;
+    f.a.move.bombard_combat = 30;
+    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    r.interceptor.actor = &f.i.actor;
+    r.anti_air.actor = &f.aa.actor;
+    w.GenerateAirUnitVsLocationCombatResults(r, nullptr);
+    check(!r.location_pillaged && r.attack.damage_to == 60 && r.interceptor.hit.damage_to == 30 &&
+          r.attacker_xp == 4 && r.defender_xp != 0 && !r.anti_air.xp, "support blocks normal pillage");
+    f.pillage.players[0].units[archer].advanced = true;
+    w.GenerateAirUnitVsLocationCombatResults(r, nullptr);
+    check(r.location_pillaged, "advanced pillage after support");
+    std::vector<std::pair<Id, Id>> buildings;
+    f.pillage.on_pillage = [&](auto& unit, Id imp, Id b, Id d, Id index) {
+        check(&unit == &f.a.unit && index == f.dest->index && f.score.tiles_pillaged == 1,
+              "signal after improvement stats");
+        if (imp == -1) buildings.emplace_back(b, d);
+    };
+    w.ResolveAirUnitVsLocationCombat(r);
+    check(f.tile.pillaged && f.a.unit.health.damage == 60 && f.i.unit.health.damage == 30 &&
+          f.a.xp.points == 4 && f.score.tiles_pillaged == 1 && f.awards.size() == 2,
+          "improvement pillage without plunder");
+    f.tile.improvement = -1;
+    f.tile.city_id = 9;
+    auto& city = f.cities.players[barbarian].cities.try_emplace(9, WorkerCityID{barbarian, 9},
+                   f.grants.State(barbarian).religion).first->second;
+    f.target.district = Site{barbarian, 0, false, false, false, true};
+    f.target.district_type = 0;
+    plot_yield::DistrictState state{0, true};
+    f.tile.district = &state;
+    ZoningDefinition def{};
+    PlayerDistrictProduction player{{&def, 1}, {20}};
+    DistrictWork work{state, f.dest->index, 20};
+    DistrictProduction districts{player, f.tiles, {&work}};
+    city.queue.effects.districts = &districts;
+    city.queue.buildings_q8.resize(1);
+    city.queue.districts_q8.resize(1);
+    city.queue.zoning_plots = {-1};
+    city.buildings.entries.resize(1);
+    city.buildings.SetBuildingLocation(0, f.dest->index);
+    f.pillage.first_pillagable_building = [&](const auto&, const auto&) {
+        return city.buildings.IsPillaged(0) ? -1 : 0;
+    };
+    f.pillage.production_cost = [](const auto&, Id) { return 20; };
+    Results location{&f.a.actor, nullptr, nullptr, to, Type::air};
+    check(w.GenerateAirCombatResults(&location, &f.gameplay) && location.location_pillaged,
+          "district location generation");
+    w.ResolveAirCombat(location);
+    w.ResolveAirCombat(location);
+    w.ResolveAirCombat(location);
+    check(buildings == std::vector<std::pair<Id, Id>>{{0, -1}, {-1, 0}} && state.pillaged &&
+          city.queue.buildings_q8[0] == 15 * 256 && city.queue.districts_q8[0] == 15 * 256 &&
+          f.gameplay.calls == 601, "building before district, no duplicate signal or random draw");
+    AirFixture g;
+    g.defenders.clear();
+    g.a.move.bombard_combat = 30;
+    g.tile.owner = barbarian;
+    g.tile.improvement = 0;
+    g.cities.plots.at(g.dest->index).improvement_owner = barbarian;
+    g.nearby = {&g.i.move, &g.aa.move};
+    check(g.combat_world.TestAirAttackInto(g.a.actor, to) &&
+          g.combat_world.AirAttackInto(g.a.actor, to) && !g.tile.pillaged &&
+          g.a.unit.health.damage == 54 && g.gameplay.seed == 0x85de4f29 &&
+          g.gameplay.calls == 604 && !g.a.move.attacks_remaining && !g.score.tiles_pillaged,
+          "successful execution consumes attack even when support blocks pillage");
+}
+
 } // namespace
 int main() {
     try {
@@ -651,6 +1021,12 @@ int main() {
         districts();
         update();
         archive();
+        air_orders();
+        air_targets();
+        air_support();
+        air_units();
+        air_districts();
+        air_locations();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
