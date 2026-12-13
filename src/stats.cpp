@@ -262,9 +262,7 @@ Int& Stats::ChangeDiplomaticVictoryPoints() {
     return congress.victory_points_q8;
 }
 
-// Linux XP2 RVA 0x2b836a0
-void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int delta) {
-    const auto source = initialization::MakeHash(tooltip);
+void Stats::AddDiplomaticStep(Hash source, Int priority, Int delta_q8) {
     Int removed = 0;
     std::erase_if(history.diplomatic_steps, [&](const DiplomaticStep& step) {
         if (step.source != source) return false;
@@ -273,9 +271,14 @@ void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int
     });
     auto& points = ChangeDiplomaticVictoryPoints();
     points = subtract(points, removed);
-    const auto replacement = add(removed, whole(delta));
-    history.diplomatic_steps.push_back({source, {replacement}});
+    const auto replacement = add(removed, delta_q8);
+    history.diplomatic_steps.push_back({source, {replacement}, priority});
     points = add(points, replacement);
+}
+
+// Linux XP2 RVA 0x2b836a0
+void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int delta) {
+    AddDiplomaticStep(initialization::MakeHash(tooltip), 0, whole(delta));
     SendDiploVPSignal(delta, false);
 }
 

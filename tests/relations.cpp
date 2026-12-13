@@ -1,6 +1,7 @@
 #include "c6/relations.hpp"
 
 #include "c6/city_transfer.hpp"
+#include "c6/congress_effects.hpp"
 #include "c6/governors.hpp"
 #include "c6/tourism.hpp"
 #include "c6/trade.hpp"
@@ -46,6 +47,69 @@ struct Fixture {
         game.effects.visibility = [&](Int a, Int b, bool value) { visibility.emplace_back(a, b, value); };
     }
 };
+
+void TestDiplomaticFavor() {
+    Fixture f;
+    auto& g = f.game;
+    auto& a = f.p[0];
+    c6::congress::Manager m;
+    m.alive_majors = {2, 0, 1};
+    m.relations = &g;
+    m.rules.alliance = 1;
+    m.rules.grievances = {10, -10, 10};
+    auto& owner = m.players[0];
+    owner.id = 0;
+    owner.alliances = owner.embassy = owner.delegation = -1;
+    g.ChangeGrievanceScore(1, 0, 29, 5);
+    g.ChangeGrievanceScore(0, 2, 9, 5);
+    g.ChangeGrievanceScore(3, 0, 100, 5);
+    check(m.CalculateGrievancesFavor(0) == -2, "other living majors' signed grievances");
+
+    // Self, outgoing and absent players do not supply missions.
+    a.embassy[0] = a.delegation[0] = a.embassy[2] = true;
+    f.p[1].delegation[0] = f.p[2].delegation[0] = f.p[1].embassy[0] = true;
+    f.p[3].delegation[0] = f.p[3].embassy[0] = true;
+    a.ChangeFavorPerDelegation(-1);
+    a.ChangeFavorPerEmbassy(-2);
+    const Int missing[]{5};
+    check(a.GetFavorPerDelegation() == -1 && a.GetFavorPerEmbassy() == -2 &&
+          !a.CalculateFavorPerDelegation(g, missing) && !a.CalculateFavorPerEmbassy(g, missing),
+          "nonpositive rates skip traversal");
+    PlayerAdjustFavorFromDelegations delegation;
+    PlayerAdjustFavorFromEmbassies embassy;
+    check(delegation.Initialize(4 * 256 + 255) && delegation.Apply(a) && a.GetFavorPerDelegation() == 3 &&
+          a.CalculateFavorPerDelegation(g, m.alive_majors) == 6, "only incoming delegations");
+    check(embassy.Initialize(7 * 256 + 1) && embassy.Apply(a) && a.GetFavorPerEmbassy() == 5 &&
+          a.CalculateFavorPerEmbassy(g, m.alive_majors) == 5, "only incoming embassies");
+
+    g.SetIsAllied(0, 1, 0, 4);
+    g.SetIsAllied(0, 2, 1, 5);
+    g.SetIsAllied(0, 3, 2, 6);
+    a.ChangeAlliancePointsWithPlayer(2, 25);
+    owner.ChangeAllianceFavorMultiplier(10);
+    c6::congress::AdjustPlayerAllianceFavorMultiplier alliance;
+    check(alliance.Initialize(40 * 256 + 100) && alliance.SupportsRemove() && alliance.Apply(owner) &&
+          owner.GetAllianceFavorMultiplier() == 50 &&
+          a.CalcFavorPerTurnFromAlliances(g, m.alive_majors, owner, 1) == 6,
+          "sum levels one and three before rounding");
+    const auto rate = owner.GetDiplomaticFavorPerTurn(m, true);
+    using c6::congress::Source;
+    check(rate.value_q8 == 15 * 256 && rate.steps_q8.at(10) == std::pair{Source::alliances, 6 * 256} &&
+          rate.steps_q8.at(11) == std::pair{Source::delegation, 6 * 256} &&
+          rate.steps_q8.at(12) == std::pair{Source::embassy, 5 * 256}, "live diplomacy in favor order");
+    check(alliance.Remove(owner) && owner.GetAllianceFavorMultiplier() == 10 &&
+          delegation.Remove(a) && a.GetFavorPerDelegation() == -1 &&
+          embassy.Remove(a) && a.GetFavorPerEmbassy() == -2, "restore original modifiers");
+    g.SetIsAllied(0, 2, -1, 7);
+    m.rules.alliance = 3;
+    check(owner.GetDiplomaticFavorPerTurn(m, false).value_q8 == 256, "refresh live treaties and rates");
+    check(a.CalcFavorPerTurnFromAlliances(g, m.alive_majors, owner, -1) == 42949671,
+          "alliance division uses unsigned low product");
+    a.ChangeFavorPerEmbassy(INT32_MAX);
+    check(a.CalculateFavorPerEmbassy(g, m.alive_majors) == INT32_MAX - 2, "single mission at high rate");
+    f.p[2].embassy[0] = true;
+    check(a.CalculateFavorPerEmbassy(g, m.alive_majors) == -6, "mission product wraps at 32 bits");
+}
 
 void TestWearinessDistribution() {
     Fixture f;
@@ -670,6 +734,7 @@ void TestResearch() {
 
 int main() {
     try {
+        TestDiplomaticFavor();
         TestWearinessDistribution();
         TestWarModifiers();
         TestAllianceModifiers();

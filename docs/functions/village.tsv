@@ -17,7 +17,6 @@ rva	implementation	test	status	limits
 0x236d0b0	c6::village::GrantRelic::operator()	tests/village.cpp relic_grant	implemented	Bound player religion and capital
 0x236ece0	c6::village::GrantYield::operator()	tests/village.cpp yield_grant, attachments	implemented	Yield indices supplied
 0x23a06f0	c6::village::UnitNearestOwnerCity::GetItems	tests/village.cpp nearest_city	implemented	Resolved unit or city subject
-0x23cc8d0	c6::village::AddFavor::operator()	tests/village.cpp favor	implemented	Emergency modifier resolved by caller
 0x23d1f50	c6::village::AdjustMostAdvancedStrategicResourceCount::operator()	tests/village.cpp strategic	implemented	Resolved resource prerequisites and era references
 0x23e4b20	c6::village::GoodyHut::OnUnitGoodyHutTriggered_AttachGameEffects	tests/village.cpp attachments	implemented	Resolved subtype and immediate modifier bindings
 0x23e4dd0	c6::village::GoodyHut::OnPlotGoodyHutTriggered_AttachGameEffects	tests/village.cpp attachments	implemented	Resolved subtype, city and immediate modifier bindings

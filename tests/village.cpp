@@ -552,7 +552,8 @@ void favor() {
     player.id = 0;
     AddFavor grant{player, 20};
     expect(grant(f.hut, {0}) && player.favor == 20, "ordinary favor");
-    grant.emergency_modifier = 13;
+    grant.emergency = true;
+    player.ChangeEmergencyMemberFavorModifier(13);
     expect(grant(f.hut, {0}) && player.favor == 42, "emergency favor truncates");
 }
 

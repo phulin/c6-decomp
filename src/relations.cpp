@@ -2,6 +2,7 @@
 
 #include "c6/city_transfer.hpp"
 #include "c6/civics.hpp"
+#include "c6/congress.hpp"
 #include "c6/governors.hpp"
 #include "c6/player_effects.hpp"
 #include "c6/production.hpp"
@@ -532,6 +533,91 @@ void DiplomaticRelations::DoTurn(Int turn, std::span<const Int> living) {
     }
     for (Int a : ever_alive_majors) for (Int b : ever_alive_majors)
         if (a < b && !IsAtWar(a, b) && HasMet(a, b)) DecayGrievanceScore(a, b, turn);
+}
+
+// Linux XP2 RVA 0x242d6e0
+void PlayerDiplomacy::ChangeFavorPerDelegation(Int amount) {
+    favor_per_delegation = add(favor_per_delegation, amount);
+}
+
+// Linux XP2 RVA 0x242d710
+void PlayerDiplomacy::ChangeFavorPerEmbassy(Int amount) {
+    favor_per_embassy = add(favor_per_embassy, amount);
+}
+
+// Linux XP2 RVA 0x2ab8ad0
+Int PlayerDiplomacy::GetFavorPerDelegation() const { return favor_per_delegation; }
+
+// Linux XP2 RVA 0x2ab8ae0
+Int PlayerDiplomacy::GetFavorPerEmbassy() const { return favor_per_embassy; }
+
+// Linux XP2 RVA 0x2ab0e90
+Int PlayerDiplomacy::CalculateFavorPerDelegation(const DiplomaticRelations& game,
+                                                std::span<const Int> living) const {
+    const auto rate = GetFavorPerDelegation();
+    if (rate <= 0) return 0;
+    Id count = 0;
+    for (Int other : living)
+        if (other != player && game.player(other).HasDelegationAt(player)) ++count;
+    return static_cast<Int>(count * rate);
+}
+
+// Linux XP2 RVA 0x2ab0f50
+Int PlayerDiplomacy::CalculateFavorPerEmbassy(const DiplomaticRelations& game,
+                                             std::span<const Int> living) const {
+    const auto rate = GetFavorPerEmbassy();
+    if (rate <= 0) return 0;
+    Id count = 0;
+    for (Int other : living)
+        if (other != player && game.player(other).HasEmbassyAt(player)) ++count;
+    return static_cast<Int>(count * rate);
+}
+
+// Linux XP2 RVA 0x2aaf8e0
+Int PlayerDiplomacy::CalcFavorPerTurnFromAlliances(const DiplomaticRelations& game, std::span<const Int> living,
+                                                 const congress::Player& owner, Int rate) const {
+    Id levels = 0;
+    for (Int other : living)
+        if (HasAllied(other, game)) levels += GetAllianceLevelWithPlayer(other, game);
+    // XP2 divides the low unsigned 32 bits of the product, once for all allies.
+    const Id percent = 100u + owner.GetAllianceFavorMultiplier();
+    return static_cast<Int>(levels * rate * percent / 100u);
+}
+
+// Linux XP2 RVA 0x23dd500
+bool PlayerAdjustFavorFromDelegations::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd580
+bool PlayerAdjustFavorFromDelegations::Apply(PlayerDiplomacy& owner) const {
+    owner.ChangeFavorPerDelegation(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd5a0
+bool PlayerAdjustFavorFromDelegations::Remove(PlayerDiplomacy& owner) const {
+    owner.ChangeFavorPerDelegation(negate(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd5e0
+bool PlayerAdjustFavorFromEmbassies::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd660
+bool PlayerAdjustFavorFromEmbassies::Apply(PlayerDiplomacy& owner) const {
+    owner.ChangeFavorPerEmbassy(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd680
+bool PlayerAdjustFavorFromEmbassies::Remove(PlayerDiplomacy& owner) const {
+    owner.ChangeFavorPerEmbassy(negate(amount));
+    return true;
 }
 
 // Linux XP2 RVA 0x2aac4e0

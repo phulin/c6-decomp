@@ -2,9 +2,15 @@
 
 #include "c6/civics.hpp"
 #include "c6/climate.hpp"
+#include "c6/congress_effects.hpp"
 #include "c6/emergency.hpp"
+#include "c6/envoy_orders.hpp"
 #include "c6/policies.hpp"
+#include "c6/relations.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/stats.hpp"
 #include "c6/trade.hpp"
+#include "c6/trade_operations.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -45,6 +51,111 @@ const T* find_definition(const std::vector<T>& definitions, Int id) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x2a66450
+void Player::Initialize(Int owner, bool participant, BonusTables tables) {
+    id = owner;
+    archive_id = participant ? 0x540000u | static_cast<std::uint16_t>(id) : UINT32_MAX;
+    Reset(tables);
+}
+
+// Linux XP2 RVA 0x2a664f0
+void Player::Uninitialize() { archive_id = UINT32_MAX; }
+
+// Linux XP2 RVA 0x2a66500
+void Player::Reset(BonusTables tables) {
+    refunds.clear();
+    const auto reset = [](auto& entries, Hash count) {
+        entries.clear();
+        for (Hash i = 0; i < count; ++i) entries.emplace(i, 0);
+    };
+    reset(bonus_percent, tables.minor_bonus_count);
+    tables.envoys.favor_by_bonus.assign(tables.minor_bonus_count, 0);
+    reset(tables.routes.by_bonus, tables.minor_bonus_count);
+    reset(slot_favor, tables.government_slot_count);
+    trade_route_modifier.assign(tables.minor_bonus_count, 0);
+}
+
+// Linux XP2 RVA 0x2a67120
+void Player::ChangeWantsCongressToMeet(bool value) {
+    wants_meeting = value;
+    if (report) report(0x23aceece);
+}
+
+// Linux XP2 RVA 0x2b59780
+void Player::SetLastTurnConsideredCongress(Int turn) { last_considered = turn; }
+
+// Linux XP2 RVA 0x2d2b2d0
+Int Player::GetLastTurnConsideredCongress() const { return last_considered; }
+
+// Linux XP2 RVA 0x2b59790
+void Player::SetCongressCompletedTurn(Int turn) { completed_turn = turn; }
+
+// Linux XP2 RVA 0x2d2af20
+Int Player::GetCongressCompletedTurn() const { return completed_turn; }
+
+// Linux XP2 RVA 0x27e3610
+Int Player::GetDiplomaticFavorEnteringCongress() const { return entering_favor; }
+
+// Linux XP2 RVA 0x242c1b0
+void Player::ChangeBidCostModifier(Int amount) { bid_cost_modifier = add(bid_cost_modifier, amount); }
+
+// Linux XP2 RVA 0x242c340
+void Player::ChangeExtraFavorPerTurn(Int amount) { extra_favor = add(extra_favor, amount); }
+
+// Linux XP2 RVA 0x2a677a0
+Int Player::GetExtraFavorPerTurn() const { return extra_favor; }
+
+// Linux XP2 RVA 0x242c010
+void Player::ChangeAllianceFavorMultiplier(Int amount) { alliance_multiplier = add(alliance_multiplier, amount); }
+
+// Linux XP2 RVA 0x2ab88b0
+Int Player::GetAllianceFavorMultiplier() const { return alliance_multiplier; }
+
+// Linux XP2 RVA 0x242c930
+void Player::ChangeSuzerainFavorMultiplier(Int amount) { suzerain_multiplier = add(suzerain_multiplier, amount); }
+
+// Linux XP2 RVA 0x2c4f010
+Int Player::GetSuzerainFavorMultiplier() const { return suzerain_multiplier; }
+
+// Linux XP2 RVA 0x242c8f0
+void Player::ChangeSuzerainFavorByBonusType(Int bonus, Int amount) {
+    auto& value = bonus_percent[bonus];
+    value = add(value, amount);
+}
+
+// Linux XP2 RVA 0x2c4f020
+Int Player::GetSuzerainFavorByBonusType(Int bonus) const { return lookup(bonus_percent, bonus); }
+
+// Linux XP2 RVA 0x242c9b0
+void Player::ChangeSendTradeRouteByBonusTypeModifier(Int bonus, Int amount) {
+    auto& value = trade_route_modifier.at(bonus);
+    value = add(value, amount);
+}
+
+// Linux XP2 RVA 0x2c0d770
+Int Player::GetSendTradeRouteByBonusTypeModifier(Int bonus) const { return trade_route_modifier.at(bonus); }
+
+// Linux XP2 RVA 0x242b8a0
+void Player::ChangeFavorFromGovernmentSlots(Int amount, Int slot) {
+    auto& value = slot_favor[slot];
+    value = add(value, amount);
+}
+
+// Linux XP2 RVA 0x2a677b0
+Int Player::GetFavorFromGovernmentSlots(Int slot) const { return lookup(slot_favor, slot); }
+
+// Linux XP2 RVA 0x242c2e0
+void Player::ChangeEmergencyMemberFavorModifier(Int amount) { emergency_member = add(emergency_member, amount); }
+
+// Linux XP2 RVA 0x242ad30
+Int Player::GetEmergencyMemberFavorModifier() const { return emergency_member; }
+
+// Linux XP2 RVA 0x242c300
+void Player::ChangeEmergencyTargetFavorModifier(Int amount) { emergency_target = add(emergency_target, amount); }
+
+// Linux XP2 RVA 0x2be5c60
+Int Player::GetEmergencyTargetFavorModifier() const { return emergency_target; }
+
 // Linux XP2 RVA 0x2a66690
 void Player::DoTurn() {
     const auto delta = sub(victory_points_q8 >> 8, reported_points);
@@ -76,8 +187,8 @@ Int Manager::CalculateSuzerainFavor(Int id) const {
     Int total = 0;
     for (const auto& minor : alive_influence) {
         if (minor.suzerain != id) continue;
-        auto percent = add(100, p.suzerain_multiplier);
-        if (minor.bonus != -1) percent = add(percent, lookup(p.bonus_percent, minor.bonus));
+        auto percent = add(100, p.GetSuzerainFavorMultiplier());
+        if (minor.bonus != -1) percent = add(percent, p.GetSuzerainFavorByBonusType(minor.bonus));
         total = add(total, mul(percent, rules.suzerain) / 100);
     }
     return total;
@@ -87,7 +198,10 @@ Int Manager::CalculateSuzerainFavor(Int id) const {
 Int Manager::CalculateGrievancesFavor(Int id) const {
     Int balance = rules.grievances_start;
     for (Int other : alive_majors) {
-        if (other != id) balance = sub(balance, lookup(players.at(other).grievances_from, id));
+        if (other == id) continue;
+        balance = sub(balance, relations
+            ? relations->player(other).GetGrievancesFromPlayer(id, *relations)
+            : lookup(players.at(other).grievances_from, id));
     }
     return penalty(balance, rules.grievances);
 }
@@ -122,7 +236,7 @@ Favor Player::GetDiplomaticFavorPerTurn(const Manager& manager, bool detailed) c
         if (detailed) result.steps_q8.emplace_back(source, q8);
     };
     step(Source::baseline, manager.rules.baseline);
-    step(Source::extra, extra_favor);
+    step(Source::extra, GetExtraFavorPerTurn());
     step(Source::suzerain, manager.CalculateSuzerainFavor(id));
     step(Source::tourism, culture && visitor_stats
         ? culture->GetTourismIntoFavorCalculated(*visitor_stats) : tourism);
@@ -135,16 +249,27 @@ Favor Player::GetDiplomaticFavorPerTurn(const Manager& manager, bool detailed) c
     if (government != -1 && !anarchy) {
         Int amount = government_favor;
         for (const auto& [slot, rate] : slot_favor) {
-            if (rate > 0) amount = add(amount, mul(rate, lookup(slot_counts, slot)));
+            if (rate <= 0) continue;
+            const Int count = current_policies ? current_policies->GetNumPolicySlotsSpecificType(slot)
+                                               : lookup(slot_counts, slot);
+            amount = add(amount, mul(GetFavorFromGovernmentSlots(slot), count));
         }
         if (amount > 0) step(Source::government, amount);
     }
     step(Source::trade, manager.routes
         ? manager.routes->players.at(id).CalcFavorPerTurnFromTradePartners(*manager.routes, manager.favor_per_partner)
         : trade);
-    step(Source::alliances, alliances);
-    step(Source::delegation, delegation);
-    step(Source::embassy, embassy);
+    if (const auto* relations = manager.relations) {
+        const auto& diplo = relations->player(id);
+        step(Source::alliances, diplo.CalcFavorPerTurnFromAlliances(
+            *relations, manager.alive_majors, *this, manager.rules.alliance));
+        step(Source::delegation, diplo.CalculateFavorPerDelegation(*relations, manager.alive_majors));
+        step(Source::embassy, diplo.CalculateFavorPerEmbassy(*relations, manager.alive_majors));
+    } else {
+        step(Source::alliances, alliances);
+        step(Source::delegation, delegation);
+        step(Source::embassy, embassy);
+    }
     return result;
 }
 
@@ -167,6 +292,382 @@ void Player::ChangeResolutionEffectRefundPercent(Int resolution, Int option, Int
     }
     refunds.push_back({resolution, option, amount});
 }
+
+// Linux XP2 RVA 0x23cc800
+bool AddFavor::Initialize(Int amount_q8, std::function<bool()> context) {
+    amount = amount_q8 >> 8;
+    is_emergency = std::move(context);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cc8d0
+bool AddFavor::Apply(Player& player) const {
+    const Int delta = is_emergency && is_emergency()
+        ? mul(amount, add(100, player.GetEmergencyMemberFavorModifier())) / 100 : amount;
+    player.ChangeDiplomaticFavor(delta, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cc970
+bool AddFavor::Remove(Player&) const { return false; }
+
+// Linux XP2 RVA 0x23cc980
+bool AddFavor::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23d3030
+bool AdjustPlayerBuildingFavor::Initialize(Int building_type, Int favor_q8) {
+    building = building_type;
+    favor = favor_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d30f0
+bool AdjustPlayerBuildingFavor::Apply(civics::PlayerCulture& culture) const {
+    const auto current = culture.GetFavorPerTurnFromBuilding(building);
+    culture.SetFavorPerTurnFromBuilding(building, add(current, favor));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3130
+bool AdjustPlayerBuildingFavor::Remove(civics::PlayerCulture& culture) const {
+    const auto current = culture.GetFavorPerTurnFromBuilding(building);
+    culture.SetFavorPerTurnFromBuilding(building, sub(current, favor));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3170
+bool AdjustPlayerBuildingFavor::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d3ff0
+bool AdjustPlayerPolicyFavor::Initialize(Int policy_type, Int favor_q8) {
+    policy = policy_type;
+    favor = favor_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d40b0
+bool AdjustPlayerPolicyFavor::Apply(policies::PlayerPolicies& policies) const {
+    const auto current = policies.GetFavorPerTurnFromPolicy(policy);
+    policies.SetFavorPerTurnFromPolicy(policy, add(current, favor));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d40f0
+bool AdjustPlayerPolicyFavor::Remove(policies::PlayerPolicies& policies) const {
+    const auto current = policies.GetFavorPerTurnFromPolicy(policy);
+    policies.SetFavorPerTurnFromPolicy(policy, sub(current, favor));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4130
+bool AdjustPlayerPolicyFavor::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d5530
+bool AdjustPlayerTourismFavor::Initialize(Int tourism_q8, Int favor_q8) {
+    tourism = tourism_q8 >> 8;
+    favor = favor_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5600
+bool AdjustPlayerTourismFavor::Apply(civics::PlayerCulture& culture) const {
+    culture.AddTourismIntoFavor(tourism, favor);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5620
+bool AdjustPlayerTourismFavor::Remove(civics::PlayerCulture& culture) const {
+    culture.RemoveTourismIntoFavor(tourism, favor);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5640
+bool AdjustPlayerTourismFavor::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d0910
+bool AdjustGovernmentSlotTypeGrantFavor::Initialize(Int slot_type, Int amount_q8) {
+    slot = slot_type;
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d09d0
+bool AdjustGovernmentSlotTypeGrantFavor::Apply(Player& player) const {
+    player.ChangeFavorFromGovernmentSlots(amount, slot);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0a00
+bool AdjustGovernmentSlotTypeGrantFavor::Remove(Player& player) const {
+    player.ChangeFavorFromGovernmentSlots(sub(0, amount), slot);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3430
+bool AdjustPlayerEmergencyFavorModifier::Initialize(bool for_member, bool for_target, Int amount_q8) {
+    member = for_member;
+    target = for_target;
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3510
+bool AdjustPlayerEmergencyFavorModifier::Apply(Player& player) const {
+    if (member) player.ChangeEmergencyMemberFavorModifier(amount);
+    if (target) player.ChangeEmergencyTargetFavorModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3570
+bool AdjustPlayerEmergencyFavorModifier::Remove(Player& player) const {
+    // Both branches pass the original signed amount on removal as well.
+    if (member) player.ChangeEmergencyMemberFavorModifier(amount);
+    if (target) player.ChangeEmergencyTargetFavorModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d35d0
+bool AdjustPlayerEmergencyFavorModifier::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d3840
+bool AdjustPlayerFavorRefundForSuccessfulResolution::Initialize(
+    const Manager& manager, Int type, Int which_effect_q8, Int percent_q8) {
+    resolution = type;
+    option = which_effect_q8 >> 8;
+    // The native scan ends at a matching effect or the end. Both paths,
+    // including a missing definition, continue to read Percent.
+    if (const auto* definition = find_definition(manager.definitions, resolution)) {
+        for (const auto& effect : definition->effects)
+            if (effect.option == option) break;
+    }
+    percent = percent_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d39c0
+bool AdjustPlayerFavorRefundForSuccessfulResolution::Apply(Player& player) const {
+    player.ChangeResolutionEffectRefundPercent(resolution, option, percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d39f0
+bool AdjustPlayerFavorRefundForSuccessfulResolution::Remove(Player& player) const {
+    player.ChangeResolutionEffectRefundPercent(resolution, option, sub(0, percent));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3a20
+bool AdjustPlayerFavorRefundForSuccessfulResolution::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x2371690
+bool TooltippedTrackedValue::Initialize(const TrackedArguments& arguments) {
+    amount = arguments.amount_q8 >> 8;
+    divisor = arguments.divisor_q8 >> 8;
+    priority = arguments.priority_q8 >> 8;
+    tooltip = arguments.tooltip;
+    source = initialization::MakeHash(tooltip.c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x2371940
+Int TooltippedTrackedValue::GetChangeAmount() {
+    if (!divisor) divisor = 1;
+    return mul(amount / divisor, 256);
+}
+
+// Linux XP2 RVA 0x2371890
+void TooltippedTrackedValue::UpdateTrackedValue(stats::Stats& stats, Int delta_q8) const {
+    if (delta_q8) stats.AddDiplomaticStep(source, priority, delta_q8);
+}
+
+// Linux XP2 RVA 0x23d3390
+bool AdjustPlayerDiplomaticVP::Initialize(const TrackedArguments& arguments, bool resolution) {
+    value.Initialize(arguments);
+    victory_resolution = resolution;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d32f0
+bool AdjustPlayerDiplomaticVP::Apply(stats::Stats& stats) {
+    value.UpdateTrackedValue(stats, value.GetChangeAmount());
+    stats.SendDiploVPSignal(value.GetChangeAmount() >> 8, victory_resolution);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3380
+bool AdjustPlayerDiplomaticVP::Remove(stats::Stats&) const { return false; }
+
+// Linux XP2 RVA 0x23d3730
+bool AdjustPlayerExtraFavorPerTurn::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d37b0
+bool AdjustPlayerExtraFavorPerTurn::Apply(Player& player) const {
+    player.ChangeExtraFavorPerTurn(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d37e0
+bool AdjustPlayerExtraFavorPerTurn::Remove(Player& player) const {
+    player.ChangeExtraFavorPerTurn(sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3810
+bool AdjustPlayerExtraFavorPerTurn::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d5300
+bool AdjustPlayerSuzerainFavorMultiplier::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5380
+bool AdjustPlayerSuzerainFavorMultiplier::Apply(Player& player) const {
+    player.ChangeSuzerainFavorMultiplier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d53b0
+bool AdjustPlayerSuzerainFavorMultiplier::Remove(Player& player) const {
+    player.ChangeSuzerainFavorMultiplier(sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d53e0
+bool AdjustPlayerSuzerainFavorMultiplier::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d25c0
+bool AdjustPlayerAllianceFavorMultiplier::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2640
+bool AdjustPlayerAllianceFavorMultiplier::Apply(Player& player) const {
+    player.ChangeAllianceFavorMultiplier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2670
+bool AdjustPlayerAllianceFavorMultiplier::Remove(Player& player) const {
+    player.ChangeAllianceFavorMultiplier(sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d26a0
+bool AdjustPlayerAllianceFavorMultiplier::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d2d20
+bool AdjustPlayerBidCostModifier::Initialize(Int amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2da0
+bool AdjustPlayerBidCostModifier::Apply(Player& player) const {
+    player.ChangeBidCostModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2dd0
+bool AdjustPlayerBidCostModifier::Remove(Player& player) const {
+    player.ChangeBidCostModifier(sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2e00
+bool AdjustPlayerBidCostModifier::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d51b0
+bool AdjustPlayerSuzerainFavorByBonusType::Initialize(Int amount_q8, Int bonus_type) {
+    amount = amount_q8 >> 8;
+    bonus = bonus_type;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5270
+bool AdjustPlayerSuzerainFavorByBonusType::Apply(Player& player) const {
+    player.ChangeSuzerainFavorByBonusType(bonus, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d52a0
+bool AdjustPlayerSuzerainFavorByBonusType::Remove(Player& player) const {
+    player.ChangeSuzerainFavorByBonusType(bonus, sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d52d0
+bool AdjustPlayerSuzerainFavorByBonusType::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d4db0
+bool AdjustPlayerSendInfluenceTokenFavorByBonusType::Initialize(Int amount_q8, Int bonus_type) {
+    amount = amount_q8 >> 8;
+    bonus = bonus_type;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4e70
+bool AdjustPlayerSendInfluenceTokenFavorByBonusType::Apply(influence::EnvoyPlayer& player) const {
+    player.ChangeSendInfluenceTokenFavorByBonusType(bonus, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4ea0
+bool AdjustPlayerSendInfluenceTokenFavorByBonusType::Remove(influence::EnvoyPlayer& player) const {
+    player.ChangeSendInfluenceTokenFavorByBonusType(bonus, sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4ed0
+bool AdjustPlayerSendInfluenceTokenFavorByBonusType::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d4f00
+bool AdjustPlayerSendTradeRouteFavorByBonusType::Initialize(Int amount_q8, Int bonus_type) {
+    amount = amount_q8 >> 8;
+    bonus = bonus_type;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4fc0
+bool AdjustPlayerSendTradeRouteFavorByBonusType::Apply(trade_operations::BonusFavor& player) const {
+    player.ChangeSendTradeRouteFavorByBonusType(bonus, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4ff0
+bool AdjustPlayerSendTradeRouteFavorByBonusType::Remove(trade_operations::BonusFavor& player) const {
+    player.ChangeSendTradeRouteFavorByBonusType(bonus, sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5020
+bool AdjustPlayerSendTradeRouteFavorByBonusType::SupportsRemove() const { return true; }
+
+// Linux XP2 RVA 0x23d5670
+bool AdjustPlayerTradeRouteByBonusTypeModifier::Initialize(Int amount_q8, Int bonus_type) {
+    amount = amount_q8 >> 8;
+    bonus = bonus_type;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5730
+bool AdjustPlayerTradeRouteByBonusTypeModifier::Apply(Player& player) const {
+    player.ChangeSendTradeRouteByBonusTypeModifier(bonus, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5760
+bool AdjustPlayerTradeRouteByBonusTypeModifier::Remove(Player& player) const {
+    player.ChangeSendTradeRouteByBonusTypeModifier(bonus, sub(0, amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5790
+bool AdjustPlayerTradeRouteByBonusTypeModifier::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x2be5250
 Int Rules::GetFavorCostOfVotes(Int votes) const {

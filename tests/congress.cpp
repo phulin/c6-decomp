@@ -1,6 +1,12 @@
-#include "c6/congress.hpp"
+#include "c6/congress_effects.hpp"
+#include "c6/civics.hpp"
 #include "c6/climate.hpp"
+#include "c6/dismissal_commands.hpp"
+#include "c6/envoy_orders.hpp"
 #include "c6/policies.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/stats.hpp"
+#include "c6/trade_operations.hpp"
 #include "c6/turn.hpp"
 
 #include <iostream>
@@ -67,6 +73,189 @@ void test_player() {
           p.GetResolutionEffectRefundPercent(6, 2) == 0, "effect refund keys and lower bound");
     p.refunds.push_back({6,1,30});
     check(p.GetResolutionEffectRefundPercent(6, 1) == 100, "sum before cap");
+}
+
+void test_lifecycle() {
+    c6::influence::PlayerInfluence influence;
+    c6::dismissal_commands::Player levy;
+    c6::influence::EnvoyPlayer envoys{influence, levy, c6::influence::Kind::major};
+    c6::trade_operations::BonusFavor routes;
+    Player p;
+    p.Initialize(7, true, {envoys, routes, 3, 2});
+    check(p.id == 7 && p.archive_id == 0x540007 && p.slot_favor.size() == 2 &&
+          p.bonus_percent.size() == 3 && routes.by_bonus.size() == 3 &&
+          envoys.favor_by_bonus.size() == 3 && p.trade_route_modifier.size() == 3, "Congress archive and sizes");
+    p.ChangeDiplomaticFavor(14, -1);
+    p.StoreDiplomaticFavorEnteringCongress();
+    p.ChangeDiplomaticFavor(-5, -1);
+    p.ChangeExtraFavorPerTurn(6);
+    p.SetLastTurnConsideredCongress(19);
+    p.SetCongressCompletedTurn(23);
+    std::vector<bool> meetings;
+    p.report = [&](Hash event) {
+        check(event == 0x23aceece, "meeting report type");
+        meetings.push_back(p.wants_meeting);
+    };
+    p.ChangeWantsCongressToMeet(true);
+    p.ChangeWantsCongressToMeet(true);
+    p.ChangeWantsCongressToMeet(false);
+    check(meetings == std::vector<bool>{true, true, false}, "report after every write");
+
+    AdjustPlayerSendInfluenceTokenFavorByBonusType token;
+    envoys.ChangeSendInfluenceTokenFavorByBonusType(1, 3);
+    check(token.Initialize(-1, 1) && token.SupportsRemove() && token.Apply(envoys) &&
+          envoys.GetSendInfluenceTokenFavorByBonusType(1) == 2 && token.Remove(envoys) &&
+          envoys.GetSendInfluenceTokenFavorByBonusType(1) == 3, "envoy table is shared with orders");
+    AdjustPlayerSendTradeRouteFavorByBonusType route;
+    routes.ChangeSendTradeRouteFavorByBonusType(1, 4);
+    check(route.Initialize(512, 1) && route.SupportsRemove() && route.Apply(routes) &&
+          routes.GetSendTradeRouteFavorByBonusType(1) == 6 && route.Remove(routes) &&
+          routes.GetSendTradeRouteFavorByBonusType(1) == 4, "route favor is shared with orders");
+    AdjustPlayerTradeRouteByBonusTypeModifier modifier;
+    p.ChangeSendTradeRouteByBonusTypeModifier(1, 17);
+    check(modifier.Initialize(10 * 256 + 3, 1) && modifier.SupportsRemove() && modifier.Apply(p) &&
+          p.GetSendTradeRouteByBonusTypeModifier(1) == 27 && modifier.Remove(p) &&
+          p.GetSendTradeRouteByBonusTypeModifier(1) == 17, "separate route modifier");
+    p.ChangeResolutionEffectRefundPercent(9, 1, 3);
+    p.ChangeSuzerainFavorByBonusType(0, 2);
+    p.ChangeFavorFromGovernmentSlots(4, 0);
+    p.Reset({envoys, routes, 2, 1});
+    check(p.refunds.empty() && p.bonus_percent.size() == 2 && !p.GetSuzerainFavorByBonusType(0) &&
+          p.slot_favor.size() == 1 && !p.GetFavorFromGovernmentSlots(0) &&
+          p.trade_route_modifier == std::vector<Int>(2) && envoys.favor_by_bonus == std::vector<Int>(2) &&
+          routes.by_bonus.size() == 2 && !routes.GetSendTradeRouteFavorByBonusType(1), "reset indexed tables");
+    check(p.favor == 9 && p.favor_earned == 14 && p.GetDiplomaticFavorEnteringCongress() == 14 &&
+          p.GetExtraFavorPerTurn() == 6 && p.GetLastTurnConsideredCongress() == 19 &&
+          p.GetCongressCompletedTurn() == 23, "balances, modifiers and turns survive reset");
+    p.Uninitialize();
+    check(p.archive_id == UINT32_MAX && p.id == 7 && p.favor == 9, "only archive ID cleared");
+    p.Initialize(4, false, {envoys, routes, 0, 0});
+    check(p.id == 4 && p.archive_id == UINT32_MAX && p.slot_favor.empty(), "nonparticipant reset");
+}
+
+void test_favor_effects() {
+    auto m = fixture();
+    auto& p = m.players.at(0);
+    p.ChangeExtraFavorPerTurn(1);
+    AdjustPlayerExtraFavorPerTurn extra;
+    check(extra.Initialize(-257) && extra.SupportsRemove() && extra.Apply(p) && p.GetExtraFavorPerTurn() == -1 &&
+          p.GetDiplomaticFavorPerTurn(m, false).value_q8 == -256 && extra.Remove(p) &&
+          p.GetExtraFavorPerTurn() == 1, "arithmetic shift of a negative favor amount");
+    p.extra_favor = INT32_MAX;
+    check(extra.Initialize(256) && extra.Apply(p) && p.GetExtraFavorPerTurn() == INT32_MIN &&
+          extra.Remove(p) && p.GetExtraFavorPerTurn() == INT32_MAX, "wrapped addition and removal");
+    p.extra_favor = 0;
+    m.rules.suzerain = 2;
+    m.alive_influence = {{0, 2}, {0, -1}, {1, 2}};
+    p.ChangeSuzerainFavorMultiplier(10);
+    p.ChangeSuzerainFavorByBonusType(2, 5);
+    AdjustPlayerSuzerainFavorMultiplier suzerain;
+    AdjustPlayerSuzerainFavorByBonusType bonus;
+    check(suzerain.Initialize(15 * 256 + 20) && suzerain.SupportsRemove() && suzerain.Apply(p) &&
+          p.GetSuzerainFavorMultiplier() == 25 && bonus.Initialize(20 * 256, 2) &&
+          bonus.SupportsRemove() && bonus.Apply(p) && p.GetSuzerainFavorByBonusType(2) == 25 &&
+          m.CalculateSuzerainFavor(0) == 5, "bonus applied only to matching minor");
+    check(suzerain.Remove(p) && bonus.Remove(p) && p.GetSuzerainFavorMultiplier() == 10 &&
+          p.GetSuzerainFavorByBonusType(2) == 5 && m.CalculateSuzerainFavor(0) == 4, "remove both multipliers");
+    AdjustPlayerBidCostModifier bid;
+    p.ChangeBidCostModifier(7);
+    check(bid.Initialize(-512) && bid.SupportsRemove() && bid.Apply(p) && p.bid_cost_modifier == 5 &&
+          bid.Remove(p) && p.bid_cost_modifier == 7, "bid amount accumulates separately");
+}
+
+void test_culture_effects() {
+    c6::civics::GameCulture game;
+    c6::civics::PlayerCulture culture{game};
+    AdjustPlayerBuildingFavor building;
+    check(building.Initialize() && building.building == -1 && building.Apply(culture) &&
+          culture.building_favor.empty(), "unresolved building does nothing");
+    culture.SetFavorPerTurnFromBuilding(2, 6);
+    check(building.Initialize(2, -1) && building.SupportsRemove() && building.Apply(culture) &&
+          culture.GetFavorPerTurnFromBuilding(2) == 5, "building changes existing rate");
+    culture.SetFavorPerTurnFromBuilding(2, 8);
+    check(building.Remove(culture) && culture.GetFavorPerTurnFromBuilding(2) == 9, "read again on removal");
+    AdjustPlayerTourismFavor tourism;
+    check(tourism.Initialize(4 * 256 + 1, -257) && tourism.SupportsRemove() && tourism.Apply(culture) &&
+          tourism.Apply(culture) && culture.tourism_into_favor == std::vector<std::pair<Int,Int>>{{4,-2},{4,-2}} &&
+          tourism.Remove(culture) && culture.tourism_into_favor.empty(), "remove matching conversion pairs");
+
+    auto m = fixture();
+    auto& p = m.players.at(1);
+    c6::policies::Rules rules;
+    c6::policies::PlayerPolicies policies{rules};
+    p.current_policies = &policies;
+    p.government = policies.current = 2;
+    p.slot_counts[1] = 99;
+    policies.slots = {{1, 3}, {1, -1}, {0, 2}};
+    policies.SetFavorPerTurnFromPolicy(3, 2);
+    AdjustPlayerPolicyFavor policy;
+    check(policy.Initialize(3, 511) && policy.SupportsRemove() && policy.Apply(policies) &&
+          policies.GetFavorPerTurnFromPolicy(3) == 3, "add current policy rate");
+    AdjustGovernmentSlotTypeGrantFavor slot;
+    p.ChangeFavorFromGovernmentSlots(1, 1);
+    check(slot.Initialize(1, 512) && slot.Apply(p) && p.GetFavorFromGovernmentSlots(1) == 3 &&
+          p.GetDiplomaticFavorPerTurn(m, false).value_q8 == 9 * 256, "include empty slots in live government");
+    policies.slots.erase(policies.slots.begin());
+    check(p.GetDiplomaticFavorPerTurn(m, false).value_q8 == 3 * 256 &&
+          slot.Remove(p) && p.GetFavorFromGovernmentSlots(1) == 1 &&
+          policy.Remove(policies) && policies.GetFavorPerTurnFromPolicy(3) == 2, "live policy and slot changes");
+}
+
+void test_emergency_favor() {
+    Player p;
+    p.ChangeEmergencyMemberFavorModifier(10);
+    p.ChangeEmergencyTargetFavorModifier(-20);
+    AdjustPlayerEmergencyFavorModifier modifier;
+    check(modifier.Initialize() && modifier.Apply(p) && modifier.Remove(p) &&
+          p.GetEmergencyMemberFavorModifier() == 10 && p.GetEmergencyTargetFavorModifier() == -20,
+          "both flags default off");
+    check(modifier.Initialize(true, true, 15 * 256 + 255) && modifier.SupportsRemove() && modifier.Apply(p) &&
+          p.GetEmergencyMemberFavorModifier() == 25 && p.GetEmergencyTargetFavorModifier() == -5,
+          "member and target independently enabled");
+    bool emergency = false;
+    AddFavor grant;
+    check(grant.Initialize(10 * 256 + 1, [&] { return emergency; }) && grant.Apply(p) && p.favor == 10,
+          "ordinary grant ignores member modifier");
+    emergency = true;
+    check(grant.Apply(p) && p.favor == 22 && modifier.Remove(p) &&
+          p.GetEmergencyMemberFavorModifier() == 40 && p.GetEmergencyTargetFavorModifier() == 10 &&
+          grant.Apply(p) && p.favor == 36, "same-sign removal and live member percentage");
+    check(modifier.Initialize(false, true, -1) && modifier.Apply(p) && modifier.Remove(p) &&
+          p.GetEmergencyMemberFavorModifier() == 40 && p.GetEmergencyTargetFavorModifier() == 8,
+          "target-only removal repeats negative amount");
+    check(!grant.SupportsRemove() && !grant.Remove(p) && p.favor == 36 && p.favor_earned == 36,
+          "one-shot grant cannot be reversed");
+}
+
+void test_victory_effect() {
+    Player p;
+    p.id = 3;
+    c6::Treasury treasury{3};
+    c6::stats::Stats stats{treasury, p};
+    TooltippedTrackedValue tracked;
+    check(tracked.Initialize({-257, 0, -1, "first"}) && tracked.amount == -2 && !tracked.divisor &&
+          tracked.priority == -1 && tracked.source == c6::initialization::MakeHash("first") &&
+          tracked.GetChangeAmount() == -512 && tracked.divisor == 1, "zero divisor repaired on first read");
+    const auto second = c6::initialization::MakeHash("second");
+    auto& steps = stats.history.diplomatic_steps;
+    steps = {{tracked.source, {96}}, {second, {256}}, {tracked.source, {32}}};
+    p.victory_points_q8 = 384;
+    tracked.UpdateTrackedValue(stats, 0);
+    check(steps.size() == 3, "zero leaves all rows unchanged");
+    tracked.UpdateTrackedValue(stats, 64);
+    check(steps.size() == 2 && steps[0].source == second && steps[1].points.Value() == 192 &&
+          steps[1].priority == -1 && p.victory_points_q8 == 448, "merge matching steps after other sources");
+    std::vector<std::tuple<Int, Int, bool, Int>> events;
+    stats.diplomatic_changed = [&](Int owner, Int amount, bool resolution) {
+        events.emplace_back(owner, amount, resolution, stats.GetDiplomaticVictoryPoints());
+    };
+    AdjustPlayerDiplomaticVP effect;
+    check(effect.Initialize({5 * 256 + 7, -512, 512, "first"}, true) && effect.Apply(stats) &&
+          steps.back().points.Value() == -320 && steps.back().priority == 2, "integer division before Q8");
+    check(effect.Initialize({1, 256, 0, "third"}) && effect.Apply(stats) && steps.size() == 2 &&
+          !effect.Remove(stats) && p.victory_points_q8 == -64 &&
+          events == decltype(events){{3, -2, true, -64}, {3, 0, false, -64}},
+          "signal sees updated balance even on zero and removal is rejected");
 }
 
 void test_rates() {
@@ -546,7 +735,16 @@ void test_winner() {
     r.votes[1] = 3;
     r.votes[2] = 3;
     t.chosen[1] = 1;
-    m.players[0].ChangeResolutionEffectRefundPercent(8, 2, 25);
+    AdjustPlayerFavorRefundForSuccessfulResolution refund;
+    check(refund.Initialize(m) && refund.resolution == -1 && !refund.option && !refund.percent,
+          "missing resolution still initializes");
+    m.definitions = {{8,108}};
+    m.definitions.front().effects = {{1,"first"}, {2,"second"}};
+    check(refund.Initialize(m, 8, 3 * 256, 256) && refund.Apply(m.players[0]) &&
+          m.players[0].GetResolutionEffectRefundPercent(8, 3) == 1 && refund.Remove(m.players[0]) &&
+          !m.players[0].GetResolutionEffectRefundPercent(8, 3), "unmatched effect still creates refund");
+    check(refund.Initialize(m, 8, 2 * 256 + 1, 25 * 256 + 4) && refund.SupportsRemove() &&
+          refund.Apply(m.players[0]), "winning option refund modifier");
     m.RefundVotes(r);
     check(m.players[0].favor == 27 && m.players[0].victory_points_q8 == 256 &&
           m.players[1].favor == 16 && m.players[2].favor == 60,
@@ -768,6 +966,11 @@ void test_injections() {
 int main() {
     try {
         test_player();
+        test_lifecycle();
+        test_favor_effects();
+        test_culture_effects();
+        test_emergency_favor();
+        test_victory_effect();
         test_rates();
         test_costs();
         test_resolution();

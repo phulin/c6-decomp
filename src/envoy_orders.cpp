@@ -604,6 +604,12 @@ void EnvoyOrders::OnHistoryToken(Id sender, Id recipient, Id previous, bool had_
 // Linux XP2 RVA 0x2b25b20
 Id EnvoyReligion::GetAwardsEnvoyReligiousPressure() const { return pressure; }
 
+// Linux XP2 RVA 0x242c830
+void EnvoyPlayer::ChangeSendInfluenceTokenFavorByBonusType(Id bonus, Id amount) {
+    auto& value = favor_by_bonus.at(bonus);
+    value = add(value, amount);
+}
+
 // Linux XP2 RVA 0x2b25b30
 Id EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType(Id bonus) const {
     return favor_by_bonus.at(bonus);

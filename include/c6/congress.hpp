@@ -24,6 +24,9 @@ namespace c6::policies { struct PlayerPolicies; }
 namespace c6::tourism { struct Player; }
 namespace c6::trade { struct Manager; }
 namespace c6::emergency { struct Manager; }
+namespace c6::diplomacy { struct DiplomaticRelations; }
+namespace c6::influence { struct EnvoyPlayer; }
+namespace c6::trade_operations { struct BonusFavor; }
 
 namespace c6::congress {
 
@@ -40,7 +43,7 @@ struct Rules {
     Economic economic{100};
     Int baseline = 0, suzerain = 0, grievances_start = 0, owned_capital = 0;
     Penalty grievances{}, co2{};
-    Int emergency_cost = 0, minimum_special_interval = 0;
+    Int emergency_cost = 0, minimum_special_interval = 0, alliance = 0;
 
     [[nodiscard]] Int GetFavorCostOfVotes(Int votes) const;
     [[nodiscard]] Int GetMaxVoteswithFavor(Int favor) const;
@@ -59,6 +62,13 @@ struct Favor {
 struct Refund { Int resolution, option, percent; };
 struct City { bool original_capital; Int original_owner; bool original_major; };
 struct Minor { Int suzerain, bonus; };
+
+// Envoy and route orders own two of the per-bonus tables in this model.
+struct BonusTables {
+    influence::EnvoyPlayer& envoys;
+    trade_operations::BonusFavor& routes;
+    Hash minor_bonus_count, government_slot_count;
+};
 
 struct Player {
     Int id = -1;
@@ -86,6 +96,39 @@ struct Player {
     const policies::PlayerPolicies* current_policies = nullptr;
     Int building_count = 0;
 
+    Hash archive_id = UINT32_MAX;
+    Int alliance_multiplier = 0, emergency_member = 0, emergency_target = 0, bid_cost_modifier = 0;
+    std::vector<Int> trade_route_modifier{};
+    bool wants_meeting = false;
+    Int last_considered = -1, completed_turn = -1;
+    std::function<void(Hash)> report{};
+
+    void Initialize(Int owner, bool participant, BonusTables);
+    void Uninitialize();
+    void Reset(BonusTables);
+    void ChangeWantsCongressToMeet(bool value);
+    void SetLastTurnConsideredCongress(Int turn);
+    [[nodiscard]] Int GetLastTurnConsideredCongress() const;
+    void SetCongressCompletedTurn(Int turn);
+    [[nodiscard]] Int GetCongressCompletedTurn() const;
+    [[nodiscard]] Int GetDiplomaticFavorEnteringCongress() const;
+    void ChangeBidCostModifier(Int amount);
+    void ChangeExtraFavorPerTurn(Int amount);
+    [[nodiscard]] Int GetExtraFavorPerTurn() const;
+    void ChangeAllianceFavorMultiplier(Int amount);
+    [[nodiscard]] Int GetAllianceFavorMultiplier() const;
+    void ChangeSuzerainFavorMultiplier(Int amount);
+    [[nodiscard]] Int GetSuzerainFavorMultiplier() const;
+    void ChangeSuzerainFavorByBonusType(Int bonus, Int amount);
+    [[nodiscard]] Int GetSuzerainFavorByBonusType(Int bonus) const;
+    void ChangeSendTradeRouteByBonusTypeModifier(Int bonus, Int amount);
+    [[nodiscard]] Int GetSendTradeRouteByBonusTypeModifier(Int bonus) const;
+    void ChangeFavorFromGovernmentSlots(Int amount, Int slot);
+    [[nodiscard]] Int GetFavorFromGovernmentSlots(Int slot) const;
+    void ChangeEmergencyMemberFavorModifier(Int amount);
+    [[nodiscard]] Int GetEmergencyMemberFavorModifier() const;
+    void ChangeEmergencyTargetFavorModifier(Int amount);
+    [[nodiscard]] Int GetEmergencyTargetFavorModifier() const;
     void DoTurn();
     [[nodiscard]] Favor GetDiplomaticFavorPerTurn(const Manager&, bool detailed) const;
     void ChangeDiplomaticFavor(Int amount, Int reason);
@@ -274,6 +317,7 @@ struct Manager {
     Int average_last_co2 = 0;
     const climate::Manager* climate = nullptr;
     const trade::Manager* routes = nullptr;
+    const diplomacy::DiplomaticRelations* relations = nullptr;
     Int favor_per_partner = 0;
     Hash segment = 0;
     Int current_turn = 0, chronology = 0, last_regular = -1, last_special = -1;

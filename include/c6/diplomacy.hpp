@@ -429,6 +429,16 @@ struct PlayerDiplomacy {
         return eras;
     }();
     std::vector<VisibilityAddition> additions{};
+    Int favor_per_delegation = 0, favor_per_embassy = 0;
+
+    void ChangeFavorPerDelegation(Int amount);
+    void ChangeFavorPerEmbassy(Int amount);
+    [[nodiscard]] Int GetFavorPerDelegation() const;
+    [[nodiscard]] Int GetFavorPerEmbassy() const;
+    [[nodiscard]] Int CalculateFavorPerDelegation(const DiplomaticRelations&, std::span<const Int> living) const;
+    [[nodiscard]] Int CalculateFavorPerEmbassy(const DiplomaticRelations&, std::span<const Int> living) const;
+    [[nodiscard]] Int CalcFavorPerTurnFromAlliances(const DiplomaticRelations&, std::span<const Int> living,
+                                                  const congress::Player&, Int rate) const;
 
     [[nodiscard]] bool HasMet(Int other, const DiplomaticRelations&) const;
     [[nodiscard]] Int GetMetTurn(Int other, const DiplomaticRelations&) const;

@@ -27,6 +27,17 @@ loading existing state, synchronize player war and alliance flags with
 the global table. Movement placement and other consumers that own copies
 need refreshed views after changes.
 
+Bind the [Congress](congress.md) manager's `relations` and set
+`rules.alliance` to the whole favor per alliance level. XP2 sums the
+levels of all allied living majors, multiplies by the rate and the
+adjusted percentage, then divides the unsigned low 32 bits by 100
+at `0x2aaf97e`. Delegations and embassies use positive rates only.
+Each other living major is queried for its mission at the recipient,
+as shown at `0x2ab0f20` and `0x2ab0fe0`. Grievances use the same
+direction. The synthetic `TestDiplomaticFavor` checks the detailed
+Congress entries and the next compact query after alliance expiry
+and modifier removal.
+
 Supply global parameter values, game speed, active era grievance decay
 rate, and player modifiers. A missing XP2 era row contributes zero.
 Optional sources bind the trade graph, governor assignments and modifiers

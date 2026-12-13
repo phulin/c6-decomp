@@ -2,7 +2,7 @@
 
 #include "c6/culture_operations.hpp"
 #include "c6/relics.hpp"
-#include "c6/congress.hpp"
+#include "c6/congress_effects.hpp"
 #include "c6/treaty_terms.hpp"
 #include "construction_fixture.hpp"
 
@@ -31,7 +31,7 @@ struct Fixture : test::ConstructionFixture {
     }
 };
 
-void modifiers() {
+void tourism_modifiers() {
     Fixture f;
     auto& c = f.tourism;
     c.ChangeTourism(1, 2, false, true, 150, 7);
@@ -370,6 +370,15 @@ void favor() {
           favor.steps_q8.at(3) == std::pair{congress::Source::tourism, 5 * 256} &&
           favor.steps_q8.at(5) == std::pair{congress::Source::buildings, 5 * 256},
           "current building and tourism values read in source order");
+    congress::AdjustPlayerBuildingFavor building;
+    congress::AdjustPlayerTourismFavor conversion;
+    check(building.Initialize(0, 2 * 256) && building.Apply(culture) &&
+          conversion.Initialize(256, 3 * 256) && conversion.Apply(culture) &&
+          delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == 22 * 256,
+          "extra building favor skips pillage and tourism conversion follows the existing pair");
+    check(building.Remove(culture) && conversion.Remove(culture) &&
+          delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == favor.value_q8 &&
+          !f.gameplay.GetCallCount(), "removing effects restores the live total without draws");
 }
 
 void city_totals() {
@@ -468,7 +477,7 @@ void player_totals() {
 } // namespace
 
 int main() try {
-    modifiers();
+    tourism_modifiers();
     power_and_districts();
     plots();
     wonder_output();

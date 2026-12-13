@@ -1,21 +1,108 @@
 rva	implementation	test	status	limits
 0x204bb50	c6::congress::Resolution::GetResolutionType	tests/congress.cpp test_targets	implemented	-
+0x2371690	c6::congress::TooltippedTrackedValue::Initialize	tests/congress.cpp test_victory_effect	implemented	Resolved effect arguments.
+0x2371890	c6::congress::TooltippedTrackedValue::UpdateTrackedValue	tests/congress.cpp test_victory_effect	implemented	Top-level diplomatic point steps, excluding localization.
+0x2371940	c6::congress::TooltippedTrackedValue::GetChangeAmount	tests/congress.cpp test_victory_effect	implemented	-
+0x23cc800	c6::congress::AddFavor::Initialize	tests/congress.cpp test_emergency_favor	implemented	Supplied Q8 amount and emergency interface query.
+0x23cc8d0	c6::congress::AddFavor::Apply	tests/congress.cpp test_emergency_favor	implemented	Context query supplied by caller. Also exercised by tests/village.cpp favor.
+0x23cc970	c6::congress::AddFavor::Remove	tests/congress.cpp test_emergency_favor	implemented	-
+0x23cc980	c6::congress::AddFavor::SupportsRemove	tests/congress.cpp test_emergency_favor	implemented	-
+0x23d0910	c6::congress::AdjustGovernmentSlotTypeGrantFavor::Initialize	tests/congress.cpp test_culture_effects	implemented	Resolved effect arguments.
+0x23d09d0	c6::congress::AdjustGovernmentSlotTypeGrantFavor::Apply	tests/congress.cpp test_culture_effects	implemented	-
+0x23d0a00	c6::congress::AdjustGovernmentSlotTypeGrantFavor::Remove	tests/congress.cpp test_culture_effects	implemented	-
+0x23d25c0	c6::congress::AdjustPlayerAllianceFavorMultiplier::Initialize	tests/relations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
+0x23d2640	c6::congress::AdjustPlayerAllianceFavorMultiplier::Apply	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x23d2670	c6::congress::AdjustPlayerAllianceFavorMultiplier::Remove	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x23d26a0	c6::congress::AdjustPlayerAllianceFavorMultiplier::SupportsRemove	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x23d2d20	c6::congress::AdjustPlayerBidCostModifier::Initialize	tests/congress.cpp test_favor_effects	implemented	Resolved effect arguments.
+0x23d2da0	c6::congress::AdjustPlayerBidCostModifier::Apply	tests/congress.cpp test_favor_effects	implemented	-
+0x23d2dd0	c6::congress::AdjustPlayerBidCostModifier::Remove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d2e00	c6::congress::AdjustPlayerBidCostModifier::SupportsRemove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d3030	c6::congress::AdjustPlayerBuildingFavor::Initialize	tests/congress.cpp test_culture_effects	implemented	Resolved effect arguments.
+0x23d30f0	c6::congress::AdjustPlayerBuildingFavor::Apply	tests/congress.cpp test_culture_effects	implemented	-
+0x23d3130	c6::congress::AdjustPlayerBuildingFavor::Remove	tests/congress.cpp test_culture_effects	implemented	-
+0x23d3170	c6::congress::AdjustPlayerBuildingFavor::SupportsRemove	tests/congress.cpp test_culture_effects	implemented	-
+0x23d32f0	c6::congress::AdjustPlayerDiplomaticVP::Apply	tests/congress.cpp test_victory_effect	implemented	Caller binds player stats and signal listeners.
+0x23d3380	c6::congress::AdjustPlayerDiplomaticVP::Remove	tests/congress.cpp test_victory_effect	implemented	-
+0x23d3390	c6::congress::AdjustPlayerDiplomaticVP::Initialize	tests/congress.cpp test_victory_effect	implemented	Resolved effect arguments.
+0x23d3430	c6::congress::AdjustPlayerEmergencyFavorModifier::Initialize	tests/congress.cpp test_emergency_favor	implemented	Resolved effect arguments.
+0x23d3510	c6::congress::AdjustPlayerEmergencyFavorModifier::Apply	tests/congress.cpp test_emergency_favor	implemented	-
+0x23d3570	c6::congress::AdjustPlayerEmergencyFavorModifier::Remove	tests/congress.cpp test_emergency_favor	implemented	-
+0x23d35d0	c6::congress::AdjustPlayerEmergencyFavorModifier::SupportsRemove	tests/congress.cpp test_emergency_favor	implemented	-
+0x23d3730	c6::congress::AdjustPlayerExtraFavorPerTurn::Initialize	tests/congress.cpp test_favor_effects	implemented	Resolved effect arguments.
+0x23d37b0	c6::congress::AdjustPlayerExtraFavorPerTurn::Apply	tests/congress.cpp test_favor_effects	implemented	-
+0x23d37e0	c6::congress::AdjustPlayerExtraFavorPerTurn::Remove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d3810	c6::congress::AdjustPlayerExtraFavorPerTurn::SupportsRemove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d3840	c6::congress::AdjustPlayerFavorRefundForSuccessfulResolution::Initialize	tests/congress.cpp test_winner	implemented	Resolved effect arguments.
+0x23d39c0	c6::congress::AdjustPlayerFavorRefundForSuccessfulResolution::Apply	tests/congress.cpp test_winner	implemented	-
+0x23d39f0	c6::congress::AdjustPlayerFavorRefundForSuccessfulResolution::Remove	tests/congress.cpp test_winner	implemented	-
+0x23d3a20	c6::congress::AdjustPlayerFavorRefundForSuccessfulResolution::SupportsRemove	tests/congress.cpp test_winner	implemented	-
+0x23d3ff0	c6::congress::AdjustPlayerPolicyFavor::Initialize	tests/congress.cpp test_culture_effects	implemented	Resolved effect arguments.
+0x23d40b0	c6::congress::AdjustPlayerPolicyFavor::Apply	tests/congress.cpp test_culture_effects	implemented	-
+0x23d40f0	c6::congress::AdjustPlayerPolicyFavor::Remove	tests/congress.cpp test_culture_effects	implemented	-
+0x23d4130	c6::congress::AdjustPlayerPolicyFavor::SupportsRemove	tests/congress.cpp test_culture_effects	implemented	-
+0x23d4db0	c6::congress::AdjustPlayerSendInfluenceTokenFavorByBonusType::Initialize	tests/congress.cpp test_lifecycle	implemented	Resolved effect arguments.
+0x23d4e70	c6::congress::AdjustPlayerSendInfluenceTokenFavorByBonusType::Apply	tests/congress.cpp test_lifecycle	implemented	-
+0x23d4ea0	c6::congress::AdjustPlayerSendInfluenceTokenFavorByBonusType::Remove	tests/congress.cpp test_lifecycle	implemented	-
+0x23d4ed0	c6::congress::AdjustPlayerSendInfluenceTokenFavorByBonusType::SupportsRemove	tests/congress.cpp test_lifecycle	implemented	-
+0x23d4f00	c6::congress::AdjustPlayerSendTradeRouteFavorByBonusType::Initialize	tests/congress.cpp test_lifecycle	implemented	Resolved effect arguments.
+0x23d4fc0	c6::congress::AdjustPlayerSendTradeRouteFavorByBonusType::Apply	tests/congress.cpp test_lifecycle	implemented	-
+0x23d4ff0	c6::congress::AdjustPlayerSendTradeRouteFavorByBonusType::Remove	tests/congress.cpp test_lifecycle	implemented	-
+0x23d5020	c6::congress::AdjustPlayerSendTradeRouteFavorByBonusType::SupportsRemove	tests/congress.cpp test_lifecycle	implemented	-
+0x23d51b0	c6::congress::AdjustPlayerSuzerainFavorByBonusType::Initialize	tests/congress.cpp test_favor_effects	implemented	Resolved effect arguments.
+0x23d5270	c6::congress::AdjustPlayerSuzerainFavorByBonusType::Apply	tests/congress.cpp test_favor_effects	implemented	-
+0x23d52a0	c6::congress::AdjustPlayerSuzerainFavorByBonusType::Remove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d52d0	c6::congress::AdjustPlayerSuzerainFavorByBonusType::SupportsRemove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d5300	c6::congress::AdjustPlayerSuzerainFavorMultiplier::Initialize	tests/congress.cpp test_favor_effects	implemented	Resolved effect arguments.
+0x23d5380	c6::congress::AdjustPlayerSuzerainFavorMultiplier::Apply	tests/congress.cpp test_favor_effects	implemented	-
+0x23d53b0	c6::congress::AdjustPlayerSuzerainFavorMultiplier::Remove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d53e0	c6::congress::AdjustPlayerSuzerainFavorMultiplier::SupportsRemove	tests/congress.cpp test_favor_effects	implemented	-
+0x23d5530	c6::congress::AdjustPlayerTourismFavor::Initialize	tests/congress.cpp test_culture_effects	implemented	Resolved effect arguments.
+0x23d5600	c6::congress::AdjustPlayerTourismFavor::Apply	tests/congress.cpp test_culture_effects	implemented	-
+0x23d5620	c6::congress::AdjustPlayerTourismFavor::Remove	tests/congress.cpp test_culture_effects	implemented	-
+0x23d5640	c6::congress::AdjustPlayerTourismFavor::SupportsRemove	tests/congress.cpp test_culture_effects	implemented	-
+0x23d5670	c6::congress::AdjustPlayerTradeRouteByBonusTypeModifier::Initialize	tests/congress.cpp test_lifecycle	implemented	Resolved effect arguments.
+0x23d5730	c6::congress::AdjustPlayerTradeRouteByBonusTypeModifier::Apply	tests/congress.cpp test_lifecycle	implemented	-
+0x23d5760	c6::congress::AdjustPlayerTradeRouteByBonusTypeModifier::Remove	tests/congress.cpp test_lifecycle	implemented	-
+0x23d5790	c6::congress::AdjustPlayerTradeRouteByBonusTypeModifier::SupportsRemove	tests/congress.cpp test_lifecycle	implemented	-
+0x242ad30	c6::congress::Player::GetEmergencyMemberFavorModifier	tests/congress.cpp test_emergency_favor	implemented	-
+0x242b8a0	c6::congress::Player::ChangeFavorFromGovernmentSlots	tests/congress.cpp test_culture_effects	implemented	-
+0x242c010	c6::congress::Player::ChangeAllianceFavorMultiplier	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x242c1b0	c6::congress::Player::ChangeBidCostModifier	tests/congress.cpp test_favor_effects	implemented	-
+0x242c2e0	c6::congress::Player::ChangeEmergencyMemberFavorModifier	tests/congress.cpp test_emergency_favor	implemented	-
+0x242c300	c6::congress::Player::ChangeEmergencyTargetFavorModifier	tests/congress.cpp test_emergency_favor	implemented	-
+0x242c340	c6::congress::Player::ChangeExtraFavorPerTurn	tests/congress.cpp test_favor_effects	implemented	-
+0x242c8f0	c6::congress::Player::ChangeSuzerainFavorByBonusType	tests/congress.cpp test_favor_effects	implemented	-
+0x242c930	c6::congress::Player::ChangeSuzerainFavorMultiplier	tests/congress.cpp test_favor_effects	implemented	-
+0x242c9b0	c6::congress::Player::ChangeSendTradeRouteByBonusTypeModifier	tests/congress.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
+0x27e3610	c6::congress::Player::GetDiplomaticFavorEnteringCongress	tests/congress.cpp test_lifecycle	implemented	-
 0x280cd40	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
 0x280cdf0	c6::congress::Resolution::GetWinningPlayer	tests/congress.cpp test_targets	implemented	-
 0x280cf20	c6::congress::Discussion::GetPlayerVotes	tests/congress.cpp test_submission	implemented	-
 0x280cf60	c6::congress::Manager::GetLastCongressTurn	tests/congress.cpp test_session_queries	implemented	-
 0x280d040	c6::congress::Resolution::GetSelectedOption	tests/congress.cpp test_resolution	implemented	-
 0x2907860	c6::congress::Resolution::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	-
+0x2a66450	c6::congress::Player::Initialize	tests/congress.cpp test_lifecycle	implemented	Supplied owner, participant flag and table bindings. Archive ID only.
+0x2a664f0	c6::congress::Player::Uninitialize	tests/congress.cpp test_lifecycle	implemented	-
+0x2a66500	c6::congress::Player::Reset	tests/congress.cpp test_lifecycle	implemented	Definition counts and shared envoy and route tables supplied.
 0x2a66690	c6::congress::Player::DoTurn	tests/congress.cpp test_player	implemented	Supplied tracked point value and notification hook
 0x2a667f0	c6::congress::Player::ChangeDiplomaticFavor	tests/congress.cpp test_player	implemented	Reporting via callback
-0x2a668c0	c6::congress::Player::GetDiplomaticFavorPerTurn	tests/congress.cpp test_rates	implemented	Live policies, tourism, buildings, trade and climate when bound. Other sources supplied.
+0x2a668c0	c6::congress::Player::GetDiplomaticFavorPerTurn	tests/congress.cpp test_rates, test_culture_effects and tests/relations.cpp TestDiplomaticFavor	implemented	Live diplomacy, policies, tourism, buildings, trade and climate when bound. Government, influence and city state supplied.
 0x2a66e60	c6::congress::Player::GetResolutionEffectRefundPercent	tests/congress.cpp test_player	implemented	-
 0x2a66ed0	c6::congress::Player::ChangeResolutionEffectRefundPercent	tests/congress.cpp test_player	implemented	-
+0x2a67120	c6::congress::Player::ChangeWantsCongressToMeet	tests/congress.cpp test_lifecycle	implemented	Report via callback.
+0x2a677a0	c6::congress::Player::GetExtraFavorPerTurn	tests/congress.cpp test_favor_effects	implemented	-
+0x2a677b0	c6::congress::Player::GetFavorFromGovernmentSlots	tests/congress.cpp test_culture_effects	implemented	-
+0x2ab88b0	c6::congress::Player::GetAllianceFavorMultiplier	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x2b59780	c6::congress::Player::SetLastTurnConsideredCongress	tests/congress.cpp test_lifecycle	implemented	-
+0x2b59790	c6::congress::Player::SetCongressCompletedTurn	tests/congress.cpp test_lifecycle	implemented	-
 0x2be5250	c6::congress::Rules::GetFavorCostOfVotes	tests/congress.cpp test_costs	implemented	Supported Economic speeds
 0x2be5280	c6::congress::Rules::GetMaxVoteswithFavor	tests/congress.cpp test_costs	implemented	Supported Economic speeds
+0x2be5c60	c6::congress::Player::GetEmergencyTargetFavorModifier	tests/congress.cpp test_emergency_favor	implemented	-
+0x2c0d770	c6::congress::Player::GetSendTradeRouteByBonusTypeModifier	tests/congress.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
 0x2c4a900	c6::congress::Manager::GetWorldCongressHasDiscussions	tests/congress.cpp test_sessions	implemented	-
 0x2c4a980	c6::congress::Manager::CalculateSuzerainFavor	tests/congress.cpp test_rates	implemented	Supplied influence and minor bonus rows
-0x2c4aa80	c6::congress::Manager::CalculateGrievancesFavor	tests/congress.cpp test_rates	implemented	Supplied grievance balances
+0x2c4aa80	c6::congress::Manager::CalculateGrievancesFavor	tests/congress.cpp test_rates and tests/relations.cpp TestDiplomaticFavor	implemented	Live diplomacy when bound, otherwise supplied balances.
 0x2c4ab50	c6::congress::Manager::CalculateCO2Favor	tests/congress.cpp test_rates	implemented	Live climate when bound, otherwise supplied totals.
 0x2c4abd0	c6::congress::Manager::CalculateOriginalCapitalFavor	tests/congress.cpp test_rates	implemented	Supplied city ownership records
 0x2c4ad00	c6::congress::Manager::StoreFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
@@ -50,6 +137,8 @@ rva	implementation	test	status	limits
 0x2c4e360	c6::congress::Discussion::IsNew	tests/congress.cpp test_session_queries	implemented	-
 0x2c4e380	c6::congress::Discussion::SetPlayerVotes	tests/congress.cpp test_submission	implemented	-
 0x2c4e570	c6::congress::Discussion::IsVotingAllowed	tests/congress.cpp test_submission	implemented	-
+0x2c4f010	c6::congress::Player::GetSuzerainFavorMultiplier	tests/congress.cpp test_favor_effects	implemented	-
+0x2c4f020	c6::congress::Player::GetSuzerainFavorByBonusType	tests/congress.cpp test_favor_effects	implemented	-
 0x2c4f0d0	c6::congress::Player::StoreDiplomaticFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
 0x2c4f3e0	c6::congress::RemoveAtRandom	tests/congress.cpp test_regular	implemented	-
 0x2c4f950	c6::congress::Resolution::GetTargetTypeString	tests/congress.cpp test_targets	implemented	-
@@ -242,3 +331,5 @@ rva	implementation	test	status	limits
 0x2c61820	c6::congress::ResolutionTarget::SubmitTarget	tests/congress.cpp test_targets	implemented	UnitOperation target, matching concrete overload with a supplied index
 0x2c61840	c6::congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/congress.cpp test_targets	implemented	UnitOperation target, matching concrete overload
 0x2c61850	c6::congress::ResolutionTarget::GetFinalTargetIndex	tests/congress.cpp test_targets	implemented	UnitOperation target
+0x2d2af20	c6::congress::Player::GetCongressCompletedTurn	tests/congress.cpp test_lifecycle	implemented	-
+0x2d2b2d0	c6::congress::Player::GetLastTurnConsideredCongress	tests/congress.cpp test_lifecycle	implemented	-

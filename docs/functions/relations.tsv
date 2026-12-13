@@ -56,6 +56,12 @@ rva	implementation	test	status	limits
 0x23dc7c0	c6::diplomacy::DisableGrievanceDecay::Apply	tests/relations.cpp TestGrievanceModifiers	implemented	-
 0x23dc7e0	c6::diplomacy::DisableGrievanceDecay::Remove	tests/relations.cpp TestGrievanceModifiers	implemented	-
 0x23dc810	c6::diplomacy::DisableGrievanceDecay::SupportsRemove	tests/relations.cpp TestGrievanceModifiers	implemented	-
+0x23dd500	c6::diplomacy::PlayerAdjustFavorFromDelegations::Initialize	tests/relations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
+0x23dd580	c6::diplomacy::PlayerAdjustFavorFromDelegations::Apply	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x23dd5a0	c6::diplomacy::PlayerAdjustFavorFromDelegations::Remove	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x23dd5e0	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Initialize	tests/relations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
+0x23dd660	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Apply	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x23dd680	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Remove	tests/relations.cpp TestDiplomaticFavor	implemented	-
 0x2421510	c6::diplomacy::PlayerDiplomacy::ChangeAlliedWarWarmongerDiscount	tests/relations.cpp TestWarModifiers	implemented	-
 0x24216e0	c6::diplomacy::PlayerDiplomacy::ChangeJointWarExperienceRange	tests/relations.cpp TestWarModifiers	implemented	-
 0x2421710	c6::diplomacy::PlayerDiplomacy::ChangeJointWarPlunderMultiplier	tests/relations.cpp TestWarModifiers	implemented	-
@@ -78,6 +84,8 @@ rva	implementation	test	status	limits
 0x242bd80	c6::diplomacy::PlayerDiplomacy::ChangeGrievanceDecayModifier	tests/relations.cpp TestGrievanceModifiers	implemented	-
 0x242bdb0	c6::diplomacy::PlayerDiplomacy::ChangeGrievanceGenerationModifier	tests/relations.cpp TestGrievanceModifiers	implemented	-
 0x242d3e0	c6::diplomacy::PlayerDiplomacy::SetGrievanceDecayDisabled	tests/relations.cpp TestGrievanceModifiers	implemented	-
+0x242d6e0	c6::diplomacy::PlayerDiplomacy::ChangeFavorPerDelegation	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x242d710	c6::diplomacy::PlayerDiplomacy::ChangeFavorPerEmbassy	tests/relations.cpp TestDiplomaticFavor	implemented	-
 0x28e1290	c6::diplomacy::PlayerDiplomacy::GetOverallWarWearinessMultiplier	tests/relations.cpp TestWarModifiers	implemented	-
 0x28e12a0	c6::diplomacy::PlayerDiplomacy::GetEnemyWarWearinessMultiplier	tests/relations.cpp TestWarModifiers	implemented	-
 0x28e12b0	c6::diplomacy::PlayerDiplomacy::GetDomesticWarWearinessMultiplier	tests/relations.cpp TestWarModifiers	implemented	-
@@ -142,10 +150,15 @@ rva	implementation	test	status	limits
 0x2aac4e0	c6::diplomacy::PlayerDiplomacy::GetGrievancesFromPlayer	tests/turn.cpp test_bound_congress	implemented	-
 0x2aac520	c6::diplomacy::PlayerDiplomacy::ForgiveGrievancesFromPlayer	tests/relations.cpp TestGrievanceModifiers	implemented	Limited to positive directed grievances, leaves tension alone
 0x2aace40	c6::diplomacy::PlayerDiplomacy::GetDeclaredFriendshipTurn	tests/relations.cpp TestAllianceModifiers	implemented	-
+0x2aaf8e0	c6::diplomacy::PlayerDiplomacy::CalcFavorPerTurnFromAlliances	tests/relations.cpp TestDiplomaticFavor	implemented	Living major IDs and whole global rate supplied.
+0x2ab0e90	c6::diplomacy::PlayerDiplomacy::CalculateFavorPerDelegation	tests/relations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
+0x2ab0f50	c6::diplomacy::PlayerDiplomacy::CalculateFavorPerEmbassy	tests/relations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
 0x2ab7400	c6::diplomacy::PlayerDiplomacy::GetGrievanceGenerationModifier	tests/relations.cpp TestGrievanceModifiers	implemented	-
 0x2ab7420	c6::diplomacy::PlayerDiplomacy::GetMaxWarmongerPercent	tests/relations.cpp TestWarModifiers	implemented	-
 0x2ab8a90	c6::diplomacy::PlayerDiplomacy::GetJointWarExperienceRange	tests/relations.cpp TestWarModifiers	implemented	-
 0x2ab8aa0	c6::diplomacy::PlayerDiplomacy::GetJointWarPlunderMultiplier	tests/relations.cpp TestWarModifiers	implemented	-
+0x2ab8ad0	c6::diplomacy::PlayerDiplomacy::GetFavorPerDelegation	tests/relations.cpp TestDiplomaticFavor	implemented	-
+0x2ab8ae0	c6::diplomacy::PlayerDiplomacy::GetFavorPerEmbassy	tests/relations.cpp TestDiplomaticFavor	implemented	-
 0x2b8d710	c6::diplomacy::DiplomaticRelations::FindBestTechtoStealFromPlayer	tests/relations.cpp TestResearch	implemented	Initialized graph iteration and critical technology flags
 0x2be5b50	c6::diplomacy::PlayerDiplomacy::ChangeNumTilesCultureBombed	tests/relations.cpp TestWarModifiers	implemented	Caller supplies counter changes for valid slots
 0x2c0b740	c6::diplomacy::CountOutgoingRoutesTo	tests/relations.cpp TestPoints	implemented	Bound trade graph with initialized city list

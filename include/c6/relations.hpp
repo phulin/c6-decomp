@@ -31,6 +31,20 @@ struct Relationship {
 };
 
 // Argument values have passed through the effect parameter processor.
+struct PlayerAdjustFavorFromDelegations {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(PlayerDiplomacy&) const;
+    bool Remove(PlayerDiplomacy&) const;
+};
+
+struct PlayerAdjustFavorFromEmbassies {
+    Int amount = 0;
+    bool Initialize(Int amount_q8 = 0);
+    bool Apply(PlayerDiplomacy&) const;
+    bool Remove(PlayerDiplomacy&) const;
+};
+
 struct AdjustPlayerAlliedWarWarmongerDiscount {
     Int discount = 0;
     bool Initialize(Int discount_q8 = 0);

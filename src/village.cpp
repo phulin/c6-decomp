@@ -1,7 +1,7 @@
 #include "c6/village.hpp"
 #include "c6/unit_upgrade.hpp"
 
-#include "c6/congress.hpp"
+#include "c6/congress_effects.hpp"
 #include "c6/espionage.hpp"
 #include "c6/great_people.hpp"
 #include "c6/harvest.hpp"
@@ -318,12 +318,8 @@ bool GrantInfluenceToken::operator()(GoodyHut&, const Subject&) const {
     return false;
 }
 
-// Linux XP2 RVA 0x23cc8d0
 bool AddFavor::operator()(GoodyHut&, const Subject&) const {
-    const Int delta = emergency_modifier
-        ? static_cast<Int>(Hash(amount) * (100u + *emergency_modifier)) / 100 : amount;
-    player.ChangeDiplomaticFavor(delta, -1);
-    return true;
+    return congress::AddFavor{amount, [this] { return emergency; }}.Apply(player);
 }
 
 void GoodyHut::GrantRandomTechs(Int player, Int count) {

@@ -62,6 +62,7 @@ struct Observations {
 struct DiplomaticStep {
     Hash source;
     TrackedValue points;
+    Int priority = 0;
 };
 
 struct History {
@@ -129,6 +130,7 @@ struct Stats {
     void ChangeScienceVictoryPointsPerTurn(Int delta_q8);
     [[nodiscard]] const Int& GetDiplomaticVictoryPoints() const;
     [[nodiscard]] Int& ChangeDiplomaticVictoryPoints();
+    void AddDiplomaticStep(Hash source, Int priority, Int delta_q8);
     void ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int delta);
     void SendDiploVPSignal(Int delta, bool flag) const;
 

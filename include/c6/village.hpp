@@ -112,7 +112,7 @@ struct GrantInfluenceToken {
 struct AddFavor {
     congress::Player& player;
     Int amount;
-    std::optional<Int> emergency_modifier{};
+    bool emergency = false;
     bool operator()(GoodyHut&, const Subject&) const;
 };
 
