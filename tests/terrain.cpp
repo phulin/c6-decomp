@@ -1,5 +1,6 @@
 #include "c6/terrain.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 
@@ -92,6 +93,157 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         return 0;
     }
 };
+
+void corners() {
+    Fixture f;
+    auto& b = f.b;
+    check(&b.GetRandom() == &f.map_rng && !f.map_rng.calls && b.GetFractalFlags() == 1,
+          "map generator stream and horizontal cylinder");
+    std::array<Id, 4> values{20, 21, 22, 23};
+    ShuffleArray({}, f.map_rng);
+    ShuffleArray(values, f.map_rng);
+    check(values == std::array<Id, 4>{20, 23, 21, 22} && f.map_rng.calls == 4 &&
+          f.map_rng.seed == 0xd6651c2c, "shuffle all positions including the last");
+    f.map_rng.Initialize(1);
+    MakeShuffledArray(values, f.map_rng);
+    check(values == std::array<Id, 4>{1, 2, 0, 3} && f.map_rng.seed == 0xc46b9b3d,
+          "initialize before shuffle");
+    constexpr Id directions[]{-1, 0, 5, 4};
+    for (Id seed = 0; seed < 4; ++seed) {
+        f.map_rng.Initialize(seed);
+        const auto* expected = seed == 0 ? &f.p : f.map.GetPlot(f.neighbor(directions[seed]));
+        check(b.GetInlandCorner(f.p) == expected && f.map_rng.calls == 4, "shuffled first choice");
+    }
+    check(!b.HasCoastAtSECorner(*f.map.GetPlot(0, 0)), "missing neighbor is dry");
+    for (Id index : {f.p.index, f.neighbor(1), f.neighbor(2)}) {
+        f.terrain_at(index, 15);
+        check(b.HasCoastAtSECorner(f.p), "three ways to touch water");
+        f.terrain_at(index, 0);
+    }
+    f.terrain_at(f.neighbor(1), 15);
+    f.map_rng.Initialize(0);
+    check(b.GetInlandCorner(f.p) == f.map.GetPlot(f.neighbor(4)), "skip wet corner across seam");
+    for (Id d = 0; d < 6; ++d) f.terrain_at(f.neighbor(d), 15);
+    f.map_rng.Initialize(0);
+    check(!b.GetInlandCorner(f.p) && f.map_rng.calls == 4 && !f.gameplay.calls, "no inland corner");
+    b.SetTerrainType(32, 6, 1);
+    b.SetTerrainType(0, 16, 0);
+    check(f.tile.terrain == 1 && b.SetFeatureType(32, 6, 0, 4) && f.tile.feature == 0 &&
+          f.harvest.feature_plots.at(f.p.index).direction == 4, "wrapped coordinate setters");
+}
+
+void continents() {
+    Fixture f;
+    auto& b = f.b;
+    Boundaries unset;
+    check(unset.north == -1 && unset.south == -1 && unset.east == -1 && unset.west == -1,
+          "empty bounds");
+    check(!b.AddContinentInUse(-1) && !b.GetContinentInUse(-1) && !b.GetContinentInUse(7),
+          "missing continent");
+    auto* row = b.AddContinentInUse(7);
+    check(row == b.AddContinentInUse(7) && row == b.GetContinentInUse(7) &&
+          row->GetBoundaries() == unset, "stable existing continent");
+    unset.north = 4;
+    row->SetBoundaries(unset);
+    check(row->GetBoundaries() == unset, "replace boundaries");
+    b.SetContinentType(f.p, 7);
+    check(b.GetClosestContinentType(f.p.location) == -1, "ring search excludes center");
+    const auto& west = *f.map.GetPlot(f.neighbor(4));
+    f.terrain_at(west.index, 15);
+    b.SetContinentType(west, 8);
+    check(!b.GetContinentInUse(8) && f.yields.plots[west.index].continent == -1, "open sea");
+    f.cities.landmass_sizes[4] = 1;
+    f.cities.plots[west.index].landmass = 4;
+    b.SetContinentType(west, 7);
+    b.SetContinentType(*f.map.GetPlot(3, 3), 7);
+    b.SetContinentType(*f.map.GetPlot(3, 9), 7);
+    const auto bounds = row->GetBoundaries();
+    check(bounds.west == 0 && bounds.east == 31 && bounds.south == 3 && bounds.north == 9 &&
+          f.cities.plots[west.index].continent == 7 && b.GetClosestContinentType(f.p.location) == 7,
+          "lake and raw extrema across wrap");
+    b.SetContinentType(west, -1);
+    check(row->GetBoundaries() == bounds && f.yields.plots[west.index].continent == -1,
+          "removal does not shrink bounds");
+    Id result = -1;
+    b.VisitContinent(west, result);
+    check(result == -1, "unset continent");
+    b.VisitContinent(f.p, result);
+    b.SetContinentType(*f.map.GetPlot(f.neighbor(0)), 5);
+    b.VisitContinent(*f.map.GetPlot(f.neighbor(0)), result);
+    check(result == 7 && b.GetClosestContinentType(f.p.location) == 5, "first match and nearer ring");
+}
+
+void water_search() {
+    Fixture f;
+    auto& b = f.b;
+    using W = WaterSearch;
+    const auto origin = f.p.location;
+    const auto& lake = *f.map.GetPlot(f.neighbor(4));
+    const auto& sea = *f.map.GetPlot(2, 6);
+    f.land.shallow_terrains = {15};
+    f.terrain_at(lake.index, 15);
+    f.terrain_at(sea.index, 16);
+    f.cities.landmass_sizes[2] = 1;
+    f.cities.plots[lake.index].landmass = 2;
+    constexpr Id all = W::sea | W::lake | W::shallow | W::deep;
+    W result;
+    b.VisitWater(f.p, all, result);
+    b.VisitWater(lake, W::deep | W::lake, result);
+    b.VisitWater(sea, W::shallow | W::sea, result);
+    check(!result.first_lake && !result.first_sea, "depth filters");
+    b.VisitWater(lake, all, result);
+    b.VisitWater(sea, all, result);
+    check(result.first_lake == &lake && result.first_sea == &sea, "first of each water kind");
+    check(b.GetClosestWater(origin, W::sea | W::deep, 1) == PlotCoord::Default() &&
+          b.GetClosestWater(origin, all, 2) == lake.location &&
+          b.GetClosestWater(origin, all | W::defer_lake, 2) == sea.location &&
+          b.GetClosestWater(origin, all | W::defer_lake, 1) == lake.location,
+          "positive radius, coast preference and lake fallback");
+    check(b.GetClosestWater(origin, W::sea | W::deep | W::skip_sea, 0) == PlotCoord::Default() &&
+          b.GetClosestWater(origin, all | W::skip_sea | W::defer_lake, -1) == lake.location,
+          "0x20 does not retain a sea fallback");
+    f.terrain_at(f.neighbor(1), 16);
+    const auto* near = f.map.GetPlot(f.neighbor(1));
+    b.VisitWater(*near, all, result);
+    check(result.first_sea == &sea && b.GetClosestWater(origin, all, 0) == near->location &&
+          b.GetClosestWater(origin, all | W::skip_sea, 0) == lake.location, "tie and first match");
+}
+
+void stamping() {
+    Fixture f;
+    auto& b = f.b;
+    b.areas.entries = {{60, false}, {10, false}, {400, true}, {35, false}};
+    check(b.areas.GetCountOfSize(35, true) == 2 && b.areas.GetCountOfSize(35, false) == 3 &&
+          b.areas.GetSizeNthSmallest(1, true) == 60 && b.areas.GetSizeNthSmallest(2, false) == 60 &&
+          b.areas.GetSizeNthSmallest(4, true) == -1 && b.areas.GetSizeNthSmallest(5, false) == -1,
+          "inclusive area cutoff and descending ranks");
+    Id calls = 0;
+    b.recalculate_regions = [&] { ++calls; };
+    b.AnalyzeChokepoints();
+    check(calls == 1, "recalculate regions");
+    std::array<Id, 4> definitions{20, 21, 22, 23};
+    auto expected = definitions;
+    ShuffleContinents(expected, f.map_rng);
+    check(expected == std::array<Id, 4>{20, 23, 21, 22} && f.map_rng.calls == 4,
+          "continent shuffle draws for every entry");
+    std::vector<std::pair<Id, Id>> requests;
+    b.build_continents = [&](Id count, Id minimum, std::span<Id> types) {
+        check(std::ranges::equal(types, expected), "shuffled definition indices");
+        requests.emplace_back(count, minimum);
+    };
+    b.StampContinentsByArea(3, 42, expected);
+    f.map_rng.Initialize(0);
+    b.StampContinents(2, definitions);
+    b.land_plots = 105;
+    f.map_rng.Initialize(0);
+    b.StampContinents(0, definitions);
+    b.land_plots = 512;
+    b.areas.entries.clear();
+    b.StampContinents(2, definitions);
+    check(requests == std::vector<std::pair<Id, Id>>{{3, 42}, {2, 35}, {1, 35}} &&
+          f.map_rng.calls == 8 && !f.gameplay.calls && definitions[1] == 21,
+          "rank fallback, clamped count and failed stamp still consumes map RNG");
+}
 
 void placement() {
     Fixture f;
@@ -304,6 +456,102 @@ void terrain_changes() {
     check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "terrain no RNG");
 }
 
+void river_changes() {
+    Fixture f;
+    auto& b = f.b;
+    const auto& p = f.p;
+    auto& state = b.edges[p.index];
+    f.build.tiles[p.index].area = 3;
+    std::vector<Hash> events;
+    std::vector<Id> directions, counts, flows;
+    b.edge_report = [&](Hash event, PlotCoord from, Id d, PlotCoord to) {
+        check(from == p.location && to == f.map.GetAdjacentPlotLocation(from, d), "river endpoints");
+        events.push_back(event);
+        directions.push_back(d);
+        counts.push_back(b.area_river_edges.at(3));
+        flows.push_back(state.flow[d - 1]);
+    };
+    b.area_river_edges[3] = 0;
+    b.SendRiverChangedEvent(p, 1, true);
+    b.SetNEOfRiver(p, true, 5);
+    b.SetNEOfRiver(p, true, 5);
+    b.SetNEOfRiver(p, true, 255);
+    check(state.flow[2] == -1 && events.size() == 2, "signed flow only edit");
+    b.SetWOfRiver(p, true, 2);
+    b.SetNWOfRiver(p, true, 4);
+    check(state.rivers == 14 && state.river_count == 3 && state.river_crossings == 14 &&
+          f.tile.river && state.flow == std::array<std::int8_t, 3>{2, 4, -1}, "local flags and flows");
+    for (Id d = 1; d <= 3; ++d)
+        check(b.edges[f.neighbor(d)].IsRiverCrossing((d + 3) % 6) &&
+              f.yields.plots[f.neighbor(d)].river, "crossing on other bank");
+    b.SetWOfRiver(p, false, 1);
+    check(events == std::vector<Hash>{0x2d1591e5, 0x2d1591e5, 0x2d1591e5, 0x2d1591e5, 0x932ee748} &&
+          directions == std::vector<Id>{1, 3, 1, 2, 1} && counts == std::vector<Id>{0, 1, 2, 3, 2} &&
+          flows.back() == 2 && state.flow[0] == 1, "report after area update and before flow write");
+    f.game.visibility_disabled = true;
+    b.SetNEOfRiver(p, false, -1);
+    b.SetNWOfRiver(p, false, -1);
+    b.SendRiverChangedEvent(p, 2, false);
+    check(!f.tile.river && !state.rivers && !b.area_river_edges[3] && events.size() == 5,
+          "suppression only affects reports");
+}
+
+void river_membership() {
+    Fixture f;
+    map_turn::RiverManager rivers{f.yields};
+    RiverEdits edit{f.b, rivers};
+    const auto& p = f.p;
+    using D = map_turn::RiverDirection;
+    edit.SetNEOfRiver(p, true, 0);
+    check(f.tile.river && !rivers.GetNumRivers(), "edge without ID");
+    edit.SetNEOfRiver(p, true, 0, 6);
+    edit.SetNWOfRiver(p, true, 3, 6);
+    edit.SetWOfRiver(p, true, 4, 7);
+    check(rivers.GetNumRivers() == 2 && rivers.GetRiverIDAtEdge(p.index, D::southwest) == 6 &&
+          rivers.GetRiverIDAtEdge(p.index, D::southeast) == 6 &&
+          rivers.GetRiverIDAtEdge(p.index, D::east) == 7, "ID binds even when flags are unchanged");
+    f.b.edge_report = [&](Hash, PlotCoord, Id d, PlotCoord) {
+        check(rivers.GetRiverIDAtEdge(p.index, D(d)) != -1, "report before removing membership");
+    };
+    edit.SetWOfRiver(p, false, -1, 6);
+    edit.SetNEOfRiver(p, false, -1);
+    edit.SetNWOfRiver(p, false, -1);
+    edit.SetNWOfRiver(p, false, -1);
+    check(!f.tile.river && rivers.GetRiverIDs(p.index).empty() && rivers.GetNumRivers() == 2 &&
+          !f.gameplay.calls && !f.map_rng.calls, "removal looks up actual ID and keeps river instances");
+}
+
+void cliff_changes() {
+    Fixture f;
+    auto& b = f.b;
+    const auto& p = f.p;
+    for (Id d = 0; d < 6; ++d) f.terrain_at(f.neighbor(d), 15);
+    std::vector<std::pair<Id, Id>> edits;
+    b.edge_report = [&](Hash event, PlotCoord from, Id d, PlotCoord to) {
+        check(to == f.map.GetAdjacentPlotLocation(from, d), "cliff endpoints");
+        check(event == 0x1ee4173a || event == 0xbad6985f, "cliff event");
+        edits.emplace_back(f.map.GetPlotIndex(from), event == 0x1ee4173a ? d : -d);
+    };
+    b.SendCliffChangedEvent(p, 1, true);
+    b.SetWOfCliff(p, true);
+    b.SetNEOfCliff(p, true);
+    b.SetNWOfCliff(p, true);
+    b.SetNWOfCliff(p, true);
+    check(b.edges[p.index].cliff_crossings == 14 && b.edges[f.neighbor(2)].cliff_crossings == 32 &&
+          edits.size() == 4, "refresh both banks once");
+    edits.clear();
+    b.SetCliffOnEdge(nullptr, 1, true);
+    b.SetCliffOnEdge(&p, -1, true);
+    b.SetCliffOnEdge(f.map.GetPlot(0, 15), 3, true);
+    for (Id d = 0; d < 6; ++d) b.SetCliffOnEdge(&p, d, !(d >= 1 && d <= 3));
+    check(edits == std::vector<std::pair<Id, Id>>{{f.neighbor(3), 3}, {p.index, -1}, {p.index, -2},
+          {p.index, -3}, {f.neighbor(1), 1}, {f.neighbor(2), 2}}, "opposite neighbor gate and dispatch");
+    f.game.visibility_disabled = true;
+    b.SetWOfCliff(p, true);
+    b.SendCliffChangedEvent(p, 2, false);
+    check(edits.size() == 6 && b.edges[p.index].cliffs == 2, "suppressed cliff reports");
+}
+
 void crossings() {
     Fixture f;
     auto& b = f.b;
@@ -461,10 +709,17 @@ void volcano_sites() {
 } // namespace
 
 int main() {
+    continents();
+    water_search();
+    stamping();
+    corners();
     placement();
     distances();
     shapes();
     terrain_changes();
+    river_changes();
+    river_membership();
+    cliff_changes();
     crossings();
     features();
     layouts();

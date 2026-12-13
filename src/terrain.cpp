@@ -1,8 +1,11 @@
 #include "c6/terrain.hpp"
+#include "c6/climate.hpp"
+#include "c6/map_generation.hpp"
 #include "c6/pillage.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <stdexcept>
 
 // Linux XP2 RVA 0x293b3e0
@@ -32,6 +35,219 @@ bool contains(const std::vector<Id>& rows, Id type) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x21d5420
+const climate::Manager& Manager::GetCoastalLowlands() const {
+    return lowlands;
+}
+
+// Linux XP2 RVA 0x285fc60
+climate::Manager& Manager::EditCoastalLowlands() {
+    return lowlands;
+}
+
+// Linux XP2 RVA 0x2974540
+void Manager::FloodCoast(Id type, Id event) {
+    EditCoastalLowlands().FloodCoast(type, event);
+}
+
+// Linux XP2 RVA 0x2974560
+void Manager::SubmergeCoast(Id type, Id event) {
+    EditCoastalLowlands().SubmergeCoast(type, event);
+}
+
+// Linux XP2 RVA 0x2d14690
+Random& Builder::GetRandom() const {
+    return initialization::Generator::GetRandom(world.build.game.grants.game);
+}
+
+// Linux XP2 RVA 0x2d57e00
+void ShuffleArray(std::span<Id> values, Random& random) {
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        const auto offset = random.Get(std::uint16_t(values.size() - i));
+        if (offset) std::swap(values[i], values[i + offset]);
+    }
+}
+
+// Linux XP2 RVA 0x2d57890
+void MakeShuffledArray(std::span<Id> values, Random& random) {
+    std::iota(values.begin(), values.end(), 0);
+    ShuffleArray(values, random);
+}
+
+// Linux XP2 RVA 0x2d16920
+bool Builder::HasCoastAtSECorner(const Plot& p) const {
+    const auto& rules = world.build.yields;
+    if (rules.plots.at(p.index).IsWater(rules.defs)) return true;
+    for (Id d : {1, 2}) {
+        const auto* other = rules.map.GetAdjacentPlot(p.location, d);
+        if (other && rules.plots.at(other->index).IsWater(rules.defs)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d16800
+const Plot* Builder::GetInlandCorner(const Plot& p) const {
+    std::array<Id, 4> order;
+    MakeShuffledArray(order, GetRandom());
+    const auto& map = world.build.yields.map;
+    constexpr Id directions[]{-1, 0, 5, 4};
+    for (Id index : order) {
+        const auto* other = index == 0 ? map.GetPlot(p.location)
+                                      : map.GetAdjacentPlot(p.location, directions[index]);
+        if (other && !HasCoastAtSECorner(*other)) return other;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2cec430
+Boundaries::Boundaries() : north(-1), south(-1), east(-1), west(-1) {}
+
+// Linux XP2 RVA 0x2cc4af0
+const Boundaries& Continent::GetBoundaries() const { return boundaries; }
+
+// Linux XP2 RVA 0x2d01890
+void Continent::SetBoundaries(const Boundaries& value) { boundaries = value; }
+
+// Linux XP2 RVA 0x2a48370
+Continent* Builder::GetContinentInUse(Id type) {
+    if (type == -1) return nullptr;
+    const auto it = std::ranges::find(continents, type, &Continent::type);
+    return it == continents.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2a483e0
+Continent* Builder::AddContinentInUse(Id type) {
+    if (type == -1) return nullptr;
+    if (auto* previous = GetContinentInUse(type)) return previous;
+    continents.push_back({type});
+    return &continents.back();
+}
+
+// Linux XP2 RVA 0x2d159f0
+void Builder::SetContinentType(const Plot& p, Id type) {
+    auto& rules = world.build.yields;
+    auto& plot = rules.plots.at(p.index);
+    if (plot.IsWater(rules.defs) && !land.IsLake(p)) type = -1;
+    plot.continent = type;
+    world.build.game.plots.at(p.index).continent = type;
+    auto* continent = AddContinentInUse(type);
+    if (!continent) return;
+    auto bounds = continent->GetBoundaries();
+    const auto [x, y] = p.location;
+    if (bounds.west == -1 || x < bounds.west) bounds.west = x;
+    if (bounds.east == -1 || x > bounds.east) bounds.east = x;
+    if (bounds.south == -1 || y < bounds.south) bounds.south = y;
+    if (bounds.north == -1 || y > bounds.north) bounds.north = y;
+    continent->SetBoundaries(bounds);
+}
+
+namespace {
+Id search_radius(const Map& map) {
+    const Id size = std::max(map.GetGridWidth(), map.GetGridHeight());
+    return size / 2 + (size & 1);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2d19770
+void Builder::VisitContinent(const Plot& p, Id& result) const {
+    if (result != -1) return;
+    const Id type = world.build.yields.plots.at(p.index).GetContinentType();
+    if (type != -1) result = type;
+}
+
+// Linux XP2 RVA 0x2d17090
+Id Builder::GetClosestContinentType(PlotCoord origin) const {
+    const auto& map = world.build.yields.map;
+    const Id limit = search_radius(map);
+    Id result = -1;
+    for (Id ring = 1; ring <= limit && result == -1; ++ring)
+        map.IterateRing(origin, ring, [&](const Plot* p) { VisitContinent(*p, result); });
+    return result;
+}
+
+// Linux XP2 RVA 0x2d19880
+void Builder::VisitWater(const Plot& p, Id options, WaterSearch& result) const {
+    const auto& rules = world.build.yields;
+    const auto& tile = rules.plots.at(p.index);
+    if (!tile.IsWater(rules.defs)) return;
+    const bool lake = land.IsLake(p);
+    auto& first = lake ? result.first_lake : result.first_sea;
+    if (!(options & (lake ? WaterSearch::lake : WaterSearch::sea)) || first) return;
+    const bool shallow = land.shallow_terrains.contains(tile.terrain);
+    if (options & (shallow ? WaterSearch::shallow : WaterSearch::deep)) first = &p;
+}
+
+// Linux XP2 RVA 0x2d17170
+PlotCoord Builder::GetClosestWater(PlotCoord origin, Id options, Id maximum) const {
+    const auto& map = world.build.yields.map;
+    Id limit = search_radius(map);
+    if (maximum > 0) limit = std::min(limit, maximum);
+    const Plot* fallback = nullptr;
+    for (Id ring = 1; ring <= limit; ++ring) {
+        WaterSearch found;
+        map.IterateRing(origin, ring, [&](const Plot* p) { VisitWater(*p, options, found); });
+        if (found.first_sea && !(options & WaterSearch::skip_sea)) return found.first_sea->location;
+        // The 0x20 path also reads the lake slot at 0x2d172bd.
+        if (!found.first_lake) continue;
+        if (!(options & WaterSearch::defer_lake)) return found.first_lake->location;
+        if (!fallback) fallback = found.first_lake;
+    }
+    return fallback ? fallback->location : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x2cec700
+Id Areas::GetCountOfSize(Id minimum, bool land_only) const {
+    return Id(std::ranges::count_if(entries, [&](const Area& area) {
+        return area.plots >= minimum && (!land_only || !area.water);
+    }));
+}
+
+// Linux XP2 RVA 0x2cec970
+Id Areas::GetSizeNthSmallest(Id rank, bool land_only) const {
+    if (rank <= 0 || rank > std::ssize(entries)) return -1;
+    std::vector<Id> sizes;
+    for (const auto& area : entries)
+        if (!land_only || !area.water) sizes.push_back(area.plots);
+    if (rank > std::ssize(sizes)) return -1;
+    // The comparator at 0x2cecfe0 orders larger plot counts first.
+    std::ranges::sort(sizes, std::greater{});
+    return sizes[rank - 1];
+}
+
+// Linux XP2 RVA 0x2d173c0
+void Builder::AnalyzeChokepoints() {
+    recalculate_regions();
+}
+
+// Linux XP2 RVA 0x2d19af0
+void ShuffleContinents(std::span<Id> values, Random& random) {
+    ShuffleArray(values, random);
+}
+
+// Linux XP2 RVA 0x2d17620
+void Builder::StampContinentsByArea(Id count, Id minimum, std::span<Id> types) {
+    build_continents(count, minimum, types);
+}
+
+// Linux XP2 RVA 0x2d173e0
+void Builder::StampContinents(Id count, std::span<const Id> definitions) {
+    count = std::max(count, 1);
+    std::vector<Id> types(definitions.begin(), definitions.end());
+    ShuffleContinents(types, GetRandom());
+    Id minimum = land_plots / count / 3;
+    if (areas.GetCountOfSize(minimum, true) == 0) {
+        minimum = areas.GetSizeNthSmallest(count, true);
+        if (minimum == -1 || areas.GetCountOfSize(minimum, true) < count) return;
+    }
+    StampContinentsByArea(count, minimum, types);
+}
+
+// Linux XP2 RVA 0x2d17390
+Id Builder::GetFractalFlags() const {
+    const auto& map = world.build.yields.map;
+    return Id(map.IsWrapX()) + 2 * Id(map.IsWrapY());
+}
 
 // Linux XP2 RVA 0x2cce650
 FeatureParam::FeatureParam(Id type) : type(type), direction(-1) {}
@@ -306,6 +522,122 @@ void Builder::UpdateCliffCrossing(const Plot& p) {
     for (Id d = 0; d < 6; ++d) UpdateCliffCrossing(p, d);
 }
 
+// Linux XP2 RVA 0x2d16ac0
+void Builder::SendRiverChangedEvent(const Plot& p, Id d, bool added) const {
+    if (world.visibility.AreVisibilityUpdateMessagesDisabled()) return;
+    const auto to = world.build.yields.map.GetAdjacentPlotLocation(p.location, d);
+    if (edge_report) edge_report(added ? 0x2d1591e5 : 0x932ee748, p.location, d, to);
+}
+
+void Builder::SetRiver(const Plot& p, Id d, bool present, Id flow) {
+    auto& state = edges[p.index];
+    const auto mask = edge_bit(d);
+    auto& previous = state.flow[d - 1];
+    if (bool(state.rivers & mask) != present) {
+        state.rivers ^= mask;
+        UpdateRiverCrossing(p);
+        const auto& map = world.build.yields.map;
+        for (Id i = 0; i < 6; ++i)
+            if (const auto* other = map.GetAdjacentPlot(p.location, i)) UpdateRiverCrossing(*other);
+        const Id area = world.build.tiles.at(p.index).area;
+        if (area != -1) area_river_edges[area] = add(area_river_edges[area], present ? 1 : -1);
+        SendRiverChangedEvent(p, d, present);
+    } else if (previous == flow) return;
+    previous = std::int8_t(flow);
+}
+
+// Linux XP2 RVA 0x2d169c0
+void Builder::SetNEOfRiver(const Plot& p, bool present, Id flow) {
+    SetRiver(p, 3, present, flow);
+}
+
+// Linux XP2 RVA 0x2d16b50
+void Builder::SetWOfRiver(const Plot& p, bool present, Id flow) {
+    SetRiver(p, 1, present, flow);
+}
+
+// Linux XP2 RVA 0x2d16c50
+void Builder::SetNWOfRiver(const Plot& p, bool present, Id flow) {
+    SetRiver(p, 2, present, flow);
+}
+
+void RiverEdits::UpdateMembership(const Plot& p, map_turn::RiverDirection d,
+                                  bool present, std::optional<Id> id) {
+    if (present) {
+        if (id && rivers.AddRiver(*id)) rivers.AddRiverEdge(p.index, d, *id);
+    } else {
+        const Id old = rivers.GetRiverIDAtEdge(p.index, d);
+        if (old != -1) rivers.RemoveRiverEdge(p.index, d, old);
+    }
+}
+
+// Linux XP2 RVA 0x2ccde60
+void RiverEdits::SetNEOfRiver(const Plot& p, bool present, Id flow, std::optional<Id> river) {
+    builder.SetNEOfRiver(p, present, flow);
+    UpdateMembership(p, map_turn::RiverDirection::southwest, present, river);
+}
+
+// Linux XP2 RVA 0x2ccdf70
+void RiverEdits::SetWOfRiver(const Plot& p, bool present, Id flow, std::optional<Id> river) {
+    builder.SetWOfRiver(p, present, flow);
+    UpdateMembership(p, map_turn::RiverDirection::east, present, river);
+}
+
+// Linux XP2 RVA 0x2cce080
+void RiverEdits::SetNWOfRiver(const Plot& p, bool present, Id flow, std::optional<Id> river) {
+    builder.SetNWOfRiver(p, present, flow);
+    UpdateMembership(p, map_turn::RiverDirection::southeast, present, river);
+}
+
+// Linux XP2 RVA 0x2d16df0
+void Builder::SendCliffChangedEvent(const Plot& p, Id d, bool added) const {
+    if (world.visibility.AreVisibilityUpdateMessagesDisabled()) return;
+    const auto to = world.build.yields.map.GetAdjacentPlotLocation(p.location, d);
+    if (edge_report) edge_report(added ? 0x1ee4173a : 0xbad6985f, p.location, d, to);
+}
+
+void Builder::SetCliff(const Plot& p, Id d, bool present) {
+    auto& state = edges[p.index];
+    const auto mask = edge_bit(d);
+    if (bool(state.cliffs & mask) == present) return;
+    state.cliffs ^= mask;
+    UpdateCliffCrossing(p);
+    if (const auto* other = world.build.yields.map.GetAdjacentPlot(p.location, d))
+        UpdateCliffCrossing(*other);
+    SendCliffChangedEvent(p, d, present);
+}
+
+// Linux XP2 RVA 0x2d16d50
+void Builder::SetNEOfCliff(const Plot& p, bool present) {
+    SetCliff(p, 3, present);
+}
+
+// Linux XP2 RVA 0x2d16e80
+void Builder::SetWOfCliff(const Plot& p, bool present) {
+    SetCliff(p, 1, present);
+}
+
+// Linux XP2 RVA 0x2d16f20
+void Builder::SetNWOfCliff(const Plot& p, bool present) {
+    SetCliff(p, 2, present);
+}
+
+// Linux XP2 RVA 0x2d16fc0
+void Builder::SetCliffOnEdge(const Plot* p, Id direction, bool present) {
+    if (!p || direction == -1) return;
+    const auto opposite = Hexspace::Direction::TurnAround(direction);
+    const auto* other = world.build.yields.map.GetAdjacentPlot(p->location, opposite);
+    if (!other) return;
+    switch (direction) {
+    case 0: SetNEOfCliff(*other, present); break;
+    case 1: SetWOfCliff(*p, present); break;
+    case 2: SetNWOfCliff(*p, present); break;
+    case 3: SetNEOfCliff(*p, present); break;
+    case 4: SetWOfCliff(*other, present); break;
+    case 5: SetNWOfCliff(*other, present); break;
+    }
+}
+
 void Builder::ClearEdges(const Plot& p, bool rivers) {
     const auto& map = world.build.yields.map;
     Id removed = 0;
@@ -379,6 +711,11 @@ bool Builder::ApplyTerrainType(const Plot* p, Id key) {
         !world.reveal.CanHaveResource(p, plot.resource, true, land))
         world.SetResourceType(*p, -1, 0);
     return true;
+}
+
+// Linux XP2 RVA 0x2d146a0
+void Builder::SetTerrainType(Id x, Id y, Id terrain) {
+    SetTerrainType(world.build.yields.map.GetPlot(x, y), terrain);
 }
 
 // Linux XP2 RVA 0x2d146e0
@@ -517,6 +854,12 @@ bool Builder::SetFeatureType(const Plot& p, Id feature, Id direction) {
 // Linux XP2 RVA 0x2d15ea0
 bool Builder::SetFeatureType(const Plot& p, FeatureParam param) {
     return ApplyFeatureType(p, param, 0);
+}
+
+// Linux XP2 RVA 0x2d15af0
+bool Builder::SetFeatureType(Id x, Id y, Id type, Id direction) {
+    const auto* plot = world.build.yields.map.GetPlot(x, y);
+    return plot && SetFeatureType(*plot, type, direction);
 }
 
 // Linux XP2 RVA 0x2d15e60

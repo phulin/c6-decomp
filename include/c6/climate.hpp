@@ -361,8 +361,8 @@ struct Manager : ClimateData {
     void SetSubmerged(Int plot, bool value);
     void FloodTile(Int plot);
     void SubmergeTile(Int plot);
-    void FloodCoast(Int type);
-    void SubmergeCoast(Int type);
+    void FloodCoast(Int type, Int event = -1);
+    void SubmergeCoast(Int type, Int event = -1);
     // False leaves unsupported event operators for the caller.
     bool TriggerEvent(const world::PossibleEvent& event);
 };

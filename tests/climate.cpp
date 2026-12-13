@@ -2,6 +2,7 @@
 
 #include "c6/plot_yield.hpp"
 #include "c6/stats.hpp"
+#include "c6/terrain.hpp"
 
 #include <iostream>
 #include <limits>
@@ -384,6 +385,19 @@ void ice_and_flags() {
           "unchanged and missing ignored, generating suppresses reports alone");
 }
 
+void terrain_lowlands() {
+    Fixture f;
+    terrain::Manager m{f.climate};
+    const auto& model = m.GetCoastalLowlands();
+    check(&model == &f.climate && &m.EditCoastalLowlands() == &model, "one lowland component");
+    m.EditCoastalLowlands().lowlands = {{3, 0}, {2, 1}};
+    m.FloodCoast(2, 7);
+    check(model.IsFlooded(1) && !model.IsFlooded(0) && model.tiles_flooded == 1, "flood by type");
+    m.SubmergeCoast(2, 8);
+    check(!model.IsFlooded(1) && model.IsSubmerged(1) && !model.IsSubmerged(0) &&
+          model.tiles_flooded == 0 && model.tiles_submerged == 1, "submerge the same lowland");
+}
+
 void coastline() {
     Fixture f;
     auto& c = f.climate;
@@ -506,6 +520,7 @@ int main() {
         turns();
         forecast_gates();
         ice_and_flags();
+        terrain_lowlands();
         coastline();
         sea_level();
     } catch (const std::exception& e) {

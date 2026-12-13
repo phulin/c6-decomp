@@ -4,11 +4,27 @@
 #include "c6/map_turn.hpp"
 #include "c6/wonders.hpp"
 
+#include <span>
+
+namespace c6::climate { struct Manager; }
+
 namespace c6::terrain {
 
 using builder::Hash;
 using builder::Id;
 using builder::Plot;
+
+struct Manager {
+    // The existing climate component holds the live lowland model and handler.
+    climate::Manager& lowlands;
+    [[nodiscard]] const climate::Manager& GetCoastalLowlands() const;
+    [[nodiscard]] climate::Manager& EditCoastalLowlands();
+    void FloodCoast(Id type, Id event);
+    void SubmergeCoast(Id type, Id event);
+};
+
+void ShuffleArray(std::span<Id> values, Random&);
+void MakeShuffledArray(std::span<Id> values, Random&);
 
 struct FeatureParam {
     Id type, direction;
@@ -37,8 +53,39 @@ struct Edges {
     // Each plot stores only edges in directions 1, 2, 3. Crossing masks cover all six.
     std::uint8_t rivers = 0, cliffs = 0;
     std::int8_t river_count = 0, river_crossings = 0, cliff_crossings = 0;
+    // Flow bytes for the local east, southeast and southwest edges.
+    std::array<std::int8_t, 3> flow{-1, -1, -1};
     [[nodiscard]] bool IsRiverCrossing(Id direction) const;
 };
+
+struct Boundaries {
+    Id north, south, east, west;
+    Boundaries();
+    bool operator==(const Boundaries&) const = default;
+};
+
+struct Continent {
+    Id type = -1;
+    Boundaries boundaries{};
+    [[nodiscard]] const Boundaries& GetBoundaries() const;
+    void SetBoundaries(const Boundaries&);
+};
+
+struct Areas {
+    struct Area { Id plots; bool water; };
+    std::vector<Area> entries{};
+    [[nodiscard]] Id GetCountOfSize(Id minimum, bool land_only) const;
+    [[nodiscard]] Id GetSizeNthSmallest(Id rank, bool land_only) const;
+};
+
+struct WaterSearch {
+    static constexpr Id sea = 1, lake = 2, shallow = 4, deep = 8;
+    static constexpr Id defer_lake = 16, skip_sea = 32;
+    const Plot* first_lake = nullptr;
+    const Plot* first_sea = nullptr;
+};
+
+void ShuffleContinents(std::span<Id> values, Random&);
 
 struct Builder {
     harvest::World& world;
@@ -58,6 +105,26 @@ struct Builder {
     std::function<void(world::Volcano&)> store_volcano_data{};
     std::function<std::uint16_t()> allocate_layout{};
 
+    std::vector<Continent> continents{};
+    Areas areas{};
+    std::function<void()> recalculate_regions{};
+    std::function<void(Id, Id, std::span<Id>)> build_continents{};
+    [[nodiscard]] Continent* GetContinentInUse(Id type);
+    Continent* AddContinentInUse(Id type);
+    void SetContinentType(const Plot&, Id type);
+    void VisitContinent(const Plot&, Id& result) const;
+    [[nodiscard]] Id GetClosestContinentType(PlotCoord) const;
+    void VisitWater(const Plot&, Id options, WaterSearch&) const;
+    [[nodiscard]] PlotCoord GetClosestWater(PlotCoord, Id options, Id maximum) const;
+    void AnalyzeChokepoints();
+    void StampContinents(Id count, std::span<const Id> definitions);
+    void StampContinentsByArea(Id count, Id minimum, std::span<Id> types);
+
+    [[nodiscard]] Random& GetRandom() const;
+    [[nodiscard]] const Plot* GetInlandCorner(const Plot&) const;
+    [[nodiscard]] bool HasCoastAtSECorner(const Plot&) const;
+    [[nodiscard]] Id GetFractalFlags() const;
+
     [[nodiscard]] bool IsRiverSide(const Plot&) const;
     [[nodiscard]] bool IsRiverAdjacent(const Plot&) const;
     [[nodiscard]] bool NaturalWonderDistanceCheck(const Plot&, Id feature) const;
@@ -74,12 +141,22 @@ struct Builder {
     [[nodiscard]] bool FourParallelogram(PlotCoord, FeatureParam, FeatureCheckOptions, std::vector<Id>&) const;
     [[nodiscard]] bool HasAdjacentLake(const std::vector<Id>&) const;
 
+    void SendRiverChangedEvent(const Plot&, Id direction, bool added) const;
+    void SetNEOfRiver(const Plot&, bool present, Id flow);
+    void SetWOfRiver(const Plot&, bool present, Id flow);
+    void SetNWOfRiver(const Plot&, bool present, Id flow);
+    void SendCliffChangedEvent(const Plot&, Id direction, bool added) const;
+    void SetNEOfCliff(const Plot&, bool present);
+    void SetWOfCliff(const Plot&, bool present);
+    void SetNWOfCliff(const Plot&, bool present);
+    void SetCliffOnEdge(const Plot*, Id direction, bool present);
     void UpdateRiverCrossing(const Plot&, Id direction);
     void UpdateRiverCrossing(const Plot&);
     void UpdateCliffCrossing(const Plot&, Id direction);
     void UpdateCliffCrossing(const Plot&);
     bool ApplyTerrainType(const Plot*, Id terrain);
     void SetTerrainType(const Plot*, Id terrain);
+    void SetTerrainType(Id x, Id y, Id terrain);
 
     void AddVolcano(Id plot);
     void AddNaturalWonderVolcano(const std::vector<Id>&, Id feature);
@@ -91,10 +168,26 @@ struct Builder {
     bool SetFeatureType(const Plot&, Id feature, Id direction);
     bool SetFeatureType(const Plot&, FeatureParam);
     bool SetFeatureType(Id x, Id y, FeatureParam);
+    bool SetFeatureType(Id x, Id y, Id type, Id direction);
 
 private:
+    void SetRiver(const Plot&, Id direction, bool present, Id flow);
+    void SetCliff(const Plot&, Id direction, bool present);
     void ClearEdges(const Plot&, bool rivers);
     [[nodiscard]] Id FindFeature(Id key) const;
+};
+
+// Script operations after argument conversion. River membership is separate
+// from the edge flags, even for a repeated edit of the same edge.
+struct RiverEdits {
+    Builder& builder;
+    map_turn::RiverManager& rivers;
+    void SetNEOfRiver(const Plot&, bool present, Id flow, std::optional<Id> river = {});
+    void SetWOfRiver(const Plot&, bool present, Id flow, std::optional<Id> river = {});
+    void SetNWOfRiver(const Plot&, bool present, Id flow, std::optional<Id> river = {});
+
+private:
+    void UpdateMembership(const Plot&, map_turn::RiverDirection, bool present, std::optional<Id> river);
 };
 
 } // namespace c6::terrain

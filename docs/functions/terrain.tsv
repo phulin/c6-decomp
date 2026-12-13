@@ -1,16 +1,34 @@
 rva	implementation	test	status	limits
+0x21d5420	c6::terrain::Manager::GetCoastalLowlands	tests/climate.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
 0x26b0f80	c6::terrain::Edges::IsRiverCrossing	tests/terrain.cpp placement	implemented	Signed crossing mask.
+0x285fc60	c6::terrain::Manager::EditCoastalLowlands	tests/climate.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
 0x293b3e0	c6::harvest::FeaturePlot::SetDirection	tests/terrain.cpp features	implemented	Optional direction property.
+0x2974540	c6::terrain::Manager::FloodCoast	tests/climate.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
+0x2974560	c6::terrain::Manager::SubmergeCoast	tests/climate.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
+0x2a48370	c6::terrain::Builder::GetContinentInUse	tests/terrain.cpp continents	implemented	-
+0x2a483e0	c6::terrain::Builder::AddContinentInUse	tests/terrain.cpp continents	implemented	-
 0x2bc9c10	c6::terrain::Builder::UpdateRiverCrossing	tests/terrain.cpp crossings	implemented	Directional overload with supplied masks and signed count.
 0x2bc9d40	c6::terrain::Builder::UpdateRiverCrossing	tests/terrain.cpp crossings	implemented	All directions.
 0x2bc9e80	c6::terrain::Builder::IsRiverSide	tests/terrain.cpp placement	implemented	Initialized crossing masks.
 0x2bc9f10	c6::terrain::Builder::IsRiverAdjacent	tests/terrain.cpp placement	implemented	Live yield plot flags.
 0x2bca080	c6::terrain::Builder::UpdateCliffCrossing	tests/terrain.cpp crossings	implemented	Directional overload.
 0x2bca190	c6::terrain::Builder::UpdateCliffCrossing	tests/terrain.cpp crossings	implemented	All directions.
+0x2cc4af0	c6::terrain::Continent::GetBoundaries	tests/terrain.cpp continents	implemented	-
+0x2ccde60	c6::terrain::RiverEdits::SetNEOfRiver	tests/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
+0x2ccdf70	c6::terrain::RiverEdits::SetWOfRiver	tests/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
+0x2cce080	c6::terrain::RiverEdits::SetNWOfRiver	tests/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
 0x2cce650	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Single argument.
 0x2cce680	c6::terrain::FeatureParam::FeatureParam	tests/terrain.cpp placement	implemented	Explicit direction.
+0x2cec430	c6::terrain::Boundaries::Boundaries	tests/terrain.cpp continents	implemented	-
+0x2cec700	c6::terrain::Areas::GetCountOfSize	tests/terrain.cpp stamping	implemented	Supplied area counts.
+0x2cec970	c6::terrain::Areas::GetSizeNthSmallest	tests/terrain.cpp stamping	implemented	Positive rank. Supplied area counts.
+0x2d01890	c6::terrain::Continent::SetBoundaries	tests/terrain.cpp continents	implemented	-
+0x2d14690	c6::terrain::Builder::GetRandom	tests/terrain.cpp corners	implemented	-
+0x2d146a0	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp corners	implemented	Coordinate overload.
 0x2d146e0	c6::terrain::Builder::SetTerrainType	tests/terrain.cpp terrain_changes	implemented	Report and appeal hooks.
 0x2d14770	c6::terrain::Builder::ApplyTerrainType	tests/terrain.cpp terrain_changes, crossings	implemented	Initialized counts, map and edge state. Impassability cleanup remains a harvest callback.
+0x2d159f0	c6::terrain::Builder::SetContinentType	tests/terrain.cpp continents	implemented	-
+0x2d15af0	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp corners	implemented	Coordinate and direction overload for valid plots.
 0x2d15b30	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features, layouts	implemented	Direction overload.
 0x2d15b60	c6::terrain::Builder::ApplyFeatureType	tests/terrain.cpp features, layouts	implemented	Shared with harvest clearance. Supply subscribers and impassability cleanup.
 0x2d15e60	c6::terrain::Builder::SetFeatureType	tests/terrain.cpp features	implemented	Coordinate overload for valid plots.
@@ -18,6 +36,23 @@ rva	implementation	test	status	limits
 0x2d15eb0	c6::terrain::Builder::SetMultiTiledFeatureType	tests/terrain.cpp layouts	implemented	Origin overload.
 0x2d162b0	c6::terrain::Builder::GetMultiTileFeaturePlotList	tests/terrain.cpp shapes	implemented	Custom World Builder placement uses a supplied query.
 0x2d16610	c6::terrain::Builder::SetMultiTiledFeatureType	tests/terrain.cpp layouts	implemented	Valid plot list. Supply recycled allocation order when required.
+0x2d16800	c6::terrain::Builder::GetInlandCorner	tests/terrain.cpp corners	implemented	-
+0x2d16920	c6::terrain::Builder::HasCoastAtSECorner	tests/terrain.cpp corners	implemented	-
+0x2d169c0	c6::terrain::Builder::SetNEOfRiver	tests/terrain.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16ac0	c6::terrain::Builder::SendRiverChangedEvent	tests/terrain.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16b50	c6::terrain::Builder::SetWOfRiver	tests/terrain.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16c50	c6::terrain::Builder::SetNWOfRiver	tests/terrain.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16d50	c6::terrain::Builder::SetNEOfCliff	tests/terrain.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16df0	c6::terrain::Builder::SendCliffChangedEvent	tests/terrain.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16e80	c6::terrain::Builder::SetWOfCliff	tests/terrain.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16f20	c6::terrain::Builder::SetNWOfCliff	tests/terrain.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16fc0	c6::terrain::Builder::SetCliffOnEdge	tests/terrain.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d17090	c6::terrain::Builder::GetClosestContinentType	tests/terrain.cpp continents	implemented	-
+0x2d17170	c6::terrain::Builder::GetClosestWater	tests/terrain.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
+0x2d17390	c6::terrain::Builder::GetFractalFlags	tests/terrain.cpp corners	implemented	-
+0x2d173c0	c6::terrain::Builder::AnalyzeChokepoints	tests/terrain.cpp stamping	implemented	Supply region recalculation.
+0x2d173e0	c6::terrain::Builder::StampContinents	tests/terrain.cpp stamping	implemented	Resolved map and continent definitions. Supply area counts and region building.
+0x2d17620	c6::terrain::Builder::StampContinentsByArea	tests/terrain.cpp stamping	implemented	Supply region building.
 0x2d17660	c6::terrain::Builder::CanHaveFeature	tests/terrain.cpp placement	implemented	Index overload.
 0x2d176c0	c6::terrain::Builder::CanHaveFeature	tests/terrain.cpp placement, distances, shapes	implemented	Supply resolved definition lists, map and landmass state.
 0x2d17d50	c6::terrain::Builder::NaturalWonderDistanceCheck	tests/terrain.cpp distances	implemented	-
@@ -29,6 +64,11 @@ rva	implementation	test	status	limits
 0x2d19020	c6::terrain::Builder::FourL	tests/terrain.cpp shapes	implemented	-
 0x2d19260	c6::terrain::Builder::FourParallelogram	tests/terrain.cpp shapes	implemented	-
 0x2d195a0	c6::terrain::Builder::HasAdjacentLake	tests/terrain.cpp shapes	implemented	Logical scan result. Native callers discard it.
+0x2d19770	c6::terrain::Builder::VisitContinent	tests/terrain.cpp continents	implemented	-
+0x2d19880	c6::terrain::Builder::VisitWater	tests/terrain.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
+0x2d19af0	c6::terrain::ShuffleContinents	tests/terrain.cpp stamping	implemented	-
+0x2d57890	c6::terrain::MakeShuffledArray	tests/terrain.cpp corners	implemented	-
+0x2d57e00	c6::terrain::ShuffleArray	tests/terrain.cpp corners	implemented	-
 0x2dd3dd0	c6::terrain::Builder::AddVolcano	tests/terrain.cpp volcano_sites	implemented	Supply StoreVolcanoData.
 0x2dd6dc0	c6::terrain::Builder::AddNaturalWonderVolcano	tests/terrain.cpp volcano_sites	implemented	Logical list kind and index.
 0x2dd8310	c6::terrain::Builder::OnFeatureChanged	tests/terrain.cpp volcano_sites	implemented	Single plot. Resolved XP2 definition.

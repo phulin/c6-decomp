@@ -539,7 +539,7 @@ void Manager::SubmergeTile(Int plot) {
 }
 
 // Linux XP2 RVA 0x2deead0
-void Manager::FloodCoast(Int type) {
+void Manager::FloodCoast(Int type, Int /*event*/) {
     // ComponentID compares its packed bits, with the instance ID in the high word.
     std::set<std::pair<std::uint32_t, Int>> protected_cities;
     for (const auto& row : lowlands) {
@@ -563,7 +563,7 @@ void Manager::FloodCoast(Int type) {
 }
 
 // Linux XP2 RVA 0x2def3f0
-void Manager::SubmergeCoast(Int type) {
+void Manager::SubmergeCoast(Int type, Int /*event*/) {
     for (const auto& row : lowlands) {
         if (row.type != type) continue;
         const auto& tile = map_tile(*this, row.plot);
@@ -579,9 +579,10 @@ void Manager::SubmergeCoast(Int type) {
 bool Manager::TriggerEvent(const world::PossibleEvent& event) {
     const auto row = std::ranges::find(events, event.type, &Event::type);
     if (row == events.end() || row->effect_operator != sea_level) return false;
+    terrain::Manager terrain{*this};
     for (const auto& coastal : coastal_types) {
-        if (row->hash == coastal.flood_event) FloodCoast(coastal.type);
-        if (row->hash == coastal.submerge_event) SubmergeCoast(coastal.type);
+        if (row->hash == coastal.flood_event) terrain.FloodCoast(coastal.type, event.type);
+        if (row->hash == coastal.submerge_event) terrain.SubmergeCoast(coastal.type, event.type);
     }
     SetClimateChangeForLastSeaLevelEvent(row->points);
     SetSeverityForLastSeaLevelEvent(row->severity);
