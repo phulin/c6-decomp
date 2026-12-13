@@ -2069,6 +2069,8 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
         if (auto* events = owner.EditEvents()) events->project_advanced.Emit(index, city->GetID());
     }
     if (work.player_signal) work.player_signal(index);
+    if (city && city->districts.world)
+        city->districts.world->grants.game.GetSignals().project_completed.Emit(city, index);
     if (work.game_signal) work.game_signal(index);
     if (work.report) work.report(ProjectEvent::finished, index, visual);
     if (visual != -1 && work.buildings) work.buildings->buildings.RemoveBuilding(visual, work.remove_building, this);

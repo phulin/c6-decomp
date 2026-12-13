@@ -1,0 +1,11 @@
+rva	implementation	test	status	limits
+0x29e3890	c6::history::ResourceMonopolyGained::Initialize	tests/history_construction.cpp monopoly	implemented	Game signal also emitted for a loss without a successor, as in CalculateResourceMonopolies.
+0x29e3900	c6::history::ResourceMonopolyGained::OnSignal	tests/history_construction.cpp monopoly	implemented	One first monopoly per player, independent of resource type.
+0x29e59a0	c6::history::DistrictConstructedMomentDispatcher::Initialize	tests/history_construction.cpp districts	implemented	District indices from initialized plot definitions.
+0x29e6550	c6::history::ImprovementConstructedMomentDispatcher::Initialize	tests/history_construction.cpp improvements	implemented	Improvement indices from initialized plot definitions. Producer uses the shared builder bound to GameSignals.
+0x29e6890	c6::history::NationalParkCreatedDispatcher::Initialize	tests/history_construction.cpp parks	implemented	-
+0x29e6900	c6::history::NationalParkCreatedDispatcher::OnSignal	tests/history_construction.cpp parks	implemented	-
+0x29e69a0	c6::history::ProjectCompletedMomentDispatcher::Initialize	tests/history_construction.cpp projects	partial	Only the four space milestones from the shared Great People project definitions. Two non-space project lookups omitted.
+0x29e9c00	c6::history::DistrictConstructedMomentDispatcher::OnDistrictConstructed	tests/history_construction.cpp districts	implemented	Requires aligned plot and zoning rows, direct district and player traits, and live DistrictYields for adjacency.
+0x29ea460	c6::history::ImprovementConstructedMomentDispatcher::OnImprovementConstructed	tests/history_construction.cpp improvements	implemented	Uses aligned builder and plot definitions, direct player traits, feature yield changes and owning city lookup.
+0x29ead00	c6::history::ProjectCompletedMomentDispatcher::OnProjectCompleted	tests/history_construction.cpp projects	partial	Two non-space branches omitted. Requires bound city production and player project stats for all ever-alive players. Missing stats count as zero.

@@ -129,6 +129,7 @@ cpp_checks!(eras);
 cpp_checks!(history);
 cpp_checks!(history_stream);
 cpp_checks!(history_cities);
+cpp_checks!(history_construction);
 cpp_checks!(city_transfer);
 cpp_checks!(autoplay);
 cpp_checks!(discovery);

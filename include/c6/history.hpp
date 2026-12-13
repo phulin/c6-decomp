@@ -197,6 +197,11 @@ private:
     friend struct CityPopulationChangedMomentDispatcher;
     friend struct CityTransferredMomentDispatcher;
     friend struct DisloyalCityKeptMomentDispatcher;
+    friend struct ResourceMonopolyGained;
+    friend struct NationalParkCreatedDispatcher;
+    friend struct ProjectCompletedMomentDispatcher;
+    friend struct DistrictConstructedMomentDispatcher;
+    friend struct ImprovementConstructedMomentDispatcher;
     void clear_handles();
     std::vector<Moment> moments{};
     Id next_id = 0;

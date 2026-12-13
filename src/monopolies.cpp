@@ -535,6 +535,10 @@ void Manager::CalculatePlayerControlledResources() {
 
 // Linux XP2 RVA 0x2647770
 void Manager::CalculateResourceMonopolies() {
+    const auto emit_gain = [&](Int player, Int type) {
+        world->game.grants.game.GetSignals().resource_monopoly_gained.Emit(player, type);
+        if (gained) gained(player, type);
+    };
     for (Int type = 0; valid(summaries_, type); ++type) {
         auto& summary = summaries_[type];
         for (Int player : game(*this).lists.majors) {
@@ -545,12 +549,12 @@ void Manager::CalculateResourceMonopolies() {
                 if (prior != -1 && prior != player && lost) lost(prior, type);
                 summary.player = player;
                 summary.count = count;
-                if (prior != player && gained) gained(player, type);
+                if (prior != player) emit_gain(player, type);
             } else if (summary.player == player) {
                 summary.player = -1;
                 summary.count = 0;
                 // The clear branch at 0x2647aab dispatches the same slot as a new gain.
-                if (gained) gained(player, type);
+                emit_gain(player, type);
             }
         }
     }

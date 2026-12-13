@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/initialization.hpp"
+#include "c6/player_districts.hpp"
 #include "c6/requirements.hpp"
 #include "c6/stockpile.hpp"
 
@@ -54,6 +55,8 @@ struct GameSignals {
     Signal<Id, Id> peace_declared;
     Signal<const Plot*, Id> feature_removed, feature_placed;
     Signal<Id, PlotCoord> park_constructed;
+    Signal<Id, Id> resource_monopoly_gained;
+    Signal<const City*, Id> project_completed;
     Signal<StartingUnit*, const City*> unit_created;
     Signal<StartingUnit*, Id, Id, Id> great_person_created;
     Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
@@ -76,6 +79,7 @@ struct GameSignals {
     unit_pillage::World* pillage = nullptr;
     harvest::World* harvest = nullptr;
     std::span<const ZoningDefinition> districts{};
+    std::span<const DistrictTraits::Row> district_traits{};
     std::span<const BuildingDefinition> buildings{};
     Id camp = -1;
     struct CivicAgenda { Id civic, count; std::vector<Id> tags; Id visibility; };

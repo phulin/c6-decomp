@@ -1,5 +1,6 @@
 #include "c6/history.hpp"
 #include "c6/history_cities.hpp"
+#include "c6/history_construction.hpp"
 
 #include "c6/capabilities.hpp"
 #include "c6/building_overrides.hpp"
@@ -139,6 +140,11 @@ void Manager::SubscribeToSignals() {
     CityPopulationChangedMomentDispatcher{{*this}}.Initialize();
     CityTransferredMomentDispatcher{{*this}}.Initialize();
     DisloyalCityKeptMomentDispatcher{{*this}}.Initialize();
+    ResourceMonopolyGained{{*this}}.Initialize();
+    DistrictConstructedMomentDispatcher{{*this}}.Initialize();
+    ImprovementConstructedMomentDispatcher{{*this}}.Initialize();
+    NationalParkCreatedDispatcher{{*this}}.Initialize();
+    ProjectCompletedMomentDispatcher{{*this}}.Initialize();
 }
 
 // Linux XP2 RVA 0x29da450
