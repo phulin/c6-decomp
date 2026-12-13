@@ -477,7 +477,7 @@ void TestMeetings() {
           "invitation response copies hospitality");
     m.players[1].ai = false;
     s.response = initial;
-    meetings.ProcessBase(s, &open, m);
+    ProcessBase(s, &open, m, meetings.report);
     Check(f.queue.HasPendingMessages(), "initial local statement to human queues close");
 }
 } // namespace

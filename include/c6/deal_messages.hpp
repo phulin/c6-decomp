@@ -42,7 +42,24 @@ struct DiplomacyDeal {
 
 void Bind(messages::Context&, diplomacy::Manager&, deals::Manager&);
 
-// The statement subtype and its retained payload are supplied by the host.
+inline constexpr Id make_deal = 0x84e9dc8a, make_demand = 0x134ca13e;
+inline bool IsDeal(Id type) { return type == make_deal || type == make_demand; }
+
+void ToVariants(const deals::Instance&, diplomacy::DealFields&);
+void FromVariants(deals::Instance&, const diplomacy::DealFields&);
+void PrepareDealFromStatement(diplomacy::Manager&, deals::Manager&, Int, Int, const diplomacy::DealFields&);
+void SetDeal(diplomacy::Statement&, const deals::Instance&);
+Action GetDealAction(const diplomacy::Statement&);
+void SetDealAction(diplomacy::Statement&, Action);
+void SetRespondingToDealAction(diplomacy::Statement&, Action);
+void SetResponse(diplomacy::Statement&, Action, Action, const deals::Instance&, const diplomacy::Manager&);
+diplomacy::Statement MakeResponse(const diplomacy::Statement&, Action, Action, const deals::Instance&,
+                                  const diplomacy::Manager&);
+diplomacy::Statement CreateDeal(Int, Int, const deals::Instance&, Action, Action);
+diplomacy::Statement CreateDemand(Int, Int, const deals::Instance&, Action, Action);
+void Process(const diplomacy::Statement&, const diplomacy::Session*, diplomacy::Manager&, deals::Manager&);
+
+// Optional overrides for external statement construction.
 // These calls borrow the working deal for the duration of the call only.
 struct Statements {
     using Statement = diplomacy::Statement;

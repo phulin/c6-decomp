@@ -1,5 +1,6 @@
 #include "c6/deal_messages.hpp"
 
+#include "c6/diplomacy_messages.hpp"
 #include "c6/pillage.hpp"
 #include "c6/trade_operations.hpp"
 
@@ -310,6 +311,7 @@ void DiplomacyDeal::Execute(diplomacy::Manager& sessions, deals::Manager& manage
 }
 
 void Bind(messages::Context& context, diplomacy::Manager& sessions, deals::Manager& manager) {
+    sessions.deal_manager = &manager;
     std::shared_ptr<DiplomacyDeal> message = DiplomacyDeal::CreateMessage(manager.GetContext());
     context.manager.Bind(DiplomacyDeal::type, {
         [message](std::istream& in) { wire::SetFromBuffer(in, messages::Codec{}, *message); },
@@ -319,10 +321,164 @@ void Bind(messages::Context& context, diplomacy::Manager& sessions, deals::Manag
     });
 }
 
+// Linux XP2 RVA 0x2c69e90
+void ToVariants(const deals::Instance& deal, diplomacy::DealFields& fields) {
+    const auto put = [&](Id key, auto value) {
+        for (auto& [id, field] : fields) {
+            if (id == key) { field = value; return; }
+        }
+        fields.emplace_back(key, value);
+    };
+    put(0x197b3dfc, deal.id);
+    put(0x8edea579, deal.first);
+    put(0x17d7f4c3, deal.second);
+    put(0xe1b900b5, deal.enacted);
+    put(0x856cee00, deal.demand);
+    put(0xfd1276c8, deal.gift);
+    std::ostringstream body;
+    WriteDeal(body, deal);
+    put(0x9740dd19, body.str());
+}
+
+// Linux XP2 RVA 0x2c69fb0
+void FromVariants(deals::Instance& deal, const diplomacy::DealFields& fields) {
+    for (const auto& [key, value] : fields) {
+        if (key != 0x9740dd19) continue;
+        std::istringstream body(std::get<std::string>(value));
+        ReadDeal(body, deal);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2c751f0
+void PrepareDealFromStatement(diplomacy::Manager& game, deals::Manager& deals, Int from, Int to,
+                              const diplomacy::DealFields& terms) {
+    deals::Instance proposal{deals.GetContext()};
+    FromVariants(proposal, terms);
+    game.RemovePendingDeal(from, to);
+    diplomacy::SetWorkingDeal(deals, deals::Direction::outgoing, from, to, proposal);
+    diplomacy::SetWorkingDeal(deals, deals::Direction::incoming, to, from, proposal);
+}
+
+// Linux XP2 RVA 0x291aee0
+void SetDeal(diplomacy::Statement& statement, const deals::Instance& proposal) {
+    ToVariants(proposal, statement.terms);
+}
+
+// Linux XP2 RVA 0x2722df0
+Action GetDealAction(const diplomacy::Statement& statement) { return Action(statement.deal_action); }
+
+// Linux XP2 RVA 0x291aef0
+void SetDealAction(diplomacy::Statement& statement, Action action) { statement.deal_action = Id(action); }
+
+// Linux XP2 RVA 0x291af00
+void SetRespondingToDealAction(diplomacy::Statement& statement, Action action) {
+    statement.responding_to = Id(action);
+}
+
+namespace {
+diplomacy::Statement offer(Id type, Int from, Int to, const deals::Instance& proposal,
+                           Action action, Action previous) {
+    auto statement = diplomacy::CreateStatement(type).value();
+    statement.SetFromPlayer(from);
+    statement.SetToPlayer(to);
+    SetDeal(statement, proposal);
+    SetDealAction(statement, action);
+    SetRespondingToDealAction(statement, previous);
+    return statement;
+}
+}
+
+// Linux XP2 RVA 0x291b190
+diplomacy::Statement CreateDeal(Int from, Int to, const deals::Instance& proposal,
+                                Action action, Action previous) {
+    return offer(make_deal, from, to, proposal, action, previous);
+}
+
+// Linux XP2 RVA 0x291b3a0
+diplomacy::Statement CreateDemand(Int from, Int to, const deals::Instance& proposal,
+                                  Action action, Action previous) {
+    return offer(make_demand, from, to, proposal, action, previous);
+}
+
+// Linux XP2 RVA 0x291ade0
+void SetResponse(diplomacy::Statement& reply, Action action, Action previous,
+                 const deals::Instance& proposal, const diplomacy::Manager& game) {
+    Id response = 0, subtype = 0xb6fa1284;
+    const auto human = [&] { return game.players.contains(reply.from) && !game.IsAI(reply.from); };
+    switch (action) {
+    case Action::accepted:
+        subtype = human() ? 0xc20ef7ff : 0x988a4fb4;
+        response = diplomacy::positive;
+        break;
+    case Action::rejected:
+    case Action::rejected_permanent:
+        subtype = human() ? 0x374a9ab5 : 0x6dce22fe;
+        response = 0x164480cd;
+        break;
+    case Action::adjusted:
+        response = subtype = diplomacy::positive;
+        break;
+    default: break;
+    }
+    reply.SetResponseType(response);
+    reply.SetSubType(subtype);
+    SetDeal(reply, proposal);
+    SetDealAction(reply, action);
+    SetRespondingToDealAction(reply, previous);
+}
+
+// Linux XP2 RVA 0x291ada0
+diplomacy::Statement MakeResponse(const diplomacy::Statement& prior, Action action, Action previous,
+                                  const deals::Instance& proposal, const diplomacy::Manager& game) {
+    auto reply = prior.MakeResponse(0, 0xb6fa1284);
+    SetResponse(reply, action, previous, proposal, game);
+    return reply;
+}
+
+// Linux XP2 RVA 0x291a980
+void Process(const diplomacy::Statement& s, const diplomacy::Session* session,
+             diplomacy::Manager& game, deals::Manager& deals) {
+    const auto prepare = [&] {
+        if (!s.terms.empty()) PrepareDealFromStatement(game, deals, s.from, s.to, s.terms);
+    };
+    if (s.GetResponseType() == diplomacy::initial) {
+        if (game.IsAI(s.to)) {
+            game.AddStatement(s.session, s.MakeResponse(0xcaff10c3));
+        } else if (s.from == game.local_player || s.to == game.local_player) {
+            prepare();
+            diplomacy::Fields fields;
+            s.DealToVariants(fields, session);
+            if (game.deal_report) game.deal_report(0xfc731e25, fields);
+        }
+        return;
+    }
+    if (s.to == game.local_player) {
+        prepare();
+        const auto action = GetDealAction(s);
+        const bool counter = action >= Action::adjusted && action <= Action::inspect;
+        if (counter ? s.terms.empty() : game.players.contains(s.from) && !game.IsAI(s.from)) {
+            game.CloseSession(s.session);
+            return;
+        }
+    } else if (s.from != game.local_player) {
+        return;
+    } else if (s.GetResponseType() == diplomacy::positive) {
+        if (game.IsAI(s.to)) game.AddStatement(s.session, s.MakeResponse(diplomacy::positive, 0xc20ef7ff));
+        else game.CloseSession(s.session);
+        return;
+    } else if (s.GetResponseType() == 0x164480cd || s.GetResponseType() == 0x8fb405fd) {
+        if (s.GetInitiatorType(game) == 0x58446a70)
+            game.AddStatement(s.session, s.MakeResponse(s.GetResponseType(), 0x374a9ab5));
+        else game.CloseSession(s.session);
+        return;
+    }
+    diplomacy::ProcessBase(s, session, game, game.deal_report);
+}
+
 // Linux XP2 RVA 0x2c74aa0
 Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding_to) const {
     using enum Action;
-    constexpr Id make_deal = 0x84e9dc8a, make_demand = 0x134ca13e;
     if (!diplomacy.IsActionAllowed(make_deal, 0)) return 0;
     auto* deal = deals.GetWorkingDeal(deals::Direction::outgoing, from, to);
     if (!deal) return 0;
@@ -370,7 +526,9 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
     auto* session = diplomacy.FindOpenSession(from, to);
     const auto create = [&] {
         const Id type = responding_to == demanded || action == demanded ? make_demand : make_deal;
-        return statements.create(type, from, to, *deal, action, responding_to);
+        if (statements.create) return statements.create(type, from, to, *deal, action, responding_to);
+        const auto factory = type == make_deal ? CreateDeal : CreateDemand;
+        return std::optional{factory(from, to, *deal, action, responding_to)};
     };
     if (!session) {
         if (auto statement = create()) diplomacy.RequestSession(*statement);
@@ -379,10 +537,14 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
     std::optional<diplomacy::Statement> statement;
     if (const auto* prior = session->GetResponseStatement(from)) {
         if (prior->type != make_deal && prior->type != make_demand) return 1;
-        statement = statements.make_response(*prior, action, responding_to, *deal);
+        if (statements.make_response) statement = statements.make_response(*prior, action, responding_to, *deal);
+        else statement = MakeResponse(*prior, action, responding_to, *deal, diplomacy);
     } else {
         statement = create();
-        if (statement) statements.set_response(*statement, action, responding_to, *deal);
+        if (statement) {
+            if (statements.set_response) statements.set_response(*statement, action, responding_to, *deal);
+            else SetResponse(*statement, action, responding_to, *deal, diplomacy);
+        }
     }
     if (!statement) return 1;
     if (immediate) {

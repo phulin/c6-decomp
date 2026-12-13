@@ -14,18 +14,33 @@ the deal context alive through receiver destruction. Resource messages
 also require `deals::Context::definitions` pointing to the loaded
 `plot_yield::Definitions`, with resource indices matching the stockpiles.
 
-Construct `deal_messages::Requests{context, diplomacy, deals, statements}`
-and a `deal_messages::Cache` referring to those requests. The cache wraps
-the working deal lookup, copy, clear and send calls. Use the outgoing slot
-for terms. Supply all three `Statements` callbacks for the MakeDeal and
-MakeDemand subclasses, including any retained payload. The callbacks receive
-a borrowed deal and the action pair. Copy what they need before returning.
-The dispatcher supplies a type hash to `create`. Its result goes to
-`RequestSession` for a new session. With an open session the dispatcher
-calls `set_response` on a new statement or asks `make_response` for a reply
-to the last statement addressed to the sender. A different prior statement
-type stops this part of the request. The host also supplies the statement
-transport, subscribers and choices for externally controlled players.
+Construct `deal_messages::Requests{context, diplomacy, deals}` and a
+`deal_messages::Cache` referring to those requests. Use the outgoing slot
+for terms. The built-in statement factories handle offers, demands and
+replies. The optional `Statements` callbacks override construction and
+receive a borrowed deal. Use `messages::BindDiplomacy` on the same queue
+to deliver these statements. Set `diplomacy.deal_report` to observe the
+report fields. Player choices are external.
+
+## Offer statements
+
+Make Deal and Make Demand statements carry a nested vector map, action and
+previous action. The vector map stores the ID, parties, three flags and
+a serialized proposal. Only the bytes at key `0x9740dd19` restore the deal.
+An absent key leaves the destination unchanged. On receipt the manager
+removes the pending pair before populating outgoing and incoming working
+slots. The two slots own their terms independently.
+
+The XP2 response table at `0x2f30610` selects acceptance, rejection,
+adjustment or a default response. The controller type of the replying
+player determines acceptance and rejection subtypes. Queued protocol
+acknowledgments follow the session history and the initiator's control
+type. These acknowledgments do not decide whether to accept an offer.
+
+The synthetic two-player test changes the working offer after submission,
+receives the original terms and accepts through the reverse session.
+It checks both balances and session closure. A separate test changes
+summary fields while keeping the serialized terms intact.
 
 ## Request and dispatch
 

@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x2910e80	c6::diplomacy::Action::CreateResult	tests/diplomacy_messages.cpp TestActionFields	implemented	Supported statement variants
 0x29124f0	c6::diplomacy::Manager::RestoreSession	tests/diplomacy_messages.cpp TestRestore	implemented	Valid players supplied, sender checked twice
 0x29126f0	c6::diplomacy::Manager::RequestSession	tests/diplomacy_messages.cpp TestRequests	implemented	Valid sender, supported statement factories
-0x29128e0	c6::diplomacy::IsValidStatementType	tests/diplomacy_messages.cpp TestStatementFields	partial	Static subset excludes proposals, deals and declarations of war
+0x29128e0	c6::diplomacy::IsValidStatementType	tests/diplomacy_messages.cpp TestStatementFields	partial	Static subset excludes other proposals and declarations of war
 0x2912940	c6::diplomacy::CreateStatement	tests/diplomacy_messages.cpp TestStatementFields	partial	Only null AI information and supported factories
 0x2912ab0	c6::diplomacy::Manager::AddStatement	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x2912ae0	c6::diplomacy::Manager::AddResponse	tests/diplomacy_messages.cpp TestMeetings	implemented	-
@@ -40,7 +40,7 @@ rva	implementation	test	status	limits
 0x2917b30	c6::diplomacy::Session::Close	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x2917b60	c6::diplomacy::GetPlayer1FromID	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x2917b70	c6::diplomacy::GetPlayer2FromID	tests/diplomacy_messages.cpp TestRequests	implemented	-
-0x29181c0	c6::diplomacy::MeetingEffects::ProcessBase	tests/diplomacy_messages.cpp TestMeetings	implemented	Reporting subscriber supplied
+0x29181c0	c6::diplomacy::ProcessBase	tests/diplomacy_messages.cpp TestMeetings	implemented	Reporting subscriber supplied
 0x2918290	c6::diplomacy::Statement::ToVariants	tests/diplomacy_messages.cpp TestStatementFields	implemented	Optional session adds report fields
 0x2918420	c6::diplomacy::Statement::FromVariants	tests/diplomacy_messages.cpp TestStatementFields	implemented	Ordinary scalar conversions
 0x29185b0	c6::diplomacy::Statement::MakeResponse	tests/diplomacy_messages.cpp TestStatementFields	implemented	-
@@ -95,3 +95,12 @@ rva	implementation	test	status	limits
 0x2d2c060	c6::diplomacy::ActivateStatement	tests/diplomacy_messages.cpp TestRestore	implemented	Broadcast via local queue
 0x2d2c190	c6::diplomacy::Manager::DismissMatching	tests/diplomacy_messages.cpp TestRestore	implemented	Sender before recipient
 0x2d2c1c0	c6::diplomacy::Manager::DismissMatching	tests/diplomacy_messages.cpp TestRestore	implemented	Notification statements supplied by record ID
+0x2915180	c6::diplomacy::Statement::GetResponseType	tests/deal_messages.cpp TestOfferFields	implemented	-
+0x2915190	c6::diplomacy::Statement::SetResponseType	tests/deal_messages.cpp TestOfferFields	implemented	-
+0x291b2a0	c6::diplomacy::Statement::SetSubType	tests/deal_messages.cpp TestOfferFields	implemented	-
+0x2915470	c6::diplomacy::Statement::SetFromPlayer	tests/deal_messages.cpp TestOfferFields	implemented	-
+0x2915480	c6::diplomacy::Statement::SetToPlayer	tests/deal_messages.cpp TestOfferFields	implemented	-
+0x29156c0	c6::diplomacy::Statement::GetInitiator	tests/deal_messages.cpp TestOfferFields	implemented	-
+0x2918160	c6::diplomacy::Statement::GetInitiatorType	tests/deal_messages.cpp TestOfferFields	implemented	-
+0x291ac50	c6::diplomacy::Statement::DealToVariants	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291ad10	c6::diplomacy::Statement::DealFromVariants	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.

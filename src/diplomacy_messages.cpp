@@ -1,6 +1,7 @@
 #include "c6/diplomacy_messages.hpp"
 
 #include "c6/contact.hpp"
+#include "c6/deal_messages.hpp"
 #include "c6/pillage.hpp"
 
 #include <algorithm>
@@ -45,11 +46,13 @@ void Load(const Collection& fields, Id key, T& destination) {
 
 void WriteStatement(const Statement& s, Fields& fields, const Session* session = nullptr) {
     if (Meeting(s.type)) s.MeetingToVariants(fields, session);
+    else if (deal_messages::IsDeal(s.type)) s.DealToVariants(fields, session);
     else s.ToVariants(fields, session);
 }
 
 void ReadStatement(Statement& s, const Fields& fields) {
     if (Meeting(s.type)) s.MeetingFromVariants(fields);
+    else if (deal_messages::IsDeal(s.type)) s.DealFromVariants(fields);
     else s.FromVariants(fields);
 }
 
@@ -114,6 +117,46 @@ const Statement* Session::GetResponseStatement(Int player) const {
 Id Session::GetStatementCount(Int player, Int direction) const {
     if (direction == either) return history.size();
     return std::ranges::count(history, player, direction == outgoing ? &Statement::from : &Statement::to);
+}
+
+// Linux XP2 RVA 0x2915180
+Id Statement::GetResponseType() const { return response; }
+
+// Linux XP2 RVA 0x2915190
+void Statement::SetResponseType(Id value) { response = value; }
+
+// Linux XP2 RVA 0x291b2a0
+void Statement::SetSubType(Id value) { subtype = value; }
+
+// Linux XP2 RVA 0x2915470
+void Statement::SetFromPlayer(Int player) { from = player; }
+
+// Linux XP2 RVA 0x2915480
+void Statement::SetToPlayer(Int player) { to = player; }
+
+// Linux XP2 RVA 0x29156c0
+Int Statement::GetInitiator() const { return initiator; }
+
+// Linux XP2 RVA 0x2918160
+Id Statement::GetInitiatorType(const Manager& game) const {
+    if (!game.players.contains(GetInitiator())) return UINT32_MAX;
+    return game.IsAI(GetInitiator()) ? 0x58446a70 : 0xadc9e8ba;
+}
+
+// Linux XP2 RVA 0x291ac50
+void Statement::DealToVariants(Fields& fields, const Session* owner) const {
+    ToVariants(fields, owner);
+    Set(fields, 0x26f0905f, terms);
+    Set(fields, 0x3c255a0b, deal_action);
+    Set(fields, 0xfe1e2e5d, responding_to);
+}
+
+// Linux XP2 RVA 0x291ad10
+void Statement::DealFromVariants(const Fields& fields) {
+    FromVariants(fields);
+    Load(fields, 0x26f0905f, terms);
+    Load(fields, 0x3c255a0b, deal_action);
+    Load(fields, 0xfe1e2e5d, responding_to);
 }
 
 // Linux XP2 RVA 0x2918290
@@ -204,10 +247,10 @@ Action Action::CreateResult(const Statement& source) {
     return action;
 }
 
-// Partial registry. Proposals and deal payloads need other derived classes.
+// Partial registry. Other proposal classes remain external.
 // Linux XP2 RVA 0x29128e0
 bool IsValidStatementType(Id type) {
-    if (Meeting(type)) return true;
+    if (Meeting(type) || deal_messages::IsDeal(type)) return true;
     switch (type) {
     case response_type: case 0x7f2fc718: case 0x95fde458: case 0x07ad627c:
     case 0xbdc2fdab: case 0xfd477c47: case 0x20592d83: case 0x9ba93cc2:
@@ -555,6 +598,8 @@ bool Manager::ProcessAction(Int from, Int to, const ActionFields& fields) {
 
 void Manager::Dispatch(const Statement& statement, Session* owner) {
     if (meetings && Meeting(statement.type)) meetings->ProcessMeeting(statement, owner, *this);
+    else if (deal_manager && deal_messages::IsDeal(statement.type))
+        deal_messages::Process(statement, owner, *this, *deal_manager);
     else if (process_statement) process_statement(statement, owner);
 }
 
@@ -574,7 +619,8 @@ void PlayerDiplomacy::SetHadFriendlyMeeting(Int other, bool value) {
 }
 
 // Linux XP2 RVA 0x29181c0
-void MeetingEffects::ProcessBase(const Statement& s, const Session* owner, Manager& game) const {
+void ProcessBase(const Statement& s, const Session* owner, Manager& game,
+                 const std::function<void(Id, const Fields&)>& report) {
     if (s.response == initial && !game.players.at(s.to).ai && s.from == game.local_player) {
         game.CloseSession(s.session);
         return;
@@ -594,7 +640,7 @@ void MeetingEffects::SendResultAction(const Statement& s, Manager& game) const {
 // Linux XP2 RVA 0x2919c60
 void MeetingEffects::ProcessMeeting(const Statement& s, const Session* owner, Manager& game) const {
     if (s.response == initial || s.from != game.local_player) {
-        ProcessBase(s, owner, game);
+        ProcessBase(s, owner, game, report);
         return;
     }
     if (s.response != positive) return;
@@ -641,6 +687,7 @@ void MeetingEffects::ProcessMeetingResult(const Statement& s) const {
 namespace c6::messages {
 namespace {
 using diplomacy::ActionFields;
+using diplomacy::DealFields;
 using diplomacy::Fields;
 namespace wire = message_stream;
 
@@ -653,11 +700,19 @@ void WriteFields(std::ostream& out, const Collection& fields) {
         wire::Write(out, key);
         std::visit([&](const auto& value) {
             using T = std::decay_t<decltype(value)>;
-            if constexpr (std::is_same_v<T, Fields>) {
+            if constexpr (std::is_same_v<T, Fields> || std::is_same_v<T, DealFields>) {
                 wire::Write(out, 22u);
                 wire::Write(out, 0x41000000u);
                 wire::Write(out, 0u);
                 WriteFields(out, value);
+            } else if constexpr (std::is_same_v<T, std::string>) {
+                if (value.empty() || value.size() > 0xffffff)
+                    throw std::length_error("invalid deal payload length");
+                wire::Write(out, 5u);
+                wire::Write(out, 0x21000000u | Hash(value.size()));
+                wire::Write(out, 1u);
+                out.write(value.data(), value.size());
+                if (!out) throw std::runtime_error("short deal payload write");
             } else if constexpr (std::is_same_v<T, PlotCoord>) {
                 wire::Write(out, 13u);
                 wire::Write(out, 0x01000001u);
@@ -687,7 +742,12 @@ void ReadFields(std::istream& in, Collection& fields) {
         wire::Read(in, width);
         const auto put = [&](auto value) {
             if constexpr (std::is_same_v<Collection, Fields>) diplomacy::Set(fields, key, value);
-            else fields[key] = value;
+            else if constexpr (std::is_same_v<Collection, DealFields>) {
+                for (auto& [id, field] : fields) {
+                    if (id == key) { field = value; return; }
+                }
+                fields.emplace_back(key, value);
+            } else fields[key] = value;
         };
         if (!flags && !width && type >= 1 && type <= 3) {
             Hash bits;
@@ -702,6 +762,20 @@ void ReadFields(std::istream& in, Collection& fields) {
                 PlotCoord plot;
                 wire::Read(in, plot);
                 put(plot);
+                continue;
+            }
+            if (type == 22 && flags == 0x41000000 && width == 0) {
+                DealFields deal;
+                ReadFields(in, deal);
+                put(deal);
+                continue;
+            }
+        } else if constexpr (std::is_same_v<Collection, DealFields>) {
+            if (type == 5 && (flags & 0xff000000) == 0x21000000 && width == 1) {
+                std::string bytes(flags & 0xffffff, '\0');
+                if (bytes.empty() || !in.read(bytes.data(), bytes.size()))
+                    throw std::runtime_error("short deal bytes");
+                put(bytes);
                 continue;
             }
         } else if (type == 22 && flags == 0x41000000 && width == 0) {

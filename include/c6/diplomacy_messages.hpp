@@ -24,6 +24,9 @@ std::optional<Statement> CreateStatement(Id, Int from, Int to);
 std::optional<Action> CreateAction(Id);
 std::optional<Action> CreateAction(Id, Int from, Int to);
 
+void ProcessBase(const Statement&, const Session*, Manager&,
+                 const std::function<void(Id, const Fields&)>& report);
+
 // Bind this to Manager::meetings for first-contact gameplay. Capital lookup
 // returns a plot index or no city. Other statement and action handlers stay
 // with the caller, including the result of any other statement type.
@@ -35,7 +38,6 @@ struct MeetingEffects {
     std::function<void(Id, const Fields&)> report{};
     std::function<void(const Statement&)> other_result{};
 
-    void ProcessBase(const Statement&, const Session*, Manager&) const;
     void ProcessMeeting(const Statement&, const Session*, Manager&) const;
     void ProcessResult(const Action&) const;
     void ProcessMeetingResult(const Statement&) const;

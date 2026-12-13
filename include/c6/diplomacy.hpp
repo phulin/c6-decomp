@@ -10,6 +10,7 @@
 #include <map>
 #include <optional>
 #include <span>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -36,7 +37,9 @@ struct Notice {
 
 // Statement variants retain insertion order. Action parameters use an unsigned
 // key tree and can own the complete statement of a StatementResult.
-using Variant = std::variant<bool, Int, Id, PlotCoord>;
+// Deal maps contain scalar fields followed by the serialized deal bytes.
+using DealFields = std::vector<std::pair<Id, std::variant<bool, Int, Id, std::string>>>;
+using Variant = std::variant<bool, Int, Id, PlotCoord, DealFields>;
 using Fields = std::vector<std::pair<Id, Variant>>;
 using ActionFields = std::map<Id, std::variant<bool, Int, Id, Fields>>;
 
@@ -52,6 +55,7 @@ struct Participant {
 struct Statement;
 struct Session;
 struct MeetingEffects;
+struct Manager;
 
 struct Action {
     Int from, to;
@@ -92,6 +96,18 @@ struct Statement {
     PlotCoord hospitality_city{-9999, -9999};
     Id from_mood = UINT32_MAX, to_mood = UINT32_MAX;
 
+    DealFields terms{};
+    Id deal_action = 0, responding_to = 0;
+
+    Id GetResponseType() const;
+    void SetResponseType(Id);
+    void SetSubType(Id);
+    void SetFromPlayer(Int);
+    void SetToPlayer(Int);
+    Int GetInitiator() const;
+    Id GetInitiatorType(const Manager&) const;
+    void DealToVariants(Fields&, const Session* = nullptr) const;
+    void DealFromVariants(const Fields&);
     void ToVariants(Fields&, const Session* = nullptr) const;
     void FromVariants(const Fields&);
     void MeetingToVariants(Fields&, const Session* = nullptr) const;
@@ -102,8 +118,6 @@ struct Statement {
     Statement MeetingResponse(Id reply, Id sub, std::optional<Statement> target) const;
 
 };
-
-struct Manager;
 
 struct Session {
     Int from, to;
@@ -151,6 +165,8 @@ struct Manager {
     std::function<void(Action)> process_action;
     std::function<void(Id, Id, Int)> broadcast_command;
     MeetingEffects* meetings = nullptr;
+    deals::Manager* deal_manager = nullptr;
+    std::function<void(Id, const Fields&)> deal_report{};
     NotificationEffects* notification_effects = nullptr;
     std::function<Int(Int, const deals::Instance&, bool)> ai_process_deal;
 

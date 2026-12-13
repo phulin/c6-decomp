@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x2c732c0	c6::deals::Resources::Write	tests/deal_messages.cpp TestTermStream	implemented	Uses base writer and version two tail
 0x2c73300	c6::deals::Resources::ReadParameters	tests/deal_messages.cpp TestTermStream	implemented	Uses trade_operations resource index lookup
 0x2c73390	c6::deals::Resources::WriteParameters	tests/deal_messages.cpp TestTermStream	implemented	Replaces resource value with hash in a copy
-0x2c74aa0	c6::deal_messages::Requests::SendWorkingDeal	tests/deal_messages.cpp TestRequests	implemented	Supplied statement factories and response payloads, validation reasons via Context
+0x2c74aa0	c6::deal_messages::Requests::SendWorkingDeal	tests/deal_messages.cpp TestRequests	implemented	Default deal and demand statements with optional factory overrides. Validation reasons via Context.
 0x2d22560	c6::deal_messages::DiplomacyDeal::DiplomacyDeal(Context&)	tests/deal_messages.cpp TestMessageStream	implemented	Local defaults for unset scalar fields
 0x2d225b0	c6::deal_messages::DiplomacyDeal::DiplomacyDeal(Action,Int,Int,const Instance&)	tests/deal_messages.cpp TestMessageStream	implemented	Deep copy via Init
 0x2d22640	c6::deal_messages::DiplomacyDeal::Init	tests/deal_messages.cpp TestMessageStream	implemented	Uses partial proposal assignment
@@ -30,3 +30,15 @@ rva	implementation	test	status	limits
 0x2d22790	c6::deal_messages::ReadAction	tests/deal_messages.cpp TestTermStream	implemented	Preserves raw values
 0x2d227d0	c6::deal_messages::DiplomacyDeal::CreateMessage	tests/deal_messages.cpp TestMessageStream	implemented	Local allocator and supplied deal context
 0x2d22840	c6::deal_messages::DiplomacyDeal::GetUnreadiesTurn	tests/deal_messages.cpp TestMessageStream	implemented	Always false
+0x2c69e90	c6::deal_messages::ToVariants	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2c69fb0	c6::deal_messages::FromVariants	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2c751f0	c6::deal_messages::PrepareDealFromStatement	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291aee0	c6::deal_messages::SetDeal	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2722df0	c6::deal_messages::GetDealAction	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291aef0	c6::deal_messages::SetDealAction	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291af00	c6::deal_messages::SetRespondingToDealAction	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291b190	c6::deal_messages::CreateDeal	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291b3a0	c6::deal_messages::CreateDemand	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291ade0	c6::deal_messages::SetResponse	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291ada0	c6::deal_messages::MakeResponse	tests/deal_messages.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291a980	c6::deal_messages::Process	tests/deal_messages.cpp TestOfferDelivery	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.

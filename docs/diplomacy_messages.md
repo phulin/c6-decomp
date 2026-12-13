@@ -86,7 +86,8 @@ The action factory uses the ten stock registrations. Six share a boolean
 payload, including delegation. The others are friendship, promises, war
 state and statement results. The statement factory covers first meetings,
 greetings, generic responses, warnings, kudos, defeat and denouncement.
-Deal, proposal and war declaration statement payloads remain open.
+[Offer and demand statements](deal_messages.md) carry nested maps with
+serialized deal bytes. Other proposals and war declarations remain open.
 The tests use synthetic inputs and exact expected fields derived from
 the static traces. No engine execution or recorded comparison was made.
 The meeting fixture checks zero gameplay and map draws. Bound turn,

@@ -1,5 +1,6 @@
 #include "c6/deal_messages.hpp"
 
+#include "c6/diplomacy_messages.hpp"
 #include "c6/plot_yield.hpp"
 
 #include <iostream>
@@ -239,6 +240,158 @@ struct Game {
     }
 };
 
+void TestOfferFields() {
+    Game g;
+    auto& game = g.sessions;
+    Instance proposal{g.context, 0, 1};
+    proposal.id = 77;
+    proposal.demand = true;
+    proposal.Append<Gold>(0, 1, 0, 3);
+    c6::diplomacy::DealFields terms;
+    ToVariants(proposal, terms);
+    std::ostringstream body;
+    WriteDeal(body, proposal);
+    Check(terms == c6::diplomacy::DealFields{{0x197b3dfc, Id(77)}, {0x8edea579, Int(0)},
+              {0x17d7f4c3, Int(1)}, {0xe1b900b5, false}, {0x856cee00, true},
+              {0xfd1276c8, false}, {0x9740dd19, body.str()}}, "ordered deal summary and bytes");
+    Instance restored{g.context, 1, 0};
+    FromVariants(restored, {{0x197b3dfc, Id(77)}});
+    Check(!restored.id && restored.first == 1, "summary alone leaves deal unchanged");
+    terms[0].second = Id(42);
+    terms[1].second = Int(1);
+    terms[4].second = false;
+    FromVariants(restored, terms);
+    Check(restored.id == 77 && restored.first == 0 && restored.demand &&
+          restored.items.front()->amount == 3, "binary terms override summary");
+    game.pending_deals = {{0, 1}, {1, 0}};
+    PrepareDealFromStatement(game, g.deals, 0, 1, terms);
+    auto* out = g.cache.GetWorkingDeal(outgoing, 0, 1);
+    auto* in = g.cache.GetWorkingDeal(incoming, 1, 0);
+    Check(game.pending_deals == decltype(game.pending_deals){{1, 0}} && out->demand &&
+          in->IsEquivalent(*out) && in->items.front().get() != out->items.front().get(),
+          "remove pending pair and own both copies");
+
+    auto request = CreateDemand(0, 1, proposal, demanded, proposed);
+    Check(request.type == demand_type && GetDealAction(request) == demanded &&
+          request.responding_to == Id(proposed) && request.session == UINT32_MAX, "demand factory");
+    request.SetFromPlayer(1);
+    request.SetToPlayer(0);
+    request.SetResponseType(123);
+    request.SetSubType(456);
+    SetDealAction(request, adjusted);
+    SetRespondingToDealAction(request, demanded);
+    SetDeal(request, proposal);
+    Check(request.from == 1 && request.to == 0 && request.GetResponseType() == 123 &&
+          request.subtype == 456 && GetDealAction(request) == adjusted &&
+          request.responding_to == Id(demanded) && request.terms.size() == 7, "statement setters");
+    c6::diplomacy::Fields fields;
+    request.DealToVariants(fields);
+    Check(fields.size() == 14 && fields[11].first == 0x26f0905f && fields[12].first == 0x3c255a0b &&
+          fields[13].first == 0xfe1e2e5d, "statement appends nested terms and actions");
+    Statement decoded{-1, -1, 0};
+    decoded.DealFromVariants(fields);
+    decoded.DealFromVariants({});
+    Check(decoded.terms == request.terms && decoded.type == demand_type &&
+          GetDealAction(decoded) == adjusted && decoded.responding_to == Id(demanded),
+          "absent fields preserve values");
+    const auto packet = c6::messages::Encode(c6::messages::DiplomacyStatement{request});
+    Check(packet.find(Words({0x26f0905f, 22, 0x41000000, 0, 7})) != std::string::npos &&
+          packet.find(Words({0x9740dd19, 5, 0x21000000u | Id(body.str().size()), 1}) + body.str())
+              != std::string::npos, "nested vector map and binary term header");
+    std::istringstream wire(packet);
+    c6::messages::DiplomacyStatement message;
+    c6::message_stream::SetFromBuffer(wire, c6::messages::Codec{}, message);
+    Check(message.fields == fields, "nested demand round trip");
+
+    auto prior = CreateDeal(0, 1, proposal, proposed, none);
+    Check(prior.type == deal_type && prior.GetInitiator() == -1 &&
+          prior.GetInitiatorType(game) == UINT32_MAX, "deal factory has no initiator");
+    prior.session = 1;
+    prior.initiator = 0;
+    const auto reply = MakeResponse(prior, accepted, proposed, proposal, game);
+    Check(reply.from == 1 && reply.to == 0 && reply.session == 1 && reply.GetInitiator() == 0 &&
+          reply.GetInitiatorType(game) == 0xadc9e8ba && reply.response == 0x7332f7d6 &&
+          reply.subtype == 0xc20ef7ff && reply.terms == prior.terms, "human acceptance reverses players");
+    for (bool external : {false, true}) {
+        game.players[0].ai = external;
+        Check(prior.GetInitiatorType(game) == (external ? 0x58446a70u : 0xadc9e8bau), "initiator control");
+        for (auto choice : {none, accepted, adjusted, rejected, rejected_permanent, proposed, closed}) {
+            SetResponse(prior, choice, demanded, proposal, game);
+            const bool refused = choice == rejected || choice == rejected_permanent;
+            const Id response = refused ? 0x164480cd : choice == accepted || choice == adjusted ? 0x7332f7d6 : 0;
+            const Id sub = refused ? (external ? 0x6dce22fe : 0x374a9ab5) :
+                choice == accepted ? (external ? 0x988a4fb4 : 0xc20ef7ff) :
+                choice == adjusted ? 0x7332f7d6 : 0xb6fa1284;
+            Check(prior.response == response && prior.subtype == sub && GetDealAction(prior) == choice &&
+                  prior.responding_to == Id(demanded), "decision subtype and previous action");
+        }
+    }
+}
+
+void TestOfferDelivery() {
+    Game g;
+    auto& game = g.sessions;
+    g.requests.statements = {};
+    c6::messages::BindDiplomacy(g.queue, game, g.turns, g.effects);
+    auto* terms = g.cache.GetWorkingDeal(outgoing, 0, 1);
+    terms->Append<Gold>(0, 1, 0, 3);
+    std::vector<Statement> reports;
+    game.deal_report = [&](Id type, const auto& fields) {
+        Check(type == 0xfc731e25, "deal report id");
+        reports.push_back(c6::diplomacy::CreateNoticeStatement(fields).value());
+    };
+    Check(g.requests.SendWorkingDeal(proposed, 0, 1) == 1 && g.queue.HasPendingMessages() &&
+          reports.empty(), "send human proposal through diplomacy queue");
+    terms->items.front()->amount = 7;
+    g.queue.ProcessMessages();
+    auto* received = g.cache.GetWorkingDeal(incoming, 1, 0);
+    Check(game.pending_deals.empty() && reports.size() == 1 && reports.front().type == deal_type &&
+          received->gift && received->items.front()->amount == 3 && terms->items.front()->amount == 3 &&
+          !g.second.GetGoldBalance(), "statement restores original proposal without enacting");
+    auto* session = game.FindOpenSession(0, 1);
+    Check(session && session->history.size() == 1, "proposal entered shared session");
+    game.local_player = 1;
+    g.cache.CopyIncomingToOutgoingWorkingDeal(1, 0);
+    Check(g.requests.SendWorkingDeal(accepted, 1, 0, proposed) == 1, "accept human offer");
+    g.queue.ProcessMessages();
+    Check(!game.HasOpenSession(0, 1) && g.second.GetGoldBalance() == 3 * 256 &&
+          g.first.GetGoldBalance() == 7 * 256, "deliver acceptance once before session close");
+
+    Game another;
+    auto& host = another.sessions;
+    host.local_player = 1;
+    host.open.push_back({0, 1});
+    auto& owner = host.open.front();
+    std::vector<Id> actions;
+    host.broadcast_command = [&](Id, Id command, Int) { actions.push_back(command); };
+    host.deal_report = [&](Id type, const auto&) { actions.push_back(type); };
+    Instance amount{another.context, 0, 1};
+    amount.Append<Gold>(0, 1, 0, 1);
+    auto s = CreateDeal(0, 1, amount, adjusted, proposed);
+    s.session = owner.id;
+    Process(s, &owner, host, another.deals);
+    s.terms.clear();
+    Process(s, &owner, host, another.deals);
+    Check(actions == std::vector<Id>{0xfc731e25, c6::diplomacy::close_command},
+          "recipient reports counteroffer and closes empty adjustment");
+    host.local_player = 0;
+    host.players[1].ai = true;
+    s.response = c6::diplomacy::initial;
+    Process(s, &owner, host, another.deals);
+    Check(owner.pending.back().response == 0xcaff10c3, "opening protocol acknowledgment");
+    s.response = c6::diplomacy::positive;
+    Process(s, &owner, host, another.deals);
+    Check(owner.pending.back().subtype == 0xc20ef7ff, "positive acknowledgment");
+    s.response = 0x164480cd;
+    s.initiator = 1;
+    Process(s, &owner, host, another.deals);
+    Check(owner.pending.back().subtype == 0x374a9ab5 && owner.pending.size() == 3,
+          "decline acknowledgment follows initiator");
+    s.initiator = 0;
+    Process(s, &owner, host, another.deals);
+    Check(actions.size() == 3 && actions.back() == c6::diplomacy::close_command, "close local decline");
+}
+
 void TestDispatch() {
     Game g;
     auto& time = g.effects.events;
@@ -326,6 +479,9 @@ void TestDispatch() {
 
 void TestRequests() {
     Game g;
+    // Isolate request ordering with the statement callbacks below. The live
+    // receiver and the built-in statement factories run in TestOfferDelivery.
+    g.sessions.deal_manager = nullptr;
     auto& sessions = g.sessions;
     auto& requests = g.requests;
     auto& events = g.effects.events;
@@ -430,6 +586,8 @@ int main() {
     try {
         TestTermStream();
         TestMessageStream();
+        TestOfferFields();
+        TestOfferDelivery();
         TestDispatch();
         TestRequests();
         TestExternalChoices();
