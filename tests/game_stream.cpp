@@ -553,6 +553,7 @@ void instance_lifetime() {
     game.processor.auto_player_game = false;
     state.pause.paused = true;
     game.properties[7].Set(22);
+    state.keyed_parameters.scalars[77].Set(-9);
     game.SetCurrentGameTurn(85);
     stream.Uninitialize();
     check(!game.signals && !previous->map_initialized.count && !state.map_initialized.signal &&
@@ -563,7 +564,8 @@ void instance_lifetime() {
           !game.GetPlayer(0), "shutdown releases players and retains archive and components");
     check(std::ranges::find(f.steps, S::unsubscribe_map) == f.steps.end() &&
           std::ranges::find(f.steps, S::destroy_effects) == f.steps.end() &&
-          f.steps.back() == S::clear_keyed_parameters, "bound lifecycle calls replace only their host steps");
+          std::ranges::find(f.steps, S::clear_keyed_parameters) == f.steps.end() &&
+          state.keyed_parameters.empty(), "bound lifecycle clears the owned ordinary map");
     const auto steps = f.steps;
     stream.Uninitialize();
     check(f.steps == steps && rng(state.gameplay) == before && rng(f.map_rng) == generated,
@@ -571,6 +573,46 @@ void instance_lifetime() {
     stream.Reset();
     check(game.signals != previous && game.GetSignals().map_initialized.count == 1 &&
           state.effects && rng(game.gameplay) == before, "restart installs fresh service objects");
+    stream.Uninitialize();
+}
+
+void owned_parameters() {
+    InstanceHost f;
+    components::Context parent;
+    auto factory = [](components::Group, std::string_view) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    };
+    components::Game owner(parent, factory, f.config, f.map_rng, f);
+    owner.CreateComponents();
+    auto& state = *owner.state;
+    f.Attach(state);
+    GameStream stream{state.game, f, state.pause, f.deals};
+    stream.run = [](S) {};
+    state.game.InitializeGame();
+    state.keyed_parameters.scalars[42].Set(-7);
+    state.keyed_parameters.arrays[81].Set("saved");
+    struct EndPrefix {};
+    stream.write = [](R record, std::ostream&) {
+        check(record == R::map, "live parameters precede first delegated map record");
+        throw EndPrefix{};
+    };
+    stream.read = [](R record, std::istream&) {
+        check(record == R::map, "live parameters consumed before the map");
+        throw EndPrefix{};
+    };
+    std::stringstream bytes;
+    try {
+        bytes << stream;
+        throw std::runtime_error("expected to stop before writing the map");
+    } catch (EndPrefix) {}
+    state.keyed_parameters.clear();
+    try {
+        bytes >> stream;
+        throw std::runtime_error("expected to stop before reading the map");
+    } catch (EndPrefix) {}
+    check(bytes.peek() == EOF && state.keyed_parameters.scalars.at(42).AsInt() == -7 &&
+          state.keyed_parameters.arrays.at(81).bytes == std::string("saved\0", 6),
+          "owned ordinary scalar and array values round trip");
     stream.Uninitialize();
 }
 
@@ -1218,6 +1260,7 @@ int main(int argc, char** argv) try {
     }
     world_registry();
     instance_lifetime();
+    owned_parameters();
     instance_destruction();
     lifecycle();
     rules();

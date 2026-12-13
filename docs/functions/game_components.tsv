@@ -69,7 +69,7 @@ rva	implementation	test	status	limits
 0x2d520c0	c6::initialization::MessageHandle::operator= (move)	tests/game_components.cpp message_handles	implemented	Overwrites without releasing a previous subscription.
 0x2d520e0	c6::initialization::MessageHandle::clear	tests/game_components.cpp message_handles	implemented	Returns the 64-bit ID.
 0x2d76ac0	c6::components::XP2Context::RegisterComponents	tests/game_components.cpp base	implemented	-
-0x2d76b70	c6::components::XP2Game::XP2Game (owned state)	tests/game_stream.cpp instance_lifetime	implemented	Delegates to the partial base constructor.
+0x2d76b70	c6::components::XP2Game::XP2Game (owned state)	tests/game_stream.cpp instance_lifetime	implemented	Delegates to the owned base game constructor.
 0x2d76b90	c6::components::XP2Game::CreatePlayerManager	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2d76d20	c6::components::XP2Game::RegisterComponents	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2d77f20	c6::components::XP2Game::CreateMap	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.

@@ -69,7 +69,8 @@ void GameStream::Uninitialize() {
     if (game.components) game.components->rules->Uninitialize();
     else run(uninitialize_rules);
     game.signals.reset();
-    run(clear_keyed_parameters);
+    if (state) state->keyed_parameters.clear();
+    else run(clear_keyed_parameters);
     game.uninitializing = false;
     game.game_state_locks = 0;
 }
@@ -159,7 +160,10 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     message_stream::Write(out, game.GetCurrentGameTurn());
     message_stream::Write(out, game.GetMaxGameTurns());
     WritePlayerID(out, game.GetLocalPlayer());
-    save(keyed_parameters);
+    if (const auto* state = OwnedState(stream.game)) {
+        const auto& parameters = state->keyed_parameters;
+        message_stream::WriteAttributes(out, parameters.scalars, parameters.arrays);
+    } else save(keyed_parameters);
     save(map);
     save(religion);
     game.WritePlayerManager(out, stream.write_player);
@@ -313,7 +317,10 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     message_stream::Read(in, game.max_turns);
     ReadPlayerID(in, local);
     game.SetLocalPlayer(local);
-    load(keyed_parameters);
+    if (auto* state = OwnedState(game)) {
+        auto& parameters = state->keyed_parameters;
+        message_stream::ReadAttributes(in, parameters.scalars, parameters.arrays);
+    } else load(keyed_parameters);
     load(map);
     if (version >= 9) load(religion);
     game.ReadPlayerManager(in, stream.read_player);
