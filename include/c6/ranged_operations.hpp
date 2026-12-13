@@ -5,7 +5,7 @@
 #include "c6/unit_operations.hpp"
 #include "c6/village.hpp"
 
-namespace c6::melee_operations { struct War; }
+namespace c6::melee_operations { struct War; struct Conquest; }
 
 namespace c6::ranged_operations {
 
@@ -55,6 +55,12 @@ struct District {
     bool free_cities = false, barbarian = false;
     bool bypass = false, urban_defenses = false, prevent_bypass = false;
 
+    // Resolved district-specific support, promotion class and religion queries.
+    bool prevent_melee = false, adjacent_wall_attack = false;
+    bool permanent_wall_attack = false, matching_religion_wall_attack = false;
+    bool capture_removes_defenses = false, capture_removes_buildings = false;
+
+    [[nodiscard]] bool HasMaxDamage() const;
     [[nodiscard]] Hash GetDefenseType() const;
 };
 
@@ -72,6 +78,8 @@ struct Results {
     bool advances = false, retaliates = false, retreat = false, attacker_retreat = false;
     bool individual_placement = false;
     District* attacking_district = nullptr;
+    Id district_owner = -1; // The combat member keeps the original defender after transfer.
+    bool district_major = false;
 
     [[nodiscard]] Hash GetVersusType() const;
     [[nodiscard]] bool GetAttackerAdvances() const;
@@ -109,7 +117,8 @@ struct World {
     // Layer IDs in map order. Empty for a single layer (the attacker's).
     std::vector<Id> layers{};
     const melee_operations::War* war = nullptr;
-    // Other Move To branches need their own generation and resolution.
+    const melee_operations::Conquest* conquest = nullptr;
+    // Religious attacks need their own generation and resolution.
     std::function<bool(Actor&, PlotCoord, Type, bool*)> other_attack{};
 
     void BindMoveTo(ops::MoveServices&) const;
@@ -124,9 +133,11 @@ struct World {
     bool AttackInto(Actor&, Id x, Id y, bool* teleported = nullptr) const;
     bool AttackInto(Actor&, const Map::Plot*, bool* teleported = nullptr) const;
     void GenerateMeleeUnitVsUnitCombatResults(Results&, Random*) const;
+    void GenerateMeleeUnitVsDistrictCombatResults(Results&, Random*) const;
     bool GenerateMeleeCombatResults(Results*, Random*) const;
     void ResolveMeleeCombat(const Results&) const;
     void ResolveMeleeUnitVsUnitCombat(const Results&) const;
+    void ResolveMeleeUnitVsDistrictCombat(const Results&) const;
     void AwardPostCombatEffects(const Results&) const;
 
     [[nodiscard]] bool CanAttackPlayer(const Actor&, Id player, Id target) const;
@@ -155,6 +166,7 @@ struct World {
 private:
     const Unit* best_defender(const Actor&, PlotCoord) const;
     const Unit* melee_defender(const Actor&, PlotCoord) const;
+    Id melee_move_cost(Actor&, PlotCoord) const;
     void advance(const Results&, PlotCoord, bool captured) const;
     void generate_unit(Results&, Type, Random*) const;
     void generate_district(Results&, Type, Random*) const;
@@ -163,6 +175,7 @@ private:
 
 [[nodiscard]] Type GetCombatType(const Unit*, const Unit*);
 [[nodiscard]] Type GetCombatType(const Unit*, const Site*);
+[[nodiscard]] bool CanCapture(const Actor&, const District&);
 [[nodiscard]] bool CanAttackDomain(const Unit&, Id domain);
 [[nodiscard]] bool CanFightWhileEmbarked(const Unit&, Type);
 [[nodiscard]] Id CalculateExperienceEarned(const Results&, bool attacking, bool kill);

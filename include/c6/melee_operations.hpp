@@ -1,12 +1,14 @@
 #pragma once
 
 #include "c6/city_range_attack.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/ranged_operations.hpp"
 
 namespace c6::melee_operations {
 
 using ranged_operations::Actor;
 using ranged_operations::Hash;
+using ranged_operations::District;
 using ranged_operations::Id;
 using ranged_operations::Results;
 using ranged_operations::Unit;
@@ -16,6 +18,35 @@ using ranged_operations::World;
 [[nodiscard]] bool IsEnemyDefensibleDistrict(const movement::Placement&, PlotCoord, Id player);
 [[nodiscard]] Hash GetDefenderCount(const movement::Placement&, PlotCoord, Id player,
                                     bool religious, std::span<const Id> layers);
+
+struct Building {
+    Id outer_hp = 0, cost = 0;
+    bool capital = false, wonder = false, pillage = true;
+};
+
+struct Conquest {
+    using City = found_city::Record;
+    city_transfer::World& transfers;
+    std::vector<Building> buildings{};
+    bool keep_all = false;
+    // Bind live city districts in iteration order and refresh placement after a transfer.
+    std::function<std::vector<District*>(City&)> districts{};
+    std::function<void(District&)> pillage{};
+    std::function<void(City&, Id)> remove_building{};
+    std::function<Id(Actor&, Actor&, PlotCoord, std::optional<WorkerCityID>)> try_capture{};
+    std::function<void(Actor&, Actor&, PlotCoord)> death_notice{};
+    std::function<void(Id, City&, Actor&)> before_transfer{};
+    std::function<void(Id, City&)> after_transfer{};
+    std::function<void(Actor&)> upgrade_formation{};
+    // Return an externally chosen Destroy directive or leave the decision pending.
+    std::function<std::optional<Id>(City&)> disposition{};
+
+    void KillCaptureGarrisonUnits(const World&, District&, Actor&, std::optional<WorkerCityID>, Id layer) const;
+    void KillCaptureGarrisonUnits(const World&, District&, Actor&, std::optional<WorkerCityID>) const;
+    void RemoveDefensiveBuildings(City&, const District&) const;
+    void DestroyBuildingsOnCapture(City&, const District&) const;
+    void Capture(const World&, District&, Actor&) const;
+};
 
 // Bind the same diplomacy state as the city ranged attack manager.
 struct War {

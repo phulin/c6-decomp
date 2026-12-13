@@ -367,10 +367,14 @@ void strengths(Results& r, combat::MeleeContext context) {
     const bool ranged = r.type == Type::ranged;
     auto& attack = r.attack.strength;
     auto& defense = r.defense.strength;
-    context.river_crossing = context.coastal_land = false;
+    const bool melee = r.type == Type::melee;
+    if (!melee) context.river_crossing = context.coastal_land = false;
     context.pass_results_to_modifiers = false;
-    const auto attacker = snapshot(*r.attacker);
-    attack.base_q8 = q8(ranged ? a.ranged_combat : a.bombard_combat);
+    auto attacker = snapshot(*r.attacker);
+    attacker.ignore_rivers = a.ignore_rivers;
+    attacker.ignore_shores = a.ignore_shores;
+    attack.base_q8 = q8(melee ? attacker.GetCombat(attacker.embarked && context.coastal_land)
+                              : ranged ? a.ranged_combat : a.bombard_combat);
     if (r.defender) {
         const auto defender = snapshot(*r.defender);
         const auto& d = r.defender->orders.unit;
@@ -427,7 +431,7 @@ void World::GenerateBombardUnitVsUnitCombatResults(Results& r, Random* random) c
     generate_unit(r, Type::bombard, random);
 }
 
-// Partial, the unit vs district overload for ranged and bombard.
+// Partial, physical attacks. Adjacent support, player and religion effects are resolved inputs.
 // Linux XP2 RVA 0x2bd8cc0
 Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const {
     const auto& d = *r.district;
@@ -440,8 +444,66 @@ Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const 
     if (!CanAttackTarget(a, d.site, r.type)) return 0;
     const auto value = c6::CalculateDamage(p, random);
     if (defense != outer || value <= 0) return value;
-    const Hash percent = r.type == Type::ranged && !a.ignore_district_penalty ? 50 : 100;
+    Hash percent = 100;
+    if (r.type == Type::melee) {
+        const bool support = !d.urban_defenses && !d.prevent_melee && d.adjacent_wall_attack;
+        if (!support && !d.permanent_wall_attack && !d.matching_religion_wall_attack) percent = 15;
+    } else if (r.type == Type::ranged && !a.ignore_district_penalty) percent = 50;
     return Id(Hash(value) * percent) / 100;
+}
+
+// Linux XP2 RVA 0x291f920
+bool District::HasMaxDamage() const {
+    return damage.garrison_damage >= damage.garrison_max;
+}
+
+// Linux XP2 RVA 0x2be06d0
+bool CanCapture(const Actor& a, const District&) {
+    const auto& unit = a.orders.unit;
+    const auto melee = snapshot(a).GetCombat();
+    return unit.ranged_combat <= melee && unit.bombard_combat <= melee;
+}
+
+// Linux XP2 RVA 0x28d0110
+void World::GenerateMeleeUnitVsDistrictCombatResults(Results& r, Random* random) const {
+    auto& a = *r.attacker;
+    auto& d = *r.district;
+    const auto& unit = a.maintenance.unit.health;
+    const auto& site = d.damage;
+    r.type = Type::melee;
+    r.district_owner = d.site.owner;
+    r.district_major = sight.units.game.processor.players.at(r.district_owner).major;
+    r.defense_type = d.GetDefenseType();
+    emit(Step::propose, r);
+    strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
+    emit(Step::forget, r);
+    auto& attack = r.attack;
+    auto& defense = r.defense;
+    attack.damage_to = city_range_attack::Manager::CalculateDamage(
+        add(defense.strength.base_q8, defense.strength.modifier_q8),
+        add(attack.strength.base_q8, attack.strength.modifier_q8), random);
+    defense.damage_to = CalculateDamage(r, garrison, random);
+    r.outer = CalculateDamage(r, outer, random);
+    attack.final_damage_to = add(unit.damage, attack.damage_to);
+    defense.final_damage_to = add(site.garrison_damage, defense.damage_to);
+    r.final_outer = add(site.outer_damage, r.outer);
+    r.attacker_max = unit.max_damage;
+    r.defender_max = site.garrison_max;
+    r.outer_max = site.outer_max;
+    if (attack.final_damage_to >= r.attacker_max && defense.final_damage_to >= r.defender_max) {
+        const bool save_district = Id(Hash(attack.final_damage_to) - Hash(r.attacker_max)) >
+                                   Id(Hash(defense.final_damage_to) - Hash(r.defender_max));
+        auto& saved = save_district ? defense : attack;
+        saved.final_damage_to = add(save_district ? r.defender_max : r.attacker_max, -1);
+        saved.damage_to = Id(Hash(saved.final_damage_to) - Hash(save_district ? site.garrison_damage : unit.damage));
+    }
+    const bool lethal = defense.final_damage_to >= r.defender_max;
+    r.defender_xp = 0;
+    r.attacker_xp = CalculateExperienceEarned(r, true, lethal && site.city_center);
+    r.advances = lethal && CanCapture(a, d) && (a.orders.unit.domain != 0 || !site.city_center || unit.major);
+    r.retaliates = true;
+    r.attacker_era = sight.units.game.players.at(a.orders.unit.owner).era;
+    r.defender_era = sight.units.game.players.at(r.district_owner).era;
 }
 
 void World::generate_district(Results& r, Type type, Random* random) const {
@@ -624,7 +686,7 @@ void World::ResolveCombat(Results& r) const {
     }
     if (r.defender && a.force_retreat) emit(Step::force_retreat, r);
     AwardPostCombatEffects(r);
-    if (war && r.defender) war->ApplyWarWeariness(r, placement(a));
+    if (war && (r.defender || (r.district && r.type == Type::melee))) war->ApplyWarWeariness(r, placement(a));
     else emit(Step::weariness, r);
     if (r.defender && r.defender->orders.unit.activity == fortify::sentry) {
         r.defender->orders.Clear();

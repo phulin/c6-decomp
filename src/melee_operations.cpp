@@ -37,23 +37,149 @@ Hash GetDefenderCount(const movement::Placement& rules, PlotCoord target, Id, bo
     return count;
 }
 
-// Partial, unit versus unit only. Declaration values and diplomacy modifiers
+// Linux XP2 RVA 0x28dfc30
+void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Actor& a,
+                                        std::optional<WorkerCityID> city, Id layer) const {
+    const auto owner = d.site.owner;
+    auto& grants = world.sight.units;
+    const auto occupants = grants.occupants.GetUnits(d.location, layer);
+    // Each capture can remove and replace entries in the live layer.
+    const std::vector<initialization::Occupant> ids(occupants.begin(), occupants.end());
+    for (auto it = ids.rbegin(); it != ids.rend(); ++it) {
+        const auto player = grants.players.find(it->owner);
+        if (player == grants.players.end()) continue;
+        auto* victim = player->second.FindByID(it->id);
+        if (!victim || victim->owner != owner) continue;
+        auto& other = world.actor(player->second.movement.units.at(victim->id));
+        if (!try_capture) throw std::logic_error("missing garrison capture service");
+        if (try_capture(other, a, victim->operations.location, city)) continue;
+        world.health.Kill(victim->health, true, -1);
+        if (death_notice) death_notice(other, a, victim->operations.location);
+        const auto& unit = other.orders.unit;
+        if (unit.religious_strength > 0)
+            a.orders.moves->captures.impact(-1, unit.religion, d.location, a.orders.unit.owner, true);
+    }
+}
+
+// Linux XP2 RVA 0x28df930
+void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Actor& a,
+                                        std::optional<WorkerCityID> city) const {
+    for (const Id layer : {0, 3, 1}) KillCaptureGarrisonUnits(world, d, a, city, layer);
+}
+
+// Linux XP2 RVA 0x28df980
+void Conquest::RemoveDefensiveBuildings(City& city, const District& d) const {
+    if (!d.capture_removes_defenses) return;
+    for (Id i = 0; i < Id(buildings.size()); ++i) {
+        if (city.buildings.HasBuilding(i) && buildings[i].outer_hp > 0)
+            city.buildings.RemoveBuilding(i, [&](Id id) { if (remove_building) remove_building(city, id); });
+    }
+}
+
+// Linux XP2 RVA 0x28dfaa0
+void Conquest::DestroyBuildingsOnCapture(City& city, const District& d) const {
+    if (!d.capture_removes_buildings) return;
+    const auto plot = transfers.cities.grants.game.map->GetPlotIndex(d.location);
+    std::vector<Id> local;
+    for (Id i = 0; i < Id(buildings.size()); ++i)
+        if (city.buildings.GetBuildingLocation(i) == Id(plot)) local.push_back(i);
+    for (const auto i : local) {
+        const auto& def = buildings[i];
+        if (def.capital)
+            city.buildings.RemoveBuilding(i, [&](Id id) { if (remove_building) remove_building(city, id); });
+        else if (!def.wonder && def.pillage)
+            city.buildings.SetPillaged(i, true, false, -1, city.queue, def.cost);
+    }
+}
+
+// Partial, ordinary transfers. The caller supplies the formation upgrade,
+// district pillage and any non-human disposition. No strategy runs here.
+// Linux XP2 RVA 0x28d8380
+void Conquest::Capture(const World& world, District& d, Actor& a) const {
+    auto& game = transfers.cities.grants.game;
+    const auto index = game.map->GetPlotIndex(d.location);
+    const auto key = transfers.cities.plots.at(index).purchased;
+    auto* city = key ? transfers.Find(*key) : nullptr;
+    if (!city || city->key.owner != d.site.owner) throw std::logic_error("missing captured district city");
+    const auto owner = a.orders.unit.owner;
+    const bool center = d.damage.city_center;
+    KillCaptureGarrisonUnits(world, d, a, center ? key : std::nullopt);
+    RemoveDefensiveBuildings(*city, d);
+    DestroyBuildingsOnCapture(*city, d);
+    if (!center) {
+        if (d.site.defensible) {
+            if (!pillage) throw std::logic_error("missing district pillage service");
+            pillage(d);
+        }
+        return;
+    }
+    const auto from = city->key.owner;
+    if (districts) {
+        for (auto* other : districts(*city)) {
+            if (other && other != &d && !other->damage.pillaged && other->damage.garrison_max > 0)
+                KillCaptureGarrisonUnits(world, *other, a, key);
+        }
+    }
+    const bool occupied = transfers.IsOccupied(*city, true);
+    const auto previous = city_transfer::GetOwnerBeforeOccupation(*city);
+    const auto original = city_transfer::GetOriginalOwner(*city);
+    const auto& player = game.processor.players.at(owner);
+    if (!player.major) {
+        transfers.DestroyCity(city, false);
+        return;
+    }
+    if (before_transfer) before_transfer(owner, *city, a);
+    city = transfers.Transfer(*city, owner, city_transfer::combat);
+    if (!city) return;
+    if (after_transfer) after_transfer(from, *city);
+    if (upgrade_formation) upgrade_formation(a);
+    city_transfer::SetOwnerBeforeOccupation(*city, previous);
+    const Id choices = keep_all ? 1 : 2 + (original != owner) - (previous == owner) + transfers.CanRaze(*city, owner);
+    std::optional<Id> directive;
+    if (!player.human || choices >= 2) {
+        transfers.state(*city).activation.SetJustConqueredFrom(from);
+        if (player.human) {
+            if (transfers.effects.notify) transfers.effects.notify(owner, 0xdac0133b, *city);
+        } else if (disposition) directive = disposition(*city);
+    } else if (keep_all) {
+        transfers.diplomacy.at(owner).SetOccupyingOriginalCity(previous, true);
+        transfers.Signal(city_transfer::Step::occupied, *city, previous);
+    }
+    if (!occupied) city_transfer::SetOwnerBeforeOccupation(*city, from);
+    else if (previous == owner) transfers.SetOccupied(*city, false);
+    transfers.CheckIfOccupyingCities(owner, previous);
+    if (directive) {
+        CityCommandContext context{transfers, *city};
+        CityCommandManager commands{game.processor, nullptr, transfers.paused, &context};
+        city_transfer::Destroy destroy{transfers, commands.handlers.GetHandlerIDFromHash(CityCommand::destroy)};
+        city_transfer::Destroy::Request request;
+        if (destroy.MakeRequest(*directive, request)) {
+            CityCommand command{request.type};
+            command.parameters = *directive;
+            if (commands.CanStart(command)) commands.Start(command);
+        }
+    }
+}
+
+// Partial, unit combat and district melee. Declaration values and diplomacy modifiers
 // are resolved in each direction, with different bases for the two players.
 // Linux XP2 RVA 0x28d5eb0
 void War::ApplyWarWeariness(const Results& r, const movement::Placement& rules) const {
     using ranged_operations::Type;
-    if (r.GetVersusType() != 0x58e7998b ||
-        (r.type != Type::melee && r.type != Type::ranged && r.type != Type::bombard)) return;
+    const bool district = r.GetVersusType() == 0xc2f3d823 && r.type == Type::melee;
+    if (!district && (r.GetVersusType() != 0x58e7998b ||
+        (r.type != Type::melee && r.type != Type::ranged && r.type != Type::bombard))) return;
     const auto& a = r.attacker->maintenance.unit.health;
-    const auto& d = r.defender->maintenance.unit.health;
-    if (a.owner == -1 || d.owner == -1 || !a.major || !d.major) return;
-    const auto attacker = weariness(a.owner, d.owner);
-    const auto defender = weariness(d.owner, a.owner);
-    const auto apply = [&](const combat::MeleeUnit& unit, Id other, const auto& side, Id enemy, Id base) {
-        const auto owner = rules.plot(r.location).owner;
-        const bool domestic = owner == unit.owner ||
-            (owner != -1 && rules.relations.IsAllied(unit.owner, owner));
-        const Hash points = (domestic ? 1u : 2u) + (unit.IsDead() ? 3u : 0u);
+    const auto* d = district ? nullptr : &r.defender->maintenance.unit.health;
+    const Id opponent = d ? d->owner : r.district_owner;
+    if (a.owner == -1 || opponent == -1 || !a.major || !(d ? d->major : r.district_major)) return;
+    const auto attacker = weariness(a.owner, opponent);
+    const auto defender = weariness(opponent, a.owner);
+    const auto apply = [&](const combat::MeleeUnit* unit, Id other, const auto& side, Id enemy, Id base) {
+        const auto owner = unit ? rules.plot(r.location).owner : -1;
+        const bool domestic = unit && (owner == unit->owner ||
+            (owner != -1 && rules.relations.IsAllied(unit->owner, owner)));
+        const Hash points = (domestic ? 1u : 2u) + (unit && unit->IsDead() ? 3u : 0u);
         const Id modifier = Id(Hash(side.overall_percent) + Hash(enemy) +
                                (domestic ? Hash(side.domestic_percent) : 0u));
         if (modifier <= -100) return;
@@ -61,7 +187,7 @@ void War::ApplyWarWeariness(const Results& r, const movement::Placement& rules) 
         if (amount >= 100) side.diplomacy.ChangeWarWearinessFrom(other, amount / 100);
     };
     const Id premium = Id(Hash(era_warmonger_points) * Hash(attacker.declaration_points)) / 100;
-    apply(a, d.owner, attacker, defender.enemy_percent, 16 + premium);
+    apply(&a, opponent, attacker, defender.enemy_percent, Id(16u + Hash(premium)));
     apply(d, a.owner, defender, attacker.enemy_percent, Id(16u - Hash(defender.declaration_points)));
 }
 
@@ -223,11 +349,13 @@ void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) con
     r.retaliates = true;
 }
 
-// Partial, district melee has a separate generator.
 // Linux XP2 RVA 0x28cf1c0
 bool World::GenerateMeleeCombatResults(Results* r, Random* random) const {
-    if (!r || r->GetVersusType() != 0x58e7998b) return false;
-    GenerateMeleeUnitVsUnitCombatResults(*r, random);
+    if (!r) return false;
+    const auto versus = r->GetVersusType();
+    if (versus == 0xc2f3d823) GenerateMeleeUnitVsDistrictCombatResults(*r, random);
+    else if (versus == 0x58e7998b) GenerateMeleeUnitVsUnitCombatResults(*r, random);
+    else return false;
     return true;
 }
 
@@ -246,6 +374,18 @@ void World::AwardPostCombatEffects(const Results& r) const {
     emit(Step::post_combat, r);
 }
 
+Id World::melee_move_cost(Actor& a, PlotCoord target) const {
+    auto& m = a.orders;
+    auto& moves = *m.moves;
+    auto& group = *m.formation;
+    auto& player = moves.player;
+    const auto from = m.operations.location;
+    auto step = moves.edge(from, target);
+    step.moves = {group.formation.GetBaseMoves(player.units, step.to.water ? 0 : -1),
+                  Id(Hash(group.formation.GetMaxMoves(player.units)) << 8), 0};
+    return step.MovementCost(moves.slowed_by_zoc(from, target, target));
+}
+
 // Placement portion of ResolveMeleeUnitVsUnitCombat. The movement cost is
 // evaluated even if the destination remains occupied by another defender.
 void World::advance(const Results& r, PlotCoord target, bool captured) const {
@@ -256,11 +396,7 @@ void World::advance(const Results& r, PlotCoord target, bool captured) const {
     auto& group = *m.formation;
     auto& player = moves.player;
     const auto from = m.operations.location;
-    auto step = moves.edge(from, target);
-    step.moves = {group.formation.GetBaseMoves(player.units, step.to.water ? 0 : -1),
-                  Id(Hash(group.formation.GetMaxMoves(player.units)) << 8), 0};
-    const auto cost = step.MovementCost(moves.slowed_by_zoc(from, target, target));
-    const auto delta = Id(0u - Hash(cost));
+    const auto delta = Id(0u - Hash(melee_move_cost(a, target)));
     const auto& rules = placement(a);
     const auto list = rules.occupants(target, rules.layer);
     bool obstructs = false;
@@ -354,33 +490,96 @@ void World::ResolveMeleeUnitVsUnitCombat(const Results& r) const {
     a->maintenance.unit.SetEligibleToHeal(a->orders.unit.can_heal_after_action);
 }
 
-// Partial, district melee has a separate resolver.
-// Linux XP2 RVA 0x28d5540
-void World::ResolveMeleeCombat(const Results& r) const {
-    if (r.GetVersusType() == 0x58e7998b) ResolveMeleeUnitVsUnitCombat(r);
+// Linux XP2 RVA 0x28d75d0
+void World::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
+    if (!r.attacker) return;
+    auto& a = *r.attacker;
+    auto& m = a.orders;
+    auto* d = r.district;
+    const auto& map = *sight.units.game.map;
+    const auto* plot = map.GetPlot(r.location);
+    if (!plot && d) plot = map.GetPlot(d->location);
+    auto& unit = a.maintenance.unit.health;
+    if (d && plot) {
+        const auto owner = m.unit.owner;
+        const auto enemy = d->site.owner;
+        combat::ChangeDamage(unit, r.attack.damage_to, enemy, health);
+        if (r.outer > 0 && d->damage.outer_max > 0)
+            ChangeDamage(d, r.outer, TurnDistrict::outer, owner, m.context.turn);
+        ChangeDamage(d, r.defense.damage_to, TurnDistrict::garrison, owner, m.context.turn);
+        a.xp.state.ChangeExperience(r.attacker_xp);
+        // The award at 0x28d79f5 passes member one even though the attacker earned XP.
+        if (joint_war_xp) joint_war_xp(enemy, owner, r.location, r.defender_xp);
+        if (unit.IsDead()) {
+            if (Hash(a.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
+                emit(Step::create_relic, r);
+            emit(Step::attacker_defeated, r);
+            emit(Step::attacker_death_notice, r);
+        } else if (d->HasMaxDamage()) {
+            if (!conquest) throw std::logic_error("missing district capture manager");
+            conquest->Capture(*this, *d, a);
+        }
+    }
+    m.Clear();
+    if (unit.IsDead()) return;
+    if (a.IsSuicide()) {
+        health.Kill(unit, true, -1);
+        return;
+    }
+    if (!plot) return;
+    const auto target = plot->location;
+    auto& moves = *m.moves;
+    const auto delta = Id(0u - Hash(melee_move_cost(a, target)));
+    moves.player.ChangeFormationMovesRemaining(m.unit.formation.value(), delta, moves.reports);
+    const auto& rules = placement(a);
+    auto& group = *m.formation;
+    const auto list = rules.occupants(target, rules.layer);
+    if (!r.GetAttackerAdvances() || rules.HasVisibleEnemyUnit(&group.formation, list) ||
+        melee_operations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) return;
+    ops::MoveExecution execution(m);
+    if (r.individual_placement) execution.SetFormation(target, 1, 0);
+    else {
+        execution.SetFormation(target, 3, 1);
+        group.CompleteMovement();
+    }
 }
 
-// Partial, delegate district and religious attacks to their own handlers.
+// Linux XP2 RVA 0x28d5540
+void World::ResolveMeleeCombat(const Results& r) const {
+    const auto versus = r.GetVersusType();
+    if (versus == 0xc2f3d823) ResolveMeleeUnitVsDistrictCombat(r);
+    else if (versus == 0x58e7998b) ResolveMeleeUnitVsUnitCombat(r);
+}
+
+// Partial, delegate religious combat.
 // Linux XP2 RVA 0x28c9790
 bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
     auto& m = a.orders;
     const auto& rules = placement(a);
     if (m.unit.religious_strength > 0 &&
         !GetBestReligiousDefender(rules, target, -1, m.unit.owner, &m.unit, 8)) return false;
-    if (m.unit.religious_strength > 0 || melee_operations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) {
-        if (!other_attack) throw std::invalid_argument("missing religious or district melee resolver");
-        return other_attack(a, target, m.unit.religious_strength > 0 ? Type::religious : Type::melee, teleported);
+    if (m.unit.religious_strength > 0) {
+        if (!other_attack) throw std::invalid_argument("missing religious melee resolver");
+        return other_attack(a, target, Type::religious, teleported);
     }
-    const auto* defender = melee_defender(a, target);
-    if (!defender) return false;
+    const auto* site = rules.GetEnemyDistrict(target, m.unit.owner);
+    const bool defensible = site && site->defensible;
+    const auto* defender = defensible ? nullptr : melee_defender(a, target);
+    if (!defensible && !defender) return false;
     if (!m.moves || !m.formation)
         throw std::invalid_argument("melee attack needs the attacker's movement services and formation");
-    auto& d = actor(*defender);
-    d.orders.SetAutomateType(-1);
     Results r;
-    if (!GenerateCombatResults(Type::melee, &a, &d, r)) return false;
+    if (defensible) {
+        if (!district) throw std::invalid_argument("missing melee district binding");
+        if (!GenerateCombatResults(Type::melee, &a, &district(*site), r)) return false;
+    } else {
+        auto& d = actor(*defender);
+        d.orders.SetAutomateType(-1);
+        if (!GenerateCombatResults(Type::melee, &a, &d, r)) return false;
+    }
     prepare(a);
-    if (!fortify::IsCombat(*defender)) {
+    if (defender && !fortify::IsCombat(*defender)) {
+        auto& d = *r.defender;
         if (!m.moves->captures.try_capture(d.orders, m, target)) {
             if (Hash(d.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
                 emit(Step::create_relic, r);

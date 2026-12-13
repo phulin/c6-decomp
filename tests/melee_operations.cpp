@@ -81,8 +81,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
     unit_sight::Manager sight{grants, tiles, vision};
     PromotionUnitType promoted_types[1]{};
     PlayerPromotions promotions{gameplay, 5, promoted_types, {}};
-    Fighter a{grants.State(0), 0, attacker, from, promotions, *this};
-    Fighter d{grants.State(enemy), enemy, defender, to, promotions, *this};
+    Fighter a;
+    Fighter d;
     movement::Placement placement{grid, a.group.formation, a.player.units, 0, 0};
     std::vector<movement::Plot> terrain;
     std::vector<const Unit*> occupants;
@@ -98,7 +98,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
     std::vector<Id> hits, kills, joint;
     std::vector<Hash> reports;
 
-    Fixture() {
+    Fixture(Hash id = attacker, PlotCoord start = from, PlotCoord finish = to)
+        : a(grants.State(0), 0, id, start, promotions, *this),
+          d(grants.State(enemy), enemy, defender, finish, promotions, *this) {
         game.map = &grid;
         cities.plots.resize(grid.GetPlotCount());
         game.visibility = &vision;
@@ -114,7 +116,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         }
         vision.Initialize(44, 26, true, false);
         vision.effects.team_visibility = [](const auto&) { return false; };
-        vision.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, grid.GetPlotIndex(to), 1);
+        vision.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, grid.GetPlotIndex(finish), 1);
         terrain.resize(grid.GetPlotCount());
         for (Hash i = 0; i < terrain.size(); ++i) {
             terrain[i].location = grid.GetPlot(i)->location;
@@ -201,6 +203,372 @@ std::uint64_t fingerprint(std::string_view bytes) {
     return hash;
 }
 
+constexpr PlotCoord approach{29, 1}, center{29, 0};
+constexpr Hash invader = 196610;
+
+struct Siege : Fixture, CityEndEffects {
+    using Id = ranged_operations::Id;
+    using Site = ranged_operations::Site;
+    city_transfer::World transfers{cities};
+    Conquest conquest{transfers};
+    movement::Plot& target = terrain.at(grid.GetPlotIndex(center));
+    Site& site = target.district.emplace(Site{1, 8 * 256, true, true, false, true});
+    Id garrison = 0, wall = 0;
+    TurnDistrict damage{196609, garrison, wall};
+    District district{site, damage, *this};
+    std::vector<Hash> changes;
+    bool raze = false;
+
+    Siege() : Fixture(invader, approach, center) {
+        grants.occupants.RemoveUnit({enemy, defender}, center, 0);
+        config.slots[0].level = config.slots[1].level = initialization::major;
+        game.lists.majors = game.lists.alive = game.lists.ever_alive = {0, 1};
+        game.players[0].era = 2;
+        game.players[1].era = 3;
+        for (const auto id : {0, 1}) {
+            auto& p = processor.players[id];
+            p.valid = p.alive = p.major = p.human = true;
+        }
+        placement.players[1] = {&grants.State(1).movement, true, true, 1, true};
+        placement.players[1].blocked_entry = {false};
+        placement.relations.permanent.resize(2016);
+        target.owner = target.city_owner = 1;
+        target.city = true;
+        a.unit.health.major = true;
+        damage.city_center = true;
+        damage.garrison_max = 200;
+        district.location = center;
+        combat_world.conquest = &conquest;
+        combat_world.district = [&](const Site& s) -> District& {
+            check(&s == &site, "defender from live placement");
+            return district;
+        };
+        cities.center_district = 0;
+        cities.workers = [](auto& city) {
+            WorkerInputs inputs{city.key};
+            inputs.food_surplus_q8 = [] { return 0; };
+            return inputs;
+        };
+        conquest.after_transfer = [&](Id old, auto& city) {
+            check(old == 1 && city.key.owner == 0, "conquest changes owner");
+            target.owner = target.city_owner = site.owner = city.key.owner;
+        };
+        gameplay.seed = 0x85de4f29;
+        gameplay.calls = 604;
+    }
+    found_city::Record& create() {
+        transfers.RefreshViews();
+        auto* old = cities.Create(1, {1, false, false, initialization::none, 1, "Port"}, center, false);
+        check(old != nullptr, "target city created");
+        transfers.RefreshViews();
+        return *old;
+    }
+    Results result() { return {&a.actor, nullptr, &district, center, Type::melee}; }
+    void StartDestroy(Hash, Id) override {}
+    std::span<const Hash> DistrictOrder(Hash) const override { return {}; }
+    TurnDistrict* FindDistrict(Id, Hash) override { return &damage; }
+    void SignalBesieged(Hash) override {}
+    void NotifyBesieged(Id, Hash, Hash) override {}
+    Id GarrisonHeal() const override { return 0; }
+    bool IsMajor(Id id) const override { return processor.players.at(id).major; }
+    bool CanRaze(Hash, Id) const override { return raze; }
+    void ReportDamage(Hash id, Hash type, Id, Id) override {
+        check(id == damage.id && !hits.empty(), "attacker damaged before district");
+        changes.push_back(type);
+    }
+};
+
+void siege_archive() {
+    for (int initial : {-1, 0, 99, 199}) {
+        Siege f;
+        const bool capture = initial == 199;
+        const bool walls = initial == 0 || initial == 99;
+        if (walls) {
+            f.site.base_defense_q8 += 3 * 256;
+            f.damage.outer_max = 100;
+            f.wall = initial;
+        }
+        std::string order;
+        if (capture) {
+            f.garrison = 199;
+            // Register the construction fixture's existing city as the attacker's capital.
+            f.cities.players[0].serial = 1;
+            f.city.view.location = f.city.identity.location;
+            f.city.faith.Initialize(f.city.view);
+            f.game.players[0].city_order.push_back(f.city.key.id);
+            f.cities.SetAsCapital(f.city, true);
+            f.transfers.RefreshViews();
+            check(f.cities.Create(1, {1, true, true}, {28, 16}, false), "defender capital");
+            check(f.create().key == WorkerCityID{1, 131073}, "noncapital defender");
+            f.conquest.before_transfer = [&](Id owner, auto& city, Actor& a) {
+                check(owner == 0 && city.key.owner == 1 && f.garrison == 200 && a.xp.state.points == 10,
+                      "city capture sees the applied damage and XP");
+                order += 'b';
+            };
+            f.transfers.effects.notify = [&](Id owner, Hash type, const auto& city) {
+                check(owner == 0 && type == 0xdac0133b && city.key.owner == 0, "Consider Raze notification");
+                order += 'n';
+            };
+        }
+        f.combat_world.joint_war_xp = [&](Id owner, Id rival, PlotCoord location, Id xp) {
+            check(owner == 1 && rival == 0 && location == center && !xp, "district joint war XP");
+            order += 'j';
+        };
+        ops::Request request;
+        check(ops::MoveTo::MakeRequest(f.registry, center, request), "siege Move To request");
+        request.parameters->modifiers = 16;
+        std::ostringstream body, before, after;
+        unit_operations::Codec{f.registry}.PutInBufferBody(body, {0, invader, request, ops::InsertMode::use_request});
+        check(body.str().size() == 40 && fingerprint(body.str()) == 0xb5d939518061640eull, "city order archive");
+        f.gameplay.Write(before);
+        check(f.a.orders.Execute(request) == ops::Result::continued, "siege Move To queued");
+        f.gameplay.Write(after);
+        check(fingerprint(before.str()) == 0x5b2879db371e9412ull, "siege RNG entry");
+        // The full capture archive ends at 609. The two other draws are unresolved.
+        if (capture) check(f.gameplay.calls == 607, "three modeled combat draws on capture");
+        else check(fingerprint(after.str()) == 0xe26e895584f82fc6ull, "siege archive RNG exit");
+        check(f.a.unit.health.damage == (walls ? 20 : capture ? 12 : 18) &&
+              f.a.xp.points == (capture ? 10 : 3), "Warrior wounds and XP");
+        check(f.a.orders.operations.location == (capture ? center : approach) &&
+              !f.a.move.remaining_q8 && !f.a.move.attacks_remaining &&
+              f.a.orders.operations.queue.empty(), "siege order consumed");
+        check(f.garrison == (capture ? 200 : initial == 0 ? 1 : walls ? 44 : 50) &&
+              f.wall == (initial == 99 ? 100 : walls ? 6 : 0), "garrison and outer damage");
+        const std::vector<Hash> both{TurnDistrict::outer, TurnDistrict::garrison};
+        check(f.changes == (walls ? both : std::vector<Hash>{TurnDistrict::garrison}) &&
+              order == (capture ? "jbn" : "j"), "ordered district damage and handoff");
+        if (capture) {
+            auto* city = f.transfers.Find(*f.cities.plots.at(f.grid.GetPlotIndex(center)).purchased);
+            check(city && city->key == WorkerCityID{0, 131073} && city_transfer::GetOwnerBeforeOccupation(*city) == 1 &&
+                  f.transfers.state(*city).activation.GetJustConqueredFrom() == 1 &&
+                  f.transfers.state(*city).garrison_damage == 100 && !f.transfers.IsOccupied(*city, true) &&
+                  f.game.players[1].city_order.size() == 1, "recipient waiting for disposition");
+        }
+    }
+}
+
+void district_generation() {
+    Siege f;
+    auto& w = f.combat_world;
+    auto r = f.result();
+    f.site.base_defense_q8 = 20 * 256;
+    f.damage.outer_max = 100;
+    w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
+    check(r.attack.damage_to == 30 && r.defense.damage_to == 1 && r.outer == 4 &&
+          r.defense_type == TurnDistrict::outer && r.attacker_era == 2 && r.defender_era == 3 &&
+          r.retaliates && !r.advances && r.attacker_xp == 3 && !r.defender_xp &&
+          f.gameplay.calls == 604 && f.stages == std::vector<Stage>{Stage::propose, Stage::forget},
+          "average melee against intact walls");
+    auto& d = f.district;
+    const auto outer = [&] { return w.CalculateDamage(r, TurnDistrict::outer, nullptr); };
+    d.adjacent_wall_attack = true;
+    check(outer() == 30, "ram support");
+    d.prevent_melee = true;
+    check(outer() == 4, "support suppressed");
+    d.permanent_wall_attack = true;
+    check(outer() == 30, "permanent promotion class override");
+    d.permanent_wall_attack = d.prevent_melee = false;
+    d.urban_defenses = true;
+    check(outer() == 4, "urban defense suppresses support");
+    d.matching_religion_wall_attack = true;
+    check(outer() == 30, "matching religion override");
+    f.wall = 100;
+    f.garrison = 180;
+    f.a.unit.health.no_reduction_for_damage = true;
+    f.a.unit.health.damage = 80;
+    d.garrison_reduction_percent = 100;
+    check(w.GenerateMeleeCombatResults(&r, nullptr) && r.attack.damage_to == 19 &&
+          r.attack.final_damage_to == 99 && r.defense.final_damage_to == 210 && r.advances &&
+          r.attacker_xp == 10 && r.defense_type == TurnDistrict::garrison && r.final_outer == 130,
+          "equal excess damage leaves the attacker alive");
+    f.a.unit.health.damage = 81;
+    w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
+    check(r.attack.final_damage_to == 111 && r.defense.damage_to == 19 && r.defense.final_damage_to == 199 &&
+          !r.advances && r.attacker_xp == 3, "greater attacker excess saves garrison");
+    f.a.unit.health.damage = 0;
+    f.a.move.ranged_combat = f.a.move.bombard_combat = 20;
+    check(CanCapture(f.a.actor, d), "equal strength permits capture");
+    f.a.move.ranged_combat++;
+    check(!CanCapture(f.a.actor, d), "stronger ranged excludes capture");
+    f.a.move.ranged_combat--;
+    f.a.move.bombard_combat++;
+    check(!CanCapture(f.a.actor, d), "stronger bombard excludes capture");
+    f.a.move.bombard_combat--;
+    f.a.move.domain = 0;
+    f.a.unit.health.major = false;
+    w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
+    check(!r.advances && r.attacker_xp == 10, "non-major naval city restriction");
+    f.damage.city_center = false;
+    w.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
+    check(r.advances && r.attacker_xp == 3 && !d.HasMaxDamage(), "non-center defeat earns ordinary XP");
+    f.garrison = 200;
+    check(d.HasMaxDamage(), "live garrison exhausted");
+    f.a.move.attacks_remaining = 0;
+    check(!w.TestAttackInto(f.a.actor, center) && f.gameplay.calls == 604,
+          "exhausted attacker rejected without a draw");
+    f.a.move.attacks_remaining = 1;
+    f.a.move.domain = 2;
+    f.site.defensible = false;
+    check(!w.TestAttackInto(f.a.actor, center) && !w.AttackInto(f.a.actor, center) &&
+          w.CalculateDamage(r, TurnDistrict::outer, &f.gameplay) == 0 && f.gameplay.calls == 604,
+          "undefended plot and invalid damage request leave RNG untouched");
+}
+
+void district_resolution() {
+    Siege f;
+    auto r = f.result();
+    f.garrison = 199;
+    f.processor.players[0].major = f.a.unit.health.major = false;
+    r.attack.damage_to = 8;
+    r.defense.damage_to = 15;
+    r.advances = true;
+    constexpr Hash escort = 33;
+    f.a.player.units[escort] = f.a.move;
+    f.a.group.formation.members.push_back(escort);
+    f.combat_world.ResolveMeleeUnitVsDistrictCombat(r);
+    check(f.garrison == 199 && f.a.unit.health.damage == 8 && f.a.move.remaining_q8 == 256 &&
+          f.a.player.units.at(escort).remaining_q8 == 256 && f.a.unit.operations.location == approach,
+          "non-major one HP floor prevents capture but charges the whole formation");
+    Siege defeat;
+    r = defeat.result();
+    r.attack.damage_to = 100;
+    r.defense.damage_to = 210;
+    defeat.combat_world.ResolveMeleeCombat(r);
+    check(defeat.garrison == 200 && defeat.kills == std::vector<Id>{1} &&
+          defeat.stages == std::vector<Stage>{Stage::attacker_defeated, Stage::attacker_death_notice},
+          "dead attacker cannot capture");
+    Siege field;
+    const auto old = field.create().key;
+    field.damage.city_center = field.site.city_center = false;
+    field.conquest.pillage = [&](District& district) {
+        check(district.HasMaxDamage() && !field.a.orders.operations.IsDelayedDeath(), "pillaging garrison");
+        district.damage.pillaged = field.site.pillaged = true;
+        field.site.defensible = false;
+    };
+    r = field.result();
+    r.location = initialization::invalid;
+    r.advances = true;
+    r.defense.damage_to = 200;
+    r.attack.damage_to = 12;
+    field.combat_world.ResolveMeleeUnitVsDistrictCombat(r);
+    check(field.transfers.Find(old) && field.damage.pillaged && field.a.orders.operations.location == center &&
+          field.a.move.remaining_q8 == 256 && !field.a.unit.operations.needs_movement_completion,
+          "fallback plot and ordinary non-center formation advance");
+}
+
+void garrisons() {
+    Siege f;
+    auto& c = f.conquest;
+    auto& d = f.district;
+    auto& source = f.grants.State(1);
+    const WorkerCityID key{1, 65};
+    std::vector<Hash> seen;
+    Fighter one{source, 1, 1, center, f.promotions, f};
+    Fighter two{source, 1, 2, center, f.promotions, f};
+    Fighter three{source, 1, 3, center, f.promotions, f};
+    Fighter four{source, 1, 4, center, f.promotions, f};
+    for (auto* fighter : {&one, &two, &three, &four}) {
+        const auto id = fighter->unit.id;
+        const Id layer = id == 4 ? 1 : id == 3 ? 3 : 0;
+        fighter->move.layer = fighter->unit.layer = layer;
+        f.grants.occupants.AddUnit({1, id}, center, layer, f.grid);
+    }
+    f.grants.occupants.AddUnit({enemy, defender}, center, 0, f.grid);
+    f.grants.occupants.AddUnit({1, 81}, center, 0, f.grid);
+    two.move.religious_strength = 40;
+    two.move.religion = 9;
+    f.combat_world.actor = [&](const Unit& u) -> Actor& {
+        for (auto* fighter : {&one, &two, &three, &four}) if (&fighter->move == &u) return fighter->actor;
+        throw std::runtime_error("unexpected garrison");
+    };
+    c.try_capture = [&](Actor& other, Actor& a, PlotCoord p, std::optional<WorkerCityID> city) {
+        check(&a == &f.a.actor && p == center && city == key, "garrison capture context");
+        seen.push_back(other.orders.context.unit_id);
+        return &other != &two.actor;
+    };
+    c.death_notice = [&](Actor& victim, Actor&, PlotCoord) {
+        check(&victim == &two.actor && victim.orders.operations.IsDelayedDeath(), "delayed garrison death");
+        seen.push_back(10);
+    };
+    f.moves.captures.impact = [&](Id winner, Id religion, PlotCoord p, Id player, bool killed) {
+        check(winner == -1 && religion == 9 && p == center && player == 0 && killed, "religious garrison death");
+        seen.push_back(11);
+    };
+    c.KillCaptureGarrisonUnits(f.combat_world, d, f.a.actor, key);
+    check(seen == std::vector<Hash>{2, 10, 11, 1, 3, 4} && f.kills == std::vector<Id>{-1},
+          "reverse snapshots and layer order");
+    c.KillCaptureGarrisonUnits(f.combat_world, d, f.a.actor, key, 0);
+    check(seen.back() == 1 && seen.size() == 7, "repeat scan uses live layer");
+}
+
+void conquest_buildings() {
+    Siege f;
+    auto& city = f.create();
+    auto& c = f.conquest;
+    auto& d = f.district;
+    const Id plot = f.grid.GetPlotIndex(center);
+    c.buildings = {{100}, {0, 10, true}, {0, 80}, {0, 0, false, true}, {0, 80, false, false, false}, {0, 40}};
+    city.buildings.entries.resize(6);
+    city.queue.buildings_q8.resize(6);
+    for (Id i = 0; i < 6; ++i) city.buildings.SetBuildingLocation(i, i == 0 || i == 5 ? plot + 1 : plot);
+    std::vector<Id> removed;
+    c.remove_building = [&](auto&, Id i) { removed.push_back(i); };
+    c.RemoveDefensiveBuildings(city, d);
+    c.DestroyBuildingsOnCapture(city, d);
+    check(removed.empty() && !city.buildings.IsPillaged(2), "definition gates");
+    d.capture_removes_defenses = d.capture_removes_buildings = true;
+    c.RemoveDefensiveBuildings(city, d);
+    c.DestroyBuildingsOnCapture(city, d);
+    check(removed == std::vector<Id>{0, 1} && !city.buildings.HasBuilding(0) && !city.buildings.HasBuilding(1) &&
+          city.buildings.IsPillaged(2) && !city.buildings.IsPillaged(3) && !city.buildings.IsPillaged(4) &&
+          !city.buildings.IsPillaged(5), "walls anywhere, palace, local pillage, wonders and exclusions");
+}
+
+void conquest_decisions() {
+    for (Id kind : {0, 1, 2, 3, 4}) {
+        Siege f;
+        auto& city = f.create();
+        const auto key = city.key;
+        auto& c = f.conquest;
+        if (kind == 0) f.processor.players[0].major = false;
+        if (kind == 1) {
+            f.transfers.SetOccupied(city, true);
+            city.identity.original_owner = 0;
+            city_transfer::SetOwnerBeforeOccupation(city, 0);
+        }
+        c.keep_all = kind == 2;
+        bool occupied = false;
+        f.transfers.effects.signal = [&](auto step, auto&, Id) {
+            if (step == city_transfer::Step::occupied) occupied = true;
+        };
+        if (kind >= 3) f.processor.players[0].human = false;
+        if (kind == 4) {
+            f.processor.players[0].active = true;
+            c.disposition = [](auto& city) {
+                check(city.key.owner == 0, "external disposition sees transferred city");
+                return 2; // Keep
+            };
+        }
+        c.Capture(f.combat_world, f.district, f.a.actor);
+        check(!f.transfers.Find(key), "captured source removed");
+        if (!kind) {
+            check(f.game.players[0].city_order.empty(), "non-major destroys city");
+            continue;
+        }
+        auto* gained = f.transfers.Find(*f.cities.plots.at(f.grid.GetPlotIndex(center)).purchased);
+        check(gained && f.transfers.state(*gained).activation.GetJustConqueredFrom() == (kind == 3 ? 1 : -1)
+              && occupied == (kind == 2 || kind == 4), "recapture, keep-all or external decision");
+    }
+    Siege f;
+    auto r = f.result();
+    f.combat_world.GenerateMeleeUnitVsDistrictCombatResults(r, nullptr);
+    diplomacy::PlayerDiplomacy a, d;
+    War war{[&](Id owner, Id) { return city_range_attack::Weariness{owner ? d : a, 0}; }};
+    f.target.owner = f.site.owner = 0;
+    war.ApplyWarWeariness(r, f.placement);
+    check(a.weariness[1] == 16 && d.weariness[0] == 32, "saved district opponent and live captured plot");
+}
+
 void archive() {
     for (auto initial : {0, 90}) {
         Fixture f;
@@ -281,8 +649,6 @@ void legality() {
     check(IsEnemyDefensibleDistrict(f.placement, to, 0) && !IsEnemyDefensibleDistrict(f.placement, to, -1) &&
           !IsEnemyDefensibleDistrict(f.placement, initialization::invalid, 0) &&
           w.TestAttackInto(a, to), "defensible district takes priority");
-    w.other_attack = [](Actor&, PlotCoord p, Type type, bool*) { return p == to && type == Type::melee; };
-    check(w.AttackInto(a, f.grid.GetPlot(to), &flag) && flag && f.gameplay.calls == 601, "district boundary");
     f.terrain[f.grid.GetPlotIndex(to)].district.reset();
     f.d.move.domain = 2;
     std::ranges::fill(f.placement.relations.war_types, -1);
@@ -521,6 +887,12 @@ int main() {
         stacked_captures();
         aftermath();
         archive();
+        district_generation();
+        siege_archive();
+        district_resolution();
+        garrisons();
+        conquest_buildings();
+        conquest_decisions();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

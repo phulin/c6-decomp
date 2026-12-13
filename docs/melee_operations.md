@@ -1,6 +1,6 @@
 # Move To melee attacks
 
-[Native function records](functions/melee_operations.tsv) cover the unit-on-unit path from Move To. The [ranged combat world](ranged_operations.md) owns the shared dispatch, actors and results. The [melee checks](../tests/melee_operations.cpp) bind a live operation manager, movement roster, unit health and XP, plot occupants and delayed destruction.
+[Native function records](functions/melee_operations.tsv) cover attacks on units and districts from Move To. The [ranged combat world](ranged_operations.md) owns the shared dispatch, actors and results. The [melee checks](../tests/melee_operations.cpp) bind a live operation manager, movement roster, unit health and XP, plot occupants and delayed destruction.
 
 ## Executing an order
 
@@ -9,9 +9,9 @@ Set the finder on the attacker's `skip_turn::MoveServices`, call `BindPlacement`
 * Supply the same actor bindings as for ranged attacks. Movement holds resolved strengths for targeting and XP. Health contains the [base strength inputs](combat.md), formation class, owner, component ID, major status and wound state. Keep both views current. The placement queries must see immediate changes to occupancy after each kill. Bind health effects to the [unit lifetime manager](unit_lifetime.md) to remove delayed deaths from the map.
 * Supply the layer IDs in map order in `World::layers`. An empty list models one layer. The defender count ignores the player argument and includes all live combat units across layers. It can optionally count units with religious strength. Defender selection for a physical attack uses the attacker's layer.
 * The attack test requires attacks remaining, permission to attack and a formation placement result of exactly one with option 1. Religious targeting precedes a defensible district, then a physical defender. Selection flags 9 or 25 include noncombat units and can exclude air. Actual execution selects again. Direct `AttackInto` calls assume the caller has already tested legality.
-* Religious and district attack execution require `other_attack`. A physical attack against a civilian first attempts capture. Failure requests 100 damage and defeat effects. A clear target can then receive an ordinary formation move. This branch skips attack decrement and the combat exchange.
+* Religious attack execution requires `other_attack`. A physical attack against a civilian first attempts capture. Failure requests 100 damage and defeat effects. A clear target can then receive an ordinary formation move. This branch skips attack decrement and the combat exchange.
 
-## Exchange and aftermath
+## Unit exchange and aftermath
 
 The defender's automation ends before generation. The attacker's fortification and automation end after generation. Pending movement completes before resolution. Melee calls the existing damage calculation inside the proposal lifetime. Supply terrain, adjacency, proposal effects and other bonuses through `World::modifiers`. Execution passes null results to the modifier calculations. Civilian formation class skips both proposal and damage draws.
 
@@ -23,7 +23,7 @@ Local visibility before damage selects between individual placement and formatio
 
 The winner can heal through instance ChangeDamage after the supplied kill-point effects. The remaining post-combat effects, including loyalty, religious spread and reward grants, use callbacks. Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Retreat search and relocation, forced retreat, capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
 
-## Evidence
+## Unit evidence
 
 Starting references under the local c6-re Linux evidence directory include `civilian-capture-attack-into-source.json`, `winning-combat-advance-source.txt` and `wartime-unit-melee-weariness-source.md`. The addresses, branches, call arguments and stock constants were checked against the pinned Linux XP2 binary and base gameplay parameters.
 
@@ -37,3 +37,97 @@ The two cases use `legal-combat-native-8521.json` and `winning-combat-native-727
 Both attacks leave zero movement and attacks, with the formation marked moved. The wounded defender has delayed death set and an invalid plot after removal. Compared unit offsets include coordinates 28 and 32, damage 65, movement 77, attacks 81, delayed death 123 and attacker XP 2192. Formation offsets include coordinates 8 and 12, movement 20 and moved flag 33.
 
 These are selected field comparisons with supplied setup. The unwounded defender's net strength advantage of eight is inferred from the damage and known draws, represented as a plot bonus. The checks do not independently verify that bonus or its composition. Other branches and callback ordering have synthetic checks. No live engine run or whole-state comparison was performed.
+
+## District combat and conquest
+
+Bind `World::district` to the live site, its `TurnDistrict` and the same
+`CityEndEffects` used by city upkeep. Keep the placement and combat views
+consistent, including whether a district is the city center. Supply the
+district's base and modifier strengths, the garrison's wound reduction
+modifier, urban defenses, adjacent siege support, promotion class and
+religion allowances. The strength proposal ends before the rolls. XP2
+rolls district retaliation, garrison damage and outer damage in that order,
+including an outer roll with no walls. The ordinary melee wall multiplier
+is 15 percent with integer truncation. Urban defenses and the city's melee
+restriction suppress adjacent support. Either permanent allowance can
+still give full wall damage.
+
+Simultaneous lethal damage leaves the side with less excess damage at one
+HP. A tie saves the attacker. Center defeat grants the kill XP rate.
+Advance also requires ranged and bombard strengths no greater than melee,
+and a naval attacker taking a center must belong to a major. Resolution
+damages the attacker first, then the walls and garrison. The attacker earns
+XP. The joint-war call at `0x28d79f5` passes the district owner's member
+and its zero XP. A surviving attacker invokes capture when the live
+garrison reaches its limit. The city damage manager can spare the last HP
+against a non-major. After capture, a survivor pays the formation movement
+cost even on a blocked advance. Both visible and ordinary advances move
+the formation. Only the ordinary branch immediately completes movement.
+War weariness uses the original district opponent and current plot owner.
+
+Bind `World::conquest` to a `Conquest` using the [transfer manager](city_transfer.md).
+The source city's purchased plot must be current. Each garrison scan
+copies occupant IDs, then visits them in reverse for layers 0, 3 and 1.
+Supply `try_capture` with access to the live units. Its last argument is
+the source city key during a center conquest, including other garrisons,
+and empty for an isolated district. Failure requests a delayed death with
+killer -1, then a notice and religious impact if needed. Keep delayed
+victims alive through those calls.
+
+Supply building definitions in index order. Capture can remove buildings
+with positive outer HP citywide. The local pass removes capital buildings,
+spares wonders and pillages eligible buildings at the attacked plot.
+For a non-center, bind `pillage` to the district manager. For a center,
+supply `districts` in city order when other sites exist. Only unpillaged
+sites with positive garrison capacity receive additional scans.
+
+A non-major destroys the captured city. A major invokes the combat
+transfer and restores previous occupation data. The pre-transfer signal
+sees the source, the post-transfer signal sees the recipient. Update
+placement ownership during transfer and keep the district wrapper alive
+through resolution. Source city and transfer state references expire on
+removal. The resolver does not read the old damage counters after capture.
+Supply formation upgrades, transfer subscribers and notification delivery.
+A human with multiple options receives Consider Raze City. A non-human
+choice is external. The `disposition` callback can supply a Destroy directive
+for the live command manager or leave the decision pending. No strategy
+runs in this path. The transfer manager's placement and restoration
+limits apply.
+
+## District evidence
+
+The Linux sources include `city-melee-source.json`,
+`city-melee-generation-leaves.json`, `city-melee-resolve-leaves.json`
+and `city-capture-transfer-contract.md` under `c6-re/evidence/linux`.
+The pinned XP2 instructions establish draw order at `0x28d040c`,
+`0x28d0468` and `0x28d04c4`, the capture handoff at `0x28d7d7f` and
+the combat transfer at `0x28d851d`. The melee wall percentage comes from
+the stock base global parameters.
+
+`siege_archive` uses the original action directories under
+`linux-small-city-melee/native-small-melee-city-{survivor-2,capture-1}`
+and `linux-city-melee-walls/native-melee-city-walls-{1,exhaust-1}`.
+Warrior (0, 196610) attacks (29, 0) from (29, 1). The 40-byte order body
+and 18-byte initial gameplay RNG record match by fingerprint. The net
+unwounded defense strengths of 8 and 11 with walls are inferred from
+the rolls. The tests supply synthetic map and modifier inputs.
+
+| Initial damage, garrison / walls | Warrior damage | Warrior XP | Final garrison / walls | Advance |
+|---|---|---|---|---|
+| 0 / absent | 18 | 3 | 50 / absent | No |
+| 0 / 0 | 20 | 3 | 1 / 6 | No |
+| 0 / 99 | 20 | 3 | 44 / 100 | No |
+| 199 / absent | 12 | 10 | Captured | Yes |
+
+The survivor rows match the final gameplay RNG record, from seed
+`0x85de4f29` at call 604 to `0xb6593bdc` at 607. Garrison and outer
+damage are read at player 1 file offsets 48261 and 48265. Warrior damage,
+movement and attacks are at offsets 65, 77 and 81. XP is at 2240 for
+survivors and 2208 on capture. The capture test also checks the recipient
+ID (0, 131073), pending former owner 1 and unoccupied flag observed in the
+separate Keep archive. **Capture RNG differs.** The modeled combat reaches
+607 calls. The original full action reaches 609 with seed `0xe5affbba`.
+The sources of the two additional calls remain unresolved. The test
+does not inject draws to match the endpoint. Building, garrison, recapture
+and command branches have synthetic tests. No engine run or whole-save
+comparison was performed.
