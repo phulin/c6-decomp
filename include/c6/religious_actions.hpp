@@ -23,6 +23,19 @@ struct AdjustAnyoneCondemnsFavor {
     bool Initialize(std::optional<Id> amount_q8 = {}, Id religion = -1);
     bool Apply(religion::GameReligion&) const;
     bool Remove(religion::GameReligion&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAnyoneCondemnsFavor
+public:
+    // XP2 declaration 0x2437430
+    virtual ~AdjustAnyoneCondemnsFavor();  // virtual slot 0
+    // XP2 declaration 0x25e5430
+    AdjustAnyoneCondemnsFavor();
+    // XP2 declaration 0x23cd9a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cd9b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustCondemnProhibited {
@@ -31,6 +44,19 @@ struct AdjustCondemnProhibited {
     bool Initialize(std::optional<Id> prohibited_q8 = {}, Id religion = -1);
     bool Apply(religion::GameReligion&) const;
     bool Remove(religion::GameReligion&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCondemnProhibited
+public:
+    // XP2 declaration 0x2437810
+    virtual ~AdjustCondemnProhibited();  // virtual slot 0
+    // XP2 declaration 0x25efaa0
+    AdjustCondemnProhibited();
+    // XP2 declaration 0x23cfa80
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cfa90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustReligiousCombatLoss {
@@ -39,6 +65,19 @@ struct AdjustReligiousCombatLoss {
     bool Apply(religion::PlayerReligion&) const;
     bool Remove(religion::PlayerReligion&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustReligiousCombatLoss
+public:
+    // XP2 declaration 0x24328e0
+    virtual ~AdjustReligiousCombatLoss();  // virtual slot 0
+    // XP2 declaration 0x24a99a0
+    AdjustReligiousCombatLoss();
+    // XP2 declaration 0x2353980
+    static const char * GetTypeName();
+    // XP2 declaration 0x2353990
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustCityReligiousCombatBonus {
@@ -46,6 +85,19 @@ struct AdjustCityReligiousCombatBonus {
     bool Initialize(std::optional<Id> amount_q8 = {});
     bool Apply(religion::CityReligion&) const;
     bool Remove(religion::CityReligion&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityReligiousCombatBonus
+public:
+    // XP2 declaration 0x2435bf0
+    virtual ~AdjustCityReligiousCombatBonus();  // virtual slot 0
+    // XP2 declaration 0x257d2f0
+    AdjustCityReligiousCombatBonus();
+    // XP2 declaration 0x23a37e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a37f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitsReligiousStrengthByReligionType {
@@ -53,6 +105,19 @@ struct AdjustUnitsReligiousStrengthByReligionType {
     bool Initialize(std::optional<Id> amount_q8 = {}, Id religion_index = -1);
     bool Apply(religion::PlayerReligion&) const;
     bool Remove(religion::PlayerReligion&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType
+public:
+    // XP2 declaration 0x24386c0
+    virtual ~AdjustUnitsReligiousStrengthByReligionType();  // virtual slot 0
+    // XP2 declaration 0x2615900
+    AdjustUnitsReligiousStrengthByReligionType();
+    // XP2 declaration 0x23d8740
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d8750
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustCityReligionIgnoreCombat {
@@ -60,6 +125,19 @@ struct AdjustCityReligionIgnoreCombat {
     bool Initialize(std::optional<bool> enabled = {});
     bool Apply(religion::CityReligion&) const;
     bool Remove(religion::CityReligion&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityReligionIgnoreCombat
+public:
+    // XP2 declaration 0x2435b90
+    virtual ~AdjustCityReligionIgnoreCombat();  // virtual slot 0
+    // XP2 declaration 0x257c2d0
+    AdjustCityReligionIgnoreCombat();
+    // XP2 declaration 0x23a3560
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a3570
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitDirectLoyaltyDamage {
@@ -67,6 +145,19 @@ struct AdjustUnitDirectLoyaltyDamage {
     bool Initialize(std::optional<Id> amount_q8 = {});
     bool Apply(movement::Unit&, Id maximum = 30) const;
     bool Remove(movement::Unit&, Id maximum = 30) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitDirectLoyaltyDamage
+public:
+    // XP2 declaration 0x2436520
+    virtual ~AdjustUnitDirectLoyaltyDamage();  // virtual slot 0
+    // XP2 declaration 0x2594880
+    AdjustUnitDirectLoyaltyDamage();
+    // XP2 declaration 0x23a9350
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a9360
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct Notice {
@@ -105,6 +196,13 @@ struct ReligiousHeal final : ops::BaseHandler {
     [[nodiscard]] std::vector<Occupant> GetHealTargets(const ops::Manager&) const;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ReligiousHeal
+public:
+    // XP2 declaration 0x2da8ab0
+    virtual ~ReligiousHeal();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct CondemnHeretic : cmd::BaseHandler {
@@ -120,6 +218,13 @@ struct CondemnHeretic : cmd::BaseHandler {
 protected:
     bool CheckTargets(const cmd::Actor&, bool preview, cmd::Values*, bool expansion) const;
     void Execute(cmd::Actor&, const cmd::Command&, bool expansion);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::CondemnHeretic
+public:
+    // XP2 declaration 0x2d7f970
+    virtual ~CondemnHeretic();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct XP2CondemnHeretic final : CondemnHeretic {
@@ -128,6 +233,13 @@ struct XP2CondemnHeretic final : CondemnHeretic {
     static void Register(Rules&);
     bool CanStart(const cmd::Actor&, const cmd::Command&, bool, cmd::Values*) override;
     void Start(cmd::Actor&, const cmd::Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::CondemnHeretic
+public:
+    // XP2 declaration 0x2d930e0
+    virtual ~XP2CondemnHeretic();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 void ChangeActionCharges(StartingUnit&, Id delta, ops::Effects&);
@@ -144,6 +256,15 @@ struct SpreadDissent final : cmd::BaseHandler {
     void InspectTarget(const StartingUnit&, const Map::Plot&, bool& found) const;
     bool CanStart(const cmd::Actor&, const cmd::Command&, bool, cmd::Values*) override;
     void Start(cmd::Actor&, const cmd::Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::SpreadDissent
+public:
+    // XP2 declaration 0x2d914e0
+    virtual ~SpreadDissent();  // virtual slot 0
+    // No separate body
+    static const c6::religious_actions::SpreadDissent::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::religious_actions

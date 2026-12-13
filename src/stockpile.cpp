@@ -522,3 +522,127 @@ void PlayerResources::DoTurnDeactivate(const ResourceEffects& effects) {
 }
 
 }  // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Resource_Consumption
+// XP2 pending 0x226c610
+c6::ResourceConsumption::ResourceConsumption() {
+    throw "TODO: reconstruct 0x226c610";
+}
+// XP2 pending 0x227fdd0
+c6::ResourceConsumption::~ResourceConsumption() {
+    throw "TODO: reconstruct 0x227fdd0";
+}
+// XP2 pending 0x227fe00
+c6::ResourceConsumption::~ResourceConsumption() {
+    throw "TODO: reconstruct 0x227fe00";
+}
+// XP2 pending 0x23204c0
+int32 c6::ResourceConsumption::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x23204c0";
+}
+// XP2 pending 0x226c670
+void c6::ResourceConsumption::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226c670";
+}
+// XP2 pending 0x22fdcf0
+void c6::ResourceConsumption::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22fdcf0";
+}
+// XP2 pending 0x20e34b0
+uint32 c6::ResourceConsumption::GetTypeHash() const {
+    throw "TODO: reconstruct 0x20e34b0";
+}
+// XP2 pending 0x231de60
+const char * c6::ResourceConsumption::GetTypeName() const {
+    throw "TODO: reconstruct 0x231de60";
+}
+// XP2 pending 0x20e0290
+bool c6::ResourceConsumption::IsAccumulate() const {
+    throw "TODO: reconstruct 0x20e0290";
+}
+// XP2 pending 0x226c680
+void c6::ResourceConsumption::SetIsAccumulate(bool accumulate) {
+    throw "TODO: reconstruct 0x226c680";
+}
+// XP2 pending 0x2b74a60
+int32 c6::ResourceConsumption::GetBaseExtractionRate() const {
+    throw "TODO: reconstruct 0x2b74a60";
+}
+// XP2 pending 0x226c690
+void c6::ResourceConsumption::SetBaseExtractionRate(int32 baseExtractionRate) {
+    throw "TODO: reconstruct 0x226c690";
+}
+// XP2 pending 0x2973ef0
+int32 c6::ResourceConsumption::GetCO2perkWh() const {
+    throw "TODO: reconstruct 0x2973ef0";
+}
+// XP2 pending 0x226c6a0
+void c6::ResourceConsumption::SetCO2perkWh(int32 cO2perkWh) {
+    throw "TODO: reconstruct 0x226c6a0";
+}
+// XP2 pending 0x21d5f90
+int32 c6::ResourceConsumption::GetImprovedExtractionRate() const {
+    throw "TODO: reconstruct 0x21d5f90";
+}
+// XP2 pending 0x226c6b0
+void c6::ResourceConsumption::SetImprovedExtractionRate(int32 improvedExtractionRate) {
+    throw "TODO: reconstruct 0x226c6b0";
+}
+// XP2 pending 0x2215a80
+void c6::ResourceConsumption::SetObsoleteTech(const char * obsoleteTech) {
+    throw "TODO: reconstruct 0x2215a80";
+}
+// XP2 pending 0x20ded40
+int32 c6::ResourceConsumption::GetPowerProvided() const {
+    throw "TODO: reconstruct 0x20ded40";
+}
+// XP2 pending 0x226c6c0
+void c6::ResourceConsumption::SetPowerProvided(int32 powerProvided) {
+    throw "TODO: reconstruct 0x226c6c0";
+}
+// XP2 pending 0x20ded50
+uint32 c6::ResourceConsumption::GetResourceTypeHash() const {
+    throw "TODO: reconstruct 0x20ded50";
+}
+// XP2 pending 0x2215ae0
+void c6::ResourceConsumption::SetResourceType(const char * resourceType) {
+    throw "TODO: reconstruct 0x2215ae0";
+}
+// XP2 pending 0x242c6d0
+int32 c6::ResourceConsumption::GetStockpileCap() const {
+    throw "TODO: reconstruct 0x242c6d0";
+}
+// XP2 pending 0x226c6d0
+void c6::ResourceConsumption::SetStockpileCap(int32 stockpileCap) {
+    throw "TODO: reconstruct 0x226c6d0";
+}
+// XP2 pending 0x21d6900
+const GameCore::Definition::Resource * c6::ResourceConsumption::GetResourceReference() const {
+    throw "TODO: reconstruct 0x21d6900";
+}
+// XP2 pending 0x23204e0
+void c6::ResourceConsumption::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
+    throw "TODO: reconstruct 0x23204e0";
+}
+// XP2 pending 0x2320510
+void c6::ResourceConsumption::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
+    throw "TODO: reconstruct 0x2320510";
+}
+// XP2 pending 0x231de30
+void c6::ResourceConsumption::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231de30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Resources
+// XP2 pending 0x2b6bd70
+c6::PlayerResources::PlayerResources(const GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x2b6bd70";
+}
+// XP2 pending 0x2b6c440
+c6::PlayerResources::~PlayerResources() {
+    throw "TODO: reconstruct 0x2b6c440";
+}
+#endif // XP2 scaffold

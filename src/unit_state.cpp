@@ -233,3 +233,11 @@ void RebaseMember::ChangeAirSlotModifier(std::int32_t delta) {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::AttackRangeModifiers
+// XP2 pending 0x2c2cbc0
+AutoVariableString c6::unit_state::AttackRangeModifiers::toString() const {
+    throw "TODO: reconstruct 0x2c2cbc0";
+}
+#endif // XP2 scaffold

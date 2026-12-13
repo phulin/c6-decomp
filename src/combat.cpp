@@ -1152,3 +1152,115 @@ void combat_command(std::istream& input, std::ostream& output)
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Combat::Instance
+// XP2 pending 0x2be25b0
+GameCore::Rules::Combat::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2be25b0";
+}
+// XP2 pending 0x2bd88e0
+GameCore::Rules::Combat::Instance::Instance() {
+    throw "TODO: reconstruct 0x2bd88e0";
+}
+// XP2 pending 0x2bd88b0
+bool GameCore::Rules::Combat::Instance::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bd88b0";
+}
+// XP2 pending 0x2bd88d0
+bool GameCore::Rules::Combat::Instance::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bd88d0";
+}
+// XP2 pending 0x2be25d0
+uint GameCore::Rules::Combat::Instance::GetID() const {
+    throw "TODO: reconstruct 0x2be25d0";
+}
+// XP2 pending 0x2bd8940
+void GameCore::Rules::Combat::Instance::InitializePostLoad() {
+    throw "TODO: reconstruct 0x2bd8940";
+}
+// XP2 pending 0x2bd8950
+void GameCore::Rules::Combat::Instance::Uninitialize() {
+    throw "TODO: reconstruct 0x2bd8950";
+}
+// XP2 pending 0x2bd8910
+void GameCore::Rules::Combat::Instance::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2bd8910";
+}
+// XP2 pending 0x2bd8920
+void GameCore::Rules::Combat::Instance::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2bd8920";
+}
+// XP2 pending 0x2bde1a0
+GameCore::FixedPoint GameCore::Rules::Combat::Instance::GetPopulationDefenseBoost(int iPopulation) {
+    throw "TODO: reconstruct 0x2bde1a0";
+}
+// XP2 pending 0x2be0030
+bool GameCore::Rules::Combat::Instance::IsBetterAntiAirThan(const GameCore::Unit::Instance * pNewUnit, const GameCore::Unit::Instance * pExistingUnit, const GameCore::District::Instance * pkAttacker) {
+    throw "TODO: reconstruct 0x2be0030";
+}
+// XP2 pending 0x2be0630
+bool GameCore::Rules::Combat::Instance::CanAttackTarget(GameCore::PlayerTypes eAttacker, const GameCore::Unit::Instance * pkDefender, GameCore::CombatTypes eCombatType) {
+    throw "TODO: reconstruct 0x2be0630";
+}
+// XP2 pending 0x2be05b0
+bool GameCore::Rules::Combat::Instance::CanAttackTarget(const GameCore::District::Instance * pkAttacker, const GameCore::Unit::Instance * pkDefender, GameCore::CombatTypes eCombatType) {
+    throw "TODO: reconstruct 0x2be05b0";
+}
+// XP2 pending 0x2be0900
+int GameCore::Rules::Combat::Instance::CalculateAdditionalPlunder(const GameCore::Unit::Instance * pkAttacker, GameCore::DistrictTypes eDistrict, int iAmount) {
+    throw "TODO: reconstruct 0x2be0900";
+}
+// XP2 pending 0x2be0cb0
+bool GameCore::Rules::Combat::Instance::CanDeployWMD(const GameCore::Unit::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults) {
+    throw "TODO: reconstruct 0x2be0cb0";
+}
+// XP2 pending 0x2be0dd0
+bool GameCore::Rules::Combat::Instance::CanDeployWMD(const GameCore::District::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults) {
+    throw "TODO: reconstruct 0x2be0dd0";
+}
+// XP2 pending 0x2be0d80
+bool GameCore::Rules::Combat::Instance::CanUseWMD(const GameCore::Unit::Instance * pkUnit, GameCore::Combat::Results * pkResults) {
+    throw "TODO: reconstruct 0x2be0d80";
+}
+// XP2 pending 0x2be0e60
+bool GameCore::Rules::Combat::Instance::CanWMDStrikePlot(const GameCore::PlayerTypes eAttacker, const GameCore::WMDTypes eWMD, const GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x2be0e60";
+}
+// XP2 pending 0x2be1310
+bool GameCore::Rules::Combat::Instance::HasRivalUnit(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::ComponentIDFixedVector & kCompareList) {
+    throw "TODO: reconstruct 0x2be1310";
+}
+// XP2 pending 0x2be15f0
+bool GameCore::Rules::Combat::Instance::HasRivalUnit(const GameCore::Map::ComponentIDFixedVector & kList1, const GameCore::Map::ComponentIDFixedVector & kList2) {
+    throw "TODO: reconstruct 0x2be15f0";
+}
+// XP2 pending 0x2be0e50
+bool GameCore::Rules::Combat::Instance::CanWMDStrikePlayer(GameCore::PlayerTypes eAttackingPlayer, GameCore::PlayerTypes eDefendingPlayer) {
+    throw "TODO: reconstruct 0x2be0e50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Combat::Shared::Instance
+// XP2 pending 0x26ac700
+GameCore::Rules::Combat::Shared::Instance::Instance() {
+    throw "TODO: reconstruct 0x26ac700";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::HealthModifiers
+// XP2 pending 0x2c2ca00
+AutoVariableString c6::combat::HealingModifiers::toString() const {
+    throw "TODO: reconstruct 0x2c2ca00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::HealthReligionModifiers
+// XP2 pending 0x2c2ca60
+AutoVariableString c6::combat::HealthReligionModifiers::toString() const {
+    throw "TODO: reconstruct 0x2c2ca60";
+}
+#endif // XP2 scaffold

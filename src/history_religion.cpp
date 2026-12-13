@@ -204,3 +204,75 @@ void ReligionDispatchers::OnGovernorPromoted(const governors::Instance* governor
 }
 
 } // namespace c6::history
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::BeliefAddedToReligionMomentDispatcher
+// XP2 pending 0x29ef420
+c6::history::ReligionDispatchers::ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29ef420";
+}
+// XP2 pending 0x29ed590
+c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29ed590";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityChangesReligionMomentDispatcher
+// XP2 pending 0x29efc90
+c6::history::ReligionDispatchers::ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29efc90";
+}
+// XP2 pending 0x29ed5f0
+c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29ed5f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GovernorAppointedMomentDispatcher
+// XP2 pending 0x29f2170
+c6::history::ReligionDispatchers::ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29f2170";
+}
+// XP2 pending 0x29ed7d0
+c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29ed7d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GovernorPromotedMomentDispatcher
+// XP2 pending 0x29f1f00
+c6::history::ReligionDispatchers::ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29f1f00";
+}
+// XP2 pending 0x29ed7b0
+c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29ed7b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::InquisitionLaunchedMomentDispatcher
+// XP2 pending 0x29f2540
+c6::history::ReligionDispatchers::ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29f2540";
+}
+// XP2 pending 0x29ed810
+c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29ed810";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ReligionFoundedMomentDispatcher
+// XP2 pending 0x29f2f50
+c6::history::ReligionDispatchers::ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29f2f50";
+}
+// XP2 pending 0x29ed890
+c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    throw "TODO: reconstruct 0x29ed890";
+}
+#endif // XP2 scaffold

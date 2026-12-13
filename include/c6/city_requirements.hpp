@@ -31,6 +31,16 @@ struct DistrictRules {
     [[nodiscard]] bool DistrictsMatch(const DistrictWork*, std::int32_t, bool exact) const;
     [[nodiscard]] bool IsActive(const DistrictWork*) const;
     [[nodiscard]] bool IsFunctioning(const DistrictWork*) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Districts::Shared::Instance
+public:
+    // XP2 declaration 0x26ad550
+    DistrictRules();
+    // XP2 declaration 0x26ad670
+    bool DistrictsMatch(const GameCore::District::Instance * district1, const GameCore::District::Instance * district2, bool bExactMatch);
+#endif // XP2 scaffold
 };
 
 struct GarrisonUnit {
@@ -116,6 +126,20 @@ public:
     void OnBuildingChanged(const CityView&, std::int32_t);
 private:
     std::int32_t building_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasBuilding
+public:
+    // XP2 declaration 0x24fff90
+    CityHasBuilding();
+    // XP2 declaration 0x2375620
+    // XP2 declaration 0x23756d0
+    virtual ~CityHasBuilding();  // virtual slot 0
+    // XP2 declaration 0x23753d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23753e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasBuildingTier final : public CityRequirement {
@@ -128,6 +152,20 @@ public:
     void OnBuildingDestroyed(const CityView&, std::int32_t);
 private:
     std::uint32_t tier_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasBuildingTier
+public:
+    // XP2 declaration 0x262c290
+    CityHasBuildingTier();
+    // XP2 declaration 0x23f1ef0
+    // XP2 declaration 0x23f1f70
+    virtual ~CityHasBuildingTier();  // virtual slot 0
+    // XP2 declaration 0x23f1d00
+    static const char * GetTypeName();
+    // XP2 declaration 0x23f1d10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasDistrict final : public CityRequirement {
@@ -140,6 +178,20 @@ private:
     void Changed(const WorkerCityID*);
     std::int32_t type_;
     bool exact_, functioning_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasDistrict
+public:
+    // XP2 declaration 0x25a6c80
+    CityHasDistrict();
+    // XP2 declaration 0x23b0720
+    // XP2 declaration 0x23b07f0
+    virtual ~CityHasDistrict();  // virtual slot 0
+    // XP2 declaration 0x23b0340
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b0350
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasXSpecialtyDistricts final : public CityRequirement {
@@ -153,6 +205,20 @@ public:
 private:
     std::int32_t amount_q8_, amount_ = 0;
     bool functioning_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXSpecialtyDistricts
+public:
+    // XP2 declaration 0x25aba90
+    CityHasXSpecialtyDistricts();
+    // XP2 declaration 0x23b2e60
+    // XP2 declaration 0x23b2f30
+    virtual ~CityHasXSpecialtyDistricts();  // virtual slot 0
+    // XP2 declaration 0x23b2ac0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b2ad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasXPopulation final : public CityRequirement {
@@ -164,6 +230,20 @@ public:
     void OnCityPopulationChanged(const CityView*, std::int32_t);
 private:
     std::int32_t amount_q8_, amount_ = 0;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXPopulation
+public:
+    // XP2 declaration 0x25ab260
+    CityHasXPopulation();
+    // XP2 declaration 0x23b2980
+    // XP2 declaration 0x23b29e0
+    virtual ~CityHasXPopulation();  // virtual slot 0
+    // XP2 declaration 0x23b2830
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b2840
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasFullLoyalty final : public CityRequirement {
@@ -172,6 +252,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityLoyaltyScoreChanged(const CityView&);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasFullLoyalty
+public:
+    // XP2 declaration 0x25a74b0
+    CityHasFullLoyalty();
+    // XP2 declaration 0x23b0b40
+    // XP2 declaration 0x23b0ba0
+    virtual ~CityHasFullLoyalty();  // virtual slot 0
+    // XP2 declaration 0x23b0950
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b0960
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasGarrisonUnit final : public CityRequirement {
@@ -184,6 +278,20 @@ public:
 private:
     std::int32_t formation_;
     const GarrisonUnit* moved_ = nullptr;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasGarrisonUnit
+public:
+    // XP2 declaration 0x25a7d10
+    CityHasGarrisonUnit();
+    // XP2 declaration 0x23b0e50
+    // XP2 declaration 0x23b0eb0
+    virtual ~CityHasGarrisonUnit();  // virtual slot 0
+    // XP2 declaration 0x23b0cd0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b0ce0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasFeature final : public CityRequirement {
@@ -197,6 +305,20 @@ public:
     void OnPlotChanged(const Map::Plot*);
 private:
     std::int32_t feature_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasFeature
+public:
+    // XP2 declaration 0x2501030
+    CityHasFeature();
+    // XP2 declaration 0x2376190
+    // XP2 declaration 0x2376280
+    virtual ~CityHasFeature();  // virtual slot 0
+    // XP2 declaration 0x2375e20
+    static const char * GetTypeName();
+    // XP2 declaration 0x2375e30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasNationalPark final : public CityRequirement {
@@ -205,6 +327,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnNationalParkBuilt(std::int32_t, PlotCoord);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasNationalPark
+public:
+    // XP2 declaration 0x2501cb0
+    CityHasNationalPark();
+    // XP2 declaration 0x2376660
+    // XP2 declaration 0x23766c0
+    virtual ~CityHasNationalPark();  // virtual slot 0
+    // XP2 declaration 0x2376590
+    static const char * GetTypeName();
+    // XP2 declaration 0x23765a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityIsOwnerCapitalContinent final : public CityRequirement {
@@ -213,6 +349,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCapitalChanged(std::int32_t);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityIsOwnerCapitalContinent
+public:
+    // XP2 declaration 0x2503970
+    CityIsOwnerCapitalContinent();
+    // XP2 declaration 0x2377360
+    // XP2 declaration 0x23773c0
+    virtual ~CityIsOwnerCapitalContinent();  // virtual slot 0
+    // XP2 declaration 0x2377270
+    static const char * GetTypeName();
+    // XP2 declaration 0x2377280
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasHighAdjacencyDistrict final : public CityRequirement {
@@ -226,6 +376,20 @@ public:
     void OnDistrictDestroyed(const WorkerCityID*);
 private:
     std::int32_t district_, yield_, amount_q8_, amount_ = 0;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasHighAdjacencyDistrict
+public:
+    // XP2 declaration 0x25a9a00
+    CityHasHighAdjacencyDistrict();
+    // XP2 declaration 0x23b1db0
+    // XP2 declaration 0x23b1e30
+    virtual ~CityHasHighAdjacencyDistrict();  // virtual slot 0
+    // XP2 declaration 0x23b1b60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b1b70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasXFeatureType final : public CityRequirement {
@@ -237,6 +401,20 @@ public:
     void OnConstCityInstancePlayerTypes(const CityView*, std::int32_t);
 private:
     std::int32_t feature_, amount_q8_, amount_ = 0;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXFeatureType
+public:
+    // XP2 declaration 0x25aaa40
+    CityHasXFeatureType();
+    // XP2 declaration 0x23b2600
+    // XP2 declaration 0x23b2680
+    virtual ~CityHasXFeatureType();  // virtual slot 0
+    // XP2 declaration 0x23b23e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b23f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasXTerrainType final : public CityRequirement {
@@ -250,6 +428,20 @@ public:
 private:
     std::int32_t terrain_, amount_q8_, amount_ = 0;
     bool hills_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXTerrainType
+public:
+    // XP2 declaration 0x25ac300
+    CityHasXTerrainType();
+    // XP2 declaration 0x23b32c0
+    // XP2 declaration 0x23b3340
+    virtual ~CityHasXTerrainType();  // virtual slot 0
+    // XP2 declaration 0x23b3070
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b3080
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityIsPowered final : public CityRequirement {
@@ -258,6 +450,48 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityPowerChanged(const CityView&, bool);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityIsPowered
+public:
+    // XP2 declaration 0x262cab0
+    CityIsPowered();
+    // XP2 declaration 0x23f21d0
+    // XP2 declaration 0x23f2230
+    virtual ~CityIsPowered();  // virtual slot 0
+    // XP2 declaration 0x23f2100
+    static const char * GetTypeName();
+    // XP2 declaration 0x23f2110
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Districts::Instance
+namespace GameCore::Rules::Districts {
+class Instance : public GameCore::Rules::Districts::Shared::Instance, public GameCore::Rules::IInstance {
+public:
+    // XP2 declaration 0x2be2d50
+    virtual ~Instance();  // virtual slot 0
+    // XP2 declaration 0x2be2c50
+    Instance();
+    // XP2 declaration 0x2be2c20
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2be2c40
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2be2d70
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2be2cc0
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2be2c80
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2be2c90
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+protected:
+    uint m_uiLastReadVersion;  // offset 0x8
+};
+}
+#endif // XP2 scaffold

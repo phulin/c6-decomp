@@ -339,3 +339,327 @@ bool GrantRandomTechnologyBoostsOnNewEra::Remove(Player& player) const {
 }
 
 } // namespace c6::research_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCivicBoost
+// XP2 pending 0x247f840
+c6::research_effects::AdjustCivicBoost::AdjustCivicBoost() {
+    throw "TODO: reconstruct 0x247f840";
+}
+// XP2 pending 0x2431790
+c6::research_effects::AdjustCivicBoost::~AdjustCivicBoost() {
+    throw "TODO: reconstruct 0x2431790";
+}
+// XP2 pending 0x24317b0
+c6::research_effects::AdjustCivicBoost::~AdjustCivicBoost() {
+    throw "TODO: reconstruct 0x24317b0";
+}
+// XP2 pending 0x23499d0
+const char * c6::research_effects::AdjustCivicBoost::GetTypeName() {
+    throw "TODO: reconstruct 0x23499d0";
+}
+// XP2 pending 0x23499e0
+void c6::research_effects::AdjustCivicBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23499e0";
+}
+// XP2 pending 0x2349b80
+void c6::research_effects::AdjustCivicBoost::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2349b80";
+}
+// XP2 pending 0x2349b90
+bool c6::research_effects::AdjustCivicBoost::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+    throw "TODO: reconstruct 0x2349b90";
+}
+// XP2 pending 0x2349ba0
+bool c6::research_effects::AdjustCivicBoost::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const {
+    throw "TODO: reconstruct 0x2349ba0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeCivicBoostWonderEra
+// XP2 pending 0x2431ce0
+c6::research_effects::AdjustFreeCivicBoostWonderEra::~AdjustFreeCivicBoostWonderEra() {
+    throw "TODO: reconstruct 0x2431ce0";
+}
+// XP2 pending 0x248b520
+c6::research_effects::AdjustFreeCivicBoostWonderEra::AdjustFreeCivicBoostWonderEra() {
+    throw "TODO: reconstruct 0x248b520";
+}
+// XP2 pending 0x234c6e0
+const char * c6::research_effects::AdjustFreeCivicBoostWonderEra::GetTypeName() {
+    throw "TODO: reconstruct 0x234c6e0";
+}
+// XP2 pending 0x234c6f0
+void c6::research_effects::AdjustFreeCivicBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234c6f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeTechBoostWonderEra
+// XP2 pending 0x2431d20
+c6::research_effects::AdjustFreeTechBoostWonderEra::~AdjustFreeTechBoostWonderEra() {
+    throw "TODO: reconstruct 0x2431d20";
+}
+// XP2 pending 0x248bfe0
+c6::research_effects::AdjustFreeTechBoostWonderEra::AdjustFreeTechBoostWonderEra() {
+    throw "TODO: reconstruct 0x248bfe0";
+}
+// XP2 pending 0x234c8c0
+const char * c6::research_effects::AdjustFreeTechBoostWonderEra::GetTypeName() {
+    throw "TODO: reconstruct 0x234c8c0";
+}
+// XP2 pending 0x234c8d0
+void c6::research_effects::AdjustFreeTechBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234c8d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTechnologyBoost
+// XP2 pending 0x24acf60
+c6::research_effects::AdjustTechnologyBoost::AdjustTechnologyBoost() {
+    throw "TODO: reconstruct 0x24acf60";
+}
+// XP2 pending 0x2432a30
+c6::research_effects::AdjustTechnologyBoost::~AdjustTechnologyBoost() {
+    throw "TODO: reconstruct 0x2432a30";
+}
+// XP2 pending 0x2432a50
+c6::research_effects::AdjustTechnologyBoost::~AdjustTechnologyBoost() {
+    throw "TODO: reconstruct 0x2432a50";
+}
+// XP2 pending 0x23545e0
+const char * c6::research_effects::AdjustTechnologyBoost::GetTypeName() {
+    throw "TODO: reconstruct 0x23545e0";
+}
+// XP2 pending 0x23545f0
+void c6::research_effects::AdjustTechnologyBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23545f0";
+}
+// XP2 pending 0x23547a0
+void c6::research_effects::AdjustTechnologyBoost::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23547a0";
+}
+// XP2 pending 0x23547b0
+bool c6::research_effects::AdjustTechnologyBoost::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+    throw "TODO: reconstruct 0x23547b0";
+}
+// XP2 pending 0x23547c0
+bool c6::research_effects::AdjustTechnologyBoost::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const {
+    throw "TODO: reconstruct 0x23547c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantAllTechnologyBoostByEra
+// XP2 pending 0x2434370
+c6::research_effects::GrantAllTechnologyBoostByEra::~GrantAllTechnologyBoostByEra() {
+    throw "TODO: reconstruct 0x2434370";
+}
+// XP2 pending 0x24e2460
+c6::research_effects::GrantAllTechnologyBoostByEra::GrantAllTechnologyBoostByEra() {
+    throw "TODO: reconstruct 0x24e2460";
+}
+// XP2 pending 0x2369ac0
+const char * c6::research_effects::GrantAllTechnologyBoostByEra::GetTypeName() {
+    throw "TODO: reconstruct 0x2369ac0";
+}
+// XP2 pending 0x2369ad0
+void c6::research_effects::GrantAllTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369ad0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantBoostWithGreatPerson
+// XP2 pending 0x2436d10
+c6::research_effects::GrantBoostWithGreatPerson::~GrantBoostWithGreatPerson() {
+    throw "TODO: reconstruct 0x2436d10";
+}
+// XP2 pending 0x25a09b0
+c6::research_effects::GrantBoostWithGreatPerson::GrantBoostWithGreatPerson() {
+    throw "TODO: reconstruct 0x25a09b0";
+}
+// XP2 pending 0x23adf90
+const char * c6::research_effects::GrantBoostWithGreatPerson::GetTypeName() {
+    throw "TODO: reconstruct 0x23adf90";
+}
+// XP2 pending 0x23adfa0
+void c6::research_effects::GrantBoostWithGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23adfa0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantPlayerRandomCivic
+// XP2 pending 0x24346b0
+c6::research_effects::GrantPlayerRandomCivic::~GrantPlayerRandomCivic() {
+    throw "TODO: reconstruct 0x24346b0";
+}
+// XP2 pending 0x24ea1d0
+c6::research_effects::GrantPlayerRandomCivic::GrantPlayerRandomCivic() {
+    throw "TODO: reconstruct 0x24ea1d0";
+}
+// XP2 pending 0x236bcd0
+const char * c6::research_effects::GrantPlayerRandomCivic::GetTypeName() {
+    throw "TODO: reconstruct 0x236bcd0";
+}
+// XP2 pending 0x236bce0
+void c6::research_effects::GrantPlayerRandomCivic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236bce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantPlayerRandomTechnology
+// XP2 pending 0x24346d0
+c6::research_effects::GrantPlayerRandomTechnology::~GrantPlayerRandomTechnology() {
+    throw "TODO: reconstruct 0x24346d0";
+}
+// XP2 pending 0x24ea730
+c6::research_effects::GrantPlayerRandomTechnology::GrantPlayerRandomTechnology() {
+    throw "TODO: reconstruct 0x24ea730";
+}
+// XP2 pending 0x236bdc0
+const char * c6::research_effects::GrantPlayerRandomTechnology::GetTypeName() {
+    throw "TODO: reconstruct 0x236bdc0";
+}
+// XP2 pending 0x236bdd0
+void c6::research_effects::GrantPlayerRandomTechnology::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236bdd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson
+// XP2 pending 0x24eb1f0
+c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GrantPlayerSpecificTechBoostGreatPerson() {
+    throw "TODO: reconstruct 0x24eb1f0";
+}
+// XP2 pending 0x24eb240
+c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::~GrantPlayerSpecificTechBoostGreatPerson() {
+    throw "TODO: reconstruct 0x24eb240";
+}
+// XP2 pending 0x236bf90
+const char * c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetTypeName() {
+    throw "TODO: reconstruct 0x236bf90";
+}
+// XP2 pending 0x236bfa0
+void c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236bfa0";
+}
+// XP2 pending 0x236c1c0
+void c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x236c1c0";
+}
+// XP2 pending 0x236c1d0
+bool c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+    throw "TODO: reconstruct 0x236c1d0";
+}
+// XP2 pending 0x236c1e0
+bool c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const {
+    throw "TODO: reconstruct 0x236c1e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantPlayerSpecificTechnology
+// XP2 pending 0x2434710
+c6::research_effects::GrantPlayerSpecificTechnology::~GrantPlayerSpecificTechnology() {
+    throw "TODO: reconstruct 0x2434710";
+}
+// XP2 pending 0x24eb770
+c6::research_effects::GrantPlayerSpecificTechnology::GrantPlayerSpecificTechnology() {
+    throw "TODO: reconstruct 0x24eb770";
+}
+// XP2 pending 0x236c1f0
+const char * c6::research_effects::GrantPlayerSpecificTechnology::GetTypeName() {
+    throw "TODO: reconstruct 0x236c1f0";
+}
+// XP2 pending 0x236c200
+void c6::research_effects::GrantPlayerSpecificTechnology::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236c200";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantRandomCivicBoostByEra
+// XP2 pending 0x24347e0
+c6::research_effects::GrantRandomCivicBoostByEra::~GrantRandomCivicBoostByEra() {
+    throw "TODO: reconstruct 0x24347e0";
+}
+// XP2 pending 0x24ed460
+c6::research_effects::GrantRandomCivicBoostByEra::GrantRandomCivicBoostByEra() {
+    throw "TODO: reconstruct 0x24ed460";
+}
+// XP2 pending 0x236c920
+const char * c6::research_effects::GrantRandomCivicBoostByEra::GetTypeName() {
+    throw "TODO: reconstruct 0x236c920";
+}
+// XP2 pending 0x236c930
+void c6::research_effects::GrantRandomCivicBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236c930";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantRandomCivicBoostsOnNewEra
+// XP2 pending 0x2434800
+c6::research_effects::GrantRandomCivicBoostsOnNewEra::~GrantRandomCivicBoostsOnNewEra() {
+    throw "TODO: reconstruct 0x2434800";
+}
+// XP2 pending 0x24ed9c0
+c6::research_effects::GrantRandomCivicBoostsOnNewEra::GrantRandomCivicBoostsOnNewEra() {
+    throw "TODO: reconstruct 0x24ed9c0";
+}
+// XP2 pending 0x236cb10
+const char * c6::research_effects::GrantRandomCivicBoostsOnNewEra::GetTypeName() {
+    throw "TODO: reconstruct 0x236cb10";
+}
+// XP2 pending 0x236cb20
+void c6::research_effects::GrantRandomCivicBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236cb20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantRandomTechnologyBoostByEra
+// XP2 pending 0x2434820
+c6::research_effects::GrantRandomTechnologyBoostByEra::~GrantRandomTechnologyBoostByEra() {
+    throw "TODO: reconstruct 0x2434820";
+}
+// XP2 pending 0x24edf20
+c6::research_effects::GrantRandomTechnologyBoostByEra::GrantRandomTechnologyBoostByEra() {
+    throw "TODO: reconstruct 0x24edf20";
+}
+// XP2 pending 0x236cc20
+const char * c6::research_effects::GrantRandomTechnologyBoostByEra::GetTypeName() {
+    throw "TODO: reconstruct 0x236cc20";
+}
+// XP2 pending 0x236cc30
+void c6::research_effects::GrantRandomTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236cc30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra
+// XP2 pending 0x2434840
+c6::research_effects::GrantRandomTechnologyBoostsOnNewEra::~GrantRandomTechnologyBoostsOnNewEra() {
+    throw "TODO: reconstruct 0x2434840";
+}
+// XP2 pending 0x24ee480
+c6::research_effects::GrantRandomTechnologyBoostsOnNewEra::GrantRandomTechnologyBoostsOnNewEra() {
+    throw "TODO: reconstruct 0x24ee480";
+}
+// XP2 pending 0x236ce10
+const char * c6::research_effects::GrantRandomTechnologyBoostsOnNewEra::GetTypeName() {
+    throw "TODO: reconstruct 0x236ce10";
+}
+// XP2 pending 0x236ce20
+void c6::research_effects::GrantRandomTechnologyBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236ce20";
+}
+#endif // XP2 scaffold

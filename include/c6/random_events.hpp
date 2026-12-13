@@ -82,6 +82,21 @@ struct HistoricalEvent {
     Id fertility_added = 0;
     std::string name{};
     bool spread = false;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::HistoricalEvent
+public:
+    // XP2 declaration 0x2a137c0
+    ~HistoricalEvent();
+    // XP2 declaration 0x2a13f20
+    GameCore::Game::HistoricalEvent & operator=(const GameCore::Game::HistoricalEvent &);
+    // XP2 declaration 0x2a14060  stock constructor
+    HistoricalEvent(const GameCore::Game::HistoricalEvent &);
+    // XP2 declaration 0x2a143a0  stock constructor
+    HistoricalEvent(GameCore::Game::HistoricalEvent &&);
+    // XP2 declaration 0x2a14520
+    GameCore::Game::HistoricalEvent & operator=(GameCore::Game::HistoricalEvent &&);
+#endif // XP2 scaffold
 };
 
 struct Manager;
@@ -104,6 +119,14 @@ struct DamageByPlayer {
     void AdjustFertility(Id player, Id amount);
     [[nodiscard]] Id GetFertilityAdded(Id player) const;
     [[nodiscard]] const std::vector<Id>& GetDistrictsPillaged() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::PlayerRandomDamageArray
+public:
+    // XP2 declaration 0x2974b50
+    ~DamageByPlayer();
+#endif // XP2 scaffold
 };
 using Trigger = std::function<void(PossibleEvent&, HistoricalEvent&, Random&)>;
 

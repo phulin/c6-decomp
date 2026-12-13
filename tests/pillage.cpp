@@ -320,3 +320,32 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::HashID
+// XP2 test 0x264cca0
+void test_0x264cca0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x264cca0";
+}
+// XP2 test 0x27807f0
+void test_0x27807f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x27807f0";
+}
+// XP2 test 0x2d98960
+void test_0x2d98960() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d98960";
+}
+// XP2 test 0x2817890
+void test_0x2817890() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2817890";
+}
+// XP2 test 0x270bba0
+void test_0x270bba0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x270bba0";
+}
+#endif // XP2 scaffold

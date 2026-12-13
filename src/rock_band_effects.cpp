@@ -268,3 +268,283 @@ bool AdjustYieldPerTourismBomb::Remove(RockBand& subject) const {
 }
 
 } // namespace c6::rock_band_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales
+// XP2 pending 0x2437fa0
+c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::~AdjustPlayerRockBandUnitAlbumSales() {
+    throw "TODO: reconstruct 0x2437fa0";
+}
+// XP2 pending 0x2603620
+c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::AdjustPlayerRockBandUnitAlbumSales() {
+    throw "TODO: reconstruct 0x2603620";
+}
+// XP2 pending 0x23d4a20
+const char * c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::GetTypeName() {
+    throw "TODO: reconstruct 0x23d4a20";
+}
+// XP2 pending 0x23d4a30
+void c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d4a30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRockBandLevelDistrict
+// XP2 pending 0x2438260
+c6::rock_band_effects::AdjustRockBandLevelDistrict::~AdjustRockBandLevelDistrict() {
+    throw "TODO: reconstruct 0x2438260";
+}
+// XP2 pending 0x260ace0
+c6::rock_band_effects::AdjustRockBandLevelDistrict::AdjustRockBandLevelDistrict() {
+    throw "TODO: reconstruct 0x260ace0";
+}
+// XP2 pending 0x23d6660
+const char * c6::rock_band_effects::AdjustRockBandLevelDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6660";
+}
+// XP2 pending 0x23d6670
+void c6::rock_band_effects::AdjustRockBandLevelDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRockBandLevelImprovement
+// XP2 pending 0x2438280
+c6::rock_band_effects::AdjustRockBandLevelImprovement::~AdjustRockBandLevelImprovement() {
+    throw "TODO: reconstruct 0x2438280";
+}
+// XP2 pending 0x260b240
+c6::rock_band_effects::AdjustRockBandLevelImprovement::AdjustRockBandLevelImprovement() {
+    throw "TODO: reconstruct 0x260b240";
+}
+// XP2 pending 0x23d6780
+const char * c6::rock_band_effects::AdjustRockBandLevelImprovement::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6780";
+}
+// XP2 pending 0x23d6790
+void c6::rock_band_effects::AdjustRockBandLevelImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6790";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRockBandLevelNationalPark
+// XP2 pending 0x24382a0
+c6::rock_band_effects::AdjustRockBandLevelNationalPark::~AdjustRockBandLevelNationalPark() {
+    throw "TODO: reconstruct 0x24382a0";
+}
+// XP2 pending 0x260b7a0
+c6::rock_band_effects::AdjustRockBandLevelNationalPark::AdjustRockBandLevelNationalPark() {
+    throw "TODO: reconstruct 0x260b7a0";
+}
+// XP2 pending 0x23d68a0
+const char * c6::rock_band_effects::AdjustRockBandLevelNationalPark::GetTypeName() {
+    throw "TODO: reconstruct 0x23d68a0";
+}
+// XP2 pending 0x23d68b0
+void c6::rock_band_effects::AdjustRockBandLevelNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d68b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRockBandLevelNaturalWonder
+// XP2 pending 0x24382c0
+c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::~AdjustRockBandLevelNaturalWonder() {
+    throw "TODO: reconstruct 0x24382c0";
+}
+// XP2 pending 0x260bd00
+c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::AdjustRockBandLevelNaturalWonder() {
+    throw "TODO: reconstruct 0x260bd00";
+}
+// XP2 pending 0x23d6980
+const char * c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6980";
+}
+// XP2 pending 0x23d6990
+void c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace
+// XP2 pending 0x24382e0
+c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::~AdjustRockBandTourismBombValueTargetPeace() {
+    throw "TODO: reconstruct 0x24382e0";
+}
+// XP2 pending 0x260c260
+c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::AdjustRockBandTourismBombValueTargetPeace() {
+    throw "TODO: reconstruct 0x260c260";
+}
+// XP2 pending 0x23d6a60
+const char * c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6a60";
+}
+// XP2 pending 0x23d6a70
+void c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6a70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTourismBombConvertCity
+// XP2 pending 0x2438380
+c6::rock_band_effects::AdjustTourismBombConvertCity::~AdjustTourismBombConvertCity() {
+    throw "TODO: reconstruct 0x2438380";
+}
+// XP2 pending 0x260dd40
+c6::rock_band_effects::AdjustTourismBombConvertCity::AdjustTourismBombConvertCity() {
+    throw "TODO: reconstruct 0x260dd40";
+}
+// XP2 pending 0x23d6fa0
+const char * c6::rock_band_effects::AdjustTourismBombConvertCity::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6fa0";
+}
+// XP2 pending 0x23d6fb0
+void c6::rock_band_effects::AdjustTourismBombConvertCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6fb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTourismBombDistrict
+// XP2 pending 0x24383a0
+c6::rock_band_effects::AdjustTourismBombDistrict::~AdjustTourismBombDistrict() {
+    throw "TODO: reconstruct 0x24383a0";
+}
+// XP2 pending 0x260e2a0
+c6::rock_band_effects::AdjustTourismBombDistrict::AdjustTourismBombDistrict() {
+    throw "TODO: reconstruct 0x260e2a0";
+}
+// XP2 pending 0x23d7080
+const char * c6::rock_band_effects::AdjustTourismBombDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x23d7080";
+}
+// XP2 pending 0x23d7090
+void c6::rock_band_effects::AdjustTourismBombDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d7090";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTourismBombNationalPark
+// XP2 pending 0x24383c0
+c6::rock_band_effects::AdjustTourismBombNationalPark::~AdjustTourismBombNationalPark() {
+    throw "TODO: reconstruct 0x24383c0";
+}
+// XP2 pending 0x260e800
+c6::rock_band_effects::AdjustTourismBombNationalPark::AdjustTourismBombNationalPark() {
+    throw "TODO: reconstruct 0x260e800";
+}
+// XP2 pending 0x23d71a0
+const char * c6::rock_band_effects::AdjustTourismBombNationalPark::GetTypeName() {
+    throw "TODO: reconstruct 0x23d71a0";
+}
+// XP2 pending 0x23d71b0
+void c6::rock_band_effects::AdjustTourismBombNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d71b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTourismBombNaturalWonder
+// XP2 pending 0x24383e0
+c6::rock_band_effects::AdjustTourismBombNaturalWonder::~AdjustTourismBombNaturalWonder() {
+    throw "TODO: reconstruct 0x24383e0";
+}
+// XP2 pending 0x260ed60
+c6::rock_band_effects::AdjustTourismBombNaturalWonder::AdjustTourismBombNaturalWonder() {
+    throw "TODO: reconstruct 0x260ed60";
+}
+// XP2 pending 0x23d7280
+const char * c6::rock_band_effects::AdjustTourismBombNaturalWonder::GetTypeName() {
+    throw "TODO: reconstruct 0x23d7280";
+}
+// XP2 pending 0x23d7290
+void c6::rock_band_effects::AdjustTourismBombNaturalWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d7290";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTourismBombRange
+// XP2 pending 0x2438400
+c6::rock_band_effects::AdjustTourismBombRange::~AdjustTourismBombRange() {
+    throw "TODO: reconstruct 0x2438400";
+}
+// XP2 pending 0x260f2c0
+c6::rock_band_effects::AdjustTourismBombRange::AdjustTourismBombRange() {
+    throw "TODO: reconstruct 0x260f2c0";
+}
+// XP2 pending 0x23d7360
+const char * c6::rock_band_effects::AdjustTourismBombRange::GetTypeName() {
+    throw "TODO: reconstruct 0x23d7360";
+}
+// XP2 pending 0x23d7370
+void c6::rock_band_effects::AdjustTourismBombRange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d7370";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTourismBombValueImprovement
+// XP2 pending 0x2438420
+c6::rock_band_effects::AdjustTourismBombValueImprovement::~AdjustTourismBombValueImprovement() {
+    throw "TODO: reconstruct 0x2438420";
+}
+// XP2 pending 0x260f820
+c6::rock_band_effects::AdjustTourismBombValueImprovement::AdjustTourismBombValueImprovement() {
+    throw "TODO: reconstruct 0x260f820";
+}
+// XP2 pending 0x23d74d0
+const char * c6::rock_band_effects::AdjustTourismBombValueImprovement::GetTypeName() {
+    throw "TODO: reconstruct 0x23d74d0";
+}
+// XP2 pending 0x23d74e0
+void c6::rock_band_effects::AdjustTourismBombValueImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d74e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPostTourismBombLoyalty
+// XP2 pending 0x24386a0
+c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::~AdjustUnitPostTourismBombLoyalty() {
+    throw "TODO: reconstruct 0x24386a0";
+}
+// XP2 pending 0x26153a0
+c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::AdjustUnitPostTourismBombLoyalty() {
+    throw "TODO: reconstruct 0x26153a0";
+}
+// XP2 pending 0x23d8660
+const char * c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::GetTypeName() {
+    throw "TODO: reconstruct 0x23d8660";
+}
+// XP2 pending 0x23d8670
+void c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustYieldPerTourismBomb
+// XP2 pending 0x2438700
+c6::rock_band_effects::AdjustYieldPerTourismBomb::~AdjustYieldPerTourismBomb() {
+    throw "TODO: reconstruct 0x2438700";
+}
+// XP2 pending 0x26163c0
+c6::rock_band_effects::AdjustYieldPerTourismBomb::AdjustYieldPerTourismBomb() {
+    throw "TODO: reconstruct 0x26163c0";
+}
+// XP2 pending 0x23d89a0
+const char * c6::rock_band_effects::AdjustYieldPerTourismBomb::GetTypeName() {
+    throw "TODO: reconstruct 0x23d89a0";
+}
+// XP2 pending 0x23d89b0
+void c6::rock_band_effects::AdjustYieldPerTourismBomb::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d89b0";
+}
+#endif // XP2 scaffold

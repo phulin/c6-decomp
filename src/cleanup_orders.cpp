@@ -221,3 +221,39 @@ void Retrain::Start(ops::Manager& manager, const ops::Node&, ops::StartData& dat
     data.remove = data.action = true;
 }
 } // namespace c6::cleanup_orders
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ClearContamination
+// XP2 pending 0x2d99fd0
+c6::cleanup_orders::ClearContamination::~ClearContamination() {
+    throw "TODO: reconstruct 0x2d99fd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Retrain
+// XP2 pending 0x2dab340
+c6::cleanup_orders::Retrain::~Retrain() {
+    throw "TODO: reconstruct 0x2dab340";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotHasFallout
+// XP2 pending 0x2543620
+c6::cleanup_orders::PlotHasFallout::PlotHasFallout() {
+    throw "TODO: reconstruct 0x2543620";
+}
+// XP2 pending 0x238d830
+c6::cleanup_orders::PlotHasFallout::~PlotHasFallout() {
+    throw "TODO: reconstruct 0x238d830";
+}
+// XP2 pending 0x238d650
+const char * c6::cleanup_orders::PlotHasFallout::GetTypeName() {
+    throw "TODO: reconstruct 0x238d650";
+}
+// XP2 pending 0x238d660
+void c6::cleanup_orders::PlotHasFallout::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x238d660";
+}
+#endif // XP2 scaffold

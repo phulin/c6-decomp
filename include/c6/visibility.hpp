@@ -55,6 +55,36 @@ struct Instance {
         Count* GetEntry(Index plot);
         void SetCount(Index plot, Id value);
         Count ChangeCount(Index plot, Id delta);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Player::Visibility::Instance::Layer
+public:
+    // XP2 declaration 0x2bbfb90
+    Layer();
+    // XP2 declaration 0x2bbaa40
+    ~Layer();
+    // No separate body
+    GameCore::Map::Player::Visibility::Instance::Layer & operator=(GameCore::Map::Player::Visibility::Instance::Layer &&);
+    // No separate body
+    c6::visibility::Instance::Layer::EntryType GetCount(const GameCore::PlotCoord &) const;
+    // XP2 declaration 0x2bba9e0
+    bool Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2bba5f0
+    bool ReadCountData(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2bba970
+    bool Write(Serialization::OStream & writeTo) const;
+    // XP2 declaration 0x2bba830
+    AutoVariableString toString() const;
+private:
+    // No separate body
+    Layer(const GameCore::Map::Player::Visibility::Instance::Layer &);
+    // No separate body
+    GameCore::Map::Player::Visibility::Instance::Layer & operator=(const GameCore::Map::Player::Visibility::Instance::Layer &);
+    // XP2 declaration 0x2bbab20
+    bool WriteCountData(Serialization::OStream & writeTo) const;
+    // No separate body
+    const c6::visibility::Instance::Layer::EntryType * GetEntry(uint) const;
+#endif // XP2 scaffold
     };
 
     bool Initialize(Manager* manager, Id player, Index width, Index height, bool wrap_x, bool wrap_y);
@@ -127,6 +157,65 @@ private:
     Index revealed_count_ = 0;
     bool dirty_ = false;
     std::vector<PlayerCount> outgoing_, blockers_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Player::Visibility::Instance
+public:
+    // XP2 declaration 0x2bbab70  stock constructor
+    Instance();
+    // XP2 declaration 0x2bbb130
+    ~Instance();
+    // XP2 declaration 0x2bbb6d0
+    void Uninitialize();
+    // No separate body
+    bool IsInitialized() const;
+    // XP2 declaration 0x2bba4c0
+    void Validate();
+    // XP2 declaration 0x28e04c0
+    GameCore::Map::Player::Visibility::Manager & GetParent() const;
+    // No separate body
+    uint GetAdjacentRevealedCount(const GameCore::PlotCoord &) const;
+    // No separate body
+    bool IsRevealedToGroup(GameCore::Map::Player::Visibility::VisibilityGroup, const GameCore::PlotCoord &) const;
+    // No separate body
+    bool IsRevealedToGroup(GameCore::Map::Player::Visibility::VisibilityGroup, int, int) const;
+    // No separate body
+    c6::visibility::Instance::Layer::EntryType GetVisibilityCount(const GameCore::PlotCoord &, uint) const;
+    // No separate body
+    bool IsLayerIndexVisible(uint, uint) const;
+    // No separate body
+    bool IsLayerIndexVisible(const GameCore::PlotCoord &, uint) const;
+    // No separate body
+    bool IsLayerIndexVisible(int, int, uint) const;
+    // No separate body
+    c6::visibility::Instance::Layer::EntryType GetGroupVisibilityCount(GameCore::Map::Player::Visibility::VisibilityGroup, const GameCore::PlotCoord &) const;
+    // No separate body
+    c6::visibility::Instance::Layer::EntryType GetGroupLayerVisibilityCount(GameCore::Map::Player::Visibility::VisibilityGroup, uint, uint) const;
+    // No separate body
+    c6::visibility::Instance::Layer::EntryType GetGroupLayerVisibilityCount(GameCore::Map::Player::Visibility::VisibilityGroup, const GameCore::PlotCoord &, uint) const;
+    // XP2 declaration 0x2bbb890
+    bool IsGroupLayerIndexVisible(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const;
+    // XP2 declaration 0x2bba740
+    AutoVariableString toString() const;
+protected:
+    // No separate body
+    void SetGroupRevealed(GameCore::Map::Player::Visibility::VisibilityGroup, const GameCore::PlotCoord &, bool);
+    // No separate body
+    GameCore::Map::Player::Visibility::RevealedStateArray & EditGroupRevealedStateArray(GameCore::Map::Player::Visibility::VisibilityGroup);
+    // No separate body
+    void SetGroupVisibilityCount(GameCore::Map::Player::Visibility::VisibilityGroup, uint, int, uint);
+    // XP2 declaration 0x2bbb740  stock game-access
+    c6::visibility::Instance::LayerArray & EditGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup);
+    // XP2 declaration 0x2bbb760
+    const c6::visibility::Instance::LayerArray & GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const;
+    // No separate body
+    const c6::visibility::Instance::Layer::EntryType * GetLayerEntry(GameCore::Map::Player::Visibility::VisibilityGroup, uint, uint) const;
+    // No separate body
+    const c6::visibility::Instance::Layer::EntryType * GetLayerIndexEntry(GameCore::Map::Player::Visibility::VisibilityGroup, uint, uint) const;
+    // XP2 declaration 0x2bbb120
+    void OnLayerDesync(FAutoVariableBase * desyncedVariableBase);
+#endif // XP2 scaffold
 };
 
 // The host runs these gameplay callees synchronously. Keep the outgoing list
@@ -221,6 +310,51 @@ private:
     void install_sight(Instance& from, Instance& to, Change change);
     void withdraw_sight(Instance& from, Instance& to, Change change);
     void propagate_shared(Id player, Id plot, State state, Index mask, bool first);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Player::Visibility::Manager
+public:
+    // XP2 declaration 0x2bc14d0
+    Manager();
+    // XP2 declaration 0x2bc1510
+    ~Manager();
+    // No separate body
+    bool IsInitialized() const;
+    // XP2 declaration 0x2bc0fd0
+    const GameCore::Map::Player::Visibility::Instance & GetVisibilityByIndex(uint uiIndex) const;
+    // XP2 declaration 0x2bc5210
+    const GameCore::Map::Player::Visibility::Instance & GetNoVisibilityInstance() const;
+    // XP2 declaration 0x2bc5230
+    const GameCore::Map::Player::Visibility::Instance & GetAllVisibilityInstance() const;
+    // XP2 declaration 0x2c91ea0
+    bool IsValid(int iX, int iY) const;
+    // XP2 declaration 0x2c91ec0
+    bool IsValid(GameCore::PlotCoord kLocation) const;
+    // XP2 declaration 0x2c91f00
+    bool IsValid(uint uiPlotIndex) const;
+    // No separate body
+    bool IsVisibleToAnyPlayer(const GameCore::PlotCoord &) const;
+    // No separate body
+    bool IsVisibleToPlayerOfCivLevel(const GameCore::PlotCoord &, GameCore::CivilizationLevelTypes) const;
+    // No separate body
+    bool IsVisibleToPlayerOfCivLevel(int, int, GameCore::CivilizationLevelTypes) const;
+    // XP2 declaration 0x2bc1430
+    AutoVariableString toString() const;
+    // XP2 declaration 0x2bc5250
+    static GameCore::Map::Player::Visibility::Manager & GetInstance();
+protected:
+    // XP2 declaration 0x2bc1060
+    bool InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2bc13d0
+    void Validate();
+    // XP2 declaration 0x2bc1170
+    GameCore::Map::Player::Visibility::Instance & EditVisibilityByIndex(uint uiIndex);
+    // XP2 declaration 0x2bc5220
+    GameCore::Map::Player::Visibility::Instance & EditNoVisibilityInstance();
+    // XP2 declaration 0x2bc5240
+    GameCore::Map::Player::Visibility::Instance & EditAllVisibilityInstance();
+#endif // XP2 scaffold
 };
 
 struct AllianceGrantSharedVis {
@@ -230,6 +364,21 @@ struct AllianceGrantSharedVis {
     bool Initialize(const requirements::Object& modifier_owner);
     bool Apply(Id first, Id second, const diplomacy::DiplomaticRelations&);
     bool Remove(Id first, Id second, const diplomacy::DiplomaticRelations&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Effects::AllianceGrantSharedVis
+public:
+    // XP2 declaration 0x24366b0
+    // XP2 declaration 0x24366e0
+    virtual ~AllianceGrantSharedVis();  // virtual slot 0
+    // XP2 declaration 0x2597910
+    AllianceGrantSharedVis();
+    // XP2 declaration 0x23aa050
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aa060
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerAllAlliancesProvideSharedVis {
@@ -238,6 +387,20 @@ struct AdjustPlayerAllAlliancesProvideSharedVis {
     bool Initialize(std::optional<bool> share_vis);
     bool Apply(diplomacy::PlayerDiplomacy& player);
     bool Remove(diplomacy::PlayerDiplomacy& player);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis
+public:
+    // XP2 declaration 0x2435f70
+    virtual ~AdjustPlayerAllAlliancesProvideSharedVis();  // virtual slot 0
+    // XP2 declaration 0x2585ab0
+    AdjustPlayerAllAlliancesProvideSharedVis();
+    // XP2 declaration 0x23a59a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a59b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct Builder {

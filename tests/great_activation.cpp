@@ -539,3 +539,41 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::ActivateGreatPerson
+// XP2 test 0x2d7d1d0
+void test_0x2d7d1d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d7d1d0";
+}
+// XP2 test 0x2d7d070
+void test_0x2d7d070() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d7d070";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddExpendedGreatPersonTiles
+// XP2 test 0x2430e90
+void test_0x2430e90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2430e90";
+}
+// XP2 test 0x2469ab0
+void test_0x2469ab0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2469ab0";
+}
+// XP2 test 0x2343d70
+void test_0x2343d70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2343d70";
+}
+// XP2 test 0x2343d80
+void test_0x2343d80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2343d80";
+}
+#endif // XP2 scaffold

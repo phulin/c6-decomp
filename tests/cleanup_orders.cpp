@@ -355,3 +355,45 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ClearContamination
+// XP2 test 0x2d99fd0
+void test_0x2d99fd0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d99fd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Retrain
+// XP2 test 0x2dab340
+void test_0x2dab340() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2dab340";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotHasFallout
+// XP2 test 0x2543620
+void test_0x2543620() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2543620";
+}
+// XP2 test 0x238d830
+void test_0x238d830() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x238d830";
+}
+// XP2 test 0x238d650
+void test_0x238d650() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x238d650";
+}
+// XP2 test 0x238d660
+void test_0x238d660() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x238d660";
+}
+#endif // XP2 scaffold

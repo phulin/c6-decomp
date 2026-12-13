@@ -417,3 +417,17 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Resource::Builder
+// XP2 test 0x2d0c860
+void test_0x2d0c860() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d0c860";
+}
+// XP2 test 0x2d0c760
+void test_0x2d0c760() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d0c760";
+}
+#endif // XP2 scaffold

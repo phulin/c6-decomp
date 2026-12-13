@@ -68,6 +68,24 @@ struct Moment {
     [[nodiscard]] Id GetTurn() const;
     [[nodiscard]] Id GetGameEra() const;
     void SetHasEverBeenCommemorated(bool);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::History::Moment
+public:
+    // XP2 declaration 0x29dfba0
+    AutoVariableString toString() const;
+    // No separate body
+    int GetEraScore() const;
+    // No separate body
+    bool HasEverBeenCommemorated() const;
+    // No separate body
+    GameCore::LocalizationString GetOtherCityName() const;
+    // No separate body
+    GameCore::Unit::Experience::NameString GetUnitCitizenName() const;
+    // XP2 declaration 0x29dfe70
+    Localization::String GenerateInstanceDescription() const;
+#endif // XP2 scaffold
 };
 
 struct Definition {
@@ -98,6 +116,77 @@ struct Dispatcher {
     [[nodiscard]] bool HasMoment(Hash, Id player) const;
     [[nodiscard]] bool HasMomentWithData(Hash, Hash key, Id value, Id player) const;
     [[nodiscard]] bool HasMomentWithActionPlot(Hash, PlotCoord, Id player) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::IHistoricMomentDispatcher
+public:
+    // XP2 declaration 0x29ee6a0
+    Dispatcher();
+    // XP2 declaration 0x29ed790
+    // XP2 declaration 0x29eda10
+    virtual ~Dispatcher();  // virtual slot 0
+    // No separate body
+    virtual bool Initialize() = 0;  // virtual slot 2
+    // XP2 declaration 0x29ed4f0
+    virtual void Shutdown();  // virtual slot 3
+protected:
+    // XP2 declaration 0x29eb750
+    void Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes)> slot);
+    // XP2 declaration 0x29eb890
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ResourceTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::ResourceTypes)> slot);
+    // XP2 declaration 0x29eb980
+    void Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)> slot);
+    // XP2 declaration 0x29ebac0
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)> slot);
+    // XP2 declaration 0x29ebbe0
+    void Listen<GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, bool)> >(GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, bool)> slot);
+    // XP2 declaration 0x29ebd00
+    void Listen<GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)> >(GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)> slot);
+    // XP2 declaration 0x29ebe40
+    void Listen<GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, int)> >(GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, int)> slot);
+    // XP2 declaration 0x29ebf30
+    void Listen<GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ResourceTypes)> >(GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, GameCore::ResourceTypes)> slot);
+    // XP2 declaration 0x29ec020
+    void Listen<GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)> >(GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)> slot);
+    // XP2 declaration 0x29ec110
+    void Listen<GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::CivicTypes)> >(GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Player::Instance *, GameCore::CivicTypes)> slot);
+    // XP2 declaration 0x29ec200
+    void Listen<GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes)> >(GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes)> slot);
+    // XP2 declaration 0x29ec300
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, int, bool)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, int, bool)> slot);
+    // XP2 declaration 0x29ec3f0
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, const GameCore::City::Instance *)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, const GameCore::City::Instance *)> slot);
+    // XP2 declaration 0x29ec4f0
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int)> slot);
+    // XP2 declaration 0x29ec5e0
+    void Listen<GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)> >(GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)> slot);
+    // XP2 declaration 0x29ec6e0
+    void Listen<GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)> >(GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)> slot);
+    // XP2 declaration 0x29ec7d0
+    void Listen<GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *)> >(GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Governor::Instance *)> slot);
+    // XP2 declaration 0x29ec8f0
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes)> slot);
+    // XP2 declaration 0x29ec9e0
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::PlotCoord)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::PlotCoord)> slot);
+    // XP2 declaration 0x29ecb00
+    void Listen<GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::RandomEventTypes)> >(GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::RandomEventTypes)> slot);
+    // XP2 declaration 0x29ecc50
+    void Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)> slot);
+    // XP2 declaration 0x29ecd50
+    void Listen<GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::TechTypes)> >(GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Player::Instance *, GameCore::TechTypes)> slot);
+    // XP2 declaration 0x29ece40
+    void Listen<GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool)> >(GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool)> slot);
+    // XP2 declaration 0x29ecf40
+    void Listen<GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *)> >(GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *)> slot);
+    // XP2 declaration 0x29ed080
+    void Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::City::Instance *)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::City::Instance *)> slot);
+    // XP2 declaration 0x29ed1c0
+    void Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)> slot);
+    // XP2 declaration 0x29ed300
+    void Listen<GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)> >(GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)> slot);
+    // XP2 declaration 0x29ed3f0
+    void Listen<GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)> >(GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)> slot);
+#endif // XP2 scaffold
 };
 
 struct BuildingConstructedMomentDispatcher : Dispatcher {
@@ -105,11 +194,29 @@ struct BuildingConstructedMomentDispatcher : Dispatcher {
     std::array<Pair, 4> pairs{};
     bool Initialize();
     void OnBuildingConstructed(const found_city::Record*, Id building, Id plot, bool constructed) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::BuildingConstructedMomentDispatcher
+public:
+    // XP2 declaration 0x29ef690
+    BuildingConstructedMomentDispatcher();
+    // XP2 declaration 0x29ed5b0
+    virtual ~BuildingConstructedMomentDispatcher();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct ArtifactExtracted : Dispatcher {
     bool Initialize();
     void OnSignal(const initialization::StartingUnit* unit, const Map::Plot* plot, Id work) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ArtifactExtracted
+public:
+    // XP2 declaration 0x29eeed0
+    ArtifactExtracted();
+    // XP2 declaration 0x29ed570
+    virtual ~ArtifactExtracted();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct CongressDispatchers : Dispatcher {
@@ -121,6 +228,42 @@ struct CongressDispatchers : Dispatcher {
     void OnEmergencyEnded(Id target, Id type, Id start) const;
     void OnSuccessfulBid(congress::Manager&, const congress::Resolution&, Id owner) const;
     void OnSuccessfulVote(congress::Manager&, const congress::Resolution&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::DiplomaticVPChanged
+public:
+    // XP2 declaration 0x29f11a0
+    CongressDispatchers();
+    // XP2 declaration 0x29ed6d0
+    virtual ~CongressDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::EmergencyEndedMomentDispatcher
+public:
+    // XP2 declaration 0x29f18d0
+    CongressDispatchers();
+    // XP2 declaration 0x29ed730
+    virtual ~CongressDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::WorldCongressResolutionBidSuccessful
+public:
+    // XP2 declaration 0x29f4d30
+    CongressDispatchers();
+    // XP2 declaration 0x29ed9d0
+    virtual ~CongressDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::WorldCongressResolutionVoteSuccessful
+public:
+    // XP2 declaration 0x29f4fa0
+    CongressDispatchers();
+    // XP2 declaration 0x29ed9f0
+    virtual ~CongressDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct EraDispatchers : Dispatcher {
@@ -133,6 +276,42 @@ struct EraDispatchers : Dispatcher {
     void OnTechCompleted(Id owner, Id tech) const;
     void OnGameEraChanged(Id old, Id era) const;
     void OnGovernmentEnacted(Id owner, Id government) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CivicCompletedMomentDispatcher
+public:
+    // XP2 declaration 0x29f0a20
+    EraDispatchers();
+    // XP2 declaration 0x29ed670
+    virtual ~EraDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GameEraChangedMomentDispatcher
+public:
+    // XP2 declaration 0x29f1b40
+    EraDispatchers();
+    // XP2 declaration 0x29ed750
+    virtual ~EraDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GovernmentEnactedMomentDispatcher
+public:
+    // XP2 declaration 0x29f1db0
+    EraDispatchers();
+    // XP2 declaration 0x29ed770
+    virtual ~EraDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::TechCompletedMomentDispatcher
+public:
+    // XP2 declaration 0x29f3780
+    EraDispatchers();
+    // XP2 declaration 0x29ed8f0
+    virtual ~EraDispatchers();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // All views refer to the same game. Keep the manager and these worlds stable
@@ -236,6 +415,18 @@ private:
     std::vector<Moment> moments{};
     Id next_id = 0;
     std::vector<requirements::Unsubscribe> listeners{}, dispatcher_listeners{};
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::History::Manager
+public:
+    // XP2 declaration 0x29dbb70
+    virtual ~Manager();  // virtual slot 0
+    // No separate body
+    Manager(const GameCore::Game::History::Manager &);
+    // No separate body
+    GameCore::Game::History::Manager & operator=(const GameCore::Game::History::Manager &);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::history

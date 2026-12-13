@@ -46,6 +46,13 @@ struct EmergencySignal {
     Int target, type, start, player;
     Hash event;
     EmergencySignal(Int player, const Instance&, Hash event);
+
+#if 0 // XP2 scaffold
+// GameCore::Emergency::EmergencySignal
+public:
+    // XP2 declaration 0x293a520
+    EmergencySignal();
+#endif // XP2 scaffold
 };
 
 struct Modifier {
@@ -241,6 +248,79 @@ struct Manager {
     void ScoreOnBadCO2PerTurn(const ScoreSource&);
     void ScoreFromBuilding(const ScoreSource&);
     void ScoreFromDistrict(const ScoreSource&);
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>
+public:
+    // XP2 declaration 0x2246980
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> &&);
+    // XP2 declaration 0x2249510
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x22a0210
+    void clear();
+    // XP2 declaration 0x22c5590
+    void reserve(uint32_t count);
+    // XP2 declaration 0x22c55e0
+    void push_back(GameCore::Definition::EmergencyAlliance * value);
+    // XP2 declaration 0x228fcc0
+    c6::emergency::Manager::iterator begin();
+    // XP2 declaration 0x2621220
+    c6::emergency::Manager::const_iterator begin() const;
+    // No separate body
+    c6::emergency::Manager::const_iterator cbegin() const;
+    // XP2 declaration 0x228fcd0
+    c6::emergency::Manager::iterator end();
+    // XP2 declaration 0x2621230
+    c6::emergency::Manager::const_iterator end() const;
+    // No separate body
+    c6::emergency::Manager::const_iterator cend() const;
+    // XP2 declaration 0x203bad0  stock catalog-lookup
+    const GameCore::Definition::EmergencyAlliance * At(uint32_t index) const;
+    // XP2 declaration 0x228d160
+    const GameCore::Definition::EmergencyAlliance * AtRow(int32_t rowid) const;
+    // XP2 declaration 0x2159810  stock catalog-lookup
+    const GameCore::Definition::EmergencyAlliance * Find(uint32_t uiHashOrIndex) const;
+    // XP2 declaration 0x214f0b0
+    const GameCore::Definition::EmergencyAlliance * Find(const char * t) const;
+    // No separate body
+    int32_t FindIndex(const char *) const;
+    // XP2 declaration 0x22c55d0  stock catalog-lookup
+    uint32_t size() const;
+    // XP2 declaration 0x2938820  stock catalog-lookup
+    uint32_t GetCount() const;
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Emergency::Manager
+public:
+    // XP2 declaration 0x292a390  stock game-access
+    static const GameCore::Emergency::Manager & Get();
+    // XP2 declaration 0x292a450
+    static GameCore::Emergency::Manager * CreateComponent();
+    // XP2 declaration 0x292a4c0  stock constructor
+    Manager();
+    // XP2 declaration 0x292a620
+    // XP2 declaration 0x292a680
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x292d0c0
+    const GameCore::Game::Instance * GetParent() const;
+    // XP2 declaration 0x292b2c0  stock game-access
+    GameCore::Game::Instance * EditParent();
+private:
+    // XP2 declaration 0x2931400
+    void CheckNuclearStart(const GameCore::Player::Instance * pTarget, const GameCore::PlotCoord &, const GameCore::Definition::EmergencyAllianceReference & kEmergency);
+    // XP2 declaration 0x29319a0
+    void GetLowestLoyaltyCities(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & sortedCities, uint numCities, GameCore::PlayerTypes ePlayer) const;
+#endif // XP2 scaffold
 };
 
 } // namespace c6::emergency

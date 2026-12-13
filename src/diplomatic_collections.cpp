@@ -469,3 +469,223 @@ std::optional<CollectionFactory> DiplomaticRoster::Factory(std::uint32_t type, s
 }
 
 } // namespace c6::modifiers::collections
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceCities
+// XP2 pending 0x2561dc0
+c6::modifiers::collections::AllianceCities::AllianceCities() {
+    throw "TODO: reconstruct 0x2561dc0";
+}
+// XP2 pending 0x2399200
+c6::modifiers::collections::AllianceCities::~AllianceCities() {
+    throw "TODO: reconstruct 0x2399200";
+}
+// XP2 pending 0x2399270
+c6::modifiers::collections::AllianceCities::~AllianceCities() {
+    throw "TODO: reconstruct 0x2399270";
+}
+// XP2 pending 0x23992a0
+void c6::modifiers::collections::AllianceCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23992a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceDistricts
+// XP2 pending 0x2563120
+c6::modifiers::collections::AllianceDistricts::AllianceDistricts() {
+    throw "TODO: reconstruct 0x2563120";
+}
+// XP2 pending 0x2399a20
+c6::modifiers::collections::AllianceDistricts::~AllianceDistricts() {
+    throw "TODO: reconstruct 0x2399a20";
+}
+// XP2 pending 0x2399a90
+c6::modifiers::collections::AllianceDistricts::~AllianceDistricts() {
+    throw "TODO: reconstruct 0x2399a90";
+}
+// XP2 pending 0x2399ac0
+void c6::modifiers::collections::AllianceDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2399ac0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AlliancePlayers
+// XP2 pending 0x25639f0
+c6::modifiers::collections::AlliancePlayers::AlliancePlayers() {
+    throw "TODO: reconstruct 0x25639f0";
+}
+// XP2 pending 0x2399eb0
+c6::modifiers::collections::AlliancePlayers::~AlliancePlayers() {
+    throw "TODO: reconstruct 0x2399eb0";
+}
+// XP2 pending 0x2399f20
+c6::modifiers::collections::AlliancePlayers::~AlliancePlayers() {
+    throw "TODO: reconstruct 0x2399f20";
+}
+// XP2 pending 0x2399f50
+void c6::modifiers::collections::AlliancePlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2399f50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceTrainedUnits
+// XP2 pending 0x2564e20
+c6::modifiers::collections::AllianceTrainedUnits::AllianceTrainedUnits() {
+    throw "TODO: reconstruct 0x2564e20";
+}
+// XP2 pending 0x239abd0
+c6::modifiers::collections::AllianceTrainedUnits::~AllianceTrainedUnits() {
+    throw "TODO: reconstruct 0x239abd0";
+}
+// XP2 pending 0x239ac30
+c6::modifiers::collections::AllianceTrainedUnits::~AllianceTrainedUnits() {
+    throw "TODO: reconstruct 0x239ac30";
+}
+// XP2 pending 0x239ac60
+void c6::modifiers::collections::AllianceTrainedUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239ac60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceUnits
+// XP2 pending 0x25657c0
+c6::modifiers::collections::AllianceUnits::AllianceUnits() {
+    throw "TODO: reconstruct 0x25657c0";
+}
+// XP2 pending 0x239ade0
+c6::modifiers::collections::AllianceUnits::~AllianceUnits() {
+    throw "TODO: reconstruct 0x239ade0";
+}
+// XP2 pending 0x239ae50
+c6::modifiers::collections::AllianceUnits::~AllianceUnits() {
+    throw "TODO: reconstruct 0x239ae50";
+}
+// XP2 pending 0x239ae80
+void c6::modifiers::collections::AllianceUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239ae80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyCapitalCities
+// XP2 pending 0x2567210
+c6::modifiers::collections::EmergencyCapitalCities::EmergencyCapitalCities() {
+    throw "TODO: reconstruct 0x2567210";
+}
+// XP2 pending 0x239b930
+void c6::modifiers::collections::EmergencyCapitalCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239b930";
+}
+// XP2 pending 0x239b890
+c6::modifiers::collections::EmergencyCapitalCities::~EmergencyCapitalCities() {
+    throw "TODO: reconstruct 0x239b890";
+}
+// XP2 pending 0x239b900
+c6::modifiers::collections::EmergencyCapitalCities::~EmergencyCapitalCities() {
+    throw "TODO: reconstruct 0x239b900";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyCities
+// XP2 pending 0x2567b00
+c6::modifiers::collections::EmergencyCities::EmergencyCities() {
+    throw "TODO: reconstruct 0x2567b00";
+}
+// XP2 pending 0x239bc40
+c6::modifiers::collections::EmergencyCities::~EmergencyCities() {
+    throw "TODO: reconstruct 0x239bc40";
+}
+// XP2 pending 0x239bcb0
+c6::modifiers::collections::EmergencyCities::~EmergencyCities() {
+    throw "TODO: reconstruct 0x239bcb0";
+}
+// XP2 pending 0x239bce0
+void c6::modifiers::collections::EmergencyCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239bce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyDistricts
+// XP2 pending 0x2568ca0
+c6::modifiers::collections::EmergencyDistricts::EmergencyDistricts() {
+    throw "TODO: reconstruct 0x2568ca0";
+}
+// XP2 pending 0x239c5b0
+c6::modifiers::collections::EmergencyDistricts::~EmergencyDistricts() {
+    throw "TODO: reconstruct 0x239c5b0";
+}
+// XP2 pending 0x239c620
+c6::modifiers::collections::EmergencyDistricts::~EmergencyDistricts() {
+    throw "TODO: reconstruct 0x239c620";
+}
+// XP2 pending 0x239c650
+void c6::modifiers::collections::EmergencyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239c650";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyPlayers
+// XP2 pending 0x2569570
+c6::modifiers::collections::EmergencyPlayers::EmergencyPlayers() {
+    throw "TODO: reconstruct 0x2569570";
+}
+// XP2 pending 0x239cbc0
+c6::modifiers::collections::EmergencyPlayers::~EmergencyPlayers() {
+    throw "TODO: reconstruct 0x239cbc0";
+}
+// XP2 pending 0x239cc30
+c6::modifiers::collections::EmergencyPlayers::~EmergencyPlayers() {
+    throw "TODO: reconstruct 0x239cc30";
+}
+// XP2 pending 0x239cc60
+void c6::modifiers::collections::EmergencyPlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239cc60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyUnits
+// XP2 pending 0x256a790
+c6::modifiers::collections::EmergencyUnits::EmergencyUnits() {
+    throw "TODO: reconstruct 0x256a790";
+}
+// XP2 pending 0x239da40
+c6::modifiers::collections::EmergencyUnits::~EmergencyUnits() {
+    throw "TODO: reconstruct 0x239da40";
+}
+// XP2 pending 0x239dab0
+c6::modifiers::collections::EmergencyUnits::~EmergencyUnits() {
+    throw "TODO: reconstruct 0x239dab0";
+}
+// XP2 pending 0x239dae0
+void c6::modifiers::collections::EmergencyUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239dae0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::PlayerAlliances
+// XP2 pending 0x256b060
+c6::modifiers::collections::PlayerAlliances::PlayerAlliances() {
+    throw "TODO: reconstruct 0x256b060";
+}
+// XP2 pending 0x239e0d0
+c6::modifiers::collections::PlayerAlliances::~PlayerAlliances() {
+    throw "TODO: reconstruct 0x239e0d0";
+}
+// XP2 pending 0x239e140
+c6::modifiers::collections::PlayerAlliances::~PlayerAlliances() {
+    throw "TODO: reconstruct 0x239e140";
+}
+// XP2 pending 0x239e170
+void c6::modifiers::collections::PlayerAlliances::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239e170";
+}
+#endif // XP2 scaffold

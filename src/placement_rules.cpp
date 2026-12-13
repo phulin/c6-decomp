@@ -361,3 +361,27 @@ void PlacementRules::ExpelFromCity(WorkerCityID city, Id reason) const {
 }
 
 } // namespace c6::components
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Placement::Instance
+// XP2 pending 0x2bf10a0
+c6::components::PlacementRules::~PlacementRules() {
+    throw "TODO: reconstruct 0x2bf10a0";
+}
+// XP2 pending 0x2bef120
+c6::components::PlacementRules::PlacementRules() {
+    throw "TODO: reconstruct 0x2bef120";
+}
+// XP2 pending 0x2bef0f0
+bool c6::components::PlacementRules::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bef0f0";
+}
+// XP2 pending 0x2bef110
+bool c6::components::PlacementRules::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bef110";
+}
+// XP2 pending 0x2bef330
+void c6::components::PlacementRules::Uninitialize() {
+    throw "TODO: reconstruct 0x2bef330";
+}
+#endif // XP2 scaffold

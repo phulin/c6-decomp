@@ -883,3 +883,683 @@ void PlayerAlwaysAllowedCommemorationQuest::OnCommemorationBegun(std::int32_t, s
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CommemorationType>
+// XP2 pending 0x2246780
+c6::quests::CommemorationEffects::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2246780";
+}
+// XP2 pending 0x2249910
+c6::quests::CommemorationEffects::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2249910";
+}
+// XP2 pending 0x229f410
+void c6::quests::CommemorationEffects::clear() {
+    throw "TODO: reconstruct 0x229f410";
+}
+// XP2 pending 0x22b9940
+void c6::quests::CommemorationEffects::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22b9940";
+}
+// XP2 pending 0x22b9980
+void c6::quests::CommemorationEffects::push_back(GameCore::Definition::CommemorationType * value) {
+    throw "TODO: reconstruct 0x22b9980";
+}
+// XP2 pending 0x228b370
+c6::quests::CommemorationEffects::iterator c6::quests::CommemorationEffects::begin() {
+    throw "TODO: reconstruct 0x228b370";
+}
+// XP2 pending 0x21042e0
+c6::quests::CommemorationEffects::const_iterator c6::quests::CommemorationEffects::begin() const {
+    throw "TODO: reconstruct 0x21042e0";
+}
+// XP2 pending 0x228b380
+c6::quests::CommemorationEffects::iterator c6::quests::CommemorationEffects::end() {
+    throw "TODO: reconstruct 0x228b380";
+}
+// XP2 pending 0x21042f0
+c6::quests::CommemorationEffects::const_iterator c6::quests::CommemorationEffects::end() const {
+    throw "TODO: reconstruct 0x21042f0";
+}
+// XP2 pending 0x295d410
+const GameCore::Definition::CommemorationType * c6::quests::CommemorationEffects::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x295d410";
+}
+// XP2 pending 0x2112800
+const GameCore::Definition::CommemorationType * c6::quests::CommemorationEffects::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x2112800";
+}
+// XP2 pending 0x21127f0
+uint32_t c6::quests::CommemorationEffects::size() const {
+    throw "TODO: reconstruct 0x21127f0";
+}
+// XP2 pending 0x21042d0
+uint32_t c6::quests::CommemorationEffects::GetCount() const {
+    throw "TODO: reconstruct 0x21042d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>
+// XP2 pending 0x22471a0
+c6::quests::Manager::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22471a0";
+}
+// XP2 pending 0x22484d0
+c6::quests::Manager::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22484d0";
+}
+// XP2 pending 0x22a3af0
+void c6::quests::Manager::clear() {
+    throw "TODO: reconstruct 0x22a3af0";
+}
+// XP2 pending 0x22f5910
+void c6::quests::Manager::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22f5910";
+}
+// XP2 pending 0x22f5960
+void c6::quests::Manager::push_back(GameCore::Definition::Quest * value) {
+    throw "TODO: reconstruct 0x22f5960";
+}
+// XP2 pending 0x231d820
+c6::quests::Manager::iterator c6::quests::Manager::begin() {
+    throw "TODO: reconstruct 0x231d820";
+}
+// XP2 pending 0x231d830
+c6::quests::Manager::iterator c6::quests::Manager::end() {
+    throw "TODO: reconstruct 0x231d830";
+}
+// XP2 pending 0x295cd80
+const GameCore::Definition::Quest * c6::quests::Manager::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x295cd80";
+}
+// XP2 pending 0x22f5950
+uint32_t c6::quests::Manager::size() const {
+    throw "TODO: reconstruct 0x22f5950";
+}
+// XP2 pending 0x26ab520
+uint32_t c6::quests::Manager::GetCount() const {
+    throw "TODO: reconstruct 0x26ab520";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>
+// XP2 pending 0x26a8430
+c6::quests::Manager::~IndexList() {
+    throw "TODO: reconstruct 0x26a8430";
+}
+// XP2 pending 0x26a8410
+c6::quests::Manager::IndexList() {
+    throw "TODO: reconstruct 0x26a8410";
+}
+// XP2 pending 0x26a8bf0
+void c6::quests::Manager::Reset() {
+    throw "TODO: reconstruct 0x26a8bf0";
+}
+// XP2 pending 0x26a8c00
+const Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1, 0> > & c6::quests::Manager::get() const {
+    throw "TODO: reconstruct 0x26a8c00";
+}
+// XP2 pending 0x26a8bc0
+Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1, 0> > & c6::quests::Manager::edit() {
+    throw "TODO: reconstruct 0x26a8bc0";
+}
+// XP2 pending 0x26a8240
+const std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > & c6::quests::Manager::operator[](int i) const {
+    throw "TODO: reconstruct 0x26a8240";
+}
+// XP2 pending 0x26a8320
+std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > & c6::quests::Manager::operator[](int i) {
+    throw "TODO: reconstruct 0x26a8320";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Quests
+// XP2 pending 0x2b341c0
+c6::quests::PlayerQuests::~PlayerQuests() {
+    throw "TODO: reconstruct 0x2b341c0";
+}
+// XP2 pending 0x2b5ccc0
+c6::quests::PlayerQuests::PlayerQuests() {
+    throw "TODO: reconstruct 0x2b5ccc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::BaseQuest
+// XP2 pending 0x2c94c30
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x2c94c30";
+}
+// XP2 pending 0x2c94c80
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c94c80";
+}
+// XP2 pending 0x2c94cf0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c94cf0";
+}
+// XP2 pending 0x2c94d50
+void c6::quests::Manager::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c94d50";
+}
+// XP2 pending 0x2c94df0
+void c6::quests::Manager::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c94df0";
+}
+// XP2 pending 0x2c94e90
+void c6::quests::Manager::GetReward(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c94e90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::ClearBarbarianCamp
+// XP2 pending 0x26ab1e0
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab1e0";
+}
+// XP2 pending 0x2c95dd0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c95dd0";
+}
+// XP2 pending 0x2c95e30
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c95e30";
+}
+// XP2 pending 0x2c96350
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c96350";
+}
+// XP2 pending 0x2c96360
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c96360";
+}
+// XP2 pending 0x2c96370
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c96370";
+}
+// XP2 pending 0x2c96020
+bool c6::quests::Manager::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
+    throw "TODO: reconstruct 0x2c96020";
+}
+// XP2 pending 0x2c960f0
+void c6::quests::Manager::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) {
+    throw "TODO: reconstruct 0x2c960f0";
+}
+// XP2 pending 0x2c96100
+void c6::quests::Manager::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c96100";
+}
+// XP2 pending 0x2c96120
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c96120";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::ConvertCapitalToReligion
+// XP2 pending 0x26ab160
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab160";
+}
+// XP2 pending 0x2c964a0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c964a0";
+}
+// XP2 pending 0x2c96500
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c96500";
+}
+// XP2 pending 0x2c96810
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c96810";
+}
+// XP2 pending 0x2c96520
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c96520";
+}
+// XP2 pending 0x2c96560
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c96560";
+}
+// XP2 pending 0x2c967a0
+void c6::quests::Manager::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c967a0";
+}
+// XP2 pending 0x2c967c0
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c967c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::RecruitGreatPersonClass
+// XP2 pending 0x26ab3a0
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab3a0";
+}
+// XP2 pending 0x2c96940
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c96940";
+}
+// XP2 pending 0x2c969a0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c969a0";
+}
+// XP2 pending 0x2c97060
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c97060";
+}
+// XP2 pending 0x2c96a50
+void c6::quests::Manager::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c96a50";
+}
+// XP2 pending 0x2c96b40
+void c6::quests::Manager::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c96b40";
+}
+// XP2 pending 0x2c969c0
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c969c0";
+}
+// XP2 pending 0x2c96a10
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c96a10";
+}
+// XP2 pending 0x2c96dc0
+bool c6::quests::Manager::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
+    throw "TODO: reconstruct 0x2c96dc0";
+}
+// XP2 pending 0x2c96f70
+void c6::quests::Manager::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c96f70";
+}
+// XP2 pending 0x2c96f90
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c96f90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::SendTradeRoute
+// XP2 pending 0x26ab1a0
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab1a0";
+}
+// XP2 pending 0x2c97820
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c97820";
+}
+// XP2 pending 0x2c97880
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c97880";
+}
+// XP2 pending 0x2c97ae0
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c97ae0";
+}
+// XP2 pending 0x2c97af0
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c97af0";
+}
+// XP2 pending 0x2c97b00
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c97b00";
+}
+// XP2 pending 0x2c97a60
+void c6::quests::Manager::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) {
+    throw "TODO: reconstruct 0x2c97a60";
+}
+// XP2 pending 0x2c97a90
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c97a90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::TrainUnitType
+// XP2 pending 0x26ab220
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab220";
+}
+// XP2 pending 0x2c97c30
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c97c30";
+}
+// XP2 pending 0x2c97cd0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c97cd0";
+}
+// XP2 pending 0x2c986e0
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c986e0";
+}
+// XP2 pending 0x2c97d80
+void c6::quests::Manager::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c97d80";
+}
+// XP2 pending 0x2c97e70
+void c6::quests::Manager::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c97e70";
+}
+// XP2 pending 0x2c97cf0
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c97cf0";
+}
+// XP2 pending 0x2c97d40
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c97d40";
+}
+// XP2 pending 0x2c982e0
+bool c6::quests::Manager::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
+    throw "TODO: reconstruct 0x2c982e0";
+}
+// XP2 pending 0x2c98480
+void c6::quests::Manager::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c98480";
+}
+// XP2 pending 0x2c984a0
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c984a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::TriggerCivicBoost
+// XP2 pending 0x26ab340
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab340";
+}
+// XP2 pending 0x2c98cc0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c98cc0";
+}
+// XP2 pending 0x2c98d30
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c98d30";
+}
+// XP2 pending 0x2c99440
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c99440";
+}
+// XP2 pending 0x2c98de0
+void c6::quests::Manager::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c98de0";
+}
+// XP2 pending 0x2c98ed0
+void c6::quests::Manager::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c98ed0";
+}
+// XP2 pending 0x2c98d50
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c98d50";
+}
+// XP2 pending 0x2c98da0
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c98da0";
+}
+// XP2 pending 0x2c991e0
+bool c6::quests::Manager::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
+    throw "TODO: reconstruct 0x2c991e0";
+}
+// XP2 pending 0x2c99380
+void c6::quests::Manager::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c99380";
+}
+// XP2 pending 0x2c993a0
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c993a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::TriggerTechBoost
+// XP2 pending 0x26ab2e0
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab2e0";
+}
+// XP2 pending 0x2c995f0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c995f0";
+}
+// XP2 pending 0x2c99660
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c99660";
+}
+// XP2 pending 0x2c99da0
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c99da0";
+}
+// XP2 pending 0x2c99710
+void c6::quests::Manager::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c99710";
+}
+// XP2 pending 0x2c99800
+void c6::quests::Manager::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c99800";
+}
+// XP2 pending 0x2c99680
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c99680";
+}
+// XP2 pending 0x2c996d0
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c996d0";
+}
+// XP2 pending 0x2c99b40
+bool c6::quests::Manager::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
+    throw "TODO: reconstruct 0x2c99b40";
+}
+// XP2 pending 0x2c99ce0
+void c6::quests::Manager::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c99ce0";
+}
+// XP2 pending 0x2c99d00
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c99d00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Logic::ZoneDistrictType
+// XP2 pending 0x26ab2a0
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26ab2a0";
+}
+// XP2 pending 0x2c99f50
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c99f50";
+}
+// XP2 pending 0x2c99fb0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c99fb0";
+}
+// XP2 pending 0x2c9a640
+const char * c6::quests::Manager::GetTypeName() const {
+    throw "TODO: reconstruct 0x2c9a640";
+}
+// XP2 pending 0x2c9a060
+void c6::quests::Manager::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c9a060";
+}
+// XP2 pending 0x2c9a150
+void c6::quests::Manager::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x2c9a150";
+}
+// XP2 pending 0x2c99fd0
+void c6::quests::Manager::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c99fd0";
+}
+// XP2 pending 0x2c9a020
+void c6::quests::Manager::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
+    throw "TODO: reconstruct 0x2c9a020";
+}
+// XP2 pending 0x2c9a380
+bool c6::quests::Manager::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
+    throw "TODO: reconstruct 0x2c9a380";
+}
+// XP2 pending 0x2c9a520
+void c6::quests::Manager::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c9a520";
+}
+// XP2 pending 0x2c9a540
+void c6::quests::Manager::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
+    throw "TODO: reconstruct 0x2c9a540";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::Manager
+// XP2 pending 0x26a6e50
+const GameCore::Quests::Manager & c6::quests::Manager::Get() {
+    throw "TODO: reconstruct 0x26a6e50";
+}
+// XP2 pending 0x26a6f10
+GameCore::Quests::Manager * c6::quests::Manager::CreateComponent() {
+    throw "TODO: reconstruct 0x26a6f10";
+}
+// XP2 pending 0x26a8d10
+GameCore::Game::Instance & c6::quests::Manager::EditParent() {
+    throw "TODO: reconstruct 0x26a8d10";
+}
+// XP2 pending 0x26a6f80
+c6::quests::Manager::Manager() {
+    throw "TODO: reconstruct 0x26a6f80";
+}
+// XP2 pending 0x26a71e0
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x26a71e0";
+}
+// XP2 pending 0x26a7260
+c6::quests::Manager::~Manager() {
+    throw "TODO: reconstruct 0x26a7260";
+}
+// XP2 pending 0x26a78c0
+void c6::quests::Manager::GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x26a78c0";
+}
+// XP2 pending 0x26a7a10
+void c6::quests::Manager::GetActiveQuestDescription(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x26a7a10";
+}
+// XP2 pending 0x26a7b60
+void c6::quests::Manager::GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x26a7b60";
+}
+// XP2 pending 0x2c958b0
+eastl::vector<GameCore::Quests::QuestData, eastl::allocator> & c6::quests::Manager::GetCurrentQuestData() {
+    throw "TODO: reconstruct 0x2c958b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Quests::QuestData
+// XP2 pending 0x2c9aa80
+AutoVariableString GameCore::Quests::QuestData::toString() const {
+    throw "TODO: reconstruct 0x2c9aa80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::CommemorationAvailable
+// XP2 pending 0x2d2ad80
+GameCore::Reporting::Notification::CommemorationAvailable::~CommemorationAvailable() {
+    throw "TODO: reconstruct 0x2d2ad80";
+}
+// XP2 pending 0x2d2abf0
+GameCore::Reporting::Notification::CommemorationAvailable::CommemorationAvailable() {
+    throw "TODO: reconstruct 0x2d2abf0";
+}
+// XP2 pending 0x2d2acc0
+void GameCore::Reporting::Notification::CommemorationAvailable::Register() {
+    throw "TODO: reconstruct 0x2d2acc0";
+}
+// XP2 pending 0x2d2acf0
+void GameCore::Reporting::Notification::CommemorationAvailable::Unregister() {
+    throw "TODO: reconstruct 0x2d2acf0";
+}
+// XP2 pending 0x2d2aca0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::CommemorationAvailable::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2aca0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>
+// XP2 pending 0x26a8cb0
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x26a8cb0";
+}
+// XP2 pending 0x26a8d90
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x26a8d90";
+}
+// XP2 pending 0x26a8cc0
+unsigned int GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::push_back(const GameCore::QuestTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x26a8cc0";
+}
+// XP2 pending 0x26a8d00
+int GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x26a8d00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement
+// XP2 pending 0x26ab970
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x26ab970";
+}
+// XP2 pending 0x26abaf0
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x26abaf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount
+// XP2 pending 0x2435f90
+c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::~AdjustPlayerAlwaysAllowCommemorationQuestCount() {
+    throw "TODO: reconstruct 0x2435f90";
+}
+// XP2 pending 0x2586010
+c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::AdjustPlayerAlwaysAllowCommemorationQuestCount() {
+    throw "TODO: reconstruct 0x2586010";
+}
+// XP2 pending 0x23a5a70
+const char * c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeName() {
+    throw "TODO: reconstruct 0x23a5a70";
+}
+// XP2 pending 0x23a5a80
+void c6::quests::AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a5a80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest
+// XP2 pending 0x25b90d0
+c6::requirements::PlayerAlwaysAllowedCommemorationQuest::PlayerAlwaysAllowedCommemorationQuest() {
+    throw "TODO: reconstruct 0x25b90d0";
+}
+// XP2 pending 0x23b7240
+c6::requirements::PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest() {
+    throw "TODO: reconstruct 0x23b7240";
+}
+// XP2 pending 0x23b72a0
+c6::requirements::PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest() {
+    throw "TODO: reconstruct 0x23b72a0";
+}
+// XP2 pending 0x23b7170
+const char * c6::requirements::PlayerAlwaysAllowedCommemorationQuest::GetTypeName() {
+    throw "TODO: reconstruct 0x23b7170";
+}
+// XP2 pending 0x23b7180
+void c6::requirements::PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b7180";
+}
+#endif // XP2 scaffold

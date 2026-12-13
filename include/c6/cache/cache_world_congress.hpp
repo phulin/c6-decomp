@@ -1,0 +1,142 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Congress::Manager
+namespace GameCore::Cache::Congress {
+class Manager : public GameCore::Cache::Game::Component::IInstance {
+public:
+    // XP2 declaration 0x280b650
+    static const GameCore::Cache::Congress::Manager & Get();
+    // XP2 declaration 0x280b670
+    static GameCore::Cache::Congress::Manager & Edit();
+protected:
+    static uint ms_uiComponentIndex;
+    static uint ms_uiComponentID;
+public:
+    // XP2 declaration 0x280b690
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x280b710
+    static GameCore::Cache::Congress::Manager * CreateComponent();
+    // No separate body
+    const GameCore::Cache::Game::Instance & GetParent() const;
+    // No separate body
+    GameCore::Cache::Game::Instance & EditParent();
+    // XP2 declaration 0x280b780
+    Manager();
+    // XP2 declaration 0x280b7c0
+    // XP2 declaration 0x280b7f0
+    virtual ~Manager();  // virtual slot 0
+private:
+    struct WorldCongressInfoCache;
+public:
+    // XP2 declaration 0x280b810
+    virtual void Initialize(GameCore::Game::IInstance * pkParent);  // virtual slot 2
+    // XP2 declaration 0x280b820
+    virtual void Uninitialize();  // virtual slot 3
+    // XP2 declaration 0x280b830
+    virtual void Reset();  // virtual slot 4
+    // XP2 declaration 0x280b840
+    virtual void InitializeCache(bool bInitailizeChildObjects);  // virtual slot 10
+    // XP2 declaration 0x280b860
+    virtual void UpdateCache(bool bUpdateChildObjects, bool bSyncCheck);  // virtual slot 11
+private:
+    struct Values;
+public:
+    // XP2 declaration 0x280b890
+    const GameCore::Cache::Congress::Manager::Values & GetCacheValues() const;
+    // XP2 declaration 0x280b850
+    static void Fill(GameCore::Cache::Congress::Manager::Values & kValues, bool bUpdateChildObjects);
+    // XP2 declaration 0x280b870
+    static void Check(const GameCore::Cache::Congress::Manager::Values & kValues);
+    // XP2 declaration 0x280c290
+    bool AreResolutionsNew() const;
+    // XP2 declaration 0x280b8a0
+    GameCore::TurnSegmentTypes GetResolutions(Types::Vector<GameCore::ResolutionTypes, Types::LinearAlloc::Default<1, 0> > & outputGuys, GameCore::PlayerTypes whichPlayer) const;
+    // XP2 declaration 0x280be10
+    GameCore::TurnSegmentTypes GetDiscussions(Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1, 0> > & outputGuys, Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> > & outputSenders, Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> > & outputTargets, GameCore::PlayerTypes whichPlayer, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & iExtraInfo, bool bWantToPropose) const;
+    // XP2 declaration 0x280ba50
+    Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > GetPossibleResolutionTargets(GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const;
+    // XP2 declaration 0x280baa0
+    Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const;
+    // XP2 declaration 0x280baf0
+    Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > GetResolutionSummary(GameCore::ResolutionTypes inputType, bool bOld) const;
+    // XP2 declaration 0x280cba0
+    void GetResolutionFavored(GameCore::ResolutionTypes eRes, Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> > & vFavoredPlayers, Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> > & vDisfavoredPlayers) const;
+private:
+    struct ReviewItemReturn;
+public:
+    // XP2 declaration 0x280c2c0
+    void GetReviewItems(Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1, 0> > & vOutputDiscussions, Types::Vector<GameCore::Cache::Congress::Manager::ReviewItemReturn, Types::LinearAlloc::Default<1, 0> > & vDiscussionData, Types::Vector<GameCore::ResolutionTypes, Types::LinearAlloc::Default<1, 0> > & vOutputResolutions, Types::Vector<GameCore::Cache::Congress::Manager::ReviewItemReturn, Types::LinearAlloc::Default<1, 0> > & vResolutionsData) const;
+    // XP2 declaration 0x280c800
+    GameCore::Cache::Congress::Manager::ReviewItemReturn GetSingleReviewItem(GameCore::ResolutionTypes eRes) const;
+    // XP2 declaration 0x280bdc0
+    const char * GetResolutionTypeString(GameCore::ResolutionTypes eRes) const;
+    // XP2 declaration 0x280bde0
+    GameCore::PlayerTypes GetResolutionWinningPlayer(GameCore::ResolutionTypes inputType) const;
+    // XP2 declaration 0x280b9b0
+    int GetMaxVotesandFavorArray(GameCore::PlayerTypes tPlayer, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & outputCosts) const;
+    // XP2 declaration 0x280cb60
+    int GetTurnsUntilSpecialMeeting() const;
+    // XP2 declaration 0x280c210
+    int GetTurnsUntilMeeting() const;
+    // XP2 declaration 0x280c220
+    GameCore::FixedPoint GetTurnPercentage() const;
+    // XP2 declaration 0x280c270
+    bool IsInSession() const;
+protected:
+    GameCore::Cache::Congress::Manager::Values m_kValues;  // offset 0x18
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Congress::Manager::ReviewItemReturn
+namespace GameCore::Cache::Congress {
+struct Manager::ReviewItemReturn {
+public:
+    // XP2 declaration 0x27ba980
+    ~ReviewItemReturn();
+    // XP2 declaration 0x280cf70
+    ReviewItemReturn();
+    // XP2 declaration 0x280d5b0
+    ReviewItemReturn(const GameCore::Cache::Congress::Manager::ReviewItemReturn &);
+    // XP2 declaration 0x280d710
+    ReviewItemReturn(GameCore::Cache::Congress::Manager::ReviewItemReturn &&);
+    Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> > ePlayer;  // offset 0x0
+    Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > ResolutionTarget;  // offset 0x18
+    Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > OptionChosenLabel;  // offset 0x30
+    Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > OptionChosenDescription;  // offset 0x48
+    Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > OptionRejectedDescription;  // offset 0x60
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > OptionChosen;  // offset 0x78
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > NumVotes;  // offset 0x90
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Congress::Manager::Values
+namespace GameCore::Cache::Congress {
+struct Manager::Values {
+public:
+    // XP2 declaration 0x280cca0
+    Values();
+    // XP2 declaration 0x280ccb0
+    ~Values();
+    GameCore::Cache::Congress::Manager::WorldCongressInfoCache m_vkCurrentCache;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Congress::Manager::WorldCongressInfoCache
+namespace GameCore::Cache::Congress {
+struct Manager::WorldCongressInfoCache {
+public:
+    // XP2 declaration 0x280d0d0
+    WorldCongressInfoCache();
+    // XP2 declaration 0x280d0f0
+    ~WorldCongressInfoCache();
+    GameCore::Congress::Reflection::Constants1 constantCache;  // offset 0x0
+};
+}
+#endif // XP2 scaffold

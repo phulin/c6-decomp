@@ -31,6 +31,19 @@ struct AdjustPlayerUnitUpgradeResourceCostDiscount {
     bool Initialize(Id amount_q8 = 0);
     bool Apply(initialization::GrantPlayer&) const;
     bool Remove(initialization::GrantPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount
+public:
+    // XP2 declaration 0x2438180
+    virtual ~AdjustPlayerUnitUpgradeResourceCostDiscount();  // virtual slot 0
+    // XP2 declaration 0x2608740
+    AdjustPlayerUnitUpgradeResourceCostDiscount();
+    // XP2 declaration 0x23d5ea0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d5eb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct Territory {
@@ -105,6 +118,28 @@ private:
     };
     Replacement Replace(Unit&, Id target, bool operation);
     void Record(Unit&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Upgrade::Manager
+public:
+    // XP2 declaration 0x2c49660
+    Manager();
+    // XP2 declaration 0x2c496c0
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x2c48a20  stock game-access
+    static const GameCore::Unit::Upgrade::Manager & Get();
+    // XP2 declaration 0x2c48a40  stock game-access
+    static GameCore::Unit::Upgrade::Manager & Edit();
+    // XP2 declaration 0x2c48a60
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2c48ae0
+    static GameCore::Unit::Upgrade::Manager * CreateComponent();
+    // XP2 declaration 0x2c48b60
+    const GameCore::Game::Instance & GetParent() const;
+    // XP2 declaration 0x2c48b70
+    GameCore::Game::Instance & EditParent();
+#endif // XP2 scaffold
 };
 
 struct Operation : skip_turn::BaseHandler {
@@ -119,6 +154,16 @@ struct Operation : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Upgrade
+public:
+    // XP2 declaration 0x2db9390
+    virtual ~Operation();  // virtual slot 0
+    // XP2 declaration 0x2db9360
+    static GameCore::Unit::Operations::Request MakeRequest();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::unit_upgrade

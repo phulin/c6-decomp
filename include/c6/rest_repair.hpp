@@ -42,6 +42,14 @@ struct RestRepair final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::RestRepair
+public:
+    // XP2 declaration 0x2dab1d0
+    virtual ~RestRepair();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Heal final : ops::BaseHandler {
@@ -55,6 +63,14 @@ struct Heal final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Heal
+public:
+    // XP2 declaration 0x2d9ff80
+    virtual ~Heal();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Sleep final : ops::BaseHandler {
@@ -66,6 +82,14 @@ struct Sleep final : ops::BaseHandler {
     static std::int32_t GetOperationType(const ops::Context&);
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Sleep
+public:
+    // XP2 declaration 0x2daccd0
+    virtual ~Sleep();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Alert final : ops::BaseHandler {
@@ -82,6 +106,14 @@ struct Alert final : ops::BaseHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Alert
+public:
+    // XP2 declaration 0x2d95cf0
+    virtual ~Alert();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // Adapt the existing standalone Fortify handler to queue dispatch.
@@ -98,6 +130,14 @@ struct Fortify final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Fortify
+public:
+    // XP2 declaration 0x2d9e0b0
+    virtual ~Fortify();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // Reuse the player's operation queues in combat and unit end-of-turn effects.

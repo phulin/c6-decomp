@@ -95,6 +95,94 @@ struct ContextStream {
     [[nodiscard]] Id ReadMetaData(const Metadata&) const;
     Id Write(std::ostream&) const;
     Id Read(std::istream&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Context::Instance
+public:
+    // XP2 declaration 0x290c000
+    ContextStream();
+    // XP2 declaration 0x290c200
+    // XP2 declaration 0x290c310
+    virtual ~ContextStream();  // virtual slot 0
+    // XP2 declaration 0x290c320
+    virtual bool Initialize();  // virtual slot 2
+    // XP2 declaration 0x290c460
+    virtual void Uninitialize();  // virtual slot 3
+    // XP2 declaration 0x290c910
+    bool IsInitialized() const;
+    // XP2 declaration 0x290c930
+    Database::IDatabaseConnection1 * GetGameplayDatabase();
+    // XP2 declaration 0x290c920
+    Database::IDatabaseConnection1 * GetConfigurationDatabase();
+    // XP2 declaration 0x290c940
+    virtual bool InitializeDatabase(Database::IDatabaseConnection1 * db) const;  // virtual slot 4
+    // XP2 declaration 0x290c980
+    virtual bool ValidateDatabase(Database::IDatabaseConnection1 * db) const;  // virtual slot 5
+    // XP2 declaration 0x290c9b0
+    const GameCore::Definition::Repository * GetDefinitions() const;
+    // XP2 declaration 0x290c9c0
+    const GameCore::Game::Capabilities::Manager * GetCapabilities() const;
+    // XP2 declaration 0x290c9d0
+    GameCore::Game::Capabilities::Manager * EditCapabilities();
+    // XP2 declaration 0x290c9e0
+    const GameCore::Tag::Repository * GetTags() const;
+    // XP2 declaration 0x290c9f0
+    void SetConfiguration(const Data::TypedVariantMap & kSourceConfig);
+    // XP2 declaration 0x263d890
+    GameCore::Configuration::Game::Instance & EditConfiguration();
+    // XP2 declaration 0x24264d0
+    const GameCore::Configuration::Game::Instance & GetConfiguration();
+    // XP2 declaration 0x290ca30
+    virtual bool InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);  // virtual slot 6
+    // XP2 declaration 0x290cd40
+    virtual bool RestoreVisualState();  // virtual slot 9
+    // XP2 declaration 0x290cd60
+    virtual bool InitializeVisualState();  // virtual slot 10
+    // XP2 declaration 0x290cda0
+    virtual void StartupGame();  // virtual slot 11
+    // XP2 declaration 0x290d380
+    virtual void ShutdownGame();  // virtual slot 12
+    // No separate body
+    const GameCore::Context::Achievements * GetAchievements() const;
+    // XP2 declaration 0x2cb5190
+    GameCore::Context::Achievements * EditAchievements();
+    // XP2 declaration 0x2906890
+    GameCore::Game::Instance * GetGame();
+    // No separate body
+    GameCore::Game::Instance * EditGame();
+    // XP2 declaration 0x27226b0
+    const GameCore::Game::Instance * GetGame() const;
+    // XP2 declaration 0x2da4dd0
+    GameCore::Tutorial::Instance * GetTutorial();
+    // XP2 declaration 0x290d880
+    GameCore::Tuner::Manager & GetTuner();
+    // XP2 declaration 0x2d4d8b0
+    GameCore::Scripting::Manager & GetScripting();
+    // XP2 declaration 0x290cd10
+    GameCore::WorldBuilder::Manager & GetWorldBuilder();
+    // No separate body
+    virtual Types::GUID GetDLLGUID() const = 0;  // virtual slot 17
+    // No separate body
+    virtual const char * GetDLLVersion() const = 0;  // virtual slot 18
+    // No separate body
+    virtual void GetSerializationVersion(uint *, uint *, const char **) const = 0;  // virtual slot 19
+protected:
+    // XP2 declaration 0x290d510
+    virtual GameCore::Game::Instance * CreateGame();  // virtual slot 20
+    // XP2 declaration 0x290d590
+    virtual GameCore::Tutorial::Instance * CreateTutorial();  // virtual slot 21
+    // XP2 declaration 0x290d610
+    virtual GameCore::Scripting::Manager * CreateScriptingManager();  // virtual slot 22
+    // XP2 declaration 0x290d680
+    virtual GameCore::WorldBuilder::Manager * CreateWorldBuilderManager();  // virtual slot 23
+    // XP2 declaration 0x290d6f0
+    virtual GameCore::Cache::Context::Instance * CreateCacheContext();  // virtual slot 24
+    // XP2 declaration 0x290cfc0
+    void RegisterAutoArchiveTypes();
+    // XP2 declaration 0x290c5d0
+    void UnRegisterAutoArchiveTypes();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::initialization

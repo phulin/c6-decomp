@@ -54,6 +54,17 @@ struct TeleportTo final : ops::BaseHandler {
     [[nodiscard]] bool IsValidTeleportDestination(const ops::Manager*, const Map::Plot*) const;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::TeleportTo
+public:
+    // XP2 declaration 0x2db85f0
+    virtual ~TeleportTo();  // virtual slot 0
+    // XP2 declaration 0x2db8610
+    virtual c6::teleport_operations::TeleportTo::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2db8620  stock game-access
+    virtual const c6::teleport_operations::TeleportTo::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 struct TeleportToCity : unit_operations::PreviewHandler {
@@ -73,6 +84,17 @@ struct TeleportToCity : unit_operations::PreviewHandler {
 protected:
     bool CheckTargets(const ops::Manager&, const ops::Operation&, const plot_yield::Plot&,
                       unit_operations::Results*) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::TeleportToCity
+public:
+    // XP2 declaration 0x2db8d70
+    virtual ~TeleportToCity();  // virtual slot 0
+    // XP2 declaration 0x2db8d90
+    virtual c6::teleport_operations::TeleportToCity::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2db8da0  stock game-access
+    virtual const c6::teleport_operations::TeleportToCity::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 namespace xp1 {
@@ -85,6 +107,13 @@ struct TeleportToCity final : teleport_operations::TeleportToCity {
     static bool Register(Registry&, const World&);
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
                   unit_operations::Results* = nullptr) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::TeleportToCity
+public:
+    // XP2 declaration 0x2dc2000
+    virtual ~TeleportToCity();  // virtual slot 0
+#endif // XP2 scaffold
 };
 } // namespace xp1
 
@@ -104,6 +133,17 @@ struct ReBase final : unit_operations::PreviewHandler {
     void Start(ops::Manager& actor, const ops::Node& node, ops::StartData& data) const override {
         Start(&actor, node, data);
     }
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ReBase
+public:
+    // XP2 declaration 0x2da8260
+    virtual ~ReBase();  // virtual slot 0
+    // XP2 declaration 0x2da8280
+    virtual c6::teleport_operations::ReBase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2da8290  stock game-access
+    virtual const c6::teleport_operations::ReBase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 } // namespace c6::teleport_operations

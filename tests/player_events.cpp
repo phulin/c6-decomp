@@ -697,3 +697,27 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Instance::ComponentEntry
+// XP2 test 0x2662420
+void test_0x2662420() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2662420";
+}
+// XP2 test 0x2662440
+void test_0x2662440() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2662440";
+}
+// XP2 test 0x2694ec0
+void test_0x2694ec0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2694ec0";
+}
+// XP2 test 0x26950f0
+void test_0x26950f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26950f0";
+}
+#endif // XP2 scaffold

@@ -1,0 +1,73 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GovernmentSlot
+namespace GameCore::Definition {
+class GovernmentSlot : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2236350
+    GovernmentSlot();
+    // XP2 declaration 0x227c600
+    // XP2 declaration 0x227c630
+    virtual ~GovernmentSlot();  // virtual slot 0
+    // No separate body
+    GovernmentSlot(const GameCore::Definition::GovernmentSlot &);
+    // No separate body
+    GovernmentSlot(GameCore::Definition::GovernmentSlot &&);
+    // No separate body
+    GameCore::Definition::GovernmentSlot & operator=(const GameCore::Definition::GovernmentSlot &);
+    // No separate body
+    GameCore::Definition::GovernmentSlot & operator=(GameCore::Definition::GovernmentSlot &&);
+    // XP2 declaration 0x2294ee0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x22363b0
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x2036810  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22d3030
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x203c3e0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x20e2de0  stock catalog-id
+    const char * GetTypeName() const;
+    // XP2 declaration 0x203b490  stock definition
+    bool IsAllowsAnyPolicy() const;
+    // XP2 declaration 0x22363c0
+    void SetIsAllowsAnyPolicy(bool allowsAnyPolicy);
+    // No separate body
+    const char * GetGovernmentSlotType() const;
+    // No separate body
+    uint32 GetGovernmentSlotTypeHash() const;
+    // XP2 declaration 0x21faf30
+    void SetGovernmentSlotType(const char * governmentSlotType);
+    // XP2 declaration 0x29c6000
+    const char * GetName() const;
+    // XP2 declaration 0x21faf70
+    void SetName(const char * name);
+    // XP2 declaration 0x231c430
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_GovernmentSlotTypeHash;  // offset 0x18
+    String::Basic m_GovernmentSlotType;  // offset 0x20
+    String::Basic m_Name;  // offset 0x28
+    bool m_AllowsAnyPolicy : 1;  // offset 0x30
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GovernmentSlotCollectionBuilder
+namespace GameCore::Definition {
+class GovernmentSlotCollectionBuilder {
+public:
+    // XP2 declaration 0x21faf90
+    static GameCore::Definition::GovernmentSlot * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x21fb050
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x21fb060
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold

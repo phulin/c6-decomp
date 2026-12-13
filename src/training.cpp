@@ -322,3 +322,39 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Map::CityContainer
+// XP2 pending 0x2a415f0
+GameCore::Map::CityContainer::CityContainer(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2a415f0";
+}
+// XP2 pending 0x2a41600
+GameCore::Map::CityContainer::~CityContainer() {
+    throw "TODO: reconstruct 0x2a41600";
+}
+// XP2 pending 0x2a41610
+void GameCore::Map::CityContainer::Initialize(uint uiWidth, uint uiHeight) {
+    throw "TODO: reconstruct 0x2a41610";
+}
+// XP2 pending 0x2a41620
+void GameCore::Map::CityContainer::Uninitialize() {
+    throw "TODO: reconstruct 0x2a41620";
+}
+// XP2 pending 0x2a41820
+void GameCore::Map::CityContainer::Clear() {
+    throw "TODO: reconstruct 0x2a41820";
+}
+// XP2 pending 0x2c8a870
+GameCore::Player::ComponentID GameCore::Map::CityContainer::GetCity(int iX, int iY) const {
+    throw "TODO: reconstruct 0x2c8a870";
+}
+// XP2 pending 0x2a41800
+void GameCore::Map::CityContainer::AddCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x2a41800";
+}
+// XP2 pending 0x2a41810
+void GameCore::Map::CityContainer::RemoveCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x2a41810";
+}
+#endif // XP2 scaffold

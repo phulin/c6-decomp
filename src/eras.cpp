@@ -1432,3 +1432,551 @@ void PlayerEras::DoTurnActivate() {
 }
 
 } // namespace c6::eras
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Eras
+// XP2 pending 0x299e4d0
+c6::eras::GameEras::~GameEras() {
+    throw "TODO: reconstruct 0x299e4d0";
+}
+// XP2 pending 0x299e700
+c6::eras::GameEras::~GameEras() {
+    throw "TODO: reconstruct 0x299e700";
+}
+// XP2 pending 0x29948b0
+const GameCore::Game::Eras & c6::eras::GameEras::Get() {
+    throw "TODO: reconstruct 0x29948b0";
+}
+// XP2 pending 0x2994970
+GameCore::Game::Eras * c6::eras::GameEras::CreateComponent() {
+    throw "TODO: reconstruct 0x2994970";
+}
+// XP2 pending 0x29949e0
+c6::eras::GameEras::GameEras() {
+    throw "TODO: reconstruct 0x29949e0";
+}
+// XP2 pending 0x29962c0
+void c6::eras::GameEras::Uninitialize() {
+    throw "TODO: reconstruct 0x29962c0";
+}
+// XP2 pending 0x2996600
+const GameCore::Game::Instance * c6::eras::GameEras::GetParent() const {
+    throw "TODO: reconstruct 0x2996600";
+}
+// XP2 pending 0x299aa40
+GameCore::Game::Instance * c6::eras::GameEras::EditParent() {
+    throw "TODO: reconstruct 0x299aa40";
+}
+// XP2 pending 0x29962e0
+void c6::eras::GameEras::UnsubscribeFromSignals() {
+    throw "TODO: reconstruct 0x29962e0";
+}
+// XP2 pending 0x2996140
+void c6::eras::GameEras::InitializeLogging() {
+    throw "TODO: reconstruct 0x2996140";
+}
+// XP2 pending 0x2997910
+void c6::eras::GameEras::LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::History::MomentList & vMoments) {
+    throw "TODO: reconstruct 0x2997910";
+}
+// XP2 pending 0x299a620
+void c6::eras::GameEras::LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool, eastl::allocator> & vPreviousGoldenAges, const eastl::vector<bool, eastl::allocator> & vPreviousDarkAges) {
+    throw "TODO: reconstruct 0x299a620";
+}
+// XP2 pending 0x299ab90
+void c6::eras::GameEras::LogPrideMoment(int momentId, GameCore::MomentTypes momentType, GameCore::PlayerTypes player) {
+    throw "TODO: reconstruct 0x299ab90";
+}
+// XP2 pending 0x2998b70
+void c6::eras::GameEras::SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, c6::eras::GameEras::EraScoreTypes eScore) {
+    throw "TODO: reconstruct 0x2998b70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Eras::PlayerChoices
+// XP2 pending 0x299def0
+GameCore::Game::Eras::PlayerChoices & c6::eras::PlayerChoices::operator=(const GameCore::Game::Eras::PlayerChoices &) {
+    throw "TODO: reconstruct 0x299def0";
+}
+// XP2 pending 0x299df30
+c6::eras::PlayerChoices::~PlayerChoices() {
+    throw "TODO: reconstruct 0x299df30";
+}
+// XP2 pending 0x299efc0
+c6::eras::PlayerChoices::PlayerChoices(const GameCore::Game::Eras::PlayerChoices &) {
+    throw "TODO: reconstruct 0x299efc0";
+}
+// XP2 pending 0x299f390
+c6::eras::PlayerChoices::PlayerChoices(GameCore::Game::Eras::PlayerChoices &&) {
+    throw "TODO: reconstruct 0x299f390";
+}
+// XP2 pending 0x299f730
+GameCore::Game::Eras::PlayerChoices & c6::eras::PlayerChoices::operator=(GameCore::Game::Eras::PlayerChoices &&) {
+    throw "TODO: reconstruct 0x299f730";
+}
+// XP2 pending 0x29945c0
+AutoVariableString c6::eras::PlayerChoices::toString() const {
+    throw "TODO: reconstruct 0x29945c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Eras::PlayerThresholds
+// XP2 pending 0x299e250
+c6::eras::PlayerThresholds::~PlayerThresholds() {
+    throw "TODO: reconstruct 0x299e250";
+}
+// XP2 pending 0x29a0430
+GameCore::Game::Eras::PlayerThresholds & c6::eras::PlayerThresholds::operator=(const GameCore::Game::Eras::PlayerThresholds &) {
+    throw "TODO: reconstruct 0x29a0430";
+}
+// XP2 pending 0x29a0550
+c6::eras::PlayerThresholds::PlayerThresholds(const GameCore::Game::Eras::PlayerThresholds &) {
+    throw "TODO: reconstruct 0x29a0550";
+}
+// XP2 pending 0x29a0850
+c6::eras::PlayerThresholds::PlayerThresholds(GameCore::Game::Eras::PlayerThresholds &&) {
+    throw "TODO: reconstruct 0x29a0850";
+}
+// XP2 pending 0x29a09a0
+GameCore::Game::Eras::PlayerThresholds & c6::eras::PlayerThresholds::operator=(GameCore::Game::Eras::PlayerThresholds &&) {
+    throw "TODO: reconstruct 0x29a09a0";
+}
+// XP2 pending 0x2994840
+AutoVariableString c6::eras::PlayerThresholds::toString() const {
+    throw "TODO: reconstruct 0x2994840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Eras
+// XP2 pending 0x2aee4c0
+c6::eras::PlayerEras::PlayerEras(GameCore::Player::Instance * pkPlayer) {
+    throw "TODO: reconstruct 0x2aee4c0";
+}
+// XP2 pending 0x2aee600
+c6::eras::PlayerEras::~PlayerEras() {
+    throw "TODO: reconstruct 0x2aee600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerAerodromeBuildingConstructed
+// XP2 pending 0x2435ff0
+c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::~AdjustPlayerEraScorePerAerodromeBuildingConstructed() {
+    throw "TODO: reconstruct 0x2435ff0";
+}
+// XP2 pending 0x2587030
+c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::AdjustPlayerEraScorePerAerodromeBuildingConstructed() {
+    throw "TODO: reconstruct 0x2587030";
+}
+// XP2 pending 0x23a5e20
+const char * c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeName() {
+    throw "TODO: reconstruct 0x23a5e20";
+}
+// XP2 pending 0x23a5e30
+void c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a5e30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerArmyKilled
+// XP2 pending 0x2436010
+c6::eras::AdjustPlayerEraScorePerArmyKilled::~AdjustPlayerEraScorePerArmyKilled() {
+    throw "TODO: reconstruct 0x2436010";
+}
+// XP2 pending 0x2587590
+c6::eras::AdjustPlayerEraScorePerArmyKilled::AdjustPlayerEraScorePerArmyKilled() {
+    throw "TODO: reconstruct 0x2587590";
+}
+// XP2 pending 0x23a5f50
+const char * c6::eras::AdjustPlayerEraScorePerArmyKilled::GetTypeName() {
+    throw "TODO: reconstruct 0x23a5f50";
+}
+// XP2 pending 0x23a5f60
+void c6::eras::AdjustPlayerEraScorePerArmyKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a5f60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerArtifactExtracted
+// XP2 pending 0x2436030
+c6::eras::AdjustPlayerEraScorePerArtifactExtracted::~AdjustPlayerEraScorePerArtifactExtracted() {
+    throw "TODO: reconstruct 0x2436030";
+}
+// XP2 pending 0x2587af0
+c6::eras::AdjustPlayerEraScorePerArtifactExtracted::AdjustPlayerEraScorePerArtifactExtracted() {
+    throw "TODO: reconstruct 0x2587af0";
+}
+// XP2 pending 0x23a6080
+const char * c6::eras::AdjustPlayerEraScorePerArtifactExtracted::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6080";
+}
+// XP2 pending 0x23a6090
+void c6::eras::AdjustPlayerEraScorePerArtifactExtracted::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6090";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCityReligionConversion
+// XP2 pending 0x2436050
+c6::eras::AdjustPlayerEraScorePerCityReligionConversion::~AdjustPlayerEraScorePerCityReligionConversion() {
+    throw "TODO: reconstruct 0x2436050";
+}
+// XP2 pending 0x2588050
+c6::eras::AdjustPlayerEraScorePerCityReligionConversion::AdjustPlayerEraScorePerCityReligionConversion() {
+    throw "TODO: reconstruct 0x2588050";
+}
+// XP2 pending 0x23a61b0
+const char * c6::eras::AdjustPlayerEraScorePerCityReligionConversion::GetTypeName() {
+    throw "TODO: reconstruct 0x23a61b0";
+}
+// XP2 pending 0x23a61c0
+void c6::eras::AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a61c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCivicBoost
+// XP2 pending 0x2436070
+c6::eras::AdjustPlayerEraScorePerCivicBoost::~AdjustPlayerEraScorePerCivicBoost() {
+    throw "TODO: reconstruct 0x2436070";
+}
+// XP2 pending 0x25885b0
+c6::eras::AdjustPlayerEraScorePerCivicBoost::AdjustPlayerEraScorePerCivicBoost() {
+    throw "TODO: reconstruct 0x25885b0";
+}
+// XP2 pending 0x23a62e0
+const char * c6::eras::AdjustPlayerEraScorePerCivicBoost::GetTypeName() {
+    throw "TODO: reconstruct 0x23a62e0";
+}
+// XP2 pending 0x23a62f0
+void c6::eras::AdjustPlayerEraScorePerCivicBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a62f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerContinentDiscovered
+// XP2 pending 0x2436090
+c6::eras::AdjustPlayerEraScorePerContinentDiscovered::~AdjustPlayerEraScorePerContinentDiscovered() {
+    throw "TODO: reconstruct 0x2436090";
+}
+// XP2 pending 0x2588b10
+c6::eras::AdjustPlayerEraScorePerContinentDiscovered::AdjustPlayerEraScorePerContinentDiscovered() {
+    throw "TODO: reconstruct 0x2588b10";
+}
+// XP2 pending 0x23a6410
+const char * c6::eras::AdjustPlayerEraScorePerContinentDiscovered::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6410";
+}
+// XP2 pending 0x23a6420
+void c6::eras::AdjustPlayerEraScorePerContinentDiscovered::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6420";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCorpsKilled
+// XP2 pending 0x24360b0
+c6::eras::AdjustPlayerEraScorePerCorpsKilled::~AdjustPlayerEraScorePerCorpsKilled() {
+    throw "TODO: reconstruct 0x24360b0";
+}
+// XP2 pending 0x2589070
+c6::eras::AdjustPlayerEraScorePerCorpsKilled::AdjustPlayerEraScorePerCorpsKilled() {
+    throw "TODO: reconstruct 0x2589070";
+}
+// XP2 pending 0x23a6540
+const char * c6::eras::AdjustPlayerEraScorePerCorpsKilled::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6540";
+}
+// XP2 pending 0x23a6550
+void c6::eras::AdjustPlayerEraScorePerCorpsKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6550";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCultureBuildingConstructed
+// XP2 pending 0x24360d0
+c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::~AdjustPlayerEraScorePerCultureBuildingConstructed() {
+    throw "TODO: reconstruct 0x24360d0";
+}
+// XP2 pending 0x25895d0
+c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::AdjustPlayerEraScorePerCultureBuildingConstructed() {
+    throw "TODO: reconstruct 0x25895d0";
+}
+// XP2 pending 0x23a6670
+const char * c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6670";
+}
+// XP2 pending 0x23a6680
+void c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6680";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCurrentCivic
+// XP2 pending 0x24360f0
+c6::eras::AdjustPlayerEraScorePerCurrentCivic::~AdjustPlayerEraScorePerCurrentCivic() {
+    throw "TODO: reconstruct 0x24360f0";
+}
+// XP2 pending 0x2589b30
+c6::eras::AdjustPlayerEraScorePerCurrentCivic::AdjustPlayerEraScorePerCurrentCivic() {
+    throw "TODO: reconstruct 0x2589b30";
+}
+// XP2 pending 0x23a67a0
+const char * c6::eras::AdjustPlayerEraScorePerCurrentCivic::GetTypeName() {
+    throw "TODO: reconstruct 0x23a67a0";
+}
+// XP2 pending 0x23a67b0
+void c6::eras::AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a67b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCurrentTech
+// XP2 pending 0x2436110
+c6::eras::AdjustPlayerEraScorePerCurrentTech::~AdjustPlayerEraScorePerCurrentTech() {
+    throw "TODO: reconstruct 0x2436110";
+}
+// XP2 pending 0x258a090
+c6::eras::AdjustPlayerEraScorePerCurrentTech::AdjustPlayerEraScorePerCurrentTech() {
+    throw "TODO: reconstruct 0x258a090";
+}
+// XP2 pending 0x23a68d0
+const char * c6::eras::AdjustPlayerEraScorePerCurrentTech::GetTypeName() {
+    throw "TODO: reconstruct 0x23a68d0";
+}
+// XP2 pending 0x23a68e0
+void c6::eras::AdjustPlayerEraScorePerCurrentTech::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a68e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerDistrictConstructed
+// XP2 pending 0x2436130
+c6::eras::AdjustPlayerEraScorePerDistrictConstructed::~AdjustPlayerEraScorePerDistrictConstructed() {
+    throw "TODO: reconstruct 0x2436130";
+}
+// XP2 pending 0x258a5f0
+c6::eras::AdjustPlayerEraScorePerDistrictConstructed::AdjustPlayerEraScorePerDistrictConstructed() {
+    throw "TODO: reconstruct 0x258a5f0";
+}
+// XP2 pending 0x23a6a00
+const char * c6::eras::AdjustPlayerEraScorePerDistrictConstructed::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6a00";
+}
+// XP2 pending 0x23a6a10
+void c6::eras::AdjustPlayerEraScorePerDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6a10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerGreatPersonEarned
+// XP2 pending 0x2436150
+c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::~AdjustPlayerEraScorePerGreatPersonEarned() {
+    throw "TODO: reconstruct 0x2436150";
+}
+// XP2 pending 0x258ab50
+c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::AdjustPlayerEraScorePerGreatPersonEarned() {
+    throw "TODO: reconstruct 0x258ab50";
+}
+// XP2 pending 0x23a6b30
+const char * c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6b30";
+}
+// XP2 pending 0x23a6b40
+void c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6b40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerIndustrialBuildingConstructed
+// XP2 pending 0x2436170
+c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::~AdjustPlayerEraScorePerIndustrialBuildingConstructed() {
+    throw "TODO: reconstruct 0x2436170";
+}
+// XP2 pending 0x258b0b0
+c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::AdjustPlayerEraScorePerIndustrialBuildingConstructed() {
+    throw "TODO: reconstruct 0x258b0b0";
+}
+// XP2 pending 0x23a6c60
+const char * c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6c60";
+}
+// XP2 pending 0x23a6c70
+void c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6c70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerNaturalWonderDiscovered
+// XP2 pending 0x2436190
+c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::~AdjustPlayerEraScorePerNaturalWonderDiscovered() {
+    throw "TODO: reconstruct 0x2436190";
+}
+// XP2 pending 0x258b610
+c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::AdjustPlayerEraScorePerNaturalWonderDiscovered() {
+    throw "TODO: reconstruct 0x258b610";
+}
+// XP2 pending 0x23a6d90
+const char * c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6d90";
+}
+// XP2 pending 0x23a6da0
+void c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6da0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
+// XP2 pending 0x2437de0
+c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::~AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR() {
+    throw "TODO: reconstruct 0x2437de0";
+}
+// XP2 pending 0x25feab0
+c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR() {
+    throw "TODO: reconstruct 0x25feab0";
+}
+// XP2 pending 0x23d35e0
+const char * c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName() {
+    throw "TODO: reconstruct 0x23d35e0";
+}
+// XP2 pending 0x23d35f0
+void c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d35f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
+// XP2 pending 0x24361b0
+c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::~AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled() {
+    throw "TODO: reconstruct 0x24361b0";
+}
+// XP2 pending 0x258bb70
+c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled() {
+    throw "TODO: reconstruct 0x258bb70";
+}
+// XP2 pending 0x23a6ec0
+const char * c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6ec0";
+}
+// XP2 pending 0x23a6ed0
+void c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a6ed0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerScienceBuildingConstructed
+// XP2 pending 0x24361d0
+c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::~AdjustPlayerEraScorePerScienceBuildingConstructed() {
+    throw "TODO: reconstruct 0x24361d0";
+}
+// XP2 pending 0x258c0d0
+c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::AdjustPlayerEraScorePerScienceBuildingConstructed() {
+    throw "TODO: reconstruct 0x258c0d0";
+}
+// XP2 pending 0x23a6ff0
+const char * c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName() {
+    throw "TODO: reconstruct 0x23a6ff0";
+}
+// XP2 pending 0x23a7000
+void c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a7000";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission
+// XP2 pending 0x24361f0
+c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::~AdjustPlayerEraScorePerSpySuccessfulMission() {
+    throw "TODO: reconstruct 0x24361f0";
+}
+// XP2 pending 0x258c630
+c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::AdjustPlayerEraScorePerSpySuccessfulMission() {
+    throw "TODO: reconstruct 0x258c630";
+}
+// XP2 pending 0x23a7120
+const char * c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeName() {
+    throw "TODO: reconstruct 0x23a7120";
+}
+// XP2 pending 0x23a7130
+void c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a7130";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerTechBoost
+// XP2 pending 0x2436210
+c6::eras::AdjustPlayerEraScorePerTechBoost::~AdjustPlayerEraScorePerTechBoost() {
+    throw "TODO: reconstruct 0x2436210";
+}
+// XP2 pending 0x258cb90
+c6::eras::AdjustPlayerEraScorePerTechBoost::AdjustPlayerEraScorePerTechBoost() {
+    throw "TODO: reconstruct 0x258cb90";
+}
+// XP2 pending 0x23a7250
+const char * c6::eras::AdjustPlayerEraScorePerTechBoost::GetTypeName() {
+    throw "TODO: reconstruct 0x23a7250";
+}
+// XP2 pending 0x23a7260
+void c6::eras::AdjustPlayerEraScorePerTechBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a7260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerTradeRouteCompleted
+// XP2 pending 0x2436230
+c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::~AdjustPlayerEraScorePerTradeRouteCompleted() {
+    throw "TODO: reconstruct 0x2436230";
+}
+// XP2 pending 0x258d0f0
+c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::AdjustPlayerEraScorePerTradeRouteCompleted() {
+    throw "TODO: reconstruct 0x258d0f0";
+}
+// XP2 pending 0x23a7380
+const char * c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeName() {
+    throw "TODO: reconstruct 0x23a7380";
+}
+// XP2 pending 0x23a7390
+void c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a7390";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerUnitPromotionEarned
+// XP2 pending 0x2436250
+c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::~AdjustPlayerEraScorePerUnitPromotionEarned() {
+    throw "TODO: reconstruct 0x2436250";
+}
+// XP2 pending 0x258d650
+c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::AdjustPlayerEraScorePerUnitPromotionEarned() {
+    throw "TODO: reconstruct 0x258d650";
+}
+// XP2 pending 0x23a74b0
+const char * c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeName() {
+    throw "TODO: reconstruct 0x23a74b0";
+}
+// XP2 pending 0x23a74c0
+void c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a74c0";
+}
+#endif // XP2 scaffold

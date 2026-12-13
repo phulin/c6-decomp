@@ -295,3 +295,11 @@ void FoundReligion::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
 }
 
 } // namespace c6::religious_units
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::FoundReligion
+// XP2 pending 0x2d9f010
+c6::religious_units::FoundReligion::~FoundReligion() {
+    throw "TODO: reconstruct 0x2d9f010";
+}
+#endif // XP2 scaffold

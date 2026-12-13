@@ -698,3 +698,70 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::CManager
+// XP2 test 0x26b0bf0
+void test_0x26b0bf0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26b0bf0";
+}
+// XP2 test 0x26b1210
+void test_0x26b1210() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26b1210";
+}
+// XP2 test 0x2c158d0
+void test_0x2c158d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c158d0";
+}
+// XP2 test 0x2c15930
+void test_0x2c15930() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c15930";
+}
+// XP2 test 0x2c15960
+void test_0x2c15960() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c15960";
+}
+// XP2 test 0x2c159b0
+void test_0x2c159b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c159b0";
+}
+// XP2 test 0x2c15a00
+void test_0x2c15a00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c15a00";
+}
+// XP2 test 0x2c15a50
+void test_0x2c15a50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c15a50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Manager
+// XP2 test 0x26aee30
+void test_0x26aee30() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26aee30";
+}
+// XP2 test 0x26aee40
+void test_0x26aee40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26aee40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::MovementNode
+// XP2 test 0x26b1700
+void test_0x26b1700() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26b1700";
+}
+#endif // XP2 scaffold

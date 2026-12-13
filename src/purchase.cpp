@@ -938,3 +938,135 @@ bool CityCommandManager::Start(const PurchaseRequest& request) const {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::Purchase
+// XP2 pending 0x281dc80
+GameCore::City::Commands::Purchase::~Purchase() {
+    throw "TODO: reconstruct 0x281dc80";
+}
+// XP2 pending 0x281c900
+void GameCore::City::Commands::Purchase::Register() {
+    throw "TODO: reconstruct 0x281c900";
+}
+// XP2 pending 0x281c930
+GameCore::City::Commands::Purchase * GameCore::City::Commands::Purchase::Create() {
+    throw "TODO: reconstruct 0x281c930";
+}
+// XP2 pending 0x281c970
+GameCore::City::Commands::Purchase::Purchase() {
+    throw "TODO: reconstruct 0x281c970";
+}
+// XP2 pending 0x281d580
+GameCore::SharedParameters::InstanceRef GameCore::City::Commands::Purchase::MakeParameters() const {
+    throw "TODO: reconstruct 0x281d580";
+}
+// XP2 pending 0x281dca0
+GameCore::City::Commands::Purchase::ClassParameters * GameCore::City::Commands::Purchase::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281dca0";
+}
+// XP2 pending 0x281dcb0
+const GameCore::City::Commands::Purchase::ClassParameters * GameCore::City::Commands::Purchase::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281dcb0";
+}
+// XP2 pending 0x281d600
+void GameCore::City::Commands::Purchase::SetParameters(GameCore::BuildingTypes eBuildingType, GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281d600";
+}
+// XP2 pending 0x281d660
+void GameCore::City::Commands::Purchase::SetParameters(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281d660";
+}
+// XP2 pending 0x281d710
+bool GameCore::City::Commands::Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, GameCore::City::Commands::Request * pkRequest) {
+    throw "TODO: reconstruct 0x281d710";
+}
+// XP2 pending 0x281d880
+bool GameCore::City::Commands::Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::City::Commands::Request * pkRequest) {
+    throw "TODO: reconstruct 0x281d880";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::XP1::Purchase
+// XP2 pending 0x2821540
+GameCore::City::Commands::XP1::Purchase::~Purchase() {
+    throw "TODO: reconstruct 0x2821540";
+}
+// XP2 pending 0x2820660
+void GameCore::City::Commands::XP1::Purchase::Register() {
+    throw "TODO: reconstruct 0x2820660";
+}
+// XP2 pending 0x2820690
+GameCore::City::Commands::XP1::Purchase * GameCore::City::Commands::XP1::Purchase::Create() {
+    throw "TODO: reconstruct 0x2820690";
+}
+// XP2 pending 0x2820700
+GameCore::City::Commands::XP1::Purchase::Purchase() {
+    throw "TODO: reconstruct 0x2820700";
+}
+// XP2 pending 0x28212b0
+void GameCore::City::Commands::XP1::Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x28212b0";
+}
+// XP2 pending 0x28212d0
+void GameCore::City::Commands::XP1::Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x28212d0";
+}
+// XP2 pending 0x2821300
+bool GameCore::City::Commands::XP1::Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest) {
+    throw "TODO: reconstruct 0x2821300";
+}
+// XP2 pending 0x28213b0
+bool GameCore::City::Commands::XP1::Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest) {
+    throw "TODO: reconstruct 0x28213b0";
+}
+// XP2 pending 0x2705d50
+GameCore::City::Commands::XP1::Purchase::ClassParameters * GameCore::City::Commands::XP1::Purchase::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2705d50";
+}
+// XP2 pending 0x2705d60
+const GameCore::City::Commands::XP1::Purchase::ClassParameters * GameCore::City::Commands::XP1::Purchase::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2705d60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::XP2::Purchase
+// XP2 pending 0x2705d10
+GameCore::City::Commands::XP2::Purchase::~Purchase() {
+    throw "TODO: reconstruct 0x2705d10";
+}
+// XP2 pending 0x2704f60
+GameCore::City::Commands::XP2::Purchase * GameCore::City::Commands::XP2::Purchase::Create() {
+    throw "TODO: reconstruct 0x2704f60";
+}
+// XP2 pending 0x2704fd0
+GameCore::City::Commands::XP2::Purchase::Purchase() {
+    throw "TODO: reconstruct 0x2704fd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Gold
+// XP2 pending 0x28887b0
+int GameCore::City::Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    throw "TODO: reconstruct 0x28887b0";
+}
+// XP2 pending 0x2888360
+bool GameCore::City::Gold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    throw "TODO: reconstruct 0x2888360";
+}
+// XP2 pending 0x28882b0
+bool GameCore::City::Gold::IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    throw "TODO: reconstruct 0x28882b0";
+}
+// XP2 pending 0x2888fc0
+bool GameCore::City::Gold::CanPlaceUnitByHash(GameCore::HashID hID) const {
+    throw "TODO: reconstruct 0x2888fc0";
+}
+// XP2 pending 0x28890c0
+AutoVariableString GameCore::City::Gold::toString() const {
+    throw "TODO: reconstruct 0x28890c0";
+}
+#endif // XP2 scaffold

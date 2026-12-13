@@ -797,3 +797,343 @@ std::shared_ptr<skip_turn::Parameters> unit_pillage::Repair::MakeParameters() co
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>
+// XP2 pending 0x2247720
+c6::unit_operations::Definitions::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2247720";
+}
+// XP2 pending 0x22479d0
+c6::unit_operations::Definitions::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22479d0";
+}
+// XP2 pending 0x22a6170
+void c6::unit_operations::Definitions::clear() {
+    throw "TODO: reconstruct 0x22a6170";
+}
+// XP2 pending 0x2313ea0
+void c6::unit_operations::Definitions::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x2313ea0";
+}
+// XP2 pending 0x2313ee0
+void c6::unit_operations::Definitions::push_back(GameCore::Definition::UnitOperation * value) {
+    throw "TODO: reconstruct 0x2313ee0";
+}
+// XP2 pending 0x231eff0
+c6::unit_operations::Definitions::iterator c6::unit_operations::Definitions::begin() {
+    throw "TODO: reconstruct 0x231eff0";
+}
+// XP2 pending 0x20e3640
+c6::unit_operations::Definitions::const_iterator c6::unit_operations::Definitions::begin() const {
+    throw "TODO: reconstruct 0x20e3640";
+}
+// XP2 pending 0x231f000
+c6::unit_operations::Definitions::iterator c6::unit_operations::Definitions::end() {
+    throw "TODO: reconstruct 0x231f000";
+}
+// XP2 pending 0x20e3650
+c6::unit_operations::Definitions::const_iterator c6::unit_operations::Definitions::end() const {
+    throw "TODO: reconstruct 0x20e3650";
+}
+// XP2 pending 0x20e9bc0
+uint32_t c6::unit_operations::Definitions::GetCount() const {
+    throw "TODO: reconstruct 0x20e9bc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::UnitOperation
+// XP2 pending 0x2275be0
+c6::unit_operations::Definition::Definition() {
+    throw "TODO: reconstruct 0x2275be0";
+}
+// XP2 pending 0x22816d0
+c6::unit_operations::Definition::~Definition() {
+    throw "TODO: reconstruct 0x22816d0";
+}
+// XP2 pending 0x2281770
+c6::unit_operations::Definition::~Definition() {
+    throw "TODO: reconstruct 0x2281770";
+}
+// XP2 pending 0x2324e50
+int32 c6::unit_operations::Definition::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x2324e50";
+}
+// XP2 pending 0x2275d90
+void c6::unit_operations::Definition::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x2275d90";
+}
+// XP2 pending 0x2313ed0
+void c6::unit_operations::Definition::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x2313ed0";
+}
+// XP2 pending 0x20b4050
+const char * c6::unit_operations::Definition::GetTypeName() const {
+    throw "TODO: reconstruct 0x20b4050";
+}
+// XP2 pending 0x2bea350
+int32 c6::unit_operations::Definition::GetBaseProbability() const {
+    throw "TODO: reconstruct 0x2bea350";
+}
+// XP2 pending 0x2275da0
+void c6::unit_operations::Definition::SetBaseProbability(int32 baseProbability) {
+    throw "TODO: reconstruct 0x2275da0";
+}
+// XP2 pending 0x221cfe0
+void c6::unit_operations::Definition::SetCategoryInUI(const char * categoryInUI) {
+    throw "TODO: reconstruct 0x221cfe0";
+}
+// XP2 pending 0x295c910
+const char * c6::unit_operations::Definition::GetDescription() const {
+    throw "TODO: reconstruct 0x295c910";
+}
+// XP2 pending 0x221d040
+void c6::unit_operations::Definition::SetDescription(const char * description) {
+    throw "TODO: reconstruct 0x221d040";
+}
+// XP2 pending 0x221d060
+void c6::unit_operations::Definition::SetDisabledHelp(const char * disabledHelp) {
+    throw "TODO: reconstruct 0x221d060";
+}
+// XP2 pending 0x2bea3b0
+int32 c6::unit_operations::Definition::GetEnemyLevelProbChange() const {
+    throw "TODO: reconstruct 0x2bea3b0";
+}
+// XP2 pending 0x2275db0
+void c6::unit_operations::Definition::SetEnemyLevelProbChange(int32 enemyLevelProbChange) {
+    throw "TODO: reconstruct 0x2275db0";
+}
+// XP2 pending 0x2bea3a0
+int32 c6::unit_operations::Definition::GetEnemyProbChange() const {
+    throw "TODO: reconstruct 0x2bea3a0";
+}
+// XP2 pending 0x2275dc0
+void c6::unit_operations::Definition::SetEnemyProbChange(int32 enemyProbChange) {
+    throw "TODO: reconstruct 0x2275dc0";
+}
+// XP2 pending 0x221d0c0
+void c6::unit_operations::Definition::SetHelp(const char * help) {
+    throw "TODO: reconstruct 0x221d0c0";
+}
+// XP2 pending 0x2275dd0
+void c6::unit_operations::Definition::SetIsHoldCycling(bool holdCycling) {
+    throw "TODO: reconstruct 0x2275dd0";
+}
+// XP2 pending 0x221d120
+void c6::unit_operations::Definition::SetHotkeyId(const char * hotkeyId) {
+    throw "TODO: reconstruct 0x221d120";
+}
+// XP2 pending 0x221d180
+void c6::unit_operations::Definition::SetIcon(const char * icon) {
+    throw "TODO: reconstruct 0x221d180";
+}
+// XP2 pending 0x221d1a0
+void c6::unit_operations::Definition::SetInterfaceMode(const char * interfaceMode) {
+    throw "TODO: reconstruct 0x221d1a0";
+}
+// XP2 pending 0x2bea360
+int32 c6::unit_operations::Definition::GetLevelProbChange() const {
+    throw "TODO: reconstruct 0x2bea360";
+}
+// XP2 pending 0x2275df0
+void c6::unit_operations::Definition::SetLevelProbChange(int32 levelProbChange) {
+    throw "TODO: reconstruct 0x2275df0";
+}
+// XP2 pending 0x2275e00
+void c6::unit_operations::Definition::SetIsOffensive(bool offensive) {
+    throw "TODO: reconstruct 0x2275e00";
+}
+// XP2 pending 0x2704a30
+const char * c6::unit_operations::Definition::GetOperationType() const {
+    throw "TODO: reconstruct 0x2704a30";
+}
+// XP2 pending 0x2c60f70
+uint32 c6::unit_operations::Definition::GetOperationTypeHash() const {
+    throw "TODO: reconstruct 0x2c60f70";
+}
+// XP2 pending 0x221d210
+void c6::unit_operations::Definition::SetOperationType(const char * operationType) {
+    throw "TODO: reconstruct 0x221d210";
+}
+// XP2 pending 0x221d250
+void c6::unit_operations::Definition::SetPrereqCivic(const char * prereqCivic) {
+    throw "TODO: reconstruct 0x221d250";
+}
+// XP2 pending 0x221d2c0
+void c6::unit_operations::Definition::SetPrereqTech(const char * prereqTech) {
+    throw "TODO: reconstruct 0x221d2c0";
+}
+// XP2 pending 0x221d330
+void c6::unit_operations::Definition::SetSound(const char * sound) {
+    throw "TODO: reconstruct 0x221d330";
+}
+// XP2 pending 0x221d3a0
+void c6::unit_operations::Definition::SetTargetDistrict(const char * targetDistrict) {
+    throw "TODO: reconstruct 0x221d3a0";
+}
+// XP2 pending 0x2275e20
+void c6::unit_operations::Definition::SetTurns(int32 turns) {
+    throw "TODO: reconstruct 0x2275e20";
+}
+// XP2 pending 0x2275e30
+void c6::unit_operations::Definition::SetIsVisibleInUI(bool visibleInUI) {
+    throw "TODO: reconstruct 0x2275e30";
+}
+// XP2 pending 0x2324e70
+void c6::unit_operations::Definition::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
+    throw "TODO: reconstruct 0x2324e70";
+}
+// XP2 pending 0x2324ea0
+void c6::unit_operations::Definition::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
+    throw "TODO: reconstruct 0x2324ea0";
+}
+// XP2 pending 0x20b3dd0
+const GameCore::Definition::District * c6::unit_operations::Definition::GetTargetDistrictReference() const {
+    throw "TODO: reconstruct 0x20b3dd0";
+}
+// XP2 pending 0x2324ed0
+void c6::unit_operations::Definition::SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference) {
+    throw "TODO: reconstruct 0x2324ed0";
+}
+// XP2 pending 0x231f010
+void c6::unit_operations::Definition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231f010";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Exports::UnitOperations
+// XP2 pending 0x2c942a0
+c6::unit_operations::UnitOperations::UnitOperations() {
+    throw "TODO: reconstruct 0x2c942a0";
+}
+// XP2 pending 0x2c942c0
+c6::unit_operations::UnitOperations::~UnitOperations() {
+    throw "TODO: reconstruct 0x2c942c0";
+}
+// XP2 pending 0x2c942d0
+void * c6::unit_operations::UnitOperations::QueryInterface(Types::GUID guidInterface) {
+    throw "TODO: reconstruct 0x2c942d0";
+}
+// XP2 pending 0x2c94330
+void c6::unit_operations::UnitOperations::Destroy() {
+    throw "TODO: reconstruct 0x2c94330";
+}
+// XP2 pending 0x2c943a0
+unsigned int c6::unit_operations::UnitOperations::IncrementReference() {
+    throw "TODO: reconstruct 0x2c943a0";
+}
+// XP2 pending 0x2c943b0
+unsigned int c6::unit_operations::UnitOperations::DecrementReference() {
+    throw "TODO: reconstruct 0x2c943b0";
+}
+// XP2 pending 0x2c94280
+void c6::unit_operations::UnitOperations::operator delete(void * p) {
+    throw "TODO: reconstruct 0x2c94280";
+}
+// XP2 pending 0x2c94290
+void * c6::unit_operations::UnitOperations::operator new(size_t bytes) {
+    throw "TODO: reconstruct 0x2c94290";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void>
+// XP2 pending 0x2c2d520
+GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> & c6::unit_operations::Disabled::operator=(const GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> &) {
+    throw "TODO: reconstruct 0x2c2d520";
+}
+// XP2 pending 0x2c3fc10
+c6::unit_operations::Disabled::~IndexList() {
+    throw "TODO: reconstruct 0x2c3fc10";
+}
+// XP2 pending 0x2c3fd30
+GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> & c6::unit_operations::Disabled::operator=(GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> &&) {
+    throw "TODO: reconstruct 0x2c3fd30";
+}
+// XP2 pending 0x2c3f020
+c6::unit_operations::Disabled::IndexList() {
+    throw "TODO: reconstruct 0x2c3f020";
+}
+// XP2 pending 0x2c3fb10
+void c6::unit_operations::Disabled::Reset() {
+    throw "TODO: reconstruct 0x2c3fb10";
+}
+// XP2 pending 0x2c2c1c0
+void c6::unit_operations::Disabled::Reset(const bool & value) {
+    throw "TODO: reconstruct 0x2c2c1c0";
+}
+// XP2 pending 0x2c3fcf0
+const Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > & c6::unit_operations::Disabled::get() const {
+    throw "TODO: reconstruct 0x2c3fcf0";
+}
+// XP2 pending 0x2c3fbc0
+Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > & c6::unit_operations::Disabled::edit() {
+    throw "TODO: reconstruct 0x2c3fbc0";
+}
+// XP2 pending 0x2c2c740
+const bool & c6::unit_operations::Disabled::operator[](int i) const {
+    throw "TODO: reconstruct 0x2c2c740";
+}
+// XP2 pending 0x2c2c280
+bool & c6::unit_operations::Disabled::operator[](int i) {
+    throw "TODO: reconstruct 0x2c2c280";
+}
+// XP2 pending 0x2c3fbd0
+std::__1::enable_if_t<std::is_arithmetic<bool>::value || std::is_same<bool, FixedPoint>::value, void> c6::unit_operations::Disabled::DoReset<bool>() {
+    throw "TODO: reconstruct 0x2c3fbd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Pillage::ClassParameters
+// XP2 pending 0x2da5ce0
+c6::unit_operations::PillageParameters::PillageParameters() {
+    throw "TODO: reconstruct 0x2da5ce0";
+}
+// XP2 pending 0x2da5d70
+c6::unit_operations::PillageParameters::~PillageParameters() {
+    throw "TODO: reconstruct 0x2da5d70";
+}
+// XP2 pending 0x2da5360
+AutoVariableString c6::unit_operations::PillageParameters::toString() const {
+    throw "TODO: reconstruct 0x2da5360";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Repair::ClassParameters
+// XP2 pending 0x2daa7a0
+c6::unit_operations::RepairParameters::~RepairParameters() {
+    throw "TODO: reconstruct 0x2daa7a0";
+}
+// XP2 pending 0x2daa710
+c6::unit_operations::RepairParameters::RepairParameters() {
+    throw "TODO: reconstruct 0x2daa710";
+}
+// XP2 pending 0x2daa220
+AutoVariableString c6::unit_operations::RepairParameters::toString() const {
+    throw "TODO: reconstruct 0x2daa220";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters
+// XP2 pending 0x2dc3960
+c6::unit_operations::BuildParameters::BuildParameters() {
+    throw "TODO: reconstruct 0x2dc3960";
+}
+// XP2 pending 0x2dc39f0
+c6::unit_operations::BuildParameters::~BuildParameters() {
+    throw "TODO: reconstruct 0x2dc39f0";
+}
+// XP2 pending 0x2dc2180
+bool c6::unit_operations::BuildParameters::Write(Data::TypedVariantMap & kParameters) const {
+    throw "TODO: reconstruct 0x2dc2180";
+}
+// XP2 pending 0x2dc21a0
+AutoVariableString c6::unit_operations::BuildParameters::toString() const {
+    throw "TODO: reconstruct 0x2dc21a0";
+}
+#endif // XP2 scaffold

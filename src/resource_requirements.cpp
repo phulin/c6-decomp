@@ -147,3 +147,99 @@ void PlayerHasResourceImproved::OnPlayerResourcesChanged(const PlayerView* p, In
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasDesiredLuxury
+// XP2 pending 0x2523750
+c6::requirements::PlayerHasDesiredLuxury::PlayerHasDesiredLuxury() {
+    throw "TODO: reconstruct 0x2523750";
+}
+// XP2 pending 0x2381640
+c6::requirements::PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury() {
+    throw "TODO: reconstruct 0x2381640";
+}
+// XP2 pending 0x23817b0
+c6::requirements::PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury() {
+    throw "TODO: reconstruct 0x23817b0";
+}
+// XP2 pending 0x23811b0
+const char * c6::requirements::PlayerHasDesiredLuxury::GetTypeName() {
+    throw "TODO: reconstruct 0x23811b0";
+}
+// XP2 pending 0x23811c0
+void c6::requirements::PlayerHasDesiredLuxury::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23811c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasResourceImproved
+// XP2 pending 0x2631460
+c6::requirements::PlayerHasResourceImproved::PlayerHasResourceImproved() {
+    throw "TODO: reconstruct 0x2631460";
+}
+// XP2 pending 0x23f31c0
+c6::requirements::PlayerHasResourceImproved::~PlayerHasResourceImproved() {
+    throw "TODO: reconstruct 0x23f31c0";
+}
+// XP2 pending 0x23f3220
+c6::requirements::PlayerHasResourceImproved::~PlayerHasResourceImproved() {
+    throw "TODO: reconstruct 0x23f3220";
+}
+// XP2 pending 0x23f3090
+const char * c6::requirements::PlayerHasResourceImproved::GetTypeName() {
+    throw "TODO: reconstruct 0x23f3090";
+}
+// XP2 pending 0x23f30a0
+void c6::requirements::PlayerHasResourceImproved::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f30a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasResourceOwned
+// XP2 pending 0x25c74d0
+c6::requirements::PlayerHasResourceOwned::PlayerHasResourceOwned() {
+    throw "TODO: reconstruct 0x25c74d0";
+}
+// XP2 pending 0x23be530
+c6::requirements::PlayerHasResourceOwned::~PlayerHasResourceOwned() {
+    throw "TODO: reconstruct 0x23be530";
+}
+// XP2 pending 0x23be590
+c6::requirements::PlayerHasResourceOwned::~PlayerHasResourceOwned() {
+    throw "TODO: reconstruct 0x23be590";
+}
+// XP2 pending 0x23be400
+const char * c6::requirements::PlayerHasResourceOwned::GetTypeName() {
+    throw "TODO: reconstruct 0x23be400";
+}
+// XP2 pending 0x23be410
+void c6::requirements::PlayerHasResourceOwned::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23be410";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasResourceVisibility
+// XP2 pending 0x25294d0
+c6::requirements::PlayerHasResourceVisibility::PlayerHasResourceVisibility() {
+    throw "TODO: reconstruct 0x25294d0";
+}
+// XP2 pending 0x2385000
+c6::requirements::PlayerHasResourceVisibility::~PlayerHasResourceVisibility() {
+    throw "TODO: reconstruct 0x2385000";
+}
+// XP2 pending 0x2385060
+c6::requirements::PlayerHasResourceVisibility::~PlayerHasResourceVisibility() {
+    throw "TODO: reconstruct 0x2385060";
+}
+// XP2 pending 0x2384ed0
+const char * c6::requirements::PlayerHasResourceVisibility::GetTypeName() {
+    throw "TODO: reconstruct 0x2384ed0";
+}
+// XP2 pending 0x2384ee0
+void c6::requirements::PlayerHasResourceVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2384ee0";
+}
+#endif // XP2 scaffold

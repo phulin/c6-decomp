@@ -194,3 +194,56 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DiplomacyBlackboard
+// XP2 test 0x2ac9b00
+void test_0x2ac9b00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2ac9b00";
+}
+// XP2 test 0x2ac9de0
+void test_0x2ac9de0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2ac9de0";
+}
+// XP2 test 0x2ada980
+void test_0x2ada980() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2ada980";
+}
+// XP2 test 0x2adb910
+void test_0x2adb910() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2adb910";
+}
+// XP2 test 0x2adbe10
+void test_0x2adbe10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2adbe10";
+}
+// XP2 test 0x2adbb90
+void test_0x2adbb90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2adbb90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DiplomaticModifierTracker
+// XP2 test 0x2ac9cd0
+void test_0x2ac9cd0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2ac9cd0";
+}
+// XP2 test 0x2aca960
+void test_0x2aca960() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2aca960";
+}
+// XP2 test 0x2adae60
+void test_0x2adae60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2adae60";
+}
+#endif // XP2 scaffold

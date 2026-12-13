@@ -195,3 +195,43 @@ std::optional<CollectionFactory> TradeRoster::Factory(std::uint32_t type, std::s
 }
 
 } // namespace c6::modifiers::collections
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceTradeRoutes
+// XP2 pending 0x25642e0
+c6::modifiers::collections::AllianceTradeRoutes::AllianceTradeRoutes() {
+    throw "TODO: reconstruct 0x25642e0";
+}
+// XP2 pending 0x239a210
+c6::modifiers::collections::AllianceTradeRoutes::~AllianceTradeRoutes() {
+    throw "TODO: reconstruct 0x239a210";
+}
+// XP2 pending 0x239a300
+c6::modifiers::collections::AllianceTradeRoutes::~AllianceTradeRoutes() {
+    throw "TODO: reconstruct 0x239a300";
+}
+// XP2 pending 0x239a330
+void c6::modifiers::collections::AllianceTradeRoutes::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239a330";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyTradeRoutes
+// XP2 pending 0x2569e60
+c6::modifiers::collections::EmergencyTradeRoutes::EmergencyTradeRoutes() {
+    throw "TODO: reconstruct 0x2569e60";
+}
+// XP2 pending 0x239cf90
+c6::modifiers::collections::EmergencyTradeRoutes::~EmergencyTradeRoutes() {
+    throw "TODO: reconstruct 0x239cf90";
+}
+// XP2 pending 0x239d080
+c6::modifiers::collections::EmergencyTradeRoutes::~EmergencyTradeRoutes() {
+    throw "TODO: reconstruct 0x239d080";
+}
+// XP2 pending 0x239d0b0
+void c6::modifiers::collections::EmergencyTradeRoutes::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239d0b0";
+}
+#endif // XP2 scaffold

@@ -58,3 +58,30 @@ GameState* OwnedState(Initializer&);
 Random& EditGameplay(Initializer&) noexcept;
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink
+namespace GameCore::Message::SignalBase {
+struct ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink {
+public:
+    GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink * Next;  // offset 0x0
+    GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink * Prev;  // offset 0x8
+    GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::CallbackFunction Function;  // offset 0x10
+    int RefCount;  // offset 0x40
+    // XP2 declaration 0x268eb20
+    SignalLink(const GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::CallbackFunction & cbf);
+    // XP2 declaration 0x268ed70
+    ~SignalLink();
+    // XP2 declaration 0x268eb40
+    void Inc_Ref();
+    // XP2 declaration 0x268ed00
+    void Dec_Ref();
+    // XP2 declaration 0x268ed30
+    void Unlink();
+    // XP2 declaration 0x2695e80
+    size_t AddBefore(const GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::CallbackFunction & callback);
+    // No separate body
+    bool RemoveSibling(size_t);
+};
+}
+#endif // XP2 scaffold

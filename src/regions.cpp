@@ -751,3 +751,107 @@ Int Builder::BuildContinents(Int count, Int minimum, std::span<const Int> types)
 }
 
 } // namespace c6::regions
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Builder
+// XP2 pending 0x2d04570
+c6::regions::Builder::~Builder() {
+    throw "TODO: reconstruct 0x2d04570";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Chokepoint
+// XP2 pending 0x2d02bd0
+c6::regions::Chokepoint::~Chokepoint() {
+    throw "TODO: reconstruct 0x2d02bd0";
+}
+// XP2 pending 0x2d02970
+void c6::regions::Chokepoint::Reset() {
+    throw "TODO: reconstruct 0x2d02970";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Container
+// XP2 pending 0x2d09920
+c6::regions::Container::~Container() {
+    throw "TODO: reconstruct 0x2d09920";
+}
+// XP2 pending 0x2d06470
+c6::regions::Container::iterator c6::regions::Container::begin() {
+    throw "TODO: reconstruct 0x2d06470";
+}
+// XP2 pending 0x2127a30
+c6::regions::Container::const_iterator c6::regions::Container::begin() const {
+    throw "TODO: reconstruct 0x2127a30";
+}
+// XP2 pending 0x2d06480
+c6::regions::Container::iterator c6::regions::Container::end() {
+    throw "TODO: reconstruct 0x2d06480";
+}
+// XP2 pending 0x2127a40
+c6::regions::Container::const_iterator c6::regions::Container::end() const {
+    throw "TODO: reconstruct 0x2127a40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Instance
+// XP2 pending 0x2d0a2f0
+c6::regions::Instance::Instance(const GameCore::Map::Region::Instance &) {
+    throw "TODO: reconstruct 0x2d0a2f0";
+}
+// XP2 pending 0x2d029e0
+c6::regions::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2d029e0";
+}
+// XP2 pending 0x2d02890
+void c6::regions::Instance::Reset() {
+    throw "TODO: reconstruct 0x2d02890";
+}
+// XP2 pending 0x2127e90
+c6::regions::Instance::const_iterator c6::regions::Instance::begin() const {
+    throw "TODO: reconstruct 0x2127e90";
+}
+// XP2 pending 0x2127ea0
+c6::regions::Instance::const_iterator c6::regions::Instance::end() const {
+    throw "TODO: reconstruct 0x2127ea0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::RegionSplitter
+// XP2 pending 0x2d07140
+c6::regions::RegionSplitter::~RegionSplitter() {
+    throw "TODO: reconstruct 0x2d07140";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::RegionSplitter::ContinentData
+// XP2 pending 0x2d07cd0
+GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData() {
+    throw "TODO: reconstruct 0x2d07cd0";
+}
+// XP2 pending 0x2d08ab0
+GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData(const GameCore::Map::Region::RegionSplitter::ContinentData &) {
+    throw "TODO: reconstruct 0x2d08ab0";
+}
+// XP2 pending 0x2d08b30
+GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData(GameCore::Map::Region::RegionSplitter::ContinentData &&) {
+    throw "TODO: reconstruct 0x2d08b30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::RegionSplitter::MarkData
+// XP2 pending 0x2d075e0
+GameCore::Map::Region::RegionSplitter::MarkData::MarkData() {
+    throw "TODO: reconstruct 0x2d075e0";
+}
+// XP2 pending 0x2d090a0
+GameCore::Map::Region::RegionSplitter::MarkData::MarkData(uint8 m) {
+    throw "TODO: reconstruct 0x2d090a0";
+}
+#endif // XP2 scaffold

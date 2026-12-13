@@ -77,6 +77,27 @@ struct CityCommandRegistry {
         void Register(Id);
         [[nodiscard]] Id GetType() const;
         [[nodiscard]] Hash GetHash() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::BaseHandler
+public:
+    // XP2 declaration 0x28198c0
+    Handler();
+    // No separate body
+    Handler(uint);
+    // XP2 declaration 0x2705d00
+    // XP2 declaration 0x2819470
+    virtual ~Handler();  // virtual slot 0
+    // No separate body
+    virtual bool CanStart(const GameCore::City::Instance *, const GameCore::District::Instance *, const GameCore::City::Commands::Command &, bool, GameCore::City::Commands::ResultsType *) = 0;  // virtual slot 3
+    // No separate body
+    virtual bool UpdatesEndTurnBlockingState() const = 0;  // virtual slot 7
+    // No separate body
+    virtual GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance *) const = 0;  // virtual slot 8
+    // No separate body
+    virtual const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance *) const = 0;  // virtual slot 9
+#endif // XP2 scaffold
     };
 
     void Register(Handler);
@@ -99,6 +120,37 @@ struct CityCommandRegistry {
 private:
     std::vector<Handler> handlers{};
     std::map<Hash, Id> ids{};
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::Manager
+public:
+    // XP2 declaration 0x281b4d0  stock constructor
+    CityCommandRegistry();
+    // XP2 declaration 0x281ada0  stock game-access
+    static const GameCore::City::Commands::Manager & Get();
+    // XP2 declaration 0x281adc0  stock game-access
+    static GameCore::City::Commands::Manager & Edit();
+    // XP2 declaration 0x281ade0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x281ae60
+    static GameCore::City::Commands::Manager * CreateComponent();
+    // XP2 declaration 0x281aef0
+    // XP2 declaration 0x281af50
+    virtual ~CityCommandRegistry();  // virtual slot 0
+    // XP2 declaration 0x281af70  stock other-body
+    virtual void Initialize(GameCore::Game::IInstance * pkParent);  // virtual slot 2
+    // XP2 declaration 0x281afa0
+    virtual void Uninitialize();  // virtual slot 3
+    // XP2 declaration 0x281afb0
+    virtual void Reset();  // virtual slot 4
+    // XP2 declaration 0x281b030  stock game-access
+    virtual GameCore::City::Commands::BaseHandler * GetHandler(GameCore::CityCommandTypes eCommand);  // virtual slot 12
+    // XP2 declaration 0x281b070
+    virtual GameCore::City::Commands::BaseHandler * GetHandlerFromHash(GameCore::City::Commands::Types::TypeHash hCommand);  // virtual slot 14
+    // XP2 declaration 0x281afc0
+    virtual void RegisterCommands();  // virtual slot 20
+#endif // XP2 scaffold
 };
 
 // Bind the live city, its owner's transfer state, and the same mutable focus
@@ -134,6 +186,22 @@ struct SetFocus {
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
     static bool Start(const CityCommandManager&, const CityCommand&);
     static bool UpdatesEndTurnBlockingState();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::SetFocus
+public:
+    // XP2 declaration 0x28199f0
+    virtual ~SetFocus();  // virtual slot 0
+    // XP2 declaration 0x28194b0
+    static GameCore::City::Commands::SetFocus * Create();
+    // XP2 declaration 0x28194f0
+    SetFocus();
+    // XP2 declaration 0x2819a20
+    virtual c6::SetFocus::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
+    // XP2 declaration 0x2819a30  stock game-access
+    virtual const c6::SetFocus::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct ManageCitizen {
@@ -142,6 +210,22 @@ struct ManageCitizen {
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
     static bool Start(const CityCommandManager&, const CityCommand&);
     static bool UpdatesEndTurnBlockingState();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::ManageCitizen
+public:
+    // XP2 declaration 0x281ace0
+    virtual ~ManageCitizen();  // virtual slot 0
+    // XP2 declaration 0x281a7c0
+    static GameCore::City::Commands::ManageCitizen * Create();
+    // XP2 declaration 0x281a800
+    ManageCitizen();
+    // XP2 declaration 0x281ad10
+    virtual c6::ManageCitizen::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
+    // XP2 declaration 0x281ad20  stock game-access
+    virtual const c6::ManageCitizen::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct SwapTileOwner {
@@ -150,6 +234,22 @@ struct SwapTileOwner {
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
     static bool Start(const CityCommandManager&, const CityCommand&);
     static bool UpdatesEndTurnBlockingState();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::SwapTileOwner
+public:
+    // XP2 declaration 0x281f0d0
+    virtual ~SwapTileOwner();  // virtual slot 0
+    // XP2 declaration 0x281ead0
+    static GameCore::City::Commands::SwapTileOwner * Create();
+    // XP2 declaration 0x281eb10
+    SwapTileOwner();
+    // XP2 declaration 0x281f100
+    virtual c6::SwapTileOwner::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
+    // XP2 declaration 0x281f110  stock game-access
+    virtual const c6::SwapTileOwner::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct CityCommandManager {

@@ -780,3 +780,711 @@ bool EconomicAI::TryPurchaseUnit(CityManager& manager, const Record* limit, Int 
 }
 
 } // namespace c6::ai_cities
+
+#if 0 // XP2 scaffold
+// GameCore::AI::CityBuild
+// XP2 pending 0x1fd5c70
+c6::ai_cities::CityBuild::CityBuild() {
+    throw "TODO: reconstruct 0x1fd5c70";
+}
+// XP2 pending 0x1fd6e80
+c6::ai_cities::CityBuild::~CityBuild() {
+    throw "TODO: reconstruct 0x1fd6e80";
+}
+// XP2 pending 0x1fd74c0
+void c6::ai_cities::CityBuild::Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserialize) {
+    throw "TODO: reconstruct 0x1fd74c0";
+}
+// XP2 pending 0x1fd80b0
+void c6::ai_cities::CityBuild::InitializeLists() {
+    throw "TODO: reconstruct 0x1fd80b0";
+}
+// XP2 pending 0x1fd81c0
+void c6::ai_cities::CityBuild::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    throw "TODO: reconstruct 0x1fd81c0";
+}
+// XP2 pending 0x1fd8240
+void c6::ai_cities::CityBuild::InitializePostLoad() {
+    throw "TODO: reconstruct 0x1fd8240";
+}
+// XP2 pending 0x1fd82b0
+GameCore::Player::ComponentID c6::ai_cities::CityBuild::GetComponentID() const {
+    throw "TODO: reconstruct 0x1fd82b0";
+}
+// XP2 pending 0x1fd82e0
+void c6::ai_cities::CityBuild::DoFoundCity() {
+    throw "TODO: reconstruct 0x1fd82e0";
+}
+// XP2 pending 0x1fd8a70
+GameCore::FixedPoint c6::ai_cities::CityBuild::YieldAdvantage(GameCore::YieldTypes yield, bool fullPotential) const {
+    throw "TODO: reconstruct 0x1fd8a70";
+}
+// XP2 pending 0x1fde5f0
+const GameCore::Map::Plot::Instance * c6::ai_cities::CityBuild::GetBestLocationFor(GameCore::BuildingTypes building, GameCore::PlotCoord * districtLocation, GameCore::FixedPoint * currentValue) const {
+    throw "TODO: reconstruct 0x1fde5f0";
+}
+// XP2 pending 0x1fde8c0
+const GameCore::Map::Plot::Instance * c6::ai_cities::CityBuild::GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const {
+    throw "TODO: reconstruct 0x1fde8c0";
+}
+// XP2 pending 0x1fdead0
+GameCore::FixedPoint c6::ai_cities::CityBuild::OddsOfBuilding(GameCore::BuildingTypes building, int numTurns) const {
+    throw "TODO: reconstruct 0x1fdead0";
+}
+// XP2 pending 0x1fdebb0
+GameCore::FixedPoint c6::ai_cities::CityBuild::OddsOfBuilding(GameCore::UnitTypes unit, int numTurns) const {
+    throw "TODO: reconstruct 0x1fdebb0";
+}
+// XP2 pending 0x1fded00
+GameCore::FixedPoint c6::ai_cities::CityBuild::CachedPresentValueOf(GameCore::UnitTypes unit) const {
+    throw "TODO: reconstruct 0x1fded00";
+}
+// XP2 pending 0x1fded80
+int c6::ai_cities::CityBuild::NumUnimprovedResources(GameCore::ResourceTypes resource) const {
+    throw "TODO: reconstruct 0x1fded80";
+}
+// XP2 pending 0x1fdeda0
+bool c6::ai_cities::CityBuild::HasFeature(GameCore::FeatureTypes feature, bool mayHaveDistrict, bool mayHaveImprovement) const {
+    throw "TODO: reconstruct 0x1fdeda0";
+}
+// XP2 pending 0x1fdee30
+bool c6::ai_cities::CityBuild::CanBuildUnit(GameCore::UnitTypes unit) const {
+    throw "TODO: reconstruct 0x1fdee30";
+}
+// XP2 pending 0x1fdee50
+bool c6::ai_cities::CityBuild::BuildDistrict(GameCore::DistrictTypes district, GameCore::FixedPoint presentValue, GameCore::PlotCoord loc) {
+    throw "TODO: reconstruct 0x1fdee50";
+}
+// XP2 pending 0x1fdf060
+int c6::ai_cities::CityBuild::EstimateTurnsToBuild(GameCore::UnitTypes unit, bool includeCurrentBuild) const {
+    throw "TODO: reconstruct 0x1fdf060";
+}
+// XP2 pending 0x1fdf0f0
+int c6::ai_cities::CityBuild::EstimateTurnsToBuild(GameCore::BuildingTypes building, bool includeCurrentBuild) const {
+    throw "TODO: reconstruct 0x1fdf0f0";
+}
+// XP2 pending 0x1fdf190
+bool c6::ai_cities::CityBuild::GetNextFoodBoundary(int startTurn, int & nextBoundary, int & population, GameCore::FixedPoint & foodLoss) const {
+    throw "TODO: reconstruct 0x1fdf190";
+}
+// XP2 pending 0x21d52e0
+int c6::ai_cities::CityBuild::GetCityThreat() const {
+    throw "TODO: reconstruct 0x21d52e0";
+}
+// XP2 pending 0x1fdf2d0
+GameCore::ImprovementTypes c6::ai_cities::CityBuild::GetBestImprovementFor(const GameCore::PlotCoord & plot, const GameCore::Unit::Instance * builder, bool canBuildNow) const {
+    throw "TODO: reconstruct 0x1fdf2d0";
+}
+// XP2 pending 0x20a8e40
+const GameCore::PlotCoord & c6::ai_cities::CityBuild::GetBestPlotToBuy() const {
+    throw "TODO: reconstruct 0x20a8e40";
+}
+// XP2 pending 0x20039b0
+const GameCore::AI::Trade::City & c6::ai_cities::CityBuild::GetTrade() const {
+    throw "TODO: reconstruct 0x20039b0";
+}
+// XP2 pending 0x1fdf520
+bool c6::ai_cities::CityBuild::IsReserved(const GameCore::PlotCoord & location) const {
+    throw "TODO: reconstruct 0x1fdf520";
+}
+// XP2 pending 0x1fdf600
+int c6::ai_cities::CityBuild::TryReservePlot(const GameCore::PlotCoord & location, GameCore::IDType controller, GameCore::FixedPoint value, uint tag) {
+    throw "TODO: reconstruct 0x1fdf600";
+}
+// XP2 pending 0x1fdf810
+GameCore::PlotCoord c6::ai_cities::CityBuild::GetReservedPlot(GameCore::IDType controller, uint tag) const {
+    throw "TODO: reconstruct 0x1fdf810";
+}
+// XP2 pending 0x1fdf8b0
+void c6::ai_cities::CityBuild::ReleaseReservation(int curHold, GameCore::IDType controller) {
+    throw "TODO: reconstruct 0x1fdf8b0";
+}
+// XP2 pending 0x1fdf910
+void c6::ai_cities::CityBuild::GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & buildUnitHash, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & unitStartingIndex, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & locations, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & improvementHashes, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const {
+    throw "TODO: reconstruct 0x1fdf910";
+}
+// XP2 pending 0x1fdfed0
+void c6::ai_cities::CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & itemHashes, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const {
+    throw "TODO: reconstruct 0x1fdfed0";
+}
+// XP2 pending 0x1fe0830
+bool c6::ai_cities::CityBuild::DesiresGarrison(const GameCore::Unit::Instance * unit) const {
+    throw "TODO: reconstruct 0x1fe0830";
+}
+// XP2 pending 0x214f1e0
+int c6::ai_cities::CityBuild::DefendersNeeded() const {
+    throw "TODO: reconstruct 0x214f1e0";
+}
+// XP2 pending 0x1fe08f0
+void c6::ai_cities::CityBuild::AssignDefender(GameCore::Unit::Instance * defender) {
+    throw "TODO: reconstruct 0x1fe08f0";
+}
+// XP2 pending 0x20ddce0
+GameCore::FixedPoint c6::ai_cities::CityBuild::GetCityPseudoYield(GameCore::PseudoYieldTypes yield) const {
+    throw "TODO: reconstruct 0x20ddce0";
+}
+// XP2 pending 0x2b146c0
+void c6::ai_cities::CityBuild::CacheCityPseudoYield(GameCore::FixedPoint amount, GameCore::PseudoYieldTypes yield) {
+    throw "TODO: reconstruct 0x2b146c0";
+}
+// XP2 pending 0x20ddd60
+GameCore::FixedPoint c6::ai_cities::CityBuild::GetCityYield(GameCore::YieldTypes yield) const {
+    throw "TODO: reconstruct 0x20ddd60";
+}
+// XP2 pending 0x21d68c0
+GameCore::FixedPoint c6::ai_cities::CityBuild::GetCityBaseYield(GameCore::YieldTypes yield) const {
+    throw "TODO: reconstruct 0x21d68c0";
+}
+// XP2 pending 0x1fe0940
+GameCore::FixedPoint c6::ai_cities::CityBuild::BestExpectedYieldFor(GameCore::BuildingTypes building) const {
+    throw "TODO: reconstruct 0x1fe0940";
+}
+// XP2 pending 0x1fe09a0
+GameCore::FixedPoint c6::ai_cities::CityBuild::BestExpectedYieldFor(GameCore::DistrictTypes district, GameCore::PlotCoord & location) const {
+    throw "TODO: reconstruct 0x1fe09a0";
+}
+// XP2 pending 0x200dce0
+const GameCore::City::Instance * c6::ai_cities::CityBuild::GetCity() const {
+    throw "TODO: reconstruct 0x200dce0";
+}
+// XP2 pending 0x200dc70
+GameCore::City::Instance * c6::ai_cities::CityBuild::GetCity() {
+    throw "TODO: reconstruct 0x200dc70";
+}
+// XP2 pending 0x1fe23b0
+const GameCore::AI::CityPlanner * c6::ai_cities::CityBuild::GetCityPlanner() const {
+    throw "TODO: reconstruct 0x1fe23b0";
+}
+// XP2 pending 0x1fd1090
+FAutoArchive & c6::ai_cities::CityBuild::GetAutoArchive() {
+    throw "TODO: reconstruct 0x1fd1090";
+}
+// XP2 pending 0x1fda8f0
+void c6::ai_cities::CityBuild::PostAutoArchiveCreate() {
+    throw "TODO: reconstruct 0x1fda8f0";
+}
+// XP2 pending 0x1fd7b60
+void c6::ai_cities::CityBuild::InitializeArchive() {
+    throw "TODO: reconstruct 0x1fd7b60";
+}
+// XP2 pending 0x1fd7bc0
+void c6::ai_cities::CityBuild::InitializePlotAnalyzers() {
+    throw "TODO: reconstruct 0x1fd7bc0";
+}
+// XP2 pending 0x1fe0a80
+void c6::ai_cities::CityBuild::Init(int numFlavors) {
+    throw "TODO: reconstruct 0x1fe0a80";
+}
+// XP2 pending 0x1fdb870
+void c6::ai_cities::CityBuild::CalculateDefendersNeeded() {
+    throw "TODO: reconstruct 0x1fdb870";
+}
+// XP2 pending 0x1fd8e00
+void c6::ai_cities::CityBuild::AnalyzeTerrain() {
+    throw "TODO: reconstruct 0x1fd8e00";
+}
+// XP2 pending 0x1fdda00
+void c6::ai_cities::CityBuild::CalculateDistrictValues() {
+    throw "TODO: reconstruct 0x1fdda00";
+}
+// XP2 pending 0x1fddef0
+void c6::ai_cities::CityBuild::AnalyzeCityPlots() {
+    throw "TODO: reconstruct 0x1fddef0";
+}
+// XP2 pending 0x1fde140
+void c6::ai_cities::CityBuild::CalculateFoodCurve() {
+    throw "TODO: reconstruct 0x1fde140";
+}
+// XP2 pending 0x1fd7ec0
+void c6::ai_cities::CityBuild::ReconsiderDistrictConstruction(GameCore::DistrictTypes district) {
+    throw "TODO: reconstruct 0x1fd7ec0";
+}
+// XP2 pending 0x1fd7f60
+void c6::ai_cities::CityBuild::ReconsiderWonderConstruction(GameCore::City::Instance * city, GameCore::BuildingTypes building) {
+    throw "TODO: reconstruct 0x1fd7f60";
+}
+// XP2 pending 0x1fdd340
+GameCore::AI::Control::ControlPriority c6::ai_cities::CityBuild::CalculateIsUnderThreat() {
+    throw "TODO: reconstruct 0x1fdd340";
+}
+// XP2 pending 0x1fd3360
+void c6::ai_cities::CityBuild::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x1fd3360";
+}
+// XP2 pending 0x1fd2fb0
+void c6::ai_cities::CityBuild::Write(Serialization::OStream & stream) const {
+    throw "TODO: reconstruct 0x1fd2fb0";
+}
+// XP2 pending 0x1fd9060
+void c6::ai_cities::CityBuild::LogAnalyzedPlots() {
+    throw "TODO: reconstruct 0x1fd9060";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::AI::CityEvaluationJob
+// XP2 pending 0x1fe6ae0
+c6::ai_cities::CityEvaluationJob::~CityEvaluationJob() {
+    throw "TODO: reconstruct 0x1fe6ae0";
+}
+// XP2 pending 0x1fd3bb0
+c6::ai_cities::CityEvaluationJob::CityEvaluationJob() {
+    throw "TODO: reconstruct 0x1fd3bb0";
+}
+// XP2 pending 0x1fd3be0
+void c6::ai_cities::CityEvaluationJob::Initialize(Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> > & evaluations) {
+    throw "TODO: reconstruct 0x1fd3be0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::AI::CityManager
+// XP2 pending 0x1fcf640
+c6::ai_cities::CityManager::CityManager(GameCore::Player::Instance * pkPlayer) {
+    throw "TODO: reconstruct 0x1fcf640";
+}
+// XP2 pending 0x1fcf700
+c6::ai_cities::CityManager::~CityManager() {
+    throw "TODO: reconstruct 0x1fcf700";
+}
+// XP2 pending 0x1fcfe00
+void c6::ai_cities::CityManager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    throw "TODO: reconstruct 0x1fcfe00";
+}
+// XP2 pending 0x1fcfe90
+void c6::ai_cities::CityManager::Uninitialize() {
+    throw "TODO: reconstruct 0x1fcfe90";
+}
+// XP2 pending 0x1fd0700
+bool c6::ai_cities::CityManager::IsInitialized() const {
+    throw "TODO: reconstruct 0x1fd0700";
+}
+// XP2 pending 0x1fcff20
+GameCore::AI::CityBuild * c6::ai_cities::CityManager::Create() {
+    throw "TODO: reconstruct 0x1fcff20";
+}
+// XP2 pending 0x1fcff70
+GameCore::AI::CityBuild * c6::ai_cities::CityManager::Find(GameCore::IDType id) {
+    throw "TODO: reconstruct 0x1fcff70";
+}
+// XP2 pending 0x1fcff80
+void c6::ai_cities::CityManager::Destroy(GameCore::AI::CityBuild * ai) {
+    throw "TODO: reconstruct 0x1fcff80";
+}
+// XP2 pending 0x1fcf5a0
+void c6::ai_cities::CityManager::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x1fcf5a0";
+}
+// XP2 pending 0x1fcf530
+void c6::ai_cities::CityManager::Write(Serialization::OStream & stream) const {
+    throw "TODO: reconstruct 0x1fcf530";
+}
+// XP2 pending 0x1fd0030
+FAutoArchive * c6::ai_cities::CityManager::CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    throw "TODO: reconstruct 0x1fd0030";
+}
+// XP2 pending 0x1fd00c0
+bool c6::ai_cities::CityManager::DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive) {
+    throw "TODO: reconstruct 0x1fd00c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Control::Contract
+// XP2 pending 0x2018960
+c6::ai_cities::Contract::~Contract() {
+    throw "TODO: reconstruct 0x2018960";
+}
+// XP2 pending 0x2018ac0
+c6::ai_cities::Contract::~Contract() {
+    throw "TODO: reconstruct 0x2018ac0";
+}
+// XP2 pending 0x200dbd0
+void c6::ai_cities::Contract::InitializePostLoad() {
+    throw "TODO: reconstruct 0x200dbd0";
+}
+// XP2 pending 0x200f460
+bool c6::ai_cities::Contract::Execute<GameCore::AI::CityBuild>(GameCore::AI::CityBuild & controller) {
+    throw "TODO: reconstruct 0x200f460";
+}
+// XP2 pending 0x200e970
+bool c6::ai_cities::Contract::Execute<GameCore::AI::CultureAi>(GameCore::AI::CultureAi & controller) {
+    throw "TODO: reconstruct 0x200e970";
+}
+// XP2 pending 0x200e980
+bool c6::ai_cities::Contract::Execute<GameCore::AI::Diplomatic>(GameCore::AI::Diplomatic & controller) {
+    throw "TODO: reconstruct 0x200e980";
+}
+// XP2 pending 0x200f470
+bool c6::ai_cities::Contract::Execute<GameCore::AI::Economic>(GameCore::AI::Economic & controller) {
+    throw "TODO: reconstruct 0x200f470";
+}
+// XP2 pending 0x200f480
+bool c6::ai_cities::Contract::Execute<GameCore::AI::Religious>(GameCore::AI::Religious & controller) {
+    throw "TODO: reconstruct 0x200f480";
+}
+// XP2 pending 0x200e990
+bool c6::ai_cities::Contract::Execute<GameCore::AI::Research>(GameCore::AI::Research & controller) {
+    throw "TODO: reconstruct 0x200e990";
+}
+// XP2 pending 0x200e6c0
+bool c6::ai_cities::Contract::Execute(GameCore::AI::CityBuild & controller) {
+    throw "TODO: reconstruct 0x200e6c0";
+}
+// XP2 pending 0x200e5c0
+bool c6::ai_cities::Contract::Execute(GameCore::AI::CultureAi & controller) {
+    throw "TODO: reconstruct 0x200e5c0";
+}
+// XP2 pending 0x200e5d0
+bool c6::ai_cities::Contract::Execute(GameCore::AI::Diplomatic & controller) {
+    throw "TODO: reconstruct 0x200e5d0";
+}
+// XP2 pending 0x200e6d0
+bool c6::ai_cities::Contract::Execute(GameCore::AI::Economic & controller) {
+    throw "TODO: reconstruct 0x200e6d0";
+}
+// XP2 pending 0x200e6e0
+bool c6::ai_cities::Contract::Execute(GameCore::AI::Religious & controller) {
+    throw "TODO: reconstruct 0x200e6e0";
+}
+// XP2 pending 0x200e5e0
+bool c6::ai_cities::Contract::Execute(GameCore::AI::Research & controller) {
+    throw "TODO: reconstruct 0x200e5e0";
+}
+// XP2 pending 0x200f490
+bool c6::ai_cities::Contract::Update<GameCore::AI::CityBuild>(const GameCore::AI::CityBuild & controller) {
+    throw "TODO: reconstruct 0x200f490";
+}
+// XP2 pending 0x200e9a0
+bool c6::ai_cities::Contract::Update<GameCore::AI::CultureAi>(const GameCore::AI::CultureAi & controller) {
+    throw "TODO: reconstruct 0x200e9a0";
+}
+// XP2 pending 0x200e9b0
+bool c6::ai_cities::Contract::Update<GameCore::AI::Diplomatic>(const GameCore::AI::Diplomatic & controller) {
+    throw "TODO: reconstruct 0x200e9b0";
+}
+// XP2 pending 0x200f4a0
+bool c6::ai_cities::Contract::Update<GameCore::AI::Economic>(const GameCore::AI::Economic & controller) {
+    throw "TODO: reconstruct 0x200f4a0";
+}
+// XP2 pending 0x200f4b0
+bool c6::ai_cities::Contract::Update<GameCore::AI::Religious>(const GameCore::AI::Religious & controller) {
+    throw "TODO: reconstruct 0x200f4b0";
+}
+// XP2 pending 0x200e9c0
+bool c6::ai_cities::Contract::Update<GameCore::AI::Research>(const GameCore::AI::Research & controller) {
+    throw "TODO: reconstruct 0x200e9c0";
+}
+// XP2 pending 0x200e6f0
+bool c6::ai_cities::Contract::Update(const GameCore::AI::CityBuild & controller) {
+    throw "TODO: reconstruct 0x200e6f0";
+}
+// XP2 pending 0x200e5f0
+bool c6::ai_cities::Contract::Update(const GameCore::AI::CultureAi & controller) {
+    throw "TODO: reconstruct 0x200e5f0";
+}
+// XP2 pending 0x200e600
+bool c6::ai_cities::Contract::Update(const GameCore::AI::Diplomatic & controller) {
+    throw "TODO: reconstruct 0x200e600";
+}
+// XP2 pending 0x200e700
+bool c6::ai_cities::Contract::Update(const GameCore::AI::Economic & controller) {
+    throw "TODO: reconstruct 0x200e700";
+}
+// XP2 pending 0x200e710
+bool c6::ai_cities::Contract::Update(const GameCore::AI::Religious & controller) {
+    throw "TODO: reconstruct 0x200e710";
+}
+// XP2 pending 0x200e610
+bool c6::ai_cities::Contract::Update(const GameCore::AI::Research & controller) {
+    throw "TODO: reconstruct 0x200e610";
+}
+// XP2 pending 0x200f4c0
+bool c6::ai_cities::Contract::Validate<GameCore::AI::CityBuild>(const GameCore::AI::CityBuild & controller) const {
+    throw "TODO: reconstruct 0x200f4c0";
+}
+// XP2 pending 0x200e9d0
+bool c6::ai_cities::Contract::Validate<GameCore::AI::CultureAi>(const GameCore::AI::CultureAi & controller) const {
+    throw "TODO: reconstruct 0x200e9d0";
+}
+// XP2 pending 0x200e9e0
+bool c6::ai_cities::Contract::Validate<GameCore::AI::Diplomatic>(const GameCore::AI::Diplomatic & controller) const {
+    throw "TODO: reconstruct 0x200e9e0";
+}
+// XP2 pending 0x200f4d0
+bool c6::ai_cities::Contract::Validate<GameCore::AI::Economic>(const GameCore::AI::Economic & controller) const {
+    throw "TODO: reconstruct 0x200f4d0";
+}
+// XP2 pending 0x200f4e0
+bool c6::ai_cities::Contract::Validate<GameCore::AI::Religious>(const GameCore::AI::Religious & controller) const {
+    throw "TODO: reconstruct 0x200f4e0";
+}
+// XP2 pending 0x200e9f0
+bool c6::ai_cities::Contract::Validate<GameCore::AI::Research>(const GameCore::AI::Research & controller) const {
+    throw "TODO: reconstruct 0x200e9f0";
+}
+// XP2 pending 0x200e720
+bool c6::ai_cities::Contract::Validate(const GameCore::AI::CityBuild & controller) const {
+    throw "TODO: reconstruct 0x200e720";
+}
+// XP2 pending 0x200e620
+bool c6::ai_cities::Contract::Validate(const GameCore::AI::CultureAi & controller) const {
+    throw "TODO: reconstruct 0x200e620";
+}
+// XP2 pending 0x200e630
+bool c6::ai_cities::Contract::Validate(const GameCore::AI::Diplomatic & controller) const {
+    throw "TODO: reconstruct 0x200e630";
+}
+// XP2 pending 0x200e730
+bool c6::ai_cities::Contract::Validate(const GameCore::AI::Economic & controller) const {
+    throw "TODO: reconstruct 0x200e730";
+}
+// XP2 pending 0x200e740
+bool c6::ai_cities::Contract::Validate(const GameCore::AI::Religious & controller) const {
+    throw "TODO: reconstruct 0x200e740";
+}
+// XP2 pending 0x200e640
+bool c6::ai_cities::Contract::Validate(const GameCore::AI::Research & controller) const {
+    throw "TODO: reconstruct 0x200e640";
+}
+// XP2 pending 0x200f4f0
+void c6::ai_cities::Contract::LogContract<GameCore::AI::CityBuild>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const {
+    throw "TODO: reconstruct 0x200f4f0";
+}
+// XP2 pending 0x200ea00
+void c6::ai_cities::Contract::LogContract<GameCore::AI::Research>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const {
+    throw "TODO: reconstruct 0x200ea00";
+}
+// XP2 pending 0x20a8da0
+void c6::ai_cities::Contract::LogContract<GameCore::AI::Economic>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Economic & controller) const {
+    throw "TODO: reconstruct 0x20a8da0";
+}
+// XP2 pending 0x217a5c0
+void c6::ai_cities::Contract::LogContract<GameCore::AI::Religious>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Religious & controller) const {
+    throw "TODO: reconstruct 0x217a5c0";
+}
+// XP2 pending 0x200e750
+void c6::ai_cities::Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const {
+    throw "TODO: reconstruct 0x200e750";
+}
+// XP2 pending 0x200e650
+void c6::ai_cities::Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const {
+    throw "TODO: reconstruct 0x200e650";
+}
+// XP2 pending 0x200dca0
+GameCore::IDType c6::ai_cities::Contract::GetId() const {
+    throw "TODO: reconstruct 0x200dca0";
+}
+// XP2 pending 0x200dc60
+GameCore::IDType c6::ai_cities::Contract::GetOwner() const {
+    throw "TODO: reconstruct 0x200dc60";
+}
+// XP2 pending 0x1fe48c0
+c6::ai_cities::Contract::ContractProgress c6::ai_cities::Contract::GetProgress() const {
+    throw "TODO: reconstruct 0x1fe48c0";
+}
+// XP2 pending 0x1fe5790
+int c6::ai_cities::Contract::GetPriority() const {
+    throw "TODO: reconstruct 0x1fe5790";
+}
+// XP2 pending 0x1fe48e0
+GameCore::FixedPoint c6::ai_cities::Contract::GetPresentValue() const {
+    throw "TODO: reconstruct 0x1fe48e0";
+}
+// XP2 pending 0x200dcf0
+int c6::ai_cities::Contract::GetTimeLimit() const {
+    throw "TODO: reconstruct 0x200dcf0";
+}
+// XP2 pending 0x2702bf0
+void c6::ai_cities::Contract::SetTimeLimit(int limit) {
+    throw "TODO: reconstruct 0x2702bf0";
+}
+// XP2 pending 0x2019140
+void c6::ai_cities::Contract::Claim(GameCore::IDType owner) {
+    throw "TODO: reconstruct 0x2019140";
+}
+// XP2 pending 0x2021200
+void c6::ai_cities::Contract::SubmitContract() {
+    throw "TODO: reconstruct 0x2021200";
+}
+// XP2 pending 0x200df40
+void c6::ai_cities::Contract::CompleteContract() {
+    throw "TODO: reconstruct 0x200df40";
+}
+// XP2 pending 0x2021310
+void c6::ai_cities::Contract::MarkContractAccepted() {
+    throw "TODO: reconstruct 0x2021310";
+}
+// XP2 pending 0x26db260
+int c6::ai_cities::Contract::TimeEstimate() const {
+    throw "TODO: reconstruct 0x26db260";
+}
+// XP2 pending 0x201cd30
+FAutoArchive & c6::ai_cities::Contract::GetAutoArchive() {
+    throw "TODO: reconstruct 0x201cd30";
+}
+// XP2 pending 0x20185c0
+c6::ai_cities::Contract::Contract() {
+    throw "TODO: reconstruct 0x20185c0";
+}
+// XP2 pending 0x2018ae0
+GameCore::AI::Control::Handle c6::ai_cities::Contract::InitializeBase(GameCore::PlayerTypes player, GameCore::IDType systemOwner, int priority) {
+    throw "TODO: reconstruct 0x2018ae0";
+}
+// XP2 pending 0x200dc40
+void c6::ai_cities::Contract::SetStatus(c6::ai_cities::Contract::ContractProgress status) {
+    throw "TODO: reconstruct 0x200dc40";
+}
+// XP2 pending 0x200dc00
+void c6::ai_cities::Contract::SetPresentValue(GameCore::FixedPoint value) {
+    throw "TODO: reconstruct 0x200dc00";
+}
+// XP2 pending 0x200dcc0
+void c6::ai_cities::Contract::SetEstimate(int estimate) {
+    throw "TODO: reconstruct 0x200dcc0";
+}
+// XP2 pending 0x200d8d0
+GameCore::PlayerTypes c6::ai_cities::Contract::GetPlayer() const {
+    throw "TODO: reconstruct 0x200d8d0";
+}
+// XP2 pending 0x2018bd0
+const char * c6::ai_cities::Contract::GetStatusString(c6::ai_cities::Contract::ContractProgress progress) const {
+    throw "TODO: reconstruct 0x2018bd0";
+}
+// XP2 pending 0x2018be0
+void c6::ai_cities::Contract::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2018be0";
+}
+// XP2 pending 0x2018cc0
+void c6::ai_cities::Contract::Write(Serialization::OStream & stream) const {
+    throw "TODO: reconstruct 0x2018cc0";
+}
+// XP2 pending 0x2018b80
+void c6::ai_cities::Contract::InitArchive() {
+    throw "TODO: reconstruct 0x2018b80";
+}
+// XP2 pending 0x2018e00
+void c6::ai_cities::Contract::AddHandle() {
+    throw "TODO: reconstruct 0x2018e00";
+}
+// XP2 pending 0x2018e20
+bool c6::ai_cities::Contract::RemoveHandle() {
+    throw "TODO: reconstruct 0x2018e20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Economic
+// XP2 pending 0x20a34b0
+c6::ai_cities::EconomicAI::EconomicAI() {
+    throw "TODO: reconstruct 0x20a34b0";
+}
+// XP2 pending 0x20a3b80
+c6::ai_cities::EconomicAI::~EconomicAI() {
+    throw "TODO: reconstruct 0x20a3b80";
+}
+// XP2 pending 0x20a3c80
+bool c6::ai_cities::EconomicAI::Initialize(GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x20a3c80";
+}
+// XP2 pending 0x20a4280
+void c6::ai_cities::EconomicAI::InitializePostLoad() {
+    throw "TODO: reconstruct 0x20a4280";
+}
+// XP2 pending 0x20a42d0
+void c6::ai_cities::EconomicAI::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    throw "TODO: reconstruct 0x20a42d0";
+}
+// XP2 pending 0x20a4380
+bool c6::ai_cities::EconomicAI::IsInitialized() const {
+    throw "TODO: reconstruct 0x20a4380";
+}
+// XP2 pending 0x20a4390
+void c6::ai_cities::EconomicAI::Uninitialize() {
+    throw "TODO: reconstruct 0x20a4390";
+}
+// XP2 pending 0x20a44b0
+void c6::ai_cities::EconomicAI::AnalyzeIncome() {
+    throw "TODO: reconstruct 0x20a44b0";
+}
+// XP2 pending 0x2127f70
+GameCore::FixedPoint c6::ai_cities::EconomicAI::YieldBonus(GameCore::YieldTypes yield) const {
+    throw "TODO: reconstruct 0x2127f70";
+}
+// XP2 pending 0x20a5a90
+void c6::ai_cities::EconomicAI::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
+    throw "TODO: reconstruct 0x20a5a90";
+}
+// XP2 pending 0x20a47a0
+bool c6::ai_cities::EconomicAI::TryPurchasePlot(const GameCore::PlotCoord & location) {
+    throw "TODO: reconstruct 0x20a47a0";
+}
+// XP2 pending 0x20a5050
+bool c6::ai_cities::EconomicAI::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building) {
+    throw "TODO: reconstruct 0x20a5050";
+}
+// XP2 pending 0x20a5450
+bool c6::ai_cities::EconomicAI::TryUpgradeUnit(GameCore::Unit::Instance * unit) {
+    throw "TODO: reconstruct 0x20a5450";
+}
+// XP2 pending 0x20a5770
+bool c6::ai_cities::EconomicAI::CanPurchasePlot(const GameCore::PlotCoord & location) const {
+    throw "TODO: reconstruct 0x20a5770";
+}
+// XP2 pending 0x20a5850
+bool c6::ai_cities::EconomicAI::CanAfford(GameCore::FixedPoint cost, c6::ai_cities::EconomicAI::SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const {
+    throw "TODO: reconstruct 0x20a5850";
+}
+// XP2 pending 0x20a5920
+void c6::ai_cities::EconomicAI::Spend(GameCore::FixedPoint cost, c6::ai_cities::EconomicAI::SAVINGS_TYPE savings) {
+    throw "TODO: reconstruct 0x20a5920";
+}
+// XP2 pending 0x20a5a60
+GameCore::PlayerTypes c6::ai_cities::EconomicAI::GetOwner() const {
+    throw "TODO: reconstruct 0x20a5a60";
+}
+// XP2 pending 0x20a5a70
+void c6::ai_cities::EconomicAI::UnlockNewTradeRoute(GameCore::RouteTypes route) {
+    throw "TODO: reconstruct 0x20a5a70";
+}
+// XP2 pending 0x20a3f70
+void c6::ai_cities::EconomicAI::InitArchive() {
+    throw "TODO: reconstruct 0x20a3f70";
+}
+// XP2 pending 0x20a3fe0
+void c6::ai_cities::EconomicAI::InitializeSignals() {
+    throw "TODO: reconstruct 0x20a3fe0";
+}
+// XP2 pending 0x20a7440
+GameCore::AI::OffTurnProcessingStatus c6::ai_cities::EconomicAI::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
+    throw "TODO: reconstruct 0x20a7440";
+}
+// XP2 pending 0x20a7470
+bool c6::ai_cities::EconomicAI::ReceiveContract(GameCore::AI::Control::Handle & contract) {
+    throw "TODO: reconstruct 0x20a7470";
+}
+// XP2 pending 0x20a7050
+void c6::ai_cities::EconomicAI::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded) {
+    throw "TODO: reconstruct 0x20a7050";
+}
+// XP2 pending 0x20a3260
+void c6::ai_cities::EconomicAI::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x20a3260";
+}
+// XP2 pending 0x20a3110
+void c6::ai_cities::EconomicAI::Write(Serialization::OStream & stream) const {
+    throw "TODO: reconstruct 0x20a3110";
+}
+// XP2 pending 0x20a6470
+void c6::ai_cities::EconomicAI::PurchaseGreatPeople() {
+    throw "TODO: reconstruct 0x20a6470";
+}
+// XP2 pending 0x20a69f0
+void c6::ai_cities::EconomicAI::PurchasePlots() {
+    throw "TODO: reconstruct 0x20a69f0";
+}
+// XP2 pending 0x20a6d80
+void c6::ai_cities::EconomicAI::PayOffTribes() {
+    throw "TODO: reconstruct 0x20a6d80";
+}
+#endif // XP2 scaffold

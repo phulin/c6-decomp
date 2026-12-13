@@ -1176,3 +1176,843 @@ bool Initializer::InitializeNewGame() {
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Configuration::Game::Instance
+// XP2 pending 0x28e4460
+c6::initialization::Configuration::Configuration() {
+    throw "TODO: reconstruct 0x28e4460";
+}
+// XP2 pending 0x28e45f0
+c6::initialization::Configuration::Configuration(c6::initialization::Configuration::MapType * pkVariants, bool bOwnsValues) {
+    throw "TODO: reconstruct 0x28e45f0";
+}
+// XP2 pending 0x28e46d0
+c6::initialization::Configuration::~Configuration() {
+    throw "TODO: reconstruct 0x28e46d0";
+}
+// XP2 pending 0x28e4750
+const char * c6::initialization::Configuration::GetRuleSet() const {
+    throw "TODO: reconstruct 0x28e4750";
+}
+// XP2 pending 0x28e4770
+void c6::initialization::Configuration::SetRuleSet(const char * pszRuleset) {
+    throw "TODO: reconstruct 0x28e4770";
+}
+// XP2 pending 0x28e47b0
+int c6::initialization::Configuration::GetStartTurn() const {
+    throw "TODO: reconstruct 0x28e47b0";
+}
+// XP2 pending 0x28e47d0
+int c6::initialization::Configuration::GetStartYear() const {
+    throw "TODO: reconstruct 0x28e47d0";
+}
+// XP2 pending 0x28e47f0
+bool c6::initialization::Configuration::HasStartYear() const {
+    throw "TODO: reconstruct 0x28e47f0";
+}
+// XP2 pending 0x28e4810
+GameCore::TurnLimitTypes c6::initialization::Configuration::GetTurnLimitType() const {
+    throw "TODO: reconstruct 0x28e4810";
+}
+// XP2 pending 0x28e4830
+int c6::initialization::Configuration::GetMaxTurns() const {
+    throw "TODO: reconstruct 0x28e4830";
+}
+// XP2 pending 0x28e49a0
+GameCore::EraTypes c6::initialization::Configuration::GetStartEra() const {
+    throw "TODO: reconstruct 0x28e49a0";
+}
+// XP2 pending 0x28e4a20
+uint32 c6::initialization::Configuration::GetSyncRandomSeed() const {
+    throw "TODO: reconstruct 0x28e4a20";
+}
+// XP2 pending 0x28e4e30
+GameCore::RealismSettingTypes c6::initialization::Configuration::GetRealism() const {
+    throw "TODO: reconstruct 0x28e4e30";
+}
+// XP2 pending 0x28e4cb0
+GameCore::HandicapTypes c6::initialization::Configuration::GetHandicapType() const {
+    throw "TODO: reconstruct 0x28e4cb0";
+}
+// XP2 pending 0x28e4850
+GameCore::TurnTimerTypes c6::initialization::Configuration::GetTurnTimerType() const {
+    throw "TODO: reconstruct 0x28e4850";
+}
+// XP2 pending 0x28e4960
+GameCore::GameSpeedTypes c6::initialization::Configuration::GetGameSpeedType() const {
+    throw "TODO: reconstruct 0x28e4960";
+}
+// XP2 pending 0x28e4980
+GameCore::CalendarTypes c6::initialization::Configuration::GetCalendarType() const {
+    throw "TODO: reconstruct 0x28e4980";
+}
+// XP2 pending 0x28e4cd0
+bool c6::initialization::Configuration::IsQuickMovement() const {
+    throw "TODO: reconstruct 0x28e4cd0";
+}
+// XP2 pending 0x28e4d50
+bool c6::initialization::Configuration::IsSynchronousMultiplayer() const {
+    throw "TODO: reconstruct 0x28e4d50";
+}
+// XP2 pending 0x28e4d20
+bool c6::initialization::Configuration::IsLAN() const {
+    throw "TODO: reconstruct 0x28e4d20";
+}
+// XP2 pending 0x28e4e60
+GameCore::Configuration::GameModeTypes c6::initialization::Configuration::GetGameMode() const {
+    throw "TODO: reconstruct 0x28e4e60";
+}
+// XP2 pending 0x2c7e600
+const c6::initialization::Configuration::MapType & c6::initialization::Configuration::GetRootValues() const {
+    throw "TODO: reconstruct 0x2c7e600";
+}
+// XP2 pending 0x263d8a0
+c6::initialization::Configuration::MapType & c6::initialization::Configuration::EditRootValues() {
+    throw "TODO: reconstruct 0x263d8a0";
+}
+// XP2 pending 0x28e8990
+const c6::initialization::Configuration::MapType & c6::initialization::Configuration::GetGameValues() const {
+    throw "TODO: reconstruct 0x28e8990";
+}
+// XP2 pending 0x29fbd50
+c6::initialization::Configuration::MapType & c6::initialization::Configuration::EditGameValues() {
+    throw "TODO: reconstruct 0x29fbd50";
+}
+// XP2 pending 0x263da90
+const GameCore::Configuration::Game::PlayerInstanceList & c6::initialization::Configuration::GetPlayers() const {
+    throw "TODO: reconstruct 0x263da90";
+}
+// XP2 pending 0x28e8a80
+const GameCore::Configuration::Map::Instance & c6::initialization::Configuration::GetMapConfiguration() const {
+    throw "TODO: reconstruct 0x28e8a80";
+}
+// XP2 pending 0x28e4f50
+uint c6::initialization::Configuration::GetAvailablePlayerCount() const {
+    throw "TODO: reconstruct 0x28e4f50";
+}
+// XP2 pending 0x28e5080
+uint c6::initialization::Configuration::GetInUsePlayerCount() const {
+    throw "TODO: reconstruct 0x28e5080";
+}
+// XP2 pending 0x28e50d0
+uint c6::initialization::Configuration::GetHumanPlayerCount() const {
+    throw "TODO: reconstruct 0x28e50d0";
+}
+// XP2 pending 0x28e5120
+uint c6::initialization::Configuration::GetAIPlayerCount() const {
+    throw "TODO: reconstruct 0x28e5120";
+}
+// XP2 pending 0x28e51c0
+uint c6::initialization::Configuration::GetObserverCount() const {
+    throw "TODO: reconstruct 0x28e51c0";
+}
+// XP2 pending 0x2003e70
+const GameCore::Configuration::Game::PlayerIDList & c6::initialization::Configuration::GetParticipantsIDs() const {
+    throw "TODO: reconstruct 0x2003e70";
+}
+// XP2 pending 0x2792270
+const GameCore::Configuration::Game::PlayerList & c6::initialization::Configuration::GetParticipants() const {
+    throw "TODO: reconstruct 0x2792270";
+}
+// XP2 pending 0x28e5210
+bool c6::initialization::Configuration::IsValidTeam(GameCore::TeamTypes eTeam) const {
+    throw "TODO: reconstruct 0x28e5210";
+}
+// XP2 pending 0x28e5270
+uint c6::initialization::Configuration::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const {
+    throw "TODO: reconstruct 0x28e5270";
+}
+// XP2 pending 0x28e52f0
+Localization::String c6::initialization::Configuration::GetTeamName(GameCore::TeamTypes eTeam) const {
+    throw "TODO: reconstruct 0x28e52f0";
+}
+// XP2 pending 0x263d830
+GameCore::Configuration::Game::PlayerInstanceList & c6::initialization::Configuration::EditPlayers() {
+    throw "TODO: reconstruct 0x263d830";
+}
+// XP2 pending 0x28eabf0
+GameCore::Configuration::Map::Instance & c6::initialization::Configuration::EditMapConfiguration() {
+    throw "TODO: reconstruct 0x28eabf0";
+}
+// XP2 pending 0x28e5350
+GameCore::Configuration::Game::Instance & c6::initialization::Configuration::operator=(const Data::TypedVariantMap & rhs) {
+    throw "TODO: reconstruct 0x28e5350";
+}
+// XP2 pending 0x28e4730
+c6::initialization::Configuration::MapType * c6::initialization::Configuration::DisconnectValues() {
+    throw "TODO: reconstruct 0x28e4730";
+}
+// XP2 pending 0x28e5650
+std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > c6::initialization::Configuration::GetRequiredMods() const {
+    throw "TODO: reconstruct 0x28e5650";
+}
+// XP2 pending 0x28e57e0
+std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > c6::initialization::Configuration::GetEnabledMods() const {
+    throw "TODO: reconstruct 0x28e57e0";
+}
+// XP2 pending 0x28e4540
+void c6::initialization::Configuration::Initialize() {
+    throw "TODO: reconstruct 0x28e4540";
+}
+// XP2 pending 0x28e54d0
+void c6::initialization::Configuration::InitializeGameVariants() {
+    throw "TODO: reconstruct 0x28e54d0";
+}
+// XP2 pending 0x28e5390
+void c6::initialization::Configuration::AllocateMap() {
+    throw "TODO: reconstruct 0x28e5390";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Configuration::Player::Instance
+// XP2 pending 0x28ead70
+c6::initialization::Slot::Slot() {
+    throw "TODO: reconstruct 0x28ead70";
+}
+// XP2 pending 0x28ead90
+void c6::initialization::Slot::Initialize(GameCore::Configuration::Game::Instance * pkParentManager, GameCore::PlayerTypes eID, Data::TypedVariantMap & kParent) {
+    throw "TODO: reconstruct 0x28ead90";
+}
+// XP2 pending 0x28eae80
+void c6::initialization::Slot::UnInitialize() {
+    throw "TODO: reconstruct 0x28eae80";
+}
+// XP2 pending 0x263d860
+GameCore::PlayerTypes c6::initialization::Slot::GetID() const {
+    throw "TODO: reconstruct 0x263d860";
+}
+// XP2 pending 0x28eb040
+GameCore::CivilizationTypes c6::initialization::Slot::GetCivilizationTypeID() const {
+    throw "TODO: reconstruct 0x28eb040";
+}
+// XP2 pending 0x28eb070
+const char * c6::initialization::Slot::GetCivilizationTypeName(bool bReturnUnresolvedTypes) const {
+    throw "TODO: reconstruct 0x28eb070";
+}
+// XP2 pending 0x28eb1d0
+const char * c6::initialization::Slot::GetCivilizationDescription() const {
+    throw "TODO: reconstruct 0x28eb1d0";
+}
+// XP2 pending 0x28eb220
+const char * c6::initialization::Slot::GetCivilizationShortDescription() const {
+    throw "TODO: reconstruct 0x28eb220";
+}
+// XP2 pending 0x28eb2c0
+GameCore::CivilizationLevelTypes c6::initialization::Slot::GetCivilizationLevelTypeID() const {
+    throw "TODO: reconstruct 0x28eb2c0";
+}
+// XP2 pending 0x28eb2f0
+const char * c6::initialization::Slot::GetCivilizationLevelTypeName() const {
+    throw "TODO: reconstruct 0x28eb2f0";
+}
+// XP2 pending 0x28eb710
+GameCore::LeaderTypes c6::initialization::Slot::GetLeaderTypeID() const {
+    throw "TODO: reconstruct 0x28eb710";
+}
+// XP2 pending 0x28eb740
+const char * c6::initialization::Slot::GetLeaderTypeName(bool bReturnUnresolvedTypes) const {
+    throw "TODO: reconstruct 0x28eb740";
+}
+// XP2 pending 0x28ebc70
+const char * c6::initialization::Slot::GetLeaderName() const {
+    throw "TODO: reconstruct 0x28ebc70";
+}
+// XP2 pending 0x28ebcb0
+GameCore::LeaderRandomPoolTypes c6::initialization::Slot::GetLeaderRandomPoolID() const {
+    throw "TODO: reconstruct 0x28ebcb0";
+}
+// XP2 pending 0x28ebd50
+const char * c6::initialization::Slot::GetNickName() const {
+    throw "TODO: reconstruct 0x28ebd50";
+}
+// XP2 pending 0x28ebe00
+const char * c6::initialization::Slot::GetSlotName() const {
+    throw "TODO: reconstruct 0x28ebe00";
+}
+// XP2 pending 0x28ebec0
+const char * c6::initialization::Slot::GetPlayerName() const {
+    throw "TODO: reconstruct 0x28ebec0";
+}
+// XP2 pending 0x28ebf10
+GameCore::AgendaTypes c6::initialization::Slot::GetAgendaTypeID() const {
+    throw "TODO: reconstruct 0x28ebf10";
+}
+// XP2 pending 0x28ebf40
+const char * c6::initialization::Slot::GetAgendaTypeName() const {
+    throw "TODO: reconstruct 0x28ebf40";
+}
+// XP2 pending 0x28ebff0
+GameCore::HandicapTypes c6::initialization::Slot::GetHandicapTypeID() const {
+    throw "TODO: reconstruct 0x28ebff0";
+}
+// XP2 pending 0x28ec020
+GameCore::PlayerColorTypes c6::initialization::Slot::GetColor() const {
+    throw "TODO: reconstruct 0x28ec020";
+}
+// XP2 pending 0x28eb9d0
+void c6::initialization::Slot::SetColor(GameCore::PlayerColorTypes eColor) {
+    throw "TODO: reconstruct 0x28eb9d0";
+}
+// XP2 pending 0x28ec050
+GameCore::EraTypes c6::initialization::Slot::GetStartingEraTypeID() const {
+    throw "TODO: reconstruct 0x28ec050";
+}
+// XP2 pending 0x28ec0b0
+const char * c6::initialization::Slot::GetStartingEraTypeName(bool bReturnUnresolvedTypes) const {
+    throw "TODO: reconstruct 0x28ec0b0";
+}
+// XP2 pending 0x28ebe70
+GameCore::SlotStatus c6::initialization::Slot::GetSlotStatus() const {
+    throw "TODO: reconstruct 0x28ebe70";
+}
+// XP2 pending 0x28ebea0
+bool c6::initialization::Slot::IsHumanRequired() const {
+    throw "TODO: reconstruct 0x28ebea0";
+}
+// XP2 pending 0x28ec130
+GameCore::PlotCoord c6::initialization::Slot::GetStartingPosition() const {
+    throw "TODO: reconstruct 0x28ec130";
+}
+// XP2 pending 0x28ec240
+bool c6::initialization::Slot::IsAI() const {
+    throw "TODO: reconstruct 0x28ec240";
+}
+// XP2 pending 0x28ec250
+bool c6::initialization::Slot::IsClosed() const {
+    throw "TODO: reconstruct 0x28ec250";
+}
+// XP2 pending 0x28ec260
+bool c6::initialization::Slot::IsLocked() const {
+    throw "TODO: reconstruct 0x28ec260";
+}
+// XP2 pending 0x28ec280
+void c6::initialization::Slot::SetLocked(bool bState) {
+    throw "TODO: reconstruct 0x28ec280";
+}
+// XP2 pending 0x28ec2d0
+void c6::initialization::Slot::SetHidden(bool bState) {
+    throw "TODO: reconstruct 0x28ec2d0";
+}
+// XP2 pending 0x28ec2f0
+void c6::initialization::Slot::SetAlive(bool bIsAlive) {
+    throw "TODO: reconstruct 0x28ec2f0";
+}
+// XP2 pending 0x28ec310
+bool c6::initialization::Slot::IsAlive() const {
+    throw "TODO: reconstruct 0x28ec310";
+}
+// XP2 pending 0x28ec340
+bool c6::initialization::Slot::IsBarbarian() const {
+    throw "TODO: reconstruct 0x28ec340";
+}
+// XP2 pending 0x29fbd40
+const Data::TypedVariantMap & c6::initialization::Slot::GetValues() const {
+    throw "TODO: reconstruct 0x29fbd40";
+}
+// XP2 pending 0x29fbd30
+Data::TypedVariantMap & c6::initialization::Slot::EditValues() {
+    throw "TODO: reconstruct 0x29fbd30";
+}
+// XP2 pending 0x28ec110
+void c6::initialization::Slot::SetHumanRequired(bool newHuman) {
+    throw "TODO: reconstruct 0x28ec110";
+}
+// XP2 pending 0x28eb200
+void c6::initialization::Slot::SetCivilizationDescription(const char * pszText) {
+    throw "TODO: reconstruct 0x28eb200";
+}
+// XP2 pending 0x28eb250
+void c6::initialization::Slot::SetCivilizationShortDescription(const char * pszText) {
+    throw "TODO: reconstruct 0x28eb250";
+}
+// XP2 pending 0x28eb2a0
+void c6::initialization::Slot::SetCivilizationAdjective(const char * pszText) {
+    throw "TODO: reconstruct 0x28eb2a0";
+}
+// XP2 pending 0x28eb310
+void c6::initialization::Slot::SetCivilizationLevelTypeName(const char * pszTypeName) {
+    throw "TODO: reconstruct 0x28eb310";
+}
+// XP2 pending 0x28eb9f0
+void c6::initialization::Slot::SetAgendaTypeName(const char * pszTypeName) {
+    throw "TODO: reconstruct 0x28eb9f0";
+}
+// XP2 pending 0x28ebf60
+void c6::initialization::Slot::SetStartingEraTypeName(const char * pszTypeName) {
+    throw "TODO: reconstruct 0x28ebf60";
+}
+// XP2 pending 0x28ebc50
+void c6::initialization::Slot::SetLeaderName(const char * leaderName) {
+    throw "TODO: reconstruct 0x28ebc50";
+}
+// XP2 pending 0x28ebae0
+bool c6::initialization::Slot::SetLeaderDefaults() {
+    throw "TODO: reconstruct 0x28ebae0";
+}
+// XP2 pending 0x28ec170
+void c6::initialization::Slot::SetStartingPosition(GameCore::PlotCoord kLocation) {
+    throw "TODO: reconstruct 0x28ec170";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::StartEra
+// XP2 pending 0x226edf0
+c6::initialization::StartEra::StartEra() {
+    throw "TODO: reconstruct 0x226edf0";
+}
+// XP2 pending 0x2280590
+c6::initialization::StartEra::~StartEra() {
+    throw "TODO: reconstruct 0x2280590";
+}
+// XP2 pending 0x22805c0
+c6::initialization::StartEra::~StartEra() {
+    throw "TODO: reconstruct 0x22805c0";
+}
+// XP2 pending 0x2291af0
+int32 c6::initialization::StartEra::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x2291af0";
+}
+// XP2 pending 0x226ee30
+void c6::initialization::StartEra::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226ee30";
+}
+// XP2 pending 0x23065f0
+void c6::initialization::StartEra::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x23065f0";
+}
+// XP2 pending 0x2306b20
+uint32 c6::initialization::StartEra::GetTypeHash() const {
+    throw "TODO: reconstruct 0x2306b20";
+}
+// XP2 pending 0x231e570
+const char * c6::initialization::StartEra::GetTypeName() const {
+    throw "TODO: reconstruct 0x231e570";
+}
+// XP2 pending 0x226ee40
+void c6::initialization::StartEra::SetDistrictProductionRate(int32 districtProductionRate) {
+    throw "TODO: reconstruct 0x226ee40";
+}
+// XP2 pending 0x2965070
+const char * c6::initialization::StartEra::GetEraType() const {
+    throw "TODO: reconstruct 0x2965070";
+}
+// XP2 pending 0x28e5c80
+uint32 c6::initialization::StartEra::GetEraTypeHash() const {
+    throw "TODO: reconstruct 0x28e5c80";
+}
+// XP2 pending 0x22180c0
+void c6::initialization::StartEra::SetEraType(const char * eraType) {
+    throw "TODO: reconstruct 0x22180c0";
+}
+// XP2 pending 0x2b2c2d0
+int32 c6::initialization::StartEra::GetFaith() const {
+    throw "TODO: reconstruct 0x2b2c2d0";
+}
+// XP2 pending 0x226ee50
+void c6::initialization::StartEra::SetFaith(int32 faith) {
+    throw "TODO: reconstruct 0x226ee50";
+}
+// XP2 pending 0x226ee60
+void c6::initialization::StartEra::SetIsFirstTurnCivicChange(bool firstTurnCivicChange) {
+    throw "TODO: reconstruct 0x226ee60";
+}
+// XP2 pending 0x2b2c2c0
+int32 c6::initialization::StartEra::GetGold() const {
+    throw "TODO: reconstruct 0x2b2c2c0";
+}
+// XP2 pending 0x226ee70
+void c6::initialization::StartEra::SetGold(int32 gold) {
+    throw "TODO: reconstruct 0x226ee70";
+}
+// XP2 pending 0x2b2c610
+int32 c6::initialization::StartEra::GetGrowthRate() const {
+    throw "TODO: reconstruct 0x2b2c610";
+}
+// XP2 pending 0x226ee80
+void c6::initialization::StartEra::SetGrowthRate(int32 growthRate) {
+    throw "TODO: reconstruct 0x226ee80";
+}
+// XP2 pending 0x2b2c600
+bool c6::initialization::StartEra::IsIgnoreGoodyHutTurn() const {
+    throw "TODO: reconstruct 0x2b2c600";
+}
+// XP2 pending 0x226ee90
+void c6::initialization::StartEra::SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn) {
+    throw "TODO: reconstruct 0x226ee90";
+}
+// XP2 pending 0x29d4480
+bool c6::initialization::StartEra::IsObsoleteReligion() const {
+    throw "TODO: reconstruct 0x29d4480";
+}
+// XP2 pending 0x226eea0
+void c6::initialization::StartEra::SetIsObsoleteReligion(bool obsoleteReligion) {
+    throw "TODO: reconstruct 0x226eea0";
+}
+// XP2 pending 0x2b2c620
+int32 c6::initialization::StartEra::GetProductionRate() const {
+    throw "TODO: reconstruct 0x2b2c620";
+}
+// XP2 pending 0x226eeb0
+void c6::initialization::StartEra::SetProductionRate(int32 productionRate) {
+    throw "TODO: reconstruct 0x226eeb0";
+}
+// XP2 pending 0x2b2c5d0
+int32 c6::initialization::StartEra::GetStartingAmenitiesCapital() const {
+    throw "TODO: reconstruct 0x2b2c5d0";
+}
+// XP2 pending 0x226eec0
+void c6::initialization::StartEra::SetStartingAmenitiesCapital(int32 startingAmenitiesCapital) {
+    throw "TODO: reconstruct 0x226eec0";
+}
+// XP2 pending 0x2b2c5e0
+int32 c6::initialization::StartEra::GetStartingAmenitiesOtherCities() const {
+    throw "TODO: reconstruct 0x2b2c5e0";
+}
+// XP2 pending 0x226eed0
+void c6::initialization::StartEra::SetStartingAmenitiesOtherCities(int32 startingAmenitiesOtherCities) {
+    throw "TODO: reconstruct 0x226eed0";
+}
+// XP2 pending 0x2b2c5b0
+int32 c6::initialization::StartEra::GetStartingHousingCapital() const {
+    throw "TODO: reconstruct 0x2b2c5b0";
+}
+// XP2 pending 0x226eee0
+void c6::initialization::StartEra::SetStartingHousingCapital(int32 startingHousingCapital) {
+    throw "TODO: reconstruct 0x226eee0";
+}
+// XP2 pending 0x2b2c5c0
+int32 c6::initialization::StartEra::GetStartingHousingOtherCities() const {
+    throw "TODO: reconstruct 0x2b2c5c0";
+}
+// XP2 pending 0x226eef0
+void c6::initialization::StartEra::SetStartingHousingOtherCities(int32 startingHousingOtherCities) {
+    throw "TODO: reconstruct 0x226eef0";
+}
+// XP2 pending 0x2b2c390
+int32 c6::initialization::StartEra::GetStartingMeleeStrengthMajor() const {
+    throw "TODO: reconstruct 0x2b2c390";
+}
+// XP2 pending 0x226ef00
+void c6::initialization::StartEra::SetStartingMeleeStrengthMajor(int32 startingMeleeStrengthMajor) {
+    throw "TODO: reconstruct 0x226ef00";
+}
+// XP2 pending 0x2b2c450
+int32 c6::initialization::StartEra::GetStartingMeleeStrengthMinor() const {
+    throw "TODO: reconstruct 0x2b2c450";
+}
+// XP2 pending 0x226ef10
+void c6::initialization::StartEra::SetStartingMeleeStrengthMinor(int32 startingMeleeStrengthMinor) {
+    throw "TODO: reconstruct 0x226ef10";
+}
+// XP2 pending 0x2b2c590
+int32 c6::initialization::StartEra::GetStartingPopulationCapital() const {
+    throw "TODO: reconstruct 0x2b2c590";
+}
+// XP2 pending 0x226ef20
+void c6::initialization::StartEra::SetStartingPopulationCapital(int32 startingPopulationCapital) {
+    throw "TODO: reconstruct 0x226ef20";
+}
+// XP2 pending 0x2b2c5a0
+int32 c6::initialization::StartEra::GetStartingPopulationOtherCities() const {
+    throw "TODO: reconstruct 0x2b2c5a0";
+}
+// XP2 pending 0x226ef30
+void c6::initialization::StartEra::SetStartingPopulationOtherCities(int32 startingPopulationOtherCities) {
+    throw "TODO: reconstruct 0x226ef30";
+}
+// XP2 pending 0x2b2c3a0
+int32 c6::initialization::StartEra::GetStartingRangedStrengthMajor() const {
+    throw "TODO: reconstruct 0x2b2c3a0";
+}
+// XP2 pending 0x226ef40
+void c6::initialization::StartEra::SetStartingRangedStrengthMajor(int32 startingRangedStrengthMajor) {
+    throw "TODO: reconstruct 0x226ef40";
+}
+// XP2 pending 0x2b2c460
+int32 c6::initialization::StartEra::GetStartingRangedStrengthMinor() const {
+    throw "TODO: reconstruct 0x2b2c460";
+}
+// XP2 pending 0x226ef50
+void c6::initialization::StartEra::SetStartingRangedStrengthMinor(int32 startingRangedStrengthMinor) {
+    throw "TODO: reconstruct 0x226ef50";
+}
+// XP2 pending 0x2b2c5f0
+int32 c6::initialization::StartEra::GetTiles() const {
+    throw "TODO: reconstruct 0x2b2c5f0";
+}
+// XP2 pending 0x226ef60
+void c6::initialization::StartEra::SetTiles(int32 tiles) {
+    throw "TODO: reconstruct 0x226ef60";
+}
+// XP2 pending 0x2965080
+int32 c6::initialization::StartEra::GetYear() const {
+    throw "TODO: reconstruct 0x2965080";
+}
+// XP2 pending 0x226ef70
+void c6::initialization::StartEra::SetYear(int32 year) {
+    throw "TODO: reconstruct 0x226ef70";
+}
+// XP2 pending 0x23210e0
+void c6::initialization::StartEra::SetEraReference(const GameCore::Definition::Era * eraReference) {
+    throw "TODO: reconstruct 0x23210e0";
+}
+// XP2 pending 0x231e540
+void c6::initialization::StartEra::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231e540";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Initializer
+// XP2 pending 0x29f7180
+void c6::initialization::Initializer::InitializePlayerRandomAgendas(int numNewAgendas, const GameCore::Definition::AgendaTagReferenceCollection & tags, GameCore::DiplomaticVisibilityTypes visibility, GameCore::PlayerTypes player) {
+    throw "TODO: reconstruct 0x29f7180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Instance
+// XP2 pending 0x2b2f4a0
+c6::initialization::Player::~Player() {
+    throw "TODO: reconstruct 0x2b2f4a0";
+}
+// XP2 pending 0x2cd3630
+GameCore::Player::PlayerID c6::initialization::Player::GetComponentID() const {
+    throw "TODO: reconstruct 0x2cd3630";
+}
+// XP2 pending 0x2b31a90
+const char * c6::initialization::Player::GetName() const {
+    throw "TODO: reconstruct 0x2b31a90";
+}
+// XP2 pending 0x2b31ab0
+const char * c6::initialization::Player::GetCivilizationDescription() const {
+    throw "TODO: reconstruct 0x2b31ab0";
+}
+// XP2 pending 0x2b31550
+bool c6::initialization::Player::IsAI() const {
+    throw "TODO: reconstruct 0x2b31550";
+}
+// XP2 pending 0x2b31780
+bool c6::initialization::Player::IsAgendaAllowed(GameCore::AgendaTypes agenda) const {
+    throw "TODO: reconstruct 0x2b31780";
+}
+// XP2 pending 0x2b318a0
+bool c6::initialization::Player::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility) {
+    throw "TODO: reconstruct 0x2b318a0";
+}
+// XP2 pending 0x2974bb0
+GameCore::Player::NameManager & c6::initialization::Player::EditNameManager() {
+    throw "TODO: reconstruct 0x2974bb0";
+}
+// XP2 pending 0x27a30a0
+const GameCore::Player::NameManager & c6::initialization::Player::GetNameManager() const {
+    throw "TODO: reconstruct 0x27a30a0";
+}
+// XP2 pending 0x263d320
+GameCore::Player::Goody_Hut & c6::initialization::Player::EditGoodyHut() {
+    throw "TODO: reconstruct 0x263d320";
+}
+// XP2 pending 0x2b502f0
+const GameCore::Player::Goody_Hut & c6::initialization::Player::GetGoodyHut() const {
+    throw "TODO: reconstruct 0x2b502f0";
+}
+// XP2 pending 0x2428ac0
+GameCore::Player::CulturalIdentity & c6::initialization::Player::EditCulturalIdentity() {
+    throw "TODO: reconstruct 0x2428ac0";
+}
+// XP2 pending 0x2421ef0
+GameCore::Player::WMDs & c6::initialization::Player::EditWMDs() {
+    throw "TODO: reconstruct 0x2421ef0";
+}
+// XP2 pending 0x208ea40
+const GameCore::Player::WMDs & c6::initialization::Player::GetWMDs() const {
+    throw "TODO: reconstruct 0x208ea40";
+}
+// XP2 pending 0x24245b0
+GameCore::Player::Heroes & c6::initialization::Player::EditHeroes() {
+    throw "TODO: reconstruct 0x24245b0";
+}
+// XP2 pending 0x265a690
+const GameCore::Player::Heroes & c6::initialization::Player::GetHeroes() const {
+    throw "TODO: reconstruct 0x265a690";
+}
+// XP2 pending 0x1fd02a0
+GameCore::Player::Signals & c6::initialization::Player::GetSignals() {
+    throw "TODO: reconstruct 0x1fd02a0";
+}
+// XP2 pending 0x2b312f0
+bool c6::initialization::Player::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2b312f0";
+}
+// XP2 pending 0x2b31410
+bool c6::initialization::Player::RestoreVisibility() {
+    throw "TODO: reconstruct 0x2b31410";
+}
+// XP2 pending 0x1fceb10
+GameCore::AI::CultureAi & c6::initialization::Player::GetCultureAI() {
+    throw "TODO: reconstruct 0x1fceb10";
+}
+// XP2 pending 0x2020280
+GameCore::AI::Diplomatic & c6::initialization::Player::GetDiplomaticAI() {
+    throw "TODO: reconstruct 0x2020280";
+}
+// XP2 pending 0x1fe50a0
+GameCore::AI::Economic & c6::initialization::Player::GetEconomicAI() {
+    throw "TODO: reconstruct 0x1fe50a0";
+}
+// XP2 pending 0x2b32ae0
+GameCore::AI::Espionage & c6::initialization::Player::GetEspionageAI() {
+    throw "TODO: reconstruct 0x2b32ae0";
+}
+// XP2 pending 0x1fcc8d0
+GameCore::AI::GrandStrategic & c6::initialization::Player::GetGrandStrategicAI() {
+    throw "TODO: reconstruct 0x1fcc8d0";
+}
+// XP2 pending 0x20204a0
+GameCore::AI::Homeland & c6::initialization::Player::GetHomelandAI() {
+    throw "TODO: reconstruct 0x20204a0";
+}
+// XP2 pending 0x1fcce80
+GameCore::AI::Military & c6::initialization::Player::GetMilitaryAI() {
+    throw "TODO: reconstruct 0x1fcce80";
+}
+// XP2 pending 0x2b32b60
+GameCore::AI::Religious & c6::initialization::Player::GetReligiousAI() {
+    throw "TODO: reconstruct 0x2b32b60";
+}
+// XP2 pending 0x1fcebf0
+GameCore::AI::Research & c6::initialization::Player::GetResearchAI() {
+    throw "TODO: reconstruct 0x1fcebf0";
+}
+// XP2 pending 0x2020570
+GameCore::AI::Tactical & c6::initialization::Player::GetTacticalAI() {
+    throw "TODO: reconstruct 0x2020570";
+}
+// XP2 pending 0x1fccde0
+GameCore::AI::BehaviorTree::Manager & c6::initialization::Player::GetBehaviorTreeManager() {
+    throw "TODO: reconstruct 0x1fccde0";
+}
+// XP2 pending 0x1fcca90
+GameCore::AI::Control::Manager & c6::initialization::Player::GetAiControlManager() {
+    throw "TODO: reconstruct 0x1fcca90";
+}
+// XP2 pending 0x2020310
+GameCore::AI::Targets & c6::initialization::Player::EditTargets() {
+    throw "TODO: reconstruct 0x2020310";
+}
+// XP2 pending 0x2020230
+GameCore::AI::Planning::Manager & c6::initialization::Player::EditUnitPlanning() {
+    throw "TODO: reconstruct 0x2020230";
+}
+// XP2 pending 0x1fe58f0
+const GameCore::AI::Control::Manager & c6::initialization::Player::GetAiControlManager() const {
+    throw "TODO: reconstruct 0x1fe58f0";
+}
+// XP2 pending 0x20f31f0
+const GameCore::AI::BehaviorTree::Manager & c6::initialization::Player::GetBehaviorTreeManager() const {
+    throw "TODO: reconstruct 0x20f31f0";
+}
+// XP2 pending 0x1fe2580
+const GameCore::AI::CultureAi & c6::initialization::Player::GetCultureAI() const {
+    throw "TODO: reconstruct 0x1fe2580";
+}
+// XP2 pending 0x1fe5110
+const GameCore::AI::Diplomatic & c6::initialization::Player::GetDiplomaticAI() const {
+    throw "TODO: reconstruct 0x1fe5110";
+}
+// XP2 pending 0x208ea90
+const GameCore::AI::Economic & c6::initialization::Player::GetEconomicAI() const {
+    throw "TODO: reconstruct 0x208ea90";
+}
+// XP2 pending 0x2b32b20
+const GameCore::AI::Espionage & c6::initialization::Player::GetEspionageAI() const {
+    throw "TODO: reconstruct 0x2b32b20";
+}
+// XP2 pending 0x1fe23c0
+const GameCore::AI::GrandStrategic & c6::initialization::Player::GetGrandStrategicAI() const {
+    throw "TODO: reconstruct 0x1fe23c0";
+}
+// XP2 pending 0x1fe2640
+const GameCore::AI::Military & c6::initialization::Player::GetMilitaryAI() const {
+    throw "TODO: reconstruct 0x1fe2640";
+}
+// XP2 pending 0x2b32ba0
+const GameCore::AI::Religious & c6::initialization::Player::GetReligiousAI() const {
+    throw "TODO: reconstruct 0x2b32ba0";
+}
+// XP2 pending 0x1fe2560
+const GameCore::AI::Research & c6::initialization::Player::GetResearchAI() const {
+    throw "TODO: reconstruct 0x1fe2560";
+}
+// XP2 pending 0x21269d0
+const GameCore::AI::InfluenceMap & c6::initialization::Player::GetInfluenceMap() const {
+    throw "TODO: reconstruct 0x21269d0";
+}
+// XP2 pending 0x1fcd150
+const GameCore::AI::Targets & c6::initialization::Player::GetTargets() const {
+    throw "TODO: reconstruct 0x1fcd150";
+}
+// XP2 pending 0x2b30cd0
+void c6::initialization::Player::InitializeAiSystems() {
+    throw "TODO: reconstruct 0x2b30cd0";
+}
+// XP2 pending 0x2b30de0
+void c6::initialization::Player::InitializeAgenda(GameCore::AgendaTypes agenda) {
+    throw "TODO: reconstruct 0x2b30de0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Manager
+// XP2 pending 0x2b52e00
+const char * c6::initialization::Initializer::GetCivilizationName(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2b52e00";
+}
+// XP2 pending 0x2667930
+GameCore::PlayerTypes c6::initialization::Initializer::GetLocalObserver() const {
+    throw "TODO: reconstruct 0x2667930";
+}
+// XP2 pending 0x2667940
+bool c6::initialization::Initializer::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2667940";
+}
+// XP2 pending 0x2b52d80
+void c6::initialization::Initializer::InitializeLocalObserver(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2b52d80";
+}
+// XP2 pending 0x2b52b80
+void c6::initialization::Initializer::SetAsObserver(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2b52b80";
+}
+// XP2 pending 0x2b52f60
+const GameCore::Player::PropertyValue & c6::initialization::Initializer::GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52f60";
+}
+// XP2 pending 0x2b52f80
+const GameCore::Player::PropertyValue & c6::initialization::Initializer::GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52f80";
+}
+// XP2 pending 0x2b52fa0
+const GameCore::Player::PropertyValue & c6::initialization::Initializer::GetDefaultProperty(GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52fa0";
+}
+// XP2 pending 0x2b52fc0
+const GameCore::Player::PropertyValue & c6::initialization::Initializer::GetDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52fc0";
+}
+// XP2 pending 0x2b52ec0
+const GameCore::Player::PropertyValue * c6::initialization::Initializer::FindProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52ec0";
+}
+// XP2 pending 0x2b52f20
+const GameCore::Player::PropertyValue * c6::initialization::Initializer::FindDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const {
+    throw "TODO: reconstruct 0x2b52f20";
+}
+// XP2 pending 0x2b52fe0
+c6::initialization::Initializer::PropertyMap & c6::initialization::Initializer::EditDefaultProperties() {
+    throw "TODO: reconstruct 0x2b52fe0";
+}
+#endif // XP2 scaffold

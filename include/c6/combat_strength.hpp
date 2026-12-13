@@ -80,6 +80,20 @@ struct AdjustUnitFlankingBonusModifier {
     bool Initialize(std::optional<std::int32_t> percent_q8);
     bool Apply(MeleeUnit&) const;
     bool Remove(MeleeUnit&) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Effects::AdjustUnitFlankingBonusModifier
+public:
+    // XP2 declaration 0x2432f90
+    virtual ~AdjustUnitFlankingBonusModifier();  // virtual slot 0
+    // XP2 declaration 0x24b9270
+    AdjustUnitFlankingBonusModifier();
+    // XP2 declaration 0x2357750
+    static const char * GetTypeName();
+    // XP2 declaration 0x2357760
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitSupportBonusModifier {
@@ -87,6 +101,20 @@ struct AdjustUnitSupportBonusModifier {
     bool Initialize(std::optional<std::int32_t> percent_q8);
     bool Apply(MeleeUnit&) const;
     bool Remove(MeleeUnit&) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Effects::AdjustUnitSupportBonusModifier
+public:
+    // XP2 declaration 0x2433750
+    virtual ~AdjustUnitSupportBonusModifier();  // virtual slot 0
+    // XP2 declaration 0x24ca070
+    AdjustUnitSupportBonusModifier();
+    // XP2 declaration 0x235b850
+    static const char * GetTypeName();
+    // XP2 declaration 0x235b860
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct PostCombatYield {
@@ -94,6 +122,13 @@ struct PostCombatYield {
     // Linux XP2 RVA 0x242ab40
     PostCombatYield(std::int32_t type, std::int32_t percent, std::int32_t earlier, std::int32_t religion)
         : yield(type), percent_defeated_strength(percent), earlier_era_only(earlier), religious(religion) {}
+
+#if 0 // XP2 scaffold
+// GameEffects::ProposedCombat::PostCombatYield
+public:
+    // No separate body
+    PostCombatYield();
+#endif // XP2 scaffold
 };
 
 // Shares the participant view with the combat requirement leaves.
@@ -123,6 +158,16 @@ struct StrengthProposal : ProposedCombat {
     void AddPostCombatYield(std::int32_t player, std::int32_t yield, std::int32_t percent,
                             bool earlier_era_only, bool religious);
     void AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::ProposedCombat
+public:
+    // XP2 declaration 0x242ff60  stock constructor
+    StrengthProposal(const GameEffects::ProposedCombat &);
+    // XP2 declaration 0x242ffd0
+    ~StrengthProposal();
+#endif // XP2 scaffold
 };
 
 struct ProposalObject final : modifiers::ModifierObject {
@@ -140,6 +185,25 @@ struct ProposalObject final : modifiers::ModifierObject {
     PlotCoord GetPlotLocation() const;
 private:
     StrengthProposal info_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Objects::ProposedCombat
+public:
+    // XP2 declaration 0x23ef200
+    // XP2 declaration 0x23ef250
+    virtual ~ProposalObject();  // virtual slot 0
+    // XP2 declaration 0x23ef310
+    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
+    // XP2 declaration 0x23ef400
+    virtual std::__1::string ToString() const;  // virtual slot 9
+    // XP2 declaration 0x23ef680  stock effect-adapter
+    virtual GameCore::Game::Instance * EditGame();  // virtual slot 28
+    // XP2 declaration 0x23ef6a0  stock effect-adapter
+    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 29
+    // XP2 declaration 0x23ef760
+    virtual bool IsFixedLocation() const;  // virtual slot 33
+#endif // XP2 scaffold
 };
 
 struct CombatProposals {
@@ -167,6 +231,22 @@ private:
     Event event_{};
     std::map<std::int32_t, Event> by_player_{};
     std::map<ParticipantID, Event> by_unit_{};
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::CombatProposals
+public:
+    // XP2 declaration 0x23ca3a0
+    ~CombatProposals();
+    // No separate body
+    CombatProposals(const GameEffects::CombatProposals &);
+    // No separate body
+    CombatProposals(GameEffects::CombatProposals &&);
+    // No separate body
+    GameEffects::CombatProposals & operator=(const GameEffects::CombatProposals &);
+    // No separate body
+    GameEffects::CombatProposals & operator=(GameEffects::CombatProposals &&);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::combat

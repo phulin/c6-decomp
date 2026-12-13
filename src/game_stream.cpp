@@ -471,3 +471,151 @@ Id ContextStream::Read(std::istream& in) {
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Context::Instance
+// XP2 pending 0x290c000
+c6::initialization::ContextStream::ContextStream() {
+    throw "TODO: reconstruct 0x290c000";
+}
+// XP2 pending 0x290c200
+c6::initialization::ContextStream::~ContextStream() {
+    throw "TODO: reconstruct 0x290c200";
+}
+// XP2 pending 0x290c310
+c6::initialization::ContextStream::~ContextStream() {
+    throw "TODO: reconstruct 0x290c310";
+}
+// XP2 pending 0x290c320
+bool c6::initialization::ContextStream::Initialize() {
+    throw "TODO: reconstruct 0x290c320";
+}
+// XP2 pending 0x290c460
+void c6::initialization::ContextStream::Uninitialize() {
+    throw "TODO: reconstruct 0x290c460";
+}
+// XP2 pending 0x290c910
+bool c6::initialization::ContextStream::IsInitialized() const {
+    throw "TODO: reconstruct 0x290c910";
+}
+// XP2 pending 0x290c930
+Database::IDatabaseConnection1 * c6::initialization::ContextStream::GetGameplayDatabase() {
+    throw "TODO: reconstruct 0x290c930";
+}
+// XP2 pending 0x290c920
+Database::IDatabaseConnection1 * c6::initialization::ContextStream::GetConfigurationDatabase() {
+    throw "TODO: reconstruct 0x290c920";
+}
+// XP2 pending 0x290c940
+bool c6::initialization::ContextStream::InitializeDatabase(Database::IDatabaseConnection1 * db) const {
+    throw "TODO: reconstruct 0x290c940";
+}
+// XP2 pending 0x290c980
+bool c6::initialization::ContextStream::ValidateDatabase(Database::IDatabaseConnection1 * db) const {
+    throw "TODO: reconstruct 0x290c980";
+}
+// XP2 pending 0x290c9b0
+const GameCore::Definition::Repository * c6::initialization::ContextStream::GetDefinitions() const {
+    throw "TODO: reconstruct 0x290c9b0";
+}
+// XP2 pending 0x290c9c0
+const GameCore::Game::Capabilities::Manager * c6::initialization::ContextStream::GetCapabilities() const {
+    throw "TODO: reconstruct 0x290c9c0";
+}
+// XP2 pending 0x290c9d0
+GameCore::Game::Capabilities::Manager * c6::initialization::ContextStream::EditCapabilities() {
+    throw "TODO: reconstruct 0x290c9d0";
+}
+// XP2 pending 0x290c9e0
+const GameCore::Tag::Repository * c6::initialization::ContextStream::GetTags() const {
+    throw "TODO: reconstruct 0x290c9e0";
+}
+// XP2 pending 0x290c9f0
+void c6::initialization::ContextStream::SetConfiguration(const Data::TypedVariantMap & kSourceConfig) {
+    throw "TODO: reconstruct 0x290c9f0";
+}
+// XP2 pending 0x263d890
+GameCore::Configuration::Game::Instance & c6::initialization::ContextStream::EditConfiguration() {
+    throw "TODO: reconstruct 0x263d890";
+}
+// XP2 pending 0x24264d0
+const GameCore::Configuration::Game::Instance & c6::initialization::ContextStream::GetConfiguration() {
+    throw "TODO: reconstruct 0x24264d0";
+}
+// XP2 pending 0x290ca30
+bool c6::initialization::ContextStream::InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults) {
+    throw "TODO: reconstruct 0x290ca30";
+}
+// XP2 pending 0x290cd40
+bool c6::initialization::ContextStream::RestoreVisualState() {
+    throw "TODO: reconstruct 0x290cd40";
+}
+// XP2 pending 0x290cd60
+bool c6::initialization::ContextStream::InitializeVisualState() {
+    throw "TODO: reconstruct 0x290cd60";
+}
+// XP2 pending 0x290cda0
+void c6::initialization::ContextStream::StartupGame() {
+    throw "TODO: reconstruct 0x290cda0";
+}
+// XP2 pending 0x290d380
+void c6::initialization::ContextStream::ShutdownGame() {
+    throw "TODO: reconstruct 0x290d380";
+}
+// XP2 pending 0x2cb5190
+GameCore::Context::Achievements * c6::initialization::ContextStream::EditAchievements() {
+    throw "TODO: reconstruct 0x2cb5190";
+}
+// XP2 pending 0x2906890
+GameCore::Game::Instance * c6::initialization::ContextStream::GetGame() {
+    throw "TODO: reconstruct 0x2906890";
+}
+// XP2 pending 0x27226b0
+const GameCore::Game::Instance * c6::initialization::ContextStream::GetGame() const {
+    throw "TODO: reconstruct 0x27226b0";
+}
+// XP2 pending 0x2da4dd0
+GameCore::Tutorial::Instance * c6::initialization::ContextStream::GetTutorial() {
+    throw "TODO: reconstruct 0x2da4dd0";
+}
+// XP2 pending 0x290d880
+GameCore::Tuner::Manager & c6::initialization::ContextStream::GetTuner() {
+    throw "TODO: reconstruct 0x290d880";
+}
+// XP2 pending 0x2d4d8b0
+GameCore::Scripting::Manager & c6::initialization::ContextStream::GetScripting() {
+    throw "TODO: reconstruct 0x2d4d8b0";
+}
+// XP2 pending 0x290cd10
+GameCore::WorldBuilder::Manager & c6::initialization::ContextStream::GetWorldBuilder() {
+    throw "TODO: reconstruct 0x290cd10";
+}
+// XP2 pending 0x290d510
+GameCore::Game::Instance * c6::initialization::ContextStream::CreateGame() {
+    throw "TODO: reconstruct 0x290d510";
+}
+// XP2 pending 0x290d590
+GameCore::Tutorial::Instance * c6::initialization::ContextStream::CreateTutorial() {
+    throw "TODO: reconstruct 0x290d590";
+}
+// XP2 pending 0x290d610
+GameCore::Scripting::Manager * c6::initialization::ContextStream::CreateScriptingManager() {
+    throw "TODO: reconstruct 0x290d610";
+}
+// XP2 pending 0x290d680
+GameCore::WorldBuilder::Manager * c6::initialization::ContextStream::CreateWorldBuilderManager() {
+    throw "TODO: reconstruct 0x290d680";
+}
+// XP2 pending 0x290d6f0
+GameCore::Cache::Context::Instance * c6::initialization::ContextStream::CreateCacheContext() {
+    throw "TODO: reconstruct 0x290d6f0";
+}
+// XP2 pending 0x290cfc0
+void c6::initialization::ContextStream::RegisterAutoArchiveTypes() {
+    throw "TODO: reconstruct 0x290cfc0";
+}
+// XP2 pending 0x290c5d0
+void c6::initialization::ContextStream::UnRegisterAutoArchiveTypes() {
+    throw "TODO: reconstruct 0x290c5d0";
+}
+#endif // XP2 scaffold

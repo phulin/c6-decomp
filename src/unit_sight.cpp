@@ -349,3 +349,31 @@ void Manager::SetCanSeeThroughTerrain(Unit& unit, bool value) {
 }
 
 } // namespace c6::unit_sight
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Sight::Manager
+// XP2 pending 0x2c47a60
+bool c6::unit_sight::Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * origin, const GameCore::Map::Plot::Instance * destination, int dX, int dY, bool firstPlot, bool outerRing) {
+    throw "TODO: reconstruct 0x2c47a60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Sight::PlotEntry
+// XP2 pending 0x2c38670
+c6::unit_sight::PlotEntry::PlotEntry() {
+    throw "TODO: reconstruct 0x2c38670";
+}
+// XP2 pending 0x2c45990
+AutoVariableString c6::unit_sight::PlotEntry::toString() const {
+    throw "TODO: reconstruct 0x2c45990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::SightModifiers
+// XP2 pending 0x2c2cb60
+AutoVariableString c6::unit_sight::SightModifiers::toString() const {
+    throw "TODO: reconstruct 0x2c2cb60";
+}
+#endif // XP2 scaffold

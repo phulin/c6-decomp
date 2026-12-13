@@ -131,3 +131,91 @@ void PlayerDiplomacy::RecordVisibilityLevels(gossip::Manager& manager) const {
 }
 
 } // namespace c6::diplomacy
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Gossip::Manager
+// XP2 pending 0x29b13d0
+const GameCore::Game::Gossip::Manager & c6::gossip::Manager::Get() {
+    throw "TODO: reconstruct 0x29b13d0";
+}
+// XP2 pending 0x29b13f0
+GameCore::Game::Gossip::Manager & c6::gossip::Manager::Edit() {
+    throw "TODO: reconstruct 0x29b13f0";
+}
+// XP2 pending 0x29b1410
+void c6::gossip::Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x29b1410";
+}
+// XP2 pending 0x29b1490
+GameCore::Game::Gossip::Manager * c6::gossip::Manager::CreateComponent() {
+    throw "TODO: reconstruct 0x29b1490";
+}
+// XP2 pending 0x29b1500
+c6::gossip::Manager::Manager() {
+    throw "TODO: reconstruct 0x29b1500";
+}
+// XP2 pending 0x29b1890
+c6::gossip::Manager::~Manager() {
+    throw "TODO: reconstruct 0x29b1890";
+}
+// XP2 pending 0x29b18f0
+c6::gossip::Manager::~Manager() {
+    throw "TODO: reconstruct 0x29b18f0";
+}
+// XP2 pending 0x29b1910
+void c6::gossip::Manager::Initialize(GameCore::Game::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x29b1910";
+}
+// XP2 pending 0x29b1aa0
+void c6::gossip::Manager::Uninitialize() {
+    throw "TODO: reconstruct 0x29b1aa0";
+}
+// XP2 pending 0x29b1b80
+void c6::gossip::Manager::Reset() {
+    throw "TODO: reconstruct 0x29b1b80";
+}
+// XP2 pending 0x29b25d0
+void c6::gossip::Manager::AddGossipItem(GameCore::Game::Gossip::OccurrenceRef pkItem) {
+    throw "TODO: reconstruct 0x29b25d0";
+}
+// XP2 pending 0x29b2c60
+GameCore::Game::Gossip::Occurrence * c6::gossip::Manager::CreateOccurrence(GameCore::GossipTypes eType) {
+    throw "TODO: reconstruct 0x29b2c60";
+}
+// XP2 pending 0x29b2c10
+void c6::gossip::Manager::RegisterType(GameCore::GossipTypes eType, GameCore::Game::Gossip::CreateFunc * pCreate, GameCore::Game::Gossip::SubscribeToSignalsFunc * pSubscribe, GameCore::Game::Gossip::UnsubscribeFromSignalsFunc * pUnsubscribe) {
+    throw "TODO: reconstruct 0x29b2c10";
+}
+// XP2 pending 0x29b1990
+void c6::gossip::Manager::SubscribeToSignals() {
+    throw "TODO: reconstruct 0x29b1990";
+}
+// XP2 pending 0x29b1ac0
+void c6::gossip::Manager::UnsubscribeToSignals() {
+    throw "TODO: reconstruct 0x29b1ac0";
+}
+// XP2 pending 0x29b1f60
+void c6::gossip::Manager::OnTurnStart(const GameCore::Player::Instance *) {
+    throw "TODO: reconstruct 0x29b1f60";
+}
+// XP2 pending 0x29b2670
+void c6::gossip::Manager::ReportGossip(GameCore::Game::Gossip::OccurrenceRef pkItem) {
+    throw "TODO: reconstruct 0x29b2670";
+}
+// XP2 pending 0x29b2420
+void c6::gossip::Manager::SendGossip(GameCore::PlayerTypes ePlayer, const GameCore::Game::Gossip::OccurrenceRef pkItem) {
+    throw "TODO: reconstruct 0x29b2420";
+}
+// XP2 pending 0x29b2840
+bool c6::gossip::Manager::FormatGossip(Localization::String & result, const GameCore::Game::Gossip::OccurrenceRef pkItem, const GameCore::Game::Gossip::TurnVisibility & kVis) const {
+    throw "TODO: reconstruct 0x29b2840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Gossip::TurnVisibility
+// XP2 pending 0x29b38b0
+AutoVariableString c6::gossip::TurnVisibility::toString() const {
+    throw "TODO: reconstruct 0x29b38b0";
+}
+#endif // XP2 scaffold

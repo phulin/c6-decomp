@@ -39,6 +39,16 @@ struct SingleUnit final : Parameters, Unit0 {
     void ReadPayload(std::istream& in, const unit_commands::Codec& codec) override {
         codec.ReadUnit(in, target, modifiers);
     }
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::SharedParameters::SingleUnit
+public:
+    // XP2 declaration 0x2d52040
+    virtual ~SingleUnit();  // virtual slot 0
+    // XP2 declaration 0x2d51f40
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] Hash GetUnitCount(const movement::Formation&);
@@ -74,6 +84,17 @@ struct FormArmy final : BaseHandler {
     std::shared_ptr<Parameters> MakeParameters() const override;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::FormArmy
+public:
+    // XP2 declaration 0x2d81a70
+    virtual ~FormArmy();  // virtual slot 0
+    // XP2 declaration 0x2d81990
+    static c6::formation_commands::FormArmy::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d81810  stock game-access
+    static const c6::formation_commands::FormArmy::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+#endif // XP2 scaffold
 };
 
 struct FormCorps final : BaseHandler {
@@ -87,6 +108,17 @@ struct FormCorps final : BaseHandler {
     std::shared_ptr<Parameters> MakeParameters() const override;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::FormCorps
+public:
+    // XP2 declaration 0x2d82890
+    virtual ~FormCorps();  // virtual slot 0
+    // XP2 declaration 0x2d82880
+    static c6::formation_commands::FormCorps::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d82870  stock game-access
+    static const c6::formation_commands::FormCorps::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+#endif // XP2 scaffold
 };
 
 struct EnterFormation final : BaseHandler {
@@ -100,6 +132,17 @@ struct EnterFormation final : BaseHandler {
     std::shared_ptr<Parameters> MakeParameters() const override;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::EnterFormation
+public:
+    // XP2 declaration 0x2d833e0
+    virtual ~EnterFormation();  // virtual slot 0
+    // XP2 declaration 0x2d833d0
+    static c6::formation_commands::EnterFormation::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d833c0  stock game-access
+    static const c6::formation_commands::EnterFormation::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+#endif // XP2 scaffold
 };
 
 struct ExitFormation final : BaseHandler {
@@ -111,6 +154,13 @@ struct ExitFormation final : BaseHandler {
     static bool MakeRequests(const Manager&, Request&);
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::ExitFormation
+public:
+    // XP2 declaration 0x2d83400
+    virtual ~ExitFormation();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::formation_commands

@@ -23,6 +23,30 @@ struct BaseEffect {
     virtual bool Apply(const Object&) = 0;
     virtual bool Remove(const Object&);
     [[nodiscard]] virtual bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::BaseEffect
+public:
+    // XP2 declaration 0x243bc60
+    BaseEffect();
+    // No separate body
+    BaseEffect(const GameEffects::Effects::BaseEffect &);
+    // No separate body
+    BaseEffect(GameEffects::Effects::BaseEffect &&);
+    // No separate body
+    GameEffects::Effects::BaseEffect & operator=(const GameEffects::Effects::BaseEffect &);
+    // No separate body
+    GameEffects::Effects::BaseEffect & operator=(GameEffects::Effects::BaseEffect &&);
+    // XP2 declaration 0x2430a30
+    // XP2 declaration 0x2431c70
+    virtual ~BaseEffect();  // virtual slot 0
+    // XP2 declaration 0x2327d40
+    virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;  // virtual slot 8
+    // XP2 declaration 0x2327d50
+    virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;  // virtual slot 9
+    // XP2 declaration 0x2327d60
+    virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;  // virtual slot 10
+#endif // XP2 scaffold
 };
 
 Effect BindEffect(const std::shared_ptr<BaseEffect>& effect);
@@ -34,6 +58,17 @@ struct DoNothing final : BaseEffect {
     bool Initialize(const Definition&) override;
     bool Apply(const Object&) override;
     bool SupportsRemove() const override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DoNothing
+public:
+    // XP2 declaration 0x2430a40
+    virtual ~DoNothing();  // virtual slot 0
+    // XP2 declaration 0x243fdf0
+    DoNothing();
+    // XP2 declaration 0x2327d80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AttachmentBindings {
@@ -57,6 +92,25 @@ struct CityEffect : BaseEffect {
     bool Remove(const Object&) override;
     virtual bool Apply(found_city::Record&) = 0;
     virtual bool Remove(found_city::Record&);
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityEffect
+public:
+    // XP2 declaration 0x2468510
+    CityEffect();
+    // No separate body
+    CityEffect(const GameEffects::Effects::CityEffect &);
+    // No separate body
+    CityEffect(GameEffects::Effects::CityEffect &&);
+    // No separate body
+    GameEffects::Effects::CityEffect & operator=(const GameEffects::Effects::CityEffect &);
+    // No separate body
+    GameEffects::Effects::CityEffect & operator=(GameEffects::Effects::CityEffect &&);
+    // XP2 declaration 0x2433b90
+    virtual ~CityEffect();  // virtual slot 0
+    // No separate body
+    virtual bool Apply(GameEffects::CityReference) = 0;  // virtual slot 13
+#endif // XP2 scaffold
 };
 
 struct UnitEffect : BaseEffect {
@@ -68,6 +122,25 @@ struct UnitEffect : BaseEffect {
     virtual bool Remove(const Unit&);
 protected:
     AttachmentBindings& data_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::UnitEffect
+public:
+    // XP2 declaration 0x2424860
+    UnitEffect();
+    // No separate body
+    UnitEffect(const GameEffects::Effects::UnitEffect &);
+    // No separate body
+    UnitEffect(GameEffects::Effects::UnitEffect &&);
+    // No separate body
+    GameEffects::Effects::UnitEffect & operator=(const GameEffects::Effects::UnitEffect &);
+    // No separate body
+    GameEffects::Effects::UnitEffect & operator=(GameEffects::Effects::UnitEffect &&);
+    // XP2 declaration 0x2434e30
+    virtual ~UnitEffect();  // virtual slot 0
+    // No separate body
+    virtual bool Apply(GameEffects::UnitReference) = 0;  // virtual slot 13
+#endif // XP2 scaffold
 };
 
 class AttachModifierEffect final : public BaseEffect {
@@ -83,6 +156,26 @@ private:
     ModifierSystem* system_ = nullptr;
     std::string id_;
     ModifierArguments arguments_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierEffect
+public:
+    // XP2 declaration 0x24d0d00
+    AttachModifierEffect();
+    // No separate body
+    AttachModifierEffect(const GameEffects::Effects::AttachModifierEffect &);
+    // No separate body
+    AttachModifierEffect(GameEffects::Effects::AttachModifierEffect &&);
+    // No separate body
+    GameEffects::Effects::AttachModifierEffect & operator=(const GameEffects::Effects::AttachModifierEffect &);
+    // No separate body
+    GameEffects::Effects::AttachModifierEffect & operator=(GameEffects::Effects::AttachModifierEffect &&);
+    // XP2 declaration 0x2433af0
+    // XP2 declaration 0x2433b20
+    virtual ~AttachModifierEffect();  // virtual slot 0
+    // XP2 declaration 0x235e380
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class AttachModifierIfPromotionClassMatches final : public UnitEffect {
@@ -98,6 +191,18 @@ private:
     ModifierSystem* system_ = nullptr;
     std::string id_;
     std::uint32_t promotion_class_ = UINT32_MAX;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierIfPromotionClassMatches
+public:
+    // XP2 declaration 0x2438740
+    // XP2 declaration 0x2438770
+    virtual ~AttachModifierIfPromotionClassMatches();  // virtual slot 0
+    // XP2 declaration 0x2616e80
+    AttachModifierIfPromotionClassMatches();
+    // XP2 declaration 0x23d8c10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class AttachModifierToMinorCivBonusType final : public BaseEffect {
@@ -112,6 +217,26 @@ private:
     ModifierSystem* system_ = nullptr;
     std::string id_;
     Id bonus_ = -1;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierToMinorCivBonusType
+public:
+    // XP2 declaration 0x2617400
+    AttachModifierToMinorCivBonusType();
+    // No separate body
+    AttachModifierToMinorCivBonusType(const GameEffects::Effects::AttachModifierToMinorCivBonusType &);
+    // No separate body
+    AttachModifierToMinorCivBonusType(GameEffects::Effects::AttachModifierToMinorCivBonusType &&);
+    // No separate body
+    GameEffects::Effects::AttachModifierToMinorCivBonusType & operator=(const GameEffects::Effects::AttachModifierToMinorCivBonusType &);
+    // No separate body
+    GameEffects::Effects::AttachModifierToMinorCivBonusType & operator=(GameEffects::Effects::AttachModifierToMinorCivBonusType &&);
+    // XP2 declaration 0x2438790
+    // XP2 declaration 0x24387c0
+    virtual ~AttachModifierToMinorCivBonusType();  // virtual slot 0
+    // XP2 declaration 0x23d8fe0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class AttachModifierToPlayerType final : public BaseEffect {
@@ -126,6 +251,26 @@ private:
     ModifierSystem* system_ = nullptr;
     std::string id_;
     Id player_ = -1;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierToPlayerType
+public:
+    // XP2 declaration 0x2617980
+    AttachModifierToPlayerType();
+    // No separate body
+    AttachModifierToPlayerType(const GameEffects::Effects::AttachModifierToPlayerType &);
+    // No separate body
+    AttachModifierToPlayerType(GameEffects::Effects::AttachModifierToPlayerType &&);
+    // No separate body
+    GameEffects::Effects::AttachModifierToPlayerType & operator=(const GameEffects::Effects::AttachModifierToPlayerType &);
+    // No separate body
+    GameEffects::Effects::AttachModifierToPlayerType & operator=(GameEffects::Effects::AttachModifierToPlayerType &&);
+    // XP2 declaration 0x24387e0
+    // XP2 declaration 0x2438810
+    virtual ~AttachModifierToPlayerType();  // virtual slot 0
+    // XP2 declaration 0x23d9450
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::modifiers

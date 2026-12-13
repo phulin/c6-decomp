@@ -49,6 +49,13 @@ struct AutomateExplore final : unit_operations::PreviewHandler {
                   unit_operations::Results* = nullptr) const override;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::AutomateExplore
+public:
+    // XP2 declaration 0x2d96450
+    virtual ~AutomateExplore();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Embark final : ops::MoveTo {
@@ -59,6 +66,13 @@ struct Embark final : ops::MoveTo {
     static bool Register(Registry&);
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Embark
+public:
+    // XP2 declaration 0x2d9ccb0
+    virtual ~Embark();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Disembark final : ops::MoveTo {
@@ -69,6 +83,13 @@ struct Disembark final : ops::MoveTo {
     static bool Register(Registry&);
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Disembark
+public:
+    // XP2 declaration 0x2d9cb40
+    virtual ~Disembark();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // Operation-side adapter for the shared SingleUnit payload.
@@ -93,6 +114,17 @@ struct MoveToUnit final : ops::BaseHandler {
     const Map::Plot* GetTargetPlot(const ops::Manager&, const ops::Node&) const override;
     Id CalculateTimer(const ops::Manager&, const ops::Node&, Id base, Id steps) const override;
     bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::MoveToUnit
+public:
+    // XP2 declaration 0x2da51a0
+    virtual ~MoveToUnit();  // virtual slot 0
+    // XP2 declaration 0x2da51c0
+    virtual c6::movement_operations::MoveToUnit::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2da51d0  stock game-access
+    virtual const c6::movement_operations::MoveToUnit::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 struct RouteTo final : ops::BaseHandler {
@@ -111,6 +143,13 @@ struct RouteTo final : ops::BaseHandler {
     const Map::Plot* GetTargetPlot(const ops::Manager&, const ops::Node&) const override;
     Id CalculateTimer(const ops::Manager&, const ops::Node&, Id base, Id steps) const override;
     bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RouteTo
+public:
+    // XP2 declaration 0x2dab6c0
+    virtual ~RouteTo();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct WaitFor final : ops::BaseHandler {
@@ -126,6 +165,13 @@ struct WaitFor final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     static void Insert(ops::Manager& actor, const ops::Manager& target);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::WaitFor
+public:
+    // XP2 declaration 0x2dba4a0
+    virtual ~WaitFor();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct SwapUnits final : ops::BaseHandler {
@@ -140,6 +186,67 @@ struct SwapUnits final : ops::BaseHandler {
     [[nodiscard]] ops::Manager* GetSwapUnit(const ops::Manager*, PlotCoord) const;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SwapUnits
+public:
+    // XP2 declaration 0x2db7e90
+    virtual ~SwapUnits();  // virtual slot 0
+    // XP2 declaration 0x2db7eb0
+    virtual c6::movement_operations::SwapUnits::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2db7ec0  stock game-access
+    virtual const c6::movement_operations::SwapUnits::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 } // namespace c6::movement_operations
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::SharedParameters::Instance
+namespace GameCore::SharedParameters {
+struct Instance {
+public:
+    // XP2 declaration 0x270c0c0
+    Instance(const GameCore::SharedParameters::Instance &);
+    // XP2 declaration 0x2861ac0
+    GameCore::SharedParameters::Instance & operator=(const GameCore::SharedParameters::Instance &);
+    // XP2 declaration 0x2d51cd0
+    // XP2 declaration 0x2d51fd0
+    virtual ~Instance();  // virtual slot 0
+    uint uiModifiers;  // offset 0x8
+    // XP2 declaration 0x21a3950  stock other-body
+    void SetModifiers(uint uiValue);
+    // No separate body
+    virtual bool Read(Serialization::IStream &) = 0;  // virtual slot 2
+    // No separate body
+    virtual bool Write(Serialization::OStream &) const = 0;  // virtual slot 3
+    // No separate body
+    virtual bool Read(const Data::TypedVariantMap &) = 0;  // virtual slot 4
+    // XP2 declaration 0x28199e0
+    virtual bool Write(Data::TypedVariantMap & kParameters) const;  // virtual slot 5
+    // XP2 declaration 0x2d51fe0
+    virtual AutoVariableString toString() const;  // virtual slot 6
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::SharedParameters::Location0
+namespace GameCore::SharedParameters {
+struct Location0 {
+public:
+    // XP2 declaration 0x281ad30
+    Location0();
+    // No separate body
+    void SetAsLocation0(int, int);
+    // No separate body
+    void SetX0(int);
+    // No separate body
+    void SetY0(int);
+protected:
+    GameCore::PlotCoord kLocation0;  // offset 0x0
+};
+}
+#endif // XP2 scaffold

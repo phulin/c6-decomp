@@ -818,3 +818,187 @@ Id Builder::ChangeVisibilityCount(Id player, Id plot, Id delta) {
 }
 
 } // namespace c6::visibility
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Player::Visibility::Instance
+// XP2 pending 0x2bbab70
+c6::visibility::Instance::Instance() {
+    throw "TODO: reconstruct 0x2bbab70";
+}
+// XP2 pending 0x2bbb130
+c6::visibility::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2bbb130";
+}
+// XP2 pending 0x2bbb6d0
+void c6::visibility::Instance::Uninitialize() {
+    throw "TODO: reconstruct 0x2bbb6d0";
+}
+// XP2 pending 0x2bba4c0
+void c6::visibility::Instance::Validate() {
+    throw "TODO: reconstruct 0x2bba4c0";
+}
+// XP2 pending 0x28e04c0
+GameCore::Map::Player::Visibility::Manager & c6::visibility::Instance::GetParent() const {
+    throw "TODO: reconstruct 0x28e04c0";
+}
+// XP2 pending 0x2bbb890
+bool c6::visibility::Instance::IsGroupLayerIndexVisible(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
+    throw "TODO: reconstruct 0x2bbb890";
+}
+// XP2 pending 0x2bba740
+AutoVariableString c6::visibility::Instance::toString() const {
+    throw "TODO: reconstruct 0x2bba740";
+}
+// XP2 pending 0x2bbb740
+c6::visibility::Instance::LayerArray & c6::visibility::Instance::EditGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) {
+    throw "TODO: reconstruct 0x2bbb740";
+}
+// XP2 pending 0x2bbb760
+const c6::visibility::Instance::LayerArray & c6::visibility::Instance::GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
+    throw "TODO: reconstruct 0x2bbb760";
+}
+// XP2 pending 0x2bbb120
+void c6::visibility::Instance::OnLayerDesync(FAutoVariableBase * desyncedVariableBase) {
+    throw "TODO: reconstruct 0x2bbb120";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Player::Visibility::Instance::Layer
+// XP2 pending 0x2bbfb90
+c6::visibility::Instance::Layer::Layer() {
+    throw "TODO: reconstruct 0x2bbfb90";
+}
+// XP2 pending 0x2bbaa40
+c6::visibility::Instance::Layer::~Layer() {
+    throw "TODO: reconstruct 0x2bbaa40";
+}
+// XP2 pending 0x2bba9e0
+bool c6::visibility::Instance::Layer::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2bba9e0";
+}
+// XP2 pending 0x2bba5f0
+bool c6::visibility::Instance::Layer::ReadCountData(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2bba5f0";
+}
+// XP2 pending 0x2bba970
+bool c6::visibility::Instance::Layer::Write(Serialization::OStream & writeTo) const {
+    throw "TODO: reconstruct 0x2bba970";
+}
+// XP2 pending 0x2bba830
+AutoVariableString c6::visibility::Instance::Layer::toString() const {
+    throw "TODO: reconstruct 0x2bba830";
+}
+// XP2 pending 0x2bbab20
+bool c6::visibility::Instance::Layer::WriteCountData(Serialization::OStream & writeTo) const {
+    throw "TODO: reconstruct 0x2bbab20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Player::Visibility::Manager
+// XP2 pending 0x2bc14d0
+c6::visibility::Manager::Manager() {
+    throw "TODO: reconstruct 0x2bc14d0";
+}
+// XP2 pending 0x2bc1510
+c6::visibility::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2bc1510";
+}
+// XP2 pending 0x2bc0fd0
+const GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::GetVisibilityByIndex(uint uiIndex) const {
+    throw "TODO: reconstruct 0x2bc0fd0";
+}
+// XP2 pending 0x2bc5210
+const GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::GetNoVisibilityInstance() const {
+    throw "TODO: reconstruct 0x2bc5210";
+}
+// XP2 pending 0x2bc5230
+const GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::GetAllVisibilityInstance() const {
+    throw "TODO: reconstruct 0x2bc5230";
+}
+// XP2 pending 0x2c91ea0
+bool c6::visibility::Manager::IsValid(int iX, int iY) const {
+    throw "TODO: reconstruct 0x2c91ea0";
+}
+// XP2 pending 0x2c91ec0
+bool c6::visibility::Manager::IsValid(GameCore::PlotCoord kLocation) const {
+    throw "TODO: reconstruct 0x2c91ec0";
+}
+// XP2 pending 0x2c91f00
+bool c6::visibility::Manager::IsValid(uint uiPlotIndex) const {
+    throw "TODO: reconstruct 0x2c91f00";
+}
+// XP2 pending 0x2bc1430
+AutoVariableString c6::visibility::Manager::toString() const {
+    throw "TODO: reconstruct 0x2bc1430";
+}
+// XP2 pending 0x2bc5250
+GameCore::Map::Player::Visibility::Manager & c6::visibility::Manager::GetInstance() {
+    throw "TODO: reconstruct 0x2bc5250";
+}
+// XP2 pending 0x2bc1060
+bool c6::visibility::Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2bc1060";
+}
+// XP2 pending 0x2bc13d0
+void c6::visibility::Manager::Validate() {
+    throw "TODO: reconstruct 0x2bc13d0";
+}
+// XP2 pending 0x2bc1170
+GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::EditVisibilityByIndex(uint uiIndex) {
+    throw "TODO: reconstruct 0x2bc1170";
+}
+// XP2 pending 0x2bc5220
+GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::EditNoVisibilityInstance() {
+    throw "TODO: reconstruct 0x2bc5220";
+}
+// XP2 pending 0x2bc5240
+GameCore::Map::Player::Visibility::Instance & c6::visibility::Manager::EditAllVisibilityInstance() {
+    throw "TODO: reconstruct 0x2bc5240";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis
+// XP2 pending 0x2435f70
+c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::~AdjustPlayerAllAlliancesProvideSharedVis() {
+    throw "TODO: reconstruct 0x2435f70";
+}
+// XP2 pending 0x2585ab0
+c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::AdjustPlayerAllAlliancesProvideSharedVis() {
+    throw "TODO: reconstruct 0x2585ab0";
+}
+// XP2 pending 0x23a59a0
+const char * c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName() {
+    throw "TODO: reconstruct 0x23a59a0";
+}
+// XP2 pending 0x23a59b0
+void c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a59b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AllianceGrantSharedVis
+// XP2 pending 0x24366b0
+c6::visibility::AllianceGrantSharedVis::~AllianceGrantSharedVis() {
+    throw "TODO: reconstruct 0x24366b0";
+}
+// XP2 pending 0x24366e0
+c6::visibility::AllianceGrantSharedVis::~AllianceGrantSharedVis() {
+    throw "TODO: reconstruct 0x24366e0";
+}
+// XP2 pending 0x2597910
+c6::visibility::AllianceGrantSharedVis::AllianceGrantSharedVis() {
+    throw "TODO: reconstruct 0x2597910";
+}
+// XP2 pending 0x23aa050
+const char * c6::visibility::AllianceGrantSharedVis::GetTypeName() {
+    throw "TODO: reconstruct 0x23aa050";
+}
+// XP2 pending 0x23aa060
+void c6::visibility::AllianceGrantSharedVis::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23aa060";
+}
+#endif // XP2 scaffold

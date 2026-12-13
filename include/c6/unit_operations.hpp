@@ -46,6 +46,123 @@ struct Definition {
     [[nodiscard]] Hash GetCollectionIndex() const;
     [[nodiscard]] Hash GetTypeHash() const;
     [[nodiscard]] bool IsHoldCycling() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Definition::UnitOperation
+public:
+    // XP2 declaration 0x2275be0
+    Definition();
+    // XP2 declaration 0x22816d0
+    // XP2 declaration 0x2281770
+    virtual ~Definition();  // virtual slot 0
+    // No separate body
+    Definition(const GameCore::Definition::UnitOperation &);
+    // No separate body
+    Definition(GameCore::Definition::UnitOperation &&);
+    // No separate body
+    GameCore::Definition::UnitOperation & operator=(const GameCore::Definition::UnitOperation &);
+    // No separate body
+    GameCore::Definition::UnitOperation & operator=(GameCore::Definition::UnitOperation &&);
+    // XP2 declaration 0x2324e50
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2275d90
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x2313ed0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x20b4050  stock catalog-id
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2bea350  stock definition
+    int32 GetBaseProbability() const;
+    // XP2 declaration 0x2275da0
+    void SetBaseProbability(int32 baseProbability);
+    // No separate body
+    const char * GetCategoryInUI() const;
+    // XP2 declaration 0x221cfe0
+    void SetCategoryInUI(const char * categoryInUI);
+    // XP2 declaration 0x295c910
+    const char * GetDescription() const;
+    // XP2 declaration 0x221d040
+    void SetDescription(const char * description);
+    // No separate body
+    const char * GetDisabledHelp() const;
+    // XP2 declaration 0x221d060
+    void SetDisabledHelp(const char * disabledHelp);
+    // XP2 declaration 0x2bea3b0  stock definition
+    int32 GetEnemyLevelProbChange() const;
+    // XP2 declaration 0x2275db0
+    void SetEnemyLevelProbChange(int32 enemyLevelProbChange);
+    // XP2 declaration 0x2bea3a0  stock definition
+    int32 GetEnemyProbChange() const;
+    // XP2 declaration 0x2275dc0
+    void SetEnemyProbChange(int32 enemyProbChange);
+    // No separate body
+    const char * GetHelp() const;
+    // XP2 declaration 0x221d0c0
+    void SetHelp(const char * help);
+    // XP2 declaration 0x2275dd0
+    void SetIsHoldCycling(bool holdCycling);
+    // No separate body
+    const char * GetHotkeyId() const;
+    // XP2 declaration 0x221d120
+    void SetHotkeyId(const char * hotkeyId);
+    // No separate body
+    const char * GetIcon() const;
+    // XP2 declaration 0x221d180
+    void SetIcon(const char * icon);
+    // No separate body
+    const char * GetInterfaceMode() const;
+    // XP2 declaration 0x221d1a0
+    void SetInterfaceMode(const char * interfaceMode);
+    // XP2 declaration 0x2bea360  stock definition
+    int32 GetLevelProbChange() const;
+    // XP2 declaration 0x2275df0
+    void SetLevelProbChange(int32 levelProbChange);
+    // XP2 declaration 0x2275e00
+    void SetIsOffensive(bool offensive);
+    // XP2 declaration 0x2704a30
+    const char * GetOperationType() const;
+    // XP2 declaration 0x2c60f70
+    uint32 GetOperationTypeHash() const;
+    // XP2 declaration 0x221d210
+    void SetOperationType(const char * operationType);
+    // No separate body
+    const char * GetPrereqCivic() const;
+    // XP2 declaration 0x221d250
+    void SetPrereqCivic(const char * prereqCivic);
+    // No separate body
+    const char * GetPrereqTech() const;
+    // XP2 declaration 0x221d2c0
+    void SetPrereqTech(const char * prereqTech);
+    // No separate body
+    const char * GetSound() const;
+    // XP2 declaration 0x221d330
+    void SetSound(const char * sound);
+    // No separate body
+    const char * GetTargetDistrict() const;
+    // XP2 declaration 0x221d3a0
+    void SetTargetDistrict(const char * targetDistrict);
+    // XP2 declaration 0x2275e20
+    void SetTurns(int32 turns);
+    // No separate body
+    bool IsVisibleInUI() const;
+    // XP2 declaration 0x2275e30
+    void SetIsVisibleInUI(bool visibleInUI);
+    // No separate body
+    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
+    // XP2 declaration 0x2324e70
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // No separate body
+    const GameCore::Definition::Technology * GetPrereqTechReference() const;
+    // XP2 declaration 0x2324ea0
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x20b3dd0  stock definition
+    const GameCore::Definition::District * GetTargetDistrictReference() const;
+    // XP2 declaration 0x2324ed0
+    void SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference);
+    // XP2 declaration 0x231f010
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
 };
 
 // Load the rows in collection order. The second index is sorted by hash.
@@ -59,6 +176,49 @@ public:
 private:
     std::vector<Definition> rows;
     std::vector<Hash> by_hash;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>
+public:
+    // XP2 declaration 0x2247720
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation> &&);
+    // XP2 declaration 0x22479d0
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x22a6170
+    void clear();
+    // XP2 declaration 0x2313ea0
+    void reserve(uint32_t count);
+    // XP2 declaration 0x2313ee0
+    void push_back(GameCore::Definition::UnitOperation * value);
+    // XP2 declaration 0x231eff0
+    c6::unit_operations::Definitions::iterator begin();
+    // XP2 declaration 0x20e3640
+    c6::unit_operations::Definitions::const_iterator begin() const;
+    // No separate body
+    c6::unit_operations::Definitions::const_iterator cbegin() const;
+    // XP2 declaration 0x231f000
+    c6::unit_operations::Definitions::iterator end();
+    // XP2 declaration 0x20e3650
+    c6::unit_operations::Definitions::const_iterator end() const;
+    // No separate body
+    c6::unit_operations::Definitions::const_iterator cend() const;
+    // No separate body
+    const GameCore::Definition::UnitOperation * AtRow(int32_t) const;
+    // No separate body
+    const GameCore::Definition::UnitOperation * Find(const char *) const;
+    // No separate body
+    int32_t FindIndex(const char *) const;
+    // XP2 declaration 0x20e9bc0  stock catalog-lookup
+    uint32_t GetCount() const;
+#endif // XP2 scaffold
 };
 
 struct Disabled {
@@ -67,6 +227,50 @@ struct Disabled {
     [[nodiscard]] bool IsValidIndex(Hash index) const;
     [[nodiscard]] bool IsOperationDisabled(Id value) const;
     void SetOperationDisabled(Id value, bool disabled);
+
+#if 0 // XP2 scaffold
+// GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void>
+public:
+    // XP2 declaration 0x2c2d520
+    GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> & operator=(const GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> &);
+    // XP2 declaration 0x2c3fc10
+    ~IndexList();
+    // XP2 declaration 0x2c3fd30
+    GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> & operator=(GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>, &GameCore::Definitions::GetUnitOperationDefinitions, void> &&);
+    // XP2 declaration 0x2c3f020
+    IndexList();
+    // No separate body
+    IndexList(const bool &);
+    // No separate body
+    void Initialize(const bool &);
+    // XP2 declaration 0x2c3fb10
+    void Reset();
+    // XP2 declaration 0x2c2c1c0
+    void Reset(const bool & value);
+    // XP2 declaration 0x2c3fcf0
+    const Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > & get() const;
+    // XP2 declaration 0x2c3fbc0
+    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > & edit();
+    // XP2 declaration 0x2c2c740
+    const bool & operator[](int i) const;
+    // XP2 declaration 0x2c2c280
+    bool & operator[](int i);
+    // No separate body
+    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >::const_iterator begin() const;
+    // No separate body
+    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >::const_iterator end() const;
+    // No separate body
+    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >::iterator begin();
+    // No separate body
+    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >::iterator end();
+    // No separate body
+    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >::const_iterator cbegin() const;
+    // No separate body
+    Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >::const_iterator cend() const;
+private:
+    // XP2 declaration 0x2c3fbd0
+    std::__1::enable_if_t<std::is_arithmetic<bool>::value || std::is_same<bool, FixedPoint>::value, void> DoReset<bool>();
+#endif // XP2 scaffold
 };
 
 struct SingleLocation final : ops::Parameters {
@@ -90,6 +294,20 @@ struct BuildParameters final : ops::Parameters {
     Improvements definitions;
     explicit BuildParameters(const builder::World& world) : definitions{world} {}
     bool Read(const Arguments&) override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters
+public:
+    // XP2 declaration 0x2dc3960
+    BuildParameters();
+    // XP2 declaration 0x2dc39f0
+    virtual ~BuildParameters();  // virtual slot 0
+    // XP2 declaration 0x2dc2180
+    virtual bool Write(Data::TypedVariantMap & kParameters) const;  // virtual slot 5
+    // XP2 declaration 0x2dc21a0
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 struct PillageParameters final : ops::Parameters {
@@ -98,6 +316,18 @@ struct PillageParameters final : ops::Parameters {
     Improvements definitions;
     explicit PillageParameters(const builder::World& world) : definitions{world} {}
     bool Read(const Arguments&) override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Pillage::ClassParameters
+public:
+    // XP2 declaration 0x2da5ce0
+    PillageParameters();
+    // XP2 declaration 0x2da5d70
+    virtual ~PillageParameters();  // virtual slot 0
+    // XP2 declaration 0x2da5360
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 struct RepairParameters final : ops::Parameters {
@@ -106,6 +336,22 @@ struct RepairParameters final : ops::Parameters {
     Improvements definitions;
     explicit RepairParameters(const builder::World& world) : definitions{world} {}
     bool Read(const Arguments&) override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Repair::ClassParameters
+public:
+    // XP2 declaration 0x2daa7a0
+    virtual ~RepairParameters();  // virtual slot 0
+    // XP2 declaration 0x2daa710
+    RepairParameters();
+    // No separate body
+    void SetImprovement(GameCore::ImprovementTypes);
+    // No separate body
+    GameCore::ImprovementTypes GetImprovement() const;
+    // XP2 declaration 0x2daa220
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 // Optional dependencies of the reconstructed handlers. All are borrowed.
@@ -234,6 +480,31 @@ struct UnitOperations {
     [[nodiscard]] bool CanStart(Id owner, movement::Id unit, Hash, const Arguments&, bool visible_only,
                                 Results* = nullptr) const;
     void Request(Id owner, movement::Id unit, Hash, const Arguments&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Exports::UnitOperations
+public:
+    // XP2 declaration 0x2c942a0
+    UnitOperations();
+    // XP2 declaration 0x2c942c0
+    ~UnitOperations();
+    // XP2 declaration 0x2c942d0
+    virtual void * QueryInterface(Types::GUID guidInterface);  // virtual slot 0
+protected:
+    // XP2 declaration 0x2c94330
+    virtual void Destroy();  // virtual slot 1
+    // XP2 declaration 0x2c943a0
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c943b0
+    unsigned int DecrementReference();
+    // No separate body
+    unsigned int GetReferenceCount() const;
+public:
+    // XP2 declaration 0x2c94280
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c94290
+    static void * operator new(size_t bytes);
+#endif // XP2 scaffold
 };
 
 void RequestUnitOperation(const Cache&, Id owner, movement::Id unit, Hash, const Arguments&);

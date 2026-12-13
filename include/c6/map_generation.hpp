@@ -27,6 +27,18 @@ struct StartPositions {
     void SetStartPosition(Id plot, Id player);
     void SetStartPosition(Id plot, Leader);
     void SetStartPosition(Id plot, Civilization);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::StartPosInfo
+public:
+    // XP2 declaration 0x2d14250
+    StartPositions();
+    // XP2 declaration 0x2d134e0
+    static GameCore::Map::StartPosInfo None();
+    // No separate body
+    bool operator!=(const GameCore::Map::StartPosInfo &) const;
+#endif // XP2 scaffold
 };
 
 struct MapDefinition {
@@ -75,6 +87,55 @@ struct MapScripts {
     virtual void Unlock() = 0;
 
     [[nodiscard]] Id FindMap(Hash key) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>
+public:
+    // XP2 declaration 0x2246eb0
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map> &&);
+    // XP2 declaration 0x2248ab0
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x22a2660
+    void clear();
+    // XP2 declaration 0x22e40c0
+    void reserve(uint32_t count);
+    // XP2 declaration 0x22e4110
+    void push_back(GameCore::Definition::Map * value);
+    // XP2 declaration 0x2299890
+    c6::initialization::MapScripts::iterator begin();
+    // No separate body
+    c6::initialization::MapScripts::const_iterator begin() const;
+    // No separate body
+    c6::initialization::MapScripts::const_iterator cbegin() const;
+    // XP2 declaration 0x22998a0
+    c6::initialization::MapScripts::iterator end();
+    // No separate body
+    c6::initialization::MapScripts::const_iterator end() const;
+    // No separate body
+    c6::initialization::MapScripts::const_iterator cend() const;
+    // XP2 declaration 0x295bcb0  stock catalog-lookup
+    const GameCore::Definition::Map * At(uint32_t index) const;
+    // XP2 declaration 0x2299c90
+    const GameCore::Definition::Map * AtRow(int32_t rowid) const;
+    // XP2 declaration 0x2974b70  stock catalog-lookup
+    const GameCore::Definition::Map * Find(const char * t) const;
+    // No separate body
+    int32_t FindIndex(uint32_t) const;
+    // No separate body
+    int32_t FindIndex(const char *) const;
+    // XP2 declaration 0x22e4100
+    uint32_t size() const;
+    // XP2 declaration 0x295bca0
+    uint32_t GetCount() const;
+#endif // XP2 scaffold
 };
 
 struct Generator {
@@ -104,6 +165,15 @@ private:
     Initializer& game;
     MapScripts* host;
     MapLua* state = nullptr;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Generator
+private:
+    // No separate body
+    Generator(const GameCore::Map::Generator &);
+    // No separate body
+    GameCore::Map::Generator & operator=(const GameCore::Map::Generator &);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::initialization

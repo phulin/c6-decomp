@@ -175,3 +175,51 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceTradeRoutes
+// XP2 test 0x25642e0
+void test_0x25642e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25642e0";
+}
+// XP2 test 0x239a210
+void test_0x239a210() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x239a210";
+}
+// XP2 test 0x239a300
+void test_0x239a300() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x239a300";
+}
+// XP2 test 0x239a330
+void test_0x239a330() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x239a330";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyTradeRoutes
+// XP2 test 0x2569e60
+void test_0x2569e60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2569e60";
+}
+// XP2 test 0x239cf90
+void test_0x239cf90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x239cf90";
+}
+// XP2 test 0x239d080
+void test_0x239d080() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x239d080";
+}
+// XP2 test 0x239d0b0
+void test_0x239d0b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x239d0b0";
+}
+#endif // XP2 scaffold

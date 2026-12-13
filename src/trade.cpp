@@ -2656,3 +2656,163 @@ void Manager::Bind(CityYields& yields) {
 }
 
 } // namespace c6::trade
+
+#if 0 // XP2 scaffold
+// GameCore::City::Trade
+// XP2 pending 0x20e0370
+c6::trade::CityTrade::CityTrade(const GameCore::City::Trade &) {
+    throw "TODO: reconstruct 0x20e0370";
+}
+// XP2 pending 0x28b3840
+GameCore::City::Trade & c6::trade::CityTrade::operator=(const GameCore::City::Trade &) {
+    throw "TODO: reconstruct 0x28b3840";
+}
+// XP2 pending 0x28c7c20
+c6::trade::CityTrade::~CityTrade() {
+    throw "TODO: reconstruct 0x28c7c20";
+}
+// XP2 pending 0x28c8850
+AutoVariableString c6::trade::CityTrade::toString() const {
+    throw "TODO: reconstruct 0x28c8850";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Trade
+// XP2 pending 0x2b33cd0
+c6::trade::Player::~Player() {
+    throw "TODO: reconstruct 0x2b33cd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Edge
+// XP2 pending 0x2bf8c30
+c6::trade::Edge::~Edge() {
+    throw "TODO: reconstruct 0x2bf8c30";
+}
+// XP2 pending 0x2bf8150
+void c6::trade::Edge::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2bf8150";
+}
+// XP2 pending 0x2bf83c0
+void c6::trade::Edge::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2bf83c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Graph
+// XP2 pending 0x2bf9940
+c6::trade::Graph::~Graph() {
+    throw "TODO: reconstruct 0x2bf9940";
+}
+// XP2 pending 0x2bfbc80
+FAutoArchive * c6::trade::Graph::CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    throw "TODO: reconstruct 0x2bfbc80";
+}
+// XP2 pending 0x2bfbdc0
+bool c6::trade::Graph::DestroyEdge(FAutoArchiveHeader & destroyArchive) {
+    throw "TODO: reconstruct 0x2bfbdc0";
+}
+// XP2 pending 0x2bfbec0
+void c6::trade::Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
+    throw "TODO: reconstruct 0x2bfbec0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Manager
+// XP2 pending 0x2c051d0
+const GameCore::Trade::Manager & c6::trade::Manager::Get() {
+    throw "TODO: reconstruct 0x2c051d0";
+}
+// XP2 pending 0x2c05290
+GameCore::Trade::Manager * c6::trade::Manager::CreateComponent() {
+    throw "TODO: reconstruct 0x2c05290";
+}
+// XP2 pending 0x2c05570
+c6::trade::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c05570";
+}
+// XP2 pending 0x2c0bf20
+FAutoArchive * c6::trade::Manager::CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    throw "TODO: reconstruct 0x2c0bf20";
+}
+// XP2 pending 0x2c0bf50
+bool c6::trade::Manager::DestroyEdge(FAutoArchiveHeader & destroyArchive) {
+    throw "TODO: reconstruct 0x2c0bf50";
+}
+// XP2 pending 0x2c0bf70
+void c6::trade::Manager::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
+    throw "TODO: reconstruct 0x2c0bf70";
+}
+// XP2 pending 0x2c055e0
+void c6::trade::Manager::InitializeLogging() const {
+    throw "TODO: reconstruct 0x2c055e0";
+}
+// XP2 pending 0x2c06420
+void c6::trade::Manager::LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const {
+    throw "TODO: reconstruct 0x2c06420";
+}
+// XP2 pending 0x2c0bf90
+void c6::trade::Manager::LogRouteEnded(GameCore::Trade::RouteEndedReason reason, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const {
+    throw "TODO: reconstruct 0x2c0bf90";
+}
+// XP2 pending 0x2c0c740
+void c6::trade::Manager::LogEvent(const char * sEvent, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const char * sOtherInfo) const {
+    throw "TODO: reconstruct 0x2c0c740";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::PathTransportationFeatures
+// XP2 pending 0x2c0d710
+c6::trade::Features::Features() {
+    throw "TODO: reconstruct 0x2c0d710";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Route
+// XP2 pending 0x2bfd630
+GameCore::Trade::Route & c6::trade::Route::operator=(const GameCore::Trade::Route &) {
+    throw "TODO: reconstruct 0x2bfd630";
+}
+// XP2 pending 0x2c03d10
+c6::trade::Route::Route(const GameCore::Trade::Route &) {
+    throw "TODO: reconstruct 0x2c03d10";
+}
+// XP2 pending 0x2c116d0
+c6::trade::Route::Route() {
+    throw "TODO: reconstruct 0x2c116d0";
+}
+// XP2 pending 0x2c117a0
+c6::trade::Route::~Route() {
+    throw "TODO: reconstruct 0x2c117a0";
+}
+// XP2 pending 0x2c11a50
+AutoVariableString c6::trade::Route::toString() const {
+    throw "TODO: reconstruct 0x2c11a50";
+}
+// XP2 pending 0x2c11b40
+String::Basic c6::trade::Route::toLogString() const {
+    throw "TODO: reconstruct 0x2c11b40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Vertex
+// XP2 pending 0x2bf7f10
+void c6::trade::Vertex::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2bf7f10";
+}
+// XP2 pending 0x2bf7f90
+void c6::trade::Vertex::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2bf7f90";
+}
+// XP2 pending 0x2bf8580
+AutoVariableString c6::trade::Vertex::toString() const {
+    throw "TODO: reconstruct 0x2bf8580";
+}
+#endif // XP2 scaffold

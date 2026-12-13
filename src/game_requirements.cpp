@@ -236,3 +236,147 @@ bool GameConditions::Register(modifiers::RequirementSystem& system, std::uint32_
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CivilizationLevel
+// XP2 pending 0x2435020
+c6::requirements::CivilizationLevel::~CivilizationLevel() {
+    throw "TODO: reconstruct 0x2435020";
+}
+// XP2 pending 0x2506140
+c6::requirements::CivilizationLevel::CivilizationLevel() {
+    throw "TODO: reconstruct 0x2506140";
+}
+// XP2 pending 0x2377b50
+void c6::requirements::CivilizationLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2377b50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::GameEraAtLeastExpansion
+// XP2 pending 0x25b2530
+c6::requirements::GameEraAtLeastExpansion::GameEraAtLeastExpansion() {
+    throw "TODO: reconstruct 0x25b2530";
+}
+// XP2 pending 0x23b4f30
+c6::requirements::GameEraAtLeastExpansion::~GameEraAtLeastExpansion() {
+    throw "TODO: reconstruct 0x23b4f30";
+}
+// XP2 pending 0x23b4f90
+c6::requirements::GameEraAtLeastExpansion::~GameEraAtLeastExpansion() {
+    throw "TODO: reconstruct 0x23b4f90";
+}
+// XP2 pending 0x23b4de0
+void c6::requirements::GameEraAtLeastExpansion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4de0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::GameEraAtMostExpansion
+// XP2 pending 0x25b2d40
+c6::requirements::GameEraAtMostExpansion::GameEraAtMostExpansion() {
+    throw "TODO: reconstruct 0x25b2d40";
+}
+// XP2 pending 0x23b51b0
+c6::requirements::GameEraAtMostExpansion::~GameEraAtMostExpansion() {
+    throw "TODO: reconstruct 0x23b51b0";
+}
+// XP2 pending 0x23b5210
+c6::requirements::GameEraAtMostExpansion::~GameEraAtMostExpansion() {
+    throw "TODO: reconstruct 0x23b5210";
+}
+// XP2 pending 0x23b5060
+void c6::requirements::GameEraAtMostExpansion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b5060";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::GameEraIs
+// XP2 pending 0x25b3550
+c6::requirements::GameEraIs::GameEraIs() {
+    throw "TODO: reconstruct 0x25b3550";
+}
+// XP2 pending 0x23b5430
+c6::requirements::GameEraIs::~GameEraIs() {
+    throw "TODO: reconstruct 0x23b5430";
+}
+// XP2 pending 0x23b5490
+c6::requirements::GameEraIs::~GameEraIs() {
+    throw "TODO: reconstruct 0x23b5490";
+}
+// XP2 pending 0x23b52e0
+void c6::requirements::GameEraIs::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b52e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::GameHasCivilizationOrLeaderTrait
+// XP2 pending 0x25b3d50
+c6::requirements::GameHasCivilizationOrLeaderTrait::GameHasCivilizationOrLeaderTrait() {
+    throw "TODO: reconstruct 0x25b3d50";
+}
+// XP2 pending 0x23b5610
+c6::requirements::GameHasCivilizationOrLeaderTrait::~GameHasCivilizationOrLeaderTrait() {
+    throw "TODO: reconstruct 0x23b5610";
+}
+// XP2 pending 0x23b5560
+void c6::requirements::GameHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b5560";
+}
+// XP2 pending 0x23b5570
+void c6::requirements::GameHasCivilizationOrLeaderTrait::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x23b5570";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::MapHasFeature
+// XP2 pending 0x24350e0
+c6::requirements::MapHasFeature::~MapHasFeature() {
+    throw "TODO: reconstruct 0x24350e0";
+}
+// XP2 pending 0x2511de0
+c6::requirements::MapHasFeature::MapHasFeature() {
+    throw "TODO: reconstruct 0x2511de0";
+}
+// XP2 pending 0x237ad30
+void c6::requirements::MapHasFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237ad30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait
+// XP2 pending 0x25210d0
+c6::requirements::PlayerHasCivilizationOrLeaderTrait::PlayerHasCivilizationOrLeaderTrait() {
+    throw "TODO: reconstruct 0x25210d0";
+}
+// XP2 pending 0x2380320
+c6::requirements::PlayerHasCivilizationOrLeaderTrait::~PlayerHasCivilizationOrLeaderTrait() {
+    throw "TODO: reconstruct 0x2380320";
+}
+// XP2 pending 0x2380280
+void c6::requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2380280";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsSameSex
+// XP2 pending 0x2437170
+c6::requirements::PlayerIsSameSex::~PlayerIsSameSex() {
+    throw "TODO: reconstruct 0x2437170";
+}
+// XP2 pending 0x25cb650
+c6::requirements::PlayerIsSameSex::PlayerIsSameSex() {
+    throw "TODO: reconstruct 0x25cb650";
+}
+// XP2 pending 0x23bfd10
+void c6::requirements::PlayerIsSameSex::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bfd10";
+}
+#endif // XP2 scaffold

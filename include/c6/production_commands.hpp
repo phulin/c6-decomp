@@ -55,6 +55,15 @@ struct BuildingProduction final : BaseHandler {
     bool CanAddProduction(const initialization::StartingUnit&, Int building, Int& percent) const;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::BuildingProduction
+public:
+    // XP2 declaration 0x2d7ef50
+    virtual ~BuildingProduction();  // virtual slot 0
+    // XP2 declaration 0x2d7ea10
+    static GameCore::UnitCommandTypes GetCommandType();
+#endif // XP2 scaffold
 };
 
 struct DistrictProduction : BaseHandler {
@@ -66,6 +75,13 @@ struct DistrictProduction : BaseHandler {
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::DistrictProduction
+public:
+    // XP2 declaration 0x2d805f0
+    virtual ~DistrictProduction();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct XP2DistrictProduction final : DistrictProduction {
@@ -75,6 +91,13 @@ struct XP2DistrictProduction final : DistrictProduction {
     bool CanAddProduction(const initialization::StartingUnit&, Int district, Int& percent) const;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::DistrictProduction
+public:
+    // XP2 declaration 0x2d93750
+    virtual ~XP2DistrictProduction();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct ProjectProduction final : BaseHandler {
@@ -86,6 +109,13 @@ struct ProjectProduction final : BaseHandler {
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::ProjectProduction
+public:
+    // XP2 declaration 0x2d8f8f0
+    virtual ~ProjectProduction();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct WonderProduction final : BaseHandler {
@@ -97,6 +127,13 @@ struct WonderProduction final : BaseHandler {
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::WonderProduction
+public:
+    // XP2 declaration 0x2d92750
+    virtual ~WonderProduction();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct HarvestWonder final : BaseHandler {
@@ -108,6 +145,13 @@ struct HarvestWonder final : BaseHandler {
     using BaseHandler::MakeRequest;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::HarvestWonder
+public:
+    // XP2 declaration 0x2d83920
+    virtual ~HarvestWonder();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::production_commands

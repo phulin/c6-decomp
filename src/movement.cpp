@@ -2794,3 +2794,183 @@ void Player::FinishFormationMoves(Id id, Reporter& reports) {
 }
 
 }  // namespace c6::movement
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Planning::PlotsOnly
+// XP2 pending 0x21b78b0
+c6::movement::PlotsOnly::PlotsOnly() {
+    throw "TODO: reconstruct 0x21b78b0";
+}
+// XP2 pending 0x21b78c0
+c6::movement::PlotsOnly::~PlotsOnly() {
+    throw "TODO: reconstruct 0x21b78c0";
+}
+// XP2 pending 0x213cd30
+c6::movement::PlotsOnly::iterator c6::movement::PlotsOnly::begin() {
+    throw "TODO: reconstruct 0x213cd30";
+}
+// XP2 pending 0x213cd40
+c6::movement::PlotsOnly::iterator c6::movement::PlotsOnly::end() {
+    throw "TODO: reconstruct 0x213cd40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Formation::Instance
+// XP2 pending 0x293bdf0
+c6::movement::Formation::~Formation() {
+    throw "TODO: reconstruct 0x293bdf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Formation::Movement
+// XP2 pending 0x2945f30
+GameCore::Formation::Movement::~Movement() {
+    throw "TODO: reconstruct 0x2945f30";
+}
+// XP2 pending 0x26b0db0
+int GameCore::Formation::Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers) {
+    throw "TODO: reconstruct 0x26b0db0";
+}
+// XP2 pending 0x2142ae0
+GameCore::Formation::Movement & GameCore::Formation::Movement::GetInstance() {
+    throw "TODO: reconstruct 0x2142ae0";
+}
+// XP2 pending 0x2949ce0
+int GameCore::Formation::Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
+    throw "TODO: reconstruct 0x2949ce0";
+}
+// XP2 pending 0x2949f10
+int GameCore::Formation::Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder) {
+    throw "TODO: reconstruct 0x2949f10";
+}
+// XP2 pending 0x2949050
+bool GameCore::Formation::Movement::ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
+    throw "TODO: reconstruct 0x2949050";
+}
+// XP2 pending 0x2949840
+bool GameCore::Formation::Movement::CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
+    throw "TODO: reconstruct 0x2949840";
+}
+// XP2 pending 0x29498d0
+void GameCore::Formation::Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers) {
+    throw "TODO: reconstruct 0x29498d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Formation::MovementPathFinder
+// XP2 pending 0x294b940
+c6::movement::MovementPathFinder::~MovementPathFinder() {
+    throw "TODO: reconstruct 0x294b940";
+}
+// XP2 pending 0x294b950
+c6::movement::MovementPathFinder::~MovementPathFinder() {
+    throw "TODO: reconstruct 0x294b950";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::Instance
+// XP2 pending 0x2a50340
+c6::movement::TwoLayer::TwoLayer() {
+    throw "TODO: reconstruct 0x2a50340";
+}
+// XP2 pending 0x2a50500
+c6::movement::TwoLayer::~TwoLayer() {
+    throw "TODO: reconstruct 0x2a50500";
+}
+// XP2 pending 0x2a50570
+c6::movement::TwoLayer::~TwoLayer() {
+    throw "TODO: reconstruct 0x2a50570";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::TwoLayer
+// XP2 pending 0x2a53e80
+c6::movement::TwoLayer::~TwoLayer() {
+    throw "TODO: reconstruct 0x2a53e80";
+}
+// XP2 pending 0x2a53ec0
+c6::movement::TwoLayer::~TwoLayer() {
+    throw "TODO: reconstruct 0x2a53ec0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::WorkingNode
+// XP2 pending 0x2a545d0
+c6::movement::PathNode::~PathNode() {
+    throw "TODO: reconstruct 0x2a545d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Formations
+// XP2 pending 0x2b04de0
+c6::movement::Formations::~Formations() {
+    throw "TODO: reconstruct 0x2b04de0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Movement::Instance
+// XP2 pending 0x2beefe0
+c6::movement::Step::~Step() {
+    throw "TODO: reconstruct 0x2beefe0";
+}
+// XP2 pending 0x2becea0
+c6::movement::Step::Step() {
+    throw "TODO: reconstruct 0x2becea0";
+}
+// XP2 pending 0x2bece70
+bool c6::movement::Step::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bece70";
+}
+// XP2 pending 0x2bece90
+bool c6::movement::Step::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bece90";
+}
+// XP2 pending 0x2bef000
+uint c6::movement::Step::GetID() const {
+    throw "TODO: reconstruct 0x2bef000";
+}
+// XP2 pending 0x2becf10
+void c6::movement::Step::Uninitialize() {
+    throw "TODO: reconstruct 0x2becf10";
+}
+// XP2 pending 0x2beced0
+void c6::movement::Step::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2beced0";
+}
+// XP2 pending 0x2becee0
+void c6::movement::Step::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2becee0";
+}
+// XP2 pending 0x2bed340
+bool c6::movement::Step::IsInEnemyZOC(GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain, GameCore::ReligionTypes eReligion, GameCore::LayeredPlotCoord kLocation, GameCore::PlotCoord kFinalDestinationLocation, bool bWillBeStacked) {
+    throw "TODO: reconstruct 0x2bed340";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Players::Shared::Instance
+// XP2 pending 0x26ae6b0
+c6::movement::Placement::Placement() {
+    throw "TODO: reconstruct 0x26ae6b0";
+}
+// XP2 pending 0x26ae740
+const char * c6::movement::Placement::GetAgendaName(const char * szAgendaModifierID) {
+    throw "TODO: reconstruct 0x26ae740";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::MovementModifiers
+// XP2 pending 0x2c2cac0
+AutoVariableString c6::movement::MovementModifiers::toString() const {
+    throw "TODO: reconstruct 0x2c2cac0";
+}
+#endif // XP2 scaffold

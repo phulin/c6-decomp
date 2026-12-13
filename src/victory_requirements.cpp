@@ -199,3 +199,87 @@ void PlayerIsCloseToVictory::OnTurnStart(const PlayerView* player) {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasHighestRankInAnyVictory
+// XP2 pending 0x25c64b0
+c6::requirements::PlayerHasHighestRankInAnyVictory::PlayerHasHighestRankInAnyVictory() {
+    throw "TODO: reconstruct 0x25c64b0";
+}
+// XP2 pending 0x23bde00
+c6::requirements::PlayerHasHighestRankInAnyVictory::~PlayerHasHighestRankInAnyVictory() {
+    throw "TODO: reconstruct 0x23bde00";
+}
+// XP2 pending 0x23bde60
+c6::requirements::PlayerHasHighestRankInAnyVictory::~PlayerHasHighestRankInAnyVictory() {
+    throw "TODO: reconstruct 0x23bde60";
+}
+// XP2 pending 0x23bdd40
+void c6::requirements::PlayerHasHighestRankInAnyVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bdd40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasScienceVP
+// XP2 pending 0x2631c80
+c6::requirements::PlayerHasScienceVP::PlayerHasScienceVP() {
+    throw "TODO: reconstruct 0x2631c80";
+}
+// XP2 pending 0x23f3600
+c6::requirements::PlayerHasScienceVP::~PlayerHasScienceVP() {
+    throw "TODO: reconstruct 0x23f3600";
+}
+// XP2 pending 0x23f3660
+c6::requirements::PlayerHasScienceVP::~PlayerHasScienceVP() {
+    throw "TODO: reconstruct 0x23f3660";
+}
+// XP2 pending 0x23f3390
+void c6::requirements::PlayerHasScienceVP::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f3390";
+}
+// XP2 pending 0x23f3440
+void c6::requirements::PlayerHasScienceVP::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x23f3440";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsCloseToVictory
+// XP2 pending 0x252d500
+c6::requirements::PlayerIsCloseToVictory::PlayerIsCloseToVictory() {
+    throw "TODO: reconstruct 0x252d500";
+}
+// XP2 pending 0x2385f10
+c6::requirements::PlayerIsCloseToVictory::~PlayerIsCloseToVictory() {
+    throw "TODO: reconstruct 0x2385f10";
+}
+// XP2 pending 0x2385f70
+c6::requirements::PlayerIsCloseToVictory::~PlayerIsCloseToVictory() {
+    throw "TODO: reconstruct 0x2385f70";
+}
+// XP2 pending 0x2386050
+void c6::requirements::PlayerIsCloseToVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2386050";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TouristsExceedStaycationers
+// XP2 pending 0x2554c80
+c6::requirements::TouristsExceedStaycationers::TouristsExceedStaycationers() {
+    throw "TODO: reconstruct 0x2554c80";
+}
+// XP2 pending 0x2395c60
+c6::requirements::TouristsExceedStaycationers::~TouristsExceedStaycationers() {
+    throw "TODO: reconstruct 0x2395c60";
+}
+// XP2 pending 0x2395cc0
+c6::requirements::TouristsExceedStaycationers::~TouristsExceedStaycationers() {
+    throw "TODO: reconstruct 0x2395cc0";
+}
+// XP2 pending 0x2395ba0
+void c6::requirements::TouristsExceedStaycationers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2395ba0";
+}
+#endif // XP2 scaffold

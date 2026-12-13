@@ -180,3 +180,39 @@ void WorldEffects::ChangeDiplomaticFavor(Id player, Id amount, Id reason) {
 bool WorldEffects::HasDiscussions() const { return host && host->HasDiscussions(); }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Component::IInstance
+// XP2 pending 0x2a42660
+c6::components::MapComponent::MapComponent(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2a42660";
+}
+// XP2 pending 0x2a42680
+c6::components::MapComponent::~MapComponent() {
+    throw "TODO: reconstruct 0x2a42680";
+}
+// XP2 pending 0x2a42690
+c6::components::MapComponent::~MapComponent() {
+    throw "TODO: reconstruct 0x2a42690";
+}
+// XP2 pending 0x2a426b0
+void c6::components::MapComponent::Update() {
+    throw "TODO: reconstruct 0x2a426b0";
+}
+// XP2 pending 0x2a426c0
+bool c6::components::MapComponent::RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {
+    throw "TODO: reconstruct 0x2a426c0";
+}
+// XP2 pending 0x2a426d0
+bool c6::components::MapComponent::InitializeVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {
+    throw "TODO: reconstruct 0x2a426d0";
+}
+// XP2 pending 0x2a426e0
+bool c6::components::MapComponent::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
+    throw "TODO: reconstruct 0x2a426e0";
+}
+// XP2 pending 0x2a426f0
+bool c6::components::MapComponent::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2a426f0";
+}
+#endif // XP2 scaffold

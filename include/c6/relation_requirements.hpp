@@ -56,6 +56,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCultureBombed(Int owner, Int previous);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CultureBombed
+public:
+    // XP2 declaration 0x25088a0
+    CultureBombed();
+    // XP2 declaration 0x2378240
+    // XP2 declaration 0x23782a0
+    virtual ~CultureBombed();  // virtual slot 0
+    // XP2 declaration 0x2378170
+    static const char * GetTypeName();
+    // XP2 declaration 0x2378180
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerHasMet final : public RelationRequirement {
@@ -64,6 +78,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayersMet(View, View);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasMet
+public:
+    // XP2 declaration 0x25265a0
+    PlayerHasMet();
+    // XP2 declaration 0x2383650
+    // XP2 declaration 0x23836b0
+    virtual ~PlayerHasMet();  // virtual slot 0
+    // XP2 declaration 0x2383580
+    static const char * GetTypeName();
+    // XP2 declaration 0x2383590
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerMetXTurnsAgo final : public RelationRequirement {
@@ -76,6 +104,20 @@ public:
     void OnPlayerTurnStarted(const PlayerView*);
 private:
     Int turns_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerMetXTurnsAgo
+public:
+    // XP2 declaration 0x2533f40
+    PlayerMetXTurnsAgo();
+    // XP2 declaration 0x2387c60
+    // XP2 declaration 0x2387ce0
+    virtual ~PlayerMetXTurnsAgo();  // virtual slot 0
+    // XP2 declaration 0x2387a70
+    static const char * GetTypeName();
+    // XP2 declaration 0x2387a80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerAtWarAndHaveMet final : public RelationRequirement {
@@ -86,6 +128,20 @@ public:
     void OnPlayerMet(View, View);
     void OnWarDeclared(View, View, Int);
     void OnPeaceDeclared(View, View);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerAtWarAndHaveMet
+public:
+    // XP2 declaration 0x25b9b00
+    PlayerAtWarAndHaveMet();
+    // XP2 declaration 0x23b7590
+    // XP2 declaration 0x23b7640
+    virtual ~PlayerAtWarAndHaveMet();  // virtual slot 0
+    // XP2 declaration 0x23b7390
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b73a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerIsAtPeace final : public RelationRequirement {
@@ -99,6 +155,20 @@ public:
     void OnTurnStarted(const PlayerView*);
 private:
     Int minimum_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsAtPeace
+public:
+    // XP2 declaration 0x25c7cf0
+    PlayerIsAtPeace();
+    // XP2 declaration 0x23be940
+    // XP2 declaration 0x23bea10
+    virtual ~PlayerIsAtPeace();  // virtual slot 0
+    // XP2 declaration 0x23be650
+    static const char * GetTypeName();
+    // XP2 declaration 0x23be660
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerIsAtPeaceWithAllMajors final : public RelationRequirement {
@@ -108,6 +178,20 @@ public:
     State Test() override;
     void OnWarDeclared(View, View, Int);
     void OnPeaceDeclared(View, View);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors
+public:
+    // XP2 declaration 0x25c8560
+    PlayerIsAtPeaceWithAllMajors();
+    // XP2 declaration 0x23bee00
+    // XP2 declaration 0x23beeb0
+    virtual ~PlayerIsAtPeaceWithAllMajors();  // virtual slot 0
+    // XP2 declaration 0x23bec40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bec50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerIsAtWar final : public RelationRequirement {
@@ -118,6 +202,20 @@ public:
     void OnWar(View, View);
 private:
     Int owner_ = -1;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsAtWar
+public:
+    // XP2 declaration 0x25c8db0
+    PlayerIsAtWar();
+    // XP2 declaration 0x23bf1a0
+    // XP2 declaration 0x23bf220
+    virtual ~PlayerIsAtWar();  // virtual slot 0
+    // XP2 declaration 0x23bf000
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bf010
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerHasActiveAllianceOfAtLeastLevel final : public RelationRequirement {
@@ -129,6 +227,20 @@ public:
     void OnAllianceUpdated(Int, Int);
 private:
     Int level_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel
+public:
+    // XP2 declaration 0x25c0ec0
+    PlayerHasActiveAllianceOfAtLeastLevel();
+    // XP2 declaration 0x23bbbb0
+    // XP2 declaration 0x23bbc60
+    virtual ~PlayerHasActiveAllianceOfAtLeastLevel();  // virtual slot 0
+    // XP2 declaration 0x23bbc80
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bbc90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerAllianceLevelWithPlayer final : public RelationRequirement {
@@ -140,6 +252,20 @@ public:
     void OnAllianceLevelIncreased(Int, Int, Int);
 private:
     Int level_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerAllianceLevelWithPlayer
+public:
+    // XP2 declaration 0x25b86b0
+    PlayerAllianceLevelWithPlayer();
+    // XP2 declaration 0x23b6e60
+    // XP2 declaration 0x23b6ec0
+    virtual ~PlayerAllianceLevelWithPlayer();  // virtual slot 0
+    // XP2 declaration 0x23b6ee0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b6ef0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerHasManyAlliances final : public RelationRequirement {
@@ -153,6 +279,20 @@ public:
 private:
     Int minimum_;
     bool fewer_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasManyAlliances
+public:
+    // XP2 declaration 0x25c6cc0
+    PlayerHasManyAlliances();
+    // XP2 declaration 0x23be290
+    // XP2 declaration 0x23be2f0
+    virtual ~PlayerHasManyAlliances();  // virtual slot 0
+    // XP2 declaration 0x23be100
+    static const char * GetTypeName();
+    // XP2 declaration 0x23be110
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct WarQueries {
@@ -173,6 +313,20 @@ public:
     void OnCityChanged(const WorkerCityID&);
 private:
     WarQueries& data_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsNeighbor
+public:
+    // XP2 declaration 0x252f510
+    PlayerIsNeighbor();
+    // XP2 declaration 0x2386530
+    // XP2 declaration 0x23865b0
+    virtual ~PlayerIsNeighbor();  // virtual slot 0
+    // XP2 declaration 0x2386520
+    static const char * GetTypeName();
+    // XP2 declaration 0x23865d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerAtWarWithNeighbor final : public RelationRequirement {
@@ -184,6 +338,20 @@ public:
     void OnWarStateChanged(View, View);
 private:
     WarQueries& data_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerAtWarWithNeighbor
+public:
+    // XP2 declaration 0x25bab70
+    PlayerAtWarWithNeighbor();
+    // XP2 declaration 0x23b7ce0
+    // XP2 declaration 0x23b7d60
+    virtual ~PlayerAtWarWithNeighbor();  // virtual slot 0
+    // XP2 declaration 0x23b7b80
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b7b90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct DeclarationOptions {
@@ -204,6 +372,20 @@ private:
     WarQueries& data_;
     DeclarationOptions options_;
     Int opponent_ = -1, type_ = -1;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerDeclaredWar
+public:
+    // XP2 declaration 0x25bdcc0
+    PlayerDeclaredWar();
+    // XP2 declaration 0x23b9730
+    // XP2 declaration 0x23b97b0
+    virtual ~PlayerDeclaredWar();  // virtual slot 0
+    // XP2 declaration 0x23b9420
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b9430
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerDealEnacted final : public RelationRequirement {
@@ -213,6 +395,18 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnDealEnacted(Int, Int, const deals::Instance&);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerDealEnacted
+public:
+    // XP2 declaration 0x2519570
+    PlayerDealEnacted();
+    // XP2 declaration 0x237d1a0
+    // XP2 declaration 0x237d200
+    virtual ~PlayerDealEnacted();  // virtual slot 0
+    // XP2 declaration 0x237d0e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerTurnStarted final : public RelationRequirement {
@@ -222,6 +416,18 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerTurnStart(const PlayerView*);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerTurnStarted
+public:
+    // XP2 declaration 0x2537a10
+    PlayerTurnStarted();
+    // XP2 declaration 0x2389370
+    // XP2 declaration 0x23893d0
+    virtual ~PlayerTurnStarted();  // virtual slot 0
+    // XP2 declaration 0x23892b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerWithShieldOrOnIt final : public RelationRequirement {
@@ -235,6 +441,18 @@ public:
     void OnPlayerTurnStart(const PlayerView*);
 private:
     Int minimum_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerWithShieldOrOnIt
+public:
+    // XP2 declaration 0x2538a20
+    PlayerWithShieldOrOnIt();
+    // XP2 declaration 0x23897a0
+    // XP2 declaration 0x2389820
+    virtual ~PlayerWithShieldOrOnIt();  // virtual slot 0
+    // XP2 declaration 0x23895d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements

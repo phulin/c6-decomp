@@ -299,3 +299,263 @@ State PlayerIsReligionFounder::Test() {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityFollowsPantheon
+// XP2 pending 0x24fe310
+c6::requirements::CityFollowsPantheon::CityFollowsPantheon() {
+    throw "TODO: reconstruct 0x24fe310";
+}
+// XP2 pending 0x2374c10
+c6::requirements::CityFollowsPantheon::~CityFollowsPantheon() {
+    throw "TODO: reconstruct 0x2374c10";
+}
+// XP2 pending 0x2374c70
+c6::requirements::CityFollowsPantheon::~CityFollowsPantheon() {
+    throw "TODO: reconstruct 0x2374c70";
+}
+// XP2 pending 0x2374b40
+const char * c6::requirements::CityFollowsPantheon::GetTypeName() {
+    throw "TODO: reconstruct 0x2374b40";
+}
+// XP2 pending 0x2374b50
+void c6::requirements::CityFollowsPantheon::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2374b50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityFollowsReligion
+// XP2 pending 0x24fed20
+c6::requirements::CityFollowsReligion::CityFollowsReligion() {
+    throw "TODO: reconstruct 0x24fed20";
+}
+// XP2 pending 0x2374e40
+c6::requirements::CityFollowsReligion::~CityFollowsReligion() {
+    throw "TODO: reconstruct 0x2374e40";
+}
+// XP2 pending 0x2374ea0
+c6::requirements::CityFollowsReligion::~CityFollowsReligion() {
+    throw "TODO: reconstruct 0x2374ea0";
+}
+// XP2 pending 0x2374d70
+const char * c6::requirements::CityFollowsReligion::GetTypeName() {
+    throw "TODO: reconstruct 0x2374d70";
+}
+// XP2 pending 0x2374d80
+void c6::requirements::CityFollowsReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2374d80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::FoundedNoReligion
+// XP2 pending 0x250dbb0
+c6::requirements::FoundedNoReligion::FoundedNoReligion() {
+    throw "TODO: reconstruct 0x250dbb0";
+}
+// XP2 pending 0x2379ce0
+c6::requirements::FoundedNoReligion::~FoundedNoReligion() {
+    throw "TODO: reconstruct 0x2379ce0";
+}
+// XP2 pending 0x2379d40
+c6::requirements::FoundedNoReligion::~FoundedNoReligion() {
+    throw "TODO: reconstruct 0x2379d40";
+}
+// XP2 pending 0x2379c10
+const char * c6::requirements::FoundedNoReligion::GetTypeName() {
+    throw "TODO: reconstruct 0x2379c10";
+}
+// XP2 pending 0x2379c20
+void c6::requirements::FoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2379c20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerFoundedNoReligion
+// XP2 pending 0x25bf5f0
+c6::requirements::PlayerFoundedNoReligion::PlayerFoundedNoReligion() {
+    throw "TODO: reconstruct 0x25bf5f0";
+}
+// XP2 pending 0x23bafc0
+c6::requirements::PlayerFoundedNoReligion::~PlayerFoundedNoReligion() {
+    throw "TODO: reconstruct 0x23bafc0";
+}
+// XP2 pending 0x23bb020
+c6::requirements::PlayerFoundedNoReligion::~PlayerFoundedNoReligion() {
+    throw "TODO: reconstruct 0x23bb020";
+}
+// XP2 pending 0x23baef0
+const char * c6::requirements::PlayerFoundedNoReligion::GetTypeName() {
+    throw "TODO: reconstruct 0x23baef0";
+}
+// XP2 pending 0x23baf00
+void c6::requirements::PlayerFoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23baf00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerFoundedOurReligion
+// XP2 pending 0x251d240
+c6::requirements::PlayerFoundedOurReligion::PlayerFoundedOurReligion() {
+    throw "TODO: reconstruct 0x251d240";
+}
+// XP2 pending 0x237efe0
+c6::requirements::PlayerFoundedOurReligion::~PlayerFoundedOurReligion() {
+    throw "TODO: reconstruct 0x237efe0";
+}
+// XP2 pending 0x237f040
+c6::requirements::PlayerFoundedOurReligion::~PlayerFoundedOurReligion() {
+    throw "TODO: reconstruct 0x237f040";
+}
+// XP2 pending 0x237ef10
+const char * c6::requirements::PlayerFoundedOurReligion::GetTypeName() {
+    throw "TODO: reconstruct 0x237ef10";
+}
+// XP2 pending 0x237ef20
+void c6::requirements::PlayerFoundedOurReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237ef20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerFoundedReligionWithBelief
+// XP2 pending 0x251da50
+c6::requirements::PlayerFoundedReligionWithBelief::PlayerFoundedReligionWithBelief() {
+    throw "TODO: reconstruct 0x251da50";
+}
+// XP2 pending 0x237f300
+c6::requirements::PlayerFoundedReligionWithBelief::~PlayerFoundedReligionWithBelief() {
+    throw "TODO: reconstruct 0x237f300";
+}
+// XP2 pending 0x237f360
+c6::requirements::PlayerFoundedReligionWithBelief::~PlayerFoundedReligionWithBelief() {
+    throw "TODO: reconstruct 0x237f360";
+}
+// XP2 pending 0x237f1d0
+const char * c6::requirements::PlayerFoundedReligionWithBelief::GetTypeName() {
+    throw "TODO: reconstruct 0x237f1d0";
+}
+// XP2 pending 0x237f1e0
+void c6::requirements::PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237f1e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasPantheon
+// XP2 pending 0x2528cb0
+c6::requirements::PlayerHasPantheon::PlayerHasPantheon() {
+    throw "TODO: reconstruct 0x2528cb0";
+}
+// XP2 pending 0x2384d70
+c6::requirements::PlayerHasPantheon::~PlayerHasPantheon() {
+    throw "TODO: reconstruct 0x2384d70";
+}
+// XP2 pending 0x2384dd0
+c6::requirements::PlayerHasPantheon::~PlayerHasPantheon() {
+    throw "TODO: reconstruct 0x2384dd0";
+}
+// XP2 pending 0x2384c80
+const char * c6::requirements::PlayerHasPantheon::GetTypeName() {
+    throw "TODO: reconstruct 0x2384c80";
+}
+// XP2 pending 0x2384c90
+void c6::requirements::PlayerHasPantheon::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2384c90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsReligionFounder
+// XP2 pending 0x24352c0
+c6::requirements::PlayerIsReligionFounder::~PlayerIsReligionFounder() {
+    throw "TODO: reconstruct 0x24352c0";
+}
+// XP2 pending 0x2530550
+c6::requirements::PlayerIsReligionFounder::PlayerIsReligionFounder() {
+    throw "TODO: reconstruct 0x2530550";
+}
+// XP2 pending 0x2386be0
+const char * c6::requirements::PlayerIsReligionFounder::GetTypeName() {
+    throw "TODO: reconstruct 0x2386be0";
+}
+// XP2 pending 0x2386bf0
+void c6::requirements::PlayerIsReligionFounder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2386bf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerMajorityReligionIsOwner
+// XP2 pending 0x2532f10
+c6::requirements::PlayerMajorityReligionIsOwner::PlayerMajorityReligionIsOwner() {
+    throw "TODO: reconstruct 0x2532f10";
+}
+// XP2 pending 0x23874b0
+c6::requirements::PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner() {
+    throw "TODO: reconstruct 0x23874b0";
+}
+// XP2 pending 0x2387510
+c6::requirements::PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner() {
+    throw "TODO: reconstruct 0x2387510";
+}
+// XP2 pending 0x23873e0
+const char * c6::requirements::PlayerMajorityReligionIsOwner::GetTypeName() {
+    throw "TODO: reconstruct 0x23873e0";
+}
+// XP2 pending 0x23873f0
+void c6::requirements::PlayerMajorityReligionIsOwner::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23873f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerReligionNotReceived
+// XP2 pending 0x2535f80
+c6::requirements::PlayerReligionNotReceived::PlayerReligionNotReceived() {
+    throw "TODO: reconstruct 0x2535f80";
+}
+// XP2 pending 0x2388930
+c6::requirements::PlayerReligionNotReceived::~PlayerReligionNotReceived() {
+    throw "TODO: reconstruct 0x2388930";
+}
+// XP2 pending 0x2388990
+c6::requirements::PlayerReligionNotReceived::~PlayerReligionNotReceived() {
+    throw "TODO: reconstruct 0x2388990";
+}
+// XP2 pending 0x23887e0
+const char * c6::requirements::PlayerReligionNotReceived::GetTypeName() {
+    throw "TODO: reconstruct 0x23887e0";
+}
+// XP2 pending 0x23887f0
+void c6::requirements::PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23887f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerReligionReceived
+// XP2 pending 0x2536790
+c6::requirements::PlayerReligionReceived::PlayerReligionReceived() {
+    throw "TODO: reconstruct 0x2536790";
+}
+// XP2 pending 0x2388c20
+c6::requirements::PlayerReligionReceived::~PlayerReligionReceived() {
+    throw "TODO: reconstruct 0x2388c20";
+}
+// XP2 pending 0x2388c80
+c6::requirements::PlayerReligionReceived::~PlayerReligionReceived() {
+    throw "TODO: reconstruct 0x2388c80";
+}
+// XP2 pending 0x2388b50
+const char * c6::requirements::PlayerReligionReceived::GetTypeName() {
+    throw "TODO: reconstruct 0x2388b50";
+}
+// XP2 pending 0x2388b60
+void c6::requirements::PlayerReligionReceived::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2388b60";
+}
+#endif // XP2 scaffold

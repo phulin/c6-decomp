@@ -1,0 +1,98 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Quest
+namespace GameCore::Definition {
+class Quest : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2244210
+    Quest();
+    // XP2 declaration 0x227f050
+    // XP2 declaration 0x227f0c0
+    virtual ~Quest();  // virtual slot 0
+    // No separate body
+    Quest(const GameCore::Definition::Quest &);
+    // No separate body
+    Quest(GameCore::Definition::Quest &&);
+    // No separate body
+    GameCore::Definition::Quest & operator=(const GameCore::Definition::Quest &);
+    // No separate body
+    GameCore::Definition::Quest & operator=(GameCore::Definition::Quest &&);
+    // No separate body
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2244330
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x295ce10  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22f5940
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22f5e70  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231d870
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2c95770
+    const char * GetDescription() const;
+    // XP2 declaration 0x22079c0
+    void SetDescription(const char * description);
+    // No separate body
+    const char * GetIconString() const;
+    // XP2 declaration 0x22079e0
+    void SetIconString(const char * iconString);
+    // XP2 declaration 0x2c970a0
+    const char * GetInstanceDescription() const;
+    // XP2 declaration 0x2207a00
+    void SetInstanceDescription(const char * instanceDescription);
+    // XP2 declaration 0x2c97070  stock definition
+    const char * GetInstanceName() const;
+    // XP2 declaration 0x2207a60
+    void SetInstanceName(const char * instanceName);
+    // XP2 declaration 0x2c95780  stock definition
+    const char * GetInstanceReward() const;
+    // XP2 declaration 0x2207ac0
+    void SetInstanceReward(const char * instanceReward);
+    // XP2 declaration 0x2c95760
+    const char * GetName() const;
+    // XP2 declaration 0x2207b20
+    void SetName(const char * name);
+    // No separate body
+    const char * GetQuestType() const;
+    // No separate body
+    uint32 GetQuestTypeHash() const;
+    // XP2 declaration 0x2207b40
+    void SetQuestType(const char * questType);
+    // XP2 declaration 0x2c957b0  stock definition
+    const char * GetReward() const;
+    // XP2 declaration 0x2207b80
+    void SetReward(const char * reward);
+    // XP2 declaration 0x231d840
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_QuestTypeHash;  // offset 0x18
+    String::Basic m_Description;  // offset 0x20
+    String::Basic m_IconString;  // offset 0x28
+    String::Basic m_Name;  // offset 0x30
+    String::Basic m_QuestType;  // offset 0x38
+    String::Basic m_Reward;  // offset 0x40
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceDescription;  // offset 0x48
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceName;  // offset 0x58
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceReward;  // offset 0x68
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::QuestCollectionBuilder
+namespace GameCore::Definition {
+class QuestCollectionBuilder {
+public:
+    // XP2 declaration 0x2207ba0
+    static GameCore::Definition::Quest * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x2207d60
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x2207d70
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold

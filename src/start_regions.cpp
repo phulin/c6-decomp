@@ -711,3 +711,31 @@ Id StartRegions::PlaceOceanStartCivs(bool reduced, Id count, std::span<const Id>
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Map::StartPositioner
+// XP2 pending 0x2d0cf00
+c6::initialization::StartRegions::~StartRegions() {
+    throw "TODO: reconstruct 0x2d0cf00";
+}
+// XP2 pending 0x2d0f550
+GameCore::Map::StartPosInfo c6::initialization::StartRegions::GetStartPosInfo(int iPlot) const {
+    throw "TODO: reconstruct 0x2d0f550";
+}
+// XP2 pending 0x2d0f5b0
+GameCore::Map::StartPosType c6::initialization::StartRegions::GetStartPosType(int iPlot) const {
+    throw "TODO: reconstruct 0x2d0f5b0";
+}
+// XP2 pending 0x2d0f750
+bool c6::initialization::StartRegions::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2d0f750";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::StartRegion::Instance
+// XP2 pending 0x2d03de0
+c6::initialization::StartRegion::~StartRegion() {
+    throw "TODO: reconstruct 0x2d03de0";
+}
+#endif // XP2 scaffold

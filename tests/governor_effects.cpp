@@ -261,3 +261,67 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameEffects::Objects::Governor
+// XP2 test 0x23ebc00
+void test_0x23ebc00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ebc00";
+}
+// XP2 test 0x23ebd30
+void test_0x23ebd30() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ebd30";
+}
+// XP2 test 0x23ebeb0
+void test_0x23ebeb0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ebeb0";
+}
+// XP2 test 0x23ebc40
+void test_0x23ebc40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ebc40";
+}
+// XP2 test 0x23ebc80
+void test_0x23ebc80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ebc80";
+}
+// XP2 test 0x23ec410
+void test_0x23ec410() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ec410";
+}
+// XP2 test 0x23ec430
+void test_0x23ec430() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ec430";
+}
+// XP2 test 0x23ec2d0
+void test_0x23ec2d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ec2d0";
+}
+// XP2 test 0x23ec360
+void test_0x23ec360() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ec360";
+}
+// XP2 test 0x23ec580
+void test_0x23ec580() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ec580";
+}
+// XP2 test 0x23ec5f0
+void test_0x23ec5f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ec5f0";
+}
+// XP2 test 0x23ec620
+void test_0x23ec620() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ec620";
+}
+#endif // XP2 scaffold

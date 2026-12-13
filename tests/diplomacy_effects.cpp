@@ -706,3 +706,539 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyArchaeology
+// XP2 test 0x2434020
+void test_0x2434020() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434020";
+}
+// XP2 test 0x2365be0
+void test_0x2365be0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2365be0";
+}
+// XP2 test 0x2365bf0
+void test_0x2365bf0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2365bf0";
+}
+// XP2 test 0x2365e40
+void test_0x2365e40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2365e40";
+}
+// XP2 test 0x2434040
+void test_0x2434040() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyBaseEffect
+// XP2 test 0x2434050
+void test_0x2434050() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434050";
+}
+// XP2 test 0x2434060
+void test_0x2434060() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434060";
+}
+// XP2 test 0x2366580
+void test_0x2366580() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366580";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyBrokenPledge
+// XP2 test 0x2436af0
+void test_0x2436af0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436af0";
+}
+// XP2 test 0x23ac770
+void test_0x23ac770() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ac770";
+}
+// XP2 test 0x23ac780
+void test_0x23ac780() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ac780";
+}
+// XP2 test 0x23ac900
+void test_0x23ac900() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ac900";
+}
+// XP2 test 0x2436b10
+void test_0x2436b10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436b10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyBrokenPromise
+// XP2 test 0x2434070
+void test_0x2434070() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434070";
+}
+// XP2 test 0x2366800
+void test_0x2366800() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366800";
+}
+// XP2 test 0x2366810
+void test_0x2366810() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366810";
+}
+// XP2 test 0x2366990
+void test_0x2366990() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366990";
+}
+// XP2 test 0x2434090
+void test_0x2434090() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434090";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyEspionage
+// XP2 test 0x24340d0
+void test_0x24340d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24340d0";
+}
+// XP2 test 0x2366bf0
+void test_0x2366bf0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366bf0";
+}
+// XP2 test 0x2366c00
+void test_0x2366c00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366c00";
+}
+// XP2 test 0x2366e60
+void test_0x2366e60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366e60";
+}
+// XP2 test 0x24340f0
+void test_0x24340f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24340f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyForceIncursion
+// XP2 test 0x2434100
+void test_0x2434100() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434100";
+}
+// XP2 test 0x2366eb0
+void test_0x2366eb0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366eb0";
+}
+// XP2 test 0x2366ec0
+void test_0x2366ec0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2366ec0";
+}
+// XP2 test 0x2367050
+void test_0x2367050() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367050";
+}
+// XP2 test 0x2434120
+void test_0x2434120() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434120";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyGovernments
+// XP2 test 0x2434130
+void test_0x2434130() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434130";
+}
+// XP2 test 0x23670a0
+void test_0x23670a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23670a0";
+}
+// XP2 test 0x23670b0
+void test_0x23670b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23670b0";
+}
+// XP2 test 0x2367300
+void test_0x2367300() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367300";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyKeptPledge
+// XP2 test 0x2436b20
+void test_0x2436b20() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436b20";
+}
+// XP2 test 0x23ac950
+void test_0x23ac950() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ac950";
+}
+// XP2 test 0x23ac960
+void test_0x23ac960() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ac960";
+}
+// XP2 test 0x23acae0
+void test_0x23acae0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acae0";
+}
+// XP2 test 0x2436b40
+void test_0x2436b40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436b40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyKeptPromise
+// XP2 test 0x2434160
+void test_0x2434160() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434160";
+}
+// XP2 test 0x2367350
+void test_0x2367350() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367350";
+}
+// XP2 test 0x2367360
+void test_0x2367360() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367360";
+}
+// XP2 test 0x23674e0
+void test_0x23674e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23674e0";
+}
+// XP2 test 0x2434180
+void test_0x2434180() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyNewWarmonger
+// XP2 test 0x2438a50
+void test_0x2438a50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2438a50";
+}
+// XP2 test 0x23dc170
+void test_0x23dc170() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23dc170";
+}
+// XP2 test 0x23dc180
+void test_0x23dc180() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23dc180";
+}
+// XP2 test 0x23dc300
+void test_0x23dc300() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23dc300";
+}
+// XP2 test 0x2438a70
+void test_0x2438a70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2438a70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyNoPledge
+// XP2 test 0x2436b50
+void test_0x2436b50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436b50";
+}
+// XP2 test 0x23acb30
+void test_0x23acb30() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acb30";
+}
+// XP2 test 0x23acb40
+void test_0x23acb40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acb40";
+}
+// XP2 test 0x23accc0
+void test_0x23accc0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23accc0";
+}
+// XP2 test 0x2436b70
+void test_0x2436b70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436b70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyNoPromise
+// XP2 test 0x2434190
+void test_0x2434190() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434190";
+}
+// XP2 test 0x2367530
+void test_0x2367530() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367530";
+}
+// XP2 test 0x2367540
+void test_0x2367540() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367540";
+}
+// XP2 test 0x23676c0
+void test_0x23676c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23676c0";
+}
+// XP2 test 0x24341b0
+void test_0x24341b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24341b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyOneSidedTrades
+// XP2 test 0x24341c0
+void test_0x24341c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24341c0";
+}
+// XP2 test 0x2367710
+void test_0x2367710() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367710";
+}
+// XP2 test 0x2367720
+void test_0x2367720() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367720";
+}
+// XP2 test 0x23678d0
+void test_0x23678d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23678d0";
+}
+// XP2 test 0x24341e0
+void test_0x24341e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24341e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyRandomEffect
+// XP2 test 0x2436b80
+void test_0x2436b80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436b80";
+}
+// XP2 test 0x23acd10
+void test_0x23acd10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acd10";
+}
+// XP2 test 0x23acd20
+void test_0x23acd20() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acd20";
+}
+// XP2 test 0x23acf50
+void test_0x23acf50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acf50";
+}
+// XP2 test 0x2436ba0
+void test_0x2436ba0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436ba0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacySettledCities
+// XP2 test 0x24341f0
+void test_0x24341f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24341f0";
+}
+// XP2 test 0x2367920
+void test_0x2367920() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367920";
+}
+// XP2 test 0x2367930
+void test_0x2367930() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367930";
+}
+// XP2 test 0x2367c20
+void test_0x2367c20() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367c20";
+}
+// XP2 test 0x2434210
+void test_0x2434210() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434210";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacySimpleEffect
+// XP2 test 0x2433e90
+void test_0x2433e90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2433e90";
+}
+// XP2 test 0x2434220
+void test_0x2434220() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434220";
+}
+// XP2 test 0x2367d70
+void test_0x2367d70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367d70";
+}
+// XP2 test 0x2367d80
+void test_0x2367d80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2367d80";
+}
+// XP2 test 0x235f870
+void test_0x235f870() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x235f870";
+}
+// XP2 test 0x2434150
+void test_0x2434150() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434150";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyThirdPartyEffects
+// XP2 test 0x2434240
+void test_0x2434240() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434240";
+}
+// XP2 test 0x2368260
+void test_0x2368260() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2368260";
+}
+// XP2 test 0x2368270
+void test_0x2368270() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2368270";
+}
+// XP2 test 0x2369410
+void test_0x2369410() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2369410";
+}
+// XP2 test 0x2368240
+void test_0x2368240() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2368240";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyThirdPartyWarmonger
+// XP2 test 0x2438ab0
+void test_0x2438ab0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2438ab0";
+}
+// XP2 test 0x23dc460
+void test_0x23dc460() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23dc460";
+}
+// XP2 test 0x23dc470
+void test_0x23dc470() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23dc470";
+}
+// XP2 test 0x23dc6c0
+void test_0x23dc6c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23dc6c0";
+}
+// XP2 test 0x2438ad0
+void test_0x2438ad0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2438ad0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyTradeRelations
+// XP2 test 0x2436bb0
+void test_0x2436bb0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436bb0";
+}
+// XP2 test 0x23acfa0
+void test_0x23acfa0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acfa0";
+}
+// XP2 test 0x23acfb0
+void test_0x23acfb0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23acfb0";
+}
+// XP2 test 0x2436bd0
+void test_0x2436bd0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2436bd0";
+}
+#endif // XP2 scaffold

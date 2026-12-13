@@ -470,3 +470,359 @@ bool PlayerIsEmergencyTarget::OnInitialize(const Parameters& p) {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerFinishedResearch
+// XP2 pending 0x251c610
+c6::requirements::PlayerFinishedResearch::PlayerFinishedResearch() {
+    throw "TODO: reconstruct 0x251c610";
+}
+// XP2 pending 0x237ec80
+c6::requirements::PlayerFinishedResearch::~PlayerFinishedResearch() {
+    throw "TODO: reconstruct 0x237ec80";
+}
+// XP2 pending 0x237ed00
+c6::requirements::PlayerFinishedResearch::~PlayerFinishedResearch() {
+    throw "TODO: reconstruct 0x237ed00";
+}
+// XP2 pending 0x237eaa0
+const char * c6::requirements::PlayerFinishedResearch::GetTypeName() {
+    throw "TODO: reconstruct 0x237eaa0";
+}
+// XP2 pending 0x237eab0
+void c6::requirements::PlayerFinishedResearch::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237eab0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHandicapAtOrAbove
+// XP2 pending 0x2435220
+c6::requirements::PlayerHandicapAtOrAbove::~PlayerHandicapAtOrAbove() {
+    throw "TODO: reconstruct 0x2435220";
+}
+// XP2 pending 0x251e450
+c6::requirements::PlayerHandicapAtOrAbove::PlayerHandicapAtOrAbove() {
+    throw "TODO: reconstruct 0x251e450";
+}
+// XP2 pending 0x237f450
+const char * c6::requirements::PlayerHandicapAtOrAbove::GetTypeName() {
+    throw "TODO: reconstruct 0x237f450";
+}
+// XP2 pending 0x237f460
+void c6::requirements::PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237f460";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasAtLeastNumCities
+// XP2 pending 0x25c1730
+c6::requirements::PlayerHasAtLeastNumCities::PlayerHasAtLeastNumCities() {
+    throw "TODO: reconstruct 0x25c1730";
+}
+// XP2 pending 0x23bc2e0
+c6::requirements::PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
+    throw "TODO: reconstruct 0x23bc2e0";
+}
+// XP2 pending 0x23bc3b0
+c6::requirements::PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
+    throw "TODO: reconstruct 0x23bc3b0";
+}
+// XP2 pending 0x23bc000
+const char * c6::requirements::PlayerHasAtLeastNumCities::GetTypeName() {
+    throw "TODO: reconstruct 0x23bc000";
+}
+// XP2 pending 0x23bc010
+void c6::requirements::PlayerHasAtLeastNumCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bc010";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasBuilding
+// XP2 pending 0x25c1f90
+c6::requirements::PlayerHasBuilding::PlayerHasBuilding() {
+    throw "TODO: reconstruct 0x25c1f90";
+}
+// XP2 pending 0x23bc6c0
+c6::requirements::PlayerHasBuilding::~PlayerHasBuilding() {
+    throw "TODO: reconstruct 0x23bc6c0";
+}
+// XP2 pending 0x23bc720
+c6::requirements::PlayerHasBuilding::~PlayerHasBuilding() {
+    throw "TODO: reconstruct 0x23bc720";
+}
+// XP2 pending 0x23bc590
+const char * c6::requirements::PlayerHasBuilding::GetTypeName() {
+    throw "TODO: reconstruct 0x23bc590";
+}
+// XP2 pending 0x23bc5a0
+void c6::requirements::PlayerHasBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bc5a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasCivic
+// XP2 pending 0x251fcd0
+c6::requirements::PlayerHasCivic::PlayerHasCivic() {
+    throw "TODO: reconstruct 0x251fcd0";
+}
+// XP2 pending 0x2380150
+c6::requirements::PlayerHasCivic::~PlayerHasCivic() {
+    throw "TODO: reconstruct 0x2380150";
+}
+// XP2 pending 0x23801b0
+c6::requirements::PlayerHasCivic::~PlayerHasCivic() {
+    throw "TODO: reconstruct 0x23801b0";
+}
+// XP2 pending 0x237fc90
+const char * c6::requirements::PlayerHasCivic::GetTypeName() {
+    throw "TODO: reconstruct 0x237fc90";
+}
+// XP2 pending 0x237fca0
+void c6::requirements::PlayerHasCivic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237fca0";
+}
+// XP2 pending 0x237ff70
+void c6::requirements::PlayerHasCivic::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x237ff70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasCompletedProject
+// XP2 pending 0x2522d50
+c6::requirements::PlayerHasCompletedProject::PlayerHasCompletedProject() {
+    throw "TODO: reconstruct 0x2522d50";
+}
+// XP2 pending 0x2381090
+c6::requirements::PlayerHasCompletedProject::~PlayerHasCompletedProject() {
+    throw "TODO: reconstruct 0x2381090";
+}
+// XP2 pending 0x23810f0
+c6::requirements::PlayerHasCompletedProject::~PlayerHasCompletedProject() {
+    throw "TODO: reconstruct 0x23810f0";
+}
+// XP2 pending 0x2380ec0
+const char * c6::requirements::PlayerHasCompletedProject::GetTypeName() {
+    throw "TODO: reconstruct 0x2380ec0";
+}
+// XP2 pending 0x2380ed0
+void c6::requirements::PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2380ed0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasDarkAge
+// XP2 pending 0x25c2fb0
+c6::requirements::PlayerHasDarkAge::PlayerHasDarkAge() {
+    throw "TODO: reconstruct 0x25c2fb0";
+}
+// XP2 pending 0x23bcbc0
+c6::requirements::PlayerHasDarkAge::~PlayerHasDarkAge() {
+    throw "TODO: reconstruct 0x23bcbc0";
+}
+// XP2 pending 0x23bcc20
+c6::requirements::PlayerHasDarkAge::~PlayerHasDarkAge() {
+    throw "TODO: reconstruct 0x23bcc20";
+}
+// XP2 pending 0x23bcaf0
+const char * c6::requirements::PlayerHasDarkAge::GetTypeName() {
+    throw "TODO: reconstruct 0x23bcaf0";
+}
+// XP2 pending 0x23bcb00
+void c6::requirements::PlayerHasDarkAge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bcb00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasDistrict
+// XP2 pending 0x25c39c0
+c6::requirements::PlayerHasDistrict::PlayerHasDistrict() {
+    throw "TODO: reconstruct 0x25c39c0";
+}
+// XP2 pending 0x23bce80
+c6::requirements::PlayerHasDistrict::~PlayerHasDistrict() {
+    throw "TODO: reconstruct 0x23bce80";
+}
+// XP2 pending 0x23bcee0
+c6::requirements::PlayerHasDistrict::~PlayerHasDistrict() {
+    throw "TODO: reconstruct 0x23bcee0";
+}
+// XP2 pending 0x23bcd50
+const char * c6::requirements::PlayerHasDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x23bcd50";
+}
+// XP2 pending 0x23bcd60
+void c6::requirements::PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bcd60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasGoldenAge
+// XP2 pending 0x25c51f0
+c6::requirements::PlayerHasGoldenAge::PlayerHasGoldenAge() {
+    throw "TODO: reconstruct 0x25c51f0";
+}
+// XP2 pending 0x23bd610
+c6::requirements::PlayerHasGoldenAge::~PlayerHasGoldenAge() {
+    throw "TODO: reconstruct 0x23bd610";
+}
+// XP2 pending 0x23bd670
+c6::requirements::PlayerHasGoldenAge::~PlayerHasGoldenAge() {
+    throw "TODO: reconstruct 0x23bd670";
+}
+// XP2 pending 0x23bd540
+const char * c6::requirements::PlayerHasGoldenAge::GetTypeName() {
+    throw "TODO: reconstruct 0x23bd540";
+}
+// XP2 pending 0x23bd550
+void c6::requirements::PlayerHasGoldenAge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bd550";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasSameGovernment
+// XP2 pending 0x2529ef0
+c6::requirements::PlayerHasSameGovernment::PlayerHasSameGovernment() {
+    throw "TODO: reconstruct 0x2529ef0";
+}
+// XP2 pending 0x23851f0
+c6::requirements::PlayerHasSameGovernment::~PlayerHasSameGovernment() {
+    throw "TODO: reconstruct 0x23851f0";
+}
+// XP2 pending 0x2385250
+c6::requirements::PlayerHasSameGovernment::~PlayerHasSameGovernment() {
+    throw "TODO: reconstruct 0x2385250";
+}
+// XP2 pending 0x2385120
+const char * c6::requirements::PlayerHasSameGovernment::GetTypeName() {
+    throw "TODO: reconstruct 0x2385120";
+}
+// XP2 pending 0x2385130
+void c6::requirements::PlayerHasSameGovernment::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2385130";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasTechnology
+// XP2 pending 0x252a910
+c6::requirements::PlayerHasTechnology::PlayerHasTechnology() {
+    throw "TODO: reconstruct 0x252a910";
+}
+// XP2 pending 0x2385850
+c6::requirements::PlayerHasTechnology::~PlayerHasTechnology() {
+    throw "TODO: reconstruct 0x2385850";
+}
+// XP2 pending 0x23858b0
+c6::requirements::PlayerHasTechnology::~PlayerHasTechnology() {
+    throw "TODO: reconstruct 0x23858b0";
+}
+// XP2 pending 0x2385370
+const char * c6::requirements::PlayerHasTechnology::GetTypeName() {
+    throw "TODO: reconstruct 0x2385370";
+}
+// XP2 pending 0x2385380
+void c6::requirements::PlayerHasTechnology::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2385380";
+}
+// XP2 pending 0x2385670
+void c6::requirements::PlayerHasTechnology::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x2385670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsEmergencyTarget
+// XP2 pending 0x2437150
+c6::requirements::PlayerIsEmergencyTarget::~PlayerIsEmergencyTarget() {
+    throw "TODO: reconstruct 0x2437150";
+}
+// XP2 pending 0x25c9e30
+c6::requirements::PlayerIsEmergencyTarget::PlayerIsEmergencyTarget() {
+    throw "TODO: reconstruct 0x25c9e30";
+}
+// XP2 pending 0x23bf640
+void c6::requirements::PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bf640";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsHuman
+// XP2 pending 0x252dd20
+c6::requirements::PlayerIsHuman::PlayerIsHuman() {
+    throw "TODO: reconstruct 0x252dd20";
+}
+// XP2 pending 0x2386280
+c6::requirements::PlayerIsHuman::~PlayerIsHuman() {
+    throw "TODO: reconstruct 0x2386280";
+}
+// XP2 pending 0x2386300
+c6::requirements::PlayerIsHuman::~PlayerIsHuman() {
+    throw "TODO: reconstruct 0x2386300";
+}
+// XP2 pending 0x2386120
+const char * c6::requirements::PlayerIsHuman::GetTypeName() {
+    throw "TODO: reconstruct 0x2386120";
+}
+// XP2 pending 0x2386130
+void c6::requirements::PlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2386130";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsMinor
+// XP2 pending 0x24352a0
+c6::requirements::PlayerIsMinor::~PlayerIsMinor() {
+    throw "TODO: reconstruct 0x24352a0";
+}
+// XP2 pending 0x252ed20
+c6::requirements::PlayerIsMinor::PlayerIsMinor() {
+    throw "TODO: reconstruct 0x252ed20";
+}
+// XP2 pending 0x2386490
+void c6::requirements::PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2386490";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsTeamMember
+// XP2 pending 0x24352e0
+c6::requirements::PlayerIsTeamMember::~PlayerIsTeamMember() {
+    throw "TODO: reconstruct 0x24352e0";
+}
+// XP2 pending 0x2531750
+c6::requirements::PlayerIsTeamMember::PlayerIsTeamMember() {
+    throw "TODO: reconstruct 0x2531750";
+}
+// XP2 pending 0x2386fc0
+void c6::requirements::PlayerIsTeamMember::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2386fc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerOwnsObject
+// XP2 pending 0x2435340
+c6::requirements::PlayerOwnsObject::~PlayerOwnsObject() {
+    throw "TODO: reconstruct 0x2435340";
+}
+// XP2 pending 0x25357a0
+c6::requirements::PlayerOwnsObject::PlayerOwnsObject() {
+    throw "TODO: reconstruct 0x25357a0";
+}
+// XP2 pending 0x23886c0
+void c6::requirements::PlayerOwnsObject::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23886c0";
+}
+#endif // XP2 scaffold

@@ -14,6 +14,22 @@ struct RangeAttack {
     static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
     static bool Start(const CityCommandManager&, const CityCommand&);
     static bool UpdatesEndTurnBlockingState();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::RangeAttack
+public:
+    // XP2 declaration 0x281e7e0
+    virtual ~RangeAttack();  // virtual slot 0
+    // XP2 declaration 0x281ddd0
+    static GameCore::City::Commands::RangeAttack * Create();
+    // XP2 declaration 0x281de10
+    RangeAttack();
+    // XP2 declaration 0x281e810
+    virtual c6::RangeAttack::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
+    // XP2 declaration 0x281e820  stock game-access
+    virtual const c6::RangeAttack::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 namespace city_range_attack {

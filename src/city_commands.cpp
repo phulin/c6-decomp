@@ -431,3 +431,147 @@ bool SwapTileOwner::UpdatesEndTurnBlockingState() {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::BaseHandler
+// XP2 pending 0x28198c0
+c6::CityCommandRegistry::Handler::Handler() {
+    throw "TODO: reconstruct 0x28198c0";
+}
+// XP2 pending 0x2705d00
+c6::CityCommandRegistry::Handler::~Handler() {
+    throw "TODO: reconstruct 0x2705d00";
+}
+// XP2 pending 0x2819470
+c6::CityCommandRegistry::Handler::~Handler() {
+    throw "TODO: reconstruct 0x2819470";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::ManageCitizen
+// XP2 pending 0x281ace0
+c6::ManageCitizen::~ManageCitizen() {
+    throw "TODO: reconstruct 0x281ace0";
+}
+// XP2 pending 0x281a7c0
+GameCore::City::Commands::ManageCitizen * c6::ManageCitizen::Create() {
+    throw "TODO: reconstruct 0x281a7c0";
+}
+// XP2 pending 0x281a800
+c6::ManageCitizen::ManageCitizen() {
+    throw "TODO: reconstruct 0x281a800";
+}
+// XP2 pending 0x281ad10
+c6::ManageCitizen::ClassParameters * c6::ManageCitizen::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281ad10";
+}
+// XP2 pending 0x281ad20
+const c6::ManageCitizen::ClassParameters * c6::ManageCitizen::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281ad20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::Manager
+// XP2 pending 0x281b4d0
+c6::CityCommandRegistry::CityCommandRegistry() {
+    throw "TODO: reconstruct 0x281b4d0";
+}
+// XP2 pending 0x281ada0
+const GameCore::City::Commands::Manager & c6::CityCommandRegistry::Get() {
+    throw "TODO: reconstruct 0x281ada0";
+}
+// XP2 pending 0x281adc0
+GameCore::City::Commands::Manager & c6::CityCommandRegistry::Edit() {
+    throw "TODO: reconstruct 0x281adc0";
+}
+// XP2 pending 0x281ade0
+void c6::CityCommandRegistry::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x281ade0";
+}
+// XP2 pending 0x281ae60
+GameCore::City::Commands::Manager * c6::CityCommandRegistry::CreateComponent() {
+    throw "TODO: reconstruct 0x281ae60";
+}
+// XP2 pending 0x281aef0
+c6::CityCommandRegistry::~CityCommandRegistry() {
+    throw "TODO: reconstruct 0x281aef0";
+}
+// XP2 pending 0x281af50
+c6::CityCommandRegistry::~CityCommandRegistry() {
+    throw "TODO: reconstruct 0x281af50";
+}
+// XP2 pending 0x281af70
+void c6::CityCommandRegistry::Initialize(GameCore::Game::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x281af70";
+}
+// XP2 pending 0x281afa0
+void c6::CityCommandRegistry::Uninitialize() {
+    throw "TODO: reconstruct 0x281afa0";
+}
+// XP2 pending 0x281afb0
+void c6::CityCommandRegistry::Reset() {
+    throw "TODO: reconstruct 0x281afb0";
+}
+// XP2 pending 0x281b030
+GameCore::City::Commands::BaseHandler * c6::CityCommandRegistry::GetHandler(GameCore::CityCommandTypes eCommand) {
+    throw "TODO: reconstruct 0x281b030";
+}
+// XP2 pending 0x281b070
+GameCore::City::Commands::BaseHandler * c6::CityCommandRegistry::GetHandlerFromHash(GameCore::City::Commands::Types::TypeHash hCommand) {
+    throw "TODO: reconstruct 0x281b070";
+}
+// XP2 pending 0x281afc0
+void c6::CityCommandRegistry::RegisterCommands() {
+    throw "TODO: reconstruct 0x281afc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::SetFocus
+// XP2 pending 0x28199f0
+c6::SetFocus::~SetFocus() {
+    throw "TODO: reconstruct 0x28199f0";
+}
+// XP2 pending 0x28194b0
+GameCore::City::Commands::SetFocus * c6::SetFocus::Create() {
+    throw "TODO: reconstruct 0x28194b0";
+}
+// XP2 pending 0x28194f0
+c6::SetFocus::SetFocus() {
+    throw "TODO: reconstruct 0x28194f0";
+}
+// XP2 pending 0x2819a20
+c6::SetFocus::ClassParameters * c6::SetFocus::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2819a20";
+}
+// XP2 pending 0x2819a30
+const c6::SetFocus::ClassParameters * c6::SetFocus::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2819a30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::SwapTileOwner
+// XP2 pending 0x281f0d0
+c6::SwapTileOwner::~SwapTileOwner() {
+    throw "TODO: reconstruct 0x281f0d0";
+}
+// XP2 pending 0x281ead0
+GameCore::City::Commands::SwapTileOwner * c6::SwapTileOwner::Create() {
+    throw "TODO: reconstruct 0x281ead0";
+}
+// XP2 pending 0x281eb10
+c6::SwapTileOwner::SwapTileOwner() {
+    throw "TODO: reconstruct 0x281eb10";
+}
+// XP2 pending 0x281f100
+c6::SwapTileOwner::ClassParameters * c6::SwapTileOwner::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281f100";
+}
+// XP2 pending 0x281f110
+const c6::SwapTileOwner::ClassParameters * c6::SwapTileOwner::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281f110";
+}
+#endif // XP2 scaffold

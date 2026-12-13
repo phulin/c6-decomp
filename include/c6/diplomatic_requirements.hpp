@@ -63,6 +63,18 @@ public:
 private:
     Int cleared_ = 1, ignored_ = 1, distance_ = 10, threshold_ = 0;
     bool below_ = false;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerCivilized
+public:
+    // XP2 declaration 0x2518530
+    PlayerCivilized();
+    // XP2 declaration 0x237c980
+    // XP2 declaration 0x237c9e0
+    virtual ~PlayerCivilized();  // virtual slot 0
+    // XP2 declaration 0x237c700
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerIsNotWarmonger final : public DiplomaticRequirement {
@@ -72,6 +84,18 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerTurnStart(const PlayerView*);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsNotWarmonger
+public:
+    // XP2 declaration 0x252fd00
+    PlayerIsNotWarmonger();
+    // XP2 declaration 0x2386a10
+    // XP2 declaration 0x2386a70
+    virtual ~PlayerIsNotWarmonger();  // virtual slot 0
+    // XP2 declaration 0x2386830
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class NearCultureBorder final : public DiplomaticRequirement {
@@ -83,6 +107,18 @@ public:
     void OnPlayerTurnStart(const PlayerView*);
 private:
     Int distance_ = 2, units_ = 3, lookback_ = 10;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::NearCultureBorder
+public:
+    // XP2 declaration 0x25b4f50
+    NearCultureBorder();
+    // XP2 declaration 0x23b5ca0
+    // XP2 declaration 0x23b5d00
+    virtual ~NearCultureBorder();  // virtual slot 0
+    // XP2 declaration 0x23b5ac0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerIsSameReligion final : public DiplomaticRequirement {
@@ -93,6 +129,18 @@ public:
     State Test() override;
     bool ArePlayersFollowingSameReligion(Int first, Int second) const;
     void OnCityConverted(View actor, View recipient);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsSameReligion
+public:
+    // XP2 declaration 0x25ca610
+    PlayerIsSameReligion();
+    // XP2 declaration 0x23bf800
+    // XP2 declaration 0x23bf860
+    virtual ~PlayerIsSameReligion();  // virtual slot 0
+    // XP2 declaration 0x23bf740
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerIsSharingInfo final : public DiplomaticRequirement {
@@ -104,6 +152,18 @@ public:
     void OnUpdate(View first, View second);
 private:
     bool well_ = true;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsSharingInfo
+public:
+    // XP2 declaration 0x25cbe10
+    PlayerIsSharingInfo();
+    // XP2 declaration 0x23c0240
+    // XP2 declaration 0x23c03b0
+    virtual ~PlayerIsSharingInfo();  // virtual slot 0
+    // XP2 declaration 0x23bfe20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements

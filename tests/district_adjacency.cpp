@@ -296,3 +296,22 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Improvement::Yields::YieldContributions
+// XP2 test 0x2a412e0
+void test_0x2a412e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2a412e0";
+}
+// XP2 test 0x2a412f0
+void test_0x2a412f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2a412f0";
+}
+// XP2 test 0x2a41530
+void test_0x2a41530() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2a41530";
+}
+#endif // XP2 scaffold

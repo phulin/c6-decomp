@@ -255,3 +255,15 @@ void calendar_command(std::istream& input, std::ostream& output) {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Calendar
+// XP2 pending 0x2964350
+void GameCore::Game::Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+    throw "TODO: reconstruct 0x2964350";
+}
+// XP2 pending 0x29646c0
+void GameCore::Game::Calendar::MakeDateStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+    throw "TODO: reconstruct 0x29646c0";
+}
+#endif // XP2 scaffold

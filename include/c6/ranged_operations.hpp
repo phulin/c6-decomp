@@ -33,6 +33,55 @@ struct PromotionClasses {
     [[nodiscard]] const Hash* Find(Hash index_or_hash) const;
     [[nodiscard]] Id GetTypeIndex(Hash index_or_hash) const;
     [[nodiscard]] Id GetIndex(Hash index_or_hash) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass>
+public:
+    // XP2 declaration 0x2247750
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> &&);
+    // XP2 declaration 0x2247970
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x22a62c0
+    void clear();
+    // XP2 declaration 0x2315710
+    void reserve(uint32_t count);
+    // XP2 declaration 0x2315750
+    void push_back(GameCore::Definition::UnitPromotionClass * value);
+    // XP2 declaration 0x231f100
+    c6::ranged_operations::PromotionClasses::iterator begin();
+    // XP2 declaration 0x20e31e0
+    c6::ranged_operations::PromotionClasses::const_iterator begin() const;
+    // No separate body
+    c6::ranged_operations::PromotionClasses::const_iterator cbegin() const;
+    // XP2 declaration 0x231f110
+    c6::ranged_operations::PromotionClasses::iterator end();
+    // XP2 declaration 0x20e31f0
+    c6::ranged_operations::PromotionClasses::const_iterator end() const;
+    // No separate body
+    c6::ranged_operations::PromotionClasses::const_iterator cend() const;
+    // XP2 declaration 0x20e9c30
+    const GameCore::Definition::UnitPromotionClass * At(uint32_t index) const;
+    // XP2 declaration 0x21107d0
+    const GameCore::Definition::UnitPromotionClass * AtRow(int32_t rowid) const;
+    // No separate body
+    const GameCore::Definition::UnitPromotionClass * Find(const char *) const;
+    // No separate body
+    int32_t FindIndex(uint32_t) const;
+    // No separate body
+    int32_t FindIndex(const char *) const;
+    // XP2 declaration 0x20a2f70  stock catalog-lookup
+    uint32_t size() const;
+    // XP2 declaration 0x20a2f60  stock catalog-lookup
+    uint32_t GetCount() const;
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] Id GetEraOfPrereqs(const initialization::StartingGrants&, Id type);
@@ -320,6 +369,59 @@ private:
     void generate_unit(Results&, Type, Random*) const;
     void generate_district(Results&, Type, Random*) const;
     void emit(Step, const Results&) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Combat::Manager
+public:
+    // XP2 declaration 0x28c9780
+    static void Uninitialize();
+    // XP2 declaration 0x28cca90
+    static bool RangedAttackInto(GameCore::District::Instance * pkDistrict, int iX, int iY);
+    // XP2 declaration 0x28ccac0
+    static bool RangedAttackInto(GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x28cd070
+    static bool TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, int iX, int iY);
+    // XP2 declaration 0x28cd0a0
+    static bool TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x28cd0e0
+    static bool TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, int iX, int iY);
+    // XP2 declaration 0x28cd110
+    static bool TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x28ce400
+    static bool WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28ce960
+    static bool WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28ce990
+    static bool WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28ce4f0
+    static bool WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameCore::PlotCoord & kSourceLocation, const GameCore::PlotCoord & kTargetLocation, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28ce5f0
+    static GameCore::Unit::Instance * GetBestAntiAir(const GameCore::PlotCoord & kLocation, const GameCore::Unit::Instance * pkDefender, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, const GameCore::District::Instance * pkAttacker, uint uiOptions);
+    // XP2 declaration 0x28cedf0
+    static bool HasReligiousDefender(const GameCore::Map::ComponentIDFixedVector & kPlotUnits, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, uint uiOptions);
+    // XP2 declaration 0x28cf0e0
+    static GameCore::District::Instance * GetDefensibleDistrict(const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x28cea90
+    static bool IsEnemyAt(const GameCore::Unit::Instance * pkUnit, int iX, int iY);
+    // XP2 declaration 0x28ceac0
+    static bool IsEnemyAt(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot);
+protected:
+    // XP2 declaration 0x28cf370
+    static bool GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
+    // XP2 declaration 0x28d4a40
+    static bool GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
+    // XP2 declaration 0x28d4d70
+    static bool GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
+    // XP2 declaration 0x28d5660
+    static void ResolveICBMCombat(const GameCore::Combat::Results & kResults, uint uiParentEventID);
+    // XP2 declaration 0x28dd7e0
+    static void ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, uint uiPArentEventID);
+    // XP2 declaration 0x28dd980
+    static void ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, uint uiPArentEventID);
+    // XP2 declaration 0x28dc990
+    static bool DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation);
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] Type GetCombatType(const Unit*, const Unit*);
@@ -340,6 +442,19 @@ struct AdjustUnitBypassCombatUnit {
     bool Initialize(std::optional<bool> bypass);
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitBypassCombatUnit
+public:
+    // XP2 declaration 0x2432c60
+    virtual ~AdjustUnitBypassCombatUnit();  // virtual slot 0
+    // XP2 declaration 0x24b2160
+    AdjustUnitBypassCombatUnit();
+    // XP2 declaration 0x2355950
+    static const char * GetTypeName();
+    // XP2 declaration 0x2355960
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitFightWhileEmbarked {
@@ -347,6 +462,19 @@ struct AdjustUnitFightWhileEmbarked {
     bool Initialize(std::optional<bool> can_fight);
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitFightWhileEmbarked
+public:
+    // XP2 declaration 0x2438590
+    virtual ~AdjustUnitFightWhileEmbarked();  // virtual slot 0
+    // XP2 declaration 0x2612de0
+    AdjustUnitFightWhileEmbarked();
+    // XP2 declaration 0x23d7e50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d7e60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AirAttack final : ops::BaseHandler {
@@ -364,6 +492,18 @@ struct AirAttack final : ops::BaseHandler {
                   unit_operations::Results*) const override;
     bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets*) const;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::AirAttack
+public:
+    // XP2 declaration 0x2d95630
+    virtual ~AirAttack();  // virtual slot 0
+    // XP2 declaration 0x2d956e0
+    virtual c6::ranged_operations::AirAttack::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2d956f0  stock game-access
+    virtual const c6::ranged_operations::AirAttack::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 struct RangeAttack final : ops::BaseHandler {
@@ -382,6 +522,17 @@ struct RangeAttack final : ops::BaseHandler {
                   unit_operations::Results*) const override;
     bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets* out) const;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RangeAttack
+public:
+    // XP2 declaration 0x2da77e0
+    virtual ~RangeAttack();  // virtual slot 0
+    // XP2 declaration 0x2da7800
+    virtual c6::ranged_operations::RangeAttack::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2da7810  stock game-access
+    virtual const c6::ranged_operations::RangeAttack::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 } // namespace c6::ranged_operations

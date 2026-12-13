@@ -44,6 +44,25 @@ struct PlayerScores {
     PlayerScores();
     void Reset();
     [[nodiscard]] Int GetTotalScore() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Eras::PlayerScores
+public:
+    // XP2 declaration 0x299e170
+    ~PlayerScores();
+    // XP2 declaration 0x299faa0
+    GameCore::Game::Eras::PlayerScores & operator=(const GameCore::Game::Eras::PlayerScores &);
+    // XP2 declaration 0x299fbe0  stock constructor
+    PlayerScores(const GameCore::Game::Eras::PlayerScores &);
+    // XP2 declaration 0x299ff10  stock constructor
+    PlayerScores(GameCore::Game::Eras::PlayerScores &&);
+    // XP2 declaration 0x29a0090
+    GameCore::Game::Eras::PlayerScores & operator=(GameCore::Game::Eras::PlayerScores &&);
+    // XP2 declaration 0x2994290
+    String::Basic GetLogString() const;
+    // XP2 declaration 0x29943c0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Eras {
@@ -148,6 +167,13 @@ struct Scoring {
     [[nodiscard]] Int GetScore(Int turn) const;
     [[nodiscard]] Int GetCategoryScore(std::size_t index) const;
     [[nodiscard]] Int GetRawScore(const LineItem& item) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Scoring
+public:
+    // XP2 declaration 0x2b7bf00
+    ~Scoring();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::score

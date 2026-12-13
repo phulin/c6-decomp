@@ -361,3 +361,43 @@ Int Eras::GetMinScoreForExtraEraScore(Int player) const {
 }
 
 } // namespace c6::score
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Eras::PlayerScores
+// XP2 pending 0x299e170
+c6::score::PlayerScores::~PlayerScores() {
+    throw "TODO: reconstruct 0x299e170";
+}
+// XP2 pending 0x299faa0
+GameCore::Game::Eras::PlayerScores & c6::score::PlayerScores::operator=(const GameCore::Game::Eras::PlayerScores &) {
+    throw "TODO: reconstruct 0x299faa0";
+}
+// XP2 pending 0x299fbe0
+c6::score::PlayerScores::PlayerScores(const GameCore::Game::Eras::PlayerScores &) {
+    throw "TODO: reconstruct 0x299fbe0";
+}
+// XP2 pending 0x299ff10
+c6::score::PlayerScores::PlayerScores(GameCore::Game::Eras::PlayerScores &&) {
+    throw "TODO: reconstruct 0x299ff10";
+}
+// XP2 pending 0x29a0090
+GameCore::Game::Eras::PlayerScores & c6::score::PlayerScores::operator=(GameCore::Game::Eras::PlayerScores &&) {
+    throw "TODO: reconstruct 0x29a0090";
+}
+// XP2 pending 0x2994290
+String::Basic c6::score::PlayerScores::GetLogString() const {
+    throw "TODO: reconstruct 0x2994290";
+}
+// XP2 pending 0x29943c0
+AutoVariableString c6::score::PlayerScores::toString() const {
+    throw "TODO: reconstruct 0x29943c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Scoring
+// XP2 pending 0x2b7bf00
+c6::score::Scoring::~Scoring() {
+    throw "TODO: reconstruct 0x2b7bf00";
+}
+#endif // XP2 scaffold

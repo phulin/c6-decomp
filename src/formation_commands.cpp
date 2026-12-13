@@ -661,3 +661,71 @@ Formations::List::iterator Formations::Begin() { return begin(); }
 Formations::List::iterator Formations::End() { return end(); }
 
 } // namespace c6::movement
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::SingleUnit
+// XP2 pending 0x2d52040
+c6::formation_commands::SingleUnit::~SingleUnit() {
+    throw "TODO: reconstruct 0x2d52040";
+}
+// XP2 pending 0x2d51f40
+AutoVariableString c6::formation_commands::SingleUnit::toString() const {
+    throw "TODO: reconstruct 0x2d51f40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::EnterFormation
+// XP2 pending 0x2d833e0
+c6::formation_commands::EnterFormation::~EnterFormation() {
+    throw "TODO: reconstruct 0x2d833e0";
+}
+// XP2 pending 0x2d833d0
+c6::formation_commands::EnterFormation::ClassParameters * c6::formation_commands::EnterFormation::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d833d0";
+}
+// XP2 pending 0x2d833c0
+const c6::formation_commands::EnterFormation::ClassParameters * c6::formation_commands::EnterFormation::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d833c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::ExitFormation
+// XP2 pending 0x2d83400
+c6::formation_commands::ExitFormation::~ExitFormation() {
+    throw "TODO: reconstruct 0x2d83400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::FormArmy
+// XP2 pending 0x2d81a70
+c6::formation_commands::FormArmy::~FormArmy() {
+    throw "TODO: reconstruct 0x2d81a70";
+}
+// XP2 pending 0x2d81990
+c6::formation_commands::FormArmy::ClassParameters * c6::formation_commands::FormArmy::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d81990";
+}
+// XP2 pending 0x2d81810
+const c6::formation_commands::FormArmy::ClassParameters * c6::formation_commands::FormArmy::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d81810";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::FormCorps
+// XP2 pending 0x2d82890
+c6::formation_commands::FormCorps::~FormCorps() {
+    throw "TODO: reconstruct 0x2d82890";
+}
+// XP2 pending 0x2d82880
+c6::formation_commands::FormCorps::ClassParameters * c6::formation_commands::FormCorps::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d82880";
+}
+// XP2 pending 0x2d82870
+const c6::formation_commands::FormCorps::ClassParameters * c6::formation_commands::FormCorps::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d82870";
+}
+#endif // XP2 scaffold

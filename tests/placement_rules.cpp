@@ -629,3 +629,32 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Placement::Instance
+// XP2 test 0x2bf10a0
+void test_0x2bf10a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bf10a0";
+}
+// XP2 test 0x2bef120
+void test_0x2bef120() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bef120";
+}
+// XP2 test 0x2bef0f0
+void test_0x2bef0f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bef0f0";
+}
+// XP2 test 0x2bef110
+void test_0x2bef110() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bef110";
+}
+// XP2 test 0x2bef330
+void test_0x2bef330() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bef330";
+}
+#endif // XP2 scaffold

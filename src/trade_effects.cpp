@@ -851,3 +851,827 @@ bool AdjustPlayerInternationalTradeRouteYieldModifier::Remove(Player& target) co
 }
 
 } // namespace c6::trade_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityStateTradeRouteDistrictYield
+// XP2 pending 0x24314c0
+c6::trade_effects::AdjustCityStateTradeRouteDistrictYield::~AdjustCityStateTradeRouteDistrictYield() {
+    throw "TODO: reconstruct 0x24314c0";
+}
+// XP2 pending 0x2478f50
+c6::trade_effects::AdjustCityStateTradeRouteDistrictYield::AdjustCityStateTradeRouteDistrictYield() {
+    throw "TODO: reconstruct 0x2478f50";
+}
+// XP2 pending 0x2347c10
+const char * c6::trade_effects::AdjustCityStateTradeRouteDistrictYield::GetTypeName() {
+    throw "TODO: reconstruct 0x2347c10";
+}
+// XP2 pending 0x2347c20
+void c6::trade_effects::AdjustCityStateTradeRouteDistrictYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347c20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityStateTradeRouteFlatYield
+// XP2 pending 0x24314e0
+c6::trade_effects::AdjustCityStateTradeRouteFlatYield::~AdjustCityStateTradeRouteFlatYield() {
+    throw "TODO: reconstruct 0x24314e0";
+}
+// XP2 pending 0x24794b0
+c6::trade_effects::AdjustCityStateTradeRouteFlatYield::AdjustCityStateTradeRouteFlatYield() {
+    throw "TODO: reconstruct 0x24794b0";
+}
+// XP2 pending 0x2347d90
+const char * c6::trade_effects::AdjustCityStateTradeRouteFlatYield::GetTypeName() {
+    throw "TODO: reconstruct 0x2347d90";
+}
+// XP2 pending 0x2347da0
+void c6::trade_effects::AdjustCityStateTradeRouteFlatYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347da0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldForDomestic
+// XP2 pending 0x2431520
+c6::trade_effects::AdjustCityTradeRouteYieldForDomestic::~AdjustCityTradeRouteYieldForDomestic() {
+    throw "TODO: reconstruct 0x2431520";
+}
+// XP2 pending 0x2479f70
+c6::trade_effects::AdjustCityTradeRouteYieldForDomestic::AdjustCityTradeRouteYieldForDomestic() {
+    throw "TODO: reconstruct 0x2479f70";
+}
+// XP2 pending 0x2348030
+const char * c6::trade_effects::AdjustCityTradeRouteYieldForDomestic::GetTypeName() {
+    throw "TODO: reconstruct 0x2348030";
+}
+// XP2 pending 0x2348040
+void c6::trade_effects::AdjustCityTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2348040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldForInternational
+// XP2 pending 0x2431540
+c6::trade_effects::AdjustCityTradeRouteYieldForInternational::~AdjustCityTradeRouteYieldForInternational() {
+    throw "TODO: reconstruct 0x2431540";
+}
+// XP2 pending 0x247a4d0
+c6::trade_effects::AdjustCityTradeRouteYieldForInternational::AdjustCityTradeRouteYieldForInternational() {
+    throw "TODO: reconstruct 0x247a4d0";
+}
+// XP2 pending 0x23481b0
+const char * c6::trade_effects::AdjustCityTradeRouteYieldForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x23481b0";
+}
+// XP2 pending 0x23481c0
+void c6::trade_effects::AdjustCityTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23481c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational
+// XP2 pending 0x2431560
+c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::~AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational() {
+    throw "TODO: reconstruct 0x2431560";
+}
+// XP2 pending 0x247aa60
+c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational() {
+    throw "TODO: reconstruct 0x247aa60";
+}
+// XP2 pending 0x2348330
+const char * c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x2348330";
+}
+// XP2 pending 0x2348340
+void c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2348340";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic
+// XP2 pending 0x2431580
+c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::~AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic() {
+    throw "TODO: reconstruct 0x2431580";
+}
+// XP2 pending 0x247afd0
+c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic() {
+    throw "TODO: reconstruct 0x247afd0";
+}
+// XP2 pending 0x23484b0
+const char * c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeName() {
+    throw "TODO: reconstruct 0x23484b0";
+}
+// XP2 pending 0x23484c0
+void c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23484c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational
+// XP2 pending 0x24315a0
+c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::~AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational() {
+    throw "TODO: reconstruct 0x24315a0";
+}
+// XP2 pending 0x247b530
+c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational() {
+    throw "TODO: reconstruct 0x247b530";
+}
+// XP2 pending 0x2348630
+const char * c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x2348630";
+}
+// XP2 pending 0x2348640
+void c6::trade_effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2348640";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic
+// XP2 pending 0x24315c0
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::~AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic() {
+    throw "TODO: reconstruct 0x24315c0";
+}
+// XP2 pending 0x247ba90
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic() {
+    throw "TODO: reconstruct 0x247ba90";
+}
+// XP2 pending 0x23487b0
+const char * c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeName() {
+    throw "TODO: reconstruct 0x23487b0";
+}
+// XP2 pending 0x23487c0
+void c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23487c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational
+// XP2 pending 0x24315e0
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::~AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational() {
+    throw "TODO: reconstruct 0x24315e0";
+}
+// XP2 pending 0x247c020
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational() {
+    throw "TODO: reconstruct 0x247c020";
+}
+// XP2 pending 0x2348930
+const char * c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x2348930";
+}
+// XP2 pending 0x2348940
+void c6::trade_effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2348940";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational
+// XP2 pending 0x2431600
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::~AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational() {
+    throw "TODO: reconstruct 0x2431600";
+}
+// XP2 pending 0x247c5c0
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational() {
+    throw "TODO: reconstruct 0x247c5c0";
+}
+// XP2 pending 0x2348ab0
+const char * c6::trade_effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x2348ab0";
+}
+// XP2 pending 0x2348ac0
+void c6::trade_effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2348ac0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational
+// XP2 pending 0x2431620
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::~AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational() {
+    throw "TODO: reconstruct 0x2431620";
+}
+// XP2 pending 0x247cb60
+c6::trade_effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational() {
+    throw "TODO: reconstruct 0x247cb60";
+}
+// XP2 pending 0x2348c30
+const char * c6::trade_effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x2348c30";
+}
+// XP2 pending 0x2348c40
+void c6::trade_effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2348c40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough
+// XP2 pending 0x2431690
+c6::trade_effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::~AdjustCityYieldFromForeignTradeRoutesPassingThrough() {
+    throw "TODO: reconstruct 0x2431690";
+}
+// XP2 pending 0x247d6d0
+c6::trade_effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::AdjustCityYieldFromForeignTradeRoutesPassingThrough() {
+    throw "TODO: reconstruct 0x247d6d0";
+}
+// XP2 pending 0x2349050
+const char * c6::trade_effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeName() {
+    throw "TODO: reconstruct 0x2349050";
+}
+// XP2 pending 0x2349060
+void c6::trade_effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2349060";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldPerMajorTradePartner
+// XP2 pending 0x2431740
+c6::trade_effects::AdjustCityYieldPerMajorTradePartner::~AdjustCityYieldPerMajorTradePartner() {
+    throw "TODO: reconstruct 0x2431740";
+}
+// XP2 pending 0x247ed20
+c6::trade_effects::AdjustCityYieldPerMajorTradePartner::AdjustCityYieldPerMajorTradePartner() {
+    throw "TODO: reconstruct 0x247ed20";
+}
+// XP2 pending 0x23496b0
+const char * c6::trade_effects::AdjustCityYieldPerMajorTradePartner::GetTypeName() {
+    throw "TODO: reconstruct 0x23496b0";
+}
+// XP2 pending 0x23496c0
+void c6::trade_effects::AdjustCityYieldPerMajorTradePartner::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23496c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier
+// XP2 pending 0x2432120
+c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::~AdjustPlayerInternationalTradeRouteYieldModifier() {
+    throw "TODO: reconstruct 0x2432120";
+}
+// XP2 pending 0x2432150
+c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::~AdjustPlayerInternationalTradeRouteYieldModifier() {
+    throw "TODO: reconstruct 0x2432150";
+}
+// XP2 pending 0x2496d20
+c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::AdjustPlayerInternationalTradeRouteYieldModifier() {
+    throw "TODO: reconstruct 0x2496d20";
+}
+// XP2 pending 0x234ecb0
+const char * c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x234ecb0";
+}
+// XP2 pending 0x234ecc0
+void c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234ecc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
+// XP2 pending 0x2432170
+c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::~AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity() {
+    throw "TODO: reconstruct 0x2432170";
+}
+// XP2 pending 0x24972c0
+c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity() {
+    throw "TODO: reconstruct 0x24972c0";
+}
+// XP2 pending 0x234efd0
+const char * c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeName() {
+    throw "TODO: reconstruct 0x234efd0";
+}
+// XP2 pending 0x234efe0
+void c6::trade_effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234efe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus
+// XP2 pending 0x24322b0
+c6::trade_effects::AdjustPlayerProgressDiffTradeBonus::~AdjustPlayerProgressDiffTradeBonus() {
+    throw "TODO: reconstruct 0x24322b0";
+}
+// XP2 pending 0x249a880
+c6::trade_effects::AdjustPlayerProgressDiffTradeBonus::AdjustPlayerProgressDiffTradeBonus() {
+    throw "TODO: reconstruct 0x249a880";
+}
+// XP2 pending 0x234f9a0
+const char * c6::trade_effects::AdjustPlayerProgressDiffTradeBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x234f9a0";
+}
+// XP2 pending 0x234f9b0
+void c6::trade_effects::AdjustPlayerProgressDiffTradeBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234f9b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute
+// XP2 pending 0x2432470
+c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::~AdjustPlayerTradeRouteDestinationYieldForAllyRoute() {
+    throw "TODO: reconstruct 0x2432470";
+}
+// XP2 pending 0x249eb10
+c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::AdjustPlayerTradeRouteDestinationYieldForAllyRoute() {
+    throw "TODO: reconstruct 0x249eb10";
+}
+// XP2 pending 0x2350df0
+const char * c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName() {
+    throw "TODO: reconstruct 0x2350df0";
+}
+// XP2 pending 0x2350e00
+void c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2350e00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute
+// XP2 pending 0x2432490
+c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::~AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute() {
+    throw "TODO: reconstruct 0x2432490";
+}
+// XP2 pending 0x249f0b0
+c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute() {
+    throw "TODO: reconstruct 0x249f0b0";
+}
+// XP2 pending 0x2350f70
+const char * c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeName() {
+    throw "TODO: reconstruct 0x2350f70";
+}
+// XP2 pending 0x2350f80
+void c6::trade_effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2350f80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute
+// XP2 pending 0x24324b0
+c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute::~AdjustPlayerTradeRouteOriginYieldForAllyRoute() {
+    throw "TODO: reconstruct 0x24324b0";
+}
+// XP2 pending 0x249f650
+c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute::AdjustPlayerTradeRouteOriginYieldForAllyRoute() {
+    throw "TODO: reconstruct 0x249f650";
+}
+// XP2 pending 0x23510f0
+const char * c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName() {
+    throw "TODO: reconstruct 0x23510f0";
+}
+// XP2 pending 0x2351100
+void c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351100";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute
+// XP2 pending 0x24324d0
+c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::~AdjustPlayerTradeRouteOriginYieldForSuzerainRoute() {
+    throw "TODO: reconstruct 0x24324d0";
+}
+// XP2 pending 0x249fbf0
+c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute() {
+    throw "TODO: reconstruct 0x249fbf0";
+}
+// XP2 pending 0x2351270
+const char * c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName() {
+    throw "TODO: reconstruct 0x2351270";
+}
+// XP2 pending 0x2351280
+void c6::trade_effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351280";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldModifier
+// XP2 pending 0x2436370
+c6::trade_effects::AdjustPlayerTradeRouteYieldModifier::~AdjustPlayerTradeRouteYieldModifier() {
+    throw "TODO: reconstruct 0x2436370";
+}
+// XP2 pending 0x25906f0
+c6::trade_effects::AdjustPlayerTradeRouteYieldModifier::AdjustPlayerTradeRouteYieldModifier() {
+    throw "TODO: reconstruct 0x25906f0";
+}
+// XP2 pending 0x23a8000
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a8000";
+}
+// XP2 pending 0x23a8010
+void c6::trade_effects::AdjustPlayerTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a8010";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower
+// XP2 pending 0x2432510
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerFollower::~AdjustPlayerTradeRouteYieldPerFollower() {
+    throw "TODO: reconstruct 0x2432510";
+}
+// XP2 pending 0x24a06f0
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerFollower::AdjustPlayerTradeRouteYieldPerFollower() {
+    throw "TODO: reconstruct 0x24a06f0";
+}
+// XP2 pending 0x23514d0
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldPerFollower::GetTypeName() {
+    throw "TODO: reconstruct 0x23514d0";
+}
+// XP2 pending 0x23514e0
+void c6::trade_effects::AdjustPlayerTradeRouteYieldPerFollower::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23514e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity
+// XP2 pending 0x2432530
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::~AdjustPlayerTradeRouteYieldPerImprovementInTargetCity() {
+    throw "TODO: reconstruct 0x2432530";
+}
+// XP2 pending 0x24a0c60
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity() {
+    throw "TODO: reconstruct 0x24a0c60";
+}
+// XP2 pending 0x2351660
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeName() {
+    throw "TODO: reconstruct 0x2351660";
+}
+// XP2 pending 0x2351670
+void c6::trade_effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile
+// XP2 pending 0x2432550
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerPathTile::~AdjustPlayerTradeRouteYieldPerPathTile() {
+    throw "TODO: reconstruct 0x2432550";
+}
+// XP2 pending 0x24a11f0
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerPathTile::AdjustPlayerTradeRouteYieldPerPathTile() {
+    throw "TODO: reconstruct 0x24a11f0";
+}
+// XP2 pending 0x2351910
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldPerPathTile::GetTypeName() {
+    throw "TODO: reconstruct 0x2351910";
+}
+// XP2 pending 0x2351920
+void c6::trade_effects::AdjustPlayerTradeRouteYieldPerPathTile::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351920";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity
+// XP2 pending 0x2432570
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::~AdjustPlayerTradeRouteYieldPerPostInForeignCity() {
+    throw "TODO: reconstruct 0x2432570";
+}
+// XP2 pending 0x24a1760
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::AdjustPlayerTradeRouteYieldPerPostInForeignCity() {
+    throw "TODO: reconstruct 0x24a1760";
+}
+// XP2 pending 0x2351aa0
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName() {
+    throw "TODO: reconstruct 0x2351aa0";
+}
+// XP2 pending 0x2351ab0
+void c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351ab0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity
+// XP2 pending 0x2432590
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity::~AdjustPlayerTradeRouteYieldPerPostInOwnCity() {
+    throw "TODO: reconstruct 0x2432590";
+}
+// XP2 pending 0x24a1cc0
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity::AdjustPlayerTradeRouteYieldPerPostInOwnCity() {
+    throw "TODO: reconstruct 0x24a1cc0";
+}
+// XP2 pending 0x2351c20
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeName() {
+    throw "TODO: reconstruct 0x2351c20";
+}
+// XP2 pending 0x2351c30
+void c6::trade_effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351c30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic
+// XP2 pending 0x2438140
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::~AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic() {
+    throw "TODO: reconstruct 0x2438140";
+}
+// XP2 pending 0x2607c80
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic() {
+    throw "TODO: reconstruct 0x2607c80";
+}
+// XP2 pending 0x23d5940
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeName() {
+    throw "TODO: reconstruct 0x23d5940";
+}
+// XP2 pending 0x23d5950
+void c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d5950";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational
+// XP2 pending 0x2438160
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::~AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational() {
+    throw "TODO: reconstruct 0x2438160";
+}
+// XP2 pending 0x26081e0
+c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational() {
+    throw "TODO: reconstruct 0x26081e0";
+}
+// XP2 pending 0x23d5bf0
+const char * c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x23d5bf0";
+}
+// XP2 pending 0x23d5c00
+void c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d5c00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteCapacity
+// XP2 pending 0x2432a70
+c6::trade_effects::AdjustTradeRouteCapacity::~AdjustTradeRouteCapacity() {
+    throw "TODO: reconstruct 0x2432a70";
+}
+// XP2 pending 0x24ad4c0
+c6::trade_effects::AdjustTradeRouteCapacity::AdjustTradeRouteCapacity() {
+    throw "TODO: reconstruct 0x24ad4c0";
+}
+// XP2 pending 0x23547d0
+const char * c6::trade_effects::AdjustTradeRouteCapacity::GetTypeName() {
+    throw "TODO: reconstruct 0x23547d0";
+}
+// XP2 pending 0x23547e0
+void c6::trade_effects::AdjustTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23547e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYield
+// XP2 pending 0x2432ad0
+c6::trade_effects::AdjustTradeRouteYield::~AdjustTradeRouteYield() {
+    throw "TODO: reconstruct 0x2432ad0";
+}
+// XP2 pending 0x24ae510
+c6::trade_effects::AdjustTradeRouteYield::AdjustTradeRouteYield() {
+    throw "TODO: reconstruct 0x24ae510";
+}
+// XP2 pending 0x2354a80
+const char * c6::trade_effects::AdjustTradeRouteYield::GetTypeName() {
+    throw "TODO: reconstruct 0x2354a80";
+}
+// XP2 pending 0x2354a90
+void c6::trade_effects::AdjustTradeRouteYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2354a90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYieldChange
+// XP2 pending 0x2436430
+c6::trade_effects::AdjustTradeRouteYieldChange::~AdjustTradeRouteYieldChange() {
+    throw "TODO: reconstruct 0x2436430";
+}
+// XP2 pending 0x2592770
+c6::trade_effects::AdjustTradeRouteYieldChange::AdjustTradeRouteYieldChange() {
+    throw "TODO: reconstruct 0x2592770";
+}
+// XP2 pending 0x23a88e0
+const char * c6::trade_effects::AdjustTradeRouteYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x23a88e0";
+}
+// XP2 pending 0x23a88f0
+void c6::trade_effects::AdjustTradeRouteYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a88f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYieldForDomestic
+// XP2 pending 0x2432af0
+c6::trade_effects::AdjustTradeRouteYieldForDomestic::~AdjustTradeRouteYieldForDomestic() {
+    throw "TODO: reconstruct 0x2432af0";
+}
+// XP2 pending 0x24aeac0
+c6::trade_effects::AdjustTradeRouteYieldForDomestic::AdjustTradeRouteYieldForDomestic() {
+    throw "TODO: reconstruct 0x24aeac0";
+}
+// XP2 pending 0x2354c00
+const char * c6::trade_effects::AdjustTradeRouteYieldForDomestic::GetTypeName() {
+    throw "TODO: reconstruct 0x2354c00";
+}
+// XP2 pending 0x2354c10
+void c6::trade_effects::AdjustTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2354c10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYieldForInternational
+// XP2 pending 0x2432b10
+c6::trade_effects::AdjustTradeRouteYieldForInternational::~AdjustTradeRouteYieldForInternational() {
+    throw "TODO: reconstruct 0x2432b10";
+}
+// XP2 pending 0x24af070
+c6::trade_effects::AdjustTradeRouteYieldForInternational::AdjustTradeRouteYieldForInternational() {
+    throw "TODO: reconstruct 0x24af070";
+}
+// XP2 pending 0x2354db0
+const char * c6::trade_effects::AdjustTradeRouteYieldForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x2354db0";
+}
+// XP2 pending 0x2354dc0
+void c6::trade_effects::AdjustTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2354dc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYieldFromOthers
+// XP2 pending 0x2432b30
+c6::trade_effects::AdjustTradeRouteYieldFromOthers::~AdjustTradeRouteYieldFromOthers() {
+    throw "TODO: reconstruct 0x2432b30";
+}
+// XP2 pending 0x24af610
+c6::trade_effects::AdjustTradeRouteYieldFromOthers::AdjustTradeRouteYieldFromOthers() {
+    throw "TODO: reconstruct 0x24af610";
+}
+// XP2 pending 0x2354f60
+const char * c6::trade_effects::AdjustTradeRouteYieldFromOthers::GetTypeName() {
+    throw "TODO: reconstruct 0x2354f60";
+}
+// XP2 pending 0x2354f70
+void c6::trade_effects::AdjustTradeRouteYieldFromOthers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2354f70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic
+// XP2 pending 0x2432b50
+c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::~AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic() {
+    throw "TODO: reconstruct 0x2432b50";
+}
+// XP2 pending 0x24afbb0
+c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic() {
+    throw "TODO: reconstruct 0x24afbb0";
+}
+// XP2 pending 0x23550e0
+const char * c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeName() {
+    throw "TODO: reconstruct 0x23550e0";
+}
+// XP2 pending 0x23550f0
+void c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23550f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational
+// XP2 pending 0x2436450
+c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::~AdjustTradeRouteYieldPerSpecialtyDistrictForInternational() {
+    throw "TODO: reconstruct 0x2436450";
+}
+// XP2 pending 0x2592d20
+c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational() {
+    throw "TODO: reconstruct 0x2592d20";
+}
+// XP2 pending 0x23a8bc0
+const char * c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeName() {
+    throw "TODO: reconstruct 0x23a8bc0";
+}
+// XP2 pending 0x23a8bd0
+void c6::trade_effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a8bd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteYieldToOthers
+// XP2 pending 0x2436470
+c6::trade_effects::AdjustTradeRouteYieldToOthers::~AdjustTradeRouteYieldToOthers() {
+    throw "TODO: reconstruct 0x2436470";
+}
+// XP2 pending 0x25932d0
+c6::trade_effects::AdjustTradeRouteYieldToOthers::AdjustTradeRouteYieldToOthers() {
+    throw "TODO: reconstruct 0x25932d0";
+}
+// XP2 pending 0x23a8d40
+const char * c6::trade_effects::AdjustTradeRouteYieldToOthers::GetTypeName() {
+    throw "TODO: reconstruct 0x23a8d40";
+}
+// XP2 pending 0x23a8d50
+void c6::trade_effects::AdjustTradeRouteYieldToOthers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a8d50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantCityRoadToCapital
+// XP2 pending 0x24343b0
+c6::trade_effects::GrantCityRoadToCapital::~GrantCityRoadToCapital() {
+    throw "TODO: reconstruct 0x24343b0";
+}
+// XP2 pending 0x24e2f00
+c6::trade_effects::GrantCityRoadToCapital::GrantCityRoadToCapital() {
+    throw "TODO: reconstruct 0x24e2f00";
+}
+// XP2 pending 0x2369cb0
+const char * c6::trade_effects::GrantCityRoadToCapital::GetTypeName() {
+    throw "TODO: reconstruct 0x2369cb0";
+}
+// XP2 pending 0x2369cc0
+void c6::trade_effects::GrantCityRoadToCapital::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369cc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantCityTradingPost
+// XP2 pending 0x24343d0
+c6::trade_effects::GrantCityTradingPost::~GrantCityTradingPost() {
+    throw "TODO: reconstruct 0x24343d0";
+}
+// XP2 pending 0x24e3440
+c6::trade_effects::GrantCityTradingPost::GrantCityTradingPost() {
+    throw "TODO: reconstruct 0x24e3440";
+}
+// XP2 pending 0x2369d60
+const char * c6::trade_effects::GrantCityTradingPost::GetTypeName() {
+    throw "TODO: reconstruct 0x2369d60";
+}
+// XP2 pending 0x2369d70
+void c6::trade_effects::GrantCityTradingPost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369d70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantRouteInRadius
+// XP2 pending 0x261fa80
+c6::trade_effects::GrantRouteInRadius::GrantRouteInRadius() {
+    throw "TODO: reconstruct 0x261fa80";
+}
+// XP2 pending 0x2438bc0
+c6::trade_effects::GrantRouteInRadius::~GrantRouteInRadius() {
+    throw "TODO: reconstruct 0x2438bc0";
+}
+// XP2 pending 0x23dd170
+const char * c6::trade_effects::GrantRouteInRadius::GetTypeName() {
+    throw "TODO: reconstruct 0x23dd170";
+}
+// XP2 pending 0x23dd180
+void c6::trade_effects::GrantRouteInRadius::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dd180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::TradeRouteDisable
+// XP2 pending 0x2438c60
+c6::trade_effects::TradeRouteDisable::~TradeRouteDisable() {
+    throw "TODO: reconstruct 0x2438c60";
+}
+// XP2 pending 0x2621740
+c6::trade_effects::TradeRouteDisable::TradeRouteDisable() {
+    throw "TODO: reconstruct 0x2621740";
+}
+// XP2 pending 0x23dd900
+const char * c6::trade_effects::TradeRouteDisable::GetTypeName() {
+    throw "TODO: reconstruct 0x23dd900";
+}
+// XP2 pending 0x23dd910
+void c6::trade_effects::TradeRouteDisable::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dd910";
+}
+#endif // XP2 scaffold

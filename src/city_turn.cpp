@@ -761,3 +761,215 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
 }
 
 }  // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::City::Combat
+// XP2 pending 0x28adcb0
+c6::CityCombat::CityCombat() {
+    throw "TODO: reconstruct 0x28adcb0";
+}
+// XP2 pending 0x28ae750
+c6::CityCombat::~CityCombat() {
+    throw "TODO: reconstruct 0x28ae750";
+}
+// XP2 pending 0x28ae770
+GameCore::City::Combat & c6::CityCombat::operator=(GameCore::City::Combat &&) {
+    throw "TODO: reconstruct 0x28ae770";
+}
+// XP2 pending 0x2872030
+AutoVariableString c6::CityCombat::toString() const {
+    throw "TODO: reconstruct 0x2872030";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Culture
+// XP2 pending 0x2882430
+AutoVariableString GameCore::City::Culture::toString() const {
+    throw "TODO: reconstruct 0x2882430";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::FreePowerSource
+// XP2 pending 0x28b6f50
+GameCore::City::FreePowerSource & c6::FreePowerSource::operator=(const GameCore::City::FreePowerSource &) {
+    throw "TODO: reconstruct 0x28b6f50";
+}
+// XP2 pending 0x28b7070
+c6::FreePowerSource::FreePowerSource(const GameCore::City::FreePowerSource &) {
+    throw "TODO: reconstruct 0x28b7070";
+}
+// XP2 pending 0x28c0bd0
+c6::FreePowerSource::FreePowerSource(GameCore::City::FreePowerSource &&) {
+    throw "TODO: reconstruct 0x28c0bd0";
+}
+// XP2 pending 0x28c0c20
+GameCore::City::FreePowerSource & c6::FreePowerSource::operator=(GameCore::City::FreePowerSource &&) {
+    throw "TODO: reconstruct 0x28c0c20";
+}
+// XP2 pending 0x28c0a60
+c6::FreePowerSource::FreePowerSource() {
+    throw "TODO: reconstruct 0x28c0a60";
+}
+// XP2 pending 0x28c0500
+AutoVariableString c6::FreePowerSource::toString() const {
+    throw "TODO: reconstruct 0x28c0500";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::GeneratedPowerSource
+// XP2 pending 0x28b7850
+GameCore::City::GeneratedPowerSource & c6::GeneratedPowerSource::operator=(const GameCore::City::GeneratedPowerSource &) {
+    throw "TODO: reconstruct 0x28b7850";
+}
+// XP2 pending 0x28b7990
+c6::GeneratedPowerSource::GeneratedPowerSource(const GameCore::City::GeneratedPowerSource &) {
+    throw "TODO: reconstruct 0x28b7990";
+}
+// XP2 pending 0x28c1ad0
+c6::GeneratedPowerSource::GeneratedPowerSource(GameCore::City::GeneratedPowerSource &&) {
+    throw "TODO: reconstruct 0x28c1ad0";
+}
+// XP2 pending 0x28c1cb0
+GameCore::City::GeneratedPowerSource & c6::GeneratedPowerSource::operator=(GameCore::City::GeneratedPowerSource &&) {
+    throw "TODO: reconstruct 0x28c1cb0";
+}
+// XP2 pending 0x28c1b20
+c6::GeneratedPowerSource::GeneratedPowerSource() {
+    throw "TODO: reconstruct 0x28c1b20";
+}
+// XP2 pending 0x28c0660
+AutoVariableString c6::GeneratedPowerSource::toString() const {
+    throw "TODO: reconstruct 0x28c0660";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Power
+// XP2 pending 0x28b68f0
+GameCore::City::Power & c6::CityPower::operator=(const GameCore::City::Power &) {
+    throw "TODO: reconstruct 0x28b68f0";
+}
+// XP2 pending 0x28be590
+c6::CityPower::CityPower() {
+    throw "TODO: reconstruct 0x28be590";
+}
+// XP2 pending 0x28be660
+c6::CityPower::~CityPower() {
+    throw "TODO: reconstruct 0x28be660";
+}
+// XP2 pending 0x28bed00
+GameCore::FixedPoint c6::CityPower::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
+    throw "TODO: reconstruct 0x28bed00";
+}
+// XP2 pending 0x271d3a0
+const GameCore::City::FreePowerSourceList & c6::CityPower::GetFreePowerSources() const {
+    throw "TODO: reconstruct 0x271d3a0";
+}
+// XP2 pending 0x271d440
+const GameCore::City::TemporaryPowerSourceList & c6::CityPower::GetTemporaryPowerSources() const {
+    throw "TODO: reconstruct 0x271d440";
+}
+// XP2 pending 0x271d4e0
+const GameCore::City::RequiredPowerSourceList & c6::CityPower::GetRequiredPowerSources() const {
+    throw "TODO: reconstruct 0x271d4e0";
+}
+// XP2 pending 0x271d570
+const GameCore::City::GeneratedPowerSourceList & c6::CityPower::GetGeneratedPowerSources() const {
+    throw "TODO: reconstruct 0x271d570";
+}
+// XP2 pending 0x28bf750
+AutoVariableString c6::CityPower::toString() const {
+    throw "TODO: reconstruct 0x28bf750";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::RequiredPowerSource
+// XP2 pending 0x28b7570
+GameCore::City::RequiredPowerSource & c6::RequiredPowerSource::operator=(const GameCore::City::RequiredPowerSource &) {
+    throw "TODO: reconstruct 0x28b7570";
+}
+// XP2 pending 0x28b7690
+c6::RequiredPowerSource::RequiredPowerSource(const GameCore::City::RequiredPowerSource &) {
+    throw "TODO: reconstruct 0x28b7690";
+}
+// XP2 pending 0x28c15d0
+c6::RequiredPowerSource::RequiredPowerSource(GameCore::City::RequiredPowerSource &&) {
+    throw "TODO: reconstruct 0x28c15d0";
+}
+// XP2 pending 0x28c1760
+GameCore::City::RequiredPowerSource & c6::RequiredPowerSource::operator=(GameCore::City::RequiredPowerSource &&) {
+    throw "TODO: reconstruct 0x28c1760";
+}
+// XP2 pending 0x28c15f0
+c6::RequiredPowerSource::RequiredPowerSource() {
+    throw "TODO: reconstruct 0x28c15f0";
+}
+// XP2 pending 0x28c0600
+AutoVariableString c6::RequiredPowerSource::toString() const {
+    throw "TODO: reconstruct 0x28c0600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::TemporaryPowerSource
+// XP2 pending 0x28b7250
+GameCore::City::TemporaryPowerSource & c6::TemporaryPowerSource::operator=(const GameCore::City::TemporaryPowerSource &) {
+    throw "TODO: reconstruct 0x28b7250";
+}
+// XP2 pending 0x28b7380
+c6::TemporaryPowerSource::TemporaryPowerSource(const GameCore::City::TemporaryPowerSource &) {
+    throw "TODO: reconstruct 0x28b7380";
+}
+// XP2 pending 0x28c10a0
+c6::TemporaryPowerSource::TemporaryPowerSource(GameCore::City::TemporaryPowerSource &&) {
+    throw "TODO: reconstruct 0x28c10a0";
+}
+// XP2 pending 0x28c1240
+GameCore::City::TemporaryPowerSource & c6::TemporaryPowerSource::operator=(GameCore::City::TemporaryPowerSource &&) {
+    throw "TODO: reconstruct 0x28c1240";
+}
+// XP2 pending 0x28c10d0
+c6::TemporaryPowerSource::TemporaryPowerSource() {
+    throw "TODO: reconstruct 0x28c10d0";
+}
+// XP2 pending 0x28c0570
+AutoVariableString c6::TemporaryPowerSource::toString() const {
+    throw "TODO: reconstruct 0x28c0570";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::TurnManager
+// XP2 pending 0x28c8f10
+c6::CityTurnManager::CityTurnManager() {
+    throw "TODO: reconstruct 0x28c8f10";
+}
+// XP2 pending 0x28c8f20
+c6::CityTurnManager::~CityTurnManager() {
+    throw "TODO: reconstruct 0x28c8f20";
+}
+// XP2 pending 0x28c8fe0
+void c6::CityTurnManager::DoTurn() {
+    throw "TODO: reconstruct 0x28c8fe0";
+}
+// XP2 pending 0x28c8ff0
+void c6::CityTurnManager::DoTurnDeactivate() {
+    throw "TODO: reconstruct 0x28c8ff0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::District::Combat
+// XP2 pending 0x2921270
+c6::DistrictCombat::DistrictCombat() {
+    throw "TODO: reconstruct 0x2921270";
+}
+// XP2 pending 0x2921280
+c6::DistrictCombat::~DistrictCombat() {
+    throw "TODO: reconstruct 0x2921280";
+}
+#endif // XP2 scaffold

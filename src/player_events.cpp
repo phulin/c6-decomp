@@ -572,3 +572,23 @@ void EventManager::OnGreatPersonCreated(StartingUnit* unit, Id person, Id yield,
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Instance::ComponentEntry
+// XP2 pending 0x2662420
+GameCore::Game::Instance::ComponentEntry::ComponentEntry() {
+    throw "TODO: reconstruct 0x2662420";
+}
+// XP2 pending 0x2662440
+GameCore::Game::Instance::ComponentEntry::~ComponentEntry() {
+    throw "TODO: reconstruct 0x2662440";
+}
+// XP2 pending 0x2694ec0
+GameCore::Game::Instance::ComponentEntry::ComponentEntry(GameCore::Game::Instance::ComponentEntry &&) {
+    throw "TODO: reconstruct 0x2694ec0";
+}
+// XP2 pending 0x26950f0
+GameCore::Game::Instance::ComponentEntry::ComponentEntry(const GameCore::Game::Instance::ComponentEntry &) {
+    throw "TODO: reconstruct 0x26950f0";
+}
+#endif // XP2 scaffold

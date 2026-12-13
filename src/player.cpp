@@ -1791,3 +1791,199 @@ void DistrictManager::Uninitialize() {
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>
+// XP2 pending 0x2247800
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2247800";
+}
+// XP2 pending 0x2247810
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2247810";
+}
+// XP2 pending 0x22a6790
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::clear() {
+    throw "TODO: reconstruct 0x22a6790";
+}
+// XP2 pending 0x231a160
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x231a160";
+}
+// XP2 pending 0x231a1a0
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::push_back(GameCore::Definition::Yield * value) {
+    throw "TODO: reconstruct 0x231a1a0";
+}
+// XP2 pending 0x231f470
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::begin() {
+    throw "TODO: reconstruct 0x231f470";
+}
+// XP2 pending 0x2003a20
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::begin() const {
+    throw "TODO: reconstruct 0x2003a20";
+}
+// XP2 pending 0x231f480
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::end() {
+    throw "TODO: reconstruct 0x231f480";
+}
+// XP2 pending 0x2003a30
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::end() const {
+    throw "TODO: reconstruct 0x2003a30";
+}
+// XP2 pending 0x1fe47a0
+const GameCore::Definition::Yield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x1fe47a0";
+}
+// XP2 pending 0x21100d0
+const GameCore::Definition::Yield * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x21100d0";
+}
+// XP2 pending 0x1fe8430
+uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::size() const {
+    throw "TODO: reconstruct 0x1fe8430";
+}
+// XP2 pending 0x1fe2360
+uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const {
+    throw "TODO: reconstruct 0x1fe2360";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Cities
+// XP2 pending 0x2a58540
+GameCore::Player::Cities::Cities(GameCore::Player::Instance * pPlayer) {
+    throw "TODO: reconstruct 0x2a58540";
+}
+// XP2 pending 0x2a589c0
+GameCore::Player::Cities::~Cities() {
+    throw "TODO: reconstruct 0x2a589c0";
+}
+// XP2 pending 0x2a59720
+GameCore::City::Instance * GameCore::Player::Cities::Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const GameCore::City::Placement::Parameters * pkPlacement) {
+    throw "TODO: reconstruct 0x2a59720";
+}
+// XP2 pending 0x2a59fd0
+uint GameCore::Player::Cities::GetAICitiesCaptured(bool neverHuman) const {
+    throw "TODO: reconstruct 0x2a59fd0";
+}
+// XP2 pending 0x1fe2870
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator GameCore::Player::Cities::begin() const {
+    throw "TODO: reconstruct 0x1fe2870";
+}
+// XP2 pending 0x1fe2880
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator GameCore::Player::Cities::end() const {
+    throw "TODO: reconstruct 0x1fe2880";
+}
+// XP2 pending 0x20a8cc0
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator GameCore::Player::Cities::begin() {
+    throw "TODO: reconstruct 0x20a8cc0";
+}
+// XP2 pending 0x20a8cd0
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator GameCore::Player::Cities::end() {
+    throw "TODO: reconstruct 0x20a8cd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Manager::AIPlayerComponentEntry
+// XP2 pending 0x2b53860
+GameCore::Player::Manager::AIPlayerComponentEntry::AIPlayerComponentEntry() {
+    throw "TODO: reconstruct 0x2b53860";
+}
+// XP2 pending 0x2b53880
+GameCore::Player::Manager::AIPlayerComponentEntry::~AIPlayerComponentEntry() {
+    throw "TODO: reconstruct 0x2b53880";
+}
+// XP2 pending 0x2b54c30
+GameCore::Player::Manager::AIPlayerComponentEntry::AIPlayerComponentEntry(GameCore::Player::Manager::AIPlayerComponentEntry &&) {
+    throw "TODO: reconstruct 0x2b54c30";
+}
+// XP2 pending 0x2b54e60
+GameCore::Player::Manager::AIPlayerComponentEntry::AIPlayerComponentEntry(const GameCore::Player::Manager::AIPlayerComponentEntry &) {
+    throw "TODO: reconstruct 0x2b54e60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Manager::PlayerComponentEntry
+// XP2 pending 0x2b537e0
+GameCore::Player::Manager::PlayerComponentEntry::PlayerComponentEntry() {
+    throw "TODO: reconstruct 0x2b537e0";
+}
+// XP2 pending 0x2b53800
+GameCore::Player::Manager::PlayerComponentEntry::~PlayerComponentEntry() {
+    throw "TODO: reconstruct 0x2b53800";
+}
+// XP2 pending 0x2b54770
+GameCore::Player::Manager::PlayerComponentEntry::PlayerComponentEntry(GameCore::Player::Manager::PlayerComponentEntry &&) {
+    throw "TODO: reconstruct 0x2b54770";
+}
+// XP2 pending 0x2b549a0
+GameCore::Player::Manager::PlayerComponentEntry::PlayerComponentEntry(const GameCore::Player::Manager::PlayerComponentEntry &) {
+    throw "TODO: reconstruct 0x2b549a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Units
+// XP2 pending 0x2ba52c0
+GameCore::Unit::Instance * GameCore::Player::Units::Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement) {
+    throw "TODO: reconstruct 0x2ba52c0";
+}
+// XP2 pending 0x2ba5720
+int GameCore::Player::Units::GetNumUnitsOfPromotionClass(const char * promotionClass) const {
+    throw "TODO: reconstruct 0x2ba5720";
+}
+// XP2 pending 0x2421ea0
+void GameCore::Player::Units::ChangeFreePass(GameCore::UnitTypes eBuildUnit) {
+    throw "TODO: reconstruct 0x2421ea0";
+}
+// XP2 pending 0x2ba5890
+void GameCore::Player::Units::RemoveFreePass(GameCore::UnitTypes eUnit) {
+    throw "TODO: reconstruct 0x2ba5890";
+}
+// XP2 pending 0x2ba5e90
+void GameCore::Player::Units::AddEmbarkUnitPass(GameCore::UnitTypes eUnit) {
+    throw "TODO: reconstruct 0x2ba5e90";
+}
+// XP2 pending 0x2ba5ec0
+void GameCore::Player::Units::RemoveEmbarkUnitPass(GameCore::UnitTypes eUnit) {
+    throw "TODO: reconstruct 0x2ba5ec0";
+}
+// XP2 pending 0x2ba5fa0
+void GameCore::Player::Units::SetBannedProductionYield(GameCore::YieldTypes eNewYield) {
+    throw "TODO: reconstruct 0x2ba5fa0";
+}
+// XP2 pending 0x21d5f00
+int GameCore::Player::Units::GetExtraBuildCharges(GameCore::UnitTypes eUnit) const {
+    throw "TODO: reconstruct 0x21d5f00";
+}
+// XP2 pending 0x24282c0
+void GameCore::Player::Units::ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange) {
+    throw "TODO: reconstruct 0x24282c0";
+}
+// XP2 pending 0x242ce60
+void GameCore::Player::Units::ChangeEnableWallAttackWholeGame(int iNewValue) {
+    throw "TODO: reconstruct 0x242ce60";
+}
+// XP2 pending 0x2036bb0
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator GameCore::Player::Units::begin() const {
+    throw "TODO: reconstruct 0x2036bb0";
+}
+// XP2 pending 0x2036bc0
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator GameCore::Player::Units::end() const {
+    throw "TODO: reconstruct 0x2036bc0";
+}
+// XP2 pending 0x1fe4da0
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator GameCore::Player::Units::begin() {
+    throw "TODO: reconstruct 0x1fe4da0";
+}
+// XP2 pending 0x1fe4db0
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator GameCore::Player::Units::end() {
+    throw "TODO: reconstruct 0x1fe4db0";
+}
+// XP2 pending 0x2ba84f0
+AutoVariableString GameCore::Player::Units::toString() const {
+    throw "TODO: reconstruct 0x2ba84f0";
+}
+#endif // XP2 scaffold

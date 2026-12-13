@@ -38,7 +38,8 @@ def _live_definition_votes():
             for line in path.read_text(errors="replace").splitlines():
                 match = tag.match(line)
                 if match:
-                    votes[match[1].lower()][mod] += 1
+                    for a in re.findall(r"0x[0-9a-fA-F]+", line):
+                        votes[a.lower()][mod] += 1
     return votes
 
 
@@ -105,7 +106,6 @@ def plan():
             by_owner[method["owner"]].add(method["rva"].lower())
     evidence = _live_definition_votes()
     result = {}
-    row_by_owner = {r["owner"]: r for r in classes}
     for row in classes:
         owner = row["owner"]
         votes = Counter()
@@ -130,7 +130,6 @@ def plan():
             continue
         parent = owner.rsplit("::", 1)[0]
         if parent in result:
-            child_row = row_by_owner[owner]
             child_votes = any(evidence.get(rva) for rva in by_owner[owner])
             if not child_votes:
                 result[owner] = result[parent]
@@ -147,24 +146,21 @@ def plan():
         if len(owners) <= 150:
             continue
         keys = {owner: _family_and_initial(owner) for owner in owners}
-        width = 1
-        while width < max(len(target) for _, target in keys.values()):
-            groups = Counter((family, target[:width]) for family, target in keys.values())
-            if max(groups.values()) <= 150:
-                break
-            width += 1
-        groups = defaultdict(list)
+        families = defaultdict(list)
         for owner, (family, target) in keys.items():
-            groups[family, target[:width]].append(owner)
-        for (family, prefix), members in groups.items():
+            families[family].append((target, owner))
+        for family, members in families.items():
             members.sort()
-            for index, owner in enumerate(members):
-                # Only identical target types can remain oversized after
-                # extending the prefix; stable lexical chunks keep those tails
-                # reviewable without mixing unrelated type families.
-                shard = str(index // 150) if len(members) > 150 else ""
-                suffix = f"/{shard}" if shard else ""
-                result[owner] = f"{module}/{family}/{prefix}{suffix}"
+            # Group adjacent instantiations. A global prefix width would split
+            # hundreds of unrelated singleton files to resolve a single long tie.
+            for i in range(0, len(members), 100):
+                part = members[i:i+100]
+                suffix = ""
+                if len(members) > 100:
+                    lo, hi = part[0][0], part[-1][0]
+                    suffix = f"/{lo[0]}_to_{hi[0]}_{1+i//100:02d}"
+                for _, owner in part:
+                    result[owner] = f"{module}/{family}{suffix}"
     # Preserve parent/child locality after partitioning, including nested
     # template implementation types that would otherwise get their own shard.
     for owner in sorted(result, key=lambda value: (value.count("::"), value)):

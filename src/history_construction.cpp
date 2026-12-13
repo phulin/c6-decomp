@@ -231,3 +231,63 @@ void ImprovementConstructedMomentDispatcher::OnImprovementConstructed(
 }
 
 } // namespace c6::history
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::DistrictConstructedMomentDispatcher
+// XP2 pending 0x29f1780
+c6::history::DistrictConstructedMomentDispatcher::DistrictConstructedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29f1780";
+}
+// XP2 pending 0x29ed710
+c6::history::DistrictConstructedMomentDispatcher::~DistrictConstructedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed710";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ImprovementConstructedMomentDispatcher
+// XP2 pending 0x29f23e0
+c6::history::ImprovementConstructedMomentDispatcher::ImprovementConstructedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29f23e0";
+}
+// XP2 pending 0x29ed7f0
+c6::history::ImprovementConstructedMomentDispatcher::~ImprovementConstructedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed7f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::NationalParkCreatedDispatcher
+// XP2 pending 0x29f27b0
+c6::history::NationalParkCreatedDispatcher::NationalParkCreatedDispatcher() {
+    throw "TODO: reconstruct 0x29f27b0";
+}
+// XP2 pending 0x29ed830
+c6::history::NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher() {
+    throw "TODO: reconstruct 0x29ed830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ProjectCompletedMomentDispatcher
+// XP2 pending 0x29f2a80
+c6::history::ProjectCompletedMomentDispatcher::ProjectCompletedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29f2a80";
+}
+// XP2 pending 0x29ed850
+c6::history::ProjectCompletedMomentDispatcher::~ProjectCompletedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed850";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ResourceMonopolyGained
+// XP2 pending 0x29eeb70
+c6::history::ResourceMonopolyGained::ResourceMonopolyGained() {
+    throw "TODO: reconstruct 0x29eeb70";
+}
+// XP2 pending 0x29ed550
+c6::history::ResourceMonopolyGained::~ResourceMonopolyGained() {
+    throw "TODO: reconstruct 0x29ed550";
+}
+#endif // XP2 scaffold

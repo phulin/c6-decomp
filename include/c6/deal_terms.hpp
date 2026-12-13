@@ -34,6 +34,20 @@ struct Favor final : Item {
     void DoTurn(Id) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::Favor
+public:
+    // XP2 declaration 0x2c70450
+    virtual ~Favor();  // virtual slot 0
+    // XP2 declaration 0x2c70400
+    virtual const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 22
+    // XP2 declaration 0x2c702b0
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c702e0
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 void RemoveOffMapSpy(PlayerEspionage&, const OffMapSpy&);
@@ -62,6 +76,21 @@ struct Captive final : Item {
     void DoTurn(Id) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::Captive
+public:
+    // XP2 declaration 0x2c6dc50
+    // XP2 declaration 0x2c6dc60
+    virtual ~Captive();  // virtual slot 0
+    // XP2 declaration 0x2c6e460
+    virtual const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 22
+    // XP2 declaration 0x2c6e390
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c6e450
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] bool IsInCity(const relics::Buildings&, Int work);
@@ -95,6 +124,21 @@ struct GreatWork final : Item {
     void DoTurn(Id) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::GreatWork
+public:
+    // XP2 declaration 0x2c71110
+    // XP2 declaration 0x2c71120
+    virtual ~GreatWork();  // virtual slot 0
+    // XP2 declaration 0x2c71c30
+    virtual const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 22
+    // XP2 declaration 0x2c71b40
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c71bc0
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 struct CityTrade {
@@ -141,6 +185,21 @@ struct Cities final : Item {
     bool ValidateAssociated(Item&) const override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::Cities
+public:
+    // XP2 declaration 0x2c6e5c0
+    // XP2 declaration 0x2c6e5d0
+    virtual ~Cities();  // virtual slot 0
+    // XP2 declaration 0x2c6e970
+    virtual const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 22
+    // XP2 declaration 0x2c6f800
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c6f830
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 } // namespace c6::deals

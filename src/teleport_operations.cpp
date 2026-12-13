@@ -485,3 +485,59 @@ Id World::SetUnit(ops::Manager& actor, PlotCoord dest, Hash options, Hash valida
 }
 
 } // namespace c6::teleport_operations
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ReBase
+// XP2 pending 0x2da8260
+c6::teleport_operations::ReBase::~ReBase() {
+    throw "TODO: reconstruct 0x2da8260";
+}
+// XP2 pending 0x2da8280
+c6::teleport_operations::ReBase::ClassParameters * c6::teleport_operations::ReBase::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da8280";
+}
+// XP2 pending 0x2da8290
+const c6::teleport_operations::ReBase::ClassParameters * c6::teleport_operations::ReBase::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da8290";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::TeleportTo
+// XP2 pending 0x2db85f0
+c6::teleport_operations::TeleportTo::~TeleportTo() {
+    throw "TODO: reconstruct 0x2db85f0";
+}
+// XP2 pending 0x2db8610
+c6::teleport_operations::TeleportTo::ClassParameters * c6::teleport_operations::TeleportTo::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2db8610";
+}
+// XP2 pending 0x2db8620
+const c6::teleport_operations::TeleportTo::ClassParameters * c6::teleport_operations::TeleportTo::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2db8620";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::TeleportToCity
+// XP2 pending 0x2db8d70
+c6::teleport_operations::TeleportToCity::~TeleportToCity() {
+    throw "TODO: reconstruct 0x2db8d70";
+}
+// XP2 pending 0x2db8d90
+c6::teleport_operations::TeleportToCity::ClassParameters * c6::teleport_operations::TeleportToCity::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2db8d90";
+}
+// XP2 pending 0x2db8da0
+const c6::teleport_operations::TeleportToCity::ClassParameters * c6::teleport_operations::TeleportToCity::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2db8da0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::TeleportToCity
+// XP2 pending 0x2dc2000
+c6::teleport_operations::xp1::TeleportToCity::~TeleportToCity() {
+    throw "TODO: reconstruct 0x2dc2000";
+}
+#endif // XP2 scaffold

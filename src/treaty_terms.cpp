@@ -637,3 +637,31 @@ void Agreements::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
 }
 
 } // namespace c6::deals
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::Agreements
+// XP2 pending 0x2c6b260
+c6::deals::Agreements::~Agreements() {
+    throw "TODO: reconstruct 0x2c6b260";
+}
+// XP2 pending 0x2c6d1b0
+const char * c6::deals::Agreements::GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c6d1b0";
+}
+// XP2 pending 0x2c6d1f0
+const char * c6::deals::Agreements::GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c6d1f0";
+}
+// XP2 pending 0x2c6b6e0
+const char * c6::deals::Agreements::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c6b6e0";
+}
+// XP2 pending 0x2c6d230
+const char * c6::deals::Agreements::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c6d230";
+}
+// XP2 pending 0x2c6d2d0
+const char * c6::deals::Agreements::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c6d2d0";
+}
+#endif // XP2 scaffold

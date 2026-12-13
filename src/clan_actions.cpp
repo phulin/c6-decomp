@@ -385,3 +385,63 @@ void RansomClan::Start() {
 
 } // namespace player_operations
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::HireClan
+// XP2 pending 0x26a58b0
+c6::player_operations::HireClan::~HireClan() {
+    throw "TODO: reconstruct 0x26a58b0";
+}
+// XP2 pending 0x26a5620
+Localization::String c6::player_operations::HireClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+    throw "TODO: reconstruct 0x26a5620";
+}
+// XP2 pending 0x26a5780
+bool c6::player_operations::HireClan::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x26a5780";
+}
+// XP2 pending 0x26a5790
+bool c6::player_operations::HireClan::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x26a5790";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::InciteClan
+// XP2 pending 0x26a6230
+c6::player_operations::InciteClan::~InciteClan() {
+    throw "TODO: reconstruct 0x26a6230";
+}
+// XP2 pending 0x26a5fc0
+Localization::String c6::player_operations::InciteClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const {
+    throw "TODO: reconstruct 0x26a5fc0";
+}
+// XP2 pending 0x26a60e0
+bool c6::player_operations::InciteClan::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x26a60e0";
+}
+// XP2 pending 0x26a60f0
+bool c6::player_operations::InciteClan::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x26a60f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::RansomClan
+// XP2 pending 0x26a6b50
+c6::player_operations::RansomClan::~RansomClan() {
+    throw "TODO: reconstruct 0x26a6b50";
+}
+// XP2 pending 0x26a6950
+Localization::String c6::player_operations::RansomClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+    throw "TODO: reconstruct 0x26a6950";
+}
+// XP2 pending 0x26a6a20
+bool c6::player_operations::RansomClan::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x26a6a20";
+}
+// XP2 pending 0x26a6a30
+bool c6::player_operations::RansomClan::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x26a6a30";
+}
+#endif // XP2 scaffold

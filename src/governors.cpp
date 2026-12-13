@@ -1234,3 +1234,703 @@ void Governors::OnGovernorRemovedFromCity(Instance* g, Site* city) {
 }
 
 } // namespace c6::governors
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>
+// XP2 pending 0x2246bd0
+c6::governors::Rules::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2246bd0";
+}
+// XP2 pending 0x2249070
+c6::governors::Rules::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2249070";
+}
+// XP2 pending 0x22a1240
+void c6::governors::Rules::clear() {
+    throw "TODO: reconstruct 0x22a1240";
+}
+// XP2 pending 0x22d4040
+void c6::governors::Rules::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22d4040";
+}
+// XP2 pending 0x22d4080
+void c6::governors::Rules::push_back(GameCore::Definition::Governor * value) {
+    throw "TODO: reconstruct 0x22d4080";
+}
+// XP2 pending 0x2294f10
+c6::governors::Rules::iterator c6::governors::Rules::begin() {
+    throw "TODO: reconstruct 0x2294f10";
+}
+// XP2 pending 0x2104320
+c6::governors::Rules::const_iterator c6::governors::Rules::begin() const {
+    throw "TODO: reconstruct 0x2104320";
+}
+// XP2 pending 0x2294f20
+c6::governors::Rules::iterator c6::governors::Rules::end() {
+    throw "TODO: reconstruct 0x2294f20";
+}
+// XP2 pending 0x2104330
+c6::governors::Rules::const_iterator c6::governors::Rules::end() const {
+    throw "TODO: reconstruct 0x2104330";
+}
+// XP2 pending 0x20e9850
+const GameCore::Definition::Governor * c6::governors::Rules::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x20e9850";
+}
+// XP2 pending 0x2295660
+const GameCore::Definition::Governor * c6::governors::Rules::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x2295660";
+}
+// XP2 pending 0x20e98f0
+uint32_t c6::governors::Rules::size() const {
+    throw "TODO: reconstruct 0x20e98f0";
+}
+// XP2 pending 0x20e9840
+uint32_t c6::governors::Rules::GetCount() const {
+    throw "TODO: reconstruct 0x20e9840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Governor
+// XP2 pending 0x2236850
+c6::governors::Definition::Definition() {
+    throw "TODO: reconstruct 0x2236850";
+}
+// XP2 pending 0x227c760
+c6::governors::Definition::~Definition() {
+    throw "TODO: reconstruct 0x227c760";
+}
+// XP2 pending 0x227c7d0
+c6::governors::Definition::~Definition() {
+    throw "TODO: reconstruct 0x227c7d0";
+}
+// XP2 pending 0x2294f30
+int32 c6::governors::Definition::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x2294f30";
+}
+// XP2 pending 0x2236960
+void c6::governors::Definition::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x2236960";
+}
+// XP2 pending 0x20e9f30
+uint32 c6::governors::Definition::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x20e9f30";
+}
+// XP2 pending 0x22d4070
+void c6::governors::Definition::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22d4070";
+}
+// XP2 pending 0x20e9870
+uint32 c6::governors::Definition::GetTypeHash() const {
+    throw "TODO: reconstruct 0x20e9870";
+}
+// XP2 pending 0x231c4d0
+const char * c6::governors::Definition::GetTypeName() const {
+    throw "TODO: reconstruct 0x231c4d0";
+}
+// XP2 pending 0x2118f20
+bool c6::governors::Definition::IsAssignCityState() const {
+    throw "TODO: reconstruct 0x2118f20";
+}
+// XP2 pending 0x2236970
+void c6::governors::Definition::SetIsAssignCityState(bool assignCityState) {
+    throw "TODO: reconstruct 0x2236970";
+}
+// XP2 pending 0x21fb3e0
+void c6::governors::Definition::SetDescription(const char * description) {
+    throw "TODO: reconstruct 0x21fb3e0";
+}
+// XP2 pending 0x2104340
+const char * c6::governors::Definition::GetGovernorType() const {
+    throw "TODO: reconstruct 0x2104340";
+}
+// XP2 pending 0x21fb400
+void c6::governors::Definition::SetGovernorType(const char * governorType) {
+    throw "TODO: reconstruct 0x21fb400";
+}
+// XP2 pending 0x21d5ca0
+int32 c6::governors::Definition::GetIdentityPressure() const {
+    throw "TODO: reconstruct 0x21d5ca0";
+}
+// XP2 pending 0x2236980
+void c6::governors::Definition::SetIdentityPressure(int32 identityPressure) {
+    throw "TODO: reconstruct 0x2236980";
+}
+// XP2 pending 0x21fb440
+void c6::governors::Definition::SetImage(const char * image) {
+    throw "TODO: reconstruct 0x21fb440";
+}
+// XP2 pending 0x295d3d0
+const char * c6::governors::Definition::GetName() const {
+    throw "TODO: reconstruct 0x295d3d0";
+}
+// XP2 pending 0x21fb460
+void c6::governors::Definition::SetName(const char * name) {
+    throw "TODO: reconstruct 0x21fb460";
+}
+// XP2 pending 0x29e1300
+const char * c6::governors::Definition::GetShortTitle() const {
+    throw "TODO: reconstruct 0x29e1300";
+}
+// XP2 pending 0x21fb480
+void c6::governors::Definition::SetShortTitle(const char * shortTitle) {
+    throw "TODO: reconstruct 0x21fb480";
+}
+// XP2 pending 0x2b0d540
+const char * c6::governors::Definition::GetTitle() const {
+    throw "TODO: reconstruct 0x2b0d540";
+}
+// XP2 pending 0x21fb4a0
+void c6::governors::Definition::SetTitle(const char * title) {
+    throw "TODO: reconstruct 0x21fb4a0";
+}
+// XP2 pending 0x2b0d5d0
+const char * c6::governors::Definition::GetTraitType() const {
+    throw "TODO: reconstruct 0x2b0d5d0";
+}
+// XP2 pending 0x2b0d600
+uint32 c6::governors::Definition::GetTraitTypeHash() const {
+    throw "TODO: reconstruct 0x2b0d600";
+}
+// XP2 pending 0x21fb4c0
+void c6::governors::Definition::SetTraitType(const char * traitType) {
+    throw "TODO: reconstruct 0x21fb4c0";
+}
+// XP2 pending 0x27d8130
+int32 c6::governors::Definition::GetTransitionStrength() const {
+    throw "TODO: reconstruct 0x27d8130";
+}
+// XP2 pending 0x2236990
+void c6::governors::Definition::SetTransitionStrength(int32 transitionStrength) {
+    throw "TODO: reconstruct 0x2236990";
+}
+// XP2 pending 0x21192f0
+const GameCore::Definition::GovernorPromotionReferenceCollection & c6::governors::Definition::GetPromotionCollection() const {
+    throw "TODO: reconstruct 0x21192f0";
+}
+// XP2 pending 0x2295210
+void c6::governors::Definition::SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection) {
+    throw "TODO: reconstruct 0x2295210";
+}
+// XP2 pending 0x2118eb0
+const GameCore::Definition::SecretSocietyReferenceCollection & c6::governors::Definition::GetSecretSocietyCollection() const {
+    throw "TODO: reconstruct 0x2118eb0";
+}
+// XP2 pending 0x2295590
+void c6::governors::Definition::SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection) {
+    throw "TODO: reconstruct 0x2295590";
+}
+// XP2 pending 0x231c4a0
+void c6::governors::Definition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231c4a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GovernorCannotAssign
+// XP2 pending 0x2236c00
+c6::governors::GovernorCannotAssign::GovernorCannotAssign() {
+    throw "TODO: reconstruct 0x2236c00";
+}
+// XP2 pending 0x227c850
+c6::governors::GovernorCannotAssign::~GovernorCannotAssign() {
+    throw "TODO: reconstruct 0x227c850";
+}
+// XP2 pending 0x227c880
+c6::governors::GovernorCannotAssign::~GovernorCannotAssign() {
+    throw "TODO: reconstruct 0x227c880";
+}
+// XP2 pending 0x2236c40
+void c6::governors::GovernorCannotAssign::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x2236c40";
+}
+// XP2 pending 0x22d50b0
+void c6::governors::GovernorCannotAssign::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22d50b0";
+}
+// XP2 pending 0x21d7130
+uint32 c6::governors::GovernorCannotAssign::GetTypeHash() const {
+    throw "TODO: reconstruct 0x21d7130";
+}
+// XP2 pending 0x231c590
+const char * c6::governors::GovernorCannotAssign::GetTypeName() const {
+    throw "TODO: reconstruct 0x231c590";
+}
+// XP2 pending 0x2236c50
+void c6::governors::GovernorCannotAssign::SetIsCannotAssign(bool cannotAssign) {
+    throw "TODO: reconstruct 0x2236c50";
+}
+// XP2 pending 0x21fb740
+void c6::governors::GovernorCannotAssign::SetGovernorType(const char * governorType) {
+    throw "TODO: reconstruct 0x21fb740";
+}
+// XP2 pending 0x231c560
+void c6::governors::GovernorCannotAssign::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231c560";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Governor::Instance
+// XP2 pending 0x2a37710
+AutoVariableString c6::governors::Instance::toString() const {
+    throw "TODO: reconstruct 0x2a37710";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Governors
+// XP2 pending 0x2b09410
+const GameCore::Player::Governors & c6::governors::Governors::Get(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2b09410";
+}
+// XP2 pending 0x2b09440
+const GameCore::Player::Governors & c6::governors::Governors::Get(const GameCore::Player::IInstance * pkPlayer) {
+    throw "TODO: reconstruct 0x2b09440";
+}
+// XP2 pending 0x2b09460
+const GameCore::Player::Governors & c6::governors::Governors::Get(const GameCore::Player::IInstance & kPlayer) {
+    throw "TODO: reconstruct 0x2b09460";
+}
+// XP2 pending 0x2b09480
+GameCore::Player::Governors & c6::governors::Governors::Edit(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2b09480";
+}
+// XP2 pending 0x2b094b0
+GameCore::Player::Governors & c6::governors::Governors::Edit(GameCore::Player::IInstance * pkPlayer) {
+    throw "TODO: reconstruct 0x2b094b0";
+}
+// XP2 pending 0x2b094d0
+GameCore::Player::Governors & c6::governors::Governors::Edit(GameCore::Player::IInstance & kPlayer) {
+    throw "TODO: reconstruct 0x2b094d0";
+}
+// XP2 pending 0x2b094f0
+void c6::governors::Governors::Register(const char * pszComponentID, GameCore::Player::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2b094f0";
+}
+// XP2 pending 0x2b09560
+GameCore::Player::Governors * c6::governors::Governors::Create() {
+    throw "TODO: reconstruct 0x2b09560";
+}
+// XP2 pending 0x2b095d0
+c6::governors::Governors::Governors() {
+    throw "TODO: reconstruct 0x2b095d0";
+}
+// XP2 pending 0x2b09880
+c6::governors::Governors::~Governors() {
+    throw "TODO: reconstruct 0x2b09880";
+}
+// XP2 pending 0x2b09900
+c6::governors::Governors::~Governors() {
+    throw "TODO: reconstruct 0x2b09900";
+}
+// XP2 pending 0x2b0b100
+const bool c6::governors::Governors::CanEverEarnPromotion(GameCore::GovernorTypes eGovernor, GameCore::GovernorPromotionTypes ePromotion) const {
+    throw "TODO: reconstruct 0x2b0b100";
+}
+// XP2 pending 0x2b0c910
+bool c6::governors::Governors::IsGovernorEstablished(GameCore::Governor::Instance * pkGovernor) {
+    throw "TODO: reconstruct 0x2b0c910";
+}
+// XP2 pending 0x242bd00
+void c6::governors::Governors::SetTargetGovernor(GameCore::GovernorTypes eGovernor) {
+    throw "TODO: reconstruct 0x242bd00";
+}
+// XP2 pending 0x242bd30
+void c6::governors::Governors::ChangeDiplomaticFavor(int iDelta) {
+    throw "TODO: reconstruct 0x242bd30";
+}
+// XP2 pending 0x2b0ae20
+void c6::governors::Governors::HandleLogging(String::Basic sEventType, GameCore::Governor::Instance * pkGovernor, GameCore::City::Instance * pkCity) {
+    throw "TODO: reconstruct 0x2b0ae20";
+}
+// XP2 pending 0x2b0ccb0
+AutoVariableString c6::governors::Governors::toString() const {
+    throw "TODO: reconstruct 0x2b0ccb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCanFaithPurchaseDistricts
+// XP2 pending 0x2437550
+c6::governors::AdjustCanFaithPurchaseDistricts::~AdjustCanFaithPurchaseDistricts() {
+    throw "TODO: reconstruct 0x2437550";
+}
+// XP2 pending 0x25e84a0
+c6::governors::AdjustCanFaithPurchaseDistricts::AdjustCanFaithPurchaseDistricts() {
+    throw "TODO: reconstruct 0x25e84a0";
+}
+// XP2 pending 0x23ce440
+const char * c6::governors::AdjustCanFaithPurchaseDistricts::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce440";
+}
+// XP2 pending 0x23ce450
+void c6::governors::AdjustCanFaithPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor
+// XP2 pending 0x2437570
+c6::governors::AdjustChangeResourcePowerProvidedGovernor::~AdjustChangeResourcePowerProvidedGovernor() {
+    throw "TODO: reconstruct 0x2437570";
+}
+// XP2 pending 0x25e8a00
+c6::governors::AdjustChangeResourcePowerProvidedGovernor::AdjustChangeResourcePowerProvidedGovernor() {
+    throw "TODO: reconstruct 0x25e8a00";
+}
+// XP2 pending 0x23ce520
+const char * c6::governors::AdjustChangeResourcePowerProvidedGovernor::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce520";
+}
+// XP2 pending 0x23ce530
+void c6::governors::AdjustChangeResourcePowerProvidedGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce530";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAmenitiesFromGovernors
+// XP2 pending 0x2435a10
+c6::governors::AdjustCityAmenitiesFromGovernors::~AdjustCityAmenitiesFromGovernors() {
+    throw "TODO: reconstruct 0x2435a10";
+}
+// XP2 pending 0x2578210
+c6::governors::AdjustCityAmenitiesFromGovernors::AdjustCityAmenitiesFromGovernors() {
+    throw "TODO: reconstruct 0x2578210";
+}
+// XP2 pending 0x23a29a0
+const char * c6::governors::AdjustCityAmenitiesFromGovernors::GetTypeName() {
+    throw "TODO: reconstruct 0x23a29a0";
+}
+// XP2 pending 0x23a29b0
+void c6::governors::AdjustCityAmenitiesFromGovernors::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a29b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityCanPurchaseDistricts
+// XP2 pending 0x2435a50
+c6::governors::AdjustCityCanPurchaseDistricts::~AdjustCityCanPurchaseDistricts() {
+    throw "TODO: reconstruct 0x2435a50";
+}
+// XP2 pending 0x2578cd0
+c6::governors::AdjustCityCanPurchaseDistricts::AdjustCityCanPurchaseDistricts() {
+    throw "TODO: reconstruct 0x2578cd0";
+}
+// XP2 pending 0x23a2ba0
+const char * c6::governors::AdjustCityCanPurchaseDistricts::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2ba0";
+}
+// XP2 pending 0x23a2bb0
+void c6::governors::AdjustCityCanPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2bb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldModifier
+// XP2 pending 0x24316b0
+c6::governors::AdjustCityYieldModifier::~AdjustCityYieldModifier() {
+    throw "TODO: reconstruct 0x24316b0";
+}
+// XP2 pending 0x24316e0
+c6::governors::AdjustCityYieldModifier::~AdjustCityYieldModifier() {
+    throw "TODO: reconstruct 0x24316e0";
+}
+// XP2 pending 0x247dc90
+c6::governors::AdjustCityYieldModifier::AdjustCityYieldModifier() {
+    throw "TODO: reconstruct 0x247dc90";
+}
+// XP2 pending 0x23491d0
+const char * c6::governors::AdjustCityYieldModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23491d0";
+}
+// XP2 pending 0x23491e0
+void c6::governors::AdjustCityYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23491e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle
+// XP2 pending 0x2435cb0
+c6::governors::AdjustCityYieldModifierPerGovernorTitle::~AdjustCityYieldModifierPerGovernorTitle() {
+    throw "TODO: reconstruct 0x2435cb0";
+}
+// XP2 pending 0x257f360
+c6::governors::AdjustCityYieldModifierPerGovernorTitle::AdjustCityYieldModifierPerGovernorTitle() {
+    throw "TODO: reconstruct 0x257f360";
+}
+// XP2 pending 0x23a3ec0
+const char * c6::governors::AdjustCityYieldModifierPerGovernorTitle::GetTypeName() {
+    throw "TODO: reconstruct 0x23a3ec0";
+}
+// XP2 pending 0x23a3ed0
+void c6::governors::AdjustCityYieldModifierPerGovernorTitle::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a3ed0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustExtraHealGovernor
+// XP2 pending 0x24378f0
+c6::governors::AdjustExtraHealGovernor::~AdjustExtraHealGovernor() {
+    throw "TODO: reconstruct 0x24378f0";
+}
+// XP2 pending 0x25f2040
+c6::governors::AdjustExtraHealGovernor::AdjustExtraHealGovernor() {
+    throw "TODO: reconstruct 0x25f2040";
+}
+// XP2 pending 0x23d02e0
+const char * c6::governors::AdjustExtraHealGovernor::GetTypeName() {
+    throw "TODO: reconstruct 0x23d02e0";
+}
+// XP2 pending 0x23d02f0
+void c6::governors::AdjustExtraHealGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d02f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor
+// XP2 pending 0x2437910
+c6::governors::AdjustFeatureNoImprovementAppealGovernor::~AdjustFeatureNoImprovementAppealGovernor() {
+    throw "TODO: reconstruct 0x2437910";
+}
+// XP2 pending 0x25f25a0
+c6::governors::AdjustFeatureNoImprovementAppealGovernor::AdjustFeatureNoImprovementAppealGovernor() {
+    throw "TODO: reconstruct 0x25f25a0";
+}
+// XP2 pending 0x23d03c0
+const char * c6::governors::AdjustFeatureNoImprovementAppealGovernor::GetTypeName() {
+    throw "TODO: reconstruct 0x23d03c0";
+}
+// XP2 pending 0x23d03d0
+void c6::governors::AdjustFeatureNoImprovementAppealGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d03d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGovernorAlliancePoints
+// XP2 pending 0x24379e0
+c6::governors::AdjustGovernorAlliancePoints::~AdjustGovernorAlliancePoints() {
+    throw "TODO: reconstruct 0x24379e0";
+}
+// XP2 pending 0x25f42f0
+c6::governors::AdjustGovernorAlliancePoints::AdjustGovernorAlliancePoints() {
+    throw "TODO: reconstruct 0x25f42f0";
+}
+// XP2 pending 0x23d0d70
+const char * c6::governors::AdjustGovernorAlliancePoints::GetTypeName() {
+    throw "TODO: reconstruct 0x23d0d70";
+}
+// XP2 pending 0x23d0d80
+void c6::governors::AdjustGovernorAlliancePoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d0d80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGovernorGrievenceScore
+// XP2 pending 0x2437a00
+c6::governors::AdjustGovernorGrievenceScore::~AdjustGovernorGrievenceScore() {
+    throw "TODO: reconstruct 0x2437a00";
+}
+// XP2 pending 0x25f4850
+c6::governors::AdjustGovernorGrievenceScore::AdjustGovernorGrievenceScore() {
+    throw "TODO: reconstruct 0x25f4850";
+}
+// XP2 pending 0x23d0e50
+const char * c6::governors::AdjustGovernorGrievenceScore::GetTypeName() {
+    throw "TODO: reconstruct 0x23d0e50";
+}
+// XP2 pending 0x23d0e60
+void c6::governors::AdjustGovernorGrievenceScore::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d0e60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGovernorIdentityPressure
+// XP2 pending 0x2435e90
+c6::governors::AdjustGovernorIdentityPressure::~AdjustGovernorIdentityPressure() {
+    throw "TODO: reconstruct 0x2435e90";
+}
+// XP2 pending 0x25834d0
+c6::governors::AdjustGovernorIdentityPressure::AdjustGovernorIdentityPressure() {
+    throw "TODO: reconstruct 0x25834d0";
+}
+// XP2 pending 0x23a5120
+const char * c6::governors::AdjustGovernorIdentityPressure::GetTypeName() {
+    throw "TODO: reconstruct 0x23a5120";
+}
+// XP2 pending 0x23a5130
+void c6::governors::AdjustGovernorIdentityPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a5130";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustIgnoreIdentityPressure
+// XP2 pending 0x2437b00
+c6::governors::AdjustIgnoreIdentityPressure::~AdjustIgnoreIdentityPressure() {
+    throw "TODO: reconstruct 0x2437b00";
+}
+// XP2 pending 0x25f73d0
+c6::governors::AdjustIgnoreIdentityPressure::AdjustIgnoreIdentityPressure() {
+    throw "TODO: reconstruct 0x25f73d0";
+}
+// XP2 pending 0x23d1af0
+const char * c6::governors::AdjustIgnoreIdentityPressure::GetTypeName() {
+    throw "TODO: reconstruct 0x23d1af0";
+}
+// XP2 pending 0x23d1b00
+void c6::governors::AdjustIgnoreIdentityPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d1b00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerGovernorPoints
+// XP2 pending 0x2436290
+c6::governors::AdjustPlayerGovernorPoints::~AdjustPlayerGovernorPoints() {
+    throw "TODO: reconstruct 0x2436290";
+}
+// XP2 pending 0x258e110
+c6::governors::AdjustPlayerGovernorPoints::AdjustPlayerGovernorPoints() {
+    throw "TODO: reconstruct 0x258e110";
+}
+// XP2 pending 0x23a76c0
+const char * c6::governors::AdjustPlayerGovernorPoints::GetTypeName() {
+    throw "TODO: reconstruct 0x23a76c0";
+}
+// XP2 pending 0x23a76d0
+void c6::governors::AdjustPlayerGovernorPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a76d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPreventStructuralDamage
+// XP2 pending 0x24381e0
+c6::governors::AdjustPreventStructuralDamage::~AdjustPreventStructuralDamage() {
+    throw "TODO: reconstruct 0x24381e0";
+}
+// XP2 pending 0x2609760
+c6::governors::AdjustPreventStructuralDamage::AdjustPreventStructuralDamage() {
+    throw "TODO: reconstruct 0x2609760";
+}
+// XP2 pending 0x23d61d0
+const char * c6::governors::AdjustPreventStructuralDamage::GetTypeName() {
+    throw "TODO: reconstruct 0x23d61d0";
+}
+// XP2 pending 0x23d61e0
+void c6::governors::AdjustPreventStructuralDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d61e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport
+// XP2 pending 0x2436c80
+c6::governors::GovernorAdjustCityCopyLuxuriesForImport::~GovernorAdjustCityCopyLuxuriesForImport() {
+    throw "TODO: reconstruct 0x2436c80";
+}
+// XP2 pending 0x259f430
+c6::governors::GovernorAdjustCityCopyLuxuriesForImport::GovernorAdjustCityCopyLuxuriesForImport() {
+    throw "TODO: reconstruct 0x259f430";
+}
+// XP2 pending 0x23ad9d0
+const char * c6::governors::GovernorAdjustCityCopyLuxuriesForImport::GetTypeName() {
+    throw "TODO: reconstruct 0x23ad9d0";
+}
+// XP2 pending 0x23ad9e0
+void c6::governors::GovernorAdjustCityCopyLuxuriesForImport::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ad9e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport
+// XP2 pending 0x2438b40
+c6::governors::GovernorAdjustCityCopyStrategicsForImport::~GovernorAdjustCityCopyStrategicsForImport() {
+    throw "TODO: reconstruct 0x2438b40";
+}
+// XP2 pending 0x261e500
+c6::governors::GovernorAdjustCityCopyStrategicsForImport::GovernorAdjustCityCopyStrategicsForImport() {
+    throw "TODO: reconstruct 0x261e500";
+}
+// XP2 pending 0x23dca40
+const char * c6::governors::GovernorAdjustCityCopyStrategicsForImport::GetTypeName() {
+    throw "TODO: reconstruct 0x23dca40";
+}
+// XP2 pending 0x23dca50
+void c6::governors::GovernorAdjustCityCopyStrategicsForImport::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dca50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GovernorAdjustCityTokensGranted
+// XP2 pending 0x2436ca0
+c6::governors::GovernorAdjustCityTokensGranted::~GovernorAdjustCityTokensGranted() {
+    throw "TODO: reconstruct 0x2436ca0";
+}
+// XP2 pending 0x259f990
+c6::governors::GovernorAdjustCityTokensGranted::GovernorAdjustCityTokensGranted() {
+    throw "TODO: reconstruct 0x259f990";
+}
+// XP2 pending 0x23adae0
+const char * c6::governors::GovernorAdjustCityTokensGranted::GetTypeName() {
+    throw "TODO: reconstruct 0x23adae0";
+}
+// XP2 pending 0x23adaf0
+void c6::governors::GovernorAdjustCityTokensGranted::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23adaf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier
+// XP2 pending 0x2436cc0
+c6::governors::GovernorAdjustCityTokensGrantedModifier::~GovernorAdjustCityTokensGrantedModifier() {
+    throw "TODO: reconstruct 0x2436cc0";
+}
+// XP2 pending 0x259fef0
+c6::governors::GovernorAdjustCityTokensGrantedModifier::GovernorAdjustCityTokensGrantedModifier() {
+    throw "TODO: reconstruct 0x259fef0";
+}
+// XP2 pending 0x23adc80
+const char * c6::governors::GovernorAdjustCityTokensGrantedModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23adc80";
+}
+// XP2 pending 0x23adc90
+void c6::governors::GovernorAdjustCityTokensGrantedModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23adc90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GovernorAdjustIdentityPerTitle
+// XP2 pending 0x2436ce0
+c6::governors::GovernorAdjustIdentityPerTitle::~GovernorAdjustIdentityPerTitle() {
+    throw "TODO: reconstruct 0x2436ce0";
+}
+// XP2 pending 0x25a0450
+c6::governors::GovernorAdjustIdentityPerTitle::GovernorAdjustIdentityPerTitle() {
+    throw "TODO: reconstruct 0x25a0450";
+}
+// XP2 pending 0x23ade20
+const char * c6::governors::GovernorAdjustIdentityPerTitle::GetTypeName() {
+    throw "TODO: reconstruct 0x23ade20";
+}
+// XP2 pending 0x23ade30
+void c6::governors::GovernorAdjustIdentityPerTitle::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ade30";
+}
+#endif // XP2 scaffold

@@ -875,3 +875,83 @@ void PlayerDiplomacy::SetBlockedEntry(Int unit, bool blocked) {
 }
 
 } // namespace c6::diplomacy
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploCombatModifier
+// XP2 pending 0x2435770
+c6::diplomacy::AddDiploCombatModifier::~AddDiploCombatModifier() {
+    throw "TODO: reconstruct 0x2435770";
+}
+// XP2 pending 0x2572160
+c6::diplomacy::AddDiploCombatModifier::AddDiploCombatModifier() {
+    throw "TODO: reconstruct 0x2572160";
+}
+// XP2 pending 0x23a0b40
+const char * c6::diplomacy::AddDiploCombatModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a0b40";
+}
+// XP2 pending 0x23a0b50
+void c6::diplomacy::AddDiploCombatModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a0b50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploMovementModifier
+// XP2 pending 0x2435790
+c6::diplomacy::AddDiploMovementModifier::~AddDiploMovementModifier() {
+    throw "TODO: reconstruct 0x2435790";
+}
+// XP2 pending 0x25726c0
+c6::diplomacy::AddDiploMovementModifier::AddDiploMovementModifier() {
+    throw "TODO: reconstruct 0x25726c0";
+}
+// XP2 pending 0x23a0e50
+const char * c6::diplomacy::AddDiploMovementModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a0e50";
+}
+// XP2 pending 0x23a0e60
+void c6::diplomacy::AddDiploMovementModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a0e60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploVisibility
+// XP2 pending 0x2430e70
+c6::diplomacy::AddDiploVisibility::~AddDiploVisibility() {
+    throw "TODO: reconstruct 0x2430e70";
+}
+// XP2 pending 0x2469550
+c6::diplomacy::AddDiploVisibility::AddDiploVisibility() {
+    throw "TODO: reconstruct 0x2469550";
+}
+// XP2 pending 0x2343bc0
+const char * c6::diplomacy::AddDiploVisibility::GetTypeName() {
+    throw "TODO: reconstruct 0x2343bc0";
+}
+// XP2 pending 0x2343bd0
+void c6::diplomacy::AddDiploVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2343bd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploYieldModifier
+// XP2 pending 0x24357b0
+c6::diplomacy::AddDiploYieldModifier::~AddDiploYieldModifier() {
+    throw "TODO: reconstruct 0x24357b0";
+}
+// XP2 pending 0x2572c10
+c6::diplomacy::AddDiploYieldModifier::AddDiploYieldModifier() {
+    throw "TODO: reconstruct 0x2572c10";
+}
+// XP2 pending 0x23a1130
+const char * c6::diplomacy::AddDiploYieldModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a1130";
+}
+// XP2 pending 0x23a1140
+void c6::diplomacy::AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a1140";
+}
+#endif // XP2 scaffold

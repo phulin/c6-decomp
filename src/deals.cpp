@@ -1518,3 +1518,91 @@ bool Agreements::HasPossibleDurations() const { return false; }
 bool Agreements::HasPossibleAmounts() const { return false; }
 
 }  // namespace c6::deals
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::Gold
+// XP2 pending 0x2c70ec0
+c6::deals::Gold::~Gold() {
+    throw "TODO: reconstruct 0x2c70ec0";
+}
+// XP2 pending 0x2c70e10
+const char * c6::deals::Gold::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c70e10";
+}
+// XP2 pending 0x2c70bf0
+const char * c6::deals::Gold::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c70bf0";
+}
+// XP2 pending 0x2c70c20
+const char * c6::deals::Gold::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c70c20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::Instance
+// XP2 pending 0x2c71d80
+c6::deals::Item::~Item() {
+    throw "TODO: reconstruct 0x2c71d80";
+}
+// XP2 pending 0x2c71da0
+c6::deals::Item::~Item() {
+    throw "TODO: reconstruct 0x2c71da0";
+}
+// XP2 pending 0x2c72520
+const char * c6::deals::Item::GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c72520";
+}
+// XP2 pending 0x2c72530
+const char * c6::deals::Item::GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c72530";
+}
+// XP2 pending 0x2c72540
+const char * c6::deals::Item::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c72540";
+}
+// XP2 pending 0x2c72550
+const char * c6::deals::Item::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c72550";
+}
+// XP2 pending 0x2c726a0
+void c6::deals::Item::MakeLoggingDescription(char * pszBuffer, uint uiBufferSize) {
+    throw "TODO: reconstruct 0x2c726a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::Resources
+// XP2 pending 0x2c72d70
+c6::deals::Resources::~Resources() {
+    throw "TODO: reconstruct 0x2c72d70";
+}
+// XP2 pending 0x2c72f50
+const char * c6::deals::Resources::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c72f50";
+}
+// XP2 pending 0x2c73780
+const char * c6::deals::Resources::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c73780";
+}
+// XP2 pending 0x2c737c0
+const char * c6::deals::Resources::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c737c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Manager
+// XP2 pending 0x2c75ae0
+void c6::deals::Manager::Log(const char * pszMessage) {
+    throw "TODO: reconstruct 0x2c75ae0";
+}
+// XP2 pending 0x2c75b30
+bool c6::deals::Manager::IsLoggingEnabledA() {
+    throw "TODO: reconstruct 0x2c75b30";
+}
+// XP2 pending 0x2c75b60
+c6::deals::Manager::ILogFile * c6::deals::Manager::GetLogFile() {
+    throw "TODO: reconstruct 0x2c75b60";
+}
+#endif // XP2 scaffold

@@ -173,6 +173,30 @@ struct Step {
 
 private:
     void CrossShore(Values&) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Movement::Instance
+public:
+    // XP2 declaration 0x2beefe0
+    virtual ~Step();  // virtual slot 0
+    // XP2 declaration 0x2becea0
+    Step();
+    // XP2 declaration 0x2bece70
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bece90
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2bef000
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2becf10
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2beced0
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2becee0
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+    // XP2 declaration 0x2bed340
+    bool IsInEnemyZOC(GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain, GameCore::ReligionTypes eReligion, GameCore::LayeredPlotCoord kLocation, GameCore::PlotCoord kFinalDestinationLocation, bool bWillBeStacked);
+#endif // XP2 scaffold
 };
 
 struct PackedCoord {
@@ -183,6 +207,13 @@ struct PackedCoord {
     [[nodiscard]] std::int32_t GetY() const;
     [[nodiscard]] PlotCoord GetCoord() const;
     bool operator==(const PackedCoord&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::PackedCoord
+public:
+    // No separate body
+    PackedCoord();
+#endif // XP2 scaffold
 };
 
 // One pathfinder search owns the nodes. Parent links and the last edge's
@@ -228,6 +259,13 @@ struct PathNode {
     void Clear();
     void PushChild(const PathNode& child);
     [[nodiscard]] PlotCoord location() const { return {x, y}; }
+
+#if 0 // XP2 scaffold
+// GameCore::Pathfinder::WorkingNode
+public:
+    // XP2 declaration 0x2a545d0
+    ~PathNode();
+#endif // XP2 scaffold
 };
 
 struct PathPreview {
@@ -348,6 +386,15 @@ struct PathSearch {
     void CalculateMovementPoints(const PathNode* parent, const PathNode& child);
     bool PathAdd(const PathNode* parent, PathNode& child, std::int32_t event);
     [[nodiscard]] bool PathValid(const PathNode* parent, PathNode& child);
+
+#if 0 // XP2 scaffold
+// GameCore::Formation::UnitPathCacheData
+public:
+    // No separate body
+    uint GetUnitPlotLimit() const;
+    // No separate body
+    const GameCore::PlotCoord & GetStartLocation() const;
+#endif // XP2 scaffold
 };
 
 enum class Territory { none, friendly, neutral, enemy };
@@ -384,6 +431,14 @@ struct MovementModifiers {
     [[nodiscard]] bool CanParadrop() const;
     void SetJumpRange(std::int32_t);
     [[nodiscard]] std::int32_t GetJumpRange() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::MovementModifiers
+public:
+    // XP2 declaration 0x2c2cac0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 using Id = std::uint32_t;
@@ -552,6 +607,16 @@ struct Formation {
         std::uint32_t options, PlotCoord* result, std::int32_t range, PlacementFilter filter,
         const UnitPlacement& validate) const;
     void SetHasMoved(Units&, bool value);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Formation::Instance
+public:
+    // XP2 declaration 0x293bdf0
+    ~Formation();
+    // No separate body
+    GameCore::LayeredPlotCoord GetLayeredLocation() const;
+#endif // XP2 scaffold
 };
 
 struct PathFormation {
@@ -707,6 +772,71 @@ private:
     std::vector<PathNode> normal_nodes, partial_nodes;
     std::list<PathNode*> open;
     std::vector<PathNode*> closed, pending;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Pathfinder::Instance
+public:
+    // XP2 declaration 0x2a50340  stock constructor
+    TwoLayer();
+    // XP2 declaration 0x2a50500
+    // XP2 declaration 0x2a50570
+    virtual ~TwoLayer();  // virtual slot 0
+    // No separate body
+    bool IsPathStart(int, int);
+    // No separate body
+    bool IsMPCacheSafe() const;
+    // No separate body
+    bool SetMPCacheSafe(bool);
+    // No separate body
+    bool GetDataChangeInvalidatesCache() const;
+    // No separate body
+    bool SetDataChangeInvalidatesCache(bool);
+    // No separate body
+    bool GetAbort() const;
+    // No separate body
+    GameCore::Pathfinder::APointDelegate GetIsPathDestDelegate();
+    // No separate body
+    GameCore::Pathfinder::APointDelegate GetDestValidDelegate();
+    // No separate body
+    GameCore::Pathfinder::AHeuristicDelegate GetHeuristicDelegate();
+    // No separate body
+    GameCore::Pathfinder::ACostDelegate GetCostDelegate();
+    // No separate body
+    GameCore::Pathfinder::ACostDelegate SetCostDelegate(GameCore::Pathfinder::ACostDelegate);
+    // No separate body
+    GameCore::Pathfinder::AValidDelegate GetValidDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANotifyChildDelegate GetNotifyChildDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANotifyListDelegate GetNotifyListDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANumExtraChildrenDelegate GetNumExtraChildrenDelegate();
+    // No separate body
+    GameCore::Pathfinder::ANumExtraChildrenDelegate SetNumExtraChildrenDelegate(GameCore::Pathfinder::ANumExtraChildrenDelegate);
+    // No separate body
+    GameCore::Pathfinder::AGetExtraChildDelegate GetExtraChildGetterDelegate();
+    // No separate body
+    GameCore::Pathfinder::AGetExtraChildDelegate SetExtraChildGetterDelegate(GameCore::Pathfinder::AGetExtraChildDelegate);
+    // No separate body
+    GameCore::Pathfinder::AEndDelegate GetUninitializeDelegate();
+    // No separate body
+    GameCore::Pathfinder::AEndDelegate SetUninitializeDelegate(GameCore::Pathfinder::AEndDelegate);
+    // No separate body
+    void * GetScratchPointer2();
+protected:
+    // No separate body
+    void Reset();
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Pathfinder::TwoLayer
+public:
+    // XP2 declaration 0x2a53e80
+    // XP2 declaration 0x2a53ec0
+    virtual ~TwoLayer();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // Occupancy for the bounded search is independent of the visibility cache.
@@ -732,6 +862,25 @@ struct PlotsOnly {
     [[nodiscard]] bool GetsCombatInfo() const;
     void AddReachablePosition(PlotCoord, PlotCoord parent, std::uint32_t turn,
                               std::int32_t remaining_q8, bool combat);
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Planning::PlotsOnly
+public:
+    // XP2 declaration 0x21b78b0
+    PlotsOnly();
+    // XP2 declaration 0x21b78c0
+    ~PlotsOnly();
+    // XP2 declaration 0x213cd30
+    c6::movement::PlotsOnly::iterator begin();
+    // No separate body
+    c6::movement::PlotsOnly::const_iterator begin() const;
+    // XP2 declaration 0x213cd40
+    c6::movement::PlotsOnly::iterator end();
+    // No separate body
+    c6::movement::PlotsOnly::const_iterator end() const;
+    // No separate body
+    uint size() const;
+#endif // XP2 scaffold
 };
 
 struct MovementPathFinder final : TwoLayer {
@@ -750,6 +899,14 @@ struct MovementPathFinder final : TwoLayer {
     bool BreadthFirstPathValid(PathNode*, PathNode&);
     bool BreadthFirstPlanningPathNodeAdd(PathNode*, PathNode&, std::int32_t event);
     bool BreadthFirstPlanningChildNodeAdd(PathNode*, PathNode&, std::int32_t event);
+
+#if 0 // XP2 scaffold
+// GameCore::Formation::MovementPathFinder
+public:
+    // XP2 declaration 0x294b940
+    // XP2 declaration 0x294b950
+    virtual ~MovementPathFinder();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // A bound finder is borrowed until the pool changes.
@@ -828,6 +985,20 @@ public:
 
     std::int32_t owner;
     initialization::ComponentSlots slots{};
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Formations
+public:
+    // XP2 declaration 0x2b04de0
+    ~Formations();
+    // No separate body
+    RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::const_iterator Begin() const;
+    // No separate body
+    RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::const_iterator End() const;
+    // No separate body
+    const c6::movement::Formations::FormationList & GetList() const;
+#endif // XP2 scaffold
 };
 
 // One owner's live units and formations, addressed by resolved component IDs.
@@ -974,6 +1145,15 @@ struct Placement {
 private:
     [[nodiscard]] const UnitDefinition* Definition(std::int32_t type) const;
     [[nodiscard]] bool ShoreAllowed(const Plot& from, const Plot& to, std::uint32_t options) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Players::Shared::Instance
+public:
+    // XP2 declaration 0x26ae6b0
+    Placement();
+    // XP2 declaration 0x26ae740
+    const char * GetAgendaName(const char * szAgendaModifierID);
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] bool AreSameFormationClass(const UnitDefinition*, const UnitDefinition*);
@@ -981,3 +1161,68 @@ private:
 [[nodiscard]] bool IsBetterDefenderThan(const Unit* candidate, const Unit* incumbent);
 
 }  // namespace c6::movement
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Formation::Movement
+namespace GameCore::Formation {
+class Movement {
+private:
+    enum Modifiers { NO_MODIFIERS = 0, MOVE_TERRITORY_NO_UNEXPLORED = 1, MOVE_TERRITORY_NO_ENEMY = 2, MOVE_IGNORE_STACKING = 4, MOVE_NO_DANGER = 8, MOVE_ATTACK = 16, MOVE_DECLARE_WAR = 32, MOVE_MAXIMIZE_EXPLORE = 64, MOVE_STAY_ON_LAND = 128, MOVE_FIRST_MOVE_OF_TURN = 256, MOVE_ANY_ROUTE = 512, MOVE_ROUTE_ALLOW_UNEXPLORED = 1024, MOVE_IGNORE_ZOC = 2048, MOVE_IGNORE_STACKING_AFTER_TURN = 4096, MOVE_MIXED_NAVAL_FORMATION = 8192, MOVE_IGNORE_UNEXPLORED_DESTINATION = 16384, MOVE_NO_WATER_DANGER = 32768, };
+public:
+    // XP2 declaration 0x2945f30
+    ~Movement();
+    // No separate body
+    static int MoveTo(GameCore::Formation::Instance *, int, int, uint);
+    // No separate body
+    static int MoveTo(GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, uint);
+    // No separate body
+    static int TestMoveTo(GameCore::Formation::Instance *, int, int, uint);
+    // XP2 declaration 0x26b0db0
+    static int TestMoveTo(GameCore::Pathfinder::ResultNodeArray & ouputPathList, const GameCore::Formation::Instance * pkFormation, const GameCore::PlotCoord kLocation, uint uiModifiers);
+    // No separate body
+    static int TestMoveTo(const GameCore::Formation::Instance *, int, int, uint);
+    // No separate body
+    static int TestMoveTo(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, uint);
+    // XP2 declaration 0x2142ae0
+    static GameCore::Formation::Movement & GetInstance();
+    // XP2 declaration 0x2949ce0
+    int BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
+    // XP2 declaration 0x2949f10
+    int BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
+    // XP2 declaration 0x2949050
+    static bool ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
+    // XP2 declaration 0x2949840
+    static bool CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
+protected:
+    GameCore::Map::Instance * m_pkParent;  // offset 0x0
+    uint m_uiMaxPathFinders;  // offset 0x8
+private:
+    using MovementPathFinderPtr = std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> >;
+    using PathFinderArray = std::__1::vector<std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> > > >;
+protected:
+    GameCore::Formation::Movement::PathFinderArray m_kPathFinders;  // offset 0x10
+    static GameCore::Formation::Movement ms_kInstance;
+public:
+    // XP2 declaration 0x29498d0
+    static void BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Placement::Parameters
+namespace GameCore::Unit {
+struct Placement::Parameters {
+public:
+    GameCore::PlotCoord m_kWhere;  // offset 0x0
+    GameCore::DirectionTypes m_eFacingDirection;  // offset 0x8
+    // No separate body
+    Parameters();
+    // No separate body
+    Parameters(int, int, GameCore::DirectionTypes);
+    // No separate body
+    Parameters(const GameCore::PlotCoord &, GameCore::DirectionTypes);
+};
+}
+#endif // XP2 scaffold

@@ -438,3 +438,159 @@ void Results::SetEra(Slot slot, Id value) {
 }
 
 } // namespace c6::ranged_operations
+
+#if 0 // XP2 scaffold
+// GameCore::Combat::Member
+// XP2 pending 0x2168350
+c6::ranged_operations::Member::~Member() {
+    throw "TODO: reconstruct 0x2168350";
+}
+// XP2 pending 0x28e3da0
+GameCore::Combat::Member & c6::ranged_operations::Member::operator=(const GameCore::Combat::Member &) {
+    throw "TODO: reconstruct 0x28e3da0";
+}
+// XP2 pending 0x28e27b0
+void c6::ranged_operations::Member::Clear() {
+    throw "TODO: reconstruct 0x28e27b0";
+}
+// XP2 pending 0x28e3d10
+void c6::ranged_operations::Member::SetID(const GameCore::Player::ComponentID * pid) {
+    throw "TODO: reconstruct 0x28e3d10";
+}
+// XP2 pending 0x28e3d20
+void c6::ranged_operations::Member::SetLocation(const GameCore::PlotCoord * pkLocation) {
+    throw "TODO: reconstruct 0x28e3d20";
+}
+// XP2 pending 0x26acdf0
+c6::ranged_operations::Member::PreviewText * c6::ranged_operations::Member::FindPreviewText(c6::ranged_operations::Member::PreviewTextType eType) {
+    throw "TODO: reconstruct 0x26acdf0";
+}
+// XP2 pending 0x26acd50
+void c6::ranged_operations::Member::AddPreviewText(c6::ranged_operations::Member::PreviewTextType eType, const Localization::String & str) {
+    throw "TODO: reconstruct 0x26acd50";
+}
+// XP2 pending 0x28e27e0
+void c6::ranged_operations::Member::Write(Data::TypedVariantMap & kTo) {
+    throw "TODO: reconstruct 0x28e27e0";
+}
+// XP2 pending 0x28e2cd0
+bool c6::ranged_operations::Member::Read(const Data::TypedVariantMap & kFrom) {
+    throw "TODO: reconstruct 0x28e2cd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Combat::Member::PreviewText
+// XP2 pending 0x21683e0
+GameCore::Combat::Member::PreviewText::~PreviewText() {
+    throw "TODO: reconstruct 0x21683e0";
+}
+// XP2 pending 0x26ad350
+GameCore::Combat::Member::PreviewText::PreviewText(const GameCore::Combat::Member::PreviewText &) {
+    throw "TODO: reconstruct 0x26ad350";
+}
+// XP2 pending 0x28e40a0
+GameCore::Combat::Member::PreviewText & GameCore::Combat::Member::PreviewText::operator=(const GameCore::Combat::Member::PreviewText &) {
+    throw "TODO: reconstruct 0x28e40a0";
+}
+// XP2 pending 0x26aceb0
+GameCore::Combat::Member::PreviewText::PreviewText(GameCore::Combat::Member::PreviewTextType eTypeIn) {
+    throw "TODO: reconstruct 0x26aceb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Combat::Results
+// XP2 pending 0x21678e0
+c6::ranged_operations::Results::~Results() {
+    throw "TODO: reconstruct 0x21678e0";
+}
+// XP2 pending 0x28e3000
+GameCore::Combat::Results & c6::ranged_operations::Results::operator=(const GameCore::Combat::Results & rhs) {
+    throw "TODO: reconstruct 0x28e3000";
+}
+// XP2 pending 0x28e3df0
+void c6::ranged_operations::Results::SetLocation(const GameCore::PlotCoord * pkLocation) {
+    throw "TODO: reconstruct 0x28e3df0";
+}
+// XP2 pending 0x28e3e00
+void c6::ranged_operations::Results::SetAltSourceLocation(const GameCore::PlotCoord * pkLocation) {
+    throw "TODO: reconstruct 0x28e3e00";
+}
+// XP2 pending 0x28e0510
+GameCore::WMDTypes c6::ranged_operations::Results::GetWMDType() const {
+    throw "TODO: reconstruct 0x28e0510";
+}
+// XP2 pending 0x28e0480
+void c6::ranged_operations::Results::SetWMDType(GameCore::WMDTypes eWMD) {
+    throw "TODO: reconstruct 0x28e0480";
+}
+// XP2 pending 0x28e3e20
+void c6::ranged_operations::Results::SetWMDStrikeRange(int iRange) {
+    throw "TODO: reconstruct 0x28e3e20";
+}
+// XP2 pending 0x28e0a30
+GameCore::WMDStatus c6::ranged_operations::Results::GetWMDStatus() const {
+    throw "TODO: reconstruct 0x28e0a30";
+}
+// XP2 pending 0x28e3e30
+void c6::ranged_operations::Results::SetWMDStatus(GameCore::WMDStatus eWMDStatus) {
+    throw "TODO: reconstruct 0x28e3e30";
+}
+// XP2 pending 0x26acd10
+void c6::ranged_operations::Results::AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str) {
+    throw "TODO: reconstruct 0x26acd10";
+}
+// XP2 pending 0x28e07e0
+void c6::ranged_operations::Results::SetVisualizeCombat(bool bVisualize) {
+    throw "TODO: reconstruct 0x28e07e0";
+}
+// XP2 pending 0x28e09c0
+bool c6::ranged_operations::Results::GetAttackerAdvancedVisualization() const {
+    throw "TODO: reconstruct 0x28e09c0";
+}
+// XP2 pending 0x28e07f0
+void c6::ranged_operations::Results::SetAttackerAdvancedVisualization(bool bAdvance) {
+    throw "TODO: reconstruct 0x28e07f0";
+}
+// XP2 pending 0x28e3120
+void c6::ranged_operations::Results::Clear() {
+    throw "TODO: reconstruct 0x28e3120";
+}
+// XP2 pending 0x28e3350
+void c6::ranged_operations::Results::Write(Data::TypedVariantMap & kTo) {
+    throw "TODO: reconstruct 0x28e3350";
+}
+// XP2 pending 0x28e3660
+bool c6::ranged_operations::Results::Read(const Data::TypedVariantMap & kFrom) {
+    throw "TODO: reconstruct 0x28e3660";
+}
+// XP2 pending 0x28e39c0
+const char * c6::ranged_operations::Results::GetMemberTypeName(GameCore::Combat::CombatMemberTypes eMemberType) const {
+    throw "TODO: reconstruct 0x28e39c0";
+}
+// XP2 pending 0x28e3ab0
+const char * c6::ranged_operations::Results::GetCombatName() const {
+    throw "TODO: reconstruct 0x28e3ab0";
+}
+// XP2 pending 0x28e3ac0
+const char * c6::ranged_operations::Results::GetCombatName(GameCore::CombatTypes eType) {
+    throw "TODO: reconstruct 0x28e3ac0";
+}
+// XP2 pending 0x28e3ba0
+const char * c6::ranged_operations::Results::GetCombatVsName() const {
+    throw "TODO: reconstruct 0x28e3ba0";
+}
+// XP2 pending 0x28e3bb0
+const char * c6::ranged_operations::Results::GetCombatVsName(GameCore::CombatVersusTypes eType) {
+    throw "TODO: reconstruct 0x28e3bb0";
+}
+// XP2 pending 0x28e3b50
+const char * c6::ranged_operations::Results::GetDefenseName() const {
+    throw "TODO: reconstruct 0x28e3b50";
+}
+// XP2 pending 0x28e3b60
+const char * c6::ranged_operations::Results::GetDefenseName(GameCore::DefenseTypes eType) {
+    throw "TODO: reconstruct 0x28e3b60";
+}
+#endif // XP2 scaffold

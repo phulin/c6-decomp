@@ -388,3 +388,47 @@ void Manager::OnDiplomaticVisibilityChanged(const initialization::Player* viewer
 }
 
 } // namespace c6::secret_societies
+
+#if 0 // XP2 scaffold
+// GameCore::Game::SecretSociety
+// XP2 pending 0x2dce850
+c6::secret_societies::SecretSociety::~SecretSociety() {
+    throw "TODO: reconstruct 0x2dce850";
+}
+// XP2 pending 0x2dcf2c0
+c6::secret_societies::SecretSociety::SecretSociety(GameCore::Game::SecretSociety &&) {
+    throw "TODO: reconstruct 0x2dcf2c0";
+}
+// XP2 pending 0x2dcf4b0
+GameCore::Game::SecretSociety & c6::secret_societies::SecretSociety::operator=(GameCore::Game::SecretSociety &&) {
+    throw "TODO: reconstruct 0x2dcf4b0";
+}
+// XP2 pending 0x2dd0610
+c6::secret_societies::SecretSociety::SecretSociety(const GameCore::Game::SecretSociety &) {
+    throw "TODO: reconstruct 0x2dd0610";
+}
+// XP2 pending 0x2dd0940
+GameCore::Game::SecretSociety & c6::secret_societies::SecretSociety::operator=(const GameCore::Game::SecretSociety &) {
+    throw "TODO: reconstruct 0x2dd0940";
+}
+// XP2 pending 0x2dcbf10
+AutoVariableString c6::secret_societies::SecretSociety::toString() const {
+    throw "TODO: reconstruct 0x2dcbf10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::SecretSocietyManager
+// XP2 pending 0x2dcc240
+c6::secret_societies::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2dcc240";
+}
+// XP2 pending 0x2dcc690
+void c6::secret_societies::Manager::InitializeLogging() {
+    throw "TODO: reconstruct 0x2dcc690";
+}
+// XP2 pending 0x2dccf70
+void c6::secret_societies::Manager::LogEvent(GameCore::SecretSocietyTypes eSociety, String::Basic sEvent) {
+    throw "TODO: reconstruct 0x2dccf70";
+}
+#endif // XP2 scaffold

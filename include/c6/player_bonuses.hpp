@@ -91,6 +91,18 @@ struct BonusComponent final : components::PlayerComponent {
     static BonusComponent* Edit(components::PlayerManager&, Id);
     static BonusComponent* Edit(components::PlayerManager&, components::PlayerComponents*);
     static BonusComponent* Edit(components::PlayerManager&, components::PlayerComponents&);
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Bonuses
+public:
+    // XP2 declaration 0x2a56620
+    BonusComponent();
+    // XP2 declaration 0x2a56710
+    // XP2 declaration 0x2a56780
+    virtual ~BonusComponent();  // virtual slot 0
+    // XP2 declaration 0x2a567a0
+    GameCore::Player::Bonuses & operator=(const GameCore::Player::Bonuses & rhs);
+#endif // XP2 scaffold
 };
 
 // The host owns the city creation, influence and reporting services.
@@ -122,6 +134,19 @@ struct AdjustFlatBonus {
     bool Initialize(Id amount_q8 = 0, const std::string& bonus_type = {});
     bool Apply(Bonuses&) const;
     bool Remove(Bonuses&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFlatBonus
+public:
+    // XP2 declaration 0x2431c50
+    virtual ~AdjustFlatBonus();  // virtual slot 0
+    // XP2 declaration 0x2489fa0
+    AdjustFlatBonus();
+    // XP2 declaration 0x234c290
+    static const char * GetTypeName();
+    // XP2 declaration 0x234c2a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerCityTiles {
@@ -129,6 +154,19 @@ struct AdjustPlayerCityTiles {
     bool Initialize(const BonusArguments& args);
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerCityTiles
+public:
+    // XP2 declaration 0x2431fe0
+    virtual ~AdjustPlayerCityTiles();  // virtual slot 0
+    // XP2 declaration 0x24936c0
+    AdjustPlayerCityTiles();
+    // XP2 declaration 0x234e280
+    static const char * GetTypeName();
+    // XP2 declaration 0x234e290
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitPillageDistrictModifier {
@@ -137,6 +175,20 @@ struct AdjustUnitPillageDistrictModifier {
     bool Initialize(const BonusArguments& args);
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPillageDistrictModifier
+public:
+    // XP2 declaration 0x24365a0
+    // XP2 declaration 0x24365d0
+    virtual ~AdjustUnitPillageDistrictModifier();  // virtual slot 0
+    // XP2 declaration 0x2595e00
+    AdjustUnitPillageDistrictModifier();
+    // XP2 declaration 0x23a96c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a96d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitPillageImprovementModifier {
@@ -144,6 +196,19 @@ struct AdjustUnitPillageImprovementModifier {
     bool Initialize(const BonusArguments& args);
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPillageImprovementModifier
+public:
+    // XP2 declaration 0x24365f0
+    virtual ~AdjustUnitPillageImprovementModifier();  // virtual slot 0
+    // XP2 declaration 0x2596360
+    AdjustUnitPillageImprovementModifier();
+    // XP2 declaration 0x23a9800
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a9810
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerHealingFromDispersal {
@@ -151,6 +216,19 @@ struct AdjustPlayerHealingFromDispersal {
     bool Initialize(const BonusArguments& args);
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerHealingFromDispersal
+public:
+    // XP2 declaration 0x2437e80
+    virtual ~AdjustPlayerHealingFromDispersal();  // virtual slot 0
+    // XP2 declaration 0x2600590
+    AdjustPlayerHealingFromDispersal();
+    // XP2 declaration 0x23d3c60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d3c70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct FoundForeignContinentCityTradeRouteCapacity {
@@ -159,6 +237,19 @@ struct FoundForeignContinentCityTradeRouteCapacity {
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
     bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity
+public:
+    // XP2 declaration 0x2438b00
+    virtual ~FoundForeignContinentCityTradeRouteCapacity();  // virtual slot 0
+    // XP2 declaration 0x261da60
+    FoundForeignContinentCityTradeRouteCapacity();
+    // XP2 declaration 0x23dc820
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dc830
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GoldenAgeTradeRouteCapacity {
@@ -167,6 +258,19 @@ struct GoldenAgeTradeRouteCapacity {
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
     bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GoldenAgeTradeRouteCapacity
+public:
+    // XP2 declaration 0x2438b20
+    virtual ~GoldenAgeTradeRouteCapacity();  // virtual slot 0
+    // XP2 declaration 0x261dfc0
+    GoldenAgeTradeRouteCapacity();
+    // XP2 declaration 0x23dc930
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dc940
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GrantInfluenceTokenLevyMilitary {
@@ -175,6 +279,19 @@ struct GrantInfluenceTokenLevyMilitary {
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses&) const;
     bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantInfluenceTokenLevyMilitary
+public:
+    // XP2 declaration 0x2438b80
+    virtual ~GrantInfluenceTokenLevyMilitary();  // virtual slot 0
+    // XP2 declaration 0x261efc0
+    GrantInfluenceTokenLevyMilitary();
+    // XP2 declaration 0x23dcdf0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dce00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerGreatPersonFavorModifier {
@@ -183,6 +300,19 @@ struct AdjustPlayerGreatPersonFavorModifier {
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
     bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier
+public:
+    // XP2 declaration 0x2437e60
+    virtual ~AdjustPlayerGreatPersonFavorModifier();  // virtual slot 0
+    // XP2 declaration 0x2600030
+    AdjustPlayerGreatPersonFavorModifier();
+    // XP2 declaration 0x23d3b50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d3b60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GrantCombatAdjacency {
@@ -191,6 +321,19 @@ struct GrantCombatAdjacency {
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses&) const;
     bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantCombatAdjacency
+public:
+    // XP2 declaration 0x2434430
+    virtual ~GrantCombatAdjacency();  // virtual slot 0
+    // XP2 declaration 0x24e4460
+    GrantCombatAdjacency();
+    // XP2 declaration 0x236a090
+    static const char * GetTypeName();
+    // XP2 declaration 0x236a0a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustDistrictAddNavalUnit {
@@ -199,6 +342,19 @@ struct AdjustDistrictAddNavalUnit {
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
     bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictAddNavalUnit
+public:
+    // XP2 declaration 0x2437830
+    virtual ~AdjustDistrictAddNavalUnit();  // virtual slot 0
+    // XP2 declaration 0x25f0000
+    AdjustDistrictAddNavalUnit();
+    // XP2 declaration 0x23cfbe0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cfbf0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustSettledForeignContinentUnitClass {
@@ -207,6 +363,19 @@ struct AdjustSettledForeignContinentUnitClass {
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
     bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSettledForeignContinentUnitClass
+public:
+    // XP2 declaration 0x2438300
+    virtual ~AdjustSettledForeignContinentUnitClass();  // virtual slot 0
+    // XP2 declaration 0x260c7c0
+    AdjustSettledForeignContinentUnitClass();
+    // XP2 declaration 0x23d6b40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d6b50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerCapital {
@@ -214,6 +383,19 @@ struct AdjustPlayerCapital {
     bool Initialize(const BonusArguments& args);
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerCapital
+public:
+    // XP2 declaration 0x2437d60
+    virtual ~AdjustPlayerCapital();  // virtual slot 0
+    // XP2 declaration 0x25fd9d0
+    AdjustPlayerCapital();
+    // XP2 declaration 0x23d3180
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d3190
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitIgnoreStrategicResourceLevied {
@@ -221,6 +403,19 @@ struct AdjustUnitIgnoreStrategicResourceLevied {
     bool Initialize(const BonusArguments& args);
     bool Apply(Bonuses& target) const;
     bool Remove(Bonuses& target) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied
+public:
+    // XP2 declaration 0x24385d0
+    virtual ~AdjustUnitIgnoreStrategicResourceLevied();  // virtual slot 0
+    // XP2 declaration 0x26138a0
+    AdjustUnitIgnoreStrategicResourceLevied();
+    // XP2 declaration 0x23d8010
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d8020
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::player_effects

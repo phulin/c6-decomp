@@ -31,6 +31,27 @@ struct Park {
     std::string name{};
     Park();
     [[nodiscard]] NotificationTarget GetID() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::ParkData
+public:
+    // XP2 declaration 0x2a091d0
+    ~Park();
+    // XP2 declaration 0x2a0a450  stock constructor
+    Park(GameCore::Game::ParkData &&);
+    // XP2 declaration 0x2a0a5e0
+    GameCore::Game::ParkData & operator=(GameCore::Game::ParkData &&);
+    // XP2 declaration 0x2a0aac0  stock constructor
+    Park(const GameCore::Game::ParkData &);
+    // XP2 declaration 0x2a0ac30
+    GameCore::Game::ParkData & operator=(const GameCore::Game::ParkData &);
+    // XP2 declaration 0x2a04a80
+    Park(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile);
+    // XP2 declaration 0x2a816a0
+    String::Basic GetName() const;
+    // XP2 declaration 0x2a04ae0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 enum class ParkEvent : Hash {
@@ -100,6 +121,33 @@ struct NationalParks final : components::Component {
     void RecordTourismFromParks(Id player);
     void ApplyNationalParkAmenityToNearbyCities(Id player, const Plot&, const found_city::Record&);
     void ComputeParkAmenitiesForPlayer(Id player);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::NationalParks
+public:
+    // XP2 declaration 0x2a04bf0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // No separate body
+    const GameCore::Game::Instance & GetParent() const;
+    // No separate body
+    GameCore::Game::Instance & EditParent();
+    // XP2 declaration 0x2a04de0
+    // XP2 declaration 0x2a04e10
+    virtual ~NationalParks();  // virtual slot 0
+    // No separate body
+    NationalParks(const GameCore::Game::NationalParks &);
+    // No separate body
+    GameCore::Game::NationalParks & operator=(const GameCore::Game::NationalParks &);
+    // XP2 declaration 0x2a07090
+    int GetTourismFromParkAt(int plotIndex) const;
+    // XP2 declaration 0x2a07260
+    void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> > & cities) const;
+    // XP2 declaration 0x2a06ff0
+    virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);  // virtual slot 7
+    // XP2 declaration 0x2a07040
+    bool RestoreVisibility();
+#endif // XP2 scaffold
 };
 
 void ChangeParkCharges(StartingUnit&, Id change, ops::Effects&);
@@ -115,6 +163,17 @@ struct DesignatePark final : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::DesignatePark
+public:
+    // XP2 declaration 0x2d9c9d0
+    virtual ~DesignatePark();  // virtual slot 0
+    // XP2 declaration 0x2d9c9f0
+    virtual c6::culture_operations::DesignatePark::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2d9ca00
+    virtual const c6::culture_operations::DesignatePark::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 struct VenueModifiers {
@@ -174,6 +233,21 @@ struct RockBand {
     void RemoveTourismBombCityConvertCity();
     void AddConcertPlot(Id plot);
     [[nodiscard]] bool GetRockBandPlayedAtPlot(Id plot) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::RockBand
+public:
+    // XP2 declaration 0x2c2d2e0
+    GameCore::Unit::RockBand & operator=(const GameCore::Unit::RockBand &);
+    // XP2 declaration 0x2c3d4b0
+    ~RockBand();
+    // XP2 declaration 0x2c3d510
+    GameCore::Unit::RockBand & operator=(GameCore::Unit::RockBand &&);
+    // No separate body
+    void SetAlbumSales(int);
+    // XP2 declaration 0x2c454e0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct UnitDefinition {
@@ -192,6 +266,13 @@ struct ActivationPlot {
     Id index;
     explicit ActivationPlot(Id plot);
     bool operator==(const ActivationPlot&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Movement::PlotEntry
+public:
+    // No separate body
+    ActivationPlot();
+#endif // XP2 scaffold
 };
 
 struct Tourism {
@@ -249,6 +330,17 @@ struct TourismBomb final : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::TourismBomb
+public:
+    // XP2 declaration 0x2dca9a0
+    virtual ~TourismBomb();  // virtual slot 0
+    // XP2 declaration 0x2dca9c0
+    virtual c6::culture_operations::TourismBomb::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2dca9d0  stock game-access
+    virtual const c6::culture_operations::TourismBomb::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 // Register before binding manager contexts. Missing operation definitions are skipped.

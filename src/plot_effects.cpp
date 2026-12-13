@@ -423,3 +423,283 @@ bool TerrainAdjacency::Remove(CityState& city) const {
 
 } // namespace plot_effects
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAllowedImprovement
+// XP2 pending 0x24359b0
+c6::plot_effects::AdjustCityAllowedImprovement::~AdjustCityAllowedImprovement() {
+    throw "TODO: reconstruct 0x24359b0";
+}
+// XP2 pending 0x25771f0
+c6::plot_effects::AdjustCityAllowedImprovement::AdjustCityAllowedImprovement() {
+    throw "TODO: reconstruct 0x25771f0";
+}
+// XP2 pending 0x23a2740
+const char * c6::plot_effects::AdjustCityAllowedImprovement::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2740";
+}
+// XP2 pending 0x23a2750
+void c6::plot_effects::AdjustCityAllowedImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2750";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldPerFlood
+// XP2 pending 0x24377b0
+c6::plot_effects::AdjustCityYieldPerFlood::~AdjustCityYieldPerFlood() {
+    throw "TODO: reconstruct 0x24377b0";
+}
+// XP2 pending 0x25eea80
+c6::plot_effects::AdjustCityYieldPerFlood::AdjustCityYieldPerFlood() {
+    throw "TODO: reconstruct 0x25eea80";
+}
+// XP2 pending 0x23cf6f0
+const char * c6::plot_effects::AdjustCityYieldPerFlood::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf6f0";
+}
+// XP2 pending 0x23cf700
+void c6::plot_effects::AdjustCityYieldPerFlood::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf700";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement
+// XP2 pending 0x24377f0
+c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::~AdjustCityYieldPerTerrainClassCitiesImprovement() {
+    throw "TODO: reconstruct 0x24377f0";
+}
+// XP2 pending 0x25ef540
+c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement() {
+    throw "TODO: reconstruct 0x25ef540";
+}
+// XP2 pending 0x23cf930
+const char * c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf930";
+}
+// XP2 pending 0x23cf940
+void c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf940";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustImprovementProperty
+// XP2 pending 0x2431ee0
+c6::plot_effects::AdjustImprovementProperty::~AdjustImprovementProperty() {
+    throw "TODO: reconstruct 0x2431ee0";
+}
+// XP2 pending 0x2490b80
+c6::plot_effects::AdjustImprovementProperty::AdjustImprovementProperty() {
+    throw "TODO: reconstruct 0x2490b80";
+}
+// XP2 pending 0x234d810
+const char * c6::plot_effects::AdjustImprovementProperty::GetTypeName() {
+    throw "TODO: reconstruct 0x234d810";
+}
+// XP2 pending 0x234d820
+void c6::plot_effects::AdjustImprovementProperty::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234d820";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustImprovementValidTerrain
+// XP2 pending 0x2437b20
+c6::plot_effects::AdjustImprovementValidTerrain::~AdjustImprovementValidTerrain() {
+    throw "TODO: reconstruct 0x2437b20";
+}
+// XP2 pending 0x25f7930
+c6::plot_effects::AdjustImprovementValidTerrain::AdjustImprovementValidTerrain() {
+    throw "TODO: reconstruct 0x25f7930";
+}
+// XP2 pending 0x23d1bd0
+const char * c6::plot_effects::AdjustImprovementValidTerrain::GetTypeName() {
+    throw "TODO: reconstruct 0x23d1bd0";
+}
+// XP2 pending 0x23d1be0
+void c6::plot_effects::AdjustImprovementValidTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d1be0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
+// XP2 pending 0x24326e0
+c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::~AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource() {
+    throw "TODO: reconstruct 0x24326e0";
+}
+// XP2 pending 0x24a50b0
+c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource() {
+    throw "TODO: reconstruct 0x24a50b0";
+}
+// XP2 pending 0x2352640
+const char * c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeName() {
+    throw "TODO: reconstruct 0x2352640";
+}
+// XP2 pending 0x2352650
+void c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2352650";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements
+// XP2 pending 0x2438360
+c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::~AdjustTerrainYieldFromAdjacentImprovements() {
+    throw "TODO: reconstruct 0x2438360";
+}
+// XP2 pending 0x260d7e0
+c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::AdjustTerrainYieldFromAdjacentImprovements() {
+    throw "TODO: reconstruct 0x260d7e0";
+}
+// XP2 pending 0x23d6e10
+const char * c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6e10";
+}
+// XP2 pending 0x23d6e20
+void c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6e20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DistrictAdjacency
+// XP2 pending 0x2436be0
+c6::plot_effects::DistrictAdjacency::~DistrictAdjacency() {
+    throw "TODO: reconstruct 0x2436be0";
+}
+// XP2 pending 0x2436c10
+c6::plot_effects::DistrictAdjacency::~DistrictAdjacency() {
+    throw "TODO: reconstruct 0x2436c10";
+}
+// XP2 pending 0x259e900
+c6::plot_effects::DistrictAdjacency::DistrictAdjacency() {
+    throw "TODO: reconstruct 0x259e900";
+}
+// XP2 pending 0x23ad3a0
+const char * c6::plot_effects::DistrictAdjacency::GetTypeName() {
+    throw "TODO: reconstruct 0x23ad3a0";
+}
+// XP2 pending 0x23ad3b0
+void c6::plot_effects::DistrictAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ad3b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::FeatureAdjacency
+// XP2 pending 0x2436c30
+c6::plot_effects::FeatureAdjacency::~FeatureAdjacency() {
+    throw "TODO: reconstruct 0x2436c30";
+}
+// XP2 pending 0x2436c60
+c6::plot_effects::FeatureAdjacency::~FeatureAdjacency() {
+    throw "TODO: reconstruct 0x2436c60";
+}
+// XP2 pending 0x259eed0
+c6::plot_effects::FeatureAdjacency::FeatureAdjacency() {
+    throw "TODO: reconstruct 0x259eed0";
+}
+// XP2 pending 0x23ad6f0
+const char * c6::plot_effects::FeatureAdjacency::GetTypeName() {
+    throw "TODO: reconstruct 0x23ad6f0";
+}
+// XP2 pending 0x23ad700
+void c6::plot_effects::FeatureAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ad700";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantImprovementAdjacentYields
+// XP2 pending 0x2436d50
+c6::plot_effects::GrantImprovementAdjacentYields::~GrantImprovementAdjacentYields() {
+    throw "TODO: reconstruct 0x2436d50";
+}
+// XP2 pending 0x25a14b0
+c6::plot_effects::GrantImprovementAdjacentYields::GrantImprovementAdjacentYields() {
+    throw "TODO: reconstruct 0x25a14b0";
+}
+// XP2 pending 0x23ae1f0
+const char * c6::plot_effects::GrantImprovementAdjacentYields::GetTypeName() {
+    throw "TODO: reconstruct 0x23ae1f0";
+}
+// XP2 pending 0x23ae200
+void c6::plot_effects::GrantImprovementAdjacentYields::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ae200";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::ImprovementAdjacency
+// XP2 pending 0x2434af0
+c6::plot_effects::ImprovementAdjacency::~ImprovementAdjacency() {
+    throw "TODO: reconstruct 0x2434af0";
+}
+// XP2 pending 0x2434b20
+c6::plot_effects::ImprovementAdjacency::~ImprovementAdjacency() {
+    throw "TODO: reconstruct 0x2434b20";
+}
+// XP2 pending 0x24f4630
+c6::plot_effects::ImprovementAdjacency::ImprovementAdjacency() {
+    throw "TODO: reconstruct 0x24f4630";
+}
+// XP2 pending 0x236f690
+const char * c6::plot_effects::ImprovementAdjacency::GetTypeName() {
+    throw "TODO: reconstruct 0x236f690";
+}
+// XP2 pending 0x236f6a0
+void c6::plot_effects::ImprovementAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236f6a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::RiverAdjacency
+// XP2 pending 0x2436e50
+c6::plot_effects::RiverAdjacency::~RiverAdjacency() {
+    throw "TODO: reconstruct 0x2436e50";
+}
+// XP2 pending 0x2436e80
+c6::plot_effects::RiverAdjacency::~RiverAdjacency() {
+    throw "TODO: reconstruct 0x2436e80";
+}
+// XP2 pending 0x25a2fd0
+c6::plot_effects::RiverAdjacency::RiverAdjacency() {
+    throw "TODO: reconstruct 0x25a2fd0";
+}
+// XP2 pending 0x23aef40
+const char * c6::plot_effects::RiverAdjacency::GetTypeName() {
+    throw "TODO: reconstruct 0x23aef40";
+}
+// XP2 pending 0x23aef50
+void c6::plot_effects::RiverAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23aef50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::TerrainAdjacency
+// XP2 pending 0x2436ea0
+c6::plot_effects::TerrainAdjacency::~TerrainAdjacency() {
+    throw "TODO: reconstruct 0x2436ea0";
+}
+// XP2 pending 0x2436ed0
+c6::plot_effects::TerrainAdjacency::~TerrainAdjacency() {
+    throw "TODO: reconstruct 0x2436ed0";
+}
+// XP2 pending 0x25a35a0
+c6::plot_effects::TerrainAdjacency::TerrainAdjacency() {
+    throw "TODO: reconstruct 0x25a35a0";
+}
+// XP2 pending 0x23af240
+const char * c6::plot_effects::TerrainAdjacency::GetTypeName() {
+    throw "TODO: reconstruct 0x23af240";
+}
+// XP2 pending 0x23af250
+void c6::plot_effects::TerrainAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23af250";
+}
+#endif // XP2 scaffold

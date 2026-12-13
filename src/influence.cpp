@@ -349,3 +349,171 @@ void PlayerInfluence::AccrueTurn(const Context& c, const Observer& observe) {
 }
 
 }  // namespace c6::influence
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Government
+// XP2 pending 0x2235cf0
+c6::influence::Government::Government() {
+    throw "TODO: reconstruct 0x2235cf0";
+}
+// XP2 pending 0x227c4d0
+c6::influence::Government::~Government() {
+    throw "TODO: reconstruct 0x227c4d0";
+}
+// XP2 pending 0x227c560
+c6::influence::Government::~Government() {
+    throw "TODO: reconstruct 0x227c560";
+}
+// XP2 pending 0x22884e0
+int32 c6::influence::Government::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x22884e0";
+}
+// XP2 pending 0x2235e50
+void c6::influence::Government::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x2235e50";
+}
+// XP2 pending 0x2036410
+uint32 c6::influence::Government::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x2036410";
+}
+// XP2 pending 0x22d14d0
+void c6::influence::Government::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22d14d0";
+}
+// XP2 pending 0x203c740
+uint32 c6::influence::Government::GetTypeHash() const {
+    throw "TODO: reconstruct 0x203c740";
+}
+// XP2 pending 0x231c330
+const char * c6::influence::Government::GetTypeName() const {
+    throw "TODO: reconstruct 0x231c330";
+}
+// XP2 pending 0x21fa980
+void c6::influence::Government::SetAccumulatedBonusDesc(const char * accumulatedBonusDesc) {
+    throw "TODO: reconstruct 0x21fa980";
+}
+// XP2 pending 0x21fa9a0
+void c6::influence::Government::SetAccumulatedBonusShortDesc(const char * accumulatedBonusShortDesc) {
+    throw "TODO: reconstruct 0x21fa9a0";
+}
+// XP2 pending 0x21fa9c0
+void c6::influence::Government::SetBonusType(const char * bonusType) {
+    throw "TODO: reconstruct 0x21fa9c0";
+}
+// XP2 pending 0x203afb0
+const char * c6::influence::Government::GetGovernmentType() const {
+    throw "TODO: reconstruct 0x203afb0";
+}
+// XP2 pending 0x2a80f70
+uint32 c6::influence::Government::GetGovernmentTypeHash() const {
+    throw "TODO: reconstruct 0x2a80f70";
+}
+// XP2 pending 0x21fa9e0
+void c6::influence::Government::SetGovernmentType(const char * governmentType) {
+    throw "TODO: reconstruct 0x21fa9e0";
+}
+// XP2 pending 0x2235e60
+void c6::influence::Government::SetInfluencePointsPerTurn(int32 influencePointsPerTurn) {
+    throw "TODO: reconstruct 0x2235e60";
+}
+// XP2 pending 0x2235e70
+void c6::influence::Government::SetInfluencePointsThreshold(int32 influencePointsThreshold) {
+    throw "TODO: reconstruct 0x2235e70";
+}
+// XP2 pending 0x2235e80
+void c6::influence::Government::SetInfluenceTokensPerThreshold(int32 influenceTokensPerThreshold) {
+    throw "TODO: reconstruct 0x2235e80";
+}
+// XP2 pending 0x21faa20
+void c6::influence::Government::SetInherentBonusDesc(const char * inherentBonusDesc) {
+    throw "TODO: reconstruct 0x21faa20";
+}
+// XP2 pending 0x2645860
+const char * c6::influence::Government::GetName() const {
+    throw "TODO: reconstruct 0x2645860";
+}
+// XP2 pending 0x21faa40
+void c6::influence::Government::SetName(const char * name) {
+    throw "TODO: reconstruct 0x21faa40";
+}
+// XP2 pending 0x2235e90
+void c6::influence::Government::SetOtherGovernmentIntolerance(int32 otherGovernmentIntolerance) {
+    throw "TODO: reconstruct 0x2235e90";
+}
+// XP2 pending 0x21faa60
+void c6::influence::Government::SetPolicyToUnlock(const char * policyToUnlock) {
+    throw "TODO: reconstruct 0x21faa60";
+}
+// XP2 pending 0x21faac0
+void c6::influence::Government::SetPrereqCivic(const char * prereqCivic) {
+    throw "TODO: reconstruct 0x21faac0";
+}
+// XP2 pending 0x2849cb0
+const char * c6::influence::Government::GetTier() const {
+    throw "TODO: reconstruct 0x2849cb0";
+}
+// XP2 pending 0x21fab20
+void c6::influence::Government::SetTier(const char * tier) {
+    throw "TODO: reconstruct 0x21fab20";
+}
+// XP2 pending 0x21d5b70
+const GameCore::Definition::Government_SlotCountReferenceCollection & c6::influence::Government::GetGovernmentSlotsReference() const {
+    throw "TODO: reconstruct 0x21d5b70";
+}
+// XP2 pending 0x2294ca0
+void c6::influence::Government::SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference) {
+    throw "TODO: reconstruct 0x2294ca0";
+}
+// XP2 pending 0x2a80ee0
+const GameCore::Definition::Policy * c6::influence::Government::GetPolicyToUnlockReference() const {
+    throw "TODO: reconstruct 0x2a80ee0";
+}
+// XP2 pending 0x2294d60
+void c6::influence::Government::SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference) {
+    throw "TODO: reconstruct 0x2294d60";
+}
+// XP2 pending 0x2a80f80
+const GameCore::Definition::Civic * c6::influence::Government::GetPrereqCivicReference() const {
+    throw "TODO: reconstruct 0x2a80f80";
+}
+// XP2 pending 0x2294d90
+void c6::influence::Government::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
+    throw "TODO: reconstruct 0x2294d90";
+}
+// XP2 pending 0x2294dc0
+void c6::influence::Government::SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection) {
+    throw "TODO: reconstruct 0x2294dc0";
+}
+// XP2 pending 0x231c300
+void c6::influence::Government::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231c300";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Influence
+// XP2 pending 0x2b34030
+GameCore::Player::Influence::~Influence() {
+    throw "TODO: reconstruct 0x2b34030";
+}
+// XP2 pending 0x2b25870
+GameCore::Player::Instance & GameCore::Player::Influence::EditPlayer() {
+    throw "TODO: reconstruct 0x2b25870";
+}
+// XP2 pending 0x2b20220
+void GameCore::Player::Influence::InitializeLogging() const {
+    throw "TODO: reconstruct 0x2b20220";
+}
+// XP2 pending 0x2b21550
+void GameCore::Player::Influence::LogTokenGiven(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const {
+    throw "TODO: reconstruct 0x2b21550";
+}
+// XP2 pending 0x2b24cc0
+void GameCore::Player::Influence::LogEvent(const char * sEvent, GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver) const {
+    throw "TODO: reconstruct 0x2b24cc0";
+}
+// XP2 pending 0x2b24dc0
+void GameCore::Player::Influence::LogUnique(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const {
+    throw "TODO: reconstruct 0x2b24dc0";
+}
+#endif // XP2 scaffold

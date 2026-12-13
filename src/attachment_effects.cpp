@@ -267,3 +267,151 @@ bool AttachModifierToPlayerType::Remove(const Object&) {
 }
 
 } // namespace c6::modifiers
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierEffect
+// XP2 pending 0x24d0d00
+c6::modifiers::AttachModifierEffect::AttachModifierEffect() {
+    throw "TODO: reconstruct 0x24d0d00";
+}
+// XP2 pending 0x2433af0
+c6::modifiers::AttachModifierEffect::~AttachModifierEffect() {
+    throw "TODO: reconstruct 0x2433af0";
+}
+// XP2 pending 0x2433b20
+c6::modifiers::AttachModifierEffect::~AttachModifierEffect() {
+    throw "TODO: reconstruct 0x2433b20";
+}
+// XP2 pending 0x235e380
+void c6::modifiers::AttachModifierEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235e380";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierIfPromotionClassMatches
+// XP2 pending 0x2438740
+c6::modifiers::AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches() {
+    throw "TODO: reconstruct 0x2438740";
+}
+// XP2 pending 0x2438770
+c6::modifiers::AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches() {
+    throw "TODO: reconstruct 0x2438770";
+}
+// XP2 pending 0x2616e80
+c6::modifiers::AttachModifierIfPromotionClassMatches::AttachModifierIfPromotionClassMatches() {
+    throw "TODO: reconstruct 0x2616e80";
+}
+// XP2 pending 0x23d8c10
+void c6::modifiers::AttachModifierIfPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8c10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierToMinorCivBonusType
+// XP2 pending 0x2617400
+c6::modifiers::AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType() {
+    throw "TODO: reconstruct 0x2617400";
+}
+// XP2 pending 0x2438790
+c6::modifiers::AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType() {
+    throw "TODO: reconstruct 0x2438790";
+}
+// XP2 pending 0x24387c0
+c6::modifiers::AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType() {
+    throw "TODO: reconstruct 0x24387c0";
+}
+// XP2 pending 0x23d8fe0
+void c6::modifiers::AttachModifierToMinorCivBonusType::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8fe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AttachModifierToPlayerType
+// XP2 pending 0x2617980
+c6::modifiers::AttachModifierToPlayerType::AttachModifierToPlayerType() {
+    throw "TODO: reconstruct 0x2617980";
+}
+// XP2 pending 0x24387e0
+c6::modifiers::AttachModifierToPlayerType::~AttachModifierToPlayerType() {
+    throw "TODO: reconstruct 0x24387e0";
+}
+// XP2 pending 0x2438810
+c6::modifiers::AttachModifierToPlayerType::~AttachModifierToPlayerType() {
+    throw "TODO: reconstruct 0x2438810";
+}
+// XP2 pending 0x23d9450
+void c6::modifiers::AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d9450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::BaseEffect
+// XP2 pending 0x243bc60
+c6::modifiers::BaseEffect::BaseEffect() {
+    throw "TODO: reconstruct 0x243bc60";
+}
+// XP2 pending 0x2430a30
+c6::modifiers::BaseEffect::~BaseEffect() {
+    throw "TODO: reconstruct 0x2430a30";
+}
+// XP2 pending 0x2431c70
+c6::modifiers::BaseEffect::~BaseEffect() {
+    throw "TODO: reconstruct 0x2431c70";
+}
+// XP2 pending 0x2327d40
+void c6::modifiers::BaseEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2327d40";
+}
+// XP2 pending 0x2327d50
+bool c6::modifiers::BaseEffect::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+    throw "TODO: reconstruct 0x2327d50";
+}
+// XP2 pending 0x2327d60
+bool c6::modifiers::BaseEffect::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const {
+    throw "TODO: reconstruct 0x2327d60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityEffect
+// XP2 pending 0x2468510
+c6::modifiers::CityEffect::CityEffect() {
+    throw "TODO: reconstruct 0x2468510";
+}
+// XP2 pending 0x2433b90
+c6::modifiers::CityEffect::~CityEffect() {
+    throw "TODO: reconstruct 0x2433b90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DoNothing
+// XP2 pending 0x2430a40
+c6::modifiers::DoNothing::~DoNothing() {
+    throw "TODO: reconstruct 0x2430a40";
+}
+// XP2 pending 0x243fdf0
+c6::modifiers::DoNothing::DoNothing() {
+    throw "TODO: reconstruct 0x243fdf0";
+}
+// XP2 pending 0x2327d80
+void c6::modifiers::DoNothing::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2327d80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::UnitEffect
+// XP2 pending 0x2424860
+c6::modifiers::UnitEffect::UnitEffect() {
+    throw "TODO: reconstruct 0x2424860";
+}
+// XP2 pending 0x2434e30
+c6::modifiers::UnitEffect::~UnitEffect() {
+    throw "TODO: reconstruct 0x2434e30";
+}
+#endif // XP2 scaffold

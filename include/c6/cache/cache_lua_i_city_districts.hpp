@@ -1,0 +1,45 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Lua::ICityDistricts
+namespace GameCore::Cache::Lua {
+class ICityDistricts : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityDistricts, GameCore::Cache::City::Districts> {
+public:
+    // XP2 declaration 0x277a5b0
+    ICityDistricts();
+    // XP2 declaration 0x277a070
+    static void Register(lua_State * L);
+    // XP2 declaration 0x277a0f0
+    virtual void PushMethods(lua_State * L, int t);  // virtual slot 0
+    // XP2 declaration 0x277a0e0
+    static void HandleMissingInstance(lua_State * L);
+    // XP2 declaration 0x2773e50
+    static const char * GetTypeName();
+protected:
+    // XP2 declaration 0x277a3a0
+    static int32 lMembers(lua_State * L);
+    // XP2 declaration 0x277a300
+    static int32 lMembersAux(lua_State * L);
+    // XP2 declaration 0x277a3d0
+    static int32 lGetCount(lua_State * L);
+    // XP2 declaration 0x277a410
+    static int32 lFindID(lua_State * L);
+    // XP2 declaration 0x277a460
+    static int32 lGetDistrict(lua_State * L);
+    // XP2 declaration 0x277a4d0
+    static int32 lIsComplete(lua_State * L);
+    // XP2 declaration 0x277a540
+    static int32 lIsPillaged(lua_State * L);
+    // XP2 declaration 0x277a5d0
+    static int32 lHasDistrict(lua_State * L);
+    // XP2 declaration 0x277a5e0
+    static int32 lGetNumZonedDistrictsRequiringPopulation(lua_State * L);
+    // XP2 declaration 0x277a5f0
+    static int32 lGetNumAllowedDistrictsRequiringPopulation(lua_State * L);
+    // XP2 declaration 0x277a600
+    static int32 lIsContaminated(lua_State * L);
+    // XP2 declaration 0x277a610
+    static int32 lGetNumDistricts(lua_State * L);
+};
+}
+#endif // XP2 scaffold

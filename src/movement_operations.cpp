@@ -611,3 +611,115 @@ void WaitFor::Insert(ops::Manager& actor, const ops::Manager& target) {
 }
 
 } // namespace c6::movement_operations
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::Instance
+// XP2 pending 0x270c0c0
+GameCore::SharedParameters::Instance::Instance(const GameCore::SharedParameters::Instance &) {
+    throw "TODO: reconstruct 0x270c0c0";
+}
+// XP2 pending 0x2861ac0
+GameCore::SharedParameters::Instance & GameCore::SharedParameters::Instance::operator=(const GameCore::SharedParameters::Instance &) {
+    throw "TODO: reconstruct 0x2861ac0";
+}
+// XP2 pending 0x2d51cd0
+GameCore::SharedParameters::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2d51cd0";
+}
+// XP2 pending 0x2d51fd0
+GameCore::SharedParameters::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2d51fd0";
+}
+// XP2 pending 0x21a3950
+void GameCore::SharedParameters::Instance::SetModifiers(uint uiValue) {
+    throw "TODO: reconstruct 0x21a3950";
+}
+// XP2 pending 0x28199e0
+bool GameCore::SharedParameters::Instance::Write(Data::TypedVariantMap & kParameters) const {
+    throw "TODO: reconstruct 0x28199e0";
+}
+// XP2 pending 0x2d51fe0
+AutoVariableString GameCore::SharedParameters::Instance::toString() const {
+    throw "TODO: reconstruct 0x2d51fe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::Location0
+// XP2 pending 0x281ad30
+GameCore::SharedParameters::Location0::Location0() {
+    throw "TODO: reconstruct 0x281ad30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::AutomateExplore
+// XP2 pending 0x2d96450
+c6::movement_operations::AutomateExplore::~AutomateExplore() {
+    throw "TODO: reconstruct 0x2d96450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Disembark
+// XP2 pending 0x2d9cb40
+c6::movement_operations::Disembark::~Disembark() {
+    throw "TODO: reconstruct 0x2d9cb40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Embark
+// XP2 pending 0x2d9ccb0
+c6::movement_operations::Embark::~Embark() {
+    throw "TODO: reconstruct 0x2d9ccb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::MoveToUnit
+// XP2 pending 0x2da51a0
+c6::movement_operations::MoveToUnit::~MoveToUnit() {
+    throw "TODO: reconstruct 0x2da51a0";
+}
+// XP2 pending 0x2da51c0
+c6::movement_operations::MoveToUnit::ClassParameters * c6::movement_operations::MoveToUnit::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da51c0";
+}
+// XP2 pending 0x2da51d0
+const c6::movement_operations::MoveToUnit::ClassParameters * c6::movement_operations::MoveToUnit::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da51d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RouteTo
+// XP2 pending 0x2dab6c0
+c6::movement_operations::RouteTo::~RouteTo() {
+    throw "TODO: reconstruct 0x2dab6c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SwapUnits
+// XP2 pending 0x2db7e90
+c6::movement_operations::SwapUnits::~SwapUnits() {
+    throw "TODO: reconstruct 0x2db7e90";
+}
+// XP2 pending 0x2db7eb0
+c6::movement_operations::SwapUnits::ClassParameters * c6::movement_operations::SwapUnits::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2db7eb0";
+}
+// XP2 pending 0x2db7ec0
+const c6::movement_operations::SwapUnits::ClassParameters * c6::movement_operations::SwapUnits::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2db7ec0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::WaitFor
+// XP2 pending 0x2dba4a0
+c6::movement_operations::WaitFor::~WaitFor() {
+    throw "TODO: reconstruct 0x2dba4a0";
+}
+#endif // XP2 scaffold

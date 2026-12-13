@@ -188,6 +188,20 @@ struct ClimateDataModel {
     [[nodiscard]] Int GetClimateChangeFromRealism() const {
         return values.GetClimateChangeFromRealism();
     }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::ClimateDataModel
+public:
+    // XP2 declaration 0x273a880
+    ~ClimateDataModel();
+    // XP2 declaration 0x2730d30
+    ClimateDataModel();
+    // XP2 declaration 0x2c87e20
+    int GetClimateChangeFromTemperature() const;
+protected:
+    // XP2 declaration 0x2975250  stock constructor
+    ClimateDataModel(FAutoArchive & kParentArchive);
+#endif // XP2 scaffold
 };
 
 struct AtmosphereModel {
@@ -226,6 +240,30 @@ struct AtmosphereModel {
     [[nodiscard]] Int GetFertilityRemovalChance() const {
         return values.GetFertilityRemovalChance();
     }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::AtmosphereModel
+public:
+    // XP2 declaration 0x2730dd0
+    ~AtmosphereModel();
+    // XP2 declaration 0x2c87bc0
+    GameCore::FixedPoint GetCurrentAverageTemperature() const;
+    // XP2 declaration 0x2c87be0
+    int GetTotalForestedTiles() const;
+    // XP2 declaration 0x2c87bf0
+    int GetCumulativeDeforestationPoints() const;
+    // XP2 declaration 0x2c87c00
+    GameCore::DeforestationTypes GetDeforestationType() const;
+    // XP2 declaration 0x2c87c10
+    int GetNextIceLossTurns() const;
+    // XP2 declaration 0x2c87c20
+    int GetNextSeaLevelRiseTurns() const;
+protected:
+    // XP2 declaration 0x2730ce0
+    AtmosphereModel();
+    // No separate body
+    AtmosphereModel(FAutoArchive &);
+#endif // XP2 scaffold
 };
 
 struct ResourceModel {
@@ -234,6 +272,30 @@ struct ResourceModel {
     [[nodiscard]] const std::array<Int, 4>& GetCO2ByUsageTypeList() const {
         return values.GetCO2ByUsageTypeList();
     }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::ResourceModel
+public:
+    // XP2 declaration 0x2730dc0
+    ~ResourceModel();
+    // XP2 declaration 0x2c87c30
+    int GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
+    // XP2 declaration 0x2cb7330
+    int GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
+    // XP2 declaration 0x2c87c50
+    int GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
+    // No separate body
+    const GameCore::Game::Climate::ResourceConsumedList & GetResourceConsumedList() const;
+    // XP2 declaration 0x2c87c60
+    int GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const;
+    // No separate body
+    const GameCore::Game::Climate::CarbonSequesteredList & GetCarbonSequesteredList() const;
+protected:
+    // XP2 declaration 0x2730cf0
+    ResourceModel();
+    // No separate body
+    ResourceModel(FAutoArchive &);
+#endif // XP2 scaffold
 };
 
 struct SeaLevelModel {
@@ -250,6 +312,18 @@ struct SeaLevelModel {
     [[nodiscard]] Int GetSeverityForLastSeaLevelEvent() const {
         return values.GetSeverityForLastSeaLevelEvent();
     }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::SeaLevelModel
+public:
+    // XP2 declaration 0x2730de0
+    ~SeaLevelModel();
+protected:
+    // XP2 declaration 0x2730cd0
+    SeaLevelModel();
+    // No separate body
+    SeaLevelModel(FAutoArchive &);
+#endif // XP2 scaffold
 };
 
 struct ClimateDataHandler {
@@ -262,6 +336,31 @@ struct ClimateDataHandler {
     void SetSeverityForLastSeaLevelEvent(Int value) { values.last_severity = value; }
     void ChangeTilesFlooded(Int delta);
     void ChangeTilesSubmerged(Int delta);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Climate::ClimateDataHandler
+public:
+    // XP2 declaration 0x2974280
+    // XP2 declaration 0x29752b0
+    ~ClimateDataHandler();
+    // XP2 declaration 0x2974190  stock constructor
+    ClimateDataHandler(FAutoArchive & kParentArchive);
+    // XP2 declaration 0x296a9a0
+    GameCore::Game::Climate::Storm * EditStormByIndex(int iStormIndex);
+    // XP2 declaration 0x296aa00
+    GameCore::Game::Climate::Storm * EditActiveStormByIndex(int iStormIndex);
+    // XP2 declaration 0x296aa60  stock game-access
+    GameCore::Game::Climate::Storm * EditStormByID(const GameCore::StormID kID);
+    // XP2 declaration 0x296ab80
+    GameCore::Game::Climate::Drought * EditDroughtByIndex(int iDroughtIndex);
+    // XP2 declaration 0x296abe0
+    GameCore::Game::Climate::Drought * EditActiveDroughtByIndex(int iDroughtIndex);
+    // XP2 declaration 0x296ac40  stock game-access
+    GameCore::Game::Climate::Drought * EditDroughtByID(const GameCore::DroughtID kID);
+    // XP2 declaration 0x296ad60  stock game-access
+    GameCore::Game::Climate::OneOff * EditOneOffByID(const GameCore::OneOffID kID);
+#endif // XP2 scaffold
 };
 
 struct StormModel;
@@ -421,6 +520,92 @@ struct Manager final : components::Component, ClimateData {
     void SubmergeCoast(Int type, Int event = -1);
     // False leaves unsupported event operators for the caller.
     bool TriggerEvent(const world::PossibleEvent& event);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Climate::Manager
+public:
+    // No separate body
+    Manager(const GameCore::Game::Climate::Manager &);
+    // No separate body
+    GameCore::Game::Climate::Manager & operator=(const GameCore::Game::Climate::Manager &);
+    // XP2 declaration 0x296b120
+    virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);  // virtual slot 7
+    // No separate body
+    const GameCore::Game::Instance & GetParent() const;
+    // No separate body
+    GameCore::Game::Instance & EditParent();
+    // No separate body
+    int GetClimateChangeFromTemperature() const;
+    // No separate body
+    int GetTilesFlooded() const;
+    // No separate body
+    int GetTilesSubmerged() const;
+    // No separate body
+    int GetTotalForestedTiles() const;
+    // No separate body
+    int GetTurnFirstResourceConsumed() const;
+    // No separate body
+    int GetCumulativeDeforestationPoints() const;
+    // No separate body
+    GameCore::DeforestationTypes GetDeforestationType() const;
+    // No separate body
+    int GetNextIceLossTurns() const;
+    // No separate body
+    int GetNextSeaLevelRiseTurns() const;
+    // No separate body
+    bool HaltFloodFertility() const;
+    // No separate body
+    int GetPlayerResourceConsumption(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const;
+    // No separate body
+    int GetPlayerRawResourceConsumption(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const;
+    // No separate body
+    int GetPlayerResourceCO2Footprint(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const;
+    // No separate body
+    int GetPlayerCarbonSequestered(GameCore::PlayerTypes) const;
+    // XP2 declaration 0x29718e0
+    bool IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const;
+    // XP2 declaration 0x29719e0
+    String::Basic GetDirectionString(GameCore::DirectionTypes eDirection);
+private:
+    // XP2 declaration 0x2967930
+    void PostUnserialize();
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Terrain::CoastalLowlandDataHandler
+public:
+    // XP2 declaration 0x2df1f50
+    const c6::climate::Manager::HandlerParentType & GetParent() const;
+    // XP2 declaration 0x2df1f70  stock game-access
+    c6::climate::Manager::HandlerParentType & EditParent();
+    // XP2 declaration 0x2df22f0
+    Manager(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive);
+    // XP2 declaration 0x2defe80
+    void ClearCoastalFlooding(const GameCore::Player::CityID kCityID);
+    // XP2 declaration 0x2df2660
+    GameCore::Map::Terrain::CoastalLowlandList & EditList();
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Terrain::CoastalLowlandDataModel
+public:
+    // XP2 declaration 0x2817900
+    ~Manager();
+    // XP2 declaration 0x2dedbd0
+    Manager(c6::climate::Manager::ParentType * pkParent);
+    // XP2 declaration 0x2df1ec0
+    const c6::climate::Manager::ParentType & GetParent() const;
+    // No separate body
+    c6::climate::Manager::ParentType & EditParent();
+    // XP2 declaration 0x2df2700
+    const GameCore::Map::Terrain::CoastalLowlandList & GetList() const;
+protected:
+    // XP2 declaration 0x2dedcd0
+    Manager(c6::climate::Manager::ParentType * pkParent, FAutoArchive & kParentArchive);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::climate

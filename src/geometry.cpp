@@ -772,3 +772,47 @@ void geometry_command(std::istream& input, std::ostream& output) {
 }
 
 }  // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Map::IInstance
+// XP2 pending 0x2a443f0
+c6::Map::~Map() {
+    throw "TODO: reconstruct 0x2a443f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::IInstance::ComponentEntry
+// XP2 pending 0x2a45bd0
+GameCore::Map::IInstance::ComponentEntry::ComponentEntry() {
+    throw "TODO: reconstruct 0x2a45bd0";
+}
+// XP2 pending 0x2a45bf0
+GameCore::Map::IInstance::ComponentEntry::~ComponentEntry() {
+    throw "TODO: reconstruct 0x2a45bf0";
+}
+// XP2 pending 0x2a46620
+GameCore::Map::IInstance::ComponentEntry::ComponentEntry(GameCore::Map::IInstance::ComponentEntry &&) {
+    throw "TODO: reconstruct 0x2a46620";
+}
+// XP2 pending 0x2a46850
+GameCore::Map::IInstance::ComponentEntry::ComponentEntry(const GameCore::Map::IInstance::ComponentEntry &) {
+    throw "TODO: reconstruct 0x2a46850";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::TPlotCoord2<int>
+// XP2 pending 0x1fcda00
+c6::PlotCoord::TPlotCoord2(int ii, int jj) {
+    throw "TODO: reconstruct 0x1fcda00";
+}
+// XP2 pending 0x2ca81a0
+c6::PlotCoord::operator int *() {
+    throw "TODO: reconstruct 0x2ca81a0";
+}
+// XP2 pending 0x24249e0
+c6::PlotCoord::operator const int *() const {
+    throw "TODO: reconstruct 0x24249e0";
+}
+#endif // XP2 scaffold

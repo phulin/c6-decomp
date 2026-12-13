@@ -381,3 +381,67 @@ void ScriptMap::SetStartingPlot(std::optional<Id> reference, const Plot& p) {
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>
+// XP2 pending 0x2246eb0
+c6::initialization::MapScripts::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2246eb0";
+}
+// XP2 pending 0x2248ab0
+c6::initialization::MapScripts::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2248ab0";
+}
+// XP2 pending 0x22a2660
+void c6::initialization::MapScripts::clear() {
+    throw "TODO: reconstruct 0x22a2660";
+}
+// XP2 pending 0x22e40c0
+void c6::initialization::MapScripts::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22e40c0";
+}
+// XP2 pending 0x22e4110
+void c6::initialization::MapScripts::push_back(GameCore::Definition::Map * value) {
+    throw "TODO: reconstruct 0x22e4110";
+}
+// XP2 pending 0x2299890
+c6::initialization::MapScripts::iterator c6::initialization::MapScripts::begin() {
+    throw "TODO: reconstruct 0x2299890";
+}
+// XP2 pending 0x22998a0
+c6::initialization::MapScripts::iterator c6::initialization::MapScripts::end() {
+    throw "TODO: reconstruct 0x22998a0";
+}
+// XP2 pending 0x295bcb0
+const GameCore::Definition::Map * c6::initialization::MapScripts::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x295bcb0";
+}
+// XP2 pending 0x2299c90
+const GameCore::Definition::Map * c6::initialization::MapScripts::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x2299c90";
+}
+// XP2 pending 0x2974b70
+const GameCore::Definition::Map * c6::initialization::MapScripts::Find(const char * t) const {
+    throw "TODO: reconstruct 0x2974b70";
+}
+// XP2 pending 0x22e4100
+uint32_t c6::initialization::MapScripts::size() const {
+    throw "TODO: reconstruct 0x22e4100";
+}
+// XP2 pending 0x295bca0
+uint32_t c6::initialization::MapScripts::GetCount() const {
+    throw "TODO: reconstruct 0x295bca0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::StartPosInfo
+// XP2 pending 0x2d14250
+c6::initialization::StartPositions::StartPositions() {
+    throw "TODO: reconstruct 0x2d14250";
+}
+// XP2 pending 0x2d134e0
+GameCore::Map::StartPosInfo c6::initialization::StartPositions::None() {
+    throw "TODO: reconstruct 0x2d134e0";
+}
+#endif // XP2 scaffold

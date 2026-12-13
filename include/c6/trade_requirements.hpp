@@ -42,6 +42,18 @@ public:
 private:
     RouteQueries queries_;
     requirements::Unsubscribe started_{}, ended_{};
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AllianceCityHasRouteBetweenAllies
+public:
+    // XP2 declaration 0x25a4fe0
+    AllianceCityHasRouteBetweenAllies();
+    // XP2 declaration 0x23afb30
+    // XP2 declaration 0x23afbb0
+    virtual ~AllianceCityHasRouteBetweenAllies();  // virtual slot 0
+    // XP2 declaration 0x23af9e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class RouteCondition : public requirements::ConstRequirement {
@@ -56,6 +68,17 @@ public:
     using RouteCondition::RouteCondition;
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenAllianceMembers
+public:
+    // XP2 declaration 0x24371d0
+    virtual ~TradeRouteBetweenAllianceMembers();  // virtual slot 0
+    // XP2 declaration 0x25dc2b0
+    TradeRouteBetweenAllianceMembers();
+    // XP2 declaration 0x23c9880
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class TradeRouteBetweenEmergencyMemberAndTarget final : public RouteCondition {
@@ -63,6 +86,17 @@ public:
     using RouteCondition::RouteCondition;
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget
+public:
+    // XP2 declaration 0x24371f0
+    virtual ~TradeRouteBetweenEmergencyMemberAndTarget();  // virtual slot 0
+    // XP2 declaration 0x25dca90
+    TradeRouteBetweenEmergencyMemberAndTarget();
+    // XP2 declaration 0x23c99b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class TradeRouteBetweenEmergencyMembers final : public RouteCondition {
@@ -70,6 +104,17 @@ public:
     using RouteCondition::RouteCondition;
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenEmergencyMembers
+public:
+    // XP2 declaration 0x2437210
+    virtual ~TradeRouteBetweenEmergencyMembers();  // virtual slot 0
+    // XP2 declaration 0x25dd270
+    TradeRouteBetweenEmergencyMembers();
+    // XP2 declaration 0x23c9ad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class TradeRouteDestinationIsCityState final : public RouteCondition {
@@ -77,6 +122,17 @@ public:
     using RouteCondition::RouteCondition;
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteDestinationIsCityState
+public:
+    // XP2 declaration 0x2437230
+    virtual ~TradeRouteDestinationIsCityState();  // virtual slot 0
+    // XP2 declaration 0x25dda50
+    TradeRouteDestinationIsCityState();
+    // XP2 declaration 0x23c9bf0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::trade

@@ -1,0 +1,73 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::City::Districts
+namespace GameCore::Cache::City {
+class Districts {
+private:
+    using DistrictIDList = Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >;
+public:
+    // XP2 declaration 0x2715630
+    Districts(GameCore::Cache::City::Instance * pkParent);
+    // XP2 declaration 0x2715640
+    ~Districts();
+    // XP2 declaration 0x2715650
+    void Initialize(const GameCore::City::Districts * pkCityDistricts, bool bInitailizeChildObjects);
+    // XP2 declaration 0x27156d0
+    void Uninitialize();
+    // XP2 declaration 0x27156e0
+    void Update(const GameCore::City::Districts * pkCityDistricts, bool bUpdateChildObjects, bool bSyncCheck);
+    // XP2 declaration 0x2715720
+    void Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry, bool bUpdateChildObjects);
+    // XP2 declaration 0x27157e0
+    void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
+    // XP2 declaration 0x2715800
+    GameCore::Cache::District::Instance * Find(GameCore::IDType id) const;
+    // No separate body
+    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >::const_iterator Begin() const;
+    // No separate body
+    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >::const_iterator End() const;
+    // XP2 declaration 0x277a700
+    const GameCore::Cache::City::Districts::DistrictIDList & GetList() const;
+    // XP2 declaration 0x2715850
+    bool HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const;
+    // XP2 declaration 0x27159b0
+    int GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, bool bMustHavePopulationRequirement, bool bMustBeSpecialty) const;
+    // XP2 declaration 0x2715a20
+    bool IsComplete(GameCore::DistrictTypes eDistrictType, int iPlotIndex) const;
+    // XP2 declaration 0x2715b70
+    bool IsPillaged(GameCore::DistrictTypes eDistrictType, int iPlotIndex) const;
+    // XP2 declaration 0x2715c10
+    bool IsContaminated(GameCore::DistrictTypes eDistrictType) const;
+    // XP2 declaration 0x2715ac0
+    const GameCore::Cache::District::Instance * GetDistrictAt(int plotid) const;
+    // XP2 declaration 0x2715940
+    const GameCore::Cache::District::Instance * GetDistrict(GameCore::DistrictTypes eDistrictType) const;
+    // XP2 declaration 0x2715c60
+    int GetNumZonedDistrictsRequiringPopulation() const;
+    // XP2 declaration 0x2715c70
+    int GetNumAllowedDistrictsRequiringPopulation() const;
+private:
+    struct Values;
+public:
+    // XP2 declaration 0x2715690
+    static void Fill(const GameCore::City::Districts * pkCityDistricts, GameCore::Cache::City::Districts::Values & kValues);
+    // XP2 declaration 0x2715c80
+    static void Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues);
+protected:
+    GameCore::Cache::City::Instance * m_pkParent;  // offset 0x0
+    GameCore::Cache::City::Districts::DistrictIDList m_kDistricts;  // offset 0x8
+    GameCore::Cache::City::Districts::Values m_kValues;  // offset 0x20
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::City::Districts::Values
+namespace GameCore::Cache::City {
+struct Districts::Values {
+public:
+    GameCore::CityDistricts::Reflection::Variants1 m_kVariants;  // offset 0x0
+};
+}
+#endif // XP2 scaffold

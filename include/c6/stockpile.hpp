@@ -72,6 +72,78 @@ struct ResourceConsumption {
     std::optional<std::int32_t> obsolete_tech{};
 
     [[nodiscard]] std::optional<std::int32_t> GetTechnologyReference() const noexcept;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Resource_Consumption
+public:
+    // XP2 declaration 0x226c610
+    ResourceConsumption();
+    // XP2 declaration 0x227fdd0
+    // XP2 declaration 0x227fe00
+    virtual ~ResourceConsumption();  // virtual slot 0
+    // No separate body
+    ResourceConsumption(const GameCore::Definition::Resource_Consumption &);
+    // No separate body
+    ResourceConsumption(GameCore::Definition::Resource_Consumption &&);
+    // No separate body
+    GameCore::Definition::Resource_Consumption & operator=(const GameCore::Definition::Resource_Consumption &);
+    // No separate body
+    GameCore::Definition::Resource_Consumption & operator=(GameCore::Definition::Resource_Consumption &&);
+    // XP2 declaration 0x23204c0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x226c670
+    void SetDatabaseRowId(int32 rowId);
+    // No separate body
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22fdcf0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x20e34b0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231de60
+    const char * GetTypeName() const;
+    // XP2 declaration 0x20e0290  stock definition
+    bool IsAccumulate() const;
+    // XP2 declaration 0x226c680
+    void SetIsAccumulate(bool accumulate);
+    // XP2 declaration 0x2b74a60  stock definition
+    int32 GetBaseExtractionRate() const;
+    // XP2 declaration 0x226c690
+    void SetBaseExtractionRate(int32 baseExtractionRate);
+    // XP2 declaration 0x2973ef0  stock definition
+    int32 GetCO2perkWh() const;
+    // XP2 declaration 0x226c6a0
+    void SetCO2perkWh(int32 cO2perkWh);
+    // XP2 declaration 0x21d5f90  stock definition
+    int32 GetImprovedExtractionRate() const;
+    // XP2 declaration 0x226c6b0
+    void SetImprovedExtractionRate(int32 improvedExtractionRate);
+    // No separate body
+    const char * GetObsoleteTech() const;
+    // XP2 declaration 0x2215a80
+    void SetObsoleteTech(const char * obsoleteTech);
+    // XP2 declaration 0x20ded40  stock definition
+    int32 GetPowerProvided() const;
+    // XP2 declaration 0x226c6c0
+    void SetPowerProvided(int32 powerProvided);
+    // No separate body
+    const char * GetResourceType() const;
+    // XP2 declaration 0x20ded50  stock definition
+    uint32 GetResourceTypeHash() const;
+    // XP2 declaration 0x2215ae0
+    void SetResourceType(const char * resourceType);
+    // XP2 declaration 0x242c6d0  stock definition
+    int32 GetStockpileCap() const;
+    // XP2 declaration 0x226c6d0
+    void SetStockpileCap(int32 stockpileCap);
+    // XP2 declaration 0x21d6900
+    const GameCore::Definition::Resource * GetResourceReference() const;
+    // XP2 declaration 0x23204e0
+    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
+    // XP2 declaration 0x2320510
+    void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
+    // XP2 declaration 0x231de30
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
 };
 
 struct ResourceCity;
@@ -268,6 +340,16 @@ private:
     [[nodiscard]] bool Valid(std::int32_t id) const noexcept;
     [[nodiscard]] bool HasDefinition(std::int32_t id) const noexcept;
     [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Resources
+public:
+    // XP2 declaration 0x2b6bd70  stock constructor
+    PlayerResources(const GameCore::Player::Instance * player);
+    // XP2 declaration 0x2b6c440
+    ~PlayerResources();
+#endif // XP2 scaffold
 };
 
 }  // namespace c6

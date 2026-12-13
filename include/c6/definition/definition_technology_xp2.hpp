@@ -1,0 +1,58 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Technology_XP2
+namespace GameCore::Definition {
+class Technology_XP2 : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2271e70
+    Technology_XP2();
+    // XP2 declaration 0x2280c80
+    // XP2 declaration 0x2280cb0
+    virtual ~Technology_XP2();  // virtual slot 0
+    // No separate body
+    Technology_XP2(const GameCore::Definition::Technology_XP2 &);
+    // No separate body
+    Technology_XP2(GameCore::Definition::Technology_XP2 &&);
+    // No separate body
+    GameCore::Definition::Technology_XP2 & operator=(const GameCore::Definition::Technology_XP2 &);
+    // No separate body
+    GameCore::Definition::Technology_XP2 & operator=(GameCore::Definition::Technology_XP2 &&);
+    // No separate body
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2271eb0
+    void SetDatabaseRowId(int32 rowId);
+    // No separate body
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x230a680
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x230abb0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231e8f0
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2b8e690  stock definition
+    bool IsHiddenUntilPrereqComplete() const;
+    // XP2 declaration 0x2271ec0
+    void SetIsHiddenUntilPrereqComplete(bool hiddenUntilPrereqComplete);
+    // XP2 declaration 0x2a2e730  stock definition
+    bool IsRandomPrereqs() const;
+    // XP2 declaration 0x2271ed0
+    void SetIsRandomPrereqs(bool randomPrereqs);
+    // No separate body
+    const char * GetTechnologyType() const;
+    // No separate body
+    uint32 GetTechnologyTypeHash() const;
+    // XP2 declaration 0x2219ac0
+    void SetTechnologyType(const char * technologyType);
+    // XP2 declaration 0x231e8c0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_TechnologyTypeHash;  // offset 0x18
+    String::Basic m_TechnologyType;  // offset 0x20
+    bool m_HiddenUntilPrereqComplete : 1;  // offset 0x28
+    bool m_RandomPrereqs : 1;  // offset 0x28
+};
+}
+#endif // XP2 scaffold

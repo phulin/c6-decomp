@@ -44,6 +44,20 @@ public:
     State Test() override;
     void OnLuxuriesChanged(const plot_yield::Plot*);
     void OnTradeDealChanged(Int, Int);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasDesiredLuxury
+public:
+    // XP2 declaration 0x2523750
+    PlayerHasDesiredLuxury();
+    // XP2 declaration 0x2381640
+    // XP2 declaration 0x23817b0
+    virtual ~PlayerHasDesiredLuxury();  // virtual slot 0
+    // XP2 declaration 0x23811b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23811c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class ResourceTypeRequirement : public ResourceRequirement {
@@ -61,6 +75,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerResourceVisibilityChanged(const PlayerView*, Int);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasResourceVisibility
+public:
+    // XP2 declaration 0x25294d0
+    PlayerHasResourceVisibility();
+    // XP2 declaration 0x2385000
+    // XP2 declaration 0x2385060
+    virtual ~PlayerHasResourceVisibility();  // virtual slot 0
+    // XP2 declaration 0x2384ed0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2384ee0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerHasResourceOwned final : public ResourceTypeRequirement {
@@ -69,6 +97,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerResourcesChanged(const PlayerView*, Int);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasResourceOwned
+public:
+    // XP2 declaration 0x25c74d0
+    PlayerHasResourceOwned();
+    // XP2 declaration 0x23be530
+    // XP2 declaration 0x23be590
+    virtual ~PlayerHasResourceOwned();  // virtual slot 0
+    // XP2 declaration 0x23be400
+    static const char * GetTypeName();
+    // XP2 declaration 0x23be410
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class PlayerHasResourceImproved final : public ResourceTypeRequirement {
@@ -77,6 +119,20 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerResourcesChanged(const PlayerView*, Int);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasResourceImproved
+public:
+    // XP2 declaration 0x2631460
+    PlayerHasResourceImproved();
+    // XP2 declaration 0x23f31c0
+    // XP2 declaration 0x23f3220
+    virtual ~PlayerHasResourceImproved();  // virtual slot 0
+    // XP2 declaration 0x23f3090
+    static const char * GetTypeName();
+    // XP2 declaration 0x23f30a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements

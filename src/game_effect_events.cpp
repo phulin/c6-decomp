@@ -109,3 +109,67 @@ void GameEventHandler::BindMovement(Movement& moved) {
 }
 
 } // namespace c6::modifiers
+
+#if 0 // XP2 scaffold
+// GameEffects::GameEventHandler
+// XP2 pending 0x23de2b0
+c6::modifiers::GameEventHandler::GameEventHandler(GameEffects::Instance & gameEffects) {
+    throw "TODO: reconstruct 0x23de2b0";
+}
+// XP2 pending 0x23e7cf0
+c6::modifiers::GameEventHandler::~GameEventHandler() {
+    throw "TODO: reconstruct 0x23e7cf0";
+}
+// XP2 pending 0x23e6aa0
+void c6::modifiers::GameEventHandler::OnAllianceLeveled_ReapplyGameEffects(GameCore::Player::Instance & playera, GameCore::Player::Instance & playerb, int newLevel) {
+    throw "TODO: reconstruct 0x23e6aa0";
+}
+// XP2 pending 0x23e6580
+void c6::modifiers::GameEventHandler::OnAllianceStarted_AttachGameEffects(const GameEffects::AllianceReference & alliance) {
+    throw "TODO: reconstruct 0x23e6580";
+}
+// XP2 pending 0x23e68c0
+void c6::modifiers::GameEventHandler::OnAllianceEnded_DetachGameEffects(const GameEffects::AllianceReference & alliance) {
+    throw "TODO: reconstruct 0x23e68c0";
+}
+// XP2 pending 0x23e2a80
+void c6::modifiers::GameEventHandler::OnPlayerInitialized_AttachGameEffects(const GameEffects::PlayerReference & player) {
+    throw "TODO: reconstruct 0x23e2a80";
+}
+// XP2 pending 0x23e2db0
+void c6::modifiers::GameEventHandler::OnPlayerAgendaAdded_AttachGameEffects(const GameEffects::PlayerReference & player, GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility) {
+    throw "TODO: reconstruct 0x23e2db0";
+}
+// XP2 pending 0x23e3490
+void c6::modifiers::GameEventHandler::OnGameStarted_AttachGameEffects() {
+    throw "TODO: reconstruct 0x23e3490";
+}
+// XP2 pending 0x23e5370
+void c6::modifiers::GameEventHandler::OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::Instance * unit, GameCore::GreatPersonIndividualTypes greatPerson) {
+    throw "TODO: reconstruct 0x23e5370";
+}
+// XP2 pending 0x23e6ff0
+void c6::modifiers::GameEventHandler::OnPrideMomentComplimented_AttachGameEffects(int momentID, GameCore::MomentTypes momentType, GameCore::PlayerTypes player, GameCore::PlayerTypes recipient) {
+    throw "TODO: reconstruct 0x23e6ff0";
+}
+// XP2 pending 0x23e72c0
+void c6::modifiers::GameEventHandler::OnPlotAnnexed_ReapplyGameEffects(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, GameCore::Map::Plot::Instance * pkPlot, GameCore::Player::CityID oldCityId) {
+    throw "TODO: reconstruct 0x23e72c0";
+}
+// XP2 pending 0x23e77a0
+void c6::modifiers::GameEventHandler::OnGreatWorkAdded_AttachGameEffects(GameCore::City::Instance * pkCity, GameCore::GreatWorkTypes eGreatWork) {
+    throw "TODO: reconstruct 0x23e77a0";
+}
+// XP2 pending 0x23e7a70
+void c6::modifiers::GameEventHandler::OnGreatWorkRemoved_DetachGameEffects(GameCore::City::Instance * pkCity, GameCore::GreatWorkTypes eGreatWork) {
+    throw "TODO: reconstruct 0x23e7a70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::ObjectPool
+// XP2 pending 0x2335090
+c6::modifiers::ObjectPool::~ObjectPool() {
+    throw "TODO: reconstruct 0x2335090";
+}
+#endif // XP2 scaffold

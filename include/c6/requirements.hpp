@@ -72,6 +72,37 @@ struct Definition {
     [[nodiscard]] bool IsInverse() const;
     [[nodiscard]] bool IsPersistent() const;
     [[nodiscard]] bool IsTriggered() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::SimpleRequirementDefinition
+public:
+    // XP2 declaration 0x233b5c0  stock constructor
+    Definition(GameEffects::RequirementId && id, GameEffects::RequirementTypeId typeId, int impact, int likeliness, int progressweight, bool inverse, bool persistent, bool reverse, bool triggered, GameEffects::ArgumentList && arguments);
+    // No separate body
+    Definition(const GameEffects::SimpleRequirementDefinition &);
+    // No separate body
+    Definition(GameEffects::SimpleRequirementDefinition &&);
+    // No separate body
+    GameEffects::SimpleRequirementDefinition & operator=(const GameEffects::SimpleRequirementDefinition &);
+    // No separate body
+    GameEffects::SimpleRequirementDefinition & operator=(GameEffects::SimpleRequirementDefinition &&);
+    // XP2 declaration 0x2430c80
+    // XP2 declaration 0x2430cb0
+    virtual ~Definition();  // virtual slot 0
+    // XP2 declaration 0x233b690
+    virtual const GameEffects::ArgumentList & GetArguments() const;  // virtual slot 4
+    // XP2 declaration 0x233b6a0
+    virtual GameEffects::ArgumentList & EditArguments();  // virtual slot 5
+    // XP2 declaration 0x233b6b0
+    virtual int GetImpact() const;  // virtual slot 6
+    // XP2 declaration 0x233b6c0
+    virtual int GetLikeliness() const;  // virtual slot 7
+    // XP2 declaration 0x233b700
+    virtual bool IsReverse() const;  // virtual slot 11
+    // XP2 declaration 0x233b720
+    virtual bool Matches(GameEffects::IRequirementDefinition * other) const;  // virtual slot 13
+#endif // XP2 scaffold
 };
 
 struct Parameters {
@@ -132,6 +163,29 @@ private:
     Parameters parameters_;
     StateChanged<SimpleRequirement> changed_;
     State state_ = NotMet;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Requirements::SimpleRequirement
+public:
+    // No separate body
+    SimpleRequirement(const GameEffects::Requirements::SimpleRequirement &);
+    // No separate body
+    SimpleRequirement(GameEffects::Requirements::SimpleRequirement &&);
+    // No separate body
+    GameEffects::Requirements::SimpleRequirement & operator=(const GameEffects::Requirements::SimpleRequirement &);
+    // No separate body
+    GameEffects::Requirements::SimpleRequirement & operator=(GameEffects::Requirements::SimpleRequirement &&);
+    // XP2 declaration 0x233abb0
+    virtual ~SimpleRequirement();  // virtual slot 0
+    // XP2 declaration 0x233ae30
+    virtual const std::__1::string & ToString() const;  // virtual slot 20
+    // XP2 declaration 0x233b050
+    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;  // virtual slot 21
+protected:
+    // No separate body
+    virtual GameEffects::RequirementState Test() = 0;  // virtual slot 23
+#endif // XP2 scaffold
 };
 
 // Constant leaves bind the same registry objects but never activate listeners.
@@ -160,6 +214,26 @@ public:
     [[nodiscard]] std::vector<Leaf> GetInnerRequirements() const override;
     [[nodiscard]] std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
     [[nodiscard]] bool References(const Object&) const override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::ConstRequirement
+public:
+    // No separate body
+    ConstRequirement(const GameEffects::Requirements::ConstRequirement &);
+    // No separate body
+    ConstRequirement(GameEffects::Requirements::ConstRequirement &&);
+    // No separate body
+    GameEffects::Requirements::ConstRequirement & operator=(const GameEffects::Requirements::ConstRequirement &);
+    // No separate body
+    GameEffects::Requirements::ConstRequirement & operator=(GameEffects::Requirements::ConstRequirement &&);
+    // XP2 declaration 0x2430ba0
+    // XP2 declaration 0x2436f40
+    virtual ~ConstRequirement();  // virtual slot 0
+    // XP2 declaration 0x233a7c0
+    virtual const std::__1::string & ToString() const;  // virtual slot 20
+    // XP2 declaration 0x233a9e0
+    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;  // virtual slot 21
+#endif // XP2 scaffold
 };
 
 struct SetDefinition {
@@ -170,6 +244,25 @@ struct SetDefinition {
     [[nodiscard]] const std::string& GetId() const;
     [[nodiscard]] std::uint32_t GetTypeId() const;
     [[nodiscard]] const std::vector<std::string>& GetRequirements() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::SimpleRequirementSetDefinition
+public:
+    // XP2 declaration 0x233b870  stock constructor
+    SetDefinition(GameEffects::RequirementSetId && id, GameEffects::RequirementSetTypeId typeId, std::__1::vector<std::__1::basic_string<char>, GameEffects::Memory::Allocator<std::__1::basic_string<char> > > && requirements);
+    // No separate body
+    SetDefinition(const GameEffects::SimpleRequirementSetDefinition &);
+    // No separate body
+    SetDefinition(GameEffects::SimpleRequirementSetDefinition &&);
+    // No separate body
+    GameEffects::SimpleRequirementSetDefinition & operator=(const GameEffects::SimpleRequirementSetDefinition &);
+    // No separate body
+    GameEffects::SimpleRequirementSetDefinition & operator=(GameEffects::SimpleRequirementSetDefinition &&);
+    // XP2 declaration 0x2430cd0
+    // XP2 declaration 0x2430d00
+    virtual ~SetDefinition();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // The host resolves a definition ID to an initialized, possibly shared leaf.
@@ -223,18 +316,66 @@ private:
     StateChanged<SimpleRequirementSet> changed_;
     std::vector<Leaf> members_;
     std::vector<Unsubscribe> handles_;
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSets::SimpleRequirementSet
+public:
+    // No separate body
+    SimpleRequirementSet(const GameEffects::RequirementSets::SimpleRequirementSet &);
+    // No separate body
+    SimpleRequirementSet(GameEffects::RequirementSets::SimpleRequirementSet &&);
+    // No separate body
+    GameEffects::RequirementSets::SimpleRequirementSet & operator=(const GameEffects::RequirementSets::SimpleRequirementSet &);
+    // No separate body
+    GameEffects::RequirementSets::SimpleRequirementSet & operator=(GameEffects::RequirementSets::SimpleRequirementSet &&);
+    // XP2 declaration 0x2336710
+    virtual ~SimpleRequirementSet();  // virtual slot 0
+    // XP2 declaration 0x23372b0
+    virtual const std::__1::string & ToString() const;  // virtual slot 19
+    // XP2 declaration 0x23374e0
+    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;  // virtual slot 20
+protected:
+    // No separate body
+    virtual GameEffects::RequirementState Test() = 0;  // virtual slot 21
+#endif // XP2 scaffold
 };
 
 class TestAll final : public SimpleRequirementSet {
 public:
     State Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSets::TestAll
+public:
+    // XP2 declaration 0x244d4a0
+    TestAll();
+    // XP2 declaration 0x2430aa0
+    virtual ~TestAll();  // virtual slot 0
+    // XP2 declaration 0x23376c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23376d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class TestAny final : public SimpleRequirementSet {
 public:
     State Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSets::TestAny
+public:
+    // XP2 declaration 0x244dab0
+    TestAny();
+    // XP2 declaration 0x2430ac0
+    virtual ~TestAny();  // virtual slot 0
+    // XP2 declaration 0x23379f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2337a00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements

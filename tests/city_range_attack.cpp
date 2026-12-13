@@ -714,3 +714,32 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::RangeAttack
+// XP2 test 0x281e7e0
+void test_0x281e7e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x281e7e0";
+}
+// XP2 test 0x281ddd0
+void test_0x281ddd0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x281ddd0";
+}
+// XP2 test 0x281de10
+void test_0x281de10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x281de10";
+}
+// XP2 test 0x281e810
+void test_0x281e810() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x281e810";
+}
+// XP2 test 0x281e820
+void test_0x281e820() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x281e820";
+}
+#endif // XP2 scaffold

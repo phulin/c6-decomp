@@ -174,3 +174,63 @@ void CityHasSpecificGovernorPromotion::OnGovernorEstablished(const Site& site) {
 void CityHasSpecificGovernorPromotion::OnGovernorRemoved(const Site& site) { CheckCity(site); }
 
 } // namespace c6::governors
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasGovernor
+// XP2 pending 0x25a8530
+c6::governors::CityHasGovernor::CityHasGovernor() {
+    throw "TODO: reconstruct 0x25a8530";
+}
+// XP2 pending 0x23b1360
+c6::governors::CityHasGovernor::~CityHasGovernor() {
+    throw "TODO: reconstruct 0x23b1360";
+}
+// XP2 pending 0x23b1410
+c6::governors::CityHasGovernor::~CityHasGovernor() {
+    throw "TODO: reconstruct 0x23b1410";
+}
+// XP2 pending 0x23b1140
+void c6::governors::CityHasGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b1140";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasGovernorWithXTitles
+// XP2 pending 0x25a8fa0
+c6::governors::CityHasGovernorWithXTitles::CityHasGovernorWithXTitles() {
+    throw "TODO: reconstruct 0x25a8fa0";
+}
+// XP2 pending 0x23b18e0
+c6::governors::CityHasGovernorWithXTitles::~CityHasGovernorWithXTitles() {
+    throw "TODO: reconstruct 0x23b18e0";
+}
+// XP2 pending 0x23b1990
+c6::governors::CityHasGovernorWithXTitles::~CityHasGovernorWithXTitles() {
+    throw "TODO: reconstruct 0x23b1990";
+}
+// XP2 pending 0x23b1650
+void c6::governors::CityHasGovernorWithXTitles::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b1650";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasSpecificGovernorPromotion
+// XP2 pending 0x25aa220
+c6::governors::CityHasSpecificGovernorPromotion::CityHasSpecificGovernorPromotion() {
+    throw "TODO: reconstruct 0x25aa220";
+}
+// XP2 pending 0x23b2190
+c6::governors::CityHasSpecificGovernorPromotion::~CityHasSpecificGovernorPromotion() {
+    throw "TODO: reconstruct 0x23b2190";
+}
+// XP2 pending 0x23b2210
+c6::governors::CityHasSpecificGovernorPromotion::~CityHasSpecificGovernorPromotion() {
+    throw "TODO: reconstruct 0x23b2210";
+}
+// XP2 pending 0x23b1fb0
+void c6::governors::CityHasSpecificGovernorPromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b1fb0";
+}
+#endif // XP2 scaffold

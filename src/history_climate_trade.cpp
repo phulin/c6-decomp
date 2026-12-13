@@ -183,3 +183,75 @@ void RouteChangedDispatched::OnSignal(PlotCoord location, Id route, Id player) c
 }
 
 } // namespace c6::history
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityPowerGeneratedFromResource
+// XP2 pending 0x29f0450
+c6::history::CityPowerGeneratedFromResource::CityPowerGeneratedFromResource() {
+    throw "TODO: reconstruct 0x29f0450";
+}
+// XP2 pending 0x29ed630
+c6::history::CityPowerGeneratedFromResource::~CityPowerGeneratedFromResource() {
+    throw "TODO: reconstruct 0x29ed630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CoastalFloodMitigated
+// XP2 pending 0x29f0c90
+c6::history::CoastalFloodMitigated::CoastalFloodMitigated() {
+    throw "TODO: reconstruct 0x29f0c90";
+}
+// XP2 pending 0x29ed690
+c6::history::CoastalFloodMitigated::~CoastalFloodMitigated() {
+    throw "TODO: reconstruct 0x29ed690";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::RandomEventSeaLevelDispatcher
+// XP2 pending 0x29f2bf0
+c6::history::RandomEventSeaLevelDispatcher::RandomEventSeaLevelDispatcher() {
+    throw "TODO: reconstruct 0x29f2bf0";
+}
+// XP2 pending 0x29ed870
+c6::history::RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher() {
+    throw "TODO: reconstruct 0x29ed870";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::RiverFloodMitigated
+// XP2 pending 0x29f31c0
+c6::history::RiverFloodMitigated::RiverFloodMitigated() {
+    throw "TODO: reconstruct 0x29f31c0";
+}
+// XP2 pending 0x29ed8b0
+c6::history::RiverFloodMitigated::~RiverFloodMitigated() {
+    throw "TODO: reconstruct 0x29ed8b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::RouteChangedDispatched
+// XP2 pending 0x29f3520
+c6::history::RouteChangedDispatched::RouteChangedDispatched() {
+    throw "TODO: reconstruct 0x29f3520";
+}
+// XP2 pending 0x29ed8d0
+c6::history::RouteChangedDispatched::~RouteChangedDispatched() {
+    throw "TODO: reconstruct 0x29ed8d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::TradingPostChangedDispatcher
+// XP2 pending 0x29f39f0
+c6::history::TradingPostChangedDispatcher::TradingPostChangedDispatcher() {
+    throw "TODO: reconstruct 0x29f39f0";
+}
+// XP2 pending 0x29ed910
+c6::history::TradingPostChangedDispatcher::~TradingPostChangedDispatcher() {
+    throw "TODO: reconstruct 0x29ed910";
+}
+#endif // XP2 scaffold

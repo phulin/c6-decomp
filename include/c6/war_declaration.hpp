@@ -117,6 +117,18 @@ struct DeclareWar {
     [[nodiscard]] static bool ActionRequiresResponse();
     [[nodiscard]] static bool IsValid();
     static void Process(const Statement&, const Session*, Manager&, const WarContext&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::DeclareWar
+public:
+    // XP2 declaration 0x2919260
+    virtual ~DeclareWar();  // virtual slot 0
+    // XP2 declaration 0x2919040
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+protected:
+    // XP2 declaration 0x2918e80
+    DeclareWar(GameCore::Diplomacy::Statement::Types::Type eType);
+#endif // XP2 scaffold
 };
 
 // Sessions store statement values. The native subclasses add no state beyond
@@ -130,6 +142,15 @@ struct ProposeAction : Statement {
     static void ToVariants(const Statement&, Fields&, const Session* = nullptr);
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Process(Statement&, const Session*, Manager&, const WarContext&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Statement::ProposeAction
+public:
+    // XP2 declaration 0x291b980
+    // XP2 declaration 0x291b9c0
+    virtual ~ProposeAction();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct MakePeace : ProposeAction {
@@ -141,6 +162,15 @@ struct MakePeace : ProposeAction {
     [[nodiscard]] static Statement Create(Int from, Int to);
     [[nodiscard]] static Registration Register();
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::MakePeace
+public:
+    // XP2 declaration 0x291b6a0
+    virtual ~MakePeace();  // virtual slot 0
+    // XP2 declaration 0x291b510
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct SetWarState {
@@ -151,6 +181,19 @@ struct SetWarState {
     [[nodiscard]] static bool ShowUI(const Action&);
     [[nodiscard]] static bool TestProcess(const Action&, std::vector<Id>* report_keys);
     static void Process(const Action&, Manager&, WarContext&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::SetWarState
+public:
+    // XP2 declaration 0x2910c00
+    virtual ~SetWarState();  // virtual slot 0
+    // No separate body
+    static GameCore::Diplomacy::Action::SetWarState * Create(Data::TypedVariantMap &);
+protected:
+    // XP2 declaration 0x29105a0
+    SetWarState(GameCore::Diplomacy::Action::Types::Type eType);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::diplomacy

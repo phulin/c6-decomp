@@ -122,6 +122,21 @@ struct Action {
     void ResultFromVariants(const ActionFields&);
     static Action CreateResult(const Statement&);
 
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::Instance
+public:
+    // XP2 declaration 0x290e1b0
+    // XP2 declaration 0x290e1c0
+    virtual ~Action();  // virtual slot 0
+    // No separate body
+    void SetType(GameCore::Diplomacy::Action::Types::Type);
+    // No separate body
+    void ShowUI(bool);
+    // No separate body
+    virtual bool IsValid() const = 0;  // virtual slot 2
+#endif // XP2 scaffold
 };
 
 struct Statement {
@@ -179,6 +194,38 @@ struct Statement {
     Statement MakeResponse(Id reply, Id sub, std::optional<Statement> target) const;
     Statement MeetingResponse(Id reply, Id sub, std::optional<Statement> target) const;
 
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Statement::Instance
+public:
+    // XP2 declaration 0x2918110
+    // XP2 declaration 0x2918120
+    virtual ~Statement();  // virtual slot 0
+    // No separate body
+    void SetType(GameCore::Diplomacy::Statement::Types::Type);
+    // No separate body
+    GameCore::Diplomacy::MoodTypes::Type GetFromPlayerMood() const;
+    // No separate body
+    void SetFromPlayerMood(GameCore::Diplomacy::MoodTypes::Type);
+    // No separate body
+    GameCore::Diplomacy::MoodTypes::Type GetToPlayerMood() const;
+    // No separate body
+    void SetToPlayerMood(GameCore::Diplomacy::MoodTypes::Type);
+    // No separate body
+    virtual bool GetNotificationText(Localization::String &, Localization::String &) const = 0;  // virtual slot 9
+    // No separate body
+    virtual GameCore::Diplomacy::Action::Types::Type GetActionType() const = 0;  // virtual slot 10
+    // No separate body
+    virtual bool ActionRequiresResponse() const = 0;  // virtual slot 11
+    // No separate body
+    virtual bool IsValid() const = 0;  // virtual slot 12
+protected:
+    // XP2 declaration 0x29187a0
+    virtual bool GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 13
+    // XP2 declaration 0x2918960
+    virtual bool GetDefaultNotificationText(const char * szKey, const char * szSuffix, Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 using StatementFactory = Statement (*)(Id);
@@ -221,6 +268,16 @@ struct Session {
     void AddToQueue(std::optional<Statement> statement);
     void Process(std::optional<Statement> statement, Manager& manager);
     bool ProcessQueue(Manager& manager);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Session::Instance
+public:
+    // XP2 declaration 0x2916d70
+    ~Session();
+    // No separate body
+    const GameCore::Diplomacy::Statement::Instance * GetStatement(uint, GameCore::Diplomacy::DiplomacyDirection) const;
+#endif // XP2 scaffold
 };
 
 struct PendingAction {
@@ -233,6 +290,13 @@ struct PendingAction {
     Int GetFromPlayer() const;
     Int GetToPlayer() const;
     bool operator==(const PendingAction&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::PendingAction
+public:
+    // No separate body
+    PendingAction();
+#endif // XP2 scaffold
 };
 
 struct PendingDeal {
@@ -241,6 +305,13 @@ struct PendingDeal {
     Int GetFromPlayer() const;
     Int GetToPlayer() const;
     bool operator==(const PendingDeal&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::PendingDeal
+public:
+    // No separate body
+    PendingDeal();
+#endif // XP2 scaffold
 };
 
 struct MessageRegistry;
@@ -348,6 +419,28 @@ struct Manager {
 
 private:
     std::optional<Id> active_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Manager
+public:
+    // XP2 declaration 0x2912270
+    static void Log(const GameCore::Diplomacy::Statement::Instance * pkStatement, const char * szMessage);
+    // XP2 declaration 0x2912990
+    static void Log(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, const char * szMessage);
+    // XP2 declaration 0x2912fe0
+    static void Log(const GameCore::Diplomacy::Action::Instance * pkAction, const char * szMessage);
+    // XP2 declaration 0x2911220
+    static const char * GetSafeKeyName(uint uiKey);
+    // XP2 declaration 0x2911240
+    static const char * GetKeyNameOrNumber(uint uiKey, char * pszBuffer, uint uiBufferSize);
+    // XP2 declaration 0x2914040
+    static bool FindTextKey(char * pszOutputBuffer, uint uiOutputLength, const char * pszKey, GameCore::PlayerTypes ePlayer, GameCore::Diplomacy::MoodTypes::Type eMood, GameCore::PlayerTypes toPlayer);
+    // XP2 declaration 0x29143a0
+    static bool FindReasonTextKey(char * pszOutputBuffer, uint uiOutputLength, const char * pszKey, GameCore::PlayerTypes ePlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason);
+    // XP2 declaration 0x2914760
+    static Localization::String FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason);
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] bool DealRequiresResponse(Int proposal);
@@ -378,11 +471,27 @@ struct PromiseData {
     bool refused, broken, reported, repeated;
     Int broken_turn;
     PromiseData();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::PromiseData
+public:
+    // XP2 declaration 0x2ab8b40
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct IncursionData {
     Int turn;
     IncursionData();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::IncursionData
+public:
+    // XP2 declaration 0x2ab8ba0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct DiploActionPrereqOverride {
@@ -686,6 +795,69 @@ struct PlayerDiplomacy {
     void ChangeYieldPerEmbassy(Int amount, Int yield);
 
     void DoTurn(Int turn);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Diplomacy
+public:
+    // XP2 declaration 0x2a9eae0  stock constructor
+    PlayerDiplomacy();
+    // XP2 declaration 0x2aa0a90
+    ~PlayerDiplomacy();
+    // XP2 declaration 0x2aa7920
+    void NeverMakePeaceWith(GameCore::PlayerTypes eRecipient);
+    // XP2 declaration 0x206df80
+    int NukesUsedAgainstMe(GameCore::PlayerTypes ePlayer) const;
+    // No separate body
+    int GetAlliedWarWarmongerDiscount() const;
+    // No separate body
+    GameCore::FixedPoint GetWarmongerScalingMultiplier() const;
+    // XP2 declaration 0x2421780
+    void SetNoOccupationPenalties(bool bNewValue);
+    // XP2 declaration 0x2910560  stock game-access
+    GameCore::Player::DiplomacyBlackboard & GetBlackboard();
+    // XP2 declaration 0x2aaec30
+    GameCore::AI::DiplomaticStates GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const;
+    // XP2 declaration 0x2429330
+    int GetTurnLastWarInitiated() const;
+    // No separate body
+    void SetTurnLastWarInitiated(int);
+    // XP2 declaration 0x2429340
+    int GetTurnLastWarReceived() const;
+    // No separate body
+    void SetTurnLastWarReceived(int);
+    // No separate body
+    int GetTurnLastCityLiberated() const;
+    // No separate body
+    void SetTurnLastCityLiberated(int);
+    // XP2 declaration 0x2423680
+    int GetTurnLastSurpriseWarInitiated() const;
+    // No separate body
+    void SetTurnLastSurpriseWarInitiated(int);
+    // No separate body
+    int GetTurnLastLiberationWarInitiated() const;
+    // No separate body
+    void SetTurnLastLiberationWarInitiated(int);
+    // No separate body
+    int GetTurnLastProtectorateWarInitiated() const;
+    // No separate body
+    void SetTurnLastProtectorateWarInitiated(int);
+    // No separate body
+    int GetTurnLastTerritorialWarInitiated() const;
+    // No separate body
+    void SetTurnLastTerritorialWarInitiated(int);
+    // XP2 declaration 0x2429320
+    int GetNumWarsDeclared() const;
+    // No separate body
+    void ChangeNumWarsDeclared(int);
+    // XP2 declaration 0x2423670
+    int GetNumSurpriseWarsDeclared() const;
+    // No separate body
+    void ChangeNumSurpriseWarsDeclared(int);
+private:
+    // XP2 declaration 0x2aa2070
+    void OnNukeUsed(const GameCore::Player::Instance * aggressor, const GameCore::PlotCoord & target, const GameCore::WMDTypes eWMD);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::diplomacy

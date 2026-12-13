@@ -299,3 +299,47 @@ void DiplomacyBlackboard::SetBool(Id modifier, Id key, Int other, bool value) {
 }
 
 } // namespace c6::diplomacy
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DiplomacyBlackboard
+// XP2 pending 0x2ac9b00
+c6::diplomacy::DiplomacyBlackboard::~DiplomacyBlackboard() {
+    throw "TODO: reconstruct 0x2ac9b00";
+}
+// XP2 pending 0x2ac9de0
+GameCore::Player::DiplomacyBlackboard & c6::diplomacy::DiplomacyBlackboard::operator=(GameCore::Player::DiplomacyBlackboard &&) {
+    throw "TODO: reconstruct 0x2ac9de0";
+}
+// XP2 pending 0x2ada980
+AutoVariableString c6::diplomacy::DiplomacyBlackboard::toString() const {
+    throw "TODO: reconstruct 0x2ada980";
+}
+// XP2 pending 0x2adb910
+void c6::diplomacy::DiplomacyBlackboard::LogModifierActivation(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint value, GameCore::FixedPoint max, GameCore::FixedPoint accumulateAmount, int accumulateTurns, int cooldownTurns, GameCore::FixedPoint reduction) {
+    throw "TODO: reconstruct 0x2adb910";
+}
+// XP2 pending 0x2adbe10
+void c6::diplomacy::DiplomacyBlackboard::LogModifierUpdate(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint newValue) {
+    throw "TODO: reconstruct 0x2adbe10";
+}
+// XP2 pending 0x2adbb90
+void c6::diplomacy::DiplomacyBlackboard::LogModifierDeactivation(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name) {
+    throw "TODO: reconstruct 0x2adbb90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DiplomaticModifierTracker
+// XP2 pending 0x2ac9cd0
+c6::diplomacy::DiplomaticModifierTracker::~DiplomaticModifierTracker() {
+    throw "TODO: reconstruct 0x2ac9cd0";
+}
+// XP2 pending 0x2aca960
+c6::diplomacy::DiplomaticModifierTracker::DiplomaticModifierTracker(const GameCore::Player::DiplomaticModifierTracker &) {
+    throw "TODO: reconstruct 0x2aca960";
+}
+// XP2 pending 0x2adae60
+AutoVariableString c6::diplomacy::DiplomaticModifierTracker::toString() const {
+    throw "TODO: reconstruct 0x2adae60";
+}
+#endif // XP2 scaffold

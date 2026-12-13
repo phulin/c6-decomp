@@ -52,6 +52,21 @@ private:
     std::vector<std::weak_ptr<requirements::SimpleRequirement>> leaves_;
     std::vector<std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     std::vector<Leaf> temporary_;
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSystem
+public:
+    // No separate body
+    RequirementSystem(const GameEffects::RequirementSystem &);
+    // No separate body
+    RequirementSystem(GameEffects::RequirementSystem &&);
+    // No separate body
+    GameEffects::RequirementSystem & operator=(const GameEffects::RequirementSystem &);
+    // No separate body
+    GameEffects::RequirementSystem & operator=(GameEffects::RequirementSystem &&);
+    // XP2 declaration 0x2337dd0
+    ~RequirementSystem();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::modifiers

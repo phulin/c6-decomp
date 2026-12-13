@@ -79,6 +79,21 @@ struct Node : Operation {
     Node(std::int32_t id, std::int32_t turn, std::uint32_t activity, std::int32_t automation)
         : Node(Operation{id}, turn, activity, automation) {}
     bool operator==(const Node&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Node
+public:
+    // XP2 declaration 0x2bea5d0
+    GameCore::Unit::Operations::Node & operator=(GameCore::Unit::Operations::Node &&);
+    // XP2 declaration 0x2c3eef0
+    Node(GameCore::Unit::Operations::Node &&);
+    // XP2 declaration 0x2da4200
+    Node(const GameCore::Unit::Operations::Node &);
+    // XP2 declaration 0x2dba540
+    GameCore::Unit::Operations::Node & operator=(const GameCore::Unit::Operations::Node &);
+    // XP2 declaration 0x2da6a40
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 namespace node_queue {
@@ -242,6 +257,27 @@ struct BaseHandler {
     virtual bool Deactivate(Manager&, const Node&) const;
 private:
     std::int32_t runtime_id = -1;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::BaseHandler
+public:
+    // XP2 declaration 0x2d95600
+    BaseHandler();
+    // No separate body
+    BaseHandler(uint);
+    // XP2 declaration 0x2d95620
+    // XP2 declaration 0x2d96880
+    virtual ~BaseHandler();  // virtual slot 0
+    // XP2 declaration 0x2d95d10
+    virtual GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2d95d20
+    virtual const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+    // XP2 declaration 0x2d96840
+    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
+    // XP2 declaration 0x2d96860
+    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
+#endif // XP2 scaffold
 };
 
 struct SkipTurn : BaseHandler {
@@ -254,6 +290,14 @@ struct SkipTurn : BaseHandler {
     static std::uint32_t GetOperationHash();
     bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(Manager&, const Node&, StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::SkipTurn
+public:
+    // XP2 declaration 0x2daca60
+    virtual ~SkipTurn();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct MoveTo : BaseHandler {
@@ -280,6 +324,18 @@ public:
     std::int32_t CalculateTimer(const Manager&, const Node&, std::int32_t base,
                                 std::int32_t steps) const override;
     bool Deactivate(Manager&, const Node&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::MoveTo
+public:
+    // XP2 declaration 0x2da4df0
+    virtual ~MoveTo();  // virtual slot 0
+    // XP2 declaration 0x2d9cb60  stock game-access
+    virtual c6::skip_turn::MoveTo::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2d9cb70  stock game-access
+    virtual const c6::skip_turn::MoveTo::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 // Diagnostics for the last branch taken. The native message returns void.
@@ -305,6 +361,18 @@ struct UnitOperation {
     [[nodiscard]] bool GetUnreadiesTurn() const;
     Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
                    const std::function<Manager*(std::int32_t, movement::Id)>& find) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Messages::UnitOperation
+public:
+    // XP2 declaration 0x28079d0
+    // XP2 declaration 0x2d28d70
+    virtual ~UnitOperation();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d28b30
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct Manager {
@@ -365,6 +433,31 @@ private:
     [[nodiscard]] const BaseHandler& FrontHandler() const;
     [[nodiscard]] std::optional<PlotCoord> CurrentPlot() const;
     void CheckQueue() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Manager
+public:
+    // XP2 declaration 0x2da2e10  stock constructor
+    Manager();
+    // XP2 declaration 0x2da3230
+    // XP2 declaration 0x2da3260
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x2da1260  stock game-access
+    static const GameCore::Unit::Operations::Manager & Get();
+    // XP2 declaration 0x2da1280  stock game-access
+    static GameCore::Unit::Operations::Manager & Edit();
+    // XP2 declaration 0x2da12a0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2da1320
+    static GameCore::Unit::Operations::Manager * CreateComponent();
+    // XP2 declaration 0x2da16b0
+    virtual const char * GetHandlerName(GameCore::UnitOperationTypes eOperation) const;  // virtual slot 22
+    // XP2 declaration 0x2da2d40
+    virtual Localization::String GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const;  // virtual slot 36
+    // XP2 declaration 0x2da2da0
+    virtual Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 37
+#endif // XP2 scaffold
 };
 
 // The search owns the linked working nodes until CopyPath has read them.
@@ -471,3 +564,88 @@ private:
 };
 
 }  // namespace c6::skip_turn
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::CInstance
+namespace GameCore::Unit {
+class CInstance : public GameCore::Unit::IInstance {
+public:
+    // XP2 declaration 0x2c12ad0
+    // XP2 declaration 0x2c12b40
+    virtual ~CInstance();  // virtual slot 0
+    // No separate body
+    virtual const char * GetName() const = 0;  // virtual slot 6
+protected:
+    FAutoVariable<GameCore::UnitAutomateTypes, GameCore::Unit::CInstance> m_eAutomation;  // offset 0x268
+    FAutoVariable<GameCore::UnitActivityTypes, GameCore::Unit::CInstance> m_eActivity;  // offset 0x280
+    FAutoVariable<GameCore::DomainTypes, GameCore::Unit::CInstance> m_eDomain;  // offset 0x298
+    FAutoVariable<bool, GameCore::Unit::CInstance> m_bEmbarked;  // offset 0x2b0
+    FAutoVariable<bool, GameCore::Unit::CInstance> m_bImmobile;  // offset 0x2c8
+    FAutoVariable<bool, GameCore::Unit::CInstance> m_bDelayedDeath;  // offset 0x2e0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>
+namespace GameCore::Utilities {
+class Queue<GameCore::Unit::Operations::Node, 4> {
+private:
+    /* template argument T = GameCore::Unit::Operations::Node */
+    /* template argument InlineNodeCount = 4 */
+public:
+    // XP2 declaration 0x2c3eb40
+    ~Queue();
+    // XP2 declaration 0x2c3ec10
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> & operator=(GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &&);
+    // XP2 declaration 0x2da6a30
+    Queue();
+    // No separate body
+    Queue(const GameCore::Unit::Operations::Node *, uint);
+private:
+    using NodeArray = Types::InlineVector<GameCore::Unit::Operations::Node, 4, Platform::c_eMPoolGameCore, 0>;
+    using NodeArrayIterator = Types::Vector<GameCore::Unit::Operations::Node, Types::LinearAlloc::DefaultInline<GameCore::Unit::Operations::Node, 4, 51, 0> >::const_iterator;
+public:
+    // No separate body
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator Find(const GameCore::Unit::Operations::Node &) const;
+    // No separate body
+    bool Contains(const GameCore::Unit::Operations::Node &) const;
+    // No separate body
+    const GameCore::Unit::Operations::Node * Back() const;
+    // XP2 declaration 0x20e0720
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator Begin() const;
+    // XP2 declaration 0x20e0730
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArrayIterator End() const;
+    // XP2 declaration 0x21a3a70
+    void Clear();
+    // No separate body
+    void PopBack();
+    // No separate body
+    void RemoveByValue(const GameCore::Unit::Operations::Node &);
+    // No separate body
+    void Remove(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &);
+    // No separate body
+    void PushBack(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &);
+    // No separate body
+    void PushFront(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &);
+    // No separate body
+    void InsertAt(uint, const GameCore::Unit::Operations::Node &);
+    // No separate body
+    void RemoveAt(uint);
+    // No separate body
+    bool Swap(uint, uint);
+    // No separate body
+    bool Move(uint, uint);
+    // No separate body
+    bool operator==(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &) const;
+    // No separate body
+    bool operator!=(const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> &) const;
+    // XP2 declaration 0x2da6ad0
+    AutoVariableString toString() const;
+protected:
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::NodeArray m_kNodes;  // offset 0x0
+};
+}
+#endif // XP2 scaffold

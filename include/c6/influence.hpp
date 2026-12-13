@@ -19,6 +19,101 @@ struct Government {
     [[nodiscard]] std::int32_t GetInfluencePointsPerTurn() const;
     [[nodiscard]] std::int32_t GetInfluencePointsThreshold() const;
     [[nodiscard]] std::int32_t GetInfluenceTokensPerThreshold() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Definition::Government
+public:
+    // XP2 declaration 0x2235cf0
+    Government();
+    // XP2 declaration 0x227c4d0
+    // XP2 declaration 0x227c560
+    virtual ~Government();  // virtual slot 0
+    // No separate body
+    Government(const GameCore::Definition::Government &);
+    // No separate body
+    Government(GameCore::Definition::Government &&);
+    // No separate body
+    GameCore::Definition::Government & operator=(const GameCore::Definition::Government &);
+    // No separate body
+    GameCore::Definition::Government & operator=(GameCore::Definition::Government &&);
+    // XP2 declaration 0x22884e0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2235e50
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x2036410  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22d14d0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x203c740  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231c330  stock catalog-id
+    const char * GetTypeName() const;
+    // No separate body
+    const char * GetAccumulatedBonusDesc() const;
+    // XP2 declaration 0x21fa980
+    void SetAccumulatedBonusDesc(const char * accumulatedBonusDesc);
+    // No separate body
+    const char * GetAccumulatedBonusShortDesc() const;
+    // XP2 declaration 0x21fa9a0
+    void SetAccumulatedBonusShortDesc(const char * accumulatedBonusShortDesc);
+    // No separate body
+    const char * GetBonusType() const;
+    // XP2 declaration 0x21fa9c0
+    void SetBonusType(const char * bonusType);
+    // XP2 declaration 0x203afb0  stock definition
+    const char * GetGovernmentType() const;
+    // XP2 declaration 0x2a80f70  stock definition
+    uint32 GetGovernmentTypeHash() const;
+    // XP2 declaration 0x21fa9e0
+    void SetGovernmentType(const char * governmentType);
+    // XP2 declaration 0x2235e60
+    void SetInfluencePointsPerTurn(int32 influencePointsPerTurn);
+    // XP2 declaration 0x2235e70
+    void SetInfluencePointsThreshold(int32 influencePointsThreshold);
+    // XP2 declaration 0x2235e80
+    void SetInfluenceTokensPerThreshold(int32 influenceTokensPerThreshold);
+    // No separate body
+    const char * GetInherentBonusDesc() const;
+    // XP2 declaration 0x21faa20
+    void SetInherentBonusDesc(const char * inherentBonusDesc);
+    // XP2 declaration 0x2645860
+    const char * GetName() const;
+    // XP2 declaration 0x21faa40
+    void SetName(const char * name);
+    // XP2 declaration 0x2235e90
+    void SetOtherGovernmentIntolerance(int32 otherGovernmentIntolerance);
+    // No separate body
+    const char * GetPolicyToUnlock() const;
+    // XP2 declaration 0x21faa60
+    void SetPolicyToUnlock(const char * policyToUnlock);
+    // No separate body
+    const char * GetPrereqCivic() const;
+    // XP2 declaration 0x21faac0
+    void SetPrereqCivic(const char * prereqCivic);
+    // XP2 declaration 0x2849cb0  stock definition
+    const char * GetTier() const;
+    // XP2 declaration 0x21fab20
+    void SetTier(const char * tier);
+    // XP2 declaration 0x21d5b70  stock definition
+    const GameCore::Definition::Government_SlotCountReferenceCollection & GetGovernmentSlotsReference() const;
+    // XP2 declaration 0x2294ca0
+    void SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference);
+    // XP2 declaration 0x2a80ee0  stock definition
+    const GameCore::Definition::Policy * GetPolicyToUnlockReference() const;
+    // XP2 declaration 0x2294d60
+    void SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference);
+    // XP2 declaration 0x2a80f80  stock definition
+    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
+    // XP2 declaration 0x2294d90
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // No separate body
+    const GameCore::Definition::StartingGovernmentReferenceCollection & GetStartingGovernmentCollection() const;
+    // XP2 declaration 0x2294dc0
+    void SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection);
+    // XP2 declaration 0x231c300
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
 };
 
 struct CivilizationLevel {
@@ -157,3 +252,69 @@ private:
 };
 
 }  // namespace c6::influence
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Influence
+namespace GameCore::Player {
+class Influence {
+public:
+    // XP2 declaration 0x2b34030
+    ~Influence();
+    // XP2 declaration 0x2b25870  stock game-access
+    GameCore::Player::Instance & EditPlayer();
+    // No separate body
+    bool IsNotEarningPoints() const;
+    // No separate body
+    int GetTokensReceivedModifier(GameCore::PlayerTypes) const;
+private:
+    static const int GAME_INFLUENCE_LOGGING = -1926703983;
+    // XP2 declaration 0x2b20220
+    void InitializeLogging() const;
+    // XP2 declaration 0x2b21550
+    void LogTokenGiven(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const;
+    // XP2 declaration 0x2b24cc0
+    void LogEvent(const char * sEvent, GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver) const;
+    // XP2 declaration 0x2b24dc0
+    void LogUnique(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const;
+    // No separate body
+    void InitializeSignals();
+    // No separate body
+    void UninitializeSignals();
+    FAutoArchiveClassContainer<GameCore::Player::Influence> m_syncArchive;  // offset 0x0
+    FAutoVariable<bool, GameCore::Player::Influence> m_isInitialized;  // offset 0x98
+    FAutoVariable<FixedPointT<8>, GameCore::Player::Influence> m_xPointsEarned;  // offset 0xb0
+    FAutoVariable<FixedPointT<8>, GameCore::Player::Influence> m_xBasePointsPerTurn;  // offset 0xc8
+    FAutoVariable<bool, GameCore::Player::Influence> m_bNotEarningPoints;  // offset 0xe0
+    FAutoVariable<int, GameCore::Player::Influence> m_iPointsThreshold;  // offset 0xf8
+    FAutoVariable<int, GameCore::Player::Influence> m_iTokensPerThreshold;  // offset 0x110
+    FAutoVariable<int, GameCore::Player::Influence> m_iTokensToGive;  // offset 0x128
+    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateFirstTokens;  // offset 0x140
+    FAutoVariable<int, GameCore::Player::Influence> m_iTokensOnFirstToMeet;  // offset 0x158
+    FAutoVariable<int, GameCore::Player::Influence> m_iTokensOnTradeRouteStarted;  // offset 0x170
+    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenRivalGovernment;  // offset 0x188
+    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenTradeRouteTo;  // offset 0x1a0
+    FAutoVariable<int, GameCore::Player::Influence> m_iDuplicateTokensWhenSameReligion;  // offset 0x1b8
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiTokensReceived;  // offset 0x1d0
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiVirtualTokensReceived;  // offset 0x200
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiTokensReceivedModifier;  // offset 0x230
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiMaxTokensReceived;  // offset 0x260
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiOpenBordersCount;  // offset 0x290
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiLevyDiscountPercent;  // offset 0x2c0
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiCopyLuxuriesCount;  // offset 0x2f0
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence> m_aiCopyStrategicsCount;  // offset 0x320
+    FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Influence> m_disallowTokensFrom;  // offset 0x350
+    FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldPerGivenToken;  // offset 0x380
+    FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldPerTributary;  // offset 0x3b0
+    FAutoVariable<eastl::vector<FixedPointT<8>, eastl::allocator>, GameCore::Player::Influence> m_axYieldModifierPerTributary;  // offset 0x3e0
+    FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Influence> m_eSuzerain;  // offset 0x410
+    FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainChangedCount;  // offset 0x428
+    FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainUniqueBonusDisabledCount;  // offset 0x440
+    FAutoVariable<int, GameCore::Player::Influence> m_iLevyTurnCounter;  // offset 0x458
+    FAutoVariable<int, GameCore::Player::Influence> m_iSuzerainVisibilityCounter;  // offset 0x470
+    FAutoVariable<int, GameCore::Player::Influence> m_iLevyDiscountPercent;  // offset 0x488
+    GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer;  // offset 0x4a0
+    bool m_bGivingTokensConsidered;  // offset 0x4a8
+};
+}
+#endif // XP2 scaffold

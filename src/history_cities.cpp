@@ -260,3 +260,51 @@ void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool tr
 }
 
 } // namespace c6::history
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityBuiltMomentDispatcher
+// XP2 pending 0x29ef810
+c6::history::CityBuiltMomentDispatcher::CityBuiltMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ef810";
+}
+// XP2 pending 0x29ed5d0
+c6::history::CityBuiltMomentDispatcher::~CityBuiltMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed5d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityPopulationChangedMomentDispatcher
+// XP2 pending 0x29f01e0
+c6::history::CityPopulationChangedMomentDispatcher::CityPopulationChangedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29f01e0";
+}
+// XP2 pending 0x29ed610
+c6::history::CityPopulationChangedMomentDispatcher::~CityPopulationChangedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed610";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityTransferredMomentDispatcher
+// XP2 pending 0x29f07b0
+c6::history::CityTransferredMomentDispatcher::CityTransferredMomentDispatcher() {
+    throw "TODO: reconstruct 0x29f07b0";
+}
+// XP2 pending 0x29ed650
+c6::history::CityTransferredMomentDispatcher::~CityTransferredMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed650";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::DisloyalCityKeptMomentDispatcher
+// XP2 pending 0x29f1510
+c6::history::DisloyalCityKeptMomentDispatcher::DisloyalCityKeptMomentDispatcher() {
+    throw "TODO: reconstruct 0x29f1510";
+}
+// XP2 pending 0x29ed6f0
+c6::history::DisloyalCityKeptMomentDispatcher::~DisloyalCityKeptMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed6f0";
+}
+#endif // XP2 scaffold

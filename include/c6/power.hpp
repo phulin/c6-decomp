@@ -37,6 +37,13 @@ struct ConvertResourceResults {
 
     ConvertResourceResults();
     bool operator==(const ConvertResourceResults&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Resources::ConvertResourceResults
+public:
+    // XP2 declaration 0x2b74c30
+    GameCore::Player::Resources::ConvertResourceResults & operator=(GameCore::Player::Resources::ConvertResourceResults &&);
+#endif // XP2 scaffold
 };
 
 // Owned cities in iterator order, with live power, building and production components.

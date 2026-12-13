@@ -551,3 +551,387 @@ void CityIsPowered::OnCityPowerChanged(const CityView& city, bool) {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Districts::Instance
+// XP2 pending 0x2be2d50
+GameCore::Rules::Districts::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2be2d50";
+}
+// XP2 pending 0x2be2c50
+GameCore::Rules::Districts::Instance::Instance() {
+    throw "TODO: reconstruct 0x2be2c50";
+}
+// XP2 pending 0x2be2c20
+bool GameCore::Rules::Districts::Instance::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be2c20";
+}
+// XP2 pending 0x2be2c40
+bool GameCore::Rules::Districts::Instance::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be2c40";
+}
+// XP2 pending 0x2be2d70
+uint GameCore::Rules::Districts::Instance::GetID() const {
+    throw "TODO: reconstruct 0x2be2d70";
+}
+// XP2 pending 0x2be2cc0
+void GameCore::Rules::Districts::Instance::Uninitialize() {
+    throw "TODO: reconstruct 0x2be2cc0";
+}
+// XP2 pending 0x2be2c80
+void GameCore::Rules::Districts::Instance::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2be2c80";
+}
+// XP2 pending 0x2be2c90
+void GameCore::Rules::Districts::Instance::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2be2c90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Districts::Shared::Instance
+// XP2 pending 0x26ad550
+c6::requirements::DistrictRules::DistrictRules() {
+    throw "TODO: reconstruct 0x26ad550";
+}
+// XP2 pending 0x26ad670
+bool c6::requirements::DistrictRules::DistrictsMatch(const GameCore::District::Instance * district1, const GameCore::District::Instance * district2, bool bExactMatch) {
+    throw "TODO: reconstruct 0x26ad670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasBuilding
+// XP2 pending 0x24fff90
+c6::requirements::CityHasBuilding::CityHasBuilding() {
+    throw "TODO: reconstruct 0x24fff90";
+}
+// XP2 pending 0x2375620
+c6::requirements::CityHasBuilding::~CityHasBuilding() {
+    throw "TODO: reconstruct 0x2375620";
+}
+// XP2 pending 0x23756d0
+c6::requirements::CityHasBuilding::~CityHasBuilding() {
+    throw "TODO: reconstruct 0x23756d0";
+}
+// XP2 pending 0x23753d0
+const char * c6::requirements::CityHasBuilding::GetTypeName() {
+    throw "TODO: reconstruct 0x23753d0";
+}
+// XP2 pending 0x23753e0
+void c6::requirements::CityHasBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23753e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasBuildingTier
+// XP2 pending 0x262c290
+c6::requirements::CityHasBuildingTier::CityHasBuildingTier() {
+    throw "TODO: reconstruct 0x262c290";
+}
+// XP2 pending 0x23f1ef0
+c6::requirements::CityHasBuildingTier::~CityHasBuildingTier() {
+    throw "TODO: reconstruct 0x23f1ef0";
+}
+// XP2 pending 0x23f1f70
+c6::requirements::CityHasBuildingTier::~CityHasBuildingTier() {
+    throw "TODO: reconstruct 0x23f1f70";
+}
+// XP2 pending 0x23f1d00
+const char * c6::requirements::CityHasBuildingTier::GetTypeName() {
+    throw "TODO: reconstruct 0x23f1d00";
+}
+// XP2 pending 0x23f1d10
+void c6::requirements::CityHasBuildingTier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f1d10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasDistrict
+// XP2 pending 0x25a6c80
+c6::requirements::CityHasDistrict::CityHasDistrict() {
+    throw "TODO: reconstruct 0x25a6c80";
+}
+// XP2 pending 0x23b0720
+c6::requirements::CityHasDistrict::~CityHasDistrict() {
+    throw "TODO: reconstruct 0x23b0720";
+}
+// XP2 pending 0x23b07f0
+c6::requirements::CityHasDistrict::~CityHasDistrict() {
+    throw "TODO: reconstruct 0x23b07f0";
+}
+// XP2 pending 0x23b0340
+const char * c6::requirements::CityHasDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x23b0340";
+}
+// XP2 pending 0x23b0350
+void c6::requirements::CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b0350";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasFeature
+// XP2 pending 0x2501030
+c6::requirements::CityHasFeature::CityHasFeature() {
+    throw "TODO: reconstruct 0x2501030";
+}
+// XP2 pending 0x2376190
+c6::requirements::CityHasFeature::~CityHasFeature() {
+    throw "TODO: reconstruct 0x2376190";
+}
+// XP2 pending 0x2376280
+c6::requirements::CityHasFeature::~CityHasFeature() {
+    throw "TODO: reconstruct 0x2376280";
+}
+// XP2 pending 0x2375e20
+const char * c6::requirements::CityHasFeature::GetTypeName() {
+    throw "TODO: reconstruct 0x2375e20";
+}
+// XP2 pending 0x2375e30
+void c6::requirements::CityHasFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2375e30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasFullLoyalty
+// XP2 pending 0x25a74b0
+c6::requirements::CityHasFullLoyalty::CityHasFullLoyalty() {
+    throw "TODO: reconstruct 0x25a74b0";
+}
+// XP2 pending 0x23b0b40
+c6::requirements::CityHasFullLoyalty::~CityHasFullLoyalty() {
+    throw "TODO: reconstruct 0x23b0b40";
+}
+// XP2 pending 0x23b0ba0
+c6::requirements::CityHasFullLoyalty::~CityHasFullLoyalty() {
+    throw "TODO: reconstruct 0x23b0ba0";
+}
+// XP2 pending 0x23b0950
+const char * c6::requirements::CityHasFullLoyalty::GetTypeName() {
+    throw "TODO: reconstruct 0x23b0950";
+}
+// XP2 pending 0x23b0960
+void c6::requirements::CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b0960";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasGarrisonUnit
+// XP2 pending 0x25a7d10
+c6::requirements::CityHasGarrisonUnit::CityHasGarrisonUnit() {
+    throw "TODO: reconstruct 0x25a7d10";
+}
+// XP2 pending 0x23b0e50
+c6::requirements::CityHasGarrisonUnit::~CityHasGarrisonUnit() {
+    throw "TODO: reconstruct 0x23b0e50";
+}
+// XP2 pending 0x23b0eb0
+c6::requirements::CityHasGarrisonUnit::~CityHasGarrisonUnit() {
+    throw "TODO: reconstruct 0x23b0eb0";
+}
+// XP2 pending 0x23b0cd0
+const char * c6::requirements::CityHasGarrisonUnit::GetTypeName() {
+    throw "TODO: reconstruct 0x23b0cd0";
+}
+// XP2 pending 0x23b0ce0
+void c6::requirements::CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b0ce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasHighAdjacencyDistrict
+// XP2 pending 0x25a9a00
+c6::requirements::CityHasHighAdjacencyDistrict::CityHasHighAdjacencyDistrict() {
+    throw "TODO: reconstruct 0x25a9a00";
+}
+// XP2 pending 0x23b1db0
+c6::requirements::CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict() {
+    throw "TODO: reconstruct 0x23b1db0";
+}
+// XP2 pending 0x23b1e30
+c6::requirements::CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict() {
+    throw "TODO: reconstruct 0x23b1e30";
+}
+// XP2 pending 0x23b1b60
+const char * c6::requirements::CityHasHighAdjacencyDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x23b1b60";
+}
+// XP2 pending 0x23b1b70
+void c6::requirements::CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b1b70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasNationalPark
+// XP2 pending 0x2501cb0
+c6::requirements::CityHasNationalPark::CityHasNationalPark() {
+    throw "TODO: reconstruct 0x2501cb0";
+}
+// XP2 pending 0x2376660
+c6::requirements::CityHasNationalPark::~CityHasNationalPark() {
+    throw "TODO: reconstruct 0x2376660";
+}
+// XP2 pending 0x23766c0
+c6::requirements::CityHasNationalPark::~CityHasNationalPark() {
+    throw "TODO: reconstruct 0x23766c0";
+}
+// XP2 pending 0x2376590
+const char * c6::requirements::CityHasNationalPark::GetTypeName() {
+    throw "TODO: reconstruct 0x2376590";
+}
+// XP2 pending 0x23765a0
+void c6::requirements::CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23765a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXFeatureType
+// XP2 pending 0x25aaa40
+c6::requirements::CityHasXFeatureType::CityHasXFeatureType() {
+    throw "TODO: reconstruct 0x25aaa40";
+}
+// XP2 pending 0x23b2600
+c6::requirements::CityHasXFeatureType::~CityHasXFeatureType() {
+    throw "TODO: reconstruct 0x23b2600";
+}
+// XP2 pending 0x23b2680
+c6::requirements::CityHasXFeatureType::~CityHasXFeatureType() {
+    throw "TODO: reconstruct 0x23b2680";
+}
+// XP2 pending 0x23b23e0
+const char * c6::requirements::CityHasXFeatureType::GetTypeName() {
+    throw "TODO: reconstruct 0x23b23e0";
+}
+// XP2 pending 0x23b23f0
+void c6::requirements::CityHasXFeatureType::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b23f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXPopulation
+// XP2 pending 0x25ab260
+c6::requirements::CityHasXPopulation::CityHasXPopulation() {
+    throw "TODO: reconstruct 0x25ab260";
+}
+// XP2 pending 0x23b2980
+c6::requirements::CityHasXPopulation::~CityHasXPopulation() {
+    throw "TODO: reconstruct 0x23b2980";
+}
+// XP2 pending 0x23b29e0
+c6::requirements::CityHasXPopulation::~CityHasXPopulation() {
+    throw "TODO: reconstruct 0x23b29e0";
+}
+// XP2 pending 0x23b2830
+const char * c6::requirements::CityHasXPopulation::GetTypeName() {
+    throw "TODO: reconstruct 0x23b2830";
+}
+// XP2 pending 0x23b2840
+void c6::requirements::CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b2840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXSpecialtyDistricts
+// XP2 pending 0x25aba90
+c6::requirements::CityHasXSpecialtyDistricts::CityHasXSpecialtyDistricts() {
+    throw "TODO: reconstruct 0x25aba90";
+}
+// XP2 pending 0x23b2e60
+c6::requirements::CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts() {
+    throw "TODO: reconstruct 0x23b2e60";
+}
+// XP2 pending 0x23b2f30
+c6::requirements::CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts() {
+    throw "TODO: reconstruct 0x23b2f30";
+}
+// XP2 pending 0x23b2ac0
+const char * c6::requirements::CityHasXSpecialtyDistricts::GetTypeName() {
+    throw "TODO: reconstruct 0x23b2ac0";
+}
+// XP2 pending 0x23b2ad0
+void c6::requirements::CityHasXSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b2ad0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasXTerrainType
+// XP2 pending 0x25ac300
+c6::requirements::CityHasXTerrainType::CityHasXTerrainType() {
+    throw "TODO: reconstruct 0x25ac300";
+}
+// XP2 pending 0x23b32c0
+c6::requirements::CityHasXTerrainType::~CityHasXTerrainType() {
+    throw "TODO: reconstruct 0x23b32c0";
+}
+// XP2 pending 0x23b3340
+c6::requirements::CityHasXTerrainType::~CityHasXTerrainType() {
+    throw "TODO: reconstruct 0x23b3340";
+}
+// XP2 pending 0x23b3070
+const char * c6::requirements::CityHasXTerrainType::GetTypeName() {
+    throw "TODO: reconstruct 0x23b3070";
+}
+// XP2 pending 0x23b3080
+void c6::requirements::CityHasXTerrainType::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b3080";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityIsOwnerCapitalContinent
+// XP2 pending 0x2503970
+c6::requirements::CityIsOwnerCapitalContinent::CityIsOwnerCapitalContinent() {
+    throw "TODO: reconstruct 0x2503970";
+}
+// XP2 pending 0x2377360
+c6::requirements::CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent() {
+    throw "TODO: reconstruct 0x2377360";
+}
+// XP2 pending 0x23773c0
+c6::requirements::CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent() {
+    throw "TODO: reconstruct 0x23773c0";
+}
+// XP2 pending 0x2377270
+const char * c6::requirements::CityIsOwnerCapitalContinent::GetTypeName() {
+    throw "TODO: reconstruct 0x2377270";
+}
+// XP2 pending 0x2377280
+void c6::requirements::CityIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2377280";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityIsPowered
+// XP2 pending 0x262cab0
+c6::requirements::CityIsPowered::CityIsPowered() {
+    throw "TODO: reconstruct 0x262cab0";
+}
+// XP2 pending 0x23f21d0
+c6::requirements::CityIsPowered::~CityIsPowered() {
+    throw "TODO: reconstruct 0x23f21d0";
+}
+// XP2 pending 0x23f2230
+c6::requirements::CityIsPowered::~CityIsPowered() {
+    throw "TODO: reconstruct 0x23f2230";
+}
+// XP2 pending 0x23f2100
+const char * c6::requirements::CityIsPowered::GetTypeName() {
+    throw "TODO: reconstruct 0x23f2100";
+}
+// XP2 pending 0x23f2110
+void c6::requirements::CityIsPowered::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f2110";
+}
+#endif // XP2 scaffold

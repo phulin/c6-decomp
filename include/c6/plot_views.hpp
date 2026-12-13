@@ -48,6 +48,14 @@ private:
     const harvest::World* world;
     const Map::Plot* plot;
     harvest::World* editable = nullptr;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Feature::Instance
+public:
+    // No separate body
+    Feature();
+#endif // XP2 scaffold
 };
 
 // Each component keeps its own plot-indexed storage. Views borrow those tables
@@ -112,3 +120,92 @@ private:
 };
 
 } // namespace c6::plot_views
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Plot::CityAttributes
+namespace GameCore::Map::Plot {
+class CityAttributes : public GameCore::Map::Plot::ICityAttributes {
+public:
+    // XP2 declaration 0x2426880
+    CityAttributes(const GameCore::Map::Plot::CityAttributes &);
+    // XP2 declaration 0x27bbae0
+    CityAttributes(GameCore::Map::Plot::CityAttributes &&);
+    // XP2 declaration 0x27bbbf0
+    CityAttributes();
+    // No separate body
+    void ClearPlayer();
+    // No separate body
+    void ClearWorkingCity();
+    // No separate body
+    void ClearOwningCity();
+    // No separate body
+    void SetOwningCity(GameCore::PlayerTypes, GameCore::Player::ComponentID::IDType);
+protected:
+    GameCore::Map::Plot::Reflection::CityAttributes1 m_kValues;  // offset 0x8
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Plot::Instance
+namespace GameCore::Map::Plot {
+class Instance : public GameCore::Map::Plot::IInstance {
+public:
+    // XP2 declaration 0x2a49ca0  stock constructor
+    Instance(const GameCore::Map::Plot::Instance &);
+    // XP2 declaration 0x2a4a020
+    GameCore::Map::Plot::Instance & operator=(const GameCore::Map::Plot::Instance &);
+private:
+    using PropertyMap = Data::TypedVariantKeyedContainer;
+public:
+    // XP2 declaration 0x2bc8d20
+    // XP2 declaration 0x2bc8d50
+    virtual ~Instance();  // virtual slot 0
+    // XP2 declaration 0x2cc9890
+    GameCore::Map::Plot::PlotID GetComponentID() const;
+    // No separate body
+    bool IsFeatureVolatile() const;
+    // XP2 declaration 0x2d66fb0
+    GameCore::EraTypes GetRouteEra() const;
+    // XP2 declaration 0x2bcaa50
+    const GameCore::Map::Route::Instance GetRoute() const;
+    // XP2 declaration 0x2bcaa70
+    GameCore::Map::Route::Instance EditRoute();
+    // XP2 declaration 0x2bcaa90
+    int GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2bcaae0
+    virtual GameCore::Map::IInstance & EditMap();  // virtual slot 15
+    // XP2 declaration 0x2bc84a0
+    AutoVariableString toString() const;
+protected:
+    // No separate body
+    GameCore::Map::Landmass::Instance * GetLandmass();
+private:
+    using PropertyMapType = Data::TypedVariantMap;
+protected:
+    GameCore::Map::Area::Instance * m_pkArea;  // offset 0x8
+    GameCore::Map::Landmass::Instance * m_pkLandmass;  // offset 0x10
+    GameCore::Map::Region::Instance * m_pkRegion;  // offset 0x18
+    GameCore::Map::Plot::Instance::PropertyMapType * m_pkProperties;  // offset 0x20
+    GameCore::Map::Plot::Reflection::Constants1 m_kConstants;  // offset 0x28
+    GameCore::Map::Plot::Reflection::Variants1 m_kVariants;  // offset 0x3c
+    uint16 m_iCityAttributeIndex;  // offset 0x4e
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::DistrictID
+namespace GameCore::Player {
+class DistrictID : public GameCore::Player::ComponentID {
+public:
+    // XP2 declaration 0x242fcc0
+    DistrictID();
+    // No separate body
+    void Set(const GameCore::Player::ComponentID &);
+};
+}
+#endif // XP2 scaffold

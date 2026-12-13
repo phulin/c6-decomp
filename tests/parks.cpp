@@ -282,3 +282,17 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitPlotHasNationalPark
+// XP2 test 0x23f48a0
+void test_0x23f48a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23f48a0";
+}
+// XP2 test 0x23f4530
+void test_0x23f4530() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23f4530";
+}
+#endif // XP2 scaffold

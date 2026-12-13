@@ -1,0 +1,82 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::TechnologyPrereq
+namespace GameCore::Definition {
+class TechnologyPrereq : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2271aa0
+    TechnologyPrereq();
+    // XP2 declaration 0x2280be0
+    // XP2 declaration 0x2280c10
+    virtual ~TechnologyPrereq();  // virtual slot 0
+    // No separate body
+    TechnologyPrereq(const GameCore::Definition::TechnologyPrereq &);
+    // No separate body
+    TechnologyPrereq(GameCore::Definition::TechnologyPrereq &&);
+    // No separate body
+    GameCore::Definition::TechnologyPrereq & operator=(const GameCore::Definition::TechnologyPrereq &);
+    // No separate body
+    GameCore::Definition::TechnologyPrereq & operator=(GameCore::Definition::TechnologyPrereq &&);
+    // XP2 declaration 0x2322440
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2271b00
+    void SetDatabaseRowId(int32 rowId);
+    // No separate body
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x230ae90
+    void SetCollectionIndex(uint32 index);
+    // No separate body
+    const char * GetPrereqTech() const;
+    // XP2 declaration 0x22198e0
+    void SetPrereqTech(const char * prereqTech);
+    // No separate body
+    const char * GetTechnology() const;
+    // XP2 declaration 0x2219900
+    void SetTechnology(const char * technology);
+    // XP2 declaration 0x252ad50  stock definition
+    const GameCore::Definition::Technology * GetPrereqTechReference() const;
+    // XP2 declaration 0x23227a0
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // No separate body
+    const GameCore::Definition::Technology * GetTechnologyReference() const;
+    // XP2 declaration 0x23227d0
+    void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
+    // XP2 declaration 0x231e920
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    String::Basic m_PrereqTech;  // offset 0x18
+    String::Basic m_Technology;  // offset 0x20
+    const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x28
+    const GameCore::Definition::Technology * m_TechnologyReference;  // offset 0x30
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder
+namespace GameCore::Definition {
+class TechnologyPrereqPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2322780
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2322790
+    static void AssignProperty(GameCore::Definition::TechnologyPrereq * technologyPrereq, const GameCore::Definition::Technology * prereqTechReference);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder
+namespace GameCore::Definition {
+class TechnologyPrereqTechnologyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23227b0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23227c0
+    static void AssignProperty(GameCore::Definition::TechnologyPrereq * technologyPrereq, const GameCore::Definition::Technology * technologyReference);
+};
+}
+#endif // XP2 scaffold

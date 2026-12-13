@@ -182,3 +182,83 @@ std::optional<CollectionFactory> CombatRoster::Factory(std::uint32_t type, std::
 }
 
 } // namespace c6::modifiers::collections
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceCombats
+// XP2 pending 0x25626c0
+c6::modifiers::collections::AllianceCombats::AllianceCombats() {
+    throw "TODO: reconstruct 0x25626c0";
+}
+// XP2 pending 0x2399710
+c6::modifiers::collections::AllianceCombats::~AllianceCombats() {
+    throw "TODO: reconstruct 0x2399710";
+}
+// XP2 pending 0x2399780
+c6::modifiers::collections::AllianceCombats::~AllianceCombats() {
+    throw "TODO: reconstruct 0x2399780";
+}
+// XP2 pending 0x23997b0
+void c6::modifiers::collections::AllianceCombats::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23997b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyCombats
+// XP2 pending 0x25683d0
+c6::modifiers::collections::EmergencyCombats::EmergencyCombats() {
+    throw "TODO: reconstruct 0x25683d0";
+}
+// XP2 pending 0x239c240
+c6::modifiers::collections::EmergencyCombats::~EmergencyCombats() {
+    throw "TODO: reconstruct 0x239c240";
+}
+// XP2 pending 0x239c2b0
+c6::modifiers::collections::EmergencyCombats::~EmergencyCombats() {
+    throw "TODO: reconstruct 0x239c2b0";
+}
+// XP2 pending 0x239c2e0
+void c6::modifiers::collections::EmergencyCombats::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x239c2e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::PlayerCombat
+// XP2 pending 0x2462890
+c6::modifiers::collections::PlayerCombat::PlayerCombat() {
+    throw "TODO: reconstruct 0x2462890";
+}
+// XP2 pending 0x2341330
+c6::modifiers::collections::PlayerCombat::~PlayerCombat() {
+    throw "TODO: reconstruct 0x2341330";
+}
+// XP2 pending 0x2341390
+c6::modifiers::collections::PlayerCombat::~PlayerCombat() {
+    throw "TODO: reconstruct 0x2341390";
+}
+// XP2 pending 0x23413c0
+void c6::modifiers::collections::PlayerCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23413c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::UnitCombat
+// XP2 pending 0x2467f50
+c6::modifiers::collections::UnitCombat::UnitCombat() {
+    throw "TODO: reconstruct 0x2467f50";
+}
+// XP2 pending 0x2343340
+c6::modifiers::collections::UnitCombat::~UnitCombat() {
+    throw "TODO: reconstruct 0x2343340";
+}
+// XP2 pending 0x23433a0
+c6::modifiers::collections::UnitCombat::~UnitCombat() {
+    throw "TODO: reconstruct 0x23433a0";
+}
+// XP2 pending 0x23433d0
+void c6::modifiers::collections::UnitCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23433d0";
+}
+#endif // XP2 scaffold

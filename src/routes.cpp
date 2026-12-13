@@ -460,3 +460,159 @@ void Manager::BindExits(movement::PathQueries& queries) const {
 }
 
 } // namespace c6::routes
+
+#if 0 // XP2 scaffold
+// GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+// XP2 pending 0x2bd03d0
+uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetWidth() const {
+    throw "TODO: reconstruct 0x2bd03d0";
+}
+// XP2 pending 0x2bd03e0
+uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetHeight() const {
+    throw "TODO: reconstruct 0x2bd03e0";
+}
+// XP2 pending 0x2bd03f0
+uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetInstanceCount() const {
+    throw "TODO: reconstruct 0x2bd03f0";
+}
+// XP2 pending 0x2ccc790
+uint GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetInstanceCount() const {
+    throw "TODO: reconstruct 0x2ccc790";
+}
+// XP2 pending 0x2bd0340
+void GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::Reserve(uint) {
+    throw "TODO: reconstruct 0x2bd0340";
+}
+// XP2 pending 0x2bd08b0
+GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::begin() {
+    throw "TODO: reconstruct 0x2bd08b0";
+}
+// XP2 pending 0x2bd08c0
+GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::end() {
+    throw "TODO: reconstruct 0x2bd08c0";
+}
+// XP2 pending 0x2bd0400
+GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::const_iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::begin() const {
+    throw "TODO: reconstruct 0x2bd0400";
+}
+// XP2 pending 0x2bd0410
+GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::const_iterator GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::end() const {
+    throw "TODO: reconstruct 0x2bd0410";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+// XP2 pending 0x2bd0a30
+GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::~SparseAttributeTable() {
+    throw "TODO: reconstruct 0x2bd0a30";
+}
+// XP2 pending 0x2bcffd0
+GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::SparseAttributeTable() {
+    throw "TODO: reconstruct 0x2bcffd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Route::Connections
+// XP2 pending 0x2bd0d10
+c6::routes::Connections::Connections(c6::routes::Connections::Bits kSource) {
+    throw "TODO: reconstruct 0x2bd0d10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Route::Manager
+// XP2 pending 0x2bd1180
+c6::routes::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2bd1180";
+}
+// XP2 pending 0x2bd11b0
+c6::routes::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2bd11b0";
+}
+// XP2 pending 0x2bcfde0
+const GameCore::Map::Route::Manager & c6::routes::Manager::Get() {
+    throw "TODO: reconstruct 0x2bcfde0";
+}
+// XP2 pending 0x2bcfe00
+const GameCore::Map::Route::Manager & c6::routes::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2bcfe00";
+}
+// XP2 pending 0x2bcfe20
+const GameCore::Map::Route::Manager & c6::routes::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2bcfe20";
+}
+// XP2 pending 0x2bcfe40
+GameCore::Map::Route::Manager & c6::routes::Manager::Edit() {
+    throw "TODO: reconstruct 0x2bcfe40";
+}
+// XP2 pending 0x2bcfe60
+GameCore::Map::Route::Manager & c6::routes::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2bcfe60";
+}
+// XP2 pending 0x2bcfe80
+GameCore::Map::Route::Manager & c6::routes::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2bcfe80";
+}
+// XP2 pending 0x2bcfea0
+void c6::routes::Manager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2bcfea0";
+}
+// XP2 pending 0x2bcff10
+GameCore::Map::Route::Manager * c6::routes::Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2bcff10";
+}
+// XP2 pending 0x2bd0070
+Data::TypedVariantManager * c6::routes::Manager::GetPropertyValueManager() {
+    throw "TODO: reconstruct 0x2bd0070";
+}
+// XP2 pending 0x2ccc7e0
+uint c6::routes::Manager::GetPortalCount() const {
+    throw "TODO: reconstruct 0x2ccc7e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Route::Portal::AreaInstance
+// XP2 pending 0x2bd0ff0
+GameCore::Map::Route::Portal::AreaInstance & c6::routes::AreaPortal::operator=(GameCore::Map::Route::Portal::AreaInstance &&) {
+    throw "TODO: reconstruct 0x2bd0ff0";
+}
+// XP2 pending 0x2bd1020
+c6::routes::AreaPortal::~AreaPortal() {
+    throw "TODO: reconstruct 0x2bd1020";
+}
+// XP2 pending 0x2bd1160
+c6::routes::AreaPortal::~AreaPortal() {
+    throw "TODO: reconstruct 0x2bd1160";
+}
+// XP2 pending 0x2bd2b40
+c6::routes::AreaPortal::AreaPortal(GameCore::Map::Route::Portal::AreaInstance &&) {
+    throw "TODO: reconstruct 0x2bd2b40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Route::Portal::Instance
+// XP2 pending 0x2bd14f0
+GameCore::Map::Route::Portal::Instance & c6::routes::Portal::operator=(const GameCore::Map::Route::Portal::Instance &) {
+    throw "TODO: reconstruct 0x2bd14f0";
+}
+// XP2 pending 0x2bd2ba0
+c6::routes::Portal::Portal(const GameCore::Map::Route::Portal::Instance &) {
+    throw "TODO: reconstruct 0x2bd2ba0";
+}
+// XP2 pending 0x2bd1110
+c6::routes::Portal::~Portal() {
+    throw "TODO: reconstruct 0x2bd1110";
+}
+// XP2 pending 0x2bd1140
+c6::routes::Portal::~Portal() {
+    throw "TODO: reconstruct 0x2bd1140";
+}
+// XP2 pending 0x2ccab90
+int c6::routes::Portal::GetExitPlotIndex(uint uiExitIndex) const {
+    throw "TODO: reconstruct 0x2ccab90";
+}
+#endif // XP2 scaffold

@@ -146,3 +146,87 @@ bool TradeRouteDestinationIsCityState::OnInitialize(const req::Parameters& param
 }
 
 } // namespace c6::trade
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AllianceCityHasRouteBetweenAllies
+// XP2 pending 0x25a4fe0
+c6::trade::AllianceCityHasRouteBetweenAllies::AllianceCityHasRouteBetweenAllies() {
+    throw "TODO: reconstruct 0x25a4fe0";
+}
+// XP2 pending 0x23afb30
+c6::trade::AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies() {
+    throw "TODO: reconstruct 0x23afb30";
+}
+// XP2 pending 0x23afbb0
+c6::trade::AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies() {
+    throw "TODO: reconstruct 0x23afbb0";
+}
+// XP2 pending 0x23af9e0
+void c6::trade::AllianceCityHasRouteBetweenAllies::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23af9e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenAllianceMembers
+// XP2 pending 0x24371d0
+c6::trade::TradeRouteBetweenAllianceMembers::~TradeRouteBetweenAllianceMembers() {
+    throw "TODO: reconstruct 0x24371d0";
+}
+// XP2 pending 0x25dc2b0
+c6::trade::TradeRouteBetweenAllianceMembers::TradeRouteBetweenAllianceMembers() {
+    throw "TODO: reconstruct 0x25dc2b0";
+}
+// XP2 pending 0x23c9880
+void c6::trade::TradeRouteBetweenAllianceMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c9880";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget
+// XP2 pending 0x24371f0
+c6::trade::TradeRouteBetweenEmergencyMemberAndTarget::~TradeRouteBetweenEmergencyMemberAndTarget() {
+    throw "TODO: reconstruct 0x24371f0";
+}
+// XP2 pending 0x25dca90
+c6::trade::TradeRouteBetweenEmergencyMemberAndTarget::TradeRouteBetweenEmergencyMemberAndTarget() {
+    throw "TODO: reconstruct 0x25dca90";
+}
+// XP2 pending 0x23c99b0
+void c6::trade::TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c99b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenEmergencyMembers
+// XP2 pending 0x2437210
+c6::trade::TradeRouteBetweenEmergencyMembers::~TradeRouteBetweenEmergencyMembers() {
+    throw "TODO: reconstruct 0x2437210";
+}
+// XP2 pending 0x25dd270
+c6::trade::TradeRouteBetweenEmergencyMembers::TradeRouteBetweenEmergencyMembers() {
+    throw "TODO: reconstruct 0x25dd270";
+}
+// XP2 pending 0x23c9ad0
+void c6::trade::TradeRouteBetweenEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c9ad0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteDestinationIsCityState
+// XP2 pending 0x2437230
+c6::trade::TradeRouteDestinationIsCityState::~TradeRouteDestinationIsCityState() {
+    throw "TODO: reconstruct 0x2437230";
+}
+// XP2 pending 0x25dda50
+c6::trade::TradeRouteDestinationIsCityState::TradeRouteDestinationIsCityState() {
+    throw "TODO: reconstruct 0x25dda50";
+}
+// XP2 pending 0x23c9bf0
+void c6::trade::TradeRouteDestinationIsCityState::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c9bf0";
+}
+#endif // XP2 scaffold

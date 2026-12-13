@@ -581,3 +581,423 @@ bool GrantFreeResourceExtracted::Remove(const Record& city, const Resolve& resol
 }
 
 } // namespace c6::resource_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityExtraAccumulate
+// XP2 pending 0x24375b0
+c6::resource_effects::AdjustCityExtraAccumulate::~AdjustCityExtraAccumulate() {
+    throw "TODO: reconstruct 0x24375b0";
+}
+// XP2 pending 0x25e94c0
+c6::resource_effects::AdjustCityExtraAccumulate::AdjustCityExtraAccumulate() {
+    throw "TODO: reconstruct 0x25e94c0";
+}
+// XP2 pending 0x23ce6f0
+const char * c6::resource_effects::AdjustCityExtraAccumulate::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce6f0";
+}
+// XP2 pending 0x23ce700
+void c6::resource_effects::AdjustCityExtraAccumulate::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce700";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity
+// XP2 pending 0x24375d0
+c6::resource_effects::AdjustCityExtraAccumulateForStrategicDiversity::~AdjustCityExtraAccumulateForStrategicDiversity() {
+    throw "TODO: reconstruct 0x24375d0";
+}
+// XP2 pending 0x25e9a20
+c6::resource_effects::AdjustCityExtraAccumulateForStrategicDiversity::AdjustCityExtraAccumulateForStrategicDiversity() {
+    throw "TODO: reconstruct 0x25e9a20";
+}
+// XP2 pending 0x23ce7d0
+const char * c6::resource_effects::AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce7d0";
+}
+// XP2 pending 0x23ce7e0
+void c6::resource_effects::AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce7e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource
+// XP2 pending 0x24375f0
+c6::resource_effects::AdjustCityExtraAccumulateSpecificResource::~AdjustCityExtraAccumulateSpecificResource() {
+    throw "TODO: reconstruct 0x24375f0";
+}
+// XP2 pending 0x25e9f80
+c6::resource_effects::AdjustCityExtraAccumulateSpecificResource::AdjustCityExtraAccumulateSpecificResource() {
+    throw "TODO: reconstruct 0x25e9f80";
+}
+// XP2 pending 0x23ce8b0
+const char * c6::resource_effects::AdjustCityExtraAccumulateSpecificResource::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce8b0";
+}
+// XP2 pending 0x23ce8c0
+void c6::resource_effects::AdjustCityExtraAccumulateSpecificResource::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce8c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity
+// XP2 pending 0x2437610
+c6::resource_effects::AdjustCityExtraAmenityForLuxuryDiversity::~AdjustCityExtraAmenityForLuxuryDiversity() {
+    throw "TODO: reconstruct 0x2437610";
+}
+// XP2 pending 0x25ea4e0
+c6::resource_effects::AdjustCityExtraAmenityForLuxuryDiversity::AdjustCityExtraAmenityForLuxuryDiversity() {
+    throw "TODO: reconstruct 0x25ea4e0";
+}
+// XP2 pending 0x23ce9d0
+const char * c6::resource_effects::AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce9d0";
+}
+// XP2 pending 0x23ce9e0
+void c6::resource_effects::AdjustCityExtraAmenityForLuxuryDiversity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce9e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityResourceHarvestBonus
+// XP2 pending 0x2435c30
+c6::resource_effects::AdjustCityResourceHarvestBonus::~AdjustCityResourceHarvestBonus() {
+    throw "TODO: reconstruct 0x2435c30";
+}
+// XP2 pending 0x257ddb0
+c6::resource_effects::AdjustCityResourceHarvestBonus::AdjustCityResourceHarvestBonus() {
+    throw "TODO: reconstruct 0x257ddb0";
+}
+// XP2 pending 0x23a39a0
+const char * c6::resource_effects::AdjustCityResourceHarvestBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x23a39a0";
+}
+// XP2 pending 0x23a39b0
+void c6::resource_effects::AdjustCityResourceHarvestBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a39b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier
+// XP2 pending 0x24378d0
+c6::resource_effects::AdjustExtraAccumaltionTerrainModifier::~AdjustExtraAccumaltionTerrainModifier() {
+    throw "TODO: reconstruct 0x24378d0";
+}
+// XP2 pending 0x25f1ae0
+c6::resource_effects::AdjustExtraAccumaltionTerrainModifier::AdjustExtraAccumaltionTerrainModifier() {
+    throw "TODO: reconstruct 0x25f1ae0";
+}
+// XP2 pending 0x23d01c0
+const char * c6::resource_effects::AdjustExtraAccumaltionTerrainModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23d01c0";
+}
+// XP2 pending 0x23d01d0
+void c6::resource_effects::AdjustExtraAccumaltionTerrainModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d01d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerBanResource
+// XP2 pending 0x2437cc0
+c6::resource_effects::AdjustPlayerBanResource::~AdjustPlayerBanResource() {
+    throw "TODO: reconstruct 0x2437cc0";
+}
+// XP2 pending 0x25fbef0
+c6::resource_effects::AdjustPlayerBanResource::AdjustPlayerBanResource() {
+    throw "TODO: reconstruct 0x25fbef0";
+}
+// XP2 pending 0x23d2b00
+const char * c6::resource_effects::AdjustPlayerBanResource::GetTypeName() {
+    throw "TODO: reconstruct 0x23d2b00";
+}
+// XP2 pending 0x23d2b10
+void c6::resource_effects::AdjustPlayerBanResource::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d2b10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerFreeResourceImport
+// XP2 pending 0x24320a0
+c6::resource_effects::AdjustPlayerFreeResourceImport::~AdjustPlayerFreeResourceImport() {
+    throw "TODO: reconstruct 0x24320a0";
+}
+// XP2 pending 0x2495700
+c6::resource_effects::AdjustPlayerFreeResourceImport::AdjustPlayerFreeResourceImport() {
+    throw "TODO: reconstruct 0x2495700";
+}
+// XP2 pending 0x234e880
+const char * c6::resource_effects::AdjustPlayerFreeResourceImport::GetTypeName() {
+    throw "TODO: reconstruct 0x234e880";
+}
+// XP2 pending 0x234e890
+void c6::resource_effects::AdjustPlayerFreeResourceImport::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e890";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerFreeResourceImportExtraction
+// XP2 pending 0x2437e40
+c6::resource_effects::AdjustPlayerFreeResourceImportExtraction::~AdjustPlayerFreeResourceImportExtraction() {
+    throw "TODO: reconstruct 0x2437e40";
+}
+// XP2 pending 0x25ffad0
+c6::resource_effects::AdjustPlayerFreeResourceImportExtraction::AdjustPlayerFreeResourceImportExtraction() {
+    throw "TODO: reconstruct 0x25ffad0";
+}
+// XP2 pending 0x23d3a30
+const char * c6::resource_effects::AdjustPlayerFreeResourceImportExtraction::GetTypeName() {
+    throw "TODO: reconstruct 0x23d3a30";
+}
+// XP2 pending 0x23d3a40
+void c6::resource_effects::AdjustPlayerFreeResourceImportExtraction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d3a40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerFullAccessOneStrategic
+// XP2 pending 0x24320c0
+c6::resource_effects::AdjustPlayerFullAccessOneStrategic::~AdjustPlayerFullAccessOneStrategic() {
+    throw "TODO: reconstruct 0x24320c0";
+}
+// XP2 pending 0x2495c60
+c6::resource_effects::AdjustPlayerFullAccessOneStrategic::AdjustPlayerFullAccessOneStrategic() {
+    throw "TODO: reconstruct 0x2495c60";
+}
+// XP2 pending 0x234e9a0
+const char * c6::resource_effects::AdjustPlayerFullAccessOneStrategic::GetTypeName() {
+    throw "TODO: reconstruct 0x234e9a0";
+}
+// XP2 pending 0x234e9b0
+void c6::resource_effects::AdjustPlayerFullAccessOneStrategic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e9b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerNoCapResource
+// XP2 pending 0x2437ec0
+c6::resource_effects::AdjustPlayerNoCapResource::~AdjustPlayerNoCapResource() {
+    throw "TODO: reconstruct 0x2437ec0";
+}
+// XP2 pending 0x2601050
+c6::resource_effects::AdjustPlayerNoCapResource::AdjustPlayerNoCapResource() {
+    throw "TODO: reconstruct 0x2601050";
+}
+// XP2 pending 0x23d3e20
+const char * c6::resource_effects::AdjustPlayerNoCapResource::GetTypeName() {
+    throw "TODO: reconstruct 0x23d3e20";
+}
+// XP2 pending 0x23d3e30
+void c6::resource_effects::AdjustPlayerNoCapResource::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d3e30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities
+// XP2 pending 0x2432270
+c6::resource_effects::AdjustPlayerOwnedBonusResourceAmenities::~AdjustPlayerOwnedBonusResourceAmenities() {
+    throw "TODO: reconstruct 0x2432270";
+}
+// XP2 pending 0x2499dc0
+c6::resource_effects::AdjustPlayerOwnedBonusResourceAmenities::AdjustPlayerOwnedBonusResourceAmenities() {
+    throw "TODO: reconstruct 0x2499dc0";
+}
+// XP2 pending 0x234f7e0
+const char * c6::resource_effects::AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() {
+    throw "TODO: reconstruct 0x234f7e0";
+}
+// XP2 pending 0x234f7f0
+void c6::resource_effects::AdjustPlayerOwnedBonusResourceAmenities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234f7f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities
+// XP2 pending 0x2432290
+c6::resource_effects::AdjustPlayerOwnedLuxuryAmenities::~AdjustPlayerOwnedLuxuryAmenities() {
+    throw "TODO: reconstruct 0x2432290";
+}
+// XP2 pending 0x249a320
+c6::resource_effects::AdjustPlayerOwnedLuxuryAmenities::AdjustPlayerOwnedLuxuryAmenities() {
+    throw "TODO: reconstruct 0x249a320";
+}
+// XP2 pending 0x234f8c0
+const char * c6::resource_effects::AdjustPlayerOwnedLuxuryAmenities::GetTypeName() {
+    throw "TODO: reconstruct 0x234f8c0";
+}
+// XP2 pending 0x234f8d0
+void c6::resource_effects::AdjustPlayerOwnedLuxuryAmenities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234f8d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerPreventHarvestResource
+// XP2 pending 0x2437f20
+c6::resource_effects::AdjustPlayerPreventHarvestResource::~AdjustPlayerPreventHarvestResource() {
+    throw "TODO: reconstruct 0x2437f20";
+}
+// XP2 pending 0x2602070
+c6::resource_effects::AdjustPlayerPreventHarvestResource::AdjustPlayerPreventHarvestResource() {
+    throw "TODO: reconstruct 0x2602070";
+}
+// XP2 pending 0x23d4140
+const char * c6::resource_effects::AdjustPlayerPreventHarvestResource::GetTypeName() {
+    throw "TODO: reconstruct 0x23d4140";
+}
+// XP2 pending 0x23d4150
+void c6::resource_effects::AdjustPlayerPreventHarvestResource::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d4150";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerResourceAccumulationModifier
+// XP2 pending 0x2437f60
+c6::resource_effects::AdjustPlayerResourceAccumulationModifier::~AdjustPlayerResourceAccumulationModifier() {
+    throw "TODO: reconstruct 0x2437f60";
+}
+// XP2 pending 0x2602b60
+c6::resource_effects::AdjustPlayerResourceAccumulationModifier::AdjustPlayerResourceAccumulationModifier() {
+    throw "TODO: reconstruct 0x2602b60";
+}
+// XP2 pending 0x23d42f0
+const char * c6::resource_effects::AdjustPlayerResourceAccumulationModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23d42f0";
+}
+// XP2 pending 0x23d4300
+void c6::resource_effects::AdjustPlayerResourceAccumulationModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d4300";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerResourceStockpileCap
+// XP2 pending 0x2437f80
+c6::resource_effects::AdjustPlayerResourceStockpileCap::~AdjustPlayerResourceStockpileCap() {
+    throw "TODO: reconstruct 0x2437f80";
+}
+// XP2 pending 0x26030c0
+c6::resource_effects::AdjustPlayerResourceStockpileCap::AdjustPlayerResourceStockpileCap() {
+    throw "TODO: reconstruct 0x26030c0";
+}
+// XP2 pending 0x23d4620
+const char * c6::resource_effects::AdjustPlayerResourceStockpileCap::GetTypeName() {
+    throw "TODO: reconstruct 0x23d4620";
+}
+// XP2 pending 0x23d4630
+void c6::resource_effects::AdjustPlayerResourceStockpileCap::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d4630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeResourceExtracted
+// XP2 pending 0x2438b60
+c6::resource_effects::GrantFreeResourceExtracted::~GrantFreeResourceExtracted() {
+    throw "TODO: reconstruct 0x2438b60";
+}
+// XP2 pending 0x261ea60
+c6::resource_effects::GrantFreeResourceExtracted::GrantFreeResourceExtracted() {
+    throw "TODO: reconstruct 0x261ea60";
+}
+// XP2 pending 0x23dcb50
+const char * c6::resource_effects::GrantFreeResourceExtracted::GetTypeName() {
+    throw "TODO: reconstruct 0x23dcb50";
+}
+// XP2 pending 0x23dcb60
+void c6::resource_effects::GrantFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dcb60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeResourceFromUnitPlot
+// XP2 pending 0x24344f0
+c6::resource_effects::GrantFreeResourceFromUnitPlot::~GrantFreeResourceFromUnitPlot() {
+    throw "TODO: reconstruct 0x24344f0";
+}
+// XP2 pending 0x24e6590
+c6::resource_effects::GrantFreeResourceFromUnitPlot::GrantFreeResourceFromUnitPlot() {
+    throw "TODO: reconstruct 0x24e6590";
+}
+// XP2 pending 0x236aca0
+const char * c6::resource_effects::GrantFreeResourceFromUnitPlot::GetTypeName() {
+    throw "TODO: reconstruct 0x236aca0";
+}
+// XP2 pending 0x236acb0
+void c6::resource_effects::GrantFreeResourceFromUnitPlot::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236acb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeResourceInCity
+// XP2 pending 0x2434510
+c6::resource_effects::GrantFreeResourceInCity::~GrantFreeResourceInCity() {
+    throw "TODO: reconstruct 0x2434510";
+}
+// XP2 pending 0x24e6af0
+c6::resource_effects::GrantFreeResourceInCity::GrantFreeResourceInCity() {
+    throw "TODO: reconstruct 0x24e6af0";
+}
+// XP2 pending 0x236ade0
+const char * c6::resource_effects::GrantFreeResourceInCity::GetTypeName() {
+    throw "TODO: reconstruct 0x236ade0";
+}
+// XP2 pending 0x236adf0
+void c6::resource_effects::GrantFreeResourceInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236adf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeResourceVisibility
+// XP2 pending 0x2434530
+c6::resource_effects::GrantFreeResourceVisibility::~GrantFreeResourceVisibility() {
+    throw "TODO: reconstruct 0x2434530";
+}
+// XP2 pending 0x24e7050
+c6::resource_effects::GrantFreeResourceVisibility::GrantFreeResourceVisibility() {
+    throw "TODO: reconstruct 0x24e7050";
+}
+// XP2 pending 0x236af20
+const char * c6::resource_effects::GrantFreeResourceVisibility::GetTypeName() {
+    throw "TODO: reconstruct 0x236af20";
+}
+// XP2 pending 0x236af30
+void c6::resource_effects::GrantFreeResourceVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236af30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantPlayerFreeResourceExtracted
+// XP2 pending 0x2438ba0
+c6::resource_effects::GrantPlayerFreeResourceExtracted::~GrantPlayerFreeResourceExtracted() {
+    throw "TODO: reconstruct 0x2438ba0";
+}
+// XP2 pending 0x261f520
+c6::resource_effects::GrantPlayerFreeResourceExtracted::GrantPlayerFreeResourceExtracted() {
+    throw "TODO: reconstruct 0x261f520";
+}
+// XP2 pending 0x23dcef0
+const char * c6::resource_effects::GrantPlayerFreeResourceExtracted::GetTypeName() {
+    throw "TODO: reconstruct 0x23dcef0";
+}
+// XP2 pending 0x23dcf00
+void c6::resource_effects::GrantPlayerFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dcf00";
+}
+#endif // XP2 scaffold

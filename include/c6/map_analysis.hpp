@@ -43,6 +43,23 @@ struct RegionCell {
     [[nodiscard]] bool IsChokePoint() const;
     void MarkPruned();
     [[nodiscard]] bool HasBeenPruned() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::RegionCell
+public:
+    // XP2 declaration 0x2cf4d90
+    ~RegionCell();
+    // No separate body
+    RegionCell(const GameCore::Map::RegionCell &);
+    // No separate body
+    GameCore::Map::RegionCell & operator=(const GameCore::Map::RegionCell &);
+    // XP2 declaration 0x2cf4dc0  stock constructor
+    RegionCell(GameCore::Map::RegionCell && rhs);
+    // XP2 declaration 0x2cf4e50
+    GameCore::Map::RegionCell & operator=(GameCore::Map::RegionCell && rhs);
+    // XP2 declaration 0x2cf4ec0
+    void Log(GameCore::Interfaces::ILogFile1 * log);
+#endif // XP2 scaffold
 };
 
 bool VertOrderLeft(PlotCoord, PlotCoord);
@@ -92,6 +109,23 @@ struct MergeRegion {
     bool GetVerts(Verts, Id face, PlotCoord&, PlotCoord&, PlotCoord&) const;
     Id FindTriangleContainingPoint(Verts, Center, PlotCoord&, PlotCoord&) const;
     void CreateDualGraph(Verts, bool ranged, std::vector<RegionCell>&);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MergeRegion
+public:
+    // XP2 declaration 0x2cfc370
+    ~MergeRegion();
+    // No separate body
+    MergeRegion(const GameCore::Map::MergeRegion &);
+    // No separate body
+    GameCore::Map::MergeRegion & operator=(const GameCore::Map::MergeRegion &);
+    // XP2 declaration 0x2cf37d0  stock constructor
+    MergeRegion(GameCore::Map::MergeRegion && rhs);
+    // XP2 declaration 0x2cf3890
+    GameCore::Map::MergeRegion & operator=(GameCore::Map::MergeRegion && rhs);
+    // XP2 declaration 0x2cf3c50
+    void LogRegion();
+#endif // XP2 scaffold
 };
 
 struct Analysis {
@@ -104,10 +138,26 @@ struct Analysis {
         Line(PlotCoord a, PlotCoord b) : start(a), end(b) {}
         Line(const Builder&, const Map::Plot&, const Map::Plot&, Id, Id);
         bool operator==(const Line&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MapAnalysis::ChokePointLine
+public:
+    // XP2 declaration 0x2d006d0
+    Line(const GameCore::Map::MapAnalysis::ChokePointLine &);
+    // XP2 declaration 0x2d00840
+    Line(GameCore::Map::MapAnalysis::ChokePointLine &&);
+#endif // XP2 scaffold
     };
     struct Chain {
         std::vector<std::vector<const Line*>> branches{};
         bool InChain(const Line*) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MapAnalysis::ChokePointChain
+public:
+    // XP2 declaration 0x2cfebe0
+    ~Chain();
+#endif // XP2 scaffold
     };
 
     bool initialized = false;
@@ -148,6 +198,52 @@ struct Analysis {
     bool MergeGraphRegions();
     void IdentifyChokePoints(const Builder&);
     void MarkMapCells(const Builder&, PlotCoord a, PlotCoord b);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::MapAnalysis
+public:
+    // XP2 declaration 0x2cf5560
+    ~Analysis();
+    // No separate body
+    eastl::vector<c6::regions::Analysis::ChokePointChain, eastl::allocator> & GetChokePointChains();
+private:
+    // XP2 declaration 0x2cf7a30
+    void LogRegions();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::regions
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MergeRegion::Edge
+namespace GameCore::Map {
+struct MergeRegion::Edge {
+public:
+    int verts[2];  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MergeRegion::TempTri
+namespace GameCore::Map {
+struct MergeRegion::TempTri {
+public:
+    uint edges[3];  // offset 0x0
+    bool left[3];  // offset 0xc
+    bool right[3];  // offset 0xf
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MergeRegion::Tri
+namespace GameCore::Map {
+struct MergeRegion::Tri {
+public:
+    uint edges[3];  // offset 0x0
+    int dualCell;  // offset 0xc
+};
+}
+#endif // XP2 scaffold

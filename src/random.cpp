@@ -277,3 +277,43 @@ void random_command(std::istream& input, std::ostream& output, std::array<Random
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Random
+// XP2 pending 0x2d48cb0
+c6::Random::~Random() {
+    throw "TODO: reconstruct 0x2d48cb0";
+}
+// XP2 pending 0x2d48cd0
+c6::Random::~Random() {
+    throw "TODO: reconstruct 0x2d48cd0";
+}
+// XP2 pending 0x2d48cc0
+void c6::Random::Uninitialize() {
+    throw "TODO: reconstruct 0x2d48cc0";
+}
+// XP2 pending 0x2d48bb0
+AutoVariableString c6::Random::toString() const {
+    throw "TODO: reconstruct 0x2d48bb0";
+}
+// XP2 pending 0x2d48ec0
+const c6::Random::SeedHistory & c6::Random::GetSeedHistory() const {
+    throw "TODO: reconstruct 0x2d48ec0";
+}
+// XP2 pending 0x2d48f30
+bool c6::Random::GetCallStackDebuggingEnabled() const {
+    throw "TODO: reconstruct 0x2d48f30";
+}
+// XP2 pending 0x2d48f40
+void c6::Random::SetCallStackDebuggingEnabled(bool enabled) {
+    throw "TODO: reconstruct 0x2d48f40";
+}
+// XP2 pending 0x2d48f50
+void c6::Random::ClearCallstacks() {
+    throw "TODO: reconstruct 0x2d48f50";
+}
+// XP2 pending 0x2d48d50
+void c6::Random::RecordCallStack() {
+    throw "TODO: reconstruct 0x2d48d50";
+}
+#endif // XP2 scaffold

@@ -59,6 +59,19 @@ struct AddExpendedGreatPersonTiles {
     bool Initialize(std::optional<Q8> amount_q8);
     bool Apply(ActivationCity&) const;
     bool Remove(ActivationCity&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddExpendedGreatPersonTiles
+public:
+    // XP2 declaration 0x2430e90
+    virtual ~AddExpendedGreatPersonTiles();  // virtual slot 0
+    // XP2 declaration 0x2469ab0
+    AddExpendedGreatPersonTiles();
+    // XP2 declaration 0x2343d70
+    static const char * GetTypeName();
+    // XP2 declaration 0x2343d80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct ActivationSite {
@@ -127,6 +140,15 @@ struct ActivateGreatPerson final : unit_commands::BaseHandler {
     bool CanStart(const unit_commands::Actor&, const unit_commands::Command&, bool preview,
                   unit_commands::Values*) override;
     void Start(unit_commands::Actor&, const unit_commands::Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::ActivateGreatPerson
+public:
+    // XP2 declaration 0x2d7d1d0
+    virtual ~ActivateGreatPerson();  // virtual slot 0
+    // XP2 declaration 0x2d7d070
+    static GameCore::Unit::Commands::Request MakeRequest();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::great_people

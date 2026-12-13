@@ -324,3 +324,171 @@ void PlayerSharesHomeContinent::OnCityDestroyed(const WorkerCityID* city) {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerAttackedContinent
+// XP2 pending 0x25bb390
+c6::requirements::PlayerAttackedContinent::PlayerAttackedContinent() {
+    throw "TODO: reconstruct 0x25bb390";
+}
+// XP2 pending 0x23b7fe0
+c6::requirements::PlayerAttackedContinent::~PlayerAttackedContinent() {
+    throw "TODO: reconstruct 0x23b7fe0";
+}
+// XP2 pending 0x23b8040
+c6::requirements::PlayerAttackedContinent::~PlayerAttackedContinent() {
+    throw "TODO: reconstruct 0x23b8040";
+}
+// XP2 pending 0x23b7f10
+const char * c6::requirements::PlayerAttackedContinent::GetTypeName() {
+    throw "TODO: reconstruct 0x23b7f10";
+}
+// XP2 pending 0x23b7f20
+void c6::requirements::PlayerAttackedContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b7f20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerCoastalCities
+// XP2 pending 0x25bc3e0
+c6::requirements::PlayerCoastalCities::PlayerCoastalCities() {
+    throw "TODO: reconstruct 0x25bc3e0";
+}
+// XP2 pending 0x23b87f0
+c6::requirements::PlayerCoastalCities::~PlayerCoastalCities() {
+    throw "TODO: reconstruct 0x23b87f0";
+}
+// XP2 pending 0x23b88c0
+c6::requirements::PlayerCoastalCities::~PlayerCoastalCities() {
+    throw "TODO: reconstruct 0x23b88c0";
+}
+// XP2 pending 0x23b8490
+const char * c6::requirements::PlayerCoastalCities::GetTypeName() {
+    throw "TODO: reconstruct 0x23b8490";
+}
+// XP2 pending 0x23b84a0
+void c6::requirements::PlayerCoastalCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b84a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent
+// XP2 pending 0x25c27a0
+c6::requirements::PlayerHasCityOnEmergencyPlotContinent::PlayerHasCityOnEmergencyPlotContinent() {
+    throw "TODO: reconstruct 0x25c27a0";
+}
+// XP2 pending 0x23bc8c0
+c6::requirements::PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent() {
+    throw "TODO: reconstruct 0x23bc8c0";
+}
+// XP2 pending 0x23bc920
+c6::requirements::PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent() {
+    throw "TODO: reconstruct 0x23bc920";
+}
+// XP2 pending 0x23bc7f0
+const char * c6::requirements::PlayerHasCityOnEmergencyPlotContinent::GetTypeName() {
+    throw "TODO: reconstruct 0x23bc7f0";
+}
+// XP2 pending 0x23bc800
+void c6::requirements::PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bc800";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerMountainCities
+// XP2 pending 0x25cd7b0
+c6::requirements::PlayerMountainCities::PlayerMountainCities() {
+    throw "TODO: reconstruct 0x25cd7b0";
+}
+// XP2 pending 0x23c1220
+c6::requirements::PlayerMountainCities::~PlayerMountainCities() {
+    throw "TODO: reconstruct 0x23c1220";
+}
+// XP2 pending 0x23c12f0
+c6::requirements::PlayerMountainCities::~PlayerMountainCities() {
+    throw "TODO: reconstruct 0x23c12f0";
+}
+// XP2 pending 0x23c0e60
+const char * c6::requirements::PlayerMountainCities::GetTypeName() {
+    throw "TODO: reconstruct 0x23c0e60";
+}
+// XP2 pending 0x23c0e70
+void c6::requirements::PlayerMountainCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c0e70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerOnNonHomeContinent
+// XP2 pending 0x25cf0b0
+c6::requirements::PlayerOnNonHomeContinent::PlayerOnNonHomeContinent() {
+    throw "TODO: reconstruct 0x25cf0b0";
+}
+// XP2 pending 0x23c20d0
+c6::requirements::PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent() {
+    throw "TODO: reconstruct 0x23c20d0";
+}
+// XP2 pending 0x23c21a0
+c6::requirements::PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent() {
+    throw "TODO: reconstruct 0x23c21a0";
+}
+// XP2 pending 0x23c1e70
+const char * c6::requirements::PlayerOnNonHomeContinent::GetTypeName() {
+    throw "TODO: reconstruct 0x23c1e70";
+}
+// XP2 pending 0x23c1e80
+void c6::requirements::PlayerOnNonHomeContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c1e80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerPeacefulOnContinent
+// XP2 pending 0x25cf910
+c6::requirements::PlayerPeacefulOnContinent::PlayerPeacefulOnContinent() {
+    throw "TODO: reconstruct 0x25cf910";
+}
+// XP2 pending 0x23c25b0
+c6::requirements::PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent() {
+    throw "TODO: reconstruct 0x23c25b0";
+}
+// XP2 pending 0x23c2610
+c6::requirements::PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent() {
+    throw "TODO: reconstruct 0x23c2610";
+}
+// XP2 pending 0x23c24e0
+const char * c6::requirements::PlayerPeacefulOnContinent::GetTypeName() {
+    throw "TODO: reconstruct 0x23c24e0";
+}
+// XP2 pending 0x23c24f0
+void c6::requirements::PlayerPeacefulOnContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c24f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerSharesHomeContinent
+// XP2 pending 0x25d1160
+c6::requirements::PlayerSharesHomeContinent::PlayerSharesHomeContinent() {
+    throw "TODO: reconstruct 0x25d1160";
+}
+// XP2 pending 0x23c3130
+c6::requirements::PlayerSharesHomeContinent::~PlayerSharesHomeContinent() {
+    throw "TODO: reconstruct 0x23c3130";
+}
+// XP2 pending 0x23c3200
+c6::requirements::PlayerSharesHomeContinent::~PlayerSharesHomeContinent() {
+    throw "TODO: reconstruct 0x23c3200";
+}
+// XP2 pending 0x23c2ed0
+const char * c6::requirements::PlayerSharesHomeContinent::GetTypeName() {
+    throw "TODO: reconstruct 0x23c2ed0";
+}
+// XP2 pending 0x23c2ee0
+void c6::requirements::PlayerSharesHomeContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c2ee0";
+}
+#endif // XP2 scaffold

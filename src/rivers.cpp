@@ -708,3 +708,163 @@ bool RiverManager::AvoidsRandomEvent(Id plot, Id event,
 
 } // namespace map_turn
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Map::River::Instance
+// XP2 pending 0x2de9b90
+c6::plot_yield::River::~River() {
+    throw "TODO: reconstruct 0x2de9b90";
+}
+// XP2 pending 0x2de9de0
+c6::plot_yield::River::River() {
+    throw "TODO: reconstruct 0x2de9de0";
+}
+// XP2 pending 0x2d72510
+GameCore::Map::River::PlotIndexVector & c6::plot_yield::River::EditPlots() {
+    throw "TODO: reconstruct 0x2d72510";
+}
+// XP2 pending 0x21d5a00
+const GameCore::Map::River::PlotIndexVector & c6::plot_yield::River::GetRiverFloodplains() const {
+    throw "TODO: reconstruct 0x21d5a00";
+}
+// XP2 pending 0x2d61460
+int c6::plot_yield::River::GetEdgeCount() const {
+    throw "TODO: reconstruct 0x2d61460";
+}
+// XP2 pending 0x2de3fa0
+void c6::plot_yield::River::Read(Serialization::IStream & kLoadFrom) {
+    throw "TODO: reconstruct 0x2de3fa0";
+}
+// XP2 pending 0x2de3ee0
+void c6::plot_yield::River::Write(Serialization::OStream & kSaveTo) const {
+    throw "TODO: reconstruct 0x2de3ee0";
+}
+// XP2 pending 0x2dea3e0
+AutoVariableString c6::plot_yield::River::toString() const {
+    throw "TODO: reconstruct 0x2dea3e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::River::Manager
+// XP2 pending 0x2dea460
+c6::map_turn::RiverManager::~RiverManager() {
+    throw "TODO: reconstruct 0x2dea460";
+}
+// XP2 pending 0x2dea490
+c6::map_turn::RiverManager::~RiverManager() {
+    throw "TODO: reconstruct 0x2dea490";
+}
+// XP2 pending 0x2de46c0
+const GameCore::Map::River::Manager & c6::map_turn::RiverManager::Get() {
+    throw "TODO: reconstruct 0x2de46c0";
+}
+// XP2 pending 0x2de61f0
+const GameCore::Map::River::Manager & c6::map_turn::RiverManager::Get(const GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2de61f0";
+}
+// XP2 pending 0x2de6210
+const GameCore::Map::River::Manager & c6::map_turn::RiverManager::Get(const GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2de6210";
+}
+// XP2 pending 0x2de6230
+GameCore::Map::River::Manager & c6::map_turn::RiverManager::Edit() {
+    throw "TODO: reconstruct 0x2de6230";
+}
+// XP2 pending 0x2de6250
+GameCore::Map::River::Manager & c6::map_turn::RiverManager::Edit(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2de6250";
+}
+// XP2 pending 0x2de6270
+GameCore::Map::River::Manager & c6::map_turn::RiverManager::Edit(GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2de6270";
+}
+// XP2 pending 0x2de6290
+void c6::map_turn::RiverManager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2de6290";
+}
+// XP2 pending 0x2de6300
+GameCore::Map::River::Manager * c6::map_turn::RiverManager::CreateComponent(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2de6300";
+}
+// XP2 pending 0x2de6380
+c6::map_turn::RiverManager::RiverManager(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2de6380";
+}
+// XP2 pending 0x2de6450
+bool c6::map_turn::RiverManager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
+    throw "TODO: reconstruct 0x2de6450";
+}
+// XP2 pending 0x2de66e0
+bool c6::map_turn::RiverManager::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2de66e0";
+}
+// XP2 pending 0x2de8600
+void c6::map_turn::RiverManager::SendNotification(GameCore::NamedRiverTypes eRiver, GameCore::RandomEventTypes eEvent, bool bMitigated, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded) {
+    throw "TODO: reconstruct 0x2de8600";
+}
+// XP2 pending 0x2d61440
+GameCore::Map::River::Instance * c6::map_turn::RiverManager::EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) {
+    throw "TODO: reconstruct 0x2d61440";
+}
+// XP2 pending 0x29efc10
+bool c6::map_turn::RiverManager::CanBeFlooded(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x29efc10";
+}
+// XP2 pending 0x21d5730
+bool c6::map_turn::RiverManager::IsPlotFloodable(int plotIndex) const {
+    throw "TODO: reconstruct 0x21d5730";
+}
+// XP2 pending 0x21d5750
+GameCore::FixedPoint c6::map_turn::RiverManager::GetFloodPeriod(int plotIndex, int minSeverity) const {
+    throw "TODO: reconstruct 0x21d5750";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::River::RiverDataModel
+// XP2 pending 0x2de4c00
+c6::map_turn::RiverDataModel::RiverDataModel(FAutoArchive & kParentArchive) {
+    throw "TODO: reconstruct 0x2de4c00";
+}
+// XP2 pending 0x2de4d20
+c6::map_turn::RiverDataModel::~RiverDataModel() {
+    throw "TODO: reconstruct 0x2de4d20";
+}
+// XP2 pending 0x2de4dd0
+c6::map_turn::RiverDataModel::~RiverDataModel() {
+    throw "TODO: reconstruct 0x2de4dd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>
+// XP2 pending 0x2dea210
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x2dea210";
+}
+// XP2 pending 0x2dea350
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x2dea350";
+}
+// XP2 pending 0x2dea280
+unsigned int GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::push_back(const GameCore::NamedRiverTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x2dea280";
+}
+// XP2 pending 0x2dea2c0
+int GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x2dea2c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement
+// XP2 pending 0x2ded0a0
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x2ded0a0";
+}
+// XP2 pending 0x2ded220
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x2ded220";
+}
+#endif // XP2 scaffold

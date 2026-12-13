@@ -301,3 +301,303 @@ bool AdjustUnitGreatPeoplePointsPerKillStrength::Remove(ranged_operations::Actor
 }
 
 } // namespace c6::great_people
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityGreatPersonPointsModifier
+// XP2 pending 0x2435ab0
+c6::great_people::AdjustCityGreatPersonPointsModifier::~AdjustCityGreatPersonPointsModifier() {
+    throw "TODO: reconstruct 0x2435ab0";
+}
+// XP2 pending 0x2579cf0
+c6::great_people::AdjustCityGreatPersonPointsModifier::AdjustCityGreatPersonPointsModifier() {
+    throw "TODO: reconstruct 0x2579cf0";
+}
+// XP2 pending 0x23a2e30
+const char * c6::great_people::AdjustCityGreatPersonPointsModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2e30";
+}
+// XP2 pending 0x23a2e40
+void c6::great_people::AdjustCityGreatPersonPointsModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2e40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityHappinessGreatPerson
+// XP2 pending 0x24312e0
+c6::great_people::AdjustCityHappinessGreatPerson::~AdjustCityHappinessGreatPerson() {
+    throw "TODO: reconstruct 0x24312e0";
+}
+// XP2 pending 0x2473d10
+c6::great_people::AdjustCityHappinessGreatPerson::AdjustCityHappinessGreatPerson() {
+    throw "TODO: reconstruct 0x2473d10";
+}
+// XP2 pending 0x2346cd0
+const char * c6::great_people::AdjustCityHappinessGreatPerson::GetTypeName() {
+    throw "TODO: reconstruct 0x2346cd0";
+}
+// XP2 pending 0x2346ce0
+void c6::great_people::AdjustCityHappinessGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2346ce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictGreatPersonPoints
+// XP2 pending 0x2435de0
+c6::great_people::AdjustDistrictGreatPersonPoints::~AdjustDistrictGreatPersonPoints() {
+    throw "TODO: reconstruct 0x2435de0";
+}
+// XP2 pending 0x2581ed0
+c6::great_people::AdjustDistrictGreatPersonPoints::AdjustDistrictGreatPersonPoints() {
+    throw "TODO: reconstruct 0x2581ed0";
+}
+// XP2 pending 0x23a4a10
+const char * c6::great_people::AdjustDistrictGreatPersonPoints::GetTypeName() {
+    throw "TODO: reconstruct 0x23a4a10";
+}
+// XP2 pending 0x23a4a20
+void c6::great_people::AdjustDistrictGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a4a20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGreatPersonGuarantee
+// XP2 pending 0x2431de0
+c6::great_people::AdjustGreatPersonGuarantee::~AdjustGreatPersonGuarantee() {
+    throw "TODO: reconstruct 0x2431de0";
+}
+// XP2 pending 0x248e040
+c6::great_people::AdjustGreatPersonGuarantee::AdjustGreatPersonGuarantee() {
+    throw "TODO: reconstruct 0x248e040";
+}
+// XP2 pending 0x234cf70
+const char * c6::great_people::AdjustGreatPersonGuarantee::GetTypeName() {
+    throw "TODO: reconstruct 0x234cf70";
+}
+// XP2 pending 0x234cf80
+void c6::great_people::AdjustGreatPersonGuarantee::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234cf80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent
+// XP2 pending 0x2431e00
+c6::great_people::AdjustGreatPersonPatronageDiscountPercent::~AdjustGreatPersonPatronageDiscountPercent() {
+    throw "TODO: reconstruct 0x2431e00";
+}
+// XP2 pending 0x248e5a0
+c6::great_people::AdjustGreatPersonPatronageDiscountPercent::AdjustGreatPersonPatronageDiscountPercent() {
+    throw "TODO: reconstruct 0x248e5a0";
+}
+// XP2 pending 0x234d0a0
+const char * c6::great_people::AdjustGreatPersonPatronageDiscountPercent::GetTypeName() {
+    throw "TODO: reconstruct 0x234d0a0";
+}
+// XP2 pending 0x234d0b0
+void c6::great_people::AdjustGreatPersonPatronageDiscountPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234d0b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGreatPersonPointPercent
+// XP2 pending 0x2431e20
+c6::great_people::AdjustGreatPersonPointPercent::~AdjustGreatPersonPointPercent() {
+    throw "TODO: reconstruct 0x2431e20";
+}
+// XP2 pending 0x248eb00
+c6::great_people::AdjustGreatPersonPointPercent::AdjustGreatPersonPointPercent() {
+    throw "TODO: reconstruct 0x248eb00";
+}
+// XP2 pending 0x234d1c0
+const char * c6::great_people::AdjustGreatPersonPointPercent::GetTypeName() {
+    throw "TODO: reconstruct 0x234d1c0";
+}
+// XP2 pending 0x234d1d0
+void c6::great_people::AdjustGreatPersonPointPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234d1d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGreatPersonPoints
+// XP2 pending 0x2431e40
+c6::great_people::AdjustGreatPersonPoints::~AdjustGreatPersonPoints() {
+    throw "TODO: reconstruct 0x2431e40";
+}
+// XP2 pending 0x248f090
+c6::great_people::AdjustGreatPersonPoints::AdjustGreatPersonPoints() {
+    throw "TODO: reconstruct 0x248f090";
+}
+// XP2 pending 0x234d2e0
+const char * c6::great_people::AdjustGreatPersonPoints::GetTypeName() {
+    throw "TODO: reconstruct 0x234d2e0";
+}
+// XP2 pending 0x234d2f0
+void c6::great_people::AdjustGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234d2f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGreatPersonPointsRefundPercent
+// XP2 pending 0x2431e60
+c6::great_people::AdjustGreatPersonPointsRefundPercent::~AdjustGreatPersonPointsRefundPercent() {
+    throw "TODO: reconstruct 0x2431e60";
+}
+// XP2 pending 0x248f600
+c6::great_people::AdjustGreatPersonPointsRefundPercent::AdjustGreatPersonPointsRefundPercent() {
+    throw "TODO: reconstruct 0x248f600";
+}
+// XP2 pending 0x234d460
+const char * c6::great_people::AdjustGreatPersonPointsRefundPercent::GetTypeName() {
+    throw "TODO: reconstruct 0x234d460";
+}
+// XP2 pending 0x234d470
+void c6::great_people::AdjustGreatPersonPointsRefundPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234d470";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustNoGreatPersonPoints
+// XP2 pending 0x2437bc0
+c6::great_people::AdjustNoGreatPersonPoints::~AdjustNoGreatPersonPoints() {
+    throw "TODO: reconstruct 0x2437bc0";
+}
+// XP2 pending 0x25f9410
+c6::great_people::AdjustNoGreatPersonPoints::AdjustNoGreatPersonPoints() {
+    throw "TODO: reconstruct 0x25f9410";
+}
+// XP2 pending 0x23d2290
+const char * c6::great_people::AdjustNoGreatPersonPoints::GetTypeName() {
+    throw "TODO: reconstruct 0x23d2290";
+}
+// XP2 pending 0x23d22a0
+void c6::great_people::AdjustNoGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d22a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints
+// XP2 pending 0x2432080
+c6::great_people::AdjustPlayerFreeGreatPersonPoints::~AdjustPlayerFreeGreatPersonPoints() {
+    throw "TODO: reconstruct 0x2432080";
+}
+// XP2 pending 0x24951a0
+c6::great_people::AdjustPlayerFreeGreatPersonPoints::AdjustPlayerFreeGreatPersonPoints() {
+    throw "TODO: reconstruct 0x24951a0";
+}
+// XP2 pending 0x234e770
+const char * c6::great_people::AdjustPlayerFreeGreatPersonPoints::GetTypeName() {
+    throw "TODO: reconstruct 0x234e770";
+}
+// XP2 pending 0x234e780
+void c6::great_people::AdjustPlayerFreeGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e780";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson
+// XP2 pending 0x2432740
+c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::~AdjustPlayerYieldModifierPerEarnedGreatPerson() {
+    throw "TODO: reconstruct 0x2432740";
+}
+// XP2 pending 0x24a60d0
+c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::AdjustPlayerYieldModifierPerEarnedGreatPerson() {
+    throw "TODO: reconstruct 0x24a60d0";
+}
+// XP2 pending 0x2352af0
+const char * c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName() {
+    throw "TODO: reconstruct 0x2352af0";
+}
+// XP2 pending 0x2352b00
+void c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2352b00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill
+// XP2 pending 0x2433080
+c6::great_people::AdjustUnitGreatPeoplePointsPerKill::~AdjustUnitGreatPeoplePointsPerKill() {
+    throw "TODO: reconstruct 0x2433080";
+}
+// XP2 pending 0x24bb2b0
+c6::great_people::AdjustUnitGreatPeoplePointsPerKill::AdjustUnitGreatPeoplePointsPerKill() {
+    throw "TODO: reconstruct 0x24bb2b0";
+}
+// XP2 pending 0x2357cf0
+const char * c6::great_people::AdjustUnitGreatPeoplePointsPerKill::GetTypeName() {
+    throw "TODO: reconstruct 0x2357cf0";
+}
+// XP2 pending 0x2357d00
+void c6::great_people::AdjustUnitGreatPeoplePointsPerKill::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2357d00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength
+// XP2 pending 0x24330a0
+c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::~AdjustUnitGreatPeoplePointsPerKillStrength() {
+    throw "TODO: reconstruct 0x24330a0";
+}
+// XP2 pending 0x24bb810
+c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::AdjustUnitGreatPeoplePointsPerKillStrength() {
+    throw "TODO: reconstruct 0x24bb810";
+}
+// XP2 pending 0x2357e60
+const char * c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName() {
+    throw "TODO: reconstruct 0x2357e60";
+}
+// XP2 pending 0x2357e70
+void c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2357e70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitGreatPersonCharges
+// XP2 pending 0x24330c0
+c6::great_people::AdjustUnitGreatPersonCharges::~AdjustUnitGreatPersonCharges() {
+    throw "TODO: reconstruct 0x24330c0";
+}
+// XP2 pending 0x24bbd70
+c6::great_people::AdjustUnitGreatPersonCharges::AdjustUnitGreatPersonCharges() {
+    throw "TODO: reconstruct 0x24bbd70";
+}
+// XP2 pending 0x2357f80
+const char * c6::great_people::AdjustUnitGreatPersonCharges::GetTypeName() {
+    throw "TODO: reconstruct 0x2357f80";
+}
+// XP2 pending 0x2357f90
+void c6::great_people::AdjustUnitGreatPersonCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2357f90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeGreatPersonClassInCity
+// XP2 pending 0x24344d0
+c6::great_people::GrantFreeGreatPersonClassInCity::~GrantFreeGreatPersonClassInCity() {
+    throw "TODO: reconstruct 0x24344d0";
+}
+// XP2 pending 0x24e6030
+c6::great_people::GrantFreeGreatPersonClassInCity::GrantFreeGreatPersonClassInCity() {
+    throw "TODO: reconstruct 0x24e6030";
+}
+// XP2 pending 0x236ab40
+const char * c6::great_people::GrantFreeGreatPersonClassInCity::GetTypeName() {
+    throw "TODO: reconstruct 0x236ab40";
+}
+// XP2 pending 0x236ab50
+void c6::great_people::GrantFreeGreatPersonClassInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236ab50";
+}
+#endif // XP2 scaffold

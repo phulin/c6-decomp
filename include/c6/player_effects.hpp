@@ -28,6 +28,19 @@ struct AdjustDistrictAirSlots {
     bool Initialize(const Arguments&);
     bool Apply(DistrictWork&) const;
     bool Remove(DistrictWork&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictAirSlots
+public:
+    // XP2 declaration 0x2431860
+    virtual ~AdjustDistrictAirSlots();  // virtual slot 0
+    // XP2 declaration 0x2480e30
+    AdjustDistrictAirSlots();
+    // XP2 declaration 0x234a0c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234a0d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GrantAirSlots {
@@ -35,12 +48,38 @@ struct GrantAirSlots {
     bool Initialize(const Arguments&);
     bool Apply(RebaseMember&) const;
     bool Remove(RebaseMember&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantAirSlots
+public:
+    // XP2 declaration 0x2434350
+    virtual ~GrantAirSlots();  // virtual slot 0
+    // XP2 declaration 0x24e1f00
+    GrantAirSlots();
+    // XP2 declaration 0x23699e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23699f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct CityRecommissionReactor {
     bool Initialize() const;
     bool Apply(const found_city::Record&, world::Fallout&) const;
     bool Remove(const found_city::Record&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityRecommissionReactor
+public:
+    // XP2 declaration 0x2438850
+    virtual ~CityRecommissionReactor();  // virtual slot 0
+    // XP2 declaration 0x2618430
+    CityRecommissionReactor();
+    // XP2 declaration 0x23d98e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d98f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerRandomEventsAvoided {
@@ -48,6 +87,19 @@ struct AdjustPlayerRandomEventsAvoided {
     bool Initialize(const Arguments&);
     bool Apply(Player&) const;
     bool Remove(Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerRandomEventsAvoided
+public:
+    // XP2 declaration 0x2437f40
+    virtual ~AdjustPlayerRandomEventsAvoided();  // virtual slot 0
+    // XP2 declaration 0x26025d0
+    AdjustPlayerRandomEventsAvoided();
+    // XP2 declaration 0x23d4220
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d4230
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerTerrainWorkImpassableModifier {
@@ -56,6 +108,19 @@ struct AdjustPlayerTerrainWorkImpassableModifier {
     bool Initialize(const Arguments&);
     bool Apply(Player&) const;
     bool Remove(Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier
+public:
+    // XP2 declaration 0x24380c0
+    virtual ~AdjustPlayerTerrainWorkImpassableModifier();  // virtual slot 0
+    // XP2 declaration 0x2606700
+    AdjustPlayerTerrainWorkImpassableModifier();
+    // XP2 declaration 0x23d53f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d5400
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustRandomEventNoUnitDamage {
@@ -64,6 +129,19 @@ struct AdjustRandomEventNoUnitDamage {
     bool Initialize(const Arguments&);
     bool Apply(Player&, const Player::EventIndex& = {}) const;
     bool Remove(Player&, const Player::EventIndex& = {}) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRandomEventNoUnitDamage
+public:
+    // XP2 declaration 0x2438220
+    virtual ~AdjustRandomEventNoUnitDamage();  // virtual slot 0
+    // XP2 declaration 0x260a220
+    AdjustRandomEventNoUnitDamage();
+    // XP2 declaration 0x23d63d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d63e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustRandomEventModifiedDamageOpposingPlayer {
@@ -71,6 +149,19 @@ struct AdjustRandomEventModifiedDamageOpposingPlayer {
     bool Initialize(const Arguments&);
     bool Apply(Player&, const Player::EventIndex& = {}) const;
     bool Remove(Player&, const Player::EventIndex& = {}) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer
+public:
+    // XP2 declaration 0x2438200
+    virtual ~AdjustRandomEventModifiedDamageOpposingPlayer();  // virtual slot 0
+    // XP2 declaration 0x2609cc0
+    AdjustRandomEventModifiedDamageOpposingPlayer();
+    // XP2 declaration 0x23d62b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d62c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustCO2GenerationReduction {
@@ -78,6 +169,19 @@ struct AdjustCO2GenerationReduction {
     bool Initialize(const Arguments&);
     bool Apply(Player&) const;
     bool Remove(Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCO2GenerationReduction
+public:
+    // XP2 declaration 0x2437530
+    virtual ~AdjustCO2GenerationReduction();  // virtual slot 0
+    // XP2 declaration 0x25e7f40
+    AdjustCO2GenerationReduction();
+    // XP2 declaration 0x23ce2f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ce300
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::player_effects

@@ -861,3 +861,247 @@ bool Manager::CreateHero(Int player, Int hero, PlotCoord location, Int building)
 
 } // namespace heroes
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Game::HeroesManager
+// XP2 pending 0x2654b60
+const GameCore::Game::HeroesManager & c6::heroes::Manager::Get() {
+    throw "TODO: reconstruct 0x2654b60";
+}
+// XP2 pending 0x2654c20
+GameCore::Game::HeroesManager * c6::heroes::Manager::CreateComponent() {
+    throw "TODO: reconstruct 0x2654c20";
+}
+// XP2 pending 0x2654c90
+c6::heroes::Manager::Manager() {
+    throw "TODO: reconstruct 0x2654c90";
+}
+// XP2 pending 0x26550c0
+c6::heroes::Manager::~Manager() {
+    throw "TODO: reconstruct 0x26550c0";
+}
+// XP2 pending 0x26551e0
+c6::heroes::Manager::~Manager() {
+    throw "TODO: reconstruct 0x26551e0";
+}
+// XP2 pending 0x2655220
+void c6::heroes::Manager::Initialize(GameCore::Game::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2655220";
+}
+// XP2 pending 0x2655da0
+void c6::heroes::Manager::Uninitialize() {
+    throw "TODO: reconstruct 0x2655da0";
+}
+// XP2 pending 0x2656090
+const GameCore::Game::Instance * c6::heroes::Manager::GetParent() const {
+    throw "TODO: reconstruct 0x2656090";
+}
+// XP2 pending 0x26560a0
+GameCore::Game::Instance * c6::heroes::Manager::EditParent() {
+    throw "TODO: reconstruct 0x26560a0";
+}
+// XP2 pending 0x2657a00
+void c6::heroes::Manager::LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerTypes ePlayer, String::Basic sEvent) const {
+    throw "TODO: reconstruct 0x2657a00";
+}
+// XP2 pending 0x2658c00
+bool c6::heroes::Manager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const {
+    throw "TODO: reconstruct 0x2658c00";
+}
+// XP2 pending 0x2659750
+bool c6::heroes::Manager::TryAddHeroArtifactToBuilding(GameCore::Unit::Instance * pkUnit) {
+    throw "TODO: reconstruct 0x2659750";
+}
+// XP2 pending 0x2659c60
+bool c6::heroes::Manager::CanStartCommand(const uint32 uiCommandHash, const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults) {
+    throw "TODO: reconstruct 0x2659c60";
+}
+// XP2 pending 0x2658660
+bool c6::heroes::Manager::CanResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit) {
+    throw "TODO: reconstruct 0x2658660";
+}
+// XP2 pending 0x26586f0
+void c6::heroes::Manager::ResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit, const GameCore::PlotCoord & kLocation, int iPreCombatDamage) {
+    throw "TODO: reconstruct 0x26586f0";
+}
+// XP2 pending 0x2655360
+void c6::heroes::Manager::SubscribeToSignals() {
+    throw "TODO: reconstruct 0x2655360";
+}
+// XP2 pending 0x2655df0
+void c6::heroes::Manager::UnsubscribeFromSignals() {
+    throw "TODO: reconstruct 0x2655df0";
+}
+// XP2 pending 0x2658530
+void c6::heroes::Manager::OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::Player::Instance * pkSecondPlayer) {
+    throw "TODO: reconstruct 0x2658530";
+}
+// XP2 pending 0x26585d0
+void c6::heroes::Manager::OnPlayerGaveInfluenceToken(GameCore::Player::Instance * pkFromPlayer, GameCore::Player::Instance * pkToPlayer, int iTokensReceived) {
+    throw "TODO: reconstruct 0x26585d0";
+}
+// XP2 pending 0x2657370
+void c6::heroes::Manager::OnArtifactExtracted(GameCore::Unit::Instance * pkUnit, GameCore::Map::Plot::Instance * pkPlot, GameCore::GreatWorkTypes eGreatWork) {
+    throw "TODO: reconstruct 0x2657370";
+}
+// XP2 pending 0x2657600
+void c6::heroes::Manager::OnUnitFindWonder(const GameCore::Unit::Instance * pkViewingUnit, GameCore::FeatureTypes eNaturalWonderFeature, GameCore::PlotCoord kLocation) {
+    throw "TODO: reconstruct 0x2657600";
+}
+// XP2 pending 0x2657720
+void c6::heroes::Manager::OnUnitFindNewContinent(const GameCore::Unit::Instance * pkViewingUnit, GameCore::ContinentTypes eContinent) {
+    throw "TODO: reconstruct 0x2657720";
+}
+// XP2 pending 0x2657840
+void c6::heroes::Manager::OnCheckNewFaithPurchases(GameCore::PlayerTypes ePlayer, GameCore::FixedPoint xNewFaithTotal, GameCore::FixedPoint xOldFaithTotal) {
+    throw "TODO: reconstruct 0x2657840";
+}
+// XP2 pending 0x2655c50
+void c6::heroes::Manager::InitializeLogging() {
+    throw "TODO: reconstruct 0x2655c50";
+}
+// XP2 pending 0x2657c60
+void c6::heroes::Manager::SendHeroClaimedByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
+    throw "TODO: reconstruct 0x2657c60";
+}
+// XP2 pending 0x2658930
+void c6::heroes::Manager::SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
+    throw "TODO: reconstruct 0x2658930";
+}
+// XP2 pending 0x2658210
+void c6::heroes::Manager::SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const {
+    throw "TODO: reconstruct 0x2658210";
+}
+// XP2 pending 0x2658840
+void c6::heroes::Manager::SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const {
+    throw "TODO: reconstruct 0x2658840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::HeroesManager::HeroTrackingData
+// XP2 pending 0x265a680
+GameCore::Game::HeroesManager::HeroTrackingData::HeroTrackingData() {
+    throw "TODO: reconstruct 0x265a680";
+}
+// XP2 pending 0x265a700
+GameCore::Game::HeroesManager::HeroTrackingData::~HeroTrackingData() {
+    throw "TODO: reconstruct 0x265a700";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::HeroesManager::PlayerHeroesTrackingData
+// XP2 pending 0x265a630
+GameCore::Game::HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData() {
+    throw "TODO: reconstruct 0x265a630";
+}
+// XP2 pending 0x265a670
+GameCore::Game::HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() {
+    throw "TODO: reconstruct 0x265a670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::HeroClaimData
+// XP2 pending 0x269df60
+AutoVariableString c6::heroes::Claim::toString() const {
+    throw "TODO: reconstruct 0x269df60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Heroes
+// XP2 pending 0x269b610
+c6::heroes::Player::Player(GameCore::Player::Instance * pkParent) {
+    throw "TODO: reconstruct 0x269b610";
+}
+// XP2 pending 0x269b910
+c6::heroes::Player::~Player() {
+    throw "TODO: reconstruct 0x269b910";
+}
+// XP2 pending 0x269b9a0
+void c6::heroes::Player::Initialize(GameCore::Player::Instance * pkPlayer) {
+    throw "TODO: reconstruct 0x269b9a0";
+}
+// XP2 pending 0x269bdb0
+void c6::heroes::Player::Uninitialize() {
+    throw "TODO: reconstruct 0x269bdb0";
+}
+// XP2 pending 0x265b010
+GameCore::Player::HeroDiscoveryWeightArray c6::heroes::Player::GetDiscoveryOrder() const {
+    throw "TODO: reconstruct 0x265b010";
+}
+// XP2 pending 0x269c3c0
+String::Basic c6::heroes::Player::DiscoveryOrderToString() const {
+    throw "TODO: reconstruct 0x269c3c0";
+}
+// XP2 pending 0x269cad0
+bool c6::heroes::Player::AIAttemptDiscoverHero() {
+    throw "TODO: reconstruct 0x269cad0";
+}
+// XP2 pending 0x269cf90
+GameCore::HeroClassTypes c6::heroes::Player::InfluenceCityStateAttemptDiscoverHero(GameCore::Player::Instance * pkToPlayer, bool bForce) {
+    throw "TODO: reconstruct 0x269cf90";
+}
+// XP2 pending 0x269d7f0
+bool c6::heroes::Player::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
+    throw "TODO: reconstruct 0x269d7f0";
+}
+// XP2 pending 0x269bb90
+void c6::heroes::Player::SubscribeToSignals() {
+    throw "TODO: reconstruct 0x269bb90";
+}
+// XP2 pending 0x269be30
+void c6::heroes::Player::UnsubscribeFromSignals() {
+    throw "TODO: reconstruct 0x269be30";
+}
+// XP2 pending 0x269da30
+void c6::heroes::Player::OnPlayerInitialized(GameCore::Player::Instance * pkPlayer) {
+    throw "TODO: reconstruct 0x269da30";
+}
+// XP2 pending 0x269da70
+void c6::heroes::Player::OnPlayerPropertyChanged(const GameCore::Player::Instance * pkPlayer, uint uiKey, int iDelta) {
+    throw "TODO: reconstruct 0x269da70";
+}
+// XP2 pending 0x269dc40
+void c6::heroes::Player::OnCityPropertyChanged(const GameCore::City::Instance * pkCity, uint uiKey, int iDelta) {
+    throw "TODO: reconstruct 0x269dc40";
+}
+// XP2 pending 0x269de80
+void c6::heroes::Player::OnBuildingConstructed(GameCore::City::Instance * pkCity, GameCore::BuildingTypes eBuilding, int iPlotIndex, bool bOriginalConstruction) {
+    throw "TODO: reconstruct 0x269de80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Hero
+// XP2 pending 0x265af40
+c6::heroes::RosterHero::RosterHero(const GameCore::Unit::Hero &) {
+    throw "TODO: reconstruct 0x265af40";
+}
+// XP2 pending 0x265afb0
+c6::heroes::RosterHero::~RosterHero() {
+    throw "TODO: reconstruct 0x265afb0";
+}
+// XP2 pending 0x2c2d5d0
+GameCore::Unit::Hero & c6::heroes::RosterHero::operator=(const GameCore::Unit::Hero &) {
+    throw "TODO: reconstruct 0x2c2d5d0";
+}
+// XP2 pending 0x2c40820
+GameCore::Unit::Hero & c6::heroes::RosterHero::operator=(GameCore::Unit::Hero &&) {
+    throw "TODO: reconstruct 0x2c40820";
+}
+// XP2 pending 0x2c1bbe0
+c6::heroes::RosterHero::RosterHero() {
+    throw "TODO: reconstruct 0x2c1bbe0";
+}
+// XP2 pending 0x265b2c0
+const GameCore::Unit::Instance * c6::heroes::RosterHero::GetUnit() const {
+    throw "TODO: reconstruct 0x265b2c0";
+}
+// XP2 pending 0x2c1bd40
+AutoVariableString c6::heroes::RosterHero::toString() const {
+    throw "TODO: reconstruct 0x2c1bd40";
+}
+#endif // XP2 scaffold

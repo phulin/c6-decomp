@@ -61,6 +61,22 @@ struct PlacementRules final : Component {
 
 private:
     [[nodiscard]] bool Reject(const Options&, Id owner) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Placement::Instance
+public:
+    // XP2 declaration 0x2bf10a0
+    virtual ~PlacementRules();  // virtual slot 0
+    // XP2 declaration 0x2bef120
+    PlacementRules();
+    // XP2 declaration 0x2bef0f0
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bef110
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2bef330
+    virtual void Uninitialize();  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 } // namespace c6::components

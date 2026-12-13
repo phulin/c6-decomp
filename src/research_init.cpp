@@ -1079,3 +1079,195 @@ void BoostManager::CivicAcquired(Int owner, civics::CivicId id) const {
 }
 
 } // namespace c6::research
+
+#if 0 // XP2 scaffold
+// GameCore::Boost::Manager
+// XP2 pending 0x2849900
+c6::research::BoostManager::BoostManager() {
+    throw "TODO: reconstruct 0x2849900";
+}
+// XP2 pending 0x2849d10
+c6::research::BoostManager::~BoostManager() {
+    throw "TODO: reconstruct 0x2849d10";
+}
+// XP2 pending 0x2849d40
+c6::research::BoostManager::~BoostManager() {
+    throw "TODO: reconstruct 0x2849d40";
+}
+// XP2 pending 0x283ea20
+const GameCore::Boost::Manager & c6::research::BoostManager::Get() {
+    throw "TODO: reconstruct 0x283ea20";
+}
+// XP2 pending 0x283ea40
+GameCore::Boost::Manager & c6::research::BoostManager::Edit() {
+    throw "TODO: reconstruct 0x283ea40";
+}
+// XP2 pending 0x283ea60
+void c6::research::BoostManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x283ea60";
+}
+// XP2 pending 0x283eae0
+GameCore::Boost::Manager * c6::research::BoostManager::CreateComponent() {
+    throw "TODO: reconstruct 0x283eae0";
+}
+// XP2 pending 0x283eb70
+const GameCore::Game::Instance & c6::research::BoostManager::GetParent() const {
+    throw "TODO: reconstruct 0x283eb70";
+}
+// XP2 pending 0x283eb80
+GameCore::Game::Instance & c6::research::BoostManager::EditParent() {
+    throw "TODO: reconstruct 0x283eb80";
+}
+// XP2 pending 0x2842da0
+void c6::research::BoostManager::CheckAirbaseForeignContinent(const GameCore::Map::Plot::Instance * plot, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2842da0";
+}
+// XP2 pending 0x2842ed0
+void c6::research::BoostManager::CheckCoastalCity(const GameCore::City::Instance * city, bool bCopiedCity, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2842ed0";
+}
+// XP2 pending 0x2843050
+void c6::research::BoostManager::CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843050";
+}
+// XP2 pending 0x2843100
+void c6::research::BoostManager::CheckGoldProfit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843100";
+}
+// XP2 pending 0x2843160
+void c6::research::BoostManager::CheckGreatPersonCount(const GameCore::Unit::Instance * unit, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843160";
+}
+// XP2 pending 0x2843570
+void c6::research::BoostManager::CheckNumBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843570";
+}
+// XP2 pending 0x2843620
+void c6::research::BoostManager::CheckBuildingMountain(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843620";
+}
+// XP2 pending 0x2843750
+void c6::research::BoostManager::CheckDistrictMinAppeal(const GameCore::District::Instance * district, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843750";
+}
+// XP2 pending 0x2843940
+void c6::research::BoostManager::CheckNumImprovements(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes eImprovement, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843940";
+}
+// XP2 pending 0x2843af0
+void c6::research::BoostManager::CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843af0";
+}
+// XP2 pending 0x2843b50
+void c6::research::BoostManager::CheckNumThemedBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843b50";
+}
+// XP2 pending 0x2843c30
+void c6::research::BoostManager::CheckNumWonders(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843c30";
+}
+// XP2 pending 0x2843c90
+void c6::research::BoostManager::CheckWonderPastEra(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843c90";
+}
+// XP2 pending 0x2843d60
+void c6::research::BoostManager::CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843d60";
+}
+// XP2 pending 0x2843fb0
+void c6::research::BoostManager::CheckNumCityStatesSuzerain(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2843fb0";
+}
+// XP2 pending 0x2844070
+void c6::research::BoostManager::CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844070";
+}
+// XP2 pending 0x28440a0
+void c6::research::BoostManager::CheckNumCitiesFollowingYourReligion(GameCore::ReligionTypes religion, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x28440a0";
+}
+// XP2 pending 0x2844120
+void c6::research::BoostManager::CheckTurnNumber(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844120";
+}
+// XP2 pending 0x2844180
+void c6::research::BoostManager::CheckResourceRevealed(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844180";
+}
+// XP2 pending 0x2844300
+void c6::research::BoostManager::CheckUnitAndImprovement(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844300";
+}
+// XP2 pending 0x28444b0
+void c6::research::BoostManager::OnBuildingConstructed(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x28444b0";
+}
+// XP2 pending 0x2844750
+void c6::research::BoostManager::OnAllianceDeclared(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844750";
+}
+// XP2 pending 0x28447e0
+void c6::research::BoostManager::OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x28447e0";
+}
+// XP2 pending 0x2844690
+void c6::research::BoostManager::OnDOW(const GameCore::Player::Instance * pInitiator, const GameCore::Player::Instance * pTarget, GameCore::WarTypes eWarType, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844690";
+}
+// XP2 pending 0x2844c20
+void c6::research::BoostManager::OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844c20";
+}
+// XP2 pending 0x2844e70
+void c6::research::BoostManager::OnHaveMajorityReligion(GameCore::City::Instance * city, GameCore::ReligionTypes eReligion, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844e70";
+}
+// XP2 pending 0x2844ec0
+void c6::research::BoostManager::OnContinentDiscovered(GameCore::PlayerTypes player, GameCore::ContinentTypes continent, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844ec0";
+}
+// XP2 pending 0x2844f00
+void c6::research::BoostManager::HaveAllianceLevelNum(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2844f00";
+}
+// XP2 pending 0x2845060
+void c6::research::BoostManager::CheckGovernmentTier(GameCore::Player::Instance * pPlayer, GameCore::GovernmentTypes eGovernment, const GameCore::Definition::BoostReference & kBoost) {
+    throw "TODO: reconstruct 0x2845060";
+}
+// XP2 pending 0x2842390
+void c6::research::BoostManager::PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted) {
+    throw "TODO: reconstruct 0x2842390";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>
+// XP2 pending 0x297ac90
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x297ac90";
+}
+// XP2 pending 0x297ae60
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x297ae60";
+}
+// XP2 pending 0x297ad10
+unsigned int GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::push_back(const FixedPointT<8> & element, int iWeight) {
+    throw "TODO: reconstruct 0x297ad10";
+}
+// XP2 pending 0x297ad60
+int GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::size() const {
+    throw "TODO: reconstruct 0x297ad60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement
+// XP2 pending 0x297f860
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x297f860";
+}
+// XP2 pending 0x297f9f0
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x297f9f0";
+}
+#endif // XP2 scaffold

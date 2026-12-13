@@ -480,3 +480,363 @@ bool GrantUnitNaturalWonderYield::Remove(const StartingUnit&) const { return fal
 bool GrantUnitNaturalWonderYield::SupportsRemove() const { return false; }
 
 } // namespace c6::movement
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddMountainPortal
+// XP2 pending 0x24372c0
+c6::movement::AddMountainPortal::~AddMountainPortal() {
+    throw "TODO: reconstruct 0x24372c0";
+}
+// XP2 pending 0x25e1e40
+c6::movement::AddMountainPortal::AddMountainPortal() {
+    throw "TODO: reconstruct 0x25e1e40";
+}
+// XP2 pending 0x23cc990
+const char * c6::movement::AddMountainPortal::GetTypeName() {
+    throw "TODO: reconstruct 0x23cc990";
+}
+// XP2 pending 0x23cc9a0
+void c6::movement::AddMountainPortal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cc9a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustEmbarkedUnitMovement
+// XP2 pending 0x2431ac0
+c6::movement::AdjustEmbarkedUnitMovement::~AdjustEmbarkedUnitMovement() {
+    throw "TODO: reconstruct 0x2431ac0";
+}
+// XP2 pending 0x2487470
+c6::movement::AdjustEmbarkedUnitMovement::AdjustEmbarkedUnitMovement() {
+    throw "TODO: reconstruct 0x2487470";
+}
+// XP2 pending 0x234b4e0
+const char * c6::movement::AdjustEmbarkedUnitMovement::GetTypeName() {
+    throw "TODO: reconstruct 0x234b4e0";
+}
+// XP2 pending 0x234b4f0
+void c6::movement::AdjustEmbarkedUnitMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234b4f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitAttackAndMove
+// XP2 pending 0x2432b90
+c6::movement::AdjustUnitAttackAndMove::~AdjustUnitAttackAndMove() {
+    throw "TODO: reconstruct 0x2432b90";
+}
+// XP2 pending 0x24b0680
+c6::movement::AdjustUnitAttackAndMove::AdjustUnitAttackAndMove() {
+    throw "TODO: reconstruct 0x24b0680";
+}
+// XP2 pending 0x2355330
+const char * c6::movement::AdjustUnitAttackAndMove::GetTypeName() {
+    throw "TODO: reconstruct 0x2355330";
+}
+// XP2 pending 0x2355340
+void c6::movement::AdjustUnitAttackAndMove::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2355340";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitExertZoc
+// XP2 pending 0x2432f10
+c6::movement::AdjustUnitExertZoc::~AdjustUnitExertZoc() {
+    throw "TODO: reconstruct 0x2432f10";
+}
+// XP2 pending 0x24b7cf0
+c6::movement::AdjustUnitExertZoc::AdjustUnitExertZoc() {
+    throw "TODO: reconstruct 0x24b7cf0";
+}
+// XP2 pending 0x23573d0
+const char * c6::movement::AdjustUnitExertZoc::GetTypeName() {
+    throw "TODO: reconstruct 0x23573d0";
+}
+// XP2 pending 0x23573e0
+void c6::movement::AdjustUnitExertZoc::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23573e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitHiddenVisibility
+// XP2 pending 0x2433140
+c6::movement::AdjustUnitHiddenVisibility::~AdjustUnitHiddenVisibility() {
+    throw "TODO: reconstruct 0x2433140";
+}
+// XP2 pending 0x24bd2f0
+c6::movement::AdjustUnitHiddenVisibility::AdjustUnitHiddenVisibility() {
+    throw "TODO: reconstruct 0x24bd2f0";
+}
+// XP2 pending 0x2358680
+const char * c6::movement::AdjustUnitHiddenVisibility::GetTypeName() {
+    throw "TODO: reconstruct 0x2358680";
+}
+// XP2 pending 0x2358690
+void c6::movement::AdjustUnitHiddenVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2358690";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitIgnoreTerrainCost
+// XP2 pending 0x2433200
+c6::movement::AdjustUnitIgnoreTerrainCost::~AdjustUnitIgnoreTerrainCost() {
+    throw "TODO: reconstruct 0x2433200";
+}
+// XP2 pending 0x24bf330
+c6::movement::AdjustUnitIgnoreTerrainCost::AdjustUnitIgnoreTerrainCost() {
+    throw "TODO: reconstruct 0x24bf330";
+}
+// XP2 pending 0x2358c00
+const char * c6::movement::AdjustUnitIgnoreTerrainCost::GetTypeName() {
+    throw "TODO: reconstruct 0x2358c00";
+}
+// XP2 pending 0x2358c10
+void c6::movement::AdjustUnitIgnoreTerrainCost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2358c10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitIgnoreZoc
+// XP2 pending 0x2433220
+c6::movement::AdjustUnitIgnoreZoc::~AdjustUnitIgnoreZoc() {
+    throw "TODO: reconstruct 0x2433220";
+}
+// XP2 pending 0x24bf8a0
+c6::movement::AdjustUnitIgnoreZoc::AdjustUnitIgnoreZoc() {
+    throw "TODO: reconstruct 0x24bf8a0";
+}
+// XP2 pending 0x2359240
+const char * c6::movement::AdjustUnitIgnoreZoc::GetTypeName() {
+    throw "TODO: reconstruct 0x2359240";
+}
+// XP2 pending 0x2359250
+void c6::movement::AdjustUnitIgnoreZoc::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2359250";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitMoveAndAttack
+// XP2 pending 0x2433330
+c6::movement::AdjustUnitMoveAndAttack::~AdjustUnitMoveAndAttack() {
+    throw "TODO: reconstruct 0x2433330";
+}
+// XP2 pending 0x24c1e40
+c6::movement::AdjustUnitMoveAndAttack::AdjustUnitMoveAndAttack() {
+    throw "TODO: reconstruct 0x24c1e40";
+}
+// XP2 pending 0x23598d0
+const char * c6::movement::AdjustUnitMoveAndAttack::GetTypeName() {
+    throw "TODO: reconstruct 0x23598d0";
+}
+// XP2 pending 0x23598e0
+void c6::movement::AdjustUnitMoveAndAttack::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23598e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitSeaMovement
+// XP2 pending 0x2433640
+c6::movement::AdjustUnitSeaMovement::~AdjustUnitSeaMovement() {
+    throw "TODO: reconstruct 0x2433640";
+}
+// XP2 pending 0x24c7ad0
+c6::movement::AdjustUnitSeaMovement::AdjustUnitSeaMovement() {
+    throw "TODO: reconstruct 0x24c7ad0";
+}
+// XP2 pending 0x235b100
+const char * c6::movement::AdjustUnitSeaMovement::GetTypeName() {
+    throw "TODO: reconstruct 0x235b100";
+}
+// XP2 pending 0x235b110
+void c6::movement::AdjustUnitSeaMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235b110";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitSeeHidden
+// XP2 pending 0x2433660
+c6::movement::AdjustUnitSeeHidden::~AdjustUnitSeeHidden() {
+    throw "TODO: reconstruct 0x2433660";
+}
+// XP2 pending 0x24c8030
+c6::movement::AdjustUnitSeeHidden::AdjustUnitSeeHidden() {
+    throw "TODO: reconstruct 0x24c8030";
+}
+// XP2 pending 0x235b220
+const char * c6::movement::AdjustUnitSeeHidden::GetTypeName() {
+    throw "TODO: reconstruct 0x235b220";
+}
+// XP2 pending 0x235b230
+void c6::movement::AdjustUnitSeeHidden::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235b230";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitSeeThroughFeatures
+// XP2 pending 0x2433680
+c6::movement::AdjustUnitSeeThroughFeatures::~AdjustUnitSeeThroughFeatures() {
+    throw "TODO: reconstruct 0x2433680";
+}
+// XP2 pending 0x24c8590
+c6::movement::AdjustUnitSeeThroughFeatures::AdjustUnitSeeThroughFeatures() {
+    throw "TODO: reconstruct 0x24c8590";
+}
+// XP2 pending 0x235b2e0
+const char * c6::movement::AdjustUnitSeeThroughFeatures::GetTypeName() {
+    throw "TODO: reconstruct 0x235b2e0";
+}
+// XP2 pending 0x235b2f0
+void c6::movement::AdjustUnitSeeThroughFeatures::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235b2f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitSeeThroughTerrain
+// XP2 pending 0x24336a0
+c6::movement::AdjustUnitSeeThroughTerrain::~AdjustUnitSeeThroughTerrain() {
+    throw "TODO: reconstruct 0x24336a0";
+}
+// XP2 pending 0x24c8af0
+c6::movement::AdjustUnitSeeThroughTerrain::AdjustUnitSeeThroughTerrain() {
+    throw "TODO: reconstruct 0x24c8af0";
+}
+// XP2 pending 0x235b3b0
+const char * c6::movement::AdjustUnitSeeThroughTerrain::GetTypeName() {
+    throw "TODO: reconstruct 0x235b3b0";
+}
+// XP2 pending 0x235b3c0
+void c6::movement::AdjustUnitSeeThroughTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235b3c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitSight
+// XP2 pending 0x24336c0
+c6::movement::AdjustUnitSight::~AdjustUnitSight() {
+    throw "TODO: reconstruct 0x24336c0";
+}
+// XP2 pending 0x24c9050
+c6::movement::AdjustUnitSight::AdjustUnitSight() {
+    throw "TODO: reconstruct 0x24c9050";
+}
+// XP2 pending 0x235b480
+const char * c6::movement::AdjustUnitSight::GetTypeName() {
+    throw "TODO: reconstruct 0x235b480";
+}
+// XP2 pending 0x235b490
+void c6::movement::AdjustUnitSight::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235b490";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity
+// XP2 pending 0x24337c0
+c6::movement::AdjustUnitTradeRoutePlunderImmunity::~AdjustUnitTradeRoutePlunderImmunity() {
+    throw "TODO: reconstruct 0x24337c0";
+}
+// XP2 pending 0x24cab60
+c6::movement::AdjustUnitTradeRoutePlunderImmunity::AdjustUnitTradeRoutePlunderImmunity() {
+    throw "TODO: reconstruct 0x24cab60";
+}
+// XP2 pending 0x235bd10
+const char * c6::movement::AdjustUnitTradeRoutePlunderImmunity::GetTypeName() {
+    throw "TODO: reconstruct 0x235bd10";
+}
+// XP2 pending 0x235bd20
+void c6::movement::AdjustUnitTradeRoutePlunderImmunity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235bd20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitValidTerrain
+// XP2 pending 0x2436660
+c6::movement::AdjustUnitValidTerrain::~AdjustUnitValidTerrain() {
+    throw "TODO: reconstruct 0x2436660";
+}
+// XP2 pending 0x2596e50
+c6::movement::AdjustUnitValidTerrain::AdjustUnitValidTerrain() {
+    throw "TODO: reconstruct 0x2596e50";
+}
+// XP2 pending 0x23a9cd0
+const char * c6::movement::AdjustUnitValidTerrain::GetTypeName() {
+    throw "TODO: reconstruct 0x23a9cd0";
+}
+// XP2 pending 0x23a9ce0
+void c6::movement::AdjustUnitValidTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a9ce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantUnitFeatureYield
+// XP2 pending 0x2434970
+c6::movement::GrantUnitFeatureYield::~GrantUnitFeatureYield() {
+    throw "TODO: reconstruct 0x2434970";
+}
+// XP2 pending 0x24f0510
+c6::movement::GrantUnitFeatureYield::GrantUnitFeatureYield() {
+    throw "TODO: reconstruct 0x24f0510";
+}
+// XP2 pending 0x236dd80
+const char * c6::movement::GrantUnitFeatureYield::GetTypeName() {
+    throw "TODO: reconstruct 0x236dd80";
+}
+// XP2 pending 0x236dd90
+void c6::movement::GrantUnitFeatureYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236dd90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantUnitNaturalWonderYield
+// XP2 pending 0x24349b0
+c6::movement::GrantUnitNaturalWonderYield::~GrantUnitNaturalWonderYield() {
+    throw "TODO: reconstruct 0x24349b0";
+}
+// XP2 pending 0x24f0fd0
+c6::movement::GrantUnitNaturalWonderYield::GrantUnitNaturalWonderYield() {
+    throw "TODO: reconstruct 0x24f0fd0";
+}
+// XP2 pending 0x236e390
+const char * c6::movement::GrantUnitNaturalWonderYield::GetTypeName() {
+    throw "TODO: reconstruct 0x236e390";
+}
+// XP2 pending 0x236e3a0
+void c6::movement::GrantUnitNaturalWonderYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236e3a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantUnitTerrainYield
+// XP2 pending 0x24349d0
+c6::movement::GrantUnitTerrainYield::~GrantUnitTerrainYield() {
+    throw "TODO: reconstruct 0x24349d0";
+}
+// XP2 pending 0x24f1530
+c6::movement::GrantUnitTerrainYield::GrantUnitTerrainYield() {
+    throw "TODO: reconstruct 0x24f1530";
+}
+// XP2 pending 0x236e590
+const char * c6::movement::GrantUnitTerrainYield::GetTypeName() {
+    throw "TODO: reconstruct 0x236e590";
+}
+// XP2 pending 0x236e5a0
+void c6::movement::GrantUnitTerrainYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236e5a0";
+}
+#endif // XP2 scaffold

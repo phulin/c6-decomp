@@ -439,3 +439,55 @@ void XP2PlunderTradeRoute::Start(Actor& actor, const Command& cmd) {
 }
 
 } // namespace c6::trade_operations
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::Location1
+// XP2 pending 0x281fe00
+c6::trade_operations::MakeTradeRoute::ClassParameters::ClassParameters() {
+    throw "TODO: reconstruct 0x281fe00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::PlunderTradeRoute
+// XP2 pending 0x2d8e9f0
+c6::trade_operations::PlunderTradeRoute::~PlunderTradeRoute() {
+    throw "TODO: reconstruct 0x2d8e9f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::PlunderTradeRoute
+// XP2 pending 0x2d94100
+c6::trade_operations::XP2PlunderTradeRoute::~XP2PlunderTradeRoute() {
+    throw "TODO: reconstruct 0x2d94100";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::MakeTradeRoute
+// XP2 pending 0x2da11a0
+c6::trade_operations::MakeTradeRoute::~MakeTradeRoute() {
+    throw "TODO: reconstruct 0x2da11a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::MakeTradeRoute::ClassParameters
+// XP2 pending 0x2da1180
+c6::trade_operations::MakeTradeRoute::ClassParameters::~ClassParameters() {
+    throw "TODO: reconstruct 0x2da1180";
+}
+// XP2 pending 0x2da05f0
+AutoVariableString c6::trade_operations::MakeTradeRoute::ClassParameters::toString() const {
+    throw "TODO: reconstruct 0x2da05f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::MakeTradeRoute
+// XP2 pending 0x2dc6cb0
+c6::trade_operations::XP2MakeTradeRoute::~XP2MakeTradeRoute() {
+    throw "TODO: reconstruct 0x2dc6cb0";
+}
+#endif // XP2 scaffold

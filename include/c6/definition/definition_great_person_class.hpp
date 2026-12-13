@@ -1,0 +1,183 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GreatPersonClass
+namespace GameCore::Definition {
+class GreatPersonClass : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x22376a0
+    GreatPersonClass();
+    // XP2 declaration 0x227cb90
+    // XP2 declaration 0x227cc00
+    virtual ~GreatPersonClass();  // virtual slot 0
+    // No separate body
+    GreatPersonClass(const GameCore::Definition::GreatPersonClass &);
+    // No separate body
+    GreatPersonClass(GameCore::Definition::GreatPersonClass &&);
+    // No separate body
+    GameCore::Definition::GreatPersonClass & operator=(const GameCore::Definition::GreatPersonClass &);
+    // No separate body
+    GameCore::Definition::GreatPersonClass & operator=(GameCore::Definition::GreatPersonClass &&);
+    // XP2 declaration 0x2287690
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x22377b0
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x20a1080  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22d7810
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x20e2d20  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x20e2c60  stock catalog-id
+    const char * GetTypeName() const;
+    // No separate body
+    const char * GetActionIcon() const;
+    // XP2 declaration 0x21fc200
+    void SetActionIcon(const char * actionIcon);
+    // XP2 declaration 0x27581d0  stock definition
+    bool IsAvailableInTimeline() const;
+    // XP2 declaration 0x22377c0
+    void SetIsAvailableInTimeline(bool availableInTimeline);
+    // No separate body
+    const char * GetDistrictType() const;
+    // XP2 declaration 0x21fc220
+    void SetDistrictType(const char * districtType);
+    // XP2 declaration 0x29d41b0  stock definition
+    bool IsGenerateDuplicateIndividuals() const;
+    // XP2 declaration 0x22377d0
+    void SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals);
+    // XP2 declaration 0x26d76d0  stock definition
+    const char * GetGreatPersonClassType() const;
+    // XP2 declaration 0x29393b0  stock definition
+    uint32 GetGreatPersonClassTypeHash() const;
+    // XP2 declaration 0x21fc240
+    void SetGreatPersonClassType(const char * greatPersonClassType);
+    // XP2 declaration 0x2c970d0
+    const char * GetIconString() const;
+    // XP2 declaration 0x21fc280
+    void SetIconString(const char * iconString);
+    // XP2 declaration 0x2127c60  stock definition
+    GameCore::Optional<int> GetMaxPlayerInstances() const;
+    // XP2 declaration 0x22377e0
+    void SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances);
+    // XP2 declaration 0x28e11b0
+    const char * GetName() const;
+    // XP2 declaration 0x21fc2a0
+    void SetName(const char * name);
+    // No separate body
+    const char * GetPseudoYieldType() const;
+    // XP2 declaration 0x21fc2c0
+    void SetPseudoYieldType(const char * pseudoYieldType);
+    // No separate body
+    const char * GetUnitType() const;
+    // XP2 declaration 0x2429d60  stock definition
+    uint32 GetUnitTypeHash() const;
+    // XP2 declaration 0x21fc320
+    void SetUnitType(const char * unitType);
+    // XP2 declaration 0x29d4110  stock definition
+    const GameCore::Definition::District * GetDistrictReference() const;
+    // XP2 declaration 0x2295b80
+    void SetDistrictReference(const GameCore::Definition::District * districtReference);
+    // XP2 declaration 0x29d3cc0  stock definition
+    const GameCore::Definition::ExcludedGreatPersonClassReferenceCollection & GetExclusionReference() const;
+    // XP2 declaration 0x2295e60
+    void SetExclusionReference(GameCore::Definition::ExcludedGreatPersonClassReferenceCollection && exclusionReference);
+    // XP2 declaration 0x20ddcd0  stock definition
+    const GameCore::Definition::PseudoYield * GetPseudoYieldReference() const;
+    // XP2 declaration 0x2295f20
+    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
+    // XP2 declaration 0x29d3d30  stock definition
+    const GameCore::Definition::Unit * GetUnitReference() const;
+    // XP2 declaration 0x2295f50
+    void SetUnitReference(const GameCore::Definition::Unit * unitReference);
+    // XP2 declaration 0x231c6d0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_GreatPersonClassTypeHash;  // offset 0x18
+    uint32 m_UnitTypeHash;  // offset 0x1c
+    GameCore::Optional<int> m_MaxPlayerInstances;  // offset 0x20
+    String::Basic m_ActionIcon;  // offset 0x28
+    String::Basic m_DistrictType;  // offset 0x30
+    String::Basic m_GreatPersonClassType;  // offset 0x38
+    String::Basic m_IconString;  // offset 0x40
+    String::Basic m_Name;  // offset 0x48
+    String::Basic m_UnitType;  // offset 0x50
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PseudoYieldType;  // offset 0x58
+    bool m_AvailableInTimeline : 1;  // offset 0x68
+    bool m_GenerateDuplicateIndividuals : 1;  // offset 0x68
+    const GameCore::Definition::District * m_DistrictReference;  // offset 0x70
+    GameCore::Definition::ExcludedGreatPersonClassReferenceCollection m_ExclusionReference;  // offset 0x78
+    const GameCore::Definition::PseudoYield * m_PseudoYieldReference;  // offset 0x90
+    const GameCore::Definition::Unit * m_UnitReference;  // offset 0x98
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GreatPersonClassCollectionBuilder
+namespace GameCore::Definition {
+class GreatPersonClassCollectionBuilder {
+public:
+    // XP2 declaration 0x21fc360
+    static GameCore::Definition::GreatPersonClass * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x21fc570
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x21fc580
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GreatPersonClassDistrictReferencePropertyBuilder
+namespace GameCore::Definition {
+class GreatPersonClassDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::GreatPersonClassDistrictReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2295b40
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2295b70
+    static void AssignProperty(GameCore::Definition::GreatPersonClass * greatPersonClass, const GameCore::Definition::District * districtReference);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GreatPersonClassExclusionReferencePropertyBuilder
+namespace GameCore::Definition {
+class GreatPersonClassExclusionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::GreatPersonClassExclusionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ExcludedGreatPersonClass> > {
+public:
+    // XP2 declaration 0x2295b90
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2295c20
+    static void AssignProperty(GameCore::Definition::GreatPersonClass * greatPersonClass, GameCore::Definition::ExcludedGreatPersonClassReferenceCollection && exclusionReference);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GreatPersonClassPseudoYieldReferencePropertyBuilder
+namespace GameCore::Definition {
+class GreatPersonClassPseudoYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::GreatPersonClassPseudoYieldReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2295f00
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2295f10
+    static void AssignProperty(GameCore::Definition::GreatPersonClass * greatPersonClass, const GameCore::Definition::PseudoYield * pseudoYieldReference);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::GreatPersonClassUnitReferencePropertyBuilder
+namespace GameCore::Definition {
+class GreatPersonClassUnitReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::GreatPersonClassUnitReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2295f30
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2295f40
+    static void AssignProperty(GameCore::Definition::GreatPersonClass * greatPersonClass, const GameCore::Definition::Unit * unitReference);
+};
+}
+#endif // XP2 scaffold

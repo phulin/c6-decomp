@@ -702,3 +702,55 @@ void PlayerDiplomacy::IndividualDeclareWarOn(Int other, Id type, bool force, boo
 }
 
 } // namespace c6::diplomacy
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetWarState
+// XP2 pending 0x2910c00
+c6::diplomacy::SetWarState::~SetWarState() {
+    throw "TODO: reconstruct 0x2910c00";
+}
+// XP2 pending 0x29105a0
+c6::diplomacy::SetWarState::SetWarState(GameCore::Diplomacy::Action::Types::Type eType) {
+    throw "TODO: reconstruct 0x29105a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::DeclareWar
+// XP2 pending 0x2919260
+c6::diplomacy::DeclareWar::~DeclareWar() {
+    throw "TODO: reconstruct 0x2919260";
+}
+// XP2 pending 0x2919040
+bool c6::diplomacy::DeclareWar::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x2919040";
+}
+// XP2 pending 0x2918e80
+c6::diplomacy::DeclareWar::DeclareWar(GameCore::Diplomacy::Statement::Types::Type eType) {
+    throw "TODO: reconstruct 0x2918e80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::MakePeace
+// XP2 pending 0x291b6a0
+c6::diplomacy::MakePeace::~MakePeace() {
+    throw "TODO: reconstruct 0x291b6a0";
+}
+// XP2 pending 0x291b510
+bool c6::diplomacy::MakePeace::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291b510";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::ProposeAction
+// XP2 pending 0x291b980
+c6::diplomacy::ProposeAction::~ProposeAction() {
+    throw "TODO: reconstruct 0x291b980";
+}
+// XP2 pending 0x291b9c0
+c6::diplomacy::ProposeAction::~ProposeAction() {
+    throw "TODO: reconstruct 0x291b9c0";
+}
+#endif // XP2 scaffold

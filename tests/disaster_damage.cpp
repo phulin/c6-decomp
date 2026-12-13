@@ -727,3 +727,72 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::RandomEvents
+// XP2 test 0x2a0f280
+void test_0x2a0f280() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2a0f280";
+}
+// XP2 test 0x2a0f2e0
+void test_0x2a0f2e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2a0f2e0";
+}
+// XP2 test 0x2cb7340
+void test_0x2cb7340() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb7340";
+}
+// XP2 test 0x2cb7360
+void test_0x2cb7360() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb7360";
+}
+// XP2 test 0x2cb73c0
+void test_0x2cb73c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb73c0";
+}
+// XP2 test 0x2cb7380
+void test_0x2cb7380() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb7380";
+}
+// XP2 test 0x2cb73a0
+void test_0x2cb73a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb73a0";
+}
+// XP2 test 0x2cb73e0
+void test_0x2cb73e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb73e0";
+}
+// XP2 test 0x2cb7400
+void test_0x2cb7400() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb7400";
+}
+// XP2 test 0x2cb7460
+void test_0x2cb7460() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb7460";
+}
+// XP2 test 0x2cb7420
+void test_0x2cb7420() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb7420";
+}
+// XP2 test 0x2cb7440
+void test_0x2cb7440() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2cb7440";
+}
+// XP2 test 0x2a0f720
+void test_0x2a0f720() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2a0f720";
+}
+#endif // XP2 scaffold

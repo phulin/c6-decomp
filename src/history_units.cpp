@@ -262,3 +262,87 @@ void UnitDispatchers::OnConcert(const Unit* unit, const PlotCoord& where, Id, Id
 }
 
 } // namespace c6::history
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::HeroCreated
+// XP2 pending 0x29ee420
+c6::history::UnitDispatchers::UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ee420";
+}
+// XP2 pending 0x29ed4d0
+c6::history::UnitDispatchers::~UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ed4d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::HeroExpired
+// XP2 pending 0x29ee900
+c6::history::UnitDispatchers::UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ee900";
+}
+// XP2 pending 0x29ed530
+c6::history::UnitDispatchers::~UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ed530";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitArmyFormedMomentDispatcher
+// XP2 pending 0x29f3dc0
+c6::history::UnitDispatchers::UnitDispatchers() {
+    throw "TODO: reconstruct 0x29f3dc0";
+}
+// XP2 pending 0x29ed950
+c6::history::UnitDispatchers::~UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ed950";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitCorpsFormedMomentDispatcher
+// XP2 pending 0x29f4030
+c6::history::UnitDispatchers::UnitDispatchers() {
+    throw "TODO: reconstruct 0x29f4030";
+}
+// XP2 pending 0x29ed970
+c6::history::UnitDispatchers::~UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ed970";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitCreatedMomentDispatcher
+// XP2 pending 0x29f42a0
+c6::history::UnitDispatchers::UnitDispatchers() {
+    throw "TODO: reconstruct 0x29f42a0";
+}
+// XP2 pending 0x29ed990
+c6::history::UnitDispatchers::~UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ed990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitPromotedMomentDispatcher
+// XP2 pending 0x29f3c70
+c6::history::UnitDispatchers::UnitDispatchers() {
+    throw "TODO: reconstruct 0x29f3c70";
+}
+// XP2 pending 0x29ed930
+c6::history::UnitDispatchers::~UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ed930";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitTourismBombMomentDispatcher
+// XP2 pending 0x29f47e0
+c6::history::UnitDispatchers::UnitDispatchers() {
+    throw "TODO: reconstruct 0x29f47e0";
+}
+// XP2 pending 0x29ed9b0
+c6::history::UnitDispatchers::~UnitDispatchers() {
+    throw "TODO: reconstruct 0x29ed9b0";
+}
+#endif // XP2 scaffold

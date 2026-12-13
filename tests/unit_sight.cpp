@@ -411,3 +411,35 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Sight::Manager
+// XP2 test 0x2c47a60
+void test_0x2c47a60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c47a60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Sight::PlotEntry
+// XP2 test 0x2c38670
+void test_0x2c38670() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c38670";
+}
+// XP2 test 0x2c45990
+void test_0x2c45990() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c45990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::SightModifiers
+// XP2 test 0x2c2cb60
+void test_0x2c2cb60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c2cb60";
+}
+#endif // XP2 scaffold

@@ -1,0 +1,132 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::UnitPromotion
+namespace GameCore::Definition {
+class UnitPromotion : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x22761c0
+    UnitPromotion();
+    // XP2 declaration 0x22817f0
+    // XP2 declaration 0x2281850
+    virtual ~UnitPromotion();  // virtual slot 0
+    // No separate body
+    UnitPromotion(const GameCore::Definition::UnitPromotion &);
+    // No separate body
+    UnitPromotion(GameCore::Definition::UnitPromotion &&);
+    // No separate body
+    GameCore::Definition::UnitPromotion & operator=(const GameCore::Definition::UnitPromotion &);
+    // No separate body
+    GameCore::Definition::UnitPromotion & operator=(GameCore::Definition::UnitPromotion &&);
+    // XP2 declaration 0x2324ef0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2276280
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x20b44c0  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x2314f10
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x2315440  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231f0f0  stock catalog-id
+    const char * GetTypeName() const;
+    // No separate body
+    int32 GetColumn() const;
+    // XP2 declaration 0x2276290
+    void SetColumn(int32 column);
+    // No separate body
+    const char * GetDescription() const;
+    // XP2 declaration 0x221d940
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21d6360
+    int32 GetLevel() const;
+    // XP2 declaration 0x22762a0
+    void SetLevel(int32 level);
+    // XP2 declaration 0x295bde0
+    const char * GetName() const;
+    // XP2 declaration 0x221d960
+    void SetName(const char * name);
+    // XP2 declaration 0x2baa490  stock definition
+    const char * GetPromotionClass() const;
+    // XP2 declaration 0x2bab250  stock definition
+    uint32 GetPromotionClassHash() const;
+    // XP2 declaration 0x221d980
+    void SetPromotionClass(const char * promotionClass);
+    // No separate body
+    const char * GetSpecialization() const;
+    // XP2 declaration 0x221da00
+    void SetSpecialization(const char * specialization);
+    // XP2 declaration 0x20b44d0  stock definition
+    const char * GetUnitPromotionType() const;
+    // No separate body
+    uint32 GetUnitPromotionTypeHash() const;
+    // XP2 declaration 0x221da60
+    void SetUnitPromotionType(const char * unitPromotionType);
+    // XP2 declaration 0x2c190b0  stock definition
+    const GameCore::Definition::UnitPromotionPrereqReferenceCollection & GetPrereqUnitPromotionCollection() const;
+    // XP2 declaration 0x23251d0
+    void SetPrereqUnitPromotionCollection(GameCore::Definition::UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection);
+    // No separate body
+    const GameCore::Definition::UnitPromotionClass * GetPromotionClassReference() const;
+    // XP2 declaration 0x2325290
+    void SetPromotionClassReference(const GameCore::Definition::UnitPromotionClass * promotionClassReference);
+    // XP2 declaration 0x231f0c0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_UnitPromotionTypeHash;  // offset 0x18
+    uint32 m_PromotionClassHash;  // offset 0x1c
+    int32 m_Column;  // offset 0x20
+    int32 m_Level;  // offset 0x24
+    String::Basic m_UnitPromotionType;  // offset 0x28
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PromotionClass;  // offset 0x30
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Specialization;  // offset 0x40
+    String::Basic m_Description;  // offset 0x50
+    String::Basic m_Name;  // offset 0x58
+    GameCore::Definition::UnitPromotionPrereqReferenceCollection m_PrereqUnitPromotionCollection;  // offset 0x60
+    const GameCore::Definition::UnitPromotionClass * m_PromotionClassReference;  // offset 0x78
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::UnitPromotionCollectionBuilder
+namespace GameCore::Definition {
+class UnitPromotionCollectionBuilder {
+public:
+    // XP2 declaration 0x221daa0
+    static GameCore::Definition::UnitPromotion * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x221dc20
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x221dc30
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::UnitPromotionPrereqUnitPromotionCollectionPropertyBuilder
+namespace GameCore::Definition {
+class UnitPromotionPrereqUnitPromotionCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::UnitPromotionPrereqUnitPromotionCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitPromotionPrereq> > {
+public:
+    // XP2 declaration 0x2324ee0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2324f80
+    static void AssignProperty(GameCore::Definition::UnitPromotion * unitPromotion, GameCore::Definition::UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::UnitPromotionPromotionClassReferencePropertyBuilder
+namespace GameCore::Definition {
+class UnitPromotionPromotionClassReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::UnitPromotionPromotionClassReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2325270
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2325280
+    static void AssignProperty(GameCore::Definition::UnitPromotion * unitPromotion, const GameCore::Definition::UnitPromotionClass * promotionClassReference);
+};
+}
+#endif // XP2 scaffold

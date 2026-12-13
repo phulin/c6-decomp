@@ -14,6 +14,13 @@ struct AttackRangeModifiers {
     initialization::StartingUnit& unit;
     void Reset();
     void ChangeAttackRange(std::int32_t delta);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::AttackRangeModifiers
+public:
+    // XP2 declaration 0x2c2cbc0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 } // namespace c6::unit_state

@@ -46,12 +46,34 @@ struct CityOriginalOwner final : CityHistoryRequirement {
     using CityHistoryRequirement::CityHistoryRequirement;
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityOriginalOwner
+public:
+    // XP2 declaration 0x2434fe0
+    virtual ~CityOriginalOwner();  // virtual slot 0
+    // XP2 declaration 0x2505180
+    CityOriginalOwner();
+    // XP2 declaration 0x23778e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct CityTransferTypeMatches final : CityHistoryRequirement {
     using CityHistoryRequirement::CityHistoryRequirement;
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityTransferTypeMatches
+public:
+    // XP2 declaration 0x2435000
+    virtual ~CityTransferTypeMatches();  // virtual slot 0
+    // XP2 declaration 0x2505970
+    CityTransferTypeMatches();
+    // XP2 declaration 0x23779c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct FriendlyCityOccupied final : CityEventRequirement {
@@ -60,6 +82,18 @@ struct FriendlyCityOccupied final : CityEventRequirement {
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnPlayerTurnStart(const PlayerView*);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::FriendlyCityOccupied
+public:
+    // XP2 declaration 0x250e3c0
+    FriendlyCityOccupied();
+    // XP2 declaration 0x2379e90
+    // XP2 declaration 0x2379ef0
+    virtual ~FriendlyCityOccupied();  // virtual slot 0
+    // XP2 declaration 0x2379dd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct CityConverted final : CityEventRequirement {
@@ -68,6 +102,18 @@ struct CityConverted final : CityEventRequirement {
     bool OnInitialize(const Parameters&) override;
     State Test() override;
     void OnCityConverted(View, View, const WorkerCityID&);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityConverted
+public:
+    // XP2 declaration 0x25a6240
+    CityConverted();
+    // XP2 declaration 0x23b00e0
+    // XP2 declaration 0x23b0140
+    virtual ~CityConverted();  // virtual slot 0
+    // XP2 declaration 0x23b0020
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct CityLiberated final : CityEventRequirement {
@@ -78,6 +124,18 @@ struct CityLiberated final : CityEventRequirement {
     void OnCityLiberated(Int, const WorkerCityID*);
 private:
     bool only_owner_ = true;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityLiberated
+public:
+    // XP2 declaration 0x25acb20
+    CityLiberated();
+    // XP2 declaration 0x23b3620
+    // XP2 declaration 0x23b3680
+    virtual ~CityLiberated();  // virtual slot 0
+    // XP2 declaration 0x23b3510
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct CityOccupied final : CityEventRequirement {
@@ -91,6 +149,18 @@ struct CityOccupied final : CityEventRequirement {
     void OnCityDestroyed(const WorkerCityID*);
 private:
     bool only_owner_ = true;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityOccupied
+public:
+    // XP2 declaration 0x25ad350
+    CityOccupied();
+    // XP2 declaration 0x23b3b60
+    // XP2 declaration 0x23b3c50
+    virtual ~CityOccupied();  // virtual slot 0
+    // XP2 declaration 0x23b3850
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct CityOwnerAllyIsAtWar final : CityEventRequirement {
@@ -101,6 +171,18 @@ struct CityOwnerAllyIsAtWar final : CityEventRequirement {
     void OnWar(View, View);
 private:
     Int ally_ = -1;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityOwnerAllyIsAtWar
+public:
+    // XP2 declaration 0x25adbd0
+    CityOwnerAllyIsAtWar();
+    // XP2 declaration 0x23b41a0
+    // XP2 declaration 0x23b4220
+    virtual ~CityOwnerAllyIsAtWar();  // virtual slot 0
+    // XP2 declaration 0x23b3f80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct CityRazed final : CityEventRequirement {
@@ -111,6 +193,18 @@ struct CityRazed final : CityEventRequirement {
     void OnCityRazed(Int, const WorkerCityID*);
 private:
     bool only_owner_ = true;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityRazed
+public:
+    // XP2 declaration 0x25ae3f0
+    CityRazed();
+    // XP2 declaration 0x23b43e0
+    // XP2 declaration 0x23b4440
+    virtual ~CityRazed();  // virtual slot 0
+    // XP2 declaration 0x23b42d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements

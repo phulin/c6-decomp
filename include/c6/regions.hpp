@@ -33,6 +33,33 @@ struct Instance {
     void JoinTo(Id);
     void BreakLinkTo(Id);
     [[nodiscard]] Id GetLink(Id index) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Instance
+public:
+    // XP2 declaration 0x2d0a2f0
+    Instance(const GameCore::Map::Region::Instance &);
+    // XP2 declaration 0x2d029e0
+    ~Instance();
+    // XP2 declaration 0x2d02890
+    void Reset();
+    // No separate body
+    void SetID(GameCore::IDType);
+    // No separate body
+    uint NumLinks() const;
+    // No separate body
+    void SetContinentType(GameCore::ContinentTypes);
+    // No separate body
+    GameCore::ContinentTypes GetContinentType();
+    // No separate body
+    c6::regions::Instance::iterator begin();
+    // XP2 declaration 0x2127e90
+    c6::regions::Instance::const_iterator begin() const;
+    // No separate body
+    c6::regions::Instance::iterator end();
+    // XP2 declaration 0x2127ea0
+    c6::regions::Instance::const_iterator end() const;
+#endif // XP2 scaffold
 };
 
 void RoundArray(std::span<Cube> output, std::span<const Cube> input);
@@ -56,6 +83,17 @@ struct Chokepoint {
     [[nodiscard]] Id NumRegions() const;
     [[nodiscard]] bool Contains(PlotCoord) const;
     bool JoinRegion(Id);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Chokepoint
+public:
+    // XP2 declaration 0x2d02bd0
+    ~Chokepoint();
+    // XP2 declaration 0x2d02970
+    void Reset();
+    // No separate body
+    uint GetSize() const;
+#endif // XP2 scaffold
 };
 
 // Each pool has its own high-word counter. Pointers stay stable during growth.
@@ -111,6 +149,25 @@ struct Container {
     void RemoveChokepoint(Int);
     [[nodiscard]] const Slots<Chokepoint>& GetChokepoints() const;
     Slots<Chokepoint>& EditChokepoints();
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Container
+public:
+    // XP2 declaration 0x2d09920
+    ~Container();
+    // XP2 declaration 0x2d06470
+    c6::regions::Container::iterator begin();
+    // XP2 declaration 0x2127a30
+    c6::regions::Container::const_iterator begin() const;
+    // XP2 declaration 0x2d06480
+    c6::regions::Container::iterator end();
+    // XP2 declaration 0x2127a40
+    c6::regions::Container::const_iterator end() const;
+    // No separate body
+    const GameCore::Map::Region::RegionArray & GetRegions() const;
+    // No separate body
+    GameCore::Map::Region::RegionArray & EditRegions();
+#endif // XP2 scaffold
 };
 
 struct Area {
@@ -156,6 +213,13 @@ struct Builder : movement::PathCallbacks {
     }
     [[nodiscard]] bool impassable(Int i) const { return land.builder.yields.plots.at(i).impassable; }
     [[nodiscard]] Int continent(Int i) const { return land.builder.yields.plots.at(i).continent; }
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::Builder
+public:
+    // XP2 declaration 0x2d04570
+    ~Builder();
+#endif // XP2 scaffold
 };
 
 struct AreaSplits {
@@ -218,6 +282,44 @@ struct RegionSplitter {
 private:
     Int index(PlotCoord hex) const;
     bool borders(PlotCoord hex, const Grid&, Mark) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::RegionSplitter
+public:
+    // XP2 declaration 0x2d07140
+    ~RegionSplitter();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::regions
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::RegionSplitter::ContinentData
+namespace GameCore::Map::Region {
+struct RegionSplitter::ContinentData {
+public:
+    // XP2 declaration 0x2d07cd0
+    ContinentData();
+    // XP2 declaration 0x2d08ab0
+    ContinentData(const GameCore::Map::Region::RegionSplitter::ContinentData &);
+    // XP2 declaration 0x2d08b30
+    ContinentData(GameCore::Map::Region::RegionSplitter::ContinentData &&);
+    uint nPlots;  // offset 0x0
+    HEXVec_i hiSingularPoint;  // offset 0x4
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Region::RegionSplitter::MarkData
+namespace GameCore::Map::Region {
+struct RegionSplitter::MarkData {
+public:
+    // XP2 declaration 0x2d075e0
+    MarkData();
+    // XP2 declaration 0x2d090a0
+    MarkData(uint8 m);
+    uint8 mMark;  // offset 0x0
+};
+}
+#endif // XP2 scaffold

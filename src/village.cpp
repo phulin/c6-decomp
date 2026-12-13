@@ -595,3 +595,255 @@ bool GrantFreeUnitByClass::operator()(CityRecord& city) const {
 }
 
 } // namespace c6::village
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Goody_Hut
+// XP2 pending 0x2b061d0
+c6::village::GoodyHut::GoodyHut(GameCore::Player::Instance * pkParent) {
+    throw "TODO: reconstruct 0x2b061d0";
+}
+// XP2 pending 0x2b06290
+c6::village::GoodyHut::~GoodyHut() {
+    throw "TODO: reconstruct 0x2b06290";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityPopulation
+// XP2 pending 0x24313a0
+c6::village::AdjustCityPopulation::~AdjustCityPopulation() {
+    throw "TODO: reconstruct 0x24313a0";
+}
+// XP2 pending 0x2475d80
+c6::village::AdjustCityPopulation::AdjustCityPopulation() {
+    throw "TODO: reconstruct 0x2475d80";
+}
+// XP2 pending 0x2347330
+const char * c6::village::AdjustCityPopulation::GetTypeName() {
+    throw "TODO: reconstruct 0x2347330";
+}
+// XP2 pending 0x2347340
+void c6::village::AdjustCityPopulation::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347340";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount
+// XP2 pending 0x2437b80
+c6::village::AdjustMostAdvancedStrategicResourceCount::~AdjustMostAdvancedStrategicResourceCount() {
+    throw "TODO: reconstruct 0x2437b80";
+}
+// XP2 pending 0x25f8950
+c6::village::AdjustMostAdvancedStrategicResourceCount::AdjustMostAdvancedStrategicResourceCount() {
+    throw "TODO: reconstruct 0x25f8950";
+}
+// XP2 pending 0x23d1eb0
+const char * c6::village::AdjustMostAdvancedStrategicResourceCount::GetTypeName() {
+    throw "TODO: reconstruct 0x23d1eb0";
+}
+// XP2 pending 0x23d1ec0
+void c6::village::AdjustMostAdvancedStrategicResourceCount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d1ec0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerRandomCivicBoostGoodyHut
+// XP2 pending 0x24322f0
+c6::village::AdjustPlayerRandomCivicBoostGoodyHut::~AdjustPlayerRandomCivicBoostGoodyHut() {
+    throw "TODO: reconstruct 0x24322f0";
+}
+// XP2 pending 0x249b4b0
+c6::village::AdjustPlayerRandomCivicBoostGoodyHut::AdjustPlayerRandomCivicBoostGoodyHut() {
+    throw "TODO: reconstruct 0x249b4b0";
+}
+// XP2 pending 0x234fc70
+const char * c6::village::AdjustPlayerRandomCivicBoostGoodyHut::GetTypeName() {
+    throw "TODO: reconstruct 0x234fc70";
+}
+// XP2 pending 0x234fc80
+void c6::village::AdjustPlayerRandomCivicBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234fc80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerRandomTechnologyBoostGoodyHut
+// XP2 pending 0x2432310
+c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::~AdjustPlayerRandomTechnologyBoostGoodyHut() {
+    throw "TODO: reconstruct 0x2432310";
+}
+// XP2 pending 0x249ba10
+c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::AdjustPlayerRandomTechnologyBoostGoodyHut() {
+    throw "TODO: reconstruct 0x249ba10";
+}
+// XP2 pending 0x234fdf0
+const char * c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeName() {
+    throw "TODO: reconstruct 0x234fdf0";
+}
+// XP2 pending 0x234fe00
+void c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234fe00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitGrantExperience
+// XP2 pending 0x2433060
+c6::village::AdjustUnitGrantExperience::~AdjustUnitGrantExperience() {
+    throw "TODO: reconstruct 0x2433060";
+}
+// XP2 pending 0x24bad50
+c6::village::AdjustUnitGrantExperience::AdjustUnitGrantExperience() {
+    throw "TODO: reconstruct 0x24bad50";
+}
+// XP2 pending 0x2357bb0
+const char * c6::village::AdjustUnitGrantExperience::GetTypeName() {
+    throw "TODO: reconstruct 0x2357bb0";
+}
+// XP2 pending 0x2357bc0
+void c6::village::AdjustUnitGrantExperience::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2357bc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitUpgradeGoodyHut
+// XP2 pending 0x24337e0
+c6::village::AdjustUnitUpgradeGoodyHut::~AdjustUnitUpgradeGoodyHut() {
+    throw "TODO: reconstruct 0x24337e0";
+}
+// XP2 pending 0x24cb0c0
+c6::village::AdjustUnitUpgradeGoodyHut::AdjustUnitUpgradeGoodyHut() {
+    throw "TODO: reconstruct 0x24cb0c0";
+}
+// XP2 pending 0x235be20
+const char * c6::village::AdjustUnitUpgradeGoodyHut::GetTypeName() {
+    throw "TODO: reconstruct 0x235be20";
+}
+// XP2 pending 0x235be30
+void c6::village::AdjustUnitUpgradeGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235be30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeUnitByClass
+// XP2 pending 0x2434550
+c6::village::GrantFreeUnitByClass::~GrantFreeUnitByClass() {
+    throw "TODO: reconstruct 0x2434550";
+}
+// XP2 pending 0x24e75b0
+c6::village::GrantFreeUnitByClass::GrantFreeUnitByClass() {
+    throw "TODO: reconstruct 0x24e75b0";
+}
+// XP2 pending 0x236aff0
+const char * c6::village::GrantFreeUnitByClass::GetTypeName() {
+    throw "TODO: reconstruct 0x236aff0";
+}
+// XP2 pending 0x236b000
+void c6::village::GrantFreeUnitByClass::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236b000";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeUnitInCity
+// XP2 pending 0x24345c0
+c6::village::GrantFreeUnitInCity::~GrantFreeUnitInCity() {
+    throw "TODO: reconstruct 0x24345c0";
+}
+// XP2 pending 0x24e81b0
+c6::village::GrantFreeUnitInCity::GrantFreeUnitInCity() {
+    throw "TODO: reconstruct 0x24e81b0";
+}
+// XP2 pending 0x236b380
+const char * c6::village::GrantFreeUnitInCity::GetTypeName() {
+    throw "TODO: reconstruct 0x236b380";
+}
+// XP2 pending 0x236b390
+void c6::village::GrantFreeUnitInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236b390";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantInfluenceToken
+// XP2 pending 0x2434650
+c6::village::GrantInfluenceToken::~GrantInfluenceToken() {
+    throw "TODO: reconstruct 0x2434650";
+}
+// XP2 pending 0x24e91b0
+c6::village::GrantInfluenceToken::GrantInfluenceToken() {
+    throw "TODO: reconstruct 0x24e91b0";
+}
+// XP2 pending 0x236ba10
+const char * c6::village::GrantInfluenceToken::GetTypeName() {
+    throw "TODO: reconstruct 0x236ba10";
+}
+// XP2 pending 0x236ba20
+void c6::village::GrantInfluenceToken::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236ba20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantRelic
+// XP2 pending 0x2434860
+c6::village::GrantRelic::~GrantRelic() {
+    throw "TODO: reconstruct 0x2434860";
+}
+// XP2 pending 0x24ee9e0
+c6::village::GrantRelic::GrantRelic() {
+    throw "TODO: reconstruct 0x24ee9e0";
+}
+// XP2 pending 0x236cf20
+const char * c6::village::GrantRelic::GetTypeName() {
+    throw "TODO: reconstruct 0x236cf20";
+}
+// XP2 pending 0x236cf30
+void c6::village::GrantRelic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236cf30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantYield
+// XP2 pending 0x2434a30
+c6::village::GrantYield::~GrantYield() {
+    throw "TODO: reconstruct 0x2434a30";
+}
+// XP2 pending 0x24f2550
+c6::village::GrantYield::GrantYield() {
+    throw "TODO: reconstruct 0x24f2550";
+}
+// XP2 pending 0x236ebd0
+const char * c6::village::GrantYield::GetTypeName() {
+    throw "TODO: reconstruct 0x236ebd0";
+}
+// XP2 pending 0x236ebe0
+void c6::village::GrantYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236ebe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate
+// XP2 pending 0x2434a50
+c6::village::GrantYieldBasedOnCurrentYieldRate::~GrantYieldBasedOnCurrentYieldRate() {
+    throw "TODO: reconstruct 0x2434a50";
+}
+// XP2 pending 0x24f2af0
+c6::village::GrantYieldBasedOnCurrentYieldRate::GrantYieldBasedOnCurrentYieldRate() {
+    throw "TODO: reconstruct 0x24f2af0";
+}
+// XP2 pending 0x236ed60
+const char * c6::village::GrantYieldBasedOnCurrentYieldRate::GetTypeName() {
+    throw "TODO: reconstruct 0x236ed60";
+}
+// XP2 pending 0x236ed70
+void c6::village::GrantYieldBasedOnCurrentYieldRate::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236ed70";
+}
+#endif // XP2 scaffold

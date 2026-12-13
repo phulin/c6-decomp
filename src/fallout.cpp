@@ -182,3 +182,87 @@ const Reactor* Fallout::GetReactorByIndex(Int index) const {
 }
 
 } // namespace c6::world
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Fallout::Instance
+// XP2 pending 0x29aacc0
+AutoVariableString c6::world::FalloutPlot::toString() const {
+    throw "TODO: reconstruct 0x29aacc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Fallout::Manager
+// XP2 pending 0x29a8210
+const GameCore::Game::Fallout::Manager & c6::world::Fallout::Get() {
+    throw "TODO: reconstruct 0x29a8210";
+}
+// XP2 pending 0x29a8230
+GameCore::Game::Fallout::Manager & c6::world::Fallout::Edit() {
+    throw "TODO: reconstruct 0x29a8230";
+}
+// XP2 pending 0x29a8250
+void c6::world::Fallout::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x29a8250";
+}
+// XP2 pending 0x29a82d0
+GameCore::Game::Fallout::Manager * c6::world::Fallout::CreateComponent() {
+    throw "TODO: reconstruct 0x29a82d0";
+}
+// XP2 pending 0x29a8340
+c6::world::Fallout::Fallout() {
+    throw "TODO: reconstruct 0x29a8340";
+}
+// XP2 pending 0x29a84b0
+c6::world::Fallout::~Fallout() {
+    throw "TODO: reconstruct 0x29a84b0";
+}
+// XP2 pending 0x29a8510
+c6::world::Fallout::~Fallout() {
+    throw "TODO: reconstruct 0x29a8510";
+}
+// XP2 pending 0x29a8530
+void c6::world::Fallout::Initialize(GameCore::Game::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x29a8530";
+}
+// XP2 pending 0x29a8620
+void c6::world::Fallout::Uninitialize() {
+    throw "TODO: reconstruct 0x29a8620";
+}
+// XP2 pending 0x29aa2c0
+bool c6::world::Fallout::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+    throw "TODO: reconstruct 0x29aa2c0";
+}
+// XP2 pending 0x29aa440
+bool c6::world::Fallout::InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+    throw "TODO: reconstruct 0x29aa440";
+}
+// XP2 pending 0x29aa450
+void c6::world::Fallout::GetFalloutData(GameCore::Game::Fallout::Instance * pkBuffer, uint uiBufferSize) const {
+    throw "TODO: reconstruct 0x29aa450";
+}
+// XP2 pending 0x29a9110
+int c6::world::Fallout::GetReactorAge(const GameCore::City::Instance * pkCity) const {
+    throw "TODO: reconstruct 0x29a9110";
+}
+// XP2 pending 0x29a9cc0
+void c6::world::Fallout::SendNotification(const GameCore::City::Instance * pkCity, const GameCore::PlotCoord & kLocation, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost) {
+    throw "TODO: reconstruct 0x29a9cc0";
+}
+// XP2 pending 0x29aa4c0
+void c6::world::Fallout::GetReactorData(eastl::vector<GameCore::Game::Fallout::NuclearReactors, eastl::allocator> & aData) const {
+    throw "TODO: reconstruct 0x29aa4c0";
+}
+// XP2 pending 0x29a94b0
+GameCore::FixedPoint c6::world::Fallout::GetChanceOfNuclearAccident(const GameCore::City::Instance * city, int minimumSeverity) const {
+    throw "TODO: reconstruct 0x29a94b0";
+}
+// XP2 pending 0x29a8660
+GameCore::Game::Fallout::Manager & c6::world::Fallout::GetInstance() {
+    throw "TODO: reconstruct 0x29a8660";
+}
+// XP2 pending 0x29aa510
+AutoVariableString c6::world::Fallout::toString() const {
+    throw "TODO: reconstruct 0x29aa510";
+}
+#endif // XP2 scaffold

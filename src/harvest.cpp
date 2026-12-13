@@ -534,3 +534,99 @@ void RemoveFeature::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
 }
 
 } // namespace c6::harvest
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Resource::Manager
+// XP2 pending 0x2bcb9e0
+bool GameCore::Map::Resource::Manager::IsResourceVisible(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) {
+    throw "TODO: reconstruct 0x2bcb9e0";
+}
+// XP2 pending 0x2bcba00
+bool GameCore::Map::Resource::Manager::IsResourceVisible(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource) {
+    throw "TODO: reconstruct 0x2bcba00";
+}
+// XP2 pending 0x2bcbed0
+bool GameCore::Map::Resource::Manager::MoveHiddenResource(GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x2bcbed0";
+}
+// XP2 pending 0x2bcc040
+int GameCore::Map::Resource::Manager::ScorePlotForResourceMove(GameCore::Map::Plot::Instance * pkOriginPlot, const GameCore::Map::Plot::Instance * pkTargetPlot, uint uiIndex) {
+    throw "TODO: reconstruct 0x2bcc040";
+}
+// XP2 pending 0x2bcc1d0
+bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitProduction(const GameCore::City::Instance & kProductionCity, GameCore::DomainTypes eProductionDomain, GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType * pkResults) {
+    throw "TODO: reconstruct 0x2bcc1d0";
+}
+// XP2 pending 0x2bcc6d0
+bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitUpgrade(const GameCore::PlayerTypes eUnitOwner, GameCore::DomainTypes eUpgradeDomain, GameCore::ResourceTypes eResource) {
+    throw "TODO: reconstruct 0x2bcc6d0";
+}
+// XP2 pending 0x2bcc860
+bool GameCore::Map::Resource::Manager::HasResourceInTerritory(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource) {
+    throw "TODO: reconstruct 0x2bcc860";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::HarvestResource
+// XP2 pending 0x2d9fb80
+c6::harvest::HarvestResource::~HarvestResource() {
+    throw "TODO: reconstruct 0x2d9fb80";
+}
+// XP2 pending 0x2d9f0a0
+GameCore::UnitOperationTypes c6::harvest::HarvestResource::GetOperationType() {
+    throw "TODO: reconstruct 0x2d9f0a0";
+}
+// XP2 pending 0x2d9fb40
+GameCore::Unit::Operations::Request c6::harvest::HarvestResource::MakeRequest() {
+    throw "TODO: reconstruct 0x2d9fb40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RemoveFeature
+// XP2 pending 0x2da9730
+c6::harvest::RemoveFeature::~RemoveFeature() {
+    throw "TODO: reconstruct 0x2da9730";
+}
+// XP2 pending 0x2da8ad0
+void c6::harvest::RemoveFeature::Register() {
+    throw "TODO: reconstruct 0x2da8ad0";
+}
+// XP2 pending 0x2da8b00
+GameCore::Unit::Operations::RemoveFeature * c6::harvest::RemoveFeature::Create() {
+    throw "TODO: reconstruct 0x2da8b00";
+}
+// XP2 pending 0x2da9720
+GameCore::Unit::Operations::Types::TypeHash c6::harvest::RemoveFeature::GetOperationHash() {
+    throw "TODO: reconstruct 0x2da9720";
+}
+// XP2 pending 0x2da8b40
+GameCore::UnitOperationTypes c6::harvest::RemoveFeature::GetOperationType() {
+    throw "TODO: reconstruct 0x2da8b40";
+}
+// XP2 pending 0x2da8b70
+c6::harvest::RemoveFeature::RemoveFeature() {
+    throw "TODO: reconstruct 0x2da8b70";
+}
+// XP2 pending 0x2da8c30
+void c6::harvest::RemoveFeature::Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData) {
+    throw "TODO: reconstruct 0x2da8c30";
+}
+// XP2 pending 0x2da9030
+GameCore::Unit::Operations::Request c6::harvest::RemoveFeature::MakeRequest() {
+    throw "TODO: reconstruct 0x2da9030";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::RemoveFeature
+// XP2 pending 0x2dc78c0
+c6::harvest::RemoveFeature::~RemoveFeature() {
+    throw "TODO: reconstruct 0x2dc78c0";
+}
+// XP2 pending 0x2dc7350
+GameCore::UnitOperationTypes c6::harvest::RemoveFeature::GetOperationType() {
+    throw "TODO: reconstruct 0x2dc7350";
+}
+#endif // XP2 scaffold

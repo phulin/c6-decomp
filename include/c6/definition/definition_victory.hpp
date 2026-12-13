@@ -1,0 +1,108 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Victory
+namespace GameCore::Definition {
+class Victory : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2277620
+    Victory();
+    // XP2 declaration 0x2281c30
+    // XP2 declaration 0x2281c90
+    virtual ~Victory();  // virtual slot 0
+    // No separate body
+    Victory(const GameCore::Definition::Victory &);
+    // No separate body
+    Victory(GameCore::Definition::Victory &&);
+    // No separate body
+    GameCore::Definition::Victory & operator=(const GameCore::Definition::Victory &);
+    // No separate body
+    GameCore::Definition::Victory & operator=(GameCore::Definition::Victory &&);
+    // XP2 declaration 0x2321aa0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2277700
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x206df20  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x2317080
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x23175b0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231f290  stock catalog-id
+    const char * GetTypeName() const;
+    // No separate body
+    const char * GetBlurb() const;
+    // XP2 declaration 0x221ec10
+    void SetBlurb(const char * blurb);
+    // XP2 declaration 0x206df30
+    int32 GetCriticalPercentage() const;
+    // XP2 declaration 0x2277710
+    void SetCriticalPercentage(int32 criticalPercentage);
+    // No separate body
+    const char * GetDescription() const;
+    // XP2 declaration 0x221ec30
+    void SetDescription(const char * description);
+    // XP2 declaration 0x2a349f0  stock definition
+    bool IsEnabledByDefault() const;
+    // XP2 declaration 0x2277720
+    void SetIsEnabledByDefault(bool enabledByDefault);
+    // No separate body
+    const char * GetIcon() const;
+    // XP2 declaration 0x221ec90
+    void SetIcon(const char * icon);
+    // XP2 declaration 0x295c900
+    const char * GetName() const;
+    // XP2 declaration 0x221ecf0
+    void SetName(const char * name);
+    // No separate body
+    GameCore::Optional<bool> IsOneMoreTurn() const;
+    // XP2 declaration 0x2277730
+    void SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn);
+    // XP2 declaration 0x2a34a80  stock definition
+    const char * GetRequirementSetId() const;
+    // XP2 declaration 0x221ed10
+    void SetRequirementSetId(const char * requirementSetId);
+    // XP2 declaration 0x2a34ad0  stock definition
+    bool IsRequiresMultipleTeams() const;
+    // XP2 declaration 0x2277740
+    void SetIsRequiresMultipleTeams(bool requiresMultipleTeams);
+    // XP2 declaration 0x2907470
+    const char * GetVictoryType() const;
+    // XP2 declaration 0x20a0f60
+    uint32 GetVictoryTypeHash() const;
+    // XP2 declaration 0x221ed30
+    void SetVictoryType(const char * victoryType);
+    // XP2 declaration 0x231f260
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_VictoryTypeHash;  // offset 0x18
+    int32 m_CriticalPercentage;  // offset 0x1c
+    String::Basic m_Blurb;  // offset 0x20
+    String::Basic m_Name;  // offset 0x28
+    String::Basic m_RequirementSetId;  // offset 0x30
+    String::Basic m_VictoryType;  // offset 0x38
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Icon;  // offset 0x50
+    bool m_EnabledByDefault : 1;  // offset 0x60
+    bool m_RequiresMultipleTeams : 1;  // offset 0x60
+    GameCore::Optional<bool> m_OneMoreTurn;  // offset 0x61
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::VictoryCollectionBuilder
+namespace GameCore::Definition {
+class VictoryCollectionBuilder {
+public:
+    // XP2 declaration 0x221ed70
+    static GameCore::Definition::Victory * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x221ef90
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x221efa0
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold

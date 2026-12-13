@@ -29,6 +29,16 @@ struct Builder {
     [[nodiscard]] bool IsStartingPlot(const Plot&) const;
     [[nodiscard]] bool CanHaveResource(const Plot*, Id resource, bool replace,
                                        const wonders::World& land) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Resource::Builder
+public:
+    // XP2 declaration 0x2d0c860
+    bool RestoreVisualState();
+    // XP2 declaration 0x2d0c760
+    bool RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot);
+#endif // XP2 scaffold
 };
 
 // One listener per player. The viewer is the mutable player in the same Rules slot.

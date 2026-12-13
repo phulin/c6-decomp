@@ -14,6 +14,15 @@ struct CombatOccurredMomentDispatcher : Dispatcher {
 
     bool Initialize();
     void OnSignal(const ranged_operations::Results&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CombatOccurredMomentDispatcher
+public:
+    // XP2 declaration 0x29f1050
+    CombatOccurredMomentDispatcher();
+    // XP2 declaration 0x29ed6b0
+    virtual ~CombatOccurredMomentDispatcher();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::history

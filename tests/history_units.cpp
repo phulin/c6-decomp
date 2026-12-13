@@ -483,3 +483,101 @@ int main() {
     concerts();
     std::cout << "history unit dispatchers passed\n";
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::HeroCreated
+// XP2 test 0x29ee420
+void test_0x29ee420() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ee420";
+}
+// XP2 test 0x29ed4d0
+void test_0x29ed4d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed4d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::HeroExpired
+// XP2 test 0x29ee900
+void test_0x29ee900() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ee900";
+}
+// XP2 test 0x29ed530
+void test_0x29ed530() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed530";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitArmyFormedMomentDispatcher
+// XP2 test 0x29f3dc0
+void test_0x29f3dc0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f3dc0";
+}
+// XP2 test 0x29ed950
+void test_0x29ed950() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed950";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitCorpsFormedMomentDispatcher
+// XP2 test 0x29f4030
+void test_0x29f4030() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f4030";
+}
+// XP2 test 0x29ed970
+void test_0x29ed970() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed970";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitCreatedMomentDispatcher
+// XP2 test 0x29f42a0
+void test_0x29f42a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f42a0";
+}
+// XP2 test 0x29ed990
+void test_0x29ed990() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitPromotedMomentDispatcher
+// XP2 test 0x29f3c70
+void test_0x29f3c70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f3c70";
+}
+// XP2 test 0x29ed930
+void test_0x29ed930() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed930";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::UnitTourismBombMomentDispatcher
+// XP2 test 0x29f47e0
+void test_0x29f47e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f47e0";
+}
+// XP2 test 0x29ed9b0
+void test_0x29ed9b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed9b0";
+}
+#endif // XP2 scaffold

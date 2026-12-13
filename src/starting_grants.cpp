@@ -1735,3 +1735,351 @@ void StartingGrants::InitializeStartingState(Id owner) {
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>
+// XP2 pending 0x2247660
+c6::initialization::StartingGrants::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2247660";
+}
+// XP2 pending 0x2247b50
+c6::initialization::StartingGrants::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2247b50";
+}
+// XP2 pending 0x22a5c30
+void c6::initialization::StartingGrants::clear() {
+    throw "TODO: reconstruct 0x22a5c30";
+}
+// XP2 pending 0x230f6b0
+void c6::initialization::StartingGrants::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x230f6b0";
+}
+// XP2 pending 0x230f6f0
+void c6::initialization::StartingGrants::push_back(GameCore::Definition::Unit * value) {
+    throw "TODO: reconstruct 0x230f6f0";
+}
+// XP2 pending 0x231ec80
+c6::initialization::StartingGrants::iterator c6::initialization::StartingGrants::begin() {
+    throw "TODO: reconstruct 0x231ec80";
+}
+// XP2 pending 0x1fe2660
+c6::initialization::StartingGrants::const_iterator c6::initialization::StartingGrants::begin() const {
+    throw "TODO: reconstruct 0x1fe2660";
+}
+// XP2 pending 0x231ec90
+c6::initialization::StartingGrants::iterator c6::initialization::StartingGrants::end() {
+    throw "TODO: reconstruct 0x231ec90";
+}
+// XP2 pending 0x1fe2670
+c6::initialization::StartingGrants::const_iterator c6::initialization::StartingGrants::end() const {
+    throw "TODO: reconstruct 0x1fe2670";
+}
+// XP2 pending 0x1fcd120
+const GameCore::Definition::Unit * c6::initialization::StartingGrants::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x1fcd120";
+}
+// XP2 pending 0x2114a20
+const GameCore::Definition::Unit * c6::initialization::StartingGrants::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x2114a20";
+}
+// XP2 pending 0x265b2e0
+const GameCore::Definition::Unit * c6::initialization::StartingGrants::Find(const char * t) const {
+    throw "TODO: reconstruct 0x265b2e0";
+}
+// XP2 pending 0x290b650
+int32_t c6::initialization::StartingGrants::FindIndex(uint32_t uiHashOrIndex) const {
+    throw "TODO: reconstruct 0x290b650";
+}
+// XP2 pending 0x2907780
+int32_t c6::initialization::StartingGrants::FindIndex(const char * t) const {
+    throw "TODO: reconstruct 0x2907780";
+}
+// XP2 pending 0x1fe82a0
+uint32_t c6::initialization::StartingGrants::size() const {
+    throw "TODO: reconstruct 0x1fe82a0";
+}
+// XP2 pending 0x1fe2280
+uint32_t c6::initialization::StartingGrants::GetCount() const {
+    throw "TODO: reconstruct 0x1fe2280";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::LayeredPlotCoord
+// XP2 pending 0x2807b20
+c6::initialization::LayeredPlotCoord::LayeredPlotCoord(const GameCore::LayeredPlotCoord & rhs) {
+    throw "TODO: reconstruct 0x2807b20";
+}
+// XP2 pending 0x2beef60
+uint c6::initialization::LayeredPlotCoord::GetLayerID() const {
+    throw "TODO: reconstruct 0x2beef60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::ComponentIDFixedVector
+// XP2 pending 0x24272d0
+GameCore::Map::ComponentIDFixedVector::ComponentIDFixedVector(const GameCore::Map::ComponentIDFixedVector &) {
+    throw "TODO: reconstruct 0x24272d0";
+}
+// XP2 pending 0x27c4560
+GameCore::Map::ComponentIDFixedVector & GameCore::Map::ComponentIDFixedVector::operator=(const GameCore::Map::ComponentIDFixedVector &) {
+    throw "TODO: reconstruct 0x27c4560";
+}
+// XP2 pending 0x2a4eec0
+GameCore::Map::ComponentIDFixedVector::ComponentIDFixedVector() {
+    throw "TODO: reconstruct 0x2a4eec0";
+}
+// XP2 pending 0x2bf1050
+void GameCore::Map::ComponentIDFixedVector::Add(const GameCore::Player::ComponentID & kInfo) {
+    throw "TODO: reconstruct 0x2bf1050";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::SparseComponentIDGrid
+// XP2 pending 0x2a4df00
+c6::initialization::UnitLayer::UnitLayer() {
+    throw "TODO: reconstruct 0x2a4df00";
+}
+// XP2 pending 0x2a4df10
+c6::initialization::UnitLayer::UnitLayer(uint uiWidth, uint uiHeight, GameCore::Map::ComponentIDFixedVectorAllocator * pkAllocator) {
+    throw "TODO: reconstruct 0x2a4df10";
+}
+// XP2 pending 0x2a4df90
+c6::initialization::UnitLayer::~UnitLayer() {
+    throw "TODO: reconstruct 0x2a4df90";
+}
+// XP2 pending 0x2a4ef50
+uint c6::initialization::UnitLayer::GetGridSize() const {
+    throw "TODO: reconstruct 0x2a4ef50";
+}
+// XP2 pending 0x2a4e0c0
+GameCore::Map::ComponentIDFixedVector * c6::initialization::UnitLayer::Add(int iX, int iY) {
+    throw "TODO: reconstruct 0x2a4e0c0";
+}
+// XP2 pending 0x2a4de10
+void c6::initialization::UnitLayer::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2a4de10";
+}
+// XP2 pending 0x2a4db70
+void c6::initialization::UnitLayer::Write(Serialization::OStream & stream) const {
+    throw "TODO: reconstruct 0x2a4db70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::SparseComponentIDGridEntry
+// XP2 pending 0x2a4f050
+c6::initialization::UnitLayer::UnitLayer(uint uiID, GameCore::Map::SparseComponentIDGrid * pkGrid) {
+    throw "TODO: reconstruct 0x2a4f050";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::UnitContainer
+// XP2 pending 0x2a4e1e0
+c6::initialization::UnitContainer::UnitContainer() {
+    throw "TODO: reconstruct 0x2a4e1e0";
+}
+// XP2 pending 0x2a4e240
+c6::initialization::UnitContainer::~UnitContainer() {
+    throw "TODO: reconstruct 0x2a4e240";
+}
+// XP2 pending 0x2a4e2d0
+c6::initialization::UnitContainer::UnitContainer(const GameCore::Map::UnitContainer & rhs) {
+    throw "TODO: reconstruct 0x2a4e2d0";
+}
+// XP2 pending 0x2a4e350
+GameCore::Map::UnitContainer & c6::initialization::UnitContainer::operator=(const GameCore::Map::UnitContainer & rhs) {
+    throw "TODO: reconstruct 0x2a4e350";
+}
+// XP2 pending 0x27f3fa0
+void c6::initialization::UnitContainer::AddUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID) {
+    throw "TODO: reconstruct 0x27f3fa0";
+}
+// XP2 pending 0x27f4010
+uint c6::initialization::UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID) {
+    throw "TODO: reconstruct 0x27f4010";
+}
+// XP2 pending 0x2a4ebe0
+AutoVariableString c6::initialization::UnitContainer::toString() const {
+    throw "TODO: reconstruct 0x2a4ebe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Units::Shared::Instance
+// XP2 pending 0x26ae910
+GameCore::Rules::Units::Shared::Instance::Instance() {
+    throw "TODO: reconstruct 0x26ae910";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::IInstance
+// XP2 pending 0x2c1c590
+c6::initialization::StartingUnit::~StartingUnit() {
+    throw "TODO: reconstruct 0x2c1c590";
+}
+// XP2 pending 0x2c1c630
+c6::initialization::StartingUnit::~StartingUnit() {
+    throw "TODO: reconstruct 0x2c1c630";
+}
+// XP2 pending 0x2c1c760
+bool c6::initialization::StartingUnit::IsAI() const {
+    throw "TODO: reconstruct 0x2c1c760";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Instance
+// XP2 pending 0x2c26a70
+c6::initialization::StartingUnit::~StartingUnit() {
+    throw "TODO: reconstruct 0x2c26a70";
+}
+// XP2 pending 0x2c26a90
+bool c6::initialization::StartingUnit::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2c26a90";
+}
+// XP2 pending 0x2c26aa0
+bool c6::initialization::StartingUnit::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2c26aa0";
+}
+// XP2 pending 0x1fe4f00
+GameCore::IDType c6::initialization::StartingUnit::GetAiController() const {
+    throw "TODO: reconstruct 0x1fe4f00";
+}
+// XP2 pending 0x26d75c0
+GameCore::PlotCoord c6::initialization::StartingUnit::GetAiGoal() const {
+    throw "TODO: reconstruct 0x26d75c0";
+}
+// XP2 pending 0x26d74f0
+void c6::initialization::StartingUnit::SetAiGoal(const GameCore::PlotCoord & goal) {
+    throw "TODO: reconstruct 0x26d74f0";
+}
+// XP2 pending 0x213ca00
+const GameCore::AI::Planning::Instance * c6::initialization::StartingUnit::GetAiPlanner() const {
+    throw "TODO: reconstruct 0x213ca00";
+}
+// XP2 pending 0x2805b90
+GameCore::PlayerTypes c6::initialization::StartingUnit::GetBarbarianTargetPlayer() const {
+    throw "TODO: reconstruct 0x2805b90";
+}
+// XP2 pending 0x2c29880
+bool c6::initialization::StartingUnit::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2c29880";
+}
+// XP2 pending 0x2c299b0
+bool c6::initialization::StartingUnit::RestoreVisibility() {
+    throw "TODO: reconstruct 0x2c299b0";
+}
+// XP2 pending 0x2c27370
+void c6::initialization::StartingUnit::SetImmobile(bool bValue) {
+    throw "TODO: reconstruct 0x2c27370";
+}
+// XP2 pending 0x24228b0
+GameCore::Unit::Archaeology & c6::initialization::StartingUnit::EditArchaeology() {
+    throw "TODO: reconstruct 0x24228b0";
+}
+// XP2 pending 0x2421030
+GameCore::Unit::Espionage & c6::initialization::StartingUnit::EditEspionage() {
+    throw "TODO: reconstruct 0x2421030";
+}
+// XP2 pending 0x2423180
+GameCore::Unit::Trade & c6::initialization::StartingUnit::EditTrade() {
+    throw "TODO: reconstruct 0x2423180";
+}
+// XP2 pending 0x24224d0
+GameCore::Unit::CombatModifiers & c6::initialization::StartingUnit::EditCombatModifiers() {
+    throw "TODO: reconstruct 0x24224d0";
+}
+// XP2 pending 0x2422630
+GameCore::Unit::MovementModifiers & c6::initialization::StartingUnit::EditMovementModifiers() {
+    throw "TODO: reconstruct 0x2422630";
+}
+// XP2 pending 0x2423e60
+GameCore::Unit::HealthModifiers & c6::initialization::StartingUnit::EditHealthModifiers() {
+    throw "TODO: reconstruct 0x2423e60";
+}
+// XP2 pending 0x2c28c90
+void c6::initialization::StartingUnit::ChangeDisasterCharges(int iChange) {
+    throw "TODO: reconstruct 0x2c28c90";
+}
+// XP2 pending 0x2c28e00
+int c6::initialization::StartingUnit::GetNoDefensiveBonusCount() const {
+    throw "TODO: reconstruct 0x2c28e00";
+}
+// XP2 pending 0x21a3c00
+GameCore::Formation::Instance * c6::initialization::StartingUnit::EditFormation() {
+    throw "TODO: reconstruct 0x21a3c00";
+}
+// XP2 pending 0x2c283a0
+int c6::initialization::StartingUnit::GetFormationID() const {
+    throw "TODO: reconstruct 0x2c283a0";
+}
+// XP2 pending 0x24227f0
+void c6::initialization::StartingUnit::ChangeEraStrengthModifier(int iDelta) {
+    throw "TODO: reconstruct 0x24227f0";
+}
+// XP2 pending 0x2c28d20
+const char * c6::initialization::StartingUnit::GetName() const {
+    throw "TODO: reconstruct 0x2c28d20";
+}
+// XP2 pending 0x2c29040
+void c6::initialization::StartingUnit::ChangeUpgradeDiscount(int iDiscount) {
+    throw "TODO: reconstruct 0x2c29040";
+}
+// XP2 pending 0x2c295b0
+int c6::initialization::StartingUnit::GetAbilityCount(GameCore::UnitAbilityTypes eAbility) const {
+    throw "TODO: reconstruct 0x2c295b0";
+}
+// XP2 pending 0x24229e0
+GameCore::Unit::GreatPerson & c6::initialization::StartingUnit::EditGreatPerson() {
+    throw "TODO: reconstruct 0x24229e0";
+}
+// XP2 pending 0x265af30
+bool c6::initialization::StartingUnit::IsHero() const {
+    throw "TODO: reconstruct 0x265af30";
+}
+// XP2 pending 0x265ae50
+GameCore::Unit::Hero & c6::initialization::StartingUnit::EditHero() {
+    throw "TODO: reconstruct 0x265ae50";
+}
+// XP2 pending 0x265ae30
+const GameCore::Unit::Hero & c6::initialization::StartingUnit::GetHero() const {
+    throw "TODO: reconstruct 0x265ae30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 50>
+// XP2 pending 0x2b557b0
+c6::initialization::StartingGrants::WeightedVector() {
+    throw "TODO: reconstruct 0x2b557b0";
+}
+// XP2 pending 0x2b558c0
+c6::initialization::StartingGrants::~WeightedVector() {
+    throw "TODO: reconstruct 0x2b558c0";
+}
+// XP2 pending 0x2b557e0
+unsigned int c6::initialization::StartingGrants::push_back(const int & element, int iWeight) {
+    throw "TODO: reconstruct 0x2b557e0";
+}
+// XP2 pending 0x2b55820
+int c6::initialization::StartingGrants::size() const {
+    throw "TODO: reconstruct 0x2b55820";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 50>::WeightedElement
+// XP2 pending 0x2b55cc0
+GameCore::Utilities::WeightedVector<int, 50>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x2b55cc0";
+}
+// XP2 pending 0x2b55e70
+GameCore::Utilities::WeightedVector<int, 50>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<int, 50>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x2b55e70";
+}
+#endif // XP2 scaffold

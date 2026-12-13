@@ -33,6 +33,13 @@ struct Parameters {
 struct ResourceMonopolySummary {
     Int player, count;
     ResourceMonopolySummary();
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Economic::ResourceMonopolySummary
+public:
+    // XP2 declaration 0x264d060
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Business {
@@ -41,6 +48,13 @@ struct Business {
     Business();
     Business(Int owner, Int type, bool inactive = false)
         : player(owner), resource(type), deactivated(inactive) {}
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Economic::PlayerIndustry
+public:
+    // XP2 declaration 0x264d0c0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct PlayerCorporation : Business {
@@ -50,6 +64,21 @@ struct PlayerCorporation : Business {
     PlayerCorporation();
     PlayerCorporation(const PlayerCorporation&);
     PlayerCorporation& operator=(const PlayerCorporation&) = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Economic::PlayerCorporation
+public:
+    // XP2 declaration 0x264cc80
+    ~PlayerCorporation();
+    // XP2 declaration 0x2651ea0
+    PlayerCorporation(GameCore::Game::Economic::PlayerCorporation &&);
+    // XP2 declaration 0x2652010
+    GameCore::Game::Economic::PlayerCorporation & operator=(GameCore::Game::Economic::PlayerCorporation &&);
+    // XP2 declaration 0x2654610
+    GameCore::Game::Economic::PlayerCorporation & operator=(const GameCore::Game::Economic::PlayerCorporation &);
+    // XP2 declaration 0x264d140
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] bool IsResourceExtractableAt(const builder::World&, Int player, const Map::Plot*);
@@ -166,6 +195,28 @@ private:
     [[nodiscard]] std::vector<Int> products(Int resource) const;
     std::vector<ResourceMonopolySummary> summaries_{};
     std::vector<std::vector<Int>> controlled_{};
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Economic::Manager
+public:
+    // No separate body
+    const GameCore::Game::Instance & GetParent() const;
+    // No separate body
+    GameCore::Game::Instance & EditParent();
+    // XP2 declaration 0x2646990
+    virtual ~Manager();  // virtual slot 0
+    // No separate body
+    Manager(const GameCore::Game::Economic::Manager &);
+    // No separate body
+    GameCore::Game::Economic::Manager & operator=(const GameCore::Game::Economic::Manager &);
+    // No separate body
+    int GetNumResources();
+    // XP2 declaration 0x26471e0
+    void HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer);
+    // No separate body
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
@@ -179,6 +230,17 @@ struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
     bool Apply(found_city::Record*);
     bool Remove(const modifiers::Object&) override;
     bool SupportsRemove() const override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityGrantRandomResourceProduct
+public:
+    // XP2 declaration 0x2433bc0
+    virtual ~CityGrantRandomResourceProduct();  // virtual slot 0
+    // XP2 declaration 0x24d2510
+    CityGrantRandomResourceProduct();
+    // XP2 declaration 0x235edb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::monopolies

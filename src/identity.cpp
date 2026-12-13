@@ -995,3 +995,79 @@ void CulturalIdentity::DoGovernorChanged(const Context& w) {
 }
 
 }  // namespace c6::identity
+
+#if 0 // XP2 scaffold
+// GameCore::City::CityIdentityPressure
+// XP2 pending 0x287ec60
+c6::identity::CityIdentityPressure::CityIdentityPressure() {
+    throw "TODO: reconstruct 0x287ec60";
+}
+// XP2 pending 0x287ecf0
+c6::identity::CityIdentityPressure::CityIdentityPressure(const GameCore::City::CityIdentityPressure &) {
+    throw "TODO: reconstruct 0x287ecf0";
+}
+// XP2 pending 0x287ee60
+c6::identity::CityIdentityPressure::CityIdentityPressure(GameCore::City::CityIdentityPressure &&) {
+    throw "TODO: reconstruct 0x287ee60";
+}
+// XP2 pending 0x287eec0
+GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::operator=(const GameCore::City::CityIdentityPressure &) {
+    throw "TODO: reconstruct 0x287eec0";
+}
+// XP2 pending 0x287f070
+GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::operator=(GameCore::City::CityIdentityPressure &&) {
+    throw "TODO: reconstruct 0x287f070";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::CulturalIdentity
+// XP2 pending 0x2872620
+c6::identity::CulturalIdentity::CulturalIdentity() {
+    throw "TODO: reconstruct 0x2872620";
+}
+// XP2 pending 0x2872de0
+c6::identity::CulturalIdentity::~CulturalIdentity() {
+    throw "TODO: reconstruct 0x2872de0";
+}
+// XP2 pending 0x28777d0
+GameCore::FixedPoint c6::identity::CulturalIdentity::GetAccumulatedIdentityPercent(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x28777d0";
+}
+// XP2 pending 0x20a12f0
+const GameCore::IdentityConversionOutcome c6::identity::CulturalIdentity::GetConversionOutcome() const {
+    throw "TODO: reconstruct 0x20a12f0";
+}
+// XP2 pending 0x27132a0
+const int c6::identity::CulturalIdentity::GetTurnsToConversion() const {
+    throw "TODO: reconstruct 0x27132a0";
+}
+// XP2 pending 0x2873560
+void c6::identity::CulturalIdentity::HandleLogging(String::Basic sEventType) {
+    throw "TODO: reconstruct 0x2873560";
+}
+// XP2 pending 0x2877ee0
+String::Basic c6::identity::CulturalIdentity::GetLogIdentity(uint iIndex) {
+    throw "TODO: reconstruct 0x2877ee0";
+}
+// XP2 pending 0x2877f70
+AutoVariableString c6::identity::CulturalIdentity::toString() const {
+    throw "TODO: reconstruct 0x2877f70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::CulturalIdentity
+// XP2 pending 0x2b341e0
+c6::identity::Player::~Player() {
+    throw "TODO: reconstruct 0x2b341e0";
+}
+// XP2 pending 0x2a6b840
+c6::identity::Player::Player() {
+    throw "TODO: reconstruct 0x2a6b840";
+}
+// XP2 pending 0x2a6c060
+AutoVariableString c6::identity::Player::toString() const {
+    throw "TODO: reconstruct 0x2a6c060";
+}
+#endif // XP2 scaffold

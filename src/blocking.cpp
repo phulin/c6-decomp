@@ -1099,3 +1099,915 @@ void NotificationManager::SetEndTurnBlockingState(std::int32_t& state, std::int3
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Player::ComponentID
+// XP2 pending 0x1fe21f0
+c6::NotificationTarget::NotificationTarget() {
+    throw "TODO: reconstruct 0x1fe21f0";
+}
+// XP2 pending 0x1fe4710
+c6::NotificationTarget::NotificationTarget(GameCore::PlayerTypes playerID, uint objectID, c6::NotificationTarget::Type eType) {
+    throw "TODO: reconstruct 0x1fe4710";
+}
+// XP2 pending 0x1ff8e80
+c6::NotificationTarget::NotificationTarget(const GameCore::Player::ComponentID & rhs) {
+    throw "TODO: reconstruct 0x1ff8e80";
+}
+// XP2 pending 0x2697520
+c6::NotificationTarget::NotificationTarget(const GameCore::Player::ComponentID * prhs) {
+    throw "TODO: reconstruct 0x2697520";
+}
+// XP2 pending 0x1fd0e20
+c6::NotificationTarget::NotificationTarget(uint64 newBits) {
+    throw "TODO: reconstruct 0x1fd0e20";
+}
+// XP2 pending 0x1fcd6d0
+GameCore::Player::ComponentID & c6::NotificationTarget::operator=(const GameCore::Player::ComponentID & rhs) {
+    throw "TODO: reconstruct 0x1fcd6d0";
+}
+// XP2 pending 0x2d56260
+AutoVariableString c6::NotificationTarget::toString() const {
+    throw "TODO: reconstruct 0x2d56260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::AcknowledgeEmergency
+// XP2 pending 0x2d28fc0
+GameCore::Reporting::Notification::AcknowledgeEmergency::~AcknowledgeEmergency() {
+    throw "TODO: reconstruct 0x2d28fc0";
+}
+// XP2 pending 0x2d28e10
+GameCore::Reporting::Notification::AcknowledgeEmergency::AcknowledgeEmergency() {
+    throw "TODO: reconstruct 0x2d28e10";
+}
+// XP2 pending 0x2d28ed0
+void GameCore::Reporting::Notification::AcknowledgeEmergency::Register() {
+    throw "TODO: reconstruct 0x2d28ed0";
+}
+// XP2 pending 0x2d28f00
+void GameCore::Reporting::Notification::AcknowledgeEmergency::Unregister() {
+    throw "TODO: reconstruct 0x2d28f00";
+}
+// XP2 pending 0x2d28eb0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::AcknowledgeEmergency::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d28eb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseArtifactPlayer
+// XP2 pending 0x2d295c0
+GameCore::Reporting::Notification::ChooseArtifactPlayer::~ChooseArtifactPlayer() {
+    throw "TODO: reconstruct 0x2d295c0";
+}
+// XP2 pending 0x2d293a0
+GameCore::Reporting::Notification::ChooseArtifactPlayer::ChooseArtifactPlayer() {
+    throw "TODO: reconstruct 0x2d293a0";
+}
+// XP2 pending 0x2d29500
+void GameCore::Reporting::Notification::ChooseArtifactPlayer::Register() {
+    throw "TODO: reconstruct 0x2d29500";
+}
+// XP2 pending 0x2d29530
+void GameCore::Reporting::Notification::ChooseArtifactPlayer::Unregister() {
+    throw "TODO: reconstruct 0x2d29530";
+}
+// XP2 pending 0x2d294e0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseArtifactPlayer::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d294e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseBelief
+// XP2 pending 0x2d29780
+GameCore::Reporting::Notification::ChooseBelief::~ChooseBelief() {
+    throw "TODO: reconstruct 0x2d29780";
+}
+// XP2 pending 0x2d295e0
+GameCore::Reporting::Notification::ChooseBelief::ChooseBelief() {
+    throw "TODO: reconstruct 0x2d295e0";
+}
+// XP2 pending 0x2d296c0
+void GameCore::Reporting::Notification::ChooseBelief::Register() {
+    throw "TODO: reconstruct 0x2d296c0";
+}
+// XP2 pending 0x2d296f0
+void GameCore::Reporting::Notification::ChooseBelief::Unregister() {
+    throw "TODO: reconstruct 0x2d296f0";
+}
+// XP2 pending 0x2d296a0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseBelief::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d296a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseCityProduction
+// XP2 pending 0x2d29960
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d29960";
+}
+// XP2 pending 0x2d298a0
+void c6::Notification::Register() {
+    throw "TODO: reconstruct 0x2d298a0";
+}
+// XP2 pending 0x2d298d0
+void c6::Notification::Unregister() {
+    throw "TODO: reconstruct 0x2d298d0";
+}
+// XP2 pending 0x2d29880
+GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d29880";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseCivic
+// XP2 pending 0x2d29bd0
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d29bd0";
+}
+// XP2 pending 0x2d29a70
+void c6::Notification::Register() {
+    throw "TODO: reconstruct 0x2d29a70";
+}
+// XP2 pending 0x2d29aa0
+void c6::Notification::Unregister() {
+    throw "TODO: reconstruct 0x2d29aa0";
+}
+// XP2 pending 0x2d29a50
+GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d29a50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseDragnetPriority
+// XP2 pending 0x2d29d60
+GameCore::Reporting::Notification::ChooseDragnetPriority::~ChooseDragnetPriority() {
+    throw "TODO: reconstruct 0x2d29d60";
+}
+// XP2 pending 0x2d29bf0
+GameCore::Reporting::Notification::ChooseDragnetPriority::ChooseDragnetPriority() {
+    throw "TODO: reconstruct 0x2d29bf0";
+}
+// XP2 pending 0x2d29ca0
+void GameCore::Reporting::Notification::ChooseDragnetPriority::Register() {
+    throw "TODO: reconstruct 0x2d29ca0";
+}
+// XP2 pending 0x2d29cd0
+void GameCore::Reporting::Notification::ChooseDragnetPriority::Unregister() {
+    throw "TODO: reconstruct 0x2d29cd0";
+}
+// XP2 pending 0x2d29c80
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseDragnetPriority::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d29c80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseEscapeRoute
+// XP2 pending 0x2d29f00
+GameCore::Reporting::Notification::ChooseEscapeRoute::~ChooseEscapeRoute() {
+    throw "TODO: reconstruct 0x2d29f00";
+}
+// XP2 pending 0x2d29d80
+GameCore::Reporting::Notification::ChooseEscapeRoute::ChooseEscapeRoute() {
+    throw "TODO: reconstruct 0x2d29d80";
+}
+// XP2 pending 0x2d29e40
+void GameCore::Reporting::Notification::ChooseEscapeRoute::Register() {
+    throw "TODO: reconstruct 0x2d29e40";
+}
+// XP2 pending 0x2d29e70
+void GameCore::Reporting::Notification::ChooseEscapeRoute::Unregister() {
+    throw "TODO: reconstruct 0x2d29e70";
+}
+// XP2 pending 0x2d29e20
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseEscapeRoute::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d29e20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChoosePantheon
+// XP2 pending 0x2d2a0b0
+GameCore::Reporting::Notification::ChoosePantheon::~ChoosePantheon() {
+    throw "TODO: reconstruct 0x2d2a0b0";
+}
+// XP2 pending 0x2d29f20
+GameCore::Reporting::Notification::ChoosePantheon::ChoosePantheon() {
+    throw "TODO: reconstruct 0x2d29f20";
+}
+// XP2 pending 0x2d29ff0
+void GameCore::Reporting::Notification::ChoosePantheon::Register() {
+    throw "TODO: reconstruct 0x2d29ff0";
+}
+// XP2 pending 0x2d2a020
+void GameCore::Reporting::Notification::ChoosePantheon::Unregister() {
+    throw "TODO: reconstruct 0x2d2a020";
+}
+// XP2 pending 0x2d29fd0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChoosePantheon::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d29fd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseReligion
+// XP2 pending 0x2d2a2b0
+GameCore::Reporting::Notification::ChooseReligion::~ChooseReligion() {
+    throw "TODO: reconstruct 0x2d2a2b0";
+}
+// XP2 pending 0x2d2a0d0
+GameCore::Reporting::Notification::ChooseReligion::ChooseReligion() {
+    throw "TODO: reconstruct 0x2d2a0d0";
+}
+// XP2 pending 0x2d2a1f0
+void GameCore::Reporting::Notification::ChooseReligion::Register() {
+    throw "TODO: reconstruct 0x2d2a1f0";
+}
+// XP2 pending 0x2d2a220
+void GameCore::Reporting::Notification::ChooseReligion::Unregister() {
+    throw "TODO: reconstruct 0x2d2a220";
+}
+// XP2 pending 0x2d2a1d0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ChooseReligion::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2a1d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ChooseTech
+// XP2 pending 0x2d2a490
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d2a490";
+}
+// XP2 pending 0x2d2a3d0
+void c6::Notification::Register() {
+    throw "TODO: reconstruct 0x2d2a3d0";
+}
+// XP2 pending 0x2d2a400
+void c6::Notification::Unregister() {
+    throw "TODO: reconstruct 0x2d2a400";
+}
+// XP2 pending 0x2d2a3b0
+GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2a3b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::CityRangeAttack
+// XP2 pending 0x2d2a660
+c6::CityRangeAttackNotice::~CityRangeAttackNotice() {
+    throw "TODO: reconstruct 0x2d2a660";
+}
+// XP2 pending 0x2d2a4b0
+c6::CityRangeAttackNotice::CityRangeAttackNotice() {
+    throw "TODO: reconstruct 0x2d2a4b0";
+}
+// XP2 pending 0x2d2a5a0
+void c6::CityRangeAttackNotice::Register() {
+    throw "TODO: reconstruct 0x2d2a5a0";
+}
+// XP2 pending 0x2d2a5d0
+void c6::CityRangeAttackNotice::Unregister() {
+    throw "TODO: reconstruct 0x2d2a5d0";
+}
+// XP2 pending 0x2d2a580
+GameCore::Reporting::Notification::Instance * c6::CityRangeAttackNotice::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2a580";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ClaimGreatPerson
+// XP2 pending 0x2d2a9a0
+GameCore::Reporting::Notification::ClaimGreatPerson::~ClaimGreatPerson() {
+    throw "TODO: reconstruct 0x2d2a9a0";
+}
+// XP2 pending 0x2d2a810
+GameCore::Reporting::Notification::ClaimGreatPerson::ClaimGreatPerson() {
+    throw "TODO: reconstruct 0x2d2a810";
+}
+// XP2 pending 0x2d2a8e0
+void GameCore::Reporting::Notification::ClaimGreatPerson::Register() {
+    throw "TODO: reconstruct 0x2d2a8e0";
+}
+// XP2 pending 0x2d2a910
+void GameCore::Reporting::Notification::ClaimGreatPerson::Unregister() {
+    throw "TODO: reconstruct 0x2d2a910";
+}
+// XP2 pending 0x2d2a8c0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ClaimGreatPerson::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2a8c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::CommandUnits
+// XP2 pending 0x2d2abd0
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d2abd0";
+}
+// XP2 pending 0x2d2ab10
+void c6::Notification::Register() {
+    throw "TODO: reconstruct 0x2d2ab10";
+}
+// XP2 pending 0x2d2ab40
+void c6::Notification::Unregister() {
+    throw "TODO: reconstruct 0x2d2ab40";
+}
+// XP2 pending 0x2d2aaf0
+GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2aaf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::CongressInSession
+// XP2 pending 0x2d2af30
+GameCore::Reporting::Notification::CongressInSession::~CongressInSession() {
+    throw "TODO: reconstruct 0x2d2af30";
+}
+// XP2 pending 0x2d2ada0
+GameCore::Reporting::Notification::CongressInSession::CongressInSession() {
+    throw "TODO: reconstruct 0x2d2ada0";
+}
+// XP2 pending 0x2d2ade0
+void GameCore::Reporting::Notification::CongressInSession::Register() {
+    throw "TODO: reconstruct 0x2d2ade0";
+}
+// XP2 pending 0x2d2ae10
+void GameCore::Reporting::Notification::CongressInSession::Unregister() {
+    throw "TODO: reconstruct 0x2d2ae10";
+}
+// XP2 pending 0x2d2adc0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::CongressInSession::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2adc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::CongressResults
+// XP2 pending 0x2d2b090
+GameCore::Reporting::Notification::CongressResults::~CongressResults() {
+    throw "TODO: reconstruct 0x2d2b090";
+}
+// XP2 pending 0x2d2af50
+GameCore::Reporting::Notification::CongressResults::CongressResults() {
+    throw "TODO: reconstruct 0x2d2af50";
+}
+// XP2 pending 0x2d2af90
+void GameCore::Reporting::Notification::CongressResults::Register() {
+    throw "TODO: reconstruct 0x2d2af90";
+}
+// XP2 pending 0x2d2afc0
+void GameCore::Reporting::Notification::CongressResults::Unregister() {
+    throw "TODO: reconstruct 0x2d2afc0";
+}
+// XP2 pending 0x2d2af70
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::CongressResults::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2af70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ConsiderCongress
+// XP2 pending 0x2d2b2e0
+GameCore::Reporting::Notification::ConsiderCongress::~ConsiderCongress() {
+    throw "TODO: reconstruct 0x2d2b2e0";
+}
+// XP2 pending 0x2d2b0b0
+GameCore::Reporting::Notification::ConsiderCongress::ConsiderCongress() {
+    throw "TODO: reconstruct 0x2d2b0b0";
+}
+// XP2 pending 0x2d2b210
+void GameCore::Reporting::Notification::ConsiderCongress::Register() {
+    throw "TODO: reconstruct 0x2d2b210";
+}
+// XP2 pending 0x2d2b240
+void GameCore::Reporting::Notification::ConsiderCongress::Unregister() {
+    throw "TODO: reconstruct 0x2d2b240";
+}
+// XP2 pending 0x2d2b1f0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ConsiderCongress::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2b1f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ConsiderDisloyalCity
+// XP2 pending 0x2d2b500
+GameCore::Reporting::Notification::ConsiderDisloyalCity::~ConsiderDisloyalCity() {
+    throw "TODO: reconstruct 0x2d2b500";
+}
+// XP2 pending 0x2d2b300
+GameCore::Reporting::Notification::ConsiderDisloyalCity::ConsiderDisloyalCity() {
+    throw "TODO: reconstruct 0x2d2b300";
+}
+// XP2 pending 0x2d2b440
+void GameCore::Reporting::Notification::ConsiderDisloyalCity::Register() {
+    throw "TODO: reconstruct 0x2d2b440";
+}
+// XP2 pending 0x2d2b470
+void GameCore::Reporting::Notification::ConsiderDisloyalCity::Unregister() {
+    throw "TODO: reconstruct 0x2d2b470";
+}
+// XP2 pending 0x2d2b420
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ConsiderDisloyalCity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2b420";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ConsiderGovernmentChange
+// XP2 pending 0x2d2b6f0
+c6::ConsiderGovernmentChange::~ConsiderGovernmentChange() {
+    throw "TODO: reconstruct 0x2d2b6f0";
+}
+// XP2 pending 0x2d2b520
+c6::ConsiderGovernmentChange::ConsiderGovernmentChange() {
+    throw "TODO: reconstruct 0x2d2b520";
+}
+// XP2 pending 0x2d2b630
+void c6::ConsiderGovernmentChange::Register() {
+    throw "TODO: reconstruct 0x2d2b630";
+}
+// XP2 pending 0x2d2b660
+void c6::ConsiderGovernmentChange::Unregister() {
+    throw "TODO: reconstruct 0x2d2b660";
+}
+// XP2 pending 0x2d2b610
+GameCore::Reporting::Notification::Instance * c6::ConsiderGovernmentChange::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2b610";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ConsiderRazeCity
+// XP2 pending 0x2d2b910
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d2b910";
+}
+// XP2 pending 0x2d2b710
+c6::Notification::Notification() {
+    throw "TODO: reconstruct 0x2d2b710";
+}
+// XP2 pending 0x2d2b850
+void c6::Notification::Register() {
+    throw "TODO: reconstruct 0x2d2b850";
+}
+// XP2 pending 0x2d2b880
+void c6::Notification::Unregister() {
+    throw "TODO: reconstruct 0x2d2b880";
+}
+// XP2 pending 0x2d2b830
+GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2b830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::DiplomacySession
+// XP2 pending 0x2d2c5a0
+GameCore::Reporting::Notification::DiplomacySession::~DiplomacySession() {
+    throw "TODO: reconstruct 0x2d2c5a0";
+}
+// XP2 pending 0x2d2bb10
+GameCore::Reporting::Notification::DiplomacySession::DiplomacySession() {
+    throw "TODO: reconstruct 0x2d2bb10";
+}
+// XP2 pending 0x2d2c0f0
+GameCore::Diplomacy::Action::Types::Type GameCore::Reporting::Notification::DiplomacySession::GetActionType() const {
+    throw "TODO: reconstruct 0x2d2c0f0";
+}
+// XP2 pending 0x2d2c450
+void GameCore::Reporting::Notification::DiplomacySession::Register() {
+    throw "TODO: reconstruct 0x2d2c450";
+}
+// XP2 pending 0x2d2c480
+void GameCore::Reporting::Notification::DiplomacySession::Unregister() {
+    throw "TODO: reconstruct 0x2d2c480";
+}
+// XP2 pending 0x2d2c160
+GameCore::Diplomacy::SessionID GameCore::Reporting::Notification::DiplomacySession::GetSessionID() const {
+    throw "TODO: reconstruct 0x2d2c160";
+}
+// XP2 pending 0x2d2c430
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::DiplomacySession::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2c430";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::FillCivicSlot
+// XP2 pending 0x2d2cb00
+c6::FillCivicSlot::~FillCivicSlot() {
+    throw "TODO: reconstruct 0x2d2cb00";
+}
+// XP2 pending 0x2d2c8f0
+c6::FillCivicSlot::FillCivicSlot() {
+    throw "TODO: reconstruct 0x2d2c8f0";
+}
+// XP2 pending 0x2d2ca20
+void c6::FillCivicSlot::Register() {
+    throw "TODO: reconstruct 0x2d2ca20";
+}
+// XP2 pending 0x2d2ca50
+void c6::FillCivicSlot::Unregister() {
+    throw "TODO: reconstruct 0x2d2ca50";
+}
+// XP2 pending 0x2d2ca00
+GameCore::Reporting::Notification::Instance * c6::FillCivicSlot::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2ca00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::GiveInfluenceToken
+// XP2 pending 0x2d2ce70
+GameCore::Reporting::Notification::GiveInfluenceToken::~GiveInfluenceToken() {
+    throw "TODO: reconstruct 0x2d2ce70";
+}
+// XP2 pending 0x2d2ccd0
+GameCore::Reporting::Notification::GiveInfluenceToken::GiveInfluenceToken() {
+    throw "TODO: reconstruct 0x2d2ccd0";
+}
+// XP2 pending 0x2d2cdb0
+void GameCore::Reporting::Notification::GiveInfluenceToken::Register() {
+    throw "TODO: reconstruct 0x2d2cdb0";
+}
+// XP2 pending 0x2d2cde0
+void GameCore::Reporting::Notification::GiveInfluenceToken::Unregister() {
+    throw "TODO: reconstruct 0x2d2cde0";
+}
+// XP2 pending 0x2d2cd90
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GiveInfluenceToken::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2cd90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::GovernorAppointment
+// XP2 pending 0x2d2d030
+GameCore::Reporting::Notification::GovernorAppointment::~GovernorAppointment() {
+    throw "TODO: reconstruct 0x2d2d030";
+}
+// XP2 pending 0x2d2ce90
+GameCore::Reporting::Notification::GovernorAppointment::GovernorAppointment() {
+    throw "TODO: reconstruct 0x2d2ce90";
+}
+// XP2 pending 0x2d2cf70
+void GameCore::Reporting::Notification::GovernorAppointment::Register() {
+    throw "TODO: reconstruct 0x2d2cf70";
+}
+// XP2 pending 0x2d2cfa0
+void GameCore::Reporting::Notification::GovernorAppointment::Unregister() {
+    throw "TODO: reconstruct 0x2d2cfa0";
+}
+// XP2 pending 0x2d2cf50
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorAppointment::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2cf50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::GovernorIdleNotification
+// XP2 pending 0x2d2d1e0
+GameCore::Reporting::Notification::GovernorIdleNotification::~GovernorIdleNotification() {
+    throw "TODO: reconstruct 0x2d2d1e0";
+}
+// XP2 pending 0x2d2d050
+GameCore::Reporting::Notification::GovernorIdleNotification::GovernorIdleNotification() {
+    throw "TODO: reconstruct 0x2d2d050";
+}
+// XP2 pending 0x2d2d120
+void GameCore::Reporting::Notification::GovernorIdleNotification::Register() {
+    throw "TODO: reconstruct 0x2d2d120";
+}
+// XP2 pending 0x2d2d150
+void GameCore::Reporting::Notification::GovernorIdleNotification::Unregister() {
+    throw "TODO: reconstruct 0x2d2d150";
+}
+// XP2 pending 0x2d2d100
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorIdleNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2d100";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::GovernorOpportunity
+// XP2 pending 0x2d2d3a0
+GameCore::Reporting::Notification::GovernorOpportunity::~GovernorOpportunity() {
+    throw "TODO: reconstruct 0x2d2d3a0";
+}
+// XP2 pending 0x2d2d200
+GameCore::Reporting::Notification::GovernorOpportunity::GovernorOpportunity() {
+    throw "TODO: reconstruct 0x2d2d200";
+}
+// XP2 pending 0x2d2d2e0
+void GameCore::Reporting::Notification::GovernorOpportunity::Register() {
+    throw "TODO: reconstruct 0x2d2d2e0";
+}
+// XP2 pending 0x2d2d310
+void GameCore::Reporting::Notification::GovernorOpportunity::Unregister() {
+    throw "TODO: reconstruct 0x2d2d310";
+}
+// XP2 pending 0x2d2d2c0
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorOpportunity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2d2c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::GovernorPromotionNotification
+// XP2 pending 0x2d2d560
+GameCore::Reporting::Notification::GovernorPromotionNotification::~GovernorPromotionNotification() {
+    throw "TODO: reconstruct 0x2d2d560";
+}
+// XP2 pending 0x2d2d3c0
+GameCore::Reporting::Notification::GovernorPromotionNotification::GovernorPromotionNotification() {
+    throw "TODO: reconstruct 0x2d2d3c0";
+}
+// XP2 pending 0x2d2d4a0
+void GameCore::Reporting::Notification::GovernorPromotionNotification::Register() {
+    throw "TODO: reconstruct 0x2d2d4a0";
+}
+// XP2 pending 0x2d2d4d0
+void GameCore::Reporting::Notification::GovernorPromotionNotification::Unregister() {
+    throw "TODO: reconstruct 0x2d2d4d0";
+}
+// XP2 pending 0x2d2d480
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::GovernorPromotionNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2d480";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::Instance
+// XP2 pending 0x2d2d780
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d2d780";
+}
+// XP2 pending 0x2d2d7c0
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d2d7c0";
+}
+// XP2 pending 0x2d2e1e0
+const GameCore::Player::Instance & c6::Notification::GetPlayer() const {
+    throw "TODO: reconstruct 0x2d2e1e0";
+}
+// XP2 pending 0x2cd0560
+GameCore::PlayerTypes c6::Notification::GetPlayerID() const {
+    throw "TODO: reconstruct 0x2cd0560";
+}
+// XP2 pending 0x2722dc0
+GameCore::Notifications::Types c6::Notification::GetType() const {
+    throw "TODO: reconstruct 0x2722dc0";
+}
+// XP2 pending 0x2cd04f0
+GameCore::Notifications::Group::Types c6::Notification::GetGroup() const {
+    throw "TODO: reconstruct 0x2cd04f0";
+}
+// XP2 pending 0x2cd0420
+int c6::Notification::GetCount() const {
+    throw "TODO: reconstruct 0x2cd0420";
+}
+// XP2 pending 0x2cd0640
+bool c6::Notification::IsAutoNotify() const {
+    throw "TODO: reconstruct 0x2cd0640";
+}
+// XP2 pending 0x2d2e500
+bool c6::Notification::IsVisibleInUI() const {
+    throw "TODO: reconstruct 0x2d2e500";
+}
+// XP2 pending 0x2d2e550
+bool c6::Notification::IsIconDisplayable() const {
+    throw "TODO: reconstruct 0x2d2e550";
+}
+// XP2 pending 0x2cd0330
+const GameCore::Reporting::Notification::ParameterMap & c6::Notification::GetParameters() const {
+    throw "TODO: reconstruct 0x2cd0330";
+}
+// XP2 pending 0x2cd0310
+Localization::String & c6::Notification::GetMessageA() const {
+    throw "TODO: reconstruct 0x2cd0310";
+}
+// XP2 pending 0x2cd1450
+void c6::Notification::SetMessage(const Localization::String & szMessage) {
+    throw "TODO: reconstruct 0x2cd1450";
+}
+// XP2 pending 0x2cd0320
+Localization::String & c6::Notification::GetSummary() const {
+    throw "TODO: reconstruct 0x2cd0320";
+}
+// XP2 pending 0x2cd1460
+void c6::Notification::SetSummary(const Localization::String & szSummary) {
+    throw "TODO: reconstruct 0x2cd1460";
+}
+// XP2 pending 0x2cd0650
+bool c6::Notification::IsLocationValid() const {
+    throw "TODO: reconstruct 0x2cd0650";
+}
+// XP2 pending 0x2cd02f0
+const GameCore::PlotCoord & c6::Notification::GetLocation() const {
+    throw "TODO: reconstruct 0x2cd02f0";
+}
+// XP2 pending 0x2d28fe0
+void c6::Notification::SetLocation(const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x2d28fe0";
+}
+// XP2 pending 0x2cd0410
+int c6::Notification::GetAddedTurn() const {
+    throw "TODO: reconstruct 0x2cd0410";
+}
+// XP2 pending 0x2cd0490
+int c6::Notification::GetExpireTurn() const {
+    throw "TODO: reconstruct 0x2cd0490";
+}
+// XP2 pending 0x2d2de80
+GameCore::Reporting::Notification::Instance & c6::Notification::operator=(const GameCore::Reporting::Notification::Instance & rhs) {
+    throw "TODO: reconstruct 0x2d2de80";
+}
+// XP2 pending 0x2d2df60
+bool c6::Notification::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2d2df60";
+}
+// XP2 pending 0x2d2e0b0
+bool c6::Notification::Write(Serialization::OStream & writeTo) const {
+    throw "TODO: reconstruct 0x2d2e0b0";
+}
+// XP2 pending 0x2d2dd10
+void c6::Notification::InitializeText() {
+    throw "TODO: reconstruct 0x2d2dd10";
+}
+// XP2 pending 0x2d2e4a0
+void c6::Notification::SetPool(GameCore::Reporting::Notification::PoolType * pkPool) {
+    throw "TODO: reconstruct 0x2d2e4a0";
+}
+// XP2 pending 0x2d2e650
+void c6::Notification::RegisterDefault() {
+    throw "TODO: reconstruct 0x2d2e650";
+}
+// XP2 pending 0x2d2e660
+void c6::Notification::UnregisterDefault() {
+    throw "TODO: reconstruct 0x2d2e660";
+}
+// XP2 pending 0x2d2e630
+GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2e630";
+}
+// XP2 pending 0x2d2e430
+void c6::Notification::SetAddedTurn(int iTurn) {
+    throw "TODO: reconstruct 0x2d2e430";
+}
+// XP2 pending 0x2d2e440
+void c6::Notification::SetExpireTurnDelta(int iTurnDelta) {
+    throw "TODO: reconstruct 0x2d2e440";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::Manager
+// XP2 pending 0x2d2ec40
+const GameCore::Reporting::Notification::Manager & c6::NotificationManager::Get() {
+    throw "TODO: reconstruct 0x2d2ec40";
+}
+// XP2 pending 0x2d2ec60
+GameCore::Reporting::Notification::Manager & c6::NotificationManager::Edit() {
+    throw "TODO: reconstruct 0x2d2ec60";
+}
+// XP2 pending 0x2d2ec80
+void c6::NotificationManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2d2ec80";
+}
+// XP2 pending 0x2d2ed00
+GameCore::Reporting::Notification::Manager * c6::NotificationManager::CreateComponent() {
+    throw "TODO: reconstruct 0x2d2ed00";
+}
+// XP2 pending 0x2d2ed70
+c6::NotificationManager::NotificationManager() {
+    throw "TODO: reconstruct 0x2d2ed70";
+}
+// XP2 pending 0x2d2edb0
+c6::NotificationManager::~NotificationManager() {
+    throw "TODO: reconstruct 0x2d2edb0";
+}
+// XP2 pending 0x2d2ede0
+c6::NotificationManager::~NotificationManager() {
+    throw "TODO: reconstruct 0x2d2ede0";
+}
+// XP2 pending 0x2d2ef30
+void c6::NotificationManager::Reset() {
+    throw "TODO: reconstruct 0x2d2ef30";
+}
+// XP2 pending 0x2d2f650
+bool c6::NotificationManager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+    throw "TODO: reconstruct 0x2d2f650";
+}
+// XP2 pending 0x2d2ef60
+void c6::NotificationManager::RegisterNotifications() {
+    throw "TODO: reconstruct 0x2d2ef60";
+}
+// XP2 pending 0x2d2ef70
+void c6::NotificationManager::UnregisterNotifications() {
+    throw "TODO: reconstruct 0x2d2ef70";
+}
+// XP2 pending 0x2d2f040
+GameCore::Player::ComponentID c6::NotificationManager::Send(GameCore::PlayerTypes ePlayer, const GameCore::Reporting::Notification::Instance & kEntry) {
+    throw "TODO: reconstruct 0x2d2f040";
+}
+// XP2 pending 0x2d2f1f0
+GameCore::Player::ComponentID c6::NotificationManager::Send(GameCore::PlayerTypes ePlayer, GameCore::Notifications::Types eType, uint uiSubType) {
+    throw "TODO: reconstruct 0x2d2f1f0";
+}
+// XP2 pending 0x2d2f690
+void c6::NotificationManager::RestoreVisualState(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2d2f690";
+}
+// XP2 pending 0x2d2f820
+bool c6::NotificationManager::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2d2f820";
+}
+// XP2 pending 0x2d2f890
+bool c6::NotificationManager::Write(Serialization::OStream & writeTo) {
+    throw "TODO: reconstruct 0x2d2f890";
+}
+// XP2 pending 0x2d2f900
+void c6::NotificationManager::RegisterParameters() {
+    throw "TODO: reconstruct 0x2d2f900";
+}
+// XP2 pending 0x2d2ef80
+GameCore::Reporting::Notification::PlayerNotifications * c6::NotificationManager::CreatePlayerNotification() {
+    throw "TODO: reconstruct 0x2d2ef80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::PlayerDefeated
+// XP2 pending 0x2d31600
+c6::Notification::~Notification() {
+    throw "TODO: reconstruct 0x2d31600";
+}
+// XP2 pending 0x2d313d0
+c6::Notification::Notification() {
+    throw "TODO: reconstruct 0x2d313d0";
+}
+// XP2 pending 0x2d31540
+void c6::Notification::Register() {
+    throw "TODO: reconstruct 0x2d31540";
+}
+// XP2 pending 0x2d31570
+void c6::Notification::Unregister() {
+    throw "TODO: reconstruct 0x2d31570";
+}
+// XP2 pending 0x2d31520
+GameCore::Reporting::Notification::Instance * c6::Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d31520";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::PlayerNotifications
+// XP2 pending 0x2d2fa80
+c6::PlayerNotifications::PlayerNotifications() {
+    throw "TODO: reconstruct 0x2d2fa80";
+}
+// XP2 pending 0x2d2fe90
+c6::PlayerNotifications::~PlayerNotifications() {
+    throw "TODO: reconstruct 0x2d2fe90";
+}
+// XP2 pending 0x2722d50
+const c6::PlayerNotifications::ListType & c6::PlayerNotifications::GetList() const {
+    throw "TODO: reconstruct 0x2722d50";
+}
+// XP2 pending 0x2d312b0
+void c6::PlayerNotifications::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2d312b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::PromoteUnit
+// XP2 pending 0x2d31df0
+GameCore::Reporting::Notification::PromoteUnit::~PromoteUnit() {
+    throw "TODO: reconstruct 0x2d31df0";
+}
+// XP2 pending 0x2d31e20
+GameCore::Reporting::Notification::PromoteUnit::~PromoteUnit() {
+    throw "TODO: reconstruct 0x2d31e20";
+}
+// XP2 pending 0x2d317b0
+GameCore::Reporting::Notification::PromoteUnit::PromoteUnit() {
+    throw "TODO: reconstruct 0x2d317b0";
+}
+// XP2 pending 0x2d31ca0
+void GameCore::Reporting::Notification::PromoteUnit::Unregister() {
+    throw "TODO: reconstruct 0x2d31ca0";
+}
+#endif // XP2 scaffold

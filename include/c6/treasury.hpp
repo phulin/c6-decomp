@@ -262,6 +262,16 @@ private:
     std::int32_t bankruptcy_amenities_ = 0;
     std::int32_t upgrade_discount_ = 0, levied_upgrade_discount_ = 0;
     std::vector<GoldDealKey> deals_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Treasury
+public:
+    // XP2 declaration 0x2b99a40
+    ~Treasury();
+    // No separate body
+    GameCore::Player::Instance & EditPlayer();
+#endif // XP2 scaffold
 };
 
 struct AdjustMultiplyTreasury {
@@ -270,6 +280,19 @@ struct AdjustMultiplyTreasury {
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustMultiplyTreasury
+public:
+    // XP2 declaration 0x2431f20
+    virtual ~AdjustMultiplyTreasury();  // virtual slot 0
+    // XP2 declaration 0x2491670
+    AdjustMultiplyTreasury();
+    // XP2 declaration 0x234dc20
+    static const char * GetTypeName();
+    // XP2 declaration 0x234dc30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerGoldInterestPercent {
@@ -277,6 +300,19 @@ struct AdjustPlayerGoldInterestPercent {
     bool Initialize(std::optional<std::int32_t> amount_q8);
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerGoldInterestPercent
+public:
+    // XP2 declaration 0x24320e0
+    virtual ~AdjustPlayerGoldInterestPercent();  // virtual slot 0
+    // XP2 declaration 0x24961f0
+    AdjustPlayerGoldInterestPercent();
+    // XP2 declaration 0x234ea80
+    static const char * GetTypeName();
+    // XP2 declaration 0x234ea90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustGoldDispersal {
@@ -284,6 +320,19 @@ struct AdjustGoldDispersal {
     bool Initialize(std::int32_t type, std::optional<std::int32_t> amount_q8);
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGoldDispersal
+public:
+    // XP2 declaration 0x2431da0
+    virtual ~AdjustGoldDispersal();  // virtual slot 0
+    // XP2 declaration 0x248d580
+    AdjustGoldDispersal();
+    // XP2 declaration 0x234cd20
+    static const char * GetTypeName();
+    // XP2 declaration 0x234cd30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitMaintenanceDiscount {
@@ -291,6 +340,19 @@ struct AdjustUnitMaintenanceDiscount {
     bool Initialize(std::optional<std::int32_t> amount_q8);
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitMaintenanceDiscount
+public:
+    // XP2 declaration 0x24332b0
+    virtual ~AdjustUnitMaintenanceDiscount();  // virtual slot 0
+    // XP2 declaration 0x24c08c0
+    AdjustUnitMaintenanceDiscount();
+    // XP2 declaration 0x2359520
+    static const char * GetTypeName();
+    // XP2 declaration 0x2359530
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustWMDMaintenanceModifier {
@@ -298,6 +360,19 @@ struct AdjustWMDMaintenanceModifier {
     bool Initialize(std::optional<std::int32_t> amount_q8);
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustWMDMaintenanceModifier
+public:
+    // XP2 declaration 0x2436680
+    virtual ~AdjustWMDMaintenanceModifier();  // virtual slot 0
+    // XP2 declaration 0x25973b0
+    AdjustWMDMaintenanceModifier();
+    // XP2 declaration 0x23a9e70
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a9e80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerUnitUpgradeDiscountPercent {
@@ -305,6 +380,19 @@ struct AdjustPlayerUnitUpgradeDiscountPercent {
     bool Initialize(std::optional<std::int32_t> amount_q8);
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent
+public:
+    // XP2 declaration 0x24325d0
+    virtual ~AdjustPlayerUnitUpgradeDiscountPercent();  // virtual slot 0
+    // XP2 declaration 0x24a2780
+    AdjustPlayerUnitUpgradeDiscountPercent();
+    // XP2 declaration 0x2351e80
+    static const char * GetTypeName();
+    // XP2 declaration 0x2351e90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
@@ -312,6 +400,19 @@ struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
     bool Initialize(std::optional<std::int32_t> amount_q8);
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent
+public:
+    // XP2 declaration 0x2437ea0
+    virtual ~AdjustPlayerLeviedUnitUpgradeDiscountPercent();  // virtual slot 0
+    // XP2 declaration 0x2600af0
+    AdjustPlayerLeviedUnitUpgradeDiscountPercent();
+    // XP2 declaration 0x23d3d40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d3d50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 }  // namespace c6

@@ -561,3 +561,151 @@ bool TestAny::GetProgress(std::int32_t& current, std::int32_t& total) const {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSets::SimpleRequirementSet
+// XP2 pending 0x2336710
+c6::requirements::SimpleRequirementSet::~SimpleRequirementSet() {
+    throw "TODO: reconstruct 0x2336710";
+}
+// XP2 pending 0x23372b0
+const std::__1::string & c6::requirements::SimpleRequirementSet::ToString() const {
+    throw "TODO: reconstruct 0x23372b0";
+}
+// XP2 pending 0x23374e0
+void c6::requirements::SimpleRequirementSet::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x23374e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSets::TestAll
+// XP2 pending 0x244d4a0
+c6::requirements::TestAll::TestAll() {
+    throw "TODO: reconstruct 0x244d4a0";
+}
+// XP2 pending 0x2430aa0
+c6::requirements::TestAll::~TestAll() {
+    throw "TODO: reconstruct 0x2430aa0";
+}
+// XP2 pending 0x23376c0
+const char * c6::requirements::TestAll::GetTypeName() {
+    throw "TODO: reconstruct 0x23376c0";
+}
+// XP2 pending 0x23376d0
+void c6::requirements::TestAll::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23376d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSets::TestAny
+// XP2 pending 0x244dab0
+c6::requirements::TestAny::TestAny() {
+    throw "TODO: reconstruct 0x244dab0";
+}
+// XP2 pending 0x2430ac0
+c6::requirements::TestAny::~TestAny() {
+    throw "TODO: reconstruct 0x2430ac0";
+}
+// XP2 pending 0x23379f0
+const char * c6::requirements::TestAny::GetTypeName() {
+    throw "TODO: reconstruct 0x23379f0";
+}
+// XP2 pending 0x2337a00
+void c6::requirements::TestAny::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2337a00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::ConstRequirement
+// XP2 pending 0x2430ba0
+c6::requirements::ConstRequirement::~ConstRequirement() {
+    throw "TODO: reconstruct 0x2430ba0";
+}
+// XP2 pending 0x2436f40
+c6::requirements::ConstRequirement::~ConstRequirement() {
+    throw "TODO: reconstruct 0x2436f40";
+}
+// XP2 pending 0x233a7c0
+const std::__1::string & c6::requirements::ConstRequirement::ToString() const {
+    throw "TODO: reconstruct 0x233a7c0";
+}
+// XP2 pending 0x233a9e0
+void c6::requirements::ConstRequirement::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x233a9e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::SimpleRequirement
+// XP2 pending 0x233abb0
+c6::requirements::SimpleRequirement::~SimpleRequirement() {
+    throw "TODO: reconstruct 0x233abb0";
+}
+// XP2 pending 0x233ae30
+const std::__1::string & c6::requirements::SimpleRequirement::ToString() const {
+    throw "TODO: reconstruct 0x233ae30";
+}
+// XP2 pending 0x233b050
+void c6::requirements::SimpleRequirement::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x233b050";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::SimpleRequirementDefinition
+// XP2 pending 0x233b5c0
+c6::requirements::Definition::Definition(GameEffects::RequirementId && id, GameEffects::RequirementTypeId typeId, int impact, int likeliness, int progressweight, bool inverse, bool persistent, bool reverse, bool triggered, GameEffects::ArgumentList && arguments) {
+    throw "TODO: reconstruct 0x233b5c0";
+}
+// XP2 pending 0x2430c80
+c6::requirements::Definition::~Definition() {
+    throw "TODO: reconstruct 0x2430c80";
+}
+// XP2 pending 0x2430cb0
+c6::requirements::Definition::~Definition() {
+    throw "TODO: reconstruct 0x2430cb0";
+}
+// XP2 pending 0x233b690
+const GameEffects::ArgumentList & c6::requirements::Definition::GetArguments() const {
+    throw "TODO: reconstruct 0x233b690";
+}
+// XP2 pending 0x233b6a0
+GameEffects::ArgumentList & c6::requirements::Definition::EditArguments() {
+    throw "TODO: reconstruct 0x233b6a0";
+}
+// XP2 pending 0x233b6b0
+int c6::requirements::Definition::GetImpact() const {
+    throw "TODO: reconstruct 0x233b6b0";
+}
+// XP2 pending 0x233b6c0
+int c6::requirements::Definition::GetLikeliness() const {
+    throw "TODO: reconstruct 0x233b6c0";
+}
+// XP2 pending 0x233b700
+bool c6::requirements::Definition::IsReverse() const {
+    throw "TODO: reconstruct 0x233b700";
+}
+// XP2 pending 0x233b720
+bool c6::requirements::Definition::Matches(GameEffects::IRequirementDefinition * other) const {
+    throw "TODO: reconstruct 0x233b720";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::SimpleRequirementSetDefinition
+// XP2 pending 0x233b870
+c6::requirements::SetDefinition::SetDefinition(GameEffects::RequirementSetId && id, GameEffects::RequirementSetTypeId typeId, std::__1::vector<std::__1::basic_string<char>, GameEffects::Memory::Allocator<std::__1::basic_string<char> > > && requirements) {
+    throw "TODO: reconstruct 0x233b870";
+}
+// XP2 pending 0x2430cd0
+c6::requirements::SetDefinition::~SetDefinition() {
+    throw "TODO: reconstruct 0x2430cd0";
+}
+// XP2 pending 0x2430d00
+c6::requirements::SetDefinition::~SetDefinition() {
+    throw "TODO: reconstruct 0x2430d00";
+}
+#endif // XP2 scaffold

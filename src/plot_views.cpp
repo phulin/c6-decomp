@@ -649,3 +649,75 @@ void Instance::GetRiverInfo(RiverInfo* out) const {
 }
 
 } // namespace c6::plot_views
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Plot::CityAttributes
+// XP2 pending 0x2426880
+GameCore::Map::Plot::CityAttributes::CityAttributes(const GameCore::Map::Plot::CityAttributes &) {
+    throw "TODO: reconstruct 0x2426880";
+}
+// XP2 pending 0x27bbae0
+GameCore::Map::Plot::CityAttributes::CityAttributes(GameCore::Map::Plot::CityAttributes &&) {
+    throw "TODO: reconstruct 0x27bbae0";
+}
+// XP2 pending 0x27bbbf0
+GameCore::Map::Plot::CityAttributes::CityAttributes() {
+    throw "TODO: reconstruct 0x27bbbf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Plot::Instance
+// XP2 pending 0x2a49ca0
+GameCore::Map::Plot::Instance::Instance(const GameCore::Map::Plot::Instance &) {
+    throw "TODO: reconstruct 0x2a49ca0";
+}
+// XP2 pending 0x2a4a020
+GameCore::Map::Plot::Instance & GameCore::Map::Plot::Instance::operator=(const GameCore::Map::Plot::Instance &) {
+    throw "TODO: reconstruct 0x2a4a020";
+}
+// XP2 pending 0x2bc8d20
+GameCore::Map::Plot::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2bc8d20";
+}
+// XP2 pending 0x2bc8d50
+GameCore::Map::Plot::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2bc8d50";
+}
+// XP2 pending 0x2cc9890
+GameCore::Map::Plot::PlotID GameCore::Map::Plot::Instance::GetComponentID() const {
+    throw "TODO: reconstruct 0x2cc9890";
+}
+// XP2 pending 0x2d66fb0
+GameCore::EraTypes GameCore::Map::Plot::Instance::GetRouteEra() const {
+    throw "TODO: reconstruct 0x2d66fb0";
+}
+// XP2 pending 0x2bcaa50
+const GameCore::Map::Route::Instance GameCore::Map::Plot::Instance::GetRoute() const {
+    throw "TODO: reconstruct 0x2bcaa50";
+}
+// XP2 pending 0x2bcaa70
+GameCore::Map::Route::Instance GameCore::Map::Plot::Instance::EditRoute() {
+    throw "TODO: reconstruct 0x2bcaa70";
+}
+// XP2 pending 0x2bcaa90
+int GameCore::Map::Plot::Instance::GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const {
+    throw "TODO: reconstruct 0x2bcaa90";
+}
+// XP2 pending 0x2bcaae0
+GameCore::Map::IInstance & GameCore::Map::Plot::Instance::EditMap() {
+    throw "TODO: reconstruct 0x2bcaae0";
+}
+// XP2 pending 0x2bc84a0
+AutoVariableString GameCore::Map::Plot::Instance::toString() const {
+    throw "TODO: reconstruct 0x2bc84a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DistrictID
+// XP2 pending 0x242fcc0
+GameCore::Player::DistrictID::DistrictID() {
+    throw "TODO: reconstruct 0x242fcc0";
+}
+#endif // XP2 scaffold

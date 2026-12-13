@@ -100,6 +100,13 @@ struct Request {
     Request& operator=(const Request&);
     [[nodiscard]] const Parameters& GetParameters() const;
     Parameters& EditParameters();
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::Request
+public:
+    // XP2 declaration 0x203b620
+    ~Request();
+#endif // XP2 scaffold
 };
 
 struct BaseHandler {
@@ -113,6 +120,32 @@ struct BaseHandler {
     [[nodiscard]] virtual bool MakeRequest(Id, const Parameters&, Request*) const;
     [[nodiscard]] virtual bool CanStart(bool visible_only, Parameters* results) const = 0;
     virtual void Start() = 0;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::BaseHandler
+public:
+    // XP2 declaration 0x2b55fc0
+    BaseHandler();
+    // XP2 declaration 0x26a4d70
+    // XP2 declaration 0x2b56080
+    virtual ~BaseHandler();  // virtual slot 0
+    // XP2 declaration 0x2b55fe0
+    void Initialize(GameCore::PlayerTypes ePlayer, const GameCore::Player::Operations::ParameterMap & kParameters);
+    // XP2 declaration 0x2b56070
+    GameCore::Player::Operations::Types::TypeHash GetType() const;
+    // No separate body
+    virtual bool CanStart(bool, GameCore::Player::Operations::ResultsType *) const = 0;  // virtual slot 2
+    // XP2 declaration 0x26a4db0
+    virtual bool CanBeInterrupted() const;  // virtual slot 3
+    // XP2 declaration 0x2b56090
+    virtual void Start();  // virtual slot 4
+    // XP2 declaration 0x2b56010
+    virtual bool Deactivate();  // virtual slot 5
+    // XP2 declaration 0x2b56040
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
+    // XP2 declaration 0x2b56050
+    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 8
+#endif // XP2 scaffold
 };
 
 using Handler = std::unique_ptr<BaseHandler>;
@@ -137,6 +170,19 @@ struct Registry {
     void Initialize(const Factories& = {});
     [[nodiscard]] Handler CreateHandler(Operation) const;
     [[nodiscard]] Handler CreateHandler(Id, const Request&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::Manager
+public:
+    // XP2 declaration 0x2b56d50
+    static void Uninitialize();
+    // XP2 declaration 0x2b562f0
+    static AutoVariableString toString(const GameCore::Player::Operations::Request & kRequest);
+    // XP2 declaration 0x2b56970
+    static const char * GetSafeKeyName(uint uiKey);
+    // XP2 declaration 0x2b567e0
+    static const char * GetKeyNameOrNumber(uint uiKey, char * pszBuffer, uint uiBufferSize);
+#endif // XP2 scaffold
 };
 
 struct Effects {
@@ -205,6 +251,26 @@ struct Archaeology {
     void SetGreatWorkIndex(Id);
     void SetChoosingArtifact(bool);
     void SetCanExtractSeaArtifacts(bool);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Archaeology
+public:
+    // XP2 declaration 0x2c12010
+    Archaeology();
+    // No separate body
+    Archaeology(GameCore::Unit::Archaeology &&);
+    // XP2 declaration 0x2c39e90
+    GameCore::Unit::Archaeology & operator=(GameCore::Unit::Archaeology && rhs);
+    // XP2 declaration 0x2c120f0  stock behavior
+    void OnHomeCityDestroyed(GameCore::City::Instance * city, GameCore::BuildingTypes building, int, bool);
+    // XP2 declaration 0x2c121d0
+    void GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const;
+    // XP2 declaration 0x2c12390
+    bool GetExtractArtifact(const GameCore::Map::Plot::Instance * pkPlot) const;
+    // XP2 declaration 0x2c12520
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Artifacts {
@@ -280,6 +346,22 @@ struct StartObserverMode : BaseHandler {
     bool MakeRequest(Id, const Parameters&, Request*) const override;
     bool CanStart(bool, Parameters*) const override;
     void Start() override;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::StartObserverMode
+public:
+    // XP2 declaration 0x2b5a600
+    virtual ~StartObserverMode();  // virtual slot 0
+    // XP2 declaration 0x2b5a570
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
+    // XP2 declaration 0x2b5a580
+    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 8
+    // XP2 declaration 0x2b5a590
+    static GameCore::Player::Operations::BaseHandler * Create();
+protected:
+    // No separate body
+    bool TryScriptCallback(const char *);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::player_operations

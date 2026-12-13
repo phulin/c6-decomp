@@ -159,3 +159,95 @@ bool MapRemoveCliffsInDirection::Apply(const Object& object) {
 bool MapRemoveCliffsInDirection::Remove(const Object&) { return false; }
 
 } // namespace c6::modifiers
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddSequesteredCarbon
+// XP2 pending 0x24372e0
+c6::modifiers::AddSequesteredCarbon::~AddSequesteredCarbon() {
+    throw "TODO: reconstruct 0x24372e0";
+}
+// XP2 pending 0x25e23a0
+c6::modifiers::AddSequesteredCarbon::AddSequesteredCarbon() {
+    throw "TODO: reconstruct 0x25e23a0";
+}
+// XP2 pending 0x23ccbe0
+void c6::modifiers::AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ccbe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::ExploreEntireMap
+// XP2 pending 0x2434300
+c6::modifiers::ExploreEntireMap::~ExploreEntireMap() {
+    throw "TODO: reconstruct 0x2434300";
+}
+// XP2 pending 0x24e1440
+c6::modifiers::ExploreEntireMap::ExploreEntireMap() {
+    throw "TODO: reconstruct 0x24e1440";
+}
+// XP2 pending 0x2369820
+void c6::modifiers::ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369820";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GameEffect
+// XP2 pending 0x248d020
+c6::modifiers::GameEffect::GameEffect() {
+    throw "TODO: reconstruct 0x248d020";
+}
+// XP2 pending 0x2434320
+c6::modifiers::GameEffect::~GameEffect() {
+    throw "TODO: reconstruct 0x2434320";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::MapRemoveCliffsInDirection
+// XP2 pending 0x24f4bb0
+c6::modifiers::MapRemoveCliffsInDirection::MapRemoveCliffsInDirection() {
+    throw "TODO: reconstruct 0x24f4bb0";
+}
+// XP2 pending 0x2434b40
+c6::modifiers::MapRemoveCliffsInDirection::~MapRemoveCliffsInDirection() {
+    throw "TODO: reconstruct 0x2434b40";
+}
+// XP2 pending 0x236f950
+void c6::modifiers::MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236f950";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerEffect
+// XP2 pending 0x2468a90
+c6::modifiers::PlayerEffect::PlayerEffect() {
+    throw "TODO: reconstruct 0x2468a90";
+}
+// XP2 pending 0x2434d00
+c6::modifiers::PlayerEffect::~PlayerEffect() {
+    throw "TODO: reconstruct 0x2434d00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::TriggerGameMechanic
+// XP2 pending 0x2434de0
+c6::modifiers::TriggerGameMechanic::~TriggerGameMechanic() {
+    throw "TODO: reconstruct 0x2434de0";
+}
+// XP2 pending 0x2434e10
+c6::modifiers::TriggerGameMechanic::~TriggerGameMechanic() {
+    throw "TODO: reconstruct 0x2434e10";
+}
+// XP2 pending 0x24fb2f0
+c6::modifiers::TriggerGameMechanic::TriggerGameMechanic() {
+    throw "TODO: reconstruct 0x24fb2f0";
+}
+// XP2 pending 0x2371a70
+void c6::modifiers::TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2371a70";
+}
+#endif // XP2 scaffold

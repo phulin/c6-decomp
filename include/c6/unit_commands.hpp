@@ -69,6 +69,19 @@ struct Command {
     Command& operator=(const Command&) = default;
     // Linux XP2 RVA 0x263e0c0
     Command& operator=(Command&&) noexcept = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Command
+public:
+    // XP2 declaration 0x20216d0
+    ~Command();
+    // XP2 declaration 0x2140350
+    Command(GameCore::Unit::Commands::Command &&);
+    // XP2 declaration 0x21403f0
+    Command(const GameCore::Unit::Commands::Command &);
+    // No separate body
+    Command(GameCore::UnitCommandTypes);
+#endif // XP2 scaffold
 };
 
 struct Request : Command {
@@ -80,6 +93,17 @@ struct Request : Command {
     Request& operator=(const Request&) = default;
     // Linux XP2 RVA 0x263d1a0
     Request& operator=(Request&&) noexcept = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Request
+public:
+    // XP2 declaration 0x2140310
+    Request(GameCore::Unit::Commands::Request &&);
+    // XP2 declaration 0x21403b0
+    Request(const GameCore::Unit::Commands::Request &);
+    // No separate body
+    Request(GameCore::UnitCommandTypes);
+#endif // XP2 scaffold
 };
 
 struct Actor;
@@ -90,6 +114,19 @@ struct AdjustUnitPromoteNoFinishMoves {
     bool Apply(UnitExperience&) const;
     bool Remove(UnitExperience&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPromoteNoFinishMoves
+public:
+    // XP2 declaration 0x2433570
+    virtual ~AdjustUnitPromoteNoFinishMoves();  // virtual slot 0
+    // XP2 declaration 0x24c5f50
+    AdjustUnitPromoteNoFinishMoves();
+    // XP2 declaration 0x235a840
+    static const char * GetTypeName();
+    // XP2 declaration 0x235a850
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct Promotions {
@@ -127,6 +164,22 @@ struct BaseHandler {
     virtual void Start(Actor&, const Command&);
     virtual bool MakeRequest(const Values&, Request&) const;
     virtual std::shared_ptr<Parameters> MakeParameters() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::BaseHandler
+public:
+    // XP2 declaration 0x2d7d0c0
+    BaseHandler();
+    // No separate body
+    BaseHandler(uint);
+    // XP2 declaration 0x2d7d1c0
+    // XP2 declaration 0x2d7e940
+    virtual ~BaseHandler();  // virtual slot 0
+    // No separate body
+    virtual bool CanStart(const GameCore::Unit::Instance *, const GameCore::Unit::Commands::Command &, bool, GameCore::Unit::Commands::ResultsType *) = 0;  // virtual slot 3
+    // XP2 declaration 0x2d7e880
+    virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;  // virtual slot 8
+#endif // XP2 scaffold
 };
 
 struct Manager {
@@ -178,6 +231,39 @@ private:
     std::map<Hash, Int> ids{};
     bool RegisterBound(Hash, bool expansion);
     void RegisterExternal(Hash, bool expansion = false);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Manager
+public:
+    // XP2 declaration 0x2d7bfb0  stock constructor
+    Manager();
+    // XP2 declaration 0x2d8b3c0  stock game-access
+    static const GameCore::Unit::Commands::Manager & Get();
+    // XP2 declaration 0x2d8b3e0  stock game-access
+    static GameCore::Unit::Commands::Manager & Edit();
+    // XP2 declaration 0x2d8b400
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2d8b480
+    static GameCore::Unit::Commands::Manager * CreateComponent();
+    // XP2 declaration 0x2d8b510
+    // XP2 declaration 0x2d8b570
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x2d8b5d0
+    virtual void Reset();  // virtual slot 4
+    // XP2 declaration 0x2d8b5e0
+    virtual void RegisterCommands();  // virtual slot 22
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::XP2::Unit::Commands::Manager
+public:
+    // XP2 declaration 0x2d7c030
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x2d7be40
+    static GameCore::XP2::Unit::Commands::Manager * CreateComponent();
+    // XP2 declaration 0x2d7beb0
+    Manager();
+#endif // XP2 scaffold
 };
 
 struct Upgrade : BaseHandler {
@@ -196,6 +282,16 @@ struct Upgrade : BaseHandler {
     std::shared_ptr<Parameters> MakeParameters() const override;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Commands::Upgrade
+public:
+    // XP2 declaration 0x2d92040
+    virtual ~Upgrade();  // virtual slot 0
+    // No separate body
+    static const c6::unit_commands::Upgrade::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef);
+#endif // XP2 scaffold
 };
 
 struct PriorityTarget final : BaseHandler {
@@ -216,6 +312,15 @@ struct PriorityTarget final : BaseHandler {
                        Targets&) const;
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::PriorityTarget
+public:
+    // XP2 declaration 0x2d8f3e0
+    virtual ~PriorityTarget();  // virtual slot 0
+    // No separate body
+    static c6::unit_commands::PriorityTarget::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef);
+#endif // XP2 scaffold
 };
 
 struct XP2Upgrade final : Upgrade {
@@ -246,6 +351,17 @@ struct Wake final : BaseHandler {
     Wake();
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Wake
+public:
+    // XP2 declaration 0x2d921f0
+    virtual ~Wake();  // virtual slot 0
+    // XP2 declaration 0x2d92060
+    static void Register();
+    // XP2 declaration 0x2d920e0
+    static GameCore::Unit::Commands::Wake * Create();
+#endif // XP2 scaffold
 };
 
 struct Cancel final : BaseHandler {
@@ -254,6 +370,17 @@ struct Cancel final : BaseHandler {
     void Start(Actor&, const Command&) override;
     static Request MakeRequest(const Manager&);
     using BaseHandler::MakeRequest;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Cancel
+public:
+    // XP2 declaration 0x2d7f110
+    virtual ~Cancel();  // virtual slot 0
+    // XP2 declaration 0x2d7ef70
+    static void Register();
+    // XP2 declaration 0x2d7eff0
+    static GameCore::Unit::Commands::Cancel * Create();
+#endif // XP2 scaffold
 };
 
 struct Promote final : BaseHandler {
@@ -271,6 +398,21 @@ struct Promote final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     bool GetResults(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Promote
+public:
+    // XP2 declaration 0x2d90230
+    virtual ~Promote();  // virtual slot 0
+    // XP2 declaration 0x2d8f910
+    static void Register();
+    // XP2 declaration 0x2d8f990
+    static GameCore::Unit::Commands::Promote * Create();
+    // XP2 declaration 0x2d90170
+    static c6::unit_commands::Promote::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d900c0  stock game-access
+    static const c6::unit_commands::Promote::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+#endif // XP2 scaffold
 };
 
 struct Cache;
@@ -288,6 +430,17 @@ struct UnitCommand {
     void Init(Int, movement::Id, const Request&);
     [[nodiscard]] bool GetUnreadiesTurn() const;
     void Execute(const Cache&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::UnitCommand
+public:
+    // XP2 declaration 0x2807a00
+    // XP2 declaration 0x2d287e0
+    virtual ~UnitCommand();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d28770
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct Cache {
@@ -302,12 +455,73 @@ struct Cache {
     bool GetCommandResults(Int owner, movement::Id, Hash, const Values&, bool preview, Values* results) const;
     void RequestCommand(Int owner, movement::Id, Hash, const Values&) const;
     void RequestCommandImmediate(Int owner, movement::Id, Hash, const Values&) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Cache::Unit::Manager
+public:
+    // XP2 declaration 0x2805fd0
+    static const GameCore::Cache::Unit::Instance * GetUnit(const GameCore::Player::ComponentID & kUnitID);
+    // XP2 declaration 0x2806470
+    static Localization::String GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2806730
+    static void GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & OutAbilitySummaries);
+    // XP2 declaration 0x28068c0
+    static const char * GetTypeName(GameCore::UnitTypes eType);
+    // XP2 declaration 0x28068d0
+    static int GetQueuedDestination(const GameCore::Player::ComponentID & kUnit);
+    // XP2 declaration 0x28069e0
+    static bool GetMoveToPath(const GameCore::Player::ComponentID & kUnit, uint nEndPlotID, GameCore::Cache::Unit::MovementNodeArray & movementNodes, GameCore::Cache::Unit::MovementObstacles & obstacles);
+    // XP2 declaration 0x2806ee0
+    static bool GetReachableZonesOfControl(const GameCore::Player::ComponentID & kUnit, GameCore::Cache::Unit::PlotList & hexList, bool bOnlyVisible);
+    // XP2 declaration 0x2807220
+    static bool GetReachableMovement(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList);
+    // XP2 declaration 0x28073b0
+    static bool GetReachableTargets(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList, const GameCore::Cache::Unit::CombatTypesArray * pkExcludeCombatTypes, const GameCore::Cache::Unit::CombatTypesArray * pkIncludeCombatTypes);
+    // XP2 declaration 0x2807680
+    static GameCore::FixedPoint GetResultProbability(GameCore::Rules::EspionageResultTypes eResult, GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x2807700
+    static int GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2807760
+    static Localization::String GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit);
+    // XP2 declaration 0x28077d0
+    static Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x2807890
+    static int GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity);
+    // XP2 declaration 0x2807920
+    static int GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity);
+#endif // XP2 scaffold
 };
 
 struct UnitCommands {
     const Cache& cache;
     bool CanStart(Int, movement::Id, Hash, const Values&, bool preview, Values* results) const;
     void Request(Int, movement::Id, Hash, const Values&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Exports::UnitCommands
+public:
+    // XP2 declaration 0x2c93e00
+    UnitCommands();
+    // XP2 declaration 0x2c93e20
+    ~UnitCommands();
+    // XP2 declaration 0x2c93e30
+    virtual void * QueryInterface(Types::GUID guidInterface);  // virtual slot 0
+protected:
+    // XP2 declaration 0x2c93e90
+    virtual void Destroy();  // virtual slot 1
+    // XP2 declaration 0x2c93f10
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c93f20
+    unsigned int DecrementReference();
+    // No separate body
+    unsigned int GetReferenceCount() const;
+public:
+    // XP2 declaration 0x2c93de0
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c93df0
+    static void * operator new(size_t bytes);
+#endif // XP2 scaffold
 };
 
 struct Codec {
@@ -336,3 +550,44 @@ struct Codec {
 };
 
 } // namespace c6::unit_commands
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::SharedParameters::SingleLocation
+namespace GameCore::SharedParameters {
+struct SingleLocation : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
+public:
+    // XP2 declaration 0x2d52030
+    virtual ~SingleLocation();  // virtual slot 0
+    // XP2 declaration 0x2d7e580
+    SingleLocation();
+    // XP2 declaration 0x2d51df0
+    virtual AutoVariableString toString() const;  // virtual slot 6
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Commands::Promote::ClassParameters
+namespace GameCore::Unit::Commands {
+struct Promote::ClassParameters : public GameCore::SharedParameters::Instance {
+public:
+    // XP2 declaration 0x2d90210
+    virtual ~ClassParameters();  // virtual slot 0
+    GameCore::UnitPromotionTypes ePromotion;  // offset 0xc
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Commands::XP2::Upgrade
+namespace GameCore::Unit::Commands::XP2 {
+class Upgrade : public GameCore::Unit::Commands::Upgrade {
+public:
+    // XP2 declaration 0x2d94a70
+    virtual ~Upgrade();  // virtual slot 0
+};
+}
+#endif // XP2 scaffold

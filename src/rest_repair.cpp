@@ -332,3 +332,43 @@ void QueueHealth::ClearOperations(combat::MeleeUnit& unit) {
 }
 
 }  // namespace c6::rest_repair
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Alert
+// XP2 pending 0x2d95cf0
+c6::rest_repair::Alert::~Alert() {
+    throw "TODO: reconstruct 0x2d95cf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Fortify
+// XP2 pending 0x2d9e0b0
+c6::rest_repair::Fortify::~Fortify() {
+    throw "TODO: reconstruct 0x2d9e0b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Heal
+// XP2 pending 0x2d9ff80
+c6::rest_repair::Heal::~Heal() {
+    throw "TODO: reconstruct 0x2d9ff80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RestRepair
+// XP2 pending 0x2dab1d0
+c6::rest_repair::RestRepair::~RestRepair() {
+    throw "TODO: reconstruct 0x2dab1d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Sleep
+// XP2 pending 0x2daccd0
+c6::rest_repair::Sleep::~Sleep() {
+    throw "TODO: reconstruct 0x2daccd0";
+}
+#endif // XP2 scaffold

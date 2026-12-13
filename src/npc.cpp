@@ -1591,3 +1591,363 @@ void BarbarianManager::CreateCamps(Random& gameplay) {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Control::Instance
+// XP2 pending 0x201cee0
+c6::AIController::AIController() {
+    throw "TODO: reconstruct 0x201cee0";
+}
+// XP2 pending 0x201cf10
+c6::AIController::~AIController() {
+    throw "TODO: reconstruct 0x201cf10";
+}
+// XP2 pending 0x201cf20
+bool c6::AIController::Initialize(GameCore::IDType id, GameCore::AI::Control::Callbacks * functionoid) {
+    throw "TODO: reconstruct 0x201cf20";
+}
+// XP2 pending 0x2021440
+GameCore::AI::Control::ControlPriority c6::AIController::GetRecruitPriority() const {
+    throw "TODO: reconstruct 0x2021440";
+}
+// XP2 pending 0x200dc90
+GameCore::AI::Control::Callbacks & c6::AIController::GetCallbacks() const {
+    throw "TODO: reconstruct 0x200dc90";
+}
+// XP2 pending 0x213c870
+void c6::AIController::SetRunPriority(GameCore::AI::Control::ControlPriority priority) {
+    throw "TODO: reconstruct 0x213c870";
+}
+// XP2 pending 0x201ce70
+void c6::AIController::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x201ce70";
+}
+// XP2 pending 0x201ce00
+void c6::AIController::Write(Serialization::OStream & stream) const {
+    throw "TODO: reconstruct 0x201ce00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Control::Manager
+// XP2 pending 0x201d2b0
+c6::AIControl::AIControl() {
+    throw "TODO: reconstruct 0x201d2b0";
+}
+// XP2 pending 0x201d690
+c6::AIControl::~AIControl() {
+    throw "TODO: reconstruct 0x201d690";
+}
+// XP2 pending 0x201d9a0
+void c6::AIControl::Initialize(GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x201d9a0";
+}
+// XP2 pending 0x201dde0
+void c6::AIControl::InitializePostLoad() {
+    throw "TODO: reconstruct 0x201dde0";
+}
+// XP2 pending 0x201d810
+void c6::AIControl::Uninitialize() {
+    throw "TODO: reconstruct 0x201d810";
+}
+// XP2 pending 0x2018e10
+bool c6::AIControl::IsInitialized() const {
+    throw "TODO: reconstruct 0x2018e10";
+}
+// XP2 pending 0x201e410
+GameCore::AI::Control::Instance * c6::AIControl::CreateController(GameCore::AI::Control::Callbacks * functionoid) {
+    throw "TODO: reconstruct 0x201e410";
+}
+// XP2 pending 0x201f040
+void c6::AIControl::SubmitContract(GameCore::AI::Control::Handle & contract) {
+    throw "TODO: reconstruct 0x201f040";
+}
+// XP2 pending 0x201f0e0
+void c6::AIControl::DirectlyAddContract(GameCore::AI::Control::Contract * contract) {
+    throw "TODO: reconstruct 0x201f0e0";
+}
+// XP2 pending 0x201f100
+void c6::AIControl::RemoveContract(GameCore::IDType id) {
+    throw "TODO: reconstruct 0x201f100";
+}
+// XP2 pending 0x201f1e0
+GameCore::AI::Control::Contract * c6::AIControl::FindContract(GameCore::IDType id) {
+    throw "TODO: reconstruct 0x201f1e0";
+}
+// XP2 pending 0x201f250
+bool c6::AIControl::CheckContract(GameCore::IDType id) const {
+    throw "TODO: reconstruct 0x201f250";
+}
+// XP2 pending 0x201dc60
+void c6::AIControl::OnUnitCreated(GameCore::Unit::Instance * unit) {
+    throw "TODO: reconstruct 0x201dc60";
+}
+// XP2 pending 0x201dd70
+void c6::AIControl::OnPlayerConnectionChange(GameCore::PlayerTypes player) {
+    throw "TODO: reconstruct 0x201dd70";
+}
+// XP2 pending 0x201f3a0
+void c6::AIControl::GetMyCities(GameCore::IDType id, GameCore::IdList & cityList) const {
+    throw "TODO: reconstruct 0x201f3a0";
+}
+// XP2 pending 0x201f470
+void c6::AIControl::RecruitUnits(GameCore::AI::Control::ControlPriority priority, GameCore::IDType id, GameCore::AI::Control::UnitEvaluator * evaluator, int value, bool overrideLocks) const {
+    throw "TODO: reconstruct 0x201f470";
+}
+// XP2 pending 0x201f930
+void c6::AIControl::AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const {
+    throw "TODO: reconstruct 0x201f930";
+}
+// XP2 pending 0x201dbd0
+void c6::AIControl::InitArchive() {
+    throw "TODO: reconstruct 0x201dbd0";
+}
+// XP2 pending 0x201d0c0
+void c6::AIControl::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x201d0c0";
+}
+// XP2 pending 0x201cf80
+void c6::AIControl::Write(Serialization::OStream & stream) const {
+    throw "TODO: reconstruct 0x201cf80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int>
+// XP2 pending 0x283c600
+c6::CampRegion::RegionEvaluator(GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int> &&) {
+    throw "TODO: reconstruct 0x283c600";
+}
+// XP2 pending 0x283c730
+c6::CampRegion::~RegionEvaluator() {
+    throw "TODO: reconstruct 0x283c730";
+}
+// XP2 pending 0x283c760
+c6::CampRegion::~RegionEvaluator() {
+    throw "TODO: reconstruct 0x283c760";
+}
+// XP2 pending 0x283dc10
+c6::CampRegion::RegionEvaluator() {
+    throw "TODO: reconstruct 0x283dc10";
+}
+// XP2 pending 0x2832ad0
+void c6::CampRegion::Initialize(GameCore::PlayerTypes player, GameCore::IDType region, c6::CampRegion::EvalFcn evaluator, c6::CampRegion::InitFcn initializor) {
+    throw "TODO: reconstruct 0x2832ad0";
+}
+// XP2 pending 0x2832db0
+bool c6::CampRegion::HasLocation() const {
+    throw "TODO: reconstruct 0x2832db0";
+}
+// XP2 pending 0x2832e10
+c6::CampRegion::iterator c6::CampRegion::begin() {
+    throw "TODO: reconstruct 0x2832e10";
+}
+// XP2 pending 0x2832e00
+c6::CampRegion::iterator c6::CampRegion::end() {
+    throw "TODO: reconstruct 0x2832e00";
+}
+// XP2 pending 0x2832df0
+GameCore::Barbarian::CampLocationEvaluation & c6::CampRegion::back() {
+    throw "TODO: reconstruct 0x2832df0";
+}
+// XP2 pending 0x2832dc0
+const GameCore::Barbarian::CampLocationEvaluation & c6::CampRegion::back() const {
+    throw "TODO: reconstruct 0x2832dc0";
+}
+// XP2 pending 0x283ce30
+int & c6::CampRegion::Scratchpad() {
+    throw "TODO: reconstruct 0x283ce30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Barbarian::CampLocation
+// XP2 pending 0x2833270
+AutoVariableString c6::CampLocation::toString() const {
+    throw "TODO: reconstruct 0x2833270";
+}
+// XP2 pending 0x28337f0
+GameCore::Barbarian::CampLocation & c6::CampLocation::operator=(const GameCore::Barbarian::CampLocation & rhs) {
+    throw "TODO: reconstruct 0x28337f0";
+}
+// XP2 pending 0x2839610
+GameCore::Barbarian::CampLocation & c6::CampLocation::operator=(GameCore::Barbarian::CampLocation && rhs) {
+    throw "TODO: reconstruct 0x2839610";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Barbarian::CampLocationEvaluation
+// XP2 pending 0x283cc80
+c6::CampSite::CampSite(GameCore::Barbarian::CampLocationEvaluation &&) {
+    throw "TODO: reconstruct 0x283cc80";
+}
+// XP2 pending 0x283ce40
+GameCore::Barbarian::CampLocationEvaluation & c6::CampSite::operator=(const GameCore::Barbarian::CampLocationEvaluation &) {
+    throw "TODO: reconstruct 0x283ce40";
+}
+// XP2 pending 0x283d590
+GameCore::Barbarian::CampLocationEvaluation & c6::CampSite::operator=(GameCore::Barbarian::CampLocationEvaluation &&) {
+    throw "TODO: reconstruct 0x283d590";
+}
+// XP2 pending 0x2831f50
+AutoVariableString c6::CampSite::toString() const {
+    throw "TODO: reconstruct 0x2831f50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Barbarian::Instance
+// XP2 pending 0x2837fb0
+c6::BarbarianTribe::BarbarianTribe(GameCore::Barbarian::Instance &&) {
+    throw "TODO: reconstruct 0x2837fb0";
+}
+// XP2 pending 0x2838390
+c6::BarbarianTribe::~BarbarianTribe() {
+    throw "TODO: reconstruct 0x2838390";
+}
+// XP2 pending 0x2827970
+const GameCore::City::Instance * c6::BarbarianTribe::GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const {
+    throw "TODO: reconstruct 0x2827970";
+}
+// XP2 pending 0x2825470
+AutoVariableString c6::BarbarianTribe::toString() const {
+    throw "TODO: reconstruct 0x2825470";
+}
+// XP2 pending 0x2827590
+void c6::BarbarianTribe::AdjustForceNeeded(uint & numMelee, uint & numRanged, uint & numSiege, uint & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const {
+    throw "TODO: reconstruct 0x2827590";
+}
+// XP2 pending 0x28276a0
+const GameCore::Definition::BarbarianAttackForce * c6::BarbarianTribe::GetAttackForceForTribe(GameCore::HandicapTypes targetHandicap, bool raidingForce) const {
+    throw "TODO: reconstruct 0x28276a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Barbarian::Instance::ClanPlayerStats
+// XP2 pending 0x282a970
+c6::ClanPlayerStats::~ClanPlayerStats() {
+    throw "TODO: reconstruct 0x282a970";
+}
+// XP2 pending 0x282a9f0
+GameCore::Barbarian::Instance::ClanPlayerStats & c6::ClanPlayerStats::operator=(const GameCore::Barbarian::Instance::ClanPlayerStats &) {
+    throw "TODO: reconstruct 0x282a9f0";
+}
+// XP2 pending 0x282ad90
+c6::ClanPlayerStats::ClanPlayerStats(const GameCore::Barbarian::Instance::ClanPlayerStats &) {
+    throw "TODO: reconstruct 0x282ad90";
+}
+// XP2 pending 0x282b140
+c6::ClanPlayerStats::ClanPlayerStats(GameCore::Barbarian::Instance::ClanPlayerStats &&) {
+    throw "TODO: reconstruct 0x282b140";
+}
+// XP2 pending 0x282b510
+GameCore::Barbarian::Instance::ClanPlayerStats & c6::ClanPlayerStats::operator=(GameCore::Barbarian::Instance::ClanPlayerStats &&) {
+    throw "TODO: reconstruct 0x282b510";
+}
+// XP2 pending 0x2829cf0
+AutoVariableString c6::ClanPlayerStats::toString() const {
+    throw "TODO: reconstruct 0x2829cf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Barbarian::Manager
+// XP2 pending 0x28332c0
+c6::BarbarianManager::~BarbarianManager() {
+    throw "TODO: reconstruct 0x28332c0";
+}
+// XP2 pending 0x28333e0
+c6::BarbarianManager::~BarbarianManager() {
+    throw "TODO: reconstruct 0x28333e0";
+}
+// XP2 pending 0x282ea30
+void c6::BarbarianManager::AdjustForceNeeded(int tribe, uint & numMelee, uint & numRanged, uint & numSiege, uint & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const {
+    throw "TODO: reconstruct 0x282ea30";
+}
+// XP2 pending 0x282eb00
+GameCore::Definition::BarbarianAttackForceReference c6::BarbarianManager::GetAttackForceForTribe(int tribe, GameCore::HandicapTypes targetHandicap, bool raidingForce) const {
+    throw "TODO: reconstruct 0x282eb00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::FreeCities::Instance
+// XP2 pending 0x29507b0
+c6::FreeCity::~FreeCity() {
+    throw "TODO: reconstruct 0x29507b0";
+}
+// XP2 pending 0x2950920
+c6::FreeCity::FreeCity(GameCore::FreeCities::Instance &&) {
+    throw "TODO: reconstruct 0x2950920";
+}
+// XP2 pending 0x294bc80
+c6::FreeCity::FreeCity() {
+    throw "TODO: reconstruct 0x294bc80";
+}
+// XP2 pending 0x2cb2690
+int c6::FreeCity::GetIndex() const {
+    throw "TODO: reconstruct 0x2cb2690";
+}
+// XP2 pending 0x2cb2630
+const GameCore::PlotCoord & c6::FreeCity::GetLocation() const {
+    throw "TODO: reconstruct 0x2cb2630";
+}
+// XP2 pending 0x2cb26a0
+int c6::FreeCity::GetX() const {
+    throw "TODO: reconstruct 0x2cb26a0";
+}
+// XP2 pending 0x2cb26b0
+int c6::FreeCity::GetY() const {
+    throw "TODO: reconstruct 0x2cb26b0";
+}
+// XP2 pending 0x294bc20
+AutoVariableString c6::FreeCity::toString() const {
+    throw "TODO: reconstruct 0x294bc20";
+}
+// XP2 pending 0x294bbc0
+void c6::FreeCity::InitializeSignals() {
+    throw "TODO: reconstruct 0x294bbc0";
+}
+// XP2 pending 0x294cbd0
+bool c6::FreeCity::StartRetaliationBehaviorTree(GameCore::PlayerTypes target) {
+    throw "TODO: reconstruct 0x294cbd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::FreeCities::Manager
+// XP2 pending 0x294ede0
+c6::FreeCitiesManager::~FreeCitiesManager() {
+    throw "TODO: reconstruct 0x294ede0";
+}
+// XP2 pending 0x294ee70
+c6::FreeCitiesManager::~FreeCitiesManager() {
+    throw "TODO: reconstruct 0x294ee70";
+}
+// XP2 pending 0x294dd50
+const GameCore::FreeCities::Manager & c6::FreeCitiesManager::Get() {
+    throw "TODO: reconstruct 0x294dd50";
+}
+// XP2 pending 0x294dd70
+GameCore::FreeCities::Manager & c6::FreeCitiesManager::Edit() {
+    throw "TODO: reconstruct 0x294dd70";
+}
+// XP2 pending 0x294dd90
+void c6::FreeCitiesManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x294dd90";
+}
+// XP2 pending 0x294de10
+GameCore::FreeCities::Manager * c6::FreeCitiesManager::CreateComponent() {
+    throw "TODO: reconstruct 0x294de10";
+}
+// XP2 pending 0x294de80
+c6::FreeCitiesManager::FreeCitiesManager() {
+    throw "TODO: reconstruct 0x294de80";
+}
+// XP2 pending 0x2cead50
+const GameCore::Player::Instance & c6::FreeCitiesManager::GetPlayer() const {
+    throw "TODO: reconstruct 0x2cead50";
+}
+#endif // XP2 scaffold

@@ -1260,3 +1260,227 @@ bool World::RangedAttackInto(Actor& a, const Map::Plot* plot) const {
 }
 
 } // namespace c6::ranged_operations
+
+#if 0 // XP2 scaffold
+// GameCore::Combat::Manager
+// XP2 pending 0x28c9780
+void c6::ranged_operations::World::Uninitialize() {
+    throw "TODO: reconstruct 0x28c9780";
+}
+// XP2 pending 0x28cca90
+bool c6::ranged_operations::World::RangedAttackInto(GameCore::District::Instance * pkDistrict, int iX, int iY) {
+    throw "TODO: reconstruct 0x28cca90";
+}
+// XP2 pending 0x28ccac0
+bool c6::ranged_operations::World::RangedAttackInto(GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x28ccac0";
+}
+// XP2 pending 0x28cd070
+bool c6::ranged_operations::World::TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, int iX, int iY) {
+    throw "TODO: reconstruct 0x28cd070";
+}
+// XP2 pending 0x28cd0a0
+bool c6::ranged_operations::World::TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x28cd0a0";
+}
+// XP2 pending 0x28cd0e0
+bool c6::ranged_operations::World::TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, int iX, int iY) {
+    throw "TODO: reconstruct 0x28cd0e0";
+}
+// XP2 pending 0x28cd110
+bool c6::ranged_operations::World::TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x28cd110";
+}
+// XP2 pending 0x28ce400
+bool c6::ranged_operations::World::WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD) {
+    throw "TODO: reconstruct 0x28ce400";
+}
+// XP2 pending 0x28ce960
+bool c6::ranged_operations::World::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, GameCore::WMDTypes eWMD) {
+    throw "TODO: reconstruct 0x28ce960";
+}
+// XP2 pending 0x28ce990
+bool c6::ranged_operations::World::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::WMDTypes eWMD) {
+    throw "TODO: reconstruct 0x28ce990";
+}
+// XP2 pending 0x28ce4f0
+bool c6::ranged_operations::World::WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameCore::PlotCoord & kSourceLocation, const GameCore::PlotCoord & kTargetLocation, GameCore::WMDTypes eWMD) {
+    throw "TODO: reconstruct 0x28ce4f0";
+}
+// XP2 pending 0x28ce5f0
+GameCore::Unit::Instance * c6::ranged_operations::World::GetBestAntiAir(const GameCore::PlotCoord & kLocation, const GameCore::Unit::Instance * pkDefender, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, const GameCore::District::Instance * pkAttacker, uint uiOptions) {
+    throw "TODO: reconstruct 0x28ce5f0";
+}
+// XP2 pending 0x28cedf0
+bool c6::ranged_operations::World::HasReligiousDefender(const GameCore::Map::ComponentIDFixedVector & kPlotUnits, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, uint uiOptions) {
+    throw "TODO: reconstruct 0x28cedf0";
+}
+// XP2 pending 0x28cf0e0
+GameCore::District::Instance * c6::ranged_operations::World::GetDefensibleDistrict(const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x28cf0e0";
+}
+// XP2 pending 0x28cea90
+bool c6::ranged_operations::World::IsEnemyAt(const GameCore::Unit::Instance * pkUnit, int iX, int iY) {
+    throw "TODO: reconstruct 0x28cea90";
+}
+// XP2 pending 0x28ceac0
+bool c6::ranged_operations::World::IsEnemyAt(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x28ceac0";
+}
+// XP2 pending 0x28cf370
+bool c6::ranged_operations::World::GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+    throw "TODO: reconstruct 0x28cf370";
+}
+// XP2 pending 0x28d4a40
+bool c6::ranged_operations::World::GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+    throw "TODO: reconstruct 0x28d4a40";
+}
+// XP2 pending 0x28d4d70
+bool c6::ranged_operations::World::GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+    throw "TODO: reconstruct 0x28d4d70";
+}
+// XP2 pending 0x28d5660
+void c6::ranged_operations::World::ResolveICBMCombat(const GameCore::Combat::Results & kResults, uint uiParentEventID) {
+    throw "TODO: reconstruct 0x28d5660";
+}
+// XP2 pending 0x28dd7e0
+void c6::ranged_operations::World::ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, uint uiPArentEventID) {
+    throw "TODO: reconstruct 0x28dd7e0";
+}
+// XP2 pending 0x28dd980
+void c6::ranged_operations::World::ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, uint uiPArentEventID) {
+    throw "TODO: reconstruct 0x28dd980";
+}
+// XP2 pending 0x28dc990
+bool c6::ranged_operations::World::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x28dc990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass>
+// XP2 pending 0x2247750
+c6::ranged_operations::PromotionClasses::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2247750";
+}
+// XP2 pending 0x2247970
+c6::ranged_operations::PromotionClasses::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2247970";
+}
+// XP2 pending 0x22a62c0
+void c6::ranged_operations::PromotionClasses::clear() {
+    throw "TODO: reconstruct 0x22a62c0";
+}
+// XP2 pending 0x2315710
+void c6::ranged_operations::PromotionClasses::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x2315710";
+}
+// XP2 pending 0x2315750
+void c6::ranged_operations::PromotionClasses::push_back(GameCore::Definition::UnitPromotionClass * value) {
+    throw "TODO: reconstruct 0x2315750";
+}
+// XP2 pending 0x231f100
+c6::ranged_operations::PromotionClasses::iterator c6::ranged_operations::PromotionClasses::begin() {
+    throw "TODO: reconstruct 0x231f100";
+}
+// XP2 pending 0x20e31e0
+c6::ranged_operations::PromotionClasses::const_iterator c6::ranged_operations::PromotionClasses::begin() const {
+    throw "TODO: reconstruct 0x20e31e0";
+}
+// XP2 pending 0x231f110
+c6::ranged_operations::PromotionClasses::iterator c6::ranged_operations::PromotionClasses::end() {
+    throw "TODO: reconstruct 0x231f110";
+}
+// XP2 pending 0x20e31f0
+c6::ranged_operations::PromotionClasses::const_iterator c6::ranged_operations::PromotionClasses::end() const {
+    throw "TODO: reconstruct 0x20e31f0";
+}
+// XP2 pending 0x20e9c30
+const GameCore::Definition::UnitPromotionClass * c6::ranged_operations::PromotionClasses::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x20e9c30";
+}
+// XP2 pending 0x21107d0
+const GameCore::Definition::UnitPromotionClass * c6::ranged_operations::PromotionClasses::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x21107d0";
+}
+// XP2 pending 0x20a2f70
+uint32_t c6::ranged_operations::PromotionClasses::size() const {
+    throw "TODO: reconstruct 0x20a2f70";
+}
+// XP2 pending 0x20a2f60
+uint32_t c6::ranged_operations::PromotionClasses::GetCount() const {
+    throw "TODO: reconstruct 0x20a2f60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::AirAttack
+// XP2 pending 0x2d95630
+c6::ranged_operations::AirAttack::~AirAttack() {
+    throw "TODO: reconstruct 0x2d95630";
+}
+// XP2 pending 0x2d956e0
+c6::ranged_operations::AirAttack::ClassParameters * c6::ranged_operations::AirAttack::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2d956e0";
+}
+// XP2 pending 0x2d956f0
+const c6::ranged_operations::AirAttack::ClassParameters * c6::ranged_operations::AirAttack::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2d956f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RangeAttack
+// XP2 pending 0x2da77e0
+c6::ranged_operations::RangeAttack::~RangeAttack() {
+    throw "TODO: reconstruct 0x2da77e0";
+}
+// XP2 pending 0x2da7800
+c6::ranged_operations::RangeAttack::ClassParameters * c6::ranged_operations::RangeAttack::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da7800";
+}
+// XP2 pending 0x2da7810
+const c6::ranged_operations::RangeAttack::ClassParameters * c6::ranged_operations::RangeAttack::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da7810";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitBypassCombatUnit
+// XP2 pending 0x2432c60
+c6::ranged_operations::AdjustUnitBypassCombatUnit::~AdjustUnitBypassCombatUnit() {
+    throw "TODO: reconstruct 0x2432c60";
+}
+// XP2 pending 0x24b2160
+c6::ranged_operations::AdjustUnitBypassCombatUnit::AdjustUnitBypassCombatUnit() {
+    throw "TODO: reconstruct 0x24b2160";
+}
+// XP2 pending 0x2355950
+const char * c6::ranged_operations::AdjustUnitBypassCombatUnit::GetTypeName() {
+    throw "TODO: reconstruct 0x2355950";
+}
+// XP2 pending 0x2355960
+void c6::ranged_operations::AdjustUnitBypassCombatUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2355960";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitFightWhileEmbarked
+// XP2 pending 0x2438590
+c6::ranged_operations::AdjustUnitFightWhileEmbarked::~AdjustUnitFightWhileEmbarked() {
+    throw "TODO: reconstruct 0x2438590";
+}
+// XP2 pending 0x2612de0
+c6::ranged_operations::AdjustUnitFightWhileEmbarked::AdjustUnitFightWhileEmbarked() {
+    throw "TODO: reconstruct 0x2612de0";
+}
+// XP2 pending 0x23d7e50
+const char * c6::ranged_operations::AdjustUnitFightWhileEmbarked::GetTypeName() {
+    throw "TODO: reconstruct 0x23d7e50";
+}
+// XP2 pending 0x23d7e60
+void c6::ranged_operations::AdjustUnitFightWhileEmbarked::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d7e60";
+}
+#endif // XP2 scaffold

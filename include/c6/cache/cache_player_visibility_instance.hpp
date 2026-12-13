@@ -1,0 +1,140 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Map::Player::Visibility::Instance
+namespace GameCore::Cache::Map::Player::Visibility {
+class Instance {
+public:
+    // XP2 declaration 0x27f4cb0
+    Instance();
+    // XP2 declaration 0x27f4cd0
+    ~Instance();
+private:
+    class Layer;
+public:
+    // XP2 declaration 0x27f4d20
+    void Initialize(uint uiPlotCount, uint uiGridWidth);
+    // XP2 declaration 0x27f4cf0
+    void Destroy();
+    // XP2 declaration 0x27f4a10
+    void Initialize(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool bInitailizeChildObjects);
+    // XP2 declaration 0x27f4ba0
+    void Update(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool bUpdateChildObjects);
+    // XP2 declaration 0x2c918d0
+    bool IsValid(int iX, int iY) const;
+    // XP2 declaration 0x2c91890
+    bool IsValid(GameCore::PlotCoord kLocation) const;
+    // XP2 declaration 0x2c91900
+    bool IsValid(uint uiPlotIndex) const;
+    // XP2 declaration 0x2799f40
+    bool IsRevealed(uint uiPlotIndex) const;
+    // XP2 declaration 0x27aa860
+    bool IsRevealed(const GameCore::PlotCoord & kCoord) const;
+    // XP2 declaration 0x2799390
+    bool IsRevealed(int iX, int iY) const;
+    // XP2 declaration 0x27f5f40
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetVisibilityCount(uint uiPlotIndex) const;
+    // No separate body
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetVisibilityCount(const GameCore::PlotCoord &) const;
+    // XP2 declaration 0x2799f20
+    bool IsVisible(uint uiPlotIndex) const;
+    // XP2 declaration 0x27aa840
+    bool IsVisible(const GameCore::PlotCoord & kCoord) const;
+    // XP2 declaration 0x2799370
+    bool IsVisible(int iX, int iY) const;
+    // XP2 declaration 0x27f4f60
+    bool IsVisible(const GameCore::Cache::Unit::Instance * pkUnit) const;
+    // XP2 declaration 0x27aa8d0
+    GameCore::RevealedState GetRevealedState(uint uiPlotIndex) const;
+    // XP2 declaration 0x27aa880
+    GameCore::RevealedState GetRevealedState(const GameCore::PlotCoord & kCoord) const;
+    // No separate body
+    GameCore::RevealedState GetRevealedState(int, int) const;
+    // XP2 declaration 0x2c91930
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const;
+    // XP2 declaration 0x27aa890
+    const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * GetLayerEntry(uint uiPlotIndex, uint uiLayerID) const;
+    // XP2 declaration 0x27f4e90
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer & AddLayer(uint uiLayerID);
+    // XP2 declaration 0x27f4ea0
+    bool IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const;
+    // No separate body
+    bool IsLayerVisible(const GameCore::PlotCoord &, uint) const;
+    // XP2 declaration 0x2c91920
+    bool IsLayerVisible(int iX, int iY, uint uiLayerID) const;
+    // XP2 declaration 0x27f4f20
+    bool IsLayerIndexVisible(uint uiPlotIndex, uint uiLayerIndex) const;
+    // XP2 declaration 0x27f5300
+    bool IsLayerIndexVisible(const GameCore::PlotCoord & kCoord, uint uiLayerIndex) const;
+    // No separate body
+    bool IsLayerIndexVisible(int, int, uint) const;
+    // XP2 declaration 0x27f5f50
+    uint GetLayerCount() const;
+    // XP2 declaration 0x27f5f60
+    uint GetLayerIndexID(uint uiIndex) const;
+    // XP2 declaration 0x27f4aa0
+    static void FillRevealedCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, bool * pkBuffer, uint uiBufferElementSize);
+    // XP2 declaration 0x27f4ae0
+    static void FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiLayerIndex, GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * pkBuffer, uint uiBufferSize);
+protected:
+    // No separate body
+    const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * GetLayerIndexEntry(uint, uint);
+    // XP2 declaration 0x27f4dd0
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer & GetLayer(uint uiLayerID);
+    // XP2 declaration 0x27f5f10
+    const GameCore::Cache::Map::Player::Visibility::Instance::Layer * GetLayerIndex(uint uiLayerIndex) const;
+    // XP2 declaration 0x27f4ed0
+    const GameCore::Cache::Map::Player::Visibility::Instance::Layer * FindLayer(uint uiLayerID) const;
+    // XP2 declaration 0x27f5030
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer * FindLayer(uint uiLayerID);
+    // XP2 declaration 0x27bdae0
+    void SetRevealed(uint uiPlotIndex, bool bState);
+    GameCore::PlayerTypes m_eOwner;  // offset 0x0
+    uint m_uiPlotCount;  // offset 0x4
+    uint m_uiGridWidth;  // offset 0x8
+    uint m_uiGridHeight;  // offset 0xc
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer * m_pkPlotVisibilityLayer;  // offset 0x10
+    bool * m_pbRevealed;  // offset 0x18
+private:
+    using LayerArray = Types::InlineVector<GameCore::Cache::Map::Player::Visibility::Instance::Layer, 8, Platform::c_eMPoolGameCore, 0>;
+protected:
+    GameCore::Cache::Map::Player::Visibility::Instance::LayerArray m_aLayers;  // offset 0x20
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Map::Player::Visibility::Instance::Layer
+namespace GameCore::Cache::Map::Player::Visibility {
+class Instance::Layer {
+public:
+    uint m_id;  // offset 0x0
+private:
+    using EntryType = int16;
+public:
+    // No separate body
+    Layer();
+    // XP2 declaration 0x27f5290
+    Layer(uint id);
+    // XP2 declaration 0x27f49d0
+    ~Layer();
+    // XP2 declaration 0x27f4c30
+    void Initialize(uint uiPlotCount, uint uiGridWidth);
+    // XP2 declaration 0x27f49e0
+    void Destroy();
+    // XP2 declaration 0x27f5e70
+    uint GetIndex() const;
+    // XP2 declaration 0x2799700
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetCount(uint uiPlotIndex) const;
+    // XP2 declaration 0x27bdad0
+    void SetCount(uint uiPlotIndex, GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType eValue);
+private:
+    // XP2 declaration 0x27aa900
+    const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * GetEntry(uint uiPlotIndex) const;
+    uint m_uiIndex;  // offset 0x4
+    uint m_uiCount;  // offset 0x8
+    uint m_uiGridWidth;  // offset 0xc
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * m_pCount;  // offset 0x10
+};
+}
+#endif // XP2 scaffold

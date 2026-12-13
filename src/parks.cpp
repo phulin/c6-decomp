@@ -159,3 +159,15 @@ void UnitPlotHasNationalPark::OnUnitMoved(const PlotUnit& unit, PlotCoord, PlotC
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitPlotHasNationalPark
+// XP2 pending 0x23f48a0
+c6::requirements::UnitPlotHasNationalPark::~UnitPlotHasNationalPark() {
+    throw "TODO: reconstruct 0x23f48a0";
+}
+// XP2 pending 0x23f4530
+void c6::requirements::UnitPlotHasNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f4530";
+}
+#endif // XP2 scaffold

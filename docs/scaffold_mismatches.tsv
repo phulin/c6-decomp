@@ -1,0 +1,882 @@
+review	owner_or_rva	placed_in	other_evidence
+ambiguous-owner	GameCore::Barbarian::ClansManager	tribe_conversion	tribe_conversion clan_entry npc discovery clan_actions tribe_lifecycle
+ambiguous-owner	GameCore::Cache::City::Manager	city_command_requests	city_command_requests city_operation_requests
+ambiguous-owner	GameCore::City::Buildings	production	production relics city_yield tourism building_overrides city_transfer great_activation city_requirements deal_terms disaster_damage pillage plot_yield spy_operations treasury
+ambiguous-owner	GameCore::City::CManager	city_state	city_state map_instance district_placement training growth_effects plot_views teleport_operations
+ambiguous-owner	GameCore::City::Commands::Purchase	purchase	purchase
+ambiguous-owner	GameCore::City::Commands::XP1::Destroy	city_transfer	city_transfer city_commands
+ambiguous-owner	GameCore::City::Commands::XP1::Purchase	purchase	purchase city_command_requests
+ambiguous-owner	GameCore::City::Commands::XP2::Purchase	purchase	purchase city_commands
+ambiguous-owner	GameCore::City::Culture	city_turn	city_turn tourism found_city great_activation city_commands identity
+ambiguous-owner	GameCore::City::Gold	purchase	purchase treasury city_yield
+ambiguous-owner	GameCore::City::Growth	growth	growth appeal found_city plot_yield
+ambiguous-owner	GameCore::City::Manager	city_transfer	city_transfer district_instance district_placement found_city production ranged_operations training turn
+ambiguous-owner	GameCore::City::Operations::Build::ClassParameters	production	production city_operation_requests production_stream
+ambiguous-owner	GameCore::Context::Globals	builder	builder cleanup_orders culture_operations dismissal_commands player_quests_stream
+ambiguous-owner	GameCore::Definition::CivicCollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::CivicPrereqCollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::CivicRandomCostCollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::Civic_XP2CollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>	victory	victory
+ambiguous-owner	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>	victory	victory
+ambiguous-owner	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>	player	player
+ambiguous-owner	GameCore::Definition::District	appeal	appeal spy_operations
+ambiguous-owner	GameCore::Definition::Feature_UnitMovement	deploy_operations	deploy_operations
+ambiguous-owner	GameCore::Definition::Improvement	improvement_entry	improvement_entry growth appeal builder_operations improvement_capture
+ambiguous-owner	GameCore::Definition::TechnologyCollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::TechnologyPrereqCollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::TechnologyRandomCostCollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::Technology_XP2CollectionBuilder	research_catalog	research_catalog
+ambiguous-owner	GameCore::Definition::Unit	apostle_operations	apostle_operations movement deploy_operations dismissal_commands improvement_entry teleport_operations unit_progression
+ambiguous-owner	GameCore::Definition::Utility	envoy_orders	envoy_orders diplomacy_state growth_effects harvest player_effects plot_yield religion_effects tourism training unit_pillage unit_progression
+ambiguous-owner	GameCore::Diplomacy::Action::RenewAlliance	diplomacy_messages	diplomacy_messages
+ambiguous-owner	GameCore::Diplomacy::Action::SetAllied	diplomacy_messages	diplomacy_messages
+ambiguous-owner	GameCore::Diplomacy::Action::SetDelegation	diplomacy_messages	diplomacy_messages
+ambiguous-owner	GameCore::Diplomacy::Action::SetEmbassy	diplomacy_messages	diplomacy_messages
+ambiguous-owner	GameCore::Diplomacy::Action::SetFriend	diplomacy_messages	diplomacy_messages
+ambiguous-owner	GameCore::Diplomacy::Action::SetOpenBorders	diplomacy_messages	diplomacy_messages
+ambiguous-owner	GameCore::Diplomacy::Action::StatementResult	diplomacy_messages	diplomacy_messages
+ambiguous-owner	GameCore::Diplomacy::Statement::MakeDeal	deal_messages	deal_messages diplomacy_messages blocking diplomacy
+ambiguous-owner	GameCore::District::Instance	district_instance	district_instance city_yield city_range_attack great_people city_turn pillage district_placement tourism turn growth production improvement_capture unit_lifetime wonders disaster_damage harvest ranged_operations rest_repair training
+ambiguous-owner	GameCore::Formation::Movement	movement	movement skip_turn
+ambiguous-owner	GameCore::Game::Calendar	calendar	calendar
+ambiguous-owner	GameCore::Game::GlobalParameters	rules_catalog	spy_operations policies research victory
+ambiguous-owner	GameCore::Game::GreatPeople::TimelineEntry	great_people	great_people
+ambiguous-owner	GameCore::HashID	pillage	pillage unit_operations
+ambiguous-owner	GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>	routes	routes
+ambiguous-owner	GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>	routes	routes
+ambiguous-owner	GameCore::Map::CityContainer	training	training map_instance teleport_operations
+ambiguous-owner	GameCore::Map::CityPlots	map_instance	map_instance found_city city_transfer plot_views growth healing
+ambiguous-owner	GameCore::Map::ComponentIDFixedVector	starting_grants	starting_grants
+ambiguous-owner	GameCore::Map::Feature::Manager	map_turn	map_turn random_events terrain turn climate plot_yield
+ambiguous-owner	GameCore::Map::Plot::CityAttributes	plot_views	plot_views found_city plot_yield movement map_stream growth teleport_operations wonders
+ambiguous-owner	GameCore::Map::Plot::Instance	plot_views	plot_views plot_yield terrain found_city movement geometry improvement_entry appeal builder teleport_operations unit_pillage discovery map_stream builder_operations clan_actions disaster_damage growth improvement_capture melee_operations resource_reveal stats wonders
+ambiguous-owner	GameCore::Map::Resource::Manager	harvest	harvest plot_yield wonders healing luxury map_instance purchase
+ambiguous-owner	GameCore::Messages::BaseMessage	message_stream	message_stream messages
+ambiguous-owner	GameCore::Player::Cities	player	player city_transfer production turn conquest_requirements found_city blocking building_overrides contact continent_requirements elimination harvest player_bonuses player_cities_stream relics score spy_operations team_victory teleport_operations
+ambiguous-owner	GameCore::Player::DistrictID	plot_views	plot_views
+ambiguous-owner	GameCore::Player::Influence	influence	influence envoy_orders dismissal_commands
+ambiguous-owner	GameCore::Player::Initializer	found_city	found_city starting_grants production blocking growth initialization village
+ambiguous-owner	GameCore::Player::Units	player	player production starting_grants espionage healing found_city movement unit_activation unit_lifetime archaeology district_instance melee_operations ranged_operations religion_effects training turn
+ambiguous-owner	GameCore::Quests::QuestData	quests	quests
+ambiguous-owner	GameCore::Reporting::Notification::AcknowledgeEmergency	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ChooseArtifactPlayer	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ChooseBelief	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ChooseDragnetPriority	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ChooseEscapeRoute	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ChoosePantheon	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ChooseReligion	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ClaimGreatPerson	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::CommemorationAvailable	quests	quests blocking
+ambiguous-owner	GameCore::Reporting::Notification::CongressInSession	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::CongressResults	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ConsiderCongress	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::ConsiderDisloyalCity	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::DiplomacySession	blocking	blocking diplomacy_messages
+ambiguous-owner	GameCore::Reporting::Notification::ForeignCityBecameFreeCity	decision_expiry	decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::GiveInfluenceToken	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::GovernorAppointment	blocking	blocking governors
+ambiguous-owner	GameCore::Reporting::Notification::GovernorIdleNotification	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::GovernorOpportunity	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::GovernorPromotionNotification	blocking	blocking decision_expiry
+ambiguous-owner	GameCore::Reporting::Notification::PromoteUnit	blocking	blocking unit_activation decision_expiry unit_lifetime
+ambiguous-owner	GameCore::Rules::Buildings::Shared::Instance	building_overrides	building_overrides city_yield
+ambiguous-owner	GameCore::Rules::Cities::Instance	wonders	wonders district_placement production found_city climate
+ambiguous-owner	GameCore::Rules::Cities::Shared::Instance	building_overrides	building_overrides city_transfer tourism wonders
+ambiguous-owner	GameCore::Rules::Combat::Instance	combat	combat ranged_operations city_range_attack melee_operations movement unit_pillage air_operations city_combat_state coastal_raid deploy_operations diplomacy_state espionage unit_lifetime
+ambiguous-owner	GameCore::Rules::Combat::Shared::Instance	combat	combat
+ambiguous-owner	GameCore::Rules::Districts::Instance	city_requirements	city_requirements game_components
+ambiguous-owner	GameCore::Rules::Economic::Instance	growth	growth trade game_components builder city_yield congress production diplomacy_actions eras great_people harvest identity luxury purchase religion score starting_grants
+ambiguous-owner	GameCore::Rules::Economic::Shared::Instance	city_yield	city_yield production
+ambiguous-owner	GameCore::Rules::Era::Shared::Instance	great_people	great_people eras melee_operations player_events
+ambiguous-owner	GameCore::Rules::Improvements::Instance	improvement_entry	improvement_entry game_components improvement_capture
+ambiguous-owner	GameCore::Rules::Players::Instance	elimination	elimination city_transfer cleanup_orders found_city player_bonuses terrain
+ambiguous-owner	GameCore::Rules::Units::Instance	production	production discovery starting_grants village game_components healing unit_upgrade
+ambiguous-owner	GameCore::Rules::Units::Shared::Instance	starting_grants	starting_grants tribe_conversion
+ambiguous-owner	GameCore::Rules::Yields::Instance	game_components	game_components plot_yield
+ambiguous-owner	GameCore::SharedParameters::Instance	movement_operations	movement_operations unit_commands
+ambiguous-owner	GameCore::SharedParameters::Location0	movement_operations	movement_operations trade_operations unit_commands
+ambiguous-owner	GameCore::SharedParameters::SingleLocation	unit_commands	unit_commands unit_operations
+ambiguous-owner	GameCore::Trade::Movement	trade_paths	trade_paths trade
+ambiguous-owner	GameCore::Unit::CInstance	skip_turn	skip_turn turn movement unit_state fortify harvest movement_operations unit_lifetime unit_stream unit_upgrade
+ambiguous-owner	GameCore::Unit::CombatModifiers	unit_modifiers	unit_modifiers coastal_raid ranged_operations combat heroes melee_operations religious_actions turn unit_activation healing unit_pillage
+ambiguous-owner	GameCore::Unit::Commands::DisperseClan	clan_entry	clan_entry unit_commands
+ambiguous-owner	GameCore::Unit::Commands::Promote::ClassParameters	unit_commands	unit_commands
+ambiguous-owner	GameCore::Unit::Commands::RaidClan	clan_entry	clan_entry unit_commands
+ambiguous-owner	GameCore::Unit::Commands::XP2::Upgrade	unit_commands	unit_commands unit_upgrade
+ambiguous-owner	GameCore::Unit::GreatPerson	great_grants	great_grants great_activation
+ambiguous-owner	GameCore::Unit::Operations::ProcessingData	fortify	fortify
+ambiguous-owner	GameCore::Utilities::Queue<GameCore::CivicTypes, 4>	civics	civics
+ambiguous-owner	GameCore::Utilities::Queue<GameCore::TechTypes, 4>	research	research
+ambiguous-owner	GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>	skip_turn	skip_turn spy_operations unit_operations
+ambiguous-owner	GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>	research_init	research_init
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>	civics	civics research_init
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>	great_people	great_people
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>	rivers	rivers
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>	discovery	discovery
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement	discovery	discovery
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>	quests	quests
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>	congress	congress
+ambiguous-owner	GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>	research	research research_init
+ambiguous-owner	GameCore::Utilities::WeightedVector<int, 1>	turn	turn archaeology
+ambiguous-owner	GameCore::Utilities::WeightedVector<int, 30>	relics	relics
+ambiguous-owner	GameCore::WorldBuilder::Manager	messages	messages
+ambiguous-owner	GameEffects::PlotYieldData	found_city	found_city found_city_effects plot_yield
+ambiguous-owner	GameEffects::PlotYields	found_city	found_city
+ambiguous-owner	GameEffects::Requirements::PlayerDefaultDefeat	victory	victory
+multiple-tags	0x2004610		src/skip_turn.cpp src/turn.cpp
+multiple-tags	0x208e9e0		include/c6/blocking.hpp src/power.cpp
+multiple-tags	0x20a8dc0		src/combat.cpp src/victory.cpp
+multiple-tags	0x20bcfa0		src/improvement_capture.cpp src/wonders.cpp
+multiple-tags	0x20e82e0		src/rebase.cpp src/unit_lifetime.cpp
+multiple-tags	0x2358100		src/healing.cpp src/village.cpp
+multiple-tags	0x23e5ae0		include/c6/governors.hpp src/governors.cpp
+multiple-tags	0x23e5ee0		include/c6/governors.hpp src/governors.cpp
+multiple-tags	0x23e60e0		include/c6/governors.hpp src/governors.cpp
+multiple-tags	0x23f1840		src/found_city.cpp src/found_city.cpp
+multiple-tags	0x24202c0		src/city_state.cpp src/city_yield.cpp
+multiple-tags	0x24202f0		src/city_state.cpp src/city_yield.cpp
+multiple-tags	0x2420320		src/city_state.cpp src/city_yield.cpp
+multiple-tags	0x2423b50		src/city_state.cpp src/production.cpp
+multiple-tags	0x2424340		src/geometry.cpp src/movement.cpp
+multiple-tags	0x26ac710		src/combat.cpp src/combat.cpp
+multiple-tags	0x26aeff0		src/unit_lifetime.cpp src/unit_lifetime.cpp
+multiple-tags	0x26af300		src/combat.cpp src/unit_lifetime.cpp
+multiple-tags	0x26af8c0		src/movement.cpp src/starting_grants.cpp
+multiple-tags	0x26afa40		src/movement.cpp src/starting_grants.cpp
+multiple-tags	0x26b0d90		src/movement.cpp src/ranged_operations.cpp
+multiple-tags	0x2842cd0		src/civics.cpp src/research.cpp
+multiple-tags	0x284e3e0		src/production.cpp src/production.cpp
+multiple-tags	0x2852980		src/production.cpp src/wonders.cpp
+multiple-tags	0x2854a60		src/production.cpp src/production.cpp
+multiple-tags	0x2855e60		src/production.cpp src/wonders.cpp
+multiple-tags	0x28577e0		src/district_placement.cpp src/production.cpp
+multiple-tags	0x2858e80		src/production.cpp src/production.cpp
+multiple-tags	0x285b640		src/district_placement.cpp src/production.cpp
+multiple-tags	0x285e1b0		src/production.cpp src/production.cpp
+multiple-tags	0x285fe40		src/city_state.cpp src/production.cpp
+multiple-tags	0x288c750		src/district_instance.cpp src/growth.cpp
+multiple-tags	0x288c760		src/district_instance.cpp src/growth.cpp
+multiple-tags	0x288c770		src/district_instance.cpp src/growth.cpp
+multiple-tags	0x2894ee0		src/city_yield.cpp src/growth.cpp
+multiple-tags	0x2895950		src/city_yield.cpp src/growth.cpp
+multiple-tags	0x2895b60		src/city_yield.cpp src/growth.cpp
+multiple-tags	0x2895f50		src/city_yield.cpp src/growth.cpp
+multiple-tags	0x28969f0		src/city_yield.cpp src/growth.cpp
+multiple-tags	0x2896bb0		src/city_yield.cpp src/growth.cpp
+multiple-tags	0x2897020		src/city_yield.cpp src/growth.cpp
+multiple-tags	0x289c260		src/city_state.cpp src/city_yield.cpp
+multiple-tags	0x289c290		src/city_state.cpp src/city_yield.cpp
+multiple-tags	0x289c2c0		src/city_state.cpp src/city_yield.cpp
+multiple-tags	0x28cbbe0		src/city_range_attack.cpp src/ranged_operations.cpp
+multiple-tags	0x28cd390		src/city_range_attack.cpp src/ranged_operations.cpp
+multiple-tags	0x28cdef0		src/city_range_attack.cpp src/ranged_operations.cpp
+multiple-tags	0x28cf1a0		src/city_range_attack.cpp src/ranged_operations.cpp
+multiple-tags	0x28cf220		src/city_range_attack.cpp src/ranged_operations.cpp
+multiple-tags	0x28cf960		src/combat.cpp src/melee_operations.cpp
+multiple-tags	0x28d1340		src/city_range_attack.cpp src/city_range_attack.cpp
+multiple-tags	0x28d5590		src/city_range_attack.cpp src/ranged_operations.cpp
+multiple-tags	0x28d5eb0		src/city_range_attack.cpp src/city_range_attack.cpp src/melee_operations.cpp
+multiple-tags	0x28e31b0		src/city_range_attack.cpp src/combat_results.cpp
+multiple-tags	0x290b9f0		src/builder.cpp src/culture_operations.cpp
+multiple-tags	0x291e6a0		src/district_instance.cpp src/harvest.cpp
+multiple-tags	0x291f760		src/city_turn.cpp src/turn.cpp
+multiple-tags	0x293d400		src/movement.cpp src/ranged_operations.cpp
+multiple-tags	0x294aee0		src/skip_turn.cpp src/turn.cpp
+multiple-tags	0x2954890		src/congress.cpp src/deal_messages.cpp
+multiple-tags	0x2964670		src/calendar.cpp src/calendar.cpp
+multiple-tags	0x2964bf0		src/calendar.cpp src/calendar.cpp
+multiple-tags	0x2964df0		src/calendar.cpp src/calendar.cpp
+multiple-tags	0x2969e40		src/plot_yield.cpp src/weather.cpp
+multiple-tags	0x296c600		src/climate.cpp src/weather.cpp
+multiple-tags	0x2a0c430		src/calendar.cpp src/turn.cpp
+multiple-tags	0x2a4e7d0		src/rebase.cpp src/starting_grants.cpp
+multiple-tags	0x2a50920		src/movement.cpp src/trade_paths.cpp
+multiple-tags	0x2a50930		src/movement.cpp src/trade_paths.cpp
+multiple-tags	0x2a597f0		src/contact.cpp src/harvest.cpp
+multiple-tags	0x2a5b4b0		src/production.cpp src/score.cpp
+multiple-tags	0x2a5cc90		src/harvest.cpp src/plot_yield.cpp src/teleport_operations.cpp
+multiple-tags	0x2a71e10		src/civics.cpp src/civics.cpp
+multiple-tags	0x2aa6fd0		src/air_operations.cpp src/war_declaration.cpp
+multiple-tags	0x2ae2660		src/production.cpp src/score.cpp
+multiple-tags	0x2b207a0		src/dismissal_commands.cpp src/influence.cpp
+multiple-tags	0x2b32350		src/harvest.cpp src/wonders.cpp
+multiple-tags	0x2b4ee00		src/player.cpp src/player_stream.cpp
+multiple-tags	0x2b4f490		src/player.cpp src/player_stream.cpp
+multiple-tags	0x2b52d90		src/player.cpp src/turn.cpp
+multiple-tags	0x2b5c0d0		src/blocking.cpp src/unit_activation.cpp
+multiple-tags	0x2b82640		src/builder.cpp src/stats.cpp
+multiple-tags	0x2b8a950		src/research.cpp src/research.cpp
+multiple-tags	0x2ba4620		src/espionage.cpp src/starting_grants.cpp
+multiple-tags	0x2bc1990		src/plot_yield.cpp src/visibility.cpp
+multiple-tags	0x2bcbb00		src/harvest.cpp src/wonders.cpp
+multiple-tags	0x2bcd360		src/harvest.cpp src/stockpile.cpp src/wonders.cpp
+multiple-tags	0x2bd93b0		src/city_range_attack.cpp src/ranged_operations.cpp src/ranged_operations.cpp
+multiple-tags	0x2bdbbd0		src/combat.cpp src/diplomacy_state.cpp
+multiple-tags	0x2bdc950		src/city_range_attack.cpp src/combat.cpp
+multiple-tags	0x2bde530		src/combat.cpp src/combat.cpp
+multiple-tags	0x2be38b0		src/great_people.cpp src/production.cpp src/starting_grants.cpp
+multiple-tags	0x2bf4080		src/production.cpp src/starting_grants.cpp
+multiple-tags	0x2bf4100		src/production.cpp src/starting_grants.cpp
+multiple-tags	0x2bf4190		src/production.cpp src/starting_grants.cpp
+multiple-tags	0x2bf4200		src/production.cpp src/starting_grants.cpp
+multiple-tags	0x2bf52e0		src/production.cpp src/starting_grants.cpp
+multiple-tags	0x2c12ca0		src/movement.cpp src/unit_upgrade.cpp
+multiple-tags	0x2c15810		src/deploy_operations.cpp src/discovery.cpp
+multiple-tags	0x2c231f0		src/unit_stream.cpp src/unit_stream.cpp
+multiple-tags	0x2c27600		src/combat.cpp src/victory.cpp
+multiple-tags	0x2c27c30		src/movement.cpp src/starting_grants.cpp
+multiple-tags	0x2c29410		src/unit_upgrade.cpp src/unit_upgrade.cpp
+multiple-tags	0x2c295a0		src/unit_upgrade.cpp src/unit_upgrade.cpp
+multiple-tags	0x2c41520		src/rebase.cpp src/relocation_commands.cpp src/skip_turn.cpp src/starting_grants.cpp src/starting_grants.cpp src/teleport_operations.cpp
+multiple-tags	0x2c424c0		src/movement.cpp src/starting_grants.cpp
+multiple-tags	0x2c43240		src/movement.cpp src/starting_grants.cpp
+multiple-tags	0x2d180d0		src/harvest.cpp src/wonders.cpp
+multiple-tags	0x2d30ec0		include/c6/blocking.hpp src/blocking.cpp
+multiple-tags	0x2d77d80		src/initialization.cpp src/unit_operations.cpp
+multiple-tags	0x2d7fae0		src/dismissal_commands.cpp src/dismissal_commands.cpp
+multiple-tags	0x2d91600		src/dismissal_commands.cpp src/dismissal_commands.cpp
+multiple-tags	0x2d916d0		src/dismissal_commands.cpp src/dismissal_commands.cpp
+multiple-tags	0x2d94e50		src/air_operations.cpp src/air_operations.cpp src/air_operations.cpp
+multiple-tags	0x2da0ae0		src/trade.cpp src/trade_operations.cpp
+multiple-tags	0x2da0c30		src/trade.cpp src/trade_operations.cpp
+multiple-tags	0x2da1720		src/skip_turn.cpp src/unit_operations.cpp
+multiple-tags	0x2da1840		src/skip_turn.cpp src/turn.cpp
+multiple-tags	0x2da6de0		src/ranged_operations.cpp src/ranged_operations.cpp src/ranged_operations.cpp
+shared-native-body	0x2bd0340		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2bd03d0		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2bd03e0		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2bd03f0		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2bd0400		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2bd0410		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2bd08b0		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2bd08c0		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+shared-native-body	0x2ccc790		GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance> | GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>
+signature	0x28215f0		GameCore::City::Operations::BaseHandler
+split-owner	GameCore::Barbarian::Instance	npc	npc clan_entry tribe_lifecycle discovery tribe_conversion clan_actions
+split-owner	GameCore::Barbarian::Instance::ClanPlayerStats	npc	clan_actions npc
+split-owner	GameCore::Barbarian::Manager	npc	npc discovery tribe_lifecycle
+split-owner	GameCore::Boost::Manager	research_init	research_init civics research builder
+split-owner	GameCore::Cache::Unit::Manager	unit_commands	unit_commands unit_operations
+split-owner	GameCore::City::BuildQueue	production	production production_stream district_placement wonders city_transfer city_yield harvest player_grants ai_cities found_city
+split-owner	GameCore::City::BuildQueueNode	production	production production_stream
+split-owner	GameCore::City::CInstance	found_city	city_state
+split-owner	GameCore::City::Citizens	growth	growth city_commands appeal
+split-owner	GameCore::City::CityHexspace	found_city	found_city appeal
+split-owner	GameCore::City::Combat	city_turn	city_combat_state city_turn production
+split-owner	GameCore::City::Commands::BaseHandler	city_commands	city_commands city_command_requests
+split-owner	GameCore::City::Commands::Destroy	city_transfer	city_transfer city_command_requests
+split-owner	GameCore::City::Commands::ManageCitizen	city_commands	city_commands city_command_requests
+split-owner	GameCore::City::Commands::Manager	city_commands	city_commands city_command_requests
+split-owner	GameCore::City::Commands::RangeAttack	city_range_attack	city_range_attack city_command_requests city_commands
+split-owner	GameCore::City::Commands::SetFocus	city_commands	city_commands city_command_requests
+split-owner	GameCore::City::Commands::SwapTileOwner	city_commands	city_commands city_command_requests
+split-owner	GameCore::City::CulturalIdentity	identity	identity city_transfer growth identity_effects spy_operations
+split-owner	GameCore::City::Districts	production	district_placement production pillage wonders city_transfer plot_yield spy_operations training
+split-owner	GameCore::City::FreePowerSource	city_turn	power
+split-owner	GameCore::City::GeneratedPowerSource	city_turn	power
+split-owner	GameCore::City::IInstance	found_city	city_state city_transfer
+split-owner	GameCore::City::Instance	found_city	city_state city_yield city_transfer plot_effects found_city growth district_adjacency production city_turn plot_yield turn wonders governors great_people diplomacy_state placement_rules ranged_operations city_commands city_stream resource_effects stats training
+split-owner	GameCore::City::Operations::Build	production	production city_operation_requests
+split-owner	GameCore::City::Placement	found_city	found_city production city_transfer
+split-owner	GameCore::City::Power	city_turn	city_turn power
+split-owner	GameCore::City::Religion	religion	religion religious_actions healing
+split-owner	GameCore::City::Resources	found_city	resource_effects stockpile growth city_yield city_transfer
+split-owner	GameCore::City::TemporaryPowerSource	city_turn	power
+split-owner	GameCore::City::Trade	trade	trade city_yield
+split-owner	GameCore::Combat::Manager	ranged_operations	ranged_operations melee_operations city_range_attack air_operations movement unit_pillage coastal_raid combat deploy_operations
+split-owner	GameCore::Combat::Results	combat_results	combat_results melee_operations city_range_attack
+split-owner	GameCore::Configuration::Game::Instance	initialization	initialization leader_setup turn_stream player
+split-owner	GameCore::Configuration::Player::Instance	initialization	initialization leader_setup autoplay player
+split-owner	GameCore::Congress::Manager	congress	congress turn world_turn
+split-owner	GameCore::Context::Instance	game_stream	game_stream autoplay game_components initialization
+split-owner	GameCore::Definition::Civic	civics	research_catalog
+split-owner	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>	project_definitions	production
+split-owner	GameCore::Definition::Feature	plot_yield	appeal movement_effects deploy_operations plot_views resource_reveal unit_sight
+split-owner	GameCore::Definition::Government	influence	influence policies
+split-owner	GameCore::Definition::Improvement_XP2	builder	builder_operations
+split-owner	GameCore::Definition::Resource	plot_yield	resource_reveal growth
+split-owner	GameCore::Definition::Resource_ValidFeature	plot_yield	resource_reveal
+split-owner	GameCore::Definition::Technology	research	research research_catalog
+split-owner	GameCore::Definition::Terrain	plot_yield	unit_sight appeal movement movement_effects plot_views
+split-owner	GameCore::Definition::UnitOperation	unit_operations	unit_operations spy_operations
+split-owner	GameCore::Diplomacy::Action::Instance	diplomacy	diplomacy diplomacy_messages war_declaration
+split-owner	GameCore::Diplomacy::Action::SetWarState	war_declaration	war_declaration diplomacy_messages
+split-owner	GameCore::Diplomacy::Deal::Instance	deals	deals deal_messages treaty_terms
+split-owner	GameCore::Diplomacy::Deal::Item::Agreements	treaty_terms	treaty_terms deals
+split-owner	GameCore::Diplomacy::Deal::Item::Captive	deal_terms	deal_terms deals
+split-owner	GameCore::Diplomacy::Deal::Item::Cities	deal_terms	deal_terms deals
+split-owner	GameCore::Diplomacy::Deal::Item::Favor	deal_terms	deal_terms deals
+split-owner	GameCore::Diplomacy::Deal::Item::Gold	deals	deals deal_messages
+split-owner	GameCore::Diplomacy::Deal::Item::GreatWork	deal_terms	deal_terms deals
+split-owner	GameCore::Diplomacy::Deal::Item::Instance	deals	deals deal_messages
+split-owner	GameCore::Diplomacy::Deal::Item::Resources	deals	deals deal_messages deal_terms
+split-owner	GameCore::Diplomacy::Deal::Manager	deals	deals diplomacy deal_messages blocking
+split-owner	GameCore::Diplomacy::Manager	diplomacy	diplomacy diplomacy_messages blocking
+split-owner	GameCore::Diplomacy::Session::Instance	diplomacy	diplomacy diplomacy_messages
+split-owner	GameCore::Diplomacy::Statement::FirstMeeting	diplomacy_messages	diplomacy_messages contact
+split-owner	GameCore::Diplomacy::Statement::Instance	diplomacy	diplomacy_messages diplomacy
+split-owner	GameCore::Diplomacy::Statement::ProposeAction	war_declaration	war_declaration diplomacy_messages
+split-owner	GameCore::Diplomacy::Statement::Warning	diplomacy_messages	diplomacy_messages diplomacy
+split-owner	GameCore::District::Combat	city_turn	city_turn district_instance
+split-owner	GameCore::Emergency::Instance	congress	emergency
+split-owner	GameCore::Emergency::Manager	emergency	emergency world_turn
+split-owner	GameCore::Exports::Context	messages	messages player_operation_requests autoplay city_operation_requests unit_operations
+split-owner	GameCore::Formation::Instance	movement	movement formation_commands skip_turn found_city player ranged_operations
+split-owner	GameCore::Formation::PathNode	path_cache	skip_turn
+split-owner	GameCore::Game::Autoplay::Manager	turn	autoplay turn game_stream initialization
+split-owner	GameCore::Game::CivicNode	civics	civics research_init
+split-owner	GameCore::Game::Climate::ClimateData	weather	weather climate builder plot_yield
+split-owner	GameCore::Game::Climate::ClimateDataHandler	climate	climate weather
+split-owner	GameCore::Game::Climate::Manager	climate	climate weather random_events unit_activation production
+split-owner	GameCore::Game::Culture	civics	research_init archaeology civics great_activation relics
+split-owner	GameCore::Game::DiplomaticRelations	relations	relations movement treaty_terms
+split-owner	GameCore::Game::Economic::Manager	monopolies	monopolies builder turn
+split-owner	GameCore::Game::Eras	eras	eras score world_turn
+split-owner	GameCore::Game::Fallout::Manager	fallout	fallout random_events turn
+split-owner	GameCore::Game::GreatPeople	great_people	great_people great_grants game_components district_instance plot_yield score turn
+split-owner	GameCore::Game::GreatPeople::GuaranteeEntry	great_people	great_grants
+split-owner	GameCore::Game::GreatPeople::NewPersonInitializationParameters	great_people	great_grants
+split-owner	GameCore::Game::HeroesManager	heroes	heroes world_turn
+split-owner	GameCore::Game::History::Manager	history	history history_queries
+split-owner	GameCore::Game::History::Moment	history	history history_queries
+split-owner	GameCore::Game::Initializer	initialization	initialization leader_setup
+split-owner	GameCore::Game::Instance	game	player_events initialization game game_components game_instance turn game_stream map_instance messages autoplay city_state
+split-owner	GameCore::Game::NationalParks	culture_operations	culture_operations parks
+split-owner	GameCore::Game::PlayerRandomDamageArray	random_events	disaster_damage
+split-owner	GameCore::Game::Processor	turn	turn turn_stream autoplay calendar game_stream initialization
+split-owner	GameCore::Game::RandomEvents	disaster_damage	disaster_damage random_events turn
+split-owner	GameCore::Game::Religion	religion	religion found_religion turn world_turn religious_actions
+split-owner	GameCore::Game::ReligionData	religion	religion religious_actions found_religion
+split-owner	GameCore::Game::Stats	game_stats	stats production
+split-owner	GameCore::Game::TechNode	research	research research_init
+split-owner	GameCore::Game::Techs	research	research_init research
+split-owner	GameCore::Governor::Instance	governors	governors governor_effects appeal healing power purchase governor_requirements
+split-owner	GameCore::LayeredPlotCoord	starting_grants	unit_state
+split-owner	GameCore::Lua::IMap	map_script	map_generation
+split-owner	GameCore::Lua::IMapAreaBuilder	map_script	map_generation
+split-owner	GameCore::Lua::IMapPlot	map_script	map_generation
+split-owner	GameCore::Lua::IMapResourceBuilder	map_script	map_generation
+split-owner	GameCore::Lua::IMapTerrainBuilder	map_script	map_generation terrain
+split-owner	GameCore::Lua::IPlayer	map_script	map_generation
+split-owner	GameCore::Map::Area::Container	map_instance	map_instance terrain
+split-owner	GameCore::Map::Area::Instance	map_instance	map_instance builder
+split-owner	GameCore::Map::Feature::Instance	plot_views	plot_views terrain
+split-owner	GameCore::Map::Feature::NaturalWonderVolcano	map_turn	map_turn turn
+split-owner	GameCore::Map::Feature::Volcano	map_turn	map_turn turn
+split-owner	GameCore::Map::FeaturePlots	map_instance	map_instance plot_views
+split-owner	GameCore::Map::Hexspace::Direction	geometry	geometry movement
+split-owner	GameCore::Map::IInstance	geometry	geometry game_components map_instance weather
+split-owner	GameCore::Map::Improvement::Builder	builder	builder district_placement wonders improvement_entry unit_pillage
+split-owner	GameCore::Map::Improvement::Instance	plot_yield	plot_yield builder
+split-owner	GameCore::Map::Improvement::Yields	plot_yield	district_adjacency plot_yield
+split-owner	GameCore::Map::Instance	map_instance	map_instance geometry map_stream terrain appeal game_components turn
+split-owner	GameCore::Map::Landmass::Instance	map_instance	map_instance wonders
+split-owner	GameCore::Map::MapAnalysis	map_analysis	map_analysis regions
+split-owner	GameCore::Map::Player::Visibility::Instance	visibility	visibility sight_sharing
+split-owner	GameCore::Map::Player::Visibility::Manager	visibility	visibility sight_sharing discovery initialization plot_yield
+split-owner	GameCore::Map::Resource::Builder	resource_reveal	resource_reveal harvest
+split-owner	GameCore::Map::River::Instance	rivers	rivers map_turn plot_yield
+split-owner	GameCore::Map::River::Manager	rivers	rivers map_turn random_events district_placement disaster_damage
+split-owner	GameCore::Map::River::RiverDataModel	rivers	rivers map_turn district_placement disaster_damage
+split-owner	GameCore::Map::Route::Builder	builder_operations	builder_operations unit_pillage
+split-owner	GameCore::Map::StartPosInfo	map_generation	initialization
+split-owner	GameCore::Map::StartPositioner	start_regions	start_regions initialization
+split-owner	GameCore::Map::Terrain::Builder	terrain	terrain harvest builder_operations wonders
+split-owner	GameCore::Map::Terrain::CoastalLowlandDataHandler	climate	climate production
+split-owner	GameCore::Map::Terrain::CoastalLowlandDataModel	climate	climate production
+split-owner	GameCore::Map::Terrain::Manager	terrain	terrain production
+split-owner	GameCore::Map::Territory::Container	terrain	terrain map_instance
+split-owner	GameCore::Map::UnitContainer	starting_grants	starting_grants discovery placement_rules rebase
+split-owner	GameCore::Message::Handle	map_signal	game_instance
+split-owner	GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	map_signal	game_instance
+split-owner	GameCore::Messages::GameTurnComplete	turn	messages turn
+split-owner	GameCore::Messages::Manager	messages	messages turn
+split-owner	GameCore::Messages::PlayerTurnComplete	turn	messages turn
+split-owner	GameCore::Messages::PlayerTurnUnready	turn	turn messages
+split-owner	GameCore::Messages::UnitOperation	skip_turn	unit_operation_stream unit_operations skip_turn
+split-owner	GameCore::Pathfinder::Instance	movement	movement skip_turn trade_paths
+split-owner	GameCore::Pathfinder::ResultNode	path_cache	skip_turn
+split-owner	GameCore::Pathfinder::ResultNodeArray	path_cache	skip_turn
+split-owner	GameCore::Pathfinder::TwoLayer	movement	movement skip_turn
+split-owner	GameCore::Phase::Processor	turn	turn turn_stream initialization
+split-owner	GameCore::Player::ComponentID	blocking	blocking governors power
+split-owner	GameCore::Player::Congress	congress	congress envoy_orders player_bonuses trade_operations stats
+split-owner	GameCore::Player::Culture	civics	civics policies tourism player_events culture_operations deal_terms builder_operations envoy_orders starting_grants
+split-owner	GameCore::Player::Diplomacy	diplomacy	relations diplomacy_state diplomacy_actions war_declaration diplomacy contact city_transfer treaty_terms diplomacy_messages relation_requirements movement city_range_attack diplomacy_blackboard envoy_requirements tourism air_operations blocking city_event_requirements gossip growth influence spy_operations treaty_requirements
+split-owner	GameCore::Player::Districts	production	district_placement player player_districts production deploy_operations found_city purchase rest_repair score
+split-owner	GameCore::Player::Eras	eras	eras initialization
+split-owner	GameCore::Player::Espionage	espionage	espionage spy_operations elimination deal_terms production
+split-owner	GameCore::Player::Formations	movement	formation_commands found_city starting_grants
+split-owner	GameCore::Player::Governors	governors	governors governor_effects
+split-owner	GameCore::Player::GreatPeoplePoints	great_people	great_people plot_yield plot_effects
+split-owner	GameCore::Player::Heroes	heroes	heroes turn
+split-owner	GameCore::Player::Improvements	builder	builder improvement_capture
+split-owner	GameCore::Player::IncursionData	diplomacy	diplomacy_actions
+split-owner	GameCore::Player::InitializationParameters	initialization	player
+split-owner	GameCore::Player::Instance	initialization	player player_bonuses player_grants player_effects discovery production_commands score turn elimination harvest improvement_entry player_requirements team_victory unit_pillage diplomacy initialization player_events plot_yield relation_requirements spy_operations starting_grants unit_activation wonders
+split-owner	GameCore::Player::Manager	initialization	player initialization game_components autoplay elimination plot_yield cleanup_orders contact diplomacy turn
+split-owner	GameCore::Player::MissionHistoryRecord	espionage	spy_operations
+split-owner	GameCore::Player::NameManager	player_names	player_names starting_grants
+split-owner	GameCore::Player::PlayerDiploInitParameters	diplomacy	diplomacy_state
+split-owner	GameCore::Player::Processor	turn	turn blocking turn_stream autoplay initialization unit_activation
+split-owner	GameCore::Player::PromiseData	diplomacy	diplomacy_actions
+split-owner	GameCore::Player::Religion	religion	religion religious_actions found_religion turn ranged_operations relics religion_effects city_yield discovery improvement_entry score
+split-owner	GameCore::Player::Resources	stockpile	stockpile luxury player_events builder power deals resource_reveal plot_yield purchase unit_pillage harvest monopolies wonders
+split-owner	GameCore::Player::StartingValues	initialization	player initialization
+split-owner	GameCore::Player::Stats	stats	stats score religion production starting_grants tourism builder plot_yield research_init
+split-owner	GameCore::Player::Techs	research	research research_init player_events relations starting_grants
+split-owner	GameCore::Player::Trade	trade	trade trade_paths score builder_operations contact
+split-owner	GameCore::Player::Treasury	treasury	treasury purchase improvement_entry
+split-owner	GameCore::Player::TurnManager	turn	turn city_transfer
+split-owner	GameCore::Quests::Manager	quests	quests turn world_turn
+split-owner	GameCore::Reporting::Notification::Instance	blocking	blocking unit_activation decision_expiry
+split-owner	GameCore::Reporting::Notification::PlayerDefeated	blocking	blocking decision_expiry
+split-owner	GameCore::Rules::Diplomacy::Instance	relations	relations contact
+split-owner	GameCore::Rules::Districts::Shared::Instance	city_requirements	city_requirements district_placement plot_yield
+split-owner	GameCore::Rules::Manager	game_components	game_components game_stream
+split-owner	GameCore::Rules::Movement::Instance	movement	movement placement_rules improvement_capture rebase relocation_commands unit_upgrade
+split-owner	GameCore::Rules::Placement::ExpelOptions	found_city	placement_rules
+split-owner	GameCore::Rules::Placement::Instance	placement_rules	placement_rules game_stream improvement_capture
+split-owner	GameCore::SharedParameters::SingleUnit	formation_commands	formation_commands unit_commands
+split-owner	GameCore::Trade::Graph	trade	trade trade_paths
+split-owner	GameCore::Trade::Manager	trade	trade trade_paths turn world_turn builder_operations envoy_orders monopolies relations
+split-owner	GameCore::Unit::Archaeology	player_operations	archaeology training starting_grants
+split-owner	GameCore::Unit::CManager	unit_lifetime	deploy_operations discovery unit_lifetime
+split-owner	GameCore::Unit::Commands::Upgrade	unit_commands	unit_commands unit_upgrade
+split-owner	GameCore::Unit::Espionage	spy_operations	spy_operations teleport_operations
+split-owner	GameCore::Unit::Experience	espionage	espionage unit_activation unit_commands unit_progression unit_upgrade training village
+split-owner	GameCore::Unit::HealthModifiers	combat	healing
+split-owner	GameCore::Unit::HealthReligionModifiers	combat	healing
+split-owner	GameCore::Unit::IInstance	starting_grants	unit_state starting_grants unit_lifetime clan_actions rebase tribe_lifecycle
+split-owner	GameCore::Unit::Instance	starting_grants	movement unit_state skip_turn starting_grants ranged_operations unit_modifiers unit_sight unit_upgrade combat fortify melee_operations unit_activation healing unit_lifetime builder culture_operations formation_commands great_grants stats turn dismissal_commands tribe_lifecycle unit_operations unit_progression victory air_operations archaeology clan_actions discovery espionage improvement_entry movement_operations rebase religious_actions training
+split-owner	GameCore::Unit::Manager	unit_lifetime	unit_lifetime starting_grants movement rebase combat turn movement_effects movement_operations production_modifiers unit_owner
+split-owner	GameCore::Unit::MovementModifiers	movement	unit_modifiers relocation_commands movement
+split-owner	GameCore::Unit::Operations::AirAttack	ranged_operations	air_operations
+split-owner	GameCore::Unit::Operations::Alert	rest_repair	rest_repair unit_activation unit_operations
+split-owner	GameCore::Unit::Operations::BaseHandler	skip_turn	skip_turn unit_operations unit_operation_stream unit_activation
+split-owner	GameCore::Unit::Operations::BuildRoute::ClassParameters	builder_operations	builder_operations unit_operation_stream
+split-owner	GameCore::Unit::Operations::Fortify	rest_repair	fortify rest_repair unit_operations
+split-owner	GameCore::Unit::Operations::FoundCity	found_city	found_city unit_operations
+split-owner	GameCore::Unit::Operations::FoundReligion	found_religion	found_religion unit_operations
+split-owner	GameCore::Unit::Operations::HarvestResource	harvest	harvest unit_operations
+split-owner	GameCore::Unit::Operations::Heal	rest_repair	rest_repair unit_activation unit_operations
+split-owner	GameCore::Unit::Operations::MakeTradeRoute	trade_operations	trade_operations trade
+split-owner	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters	trade_operations	trade_operations unit_operation_stream
+split-owner	GameCore::Unit::Operations::Manager	skip_turn	skip_turn unit_operations turn unit_activation
+split-owner	GameCore::Unit::Operations::MoveTo	skip_turn	skip_turn unit_operations movement_operations
+split-owner	GameCore::Unit::Operations::Pillage	unit_pillage	unit_pillage unit_operations
+split-owner	GameCore::Unit::Operations::Pillage::ClassParameters	unit_operations	unit_operation_stream unit_operations
+split-owner	GameCore::Unit::Operations::PillageRoute	unit_pillage	unit_pillage unit_operations
+split-owner	GameCore::Unit::Operations::RemoveHeresy	religious_units	religious_units unit_operations
+split-owner	GameCore::Unit::Operations::Repair	unit_pillage	unit_pillage unit_operations
+split-owner	GameCore::Unit::Operations::Repair::ClassParameters	unit_operations	unit_operation_stream unit_operations
+split-owner	GameCore::Unit::Operations::RepairRoute	unit_pillage	unit_pillage unit_operations
+split-owner	GameCore::Unit::Operations::RestRepair	rest_repair	rest_repair unit_activation unit_operations
+split-owner	GameCore::Unit::Operations::SkipTurn	skip_turn	skip_turn unit_operations
+split-owner	GameCore::Unit::Operations::Sleep	rest_repair	rest_repair unit_operations
+split-owner	GameCore::Unit::Operations::SpreadReligion	religious_units	religious_units unit_operations
+split-owner	GameCore::Unit::Operations::Upgrade	unit_upgrade	unit_upgrade unit_operations
+split-owner	GameCore::Unit::Operations::XP2::BuildImprovement	builder	builder unit_operations
+split-owner	GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters	unit_operations	unit_operation_stream unit_operations
+split-owner	GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::ClassParameters	builder_operations	builder_operations unit_operation_stream
+split-owner	GameCore::Unit::Operations::XP2::Pillage	unit_pillage	unit_pillage unit_operations
+split-owner	GameCore::Unit::Operations::XP2::RemoveFeature	harvest	harvest unit_operations
+split-owner	GameCore::Unit::Operations::XP2::Repair	unit_pillage	unit_pillage unit_operations
+split-owner	GameCore::Unit::Operations::XP2::SpreadReligion	religious_units	religious_units unit_operations
+split-owner	GameCore::Unit::Placement	movement	movement starting_grants skip_turn contact found_city rebase relocation_commands teleport_operations
+split-owner	GameCore::Unit::Religion	religious_units	religious_units coastal_raid
+split-owner	GameCore::Unit::Trade	trade_unit	trade
+split-owner	GameCore::Unit::Upgrade::Manager	unit_upgrade	unit_upgrade village
+split-owner	GameCore::XP2::Game::Instance	game_components	game_components game_instance initialization turn unit_operations
+split-owner	GameEffects::ArgumentDefinition	modifiers	modifier_system
+split-owner	GameEffects::ArgumentProcessor	modifier_arguments	modifier_arguments building_overrides monopolies
+split-owner	GameEffects::AttachModifierResult	modifiers	modifier_system
+split-owner	GameEffects::Collections::CityPlotYields	found_city_effects	found_city
+split-owner	GameEffects::Collections::PlayerPlotYields	found_city_effects	found_city
+split-owner	GameEffects::Collections::SinglePlotYields	found_city_effects	found_city
+split-owner	GameEffects::Collections::UnitNearestOwnerCity	roster_collections	roster_collections village
+split-owner	GameEffects::CombatProposals	combat_strength	combat
+split-owner	GameEffects::Effects::AddFavor	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustBorderExpansion	found_city_effects	found_city
+split-owner	GameEffects::Effects::AdjustCanFaithPurchaseDistricts	governors	purchase
+split-owner	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor	governors	power
+split-owner	GameEffects::Effects::AdjustCityCanPurchaseDistricts	governors	purchase
+split-owner	GameEffects::Effects::AdjustCityReligionOnCapture	found_city_effects	found_city
+split-owner	GameEffects::Effects::AdjustDisableSettling	found_city_effects	found_city
+split-owner	GameEffects::Effects::AdjustExtraHealGovernor	governors	healing
+split-owner	GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor	governors	appeal
+split-owner	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis	visibility	sight_sharing
+split-owner	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerBidCostModifier	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerBuildingFavor	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerDiplomaticVP	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerPolicyFavor	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerTourismFavor	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier	congress_effects	congress
+split-owner	GameEffects::Effects::AdjustPlotYield	found_city_effects	found_city
+split-owner	GameEffects::Effects::AdjustUnitFlankingBonusModifier	combat_strength	combat
+split-owner	GameEffects::Effects::AdjustUnitHeal	healing	healing village
+split-owner	GameEffects::Effects::AdjustUnitSupportBonusModifier	combat_strength	combat
+split-owner	GameEffects::Effects::AllianceGrantSharedVis	visibility	sight_sharing
+split-owner	GameEffects::Effects::GrantPlot	found_city_effects	found_city
+split-owner	GameEffects::Effects::NoCultureBorderExpansion	found_city_effects	found_city
+split-owner	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType	congress_effects	congress
+split-owner	GameEffects::Effects::TooltippedTrackedValue	congress_effects	congress
+split-owner	GameEffects::Factories::DynamicModifierFactory	modifiers	modifier_system
+split-owner	GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >	modifiers	modifier_system
+split-owner	GameEffects::GameEventHandler	game_effect_events	gameplay_events game_effect_events governors quests village
+split-owner	GameEffects::ModifierFlags	modifiers	modifier_system
+split-owner	GameEffects::ModifierLibrary	modifiers	modifier_system
+split-owner	GameEffects::ModifierSystem	modifiers	modifier_system modifiers
+split-owner	GameEffects::Objects::ModifierObject	modifiers	modifiers requirement_system
+split-owner	GameEffects::Objects::PlotYields	found_city_effects	found_city
+split-owner	GameEffects::Objects::ProposedCombat	combat_strength	combat
+split-owner	GameEffects::ProposedCombat	combat_strength	combat combat_strength healing
+split-owner	GameEffects::Requirements::SimpleRequirement	requirements	requirements plot_unit_requirements
+split-owner	GameEffects::SimpleModifierDefinition	modifiers	modifiers modifier_system
+split-owner	GameEffects::SimpleRequirementDefinition	requirements	requirements requirement_system
+split-owner	GameEffects::SimpleRequirementSetDefinition	requirements	requirement_system
+split-owner	GameEffects::Validation	roster_lifetime	unit_lifetime
+outside-scaffold	0x1fce6f0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civilization>::Find(unsigned int) const::{lambda(GameCore::Definition::Civilization const*, unsigned int)#1}::operator()(GameCore::Definition::Civilization const*, unsigned int) const
+outside-scaffold	0x1fce7b0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civilization>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Civilization const*)#1}::operator()(unsigned int, GameCore::Definition::Civilization const*) const
+outside-scaffold	0x1fe7e80		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::Find(unsigned int) const::{lambda(GameCore::Definition::Resource const*, unsigned int)#1}::operator()(GameCore::Definition::Resource const*, unsigned int) const
+outside-scaffold	0x1fe7f30		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Resource const*)#1}::operator()(unsigned int, GameCore::Definition::Resource const*) const
+outside-scaffold	0x1fe80d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::Find(unsigned int) const::{lambda(GameCore::Definition::Feature const*, unsigned int)#1}::operator()(GameCore::Definition::Feature const*, unsigned int) const
+outside-scaffold	0x1fe8180		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Feature const*)#1}::operator()(unsigned int, GameCore::Definition::Feature const*) const
+outside-scaffold	0x1fe8340		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CivilizationLevel>::Find(unsigned int) const::{lambda(GameCore::Definition::CivilizationLevel const*, unsigned int)#1}::operator()(GameCore::Definition::CivilizationLevel const*, unsigned int) const
+outside-scaffold	0x1fe8400		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CivilizationLevel>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::CivilizationLevel const*)#1}::operator()(unsigned int, GameCore::Definition::CivilizationLevel const*) const
+outside-scaffold	0x1fe84d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Project_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Project_XP2 const*, unsigned int) const
+outside-scaffold	0x1fe8590		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Project_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Project_XP2 const*) const
+outside-scaffold	0x1ff7390		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::Find(unsigned int) const::{lambda(GameCore::Definition::Yield const*, unsigned int)#1}::operator()(GameCore::Definition::Yield const*, unsigned int) const
+outside-scaffold	0x1ff7450		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Yield const*)#1}::operator()(unsigned int, GameCore::Definition::Yield const*) const
+outside-scaffold	0x1ffba60		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::Find(unsigned int) const::{lambda(GameCore::Definition::Building const*, unsigned int)#1}::operator()(GameCore::Definition::Building const*, unsigned int) const
+outside-scaffold	0x1ffbb10		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Building const*)#1}::operator()(unsigned int, GameCore::Definition::Building const*) const
+outside-scaffold	0x1ffbd00		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::Find(unsigned int) const::{lambda(GameCore::Definition::District const*, unsigned int)#1}::operator()(GameCore::Definition::District const*, unsigned int) const
+outside-scaffold	0x1ffbdb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::District const*)#1}::operator()(unsigned int, GameCore::Definition::District const*) const
+outside-scaffold	0x1ffbfa0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::Find(unsigned int) const::{lambda(GameCore::Definition::Improvement const*, unsigned int)#1}::operator()(GameCore::Definition::Improvement const*, unsigned int) const
+outside-scaffold	0x1ffc060		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Improvement const*)#1}::operator()(unsigned int, GameCore::Definition::Improvement const*) const
+outside-scaffold	0x1ffc250		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(unsigned int) const::{lambda(GameCore::Definition::Unit const*, unsigned int)#1}::operator()(GameCore::Definition::Unit const*, unsigned int) const
+outside-scaffold	0x1ffc300		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Unit const*)#1}::operator()(unsigned int, GameCore::Definition::Unit const*) const
+outside-scaffold	0x1ffc4f0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::Find(unsigned int) const::{lambda(GameCore::Definition::Project const*, unsigned int)#1}::operator()(GameCore::Definition::Project const*, unsigned int) const
+outside-scaffold	0x1ffc5a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Project const*)#1}::operator()(unsigned int, GameCore::Definition::Project const*) const
+outside-scaffold	0x20165b0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::Find(unsigned int) const::{lambda(GameCore::Definition::Technology const*, unsigned int)#1}::operator()(GameCore::Definition::Technology const*, unsigned int) const
+outside-scaffold	0x2016670		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Technology const*)#1}::operator()(unsigned int, GameCore::Definition::Technology const*) const
+outside-scaffold	0x2017280		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::Find(unsigned int) const::{lambda(GameCore::Definition::Civic const*, unsigned int)#1}::operator()(GameCore::Definition::Civic const*, unsigned int) const
+outside-scaffold	0x2017340		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Civic const*)#1}::operator()(unsigned int, GameCore::Definition::Civic const*) const
+outside-scaffold	0x2018050		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>::Find(unsigned int) const::{lambda(GameCore::Definition::DiplomaticAction const*, unsigned int)#1}::operator()(GameCore::Definition::DiplomaticAction const*, unsigned int) const
+outside-scaffold	0x2018110		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::DiplomaticAction const*)#1}::operator()(unsigned int, GameCore::Definition::DiplomaticAction const*) const
+outside-scaffold	0x203bfa0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::Find(unsigned int) const::{lambda(GameCore::Definition::GreatWorkObjectType const*, unsigned int)#1}::operator()(GameCore::Definition::GreatWorkObjectType const*, unsigned int) const
+outside-scaffold	0x203c050		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GreatWorkObjectType const*)#1}::operator()(unsigned int, GameCore::Definition::GreatWorkObjectType const*) const
+outside-scaffold	0x203c2c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::Find(unsigned int) const::{lambda(GameCore::Definition::Policy const*, unsigned int)#1}::operator()(GameCore::Definition::Policy const*, unsigned int) const
+outside-scaffold	0x203c370		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Policy const*)#1}::operator()(unsigned int, GameCore::Definition::Policy const*) const
+outside-scaffold	0x203c4f0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentSlot>::Find(unsigned int) const::{lambda(GameCore::Definition::GovernmentSlot const*, unsigned int)#1}::operator()(GameCore::Definition::GovernmentSlot const*, unsigned int) const
+outside-scaffold	0x203c5a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentSlot>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GovernmentSlot const*)#1}::operator()(unsigned int, GameCore::Definition::GovernmentSlot const*) const
+outside-scaffold	0x203d910		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government>::Find(unsigned int) const::{lambda(GameCore::Definition::Government const*, unsigned int)#1}::operator()(GameCore::Definition::Government const*, unsigned int) const
+outside-scaffold	0x203d9c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Government const*)#1}::operator()(unsigned int, GameCore::Definition::Government const*) const
+outside-scaffold	0x203ebf0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::Find(unsigned int) const::{lambda(GameCore::Definition::Policy_XP1 const*, unsigned int)#1}::operator()(GameCore::Definition::Policy_XP1 const*, unsigned int) const
+outside-scaffold	0x203ecb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Policy_XP1 const*)#1}::operator()(unsigned int, GameCore::Definition::Policy_XP1 const*) const
+outside-scaffold	0x204fd80		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::Find(unsigned int) const::{lambda(GameCore::Definition::Resolution const*, unsigned int)#1}::operator()(GameCore::Definition::Resolution const*, unsigned int) const
+outside-scaffold	0x204fe30		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Resolution const*)#1}::operator()(unsigned int, GameCore::Definition::Resolution const*) const
+outside-scaffold	0x20511d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>::Find(unsigned int) const::{lambda(GameCore::Definition::Discussion const*, unsigned int)#1}::operator()(GameCore::Definition::Discussion const*, unsigned int) const
+outside-scaffold	0x2051290		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Discussion const*)#1}::operator()(unsigned int, GameCore::Definition::Discussion const*) const
+outside-scaffold	0x2053ce0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::EmergencyAlliance_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::EmergencyAlliance_XP2 const*, unsigned int) const
+outside-scaffold	0x2053da0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::EmergencyAlliance_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::EmergencyAlliance_XP2 const*) const
+outside-scaffold	0x2082e70		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::Find(unsigned int) const::{lambda(GameCore::Definition::Alliance const*, unsigned int)#1}::operator()(GameCore::Definition::Alliance const*, unsigned int) const
+outside-scaffold	0x2082f30		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Alliance const*)#1}::operator()(unsigned int, GameCore::Definition::Alliance const*) const
+outside-scaffold	0x208edd0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP1>::Find(unsigned int) const::{lambda(GameCore::Definition::DiplomaticAction_XP1 const*, unsigned int)#1}::operator()(GameCore::Definition::DiplomaticAction_XP1 const*, unsigned int) const
+outside-scaffold	0x208ee90		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP1>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::DiplomaticAction_XP1 const*)#1}::operator()(unsigned int, GameCore::Definition::DiplomaticAction_XP1 const*) const
+outside-scaffold	0x20a3010		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Building_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Building_XP2 const*, unsigned int) const
+outside-scaffold	0x20a30d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Building_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Building_XP2 const*) const
+outside-scaffold	0x20b48e0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::Find(unsigned int) const::{lambda(GameCore::Definition::UnitOperation const*, unsigned int)#1}::operator()(GameCore::Definition::UnitOperation const*, unsigned int) const
+outside-scaffold	0x20b49a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::UnitOperation const*)#1}::operator()(unsigned int, GameCore::Definition::UnitOperation const*) const
+outside-scaffold	0x20e2d00		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::Find(unsigned int) const::{lambda(GameCore::Definition::GreatPersonClass const*, unsigned int)#1}::operator()(GameCore::Definition::GreatPersonClass const*, unsigned int) const
+outside-scaffold	0x20e2dc0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GreatPersonClass const*)#1}::operator()(unsigned int, GameCore::Definition::GreatPersonClass const*) const
+outside-scaffold	0x20e3490		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::Find(unsigned int) const::{lambda(GameCore::Definition::Resource_Consumption const*, unsigned int)#1}::operator()(GameCore::Definition::Resource_Consumption const*, unsigned int) const
+outside-scaffold	0x20e3550		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Resource_Consumption const*)#1}::operator()(unsigned int, GameCore::Definition::Resource_Consumption const*) const
+outside-scaffold	0x20e9210		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::Find(unsigned int) const::{lambda(GameCore::Definition::Belief const*, unsigned int)#1}::operator()(GameCore::Definition::Belief const*, unsigned int) const
+outside-scaffold	0x20e92c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Belief const*)#1}::operator()(unsigned int, GameCore::Definition::Belief const*) const
+outside-scaffold	0x20e9480		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty>::Find(unsigned int) const::{lambda(GameCore::Definition::Difficulty const*, unsigned int)#1}::operator()(GameCore::Definition::Difficulty const*, unsigned int) const
+outside-scaffold	0x20e9530		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Difficulty const*)#1}::operator()(unsigned int, GameCore::Definition::Difficulty const*) const
+outside-scaffold	0x20e96d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus>::Find(unsigned int) const::{lambda(GameCore::Definition::MinorCivBonus const*, unsigned int)#1}::operator()(GameCore::Definition::MinorCivBonus const*, unsigned int) const
+outside-scaffold	0x20e9780		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::MinorCivBonus const*)#1}::operator()(unsigned int, GameCore::Definition::MinorCivBonus const*) const
+outside-scaffold	0x20e9990		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::Find(unsigned int) const::{lambda(GameCore::Definition::Governor const*, unsigned int)#1}::operator()(GameCore::Definition::Governor const*, unsigned int) const
+outside-scaffold	0x20e9a40		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Governor const*)#1}::operator()(unsigned int, GameCore::Definition::Governor const*) const
+outside-scaffold	0x20e9d60		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass>::Find(unsigned int) const::{lambda(GameCore::Definition::UnitPromotionClass const*, unsigned int)#1}::operator()(GameCore::Definition::UnitPromotionClass const*, unsigned int) const
+outside-scaffold	0x20e9e10		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::UnitPromotionClass const*)#1}::operator()(unsigned int, GameCore::Definition::UnitPromotionClass const*) const
+outside-scaffold	0x20f4060		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::Find(unsigned int) const::{lambda(GameCore::Definition::Terrain const*, unsigned int)#1}::operator()(GameCore::Definition::Terrain const*, unsigned int) const
+outside-scaffold	0x20f4120		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Terrain const*)#1}::operator()(unsigned int, GameCore::Definition::Terrain const*) const
+outside-scaffold	0x2159910		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>::Find(unsigned int) const::{lambda(GameCore::Definition::EmergencyAlliance const*, unsigned int)#1}::operator()(GameCore::Definition::EmergencyAlliance const*, unsigned int) const
+outside-scaffold	0x21599d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::EmergencyAlliance const*)#1}::operator()(unsigned int, GameCore::Definition::EmergencyAlliance const*) const
+outside-scaffold	0x217a860		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Religion>::Find(unsigned int) const::{lambda(GameCore::Definition::Religion const*, unsigned int)#1}::operator()(GameCore::Definition::Religion const*, unsigned int) const
+outside-scaffold	0x217a910		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Religion>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Religion const*)#1}::operator()(unsigned int, GameCore::Definition::Religion const*) const
+outside-scaffold	0x21b7300		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource_XP1>::Find(unsigned int) const::{lambda(GameCore::Definition::DiplomaticVisibilitySource_XP1 const*, unsigned int)#1}::operator()(GameCore::Definition::DiplomaticVisibilitySource_XP1 const*, unsigned int) const
+outside-scaffold	0x21b73c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource_XP1>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::DiplomaticVisibilitySource_XP1 const*)#1}::operator()(unsigned int, GameCore::Definition::DiplomaticVisibilitySource_XP1 const*) const
+outside-scaffold	0x21c15c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Unit_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Unit_XP2 const*, unsigned int) const
+outside-scaffold	0x21c1680		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Unit_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Unit_XP2 const*) const
+outside-scaffold	0x21d6c40		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Feature_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Feature_XP2 const*, unsigned int) const
+outside-scaffold	0x21d6d00		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Feature_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Feature_XP2 const*) const
+outside-scaffold	0x21d6db0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::District_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::District_XP2 const*, unsigned int) const
+outside-scaffold	0x21d6e70		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::District_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::District_XP2 const*) const
+outside-scaffold	0x21d6fa0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Government_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Government_XP2 const*, unsigned int) const
+outside-scaffold	0x21d7060		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Government_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Government_XP2 const*) const
+outside-scaffold	0x21d72b0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::Find(unsigned int) const::{lambda(GameCore::Definition::Project_XP1 const*, unsigned int)#1}::operator()(GameCore::Definition::Project_XP1 const*, unsigned int) const
+outside-scaffold	0x21d7370		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Project_XP1 const*)#1}::operator()(unsigned int, GameCore::Definition::Project_XP1 const*) const
+outside-scaffold	0x21d7420		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::Find(unsigned int) const::{lambda(GameCore::Definition::Unit_MODE const*, unsigned int)#1}::operator()(GameCore::Definition::Unit_MODE const*, unsigned int) const
+outside-scaffold	0x21d74e0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Unit_MODE const*)#1}::operator()(unsigned int, GameCore::Definition::Unit_MODE const*) const
+outside-scaffold	0x21df180		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::Find(unsigned int) const::{lambda(GameCore::Definition::Era const*, unsigned int)#1}::operator()(GameCore::Definition::Era const*, unsigned int) const
+outside-scaffold	0x21df240		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Era const*)#1}::operator()(unsigned int, GameCore::Definition::Era const*) const
+outside-scaffold	0x21e4d30		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed>::Find(unsigned int) const::{lambda(GameCore::Definition::GameSpeed const*, unsigned int)#1}::operator()(GameCore::Definition::GameSpeed const*, unsigned int) const
+outside-scaffold	0x21e4df0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GameSpeed const*)#1}::operator()(unsigned int, GameCore::Definition::GameSpeed const*) const
+outside-scaffold	0x233d560		effect-adapter GameEffects::StringOrEmpty(char const*)
+outside-scaffold	0x233ef40		effect-adapter GameEffects::MakeObject(GameCore::TeamTypes)
+outside-scaffold	0x2341a20		effect-adapter GameEffects::MakeObject(GameEffects::ImprovementReference const&)
+outside-scaffold	0x239e330		effect-adapter GameEffects::MakeObject(std::__1::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> const&)
+outside-scaffold	0x239f940		effect-adapter GameEffects::MakeObject(GameCore::Governor::Instance const*, GameEffects::GovernorSubType, int)
+outside-scaffold	0x23ddae0		effect-adapter GameEffects::MakeGameObject(GameEffects::GameSubType, int)
+outside-scaffold	0x23dde90		effect-adapter GameEffects::MakeObject(std::__1::tuple<GameCore::PlayerTypes, GameCore::EmergencyTypes, int> const&)
+outside-scaffold	0x23ddea0		effect-adapter GameEffects::MakeCongressObject()
+outside-scaffold	0x23f98a0		effect-adapter GameEffects::RequirementLibrary::GetRequirementFactoryByType(unsigned int) const::$_16::operator()(std::__1::tuple<unsigned int, std::__1::unique_ptr<GameEffects::IRequirementFactory, std::__1::default_delete<GameEffects::IRequirementFactory> > > const&) const
+outside-scaffold	0x23f98b0		effect-adapter GameEffects::RequirementLibrary::GetRequirementSetFactoryByType(unsigned int) const::$_17::operator()(std::__1::tuple<unsigned int, std::__1::unique_ptr<GameEffects::IRequirementSetFactory, std::__1::default_delete<GameEffects::IRequirementSetFactory> > > const&) const
+outside-scaffold	0x241a0c0		inline-listener GameEffects::PlotYieldData::ChangePlotYield(GameCore::YieldTypes, int)::$_573::operator()(std::__1::tuple<GameCore::YieldTypes, int> const&) const
+outside-scaffold	0x244c060		effect-adapter GameEffects::MakeHash(unsigned long&)
+outside-scaffold	0x2521230		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::Find(unsigned int) const::{lambda(GameCore::Definition::Leader const*, unsigned int)#1}::operator()(GameCore::Definition::Leader const*, unsigned int) const
+outside-scaffold	0x25212e0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Leader const*)#1}::operator()(unsigned int, GameCore::Definition::Leader const*) const
+outside-scaffold	0x2521390		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::Find(unsigned int) const::{lambda(GameCore::Definition::Trait const*, unsigned int)#1}::operator()(GameCore::Definition::Trait const*, unsigned int) const
+outside-scaffold	0x2521440		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Trait const*)#1}::operator()(unsigned int, GameCore::Definition::Trait const*) const
+outside-scaffold	0x261fba0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::Find(unsigned int) const::{lambda(GameCore::Definition::Route const*, unsigned int)#1}::operator()(GameCore::Definition::Route const*, unsigned int) const
+outside-scaffold	0x261fc50		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Route const*)#1}::operator()(unsigned int, GameCore::Definition::Route const*) const
+outside-scaffold	0x2622da0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CommemorationType>::Find(unsigned int) const::{lambda(GameCore::Definition::CommemorationType const*, unsigned int)#1}::operator()(GameCore::Definition::CommemorationType const*, unsigned int) const
+outside-scaffold	0x2622e50		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CommemorationType>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::CommemorationType const*)#1}::operator()(unsigned int, GameCore::Definition::CommemorationType const*) const
+outside-scaffold	0x2623510		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::Find(unsigned int) const::{lambda(GameCore::Definition::UnitPromotion const*, unsigned int)#1}::operator()(GameCore::Definition::UnitPromotion const*, unsigned int) const
+outside-scaffold	0x26235c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::UnitPromotion const*)#1}::operator()(unsigned int, GameCore::Definition::UnitPromotion const*) const
+outside-scaffold	0x2623670		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::Find(unsigned int) const::{lambda(GameCore::Definition::UnitAbility const*, unsigned int)#1}::operator()(GameCore::Definition::UnitAbility const*, unsigned int) const
+outside-scaffold	0x2623720		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::UnitAbility const*)#1}::operator()(unsigned int, GameCore::Definition::UnitAbility const*) const
+outside-scaffold	0x262af70		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Moment>::Find(unsigned int) const::{lambda(GameCore::Definition::Moment const*, unsigned int)#1}::operator()(GameCore::Definition::Moment const*, unsigned int) const
+outside-scaffold	0x262b020		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Moment>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Moment const*)#1}::operator()(unsigned int, GameCore::Definition::Moment const*) const
+outside-scaffold	0x2653fb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_MODE>::Find(unsigned int) const::{lambda(GameCore::Definition::Improvement_MODE const*, unsigned int)#1}::operator()(GameCore::Definition::Improvement_MODE const*, unsigned int) const
+outside-scaffold	0x2654060		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_MODE>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Improvement_MODE const*)#1}::operator()(unsigned int, GameCore::Definition::Improvement_MODE const*) const
+outside-scaffold	0x2660550		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::Find(unsigned int) const::{lambda(GameCore::Definition::GreatWork const*, unsigned int)#1}::operator()(GameCore::Definition::GreatWork const*, unsigned int) const
+outside-scaffold	0x2660600		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GreatWork const*)#1}::operator()(unsigned int, GameCore::Definition::GreatWork const*) const
+outside-scaffold	0x28453d0		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_2::operator()(GameCore::Map::Plot::Instance*, GameCore::ImprovementInitializationParameters const&) const
+outside-scaffold	0x28454c0		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_3::operator()(GameCore::District::Instance const*, bool) const
+outside-scaffold	0x2845990		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_8::operator()(GameCore::City::Instance const*, GameCore::BuildingTypes, int, bool) const
+outside-scaffold	0x2845d90		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_12::operator()(GameCore::PlayerTypes, GameCore::ContinentTypes) const
+outside-scaffold	0x2845e80		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_13::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*, GameCore::WarTypes, bool) const
+outside-scaffold	0x2846350		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_18::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*, unsigned int) const
+outside-scaffold	0x2846440		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_19::operator()(GameCore::City::Instance const*, GameCore::BuildingTypes, int, bool) const
+outside-scaffold	0x2846620		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_21::operator()(GameCore::District::Instance const*, bool) const
+outside-scaffold	0x2846800		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_23::operator()(GameCore::City::Instance const*, GameCore::BuildingTypes, int, bool) const
+outside-scaffold	0x2846ad0		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_26::operator()(GameCore::City::Instance const*, GameCore::BuildingTypes, int, bool) const
+outside-scaffold	0x2846bc0		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_27::operator()(GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes) const
+outside-scaffold	0x2847460		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_36::operator()(GameCore::Unit::Instance*, GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes, int) const
+outside-scaffold	0x2847820		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_40::operator()(GameCore::City::Instance const*, GameCore::BuildingTypes) const
+outside-scaffold	0x2847a10		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_42::operator()(GameCore::City::Instance const*, GameCore::BuildingTypes, int, bool) const
+outside-scaffold	0x2848750		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_56::operator()(GameCore::Map::Plot::Instance*, GameCore::ImprovementInitializationParameters const&) const
+outside-scaffold	0x2848b10		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_60::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*, GameCore::WarTypes, bool) const
+outside-scaffold	0x2848e00		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_63::operator()(GameCore::City::Instance const*, bool) const
+outside-scaffold	0x2849490		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_70::operator()(GameCore::Unit::Instance const*, GameCore::City::Instance const*) const
+outside-scaffold	0x2849590		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_71::operator()(GameCore::Map::Plot::Instance*, GameCore::ImprovementInitializationParameters const&) const
+outside-scaffold	0x2849690		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_72::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*, GameCore::AllianceTypes) const
+outside-scaffold	0x28497b0		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_73::operator()(GameCore::Player::Instance&, GameCore::Player::Instance&, int) const
+outside-scaffold	0x28498d0		listener GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_74::operator()(GameCore::Player::Instance*, GameCore::GovernmentTypes) const
+outside-scaffold	0x284a670		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentTier>::Find(unsigned int) const::{lambda(GameCore::Definition::GovernmentTier const*, unsigned int)#1}::operator()(GameCore::Definition::GovernmentTier const*, unsigned int) const
+outside-scaffold	0x284a720		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentTier>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GovernmentTier const*)#1}::operator()(unsigned int, GameCore::Definition::GovernmentTier const*) const
+outside-scaffold	0x2861d90		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand>::Find(unsigned int) const::{lambda(GameCore::Definition::UnitCommand const*, unsigned int)#1}::operator()(GameCore::Definition::UnitCommand const*, unsigned int) const
+outside-scaffold	0x2861e40		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::UnitCommand const*)#1}::operator()(unsigned int, GameCore::Definition::UnitCommand const*) const
+outside-scaffold	0x2861f30		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::Find(unsigned int) const::{lambda(GameCore::Definition::Project_MODE const*, unsigned int)#1}::operator()(GameCore::Definition::Project_MODE const*, unsigned int) const
+outside-scaffold	0x2861fe0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Project_MODE const*)#1}::operator()(unsigned int, GameCore::Definition::Project_MODE const*) const
+outside-scaffold	0x286ce30		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::Find(unsigned int) const::{lambda(GameCore::Definition::GreatPersonIndividual const*, unsigned int)#1}::operator()(GameCore::Definition::GreatPersonIndividual const*, unsigned int) const
+outside-scaffold	0x286cee0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GreatPersonIndividual const*)#1}::operator()(unsigned int, GameCore::Definition::GreatPersonIndividual const*) const
+outside-scaffold	0x2884970		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_Tourism>::Find(unsigned int) const::{lambda(GameCore::Definition::Improvement_Tourism const*, unsigned int)#1}::operator()(GameCore::Definition::Improvement_Tourism const*, unsigned int) const
+outside-scaffold	0x2884a20		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_Tourism>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Improvement_Tourism const*)#1}::operator()(unsigned int, GameCore::Definition::Improvement_Tourism const*) const
+outside-scaffold	0x28e5630		configuration GameCore::Configuration::Game::GetInstance()
+outside-scaffold	0x28e6180		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra>::Find(unsigned int) const::{lambda(GameCore::Definition::StartEra const*, unsigned int)#1}::operator()(GameCore::Definition::StartEra const*, unsigned int) const
+outside-scaffold	0x28e6230		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::StartEra const*)#1}::operator()(unsigned int, GameCore::Definition::StartEra const*) const
+outside-scaffold	0x28eaa30		configuration GameCore::Configuration::Map::GetInstance()
+outside-scaffold	0x290adf0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>::Find(unsigned int) const::{lambda(GameCore::Definition::Map const*, unsigned int)#1}::operator()(GameCore::Definition::Map const*, unsigned int) const
+outside-scaffold	0x290aea0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Map const*)#1}::operator()(unsigned int, GameCore::Definition::Map const*) const
+outside-scaffold	0x290b060		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::Find(unsigned int) const::{lambda(GameCore::Definition::Victory const*, unsigned int)#1}::operator()(GameCore::Definition::Victory const*, unsigned int) const
+outside-scaffold	0x290b110		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Victory const*)#1}::operator()(unsigned int, GameCore::Definition::Victory const*) const
+outside-scaffold	0x290b1c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Continent>::Find(unsigned int) const::{lambda(GameCore::Definition::Continent const*, unsigned int)#1}::operator()(GameCore::Definition::Continent const*, unsigned int) const
+outside-scaffold	0x290b270		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Continent>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Continent const*)#1}::operator()(unsigned int, GameCore::Definition::Continent const*) const
+outside-scaffold	0x290b320		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedVolcano>::Find(unsigned int) const::{lambda(GameCore::Definition::NamedVolcano const*, unsigned int)#1}::operator()(GameCore::Definition::NamedVolcano const*, unsigned int) const
+outside-scaffold	0x290b3d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedVolcano>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::NamedVolcano const*)#1}::operator()(unsigned int, GameCore::Definition::NamedVolcano const*) const
+outside-scaffold	0x290b700		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::Find(unsigned int) const::{lambda(GameCore::Definition::RandomEvent const*, unsigned int)#1}::operator()(GameCore::Definition::RandomEvent const*, unsigned int) const
+outside-scaffold	0x290b7b0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::RandomEvent const*)#1}::operator()(unsigned int, GameCore::Definition::RandomEvent const*) const
+outside-scaffold	0x2933af0		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_1::operator()(GameCore::City::Instance const*, bool) const
+outside-scaffold	0x2933be0		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_2::operator()(GameCore::PlayerTypes, GameCore::City::Instance const*) const
+outside-scaffold	0x2933cc0		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_3::operator()(GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes) const
+outside-scaffold	0x2933da0		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_4::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*) const
+outside-scaffold	0x2933e80		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_5::operator()(GameCore::Player::Instance const*, GameCore::PlotCoord const&, GameCore::WMDTypes) const
+outside-scaffold	0x2933f60		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_6::operator()(GameCore::Player::Instance*, GameCore::Player::Instance*, GameCore::WarTypes, bool) const
+outside-scaffold	0x2934130		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_8::operator()(GameCore::Congress::Manager&) const
+outside-scaffold	0x2934210		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_9::operator()(GameCore::Player::Instance*, GameCore::Player::Instance*, GameCore::WarTypes, bool) const
+outside-scaffold	0x29342f0		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_10::operator()(unsigned int) const
+outside-scaffold	0x29344b0		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_12::operator()(GameCore::PlayerTypes, GameCore::City::Instance const*) const
+outside-scaffold	0x2934590		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_13::operator()(GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes) const
+outside-scaffold	0x2934670		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_14::operator()(unsigned int) const
+outside-scaffold	0x2934760		inline-listener GameCore::Emergency::Manager::Initialize(GameCore::Game::IInstance*)::$_15::operator()(GameCore::Player::Instance*) const
+outside-scaffold	0x2934920		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_17::operator()(GameCore::City::Instance*, GameCore::ProjectTypes) const
+outside-scaffold	0x2934b00		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_19::operator()(unsigned int) const
+outside-scaffold	0x2934bf0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_20::operator()(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::Diplomacy::Deal::Instance const&) const
+outside-scaffold	0x2934ce0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_21::operator()(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::Diplomacy::Deal::Instance const&) const
+outside-scaffold	0x2934dd0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_22::operator()(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::Diplomacy::Deal::Item::Instance const&) const
+outside-scaffold	0x2934ec0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_23::operator()(GameCore::Combat::Results const&) const
+outside-scaffold	0x2934fb0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_24::operator()(GameCore::Combat::Results const&) const
+outside-scaffold	0x29350a0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_25::operator()(GameCore::Combat::Results const&) const
+outside-scaffold	0x2935190		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_26::operator()(unsigned int) const
+outside-scaffold	0x2935280		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_27::operator()(unsigned int) const
+outside-scaffold	0x29353b0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_28::operator()(GameCore::Player::Instance*, GameCore::GreatPersonClassTypes, FixedPointT<8u>, FixedPointT<8u>) const
+outside-scaffold	0x29356b0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_31::operator()(unsigned int) const
+outside-scaffold	0x29357a0		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_32::operator()(unsigned int) const
+outside-scaffold	0x2935890		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_33::operator()(unsigned int) const
+outside-scaffold	0x2935980		inline-listener GameCore::Emergency::Manager::AttachScoreListeners()::$_34::operator()(GameCore::Unit::Instance const*, GameCore::Unit::Instance const*) const
+outside-scaffold	0x2938ea0		effect-adapter GameEffects::MakeEmergencyReference(GameCore::PlayerTypes, GameCore::EmergencyTypes, int)
+outside-scaffold	0x295bbc0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::Find(unsigned int) const::{lambda(GameCore::Definition::TerrainClass const*, unsigned int)#1}::operator()(GameCore::Definition::TerrainClass const*, unsigned int) const
+outside-scaffold	0x295bc70		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::TerrainClass const*)#1}::operator()(unsigned int, GameCore::Definition::TerrainClass const*) const
+outside-scaffold	0x295ca60		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentBonusName>::Find(unsigned int) const::{lambda(GameCore::Definition::GovernmentBonusName const*, unsigned int)#1}::operator()(GameCore::Definition::GovernmentBonusName const*, unsigned int) const
+outside-scaffold	0x295cb10		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentBonusName>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GovernmentBonusName const*)#1}::operator()(unsigned int, GameCore::Definition::GovernmentBonusName const*) const
+outside-scaffold	0x295ccb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkSlotType>::Find(unsigned int) const::{lambda(GameCore::Definition::GreatWorkSlotType const*, unsigned int)#1}::operator()(GameCore::Definition::GreatWorkSlotType const*, unsigned int) const
+outside-scaffold	0x295cd60		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkSlotType>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GreatWorkSlotType const*)#1}::operator()(unsigned int, GameCore::Definition::GreatWorkSlotType const*) const
+outside-scaffold	0x295ceb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const::{lambda(GameCore::Definition::Quest const*, unsigned int)#1}::operator()(GameCore::Definition::Quest const*, unsigned int) const
+outside-scaffold	0x295cf60		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Quest const*)#1}::operator()(unsigned int, GameCore::Definition::Quest const*) const
+outside-scaffold	0x295d2d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::Find(unsigned int) const::{lambda(GameCore::Definition::TurnSegment const*, unsigned int)#1}::operator()(GameCore::Definition::TurnSegment const*, unsigned int) const
+outside-scaffold	0x295d380		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::TurnSegment const*)#1}::operator()(unsigned int, GameCore::Definition::TurnSegment const*) const
+outside-scaffold	0x295d990		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedDesert>::Find(unsigned int) const::{lambda(GameCore::Definition::NamedDesert const*, unsigned int)#1}::operator()(GameCore::Definition::NamedDesert const*, unsigned int) const
+outside-scaffold	0x295da40		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedDesert>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::NamedDesert const*)#1}::operator()(unsigned int, GameCore::Definition::NamedDesert const*) const
+outside-scaffold	0x295dbb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedMountain>::Find(unsigned int) const::{lambda(GameCore::Definition::NamedMountain const*, unsigned int)#1}::operator()(GameCore::Definition::NamedMountain const*, unsigned int) const
+outside-scaffold	0x295dc60		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedMountain>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::NamedMountain const*)#1}::operator()(unsigned int, GameCore::Definition::NamedMountain const*) const
+outside-scaffold	0x295ddd0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedRiver>::Find(unsigned int) const::{lambda(GameCore::Definition::NamedRiver const*, unsigned int)#1}::operator()(GameCore::Definition::NamedRiver const*, unsigned int) const
+outside-scaffold	0x295de80		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedRiver>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::NamedRiver const*)#1}::operator()(unsigned int, GameCore::Definition::NamedRiver const*) const
+outside-scaffold	0x295e030		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::Find(unsigned int) const::{lambda(GameCore::Definition::RealismSetting const*, unsigned int)#1}::operator()(GameCore::Definition::RealismSetting const*, unsigned int) const
+outside-scaffold	0x295e0e0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::RealismSetting const*)#1}::operator()(unsigned int, GameCore::Definition::RealismSetting const*) const
+outside-scaffold	0x295e280		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Unit_RockbandResult_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Unit_RockbandResult_XP2 const*, unsigned int) const
+outside-scaffold	0x295e330		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Unit_RockbandResult_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Unit_RockbandResult_XP2 const*) const
+outside-scaffold	0x295e920		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>::Find(unsigned int) const::{lambda(GameCore::Definition::CoastalLowland const*, unsigned int)#1}::operator()(GameCore::Definition::CoastalLowland const*, unsigned int) const
+outside-scaffold	0x295e9d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::CoastalLowland const*)#1}::operator()(unsigned int, GameCore::Definition::CoastalLowland const*) const
+outside-scaffold	0x2965910		game-access GameCore::Game::Capabilities::Get()
+outside-scaffold	0x2975b00		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Map_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Map_XP2 const*, unsigned int) const
+outside-scaffold	0x2975bb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Map_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Map_XP2 const*) const
+outside-scaffold	0x29798c0		inline-listener GameCore::Game::CivicNode::AddPrereq(GameCore::CivicTypes)::$_0::operator()(GameCore::CivicTypes) const
+outside-scaffold	0x29798f0		game-access GameCore::Game::Culture::EditCivicNode(GameCore::CivicTypes)::$_2::operator()(GameCore::Game::CivicNode const&) const
+outside-scaffold	0x297f280		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork_MODE>::Find(unsigned int) const::{lambda(GameCore::Definition::GreatWork_MODE const*, unsigned int)#1}::operator()(GameCore::Definition::GreatWork_MODE const*, unsigned int) const
+outside-scaffold	0x297f330		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork_MODE>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GreatWork_MODE const*)#1}::operator()(unsigned int, GameCore::Definition::GreatWork_MODE const*) const
+outside-scaffold	0x2980550		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Civic_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Civic_XP2 const*, unsigned int) const
+outside-scaffold	0x2980600		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Civic_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Civic_XP2 const*) const
+outside-scaffold	0x2986900		inline-listener GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_1::operator()(GameCore::Player::Instance*, GameCore::Player::Instance*, int, GameCore::PlayerTypes, bool) const
+outside-scaffold	0x29869e0		inline-listener GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_2::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*) const
+outside-scaffold	0x2986ac0		inline-listener GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_3::operator()(GameCore::PlayerTypes, GameCore::City::Instance const*) const
+outside-scaffold	0x2986ba0		inline-listener GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_4::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*) const
+outside-scaffold	0x2986c80		inline-listener GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5::operator()(GameCore::Player::Instance const*, GameCore::Player::Instance const*) const
+outside-scaffold	0x29934a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Era_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Era_XP2 const*, unsigned int) const
+outside-scaffold	0x2993550		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Era_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Era_XP2 const*) const
+outside-scaffold	0x29a6e40		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP1>::Find(unsigned int) const::{lambda(GameCore::Definition::Era_XP1 const*, unsigned int)#1}::operator()(GameCore::Definition::Era_XP1 const*, unsigned int) const
+outside-scaffold	0x29a6ef0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP1>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Era_XP1 const*)#1}::operator()(unsigned int, GameCore::Definition::Era_XP1 const*) const
+outside-scaffold	0x29e1110		game-access GameCore::Game::History::Moment::GetExtraData(GameCore::MomentDataTypes) const::$_0::operator()(eastl::pair<GameCore::MomentDataTypes, int> const&) const
+outside-scaffold	0x29fb680		conditional GameCore::Game::Initializer::InitializePlayerRandomAgendas(int, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag> const&, GameCore::DiplomaticVisibilityTypes, GameCore::PlayerTypes)::$_0::operator()(GameCore::Utilities::WeightedVector<int, 1>::WeightedElement const&) const
+outside-scaffold	0x29fb690		conditional GameCore::Game::Initializer::InitializePlayerRandomAgendas(int, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag> const&, GameCore::DiplomaticVisibilityTypes, GameCore::PlayerTypes)::$_1::operator()(GameCore::Utilities::WeightedVector<int, 1>::WeightedElement const&) const
+outside-scaffold	0x29fb6a0		conditional GameCore::Game::Initializer::InitializePlayerRandomAgendas(int, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag> const&, GameCore::DiplomaticVisibilityTypes, GameCore::PlayerTypes)::$_2::operator()(GameCore::Utilities::WeightedVector<int, 1>::WeightedElement const&) const
+outside-scaffold	0x29fb6b0		conditional GameCore::Game::Initializer::InitializePlayerRandomAgendas(int, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag> const&, GameCore::DiplomaticVisibilityTypes, GameCore::PlayerTypes)::$_3::operator()(GameCore::Utilities::WeightedVector<int, 1>::WeightedElement const&) const
+outside-scaffold	0x29fb6d0		conditional GameCore::Game::Initializer::InitializePlayerRandomAgendas(int, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag> const&, GameCore::DiplomaticVisibilityTypes, GameCore::PlayerTypes)::$_4::operator()(GameCore::Utilities::WeightedVector<int, 1>::WeightedElement const&) const
+outside-scaffold	0x29ff6f0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::RandomAgenda_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::RandomAgenda_XP2 const*, unsigned int) const
+outside-scaffold	0x29ff7a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::RandomAgenda_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::RandomAgenda_XP2 const*) const
+outside-scaffold	0x2a017d0		conditional GameCore::Game::NameManager::Initialize(GameCore::Game::IInstance*)::$_0::operator()(std::__1::tuple<unsigned int, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> > const&, std::__1::tuple<unsigned int, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> > const&) const
+outside-scaffold	0x2a01d20		conditional GameCore::Game::NameManager::RemoveCityNamesInUse(Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >&) const::$_1::operator()(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&) const
+outside-scaffold	0x2a01d30		conditional GameCore::Game::NameManager::CityNameWasUsed(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&) const::$_2::operator()(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&) const
+outside-scaffold	0x2a01d50		conditional GameCore::Game::NameManager::MarkCityNamedAsUnused(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)::$_3::operator()(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&) const
+outside-scaffold	0x2a15220		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Improvement_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Improvement_XP2 const*, unsigned int) const
+outside-scaffold	0x2a152d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Improvement_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Improvement_XP2 const*) const
+outside-scaffold	0x2a31620		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Technology_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Technology_XP2 const*, unsigned int) const
+outside-scaffold	0x2a316d0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Technology_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Technology_XP2 const*) const
+outside-scaffold	0x2a474e0		game-access GameCore::Map::Get()
+outside-scaffold	0x2a47570		game-access GameCore::Map::EditInstance()
+outside-scaffold	0x2a47580		game-access GameCore::Map::Edit()
+outside-scaffold	0x2a55680		catalog-lookup GameCore::Definition::TurnPhase const** eastl::get_partition<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const*, GameCore::Phase::Processor::InitializeTurnPhaseData()::$_0>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const* const&, GameCore::Phase::Processor::InitializeTurnPhaseData()::$_0)
+outside-scaffold	0x2a55700		catalog-lookup GameCore::Definition::TurnPhase const* const& eastl::median<GameCore::Definition::TurnPhase const*, GameCore::Phase::Processor::InitializeTurnPhaseData()::$_0>(GameCore::Definition::TurnPhase const* const&, GameCore::Definition::TurnPhase const* const&, GameCore::Definition::TurnPhase const* const&, GameCore::Phase::Processor::InitializeTurnPhaseData()::$_0)
+outside-scaffold	0x2a56070		catalog-lookup GameCore::Definition::TurnPhase const** eastl::move_backward<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+outside-scaffold	0x2a560c0		catalog-lookup GameCore::Definition::TurnPhase const** eastl::uninitialized_move_ptr<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+outside-scaffold	0x2a56150		catalog-lookup GameCore::Definition::TurnPhase const** eastl::move_backward_generic_iterator<false, false>::do_move<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+outside-scaffold	0x2a56160		catalog-lookup GameCore::Definition::TurnPhase const** eastl::move_backward_chooser<GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**>(GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**, GameCore::Definition::TurnPhase const**)
+outside-scaffold	0x2a56170		catalog-lookup GameCore::Definition::TurnPhase const** eastl::move_backward_impl<true, std::__1::random_access_iterator_tag>::do_move<GameCore::Definition::TurnPhase const*>(GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const* const*, GameCore::Definition::TurnPhase const**)
+outside-scaffold	0x2ad79a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::DiplomaticAction_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::DiplomaticAction_XP2 const*, unsigned int) const
+outside-scaffold	0x2ad7a50		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::DiplomaticAction_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::DiplomaticAction_XP2 const*) const
+outside-scaffold	0x2b09090		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::GoodyHutSubType_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::GoodyHutSubType_XP2 const*, unsigned int) const
+outside-scaffold	0x2b09140		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::GoodyHutSubType_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::GoodyHutSubType_XP2 const*) const
+outside-scaffold	0x2b108c0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Governor_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Governor_XP2 const*, unsigned int) const
+outside-scaffold	0x2b10970		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Governor_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Governor_XP2 const*) const
+outside-scaffold	0x2b2c740		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::StartEra_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::StartEra_XP2 const*, unsigned int) const
+outside-scaffold	0x2b2c7f0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::StartEra_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::StartEra_XP2 const*) const
+outside-scaffold	0x2b4e1a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Leader_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Leader_XP2 const*, unsigned int) const
+outside-scaffold	0x2b4e250		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Leader_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Leader_XP2 const*) const
+outside-scaffold	0x2bb9da0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DistrictReplace>::Find(unsigned int) const::{lambda(GameCore::Definition::DistrictReplace const*, unsigned int)#1}::operator()(GameCore::Definition::DistrictReplace const*, unsigned int) const
+outside-scaffold	0x2bb9e50		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DistrictReplace>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::DistrictReplace const*)#1}::operator()(unsigned int, GameCore::Definition::DistrictReplace const*) const
+outside-scaffold	0x2bcedd0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Route_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Route_XP2 const*, unsigned int) const
+outside-scaffold	0x2bcee80		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Route_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Route_XP2 const*) const
+outside-scaffold	0x2bd34e0		game-access GameCore::Rules::Appeal::Get()
+outside-scaffold	0x2bd3f40		game-access GameCore::Rules::Buildings::Get()
+outside-scaffold	0x2bd40d0		game-access GameCore::Rules::Cities::Get()
+outside-scaffold	0x2bd88a0		game-access GameCore::Rules::Combat::Get()
+outside-scaffold	0x2be2670		game-access GameCore::Rules::Diplomacy::Get()
+outside-scaffold	0x2be2c10		game-access GameCore::Rules::Districts::Get()
+outside-scaffold	0x2be2dd0		game-access GameCore::Rules::Economic::Get()
+outside-scaffold	0x2be5d30		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness_XP1>::Find(unsigned int) const::{lambda(GameCore::Definition::Happiness_XP1 const*, unsigned int)#1}::operator()(GameCore::Definition::Happiness_XP1 const*, unsigned int) const
+outside-scaffold	0x2be5de0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness_XP1>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Happiness_XP1 const*)#1}::operator()(unsigned int, GameCore::Definition::Happiness_XP1 const*) const
+outside-scaffold	0x2be60e0		game-access GameCore::Rules::Era::Get()
+outside-scaffold	0x2be6270		game-access GameCore::Rules::Espionage::Get()
+outside-scaffold	0x2bea8b0		game-access GameCore::Rules::Improvements::Get()
+outside-scaffold	0x2bece60		game-access GameCore::Rules::Movement::Get()
+outside-scaffold	0x2bef0e0		game-access GameCore::Rules::Placement::Get()
+outside-scaffold	0x2bf1370		game-access GameCore::Rules::Players::Get()
+outside-scaffold	0x2bf3e50		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_TourismBomb_XP2>::Find(unsigned int) const::{lambda(GameCore::Definition::Building_TourismBomb_XP2 const*, unsigned int)#1}::operator()(GameCore::Definition::Building_TourismBomb_XP2 const*, unsigned int) const
+outside-scaffold	0x2bf3f00		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_TourismBomb_XP2>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Building_TourismBomb_XP2 const*)#1}::operator()(unsigned int, GameCore::Definition::Building_TourismBomb_XP2 const*) const
+outside-scaffold	0x2bf3fa0		game-access GameCore::Rules::Units::Get()
+outside-scaffold	0x2bf59f0		game-access GameCore::Rules::Yields::Get()
+outside-scaffold	0x2c4e660		inline-listener GameCore::Congress::Manager::Initialize(GameCore::Game::IInstance*)::$_0::operator()(GameCore::Player::Instance*) const
+outside-scaffold	0x2c4e750		inline-listener GameCore::Congress::Manager::Initialize(GameCore::Game::IInstance*)::$_1::operator()(int, int) const
+outside-scaffold	0x2c4e830		inline-listener GameCore::Congress::Manager::Initialize(GameCore::Game::IInstance*)::$_2::operator()(int) const
+outside-scaffold	0x2c85240		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::Find(unsigned int) const::{lambda(GameCore::Definition::Notification const*, unsigned int)#1}::operator()(GameCore::Definition::Notification const*, unsigned int) const
+outside-scaffold	0x2c852f0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Notification const*)#1}::operator()(unsigned int, GameCore::Definition::Notification const*) const
+outside-scaffold	0x2c962f0		inline-listener GameCore::Quests::Logic::ClearBarbarianCamp::IsAnyCampNearClient(GameCore::PlayerTypes) const::$_0::operator()(GameCore::Map::Plot::Instance const*) const
+outside-scaffold	0x2ce7870		other-body GameCore::luaL_optbool(lua_State*, int, bool)
+outside-scaffold	0x2cf9b60		constructor GameCore::Map::MergeRegion::MergeRegion(eastl::vector<GameCore::PlotCoord, eastl::allocator> const&, GameCore::Map::MergeRegion&, GameCore::Map::MergeRegion&)::$_0::operator()(int const&, int const&) const
+outside-scaffold	0x2cfa780		constructor GameCore::Map::MergeRegion::MergeRegion(eastl::vector<GameCore::PlotCoord, eastl::allocator> const&, GameCore::Map::MergeRegion&, GameCore::Map::MergeRegion&)::$_1::operator()(int const&, int const&) const
+outside-scaffold	0x2d1bcc0		conditional GameCore::Map::Territory::Builder::BuildBodiesOfWater()::$_0::operator()(GameCore::Map::Territory::Builder::BuildBodiesOfWater()::WaterRegion const&, GameCore::Map::Territory::Builder::BuildBodiesOfWater()::WaterRegion const&) const
+outside-scaffold	0x2d1de30		conditional GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerritories(int)::{lambda(int, int)#1}::operator()(int, int) const
+outside-scaffold	0x2d1de90		conditional GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerritories(int)::{lambda(int, int)#2}::operator()(int, int) const
+outside-scaffold	0x2d4b390		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type)
+outside-scaffold	0x2d4b3e0		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::Player::ComponentID const&)
+outside-scaffold	0x2d4b510		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::Player::ComponentID const&, Localization::String&, Localization::String&)
+outside-scaffold	0x2d4b5c0		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::Player::ComponentID const&, GameCore::PlotCoord const&, Localization::String&, Localization::String&)
+outside-scaffold	0x2d4b680		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&)
+outside-scaffold	0x2d4b710		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)
+outside-scaffold	0x2d4bc60		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, GameCore::Reporting::Value const&)
+outside-scaffold	0x2d4bd80		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)
+outside-scaffold	0x2d4c040		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)
+outside-scaffold	0x2d4c1e0		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Data::TypedVariantVectorMap const&)
+outside-scaffold	0x2d4c260		notification GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, Data::TypedVariantVectorMap const&)
+outside-scaffold	0x2d53810		game-access GameCore::Tag::Repository::GetTagIndex(char const*, unsigned int&) const::$_0::operator()(std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int> const&, char const*) const
+outside-scaffold	0x2d538a0		game-access GameCore::Tag::Repository::GetTagIndex(char const*, unsigned int&) const::$_1::operator()(char const*, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int> const&) const
+outside-scaffold	0x2d57760		game-access GameCore::Utilities::GetLazyHasher()
+outside-scaffold	0x2d57820		game-access GameCore::Utilities::GetChecksumSeed()
+outside-scaffold	0x2d57830		other-body GameCore::Utilities::MakeChecksum(void const*, unsigned int, unsigned int)
+outside-scaffold	0x2d578c0		other-body GameCore::Utilities::Range(int, int, int)
+outside-scaffold	0x2d57bf0		game-access GameCore::Utilities::GetAliasArray(unsigned int)
+outside-scaffold	0x2d98a00		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::Find(unsigned int) const::{lambda(GameCore::Definition::ResourceIndustry const*, unsigned int)#1}::operator()(GameCore::Definition::ResourceIndustry const*, unsigned int) const
+outside-scaffold	0x2d98ab0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::ResourceIndustry const*)#1}::operator()(unsigned int, GameCore::Definition::ResourceIndustry const*) const
+outside-scaffold	0x2ded3a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_Floodplain>::Find(unsigned int) const::{lambda(GameCore::Definition::Feature_Floodplain const*, unsigned int)#1}::operator()(GameCore::Definition::Feature_Floodplain const*, unsigned int) const
+outside-scaffold	0x2ded450		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_Floodplain>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::Feature_Floodplain const*)#1}::operator()(unsigned int, GameCore::Definition::Feature_Floodplain const*) const
+outside-scaffold	0x2df88f0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedLake>::Find(unsigned int) const::{lambda(GameCore::Definition::NamedLake const*, unsigned int)#1}::operator()(GameCore::Definition::NamedLake const*, unsigned int) const
+outside-scaffold	0x2df89a0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedLake>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::NamedLake const*)#1}::operator()(unsigned int, GameCore::Definition::NamedLake const*) const
+outside-scaffold	0x2df8a50		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedSea>::Find(unsigned int) const::{lambda(GameCore::Definition::NamedSea const*, unsigned int)#1}::operator()(GameCore::Definition::NamedSea const*, unsigned int) const
+outside-scaffold	0x2df8b00		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedSea>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::NamedSea const*)#1}::operator()(unsigned int, GameCore::Definition::NamedSea const*) const
+outside-scaffold	0x2df8bb0		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedOcean>::Find(unsigned int) const::{lambda(GameCore::Definition::NamedOcean const*, unsigned int)#1}::operator()(GameCore::Definition::NamedOcean const*, unsigned int) const
+outside-scaffold	0x2df8c60		catalog-lookup GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedOcean>::Find(unsigned int) const::{lambda(unsigned int, GameCore::Definition::NamedOcean const*)#1}::operator()(unsigned int, GameCore::Definition::NamedOcean const*) const

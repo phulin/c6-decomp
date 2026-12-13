@@ -56,6 +56,29 @@ struct MakeTradeRoute : unit_operations::PreviewHandler {
         PlotCoord AsLocation1() const;
         void SetResource(Int);
         Int GetResource() const;
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::Location1
+public:
+    // XP2 declaration 0x281fe00
+    ClassParameters();
+    // No separate body
+    void SetAsLocation1(int, int);
+    // No separate body
+    void SetX1(int);
+    // No separate body
+    void SetY1(int);
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::MakeTradeRoute::ClassParameters
+public:
+    // XP2 declaration 0x2da1180
+    virtual ~ClassParameters();  // virtual slot 0
+    // XP2 declaration 0x2da05f0
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
     };
 
     World& world;
@@ -75,6 +98,14 @@ struct MakeTradeRoute : unit_operations::PreviewHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::MakeTradeRoute
+public:
+    // XP2 declaration 0x2da11a0
+    virtual ~MakeTradeRoute();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct XP2MakeTradeRoute final : MakeTradeRoute {
@@ -84,6 +115,13 @@ struct XP2MakeTradeRoute final : MakeTradeRoute {
     static std::unique_ptr<XP2MakeTradeRoute> Create(World&);
     static bool Register(Registry&, World&);
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::MakeTradeRoute
+public:
+    // XP2 declaration 0x2dc6cb0
+    virtual ~XP2MakeTradeRoute();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct PlunderTradeRoute : commands::BaseHandler {
@@ -95,6 +133,13 @@ struct PlunderTradeRoute : commands::BaseHandler {
     static void Register(commands::Manager&, World&);
     bool CanStart(const commands::Actor&, const commands::Command&, bool, commands::Values*) override;
     void Start(commands::Actor&, const commands::Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::PlunderTradeRoute
+public:
+    // XP2 declaration 0x2d8e9f0
+    virtual ~PlunderTradeRoute();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct XP2PlunderTradeRoute final : PlunderTradeRoute {
@@ -103,6 +148,13 @@ struct XP2PlunderTradeRoute final : PlunderTradeRoute {
     static void Register(commands::Manager&, World&);
     bool CanStart(const commands::Actor&, const commands::Command&, bool, commands::Values*) override;
     void Start(commands::Actor&, const commands::Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::PlunderTradeRoute
+public:
+    // XP2 declaration 0x2d94100
+    virtual ~XP2PlunderTradeRoute();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::trade_operations

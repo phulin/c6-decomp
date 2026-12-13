@@ -90,6 +90,24 @@ private:
     friend struct Treaties;
     [[nodiscard]] Id Value() const;
     [[nodiscard]] Treaties& State() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::Agreements
+public:
+    // XP2 declaration 0x2c6b260
+    virtual ~Agreements();  // virtual slot 0
+    // XP2 declaration 0x2c6d1b0
+    virtual const char * GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 5
+    // XP2 declaration 0x2c6d1f0
+    virtual const char * GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 6
+    // XP2 declaration 0x2c6b6e0
+    virtual const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 22
+    // XP2 declaration 0x2c6d230
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c6d2d0
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 } // namespace c6::deals

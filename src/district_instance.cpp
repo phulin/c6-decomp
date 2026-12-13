@@ -278,3 +278,79 @@ Id DistrictWork::GetExtraRegionalYield(Id yield) const {
     return static_cast<Hash>(yield) < regional_yields.size() ? regional_yields[yield] : 0;
 }
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::District::AdjacencyBonusMirror
+// XP2 pending 0x291d3f0
+AutoVariableString GameCore::District::AdjacencyBonusMirror::toString() const {
+    throw "TODO: reconstruct 0x291d3f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::District::AppealYieldChange
+// XP2 pending 0x291d450
+AutoVariableString GameCore::District::AppealYieldChange::toString() const {
+    throw "TODO: reconstruct 0x291d450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::District::Instance
+// XP2 pending 0x291d4b0
+GameCore::District::Instance::Instance() {
+    throw "TODO: reconstruct 0x291d4b0";
+}
+// XP2 pending 0x291e300
+GameCore::District::Instance::~Instance() {
+    throw "TODO: reconstruct 0x291e300";
+}
+// XP2 pending 0x291e680
+bool GameCore::District::Instance::IsBarbarian() const {
+    throw "TODO: reconstruct 0x291e680";
+}
+// XP2 pending 0x291f2d0
+void GameCore::District::Instance::SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue) {
+    throw "TODO: reconstruct 0x291f2d0";
+}
+// XP2 pending 0x291f470
+void GameCore::District::Instance::ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
+    throw "TODO: reconstruct 0x291f470";
+}
+// XP2 pending 0x291f4e0
+int GameCore::District::Instance::GetAllCalculatedTourismAdjacencyYieldModifier() const {
+    throw "TODO: reconstruct 0x291f4e0";
+}
+// XP2 pending 0x29207a0
+int GameCore::District::Instance::GetAirUnitCount() const {
+    throw "TODO: reconstruct 0x29207a0";
+}
+// XP2 pending 0x2920880
+bool GameCore::District::Instance::GetAirUnits(GameCore::District::Instance::ComponentIDArray & kUnitList) const {
+    throw "TODO: reconstruct 0x2920880";
+}
+// XP2 pending 0x2920990
+bool GameCore::District::Instance::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2920990";
+}
+// XP2 pending 0x2920a20
+bool GameCore::District::Instance::RestoreVisibility() {
+    throw "TODO: reconstruct 0x2920a20";
+}
+// XP2 pending 0x2920a90
+const char * GameCore::District::Instance::GetName() const {
+    throw "TODO: reconstruct 0x2920a90";
+}
+// XP2 pending 0x28bcfc0
+FAutoArchive & GameCore::District::Instance::GetAutoArchive() {
+    throw "TODO: reconstruct 0x28bcfc0";
+}
+// XP2 pending 0x2420e20
+Data::TypedVariantMap & GameCore::District::Instance::EditDynamicProperties() {
+    throw "TODO: reconstruct 0x2420e20";
+}
+// XP2 pending 0x2cac010
+const Data::TypedVariantMap & GameCore::District::Instance::GetDynamicProperties() const {
+    throw "TODO: reconstruct 0x2cac010";
+}
+#endif // XP2 scaffold

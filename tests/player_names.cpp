@@ -205,3 +205,12 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Player::NameManager
+// XP2 test 0x2b33f50
+void test_0x2b33f50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2b33f50";
+}
+#endif // XP2 scaffold

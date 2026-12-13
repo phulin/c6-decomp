@@ -33,6 +33,19 @@ struct AdjustCorpsArmyPrereq {
     bool Apply(PlayerUnitProduction&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCorpsArmyPrereq
+public:
+    // XP2 declaration 0x24317d0
+    virtual ~AdjustCorpsArmyPrereq();  // virtual slot 0
+    // XP2 declaration 0x247fda0
+    AdjustCorpsArmyPrereq();
+    // XP2 declaration 0x2349bb0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2349bc0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustCorpsArmyModifiedStrength {
@@ -41,6 +54,19 @@ struct AdjustCorpsArmyModifiedStrength {
     bool Initialize(bool is_corps = true, const std::string& domain_name = "DOMAIN_LAND", Id amount_q8 = 0);
     bool Apply(GrantPlayer&) const;
     bool Remove(GrantPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCorpsArmyModifiedStrength
+public:
+    // XP2 declaration 0x2435cf0
+    virtual ~AdjustCorpsArmyModifiedStrength();  // virtual slot 0
+    // XP2 declaration 0x257fe30
+    AdjustCorpsArmyModifiedStrength();
+    // XP2 declaration 0x23a4190
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a41a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitAttackExperienceModifier {
@@ -48,6 +74,19 @@ struct AdjustUnitAttackExperienceModifier {
     bool Initialize(Id amount_q8 = 0);
     bool Apply(UnitExperience&) const;
     bool Remove(UnitExperience&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitAttackExperienceModifier
+public:
+    // XP2 declaration 0x2432bb0
+    virtual ~AdjustUnitAttackExperienceModifier();  // virtual slot 0
+    // XP2 declaration 0x24b0be0
+    AdjustUnitAttackExperienceModifier();
+    // XP2 declaration 0x23553f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2355400
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitBuildCharges {
@@ -61,6 +100,20 @@ struct AdjustUnitBuildCharges {
     void DetachModifier(Id) const;
     bool Apply(Unit&, skip_turn::Effects&, unit_lifetime::Manager&) const;
     bool Remove(Unit&, skip_turn::Effects&, unit_lifetime::Manager&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitBuildCharges
+public:
+    // XP2 declaration 0x2432c10
+    // XP2 declaration 0x2432c40
+    virtual ~AdjustUnitBuildCharges();  // virtual slot 0
+    // XP2 declaration 0x24b1c00
+    AdjustUnitBuildCharges();
+    // XP2 declaration 0x2355890
+    static const char * GetTypeName();
+    // XP2 declaration 0x23558a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitExperienceLevel {
@@ -69,6 +122,19 @@ struct AdjustUnitExperienceLevel {
     bool Apply(UnitExperience*) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitExperienceLevel
+public:
+    // XP2 declaration 0x2432f30
+    virtual ~AdjustUnitExperienceLevel();  // virtual slot 0
+    // XP2 declaration 0x24b8250
+    AdjustUnitExperienceLevel();
+    // XP2 declaration 0x2357490
+    static const char * GetTypeName();
+    // XP2 declaration 0x23574a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitExperienceModifier {
@@ -76,6 +142,19 @@ struct AdjustUnitExperienceModifier {
     bool Initialize(Id amount_q8 = 0);
     bool Apply(UnitExperience&) const;
     bool Remove(UnitExperience&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitExperienceModifier
+public:
+    // XP2 declaration 0x2432f50
+    virtual ~AdjustUnitExperienceModifier();  // virtual slot 0
+    // XP2 declaration 0x24b87b0
+    AdjustUnitExperienceModifier();
+    // XP2 declaration 0x23575a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23575b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitMilitaryFormation {
@@ -84,6 +163,19 @@ struct AdjustUnitMilitaryFormation {
     bool Apply(Unit*, const CityTraining&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitMilitaryFormation
+public:
+    // XP2 declaration 0x24332f0
+    virtual ~AdjustUnitMilitaryFormation();  // virtual slot 0
+    // XP2 declaration 0x24c1380
+    AdjustUnitMilitaryFormation();
+    // XP2 declaration 0x23596e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23596f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitNWDeferredCharges {
@@ -91,6 +183,20 @@ struct AdjustUnitNWDeferredCharges {
     bool Initialize(Id amount_q8 = 0);
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitNWDeferredCharges
+public:
+    // XP2 declaration 0x2433370
+    // XP2 declaration 0x24333a0
+    virtual ~AdjustUnitNWDeferredCharges();  // virtual slot 0
+    // XP2 declaration 0x24c2900
+    AdjustUnitNWDeferredCharges();
+    // XP2 declaration 0x2359a70
+    static const char * GetTypeName();
+    // XP2 declaration 0x2359a80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitOwner {
@@ -99,6 +205,19 @@ struct AdjustUnitOwner {
     bool Apply(Unit*, const unit_owner::Manager&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitOwner
+public:
+    // XP2 declaration 0x2433470
+    virtual ~AdjustUnitOwner();  // virtual slot 0
+    // XP2 declaration 0x24c43e0
+    AdjustUnitOwner();
+    // XP2 declaration 0x2359ec0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2359ed0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitRelicUponDeath {
@@ -106,6 +225,19 @@ struct AdjustUnitRelicUponDeath {
     bool Initialize(const std::string& relic_source = {});
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitRelicUponDeath
+public:
+    // XP2 declaration 0x2433620
+    virtual ~AdjustUnitRelicUponDeath();  // virtual slot 0
+    // XP2 declaration 0x24c7570
+    AdjustUnitRelicUponDeath();
+    // XP2 declaration 0x235afa0
+    static const char * GetTypeName();
+    // XP2 declaration 0x235afb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GrantAbility {
@@ -113,6 +245,19 @@ struct GrantAbility {
     bool Initialize(Id ability_type = -1);
     bool Apply(Unit&, unit_upgrade::Manager&) const;
     bool Remove(Unit&, unit_upgrade::Manager&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantAbility
+public:
+    // XP2 declaration 0x2434330
+    virtual ~GrantAbility();  // virtual slot 0
+    // XP2 declaration 0x24e19a0
+    GrantAbility();
+    // XP2 declaration 0x2369910
+    static const char * GetTypeName();
+    // XP2 declaration 0x2369920
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GrantPromotion {
@@ -121,6 +266,20 @@ struct GrantPromotion {
     bool Apply(UnitExperience&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantPromotion
+public:
+    // XP2 declaration 0x2434790
+    // XP2 declaration 0x24347c0
+    virtual ~GrantPromotion();  // virtual slot 0
+    // XP2 declaration 0x24ecd10
+    GrantPromotion();
+    // XP2 declaration 0x236c770
+    static const char * GetTypeName();
+    // XP2 declaration 0x236c780
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GrantUnitWithExperience {
@@ -131,6 +290,19 @@ struct GrantUnitWithExperience {
     bool Apply(const Unit&, const CityTraining&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantUnitWithExperience
+public:
+    // XP2 declaration 0x2434a10
+    virtual ~GrantUnitWithExperience();  // virtual slot 0
+    // XP2 declaration 0x24f1ff0
+    GrantUnitWithExperience();
+    // XP2 declaration 0x236e8b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236e8c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct ChangeUnitOperationAvailable {
@@ -139,6 +311,19 @@ struct ChangeUnitOperationAvailable {
     bool Initialize(Id operation_type = -1, bool is_available = false);
     bool Apply(unit_operations::Disabled&) const;
     bool Remove(unit_operations::Disabled&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::ChangeUnitOperationAvailable
+public:
+    // XP2 declaration 0x2438830
+    virtual ~ChangeUnitOperationAvailable();  // virtual slot 0
+    // XP2 declaration 0x2617ef0
+    ChangeUnitOperationAvailable();
+    // XP2 declaration 0x23d97e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d97f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::unit_progression

@@ -59,6 +59,19 @@ struct PlotHasFallout final : requirements::SimpleRequirement {
     void OnUnitMoved(const StartingUnit&, PlotCoord from, PlotCoord to);
 private:
     requirements::Unsubscribe stop_changed{}, stop_moved{};
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotHasFallout
+public:
+    // XP2 declaration 0x2543620
+    PlotHasFallout();
+    // XP2 declaration 0x238d830
+    virtual ~PlotHasFallout();  // virtual slot 0
+    // XP2 declaration 0x238d650
+    static const char * GetTypeName();
+    // XP2 declaration 0x238d660
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct ClearContamination final : ops::BaseHandler {
@@ -71,6 +84,13 @@ struct ClearContamination final : ops::BaseHandler {
     [[nodiscard]] static ops::Request MakeRequest(const ops::Context&);
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ClearContamination
+public:
+    // XP2 declaration 0x2d99fd0
+    virtual ~ClearContamination();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Retrain final : ops::BaseHandler {
@@ -81,6 +101,13 @@ struct Retrain final : ops::BaseHandler {
     [[nodiscard]] static Id GetOperationType(const ops::Context&);
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Retrain
+public:
+    // XP2 declaration 0x2dab340
+    virtual ~Retrain();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::cleanup_orders

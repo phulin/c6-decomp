@@ -427,3 +427,55 @@ void World::Register(Manager& manager) {
 }
 
 } // namespace c6::production_commands
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::BuildingProduction
+// XP2 pending 0x2d7ef50
+c6::production_commands::BuildingProduction::~BuildingProduction() {
+    throw "TODO: reconstruct 0x2d7ef50";
+}
+// XP2 pending 0x2d7ea10
+GameCore::UnitCommandTypes c6::production_commands::BuildingProduction::GetCommandType() {
+    throw "TODO: reconstruct 0x2d7ea10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::DistrictProduction
+// XP2 pending 0x2d805f0
+c6::production_commands::DistrictProduction::~DistrictProduction() {
+    throw "TODO: reconstruct 0x2d805f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::HarvestWonder
+// XP2 pending 0x2d83920
+c6::production_commands::HarvestWonder::~HarvestWonder() {
+    throw "TODO: reconstruct 0x2d83920";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::ProjectProduction
+// XP2 pending 0x2d8f8f0
+c6::production_commands::ProjectProduction::~ProjectProduction() {
+    throw "TODO: reconstruct 0x2d8f8f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::WonderProduction
+// XP2 pending 0x2d92750
+c6::production_commands::WonderProduction::~WonderProduction() {
+    throw "TODO: reconstruct 0x2d92750";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::DistrictProduction
+// XP2 pending 0x2d93750
+c6::production_commands::XP2DistrictProduction::~XP2DistrictProduction() {
+    throw "TODO: reconstruct 0x2d93750";
+}
+#endif // XP2 scaffold

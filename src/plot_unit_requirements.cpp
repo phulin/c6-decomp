@@ -647,3 +647,243 @@ bool PlotConditions::RegisterUnitPlot(modifiers::RequirementSystem& system, std:
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotAdjacentFriendlyTerritory
+// XP2 pending 0x25d32c0
+c6::requirements::PlotAdjacentFriendlyTerritory::PlotAdjacentFriendlyTerritory() {
+    throw "TODO: reconstruct 0x25d32c0";
+}
+// XP2 pending 0x23c4a60
+c6::requirements::PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory() {
+    throw "TODO: reconstruct 0x23c4a60";
+}
+// XP2 pending 0x23c4ac0
+c6::requirements::PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory() {
+    throw "TODO: reconstruct 0x23c4ac0";
+}
+// XP2 pending 0x23c4af0
+void c6::requirements::PlotAdjacentFriendlyTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c4af0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches
+// XP2 pending 0x253aba0
+c6::requirements::PlotAdjacentFriendlyUnitTagMatches::PlotAdjacentFriendlyUnitTagMatches() {
+    throw "TODO: reconstruct 0x253aba0";
+}
+// XP2 pending 0x238a860
+c6::requirements::PlotAdjacentFriendlyUnitTagMatches::~PlotAdjacentFriendlyUnitTagMatches() {
+    throw "TODO: reconstruct 0x238a860";
+}
+// XP2 pending 0x238a8d0
+c6::requirements::PlotAdjacentFriendlyUnitTagMatches::~PlotAdjacentFriendlyUnitTagMatches() {
+    throw "TODO: reconstruct 0x238a8d0";
+}
+// XP2 pending 0x238a540
+void c6::requirements::PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x238a540";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches
+// XP2 pending 0x253b9f0
+c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::PlotAdjacentFriendlyUnitTypeMatches() {
+    throw "TODO: reconstruct 0x253b9f0";
+}
+// XP2 pending 0x238b030
+c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::~PlotAdjacentFriendlyUnitTypeMatches() {
+    throw "TODO: reconstruct 0x238b030";
+}
+// XP2 pending 0x238b090
+c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::~PlotAdjacentFriendlyUnitTypeMatches() {
+    throw "TODO: reconstruct 0x238b090";
+}
+// XP2 pending 0x238ae20
+void c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x238ae20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotAdjacentToOwner
+// XP2 pending 0x253f490
+c6::requirements::PlotAdjacentToOwner::PlotAdjacentToOwner() {
+    throw "TODO: reconstruct 0x253f490";
+}
+// XP2 pending 0x238c130
+c6::requirements::PlotAdjacentToOwner::~PlotAdjacentToOwner() {
+    throw "TODO: reconstruct 0x238c130";
+}
+// XP2 pending 0x238c1b0
+c6::requirements::PlotAdjacentToOwner::~PlotAdjacentToOwner() {
+    throw "TODO: reconstruct 0x238c1b0";
+}
+// XP2 pending 0x238bde0
+void c6::requirements::PlotAdjacentToOwner::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x238bde0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotAdjacentToOwnerAtWar
+// XP2 pending 0x25d4310
+c6::requirements::PlotAdjacentToOwnerAtWar::PlotAdjacentToOwnerAtWar() {
+    throw "TODO: reconstruct 0x25d4310";
+}
+// XP2 pending 0x23c52d0
+c6::requirements::PlotAdjacentToOwnerAtWar::~PlotAdjacentToOwnerAtWar() {
+    throw "TODO: reconstruct 0x23c52d0";
+}
+// XP2 pending 0x23c5380
+c6::requirements::PlotAdjacentToOwnerAtWar::~PlotAdjacentToOwnerAtWar() {
+    throw "TODO: reconstruct 0x23c5380";
+}
+// XP2 pending 0x23c4f90
+void c6::requirements::PlotAdjacentToOwnerAtWar::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c4f90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotAdjacentUnitTypeMatches
+// XP2 pending 0x2540d00
+c6::requirements::PlotAdjacentUnitTypeMatches::PlotAdjacentUnitTypeMatches() {
+    throw "TODO: reconstruct 0x2540d00";
+}
+// XP2 pending 0x238c950
+c6::requirements::PlotAdjacentUnitTypeMatches::~PlotAdjacentUnitTypeMatches() {
+    throw "TODO: reconstruct 0x238c950";
+}
+// XP2 pending 0x238c9b0
+c6::requirements::PlotAdjacentUnitTypeMatches::~PlotAdjacentUnitTypeMatches() {
+    throw "TODO: reconstruct 0x238c9b0";
+}
+// XP2 pending 0x238c810
+void c6::requirements::PlotAdjacentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x238c810";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches
+// XP2 pending 0x25d98c0
+c6::requirements::PlotNearbyFriendlyUnitTagMatches::PlotNearbyFriendlyUnitTagMatches() {
+    throw "TODO: reconstruct 0x25d98c0";
+}
+// XP2 pending 0x23c7e90
+c6::requirements::PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches() {
+    throw "TODO: reconstruct 0x23c7e90";
+}
+// XP2 pending 0x23c7f00
+c6::requirements::PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches() {
+    throw "TODO: reconstruct 0x23c7f00";
+}
+// XP2 pending 0x23c7c00
+void c6::requirements::PlotNearbyFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c7c00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotUnitCityHasAnyDistrict
+// XP2 pending 0x25da120
+c6::requirements::PlotUnitCityHasAnyDistrict::PlotUnitCityHasAnyDistrict() {
+    throw "TODO: reconstruct 0x25da120";
+}
+// XP2 pending 0x23c84c0
+c6::requirements::PlotUnitCityHasAnyDistrict::~PlotUnitCityHasAnyDistrict() {
+    throw "TODO: reconstruct 0x23c84c0";
+}
+// XP2 pending 0x23c85b0
+c6::requirements::PlotUnitCityHasAnyDistrict::~PlotUnitCityHasAnyDistrict() {
+    throw "TODO: reconstruct 0x23c85b0";
+}
+// XP2 pending 0x23c8160
+void c6::requirements::PlotUnitCityHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c8160";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner
+// XP2 pending 0x25da9d0
+c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotUnitCityHasDistrictSameOwner() {
+    throw "TODO: reconstruct 0x25da9d0";
+}
+// XP2 pending 0x23c8b50
+c6::requirements::PlotUnitCityHasDistrictSameOwner::~PlotUnitCityHasDistrictSameOwner() {
+    throw "TODO: reconstruct 0x23c8b50";
+}
+// XP2 pending 0x23c8c20
+c6::requirements::PlotUnitCityHasDistrictSameOwner::~PlotUnitCityHasDistrictSameOwner() {
+    throw "TODO: reconstruct 0x23c8c20";
+}
+// XP2 pending 0x23c8760
+void c6::requirements::PlotUnitCityHasDistrictSameOwner::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c8760";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotUnitEmbarked
+// XP2 pending 0x25db230
+c6::requirements::PlotUnitEmbarked::PlotUnitEmbarked() {
+    throw "TODO: reconstruct 0x25db230";
+}
+// XP2 pending 0x23c8e70
+c6::requirements::PlotUnitEmbarked::~PlotUnitEmbarked() {
+    throw "TODO: reconstruct 0x23c8e70";
+}
+// XP2 pending 0x23c8ed0
+c6::requirements::PlotUnitEmbarked::~PlotUnitEmbarked() {
+    throw "TODO: reconstruct 0x23c8ed0";
+}
+// XP2 pending 0x23c8db0
+void c6::requirements::PlotUnitEmbarked::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c8db0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotUnitFlanked
+// XP2 pending 0x254cde0
+c6::requirements::PlotUnitFlanked::PlotUnitFlanked() {
+    throw "TODO: reconstruct 0x254cde0";
+}
+// XP2 pending 0x2390140
+c6::requirements::PlotUnitFlanked::~PlotUnitFlanked() {
+    throw "TODO: reconstruct 0x2390140";
+}
+// XP2 pending 0x23901a0
+c6::requirements::PlotUnitFlanked::~PlotUnitFlanked() {
+    throw "TODO: reconstruct 0x23901a0";
+}
+// XP2 pending 0x2390080
+void c6::requirements::PlotUnitFlanked::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2390080";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlotUnitTypeMatches
+// XP2 pending 0x254d5f0
+c6::requirements::PlotUnitTypeMatches::PlotUnitTypeMatches() {
+    throw "TODO: reconstruct 0x254d5f0";
+}
+// XP2 pending 0x2390600
+c6::requirements::PlotUnitTypeMatches::~PlotUnitTypeMatches() {
+    throw "TODO: reconstruct 0x2390600";
+}
+// XP2 pending 0x2390660
+c6::requirements::PlotUnitTypeMatches::~PlotUnitTypeMatches() {
+    throw "TODO: reconstruct 0x2390660";
+}
+// XP2 pending 0x2390460
+void c6::requirements::PlotUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2390460";
+}
+#endif // XP2 scaffold

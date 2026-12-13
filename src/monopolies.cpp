@@ -853,3 +853,71 @@ Int Manager::GetTourismFromMonopolies(Int player) const {
 }
 
 } // namespace c6::monopolies
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Economic::Manager
+// XP2 pending 0x2646990
+c6::monopolies::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2646990";
+}
+// XP2 pending 0x26471e0
+void c6::monopolies::Manager::HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x26471e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Economic::PlayerCorporation
+// XP2 pending 0x264cc80
+c6::monopolies::PlayerCorporation::~PlayerCorporation() {
+    throw "TODO: reconstruct 0x264cc80";
+}
+// XP2 pending 0x2651ea0
+c6::monopolies::PlayerCorporation::PlayerCorporation(GameCore::Game::Economic::PlayerCorporation &&) {
+    throw "TODO: reconstruct 0x2651ea0";
+}
+// XP2 pending 0x2652010
+GameCore::Game::Economic::PlayerCorporation & c6::monopolies::PlayerCorporation::operator=(GameCore::Game::Economic::PlayerCorporation &&) {
+    throw "TODO: reconstruct 0x2652010";
+}
+// XP2 pending 0x2654610
+GameCore::Game::Economic::PlayerCorporation & c6::monopolies::PlayerCorporation::operator=(const GameCore::Game::Economic::PlayerCorporation &) {
+    throw "TODO: reconstruct 0x2654610";
+}
+// XP2 pending 0x264d140
+AutoVariableString c6::monopolies::PlayerCorporation::toString() const {
+    throw "TODO: reconstruct 0x264d140";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Economic::PlayerIndustry
+// XP2 pending 0x264d0c0
+AutoVariableString c6::monopolies::Business::toString() const {
+    throw "TODO: reconstruct 0x264d0c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Economic::ResourceMonopolySummary
+// XP2 pending 0x264d060
+AutoVariableString c6::monopolies::ResourceMonopolySummary::toString() const {
+    throw "TODO: reconstruct 0x264d060";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityGrantRandomResourceProduct
+// XP2 pending 0x2433bc0
+c6::monopolies::CityGrantRandomResourceProduct::~CityGrantRandomResourceProduct() {
+    throw "TODO: reconstruct 0x2433bc0";
+}
+// XP2 pending 0x24d2510
+c6::monopolies::CityGrantRandomResourceProduct::CityGrantRandomResourceProduct() {
+    throw "TODO: reconstruct 0x24d2510";
+}
+// XP2 pending 0x235edb0
+void c6::monopolies::CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235edb0";
+}
+#endif // XP2 scaffold

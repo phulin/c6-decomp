@@ -40,6 +40,16 @@ struct GamePaused {
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(PauseState&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::GamePaused
+public:
+    // XP2 declaration 0x2d231c0
+    virtual ~GamePaused();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d23190
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct PlayerRetire {
@@ -55,6 +65,16 @@ struct PlayerRetire {
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(victory::VictoryManager&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerRetire
+public:
+    // XP2 declaration 0x2d270b0
+    virtual ~PlayerRetire();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d27080
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct GameUpdate {
@@ -72,6 +92,16 @@ struct GameUpdate {
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(Processor&, TurnEffects&, const std::function<void(Hash)>& notify) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::GameUpdate
+public:
+    // XP2 declaration 0x2d23770
+    virtual ~GameUpdate();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d23730
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct Session {
@@ -95,6 +125,16 @@ struct PlayerSwap {
     static std::string_view GetInstanceName();
     static std::unique_ptr<PlayerSwap> CreateMessage();
     bool GetUnreadiesTurn() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerSwap
+public:
+    // XP2 declaration 0x2d27a10
+    virtual ~PlayerSwap();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d279e0
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct PlayerSnapshotStatus {
@@ -112,6 +152,16 @@ struct PlayerSnapshotStatus {
     static std::string_view GetInstanceName();
     static std::unique_ptr<PlayerSnapshotStatus> CreateMessage();
     bool GetUnreadiesTurn() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerSnapshotStatus
+public:
+    // XP2 declaration 0x2d27700
+    virtual ~PlayerSnapshotStatus();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d27680
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct PlayerConnectionChange {
@@ -129,6 +179,16 @@ struct PlayerConnectionChange {
     static std::string_view GetInstanceName();
     static std::unique_ptr<PlayerConnectionChange> CreateMessage();
     bool GetUnreadiesTurn() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerConnectionChange
+public:
+    // XP2 declaration 0x2d26ba0
+    virtual ~PlayerConnectionChange();  // virtual slot 0
+protected:
+    // XP2 declaration 0x2d26b60
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct BaseMessage {
@@ -147,6 +207,13 @@ struct MessageEntry {
     MessageEntry();
     MessageEntry(const MessageEntry&);
     MessageEntry& operator=(const MessageEntry&) = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::MessageEntry
+public:
+    // XP2 declaration 0x2d25470
+    ~MessageEntry();
+#endif // XP2 scaffold
 };
 
 void WriteRecordQueueEntry(std::ostream&, const MessageEntry&);
@@ -331,6 +398,262 @@ struct Context {
             [this](PlayerTurnUnready m) { SendMessageToLocal(m); });
         local(Encode(message, stream));
     }
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Exports::Context
+public:
+    // XP2 declaration 0x2c7c760
+    ~Context();
+    // XP2 declaration 0x2c7c7c0
+    virtual void * QueryInterface(Types::GUID guidInterface);  // virtual slot 0
+    // XP2 declaration 0x2c7c880
+    static GameCore::Exports::Context * Create();
+    // XP2 declaration 0x2c7c8d0
+    static void Destroy(GameCore::Exports::Context * pkContext);
+    // XP2 declaration 0x2c7c960
+    static void DestroyAll();
+    // XP2 declaration 0x2c7c9a0
+    virtual void Initialize();  // virtual slot 5
+    // XP2 declaration 0x2c7c7a0
+    virtual void Uninitialize();  // virtual slot 6
+    // XP2 declaration 0x2c7c9b0
+    virtual bool IsInitialied();  // virtual slot 7
+    // XP2 declaration 0x2c7c9d0
+    virtual bool InitializeDatabase(Database::IDatabaseConnection1 * db) const;  // virtual slot 10
+    // XP2 declaration 0x2c7c9e0
+    virtual bool ValidateDatabase(Database::IDatabaseConnection1 * db) const;  // virtual slot 11
+    // XP2 declaration 0x2c7e3d0
+    virtual void InitializeTuner();  // virtual slot 56
+    // XP2 declaration 0x2c7e3f0
+    virtual bool IsTunerStateLoaded(const Types::IOPath * pszPath);  // virtual slot 57
+    // XP2 declaration 0x2c7e410
+    virtual void LoadTunerState(const Types::IOPath * pszPath);  // virtual slot 58
+    // XP2 declaration 0x2c7e430
+    virtual void UnloadTunerState(const Types::IOPath * pszPath);  // virtual slot 59
+    // XP2 declaration 0x2c7e450
+    virtual void UnloadAllTunerStates(const Types::IOPath * pszPath);  // virtual slot 60
+    // XP2 declaration 0x2c7c810
+    virtual Types::GUID GetDLLGUID();  // virtual slot 2
+    // XP2 declaration 0x2c7c820
+    virtual const char * GetDLLVersion();  // virtual slot 3
+    // XP2 declaration 0x2c7c830
+    virtual void GetSerializationVersion(uint * puiMajor, uint * puiMinor, const char ** ppszExtended) const;  // virtual slot 4
+    // XP2 declaration 0x2c7ca70
+    virtual int GetMaxPlayers() const;  // virtual slot 14
+    // XP2 declaration 0x2c7ca80
+    virtual GameCore::PlayerTypes GetLocalPlayer() const;  // virtual slot 15
+    // XP2 declaration 0x2c7cab0
+    virtual GameCore::PlayerTypes GetLocalObserver() const;  // virtual slot 16
+    // XP2 declaration 0x2c7cae0
+    virtual GameCore::Interfaces::IGame1 * GetGame();  // virtual slot 18
+    // XP2 declaration 0x2c7cb40
+    virtual GameCore::Interfaces::IGameAsynch1 * GetGameAsynch();  // virtual slot 19
+    // XP2 declaration 0x2c7cb90
+    virtual const GameCore::Interfaces::IGame1 * GetCacheGame() const;  // virtual slot 20
+    // XP2 declaration 0x2c7cbd0
+    virtual GameCore::Interfaces::IMap1 * GetMap();  // virtual slot 21
+    // XP2 declaration 0x2c7cc40
+    virtual const GameCore::Interfaces::IMap1 * GetCacheMap() const;  // virtual slot 22
+    // XP2 declaration 0x2c7cc80
+    virtual GameCore::Interfaces::IPlayer1 * GetPlayer(GameCore::PlayerTypes ePlayer);  // virtual slot 23
+    // XP2 declaration 0x2c7cd00
+    virtual const GameCore::Interfaces::IPlayer1 * GetCachePlayer(GameCore::PlayerTypes ePlayer) const;  // virtual slot 24
+    // XP2 declaration 0x2c7cd50
+    virtual GameCore::Interfaces::IPlayerVisibilityManager1 * GetPlayerVisibilityManager();  // virtual slot 25
+    // XP2 declaration 0x2c7cdc0
+    virtual const GameCore::Interfaces::IPlayerVisibilityManager1 * GetCachePlayerVisibilityManager() const;  // virtual slot 26
+    // XP2 declaration 0x2c7ce10
+    virtual GameCore::Interfaces::IUnitOperations1 * GetUnitOperations();  // virtual slot 27
+    // XP2 declaration 0x2c7ce50
+    virtual GameCore::Interfaces::IUnitCommands1 * GetUnitCommands();  // virtual slot 28
+    // XP2 declaration 0x2c7ced0
+    virtual GameCore::Interfaces::ICityOperations1 * GetCityOperations();  // virtual slot 29
+    // XP2 declaration 0x2c7ce90
+    virtual GameCore::Interfaces::ICityCommands1 * GetCityCommands();  // virtual slot 30
+    // XP2 declaration 0x2c7cf10
+    virtual GameCore::Interfaces::ICalendar1 * GetCalendar();  // virtual slot 31
+    // XP2 declaration 0x2c7cf50
+    virtual GameCore::Interfaces::IDefinitions1 * GetDefinitions();  // virtual slot 32
+    // XP2 declaration 0x2c7cf90
+    virtual GameCore::Interfaces::IDiplomacyManager1 * GetDiplomacyManager();  // virtual slot 33
+    // XP2 declaration 0x2c7cfd0
+    virtual GameCore::Interfaces::IYieldManager1 * GetYieldManager();  // virtual slot 34
+    // XP2 declaration 0x2c7d030
+    virtual GameCore::Interfaces::IGameCapabilities1 * GetGameCapabilities();  // virtual slot 35
+    // XP2 declaration 0x2c7d080
+    virtual void SetConfiguration(const Data::TypedVariantMap & kSourceConfig);  // virtual slot 36
+    // XP2 declaration 0x2c7d090
+    virtual const Data::TypedVariantMap & GetConfiguration() const;  // virtual slot 37
+    // XP2 declaration 0x2c7d0b0
+    virtual bool InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors);  // virtual slot 38
+    // XP2 declaration 0x2c7d1c0
+    virtual bool SetCivilizationDefaults(Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer);  // virtual slot 39
+    // XP2 declaration 0x2c7d0d0
+    virtual bool ResolveScriptedValues(Data::TypedVariantMap * pkConfig);  // virtual slot 40
+    // XP2 declaration 0x2c7d120
+    virtual bool ResolveRandomValues(Data::TypedVariantMap * pkConfig);  // virtual slot 41
+    // XP2 declaration 0x2c7d170
+    virtual bool ResolveDependentValues(Data::TypedVariantMap * pkConfig);  // virtual slot 42
+    // XP2 declaration 0x2c7d220
+    virtual void InitializeSyncRandomSeed(int iSeed);  // virtual slot 43
+    // XP2 declaration 0x2c7d230
+    virtual GameCore::Serializer::Result Save(Serialization::OStream & saveStream);  // virtual slot 45
+    // XP2 declaration 0x2c7d240
+    virtual GameCore::Serializer::Result Load(Serialization::IStream & loadStream);  // virtual slot 46
+    // XP2 declaration 0x2c7d2b0
+    virtual GameCore::Serializer::Result RestoreVisualState();  // virtual slot 47
+    // XP2 declaration 0x2c7d2e0
+    virtual GameCore::Serializer::Result InitializeVisualState();  // virtual slot 48
+    // XP2 declaration 0x2c7d290
+    virtual void OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, Data::TypedVariantKeyedContainer * pkValues);  // virtual slot 49
+    // XP2 declaration 0x2c7d2f0
+    virtual void StartupGame();  // virtual slot 8
+    // XP2 declaration 0x2c7d300
+    virtual void ShutdownGame();  // virtual slot 9
+    // XP2 declaration 0x2c7d3d0
+    virtual void UpdateCache(const GameCore::Events::CacheEventData & kEvent);  // virtual slot 50
+    // XP2 declaration 0x2c7d3e0
+    virtual void UpdateCache(const GameCore::Player::ComponentID & kID, bool bUpdateChildren);  // virtual slot 52
+    // XP2 declaration 0x2c7d280
+    virtual bool EnableCacheUpdates(bool bState);  // virtual slot 51
+    // XP2 declaration 0x2c7d410
+    virtual void CachingEventPlaybackComplete();  // virtual slot 53
+    // XP2 declaration 0x2c7d440
+    virtual GameCore::Interfaces::IWorldBuilder1 * GetWorldBuilder();  // virtual slot 55
+    // XP2 declaration 0x2c7c9f0
+    virtual void SetEngineInterface(GameCore::Interfaces::IEngineUtility1 * pkInterface);  // virtual slot 12
+    // XP2 declaration 0x2c7ca00
+    virtual GameCore::Interfaces::IScriptSystemUtility1 * GetScriptSystemUtility();  // virtual slot 13
+    // XP2 declaration 0x2c7e480
+    virtual void WriteHistoryLog();  // virtual slot 79
+    // XP2 declaration 0x2c7e4a0
+    virtual void SetProfileParameter(uint uiParameter, const Data::TypedVariant & kValue);  // virtual slot 61
+    // XP2 declaration 0x2c7e4e0
+    virtual void SetProfileParameters(uint uiParameter, const GameCore::Interfaces::VariantParameters & kParameters);  // virtual slot 62
+    // XP2 declaration 0x2c7c6b0
+    static void * Allocate(size_t bytes);
+    // XP2 declaration 0x2c7c690
+    static void Free(void * p);
+protected:
+    // XP2 declaration 0x2c7c6d0
+    Context();
+    // XP2 declaration 0x2c7c870
+    virtual void Destroy();  // virtual slot 1
+public:
+    // XP2 declaration 0x2c7c680
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c7c6a0
+    static void * operator new(size_t bytes);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::messages
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::WorldBuilder::Manager
+namespace GameCore::WorldBuilder {
+class Manager {
+public:
+    // XP2 declaration 0x2d5dfc0
+    Manager();
+    // No separate body
+    Manager(const GameCore::WorldBuilder::Manager &);
+    // No separate body
+    GameCore::WorldBuilder::Manager & operator=(const GameCore::WorldBuilder::Manager &);
+    // XP2 declaration 0x290d890
+    ~Manager();
+    // XP2 declaration 0x2d5e0e0
+    void Initialize();
+    // XP2 declaration 0x2d5e170
+    void Uninitialize();
+    // XP2 declaration 0x2d5e1f0
+    void StartupGame();
+    // XP2 declaration 0x2d5e180
+    void ShutdownGame();
+    // XP2 declaration 0x2d5ea40
+    bool IsUnserializing() const;
+    // XP2 declaration 0x2d5ea50
+    bool IsGenerating() const;
+    // XP2 declaration 0x2d5e200
+    bool IsMod() const;
+    // XP2 declaration 0x2d5e210
+    void SetMod(bool bState);
+    // XP2 declaration 0x2d5e220
+    bool IsAdvancedMode() const;
+    // XP2 declaration 0x2d5e230
+    void SetAdvancedMode(bool bNewValue);
+    // XP2 declaration 0x2d5e240
+    const Types::GUID & GetID() const;
+    // XP2 declaration 0x2d5e160
+    void SetID(Types::GUID & kID);
+    // XP2 declaration 0x2d414b0
+    GameCore::WorldBuilder::Player::Manager & GetPlayerManager();
+    // XP2 declaration 0x2d41710
+    GameCore::WorldBuilder::Unit::Manager & GetUnitManager();
+    // XP2 declaration 0x2d41970
+    GameCore::WorldBuilder::City::Manager & GetCityManager();
+    // XP2 declaration 0x2d41bd0
+    GameCore::WorldBuilder::Map::Manager & GetMapManager();
+    // XP2 declaration 0x2d420a0
+    GameCore::WorldBuilder::Command::Manager & GetCommandManager();
+    // XP2 declaration 0x2d41e30
+    GameCore::WorldBuilder::Mod::Manager & GetModManager();
+    // XP2 declaration 0x2d42090
+    GameCore::WorldBuilder::Configuration::Manager & GetConfigurationManager();
+    // XP2 declaration 0x2d5e270
+    Database::IDatabaseConnection1 * CreateSerializationDatabase(const Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
+    // XP2 declaration 0x2d5e2f0
+    Database::IDatabaseConnection1 * OpenSerializationDatabase(const Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
+    // XP2 declaration 0x2d5e9f0
+    Database::IDatabaseConnection1 * GetSerializationDatabase();
+    // XP2 declaration 0x2d5e350
+    bool ReadFromSerializationDatabase();
+    // XP2 declaration 0x2d5e4f0
+    bool ReadGameStateFromSerializationDatabase();
+    // XP2 declaration 0x2d5e5a0
+    bool ReadConfigurationFromSerializationDatabase(GameCore::Configuration::Game::Instance & kConfig);
+    // XP2 declaration 0x2d5e5e0
+    bool ReadRequiredConfigurationFromSerializationDatabase(GameCore::Configuration::Game::Instance & kConfig);
+    // XP2 declaration 0x2d5e620
+    bool ResolvePlayerRemapping(GameCore::Configuration::Game::Instance & kConfig);
+    // XP2 declaration 0x2d5e960
+    bool WriteToSerializationDatabase();
+    // XP2 declaration 0x2d5e2d0
+    void CloseSerializationDatabase();
+    // XP2 declaration 0x2d5ea20
+    void PreSave();
+    // XP2 declaration 0x2d5ea60
+    void SetVisibilityPreviewPlayer(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2d420b0
+    void ClearVisibilityPreviewPlayer();
+    // XP2 declaration 0x2d5ea90
+    void OnVisibilityChanged(GameCore::PlayerTypes ePlayer, int iPlot, bool bRevealed);
+    // XP2 declaration 0x2d5e6f0
+    static bool GetBoolean(const char * pszValue);
+    // XP2 declaration 0x2d5e4e0
+    static GameCore::WorldBuilder::Manager & GetInstance();
+private:
+    // XP2 declaration 0x2d5e440
+    bool ReadMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase);
+    // XP2 declaration 0x2d5e730
+    bool WriteMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase);
+    // XP2 declaration 0x2d5e670
+    bool ApplyMetaDataAttribute(const char * pszName, const char * pszValue);
+    bool m_bIsUnserializing;  // offset 0x0
+    bool m_bIsGenerating;  // offset 0x1
+    bool m_bIsMod;  // offset 0x2
+    bool m_bIsAdvancedMode;  // offset 0x3
+    Types::GUID m_ID;  // offset 0x4
+    GameCore::PlayerTypes m_eVisibilityPreviewPlayer;  // offset 0x14
+    GameCore::WorldBuilder::Player::Manager m_kPlayerManager;  // offset 0x18
+    GameCore::WorldBuilder::Unit::Manager m_kUnitManager;  // offset 0x19
+    GameCore::WorldBuilder::City::Manager m_kCityManager;  // offset 0x20
+    GameCore::WorldBuilder::Map::Manager m_kMapManager;  // offset 0xf8
+    GameCore::WorldBuilder::Mod::Manager m_kModManager;  // offset 0x188
+    GameCore::WorldBuilder::Command::Manager m_kCommandManager;  // offset 0x220
+    GameCore::WorldBuilder::Configuration::Manager m_kConfigurationManager;  // offset 0x258
+};
+}
+#endif // XP2 scaffold

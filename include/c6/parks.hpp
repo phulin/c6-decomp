@@ -22,6 +22,15 @@ public:
     void VisitParkPlot(const PlotUnit&, const Map::Plot& center, const Map::Plot&, bool& found) const;
 private:
     bool same_owner_ = false;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitPlotHasNationalPark
+public:
+    // XP2 declaration 0x23f48a0
+    virtual ~UnitPlotHasNationalPark();  // virtual slot 0
+    // XP2 declaration 0x23f4530
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements

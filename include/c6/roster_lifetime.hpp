@@ -25,6 +25,37 @@ struct UnitValidation {
     std::function<void()> warning{};
     std::function<void(const std::shared_ptr<modifiers::ModifierObject>&)> log_references{};
     [[nodiscard]] std::uint32_t CheckNoUnitReferences(const StartingUnit*) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Validation
+public:
+    // XP2 declaration 0x233d5b0
+    UnitValidation(GameEffects::Instance & gameEffects);
+    // XP2 declaration 0x233d5c0
+    ~UnitValidation();
+    // XP2 declaration 0x2328ad0
+    void PreInit_Database_CheckDynamicModifiers();
+    // XP2 declaration 0x2328db0
+    void PostInit_CheckCachedModifierDefinitions();
+    // XP2 declaration 0x233d790
+    int Check_NoCityReferences(GameCore::City::Instance * pCity);
+    // XP2 declaration 0x233db60
+    int Check_NoDistrictReferences(GameCore::District::Instance * pDistrict);
+    // XP2 declaration 0x233dca0
+    int Check_NoPlayerReferences(GameCore::Player::Instance * pPlayer);
+    // XP2 declaration 0x233d8d0
+    void LogAllReferences(const GameEffects::ModifierObjectReference & o);
+private:
+    // No separate body
+    UnitValidation(const GameEffects::Validation &);
+    // No separate body
+    UnitValidation(GameEffects::Validation &&);
+    // No separate body
+    GameEffects::Validation & operator=(const GameEffects::Validation &);
+    // No separate body
+    GameEffects::Validation & operator=(GameEffects::Validation &&);
+#endif // XP2 scaffold
 };
 
 void ConstructUnitBase(StartingUnit&, movement::Unit&);

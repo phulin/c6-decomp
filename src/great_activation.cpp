@@ -507,3 +507,35 @@ void ActivateGreatPerson::Start(unit_commands::Actor& actor, const unit_commands
 }
 
 } // namespace c6::great_people
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::ActivateGreatPerson
+// XP2 pending 0x2d7d1d0
+c6::great_people::ActivateGreatPerson::~ActivateGreatPerson() {
+    throw "TODO: reconstruct 0x2d7d1d0";
+}
+// XP2 pending 0x2d7d070
+GameCore::Unit::Commands::Request c6::great_people::ActivateGreatPerson::MakeRequest() {
+    throw "TODO: reconstruct 0x2d7d070";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddExpendedGreatPersonTiles
+// XP2 pending 0x2430e90
+c6::great_people::AddExpendedGreatPersonTiles::~AddExpendedGreatPersonTiles() {
+    throw "TODO: reconstruct 0x2430e90";
+}
+// XP2 pending 0x2469ab0
+c6::great_people::AddExpendedGreatPersonTiles::AddExpendedGreatPersonTiles() {
+    throw "TODO: reconstruct 0x2469ab0";
+}
+// XP2 pending 0x2343d70
+const char * c6::great_people::AddExpendedGreatPersonTiles::GetTypeName() {
+    throw "TODO: reconstruct 0x2343d70";
+}
+// XP2 pending 0x2343d80
+void c6::great_people::AddExpendedGreatPersonTiles::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2343d80";
+}
+#endif // XP2 scaffold

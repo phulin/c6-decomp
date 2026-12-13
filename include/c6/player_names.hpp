@@ -22,6 +22,14 @@ struct NameManager {
     [[nodiscard]] const char* GetNextCitizenName(Id source);
     [[nodiscard]] const char* GetCitizenNameFromIndex(Id index) const;
     [[nodiscard]] Id GetIndexFromCitizenName(const char*) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::NameManager
+public:
+    // XP2 declaration 0x2b33f50
+    ~NameManager();
+#endif // XP2 scaffold
 };
 
 std::ostream& operator<<(std::ostream&, const NameManager&);

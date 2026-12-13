@@ -402,3 +402,63 @@ void Player::CreateRelic(PlotCoord origin, Hash source) const {
 }
 
 } // namespace c6::relics
+
+#if 0 // XP2 scaffold
+// GameCore::Game::GreatWork
+// XP2 pending 0x29074c0
+c6::relics::GreatWork::GreatWork(const GameCore::Game::GreatWork &) {
+    throw "TODO: reconstruct 0x29074c0";
+}
+// XP2 pending 0x29074e0
+c6::relics::GreatWork::~GreatWork() {
+    throw "TODO: reconstruct 0x29074e0";
+}
+// XP2 pending 0x297e890
+c6::relics::GreatWork::GreatWork(GameCore::Game::GreatWork &&) {
+    throw "TODO: reconstruct 0x297e890";
+}
+// XP2 pending 0x297e9f0
+GameCore::Game::GreatWork & c6::relics::GreatWork::operator=(GameCore::Game::GreatWork &&) {
+    throw "TODO: reconstruct 0x297e9f0";
+}
+// XP2 pending 0x297f030
+GameCore::Game::GreatWork & c6::relics::GreatWork::operator=(const GameCore::Game::GreatWork &) {
+    throw "TODO: reconstruct 0x297f030";
+}
+// XP2 pending 0x2977600
+AutoVariableString c6::relics::GreatWork::toString() const {
+    throw "TODO: reconstruct 0x2977600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 30>
+// XP2 pending 0x297a9b0
+GameCore::Utilities::WeightedVector<int, 30>::WeightedVector() {
+    throw "TODO: reconstruct 0x297a9b0";
+}
+// XP2 pending 0x297ab90
+GameCore::Utilities::WeightedVector<int, 30>::~WeightedVector() {
+    throw "TODO: reconstruct 0x297ab90";
+}
+// XP2 pending 0x297aa50
+unsigned int GameCore::Utilities::WeightedVector<int, 30>::push_back(const int & element, int iWeight) {
+    throw "TODO: reconstruct 0x297aa50";
+}
+// XP2 pending 0x297aa90
+int GameCore::Utilities::WeightedVector<int, 30>::size() const {
+    throw "TODO: reconstruct 0x297aa90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 30>::WeightedElement
+// XP2 pending 0x297f350
+GameCore::Utilities::WeightedVector<int, 30>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x297f350";
+}
+// XP2 pending 0x297f500
+GameCore::Utilities::WeightedVector<int, 30>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<int, 30>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x297f500";
+}
+#endif // XP2 scaffold

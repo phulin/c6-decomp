@@ -557,3 +557,139 @@ void World::AwardPlunder(StartingUnit& unit, const Plot& p) {
 }
 
 } // namespace c6::unit_pillage
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Pillage
+// XP2 pending 0x2da5d90
+c6::unit_pillage::Pillage::~Pillage() {
+    throw "TODO: reconstruct 0x2da5d90";
+}
+// XP2 pending 0x2da51e0
+void c6::unit_pillage::Pillage::Register() {
+    throw "TODO: reconstruct 0x2da51e0";
+}
+// XP2 pending 0x2da5210
+GameCore::Unit::Operations::Pillage * c6::unit_pillage::Pillage::Create() {
+    throw "TODO: reconstruct 0x2da5210";
+}
+// XP2 pending 0x2da5c90
+GameCore::Unit::Operations::Types::TypeHash c6::unit_pillage::Pillage::GetOperationHash() {
+    throw "TODO: reconstruct 0x2da5c90";
+}
+// XP2 pending 0x2da5250
+GameCore::UnitOperationTypes c6::unit_pillage::Pillage::GetOperationType() {
+    throw "TODO: reconstruct 0x2da5250";
+}
+// XP2 pending 0x2da53c0
+c6::unit_pillage::Pillage::Pillage() {
+    throw "TODO: reconstruct 0x2da53c0";
+}
+// XP2 pending 0x2da5db0
+c6::unit_pillage::Pillage::ClassParameters * c6::unit_pillage::Pillage::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da5db0";
+}
+// XP2 pending 0x2da5dc0
+const c6::unit_pillage::Pillage::ClassParameters * c6::unit_pillage::Pillage::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da5dc0";
+}
+// XP2 pending 0x2da5bb0
+GameCore::ImprovementTypes c6::unit_pillage::Pillage::GetRequestImprovementType(const GameCore::SharedParameters::InstanceRef pkOperationRequest) {
+    throw "TODO: reconstruct 0x2da5bb0";
+}
+// XP2 pending 0x2da5bd0
+void c6::unit_pillage::Pillage::SetAsRequestImprovementType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::ImprovementTypes improvement) {
+    throw "TODO: reconstruct 0x2da5bd0";
+}
+// XP2 pending 0x2da5c70
+GameCore::Unit::Operations::Request c6::unit_pillage::Pillage::MakeRequest() {
+    throw "TODO: reconstruct 0x2da5c70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::PillageRoute
+// XP2 pending 0x2da6200
+c6::unit_pillage::PillageRoute::~PillageRoute() {
+    throw "TODO: reconstruct 0x2da6200";
+}
+// XP2 pending 0x2da5ea0
+GameCore::UnitOperationTypes c6::unit_pillage::PillageRoute::GetOperationType() {
+    throw "TODO: reconstruct 0x2da5ea0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Repair
+// XP2 pending 0x2daa7c0
+c6::unit_pillage::Repair::~Repair() {
+    throw "TODO: reconstruct 0x2daa7c0";
+}
+// XP2 pending 0x2daa0c0
+void c6::unit_pillage::Repair::Register() {
+    throw "TODO: reconstruct 0x2daa0c0";
+}
+// XP2 pending 0x2daa0f0
+GameCore::Unit::Operations::Repair * c6::unit_pillage::Repair::Create() {
+    throw "TODO: reconstruct 0x2daa0f0";
+}
+// XP2 pending 0x2daa6e0
+GameCore::Unit::Operations::Types::TypeHash c6::unit_pillage::Repair::GetOperationHash() {
+    throw "TODO: reconstruct 0x2daa6e0";
+}
+// XP2 pending 0x2daa130
+GameCore::UnitOperationTypes c6::unit_pillage::Repair::GetOperationType() {
+    throw "TODO: reconstruct 0x2daa130";
+}
+// XP2 pending 0x2daa280
+c6::unit_pillage::Repair::Repair() {
+    throw "TODO: reconstruct 0x2daa280";
+}
+// XP2 pending 0x2daa7e0
+c6::unit_pillage::Repair::ClassParameters * c6::unit_pillage::Repair::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2daa7e0";
+}
+// XP2 pending 0x2daa7f0
+const c6::unit_pillage::Repair::ClassParameters * c6::unit_pillage::Repair::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2daa7f0";
+}
+// XP2 pending 0x2daa590
+bool c6::unit_pillage::Repair::MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest) {
+    throw "TODO: reconstruct 0x2daa590";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RepairRoute
+// XP2 pending 0x2daaa60
+c6::unit_pillage::RepairRoute::~RepairRoute() {
+    throw "TODO: reconstruct 0x2daaa60";
+}
+// XP2 pending 0x2daa8d0
+GameCore::UnitOperationTypes c6::unit_pillage::RepairRoute::GetOperationType() {
+    throw "TODO: reconstruct 0x2daa8d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::Pillage
+// XP2 pending 0x2dc7290
+c6::unit_pillage::Pillage::~Pillage() {
+    throw "TODO: reconstruct 0x2dc7290";
+}
+// XP2 pending 0x2dc6d70
+GameCore::UnitOperationTypes c6::unit_pillage::Pillage::GetOperationType() {
+    throw "TODO: reconstruct 0x2dc6d70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::Repair
+// XP2 pending 0x2dc7ee0
+c6::unit_pillage::Repair::~Repair() {
+    throw "TODO: reconstruct 0x2dc7ee0";
+}
+// XP2 pending 0x2dc7c00
+GameCore::UnitOperationTypes c6::unit_pillage::Repair::GetOperationType() {
+    throw "TODO: reconstruct 0x2dc7c00";
+}
+#endif // XP2 scaffold

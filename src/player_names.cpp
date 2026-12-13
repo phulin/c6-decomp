@@ -83,3 +83,11 @@ std::istream& operator>>(std::istream& in, NameManager& names) {
 }
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Player::NameManager
+// XP2 pending 0x2b33f50
+c6::initialization::NameManager::~NameManager() {
+    throw "TODO: reconstruct 0x2b33f50";
+}
+#endif // XP2 scaffold

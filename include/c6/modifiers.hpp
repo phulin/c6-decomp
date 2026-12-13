@@ -19,12 +19,36 @@ struct ArgumentDefinition {
     ArgumentDefinition(std::string name, std::string value, std::string type,
                        std::string extra, std::string second_extra);
     bool operator==(const ArgumentDefinition&) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::ArgumentDefinition
+public:
+    // XP2 declaration 0x2439be0
+    ~ArgumentDefinition();
+    // XP2 declaration 0x24404b0  stock constructor
+    ArgumentDefinition(GameEffects::ArgumentDefinition &&);
+    // XP2 declaration 0x2442100  stock constructor
+    ArgumentDefinition(const GameEffects::ArgumentDefinition &);
+    // XP2 declaration 0x2456060
+    GameEffects::ArgumentDefinition & operator=(GameEffects::ArgumentDefinition &&);
+    // XP2 declaration 0x24d0f70
+    GameEffects::ArgumentDefinition & operator=(const GameEffects::ArgumentDefinition &);
+#endif // XP2 scaffold
 };
 using ModifierArguments = std::vector<ArgumentDefinition>;
 
 struct ModifierFlags {
     bool permanent, run_once, new_only, repeatable;
     ModifierFlags();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::ModifierFlags
+public:
+    // No separate body
+    ~ModifierFlags();
+#endif // XP2 scaffold
 };
 
 struct SimpleModifierDefinition {
@@ -52,6 +76,23 @@ struct SimpleModifierDefinition {
     std::uint16_t GetSubjectStackLimit() const;
     const std::string& GetOwnerRequirementSetId() const;
     const std::string& GetSubjectRequirementSetId() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::SimpleModifierDefinition
+public:
+    // No separate body
+    SimpleModifierDefinition(const GameEffects::SimpleModifierDefinition &);
+    // No separate body
+    SimpleModifierDefinition(GameEffects::SimpleModifierDefinition &&);
+    // No separate body
+    GameEffects::SimpleModifierDefinition & operator=(const GameEffects::SimpleModifierDefinition &);
+    // No separate body
+    GameEffects::SimpleModifierDefinition & operator=(GameEffects::SimpleModifierDefinition &&);
+    // XP2 declaration 0x2430c20
+    // XP2 declaration 0x2430c60
+    virtual ~SimpleModifierDefinition();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 // GUID bytes in the order stored by the Linux module.
@@ -103,10 +144,40 @@ private:
     std::map<CacheKey, std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     std::vector<Id> owned_;
     std::vector<std::pair<std::string, Id>> affected_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Objects::ModifierObject
+public:
+    // XP2 declaration 0x23357f0  stock constructor
+    ModifierObject();
+    // XP2 declaration 0x23358c0
+    // XP2 declaration 0x2335910
+    virtual ~ModifierObject();  // virtual slot 0
+    // XP2 declaration 0x2335960
+    virtual bool Equals(const GameEffects::IModifierObject & rhs) const;  // virtual slot 22
+#endif // XP2 scaffold
 };
 
 struct DynamicModifierComparator {
     bool operator()(const Object& a, const Object& b) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Modifiers::DynamicModifierComparator
+public:
+    // XP2 declaration 0x23318c0
+    bool operator()(const GameEffects::Modifiers::TrackedSubject & objA, const GameEffects::Modifiers::TrackedSubject & objB) const;
+    // XP2 declaration 0x23318d0
+    bool operator()(const GameEffects::ModifierObjectReference & objA, const GameEffects::Modifiers::TrackedSubject & objB) const;
+    // XP2 declaration 0x23318e0
+    bool operator()(const GameEffects::Modifiers::TrackedSubject & objA, const GameEffects::ModifierObjectReference & objB) const;
+    // XP2 declaration 0x23318f0
+    bool operator()(const GameEffects::ModifierObjectReference & objA, std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objB) const;
+    // XP2 declaration 0x2331900
+    bool operator()(std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objA, const GameEffects::ModifierObjectReference & objB) const;
+    // XP2 declaration 0x2331910
+    bool operator()(std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objA, std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objB) const;
+#endif // XP2 scaffold
 };
 
 class SimpleCollection : public std::enable_shared_from_this<SimpleCollection> {
@@ -130,10 +201,48 @@ private:
     Object owner_;
     requirements::Signal<> changed_;
     requirements::Signal<const Object&, bool> item_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::SimpleCollection
+public:
+    // XP2 declaration 0x24309e0
+    // XP2 declaration 0x2430a20
+    virtual ~SimpleCollection();  // virtual slot 0
+    // No separate body
+    SimpleCollection(const GameEffects::Collections::SimpleCollection &);
+    // No separate body
+    SimpleCollection(GameEffects::Collections::SimpleCollection &&);
+    // No separate body
+    GameEffects::Collections::SimpleCollection & operator=(const GameEffects::Collections::SimpleCollection &);
+    // No separate body
+    GameEffects::Collections::SimpleCollection & operator=(GameEffects::Collections::SimpleCollection &&);
+    // XP2 declaration 0x2327210
+    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;  // virtual slot 5
+    // XP2 declaration 0x2327220
+    virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;  // virtual slot 6
+    // XP2 declaration 0x2327230
+    virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;  // virtual slot 7
+protected:
+    // No separate body
+    virtual bool GetItems(GameEffects::ModifierObjectReferenceList &) = 0;  // virtual slot 12
+#endif // XP2 scaffold
 };
 
 struct Owner final : SimpleCollection {
     bool GetItems(Objects& out) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::Owner
+public:
+    // XP2 declaration 0x24309c0
+    virtual ~Owner();  // virtual slot 0
+    // XP2 declaration 0x243e8c0
+    Owner();
+    // XP2 declaration 0x2326fa0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2326fb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 // Virtual calls into the concrete gameplay effect.
@@ -154,6 +263,15 @@ struct TrackedSubject {
     Set requirements;
     Unsubscribe changed;
     bool applied = false, ignored = false;
+
+#if 0 // XP2 scaffold
+// GameEffects::Modifiers::TrackedSubject
+public:
+    // XP2 declaration 0x23316e0  stock constructor
+    TrackedSubject(GameEffects::Modifiers::TrackedSubject && rhs);
+    // No separate body
+    TrackedSubject(const GameEffects::Modifiers::TrackedSubject &);
+#endif // XP2 scaffold
 };
 
 class DynamicModifier {
@@ -211,6 +329,40 @@ private:
     Id pending_ = 0;
     std::map<Object, TrackedSubject, DynamicModifierComparator> tracked_;
     Objects subjects_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Modifiers::DynamicModifier
+public:
+    // XP2 declaration 0x2331920
+    DynamicModifier(GameEffects::Instance & gameEffects, GameEffects::Modifiers::DynamicModifierDummy_t dummy);
+    // No separate body
+    DynamicModifier(const GameEffects::Modifiers::DynamicModifier &);
+    // No separate body
+    DynamicModifier(GameEffects::Modifiers::DynamicModifier &&);
+    // No separate body
+    GameEffects::Modifiers::DynamicModifier & operator=(const GameEffects::Modifiers::DynamicModifier &);
+    // No separate body
+    GameEffects::Modifiers::DynamicModifier & operator=(GameEffects::Modifiers::DynamicModifier &&);
+    // XP2 declaration 0x23334d0
+    virtual ~DynamicModifier();  // virtual slot 0
+    // XP2 declaration 0x2333620
+    virtual bool LoadState(GameEffects::ModifierObjectReferenceList subjects, GameEffects::ModifierObjectReferenceList trackedObjects, GameEffects::ModifierObjectReferenceList ignoredObjects, bool activated, bool wasActivated);  // virtual slot 17
+    // XP2 declaration 0x2333060
+    virtual const std::__1::string & ToString() const;  // virtual slot 16
+    // XP2 declaration 0x2334270
+    virtual void PushTextArguments(GameEffects::LocalizedString & str, GameEffects::ModifierObjectReference subject) const;  // virtual slot 18
+    // XP2 declaration 0x23343d0
+    virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const;  // virtual slot 19
+    // XP2 declaration 0x23344e0
+    virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, std::__1::string & value) const;  // virtual slot 20
+    // XP2 declaration 0x241bd40
+    virtual FAutoArchive & GetAutoArchive();  // virtual slot 23
+private:
+    // XP2 declaration 0x2331da0  stock effect-adapter
+    void SubscribeToDesyncCallbacks();
+    // XP2 declaration 0x2333610
+    void CheckIntegrity() const;
+#endif // XP2 scaffold
 };
 
 using Modifier = std::shared_ptr<DynamicModifier>;
@@ -221,6 +373,14 @@ struct AttachModifierResult {
     Modifier modifier;
     explicit AttachModifierResult(Id code);
     AttachModifierResult(Id code, Modifier modifier);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::AttachModifierResult
+public:
+    // XP2 declaration 0x241bd50
+    ~AttachModifierResult();
+#endif // XP2 scaffold
 };
 
 struct CollectionFactory {
@@ -245,6 +405,24 @@ struct DynamicModifierFactory {
     std::shared_ptr<CollectionFactory> collection;
     std::shared_ptr<EffectFactory> effect;
     std::function<void(const Definition&)> extend_arguments;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Factories::DynamicModifierFactory
+public:
+    // No separate body
+    DynamicModifierFactory(const GameEffects::Factories::DynamicModifierFactory &);
+    // No separate body
+    DynamicModifierFactory(GameEffects::Factories::DynamicModifierFactory &&);
+    // No separate body
+    GameEffects::Factories::DynamicModifierFactory & operator=(const GameEffects::Factories::DynamicModifierFactory &);
+    // No separate body
+    GameEffects::Factories::DynamicModifierFactory & operator=(GameEffects::Factories::DynamicModifierFactory &&);
+    // XP2 declaration 0x2430a70
+    virtual ~DynamicModifierFactory();  // virtual slot 0
+    // XP2 declaration 0x23280c0
+    virtual bool ExtendArguments(GameEffects::ModifierDefinitionReference & definition) const;  // virtual slot 3
+#endif // XP2 scaffold
 };
 
 // Collection, effect and modifier type hashes in database iteration order.
@@ -265,6 +443,51 @@ struct ModifierLibrary {
     std::map<std::uint32_t, std::shared_ptr<DynamicModifierFactory>> factories;
     std::uint32_t owner_type = 0;
     std::shared_ptr<DynamicModifierFactory> GetModifierFactoryByType(std::uint32_t type) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >
+public:
+    // XP2 declaration 0x241b8a0
+    FactoryRepository();
+    // No separate body
+    FactoryRepository(const GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &);
+    // No separate body
+    FactoryRepository(GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &&);
+    // No separate body
+    GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > & operator=(const GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &);
+    // No separate body
+    GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > & operator=(GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> > &&);
+    // XP2 declaration 0x241b8b0
+    ~FactoryRepository();
+    // No separate body
+    void Clear(unsigned int);
+    // No separate body
+    void ClearAll();
+    // No separate body
+    bool Contains(unsigned int) const;
+    // XP2 declaration 0x24399c0
+    std::__1::shared_ptr<GameEffects::IModifierFactory> Find(unsigned int typeId) const;
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::ModifierLibrary
+public:
+    // XP2 declaration 0x232ec40
+    ModifierLibrary(GameEffects::Instance & gameEffects);
+    // No separate body
+    ModifierLibrary(const GameEffects::ModifierLibrary &);
+    // No separate body
+    ModifierLibrary(GameEffects::ModifierLibrary &&);
+    // No separate body
+    GameEffects::ModifierLibrary & operator=(const GameEffects::ModifierLibrary &);
+    // No separate body
+    GameEffects::ModifierLibrary & operator=(GameEffects::ModifierLibrary &&);
+    // XP2 declaration 0x232ec60
+    // XP2 declaration 0x232ec80
+    virtual ~ModifierLibrary();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 std::uint32_t HashSequence(std::string_view key);
@@ -311,6 +534,37 @@ private:
     // Instances returned by AttachModifier can outlive this manager.
     std::shared_ptr<int> lifetime_ = std::make_shared<int>();
     std::map<Id, Modifier> instances_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::ModifierSystem
+public:
+    // XP2 declaration 0x232f040
+    ~ModifierSystem();
+    // No separate body
+    ModifierSystem(const GameEffects::ModifierSystem &);
+    // No separate body
+    ModifierSystem(GameEffects::ModifierSystem &&);
+    // XP2 declaration 0x232fa90
+    GameEffects::AttachModifierResult AttachModifierWithState(const GameEffects::ModifierObjectReference & owner, GameEffects::ModifierDefinitionReference definition, GameEffects::ModifierObjectReferenceList subjects, GameEffects::ModifierObjectReferenceList trackedObjects, GameEffects::ModifierObjectReferenceList ignoredObjects, bool bActivate, bool bWasActivated, int instanceId);
+    // XP2 declaration 0x232ffd0
+    static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    // XP2 declaration 0x23306a0
+    static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
+    // XP2 declaration 0x23307d0
+    static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::modifiers
+
+#if 0 // XP2 scaffold
+// GameEffects::Objects::ModifierObject::LookupKeyHasher
+namespace GameEffects::Objects {
+struct ModifierObject::LookupKeyHasher {
+public:
+    // XP2 declaration 0x2336110
+    size_t operator()(const GameEffects::Objects::ModifierObject::LookupKey & k) const;
+};
+}
+#endif // XP2 scaffold

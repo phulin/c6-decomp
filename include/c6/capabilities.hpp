@@ -32,6 +32,13 @@ public:
 
 private:
     std::vector<Int> values_;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Capabilities::PlayerAllowances
+public:
+    // XP2 declaration 0x290df70
+    ~PlayerAllowances();
+#endif // XP2 scaffold
 };
 
 class Instance {
@@ -45,6 +52,15 @@ public:
 private:
     Hash type_;
     const PlayerAllowances* allowances_ = nullptr;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Capabilities::Instance
+public:
+    // No separate body
+    Instance();
+    // No separate body
+    Instance(uint, const GameCore::Game::Capabilities::PlayerAllowances *);
+#endif // XP2 scaffold
 };
 
 struct InstanceComparator {
@@ -76,6 +92,25 @@ public:
 private:
     std::vector<Instance> instances_;
     std::list<PlayerAllowances> shared_;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Capabilities::Manager
+public:
+    // No separate body
+    Manager(const GameCore::Game::Capabilities::Manager &);
+    // No separate body
+    GameCore::Game::Capabilities::Manager & operator=(const GameCore::Game::Capabilities::Manager &);
+    // XP2 declaration 0x290deb0
+    ~Manager();
+    // XP2 declaration 0x29657c0  stock game-access
+    static const GameCore::Game::Capabilities::Manager & Get();
+    // XP2 declaration 0x29658e0
+    static const GameCore::Game::Capabilities::Manager & GetInstance();
+    // XP2 declaration 0x2965850  stock game-access
+    static GameCore::Game::Capabilities::Manager & Edit();
+    // XP2 declaration 0x29658f0
+    static bool HasInstance();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::capabilities

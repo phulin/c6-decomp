@@ -533,3 +533,335 @@ bool UnitConditions::Register(modifiers::RequirementSystem& system, std::uint32_
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::GreatPersonTypeMatches
+// XP2 pending 0x25b4530
+c6::requirements::GreatPersonTypeMatches::GreatPersonTypeMatches() {
+    throw "TODO: reconstruct 0x25b4530";
+}
+// XP2 pending 0x23b58e0
+c6::requirements::GreatPersonTypeMatches::~GreatPersonTypeMatches() {
+    throw "TODO: reconstruct 0x23b58e0";
+}
+// XP2 pending 0x23b5940
+c6::requirements::GreatPersonTypeMatches::~GreatPersonTypeMatches() {
+    throw "TODO: reconstruct 0x23b5940";
+}
+// XP2 pending 0x23b57a0
+void c6::requirements::GreatPersonTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b57a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitAdjacentToOwnerTerritory
+// XP2 pending 0x2555490
+c6::requirements::UnitAdjacentToOwnerTerritory::UnitAdjacentToOwnerTerritory() {
+    throw "TODO: reconstruct 0x2555490";
+}
+// XP2 pending 0x2395fd0
+c6::requirements::UnitAdjacentToOwnerTerritory::~UnitAdjacentToOwnerTerritory() {
+    throw "TODO: reconstruct 0x2395fd0";
+}
+// XP2 pending 0x2396030
+c6::requirements::UnitAdjacentToOwnerTerritory::~UnitAdjacentToOwnerTerritory() {
+    throw "TODO: reconstruct 0x2396030";
+}
+// XP2 pending 0x2395ef0
+void c6::requirements::UnitAdjacentToOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2395ef0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitDomainMatches
+// XP2 pending 0x2435630
+c6::requirements::UnitDomainMatches::~UnitDomainMatches() {
+    throw "TODO: reconstruct 0x2435630";
+}
+// XP2 pending 0x2558460
+c6::requirements::UnitDomainMatches::UnitDomainMatches() {
+    throw "TODO: reconstruct 0x2558460";
+}
+// XP2 pending 0x23968d0
+void c6::requirements::UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23968d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitEmbarked
+// XP2 pending 0x25de230
+c6::requirements::UnitEmbarked::UnitEmbarked() {
+    throw "TODO: reconstruct 0x25de230";
+}
+// XP2 pending 0x23c9d60
+c6::requirements::UnitEmbarked::~UnitEmbarked() {
+    throw "TODO: reconstruct 0x23c9d60";
+}
+// XP2 pending 0x23c9dc0
+c6::requirements::UnitEmbarked::~UnitEmbarked() {
+    throw "TODO: reconstruct 0x23c9dc0";
+}
+// XP2 pending 0x23c9c90
+void c6::requirements::UnitEmbarked::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c9c90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitEraTypeMatches
+// XP2 pending 0x2435650
+c6::requirements::UnitEraTypeMatches::~UnitEraTypeMatches() {
+    throw "TODO: reconstruct 0x2435650";
+}
+// XP2 pending 0x2558c40
+c6::requirements::UnitEraTypeMatches::UnitEraTypeMatches() {
+    throw "TODO: reconstruct 0x2558c40";
+}
+// XP2 pending 0x2396a50
+void c6::requirements::UnitEraTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2396a50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitInEmergencyTargetTerritory
+// XP2 pending 0x25dea40
+c6::requirements::UnitInEmergencyTargetTerritory::UnitInEmergencyTargetTerritory() {
+    throw "TODO: reconstruct 0x25dea40";
+}
+// XP2 pending 0x23c9f80
+c6::requirements::UnitInEmergencyTargetTerritory::~UnitInEmergencyTargetTerritory() {
+    throw "TODO: reconstruct 0x23c9f80";
+}
+// XP2 pending 0x23c9fe0
+c6::requirements::UnitInEmergencyTargetTerritory::~UnitInEmergencyTargetTerritory() {
+    throw "TODO: reconstruct 0x23c9fe0";
+}
+// XP2 pending 0x23c9ea0
+void c6::requirements::UnitInEmergencyTargetTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c9ea0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitInEnemyTerritory
+// XP2 pending 0x255ae10
+c6::requirements::UnitInEnemyTerritory::UnitInEnemyTerritory() {
+    throw "TODO: reconstruct 0x255ae10";
+}
+// XP2 pending 0x2397190
+c6::requirements::UnitInEnemyTerritory::~UnitInEnemyTerritory() {
+    throw "TODO: reconstruct 0x2397190";
+}
+// XP2 pending 0x23971f0
+c6::requirements::UnitInEnemyTerritory::~UnitInEnemyTerritory() {
+    throw "TODO: reconstruct 0x23971f0";
+}
+// XP2 pending 0x23970b0
+void c6::requirements::UnitInEnemyTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23970b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitInFormation
+// XP2 pending 0x255b620
+c6::requirements::UnitInFormation::UnitInFormation() {
+    throw "TODO: reconstruct 0x255b620";
+}
+// XP2 pending 0x2397460
+c6::requirements::UnitInFormation::~UnitInFormation() {
+    throw "TODO: reconstruct 0x2397460";
+}
+// XP2 pending 0x23974c0
+c6::requirements::UnitInFormation::~UnitInFormation() {
+    throw "TODO: reconstruct 0x23974c0";
+}
+// XP2 pending 0x2397390
+void c6::requirements::UnitInFormation::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2397390";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitInOwnerTerritory
+// XP2 pending 0x255be40
+c6::requirements::UnitInOwnerTerritory::UnitInOwnerTerritory() {
+    throw "TODO: reconstruct 0x255be40";
+}
+// XP2 pending 0x2397720
+c6::requirements::UnitInOwnerTerritory::~UnitInOwnerTerritory() {
+    throw "TODO: reconstruct 0x2397720";
+}
+// XP2 pending 0x23977a0
+c6::requirements::UnitInOwnerTerritory::~UnitInOwnerTerritory() {
+    throw "TODO: reconstruct 0x23977a0";
+}
+// XP2 pending 0x23975b0
+void c6::requirements::UnitInOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23975b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitIsBarbarian
+// XP2 pending 0x24356b0
+c6::requirements::UnitIsBarbarian::~UnitIsBarbarian() {
+    throw "TODO: reconstruct 0x24356b0";
+}
+// XP2 pending 0x255c670
+c6::requirements::UnitIsBarbarian::UnitIsBarbarian() {
+    throw "TODO: reconstruct 0x255c670";
+}
+// XP2 pending 0x2397910
+void c6::requirements::UnitIsBarbarian::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2397910";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitIsCombat
+// XP2 pending 0x24356d0
+c6::requirements::UnitIsCombat::~UnitIsCombat() {
+    throw "TODO: reconstruct 0x24356d0";
+}
+// XP2 pending 0x255ce50
+c6::requirements::UnitIsCombat::UnitIsCombat() {
+    throw "TODO: reconstruct 0x255ce50";
+}
+// XP2 pending 0x23979c0
+void c6::requirements::UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23979c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitIsLevied
+// XP2 pending 0x26346e0
+c6::requirements::UnitIsLevied::UnitIsLevied() {
+    throw "TODO: reconstruct 0x26346e0";
+}
+// XP2 pending 0x23f4450
+c6::requirements::UnitIsLevied::~UnitIsLevied() {
+    throw "TODO: reconstruct 0x23f4450";
+}
+// XP2 pending 0x23f44b0
+c6::requirements::UnitIsLevied::~UnitIsLevied() {
+    throw "TODO: reconstruct 0x23f44b0";
+}
+// XP2 pending 0x23f4380
+void c6::requirements::UnitIsLevied::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f4380";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitNearReligiousCity
+// XP2 pending 0x255d640
+c6::requirements::UnitNearReligiousCity::UnitNearReligiousCity() {
+    throw "TODO: reconstruct 0x255d640";
+}
+// XP2 pending 0x2397c90
+c6::requirements::UnitNearReligiousCity::~UnitNearReligiousCity() {
+    throw "TODO: reconstruct 0x2397c90";
+}
+// XP2 pending 0x2397d40
+c6::requirements::UnitNearReligiousCity::~UnitNearReligiousCity() {
+    throw "TODO: reconstruct 0x2397d40";
+}
+// XP2 pending 0x2397a30
+void c6::requirements::UnitNearReligiousCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2397a30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitOnCoast
+// XP2 pending 0x255de90
+c6::requirements::UnitOnCoast::UnitOnCoast() {
+    throw "TODO: reconstruct 0x255de90";
+}
+// XP2 pending 0x2398100
+c6::requirements::UnitOnCoast::~UnitOnCoast() {
+    throw "TODO: reconstruct 0x2398100";
+}
+// XP2 pending 0x2398160
+c6::requirements::UnitOnCoast::~UnitOnCoast() {
+    throw "TODO: reconstruct 0x2398160";
+}
+// XP2 pending 0x2397fc0
+void c6::requirements::UnitOnCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2397fc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitOnHomeContinent
+// XP2 pending 0x255e6a0
+c6::requirements::UnitOnHomeContinent::UnitOnHomeContinent() {
+    throw "TODO: reconstruct 0x255e6a0";
+}
+// XP2 pending 0x2398350
+c6::requirements::UnitOnHomeContinent::~UnitOnHomeContinent() {
+    throw "TODO: reconstruct 0x2398350";
+}
+// XP2 pending 0x23983b0
+c6::requirements::UnitOnHomeContinent::~UnitOnHomeContinent() {
+    throw "TODO: reconstruct 0x23983b0";
+}
+// XP2 pending 0x2398270
+void c6::requirements::UnitOnHomeContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2398270";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitPromotionClassMatches
+// XP2 pending 0x24356f0
+c6::requirements::UnitPromotionClassMatches::~UnitPromotionClassMatches() {
+    throw "TODO: reconstruct 0x24356f0";
+}
+// XP2 pending 0x255eeb0
+c6::requirements::UnitPromotionClassMatches::UnitPromotionClassMatches() {
+    throw "TODO: reconstruct 0x255eeb0";
+}
+// XP2 pending 0x23984e0
+void c6::requirements::UnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23984e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitTagMatches
+// XP2 pending 0x2435710
+c6::requirements::UnitTagMatches::~UnitTagMatches() {
+    throw "TODO: reconstruct 0x2435710";
+}
+// XP2 pending 0x255f690
+c6::requirements::UnitTagMatches::UnitTagMatches() {
+    throw "TODO: reconstruct 0x255f690";
+}
+// XP2 pending 0x23986e0
+void c6::requirements::UnitTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23986e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitTypeMatches
+// XP2 pending 0x2435730
+c6::requirements::UnitTypeMatches::~UnitTypeMatches() {
+    throw "TODO: reconstruct 0x2435730";
+}
+// XP2 pending 0x255fe70
+c6::requirements::UnitTypeMatches::UnitTypeMatches() {
+    throw "TODO: reconstruct 0x255fe70";
+}
+// XP2 pending 0x23988b0
+void c6::requirements::UnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23988b0";
+}
+#endif // XP2 scaffold

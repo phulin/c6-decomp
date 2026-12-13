@@ -357,3 +357,295 @@ bool ChangeUnitOperationAvailable::Remove(unit_operations::Disabled& disabled) c
 }
 
 } // namespace c6::unit_progression
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCorpsArmyModifiedStrength
+// XP2 pending 0x2435cf0
+c6::unit_progression::AdjustCorpsArmyModifiedStrength::~AdjustCorpsArmyModifiedStrength() {
+    throw "TODO: reconstruct 0x2435cf0";
+}
+// XP2 pending 0x257fe30
+c6::unit_progression::AdjustCorpsArmyModifiedStrength::AdjustCorpsArmyModifiedStrength() {
+    throw "TODO: reconstruct 0x257fe30";
+}
+// XP2 pending 0x23a4190
+const char * c6::unit_progression::AdjustCorpsArmyModifiedStrength::GetTypeName() {
+    throw "TODO: reconstruct 0x23a4190";
+}
+// XP2 pending 0x23a41a0
+void c6::unit_progression::AdjustCorpsArmyModifiedStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a41a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCorpsArmyPrereq
+// XP2 pending 0x24317d0
+c6::unit_progression::AdjustCorpsArmyPrereq::~AdjustCorpsArmyPrereq() {
+    throw "TODO: reconstruct 0x24317d0";
+}
+// XP2 pending 0x247fda0
+c6::unit_progression::AdjustCorpsArmyPrereq::AdjustCorpsArmyPrereq() {
+    throw "TODO: reconstruct 0x247fda0";
+}
+// XP2 pending 0x2349bb0
+const char * c6::unit_progression::AdjustCorpsArmyPrereq::GetTypeName() {
+    throw "TODO: reconstruct 0x2349bb0";
+}
+// XP2 pending 0x2349bc0
+void c6::unit_progression::AdjustCorpsArmyPrereq::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2349bc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitAttackExperienceModifier
+// XP2 pending 0x2432bb0
+c6::unit_progression::AdjustUnitAttackExperienceModifier::~AdjustUnitAttackExperienceModifier() {
+    throw "TODO: reconstruct 0x2432bb0";
+}
+// XP2 pending 0x24b0be0
+c6::unit_progression::AdjustUnitAttackExperienceModifier::AdjustUnitAttackExperienceModifier() {
+    throw "TODO: reconstruct 0x24b0be0";
+}
+// XP2 pending 0x23553f0
+const char * c6::unit_progression::AdjustUnitAttackExperienceModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23553f0";
+}
+// XP2 pending 0x2355400
+void c6::unit_progression::AdjustUnitAttackExperienceModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2355400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitBuildCharges
+// XP2 pending 0x2432c10
+c6::unit_progression::AdjustUnitBuildCharges::~AdjustUnitBuildCharges() {
+    throw "TODO: reconstruct 0x2432c10";
+}
+// XP2 pending 0x2432c40
+c6::unit_progression::AdjustUnitBuildCharges::~AdjustUnitBuildCharges() {
+    throw "TODO: reconstruct 0x2432c40";
+}
+// XP2 pending 0x24b1c00
+c6::unit_progression::AdjustUnitBuildCharges::AdjustUnitBuildCharges() {
+    throw "TODO: reconstruct 0x24b1c00";
+}
+// XP2 pending 0x2355890
+const char * c6::unit_progression::AdjustUnitBuildCharges::GetTypeName() {
+    throw "TODO: reconstruct 0x2355890";
+}
+// XP2 pending 0x23558a0
+void c6::unit_progression::AdjustUnitBuildCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23558a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitExperienceLevel
+// XP2 pending 0x2432f30
+c6::unit_progression::AdjustUnitExperienceLevel::~AdjustUnitExperienceLevel() {
+    throw "TODO: reconstruct 0x2432f30";
+}
+// XP2 pending 0x24b8250
+c6::unit_progression::AdjustUnitExperienceLevel::AdjustUnitExperienceLevel() {
+    throw "TODO: reconstruct 0x24b8250";
+}
+// XP2 pending 0x2357490
+const char * c6::unit_progression::AdjustUnitExperienceLevel::GetTypeName() {
+    throw "TODO: reconstruct 0x2357490";
+}
+// XP2 pending 0x23574a0
+void c6::unit_progression::AdjustUnitExperienceLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23574a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitExperienceModifier
+// XP2 pending 0x2432f50
+c6::unit_progression::AdjustUnitExperienceModifier::~AdjustUnitExperienceModifier() {
+    throw "TODO: reconstruct 0x2432f50";
+}
+// XP2 pending 0x24b87b0
+c6::unit_progression::AdjustUnitExperienceModifier::AdjustUnitExperienceModifier() {
+    throw "TODO: reconstruct 0x24b87b0";
+}
+// XP2 pending 0x23575a0
+const char * c6::unit_progression::AdjustUnitExperienceModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23575a0";
+}
+// XP2 pending 0x23575b0
+void c6::unit_progression::AdjustUnitExperienceModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23575b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitMilitaryFormation
+// XP2 pending 0x24332f0
+c6::unit_progression::AdjustUnitMilitaryFormation::~AdjustUnitMilitaryFormation() {
+    throw "TODO: reconstruct 0x24332f0";
+}
+// XP2 pending 0x24c1380
+c6::unit_progression::AdjustUnitMilitaryFormation::AdjustUnitMilitaryFormation() {
+    throw "TODO: reconstruct 0x24c1380";
+}
+// XP2 pending 0x23596e0
+const char * c6::unit_progression::AdjustUnitMilitaryFormation::GetTypeName() {
+    throw "TODO: reconstruct 0x23596e0";
+}
+// XP2 pending 0x23596f0
+void c6::unit_progression::AdjustUnitMilitaryFormation::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23596f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitNWDeferredCharges
+// XP2 pending 0x2433370
+c6::unit_progression::AdjustUnitNWDeferredCharges::~AdjustUnitNWDeferredCharges() {
+    throw "TODO: reconstruct 0x2433370";
+}
+// XP2 pending 0x24333a0
+c6::unit_progression::AdjustUnitNWDeferredCharges::~AdjustUnitNWDeferredCharges() {
+    throw "TODO: reconstruct 0x24333a0";
+}
+// XP2 pending 0x24c2900
+c6::unit_progression::AdjustUnitNWDeferredCharges::AdjustUnitNWDeferredCharges() {
+    throw "TODO: reconstruct 0x24c2900";
+}
+// XP2 pending 0x2359a70
+const char * c6::unit_progression::AdjustUnitNWDeferredCharges::GetTypeName() {
+    throw "TODO: reconstruct 0x2359a70";
+}
+// XP2 pending 0x2359a80
+void c6::unit_progression::AdjustUnitNWDeferredCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2359a80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitOwner
+// XP2 pending 0x2433470
+c6::unit_progression::AdjustUnitOwner::~AdjustUnitOwner() {
+    throw "TODO: reconstruct 0x2433470";
+}
+// XP2 pending 0x24c43e0
+c6::unit_progression::AdjustUnitOwner::AdjustUnitOwner() {
+    throw "TODO: reconstruct 0x24c43e0";
+}
+// XP2 pending 0x2359ec0
+const char * c6::unit_progression::AdjustUnitOwner::GetTypeName() {
+    throw "TODO: reconstruct 0x2359ec0";
+}
+// XP2 pending 0x2359ed0
+void c6::unit_progression::AdjustUnitOwner::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2359ed0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitRelicUponDeath
+// XP2 pending 0x2433620
+c6::unit_progression::AdjustUnitRelicUponDeath::~AdjustUnitRelicUponDeath() {
+    throw "TODO: reconstruct 0x2433620";
+}
+// XP2 pending 0x24c7570
+c6::unit_progression::AdjustUnitRelicUponDeath::AdjustUnitRelicUponDeath() {
+    throw "TODO: reconstruct 0x24c7570";
+}
+// XP2 pending 0x235afa0
+const char * c6::unit_progression::AdjustUnitRelicUponDeath::GetTypeName() {
+    throw "TODO: reconstruct 0x235afa0";
+}
+// XP2 pending 0x235afb0
+void c6::unit_progression::AdjustUnitRelicUponDeath::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235afb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::ChangeUnitOperationAvailable
+// XP2 pending 0x2438830
+c6::unit_progression::ChangeUnitOperationAvailable::~ChangeUnitOperationAvailable() {
+    throw "TODO: reconstruct 0x2438830";
+}
+// XP2 pending 0x2617ef0
+c6::unit_progression::ChangeUnitOperationAvailable::ChangeUnitOperationAvailable() {
+    throw "TODO: reconstruct 0x2617ef0";
+}
+// XP2 pending 0x23d97e0
+const char * c6::unit_progression::ChangeUnitOperationAvailable::GetTypeName() {
+    throw "TODO: reconstruct 0x23d97e0";
+}
+// XP2 pending 0x23d97f0
+void c6::unit_progression::ChangeUnitOperationAvailable::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d97f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantAbility
+// XP2 pending 0x2434330
+c6::unit_progression::GrantAbility::~GrantAbility() {
+    throw "TODO: reconstruct 0x2434330";
+}
+// XP2 pending 0x24e19a0
+c6::unit_progression::GrantAbility::GrantAbility() {
+    throw "TODO: reconstruct 0x24e19a0";
+}
+// XP2 pending 0x2369910
+const char * c6::unit_progression::GrantAbility::GetTypeName() {
+    throw "TODO: reconstruct 0x2369910";
+}
+// XP2 pending 0x2369920
+void c6::unit_progression::GrantAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369920";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantPromotion
+// XP2 pending 0x2434790
+c6::unit_progression::GrantPromotion::~GrantPromotion() {
+    throw "TODO: reconstruct 0x2434790";
+}
+// XP2 pending 0x24347c0
+c6::unit_progression::GrantPromotion::~GrantPromotion() {
+    throw "TODO: reconstruct 0x24347c0";
+}
+// XP2 pending 0x24ecd10
+c6::unit_progression::GrantPromotion::GrantPromotion() {
+    throw "TODO: reconstruct 0x24ecd10";
+}
+// XP2 pending 0x236c770
+const char * c6::unit_progression::GrantPromotion::GetTypeName() {
+    throw "TODO: reconstruct 0x236c770";
+}
+// XP2 pending 0x236c780
+void c6::unit_progression::GrantPromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236c780";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantUnitWithExperience
+// XP2 pending 0x2434a10
+c6::unit_progression::GrantUnitWithExperience::~GrantUnitWithExperience() {
+    throw "TODO: reconstruct 0x2434a10";
+}
+// XP2 pending 0x24f1ff0
+c6::unit_progression::GrantUnitWithExperience::GrantUnitWithExperience() {
+    throw "TODO: reconstruct 0x24f1ff0";
+}
+// XP2 pending 0x236e8b0
+const char * c6::unit_progression::GrantUnitWithExperience::GetTypeName() {
+    throw "TODO: reconstruct 0x236e8b0";
+}
+// XP2 pending 0x236e8c0
+void c6::unit_progression::GrantUnitWithExperience::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236e8c0";
+}
+#endif // XP2 scaffold

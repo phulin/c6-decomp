@@ -60,6 +60,23 @@ struct PlayerThresholds {
     [[nodiscard]] Int GetBaseline() const;
     [[nodiscard]] Int GetGoldenAgeThreshold() const;
     [[nodiscard]] Int GetDarkAgeThreshold() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Eras::PlayerThresholds
+public:
+    // XP2 declaration 0x299e250
+    ~PlayerThresholds();
+    // XP2 declaration 0x29a0430
+    GameCore::Game::Eras::PlayerThresholds & operator=(const GameCore::Game::Eras::PlayerThresholds &);
+    // XP2 declaration 0x29a0550
+    PlayerThresholds(const GameCore::Game::Eras::PlayerThresholds &);
+    // XP2 declaration 0x29a0850
+    PlayerThresholds(GameCore::Game::Eras::PlayerThresholds &&);
+    // XP2 declaration 0x29a09a0
+    GameCore::Game::Eras::PlayerThresholds & operator=(GameCore::Game::Eras::PlayerThresholds &&);
+    // XP2 declaration 0x2994840
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct PlayerChoices {
@@ -68,6 +85,23 @@ struct PlayerChoices {
 
     PlayerChoices();
     void Reset();
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Eras::PlayerChoices
+public:
+    // XP2 declaration 0x299def0
+    GameCore::Game::Eras::PlayerChoices & operator=(const GameCore::Game::Eras::PlayerChoices &);
+    // XP2 declaration 0x299df30
+    ~PlayerChoices();
+    // XP2 declaration 0x299efc0  stock constructor
+    PlayerChoices(const GameCore::Game::Eras::PlayerChoices &);
+    // XP2 declaration 0x299f390  stock constructor
+    PlayerChoices(GameCore::Game::Eras::PlayerChoices &&);
+    // XP2 declaration 0x299f730
+    GameCore::Game::Eras::PlayerChoices & operator=(GameCore::Game::Eras::PlayerChoices &&);
+    // XP2 declaration 0x29945c0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Duration {
@@ -275,6 +309,48 @@ struct GameEras {
     void HandleDarkAgeCityLoss(Int player);
     void DoGoldenAgesAndDarkAges(Int previous, Int next);
     void DoTurn(Int turn);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Eras
+public:
+    // XP2 declaration 0x299e4d0
+    // XP2 declaration 0x299e700
+    virtual ~GameEras();  // virtual slot 0
+    // XP2 declaration 0x29948b0  stock game-access
+    static const GameCore::Game::Eras & Get();
+    // XP2 declaration 0x2994970
+    static GameCore::Game::Eras * CreateComponent();
+    // XP2 declaration 0x29949e0  stock constructor
+    GameEras();
+    // No separate body
+    GameEras(const GameCore::Game::Eras &);
+    // No separate body
+    GameCore::Game::Eras & operator=(const GameCore::Game::Eras &);
+    // XP2 declaration 0x29962c0
+    virtual void Uninitialize();  // virtual slot 3
+    // XP2 declaration 0x2996600
+    const GameCore::Game::Instance * GetParent() const;
+    // XP2 declaration 0x299aa40  stock game-access
+    GameCore::Game::Instance * EditParent();
+    // No separate body
+    int GetNextEraCountdown() const;
+private:
+    // No separate body
+    GameCore::EraTypes CalculateCurrentEra() const;
+    // XP2 declaration 0x29962e0
+    void UnsubscribeFromSignals();
+    // XP2 declaration 0x2996140
+    void InitializeLogging();
+    // XP2 declaration 0x2997910
+    void LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::History::MomentList & vMoments);
+    // XP2 declaration 0x299a620
+    void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool, eastl::allocator> & vPreviousGoldenAges, const eastl::vector<bool, eastl::allocator> & vPreviousDarkAges);
+    // XP2 declaration 0x299ab90
+    void LogPrideMoment(int momentId, GameCore::MomentTypes momentType, GameCore::PlayerTypes player);
+    // XP2 declaration 0x2998b70
+    void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, c6::eras::GameEras::EraScoreTypes eScore);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerTechBoost {
@@ -282,6 +358,19 @@ struct AdjustPlayerEraScorePerTechBoost {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerTechBoost
+public:
+    // XP2 declaration 0x2436210
+    virtual ~AdjustPlayerEraScorePerTechBoost();  // virtual slot 0
+    // XP2 declaration 0x258cb90
+    AdjustPlayerEraScorePerTechBoost();
+    // XP2 declaration 0x23a7250
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a7260
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerCivicBoost {
@@ -289,6 +378,19 @@ struct AdjustPlayerEraScorePerCivicBoost {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCivicBoost
+public:
+    // XP2 declaration 0x2436070
+    virtual ~AdjustPlayerEraScorePerCivicBoost();  // virtual slot 0
+    // XP2 declaration 0x25885b0
+    AdjustPlayerEraScorePerCivicBoost();
+    // XP2 declaration 0x23a62e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a62f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerCurrentTech {
@@ -296,6 +398,19 @@ struct AdjustPlayerEraScorePerCurrentTech {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCurrentTech
+public:
+    // XP2 declaration 0x2436110
+    virtual ~AdjustPlayerEraScorePerCurrentTech();  // virtual slot 0
+    // XP2 declaration 0x258a090
+    AdjustPlayerEraScorePerCurrentTech();
+    // XP2 declaration 0x23a68d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a68e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerCurrentCivic {
@@ -303,6 +418,19 @@ struct AdjustPlayerEraScorePerCurrentCivic {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCurrentCivic
+public:
+    // XP2 declaration 0x24360f0
+    virtual ~AdjustPlayerEraScorePerCurrentCivic();  // virtual slot 0
+    // XP2 declaration 0x2589b30
+    AdjustPlayerEraScorePerCurrentCivic();
+    // XP2 declaration 0x23a67a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a67b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerCityReligionConversion {
@@ -310,6 +438,19 @@ struct AdjustPlayerEraScorePerCityReligionConversion {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCityReligionConversion
+public:
+    // XP2 declaration 0x2436050
+    virtual ~AdjustPlayerEraScorePerCityReligionConversion();  // virtual slot 0
+    // XP2 declaration 0x2588050
+    AdjustPlayerEraScorePerCityReligionConversion();
+    // XP2 declaration 0x23a61b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a61c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerDistrictConstructed {
@@ -317,6 +458,19 @@ struct AdjustPlayerEraScorePerDistrictConstructed {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerDistrictConstructed
+public:
+    // XP2 declaration 0x2436130
+    virtual ~AdjustPlayerEraScorePerDistrictConstructed();  // virtual slot 0
+    // XP2 declaration 0x258a5f0
+    AdjustPlayerEraScorePerDistrictConstructed();
+    // XP2 declaration 0x23a6a00
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6a10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerCorpsKilled {
@@ -324,6 +478,19 @@ struct AdjustPlayerEraScorePerCorpsKilled {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCorpsKilled
+public:
+    // XP2 declaration 0x24360b0
+    virtual ~AdjustPlayerEraScorePerCorpsKilled();  // virtual slot 0
+    // XP2 declaration 0x2589070
+    AdjustPlayerEraScorePerCorpsKilled();
+    // XP2 declaration 0x23a6540
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6550
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerArmyKilled {
@@ -331,6 +498,19 @@ struct AdjustPlayerEraScorePerArmyKilled {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerArmyKilled
+public:
+    // XP2 declaration 0x2436010
+    virtual ~AdjustPlayerEraScorePerArmyKilled();  // virtual slot 0
+    // XP2 declaration 0x2587590
+    AdjustPlayerEraScorePerArmyKilled();
+    // XP2 declaration 0x23a5f50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a5f60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerTradeRouteCompleted {
@@ -338,6 +518,19 @@ struct AdjustPlayerEraScorePerTradeRouteCompleted {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerTradeRouteCompleted
+public:
+    // XP2 declaration 0x2436230
+    virtual ~AdjustPlayerEraScorePerTradeRouteCompleted();  // virtual slot 0
+    // XP2 declaration 0x258d0f0
+    AdjustPlayerEraScorePerTradeRouteCompleted();
+    // XP2 declaration 0x23a7380
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a7390
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerContinentDiscovered {
@@ -345,6 +538,19 @@ struct AdjustPlayerEraScorePerContinentDiscovered {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerContinentDiscovered
+public:
+    // XP2 declaration 0x2436090
+    virtual ~AdjustPlayerEraScorePerContinentDiscovered();  // virtual slot 0
+    // XP2 declaration 0x2588b10
+    AdjustPlayerEraScorePerContinentDiscovered();
+    // XP2 declaration 0x23a6410
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6420
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerNaturalWonderDiscovered {
@@ -352,6 +558,19 @@ struct AdjustPlayerEraScorePerNaturalWonderDiscovered {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerNaturalWonderDiscovered
+public:
+    // XP2 declaration 0x2436190
+    virtual ~AdjustPlayerEraScorePerNaturalWonderDiscovered();  // virtual slot 0
+    // XP2 declaration 0x258b610
+    AdjustPlayerEraScorePerNaturalWonderDiscovered();
+    // XP2 declaration 0x23a6d90
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6da0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled {
@@ -359,6 +578,19 @@ struct AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
+public:
+    // XP2 declaration 0x24361b0
+    virtual ~AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled();  // virtual slot 0
+    // XP2 declaration 0x258bb70
+    AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled();
+    // XP2 declaration 0x23a6ec0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6ed0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerScienceBuildingConstructed {
@@ -366,6 +598,19 @@ struct AdjustPlayerEraScorePerScienceBuildingConstructed {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerScienceBuildingConstructed
+public:
+    // XP2 declaration 0x24361d0
+    virtual ~AdjustPlayerEraScorePerScienceBuildingConstructed();  // virtual slot 0
+    // XP2 declaration 0x258c0d0
+    AdjustPlayerEraScorePerScienceBuildingConstructed();
+    // XP2 declaration 0x23a6ff0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a7000
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerCultureBuildingConstructed {
@@ -373,6 +618,19 @@ struct AdjustPlayerEraScorePerCultureBuildingConstructed {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerCultureBuildingConstructed
+public:
+    // XP2 declaration 0x24360d0
+    virtual ~AdjustPlayerEraScorePerCultureBuildingConstructed();  // virtual slot 0
+    // XP2 declaration 0x25895d0
+    AdjustPlayerEraScorePerCultureBuildingConstructed();
+    // XP2 declaration 0x23a6670
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6680
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerAerodromeBuildingConstructed {
@@ -380,6 +638,19 @@ struct AdjustPlayerEraScorePerAerodromeBuildingConstructed {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerAerodromeBuildingConstructed
+public:
+    // XP2 declaration 0x2435ff0
+    virtual ~AdjustPlayerEraScorePerAerodromeBuildingConstructed();  // virtual slot 0
+    // XP2 declaration 0x2587030
+    AdjustPlayerEraScorePerAerodromeBuildingConstructed();
+    // XP2 declaration 0x23a5e20
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a5e30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerIndustrialBuildingConstructed {
@@ -387,6 +658,19 @@ struct AdjustPlayerEraScorePerIndustrialBuildingConstructed {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerIndustrialBuildingConstructed
+public:
+    // XP2 declaration 0x2436170
+    virtual ~AdjustPlayerEraScorePerIndustrialBuildingConstructed();  // virtual slot 0
+    // XP2 declaration 0x258b0b0
+    AdjustPlayerEraScorePerIndustrialBuildingConstructed();
+    // XP2 declaration 0x23a6c60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6c70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerArtifactExtracted {
@@ -394,6 +678,19 @@ struct AdjustPlayerEraScorePerArtifactExtracted {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerArtifactExtracted
+public:
+    // XP2 declaration 0x2436030
+    virtual ~AdjustPlayerEraScorePerArtifactExtracted();  // virtual slot 0
+    // XP2 declaration 0x2587af0
+    AdjustPlayerEraScorePerArtifactExtracted();
+    // XP2 declaration 0x23a6080
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6090
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerGreatPersonEarned {
@@ -401,6 +698,19 @@ struct AdjustPlayerEraScorePerGreatPersonEarned {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerGreatPersonEarned
+public:
+    // XP2 declaration 0x2436150
+    virtual ~AdjustPlayerEraScorePerGreatPersonEarned();  // virtual slot 0
+    // XP2 declaration 0x258ab50
+    AdjustPlayerEraScorePerGreatPersonEarned();
+    // XP2 declaration 0x23a6b30
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a6b40
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR {
@@ -408,6 +718,19 @@ struct AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
+public:
+    // XP2 declaration 0x2437de0
+    virtual ~AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR();  // virtual slot 0
+    // XP2 declaration 0x25feab0
+    AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR();
+    // XP2 declaration 0x23d35e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d35f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerUnitPromotionEarned {
@@ -415,6 +738,19 @@ struct AdjustPlayerEraScorePerUnitPromotionEarned {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerUnitPromotionEarned
+public:
+    // XP2 declaration 0x2436250
+    virtual ~AdjustPlayerEraScorePerUnitPromotionEarned();  // virtual slot 0
+    // XP2 declaration 0x258d650
+    AdjustPlayerEraScorePerUnitPromotionEarned();
+    // XP2 declaration 0x23a74b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a74c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerEraScorePerSpySuccessfulMission {
@@ -422,6 +758,19 @@ struct AdjustPlayerEraScorePerSpySuccessfulMission {
     bool Initialize(Int amount_q8 = 0);
     bool Apply(GameEras&, Int player) const;
     bool Remove(GameEras&, Int player) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission
+public:
+    // XP2 declaration 0x24361f0
+    virtual ~AdjustPlayerEraScorePerSpySuccessfulMission();  // virtual slot 0
+    // XP2 declaration 0x258c630
+    AdjustPlayerEraScorePerSpySuccessfulMission();
+    // XP2 declaration 0x23a7120
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a7130
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct PlayerEras {
@@ -438,6 +787,16 @@ struct PlayerEras {
     [[nodiscard]] bool HasDarkAge() const;
     [[nodiscard]] Int CalculateEra() const;
     void DoTurnActivate();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Eras
+public:
+    // XP2 declaration 0x2aee4c0  stock constructor
+    PlayerEras(GameCore::Player::Instance * pkPlayer);
+    // XP2 declaration 0x2aee600
+    ~PlayerEras();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::eras

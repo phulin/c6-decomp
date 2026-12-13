@@ -1,0 +1,63 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Lua::IPlayerGovernors
+namespace GameCore::Cache::Lua {
+class IPlayerGovernors : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors> {
+public:
+    // XP2 declaration 0x27a4410
+    IPlayerGovernors();
+    // XP2 declaration 0x27a39a0
+    static void Register(lua_State * L);
+    // XP2 declaration 0x27a3a20
+    virtual void PushMethods(lua_State * L, int t);  // virtual slot 0
+    // XP2 declaration 0x27a3a10
+    static void HandleMissingInstance(lua_State * L);
+    // XP2 declaration 0x27a4b50
+    static const char * GetTypeName();
+protected:
+    // XP2 declaration 0x27a4440
+    static int32 lCanAppoint(lua_State * L);
+    // XP2 declaration 0x27a3dd0
+    static int32 lCanAppointGovernor(lua_State * L);
+    // XP2 declaration 0x27a3e30
+    static int32 lCanEverAppointGovernor(lua_State * L);
+    // XP2 declaration 0x27a4450
+    static int32 lCanPromote(lua_State * L);
+    // XP2 declaration 0x27a4430
+    static int32 lGetGovernorPoints(lua_State * L);
+    // XP2 declaration 0x27a4460
+    static int32 lGetGovernorPointsSpent(lua_State * L);
+    // XP2 declaration 0x27a3e90
+    static int32 lHasGovernor(lua_State * L);
+    // XP2 declaration 0x27a3ef0
+    static int32 lIsGovernorEstablished(lua_State * L);
+    // XP2 declaration 0x27a3f40
+    static int32 lGetAssignedGovernor(lua_State * L);
+    // XP2 declaration 0x27a3fa0
+    static int32 lGetAssignedCity(lua_State * L);
+    // XP2 declaration 0x27a4000
+    static int32 lGetGovernor(lua_State * L);
+    // XP2 declaration 0x27a4060
+    static int32 lGetGovernorList(lua_State * L);
+    // XP2 declaration 0x27a4300
+    static int32 lCanPromoteGovernor(lua_State * L);
+    // XP2 declaration 0x27a4360
+    static int32 lCanEarnPromotion(lua_State * L);
+    // XP2 declaration 0x27a4140
+    static int32 lGetTurnsToEstablish(lua_State * L);
+    // XP2 declaration 0x27a4470
+    static int32 lGetBaseTurnsUntilEstablished(lua_State * L);
+    // XP2 declaration 0x27a41a0
+    static int32 lCanAssignGovernor(lua_State * L);
+    // XP2 declaration 0x27a4480
+    static int32 lHasTitleBeenConsidered(lua_State * L);
+    // XP2 declaration 0x27a4490
+    static int32 lSetTitleConsidered(lua_State * L);
+    // XP2 declaration 0x27a44a0
+    static int32 lGetSecretSociety(lua_State * L);
+    // XP2 declaration 0x27a44b0
+    static int32 lIsAwareOfSecretSociety(lua_State * L);
+};
+}
+#endif // XP2 scaffold

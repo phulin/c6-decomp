@@ -51,3 +51,20 @@ struct Handler {
 };
 
 }  // namespace c6::fortify
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::ProcessingData
+namespace GameCore::Unit::Operations {
+struct ProcessingData {
+public:
+    int iSteps;  // offset 0x0
+    int iETA;  // offset 0x4
+    GameCore::PlotCoord kLastValidLocation;  // offset 0x8
+    bool bDone;  // offset 0x10
+    bool bSegmentDone;  // offset 0x11
+    bool bAction;  // offset 0x12
+    bool bTeleported;  // offset 0x13
+};
+}
+#endif // XP2 scaffold

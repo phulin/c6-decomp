@@ -177,3 +177,35 @@ void TeamConqueredXCityStates::OnCityCeded(Id old, const City* city) { changed(o
 void TeamConqueredXCityStates::OnCityReturned(Id old, const City* city) { changed(old, city); }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerConqueredXCityStates
+// XP2 pending 0x237cf30
+c6::requirements::PlayerConqueredXCityStates::~PlayerConqueredXCityStates() {
+    throw "TODO: reconstruct 0x237cf30";
+}
+// XP2 pending 0x237cc60
+void c6::requirements::PlayerConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237cc60";
+}
+// XP2 pending 0x237cc70
+void c6::requirements::PlayerConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x237cc70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TeamConqueredXCityStates
+// XP2 pending 0x2391f20
+c6::requirements::TeamConqueredXCityStates::~TeamConqueredXCityStates() {
+    throw "TODO: reconstruct 0x2391f20";
+}
+// XP2 pending 0x2391a70
+void c6::requirements::TeamConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2391a70";
+}
+// XP2 pending 0x2391a80
+void c6::requirements::TeamConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x2391a80";
+}
+#endif // XP2 scaffold

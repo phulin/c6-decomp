@@ -454,3 +454,71 @@ void Operation::Start(skip_turn::Manager& actor, const skip_turn::Node&, skip_tu
 }
 
 } // namespace c6::unit_upgrade
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::Upgrade
+// XP2 pending 0x2db9390
+c6::unit_upgrade::Operation::~Operation() {
+    throw "TODO: reconstruct 0x2db9390";
+}
+// XP2 pending 0x2db9360
+GameCore::Unit::Operations::Request c6::unit_upgrade::Operation::MakeRequest() {
+    throw "TODO: reconstruct 0x2db9360";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Upgrade::Manager
+// XP2 pending 0x2c49660
+c6::unit_upgrade::Manager::Manager() {
+    throw "TODO: reconstruct 0x2c49660";
+}
+// XP2 pending 0x2c496c0
+c6::unit_upgrade::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c496c0";
+}
+// XP2 pending 0x2c48a20
+const GameCore::Unit::Upgrade::Manager & c6::unit_upgrade::Manager::Get() {
+    throw "TODO: reconstruct 0x2c48a20";
+}
+// XP2 pending 0x2c48a40
+GameCore::Unit::Upgrade::Manager & c6::unit_upgrade::Manager::Edit() {
+    throw "TODO: reconstruct 0x2c48a40";
+}
+// XP2 pending 0x2c48a60
+void c6::unit_upgrade::Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2c48a60";
+}
+// XP2 pending 0x2c48ae0
+GameCore::Unit::Upgrade::Manager * c6::unit_upgrade::Manager::CreateComponent() {
+    throw "TODO: reconstruct 0x2c48ae0";
+}
+// XP2 pending 0x2c48b60
+const GameCore::Game::Instance & c6::unit_upgrade::Manager::GetParent() const {
+    throw "TODO: reconstruct 0x2c48b60";
+}
+// XP2 pending 0x2c48b70
+GameCore::Game::Instance & c6::unit_upgrade::Manager::EditParent() {
+    throw "TODO: reconstruct 0x2c48b70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount
+// XP2 pending 0x2438180
+c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::~AdjustPlayerUnitUpgradeResourceCostDiscount() {
+    throw "TODO: reconstruct 0x2438180";
+}
+// XP2 pending 0x2608740
+c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::AdjustPlayerUnitUpgradeResourceCostDiscount() {
+    throw "TODO: reconstruct 0x2608740";
+}
+// XP2 pending 0x23d5ea0
+const char * c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeName() {
+    throw "TODO: reconstruct 0x23d5ea0";
+}
+// XP2 pending 0x23d5eb0
+void c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d5eb0";
+}
+#endif // XP2 scaffold

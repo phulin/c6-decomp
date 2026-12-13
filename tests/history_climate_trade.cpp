@@ -377,3 +377,87 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityPowerGeneratedFromResource
+// XP2 test 0x29f0450
+void test_0x29f0450() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f0450";
+}
+// XP2 test 0x29ed630
+void test_0x29ed630() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CoastalFloodMitigated
+// XP2 test 0x29f0c90
+void test_0x29f0c90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f0c90";
+}
+// XP2 test 0x29ed690
+void test_0x29ed690() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed690";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::RandomEventSeaLevelDispatcher
+// XP2 test 0x29f2bf0
+void test_0x29f2bf0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f2bf0";
+}
+// XP2 test 0x29ed870
+void test_0x29ed870() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed870";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::RiverFloodMitigated
+// XP2 test 0x29f31c0
+void test_0x29f31c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f31c0";
+}
+// XP2 test 0x29ed8b0
+void test_0x29ed8b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed8b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::RouteChangedDispatched
+// XP2 test 0x29f3520
+void test_0x29f3520() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f3520";
+}
+// XP2 test 0x29ed8d0
+void test_0x29ed8d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed8d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::TradingPostChangedDispatcher
+// XP2 test 0x29f39f0
+void test_0x29f39f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f39f0";
+}
+// XP2 test 0x29ed910
+void test_0x29ed910() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed910";
+}
+#endif // XP2 scaffold

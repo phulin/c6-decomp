@@ -45,6 +45,52 @@ struct YieldIndexList {
     std::int32_t fallback = 0;
     [[nodiscard]] std::int32_t& operator[](std::int32_t index);
     [[nodiscard]] const std::int32_t& operator[](std::int32_t index) const;
+
+#if 0 // XP2 scaffold
+// GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>
+public:
+    // XP2 declaration 0x2129a60
+    ~IndexList();
+    // XP2 declaration 0x212cfc0
+    IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &&);
+    // XP2 declaration 0x2134160
+    IndexList(const GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &);
+    // XP2 declaration 0x2195310
+    GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> & operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &&);
+    // XP2 declaration 0x28b2d70
+    GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> & operator=(const GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &);
+    // XP2 declaration 0x2129a30
+    IndexList();
+    // XP2 declaration 0x2920e40
+    IndexList(const int & init);
+    // XP2 declaration 0x2dd8c80
+    void Initialize(const int & init);
+    // XP2 declaration 0x2194fa0
+    void Reset();
+    // XP2 declaration 0x2194a20
+    void Reset(const int & value);
+    // XP2 declaration 0x2194ee0
+    const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & get() const;
+    // XP2 declaration 0x2195040
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & edit();
+    // No separate body
+    bool IsValidIndex(uint) const;
+    // No separate body
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::const_iterator begin() const;
+    // No separate body
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::const_iterator end() const;
+    // XP2 declaration 0x289a1a0
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::iterator begin();
+    // XP2 declaration 0x289a1b0
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::iterator end();
+    // No separate body
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::const_iterator cbegin() const;
+    // No separate body
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::const_iterator cend() const;
+private:
+    // XP2 declaration 0x2195000
+    std::__1::enable_if_t<std::is_arithmetic<int>::value || std::is_same<int, FixedPoint>::value, void> DoReset<int>();
+#endif // XP2 scaffold
 };
 
 struct AdjacencyBonusMirror {
@@ -240,3 +286,19 @@ struct CityYields {
 };
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Economic::Shared::Instance
+namespace GameCore::Rules::Economic::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26ad940
+    static uint GetUnitCostGroup(GameCore::UnitTypes eUnit);
+    // XP2 declaration 0x26ad9e0
+    static uint GetBuildingCostGroup(GameCore::BuildingTypes eBuilding);
+    // XP2 declaration 0x26ada80
+    static uint GetDistrictCostGroup(GameCore::DistrictTypes eDistrict);
+};
+}
+#endif // XP2 scaffold

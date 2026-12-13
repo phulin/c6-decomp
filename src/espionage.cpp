@@ -676,3 +676,119 @@ void UnitExperience::SetLevelAndExperience(Int new_level, Int experience) {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Espionage
+// XP2 pending 0x2af0700
+c6::PlayerEspionage::PlayerEspionage() {
+    throw "TODO: reconstruct 0x2af0700";
+}
+// XP2 pending 0x2af0df0
+c6::PlayerEspionage::~PlayerEspionage() {
+    throw "TODO: reconstruct 0x2af0df0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::MissionHistoryRecord
+// XP2 pending 0x2af5460
+AutoVariableString c6::MissionHistoryRecord::toString() const {
+    throw "TODO: reconstruct 0x2af5460";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Experience
+// XP2 pending 0x2c3b410
+GameCore::Unit::Experience & c6::UnitExperience::operator=(const GameCore::Unit::Experience &) {
+    throw "TODO: reconstruct 0x2c3b410";
+}
+// XP2 pending 0x2d900d0
+c6::UnitExperience::UnitExperience(const GameCore::Unit::Experience &) {
+    throw "TODO: reconstruct 0x2d900d0";
+}
+// XP2 pending 0x2c17fe0
+c6::UnitExperience::UnitExperience() {
+    throw "TODO: reconstruct 0x2c17fe0";
+}
+// XP2 pending 0x2c180e0
+c6::UnitExperience::~UnitExperience() {
+    throw "TODO: reconstruct 0x2c180e0";
+}
+// XP2 pending 0x2c18dd0
+AutoVariableString c6::UnitExperience::toString() const {
+    throw "TODO: reconstruct 0x2c18dd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>
+// XP2 pending 0x2baabb0
+c6::PlayerPromotions::WeightedVector() {
+    throw "TODO: reconstruct 0x2baabb0";
+}
+// XP2 pending 0x2baad70
+c6::PlayerPromotions::~WeightedVector() {
+    throw "TODO: reconstruct 0x2baad70";
+}
+// XP2 pending 0x2baabc0
+unsigned int c6::PlayerPromotions::push_back(const GameCore::Player::RandomPromotionSelection & element, int iWeight) {
+    throw "TODO: reconstruct 0x2baabc0";
+}
+// XP2 pending 0x2baac20
+int c6::PlayerPromotions::size() const {
+    throw "TODO: reconstruct 0x2baac20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement
+// XP2 pending 0x2bb94e0
+GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x2bb94e0";
+}
+// XP2 pending 0x2bb96a0
+GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x2bb96a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices
+// XP2 pending 0x24349f0
+c6::GrantUnitTypeUnlimitedPromotionChoices::~GrantUnitTypeUnlimitedPromotionChoices() {
+    throw "TODO: reconstruct 0x24349f0";
+}
+// XP2 pending 0x24f1a90
+c6::GrantUnitTypeUnlimitedPromotionChoices::GrantUnitTypeUnlimitedPromotionChoices() {
+    throw "TODO: reconstruct 0x24f1a90";
+}
+// XP2 pending 0x236e7b0
+const char * c6::GrantUnitTypeUnlimitedPromotionChoices::GetTypeName() {
+    throw "TODO: reconstruct 0x236e7b0";
+}
+// XP2 pending 0x236e7c0
+void c6::GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236e7c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion
+// XP2 pending 0x2434d10
+c6::PlayerUnitsGrantRandomBasePromotion::~PlayerUnitsGrantRandomBasePromotion() {
+    throw "TODO: reconstruct 0x2434d10";
+}
+// XP2 pending 0x24f96c0
+c6::PlayerUnitsGrantRandomBasePromotion::PlayerUnitsGrantRandomBasePromotion() {
+    throw "TODO: reconstruct 0x24f96c0";
+}
+// XP2 pending 0x2370e50
+const char * c6::PlayerUnitsGrantRandomBasePromotion::GetTypeName() {
+    throw "TODO: reconstruct 0x2370e50";
+}
+// XP2 pending 0x2370e60
+void c6::PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2370e60";
+}
+#endif // XP2 scaffold

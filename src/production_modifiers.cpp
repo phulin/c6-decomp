@@ -1351,3 +1351,1071 @@ bool GrantProductionInCity::SupportsRemove() const {
 }
 
 } // namespace c6::production_modifiers
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction
+// XP2 pending 0x2437320
+c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::~AdjustAdjacentCityRiverBuildingProduction() {
+    throw "TODO: reconstruct 0x2437320";
+}
+// XP2 pending 0x25e2e60
+c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::AdjustAdjacentCityRiverBuildingProduction() {
+    throw "TODO: reconstruct 0x25e2e60";
+}
+// XP2 pending 0x23cce90
+const char * c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23cce90";
+}
+// XP2 pending 0x23ccea0
+void c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ccea0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction
+// XP2 pending 0x2437340
+c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::~AdjustAdjacentCityRiverDistrictProduction() {
+    throw "TODO: reconstruct 0x2437340";
+}
+// XP2 pending 0x25e33c0
+c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::AdjustAdjacentCityRiverDistrictProduction() {
+    throw "TODO: reconstruct 0x25e33c0";
+}
+// XP2 pending 0x23ccf70
+const char * c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23ccf70";
+}
+// XP2 pending 0x23ccf80
+void c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ccf80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllBuildingProductionModifier
+// XP2 pending 0x2435810
+c6::production_modifiers::AdjustAllBuildingProductionModifier::~AdjustAllBuildingProductionModifier() {
+    throw "TODO: reconstruct 0x2435810";
+}
+// XP2 pending 0x2573c10
+c6::production_modifiers::AdjustAllBuildingProductionModifier::AdjustAllBuildingProductionModifier() {
+    throw "TODO: reconstruct 0x2573c10";
+}
+// XP2 pending 0x23a1690
+const char * c6::production_modifiers::AdjustAllBuildingProductionModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a1690";
+}
+// XP2 pending 0x23a16a0
+void c6::production_modifiers::AdjustAllBuildingProductionModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a16a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllDistrictProductionModifier
+// XP2 pending 0x2430fb0
+c6::production_modifiers::AdjustAllDistrictProductionModifier::~AdjustAllDistrictProductionModifier() {
+    throw "TODO: reconstruct 0x2430fb0";
+}
+// XP2 pending 0x246cb10
+c6::production_modifiers::AdjustAllDistrictProductionModifier::AdjustAllDistrictProductionModifier() {
+    throw "TODO: reconstruct 0x246cb10";
+}
+// XP2 pending 0x2344910
+const char * c6::production_modifiers::AdjustAllDistrictProductionModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x2344910";
+}
+// XP2 pending 0x2344920
+void c6::production_modifiers::AdjustAllDistrictProductionModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2344920";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllDistrictsProduction
+// XP2 pending 0x2430fd0
+c6::production_modifiers::AdjustAllDistrictsProduction::~AdjustAllDistrictsProduction() {
+    throw "TODO: reconstruct 0x2430fd0";
+}
+// XP2 pending 0x246d070
+c6::production_modifiers::AdjustAllDistrictsProduction::AdjustAllDistrictsProduction() {
+    throw "TODO: reconstruct 0x246d070";
+}
+// XP2 pending 0x23449f0
+const char * c6::production_modifiers::AdjustAllDistrictsProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23449f0";
+}
+// XP2 pending 0x2344a00
+void c6::production_modifiers::AdjustAllDistrictsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2344a00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllProjectsProduction
+// XP2 pending 0x2430ff0
+c6::production_modifiers::AdjustAllProjectsProduction::~AdjustAllProjectsProduction() {
+    throw "TODO: reconstruct 0x2430ff0";
+}
+// XP2 pending 0x246d5d0
+c6::production_modifiers::AdjustAllProjectsProduction::AdjustAllProjectsProduction() {
+    throw "TODO: reconstruct 0x246d5d0";
+}
+// XP2 pending 0x2344c00
+const char * c6::production_modifiers::AdjustAllProjectsProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x2344c00";
+}
+// XP2 pending 0x2344c10
+void c6::production_modifiers::AdjustAllProjectsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2344c10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllUnitProductionModifier
+// XP2 pending 0x2435850
+c6::production_modifiers::AdjustAllUnitProductionModifier::~AdjustAllUnitProductionModifier() {
+    throw "TODO: reconstruct 0x2435850";
+}
+// XP2 pending 0x25746d0
+c6::production_modifiers::AdjustAllUnitProductionModifier::AdjustAllUnitProductionModifier() {
+    throw "TODO: reconstruct 0x25746d0";
+}
+// XP2 pending 0x23a1960
+const char * c6::production_modifiers::AdjustAllUnitProductionModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a1960";
+}
+// XP2 pending 0x23a1970
+void c6::production_modifiers::AdjustAllUnitProductionModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a1970";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBuildingProduction
+// XP2 pending 0x2431050
+c6::production_modifiers::AdjustBuildingProduction::~AdjustBuildingProduction() {
+    throw "TODO: reconstruct 0x2431050";
+}
+// XP2 pending 0x2431080
+c6::production_modifiers::AdjustBuildingProduction::~AdjustBuildingProduction() {
+    throw "TODO: reconstruct 0x2431080";
+}
+// XP2 pending 0x246e630
+c6::production_modifiers::AdjustBuildingProduction::AdjustBuildingProduction() {
+    throw "TODO: reconstruct 0x246e630";
+}
+// XP2 pending 0x2344f80
+const char * c6::production_modifiers::AdjustBuildingProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x2344f80";
+}
+// XP2 pending 0x2344f90
+void c6::production_modifiers::AdjustBuildingProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2344f90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction
+// XP2 pending 0x2431140
+c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::~AdjustCityAllMilitaryUnitsProduction() {
+    throw "TODO: reconstruct 0x2431140";
+}
+// XP2 pending 0x2431170
+c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::~AdjustCityAllMilitaryUnitsProduction() {
+    throw "TODO: reconstruct 0x2431170";
+}
+// XP2 pending 0x2470710
+c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::AdjustCityAllMilitaryUnitsProduction() {
+    throw "TODO: reconstruct 0x2470710";
+}
+// XP2 pending 0x23459d0
+const char * c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23459d0";
+}
+// XP2 pending 0x23459e0
+void c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23459e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityCorpsArmyProduction
+// XP2 pending 0x2431210
+c6::production_modifiers::AdjustCityCorpsArmyProduction::~AdjustCityCorpsArmyProduction() {
+    throw "TODO: reconstruct 0x2431210";
+}
+// XP2 pending 0x2431240
+c6::production_modifiers::AdjustCityCorpsArmyProduction::~AdjustCityCorpsArmyProduction() {
+    throw "TODO: reconstruct 0x2431240";
+}
+// XP2 pending 0x2472220
+c6::production_modifiers::AdjustCityCorpsArmyProduction::AdjustCityCorpsArmyProduction() {
+    throw "TODO: reconstruct 0x2472220";
+}
+// XP2 pending 0x23463a0
+const char * c6::production_modifiers::AdjustCityCorpsArmyProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23463a0";
+}
+// XP2 pending 0x23463b0
+void c6::production_modifiers::AdjustCityCorpsArmyProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23463b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityExtraDistricts
+// XP2 pending 0x2431280
+c6::production_modifiers::AdjustCityExtraDistricts::~AdjustCityExtraDistricts() {
+    throw "TODO: reconstruct 0x2431280";
+}
+// XP2 pending 0x2472cf0
+c6::production_modifiers::AdjustCityExtraDistricts::AdjustCityExtraDistricts() {
+    throw "TODO: reconstruct 0x2472cf0";
+}
+// XP2 pending 0x23468a0
+const char * c6::production_modifiers::AdjustCityExtraDistricts::GetTypeName() {
+    throw "TODO: reconstruct 0x23468a0";
+}
+// XP2 pending 0x23468b0
+void c6::production_modifiers::AdjustCityExtraDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23468b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityProductionBuilding
+// XP2 pending 0x24313c0
+c6::production_modifiers::AdjustCityProductionBuilding::~AdjustCityProductionBuilding() {
+    throw "TODO: reconstruct 0x24313c0";
+}
+// XP2 pending 0x24762e0
+c6::production_modifiers::AdjustCityProductionBuilding::AdjustCityProductionBuilding() {
+    throw "TODO: reconstruct 0x24762e0";
+}
+// XP2 pending 0x2347410
+const char * c6::production_modifiers::AdjustCityProductionBuilding::GetTypeName() {
+    throw "TODO: reconstruct 0x2347410";
+}
+// XP2 pending 0x23474a0
+void c6::production_modifiers::AdjustCityProductionBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23474a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityProductionDistrict
+// XP2 pending 0x24313e0
+c6::production_modifiers::AdjustCityProductionDistrict::~AdjustCityProductionDistrict() {
+    throw "TODO: reconstruct 0x24313e0";
+}
+// XP2 pending 0x2476840
+c6::production_modifiers::AdjustCityProductionDistrict::AdjustCityProductionDistrict() {
+    throw "TODO: reconstruct 0x2476840";
+}
+// XP2 pending 0x23474f0
+const char * c6::production_modifiers::AdjustCityProductionDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x23474f0";
+}
+// XP2 pending 0x2347500
+void c6::production_modifiers::AdjustCityProductionDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347500";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityProductionUnit
+// XP2 pending 0x2431400
+c6::production_modifiers::AdjustCityProductionUnit::~AdjustCityProductionUnit() {
+    throw "TODO: reconstruct 0x2431400";
+}
+// XP2 pending 0x2476da0
+c6::production_modifiers::AdjustCityProductionUnit::AdjustCityProductionUnit() {
+    throw "TODO: reconstruct 0x2476da0";
+}
+// XP2 pending 0x23475d0
+const char * c6::production_modifiers::AdjustCityProductionUnit::GetTypeName() {
+    throw "TODO: reconstruct 0x23475d0";
+}
+// XP2 pending 0x23475e0
+void c6::production_modifiers::AdjustCityProductionUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23475e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier
+// XP2 pending 0x2437750
+c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::~AdjustCityStrategicResourceRequirementModifier() {
+    throw "TODO: reconstruct 0x2437750";
+}
+// XP2 pending 0x25eda60
+c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::AdjustCityStrategicResourceRequirementModifier() {
+    throw "TODO: reconstruct 0x25eda60";
+}
+// XP2 pending 0x23cf3c0
+const char * c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf3c0";
+}
+// XP2 pending 0x23cf3d0
+void c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf3d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction
+// XP2 pending 0x2437850
+c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::~AdjustDistrictAdjacentNaturalWonderProduction() {
+    throw "TODO: reconstruct 0x2437850";
+}
+// XP2 pending 0x25f0560
+c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::AdjustDistrictAdjacentNaturalWonderProduction() {
+    throw "TODO: reconstruct 0x25f0560";
+}
+// XP2 pending 0x23cfcc0
+const char * c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23cfcc0";
+}
+// XP2 pending 0x23cfcd0
+void c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cfcd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictBuildingProduction
+// XP2 pending 0x2437890
+c6::production_modifiers::AdjustDistrictBuildingProduction::~AdjustDistrictBuildingProduction() {
+    throw "TODO: reconstruct 0x2437890";
+}
+// XP2 pending 0x25f1020
+c6::production_modifiers::AdjustDistrictBuildingProduction::AdjustDistrictBuildingProduction() {
+    throw "TODO: reconstruct 0x25f1020";
+}
+// XP2 pending 0x23cff10
+const char * c6::production_modifiers::AdjustDistrictBuildingProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23cff10";
+}
+// XP2 pending 0x23cff20
+void c6::production_modifiers::AdjustDistrictBuildingProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cff20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictPrereq
+// XP2 pending 0x24378b0
+c6::production_modifiers::AdjustDistrictPrereq::~AdjustDistrictPrereq() {
+    throw "TODO: reconstruct 0x24378b0";
+}
+// XP2 pending 0x25f1580
+c6::production_modifiers::AdjustDistrictPrereq::AdjustDistrictPrereq() {
+    throw "TODO: reconstruct 0x25f1580";
+}
+// XP2 pending 0x23d0050
+const char * c6::production_modifiers::AdjustDistrictPrereq::GetTypeName() {
+    throw "TODO: reconstruct 0x23d0050";
+}
+// XP2 pending 0x23d0060
+void c6::production_modifiers::AdjustDistrictPrereq::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d0060";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictProduction
+// XP2 pending 0x2431960
+c6::production_modifiers::AdjustDistrictProduction::~AdjustDistrictProduction() {
+    throw "TODO: reconstruct 0x2431960";
+}
+// XP2 pending 0x2483950
+c6::production_modifiers::AdjustDistrictProduction::AdjustDistrictProduction() {
+    throw "TODO: reconstruct 0x2483950";
+}
+// XP2 pending 0x234a880
+const char * c6::production_modifiers::AdjustDistrictProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x234a880";
+}
+// XP2 pending 0x234a890
+void c6::production_modifiers::AdjustDistrictProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234a890";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustExtraUnitCopy
+// XP2 pending 0x2488490
+c6::production_modifiers::AdjustExtraUnitCopy::AdjustExtraUnitCopy() {
+    throw "TODO: reconstruct 0x2488490";
+}
+// XP2 pending 0x2431b50
+c6::production_modifiers::AdjustExtraUnitCopy::~AdjustExtraUnitCopy() {
+    throw "TODO: reconstruct 0x2431b50";
+}
+// XP2 pending 0x2431b60
+c6::production_modifiers::AdjustExtraUnitCopy::~AdjustExtraUnitCopy() {
+    throw "TODO: reconstruct 0x2431b60";
+}
+// XP2 pending 0x234b890
+const char * c6::production_modifiers::AdjustExtraUnitCopy::GetTypeName() {
+    throw "TODO: reconstruct 0x234b890";
+}
+// XP2 pending 0x234b8a0
+void c6::production_modifiers::AdjustExtraUnitCopy::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234b8a0";
+}
+// XP2 pending 0x234baf0
+void c6::production_modifiers::AdjustExtraUnitCopy::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x234baf0";
+}
+// XP2 pending 0x234bb00
+bool c6::production_modifiers::AdjustExtraUnitCopy::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+    throw "TODO: reconstruct 0x234bb00";
+}
+// XP2 pending 0x234bb10
+bool c6::production_modifiers::AdjustExtraUnitCopy::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const {
+    throw "TODO: reconstruct 0x234bb10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustExtraUnitCopyTag
+// XP2 pending 0x2488a10
+c6::production_modifiers::AdjustExtraUnitCopyTag::AdjustExtraUnitCopyTag() {
+    throw "TODO: reconstruct 0x2488a10";
+}
+// XP2 pending 0x2431bb0
+c6::production_modifiers::AdjustExtraUnitCopyTag::~AdjustExtraUnitCopyTag() {
+    throw "TODO: reconstruct 0x2431bb0";
+}
+// XP2 pending 0x2431bd0
+c6::production_modifiers::AdjustExtraUnitCopyTag::~AdjustExtraUnitCopyTag() {
+    throw "TODO: reconstruct 0x2431bd0";
+}
+// XP2 pending 0x234bb20
+const char * c6::production_modifiers::AdjustExtraUnitCopyTag::GetTypeName() {
+    throw "TODO: reconstruct 0x234bb20";
+}
+// XP2 pending 0x234bb30
+void c6::production_modifiers::AdjustExtraUnitCopyTag::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234bb30";
+}
+// XP2 pending 0x234bf40
+void c6::production_modifiers::AdjustExtraUnitCopyTag::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x234bf40";
+}
+// XP2 pending 0x234bf50
+bool c6::production_modifiers::AdjustExtraUnitCopyTag::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+    throw "TODO: reconstruct 0x234bf50";
+}
+// XP2 pending 0x234bf60
+bool c6::production_modifiers::AdjustExtraUnitCopyTag::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const {
+    throw "TODO: reconstruct 0x234bf60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerBanCityProduction
+// XP2 pending 0x2437c80
+c6::production_modifiers::AdjustPlayerBanCityProduction::~AdjustPlayerBanCityProduction() {
+    throw "TODO: reconstruct 0x2437c80";
+}
+// XP2 pending 0x25fb430
+c6::production_modifiers::AdjustPlayerBanCityProduction::AdjustPlayerBanCityProduction() {
+    throw "TODO: reconstruct 0x25fb430";
+}
+// XP2 pending 0x23d2800
+const char * c6::production_modifiers::AdjustPlayerBanCityProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23d2800";
+}
+// XP2 pending 0x23d2810
+void c6::production_modifiers::AdjustPlayerBanCityProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d2810";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerBuffUnitProductionYield
+// XP2 pending 0x2437d20
+c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::~AdjustPlayerBuffUnitProductionYield() {
+    throw "TODO: reconstruct 0x2437d20";
+}
+// XP2 pending 0x25fcf10
+c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::AdjustPlayerBuffUnitProductionYield() {
+    throw "TODO: reconstruct 0x25fcf10";
+}
+// XP2 pending 0x23d2e10
+const char * c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::GetTypeName() {
+    throw "TODO: reconstruct 0x23d2e10";
+}
+// XP2 pending 0x23d2e20
+void c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d2e20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerUnitProjectPercent
+// XP2 pending 0x2436390
+c6::production_modifiers::AdjustPlayerUnitProjectPercent::~AdjustPlayerUnitProjectPercent() {
+    throw "TODO: reconstruct 0x2436390";
+}
+// XP2 pending 0x2590c50
+c6::production_modifiers::AdjustPlayerUnitProjectPercent::AdjustPlayerUnitProjectPercent() {
+    throw "TODO: reconstruct 0x2590c50";
+}
+// XP2 pending 0x23a82e0
+const char * c6::production_modifiers::AdjustPlayerUnitProjectPercent::GetTypeName() {
+    throw "TODO: reconstruct 0x23a82e0";
+}
+// XP2 pending 0x23a82f0
+void c6::production_modifiers::AdjustPlayerUnitProjectPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a82f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerUnitWonderPercent
+// XP2 pending 0x24325f0
+c6::production_modifiers::AdjustPlayerUnitWonderPercent::~AdjustPlayerUnitWonderPercent() {
+    throw "TODO: reconstruct 0x24325f0";
+}
+// XP2 pending 0x24a2ce0
+c6::production_modifiers::AdjustPlayerUnitWonderPercent::AdjustPlayerUnitWonderPercent() {
+    throw "TODO: reconstruct 0x24a2ce0";
+}
+// XP2 pending 0x2351f60
+const char * c6::production_modifiers::AdjustPlayerUnitWonderPercent::GetTypeName() {
+    throw "TODO: reconstruct 0x2351f60";
+}
+// XP2 pending 0x2351f70
+void c6::production_modifiers::AdjustPlayerUnitWonderPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351f70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustProjectProduction
+// XP2 pending 0x24363d0
+c6::production_modifiers::AdjustProjectProduction::~AdjustProjectProduction() {
+    throw "TODO: reconstruct 0x24363d0";
+}
+// XP2 pending 0x2591750
+c6::production_modifiers::AdjustProjectProduction::AdjustProjectProduction() {
+    throw "TODO: reconstruct 0x2591750";
+}
+// XP2 pending 0x23a84d0
+const char * c6::production_modifiers::AdjustProjectProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23a84d0";
+}
+// XP2 pending 0x23a84e0
+void c6::production_modifiers::AdjustProjectProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a84e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRiverDistrictProduction
+// XP2 pending 0x2432960
+c6::production_modifiers::AdjustRiverDistrictProduction::~AdjustRiverDistrictProduction() {
+    throw "TODO: reconstruct 0x2432960";
+}
+// XP2 pending 0x24aaf20
+c6::production_modifiers::AdjustRiverDistrictProduction::AdjustRiverDistrictProduction() {
+    throw "TODO: reconstruct 0x24aaf20";
+}
+// XP2 pending 0x2353ec0
+const char * c6::production_modifiers::AdjustRiverDistrictProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x2353ec0";
+}
+// XP2 pending 0x2353ed0
+void c6::production_modifiers::AdjustRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2353ed0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRiverWonderProduction
+// XP2 pending 0x2432980
+c6::production_modifiers::AdjustRiverWonderProduction::~AdjustRiverWonderProduction() {
+    throw "TODO: reconstruct 0x2432980";
+}
+// XP2 pending 0x24ab480
+c6::production_modifiers::AdjustRiverWonderProduction::AdjustRiverWonderProduction() {
+    throw "TODO: reconstruct 0x24ab480";
+}
+// XP2 pending 0x2353fa0
+const char * c6::production_modifiers::AdjustRiverWonderProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x2353fa0";
+}
+// XP2 pending 0x2353fb0
+void c6::production_modifiers::AdjustRiverWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2353fb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSpaceRaceProjectsProduction
+// XP2 pending 0x24329a0
+c6::production_modifiers::AdjustSpaceRaceProjectsProduction::~AdjustSpaceRaceProjectsProduction() {
+    throw "TODO: reconstruct 0x24329a0";
+}
+// XP2 pending 0x24ab9e0
+c6::production_modifiers::AdjustSpaceRaceProjectsProduction::AdjustSpaceRaceProjectsProduction() {
+    throw "TODO: reconstruct 0x24ab9e0";
+}
+// XP2 pending 0x2354080
+const char * c6::production_modifiers::AdjustSpaceRaceProjectsProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x2354080";
+}
+// XP2 pending 0x2354090
+void c6::production_modifiers::AdjustSpaceRaceProjectsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2354090";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitDomainProduction
+// XP2 pending 0x2432db0
+c6::production_modifiers::AdjustUnitDomainProduction::~AdjustUnitDomainProduction() {
+    throw "TODO: reconstruct 0x2432db0";
+}
+// XP2 pending 0x2432de0
+c6::production_modifiers::AdjustUnitDomainProduction::~AdjustUnitDomainProduction() {
+    throw "TODO: reconstruct 0x2432de0";
+}
+// XP2 pending 0x24b51f0
+c6::production_modifiers::AdjustUnitDomainProduction::AdjustUnitDomainProduction() {
+    throw "TODO: reconstruct 0x24b51f0";
+}
+// XP2 pending 0x2356aa0
+const char * c6::production_modifiers::AdjustUnitDomainProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x2356aa0";
+}
+// XP2 pending 0x2356ab0
+void c6::production_modifiers::AdjustUnitDomainProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2356ab0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitProduction
+// XP2 pending 0x24c59c0
+c6::production_modifiers::AdjustUnitProduction::AdjustUnitProduction() {
+    throw "TODO: reconstruct 0x24c59c0";
+}
+// XP2 pending 0x2433520
+c6::production_modifiers::AdjustUnitProduction::~AdjustUnitProduction() {
+    throw "TODO: reconstruct 0x2433520";
+}
+// XP2 pending 0x2433550
+c6::production_modifiers::AdjustUnitProduction::~AdjustUnitProduction() {
+    throw "TODO: reconstruct 0x2433550";
+}
+// XP2 pending 0x235a210
+const char * c6::production_modifiers::AdjustUnitProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x235a210";
+}
+// XP2 pending 0x235a220
+void c6::production_modifiers::AdjustUnitProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235a220";
+}
+// XP2 pending 0x235a810
+void c6::production_modifiers::AdjustUnitProduction::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x235a810";
+}
+// XP2 pending 0x235a820
+bool c6::production_modifiers::AdjustUnitProduction::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+    throw "TODO: reconstruct 0x235a820";
+}
+// XP2 pending 0x235a830
+bool c6::production_modifiers::AdjustUnitProduction::GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const {
+    throw "TODO: reconstruct 0x235a830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitTagEraProduction
+// XP2 pending 0x2433770
+c6::production_modifiers::AdjustUnitTagEraProduction::~AdjustUnitTagEraProduction() {
+    throw "TODO: reconstruct 0x2433770";
+}
+// XP2 pending 0x24337a0
+c6::production_modifiers::AdjustUnitTagEraProduction::~AdjustUnitTagEraProduction() {
+    throw "TODO: reconstruct 0x24337a0";
+}
+// XP2 pending 0x24ca5f0
+c6::production_modifiers::AdjustUnitTagEraProduction::AdjustUnitTagEraProduction() {
+    throw "TODO: reconstruct 0x24ca5f0";
+}
+// XP2 pending 0x235b940
+const char * c6::production_modifiers::AdjustUnitTagEraProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x235b940";
+}
+// XP2 pending 0x235b950
+void c6::production_modifiers::AdjustUnitTagEraProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235b950";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustValidFeaturesDistricts
+// XP2 pending 0x2433840
+c6::production_modifiers::AdjustValidFeaturesDistricts::~AdjustValidFeaturesDistricts() {
+    throw "TODO: reconstruct 0x2433840";
+}
+// XP2 pending 0x24cc0e0
+c6::production_modifiers::AdjustValidFeaturesDistricts::AdjustValidFeaturesDistricts() {
+    throw "TODO: reconstruct 0x24cc0e0";
+}
+// XP2 pending 0x235c260
+const char * c6::production_modifiers::AdjustValidFeaturesDistricts::GetTypeName() {
+    throw "TODO: reconstruct 0x235c260";
+}
+// XP2 pending 0x235c270
+void c6::production_modifiers::AdjustValidFeaturesDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235c270";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction
+// XP2 pending 0x24386e0
+c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::~AdjustWonderAdjacentNaturalWonderProduction() {
+    throw "TODO: reconstruct 0x24386e0";
+}
+// XP2 pending 0x2615e60
+c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::AdjustWonderAdjacentNaturalWonderProduction() {
+    throw "TODO: reconstruct 0x2615e60";
+}
+// XP2 pending 0x23d8860
+const char * c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23d8860";
+}
+// XP2 pending 0x23d8870
+void c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8870";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustWonderEraProduction
+// XP2 pending 0x24338c0
+c6::production_modifiers::AdjustWonderEraProduction::~AdjustWonderEraProduction() {
+    throw "TODO: reconstruct 0x24338c0";
+}
+// XP2 pending 0x24cd660
+c6::production_modifiers::AdjustWonderEraProduction::AdjustWonderEraProduction() {
+    throw "TODO: reconstruct 0x24cd660";
+}
+// XP2 pending 0x235c700
+const char * c6::production_modifiers::AdjustWonderEraProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x235c700";
+}
+// XP2 pending 0x235c710
+void c6::production_modifiers::AdjustWonderEraProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235c710";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustWonderProduction
+// XP2 pending 0x24338e0
+c6::production_modifiers::AdjustWonderProduction::~AdjustWonderProduction() {
+    throw "TODO: reconstruct 0x24338e0";
+}
+// XP2 pending 0x24cdbc0
+c6::production_modifiers::AdjustWonderProduction::AdjustWonderProduction() {
+    throw "TODO: reconstruct 0x24cdbc0";
+}
+// XP2 pending 0x235cbb0
+const char * c6::production_modifiers::AdjustWonderProduction::GetTypeName() {
+    throw "TODO: reconstruct 0x235cbb0";
+}
+// XP2 pending 0x235cbc0
+void c6::production_modifiers::AdjustWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235cbc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantCityYieldBuildingCreated
+// XP2 pending 0x24343f0
+c6::production_modifiers::GrantCityYieldBuildingCreated::~GrantCityYieldBuildingCreated() {
+    throw "TODO: reconstruct 0x24343f0";
+}
+// XP2 pending 0x24e39a0
+c6::production_modifiers::GrantCityYieldBuildingCreated::GrantCityYieldBuildingCreated() {
+    throw "TODO: reconstruct 0x24e39a0";
+}
+// XP2 pending 0x2369de0
+const char * c6::production_modifiers::GrantCityYieldBuildingCreated::GetTypeName() {
+    throw "TODO: reconstruct 0x2369de0";
+}
+// XP2 pending 0x2369df0
+void c6::production_modifiers::GrantCityYieldBuildingCreated::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369df0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantCityYieldUnitCreated
+// XP2 pending 0x2434410
+c6::production_modifiers::GrantCityYieldUnitCreated::~GrantCityYieldUnitCreated() {
+    throw "TODO: reconstruct 0x2434410";
+}
+// XP2 pending 0x24e3f00
+c6::production_modifiers::GrantCityYieldUnitCreated::GrantCityYieldUnitCreated() {
+    throw "TODO: reconstruct 0x24e3f00";
+}
+// XP2 pending 0x2369f70
+const char * c6::production_modifiers::GrantCityYieldUnitCreated::GetTypeName() {
+    throw "TODO: reconstruct 0x2369f70";
+}
+// XP2 pending 0x2369f80
+void c6::production_modifiers::GrantCityYieldUnitCreated::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369f80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeBuilding
+// XP2 pending 0x2434450
+c6::production_modifiers::GrantFreeBuilding::~GrantFreeBuilding() {
+    throw "TODO: reconstruct 0x2434450";
+}
+// XP2 pending 0x24e49c0
+c6::production_modifiers::GrantFreeBuilding::GrantFreeBuilding() {
+    throw "TODO: reconstruct 0x24e49c0";
+}
+// XP2 pending 0x236a150
+const char * c6::production_modifiers::GrantFreeBuilding::GetTypeName() {
+    throw "TODO: reconstruct 0x236a150";
+}
+// XP2 pending 0x236a160
+void c6::production_modifiers::GrantFreeBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236a160";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeBuildingIgnore
+// XP2 pending 0x2434470
+c6::production_modifiers::GrantFreeBuildingIgnore::~GrantFreeBuildingIgnore() {
+    throw "TODO: reconstruct 0x2434470";
+}
+// XP2 pending 0x24e4f20
+c6::production_modifiers::GrantFreeBuildingIgnore::GrantFreeBuildingIgnore() {
+    throw "TODO: reconstruct 0x24e4f20";
+}
+// XP2 pending 0x236a2d0
+const char * c6::production_modifiers::GrantFreeBuildingIgnore::GetTypeName() {
+    throw "TODO: reconstruct 0x236a2d0";
+}
+// XP2 pending 0x236a2e0
+void c6::production_modifiers::GrantFreeBuildingIgnore::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236a2e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantFreeCheapestBuilding
+// XP2 pending 0x2434490
+c6::production_modifiers::GrantFreeCheapestBuilding::~GrantFreeCheapestBuilding() {
+    throw "TODO: reconstruct 0x2434490";
+}
+// XP2 pending 0x24e5480
+c6::production_modifiers::GrantFreeCheapestBuilding::GrantFreeCheapestBuilding() {
+    throw "TODO: reconstruct 0x24e5480";
+}
+// XP2 pending 0x236a420
+const char * c6::production_modifiers::GrantFreeCheapestBuilding::GetTypeName() {
+    throw "TODO: reconstruct 0x236a420";
+}
+// XP2 pending 0x236a430
+void c6::production_modifiers::GrantFreeCheapestBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236a430";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantProductionInCity
+// XP2 pending 0x2434770
+c6::production_modifiers::GrantProductionInCity::~GrantProductionInCity() {
+    throw "TODO: reconstruct 0x2434770";
+}
+// XP2 pending 0x24ec770
+c6::production_modifiers::GrantProductionInCity::GrantProductionInCity() {
+    throw "TODO: reconstruct 0x24ec770";
+}
+// XP2 pending 0x236c620
+const char * c6::production_modifiers::GrantProductionInCity::GetTypeName() {
+    throw "TODO: reconstruct 0x236c620";
+}
+// XP2 pending 0x236c630
+void c6::production_modifiers::GrantProductionInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236c630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty
+// XP2 pending 0x2434b80
+c6::production_modifiers::PlayerAdjustEnvoysNonSpecialty::~PlayerAdjustEnvoysNonSpecialty() {
+    throw "TODO: reconstruct 0x2434b80";
+}
+// XP2 pending 0x24f5670
+c6::production_modifiers::PlayerAdjustEnvoysNonSpecialty::PlayerAdjustEnvoysNonSpecialty() {
+    throw "TODO: reconstruct 0x24f5670";
+}
+// XP2 pending 0x236fdb0
+const char * c6::production_modifiers::PlayerAdjustEnvoysNonSpecialty::GetTypeName() {
+    throw "TODO: reconstruct 0x236fdb0";
+}
+// XP2 pending 0x236fdc0
+void c6::production_modifiers::PlayerAdjustEnvoysNonSpecialty::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236fdc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed
+// XP2 pending 0x2434bc0
+c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::~PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed() {
+    throw "TODO: reconstruct 0x2434bc0";
+}
+// XP2 pending 0x24f6120
+c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed() {
+    throw "TODO: reconstruct 0x24f6120";
+}
+// XP2 pending 0x236ff90
+const char * c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeName() {
+    throw "TODO: reconstruct 0x236ff90";
+}
+// XP2 pending 0x236ffa0
+void c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236ffa0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept
+// XP2 pending 0x2434be0
+c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::~PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept() {
+    throw "TODO: reconstruct 0x2434be0";
+}
+// XP2 pending 0x24f6680
+c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept() {
+    throw "TODO: reconstruct 0x24f6680";
+}
+// XP2 pending 0x2370010
+const char * c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeName() {
+    throw "TODO: reconstruct 0x2370010";
+}
+// XP2 pending 0x2370020
+void c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2370020";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys
+// XP2 pending 0x2434c20
+c6::production_modifiers::PlayerAdjustSpecificDistrictGrantEnvoys::~PlayerAdjustSpecificDistrictGrantEnvoys() {
+    throw "TODO: reconstruct 0x2434c20";
+}
+// XP2 pending 0x24f7130
+c6::production_modifiers::PlayerAdjustSpecificDistrictGrantEnvoys::PlayerAdjustSpecificDistrictGrantEnvoys() {
+    throw "TODO: reconstruct 0x24f7130";
+}
+// XP2 pending 0x2370220
+const char * c6::production_modifiers::PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeName() {
+    throw "TODO: reconstruct 0x2370220";
+}
+// XP2 pending 0x2370230
+void c6::production_modifiers::PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2370230";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass
+// XP2 pending 0x2434ca0
+c6::production_modifiers::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::~PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass() {
+    throw "TODO: reconstruct 0x2434ca0";
+}
+// XP2 pending 0x24f86b0
+c6::production_modifiers::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass() {
+    throw "TODO: reconstruct 0x24f86b0";
+}
+// XP2 pending 0x23707f0
+const char * c6::production_modifiers::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeName() {
+    throw "TODO: reconstruct 0x23707f0";
+}
+// XP2 pending 0x2370800
+void c6::production_modifiers::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2370800";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerDistrictCreateUnit
+// XP2 pending 0x2434cc0
+c6::production_modifiers::PlayerDistrictCreateUnit::~PlayerDistrictCreateUnit() {
+    throw "TODO: reconstruct 0x2434cc0";
+}
+// XP2 pending 0x24f8c10
+c6::production_modifiers::PlayerDistrictCreateUnit::PlayerDistrictCreateUnit() {
+    throw "TODO: reconstruct 0x24f8c10";
+}
+// XP2 pending 0x2370990
+const char * c6::production_modifiers::PlayerDistrictCreateUnit::GetTypeName() {
+    throw "TODO: reconstruct 0x2370990";
+}
+// XP2 pending 0x23709a0
+void c6::production_modifiers::PlayerDistrictCreateUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23709a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerDistrictCreateYield
+// XP2 pending 0x2434ce0
+c6::production_modifiers::PlayerDistrictCreateYield::~PlayerDistrictCreateYield() {
+    throw "TODO: reconstruct 0x2434ce0";
+}
+// XP2 pending 0x24f9160
+c6::production_modifiers::PlayerDistrictCreateYield::PlayerDistrictCreateYield() {
+    throw "TODO: reconstruct 0x24f9160";
+}
+// XP2 pending 0x2370b40
+const char * c6::production_modifiers::PlayerDistrictCreateYield::GetTypeName() {
+    throw "TODO: reconstruct 0x2370b40";
+}
+// XP2 pending 0x2370b50
+void c6::production_modifiers::PlayerDistrictCreateYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2370b50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerUnitBuildDisabled
+// XP2 pending 0x2436e10
+c6::production_modifiers::PlayerUnitBuildDisabled::~PlayerUnitBuildDisabled() {
+    throw "TODO: reconstruct 0x2436e10";
+}
+// XP2 pending 0x25a24d0
+c6::production_modifiers::PlayerUnitBuildDisabled::PlayerUnitBuildDisabled() {
+    throw "TODO: reconstruct 0x25a24d0";
+}
+// XP2 pending 0x23aec80
+const char * c6::production_modifiers::PlayerUnitBuildDisabled::GetTypeName() {
+    throw "TODO: reconstruct 0x23aec80";
+}
+// XP2 pending 0x23aec90
+void c6::production_modifiers::PlayerUnitBuildDisabled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23aec90";
+}
+#endif // XP2 scaffold

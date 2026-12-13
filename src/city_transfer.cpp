@@ -1624,3 +1624,463 @@ bool CityRules::RemoveDistrict(Record& city, Int district) {
 }
 
 } // namespace c6::city_transfer
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Diplomatic
+// XP2 pending 0x205d5a0
+c6::city_transfer::Diplomacy::Diplomacy() {
+    throw "TODO: reconstruct 0x205d5a0";
+}
+// XP2 pending 0x205e370
+c6::city_transfer::Diplomacy::~Diplomacy() {
+    throw "TODO: reconstruct 0x205e370";
+}
+// XP2 pending 0x205e600
+c6::city_transfer::Diplomacy::~Diplomacy() {
+    throw "TODO: reconstruct 0x205e600";
+}
+// XP2 pending 0x205e620
+void c6::city_transfer::Diplomacy::Initialize(GameCore::Player::Instance * pPlayer) {
+    throw "TODO: reconstruct 0x205e620";
+}
+// XP2 pending 0x2063c40
+void c6::city_transfer::Diplomacy::InitializePostLoad() {
+    throw "TODO: reconstruct 0x2063c40";
+}
+// XP2 pending 0x2063c90
+void c6::city_transfer::Diplomacy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    throw "TODO: reconstruct 0x2063c90";
+}
+// XP2 pending 0x205eab0
+void c6::city_transfer::Diplomacy::Uninitialize() {
+    throw "TODO: reconstruct 0x205eab0";
+}
+// XP2 pending 0x2061330
+void c6::city_transfer::Diplomacy::OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2) {
+    throw "TODO: reconstruct 0x2061330";
+}
+// XP2 pending 0x2061510
+void c6::city_transfer::Diplomacy::ReinitializeStates(const GameCore::Player::Instance * revivedPlayer) {
+    throw "TODO: reconstruct 0x2061510";
+}
+// XP2 pending 0x206f9e0
+GameCore::FixedPoint c6::city_transfer::Diplomacy::GetMinimalForceStrengthToWatch() const {
+    throw "TODO: reconstruct 0x206f9e0";
+}
+// XP2 pending 0x206fa00
+GameCore::FixedPoint c6::city_transfer::Diplomacy::GetMinimalForceStrengthToWorry() const {
+    throw "TODO: reconstruct 0x206fa00";
+}
+// XP2 pending 0x2062b50
+const char * c6::city_transfer::Diplomacy::GetDiplomaticState(GameCore::PlayerTypes player) const {
+    throw "TODO: reconstruct 0x2062b50";
+}
+// XP2 pending 0x2062b70
+int c6::city_transfer::Diplomacy::GetDiplomaticStateIndex(GameCore::PlayerTypes player) const {
+    throw "TODO: reconstruct 0x2062b70";
+}
+// XP2 pending 0x2062b90
+void c6::city_transfer::Diplomacy::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
+    throw "TODO: reconstruct 0x2062b90";
+}
+// XP2 pending 0x2062c10
+void c6::city_transfer::Diplomacy::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility) {
+    throw "TODO: reconstruct 0x2062c10";
+}
+// XP2 pending 0x206fa20
+int c6::city_transfer::Diplomacy::GetDiplomaticScore(GameCore::PlayerTypes player) const {
+    throw "TODO: reconstruct 0x206fa20";
+}
+// XP2 pending 0x206f9a0
+int c6::city_transfer::Diplomacy::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
+    throw "TODO: reconstruct 0x206f9a0";
+}
+// XP2 pending 0x2112e60
+GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference> & c6::city_transfer::Diplomacy::EditAlliancePreferences() {
+    throw "TODO: reconstruct 0x2112e60";
+}
+// XP2 pending 0x208eb70
+GameCore::AI::DiplomaticPreference c6::city_transfer::Diplomacy::GetAllianceDesirability(GameCore::AllianceTypes alliance) const {
+    throw "TODO: reconstruct 0x208eb70";
+}
+// XP2 pending 0x2112ed0
+Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & c6::city_transfer::Diplomacy::EditDiplomaticPreferences() {
+    throw "TODO: reconstruct 0x2112ed0";
+}
+// XP2 pending 0x206d9b0
+GameCore::AI::DiplomaticPreference c6::city_transfer::Diplomacy::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
+    throw "TODO: reconstruct 0x206d9b0";
+}
+// XP2 pending 0x2062ca0
+GameCore::PlayerTypes c6::city_transfer::Diplomacy::GetPlayerId() const {
+    throw "TODO: reconstruct 0x2062ca0";
+}
+// XP2 pending 0x206e300
+const GameCore::Player::Instance * c6::city_transfer::Diplomacy::GetPlayer() const {
+    throw "TODO: reconstruct 0x206e300";
+}
+// XP2 pending 0x2062cb0
+bool c6::city_transfer::Diplomacy::WillUseNukesAgainst(GameCore::PlayerTypes player) const {
+    throw "TODO: reconstruct 0x2062cb0";
+}
+// XP2 pending 0x2062d80
+void c6::city_transfer::Diplomacy::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTypes promise) {
+    throw "TODO: reconstruct 0x2062d80";
+}
+// XP2 pending 0x2063120
+GameCore::FixedPoint c6::city_transfer::Diplomacy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x2063120";
+}
+// XP2 pending 0x2063190
+GameCore::FixedPoint c6::city_transfer::Diplomacy::DealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x2063190";
+}
+// XP2 pending 0x2063230
+void c6::city_transfer::Diplomacy::ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
+    throw "TODO: reconstruct 0x2063230";
+}
+// XP2 pending 0x206f9d0
+bool c6::city_transfer::Diplomacy::WantsToBefriend(GameCore::PlayerTypes player) const {
+    throw "TODO: reconstruct 0x206f9d0";
+}
+// XP2 pending 0x2060290
+GameCore::AI::DiplomaticPreference c6::city_transfer::Diplomacy::GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+    throw "TODO: reconstruct 0x2060290";
+}
+// XP2 pending 0x20628c0
+void c6::city_transfer::Diplomacy::SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::AI::DiplomaticPreference preference) {
+    throw "TODO: reconstruct 0x20628c0";
+}
+// XP2 pending 0x2063290
+GameCore::FixedPoint c6::city_transfer::Diplomacy::GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+    throw "TODO: reconstruct 0x2063290";
+}
+// XP2 pending 0x20629e0
+void c6::city_transfer::Diplomacy::ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount) {
+    throw "TODO: reconstruct 0x20629e0";
+}
+// XP2 pending 0x20632e0
+bool c6::city_transfer::Diplomacy::GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+    throw "TODO: reconstruct 0x20632e0";
+}
+// XP2 pending 0x2063310
+void c6::city_transfer::Diplomacy::ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, bool close) {
+    throw "TODO: reconstruct 0x2063310";
+}
+// XP2 pending 0x206f370
+bool c6::city_transfer::Diplomacy::IsMajorThreat(GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x206f370";
+}
+// XP2 pending 0x208c510
+GameCore::FixedPoint c6::city_transfer::Diplomacy::GetThreatValue(GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x208c510";
+}
+// XP2 pending 0x2063350
+GameCore::PlayerTypes c6::city_transfer::Diplomacy::GetGreatestThreat() const {
+    throw "TODO: reconstruct 0x2063350";
+}
+// XP2 pending 0x20633f0
+int c6::city_transfer::Diplomacy::GetThreatRanking(GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x20633f0";
+}
+// XP2 pending 0x208c540
+int c6::city_transfer::Diplomacy::GetNumMajorsMet() const {
+    throw "TODO: reconstruct 0x208c540";
+}
+// XP2 pending 0x206e1c0
+GameCore::FixedPoint c6::city_transfer::Diplomacy::GetTrustValue(GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x206e1c0";
+}
+// XP2 pending 0x206dcd0
+void c6::city_transfer::Diplomacy::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
+    throw "TODO: reconstruct 0x206dcd0";
+}
+// XP2 pending 0x20634c0
+GameCore::FixedPoint c6::city_transfer::Diplomacy::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x20634c0";
+}
+// XP2 pending 0x2c70430
+void c6::city_transfer::Diplomacy::TrackTradedFavor(int favorAmt) {
+    throw "TODO: reconstruct 0x2c70430";
+}
+// XP2 pending 0x206f310
+int c6::city_transfer::Diplomacy::GetFavorTradedThisTurn() const {
+    throw "TODO: reconstruct 0x206f310";
+}
+// XP2 pending 0x20635a0
+GameCore::AI::DiplomaticThreat c6::city_transfer::Diplomacy::GetOpponentThreatRatingOfMe(GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x20635a0";
+}
+// XP2 pending 0x2063660
+GameCore::AI::DiplomaticTrust c6::city_transfer::Diplomacy::GetOpponentTrustRatingOfMe(GameCore::PlayerTypes opponent) const {
+    throw "TODO: reconstruct 0x2063660";
+}
+// XP2 pending 0x206de90
+const GameCore::AI::ActionEvalVector & c6::city_transfer::Diplomacy::GetDiploActionEvaluators() const {
+    throw "TODO: reconstruct 0x206de90";
+}
+// XP2 pending 0x20a09a0
+GameCore::AI::ActionEvalVector & c6::city_transfer::Diplomacy::EditDiploActionEvaluators() {
+    throw "TODO: reconstruct 0x20a09a0";
+}
+// XP2 pending 0x1fe5120
+bool c6::city_transfer::Diplomacy::HasAnalyzedDiplomaticRelations() const {
+    throw "TODO: reconstruct 0x1fe5120";
+}
+// XP2 pending 0x208ea70
+void c6::city_transfer::Diplomacy::SetTradeWithHuman(bool trade) {
+    throw "TODO: reconstruct 0x208ea70";
+}
+// XP2 pending 0x208ebe0
+bool c6::city_transfer::Diplomacy::GetTradeWithHuman() const {
+    throw "TODO: reconstruct 0x208ebe0";
+}
+// XP2 pending 0x208ec00
+void c6::city_transfer::Diplomacy::ClearRequestedItems() {
+    throw "TODO: reconstruct 0x208ec00";
+}
+// XP2 pending 0x2063730
+bool c6::city_transfer::Diplomacy::IsItemExcluded(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) const {
+    throw "TODO: reconstruct 0x2063730";
+}
+// XP2 pending 0x20637c0
+void c6::city_transfer::Diplomacy::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
+    throw "TODO: reconstruct 0x20637c0";
+}
+// XP2 pending 0x2063900
+void c6::city_transfer::Diplomacy::SetExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
+    throw "TODO: reconstruct 0x2063900";
+}
+// XP2 pending 0x2063960
+GameCore::AI::CityDisposition c6::city_transfer::Diplomacy::DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const {
+    throw "TODO: reconstruct 0x2063960";
+}
+// XP2 pending 0x2063d50
+GameCore::AI::DiplomaticActions c6::city_transfer::Diplomacy::ConvertDealActionToDiplomaticAction(GameCore::Diplomacy::Deal::Item::ActionTypes action) {
+    throw "TODO: reconstruct 0x2063d50";
+}
+// XP2 pending 0x2065eb0
+bool c6::city_transfer::Diplomacy::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1, 0> > & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
+    throw "TODO: reconstruct 0x2065eb0";
+}
+// XP2 pending 0x2067ec0
+bool c6::city_transfer::Diplomacy::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) {
+    throw "TODO: reconstruct 0x2067ec0";
+}
+// XP2 pending 0x2067fd0
+GameCore::Diplomacy::Deal::ProposalAction c6::city_transfer::Diplomacy::ProcessDeal(GameCore::Diplomacy::Deal::ProposalAction eAction, const GameCore::Diplomacy::Deal::Instance & kDeal, bool bIsEvaluation) {
+    throw "TODO: reconstruct 0x2067fd0";
+}
+// XP2 pending 0x20692e0
+GameCore::Diplomacy::Deal::ProposalAction c6::city_transfer::Diplomacy::ProcessAction(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer) {
+    throw "TODO: reconstruct 0x20692e0";
+}
+// XP2 pending 0x2069740
+void c6::city_transfer::Diplomacy::ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Deal::ProposalAction eResult) {
+    throw "TODO: reconstruct 0x2069740";
+}
+// XP2 pending 0x208ec30
+const Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> > & c6::city_transfer::Diplomacy::GetInfluenceModifiers() const {
+    throw "TODO: reconstruct 0x208ec30";
+}
+// XP2 pending 0x2063e00
+GameCore::AI::DiplomaticActions c6::city_transfer::Diplomacy::GetBestAction(const Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0> > & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const {
+    throw "TODO: reconstruct 0x2063e00";
+}
+// XP2 pending 0x2063f10
+GameCore::FixedPoint c6::city_transfer::Diplomacy::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int, eastl::allocator> * invalidDealItems) const {
+    throw "TODO: reconstruct 0x2063f10";
+}
+// XP2 pending 0x20641a0
+GameCore::FixedPoint c6::city_transfer::Diplomacy::EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const {
+    throw "TODO: reconstruct 0x20641a0";
+}
+// XP2 pending 0x20642b0
+GameCore::FixedPoint c6::city_transfer::Diplomacy::EvaluateDealItemConst(const GameCore::Diplomacy::Deal::Item::Instance & item, int & dealValueItem, uint & dealSecondParam, bool isEmergency) const {
+    throw "TODO: reconstruct 0x20642b0";
+}
+// XP2 pending 0x2064fb0
+GameCore::AI::TradeItemDesirability c6::city_transfer::Diplomacy::EvaluateDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & item) const {
+    throw "TODO: reconstruct 0x2064fb0";
+}
+// XP2 pending 0x205ef60
+void c6::city_transfer::Diplomacy::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
+    throw "TODO: reconstruct 0x205ef60";
+}
+// XP2 pending 0x2063bc0
+void c6::city_transfer::Diplomacy::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
+    throw "TODO: reconstruct 0x2063bc0";
+}
+// XP2 pending 0x20617f0
+std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > > c6::city_transfer::Diplomacy::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
+    throw "TODO: reconstruct 0x20617f0";
+}
+// XP2 pending 0x205d390
+void c6::city_transfer::Diplomacy::InitArchive() {
+    throw "TODO: reconstruct 0x205d390";
+}
+// XP2 pending 0x205c360
+void c6::city_transfer::Diplomacy::InitializeLists(const GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x205c360";
+}
+// XP2 pending 0x2060b70
+GameCore::AI::OffTurnProcessingStatus c6::city_transfer::Diplomacy::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
+    throw "TODO: reconstruct 0x2060b70";
+}
+// XP2 pending 0x20612d0
+bool c6::city_transfer::Diplomacy::ReceiveContract(GameCore::AI::Control::Handle & contract) {
+    throw "TODO: reconstruct 0x20612d0";
+}
+// XP2 pending 0x2060870
+void c6::city_transfer::Diplomacy::AnalyzeDiplomaticPartners() {
+    throw "TODO: reconstruct 0x2060870";
+}
+// XP2 pending 0x2060e10
+void c6::city_transfer::Diplomacy::CalculateThreatAndTrust() {
+    throw "TODO: reconstruct 0x2060e10";
+}
+// XP2 pending 0x2061e30
+void c6::city_transfer::Diplomacy::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
+    throw "TODO: reconstruct 0x2061e30";
+}
+// XP2 pending 0x2061ef0
+void c6::city_transfer::Diplomacy::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
+    throw "TODO: reconstruct 0x2061ef0";
+}
+// XP2 pending 0x2061fb0
+void c6::city_transfer::Diplomacy::OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance &) {
+    throw "TODO: reconstruct 0x2061fb0";
+}
+// XP2 pending 0x2062020
+void c6::city_transfer::Diplomacy::OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Item::Instance &) {
+    throw "TODO: reconstruct 0x2062020";
+}
+// XP2 pending 0x2062070
+void c6::city_transfer::Diplomacy::OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    throw "TODO: reconstruct 0x2062070";
+}
+// XP2 pending 0x20620f0
+void c6::city_transfer::Diplomacy::OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    throw "TODO: reconstruct 0x20620f0";
+}
+// XP2 pending 0x2062170
+void c6::city_transfer::Diplomacy::OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    throw "TODO: reconstruct 0x2062170";
+}
+// XP2 pending 0x2062230
+void c6::city_transfer::Diplomacy::OnDeclaredFriendEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    throw "TODO: reconstruct 0x2062230";
+}
+// XP2 pending 0x20622b0
+void c6::city_transfer::Diplomacy::OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, uint c) {
+    throw "TODO: reconstruct 0x20622b0";
+}
+// XP2 pending 0x2062330
+void c6::city_transfer::Diplomacy::OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, uint c) {
+    throw "TODO: reconstruct 0x2062330";
+}
+// XP2 pending 0x20623f0
+void c6::city_transfer::Diplomacy::OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int oldState, int newState) {
+    throw "TODO: reconstruct 0x20623f0";
+}
+// XP2 pending 0x2062500
+void c6::city_transfer::Diplomacy::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason) {
+    throw "TODO: reconstruct 0x2062500";
+}
+// XP2 pending 0x2062510
+void c6::city_transfer::Diplomacy::OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+    throw "TODO: reconstruct 0x2062510";
+}
+// XP2 pending 0x2062670
+void c6::city_transfer::Diplomacy::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+    throw "TODO: reconstruct 0x2062670";
+}
+// XP2 pending 0x2062a30
+void c6::city_transfer::Diplomacy::OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+    throw "TODO: reconstruct 0x2062a30";
+}
+// XP2 pending 0x205fd60
+void c6::city_transfer::Diplomacy::AdjustAllianceCosts() {
+    throw "TODO: reconstruct 0x205fd60";
+}
+// XP2 pending 0x2065630
+GameCore::Diplomacy::Deal::ItemArray c6::city_transfer::Diplomacy::GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const {
+    throw "TODO: reconstruct 0x2065630";
+}
+// XP2 pending 0x20602e0
+void c6::city_transfer::Diplomacy::LogDiplomaticScores() {
+    throw "TODO: reconstruct 0x20602e0";
+}
+// XP2 pending 0x20605d0
+void c6::city_transfer::Diplomacy::LogActionScores() {
+    throw "TODO: reconstruct 0x20605d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::Destroy
+// XP2 pending 0x281a550
+c6::city_transfer::Destroy::~Destroy() {
+    throw "TODO: reconstruct 0x281a550";
+}
+// XP2 pending 0x2819af0
+void c6::city_transfer::Destroy::Register() {
+    throw "TODO: reconstruct 0x2819af0";
+}
+// XP2 pending 0x2819b20
+GameCore::City::Commands::Destroy * c6::city_transfer::Destroy::Create() {
+    throw "TODO: reconstruct 0x2819b20";
+}
+// XP2 pending 0x2819b60
+c6::city_transfer::Destroy::Destroy() {
+    throw "TODO: reconstruct 0x2819b60";
+}
+// XP2 pending 0x281a580
+c6::city_transfer::Destroy::ClassParameters * c6::city_transfer::Destroy::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281a580";
+}
+// XP2 pending 0x281a590
+const c6::city_transfer::Destroy::ClassParameters * c6::city_transfer::Destroy::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281a590";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::XP1::Destroy
+// XP2 pending 0x2820640
+GameCore::City::Commands::XP1::Destroy::~Destroy() {
+    throw "TODO: reconstruct 0x2820640";
+}
+// XP2 pending 0x281ff30
+GameCore::City::Commands::XP1::Destroy * GameCore::City::Commands::XP1::Destroy::Create() {
+    throw "TODO: reconstruct 0x281ff30";
+}
+// XP2 pending 0x281ffa0
+GameCore::City::Commands::XP1::Destroy::Destroy() {
+    throw "TODO: reconstruct 0x281ffa0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Manager
+// XP2 pending 0x28bc470
+FAutoArchive * GameCore::City::Manager::CreateCity(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    throw "TODO: reconstruct 0x28bc470";
+}
+// XP2 pending 0x28bc500
+bool GameCore::City::Manager::DestroyCity(FAutoArchiveHeader & destroyArchive) {
+    throw "TODO: reconstruct 0x28bc500";
+}
+// XP2 pending 0x28bc600
+FAutoArchive * GameCore::City::Manager::CreateDistrict(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    throw "TODO: reconstruct 0x28bc600";
+}
+// XP2 pending 0x28bc690
+bool GameCore::City::Manager::DestroyDistrict(FAutoArchiveHeader & destroyArchive) {
+    throw "TODO: reconstruct 0x28bc690";
+}
+// XP2 pending 0x28ba220
+uint GameCore::City::Manager::GetNumOriginalAICities(bool neverHuman) {
+    throw "TODO: reconstruct 0x28ba220";
+}
+#endif // XP2 scaffold

@@ -81,6 +81,23 @@ struct RuleManager {
     void UninitializeRules();
     void Initialize();
     void Uninitialize();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Manager
+public:
+    // XP2 declaration 0x2bec830
+    RuleManager();
+    // XP2 declaration 0x2bec250
+    // XP2 declaration 0x2bec2a0
+    virtual ~RuleManager();  // virtual slot 0
+    // XP2 declaration 0x2bec650
+    static void Create();
+    // XP2 declaration 0x2bec6a0  stock game-access
+    static GameCore::Rules::Manager & Get();
+    // XP2 declaration 0x2bec6b0
+    static void Set(GameCore::Rules::Manager * pkInstance);
+#endif // XP2 scaffold
 };
 
 struct CorePlayerComponent : Component {
@@ -93,6 +110,13 @@ struct CorePlayerComponent : Component {
 struct PlayerComponent : CorePlayerComponent {
     PlayerComponent();
     ~PlayerComponent() override;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Component::IInstance
+public:
+    // XP2 declaration 0x2a65390
+    virtual ~PlayerComponent();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct PlayerComponents {
@@ -112,6 +136,13 @@ struct PlayerComponents {
     [[nodiscard]] Component* EditAIComponentByIndex(Hash);
     void AddComponent(std::unique_ptr<Component>);
     void AddAIComponent(std::unique_ptr<Component>);
+
+#if 0 // XP2 scaffold
+// GameCore::Player::IInstance
+public:
+    // XP2 declaration 0x2b1c630
+    virtual ~PlayerComponents();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct PlayerManager {
@@ -163,6 +194,13 @@ struct Map {
 struct XP2Map final : Map {
     explicit XP2Map(Game&);
     void RegisterComponents() override;
+
+#if 0 // XP2 scaffold
+// GameCore::XP2::Map::Instance
+public:
+    // XP2 declaration 0x2d7b7c0
+    virtual ~XP2Map();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Context {
@@ -172,6 +210,26 @@ struct Context {
 
 struct XP2Context : Context {
     void RegisterComponents(Hash) override;
+
+#if 0 // XP2 scaffold
+// GameCore::XP2::Context::Instance
+public:
+    // XP2 declaration 0x2d76b50
+    virtual ~XP2Context();  // virtual slot 0
+    // XP2 declaration 0x2d769b0
+    XP2Context();
+    // XP2 declaration 0x2d76ad0
+    virtual Types::GUID GetDLLGUID() const;  // virtual slot 17
+    // XP2 declaration 0x2d76ae0
+    virtual const char * GetDLLVersion() const;  // virtual slot 18
+    // XP2 declaration 0x2d76af0
+    virtual void GetSerializationVersion(uint * puiMajor, uint * puiMinor, const char ** ppszExtended) const;  // virtual slot 19
+protected:
+    // XP2 declaration 0x2d769d0
+    virtual GameCore::Game::Instance * CreateGame();  // virtual slot 20
+    // XP2 declaration 0x2d76a50
+    virtual GameCore::Cache::Context::Instance * CreateCacheContext();  // virtual slot 24
+#endif // XP2 scaffold
 };
 
 struct GameComponents {
@@ -237,6 +295,65 @@ struct XP2Game final : Game {
     PlayerManager& CreatePlayerManager() override;
     std::unique_ptr<Map> CreateMap() override;
     void RegisterComponents() override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::XP2::Game::Instance
+public:
+    // XP2 declaration 0x2d787c0
+    virtual ~XP2Game();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::components
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Manager::Entry
+namespace GameCore::Rules {
+struct Manager::Entry {
+public:
+    // XP2 declaration 0x2bec810
+    ~Entry();
+    // XP2 declaration 0x2becb40
+    Entry(GameCore::Rules::Manager::Entry &&);
+    // XP2 declaration 0x2becd80
+    Entry(const GameCore::Rules::Manager::Entry &);
+    GameCore::Rules::IInstance * m_pkRule;  // offset 0x0
+    uint m_uiID;  // offset 0x8
+    String::BasicA m_szID;  // offset 0x10
+    GameCore::Rules::CreateRuleFunc m_kCreator;  // offset 0x20
+    // XP2 declaration 0x2bec7e0
+    Entry();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Yields::Instance
+namespace GameCore::Rules::Yields {
+class Instance : public GameCore::Rules::Yields::Shared::Instance, public GameCore::Rules::IInstance {
+public:
+    // XP2 declaration 0x2bf6ba0
+    virtual ~Instance();  // virtual slot 0
+    // XP2 declaration 0x2bf5a30
+    Instance();
+    // XP2 declaration 0x2bf5a00
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bf5a20
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2bf6bc0
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2bf5aa0
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2bf5a60
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2bf5a70
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+    // XP2 declaration 0x2bf6880
+    int GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield);
+protected:
+    uint m_uiLastReadVersion;  // offset 0x8
+};
+}
+#endif // XP2 scaffold

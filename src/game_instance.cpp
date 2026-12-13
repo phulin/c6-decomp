@@ -141,3 +141,31 @@ Game::~Game() {
 }
 
 } // namespace c6::components
+
+#if 0 // XP2 scaffold
+// GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink
+// XP2 pending 0x268eb20
+GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::SignalLink(const GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::CallbackFunction & cbf) {
+    throw "TODO: reconstruct 0x268eb20";
+}
+// XP2 pending 0x268ed70
+GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::~SignalLink() {
+    throw "TODO: reconstruct 0x268ed70";
+}
+// XP2 pending 0x268eb40
+void GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::Inc_Ref() {
+    throw "TODO: reconstruct 0x268eb40";
+}
+// XP2 pending 0x268ed00
+void GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::Dec_Ref() {
+    throw "TODO: reconstruct 0x268ed00";
+}
+// XP2 pending 0x268ed30
+void GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::Unlink() {
+    throw "TODO: reconstruct 0x268ed30";
+}
+// XP2 pending 0x2695e80
+size_t GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::AddBefore(const GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::CallbackFunction & callback) {
+    throw "TODO: reconstruct 0x2695e80";
+}
+#endif // XP2 scaffold

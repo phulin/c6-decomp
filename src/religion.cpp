@@ -1205,3 +1205,271 @@ void CityReligion::RecomputeNextReligion(const GameReligion& game) {
 }
 
 } // namespace c6::religion
+
+#if 0 // XP2 scaffold
+// GameCore::AI::Religious
+// XP2 pending 0x2172470
+c6::religion::ReligiousAI::ReligiousAI() {
+    throw "TODO: reconstruct 0x2172470";
+}
+// XP2 pending 0x2172b00
+c6::religion::ReligiousAI::~ReligiousAI() {
+    throw "TODO: reconstruct 0x2172b00";
+}
+// XP2 pending 0x2172c20
+c6::religion::ReligiousAI::~ReligiousAI() {
+    throw "TODO: reconstruct 0x2172c20";
+}
+// XP2 pending 0x2171d60
+bool c6::religion::ReligiousAI::Initialize(GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x2171d60";
+}
+// XP2 pending 0x2173190
+void c6::religion::ReligiousAI::InitializePostLoad() {
+    throw "TODO: reconstruct 0x2173190";
+}
+// XP2 pending 0x2171ea0
+void c6::religion::ReligiousAI::InitializeBeliefAnalyzers() {
+    throw "TODO: reconstruct 0x2171ea0";
+}
+// XP2 pending 0x21731e0
+void c6::religion::ReligiousAI::Uninitialize() {
+    throw "TODO: reconstruct 0x21731e0";
+}
+// XP2 pending 0x21733a0
+GameCore::BeliefTypes c6::religion::ReligiousAI::ChoosePantheonBelief() const {
+    throw "TODO: reconstruct 0x21733a0";
+}
+// XP2 pending 0x21734a0
+bool c6::religion::ReligiousAI::TryPurchaseUnit(GameCore::City::Instance * city, GameCore::UnitTypes unit, GameCore::MilitaryFormationTypes eMilitaryFormation) {
+    throw "TODO: reconstruct 0x21734a0";
+}
+// XP2 pending 0x2173700
+bool c6::religion::ReligiousAI::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building) {
+    throw "TODO: reconstruct 0x2173700";
+}
+// XP2 pending 0x21738a0
+GameCore::PlayerTypes c6::religion::ReligiousAI::GetOwner() const {
+    throw "TODO: reconstruct 0x21738a0";
+}
+// XP2 pending 0x2173990
+void c6::religion::ReligiousAI::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
+    throw "TODO: reconstruct 0x2173990";
+}
+// XP2 pending 0x2173ee0
+bool c6::religion::ReligiousAI::DoTurn(GameCore::AI::Control::ControlPriority priority) {
+    throw "TODO: reconstruct 0x2173ee0";
+}
+// XP2 pending 0x21d6410
+bool c6::religion::ReligiousAI::IsReligionComplete() const {
+    throw "TODO: reconstruct 0x21d6410";
+}
+// XP2 pending 0x20ddec0
+GameCore::ReligionTypes c6::religion::ReligiousAI::GetFavoredReligion() const {
+    throw "TODO: reconstruct 0x20ddec0";
+}
+// XP2 pending 0x2127fa0
+GameCore::FixedPoint c6::religion::ReligiousAI::YieldBonus(GameCore::YieldTypes yield) const {
+    throw "TODO: reconstruct 0x2127fa0";
+}
+// XP2 pending 0x2ca03e0
+void c6::religion::ReligiousAI::SetFavoredReligion(GameCore::ReligionTypes rel) {
+    throw "TODO: reconstruct 0x2ca03e0";
+}
+// XP2 pending 0x21738b0
+GameCore::PlotCoord c6::religion::ReligiousAI::GetBestCityForMissionary(const GameCore::Unit::Instance * missionary) const {
+    throw "TODO: reconstruct 0x21738b0";
+}
+// XP2 pending 0x2183460
+FAutoArchive & c6::religion::ReligiousAI::GetAutoArchive() {
+    throw "TODO: reconstruct 0x2183460";
+}
+// XP2 pending 0x21761c0
+void c6::religion::ReligiousAI::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
+    throw "TODO: reconstruct 0x21761c0";
+}
+// XP2 pending 0x2172c40
+void c6::religion::ReligiousAI::InitializeArchive() {
+    throw "TODO: reconstruct 0x2172c40";
+}
+// XP2 pending 0x2172cb0
+void c6::religion::ReligiousAI::InitializeSignals() {
+    throw "TODO: reconstruct 0x2172cb0";
+}
+// XP2 pending 0x2174cc0
+GameCore::AI::OffTurnProcessingStatus c6::religion::ReligiousAI::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
+    throw "TODO: reconstruct 0x2174cc0";
+}
+// XP2 pending 0x21758a0
+void c6::religion::ReligiousAI::CalculateMissionaryMoves() {
+    throw "TODO: reconstruct 0x21758a0";
+}
+// XP2 pending 0x2174670
+void c6::religion::ReligiousAI::OnReligionCreated() {
+    throw "TODO: reconstruct 0x2174670";
+}
+// XP2 pending 0x2174a00
+void c6::religion::ReligiousAI::OnReligiousBeliefAdded() {
+    throw "TODO: reconstruct 0x2174a00";
+}
+// XP2 pending 0x2174c80
+void c6::religion::ReligiousAI::OnReligionFounded(GameCore::PlayerTypes founder, GameCore::ReligionTypes religion) {
+    throw "TODO: reconstruct 0x2174c80";
+}
+// XP2 pending 0x2174bb0
+bool c6::religion::ReligiousAI::ReceiveContract(GameCore::AI::Control::Handle & contract) {
+    throw "TODO: reconstruct 0x2174bb0";
+}
+// XP2 pending 0x2174c30
+bool c6::religion::ReligiousAI::ClaimedHeroes(GameCore::UnitTypes unit) {
+    throw "TODO: reconstruct 0x2174c30";
+}
+// XP2 pending 0x21760c0
+void c6::religion::ReligiousAI::LogBeliefAnalyzers() {
+    throw "TODO: reconstruct 0x21760c0";
+}
+// XP2 pending 0x2175d90
+void c6::religion::ReligiousAI::PurchaseGreatPeople() {
+    throw "TODO: reconstruct 0x2175d90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Religion
+// XP2 pending 0x28af250
+GameCore::City::Religion & c6::religion::CityReligion::operator=(const GameCore::City::Religion &) {
+    throw "TODO: reconstruct 0x28af250";
+}
+// XP2 pending 0x28bce40
+c6::religion::CityReligion::CityReligion(const GameCore::City::Religion &) {
+    throw "TODO: reconstruct 0x28bce40";
+}
+// XP2 pending 0x28c2bf0
+c6::religion::CityReligion::CityReligion() {
+    throw "TODO: reconstruct 0x28c2bf0";
+}
+// XP2 pending 0x28c2c50
+c6::religion::CityReligion::~CityReligion() {
+    throw "TODO: reconstruct 0x28c2c50";
+}
+// XP2 pending 0x28c2d00
+GameCore::Player::Instance & c6::religion::CityReligion::EditPlayer() {
+    throw "TODO: reconstruct 0x28c2d00";
+}
+// XP2 pending 0x28c2d40
+void c6::religion::CityReligion::DoFoundCity() {
+    throw "TODO: reconstruct 0x28c2d40";
+}
+// XP2 pending 0x271fac0
+GameCore::ReligionTypes c6::religion::CityReligion::GetNextReligion() const {
+    throw "TODO: reconstruct 0x271fac0";
+}
+// XP2 pending 0x271fad0
+int c6::religion::CityReligion::GetTurnsToNextReligion() const {
+    throw "TODO: reconstruct 0x271fad0";
+}
+// XP2 pending 0x2939160
+GameCore::ReligionTypes c6::religion::CityReligion::GetLastRealReligion() const {
+    throw "TODO: reconstruct 0x2939160";
+}
+// XP2 pending 0x28c3ef0
+GameCore::FixedPoint c6::religion::CityReligion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const {
+    throw "TODO: reconstruct 0x28c3ef0";
+}
+// XP2 pending 0x28c3fe0
+void c6::religion::CityReligion::GetReligiousPressureBreakdown(GameCore::City::CityReligiousPressureList & vBreakdown) const {
+    throw "TODO: reconstruct 0x28c3fe0";
+}
+// XP2 pending 0x28c4dc0
+AutoVariableString c6::religion::CityReligion::toString() const {
+    throw "TODO: reconstruct 0x28c4dc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Religion
+// XP2 pending 0x2a15c30
+const GameCore::Game::Religion & c6::religion::GameReligion::Get() {
+    throw "TODO: reconstruct 0x2a15c30";
+}
+// XP2 pending 0x2a15cf0
+GameCore::Game::Religion * c6::religion::GameReligion::CreateComponent() {
+    throw "TODO: reconstruct 0x2a15cf0";
+}
+// XP2 pending 0x2a15d60
+c6::religion::GameReligion::GameReligion() {
+    throw "TODO: reconstruct 0x2a15d60";
+}
+// XP2 pending 0x2a15f30
+c6::religion::GameReligion::~GameReligion() {
+    throw "TODO: reconstruct 0x2a15f30";
+}
+// XP2 pending 0x2a15f80
+c6::religion::GameReligion::~GameReligion() {
+    throw "TODO: reconstruct 0x2a15f80";
+}
+// XP2 pending 0x2a16e70
+bool c6::religion::GameReligion::HasBeenFounded(GameCore::ReligionTypes eReligion) const {
+    throw "TODO: reconstruct 0x2a16e70";
+}
+// XP2 pending 0x2a170a0
+bool c6::religion::GameReligion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const {
+    throw "TODO: reconstruct 0x2a170a0";
+}
+// XP2 pending 0x2a17120
+int c6::religion::GameReligion::GetNumBeliefsOfClass(unsigned int uiClassHash, GameCore::ReligionTypes eReligion) const {
+    throw "TODO: reconstruct 0x2a17120";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::ReligionData
+// XP2 pending 0x28c55e0
+c6::religion::ReligionData::ReligionData(const GameCore::Game::ReligionData &) {
+    throw "TODO: reconstruct 0x28c55e0";
+}
+// XP2 pending 0x28c56a0
+c6::religion::ReligionData::~ReligionData() {
+    throw "TODO: reconstruct 0x28c56a0";
+}
+// XP2 pending 0x2a19a20
+c6::religion::ReligionData::ReligionData(GameCore::Game::ReligionData &&) {
+    throw "TODO: reconstruct 0x2a19a20";
+}
+// XP2 pending 0x2a19de0
+GameCore::Game::ReligionData & c6::religion::ReligionData::operator=(GameCore::Game::ReligionData &&) {
+    throw "TODO: reconstruct 0x2a19de0";
+}
+// XP2 pending 0x2a1b070
+GameCore::Game::ReligionData & c6::religion::ReligionData::operator=(const GameCore::Game::ReligionData &) {
+    throw "TODO: reconstruct 0x2a1b070";
+}
+// XP2 pending 0x2a15870
+c6::religion::ReligionData::ReligionData() {
+    throw "TODO: reconstruct 0x2a15870";
+}
+// XP2 pending 0x2a15920
+c6::religion::ReligionData::ReligionData(GameCore::ReligionTypes eReligion, GameCore::PlayerTypes eFounder, bool bPantheon) {
+    throw "TODO: reconstruct 0x2a15920";
+}
+// XP2 pending 0x2a159f0
+String::Basic c6::religion::ReligionData::GetName() const {
+    throw "TODO: reconstruct 0x2a159f0";
+}
+// XP2 pending 0x2a15b00
+AutoVariableString c6::religion::ReligionData::toString() const {
+    throw "TODO: reconstruct 0x2a15b00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Religion
+// XP2 pending 0x2b5d9b0
+c6::religion::PlayerReligion::PlayerReligion(GameCore::Player::Instance * pPlayer) {
+    throw "TODO: reconstruct 0x2b5d9b0";
+}
+// XP2 pending 0x2b5e670
+c6::religion::PlayerReligion::~PlayerReligion() {
+    throw "TODO: reconstruct 0x2b5e670";
+}
+#endif // XP2 scaffold

@@ -290,3 +290,17 @@ int main() {
     }
     return 0;
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Calendar
+// XP2 test 0x2964350
+void test_0x2964350() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2964350";
+}
+// XP2 test 0x29646c0
+void test_0x29646c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29646c0";
+}
+#endif // XP2 scaffold

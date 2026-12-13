@@ -69,12 +69,76 @@ struct Improvement {
     [[nodiscard]] bool IsRemoveOnEntry() const;
     [[nodiscard]] Id GetDispersalGold() const;
     [[nodiscard]] Hash GetImprovementOnRemoveHash() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Definition::Improvement_XP2
+public:
+    // XP2 declaration 0x223d5a0
+    Improvement();
+    // XP2 declaration 0x227d9d0
+    // XP2 declaration 0x227da00
+    virtual ~Improvement();  // virtual slot 0
+    // No separate body
+    Improvement(const GameCore::Definition::Improvement_XP2 &);
+    // No separate body
+    Improvement(GameCore::Definition::Improvement_XP2 &&);
+    // No separate body
+    GameCore::Definition::Improvement_XP2 & operator=(const GameCore::Definition::Improvement_XP2 &);
+    // No separate body
+    GameCore::Definition::Improvement_XP2 & operator=(GameCore::Definition::Improvement_XP2 &&);
+    // No separate body
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x223d5e0
+    void SetDatabaseRowId(int32 rowId);
+    // No separate body
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22e0c10
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22e1140  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231cbe0
+    const char * GetTypeName() const;
+    // XP2 declaration 0x223d5f0
+    void SetIsAllowImpassableMovement(bool allowImpassableMovement);
+    // XP2 declaration 0x223d600
+    void SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot);
+    // XP2 declaration 0x2a13850  stock definition
+    bool IsDisasterResistant() const;
+    // XP2 declaration 0x223d610
+    void SetIsDisasterResistant(bool disasterResistant);
+    // No separate body
+    const char * GetImprovementType() const;
+    // XP2 declaration 0x288c650  stock definition
+    uint32 GetImprovementTypeHash() const;
+    // XP2 declaration 0x2200f00
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x288c640  stock definition
+    bool IsPreventsDrought() const;
+    // XP2 declaration 0x223d620
+    void SetIsPreventsDrought(bool preventsDrought);
+    // XP2 declaration 0x231cbb0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
 };
 
 struct Parameters {
     Id type, owner, direction;
     bool flag;
     Parameters(Id type, Id owner, Id direction, bool flag);
+
+#if 0 // XP2 scaffold
+// GameCore::ImprovementInitializationParameters
+public:
+    // XP2 declaration 0x28bcf70
+    Parameters();
+    // XP2 declaration 0x2525e80
+    Parameters(GameCore::ImprovementTypes eType);
+    // No separate body
+    Parameters(GameCore::ImprovementTypes, GameCore::PlayerTypes);
+    // No separate body
+    Parameters(GameCore::ImprovementTypes, GameCore::PlayerTypes, GameCore::DirectionTypes);
+#endif // XP2 scaffold
 };
 
 struct Tile {
@@ -117,6 +181,18 @@ struct Player {
     void GetImprovementPlots(Id* plots, Hash capacity) const;
     void AddImprovement(Id index);
     void RemoveImprovement(Id index);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Improvements
+public:
+    // XP2 declaration 0x2b1ce00  stock constructor
+    Player(const GameCore::Player::Instance * player);
+    // XP2 declaration 0x2b1cf00
+    ~Player();
+    // No separate body
+    GameCore::Player::Instance & EditPlayer();
+#endif // XP2 scaffold
 };
 
 struct Boost {
@@ -239,6 +315,22 @@ private:
     [[nodiscard]] bool Compatible(Id type, Id resource) const;
     [[nodiscard]] found_city::Record* CityAt(const Plot&) const;
     [[nodiscard]] const Player& State(Id player) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Improvement::Builder
+public:
+    // No separate body
+    void SetDistrictComplete(int, int, bool);
+    // No separate body
+    void SetDistrictComplete(GameCore::Map::Plot::Instance *, bool);
+    // XP2 declaration 0x2a39530
+    void SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer);
+    // XP2 declaration 0x2a3d000
+    int GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x2a3d100
+    bool RestoreVisualState();
+#endif // XP2 scaffold
 };
 
 [[nodiscard]] Id GetBuildCharges(const StartingUnit&);
@@ -293,6 +385,99 @@ struct BuildImprovement : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::XP2::BuildImprovement
+public:
+    // XP2 declaration 0x2dc3a10
+    virtual ~BuildImprovement();  // virtual slot 0
+    // XP2 declaration 0x2dc2090
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2dc3a30
+    virtual c6::builder::BuildImprovement::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2dc3a40
+    virtual const c6::builder::BuildImprovement::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 } // namespace c6::builder
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Context::Globals
+namespace GameCore::Context {
+class Globals {
+public:
+    // XP2 declaration 0x206d4f0
+    static GameCore::Context::Instance * GetContext();
+    // XP2 declaration 0x263d880
+    static GameCore::Context::Instance * EditContext();
+    // XP2 declaration 0x1fcc320
+    static GameCore::Game::Instance * GetGame();
+    // XP2 declaration 0x21e3ef0
+    static GameCore::Game::Instance * EditGame();
+    // XP2 declaration 0x290b8a0
+    static const GameCore::Map::Instance * GetMap();
+    // XP2 declaration 0x290b8b0
+    static GameCore::Map::Instance * EditMap();
+    // XP2 declaration 0x1fe4cb0
+    static const GameCore::Game::GlobalParameters * GetParameters();
+    // XP2 declaration 0x2103fb0
+    static GameCore::Interfaces::IEngineUtility1 * GetEngineUtility();
+    // XP2 declaration 0x2171660
+    static GameCore::Interfaces::IScriptSystem1 * GetScriptSystem();
+    // XP2 declaration 0x1fe31d0
+    static GameCore::Interfaces::ILoggingManager1 * GetLogging();
+    // XP2 declaration 0x290b8c0
+    static GameCore::Interfaces::ILogFile1 * GetLogFile();
+    // XP2 declaration 0x290b8e0
+    static Database::IDatabaseConnection1 * GetConfigurationDatabase();
+    // XP2 declaration 0x290b8f0
+    static Database::IDatabaseConnection1 * GetGameplayDatabase();
+    // XP2 declaration 0x290b900
+    static const GameCore::Definition::Repository * GetDefinitions();
+    // XP2 declaration 0x290b910
+    static const GameCore::Tag::Repository * GetTags();
+    // XP2 declaration 0x290b950
+    static GameCore::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x290b970
+    static bool IsPlayerHuman(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x290b920
+    static GameCore::Player::Manager & GetPlayerManager();
+    // XP2 declaration 0x290b9b0
+    static const GameCore::Map::Player::Visibility::Instance & GetPlayerVisibility(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x290b9d0
+    static const GameCore::Map::Player::Visibility::Manager & GetPlayerVisibility();
+    // XP2 declaration 0x290b9e0
+    static GameCore::Map::Player::Visibility::Manager & EditPlayerVisibility();
+    // XP2 declaration 0x290ba20
+    static GameCore::PlayerTypes GetLocalPlayer();
+    // XP2 declaration 0x290ba30
+    static GameCore::PlayerTypes GetLocalObserver();
+    // XP2 declaration 0x290ba40
+    static const GameCore::Map::Player::Visibility::Instance & GetLocalObserverVisibility();
+    // XP2 declaration 0x2003e60
+    static const GameCore::Configuration::Game::Instance * GetConfiguration();
+    // XP2 declaration 0x263d820
+    static GameCore::Configuration::Game::Instance * EditConfiguration();
+    // XP2 declaration 0x290ba80
+    static void SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterface);
+    // XP2 declaration 0x290bb30
+    static bool IsUnserializing();
+    // XP2 declaration 0x290bb60
+    static bool IsGenerating();
+    // XP2 declaration 0x290bb80
+    static bool IsShuttingDown();
+    static GameCore::Context::Instance * ms_pkCurrentContext;
+    static GameCore::Game::Instance * ms_pkCurrentGame;
+    static GameCore::Map::Instance * ms_pkCurrentMap;
+    static const GameCore::Game::GlobalParameters * ms_pkParameters;
+protected:
+    static GameCore::Configuration::Game::Instance * ms_pkConfiguration;
+    static GameCore::Interfaces::IEngineUtility1 * ms_pkEngineUtility;
+    static GameCore::Interfaces::IScriptSystem1 * ms_pkScriptSystem;
+    static GameCore::Interfaces::ILoggingManager1 * ms_pkLoggingManager;
+};
+}
+#endif // XP2 scaffold

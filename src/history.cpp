@@ -908,3 +908,275 @@ void BuildingConstructedMomentDispatcher::OnBuildingConstructed(
 }
 
 } // namespace c6::history
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ArtifactExtracted
+// XP2 pending 0x29eeed0
+c6::history::ArtifactExtracted::ArtifactExtracted() {
+    throw "TODO: reconstruct 0x29eeed0";
+}
+// XP2 pending 0x29ed570
+c6::history::ArtifactExtracted::~ArtifactExtracted() {
+    throw "TODO: reconstruct 0x29ed570";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::BuildingConstructedMomentDispatcher
+// XP2 pending 0x29ef690
+c6::history::BuildingConstructedMomentDispatcher::BuildingConstructedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ef690";
+}
+// XP2 pending 0x29ed5b0
+c6::history::BuildingConstructedMomentDispatcher::~BuildingConstructedMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed5b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CivicCompletedMomentDispatcher
+// XP2 pending 0x29f0a20
+c6::history::EraDispatchers::EraDispatchers() {
+    throw "TODO: reconstruct 0x29f0a20";
+}
+// XP2 pending 0x29ed670
+c6::history::EraDispatchers::~EraDispatchers() {
+    throw "TODO: reconstruct 0x29ed670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::DiplomaticVPChanged
+// XP2 pending 0x29f11a0
+c6::history::CongressDispatchers::CongressDispatchers() {
+    throw "TODO: reconstruct 0x29f11a0";
+}
+// XP2 pending 0x29ed6d0
+c6::history::CongressDispatchers::~CongressDispatchers() {
+    throw "TODO: reconstruct 0x29ed6d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::EmergencyEndedMomentDispatcher
+// XP2 pending 0x29f18d0
+c6::history::CongressDispatchers::CongressDispatchers() {
+    throw "TODO: reconstruct 0x29f18d0";
+}
+// XP2 pending 0x29ed730
+c6::history::CongressDispatchers::~CongressDispatchers() {
+    throw "TODO: reconstruct 0x29ed730";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GameEraChangedMomentDispatcher
+// XP2 pending 0x29f1b40
+c6::history::EraDispatchers::EraDispatchers() {
+    throw "TODO: reconstruct 0x29f1b40";
+}
+// XP2 pending 0x29ed750
+c6::history::EraDispatchers::~EraDispatchers() {
+    throw "TODO: reconstruct 0x29ed750";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GovernmentEnactedMomentDispatcher
+// XP2 pending 0x29f1db0
+c6::history::EraDispatchers::EraDispatchers() {
+    throw "TODO: reconstruct 0x29f1db0";
+}
+// XP2 pending 0x29ed770
+c6::history::EraDispatchers::~EraDispatchers() {
+    throw "TODO: reconstruct 0x29ed770";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::IHistoricMomentDispatcher
+// XP2 pending 0x29ee6a0
+c6::history::Dispatcher::Dispatcher() {
+    throw "TODO: reconstruct 0x29ee6a0";
+}
+// XP2 pending 0x29ed790
+c6::history::Dispatcher::~Dispatcher() {
+    throw "TODO: reconstruct 0x29ed790";
+}
+// XP2 pending 0x29eda10
+c6::history::Dispatcher::~Dispatcher() {
+    throw "TODO: reconstruct 0x29eda10";
+}
+// XP2 pending 0x29ed4f0
+void c6::history::Dispatcher::Shutdown() {
+    throw "TODO: reconstruct 0x29ed4f0";
+}
+// XP2 pending 0x29eb750
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes)> slot) {
+    throw "TODO: reconstruct 0x29eb750";
+}
+// XP2 pending 0x29eb890
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ResourceTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::ResourceTypes)> slot) {
+    throw "TODO: reconstruct 0x29eb890";
+}
+// XP2 pending 0x29eb980
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)> slot) {
+    throw "TODO: reconstruct 0x29eb980";
+}
+// XP2 pending 0x29ebac0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)> slot) {
+    throw "TODO: reconstruct 0x29ebac0";
+}
+// XP2 pending 0x29ebbe0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, bool)> >(GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, bool)> slot) {
+    throw "TODO: reconstruct 0x29ebbe0";
+}
+// XP2 pending 0x29ebd00
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)> >(GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)> slot) {
+    throw "TODO: reconstruct 0x29ebd00";
+}
+// XP2 pending 0x29ebe40
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, int)> >(GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, int)> slot) {
+    throw "TODO: reconstruct 0x29ebe40";
+}
+// XP2 pending 0x29ebf30
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ResourceTypes)> >(GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, GameCore::ResourceTypes)> slot) {
+    throw "TODO: reconstruct 0x29ebf30";
+}
+// XP2 pending 0x29ec020
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)> >(GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)> slot) {
+    throw "TODO: reconstruct 0x29ec020";
+}
+// XP2 pending 0x29ec110
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::CivicTypes)> >(GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Player::Instance *, GameCore::CivicTypes)> slot) {
+    throw "TODO: reconstruct 0x29ec110";
+}
+// XP2 pending 0x29ec200
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes)> >(GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes)> slot) {
+    throw "TODO: reconstruct 0x29ec200";
+}
+// XP2 pending 0x29ec300
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, int, bool)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, int, bool)> slot) {
+    throw "TODO: reconstruct 0x29ec300";
+}
+// XP2 pending 0x29ec3f0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, const GameCore::City::Instance *)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, const GameCore::City::Instance *)> slot) {
+    throw "TODO: reconstruct 0x29ec3f0";
+}
+// XP2 pending 0x29ec4f0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int)> slot) {
+    throw "TODO: reconstruct 0x29ec4f0";
+}
+// XP2 pending 0x29ec5e0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)> >(GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)> slot) {
+    throw "TODO: reconstruct 0x29ec5e0";
+}
+// XP2 pending 0x29ec6e0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)> >(GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)> slot) {
+    throw "TODO: reconstruct 0x29ec6e0";
+}
+// XP2 pending 0x29ec7d0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *)> >(GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Governor::Instance *)> slot) {
+    throw "TODO: reconstruct 0x29ec7d0";
+}
+// XP2 pending 0x29ec8f0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes)> slot) {
+    throw "TODO: reconstruct 0x29ec8f0";
+}
+// XP2 pending 0x29ec9e0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::PlotCoord)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::PlotCoord)> slot) {
+    throw "TODO: reconstruct 0x29ec9e0";
+}
+// XP2 pending 0x29ecb00
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::RandomEventTypes)> >(GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::RandomEventTypes)> slot) {
+    throw "TODO: reconstruct 0x29ecb00";
+}
+// XP2 pending 0x29ecc50
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)> >(GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)> slot) {
+    throw "TODO: reconstruct 0x29ecc50";
+}
+// XP2 pending 0x29ecd50
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::TechTypes)> >(GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Player::Instance *, GameCore::TechTypes)> slot) {
+    throw "TODO: reconstruct 0x29ecd50";
+}
+// XP2 pending 0x29ece40
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool)> >(GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool)> slot) {
+    throw "TODO: reconstruct 0x29ece40";
+}
+// XP2 pending 0x29ecf40
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *)> >(GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *)> slot) {
+    throw "TODO: reconstruct 0x29ecf40";
+}
+// XP2 pending 0x29ed080
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::City::Instance *)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::City::Instance *)> slot) {
+    throw "TODO: reconstruct 0x29ed080";
+}
+// XP2 pending 0x29ed1c0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)> >(GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)> slot) {
+    throw "TODO: reconstruct 0x29ed1c0";
+}
+// XP2 pending 0x29ed300
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)> >(GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)> slot) {
+    throw "TODO: reconstruct 0x29ed300";
+}
+// XP2 pending 0x29ed3f0
+void c6::history::Dispatcher::Listen<GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)> >(GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> > & signal, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)> slot) {
+    throw "TODO: reconstruct 0x29ed3f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::Manager
+// XP2 pending 0x29dbb70
+c6::history::Manager::~Manager() {
+    throw "TODO: reconstruct 0x29dbb70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::Moment
+// XP2 pending 0x29dfba0
+AutoVariableString c6::history::Moment::toString() const {
+    throw "TODO: reconstruct 0x29dfba0";
+}
+// XP2 pending 0x29dfe70
+Localization::String c6::history::Moment::GenerateInstanceDescription() const {
+    throw "TODO: reconstruct 0x29dfe70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::TechCompletedMomentDispatcher
+// XP2 pending 0x29f3780
+c6::history::EraDispatchers::EraDispatchers() {
+    throw "TODO: reconstruct 0x29f3780";
+}
+// XP2 pending 0x29ed8f0
+c6::history::EraDispatchers::~EraDispatchers() {
+    throw "TODO: reconstruct 0x29ed8f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::WorldCongressResolutionBidSuccessful
+// XP2 pending 0x29f4d30
+c6::history::CongressDispatchers::CongressDispatchers() {
+    throw "TODO: reconstruct 0x29f4d30";
+}
+// XP2 pending 0x29ed9d0
+c6::history::CongressDispatchers::~CongressDispatchers() {
+    throw "TODO: reconstruct 0x29ed9d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::WorldCongressResolutionVoteSuccessful
+// XP2 pending 0x29f4fa0
+c6::history::CongressDispatchers::CongressDispatchers() {
+    throw "TODO: reconstruct 0x29f4fa0";
+}
+// XP2 pending 0x29ed9f0
+c6::history::CongressDispatchers::~CongressDispatchers() {
+    throw "TODO: reconstruct 0x29ed9f0";
+}
+#endif // XP2 scaffold

@@ -468,3 +468,439 @@ bool AdjustPlayerOverallTourismReduction::Remove(PlayerCulture& subject) const {
 }
 
 } // namespace c6::tourism
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllGreatWorksTourismModifier
+// XP2 pending 0x24373a0
+c6::tourism::AdjustAllGreatWorksTourismModifier::~AdjustAllGreatWorksTourismModifier() {
+    throw "TODO: reconstruct 0x24373a0";
+}
+// XP2 pending 0x25e43e0
+c6::tourism::AdjustAllGreatWorksTourismModifier::AdjustAllGreatWorksTourismModifier() {
+    throw "TODO: reconstruct 0x25e43e0";
+}
+// XP2 pending 0x23cd2d0
+const char * c6::tourism::AdjustAllGreatWorksTourismModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23cd2d0";
+}
+// XP2 pending 0x23cd2e0
+void c6::tourism::AdjustAllGreatWorksTourismModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cd2e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllGreatWorksYieldsModifier
+// XP2 pending 0x24373c0
+c6::tourism::AdjustAllGreatWorksYieldsModifier::~AdjustAllGreatWorksYieldsModifier() {
+    throw "TODO: reconstruct 0x24373c0";
+}
+// XP2 pending 0x25e4940
+c6::tourism::AdjustAllGreatWorksYieldsModifier::AdjustAllGreatWorksYieldsModifier() {
+    throw "TODO: reconstruct 0x25e4940";
+}
+// XP2 pending 0x23cd3b0
+const char * c6::tourism::AdjustAllGreatWorksYieldsModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23cd3b0";
+}
+// XP2 pending 0x23cd3c0
+void c6::tourism::AdjustAllGreatWorksYieldsModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cd3c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots
+// XP2 pending 0x2437490
+c6::tourism::AdjustAutoThemedBuildingsWithXSlots::~AdjustAutoThemedBuildingsWithXSlots() {
+    throw "TODO: reconstruct 0x2437490";
+}
+// XP2 pending 0x25e6450
+c6::tourism::AdjustAutoThemedBuildingsWithXSlots::AdjustAutoThemedBuildingsWithXSlots() {
+    throw "TODO: reconstruct 0x25e6450";
+}
+// XP2 pending 0x23cdce0
+const char * c6::tourism::AdjustAutoThemedBuildingsWithXSlots::GetTypeName() {
+    throw "TODO: reconstruct 0x23cdce0";
+}
+// XP2 pending 0x23cdcf0
+void c6::tourism::AdjustAutoThemedBuildingsWithXSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cdcf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityGreatWorkYield
+// XP2 pending 0x24312a0
+c6::tourism::AdjustCityGreatWorkYield::~AdjustCityGreatWorkYield() {
+    throw "TODO: reconstruct 0x24312a0";
+}
+// XP2 pending 0x2473250
+c6::tourism::AdjustCityGreatWorkYield::AdjustCityGreatWorkYield() {
+    throw "TODO: reconstruct 0x2473250";
+}
+// XP2 pending 0x2346980
+const char * c6::tourism::AdjustCityGreatWorkYield::GetTypeName() {
+    throw "TODO: reconstruct 0x2346980";
+}
+// XP2 pending 0x2346990
+void c6::tourism::AdjustCityGreatWorkYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2346990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityGreenEnergyTourism
+// XP2 pending 0x2437670
+c6::tourism::AdjustCityGreenEnergyTourism::~AdjustCityGreenEnergyTourism() {
+    throw "TODO: reconstruct 0x2437670";
+}
+// XP2 pending 0x25eb500
+c6::tourism::AdjustCityGreenEnergyTourism::AdjustCityGreenEnergyTourism() {
+    throw "TODO: reconstruct 0x25eb500";
+}
+// XP2 pending 0x23cee50
+void c6::tourism::AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cee50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityImprovementTourism
+// XP2 pending 0x2437690
+c6::tourism::AdjustCityImprovementTourism::~AdjustCityImprovementTourism() {
+    throw "TODO: reconstruct 0x2437690";
+}
+// XP2 pending 0x25eba60
+c6::tourism::AdjustCityImprovementTourism::AdjustCityImprovementTourism() {
+    throw "TODO: reconstruct 0x25eba60";
+}
+// XP2 pending 0x23cef20
+const char * c6::tourism::AdjustCityImprovementTourism::GetTypeName() {
+    throw "TODO: reconstruct 0x23cef20";
+}
+// XP2 pending 0x23cef30
+void c6::tourism::AdjustCityImprovementTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cef30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityNationalParkTourism
+// XP2 pending 0x24376b0
+c6::tourism::AdjustCityNationalParkTourism::~AdjustCityNationalParkTourism() {
+    throw "TODO: reconstruct 0x24376b0";
+}
+// XP2 pending 0x25ebfc0
+c6::tourism::AdjustCityNationalParkTourism::AdjustCityNationalParkTourism() {
+    throw "TODO: reconstruct 0x25ebfc0";
+}
+// XP2 pending 0x23cf000
+const char * c6::tourism::AdjustCityNationalParkTourism::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf000";
+}
+// XP2 pending 0x23cf010
+void c6::tourism::AdjustCityNationalParkTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf010";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTourism
+// XP2 pending 0x2435c90
+c6::tourism::AdjustCityTourism::~AdjustCityTourism() {
+    throw "TODO: reconstruct 0x2435c90";
+}
+// XP2 pending 0x257edd0
+c6::tourism::AdjustCityTourism::AdjustCityTourism() {
+    throw "TODO: reconstruct 0x257edd0";
+}
+// XP2 pending 0x23a3c10
+const char * c6::tourism::AdjustCityTourism::GetTypeName() {
+    throw "TODO: reconstruct 0x23a3c10";
+}
+// XP2 pending 0x23a3c20
+void c6::tourism::AdjustCityTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a3c20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTourismLateEras
+// XP2 pending 0x2431500
+c6::tourism::AdjustCityTourismLateEras::~AdjustCityTourismLateEras() {
+    throw "TODO: reconstruct 0x2431500";
+}
+// XP2 pending 0x2479a10
+c6::tourism::AdjustCityTourismLateEras::AdjustCityTourismLateEras() {
+    throw "TODO: reconstruct 0x2479a10";
+}
+// XP2 pending 0x2347f10
+const char * c6::tourism::AdjustCityTourismLateEras::GetTypeName() {
+    throw "TODO: reconstruct 0x2347f10";
+}
+// XP2 pending 0x2347f20
+void c6::tourism::AdjustCityTourismLateEras::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347f20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityTourismPerFeature
+// XP2 pending 0x2437770
+c6::tourism::AdjustCityTourismPerFeature::~AdjustCityTourismPerFeature() {
+    throw "TODO: reconstruct 0x2437770";
+}
+// XP2 pending 0x25edfc0
+c6::tourism::AdjustCityTourismPerFeature::AdjustCityTourismPerFeature() {
+    throw "TODO: reconstruct 0x25edfc0";
+}
+// XP2 pending 0x23cf4f0
+const char * c6::tourism::AdjustCityTourismPerFeature::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf4f0";
+}
+// XP2 pending 0x23cf500
+void c6::tourism::AdjustCityTourismPerFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf500";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictTourismChange
+// XP2 pending 0x24319c0
+c6::tourism::AdjustDistrictTourismChange::~AdjustDistrictTourismChange() {
+    throw "TODO: reconstruct 0x24319c0";
+}
+// XP2 pending 0x2484970
+c6::tourism::AdjustDistrictTourismChange::AdjustDistrictTourismChange() {
+    throw "TODO: reconstruct 0x2484970";
+}
+// XP2 pending 0x234acf0
+const char * c6::tourism::AdjustDistrictTourismChange::GetTypeName() {
+    throw "TODO: reconstruct 0x234acf0";
+}
+// XP2 pending 0x234ad00
+void c6::tourism::AdjustDistrictTourismChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234ad00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustExtraGreatWorkSlots
+// XP2 pending 0x2431b00
+c6::tourism::AdjustExtraGreatWorkSlots::~AdjustExtraGreatWorkSlots() {
+    throw "TODO: reconstruct 0x2431b00";
+}
+// XP2 pending 0x2487f30
+c6::tourism::AdjustExtraGreatWorkSlots::AdjustExtraGreatWorkSlots() {
+    throw "TODO: reconstruct 0x2487f30";
+}
+// XP2 pending 0x234b6c0
+const char * c6::tourism::AdjustExtraGreatWorkSlots::GetTypeName() {
+    throw "TODO: reconstruct 0x234b6c0";
+}
+// XP2 pending 0x234b6d0
+void c6::tourism::AdjustExtraGreatWorkSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234b6d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGreatWorkObjectNoTourism
+// XP2 pending 0x2437a40
+c6::tourism::AdjustGreatWorkObjectNoTourism::~AdjustGreatWorkObjectNoTourism() {
+    throw "TODO: reconstruct 0x2437a40";
+}
+// XP2 pending 0x25f5310
+c6::tourism::AdjustGreatWorkObjectNoTourism::AdjustGreatWorkObjectNoTourism() {
+    throw "TODO: reconstruct 0x25f5310";
+}
+// XP2 pending 0x23d12a0
+const char * c6::tourism::AdjustGreatWorkObjectNoTourism::GetTypeName() {
+    throw "TODO: reconstruct 0x23d12a0";
+}
+// XP2 pending 0x23d12b0
+void c6::tourism::AdjustGreatWorkObjectNoTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d12b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustGreatWorkObjectTourismModifier
+// XP2 pending 0x2437a60
+c6::tourism::AdjustGreatWorkObjectTourismModifier::~AdjustGreatWorkObjectTourismModifier() {
+    throw "TODO: reconstruct 0x2437a60";
+}
+// XP2 pending 0x25f5870
+c6::tourism::AdjustGreatWorkObjectTourismModifier::AdjustGreatWorkObjectTourismModifier() {
+    throw "TODO: reconstruct 0x25f5870";
+}
+// XP2 pending 0x23d13b0
+const char * c6::tourism::AdjustGreatWorkObjectTourismModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23d13b0";
+}
+// XP2 pending 0x23d13c0
+void c6::tourism::AdjustGreatWorkObjectTourismModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d13c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism
+// XP2 pending 0x2431fa0
+c6::tourism::AdjustPlayerAlwaysFullReligiousTourism::~AdjustPlayerAlwaysFullReligiousTourism() {
+    throw "TODO: reconstruct 0x2431fa0";
+}
+// XP2 pending 0x2492c00
+c6::tourism::AdjustPlayerAlwaysFullReligiousTourism::AdjustPlayerAlwaysFullReligiousTourism() {
+    throw "TODO: reconstruct 0x2492c00";
+}
+// XP2 pending 0x234e0a0
+const char * c6::tourism::AdjustPlayerAlwaysFullReligiousTourism::GetTypeName() {
+    throw "TODO: reconstruct 0x234e0a0";
+}
+// XP2 pending 0x234e0b0
+void c6::tourism::AdjustPlayerAlwaysFullReligiousTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e0b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerAutoThemedBuilding
+// XP2 pending 0x2431fc0
+c6::tourism::AdjustPlayerAutoThemedBuilding::~AdjustPlayerAutoThemedBuilding() {
+    throw "TODO: reconstruct 0x2431fc0";
+}
+// XP2 pending 0x2493160
+c6::tourism::AdjustPlayerAutoThemedBuilding::AdjustPlayerAutoThemedBuilding() {
+    throw "TODO: reconstruct 0x2493160";
+}
+// XP2 pending 0x234e170
+const char * c6::tourism::AdjustPlayerAutoThemedBuilding::GetTypeName() {
+    throw "TODO: reconstruct 0x234e170";
+}
+// XP2 pending 0x234e180
+void c6::tourism::AdjustPlayerAutoThemedBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerOverallTourismReduction
+// XP2 pending 0x2437ee0
+c6::tourism::AdjustPlayerOverallTourismReduction::~AdjustPlayerOverallTourismReduction() {
+    throw "TODO: reconstruct 0x2437ee0";
+}
+// XP2 pending 0x26015b0
+c6::tourism::AdjustPlayerOverallTourismReduction::AdjustPlayerOverallTourismReduction() {
+    throw "TODO: reconstruct 0x26015b0";
+}
+// XP2 pending 0x23d3ef0
+const char * c6::tourism::AdjustPlayerOverallTourismReduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23d3ef0";
+}
+// XP2 pending 0x23d3f00
+void c6::tourism::AdjustPlayerOverallTourismReduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d3f00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerReligiousTourismReduction
+// XP2 pending 0x2432330
+c6::tourism::AdjustPlayerReligiousTourismReduction::~AdjustPlayerReligiousTourismReduction() {
+    throw "TODO: reconstruct 0x2432330";
+}
+// XP2 pending 0x249bf70
+c6::tourism::AdjustPlayerReligiousTourismReduction::AdjustPlayerReligiousTourismReduction() {
+    throw "TODO: reconstruct 0x249bf70";
+}
+// XP2 pending 0x234ff70
+const char * c6::tourism::AdjustPlayerReligiousTourismReduction::GetTypeName() {
+    throw "TODO: reconstruct 0x234ff70";
+}
+// XP2 pending 0x234ff80
+void c6::tourism::AdjustPlayerReligiousTourismReduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234ff80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTourism
+// XP2 pending 0x2432450
+c6::tourism::AdjustPlayerTourism::~AdjustPlayerTourism() {
+    throw "TODO: reconstruct 0x2432450";
+}
+// XP2 pending 0x249e580
+c6::tourism::AdjustPlayerTourism::AdjustPlayerTourism() {
+    throw "TODO: reconstruct 0x249e580";
+}
+// XP2 pending 0x2350cf0
+const char * c6::tourism::AdjustPlayerTourism::GetTypeName() {
+    throw "TODO: reconstruct 0x2350cf0";
+}
+// XP2 pending 0x2350d00
+void c6::tourism::AdjustPlayerTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2350d00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTourismFromNationalParks
+// XP2 pending 0x2436350
+c6::tourism::AdjustPlayerTourismFromNationalParks::~AdjustPlayerTourismFromNationalParks() {
+    throw "TODO: reconstruct 0x2436350";
+}
+// XP2 pending 0x2590190
+c6::tourism::AdjustPlayerTourismFromNationalParks::AdjustPlayerTourismFromNationalParks() {
+    throw "TODO: reconstruct 0x2590190";
+}
+// XP2 pending 0x23a7f00
+const char * c6::tourism::AdjustPlayerTourismFromNationalParks::GetTypeName() {
+    throw "TODO: reconstruct 0x23a7f00";
+}
+// XP2 pending 0x23a7f10
+void c6::tourism::AdjustPlayerTourismFromNationalParks::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a7f10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier
+// XP2 pending 0x24324f0
+c6::tourism::AdjustPlayerTradeRouteTourismModifier::~AdjustPlayerTradeRouteTourismModifier() {
+    throw "TODO: reconstruct 0x24324f0";
+}
+// XP2 pending 0x24a0160
+c6::tourism::AdjustPlayerTradeRouteTourismModifier::AdjustPlayerTradeRouteTourismModifier() {
+    throw "TODO: reconstruct 0x24a0160";
+}
+// XP2 pending 0x23513f0
+const char * c6::tourism::AdjustPlayerTradeRouteTourismModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23513f0";
+}
+// XP2 pending 0x2351400
+void c6::tourism::AdjustPlayerTradeRouteTourismModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2351400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantYieldPerGreatWorkInCity
+// XP2 pending 0x2434ab0
+c6::tourism::GrantYieldPerGreatWorkInCity::~GrantYieldPerGreatWorkInCity() {
+    throw "TODO: reconstruct 0x2434ab0";
+}
+// XP2 pending 0x24f3b20
+c6::tourism::GrantYieldPerGreatWorkInCity::GrantYieldPerGreatWorkInCity() {
+    throw "TODO: reconstruct 0x24f3b20";
+}
+// XP2 pending 0x236f2e0
+const char * c6::tourism::GrantYieldPerGreatWorkInCity::GetTypeName() {
+    throw "TODO: reconstruct 0x236f2e0";
+}
+// XP2 pending 0x236f2f0
+void c6::tourism::GrantYieldPerGreatWorkInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236f2f0";
+}
+#endif // XP2 scaffold

@@ -81,6 +81,106 @@ struct Slot {
     [[nodiscard]] bool IsMinor() const noexcept;
     [[nodiscard]] bool IsHuman() const noexcept;
     [[nodiscard]] bool IsMajor() const noexcept;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Configuration::Player::Instance
+public:
+    // XP2 declaration 0x28ead70  stock configuration
+    Slot();
+    // XP2 declaration 0x28ead90  stock configuration
+    void Initialize(GameCore::Configuration::Game::Instance * pkParentManager, GameCore::PlayerTypes eID, Data::TypedVariantMap & kParent);
+    // XP2 declaration 0x28eae80
+    void UnInitialize();
+    // XP2 declaration 0x263d860  stock configuration
+    GameCore::PlayerTypes GetID() const;
+    // XP2 declaration 0x28eb040  stock configuration
+    GameCore::CivilizationTypes GetCivilizationTypeID() const;
+    // XP2 declaration 0x28eb070  stock configuration
+    const char * GetCivilizationTypeName(bool bReturnUnresolvedTypes) const;
+    // XP2 declaration 0x28eb1d0  stock configuration
+    const char * GetCivilizationDescription() const;
+    // XP2 declaration 0x28eb220  stock configuration
+    const char * GetCivilizationShortDescription() const;
+    // XP2 declaration 0x28eb2c0  stock configuration
+    GameCore::CivilizationLevelTypes GetCivilizationLevelTypeID() const;
+    // XP2 declaration 0x28eb2f0
+    const char * GetCivilizationLevelTypeName() const;
+    // XP2 declaration 0x28eb710  stock configuration
+    GameCore::LeaderTypes GetLeaderTypeID() const;
+    // XP2 declaration 0x28eb740  stock configuration
+    const char * GetLeaderTypeName(bool bReturnUnresolvedTypes) const;
+    // XP2 declaration 0x28ebc70  stock configuration
+    const char * GetLeaderName() const;
+    // XP2 declaration 0x28ebcb0  stock configuration
+    GameCore::LeaderRandomPoolTypes GetLeaderRandomPoolID() const;
+    // XP2 declaration 0x28ebd50  stock configuration
+    const char * GetNickName() const;
+    // XP2 declaration 0x28ebe00  stock configuration
+    const char * GetSlotName() const;
+    // XP2 declaration 0x28ebec0  stock configuration
+    const char * GetPlayerName() const;
+    // XP2 declaration 0x28ebf10  stock configuration
+    GameCore::AgendaTypes GetAgendaTypeID() const;
+    // XP2 declaration 0x28ebf40
+    const char * GetAgendaTypeName() const;
+    // XP2 declaration 0x28ebff0  stock configuration
+    GameCore::HandicapTypes GetHandicapTypeID() const;
+    // XP2 declaration 0x28ec020
+    GameCore::PlayerColorTypes GetColor() const;
+    // XP2 declaration 0x28eb9d0  stock configuration
+    void SetColor(GameCore::PlayerColorTypes eColor);
+    // XP2 declaration 0x28ec050  stock configuration
+    GameCore::EraTypes GetStartingEraTypeID() const;
+    // XP2 declaration 0x28ec0b0
+    const char * GetStartingEraTypeName(bool bReturnUnresolvedTypes) const;
+    // XP2 declaration 0x28ebe70  stock configuration
+    GameCore::SlotStatus GetSlotStatus() const;
+    // XP2 declaration 0x28ebea0  stock configuration
+    bool IsHumanRequired() const;
+    // XP2 declaration 0x28ec130  stock configuration
+    GameCore::PlotCoord GetStartingPosition() const;
+    // XP2 declaration 0x28ec240
+    bool IsAI() const;
+    // XP2 declaration 0x28ec250
+    bool IsClosed() const;
+    // XP2 declaration 0x28ec260
+    bool IsLocked() const;
+    // XP2 declaration 0x28ec280
+    void SetLocked(bool bState);
+    // XP2 declaration 0x28ec2d0  stock configuration
+    void SetHidden(bool bState);
+    // XP2 declaration 0x28ec2f0  stock configuration
+    void SetAlive(bool bIsAlive);
+    // XP2 declaration 0x28ec310
+    bool IsAlive() const;
+    // XP2 declaration 0x28ec340
+    bool IsBarbarian() const;
+    // XP2 declaration 0x29fbd40  stock configuration
+    const Data::TypedVariantMap & GetValues() const;
+    // XP2 declaration 0x29fbd30  stock configuration
+    Data::TypedVariantMap & EditValues();
+    // XP2 declaration 0x28ec110  stock configuration
+    void SetHumanRequired(bool newHuman);
+    // XP2 declaration 0x28eb200  stock configuration
+    void SetCivilizationDescription(const char * pszText);
+    // XP2 declaration 0x28eb250  stock configuration
+    void SetCivilizationShortDescription(const char * pszText);
+    // XP2 declaration 0x28eb2a0  stock configuration
+    void SetCivilizationAdjective(const char * pszText);
+    // XP2 declaration 0x28eb310  stock configuration
+    void SetCivilizationLevelTypeName(const char * pszTypeName);
+    // XP2 declaration 0x28eb9f0  stock configuration
+    void SetAgendaTypeName(const char * pszTypeName);
+    // XP2 declaration 0x28ebf60
+    void SetStartingEraTypeName(const char * pszTypeName);
+    // XP2 declaration 0x28ebc50  stock configuration
+    void SetLeaderName(const char * leaderName);
+    // XP2 declaration 0x28ebae0  stock configuration
+    bool SetLeaderDefaults();
+    // XP2 declaration 0x28ec170  stock configuration
+    void SetStartingPosition(GameCore::PlotCoord kLocation);
+#endif // XP2 scaffold
 };
 
 struct StartEra {
@@ -88,6 +188,126 @@ struct StartEra {
     Id year;
     Id district_production_rate = 0;
     [[nodiscard]] Id GetDistrictProductionRate() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::StartEra
+public:
+    // XP2 declaration 0x226edf0
+    StartEra();
+    // XP2 declaration 0x2280590
+    // XP2 declaration 0x22805c0
+    virtual ~StartEra();  // virtual slot 0
+    // No separate body
+    StartEra(const GameCore::Definition::StartEra &);
+    // No separate body
+    StartEra(GameCore::Definition::StartEra &&);
+    // No separate body
+    GameCore::Definition::StartEra & operator=(const GameCore::Definition::StartEra &);
+    // No separate body
+    GameCore::Definition::StartEra & operator=(GameCore::Definition::StartEra &&);
+    // XP2 declaration 0x2291af0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x226ee30
+    void SetDatabaseRowId(int32 rowId);
+    // No separate body
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x23065f0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x2306b20  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231e570
+    const char * GetTypeName() const;
+    // XP2 declaration 0x226ee40
+    void SetDistrictProductionRate(int32 districtProductionRate);
+    // XP2 declaration 0x2965070  stock definition
+    const char * GetEraType() const;
+    // XP2 declaration 0x28e5c80  stock definition
+    uint32 GetEraTypeHash() const;
+    // XP2 declaration 0x22180c0
+    void SetEraType(const char * eraType);
+    // XP2 declaration 0x2b2c2d0  stock definition
+    int32 GetFaith() const;
+    // XP2 declaration 0x226ee50
+    void SetFaith(int32 faith);
+    // No separate body
+    bool IsFirstTurnCivicChange() const;
+    // XP2 declaration 0x226ee60
+    void SetIsFirstTurnCivicChange(bool firstTurnCivicChange);
+    // XP2 declaration 0x2b2c2c0  stock definition
+    int32 GetGold() const;
+    // XP2 declaration 0x226ee70
+    void SetGold(int32 gold);
+    // XP2 declaration 0x2b2c610  stock definition
+    int32 GetGrowthRate() const;
+    // XP2 declaration 0x226ee80
+    void SetGrowthRate(int32 growthRate);
+    // XP2 declaration 0x2b2c600  stock definition
+    bool IsIgnoreGoodyHutTurn() const;
+    // XP2 declaration 0x226ee90
+    void SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn);
+    // XP2 declaration 0x29d4480  stock definition
+    bool IsObsoleteReligion() const;
+    // XP2 declaration 0x226eea0
+    void SetIsObsoleteReligion(bool obsoleteReligion);
+    // XP2 declaration 0x2b2c620  stock definition
+    int32 GetProductionRate() const;
+    // XP2 declaration 0x226eeb0
+    void SetProductionRate(int32 productionRate);
+    // XP2 declaration 0x2b2c5d0  stock definition
+    int32 GetStartingAmenitiesCapital() const;
+    // XP2 declaration 0x226eec0
+    void SetStartingAmenitiesCapital(int32 startingAmenitiesCapital);
+    // XP2 declaration 0x2b2c5e0  stock definition
+    int32 GetStartingAmenitiesOtherCities() const;
+    // XP2 declaration 0x226eed0
+    void SetStartingAmenitiesOtherCities(int32 startingAmenitiesOtherCities);
+    // XP2 declaration 0x2b2c5b0  stock definition
+    int32 GetStartingHousingCapital() const;
+    // XP2 declaration 0x226eee0
+    void SetStartingHousingCapital(int32 startingHousingCapital);
+    // XP2 declaration 0x2b2c5c0  stock definition
+    int32 GetStartingHousingOtherCities() const;
+    // XP2 declaration 0x226eef0
+    void SetStartingHousingOtherCities(int32 startingHousingOtherCities);
+    // XP2 declaration 0x2b2c390  stock definition
+    int32 GetStartingMeleeStrengthMajor() const;
+    // XP2 declaration 0x226ef00
+    void SetStartingMeleeStrengthMajor(int32 startingMeleeStrengthMajor);
+    // XP2 declaration 0x2b2c450  stock definition
+    int32 GetStartingMeleeStrengthMinor() const;
+    // XP2 declaration 0x226ef10
+    void SetStartingMeleeStrengthMinor(int32 startingMeleeStrengthMinor);
+    // XP2 declaration 0x2b2c590  stock definition
+    int32 GetStartingPopulationCapital() const;
+    // XP2 declaration 0x226ef20
+    void SetStartingPopulationCapital(int32 startingPopulationCapital);
+    // XP2 declaration 0x2b2c5a0  stock definition
+    int32 GetStartingPopulationOtherCities() const;
+    // XP2 declaration 0x226ef30
+    void SetStartingPopulationOtherCities(int32 startingPopulationOtherCities);
+    // XP2 declaration 0x2b2c3a0  stock definition
+    int32 GetStartingRangedStrengthMajor() const;
+    // XP2 declaration 0x226ef40
+    void SetStartingRangedStrengthMajor(int32 startingRangedStrengthMajor);
+    // XP2 declaration 0x2b2c460  stock definition
+    int32 GetStartingRangedStrengthMinor() const;
+    // XP2 declaration 0x226ef50
+    void SetStartingRangedStrengthMinor(int32 startingRangedStrengthMinor);
+    // XP2 declaration 0x2b2c5f0  stock definition
+    int32 GetTiles() const;
+    // XP2 declaration 0x226ef60
+    void SetTiles(int32 tiles);
+    // XP2 declaration 0x2965080  stock definition
+    int32 GetYear() const;
+    // XP2 declaration 0x226ef70
+    void SetYear(int32 year);
+    // No separate body
+    const GameCore::Definition::Era * GetEraReference() const;
+    // XP2 declaration 0x23210e0
+    void SetEraReference(const GameCore::Definition::Era * eraReference);
+    // XP2 declaration 0x231e540
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
 };
 
 struct Era {
@@ -174,6 +394,105 @@ struct Configuration {
     [[nodiscard]] Id GetStartYear() const;
     [[nodiscard]] Id GetStartTurn() const;
     [[nodiscard]] Id CalculateMaxTurn() const noexcept;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Configuration::Game::Instance
+public:
+    // XP2 declaration 0x28e4460  stock configuration
+    Configuration();
+    // XP2 declaration 0x28e45f0
+    Configuration(c6::initialization::Configuration::MapType * pkVariants, bool bOwnsValues);
+    // XP2 declaration 0x28e46d0  stock configuration
+    ~Configuration();
+    // XP2 declaration 0x28e4750
+    const char * GetRuleSet() const;
+    // XP2 declaration 0x28e4770
+    void SetRuleSet(const char * pszRuleset);
+    // XP2 declaration 0x28e47b0  stock configuration
+    int GetStartTurn() const;
+    // XP2 declaration 0x28e47d0  stock configuration
+    int GetStartYear() const;
+    // XP2 declaration 0x28e47f0  stock configuration
+    bool HasStartYear() const;
+    // XP2 declaration 0x28e4810  stock configuration
+    GameCore::TurnLimitTypes GetTurnLimitType() const;
+    // XP2 declaration 0x28e4830  stock configuration
+    int GetMaxTurns() const;
+    // XP2 declaration 0x28e49a0  stock configuration
+    GameCore::EraTypes GetStartEra() const;
+    // XP2 declaration 0x28e4a20  stock configuration
+    uint32 GetSyncRandomSeed() const;
+    // XP2 declaration 0x28e4e30  stock configuration
+    GameCore::RealismSettingTypes GetRealism() const;
+    // XP2 declaration 0x28e4cb0  stock configuration
+    GameCore::HandicapTypes GetHandicapType() const;
+    // XP2 declaration 0x28e4850
+    GameCore::TurnTimerTypes GetTurnTimerType() const;
+    // XP2 declaration 0x28e4960  stock configuration
+    GameCore::GameSpeedTypes GetGameSpeedType() const;
+    // XP2 declaration 0x28e4980  stock configuration
+    GameCore::CalendarTypes GetCalendarType() const;
+    // XP2 declaration 0x28e4cd0  stock configuration
+    bool IsQuickMovement() const;
+    // XP2 declaration 0x28e4d50  stock configuration
+    bool IsSynchronousMultiplayer() const;
+    // XP2 declaration 0x28e4d20
+    bool IsLAN() const;
+    // XP2 declaration 0x28e4e60
+    GameCore::Configuration::GameModeTypes GetGameMode() const;
+    // XP2 declaration 0x2c7e600
+    const c6::initialization::Configuration::MapType & GetRootValues() const;
+    // XP2 declaration 0x263d8a0  stock configuration
+    c6::initialization::Configuration::MapType & EditRootValues();
+    // XP2 declaration 0x28e8990  stock configuration
+    const c6::initialization::Configuration::MapType & GetGameValues() const;
+    // XP2 declaration 0x29fbd50
+    c6::initialization::Configuration::MapType & EditGameValues();
+    // XP2 declaration 0x263da90  stock configuration
+    const GameCore::Configuration::Game::PlayerInstanceList & GetPlayers() const;
+    // XP2 declaration 0x28e8a80  stock configuration
+    const GameCore::Configuration::Map::Instance & GetMapConfiguration() const;
+    // XP2 declaration 0x28e4f50
+    uint GetAvailablePlayerCount() const;
+    // XP2 declaration 0x28e5080
+    uint GetInUsePlayerCount() const;
+    // XP2 declaration 0x28e50d0
+    uint GetHumanPlayerCount() const;
+    // XP2 declaration 0x28e5120
+    uint GetAIPlayerCount() const;
+    // XP2 declaration 0x28e51c0
+    uint GetObserverCount() const;
+    // XP2 declaration 0x2003e70  stock configuration
+    const GameCore::Configuration::Game::PlayerIDList & GetParticipantsIDs() const;
+    // XP2 declaration 0x2792270
+    const GameCore::Configuration::Game::PlayerList & GetParticipants() const;
+    // XP2 declaration 0x28e5210
+    bool IsValidTeam(GameCore::TeamTypes eTeam) const;
+    // XP2 declaration 0x28e5270
+    uint GetTeamPlayerCount(GameCore::TeamTypes eTeam) const;
+    // XP2 declaration 0x28e52f0
+    Localization::String GetTeamName(GameCore::TeamTypes eTeam) const;
+    // XP2 declaration 0x263d830  stock configuration
+    GameCore::Configuration::Game::PlayerInstanceList & EditPlayers();
+    // XP2 declaration 0x28eabf0  stock configuration
+    GameCore::Configuration::Map::Instance & EditMapConfiguration();
+    // XP2 declaration 0x28e5350
+    GameCore::Configuration::Game::Instance & operator=(const Data::TypedVariantMap & rhs);
+    // XP2 declaration 0x28e4730
+    c6::initialization::Configuration::MapType * DisconnectValues();
+    // XP2 declaration 0x28e5650
+    std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetRequiredMods() const;
+    // XP2 declaration 0x28e57e0
+    std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetEnabledMods() const;
+protected:
+    // XP2 declaration 0x28e4540  stock configuration
+    void Initialize();
+    // XP2 declaration 0x28e54d0  stock configuration
+    void InitializeGameVariants();
+    // XP2 declaration 0x28e5390  stock configuration
+    void AllocateMap();
+#endif // XP2 scaffold
 };
 
 struct MapParameters {
@@ -393,6 +712,127 @@ struct Player : StartingValues {
     void SetRevealedFeature(Id feature, bool value);
     [[nodiscard]] bool HasCircumnavigatedWorld() const;
     void SetHasCircumnavigatedWorld(bool value);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Instance
+public:
+    // No separate body
+    Player(const GameCore::Player::Instance &);
+    // No separate body
+    Player(GameCore::Player::Instance &&);
+    // XP2 declaration 0x2b2f4a0
+    virtual ~Player();  // virtual slot 0
+    // XP2 declaration 0x2cd3630
+    GameCore::Player::PlayerID GetComponentID() const;
+    // XP2 declaration 0x2b31a90
+    const char * GetName() const;
+    // XP2 declaration 0x2b31ab0
+    const char * GetCivilizationDescription() const;
+    // XP2 declaration 0x2b31550  stock other-body
+    bool IsAI() const;
+    // No separate body
+    bool IsInUse() const;
+    // XP2 declaration 0x2b31780  stock conditional
+    bool IsAgendaAllowed(GameCore::AgendaTypes agenda) const;
+    // XP2 declaration 0x2b318a0  stock conditional
+    bool AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility);
+    // XP2 declaration 0x2974bb0
+    GameCore::Player::NameManager & EditNameManager();
+    // XP2 declaration 0x27a30a0
+    const GameCore::Player::NameManager & GetNameManager() const;
+    // XP2 declaration 0x263d320  stock game-access
+    GameCore::Player::Goody_Hut & EditGoodyHut();
+    // XP2 declaration 0x2b502f0
+    const GameCore::Player::Goody_Hut & GetGoodyHut() const;
+    // XP2 declaration 0x2428ac0  stock game-access
+    GameCore::Player::CulturalIdentity & EditCulturalIdentity();
+    // XP2 declaration 0x2421ef0
+    GameCore::Player::WMDs & EditWMDs();
+    // XP2 declaration 0x208ea40
+    const GameCore::Player::WMDs & GetWMDs() const;
+    // XP2 declaration 0x24245b0
+    GameCore::Player::Heroes & EditHeroes();
+    // XP2 declaration 0x265a690
+    const GameCore::Player::Heroes & GetHeroes() const;
+    // XP2 declaration 0x1fd02a0
+    GameCore::Player::Signals & GetSignals();
+    // No separate body
+    GameCore::Player::EventManager & GetEvents();
+    // XP2 declaration 0x2b312f0
+    bool RestoreVisualState();
+    // XP2 declaration 0x2b31410
+    bool RestoreVisibility();
+    // No separate body
+    Types::Vector<GameCore::RandomEventTypes, Types::LinearAlloc::Default<1, 0> > GetAvoidedRandomEvents() const;
+    // No separate body
+    int GetModifiedLevyTokens() const;
+    // No separate body
+    int GetGoldenAgeAddTradeRoute() const;
+    // No separate body
+    int GetFoundForeignContinentCityTradeRoute() const;
+    // XP2 declaration 0x1fceb10
+    GameCore::AI::CultureAi & GetCultureAI();
+    // XP2 declaration 0x2020280
+    GameCore::AI::Diplomatic & GetDiplomaticAI();
+    // XP2 declaration 0x1fe50a0
+    GameCore::AI::Economic & GetEconomicAI();
+    // XP2 declaration 0x2b32ae0
+    GameCore::AI::Espionage & GetEspionageAI();
+    // XP2 declaration 0x1fcc8d0
+    GameCore::AI::GrandStrategic & GetGrandStrategicAI();
+    // XP2 declaration 0x20204a0
+    GameCore::AI::Homeland & GetHomelandAI();
+    // XP2 declaration 0x1fcce80
+    GameCore::AI::Military & GetMilitaryAI();
+    // XP2 declaration 0x2b32b60
+    GameCore::AI::Religious & GetReligiousAI();
+    // XP2 declaration 0x1fcebf0
+    GameCore::AI::Research & GetResearchAI();
+    // XP2 declaration 0x2020570
+    GameCore::AI::Tactical & GetTacticalAI();
+    // XP2 declaration 0x1fccde0
+    GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager();
+    // XP2 declaration 0x1fcca90
+    GameCore::AI::Control::Manager & GetAiControlManager();
+    // XP2 declaration 0x2020310
+    GameCore::AI::Targets & EditTargets();
+    // XP2 declaration 0x2020230
+    GameCore::AI::Planning::Manager & EditUnitPlanning();
+    // XP2 declaration 0x1fe58f0
+    const GameCore::AI::Control::Manager & GetAiControlManager() const;
+    // XP2 declaration 0x20f31f0
+    const GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager() const;
+    // XP2 declaration 0x1fe2580
+    const GameCore::AI::CultureAi & GetCultureAI() const;
+    // XP2 declaration 0x1fe5110
+    const GameCore::AI::Diplomatic & GetDiplomaticAI() const;
+    // XP2 declaration 0x208ea90
+    const GameCore::AI::Economic & GetEconomicAI() const;
+    // XP2 declaration 0x2b32b20
+    const GameCore::AI::Espionage & GetEspionageAI() const;
+    // XP2 declaration 0x1fe23c0
+    const GameCore::AI::GrandStrategic & GetGrandStrategicAI() const;
+    // No separate body
+    const GameCore::AI::Homeland & GetHomelandAI() const;
+    // XP2 declaration 0x1fe2640
+    const GameCore::AI::Military & GetMilitaryAI() const;
+    // XP2 declaration 0x2b32ba0
+    const GameCore::AI::Religious & GetReligiousAI() const;
+    // XP2 declaration 0x1fe2560
+    const GameCore::AI::Research & GetResearchAI() const;
+    // XP2 declaration 0x21269d0
+    const GameCore::AI::InfluenceMap & GetInfluenceMap() const;
+    // XP2 declaration 0x1fcd150
+    const GameCore::AI::Targets & GetTargets() const;
+    // No separate body
+    const GameCore::AI::Planning::Manager & GetUnitPlanning() const;
+protected:
+    // XP2 declaration 0x2b30cd0
+    void InitializeAiSystems();
+    // XP2 declaration 0x2b30de0  stock conditional
+    void InitializeAgenda(GameCore::AgendaTypes agenda);
+#endif // XP2 scaffold
 };
 
 struct Lists {
@@ -690,6 +1130,60 @@ struct Initializer {
     bool DisableVisibilityUpdateMessages(bool disabled) noexcept;
     [[nodiscard]] bool IsGenerating() const noexcept;
     bool InitializeNewGame();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Initializer
+public:
+    // XP2 declaration 0x29f7180  stock conditional
+    static void InitializePlayerRandomAgendas(int numNewAgendas, const GameCore::Definition::AgendaTagReferenceCollection & tags, GameCore::DiplomaticVisibilityTypes visibility, GameCore::PlayerTypes player);
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Manager
+public:
+    // No separate body
+    const GameCore::Player::IndexList & GetPlayerToIndexList() const;
+    // No separate body
+    const GameCore::Player::IDList & GetPlayerToIDList() const;
+    // XP2 declaration 0x2b52e00
+    const char * GetCivilizationName(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2667930
+    GameCore::PlayerTypes GetLocalObserver() const;
+    // XP2 declaration 0x2667940
+    bool ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2b52d80
+    void InitializeLocalObserver(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2b52b80
+    void SetAsObserver(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2b52f60
+    const GameCore::Player::PropertyValue & GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kKey) const;
+    // XP2 declaration 0x2b52f80
+    const GameCore::Player::PropertyValue & GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
+    // XP2 declaration 0x2b52fa0
+    const GameCore::Player::PropertyValue & GetDefaultProperty(GameCore::Player::PropertyKey kKey) const;
+    // XP2 declaration 0x2b52fc0
+    const GameCore::Player::PropertyValue & GetDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
+    // XP2 declaration 0x2b52ec0
+    const GameCore::Player::PropertyValue * FindProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
+    // XP2 declaration 0x2b52f20
+    const GameCore::Player::PropertyValue * FindDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
+    // XP2 declaration 0x2b52fe0
+    c6::initialization::Initializer::PropertyMap & EditDefaultProperties();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Map::StartPosInfo::(anonymous union in Start_Positioner.h:72)
+namespace GameCore::Map {
+union StartPosInfo::(anonymous union in Start_Positioner.h:72) {
+public:
+    GameCore::PlayerTypes m_ePlayer;  // offset 0x0
+    GameCore::LeaderTypes m_eLeader;  // offset 0x0
+    GameCore::CivilizationTypes m_eCiv;  // offset 0x0
+};
+}
+#endif // XP2 scaffold

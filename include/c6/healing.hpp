@@ -34,6 +34,20 @@ struct AdjustUnitHeal {
     bool Apply(MeleeUnit&, HealthEffects&) const;
     bool Remove(MeleeUnit&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameEffects::Effects::AdjustUnitHeal
+public:
+    // XP2 declaration 0x24330e0
+    virtual ~AdjustUnitHeal();  // virtual slot 0
+    // XP2 declaration 0x24bc2d0
+    AdjustUnitHeal();
+    // XP2 declaration 0x2358060
+    static const char * GetTypeName();
+    // XP2 declaration 0x2358070
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitHealingModifiers {
@@ -42,6 +56,19 @@ struct AdjustUnitHealingModifiers {
     bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
     bool Apply(MeleeUnit*) const;
     bool Remove(MeleeUnit*) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitHealingModifiers
+public:
+    // XP2 declaration 0x2433100
+    virtual ~AdjustUnitHealingModifiers();  // virtual slot 0
+    // XP2 declaration 0x24bc830
+    AdjustUnitHealingModifiers();
+    // XP2 declaration 0x2358160
+    static const char * GetTypeName();
+    // XP2 declaration 0x2358170
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitHealingReligionModifiers {
@@ -50,6 +77,19 @@ struct AdjustUnitHealingReligionModifiers {
     bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
     bool Apply(MeleeUnit*) const;
     bool Remove(MeleeUnit*) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitHealingReligionModifiers
+public:
+    // XP2 declaration 0x2433120
+    virtual ~AdjustUnitHealingReligionModifiers();  // virtual slot 0
+    // XP2 declaration 0x24bcd90
+    AdjustUnitHealingReligionModifiers();
+    // XP2 declaration 0x23583f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2358400
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustCityReligiousHeal {
@@ -57,6 +97,19 @@ struct AdjustCityReligiousHeal {
     bool Initialize(std::optional<std::int32_t> amount_q8);
     bool Apply(religion::CityReligion&) const;
     bool Remove(religion::CityReligion&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityReligiousHeal
+public:
+    // XP2 declaration 0x2435c10
+    virtual ~AdjustCityReligiousHeal();  // virtual slot 0
+    // XP2 declaration 0x257d850
+    AdjustCityReligiousHeal();
+    // XP2 declaration 0x23a38c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a38d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustDisableHealing {
@@ -65,6 +118,19 @@ struct AdjustDisableHealing {
     bool Apply(PlayerHealing&) const;
     bool Remove(PlayerHealing&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDisableHealing
+public:
+    // XP2 declaration 0x2435d60
+    virtual ~AdjustDisableHealing();  // virtual slot 0
+    // XP2 declaration 0x2580910
+    AdjustDisableHealing();
+    // XP2 declaration 0x23a45e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a45f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 // These counters already live on the movement unit and the combat actor.
@@ -75,6 +141,19 @@ struct GrantHealAfterAction {
     bool Apply(movement::Unit&) const;
     bool Remove(movement::Unit&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantHealAfterAction
+public:
+    // XP2 declaration 0x2434630
+    virtual ~GrantHealAfterAction();  // virtual slot 0
+    // XP2 declaration 0x24e8c50
+    GrantHealAfterAction();
+    // XP2 declaration 0x236b9a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236b9b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 void ChangePostCombatHeal(ranged_operations::Actor&, std::int32_t delta);
@@ -84,6 +163,19 @@ struct AdjustUnitPostCombatHeal {
     bool Initialize(std::optional<std::int32_t> amount_q8);
     bool Apply(ranged_operations::Actor&) const;
     bool Remove(ranged_operations::Actor&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPostCombatHeal
+public:
+    // XP2 declaration 0x24334d0
+    virtual ~AdjustUnitPostCombatHeal();  // virtual slot 0
+    // XP2 declaration 0x24c5400
+    AdjustUnitPostCombatHeal();
+    // XP2 declaration 0x235a130
+    static const char * GetTypeName();
+    // XP2 declaration 0x235a140
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct ParticipantID {
@@ -122,18 +214,51 @@ struct PlayerIsAttacking final : CombatCondition {
     using CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsAttacking
+public:
+    // XP2 declaration 0x2435240
+    virtual ~PlayerIsAttacking();  // virtual slot 0
+    // XP2 declaration 0x252c540
+    PlayerIsAttacking();
+    // XP2 declaration 0x2385e00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct OpponentIsWounded final : CombatCondition {
     using CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsWounded
+public:
+    // XP2 declaration 0x2435180
+    virtual ~OpponentIsWounded();  // virtual slot 0
+    // XP2 declaration 0x2514da0
+    OpponentIsWounded();
+    // XP2 declaration 0x237b8c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct UnitDamageMinimum final : CombatCondition {
     using CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitDamageMinimum
+public:
+    // XP2 declaration 0x24355b0
+    virtual ~UnitDamageMinimum();  // virtual slot 0
+    // XP2 declaration 0x2555ca0
+    UnitDamageMinimum();
+    // XP2 declaration 0x23961c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::combat

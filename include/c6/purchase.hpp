@@ -96,3 +96,129 @@ struct CityPurchase {
 };
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::Purchase
+namespace GameCore::City::Commands {
+class Purchase : public GameCore::City::Commands::BaseHandler {
+public:
+    // XP2 declaration 0x281dc80
+    virtual ~Purchase();  // virtual slot 0
+    // XP2 declaration 0x281c900
+    static void Register();
+    // XP2 declaration 0x281c930
+    static GameCore::City::Commands::Purchase * Create();
+private:
+    struct ClassParameters;
+public:
+    // XP2 declaration 0x281c970
+    Purchase();
+    // XP2 declaration 0x281d580
+    virtual GameCore::SharedParameters::InstanceRef MakeParameters() const;  // virtual slot 6
+    // XP2 declaration 0x281dca0
+    virtual GameCore::City::Commands::Purchase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
+    // XP2 declaration 0x281dcb0
+    virtual const GameCore::City::Commands::Purchase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
+    // XP2 declaration 0x281d600
+    virtual void SetParameters(GameCore::BuildingTypes eBuildingType, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 11
+    // XP2 declaration 0x281d660
+    virtual void SetParameters(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 13
+    // XP2 declaration 0x281d710
+    static bool MakeRequest(GameCore::BuildingTypes eBuildingType, GameCore::City::Commands::Request * pkRequest);
+    // XP2 declaration 0x281d880
+    static bool MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::City::Commands::Request * pkRequest);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::XP1::Purchase
+namespace GameCore::City::Commands::XP1 {
+class Purchase : public GameCore::City::Commands::Purchase {
+public:
+    // XP2 declaration 0x2821540
+    virtual ~Purchase();  // virtual slot 0
+    // XP2 declaration 0x2820660
+    static void Register();
+    // XP2 declaration 0x2820690
+    static GameCore::City::Commands::XP1::Purchase * Create();
+private:
+    struct ClassParameters;
+public:
+    // XP2 declaration 0x2820700
+    Purchase();
+    // XP2 declaration 0x28212b0
+    virtual void SetParameters(GameCore::DistrictTypes eDistrictType, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 16
+    // XP2 declaration 0x28212d0
+    virtual void SetParameters(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2821300
+    static bool MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest);
+    // XP2 declaration 0x28213b0
+    static bool MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
+    // XP2 declaration 0x2705d50
+    virtual GameCore::City::Commands::XP1::Purchase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
+    // XP2 declaration 0x2705d60  stock game-access
+    virtual const GameCore::City::Commands::XP1::Purchase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Commands::XP2::Purchase
+namespace GameCore::City::Commands::XP2 {
+class Purchase : public GameCore::City::Commands::XP1::Purchase {
+public:
+    // XP2 declaration 0x2705d10
+    virtual ~Purchase();  // virtual slot 0
+    // XP2 declaration 0x2704f60
+    static GameCore::City::Commands::XP2::Purchase * Create();
+    // XP2 declaration 0x2704fd0
+    Purchase();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Gold
+namespace GameCore::City {
+class Gold {
+public:
+    // No separate body
+    GameCore::City::Instance & EditCity();
+    // XP2 declaration 0x28887b0
+    int GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
+    // No separate body
+    void SetUnitCostModifier(GameCore::UnitTypes, int);
+    // No separate body
+    void SetBuildingCostModifier(GameCore::BuildingTypes, int);
+    // No separate body
+    void SetDistrictCostModifier(GameCore::DistrictTypes, int);
+    // XP2 declaration 0x2888360
+    bool IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const;
+    // XP2 declaration 0x28882b0
+    bool IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const;
+    // No separate body
+    void SetPlotCostModifier(int);
+    // XP2 declaration 0x2888fc0
+    bool CanPlaceUnitByHash(GameCore::HashID hID) const;
+    // XP2 declaration 0x28890c0
+    AutoVariableString toString() const;
+private:
+    GameCore::ParentPtr<GameCore::City::Instance> m_pCity;  // offset 0x0
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiUnitCostModifier;  // offset 0x8
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiBuildingCostModifier;  // offset 0x20
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiUnitFaithPurchaseEnabled;  // offset 0x38
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiBuildingFaithPurchaseEnabled;  // offset 0x50
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiDistrictCostModifier;  // offset 0x68
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0> > m_aiPlotCostTerrainModifier;  // offset 0x80
+    int m_iPlotCostModifier;  // offset 0x98
+    int m_iSiphonedGold;  // offset 0x9c
+    bool m_bCanPurchaseDistricts;  // offset 0xa0
+    int m_iGoldFromCitizens;  // offset 0xa4
+};
+}
+#endif // XP2 scaffold

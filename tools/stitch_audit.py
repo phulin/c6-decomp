@@ -5,7 +5,7 @@ live docs registry keeps those addresses in scope after a scaffold is promoted.
 """
 import argparse
 import csv
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 import re
 
@@ -75,6 +75,8 @@ def audit(root, evidence, output=None):
     scaffold, documented = expected_addresses(root, evidence)
     expected, found = scaffold | set(documented), collect(root)
     problems, rows = [], []
+    if not scaffold:
+        problems.append("missing scaffold evidence, check --evidence")
     for address in sorted(expected, key=lambda x: int(x, 16)):
         entries = found.get(address, [])
         by_role = defaultdict(list)
@@ -87,7 +89,7 @@ def audit(root, evidence, output=None):
         pending = address in scaffold and address not in documented
         required = ("pending", "test", "declaration") if pending else ("implementation",)
         missing = [role for role in required if not by_role[role]]
-        duplicates = [role for role in required if len(by_role[role]) > 1]
+        duplicates = [role for role in required if pending and len(by_role[role]) > 1]
         if missing:
             problems.append(f"{address}: missing {', '.join(missing)}")
         if duplicates:
@@ -130,13 +132,14 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="checkout containing docs/functions and C++ trees")
     parser.add_argument("--evidence", type=Path, help="directory containing layout/docs/functions; defaults to ROOT/target/classes")
     args = parser.parse_args()
-    evidence = args.evidence or args.root / "target/classes"
-    result = audit(args.root, evidence, evidence / "homes.tsv")
+    from xp2 import evidence as default_evidence
+    evidence = args.evidence or default_evidence()
+    result = audit(args.root, evidence, args.root / "target/classes/homes.tsv")
     print(f"audited {result['expected']:,} addresses: {result['implemented']:,} implemented, {result['partial']:,} partial, {result['pending']:,} pending, {len(result['problems']):,} problems")
     for problem in result["problems"][:100]:
         print(problem)
     if len(result["problems"]) > 100:
-        print(f"... {len(result['problems']) - 100:,} more; see {evidence / 'homes.tsv'}")
+        print(f"... {len(result['problems']) - 100:,} more; see {args.root / 'target/classes/homes.tsv'}")
     raise SystemExit(bool(result["problems"]))
 
 

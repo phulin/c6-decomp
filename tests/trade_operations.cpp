@@ -519,3 +519,62 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::SharedParameters::Location1
+// XP2 test 0x281fe00
+void test_0x281fe00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x281fe00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::PlunderTradeRoute
+// XP2 test 0x2d8e9f0
+void test_0x2d8e9f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d8e9f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::PlunderTradeRoute
+// XP2 test 0x2d94100
+void test_0x2d94100() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d94100";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::MakeTradeRoute
+// XP2 test 0x2da11a0
+void test_0x2da11a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2da11a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::MakeTradeRoute::ClassParameters
+// XP2 test 0x2da1180
+void test_0x2da1180() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2da1180";
+}
+// XP2 test 0x2da05f0
+void test_0x2da05f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2da05f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::MakeTradeRoute
+// XP2 test 0x2dc6cb0
+void test_0x2dc6cb0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2dc6cb0";
+}
+#endif // XP2 scaffold

@@ -43,6 +43,23 @@ struct StartRegion {
     [[nodiscard]] bool WasChoppedSouthEdge() const;
     [[nodiscard]] bool WasChoppedEastEdge() const;
     [[nodiscard]] bool WasChoppedWestEdge() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Map::StartRegion::Instance
+public:
+    // XP2 declaration 0x2d03de0
+    ~StartRegion();
+    // No separate body
+    int GetID() const;
+    // No separate body
+    void SetID(int);
+    // No separate body
+    int GetPlotCount() const;
+    // No separate body
+    bool HasBeenUsed() const;
+    // No separate body
+    int GetTimesChopped() const;
+#endif // XP2 scaffold
 };
 
 struct FertilityParameters {
@@ -130,6 +147,32 @@ struct StartRegions {
     static bool MoreFertileMajor(const StartRegion&, const StartRegion&);
     static bool MoreFertileMinor(const StartRegion&, const StartRegion&);
     static bool MoreDistant(const OceanCandidate&, const OceanCandidate&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::StartPositioner
+public:
+    // XP2 declaration 0x2d0cf00
+    ~StartRegions();
+    // XP2 declaration 0x2d0f550
+    GameCore::Map::StartPosInfo GetStartPosInfo(int iPlot) const;
+    // XP2 declaration 0x2d0f5b0
+    GameCore::Map::StartPosType GetStartPosType(int iPlot) const;
+    // No separate body
+    bool IsStartPos(int) const;
+    // No separate body
+    int GetStartPosition(GameCore::PlayerTypes) const;
+    // No separate body
+    int GetStartPositionCount(GameCore::PlayerTypes) const;
+    // No separate body
+    int GetStartPositionByIndex(int, GameCore::PlayerTypes) const;
+    // No separate body
+    int GetStartPosition(GameCore::LeaderTypes) const;
+    // No separate body
+    int GetStartPosition(GameCore::CivilizationTypes) const;
+    // XP2 declaration 0x2d0f750
+    bool RestoreVisualState();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::initialization

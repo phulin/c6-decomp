@@ -27,6 +27,23 @@ struct SecretSociety {
     Id type = -1, turn = -1;
     PlotCoord location = PlotCoord::Default();
     std::vector<Id> members{}, aware{};
+
+#if 0 // XP2 scaffold
+// GameCore::Game::SecretSociety
+public:
+    // XP2 declaration 0x2dce850
+    ~SecretSociety();
+    // XP2 declaration 0x2dcf2c0
+    SecretSociety(GameCore::Game::SecretSociety &&);
+    // XP2 declaration 0x2dcf4b0
+    GameCore::Game::SecretSociety & operator=(GameCore::Game::SecretSociety &&);
+    // XP2 declaration 0x2dd0610
+    SecretSociety(const GameCore::Game::SecretSociety &);
+    // XP2 declaration 0x2dd0940
+    GameCore::Game::SecretSociety & operator=(const GameCore::Game::SecretSociety &);
+    // XP2 declaration 0x2dcbf10
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Notice {
@@ -94,6 +111,22 @@ struct Manager final : components::Component {
 
 private:
     std::array<std::function<void()>, 7> handles_{};
+
+#if 0 // XP2 scaffold
+// GameCore::Game::SecretSocietyManager
+public:
+    // XP2 declaration 0x2dcc240
+    virtual ~Manager();  // virtual slot 0
+    // No separate body
+    Manager(const GameCore::Game::SecretSocietyManager &);
+    // No separate body
+    GameCore::Game::SecretSocietyManager & operator=(const GameCore::Game::SecretSocietyManager &);
+private:
+    // XP2 declaration 0x2dcc690
+    void InitializeLogging();
+    // XP2 declaration 0x2dccf70
+    void LogEvent(GameCore::SecretSocietyTypes eSociety, String::Basic sEvent);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::secret_societies

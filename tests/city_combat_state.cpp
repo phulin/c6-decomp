@@ -264,3 +264,315 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCitiesUrbanDefenses
+// XP2 test 0x2431120
+void test_0x2431120() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2431120";
+}
+// XP2 test 0x24701a0
+void test_0x24701a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24701a0";
+}
+// XP2 test 0x23458e0
+void test_0x23458e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23458e0";
+}
+// XP2 test 0x23458f0
+void test_0x23458f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23458f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAirDefenseBonus
+// XP2 test 0x2435970
+void test_0x2435970() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2435970";
+}
+// XP2 test 0x2576730
+void test_0x2576730() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2576730";
+}
+// XP2 test 0x23a24c0
+void test_0x23a24c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a24c0";
+}
+// XP2 test 0x23a24d0
+void test_0x23a24d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a24d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAttacksPerTurn
+// XP2 test 0x2435a30
+void test_0x2435a30() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2435a30";
+}
+// XP2 test 0x2578770
+void test_0x2578770() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2578770";
+}
+// XP2 test 0x23a2a80
+void test_0x23a2a80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a2a80";
+}
+// XP2 test 0x23a2a90
+void test_0x23a2a90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a2a90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityCombatBonus
+// XP2 test 0x2435a70
+void test_0x2435a70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2435a70";
+}
+// XP2 test 0x2579230
+void test_0x2579230() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2579230";
+}
+// XP2 test 0x23a2c70
+void test_0x23a2c70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a2c70";
+}
+// XP2 test 0x23a2c80
+void test_0x23a2c80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a2c80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityFriendlyCombatBonus
+// XP2 test 0x2437650
+void test_0x2437650() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2437650";
+}
+// XP2 test 0x25eafa0
+void test_0x25eafa0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25eafa0";
+}
+// XP2 test 0x23ced60
+void test_0x23ced60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ced60";
+}
+// XP2 test 0x23ced70
+void test_0x23ced70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23ced70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityHitPoints
+// XP2 test 0x2430e10
+void test_0x2430e10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2430e10";
+}
+// XP2 test 0x24684f0
+void test_0x24684f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24684f0";
+}
+// XP2 test 0x23437e0
+void test_0x23437e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23437e0";
+}
+// XP2 test 0x23437f0
+void test_0x23437f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23437f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityInnerDefense
+// XP2 test 0x2431360
+void test_0x2431360() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2431360";
+}
+// XP2 test 0x24752c0
+void test_0x24752c0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24752c0";
+}
+// XP2 test 0x2347170
+void test_0x2347170() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2347170";
+}
+// XP2 test 0x2347180
+void test_0x2347180() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2347180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityOuterDefense
+// XP2 test 0x2431380
+void test_0x2431380() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2431380";
+}
+// XP2 test 0x2475820
+void test_0x2475820() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2475820";
+}
+// XP2 test 0x2347250
+void test_0x2347250() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2347250";
+}
+// XP2 test 0x2347260
+void test_0x2347260() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2347260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityPreventBypassOuterDefenses
+// XP2 test 0x24376f0
+void test_0x24376f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24376f0";
+}
+// XP2 test 0x25eca60
+void test_0x25eca60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25eca60";
+}
+// XP2 test 0x23cf200
+void test_0x23cf200() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23cf200";
+}
+// XP2 test 0x23cf210
+void test_0x23cf210() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23cf210";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses
+// XP2 test 0x2437710
+void test_0x2437710() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2437710";
+}
+// XP2 test 0x25ecfa0
+void test_0x25ecfa0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25ecfa0";
+}
+// XP2 test 0x23cf250
+void test_0x23cf250() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23cf250";
+}
+// XP2 test 0x23cf260
+void test_0x23cf260() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23cf260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityRangedStrike
+// XP2 test 0x2431440
+void test_0x2431440() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2431440";
+}
+// XP2 test 0x24779d0
+void test_0x24779d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24779d0";
+}
+// XP2 test 0x23478a0
+void test_0x23478a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23478a0";
+}
+// XP2 test 0x23478b0
+void test_0x23478b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23478b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCitySiegeProtection
+// XP2 test 0x2435c70
+void test_0x2435c70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2435c70";
+}
+// XP2 test 0x257e870
+void test_0x257e870() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x257e870";
+}
+// XP2 test 0x23a3b40
+void test_0x23a3b40() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a3b40";
+}
+// XP2 test 0x23a3b50
+void test_0x23a3b50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23a3b50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictAttackRange
+// XP2 test 0x2437870
+void test_0x2437870() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2437870";
+}
+// XP2 test 0x25f0ac0
+void test_0x25f0ac0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25f0ac0";
+}
+// XP2 test 0x23cfe00
+void test_0x23cfe00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23cfe00";
+}
+// XP2 test 0x23cfe10
+void test_0x23cfe10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23cfe10";
+}
+#endif // XP2 scaffold

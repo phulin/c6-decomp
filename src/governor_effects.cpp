@@ -217,3 +217,55 @@ void GovernorEffects::Clear() {
 }
 
 } // namespace c6::governors
+
+#if 0 // XP2 scaffold
+// GameEffects::Objects::Governor
+// XP2 pending 0x23ebc00
+c6::governors::GovernorObject::~GovernorObject() {
+    throw "TODO: reconstruct 0x23ebc00";
+}
+// XP2 pending 0x23ebd30
+GameEffects::IModifierObjectInterface * c6::governors::GovernorObject::QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert) {
+    throw "TODO: reconstruct 0x23ebd30";
+}
+// XP2 pending 0x23ebeb0
+std::__1::string c6::governors::GovernorObject::ToString() const {
+    throw "TODO: reconstruct 0x23ebeb0";
+}
+// XP2 pending 0x23ebc40
+std::__1::string c6::governors::GovernorObject::GetTypeName() const {
+    throw "TODO: reconstruct 0x23ebc40";
+}
+// XP2 pending 0x23ebc80
+std::__1::string c6::governors::GovernorObject::GetName() const {
+    throw "TODO: reconstruct 0x23ebc80";
+}
+// XP2 pending 0x23ec410
+GameCore::Game::Instance * c6::governors::GovernorObject::EditGame() {
+    throw "TODO: reconstruct 0x23ec410";
+}
+// XP2 pending 0x23ec430
+const GameCore::Game::Instance * c6::governors::GovernorObject::GetGame() const {
+    throw "TODO: reconstruct 0x23ec430";
+}
+// XP2 pending 0x23ec2d0
+GameCore::Player::Instance * c6::governors::GovernorObject::EditPlayer() {
+    throw "TODO: reconstruct 0x23ec2d0";
+}
+// XP2 pending 0x23ec360
+const GameCore::Player::Instance * c6::governors::GovernorObject::GetPlayer() const {
+    throw "TODO: reconstruct 0x23ec360";
+}
+// XP2 pending 0x23ec580
+const GameCore::PlotCoord c6::governors::GovernorObject::GetPlotLocation() const {
+    throw "TODO: reconstruct 0x23ec580";
+}
+// XP2 pending 0x23ec5f0
+const GameCore::TeamTypes c6::governors::GovernorObject::GetTeam() const {
+    throw "TODO: reconstruct 0x23ec5f0";
+}
+// XP2 pending 0x23ec620
+const GameCore::Player::List * c6::governors::GovernorObject::GetTeamPlayers() const {
+    throw "TODO: reconstruct 0x23ec620";
+}
+#endif // XP2 scaffold

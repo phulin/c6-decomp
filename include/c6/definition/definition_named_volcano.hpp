@@ -1,0 +1,86 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::NamedVolcano
+namespace GameCore::Definition {
+class NamedVolcano : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2240c90
+    NamedVolcano();
+    // XP2 declaration 0x227e640
+    // XP2 declaration 0x227e680
+    virtual ~NamedVolcano();  // virtual slot 0
+    // No separate body
+    NamedVolcano(const GameCore::Definition::NamedVolcano &);
+    // No separate body
+    NamedVolcano(GameCore::Definition::NamedVolcano &&);
+    // No separate body
+    GameCore::Definition::NamedVolcano & operator=(const GameCore::Definition::NamedVolcano &);
+    // No separate body
+    GameCore::Definition::NamedVolcano & operator=(GameCore::Definition::NamedVolcano &&);
+    // XP2 declaration 0x229a580
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2240d00
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x2907600  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22ed170
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22ed6a0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231d300
+    const char * GetTypeName() const;
+    // XP2 declaration 0x295dee0
+    const char * GetName() const;
+    // XP2 declaration 0x2204520
+    void SetName(const char * name);
+    // No separate body
+    const char * GetNamedVolcanoType() const;
+    // No separate body
+    uint32 GetNamedVolcanoTypeHash() const;
+    // XP2 declaration 0x2204540
+    void SetNamedVolcanoType(const char * namedVolcanoType);
+    // XP2 declaration 0x2dd96e0  stock definition
+    const GameCore::Definition::CivilizationReferenceCollection & GetVolcanoCivilizations() const;
+    // XP2 declaration 0x229a5a0
+    void SetVolcanoCivilizations(GameCore::Definition::CivilizationReferenceCollection && volcanoCivilizations);
+    // XP2 declaration 0x231d2d0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_NamedVolcanoTypeHash;  // offset 0x18
+    String::Basic m_Name;  // offset 0x20
+    String::Basic m_NamedVolcanoType;  // offset 0x28
+    GameCore::Definition::CivilizationReferenceCollection m_VolcanoCivilizations;  // offset 0x30
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::NamedVolcanoCollectionBuilder
+namespace GameCore::Definition {
+class NamedVolcanoCollectionBuilder {
+public:
+    // XP2 declaration 0x2204580
+    static GameCore::Definition::NamedVolcano * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x2204630
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x2204640
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::NamedVolcanoVolcanoCivilizationsPropertyBuilder
+namespace GameCore::Definition {
+class NamedVolcanoVolcanoCivilizationsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::NamedVolcanoVolcanoCivilizationsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization> > {
+public:
+    // XP2 declaration 0x229a550
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229a590
+    static void AssignProperty(GameCore::Definition::NamedVolcano * namedVolcano, GameCore::Definition::CivilizationReferenceCollection && volcanoCivilizations);
+};
+}
+#endif // XP2 scaffold

@@ -93,6 +93,14 @@ struct HealingModifiers {
     [[nodiscard]] std::int32_t GetExtraFriendlyHeal() const;
     [[nodiscard]] std::int32_t GetExtraNeutralHeal() const;
     [[nodiscard]] std::int32_t GetExtraEnemyHeal() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::HealthModifiers
+public:
+    // XP2 declaration 0x2c2ca00
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct HealthReligionModifiers {
@@ -107,6 +115,18 @@ struct HealthReligionModifiers {
     [[nodiscard]] std::int32_t GetExtraFriendlyHealReligion() const;
     [[nodiscard]] std::int32_t GetExtraNeutralHealReligion() const;
     [[nodiscard]] std::int32_t GetExtraEnemyHealReligion() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::HealthReligionModifiers
+public:
+    // No separate body
+    bool CanHealAfterActionReligion() const;
+    // No separate body
+    void SetHealAfterActionReligion(bool);
+    // XP2 declaration 0x2c2ca60
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 // Supply the converted dynamic property if present.
@@ -389,3 +409,72 @@ DamageParameters read_combat_inputs(std::istream& input);
 void combat_command(std::istream& input, std::ostream& output);
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Combat::Instance
+namespace GameCore::Rules::Combat {
+class Instance : public GameCore::Rules::Combat::Shared::Instance, public GameCore::Rules::IInstance {
+public:
+    // XP2 declaration 0x2be25b0
+    virtual ~Instance();  // virtual slot 0
+    // XP2 declaration 0x2bd88e0
+    Instance();
+    // XP2 declaration 0x2bd88b0
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2bd88d0
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x2be25d0
+    virtual uint GetID() const;  // virtual slot 4
+    // XP2 declaration 0x2bd8940
+    virtual void InitializePostLoad();  // virtual slot 6
+    // XP2 declaration 0x2bd8950
+    virtual void Uninitialize();  // virtual slot 7
+    // XP2 declaration 0x2bd8910
+    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
+    // XP2 declaration 0x2bd8920
+    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
+    // XP2 declaration 0x2bde1a0
+    GameCore::FixedPoint GetPopulationDefenseBoost(int iPopulation);
+    // XP2 declaration 0x2be0030
+    bool IsBetterAntiAirThan(const GameCore::Unit::Instance * pNewUnit, const GameCore::Unit::Instance * pExistingUnit, const GameCore::District::Instance * pkAttacker);
+private:
+    struct DamageParameters;
+public:
+    // XP2 declaration 0x2be0630
+    bool CanAttackTarget(GameCore::PlayerTypes eAttacker, const GameCore::Unit::Instance * pkDefender, GameCore::CombatTypes eCombatType);
+    // XP2 declaration 0x2be05b0
+    bool CanAttackTarget(const GameCore::District::Instance * pkAttacker, const GameCore::Unit::Instance * pkDefender, GameCore::CombatTypes eCombatType);
+    // XP2 declaration 0x2be0900
+    int CalculateAdditionalPlunder(const GameCore::Unit::Instance * pkAttacker, GameCore::DistrictTypes eDistrict, int iAmount);
+    // XP2 declaration 0x2be0cb0
+    bool CanDeployWMD(const GameCore::Unit::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults);
+    // XP2 declaration 0x2be0dd0
+    bool CanDeployWMD(const GameCore::District::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults);
+    // XP2 declaration 0x2be0d80
+    bool CanUseWMD(const GameCore::Unit::Instance * pkUnit, GameCore::Combat::Results * pkResults);
+    // XP2 declaration 0x2be0e60
+    bool CanWMDStrikePlot(const GameCore::PlayerTypes eAttacker, const GameCore::WMDTypes eWMD, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x2be1310
+    bool HasRivalUnit(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::ComponentIDFixedVector & kCompareList);
+    // XP2 declaration 0x2be15f0
+    bool HasRivalUnit(const GameCore::Map::ComponentIDFixedVector & kList1, const GameCore::Map::ComponentIDFixedVector & kList2);
+protected:
+    // XP2 declaration 0x2be0e50
+    bool CanWMDStrikePlayer(GameCore::PlayerTypes eAttackingPlayer, GameCore::PlayerTypes eDefendingPlayer);
+    uint m_uiLastReadVersion;  // offset 0x8
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Combat::Shared::Instance
+namespace GameCore::Rules::Combat::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26ac700
+    Instance();
+};
+}
+#endif // XP2 scaffold

@@ -251,3 +251,235 @@ bool EnableUnitFaithPurchase::Remove(CityGold& gold, std::span<const TrainingDef
 }
 
 } // namespace c6::purchase_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllBuildingsPurchaseCost
+// XP2 pending 0x2435830
+c6::purchase_effects::AdjustAllBuildingsPurchaseCost::~AdjustAllBuildingsPurchaseCost() {
+    throw "TODO: reconstruct 0x2435830";
+}
+// XP2 pending 0x2574170
+c6::purchase_effects::AdjustAllBuildingsPurchaseCost::AdjustAllBuildingsPurchaseCost() {
+    throw "TODO: reconstruct 0x2574170";
+}
+// XP2 pending 0x23a17c0
+const char * c6::purchase_effects::AdjustAllBuildingsPurchaseCost::GetTypeName() {
+    throw "TODO: reconstruct 0x23a17c0";
+}
+// XP2 pending 0x23a17d0
+void c6::purchase_effects::AdjustAllBuildingsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a17d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllDistrictsPurchaseCost
+// XP2 pending 0x2437380
+c6::purchase_effects::AdjustAllDistrictsPurchaseCost::~AdjustAllDistrictsPurchaseCost() {
+    throw "TODO: reconstruct 0x2437380";
+}
+// XP2 pending 0x25e3e80
+c6::purchase_effects::AdjustAllDistrictsPurchaseCost::AdjustAllDistrictsPurchaseCost() {
+    throw "TODO: reconstruct 0x25e3e80";
+}
+// XP2 pending 0x23cd130
+const char * c6::purchase_effects::AdjustAllDistrictsPurchaseCost::GetTypeName() {
+    throw "TODO: reconstruct 0x23cd130";
+}
+// XP2 pending 0x23cd140
+void c6::purchase_effects::AdjustAllDistrictsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cd140";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAllUnitsPurchaseCost
+// XP2 pending 0x24373e0
+c6::purchase_effects::AdjustAllUnitsPurchaseCost::~AdjustAllUnitsPurchaseCost() {
+    throw "TODO: reconstruct 0x24373e0";
+}
+// XP2 pending 0x2437410
+c6::purchase_effects::AdjustAllUnitsPurchaseCost::~AdjustAllUnitsPurchaseCost() {
+    throw "TODO: reconstruct 0x2437410";
+}
+// XP2 pending 0x25e4ec0
+c6::purchase_effects::AdjustAllUnitsPurchaseCost::AdjustAllUnitsPurchaseCost() {
+    throw "TODO: reconstruct 0x25e4ec0";
+}
+// XP2 pending 0x23cd490
+const char * c6::purchase_effects::AdjustAllUnitsPurchaseCost::GetTypeName() {
+    throw "TODO: reconstruct 0x23cd490";
+}
+// XP2 pending 0x23cd4a0
+void c6::purchase_effects::AdjustAllUnitsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cd4a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBuildingPurchaseCost
+// XP2 pending 0x24310a0
+c6::purchase_effects::AdjustBuildingPurchaseCost::~AdjustBuildingPurchaseCost() {
+    throw "TODO: reconstruct 0x24310a0";
+}
+// XP2 pending 0x246ec20
+c6::purchase_effects::AdjustBuildingPurchaseCost::AdjustBuildingPurchaseCost() {
+    throw "TODO: reconstruct 0x246ec20";
+}
+// XP2 pending 0x2345400
+const char * c6::purchase_effects::AdjustBuildingPurchaseCost::GetTypeName() {
+    throw "TODO: reconstruct 0x2345400";
+}
+// XP2 pending 0x2345410
+void c6::purchase_effects::AdjustBuildingPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2345410";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityGoldFromCitizens
+// XP2 pending 0x2435a90
+c6::purchase_effects::AdjustCityGoldFromCitizens::~AdjustCityGoldFromCitizens() {
+    throw "TODO: reconstruct 0x2435a90";
+}
+// XP2 pending 0x2579790
+c6::purchase_effects::AdjustCityGoldFromCitizens::AdjustCityGoldFromCitizens() {
+    throw "TODO: reconstruct 0x2579790";
+}
+// XP2 pending 0x23a2d50
+const char * c6::purchase_effects::AdjustCityGoldFromCitizens::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2d50";
+}
+// XP2 pending 0x23a2d60
+void c6::purchase_effects::AdjustCityGoldFromCitizens::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2d60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlotPurchaseCost
+// XP2 pending 0x2432780
+c6::purchase_effects::AdjustPlotPurchaseCost::~AdjustPlotPurchaseCost() {
+    throw "TODO: reconstruct 0x2432780";
+}
+// XP2 pending 0x24a6b90
+c6::purchase_effects::AdjustPlotPurchaseCost::AdjustPlotPurchaseCost() {
+    throw "TODO: reconstruct 0x24a6b90";
+}
+// XP2 pending 0x2352df0
+const char * c6::purchase_effects::AdjustPlotPurchaseCost::GetTypeName() {
+    throw "TODO: reconstruct 0x2352df0";
+}
+// XP2 pending 0x2352e00
+void c6::purchase_effects::AdjustPlotPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2352e00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlotPurchaseCostTerrain
+// XP2 pending 0x24381a0
+c6::purchase_effects::AdjustPlotPurchaseCostTerrain::~AdjustPlotPurchaseCostTerrain() {
+    throw "TODO: reconstruct 0x24381a0";
+}
+// XP2 pending 0x2608ca0
+c6::purchase_effects::AdjustPlotPurchaseCostTerrain::AdjustPlotPurchaseCostTerrain() {
+    throw "TODO: reconstruct 0x2608ca0";
+}
+// XP2 pending 0x23d5fd0
+const char * c6::purchase_effects::AdjustPlotPurchaseCostTerrain::GetTypeName() {
+    throw "TODO: reconstruct 0x23d5fd0";
+}
+// XP2 pending 0x23d5fe0
+void c6::purchase_effects::AdjustPlotPurchaseCostTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d5fe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPurchaseCost
+// XP2 pending 0x24335b0
+c6::purchase_effects::AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost() {
+    throw "TODO: reconstruct 0x24335b0";
+}
+// XP2 pending 0x24335e0
+c6::purchase_effects::AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost() {
+    throw "TODO: reconstruct 0x24335e0";
+}
+// XP2 pending 0x24c6a70
+c6::purchase_effects::AdjustUnitPurchaseCost::AdjustUnitPurchaseCost() {
+    throw "TODO: reconstruct 0x24c6a70";
+}
+// XP2 pending 0x235aae0
+const char * c6::purchase_effects::AdjustUnitPurchaseCost::GetTypeName() {
+    throw "TODO: reconstruct 0x235aae0";
+}
+// XP2 pending 0x235aaf0
+void c6::purchase_effects::AdjustUnitPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235aaf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::EnableBuildingFaithPurchase
+// XP2 pending 0x2434270
+c6::purchase_effects::EnableBuildingFaithPurchase::~EnableBuildingFaithPurchase() {
+    throw "TODO: reconstruct 0x2434270";
+}
+// XP2 pending 0x24e0430
+c6::purchase_effects::EnableBuildingFaithPurchase::EnableBuildingFaithPurchase() {
+    throw "TODO: reconstruct 0x24e0430";
+}
+// XP2 pending 0x23694f0
+const char * c6::purchase_effects::EnableBuildingFaithPurchase::GetTypeName() {
+    throw "TODO: reconstruct 0x23694f0";
+}
+// XP2 pending 0x2369500
+void c6::purchase_effects::EnableBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2369500";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::EnableSpecificBuildingFaithPurchase
+// XP2 pending 0x2434290
+c6::purchase_effects::EnableSpecificBuildingFaithPurchase::~EnableSpecificBuildingFaithPurchase() {
+    throw "TODO: reconstruct 0x2434290";
+}
+// XP2 pending 0x24e0990
+c6::purchase_effects::EnableSpecificBuildingFaithPurchase::EnableSpecificBuildingFaithPurchase() {
+    throw "TODO: reconstruct 0x24e0990";
+}
+// XP2 pending 0x23695d0
+const char * c6::purchase_effects::EnableSpecificBuildingFaithPurchase::GetTypeName() {
+    throw "TODO: reconstruct 0x23695d0";
+}
+// XP2 pending 0x23695e0
+void c6::purchase_effects::EnableSpecificBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23695e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::EnableUnitFaithPurchase
+// XP2 pending 0x24342b0
+c6::purchase_effects::EnableUnitFaithPurchase::~EnableUnitFaithPurchase() {
+    throw "TODO: reconstruct 0x24342b0";
+}
+// XP2 pending 0x24342e0
+c6::purchase_effects::EnableUnitFaithPurchase::~EnableUnitFaithPurchase() {
+    throw "TODO: reconstruct 0x24342e0";
+}
+// XP2 pending 0x24e0ef0
+c6::purchase_effects::EnableUnitFaithPurchase::EnableUnitFaithPurchase() {
+    throw "TODO: reconstruct 0x24e0ef0";
+}
+// XP2 pending 0x23696b0
+const char * c6::purchase_effects::EnableUnitFaithPurchase::GetTypeName() {
+    throw "TODO: reconstruct 0x23696b0";
+}
+// XP2 pending 0x23696c0
+void c6::purchase_effects::EnableUnitFaithPurchase::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23696c0";
+}
+#endif // XP2 scaffold

@@ -28,6 +28,19 @@ struct AdjustUnitParadropAbility {
     bool Initialize(std::optional<bool> can_drop);
     bool Apply(movement::Unit&) const;
     bool Remove(movement::Unit&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitParadropAbility
+public:
+    // XP2 declaration 0x2436580
+    virtual ~AdjustUnitParadropAbility();  // virtual slot 0
+    // XP2 declaration 0x25958a0
+    AdjustUnitParadropAbility();
+    // XP2 declaration 0x23a95f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a9600
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitJumpAbility {
@@ -35,6 +48,19 @@ struct AdjustUnitJumpAbility {
     bool Initialize(std::optional<Int> range_q8);
     bool Apply(movement::Unit&) const;
     bool Remove(movement::Unit&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitJumpAbility
+public:
+    // XP2 declaration 0x2438610
+    virtual ~AdjustUnitJumpAbility();  // virtual slot 0
+    // XP2 declaration 0x2614360
+    AdjustUnitJumpAbility();
+    // XP2 declaration 0x23d8210
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d8220
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 // Register after Manager::Initialize. Keep this state and the manager alive
@@ -72,6 +98,17 @@ struct Airlift final : BaseHandler {
     void InspectImprovementTarget(const Actor&, const Map::Plot&, Targets&) const;
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Airlift
+public:
+    // XP2 declaration 0x2d7e620
+    virtual ~Airlift();  // virtual slot 0
+    // XP2 declaration 0x2d7e570
+    static c6::relocation_commands::Airlift::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d7e4c0  stock game-access
+    static const c6::relocation_commands::Airlift::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+#endif // XP2 scaffold
 };
 
 struct Paradrop final : BaseHandler {
@@ -87,6 +124,17 @@ struct Paradrop final : BaseHandler {
     void InspectTarget(const Actor&, const Map::Plot&, Targets&) const;
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Paradrop
+public:
+    // XP2 declaration 0x2d8de70
+    virtual ~Paradrop();  // virtual slot 0
+    // XP2 declaration 0x2d8de60
+    static c6::relocation_commands::Paradrop::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d8de30  stock game-access
+    static const c6::relocation_commands::Paradrop::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+#endif // XP2 scaffold
 };
 
 struct Jump final : BaseHandler {
@@ -100,6 +148,17 @@ struct Jump final : BaseHandler {
     void InspectTarget(const Actor&, const Map::Plot&, Targets&) const;
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Jump
+public:
+    // XP2 declaration 0x2d8b3a0
+    virtual ~Jump();  // virtual slot 0
+    // XP2 declaration 0x2d8b390
+    static c6::relocation_commands::Jump::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d8b380  stock game-access
+    static const c6::relocation_commands::Jump::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::relocation_commands

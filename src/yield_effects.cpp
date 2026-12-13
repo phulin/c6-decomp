@@ -528,3 +528,491 @@ bool AdjustCityYieldPerTerrainClassCities::Remove(Record& city) const {
 }
 
 } // namespace c6::yield_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBuildingYieldChange
+// XP2 pending 0x2435930
+c6::yield_effects::AdjustBuildingYieldChange::~AdjustBuildingYieldChange() {
+    throw "TODO: reconstruct 0x2435930";
+}
+// XP2 pending 0x2575c70
+c6::yield_effects::AdjustBuildingYieldChange::AdjustBuildingYieldChange() {
+    throw "TODO: reconstruct 0x2575c70";
+}
+// XP2 pending 0x23a2010
+const char * c6::yield_effects::AdjustBuildingYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2010";
+}
+// XP2 pending 0x23a2020
+void c6::yield_effects::AdjustBuildingYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2020";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBuildingYieldModifier
+// XP2 pending 0x24310e0
+c6::yield_effects::AdjustBuildingYieldModifier::~AdjustBuildingYieldModifier() {
+    throw "TODO: reconstruct 0x24310e0";
+}
+// XP2 pending 0x246f6e0
+c6::yield_effects::AdjustBuildingYieldModifier::AdjustBuildingYieldModifier() {
+    throw "TODO: reconstruct 0x246f6e0";
+}
+// XP2 pending 0x2345690
+const char * c6::yield_effects::AdjustBuildingYieldModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x2345690";
+}
+// XP2 pending 0x23456a0
+void c6::yield_effects::AdjustBuildingYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23456a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict
+// XP2 pending 0x2435950
+c6::yield_effects::AdjustBuildingYieldModifiersForDistrict::~AdjustBuildingYieldModifiersForDistrict() {
+    throw "TODO: reconstruct 0x2435950";
+}
+// XP2 pending 0x25761d0
+c6::yield_effects::AdjustBuildingYieldModifiersForDistrict::AdjustBuildingYieldModifiersForDistrict() {
+    throw "TODO: reconstruct 0x25761d0";
+}
+// XP2 pending 0x23a2230
+const char * c6::yield_effects::AdjustBuildingYieldModifiersForDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2230";
+}
+// XP2 pending 0x23a2240
+void c6::yield_effects::AdjustBuildingYieldModifiersForDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2240";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAllYieldsChange
+// XP2 pending 0x2435990
+c6::yield_effects::AdjustCityAllYieldsChange::~AdjustCityAllYieldsChange() {
+    throw "TODO: reconstruct 0x2435990";
+}
+// XP2 pending 0x2576c90
+c6::yield_effects::AdjustCityAllYieldsChange::AdjustCityAllYieldsChange() {
+    throw "TODO: reconstruct 0x2576c90";
+}
+// XP2 pending 0x23a25a0
+const char * c6::yield_effects::AdjustCityAllYieldsChange::GetTypeName() {
+    throw "TODO: reconstruct 0x23a25a0";
+}
+// XP2 pending 0x23a25b0
+void c6::yield_effects::AdjustCityAllYieldsChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a25b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking
+// XP2 pending 0x24359d0
+c6::yield_effects::AdjustCityAllowedIncomingRegionalStacking::~AdjustCityAllowedIncomingRegionalStacking() {
+    throw "TODO: reconstruct 0x24359d0";
+}
+// XP2 pending 0x2577750
+c6::yield_effects::AdjustCityAllowedIncomingRegionalStacking::AdjustCityAllowedIncomingRegionalStacking() {
+    throw "TODO: reconstruct 0x2577750";
+}
+// XP2 pending 0x23a2810
+const char * c6::yield_effects::AdjustCityAllowedIncomingRegionalStacking::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2810";
+}
+// XP2 pending 0x23a2820
+void c6::yield_effects::AdjustCityAllowedIncomingRegionalStacking::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2820";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldChange
+// XP2 pending 0x2431640
+c6::yield_effects::AdjustCityYieldChange::~AdjustCityYieldChange() {
+    throw "TODO: reconstruct 0x2431640";
+}
+// XP2 pending 0x2431670
+c6::yield_effects::AdjustCityYieldChange::~AdjustCityYieldChange() {
+    throw "TODO: reconstruct 0x2431670";
+}
+// XP2 pending 0x247d130
+c6::yield_effects::AdjustCityYieldChange::AdjustCityYieldChange() {
+    throw "TODO: reconstruct 0x247d130";
+}
+// XP2 pending 0x2348db0
+const char * c6::yield_effects::AdjustCityYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x2348db0";
+}
+// XP2 pending 0x2348dc0
+void c6::yield_effects::AdjustCityYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2348dc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldFromPoweredBuilding
+// XP2 pending 0x2437790
+c6::yield_effects::AdjustCityYieldFromPoweredBuilding::~AdjustCityYieldFromPoweredBuilding() {
+    throw "TODO: reconstruct 0x2437790";
+}
+// XP2 pending 0x25ee520
+c6::yield_effects::AdjustCityYieldFromPoweredBuilding::AdjustCityYieldFromPoweredBuilding() {
+    throw "TODO: reconstruct 0x25ee520";
+}
+// XP2 pending 0x23cf5d0
+const char * c6::yield_effects::AdjustCityYieldFromPoweredBuilding::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf5d0";
+}
+// XP2 pending 0x23cf5e0
+void c6::yield_effects::AdjustCityYieldFromPoweredBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf5e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldModifierFromFaith
+// XP2 pending 0x2431700
+c6::yield_effects::AdjustCityYieldModifierFromFaith::~AdjustCityYieldModifierFromFaith() {
+    throw "TODO: reconstruct 0x2431700";
+}
+// XP2 pending 0x247e230
+c6::yield_effects::AdjustCityYieldModifierFromFaith::AdjustCityYieldModifierFromFaith() {
+    throw "TODO: reconstruct 0x247e230";
+}
+// XP2 pending 0x2349470
+const char * c6::yield_effects::AdjustCityYieldModifierFromFaith::GetTypeName() {
+    throw "TODO: reconstruct 0x2349470";
+}
+// XP2 pending 0x2349480
+void c6::yield_effects::AdjustCityYieldModifierFromFaith::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2349480";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldPerDistrict
+// XP2 pending 0x2431720
+c6::yield_effects::AdjustCityYieldPerDistrict::~AdjustCityYieldPerDistrict() {
+    throw "TODO: reconstruct 0x2431720";
+}
+// XP2 pending 0x247e790
+c6::yield_effects::AdjustCityYieldPerDistrict::AdjustCityYieldPerDistrict() {
+    throw "TODO: reconstruct 0x247e790";
+}
+// XP2 pending 0x2349590
+const char * c6::yield_effects::AdjustCityYieldPerDistrict::GetTypeName() {
+    throw "TODO: reconstruct 0x2349590";
+}
+// XP2 pending 0x23495a0
+void c6::yield_effects::AdjustCityYieldPerDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23495a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldPerPopulation
+// XP2 pending 0x2435cd0
+c6::yield_effects::AdjustCityYieldPerPopulation::~AdjustCityYieldPerPopulation() {
+    throw "TODO: reconstruct 0x2435cd0";
+}
+// XP2 pending 0x257f8d0
+c6::yield_effects::AdjustCityYieldPerPopulation::AdjustCityYieldPerPopulation() {
+    throw "TODO: reconstruct 0x257f8d0";
+}
+// XP2 pending 0x23a4030
+const char * c6::yield_effects::AdjustCityYieldPerPopulation::GetTypeName() {
+    throw "TODO: reconstruct 0x23a4030";
+}
+// XP2 pending 0x23a4040
+void c6::yield_effects::AdjustCityYieldPerPopulation::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a4040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldPerTerrainClassCities
+// XP2 pending 0x24377d0
+c6::yield_effects::AdjustCityYieldPerTerrainClassCities::~AdjustCityYieldPerTerrainClassCities() {
+    throw "TODO: reconstruct 0x24377d0";
+}
+// XP2 pending 0x25eefe0
+c6::yield_effects::AdjustCityYieldPerTerrainClassCities::AdjustCityYieldPerTerrainClassCities() {
+    throw "TODO: reconstruct 0x25eefe0";
+}
+// XP2 pending 0x23cf810
+const char * c6::yield_effects::AdjustCityYieldPerTerrainClassCities::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf810";
+}
+// XP2 pending 0x23cf820
+void c6::yield_effects::AdjustCityYieldPerTerrainClassCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf820";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityYieldPerTerrainType
+// XP2 pending 0x2431760
+c6::yield_effects::AdjustCityYieldPerTerrainType::~AdjustCityYieldPerTerrainType() {
+    throw "TODO: reconstruct 0x2431760";
+}
+// XP2 pending 0x247f2d0
+c6::yield_effects::AdjustCityYieldPerTerrainType::AdjustCityYieldPerTerrainType() {
+    throw "TODO: reconstruct 0x247f2d0";
+}
+// XP2 pending 0x2349840
+const char * c6::yield_effects::AdjustCityYieldPerTerrainType::GetTypeName() {
+    throw "TODO: reconstruct 0x2349840";
+}
+// XP2 pending 0x2349850
+void c6::yield_effects::AdjustCityYieldPerTerrainType::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2349850";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictBaseYieldChange
+// XP2 pending 0x24318a0
+c6::yield_effects::AdjustDistrictBaseYieldChange::~AdjustDistrictBaseYieldChange() {
+    throw "TODO: reconstruct 0x24318a0";
+}
+// XP2 pending 0x2481910
+c6::yield_effects::AdjustDistrictBaseYieldChange::AdjustDistrictBaseYieldChange() {
+    throw "TODO: reconstruct 0x2481910";
+}
+// XP2 pending 0x234a2a0
+const char * c6::yield_effects::AdjustDistrictBaseYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x234a2a0";
+}
+// XP2 pending 0x234a2b0
+void c6::yield_effects::AdjustDistrictBaseYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234a2b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictExtraRegionalYield
+// XP2 pending 0x2431920
+c6::yield_effects::AdjustDistrictExtraRegionalYield::~AdjustDistrictExtraRegionalYield() {
+    throw "TODO: reconstruct 0x2431920";
+}
+// XP2 pending 0x2482e90
+c6::yield_effects::AdjustDistrictExtraRegionalYield::AdjustDistrictExtraRegionalYield() {
+    throw "TODO: reconstruct 0x2482e90";
+}
+// XP2 pending 0x234a660
+const char * c6::yield_effects::AdjustDistrictExtraRegionalYield::GetTypeName() {
+    throw "TODO: reconstruct 0x234a660";
+}
+// XP2 pending 0x234a670
+void c6::yield_effects::AdjustDistrictExtraRegionalYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234a670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus
+// XP2 pending 0x2431a00
+c6::yield_effects::AdjustDistrictYieldBasedOnAdjacencyBonus::~AdjustDistrictYieldBasedOnAdjacencyBonus() {
+    throw "TODO: reconstruct 0x2431a00";
+}
+// XP2 pending 0x2485430
+c6::yield_effects::AdjustDistrictYieldBasedOnAdjacencyBonus::AdjustDistrictYieldBasedOnAdjacencyBonus() {
+    throw "TODO: reconstruct 0x2485430";
+}
+// XP2 pending 0x234aeb0
+const char * c6::yield_effects::AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x234aeb0";
+}
+// XP2 pending 0x234aec0
+void c6::yield_effects::AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234aec0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal
+// XP2 pending 0x2435e00
+c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::~AdjustDistrictYieldBasedOnAppeal() {
+    throw "TODO: reconstruct 0x2435e00";
+}
+// XP2 pending 0x2435e30
+c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::~AdjustDistrictYieldBasedOnAppeal() {
+    throw "TODO: reconstruct 0x2435e30";
+}
+// XP2 pending 0x2582490
+c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::AdjustDistrictYieldBasedOnAppeal() {
+    throw "TODO: reconstruct 0x2582490";
+}
+// XP2 pending 0x23a4c20
+const char * c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::GetTypeName() {
+    throw "TODO: reconstruct 0x23a4c20";
+}
+// XP2 pending 0x23a4c30
+void c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a4c30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictYieldChange
+// XP2 pending 0x2431a20
+c6::yield_effects::AdjustDistrictYieldChange::~AdjustDistrictYieldChange() {
+    throw "TODO: reconstruct 0x2431a20";
+}
+// XP2 pending 0x2485990
+c6::yield_effects::AdjustDistrictYieldChange::AdjustDistrictYieldChange() {
+    throw "TODO: reconstruct 0x2485990";
+}
+// XP2 pending 0x234afc0
+const char * c6::yield_effects::AdjustDistrictYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x234afc0";
+}
+// XP2 pending 0x234afd0
+void c6::yield_effects::AdjustDistrictYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234afd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictYieldModifier
+// XP2 pending 0x2431a40
+c6::yield_effects::AdjustDistrictYieldModifier::~AdjustDistrictYieldModifier() {
+    throw "TODO: reconstruct 0x2431a40";
+}
+// XP2 pending 0x2485ef0
+c6::yield_effects::AdjustDistrictYieldModifier::AdjustDistrictYieldModifier() {
+    throw "TODO: reconstruct 0x2485ef0";
+}
+// XP2 pending 0x234b0e0
+const char * c6::yield_effects::AdjustDistrictYieldModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x234b0e0";
+}
+// XP2 pending 0x234b0f0
+void c6::yield_effects::AdjustDistrictYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234b0f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFollowerYieldModifier
+// XP2 pending 0x2431c80
+c6::yield_effects::AdjustFollowerYieldModifier::~AdjustFollowerYieldModifier() {
+    throw "TODO: reconstruct 0x2431c80";
+}
+// XP2 pending 0x248a500
+c6::yield_effects::AdjustFollowerYieldModifier::AdjustFollowerYieldModifier() {
+    throw "TODO: reconstruct 0x248a500";
+}
+// XP2 pending 0x234c3e0
+const char * c6::yield_effects::AdjustFollowerYieldModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x234c3e0";
+}
+// XP2 pending 0x234c3f0
+void c6::yield_effects::AdjustFollowerYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234c3f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerYieldChange
+// XP2 pending 0x24326c0
+c6::yield_effects::AdjustPlayerYieldChange::~AdjustPlayerYieldChange() {
+    throw "TODO: reconstruct 0x24326c0";
+}
+// XP2 pending 0x24a4b50
+c6::yield_effects::AdjustPlayerYieldChange::AdjustPlayerYieldChange() {
+    throw "TODO: reconstruct 0x24a4b50";
+}
+// XP2 pending 0x2352520
+const char * c6::yield_effects::AdjustPlayerYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x2352520";
+}
+// XP2 pending 0x2352530
+void c6::yield_effects::AdjustPlayerYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2352530";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustResourceYieldByCount
+// XP2 pending 0x2432940
+c6::yield_effects::AdjustResourceYieldByCount::~AdjustResourceYieldByCount() {
+    throw "TODO: reconstruct 0x2432940";
+}
+// XP2 pending 0x24aa9c0
+c6::yield_effects::AdjustResourceYieldByCount::AdjustResourceYieldByCount() {
+    throw "TODO: reconstruct 0x24aa9c0";
+}
+// XP2 pending 0x2353da0
+const char * c6::yield_effects::AdjustResourceYieldByCount::GetTypeName() {
+    throw "TODO: reconstruct 0x2353da0";
+}
+// XP2 pending 0x2353db0
+void c6::yield_effects::AdjustResourceYieldByCount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2353db0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustWonderYieldChange
+// XP2 pending 0x2433900
+c6::yield_effects::AdjustWonderYieldChange::~AdjustWonderYieldChange() {
+    throw "TODO: reconstruct 0x2433900";
+}
+// XP2 pending 0x24ce120
+c6::yield_effects::AdjustWonderYieldChange::AdjustWonderYieldChange() {
+    throw "TODO: reconstruct 0x24ce120";
+}
+// XP2 pending 0x235cc90
+const char * c6::yield_effects::AdjustWonderYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x235cc90";
+}
+// XP2 pending 0x235cca0
+void c6::yield_effects::AdjustWonderYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235cca0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustYieldByNumberOfResources
+// XP2 pending 0x2433920
+c6::yield_effects::AdjustYieldByNumberOfResources::~AdjustYieldByNumberOfResources() {
+    throw "TODO: reconstruct 0x2433920";
+}
+// XP2 pending 0x24ce680
+c6::yield_effects::AdjustYieldByNumberOfResources::AdjustYieldByNumberOfResources() {
+    throw "TODO: reconstruct 0x24ce680";
+}
+// XP2 pending 0x235cdb0
+const char * c6::yield_effects::AdjustYieldByNumberOfResources::GetTypeName() {
+    throw "TODO: reconstruct 0x235cdb0";
+}
+// XP2 pending 0x235cdc0
+void c6::yield_effects::AdjustYieldByNumberOfResources::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235cdc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityAdjustBuildingFeatureYieldChange
+// XP2 pending 0x2433b70
+c6::yield_effects::CityAdjustBuildingFeatureYieldChange::~CityAdjustBuildingFeatureYieldChange() {
+    throw "TODO: reconstruct 0x2433b70";
+}
+// XP2 pending 0x24d1a50
+c6::yield_effects::CityAdjustBuildingFeatureYieldChange::CityAdjustBuildingFeatureYieldChange() {
+    throw "TODO: reconstruct 0x24d1a50";
+}
+// XP2 pending 0x235e940
+const char * c6::yield_effects::CityAdjustBuildingFeatureYieldChange::GetTypeName() {
+    throw "TODO: reconstruct 0x235e940";
+}
+// XP2 pending 0x235e950
+void c6::yield_effects::CityAdjustBuildingFeatureYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235e950";
+}
+#endif // XP2 scaffold

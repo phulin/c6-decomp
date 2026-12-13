@@ -36,11 +36,181 @@ struct Route {
     [[nodiscard]] bool IsBuildOnlyWithUnit() const;
     [[nodiscard]] bool IsSupportsBridges() const;
     [[nodiscard]] Id GetBuildWithUnitChargeCost() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Route
+public:
+    // XP2 declaration 0x226d110
+    Route();
+    // XP2 declaration 0x227ffe0
+    // XP2 declaration 0x2280030
+    virtual ~Route();  // virtual slot 0
+    // No separate body
+    Route(const GameCore::Definition::Route &);
+    // No separate body
+    Route(GameCore::Definition::Route &&);
+    // No separate body
+    GameCore::Definition::Route & operator=(const GameCore::Definition::Route &);
+    // No separate body
+    GameCore::Definition::Route & operator=(GameCore::Definition::Route &&);
+    // XP2 declaration 0x23205f0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x226d1b0
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x261fb00  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x2300a70
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x2300fa0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231e0d0  stock catalog-id
+    const char * GetTypeName() const;
+    // No separate body
+    const char * GetDescription() const;
+    // XP2 declaration 0x2216840
+    void SetDescription(const char * description);
+    // XP2 declaration 0x2b98630  stock definition
+    float GetMovementCost() const;
+    // XP2 declaration 0x226d1c0
+    void SetMovementCost(float movementCost);
+    // XP2 declaration 0x295bdd0
+    const char * GetName() const;
+    // XP2 declaration 0x2216860
+    void SetName(const char * name);
+    // XP2 declaration 0x226d1d0
+    void SetIsPlacementRequiresOwnedTile(bool placementRequiresOwnedTile);
+    // XP2 declaration 0x226d1e0
+    void SetIsPlacementRequiresRoutePresent(bool placementRequiresRoutePresent);
+    // XP2 declaration 0x226d1f0
+    void SetPlacementValue(int32 placementValue);
+    // No separate body
+    const char * GetPrereqEra() const;
+    // XP2 declaration 0x2216880
+    void SetPrereqEra(const char * prereqEra);
+    // No separate body
+    const char * GetRouteType() const;
+    // XP2 declaration 0x2bcead0  stock definition
+    uint32 GetRouteTypeHash() const;
+    // XP2 declaration 0x22168e0
+    void SetRouteType(const char * routeType);
+    // XP2 declaration 0x226d200
+    void SetIsSupportsBridges(bool supportsBridges);
+    // XP2 declaration 0x2b98620  stock definition
+    const GameCore::Definition::Era * GetPrereqEraReference() const;
+    // XP2 declaration 0x2320610
+    void SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference);
+    // No separate body
+    const GameCore::Definition::Route_ValidBuildUnitReferenceCollection & GetValidBuildUnits() const;
+    // XP2 declaration 0x2320900
+    void SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits);
+    // XP2 declaration 0x231e0a0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Route_XP2
+public:
+    // XP2 declaration 0x226d930
+    Route();
+    // XP2 declaration 0x2280120
+    // XP2 declaration 0x2280150
+    virtual ~Route();  // virtual slot 0
+    // No separate body
+    Route(const GameCore::Definition::Route_XP2 &);
+    // No separate body
+    Route(GameCore::Definition::Route_XP2 &&);
+    // No separate body
+    GameCore::Definition::Route_XP2 & operator=(const GameCore::Definition::Route_XP2 &);
+    // No separate body
+    GameCore::Definition::Route_XP2 & operator=(GameCore::Definition::Route_XP2 &&);
+    // XP2 declaration 0x2320ad0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x226d990
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x2189e60
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x23018a0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x2301dd0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231e190
+    const char * GetTypeName() const;
+    // XP2 declaration 0x226d9a0
+    void SetIsBuildOnlyWithUnit(bool buildOnlyWithUnit);
+    // XP2 declaration 0x226d9b0
+    void SetBuildWithUnitChargeCost(int32 buildWithUnitChargeCost);
+    // No separate body
+    const char * GetPrereqTech() const;
+    // XP2 declaration 0x2216d00
+    void SetPrereqTech(const char * prereqTech);
+    // No separate body
+    const char * GetRouteType() const;
+    // No separate body
+    uint32 GetRouteTypeHash() const;
+    // XP2 declaration 0x2216d60
+    void SetRouteType(const char * routeType);
+    // XP2 declaration 0x2189e50  stock definition
+    const GameCore::Definition::Technology * GetPrereqTechReference() const;
+    // XP2 declaration 0x2320af0
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // No separate body
+    const GameCore::Definition::Route * GetRouteReference() const;
+    // XP2 declaration 0x2320b20
+    void SetRouteReference(const GameCore::Definition::Route * routeReference);
+    // XP2 declaration 0x231e160
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
 };
 
 struct RouteCost {
     Id route, resource, cost;
     [[nodiscard]] Id GetBuildWithUnitCost() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Route_ResourceCost
+public:
+    // XP2 declaration 0x226d440
+    RouteCost();
+    // XP2 declaration 0x2280080
+    // XP2 declaration 0x22800b0
+    virtual ~RouteCost();  // virtual slot 0
+    // No separate body
+    RouteCost(const GameCore::Definition::Route_ResourceCost &);
+    // No separate body
+    RouteCost(GameCore::Definition::Route_ResourceCost &&);
+    // No separate body
+    GameCore::Definition::Route_ResourceCost & operator=(const GameCore::Definition::Route_ResourceCost &);
+    // No separate body
+    GameCore::Definition::Route_ResourceCost & operator=(GameCore::Definition::Route_ResourceCost &&);
+    // XP2 declaration 0x23209b0
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x226d4a0
+    void SetDatabaseRowId(int32 rowId);
+    // No separate body
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x2301280
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x226d4b0
+    void SetBuildWithUnitCost(int32 buildWithUnitCost);
+    // No separate body
+    const char * GetResourceType() const;
+    // XP2 declaration 0x2216ae0
+    void SetResourceType(const char * resourceType);
+    // No separate body
+    const char * GetRouteType() const;
+    // XP2 declaration 0x2216b00
+    void SetRouteType(const char * routeType);
+    // XP2 declaration 0x2dc5d80  stock definition
+    const GameCore::Definition::Resource * GetResourceReference() const;
+    // XP2 declaration 0x23209d0
+    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
+    // XP2 declaration 0x2dc5d70  stock definition
+    const GameCore::Definition::Route * GetRouteReference() const;
+    // XP2 declaration 0x2320a50
+    void SetRouteReference(const GameCore::Definition::Route * routeReference);
+    // XP2 declaration 0x231e100
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
+#endif // XP2 scaffold
 };
 
 struct Routes {
@@ -85,6 +255,16 @@ struct Routes {
     void SetRouteType(const Plot*, Id type, Id player);
     void SetRouteType(PlotCoord, Id type, Id player);
     void SetRouteType(Id x, Id y, Id type, Id player);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Route::Builder
+public:
+    // XP2 declaration 0x2bcd8d0
+    void SetRoutePillaged(int iX, int iY, bool bPillaged);
+    // XP2 declaration 0x2bce230
+    bool RestoreVisualState();
+#endif // XP2 scaffold
 };
 
 struct RouteParameters final : skip_turn::Parameters {
@@ -94,6 +274,16 @@ struct RouteParameters final : skip_turn::Parameters {
     Id route = 0; // MakeParameters zeroes the payload before construction.
     explicit RouteParameters(const Routes&);
     bool Read(const unit_operations::Arguments&) override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::BuildRoute::ClassParameters
+public:
+    // XP2 declaration 0x2d99360
+    virtual ~RouteParameters();  // virtual slot 0
+    // XP2 declaration 0x2d98de0
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 struct AdjacentParameters final : skip_turn::Parameters {
@@ -102,6 +292,16 @@ struct AdjacentParameters final : skip_turn::Parameters {
     unit_operations::Improvements definitions;
     explicit AdjacentParameters(const World&);
     bool Read(const unit_operations::Arguments&) override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::ClassParameters
+public:
+    // XP2 declaration 0x2dc5240
+    virtual ~AdjacentParameters();  // virtual slot 0
+    // XP2 declaration 0x2dc3c50
+    virtual AutoVariableString toString() const;  // virtual slot 6
+#endif // XP2 scaffold
 };
 
 struct AdjacentPreview : Description {
@@ -119,6 +319,13 @@ struct PlantForest final : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::PlantForest
+public:
+    // XP2 declaration 0x2da6690
+    virtual ~PlantForest();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct RemoveImprovement final : skip_turn::BaseHandler {
@@ -132,6 +339,32 @@ struct RemoveImprovement final : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RemoveImprovement
+public:
+    // XP2 declaration 0x2daa0a0
+    virtual ~RemoveImprovement();  // virtual slot 0
+    // XP2 declaration 0x2da9d20
+    static void Register();
+    // XP2 declaration 0x2da9d50
+    static GameCore::Unit::Operations::RemoveImprovement * Create();
+    // XP2 declaration 0x2daa090  stock game-access
+    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
+    // XP2 declaration 0x2da9d90
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2da9dc0
+    RemoveImprovement();
+    // XP2 declaration 0x2da9df0
+    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;  // virtual slot 3
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::RemoveImprovement
+public:
+    // XP2 declaration 0x2dc7b40
+    virtual ~RemoveImprovement();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct BuildRoute final : skip_turn::BaseHandler {
@@ -148,6 +381,34 @@ struct BuildRoute final : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::BuildRoute
+public:
+    // XP2 declaration 0x2d99380
+    virtual ~BuildRoute();  // virtual slot 0
+    // XP2 declaration 0x2d98c90
+    static void Register();
+    // XP2 declaration 0x2d98cc0
+    static GameCore::Unit::Operations::BuildRoute * Create();
+    // XP2 declaration 0x2d99280  stock game-access
+    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
+    // XP2 declaration 0x2d98d00
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2d98e40
+    BuildRoute();
+    // XP2 declaration 0x2d98e70
+    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;  // virtual slot 3
+    // XP2 declaration 0x2d98fc0
+    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);  // virtual slot 9
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::BuildRoute
+public:
+    // XP2 declaration 0x2dc5da0
+    virtual ~BuildRoute();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
@@ -168,6 +429,17 @@ struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only, AdjacentPreview*) const;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::BuildImprovementAdjacent
+public:
+    // XP2 declaration 0x2dc5260
+    virtual ~BuildImprovementAdjacent();  // virtual slot 0
+    // XP2 declaration 0x2dc5280
+    virtual c6::builder::BuildImprovementAdjacent::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2dc5290
+    virtual const c6::builder::BuildImprovementAdjacent::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 } // namespace c6::builder

@@ -65,3 +65,39 @@ struct CityTraining {
 };
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::CityContainer
+namespace GameCore::Map {
+class CityContainer {
+public:
+    // XP2 declaration 0x2a415f0
+    CityContainer(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2a41600
+    ~CityContainer();
+    // XP2 declaration 0x2a41610
+    void Initialize(uint uiWidth, uint uiHeight);
+    // XP2 declaration 0x2a41620
+    void Uninitialize();
+    // XP2 declaration 0x2a41820
+    void Clear();
+    // XP2 declaration 0x2c8a870
+    GameCore::Player::ComponentID GetCity(int iX, int iY) const;
+    // No separate body
+    const GameCore::Map::Plot::CityAttributes & GetCityAttributes(int, int) const;
+    // XP2 declaration 0x2a41800
+    void AddCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation);
+    // No separate body
+    void AddCity(const GameCore::Player::ComponentID &, int, int);
+    // XP2 declaration 0x2a41810
+    void RemoveCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation);
+    // No separate body
+    void RemoveCity(const GameCore::Player::ComponentID &, int, int);
+protected:
+    uint m_uiWidth;  // offset 0x0
+    uint m_uiHeight;  // offset 0x4
+    GameCore::Map::IInstance * m_pkParent;  // offset 0x8
+};
+}
+#endif // XP2 scaffold

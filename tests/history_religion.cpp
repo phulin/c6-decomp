@@ -358,3 +358,87 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::BeliefAddedToReligionMomentDispatcher
+// XP2 test 0x29ef420
+void test_0x29ef420() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ef420";
+}
+// XP2 test 0x29ed590
+void test_0x29ed590() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed590";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityChangesReligionMomentDispatcher
+// XP2 test 0x29efc90
+void test_0x29efc90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29efc90";
+}
+// XP2 test 0x29ed5f0
+void test_0x29ed5f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed5f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GovernorAppointedMomentDispatcher
+// XP2 test 0x29f2170
+void test_0x29f2170() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f2170";
+}
+// XP2 test 0x29ed7d0
+void test_0x29ed7d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed7d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::GovernorPromotedMomentDispatcher
+// XP2 test 0x29f1f00
+void test_0x29f1f00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f1f00";
+}
+// XP2 test 0x29ed7b0
+void test_0x29ed7b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed7b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::InquisitionLaunchedMomentDispatcher
+// XP2 test 0x29f2540
+void test_0x29f2540() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f2540";
+}
+// XP2 test 0x29ed810
+void test_0x29ed810() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed810";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ReligionFoundedMomentDispatcher
+// XP2 test 0x29f2f50
+void test_0x29f2f50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f2f50";
+}
+// XP2 test 0x29ed890
+void test_0x29ed890() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed890";
+}
+#endif // XP2 scaffold

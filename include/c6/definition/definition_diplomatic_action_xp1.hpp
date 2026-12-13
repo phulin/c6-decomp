@@ -1,0 +1,124 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DiplomaticAction_XP1
+namespace GameCore::Definition {
+class DiplomaticAction_XP1 : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x222c2c0
+    DiplomaticAction_XP1();
+    // XP2 declaration 0x227a720
+    // XP2 declaration 0x227a760
+    virtual ~DiplomaticAction_XP1();  // virtual slot 0
+    // No separate body
+    DiplomaticAction_XP1(const GameCore::Definition::DiplomaticAction_XP1 &);
+    // No separate body
+    DiplomaticAction_XP1(GameCore::Definition::DiplomaticAction_XP1 &&);
+    // No separate body
+    GameCore::Definition::DiplomaticAction_XP1 & operator=(const GameCore::Definition::DiplomaticAction_XP1 &);
+    // No separate body
+    GameCore::Definition::DiplomaticAction_XP1 & operator=(GameCore::Definition::DiplomaticAction_XP1 &&);
+    // XP2 declaration 0x228c090
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x222c340
+    void SetDatabaseRowId(int32 rowId);
+    // No separate body
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22be3a0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x208edf0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231b830
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2ab7000  stock definition
+    const char * GetAllianceType() const;
+    // XP2 declaration 0x21f2d40
+    void SetAllianceType(const char * allianceType);
+    // No separate body
+    const char * GetDiplomaticActionType() const;
+    // No separate body
+    uint32 GetDiplomaticActionTypeHash() const;
+    // XP2 declaration 0x21f2da0
+    void SetDiplomaticActionType(const char * diplomaticActionType);
+    // XP2 declaration 0x2ab6ff0  stock definition
+    bool IsRequiresAllianceSoonToEnd() const;
+    // XP2 declaration 0x222c350
+    void SetIsRequiresAllianceSoonToEnd(bool requiresAllianceSoonToEnd);
+    // No separate body
+    bool IsRequiresBrokenPromise() const;
+    // XP2 declaration 0x222c360
+    void SetIsRequiresBrokenPromise(bool requiresBrokenPromise);
+    // No separate body
+    bool IsRequiresDifferentLateGovernment() const;
+    // XP2 declaration 0x222c370
+    void SetIsRequiresDifferentLateGovernment(bool requiresDifferentLateGovernment);
+    // No separate body
+    const char * GetRequiresGoldenAgeCommemorationType() const;
+    // XP2 declaration 0x21f2de0
+    void SetRequiresGoldenAgeCommemorationType(const char * requiresGoldenAgeCommemorationType);
+    // XP2 declaration 0x208ed20  stock definition
+    const GameCore::Definition::Alliance * GetAllianceReference() const;
+    // XP2 declaration 0x228c0b0
+    void SetAllianceReference(const GameCore::Definition::Alliance * allianceReference);
+    // XP2 declaration 0x2ab6da0  stock definition
+    const GameCore::Definition::CommemorationType * GetRequiresGoldenAgeCommemorationTypeReference() const;
+    // XP2 declaration 0x228c0e0
+    void SetRequiresGoldenAgeCommemorationTypeReference(const GameCore::Definition::CommemorationType * requiresGoldenAgeCommemorationTypeReference);
+    // XP2 declaration 0x231b800
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_DiplomaticActionTypeHash;  // offset 0x18
+    String::Basic m_DiplomaticActionType;  // offset 0x20
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_AllianceType;  // offset 0x28
+    GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_RequiresGoldenAgeCommemorationType;  // offset 0x38
+    bool m_RequiresAllianceSoonToEnd : 1;  // offset 0x48
+    bool m_RequiresBrokenPromise : 1;  // offset 0x48
+    bool m_RequiresDifferentLateGovernment : 1;  // offset 0x48
+    const GameCore::Definition::Alliance * m_AllianceReference;  // offset 0x50
+    const GameCore::Definition::CommemorationType * m_RequiresGoldenAgeCommemorationTypeReference;  // offset 0x58
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DiplomaticAction_XP1AllianceReferencePropertyBuilder
+namespace GameCore::Definition {
+class DiplomaticAction_XP1AllianceReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticAction_XP1AllianceReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228c060
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228c0a0
+    static void AssignProperty(GameCore::Definition::DiplomaticAction_XP1 * diplomaticAction_XP1, const GameCore::Definition::Alliance * allianceReference);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DiplomaticAction_XP1CollectionBuilder
+namespace GameCore::Definition {
+class DiplomaticAction_XP1CollectionBuilder {
+public:
+    // XP2 declaration 0x21f2e40
+    static GameCore::Definition::DiplomaticAction_XP1 * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x21f2fa0
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x21f2fb0
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReferencePropertyBuilder
+namespace GameCore::Definition {
+class DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228c0c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228c0d0
+    static void AssignProperty(GameCore::Definition::DiplomaticAction_XP1 * diplomaticAction_XP1, const GameCore::Definition::CommemorationType * requiresGoldenAgeCommemorationTypeReference);
+};
+}
+#endif // XP2 scaffold

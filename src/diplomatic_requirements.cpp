@@ -258,3 +258,103 @@ void PlayerIsSharingInfo::OnUpdate(View first, View second) {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::NearCultureBorder
+// XP2 pending 0x25b4f50
+c6::requirements::NearCultureBorder::NearCultureBorder() {
+    throw "TODO: reconstruct 0x25b4f50";
+}
+// XP2 pending 0x23b5ca0
+c6::requirements::NearCultureBorder::~NearCultureBorder() {
+    throw "TODO: reconstruct 0x23b5ca0";
+}
+// XP2 pending 0x23b5d00
+c6::requirements::NearCultureBorder::~NearCultureBorder() {
+    throw "TODO: reconstruct 0x23b5d00";
+}
+// XP2 pending 0x23b5ac0
+void c6::requirements::NearCultureBorder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b5ac0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerCivilized
+// XP2 pending 0x2518530
+c6::requirements::PlayerCivilized::PlayerCivilized() {
+    throw "TODO: reconstruct 0x2518530";
+}
+// XP2 pending 0x237c980
+c6::requirements::PlayerCivilized::~PlayerCivilized() {
+    throw "TODO: reconstruct 0x237c980";
+}
+// XP2 pending 0x237c9e0
+c6::requirements::PlayerCivilized::~PlayerCivilized() {
+    throw "TODO: reconstruct 0x237c9e0";
+}
+// XP2 pending 0x237c700
+void c6::requirements::PlayerCivilized::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237c700";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsNotWarmonger
+// XP2 pending 0x252fd00
+c6::requirements::PlayerIsNotWarmonger::PlayerIsNotWarmonger() {
+    throw "TODO: reconstruct 0x252fd00";
+}
+// XP2 pending 0x2386a10
+c6::requirements::PlayerIsNotWarmonger::~PlayerIsNotWarmonger() {
+    throw "TODO: reconstruct 0x2386a10";
+}
+// XP2 pending 0x2386a70
+c6::requirements::PlayerIsNotWarmonger::~PlayerIsNotWarmonger() {
+    throw "TODO: reconstruct 0x2386a70";
+}
+// XP2 pending 0x2386830
+void c6::requirements::PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2386830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsSameReligion
+// XP2 pending 0x25ca610
+c6::requirements::PlayerIsSameReligion::PlayerIsSameReligion() {
+    throw "TODO: reconstruct 0x25ca610";
+}
+// XP2 pending 0x23bf800
+c6::requirements::PlayerIsSameReligion::~PlayerIsSameReligion() {
+    throw "TODO: reconstruct 0x23bf800";
+}
+// XP2 pending 0x23bf860
+c6::requirements::PlayerIsSameReligion::~PlayerIsSameReligion() {
+    throw "TODO: reconstruct 0x23bf860";
+}
+// XP2 pending 0x23bf740
+void c6::requirements::PlayerIsSameReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bf740";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsSharingInfo
+// XP2 pending 0x25cbe10
+c6::requirements::PlayerIsSharingInfo::PlayerIsSharingInfo() {
+    throw "TODO: reconstruct 0x25cbe10";
+}
+// XP2 pending 0x23c0240
+c6::requirements::PlayerIsSharingInfo::~PlayerIsSharingInfo() {
+    throw "TODO: reconstruct 0x23c0240";
+}
+// XP2 pending 0x23c03b0
+c6::requirements::PlayerIsSharingInfo::~PlayerIsSharingInfo() {
+    throw "TODO: reconstruct 0x23c03b0";
+}
+// XP2 pending 0x23bfe20
+void c6::requirements::PlayerIsSharingInfo::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bfe20";
+}
+#endif // XP2 scaffold

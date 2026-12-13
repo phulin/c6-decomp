@@ -1302,3 +1302,351 @@ bool Builder::SetFeatureType(Id x, Id y, FeatureParam param) {
 }
 
 } // namespace c6::terrain
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Continent::Instance
+// XP2 pending 0x2d01810
+c6::terrain::Continent::Continent() {
+    throw "TODO: reconstruct 0x2d01810";
+}
+// XP2 pending 0x2d01830
+c6::terrain::Continent::~Continent() {
+    throw "TODO: reconstruct 0x2d01830";
+}
+// XP2 pending 0x2d01840
+void c6::terrain::Continent::Initialize(int iID, bool bWater) {
+    throw "TODO: reconstruct 0x2d01840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled
+// XP2 pending 0x2cce6d0
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value eValue) {
+    throw "TODO: reconstruct 0x2cce6d0";
+}
+// XP2 pending 0x2d19c90
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::operator bool() const {
+    throw "TODO: reconstruct 0x2d19c90";
+}
+// XP2 pending 0x2cce670
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled & GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::operator=(bool bState) {
+    throw "TODO: reconstruct 0x2cce670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature
+// XP2 pending 0x2cce6e0
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value eValue) {
+    throw "TODO: reconstruct 0x2cce6e0";
+}
+// XP2 pending 0x2d19bb0
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::operator bool() const {
+    throw "TODO: reconstruct 0x2d19bb0";
+}
+// XP2 pending 0x2cce660
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature & GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=(bool bState) {
+    throw "TODO: reconstruct 0x2cce660";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Builder::FeatureParam
+// XP2 pending 0x2d45630
+c6::terrain::FeatureParam::FeatureParam() {
+    throw "TODO: reconstruct 0x2d45630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Manager
+// XP2 pending 0x2df3290
+c6::terrain::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2df3290";
+}
+// XP2 pending 0x2df3300
+c6::terrain::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2df3300";
+}
+// XP2 pending 0x2deda20
+const GameCore::Map::Terrain::Manager & c6::terrain::Manager::Get() {
+    throw "TODO: reconstruct 0x2deda20";
+}
+// XP2 pending 0x2deda40
+const GameCore::Map::Terrain::Manager & c6::terrain::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2deda40";
+}
+// XP2 pending 0x2deda60
+const GameCore::Map::Terrain::Manager & c6::terrain::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2deda60";
+}
+// XP2 pending 0x2deda80
+GameCore::Map::Terrain::Manager & c6::terrain::Manager::Edit() {
+    throw "TODO: reconstruct 0x2deda80";
+}
+// XP2 pending 0x2dedaa0
+GameCore::Map::Terrain::Manager & c6::terrain::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2dedaa0";
+}
+// XP2 pending 0x2dedac0
+GameCore::Map::Terrain::Manager & c6::terrain::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2dedac0";
+}
+// XP2 pending 0x2dedae0
+void c6::terrain::Manager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2dedae0";
+}
+// XP2 pending 0x2dedb50
+GameCore::Map::Terrain::Manager * c6::terrain::Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2dedb50";
+}
+// XP2 pending 0x2defea0
+c6::terrain::Manager::Manager(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2defea0";
+}
+// XP2 pending 0x2df0190
+bool c6::terrain::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
+    throw "TODO: reconstruct 0x2df0190";
+}
+// XP2 pending 0x2df02b0
+bool c6::terrain::Manager::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2df02b0";
+}
+// XP2 pending 0x2bd7ac0
+void c6::terrain::Manager::ClearCoastalFlooding(const GameCore::City::Instance * pkCity) {
+    throw "TODO: reconstruct 0x2bd7ac0";
+}
+// XP2 pending 0x2ccea80
+void c6::terrain::Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
+    throw "TODO: reconstruct 0x2ccea80";
+}
+// XP2 pending 0x2df1450
+bool c6::terrain::Manager::FillCache(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLand1 * pOut) const {
+    throw "TODO: reconstruct 0x2df1450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Territory::Container
+// XP2 pending 0x2d1e1d0
+const GameCore::Map::Territory::Container & c6::terrain::Territories::Get() {
+    throw "TODO: reconstruct 0x2d1e1d0";
+}
+// XP2 pending 0x2d1e1f0
+const GameCore::Map::Territory::Container & c6::terrain::Territories::Get(const GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2d1e1f0";
+}
+// XP2 pending 0x2d1e210
+const GameCore::Map::Territory::Container & c6::terrain::Territories::Get(const GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2d1e210";
+}
+// XP2 pending 0x2d1e250
+GameCore::Map::Territory::Container & c6::terrain::Territories::Edit(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2d1e250";
+}
+// XP2 pending 0x2d1e270
+GameCore::Map::Territory::Container & c6::terrain::Territories::Edit(GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2d1e270";
+}
+// XP2 pending 0x2d1e290
+void c6::terrain::Territories::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2d1e290";
+}
+// XP2 pending 0x2d1e300
+GameCore::Map::Territory::Container * c6::terrain::Territories::CreateComponent(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2d1e300";
+}
+// XP2 pending 0x2d1e380
+c6::terrain::Territories::Territories(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2d1e380";
+}
+// XP2 pending 0x2d1e3e0
+c6::terrain::Territories::~Territories() {
+    throw "TODO: reconstruct 0x2d1e3e0";
+}
+// XP2 pending 0x2d1e410
+c6::terrain::Territories::~Territories() {
+    throw "TODO: reconstruct 0x2d1e410";
+}
+// XP2 pending 0x2d1e9d0
+bool c6::terrain::Territories::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
+    throw "TODO: reconstruct 0x2d1e9d0";
+}
+// XP2 pending 0x2d1ea10
+bool c6::terrain::Territories::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2d1ea10";
+}
+// XP2 pending 0x2ccef60
+int c6::terrain::Territories::GetCount() const {
+    throw "TODO: reconstruct 0x2ccef60";
+}
+// XP2 pending 0x2d1e430
+int c6::terrain::Territories::GetLandCount() const {
+    throw "TODO: reconstruct 0x2d1e430";
+}
+// XP2 pending 0x2d1e4e0
+int c6::terrain::Territories::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
+    throw "TODO: reconstruct 0x2d1e4e0";
+}
+// XP2 pending 0x2d1e5c0
+const GameCore::Map::Territory::Instance * c6::terrain::Territories::Get(GameCore::Map::Territory::IDType iID) const {
+    throw "TODO: reconstruct 0x2d1e5c0";
+}
+// XP2 pending 0x2d1e5d0
+GameCore::Map::Territory::Instance * c6::terrain::Territories::Get(GameCore::Map::Territory::IDType iID) {
+    throw "TODO: reconstruct 0x2d1e5d0";
+}
+// XP2 pending 0x2d1e5e0
+GameCore::Map::Territory::Instance * c6::terrain::Territories::Add() {
+    throw "TODO: reconstruct 0x2d1e5e0";
+}
+// XP2 pending 0x2d1e610
+void c6::terrain::Territories::Remove(GameCore::Map::Territory::IDType iID) {
+    throw "TODO: reconstruct 0x2d1e610";
+}
+// XP2 pending 0x2d1ea50
+const GameCore::Map::Territory::Instance * c6::terrain::Territories::GetAtPlot(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x2d1ea50";
+}
+// XP2 pending 0x2d1eaa0
+const GameCore::Map::Territory::Instance * c6::terrain::Territories::GetAtPlot(const GameCore::PlotCoord & kLocation) const {
+    throw "TODO: reconstruct 0x2d1eaa0";
+}
+// XP2 pending 0x2d1e620
+const GameCore::Map::Territory::Instance * c6::terrain::Territories::First(int * pIterIdx, bool bRev) const {
+    throw "TODO: reconstruct 0x2d1e620";
+}
+// XP2 pending 0x2d1e640
+GameCore::Map::Territory::Instance * c6::terrain::Territories::First(int * pIterIdx, bool bRev) {
+    throw "TODO: reconstruct 0x2d1e640";
+}
+// XP2 pending 0x2d1e660
+const GameCore::Map::Territory::Instance * c6::terrain::Territories::Next(int * pIterIdx, bool bRev) const {
+    throw "TODO: reconstruct 0x2d1e660";
+}
+// XP2 pending 0x2d1e680
+GameCore::Map::Territory::Instance * c6::terrain::Territories::Next(int * pIterIdx, bool bRev) {
+    throw "TODO: reconstruct 0x2d1e680";
+}
+// XP2 pending 0x2d1e6a0
+const GameCore::Map::Territory::Instance * c6::terrain::Territories::FindLargest(bool bCheckWater) const {
+    throw "TODO: reconstruct 0x2d1e6a0";
+}
+// XP2 pending 0x2d1e770
+int c6::terrain::Territories::GetSizeNthSmallest(int n, bool bMustBeLand) {
+    throw "TODO: reconstruct 0x2d1e770";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Territory::Instance
+// XP2 pending 0x2d1f470
+c6::terrain::Territory::Territory(const GameCore::Map::Territory::Instance &) {
+    throw "TODO: reconstruct 0x2d1f470";
+}
+// XP2 pending 0x2d04130
+c6::terrain::Territory::Territory() {
+    throw "TODO: reconstruct 0x2d04130";
+}
+// XP2 pending 0x2d04190
+c6::terrain::Territory::~Territory() {
+    throw "TODO: reconstruct 0x2d04190";
+}
+// XP2 pending 0x2d041b0
+void c6::terrain::Territory::Initialize(uint iID, GameCore::TerrainClassTypes eType) {
+    throw "TODO: reconstruct 0x2d041b0";
+}
+// XP2 pending 0x2d04280
+void c6::terrain::Territory::Uninitialize() {
+    throw "TODO: reconstruct 0x2d04280";
+}
+// XP2 pending 0x2d04210
+void c6::terrain::Territory::Reset() {
+    throw "TODO: reconstruct 0x2d04210";
+}
+// XP2 pending 0x2d04290
+void c6::terrain::Territory::ChangeCentroid(const GameCore::PlotCoord & kDelta) {
+    throw "TODO: reconstruct 0x2d04290";
+}
+// XP2 pending 0x2ccf780
+const GameCore::PlotCoord & c6::terrain::Territory::GetCentroid() const {
+    throw "TODO: reconstruct 0x2ccf780";
+}
+// XP2 pending 0x2d042c0
+void c6::terrain::Territory::ChangePlotCount(int iChange) {
+    throw "TODO: reconstruct 0x2d042c0";
+}
+// XP2 pending 0x2d042f0
+void c6::terrain::Territory::ChangeCoastalPlotCount(int iChange) {
+    throw "TODO: reconstruct 0x2d042f0";
+}
+// XP2 pending 0x2d04300
+void c6::terrain::Territory::ChangeCoastalHillMountainCount(int iChange) {
+    throw "TODO: reconstruct 0x2d04300";
+}
+// XP2 pending 0x2ccf720
+int c6::terrain::Territory::GetRiverEdgeCount() const {
+    throw "TODO: reconstruct 0x2ccf720";
+}
+// XP2 pending 0x2d04310
+void c6::terrain::Territory::ChangeRiverEdgeCount(int iChange) {
+    throw "TODO: reconstruct 0x2d04310";
+}
+// XP2 pending 0x2ccf730
+int c6::terrain::Territory::GetTotalNaturalWonders() const {
+    throw "TODO: reconstruct 0x2ccf730";
+}
+// XP2 pending 0x2d04320
+void c6::terrain::Territory::ChangeNaturalWonderCount(int iChange) {
+    throw "TODO: reconstruct 0x2d04320";
+}
+// XP2 pending 0x2d04330
+int c6::terrain::Territory::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
+    throw "TODO: reconstruct 0x2d04330";
+}
+// XP2 pending 0x2ccf760
+int c6::terrain::Territory::GetTotalFeatures() const {
+    throw "TODO: reconstruct 0x2ccf760";
+}
+// XP2 pending 0x2d04370
+void c6::terrain::Territory::ChangeFeatureCount(GameCore::FeatureTypes eFeature, int iChange) {
+    throw "TODO: reconstruct 0x2d04370";
+}
+// XP2 pending 0x2d043c0
+void c6::terrain::Territory::SetIsLake(bool bIsLake) {
+    throw "TODO: reconstruct 0x2d043c0";
+}
+// XP2 pending 0x2d043e0
+void c6::terrain::Territory::SetIsSea(bool bIsSea) {
+    throw "TODO: reconstruct 0x2d043e0";
+}
+// XP2 pending 0x2ccf770
+const GameCore::Map::Territory::Boundaries & c6::terrain::Territory::GetBoundaries() const {
+    throw "TODO: reconstruct 0x2ccf770";
+}
+// XP2 pending 0x2d04400
+void c6::terrain::Territory::SetBoundaries(const GameCore::Map::Territory::Boundaries & newBoundaries) {
+    throw "TODO: reconstruct 0x2d04400";
+}
+// XP2 pending 0x2d04410
+void c6::terrain::Territory::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const {
+    throw "TODO: reconstruct 0x2d04410";
+}
+// XP2 pending 0x2d044f0
+int c6::terrain::Territory::GetMaxLatitude() const {
+    throw "TODO: reconstruct 0x2d044f0";
+}
+// XP2 pending 0x2d04510
+int c6::terrain::Territory::GetMinLatitude() const {
+    throw "TODO: reconstruct 0x2d04510";
+}
+// XP2 pending 0x2d03fc0
+bool c6::terrain::Territory::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2d03fc0";
+}
+// XP2 pending 0x2d03e90
+bool c6::terrain::Territory::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2d03e90";
+}
+#endif // XP2 scaffold

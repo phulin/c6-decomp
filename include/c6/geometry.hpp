@@ -46,6 +46,37 @@ struct PlotCoord {
 
     PlotCoord& operator+=(const PlotCoord& rhs);
     [[nodiscard]] PlotCoord operator-(PlotCoord rhs) const;
+
+#if 0 // XP2 scaffold
+// GameCore::TPlotCoord2<int>
+public:
+    // No separate body
+    TPlotCoord2();
+    // XP2 declaration 0x1fcda00
+    TPlotCoord2(int ii, int jj);
+    // No separate body
+    GameCore::TPlotCoord2<int> operator*(GameCore::TPlotCoord2<int>) const;
+    // No separate body
+    GameCore::TPlotCoord2<int> operator*(int) const;
+    // No separate body
+    GameCore::TPlotCoord2<int> operator+(GameCore::TPlotCoord2<int>) const;
+    // No separate body
+    GameCore::TPlotCoord2<int> & operator*=(const GameCore::TPlotCoord2<int> &);
+    // No separate body
+    GameCore::TPlotCoord2<int> & operator*=(int);
+    // No separate body
+    GameCore::TPlotCoord2<int> & operator+=(int);
+    // No separate body
+    GameCore::TPlotCoord2<int> & operator-=(const GameCore::TPlotCoord2<int> &);
+    // No separate body
+    int length_sqr() const;
+    // XP2 declaration 0x2ca81a0
+    operator int *();
+    // XP2 declaration 0x24249e0
+    operator const int *() const;
+    // No separate body
+    TFGXInt2<int> ToFGX() const;
+#endif // XP2 scaffold
 };
 
 struct Hexspace {
@@ -58,6 +89,16 @@ struct Hexspace {
         [[nodiscard]] static std::int32_t TurnAround(std::int32_t direction);
         [[nodiscard]] static std::int32_t TurnRight(std::int32_t direction);
         [[nodiscard]] static std::int32_t TurnLeft(std::int32_t direction);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Hexspace::Direction
+public:
+    // No separate body
+    static GameCore::DirectionTypes * TurnLeft();
+    // No separate body
+    static GameCore::DirectionTypes * TurnRight();
+#endif // XP2 scaffold
     };
 
     [[nodiscard]] static std::int32_t PlotXToX(std::int32_t x, std::int32_t y);
@@ -200,6 +241,94 @@ private:
     bool wrap_x_;
     bool wrap_y_;
     std::vector<Plot> plots_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::IInstance
+public:
+    // No separate body
+    Map();
+    // XP2 declaration 0x2a443f0
+    virtual ~Map();  // virtual slot 0
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlot(int) = 0;  // virtual slot 8
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlot(int) const = 0;  // virtual slot 9
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(int) = 0;  // virtual slot 10
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlotUnchecked(int) const = 0;  // virtual slot 11
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlot(int, int) = 0;  // virtual slot 12
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlot(int, int) const = 0;  // virtual slot 13
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlot(const GameCore::PlotCoord &) = 0;  // virtual slot 14
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlot(const GameCore::PlotCoord &) const = 0;  // virtual slot 15
+    // No separate body
+    GameCore::Map::Plot::Instance * EditPlot(const HEXVec_i &);
+    // No separate body
+    const GameCore::Map::Plot::Instance * GetPlot(const HEXVec_i & kLocation) const;
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlotCheckInvalid(int, int) = 0;  // virtual slot 16
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlotCheckInvalid(int, int) const = 0;  // virtual slot 17
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlotCheckInvalid(const GameCore::PlotCoord &) = 0;  // virtual slot 18
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlotCheckInvalid(const GameCore::PlotCoord &) const = 0;  // virtual slot 19
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(int, int) = 0;  // virtual slot 20
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlotUnchecked(int, int) const = 0;  // virtual slot 21
+    // No separate body
+    virtual GameCore::Map::Plot::Instance * EditPlotUnchecked(const GameCore::PlotCoord &) = 0;  // virtual slot 22
+    // No separate body
+    virtual const GameCore::Map::Plot::Instance * GetPlotUnchecked(const GameCore::PlotCoord &) const = 0;  // virtual slot 23
+    // No separate body
+    const GameCore::Map::Plot::Instance * GetAdjacentPlot(int, GameCore::DirectionTypes) const;
+    // No separate body
+    GameCore::PlotCoord GetAdjacentPlotLocation(int, int, GameCore::DirectionTypes) const;
+    // No separate body
+    GameCore::Map::Plot::Instance * EditPlotAtHex(int, int);
+    // No separate body
+    virtual const GameCore::Map::UnitContainer & GetUnits() const = 0;  // virtual slot 24
+    // No separate body
+    virtual GameCore::Map::UnitContainer & EditUnits() = 0;  // virtual slot 25
+    // No separate body
+    virtual const GameCore::Map::CityContainer & GetCities() const = 0;  // virtual slot 26
+    // No separate body
+    virtual GameCore::Map::CityContainer & EditCities() = 0;  // virtual slot 27
+    // No separate body
+    virtual const GameCore::Map::Area::Container & GetAreas() const = 0;  // virtual slot 28
+    // No separate body
+    virtual GameCore::Map::Area::Container & EditAreas() = 0;  // virtual slot 29
+    // No separate body
+    virtual const GameCore::Map::Continent::ContVector & GetContinents() const = 0;  // virtual slot 30
+    // No separate body
+    virtual GameCore::Map::Continent::ContVector & EditContinents() = 0;  // virtual slot 31
+    // No separate body
+    virtual const GameCore::Map::Landmass::Container & GetLandmasses() const = 0;  // virtual slot 32
+    // No separate body
+    virtual GameCore::Map::Landmass::Container & EditLandmasses() = 0;  // virtual slot 33
+    // No separate body
+    virtual const GameCore::Map::Region::Container & GetRegions() const = 0;  // virtual slot 34
+    // No separate body
+    virtual GameCore::Map::Region::Container & EditRegions() = 0;  // virtual slot 35
+    // No separate body
+    virtual int GetLandPlotCount() const = 0;  // virtual slot 36
+    // No separate body
+    virtual int GetOwnedPlotCount() const = 0;  // virtual slot 37
+    // No separate body
+    virtual int GetResourceCount(GameCore::ResourceTypes) const = 0;  // virtual slot 38
+    // No separate body
+    virtual int GetLandResourceCount(GameCore::ResourceTypes) const = 0;  // virtual slot 39
+    // No separate body
+    virtual int GetFeatureCount(GameCore::FeatureTypes) const = 0;  // virtual slot 40
+    // No separate body
+    virtual int GetNaturalWonderCount() const = 0;  // virtual slot 41
+#endif // XP2 scaffold
 };
 
 void geometry_command(std::istream& input, std::ostream& output);
@@ -207,3 +336,23 @@ void geometry_command(std::istream& input, std::ostream& output);
 }  // namespace c6
 
 #endif
+
+#if 0 // XP2 scaffold
+// GameCore::Map::IInstance::ComponentEntry
+namespace GameCore::Map {
+struct IInstance::ComponentEntry {
+public:
+    // XP2 declaration 0x2a45bd0
+    ComponentEntry();
+    // XP2 declaration 0x2a45bf0
+    ~ComponentEntry();
+    // XP2 declaration 0x2a46620
+    ComponentEntry(GameCore::Map::IInstance::ComponentEntry &&);
+    // XP2 declaration 0x2a46850
+    ComponentEntry(const GameCore::Map::IInstance::ComponentEntry &);
+    uint m_uiID;  // offset 0x0
+    String::BasicA m_szID;  // offset 0x8
+    GameCore::Map::CreateComponentFunc m_kCreator;  // offset 0x10
+};
+}
+#endif // XP2 scaffold

@@ -909,3 +909,383 @@ void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& nod
 }
 
 } // namespace c6::builder
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Route
+// XP2 pending 0x226d110
+c6::builder::Route::Route() {
+    throw "TODO: reconstruct 0x226d110";
+}
+// XP2 pending 0x227ffe0
+c6::builder::Route::~Route() {
+    throw "TODO: reconstruct 0x227ffe0";
+}
+// XP2 pending 0x2280030
+c6::builder::Route::~Route() {
+    throw "TODO: reconstruct 0x2280030";
+}
+// XP2 pending 0x23205f0
+int32 c6::builder::Route::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x23205f0";
+}
+// XP2 pending 0x226d1b0
+void c6::builder::Route::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226d1b0";
+}
+// XP2 pending 0x261fb00
+uint32 c6::builder::Route::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x261fb00";
+}
+// XP2 pending 0x2300a70
+void c6::builder::Route::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x2300a70";
+}
+// XP2 pending 0x2300fa0
+uint32 c6::builder::Route::GetTypeHash() const {
+    throw "TODO: reconstruct 0x2300fa0";
+}
+// XP2 pending 0x231e0d0
+const char * c6::builder::Route::GetTypeName() const {
+    throw "TODO: reconstruct 0x231e0d0";
+}
+// XP2 pending 0x2216840
+void c6::builder::Route::SetDescription(const char * description) {
+    throw "TODO: reconstruct 0x2216840";
+}
+// XP2 pending 0x2b98630
+float c6::builder::Route::GetMovementCost() const {
+    throw "TODO: reconstruct 0x2b98630";
+}
+// XP2 pending 0x226d1c0
+void c6::builder::Route::SetMovementCost(float movementCost) {
+    throw "TODO: reconstruct 0x226d1c0";
+}
+// XP2 pending 0x295bdd0
+const char * c6::builder::Route::GetName() const {
+    throw "TODO: reconstruct 0x295bdd0";
+}
+// XP2 pending 0x2216860
+void c6::builder::Route::SetName(const char * name) {
+    throw "TODO: reconstruct 0x2216860";
+}
+// XP2 pending 0x226d1d0
+void c6::builder::Route::SetIsPlacementRequiresOwnedTile(bool placementRequiresOwnedTile) {
+    throw "TODO: reconstruct 0x226d1d0";
+}
+// XP2 pending 0x226d1e0
+void c6::builder::Route::SetIsPlacementRequiresRoutePresent(bool placementRequiresRoutePresent) {
+    throw "TODO: reconstruct 0x226d1e0";
+}
+// XP2 pending 0x226d1f0
+void c6::builder::Route::SetPlacementValue(int32 placementValue) {
+    throw "TODO: reconstruct 0x226d1f0";
+}
+// XP2 pending 0x2216880
+void c6::builder::Route::SetPrereqEra(const char * prereqEra) {
+    throw "TODO: reconstruct 0x2216880";
+}
+// XP2 pending 0x2bcead0
+uint32 c6::builder::Route::GetRouteTypeHash() const {
+    throw "TODO: reconstruct 0x2bcead0";
+}
+// XP2 pending 0x22168e0
+void c6::builder::Route::SetRouteType(const char * routeType) {
+    throw "TODO: reconstruct 0x22168e0";
+}
+// XP2 pending 0x226d200
+void c6::builder::Route::SetIsSupportsBridges(bool supportsBridges) {
+    throw "TODO: reconstruct 0x226d200";
+}
+// XP2 pending 0x2b98620
+const GameCore::Definition::Era * c6::builder::Route::GetPrereqEraReference() const {
+    throw "TODO: reconstruct 0x2b98620";
+}
+// XP2 pending 0x2320610
+void c6::builder::Route::SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference) {
+    throw "TODO: reconstruct 0x2320610";
+}
+// XP2 pending 0x2320900
+void c6::builder::Route::SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits) {
+    throw "TODO: reconstruct 0x2320900";
+}
+// XP2 pending 0x231e0a0
+void c6::builder::Route::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231e0a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Route_ResourceCost
+// XP2 pending 0x226d440
+c6::builder::RouteCost::RouteCost() {
+    throw "TODO: reconstruct 0x226d440";
+}
+// XP2 pending 0x2280080
+c6::builder::RouteCost::~RouteCost() {
+    throw "TODO: reconstruct 0x2280080";
+}
+// XP2 pending 0x22800b0
+c6::builder::RouteCost::~RouteCost() {
+    throw "TODO: reconstruct 0x22800b0";
+}
+// XP2 pending 0x23209b0
+int32 c6::builder::RouteCost::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x23209b0";
+}
+// XP2 pending 0x226d4a0
+void c6::builder::RouteCost::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226d4a0";
+}
+// XP2 pending 0x2301280
+void c6::builder::RouteCost::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x2301280";
+}
+// XP2 pending 0x226d4b0
+void c6::builder::RouteCost::SetBuildWithUnitCost(int32 buildWithUnitCost) {
+    throw "TODO: reconstruct 0x226d4b0";
+}
+// XP2 pending 0x2216ae0
+void c6::builder::RouteCost::SetResourceType(const char * resourceType) {
+    throw "TODO: reconstruct 0x2216ae0";
+}
+// XP2 pending 0x2216b00
+void c6::builder::RouteCost::SetRouteType(const char * routeType) {
+    throw "TODO: reconstruct 0x2216b00";
+}
+// XP2 pending 0x2dc5d80
+const GameCore::Definition::Resource * c6::builder::RouteCost::GetResourceReference() const {
+    throw "TODO: reconstruct 0x2dc5d80";
+}
+// XP2 pending 0x23209d0
+void c6::builder::RouteCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
+    throw "TODO: reconstruct 0x23209d0";
+}
+// XP2 pending 0x2dc5d70
+const GameCore::Definition::Route * c6::builder::RouteCost::GetRouteReference() const {
+    throw "TODO: reconstruct 0x2dc5d70";
+}
+// XP2 pending 0x2320a50
+void c6::builder::RouteCost::SetRouteReference(const GameCore::Definition::Route * routeReference) {
+    throw "TODO: reconstruct 0x2320a50";
+}
+// XP2 pending 0x231e100
+void c6::builder::RouteCost::ResolveProperties(Database::IDatabaseQuery1 * db) {
+    throw "TODO: reconstruct 0x231e100";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Route_XP2
+// XP2 pending 0x226d930
+c6::builder::Route::Route() {
+    throw "TODO: reconstruct 0x226d930";
+}
+// XP2 pending 0x2280120
+c6::builder::Route::~Route() {
+    throw "TODO: reconstruct 0x2280120";
+}
+// XP2 pending 0x2280150
+c6::builder::Route::~Route() {
+    throw "TODO: reconstruct 0x2280150";
+}
+// XP2 pending 0x2320ad0
+int32 c6::builder::Route::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x2320ad0";
+}
+// XP2 pending 0x226d990
+void c6::builder::Route::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226d990";
+}
+// XP2 pending 0x2189e60
+uint32 c6::builder::Route::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x2189e60";
+}
+// XP2 pending 0x23018a0
+void c6::builder::Route::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x23018a0";
+}
+// XP2 pending 0x2301dd0
+uint32 c6::builder::Route::GetTypeHash() const {
+    throw "TODO: reconstruct 0x2301dd0";
+}
+// XP2 pending 0x231e190
+const char * c6::builder::Route::GetTypeName() const {
+    throw "TODO: reconstruct 0x231e190";
+}
+// XP2 pending 0x226d9a0
+void c6::builder::Route::SetIsBuildOnlyWithUnit(bool buildOnlyWithUnit) {
+    throw "TODO: reconstruct 0x226d9a0";
+}
+// XP2 pending 0x226d9b0
+void c6::builder::Route::SetBuildWithUnitChargeCost(int32 buildWithUnitChargeCost) {
+    throw "TODO: reconstruct 0x226d9b0";
+}
+// XP2 pending 0x2216d00
+void c6::builder::Route::SetPrereqTech(const char * prereqTech) {
+    throw "TODO: reconstruct 0x2216d00";
+}
+// XP2 pending 0x2216d60
+void c6::builder::Route::SetRouteType(const char * routeType) {
+    throw "TODO: reconstruct 0x2216d60";
+}
+// XP2 pending 0x2189e50
+const GameCore::Definition::Technology * c6::builder::Route::GetPrereqTechReference() const {
+    throw "TODO: reconstruct 0x2189e50";
+}
+// XP2 pending 0x2320af0
+void c6::builder::Route::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
+    throw "TODO: reconstruct 0x2320af0";
+}
+// XP2 pending 0x2320b20
+void c6::builder::Route::SetRouteReference(const GameCore::Definition::Route * routeReference) {
+    throw "TODO: reconstruct 0x2320b20";
+}
+// XP2 pending 0x231e160
+void c6::builder::Route::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231e160";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Route::Builder
+// XP2 pending 0x2bcd8d0
+void c6::builder::Routes::SetRoutePillaged(int iX, int iY, bool bPillaged) {
+    throw "TODO: reconstruct 0x2bcd8d0";
+}
+// XP2 pending 0x2bce230
+bool c6::builder::Routes::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2bce230";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::BuildRoute
+// XP2 pending 0x2d99380
+c6::builder::BuildRoute::~BuildRoute() {
+    throw "TODO: reconstruct 0x2d99380";
+}
+// XP2 pending 0x2d98c90
+void c6::builder::BuildRoute::Register() {
+    throw "TODO: reconstruct 0x2d98c90";
+}
+// XP2 pending 0x2d98cc0
+GameCore::Unit::Operations::BuildRoute * c6::builder::BuildRoute::Create() {
+    throw "TODO: reconstruct 0x2d98cc0";
+}
+// XP2 pending 0x2d99280
+GameCore::Unit::Operations::Types::TypeHash c6::builder::BuildRoute::GetOperationHash() {
+    throw "TODO: reconstruct 0x2d99280";
+}
+// XP2 pending 0x2d98d00
+GameCore::UnitOperationTypes c6::builder::BuildRoute::GetOperationType() {
+    throw "TODO: reconstruct 0x2d98d00";
+}
+// XP2 pending 0x2d98e40
+c6::builder::BuildRoute::BuildRoute() {
+    throw "TODO: reconstruct 0x2d98e40";
+}
+// XP2 pending 0x2d98e70
+bool c6::builder::BuildRoute::CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const {
+    throw "TODO: reconstruct 0x2d98e70";
+}
+// XP2 pending 0x2d98fc0
+void c6::builder::BuildRoute::Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData) {
+    throw "TODO: reconstruct 0x2d98fc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::BuildRoute::ClassParameters
+// XP2 pending 0x2d99360
+c6::builder::RouteParameters::~RouteParameters() {
+    throw "TODO: reconstruct 0x2d99360";
+}
+// XP2 pending 0x2d98de0
+AutoVariableString c6::builder::RouteParameters::toString() const {
+    throw "TODO: reconstruct 0x2d98de0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::PlantForest
+// XP2 pending 0x2da6690
+c6::builder::PlantForest::~PlantForest() {
+    throw "TODO: reconstruct 0x2da6690";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RemoveImprovement
+// XP2 pending 0x2daa0a0
+c6::builder::RemoveImprovement::~RemoveImprovement() {
+    throw "TODO: reconstruct 0x2daa0a0";
+}
+// XP2 pending 0x2da9d20
+void c6::builder::RemoveImprovement::Register() {
+    throw "TODO: reconstruct 0x2da9d20";
+}
+// XP2 pending 0x2da9d50
+GameCore::Unit::Operations::RemoveImprovement * c6::builder::RemoveImprovement::Create() {
+    throw "TODO: reconstruct 0x2da9d50";
+}
+// XP2 pending 0x2daa090
+GameCore::Unit::Operations::Types::TypeHash c6::builder::RemoveImprovement::GetOperationHash() {
+    throw "TODO: reconstruct 0x2daa090";
+}
+// XP2 pending 0x2da9d90
+GameCore::UnitOperationTypes c6::builder::RemoveImprovement::GetOperationType() {
+    throw "TODO: reconstruct 0x2da9d90";
+}
+// XP2 pending 0x2da9dc0
+c6::builder::RemoveImprovement::RemoveImprovement() {
+    throw "TODO: reconstruct 0x2da9dc0";
+}
+// XP2 pending 0x2da9df0
+bool c6::builder::RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const {
+    throw "TODO: reconstruct 0x2da9df0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::BuildImprovementAdjacent
+// XP2 pending 0x2dc5260
+c6::builder::BuildImprovementAdjacent::~BuildImprovementAdjacent() {
+    throw "TODO: reconstruct 0x2dc5260";
+}
+// XP2 pending 0x2dc5280
+c6::builder::BuildImprovementAdjacent::ClassParameters * c6::builder::BuildImprovementAdjacent::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2dc5280";
+}
+// XP2 pending 0x2dc5290
+const c6::builder::BuildImprovementAdjacent::ClassParameters * c6::builder::BuildImprovementAdjacent::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2dc5290";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::ClassParameters
+// XP2 pending 0x2dc5240
+c6::builder::AdjacentParameters::~AdjacentParameters() {
+    throw "TODO: reconstruct 0x2dc5240";
+}
+// XP2 pending 0x2dc3c50
+AutoVariableString c6::builder::AdjacentParameters::toString() const {
+    throw "TODO: reconstruct 0x2dc3c50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::BuildRoute
+// XP2 pending 0x2dc5da0
+c6::builder::BuildRoute::~BuildRoute() {
+    throw "TODO: reconstruct 0x2dc5da0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::RemoveImprovement
+// XP2 pending 0x2dc7b40
+c6::builder::RemoveImprovement::~RemoveImprovement() {
+    throw "TODO: reconstruct 0x2dc7b40";
+}
+#endif // XP2 scaffold

@@ -60,6 +60,23 @@ struct GreatWork {
     std::string name;
     GreatWork();
     GreatWork(Int type, Int player, std::string name, Int current_turn);
+
+#if 0 // XP2 scaffold
+// GameCore::Game::GreatWork
+public:
+    // XP2 declaration 0x29074c0
+    GreatWork(const GameCore::Game::GreatWork &);
+    // XP2 declaration 0x29074e0
+    ~GreatWork();
+    // XP2 declaration 0x297e890
+    GreatWork(GameCore::Game::GreatWork &&);
+    // XP2 declaration 0x297e9f0
+    GameCore::Game::GreatWork & operator=(GameCore::Game::GreatWork &&);
+    // XP2 declaration 0x297f030
+    GameCore::Game::GreatWork & operator=(const GameCore::Game::GreatWork &);
+    // XP2 declaration 0x2977600
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Slot {
@@ -172,3 +189,97 @@ struct Player {
 };
 
 } // namespace c6::relics
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Utilities::WeightedVector<int, 30>
+namespace GameCore::Utilities {
+class WeightedVector<int, 30> {
+private:
+    /* template argument T = int */
+    /* template argument Nui = 30 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<int, 30>::WeightedElement, 30>;
+    using iterator = GameCore::Utilities::WeightedVector<int, 30>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<int, 30>::WeightedElement *;
+public:
+    // XP2 declaration 0x297a9b0
+    WeightedVector();
+    // XP2 declaration 0x297ab90
+    ~WeightedVector();
+    // No separate body
+    const int & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x297aa50
+    unsigned int push_back(const int & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x297aa90
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<int, 30>::iterator erase(GameCore::Utilities::WeightedVector<int, 30>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    int ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<int, 30>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 30>::WeightedElement
+namespace GameCore::Utilities {
+struct WeightedVector<int, 30>::WeightedElement {
+public:
+    // XP2 declaration 0x297f350
+    WeightedElement();
+    // XP2 declaration 0x297f500
+    WeightedElement(const GameCore::Utilities::WeightedVector<int, 30>::WeightedElement & source);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+    int m_Element;  // offset 0x0
+    int m_iWeight;  // offset 0x4
+    // No separate body
+    bool operator<(const GameCore::Utilities::WeightedVector<int, 30>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold

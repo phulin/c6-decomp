@@ -1,0 +1,83 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::RealismSetting
+namespace GameCore::Definition {
+class RealismSetting : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2246270
+    RealismSetting();
+    // XP2 declaration 0x227f920
+    // XP2 declaration 0x227f950
+    virtual ~RealismSetting();  // virtual slot 0
+    // No separate body
+    RealismSetting(const GameCore::Definition::RealismSetting &);
+    // No separate body
+    RealismSetting(GameCore::Definition::RealismSetting &&);
+    // No separate body
+    GameCore::Definition::RealismSetting & operator=(const GameCore::Definition::RealismSetting &);
+    // No separate body
+    GameCore::Definition::RealismSetting & operator=(GameCore::Definition::RealismSetting &&);
+    // No separate body
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x22462d0
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x295df90  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22fb160
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22fb690  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231dc60
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2973da0  stock definition
+    int32 GetClimateChangePoints() const;
+    // XP2 declaration 0x22462e0
+    void SetClimateChangePoints(int32 climateChangePoints);
+    // XP2 declaration 0x2dd94c0  stock definition
+    bool IsExtraRange() const;
+    // XP2 declaration 0x22462f0
+    void SetIsExtraRange(bool extraRange);
+    // XP2 declaration 0x295e100
+    const char * GetName() const;
+    // XP2 declaration 0x2209ef0
+    void SetName(const char * name);
+    // XP2 declaration 0x2a13740  stock definition
+    int32 GetPercentVolcanoesActive() const;
+    // XP2 declaration 0x2246300
+    void SetPercentVolcanoesActive(int32 percentVolcanoesActive);
+    // No separate body
+    const char * GetRealismSettingType() const;
+    // XP2 declaration 0x29aabc0
+    uint32 GetRealismSettingTypeHash() const;
+    // XP2 declaration 0x2209f10
+    void SetRealismSettingType(const char * realismSettingType);
+    // XP2 declaration 0x231dc30
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_RealismSettingTypeHash;  // offset 0x18
+    int32 m_ClimateChangePoints;  // offset 0x1c
+    int32 m_PercentVolcanoesActive;  // offset 0x20
+    String::Basic m_Name;  // offset 0x28
+    String::Basic m_RealismSettingType;  // offset 0x30
+    bool m_ExtraRange : 1;  // offset 0x38
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::RealismSettingCollectionBuilder
+namespace GameCore::Definition {
+class RealismSettingCollectionBuilder {
+public:
+    // XP2 declaration 0x2209f50
+    static GameCore::Definition::RealismSetting * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x220a050
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x220a060
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold

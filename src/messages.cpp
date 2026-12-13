@@ -824,3 +824,531 @@ void Context::RequestAction(Hash type, Id player, const player_operations::Param
 }
 
 } // namespace c6::messages
+
+#if 0 // XP2 scaffold
+// GameCore::Exports::Context
+// XP2 pending 0x2c7c760
+c6::messages::Context::~Context() {
+    throw "TODO: reconstruct 0x2c7c760";
+}
+// XP2 pending 0x2c7c7c0
+void * c6::messages::Context::QueryInterface(Types::GUID guidInterface) {
+    throw "TODO: reconstruct 0x2c7c7c0";
+}
+// XP2 pending 0x2c7c880
+GameCore::Exports::Context * c6::messages::Context::Create() {
+    throw "TODO: reconstruct 0x2c7c880";
+}
+// XP2 pending 0x2c7c8d0
+void c6::messages::Context::Destroy(GameCore::Exports::Context * pkContext) {
+    throw "TODO: reconstruct 0x2c7c8d0";
+}
+// XP2 pending 0x2c7c960
+void c6::messages::Context::DestroyAll() {
+    throw "TODO: reconstruct 0x2c7c960";
+}
+// XP2 pending 0x2c7c9a0
+void c6::messages::Context::Initialize() {
+    throw "TODO: reconstruct 0x2c7c9a0";
+}
+// XP2 pending 0x2c7c7a0
+void c6::messages::Context::Uninitialize() {
+    throw "TODO: reconstruct 0x2c7c7a0";
+}
+// XP2 pending 0x2c7c9b0
+bool c6::messages::Context::IsInitialied() {
+    throw "TODO: reconstruct 0x2c7c9b0";
+}
+// XP2 pending 0x2c7c9d0
+bool c6::messages::Context::InitializeDatabase(Database::IDatabaseConnection1 * db) const {
+    throw "TODO: reconstruct 0x2c7c9d0";
+}
+// XP2 pending 0x2c7c9e0
+bool c6::messages::Context::ValidateDatabase(Database::IDatabaseConnection1 * db) const {
+    throw "TODO: reconstruct 0x2c7c9e0";
+}
+// XP2 pending 0x2c7e3d0
+void c6::messages::Context::InitializeTuner() {
+    throw "TODO: reconstruct 0x2c7e3d0";
+}
+// XP2 pending 0x2c7e3f0
+bool c6::messages::Context::IsTunerStateLoaded(const Types::IOPath * pszPath) {
+    throw "TODO: reconstruct 0x2c7e3f0";
+}
+// XP2 pending 0x2c7e410
+void c6::messages::Context::LoadTunerState(const Types::IOPath * pszPath) {
+    throw "TODO: reconstruct 0x2c7e410";
+}
+// XP2 pending 0x2c7e430
+void c6::messages::Context::UnloadTunerState(const Types::IOPath * pszPath) {
+    throw "TODO: reconstruct 0x2c7e430";
+}
+// XP2 pending 0x2c7e450
+void c6::messages::Context::UnloadAllTunerStates(const Types::IOPath * pszPath) {
+    throw "TODO: reconstruct 0x2c7e450";
+}
+// XP2 pending 0x2c7c810
+Types::GUID c6::messages::Context::GetDLLGUID() {
+    throw "TODO: reconstruct 0x2c7c810";
+}
+// XP2 pending 0x2c7c820
+const char * c6::messages::Context::GetDLLVersion() {
+    throw "TODO: reconstruct 0x2c7c820";
+}
+// XP2 pending 0x2c7c830
+void c6::messages::Context::GetSerializationVersion(uint * puiMajor, uint * puiMinor, const char ** ppszExtended) const {
+    throw "TODO: reconstruct 0x2c7c830";
+}
+// XP2 pending 0x2c7ca70
+int c6::messages::Context::GetMaxPlayers() const {
+    throw "TODO: reconstruct 0x2c7ca70";
+}
+// XP2 pending 0x2c7ca80
+GameCore::PlayerTypes c6::messages::Context::GetLocalPlayer() const {
+    throw "TODO: reconstruct 0x2c7ca80";
+}
+// XP2 pending 0x2c7cab0
+GameCore::PlayerTypes c6::messages::Context::GetLocalObserver() const {
+    throw "TODO: reconstruct 0x2c7cab0";
+}
+// XP2 pending 0x2c7cae0
+GameCore::Interfaces::IGame1 * c6::messages::Context::GetGame() {
+    throw "TODO: reconstruct 0x2c7cae0";
+}
+// XP2 pending 0x2c7cb40
+GameCore::Interfaces::IGameAsynch1 * c6::messages::Context::GetGameAsynch() {
+    throw "TODO: reconstruct 0x2c7cb40";
+}
+// XP2 pending 0x2c7cb90
+const GameCore::Interfaces::IGame1 * c6::messages::Context::GetCacheGame() const {
+    throw "TODO: reconstruct 0x2c7cb90";
+}
+// XP2 pending 0x2c7cbd0
+GameCore::Interfaces::IMap1 * c6::messages::Context::GetMap() {
+    throw "TODO: reconstruct 0x2c7cbd0";
+}
+// XP2 pending 0x2c7cc40
+const GameCore::Interfaces::IMap1 * c6::messages::Context::GetCacheMap() const {
+    throw "TODO: reconstruct 0x2c7cc40";
+}
+// XP2 pending 0x2c7cc80
+GameCore::Interfaces::IPlayer1 * c6::messages::Context::GetPlayer(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2c7cc80";
+}
+// XP2 pending 0x2c7cd00
+const GameCore::Interfaces::IPlayer1 * c6::messages::Context::GetCachePlayer(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2c7cd00";
+}
+// XP2 pending 0x2c7cd50
+GameCore::Interfaces::IPlayerVisibilityManager1 * c6::messages::Context::GetPlayerVisibilityManager() {
+    throw "TODO: reconstruct 0x2c7cd50";
+}
+// XP2 pending 0x2c7cdc0
+const GameCore::Interfaces::IPlayerVisibilityManager1 * c6::messages::Context::GetCachePlayerVisibilityManager() const {
+    throw "TODO: reconstruct 0x2c7cdc0";
+}
+// XP2 pending 0x2c7ce10
+GameCore::Interfaces::IUnitOperations1 * c6::messages::Context::GetUnitOperations() {
+    throw "TODO: reconstruct 0x2c7ce10";
+}
+// XP2 pending 0x2c7ce50
+GameCore::Interfaces::IUnitCommands1 * c6::messages::Context::GetUnitCommands() {
+    throw "TODO: reconstruct 0x2c7ce50";
+}
+// XP2 pending 0x2c7ced0
+GameCore::Interfaces::ICityOperations1 * c6::messages::Context::GetCityOperations() {
+    throw "TODO: reconstruct 0x2c7ced0";
+}
+// XP2 pending 0x2c7ce90
+GameCore::Interfaces::ICityCommands1 * c6::messages::Context::GetCityCommands() {
+    throw "TODO: reconstruct 0x2c7ce90";
+}
+// XP2 pending 0x2c7cf10
+GameCore::Interfaces::ICalendar1 * c6::messages::Context::GetCalendar() {
+    throw "TODO: reconstruct 0x2c7cf10";
+}
+// XP2 pending 0x2c7cf50
+GameCore::Interfaces::IDefinitions1 * c6::messages::Context::GetDefinitions() {
+    throw "TODO: reconstruct 0x2c7cf50";
+}
+// XP2 pending 0x2c7cf90
+GameCore::Interfaces::IDiplomacyManager1 * c6::messages::Context::GetDiplomacyManager() {
+    throw "TODO: reconstruct 0x2c7cf90";
+}
+// XP2 pending 0x2c7cfd0
+GameCore::Interfaces::IYieldManager1 * c6::messages::Context::GetYieldManager() {
+    throw "TODO: reconstruct 0x2c7cfd0";
+}
+// XP2 pending 0x2c7d030
+GameCore::Interfaces::IGameCapabilities1 * c6::messages::Context::GetGameCapabilities() {
+    throw "TODO: reconstruct 0x2c7d030";
+}
+// XP2 pending 0x2c7d080
+void c6::messages::Context::SetConfiguration(const Data::TypedVariantMap & kSourceConfig) {
+    throw "TODO: reconstruct 0x2c7d080";
+}
+// XP2 pending 0x2c7d090
+const Data::TypedVariantMap & c6::messages::Context::GetConfiguration() const {
+    throw "TODO: reconstruct 0x2c7d090";
+}
+// XP2 pending 0x2c7d0b0
+bool c6::messages::Context::InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors) {
+    throw "TODO: reconstruct 0x2c7d0b0";
+}
+// XP2 pending 0x2c7d1c0
+bool c6::messages::Context::SetCivilizationDefaults(Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2c7d1c0";
+}
+// XP2 pending 0x2c7d0d0
+bool c6::messages::Context::ResolveScriptedValues(Data::TypedVariantMap * pkConfig) {
+    throw "TODO: reconstruct 0x2c7d0d0";
+}
+// XP2 pending 0x2c7d120
+bool c6::messages::Context::ResolveRandomValues(Data::TypedVariantMap * pkConfig) {
+    throw "TODO: reconstruct 0x2c7d120";
+}
+// XP2 pending 0x2c7d170
+bool c6::messages::Context::ResolveDependentValues(Data::TypedVariantMap * pkConfig) {
+    throw "TODO: reconstruct 0x2c7d170";
+}
+// XP2 pending 0x2c7d220
+void c6::messages::Context::InitializeSyncRandomSeed(int iSeed) {
+    throw "TODO: reconstruct 0x2c7d220";
+}
+// XP2 pending 0x2c7d230
+GameCore::Serializer::Result c6::messages::Context::Save(Serialization::OStream & saveStream) {
+    throw "TODO: reconstruct 0x2c7d230";
+}
+// XP2 pending 0x2c7d240
+GameCore::Serializer::Result c6::messages::Context::Load(Serialization::IStream & loadStream) {
+    throw "TODO: reconstruct 0x2c7d240";
+}
+// XP2 pending 0x2c7d2b0
+GameCore::Serializer::Result c6::messages::Context::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2c7d2b0";
+}
+// XP2 pending 0x2c7d2e0
+GameCore::Serializer::Result c6::messages::Context::InitializeVisualState() {
+    throw "TODO: reconstruct 0x2c7d2e0";
+}
+// XP2 pending 0x2c7d290
+void c6::messages::Context::OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, Data::TypedVariantKeyedContainer * pkValues) {
+    throw "TODO: reconstruct 0x2c7d290";
+}
+// XP2 pending 0x2c7d2f0
+void c6::messages::Context::StartupGame() {
+    throw "TODO: reconstruct 0x2c7d2f0";
+}
+// XP2 pending 0x2c7d300
+void c6::messages::Context::ShutdownGame() {
+    throw "TODO: reconstruct 0x2c7d300";
+}
+// XP2 pending 0x2c7d3d0
+void c6::messages::Context::UpdateCache(const GameCore::Events::CacheEventData & kEvent) {
+    throw "TODO: reconstruct 0x2c7d3d0";
+}
+// XP2 pending 0x2c7d3e0
+void c6::messages::Context::UpdateCache(const GameCore::Player::ComponentID & kID, bool bUpdateChildren) {
+    throw "TODO: reconstruct 0x2c7d3e0";
+}
+// XP2 pending 0x2c7d280
+bool c6::messages::Context::EnableCacheUpdates(bool bState) {
+    throw "TODO: reconstruct 0x2c7d280";
+}
+// XP2 pending 0x2c7d410
+void c6::messages::Context::CachingEventPlaybackComplete() {
+    throw "TODO: reconstruct 0x2c7d410";
+}
+// XP2 pending 0x2c7d440
+GameCore::Interfaces::IWorldBuilder1 * c6::messages::Context::GetWorldBuilder() {
+    throw "TODO: reconstruct 0x2c7d440";
+}
+// XP2 pending 0x2c7c9f0
+void c6::messages::Context::SetEngineInterface(GameCore::Interfaces::IEngineUtility1 * pkInterface) {
+    throw "TODO: reconstruct 0x2c7c9f0";
+}
+// XP2 pending 0x2c7ca00
+GameCore::Interfaces::IScriptSystemUtility1 * c6::messages::Context::GetScriptSystemUtility() {
+    throw "TODO: reconstruct 0x2c7ca00";
+}
+// XP2 pending 0x2c7e480
+void c6::messages::Context::WriteHistoryLog() {
+    throw "TODO: reconstruct 0x2c7e480";
+}
+// XP2 pending 0x2c7e4a0
+void c6::messages::Context::SetProfileParameter(uint uiParameter, const Data::TypedVariant & kValue) {
+    throw "TODO: reconstruct 0x2c7e4a0";
+}
+// XP2 pending 0x2c7e4e0
+void c6::messages::Context::SetProfileParameters(uint uiParameter, const GameCore::Interfaces::VariantParameters & kParameters) {
+    throw "TODO: reconstruct 0x2c7e4e0";
+}
+// XP2 pending 0x2c7c6b0
+void * c6::messages::Context::Allocate(size_t bytes) {
+    throw "TODO: reconstruct 0x2c7c6b0";
+}
+// XP2 pending 0x2c7c690
+void c6::messages::Context::Free(void * p) {
+    throw "TODO: reconstruct 0x2c7c690";
+}
+// XP2 pending 0x2c7c6d0
+c6::messages::Context::Context() {
+    throw "TODO: reconstruct 0x2c7c6d0";
+}
+// XP2 pending 0x2c7c870
+void c6::messages::Context::Destroy() {
+    throw "TODO: reconstruct 0x2c7c870";
+}
+// XP2 pending 0x2c7c680
+void c6::messages::Context::operator delete(void * p) {
+    throw "TODO: reconstruct 0x2c7c680";
+}
+// XP2 pending 0x2c7c6a0
+void * c6::messages::Context::operator new(size_t bytes) {
+    throw "TODO: reconstruct 0x2c7c6a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::GamePaused
+// XP2 pending 0x2d231c0
+c6::messages::GamePaused::~GamePaused() {
+    throw "TODO: reconstruct 0x2d231c0";
+}
+// XP2 pending 0x2d23190
+void c6::messages::GamePaused::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d23190";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::GameUpdate
+// XP2 pending 0x2d23770
+c6::messages::GameUpdate::~GameUpdate() {
+    throw "TODO: reconstruct 0x2d23770";
+}
+// XP2 pending 0x2d23730
+void c6::messages::GameUpdate::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d23730";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::MessageEntry
+// XP2 pending 0x2d25470
+c6::messages::MessageEntry::~MessageEntry() {
+    throw "TODO: reconstruct 0x2d25470";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerConnectionChange
+// XP2 pending 0x2d26ba0
+c6::messages::PlayerConnectionChange::~PlayerConnectionChange() {
+    throw "TODO: reconstruct 0x2d26ba0";
+}
+// XP2 pending 0x2d26b60
+void c6::messages::PlayerConnectionChange::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d26b60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerRetire
+// XP2 pending 0x2d270b0
+c6::messages::PlayerRetire::~PlayerRetire() {
+    throw "TODO: reconstruct 0x2d270b0";
+}
+// XP2 pending 0x2d27080
+void c6::messages::PlayerRetire::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d27080";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerSnapshotStatus
+// XP2 pending 0x2d27700
+c6::messages::PlayerSnapshotStatus::~PlayerSnapshotStatus() {
+    throw "TODO: reconstruct 0x2d27700";
+}
+// XP2 pending 0x2d27680
+void c6::messages::PlayerSnapshotStatus::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d27680";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerSwap
+// XP2 pending 0x2d27a10
+c6::messages::PlayerSwap::~PlayerSwap() {
+    throw "TODO: reconstruct 0x2d27a10";
+}
+// XP2 pending 0x2d279e0
+void c6::messages::PlayerSwap::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d279e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::WorldBuilder::Manager
+// XP2 pending 0x2d5dfc0
+GameCore::WorldBuilder::Manager::Manager() {
+    throw "TODO: reconstruct 0x2d5dfc0";
+}
+// XP2 pending 0x290d890
+GameCore::WorldBuilder::Manager::~Manager() {
+    throw "TODO: reconstruct 0x290d890";
+}
+// XP2 pending 0x2d5e0e0
+void GameCore::WorldBuilder::Manager::Initialize() {
+    throw "TODO: reconstruct 0x2d5e0e0";
+}
+// XP2 pending 0x2d5e170
+void GameCore::WorldBuilder::Manager::Uninitialize() {
+    throw "TODO: reconstruct 0x2d5e170";
+}
+// XP2 pending 0x2d5e1f0
+void GameCore::WorldBuilder::Manager::StartupGame() {
+    throw "TODO: reconstruct 0x2d5e1f0";
+}
+// XP2 pending 0x2d5e180
+void GameCore::WorldBuilder::Manager::ShutdownGame() {
+    throw "TODO: reconstruct 0x2d5e180";
+}
+// XP2 pending 0x2d5ea40
+bool GameCore::WorldBuilder::Manager::IsUnserializing() const {
+    throw "TODO: reconstruct 0x2d5ea40";
+}
+// XP2 pending 0x2d5ea50
+bool GameCore::WorldBuilder::Manager::IsGenerating() const {
+    throw "TODO: reconstruct 0x2d5ea50";
+}
+// XP2 pending 0x2d5e200
+bool GameCore::WorldBuilder::Manager::IsMod() const {
+    throw "TODO: reconstruct 0x2d5e200";
+}
+// XP2 pending 0x2d5e210
+void GameCore::WorldBuilder::Manager::SetMod(bool bState) {
+    throw "TODO: reconstruct 0x2d5e210";
+}
+// XP2 pending 0x2d5e220
+bool GameCore::WorldBuilder::Manager::IsAdvancedMode() const {
+    throw "TODO: reconstruct 0x2d5e220";
+}
+// XP2 pending 0x2d5e230
+void GameCore::WorldBuilder::Manager::SetAdvancedMode(bool bNewValue) {
+    throw "TODO: reconstruct 0x2d5e230";
+}
+// XP2 pending 0x2d5e240
+const Types::GUID & GameCore::WorldBuilder::Manager::GetID() const {
+    throw "TODO: reconstruct 0x2d5e240";
+}
+// XP2 pending 0x2d5e160
+void GameCore::WorldBuilder::Manager::SetID(Types::GUID & kID) {
+    throw "TODO: reconstruct 0x2d5e160";
+}
+// XP2 pending 0x2d414b0
+GameCore::WorldBuilder::Player::Manager & GameCore::WorldBuilder::Manager::GetPlayerManager() {
+    throw "TODO: reconstruct 0x2d414b0";
+}
+// XP2 pending 0x2d41710
+GameCore::WorldBuilder::Unit::Manager & GameCore::WorldBuilder::Manager::GetUnitManager() {
+    throw "TODO: reconstruct 0x2d41710";
+}
+// XP2 pending 0x2d41970
+GameCore::WorldBuilder::City::Manager & GameCore::WorldBuilder::Manager::GetCityManager() {
+    throw "TODO: reconstruct 0x2d41970";
+}
+// XP2 pending 0x2d41bd0
+GameCore::WorldBuilder::Map::Manager & GameCore::WorldBuilder::Manager::GetMapManager() {
+    throw "TODO: reconstruct 0x2d41bd0";
+}
+// XP2 pending 0x2d420a0
+GameCore::WorldBuilder::Command::Manager & GameCore::WorldBuilder::Manager::GetCommandManager() {
+    throw "TODO: reconstruct 0x2d420a0";
+}
+// XP2 pending 0x2d41e30
+GameCore::WorldBuilder::Mod::Manager & GameCore::WorldBuilder::Manager::GetModManager() {
+    throw "TODO: reconstruct 0x2d41e30";
+}
+// XP2 pending 0x2d42090
+GameCore::WorldBuilder::Configuration::Manager & GameCore::WorldBuilder::Manager::GetConfigurationManager() {
+    throw "TODO: reconstruct 0x2d42090";
+}
+// XP2 pending 0x2d5e270
+Database::IDatabaseConnection1 * GameCore::WorldBuilder::Manager::CreateSerializationDatabase(const Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode) {
+    throw "TODO: reconstruct 0x2d5e270";
+}
+// XP2 pending 0x2d5e2f0
+Database::IDatabaseConnection1 * GameCore::WorldBuilder::Manager::OpenSerializationDatabase(const Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode) {
+    throw "TODO: reconstruct 0x2d5e2f0";
+}
+// XP2 pending 0x2d5e9f0
+Database::IDatabaseConnection1 * GameCore::WorldBuilder::Manager::GetSerializationDatabase() {
+    throw "TODO: reconstruct 0x2d5e9f0";
+}
+// XP2 pending 0x2d5e350
+bool GameCore::WorldBuilder::Manager::ReadFromSerializationDatabase() {
+    throw "TODO: reconstruct 0x2d5e350";
+}
+// XP2 pending 0x2d5e4f0
+bool GameCore::WorldBuilder::Manager::ReadGameStateFromSerializationDatabase() {
+    throw "TODO: reconstruct 0x2d5e4f0";
+}
+// XP2 pending 0x2d5e5a0
+bool GameCore::WorldBuilder::Manager::ReadConfigurationFromSerializationDatabase(GameCore::Configuration::Game::Instance & kConfig) {
+    throw "TODO: reconstruct 0x2d5e5a0";
+}
+// XP2 pending 0x2d5e5e0
+bool GameCore::WorldBuilder::Manager::ReadRequiredConfigurationFromSerializationDatabase(GameCore::Configuration::Game::Instance & kConfig) {
+    throw "TODO: reconstruct 0x2d5e5e0";
+}
+// XP2 pending 0x2d5e620
+bool GameCore::WorldBuilder::Manager::ResolvePlayerRemapping(GameCore::Configuration::Game::Instance & kConfig) {
+    throw "TODO: reconstruct 0x2d5e620";
+}
+// XP2 pending 0x2d5e960
+bool GameCore::WorldBuilder::Manager::WriteToSerializationDatabase() {
+    throw "TODO: reconstruct 0x2d5e960";
+}
+// XP2 pending 0x2d5e2d0
+void GameCore::WorldBuilder::Manager::CloseSerializationDatabase() {
+    throw "TODO: reconstruct 0x2d5e2d0";
+}
+// XP2 pending 0x2d5ea20
+void GameCore::WorldBuilder::Manager::PreSave() {
+    throw "TODO: reconstruct 0x2d5ea20";
+}
+// XP2 pending 0x2d5ea60
+void GameCore::WorldBuilder::Manager::SetVisibilityPreviewPlayer(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2d5ea60";
+}
+// XP2 pending 0x2d420b0
+void GameCore::WorldBuilder::Manager::ClearVisibilityPreviewPlayer() {
+    throw "TODO: reconstruct 0x2d420b0";
+}
+// XP2 pending 0x2d5ea90
+void GameCore::WorldBuilder::Manager::OnVisibilityChanged(GameCore::PlayerTypes ePlayer, int iPlot, bool bRevealed) {
+    throw "TODO: reconstruct 0x2d5ea90";
+}
+// XP2 pending 0x2d5e6f0
+bool GameCore::WorldBuilder::Manager::GetBoolean(const char * pszValue) {
+    throw "TODO: reconstruct 0x2d5e6f0";
+}
+// XP2 pending 0x2d5e4e0
+GameCore::WorldBuilder::Manager & GameCore::WorldBuilder::Manager::GetInstance() {
+    throw "TODO: reconstruct 0x2d5e4e0";
+}
+// XP2 pending 0x2d5e440
+bool GameCore::WorldBuilder::Manager::ReadMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
+    throw "TODO: reconstruct 0x2d5e440";
+}
+// XP2 pending 0x2d5e730
+bool GameCore::WorldBuilder::Manager::WriteMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
+    throw "TODO: reconstruct 0x2d5e730";
+}
+// XP2 pending 0x2d5e670
+bool GameCore::WorldBuilder::Manager::ApplyMetaDataAttribute(const char * pszName, const char * pszValue) {
+    throw "TODO: reconstruct 0x2d5e670";
+}
+#endif // XP2 scaffold

@@ -1037,3 +1037,1159 @@ Index WorkerQuery::operator()(Index plot, Index yield, Index player) const {
 }
 
 } // namespace c6::plot_yield
+
+#if 0 // XP2 scaffold
+// GameCore::AI::ValueManager
+// XP2 pending 0x21c2ee0
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21c2ee0";
+}
+// XP2 pending 0x21c31b0
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes) {
+    throw "TODO: reconstruct 0x21c31b0";
+}
+// XP2 pending 0x21c7290
+GameCore::FixedPoint c6::plot_yield::Definitions::NetValue(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot) {
+    throw "TODO: reconstruct 0x21c7290";
+}
+// XP2 pending 0x21c9530
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> > & policies, const Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1, 0> > & govts, const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & policyMods, const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & govtMods, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21c9530";
+}
+// XP2 pending 0x21ca190
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21ca190";
+}
+// XP2 pending 0x21ca260
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
+    throw "TODO: reconstruct 0x21ca260";
+}
+// XP2 pending 0x21ccc80
+GameCore::FixedPoint c6::plot_yield::Definitions::NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+    throw "TODO: reconstruct 0x21ccc80";
+}
+// XP2 pending 0x21cd4b0
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & owner, GameCore::PlayerTypes target, bool & ignoreFavored) {
+    throw "TODO: reconstruct 0x21cd4b0";
+}
+// XP2 pending 0x21cf6a0
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21cf6a0";
+}
+// XP2 pending 0x21cfab0
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21cfab0";
+}
+// XP2 pending 0x21d0010
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21d0010";
+}
+// XP2 pending 0x21c7f90
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
+    throw "TODO: reconstruct 0x21c7f90";
+}
+// XP2 pending 0x21d0270
+GameCore::FixedPoint c6::plot_yield::Definitions::NetValue(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+    throw "TODO: reconstruct 0x21d0270";
+}
+// XP2 pending 0x21d0b10
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21d0b10";
+}
+// XP2 pending 0x21cbfd0
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21cbfd0";
+}
+// XP2 pending 0x21d0d00
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
+    throw "TODO: reconstruct 0x21d0d00";
+}
+// XP2 pending 0x21d0ec0
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21d0ec0";
+}
+// XP2 pending 0x21d2130
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21d2130";
+}
+// XP2 pending 0x21c5840
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::UnitTypes unit, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
+    throw "TODO: reconstruct 0x21c5840";
+}
+// XP2 pending 0x21cf190
+GameCore::FixedPoint c6::plot_yield::Definitions::Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts) {
+    throw "TODO: reconstruct 0x21cf190";
+}
+// XP2 pending 0x21ce800
+GameCore::FixedPoint c6::plot_yield::Definitions::CityCaptureValue(const GameCore::Player::CityID & city, GameCore::FixedPoint discountRate, const GameCore::Player::Instance & player, bool ignoreDefenses, bool checkStartingPoint) {
+    throw "TODO: reconstruct 0x21ce800";
+}
+// XP2 pending 0x21d35e0
+GameCore::FixedPoint c6::plot_yield::Definitions::InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21d35e0";
+}
+// XP2 pending 0x21c4a50
+GameCore::FixedPoint c6::plot_yield::Definitions::NormalizePseudoYields(GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent) {
+    throw "TODO: reconstruct 0x21c4a50";
+}
+// XP2 pending 0x21cd260
+GameCore::FixedPoint c6::plot_yield::Definitions::DiscountFixedAmount(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
+    throw "TODO: reconstruct 0x21cd260";
+}
+// XP2 pending 0x21c4bf0
+GameCore::FixedPoint c6::plot_yield::Definitions::DiscountIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
+    throw "TODO: reconstruct 0x21c4bf0";
+}
+// XP2 pending 0x21ca0b0
+GameCore::FixedPoint c6::plot_yield::Definitions::DiscountTimedIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime) {
+    throw "TODO: reconstruct 0x21ca0b0";
+}
+// XP2 pending 0x21c8a90
+GameCore::FixedPoint c6::plot_yield::Definitions::GainResourceValue(const GameCore::Player::Instance & player, GameCore::ResourceTypes resource, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+    throw "TODO: reconstruct 0x21c8a90";
+}
+// XP2 pending 0x21c6b00
+GameCore::FixedPoint c6::plot_yield::Definitions::HousingModifierValue(const GameCore::AI::CityBuild & cityAi, const GameCore::City::Growth & cityGrowth, GameCore::FixedPoint discountRate, int currentPopulation, int housingIncrease, int startTurn, int endTurn) {
+    throw "TODO: reconstruct 0x21c6b00";
+}
+// XP2 pending 0x21c4f40
+GameCore::FixedPoint c6::plot_yield::Definitions::AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+    throw "TODO: reconstruct 0x21c4f40";
+}
+// XP2 pending 0x21c53f0
+GameCore::FixedPoint c6::plot_yield::Definitions::PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+    throw "TODO: reconstruct 0x21c53f0";
+}
+// XP2 pending 0x21cf260
+GameCore::FixedPoint c6::plot_yield::Definitions::CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x21cf260";
+}
+// XP2 pending 0x21c7040
+GameCore::FixedPoint c6::plot_yield::Definitions::CultureBombValue(GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+    throw "TODO: reconstruct 0x21c7040";
+}
+// XP2 pending 0x21d3750
+GameCore::FixedPoint c6::plot_yield::Definitions::GetBestTradeRouteValue(const GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x21d3750";
+}
+// XP2 pending 0x21d2470
+GameCore::FixedPoint c6::plot_yield::Definitions::TradeRouteValue(const GameCore::Player::Instance * player, GameCore::FixedPoint discount, int startTurn, int endTurn, const int extraRoutes) {
+    throw "TODO: reconstruct 0x21d2470";
+}
+// XP2 pending 0x21d3790
+GameCore::FixedPoint c6::plot_yield::Definitions::LevyValue(const GameCore::Player::Instance & player, GameCore::PlayerTypes minorCiv, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+    throw "TODO: reconstruct 0x21d3790";
+}
+// XP2 pending 0x21d2640
+GameCore::FixedPoint c6::plot_yield::Definitions::AllianceValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+    throw "TODO: reconstruct 0x21d2640";
+}
+// XP2 pending 0x21d2860
+GameCore::FixedPoint c6::plot_yield::Definitions::AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const c6::plot_yield::Definitions::ModList * mods) {
+    throw "TODO: reconstruct 0x21d2860";
+}
+// XP2 pending 0x21d2950
+GameCore::FixedPoint c6::plot_yield::Definitions::WarValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+    throw "TODO: reconstruct 0x21d2950";
+}
+// XP2 pending 0x21d3220
+GameCore::FixedPoint c6::plot_yield::Definitions::WarCost(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+    throw "TODO: reconstruct 0x21d3220";
+}
+// XP2 pending 0x21d3430
+GameCore::FixedPoint c6::plot_yield::Definitions::WarmongerCost(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+    throw "TODO: reconstruct 0x21d3430";
+}
+// XP2 pending 0x21c77d0
+GameCore::FixedPoint c6::plot_yield::Definitions::HarvestFeatureValue(GameCore::FeatureTypes feature, GameCore::FixedPoint discountRate, const GameCore::Map::Plot::Instance * plot, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
+    throw "TODO: reconstruct 0x21c77d0";
+}
+// XP2 pending 0x21c7c50
+GameCore::FixedPoint c6::plot_yield::Definitions::HarvestResourceValue(GameCore::ResourceTypes resource, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
+    throw "TODO: reconstruct 0x21c7c50";
+}
+// XP2 pending 0x21c3030
+GameCore::FixedPoint c6::plot_yield::Definitions::ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const c6::plot_yield::Definitions::ModList & mods, GameCore::AI::AiMapChanges & changes) {
+    throw "TODO: reconstruct 0x21c3030";
+}
+// XP2 pending 0x21d3720
+GameCore::UnitTypes c6::plot_yield::Definitions::GetBuilderType() {
+    throw "TODO: reconstruct 0x21d3720";
+}
+// XP2 pending 0x21d0a00
+GameCore::UnitTypes c6::plot_yield::Definitions::GetCheapestBuilderForImprovement(GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player) {
+    throw "TODO: reconstruct 0x21d0a00";
+}
+// XP2 pending 0x21c71b0
+GameCore::FixedPoint c6::plot_yield::Definitions::AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
+    throw "TODO: reconstruct 0x21c71b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Map::Plot::Instance
+// XP2 pending 0x27f7df0
+c6::plot_yield::CachedPlot::CachedPlot() {
+    throw "TODO: reconstruct 0x27f7df0";
+}
+// XP2 pending 0x27f7e20
+c6::plot_yield::CachedPlot::~CachedPlot() {
+    throw "TODO: reconstruct 0x27f7e20";
+}
+// XP2 pending 0x27f7e50
+c6::plot_yield::CachedPlot::~CachedPlot() {
+    throw "TODO: reconstruct 0x27f7e50";
+}
+// XP2 pending 0x27f7e70
+bool c6::plot_yield::CachedPlot::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x27f7e70";
+}
+// XP2 pending 0x27f8c90
+int c6::plot_yield::CachedPlot::GetMovementCost() const {
+    throw "TODO: reconstruct 0x27f8c90";
+}
+// XP2 pending 0x27f8ca0
+int c6::plot_yield::CachedPlot::GetDefenseModifier() const {
+    throw "TODO: reconstruct 0x27f8ca0";
+}
+// XP2 pending 0x27f8cb0
+int c6::plot_yield::CachedPlot::GetAppeal() const {
+    throw "TODO: reconstruct 0x27f8cb0";
+}
+// XP2 pending 0x27f8b30
+const GameCore::Cache::Map::Plot::CityAttributes & c6::plot_yield::CachedPlot::GetCityAttributes() const {
+    throw "TODO: reconstruct 0x27f8b30";
+}
+// XP2 pending 0x27f8b40
+GameCore::Cache::Map::Plot::CityAttributes & c6::plot_yield::CachedPlot::EditCityAttributes() {
+    throw "TODO: reconstruct 0x27f8b40";
+}
+// XP2 pending 0x27f8b90
+const GameCore::Map::Plot::Instance::PropertyMap & c6::plot_yield::CachedPlot::GetDynamicProperties() const {
+    throw "TODO: reconstruct 0x27f8b90";
+}
+// XP2 pending 0x27f8bd0
+const GameCore::Map::IInstance & c6::plot_yield::CachedPlot::GetMap() const {
+    throw "TODO: reconstruct 0x27f8bd0";
+}
+// XP2 pending 0x27f8be0
+GameCore::Map::IInstance & c6::plot_yield::CachedPlot::EditMap() {
+    throw "TODO: reconstruct 0x27f8be0";
+}
+// XP2 pending 0x27f7e90
+void c6::plot_yield::CachedPlot::Initialize(const GameCore::Map::Plot::Instance * pkPlot, bool bInitailizeChildObjects) {
+    throw "TODO: reconstruct 0x27f7e90";
+}
+// XP2 pending 0x27f81c0
+void c6::plot_yield::CachedPlot::Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdateChildObjects) {
+    throw "TODO: reconstruct 0x27f81c0";
+}
+// XP2 pending 0x27f8250
+void c6::plot_yield::CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects) {
+    throw "TODO: reconstruct 0x27f8250";
+}
+// XP2 pending 0x27f82e0
+void c6::plot_yield::CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEntry & kEventData, bool bUpdateChildObjects) {
+    throw "TODO: reconstruct 0x27f82e0";
+}
+// XP2 pending 0x27f8460
+void c6::plot_yield::CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotAppealEntryValue & kEventData, bool bUpdateChildObjects) {
+    throw "TODO: reconstruct 0x27f8460";
+}
+// XP2 pending 0x2cc9c40
+bool c6::plot_yield::CachedPlot::IsChokepoint() const {
+    throw "TODO: reconstruct 0x2cc9c40";
+}
+// XP2 pending 0x27f8c60
+int c6::plot_yield::CachedPlot::GetWorkerCount() const {
+    throw "TODO: reconstruct 0x27f8c60";
+}
+// XP2 pending 0x27993a0
+bool c6::plot_yield::CachedPlot::IsValidFoundLocation() const {
+    throw "TODO: reconstruct 0x27993a0";
+}
+// XP2 pending 0x27f8c70
+bool c6::plot_yield::CachedPlot::IsForcedWorkedState() const {
+    throw "TODO: reconstruct 0x27f8c70";
+}
+// XP2 pending 0x27f8bf0
+const GameCore::Map::Plot::Instance::PropertyMap & c6::plot_yield::CachedPlot::GetCachedProperties() const {
+    throw "TODO: reconstruct 0x27f8bf0";
+}
+// XP2 pending 0x27f8c10
+const GameCore::Map::Plot::Instance::PropertyMap & c6::plot_yield::CachedPlot::GetCachedProperties(uint hKey) const {
+    throw "TODO: reconstruct 0x27f8c10";
+}
+// XP2 pending 0x27f8300
+void c6::plot_yield::CachedPlot::SetCachedProperties(uint hKey, const Data::VariantContainer & kContainer) {
+    throw "TODO: reconstruct 0x27f8300";
+}
+// XP2 pending 0x27f8440
+void c6::plot_yield::CachedPlot::ClearCachedProperties(uint hKey) {
+    throw "TODO: reconstruct 0x27f8440";
+}
+// XP2 pending 0x27f8670
+void c6::plot_yield::CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) {
+    throw "TODO: reconstruct 0x27f8670";
+}
+// XP2 pending 0x27f7f40
+void c6::plot_yield::CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Constants1 * pkData) {
+    throw "TODO: reconstruct 0x27f7f40";
+}
+// XP2 pending 0x27f8040
+void c6::plot_yield::CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) {
+    throw "TODO: reconstruct 0x27f8040";
+}
+// XP2 pending 0x27f8470
+void c6::plot_yield::CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) {
+    throw "TODO: reconstruct 0x27f8470";
+}
+// XP2 pending 0x27f80f0
+void c6::plot_yield::CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) {
+    throw "TODO: reconstruct 0x27f80f0";
+}
+// XP2 pending 0x27f8a40
+void c6::plot_yield::CachedPlot::Fill(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const {
+    throw "TODO: reconstruct 0x27f8a40";
+}
+// XP2 pending 0x27f8890
+void c6::plot_yield::CachedPlot::Fill(GameCore::Map::Plot::Reflection::Constants1 * pkData) const {
+    throw "TODO: reconstruct 0x27f8890";
+}
+// XP2 pending 0x27f8990
+void c6::plot_yield::CachedPlot::Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
+    throw "TODO: reconstruct 0x27f8990";
+}
+// XP2 pending 0x27f8690
+void c6::plot_yield::CachedPlot::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const {
+    throw "TODO: reconstruct 0x27f8690";
+}
+// XP2 pending 0x27f8a60
+void c6::plot_yield::CachedPlot::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) const {
+    throw "TODO: reconstruct 0x27f8a60";
+}
+// XP2 pending 0x27f8b60
+void c6::plot_yield::CachedPlot::ClearCityAttributes() {
+    throw "TODO: reconstruct 0x27f8b60";
+}
+// XP2 pending 0x27f8b80
+void c6::plot_yield::CachedPlot::InitializeCityAttributes() {
+    throw "TODO: reconstruct 0x27f8b80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Feature
+// XP2 pending 0x2233700
+c6::plot_yield::Feature::Feature() {
+    throw "TODO: reconstruct 0x2233700";
+}
+// XP2 pending 0x227bce0
+c6::plot_yield::Feature::~Feature() {
+    throw "TODO: reconstruct 0x227bce0";
+}
+// XP2 pending 0x227bdd0
+c6::plot_yield::Feature::~Feature() {
+    throw "TODO: reconstruct 0x227bdd0";
+}
+// XP2 pending 0x2281fe0
+int32 c6::plot_yield::Feature::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x2281fe0";
+}
+// XP2 pending 0x22338a0
+void c6::plot_yield::Feature::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x22338a0";
+}
+// XP2 pending 0x1fe8250
+uint32 c6::plot_yield::Feature::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x1fe8250";
+}
+// XP2 pending 0x22cac00
+void c6::plot_yield::Feature::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22cac00";
+}
+// XP2 pending 0x1fe7fb0
+uint32 c6::plot_yield::Feature::GetTypeHash() const {
+    throw "TODO: reconstruct 0x1fe7fb0";
+}
+// XP2 pending 0x20e32b0
+const char * c6::plot_yield::Feature::GetTypeName() const {
+    throw "TODO: reconstruct 0x20e32b0";
+}
+// XP2 pending 0x21f8940
+void c6::plot_yield::Feature::SetAddCivic(const char * addCivic) {
+    throw "TODO: reconstruct 0x21f8940";
+}
+// XP2 pending 0x22338b0
+void c6::plot_yield::Feature::SetIsAddsFreshWater(bool addsFreshWater) {
+    throw "TODO: reconstruct 0x22338b0";
+}
+// XP2 pending 0x22338d0
+void c6::plot_yield::Feature::SetIsAdjacent(bool adjacent) {
+    throw "TODO: reconstruct 0x22338d0";
+}
+// XP2 pending 0x2961080
+int32 c6::plot_yield::Feature::GetAntiquityPriority() const {
+    throw "TODO: reconstruct 0x2961080";
+}
+// XP2 pending 0x22338f0
+void c6::plot_yield::Feature::SetAntiquityPriority(int32 antiquityPriority) {
+    throw "TODO: reconstruct 0x22338f0";
+}
+// XP2 pending 0x2233900
+void c6::plot_yield::Feature::SetAppeal(int32 appeal) {
+    throw "TODO: reconstruct 0x2233900";
+}
+// XP2 pending 0x2d19be0
+bool c6::plot_yield::Feature::IsCoast() const {
+    throw "TODO: reconstruct 0x2d19be0";
+}
+// XP2 pending 0x2233910
+void c6::plot_yield::Feature::SetIsCoast(bool coast) {
+    throw "TODO: reconstruct 0x2233910";
+}
+// XP2 pending 0x2d19cf0
+const char * c6::plot_yield::Feature::GetCustomPlacement() const {
+    throw "TODO: reconstruct 0x2d19cf0";
+}
+// XP2 pending 0x21f89c0
+void c6::plot_yield::Feature::SetCustomPlacement(const char * customPlacement) {
+    throw "TODO: reconstruct 0x21f89c0";
+}
+// XP2 pending 0x2143420
+int32 c6::plot_yield::Feature::GetDangerValue() const {
+    throw "TODO: reconstruct 0x2143420";
+}
+// XP2 pending 0x2233930
+void c6::plot_yield::Feature::SetDangerValue(int32 dangerValue) {
+    throw "TODO: reconstruct 0x2233930";
+}
+// XP2 pending 0x2bcada0
+int32 c6::plot_yield::Feature::GetDefenseModifier() const {
+    throw "TODO: reconstruct 0x2bcada0";
+}
+// XP2 pending 0x2233940
+void c6::plot_yield::Feature::SetDefenseModifier(int32 defenseModifier) {
+    throw "TODO: reconstruct 0x2233940";
+}
+// XP2 pending 0x21f8a20
+void c6::plot_yield::Feature::SetDescription(const char * description) {
+    throw "TODO: reconstruct 0x21f8a20";
+}
+// XP2 pending 0x2bf6a00
+bool c6::plot_yield::Feature::IsDoubleAdjacentTerrainYield() const {
+    throw "TODO: reconstruct 0x2bf6a00";
+}
+// XP2 pending 0x2233950
+void c6::plot_yield::Feature::SetIsDoubleAdjacentTerrainYield(bool doubleAdjacentTerrainYield) {
+    throw "TODO: reconstruct 0x2233950";
+}
+// XP2 pending 0x20a11a0
+uint32 c6::plot_yield::Feature::GetFeatureTypeHash() const {
+    throw "TODO: reconstruct 0x20a11a0";
+}
+// XP2 pending 0x21f8a80
+void c6::plot_yield::Feature::SetFeatureType(const char * featureType) {
+    throw "TODO: reconstruct 0x21f8a80";
+}
+// XP2 pending 0x2d19bc0
+bool c6::plot_yield::Feature::IsFollowRulesInWB() const {
+    throw "TODO: reconstruct 0x2d19bc0";
+}
+// XP2 pending 0x2233970
+void c6::plot_yield::Feature::SetIsFollowRulesInWB(bool followRulesInWB) {
+    throw "TODO: reconstruct 0x2233970";
+}
+// XP2 pending 0x2233990
+void c6::plot_yield::Feature::SetIsForest(bool forest) {
+    throw "TODO: reconstruct 0x2233990";
+}
+// XP2 pending 0x2d19d60
+bool c6::plot_yield::Feature::IsImpassable() const {
+    throw "TODO: reconstruct 0x2d19d60";
+}
+// XP2 pending 0x22339b0
+void c6::plot_yield::Feature::SetIsImpassable(bool impassable) {
+    throw "TODO: reconstruct 0x22339b0";
+}
+// XP2 pending 0x2d19920
+bool c6::plot_yield::Feature::IsLake() const {
+    throw "TODO: reconstruct 0x2d19920";
+}
+// XP2 pending 0x22339d0
+void c6::plot_yield::Feature::SetIsLake(bool lake) {
+    throw "TODO: reconstruct 0x22339d0";
+}
+// XP2 pending 0x2d19c20
+int32 c6::plot_yield::Feature::GetMaxDistanceLand() const {
+    throw "TODO: reconstruct 0x2d19c20";
+}
+// XP2 pending 0x22339f0
+void c6::plot_yield::Feature::SetMaxDistanceLand(int32 maxDistanceLand) {
+    throw "TODO: reconstruct 0x22339f0";
+}
+// XP2 pending 0x2d19c30
+int32 c6::plot_yield::Feature::GetMinDistanceLand() const {
+    throw "TODO: reconstruct 0x2d19c30";
+}
+// XP2 pending 0x2233a00
+void c6::plot_yield::Feature::SetMinDistanceLand(int32 minDistanceLand) {
+    throw "TODO: reconstruct 0x2233a00";
+}
+// XP2 pending 0x2d19cc0
+int32 c6::plot_yield::Feature::GetMinDistanceNW() const {
+    throw "TODO: reconstruct 0x2d19cc0";
+}
+// XP2 pending 0x2233a10
+void c6::plot_yield::Feature::SetMinDistanceNW(int32 minDistanceNW) {
+    throw "TODO: reconstruct 0x2233a10";
+}
+// XP2 pending 0x2bcad70
+int32 c6::plot_yield::Feature::GetMovementChange() const {
+    throw "TODO: reconstruct 0x2bcad70";
+}
+// XP2 pending 0x2233a20
+void c6::plot_yield::Feature::SetMovementChange(int32 movementChange) {
+    throw "TODO: reconstruct 0x2233a20";
+}
+// XP2 pending 0x285fc90
+const char * c6::plot_yield::Feature::GetName() const {
+    throw "TODO: reconstruct 0x285fc90";
+}
+// XP2 pending 0x21f8ac0
+void c6::plot_yield::Feature::SetName(const char * name) {
+    throw "TODO: reconstruct 0x21f8ac0";
+}
+// XP2 pending 0x2194af0
+bool c6::plot_yield::Feature::IsNaturalWonder() const {
+    throw "TODO: reconstruct 0x2194af0";
+}
+// XP2 pending 0x2233a30
+void c6::plot_yield::Feature::SetIsNaturalWonder(bool naturalWonder) {
+    throw "TODO: reconstruct 0x2233a30";
+}
+// XP2 pending 0x2d19c10
+bool c6::plot_yield::Feature::IsNoAdjacentFeatures() const {
+    throw "TODO: reconstruct 0x2d19c10";
+}
+// XP2 pending 0x2233a50
+void c6::plot_yield::Feature::SetIsNoAdjacentFeatures(bool noAdjacentFeatures) {
+    throw "TODO: reconstruct 0x2233a50";
+}
+// XP2 pending 0x2d19bd0
+bool c6::plot_yield::Feature::IsNoCoast() const {
+    throw "TODO: reconstruct 0x2d19bd0";
+}
+// XP2 pending 0x2233a70
+void c6::plot_yield::Feature::SetIsNoCoast(bool noCoast) {
+    throw "TODO: reconstruct 0x2233a70";
+}
+// XP2 pending 0x2233a90
+void c6::plot_yield::Feature::SetIsNoResource(bool noResource) {
+    throw "TODO: reconstruct 0x2233a90";
+}
+// XP2 pending 0x2d19bf0
+bool c6::plot_yield::Feature::IsNoRiver() const {
+    throw "TODO: reconstruct 0x2d19bf0";
+}
+// XP2 pending 0x2233ab0
+void c6::plot_yield::Feature::SetIsNoRiver(bool noRiver) {
+    throw "TODO: reconstruct 0x2233ab0";
+}
+// XP2 pending 0x2233ad0
+void c6::plot_yield::Feature::SetIsNotCliff(bool notCliff) {
+    throw "TODO: reconstruct 0x2233ad0";
+}
+// XP2 pending 0x2233af0
+void c6::plot_yield::Feature::SetIsNotNearFeature(bool notNearFeature) {
+    throw "TODO: reconstruct 0x2233af0";
+}
+// XP2 pending 0x21f8ae0
+void c6::plot_yield::Feature::SetQuote(const char * quote) {
+    throw "TODO: reconstruct 0x21f8ae0";
+}
+// XP2 pending 0x21f8b50
+void c6::plot_yield::Feature::SetQuoteAudio(const char * quoteAudio) {
+    throw "TODO: reconstruct 0x21f8b50";
+}
+// XP2 pending 0x1fe25e0
+bool c6::plot_yield::Feature::IsRemovable() const {
+    throw "TODO: reconstruct 0x1fe25e0";
+}
+// XP2 pending 0x2233b10
+void c6::plot_yield::Feature::SetIsRemovable(bool removable) {
+    throw "TODO: reconstruct 0x2233b10";
+}
+// XP2 pending 0x21f8bc0
+void c6::plot_yield::Feature::SetRemoveTech(const char * removeTech) {
+    throw "TODO: reconstruct 0x21f8bc0";
+}
+// XP2 pending 0x2d19c00
+bool c6::plot_yield::Feature::IsRequiresRiver() const {
+    throw "TODO: reconstruct 0x2d19c00";
+}
+// XP2 pending 0x2233b30
+void c6::plot_yield::Feature::SetIsRequiresRiver(bool requiresRiver) {
+    throw "TODO: reconstruct 0x2233b30";
+}
+// XP2 pending 0x28bdf10
+bool c6::plot_yield::Feature::IsSettlement() const {
+    throw "TODO: reconstruct 0x28bdf10";
+}
+// XP2 pending 0x2233b50
+void c6::plot_yield::Feature::SetIsSettlement(bool settlement) {
+    throw "TODO: reconstruct 0x2233b50";
+}
+// XP2 pending 0x2233b70
+void c6::plot_yield::Feature::SetSightThroughModifier(int32 sightThroughModifier) {
+    throw "TODO: reconstruct 0x2233b70";
+}
+// XP2 pending 0x2d19910
+int32 c6::plot_yield::Feature::GetTiles() const {
+    throw "TODO: reconstruct 0x2d19910";
+}
+// XP2 pending 0x2233b80
+void c6::plot_yield::Feature::SetTiles(int32 tiles) {
+    throw "TODO: reconstruct 0x2233b80";
+}
+// XP2 pending 0x22929d0
+void c6::plot_yield::Feature::SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference) {
+    throw "TODO: reconstruct 0x22929d0";
+}
+// XP2 pending 0x2d19c70
+const GameCore::Definition::FeatureReferenceCollection & c6::plot_yield::Feature::GetAdjacentFeatures() const {
+    throw "TODO: reconstruct 0x2d19c70";
+}
+// XP2 pending 0x2292a00
+void c6::plot_yield::Feature::SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures) {
+    throw "TODO: reconstruct 0x2292a00";
+}
+// XP2 pending 0x2d19c40
+const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Feature::GetAdjacentTerrains() const {
+    throw "TODO: reconstruct 0x2d19c40";
+}
+// XP2 pending 0x2292a30
+void c6::plot_yield::Feature::SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains) {
+    throw "TODO: reconstruct 0x2292a30";
+}
+// XP2 pending 0x2bf6a90
+const GameCore::Definition::Feature_AdjacentYieldReferenceCollection & c6::plot_yield::Feature::GetAdjacentYields() const {
+    throw "TODO: reconstruct 0x2bf6a90";
+}
+// XP2 pending 0x2292d20
+void c6::plot_yield::Feature::SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields) {
+    throw "TODO: reconstruct 0x2292d20";
+}
+// XP2 pending 0x21d6780
+const GameCore::Definition::Feature_RemoveReferenceCollection & c6::plot_yield::Feature::GetFeatureRemoveCollection() const {
+    throw "TODO: reconstruct 0x21d6780";
+}
+// XP2 pending 0x22930a0
+void c6::plot_yield::Feature::SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection && featureRemoveCollection) {
+    throw "TODO: reconstruct 0x22930a0";
+}
+// XP2 pending 0x2d19c80
+const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Feature::GetNotAdjacentTerrains() const {
+    throw "TODO: reconstruct 0x2d19c80";
+}
+// XP2 pending 0x2293160
+void c6::plot_yield::Feature::SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains) {
+    throw "TODO: reconstruct 0x2293160";
+}
+// XP2 pending 0x2d19ca0
+const GameCore::Definition::FeatureReferenceCollection & c6::plot_yield::Feature::GetNotNearFeatures() const {
+    throw "TODO: reconstruct 0x2d19ca0";
+}
+// XP2 pending 0x2293190
+void c6::plot_yield::Feature::SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures) {
+    throw "TODO: reconstruct 0x2293190";
+}
+// XP2 pending 0x26d1570
+const GameCore::Definition::Technology * c6::plot_yield::Feature::GetRemoveTechReference() const {
+    throw "TODO: reconstruct 0x26d1570";
+}
+// XP2 pending 0x22931c0
+void c6::plot_yield::Feature::SetRemoveTechReference(const GameCore::Definition::Technology * removeTechReference) {
+    throw "TODO: reconstruct 0x22931c0";
+}
+// XP2 pending 0x22931f0
+void c6::plot_yield::Feature::SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection) {
+    throw "TODO: reconstruct 0x22931f0";
+}
+// XP2 pending 0x22934e0
+void c6::plot_yield::Feature::SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements) {
+    throw "TODO: reconstruct 0x22934e0";
+}
+// XP2 pending 0x2d19cb0
+const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Feature::GetValidTerrains() const {
+    throw "TODO: reconstruct 0x2d19cb0";
+}
+// XP2 pending 0x22935a0
+void c6::plot_yield::Feature::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
+    throw "TODO: reconstruct 0x22935a0";
+}
+// XP2 pending 0x21d6720
+const GameCore::Definition::Feature_YieldChangeReferenceCollection & c6::plot_yield::Feature::GetYieldChanges() const {
+    throw "TODO: reconstruct 0x21d6720";
+}
+// XP2 pending 0x2293890
+void c6::plot_yield::Feature::SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges) {
+    throw "TODO: reconstruct 0x2293890";
+}
+// XP2 pending 0x231bf00
+void c6::plot_yield::Feature::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231bf00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Resource
+// XP2 pending 0x226b500
+c6::plot_yield::Resource::Resource() {
+    throw "TODO: reconstruct 0x226b500";
+}
+// XP2 pending 0x227fb50
+c6::plot_yield::Resource::~Resource() {
+    throw "TODO: reconstruct 0x227fb50";
+}
+// XP2 pending 0x227fc10
+c6::plot_yield::Resource::~Resource() {
+    throw "TODO: reconstruct 0x227fc10";
+}
+// XP2 pending 0x2283780
+int32 c6::plot_yield::Resource::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x2283780";
+}
+// XP2 pending 0x226b640
+void c6::plot_yield::Resource::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226b640";
+}
+// XP2 pending 0x1fcd1c0
+uint32 c6::plot_yield::Resource::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x1fcd1c0";
+}
+// XP2 pending 0x22fccb0
+void c6::plot_yield::Resource::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22fccb0";
+}
+// XP2 pending 0x1fe7d70
+uint32 c6::plot_yield::Resource::GetTypeHash() const {
+    throw "TODO: reconstruct 0x1fe7d70";
+}
+// XP2 pending 0x20e33f0
+const char * c6::plot_yield::Resource::GetTypeName() const {
+    throw "TODO: reconstruct 0x20e33f0";
+}
+// XP2 pending 0x226b650
+void c6::plot_yield::Resource::SetIsAdjacentToLand(bool adjacentToLand) {
+    throw "TODO: reconstruct 0x226b650";
+}
+// XP2 pending 0x226b660
+void c6::plot_yield::Resource::SetIsClumped(bool clumped) {
+    throw "TODO: reconstruct 0x226b660";
+}
+// XP2 pending 0x2d85380
+int32 c6::plot_yield::Resource::GetFrequency() const {
+    throw "TODO: reconstruct 0x2d85380";
+}
+// XP2 pending 0x226b670
+void c6::plot_yield::Resource::SetFrequency(int32 frequency) {
+    throw "TODO: reconstruct 0x226b670";
+}
+// XP2 pending 0x2be57c0
+int32 c6::plot_yield::Resource::GetHappiness() const {
+    throw "TODO: reconstruct 0x2be57c0";
+}
+// XP2 pending 0x226b680
+void c6::plot_yield::Resource::SetHappiness(int32 happiness) {
+    throw "TODO: reconstruct 0x226b680";
+}
+// XP2 pending 0x226b690
+void c6::plot_yield::Resource::SetIsLakeEligible(bool lakeEligible) {
+    throw "TODO: reconstruct 0x226b690";
+}
+// XP2 pending 0x264cae0
+const char * c6::plot_yield::Resource::GetName() const {
+    throw "TODO: reconstruct 0x264cae0";
+}
+// XP2 pending 0x2215160
+void c6::plot_yield::Resource::SetName(const char * name) {
+    throw "TODO: reconstruct 0x2215160";
+}
+// XP2 pending 0x226b6a0
+void c6::plot_yield::Resource::SetIsNoRiver(bool noRiver) {
+    throw "TODO: reconstruct 0x226b6a0";
+}
+// XP2 pending 0x2be57d0
+const char * c6::plot_yield::Resource::GetPeakEra() const {
+    throw "TODO: reconstruct 0x2be57d0";
+}
+// XP2 pending 0x2215180
+void c6::plot_yield::Resource::SetPeakEra(const char * peakEra) {
+    throw "TODO: reconstruct 0x2215180";
+}
+// XP2 pending 0x2b74d70
+const char * c6::plot_yield::Resource::GetPrereqCivic() const {
+    throw "TODO: reconstruct 0x2b74d70";
+}
+// XP2 pending 0x22151a0
+void c6::plot_yield::Resource::SetPrereqCivic(const char * prereqCivic) {
+    throw "TODO: reconstruct 0x22151a0";
+}
+// XP2 pending 0x242bf60
+const char * c6::plot_yield::Resource::GetPrereqTech() const {
+    throw "TODO: reconstruct 0x242bf60";
+}
+// XP2 pending 0x2215200
+void c6::plot_yield::Resource::SetPrereqTech(const char * prereqTech) {
+    throw "TODO: reconstruct 0x2215200";
+}
+// XP2 pending 0x226b6b0
+void c6::plot_yield::Resource::SetIsRequiresRiver(bool requiresRiver) {
+    throw "TODO: reconstruct 0x226b6b0";
+}
+// XP2 pending 0x20f3600
+const char * c6::plot_yield::Resource::GetResourceClassType() const {
+    throw "TODO: reconstruct 0x20f3600";
+}
+// XP2 pending 0x2215260
+void c6::plot_yield::Resource::SetResourceClassType(const char * resourceClassType) {
+    throw "TODO: reconstruct 0x2215260";
+}
+// XP2 pending 0x1fe6ad0
+const char * c6::plot_yield::Resource::GetResourceType() const {
+    throw "TODO: reconstruct 0x1fe6ad0";
+}
+// XP2 pending 0x20dfa00
+uint32 c6::plot_yield::Resource::GetResourceTypeHash() const {
+    throw "TODO: reconstruct 0x20dfa00";
+}
+// XP2 pending 0x22152a0
+void c6::plot_yield::Resource::SetResourceType(const char * resourceType) {
+    throw "TODO: reconstruct 0x22152a0";
+}
+// XP2 pending 0x226b6c0
+void c6::plot_yield::Resource::SetRevealedEra(int32 revealedEra) {
+    throw "TODO: reconstruct 0x226b6c0";
+}
+// XP2 pending 0x2d85390
+int32 c6::plot_yield::Resource::GetSeaFrequency() const {
+    throw "TODO: reconstruct 0x2d85390";
+}
+// XP2 pending 0x226b6d0
+void c6::plot_yield::Resource::SetSeaFrequency(int32 seaFrequency) {
+    throw "TODO: reconstruct 0x226b6d0";
+}
+// XP2 pending 0x21d5560
+const GameCore::Definition::Resource_HarvestReferenceCollection & c6::plot_yield::Resource::GetHarvests() const {
+    throw "TODO: reconstruct 0x21d5560";
+}
+// XP2 pending 0x231fb50
+void c6::plot_yield::Resource::SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests) {
+    throw "TODO: reconstruct 0x231fb50";
+}
+// XP2 pending 0x231fc10
+void c6::plot_yield::Resource::SetImprovementAdjacentResourceCollection(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection) {
+    throw "TODO: reconstruct 0x231fc10";
+}
+// XP2 pending 0x2194c70
+const GameCore::Definition::Improvement_ValidResourceReferenceCollection & c6::plot_yield::Resource::GetImprovementCollection() const {
+    throw "TODO: reconstruct 0x2194c70";
+}
+// XP2 pending 0x231fc40
+void c6::plot_yield::Resource::SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection) {
+    throw "TODO: reconstruct 0x231fc40";
+}
+// XP2 pending 0x2b74860
+const GameCore::Definition::Civic * c6::plot_yield::Resource::GetPrereqCivicReference() const {
+    throw "TODO: reconstruct 0x2b74860";
+}
+// XP2 pending 0x231fc70
+void c6::plot_yield::Resource::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
+    throw "TODO: reconstruct 0x231fc70";
+}
+// XP2 pending 0x242bf90
+const GameCore::Definition::Technology * c6::plot_yield::Resource::GetPrereqTechReference() const {
+    throw "TODO: reconstruct 0x242bf90";
+}
+// XP2 pending 0x231fca0
+void c6::plot_yield::Resource::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
+    throw "TODO: reconstruct 0x231fca0";
+}
+// XP2 pending 0x21d68a0
+const GameCore::Definition::ProjectReferenceCollection & c6::plot_yield::Resource::GetResourceProjectCollection() const {
+    throw "TODO: reconstruct 0x21d68a0";
+}
+// XP2 pending 0x231fcd0
+void c6::plot_yield::Resource::SetResourceProjectCollection(GameCore::Definition::ProjectReferenceCollection && resourceProjectCollection) {
+    throw "TODO: reconstruct 0x231fcd0";
+}
+// XP2 pending 0x231fd00
+void c6::plot_yield::Resource::SetStartBiasResourceCollection(GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection) {
+    throw "TODO: reconstruct 0x231fd00";
+}
+// XP2 pending 0x20dff10
+const GameCore::Definition::UnitReferenceCollection & c6::plot_yield::Resource::GetStrategicUnitCollection() const {
+    throw "TODO: reconstruct 0x20dff10";
+}
+// XP2 pending 0x231fd30
+void c6::plot_yield::Resource::SetStrategicUnitCollection(GameCore::Definition::UnitReferenceCollection && strategicUnitCollection) {
+    throw "TODO: reconstruct 0x231fd30";
+}
+// XP2 pending 0x2320020
+void c6::plot_yield::Resource::SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges) {
+    throw "TODO: reconstruct 0x2320020";
+}
+// XP2 pending 0x2d0cc80
+const GameCore::Definition::TerrainReferenceCollection & c6::plot_yield::Resource::GetValidTerrains() const {
+    throw "TODO: reconstruct 0x2d0cc80";
+}
+// XP2 pending 0x23200e0
+void c6::plot_yield::Resource::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
+    throw "TODO: reconstruct 0x23200e0";
+}
+// XP2 pending 0x21d6820
+const GameCore::Definition::Resource_YieldChangeReferenceCollection & c6::plot_yield::Resource::GetYieldChangeCollection() const {
+    throw "TODO: reconstruct 0x21d6820";
+}
+// XP2 pending 0x23203d0
+void c6::plot_yield::Resource::SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection) {
+    throw "TODO: reconstruct 0x23203d0";
+}
+// XP2 pending 0x231dd80
+void c6::plot_yield::Resource::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231dd80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Resource_ValidFeature
+// XP2 pending 0x226cf20
+c6::plot_yield::ResourceFeature::ResourceFeature() {
+    throw "TODO: reconstruct 0x226cf20";
+}
+// XP2 pending 0x227ff30
+c6::plot_yield::ResourceFeature::~ResourceFeature() {
+    throw "TODO: reconstruct 0x227ff30";
+}
+// XP2 pending 0x227ff60
+c6::plot_yield::ResourceFeature::~ResourceFeature() {
+    throw "TODO: reconstruct 0x227ff60";
+}
+// XP2 pending 0x226cf80
+void c6::plot_yield::ResourceFeature::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226cf80";
+}
+// XP2 pending 0x22ff3f0
+void c6::plot_yield::ResourceFeature::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22ff3f0";
+}
+// XP2 pending 0x2216620
+void c6::plot_yield::ResourceFeature::SetFeatureType(const char * featureType) {
+    throw "TODO: reconstruct 0x2216620";
+}
+// XP2 pending 0x2216640
+void c6::plot_yield::ResourceFeature::SetResourceType(const char * resourceType) {
+    throw "TODO: reconstruct 0x2216640";
+}
+// XP2 pending 0x231df80
+void c6::plot_yield::ResourceFeature::ResolveProperties(Database::IDatabaseQuery1 * db) {
+    throw "TODO: reconstruct 0x231df80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Terrain
+// XP2 pending 0x2271ee0
+c6::plot_yield::Terrain::Terrain() {
+    throw "TODO: reconstruct 0x2271ee0";
+}
+// XP2 pending 0x2280d00
+c6::plot_yield::Terrain::~Terrain() {
+    throw "TODO: reconstruct 0x2280d00";
+}
+// XP2 pending 0x2280d70
+c6::plot_yield::Terrain::~Terrain() {
+    throw "TODO: reconstruct 0x2280d70";
+}
+// XP2 pending 0x22821c0
+int32 c6::plot_yield::Terrain::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x22821c0";
+}
+// XP2 pending 0x2271f70
+void c6::plot_yield::Terrain::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x2271f70";
+}
+// XP2 pending 0x20e3240
+uint32 c6::plot_yield::Terrain::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x20e3240";
+}
+// XP2 pending 0x230b4b0
+void c6::plot_yield::Terrain::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x230b4b0";
+}
+// XP2 pending 0x20f4080
+uint32 c6::plot_yield::Terrain::GetTypeHash() const {
+    throw "TODO: reconstruct 0x20f4080";
+}
+// XP2 pending 0x20e3230
+const char * c6::plot_yield::Terrain::GetTypeName() const {
+    throw "TODO: reconstruct 0x20e3230";
+}
+// XP2 pending 0x2961070
+int32 c6::plot_yield::Terrain::GetAntiquityPriority() const {
+    throw "TODO: reconstruct 0x2961070";
+}
+// XP2 pending 0x2271f80
+void c6::plot_yield::Terrain::SetAntiquityPriority(int32 antiquityPriority) {
+    throw "TODO: reconstruct 0x2271f80";
+}
+// XP2 pending 0x2271f90
+void c6::plot_yield::Terrain::SetAppeal(int32 appeal) {
+    throw "TODO: reconstruct 0x2271f90";
+}
+// XP2 pending 0x2bcad90
+int32 c6::plot_yield::Terrain::GetDefenseModifier() const {
+    throw "TODO: reconstruct 0x2bcad90";
+}
+// XP2 pending 0x2271fa0
+void c6::plot_yield::Terrain::SetDefenseModifier(int32 defenseModifier) {
+    throw "TODO: reconstruct 0x2271fa0";
+}
+// XP2 pending 0x2271fb0
+void c6::plot_yield::Terrain::SetIsHills(bool hills) {
+    throw "TODO: reconstruct 0x2271fb0";
+}
+// XP2 pending 0x2d19d50
+bool c6::plot_yield::Terrain::IsImpassable() const {
+    throw "TODO: reconstruct 0x2d19d50";
+}
+// XP2 pending 0x2271fc0
+void c6::plot_yield::Terrain::SetIsImpassable(bool impassable) {
+    throw "TODO: reconstruct 0x2271fc0";
+}
+// XP2 pending 0x2271fd0
+void c6::plot_yield::Terrain::SetInfluenceCost(int32 influenceCost) {
+    throw "TODO: reconstruct 0x2271fd0";
+}
+// XP2 pending 0x2d61540
+bool c6::plot_yield::Terrain::IsMountain() const {
+    throw "TODO: reconstruct 0x2d61540";
+}
+// XP2 pending 0x2271fe0
+void c6::plot_yield::Terrain::SetIsMountain(bool mountain) {
+    throw "TODO: reconstruct 0x2271fe0";
+}
+// XP2 pending 0x2271ff0
+void c6::plot_yield::Terrain::SetMovementCost(int32 movementCost) {
+    throw "TODO: reconstruct 0x2271ff0";
+}
+// XP2 pending 0x295ba70
+const char * c6::plot_yield::Terrain::GetName() const {
+    throw "TODO: reconstruct 0x295ba70";
+}
+// XP2 pending 0x2219be0
+void c6::plot_yield::Terrain::SetName(const char * name) {
+    throw "TODO: reconstruct 0x2219be0";
+}
+// XP2 pending 0x2bcadd0
+bool c6::plot_yield::Terrain::IsShallowWater() const {
+    throw "TODO: reconstruct 0x2bcadd0";
+}
+// XP2 pending 0x2272000
+void c6::plot_yield::Terrain::SetIsShallowWater(bool shallowWater) {
+    throw "TODO: reconstruct 0x2272000";
+}
+// XP2 pending 0x2272010
+void c6::plot_yield::Terrain::SetSightModifier(int32 sightModifier) {
+    throw "TODO: reconstruct 0x2272010";
+}
+// XP2 pending 0x2272020
+void c6::plot_yield::Terrain::SetSightThroughModifier(int32 sightThroughModifier) {
+    throw "TODO: reconstruct 0x2272020";
+}
+// XP2 pending 0x2bf69d0
+uint32 c6::plot_yield::Terrain::GetTerrainTypeHash() const {
+    throw "TODO: reconstruct 0x2bf69d0";
+}
+// XP2 pending 0x2219c00
+void c6::plot_yield::Terrain::SetTerrainType(const char * terrainType) {
+    throw "TODO: reconstruct 0x2219c00";
+}
+// XP2 pending 0x2bcadc0
+bool c6::plot_yield::Terrain::IsWater() const {
+    throw "TODO: reconstruct 0x2bcadc0";
+}
+// XP2 pending 0x2272030
+void c6::plot_yield::Terrain::SetIsWater(bool water) {
+    throw "TODO: reconstruct 0x2272030";
+}
+// XP2 pending 0x2322840
+void c6::plot_yield::Terrain::SetImprovementAdjacentTerrainCollection(GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection && improvementAdjacentTerrainCollection) {
+    throw "TODO: reconstruct 0x2322840";
+}
+// XP2 pending 0x2194cd0
+const GameCore::Definition::Improvement_ValidTerrainReferenceCollection & c6::plot_yield::Terrain::GetImprovementCollection() const {
+    throw "TODO: reconstruct 0x2194cd0";
+}
+// XP2 pending 0x2322b20
+void c6::plot_yield::Terrain::SetImprovementCollection(GameCore::Definition::Improvement_ValidTerrainReferenceCollection && improvementCollection) {
+    throw "TODO: reconstruct 0x2322b20";
+}
+// XP2 pending 0x2322be0
+void c6::plot_yield::Terrain::SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection) {
+    throw "TODO: reconstruct 0x2322be0";
+}
+// XP2 pending 0x2427270
+const GameCore::Definition::TerrainClassReferenceCollection & c6::plot_yield::Terrain::GetTerrainClasses() const {
+    throw "TODO: reconstruct 0x2427270";
+}
+// XP2 pending 0x2322ed0
+void c6::plot_yield::Terrain::SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses) {
+    throw "TODO: reconstruct 0x2322ed0";
+}
+// XP2 pending 0x23231f0
+void c6::plot_yield::Terrain::SetValidResources(GameCore::Definition::ResourceReferenceCollection && validResources) {
+    throw "TODO: reconstruct 0x23231f0";
+}
+// XP2 pending 0x231e980
+void c6::plot_yield::Terrain::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231e980";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Improvement::Instance
+// XP2 pending 0x2a3e760
+GameCore::PlayerTypes c6::plot_yield::ImprovementInstance::GetOwner() const {
+    throw "TODO: reconstruct 0x2a3e760";
+}
+// XP2 pending 0x2a3e770
+GameCore::Map::Improvement::IDType c6::plot_yield::ImprovementInstance::GetID() const {
+    throw "TODO: reconstruct 0x2a3e770";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Improvement::Yields
+// XP2 pending 0x2a3e910
+int c6::plot_yield::Rules::GetYieldFrom(GameCore::DistrictTypes district, GameCore::YieldTypes yield, int x, int y, const GameCore::AI::AiMapChanges * changes) const {
+    throw "TODO: reconstruct 0x2a3e910";
+}
+// XP2 pending 0x2a3ed30
+int c6::plot_yield::Rules::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, int x, int y) const {
+    throw "TODO: reconstruct 0x2a3ed30";
+}
+// XP2 pending 0x2a3edf0
+int c6::plot_yield::Rules::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc) const {
+    throw "TODO: reconstruct 0x2a3edf0";
+}
+// XP2 pending 0x2a40190
+GameCore::AdjacencyBonusTypes c6::plot_yield::Rules::GetAdjacencyBonusType(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::DirectionTypes eDirection, int & iSubType) const {
+    throw "TODO: reconstruct 0x2a40190";
+}
+// XP2 pending 0x2a409a0
+String::Basic c6::plot_yield::Rules::GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes eYield) const {
+    throw "TODO: reconstruct 0x2a409a0";
+}
+#endif // XP2 scaffold

@@ -31,6 +31,35 @@ public:
 private:
     CityID component_;
     Int subtype_, subvalue_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Objects::Governor
+public:
+    // XP2 declaration 0x23ebc00
+    virtual ~GovernorObject();  // virtual slot 0
+    // XP2 declaration 0x23ebd30
+    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
+    // XP2 declaration 0x23ebeb0
+    virtual std::__1::string ToString() const;  // virtual slot 9
+    // XP2 declaration 0x23ebc40
+    virtual std::__1::string GetTypeName() const;  // virtual slot 8
+    // XP2 declaration 0x23ebc80
+    virtual std::__1::string GetName() const;  // virtual slot 7
+    // XP2 declaration 0x23ec410  stock effect-adapter
+    virtual GameCore::Game::Instance * EditGame();  // virtual slot 29
+    // XP2 declaration 0x23ec430  stock effect-adapter
+    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 30
+    // XP2 declaration 0x23ec2d0  stock effect-adapter
+    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 35
+    // XP2 declaration 0x23ec360  stock effect-adapter
+    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 36
+    // XP2 declaration 0x23ec580  stock effect-adapter
+    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 40
+    // XP2 declaration 0x23ec5f0  stock effect-adapter
+    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 42
+    // XP2 declaration 0x23ec620  stock effect-adapter
+    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 43
+#endif // XP2 scaffold
 };
 
 bool ApplyGovernorRow(Governors&, Instance&, Site*, std::size_t row, bool remove);

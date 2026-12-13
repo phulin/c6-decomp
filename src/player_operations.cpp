@@ -599,3 +599,123 @@ bool StartObserverMode::MakeRequest(Id id, const Parameters& params, Request* ou
 }
 
 } // namespace c6::player_operations
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::BaseHandler
+// XP2 pending 0x2b55fc0
+c6::player_operations::BaseHandler::BaseHandler() {
+    throw "TODO: reconstruct 0x2b55fc0";
+}
+// XP2 pending 0x26a4d70
+c6::player_operations::BaseHandler::~BaseHandler() {
+    throw "TODO: reconstruct 0x26a4d70";
+}
+// XP2 pending 0x2b56080
+c6::player_operations::BaseHandler::~BaseHandler() {
+    throw "TODO: reconstruct 0x2b56080";
+}
+// XP2 pending 0x2b55fe0
+void c6::player_operations::BaseHandler::Initialize(GameCore::PlayerTypes ePlayer, const GameCore::Player::Operations::ParameterMap & kParameters) {
+    throw "TODO: reconstruct 0x2b55fe0";
+}
+// XP2 pending 0x2b56070
+GameCore::Player::Operations::Types::TypeHash c6::player_operations::BaseHandler::GetType() const {
+    throw "TODO: reconstruct 0x2b56070";
+}
+// XP2 pending 0x26a4db0
+bool c6::player_operations::BaseHandler::CanBeInterrupted() const {
+    throw "TODO: reconstruct 0x26a4db0";
+}
+// XP2 pending 0x2b56090
+void c6::player_operations::BaseHandler::Start() {
+    throw "TODO: reconstruct 0x2b56090";
+}
+// XP2 pending 0x2b56010
+bool c6::player_operations::BaseHandler::Deactivate() {
+    throw "TODO: reconstruct 0x2b56010";
+}
+// XP2 pending 0x2b56040
+bool c6::player_operations::BaseHandler::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2b56040";
+}
+// XP2 pending 0x2b56050
+bool c6::player_operations::BaseHandler::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2b56050";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::Manager
+// XP2 pending 0x2b56d50
+void c6::player_operations::Registry::Uninitialize() {
+    throw "TODO: reconstruct 0x2b56d50";
+}
+// XP2 pending 0x2b562f0
+AutoVariableString c6::player_operations::Registry::toString(const GameCore::Player::Operations::Request & kRequest) {
+    throw "TODO: reconstruct 0x2b562f0";
+}
+// XP2 pending 0x2b56970
+const char * c6::player_operations::Registry::GetSafeKeyName(uint uiKey) {
+    throw "TODO: reconstruct 0x2b56970";
+}
+// XP2 pending 0x2b567e0
+const char * c6::player_operations::Registry::GetKeyNameOrNumber(uint uiKey, char * pszBuffer, uint uiBufferSize) {
+    throw "TODO: reconstruct 0x2b567e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::Request
+// XP2 pending 0x203b620
+c6::player_operations::Request::~Request() {
+    throw "TODO: reconstruct 0x203b620";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::StartObserverMode
+// XP2 pending 0x2b5a600
+c6::player_operations::StartObserverMode::~StartObserverMode() {
+    throw "TODO: reconstruct 0x2b5a600";
+}
+// XP2 pending 0x2b5a570
+bool c6::player_operations::StartObserverMode::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2b5a570";
+}
+// XP2 pending 0x2b5a580
+bool c6::player_operations::StartObserverMode::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2b5a580";
+}
+// XP2 pending 0x2b5a590
+GameCore::Player::Operations::BaseHandler * c6::player_operations::StartObserverMode::Create() {
+    throw "TODO: reconstruct 0x2b5a590";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Archaeology
+// XP2 pending 0x2c12010
+c6::player_operations::Archaeology::Archaeology() {
+    throw "TODO: reconstruct 0x2c12010";
+}
+// XP2 pending 0x2c39e90
+GameCore::Unit::Archaeology & c6::player_operations::Archaeology::operator=(GameCore::Unit::Archaeology && rhs) {
+    throw "TODO: reconstruct 0x2c39e90";
+}
+// XP2 pending 0x2c120f0
+void c6::player_operations::Archaeology::OnHomeCityDestroyed(GameCore::City::Instance * city, GameCore::BuildingTypes building, int, bool) {
+    throw "TODO: reconstruct 0x2c120f0";
+}
+// XP2 pending 0x2c121d0
+void c6::player_operations::Archaeology::GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const {
+    throw "TODO: reconstruct 0x2c121d0";
+}
+// XP2 pending 0x2c12390
+bool c6::player_operations::Archaeology::GetExtractArtifact(const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2c12390";
+}
+// XP2 pending 0x2c12520
+AutoVariableString c6::player_operations::Archaeology::toString() const {
+    throw "TODO: reconstruct 0x2c12520";
+}
+#endif // XP2 scaffold

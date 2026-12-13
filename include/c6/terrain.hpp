@@ -31,6 +31,75 @@ struct Territory {
     [[nodiscard]] bool IsSea() const;
     [[nodiscard]] const std::string& GetName() const;
     void SetName(const std::string&);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Territory::Instance
+public:
+    // XP2 declaration 0x2d1f470
+    Territory(const GameCore::Map::Territory::Instance &);
+    // XP2 declaration 0x2d04130  stock constructor
+    Territory();
+    // XP2 declaration 0x2d04190
+    ~Territory();
+    // XP2 declaration 0x2d041b0  stock conditional
+    void Initialize(uint iID, GameCore::TerrainClassTypes eType);
+    // XP2 declaration 0x2d04280
+    void Uninitialize();
+    // XP2 declaration 0x2d04210  stock conditional
+    void Reset();
+    // No separate body
+    void SetID(int);
+    // XP2 declaration 0x2d04290  stock conditional
+    void ChangeCentroid(const GameCore::PlotCoord & kDelta);
+    // XP2 declaration 0x2ccf780
+    const GameCore::PlotCoord & GetCentroid() const;
+    // XP2 declaration 0x2d042c0  stock conditional
+    void ChangePlotCount(int iChange);
+    // No separate body
+    int GetCoastalPlotCount() const;
+    // XP2 declaration 0x2d042f0  stock conditional
+    void ChangeCoastalPlotCount(int iChange);
+    // No separate body
+    int GetCoastalHillMountainCount() const;
+    // XP2 declaration 0x2d04300  stock conditional
+    void ChangeCoastalHillMountainCount(int iChange);
+    // No separate body
+    bool HasNoFlatCoast() const;
+    // XP2 declaration 0x2ccf720
+    int GetRiverEdgeCount() const;
+    // XP2 declaration 0x2d04310  stock conditional
+    void ChangeRiverEdgeCount(int iChange);
+    // No separate body
+    int GetNaturalWonderCount() const;
+    // XP2 declaration 0x2ccf730
+    int GetTotalNaturalWonders() const;
+    // XP2 declaration 0x2d04320  stock conditional
+    void ChangeNaturalWonderCount(int iChange);
+    // XP2 declaration 0x2d04330
+    int GetFeatureCount(GameCore::FeatureTypes eFeature) const;
+    // XP2 declaration 0x2ccf760
+    int GetTotalFeatures() const;
+    // XP2 declaration 0x2d04370  stock conditional
+    void ChangeFeatureCount(GameCore::FeatureTypes eFeature, int iChange);
+    // XP2 declaration 0x2d043c0  stock conditional
+    void SetIsLake(bool bIsLake);
+    // XP2 declaration 0x2d043e0  stock conditional
+    void SetIsSea(bool bIsSea);
+    // XP2 declaration 0x2ccf770  stock game-access
+    const GameCore::Map::Territory::Boundaries & GetBoundaries() const;
+    // XP2 declaration 0x2d04400  stock conditional
+    void SetBoundaries(const GameCore::Map::Territory::Boundaries & newBoundaries);
+    // XP2 declaration 0x2d04410
+    void GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const;
+    // XP2 declaration 0x2d044f0
+    int GetMaxLatitude() const;
+    // XP2 declaration 0x2d04510
+    int GetMinLatitude() const;
+    // XP2 declaration 0x2d03fc0
+    bool Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2d03e90
+    bool Write(Serialization::OStream & saveTo) const;
+#endif // XP2 scaffold
 };
 
 struct Territories {
@@ -46,6 +115,69 @@ struct Territories {
     Territory* EditAtPlot(PlotCoord location);
     void SetAtPlot(Id plot, const Territory&);
     void SetAtPlot(PlotCoord location, const Territory&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Territory::Container
+public:
+    // XP2 declaration 0x2d1e1d0
+    static const GameCore::Map::Territory::Container & Get();
+    // XP2 declaration 0x2d1e1f0
+    static const GameCore::Map::Territory::Container & Get(const GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2d1e210  stock game-access
+    static const GameCore::Map::Territory::Container & Get(const GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2d1e250  stock game-access
+    static GameCore::Map::Territory::Container & Edit(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2d1e270  stock game-access
+    static GameCore::Map::Territory::Container & Edit(GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2d1e290
+    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2d1e300
+    static GameCore::Map::Territory::Container * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // No separate body
+    GameCore::Map::Instance & EditParent();
+    // XP2 declaration 0x2d1e380
+    Territories(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2d1e3e0
+    // XP2 declaration 0x2d1e410
+    virtual ~Territories();  // virtual slot 0
+    // XP2 declaration 0x2d1e9d0
+    virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
+    // XP2 declaration 0x2d1ea10
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
+    // XP2 declaration 0x2ccef60  stock game-access
+    int GetCount() const;
+    // XP2 declaration 0x2d1e430
+    int GetLandCount() const;
+    // XP2 declaration 0x2d1e4e0
+    int GetCountOfSize(int iPlotCount, bool bMustBeLand) const;
+    // XP2 declaration 0x2d1e5c0
+    const GameCore::Map::Territory::Instance * Get(GameCore::Map::Territory::IDType iID) const;
+    // XP2 declaration 0x2d1e5d0
+    GameCore::Map::Territory::Instance * Get(GameCore::Map::Territory::IDType iID);
+    // XP2 declaration 0x2d1e5e0  stock conditional
+    GameCore::Map::Territory::Instance * Add();
+    // XP2 declaration 0x2d1e610
+    void Remove(GameCore::Map::Territory::IDType iID);
+    // XP2 declaration 0x2d1ea50  stock game-access
+    const GameCore::Map::Territory::Instance * GetAtPlot(int iPlotIndex) const;
+    // XP2 declaration 0x2d1eaa0  stock game-access
+    const GameCore::Map::Territory::Instance * GetAtPlot(const GameCore::PlotCoord & kLocation) const;
+    // XP2 declaration 0x2d1e620
+    const GameCore::Map::Territory::Instance * First(int * pIterIdx, bool bRev) const;
+    // XP2 declaration 0x2d1e640
+    GameCore::Map::Territory::Instance * First(int * pIterIdx, bool bRev);
+    // XP2 declaration 0x2d1e660
+    const GameCore::Map::Territory::Instance * Next(int * pIterIdx, bool bRev) const;
+    // XP2 declaration 0x2d1e680
+    GameCore::Map::Territory::Instance * Next(int * pIterIdx, bool bRev);
+    // XP2 declaration 0x2d1e6a0
+    const GameCore::Map::Territory::Instance * FindLargest(bool bCheckWater) const;
+    // XP2 declaration 0x2d1e770
+    int GetSizeNthSmallest(int n, bool bMustBeLand);
+    // No separate body
+    const GameCore::Map::Territory::TerritoryArray & GetTerritorys() const;
+#endif // XP2 scaffold
 };
 
 struct NamedTerritory {
@@ -106,6 +238,45 @@ struct Manager {
     [[nodiscard]] Id ChooseOceanName(Hash civilization, Random& gameplay) const;
     [[nodiscard]] Id ChooseSeaName(Hash civilization, Random& gameplay) const;
     void DiscoverTerritory(Territory&, Id plot, Hash civilization, Random& gameplay);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Terrain::Manager
+public:
+    // XP2 declaration 0x2df3290
+    // XP2 declaration 0x2df3300
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x2deda20  stock game-access
+    static const GameCore::Map::Terrain::Manager & Get();
+    // XP2 declaration 0x2deda40
+    static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2deda60
+    static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2deda80  stock game-access
+    static GameCore::Map::Terrain::Manager & Edit();
+    // XP2 declaration 0x2dedaa0
+    static GameCore::Map::Terrain::Manager & Edit(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dedac0
+    static GameCore::Map::Terrain::Manager & Edit(GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2dedae0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2dedb50
+    static GameCore::Map::Terrain::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // No separate body
+    GameCore::XP2::Map::Instance & EditParent();
+    // XP2 declaration 0x2defea0
+    Manager(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2df0190
+    virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
+    // XP2 declaration 0x2df02b0
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
+    // XP2 declaration 0x2bd7ac0
+    void ClearCoastalFlooding(const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x2ccea80
+    void ClearCoastalFlooding(const GameCore::Player::CityID kCityID);
+    // XP2 declaration 0x2df1450
+    bool FillCache(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLand1 * pOut) const;
+#endif // XP2 scaffold
 };
 
 void ShuffleArray(std::span<Id> values, Random&);
@@ -115,6 +286,13 @@ struct FeatureParam {
     Id type, direction;
     explicit FeatureParam(Id type);
     FeatureParam(Id type, Id direction);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Builder::FeatureParam
+public:
+    // XP2 declaration 0x2d45630
+    FeatureParam();
+#endif // XP2 scaffold
 };
 
 struct FeatureCheckOptions {
@@ -122,6 +300,13 @@ struct FeatureCheckOptions {
     FeatureCheckOptions();
     explicit FeatureCheckOptions(bool check_multi_tiled);
     FeatureCheckOptions(bool check_multi_tiled, bool ignore_existing);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Builder::FeatureCheckOptions
+public:
+    // No separate body
+    FeatureCheckOptions(c6::terrain::FeatureCheckOptions::IgnoreExistingFeature);
+#endif // XP2 scaffold
 };
 
 // Parallel to plot_yield::Definitions::features. Reference lists use collection
@@ -166,6 +351,25 @@ struct Continent {
     void ChangeFertility(Hash);
     [[nodiscard]] const Boundaries& GetBoundaries() const;
     void SetBoundaries(const Boundaries&);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Continent::Instance
+public:
+    // XP2 declaration 0x2d01810
+    Continent();
+    // XP2 declaration 0x2d01830
+    ~Continent();
+    // XP2 declaration 0x2d01840
+    void Initialize(int iID, bool bWater);
+    // No separate body
+    void SetID(int);
+    // No separate body
+    int GetID() const;
+    // No separate body
+    int GetPlotCount() const;
+    // No separate body
+    unsigned int GetFertility() const;
+#endif // XP2 scaffold
 };
 
 struct Areas {
@@ -326,3 +530,41 @@ private:
 };
 
 } // namespace c6::terrain
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled
+namespace GameCore::Map::Terrain {
+class Builder::FeatureCheckOptions::CheckMultiTiled {
+public:
+    GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value bValue;  // offset 0x0
+private:
+    enum class Value : bool { False = 0, True = -1, };
+public:
+    // XP2 declaration 0x2cce6d0
+    CheckMultiTiled(GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value eValue);
+    // XP2 declaration 0x2d19c90
+    operator bool() const;
+    // XP2 declaration 0x2cce670
+    GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled & operator=(bool bState);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature
+namespace GameCore::Map::Terrain {
+class Builder::FeatureCheckOptions::IgnoreExistingFeature {
+public:
+    GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value bValue;  // offset 0x0
+private:
+    enum class Value : bool { False = 0, True = -1, };
+public:
+    // XP2 declaration 0x2cce6e0
+    IgnoreExistingFeature(GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value eValue);
+    // XP2 declaration 0x2d19bb0
+    operator bool() const;
+    // XP2 declaration 0x2cce660
+    GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature & operator=(bool bState);
+};
+}
+#endif // XP2 scaffold

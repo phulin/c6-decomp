@@ -136,6 +136,18 @@ struct HarvestResource : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::HarvestResource
+public:
+    // XP2 declaration 0x2d9fb80
+    virtual ~HarvestResource();  // virtual slot 0
+    // XP2 declaration 0x2d9f0a0
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2d9fb40
+    static GameCore::Unit::Operations::Request MakeRequest();
+#endif // XP2 scaffold
 };
 
 struct RemoveFeature : skip_turn::BaseHandler {
@@ -148,6 +160,61 @@ struct RemoveFeature : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only) const override;
     Id ObtainYield(Id player, Id feature, const StartingUnit&) const;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RemoveFeature
+public:
+    // XP2 declaration 0x2da9730
+    virtual ~RemoveFeature();  // virtual slot 0
+    // XP2 declaration 0x2da8ad0
+    static void Register();
+    // XP2 declaration 0x2da8b00
+    static GameCore::Unit::Operations::RemoveFeature * Create();
+    // XP2 declaration 0x2da9720  stock game-access
+    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
+    // XP2 declaration 0x2da8b40
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2da8b70
+    RemoveFeature();
+    // XP2 declaration 0x2da8c30
+    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);  // virtual slot 9
+    // XP2 declaration 0x2da9030
+    static GameCore::Unit::Operations::Request MakeRequest();
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::XP2::RemoveFeature
+public:
+    // XP2 declaration 0x2dc78c0
+    virtual ~RemoveFeature();  // virtual slot 0
+    // XP2 declaration 0x2dc7350
+    static GameCore::UnitOperationTypes GetOperationType();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::harvest
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::Resource::Manager
+namespace GameCore::Map::Resource {
+class Manager {
+public:
+    // XP2 declaration 0x2bcb9e0
+    static bool IsResourceVisible(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource);
+    // XP2 declaration 0x2bcba00
+    static bool IsResourceVisible(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource);
+    // XP2 declaration 0x2bcbed0
+    static bool MoveHiddenResource(GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x2bcc040
+    static int ScorePlotForResourceMove(GameCore::Map::Plot::Instance * pkOriginPlot, const GameCore::Map::Plot::Instance * pkTargetPlot, uint uiIndex);
+    // XP2 declaration 0x2bcc1d0
+    static bool CanAccessResourceForUnitProduction(const GameCore::City::Instance & kProductionCity, GameCore::DomainTypes eProductionDomain, GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType * pkResults);
+    // XP2 declaration 0x2bcc6d0
+    static bool CanAccessResourceForUnitUpgrade(const GameCore::PlayerTypes eUnitOwner, GameCore::DomainTypes eUpgradeDomain, GameCore::ResourceTypes eResource);
+    // XP2 declaration 0x2bcc860
+    static bool HasResourceInTerritory(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource);
+};
+}
+#endif // XP2 scaffold

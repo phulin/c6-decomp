@@ -891,3 +891,447 @@ bool DiplomacyThirdPartyWarmonger::Remove(Int other, Int id) {
 bool DiplomacyThirdPartyWarmonger::SupportsRemove() const { return false; }
 
 } // namespace c6::diplomacy
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyArchaeology
+// XP2 pending 0x2434020
+c6::diplomacy::DiplomacyArchaeology::~DiplomacyArchaeology() {
+    throw "TODO: reconstruct 0x2434020";
+}
+// XP2 pending 0x2365be0
+const char * c6::diplomacy::DiplomacyArchaeology::GetTypeName() {
+    throw "TODO: reconstruct 0x2365be0";
+}
+// XP2 pending 0x2365bf0
+void c6::diplomacy::DiplomacyArchaeology::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2365bf0";
+}
+// XP2 pending 0x2365e40
+void c6::diplomacy::DiplomacyArchaeology::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2365e40";
+}
+// XP2 pending 0x2434040
+const char * c6::diplomacy::DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2434040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyBaseEffect
+// XP2 pending 0x2434050
+c6::diplomacy::DiplomacyBaseEffect::~DiplomacyBaseEffect() {
+    throw "TODO: reconstruct 0x2434050";
+}
+// XP2 pending 0x2434060
+c6::diplomacy::DiplomacyBaseEffect::~DiplomacyBaseEffect() {
+    throw "TODO: reconstruct 0x2434060";
+}
+// XP2 pending 0x2366580
+void c6::diplomacy::DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2366580";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyBrokenPledge
+// XP2 pending 0x2436af0
+c6::diplomacy::DiplomacyBrokenPledge::~DiplomacyBrokenPledge() {
+    throw "TODO: reconstruct 0x2436af0";
+}
+// XP2 pending 0x23ac770
+const char * c6::diplomacy::DiplomacyBrokenPledge::GetTypeName() {
+    throw "TODO: reconstruct 0x23ac770";
+}
+// XP2 pending 0x23ac780
+void c6::diplomacy::DiplomacyBrokenPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ac780";
+}
+// XP2 pending 0x23ac900
+void c6::diplomacy::DiplomacyBrokenPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23ac900";
+}
+// XP2 pending 0x2436b10
+const char * c6::diplomacy::DiplomacyBrokenPledge::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2436b10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyBrokenPromise
+// XP2 pending 0x2434070
+c6::diplomacy::DiplomacyBrokenPromise::~DiplomacyBrokenPromise() {
+    throw "TODO: reconstruct 0x2434070";
+}
+// XP2 pending 0x2366800
+const char * c6::diplomacy::DiplomacyBrokenPromise::GetTypeName() {
+    throw "TODO: reconstruct 0x2366800";
+}
+// XP2 pending 0x2366810
+void c6::diplomacy::DiplomacyBrokenPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2366810";
+}
+// XP2 pending 0x2366990
+void c6::diplomacy::DiplomacyBrokenPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2366990";
+}
+// XP2 pending 0x2434090
+const char * c6::diplomacy::DiplomacyBrokenPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2434090";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyEspionage
+// XP2 pending 0x24340d0
+c6::diplomacy::DiplomacyEspionage::~DiplomacyEspionage() {
+    throw "TODO: reconstruct 0x24340d0";
+}
+// XP2 pending 0x2366bf0
+const char * c6::diplomacy::DiplomacyEspionage::GetTypeName() {
+    throw "TODO: reconstruct 0x2366bf0";
+}
+// XP2 pending 0x2366c00
+void c6::diplomacy::DiplomacyEspionage::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2366c00";
+}
+// XP2 pending 0x2366e60
+void c6::diplomacy::DiplomacyEspionage::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2366e60";
+}
+// XP2 pending 0x24340f0
+const char * c6::diplomacy::DiplomacyEspionage::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x24340f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyForceIncursion
+// XP2 pending 0x2434100
+c6::diplomacy::DiplomacyForceIncursion::~DiplomacyForceIncursion() {
+    throw "TODO: reconstruct 0x2434100";
+}
+// XP2 pending 0x2366eb0
+const char * c6::diplomacy::DiplomacyForceIncursion::GetTypeName() {
+    throw "TODO: reconstruct 0x2366eb0";
+}
+// XP2 pending 0x2366ec0
+void c6::diplomacy::DiplomacyForceIncursion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2366ec0";
+}
+// XP2 pending 0x2367050
+void c6::diplomacy::DiplomacyForceIncursion::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2367050";
+}
+// XP2 pending 0x2434120
+const char * c6::diplomacy::DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2434120";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyGovernments
+// XP2 pending 0x2434130
+c6::diplomacy::DiplomacyGovernments::~DiplomacyGovernments() {
+    throw "TODO: reconstruct 0x2434130";
+}
+// XP2 pending 0x23670a0
+const char * c6::diplomacy::DiplomacyGovernments::GetTypeName() {
+    throw "TODO: reconstruct 0x23670a0";
+}
+// XP2 pending 0x23670b0
+void c6::diplomacy::DiplomacyGovernments::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23670b0";
+}
+// XP2 pending 0x2367300
+void c6::diplomacy::DiplomacyGovernments::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2367300";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyKeptPledge
+// XP2 pending 0x2436b20
+c6::diplomacy::DiplomacyKeptPledge::~DiplomacyKeptPledge() {
+    throw "TODO: reconstruct 0x2436b20";
+}
+// XP2 pending 0x23ac950
+const char * c6::diplomacy::DiplomacyKeptPledge::GetTypeName() {
+    throw "TODO: reconstruct 0x23ac950";
+}
+// XP2 pending 0x23ac960
+void c6::diplomacy::DiplomacyKeptPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ac960";
+}
+// XP2 pending 0x23acae0
+void c6::diplomacy::DiplomacyKeptPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23acae0";
+}
+// XP2 pending 0x2436b40
+const char * c6::diplomacy::DiplomacyKeptPledge::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2436b40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyKeptPromise
+// XP2 pending 0x2434160
+c6::diplomacy::DiplomacyKeptPromise::~DiplomacyKeptPromise() {
+    throw "TODO: reconstruct 0x2434160";
+}
+// XP2 pending 0x2367350
+const char * c6::diplomacy::DiplomacyKeptPromise::GetTypeName() {
+    throw "TODO: reconstruct 0x2367350";
+}
+// XP2 pending 0x2367360
+void c6::diplomacy::DiplomacyKeptPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2367360";
+}
+// XP2 pending 0x23674e0
+void c6::diplomacy::DiplomacyKeptPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23674e0";
+}
+// XP2 pending 0x2434180
+const char * c6::diplomacy::DiplomacyKeptPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2434180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyNewWarmonger
+// XP2 pending 0x2438a50
+c6::diplomacy::DiplomacyNewWarmonger::~DiplomacyNewWarmonger() {
+    throw "TODO: reconstruct 0x2438a50";
+}
+// XP2 pending 0x23dc170
+const char * c6::diplomacy::DiplomacyNewWarmonger::GetTypeName() {
+    throw "TODO: reconstruct 0x23dc170";
+}
+// XP2 pending 0x23dc180
+void c6::diplomacy::DiplomacyNewWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dc180";
+}
+// XP2 pending 0x23dc300
+void c6::diplomacy::DiplomacyNewWarmonger::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23dc300";
+}
+// XP2 pending 0x2438a70
+const char * c6::diplomacy::DiplomacyNewWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2438a70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyNoPledge
+// XP2 pending 0x2436b50
+c6::diplomacy::DiplomacyNoPledge::~DiplomacyNoPledge() {
+    throw "TODO: reconstruct 0x2436b50";
+}
+// XP2 pending 0x23acb30
+const char * c6::diplomacy::DiplomacyNoPledge::GetTypeName() {
+    throw "TODO: reconstruct 0x23acb30";
+}
+// XP2 pending 0x23acb40
+void c6::diplomacy::DiplomacyNoPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23acb40";
+}
+// XP2 pending 0x23accc0
+void c6::diplomacy::DiplomacyNoPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23accc0";
+}
+// XP2 pending 0x2436b70
+const char * c6::diplomacy::DiplomacyNoPledge::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2436b70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyNoPromise
+// XP2 pending 0x2434190
+c6::diplomacy::DiplomacyNoPromise::~DiplomacyNoPromise() {
+    throw "TODO: reconstruct 0x2434190";
+}
+// XP2 pending 0x2367530
+const char * c6::diplomacy::DiplomacyNoPromise::GetTypeName() {
+    throw "TODO: reconstruct 0x2367530";
+}
+// XP2 pending 0x2367540
+void c6::diplomacy::DiplomacyNoPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2367540";
+}
+// XP2 pending 0x23676c0
+void c6::diplomacy::DiplomacyNoPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23676c0";
+}
+// XP2 pending 0x24341b0
+const char * c6::diplomacy::DiplomacyNoPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x24341b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyOneSidedTrades
+// XP2 pending 0x24341c0
+c6::diplomacy::DiplomacyOneSidedTrades::~DiplomacyOneSidedTrades() {
+    throw "TODO: reconstruct 0x24341c0";
+}
+// XP2 pending 0x2367710
+const char * c6::diplomacy::DiplomacyOneSidedTrades::GetTypeName() {
+    throw "TODO: reconstruct 0x2367710";
+}
+// XP2 pending 0x2367720
+void c6::diplomacy::DiplomacyOneSidedTrades::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2367720";
+}
+// XP2 pending 0x23678d0
+void c6::diplomacy::DiplomacyOneSidedTrades::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23678d0";
+}
+// XP2 pending 0x24341e0
+const char * c6::diplomacy::DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x24341e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyRandomEffect
+// XP2 pending 0x2436b80
+c6::diplomacy::DiplomacyRandomEffect::~DiplomacyRandomEffect() {
+    throw "TODO: reconstruct 0x2436b80";
+}
+// XP2 pending 0x23acd10
+const char * c6::diplomacy::DiplomacyRandomEffect::GetTypeName() {
+    throw "TODO: reconstruct 0x23acd10";
+}
+// XP2 pending 0x23acd20
+void c6::diplomacy::DiplomacyRandomEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23acd20";
+}
+// XP2 pending 0x23acf50
+void c6::diplomacy::DiplomacyRandomEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23acf50";
+}
+// XP2 pending 0x2436ba0
+const char * c6::diplomacy::DiplomacyRandomEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2436ba0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacySettledCities
+// XP2 pending 0x24341f0
+c6::diplomacy::DiplomacySettledCities::~DiplomacySettledCities() {
+    throw "TODO: reconstruct 0x24341f0";
+}
+// XP2 pending 0x2367920
+const char * c6::diplomacy::DiplomacySettledCities::GetTypeName() {
+    throw "TODO: reconstruct 0x2367920";
+}
+// XP2 pending 0x2367930
+void c6::diplomacy::DiplomacySettledCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2367930";
+}
+// XP2 pending 0x2367c20
+void c6::diplomacy::DiplomacySettledCities::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2367c20";
+}
+// XP2 pending 0x2434210
+const char * c6::diplomacy::DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2434210";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacySimpleEffect
+// XP2 pending 0x2433e90
+c6::diplomacy::DiplomacySimpleEffect::~DiplomacySimpleEffect() {
+    throw "TODO: reconstruct 0x2433e90";
+}
+// XP2 pending 0x2434220
+c6::diplomacy::DiplomacySimpleEffect::~DiplomacySimpleEffect() {
+    throw "TODO: reconstruct 0x2434220";
+}
+// XP2 pending 0x2367d70
+const char * c6::diplomacy::DiplomacySimpleEffect::GetTypeName() {
+    throw "TODO: reconstruct 0x2367d70";
+}
+// XP2 pending 0x2367d80
+void c6::diplomacy::DiplomacySimpleEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2367d80";
+}
+// XP2 pending 0x235f870
+void c6::diplomacy::DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x235f870";
+}
+// XP2 pending 0x2434150
+const char * c6::diplomacy::DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2434150";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyThirdPartyEffects
+// XP2 pending 0x2434240
+c6::diplomacy::DiplomacyThirdPartyEffects::~DiplomacyThirdPartyEffects() {
+    throw "TODO: reconstruct 0x2434240";
+}
+// XP2 pending 0x2368260
+const char * c6::diplomacy::DiplomacyThirdPartyEffects::GetTypeName() {
+    throw "TODO: reconstruct 0x2368260";
+}
+// XP2 pending 0x2368270
+void c6::diplomacy::DiplomacyThirdPartyEffects::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2368270";
+}
+// XP2 pending 0x2369410
+void c6::diplomacy::DiplomacyThirdPartyEffects::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x2369410";
+}
+// XP2 pending 0x2368240
+const char * c6::diplomacy::DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2368240";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyThirdPartyWarmonger
+// XP2 pending 0x2438ab0
+c6::diplomacy::DiplomacyThirdPartyWarmonger::~DiplomacyThirdPartyWarmonger() {
+    throw "TODO: reconstruct 0x2438ab0";
+}
+// XP2 pending 0x23dc460
+const char * c6::diplomacy::DiplomacyThirdPartyWarmonger::GetTypeName() {
+    throw "TODO: reconstruct 0x23dc460";
+}
+// XP2 pending 0x23dc470
+void c6::diplomacy::DiplomacyThirdPartyWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dc470";
+}
+// XP2 pending 0x23dc6c0
+void c6::diplomacy::DiplomacyThirdPartyWarmonger::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    throw "TODO: reconstruct 0x23dc6c0";
+}
+// XP2 pending 0x2438ad0
+const char * c6::diplomacy::DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2438ad0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::DiplomacyTradeRelations
+// XP2 pending 0x2436bb0
+c6::diplomacy::DiplomacyTradeRelations::~DiplomacyTradeRelations() {
+    throw "TODO: reconstruct 0x2436bb0";
+}
+// XP2 pending 0x23acfa0
+const char * c6::diplomacy::DiplomacyTradeRelations::GetTypeName() {
+    throw "TODO: reconstruct 0x23acfa0";
+}
+// XP2 pending 0x23acfb0
+void c6::diplomacy::DiplomacyTradeRelations::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23acfb0";
+}
+// XP2 pending 0x2436bd0
+const char * c6::diplomacy::DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    throw "TODO: reconstruct 0x2436bd0";
+}
+#endif // XP2 scaffold

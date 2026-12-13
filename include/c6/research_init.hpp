@@ -170,6 +170,184 @@ struct BoostManager {
 private:
     [[nodiscard]] std::optional<BoostPlayer> FindPlayer(std::int32_t owner) const;
     [[nodiscard]] bool SameUnit(std::int32_t first, std::int32_t second) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Boost::Manager
+public:
+    // XP2 declaration 0x2849900  stock constructor
+    BoostManager();
+    // XP2 declaration 0x2849d10
+    // XP2 declaration 0x2849d40
+    virtual ~BoostManager();  // virtual slot 0
+    // XP2 declaration 0x283ea20
+    static const GameCore::Boost::Manager & Get();
+    // XP2 declaration 0x283ea40  stock game-access
+    static GameCore::Boost::Manager & Edit();
+    // XP2 declaration 0x283ea60
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x283eae0
+    static GameCore::Boost::Manager * CreateComponent();
+    // XP2 declaration 0x283eb70
+    const GameCore::Game::Instance & GetParent() const;
+    // XP2 declaration 0x283eb80  stock game-access
+    GameCore::Game::Instance & EditParent();
+private:
+    // XP2 declaration 0x2842da0  stock behavior
+    void CheckAirbaseForeignContinent(const GameCore::Map::Plot::Instance * plot, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2842ed0  stock behavior
+    void CheckCoastalCity(const GameCore::City::Instance * city, bool bCopiedCity, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843050
+    void CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843100
+    void CheckGoldProfit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843160  stock behavior
+    void CheckGreatPersonCount(const GameCore::Unit::Instance * unit, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843570  stock behavior
+    void CheckNumBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843620  stock behavior
+    void CheckBuildingMountain(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843750  stock behavior
+    void CheckDistrictMinAppeal(const GameCore::District::Instance * district, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843940  stock behavior
+    void CheckNumImprovements(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes eImprovement, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843af0
+    void CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843b50  stock behavior
+    void CheckNumThemedBuildings(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843c30  stock behavior
+    void CheckNumWonders(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843c90  stock behavior
+    void CheckWonderPastEra(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843d60
+    void CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843fb0
+    void CheckNumCityStatesSuzerain(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844070
+    void CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x28440a0  stock behavior
+    void CheckNumCitiesFollowingYourReligion(GameCore::ReligionTypes religion, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844120
+    void CheckTurnNumber(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844180
+    void CheckResourceRevealed(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844300  stock behavior
+    void CheckUnitAndImprovement(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x28444b0  stock behavior
+    void OnBuildingConstructed(const GameCore::City::Instance * city, GameCore::BuildingTypes building, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844750  stock behavior
+    void OnAllianceDeclared(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x28447e0
+    void OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844690  stock behavior
+    void OnDOW(const GameCore::Player::Instance * pInitiator, const GameCore::Player::Instance * pTarget, GameCore::WarTypes eWarType, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844c20
+    void OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844e70
+    void OnHaveMajorityReligion(GameCore::City::Instance * city, GameCore::ReligionTypes eReligion, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844ec0  stock behavior
+    void OnContinentDiscovered(GameCore::PlayerTypes player, GameCore::ContinentTypes continent, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844f00  stock behavior
+    void HaveAllianceLevelNum(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2845060  stock behavior
+    void CheckGovernmentTier(GameCore::Player::Instance * pPlayer, GameCore::GovernmentTypes eGovernment, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2842390
+    void PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::research
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>
+namespace GameCore::Utilities {
+class WeightedVector<FixedPointT<8>, 1> {
+private:
+    /* template argument T = FixedPointT<8> */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x297ac90
+    WeightedVector();
+    // XP2 declaration 0x297ae60
+    ~WeightedVector();
+    // No separate body
+    const FixedPointT<8> & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x297ad10
+    unsigned int push_back(const FixedPointT<8> & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x297ad60
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator erase(GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    FixedPointT<8> ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    FixedPointT<8> RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    FixedPointT<8> ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    FixedPointT<8> ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement
+namespace GameCore::Utilities {
+struct WeightedVector<FixedPointT<8>, 1>::WeightedElement {
+public:
+    // XP2 declaration 0x297f860
+    WeightedElement();
+    // XP2 declaration 0x297f9f0
+    WeightedElement(const GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement & source);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+    FixedPointT<8> m_Element;  // offset 0x0
+    int m_iWeight;  // offset 0x4
+    // No separate body
+    bool operator<(const GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold

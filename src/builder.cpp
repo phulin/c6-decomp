@@ -1290,3 +1290,255 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
 }
 
 } // namespace c6::builder
+
+#if 0 // XP2 scaffold
+// GameCore::Context::Globals
+// XP2 pending 0x206d4f0
+GameCore::Context::Instance * GameCore::Context::Globals::GetContext() {
+    throw "TODO: reconstruct 0x206d4f0";
+}
+// XP2 pending 0x263d880
+GameCore::Context::Instance * GameCore::Context::Globals::EditContext() {
+    throw "TODO: reconstruct 0x263d880";
+}
+// XP2 pending 0x1fcc320
+GameCore::Game::Instance * GameCore::Context::Globals::GetGame() {
+    throw "TODO: reconstruct 0x1fcc320";
+}
+// XP2 pending 0x21e3ef0
+GameCore::Game::Instance * GameCore::Context::Globals::EditGame() {
+    throw "TODO: reconstruct 0x21e3ef0";
+}
+// XP2 pending 0x290b8a0
+const GameCore::Map::Instance * GameCore::Context::Globals::GetMap() {
+    throw "TODO: reconstruct 0x290b8a0";
+}
+// XP2 pending 0x290b8b0
+GameCore::Map::Instance * GameCore::Context::Globals::EditMap() {
+    throw "TODO: reconstruct 0x290b8b0";
+}
+// XP2 pending 0x1fe4cb0
+const GameCore::Game::GlobalParameters * GameCore::Context::Globals::GetParameters() {
+    throw "TODO: reconstruct 0x1fe4cb0";
+}
+// XP2 pending 0x2103fb0
+GameCore::Interfaces::IEngineUtility1 * GameCore::Context::Globals::GetEngineUtility() {
+    throw "TODO: reconstruct 0x2103fb0";
+}
+// XP2 pending 0x2171660
+GameCore::Interfaces::IScriptSystem1 * GameCore::Context::Globals::GetScriptSystem() {
+    throw "TODO: reconstruct 0x2171660";
+}
+// XP2 pending 0x1fe31d0
+GameCore::Interfaces::ILoggingManager1 * GameCore::Context::Globals::GetLogging() {
+    throw "TODO: reconstruct 0x1fe31d0";
+}
+// XP2 pending 0x290b8c0
+GameCore::Interfaces::ILogFile1 * GameCore::Context::Globals::GetLogFile() {
+    throw "TODO: reconstruct 0x290b8c0";
+}
+// XP2 pending 0x290b8e0
+Database::IDatabaseConnection1 * GameCore::Context::Globals::GetConfigurationDatabase() {
+    throw "TODO: reconstruct 0x290b8e0";
+}
+// XP2 pending 0x290b8f0
+Database::IDatabaseConnection1 * GameCore::Context::Globals::GetGameplayDatabase() {
+    throw "TODO: reconstruct 0x290b8f0";
+}
+// XP2 pending 0x290b900
+const GameCore::Definition::Repository * GameCore::Context::Globals::GetDefinitions() {
+    throw "TODO: reconstruct 0x290b900";
+}
+// XP2 pending 0x290b910
+const GameCore::Tag::Repository * GameCore::Context::Globals::GetTags() {
+    throw "TODO: reconstruct 0x290b910";
+}
+// XP2 pending 0x290b950
+GameCore::Player::Instance & GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x290b950";
+}
+// XP2 pending 0x290b970
+bool GameCore::Context::Globals::IsPlayerHuman(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x290b970";
+}
+// XP2 pending 0x290b920
+GameCore::Player::Manager & GameCore::Context::Globals::GetPlayerManager() {
+    throw "TODO: reconstruct 0x290b920";
+}
+// XP2 pending 0x290b9b0
+const GameCore::Map::Player::Visibility::Instance & GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x290b9b0";
+}
+// XP2 pending 0x290b9d0
+const GameCore::Map::Player::Visibility::Manager & GameCore::Context::Globals::GetPlayerVisibility() {
+    throw "TODO: reconstruct 0x290b9d0";
+}
+// XP2 pending 0x290b9e0
+GameCore::Map::Player::Visibility::Manager & GameCore::Context::Globals::EditPlayerVisibility() {
+    throw "TODO: reconstruct 0x290b9e0";
+}
+// XP2 pending 0x290ba20
+GameCore::PlayerTypes GameCore::Context::Globals::GetLocalPlayer() {
+    throw "TODO: reconstruct 0x290ba20";
+}
+// XP2 pending 0x290ba30
+GameCore::PlayerTypes GameCore::Context::Globals::GetLocalObserver() {
+    throw "TODO: reconstruct 0x290ba30";
+}
+// XP2 pending 0x290ba40
+const GameCore::Map::Player::Visibility::Instance & GameCore::Context::Globals::GetLocalObserverVisibility() {
+    throw "TODO: reconstruct 0x290ba40";
+}
+// XP2 pending 0x2003e60
+const GameCore::Configuration::Game::Instance * GameCore::Context::Globals::GetConfiguration() {
+    throw "TODO: reconstruct 0x2003e60";
+}
+// XP2 pending 0x263d820
+GameCore::Configuration::Game::Instance * GameCore::Context::Globals::EditConfiguration() {
+    throw "TODO: reconstruct 0x263d820";
+}
+// XP2 pending 0x290ba80
+void GameCore::Context::Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterface) {
+    throw "TODO: reconstruct 0x290ba80";
+}
+// XP2 pending 0x290bb30
+bool GameCore::Context::Globals::IsUnserializing() {
+    throw "TODO: reconstruct 0x290bb30";
+}
+// XP2 pending 0x290bb60
+bool GameCore::Context::Globals::IsGenerating() {
+    throw "TODO: reconstruct 0x290bb60";
+}
+// XP2 pending 0x290bb80
+bool GameCore::Context::Globals::IsShuttingDown() {
+    throw "TODO: reconstruct 0x290bb80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Improvement_XP2
+// XP2 pending 0x223d5a0
+c6::builder::Improvement::Improvement() {
+    throw "TODO: reconstruct 0x223d5a0";
+}
+// XP2 pending 0x227d9d0
+c6::builder::Improvement::~Improvement() {
+    throw "TODO: reconstruct 0x227d9d0";
+}
+// XP2 pending 0x227da00
+c6::builder::Improvement::~Improvement() {
+    throw "TODO: reconstruct 0x227da00";
+}
+// XP2 pending 0x223d5e0
+void c6::builder::Improvement::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x223d5e0";
+}
+// XP2 pending 0x22e0c10
+void c6::builder::Improvement::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22e0c10";
+}
+// XP2 pending 0x22e1140
+uint32 c6::builder::Improvement::GetTypeHash() const {
+    throw "TODO: reconstruct 0x22e1140";
+}
+// XP2 pending 0x231cbe0
+const char * c6::builder::Improvement::GetTypeName() const {
+    throw "TODO: reconstruct 0x231cbe0";
+}
+// XP2 pending 0x223d5f0
+void c6::builder::Improvement::SetIsAllowImpassableMovement(bool allowImpassableMovement) {
+    throw "TODO: reconstruct 0x223d5f0";
+}
+// XP2 pending 0x223d600
+void c6::builder::Improvement::SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot) {
+    throw "TODO: reconstruct 0x223d600";
+}
+// XP2 pending 0x2a13850
+bool c6::builder::Improvement::IsDisasterResistant() const {
+    throw "TODO: reconstruct 0x2a13850";
+}
+// XP2 pending 0x223d610
+void c6::builder::Improvement::SetIsDisasterResistant(bool disasterResistant) {
+    throw "TODO: reconstruct 0x223d610";
+}
+// XP2 pending 0x288c650
+uint32 c6::builder::Improvement::GetImprovementTypeHash() const {
+    throw "TODO: reconstruct 0x288c650";
+}
+// XP2 pending 0x2200f00
+void c6::builder::Improvement::SetImprovementType(const char * improvementType) {
+    throw "TODO: reconstruct 0x2200f00";
+}
+// XP2 pending 0x288c640
+bool c6::builder::Improvement::IsPreventsDrought() const {
+    throw "TODO: reconstruct 0x288c640";
+}
+// XP2 pending 0x223d620
+void c6::builder::Improvement::SetIsPreventsDrought(bool preventsDrought) {
+    throw "TODO: reconstruct 0x223d620";
+}
+// XP2 pending 0x231cbb0
+void c6::builder::Improvement::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231cbb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::ImprovementInitializationParameters
+// XP2 pending 0x28bcf70
+c6::builder::Parameters::Parameters() {
+    throw "TODO: reconstruct 0x28bcf70";
+}
+// XP2 pending 0x2525e80
+c6::builder::Parameters::Parameters(GameCore::ImprovementTypes eType) {
+    throw "TODO: reconstruct 0x2525e80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Improvement::Builder
+// XP2 pending 0x2a39530
+void c6::builder::World::SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer) {
+    throw "TODO: reconstruct 0x2a39530";
+}
+// XP2 pending 0x2a3d000
+int c6::builder::World::GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const {
+    throw "TODO: reconstruct 0x2a3d000";
+}
+// XP2 pending 0x2a3d100
+bool c6::builder::World::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2a3d100";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Improvements
+// XP2 pending 0x2b1ce00
+c6::builder::Player::Player(const GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x2b1ce00";
+}
+// XP2 pending 0x2b1cf00
+c6::builder::Player::~Player() {
+    throw "TODO: reconstruct 0x2b1cf00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::BuildImprovement
+// XP2 pending 0x2dc3a10
+c6::builder::BuildImprovement::~BuildImprovement() {
+    throw "TODO: reconstruct 0x2dc3a10";
+}
+// XP2 pending 0x2dc2090
+GameCore::UnitOperationTypes c6::builder::BuildImprovement::GetOperationType() {
+    throw "TODO: reconstruct 0x2dc2090";
+}
+// XP2 pending 0x2dc3a30
+c6::builder::BuildImprovement::ClassParameters * c6::builder::BuildImprovement::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2dc3a30";
+}
+// XP2 pending 0x2dc3a40
+const c6::builder::BuildImprovement::ClassParameters * c6::builder::BuildImprovement::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2dc3a40";
+}
+#endif // XP2 scaffold

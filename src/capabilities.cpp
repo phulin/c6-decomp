@@ -138,3 +138,35 @@ Int Manager::GetAllowance(Int player, Hash type) const {
 }
 
 } // namespace c6::capabilities
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Capabilities::Manager
+// XP2 pending 0x290deb0
+c6::capabilities::Manager::~Manager() {
+    throw "TODO: reconstruct 0x290deb0";
+}
+// XP2 pending 0x29657c0
+const GameCore::Game::Capabilities::Manager & c6::capabilities::Manager::Get() {
+    throw "TODO: reconstruct 0x29657c0";
+}
+// XP2 pending 0x29658e0
+const GameCore::Game::Capabilities::Manager & c6::capabilities::Manager::GetInstance() {
+    throw "TODO: reconstruct 0x29658e0";
+}
+// XP2 pending 0x2965850
+GameCore::Game::Capabilities::Manager & c6::capabilities::Manager::Edit() {
+    throw "TODO: reconstruct 0x2965850";
+}
+// XP2 pending 0x29658f0
+bool c6::capabilities::Manager::HasInstance() {
+    throw "TODO: reconstruct 0x29658f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Capabilities::PlayerAllowances
+// XP2 pending 0x290df70
+c6::capabilities::PlayerAllowances::~PlayerAllowances() {
+    throw "TODO: reconstruct 0x290df70";
+}
+#endif // XP2 scaffold

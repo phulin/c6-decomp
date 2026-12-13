@@ -203,6 +203,39 @@ struct Item {
     virtual void PostEnact(Id deal_id);
     virtual void OnRemoveFromDeal(Instance& old_deal);
     virtual void DoTurn(Id deal_id) = 0;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::Instance
+public:
+    // XP2 declaration 0x2c71d80
+    // XP2 declaration 0x2c71da0
+    virtual ~Item();  // virtual slot 0
+    // No separate body
+    virtual uint GetType() const = 0;  // virtual slot 2
+    // XP2 declaration 0x2c72520
+    virtual const char * GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 5
+    // XP2 declaration 0x2c72530
+    virtual const char * GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 6
+    // No separate body
+    GameCore::Diplomacy::Deal::Instance * EditDeal();
+    // XP2 declaration 0x2c72540
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c72550
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+    // No separate body
+    virtual void DoTurn(uint) = 0;  // virtual slot 19
+    // No separate body
+    virtual const char * ItemDescription(char *, size_t) const = 0;  // virtual slot 22
+    // XP2 declaration 0x2c726a0
+    virtual void MakeLoggingDescription(char * pszBuffer, uint uiBufferSize);  // virtual slot 23
+    // No separate body
+    virtual bool HasPossibleValues() const = 0;  // virtual slot 29
+    // No separate body
+    virtual bool HasPossibleDurations() const = 0;  // virtual slot 30
+    // No separate body
+    virtual bool HasPossibleAmounts() const = 0;  // virtual slot 31
+#endif // XP2 scaffold
 };
 
 struct Gold final : Item {
@@ -237,6 +270,20 @@ private:
     void BindLookup(Id deal_id);
     // Mirrors the manager lookup in each participant's TreasuryInputs.
     std::optional<GoldDealKey> lookup_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::Gold
+public:
+    // XP2 declaration 0x2c70ec0
+    virtual ~Gold();  // virtual slot 0
+    // XP2 declaration 0x2c70e10
+    virtual const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 22
+    // XP2 declaration 0x2c70bf0
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c70c20
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 struct Resources final : Item {
@@ -276,6 +323,20 @@ struct Resources final : Item {
     void Enact(Id deal_id) override;
     void DoTurn(Id deal_id) override;
     void Revoke();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Item::Resources
+public:
+    // XP2 declaration 0x2c72d70
+    virtual ~Resources();  // virtual slot 0
+    // XP2 declaration 0x2c72f50
+    virtual const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;  // virtual slot 22
+    // XP2 declaration 0x2c73780
+    virtual const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 13
+    // XP2 declaration 0x2c737c0
+    virtual const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);  // virtual slot 14
+#endif // XP2 scaffold
 };
 
 struct Instance {
@@ -371,6 +432,13 @@ struct ItemCreator {
     Generate generate;
     Translate translate;
     ItemCreator(Create, Generate, Translate);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::ItemCreator
+public:
+    // No separate body
+    ItemCreator();
+#endif // XP2 scaffold
 };
 
 struct PlayerDeals {
@@ -389,6 +457,15 @@ struct WorkingDeal {
     WorkingDeal& operator=(WorkingDeal&&) noexcept;
     Int other;
     std::unique_ptr<Instance> outgoing{}, incoming{};
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::WorkingDeal
+public:
+    // No separate body
+    WorkingDeal(const GameCore::Diplomacy::Deal::WorkingDeal &);
+    // No separate body
+    GameCore::Diplomacy::Deal::WorkingDeal & operator=(const GameCore::Diplomacy::Deal::WorkingDeal &);
+#endif // XP2 scaffold
 };
 
 struct PlayerWorkingDeals {
@@ -451,6 +528,18 @@ private:
     std::vector<PlayerWorkingDeals> working_;
     ParameterManager parameters_;
     std::vector<Id> candidate_order_;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Deal::Manager
+public:
+    // XP2 declaration 0x2c75ae0
+    static void Log(const char * pszMessage);
+    // XP2 declaration 0x2c75b30
+    static bool IsLoggingEnabledA();
+    // XP2 declaration 0x2c75b60
+    static c6::deals::Manager::ILogFile * GetLogFile();
+#endif // XP2 scaffold
 };
 
 }  // namespace c6::deals

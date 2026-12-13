@@ -30,6 +30,18 @@ struct AllianceTradeRoutes final : DiplomaticCollection {
     void OnPotentialTradeRouteRemoved(WorkerCityID, WorkerCityID);
 private:
     TradeRoster& routes_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::AllianceTradeRoutes
+public:
+    // XP2 declaration 0x25642e0
+    AllianceTradeRoutes();
+    // XP2 declaration 0x239a210
+    // XP2 declaration 0x239a300
+    virtual ~AllianceTradeRoutes();  // virtual slot 0
+    // XP2 declaration 0x239a330
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct EmergencyTradeRoutes final : DiplomaticCollection {
@@ -43,6 +55,18 @@ struct EmergencyTradeRoutes final : DiplomaticCollection {
     void OnPotentialTradeRouteRemoved(WorkerCityID, WorkerCityID);
 private:
     TradeRoster& routes_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Collections::EmergencyTradeRoutes
+public:
+    // XP2 declaration 0x2569e60
+    EmergencyTradeRoutes();
+    // XP2 declaration 0x239cf90
+    // XP2 declaration 0x239d080
+    virtual ~EmergencyTradeRoutes();  // virtual slot 0
+    // XP2 declaration 0x239d0b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::modifiers::collections

@@ -482,3 +482,155 @@ void Game::UninitializeComponents() {
 }
 
 } // namespace c6::components
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Component::IInstance
+// XP2 pending 0x2a65390
+c6::components::PlayerComponent::~PlayerComponent() {
+    throw "TODO: reconstruct 0x2a65390";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::IInstance
+// XP2 pending 0x2b1c630
+c6::components::PlayerComponents::~PlayerComponents() {
+    throw "TODO: reconstruct 0x2b1c630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Manager
+// XP2 pending 0x2bec830
+c6::components::RuleManager::RuleManager() {
+    throw "TODO: reconstruct 0x2bec830";
+}
+// XP2 pending 0x2bec250
+c6::components::RuleManager::~RuleManager() {
+    throw "TODO: reconstruct 0x2bec250";
+}
+// XP2 pending 0x2bec2a0
+c6::components::RuleManager::~RuleManager() {
+    throw "TODO: reconstruct 0x2bec2a0";
+}
+// XP2 pending 0x2bec650
+void c6::components::RuleManager::Create() {
+    throw "TODO: reconstruct 0x2bec650";
+}
+// XP2 pending 0x2bec6a0
+GameCore::Rules::Manager & c6::components::RuleManager::Get() {
+    throw "TODO: reconstruct 0x2bec6a0";
+}
+// XP2 pending 0x2bec6b0
+void c6::components::RuleManager::Set(GameCore::Rules::Manager * pkInstance) {
+    throw "TODO: reconstruct 0x2bec6b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Manager::Entry
+// XP2 pending 0x2bec810
+GameCore::Rules::Manager::Entry::~Entry() {
+    throw "TODO: reconstruct 0x2bec810";
+}
+// XP2 pending 0x2becb40
+GameCore::Rules::Manager::Entry::Entry(GameCore::Rules::Manager::Entry &&) {
+    throw "TODO: reconstruct 0x2becb40";
+}
+// XP2 pending 0x2becd80
+GameCore::Rules::Manager::Entry::Entry(const GameCore::Rules::Manager::Entry &) {
+    throw "TODO: reconstruct 0x2becd80";
+}
+// XP2 pending 0x2bec7e0
+GameCore::Rules::Manager::Entry::Entry() {
+    throw "TODO: reconstruct 0x2bec7e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Yields::Instance
+// XP2 pending 0x2bf6ba0
+GameCore::Rules::Yields::Instance::~Instance() {
+    throw "TODO: reconstruct 0x2bf6ba0";
+}
+// XP2 pending 0x2bf5a30
+GameCore::Rules::Yields::Instance::Instance() {
+    throw "TODO: reconstruct 0x2bf5a30";
+}
+// XP2 pending 0x2bf5a00
+bool GameCore::Rules::Yields::Instance::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bf5a00";
+}
+// XP2 pending 0x2bf5a20
+bool GameCore::Rules::Yields::Instance::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2bf5a20";
+}
+// XP2 pending 0x2bf6bc0
+uint GameCore::Rules::Yields::Instance::GetID() const {
+    throw "TODO: reconstruct 0x2bf6bc0";
+}
+// XP2 pending 0x2bf5aa0
+void GameCore::Rules::Yields::Instance::Uninitialize() {
+    throw "TODO: reconstruct 0x2bf5aa0";
+}
+// XP2 pending 0x2bf5a60
+void GameCore::Rules::Yields::Instance::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2bf5a60";
+}
+// XP2 pending 0x2bf5a70
+void GameCore::Rules::Yields::Instance::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2bf5a70";
+}
+// XP2 pending 0x2bf6880
+int GameCore::Rules::Yields::Instance::GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) {
+    throw "TODO: reconstruct 0x2bf6880";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::XP2::Context::Instance
+// XP2 pending 0x2d76b50
+c6::components::XP2Context::~XP2Context() {
+    throw "TODO: reconstruct 0x2d76b50";
+}
+// XP2 pending 0x2d769b0
+c6::components::XP2Context::XP2Context() {
+    throw "TODO: reconstruct 0x2d769b0";
+}
+// XP2 pending 0x2d76ad0
+Types::GUID c6::components::XP2Context::GetDLLGUID() const {
+    throw "TODO: reconstruct 0x2d76ad0";
+}
+// XP2 pending 0x2d76ae0
+const char * c6::components::XP2Context::GetDLLVersion() const {
+    throw "TODO: reconstruct 0x2d76ae0";
+}
+// XP2 pending 0x2d76af0
+void c6::components::XP2Context::GetSerializationVersion(uint * puiMajor, uint * puiMinor, const char ** ppszExtended) const {
+    throw "TODO: reconstruct 0x2d76af0";
+}
+// XP2 pending 0x2d769d0
+GameCore::Game::Instance * c6::components::XP2Context::CreateGame() {
+    throw "TODO: reconstruct 0x2d769d0";
+}
+// XP2 pending 0x2d76a50
+GameCore::Cache::Context::Instance * c6::components::XP2Context::CreateCacheContext() {
+    throw "TODO: reconstruct 0x2d76a50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::XP2::Game::Instance
+// XP2 pending 0x2d787c0
+c6::components::XP2Game::~XP2Game() {
+    throw "TODO: reconstruct 0x2d787c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::XP2::Map::Instance
+// XP2 pending 0x2d7b7c0
+c6::components::XP2Map::~XP2Map() {
+    throw "TODO: reconstruct 0x2d7b7c0";
+}
+#endif // XP2 scaffold

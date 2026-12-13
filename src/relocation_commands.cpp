@@ -481,3 +481,91 @@ void Jump::Start(Actor& actor, const Command& command) {
 }
 
 } // namespace c6::relocation_commands
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Airlift
+// XP2 pending 0x2d7e620
+c6::relocation_commands::Airlift::~Airlift() {
+    throw "TODO: reconstruct 0x2d7e620";
+}
+// XP2 pending 0x2d7e570
+c6::relocation_commands::Airlift::ClassParameters * c6::relocation_commands::Airlift::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d7e570";
+}
+// XP2 pending 0x2d7e4c0
+const c6::relocation_commands::Airlift::ClassParameters * c6::relocation_commands::Airlift::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d7e4c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Jump
+// XP2 pending 0x2d8b3a0
+c6::relocation_commands::Jump::~Jump() {
+    throw "TODO: reconstruct 0x2d8b3a0";
+}
+// XP2 pending 0x2d8b390
+c6::relocation_commands::Jump::ClassParameters * c6::relocation_commands::Jump::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d8b390";
+}
+// XP2 pending 0x2d8b380
+const c6::relocation_commands::Jump::ClassParameters * c6::relocation_commands::Jump::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d8b380";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Paradrop
+// XP2 pending 0x2d8de70
+c6::relocation_commands::Paradrop::~Paradrop() {
+    throw "TODO: reconstruct 0x2d8de70";
+}
+// XP2 pending 0x2d8de60
+c6::relocation_commands::Paradrop::ClassParameters * c6::relocation_commands::Paradrop::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d8de60";
+}
+// XP2 pending 0x2d8de30
+const c6::relocation_commands::Paradrop::ClassParameters * c6::relocation_commands::Paradrop::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+    throw "TODO: reconstruct 0x2d8de30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitJumpAbility
+// XP2 pending 0x2438610
+c6::relocation_commands::AdjustUnitJumpAbility::~AdjustUnitJumpAbility() {
+    throw "TODO: reconstruct 0x2438610";
+}
+// XP2 pending 0x2614360
+c6::relocation_commands::AdjustUnitJumpAbility::AdjustUnitJumpAbility() {
+    throw "TODO: reconstruct 0x2614360";
+}
+// XP2 pending 0x23d8210
+const char * c6::relocation_commands::AdjustUnitJumpAbility::GetTypeName() {
+    throw "TODO: reconstruct 0x23d8210";
+}
+// XP2 pending 0x23d8220
+void c6::relocation_commands::AdjustUnitJumpAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8220";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitParadropAbility
+// XP2 pending 0x2436580
+c6::relocation_commands::AdjustUnitParadropAbility::~AdjustUnitParadropAbility() {
+    throw "TODO: reconstruct 0x2436580";
+}
+// XP2 pending 0x25958a0
+c6::relocation_commands::AdjustUnitParadropAbility::AdjustUnitParadropAbility() {
+    throw "TODO: reconstruct 0x25958a0";
+}
+// XP2 pending 0x23a95f0
+const char * c6::relocation_commands::AdjustUnitParadropAbility::GetTypeName() {
+    throw "TODO: reconstruct 0x23a95f0";
+}
+// XP2 pending 0x23a9600
+void c6::relocation_commands::AdjustUnitParadropAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a9600";
+}
+#endif // XP2 scaffold

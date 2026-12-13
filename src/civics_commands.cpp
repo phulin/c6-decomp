@@ -256,3 +256,271 @@ void Bind(messages::Manager& manager, const World& world) {
 }
 
 } // namespace c6::civics_commands
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Player::Culture
+// XP2 pending 0x27ca080
+c6::civics_commands::Cache::Cache(GameCore::Cache::Player::Instance * pkPlayer) {
+    throw "TODO: reconstruct 0x27ca080";
+}
+// XP2 pending 0x27ca0b0
+c6::civics_commands::Cache::~Cache() {
+    throw "TODO: reconstruct 0x27ca0b0";
+}
+// XP2 pending 0x27ca0d0
+void c6::civics_commands::Cache::Initialize(const GameCore::Player::Culture * pkCulture, bool bInitailizeChildObjects) {
+    throw "TODO: reconstruct 0x27ca0d0";
+}
+// XP2 pending 0x27ca140
+void c6::civics_commands::Cache::Uninitialize() {
+    throw "TODO: reconstruct 0x27ca140";
+}
+// XP2 pending 0x27ca0e0
+void c6::civics_commands::Cache::Update(const GameCore::Player::Culture * pkCulture, bool bUpdateChildObjects, bool bSyncCheck) {
+    throw "TODO: reconstruct 0x27ca0e0";
+}
+// XP2 pending 0x27ca470
+void c6::civics_commands::Cache::Update(const GameCore::Cache::PlayerCulture::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    throw "TODO: reconstruct 0x27ca470";
+}
+// XP2 pending 0x27ca580
+GameCore::FixedPoint c6::civics_commands::Cache::GetCultureYield() const {
+    throw "TODO: reconstruct 0x27ca580";
+}
+// XP2 pending 0x27ca5a0
+std::__1::string c6::civics_commands::Cache::GetCultureYieldToolTip() const {
+    throw "TODO: reconstruct 0x27ca5a0";
+}
+// XP2 pending 0x27ca5c0
+GameCore::FixedPoint c6::civics_commands::Cache::GetLifetimeCulture() const {
+    throw "TODO: reconstruct 0x27ca5c0";
+}
+// XP2 pending 0x27ca5e0
+int c6::civics_commands::Cache::GetStaycationers() const {
+    throw "TODO: reconstruct 0x27ca5e0";
+}
+// XP2 pending 0x27ca5f0
+int c6::civics_commands::Cache::GetTouristsTo() const {
+    throw "TODO: reconstruct 0x27ca5f0";
+}
+// XP2 pending 0x27ca600
+int c6::civics_commands::Cache::GetTouristsFrom(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27ca600";
+}
+// XP2 pending 0x27ca630
+Localization::String c6::civics_commands::Cache::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27ca630";
+}
+// XP2 pending 0x27ca670
+int c6::civics_commands::Cache::GetTurnsUntilDominant(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27ca670";
+}
+// XP2 pending 0x27ca6a0
+int c6::civics_commands::Cache::GetTurnsUntilVictory() const {
+    throw "TODO: reconstruct 0x27ca6a0";
+}
+// XP2 pending 0x27ca6d0
+int c6::civics_commands::Cache::GetCurrentGovernment() const {
+    throw "TODO: reconstruct 0x27ca6d0";
+}
+// XP2 pending 0x27ca6e0
+bool c6::civics_commands::Cache::IsInAnarchy() const {
+    throw "TODO: reconstruct 0x27ca6e0";
+}
+// XP2 pending 0x27ca6f0
+int c6::civics_commands::Cache::GetNumPolicySlots() const {
+    throw "TODO: reconstruct 0x27ca6f0";
+}
+// XP2 pending 0x27ca700
+int c6::civics_commands::Cache::GetNumPolicySlotsOpen() const {
+    throw "TODO: reconstruct 0x27ca700";
+}
+// XP2 pending 0x27ca710
+int c6::civics_commands::Cache::GetNumPoliciesUnlocked() const {
+    throw "TODO: reconstruct 0x27ca710";
+}
+// XP2 pending 0x27ca8e0
+GameCore::GovernmentSlotTypes c6::civics_commands::Cache::GetSlotType(int iSlotIndex) const {
+    throw "TODO: reconstruct 0x27ca8e0";
+}
+// XP2 pending 0x27ca920
+GameCore::PolicyTypes c6::civics_commands::Cache::GetSlotPolicy(int iSlotIndex) const {
+    throw "TODO: reconstruct 0x27ca920";
+}
+// XP2 pending 0x27ca720
+bool c6::civics_commands::Cache::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
+    throw "TODO: reconstruct 0x27ca720";
+}
+// XP2 pending 0x27ca780
+bool c6::civics_commands::Cache::CanPolicyBeSlotted(GameCore::HashID ePolicyHash) const {
+    throw "TODO: reconstruct 0x27ca780";
+}
+// XP2 pending 0x27ca840
+bool c6::civics_commands::Cache::IsPolicyActive(GameCore::HashID ePolicyHash) const {
+    throw "TODO: reconstruct 0x27ca840";
+}
+// XP2 pending 0x27ca890
+bool c6::civics_commands::Cache::IsPolicyBanned(GameCore::HashID ePolicyHash) const {
+    throw "TODO: reconstruct 0x27ca890";
+}
+// XP2 pending 0x27caaf0
+int c6::civics_commands::Cache::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
+    throw "TODO: reconstruct 0x27caaf0";
+}
+// XP2 pending 0x27cab90
+bool c6::civics_commands::Cache::IsGovernmentUnlocked(GameCore::HashID governmentHash) const {
+    throw "TODO: reconstruct 0x27cab90";
+}
+// XP2 pending 0x27cac50
+int c6::civics_commands::Cache::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
+    throw "TODO: reconstruct 0x27cac50";
+}
+// XP2 pending 0x27cada0
+int c6::civics_commands::Cache::GetProgressingCivic() const {
+    throw "TODO: reconstruct 0x27cada0";
+}
+// XP2 pending 0x27a1050
+int c6::civics_commands::Cache::GetTurnsLeft() const {
+    throw "TODO: reconstruct 0x27a1050";
+}
+// XP2 pending 0x27cadb0
+int c6::civics_commands::Cache::GetTurnsLeft(GameCore::CivicTypes eCivic) const {
+    throw "TODO: reconstruct 0x27cadb0";
+}
+// XP2 pending 0x27a1470
+GameCore::FixedPoint c6::civics_commands::Cache::GetCulturalProgress(GameCore::CivicTypes eCivic) const {
+    throw "TODO: reconstruct 0x27a1470";
+}
+// XP2 pending 0x27a1070
+bool c6::civics_commands::Cache::HasCivic(GameCore::CivicTypes eCivic) const {
+    throw "TODO: reconstruct 0x27a1070";
+}
+// XP2 pending 0x27a18b0
+bool c6::civics_commands::Cache::IsCivicRevealed(GameCore::CivicTypes eCivic) const {
+    throw "TODO: reconstruct 0x27a18b0";
+}
+// XP2 pending 0x27cade0
+int c6::civics_commands::Cache::GetCultureCost(GameCore::CivicTypes eCivic) const {
+    throw "TODO: reconstruct 0x27cade0";
+}
+// XP2 pending 0x27a1530
+bool c6::civics_commands::Cache::CanTriggerBoost(GameCore::CivicTypes eCivic) const {
+    throw "TODO: reconstruct 0x27a1530";
+}
+// XP2 pending 0x27a15e0
+bool c6::civics_commands::Cache::HasBoostBeenTriggered(GameCore::TechTypes eCivic) const {
+    throw "TODO: reconstruct 0x27a15e0";
+}
+// XP2 pending 0x27cafd0
+int c6::civics_commands::Cache::GetFlatBonus(GameCore::GovernmentBonusTypes eBonus) const {
+    throw "TODO: reconstruct 0x27cafd0";
+}
+// XP2 pending 0x27caff0
+int c6::civics_commands::Cache::GetIncrementingBonus(GameCore::GovernmentBonusTypes eBonus) const {
+    throw "TODO: reconstruct 0x27caff0";
+}
+// XP2 pending 0x27cb000
+int c6::civics_commands::Cache::GetIncrementingBonusInterval(GameCore::GovernmentBonusTypes eBonus) const {
+    throw "TODO: reconstruct 0x27cb000";
+}
+// XP2 pending 0x27cb010
+int c6::civics_commands::Cache::GetIncrementingBonusIncrement(GameCore::GovernmentBonusTypes eBonus) const {
+    throw "TODO: reconstruct 0x27cb010";
+}
+// XP2 pending 0x27cb020
+int c6::civics_commands::Cache::GetIncrementingBonusTurnsUntilNext(GameCore::GovernmentBonusTypes eBonus) const {
+    throw "TODO: reconstruct 0x27cb020";
+}
+// XP2 pending 0x27a12e0
+int c6::civics_commands::Cache::GetExtraTradeRouteTourismModifier() const {
+    throw "TODO: reconstruct 0x27a12e0";
+}
+// XP2 pending 0x27cb030
+bool c6::civics_commands::Cache::DoesLockExist(GameCore::PolicyTypes ePolicy) const {
+    throw "TODO: reconstruct 0x27cb030";
+}
+// XP2 pending 0x27cb040
+bool c6::civics_commands::Cache::DoesLockExist(GameCore::GovernmentTypes eGovernment) const {
+    throw "TODO: reconstruct 0x27cb040";
+}
+// XP2 pending 0x27cb050
+int c6::civics_commands::Cache::GetTouristsAt(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x27cb050";
+}
+// XP2 pending 0x27cb080
+Localization::String c6::civics_commands::Cache::GetTourismTooltipAt(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x27cb080";
+}
+// XP2 pending 0x27cb0c0
+int c6::civics_commands::Cache::GetTourismAt(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x27cb0c0";
+}
+// XP2 pending 0x27cb0f0
+bool c6::civics_commands::Cache::IsDominantOver(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27cb0f0";
+}
+// XP2 pending 0x27cb120
+GameCore::BuildingTypes c6::civics_commands::Cache::GetAutoThemedBuilding() const {
+    throw "TODO: reconstruct 0x27cb120";
+}
+// XP2 pending 0x27cb150
+bool c6::civics_commands::Cache::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
+    throw "TODO: reconstruct 0x27cb150";
+}
+// XP2 pending 0x27a10b0
+const GameCore::Analysis::Civic::CivicPath & c6::civics_commands::Cache::GetResearchQueue() const {
+    throw "TODO: reconstruct 0x27a10b0";
+}
+// XP2 pending 0x27cb180
+void c6::civics_commands::Cache::GetGreatWorksInCity(uint cityID, GameCore::Player::Culture::GreatWorkList & kList) {
+    throw "TODO: reconstruct 0x27cb180";
+}
+// XP2 pending 0x27ca4d0
+void c6::civics_commands::Cache::Fill(const GameCore::Player::Culture * pkCulture, GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer) {
+    throw "TODO: reconstruct 0x27ca4d0";
+}
+// XP2 pending 0x27ca1f0
+void c6::civics_commands::Cache::Fill(const GameCore::Player::Culture * pkCulture, c6::civics_commands::Cache::Values & kValues) {
+    throw "TODO: reconstruct 0x27ca1f0";
+}
+// XP2 pending 0x27ca150
+void c6::civics_commands::Cache::Check(const GameCore::Player::Culture * pkCulture, const c6::civics_commands::Cache::Values & kValues) {
+    throw "TODO: reconstruct 0x27ca150";
+}
+// XP2 pending 0x27ca3f0
+void c6::civics_commands::Cache::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield) {
+    throw "TODO: reconstruct 0x27ca3f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Player::Culture::Values
+// XP2 pending 0x27cb1c0
+GameCore::Cache::Player::Culture::Values::Values() {
+    throw "TODO: reconstruct 0x27cb1c0";
+}
+// XP2 pending 0x27cb300
+GameCore::Cache::Player::Culture::Values::~Values() {
+    throw "TODO: reconstruct 0x27cb300";
+}
+// XP2 pending 0x27cb360
+GameCore::Cache::Player::Culture::Values & GameCore::Cache::Player::Culture::Values::operator=(const GameCore::Cache::Player::Culture::Values &) {
+    throw "TODO: reconstruct 0x27cb360";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::CivicsCommand
+// XP2 pending 0x203baa0
+c6::civics_commands::Message::~Message() {
+    throw "TODO: reconstruct 0x203baa0";
+}
+// XP2 pending 0x2d220f0
+c6::civics_commands::Message::~Message() {
+    throw "TODO: reconstruct 0x2d220f0";
+}
+// XP2 pending 0x2d21f50
+void c6::civics_commands::Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d21f50";
+}
+#endif // XP2 scaffold

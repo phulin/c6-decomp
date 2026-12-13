@@ -138,6 +138,44 @@ struct Pillage : skip_turn::BaseHandler {
                   bool visible_only) const override;
     [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Pillage
+public:
+    // XP2 declaration 0x2da5d90
+    virtual ~Pillage();  // virtual slot 0
+    // XP2 declaration 0x2da51e0
+    static void Register();
+    // XP2 declaration 0x2da5210
+    static GameCore::Unit::Operations::Pillage * Create();
+    // XP2 declaration 0x2da5c90  stock game-access
+    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
+    // XP2 declaration 0x2da5250
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2da53c0
+    Pillage();
+    // XP2 declaration 0x2da5db0
+    virtual c6::unit_pillage::Pillage::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2da5dc0
+    virtual const c6::unit_pillage::Pillage::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+    // XP2 declaration 0x2da5bb0
+    static GameCore::ImprovementTypes GetRequestImprovementType(const GameCore::SharedParameters::InstanceRef pkOperationRequest);
+    // XP2 declaration 0x2da5bd0
+    static void SetAsRequestImprovementType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::ImprovementTypes improvement);
+    // XP2 declaration 0x2da5c70
+    static GameCore::Unit::Operations::Request MakeRequest();
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::XP2::Pillage
+public:
+    // XP2 declaration 0x2dc7290
+    virtual ~Pillage();  // virtual slot 0
+    // XP2 declaration 0x2dc6d70
+    static GameCore::UnitOperationTypes GetOperationType();
+#endif // XP2 scaffold
 };
 
 struct Repair : skip_turn::BaseHandler {
@@ -152,6 +190,40 @@ struct Repair : skip_turn::BaseHandler {
                   bool visible_only) const override;
     [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::Repair
+public:
+    // XP2 declaration 0x2daa7c0
+    virtual ~Repair();  // virtual slot 0
+    // XP2 declaration 0x2daa0c0
+    static void Register();
+    // XP2 declaration 0x2daa0f0
+    static GameCore::Unit::Operations::Repair * Create();
+    // XP2 declaration 0x2daa6e0  stock game-access
+    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
+    // XP2 declaration 0x2daa130
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2daa280
+    Repair();
+    // XP2 declaration 0x2daa7e0
+    virtual c6::unit_pillage::Repair::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2daa7f0
+    virtual const c6::unit_pillage::Repair::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+    // XP2 declaration 0x2daa590
+    static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::XP2::Repair
+public:
+    // XP2 declaration 0x2dc7ee0
+    virtual ~Repair();  // virtual slot 0
+    // XP2 declaration 0x2dc7c00
+    static GameCore::UnitOperationTypes GetOperationType();
+#endif // XP2 scaffold
 };
 
 struct PillageRoute : skip_turn::BaseHandler {
@@ -163,6 +235,16 @@ struct PillageRoute : skip_turn::BaseHandler {
     bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
                   bool visible_only) const override;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::PillageRoute
+public:
+    // XP2 declaration 0x2da6200
+    virtual ~PillageRoute();  // virtual slot 0
+    // XP2 declaration 0x2da5ea0
+    static GameCore::UnitOperationTypes GetOperationType();
+#endif // XP2 scaffold
 };
 
 struct RepairRoute : skip_turn::BaseHandler {
@@ -174,6 +256,16 @@ struct RepairRoute : skip_turn::BaseHandler {
     bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
                   bool visible_only) const override;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::RepairRoute
+public:
+    // XP2 declaration 0x2daaa60
+    virtual ~RepairRoute();  // virtual slot 0
+    // XP2 declaration 0x2daa8d0
+    static GameCore::UnitOperationTypes GetOperationType();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::unit_pillage

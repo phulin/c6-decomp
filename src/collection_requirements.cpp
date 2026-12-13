@@ -325,3 +325,151 @@ bool CollectionRules::Register(std::uint32_t type, std::string_view name) {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AlwaysMet
+// XP2 pending 0x2430ae0
+c6::requirements::AlwaysMetRequirement::~AlwaysMetRequirement() {
+    throw "TODO: reconstruct 0x2430ae0";
+}
+// XP2 pending 0x2450830
+c6::requirements::AlwaysMetRequirement::AlwaysMetRequirement() {
+    throw "TODO: reconstruct 0x2450830";
+}
+// XP2 pending 0x2338ca0
+void c6::requirements::AlwaysMetRequirement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2338ca0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CollectionAllMet
+// XP2 pending 0x2430b00
+c6::requirements::CollectionAllMet::~CollectionAllMet() {
+    throw "TODO: reconstruct 0x2430b00";
+}
+// XP2 pending 0x2451030
+c6::requirements::CollectionAllMet::CollectionAllMet() {
+    throw "TODO: reconstruct 0x2451030";
+}
+// XP2 pending 0x2338d10
+void c6::requirements::CollectionAllMet::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2338d10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CollectionAnyMet
+// XP2 pending 0x2430b20
+c6::requirements::CollectionAnyMet::~CollectionAnyMet() {
+    throw "TODO: reconstruct 0x2430b20";
+}
+// XP2 pending 0x24518d0
+c6::requirements::CollectionAnyMet::CollectionAnyMet() {
+    throw "TODO: reconstruct 0x24518d0";
+}
+// XP2 pending 0x2338f60
+void c6::requirements::CollectionAnyMet::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2338f60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CollectionCountAtLeast
+// XP2 pending 0x2430b40
+c6::requirements::CollectionCountAtLeast::~CollectionCountAtLeast() {
+    throw "TODO: reconstruct 0x2430b40";
+}
+// XP2 pending 0x24520d0
+c6::requirements::CollectionCountAtLeast::CollectionCountAtLeast() {
+    throw "TODO: reconstruct 0x24520d0";
+}
+// XP2 pending 0x2339120
+void c6::requirements::CollectionCountAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2339120";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CollectionCountEquals
+// XP2 pending 0x2430b60
+c6::requirements::CollectionCountEquals::~CollectionCountEquals() {
+    throw "TODO: reconstruct 0x2430b60";
+}
+// XP2 pending 0x24528d0
+c6::requirements::CollectionCountEquals::CollectionCountEquals() {
+    throw "TODO: reconstruct 0x24528d0";
+}
+// XP2 pending 0x2339280
+void c6::requirements::CollectionCountEquals::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2339280";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CollectionCountGreaterThan
+// XP2 pending 0x2430b80
+c6::requirements::CollectionCountGreaterThan::~CollectionCountGreaterThan() {
+    throw "TODO: reconstruct 0x2430b80";
+}
+// XP2 pending 0x24530d0
+c6::requirements::CollectionCountGreaterThan::CollectionCountGreaterThan() {
+    throw "TODO: reconstruct 0x24530d0";
+}
+// XP2 pending 0x23393f0
+void c6::requirements::CollectionCountGreaterThan::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23393f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CollectionRequirement
+// XP2 pending 0x2451050
+c6::requirements::CollectionRequirement::CollectionRequirement() {
+    throw "TODO: reconstruct 0x2451050";
+}
+// XP2 pending 0x2339540
+c6::requirements::CollectionRequirement::~CollectionRequirement() {
+    throw "TODO: reconstruct 0x2339540";
+}
+// XP2 pending 0x23f8980
+c6::requirements::CollectionRequirement::~CollectionRequirement() {
+    throw "TODO: reconstruct 0x23f8980";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::NeverMet
+// XP2 pending 0x2430be0
+c6::requirements::NeverMetRequirement::~NeverMetRequirement() {
+    throw "TODO: reconstruct 0x2430be0";
+}
+// XP2 pending 0x2454cb0
+c6::requirements::NeverMetRequirement::NeverMetRequirement() {
+    throw "TODO: reconstruct 0x2454cb0";
+}
+// XP2 pending 0x233aa70
+void c6::requirements::NeverMetRequirement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x233aa70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::RequirementSetIsMet
+// XP2 pending 0x254eea0
+c6::requirements::RequirementSetIsMet::RequirementSetIsMet() {
+    throw "TODO: reconstruct 0x254eea0";
+}
+// XP2 pending 0x23913a0
+c6::requirements::RequirementSetIsMet::~RequirementSetIsMet() {
+    throw "TODO: reconstruct 0x23913a0";
+}
+// XP2 pending 0x2391430
+c6::requirements::RequirementSetIsMet::~RequirementSetIsMet() {
+    throw "TODO: reconstruct 0x2391430";
+}
+// XP2 pending 0x23911e0
+void c6::requirements::RequirementSetIsMet::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23911e0";
+}
+#endif // XP2 scaffold

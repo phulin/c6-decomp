@@ -100,6 +100,19 @@ struct Player {
     void ChangeAlwaysLoyalCoastalHomeContinentCount(Int delta);
     [[nodiscard]] Int GetCapitalPressureRadius(const Rules&) const;
     [[nodiscard]] Int GetCivWideLoyaltyPerCivilian(const Rules&, bool has_parent = true) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::CulturalIdentity
+public:
+    // XP2 declaration 0x2b341e0
+    ~Player();
+    // XP2 declaration 0x2a6b840  stock constructor
+    Player();
+    // XP2 declaration 0x2a6c060
+    AutoVariableString toString() const;
+    // No separate body
+    GameCore::Player::Instance & EditPlayer();
+#endif // XP2 scaffold
 };
 
 struct Context {
@@ -139,6 +152,21 @@ struct CityIdentityPressure {
     Int ownership_q8 = 0, population_q8 = 0, age_q8 = 0, modifiers_q8 = 0;
 
     [[nodiscard]] Int GetIdentityPressureTotal() const;
+
+#if 0 // XP2 scaffold
+// GameCore::City::CityIdentityPressure
+public:
+    // XP2 declaration 0x287ec60
+    CityIdentityPressure();
+    // XP2 declaration 0x287ecf0  stock constructor
+    CityIdentityPressure(const GameCore::City::CityIdentityPressure &);
+    // XP2 declaration 0x287ee60  stock constructor
+    CityIdentityPressure(GameCore::City::CityIdentityPressure &&);
+    // XP2 declaration 0x287eec0
+    GameCore::City::CityIdentityPressure & operator=(const GameCore::City::CityIdentityPressure &);
+    // XP2 declaration 0x287f070
+    GameCore::City::CityIdentityPressure & operator=(GameCore::City::CityIdentityPressure &&);
+#endif // XP2 scaffold
 };
 
 struct NearbyPressure {
@@ -266,6 +294,32 @@ struct CulturalIdentity {
     void DoCityUnitChanged(const Context&);
     void DoCityKept(const Context&);
     void DoGovernorChanged(const Context&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::CulturalIdentity
+public:
+    // XP2 declaration 0x2872620  stock constructor
+    CulturalIdentity();
+    // XP2 declaration 0x2872de0
+    ~CulturalIdentity();
+    // No separate body
+    GameCore::City::Instance & EditCity();
+    // XP2 declaration 0x28777d0
+    GameCore::FixedPoint GetAccumulatedIdentityPercent(GameCore::PlayerTypes ePlayer) const;
+    // No separate body
+    bool HasAccumulatedIdentityMajority(GameCore::PlayerTypes) const;
+    // XP2 declaration 0x20a12f0
+    const GameCore::IdentityConversionOutcome GetConversionOutcome() const;
+    // XP2 declaration 0x27132a0
+    const int GetTurnsToConversion() const;
+    // XP2 declaration 0x2873560
+    void HandleLogging(String::Basic sEventType);
+    // XP2 declaration 0x2877ee0
+    String::Basic GetLogIdentity(uint iIndex);
+    // XP2 declaration 0x2877f70
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 }  // namespace c6::identity

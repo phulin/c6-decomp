@@ -97,6 +97,19 @@ struct AdjustPlayerScienceVPPerTurn {
     bool Initialize(Int value_q8 = 0);
     bool Apply(Stats&) const;
     bool Remove(Stats&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerScienceVPPerTurn
+public:
+    // XP2 declaration 0x2437fe0
+    virtual ~AdjustPlayerScienceVPPerTurn();  // virtual slot 0
+    // XP2 declaration 0x2604150
+    AdjustPlayerScienceVPPerTurn();
+    // XP2 declaration 0x23d4c60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d4c70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct Stats {
@@ -247,6 +260,30 @@ struct Stats {
     [[nodiscard]] Int GetTilesDamagedByVolcanos() const;
     [[nodiscard]] Int GetPopulationLostByVolcanos() const;
     [[nodiscard]] Int GetUnitsKilledByVolcanos() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Stats
+public:
+    // XP2 declaration 0x2b7dbc0  stock constructor
+    Stats(const GameCore::Player::Instance * player);
+    // XP2 declaration 0x2b7f0e0
+    ~Stats();
+    // XP2 declaration 0x2b80640
+    int GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const;
+    // No separate body
+    int GetNumCivicsCompletedPerEra(GameCore::EraTypes) const;
+    // XP2 declaration 0x2b80d70  stock behavior
+    int GetNumThemedBuildings() const;
+    // XP2 declaration 0x2b82050
+    int GetNumWMDsOfType(GameCore::WMDTypes eWMD) const;
+    // XP2 declaration 0x2b82300
+    int GetNumDistrictsPossible() const;
+    // XP2 declaration 0x2b828b0
+    int GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const;
+    // XP2 declaration 0x2b839e0
+    void LogStats();
+#endif // XP2 scaffold
 };
 
 } // namespace c6::stats

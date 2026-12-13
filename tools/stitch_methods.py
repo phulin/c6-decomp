@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 _RVA = re.compile(r"^// Linux XP2 RVA (0x[0-9a-fA-F]+)\s*$", re.MULTILINE)
-_DEFINITION = re.compile(r"^([^\n]+\([^\n]*\))\s*\{", re.MULTILINE)
+_DEFINITION = re.compile(r"^(?!//)([^\n]+?) \{", re.MULTILINE)
 _IDENTIFIER = re.compile(r"(?:\$_[0-9]+|[(<{]lambda(?: at |\(|\b)|<lambda_)")
 
 
@@ -22,17 +22,15 @@ def _class_scaffold(root: Path, header: str, suffix: str) -> Path:
     return root / "target/classes/scaffolds" / relative.with_suffix(suffix)
 
 
-def _marked_chunk(contents: str, address: str) -> str:
+def _chunks(contents):
+    # Stop at the next marker, never borrow a later overload's declarator.
     marks = list(_RVA.finditer(contents))
-    for i, match in enumerate(marks):
-        if int(match.group(1), 16) == int(address, 16):
-            end = marks[i + 1].start() if i + 1 < len(marks) else len(contents)
-            return contents[match.end():end]
-    return ""
+    return {hex(int(m[1], 16)): contents[m.end():marks[i+1].start() if i+1 < len(marks) else None]
+            for i, m in enumerate(marks)}
 
 
-def _source_template(row: dict[str, str], address: str, contents: str) -> str:
-    chunk = _marked_chunk(contents, address)
+def _source_template(row: dict[str, str], address: str, contents: dict[str, str]) -> str:
+    chunk = contents.get(address, '')
     definition = _DEFINITION.search(chunk)
     marker = f"// XP2 pending {address.lower()}"
     if definition:
@@ -64,7 +62,7 @@ def templates(root: Path):
         rows = csv.DictReader(stream, delimiter="\t")
         seen: set[int] = set()
         active_header = None
-        active_contents = ""
+        active_contents = {}
         for row in rows:
             if row.get("status") != "absent" or row.get("scaffold") != "review":
                 continue
@@ -80,7 +78,7 @@ def templates(root: Path):
             header = row["header"]
             if header != active_header:
                 path = _class_scaffold(root, header, ".cpp.in")
-                active_contents = path.read_text(encoding="utf-8") if path.is_file() else ""
+                active_contents = _chunks(path.read_text(encoding="utf-8")) if path.is_file() else {}
                 active_header = header
             yield (row["owner"], address,
                    _source_template(row, address, active_contents),

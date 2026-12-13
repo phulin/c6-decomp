@@ -503,3 +503,51 @@ bool ClanDispersal::Start(Unit* unit) {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::BribeClan
+// XP2 pending 0x26a4d90
+c6::player_operations::BribeClan::~BribeClan() {
+    throw "TODO: reconstruct 0x26a4d90";
+}
+// XP2 pending 0x26a4c00
+Localization::String c6::player_operations::BribeClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+    throw "TODO: reconstruct 0x26a4c00";
+}
+// XP2 pending 0x26a4cc0
+bool c6::player_operations::BribeClan::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x26a4cc0";
+}
+// XP2 pending 0x26a4cd0
+bool c6::player_operations::BribeClan::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x26a4cd0";
+}
+// XP2 pending 0x26a4ce0
+GameCore::Player::Operations::BaseHandler * c6::player_operations::BribeClan::Create() {
+    throw "TODO: reconstruct 0x26a4ce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::DisperseClan
+// XP2 pending 0x2d80110
+GameCore::Unit::Commands::DisperseClan::~DisperseClan() {
+    throw "TODO: reconstruct 0x2d80110";
+}
+// XP2 pending 0x2d80040
+Localization::String GameCore::Unit::Commands::DisperseClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2d80040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::RaidClan
+// XP2 pending 0x2d90c90
+GameCore::Unit::Commands::RaidClan::~RaidClan() {
+    throw "TODO: reconstruct 0x2d90c90";
+}
+// XP2 pending 0x2d90b00
+Localization::String GameCore::Unit::Commands::RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2d90b00";
+}
+#endif // XP2 scaffold

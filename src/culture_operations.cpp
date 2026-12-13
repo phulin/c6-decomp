@@ -1127,3 +1127,123 @@ void RegisterAvailable(Registry& registry, Tourism& rules) {
 }
 
 } // namespace c6::culture_operations
+
+#if 0 // XP2 scaffold
+// GameCore::Game::NationalParks
+// XP2 pending 0x2a04bf0
+void c6::culture_operations::NationalParks::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2a04bf0";
+}
+// XP2 pending 0x2a04de0
+c6::culture_operations::NationalParks::~NationalParks() {
+    throw "TODO: reconstruct 0x2a04de0";
+}
+// XP2 pending 0x2a04e10
+c6::culture_operations::NationalParks::~NationalParks() {
+    throw "TODO: reconstruct 0x2a04e10";
+}
+// XP2 pending 0x2a07090
+int c6::culture_operations::NationalParks::GetTourismFromParkAt(int plotIndex) const {
+    throw "TODO: reconstruct 0x2a07090";
+}
+// XP2 pending 0x2a07260
+void c6::culture_operations::NationalParks::GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> > & cities) const {
+    throw "TODO: reconstruct 0x2a07260";
+}
+// XP2 pending 0x2a06ff0
+bool c6::culture_operations::NationalParks::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+    throw "TODO: reconstruct 0x2a06ff0";
+}
+// XP2 pending 0x2a07040
+bool c6::culture_operations::NationalParks::RestoreVisibility() {
+    throw "TODO: reconstruct 0x2a07040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::ParkData
+// XP2 pending 0x2a091d0
+c6::culture_operations::Park::~Park() {
+    throw "TODO: reconstruct 0x2a091d0";
+}
+// XP2 pending 0x2a0a450
+c6::culture_operations::Park::Park(GameCore::Game::ParkData &&) {
+    throw "TODO: reconstruct 0x2a0a450";
+}
+// XP2 pending 0x2a0a5e0
+GameCore::Game::ParkData & c6::culture_operations::Park::operator=(GameCore::Game::ParkData &&) {
+    throw "TODO: reconstruct 0x2a0a5e0";
+}
+// XP2 pending 0x2a0aac0
+c6::culture_operations::Park::Park(const GameCore::Game::ParkData &) {
+    throw "TODO: reconstruct 0x2a0aac0";
+}
+// XP2 pending 0x2a0ac30
+GameCore::Game::ParkData & c6::culture_operations::Park::operator=(const GameCore::Game::ParkData &) {
+    throw "TODO: reconstruct 0x2a0ac30";
+}
+// XP2 pending 0x2a04a80
+c6::culture_operations::Park::Park(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile) {
+    throw "TODO: reconstruct 0x2a04a80";
+}
+// XP2 pending 0x2a816a0
+String::Basic c6::culture_operations::Park::GetName() const {
+    throw "TODO: reconstruct 0x2a816a0";
+}
+// XP2 pending 0x2a04ae0
+AutoVariableString c6::culture_operations::Park::toString() const {
+    throw "TODO: reconstruct 0x2a04ae0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::DesignatePark
+// XP2 pending 0x2d9c9d0
+c6::culture_operations::DesignatePark::~DesignatePark() {
+    throw "TODO: reconstruct 0x2d9c9d0";
+}
+// XP2 pending 0x2d9c9f0
+c6::culture_operations::DesignatePark::ClassParameters * c6::culture_operations::DesignatePark::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2d9c9f0";
+}
+// XP2 pending 0x2d9ca00
+const c6::culture_operations::DesignatePark::ClassParameters * c6::culture_operations::DesignatePark::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2d9ca00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::TourismBomb
+// XP2 pending 0x2dca9a0
+c6::culture_operations::TourismBomb::~TourismBomb() {
+    throw "TODO: reconstruct 0x2dca9a0";
+}
+// XP2 pending 0x2dca9c0
+c6::culture_operations::TourismBomb::ClassParameters * c6::culture_operations::TourismBomb::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2dca9c0";
+}
+// XP2 pending 0x2dca9d0
+const c6::culture_operations::TourismBomb::ClassParameters * c6::culture_operations::TourismBomb::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2dca9d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::RockBand
+// XP2 pending 0x2c2d2e0
+GameCore::Unit::RockBand & c6::culture_operations::RockBand::operator=(const GameCore::Unit::RockBand &) {
+    throw "TODO: reconstruct 0x2c2d2e0";
+}
+// XP2 pending 0x2c3d4b0
+c6::culture_operations::RockBand::~RockBand() {
+    throw "TODO: reconstruct 0x2c3d4b0";
+}
+// XP2 pending 0x2c3d510
+GameCore::Unit::RockBand & c6::culture_operations::RockBand::operator=(GameCore::Unit::RockBand &&) {
+    throw "TODO: reconstruct 0x2c3d510";
+}
+// XP2 pending 0x2c454e0
+AutoVariableString c6::culture_operations::RockBand::toString() const {
+    throw "TODO: reconstruct 0x2c454e0";
+}
+#endif // XP2 scaffold

@@ -189,3 +189,19 @@ Index Rules::GetDistrictYieldFrom(Index district, Index yield, PlotCoord locatio
 }
 
 } // namespace c6::plot_yield
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Improvement::Yields::YieldContributions
+// XP2 pending 0x2a412e0
+GameCore::Map::Improvement::Yields::YieldContributions::YieldContributions() {
+    throw "TODO: reconstruct 0x2a412e0";
+}
+// XP2 pending 0x2a412f0
+GameCore::Map::Improvement::Yields::YieldContributions::~YieldContributions() {
+    throw "TODO: reconstruct 0x2a412f0";
+}
+// XP2 pending 0x2a41530
+GameCore::Map::Improvement::Yields::YieldContributions::YieldContributions(GameCore::Map::Improvement::Yields::YieldContributions &&) {
+    throw "TODO: reconstruct 0x2a41530";
+}
+#endif // XP2 scaffold

@@ -43,6 +43,29 @@ struct GameStats {
 
 private:
     std::function<void()> unsubscribe;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Stats
+public:
+    // XP2 declaration 0x2a1b730  stock game-access
+    static const GameCore::Game::Stats & Get();
+    // XP2 declaration 0x2a1b750  stock game-access
+    static GameCore::Game::Stats & Edit();
+    // XP2 declaration 0x2a1b770
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2a1b7f0
+    static GameCore::Game::Stats * CreateComponent();
+    // No separate body
+    const GameCore::Game::Instance & GetParent() const;
+    // XP2 declaration 0x2a1c4d0  stock game-access
+    GameCore::Game::Instance & EditParent();
+    // XP2 declaration 0x2a1b860  stock constructor
+    GameStats();
+    // XP2 declaration 0x2a1bc40
+    // XP2 declaration 0x2a1bd80
+    virtual ~GameStats();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::stats

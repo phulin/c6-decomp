@@ -55,6 +55,18 @@ public:
     void OnGovernorEstablished(const Site&);
     void OnGovernorAssigned(const Site&);
     void OnGovernorRemoved(const Site&);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasGovernor
+public:
+    // XP2 declaration 0x25a8530
+    CityHasGovernor();
+    // XP2 declaration 0x23b1360
+    // XP2 declaration 0x23b1410
+    virtual ~CityHasGovernor();  // virtual slot 0
+    // XP2 declaration 0x23b1140
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasGovernorWithXTitles final : public GovernorRequirement {
@@ -70,6 +82,18 @@ public:
 private:
     std::optional<Int> amount_q8_;
     Int titles_ = 0;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasGovernorWithXTitles
+public:
+    // XP2 declaration 0x25a8fa0
+    CityHasGovernorWithXTitles();
+    // XP2 declaration 0x23b18e0
+    // XP2 declaration 0x23b1990
+    virtual ~CityHasGovernorWithXTitles();  // virtual slot 0
+    // XP2 declaration 0x23b1650
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 class CityHasSpecificGovernorPromotion final : public GovernorRequirement {
@@ -83,6 +107,18 @@ public:
     void OnGovernorRemoved(const Site&);
 private:
     Int promotion_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CityHasSpecificGovernorPromotion
+public:
+    // XP2 declaration 0x25aa220
+    CityHasSpecificGovernorPromotion();
+    // XP2 declaration 0x23b2190
+    // XP2 declaration 0x23b2210
+    virtual ~CityHasSpecificGovernorPromotion();  // virtual slot 0
+    // XP2 declaration 0x23b1fb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::governors

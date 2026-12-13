@@ -218,3 +218,15 @@ void Resources::OnPlayerCivicCulturevated(Id source, Id civic) {
 }
 
 } // namespace c6::resource_reveal
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Resource::Builder
+// XP2 pending 0x2d0c860
+bool c6::resource_reveal::Builder::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2d0c860";
+}
+// XP2 pending 0x2d0c760
+bool c6::resource_reveal::Builder::RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x2d0c760";
+}
+#endif // XP2 scaffold

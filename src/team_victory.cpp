@@ -247,3 +247,251 @@ void TeamDominationVictory::OnPlayerRemoved(Id player) {
 }
 
 } // namespace c6::victory
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::ScoringLineItem
+// XP2 pending 0x226de60
+c6::victory::TieBreaker::TieBreaker() {
+    throw "TODO: reconstruct 0x226de60";
+}
+// XP2 pending 0x22802c0
+c6::victory::TieBreaker::~TieBreaker() {
+    throw "TODO: reconstruct 0x22802c0";
+}
+// XP2 pending 0x2280300
+c6::victory::TieBreaker::~TieBreaker() {
+    throw "TODO: reconstruct 0x2280300";
+}
+// XP2 pending 0x2320be0
+int32 c6::victory::TieBreaker::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x2320be0";
+}
+// XP2 pending 0x226dee0
+void c6::victory::TieBreaker::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226dee0";
+}
+// XP2 pending 0x2303420
+void c6::victory::TieBreaker::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x2303420";
+}
+// XP2 pending 0x2303950
+uint32 c6::victory::TieBreaker::GetTypeHash() const {
+    throw "TODO: reconstruct 0x2303950";
+}
+// XP2 pending 0x231e2e0
+const char * c6::victory::TieBreaker::GetTypeName() const {
+    throw "TODO: reconstruct 0x231e2e0";
+}
+// XP2 pending 0x2b7c6f0
+bool c6::victory::TieBreaker::IsBuildings() const {
+    throw "TODO: reconstruct 0x2b7c6f0";
+}
+// XP2 pending 0x226def0
+void c6::victory::TieBreaker::SetIsBuildings(bool buildings) {
+    throw "TODO: reconstruct 0x226def0";
+}
+// XP2 pending 0x22172a0
+void c6::victory::TieBreaker::SetCategory(const char * category) {
+    throw "TODO: reconstruct 0x22172a0";
+}
+// XP2 pending 0x2b7c5d0
+bool c6::victory::TieBreaker::IsCities() const {
+    throw "TODO: reconstruct 0x2b7c5d0";
+}
+// XP2 pending 0x226df00
+void c6::victory::TieBreaker::SetIsCities(bool cities) {
+    throw "TODO: reconstruct 0x226df00";
+}
+// XP2 pending 0x2b7c5e0
+bool c6::victory::TieBreaker::IsCivics() const {
+    throw "TODO: reconstruct 0x2b7c5e0";
+}
+// XP2 pending 0x226df10
+void c6::victory::TieBreaker::SetIsCivics(bool civics) {
+    throw "TODO: reconstruct 0x226df10";
+}
+// XP2 pending 0x2b7c700
+bool c6::victory::TieBreaker::IsConverted() const {
+    throw "TODO: reconstruct 0x2b7c700";
+}
+// XP2 pending 0x226df20
+void c6::victory::TieBreaker::SetIsConverted(bool converted) {
+    throw "TODO: reconstruct 0x226df20";
+}
+// XP2 pending 0x2b7c5f0
+bool c6::victory::TieBreaker::IsDistricts() const {
+    throw "TODO: reconstruct 0x2b7c5f0";
+}
+// XP2 pending 0x226df30
+void c6::victory::TieBreaker::SetIsDistricts(bool districts) {
+    throw "TODO: reconstruct 0x226df30";
+}
+// XP2 pending 0x2b7c6e0
+bool c6::victory::TieBreaker::IsEraScore() const {
+    throw "TODO: reconstruct 0x2b7c6e0";
+}
+// XP2 pending 0x226df40
+void c6::victory::TieBreaker::SetIsEraScore(bool eraScore) {
+    throw "TODO: reconstruct 0x226df40";
+}
+// XP2 pending 0x2b7c670
+bool c6::victory::TieBreaker::IsGoldPerTurn() const {
+    throw "TODO: reconstruct 0x2b7c670";
+}
+// XP2 pending 0x226df50
+void c6::victory::TieBreaker::SetIsGoldPerTurn(bool goldPerTurn) {
+    throw "TODO: reconstruct 0x226df50";
+}
+// XP2 pending 0x2b7c600
+bool c6::victory::TieBreaker::IsGreatPeople() const {
+    throw "TODO: reconstruct 0x2b7c600";
+}
+// XP2 pending 0x226df60
+void c6::victory::TieBreaker::SetIsGreatPeople(bool greatPeople) {
+    throw "TODO: reconstruct 0x226df60";
+}
+// XP2 pending 0x22172c0
+void c6::victory::TieBreaker::SetLineItemType(const char * lineItemType) {
+    throw "TODO: reconstruct 0x22172c0";
+}
+// XP2 pending 0x2b7c5c0
+float c6::victory::TieBreaker::GetMultiplier() const {
+    throw "TODO: reconstruct 0x2b7c5c0";
+}
+// XP2 pending 0x226df80
+void c6::victory::TieBreaker::SetMultiplier(float multiplier) {
+    throw "TODO: reconstruct 0x226df80";
+}
+// XP2 pending 0x2217300
+void c6::victory::TieBreaker::SetName(const char * name) {
+    throw "TODO: reconstruct 0x2217300";
+}
+// XP2 pending 0x2b7c660
+bool c6::victory::TieBreaker::IsPillage() const {
+    throw "TODO: reconstruct 0x2b7c660";
+}
+// XP2 pending 0x226df90
+void c6::victory::TieBreaker::SetIsPillage(bool pillage) {
+    throw "TODO: reconstruct 0x226df90";
+}
+// XP2 pending 0x2b7c610
+bool c6::victory::TieBreaker::IsPopulation() const {
+    throw "TODO: reconstruct 0x2b7c610";
+}
+// XP2 pending 0x226dfb0
+void c6::victory::TieBreaker::SetIsPopulation(bool population) {
+    throw "TODO: reconstruct 0x226dfb0";
+}
+// XP2 pending 0x2b7c620
+bool c6::victory::TieBreaker::IsReligion() const {
+    throw "TODO: reconstruct 0x2b7c620";
+}
+// XP2 pending 0x226dfd0
+void c6::victory::TieBreaker::SetIsReligion(bool religion) {
+    throw "TODO: reconstruct 0x226dfd0";
+}
+// XP2 pending 0x226dff0
+void c6::victory::TieBreaker::SetIsScaleByCost(bool scaleByCost) {
+    throw "TODO: reconstruct 0x226dff0";
+}
+// XP2 pending 0x2b7c680
+bool c6::victory::TieBreaker::IsScoringScenario1() const {
+    throw "TODO: reconstruct 0x2b7c680";
+}
+// XP2 pending 0x226e010
+void c6::victory::TieBreaker::SetIsScoringScenario1(bool scoringScenario1) {
+    throw "TODO: reconstruct 0x226e010";
+}
+// XP2 pending 0x2b7c6a0
+bool c6::victory::TieBreaker::IsScoringScenario2() const {
+    throw "TODO: reconstruct 0x2b7c6a0";
+}
+// XP2 pending 0x226e030
+void c6::victory::TieBreaker::SetIsScoringScenario2(bool scoringScenario2) {
+    throw "TODO: reconstruct 0x226e030";
+}
+// XP2 pending 0x2b7c6c0
+bool c6::victory::TieBreaker::IsScoringScenario3() const {
+    throw "TODO: reconstruct 0x2b7c6c0";
+}
+// XP2 pending 0x226e050
+void c6::victory::TieBreaker::SetIsScoringScenario3(bool scoringScenario3) {
+    throw "TODO: reconstruct 0x226e050";
+}
+// XP2 pending 0x2b7c630
+bool c6::victory::TieBreaker::IsTechs() const {
+    throw "TODO: reconstruct 0x2b7c630";
+}
+// XP2 pending 0x226e070
+void c6::victory::TieBreaker::SetIsTechs(bool techs) {
+    throw "TODO: reconstruct 0x226e070";
+}
+// XP2 pending 0x226e090
+void c6::victory::TieBreaker::SetTieBreakerPriority(int32 tieBreakerPriority) {
+    throw "TODO: reconstruct 0x226e090";
+}
+// XP2 pending 0x2b7c650
+bool c6::victory::TieBreaker::IsTrade() const {
+    throw "TODO: reconstruct 0x2b7c650";
+}
+// XP2 pending 0x226e0a0
+void c6::victory::TieBreaker::SetIsTrade(bool trade) {
+    throw "TODO: reconstruct 0x226e0a0";
+}
+// XP2 pending 0x2b7c640
+bool c6::victory::TieBreaker::IsWonders() const {
+    throw "TODO: reconstruct 0x2b7c640";
+}
+// XP2 pending 0x226e0c0
+void c6::victory::TieBreaker::SetIsWonders(bool wonders) {
+    throw "TODO: reconstruct 0x226e0c0";
+}
+// XP2 pending 0x2320f30
+void c6::victory::TieBreaker::SetCategoryReference(const GameCore::Definition::ScoringCategory * categoryReference) {
+    throw "TODO: reconstruct 0x2320f30";
+}
+// XP2 pending 0x231e2b0
+void c6::victory::TieBreaker::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231e2b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TeamDominationVictory
+// XP2 pending 0x25dba50
+c6::victory::TeamDominationVictory::TeamDominationVictory() {
+    throw "TODO: reconstruct 0x25dba50";
+}
+// XP2 pending 0x23c95d0
+c6::victory::TeamDominationVictory::~TeamDominationVictory() {
+    throw "TODO: reconstruct 0x23c95d0";
+}
+// XP2 pending 0x23c9040
+const char * c6::victory::TeamDominationVictory::GetTypeName() {
+    throw "TODO: reconstruct 0x23c9040";
+}
+// XP2 pending 0x23c9050
+void c6::victory::TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23c9050";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TeamHasHighestScore
+// XP2 pending 0x2551950
+c6::victory::TeamHasHighestScore::TeamHasHighestScore() {
+    throw "TODO: reconstruct 0x2551950";
+}
+// XP2 pending 0x2393520
+c6::victory::TeamHasHighestScore::~TeamHasHighestScore() {
+    throw "TODO: reconstruct 0x2393520";
+}
+// XP2 pending 0x23932b0
+const char * c6::victory::TeamHasHighestScore::GetTypeName() {
+    throw "TODO: reconstruct 0x23932b0";
+}
+// XP2 pending 0x23932c0
+void c6::victory::TeamHasHighestScore::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23932c0";
+}
+#endif // XP2 scaffold

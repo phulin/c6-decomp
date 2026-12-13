@@ -874,3 +874,83 @@ void CityYields::ClearProjectYields() {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>
+// XP2 pending 0x2129a60
+c6::YieldIndexList::~IndexList() {
+    throw "TODO: reconstruct 0x2129a60";
+}
+// XP2 pending 0x212cfc0
+c6::YieldIndexList::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &&) {
+    throw "TODO: reconstruct 0x212cfc0";
+}
+// XP2 pending 0x2134160
+c6::YieldIndexList::IndexList(const GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &) {
+    throw "TODO: reconstruct 0x2134160";
+}
+// XP2 pending 0x2195310
+GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> & c6::YieldIndexList::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &&) {
+    throw "TODO: reconstruct 0x2195310";
+}
+// XP2 pending 0x28b2d70
+GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> & c6::YieldIndexList::operator=(const GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &) {
+    throw "TODO: reconstruct 0x28b2d70";
+}
+// XP2 pending 0x2129a30
+c6::YieldIndexList::IndexList() {
+    throw "TODO: reconstruct 0x2129a30";
+}
+// XP2 pending 0x2920e40
+c6::YieldIndexList::IndexList(const int & init) {
+    throw "TODO: reconstruct 0x2920e40";
+}
+// XP2 pending 0x2dd8c80
+void c6::YieldIndexList::Initialize(const int & init) {
+    throw "TODO: reconstruct 0x2dd8c80";
+}
+// XP2 pending 0x2194fa0
+void c6::YieldIndexList::Reset() {
+    throw "TODO: reconstruct 0x2194fa0";
+}
+// XP2 pending 0x2194a20
+void c6::YieldIndexList::Reset(const int & value) {
+    throw "TODO: reconstruct 0x2194a20";
+}
+// XP2 pending 0x2194ee0
+const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & c6::YieldIndexList::get() const {
+    throw "TODO: reconstruct 0x2194ee0";
+}
+// XP2 pending 0x2195040
+Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & c6::YieldIndexList::edit() {
+    throw "TODO: reconstruct 0x2195040";
+}
+// XP2 pending 0x289a1a0
+Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::iterator c6::YieldIndexList::begin() {
+    throw "TODO: reconstruct 0x289a1a0";
+}
+// XP2 pending 0x289a1b0
+Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::iterator c6::YieldIndexList::end() {
+    throw "TODO: reconstruct 0x289a1b0";
+}
+// XP2 pending 0x2195000
+std::__1::enable_if_t<std::is_arithmetic<int>::value || std::is_same<int, FixedPoint>::value, void> c6::YieldIndexList::DoReset<int>() {
+    throw "TODO: reconstruct 0x2195000";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Economic::Shared::Instance
+// XP2 pending 0x26ad940
+uint GameCore::Rules::Economic::Shared::Instance::GetUnitCostGroup(GameCore::UnitTypes eUnit) {
+    throw "TODO: reconstruct 0x26ad940";
+}
+// XP2 pending 0x26ad9e0
+uint GameCore::Rules::Economic::Shared::Instance::GetBuildingCostGroup(GameCore::BuildingTypes eBuilding) {
+    throw "TODO: reconstruct 0x26ad9e0";
+}
+// XP2 pending 0x26ada80
+uint GameCore::Rules::Economic::Shared::Instance::GetDistrictCostGroup(GameCore::DistrictTypes eDistrict) {
+    throw "TODO: reconstruct 0x26ada80";
+}
+#endif // XP2 scaffold

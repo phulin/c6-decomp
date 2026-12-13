@@ -880,3 +880,211 @@ bool Manager::TriggerEvent(const world::PossibleEvent& event) {
 }
 
 } // namespace c6::climate
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::AtmosphereModel
+// XP2 pending 0x2730dd0
+c6::climate::AtmosphereModel::~AtmosphereModel() {
+    throw "TODO: reconstruct 0x2730dd0";
+}
+// XP2 pending 0x2c87bc0
+GameCore::FixedPoint c6::climate::AtmosphereModel::GetCurrentAverageTemperature() const {
+    throw "TODO: reconstruct 0x2c87bc0";
+}
+// XP2 pending 0x2c87be0
+int c6::climate::AtmosphereModel::GetTotalForestedTiles() const {
+    throw "TODO: reconstruct 0x2c87be0";
+}
+// XP2 pending 0x2c87bf0
+int c6::climate::AtmosphereModel::GetCumulativeDeforestationPoints() const {
+    throw "TODO: reconstruct 0x2c87bf0";
+}
+// XP2 pending 0x2c87c00
+GameCore::DeforestationTypes c6::climate::AtmosphereModel::GetDeforestationType() const {
+    throw "TODO: reconstruct 0x2c87c00";
+}
+// XP2 pending 0x2c87c10
+int c6::climate::AtmosphereModel::GetNextIceLossTurns() const {
+    throw "TODO: reconstruct 0x2c87c10";
+}
+// XP2 pending 0x2c87c20
+int c6::climate::AtmosphereModel::GetNextSeaLevelRiseTurns() const {
+    throw "TODO: reconstruct 0x2c87c20";
+}
+// XP2 pending 0x2730ce0
+c6::climate::AtmosphereModel::AtmosphereModel() {
+    throw "TODO: reconstruct 0x2730ce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::ClimateDataHandler
+// XP2 pending 0x2974280
+c6::climate::ClimateDataHandler::~ClimateDataHandler() {
+    throw "TODO: reconstruct 0x2974280";
+}
+// XP2 pending 0x29752b0
+c6::climate::ClimateDataHandler::~ClimateDataHandler() {
+    throw "TODO: reconstruct 0x29752b0";
+}
+// XP2 pending 0x2974190
+c6::climate::ClimateDataHandler::ClimateDataHandler(FAutoArchive & kParentArchive) {
+    throw "TODO: reconstruct 0x2974190";
+}
+// XP2 pending 0x296a9a0
+GameCore::Game::Climate::Storm * c6::climate::ClimateDataHandler::EditStormByIndex(int iStormIndex) {
+    throw "TODO: reconstruct 0x296a9a0";
+}
+// XP2 pending 0x296aa00
+GameCore::Game::Climate::Storm * c6::climate::ClimateDataHandler::EditActiveStormByIndex(int iStormIndex) {
+    throw "TODO: reconstruct 0x296aa00";
+}
+// XP2 pending 0x296aa60
+GameCore::Game::Climate::Storm * c6::climate::ClimateDataHandler::EditStormByID(const GameCore::StormID kID) {
+    throw "TODO: reconstruct 0x296aa60";
+}
+// XP2 pending 0x296ab80
+GameCore::Game::Climate::Drought * c6::climate::ClimateDataHandler::EditDroughtByIndex(int iDroughtIndex) {
+    throw "TODO: reconstruct 0x296ab80";
+}
+// XP2 pending 0x296abe0
+GameCore::Game::Climate::Drought * c6::climate::ClimateDataHandler::EditActiveDroughtByIndex(int iDroughtIndex) {
+    throw "TODO: reconstruct 0x296abe0";
+}
+// XP2 pending 0x296ac40
+GameCore::Game::Climate::Drought * c6::climate::ClimateDataHandler::EditDroughtByID(const GameCore::DroughtID kID) {
+    throw "TODO: reconstruct 0x296ac40";
+}
+// XP2 pending 0x296ad60
+GameCore::Game::Climate::OneOff * c6::climate::ClimateDataHandler::EditOneOffByID(const GameCore::OneOffID kID) {
+    throw "TODO: reconstruct 0x296ad60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::ClimateDataModel
+// XP2 pending 0x273a880
+c6::climate::ClimateDataModel::~ClimateDataModel() {
+    throw "TODO: reconstruct 0x273a880";
+}
+// XP2 pending 0x2730d30
+c6::climate::ClimateDataModel::ClimateDataModel() {
+    throw "TODO: reconstruct 0x2730d30";
+}
+// XP2 pending 0x2c87e20
+int c6::climate::ClimateDataModel::GetClimateChangeFromTemperature() const {
+    throw "TODO: reconstruct 0x2c87e20";
+}
+// XP2 pending 0x2975250
+c6::climate::ClimateDataModel::ClimateDataModel(FAutoArchive & kParentArchive) {
+    throw "TODO: reconstruct 0x2975250";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::Manager
+// XP2 pending 0x296b120
+bool c6::climate::Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+    throw "TODO: reconstruct 0x296b120";
+}
+// XP2 pending 0x29718e0
+bool c6::climate::Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
+    throw "TODO: reconstruct 0x29718e0";
+}
+// XP2 pending 0x29719e0
+String::Basic c6::climate::Manager::GetDirectionString(GameCore::DirectionTypes eDirection) {
+    throw "TODO: reconstruct 0x29719e0";
+}
+// XP2 pending 0x2967930
+void c6::climate::Manager::PostUnserialize() {
+    throw "TODO: reconstruct 0x2967930";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::ResourceModel
+// XP2 pending 0x2730dc0
+c6::climate::ResourceModel::~ResourceModel() {
+    throw "TODO: reconstruct 0x2730dc0";
+}
+// XP2 pending 0x2c87c30
+int c6::climate::ResourceModel::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    throw "TODO: reconstruct 0x2c87c30";
+}
+// XP2 pending 0x2cb7330
+int c6::climate::ResourceModel::GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    throw "TODO: reconstruct 0x2cb7330";
+}
+// XP2 pending 0x2c87c50
+int c6::climate::ResourceModel::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    throw "TODO: reconstruct 0x2c87c50";
+}
+// XP2 pending 0x2c87c60
+int c6::climate::ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2c87c60";
+}
+// XP2 pending 0x2730cf0
+c6::climate::ResourceModel::ResourceModel() {
+    throw "TODO: reconstruct 0x2730cf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::SeaLevelModel
+// XP2 pending 0x2730de0
+c6::climate::SeaLevelModel::~SeaLevelModel() {
+    throw "TODO: reconstruct 0x2730de0";
+}
+// XP2 pending 0x2730cd0
+c6::climate::SeaLevelModel::SeaLevelModel() {
+    throw "TODO: reconstruct 0x2730cd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::CoastalLowlandDataHandler
+// XP2 pending 0x2df1f50
+const c6::climate::Manager::HandlerParentType & c6::climate::Manager::GetParent() const {
+    throw "TODO: reconstruct 0x2df1f50";
+}
+// XP2 pending 0x2df1f70
+c6::climate::Manager::HandlerParentType & c6::climate::Manager::EditParent() {
+    throw "TODO: reconstruct 0x2df1f70";
+}
+// XP2 pending 0x2df22f0
+c6::climate::Manager::Manager(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive) {
+    throw "TODO: reconstruct 0x2df22f0";
+}
+// XP2 pending 0x2defe80
+void c6::climate::Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
+    throw "TODO: reconstruct 0x2defe80";
+}
+// XP2 pending 0x2df2660
+GameCore::Map::Terrain::CoastalLowlandList & c6::climate::Manager::EditList() {
+    throw "TODO: reconstruct 0x2df2660";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Terrain::CoastalLowlandDataModel
+// XP2 pending 0x2817900
+c6::climate::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2817900";
+}
+// XP2 pending 0x2dedbd0
+c6::climate::Manager::Manager(c6::climate::Manager::ParentType * pkParent) {
+    throw "TODO: reconstruct 0x2dedbd0";
+}
+// XP2 pending 0x2df1ec0
+const c6::climate::Manager::ParentType & c6::climate::Manager::GetParent() const {
+    throw "TODO: reconstruct 0x2df1ec0";
+}
+// XP2 pending 0x2df2700
+const GameCore::Map::Terrain::CoastalLowlandList & c6::climate::Manager::GetList() const {
+    throw "TODO: reconstruct 0x2df2700";
+}
+// XP2 pending 0x2dedcd0
+c6::climate::Manager::Manager(c6::climate::Manager::ParentType * pkParent, FAutoArchive & kParentArchive) {
+    throw "TODO: reconstruct 0x2dedcd0";
+}
+#endif // XP2 scaffold

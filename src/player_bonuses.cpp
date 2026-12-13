@@ -601,3 +601,307 @@ bool AdjustUnitIgnoreStrategicResourceLevied::Remove(Bonuses& target) const {
 }
 
 } // namespace c6::player_effects
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Bonuses
+// XP2 pending 0x2a56620
+c6::player_effects::BonusComponent::BonusComponent() {
+    throw "TODO: reconstruct 0x2a56620";
+}
+// XP2 pending 0x2a56710
+c6::player_effects::BonusComponent::~BonusComponent() {
+    throw "TODO: reconstruct 0x2a56710";
+}
+// XP2 pending 0x2a56780
+c6::player_effects::BonusComponent::~BonusComponent() {
+    throw "TODO: reconstruct 0x2a56780";
+}
+// XP2 pending 0x2a567a0
+GameCore::Player::Bonuses & c6::player_effects::BonusComponent::operator=(const GameCore::Player::Bonuses & rhs) {
+    throw "TODO: reconstruct 0x2a567a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictAddNavalUnit
+// XP2 pending 0x2437830
+c6::player_effects::AdjustDistrictAddNavalUnit::~AdjustDistrictAddNavalUnit() {
+    throw "TODO: reconstruct 0x2437830";
+}
+// XP2 pending 0x25f0000
+c6::player_effects::AdjustDistrictAddNavalUnit::AdjustDistrictAddNavalUnit() {
+    throw "TODO: reconstruct 0x25f0000";
+}
+// XP2 pending 0x23cfbe0
+const char * c6::player_effects::AdjustDistrictAddNavalUnit::GetTypeName() {
+    throw "TODO: reconstruct 0x23cfbe0";
+}
+// XP2 pending 0x23cfbf0
+void c6::player_effects::AdjustDistrictAddNavalUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cfbf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFlatBonus
+// XP2 pending 0x2431c50
+c6::player_effects::AdjustFlatBonus::~AdjustFlatBonus() {
+    throw "TODO: reconstruct 0x2431c50";
+}
+// XP2 pending 0x2489fa0
+c6::player_effects::AdjustFlatBonus::AdjustFlatBonus() {
+    throw "TODO: reconstruct 0x2489fa0";
+}
+// XP2 pending 0x234c290
+const char * c6::player_effects::AdjustFlatBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x234c290";
+}
+// XP2 pending 0x234c2a0
+void c6::player_effects::AdjustFlatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234c2a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerCapital
+// XP2 pending 0x2437d60
+c6::player_effects::AdjustPlayerCapital::~AdjustPlayerCapital() {
+    throw "TODO: reconstruct 0x2437d60";
+}
+// XP2 pending 0x25fd9d0
+c6::player_effects::AdjustPlayerCapital::AdjustPlayerCapital() {
+    throw "TODO: reconstruct 0x25fd9d0";
+}
+// XP2 pending 0x23d3180
+const char * c6::player_effects::AdjustPlayerCapital::GetTypeName() {
+    throw "TODO: reconstruct 0x23d3180";
+}
+// XP2 pending 0x23d3190
+void c6::player_effects::AdjustPlayerCapital::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d3190";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerCityTiles
+// XP2 pending 0x2431fe0
+c6::player_effects::AdjustPlayerCityTiles::~AdjustPlayerCityTiles() {
+    throw "TODO: reconstruct 0x2431fe0";
+}
+// XP2 pending 0x24936c0
+c6::player_effects::AdjustPlayerCityTiles::AdjustPlayerCityTiles() {
+    throw "TODO: reconstruct 0x24936c0";
+}
+// XP2 pending 0x234e280
+const char * c6::player_effects::AdjustPlayerCityTiles::GetTypeName() {
+    throw "TODO: reconstruct 0x234e280";
+}
+// XP2 pending 0x234e290
+void c6::player_effects::AdjustPlayerCityTiles::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e290";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier
+// XP2 pending 0x2437e60
+c6::player_effects::AdjustPlayerGreatPersonFavorModifier::~AdjustPlayerGreatPersonFavorModifier() {
+    throw "TODO: reconstruct 0x2437e60";
+}
+// XP2 pending 0x2600030
+c6::player_effects::AdjustPlayerGreatPersonFavorModifier::AdjustPlayerGreatPersonFavorModifier() {
+    throw "TODO: reconstruct 0x2600030";
+}
+// XP2 pending 0x23d3b50
+const char * c6::player_effects::AdjustPlayerGreatPersonFavorModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23d3b50";
+}
+// XP2 pending 0x23d3b60
+void c6::player_effects::AdjustPlayerGreatPersonFavorModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d3b60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerHealingFromDispersal
+// XP2 pending 0x2437e80
+c6::player_effects::AdjustPlayerHealingFromDispersal::~AdjustPlayerHealingFromDispersal() {
+    throw "TODO: reconstruct 0x2437e80";
+}
+// XP2 pending 0x2600590
+c6::player_effects::AdjustPlayerHealingFromDispersal::AdjustPlayerHealingFromDispersal() {
+    throw "TODO: reconstruct 0x2600590";
+}
+// XP2 pending 0x23d3c60
+const char * c6::player_effects::AdjustPlayerHealingFromDispersal::GetTypeName() {
+    throw "TODO: reconstruct 0x23d3c60";
+}
+// XP2 pending 0x23d3c70
+void c6::player_effects::AdjustPlayerHealingFromDispersal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d3c70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSettledForeignContinentUnitClass
+// XP2 pending 0x2438300
+c6::player_effects::AdjustSettledForeignContinentUnitClass::~AdjustSettledForeignContinentUnitClass() {
+    throw "TODO: reconstruct 0x2438300";
+}
+// XP2 pending 0x260c7c0
+c6::player_effects::AdjustSettledForeignContinentUnitClass::AdjustSettledForeignContinentUnitClass() {
+    throw "TODO: reconstruct 0x260c7c0";
+}
+// XP2 pending 0x23d6b40
+const char * c6::player_effects::AdjustSettledForeignContinentUnitClass::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6b40";
+}
+// XP2 pending 0x23d6b50
+void c6::player_effects::AdjustSettledForeignContinentUnitClass::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6b50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied
+// XP2 pending 0x24385d0
+c6::player_effects::AdjustUnitIgnoreStrategicResourceLevied::~AdjustUnitIgnoreStrategicResourceLevied() {
+    throw "TODO: reconstruct 0x24385d0";
+}
+// XP2 pending 0x26138a0
+c6::player_effects::AdjustUnitIgnoreStrategicResourceLevied::AdjustUnitIgnoreStrategicResourceLevied() {
+    throw "TODO: reconstruct 0x26138a0";
+}
+// XP2 pending 0x23d8010
+const char * c6::player_effects::AdjustUnitIgnoreStrategicResourceLevied::GetTypeName() {
+    throw "TODO: reconstruct 0x23d8010";
+}
+// XP2 pending 0x23d8020
+void c6::player_effects::AdjustUnitIgnoreStrategicResourceLevied::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8020";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPillageDistrictModifier
+// XP2 pending 0x24365a0
+c6::player_effects::AdjustUnitPillageDistrictModifier::~AdjustUnitPillageDistrictModifier() {
+    throw "TODO: reconstruct 0x24365a0";
+}
+// XP2 pending 0x24365d0
+c6::player_effects::AdjustUnitPillageDistrictModifier::~AdjustUnitPillageDistrictModifier() {
+    throw "TODO: reconstruct 0x24365d0";
+}
+// XP2 pending 0x2595e00
+c6::player_effects::AdjustUnitPillageDistrictModifier::AdjustUnitPillageDistrictModifier() {
+    throw "TODO: reconstruct 0x2595e00";
+}
+// XP2 pending 0x23a96c0
+const char * c6::player_effects::AdjustUnitPillageDistrictModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a96c0";
+}
+// XP2 pending 0x23a96d0
+void c6::player_effects::AdjustUnitPillageDistrictModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a96d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPillageImprovementModifier
+// XP2 pending 0x24365f0
+c6::player_effects::AdjustUnitPillageImprovementModifier::~AdjustUnitPillageImprovementModifier() {
+    throw "TODO: reconstruct 0x24365f0";
+}
+// XP2 pending 0x2596360
+c6::player_effects::AdjustUnitPillageImprovementModifier::AdjustUnitPillageImprovementModifier() {
+    throw "TODO: reconstruct 0x2596360";
+}
+// XP2 pending 0x23a9800
+const char * c6::player_effects::AdjustUnitPillageImprovementModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23a9800";
+}
+// XP2 pending 0x23a9810
+void c6::player_effects::AdjustUnitPillageImprovementModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a9810";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity
+// XP2 pending 0x2438b00
+c6::player_effects::FoundForeignContinentCityTradeRouteCapacity::~FoundForeignContinentCityTradeRouteCapacity() {
+    throw "TODO: reconstruct 0x2438b00";
+}
+// XP2 pending 0x261da60
+c6::player_effects::FoundForeignContinentCityTradeRouteCapacity::FoundForeignContinentCityTradeRouteCapacity() {
+    throw "TODO: reconstruct 0x261da60";
+}
+// XP2 pending 0x23dc820
+const char * c6::player_effects::FoundForeignContinentCityTradeRouteCapacity::GetTypeName() {
+    throw "TODO: reconstruct 0x23dc820";
+}
+// XP2 pending 0x23dc830
+void c6::player_effects::FoundForeignContinentCityTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dc830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GoldenAgeTradeRouteCapacity
+// XP2 pending 0x2438b20
+c6::player_effects::GoldenAgeTradeRouteCapacity::~GoldenAgeTradeRouteCapacity() {
+    throw "TODO: reconstruct 0x2438b20";
+}
+// XP2 pending 0x261dfc0
+c6::player_effects::GoldenAgeTradeRouteCapacity::GoldenAgeTradeRouteCapacity() {
+    throw "TODO: reconstruct 0x261dfc0";
+}
+// XP2 pending 0x23dc930
+const char * c6::player_effects::GoldenAgeTradeRouteCapacity::GetTypeName() {
+    throw "TODO: reconstruct 0x23dc930";
+}
+// XP2 pending 0x23dc940
+void c6::player_effects::GoldenAgeTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dc940";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantCombatAdjacency
+// XP2 pending 0x2434430
+c6::player_effects::GrantCombatAdjacency::~GrantCombatAdjacency() {
+    throw "TODO: reconstruct 0x2434430";
+}
+// XP2 pending 0x24e4460
+c6::player_effects::GrantCombatAdjacency::GrantCombatAdjacency() {
+    throw "TODO: reconstruct 0x24e4460";
+}
+// XP2 pending 0x236a090
+const char * c6::player_effects::GrantCombatAdjacency::GetTypeName() {
+    throw "TODO: reconstruct 0x236a090";
+}
+// XP2 pending 0x236a0a0
+void c6::player_effects::GrantCombatAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236a0a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantInfluenceTokenLevyMilitary
+// XP2 pending 0x2438b80
+c6::player_effects::GrantInfluenceTokenLevyMilitary::~GrantInfluenceTokenLevyMilitary() {
+    throw "TODO: reconstruct 0x2438b80";
+}
+// XP2 pending 0x261efc0
+c6::player_effects::GrantInfluenceTokenLevyMilitary::GrantInfluenceTokenLevyMilitary() {
+    throw "TODO: reconstruct 0x261efc0";
+}
+// XP2 pending 0x23dcdf0
+const char * c6::player_effects::GrantInfluenceTokenLevyMilitary::GetTypeName() {
+    throw "TODO: reconstruct 0x23dcdf0";
+}
+// XP2 pending 0x23dce00
+void c6::player_effects::GrantInfluenceTokenLevyMilitary::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23dce00";
+}
+#endif // XP2 scaffold

@@ -1,0 +1,43 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Lua::IMapStartPositioner
+namespace GameCore::Lua {
+class IMapStartPositioner : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner> {
+public:
+    // XP2 declaration 0x2ce93e0
+    static const char * GetInstanceName();
+    // XP2 declaration 0x2ccca40
+    static GameCore::Map::StartPositioner * GetInstance(lua_State *, int);
+    // XP2 declaration 0x2ccca50
+    static void RegisterMembers(lua_State * L);
+protected:
+    // XP2 declaration 0x2cccb70
+    static int32 lDivideMapIntoMajorRegions(lua_State * L);
+    // XP2 declaration 0x2cccbf0
+    static int32 lDivideMapIntoMinorRegions(lua_State * L);
+    // XP2 declaration 0x2cccc20
+    static int32 lMarkMajorRegionUsed(lua_State * L);
+    // XP2 declaration 0x2cccc50
+    static int32 lGetNumMajorCivStarts(lua_State * L);
+    // XP2 declaration 0x2cccc90
+    static int32 lGetNumMinorCivStarts(lua_State * L);
+    // XP2 declaration 0x2ccccd0
+    static int32 lGetMajorCivStartInfo(lua_State * L);
+    // XP2 declaration 0x2cccee0
+    static int32 lGetMinorCivStartInfo(lua_State * L);
+    // XP2 declaration 0x2ccd0f0
+    static int32 lGetMajorCivStartPlots(lua_State * L);
+    // XP2 declaration 0x2ccd280
+    static int32 lGetMinorCivStartPlots(lua_State * L);
+    // XP2 declaration 0x2ccd410
+    static int32 lGetPlotFertility(lua_State * L);
+    // XP2 declaration 0x2ccd490
+    static int32 lGetTotalOceanStartCandidates(lua_State * L);
+    // XP2 declaration 0x2ccd4e0
+    static int32 lPlaceOceanStartCivs(lua_State * L);
+    // XP2 declaration 0x2ccd610
+    static int32 lGetOceanStartTile(lua_State * L);
+};
+}
+#endif // XP2 scaffold

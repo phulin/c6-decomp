@@ -33,3 +33,17 @@ std::int32_t GetTurnFromDate(std::int64_t year, std::int64_t month);
 void calendar_command(std::istream& input, std::ostream& output);
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Calendar
+namespace GameCore::Game {
+class Calendar {
+public:
+    // XP2 declaration 0x2964350
+    static void MakeYearStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
+    // XP2 declaration 0x29646c0
+    static void MakeDateStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
+};
+}
+#endif // XP2 scaffold

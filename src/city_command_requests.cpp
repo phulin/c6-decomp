@@ -453,3 +453,347 @@ void CityCommands::Request(Target target, Hash hash, const Arguments& args) cons
 }
 
 } // namespace c6::city_command_requests
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::City::Manager
+// XP2 pending 0x271c100
+const GameCore::Cache::City::Instance * GameCore::Cache::City::Manager::GetCity(const GameCore::Player::ComponentID & kCityID) {
+    throw "TODO: reconstruct 0x271c100";
+}
+// XP2 pending 0x271c170
+const GameCore::Cache::City::Instance * GameCore::Cache::City::Manager::GetCityAt(const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x271c170";
+}
+// XP2 pending 0x271c1f0
+const GameCore::Cache::District::Instance * GameCore::Cache::City::Manager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
+    throw "TODO: reconstruct 0x271c1f0";
+}
+// XP2 pending 0x271c260
+const GameCore::Cache::District::Instance * GameCore::Cache::City::Manager::GetDistrictAt(const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x271c260";
+}
+// XP2 pending 0x271c2e0
+const GameCore::Cache::District::Instance * GameCore::Cache::City::Manager::GetDistrictAt(uint uiPlotIndex) {
+    throw "TODO: reconstruct 0x271c2e0";
+}
+// XP2 pending 0x271c370
+const GameCore::Cache::Map::Plot::CityAttributes & GameCore::Cache::City::Manager::GetAttributes(const GameCore::Cache::Map::Plot::Instance * pkPlot) {
+    throw "TODO: reconstruct 0x271c370";
+}
+// XP2 pending 0x271c390
+const GameCore::Cache::Map::Plot::CityAttributes & GameCore::Cache::City::Manager::GetAttributes(int iPlotIndex) {
+    throw "TODO: reconstruct 0x271c390";
+}
+// XP2 pending 0x271c3c0
+const GameCore::Cache::Map::Plot::CityAttributes & GameCore::Cache::City::Manager::GetAttributes(int x, int y) {
+    throw "TODO: reconstruct 0x271c3c0";
+}
+// XP2 pending 0x271c3f0
+const GameCore::Cache::Map::Plot::CityAttributes & GameCore::Cache::City::Manager::GetAttributes(const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x271c3f0";
+}
+// XP2 pending 0x271c410
+int GameCore::Cache::City::Manager::GetCityIndexFromPlot(const GameCore::Player::ComponentID & kCityID, const GameCore::PlotCoord & kLocation) {
+    throw "TODO: reconstruct 0x271c410";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::Command
+// XP2 pending 0x1fe4bf0
+c6::city_command_requests::Command::~Command() {
+    throw "TODO: reconstruct 0x1fe4bf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::Destroy::ClassParameters
+// XP2 pending 0x281a530
+c6::city_command_requests::Destroy::~Destroy() {
+    throw "TODO: reconstruct 0x281a530";
+}
+// XP2 pending 0x2819c60
+AutoVariableString c6::city_command_requests::Destroy::toString() const {
+    throw "TODO: reconstruct 0x2819c60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::ManageCitizen::ClassParameters
+// XP2 pending 0x281acc0
+c6::city_command_requests::ManageCitizen::~ManageCitizen() {
+    throw "TODO: reconstruct 0x281acc0";
+}
+// XP2 pending 0x281a930
+AutoVariableString c6::city_command_requests::ManageCitizen::toString() const {
+    throw "TODO: reconstruct 0x281a930";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::Purchase::ClassParameters
+// XP2 pending 0x281dc60
+c6::city_command_requests::Purchase::~Purchase() {
+    throw "TODO: reconstruct 0x281dc60";
+}
+// XP2 pending 0x281ca20
+bool c6::city_command_requests::Purchase::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x281ca20";
+}
+// XP2 pending 0x281c990
+bool c6::city_command_requests::Purchase::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x281c990";
+}
+// XP2 pending 0x281cab0
+bool c6::city_command_requests::Purchase::Read(const Data::TypedVariantMap & kParameters) {
+    throw "TODO: reconstruct 0x281cab0";
+}
+// XP2 pending 0x281cbd0
+AutoVariableString c6::city_command_requests::Purchase::toString() const {
+    throw "TODO: reconstruct 0x281cbd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::RangeAttack::ClassParameters
+// XP2 pending 0x281e7c0
+c6::city_command_requests::RangeAttack::~RangeAttack() {
+    throw "TODO: reconstruct 0x281e7c0";
+}
+// XP2 pending 0x281ded0
+AutoVariableString c6::city_command_requests::RangeAttack::toString() const {
+    throw "TODO: reconstruct 0x281ded0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::SetFocus::ClassParameters
+// XP2 pending 0x28199c0
+c6::city_command_requests::SetFocus::~SetFocus() {
+    throw "TODO: reconstruct 0x28199c0";
+}
+// XP2 pending 0x2819660
+AutoVariableString c6::city_command_requests::SetFocus::toString() const {
+    throw "TODO: reconstruct 0x2819660";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::SwapTileOwner::ClassParameters
+// XP2 pending 0x281f0b0
+c6::city_command_requests::SwapTileOwner::~SwapTileOwner() {
+    throw "TODO: reconstruct 0x281f0b0";
+}
+// XP2 pending 0x281ec20
+AutoVariableString c6::city_command_requests::SwapTileOwner::toString() const {
+    throw "TODO: reconstruct 0x281ec20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::XP1::Purchase::ClassParameters
+// XP2 pending 0x28214b0
+c6::city_command_requests::Purchase::Purchase() {
+    throw "TODO: reconstruct 0x28214b0";
+}
+// XP2 pending 0x2821560
+c6::city_command_requests::Purchase::~Purchase() {
+    throw "TODO: reconstruct 0x2821560";
+}
+// XP2 pending 0x28209d0
+AutoVariableString c6::city_command_requests::Purchase::toString() const {
+    throw "TODO: reconstruct 0x28209d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>
+// XP2 pending 0x22465b0
+c6::city_command_requests::Definitions::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22465b0";
+}
+// XP2 pending 0x2249cb0
+c6::city_command_requests::Definitions::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2249cb0";
+}
+// XP2 pending 0x229e760
+void c6::city_command_requests::Definitions::clear() {
+    throw "TODO: reconstruct 0x229e760";
+}
+// XP2 pending 0x22b09b0
+void c6::city_command_requests::Definitions::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22b09b0";
+}
+// XP2 pending 0x22b09f0
+void c6::city_command_requests::Definitions::push_back(GameCore::Definition::Building * value) {
+    throw "TODO: reconstruct 0x22b09f0";
+}
+// XP2 pending 0x22845c0
+c6::city_command_requests::Definitions::iterator c6::city_command_requests::Definitions::begin() {
+    throw "TODO: reconstruct 0x22845c0";
+}
+// XP2 pending 0x1fe2970
+c6::city_command_requests::Definitions::const_iterator c6::city_command_requests::Definitions::begin() const {
+    throw "TODO: reconstruct 0x1fe2970";
+}
+// XP2 pending 0x22845d0
+c6::city_command_requests::Definitions::iterator c6::city_command_requests::Definitions::end() {
+    throw "TODO: reconstruct 0x22845d0";
+}
+// XP2 pending 0x1fe2980
+c6::city_command_requests::Definitions::const_iterator c6::city_command_requests::Definitions::end() const {
+    throw "TODO: reconstruct 0x1fe2980";
+}
+// XP2 pending 0x1fe4ad0
+const GameCore::Definition::Building * c6::city_command_requests::Definitions::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x1fe4ad0";
+}
+// XP2 pending 0x2112720
+const GameCore::Definition::Building * c6::city_command_requests::Definitions::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x2112720";
+}
+// XP2 pending 0x2907100
+const GameCore::Definition::Building * c6::city_command_requests::Definitions::Find(const char * t) const {
+    throw "TODO: reconstruct 0x2907100";
+}
+// XP2 pending 0x28e1390
+int32_t c6::city_command_requests::Definitions::FindIndex(uint32_t uiHashOrIndex) const {
+    throw "TODO: reconstruct 0x28e1390";
+}
+// XP2 pending 0x2907730
+int32_t c6::city_command_requests::Definitions::FindIndex(const char * t) const {
+    throw "TODO: reconstruct 0x2907730";
+}
+// XP2 pending 0x1fe8280
+uint32_t c6::city_command_requests::Definitions::size() const {
+    throw "TODO: reconstruct 0x1fe8280";
+}
+// XP2 pending 0x1fe2260
+uint32_t c6::city_command_requests::Definitions::GetCount() const {
+    throw "TODO: reconstruct 0x1fe2260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>
+// XP2 pending 0x22468f0
+c6::city_command_requests::Definitions::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22468f0";
+}
+// XP2 pending 0x2249630
+c6::city_command_requests::Definitions::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2249630";
+}
+// XP2 pending 0x229fe20
+void c6::city_command_requests::Definitions::clear() {
+    throw "TODO: reconstruct 0x229fe20";
+}
+// XP2 pending 0x22c2b30
+void c6::city_command_requests::Definitions::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22c2b30";
+}
+// XP2 pending 0x22c2b70
+void c6::city_command_requests::Definitions::push_back(GameCore::Definition::District * value) {
+    throw "TODO: reconstruct 0x22c2b70";
+}
+// XP2 pending 0x228d1f0
+c6::city_command_requests::Definitions::iterator c6::city_command_requests::Definitions::begin() {
+    throw "TODO: reconstruct 0x228d1f0";
+}
+// XP2 pending 0x1fe24d0
+c6::city_command_requests::Definitions::const_iterator c6::city_command_requests::Definitions::begin() const {
+    throw "TODO: reconstruct 0x1fe24d0";
+}
+// XP2 pending 0x228d200
+c6::city_command_requests::Definitions::iterator c6::city_command_requests::Definitions::end() {
+    throw "TODO: reconstruct 0x228d200";
+}
+// XP2 pending 0x1fe24e0
+c6::city_command_requests::Definitions::const_iterator c6::city_command_requests::Definitions::end() const {
+    throw "TODO: reconstruct 0x1fe24e0";
+}
+// XP2 pending 0x1fe2b00
+const GameCore::Definition::District * c6::city_command_requests::Definitions::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x1fe2b00";
+}
+// XP2 pending 0x2112780
+const GameCore::Definition::District * c6::city_command_requests::Definitions::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x2112780";
+}
+// XP2 pending 0x29070e0
+const GameCore::Definition::District * c6::city_command_requests::Definitions::Find(const char * t) const {
+    throw "TODO: reconstruct 0x29070e0";
+}
+// XP2 pending 0x29ef780
+int32_t c6::city_command_requests::Definitions::FindIndex(uint32_t uiHashOrIndex) const {
+    throw "TODO: reconstruct 0x29ef780";
+}
+// XP2 pending 0x29ebbb0
+int32_t c6::city_command_requests::Definitions::FindIndex(const char * t) const {
+    throw "TODO: reconstruct 0x29ebbb0";
+}
+// XP2 pending 0x1fe8270
+uint32_t c6::city_command_requests::Definitions::size() const {
+    throw "TODO: reconstruct 0x1fe8270";
+}
+// XP2 pending 0x1fe2250
+uint32_t c6::city_command_requests::Definitions::GetCount() const {
+    throw "TODO: reconstruct 0x1fe2250";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Exports::CityCommands
+// XP2 pending 0x2c7b270
+c6::city_command_requests::CityCommands::CityCommands() {
+    throw "TODO: reconstruct 0x2c7b270";
+}
+// XP2 pending 0x2c7b290
+c6::city_command_requests::CityCommands::~CityCommands() {
+    throw "TODO: reconstruct 0x2c7b290";
+}
+// XP2 pending 0x2c7b2a0
+void * c6::city_command_requests::CityCommands::QueryInterface(Types::GUID guidInterface) {
+    throw "TODO: reconstruct 0x2c7b2a0";
+}
+// XP2 pending 0x2c7b300
+void c6::city_command_requests::CityCommands::Destroy() {
+    throw "TODO: reconstruct 0x2c7b300";
+}
+// XP2 pending 0x2c7b590
+unsigned int c6::city_command_requests::CityCommands::IncrementReference() {
+    throw "TODO: reconstruct 0x2c7b590";
+}
+// XP2 pending 0x2c7b5a0
+unsigned int c6::city_command_requests::CityCommands::DecrementReference() {
+    throw "TODO: reconstruct 0x2c7b5a0";
+}
+// XP2 pending 0x2c7b250
+void c6::city_command_requests::CityCommands::operator delete(void * p) {
+    throw "TODO: reconstruct 0x2c7b250";
+}
+// XP2 pending 0x2c7b260
+void * c6::city_command_requests::CityCommands::operator new(size_t bytes) {
+    throw "TODO: reconstruct 0x2c7b260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::CityCommand
+// XP2 pending 0x271c9a0
+c6::city_command_requests::Message::~Message() {
+    throw "TODO: reconstruct 0x271c9a0";
+}
+// XP2 pending 0x2d213b0
+c6::city_command_requests::Message::~Message() {
+    throw "TODO: reconstruct 0x2d213b0";
+}
+// XP2 pending 0x2d21350
+const char * c6::city_command_requests::Message::GetInstanceName() {
+    throw "TODO: reconstruct 0x2d21350";
+}
+// XP2 pending 0x2d21290
+void c6::city_command_requests::Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d21290";
+}
+#endif // XP2 scaffold

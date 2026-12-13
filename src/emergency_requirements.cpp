@@ -219,3 +219,219 @@ State PlayerHasEnvoyWithEmergencyPlayer::Test() {
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatAttackerIsEmergencyMember
+// XP2 pending 0x2436fb0
+c6::requirements::CombatAttackerIsEmergencyMember::~CombatAttackerIsEmergencyMember() {
+    throw "TODO: reconstruct 0x2436fb0";
+}
+// XP2 pending 0x25aee10
+c6::requirements::CombatAttackerIsEmergencyMember::CombatAttackerIsEmergencyMember() {
+    throw "TODO: reconstruct 0x25aee10";
+}
+// XP2 pending 0x23b4580
+void c6::requirements::CombatAttackerIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4580";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore
+// XP2 pending 0x2438d20
+c6::requirements::CombatAttackerIsEmergencyMemberWithScore::~CombatAttackerIsEmergencyMemberWithScore() {
+    throw "TODO: reconstruct 0x2438d20";
+}
+// XP2 pending 0x262d4d0
+c6::requirements::CombatAttackerIsEmergencyMemberWithScore::CombatAttackerIsEmergencyMemberWithScore() {
+    throw "TODO: reconstruct 0x262d4d0";
+}
+// XP2 pending 0x23f2330
+void c6::requirements::CombatAttackerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f2330";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatDefenderIsEmergencyMember
+// XP2 pending 0x2436ff0
+c6::requirements::CombatDefenderIsEmergencyMember::~CombatDefenderIsEmergencyMember() {
+    throw "TODO: reconstruct 0x2436ff0";
+}
+// XP2 pending 0x25afdd0
+c6::requirements::CombatDefenderIsEmergencyMember::CombatDefenderIsEmergencyMember() {
+    throw "TODO: reconstruct 0x25afdd0";
+}
+// XP2 pending 0x23b4740
+void c6::requirements::CombatDefenderIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4740";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore
+// XP2 pending 0x2438d40
+c6::requirements::CombatDefenderIsEmergencyMemberWithScore::~CombatDefenderIsEmergencyMemberWithScore() {
+    throw "TODO: reconstruct 0x2438d40";
+}
+// XP2 pending 0x262dcb0
+c6::requirements::CombatDefenderIsEmergencyMemberWithScore::CombatDefenderIsEmergencyMemberWithScore() {
+    throw "TODO: reconstruct 0x262dcb0";
+}
+// XP2 pending 0x23f2430
+void c6::requirements::CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f2430";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer
+// XP2 pending 0x25ba350
+c6::requirements::PlayerAtWarWithEmergencyPlayer::PlayerAtWarWithEmergencyPlayer() {
+    throw "TODO: reconstruct 0x25ba350";
+}
+// XP2 pending 0x23b78c0
+c6::requirements::PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer() {
+    throw "TODO: reconstruct 0x23b78c0";
+}
+// XP2 pending 0x23b7920
+c6::requirements::PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer() {
+    throw "TODO: reconstruct 0x23b7920";
+}
+// XP2 pending 0x23b7940
+const char * c6::requirements::PlayerAtWarWithEmergencyPlayer::GetTypeName() {
+    throw "TODO: reconstruct 0x23b7940";
+}
+// XP2 pending 0x23b7950
+void c6::requirements::PlayerAtWarWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b7950";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerGotFirstPlaceInEmergency
+// XP2 pending 0x2438d60
+c6::requirements::PlayerGotFirstPlaceInEmergency::~PlayerGotFirstPlaceInEmergency() {
+    throw "TODO: reconstruct 0x2438d60";
+}
+// XP2 pending 0x262fcc0
+c6::requirements::PlayerGotFirstPlaceInEmergency::PlayerGotFirstPlaceInEmergency() {
+    throw "TODO: reconstruct 0x262fcc0";
+}
+// XP2 pending 0x23f2e50
+const char * c6::requirements::PlayerGotFirstPlaceInEmergency::GetTypeName() {
+    throw "TODO: reconstruct 0x23f2e50";
+}
+// XP2 pending 0x23f2e60
+void c6::requirements::PlayerGotFirstPlaceInEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f2e60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerGotHighTierScoreInEmergency
+// XP2 pending 0x2438d80
+c6::requirements::PlayerGotHighTierScoreInEmergency::~PlayerGotHighTierScoreInEmergency() {
+    throw "TODO: reconstruct 0x2438d80";
+}
+// XP2 pending 0x26304a0
+c6::requirements::PlayerGotHighTierScoreInEmergency::PlayerGotHighTierScoreInEmergency() {
+    throw "TODO: reconstruct 0x26304a0";
+}
+// XP2 pending 0x23f2f10
+const char * c6::requirements::PlayerGotHighTierScoreInEmergency::GetTypeName() {
+    throw "TODO: reconstruct 0x23f2f10";
+}
+// XP2 pending 0x23f2f20
+void c6::requirements::PlayerGotHighTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f2f20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerGotLowTierScoreInEmergency
+// XP2 pending 0x2438da0
+c6::requirements::PlayerGotLowTierScoreInEmergency::~PlayerGotLowTierScoreInEmergency() {
+    throw "TODO: reconstruct 0x2438da0";
+}
+// XP2 pending 0x2630c80
+c6::requirements::PlayerGotLowTierScoreInEmergency::PlayerGotLowTierScoreInEmergency() {
+    throw "TODO: reconstruct 0x2630c80";
+}
+// XP2 pending 0x23f2fd0
+const char * c6::requirements::PlayerGotLowTierScoreInEmergency::GetTypeName() {
+    throw "TODO: reconstruct 0x23f2fd0";
+}
+// XP2 pending 0x23f2fe0
+void c6::requirements::PlayerGotLowTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f2fe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer
+// XP2 pending 0x25c41d0
+c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::PlayerHasEnvoyWithEmergencyPlayer() {
+    throw "TODO: reconstruct 0x25c41d0";
+}
+// XP2 pending 0x23bcfc0
+c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer() {
+    throw "TODO: reconstruct 0x23bcfc0";
+}
+// XP2 pending 0x23bd020
+c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer() {
+    throw "TODO: reconstruct 0x23bd020";
+}
+// XP2 pending 0x23bd040
+const char * c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::GetTypeName() {
+    throw "TODO: reconstruct 0x23bd040";
+}
+// XP2 pending 0x23bd050
+void c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23bd050";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerInJointEmergency
+// XP2 pending 0x26324a0
+c6::requirements::PlayerInJointEmergency::PlayerInJointEmergency() {
+    throw "TODO: reconstruct 0x26324a0";
+}
+// XP2 pending 0x23f38a0
+c6::requirements::PlayerInJointEmergency::~PlayerInJointEmergency() {
+    throw "TODO: reconstruct 0x23f38a0";
+}
+// XP2 pending 0x23f3920
+c6::requirements::PlayerInJointEmergency::~PlayerInJointEmergency() {
+    throw "TODO: reconstruct 0x23f3920";
+}
+// XP2 pending 0x23f3710
+const char * c6::requirements::PlayerInJointEmergency::GetTypeName() {
+    throw "TODO: reconstruct 0x23f3710";
+}
+// XP2 pending 0x23f3720
+void c6::requirements::PlayerInJointEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f3720";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsEmergencyMemberWithScore
+// XP2 pending 0x2438dc0
+c6::requirements::PlayerIsEmergencyMemberWithScore::~PlayerIsEmergencyMemberWithScore() {
+    throw "TODO: reconstruct 0x2438dc0";
+}
+// XP2 pending 0x2632cc0
+c6::requirements::PlayerIsEmergencyMemberWithScore::PlayerIsEmergencyMemberWithScore() {
+    throw "TODO: reconstruct 0x2632cc0";
+}
+// XP2 pending 0x23f3b40
+const char * c6::requirements::PlayerIsEmergencyMemberWithScore::GetTypeName() {
+    throw "TODO: reconstruct 0x23f3b40";
+}
+// XP2 pending 0x23f3b50
+void c6::requirements::PlayerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f3b50";
+}
+#endif // XP2 scaffold

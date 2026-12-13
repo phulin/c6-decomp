@@ -3634,3 +3634,695 @@ bool SpyBreachDam::Deactivate(ops::Manager& actor, const ops::Node& node) const 
 } // namespace xp2
 } // namespace spy_operations
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Espionage::Instance
+// XP2 pending 0x2bea4f0
+c6::spy_operations::World::~World() {
+    throw "TODO: reconstruct 0x2bea4f0";
+}
+// XP2 pending 0x2be62b0
+c6::spy_operations::World::World() {
+    throw "TODO: reconstruct 0x2be62b0";
+}
+// XP2 pending 0x2be6280
+bool c6::spy_operations::World::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be6280";
+}
+// XP2 pending 0x2be62a0
+bool c6::spy_operations::World::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2be62a0";
+}
+// XP2 pending 0x2be6320
+void c6::spy_operations::World::Uninitialize() {
+    throw "TODO: reconstruct 0x2be6320";
+}
+// XP2 pending 0x2be62e0
+void c6::spy_operations::World::Read(Serialization::IStream & stream) {
+    throw "TODO: reconstruct 0x2be62e0";
+}
+// XP2 pending 0x2be62f0
+void c6::spy_operations::World::Write(Serialization::OStream & stream) {
+    throw "TODO: reconstruct 0x2be62f0";
+}
+// XP2 pending 0x2be6a80
+Localization::String c6::spy_operations::World::BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText) {
+    throw "TODO: reconstruct 0x2be6a80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Espionage::Shared::Instance
+// XP2 pending 0x26ae230
+c6::spy_operations::World::World() {
+    throw "TODO: reconstruct 0x26ae230";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Espionage
+// XP2 pending 0x2c2d440
+GameCore::Unit::Espionage & c6::spy_operations::UnitEspionage::operator=(const GameCore::Unit::Espionage &) {
+    throw "TODO: reconstruct 0x2c2d440";
+}
+// XP2 pending 0x2c15f80
+c6::spy_operations::UnitEspionage::UnitEspionage() {
+    throw "TODO: reconstruct 0x2c15f80";
+}
+// XP2 pending 0x2c15fe0
+c6::spy_operations::UnitEspionage::~UnitEspionage() {
+    throw "TODO: reconstruct 0x2c15fe0";
+}
+// XP2 pending 0x2c16680
+AutoVariableString c6::spy_operations::UnitEspionage::toString() const {
+    throw "TODO: reconstruct 0x2c16680";
+}
+// XP2 pending 0x2c16490
+Localization::String c6::spy_operations::UnitEspionage::GetLootName() const {
+    throw "TODO: reconstruct 0x2c16490";
+}
+// XP2 pending 0x2c16600
+Localization::String c6::spy_operations::UnitEspionage::GetPursuingSpyName() const {
+    throw "TODO: reconstruct 0x2c16600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyBaseHandler
+// XP2 pending 0x2dadb20
+c6::spy_operations::SpyBaseHandler::~SpyBaseHandler() {
+    throw "TODO: reconstruct 0x2dadb20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyCounterspy
+// XP2 pending 0x2dae5a0
+c6::spy_operations::SpyCounterspy::~SpyCounterspy() {
+    throw "TODO: reconstruct 0x2dae5a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyDisruptRocketry
+// XP2 pending 0x2daf6f0
+c6::spy_operations::SpyDisruptRocketry::~SpyDisruptRocketry() {
+    throw "TODO: reconstruct 0x2daf6f0";
+}
+// XP2 pending 0x2daec10
+Localization::String c6::spy_operations::SpyDisruptRocketry::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2daec10";
+}
+// XP2 pending 0x2daecd0
+Localization::String c6::spy_operations::SpyDisruptRocketry::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2daecd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyGainSources
+// XP2 pending 0x2db00a0
+c6::spy_operations::SpyGainSources::~SpyGainSources() {
+    throw "TODO: reconstruct 0x2db00a0";
+}
+// XP2 pending 0x2dafb90
+Localization::String c6::spy_operations::SpyGainSources::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2dafb90";
+}
+// XP2 pending 0x2dafc50
+Localization::String c6::spy_operations::SpyGainSources::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2dafc50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyGreatWorkHeist
+// XP2 pending 0x2db1360
+c6::spy_operations::SpyGreatWorkHeist::~SpyGreatWorkHeist() {
+    throw "TODO: reconstruct 0x2db1360";
+}
+// XP2 pending 0x2db0730
+Localization::String c6::spy_operations::SpyGreatWorkHeist::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2db0730";
+}
+// XP2 pending 0x2db07f0
+Localization::String c6::spy_operations::SpyGreatWorkHeist::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2db07f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyListeningPost
+// XP2 pending 0x2db1c20
+c6::spy_operations::SpyListeningPost::~SpyListeningPost() {
+    throw "TODO: reconstruct 0x2db1c20";
+}
+// XP2 pending 0x2db1a90
+Localization::String c6::spy_operations::SpyListeningPost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2db1a90";
+}
+// XP2 pending 0x2db1af0
+Localization::String c6::spy_operations::SpyListeningPost::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2db1af0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyRecruitPartisans
+// XP2 pending 0x2db2490
+c6::spy_operations::SpyRecruitPartisans::~SpyRecruitPartisans() {
+    throw "TODO: reconstruct 0x2db2490";
+}
+// XP2 pending 0x2db2210
+Localization::String c6::spy_operations::SpyRecruitPartisans::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2db2210";
+}
+// XP2 pending 0x2db22d0
+Localization::String c6::spy_operations::SpyRecruitPartisans::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2db22d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpySabotageProduction
+// XP2 pending 0x2db35a0
+c6::spy_operations::SpySabotageProduction::~SpySabotageProduction() {
+    throw "TODO: reconstruct 0x2db35a0";
+}
+// XP2 pending 0x2db2ac0
+Localization::String c6::spy_operations::SpySabotageProduction::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2db2ac0";
+}
+// XP2 pending 0x2db2b80
+Localization::String c6::spy_operations::SpySabotageProduction::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2db2b80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpySiphonFunds
+// XP2 pending 0x2db4590
+c6::spy_operations::SpySiphonFunds::~SpySiphonFunds() {
+    throw "TODO: reconstruct 0x2db4590";
+}
+// XP2 pending 0x2db3c60
+Localization::String c6::spy_operations::SpySiphonFunds::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2db3c60";
+}
+// XP2 pending 0x2db3d40
+Localization::String c6::spy_operations::SpySiphonFunds::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2db3d40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyStealTechBoost
+// XP2 pending 0x2db58d0
+c6::spy_operations::SpyStealTechBoost::~SpyStealTechBoost() {
+    throw "TODO: reconstruct 0x2db58d0";
+}
+// XP2 pending 0x2db4c80
+Localization::String c6::spy_operations::SpyStealTechBoost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2db4c80";
+}
+// XP2 pending 0x2db4d40
+Localization::String c6::spy_operations::SpyStealTechBoost::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2db4d40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpyTravelNewCity
+// XP2 pending 0x2db6370
+c6::spy_operations::SpyTravelNewCity::~SpyTravelNewCity() {
+    throw "TODO: reconstruct 0x2db6370";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyCounterspy
+// XP2 pending 0x2dbaa30
+c6::spy_operations::xp1::SpyCounterspy::~SpyCounterspy() {
+    throw "TODO: reconstruct 0x2dbaa30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyDisruptRocketry
+// XP2 pending 0x2dbae50
+c6::spy_operations::xp1::SpyDisruptRocketry::~SpyDisruptRocketry() {
+    throw "TODO: reconstruct 0x2dbae50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyFabricateScandal
+// XP2 pending 0x2dbce40
+c6::spy_operations::xp1::SpyFabricateScandal::~SpyFabricateScandal() {
+    throw "TODO: reconstruct 0x2dbce40";
+}
+// XP2 pending 0x2dbb2e0
+Localization::String c6::spy_operations::xp1::SpyFabricateScandal::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2dbb2e0";
+}
+// XP2 pending 0x2dbb3a0
+Localization::String c6::spy_operations::xp1::SpyFabricateScandal::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2dbb3a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyFomentUnrest
+// XP2 pending 0x2dbde70
+c6::spy_operations::xp1::SpyFomentUnrest::~SpyFomentUnrest() {
+    throw "TODO: reconstruct 0x2dbde70";
+}
+// XP2 pending 0x2dbd2c0
+Localization::String c6::spy_operations::xp1::SpyFomentUnrest::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2dbd2c0";
+}
+// XP2 pending 0x2dbd380
+Localization::String c6::spy_operations::xp1::SpyFomentUnrest::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2dbd380";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyGainSources
+// XP2 pending 0x2dbe170
+c6::spy_operations::xp1::SpyGainSources::~SpyGainSources() {
+    throw "TODO: reconstruct 0x2dbe170";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyGreatWorkHeist
+// XP2 pending 0x2dbe5e0
+c6::spy_operations::xp1::SpyGreatWorkHeist::~SpyGreatWorkHeist() {
+    throw "TODO: reconstruct 0x2dbe5e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyListeningPost
+// XP2 pending 0x2dbe8b0
+c6::spy_operations::xp1::SpyListeningPost::~SpyListeningPost() {
+    throw "TODO: reconstruct 0x2dbe8b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor
+// XP2 pending 0x2dbf9c0
+c6::spy_operations::xp1::SpyNeutralizeGovernor::~SpyNeutralizeGovernor() {
+    throw "TODO: reconstruct 0x2dbf9c0";
+}
+// XP2 pending 0x2dbed80
+Localization::String c6::spy_operations::xp1::SpyNeutralizeGovernor::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2dbed80";
+}
+// XP2 pending 0x2dbee40
+Localization::String c6::spy_operations::xp1::SpyNeutralizeGovernor::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2dbee40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyRecruitPartisans
+// XP2 pending 0x2dc08b0
+c6::spy_operations::xp1::SpyRecruitPartisans::~SpyRecruitPartisans() {
+    throw "TODO: reconstruct 0x2dc08b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpySabotageProduction
+// XP2 pending 0x2dc0cc0
+c6::spy_operations::xp1::SpySabotageProduction::~SpySabotageProduction() {
+    throw "TODO: reconstruct 0x2dc0cc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpySiphonFunds
+// XP2 pending 0x2dc10d0
+c6::spy_operations::xp1::SpySiphonFunds::~SpySiphonFunds() {
+    throw "TODO: reconstruct 0x2dc10d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyStealTechBoost
+// XP2 pending 0x2dc15c0
+c6::spy_operations::xp1::SpyStealTechBoost::~SpyStealTechBoost() {
+    throw "TODO: reconstruct 0x2dc15c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP1::SpyTravelNewCity
+// XP2 pending 0x2dc1bf0
+c6::spy_operations::xp1::SpyTravelNewCity::~SpyTravelNewCity() {
+    throw "TODO: reconstruct 0x2dc1bf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::SpyBreachDam
+// XP2 pending 0x2dc9ef0
+c6::spy_operations::xp2::SpyBreachDam::~SpyBreachDam() {
+    throw "TODO: reconstruct 0x2dc9ef0";
+}
+// XP2 pending 0x2dc9290
+Localization::String c6::spy_operations::xp2::SpyBreachDam::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    throw "TODO: reconstruct 0x2dc9290";
+}
+// XP2 pending 0x2dc9350
+Localization::String c6::spy_operations::xp2::SpyBreachDam::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    throw "TODO: reconstruct 0x2dc9350";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBoostAllSpies
+// XP2 pending 0x2437510
+c6::spy_operations::AdjustBoostAllSpies::~AdjustBoostAllSpies() {
+    throw "TODO: reconstruct 0x2437510";
+}
+// XP2 pending 0x25e79e0
+c6::spy_operations::AdjustBoostAllSpies::AdjustBoostAllSpies() {
+    throw "TODO: reconstruct 0x25e79e0";
+}
+// XP2 pending 0x23ce190
+const char * c6::spy_operations::AdjustBoostAllSpies::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce190";
+}
+// XP2 pending 0x23ce1a0
+void c6::spy_operations::AdjustBoostAllSpies::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce1a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCitySpyBonus
+// XP2 pending 0x24314a0
+c6::spy_operations::AdjustCitySpyBonus::~AdjustCitySpyBonus() {
+    throw "TODO: reconstruct 0x24314a0";
+}
+// XP2 pending 0x24789f0
+c6::spy_operations::AdjustCitySpyBonus::AdjustCitySpyBonus() {
+    throw "TODO: reconstruct 0x24789f0";
+}
+// XP2 pending 0x2347b30
+const char * c6::spy_operations::AdjustCitySpyBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x2347b30";
+}
+// XP2 pending 0x2347b40
+void c6::spy_operations::AdjustCitySpyBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347b40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus
+// XP2 pending 0x24319e0
+c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::~AdjustDistrictWithinOneHexEspionageDefenseBonus() {
+    throw "TODO: reconstruct 0x24319e0";
+}
+// XP2 pending 0x2484ed0
+c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::AdjustDistrictWithinOneHexEspionageDefenseBonus() {
+    throw "TODO: reconstruct 0x2484ed0";
+}
+// XP2 pending 0x234add0
+const char * c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x234add0";
+}
+// XP2 pending 0x234ade0
+void c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234ade0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustEscapeBoost
+// XP2 pending 0x2431ae0
+c6::spy_operations::AdjustEscapeBoost::~AdjustEscapeBoost() {
+    throw "TODO: reconstruct 0x2431ae0";
+}
+// XP2 pending 0x24879d0
+c6::spy_operations::AdjustEscapeBoost::AdjustEscapeBoost() {
+    throw "TODO: reconstruct 0x24879d0";
+}
+// XP2 pending 0x234b5c0
+const char * c6::spy_operations::AdjustEscapeBoost::GetTypeName() {
+    throw "TODO: reconstruct 0x234b5c0";
+}
+// XP2 pending 0x234b5d0
+void c6::spy_operations::AdjustEscapeBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234b5d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel
+// XP2 pending 0x2432000
+c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::~AdjustPlayerCounterSpyYieldAwardPerLevel() {
+    throw "TODO: reconstruct 0x2432000";
+}
+// XP2 pending 0x2493c20
+c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::AdjustPlayerCounterSpyYieldAwardPerLevel() {
+    throw "TODO: reconstruct 0x2493c20";
+}
+// XP2 pending 0x234e360
+const char * c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeName() {
+    throw "TODO: reconstruct 0x234e360";
+}
+// XP2 pending 0x234e370
+void c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e370";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerSpyBonus
+// XP2 pending 0x2432350
+c6::spy_operations::AdjustPlayerSpyBonus::~AdjustPlayerSpyBonus() {
+    throw "TODO: reconstruct 0x2432350";
+}
+// XP2 pending 0x249c4d0
+c6::spy_operations::AdjustPlayerSpyBonus::AdjustPlayerSpyBonus() {
+    throw "TODO: reconstruct 0x249c4d0";
+}
+// XP2 pending 0x2350050
+const char * c6::spy_operations::AdjustPlayerSpyBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x2350050";
+}
+// XP2 pending 0x2350060
+void c6::spy_operations::AdjustPlayerSpyBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2350060";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerStealTechBoosts
+// XP2 pending 0x2432370
+c6::spy_operations::AdjustPlayerStealTechBoosts::~AdjustPlayerStealTechBoosts() {
+    throw "TODO: reconstruct 0x2432370";
+}
+// XP2 pending 0x249ca30
+c6::spy_operations::AdjustPlayerStealTechBoosts::AdjustPlayerStealTechBoosts() {
+    throw "TODO: reconstruct 0x249ca30";
+}
+// XP2 pending 0x23501a0
+const char * c6::spy_operations::AdjustPlayerStealTechBoosts::GetTypeName() {
+    throw "TODO: reconstruct 0x23501a0";
+}
+// XP2 pending 0x23501b0
+void c6::spy_operations::AdjustPlayerStealTechBoosts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23501b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent
+// XP2 pending 0x24323f0
+c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::~AdjustPlayerTargetCitySpyYieldPercent() {
+    throw "TODO: reconstruct 0x24323f0";
+}
+// XP2 pending 0x249d560
+c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::AdjustPlayerTargetCitySpyYieldPercent() {
+    throw "TODO: reconstruct 0x249d560";
+}
+// XP2 pending 0x2350990
+const char * c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() {
+    throw "TODO: reconstruct 0x2350990";
+}
+// XP2 pending 0x23509a0
+void c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23509a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost
+// XP2 pending 0x2438320
+c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::~AdjustSpyCounterspyAdjacentLevelBoost() {
+    throw "TODO: reconstruct 0x2438320";
+}
+// XP2 pending 0x260cd20
+c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::AdjustSpyCounterspyAdjacentLevelBoost() {
+    throw "TODO: reconstruct 0x260cd20";
+}
+// XP2 pending 0x23d6c20
+const char * c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6c20";
+}
+// XP2 pending 0x23d6c30
+void c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6c30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSpyCounterspyEntireCity
+// XP2 pending 0x2438340
+c6::spy_operations::AdjustSpyCounterspyEntireCity::~AdjustSpyCounterspyEntireCity() {
+    throw "TODO: reconstruct 0x2438340";
+}
+// XP2 pending 0x260d280
+c6::spy_operations::AdjustSpyCounterspyEntireCity::AdjustSpyCounterspyEntireCity() {
+    throw "TODO: reconstruct 0x260d280";
+}
+// XP2 pending 0x23d6d20
+const char * c6::spy_operations::AdjustSpyCounterspyEntireCity::GetTypeName() {
+    throw "TODO: reconstruct 0x23d6d20";
+}
+// XP2 pending 0x23d6d30
+void c6::spy_operations::AdjustSpyCounterspyEntireCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d6d30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSpyEstablishTime
+// XP2 pending 0x24329c0
+c6::spy_operations::AdjustSpyEstablishTime::~AdjustSpyEstablishTime() {
+    throw "TODO: reconstruct 0x24329c0";
+}
+// XP2 pending 0x24abf40
+c6::spy_operations::AdjustSpyEstablishTime::AdjustSpyEstablishTime() {
+    throw "TODO: reconstruct 0x24abf40";
+}
+// XP2 pending 0x2354250
+const char * c6::spy_operations::AdjustSpyEstablishTime::GetTypeName() {
+    throw "TODO: reconstruct 0x2354250";
+}
+// XP2 pending 0x2354260
+void c6::spy_operations::AdjustSpyEstablishTime::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2354260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSpyOffensiveOperationTime
+// XP2 pending 0x2436410
+c6::spy_operations::AdjustSpyOffensiveOperationTime::~AdjustSpyOffensiveOperationTime() {
+    throw "TODO: reconstruct 0x2436410";
+}
+// XP2 pending 0x2592210
+c6::spy_operations::AdjustSpyOffensiveOperationTime::AdjustSpyOffensiveOperationTime() {
+    throw "TODO: reconstruct 0x2592210";
+}
+// XP2 pending 0x23a8720
+const char * c6::spy_operations::AdjustSpyOffensiveOperationTime::GetTypeName() {
+    throw "TODO: reconstruct 0x23a8720";
+}
+// XP2 pending 0x23a8730
+void c6::spy_operations::AdjustSpyOffensiveOperationTime::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a8730";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSpyOperationChance
+// XP2 pending 0x24329e0
+c6::spy_operations::AdjustSpyOperationChance::~AdjustSpyOperationChance() {
+    throw "TODO: reconstruct 0x24329e0";
+}
+// XP2 pending 0x24ac4a0
+c6::spy_operations::AdjustSpyOperationChance::AdjustSpyOperationChance() {
+    throw "TODO: reconstruct 0x24ac4a0";
+}
+// XP2 pending 0x2354350
+const char * c6::spy_operations::AdjustSpyOperationChance::GetTypeName() {
+    throw "TODO: reconstruct 0x2354350";
+}
+// XP2 pending 0x2354360
+void c6::spy_operations::AdjustSpyOperationChance::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2354360";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustSpyOperationTime
+// XP2 pending 0x2432a00
+c6::spy_operations::AdjustSpyOperationTime::~AdjustSpyOperationTime() {
+    throw "TODO: reconstruct 0x2432a00";
+}
+// XP2 pending 0x24aca00
+c6::spy_operations::AdjustSpyOperationTime::AdjustSpyOperationTime() {
+    throw "TODO: reconstruct 0x24aca00";
+}
+// XP2 pending 0x23544c0
+const char * c6::spy_operations::AdjustSpyOperationTime::GetTypeName() {
+    throw "TODO: reconstruct 0x23544c0";
+}
+// XP2 pending 0x23544d0
+void c6::spy_operations::AdjustSpyOperationTime::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23544d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantSpy
+// XP2 pending 0x2434880
+c6::spy_operations::GrantSpy::~GrantSpy() {
+    throw "TODO: reconstruct 0x2434880";
+}
+// XP2 pending 0x24eef40
+c6::spy_operations::GrantSpy::GrantSpy() {
+    throw "TODO: reconstruct 0x24eef40";
+}
+// XP2 pending 0x236d170
+const char * c6::spy_operations::GrantSpy::GetTypeName() {
+    throw "TODO: reconstruct 0x236d170";
+}
+// XP2 pending 0x236d180
+void c6::spy_operations::GrantSpy::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236d180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::KillEmergencyTargetSpyInCity
+// XP2 pending 0x2436dc0
+c6::spy_operations::KillEmergencyTargetSpyInCity::~KillEmergencyTargetSpyInCity() {
+    throw "TODO: reconstruct 0x2436dc0";
+}
+// XP2 pending 0x2436df0
+c6::spy_operations::KillEmergencyTargetSpyInCity::~KillEmergencyTargetSpyInCity() {
+    throw "TODO: reconstruct 0x2436df0";
+}
+// XP2 pending 0x25a1f70
+c6::spy_operations::KillEmergencyTargetSpyInCity::KillEmergencyTargetSpyInCity() {
+    throw "TODO: reconstruct 0x25a1f70";
+}
+// XP2 pending 0x23aea40
+const char * c6::spy_operations::KillEmergencyTargetSpyInCity::GetTypeName() {
+    throw "TODO: reconstruct 0x23aea40";
+}
+// XP2 pending 0x23aea50
+void c6::spy_operations::KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23aea50";
+}
+#endif // XP2 scaffold

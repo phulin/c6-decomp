@@ -1436,3 +1436,115 @@ void Manager::ScoreFromDistrict(const ScoreSource& source) {
 }
 
 } // namespace c6::emergency
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>
+// XP2 pending 0x2246980
+c6::emergency::Manager::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2246980";
+}
+// XP2 pending 0x2249510
+c6::emergency::Manager::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2249510";
+}
+// XP2 pending 0x22a0210
+void c6::emergency::Manager::clear() {
+    throw "TODO: reconstruct 0x22a0210";
+}
+// XP2 pending 0x22c5590
+void c6::emergency::Manager::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22c5590";
+}
+// XP2 pending 0x22c55e0
+void c6::emergency::Manager::push_back(GameCore::Definition::EmergencyAlliance * value) {
+    throw "TODO: reconstruct 0x22c55e0";
+}
+// XP2 pending 0x228fcc0
+c6::emergency::Manager::iterator c6::emergency::Manager::begin() {
+    throw "TODO: reconstruct 0x228fcc0";
+}
+// XP2 pending 0x2621220
+c6::emergency::Manager::const_iterator c6::emergency::Manager::begin() const {
+    throw "TODO: reconstruct 0x2621220";
+}
+// XP2 pending 0x228fcd0
+c6::emergency::Manager::iterator c6::emergency::Manager::end() {
+    throw "TODO: reconstruct 0x228fcd0";
+}
+// XP2 pending 0x2621230
+c6::emergency::Manager::const_iterator c6::emergency::Manager::end() const {
+    throw "TODO: reconstruct 0x2621230";
+}
+// XP2 pending 0x203bad0
+const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x203bad0";
+}
+// XP2 pending 0x228d160
+const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x228d160";
+}
+// XP2 pending 0x2159810
+const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::Find(uint32_t uiHashOrIndex) const {
+    throw "TODO: reconstruct 0x2159810";
+}
+// XP2 pending 0x214f0b0
+const GameCore::Definition::EmergencyAlliance * c6::emergency::Manager::Find(const char * t) const {
+    throw "TODO: reconstruct 0x214f0b0";
+}
+// XP2 pending 0x22c55d0
+uint32_t c6::emergency::Manager::size() const {
+    throw "TODO: reconstruct 0x22c55d0";
+}
+// XP2 pending 0x2938820
+uint32_t c6::emergency::Manager::GetCount() const {
+    throw "TODO: reconstruct 0x2938820";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Emergency::EmergencySignal
+// XP2 pending 0x293a520
+c6::emergency::EmergencySignal::EmergencySignal() {
+    throw "TODO: reconstruct 0x293a520";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Emergency::Manager
+// XP2 pending 0x292a390
+const GameCore::Emergency::Manager & c6::emergency::Manager::Get() {
+    throw "TODO: reconstruct 0x292a390";
+}
+// XP2 pending 0x292a450
+GameCore::Emergency::Manager * c6::emergency::Manager::CreateComponent() {
+    throw "TODO: reconstruct 0x292a450";
+}
+// XP2 pending 0x292a4c0
+c6::emergency::Manager::Manager() {
+    throw "TODO: reconstruct 0x292a4c0";
+}
+// XP2 pending 0x292a620
+c6::emergency::Manager::~Manager() {
+    throw "TODO: reconstruct 0x292a620";
+}
+// XP2 pending 0x292a680
+c6::emergency::Manager::~Manager() {
+    throw "TODO: reconstruct 0x292a680";
+}
+// XP2 pending 0x292d0c0
+const GameCore::Game::Instance * c6::emergency::Manager::GetParent() const {
+    throw "TODO: reconstruct 0x292d0c0";
+}
+// XP2 pending 0x292b2c0
+GameCore::Game::Instance * c6::emergency::Manager::EditParent() {
+    throw "TODO: reconstruct 0x292b2c0";
+}
+// XP2 pending 0x2931400
+void c6::emergency::Manager::CheckNuclearStart(const GameCore::Player::Instance * pTarget, const GameCore::PlotCoord &, const GameCore::Definition::EmergencyAllianceReference & kEmergency) {
+    throw "TODO: reconstruct 0x2931400";
+}
+// XP2 pending 0x29319a0
+void c6::emergency::Manager::GetLowestLoyaltyCities(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & sortedCities, uint numCities, GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x29319a0";
+}
+#endif // XP2 scaffold

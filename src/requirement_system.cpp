@@ -226,3 +226,11 @@ void RequirementSystem::ReserveTemporaryRequirements(std::uint32_t count) {
 }
 
 } // namespace c6::modifiers
+
+#if 0 // XP2 scaffold
+// GameEffects::RequirementSystem
+// XP2 pending 0x2337dd0
+c6::modifiers::RequirementSystem::~RequirementSystem() {
+    throw "TODO: reconstruct 0x2337dd0";
+}
+#endif // XP2 scaffold

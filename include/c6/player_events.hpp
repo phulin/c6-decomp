@@ -204,3 +204,23 @@ private:
 };
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Instance::ComponentEntry
+namespace GameCore::Game {
+struct Instance::ComponentEntry {
+public:
+    // XP2 declaration 0x2662420
+    ComponentEntry();
+    // XP2 declaration 0x2662440
+    ~ComponentEntry();
+    // XP2 declaration 0x2694ec0
+    ComponentEntry(GameCore::Game::Instance::ComponentEntry &&);
+    // XP2 declaration 0x26950f0  stock constructor
+    ComponentEntry(const GameCore::Game::Instance::ComponentEntry &);
+    uint m_uiID;  // offset 0x0
+    String::BasicA m_szID;  // offset 0x8
+    GameCore::Game::CreateComponentFunc m_kCreator;  // offset 0x10
+};
+}
+#endif // XP2 scaffold

@@ -509,3 +509,45 @@ int main() {
     activation();
     sight();
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Delete
+// XP2 test 0x2d7fc80
+void test_0x2d7fc80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d7fc80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Unlevy
+// XP2 test 0x2d91790
+void test_0x2d91790() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2d91790";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityLevyUnitsInTerritory
+// XP2 test 0x2433be0
+void test_0x2433be0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2433be0";
+}
+// XP2 test 0x24d2a70
+void test_0x24d2a70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24d2a70";
+}
+// XP2 test 0x235eec0
+void test_0x235eec0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x235eec0";
+}
+// XP2 test 0x235eed0
+void test_0x235eed0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x235eed0";
+}
+#endif // XP2 scaffold

@@ -1,0 +1,35 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Lua::IUnitArchaeology
+namespace GameCore::Cache::Lua {
+class IUnitArchaeology : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology> {
+public:
+    // XP2 declaration 0x27b0140
+    IUnitArchaeology();
+    // XP2 declaration 0x27afd60
+    static void Register(lua_State * L);
+    // XP2 declaration 0x27afde0
+    virtual void PushMethods(lua_State * L, int t);  // virtual slot 0
+    // XP2 declaration 0x27afdd0
+    static void HandleMissingInstance(lua_State * L);
+    // XP2 declaration 0x27af690
+    static const char * GetTypeName();
+protected:
+    // XP2 declaration 0x27aff30
+    static int32 lGetUnit(lua_State * L);
+    // XP2 declaration 0x27aff60
+    static int32 lGetActivationHighlightPlots(lua_State * L);
+    // XP2 declaration 0x27b0050
+    static int32 lGetAreaHighlightPlots(lua_State * L);
+    // XP2 declaration 0x27b0160
+    static int32 lGetArtifactIndex(lua_State * L);
+    // XP2 declaration 0x27b0170
+    static int32 lGetGreatWorkIndex(lua_State * L);
+    // XP2 declaration 0x27b0180
+    static int32 lGetHomeCityID(lua_State * L);
+    // XP2 declaration 0x27b0190
+    static int32 lGetHomeBuilding(lua_State * L);
+};
+}
+#endif // XP2 scaffold

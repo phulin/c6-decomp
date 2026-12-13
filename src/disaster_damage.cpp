@@ -648,3 +648,59 @@ void Manager::DealEventDamage(Hash index, Id plot, DamageByPlayer& damage, Rando
 }
 
 } // namespace c6::disaster_damage
+
+#if 0 // XP2 scaffold
+// GameCore::Game::RandomEvents
+// XP2 pending 0x2a0f280
+c6::disaster_damage::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2a0f280";
+}
+// XP2 pending 0x2a0f2e0
+c6::disaster_damage::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2a0f2e0";
+}
+// XP2 pending 0x2cb7340
+GameCore::FixedPoint c6::disaster_damage::Manager::GetStormPercentChance() const {
+    throw "TODO: reconstruct 0x2cb7340";
+}
+// XP2 pending 0x2cb7360
+GameCore::FixedPoint c6::disaster_damage::Manager::GetDroughtPercentChance() const {
+    throw "TODO: reconstruct 0x2cb7360";
+}
+// XP2 pending 0x2cb73c0
+GameCore::FixedPoint c6::disaster_damage::Manager::GetFirePercentChance() const {
+    throw "TODO: reconstruct 0x2cb73c0";
+}
+// XP2 pending 0x2cb7380
+GameCore::FixedPoint c6::disaster_damage::Manager::GetFloodPercentChance() const {
+    throw "TODO: reconstruct 0x2cb7380";
+}
+// XP2 pending 0x2cb73a0
+GameCore::FixedPoint c6::disaster_damage::Manager::GetEruptionPercentChance() const {
+    throw "TODO: reconstruct 0x2cb73a0";
+}
+// XP2 pending 0x2cb73e0
+GameCore::FixedPoint c6::disaster_damage::Manager::GetStormClimateIncreasedChance() const {
+    throw "TODO: reconstruct 0x2cb73e0";
+}
+// XP2 pending 0x2cb7400
+GameCore::FixedPoint c6::disaster_damage::Manager::GetDroughtClimateIncreasedChance() const {
+    throw "TODO: reconstruct 0x2cb7400";
+}
+// XP2 pending 0x2cb7460
+GameCore::FixedPoint c6::disaster_damage::Manager::GetFireClimateIncreasedChance() const {
+    throw "TODO: reconstruct 0x2cb7460";
+}
+// XP2 pending 0x2cb7420
+GameCore::FixedPoint c6::disaster_damage::Manager::GetFloodClimateIncreasedChance() const {
+    throw "TODO: reconstruct 0x2cb7420";
+}
+// XP2 pending 0x2cb7440
+GameCore::FixedPoint c6::disaster_damage::Manager::GetEruptionClimateIncreasedChance() const {
+    throw "TODO: reconstruct 0x2cb7440";
+}
+// XP2 pending 0x2a0f720
+void c6::disaster_damage::Manager::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
+    throw "TODO: reconstruct 0x2a0f720";
+}
+#endif // XP2 scaffold

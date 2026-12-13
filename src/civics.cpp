@@ -1531,3 +1531,599 @@ void PlayerCulture::SetNumFreeCivicBoostOnNewEra(const GameCulture& game, Int ch
 }
 
 }  // namespace c6::civics
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Civic
+// XP2 pending 0x2228540
+c6::civics::Civic::Civic() {
+    throw "TODO: reconstruct 0x2228540";
+}
+// XP2 pending 0x22799e0
+c6::civics::Civic::~Civic() {
+    throw "TODO: reconstruct 0x22799e0";
+}
+// XP2 pending 0x2279ac0
+c6::civics::Civic::~Civic() {
+    throw "TODO: reconstruct 0x2279ac0";
+}
+// XP2 pending 0x210bf90
+int32 c6::civics::Civic::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x210bf90";
+}
+// XP2 pending 0x22286a0
+void c6::civics::Civic::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x22286a0";
+}
+// XP2 pending 0x1fccdd0
+uint32 c6::civics::Civic::GetCollectionIndex() const {
+    throw "TODO: reconstruct 0x1fccdd0";
+}
+// XP2 pending 0x22b5ec0
+void c6::civics::Civic::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22b5ec0";
+}
+// XP2 pending 0x20172a0
+uint32 c6::civics::Civic::GetTypeHash() const {
+    throw "TODO: reconstruct 0x20172a0";
+}
+// XP2 pending 0x231b2a0
+const char * c6::civics::Civic::GetTypeName() const {
+    throw "TODO: reconstruct 0x231b2a0";
+}
+// XP2 pending 0x21ef140
+void c6::civics::Civic::SetAdvisorType(const char * advisorType) {
+    throw "TODO: reconstruct 0x21ef140";
+}
+// XP2 pending 0x2832d40
+bool c6::civics::Civic::IsBarbarianFree() const {
+    throw "TODO: reconstruct 0x2832d40";
+}
+// XP2 pending 0x22286b0
+void c6::civics::Civic::SetIsBarbarianFree(bool barbarianFree) {
+    throw "TODO: reconstruct 0x22286b0";
+}
+// XP2 pending 0x1fcebc0
+const char * c6::civics::Civic::GetCivicType() const {
+    throw "TODO: reconstruct 0x1fcebc0";
+}
+// XP2 pending 0x297acd0
+uint32 c6::civics::Civic::GetCivicTypeHash() const {
+    throw "TODO: reconstruct 0x297acd0";
+}
+// XP2 pending 0x20a0e60
+int32 c6::civics::Civic::GetCost() const {
+    throw "TODO: reconstruct 0x20a0e60";
+}
+// XP2 pending 0x22286c0
+void c6::civics::Civic::SetCost(int32 cost) {
+    throw "TODO: reconstruct 0x22286c0";
+}
+// XP2 pending 0x21ef1e0
+void c6::civics::Civic::SetDescription(const char * description) {
+    throw "TODO: reconstruct 0x21ef1e0";
+}
+// XP2 pending 0x2baaa90
+bool c6::civics::Civic::IsEmbarkAll() const {
+    throw "TODO: reconstruct 0x2baaa90";
+}
+// XP2 pending 0x22286d0
+void c6::civics::Civic::SetIsEmbarkAll(bool embarkAll) {
+    throw "TODO: reconstruct 0x22286d0";
+}
+// XP2 pending 0x2baaaa0
+const char * c6::civics::Civic::GetEmbarkUnitType() const {
+    throw "TODO: reconstruct 0x2baaaa0";
+}
+// XP2 pending 0x21ef240
+void c6::civics::Civic::SetEmbarkUnitType(const char * embarkUnitType) {
+    throw "TODO: reconstruct 0x21ef240";
+}
+// XP2 pending 0x21e3a60
+const char * c6::civics::Civic::GetEraType() const {
+    throw "TODO: reconstruct 0x21e3a60";
+}
+// XP2 pending 0x21ef2a0
+void c6::civics::Civic::SetEraType(const char * eraType) {
+    throw "TODO: reconstruct 0x21ef2a0";
+}
+// XP2 pending 0x21e3a50
+const char * c6::civics::Civic::GetName() const {
+    throw "TODO: reconstruct 0x21e3a50";
+}
+// XP2 pending 0x21ef2c0
+void c6::civics::Civic::SetName(const char * name) {
+    throw "TODO: reconstruct 0x21ef2c0";
+}
+// XP2 pending 0x2035480
+bool c6::civics::Civic::IsRepeatable() const {
+    throw "TODO: reconstruct 0x2035480";
+}
+// XP2 pending 0x22286e0
+void c6::civics::Civic::SetIsRepeatable(bool repeatable) {
+    throw "TODO: reconstruct 0x22286e0";
+}
+// XP2 pending 0x22286f0
+void c6::civics::Civic::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
+    throw "TODO: reconstruct 0x22286f0";
+}
+// XP2 pending 0x1fcc9f0
+const GameCore::Definition::BoostReferenceCollection & c6::civics::Civic::GetBoostCollectionRef() const {
+    throw "TODO: reconstruct 0x1fcc9f0";
+}
+// XP2 pending 0x2288020
+void c6::civics::Civic::SetBoostCollectionRef(GameCore::Definition::BoostReferenceCollection && boostCollectionRef) {
+    throw "TODO: reconstruct 0x2288020";
+}
+// XP2 pending 0x21d5620
+const GameCore::Definition::BuildingReferenceCollection & c6::civics::Civic::GetBuildingCollectionReference() const {
+    throw "TODO: reconstruct 0x21d5620";
+}
+// XP2 pending 0x22880e0
+void c6::civics::Civic::SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference) {
+    throw "TODO: reconstruct 0x22880e0";
+}
+// XP2 pending 0x21d5630
+const GameCore::Definition::DistrictReferenceCollection & c6::civics::Civic::GetDistrictCollectionReference() const {
+    throw "TODO: reconstruct 0x21d5630";
+}
+// XP2 pending 0x2288370
+void c6::civics::Civic::SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference) {
+    throw "TODO: reconstruct 0x2288370";
+}
+// XP2 pending 0x20de400
+const GameCore::Definition::Era * c6::civics::Civic::GetEraReference() const {
+    throw "TODO: reconstruct 0x20de400";
+}
+// XP2 pending 0x2288430
+void c6::civics::Civic::SetEraReference(const GameCore::Definition::Era * eraReference) {
+    throw "TODO: reconstruct 0x2288430";
+}
+// XP2 pending 0x20363d0
+const GameCore::Definition::GovernmentReferenceCollection & c6::civics::Civic::GetGovernmentCollection() const {
+    throw "TODO: reconstruct 0x20363d0";
+}
+// XP2 pending 0x2288720
+void c6::civics::Civic::SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection) {
+    throw "TODO: reconstruct 0x2288720";
+}
+// XP2 pending 0x2288aa0
+void c6::civics::Civic::SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection) {
+    throw "TODO: reconstruct 0x2288aa0";
+}
+// XP2 pending 0x2288b60
+void c6::civics::Civic::SetMandatoryObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteCivicCollection) {
+    throw "TODO: reconstruct 0x2288b60";
+}
+// XP2 pending 0x2288b90
+void c6::civics::Civic::SetObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && obsoleteCivicCollection) {
+    throw "TODO: reconstruct 0x2288b90";
+}
+// XP2 pending 0x2036490
+const GameCore::Definition::PolicyReferenceCollection & c6::civics::Civic::GetPolicyCollection() const {
+    throw "TODO: reconstruct 0x2036490";
+}
+// XP2 pending 0x2288e20
+void c6::civics::Civic::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection) {
+    throw "TODO: reconstruct 0x2288e20";
+}
+// XP2 pending 0x25200d0
+const GameCore::Definition::CivicPrereqReferenceCollection & c6::civics::Civic::GetPrereqCivicCollection() const {
+    throw "TODO: reconstruct 0x25200d0";
+}
+// XP2 pending 0x22891a0
+void c6::civics::Civic::SetPrereqCivicCollection(GameCore::Definition::CivicPrereqReferenceCollection && prereqCivicCollection) {
+    throw "TODO: reconstruct 0x22891a0";
+}
+// XP2 pending 0x2289520
+void c6::civics::Civic::SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection) {
+    throw "TODO: reconstruct 0x2289520";
+}
+// XP2 pending 0x21d55d0
+const GameCore::Definition::UnitReferenceCollection & c6::civics::Civic::GetUnitCollection() const {
+    throw "TODO: reconstruct 0x21d55d0";
+}
+// XP2 pending 0x22895e0
+void c6::civics::Civic::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection) {
+    throw "TODO: reconstruct 0x22895e0";
+}
+// XP2 pending 0x231b270
+void c6::civics::Civic::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231b270";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>
+// XP2 pending 0x22466d0
+c6::civics::GameCulture::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22466d0";
+}
+// XP2 pending 0x2249a70
+c6::civics::GameCulture::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2249a70";
+}
+// XP2 pending 0x229ef40
+void c6::civics::GameCulture::clear() {
+    throw "TODO: reconstruct 0x229ef40";
+}
+// XP2 pending 0x22b5e90
+void c6::civics::GameCulture::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22b5e90";
+}
+// XP2 pending 0x22b5ed0
+void c6::civics::GameCulture::push_back(GameCore::Definition::Civic * value) {
+    throw "TODO: reconstruct 0x22b5ed0";
+}
+// XP2 pending 0x2287d40
+c6::civics::GameCulture::iterator c6::civics::GameCulture::begin() {
+    throw "TODO: reconstruct 0x2287d40";
+}
+// XP2 pending 0x203b150
+c6::civics::GameCulture::const_iterator c6::civics::GameCulture::begin() const {
+    throw "TODO: reconstruct 0x203b150";
+}
+// XP2 pending 0x2287d50
+c6::civics::GameCulture::iterator c6::civics::GameCulture::end() {
+    throw "TODO: reconstruct 0x2287d50";
+}
+// XP2 pending 0x203b160
+c6::civics::GameCulture::const_iterator c6::civics::GameCulture::end() const {
+    throw "TODO: reconstruct 0x203b160";
+}
+// XP2 pending 0x1fcc9d0
+const GameCore::Definition::Civic * c6::civics::GameCulture::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x1fcc9d0";
+}
+// XP2 pending 0x210bf40
+const GameCore::Definition::Civic * c6::civics::GameCulture::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x210bf40";
+}
+// XP2 pending 0x2017410
+uint32_t c6::civics::GameCulture::size() const {
+    throw "TODO: reconstruct 0x2017410";
+}
+// XP2 pending 0x2017400
+uint32_t c6::civics::GameCulture::GetCount() const {
+    throw "TODO: reconstruct 0x2017400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::CivicNode
+// XP2 pending 0x297ae50
+c6::civics::CivicNode::~CivicNode() {
+    throw "TODO: reconstruct 0x297ae50";
+}
+// XP2 pending 0x297b730
+GameCore::Game::CivicNode & c6::civics::CivicNode::operator=(const GameCore::Game::CivicNode &) {
+    throw "TODO: reconstruct 0x297b730";
+}
+// XP2 pending 0x297b860
+c6::civics::CivicNode::CivicNode(const GameCore::Game::CivicNode &) {
+    throw "TODO: reconstruct 0x297b860";
+}
+// XP2 pending 0x297bb80
+c6::civics::CivicNode::CivicNode(GameCore::Game::CivicNode &&) {
+    throw "TODO: reconstruct 0x297bb80";
+}
+// XP2 pending 0x297bcf0
+GameCore::Game::CivicNode & c6::civics::CivicNode::operator=(GameCore::Game::CivicNode &&) {
+    throw "TODO: reconstruct 0x297bcf0";
+}
+// XP2 pending 0x29773f0
+c6::civics::CivicNode::CivicNode() {
+    throw "TODO: reconstruct 0x29773f0";
+}
+// XP2 pending 0x2977420
+c6::civics::CivicNode::CivicNode(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost) {
+    throw "TODO: reconstruct 0x2977420";
+}
+// XP2 pending 0x2977500
+AutoVariableString c6::civics::CivicNode::toString() const {
+    throw "TODO: reconstruct 0x2977500";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Culture
+// XP2 pending 0x29772c0
+const GameCore::Game::Culture & c6::civics::GameCulture::Get() {
+    throw "TODO: reconstruct 0x29772c0";
+}
+// XP2 pending 0x29772e0
+GameCore::Game::Culture & c6::civics::GameCulture::Edit() {
+    throw "TODO: reconstruct 0x29772e0";
+}
+// XP2 pending 0x2977300
+void c6::civics::GameCulture::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2977300";
+}
+// XP2 pending 0x2977380
+GameCore::Game::Culture * c6::civics::GameCulture::CreateComponent() {
+    throw "TODO: reconstruct 0x2977380";
+}
+// XP2 pending 0x2977680
+c6::civics::GameCulture::GameCulture() {
+    throw "TODO: reconstruct 0x2977680";
+}
+// XP2 pending 0x2977850
+c6::civics::GameCulture::~GameCulture() {
+    throw "TODO: reconstruct 0x2977850";
+}
+// XP2 pending 0x29778b0
+c6::civics::GameCulture::~GameCulture() {
+    throw "TODO: reconstruct 0x29778b0";
+}
+// XP2 pending 0x21dffe0
+eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator c6::civics::GameCulture::begin() const {
+    throw "TODO: reconstruct 0x21dffe0";
+}
+// XP2 pending 0x21dfff0
+eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator c6::civics::GameCulture::end() const {
+    throw "TODO: reconstruct 0x21dfff0";
+}
+// XP2 pending 0x27467b0
+const GameCore::Game::CivicList & c6::civics::GameCulture::GetActiveCivics() const {
+    throw "TODO: reconstruct 0x27467b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Culture
+// XP2 pending 0x2a6fdd0
+c6::civics::PlayerCulture::PlayerCulture(GameCore::Player::Instance * pPlayer) {
+    throw "TODO: reconstruct 0x2a6fdd0";
+}
+// XP2 pending 0x2a71590
+c6::civics::PlayerCulture::~PlayerCulture() {
+    throw "TODO: reconstruct 0x2a71590";
+}
+// XP2 pending 0x2a718a0
+GameCore::Player::Culture & c6::civics::PlayerCulture::operator=(const GameCore::Player::Culture & rhs) {
+    throw "TODO: reconstruct 0x2a718a0";
+}
+// XP2 pending 0x2a75ba0
+bool c6::civics::PlayerCulture::DoesLockExist(GameCore::PolicyTypes ePolicy) const {
+    throw "TODO: reconstruct 0x2a75ba0";
+}
+// XP2 pending 0x2a75bb0
+bool c6::civics::PlayerCulture::DoesLockExist(GameCore::GovernmentTypes eGovernment) const {
+    throw "TODO: reconstruct 0x2a75bb0";
+}
+// XP2 pending 0x2a76420
+const char * c6::civics::PlayerCulture::GetTypeName(GameCore::PolicyTypes ePolicy) {
+    throw "TODO: reconstruct 0x2a76420";
+}
+// XP2 pending 0x2a76450
+const char * c6::civics::PlayerCulture::GetTypeName(GameCore::GovernmentTypes eGovernment) {
+    throw "TODO: reconstruct 0x2a76450";
+}
+// XP2 pending 0x2a76480
+const char * c6::civics::PlayerCulture::GetTypeName(GameCore::CivicTypes eCivic) {
+    throw "TODO: reconstruct 0x2a76480";
+}
+// XP2 pending 0x2a78050
+bool c6::civics::PlayerCulture::HasCivicsFor(GameCore::BuildingTypes building) const {
+    throw "TODO: reconstruct 0x2a78050";
+}
+// XP2 pending 0x2a78250
+bool c6::civics::PlayerCulture::HasCivicsFor(GameCore::DistrictTypes district) const {
+    throw "TODO: reconstruct 0x2a78250";
+}
+// XP2 pending 0x2a783c0
+GameCore::CivicTypes c6::civics::PlayerCulture::FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const {
+    throw "TODO: reconstruct 0x2a783c0";
+}
+// XP2 pending 0x2a78410
+void c6::civics::PlayerCulture::SetFeatureModifiedUnlock(GameCore::FeatureTypes eFeature, GameCore::CivicTypes eCivic) {
+    throw "TODO: reconstruct 0x2a78410";
+}
+// XP2 pending 0x2a7b700
+Localization::String c6::civics::PlayerCulture::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2a7b700";
+}
+// XP2 pending 0x2a79b40
+bool c6::civics::PlayerCulture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
+    throw "TODO: reconstruct 0x2a79b40";
+}
+// XP2 pending 0x2a79ed0
+Localization::String c6::civics::PlayerCulture::GetTourismTooltipAt(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x2a79ed0";
+}
+// XP2 pending 0x2a79f20
+int c6::civics::PlayerCulture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const {
+    throw "TODO: reconstruct 0x2a79f20";
+}
+// XP2 pending 0x2a7bee0
+bool c6::civics::PlayerCulture::HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::Player::CityID * pCityId, GameCore::BuildingTypes * pBuilding, int * pSlot) const {
+    throw "TODO: reconstruct 0x2a7bee0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::GreatWorkObjectTourismModifier
+// XP2 pending 0x2a81ca0
+AutoVariableString c6::civics::GreatWorkObjectTourismModifier::toString() const {
+    throw "TODO: reconstruct 0x2a81ca0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::Queue<GameCore::CivicTypes, 4>
+// XP2 pending 0x21dffa0
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::~Queue() {
+    throw "TODO: reconstruct 0x21dffa0";
+}
+// XP2 pending 0x2a8a9e0
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::operator=(GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &&) {
+    throw "TODO: reconstruct 0x2a8a9e0";
+}
+// XP2 pending 0x2a98820
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::operator=(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &) {
+    throw "TODO: reconstruct 0x2a98820";
+}
+// XP2 pending 0x21dfdf0
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Queue() {
+    throw "TODO: reconstruct 0x21dfdf0";
+}
+// XP2 pending 0x2b59710
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Queue(const GameCore::CivicTypes * pkArray, uint uiSize) {
+    throw "TODO: reconstruct 0x2b59710";
+}
+// XP2 pending 0x2a80500
+const GameCore::CivicTypes * GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::GetAt(uint uiIndex) const {
+    throw "TODO: reconstruct 0x2a80500";
+}
+// XP2 pending 0x2a9a1e0
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Find(const GameCore::CivicTypes & cmp) const {
+    throw "TODO: reconstruct 0x2a9a1e0";
+}
+// XP2 pending 0x2a80530
+bool GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Contains(const GameCore::CivicTypes & cmp) const {
+    throw "TODO: reconstruct 0x2a80530";
+}
+// XP2 pending 0x2036540
+const GameCore::CivicTypes * GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Front() const {
+    throw "TODO: reconstruct 0x2036540";
+}
+// XP2 pending 0x21dfe30
+GameCore::CivicTypes * GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Front() {
+    throw "TODO: reconstruct 0x21dfe30";
+}
+// XP2 pending 0x27cb440
+uint GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::GetSize() const {
+    throw "TODO: reconstruct 0x27cb440";
+}
+// XP2 pending 0x21dfe20
+bool GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::IsEmpty() const {
+    throw "TODO: reconstruct 0x21dfe20";
+}
+// XP2 pending 0x2a8a850
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Begin() const {
+    throw "TODO: reconstruct 0x2a8a850";
+}
+// XP2 pending 0x2a8a860
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::End() const {
+    throw "TODO: reconstruct 0x2a8a860";
+}
+// XP2 pending 0x2a80190
+void GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::Clear() {
+    throw "TODO: reconstruct 0x2a80190";
+}
+// XP2 pending 0x21dfe90
+void GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::PopFront() {
+    throw "TODO: reconstruct 0x21dfe90";
+}
+// XP2 pending 0x203b970
+void GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::PushBack(const GameCore::CivicTypes & kNode) {
+    throw "TODO: reconstruct 0x203b970";
+}
+// XP2 pending 0x2a806c0
+void GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::PushBack(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & kArray) {
+    throw "TODO: reconstruct 0x2a806c0";
+}
+// XP2 pending 0x2a805b0
+void GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::PushFront(const GameCore::CivicTypes & kNode) {
+    throw "TODO: reconstruct 0x2a805b0";
+}
+// XP2 pending 0x2a807b0
+void GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::PushFront(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & kArray) {
+    throw "TODO: reconstruct 0x2a807b0";
+}
+// XP2 pending 0x2a80640
+bool GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::operator!=(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & rhs) const {
+    throw "TODO: reconstruct 0x2a80640";
+}
+// XP2 pending 0x2a8a900
+AutoVariableString GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::toString() const {
+    throw "TODO: reconstruct 0x2a8a900";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>
+// XP2 pending 0x297ae90
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x297ae90";
+}
+// XP2 pending 0x297b030
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x297b030";
+}
+// XP2 pending 0x297b010
+const GameCore::CivicTypes & GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::GetElement(unsigned int iIndex) const {
+    throw "TODO: reconstruct 0x297b010";
+}
+// XP2 pending 0x297b020
+void GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::SetWeight(unsigned int iIndex, int iWeight) {
+    throw "TODO: reconstruct 0x297b020";
+}
+// XP2 pending 0x2980620
+int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::GetTotalWeight() {
+    throw "TODO: reconstruct 0x2980620";
+}
+// XP2 pending 0x297aec0
+unsigned int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::push_back(const GameCore::CivicTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x297aec0";
+}
+// XP2 pending 0x2c99490
+void GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::clear() {
+    throw "TODO: reconstruct 0x2c99490";
+}
+// XP2 pending 0x297aea0
+int GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x297aea0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement
+// XP2 pending 0x2980280
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x2980280";
+}
+// XP2 pending 0x2980400
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x2980400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddCultureBombTrigger
+// XP2 pending 0x2430e50
+c6::civics::AddCultureBombTrigger::~AddCultureBombTrigger() {
+    throw "TODO: reconstruct 0x2430e50";
+}
+// XP2 pending 0x2468ff0
+c6::civics::AddCultureBombTrigger::AddCultureBombTrigger() {
+    throw "TODO: reconstruct 0x2468ff0";
+}
+// XP2 pending 0x23439e0
+const char * c6::civics::AddCultureBombTrigger::GetTypeName() {
+    throw "TODO: reconstruct 0x23439e0";
+}
+// XP2 pending 0x23439f0
+void c6::civics::AddCultureBombTrigger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23439f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AllDistrictsCultureBomb
+// XP2 pending 0x2438720
+c6::civics::AllDistrictsCultureBomb::~AllDistrictsCultureBomb() {
+    throw "TODO: reconstruct 0x2438720";
+}
+// XP2 pending 0x2616910
+c6::civics::AllDistrictsCultureBomb::AllDistrictsCultureBomb() {
+    throw "TODO: reconstruct 0x2616910";
+}
+// XP2 pending 0x23d8ac0
+const char * c6::civics::AllDistrictsCultureBomb::GetTypeName() {
+    throw "TODO: reconstruct 0x23d8ac0";
+}
+// XP2 pending 0x23d8ad0
+void c6::civics::AllDistrictsCultureBomb::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8ad0";
+}
+#endif // XP2 scaffold

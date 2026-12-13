@@ -431,3 +431,59 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityBuiltMomentDispatcher
+// XP2 test 0x29ef810
+void test_0x29ef810() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ef810";
+}
+// XP2 test 0x29ed5d0
+void test_0x29ed5d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed5d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityPopulationChangedMomentDispatcher
+// XP2 test 0x29f01e0
+void test_0x29f01e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f01e0";
+}
+// XP2 test 0x29ed610
+void test_0x29ed610() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed610";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CityTransferredMomentDispatcher
+// XP2 test 0x29f07b0
+void test_0x29f07b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f07b0";
+}
+// XP2 test 0x29ed650
+void test_0x29ed650() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed650";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::DisloyalCityKeptMomentDispatcher
+// XP2 test 0x29f1510
+void test_0x29f1510() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f1510";
+}
+// XP2 test 0x29ed6f0
+void test_0x29ed6f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed6f0";
+}
+#endif // XP2 scaffold

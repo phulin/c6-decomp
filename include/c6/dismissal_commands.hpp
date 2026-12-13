@@ -76,6 +76,19 @@ struct CityLevyUnitsInTerritory {
     bool Apply(State&, const found_city::Record&) const;
     bool Remove(const found_city::Record&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityLevyUnitsInTerritory
+public:
+    // XP2 declaration 0x2433be0
+    virtual ~CityLevyUnitsInTerritory();  // virtual slot 0
+    // XP2 declaration 0x24d2a70
+    CityLevyUnitsInTerritory();
+    // XP2 declaration 0x235eec0
+    static const char * GetTypeName();
+    // XP2 declaration 0x235eed0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct Delete final : BaseHandler {
@@ -89,6 +102,13 @@ struct Delete final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
     void Start(Unit*);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Delete
+public:
+    // XP2 declaration 0x2d7fc80
+    virtual ~Delete();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct Unlevy final : BaseHandler {
@@ -103,6 +123,13 @@ struct Unlevy final : BaseHandler {
     bool CanStart(const Unit*) const;
     void Start(Actor&, const Command&) override;
     void Start(Actor*, const Command&);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Unlevy
+public:
+    // XP2 declaration 0x2d91790
+    virtual ~Unlevy();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::dismissal_commands

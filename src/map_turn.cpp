@@ -609,3 +609,147 @@ PlotCoord RiverManager::GetFloodplainLocation(Id type) const {
 
 } // namespace map_turn
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Feature::Manager
+// XP2 pending 0x2dd9aa0
+GameCore::Map::Feature::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2dd9aa0";
+}
+// XP2 pending 0x2dd9b30
+GameCore::Map::Feature::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2dd9b30";
+}
+// XP2 pending 0x2dd2a50
+const GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Get() {
+    throw "TODO: reconstruct 0x2dd2a50";
+}
+// XP2 pending 0x2dd2a70
+const GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2dd2a70";
+}
+// XP2 pending 0x2dd2a90
+const GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2dd2a90";
+}
+// XP2 pending 0x2dd2ab0
+GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Edit() {
+    throw "TODO: reconstruct 0x2dd2ab0";
+}
+// XP2 pending 0x2dd2ad0
+GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2dd2ad0";
+}
+// XP2 pending 0x2dd2af0
+GameCore::Map::Feature::Manager & GameCore::Map::Feature::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    throw "TODO: reconstruct 0x2dd2af0";
+}
+// XP2 pending 0x2dd2b10
+void GameCore::Map::Feature::Manager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2dd2b10";
+}
+// XP2 pending 0x2dd2b80
+GameCore::Map::Feature::Manager * GameCore::Map::Feature::Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2dd2b80";
+}
+// XP2 pending 0x2dd2c00
+GameCore::Map::Feature::Manager::Manager(GameCore::Map::IInstance * pkParent) {
+    throw "TODO: reconstruct 0x2dd2c00";
+}
+// XP2 pending 0x2dd91a0
+const GameCore::XP2::Map::Instance & GameCore::Map::Feature::Manager::GetParent() const {
+    throw "TODO: reconstruct 0x2dd91a0";
+}
+// XP2 pending 0x2dd2fd0
+bool GameCore::Map::Feature::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
+    throw "TODO: reconstruct 0x2dd2fd0";
+}
+// XP2 pending 0x2dd35a0
+bool GameCore::Map::Feature::Manager::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2dd35a0";
+}
+// XP2 pending 0x2dd54e0
+void GameCore::Map::Feature::Manager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded) {
+    throw "TODO: reconstruct 0x2dd54e0";
+}
+// XP2 pending 0x2dd6060
+Localization::String GameCore::Map::Feature::Manager::GetVolcanoName(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x2dd6060";
+}
+// XP2 pending 0x2dd61b0
+Localization::String GameCore::Map::Feature::Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+    throw "TODO: reconstruct 0x2dd61b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Feature::NaturalWonderVolcano
+// XP2 pending 0x2dd9760
+c6::world::NaturalWonderVolcano::NaturalWonderVolcano() {
+    throw "TODO: reconstruct 0x2dd9760";
+}
+// XP2 pending 0x2dd9810
+c6::world::NaturalWonderVolcano::~NaturalWonderVolcano() {
+    throw "TODO: reconstruct 0x2dd9810";
+}
+// XP2 pending 0x2dd9a60
+c6::world::NaturalWonderVolcano::~NaturalWonderVolcano() {
+    throw "TODO: reconstruct 0x2dd9a60";
+}
+// XP2 pending 0x2dde5f0
+c6::world::NaturalWonderVolcano::NaturalWonderVolcano(GameCore::Map::Feature::NaturalWonderVolcano &&) {
+    throw "TODO: reconstruct 0x2dde5f0";
+}
+// XP2 pending 0x2dde7a0
+GameCore::Map::Feature::NaturalWonderVolcano & c6::world::NaturalWonderVolcano::operator=(GameCore::Map::Feature::NaturalWonderVolcano &&) {
+    throw "TODO: reconstruct 0x2dde7a0";
+}
+// XP2 pending 0x2de22d0
+GameCore::Map::Feature::NaturalWonderVolcano & c6::world::NaturalWonderVolcano::operator=(const GameCore::Map::Feature::NaturalWonderVolcano &) {
+    throw "TODO: reconstruct 0x2de22d0";
+}
+// XP2 pending 0x2de2640
+c6::world::NaturalWonderVolcano::NaturalWonderVolcano(const GameCore::Map::Feature::NaturalWonderVolcano &) {
+    throw "TODO: reconstruct 0x2de2640";
+}
+// XP2 pending 0x2dd99d0
+AutoVariableString c6::world::NaturalWonderVolcano::toString() const {
+    throw "TODO: reconstruct 0x2dd99d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Feature::Volcano
+// XP2 pending 0x2dd9250
+c6::world::Volcano::Volcano() {
+    throw "TODO: reconstruct 0x2dd9250";
+}
+// XP2 pending 0x2dd9430
+c6::world::Volcano::~Volcano() {
+    throw "TODO: reconstruct 0x2dd9430";
+}
+// XP2 pending 0x2dd9a20
+c6::world::Volcano::~Volcano() {
+    throw "TODO: reconstruct 0x2dd9a20";
+}
+// XP2 pending 0x2ddcd40
+c6::world::Volcano::Volcano(GameCore::Map::Feature::Volcano &&) {
+    throw "TODO: reconstruct 0x2ddcd40";
+}
+// XP2 pending 0x2ddd1c0
+GameCore::Map::Feature::Volcano & c6::world::Volcano::operator=(GameCore::Map::Feature::Volcano &&) {
+    throw "TODO: reconstruct 0x2ddd1c0";
+}
+// XP2 pending 0x2de2bf0
+c6::world::Volcano::Volcano(const GameCore::Map::Feature::Volcano &) {
+    throw "TODO: reconstruct 0x2de2bf0";
+}
+// XP2 pending 0x2de2e00
+GameCore::Map::Feature::Volcano & c6::world::Volcano::operator=(const GameCore::Map::Feature::Volcano &) {
+    throw "TODO: reconstruct 0x2de2e00";
+}
+// XP2 pending 0x2dd9940
+AutoVariableString c6::world::Volcano::toString() const {
+    throw "TODO: reconstruct 0x2dd9940";
+}
+#endif // XP2 scaffold

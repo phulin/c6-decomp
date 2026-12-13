@@ -50,6 +50,41 @@ struct AdjustPlayerValidBuilding final : modifiers::BaseEffect {
     bool Remove(const modifiers::Object&) override;
     bool Apply(BuildingOverrides&) const;
     bool Remove(BuildingOverrides&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerValidBuilding
+public:
+    // XP2 declaration 0x2432610
+    virtual ~AdjustPlayerValidBuilding();  // virtual slot 0
+    // XP2 declaration 0x2352050
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::city_transfer
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Buildings::Shared::Instance
+namespace GameCore::Rules::Buildings::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26ac030
+    Instance();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Cities::Shared::Instance
+namespace GameCore::Rules::Cities::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26ac210
+    Instance();
+    // XP2 declaration 0x26ac590
+    static const GameCore::City::Instance * GetNearestPlayerCity(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation, int iMaxDistance);
+};
+}
+#endif // XP2 scaffold

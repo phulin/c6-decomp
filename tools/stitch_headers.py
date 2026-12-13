@@ -3,6 +3,7 @@
 This is an indexer only: it never edits C++ files.  Each result points just
 before the closing brace of an existing class definition.
 """
+from collections import Counter
 import csv
 import re
 from pathlib import Path
@@ -108,7 +109,7 @@ def _owner(implementation):
     return match.group(1) if match else None
 
 
-def locate(root):
+def locate(root, *, details=False):
     """Return native qualified owner -> (relative path, insertion byte offset).
 
     Only exact RVA joins between target/classes/methods.tsv and docs/functions
@@ -131,7 +132,7 @@ def locate(root):
     for rva, old in methods.items():
         actual = {x for x in impls.get(rva, ()) if x}
         if len(old) == 1 and len(actual) == 1:
-            anchors.setdefault(old[0], set()).add(next(iter(actual)))
+            anchors.setdefault(old[0], []).append(next(iter(actual)))
     definitions = {}
     for folder, suffix in ((root / "include/c6", ".hpp"), (root / "src", ".cpp")):
         for path in sorted(folder.glob("*" + suffix)):
@@ -141,14 +142,28 @@ def locate(root):
                 definitions.setdefault(name, []).append((file, close))
     result = {}
     for owner, actual_owners in anchors.items():
-        # Multiple native methods can be folded into distinct simulator
-        # components. We only return an owner when the exact anchors agree.
-        if len(actual_owners) != 1:
+        # Explicit project-level homes for native instances split across adapters.
+        primary = {
+            "GameCore::Game::Instance": "c6::Game",
+            "GameCore::City::Instance": "c6::found_city::Record",
+            "GameCore::Unit::Instance": "c6::initialization::StartingUnit",
+            "GameCore::Map::Instance": "c6::map::Instance",
+            "GameCore::Player::Instance": "c6::initialization::Player",
+            "GameCore::Boost::Manager": "c6::research::BoostManager",
+            "GameEffects::GameEventHandler": "c6::modifiers::GameEventHandler",
+            "GameCore::Reporting::Notification::Instance": "c6::Notification",
+        }
+        votes = Counter(actual_owners)
+        actual_owner, weight = votes.most_common(1)[0]
+        if owner in primary and details:
+            actual_owner = primary[owner]
+        elif len(votes) > 1 and (not details or weight < 3 or weight * 2 <= len(actual_owners)):
             continue
-        actual_owner = next(iter(actual_owners))
         hits = definitions.get(actual_owner, ())
+        if details and actual_owner == "c6::Game":
+            hits = [hit for hit in hits if hit[0] == "include/c6/game.hpp"]
         if len(hits) == 1:
-            result[owner] = hits[0]
+            result[owner] = (*hits[0], actual_owner) if details else hits[0]
     return result
 
 

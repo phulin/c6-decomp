@@ -222,3 +222,199 @@ void RequestPlayerOperation(const Cache& cache, const Manager& manager, Operatio
 }
 
 } // namespace c6::player_operations
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Player::Manager
+// XP2 pending 0x2763c20
+c6::player_operations::Cache::~Cache() {
+    throw "TODO: reconstruct 0x2763c20";
+}
+// XP2 pending 0x27e36e0
+c6::player_operations::Cache::Cache() {
+    throw "TODO: reconstruct 0x27e36e0";
+}
+// XP2 pending 0x27e39b0
+void c6::player_operations::Cache::Initialize(const GameCore::Player::Manager * pkManager, bool bInitializeChildObjects) {
+    throw "TODO: reconstruct 0x27e39b0";
+}
+// XP2 pending 0x27e3ce0
+void c6::player_operations::Cache::Uninitialize() {
+    throw "TODO: reconstruct 0x27e3ce0";
+}
+// XP2 pending 0x27d3390
+bool c6::player_operations::Cache::IsInitialized() const {
+    throw "TODO: reconstruct 0x27d3390";
+}
+// XP2 pending 0x27e3e30
+void c6::player_operations::Cache::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
+    throw "TODO: reconstruct 0x27e3e30";
+}
+// XP2 pending 0x27e4100
+void c6::player_operations::Cache::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
+    throw "TODO: reconstruct 0x27e4100";
+}
+// XP2 pending 0x27e4120
+void c6::player_operations::Cache::Update(const GameCore::Cache::Player::EventStream::PlayerInitializationEntry & kEventData, bool bUpdateChildObjects) {
+    throw "TODO: reconstruct 0x27e4120";
+}
+// XP2 pending 0x27e3cd0
+void c6::player_operations::Cache::InitializeLists() {
+    throw "TODO: reconstruct 0x27e3cd0";
+}
+// XP2 pending 0x2715d10
+bool c6::player_operations::Cache::IsValid(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2715d10";
+}
+// XP2 pending 0x27e41e0
+bool c6::player_operations::Cache::IsAlive(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27e41e0";
+}
+// XP2 pending 0x27e4220
+bool c6::player_operations::Cache::IsBarbarian(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27e4220";
+}
+// XP2 pending 0x27e4260
+bool c6::player_operations::Cache::IsMajor(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27e4260";
+}
+// XP2 pending 0x27e42a0
+bool c6::player_operations::Cache::IsMinor(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27e42a0";
+}
+// XP2 pending 0x2722890
+GameCore::PlayerTypes c6::player_operations::Cache::GetLocalPlayer() const {
+    throw "TODO: reconstruct 0x2722890";
+}
+// XP2 pending 0x27228a0
+GameCore::PlayerTypes c6::player_operations::Cache::GetLocalObserver() const {
+    throw "TODO: reconstruct 0x27228a0";
+}
+// XP2 pending 0x27228b0
+bool c6::player_operations::Cache::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x27228b0";
+}
+// XP2 pending 0x27228e0
+GameCore::Cache::Player::Instance & c6::player_operations::Cache::EditPlayer(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x27228e0";
+}
+// XP2 pending 0x2715c90
+const GameCore::Cache::Player::Instance * c6::player_operations::Cache::GetValidPlayer(GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2715c90";
+}
+// XP2 pending 0x27e44f0
+GameCore::Cache::Player::Instance * c6::player_operations::Cache::EditValidPlayer(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x27e44f0";
+}
+// XP2 pending 0x278a430
+const GameCore::Cache::Player::List & c6::player_operations::Cache::GetAlive() const {
+    throw "TODO: reconstruct 0x278a430";
+}
+// XP2 pending 0x2717a60
+const GameCore::Cache::Player::IDList & c6::player_operations::Cache::GetAliveIDs() const {
+    throw "TODO: reconstruct 0x2717a60";
+}
+// XP2 pending 0x278a3d0
+const GameCore::Cache::Player::List & c6::player_operations::Cache::GetWasEverAlive() const {
+    throw "TODO: reconstruct 0x278a3d0";
+}
+// XP2 pending 0x27a3090
+const GameCore::Cache::Player::IDList & c6::player_operations::Cache::GetWasEverAliveIDs() const {
+    throw "TODO: reconstruct 0x27a3090";
+}
+// XP2 pending 0x27a6480
+const GameCore::Cache::Player::List & c6::player_operations::Cache::GetAliveMajors() const {
+    throw "TODO: reconstruct 0x27a6480";
+}
+// XP2 pending 0x27a6490
+const GameCore::Cache::Player::IDList & c6::player_operations::Cache::GetAliveMajorIDs() const {
+    throw "TODO: reconstruct 0x27a6490";
+}
+// XP2 pending 0x27a64a0
+const GameCore::Cache::Player::List & c6::player_operations::Cache::GetWasEverAliveMajors() const {
+    throw "TODO: reconstruct 0x27a64a0";
+}
+// XP2 pending 0x27a64b0
+const GameCore::Cache::Player::IDList & c6::player_operations::Cache::GetWasEverAliveMajorIDs() const {
+    throw "TODO: reconstruct 0x27a64b0";
+}
+// XP2 pending 0x27a64c0
+const GameCore::Cache::Player::List & c6::player_operations::Cache::GetAliveMinors() const {
+    throw "TODO: reconstruct 0x27a64c0";
+}
+// XP2 pending 0x27a64d0
+const GameCore::Cache::Player::IDList & c6::player_operations::Cache::GetAliveMinorIDs() const {
+    throw "TODO: reconstruct 0x27a64d0";
+}
+// XP2 pending 0x27a64e0
+const GameCore::Cache::Player::List & c6::player_operations::Cache::GetAliveBarbarians() const {
+    throw "TODO: reconstruct 0x27a64e0";
+}
+// XP2 pending 0x27a64f0
+const GameCore::Cache::Player::IDList & c6::player_operations::Cache::GetAliveBarbarianIDs() const {
+    throw "TODO: reconstruct 0x27a64f0";
+}
+// XP2 pending 0x27a6570
+int c6::player_operations::Cache::GetAliveMajorsCount() const {
+    throw "TODO: reconstruct 0x27a6570";
+}
+// XP2 pending 0x27a6590
+int c6::player_operations::Cache::GetAliveMinorsCount() const {
+    throw "TODO: reconstruct 0x27a6590";
+}
+// XP2 pending 0x27a65a0
+int c6::player_operations::Cache::GetAliveBarbariansCount() const {
+    throw "TODO: reconstruct 0x27a65a0";
+}
+// XP2 pending 0x27a6580
+int c6::player_operations::Cache::GetWasEverAliveMajorsCount() const {
+    throw "TODO: reconstruct 0x27a6580";
+}
+// XP2 pending 0x27a6560
+int c6::player_operations::Cache::GetWasEverAliveCount() const {
+    throw "TODO: reconstruct 0x27a6560";
+}
+// XP2 pending 0x27f5e50
+const int * c6::player_operations::Cache::GetPlayerToIndex() const {
+    throw "TODO: reconstruct 0x27f5e50";
+}
+// XP2 pending 0x279b5c0
+const GameCore::PlayerTypes * c6::player_operations::Cache::GetPlayerToID() const {
+    throw "TODO: reconstruct 0x279b5c0";
+}
+// XP2 pending 0x27e42e0
+GameCore::Cache::Player::Manager & c6::player_operations::Cache::GetInstance() {
+    throw "TODO: reconstruct 0x27e42e0";
+}
+// XP2 pending 0x27e3910
+void c6::player_operations::Cache::ClearLists() {
+    throw "TODO: reconstruct 0x27e3910";
+}
+// XP2 pending 0x27e3f00
+void c6::player_operations::Cache::UpdateLists() {
+    throw "TODO: reconstruct 0x27e3f00";
+}
+// XP2 pending 0x27e3b10
+GameCore::Cache::Player::Instance * c6::player_operations::Cache::AllocateInstance(GameCore::PlayerTypes eID) {
+    throw "TODO: reconstruct 0x27e3b10";
+}
+// XP2 pending 0x27e3d80
+void c6::player_operations::Cache::DeallocateInstance(GameCore::PlayerTypes eID, GameCore::Cache::Player::Instance * pkInstance) {
+    throw "TODO: reconstruct 0x27e3d80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::PlayerOperation
+// XP2 pending 0x203b5f0
+c6::player_operations::Message::~Message() {
+    throw "TODO: reconstruct 0x203b5f0";
+}
+// XP2 pending 0x2d26f10
+c6::player_operations::Message::~Message() {
+    throw "TODO: reconstruct 0x2d26f10";
+}
+// XP2 pending 0x2d26de0
+void c6::player_operations::Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d26de0";
+}
+#endif // XP2 scaffold

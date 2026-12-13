@@ -102,6 +102,42 @@ private:
     Id pillage_district(Id plot, Id& owner, bool specified);
     std::span<const initialization::Occupant> occupants(Id plot) const;
     bool damage_unit(StartingUnit&, Id plot, Id event, Id& owner, Id amount, bool specified);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::RandomEvents
+public:
+    // XP2 declaration 0x2a0f280
+    // XP2 declaration 0x2a0f2e0
+    virtual ~Manager();  // virtual slot 0
+    // No separate body
+    Manager(const GameCore::Game::RandomEvents &);
+    // No separate body
+    GameCore::Game::RandomEvents & operator=(const GameCore::Game::RandomEvents &);
+    // XP2 declaration 0x2cb7340
+    GameCore::FixedPoint GetStormPercentChance() const;
+    // XP2 declaration 0x2cb7360
+    GameCore::FixedPoint GetDroughtPercentChance() const;
+    // XP2 declaration 0x2cb73c0
+    GameCore::FixedPoint GetFirePercentChance() const;
+    // XP2 declaration 0x2cb7380
+    GameCore::FixedPoint GetFloodPercentChance() const;
+    // XP2 declaration 0x2cb73a0
+    GameCore::FixedPoint GetEruptionPercentChance() const;
+    // XP2 declaration 0x2cb73e0
+    GameCore::FixedPoint GetStormClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7400
+    GameCore::FixedPoint GetDroughtClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7460
+    GameCore::FixedPoint GetFireClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7420
+    GameCore::FixedPoint GetFloodClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7440
+    GameCore::FixedPoint GetEruptionClimateIncreasedChance() const;
+private:
+    // XP2 declaration 0x2a0f720
+    void LogPossibleEvents(GameCore::RealismSettingTypes eRealism);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::disaster_damage

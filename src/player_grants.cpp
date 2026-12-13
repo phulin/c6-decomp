@@ -259,3 +259,127 @@ bool AdjustAdditionalPillaging::Remove(Grants& target) const {
     return true;
 }
 } // namespace c6::player_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddPlayerProjectAvailability
+// XP2 pending 0x2430ed0
+c6::player_effects::AddPlayerProjectAvailability::~AddPlayerProjectAvailability() {
+    throw "TODO: reconstruct 0x2430ed0";
+}
+// XP2 pending 0x246a560
+c6::player_effects::AddPlayerProjectAvailability::AddPlayerProjectAvailability() {
+    throw "TODO: reconstruct 0x246a560";
+}
+// XP2 pending 0x2344080
+const char * c6::player_effects::AddPlayerProjectAvailability::GetTypeName() {
+    throw "TODO: reconstruct 0x2344080";
+}
+// XP2 pending 0x2344090
+void c6::player_effects::AddPlayerProjectAvailability::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2344090";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAdditionalPillaging
+// XP2 pending 0x2437300
+c6::player_effects::AdjustAdditionalPillaging::~AdjustAdditionalPillaging() {
+    throw "TODO: reconstruct 0x2437300";
+}
+// XP2 pending 0x25e2900
+c6::player_effects::AdjustAdditionalPillaging::AdjustAdditionalPillaging() {
+    throw "TODO: reconstruct 0x25e2900";
+}
+// XP2 pending 0x23cccc0
+const char * c6::player_effects::AdjustAdditionalPillaging::GetTypeName() {
+    throw "TODO: reconstruct 0x23cccc0";
+}
+// XP2 pending 0x23cccd0
+void c6::player_effects::AdjustAdditionalPillaging::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cccd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustImprovementGoodyHut
+// XP2 pending 0x2431ea0
+c6::player_effects::AdjustImprovementGoodyHut::~AdjustImprovementGoodyHut() {
+    throw "TODO: reconstruct 0x2431ea0";
+}
+// XP2 pending 0x24900c0
+c6::player_effects::AdjustImprovementGoodyHut::AdjustImprovementGoodyHut() {
+    throw "TODO: reconstruct 0x24900c0";
+}
+// XP2 pending 0x234d620
+const char * c6::player_effects::AdjustImprovementGoodyHut::GetTypeName() {
+    throw "TODO: reconstruct 0x234d620";
+}
+// XP2 pending 0x234d630
+void c6::player_effects::AdjustImprovementGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234d630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerAddChopYield
+// XP2 pending 0x2437c00
+c6::player_effects::AdjustPlayerAddChopYield::~AdjustPlayerAddChopYield() {
+    throw "TODO: reconstruct 0x2437c00";
+}
+// XP2 pending 0x25f9ed0
+c6::player_effects::AdjustPlayerAddChopYield::AdjustPlayerAddChopYield() {
+    throw "TODO: reconstruct 0x25f9ed0";
+}
+// XP2 pending 0x23d2440
+const char * c6::player_effects::AdjustPlayerAddChopYield::GetTypeName() {
+    throw "TODO: reconstruct 0x23d2440";
+}
+// XP2 pending 0x23d2450
+void c6::player_effects::AdjustPlayerAddChopYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d2450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerBanChop
+// XP2 pending 0x2437c60
+c6::player_effects::AdjustPlayerBanChop::~AdjustPlayerBanChop() {
+    throw "TODO: reconstruct 0x2437c60";
+}
+// XP2 pending 0x25faed0
+c6::player_effects::AdjustPlayerBanChop::AdjustPlayerBanChop() {
+    throw "TODO: reconstruct 0x25faed0";
+}
+// XP2 pending 0x23d2720
+const char * c6::player_effects::AdjustPlayerBanChop::GetTypeName() {
+    throw "TODO: reconstruct 0x23d2720";
+}
+// XP2 pending 0x23d2730
+void c6::player_effects::AdjustPlayerBanChop::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d2730";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerValidImprovement
+// XP2 pending 0x2432630
+c6::player_effects::AdjustPlayerValidImprovement::~AdjustPlayerValidImprovement() {
+    throw "TODO: reconstruct 0x2432630";
+}
+// XP2 pending 0x2432660
+c6::player_effects::AdjustPlayerValidImprovement::~AdjustPlayerValidImprovement() {
+    throw "TODO: reconstruct 0x2432660";
+}
+// XP2 pending 0x24a37e0
+c6::player_effects::AdjustPlayerValidImprovement::AdjustPlayerValidImprovement() {
+    throw "TODO: reconstruct 0x24a37e0";
+}
+// XP2 pending 0x2352150
+const char * c6::player_effects::AdjustPlayerValidImprovement::GetTypeName() {
+    throw "TODO: reconstruct 0x2352150";
+}
+// XP2 pending 0x2352160
+void c6::player_effects::AdjustPlayerValidImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2352160";
+}
+#endif // XP2 scaffold

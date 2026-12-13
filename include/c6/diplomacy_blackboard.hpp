@@ -32,6 +32,17 @@ struct DiplomaticModifierTracker {
     [[nodiscard]] Int Visibility() const;
     [[nodiscard]] bool IsActive() const;
     [[nodiscard]] const std::string& GetName() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DiplomaticModifierTracker
+public:
+    // XP2 declaration 0x2ac9cd0
+    ~DiplomaticModifierTracker();
+    // XP2 declaration 0x2aca960  stock constructor
+    DiplomaticModifierTracker(const GameCore::Player::DiplomaticModifierTracker &);
+    // XP2 declaration 0x2adae60
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct DiplomacyBlackboard {
@@ -91,6 +102,26 @@ struct DiplomacyBlackboard {
     Slots<Int> broken_promises{}, broken_promise_count{}, broken_pledge_count{};
     Slots<Int> kept_promises{}, kept_pledges{}, no_promises{}, no_pledges{};
     Slots<Int> first_impressions{}, one_sided_trade{};
+
+#if 0 // XP2 scaffold
+// GameCore::Player::DiplomacyBlackboard
+public:
+    // XP2 declaration 0x2ac9b00
+    ~DiplomacyBlackboard();
+    // XP2 declaration 0x2ac9de0
+    GameCore::Player::DiplomacyBlackboard & operator=(GameCore::Player::DiplomacyBlackboard &&);
+    // No separate body
+    GameCore::Player::Instance & EditPlayer();
+    // XP2 declaration 0x2ada980
+    AutoVariableString toString() const;
+private:
+    // XP2 declaration 0x2adb910
+    void LogModifierActivation(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint value, GameCore::FixedPoint max, GameCore::FixedPoint accumulateAmount, int accumulateTurns, int cooldownTurns, GameCore::FixedPoint reduction);
+    // XP2 declaration 0x2adbe10
+    void LogModifierUpdate(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint newValue);
+    // XP2 declaration 0x2adbb90
+    void LogModifierDeactivation(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::diplomacy

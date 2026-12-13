@@ -632,3 +632,95 @@ void Cities::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
 }
 
 } // namespace c6::deals
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::Captive
+// XP2 pending 0x2c6dc50
+c6::deals::Captive::~Captive() {
+    throw "TODO: reconstruct 0x2c6dc50";
+}
+// XP2 pending 0x2c6dc60
+c6::deals::Captive::~Captive() {
+    throw "TODO: reconstruct 0x2c6dc60";
+}
+// XP2 pending 0x2c6e460
+const char * c6::deals::Captive::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c6e460";
+}
+// XP2 pending 0x2c6e390
+const char * c6::deals::Captive::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c6e390";
+}
+// XP2 pending 0x2c6e450
+const char * c6::deals::Captive::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c6e450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::Cities
+// XP2 pending 0x2c6e5c0
+c6::deals::Cities::~Cities() {
+    throw "TODO: reconstruct 0x2c6e5c0";
+}
+// XP2 pending 0x2c6e5d0
+c6::deals::Cities::~Cities() {
+    throw "TODO: reconstruct 0x2c6e5d0";
+}
+// XP2 pending 0x2c6e970
+const char * c6::deals::Cities::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c6e970";
+}
+// XP2 pending 0x2c6f800
+const char * c6::deals::Cities::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c6f800";
+}
+// XP2 pending 0x2c6f830
+const char * c6::deals::Cities::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c6f830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::Favor
+// XP2 pending 0x2c70450
+c6::deals::Favor::~Favor() {
+    throw "TODO: reconstruct 0x2c70450";
+}
+// XP2 pending 0x2c70400
+const char * c6::deals::Favor::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c70400";
+}
+// XP2 pending 0x2c702b0
+const char * c6::deals::Favor::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c702b0";
+}
+// XP2 pending 0x2c702e0
+const char * c6::deals::Favor::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c702e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Deal::Item::GreatWork
+// XP2 pending 0x2c71110
+c6::deals::GreatWork::~GreatWork() {
+    throw "TODO: reconstruct 0x2c71110";
+}
+// XP2 pending 0x2c71120
+c6::deals::GreatWork::~GreatWork() {
+    throw "TODO: reconstruct 0x2c71120";
+}
+// XP2 pending 0x2c71c30
+const char * c6::deals::GreatWork::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    throw "TODO: reconstruct 0x2c71c30";
+}
+// XP2 pending 0x2c71b40
+const char * c6::deals::GreatWork::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c71b40";
+}
+// XP2 pending 0x2c71bc0
+const char * c6::deals::GreatWork::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    throw "TODO: reconstruct 0x2c71bc0";
+}
+#endif // XP2 scaffold

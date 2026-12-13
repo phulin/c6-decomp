@@ -9,6 +9,26 @@ namespace c6::components {
 
 struct MapComponent : Component {
     virtual void DoTurn();
+
+#if 0 // XP2 scaffold
+// GameCore::Map::Component::IInstance
+public:
+    // XP2 declaration 0x2a42660
+    MapComponent(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2a42680
+    // XP2 declaration 0x2a42690
+    virtual ~MapComponent();  // virtual slot 0
+    // XP2 declaration 0x2a426b0
+    virtual void Update();  // virtual slot 6
+    // XP2 declaration 0x2a426c0
+    virtual bool RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence);  // virtual slot 7
+    // XP2 declaration 0x2a426d0
+    virtual bool InitializeVisualState(GameCore::Map::Component::VisualStateSequence eSequence);  // virtual slot 8
+    // XP2 declaration 0x2a426e0
+    virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
+    // XP2 declaration 0x2a426f0
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
+#endif // XP2 scaffold
 };
 
 // These adapters borrow the same simulation objects as the player and map

@@ -91,6 +91,17 @@ struct Defeat : Statement {
     static bool IsValid();
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Defeat
+public:
+    // XP2 declaration 0x29194c0
+    virtual ~Defeat();  // virtual slot 0
+    // XP2 declaration 0x2919330
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+    // No separate body
+    static GameCore::Diplomacy::Statement::Defeat * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct Denounce : Statement {
@@ -103,6 +114,17 @@ struct Denounce : Statement {
     static bool IsValid();
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Denounce
+public:
+    // XP2 declaration 0x29199c0
+    virtual ~Denounce();  // virtual slot 0
+    // XP2 declaration 0x2919820
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+    // No separate body
+    static GameCore::Diplomacy::Statement::Denounce * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct Greeting : Statement {
@@ -119,6 +141,17 @@ struct Greeting : Statement {
     static bool IsValid();
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Greeting
+public:
+    // XP2 declaration 0x291a6d0
+    virtual ~Greeting();  // virtual slot 0
+    // XP2 declaration 0x291a5c0
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+    // No separate body
+    static GameCore::Diplomacy::Statement::Greeting * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct GenericResponse : Statement {
@@ -131,6 +164,17 @@ struct GenericResponse : Statement {
     static bool IsValid();
     static void Register(StatementRegistry&);
     static void Process(const Statement&, Session*);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Response
+public:
+    // XP2 declaration 0x291c1e0
+    virtual ~GenericResponse();  // virtual slot 0
+    // XP2 declaration 0x291c0a0
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+    // No separate body
+    static GameCore::Diplomacy::Statement::Response * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct MeetingStatement : Statement {
@@ -142,6 +186,18 @@ struct MeetingStatement : Statement {
     static bool ActionRequiresResponse();
     static bool IsValid();
     static void Register(StatementRegistry&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Statement::FirstMeeting
+public:
+    // XP2 declaration 0x291a3a0
+    virtual ~MeetingStatement();  // virtual slot 0
+    // XP2 declaration 0x291a180
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+    // No separate body
+    static GameCore::Diplomacy::Statement::FirstMeeting * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct Warning : Statement {
@@ -154,6 +210,18 @@ struct Warning : Statement {
     static bool IsValid();
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Statement::Warning
+public:
+    // XP2 declaration 0x291cb10
+    virtual ~Warning();  // virtual slot 0
+    // XP2 declaration 0x291c7d0
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+    // No separate body
+    static GameCore::Diplomacy::Statement::Warning * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct SetDenounced : Action {
@@ -162,6 +230,19 @@ struct SetDenounced : Action {
     static Action Create(Int from, Int to, bool enabled, const AiStateInformation* = nullptr);
     static bool IsValid(const Action&, const ProposalEffects&);
     static void Process(const Action&, Manager&, const ProposalEffects&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetDenounced
+public:
+    // XP2 declaration 0x290f390
+    virtual ~SetDenounced();  // virtual slot 0
+    // XP2 declaration 0x290f010
+    virtual void ToVariants(Data::TypedVariantMap & kMap) const;  // virtual slot 5
+    // XP2 declaration 0x290f040
+    virtual void FromVariants(const Data::TypedVariantMap & kMap);  // virtual slot 6
+    // No separate body
+    static GameCore::Diplomacy::Action::SetDenounced * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct SetPromise : Action {
@@ -172,6 +253,15 @@ struct SetPromise : Action {
     static bool IsValid();
     static bool TestProcess(std::vector<Id>*);
     static void Process(const Action&, const Manager&, const ProposalEffects&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetPromise
+public:
+    // XP2 declaration 0x2910580
+    virtual ~SetPromise();  // virtual slot 0
+    // No separate body
+    static GameCore::Diplomacy::Action::SetPromise * Create(Data::TypedVariantMap &);
+#endif // XP2 scaffold
 };
 
 struct StatementResult : Action {
@@ -196,6 +286,15 @@ struct DeclareFriend : ProposeAction {
     static Action CreateAction(Int from, Int to, bool enabled, bool ignored);
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::DeclareFriend
+public:
+    // XP2 declaration 0x2918e60
+    virtual ~DeclareFriend();  // virtual slot 0
+    // XP2 declaration 0x2918ca0
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct Delegation : ProposeAction {
@@ -207,6 +306,15 @@ struct Delegation : ProposeAction {
     static Action CreateAction(Int from, Int to, bool enabled);
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Delegation
+public:
+    // XP2 declaration 0x2919700
+    virtual ~Delegation();  // virtual slot 0
+    // XP2 declaration 0x2919570
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct Embassy : ProposeAction {
@@ -218,6 +326,15 @@ struct Embassy : ProposeAction {
     static Action CreateAction(Int from, Int to, bool enabled);
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Embassy
+public:
+    // XP2 declaration 0x2919c00
+    virtual ~Embassy();  // virtual slot 0
+    // XP2 declaration 0x2919a70
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct MakeAlliance : ProposeAction {
@@ -229,6 +346,15 @@ struct MakeAlliance : ProposeAction {
     static Action CreateAction(Int from, Int to, bool enabled);
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::MakeAlliance
+public:
+    // XP2 declaration 0x291a910
+    virtual ~MakeAlliance();  // virtual slot 0
+    // XP2 declaration 0x291a780
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct OpenBorders : ProposeAction {
@@ -240,6 +366,15 @@ struct OpenBorders : ProposeAction {
     static Action CreateAction(Int from, Int to, bool enabled);
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::OpenBorders
+public:
+    // XP2 declaration 0x291b8e0
+    virtual ~OpenBorders();  // virtual slot 0
+    // XP2 declaration 0x291b750
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 struct RenewAlliance : ProposeAction {
@@ -251,6 +386,15 @@ struct RenewAlliance : ProposeAction {
     static Action CreateAction(Int from, Int to, bool enabled);
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::RenewAlliance
+public:
+    // XP2 declaration 0x291c020
+    virtual ~RenewAlliance();  // virtual slot 0
+    // XP2 declaration 0x291be90
+    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;  // virtual slot 9
+#endif // XP2 scaffold
 };
 
 // The world holds the shared treaties, player treasuries, visibility and reports.
@@ -322,6 +466,21 @@ struct DiplomacyStatement {
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(diplomacy::Manager&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::DiplomacyStatement
+public:
+    // XP2 declaration 0x2917d30
+    // XP2 declaration 0x2d23030
+    virtual ~DiplomacyStatement();  // virtual slot 0
+    // No separate body
+    Data::TypedVariantVectorMap & GetValues();
+    // No separate body
+    const Data::TypedVariantVectorMap & GetValues() const;
+protected:
+    // XP2 declaration 0x2d22fb0
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct DiplomacyAction {
@@ -340,6 +499,21 @@ struct DiplomacyAction {
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(diplomacy::Manager&, Processor&, TurnEffects&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::DiplomacyAction
+public:
+    // XP2 declaration 0x29155b0
+    // XP2 declaration 0x2d224c0
+    virtual ~DiplomacyAction();  // virtual slot 0
+    // No separate body
+    Data::TypedVariantMap & GetValues();
+    // No separate body
+    const Data::TypedVariantMap & GetValues() const;
+protected:
+    // XP2 declaration 0x2d22440
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 struct DiplomacySession {
@@ -360,6 +534,29 @@ struct DiplomacySession {
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(diplomacy::Manager&, Processor&, TurnEffects&) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::DiplomacySession
+public:
+    // XP2 declaration 0x2917d60
+    // XP2 declaration 0x2d22cd0
+    virtual ~DiplomacySession();  // virtual slot 0
+    // No separate body
+    GameCore::Diplomacy::Session::CommandTypes::Type GetCommand() const;
+    // No separate body
+    void SetCommand(GameCore::Diplomacy::Session::CommandTypes::Type);
+    // No separate body
+    GameCore::PlayerTypes GetFromPlayer() const;
+    // No separate body
+    void SetFromPlayer(GameCore::PlayerTypes);
+    // No separate body
+    Data::TypedVariantVectorMap & EditValues();
+    // No separate body
+    const Data::TypedVariantVectorMap & GetValues() const;
+protected:
+    // XP2 declaration 0x2d22c30
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
+#endif // XP2 scaffold
 };
 
 // Bind after Initialize. The queue and gameplay owners must outlive dispatch.
@@ -367,3 +564,155 @@ struct DiplomacySession {
 void BindDiplomacy(Manager&, diplomacy::Manager&, Processor&, TurnEffects&, bool loopback = true);
 
 } // namespace c6::messages
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::RenewAlliance
+namespace GameCore::Diplomacy::Action {
+class RenewAlliance : public GameCore::Diplomacy::Action::Instance {
+public:
+    // XP2 declaration 0x290e8e0
+    virtual ~RenewAlliance();  // virtual slot 0
+    // XP2 declaration 0x290e470
+    virtual void ToVariants(Data::TypedVariantMap & kMap) const;  // virtual slot 5
+    // XP2 declaration 0x290e4a0
+    virtual void FromVariants(const Data::TypedVariantMap & kMap);  // virtual slot 6
+    // XP2 declaration 0x290e770
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // No separate body
+    static GameCore::Diplomacy::Action::RenewAlliance * Create(Data::TypedVariantMap &);
+protected:
+    // XP2 declaration 0x290e450
+    RenewAlliance(GameCore::Diplomacy::Action::Types::Type eType);
+    bool m_bState;  // offset 0x28
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::SetAllied
+namespace GameCore::Diplomacy::Action {
+class SetAllied : public GameCore::Diplomacy::Action::Instance {
+public:
+    // XP2 declaration 0x290eae0
+    virtual ~SetAllied();  // virtual slot 0
+    // XP2 declaration 0x290e920
+    virtual void ToVariants(Data::TypedVariantMap & kMap) const;  // virtual slot 5
+    // XP2 declaration 0x290e950
+    virtual void FromVariants(const Data::TypedVariantMap & kMap);  // virtual slot 6
+    // XP2 declaration 0x290e9b0
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // No separate body
+    static GameCore::Diplomacy::Action::SetAllied * Create(Data::TypedVariantMap &);
+protected:
+    // XP2 declaration 0x290e900
+    SetAllied(GameCore::Diplomacy::Action::Types::Type eType);
+    bool m_bState;  // offset 0x28
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::SetDelegation
+namespace GameCore::Diplomacy::Action {
+class SetDelegation : public GameCore::Diplomacy::Action::Instance {
+public:
+    // XP2 declaration 0x290efd0
+    virtual ~SetDelegation();  // virtual slot 0
+    // XP2 declaration 0x290eea0
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // No separate body
+    static GameCore::Diplomacy::Action::SetDelegation * Create(Data::TypedVariantMap &);
+protected:
+    // XP2 declaration 0x290eb00
+    SetDelegation(GameCore::Diplomacy::Action::Types::Type eType);
+    bool m_bState;  // offset 0x28
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::SetEmbassy
+namespace GameCore::Diplomacy::Action {
+class SetEmbassy : public GameCore::Diplomacy::Action::Instance {
+public:
+    // XP2 declaration 0x290f7e0
+    virtual ~SetEmbassy();  // virtual slot 0
+    // XP2 declaration 0x290f3d0
+    virtual void ToVariants(Data::TypedVariantMap & kMap) const;  // virtual slot 5
+    // XP2 declaration 0x290f400
+    virtual void FromVariants(const Data::TypedVariantMap & kMap);  // virtual slot 6
+    // XP2 declaration 0x290f6b0
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // No separate body
+    static GameCore::Diplomacy::Action::SetEmbassy * Create(Data::TypedVariantMap &);
+protected:
+    // XP2 declaration 0x290f3b0
+    SetEmbassy(GameCore::Diplomacy::Action::Types::Type eType);
+    bool m_bState;  // offset 0x28
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::SetFriend
+namespace GameCore::Diplomacy::Action {
+class SetFriend : public GameCore::Diplomacy::Action::Instance {
+public:
+    // XP2 declaration 0x290fc90
+    virtual ~SetFriend();  // virtual slot 0
+    // XP2 declaration 0x290fb30
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // No separate body
+    static GameCore::Diplomacy::Action::SetFriend * Create(Data::TypedVariantMap &);
+protected:
+    // XP2 declaration 0x290f800
+    SetFriend(GameCore::Diplomacy::Action::Types::Type eType);
+    bool m_bState;  // offset 0x28
+    bool m_bStopAsking;  // offset 0x29
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::SetOpenBorders
+namespace GameCore::Diplomacy::Action {
+class SetOpenBorders : public GameCore::Diplomacy::Action::Instance {
+public:
+    // XP2 declaration 0x2910130
+    virtual ~SetOpenBorders();  // virtual slot 0
+    // XP2 declaration 0x290fcd0
+    virtual void ToVariants(Data::TypedVariantMap & kMap) const;  // virtual slot 5
+    // XP2 declaration 0x290fd00
+    virtual void FromVariants(const Data::TypedVariantMap & kMap);  // virtual slot 6
+    // XP2 declaration 0x2910000
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // No separate body
+    static GameCore::Diplomacy::Action::SetOpenBorders * Create(Data::TypedVariantMap &);
+protected:
+    // XP2 declaration 0x290fcb0
+    SetOpenBorders(GameCore::Diplomacy::Action::Types::Type eType);
+    bool m_bState;  // offset 0x28
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Diplomacy::Action::StatementResult
+namespace GameCore::Diplomacy::Action {
+class StatementResult : public GameCore::Diplomacy::Action::Instance {
+public:
+    // XP2 declaration 0x29110c0
+    // XP2 declaration 0x29110f0
+    virtual ~StatementResult();  // virtual slot 0
+protected:
+    GameCore::Diplomacy::Statement::ParameterMap m_kStatement;  // offset 0x28
+};
+}
+#endif // XP2 scaffold

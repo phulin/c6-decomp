@@ -393,3 +393,89 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Movement
+// XP2 test 0x2c0f420
+void test_0x2c0f420() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c0f420";
+}
+// XP2 test 0x2c0f440
+void test_0x2c0f440() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c0f440";
+}
+// XP2 test 0x26677e0
+void test_0x26677e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26677e0";
+}
+// XP2 test 0x2bfd3a0
+void test_0x2bfd3a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bfd3a0";
+}
+// XP2 test 0x2c10730
+void test_0x2c10730() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c10730";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::MovementPathFinder
+// XP2 test 0x26aebd0
+void test_0x26aebd0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26aebd0";
+}
+// XP2 test 0x26aebe0
+void test_0x26aebe0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x26aebe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::PathfinderCachingJob
+// XP2 test 0x2c04f20
+void test_0x2c04f20() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c04f20";
+}
+// XP2 test 0x2bf9580
+void test_0x2bf9580() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bf9580";
+}
+// XP2 test 0x2bf95d0
+void test_0x2bf95d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bf95d0";
+}
+// XP2 test 0x2bf9600
+void test_0x2bf9600() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bf9600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::PathfinderCachingJob::WorkEntry
+// XP2 test 0x2bfdc20
+void test_0x2bfdc20() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2bfdc20";
+}
+// XP2 test 0x2c04c10
+void test_0x2c04c10() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c04c10";
+}
+// XP2 test 0x2c04cd0
+void test_0x2c04cd0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2c04cd0";
+}
+#endif // XP2 scaffold

@@ -52,6 +52,31 @@ struct Route {
     Int GetDestinationYieldBonus(Int yield) const;
     Int GetOriginYieldAmount(Manager& game, Int yield) const;
     Int GetDestinationYieldAmount(Manager& game, Int yield) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Route
+public:
+    // XP2 declaration 0x2bfd630
+    GameCore::Trade::Route & operator=(const GameCore::Trade::Route &);
+    // XP2 declaration 0x2c03d10  stock constructor
+    Route(const GameCore::Trade::Route &);
+    // XP2 declaration 0x2c116d0  stock constructor
+    Route();
+    // XP2 declaration 0x2c117a0
+    ~Route();
+    // No separate body
+    bool operator==(const GameCore::Trade::Route &) const;
+    // No separate body
+    bool operator!=(const GameCore::Trade::Route &) const;
+    // No separate body
+    int GetStartTurn() const;
+    // XP2 declaration 0x2c11a50
+    AutoVariableString toString() const;
+    // XP2 declaration 0x2c11b40
+    String::Basic toLogString() const;
+    // No separate body
+    bool IsFinalizing() const;
+#endif // XP2 scaffold
 };
 
 // Vertex payloads are two 32-bit words. Only the tag determines their meaning.
@@ -78,6 +103,19 @@ struct Vertex {
         if (kind != other.kind) return kind < other.kind;
         return city.owner == other.city.owner ? city.id < other.city.id : city.owner < other.city.owner;
     }
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Vertex
+public:
+    // No separate body
+    bool operator!=(const GameCore::Trade::Vertex &) const;
+    // XP2 declaration 0x2bf7f10
+    void Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2bf7f90
+    void Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2bf8580
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 // Reverse directions have separate edges and separate cached paths.
@@ -108,6 +146,17 @@ struct Edge {
     void RemoveCurrentRoute();
     void AddNewPathFromCacheResult(const Map& map, const std::vector<PlotCoord>& nodes);
     Int AdvancePathToNextPlot();
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Edge
+public:
+    // XP2 declaration 0x2bf8c30
+    ~Edge();
+    // XP2 declaration 0x2bf8150
+    void Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2bf83c0
+    void Read(Serialization::IStream & loadFrom);
+#endif // XP2 scaffold
 };
 
 struct Graph {
@@ -175,6 +224,24 @@ struct Graph {
     const Path* GetPathToCity(CityID from, CityID to) const;
     void UpdatePaths(Manager& game, CityID from, Int owner);
     void UpdatePathsFromCity(Manager& game, CityID city);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Trade::Graph
+public:
+    // XP2 declaration 0x2bf9940
+    ~Graph();
+    // No separate body
+    Graph(const GameCore::Trade::Graph &);
+    // No separate body
+    GameCore::Trade::Graph & operator=(const GameCore::Trade::Graph &);
+    // XP2 declaration 0x2bfbc80
+    FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    // XP2 declaration 0x2bfbdc0
+    bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
+    // XP2 declaration 0x2bfbec0
+    void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
+#endif // XP2 scaffold
 };
 
 struct DistrictRow {
@@ -192,6 +259,13 @@ struct Features {
     Int domains = 0, portals = 0, best_route = 0, water = 0;
 
     Int CalculateTransportationEfficiencyScore(const Efficiency* parameters) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::PathTransportationFeatures
+public:
+    // XP2 declaration 0x2c0d710
+    Features();
+#endif // XP2 scaffold
 };
 
 struct Plot {
@@ -276,6 +350,22 @@ struct CityTrade {
     bool HasInactiveTradingPost(Int owner, const Manager& game) const;
     void SetHasConstructedTradingPost(Int owner, bool value, Manager* game);
     void ChangeNumForeignRoutesPassingThrough(Int delta);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::City::Trade
+public:
+    // XP2 declaration 0x20e0370
+    CityTrade(const GameCore::City::Trade &);
+    // XP2 declaration 0x28b3840
+    GameCore::City::Trade & operator=(const GameCore::City::Trade &);
+    // XP2 declaration 0x28c7c20
+    ~CityTrade();
+    // No separate body
+    GameCore::City::Instance & EditCity();
+    // XP2 declaration 0x28c8850
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct DefinitionCounts {
@@ -438,6 +528,16 @@ struct Player {
     void ChangeAnyonePlunderFavor(Int delta);
     Int GetAnyonePlunderFavor() const;
     bool IsAnyonePlunder() const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Trade
+public:
+    // XP2 declaration 0x2b33cd0
+    ~Player();
+    // No separate body
+    GameCore::Player::Instance & EditPlayer();
+#endif // XP2 scaffold
 };
 
 struct Effects {
@@ -630,6 +730,37 @@ struct Manager {
 
     // Local adapter. Keep this manager alive while the callbacks are installed.
     void Bind(CityYields& yields);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Trade::Manager
+public:
+    // XP2 declaration 0x2c051d0  stock game-access
+    static const GameCore::Trade::Manager & Get();
+    // XP2 declaration 0x2c05290
+    static GameCore::Trade::Manager * CreateComponent();
+    // XP2 declaration 0x2c05570
+    virtual ~Manager();  // virtual slot 0
+    // No separate body
+    Manager(const GameCore::Trade::Manager &);
+    // No separate body
+    GameCore::Trade::Manager & operator=(const GameCore::Trade::Manager &);
+    // XP2 declaration 0x2c0bf20
+    static FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    // XP2 declaration 0x2c0bf50
+    static bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
+    // XP2 declaration 0x2c0bf70
+    static void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
+private:
+    // XP2 declaration 0x2c055e0
+    void InitializeLogging() const;
+    // XP2 declaration 0x2c06420
+    void LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
+    // XP2 declaration 0x2c0bf90
+    void LogRouteEnded(GameCore::Trade::RouteEndedReason reason, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
+    // XP2 declaration 0x2c0c740
+    void LogEvent(const char * sEvent, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const char * sOtherInfo) const;
+#endif // XP2 scaffold
 };
 
 struct MakeTradeRoute {

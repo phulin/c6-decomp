@@ -418,3 +418,51 @@ void xp2::SpreadReligion::Start(ops::Manager& manager, const ops::Node&, ops::St
 }
 
 } // namespace c6::religious_units
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::RemoveHeresy
+// XP2 pending 0x2da9ce0
+c6::religious_units::RemoveHeresy::~RemoveHeresy() {
+    throw "TODO: reconstruct 0x2da9ce0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::SpreadReligion
+// XP2 pending 0x2dadae0
+c6::religious_units::SpreadReligion::~SpreadReligion() {
+    throw "TODO: reconstruct 0x2dadae0";
+}
+// XP2 pending 0x2da9d00
+c6::religious_units::SpreadReligion::ClassParameters * c6::religious_units::SpreadReligion::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da9d00";
+}
+// XP2 pending 0x2da9d10
+const c6::religious_units::SpreadReligion::ClassParameters * c6::religious_units::SpreadReligion::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x2da9d10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::SpreadReligion
+// XP2 pending 0x2dc8cd0
+c6::religious_units::xp2::SpreadReligion::~SpreadReligion() {
+    throw "TODO: reconstruct 0x2dc8cd0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Religion
+// XP2 pending 0x2c43e30
+c6::religious_units::UnitReligion::UnitReligion() {
+    throw "TODO: reconstruct 0x2c43e30";
+}
+// XP2 pending 0x2c43e60
+c6::religious_units::UnitReligion::~UnitReligion() {
+    throw "TODO: reconstruct 0x2c43e60";
+}
+// XP2 pending 0x2c43fb0
+AutoVariableString c6::religious_units::UnitReligion::toString() const {
+    throw "TODO: reconstruct 0x2c43fb0";
+}
+#endif // XP2 scaffold

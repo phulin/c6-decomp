@@ -377,3 +377,39 @@ void State::DoTurn(influence::PlayerInfluence& points, const influence::Context&
 }
 
 } // namespace c6::dismissal_commands
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Delete
+// XP2 pending 0x2d7fc80
+c6::dismissal_commands::Delete::~Delete() {
+    throw "TODO: reconstruct 0x2d7fc80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::Unlevy
+// XP2 pending 0x2d91790
+c6::dismissal_commands::Unlevy::~Unlevy() {
+    throw "TODO: reconstruct 0x2d91790";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityLevyUnitsInTerritory
+// XP2 pending 0x2433be0
+c6::dismissal_commands::CityLevyUnitsInTerritory::~CityLevyUnitsInTerritory() {
+    throw "TODO: reconstruct 0x2433be0";
+}
+// XP2 pending 0x24d2a70
+c6::dismissal_commands::CityLevyUnitsInTerritory::CityLevyUnitsInTerritory() {
+    throw "TODO: reconstruct 0x24d2a70";
+}
+// XP2 pending 0x235eec0
+const char * c6::dismissal_commands::CityLevyUnitsInTerritory::GetTypeName() {
+    throw "TODO: reconstruct 0x235eec0";
+}
+// XP2 pending 0x235eed0
+void c6::dismissal_commands::CityLevyUnitsInTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235eed0";
+}
+#endif // XP2 scaffold

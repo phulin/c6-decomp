@@ -242,3 +242,47 @@ void ImprovementCapture::ExecuteImprovementCaptures() {
 }
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::ObjectPairing::Manager
+// XP2 pending 0x2696440
+const GameCore::ObjectPairing::Manager & c6::ObjectPairing::Get() {
+    throw "TODO: reconstruct 0x2696440";
+}
+// XP2 pending 0x2696460
+GameCore::ObjectPairing::Manager & c6::ObjectPairing::Edit() {
+    throw "TODO: reconstruct 0x2696460";
+}
+// XP2 pending 0x2696480
+void c6::ObjectPairing::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2696480";
+}
+// XP2 pending 0x2696500
+GameCore::ObjectPairing::Manager * c6::ObjectPairing::CreateComponent() {
+    throw "TODO: reconstruct 0x2696500";
+}
+// XP2 pending 0x2696570
+c6::ObjectPairing::ObjectPairing() {
+    throw "TODO: reconstruct 0x2696570";
+}
+// XP2 pending 0x26966e0
+c6::ObjectPairing::~ObjectPairing() {
+    throw "TODO: reconstruct 0x26966e0";
+}
+// XP2 pending 0x2696720
+c6::ObjectPairing::~ObjectPairing() {
+    throw "TODO: reconstruct 0x2696720";
+}
+// XP2 pending 0x2696750
+void c6::ObjectPairing::Uninitialize() {
+    throw "TODO: reconstruct 0x2696750";
+}
+// XP2 pending 0x26967a0
+GameCore::ObjectPairing::Manager & c6::ObjectPairing::GetInstance() {
+    throw "TODO: reconstruct 0x26967a0";
+}
+// XP2 pending 0x2696df0
+AutoVariableString c6::ObjectPairing::toString() const {
+    throw "TODO: reconstruct 0x2696df0";
+}
+#endif // XP2 scaffold

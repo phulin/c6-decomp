@@ -27,6 +27,15 @@ struct PlotEntry {
 
     PlotEntry(Index index, Id ring);
     bool operator==(const PlotEntry&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Sight::PlotEntry
+public:
+    // XP2 declaration 0x2c38670
+    PlotEntry();
+    // XP2 declaration 0x2c45990
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct State {
@@ -42,6 +51,13 @@ struct SightModifiers {
     static void SetSightRange(Unit&, Id);
     static Id GetSeeHiddenType(const Unit&);
     static void SetSeeHiddenType(Unit&, Id);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::SightModifiers
+public:
+    // XP2 declaration 0x2c2cb60
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Manager {
@@ -72,6 +88,13 @@ struct Manager {
     void SetSeeHiddenType(Unit&, Id);
     void SetCanSeeThroughFeatures(Unit&, bool);
     void SetCanSeeThroughTerrain(Unit&, bool);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Sight::Manager
+private:
+    // XP2 declaration 0x2c47a60
+    static bool CanSeeDisplacedPlot(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * origin, const GameCore::Map::Plot::Instance * destination, int dX, int dY, bool firstPlot, bool outerRing);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::unit_sight

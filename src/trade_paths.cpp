@@ -536,3 +536,75 @@ bool Manager::FindNewPath(CityID from, CityID to, Path& path) const {
 }
 
 } // namespace c6::trade
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::Movement
+// XP2 pending 0x2c0f420
+GameCore::Trade::Movement::Movement() {
+    throw "TODO: reconstruct 0x2c0f420";
+}
+// XP2 pending 0x2c0f440
+GameCore::Trade::Movement::~Movement() {
+    throw "TODO: reconstruct 0x2c0f440";
+}
+// XP2 pending 0x26677e0
+GameCore::Trade::Movement & GameCore::Trade::Movement::GetInstance() {
+    throw "TODO: reconstruct 0x26677e0";
+}
+// XP2 pending 0x2bfd3a0
+GameCore::Trade::Movement & GameCore::Trade::Movement::Edit() {
+    throw "TODO: reconstruct 0x2bfd3a0";
+}
+// XP2 pending 0x2c10730
+int GameCore::Trade::Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost) {
+    throw "TODO: reconstruct 0x2c10730";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::MovementPathFinder
+// XP2 pending 0x26aebd0
+c6::trade::MovementPathFinder::~MovementPathFinder() {
+    throw "TODO: reconstruct 0x26aebd0";
+}
+// XP2 pending 0x26aebe0
+c6::trade::MovementPathFinder::~MovementPathFinder() {
+    throw "TODO: reconstruct 0x26aebe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::PathfinderCachingJob
+// XP2 pending 0x2c04f20
+c6::trade::PathfinderCachingJob::PathfinderCachingJob(const GameCore::Trade::PathfinderCachingJob &) {
+    throw "TODO: reconstruct 0x2c04f20";
+}
+// XP2 pending 0x2bf9580
+c6::trade::PathfinderCachingJob::PathfinderCachingJob() {
+    throw "TODO: reconstruct 0x2bf9580";
+}
+// XP2 pending 0x2bf95d0
+c6::trade::PathfinderCachingJob::~PathfinderCachingJob() {
+    throw "TODO: reconstruct 0x2bf95d0";
+}
+// XP2 pending 0x2bf9600
+c6::trade::PathfinderCachingJob::~PathfinderCachingJob() {
+    throw "TODO: reconstruct 0x2bf9600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Trade::PathfinderCachingJob::WorkEntry
+// XP2 pending 0x2bfdc20
+GameCore::Trade::PathfinderCachingJob::WorkEntry::WorkEntry() {
+    throw "TODO: reconstruct 0x2bfdc20";
+}
+// XP2 pending 0x2c04c10
+GameCore::Trade::PathfinderCachingJob::WorkEntry::WorkEntry(const GameCore::Trade::PathfinderCachingJob::WorkEntry &) {
+    throw "TODO: reconstruct 0x2c04c10";
+}
+// XP2 pending 0x2c04cd0
+GameCore::Trade::PathfinderCachingJob::WorkEntry::WorkEntry(GameCore::Trade::PathfinderCachingJob::WorkEntry &&) {
+    throw "TODO: reconstruct 0x2c04cd0";
+}
+#endif // XP2 scaffold

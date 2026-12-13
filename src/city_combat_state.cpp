@@ -376,3 +376,263 @@ bool AdjustCityFriendlyCombatBonus::Remove(Record& city) const {
 
 } // namespace city_combat
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCitiesUrbanDefenses
+// XP2 pending 0x2431120
+c6::city_combat::AdjustCitiesUrbanDefenses::~AdjustCitiesUrbanDefenses() {
+    throw "TODO: reconstruct 0x2431120";
+}
+// XP2 pending 0x24701a0
+c6::city_combat::AdjustCitiesUrbanDefenses::AdjustCitiesUrbanDefenses() {
+    throw "TODO: reconstruct 0x24701a0";
+}
+// XP2 pending 0x23458e0
+const char * c6::city_combat::AdjustCitiesUrbanDefenses::GetTypeName() {
+    throw "TODO: reconstruct 0x23458e0";
+}
+// XP2 pending 0x23458f0
+void c6::city_combat::AdjustCitiesUrbanDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23458f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAirDefenseBonus
+// XP2 pending 0x2435970
+c6::city_combat::AdjustCityAirDefenseBonus::~AdjustCityAirDefenseBonus() {
+    throw "TODO: reconstruct 0x2435970";
+}
+// XP2 pending 0x2576730
+c6::city_combat::AdjustCityAirDefenseBonus::AdjustCityAirDefenseBonus() {
+    throw "TODO: reconstruct 0x2576730";
+}
+// XP2 pending 0x23a24c0
+const char * c6::city_combat::AdjustCityAirDefenseBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x23a24c0";
+}
+// XP2 pending 0x23a24d0
+void c6::city_combat::AdjustCityAirDefenseBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a24d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityAttacksPerTurn
+// XP2 pending 0x2435a30
+c6::city_combat::AdjustCityAttacksPerTurn::~AdjustCityAttacksPerTurn() {
+    throw "TODO: reconstruct 0x2435a30";
+}
+// XP2 pending 0x2578770
+c6::city_combat::AdjustCityAttacksPerTurn::AdjustCityAttacksPerTurn() {
+    throw "TODO: reconstruct 0x2578770";
+}
+// XP2 pending 0x23a2a80
+const char * c6::city_combat::AdjustCityAttacksPerTurn::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2a80";
+}
+// XP2 pending 0x23a2a90
+void c6::city_combat::AdjustCityAttacksPerTurn::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2a90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityCombatBonus
+// XP2 pending 0x2435a70
+c6::city_combat::AdjustCityCombatBonus::~AdjustCityCombatBonus() {
+    throw "TODO: reconstruct 0x2435a70";
+}
+// XP2 pending 0x2579230
+c6::city_combat::AdjustCityCombatBonus::AdjustCityCombatBonus() {
+    throw "TODO: reconstruct 0x2579230";
+}
+// XP2 pending 0x23a2c70
+const char * c6::city_combat::AdjustCityCombatBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x23a2c70";
+}
+// XP2 pending 0x23a2c80
+void c6::city_combat::AdjustCityCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a2c80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityFriendlyCombatBonus
+// XP2 pending 0x2437650
+c6::city_combat::AdjustCityFriendlyCombatBonus::~AdjustCityFriendlyCombatBonus() {
+    throw "TODO: reconstruct 0x2437650";
+}
+// XP2 pending 0x25eafa0
+c6::city_combat::AdjustCityFriendlyCombatBonus::AdjustCityFriendlyCombatBonus() {
+    throw "TODO: reconstruct 0x25eafa0";
+}
+// XP2 pending 0x23ced60
+const char * c6::city_combat::AdjustCityFriendlyCombatBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x23ced60";
+}
+// XP2 pending 0x23ced70
+void c6::city_combat::AdjustCityFriendlyCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ced70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityHitPoints
+// XP2 pending 0x2430e10
+c6::city_combat::AdjustCityHitPoints::~AdjustCityHitPoints() {
+    throw "TODO: reconstruct 0x2430e10";
+}
+// XP2 pending 0x24684f0
+c6::city_combat::AdjustCityHitPoints::AdjustCityHitPoints() {
+    throw "TODO: reconstruct 0x24684f0";
+}
+// XP2 pending 0x23437e0
+const char * c6::city_combat::AdjustCityHitPoints::GetTypeName() {
+    throw "TODO: reconstruct 0x23437e0";
+}
+// XP2 pending 0x23437f0
+void c6::city_combat::AdjustCityHitPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23437f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityInnerDefense
+// XP2 pending 0x2431360
+c6::city_combat::AdjustCityInnerDefense::~AdjustCityInnerDefense() {
+    throw "TODO: reconstruct 0x2431360";
+}
+// XP2 pending 0x24752c0
+c6::city_combat::AdjustCityInnerDefense::AdjustCityInnerDefense() {
+    throw "TODO: reconstruct 0x24752c0";
+}
+// XP2 pending 0x2347170
+const char * c6::city_combat::AdjustCityInnerDefense::GetTypeName() {
+    throw "TODO: reconstruct 0x2347170";
+}
+// XP2 pending 0x2347180
+void c6::city_combat::AdjustCityInnerDefense::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityOuterDefense
+// XP2 pending 0x2431380
+c6::city_combat::AdjustCityOuterDefense::~AdjustCityOuterDefense() {
+    throw "TODO: reconstruct 0x2431380";
+}
+// XP2 pending 0x2475820
+c6::city_combat::AdjustCityOuterDefense::AdjustCityOuterDefense() {
+    throw "TODO: reconstruct 0x2475820";
+}
+// XP2 pending 0x2347250
+const char * c6::city_combat::AdjustCityOuterDefense::GetTypeName() {
+    throw "TODO: reconstruct 0x2347250";
+}
+// XP2 pending 0x2347260
+void c6::city_combat::AdjustCityOuterDefense::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2347260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityPreventBypassOuterDefenses
+// XP2 pending 0x24376f0
+c6::city_combat::AdjustCityPreventBypassOuterDefenses::~AdjustCityPreventBypassOuterDefenses() {
+    throw "TODO: reconstruct 0x24376f0";
+}
+// XP2 pending 0x25eca60
+c6::city_combat::AdjustCityPreventBypassOuterDefenses::AdjustCityPreventBypassOuterDefenses() {
+    throw "TODO: reconstruct 0x25eca60";
+}
+// XP2 pending 0x23cf200
+const char * c6::city_combat::AdjustCityPreventBypassOuterDefenses::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf200";
+}
+// XP2 pending 0x23cf210
+void c6::city_combat::AdjustCityPreventBypassOuterDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf210";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses
+// XP2 pending 0x2437710
+c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::~AdjustCityPreventMeleeAttackOuterDefenses() {
+    throw "TODO: reconstruct 0x2437710";
+}
+// XP2 pending 0x25ecfa0
+c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::AdjustCityPreventMeleeAttackOuterDefenses() {
+    throw "TODO: reconstruct 0x25ecfa0";
+}
+// XP2 pending 0x23cf250
+const char * c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::GetTypeName() {
+    throw "TODO: reconstruct 0x23cf250";
+}
+// XP2 pending 0x23cf260
+void c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cf260";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityRangedStrike
+// XP2 pending 0x2431440
+c6::city_combat::AdjustCityRangedStrike::~AdjustCityRangedStrike() {
+    throw "TODO: reconstruct 0x2431440";
+}
+// XP2 pending 0x24779d0
+c6::city_combat::AdjustCityRangedStrike::AdjustCityRangedStrike() {
+    throw "TODO: reconstruct 0x24779d0";
+}
+// XP2 pending 0x23478a0
+const char * c6::city_combat::AdjustCityRangedStrike::GetTypeName() {
+    throw "TODO: reconstruct 0x23478a0";
+}
+// XP2 pending 0x23478b0
+void c6::city_combat::AdjustCityRangedStrike::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23478b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCitySiegeProtection
+// XP2 pending 0x2435c70
+c6::city_combat::AdjustCitySiegeProtection::~AdjustCitySiegeProtection() {
+    throw "TODO: reconstruct 0x2435c70";
+}
+// XP2 pending 0x257e870
+c6::city_combat::AdjustCitySiegeProtection::AdjustCitySiegeProtection() {
+    throw "TODO: reconstruct 0x257e870";
+}
+// XP2 pending 0x23a3b40
+const char * c6::city_combat::AdjustCitySiegeProtection::GetTypeName() {
+    throw "TODO: reconstruct 0x23a3b40";
+}
+// XP2 pending 0x23a3b50
+void c6::city_combat::AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a3b50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictAttackRange
+// XP2 pending 0x2437870
+c6::city_combat::AdjustDistrictAttackRange::~AdjustDistrictAttackRange() {
+    throw "TODO: reconstruct 0x2437870";
+}
+// XP2 pending 0x25f0ac0
+c6::city_combat::AdjustDistrictAttackRange::AdjustDistrictAttackRange() {
+    throw "TODO: reconstruct 0x25f0ac0";
+}
+// XP2 pending 0x23cfe00
+const char * c6::city_combat::AdjustDistrictAttackRange::GetTypeName() {
+    throw "TODO: reconstruct 0x23cfe00";
+}
+// XP2 pending 0x23cfe10
+void c6::city_combat::AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cfe10";
+}
+#endif // XP2 scaffold

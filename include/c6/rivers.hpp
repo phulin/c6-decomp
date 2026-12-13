@@ -90,6 +90,32 @@ struct River {
     bool AddPlot(Index);
     bool RemovePlot(Index);
     void RebuildPlotList();
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::River::Instance
+public:
+    // XP2 declaration 0x2de9b90
+    ~River();
+    // XP2 declaration 0x2de9de0  stock constructor
+    River();
+    // No separate body
+    const GameCore::Map::River::PlotIndexVector & GetRiverPlots() const;
+    // No separate body
+    int GetPlotCount() const;
+    // XP2 declaration 0x2d72510
+    GameCore::Map::River::PlotIndexVector & EditPlots();
+    // XP2 declaration 0x21d5a00
+    const GameCore::Map::River::PlotIndexVector & GetRiverFloodplains() const;
+    // XP2 declaration 0x2d61460
+    int GetEdgeCount() const;
+    // XP2 declaration 0x2de3fa0
+    void Read(Serialization::IStream & kLoadFrom);
+    // XP2 declaration 0x2de3ee0
+    void Write(Serialization::OStream & kSaveTo) const;
+    // XP2 declaration 0x2dea3e0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 } // namespace plot_yield
@@ -181,6 +207,17 @@ struct RiverDataModel {
     [[nodiscard]] bool HasDistrictOnFloodplain(const plot_yield::Rules&, Id district, Id river,
         bool operational, Id player, Id& owner) const;
     [[nodiscard]] bool IsFlooded(Id plot, Id turn, plot_yield::Flood* out = nullptr) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::River::RiverDataModel
+public:
+    // XP2 declaration 0x2de4c00
+    RiverDataModel(FAutoArchive & kParentArchive);
+    // XP2 declaration 0x2de4d20
+    // XP2 declaration 0x2de4dd0
+    virtual ~RiverDataModel();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 struct RiverManager : RiverDataModel {
@@ -261,7 +298,154 @@ struct RiverManager : RiverDataModel {
     [[nodiscard]] Id GetNumFloods() const;
     [[nodiscard]] static Id GetDefaultFloodDuration(Id severity);
     void MarkFlooded(Id type, Id severity, Id turn, bool prevented);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::River::Manager
+public:
+    // XP2 declaration 0x2dea460
+    // XP2 declaration 0x2dea490
+    virtual ~RiverManager();  // virtual slot 0
+    // XP2 declaration 0x2de46c0  stock game-access
+    static const GameCore::Map::River::Manager & Get();
+    // XP2 declaration 0x2de61f0
+    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2de6210
+    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2de6230  stock game-access
+    static GameCore::Map::River::Manager & Edit();
+    // XP2 declaration 0x2de6250
+    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2de6270
+    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2de6290
+    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2de6300
+    static GameCore::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // No separate body
+    GameCore::XP2::Map::Instance & EditParent();
+    // XP2 declaration 0x2de6380
+    RiverManager(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2de6450
+    virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
+    // XP2 declaration 0x2de66e0
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
+    // XP2 declaration 0x2de8600
+    void SendNotification(GameCore::NamedRiverTypes eRiver, GameCore::RandomEventTypes eEvent, bool bMitigated, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
+    // No separate body
+    GameCore::Map::River::Instance * EditiverByIndex(uint);
+    // No separate body
+    const GameCore::Map::River::Instance * GetRiverByID(GameCore::Map::River::RiverID) const;
+    // No separate body
+    GameCore::NamedRiverTypes GetRiverTypeAtIndex(uint) const;
+    // XP2 declaration 0x2d61440
+    GameCore::Map::River::Instance * EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection);
+    // No separate body
+    Localization::String GetRiverNameString(int) const;
+    // XP2 declaration 0x29efc10
+    bool CanBeFlooded(int iPlotIndex) const;
+    // No separate body
+    bool IsFlooded(int, GameCore::Map::River::Flood *) const;
+    // XP2 declaration 0x21d5730
+    bool IsPlotFloodable(int plotIndex) const;
+    // XP2 declaration 0x21d5750
+    GameCore::FixedPoint GetFloodPeriod(int plotIndex, int minSeverity) const;
+#endif // XP2 scaffold
 };
 
 } // namespace map_turn
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::NamedRiverTypes, 1> {
+private:
+    /* template argument T = GameCore::NamedRiverTypes */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x2dea210
+    WeightedVector();
+    // XP2 declaration 0x2dea350
+    ~WeightedVector();
+    // No separate body
+    const GameCore::NamedRiverTypes & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x2dea280
+    unsigned int push_back(const GameCore::NamedRiverTypes & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x2dea2c0
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::NamedRiverTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::NamedRiverTypes RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::NamedRiverTypes ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::NamedRiverTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement
+namespace GameCore::Utilities {
+struct WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement {
+public:
+    // XP2 declaration 0x2ded0a0
+    WeightedElement();
+    // XP2 declaration 0x2ded220
+    WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement & source);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+    GameCore::NamedRiverTypes m_Element;  // offset 0x0
+    int m_iWeight;  // offset 0x4
+    // No separate body
+    bool operator<(const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold

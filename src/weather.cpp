@@ -1062,3 +1062,255 @@ bool DroughtModel::IsDroughtRelatedImprovement(Int type, Int improvement,
 }
 
 } // namespace c6::climate
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::ClimateData
+// XP2 pending 0x2730df0
+c6::weather::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2730df0";
+}
+// XP2 pending 0x2967940
+c6::weather::Manager::Manager() {
+    throw "TODO: reconstruct 0x2967940";
+}
+// XP2 pending 0x2968d10
+GameCore::FixedPoint c6::weather::Manager::GetCurrentAverageTemperature() const {
+    throw "TODO: reconstruct 0x2968d10";
+}
+// XP2 pending 0x2c87e50
+int c6::weather::Manager::GetCumulativeDeforestationPoints() const {
+    throw "TODO: reconstruct 0x2c87e50";
+}
+// XP2 pending 0x2c87e60
+GameCore::DeforestationTypes c6::weather::Manager::GetDeforestationType() const {
+    throw "TODO: reconstruct 0x2c87e60";
+}
+// XP2 pending 0x2c87e70
+int c6::weather::Manager::GetNextIceLossTurns() const {
+    throw "TODO: reconstruct 0x2c87e70";
+}
+// XP2 pending 0x2c87e80
+int c6::weather::Manager::GetNextSeaLevelRiseTurns() const {
+    throw "TODO: reconstruct 0x2c87e80";
+}
+// XP2 pending 0x2969be0
+bool c6::weather::Manager::IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2969be0";
+}
+// XP2 pending 0x296a5f0
+bool c6::weather::Manager::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x296a5f0";
+}
+// XP2 pending 0x296a8a0
+bool c6::weather::Manager::IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x296a8a0";
+}
+// XP2 pending 0x296a8f0
+bool c6::weather::Manager::IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x296a8f0";
+}
+// XP2 pending 0x2967d70
+c6::weather::Manager::Manager(FAutoArchive & kParentArchive) {
+    throw "TODO: reconstruct 0x2967d70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::Drought
+// XP2 pending 0x27334a0
+c6::weather::Drought::~Drought() {
+    throw "TODO: reconstruct 0x27334a0";
+}
+// XP2 pending 0x2975140
+AutoVariableString c6::weather::Drought::toString() const {
+    throw "TODO: reconstruct 0x2975140";
+}
+// XP2 pending 0x27338f0
+c6::weather::Drought::Drought() {
+    throw "TODO: reconstruct 0x27338f0";
+}
+// XP2 pending 0x273b950
+c6::weather::Drought::Drought(const GameCore::Game::Climate::Drought &) {
+    throw "TODO: reconstruct 0x273b950";
+}
+// XP2 pending 0x2733880
+c6::weather::Drought::Drought(GameCore::Game::Climate::Drought &&) {
+    throw "TODO: reconstruct 0x2733880";
+}
+// XP2 pending 0x2730720
+GameCore::Game::Climate::Drought & c6::weather::Drought::operator=(const GameCore::Game::Climate::Drought & rhs) {
+    throw "TODO: reconstruct 0x2730720";
+}
+// XP2 pending 0x2730790
+GameCore::Game::Climate::Drought & c6::weather::Drought::operator=(GameCore::Game::Climate::Drought && rhs) {
+    throw "TODO: reconstruct 0x2730790";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::DroughtModel
+// XP2 pending 0x2730da0
+c6::climate::DroughtModel::~DroughtModel() {
+    throw "TODO: reconstruct 0x2730da0";
+}
+// XP2 pending 0x2c87d80
+int c6::climate::DroughtModel::GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    throw "TODO: reconstruct 0x2c87d80";
+}
+// XP2 pending 0x2c87da0
+int c6::climate::DroughtModel::GetNumDroughts() const {
+    throw "TODO: reconstruct 0x2c87da0";
+}
+// XP2 pending 0x2c87db0
+int c6::climate::DroughtModel::GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    throw "TODO: reconstruct 0x2c87db0";
+}
+// XP2 pending 0x2c87dc0
+int c6::climate::DroughtModel::GetNumActiveDroughts() const {
+    throw "TODO: reconstruct 0x2c87dc0";
+}
+// XP2 pending 0x2cb7490
+const GameCore::Game::Climate::Drought * c6::climate::DroughtModel::GetActiveDroughtByIndex(int iDroughtIndex) const {
+    throw "TODO: reconstruct 0x2cb7490";
+}
+// XP2 pending 0x2cb74b0
+const GameCore::Game::Climate::Drought * c6::climate::DroughtModel::GetActiveDroughtAtPlot(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x2cb74b0";
+}
+// XP2 pending 0x2cb74c0
+GameCore::DroughtID c6::climate::DroughtModel::GetActiveDroughtIDAtPlot(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x2cb74c0";
+}
+// XP2 pending 0x2c87dd0
+uint c6::climate::DroughtModel::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    throw "TODO: reconstruct 0x2c87dd0";
+}
+// XP2 pending 0x2cb74a0
+uint c6::climate::DroughtModel::GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    throw "TODO: reconstruct 0x2cb74a0";
+}
+// XP2 pending 0x2730d10
+c6::climate::DroughtModel::DroughtModel() {
+    throw "TODO: reconstruct 0x2730d10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::OneOff
+// XP2 pending 0x2731e90
+c6::weather::OneOff::~OneOff() {
+    throw "TODO: reconstruct 0x2731e90";
+}
+// XP2 pending 0x29751d0
+AutoVariableString c6::weather::OneOff::toString() const {
+    throw "TODO: reconstruct 0x29751d0";
+}
+// XP2 pending 0x27322c0
+c6::weather::OneOff::OneOff() {
+    throw "TODO: reconstruct 0x27322c0";
+}
+// XP2 pending 0x273bf50
+c6::weather::OneOff::OneOff(const GameCore::Game::Climate::OneOff &) {
+    throw "TODO: reconstruct 0x273bf50";
+}
+// XP2 pending 0x2732250
+c6::weather::OneOff::OneOff(GameCore::Game::Climate::OneOff &&) {
+    throw "TODO: reconstruct 0x2732250";
+}
+// XP2 pending 0x2730a40
+GameCore::Game::Climate::OneOff & c6::weather::OneOff::operator=(const GameCore::Game::Climate::OneOff & rhs) {
+    throw "TODO: reconstruct 0x2730a40";
+}
+// XP2 pending 0x2732430
+GameCore::Game::Climate::OneOff & c6::weather::OneOff::operator=(GameCore::Game::Climate::OneOff && rhs) {
+    throw "TODO: reconstruct 0x2732430";
+}
+// XP2 pending 0x2974680
+const char * c6::weather::OneOff::GetName() const {
+    throw "TODO: reconstruct 0x2974680";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::Storm
+// XP2 pending 0x2734ab0
+c6::weather::Storm::~Storm() {
+    throw "TODO: reconstruct 0x2734ab0";
+}
+// XP2 pending 0x29750b0
+AutoVariableString c6::weather::Storm::toString() const {
+    throw "TODO: reconstruct 0x29750b0";
+}
+// XP2 pending 0x2734f20
+c6::weather::Storm::Storm() {
+    throw "TODO: reconstruct 0x2734f20";
+}
+// XP2 pending 0x273b300
+c6::weather::Storm::Storm(const GameCore::Game::Climate::Storm &) {
+    throw "TODO: reconstruct 0x273b300";
+}
+// XP2 pending 0x2734e80
+c6::weather::Storm::Storm(GameCore::Game::Climate::Storm &&) {
+    throw "TODO: reconstruct 0x2734e80";
+}
+// XP2 pending 0x2730510
+GameCore::Game::Climate::Storm & c6::weather::Storm::operator=(const GameCore::Game::Climate::Storm & rhs) {
+    throw "TODO: reconstruct 0x2730510";
+}
+// XP2 pending 0x2730580
+GameCore::Game::Climate::Storm & c6::weather::Storm::operator=(GameCore::Game::Climate::Storm && rhs) {
+    throw "TODO: reconstruct 0x2730580";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Climate::StormModel
+// XP2 pending 0x2730db0
+c6::climate::StormModel::~StormModel() {
+    throw "TODO: reconstruct 0x2730db0";
+}
+// XP2 pending 0x2c87c70
+int c6::climate::StormModel::GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    throw "TODO: reconstruct 0x2c87c70";
+}
+// XP2 pending 0x2c87c90
+int c6::climate::StormModel::GetNumStorms() const {
+    throw "TODO: reconstruct 0x2c87c90";
+}
+// XP2 pending 0x2c87ca0
+int c6::climate::StormModel::GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    throw "TODO: reconstruct 0x2c87ca0";
+}
+// XP2 pending 0x2c87cb0
+int c6::climate::StormModel::GetNumActiveStorms() const {
+    throw "TODO: reconstruct 0x2c87cb0";
+}
+// XP2 pending 0x2cb74e0
+const GameCore::Game::Climate::Storm * c6::climate::StormModel::GetStormByIndex(int iStormIndex) const {
+    throw "TODO: reconstruct 0x2cb74e0";
+}
+// XP2 pending 0x2cb7480
+const GameCore::Game::Climate::Storm * c6::climate::StormModel::GetActiveStormByIndex(int iStormIndex) const {
+    throw "TODO: reconstruct 0x2cb7480";
+}
+// XP2 pending 0x2c87cc0
+GameCore::RandomEventTypes c6::climate::StormModel::GetActiveStormTypeAtPlot(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x2c87cc0";
+}
+// XP2 pending 0x2c87cd0
+GameCore::StormID c6::climate::StormModel::GetActiveStormIDAtPlot(int iPlotIndex) const {
+    throw "TODO: reconstruct 0x2c87cd0";
+}
+// XP2 pending 0x2c87cf0
+GameCore::StormID c6::climate::StormModel::GetNextActiveStorm(const GameCore::StormID kID) const {
+    throw "TODO: reconstruct 0x2c87cf0";
+}
+// XP2 pending 0x2c87d40
+bool c6::climate::StormModel::IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const {
+    throw "TODO: reconstruct 0x2c87d40";
+}
+// XP2 pending 0x2730d00
+c6::climate::StormModel::StormModel() {
+    throw "TODO: reconstruct 0x2730d00";
+}
+#endif // XP2 scaffold

@@ -30,6 +30,13 @@ private:
     std::uint16_t turn;
     std::int8_t viewing, viewed, visibility, source;
     Int name;
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Gossip::TurnVisibility
+public:
+    // XP2 declaration 0x29b38b0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Manager {
@@ -42,6 +49,49 @@ struct Manager {
     [[nodiscard]] const TurnVisibility& GetMostRecent(Int viewing, Int viewed) const;
     Int ChooseNewSource(Int viewing, Int origin);
     void AddTurnVisibility(TurnVisibility);
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Gossip::Manager
+public:
+    // XP2 declaration 0x29b13d0
+    static const GameCore::Game::Gossip::Manager & Get();
+    // XP2 declaration 0x29b13f0
+    static GameCore::Game::Gossip::Manager & Edit();
+    // XP2 declaration 0x29b1410
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x29b1490
+    static GameCore::Game::Gossip::Manager * CreateComponent();
+    // XP2 declaration 0x29b1500
+    Manager();
+    // XP2 declaration 0x29b1890
+    // XP2 declaration 0x29b18f0
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x29b1910
+    virtual void Initialize(GameCore::Game::IInstance * pkParent);  // virtual slot 2
+    // XP2 declaration 0x29b1aa0
+    virtual void Uninitialize();  // virtual slot 3
+    // XP2 declaration 0x29b1b80
+    virtual void Reset();  // virtual slot 4
+    // XP2 declaration 0x29b25d0
+    void AddGossipItem(GameCore::Game::Gossip::OccurrenceRef pkItem);
+    // XP2 declaration 0x29b2c60
+    GameCore::Game::Gossip::Occurrence * CreateOccurrence(GameCore::GossipTypes eType);
+    // XP2 declaration 0x29b2c10
+    void RegisterType(GameCore::GossipTypes eType, GameCore::Game::Gossip::CreateFunc * pCreate, GameCore::Game::Gossip::SubscribeToSignalsFunc * pSubscribe, GameCore::Game::Gossip::UnsubscribeFromSignalsFunc * pUnsubscribe);
+private:
+    // XP2 declaration 0x29b1990
+    void SubscribeToSignals();
+    // XP2 declaration 0x29b1ac0
+    void UnsubscribeToSignals();
+    // XP2 declaration 0x29b1f60
+    void OnTurnStart(const GameCore::Player::Instance *);
+    // XP2 declaration 0x29b2670
+    void ReportGossip(GameCore::Game::Gossip::OccurrenceRef pkItem);
+    // XP2 declaration 0x29b2420
+    void SendGossip(GameCore::PlayerTypes ePlayer, const GameCore::Game::Gossip::OccurrenceRef pkItem);
+    // XP2 declaration 0x29b2840
+    bool FormatGossip(Localization::String & result, const GameCore::Game::Gossip::OccurrenceRef pkItem, const GameCore::Game::Gossip::TurnVisibility & kVis) const;
+#endif // XP2 scaffold
 };
 
 } // namespace c6::gossip

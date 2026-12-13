@@ -538,3 +538,73 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::DistrictConstructedMomentDispatcher
+// XP2 test 0x29f1780
+void test_0x29f1780() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f1780";
+}
+// XP2 test 0x29ed710
+void test_0x29ed710() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed710";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ImprovementConstructedMomentDispatcher
+// XP2 test 0x29f23e0
+void test_0x29f23e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f23e0";
+}
+// XP2 test 0x29ed7f0
+void test_0x29ed7f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed7f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::NationalParkCreatedDispatcher
+// XP2 test 0x29f27b0
+void test_0x29f27b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f27b0";
+}
+// XP2 test 0x29ed830
+void test_0x29ed830() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ProjectCompletedMomentDispatcher
+// XP2 test 0x29f2a80
+void test_0x29f2a80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f2a80";
+}
+// XP2 test 0x29ed850
+void test_0x29ed850() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed850";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::ResourceMonopolyGained
+// XP2 test 0x29eeb70
+void test_0x29eeb70() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29eeb70";
+}
+// XP2 test 0x29ed550
+void test_0x29ed550() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed550";
+}
+#endif // XP2 scaffold

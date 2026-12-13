@@ -169,6 +169,19 @@ struct AdjustInfluencePointsPerTurn {
     bool Initialize(std::optional<Id> amount_q8);
     bool Apply(EnvoyPlayer&) const;
     bool Remove(EnvoyPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustInfluencePointsPerTurn
+public:
+    // XP2 declaration 0x2431f00
+    virtual ~AdjustInfluencePointsPerTurn();  // virtual slot 0
+    // XP2 declaration 0x24910e0
+    AdjustInfluencePointsPerTurn();
+    // XP2 declaration 0x234db00
+    static const char * GetTypeName();
+    // XP2 declaration 0x234db10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustDisableInfluence {
@@ -177,6 +190,19 @@ struct AdjustDisableInfluence {
     bool Apply(EnvoyPlayer&) const;
     bool Remove(EnvoyPlayer&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDisableInfluence
+public:
+    // XP2 declaration 0x2435d80
+    virtual ~AdjustDisableInfluence();  // virtual slot 0
+    // XP2 declaration 0x2580e70
+    AdjustDisableInfluence();
+    // XP2 declaration 0x23a4730
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a4740
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerLevyDiscount {
@@ -184,6 +210,19 @@ struct AdjustPlayerLevyDiscount {
     bool Initialize(Id percent_q8 = 0);
     bool Apply(EnvoyPlayer&) const;
     bool Remove(EnvoyPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerLevyDiscount
+public:
+    // XP2 declaration 0x24321d0
+    virtual ~AdjustPlayerLevyDiscount();  // virtual slot 0
+    // XP2 declaration 0x24982e0
+    AdjustPlayerLevyDiscount();
+    // XP2 declaration 0x234f340
+    static const char * GetTypeName();
+    // XP2 declaration 0x234f350
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AlliancePlayersShareSuzerain {
@@ -191,6 +230,28 @@ struct AlliancePlayersShareSuzerain {
     bool Initialize(modifiers::Object);
     bool Apply(EnvoyOrders&, const modifiers::collections::DiplomaticRoster&) const;
     bool Remove(EnvoyOrders&, const modifiers::collections::DiplomaticRoster&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AlliancePlayersShareSuzerain
+public:
+    // XP2 declaration 0x259a430
+    AlliancePlayersShareSuzerain();
+    // No separate body
+    AlliancePlayersShareSuzerain(const GameEffects::Effects::AlliancePlayersShareSuzerain &);
+    // No separate body
+    AlliancePlayersShareSuzerain(GameEffects::Effects::AlliancePlayersShareSuzerain &&);
+    // No separate body
+    GameEffects::Effects::AlliancePlayersShareSuzerain & operator=(const GameEffects::Effects::AlliancePlayersShareSuzerain &);
+    // No separate body
+    GameEffects::Effects::AlliancePlayersShareSuzerain & operator=(GameEffects::Effects::AlliancePlayersShareSuzerain &&);
+    // XP2 declaration 0x2436930
+    // XP2 declaration 0x2436960
+    virtual ~AlliancePlayersShareSuzerain();  // virtual slot 0
+    // XP2 declaration 0x23aabf0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aac00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerSuzerainBonusDisabled {
@@ -198,6 +259,19 @@ struct AdjustPlayerSuzerainBonusDisabled {
     bool Apply(EnvoyOrders&, Id owner) const;
     bool Remove(EnvoyOrders&, Id owner) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled
+public:
+    // XP2 declaration 0x2438060
+    virtual ~AdjustPlayerSuzerainBonusDisabled();  // virtual slot 0
+    // XP2 declaration 0x26056e0
+    AdjustPlayerSuzerainBonusDisabled();
+    // XP2 declaration 0x23d5110
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d5120
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerOpenBordersFromInfluence {
@@ -205,6 +279,19 @@ struct AdjustPlayerOpenBordersFromInfluence {
     bool Initialize(std::optional<Id> player);
     bool Apply(EnvoyOrders&, Id owner) const;
     bool Remove(EnvoyOrders&, Id owner) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence
+public:
+    // XP2 declaration 0x2432230
+    virtual ~AdjustPlayerOpenBordersFromInfluence();  // virtual slot 0
+    // XP2 declaration 0x2499300
+    AdjustPlayerOpenBordersFromInfluence();
+    // XP2 declaration 0x234f5e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234f5f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustDuplicateFirstInfluenceToken {
@@ -212,6 +299,19 @@ struct AdjustDuplicateFirstInfluenceToken {
     bool Initialize(std::optional<Id> amount_q8);
     bool Apply(PlayerInfluence&, const Player&) const;
     bool Remove(PlayerInfluence&, const Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDuplicateFirstInfluenceToken
+public:
+    // XP2 declaration 0x2431a60
+    virtual ~AdjustDuplicateFirstInfluenceToken();  // virtual slot 0
+    // XP2 declaration 0x2486450
+    AdjustDuplicateFirstInfluenceToken();
+    // XP2 declaration 0x234b200
+    static const char * GetTypeName();
+    // XP2 declaration 0x234b210
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerTokenOnFirstMeeting {
@@ -219,6 +319,19 @@ struct AdjustPlayerTokenOnFirstMeeting {
     bool Initialize(std::optional<Id> amount_q8);
     bool Apply(PlayerInfluence&, const Player&) const;
     bool Remove(PlayerInfluence&, const Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting
+public:
+    // XP2 declaration 0x2432410
+    virtual ~AdjustPlayerTokenOnFirstMeeting();  // virtual slot 0
+    // XP2 declaration 0x249dac0
+    AdjustPlayerTokenOnFirstMeeting();
+    // XP2 declaration 0x2350ab0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2350ac0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerTokenOnTradeRouteStarted {
@@ -226,6 +339,19 @@ struct AdjustPlayerTokenOnTradeRouteStarted {
     bool Initialize(std::optional<Id> amount_q8);
     bool Apply(PlayerInfluence&, const Player&) const;
     bool Remove(PlayerInfluence&, const Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted
+public:
+    // XP2 declaration 0x2432430
+    virtual ~AdjustPlayerTokenOnTradeRouteStarted();  // virtual slot 0
+    // XP2 declaration 0x249e020
+    AdjustPlayerTokenOnTradeRouteStarted();
+    // XP2 declaration 0x2350bd0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2350be0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustDuplicateInfluenceTokenWhenRivalGovernment {
@@ -233,6 +359,19 @@ struct AdjustDuplicateInfluenceTokenWhenRivalGovernment {
     bool Initialize(std::optional<Id> amount_q8);
     bool Apply(PlayerInfluence&, const Player&) const;
     bool Remove(PlayerInfluence&, const Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment
+public:
+    // XP2 declaration 0x2431a80
+    virtual ~AdjustDuplicateInfluenceTokenWhenRivalGovernment();  // virtual slot 0
+    // XP2 declaration 0x24869b0
+    AdjustDuplicateInfluenceTokenWhenRivalGovernment();
+    // XP2 declaration 0x234b320
+    static const char * GetTypeName();
+    // XP2 declaration 0x234b330
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo {
@@ -240,6 +379,19 @@ struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo {
     bool Initialize(std::optional<Id> amount_q8);
     bool Apply(PlayerInfluence&, const Player&) const;
     bool Remove(PlayerInfluence&, const Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo
+public:
+    // XP2 declaration 0x2431aa0
+    virtual ~AdjustDuplicateInfluenceTokenWhenTradeRouteTo();  // virtual slot 0
+    // XP2 declaration 0x2486f10
+    AdjustDuplicateInfluenceTokenWhenTradeRouteTo();
+    // XP2 declaration 0x234b400
+    static const char * GetTypeName();
+    // XP2 declaration 0x234b410
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustDuplicateInfluenceTokenWhenSameReligion {
@@ -247,6 +399,19 @@ struct AdjustDuplicateInfluenceTokenWhenSameReligion {
     bool Initialize(std::optional<Id> amount_q8);
     bool Apply(PlayerInfluence&, const Player&) const;
     bool Remove(PlayerInfluence&, const Player&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion
+public:
+    // XP2 declaration 0x2435e50
+    virtual ~AdjustDuplicateInfluenceTokenWhenSameReligion();  // virtual slot 0
+    // XP2 declaration 0x2582a10
+    AdjustDuplicateInfluenceTokenWhenSameReligion();
+    // XP2 declaration 0x23a4f60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a4f70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerYieldChangePerTributary {
@@ -254,6 +419,19 @@ struct AdjustPlayerYieldChangePerTributary {
     bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
     bool Apply(EnvoyPlayer&) const;
     bool Remove(EnvoyPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerYieldChangePerTributary
+public:
+    // XP2 declaration 0x2432700
+    virtual ~AdjustPlayerYieldChangePerTributary();  // virtual slot 0
+    // XP2 declaration 0x24a5610
+    AdjustPlayerYieldChangePerTributary();
+    // XP2 declaration 0x23527f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2352800
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerYieldChangePerUsedInfluenceToken {
@@ -261,6 +439,19 @@ struct AdjustPlayerYieldChangePerUsedInfluenceToken {
     bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
     bool Apply(EnvoyPlayer&) const;
     bool Remove(EnvoyPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken
+public:
+    // XP2 declaration 0x2432720
+    virtual ~AdjustPlayerYieldChangePerUsedInfluenceToken();  // virtual slot 0
+    // XP2 declaration 0x24a5b70
+    AdjustPlayerYieldChangePerUsedInfluenceToken();
+    // XP2 declaration 0x2352970
+    static const char * GetTypeName();
+    // XP2 declaration 0x2352980
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustPlayerYieldModifierPerTributary {
@@ -268,6 +459,47 @@ struct AdjustPlayerYieldModifierPerTributary {
     bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
     bool Apply(EnvoyPlayer&) const;
     bool Remove(EnvoyPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerYieldModifierPerTributary
+public:
+    // XP2 declaration 0x2432760
+    virtual ~AdjustPlayerYieldModifierPerTributary();  // virtual slot 0
+    // XP2 declaration 0x24a6630
+    AdjustPlayerYieldModifierPerTributary();
+    // XP2 declaration 0x2352c70
+    static const char * GetTypeName();
+    // XP2 declaration 0x2352c80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::influence
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Definition::Utility
+namespace GameCore::Definition {
+class Utility {
+public:
+    // XP2 declaration 0x21f10f0  stock definition
+    static GameCore::BeliefClassTypes NameToBeliefClassType(int beliefClassName);
+    // XP2 declaration 0x21f1230  stock definition
+    static GameCore::CostProgressionModels NameToCostProgressionModel(int modelName);
+    // XP2 declaration 0x21f13e0  stock definition
+    static GameCore::GreatWorkSlotTypes NameToGreatWorkSlotType(int greatWorkSlotType);
+    // XP2 declaration 0x21f14a0  stock definition
+    static GameCore::GreatWorkObjectTypes NameToGreatWorkObjectType(int greatWorkObjectType);
+    // XP2 declaration 0x21f16d0  stock definition
+    static GameCore::DirectionTypes NameToDirectionType(int directionType);
+    // XP2 declaration 0x21f1730  stock definition
+    static const char * GreatPersonActionAttachmentTargetTypeToName(const GameCore::GreatPersonActionAttachmentTargetTypes attachmentTargetType);
+    // XP2 declaration 0x21f1750  stock definition
+    static bool IsResourceBonus(const GameCore::ResourceTypes resource);
+    // XP2 declaration 0x21f1910  stock definition
+    static bool IsResourceArtifact(const GameCore::ResourceTypes resource);
+    // XP2 declaration 0x21f19a0
+    static bool IsResourceLeyline(const GameCore::ResourceTypes resource);
+};
+}
+#endif // XP2 scaffold

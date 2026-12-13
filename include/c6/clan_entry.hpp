@@ -118,8 +118,56 @@ struct BribeClan final : BaseHandler {
 
 private:
     Id plot() const;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Operations::BribeClan
+public:
+    // XP2 declaration 0x26a4d90
+    virtual ~BribeClan();  // virtual slot 0
+    // XP2 declaration 0x26a4c00
+    virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;  // virtual slot 9
+    // XP2 declaration 0x26a4cc0
+    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
+    // XP2 declaration 0x26a4cd0
+    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 8
+    // XP2 declaration 0x26a4ce0
+    static GameCore::Player::Operations::BaseHandler * Create();
+#endif // XP2 scaffold
 };
 
 } // namespace player_operations
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Commands::DisperseClan
+namespace GameCore::Unit::Commands {
+class DisperseClan : public GameCore::Unit::Commands::BaseHandler {
+public:
+    // XP2 declaration 0x2d80110
+    virtual ~DisperseClan();  // virtual slot 0
+    // XP2 declaration 0x2d80040
+    virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;  // virtual slot 8
+private:
+    uint m_uiXPReward;  // offset 0x10
+    GameCore::ImprovementTypes m_eBarbCampImprovement;  // offset 0x14
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Commands::RaidClan
+namespace GameCore::Unit::Commands {
+class RaidClan : public GameCore::Unit::Commands::BaseHandler {
+public:
+    // XP2 declaration 0x2d90c90
+    virtual ~RaidClan();  // virtual slot 0
+    // XP2 declaration 0x2d90b00
+    virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;  // virtual slot 8
+private:
+    GameCore::ImprovementTypes m_eBarbCampImprovement;  // offset 0x10
+};
+}
+#endif // XP2 scaffold

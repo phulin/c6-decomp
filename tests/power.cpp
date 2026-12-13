@@ -498,3 +498,12 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Resources::ConvertResourceResults
+// XP2 test 0x2b74c30
+void test_0x2b74c30() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2b74c30";
+}
+#endif // XP2 scaffold

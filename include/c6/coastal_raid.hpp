@@ -32,6 +32,19 @@ struct AdjustUnitRaiding {
     bool Initialize(bool can_raid = false, Id bonus_q8 = 0);
     bool Apply(Modifiers&) const;
     bool Remove(Modifiers&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitRaiding
+public:
+    // XP2 declaration 0x2433600
+    virtual ~AdjustUnitRaiding();  // virtual slot 0
+    // XP2 declaration 0x24c7010
+    AdjustUnitRaiding();
+    // XP2 declaration 0x235ae40
+    static const char * GetTypeName();
+    // XP2 declaration 0x235ae50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustUnitAdvancedCoastalRaid {
@@ -39,6 +52,19 @@ struct AdjustUnitAdvancedCoastalRaid {
     bool Initialize(bool use_advanced = false);
     bool Apply(Modifiers&) const;
     bool Remove(Modifiers&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitAdvancedCoastalRaid
+public:
+    // XP2 declaration 0x2438440
+    virtual ~AdjustUnitAdvancedCoastalRaid();  // virtual slot 0
+    // XP2 declaration 0x260fd80
+    AdjustUnitAdvancedCoastalRaid();
+    // XP2 declaration 0x23d75f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d7600
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 // The combat manager also accepts ordinary melee/ranged captures. Bind the
@@ -95,6 +121,23 @@ struct CoastalRaid : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
     [[nodiscard]] bool CanRaidPlot(const ops::Manager&, const Plot*) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::CoastalRaid
+public:
+    // XP2 declaration 0x2d9b040
+    virtual ~CoastalRaid();  // virtual slot 0
+    // XP2 declaration 0x2d9a0e0
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2d9a140
+    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);  // virtual slot 9
+    // XP2 declaration 0x2d9a7c0
+    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;  // virtual slot 3
+    // XP2 declaration 0x2d9b060
+    virtual c6::coastal_raid::CoastalRaid::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2d9b070  stock game-access
+    virtual const c6::coastal_raid::CoastalRaid::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 namespace xp2 {
@@ -108,6 +151,15 @@ struct CoastalRaid final : coastal_raid::CoastalRaid {
     [[nodiscard]] bool CanStart(const ops::Manager&, const ops::Operation&,
                                 bool visible_only, Preview*) const;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::XP2::CoastalRaid
+public:
+    // XP2 declaration 0x2dc68e0
+    virtual ~CoastalRaid();  // virtual slot 0
+    // XP2 declaration 0x2dc5e60
+    static GameCore::UnitOperationTypes GetOperationType();
+#endif // XP2 scaffold
 };
 } // namespace xp2
 } // namespace c6::coastal_raid

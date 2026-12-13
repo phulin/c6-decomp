@@ -48,6 +48,131 @@ struct Civic {
     std::uint32_t hash = 0;
     std::string type_name{};
     void SetCivicType(const char* name);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Definition::Civic
+public:
+    // XP2 declaration 0x2228540
+    Civic();
+    // XP2 declaration 0x22799e0
+    // XP2 declaration 0x2279ac0
+    virtual ~Civic();  // virtual slot 0
+    // No separate body
+    Civic(const GameCore::Definition::Civic &);
+    // No separate body
+    Civic(GameCore::Definition::Civic &&);
+    // No separate body
+    GameCore::Definition::Civic & operator=(const GameCore::Definition::Civic &);
+    // No separate body
+    GameCore::Definition::Civic & operator=(GameCore::Definition::Civic &&);
+    // XP2 declaration 0x210bf90
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x22286a0
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x1fccdd0  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22b5ec0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x20172a0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231b2a0  stock catalog-id
+    const char * GetTypeName() const;
+    // No separate body
+    const char * GetAdvisorType() const;
+    // XP2 declaration 0x21ef140
+    void SetAdvisorType(const char * advisorType);
+    // XP2 declaration 0x2832d40  stock definition
+    bool IsBarbarianFree() const;
+    // XP2 declaration 0x22286b0
+    void SetIsBarbarianFree(bool barbarianFree);
+    // XP2 declaration 0x1fcebc0  stock definition
+    const char * GetCivicType() const;
+    // XP2 declaration 0x297acd0  stock definition
+    uint32 GetCivicTypeHash() const;
+    // XP2 declaration 0x20a0e60  stock definition
+    int32 GetCost() const;
+    // XP2 declaration 0x22286c0
+    void SetCost(int32 cost);
+    // No separate body
+    const char * GetDescription() const;
+    // XP2 declaration 0x21ef1e0
+    void SetDescription(const char * description);
+    // XP2 declaration 0x2baaa90  stock definition
+    bool IsEmbarkAll() const;
+    // XP2 declaration 0x22286d0
+    void SetIsEmbarkAll(bool embarkAll);
+    // XP2 declaration 0x2baaaa0  stock definition
+    const char * GetEmbarkUnitType() const;
+    // XP2 declaration 0x21ef240
+    void SetEmbarkUnitType(const char * embarkUnitType);
+    // XP2 declaration 0x21e3a60  stock definition
+    const char * GetEraType() const;
+    // XP2 declaration 0x21ef2a0
+    void SetEraType(const char * eraType);
+    // XP2 declaration 0x21e3a50
+    const char * GetName() const;
+    // XP2 declaration 0x21ef2c0
+    void SetName(const char * name);
+    // XP2 declaration 0x2035480  stock definition
+    bool IsRepeatable() const;
+    // XP2 declaration 0x22286e0
+    void SetIsRepeatable(bool repeatable);
+    // No separate body
+    GameCore::Optional<int> GetUITreeRow() const;
+    // XP2 declaration 0x22286f0
+    void SetUITreeRow(const GameCore::Optional<int> & uITreeRow);
+    // XP2 declaration 0x1fcc9f0  stock definition
+    const GameCore::Definition::BoostReferenceCollection & GetBoostCollectionRef() const;
+    // XP2 declaration 0x2288020
+    void SetBoostCollectionRef(GameCore::Definition::BoostReferenceCollection && boostCollectionRef);
+    // XP2 declaration 0x21d5620
+    const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollectionReference() const;
+    // XP2 declaration 0x22880e0
+    void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
+    // XP2 declaration 0x21d5630
+    const GameCore::Definition::DistrictReferenceCollection & GetDistrictCollectionReference() const;
+    // XP2 declaration 0x2288370
+    void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
+    // XP2 declaration 0x20de400  stock definition
+    const GameCore::Definition::Era * GetEraReference() const;
+    // XP2 declaration 0x2288430
+    void SetEraReference(const GameCore::Definition::Era * eraReference);
+    // XP2 declaration 0x20363d0
+    const GameCore::Definition::GovernmentReferenceCollection & GetGovernmentCollection() const;
+    // XP2 declaration 0x2288720
+    void SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection);
+    // No separate body
+    const GameCore::Definition::Improvement_TourismReferenceCollection & GetImprovementTourismCollection() const;
+    // XP2 declaration 0x2288aa0
+    void SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection);
+    // No separate body
+    const GameCore::Definition::UnitReferenceCollection & GetMandatoryObsoleteCivicCollection() const;
+    // XP2 declaration 0x2288b60
+    void SetMandatoryObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteCivicCollection);
+    // No separate body
+    const GameCore::Definition::UnitReferenceCollection & GetObsoleteCivicCollection() const;
+    // XP2 declaration 0x2288b90
+    void SetObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && obsoleteCivicCollection);
+    // XP2 declaration 0x2036490
+    const GameCore::Definition::PolicyReferenceCollection & GetPolicyCollection() const;
+    // XP2 declaration 0x2288e20
+    void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
+    // XP2 declaration 0x25200d0  stock definition
+    const GameCore::Definition::CivicPrereqReferenceCollection & GetPrereqCivicCollection() const;
+    // XP2 declaration 0x22891a0
+    void SetPrereqCivicCollection(GameCore::Definition::CivicPrereqReferenceCollection && prereqCivicCollection);
+    // No separate body
+    const GameCore::Definition::StartingCivicReferenceCollection & GetStartingCivicCollection() const;
+    // XP2 declaration 0x2289520
+    void SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection);
+    // XP2 declaration 0x21d55d0
+    const GameCore::Definition::UnitReferenceCollection & GetUnitCollection() const;
+    // XP2 declaration 0x22895e0
+    void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
+    // XP2 declaration 0x231b270
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+#endif // XP2 scaffold
 };
 
 struct CivicNode {
@@ -60,6 +185,28 @@ struct CivicNode {
     [[nodiscard]] std::int32_t GetCost() const;
     [[nodiscard]] const std::vector<CivicId>& GetPrereqs() const;
     void AddPrereq(CivicId id);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::CivicNode
+public:
+    // XP2 declaration 0x297ae50
+    ~CivicNode();
+    // XP2 declaration 0x297b730
+    GameCore::Game::CivicNode & operator=(const GameCore::Game::CivicNode &);
+    // XP2 declaration 0x297b860
+    CivicNode(const GameCore::Game::CivicNode &);
+    // XP2 declaration 0x297bb80
+    CivicNode(GameCore::Game::CivicNode &&);
+    // XP2 declaration 0x297bcf0
+    GameCore::Game::CivicNode & operator=(GameCore::Game::CivicNode &&);
+    // XP2 declaration 0x29773f0
+    CivicNode();
+    // XP2 declaration 0x2977420
+    CivicNode(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost);
+    // XP2 declaration 0x2977500
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct Era {
@@ -125,6 +272,84 @@ struct GameCulture final : components::Component {
 
 private:
     Economic economic_;
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>
+public:
+    // XP2 declaration 0x22466d0
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> &&);
+    // XP2 declaration 0x2249a70
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x229ef40
+    void clear();
+    // XP2 declaration 0x22b5e90
+    void reserve(uint32_t count);
+    // XP2 declaration 0x22b5ed0
+    void push_back(GameCore::Definition::Civic * value);
+    // XP2 declaration 0x2287d40
+    c6::civics::GameCulture::iterator begin();
+    // XP2 declaration 0x203b150
+    c6::civics::GameCulture::const_iterator begin() const;
+    // No separate body
+    c6::civics::GameCulture::const_iterator cbegin() const;
+    // XP2 declaration 0x2287d50
+    c6::civics::GameCulture::iterator end();
+    // XP2 declaration 0x203b160
+    c6::civics::GameCulture::const_iterator end() const;
+    // No separate body
+    c6::civics::GameCulture::const_iterator cend() const;
+    // XP2 declaration 0x1fcc9d0  stock catalog-lookup
+    const GameCore::Definition::Civic * At(uint32_t index) const;
+    // XP2 declaration 0x210bf40
+    const GameCore::Definition::Civic * AtRow(int32_t rowid) const;
+    // No separate body
+    const GameCore::Definition::Civic * Find(const char *) const;
+    // No separate body
+    int32_t FindIndex(uint32_t) const;
+    // No separate body
+    int32_t FindIndex(const char *) const;
+    // XP2 declaration 0x2017410  stock catalog-lookup
+    uint32_t size() const;
+    // XP2 declaration 0x2017400  stock catalog-lookup
+    uint32_t GetCount() const;
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Game::Culture
+public:
+    // XP2 declaration 0x29772c0  stock game-access
+    static const GameCore::Game::Culture & Get();
+    // XP2 declaration 0x29772e0  stock game-access
+    static GameCore::Game::Culture & Edit();
+    // XP2 declaration 0x2977300
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2977380
+    static GameCore::Game::Culture * CreateComponent();
+    // XP2 declaration 0x2977680  stock constructor
+    GameCulture();
+    // XP2 declaration 0x2977850
+    // XP2 declaration 0x29778b0
+    virtual ~GameCulture();  // virtual slot 0
+    // No separate body
+    GameCulture(const GameCore::Game::Culture &);
+    // No separate body
+    GameCore::Game::Culture & operator=(const GameCore::Game::Culture &);
+    // XP2 declaration 0x21dffe0
+    eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator begin() const;
+    // XP2 declaration 0x21dfff0
+    eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator end() const;
+    // XP2 declaration 0x27467b0
+    const GameCore::Game::CivicList & GetActiveCivics() const;
+#endif // XP2 scaffold
 };
 
 namespace detail {
@@ -291,12 +516,38 @@ struct AddCultureBombTrigger {
     bool Apply(PlayerCulture&) const;
     bool Remove(PlayerCulture&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddCultureBombTrigger
+public:
+    // XP2 declaration 0x2430e50
+    virtual ~AddCultureBombTrigger();  // virtual slot 0
+    // XP2 declaration 0x2468ff0
+    AddCultureBombTrigger();
+    // XP2 declaration 0x23439e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23439f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AllDistrictsCultureBomb {
     bool Initialize();
     bool Apply(PlayerCulture&, std::span<const ZoningDefinition>) const;
     bool Remove(PlayerCulture&, std::span<const ZoningDefinition>) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AllDistrictsCultureBomb
+public:
+    // XP2 declaration 0x2438720
+    virtual ~AllDistrictsCultureBomb();  // virtual slot 0
+    // XP2 declaration 0x2616910
+    AllDistrictsCultureBomb();
+    // XP2 declaration 0x23d8ac0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d8ad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct GreatWorkObjectTourismModifier {
@@ -304,6 +555,13 @@ struct GreatWorkObjectTourismModifier {
     std::int32_t type, modifier;
     bool no_tourism;
     bool operator==(const GreatWorkObjectTourismModifier&) const = default;
+
+#if 0 // XP2 scaffold
+// GameCore::Player::GreatWorkObjectTourismModifier
+public:
+    // XP2 declaration 0x2a81ca0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct PlayerCulture {
@@ -539,6 +797,231 @@ private:
         std::int32_t first, std::int32_t last) const;
     void CheckStorage(const GameCulture& game) const;
     void CheckContext(const GameCulture&, const CultureTurn&) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Culture
+public:
+    // XP2 declaration 0x2a6fdd0  stock constructor
+    PlayerCulture(GameCore::Player::Instance * pPlayer);
+    // XP2 declaration 0x2a71590
+    ~PlayerCulture();
+    // XP2 declaration 0x2a718a0
+    GameCore::Player::Culture & operator=(const GameCore::Player::Culture & rhs);
+    // XP2 declaration 0x2a75ba0
+    bool DoesLockExist(GameCore::PolicyTypes ePolicy) const;
+    // XP2 declaration 0x2a75bb0
+    bool DoesLockExist(GameCore::GovernmentTypes eGovernment) const;
+    // No separate body
+    void SetBuiltGovBuilding(GameCore::GovernmentTypes);
+    // No separate body
+    void SetBuiltGovBuilding();
+    // No separate body
+    bool HasBuiltGovBuildingInGovernment(GameCore::GovernmentTypes) const;
+    // No separate body
+    bool HasBuiltGovBuildingInGovernment() const;
+    // XP2 declaration 0x2a76420
+    const char * GetTypeName(GameCore::PolicyTypes ePolicy);
+    // XP2 declaration 0x2a76450
+    const char * GetTypeName(GameCore::GovernmentTypes eGovernment);
+    // XP2 declaration 0x2a76480
+    const char * GetTypeName(GameCore::CivicTypes eCivic);
+    // No separate body
+    bool GetNumFreeCivicBoostOnNewEra();
+    // XP2 declaration 0x2a78050
+    bool HasCivicsFor(GameCore::BuildingTypes building) const;
+    // XP2 declaration 0x2a78250
+    bool HasCivicsFor(GameCore::DistrictTypes district) const;
+    // XP2 declaration 0x2a783c0
+    GameCore::CivicTypes FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const;
+    // XP2 declaration 0x2a78410
+    void SetFeatureModifiedUnlock(GameCore::FeatureTypes eFeature, GameCore::CivicTypes eCivic);
+    // XP2 declaration 0x2a7b700
+    Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2a79b40
+    bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
+    // XP2 declaration 0x2a79ed0
+    Localization::String GetTourismTooltipAt(int iPlotIndex) const;
+    // XP2 declaration 0x2a79f20
+    int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
+    // XP2 declaration 0x2a7bee0
+    bool HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::Player::CityID * pCityId, GameCore::BuildingTypes * pBuilding, int * pSlot) const;
+    // No separate body
+    void SetOtherGovernmentIntoleranceMultiplier(int);
+    // No separate body
+    void SetOtherGovernmentIntoleranceModifier(int);
+#endif // XP2 scaffold
 };
 
 }  // namespace c6::civics
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Utilities::Queue<GameCore::CivicTypes, 4>
+namespace GameCore::Utilities {
+class Queue<GameCore::CivicTypes, 4> {
+private:
+    /* template argument T = GameCore::CivicTypes */
+    /* template argument InlineNodeCount = 4 */
+public:
+    // XP2 declaration 0x21dffa0
+    ~Queue();
+    // XP2 declaration 0x2a8a9e0
+    GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & operator=(GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &&);
+    // XP2 declaration 0x2a98820
+    GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & operator=(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &);
+    // XP2 declaration 0x21dfdf0
+    Queue();
+    // XP2 declaration 0x2b59710
+    Queue(const GameCore::CivicTypes * pkArray, uint uiSize);
+private:
+    using NodeArray = Types::InlineVector<GameCore::CivicTypes, 4, Platform::c_eMPoolGameCore, 0>;
+    using NodeArrayIterator = Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::DefaultInline<GameCore::CivicTypes, 4, 51, 0> >::const_iterator;
+public:
+    // XP2 declaration 0x2a80500
+    const GameCore::CivicTypes * GetAt(uint uiIndex) const;
+    // XP2 declaration 0x2a9a1e0
+    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator Find(const GameCore::CivicTypes & cmp) const;
+    // XP2 declaration 0x2a80530
+    bool Contains(const GameCore::CivicTypes & cmp) const;
+    // XP2 declaration 0x2036540
+    const GameCore::CivicTypes * Front() const;
+    // XP2 declaration 0x21dfe30
+    GameCore::CivicTypes * Front();
+    // No separate body
+    const GameCore::CivicTypes * Back() const;
+    // XP2 declaration 0x27cb440
+    uint GetSize() const;
+    // XP2 declaration 0x21dfe20
+    bool IsEmpty() const;
+    // XP2 declaration 0x2a8a850
+    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator Begin() const;
+    // XP2 declaration 0x2a8a860
+    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArrayIterator End() const;
+    // XP2 declaration 0x2a80190
+    void Clear();
+    // XP2 declaration 0x21dfe90
+    void PopFront();
+    // No separate body
+    void PopBack();
+    // No separate body
+    void Remove(const GameCore::CivicTypes *);
+    // XP2 declaration 0x203b970
+    void PushBack(const GameCore::CivicTypes & kNode);
+    // XP2 declaration 0x2a806c0
+    void PushBack(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & kArray);
+    // XP2 declaration 0x2a805b0
+    void PushFront(const GameCore::CivicTypes & kNode);
+    // XP2 declaration 0x2a807b0
+    void PushFront(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & kArray);
+    // No separate body
+    void InsertAt(uint, const GameCore::CivicTypes &);
+    // No separate body
+    void RemoveAt(uint);
+    // No separate body
+    bool Swap(uint, uint);
+    // No separate body
+    bool Move(uint, uint);
+    // No separate body
+    bool operator==(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> &) const;
+    // XP2 declaration 0x2a80640
+    bool operator!=(const GameCore::Utilities::Queue<GameCore::CivicTypes, 4> & rhs) const;
+    // XP2 declaration 0x2a8a900
+    AutoVariableString toString() const;
+protected:
+    GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::NodeArray m_kNodes;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>
+namespace GameCore::Utilities {
+class WeightedVector<GameCore::CivicTypes, 1> {
+private:
+    /* template argument T = GameCore::CivicTypes */
+    /* template argument Nui = 1 */
+    struct WeightedElement;
+    using ItemVectorType = Types::InlineVector<GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement, 1>;
+    using iterator = GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement *;
+    using const_iterator = const GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement *;
+public:
+    // XP2 declaration 0x297ae90
+    WeightedVector();
+    // XP2 declaration 0x297b030
+    ~WeightedVector();
+    // XP2 declaration 0x297b010
+    const GameCore::CivicTypes & GetElement(unsigned int iIndex) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // XP2 declaration 0x297b020
+    void SetWeight(unsigned int iIndex, int iWeight);
+    // XP2 declaration 0x2980620  stock weighted
+    int GetTotalWeight();
+    // XP2 declaration 0x297aec0
+    unsigned int push_back(const GameCore::CivicTypes & element, int iWeight);
+    // XP2 declaration 0x2c99490
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x297aea0
+    int size() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator begin();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::const_iterator begin() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator end();
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::const_iterator end() const;
+    // No separate body
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator erase(GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::CivicTypes ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::CivicTypes ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::CivicTypes ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+private:
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::ItemVectorType m_pItems;  // offset 0x0
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement
+namespace GameCore::Utilities {
+struct WeightedVector<GameCore::CivicTypes, 1>::WeightedElement {
+public:
+    // XP2 declaration 0x2980280
+    WeightedElement();
+    // XP2 declaration 0x2980400
+    WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement & source);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+    GameCore::CivicTypes m_Element;  // offset 0x0
+    int m_iWeight;  // offset 0x4
+    // No separate body
+    bool operator<(const GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold

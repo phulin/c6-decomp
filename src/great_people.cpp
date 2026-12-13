@@ -1034,3 +1034,199 @@ void GreatPeople::CheckLapsedClaims() {
 }
 
 } // namespace c6::great_people
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>
+// XP2 pending 0x2246c80
+c6::great_people::GreatPeople::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2246c80";
+}
+// XP2 pending 0x2248f10
+c6::great_people::GreatPeople::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2248f10";
+}
+// XP2 pending 0x22a1710
+void c6::great_people::GreatPeople::clear() {
+    throw "TODO: reconstruct 0x22a1710";
+}
+// XP2 pending 0x22d7ff0
+void c6::great_people::GreatPeople::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22d7ff0";
+}
+// XP2 pending 0x22d8030
+void c6::great_people::GreatPeople::push_back(GameCore::Definition::GreatPersonIndividual * value) {
+    throw "TODO: reconstruct 0x22d8030";
+}
+// XP2 pending 0x2295f70
+c6::great_people::GreatPeople::iterator c6::great_people::GreatPeople::begin() {
+    throw "TODO: reconstruct 0x2295f70";
+}
+// XP2 pending 0x25c5b70
+c6::great_people::GreatPeople::const_iterator c6::great_people::GreatPeople::begin() const {
+    throw "TODO: reconstruct 0x25c5b70";
+}
+// XP2 pending 0x2295f80
+c6::great_people::GreatPeople::iterator c6::great_people::GreatPeople::end() {
+    throw "TODO: reconstruct 0x2295f80";
+}
+// XP2 pending 0x25c5b80
+c6::great_people::GreatPeople::const_iterator c6::great_people::GreatPeople::end() const {
+    throw "TODO: reconstruct 0x25c5b80";
+}
+// XP2 pending 0x228cc80
+const GameCore::Definition::GreatPersonIndividual * c6::great_people::GreatPeople::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x228cc80";
+}
+// XP2 pending 0x205b740
+uint32_t c6::great_people::GreatPeople::size() const {
+    throw "TODO: reconstruct 0x205b740";
+}
+// XP2 pending 0x205b730
+uint32_t c6::great_people::GreatPeople::GetCount() const {
+    throw "TODO: reconstruct 0x205b730";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::GreatPeople
+// XP2 pending 0x29ce530
+c6::great_people::GreatPeople::GreatPeople() {
+    throw "TODO: reconstruct 0x29ce530";
+}
+// XP2 pending 0x29ce810
+c6::great_people::GreatPeople::~GreatPeople() {
+    throw "TODO: reconstruct 0x29ce810";
+}
+// XP2 pending 0x29ce8a0
+c6::great_people::GreatPeople::~GreatPeople() {
+    throw "TODO: reconstruct 0x29ce8a0";
+}
+// XP2 pending 0x29d0d70
+void c6::great_people::GreatPeople::GetEarnConditionsText(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x29d0d70";
+}
+// XP2 pending 0x29d0e10
+void c6::great_people::GreatPeople::GetActionNameText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText, bool bIncludePastGreatWorks) const {
+    throw "TODO: reconstruct 0x29d0e10";
+}
+// XP2 pending 0x29d0fb0
+void c6::great_people::GreatPeople::GetActionUsageText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText, bool bIncludePastGreatWorks) const {
+    throw "TODO: reconstruct 0x29d0fb0";
+}
+// XP2 pending 0x29d1c90
+void c6::great_people::GreatPeople::GetActionEffectText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText, bool bIncludePastGreatWorks) const {
+    throw "TODO: reconstruct 0x29d1c90";
+}
+// XP2 pending 0x29d20e0
+void c6::great_people::GreatPeople::GetPassiveNameText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x29d20e0";
+}
+// XP2 pending 0x29d2240
+void c6::great_people::GreatPeople::GetPassiveEffectText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText) const {
+    throw "TODO: reconstruct 0x29d2240";
+}
+// XP2 pending 0x29ceaa0
+void c6::great_people::GreatPeople::InitializeLogging() const {
+    throw "TODO: reconstruct 0x29ceaa0";
+}
+// XP2 pending 0x29d3040
+void c6::great_people::GreatPeople::LogPersonGrantedToPlayer(const c6::great_people::GreatPeople::TimelineEntry & kEntry) const {
+    throw "TODO: reconstruct 0x29d3040";
+}
+// XP2 pending 0x29d2e40
+void c6::great_people::GreatPeople::LogPersonAddedToPresentTimeline(const c6::great_people::GreatPeople::TimelineEntry & kEntry) const {
+    throw "TODO: reconstruct 0x29d2e40";
+}
+// XP2 pending 0x29d32c0
+void c6::great_people::GreatPeople::LogEvent(const char * sEvent, const c6::great_people::GreatPeople::TimelineEntry & kEntry) const {
+    throw "TODO: reconstruct 0x29d32c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::GreatPeople::GuaranteeEntry
+// XP2 pending 0x29ce4d0
+AutoVariableString c6::great_people::GuaranteeEntry::toString() const {
+    throw "TODO: reconstruct 0x29ce4d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::GreatPeople::RejectionEntry
+// XP2 pending 0x29ce450
+AutoVariableString c6::great_people::Rejection::toString() const {
+    throw "TODO: reconstruct 0x29ce450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::GreatPeople::TimelineEntry
+// XP2 pending 0x29ce2d0
+AutoVariableString GameCore::Game::GreatPeople::TimelineEntry::toString() const {
+    throw "TODO: reconstruct 0x29ce2d0";
+}
+// XP2 pending 0x29ce340
+String::Basic GameCore::Game::GreatPeople::TimelineEntry::toLogString() const {
+    throw "TODO: reconstruct 0x29ce340";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::GreatPeoplePoints
+// XP2 pending 0x2b33f70
+c6::great_people::GreatPeoplePoints::~GreatPeoplePoints() {
+    throw "TODO: reconstruct 0x2b33f70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Rules::Era::Shared::Instance
+// XP2 pending 0x26adc10
+GameCore::Rules::Era::Shared::Instance::Instance() {
+    throw "TODO: reconstruct 0x26adc10";
+}
+// XP2 pending 0x26adfb0
+GameCore::EraTypes GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(GameCore::DistrictTypes district) {
+    throw "TODO: reconstruct 0x26adfb0";
+}
+// XP2 pending 0x26ae150
+GameCore::EraTypes GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(GameCore::PolicyTypes policy) {
+    throw "TODO: reconstruct 0x26ae150";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>
+// XP2 pending 0x29d4200
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedVector() {
+    throw "TODO: reconstruct 0x29d4200";
+}
+// XP2 pending 0x29d4270
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::~WeightedVector() {
+    throw "TODO: reconstruct 0x29d4270";
+}
+// XP2 pending 0x29d41c0
+unsigned int GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::push_back(const GameCore::GreatPersonIndividualTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x29d41c0";
+}
+// XP2 pending 0x29d4190
+void GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::clear() {
+    throw "TODO: reconstruct 0x29d4190";
+}
+// XP2 pending 0x29d4210
+int GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::size() const {
+    throw "TODO: reconstruct 0x29d4210";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement
+// XP2 pending 0x29d9330
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x29d9330";
+}
+// XP2 pending 0x29d94b0
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x29d94b0";
+}
+#endif // XP2 scaffold

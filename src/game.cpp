@@ -267,3 +267,99 @@ void game_command(std::istream& input, std::ostream& output, Game& game) {
 }
 
 }  // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Instance
+// XP2 pending 0x2660bf0
+c6::Game::~Game() {
+    throw "TODO: reconstruct 0x2660bf0";
+}
+// XP2 pending 0x2667a40
+bool c6::Game::IsKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2667a40";
+}
+// XP2 pending 0x2667a50
+bool c6::Game::IsFinalKindOf(uint uiType) const {
+    throw "TODO: reconstruct 0x2667a50";
+}
+// XP2 pending 0x2cb3d90
+GameCore::Game::GameID c6::Game::GetComponentID() const {
+    throw "TODO: reconstruct 0x2cb3d90";
+}
+// XP2 pending 0x2661690
+bool c6::Game::RestoreVisualState() {
+    throw "TODO: reconstruct 0x2661690";
+}
+// XP2 pending 0x26617c0
+bool c6::Game::InitializeVisualState() {
+    throw "TODO: reconstruct 0x26617c0";
+}
+// XP2 pending 0x2667800
+GameCore::GameSummary::Instance & c6::Game::EditGameSummary() {
+    throw "TODO: reconstruct 0x2667800";
+}
+// XP2 pending 0x290d950
+GameCore::GameSummary::Instance & c6::Game::GetGameSummary() {
+    throw "TODO: reconstruct 0x290d950";
+}
+// XP2 pending 0x2d7b500
+const GameCore::GameSummary::Instance & c6::Game::GetGameSummary() const {
+    throw "TODO: reconstruct 0x2d7b500";
+}
+// XP2 pending 0x20de950
+const GameCore::Game::GlobalParameters & c6::Game::GetParameters() {
+    throw "TODO: reconstruct 0x20de950";
+}
+// XP2 pending 0x21043e0
+GameCore::AI::GlobalAi & c6::Game::EditGlobalAi() {
+    throw "TODO: reconstruct 0x21043e0";
+}
+// XP2 pending 0x1fcc330
+GameCore::AI::GlobalAi & c6::Game::GetGlobalAi() {
+    throw "TODO: reconstruct 0x1fcc330";
+}
+// XP2 pending 0x21043d0
+const GameCore::AI::GlobalAi & c6::Game::GetGlobalAi() const {
+    throw "TODO: reconstruct 0x21043d0";
+}
+// XP2 pending 0x21043f0
+bool c6::Game::HasGlobalAi() const {
+    throw "TODO: reconstruct 0x21043f0";
+}
+// XP2 pending 0x27a1060
+const GameCore::Analysis::Manager & c6::Game::GetAnalysisManager() const {
+    throw "TODO: reconstruct 0x27a1060";
+}
+// XP2 pending 0x2667830
+GameCore::Analysis::Manager & c6::Game::EditAnalysisManager() {
+    throw "TODO: reconstruct 0x2667830";
+}
+// XP2 pending 0x2661d00
+const char * c6::Game::GetCurrentTurnPhaseName() const {
+    throw "TODO: reconstruct 0x2661d00";
+}
+// XP2 pending 0x2661d20
+const char * c6::Game::GetCurrentTurnSegmentName() const {
+    throw "TODO: reconstruct 0x2661d20";
+}
+// XP2 pending 0x2661dc0
+uint32 c6::Game::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) {
+    throw "TODO: reconstruct 0x2661dc0";
+}
+// XP2 pending 0x2661dd0
+uint32 c6::Game::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) {
+    throw "TODO: reconstruct 0x2661dd0";
+}
+// XP2 pending 0x2661de0
+uint32 c6::Game::GetBasePhaseTimeLimit() {
+    throw "TODO: reconstruct 0x2661de0";
+}
+// XP2 pending 0x2660620
+const GameCore::Game::Instance & c6::Game::Get() {
+    throw "TODO: reconstruct 0x2660620";
+}
+// XP2 pending 0x2660630
+GameCore::Game::Instance & c6::Game::Edit() {
+    throw "TODO: reconstruct 0x2660630";
+}
+#endif // XP2 scaffold

@@ -191,3 +191,27 @@ bool PromoteUnitExpired(const PromoteUnit& record) {
 
 } // namespace decisions
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Reporting::Notification::ForeignCityBecameFreeCity
+// XP2 pending 0x2d2ccb0
+GameCore::Reporting::Notification::ForeignCityBecameFreeCity::~ForeignCityBecameFreeCity() {
+    throw "TODO: reconstruct 0x2d2ccb0";
+}
+// XP2 pending 0x2d2cb20
+GameCore::Reporting::Notification::ForeignCityBecameFreeCity::ForeignCityBecameFreeCity() {
+    throw "TODO: reconstruct 0x2d2cb20";
+}
+// XP2 pending 0x2d2cbd0
+void GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Register() {
+    throw "TODO: reconstruct 0x2d2cbd0";
+}
+// XP2 pending 0x2d2cc20
+void GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Unregister() {
+    throw "TODO: reconstruct 0x2d2cc20";
+}
+// XP2 pending 0x2d2cc00
+GameCore::Reporting::Notification::Instance * GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters) {
+    throw "TODO: reconstruct 0x2d2cc00";
+}
+#endif // XP2 scaffold

@@ -248,3 +248,163 @@ bool AdjustCO2GenerationReduction::Remove(Player& player) const {
     return true;
 }
 } // namespace c6::player_effects
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCO2GenerationReduction
+// XP2 pending 0x2437530
+c6::player_effects::AdjustCO2GenerationReduction::~AdjustCO2GenerationReduction() {
+    throw "TODO: reconstruct 0x2437530";
+}
+// XP2 pending 0x25e7f40
+c6::player_effects::AdjustCO2GenerationReduction::AdjustCO2GenerationReduction() {
+    throw "TODO: reconstruct 0x25e7f40";
+}
+// XP2 pending 0x23ce2f0
+const char * c6::player_effects::AdjustCO2GenerationReduction::GetTypeName() {
+    throw "TODO: reconstruct 0x23ce2f0";
+}
+// XP2 pending 0x23ce300
+void c6::player_effects::AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23ce300";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDistrictAirSlots
+// XP2 pending 0x2431860
+c6::player_effects::AdjustDistrictAirSlots::~AdjustDistrictAirSlots() {
+    throw "TODO: reconstruct 0x2431860";
+}
+// XP2 pending 0x2480e30
+c6::player_effects::AdjustDistrictAirSlots::AdjustDistrictAirSlots() {
+    throw "TODO: reconstruct 0x2480e30";
+}
+// XP2 pending 0x234a0c0
+const char * c6::player_effects::AdjustDistrictAirSlots::GetTypeName() {
+    throw "TODO: reconstruct 0x234a0c0";
+}
+// XP2 pending 0x234a0d0
+void c6::player_effects::AdjustDistrictAirSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234a0d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerRandomEventsAvoided
+// XP2 pending 0x2437f40
+c6::player_effects::AdjustPlayerRandomEventsAvoided::~AdjustPlayerRandomEventsAvoided() {
+    throw "TODO: reconstruct 0x2437f40";
+}
+// XP2 pending 0x26025d0
+c6::player_effects::AdjustPlayerRandomEventsAvoided::AdjustPlayerRandomEventsAvoided() {
+    throw "TODO: reconstruct 0x26025d0";
+}
+// XP2 pending 0x23d4220
+const char * c6::player_effects::AdjustPlayerRandomEventsAvoided::GetTypeName() {
+    throw "TODO: reconstruct 0x23d4220";
+}
+// XP2 pending 0x23d4230
+void c6::player_effects::AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d4230";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier
+// XP2 pending 0x24380c0
+c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::~AdjustPlayerTerrainWorkImpassableModifier() {
+    throw "TODO: reconstruct 0x24380c0";
+}
+// XP2 pending 0x2606700
+c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::AdjustPlayerTerrainWorkImpassableModifier() {
+    throw "TODO: reconstruct 0x2606700";
+}
+// XP2 pending 0x23d53f0
+const char * c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::GetTypeName() {
+    throw "TODO: reconstruct 0x23d53f0";
+}
+// XP2 pending 0x23d5400
+void c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d5400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer
+// XP2 pending 0x2438200
+c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::~AdjustRandomEventModifiedDamageOpposingPlayer() {
+    throw "TODO: reconstruct 0x2438200";
+}
+// XP2 pending 0x2609cc0
+c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::AdjustRandomEventModifiedDamageOpposingPlayer() {
+    throw "TODO: reconstruct 0x2609cc0";
+}
+// XP2 pending 0x23d62b0
+const char * c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName() {
+    throw "TODO: reconstruct 0x23d62b0";
+}
+// XP2 pending 0x23d62c0
+void c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d62c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustRandomEventNoUnitDamage
+// XP2 pending 0x2438220
+c6::player_effects::AdjustRandomEventNoUnitDamage::~AdjustRandomEventNoUnitDamage() {
+    throw "TODO: reconstruct 0x2438220";
+}
+// XP2 pending 0x260a220
+c6::player_effects::AdjustRandomEventNoUnitDamage::AdjustRandomEventNoUnitDamage() {
+    throw "TODO: reconstruct 0x260a220";
+}
+// XP2 pending 0x23d63d0
+const char * c6::player_effects::AdjustRandomEventNoUnitDamage::GetTypeName() {
+    throw "TODO: reconstruct 0x23d63d0";
+}
+// XP2 pending 0x23d63e0
+void c6::player_effects::AdjustRandomEventNoUnitDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d63e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::CityRecommissionReactor
+// XP2 pending 0x2438850
+c6::player_effects::CityRecommissionReactor::~CityRecommissionReactor() {
+    throw "TODO: reconstruct 0x2438850";
+}
+// XP2 pending 0x2618430
+c6::player_effects::CityRecommissionReactor::CityRecommissionReactor() {
+    throw "TODO: reconstruct 0x2618430";
+}
+// XP2 pending 0x23d98e0
+const char * c6::player_effects::CityRecommissionReactor::GetTypeName() {
+    throw "TODO: reconstruct 0x23d98e0";
+}
+// XP2 pending 0x23d98f0
+void c6::player_effects::CityRecommissionReactor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d98f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantAirSlots
+// XP2 pending 0x2434350
+c6::player_effects::GrantAirSlots::~GrantAirSlots() {
+    throw "TODO: reconstruct 0x2434350";
+}
+// XP2 pending 0x24e1f00
+c6::player_effects::GrantAirSlots::GrantAirSlots() {
+    throw "TODO: reconstruct 0x24e1f00";
+}
+// XP2 pending 0x23699e0
+const char * c6::player_effects::GrantAirSlots::GetTypeName() {
+    throw "TODO: reconstruct 0x23699e0";
+}
+// XP2 pending 0x23699f0
+void c6::player_effects::GrantAirSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23699f0";
+}
+#endif // XP2 scaffold

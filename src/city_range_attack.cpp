@@ -688,3 +688,27 @@ void AdjustRetreats(const World& world, Results& r) {
 }
 
 } // namespace c6::city_combat
+
+#if 0 // XP2 scaffold
+// GameCore::City::Commands::RangeAttack
+// XP2 pending 0x281e7e0
+c6::RangeAttack::~RangeAttack() {
+    throw "TODO: reconstruct 0x281e7e0";
+}
+// XP2 pending 0x281ddd0
+GameCore::City::Commands::RangeAttack * c6::RangeAttack::Create() {
+    throw "TODO: reconstruct 0x281ddd0";
+}
+// XP2 pending 0x281de10
+c6::RangeAttack::RangeAttack() {
+    throw "TODO: reconstruct 0x281de10";
+}
+// XP2 pending 0x281e810
+c6::RangeAttack::ClassParameters * c6::RangeAttack::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281e810";
+}
+// XP2 pending 0x281e820
+const c6::RangeAttack::ClassParameters * c6::RangeAttack::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    throw "TODO: reconstruct 0x281e820";
+}
+#endif // XP2 scaffold

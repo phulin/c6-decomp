@@ -645,3 +645,79 @@ void Cache::ClearWorkingDeal(deals::Direction direction, Int first, Int second) 
 }
 
 } // namespace c6::deal_messages
+
+#if 0 // XP2 scaffold
+// GameCore::Cache::Diplomacy::Deal::Manager
+// XP2 pending 0x27228f0
+void c6::deal_messages::Cache::Initialize() {
+    throw "TODO: reconstruct 0x27228f0";
+}
+// XP2 pending 0x2722900
+void c6::deal_messages::Cache::Uninitialize() {
+    throw "TODO: reconstruct 0x2722900";
+}
+// XP2 pending 0x2722910
+const GameCore::Cache::Diplomacy::Deal::DealArray & c6::deal_messages::Cache::GetPlayerDeals(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2722910";
+}
+// XP2 pending 0x2722950
+GameCore::Cache::Diplomacy::Deal::DealRef c6::deal_messages::Cache::CreateDeal(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer) {
+    throw "TODO: reconstruct 0x2722950";
+}
+// XP2 pending 0x2722960
+GameCore::Cache::Diplomacy::Deal::ItemRef c6::deal_messages::Cache::CreateDealItem(GameCore::Diplomacy::Deal::Item::Types eType) {
+    throw "TODO: reconstruct 0x2722960";
+}
+// XP2 pending 0x2722970
+void c6::deal_messages::Cache::GetPossibleDealItems(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer, GameCore::Diplomacy::Deal::Item::Types eType, GameCore::Cache::Diplomacy::Deal::ItemArray & kItems) {
+    throw "TODO: reconstruct 0x2722970";
+}
+// XP2 pending 0x2722990
+bool c6::deal_messages::Cache::ViewPendingDeal(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer) {
+    throw "TODO: reconstruct 0x2722990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::MakeDeal
+// XP2 pending 0x291b2b0
+GameCore::Diplomacy::Statement::MakeDeal::~MakeDeal() {
+    throw "TODO: reconstruct 0x291b2b0";
+}
+// XP2 pending 0x291b2e0
+GameCore::Diplomacy::Statement::MakeDeal::~MakeDeal() {
+    throw "TODO: reconstruct 0x291b2e0";
+}
+// XP2 pending 0x291afc0
+bool GameCore::Diplomacy::Statement::MakeDeal::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291afc0";
+}
+// XP2 pending 0x2722de0
+const Data::TypedVariantVectorMap & GameCore::Diplomacy::Statement::MakeDeal::GetDealData() const {
+    throw "TODO: reconstruct 0x2722de0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::MakeDemand
+// XP2 pending 0x291b460
+c6::deal_messages::MakeDemand::~MakeDemand() {
+    throw "TODO: reconstruct 0x291b460";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::DiplomacyDeal
+// XP2 pending 0x2c76110
+c6::deal_messages::DiplomacyDeal::~DiplomacyDeal() {
+    throw "TODO: reconstruct 0x2c76110";
+}
+// XP2 pending 0x2d227b0
+c6::deal_messages::DiplomacyDeal::~DiplomacyDeal() {
+    throw "TODO: reconstruct 0x2d227b0";
+}
+// XP2 pending 0x2d22730
+void c6::deal_messages::DiplomacyDeal::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d22730";
+}
+#endif // XP2 scaffold

@@ -2285,3 +2285,1027 @@ void Manager::OnPhaseEnded() {
 }
 
 } // namespace c6::congress
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::Discussion
+// XP2 pending 0x2c4f560
+c6::congress::Discussion::Discussion(const GameCore::Congress::Discussion &) {
+    throw "TODO: reconstruct 0x2c4f560";
+}
+// XP2 pending 0x2c4f630
+c6::congress::Discussion::~Discussion() {
+    throw "TODO: reconstruct 0x2c4f630";
+}
+// XP2 pending 0x2c50970
+c6::congress::Discussion::Discussion(GameCore::Congress::Discussion &&) {
+    throw "TODO: reconstruct 0x2c50970";
+}
+// XP2 pending 0x2c4e4d0
+void c6::congress::Discussion::LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes) {
+    throw "TODO: reconstruct 0x2c4e4d0";
+}
+// XP2 pending 0x2c4fec0
+void c6::congress::Discussion::LogOptionsChosen(GameCore::Interfaces::ILogFile1 *, GameCore::PlayerTypes, int, int) {
+    throw "TODO: reconstruct 0x2c4fec0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::Manager
+// XP2 pending 0x2c49cc0
+const GameCore::Congress::Manager & c6::congress::Manager::Get() {
+    throw "TODO: reconstruct 0x2c49cc0";
+}
+// XP2 pending 0x2c49d80
+GameCore::Congress::Manager * c6::congress::Manager::CreateComponent() {
+    throw "TODO: reconstruct 0x2c49d80";
+}
+// XP2 pending 0x2c49df0
+c6::congress::Manager::Manager() {
+    throw "TODO: reconstruct 0x2c49df0";
+}
+// XP2 pending 0x2c4a260
+c6::congress::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c4a260";
+}
+// XP2 pending 0x2c4a310
+c6::congress::Manager::~Manager() {
+    throw "TODO: reconstruct 0x2c4a310";
+}
+// XP2 pending 0x2c4d580
+void c6::congress::Manager::GetPossibleResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c4d580";
+}
+// XP2 pending 0x2c4d630
+void c6::congress::Manager::GetPossibleResolutionTargetsForUI<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c4d630";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::Policy
+// XP2 pending 0x2c4ff30
+c6::congress::Policy::Policy(const GameCore::Congress::Policy &) {
+    throw "TODO: reconstruct 0x2c4ff30";
+}
+// XP2 pending 0x2c50a50
+c6::congress::Policy::Policy(GameCore::Congress::Policy &&) {
+    throw "TODO: reconstruct 0x2c50a50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::Resolution
+// XP2 pending 0x2c4f4c0
+c6::congress::Resolution::~Resolution() {
+    throw "TODO: reconstruct 0x2c4f4c0";
+}
+// XP2 pending 0x2c50470
+c6::congress::Resolution::Resolution(const GameCore::Congress::Resolution &) {
+    throw "TODO: reconstruct 0x2c50470";
+}
+// XP2 pending 0x2c50530
+c6::congress::Resolution::Resolution(GameCore::Congress::Resolution &&) {
+    throw "TODO: reconstruct 0x2c50530";
+}
+// XP2 pending 0x2c50ec0
+GameCore::Congress::Resolution & c6::congress::Resolution::operator=(const GameCore::Congress::Resolution &) {
+    throw "TODO: reconstruct 0x2c50ec0";
+}
+// XP2 pending 0x2c542a0
+GameCore::Congress::Resolution & c6::congress::Resolution::operator=(GameCore::Congress::Resolution &&) {
+    throw "TODO: reconstruct 0x2c542a0";
+}
+// XP2 pending 0x2c56780
+void c6::congress::Resolution::LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes) {
+    throw "TODO: reconstruct 0x2c56780";
+}
+// XP2 pending 0x2c56820
+void c6::congress::Resolution::LogBids(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes) {
+    throw "TODO: reconstruct 0x2c56820";
+}
+// XP2 pending 0x2c568c0
+void c6::congress::Resolution::LogOptionsChosen(GameCore::PlayerTypes player, int option, int target) {
+    throw "TODO: reconstruct 0x2c568c0";
+}
+// XP2 pending 0x280cdc0
+String::Basic c6::congress::Resolution::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x280cdc0";
+}
+// XP2 pending 0x2c58440
+void c6::congress::Resolution::GetResolutionTargetsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c58440";
+}
+// XP2 pending 0x2c58460
+void c6::congress::Resolution::GetChosenTargetsForUI(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c58460";
+}
+// XP2 pending 0x2c58420
+void c6::congress::Resolution::GetResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes player, c6::congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> > & output) const {
+    throw "TODO: reconstruct 0x2c58420";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionBuildingTarget
+// XP2 pending 0x2c5f560
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f560";
+}
+// XP2 pending 0x2c63aa0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c63aa0";
+}
+// XP2 pending 0x2c5de80
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5de80";
+}
+// XP2 pending 0x2c5dfe0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5dfe0";
+}
+// XP2 pending 0x2c5e0a0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5e0a0";
+}
+// XP2 pending 0x2c5e310
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5e310";
+}
+// XP2 pending 0x2c5e430
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5e430";
+}
+// XP2 pending 0x2c5e490
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5e490";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionDistrictTarget
+// XP2 pending 0x2c5f3b0
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f3b0";
+}
+// XP2 pending 0x2c62f60
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c62f60";
+}
+// XP2 pending 0x2c5a010
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5a010";
+}
+// XP2 pending 0x2c5a170
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5a170";
+}
+// XP2 pending 0x2c5a230
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5a230";
+}
+// XP2 pending 0x2c5a4a0
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5a4a0";
+}
+// XP2 pending 0x2c5a5c0
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5a5c0";
+}
+// XP2 pending 0x2c5a620
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5a620";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionFeatureTarget
+// XP2 pending 0x2c5f590
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f590";
+}
+// XP2 pending 0x2c63be0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c63be0";
+}
+// XP2 pending 0x2c5e570
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5e570";
+}
+// XP2 pending 0x2c5e6d0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5e6d0";
+}
+// XP2 pending 0x2c5e790
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5e790";
+}
+// XP2 pending 0x2c5ea00
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5ea00";
+}
+// XP2 pending 0x2c5eb20
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5eb20";
+}
+// XP2 pending 0x2c5eb80
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5eb80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionGovernmentTarget
+// XP2 pending 0x2c5f410
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f410";
+}
+// XP2 pending 0x2c631e0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c631e0";
+}
+// XP2 pending 0x2c5adf0
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5adf0";
+}
+// XP2 pending 0x2c5af50
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5af50";
+}
+// XP2 pending 0x2c5b010
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5b010";
+}
+// XP2 pending 0x2c5b280
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5b280";
+}
+// XP2 pending 0x2c5b3a0
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5b3a0";
+}
+// XP2 pending 0x2c5b400
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5b400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionGovernorTarget
+// XP2 pending 0x2c5f500
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f500";
+}
+// XP2 pending 0x2c63820
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c63820";
+}
+// XP2 pending 0x2c5d0a0
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5d0a0";
+}
+// XP2 pending 0x2c5d200
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5d200";
+}
+// XP2 pending 0x2c5d2c0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5d2c0";
+}
+// XP2 pending 0x2c5d530
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5d530";
+}
+// XP2 pending 0x2c5d650
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5d650";
+}
+// XP2 pending 0x2c5d6b0
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5d6b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionGreatPersonClassTarget
+// XP2 pending 0x2c5f4a0
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f4a0";
+}
+// XP2 pending 0x2c635a0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c635a0";
+}
+// XP2 pending 0x2c5c2c0
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5c2c0";
+}
+// XP2 pending 0x2c5c420
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5c420";
+}
+// XP2 pending 0x2c5c4e0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5c4e0";
+}
+// XP2 pending 0x2c5c750
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5c750";
+}
+// XP2 pending 0x2c5c870
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5c870";
+}
+// XP2 pending 0x2c5c8d0
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5c8d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionGreatWorkObjectTarget
+// XP2 pending 0x2c5f470
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f470";
+}
+// XP2 pending 0x2c63460
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c63460";
+}
+// XP2 pending 0x2c5bbd0
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5bbd0";
+}
+// XP2 pending 0x2c5bd30
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5bd30";
+}
+// XP2 pending 0x2c5bdf0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5bdf0";
+}
+// XP2 pending 0x2c5c060
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5c060";
+}
+// XP2 pending 0x2c5c180
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5c180";
+}
+// XP2 pending 0x2c5c1e0
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5c1e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionMinorCivBonusTarget
+// XP2 pending 0x2c5f4d0
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f4d0";
+}
+// XP2 pending 0x2c636e0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c636e0";
+}
+// XP2 pending 0x2c5c9b0
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5c9b0";
+}
+// XP2 pending 0x2c5cb10
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5cb10";
+}
+// XP2 pending 0x2c5cbd0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5cbd0";
+}
+// XP2 pending 0x2c5ce40
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5ce40";
+}
+// XP2 pending 0x2c5cf60
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5cf60";
+}
+// XP2 pending 0x2c5cfc0
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5cfc0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionPlayerTarget
+// XP2 pending 0x2c5f2f0
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f2f0";
+}
+// XP2 pending 0x2c62a60
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c62a60";
+}
+// XP2 pending 0x2c584f0
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c584f0";
+}
+// XP2 pending 0x2c58620
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c58620";
+}
+// XP2 pending 0x2c586e0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c586e0";
+}
+// XP2 pending 0x2c58910
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c58910";
+}
+// XP2 pending 0x2c58a60
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c58a60";
+}
+// XP2 pending 0x2c58ac0
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c58ac0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionPolicyTarget
+// XP2 pending 0x2c5f3e0
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f3e0";
+}
+// XP2 pending 0x2c630a0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c630a0";
+}
+// XP2 pending 0x2c5a700
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5a700";
+}
+// XP2 pending 0x2c5a860
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5a860";
+}
+// XP2 pending 0x2c5a920
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5a920";
+}
+// XP2 pending 0x2c5ab90
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5ab90";
+}
+// XP2 pending 0x2c5acb0
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5acb0";
+}
+// XP2 pending 0x2c5ad10
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5ad10";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionProjectTarget
+// XP2 pending 0x2c5f440
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f440";
+}
+// XP2 pending 0x2c63320
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c63320";
+}
+// XP2 pending 0x2c5b4e0
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5b4e0";
+}
+// XP2 pending 0x2c5b640
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5b640";
+}
+// XP2 pending 0x2c5b700
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5b700";
+}
+// XP2 pending 0x2c5b970
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5b970";
+}
+// XP2 pending 0x2c5ba90
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5ba90";
+}
+// XP2 pending 0x2c5baf0
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5baf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionReligionTarget
+// XP2 pending 0x2c5f320
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f320";
+}
+// XP2 pending 0x2c62ba0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c62ba0";
+}
+// XP2 pending 0x2c58b80
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c58b80";
+}
+// XP2 pending 0x2c58ca0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c58ca0";
+}
+// XP2 pending 0x2c58d60
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c58d60";
+}
+// XP2 pending 0x2c58fd0
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c58fd0";
+}
+// XP2 pending 0x2c59130
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c59130";
+}
+// XP2 pending 0x2c59190
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c59190";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionResourceTarget
+// XP2 pending 0x2c5f350
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f350";
+}
+// XP2 pending 0x2c62ce0
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c62ce0";
+}
+// XP2 pending 0x2c59250
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c59250";
+}
+// XP2 pending 0x2c593b0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c593b0";
+}
+// XP2 pending 0x2c59470
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c59470";
+}
+// XP2 pending 0x2c596e0
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c596e0";
+}
+// XP2 pending 0x2c59800
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c59800";
+}
+// XP2 pending 0x2c59860
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c59860";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionTarget
+// XP2 pending 0x2c61860
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c61860";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionUnitOperationTarget
+// XP2 pending 0x2c5f5c0
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f5c0";
+}
+// XP2 pending 0x2c63d20
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c63d20";
+}
+// XP2 pending 0x2c5ec60
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5ec60";
+}
+// XP2 pending 0x2c5edc0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5edc0";
+}
+// XP2 pending 0x2c5ee80
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5ee80";
+}
+// XP2 pending 0x2c5f0f0
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5f0f0";
+}
+// XP2 pending 0x2c5f210
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5f210";
+}
+// XP2 pending 0x2c5f270
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5f270";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionUnitPromotionTarget
+// XP2 pending 0x2c5f380
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f380";
+}
+// XP2 pending 0x2c62e20
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c62e20";
+}
+// XP2 pending 0x2c59920
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c59920";
+}
+// XP2 pending 0x2c59a80
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c59a80";
+}
+// XP2 pending 0x2c59b40
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c59b40";
+}
+// XP2 pending 0x2c59db0
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c59db0";
+}
+// XP2 pending 0x2c59ed0
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c59ed0";
+}
+// XP2 pending 0x2c59f30
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c59f30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Congress::ResolutionYieldTarget
+// XP2 pending 0x2c5f530
+c6::congress::ResolutionTarget::ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c5f530";
+}
+// XP2 pending 0x2c63960
+c6::congress::ResolutionTarget::~ResolutionTarget() {
+    throw "TODO: reconstruct 0x2c63960";
+}
+// XP2 pending 0x2c5d790
+String::Basic c6::congress::ResolutionTarget::GetTargetStringForUI() const {
+    throw "TODO: reconstruct 0x2c5d790";
+}
+// XP2 pending 0x2c5d8f0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5d8f0";
+}
+// XP2 pending 0x2c5d9b0
+void c6::congress::ResolutionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const {
+    throw "TODO: reconstruct 0x2c5d9b0";
+}
+// XP2 pending 0x2c5dc20
+void c6::congress::ResolutionTarget::GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const {
+    throw "TODO: reconstruct 0x2c5dc20";
+}
+// XP2 pending 0x2c5dd40
+Serialization::OStream & c6::congress::ResolutionTarget::Write(Serialization::OStream & saveTo) const {
+    throw "TODO: reconstruct 0x2c5dd40";
+}
+// XP2 pending 0x2c5dda0
+Serialization::IStream & c6::congress::ResolutionTarget::Read(Serialization::IStream & loadFrom) {
+    throw "TODO: reconstruct 0x2c5dda0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>
+// XP2 pending 0x22472f0
+c6::congress::Manager::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22472f0";
+}
+// XP2 pending 0x2248230
+c6::congress::Manager::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2248230";
+}
+// XP2 pending 0x22a4420
+void c6::congress::Manager::clear() {
+    throw "TODO: reconstruct 0x22a4420";
+}
+// XP2 pending 0x22fc170
+void c6::congress::Manager::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22fc170";
+}
+// XP2 pending 0x22fc1b0
+void c6::congress::Manager::push_back(GameCore::Definition::Resolution * value) {
+    throw "TODO: reconstruct 0x22fc1b0";
+}
+// XP2 pending 0x231dcd0
+c6::congress::Manager::iterator c6::congress::Manager::begin() {
+    throw "TODO: reconstruct 0x231dcd0";
+}
+// XP2 pending 0x203d630
+c6::congress::Manager::const_iterator c6::congress::Manager::begin() const {
+    throw "TODO: reconstruct 0x203d630";
+}
+// XP2 pending 0x231dce0
+c6::congress::Manager::iterator c6::congress::Manager::end() {
+    throw "TODO: reconstruct 0x231dce0";
+}
+// XP2 pending 0x203d640
+c6::congress::Manager::const_iterator c6::congress::Manager::end() const {
+    throw "TODO: reconstruct 0x203d640";
+}
+// XP2 pending 0x2036950
+const GameCore::Definition::Resolution * c6::congress::Manager::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x2036950";
+}
+// XP2 pending 0x210e3d0
+const GameCore::Definition::Resolution * c6::congress::Manager::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x210e3d0";
+}
+// XP2 pending 0x2052700
+uint32_t c6::congress::Manager::size() const {
+    throw "TODO: reconstruct 0x2052700";
+}
+// XP2 pending 0x203a8e0
+uint32_t c6::congress::Manager::GetCount() const {
+    throw "TODO: reconstruct 0x203a8e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Resolution
+// XP2 pending 0x226b060
+c6::congress::ResolutionDefinition::ResolutionDefinition() {
+    throw "TODO: reconstruct 0x226b060";
+}
+// XP2 pending 0x227f9e0
+c6::congress::ResolutionDefinition::~ResolutionDefinition() {
+    throw "TODO: reconstruct 0x227f9e0";
+}
+// XP2 pending 0x227fa80
+c6::congress::ResolutionDefinition::~ResolutionDefinition() {
+    throw "TODO: reconstruct 0x227fa80";
+}
+// XP2 pending 0x210e420
+int32 c6::congress::ResolutionDefinition::GetDatabaseRowId() const {
+    throw "TODO: reconstruct 0x210e420";
+}
+// XP2 pending 0x226b1e0
+void c6::congress::ResolutionDefinition::SetDatabaseRowId(int32 rowId) {
+    throw "TODO: reconstruct 0x226b1e0";
+}
+// XP2 pending 0x22fc1a0
+void c6::congress::ResolutionDefinition::SetCollectionIndex(uint32 index) {
+    throw "TODO: reconstruct 0x22fc1a0";
+}
+// XP2 pending 0x203c670
+uint32 c6::congress::ResolutionDefinition::GetTypeHash() const {
+    throw "TODO: reconstruct 0x203c670";
+}
+// XP2 pending 0x231dd20
+const char * c6::congress::ResolutionDefinition::GetTypeName() const {
+    throw "TODO: reconstruct 0x231dd20";
+}
+// XP2 pending 0x2214980
+void c6::congress::ResolutionDefinition::SetAILuaTargetChooser(const char * aILuaTargetChooser) {
+    throw "TODO: reconstruct 0x2214980";
+}
+// XP2 pending 0x2037af0
+uint32 c6::congress::ResolutionDefinition::GetAITargetChooserHash() const {
+    throw "TODO: reconstruct 0x2037af0";
+}
+// XP2 pending 0x22149e0
+void c6::congress::ResolutionDefinition::SetAITargetChooser(const char * aITargetChooser) {
+    throw "TODO: reconstruct 0x22149e0";
+}
+// XP2 pending 0x2c4f1e0
+const char * c6::congress::ResolutionDefinition::GetEarliestEra() const {
+    throw "TODO: reconstruct 0x2c4f1e0";
+}
+// XP2 pending 0x2c4f210
+uint32 c6::congress::ResolutionDefinition::GetEarliestEraHash() const {
+    throw "TODO: reconstruct 0x2c4f210";
+}
+// XP2 pending 0x2214a60
+void c6::congress::ResolutionDefinition::SetEarliestEra(const char * earliestEra) {
+    throw "TODO: reconstruct 0x2214a60";
+}
+// XP2 pending 0x280cd60
+const char * c6::congress::ResolutionDefinition::GetEffect1Description() const {
+    throw "TODO: reconstruct 0x280cd60";
+}
+// XP2 pending 0x2214ae0
+void c6::congress::ResolutionDefinition::SetEffect1Description(const char * effect1Description) {
+    throw "TODO: reconstruct 0x2214ae0";
+}
+// XP2 pending 0x280cd90
+const char * c6::congress::ResolutionDefinition::GetEffect2Description() const {
+    throw "TODO: reconstruct 0x280cd90";
+}
+// XP2 pending 0x2214b40
+void c6::congress::ResolutionDefinition::SetEffect2Description(const char * effect2Description) {
+    throw "TODO: reconstruct 0x2214b40";
+}
+// XP2 pending 0x2c4f380
+bool c6::congress::ResolutionDefinition::IsInjectionOnly() const {
+    throw "TODO: reconstruct 0x2c4f380";
+}
+// XP2 pending 0x226b1f0
+void c6::congress::ResolutionDefinition::SetIsInjectionOnly(bool injectionOnly) {
+    throw "TODO: reconstruct 0x226b1f0";
+}
+// XP2 pending 0x2c4f220
+const char * c6::congress::ResolutionDefinition::GetLatestEra() const {
+    throw "TODO: reconstruct 0x2c4f220";
+}
+// XP2 pending 0x2c4f250
+uint32 c6::congress::ResolutionDefinition::GetLatestEraHash() const {
+    throw "TODO: reconstruct 0x2c4f250";
+}
+// XP2 pending 0x2214bb0
+void c6::congress::ResolutionDefinition::SetLatestEra(const char * latestEra) {
+    throw "TODO: reconstruct 0x2214bb0";
+}
+// XP2 pending 0x295e110
+const char * c6::congress::ResolutionDefinition::GetName() const {
+    throw "TODO: reconstruct 0x295e110";
+}
+// XP2 pending 0x2214c30
+void c6::congress::ResolutionDefinition::SetName(const char * name) {
+    throw "TODO: reconstruct 0x2214c30";
+}
+// XP2 pending 0x2104310
+const char * c6::congress::ResolutionDefinition::GetResolutionType() const {
+    throw "TODO: reconstruct 0x2104310";
+}
+// XP2 pending 0x280cd30
+uint32 c6::congress::ResolutionDefinition::GetResolutionTypeHash() const {
+    throw "TODO: reconstruct 0x280cd30";
+}
+// XP2 pending 0x2214c50
+void c6::congress::ResolutionDefinition::SetResolutionType(const char * resolutionType) {
+    throw "TODO: reconstruct 0x2214c50";
+}
+// XP2 pending 0x2214c90
+void c6::congress::ResolutionDefinition::SetTargetKind(const char * targetKind) {
+    throw "TODO: reconstruct 0x2214c90";
+}
+// XP2 pending 0x2c5f5f0
+const char * c6::congress::ResolutionDefinition::GetValidationLua() const {
+    throw "TODO: reconstruct 0x2c5f5f0";
+}
+// XP2 pending 0x2214cd0
+void c6::congress::ResolutionDefinition::SetValidationLua(const char * validationLua) {
+    throw "TODO: reconstruct 0x2214cd0";
+}
+// XP2 pending 0x231f4e0
+void c6::congress::ResolutionDefinition::SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
+    throw "TODO: reconstruct 0x231f4e0";
+}
+// XP2 pending 0x242c460
+const GameCore::Definition::ResolutionEffectReferenceCollection & c6::congress::ResolutionDefinition::GetEffects() const {
+    throw "TODO: reconstruct 0x242c460";
+}
+// XP2 pending 0x231f7d0
+void c6::congress::ResolutionDefinition::SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection && effects) {
+    throw "TODO: reconstruct 0x231f7d0";
+}
+// XP2 pending 0x231dcf0
+void c6::congress::ResolutionDefinition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    throw "TODO: reconstruct 0x231dcf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Emergency::Instance
+// XP2 pending 0x2938d80
+c6::congress::Emergency::Emergency() {
+    throw "TODO: reconstruct 0x2938d80";
+}
+// XP2 pending 0x2938ee0
+c6::congress::Emergency::~Emergency() {
+    throw "TODO: reconstruct 0x2938ee0";
+}
+// XP2 pending 0x2939c50
+GameCore::Emergency::Instance & c6::congress::Emergency::operator=(const GameCore::Emergency::Instance &) {
+    throw "TODO: reconstruct 0x2939c50";
+}
+// XP2 pending 0x2939f20
+c6::congress::Emergency::Emergency(const GameCore::Emergency::Instance &) {
+    throw "TODO: reconstruct 0x2939f20";
+}
+// XP2 pending 0x21d5ab0
+Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator c6::congress::Emergency::begin() const {
+    throw "TODO: reconstruct 0x21d5ab0";
+}
+// XP2 pending 0x21d5ac0
+Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator c6::congress::Emergency::end() const {
+    throw "TODO: reconstruct 0x21d5ac0";
+}
+// XP2 pending 0x272ece0
+uint c6::congress::Emergency::GetNumGoals() const {
+    throw "TODO: reconstruct 0x272ece0";
+}
+// XP2 pending 0x272ecf0
+bool c6::congress::Emergency::GetStatus(uint uIndex) const {
+    throw "TODO: reconstruct 0x272ecf0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Congress
+// XP2 pending 0x2a65990
+const GameCore::Player::Congress & c6::congress::Player::Get(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2a65990";
+}
+// XP2 pending 0x2a659c0
+const GameCore::Player::Congress & c6::congress::Player::Get(const GameCore::Player::IInstance * pkPlayer) {
+    throw "TODO: reconstruct 0x2a659c0";
+}
+// XP2 pending 0x2a659e0
+const GameCore::Player::Congress & c6::congress::Player::Get(const GameCore::Player::IInstance & kPlayer) {
+    throw "TODO: reconstruct 0x2a659e0";
+}
+// XP2 pending 0x2a65a00
+GameCore::Player::Congress & c6::congress::Player::Edit(GameCore::PlayerTypes ePlayer) {
+    throw "TODO: reconstruct 0x2a65a00";
+}
+// XP2 pending 0x2a65a30
+GameCore::Player::Congress & c6::congress::Player::Edit(GameCore::Player::IInstance * pkPlayer) {
+    throw "TODO: reconstruct 0x2a65a30";
+}
+// XP2 pending 0x2a65a50
+GameCore::Player::Congress & c6::congress::Player::Edit(GameCore::Player::IInstance & kPlayer) {
+    throw "TODO: reconstruct 0x2a65a50";
+}
+// XP2 pending 0x2a65a70
+void c6::congress::Player::Register(const char * pszComponentID, GameCore::Player::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x2a65a70";
+}
+// XP2 pending 0x2a65ae0
+GameCore::Player::Congress * c6::congress::Player::Create() {
+    throw "TODO: reconstruct 0x2a65ae0";
+}
+// XP2 pending 0x2a65b50
+c6::congress::Player::Player() {
+    throw "TODO: reconstruct 0x2a65b50";
+}
+// XP2 pending 0x2a66320
+c6::congress::Player::~Player() {
+    throw "TODO: reconstruct 0x2a66320";
+}
+// XP2 pending 0x2a66430
+c6::congress::Player::~Player() {
+    throw "TODO: reconstruct 0x2a66430";
+}
+// XP2 pending 0x2a66f70
+AutoVariableString c6::congress::Player::toString() const {
+    throw "TODO: reconstruct 0x2a66f70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>
+// XP2 pending 0x2c4f370
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedVector() {
+    throw "TODO: reconstruct 0x2c4f370";
+}
+// XP2 pending 0x2c4f680
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::~WeightedVector() {
+    throw "TODO: reconstruct 0x2c4f680";
+}
+// XP2 pending 0x2c4f390
+unsigned int GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::push_back(const GameCore::ResolutionTypes & element, int iWeight) {
+    throw "TODO: reconstruct 0x2c4f390";
+}
+// XP2 pending 0x2c4f3d0
+int GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::size() const {
+    throw "TODO: reconstruct 0x2c4f3d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement
+// XP2 pending 0x2c547a0
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement::WeightedElement() {
+    throw "TODO: reconstruct 0x2c547a0";
+}
+// XP2 pending 0x2c54920
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement::WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>::WeightedElement & source) {
+    throw "TODO: reconstruct 0x2c54920";
+}
+#endif // XP2 scaffold

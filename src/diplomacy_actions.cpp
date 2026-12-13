@@ -531,3 +531,63 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
 }
 
 } // namespace c6::diplomacy
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploActionOverride
+// XP2 pending 0x2435750
+c6::diplomacy::AddDiploActionOverride::~AddDiploActionOverride() {
+    throw "TODO: reconstruct 0x2435750";
+}
+// XP2 pending 0x2571c00
+c6::diplomacy::AddDiploActionOverride::AddDiploActionOverride() {
+    throw "TODO: reconstruct 0x2571c00";
+}
+// XP2 pending 0x23a09f0
+const char * c6::diplomacy::AddDiploActionOverride::GetTypeName() {
+    throw "TODO: reconstruct 0x23a09f0";
+}
+// XP2 pending 0x23a0a00
+void c6::diplomacy::AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a0a00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBannedDiplomaticActions
+// XP2 pending 0x24374b0
+c6::diplomacy::AdjustBannedDiplomaticActions::~AdjustBannedDiplomaticActions() {
+    throw "TODO: reconstruct 0x24374b0";
+}
+// XP2 pending 0x25e69b0
+c6::diplomacy::AdjustBannedDiplomaticActions::AdjustBannedDiplomaticActions() {
+    throw "TODO: reconstruct 0x25e69b0";
+}
+// XP2 pending 0x23cde30
+const char * c6::diplomacy::AdjustBannedDiplomaticActions::GetTypeName() {
+    throw "TODO: reconstruct 0x23cde30";
+}
+// XP2 pending 0x23cde40
+void c6::diplomacy::AdjustBannedDiplomaticActions::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cde40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization
+// XP2 pending 0x24374d0
+c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::~AdjustBannedDiplomaticActionsSpecificCivilization() {
+    throw "TODO: reconstruct 0x24374d0";
+}
+// XP2 pending 0x25e6f10
+c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::AdjustBannedDiplomaticActionsSpecificCivilization() {
+    throw "TODO: reconstruct 0x25e6f10";
+}
+// XP2 pending 0x23cdf70
+const char * c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() {
+    throw "TODO: reconstruct 0x23cdf70";
+}
+// XP2 pending 0x23cdf80
+void c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cdf80";
+}
+#endif // XP2 scaffold

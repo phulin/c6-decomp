@@ -553,3 +553,139 @@ void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartD
 }
 
 } // namespace c6::archaeology
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>
+// XP2 pending 0x2246c90
+c6::archaeology::World::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2246c90";
+}
+// XP2 pending 0x2248ef0
+c6::archaeology::World::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2248ef0";
+}
+// XP2 pending 0x22a1780
+void c6::archaeology::World::clear() {
+    throw "TODO: reconstruct 0x22a1780";
+}
+// XP2 pending 0x22d8810
+void c6::archaeology::World::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22d8810";
+}
+// XP2 pending 0x22d8860
+void c6::archaeology::World::push_back(GameCore::Definition::GreatWork * value) {
+    throw "TODO: reconstruct 0x22d8860";
+}
+// XP2 pending 0x2296430
+c6::archaeology::World::iterator c6::archaeology::World::begin() {
+    throw "TODO: reconstruct 0x2296430";
+}
+// XP2 pending 0x264cce0
+c6::archaeology::World::const_iterator c6::archaeology::World::begin() const {
+    throw "TODO: reconstruct 0x264cce0";
+}
+// XP2 pending 0x2296440
+c6::archaeology::World::iterator c6::archaeology::World::end() {
+    throw "TODO: reconstruct 0x2296440";
+}
+// XP2 pending 0x264ccf0
+c6::archaeology::World::const_iterator c6::archaeology::World::end() const {
+    throw "TODO: reconstruct 0x264ccf0";
+}
+// XP2 pending 0x203b930
+const GameCore::Definition::GreatWork * c6::archaeology::World::At(uint32_t index) const {
+    throw "TODO: reconstruct 0x203b930";
+}
+// XP2 pending 0x22960b0
+const GameCore::Definition::GreatWork * c6::archaeology::World::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x22960b0";
+}
+// XP2 pending 0x22d8850
+uint32_t c6::archaeology::World::size() const {
+    throw "TODO: reconstruct 0x22d8850";
+}
+// XP2 pending 0x295c690
+uint32_t c6::archaeology::World::GetCount() const {
+    throw "TODO: reconstruct 0x295c690";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::ArchaeologicalRecord
+// XP2 pending 0x2961040
+c6::archaeology::Record::Record(const GameCore::Game::ArchaeologicalRecord &) {
+    throw "TODO: reconstruct 0x2961040";
+}
+// XP2 pending 0x2962670
+c6::archaeology::Record::Record(GameCore::Game::ArchaeologicalRecord &&) {
+    throw "TODO: reconstruct 0x2962670";
+}
+// XP2 pending 0x295ebd0
+c6::archaeology::Record::Record() {
+    throw "TODO: reconstruct 0x295ebd0";
+}
+// XP2 pending 0x295ec30
+AutoVariableString c6::archaeology::Record::toString() const {
+    throw "TODO: reconstruct 0x295ec30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Archaeology
+// XP2 pending 0x29614c0
+c6::archaeology::World::~World() {
+    throw "TODO: reconstruct 0x29614c0";
+}
+// XP2 pending 0x2961520
+c6::archaeology::World::~World() {
+    throw "TODO: reconstruct 0x2961520";
+}
+// XP2 pending 0x295ecb0
+const GameCore::Game::Archaeology & c6::archaeology::World::Get() {
+    throw "TODO: reconstruct 0x295ecb0";
+}
+// XP2 pending 0x295ecd0
+GameCore::Game::Archaeology & c6::archaeology::World::Edit() {
+    throw "TODO: reconstruct 0x295ecd0";
+}
+// XP2 pending 0x295ecf0
+void c6::archaeology::World::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    throw "TODO: reconstruct 0x295ecf0";
+}
+// XP2 pending 0x295ed70
+GameCore::Game::Archaeology * c6::archaeology::World::CreateComponent() {
+    throw "TODO: reconstruct 0x295ed70";
+}
+// XP2 pending 0x295ede0
+c6::archaeology::World::World() {
+    throw "TODO: reconstruct 0x295ede0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ExtractArtifact
+// XP2 pending 0x2d9dd40
+c6::archaeology::ExtractArtifact::~ExtractArtifact() {
+    throw "TODO: reconstruct 0x2d9dd40";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitExtractSeaArtifacts
+// XP2 pending 0x2432f70
+c6::archaeology::AdjustUnitExtractSeaArtifacts::~AdjustUnitExtractSeaArtifacts() {
+    throw "TODO: reconstruct 0x2432f70";
+}
+// XP2 pending 0x24b8d10
+c6::archaeology::AdjustUnitExtractSeaArtifacts::AdjustUnitExtractSeaArtifacts() {
+    throw "TODO: reconstruct 0x24b8d10";
+}
+// XP2 pending 0x2357680
+const char * c6::archaeology::AdjustUnitExtractSeaArtifacts::GetTypeName() {
+    throw "TODO: reconstruct 0x2357680";
+}
+// XP2 pending 0x2357690
+void c6::archaeology::AdjustUnitExtractSeaArtifacts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2357690";
+}
+#endif // XP2 scaffold

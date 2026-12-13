@@ -5,6 +5,7 @@ It can run individual calculations and replay small command sequences. The
 [handoff](HANDOFF.md) describes the reconstructed systems and their limits.
 A complete match still requires additional gameplay systems and integration.
 
+Start with the [in-tree method and test scaffolds](docs/stitching.md).
 See the [XP2 class generator](docs/classes.md) for local reference headers,
 assembly comments and links to the reconstructed C++ and tests.
 

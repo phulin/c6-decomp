@@ -814,3 +814,75 @@ void Analysis::IdentifyChokePoints(const Builder& b) {
 }
 
 } // namespace c6::regions
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MapAnalysis
+// XP2 pending 0x2cf5560
+c6::regions::Analysis::~Analysis() {
+    throw "TODO: reconstruct 0x2cf5560";
+}
+// XP2 pending 0x2cf7a30
+void c6::regions::Analysis::LogRegions() {
+    throw "TODO: reconstruct 0x2cf7a30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MapAnalysis::ChokePointChain
+// XP2 pending 0x2cfebe0
+c6::regions::Analysis::Chain::~Chain() {
+    throw "TODO: reconstruct 0x2cfebe0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MapAnalysis::ChokePointLine
+// XP2 pending 0x2d006d0
+c6::regions::Analysis::Line::Line(const GameCore::Map::MapAnalysis::ChokePointLine &) {
+    throw "TODO: reconstruct 0x2d006d0";
+}
+// XP2 pending 0x2d00840
+c6::regions::Analysis::Line::Line(GameCore::Map::MapAnalysis::ChokePointLine &&) {
+    throw "TODO: reconstruct 0x2d00840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::MergeRegion
+// XP2 pending 0x2cfc370
+c6::regions::MergeRegion::~MergeRegion() {
+    throw "TODO: reconstruct 0x2cfc370";
+}
+// XP2 pending 0x2cf37d0
+c6::regions::MergeRegion::MergeRegion(GameCore::Map::MergeRegion && rhs) {
+    throw "TODO: reconstruct 0x2cf37d0";
+}
+// XP2 pending 0x2cf3890
+GameCore::Map::MergeRegion & c6::regions::MergeRegion::operator=(GameCore::Map::MergeRegion && rhs) {
+    throw "TODO: reconstruct 0x2cf3890";
+}
+// XP2 pending 0x2cf3c50
+void c6::regions::MergeRegion::LogRegion() {
+    throw "TODO: reconstruct 0x2cf3c50";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::RegionCell
+// XP2 pending 0x2cf4d90
+c6::regions::RegionCell::~RegionCell() {
+    throw "TODO: reconstruct 0x2cf4d90";
+}
+// XP2 pending 0x2cf4dc0
+c6::regions::RegionCell::RegionCell(GameCore::Map::RegionCell && rhs) {
+    throw "TODO: reconstruct 0x2cf4dc0";
+}
+// XP2 pending 0x2cf4e50
+GameCore::Map::RegionCell & c6::regions::RegionCell::operator=(GameCore::Map::RegionCell && rhs) {
+    throw "TODO: reconstruct 0x2cf4e50";
+}
+// XP2 pending 0x2cf4ec0
+void c6::regions::RegionCell::Log(GameCore::Interfaces::ILogFile1 * log) {
+    throw "TODO: reconstruct 0x2cf4ec0";
+}
+#endif // XP2 scaffold

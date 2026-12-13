@@ -1,0 +1,99 @@
+#pragma once
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::Belief
+namespace GameCore::Definition {
+class Belief : public GameCore::Definition::IProperties {
+public:
+    // XP2 declaration 0x2222f20
+    Belief();
+    // XP2 declaration 0x2278bc0
+    // XP2 declaration 0x2278c00
+    virtual ~Belief();  // virtual slot 0
+    // No separate body
+    Belief(const GameCore::Definition::Belief &);
+    // No separate body
+    Belief(GameCore::Definition::Belief &&);
+    // No separate body
+    GameCore::Definition::Belief & operator=(const GameCore::Definition::Belief &);
+    // No separate body
+    GameCore::Definition::Belief & operator=(GameCore::Definition::Belief &&);
+    // XP2 declaration 0x2284080
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2222fb0
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x20e9e70  stock catalog-id
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22ae880
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x20e90f0  stock catalog-id
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231aea0  stock catalog-id
+    const char * GetTypeName() const;
+    // No separate body
+    const char * GetBeliefClassType() const;
+    // XP2 declaration 0x29d4180  stock definition
+    uint32 GetBeliefClassTypeHash() const;
+    // XP2 declaration 0x21eafe0
+    void SetBeliefClassType(const char * beliefClassType);
+    // XP2 declaration 0x2179690  stock definition
+    const char * GetBeliefType() const;
+    // No separate body
+    uint32 GetBeliefTypeHash() const;
+    // XP2 declaration 0x21eb020
+    void SetBeliefType(const char * beliefType);
+    // No separate body
+    const char * GetDescription() const;
+    // XP2 declaration 0x21eb060
+    void SetDescription(const char * description);
+    // XP2 declaration 0x242fbe0
+    const char * GetName() const;
+    // XP2 declaration 0x21eb080
+    void SetName(const char * name);
+    // XP2 declaration 0x2179670
+    const GameCore::Definition::BeliefClass * GetBeliefClassTypeReference() const;
+    // XP2 declaration 0x2284100
+    void SetBeliefClassTypeReference(const GameCore::Definition::BeliefClass * beliefClassTypeReference);
+    // XP2 declaration 0x231ae70
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+private:
+    int32 m_DatabaseRowId;  // offset 0x10
+    uint32 m_CollectionIndex;  // offset 0x14
+    uint32 m_BeliefClassTypeHash;  // offset 0x18
+    uint32 m_BeliefTypeHash;  // offset 0x1c
+    String::Basic m_BeliefClassType;  // offset 0x20
+    String::Basic m_BeliefType;  // offset 0x28
+    String::Basic m_Description;  // offset 0x30
+    String::Basic m_Name;  // offset 0x38
+    const GameCore::Definition::BeliefClass * m_BeliefClassTypeReference;  // offset 0x40
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::BeliefBeliefClassTypeReferencePropertyBuilder
+namespace GameCore::Definition {
+class BeliefBeliefClassTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BeliefBeliefClassTypeReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284050
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22840e0
+    static void AssignProperty(GameCore::Definition::Belief * belief, const GameCore::Definition::BeliefClass * beliefClassTypeReference);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::BeliefCollectionBuilder
+namespace GameCore::Definition {
+class BeliefCollectionBuilder {
+public:
+    // XP2 declaration 0x21eb0a0
+    static GameCore::Definition::Belief * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x21eb180
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x21eb190
+    static const char * GetBuilderSql();
+};
+}
+#endif // XP2 scaffold

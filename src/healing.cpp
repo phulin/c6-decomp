@@ -484,3 +484,191 @@ bool UnitDamageMinimum::OnInitialize(const requirements::Parameters& parameters)
 
 } // namespace combat
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityReligiousHeal
+// XP2 pending 0x2435c10
+c6::combat::AdjustCityReligiousHeal::~AdjustCityReligiousHeal() {
+    throw "TODO: reconstruct 0x2435c10";
+}
+// XP2 pending 0x257d850
+c6::combat::AdjustCityReligiousHeal::AdjustCityReligiousHeal() {
+    throw "TODO: reconstruct 0x257d850";
+}
+// XP2 pending 0x23a38c0
+const char * c6::combat::AdjustCityReligiousHeal::GetTypeName() {
+    throw "TODO: reconstruct 0x23a38c0";
+}
+// XP2 pending 0x23a38d0
+void c6::combat::AdjustCityReligiousHeal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a38d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustDisableHealing
+// XP2 pending 0x2435d60
+c6::combat::AdjustDisableHealing::~AdjustDisableHealing() {
+    throw "TODO: reconstruct 0x2435d60";
+}
+// XP2 pending 0x2580910
+c6::combat::AdjustDisableHealing::AdjustDisableHealing() {
+    throw "TODO: reconstruct 0x2580910";
+}
+// XP2 pending 0x23a45e0
+const char * c6::combat::AdjustDisableHealing::GetTypeName() {
+    throw "TODO: reconstruct 0x23a45e0";
+}
+// XP2 pending 0x23a45f0
+void c6::combat::AdjustDisableHealing::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a45f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitHeal
+// XP2 pending 0x24330e0
+c6::combat::AdjustUnitHeal::~AdjustUnitHeal() {
+    throw "TODO: reconstruct 0x24330e0";
+}
+// XP2 pending 0x24bc2d0
+c6::combat::AdjustUnitHeal::AdjustUnitHeal() {
+    throw "TODO: reconstruct 0x24bc2d0";
+}
+// XP2 pending 0x2358060
+const char * c6::combat::AdjustUnitHeal::GetTypeName() {
+    throw "TODO: reconstruct 0x2358060";
+}
+// XP2 pending 0x2358070
+void c6::combat::AdjustUnitHeal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2358070";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitHealingModifiers
+// XP2 pending 0x2433100
+c6::combat::AdjustUnitHealingModifiers::~AdjustUnitHealingModifiers() {
+    throw "TODO: reconstruct 0x2433100";
+}
+// XP2 pending 0x24bc830
+c6::combat::AdjustUnitHealingModifiers::AdjustUnitHealingModifiers() {
+    throw "TODO: reconstruct 0x24bc830";
+}
+// XP2 pending 0x2358160
+const char * c6::combat::AdjustUnitHealingModifiers::GetTypeName() {
+    throw "TODO: reconstruct 0x2358160";
+}
+// XP2 pending 0x2358170
+void c6::combat::AdjustUnitHealingModifiers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2358170";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitHealingReligionModifiers
+// XP2 pending 0x2433120
+c6::combat::AdjustUnitHealingReligionModifiers::~AdjustUnitHealingReligionModifiers() {
+    throw "TODO: reconstruct 0x2433120";
+}
+// XP2 pending 0x24bcd90
+c6::combat::AdjustUnitHealingReligionModifiers::AdjustUnitHealingReligionModifiers() {
+    throw "TODO: reconstruct 0x24bcd90";
+}
+// XP2 pending 0x23583f0
+const char * c6::combat::AdjustUnitHealingReligionModifiers::GetTypeName() {
+    throw "TODO: reconstruct 0x23583f0";
+}
+// XP2 pending 0x2358400
+void c6::combat::AdjustUnitHealingReligionModifiers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2358400";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitPostCombatHeal
+// XP2 pending 0x24334d0
+c6::combat::AdjustUnitPostCombatHeal::~AdjustUnitPostCombatHeal() {
+    throw "TODO: reconstruct 0x24334d0";
+}
+// XP2 pending 0x24c5400
+c6::combat::AdjustUnitPostCombatHeal::AdjustUnitPostCombatHeal() {
+    throw "TODO: reconstruct 0x24c5400";
+}
+// XP2 pending 0x235a130
+const char * c6::combat::AdjustUnitPostCombatHeal::GetTypeName() {
+    throw "TODO: reconstruct 0x235a130";
+}
+// XP2 pending 0x235a140
+void c6::combat::AdjustUnitPostCombatHeal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x235a140";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantHealAfterAction
+// XP2 pending 0x2434630
+c6::combat::GrantHealAfterAction::~GrantHealAfterAction() {
+    throw "TODO: reconstruct 0x2434630";
+}
+// XP2 pending 0x24e8c50
+c6::combat::GrantHealAfterAction::GrantHealAfterAction() {
+    throw "TODO: reconstruct 0x24e8c50";
+}
+// XP2 pending 0x236b9a0
+const char * c6::combat::GrantHealAfterAction::GetTypeName() {
+    throw "TODO: reconstruct 0x236b9a0";
+}
+// XP2 pending 0x236b9b0
+void c6::combat::GrantHealAfterAction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x236b9b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsWounded
+// XP2 pending 0x2435180
+c6::combat::OpponentIsWounded::~OpponentIsWounded() {
+    throw "TODO: reconstruct 0x2435180";
+}
+// XP2 pending 0x2514da0
+c6::combat::OpponentIsWounded::OpponentIsWounded() {
+    throw "TODO: reconstruct 0x2514da0";
+}
+// XP2 pending 0x237b8c0
+void c6::combat::OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237b8c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerIsAttacking
+// XP2 pending 0x2435240
+c6::combat::PlayerIsAttacking::~PlayerIsAttacking() {
+    throw "TODO: reconstruct 0x2435240";
+}
+// XP2 pending 0x252c540
+c6::combat::PlayerIsAttacking::PlayerIsAttacking() {
+    throw "TODO: reconstruct 0x252c540";
+}
+// XP2 pending 0x2385e00
+void c6::combat::PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2385e00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::UnitDamageMinimum
+// XP2 pending 0x24355b0
+c6::combat::UnitDamageMinimum::~UnitDamageMinimum() {
+    throw "TODO: reconstruct 0x24355b0";
+}
+// XP2 pending 0x2555ca0
+c6::combat::UnitDamageMinimum::UnitDamageMinimum() {
+    throw "TODO: reconstruct 0x2555ca0";
+}
+// XP2 pending 0x23961c0
+void c6::combat::UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23961c0";
+}
+#endif // XP2 scaffold

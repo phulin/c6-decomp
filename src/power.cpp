@@ -298,3 +298,11 @@ void PlayerResources::DoTurnResourceMaintenance(std::span<const BuildingResource
 }
 
 }  // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Resources::ConvertResourceResults
+// XP2 pending 0x2b74c30
+GameCore::Player::Resources::ConvertResourceResults & c6::ConvertResourceResults::operator=(GameCore::Player::Resources::ConvertResourceResults &&) {
+    throw "TODO: reconstruct 0x2b74c30";
+}
+#endif // XP2 scaffold

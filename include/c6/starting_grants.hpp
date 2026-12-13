@@ -101,6 +101,30 @@ struct LayeredPlotCoord {
     PlotCoord location;
     Hash layer;
     LayeredPlotCoord(const PlotCoord&, Hash layer);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::LayeredPlotCoord
+public:
+    // No separate body
+    LayeredPlotCoord();
+    // No separate body
+    LayeredPlotCoord(int, int);
+    // No separate body
+    LayeredPlotCoord(const FGXInt2 &);
+    // No separate body
+    LayeredPlotCoord(const GameCore::PlotCoord &);
+    // No separate body
+    LayeredPlotCoord(int, int, uint);
+    // No separate body
+    LayeredPlotCoord(const FGXInt2 &, uint);
+    // XP2 declaration 0x2807b20
+    LayeredPlotCoord(const GameCore::LayeredPlotCoord & rhs);
+    // XP2 declaration 0x2beef60  stock game-access
+    uint GetLayerID() const;
+    // No separate body
+    bool HasValidLayerID() const;
+#endif // XP2 scaffold
 };
 
 // Read-only view of the unit's three Great Person fields.
@@ -226,6 +250,97 @@ struct StartingUnit {
         bool full_payload_delta_union = false;
         void (*formation_changed)(StartingUnit&, StartingGrants&, Hash) = nullptr;
     } archive{};
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::IInstance
+public:
+    // XP2 declaration 0x2c1c590
+    // XP2 declaration 0x2c1c630
+    virtual ~StartingUnit();  // virtual slot 0
+    // XP2 declaration 0x2c1c760
+    bool IsAI() const;
+    // No separate body
+    const Data::VariantMap & GetAttributes() const;
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Instance
+public:
+    // XP2 declaration 0x2c26a70
+    virtual ~StartingUnit();  // virtual slot 0
+    // XP2 declaration 0x2c26a90
+    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
+    // XP2 declaration 0x2c26aa0
+    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
+    // XP2 declaration 0x1fe4f00
+    GameCore::IDType GetAiController() const;
+    // XP2 declaration 0x26d75c0
+    GameCore::PlotCoord GetAiGoal() const;
+    // XP2 declaration 0x26d74f0
+    void SetAiGoal(const GameCore::PlotCoord & goal);
+    // XP2 declaration 0x213ca00
+    const GameCore::AI::Planning::Instance * GetAiPlanner() const;
+    // XP2 declaration 0x2805b90
+    GameCore::PlayerTypes GetBarbarianTargetPlayer() const;
+    // XP2 declaration 0x2c29880
+    bool RestoreVisualState();
+    // XP2 declaration 0x2c299b0
+    bool RestoreVisibility();
+    // XP2 declaration 0x2c27370
+    void SetImmobile(bool bValue);
+    // No separate body
+    Data::VariantMap & EditAttributes();
+    // No separate body
+    void ChangeAllHealing(int);
+    // No separate body
+    void ChangeAllHealingReligion(int);
+    // XP2 declaration 0x24228b0  stock game-access
+    GameCore::Unit::Archaeology & EditArchaeology();
+    // XP2 declaration 0x2421030  stock game-access
+    GameCore::Unit::Espionage & EditEspionage();
+    // XP2 declaration 0x2423180  stock game-access
+    GameCore::Unit::Trade & EditTrade();
+    // No separate body
+    void SetIgnoreTerrainCost(bool);
+    // XP2 declaration 0x24224d0  stock game-access
+    GameCore::Unit::CombatModifiers & EditCombatModifiers();
+    // XP2 declaration 0x2422630  stock game-access
+    GameCore::Unit::MovementModifiers & EditMovementModifiers();
+    // XP2 declaration 0x2423e60  stock game-access
+    GameCore::Unit::HealthModifiers & EditHealthModifiers();
+    // No separate body
+    GameCore::Unit::HealthReligionModifiers & EditHealthReligionModifiers();
+    // XP2 declaration 0x2c28c90
+    void ChangeDisasterCharges(int iChange);
+    // No separate body
+    void SetDisasterCharges(int);
+    // No separate body
+    int GetAirSlotModifier() const;
+    // XP2 declaration 0x2c28e00
+    int GetNoDefensiveBonusCount() const;
+    // XP2 declaration 0x21a3c00  stock game-access
+    GameCore::Formation::Instance * EditFormation();
+    // XP2 declaration 0x2c283a0
+    int GetFormationID() const;
+    // XP2 declaration 0x24227f0
+    void ChangeEraStrengthModifier(int iDelta);
+    // XP2 declaration 0x2c28d20
+    virtual const char * GetName() const;  // virtual slot 6
+    // XP2 declaration 0x2c29040
+    void ChangeUpgradeDiscount(int iDiscount);
+    // XP2 declaration 0x2c295b0
+    int GetAbilityCount(GameCore::UnitAbilityTypes eAbility) const;
+    // XP2 declaration 0x24229e0  stock game-access
+    GameCore::Unit::GreatPerson & EditGreatPerson();
+    // XP2 declaration 0x265af30
+    bool IsHero() const;
+    // XP2 declaration 0x265ae50
+    GameCore::Unit::Hero & EditHero();
+    // XP2 declaration 0x265ae30
+    const GameCore::Unit::Hero & GetHero() const;
+#endif // XP2 scaffold
 };
 
 struct BasePromotion {
@@ -369,6 +484,34 @@ struct UnitLayer {
     bool Add(Occupant, Hash index);
     bool Add(Occupant, PlotCoord);
     bool Remove(Occupant, PlotCoord);
+
+#if 0 // XP2 scaffold
+// GameCore::Map::SparseComponentIDGrid
+public:
+    // XP2 declaration 0x2a4df00
+    UnitLayer();
+    // XP2 declaration 0x2a4df10  stock constructor
+    UnitLayer(uint uiWidth, uint uiHeight, GameCore::Map::ComponentIDFixedVectorAllocator * pkAllocator);
+    // XP2 declaration 0x2a4df90
+    ~UnitLayer();
+    // XP2 declaration 0x2a4ef50
+    uint GetGridSize() const;
+    // XP2 declaration 0x2a4e0c0
+    GameCore::Map::ComponentIDFixedVector * Add(int iX, int iY);
+    // XP2 declaration 0x2a4de10
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2a4db70
+    void Write(Serialization::OStream & stream) const;
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Map::SparseComponentIDGridEntry
+public:
+    // No separate body
+    UnitLayer();
+    // XP2 declaration 0x2a4f050
+    UnitLayer(uint uiID, GameCore::Map::SparseComponentIDGrid * pkGrid);
+#endif // XP2 scaffold
 };
 
 struct UnitContainer {
@@ -402,6 +545,28 @@ struct UnitContainer {
     [[nodiscard]] std::span<const Occupant> GetUnitsByIndex(Id x, Id y, Id index) const;
     void AddUnit(Occupant, PlotCoord, Id layer, const Map& map);
     Id RemoveUnit(Occupant, PlotCoord, Id layer);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::UnitContainer
+public:
+    // XP2 declaration 0x2a4e1e0  stock constructor
+    UnitContainer();
+    // XP2 declaration 0x2a4e240
+    ~UnitContainer();
+    // XP2 declaration 0x2a4e2d0
+    UnitContainer(const GameCore::Map::UnitContainer & rhs);
+    // XP2 declaration 0x2a4e350
+    GameCore::Map::UnitContainer & operator=(const GameCore::Map::UnitContainer & rhs);
+    // XP2 declaration 0x27f3fa0
+    void AddUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID);
+    // XP2 declaration 0x27f4010
+    uint RemoveUnit(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation, uint uiLayerID);
+    // No separate body
+    const GameCore::Map::SparseComponentIDGridVector & GetLayers() const;
+    // XP2 declaration 0x2a4ebe0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 using LocationFilter = std::function<bool(const Map::Plot*, const StartingUnit*, const UnitType*)>;
@@ -539,6 +704,163 @@ private:
     [[nodiscard]] Id ConfiguredEra() const;
     [[nodiscard]] bool Conflict(const StartingUnit&, PlotCoord, Id layer) const;
     void Signal(GrantStep step, Id owner, StartingUnit* unit = nullptr, Id value = -1);
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>
+public:
+    // XP2 declaration 0x2247660
+    DefinitionCollectionWithTypeIndex();
+    // No separate body
+    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> &);
+    // No separate body
+    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> &&);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> &);
+    // No separate body
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> &&);
+    // XP2 declaration 0x2247b50
+    ~DefinitionCollectionWithTypeIndex();
+    // XP2 declaration 0x22a5c30
+    void clear();
+    // XP2 declaration 0x230f6b0
+    void reserve(uint32_t count);
+    // XP2 declaration 0x230f6f0
+    void push_back(GameCore::Definition::Unit * value);
+    // XP2 declaration 0x231ec80
+    c6::initialization::StartingGrants::iterator begin();
+    // XP2 declaration 0x1fe2660
+    c6::initialization::StartingGrants::const_iterator begin() const;
+    // No separate body
+    c6::initialization::StartingGrants::const_iterator cbegin() const;
+    // XP2 declaration 0x231ec90
+    c6::initialization::StartingGrants::iterator end();
+    // XP2 declaration 0x1fe2670
+    c6::initialization::StartingGrants::const_iterator end() const;
+    // No separate body
+    c6::initialization::StartingGrants::const_iterator cend() const;
+    // XP2 declaration 0x1fcd120  stock catalog-lookup
+    const GameCore::Definition::Unit * At(uint32_t index) const;
+    // XP2 declaration 0x2114a20
+    const GameCore::Definition::Unit * AtRow(int32_t rowid) const;
+    // XP2 declaration 0x265b2e0  stock catalog-lookup
+    const GameCore::Definition::Unit * Find(const char * t) const;
+    // XP2 declaration 0x290b650
+    int32_t FindIndex(uint32_t uiHashOrIndex) const;
+    // XP2 declaration 0x2907780
+    int32_t FindIndex(const char * t) const;
+    // XP2 declaration 0x1fe82a0  stock catalog-lookup
+    uint32_t size() const;
+    // XP2 declaration 0x1fe2280  stock catalog-lookup
+    uint32_t GetCount() const;
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 50>
+public:
+    // XP2 declaration 0x2b557b0
+    WeightedVector();
+    // XP2 declaration 0x2b558c0
+    ~WeightedVector();
+    // No separate body
+    const int & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // XP2 declaration 0x2b557e0
+    unsigned int push_back(const int & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x2b55820
+    int size() const;
+    // No separate body
+    c6::initialization::StartingGrants::iterator begin();
+    // No separate body
+    c6::initialization::StartingGrants::const_iterator begin() const;
+    // No separate body
+    c6::initialization::StartingGrants::iterator end();
+    // No separate body
+    c6::initialization::StartingGrants::const_iterator end() const;
+    // No separate body
+    c6::initialization::StartingGrants::iterator erase(c6::initialization::StartingGrants::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    int ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int RemoveAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    int ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 } // namespace c6::initialization
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Map::ComponentIDFixedVector
+namespace GameCore::Map {
+class ComponentIDFixedVector : public Types::InlineVector<GameCore::Player::ComponentID, DEFAULT_INFO_ARRAY_SIZE, true, Platform::c_eMPoolGameCore> {
+public:
+    // XP2 declaration 0x24272d0
+    ComponentIDFixedVector(const GameCore::Map::ComponentIDFixedVector &);
+    // XP2 declaration 0x27c4560
+    GameCore::Map::ComponentIDFixedVector & operator=(const GameCore::Map::ComponentIDFixedVector &);
+    // XP2 declaration 0x2a4eec0
+    ComponentIDFixedVector();
+    // XP2 declaration 0x2bf1050
+    void Add(const GameCore::Player::ComponentID & kInfo);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Rules::Units::Shared::Instance
+namespace GameCore::Rules::Units::Shared {
+class Instance {
+public:
+    // XP2 declaration 0x26ae910
+    Instance();
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<int, 50>::WeightedElement
+namespace GameCore::Utilities {
+struct WeightedVector<int, 50>::WeightedElement {
+public:
+    // XP2 declaration 0x2b55cc0
+    WeightedElement();
+    // XP2 declaration 0x2b55e70
+    WeightedElement(const GameCore::Utilities::WeightedVector<int, 50>::WeightedElement & source);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+    int m_Element;  // offset 0x0
+    int m_iWeight;  // offset 0x4
+    // No separate body
+    bool operator<(const GameCore::Utilities::WeightedVector<int, 50>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold

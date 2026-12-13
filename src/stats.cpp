@@ -959,3 +959,59 @@ Int Stats::GetMetCityStateWarCounts(Int other) const {
 }
 
 } // namespace c6::stats
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Stats
+// XP2 pending 0x2b7dbc0
+c6::stats::Stats::Stats(const GameCore::Player::Instance * player) {
+    throw "TODO: reconstruct 0x2b7dbc0";
+}
+// XP2 pending 0x2b7f0e0
+c6::stats::Stats::~Stats() {
+    throw "TODO: reconstruct 0x2b7f0e0";
+}
+// XP2 pending 0x2b80640
+int c6::stats::Stats::GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const {
+    throw "TODO: reconstruct 0x2b80640";
+}
+// XP2 pending 0x2b80d70
+int c6::stats::Stats::GetNumThemedBuildings() const {
+    throw "TODO: reconstruct 0x2b80d70";
+}
+// XP2 pending 0x2b82050
+int c6::stats::Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
+    throw "TODO: reconstruct 0x2b82050";
+}
+// XP2 pending 0x2b82300
+int c6::stats::Stats::GetNumDistrictsPossible() const {
+    throw "TODO: reconstruct 0x2b82300";
+}
+// XP2 pending 0x2b828b0
+int c6::stats::Stats::GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const {
+    throw "TODO: reconstruct 0x2b828b0";
+}
+// XP2 pending 0x2b839e0
+void c6::stats::Stats::LogStats() {
+    throw "TODO: reconstruct 0x2b839e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerScienceVPPerTurn
+// XP2 pending 0x2437fe0
+c6::stats::AdjustPlayerScienceVPPerTurn::~AdjustPlayerScienceVPPerTurn() {
+    throw "TODO: reconstruct 0x2437fe0";
+}
+// XP2 pending 0x2604150
+c6::stats::AdjustPlayerScienceVPPerTurn::AdjustPlayerScienceVPPerTurn() {
+    throw "TODO: reconstruct 0x2604150";
+}
+// XP2 pending 0x23d4c60
+const char * c6::stats::AdjustPlayerScienceVPPerTurn::GetTypeName() {
+    throw "TODO: reconstruct 0x23d4c60";
+}
+// XP2 pending 0x23d4c70
+void c6::stats::AdjustPlayerScienceVPPerTurn::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d4c70";
+}
+#endif // XP2 scaffold

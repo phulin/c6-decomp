@@ -152,3 +152,103 @@ int main() {
         return 1;
     }
 }
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AllianceCityHasRouteBetweenAllies
+// XP2 test 0x25a4fe0
+void test_0x25a4fe0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25a4fe0";
+}
+// XP2 test 0x23afb30
+void test_0x23afb30() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23afb30";
+}
+// XP2 test 0x23afbb0
+void test_0x23afbb0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23afbb0";
+}
+// XP2 test 0x23af9e0
+void test_0x23af9e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23af9e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenAllianceMembers
+// XP2 test 0x24371d0
+void test_0x24371d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24371d0";
+}
+// XP2 test 0x25dc2b0
+void test_0x25dc2b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25dc2b0";
+}
+// XP2 test 0x23c9880
+void test_0x23c9880() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23c9880";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget
+// XP2 test 0x24371f0
+void test_0x24371f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24371f0";
+}
+// XP2 test 0x25dca90
+void test_0x25dca90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25dca90";
+}
+// XP2 test 0x23c99b0
+void test_0x23c99b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23c99b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteBetweenEmergencyMembers
+// XP2 test 0x2437210
+void test_0x2437210() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2437210";
+}
+// XP2 test 0x25dd270
+void test_0x25dd270() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25dd270";
+}
+// XP2 test 0x23c9ad0
+void test_0x23c9ad0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23c9ad0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TradeRouteDestinationIsCityState
+// XP2 test 0x2437230
+void test_0x2437230() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2437230";
+}
+// XP2 test 0x25dda50
+void test_0x25dda50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x25dda50";
+}
+// XP2 test 0x23c9bf0
+void test_0x23c9bf0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23c9bf0";
+}
+#endif // XP2 scaffold

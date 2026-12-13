@@ -842,3 +842,35 @@ std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const world
 }
 
 } // namespace c6::random_events
+
+#if 0 // XP2 scaffold
+// GameCore::Game::HistoricalEvent
+// XP2 pending 0x2a137c0
+c6::random_events::HistoricalEvent::~HistoricalEvent() {
+    throw "TODO: reconstruct 0x2a137c0";
+}
+// XP2 pending 0x2a13f20
+GameCore::Game::HistoricalEvent & c6::random_events::HistoricalEvent::operator=(const GameCore::Game::HistoricalEvent &) {
+    throw "TODO: reconstruct 0x2a13f20";
+}
+// XP2 pending 0x2a14060
+c6::random_events::HistoricalEvent::HistoricalEvent(const GameCore::Game::HistoricalEvent &) {
+    throw "TODO: reconstruct 0x2a14060";
+}
+// XP2 pending 0x2a143a0
+c6::random_events::HistoricalEvent::HistoricalEvent(GameCore::Game::HistoricalEvent &&) {
+    throw "TODO: reconstruct 0x2a143a0";
+}
+// XP2 pending 0x2a14520
+GameCore::Game::HistoricalEvent & c6::random_events::HistoricalEvent::operator=(GameCore::Game::HistoricalEvent &&) {
+    throw "TODO: reconstruct 0x2a14520";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::PlayerRandomDamageArray
+// XP2 pending 0x2974b50
+c6::random_events::DamageByPlayer::~DamageByPlayer() {
+    throw "TODO: reconstruct 0x2974b50";
+}
+#endif // XP2 scaffold

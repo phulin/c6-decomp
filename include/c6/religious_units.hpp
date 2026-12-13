@@ -84,6 +84,22 @@ private:
     Id land_victory = 0, improvement_faith = 0, district_faith = 0, relic_source = -1;
     std::vector<InitiationYieldPopulation> population{};
     void ChangeCharges(Id& charges, Id delta, ops::Effects&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Religion
+public:
+    // XP2 declaration 0x2c43e30
+    UnitReligion();
+    // XP2 declaration 0x2c43e60
+    ~UnitReligion();
+    // No separate body
+    void SetDistrictFaithOnPlunder(int);
+    // No separate body
+    void SetImprovementFaithOnPlunder(int);
+    // XP2 declaration 0x2c43fb0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 // A city report uses the city component ID. Preserve the localization
@@ -130,6 +146,18 @@ protected:
     initialization::StartingUnit& Actor(const ops::Manager&) const;
     bool CheckTarget(const ops::Manager&, std::optional<PlotCoord>, bool visible_only) const;
     void ApplySpread(ops::Manager&, ops::StartData&, bool per_population) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::SpreadReligion
+public:
+    // XP2 declaration 0x2dadae0
+    virtual ~SpreadReligion();  // virtual slot 0
+    // XP2 declaration 0x2da9d00
+    virtual c6::religious_units::SpreadReligion::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 17
+    // XP2 declaration 0x2da9d10
+    virtual const c6::religious_units::SpreadReligion::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 18
+#endif // XP2 scaffold
 };
 
 struct RemoveHeresy : SpreadReligion {
@@ -141,6 +169,14 @@ struct RemoveHeresy : SpreadReligion {
     [[nodiscard]] static ops::Request MakeRequest(const ops::Context&);
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
                   bool visible_only) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::RemoveHeresy
+public:
+    // XP2 declaration 0x2da9ce0
+    virtual ~RemoveHeresy();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 namespace xp2 {
@@ -151,6 +187,14 @@ struct SpreadReligion : religious_units::SpreadReligion {
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] static Id GetOperationType(const ops::Context&);
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Operations::XP2::SpreadReligion
+public:
+    // XP2 declaration 0x2dc8cd0
+    virtual ~SpreadReligion();  // virtual slot 0
+#endif // XP2 scaffold
 };
 } // namespace xp2
 } // namespace c6::religious_units

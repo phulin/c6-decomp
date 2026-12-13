@@ -90,6 +90,63 @@ struct PlayerPromotions {
     void SetPromotionSelected(movement::Id unit, std::int32_t promotion, bool clear);
     void SwapProposedPromotionUnitID(movement::Id previous, movement::Id current);
     [[nodiscard]] bool HasProposedPromotions(movement::Id unit) const;
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>
+public:
+    // XP2 declaration 0x2baabb0
+    WeightedVector();
+    // XP2 declaration 0x2baad70
+    ~WeightedVector();
+    // No separate body
+    const GameCore::Player::RandomPromotionSelection & GetElement(unsigned int) const;
+    // No separate body
+    int GetWeight(unsigned int) const;
+    // No separate body
+    void IncreaseWeight(unsigned int, int);
+    // No separate body
+    void SetWeight(unsigned int, int);
+    // No separate body
+    int GetTotalWeight();
+    // XP2 declaration 0x2baabc0
+    unsigned int push_back(const GameCore::Player::RandomPromotionSelection & element, int iWeight);
+    // No separate body
+    void clear();
+    // No separate body
+    void resize(uint);
+    // No separate body
+    void reserve(uint);
+    // XP2 declaration 0x2baac20
+    int size() const;
+    // No separate body
+    c6::PlayerPromotions::iterator begin();
+    // No separate body
+    c6::PlayerPromotions::const_iterator begin() const;
+    // No separate body
+    c6::PlayerPromotions::iterator end();
+    // No separate body
+    c6::PlayerPromotions::const_iterator end() const;
+    // No separate body
+    c6::PlayerPromotions::iterator erase(c6::PlayerPromotions::iterator);
+    // No separate body
+    void SortItems();
+    // No separate body
+    void StableSortItems();
+    // No separate body
+    GameCore::Player::RandomPromotionSelection ChooseAbovePercentThreshold(int, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::Player::RandomPromotionSelection ChooseAtRandom(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::Player::RandomPromotionSelection ChooseByWeight(GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    GameCore::Player::RandomPromotionSelection ChooseFromTopChoices(GameCore::IntRange, GameCore::Random::RandomNumberDelegate *, const char *);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 // The argument processor supplies the resolved UnitType index.
@@ -98,6 +155,19 @@ struct GrantUnitTypeUnlimitedPromotionChoices {
     bool Initialize(std::optional<std::int32_t> unit_type);
     bool Apply(PlayerPromotions&) const;
     bool Remove(PlayerPromotions&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices
+public:
+    // XP2 declaration 0x24349f0
+    virtual ~GrantUnitTypeUnlimitedPromotionChoices();  // virtual slot 0
+    // XP2 declaration 0x24f1a90
+    GrantUnitTypeUnlimitedPromotionChoices();
+    // XP2 declaration 0x236e7b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236e7c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct PlayerUnitsGrantRandomBasePromotion {
@@ -105,6 +175,19 @@ struct PlayerUnitsGrantRandomBasePromotion {
     bool Initialize(std::optional<std::int32_t> unit_type);
     bool Apply(PlayerPromotions&, initialization::StartingGrants&, std::int32_t owner) const;
     bool Remove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion
+public:
+    // XP2 declaration 0x2434d10
+    virtual ~PlayerUnitsGrantRandomBasePromotion();  // virtual slot 0
+    // XP2 declaration 0x24f96c0
+    PlayerUnitsGrantRandomBasePromotion();
+    // XP2 declaration 0x2370e50
+    static const char * GetTypeName();
+    // XP2 declaration 0x2370e60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 // Share the unit's citizen name and promotion set. Bind the two flags to
@@ -143,6 +226,26 @@ struct UnitExperience {
     [[nodiscard]] std::int32_t GetLevel() const;
     void SetVeteranName(std::int32_t name);
     void SetLevelAndExperience(std::int32_t new_level, std::int32_t experience);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Experience
+public:
+    // XP2 declaration 0x2c3b410
+    GameCore::Unit::Experience & operator=(const GameCore::Unit::Experience &);
+    // XP2 declaration 0x2d900d0  stock constructor
+    UnitExperience(const GameCore::Unit::Experience &);
+    // XP2 declaration 0x2c17fe0  stock constructor
+    UnitExperience();
+    // XP2 declaration 0x2c180e0
+    ~UnitExperience();
+    // No separate body
+    int GetStoredPromotions() const;
+    // No separate body
+    int CalculateNonCombatExperience();
+    // XP2 declaration 0x2c18dd0
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct SpyUnit {
@@ -163,6 +266,14 @@ struct MissionHistoryRecord {
     std::int32_t target, plot, turn, result, escape_result, level, extra;
     MissionHistoryRecord();
     bool operator==(const MissionHistoryRecord&) const = default;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::MissionHistoryRecord
+public:
+    // XP2 declaration 0x2af5460
+    AutoVariableString toString() const;
+#endif // XP2 scaffold
 };
 
 struct PlayerEspionage {
@@ -244,6 +355,41 @@ struct PlayerEspionage {
     [[nodiscard]] bool IsTrackingSpy(std::span<const SpyDecisionUnit> majors) const;
     [[nodiscard]] const TurnUnit* GetNextEscapingSpy(std::span<const SpyDecisionUnit> own) const;
     [[nodiscard]] const TurnUnit* GetNextPursuedSpy(std::span<const SpyDecisionUnit> majors) const;
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Player::Espionage
+public:
+    // XP2 declaration 0x2af0700  stock constructor
+    PlayerEspionage();
+    // XP2 declaration 0x2af0df0
+    ~PlayerEspionage();
+    // No separate body
+    GameCore::Player::MissionHistoryList & EditMissionHistories();
+#endif // XP2 scaffold
 };
 
 } // namespace c6
+
+#if 0 // XP2 scaffold
+// GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement
+namespace GameCore::Utilities {
+struct WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement {
+public:
+    // XP2 declaration 0x2bb94e0
+    WeightedElement();
+    // XP2 declaration 0x2bb96a0
+    WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement & source);
+    // No separate body
+    void Read(Serialization::IStream &);
+    // No separate body
+    void Write(Serialization::OStream &) const;
+    // No separate body
+    AutoVariableString toString() const;
+    GameCore::Player::RandomPromotionSelection m_Element;  // offset 0x0
+    int m_iWeight;  // offset 0x8
+    // No separate body
+    bool operator<(const GameCore::Utilities::WeightedVector<GameCore::Player::RandomPromotionSelection, 20>::WeightedElement &) const;
+};
+}
+#endif // XP2 scaffold

@@ -626,3 +626,411 @@ bool CombatConditions::Register(modifiers::RequirementSystem& system, std::uint3
 }
 
 } // namespace c6::requirements
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AllianceAtWarWithCombatTarget
+// XP2 pending 0x2436f90
+c6::requirements::AllianceAtWarWithCombatTarget::~AllianceAtWarWithCombatTarget() {
+    throw "TODO: reconstruct 0x2436f90";
+}
+// XP2 pending 0x25a47f0
+c6::requirements::AllianceAtWarWithCombatTarget::AllianceAtWarWithCombatTarget() {
+    throw "TODO: reconstruct 0x25a47f0";
+}
+// XP2 pending 0x23af840
+void c6::requirements::AllianceAtWarWithCombatTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23af840";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AllianceNotCombatTargetReligion
+// XP2 pending 0x2437030
+c6::requirements::AllianceNotCombatTargetReligion::~AllianceNotCombatTargetReligion() {
+    throw "TODO: reconstruct 0x2437030";
+}
+// XP2 pending 0x25b0d90
+c6::requirements::AllianceNotCombatTargetReligion::AllianceNotCombatTargetReligion() {
+    throw "TODO: reconstruct 0x25b0d90";
+}
+// XP2 pending 0x23b4900
+void c6::requirements::AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4900";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AttackerPlotImprovementDefenseStrength
+// XP2 pending 0x24fcf80
+c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotImprovementDefenseStrength() {
+    throw "TODO: reconstruct 0x24fcf80";
+}
+// XP2 pending 0x2374420
+c6::requirements::AttackerPlotImprovementDefenseStrength::~AttackerPlotImprovementDefenseStrength() {
+    throw "TODO: reconstruct 0x2374420";
+}
+// XP2 pending 0x2374550
+c6::requirements::AttackerPlotImprovementDefenseStrength::~AttackerPlotImprovementDefenseStrength() {
+    throw "TODO: reconstruct 0x2374550";
+}
+// XP2 pending 0x2374150
+void c6::requirements::AttackerPlotImprovementDefenseStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2374150";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AttackerPlotImprovementTypeMatches
+// XP2 pending 0x24fd840
+c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotImprovementTypeMatches() {
+    throw "TODO: reconstruct 0x24fd840";
+}
+// XP2 pending 0x23747f0
+c6::requirements::AttackerPlotImprovementTypeMatches::~AttackerPlotImprovementTypeMatches() {
+    throw "TODO: reconstruct 0x23747f0";
+}
+// XP2 pending 0x2374870
+c6::requirements::AttackerPlotImprovementTypeMatches::~AttackerPlotImprovementTypeMatches() {
+    throw "TODO: reconstruct 0x2374870";
+}
+// XP2 pending 0x2374650
+void c6::requirements::AttackerPlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2374650";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::AttackerPlotRequirement
+// XP2 pending 0x24fd020
+c6::requirements::AttackerPlotRequirement::AttackerPlotRequirement() {
+    throw "TODO: reconstruct 0x24fd020";
+}
+// XP2 pending 0x23744f0
+c6::requirements::AttackerPlotRequirement::~AttackerPlotRequirement() {
+    throw "TODO: reconstruct 0x23744f0";
+}
+// XP2 pending 0x2374920
+c6::requirements::AttackerPlotRequirement::~AttackerPlotRequirement() {
+    throw "TODO: reconstruct 0x2374920";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatAttackerIsPlayer
+// XP2 pending 0x2436fd0
+c6::requirements::CombatAttackerIsPlayer::~CombatAttackerIsPlayer() {
+    throw "TODO: reconstruct 0x2436fd0";
+}
+// XP2 pending 0x25af5f0
+c6::requirements::CombatAttackerIsPlayer::CombatAttackerIsPlayer() {
+    throw "TODO: reconstruct 0x25af5f0";
+}
+// XP2 pending 0x23b4670
+void c6::requirements::CombatAttackerIsPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4670";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatDefenderIsPlayer
+// XP2 pending 0x2437010
+c6::requirements::CombatDefenderIsPlayer::~CombatDefenderIsPlayer() {
+    throw "TODO: reconstruct 0x2437010";
+}
+// XP2 pending 0x25b05b0
+c6::requirements::CombatDefenderIsPlayer::CombatDefenderIsPlayer() {
+    throw "TODO: reconstruct 0x25b05b0";
+}
+// XP2 pending 0x23b4830
+void c6::requirements::CombatDefenderIsPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4830";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatResultsUnitDied
+// XP2 pending 0x2437050
+c6::requirements::CombatResultsUnitDied::~CombatResultsUnitDied() {
+    throw "TODO: reconstruct 0x2437050";
+}
+// XP2 pending 0x25b1570
+c6::requirements::CombatResultsUnitDied::CombatResultsUnitDied() {
+    throw "TODO: reconstruct 0x25b1570";
+}
+// XP2 pending 0x23b4a80
+void c6::requirements::CombatResultsUnitDied::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4a80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatTypeMatches
+// XP2 pending 0x2435080
+c6::requirements::CombatTypeMatches::~CombatTypeMatches() {
+    throw "TODO: reconstruct 0x2435080";
+}
+// XP2 pending 0x25080c0
+c6::requirements::CombatTypeMatches::CombatTypeMatches() {
+    throw "TODO: reconstruct 0x25080c0";
+}
+// XP2 pending 0x2378080
+void c6::requirements::CombatTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2378080";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::CombatVersusTypeMatches
+// XP2 pending 0x2437070
+c6::requirements::CombatVersusTypeMatches::~CombatVersusTypeMatches() {
+    throw "TODO: reconstruct 0x2437070";
+}
+// XP2 pending 0x25b1d50
+c6::requirements::CombatVersusTypeMatches::CombatVersusTypeMatches() {
+    throw "TODO: reconstruct 0x25b1d50";
+}
+// XP2 pending 0x23b4c80
+void c6::requirements::CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b4c80";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::DistrictTypeMatches
+// XP2 pending 0x24350a0
+c6::requirements::DistrictTypeMatches::~DistrictTypeMatches() {
+    throw "TODO: reconstruct 0x24350a0";
+}
+// XP2 pending 0x250c3a0
+c6::requirements::DistrictTypeMatches::DistrictTypeMatches() {
+    throw "TODO: reconstruct 0x250c3a0";
+}
+// XP2 pending 0x2379600
+void c6::requirements::DistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2379600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentEraAgeMatches
+// XP2 pending 0x2437090
+c6::requirements::OpponentEraAgeMatches::~OpponentEraAgeMatches() {
+    throw "TODO: reconstruct 0x2437090";
+}
+// XP2 pending 0x25b5760
+c6::requirements::OpponentEraAgeMatches::OpponentEraAgeMatches() {
+    throw "TODO: reconstruct 0x25b5760";
+}
+// XP2 pending 0x23b6230
+void c6::requirements::OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b6230";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentEraAtLeast
+// XP2 pending 0x24370b0
+c6::requirements::OpponentEraAtLeast::~OpponentEraAtLeast() {
+    throw "TODO: reconstruct 0x24370b0";
+}
+// XP2 pending 0x25b5f40
+c6::requirements::OpponentEraAtLeast::OpponentEraAtLeast() {
+    throw "TODO: reconstruct 0x25b5f40";
+}
+// XP2 pending 0x23b65d0
+void c6::requirements::OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b65d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsBarbarian
+// XP2 pending 0x24370d0
+c6::requirements::OpponentIsBarbarian::~OpponentIsBarbarian() {
+    throw "TODO: reconstruct 0x24370d0";
+}
+// XP2 pending 0x25b6720
+c6::requirements::OpponentIsBarbarian::OpponentIsBarbarian() {
+    throw "TODO: reconstruct 0x25b6720";
+}
+// XP2 pending 0x23b67a0
+void c6::requirements::OpponentIsBarbarian::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b67a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsDistrict
+// XP2 pending 0x2435100
+c6::requirements::OpponentIsDistrict::~OpponentIsDistrict() {
+    throw "TODO: reconstruct 0x2435100";
+}
+// XP2 pending 0x2512e20
+c6::requirements::OpponentIsDistrict::OpponentIsDistrict() {
+    throw "TODO: reconstruct 0x2512e20";
+}
+// XP2 pending 0x237b380
+void c6::requirements::OpponentIsDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237b380";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsFortified
+// XP2 pending 0x2435120
+c6::requirements::OpponentIsFortified::~OpponentIsFortified() {
+    throw "TODO: reconstruct 0x2435120";
+}
+// XP2 pending 0x2513600
+c6::requirements::OpponentIsFortified::OpponentIsFortified() {
+    throw "TODO: reconstruct 0x2513600";
+}
+// XP2 pending 0x237b430
+void c6::requirements::OpponentIsFortified::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237b430";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsFreeCity
+// XP2 pending 0x24370f0
+c6::requirements::OpponentIsFreeCity::~OpponentIsFreeCity() {
+    throw "TODO: reconstruct 0x24370f0";
+}
+// XP2 pending 0x25b6f00
+c6::requirements::OpponentIsFreeCity::OpponentIsFreeCity() {
+    throw "TODO: reconstruct 0x25b6f00";
+}
+// XP2 pending 0x23b6a20
+void c6::requirements::OpponentIsFreeCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b6a20";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsMinorCiv
+// XP2 pending 0x2437110
+c6::requirements::OpponentIsMinorCiv::~OpponentIsMinorCiv() {
+    throw "TODO: reconstruct 0x2437110";
+}
+// XP2 pending 0x25b76e0
+c6::requirements::OpponentIsMinorCiv::OpponentIsMinorCiv() {
+    throw "TODO: reconstruct 0x25b76e0";
+}
+// XP2 pending 0x23b6bb0
+void c6::requirements::OpponentIsMinorCiv::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b6bb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsOtherReligion
+// XP2 pending 0x2435140
+c6::requirements::OpponentIsOtherReligion::~OpponentIsOtherReligion() {
+    throw "TODO: reconstruct 0x2435140";
+}
+// XP2 pending 0x2513de0
+c6::requirements::OpponentIsOtherReligion::OpponentIsOtherReligion() {
+    throw "TODO: reconstruct 0x2513de0";
+}
+// XP2 pending 0x237b530
+void c6::requirements::OpponentIsOtherReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237b530";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentIsStronger
+// XP2 pending 0x2435160
+c6::requirements::OpponentIsStronger::~OpponentIsStronger() {
+    throw "TODO: reconstruct 0x2435160";
+}
+// XP2 pending 0x25145c0
+c6::requirements::OpponentIsStronger::OpponentIsStronger() {
+    throw "TODO: reconstruct 0x25145c0";
+}
+// XP2 pending 0x237b740
+void c6::requirements::OpponentIsStronger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237b740";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentUnitDomainMatches
+// XP2 pending 0x24351a0
+c6::requirements::OpponentUnitDomainMatches::~OpponentUnitDomainMatches() {
+    throw "TODO: reconstruct 0x24351a0";
+}
+// XP2 pending 0x2515580
+c6::requirements::OpponentUnitDomainMatches::OpponentUnitDomainMatches() {
+    throw "TODO: reconstruct 0x2515580";
+}
+// XP2 pending 0x237b9c0
+void c6::requirements::OpponentUnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237b9c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentUnitPromotionClassMatches
+// XP2 pending 0x24351c0
+c6::requirements::OpponentUnitPromotionClassMatches::~OpponentUnitPromotionClassMatches() {
+    throw "TODO: reconstruct 0x24351c0";
+}
+// XP2 pending 0x2515d60
+c6::requirements::OpponentUnitPromotionClassMatches::OpponentUnitPromotionClassMatches() {
+    throw "TODO: reconstruct 0x2515d60";
+}
+// XP2 pending 0x237bb90
+void c6::requirements::OpponentUnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237bb90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentUnitTagMatches
+// XP2 pending 0x24351e0
+c6::requirements::OpponentUnitTagMatches::~OpponentUnitTagMatches() {
+    throw "TODO: reconstruct 0x24351e0";
+}
+// XP2 pending 0x2516540
+c6::requirements::OpponentUnitTagMatches::OpponentUnitTagMatches() {
+    throw "TODO: reconstruct 0x2516540";
+}
+// XP2 pending 0x237bd60
+void c6::requirements::OpponentUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237bd60";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentUnitTypeMatches
+// XP2 pending 0x2435200
+c6::requirements::OpponentUnitTypeMatches::~OpponentUnitTypeMatches() {
+    throw "TODO: reconstruct 0x2435200";
+}
+// XP2 pending 0x2516d20
+c6::requirements::OpponentUnitTypeMatches::OpponentUnitTypeMatches() {
+    throw "TODO: reconstruct 0x2516d20";
+}
+// XP2 pending 0x237bef0
+void c6::requirements::OpponentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237bef0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::OpponentWasKilled
+// XP2 pending 0x2437130
+c6::requirements::OpponentWasKilled::~OpponentWasKilled() {
+    throw "TODO: reconstruct 0x2437130";
+}
+// XP2 pending 0x25b7ed0
+c6::requirements::OpponentWasKilled::OpponentWasKilled() {
+    throw "TODO: reconstruct 0x25b7ed0";
+}
+// XP2 pending 0x23b6cf0
+void c6::requirements::OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23b6cf0";
+}
+#endif // XP2 scaffold

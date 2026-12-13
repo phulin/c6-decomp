@@ -71,6 +71,19 @@ struct AddDiploVisibility {
     bool Apply(PlayerDiplomacy&, const contact::Manager&) const;
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploVisibility
+public:
+    // XP2 declaration 0x2430e70
+    virtual ~AddDiploVisibility();  // virtual slot 0
+    // XP2 declaration 0x2469550
+    AddDiploVisibility();
+    // XP2 declaration 0x2343bc0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2343bd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AddDiploCombatModifier {
@@ -80,6 +93,19 @@ struct AddDiploCombatModifier {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploCombatModifier
+public:
+    // XP2 declaration 0x2435770
+    virtual ~AddDiploCombatModifier();  // virtual slot 0
+    // XP2 declaration 0x2572160
+    AddDiploCombatModifier();
+    // XP2 declaration 0x23a0b40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a0b50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AddDiploMovementModifier {
@@ -88,6 +114,19 @@ struct AddDiploMovementModifier {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploMovementModifier
+public:
+    // XP2 declaration 0x2435790
+    virtual ~AddDiploMovementModifier();  // virtual slot 0
+    // XP2 declaration 0x25726c0
+    AddDiploMovementModifier();
+    // XP2 declaration 0x23a0e50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a0e60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AddDiploYieldModifier {
@@ -98,6 +137,19 @@ struct AddDiploYieldModifier {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AddDiploYieldModifier
+public:
+    // XP2 declaration 0x24357b0
+    virtual ~AddDiploYieldModifier();  // virtual slot 0
+    // XP2 declaration 0x2572c10
+    AddDiploYieldModifier();
+    // XP2 declaration 0x23a1130
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a1140
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::diplomacy

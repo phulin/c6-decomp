@@ -357,3 +357,17 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CombatOccurredMomentDispatcher
+// XP2 test 0x29f1050
+void test_0x29f1050() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29f1050";
+}
+// XP2 test 0x29ed6b0
+void test_0x29ed6b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x29ed6b0";
+}
+#endif // XP2 scaffold

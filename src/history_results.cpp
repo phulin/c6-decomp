@@ -113,3 +113,15 @@ void CombatOccurredMomentDispatcher::OnSignal(const ranged_operations::Results& 
 }
 
 } // namespace c6::history
+
+#if 0 // XP2 scaffold
+// GameCore::Game::History::CombatOccurredMomentDispatcher
+// XP2 pending 0x29f1050
+c6::history::CombatOccurredMomentDispatcher::CombatOccurredMomentDispatcher() {
+    throw "TODO: reconstruct 0x29f1050";
+}
+// XP2 pending 0x29ed6b0
+c6::history::CombatOccurredMomentDispatcher::~CombatOccurredMomentDispatcher() {
+    throw "TODO: reconstruct 0x29ed6b0";
+}
+#endif // XP2 scaffold

@@ -31,6 +31,20 @@ private:
     ConquestQueries& queries_;
     Id threshold_q8_ = 0;
     Unsubscribe handle_;
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerConqueredXCityStates
+public:
+    // XP2 declaration 0x237cf30
+    virtual ~PlayerConqueredXCityStates();  // virtual slot 0
+    // XP2 declaration 0x237cc60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237cc70
+    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;  // virtual slot 21
+private:
+    // No separate body
+    void OnWMDDirectCityHitsChanged(const GameCore::Player::Instance *);
+#endif // XP2 scaffold
 };
 
 class TeamConqueredXCityStates final : public SimpleRequirement {
@@ -49,6 +63,20 @@ private:
     Id threshold_q8_ = 0;
     std::array<Unsubscribe, 3> handles_{};
     void changed(Id, const found_city::Record*);
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TeamConqueredXCityStates
+public:
+    // XP2 declaration 0x2391f20
+    virtual ~TeamConqueredXCityStates();  // virtual slot 0
+    // XP2 declaration 0x2391a70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2391a80
+    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;  // virtual slot 21
+protected:
+    // No separate body
+    void OnWMDDirectCityHitsChanged(const GameCore::Player::Instance *);
+#endif // XP2 scaffold
 };
 
 } // namespace c6::requirements

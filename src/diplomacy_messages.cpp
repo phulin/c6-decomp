@@ -2148,3 +2148,359 @@ void BindDiplomacy(Manager& queue, diplomacy::Manager& game, Processor& processo
 }
 
 } // namespace c6::messages
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::RenewAlliance
+// XP2 pending 0x290e8e0
+GameCore::Diplomacy::Action::RenewAlliance::~RenewAlliance() {
+    throw "TODO: reconstruct 0x290e8e0";
+}
+// XP2 pending 0x290e470
+void GameCore::Diplomacy::Action::RenewAlliance::ToVariants(Data::TypedVariantMap & kMap) const {
+    throw "TODO: reconstruct 0x290e470";
+}
+// XP2 pending 0x290e4a0
+void GameCore::Diplomacy::Action::RenewAlliance::FromVariants(const Data::TypedVariantMap & kMap) {
+    throw "TODO: reconstruct 0x290e4a0";
+}
+// XP2 pending 0x290e770
+GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::RenewAlliance::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    throw "TODO: reconstruct 0x290e770";
+}
+// XP2 pending 0x290e450
+GameCore::Diplomacy::Action::RenewAlliance::RenewAlliance(GameCore::Diplomacy::Action::Types::Type eType) {
+    throw "TODO: reconstruct 0x290e450";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetAllied
+// XP2 pending 0x290eae0
+GameCore::Diplomacy::Action::SetAllied::~SetAllied() {
+    throw "TODO: reconstruct 0x290eae0";
+}
+// XP2 pending 0x290e920
+void GameCore::Diplomacy::Action::SetAllied::ToVariants(Data::TypedVariantMap & kMap) const {
+    throw "TODO: reconstruct 0x290e920";
+}
+// XP2 pending 0x290e950
+void GameCore::Diplomacy::Action::SetAllied::FromVariants(const Data::TypedVariantMap & kMap) {
+    throw "TODO: reconstruct 0x290e950";
+}
+// XP2 pending 0x290e9b0
+GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetAllied::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    throw "TODO: reconstruct 0x290e9b0";
+}
+// XP2 pending 0x290e900
+GameCore::Diplomacy::Action::SetAllied::SetAllied(GameCore::Diplomacy::Action::Types::Type eType) {
+    throw "TODO: reconstruct 0x290e900";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetDelegation
+// XP2 pending 0x290efd0
+GameCore::Diplomacy::Action::SetDelegation::~SetDelegation() {
+    throw "TODO: reconstruct 0x290efd0";
+}
+// XP2 pending 0x290eea0
+GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetDelegation::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    throw "TODO: reconstruct 0x290eea0";
+}
+// XP2 pending 0x290eb00
+GameCore::Diplomacy::Action::SetDelegation::SetDelegation(GameCore::Diplomacy::Action::Types::Type eType) {
+    throw "TODO: reconstruct 0x290eb00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetDenounced
+// XP2 pending 0x290f390
+c6::diplomacy::SetDenounced::~SetDenounced() {
+    throw "TODO: reconstruct 0x290f390";
+}
+// XP2 pending 0x290f010
+void c6::diplomacy::SetDenounced::ToVariants(Data::TypedVariantMap & kMap) const {
+    throw "TODO: reconstruct 0x290f010";
+}
+// XP2 pending 0x290f040
+void c6::diplomacy::SetDenounced::FromVariants(const Data::TypedVariantMap & kMap) {
+    throw "TODO: reconstruct 0x290f040";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetEmbassy
+// XP2 pending 0x290f7e0
+GameCore::Diplomacy::Action::SetEmbassy::~SetEmbassy() {
+    throw "TODO: reconstruct 0x290f7e0";
+}
+// XP2 pending 0x290f3d0
+void GameCore::Diplomacy::Action::SetEmbassy::ToVariants(Data::TypedVariantMap & kMap) const {
+    throw "TODO: reconstruct 0x290f3d0";
+}
+// XP2 pending 0x290f400
+void GameCore::Diplomacy::Action::SetEmbassy::FromVariants(const Data::TypedVariantMap & kMap) {
+    throw "TODO: reconstruct 0x290f400";
+}
+// XP2 pending 0x290f6b0
+GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetEmbassy::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    throw "TODO: reconstruct 0x290f6b0";
+}
+// XP2 pending 0x290f3b0
+GameCore::Diplomacy::Action::SetEmbassy::SetEmbassy(GameCore::Diplomacy::Action::Types::Type eType) {
+    throw "TODO: reconstruct 0x290f3b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetFriend
+// XP2 pending 0x290fc90
+GameCore::Diplomacy::Action::SetFriend::~SetFriend() {
+    throw "TODO: reconstruct 0x290fc90";
+}
+// XP2 pending 0x290fb30
+GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetFriend::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    throw "TODO: reconstruct 0x290fb30";
+}
+// XP2 pending 0x290f800
+GameCore::Diplomacy::Action::SetFriend::SetFriend(GameCore::Diplomacy::Action::Types::Type eType) {
+    throw "TODO: reconstruct 0x290f800";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetOpenBorders
+// XP2 pending 0x2910130
+GameCore::Diplomacy::Action::SetOpenBorders::~SetOpenBorders() {
+    throw "TODO: reconstruct 0x2910130";
+}
+// XP2 pending 0x290fcd0
+void GameCore::Diplomacy::Action::SetOpenBorders::ToVariants(Data::TypedVariantMap & kMap) const {
+    throw "TODO: reconstruct 0x290fcd0";
+}
+// XP2 pending 0x290fd00
+void GameCore::Diplomacy::Action::SetOpenBorders::FromVariants(const Data::TypedVariantMap & kMap) {
+    throw "TODO: reconstruct 0x290fd00";
+}
+// XP2 pending 0x2910000
+GameCore::Diplomacy::Action::Instance * GameCore::Diplomacy::Action::SetOpenBorders::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    throw "TODO: reconstruct 0x2910000";
+}
+// XP2 pending 0x290fcb0
+GameCore::Diplomacy::Action::SetOpenBorders::SetOpenBorders(GameCore::Diplomacy::Action::Types::Type eType) {
+    throw "TODO: reconstruct 0x290fcb0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::SetPromise
+// XP2 pending 0x2910580
+c6::diplomacy::SetPromise::~SetPromise() {
+    throw "TODO: reconstruct 0x2910580";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Action::StatementResult
+// XP2 pending 0x29110c0
+GameCore::Diplomacy::Action::StatementResult::~StatementResult() {
+    throw "TODO: reconstruct 0x29110c0";
+}
+// XP2 pending 0x29110f0
+GameCore::Diplomacy::Action::StatementResult::~StatementResult() {
+    throw "TODO: reconstruct 0x29110f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::DeclareFriend
+// XP2 pending 0x2918e60
+c6::diplomacy::DeclareFriend::~DeclareFriend() {
+    throw "TODO: reconstruct 0x2918e60";
+}
+// XP2 pending 0x2918ca0
+bool c6::diplomacy::DeclareFriend::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x2918ca0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Defeat
+// XP2 pending 0x29194c0
+c6::diplomacy::Defeat::~Defeat() {
+    throw "TODO: reconstruct 0x29194c0";
+}
+// XP2 pending 0x2919330
+bool c6::diplomacy::Defeat::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x2919330";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Delegation
+// XP2 pending 0x2919700
+c6::diplomacy::Delegation::~Delegation() {
+    throw "TODO: reconstruct 0x2919700";
+}
+// XP2 pending 0x2919570
+bool c6::diplomacy::Delegation::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x2919570";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Denounce
+// XP2 pending 0x29199c0
+c6::diplomacy::Denounce::~Denounce() {
+    throw "TODO: reconstruct 0x29199c0";
+}
+// XP2 pending 0x2919820
+bool c6::diplomacy::Denounce::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x2919820";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Embassy
+// XP2 pending 0x2919c00
+c6::diplomacy::Embassy::~Embassy() {
+    throw "TODO: reconstruct 0x2919c00";
+}
+// XP2 pending 0x2919a70
+bool c6::diplomacy::Embassy::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x2919a70";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::FirstMeeting
+// XP2 pending 0x291a3a0
+c6::diplomacy::MeetingStatement::~MeetingStatement() {
+    throw "TODO: reconstruct 0x291a3a0";
+}
+// XP2 pending 0x291a180
+bool c6::diplomacy::MeetingStatement::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291a180";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Greeting
+// XP2 pending 0x291a6d0
+c6::diplomacy::Greeting::~Greeting() {
+    throw "TODO: reconstruct 0x291a6d0";
+}
+// XP2 pending 0x291a5c0
+bool c6::diplomacy::Greeting::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291a5c0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::MakeAlliance
+// XP2 pending 0x291a910
+c6::diplomacy::MakeAlliance::~MakeAlliance() {
+    throw "TODO: reconstruct 0x291a910";
+}
+// XP2 pending 0x291a780
+bool c6::diplomacy::MakeAlliance::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291a780";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::OpenBorders
+// XP2 pending 0x291b8e0
+c6::diplomacy::OpenBorders::~OpenBorders() {
+    throw "TODO: reconstruct 0x291b8e0";
+}
+// XP2 pending 0x291b750
+bool c6::diplomacy::OpenBorders::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291b750";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::RenewAlliance
+// XP2 pending 0x291c020
+c6::diplomacy::RenewAlliance::~RenewAlliance() {
+    throw "TODO: reconstruct 0x291c020";
+}
+// XP2 pending 0x291be90
+bool c6::diplomacy::RenewAlliance::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291be90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Response
+// XP2 pending 0x291c1e0
+c6::diplomacy::GenericResponse::~GenericResponse() {
+    throw "TODO: reconstruct 0x291c1e0";
+}
+// XP2 pending 0x291c0a0
+bool c6::diplomacy::GenericResponse::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291c0a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Diplomacy::Statement::Warning
+// XP2 pending 0x291cb10
+c6::diplomacy::Warning::~Warning() {
+    throw "TODO: reconstruct 0x291cb10";
+}
+// XP2 pending 0x291c7d0
+bool c6::diplomacy::Warning::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    throw "TODO: reconstruct 0x291c7d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::DiplomacyAction
+// XP2 pending 0x29155b0
+c6::messages::DiplomacyAction::~DiplomacyAction() {
+    throw "TODO: reconstruct 0x29155b0";
+}
+// XP2 pending 0x2d224c0
+c6::messages::DiplomacyAction::~DiplomacyAction() {
+    throw "TODO: reconstruct 0x2d224c0";
+}
+// XP2 pending 0x2d22440
+void c6::messages::DiplomacyAction::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d22440";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::DiplomacySession
+// XP2 pending 0x2917d60
+c6::messages::DiplomacySession::~DiplomacySession() {
+    throw "TODO: reconstruct 0x2917d60";
+}
+// XP2 pending 0x2d22cd0
+c6::messages::DiplomacySession::~DiplomacySession() {
+    throw "TODO: reconstruct 0x2d22cd0";
+}
+// XP2 pending 0x2d22c30
+void c6::messages::DiplomacySession::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d22c30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Messages::DiplomacyStatement
+// XP2 pending 0x2917d30
+c6::messages::DiplomacyStatement::~DiplomacyStatement() {
+    throw "TODO: reconstruct 0x2917d30";
+}
+// XP2 pending 0x2d23030
+c6::messages::DiplomacyStatement::~DiplomacyStatement() {
+    throw "TODO: reconstruct 0x2d23030";
+}
+// XP2 pending 0x2d22fb0
+void c6::messages::DiplomacyStatement::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    throw "TODO: reconstruct 0x2d22fb0";
+}
+#endif // XP2 scaffold

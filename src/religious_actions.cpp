@@ -612,3 +612,175 @@ void SpreadDissent::Start(cmd::Actor& source, const cmd::Command& command) {
 }
 
 } // namespace c6::religious_actions
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::CondemnHeretic
+// XP2 pending 0x2d7f970
+c6::religious_actions::CondemnHeretic::~CondemnHeretic() {
+    throw "TODO: reconstruct 0x2d7f970";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::SpreadDissent
+// XP2 pending 0x2d914e0
+c6::religious_actions::SpreadDissent::~SpreadDissent() {
+    throw "TODO: reconstruct 0x2d914e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Commands::XP2::CondemnHeretic
+// XP2 pending 0x2d930e0
+c6::religious_actions::XP2CondemnHeretic::~XP2CondemnHeretic() {
+    throw "TODO: reconstruct 0x2d930e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::Operations::ReligiousHeal
+// XP2 pending 0x2da8ab0
+c6::religious_actions::ReligiousHeal::~ReligiousHeal() {
+    throw "TODO: reconstruct 0x2da8ab0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustAnyoneCondemnsFavor
+// XP2 pending 0x2437430
+c6::religious_actions::AdjustAnyoneCondemnsFavor::~AdjustAnyoneCondemnsFavor() {
+    throw "TODO: reconstruct 0x2437430";
+}
+// XP2 pending 0x25e5430
+c6::religious_actions::AdjustAnyoneCondemnsFavor::AdjustAnyoneCondemnsFavor() {
+    throw "TODO: reconstruct 0x25e5430";
+}
+// XP2 pending 0x23cd9a0
+const char * c6::religious_actions::AdjustAnyoneCondemnsFavor::GetTypeName() {
+    throw "TODO: reconstruct 0x23cd9a0";
+}
+// XP2 pending 0x23cd9b0
+void c6::religious_actions::AdjustAnyoneCondemnsFavor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cd9b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityReligionIgnoreCombat
+// XP2 pending 0x2435b90
+c6::religious_actions::AdjustCityReligionIgnoreCombat::~AdjustCityReligionIgnoreCombat() {
+    throw "TODO: reconstruct 0x2435b90";
+}
+// XP2 pending 0x257c2d0
+c6::religious_actions::AdjustCityReligionIgnoreCombat::AdjustCityReligionIgnoreCombat() {
+    throw "TODO: reconstruct 0x257c2d0";
+}
+// XP2 pending 0x23a3560
+const char * c6::religious_actions::AdjustCityReligionIgnoreCombat::GetTypeName() {
+    throw "TODO: reconstruct 0x23a3560";
+}
+// XP2 pending 0x23a3570
+void c6::religious_actions::AdjustCityReligionIgnoreCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a3570";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCityReligiousCombatBonus
+// XP2 pending 0x2435bf0
+c6::religious_actions::AdjustCityReligiousCombatBonus::~AdjustCityReligiousCombatBonus() {
+    throw "TODO: reconstruct 0x2435bf0";
+}
+// XP2 pending 0x257d2f0
+c6::religious_actions::AdjustCityReligiousCombatBonus::AdjustCityReligiousCombatBonus() {
+    throw "TODO: reconstruct 0x257d2f0";
+}
+// XP2 pending 0x23a37e0
+const char * c6::religious_actions::AdjustCityReligiousCombatBonus::GetTypeName() {
+    throw "TODO: reconstruct 0x23a37e0";
+}
+// XP2 pending 0x23a37f0
+void c6::religious_actions::AdjustCityReligiousCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a37f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustCondemnProhibited
+// XP2 pending 0x2437810
+c6::religious_actions::AdjustCondemnProhibited::~AdjustCondemnProhibited() {
+    throw "TODO: reconstruct 0x2437810";
+}
+// XP2 pending 0x25efaa0
+c6::religious_actions::AdjustCondemnProhibited::AdjustCondemnProhibited() {
+    throw "TODO: reconstruct 0x25efaa0";
+}
+// XP2 pending 0x23cfa80
+const char * c6::religious_actions::AdjustCondemnProhibited::GetTypeName() {
+    throw "TODO: reconstruct 0x23cfa80";
+}
+// XP2 pending 0x23cfa90
+void c6::religious_actions::AdjustCondemnProhibited::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23cfa90";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustReligiousCombatLoss
+// XP2 pending 0x24328e0
+c6::religious_actions::AdjustReligiousCombatLoss::~AdjustReligiousCombatLoss() {
+    throw "TODO: reconstruct 0x24328e0";
+}
+// XP2 pending 0x24a99a0
+c6::religious_actions::AdjustReligiousCombatLoss::AdjustReligiousCombatLoss() {
+    throw "TODO: reconstruct 0x24a99a0";
+}
+// XP2 pending 0x2353980
+const char * c6::religious_actions::AdjustReligiousCombatLoss::GetTypeName() {
+    throw "TODO: reconstruct 0x2353980";
+}
+// XP2 pending 0x2353990
+void c6::religious_actions::AdjustReligiousCombatLoss::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2353990";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitDirectLoyaltyDamage
+// XP2 pending 0x2436520
+c6::religious_actions::AdjustUnitDirectLoyaltyDamage::~AdjustUnitDirectLoyaltyDamage() {
+    throw "TODO: reconstruct 0x2436520";
+}
+// XP2 pending 0x2594880
+c6::religious_actions::AdjustUnitDirectLoyaltyDamage::AdjustUnitDirectLoyaltyDamage() {
+    throw "TODO: reconstruct 0x2594880";
+}
+// XP2 pending 0x23a9350
+const char * c6::religious_actions::AdjustUnitDirectLoyaltyDamage::GetTypeName() {
+    throw "TODO: reconstruct 0x23a9350";
+}
+// XP2 pending 0x23a9360
+void c6::religious_actions::AdjustUnitDirectLoyaltyDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23a9360";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType
+// XP2 pending 0x24386c0
+c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::~AdjustUnitsReligiousStrengthByReligionType() {
+    throw "TODO: reconstruct 0x24386c0";
+}
+// XP2 pending 0x2615900
+c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::AdjustUnitsReligiousStrengthByReligionType() {
+    throw "TODO: reconstruct 0x2615900";
+}
+// XP2 pending 0x23d8740
+const char * c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::GetTypeName() {
+    throw "TODO: reconstruct 0x23d8740";
+}
+// XP2 pending 0x23d8750
+void c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23d8750";
+}
+#endif // XP2 scaffold

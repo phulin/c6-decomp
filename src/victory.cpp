@@ -634,3 +634,231 @@ void TeamDiplomaticVictory::OnDiplomaticVPEarned(Id player) {
 }
 
 } // namespace c6::victory
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>
+// XP2 pending 0x22467e0
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22467e0";
+}
+// XP2 pending 0x2249850
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x2249850";
+}
+// XP2 pending 0x229f6b0
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::clear() {
+    throw "TODO: reconstruct 0x229f6b0";
+}
+// XP2 pending 0x22bbac0
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x22bbac0";
+}
+// XP2 pending 0x22bbb10
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::push_back(GameCore::Definition::Defeat * value) {
+    throw "TODO: reconstruct 0x22bbb10";
+}
+// XP2 pending 0x231b640
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::begin() {
+    throw "TODO: reconstruct 0x231b640";
+}
+// XP2 pending 0x2a349c0
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::begin() const {
+    throw "TODO: reconstruct 0x2a349c0";
+}
+// XP2 pending 0x231b650
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::end() {
+    throw "TODO: reconstruct 0x231b650";
+}
+// XP2 pending 0x2a349d0
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::end() const {
+    throw "TODO: reconstruct 0x2a349d0";
+}
+// XP2 pending 0x22bbb00
+uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::size() const {
+    throw "TODO: reconstruct 0x22bbb00";
+}
+// XP2 pending 0x295c6b0
+uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::GetCount() const {
+    throw "TODO: reconstruct 0x295c6b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>
+// XP2 pending 0x22477a0
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22477a0";
+}
+// XP2 pending 0x22478d0
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::~DefinitionCollectionWithTypeIndex() {
+    throw "TODO: reconstruct 0x22478d0";
+}
+// XP2 pending 0x22a64f0
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::clear() {
+    throw "TODO: reconstruct 0x22a64f0";
+}
+// XP2 pending 0x2317050
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::reserve(uint32_t count) {
+    throw "TODO: reconstruct 0x2317050";
+}
+// XP2 pending 0x23170a0
+void GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::push_back(GameCore::Definition::Victory * value) {
+    throw "TODO: reconstruct 0x23170a0";
+}
+// XP2 pending 0x231f240
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::begin() {
+    throw "TODO: reconstruct 0x231f240";
+}
+// XP2 pending 0x206df00
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::begin() const {
+    throw "TODO: reconstruct 0x206df00";
+}
+// XP2 pending 0x231f250
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::end() {
+    throw "TODO: reconstruct 0x231f250";
+}
+// XP2 pending 0x206df10
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::const_iterator GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::end() const {
+    throw "TODO: reconstruct 0x206df10";
+}
+// XP2 pending 0x2321a40
+const GameCore::Definition::Victory * GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::AtRow(int32_t rowid) const {
+    throw "TODO: reconstruct 0x2321a40";
+}
+// XP2 pending 0x2317090
+uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::size() const {
+    throw "TODO: reconstruct 0x2317090";
+}
+// XP2 pending 0x295c8d0
+uint32_t GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::GetCount() const {
+    throw "TODO: reconstruct 0x295c8d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::VictoryManager::DefeatRequirement
+// XP2 pending 0x2a34a20
+GameCore::Game::VictoryManager::DefeatRequirement::DefeatRequirement() {
+    throw "TODO: reconstruct 0x2a34a20";
+}
+// XP2 pending 0x2a34a60
+GameCore::Game::VictoryManager::DefeatRequirement::~DefeatRequirement() {
+    throw "TODO: reconstruct 0x2a34a60";
+}
+// XP2 pending 0x2a35400
+GameCore::Game::VictoryManager::DefeatRequirement::DefeatRequirement(GameCore::Game::VictoryManager::DefeatRequirement &&) {
+    throw "TODO: reconstruct 0x2a35400";
+}
+// XP2 pending 0x2a358d0
+GameCore::Game::VictoryManager::DefeatRequirement & GameCore::Game::VictoryManager::DefeatRequirement::operator=(GameCore::Game::VictoryManager::DefeatRequirement &&) {
+    throw "TODO: reconstruct 0x2a358d0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::VictoryManager::VictoryRequirement
+// XP2 pending 0x2a34a90
+GameCore::Game::VictoryManager::VictoryRequirement::VictoryRequirement() {
+    throw "TODO: reconstruct 0x2a34a90";
+}
+// XP2 pending 0x2a34ae0
+GameCore::Game::VictoryManager::VictoryRequirement::~VictoryRequirement() {
+    throw "TODO: reconstruct 0x2a34ae0";
+}
+// XP2 pending 0x2a356d0
+GameCore::Game::VictoryManager::VictoryRequirement::VictoryRequirement(GameCore::Game::VictoryManager::VictoryRequirement &&) {
+    throw "TODO: reconstruct 0x2a356d0";
+}
+// XP2 pending 0x2a35940
+GameCore::Game::VictoryManager::VictoryRequirement & GameCore::Game::VictoryManager::VictoryRequirement::operator=(GameCore::Game::VictoryManager::VictoryRequirement &&) {
+    throw "TODO: reconstruct 0x2a35940";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::GameTurnMaxReached
+// XP2 pending 0x25105e0
+c6::victory::GameTurnMaxReached::GameTurnMaxReached() {
+    throw "TODO: reconstruct 0x25105e0";
+}
+// XP2 pending 0x237a9b0
+c6::victory::GameTurnMaxReached::~GameTurnMaxReached() {
+    throw "TODO: reconstruct 0x237a9b0";
+}
+// XP2 pending 0x237a720
+const char * c6::victory::GameTurnMaxReached::GetTypeName() {
+    throw "TODO: reconstruct 0x237a720";
+}
+// XP2 pending 0x237a730
+void c6::victory::GameTurnMaxReached::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237a730";
+}
+// XP2 pending 0x237a740
+void c6::victory::GameTurnMaxReached::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x237a740";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::GameVictoryEnabled
+// XP2 pending 0x24350c0
+c6::victory::GameVictoryEnabled::~GameVictoryEnabled() {
+    throw "TODO: reconstruct 0x24350c0";
+}
+// XP2 pending 0x2510df0
+c6::victory::GameVictoryEnabled::GameVictoryEnabled() {
+    throw "TODO: reconstruct 0x2510df0";
+}
+// XP2 pending 0x237a9f0
+const char * c6::victory::GameVictoryEnabled::GetTypeName() {
+    throw "TODO: reconstruct 0x237a9f0";
+}
+// XP2 pending 0x237aa00
+void c6::victory::GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237aa00";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::PlayerDefaultDefeat
+// XP2 pending 0x2519da0
+GameEffects::Requirements::PlayerDefaultDefeat::PlayerDefaultDefeat() {
+    throw "TODO: reconstruct 0x2519da0";
+}
+// XP2 pending 0x237d7f0
+GameEffects::Requirements::PlayerDefaultDefeat::~PlayerDefaultDefeat() {
+    throw "TODO: reconstruct 0x237d7f0";
+}
+// XP2 pending 0x237d2d0
+const char * GameEffects::Requirements::PlayerDefaultDefeat::GetTypeName() {
+    throw "TODO: reconstruct 0x237d2d0";
+}
+// XP2 pending 0x237d2e0
+void GameEffects::Requirements::PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x237d2e0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Requirements::TeamDiplomaticVictory
+// XP2 pending 0x2633ed0
+c6::victory::TeamDiplomaticVictory::TeamDiplomaticVictory() {
+    throw "TODO: reconstruct 0x2633ed0";
+}
+// XP2 pending 0x23f40d0
+c6::victory::TeamDiplomaticVictory::~TeamDiplomaticVictory() {
+    throw "TODO: reconstruct 0x23f40d0";
+}
+// XP2 pending 0x23f3e40
+const char * c6::victory::TeamDiplomaticVictory::GetTypeName() {
+    throw "TODO: reconstruct 0x23f3e40";
+}
+// XP2 pending 0x23f3e50
+void c6::victory::TeamDiplomaticVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23f3e50";
+}
+// XP2 pending 0x23f4230
+void c6::victory::TeamDiplomaticVictory::PushTextArguments(GameEffects::LocalizedString & str) const {
+    throw "TODO: reconstruct 0x23f4230";
+}
+#endif // XP2 scaffold

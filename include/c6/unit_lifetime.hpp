@@ -32,6 +32,15 @@ struct MovementNode {
     std::int16_t exit_source = -1, entry_source = -1;
     MovementNode();
     void Copy(const skip_turn::PathNode&);
+
+#if 0 // XP2 scaffold
+// GameCore::Unit::MovementNode
+public:
+    // XP2 declaration 0x26b1700
+    MovementNode(GameCore::Unit::MovementNode &&);
+    // No separate body
+    const GameCore::Unit::MovementNode * GetTurnDest(int) const;
+#endif // XP2 scaffold
 };
 
 struct PathInputs {
@@ -87,6 +96,37 @@ struct Manager : combat::DeathEffects, components::Component {
     bool Kill(StartingUnit*, bool delay, Id player);
     void Kill(combat::MeleeUnit&, bool delay, Id player) override;
     bool DoDelayedDeath(StartingUnit&);
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::CManager
+public:
+    // XP2 declaration 0x26b0bf0
+    Manager();
+    // XP2 declaration 0x26b1210
+    virtual ~Manager();  // virtual slot 0
+    // XP2 declaration 0x2c158d0
+    static const char * GetTypeName(const GameCore::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2c15930
+    static const char * GetTypeName(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x2c15960
+    static const char * GetOwnerName(const GameCore::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2c159b0
+    static const char * GetOwnerName(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x2c15a00
+    static const char * GetOwnerCivilizationAdjective(const GameCore::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2c15a50
+    static const char * GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID);
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// XP2 review ownership before enabling these methods.
+// GameCore::Unit::Manager
+public:
+    // XP2 declaration 0x26aee30
+    // XP2 declaration 0x26aee40
+    virtual ~Manager();  // virtual slot 0
+#endif // XP2 scaffold
 };
 
 } // namespace c6::unit_lifetime
