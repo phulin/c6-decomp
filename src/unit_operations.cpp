@@ -288,6 +288,7 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     if (worlds.pillage) unit_pillage::Pillage::Register(*this, *worlds.pillage);
     if (worlds.spread) xp2::SpreadReligion::Register(*this, *worlds.spread);
     if (worlds.culture) culture_operations::TourismBomb::Register(*this, *worlds.culture);
+    if (worlds.spies) spy_operations::xp2::SpyBreachDam::Register(*this, *worlds.spies);
 }
 
 void Registry::Bind(ops::Context& context) const {

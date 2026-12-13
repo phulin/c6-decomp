@@ -721,11 +721,11 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
             check(owner == 0, "target notification recipient");
             enemy_notices.push_back(note);
         };
-        if (!registry.GetHandlerFromHash(breach)) xp2::SpyBreachDam::Register(registry, missions);
         for (auto op : {rocket, heist, recruit, sabotage, siphon, steal, breach}) types.missions[op] = {1, 13, 1, 2, 1};
         check(dynamic_cast<xp1::SpySabotageProduction*>(registry.GetHandlerFromHash(sabotage)) &&
               dynamic_cast<xp1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
-              dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)),
+              dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)) &&
+              dynamic_cast<xp2::SpyBreachDam*>(registry.GetHandlerFromHash(breach)),
               "shared registry installs district mission handlers");
         registry.Bind(ctx);
     }

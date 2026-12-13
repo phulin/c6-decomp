@@ -111,7 +111,7 @@ Both handlers require a completed district and reject contamination. If any dist
 
 ### Breach Dam
 
-Register `xp2::SpyBreachDam` and supply the dam district reference and probability columns. The XP2 catalog cited in [eras](eras.md) has eight base turns and probability columns 15, 1, 3 and 1. The tests use a three-turn synthetic mission to exercise the same six outcome seeds as the other district missions.
+Bind the spy world through `Registry::RegisterAvailable` or register `xp2::SpyBreachDam` individually. Supply the dam district reference and probability columns. The XP2 catalog cited in [eras](eras.md) has eight base turns and probability columns 15, 1, 3 and 1. The tests use a three-turn synthetic mission to exercise the same six outcome seeds as the other district missions.
 
 At `0x2dc8df0` admission requires a foreign, non-allied city and the first matching district, including replacements. That district must be complete, intact and free of contamination. The same check applies to previews. This handler permits minor cities, active mission state and duplicate targets. The optional output contains one plot index. At each turn start, check the dam again before the deadline. Contamination or damage aborts immediately. A new alliance leaves the order in progress. Missing city records fail the dam check where XP2 presumes a valid pointer.
 

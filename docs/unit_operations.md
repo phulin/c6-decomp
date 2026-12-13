@@ -33,7 +33,8 @@ its queue and retains shared parameter objects across request copies.
    [spy operations](spy_operations.md) and [Religious Heal](religious_actions.md).
    The helper installs the available final implementations in the relative
    order of the initializer, including the base and XP2 Spread Religion
-   registrations. It omits unimplemented handlers and earlier versions
+   registrations. XP2 installs Breach Dam after Tourism Bomb when the spy
+   world is bound. It omits unimplemented handlers and earlier versions
    of Remove Feature and Pillage. Use `Register` for individual handlers.
 4. Call `Bind` on each actor's `skip_turn::Context` after registration.
    The context borrows the registry and a view for older handler helpers.
