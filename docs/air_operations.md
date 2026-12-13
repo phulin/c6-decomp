@@ -1,6 +1,6 @@
 # Air attack orders
 
-[Function records](functions/air_operations.tsv) cover the Linux XP2 handler and conventional combat paths. [Direct tests](../tests/ranged_operations.cpp) use synthetic game state. No archived air order was found in the Linux combat research, and these checks have no live native comparison. Call order, branches, constants and parameter types come from the pinned Linux XP2 disassembly and stock gameplay GlobalParameters.
+[Function records](functions/air_operations.tsv) cover the Linux XP2 handler, conventional attacks and air payload dispatch. [Direct tests](../tests/ranged_operations.cpp) use synthetic game state. No archived air order was found in the Linux combat research, and these checks have no live native comparison. Call order, branches, constants and parameter types come from the pinned Linux XP2 disassembly and stock gameplay GlobalParameters.
 
 ## Inputs
 
@@ -20,6 +20,16 @@ Support rolls damage to the attacker, damage to the interceptor, then damage to 
 
 Unit resolution changes defender health, attacker health and interceptor health in that order. The interceptor damage call passes its own owner. The game records anti-air XP but these resolvers do not award it. Unit strikes finish formation movement before the common attack counter and movement logic. District and location strikes use the common accounting alone.
 
+## Payloads and support
+
+For a supplied air combat result, a WMD type other than `UINT32_MAX` selects the location generator and resolver even when a unit or district occupies the defender slot. A unit attacker is required. The primary defender receives no direct strike, XP or notification from the location resolver. The result keeps its original members. For an unspecified combat type, the support search infers the type without storing it. An invalid target falls back to the defender member’s stored coordinate. ICBM combat skips the interceptor search for a district or location but still checks anti-air. With a unit defender it searches both support slots and excludes the defender.
+
+Bind `World::proposals` for live support effects. Both preview and execution generate one proposal per support unit. The interceptor uses melee and anti-air uses ranged. Location generation records the interceptor exchange and the anti-air damage before testing deployment. Anti-air XP goes into the defender slot and the location resolver leaves it unawarded.
+
+Supply `UnitType::wmd_capable` and the loaded ability rows in the starting grants. A positive count for ability hash `0x14a05859` also qualifies. Deployment checks the same stock health thresholds as air pillaging. The location generator returns success even when the status records rejection or interception. It skips the ordinary pillage test for a payload.
+
+Resolution applies support damage and reports before dispatching the payload. A deployed payload calls `World::detonate_wmd` with owner, type and location. Its return value does not control cleanup. Interception calls `World::change_weapon_count` with the owner, type and a delta of −1. Other statuses skip both calls. Bind the relevant manager before resolution. Missing bindings throw on use. A separately set pillage flag is processed after these calls, then attacker XP and queue cleanup follow.
+
 ## Support outcomes
 
 The unit, district and location resolvers determine lethal damage before calling health subscribers. Each compares cumulative damage against the attacker's current maximum, starting with existing damage. The interceptor receives its own health change and XP, followed by the joint-war XP call. Its death takes precedence over an attacker loss in that exchange. A lethal support hit suppresses later support and primary unit reports. The resolvers still reach their own XP and cleanup steps.
@@ -32,4 +42,4 @@ The five outcome functions at `0x28dbaf0` through `0x28dc670` use the actors alr
 
 ## Limits
 
-Only conventional unit orders are represented. Other payloads, presentation and preview strings are excluded. The shared physical modifier and experience models retain their documented limits. Supply proposal effects, movement and visibility inputs, joint-war benefits, delayed death, reporting, relocation and other subscribers. The [shared retreat pass](ranged_operations.md#shared-combat-dispatch) checks both support slots and adjusts damage credit. Retreat search and post-combat rewards still require bindings. Synthetic coverage includes queued acceptance and rejection, support RNG order, fighter and ground return damage, district damage, pillage thresholds and changes to improvements, buildings and districts.
+The Air Attack order itself remains conventional. WMD orders and non-air ICBM generation and resolution remain external. The air resolver calls supplied detonation and inventory managers. The tests verify their arguments and order using synthetic effects. They do not verify blast effects or stockpile management. Presentation and preview strings are excluded. The shared physical modifier and experience models retain their documented limits. Supply proposal effects, movement and visibility inputs, joint-war benefits, delayed death, reporting, relocation and other subscribers. The [shared retreat pass](ranged_operations.md#shared-combat-dispatch) checks both support slots and adjusts damage credit. Retreat search and post-combat rewards still require bindings. Synthetic coverage includes queued acceptance and rejection, support RNG order, fighter and ground return damage, district damage, pillage thresholds and changes to improvements, buildings and districts.

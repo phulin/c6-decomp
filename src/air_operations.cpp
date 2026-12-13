@@ -1,5 +1,6 @@
 #include "c6/ranged_operations.hpp"
 
+#include "c6/combat_strength.hpp"
 #include "c6/deploy_operations.hpp"
 #include "c6/espionage.hpp"
 #include "c6/melee_operations.hpp"
@@ -169,11 +170,8 @@ bool World::CanAttackPlot(const Actor* a, const Map::Plot* plot) const {
            CanAttackPlayer(*a, owner, tile.owner);
 }
 
-// Linux XP2 RVA 0x2be0af0
-bool World::CanAirPillage(const Actor& a, Id incoming, PlotCoord dest) const {
+bool World::meets_air_health_threshold(const Actor& a, Id incoming) const {
     const auto& unit = a.orders.unit;
-    if (!fortify::IsCombat(unit) || unit.domain != 1 || unit.bombard_combat <= 0 ||
-        unit.bombard_combat <= unit.ranged_combat) return false;
     bool advanced = false;
     if (air_pillage && air_pillage->players.contains(unit.owner)) {
         const auto& effects = air_pillage->players.at(unit.owner).units;
@@ -182,7 +180,37 @@ bool World::CanAirPillage(const Actor& a, Id incoming, PlotCoord dest) const {
     }
     const auto damage = add(a.maintenance.unit.health.damage, incoming);
     const auto percent = Id(Hash(damage) * 100u) / 100;
-    if (100 - percent < (advanced ? 1 : 50)) return false;
+    return 100 - percent >= (advanced ? 1 : 50);
+}
+
+// Linux XP2 RVA 0x2be0d80
+bool World::CanUseWMD(const Actor& a, Results* results) const {
+    const auto& units = sight.units;
+    if (units.types.at(a.orders.unit.type).wmd_capable) return true;
+    const auto& abilities = units.abilities;
+    const auto ability = std::ranges::find(abilities, 0x14a05859u, &unit_upgrade::Ability::hash);
+    if (ability != abilities.end() && a.xp.state.unit.veteran.HasAbility(Id(ability - abilities.begin())))
+        return true;
+    if (results) results->wmd_status = WMDStatus::incapable;
+    return false;
+}
+
+// Linux XP2 RVA 0x2be0cb0
+bool World::CanDeployWMD(const Actor* a, Id incoming, Results* results) const {
+    WMDStatus status = WMDStatus::deployed;
+    if (!a) status = WMDStatus::no_attacker;
+    else if (!CanUseWMD(*a, nullptr)) status = WMDStatus::incapable;
+    else if (!meets_air_health_threshold(*a, incoming)) status = WMDStatus::intercepted;
+    if (results) results->wmd_status = status;
+    return status == WMDStatus::deployed;
+}
+
+// Linux XP2 RVA 0x2be0af0
+bool World::CanAirPillage(const Actor& a, Id incoming, PlotCoord dest) const {
+    const auto& unit = a.orders.unit;
+    if (!fortify::IsCombat(unit) || unit.domain != 1 || unit.bombard_combat <= 0 ||
+        unit.bombard_combat <= unit.ranged_combat) return false;
+    if (!meets_air_health_threshold(a, incoming)) return false;
     const auto* plot = sight.tiles.map.GetPlot(dest);
     if (!plot) return false;
     const auto& tile = sight.tiles.plots.at(plot->index);
@@ -279,27 +307,25 @@ const Unit* World::GetBestAntiAir(const movement::Placement& rules, PlotCoord de
     return best;
 }
 
-// Partial, conventional air attacks with a unit attacker.
 // Linux XP2 RVA 0x28cd150
 void World::AddSupportMembers(Results* r, Hash flags) const {
     if (!r) return;
+    const Type type = r->type == Type::none ? GetCombatTypeFromMembers(*r) : r->type;
     r->ClearSupportMembers();
-    if (!r->attacker) return;
+    if (!r->attacker || (type != Type::air && type != Type::icbm)) return;
     const auto& a = r->attacker->orders.unit;
-    if (r->type != Type::air && !(r->type == Type::none && a.domain == 1)) return;
     const auto* defender = !r->district && r->defender ? &r->defender->orders.unit : nullptr;
-    auto location = r->location;
-    if (!location.IsValid()) {
-        if (defender) location = r->defender->orders.operations.location;
-        else if (r->district) location = r->district->location;
-    }
+    auto location = r->GetLocation();
+    if (!location.IsValid()) location = r->GetLocation(Slot::defender);
     if (!location.IsValid()) return;
     const auto& rules = placement(*r->attacker);
     deploy_operations::Patrol patrol{rules, [&](const Unit& d, const Unit& u) { return support_modifier(d, u); }};
-    if (auto* i = patrol.GetBestInterceptor(location, defender, -1, a.owner, &a, flags)) {
-        auto& member = actor(*i);
-        if (!defender) member.orders.SetAutomateType(-1);
-        r->SetUnit(Slot::interceptor, &member);
+    if (defender || type != Type::icbm) {
+        if (auto* i = patrol.GetBestInterceptor(location, defender, -1, a.owner, &a, flags)) {
+            auto& member = actor(*i);
+            if (!defender) member.orders.SetAutomateType(-1);
+            r->SetUnit(Slot::interceptor, &member);
+        }
     }
     if (auto* u = GetBestAntiAir(rules, location, defender, -1, a.owner, &a, flags))
         r->SetUnit(Slot::anti_air, &actor(*u));
@@ -345,39 +371,59 @@ bool World::AirAttackInto(Actor& a, const Map::Plot* plot) const {
 
 // A proposal targets one support unit at a time. The two members act in this
 // order even when the first hit would take the attacker to zero health.
-void World::generate_support(Results& r, Random* random) const {
+Id World::generate_support(Results& r, Random* random, bool location) const {
     const auto& health = r.attacker->maintenance.unit.health;
-    r.attack.strength = {q8(health.GetCombat(true)), 0};
-    r.attack.damage_to = 0;
-    r.attack.maximum = health.max_damage;
-    const bool location = !r.defender && !r.district;
+    combat::Strength attack{q8(health.GetCombat(true)), 0};
+    Id incoming = 0;
     for (auto* support : {&r.interceptor, &r.anti_air}) {
         if (!support->actor) continue;
         auto& d = *support->actor;
+        const auto& defender = d.maintenance.unit.health;
         const bool intercept = support == &r.interceptor;
         Results pair{r.attacker, &d, nullptr, r.location, intercept ? Type::melee : Type::ranged};
+        pair.execution = r.execution;
         emit(Step::propose, pair);
-        strengths(pair, modifiers ? modifiers(pair) : combat::MeleeContext{});
-        r.attack.strength.modifier_q8 = pair.attack.strength.modifier_q8;
-        auto& hit = support->hit;
-        hit.strength = pair.defense.strength;
-        if (!intercept) hit.strength.base_q8 = q8(d.GetAntiAirCombat());
-        hit.damage_from = combat::CalculateUnitVsUnitDamage(r.attack.strength, hit.strength, random);
-        r.attack.damage_to = add(r.attack.damage_to, hit.damage_from);
-        if (intercept) {
-            hit.damage_to = combat::CalculateUnitVsUnitDamage(hit.strength, r.attack.strength, random);
-            hit.final_damage_to = add(d.maintenance.unit.health.damage, hit.damage_to);
-            hit.maximum = d.maintenance.unit.health.max_damage;
-            if (location) r.attack.xp = CalculateExperienceEarned(pair, true, r.attack.final_damage_to >= 100);
-            hit.xp = CalculateExperienceEarned(pair, false, !r.defender && hit.final_damage_to >= 100);
-        } else if (d.orders.unit.combat > 0) {
-            const Id xp = CalculateExperienceEarned(pair, false, false);
-            if (location) r.defense.xp = xp;
-            else hit.xp = xp;
+        const auto proposal = proposals ? proposals->ProposeCombat(
+            {health, defender, sight.tiles.map.GetPlot(r.location), combat::CombatType(pair.type)}) : 0;
+        const Id base = intercept ? defender.GetCombat(false) : d.GetAntiAirCombat();
+        auto context = modifiers ? modifiers(pair) : combat::MeleeContext{};
+        if (proposals) {
+            context.proposals = proposals;
+            context.proposal_id = proposal;
         }
+        strengths(pair, context);
+        attack.modifier_q8 = pair.attack.strength.modifier_q8;
+        const combat::Strength defense{q8(base), pair.defense.strength.modifier_q8};
+        auto& hit = support->hit;
+        const Id damage = combat::CalculateUnitVsUnitDamage(attack, defense, random);
+        incoming = add(incoming, damage);
+        if (intercept) {
+            const Id counter = combat::CalculateUnitVsUnitDamage(defense, attack, random);
+            hit.SetDamageTo(counter);
+            hit.SetFinalDamageTo(add(defender.damage, counter));
+            hit.SetMaxHitPoints(defender.max_damage);
+        }
+        hit.SetDamageFrom(damage);
+        hit.SetCombatStrength(base);
+        hit.SetStrengthModifier(defense.RoundedModifier());
+        if (intercept) {
+            // The attacker XP call reads the old final damage before the combined hit is stored.
+            if (location) r.attack.SetExperience(CalculateExperienceEarned(pair, true, r.attack.GetFinalDamageTo() >= 100));
+            hit.SetExperience(CalculateExperienceEarned(pair, false,
+                (location || !r.defender) && hit.GetFinalDamageTo() >= 100));
+        } else if (defender.GetCombat(false) > 0) {
+            const Id xp = CalculateExperienceEarned(pair, false, false);
+            if (location) r.defense.SetExperience(xp);
+            else hit.SetExperience(xp);
+        }
+        if (proposals) proposals->ForgetCombat(proposal);
         emit(Step::forget, pair);
     }
-    r.attack.final_damage_to = add(health.damage, r.attack.damage_to);
+    const combat::MemberDamage total{attack, incoming, add(health.damage, incoming)};
+    if (location) r.attack.StoreHit(total);
+    else static_cast<combat::MemberDamage&>(r.attack) = total;
+    r.attack.SetMaxHitPoints(health.max_damage);
+    return incoming;
 }
 
 void World::generate_air_strike(Results& r, Type type) const {
@@ -454,17 +500,18 @@ void World::GenerateAirUnitVsDistrictCombatResults(Results& r, Random* random) c
     r.type = Type::air;
 }
 
-// Partial, conventional pillaging.
 // Linux XP2 RVA 0x28d20e0
-void World::GenerateAirUnitVsLocationCombatResults(Results& r, Random* random) const {
-    generate_support(r, random);
-    if (CanAirPillage(*r.attacker, r.attack.damage_to, r.location)) r.SetLocationIsPillaged(true);
+bool World::GenerateAirUnitVsLocationCombatResults(Results& r, Random* random) const {
+    const Id incoming = generate_support(r, random, true);
+    if (r.wmd != UINT32_MAX) (void)CanDeployWMD(r.attacker, incoming, &r);
+    else if (CanAirPillage(*r.attacker, incoming, r.location)) r.SetLocationIsPillaged(true);
+    return true;
 }
 
-// Partial, conventional unit attacks.
 // Linux XP2 RVA 0x28cf2f0
 bool World::GenerateAirCombatResults(Results* r, Random* random) const {
     if (!r) return false;
+    if (r->wmd != UINT32_MAX) return GenerateAirUnitVsLocationCombatResults(*r, random);
     switch (r->GetVersusType()) {
     case 0xadac056f: GenerateAirUnitVsLocationCombatResults(*r, random); break;
     case 0xc2f3d823: GenerateAirUnitVsDistrictCombatResults(*r, random); break;
@@ -555,7 +602,7 @@ std::optional<Slot> attacker_loss(const Results& r) {
 
 } // namespace
 
-void World::resolve_support(const Results& r, std::optional<Slot> loss) const {
+void World::resolve_support(const Results& r, std::optional<Slot> loss, bool unit_target) const {
     auto& a = *r.attacker;
     if (auto* i = r.interceptor.actor) {
         const Id owner = i->orders.unit.owner;
@@ -573,7 +620,7 @@ void World::resolve_support(const Results& r, std::optional<Slot> loss) const {
         if (loss == Slot::anti_air) ResolveAttackerKilledByAntiAir(r);
         else ResolveNonFatalAttackerAntiAir(r);
     }
-    if (!r.defender || loss == Slot::anti_air) return;
+    if (!unit_target || loss == Slot::anti_air) return;
     if (loss == Slot::defender) {
         air_relic(r, Slot::attacker);
         air_defeat_event(r, Slot::attacker, Slot::defender);
@@ -595,7 +642,7 @@ void World::ResolveAirUnitVsUnitCombat(const Results& r) const {
     const auto loss = attacker_loss(r);
     combat::ChangeDamage(d.maintenance.unit.health, r.defense.damage_to, a.orders.unit.owner, health);
     combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, d.orders.unit.owner, health);
-    resolve_support(r, loss);
+    resolve_support(r, loss, true);
     a.xp.state.ChangeExperience(r.attack.xp);
     d.xp.state.ChangeExperience(r.defense.xp);
     if (joint_war_xp) {
@@ -664,15 +711,21 @@ void World::pillage_location(const Results& r, const Map::Plot& plot) const {
     if (p.on_pillage) p.on_pillage(unit, improvement, building, district, plot.index);
 }
 
-// Partial, conventional pillaging.
 // Linux XP2 RVA 0x28d9cf0
 void World::ResolveAirUnitVsLocationCombat(const Results& r) const {
     const auto* plot = sight.tiles.map.GetPlot(r.location);
     if (!r.attacker || !plot) return;
     auto& a = *r.attacker;
     const auto loss = attacker_loss(r);
-    combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, -1, health);
+    combat::ChangeDamage(a.maintenance.unit.health, r.GetDamageTo(Slot::attacker), -1, health);
     resolve_support(r, loss);
+    if (r.wmd != UINT32_MAX && r.wmd_status == WMDStatus::deployed) {
+        if (!detonate_wmd) throw std::logic_error("Missing DetonateWMD binding");
+        detonate_wmd(a.orders.unit.owner, r.wmd, r.location);
+    } else if (r.wmd_status == WMDStatus::intercepted) {
+        if (!change_weapon_count) throw std::logic_error("Missing ChangeWeaponCount binding");
+        change_weapon_count(a.orders.unit.owner, r.wmd, -1);
+    }
     Id owner = -1;
     if (r.location_pillaged) {
         owner = sight.tiles.plots.at(plot->index).owner;
@@ -684,9 +737,9 @@ void World::ResolveAirUnitVsLocationCombat(const Results& r) const {
     a.maintenance.unit.SetEligibleToHeal(a.orders.unit.can_heal_after_action);
 }
 
-// Partial, conventional unit attacks.
 // Linux XP2 RVA 0x28d55f0
 void World::ResolveAirCombat(const Results& r) const {
+    if (r.wmd != UINT32_MAX) return ResolveAirUnitVsLocationCombat(r);
     switch (r.GetVersusType()) {
     case 0xadac056f: ResolveAirUnitVsLocationCombat(r); break;
     case 0xc2f3d823: ResolveAirUnitVsDistrictCombat(r); break;

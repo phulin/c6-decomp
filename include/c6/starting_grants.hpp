@@ -88,6 +88,7 @@ struct UnitType {
     bool team_visibility = false;
     std::optional<Id> base_lifespan{}; // unscaled property 0xb16c65f9
     std::vector<Id> replaced_by{}; // resolved direct replacement references
+    bool wmd_capable = false;
     [[nodiscard]] bool IsMakeTradeRoute() const;
 };
 

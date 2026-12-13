@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x28c9640	c6::ranged_operations::World::SendUnitDeathNotification	tests/ranged_operations.cpp death_notification	implemented	Owner notification then UnitKilled signal. Bind notification and signal subscribers. Localized strings excluded.
-0x28cd150	c6::ranged_operations::World::AddSupportMembers	tests/ranged_operations.cpp air_support	partial	Conventional unit attackers. Patrol and anti-air use resolved placement and defense modifiers.
+0x28cd150	c6::ranged_operations::World::AddSupportMembers	tests/ranged_operations.cpp air_support	implemented	Inferred or explicit air and ICBM types. Supply placement, patrol and defense modifiers.
 0x28cd8b0	c6::ranged_operations::World::GetBestAntiAir	tests/ranged_operations.cpp air_support	implemented	Unit attacker overload. Supply ordered occupants, delayed death and visibility.
 0x28cdcb0	c6::ranged_operations::World::AirAttackInto(Actor&, PlotCoord)	tests/ranged_operations.cpp air_locations	implemented	Live actors and placement. Support search uses flags zero.
 0x28ce200	c6::ranged_operations::World::AirAttackInto(Actor&, Id, Id)	tests/ranged_operations.cpp air_units	implemented	-
@@ -8,12 +8,12 @@ rva	implementation	test	status	limits
 0x28ce260	c6::ranged_operations::World::TestAirAttackInto(Actor, PlotCoord)	tests/ranged_operations.cpp air_targets	implemented	Bind team diplomacy, declaration queries and pillage inputs.
 0x28ce3a0	c6::ranged_operations::World::TestAirAttackInto(Actor, Id, Id)	tests/ranged_operations.cpp air_targets	implemented	-
 0x28ce3d0	c6::ranged_operations::World::TestAirAttackInto(Actor, Plot*)	tests/ranged_operations.cpp air_targets	implemented	-
-0x28cf2f0	c6::ranged_operations::World::GenerateAirCombatResults	tests/ranged_operations.cpp air_units	partial	Conventional air operations only.
-0x28d20e0	c6::ranged_operations::World::GenerateAirUnitVsLocationCombatResults	tests/ranged_operations.cpp air_locations	partial	Conventional pillage only. Requires tile state and improvement ownership.
+0x28cf2f0	c6::ranged_operations::World::GenerateAirCombatResults	tests/ranged_operations.cpp air_units, air_payloads	implemented	WMD type takes precedence over the versus type. Supply a unit attacker for payloads.
+0x28d20e0	c6::ranged_operations::World::GenerateAirUnitVsLocationCombatResults	tests/ranged_operations.cpp air_locations, air_payloads	implemented	Support proposals, damage, experience and WMD status or pillage. Supply unit definitions, abilities, tile state and improvement ownership.
 0x28d2a40	c6::ranged_operations::World::GenerateAirUnitVsUnitCombatResults	tests/ranged_operations.cpp air_units	implemented	Physical modifier and XP inputs as for ranged operations. Supply fighter promotion class and anti-air base.
 0x28d3a60	c6::ranged_operations::World::GenerateAirUnitVsDistrictCombatResults	tests/ranged_operations.cpp air_districts	implemented	Requires district damage state, resolved modifiers and era inputs.
-0x28d55f0	c6::ranged_operations::World::ResolveAirCombat	tests/ranged_operations.cpp air_locations	partial	Conventional air operations only.
-0x28d9cf0	c6::ranged_operations::World::ResolveAirUnitVsLocationCombat	tests/ranged_operations.cpp air_locations, air_support_resolution	partial	Conventional pillage only. Requires live pillage manager, stats and city bindings.
+0x28d55f0	c6::ranged_operations::World::ResolveAirCombat	tests/ranged_operations.cpp air_locations, air_payloads	implemented	WMD type selects the location resolver even with a primary defender.
+0x28d9cf0	c6::ranged_operations::World::ResolveAirUnitVsLocationCombat	tests/ranged_operations.cpp air_locations, air_support_resolution, air_payloads	implemented	Bind DetonateWMD and ChangeWeaponCount for payload effects. Ordinary pillage uses live stats and city bindings. Localized reports excluded.
 0x28da4f0	c6::ranged_operations::World::ResolveAirUnitVsUnitCombat	tests/ranged_operations.cpp air_units, air_support_resolution	implemented	Supply support reporting, delayed death and joint-war XP callbacks.
 0x28db470	c6::ranged_operations::World::ResolveAirUnitVsDistrictCombat	tests/ranged_operations.cpp air_districts, air_support_resolution	implemented	Supply support reporting, delayed death, district effects and joint-war XP callbacks.
 0x28dbaf0	c6::ranged_operations::World::ResolveInterceptorKilledByAttacker	tests/ranged_operations.cpp interceptor_loss	implemented	Defeat event precedes live relic check. Bind reporting and game signal subscribers.
@@ -25,6 +25,8 @@ rva	implementation	test	status	limits
 0x2bdff40	c6::ranged_operations::World::IsBetterAntiAirThan	tests/ranged_operations.cpp air_support	implemented	Unit attacker overload. Supply defense modifiers.
 0x2be0660	c6::ranged_operations::World::CanAttackPlot	tests/ranged_operations.cpp air_targets	implemented	Plot yields and declaration queries.
 0x2be0af0	c6::ranged_operations::World::CanAirPillage	tests/ranged_operations.cpp air_targets	implemented	Stock thresholds and global health cap. Bind pillage, plot yields and district types.
+0x2be0cb0	c6::ranged_operations::World::CanDeployWMD	tests/ranged_operations.cpp air_payloads	implemented	Stock health cap and thresholds. Advanced pillage modifier from the shared unit pillage world.
+0x2be0d80	c6::ranged_operations::World::CanUseWMD	tests/ranged_operations.cpp air_payloads	implemented	Unit definition or live ability count at resolved index.
 0x2c28960	c6::ranged_operations::Actor::GetAntiAirCombat	tests/ranged_operations.cpp air_support	implemented	Definition strength from health record. Stock corps and army bonuses.
 0x2d94cc0	c6::ranged_operations::AirAttack::Register	tests/ranged_operations.cpp air_orders	implemented	-
 0x2d94cf0	c6::ranged_operations::AirAttack::Create	tests/ranged_operations.cpp air_orders	implemented	-

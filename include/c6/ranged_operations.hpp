@@ -242,6 +242,8 @@ struct World {
     const city_range_attack::Manager* strikes = nullptr;
     std::function<bool(Results&, Random*, bool)> generate_icbm{};
     std::function<void(const Results&)> resolve_icbm{};
+    std::function<bool(Id owner, Hash type, PlotCoord)> detonate_wmd{};
+    std::function<void(Id owner, Hash type, Id delta)> change_weapon_count{};
     std::function<void(const Results&, Id member)> report_visibility{};
     std::function<void(const Results&)> report_combat{};
 
@@ -278,6 +280,8 @@ struct World {
 
     [[nodiscard]] bool AreTeamsFriendly(const Actor&, Id target) const;
     [[nodiscard]] bool CanAttackPlot(const Actor*, const Map::Plot*) const;
+    [[nodiscard]] bool CanUseWMD(const Actor&, Results*) const;
+    [[nodiscard]] bool CanDeployWMD(const Actor*, Id incoming, Results*) const;
     [[nodiscard]] bool CanAirPillage(const Actor&, Id incoming, PlotCoord) const;
     [[nodiscard]] bool TestAirAttackInto(const Actor&, PlotCoord) const;
     [[nodiscard]] bool TestAirAttackInto(const Actor&, Id x, Id y) const;
@@ -292,7 +296,7 @@ struct World {
     bool GenerateAirCombatResults(Results*, Random*) const;
     void GenerateAirUnitVsUnitCombatResults(Results&, Random*) const;
     void GenerateAirUnitVsDistrictCombatResults(Results&, Random*) const;
-    void GenerateAirUnitVsLocationCombatResults(Results&, Random*) const;
+    bool GenerateAirUnitVsLocationCombatResults(Results&, Random*) const;
     void SendUnitDeathNotification(const Results&, Slot victim, Slot victor) const;
     void ResolveInterceptorKilledByAttacker(const Results&) const;
     void ResolveAttackerKilledByInterceptor(const Results&) const;
@@ -355,12 +359,13 @@ struct World {
 private:
     void strengths(Results&, combat::MeleeContext) const;
     Id support_modifier(const Unit& defender, const Unit& attacker) const;
-    void generate_support(Results&, Random*) const;
+    bool meets_air_health_threshold(const Actor&, Id incoming) const;
+    Id generate_support(Results&, Random*, bool location = false) const;
     void generate_air_strike(Results&, Type) const;
     void air_multiplayer_notice(const Results&, Slot recipient) const;
     void air_relic(const Results&, Slot victim) const;
     void air_defeat_event(const Results&, Slot victim, Slot victor) const;
-    void resolve_support(const Results&, std::optional<Slot> attacker_loss) const;
+    void resolve_support(const Results&, std::optional<Slot> attacker_loss, bool unit_target = false) const;
     void pillage_location(const Results&, const Map::Plot&) const;
     const Unit* best_defender(const Actor&, PlotCoord, Hash flags = 1) const;
     const Unit* melee_defender(const Actor&, PlotCoord) const;

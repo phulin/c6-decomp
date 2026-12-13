@@ -1241,17 +1241,9 @@ bool GameCore::Rules::Combat::Instance::CanAttackTarget(const GameCore::District
 int GameCore::Rules::Combat::Instance::CalculateAdditionalPlunder(const GameCore::Unit::Instance * pkAttacker, GameCore::DistrictTypes eDistrict, int iAmount) {
     throw "TODO: reconstruct 0x2be0900";
 }
-// XP2 pending 0x2be0cb0
-bool GameCore::Rules::Combat::Instance::CanDeployWMD(const GameCore::Unit::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults) {
-    throw "TODO: reconstruct 0x2be0cb0";
-}
 // XP2 pending 0x2be0dd0
 bool GameCore::Rules::Combat::Instance::CanDeployWMD(const GameCore::District::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults) {
     throw "TODO: reconstruct 0x2be0dd0";
-}
-// XP2 pending 0x2be0d80
-bool GameCore::Rules::Combat::Instance::CanUseWMD(const GameCore::Unit::Instance * pkUnit, GameCore::Combat::Results * pkResults) {
-    throw "TODO: reconstruct 0x2be0d80";
 }
 // XP2 pending 0x2be0e60
 bool GameCore::Rules::Combat::Instance::CanWMDStrikePlot(const GameCore::PlayerTypes eAttacker, const GameCore::WMDTypes eWMD, const GameCore::Map::Plot::Instance * pkPlot) {

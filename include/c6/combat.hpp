@@ -444,12 +444,8 @@ public:
     bool CanAttackTarget(const GameCore::District::Instance * pkAttacker, const GameCore::Unit::Instance * pkDefender, GameCore::CombatTypes eCombatType);
     // XP2 declaration 0x2be0900
     int CalculateAdditionalPlunder(const GameCore::Unit::Instance * pkAttacker, GameCore::DistrictTypes eDistrict, int iAmount);
-    // XP2 declaration 0x2be0cb0
-    bool CanDeployWMD(const GameCore::Unit::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults);
     // XP2 declaration 0x2be0dd0
     bool CanDeployWMD(const GameCore::District::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults);
-    // XP2 declaration 0x2be0d80
-    bool CanUseWMD(const GameCore::Unit::Instance * pkUnit, GameCore::Combat::Results * pkResults);
     // XP2 declaration 0x2be0e60
     bool CanWMDStrikePlot(const GameCore::PlayerTypes eAttacker, const GameCore::WMDTypes eWMD, const GameCore::Map::Plot::Instance * pkPlot);
     // XP2 declaration 0x2be1310

@@ -18,6 +18,11 @@ enum class Type : Hash {
     air = 0x46a0d8c5, bombard = 0x4fc9163d, religious = 0x5e2f7468, icbm = 0x61c414a2
 };
 
+enum class WMDStatus : Hash {
+    none = 0xa629ecf7, no_attacker = 0x705bcd2e, incapable = 0xc014323a,
+    intercepted = 0xf9a6f7ae, deployed = 0x1aac97de
+};
+
 enum class Slot : Hash { attacker, defender, interceptor, anti_air };
 
 // The damage formulas use Q8 strengths and full-width temporaries. The member
@@ -128,6 +133,7 @@ struct Results {
     bool individual_placement = false;
     bool district_major = false;
     Hash wmd = UINT32_MAX;
+    WMDStatus wmd_status = WMDStatus::none;
     bool execution = true;
 
     Member attack{}, defense{};

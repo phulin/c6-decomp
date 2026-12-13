@@ -1482,6 +1482,33 @@ void air_support() {
     r.type = Type::ranged;
     w.AddSupportMembers(&r, 0);
     check(!r.interceptor.actor && !r.anti_air.actor, "clear support for ordinary ranged attacks");
+
+    w.AddSupportMembers(nullptr, 0);
+    f.i.move.activity = ops::intercept;
+    f.i.unit.operations.automation = 2;
+    f.a.move.domain = 2;
+    r.type = Type::none;
+    r.wmd = 7;
+    w.AddSupportMembers(&r, 0);
+    check(!r.interceptor.actor && r.anti_air.actor == &f.d.actor && r.type == Type::none &&
+          f.i.unit.operations.automation == 2, "inferred ICBM skips patrol for district without changing type");
+    r.SetDistrict(Slot::defender, nullptr);
+    r.SetUnit(Slot::defender, &f.d.actor);
+    f.d.unit.operations.location = PlotCoord::Default();
+    w.AddSupportMembers(&r, 0);
+    check(r.interceptor.actor == &f.i.actor && r.anti_air.actor == &f.aa.actor &&
+          f.i.unit.operations.automation == 2, "unit target uses stored member location and both support slots");
+    r.SetUnit(Slot::defender, nullptr);
+    w.AddSupportMembers(&r, 0);
+    check(!r.interceptor.actor && !r.anti_air.actor, "no target coordinate");
+    r.location = to;
+    r.type = Type::icbm;
+    w.AddSupportMembers(&r, 0);
+    check(!r.interceptor.actor && r.anti_air.actor == &f.d.actor, "ICBM location has only anti-air");
+    r.SetUnit(Slot::attacker, nullptr);
+    r.SetDistrict(Slot::attacker, &f.district);
+    w.AddSupportMembers(&r, 0);
+    check(!r.interceptor.actor && !r.anti_air.actor, "district attacker clears support");
 }
 
 void death_notification() {
@@ -1789,6 +1816,100 @@ void air_districts() {
           !f.d.unit.health.damage && !f.a.move.attacks_remaining, "air attack district priority");
 }
 
+void air_payloads() {
+    AirFixture f;
+    auto& w = f.combat_world;
+    auto& a = f.a.actor;
+    Results r{&a, &f.d.actor, nullptr, to, Type::air};
+    r.wmd = 7;
+    check(r.wmd_status == WMDStatus::none && !w.CanDeployWMD(nullptr, 0, &r) &&
+          r.wmd_status == WMDStatus::no_attacker, "absent deployment source");
+    check(!w.CanUseWMD(a, &r) && r.wmd_status == WMDStatus::incapable &&
+          !w.CanDeployWMD(&a, 0, nullptr), "missing capability");
+    f.a.move.bombard_combat = 30;
+    f.tile.owner = barbarian;
+    f.tile.improvement = 0;
+    f.cities.plots.at(f.dest->index).improvement_owner = barbarian;
+    check(w.GenerateAirUnitVsLocationCombatResults(r, nullptr) &&
+          r.wmd_status == WMDStatus::incapable && !r.location_pillaged,
+          "rejection leaves a valid location result and skips ordinary pillage");
+    w.ResolveAirUnitVsLocationCombat(r);
+    check(!f.tile.pillaged && f.awards.empty(), "rejection dispatches neither payload effect");
+    f.grants.abilities = {{}, {.hash = 0x14a05859}};
+    f.a.unit.veteran.abilities = {1, 0};
+    check(!w.CanUseWMD(a, nullptr), "inactive matching ability");
+    f.a.unit.veteran.abilities[1] = 1;
+    check(w.CanUseWMD(a, &r) && r.wmd_status == WMDStatus::incapable,
+          "ability grants capability without overwriting status");
+    f.a.unit.veteran.abilities.clear();
+    f.grants.types[0].wmd_capable = true;
+    f.a.unit.health.damage = 40;
+    check(w.CanUseWMD(a, nullptr) && w.CanDeployWMD(&a, 10, &r) &&
+          r.wmd_status == WMDStatus::deployed && !w.CanDeployWMD(&a, 11, &r) &&
+          r.wmd_status == WMDStatus::intercepted, "definition capability and inclusive health threshold");
+    f.pillage.players[0].units[archer].advanced = true;
+    check(w.CanDeployWMD(&a, 59, nullptr) && !w.CanDeployWMD(&a, 60, &r) &&
+          r.wmd_status == WMDStatus::intercepted, "advanced threshold includes existing damage");
+
+    f.a.unit.health.damage = 0;
+    f.pillage.players[0].units[archer].advanced = false;
+    r.SetUnit(Slot::interceptor, &f.i.actor);
+    r.SetUnit(Slot::anti_air, &f.aa.actor);
+    check(w.GenerateAirCombatResults(&r, &f.gameplay) && r.wmd_status == WMDStatus::intercepted &&
+          !r.location_pillaged && r.attack.damage_to == 54 && r.interceptor.hit.damage_to == 26 &&
+          !r.defense.damage_to && r.attack.xp == 4 && r.defense.xp && !r.anti_air.hit.xp &&
+          f.gameplay.calls == 604 && f.gameplay.seed == 0x85de4f29,
+          "payload overrides unit target, tests after three support draws and uses location XP slots");
+    Id count = 2;
+    w.change_weapon_count = [&](Id player, Hash type, Id delta) {
+        check(player == 0 && type == 7 && delta == -1 && f.a.unit.health.damage == 54 &&
+              f.i.unit.health.damage == 26 && f.awards.size() == 1 && !f.a.xp.points,
+              "interception changes inventory between support and attacker XP");
+        count += delta;
+    };
+    f.config.game_mode = 0x0c67cee3;
+    w.ResolveAirCombat(r);
+    check(count == 1 && !f.tile.pillaged && !f.d.unit.health.damage && !f.d.xp.points &&
+          f.a.xp.points == 4 && f.awards.size() == 1 && f.a.move.remaining_q8 == 512 &&
+          std::ranges::count(f.stages, Stage::multiplayer_notice) == 0,
+          "location resolution ignores primary unit even in multiplayer");
+
+    AirFixture g;
+    auto& world = g.combat_world;
+    g.grants.types[0].wmd_capable = true;
+    Results strike{&g.a.actor, nullptr, &g.district, to, Type::air};
+    strike.wmd = 8;
+    strike.SetUnit(Slot::interceptor, &g.i.actor);
+    combat::CombatProposals proposals;
+    bool proposed = false, forgotten = false;
+    proposals.proposed = [&](Hash, combat::StrengthProposal& proposal) {
+        check(proposal.type == combat::CombatType::melee && proposal.attacker == &g.a.unit.health &&
+              proposal.defender == &g.i.unit.health && proposal.plot == g.dest, "live support proposal");
+        proposed = true;
+        proposal.attack = proposal.defense = 2;
+    };
+    proposals.destroyed = [&](Hash, auto&) {
+        check(proposed && strike.interceptor.hit.damage_to == 30 && !strike.attack.damage_to,
+              "forget after interceptor hit and before final attacker damage");
+        forgotten = true;
+    };
+    world.proposals = &proposals;
+    check(world.GenerateAirCombatResults(&strike, nullptr) && strike.wmd_status == WMDStatus::deployed &&
+          strike.attack.damage_to == 30 && !strike.defense.damage_to && !strike.defense.outer &&
+          forgotten && strike.attack.GetStrengthModifier() == 2 && strike.interceptor.hit.GetStrengthModifier() == 2,
+          "payload also overrides district");
+    bool detonated = false;
+    world.detonate_wmd = [&](Id player, Hash type, PlotCoord p) {
+        check(player == 0 && type == 8 && p == to && g.i.unit.health.damage == 30 &&
+              g.a.unit.health.damage == 30 && !g.a.xp.points, "deployment after support");
+        detonated = true;
+        return false;
+    };
+    world.ResolveAirUnitVsLocationCombat(strike);
+    check(detonated && g.a.xp.points == 4 && g.awards.size() == 1 && g.damage_types.empty() &&
+          g.gameplay.calls == 601, "ignored detonation return, no extra inventory change or draw");
+}
+
 void air_locations() {
     AirFixture f;
     auto& w = f.combat_world;
@@ -1904,6 +2025,7 @@ int main() {
         air_units();
         air_districts();
         air_locations();
+        air_payloads();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
