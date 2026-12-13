@@ -371,6 +371,7 @@ struct Clans {
 };
 
 struct BarbarianManager : components::Component {
+    using components::Component::InitializePlayer;
     BarbarianManager();
     static const BarbarianManager* Get(const components::Game&);
     static BarbarianManager* Edit(components::Game&);
