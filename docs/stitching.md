@@ -31,8 +31,8 @@ audit. The source tags are authoritative when lines move.
    differently in the simulator. A class may also have multiple destructor
    entry points or an existing equivalent helper.
 3. Move the declaration and implementation into active code in that module.
-   Use the simulator's logical types. Remove the three pending markers for
-   the address. Put `// Linux XP2 RVA 0x...` immediately above the active
+   Use the simulator's logical types. Remove the assembly comment and all
+   three pending markers for the address. Put `// Linux XP2 RVA 0x...` immediately above the active
    definition. Preserve other pending methods and their guards. When an
    inline definition replaces the source placeholder, remove the placeholder.
 4. Replace the test sketch with a direct test, register it and update the
