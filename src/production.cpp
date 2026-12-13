@@ -309,14 +309,77 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
 
 }  // namespace
 
+// Linux XP2 RVA 0x284cc90
+void CityBuildQueue::Reset(ProductionCatalogSizes sizes) {
+    buildings_q8.assign(sizes.buildings, 0);
+    construction_plots.assign(sizes.buildings, -1);
+    units_q8.assign(sizes.units, 0);
+    districts_q8.assign(sizes.districts, 0);
+    projects_q8.assign(sizes.projects, 0);
+    zoning_plots.assign(sizes.districts, -1);
+    building_multipliers_q8.assign(sizes.buildings, one);
+    // The combined unit row holds production, extra copies and formation discount.
+    unit_modifiers.assign(sizes.units, {});
+    district_multipliers_q8.assign(sizes.districts, one);
+    project_multipliers_q8.assign(sizes.projects, one);
+    valid_district_features.clear();
+    valid_wonder_features.assign(sizes.features, false);
+    entries.clear();
+    overflow_q8 = salvage_q8 = 0;
+    wonder_q8 = river_wonder_q8 = river_district_q8 = one;
+    building_q8 = non_wonder_q8 = city_unit_q8 = district_q8 = one;
+    adjacent_city_river_building_q8 = adjacent_city_river_district_q8 = one;
+    district_feature_multipliers_q8.assign(sizes.features, one);
+    wonder_feature_multipliers_q8.assign(sizes.features, one);
+    previous_type_hash = 0;
+    pending_front = ignore_strategic_resources = false;
+    strategic_resource_modifier_q8 = 0;
+    district_building_modifiers.clear();
+}
+
+// Linux XP2 RVA 0x284d8a0
+void CityBuildQueue::Initialize(found_city::Record& city, PurchaseYield yield, ProductionCatalogSizes sizes) {
+    parent = &city;
+    production_yield = yield;
+    Reset(sizes);
+}
+
+// Linux XP2 RVA 0x285f450
+const found_city::Record& CityBuildQueue::GetCity() const {
+    if (!parent) throw std::logic_error("Build queue requires a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x285f510
+found_city::Record& CityBuildQueue::EditCity() {
+    if (!parent) throw std::logic_error("Build queue requires a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x284de90
+void CityBuildQueue::DoFoundCity() {}
+
+// Linux XP2 RVA 0x28606e0
+ProductionKind BuildQueueNode::GetOrderType() const noexcept {
+    return item.kind;
+}
+
+// Linux XP2 RVA 0x284ddd0
+void CityBuildQueue::CopyFromOperationNode(BuildQueueNode& node, const BuildOperation& operation) {
+    const auto* parameters = CityBuildOperation::GetParameters(operation);
+    if (!parameters) throw std::invalid_argument("missing build parameters");
+    // Operation subtype is represented by the active kind in our decoded block.
+    node = *parameters;
+}
+
 // Linux XP2 RVA 0x270bb80
 std::int32_t BuildQueueNode::GetDistrictType() const noexcept {
-    return item.kind == ProductionKind::district ? item.index : -1;
+    return Type(ProductionKind::district);
 }
 
 // Linux XP2 RVA 0x2424f00
 std::int32_t BuildQueueNode::GetProjectType() const noexcept {
-    return item.kind == ProductionKind::project ? item.index : -1;
+    return Type(ProductionKind::project);
 }
 
 namespace {
@@ -539,6 +602,14 @@ bool CityBuildQueue::IsZoningPlotRiver(std::int32_t index) const {
     return world.map.GetPlot(plot) && world.plots.at(plot).river;
 }
 
+// Linux XP2 RVA 0x285e7d0
+void CityBuildQueue::ApplyZoningFeatureMultiplier(const Map::Plot& plot, std::int32_t& result_q8) const {
+    const auto feature = effects.districts->world.plots.at(plot.index).feature;
+    if (feature == -1) return;
+    const auto multiplier = district_feature_multipliers_q8.at(feature);
+    if (multiplier > one) result_q8 = Multiply(result_q8, multiplier);
+}
+
 // Linux XP2 RVA 0x2853330
 std::int32_t CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t index) const {
     if (!Valid(zoning_plots, index)) return 0;
@@ -548,10 +619,7 @@ std::int32_t CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t
     if (!plot) return one;
     auto result = one;
     map.IterateNeighbors(plot->location.x, plot->location.y, 1, [&](const Map::Plot* neighbor) {
-        const auto feature = work.world.plots.at(neighbor->index).feature;
-        if (feature == -1) return;
-        const auto multiplier = district_feature_multipliers_q8.at(feature);
-        if (multiplier > one) result = Multiply(result, multiplier);
+        ApplyZoningFeatureMultiplier(*neighbor, result);
     });
     return result;
 }
@@ -590,6 +658,17 @@ void remove_building_order(CityBuildQueue& queue, std::int32_t index) {
 }
 } // namespace
 
+// Linux XP2 RVA 0x284d820
+void CityBuildQueue::RemoveAllIncompleteBuildings() {
+    if (!effects.buildings) {
+        const BuildingWork empty{};
+        for (std::int32_t i = 0; Valid(buildings_q8, i); ++i) JustRemoveBuilding(i, empty);
+        return;
+    }
+    for (std::int32_t i = 0; Valid(effects.buildings->definitions, i); ++i)
+        remove_building_order(*this, i);
+}
+
 // Linux XP2 RVA 0x285c490
 void CityBuildQueue::RemoveDistrictDependentBuildings(std::int32_t district) {
     if (!effects.buildings) return;
@@ -608,6 +687,12 @@ void CityBuildQueue::RemoveDistrictBuildings(const DistrictWork* district) {
         if (GetConstructionPlot(i) == plot) remove_building_order(*this, i);
 }
 
+// Linux XP2 RVA 0x285e930
+bool CityBuildQueue::MatchesDistrictRepair(std::int32_t type, const DistrictWork* excluded,
+    const DistrictWork& candidate) {
+    return &candidate != excluded && candidate.GetType() == type && candidate.IsPillaged();
+}
+
 // Linux XP2 RVA 0x285c5b0
 void CityBuildQueue::RemoveDistrictProgress(const DistrictWork* district) {
     if (!district || district->plot < 0) return;
@@ -615,7 +700,7 @@ void CityBuildQueue::RemoveDistrictProgress(const DistrictWork* district) {
     if (GetZoningPlot(index) != district->plot) return;
     auto& work = *effects.districts;
     for (const auto* other : work.districts) {
-        if (other && other != district && other->state.type == index && other->state.pillaged) {
+        if (other && MatchesDistrictRepair(index, district, *other)) {
             SetDistrictPercentComplete(index, Subtract(100, PillageRepairPercent()));
             SetZoningPlot(index, other->plot);
             return;
@@ -1722,7 +1807,14 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     const auto& work = *effects.projects;
     if (effects.delayed_death || !Valid(work.definitions, index)) return false;
     const auto& def = work.definitions[index];
-    if (work.banned && work.banned({ProductionKind::project, index})) return false;
+    if (work.banned) {
+        if (work.banned({ProductionKind::project, index})) return false;
+    } else if (parent) {
+        const auto& city = GetCity();
+        const auto* world = city.districts.world;
+        if (world && world->transfers &&
+            world->transfers->city_rules.at(city.GetOwner()).IsProjectProductionBanned(index)) return false;
+    }
     // Base, XP1 and XP2 each query the same live permission independently.
     for (bool required : {def.unlocks_from_effect, def.xp1_unlocks_from_effect, def.xp2_unlocks_from_effect}) {
         if (required && (!work.allowed || !work.allowed(index))) return false;
@@ -2038,7 +2130,7 @@ bool CityBuildQueue::IsBuildingQueued(std::int32_t index) const noexcept {
 
 // Linux XP2 RVA 0x2854cd0 (unit), 0x284e3e0 (building), 0x2854ca0 (district), 0x2854d00 (project)
 std::int32_t CityBuildQueue::GetCurrentProduction(ProductionKind kind) const noexcept {
-    return !entries.empty() && entries.front().item.kind == kind ? entries.front().item.index : -1;
+    return !entries.empty() && entries.front().GetOrderType() == kind ? entries.front().item.index : -1;
 }
 
 // Linux XP2 RVA 0x2854d30
@@ -2356,13 +2448,13 @@ std::int32_t BuildingStats::GetNumBuildingsBuilt(std::int32_t index) const {
 
 // Linux XP2 RVA 0x270bb70
 std::int32_t BuildQueueNode::GetBuildingType() const noexcept {
-    return item.kind == ProductionKind::building ? item.index : -1;
+    return Type(ProductionKind::building);
 }
 
 // Linux XP2 RVA 0x284e3e0
 std::int32_t CityBuildQueue::GetCurrentProductionBuilding() const noexcept {
     const auto* order = Front();
-    return order && order->item.kind == ProductionKind::building ? order->GetBuildingType() : -1;
+    return order && order->GetOrderType() == ProductionKind::building ? order->GetBuildingType() : -1;
 }
 
 // Linux XP2 RVA 0x2705c70
@@ -3502,7 +3594,7 @@ bool CityBuildQueue::OnNewFrontUnit() {
 }
 
 // Linux XP2 RVA 0x1fe4b40
-const BuildParameters* CityBuildOperation::GetParameters(const BuildRequest& request) {
+const BuildParameters* CityBuildOperation::GetParameters(const BuildOperation& request) {
     return request.parameters.get();
 }
 
@@ -3513,7 +3605,7 @@ BuildParameters* CityBuildOperation::EditParameters(BuildRequest& request) {
 
 // Linux XP2 RVA 0x1fe4b50
 std::int32_t BuildQueueNode::GetUnitType() const noexcept {
-    return item.kind == ProductionKind::unit ? item.index : -1;
+    return Type(ProductionKind::unit);
 }
 
 // Linux XP2 RVA 0x2775510
@@ -3814,8 +3906,7 @@ bool CityBuildOperation::MakeRequest(const CityBuildQueue& queue, const Map& map
     }
     if (const auto x = get(0x53777b05)) {
         if (const auto y = get(0x4a6c4a44)) {
-            const auto* plot = map.GetPlot(static_cast<std::int32_t>(*x), static_cast<std::int32_t>(*y));
-            if (plot) node.plot = plot->index;
+            node.SetLocation({static_cast<std::int32_t>(*x), static_cast<std::int32_t>(*y)}, map);
         }
     }
     return true;
@@ -3913,13 +4004,13 @@ bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildReques
 // Linux XP2 RVA 0x2821a30
 bool CityBuildOperation::StartBase(CityBuildQueue& queue, const BuildRequest& request) const {
     return CheckBuild(queue, request, false, nullptr, false) &&
-        queue.AddOrder(*request.parameters, request.mode, request.index, request.source);
+        queue.AddOrder(request);
 }
 
 // Linux XP2 RVA 0x28243c0
 bool CityBuildOperation::Start(CityBuildQueue& queue, const BuildRequest& request) const {
     return CheckBuild(queue, request, false, nullptr, false) &&
-        queue.AddOrder(*request.parameters, request.mode, request.index, request.source);
+        queue.AddOrder(request);
 }
 
 // Linux XP2 RVA 0x2822f60
@@ -4109,7 +4200,17 @@ bool CityBuildQueue::CanProduce(const CityOperationManager& manager, const Build
 // Linux XP2 RVA 0x28525e0
 bool CityBuildQueue::AddOrder(const BuildRequest& request) {
     if (!request.parameters) return false;
-    return AddOrder(*request.parameters, request.mode, request.index, request.source);
+    const auto mode = request.mode;
+    if (mode >= BuildInsertMode::remove_front && mode <= BuildInsertMode::remove_at) {
+        Remove(mode, request.index);
+        return true;
+    }
+    // A clear callback can mutate the operation before the native copy at 0x285a818.
+    if (mode == BuildInsertMode::replace_all) Clear();
+    BuildQueueNode node;
+    CopyFromOperationNode(node, request);
+    return AddOrder(node, mode == BuildInsertMode::replace_all ? BuildInsertMode::back : mode,
+        request.index, request.source);
 }
 
 // Linux XP2 RVA 0x284d880

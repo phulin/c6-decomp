@@ -98,7 +98,7 @@ ProductionRules front_rules(const CityBuildQueue& queue) {
     const auto* front = queue.Front();
     if (!front) return {};
     if (queue.effects.rules_for) return queue.effects.rules_for(*front);
-    if (const auto* def = definition(queue, front->GetBuildingType())) return def->rules;
+    if (const auto* def = definition(queue, queue.GetCurrentProductionBuilding())) return def->rules;
     if ((front->item.kind == ProductionKind::district && queue.effects.districts) ||
         (front->item.kind == ProductionKind::project && queue.effects.projects)) return {};
     throw std::invalid_argument("missing production rules for the current order");

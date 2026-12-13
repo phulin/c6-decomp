@@ -27,6 +27,7 @@ Id add(Id a, Id b) {
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
     : key(key), identity{city, key.owner, initialization::invalid},
       view{city, player, initialization::invalid} {
+    queue.parent = this;
     buildings.parent = this;
     citizens.parent = this;
     gold.record = this;
@@ -893,6 +894,17 @@ Record* Player::Add(Id owner, const religion::PlayerReligion& faith) {
     return &cities.try_emplace(id, WorkerCityID{owner, id}, faith).first->second;
 }
 
+// The native destructor runs gameplay callbacks. Use an explicit release at
+// city erasure so ordinary C++ teardown never calls expired external bindings.
+// Linux XP2 RVA 0x284d620
+void ReleaseBuildQueue(CityBuildQueue& queue) {
+    if (!queue.parent) return;
+    queue.RemoveAllIncompleteBuildings();
+    queue.RemoveAll();
+    queue.Reset({queue.buildings_q8.size(), queue.units_q8.size(), queue.districts_q8.size(),
+                 queue.projects_q8.size(), queue.valid_wonder_features.size()});
+}
+
 // Linux XP2 RVA 0x2a5cb90
 void Player::Remove(Hash id) {
     const auto slot = static_cast<std::uint16_t>(id);
@@ -900,6 +912,7 @@ void Player::Remove(Hash id) {
     if (!city) return;
     while (slot >= slot_capacity) AddBlock();
     const Hash key = city->key.id;
+    ReleaseBuildQueue(cities.at(key).queue);
     cities.erase(key);
     free_slots.push_back(slot);
 }
@@ -923,10 +936,13 @@ Record* World::Create(Id owner, const Parameters& params) {
     city.gold.Initialize(city, {grants.types.size(), capital_buildings.size(),
         rules ? rules->defs.districts.size() : 0, rules ? rules->defs.terrains.size() : 0});
     city.citizens.Initialize(city, rules && !rules->defs.yields.empty() ? rules->defs.yields.size() : 6);
-    city.queue.buildings_q8.resize(capital_buildings.size());
-    city.queue.construction_plots.resize(capital_buildings.size(), -1);
-    city.queue.units_q8.resize(grants.types.size());
-    city.queue.unit_modifiers.resize(grants.types.size());
+    const auto& counts = grants.game.player_lifecycle.definitions;
+    const auto* districts = player.owner->districts;
+    city.queue.Initialize(city, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
+                                      : PurchaseYield::production,
+        {capital_buildings.size(), grants.types.size(),
+         districts ? districts->definitions.size() : rules ? rules->defs.districts.size() : 0,
+         counts.projects, rules ? rules->defs.features.size() : counts.features});
     city.buildings.Initialize(city, capital_buildings.size(), unit_building_prerequisites);
     Initialize(city, params);
     return &city;
@@ -1096,10 +1112,11 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     effects.signal = [&](const City&, Id) { Signal(Step::population, &city); };
     city.city.ChangePopulation(population, &effects);
     if (!loading) {
-        // Growth, BuildQueue and TurnManager::DoFoundCity are empty returns.
+        // Growth and TurnManager::DoFoundCity are empty returns.
         DoFoundCity(city);
         city.citizens.DoFoundCity(city.city, Workers(city));
         city.buildings.DoFoundCity();
+        city.queue.DoFoundCity();
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, Geometry().GetPlot(center));
     else Signal(Step::activate_improvement, &city, nullptr, center);

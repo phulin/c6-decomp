@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x1fe29e0	c6::PlayerBuildingProduction::CanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Checks the initialized player replacement table.
 0x1fe4a50	c6::BuildRequest::BuildRequest	tests/production.cpp CheckBuildRequests	implemented	Decoded request with shared parameters and trailing flag.
 0x1fe4b40	c6::CityBuildOperation::GetParameters	tests/production.cpp CheckOperationFields	implemented	Borrowed view of the shared Build block.
-0x1fe4b50	c6::BuildQueueNode::GetUnitType	tests/production.cpp CheckOperationFields	implemented	Single active category.
+0x1fe4b50	c6::BuildQueueNode::GetUnitType	tests/production.cpp CheckOperationFields	implemented	Reads the corresponding slot even when inactive.
 0x1fe4bc0	c6::City::GetPopulation	tests/growth.cpp CheckPopulationEffects	implemented	-
 0x1fe57b0	c6::CityBuildOperation::EditParameters	tests/production.cpp CheckOperationFields	implemented	Mutable view of the shared Build block.
 0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
@@ -44,7 +44,7 @@ rva	implementation	test	status	limits
 0x24212f0	c6::Treasury::ChangeGoldDispersalForImprovement	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2421c20	c6::Treasury::ChangeUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
 0x2422c10	c6::Treasury::ChangeMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2424f00	c6::BuildQueueNode::GetProjectType	tests/production.cpp CheckProjectEligibility	implemented	Single active production item.
+0x2424f00	c6::BuildQueueNode::GetProjectType	tests/production.cpp CheckProjectEligibility	implemented	Reads the corresponding slot even when inactive.
 0x2428600	c6::CityBuildQueue::SetIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
 0x24290c0	c6::Treasury::ChangeMaintDiscountPerWMDModifier	tests/treasury.cpp CheckLifecycle	implemented	-
 0x242b4a0	c6::CityBuildQueue::ChangeStrategicResourceRequirementModifier	tests/production.cpp CheckUnitModifiers	implemented	-
@@ -56,8 +56,8 @@ rva	implementation	test	status	limits
 0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
 0x2705c80	c6::PlayerUnitProduction::GetBannedProductionYield	tests/purchase.cpp CheckUnits	implemented	Player field shared by Build and Purchase.
 0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/purchase.cpp CheckUnits	implemented	Live city record or supplied modifier table. Missing rows default to zero.
-0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/production.cpp CheckBuildingProgress	implemented	Single active production item.
-0x270bb80	c6::BuildQueueNode::GetDistrictType	tests/production.cpp CheckDistrictProgress	implemented	Single active production item.
+0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/production.cpp CheckBuildingProgress	implemented	Reads the corresponding slot even when inactive.
+0x270bb80	c6::BuildQueueNode::GetDistrictType	tests/production.cpp CheckDistrictProgress	implemented	Reads the corresponding slot even when inactive.
 0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/treasury.cpp CheckPenalties	implemented	-
 0x271a320	c6::CityGrowth::GetFood	tests/growth.cpp CheckFood	implemented	-
 0x2775510	c6::BuildQueueNode::GetMilitaryFormationType	tests/production.cpp CheckOperationFields	implemented	Resolved formation.
@@ -78,7 +78,7 @@ rva	implementation	test	status	limits
 0x28224a0	c6::CityBuildOperation::MakeDistrict	tests/production.cpp CheckBuildRequests, CheckRecordedCampus	implemented	Explicit plot resolved by caller.
 0x2822570	c6::CityBuildOperation::MakeProject	tests/production.cpp CheckBuildRequests, CheckProjectAdmission	implemented	Standalone operation assumes ID zero.
 0x28228c0	c6::CityBuildOperation::MakeParameters	tests/production.cpp CheckOperationFields	implemented	Shared ownership.
-0x28229b0	c6::BuildParameters::BuildParameters	tests/production.cpp CheckOperationFields	implemented	Invalid type, formation and plot, modifiers zero. Single active category.
+0x28229b0	c6::BuildParameters::BuildParameters	tests/production.cpp CheckOperationFields	implemented	Invalid type, formation and plot, modifiers zero.
 0x2822cd0	c6::CityOperationManager::Initialize	tests/production.cpp CheckOperationRegistry	implemented	Initializes local parameter aliases. Game component registration follows separately.
 0x2822d10	c6::CityOperationManager::Uninitialize	tests/production.cpp CheckOperationRegistry	implemented	Value-owned handlers. Keeps aliases.
 0x2822db0	c6::CityOperationManager::GetHandler	tests/production.cpp CheckOperationRegistry	implemented	Mutable. Invalid IDs return null locally.
@@ -97,8 +97,14 @@ rva	implementation	test	status	limits
 0x2824300	c6::CityBuildOperation::RegisterXP2	tests/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
 0x28243c0	c6::CityBuildOperation::Start	tests/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls category checks. Exposes insertion result for testing.
 0x28244f0	c6::CityBuildOperation::CanStart	tests/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission, CheckCanProduce	implemented	Live production yield ban, diagnostics and preview. Calls category checks.
+0x284cc90	c6::CityBuildQueue::Reset	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Supplied catalog sizes. Three native unit arrays share one per-unit row.
+0x284d620	c6::found_city::ReleaseBuildQueue	tests/production_modifiers.cpp CheckQueueRelease	implemented	Gameplay destructor body at explicit city erasure. Uses current vector sizes and ordinary C++ member teardown.
+0x284d820	c6::CityBuildQueue::RemoveAllIncompleteBuildings	tests/production_modifiers.cpp CheckQueueCallbacks	implemented	Walks the building catalog, using progress size when no catalog is bound.
 0x284d880	c6::CityBuildQueue::RemoveAll	tests/production.cpp CheckBuildEdits	implemented	-
+0x284d8a0	c6::CityBuildQueue::Initialize	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Borrows the owning record and stores the resolved yield.
 0x284db80	c6::CityBuildQueue::JustPopFront	tests/production.cpp CheckQueueFront	implemented	Checks resource reservation before removing the order.
+0x284ddd0	c6::CityBuildQueue::CopyFromOperationNode	tests/production_modifiers.cpp CheckOrderCopy	implemented	Subtype lives in the decoded parameter block. Null parameters throw.
+0x284de90	c6::CityBuildQueue::DoFoundCity	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Empty native hook.
 0x284dea0	c6::CityBuildQueue::DoBuilds	tests/production.cpp CheckBuilds	implemented	Uses bound city yield and project reset operations.
 0x284dff0	c6::CityBuildQueue::GetCurrentProductionKind	tests/production.cpp CheckQueries	implemented	-
 0x284e030	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow, CheckConstruction	implemented	Bound buildings recheck CanConstruct. Other orders assumed prevalidated.
@@ -196,6 +202,11 @@ rva	implementation	test	status	limits
 0x285dae0	c6::CityBuildQueue::CanProduce	tests/production.cpp CheckCanProduce, CheckOperationFields, CheckRecordedGranary, CheckRecordedCampus	implemented	Decoded Build requests. Missing parameters fail safely.
 0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckBuilds, CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue.
 0x285e3e0	c6::CoastalBuildingSite::operator()	tests/wonders.cpp coastal_sites	implemented	Checks full owning city ID, lowland type and submergence.
+0x285e7d0	c6::CityBuildQueue::ApplyZoningFeatureMultiplier	tests/production_modifiers.cpp CheckQueueCallbacks	implemented	Neighbor callback reads live plot features and checked Q8 factors.
+0x285e930	c6::CityBuildQueue::MatchesDistrictRepair	tests/production_modifiers.cpp CheckQueueCallbacks	implemented	Repair predicate takes a non-null candidate.
+0x285ed00	c6::BuildQueueNode::BuildQueueNode	tests/production_modifiers.cpp CheckOrderCopy	implemented	Default node. Invalid coordinates use an empty optional and plot index -1.
+0x285f450	c6::CityBuildQueue::GetCity	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
+0x285f510	c6::CityBuildQueue::EditCity	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
 0x285f560	c6::ProgressUpdateParameters::ProgressUpdateParameters	tests/production.cpp CheckBuildingProgress	implemented	-
 0x285f5a0	c6::BuildProgressStatus::BuildProgressStatus	tests/production.cpp CheckBuildingCompletion	implemented	-
 0x285f640	c6::CityBuildQueue::GetDistrictProductionMultiplier	tests/production.cpp CheckDistrictProgress	implemented	-
@@ -206,6 +217,7 @@ rva	implementation	test	status	limits
 0x285fa00	c6::PlayerUnitProduction::IsBuildDisabled	tests/production.cpp CheckTrainableUnits	implemented	Per-unit flag, negative indices return false.
 0x285fb30	c6::CityBuildQueue::GetCorpsArmiesProductionDiscount	tests/production.cpp CheckFormationRules	implemented	Q8 discount indexed by unit.
 0x285fb80	c6::BuildingTerrain::IsFlooded	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x28606e0	c6::BuildQueueNode::GetOrderType	tests/production_modifiers.cpp CheckOrderCopy	implemented	Signed 32-bit production subtype.
 0x28606f0	c6::DistrictWork::SetCost	tests/production.cpp CheckProductionCosts	implemented	-
 0x2861e60	c6::BuildingTerrain::GetCoastalLowlandType	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x2861e80	c6::BuildingTerrain::IsSubmerged	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.

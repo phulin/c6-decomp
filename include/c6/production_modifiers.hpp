@@ -2,6 +2,10 @@
 
 #include "c6/production.hpp"
 
+namespace c6::city_transfer { struct CityRules; }
+namespace c6::production_commands { struct Player; }
+namespace c6::found_city { struct Player; }
+
 namespace c6::production_modifiers {
 
 using Index = std::int32_t;
@@ -19,7 +23,11 @@ struct Arguments {
     Index unit = -1, building = -1;
     std::string tag{};
     bool ignore_prereqs = true, include_wonder = true;
-    Index yield = 0, unit_production_percent_q8 = 0, building_production_percent_q8 = 0;
+    std::optional<Index> yield{}; // Completion effects default to 0, other effects to -1.
+    Index unit_production_percent_q8 = 0, building_production_percent_q8 = 0;
+    Index civic = -1, tech = -1, improvement = -1;
+    bool keep_overflow = true, ban_district_buildings = false;
+    bool yield_based_on_appeal = false, must_replace_improvement = false;
 };
 
 struct UnitTarget {
@@ -308,6 +316,90 @@ struct GrantFreeCheapestBuilding {
     [[nodiscard]] static bool MatchesCivic(std::uint32_t candidate, std::uint32_t hash);
     [[nodiscard]] static bool MatchesTech(std::uint32_t candidate, std::uint32_t hash);
     bool Apply(CityBuildQueue& queue) const;
+    bool Remove(CityBuildQueue& queue) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustCityExtraDistricts {
+    Index amount = 0;
+    bool Initialize(const Arguments& args);
+    bool Apply(DistrictProduction& city) const;
+    bool Remove(DistrictProduction& city) const;
+};
+
+struct AdjustPlayerUnitProjectPercent {
+    Index amount = 0;
+    bool Initialize(const Arguments& args);
+    bool Apply(production_commands::Player& player) const;
+    bool Remove(production_commands::Player& player) const;
+};
+
+struct AdjustPlayerUnitWonderPercent {
+    Index amount = 0;
+    bool Initialize(const Arguments& args);
+    bool Apply(production_commands::Player& player) const;
+    bool Remove(production_commands::Player& player) const;
+};
+
+struct AdjustValidFeaturesDistricts {
+    Index district = -1, feature = -1;
+    bool Initialize(const Arguments& args);
+    bool Apply(CityBuildQueue& queue) const;
+    bool Remove(CityBuildQueue& queue) const;
+};
+
+struct AdjustDistrictPrereq {
+    Index district = -1, civic = -1, tech = -1;
+    bool Initialize(const Arguments& args);
+    bool Apply(PlayerDistrictProduction& player) const;
+    bool Remove(PlayerDistrictProduction& player) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct PlayerDistrictCreateUnit {
+    Index district = -1, unit = -1;
+    bool Initialize(const Arguments& args);
+    bool Apply(PlayerDistrictProduction& player);
+    bool Remove(PlayerDistrictProduction& player) const;
+};
+
+struct PlayerDistrictCreateYield {
+    Index yield = -1, district = -1, amount = 0, improvement = -1;
+    bool per_appeal = false, require_improvement = false;
+    bool Initialize(const Arguments& args);
+    bool Apply(PlayerDistrictProduction& player) const;
+    bool Remove(PlayerDistrictProduction& player) const;
+};
+
+struct PlayerUnitBuildDisabled {
+    Index unit = -1;
+    bool Initialize(const Arguments& args);
+    bool Apply(PlayerUnitProduction& player) const;
+    bool Remove(PlayerUnitProduction& player) const;
+};
+
+struct AdjustPlayerBuffUnitProductionYield {
+    PurchaseYield yield = PurchaseYield::none;
+    Index amount = 0;
+    bool Initialize(const Arguments& args);
+    bool Apply(PlayerUnitProduction& player) const;
+    bool Remove(PlayerUnitProduction& player) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AdjustPlayerBanCityProduction {
+    Index building = -1, district = -1, project = -1;
+    bool ban_district_buildings = false;
+    bool Initialize(const Arguments& args);
+    bool Apply(city_transfer::CityRules& rules, found_city::Player& cities) const;
+    bool Remove(city_transfer::CityRules& rules, found_city::Player& cities) const;
+};
+
+struct GrantProductionInCity {
+    Index amount = 0;
+    bool keep_overflow = true;
+    bool Initialize(const Arguments& args);
+    bool Apply(CityBuildQueue& queue, const ProductionRules& rules) const;
     bool Remove(CityBuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 };

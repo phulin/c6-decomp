@@ -1,6 +1,8 @@
 #include "c6/production_modifiers.hpp"
 
+#include "c6/city_transfer.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/production_commands.hpp"
 #include "c6/training.hpp"
 #include "c6/wonders.hpp"
 
@@ -825,7 +827,7 @@ bool AdjustExtraUnitCopyTag::Remove(const UnitTraining& training) const {
 // Linux XP2 RVA 0x2369e00
 bool GrantCityYieldBuildingCreated::Initialize(const Arguments& args) {
     include_wonder = args.include_wonder;
-    yield = args.yield;
+    yield = args.yield.value_or(0);
     percent = args.building_production_percent_q8 >> 8;
     return true;
 }
@@ -846,7 +848,7 @@ bool GrantCityYieldBuildingCreated::Remove(CompletionYields& city, wonders::Cons
 
 // Linux XP2 RVA 0x2369f90
 bool GrantCityYieldUnitCreated::Initialize(const Arguments& args) {
-    yield = args.yield;
+    yield = args.yield.value_or(0);
     percent = args.unit_production_percent_q8 >> 8;
     return true;
 }
@@ -1009,5 +1011,251 @@ bool GrantFreeCheapestBuilding::Remove(CityBuildQueue&) const { return false; }
 
 // Linux XP2 RVA 0x236a980
 bool GrantFreeCheapestBuilding::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23468c0
+bool AdjustCityExtraDistricts::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2346940
+bool AdjustCityExtraDistricts::Apply(DistrictProduction& city) const {
+    city.ChangeExtraDistricts(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2346960
+bool AdjustCityExtraDistricts::Remove(DistrictProduction& city) const {
+    city.ChangeExtraDistricts(-amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8300
+bool AdjustPlayerUnitProjectPercent::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8380
+bool AdjustPlayerUnitProjectPercent::Apply(production_commands::Player& player) const {
+    player.EditUnitModifiedProjectPercent(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a83a0
+bool AdjustPlayerUnitProjectPercent::Remove(production_commands::Player& player) const {
+    player.EditUnitModifiedProjectPercent(-amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2351f80
+bool AdjustPlayerUnitWonderPercent::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2352000
+bool AdjustPlayerUnitWonderPercent::Apply(production_commands::Player& player) const {
+    player.EditUnitModifiedWonderPercent(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2352020
+bool AdjustPlayerUnitWonderPercent::Remove(production_commands::Player& player) const {
+    player.EditUnitModifiedWonderPercent(-amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c280
+bool AdjustValidFeaturesDistricts::Initialize(const Arguments& args) {
+    district = args.district;
+    feature = args.feature;
+    return true;
+}
+
+// Linux XP2 RVA 0x235c330
+bool AdjustValidFeaturesDistricts::Apply(CityBuildQueue& queue) const {
+    queue.SetModifierValidFeatureDistricts(district, feature);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c350
+bool AdjustValidFeaturesDistricts::Remove(CityBuildQueue& queue) const {
+    queue.RemoveModifierValidFeatureDistricts(district, feature);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0070
+bool AdjustDistrictPrereq::Initialize(const Arguments& args) {
+    district = args.district;
+    civic = args.civic;
+    tech = args.tech;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0150
+bool AdjustDistrictPrereq::Apply(PlayerDistrictProduction& player) const {
+    if (civic != -1) player.SetDistrictUnlockCivic(district, civic);
+    if (tech != -1) player.SetDistrictUnlockTech(district, tech);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d01a0
+bool AdjustDistrictPrereq::Remove(PlayerDistrictProduction&) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x23d01b0
+bool AdjustDistrictPrereq::SupportsRemove() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2370a20
+bool PlayerDistrictCreateUnit::Initialize(const Arguments& args) {
+    unit = args.unit;
+    district = args.district;
+    return true;
+}
+
+// Linux XP2 RVA 0x2370ad0
+bool PlayerDistrictCreateUnit::Apply(PlayerDistrictProduction& player) {
+    unit = Bound(player.GetPlayer().GetUnits()).GetBuildUnit(unit);
+    if (unit != -1) player.AddDistrictCreateUnit(district, unit);
+    return false;
+}
+
+// Linux XP2 RVA 0x2370b20
+bool PlayerDistrictCreateUnit::Remove(PlayerDistrictProduction& player) const {
+    player.RemoveDistrictCreateUnit(district);
+    return false;
+}
+
+// Linux XP2 RVA 0x2370bc0
+bool PlayerDistrictCreateYield::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    yield = args.yield.value_or(-1);
+    district = args.district;
+    improvement = args.improvement;
+    per_appeal = args.yield_based_on_appeal;
+    require_improvement = args.must_replace_improvement;
+    return amount != 0 && yield != -1;
+}
+
+// Linux XP2 RVA 0x2370d60
+bool PlayerDistrictCreateYield::Apply(PlayerDistrictProduction& player) const {
+    player.AddDistrictCreateYield(yield, district, amount, per_appeal, require_improvement, improvement);
+    return false;
+}
+
+// Linux XP2 RVA 0x2370da0
+bool PlayerDistrictCreateYield::Remove(PlayerDistrictProduction& player) const {
+    player.RemoveDistrictCreateYield(yield, district);
+    return false;
+}
+
+// Linux XP2 RVA 0x23aecd0
+bool PlayerUnitBuildDisabled::Initialize(const Arguments& args) {
+    unit = args.unit;
+    return true;
+}
+
+// Linux XP2 RVA 0x23aed40
+bool PlayerUnitBuildDisabled::Apply(PlayerUnitProduction& player) const {
+    if (unit != -1) player.SetBuildDisabled(unit, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aed70
+bool PlayerUnitBuildDisabled::Remove(PlayerUnitProduction& player) const {
+    if (unit != -1) player.SetBuildDisabled(unit, false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2ec0
+bool AdjustPlayerBuffUnitProductionYield::Initialize(const Arguments& args) {
+    yield = static_cast<PurchaseYield>(args.yield.value_or(-1));
+    amount = args.amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2f80
+bool AdjustPlayerBuffUnitProductionYield::Apply(PlayerUnitProduction& player) const {
+    player.SetFavoredProductionYield(yield);
+    player.ChangeFavoredProductionYieldModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2fc0
+bool AdjustPlayerBuffUnitProductionYield::Remove(PlayerUnitProduction& player) const {
+    player.SetFavoredProductionYield(PurchaseYield::none);
+    player.ChangeFavoredProductionYieldModifier(-amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3000
+bool AdjustPlayerBuffUnitProductionYield::SupportsRemove() const {
+    return true;
+}
+
+namespace {
+void ChangeBan(const AdjustPlayerBanCityProduction& effect, city_transfer::CityRules& rules,
+    found_city::Player& cities, bool ban) {
+    if (effect.building != -1) {
+        Bound(rules.buildings).SetCityProductionBanned(effect.building, ban);
+    } else if (effect.district != -1) {
+        if (effect.ban_district_buildings)
+            Bound(rules.buildings).SetDistrictBuildingBanned(effect.district, ban);
+        else
+            rules.SetDistrictProductionBanned(cities, effect.district, ban);
+    } else if (effect.project != -1) {
+        rules.SetProjectProductionBanned(cities, effect.project, ban);
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x23d2820
+bool AdjustPlayerBanCityProduction::Initialize(const Arguments& args) {
+    building = args.building;
+    district = args.district;
+    project = args.project;
+    ban_district_buildings = args.ban_district_buildings;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2920
+bool AdjustPlayerBanCityProduction::Apply(city_transfer::CityRules& rules, found_city::Player& cities) const {
+    ChangeBan(*this, rules, cities, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d29a0
+bool AdjustPlayerBanCityProduction::Remove(city_transfer::CityRules& rules, found_city::Player& cities) const {
+    ChangeBan(*this, rules, cities, false);
+    return true;
+}
+
+// Linux XP2 RVA 0x236c640
+bool GrantProductionInCity::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    keep_overflow = args.keep_overflow;
+    return true;
+}
+
+// Linux XP2 RVA 0x236c6f0
+bool GrantProductionInCity::Apply(CityBuildQueue& queue, const ProductionRules& rules) const {
+    // KeepOverflow is converted to a second whole Q8 input. The fourth argument is always true.
+    queue.AddProgress(rules, amount * 256, keep_overflow ? 256 : 0, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x236c750
+bool GrantProductionInCity::Remove(CityBuildQueue&) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x236c760
+bool GrantProductionInCity::SupportsRemove() const {
+    return false;
+}
 
 } // namespace c6::production_modifiers

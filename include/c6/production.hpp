@@ -35,9 +35,22 @@ struct ProductionItem {
 };
 
 struct BuildQueueNode {
-    ProductionItem item;
-    std::int32_t formation = 0;
+    ProductionItem item{static_cast<ProductionKind>(-1), -1};
+    std::int32_t formation = -1;
     std::int32_t plot = -1; // Resolved order location, separate from the zoning plot.
+    std::uint32_t modifiers = 0;
+    // The native subtype selects one slot. Operation copies retain all four.
+    std::array<std::int32_t, 4> other_types{{-1, -1, -1, -1}};
+    std::optional<PlotCoord> raw_location{};
+    [[nodiscard]] std::int32_t Type(ProductionKind kind) const {
+        return item.kind == kind ? item.index : other_types.at(static_cast<std::size_t>(kind));
+    }
+
+    // Linux XP2 RVA 0x285ed00
+    BuildQueueNode() = default;
+    BuildQueueNode(ProductionItem target, std::int32_t formation = 0, std::int32_t location = -1)
+        : item(target), formation(formation), plot(location) {}
+    [[nodiscard]] ProductionKind GetOrderType() const noexcept;
     [[nodiscard]] std::int32_t GetUnitType() const noexcept;
     [[nodiscard]] std::int32_t GetMilitaryFormationType() const noexcept;
     [[nodiscard]] std::int32_t GetLocation() const noexcept;
@@ -80,14 +93,6 @@ struct ProductionDiagnostics {
 };
 
 struct BuildParameters : BuildQueueNode {
-    std::uint32_t modifiers = 0;
-    // Each XP2 request carries all four slots even though the queue consumes
-    // only the selected entry. Keep unused slots for a lossless message copy.
-    std::array<std::int32_t, 4> other_types{{-1, -1, -1, -1}};
-    std::optional<PlotCoord> raw_location{};
-    [[nodiscard]] std::int32_t Type(ProductionKind kind) const {
-        return item.kind == kind ? item.index : other_types.at(static_cast<std::size_t>(kind));
-    }
     void SetType(ProductionKind kind, std::int32_t id) {
         if (item.kind == kind) item.index = id;
         else other_types.at(static_cast<std::size_t>(kind)) = id;
@@ -111,7 +116,7 @@ struct BuildParameters : BuildQueueNode {
         plot = p ? p->index : -1;
     }
     // Linux XP2 RVA 0x28229b0
-    BuildParameters() : BuildQueueNode{{static_cast<ProductionKind>(-1), -1}, -1} {}
+    BuildParameters() = default;
 };
 
 struct BuildOperation {
@@ -163,7 +168,7 @@ struct CityBuildOperation {
     [[nodiscard]] std::int32_t GetOperationType() const;
     static void RegisterBase(CityOperationManager&);
     [[nodiscard]] static std::shared_ptr<BuildParameters> MakeParameters();
-    [[nodiscard]] static const BuildParameters* GetParameters(const BuildRequest&);
+    [[nodiscard]] static const BuildParameters* GetParameters(const BuildOperation&);
     [[nodiscard]] static BuildParameters* EditParameters(BuildRequest&);
     static void RegisterXP2(CityOperationManager&);
     bool MakeBuilding(std::int32_t index, BuildRequest&) const;
@@ -1135,6 +1140,10 @@ struct QueueEffects {
     const PillageEffects* pillage = nullptr;
 };
 
+struct ProductionCatalogSizes {
+    std::size_t buildings, units, districts, projects, features;
+};
+
 struct CityBuildQueue {
     std::vector<BuildQueueNode> entries;
     [[nodiscard]] const std::vector<BuildQueueNode>& GetQueue() const noexcept;
@@ -1165,6 +1174,19 @@ struct CityBuildQueue {
     std::int32_t adjacent_city_river_building_q8 = 256, adjacent_city_river_district_q8 = 256;
     std::int32_t strategic_resource_modifier_q8 = 0;
 
+    found_city::Record* parent = nullptr;
+    PurchaseYield production_yield = PurchaseYield::production;
+
+    void Reset(ProductionCatalogSizes);
+    void Initialize(found_city::Record&, PurchaseYield, ProductionCatalogSizes);
+    [[nodiscard]] const found_city::Record& GetCity() const;
+    [[nodiscard]] found_city::Record& EditCity();
+    void DoFoundCity();
+    void RemoveAllIncompleteBuildings();
+    void CopyFromOperationNode(BuildQueueNode&, const BuildOperation&);
+    void ApplyZoningFeatureMultiplier(const Map::Plot&, std::int32_t& result_q8) const;
+    [[nodiscard]] static bool MatchesDistrictRepair(std::int32_t type, const DistrictWork* excluded,
+        const DistrictWork& candidate);
     [[nodiscard]] std::int32_t GetZoningPlot(std::int32_t index) const noexcept;
     void SetZoningPlot(std::int32_t index, std::int32_t plot) noexcept;
     [[nodiscard]] bool HasDistrictBeenPlaced(std::int32_t index) const noexcept;

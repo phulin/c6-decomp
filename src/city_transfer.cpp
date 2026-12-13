@@ -5,6 +5,7 @@
 #include "c6/deal_terms.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/eras.hpp"
+#include "c6/found_city_effects.hpp"
 #include "c6/governors.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/improvement_entry.hpp"
@@ -1336,6 +1337,7 @@ void Roster::Send(movement::Event event) { player.world.cities.grants.reports.Se
 
 // Linux XP2 RVA 0x2a5c400
 void CityRules::Clear(found_city::Player& manager) {
+    for (auto& [id, city] : manager.cities) found_city::ReleaseBuildQueue(city.queue);
     manager.cities.clear();
     manager.free_slots.clear();
     for (Hash i = manager.slot_capacity; i != 0; --i)

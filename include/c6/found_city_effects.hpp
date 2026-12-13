@@ -5,6 +5,9 @@
 
 namespace c6::found_city {
 
+// Run while the city's borrowed production and placement managers are still live.
+void ReleaseBuildQueue(CityBuildQueue&);
+
 struct PlotYieldBindings {
     modifiers::ModifierSystem* system = nullptr;
     requirements::Signal<const modifiers::Object&> added{};

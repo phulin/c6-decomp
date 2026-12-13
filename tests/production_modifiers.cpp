@@ -1,7 +1,10 @@
 #include "c6/production_modifiers.hpp"
 
+#include "c6/city_transfer.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/production_commands.hpp"
 #include "c6/initialization.hpp"
+#include "c6/found_city_effects.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -216,8 +219,7 @@ void CheckRecordedGranaryFactors() {
     // Linux Granary round one. The archived catalog has 31 features and
     // the two Ikkil arguments both supply 50 percent for feature 27.
     CityBuildQueue q;
-    q.district_feature_multipliers_q8.assign(31, 256);
-    q.wonder_feature_multipliers_q8.assign(31, 256);
+    q.Reset({109, 116, 28, 34, 31});
     const Arguments ikkil{.amount_q8 = 50 * 256, .feature = 27};
     AdjustDistrictAdjacentNaturalWonderProduction district;
     AdjustWonderAdjacentNaturalWonderProduction wonder;
@@ -723,11 +725,342 @@ void CheckCheapestBuilding() {
         "explicit center placement can fail without a retry, later selections continue without salvage");
 }
 
+void CheckQueueLifecycle() {
+    test::ConstructionFixture f;
+    auto& q = f.queue;
+    q.entries = {{{ProductionKind::unit, 1}}};
+    int callbacks = 0;
+    q.effects.report = [&](auto) { ++callbacks; };
+    q.effects.release_reservation = [&](const auto&) { ++callbacks; };
+    q.Initialize(f.city, PurchaseYield::gold, {2, 3, 4, 1, 2});
+    Check(&q.GetCity() == &f.city && &q.EditCity() == &f.city && q.IsEmpty() &&
+        q.production_yield == PurchaseYield::gold && !callbacks, "parent and yield installed before silent reset");
+    q.entries = {{{ProductionKind::unit, 0}}};
+    q.units_q8[0] = q.buildings_q8[1] = q.districts_q8[0] = q.projects_q8[0] = 7;
+    q.construction_plots[0] = q.zoning_plots[0] = 5;
+    q.unit_modifiers[0] = {12, 13, 14};
+    q.building_multipliers_q8[0] = q.district_multipliers_q8[0] = q.project_multipliers_q8[0] = 0;
+    q.district_feature_multipliers_q8[0] = q.wonder_feature_multipliers_q8[0] = 512;
+    q.valid_wonder_features[0] = true;
+    q.SetModifierValidFeatureDistricts(1, 0);
+    q.AddDistrictBuildingModifier(0, 12);
+    q.previous_type_hash = 8;
+    q.pending_front = q.ignore_strategic_resources = true;
+    q.overflow_q8 = q.salvage_q8 = q.strategic_resource_modifier_q8 = 22;
+    q.wonder_q8 = q.river_wonder_q8 = q.river_district_q8 = q.building_q8 = q.non_wonder_q8 = 15;
+    q.city_unit_q8 = q.district_q8 = q.adjacent_city_river_district_q8 = q.adjacent_city_river_building_q8 = 25;
+    q.DoFoundCity();
+    Check(q.GetSize() == 1 && q.units_q8[0] == 7 && q.overflow_q8 == 22 && !callbacks, "empty founding hook");
+    q.Reset({3, 1, 2, 2, 3});
+    Check(q.IsEmpty() && !callbacks && q.effects.report && q.production_yield == PurchaseYield::gold &&
+        &q.EditCity() == &f.city && !q.previous_type_hash && !q.pending_front && !q.ignore_strategic_resources &&
+        !q.overflow_q8 && !q.salvage_q8 && !q.strategic_resource_modifier_q8 &&
+        q.district_building_modifiers.empty(), "reset keeps bindings and clears flags, bonuses and carry");
+    Check(q.units_q8 == std::vector{0} && q.buildings_q8 == std::vector{0, 0, 0} &&
+        q.districts_q8 == std::vector{0, 0} && q.projects_q8 == std::vector{0, 0} &&
+        q.construction_plots == std::vector<std::int16_t>{-1, -1, -1} &&
+        q.zoning_plots == std::vector<std::int16_t>{-1, -1}, "resize and discard progress and sites");
+    Check(q.unit_modifiers.size() == 1 && q.GetUnitProductionMultiplier(0) == 256 &&
+        !q.GetExtraUnitCopy(0) && !q.GetCorpsArmiesProductionDiscount(0) &&
+        q.building_multipliers_q8 == std::vector{256, 256, 256} &&
+        q.district_multipliers_q8 == std::vector{256, 256} && q.project_multipliers_q8 == std::vector{256, 256} &&
+        q.district_feature_multipliers_q8 == std::vector{256, 256, 256} &&
+        q.wonder_feature_multipliers_q8 == std::vector{256, 256, 256} && q.valid_district_features.empty() &&
+        q.valid_wonder_features == std::vector<bool>(3), "reset all indexed factors and feature exceptions");
+    for (auto value : {q.wonder_q8, q.river_wonder_q8, q.river_district_q8, q.building_q8, q.non_wonder_q8,
+            q.city_unit_q8, q.district_q8, q.adjacent_city_river_district_q8, q.adjacent_city_river_building_q8})
+        Check(value == 256, "reset scalar factors");
+
+    f.cities.BindPlotYields(f.yields);
+    f.cities.capital_buildings = {false, false};
+    f.grants.types.resize(4);
+    f.game.player_lifecycle.definitions.projects = 7;
+    auto& city = *f.cities.Create(0, {});
+    Check(&city.queue.GetCity() == &city && &city.turn.queue == &city.queue &&
+        city.queue.production_yield == PurchaseYield::production && city.queue.units_q8.size() == 4 &&
+        city.queue.construction_plots.size() == 2 && city.queue.zoning_plots.size() == 4 &&
+        city.queue.projects_q8.size() == 7 && city.queue.valid_wonder_features.size() == 3,
+        "city creation sizes the live turn queue from the loaded catalogs");
+}
+
+void CheckOrderCopy() {
+    CityBuildQueue q;
+    BuildQueueNode node;
+    Check(node.GetOrderType() == static_cast<ProductionKind>(-1) && node.GetUnitType() == -1 &&
+        node.GetBuildingType() == -1 && node.GetDistrictType() == -1 && node.GetProjectType() == -1 &&
+        node.GetMilitaryFormationType() == -1 && !node.modifiers && node.GetLocation() == -1, "empty node");
+    BuildRequest request;
+    Map map{44, 26, true, false};
+    Check(CityBuildOperation{}.MakeUnit(3, 2, request), "unit request");
+    auto& block = *request.parameters;
+    block.SetBuildingType(4);
+    block.SetDistrictType(5);
+    block.SetProjectType(6);
+    block.SetModifiers(0xa0000001);
+    block.SetLocation({19, 11}, map);
+    request.flags = 12;
+    q.CopyFromOperationNode(node, request);
+    Check(node.GetOrderType() == ProductionKind::unit && node.GetUnitType() == 3 && node.GetBuildingType() == 4 &&
+        node.GetDistrictType() == 5 && node.GetProjectType() == 6 && node.GetMilitaryFormationType() == 2 &&
+        node.GetLocation() == 503 && node.raw_location == PlotCoord{19, 11} && node.modifiers == 0xa0000001,
+        "copy subtype, active and inactive slots, formation, modifiers and coordinates");
+    q.entries = {{{ProductionKind::building, 1}}};
+    q.effects.new_front[0] = [] { return true; };
+    q.effects.report = [&](QueueChange change) {
+        if (change == QueueChange::cleared) block.SetUnitType(7);
+    };
+    request.mode = BuildInsertMode::replace_all;
+    Check(q.AddOrder(request), "replace through operation dispatch");
+    block.SetUnitType(8);
+    Check(node.GetUnitType() == 3 && q.Front()->GetUnitType() == 7 && q.Front()->GetBuildingType() == 4 &&
+        q.GetCurrentProductionBuilding() == -1, "copy occurs after clear and before later parameter mutation");
+}
+
+void CheckQueueCallbacks() {
+    Fixture f;
+    auto& q = f.queue;
+    const auto& plot = *f.map.GetPlot(503);
+    int result = 257;
+    q.ApplyZoningFeatureMultiplier(plot, result);
+    f.world.plots.at(503).feature = 1;
+    for (int factor : {255, 256, 384, 384}) {
+        q.district_feature_multipliers_q8[1] = factor;
+        q.ApplyZoningFeatureMultiplier(plot, result);
+    }
+    Check(result == 577, "missing and neutral features skipped, duplicate bonuses truncate per step");
+    plot_yield::DistrictState a{0, true, true}, b{0, true, true};
+    DistrictWork old{a, 503}, next{b, 504};
+    Check(!q.MatchesDistrictRepair(0, &old, old) && !q.MatchesDistrictRepair(1, &old, next) &&
+        q.MatchesDistrictRepair(0, &old, next), "repair predicate excludes same pointer and wrong type");
+    b.pillaged = false;
+    Check(!q.MatchesDistrictRepair(0, &old, next), "repair requires pillaged candidate");
+
+    BuildingFixture g{1, 2, 3};
+    auto& buildings = g.queue;
+    buildings.buildings_q8 = {100, 200, 300};
+    buildings.construction_plots = {10, -1, 12};
+    buildings.entries = {{{ProductionKind::building, 2}}, {{ProductionKind::unit, 0}},
+                         {{ProductionKind::building, 0}}, {{ProductionKind::building, 2}}};
+    std::vector<int> removed;
+    g.work.remove = [&](int type, int plot) {
+        Check(plot == type + 10, "saved building site");
+        removed.push_back(type);
+    };
+    buildings.RemoveAllIncompleteBuildings();
+    Check(removed == std::vector{0, 2} && buildings.buildings_q8 == std::vector{0, 0, 0} &&
+        buildings.construction_plots == std::vector<std::int16_t>{-1, -1, -1} &&
+        buildings.GetSize() == 1 && buildings.Front()->GetOrderType() == ProductionKind::unit &&
+        buildings.pending_front, "all definitions in collection order, including work without a plot");
+}
+
+void CheckQueueRelease() {
+    CityBuildQueue unbound;
+    unbound.overflow_q8 = 10;
+    found_city::ReleaseBuildQueue(unbound);
+    Check(unbound.overflow_q8 == 10, "unbound destructor skips gameplay cleanup");
+
+    BuildingFixture f{10};
+    auto& q = f.queue;
+    std::vector<int> trace;
+    f.work.remove = [&](int type, int plot) {
+        Check(type == 0 && plot == 12, "release clears saved site");
+        trace.push_back(1);
+    };
+    q.effects.release_reservation = [&](const auto&) { trace.push_back(2); };
+    q.effects.report = [&](QueueChange change) {
+        Check(change == QueueChange::cleared && q.overflow_q8 == 23, "clear precedes reset");
+        trace.push_back(3);
+    };
+    q.units_q8 = {0};
+    q.entries = {{{ProductionKind::unit, 0}}, {{ProductionKind::building, 0}}};
+    q.construction_plots[0] = 12;
+    q.overflow_q8 = 23;
+    found_city::ReleaseBuildQueue(q);
+    Check(trace == std::vector{1, 2, 3} && q.IsEmpty() && !q.overflow_q8 &&
+        q.construction_plots[0] == -1 && q.units_q8.size() == 1, "release removes sites before active order");
+    q.construction_plots[0] = 12;
+    auto& cities = f.cities.players.at(0);
+    cities.Remove(f.city.key.id);
+    Check(cities.cities.empty() && trace == std::vector{1, 2, 3, 1}, "city slot erasure releases active sites");
+}
+
+void CheckDistrictEffects() {
+    Fixture f;
+    auto& player = f.district_player;
+    AdjustCityExtraDistricts extra;
+    Check(extra.Initialize({.amount_q8 = 511}) && extra.Apply(f.districts) &&
+        f.districts.GetNumAllowedDistricts(f.city, 3) == 2 && extra.Remove(f.districts) &&
+        f.districts.GetNumAllowedDistricts(f.city, 3) == 1, "capacity uses the whole amount");
+    AdjustValidFeaturesDistricts features;
+    Check(features.Initialize({.district = 2, .feature = 0}) && features.Apply(f.queue) &&
+        features.Apply(f.queue) && f.queue.GetValidFeatureForDistrict(2, 0) &&
+        !f.queue.GetValidFeatureForDistrict(1, 0) && features.Remove(f.queue) &&
+        !f.queue.GetValidFeatureForDistrict(2, 0), "duplicate district feature overrides erased together");
+    AdjustDistrictPrereq prereq;
+    f.zones[1].technology = 1;
+    f.zones[1].civic = 2;
+    player.has_civic = [](int id) { return id == 8; };
+    player.has_tech = [](int id) { return id == 7; };
+    Check(!player.HaveTechAndCivicToZone(1) && prereq.Initialize({.district = 1, .tech = 7}) &&
+        prereq.Apply(player) && player.HaveTechToZone(1) && player.unlock_civics.empty(),
+        "alternate technology alone leaves civic unchanged");
+    Check(prereq.Initialize({.district = 1, .civic = 8, .tech = 9}) && prereq.Apply(player) &&
+        !prereq.SupportsRemove() && !prereq.Remove(player) && player.HaveTechAndCivicToZone(1) &&
+        player.unlock_techs.size() == 2, "permanent independent prerequisite overrides");
+
+    PlayerDistrictCreateYield award;
+    Check(!award.Initialize({.amount_q8 = 255, .yield = 0}) && !award.Initialize({.amount_q8 = 256}) &&
+        award.yield == -1 && award.Initialize({.amount_q8 = -1, .yield = 0}) && award.amount == -1,
+        "missing yield or zero whole amount fails, negative amount and missing district accepted");
+    Check(award.Initialize({.amount_q8 = 100 * 256, .district = 1, .yield = 2, .improvement = 3,
+        .yield_based_on_appeal = true, .must_replace_improvement = true}) && !award.Apply(player),
+        "district yield registration returns false");
+    std::vector<int> payouts;
+    player.grant_yield = [&](int yield, int amount) {
+        Check(yield == 2, "gold award");
+        payouts.push_back(amount);
+    };
+    const auto& p = *f.map.GetPlot(502);
+    f.world.plots[502].owner = 0;
+    f.world.plots[502].appeal = 4;
+    player.AwardDistrictCreateYield(1, 4, p, f.world);
+    player.AwardDistrictCreateYield(1, 3, p, f.world);
+    Check(!award.Remove(player) && player.creation_yields.empty() && payouts == std::vector{400 * 256},
+        "appeal award requires the selected improvement, removal returns false");
+
+    test::ConstructionFixture live;
+    live.game.players[0].districts = &player;
+    city_transfer::World world{live.cities};
+    city_transfer::Player owner{world, 0};
+    city_transfer::Roster roster{owner};
+    live.grants.types.resize(2);
+    live.grants.types[0].hash = 0x100;
+    live.grants.types[1].hash = 0x200;
+    roster.grants.build_units = {1, -1};
+    PlayerDistrictCreateUnit grant;
+    Check(grant.Initialize({.district = 1, .unit = 0}) && !grant.Apply(player) && grant.unit == 1 &&
+        player.GetDistrictCreationUnit(1) == 1 && player.creation_units[0].unit == 0x200,
+        "live player replacement stored as a definition hash despite false return");
+    Check(!grant.Apply(player) && grant.unit == -1 && player.creation_units.size() == 1 &&
+        !grant.Remove(player) && player.creation_units.empty() && !live.gameplay.calls && !live.map_rng.calls,
+        "reapply uses the replacement, missing result still permits removal by district");
+}
+
+void CheckUnitEffects() {
+    Fixture f;
+    auto& player = f.unit_player;
+    auto& q = f.queue;
+    PlayerUnitBuildDisabled disable;
+    Check(disable.Initialize({}) && disable.Apply(player) && disable.Remove(player) && q.CanTrain(1, 0, false),
+        "missing unit is a successful no-op");
+    Check(disable.Initialize({.unit = 1}) && disable.Apply(player) && disable.Apply(player) &&
+        !q.CanTrain(1, 0, false) && disable.Remove(player) && q.CanTrain(1, 0, false),
+        "unit ban writes a boolean, so a single removal restores training");
+    AdjustPlayerBuffUnitProductionYield buff;
+    player.entries[1].cost = 100;
+    Check(buff.Initialize({.amount_q8 = 50 * 256 + 255, .yield = 1}) && buff.SupportsRemove() &&
+        buff.Apply(player) && q.GetUnitProductionCost(1, 0) == 50 && buff.Remove(player) &&
+        player.GetFavoredProductionYield() == PurchaseYield::none && q.GetUnitProductionCost(1, 0) == 100,
+        "favored production affects live price");
+    Check(buff.Initialize({.amount_q8 = 10 * 256}) && buff.Apply(player) &&
+        player.GetFavoredProductionYield() == PurchaseYield::none && buff.Remove(player) &&
+        player.GetFavoredProductionYieldModifier() == -1, "missing yield and separately rounded signed changes");
+
+    production_commands::Player commands{1, 2, 3};
+    AdjustPlayerUnitProjectPercent project;
+    AdjustPlayerUnitWonderPercent wonder;
+    Check(project.Initialize({.amount_q8 = 2 * 256 + 1}) && project.Apply(commands) &&
+        wonder.Initialize({.amount_q8 = 15 * 256}) && wonder.Apply(commands) &&
+        commands.GetUnitModifiedProjectPercent() == 4 && commands.GetUnitModifiedWonderPercent() == 18 &&
+        commands.GetUnitModifiedDistrictPercent() == 1, "independent charge modifiers");
+    Check(project.Remove(commands) && wonder.Remove(commands) && commands.GetUnitModifiedProjectPercent() == 2 &&
+        commands.GetUnitModifiedWonderPercent() == 3, "remove the whole charge bonuses");
+}
+
+void CheckProductionBan() {
+    BuildingFixture f{10, 20};
+    auto& q = f.queue;
+    auto& manager = f.cities.players.at(0);
+    manager.owner = &f.game.players[0];
+    std::array<ZoningDefinition, 2> definitions{};
+    PlayerDistrictProduction districts{definitions, {10, 12}};
+    manager.owner->districts = &districts;
+    city_transfer::World world{f.cities};
+    f.cities.transfers = &world;
+    f.city.districts.Initialize(f.city, f.cities);
+    auto& rules = world.city_rules.at(0);
+    PlayerBuildingProduction buildings;
+    std::array queues{&q};
+    buildings.cities = queues;
+    buildings.build_buildings = {0, 1};
+    f.production.player = rules.buildings = &buildings;
+    AdjustPlayerBanCityProduction ban;
+    Check(ban.Initialize({}) && ban.Apply(rules, manager) && ban.Remove(rules, manager),
+        "no production target succeeds");
+    q.entries = {{{ProductionKind::building, 0}}, {{ProductionKind::building, 0}}};
+    q.buildings_q8[0] = 10;
+    Check(ban.Initialize({.district = 1, .project = 0, .building = 0, .ban_district_buildings = true}) &&
+        ban.Apply(rules, manager) && q.IsEmpty() && !q.buildings_q8[0] && !q.CanConstruct(0, -1) &&
+        !buildings.IsDistrictBuildingBanned(1) && !rules.IsProjectProductionBanned(0) &&
+        ban.Remove(rules, manager) && q.CanConstruct(0, -1), "building wins over district and project");
+    Check(ban.Initialize({.district = 1, .project = 0, .ban_district_buildings = true}) &&
+        ban.Apply(rules, manager) && buildings.IsDistrictBuildingBanned(1) &&
+        !districts.IsCityProductionBanned(1) && !rules.IsProjectProductionBanned(0) &&
+        ban.Remove(rules, manager) && !buildings.IsDistrictBuildingBanned(1), "district buildings only");
+    Check(ban.Initialize({.district = 1, .project = 0}) && ban.Apply(rules, manager) &&
+        districts.IsCityProductionBanned(1) && !rules.IsProjectProductionBanned(0) &&
+        ban.Remove(rules, manager) && !districts.IsCityProductionBanned(1), "district takes precedence");
+    std::array<ProjectDefinition, 1> projects{};
+    ProjectStats stats{{0}};
+    ProjectProduction work{projects, stats};
+    q.effects.projects = &work;
+    q.projects_q8 = {77};
+    q.entries = {{{ProductionKind::project, 0}}};
+    Check(ban.Initialize({.project = 0}) && ban.Apply(rules, manager) && q.IsEmpty() && !q.projects_q8[0] &&
+        !q.CanAdvance(0) && ban.Remove(rules, manager) && q.CanAdvance(0),
+        "project ban removes active work and keeps new work out until removal");
+}
+
+void CheckProductionGrant() {
+    GrantProductionInCity grant;
+    BuildingFixture f{10};
+    auto& q = f.queue;
+    int idle = 0;
+    q.effects.choose_production = [&] { ++idle; };
+    auto& rules = f.rows[0].rules;
+    rules.cost = 5;
+    Check(grant.Initialize({.amount_q8 = 3 * 256 + 255}) && grant.Apply(q, rules) &&
+        q.overflow_q8 == 256 && idle == 1, "idle grant banks one base production by default");
+    q.entries = {{{ProductionKind::building, 0}}};
+    q.construction_plots[0] = f.center;
+    Check(grant.Apply(q, rules) && q.GetCurrentBuildProgress() == 4 * 256 && !q.overflow_q8,
+        "whole production with the previous carry");
+    q.buildings_q8[0] += 128;
+    Check(grant.Apply(q, rules) && q.IsEmpty() && q.overflow_q8 == 128 && f.city.buildings.HasBuilding(0) &&
+        !grant.SupportsRemove() && !grant.Remove(q) && q.overflow_q8 == 128,
+        "one unit of base caps overflow after actual construction");
+    q.overflow_q8 = 0;
+    Check(grant.Initialize({.amount_q8 = 215 * 256, .keep_overflow = false}) &&
+        grant.Apply(q, rules) && !q.overflow_q8 && !f.gameplay.calls && !f.map_rng.calls,
+        "zero base for the archived Medieval grant leaves an idle queue empty");
+    q.effects.buildings = nullptr;
+    q.entries = {{{ProductionKind::building, 0}}};
+    Check(grant.Apply(q, rules) && q.IsEmpty() && !q.overflow_q8, "active grant still completes without carry");
+}
+
 } // namespace
 
 int main() {
     try {
         CheckQueue();
+        CheckQueueLifecycle();
+        CheckOrderCopy();
+        CheckQueueCallbacks();
+        CheckQueueRelease();
+        CheckDistrictEffects();
+        CheckUnitEffects();
+        CheckProductionBan();
+        CheckProductionGrant();
         CheckFactors();
         CheckCityYields();
         CheckPlotEffects();

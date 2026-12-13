@@ -20,6 +20,28 @@ turn estimates. `base_q8` is the generic city yield used for overflow.
 All quantities ending in `_q8` count 1/256 units. A multiplier of 256
 means 1.0. Supply 256 for an inapplicable river multiplier.
 
+## Queue lifetime
+
+`found_city::World::Create` binds the owning record, production yield and
+catalog sizes before initializing buildings. This follows the call at
+`0x2892f0c`, where relocation `0x3b0c858` selects YIELD_PRODUCTION. Supply
+building and unit definitions through the founding world and grants,
+project count through player lifecycle definitions, and district and
+feature definitions through the player or plot catalogs. Standalone
+queues can pass the counts directly to `Reset`. It clears orders without
+releasing reservations or reporting, zeros progress and carry, restores
+site sentinels, resets all production modifiers and keeps the bindings.
+The separate founding hook at `0x284de90` does nothing.
+
+XP2 calls `RemoveAllIncompleteBuildings`, `RemoveAll` and `Reset` in that
+order from the parent-bound destructor at `0x284d620`. Every building
+definition reaches `JustRemoveBuilding`, including rows without a site.
+The standalone city manager calls `found_city::ReleaseBuildQueue` during
+explicit slot removal and roster clearing, while the host bindings are
+live. The final reset uses existing vector lengths. Ordinary C++ scope
+exit only releases storage. Hosts that discard a standalone city directly
+must run this hook first if they need its gameplay callbacks.
+
 ## Linux XP2 evidence
 
 I inspected the supplied Linux `libGameCore_XP2.so`, Steam build 15296837,
@@ -130,6 +152,49 @@ Automatic registration, requirement evaluation and dispatch are external.
   even if preceding replacements failed. Beyond the last amount the first
   amount applies again. Supply the unit training binding for its live
   replacement table and player, or bind its replacement callback.
+
+### Placement, bans and production grants
+
+* `AdjustCityExtraDistricts` changes the city population allowance.
+  `AdjustValidFeaturesDistricts` appends a district and feature pair.
+  Removal drops every matching pair. `AdjustDistrictPrereq` installs an
+  alternate civic and then an alternate technology when present.
+  These overrides survive removal.
+* `PlayerDistrictCreateUnit` replaces its own unit index through the live
+  owner before registering the unit hash. Missing replacements skip the
+  append. Removal uses the district alone. `PlayerDistrictCreateYield`
+  requires a nonzero whole amount and a yield index other than −1. The
+  placement manager uses the improvement being replaced and the site's
+  appeal. Both effects return false on apply and remove, including after
+  writing to the player.
+* `AdjustPlayerBanCityProduction` selects the first available target in
+  building, district and project order. `BanDistrictBuildings` switches
+  the district case to its dependent buildings. Supply the same city
+  rules, roster and production managers used for admission and removal.
+  Without a project ban callback the queue looks up its owner's city
+  rules through the bound transfer world.
+* `PlayerUnitBuildDisabled` sets the original unit's boolean. A single
+  removal re-enables it. The favored unit yield effect writes the yield
+  before adding the percentage. Removal clears the yield and adds the
+  negated percentage, preserving separate Q8 rounding. Project and
+  wonder contribution effects update `production_commands::Player`.
+* `GrantProductionInCity` truncates Amount by arithmetic shift, then
+  restores whole units to Q8. At `0x236c717` XP2 converts KeepOverflow
+  to a second Q8 amount of zero or one whole production, default one.
+  It passes true for the overflow flag at `0x236c726`. An idle city
+  banks only this second amount. An active order receives the grant,
+  with that second amount limiting new carry. Supply the current
+  `ProductionRules`. Apply returns true regardless of completion.
+
+The Granary capture's read-only gameplay catalog has 109 buildings, 116
+units, 28 districts, 34 projects and 31 features. Its Medieval production
+grant specifies 215 and KeepOverflow zero. The Public Transport rule
+specifies 100 gold per appeal on replacing a Farm with a Neighborhood.
+The charge modifiers specify 2 for projects and 15 for wonders.
+`tests/production_modifiers.cpp` uses these inputs in synthetic scenarios.
+The archived rows establish the arguments only. Handler behavior and
+queue lifetime come from disassembly. No engine ran, and these tests
+do not cover RNG use by external subscribers.
 
 ### Extra units and completion yields
 
@@ -254,9 +319,17 @@ registration order. Build chooses the first present target key in building,
 unit, district, project and generic order. An invalid explicit target fails
 immediately. Generic lookup tries buildings and units only. A failed unit
 lookup jumps to failure at `0x2821f9e`. Supply both coordinates for a plot.
-Missing or unresolvable coordinates produce plot −1 locally. Only the active
-category is stored. This excludes binary stream decoding, noninteger input
-conversions and independent writes to inactive native parameter fields.
+Missing or unresolvable coordinates produce plot −1 locally. When a
+coordinate pair is supplied the decoded block retains it alongside the
+plot index. Noninteger input conversion is external.
+
+`CopyFromOperationNode` at `0x284ddd0` copies the subtype, all four type
+slots, formation, modifiers and location into the order. The decoded
+block represents the subtype by its selected production kind. A typed
+getter can still read an inactive slot. Current production first tests
+the subtype. The copy runs after clearing a replacement queue and before
+insertion. Removal modes bypass it. Later edits to shared request
+parameters leave the stored order unchanged.
 
 ### Admission and dispatch
 

@@ -104,7 +104,8 @@ struct CityFaithQuote final : religion::FaithEffects {
 };
 
 bool Affordable(const CityPurchase& p, const PurchaseRequest& request) {
-    const auto& [item, formation, plot] = *request.parameters;
+    const auto& item = request.parameters->item;
+    const auto formation = request.parameters->formation;
     if (request.yield == Yield::gold) {
         switch (item.kind) {
         case Kind::unit: return p.treasury.CanAffordUnit(p.city, item.index, formation, p);

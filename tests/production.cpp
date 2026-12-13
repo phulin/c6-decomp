@@ -2289,13 +2289,18 @@ void CheckOperationFields() {
     fields[0x7293d51a] = 0x90012345;
     fields[0x7ec3eadf] = 2;
     fields[0x97b20a17] = 12;
+    c6::BuildQueueNode expected{{ProductionKind::unit, 1}, 2, 503};
+    expected.raw_location = c6::PlotCoord{19, 11};
+    expected.modifiers = 12;
     Check(manager.build.MakeRequest(q, map, fields, request) &&
-          *request.parameters == c6::BuildQueueNode{{ProductionKind::unit, 1}, 2, 503} &&
+          *request.parameters == expected &&
           request.parameters->GetMilitaryFormationType() == 2 && request.parameters->GetUnitType() == 1 &&
           request.flags == 0x80000000 && request.parameters->modifiers == 12, "unit by hash with formation and coordinates");
     fields[0xb5361112] = 120;
+    expected.item = building;
+    expected.formation = 0;
     Check(manager.MakeRequest(hash, q, map, fields, request) &&
-          *request.parameters == c6::BuildQueueNode{building, 0, 503}, "building key wins over unit");
+          *request.parameters == expected, "building key wins over unit");
     const auto before = request.parameters;
     Check(!manager.MakeRequest(42, q, map, {}, request) && request.operation == -1 &&
           request.parameters == before, "unknown operation only overwrites type");
