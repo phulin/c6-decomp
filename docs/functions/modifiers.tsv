@@ -1,4 +1,18 @@
 rva	implementation	test	status	limits
+0x2326fc0	c6::modifiers::Owner::GetItems	tests/modifiers.cpp collections	implemented	-
+0x2327020	c6::modifiers::SimpleCollection::GetOwner	tests/modifiers.cpp collections	implemented	-
+0x2327030	c6::modifiers::SimpleCollection::SimpleCollection	tests/modifiers.cpp collections	implemented	-
+0x23270e0	c6::modifiers::SimpleCollection::Initialize	tests/modifiers.cpp collections	implemented	OnInitialize reads additional arguments from bound state
+0x2327150	c6::modifiers::SimpleCollection::IsStreamingCollection	tests/modifiers.cpp collections	implemented	-
+0x2327160	c6::modifiers::SimpleCollection::Items	tests/modifiers.cpp collections	implemented	-
+0x2327240	c6::modifiers::SimpleCollection::References	tests/modifiers.cpp collections	implemented	-
+0x2327270	c6::modifiers::SimpleCollection::ObjectDestroyed	tests/modifiers.cpp collections	implemented	-
+0x2327280	c6::modifiers::SimpleCollection::GetOnChanged	tests/modifiers.cpp collections	implemented	-
+0x2327290	c6::modifiers::SimpleCollection::GetOnItemsAddedOrRemoved	tests/modifiers.cpp collections	implemented	-
+0x23272a0	c6::modifiers::SimpleCollection::AddItem	tests/modifiers.cpp collections	implemented	-
+0x2327300	c6::modifiers::SimpleCollection::RemoveItem	tests/modifiers.cpp collections	implemented	-
+0x2327360	c6::modifiers::SimpleCollection::Invalidate	tests/modifiers.cpp collections	implemented	-
+0x23273b0	c6::modifiers::SimpleCollection::OnInitialize	tests/modifiers.cpp collections	implemented	-
 0x2330410	c6::modifiers::DynamicModifier::GetOwner	tests/modifiers.cpp city_stack	implemented	-
 0x2330420	c6::modifiers::DynamicModifier::GetDefinition	tests/modifiers.cpp city_stack	implemented	-
 0x2330430	c6::modifiers::DynamicModifier::GetSubjects	tests/modifiers.cpp lifecycle	implemented	-
@@ -8,10 +22,14 @@ rva	implementation	test	status	limits
 0x2330680	c6::modifiers::DynamicModifier::WasActivated	tests/modifiers.cpp lifecycle	implemented	-
 0x2330690	c6::modifiers::DynamicModifier::GetInstanceId	tests/modifiers.cpp city_stack	implemented	-
 0x2331500	c6::modifiers::ModifierSystem::GetModifierAffectedByCount	tests/modifiers.cpp records	implemented	-
+0x23315c0	c6::modifiers::TrackedSubject::TrackedSubject	tests/modifiers.cpp collections	implemented	-
+0x2331780	c6::modifiers::TrackedSubject::~TrackedSubject	tests/modifiers.cpp collections	implemented	-
 0x2331890	c6::modifiers::DynamicModifierComparator::operator()	tests/modifiers.cpp records	implemented	Concrete object order supplied by Less
+0x2331e30	c6::modifiers::DynamicModifier::DynamicModifier	tests/modifiers.cpp collections	implemented	Initialized owner, definition and effect. Host supplies requirement resolver and modifier removal callback. Desync archive excluded.
 0x2332b90	c6::modifiers::DynamicModifier::OnOwnerRequirementSetStateChanged	tests/modifiers.cpp lifecycle	implemented	-
 0x2332c30	c6::modifiers::DynamicModifier::OnCollectionChanged	tests/modifiers.cpp lifecycle	implemented	-
 0x2332cc0	c6::modifiers::DynamicModifier::OnCollectionItemAddedOrRemoved	tests/modifiers.cpp lifecycle	implemented	-
+0x2332d70	c6::modifiers::DynamicModifier::~DynamicModifier	tests/modifiers.cpp collections	implemented	Initialized effects only
 0x23332b0	c6::modifiers::DynamicModifier::Deactivate	tests/modifiers.cpp lifecycle	implemented	-
 0x23334f0	c6::modifiers::DynamicModifier::SetInstanceId	tests/modifiers.cpp city_stack	implemented	Gameplay ID and ownership only. Desync archive metadata excluded
 0x2333590	c6::modifiers::DynamicModifier::References	tests/modifiers.cpp lifecycle	implemented	-
@@ -50,3 +68,6 @@ rva	implementation	test	status	limits
 0x233b570	c6::modifiers::SimpleModifierDefinition::GetSubjectStackLimit	tests/modifiers.cpp records	implemented	-
 0x233b5a0	c6::modifiers::SimpleModifierDefinition::GetOwnerRequirementSetId	tests/modifiers.cpp records	implemented	-
 0x233b5b0	c6::modifiers::SimpleModifierDefinition::GetSubjectRequirementSetId	tests/modifiers.cpp records	implemented	-
+0x23f9300	c6::modifiers::TrackedSubject::TrackedSubject destruction callback	tests/modifiers.cpp collections	implemented	-
+0x23f93e0	c6::modifiers::DynamicModifier::DynamicModifier owner callback	tests/modifiers.cpp collections	implemented	Caller supplies removal by ID
+0x2430a90	c6::modifiers::ModifierObject::GetOnDestroyed	tests/modifiers.cpp collections	implemented	-

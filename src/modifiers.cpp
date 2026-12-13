@@ -83,23 +83,124 @@ Id ModifierSystem::GetModifierAffectedByCount(const std::string& name, const Obj
     return static_cast<Id>(matches.size());
 }
 
-// Local bindings for an initialized dynamic modifier and its notification handles.
-TrackedSubject::~TrackedSubject() {
-    if (changed) changed();
-    if (destroyed) destroyed();
+// Linux XP2 RVA 0x2430a90
+requirements::Signal<const Object&>& ModifierObject::GetOnDestroyed() { return destroyed_; }
+
+// Linux XP2 RVA 0x2327030
+SimpleCollection::SimpleCollection() = default;
+
+// Linux XP2 RVA 0x23270e0
+bool SimpleCollection::Initialize(Object owner) {
+    owner_ = std::move(owner);
+    return OnInitialize();
 }
 
+// Linux XP2 RVA 0x2327020
+const Object& SimpleCollection::GetOwner() const { return owner_; }
+
+// Linux XP2 RVA 0x23273b0
+bool SimpleCollection::OnInitialize() { return true; }
+
+// Linux XP2 RVA 0x2327150
+bool SimpleCollection::IsStreamingCollection() const { return false; }
+
+// Linux XP2 RVA 0x2327160
+bool SimpleCollection::Items(Objects& out) {
+    out.clear();
+    if (GetItems(out)) return true;
+    out.clear();
+    return false;
+}
+
+// Linux XP2 RVA 0x2326fc0
+bool Owner::GetItems(Objects& out) {
+    out.reserve(1);
+    out.push_back(GetOwner());
+    return true;
+}
+
+// Linux XP2 RVA 0x2327240
+bool SimpleCollection::References(const Object& object) const {
+    return object->GetInstanceId() == owner_->GetInstanceId();
+}
+
+// Linux XP2 RVA 0x2327270
+void SimpleCollection::ObjectDestroyed(const Object&) {}
+
+// Linux XP2 RVA 0x2327280
+requirements::Signal<>& SimpleCollection::GetOnChanged() { return changed_; }
+
+// Linux XP2 RVA 0x2327290
+requirements::Signal<const Object&, bool>& SimpleCollection::GetOnItemsAddedOrRemoved() { return item_; }
+
+// Linux XP2 RVA 0x23272a0
+void SimpleCollection::AddItem(Object object) {
+    const auto keep_alive = weak_from_this().lock();
+    item_.Emit(object, true);
+}
+
+// Linux XP2 RVA 0x2327300
+void SimpleCollection::RemoveItem(Object object) {
+    const auto keep_alive = weak_from_this().lock();
+    item_.Emit(object, false);
+}
+
+// Linux XP2 RVA 0x2327360
+void SimpleCollection::Invalidate() {
+    const auto keep_alive = weak_from_this().lock();
+    changed_.Emit();
+}
+
+// Linux XP2 RVA 0x23315c0
+TrackedSubject::TrackedSubject(DynamicModifier* modifier, Object object) : subject(std::move(object)) {
+    if (subject) {
+        destroyed = subject->GetOnDestroyed().Subscribe(
+            // Linux XP2 RVA 0x23f9300
+            [modifier](const Object& target) { modifier->ObjectDestroyed(target); });
+    }
+}
+
+// Linux XP2 RVA 0x2331780
+TrackedSubject::~TrackedSubject() {
+    if (destroyed) destroyed();
+    if (changed) changed();
+    requirements.reset();
+}
+
+// Linux XP2 RVA 0x2331e30
 DynamicModifier::DynamicModifier(Object owner, Definition definition, Effect effect, Set owner_set,
-                                 Resolve resolve, std::shared_ptr<Collection> collection)
+                                 Resolve resolve, std::shared_ptr<SimpleCollection> collection,
+                                 std::function<void(Id)> clear_modifier)
     : owner_(std::move(owner)), definition_(std::move(definition)), effect_(std::move(effect)),
       owner_set_(std::move(owner_set)), resolve_(std::move(resolve)), collection_(std::move(collection)) {
+    const auto& key = definition_->GetOwnerRequirementSetId();
+    if (!owner_set_ && !key.empty() && resolve_) {
+        auto primary = owner_->GetPrimaryObject();
+        owner_set_ = resolve_(primary, primary, key);
+    }
     if (owner_set_) owner_changed_ = owner_set_->Subscribe(
         [this](const auto*) { OnOwnerRequirementSetStateChanged(); });
+    if (collection_ && !definition_->IsRunOnce()) {
+        collection_changed_ = collection_->GetOnChanged().Subscribe([this] { OnCollectionChanged(); });
+        item_changed_ = collection_->GetOnItemsAddedOrRemoved().Subscribe(
+            [this](const Object& item, bool added) { OnCollectionItemAddedOrRemoved(item, added); });
+    }
+    if (owner_ && clear_modifier) {
+        owner_destroyed_ = owner_->GetOnDestroyed().Subscribe(
+            // Linux XP2 RVA 0x23f93e0
+            [this, clear = std::move(clear_modifier)](const Object&) { clear(GetInstanceId()); });
+    }
 }
 
+// Linux XP2 RVA 0x2332d70
 DynamicModifier::~DynamicModifier() {
+    if (owner_destroyed_) owner_destroyed_();
     if (owner_changed_) owner_changed_();
-    owner_->ClearOwner(id_);
+    if (collection_changed_) collection_changed_();
+    if (item_changed_) item_changed_();
+    Deactivate();
+    tracked_.clear();
+    if (owner_ && id_ != 0) owner_->ClearOwner(id_);
 }
 
 // Linux XP2 RVA 0x2330410
@@ -191,17 +292,9 @@ void DynamicModifier::OnCollectionItemAddedOrRemoved(const Object& object, bool 
 }
 
 TrackedSubject& DynamicModifier::Track(const Object& object, bool ignore) {
-    auto [it, inserted] = tracked_.try_emplace(object, object);
-    auto& entry = it->second;
-    if (inserted) {
-        entry.ignored = ignore;
-        if (object && object->on_destroyed) {
-            entry.destroyed = object->on_destroyed([this, weak = std::weak_ptr(object)] {
-                ObjectDestroyed(weak.lock());
-            });
-        }
-    }
-    return entry;
+    auto [it, inserted] = tracked_.try_emplace(object, this, object);
+    if (inserted) it->second.ignored = ignore;
+    return it->second;
 }
 
 // Linux XP2 RVA 0x2333b50
@@ -212,7 +305,7 @@ void DynamicModifier::Activate() {
     if (!was_active_ && definition_->IsNewOnly()) {
         if (collection_) {
             Objects items;
-            if (collection_->items(items)) {
+            if (collection_->Items(items)) {
                 for (const auto& item : items) if (item) Track(item, true);
             }
         } else {
@@ -247,10 +340,10 @@ void DynamicModifier::TrackSubjectsFromCollection() {
         UpdateTrackedSubjects({owner_});
         return;
     }
-    if (collection_->streaming || pending_++ != 0) return;
+    if (collection_->IsStreamingCollection() || pending_++ != 0) return;
     do {
         Objects items;
-        if (collection_->items(items)) {
+        if (collection_->Items(items)) {
             std::sort(items.begin(), items.end(), DynamicModifierComparator{});
             UpdateTrackedSubjects(items);
         }

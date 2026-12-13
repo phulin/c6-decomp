@@ -16,10 +16,10 @@ using Unsubscribe = std::function<void()>;
 
 // Synchronous local signal adapter. A subscriber may remove itself or another
 // pending listener. New subscriptions take effect on the next dispatch.
-template <class Source>
-class StateChanged {
+template <class... Args>
+class Signal {
 public:
-    using Callback = std::function<void(const Source*, State, State)>;
+    using Callback = std::function<void(Args...)>;
 
     Unsubscribe Subscribe(Callback fn) {
         std::erase_if(slots_, [](const auto& slot) { return !*slot; });
@@ -32,11 +32,11 @@ public:
         };
     }
 
-    void Emit(const Source* source, State before, State after) const {
+    void Emit(Args... args) const {
         const auto snapshot = slots_;
         for (const auto& slot : snapshot) {
             if (auto invoke = *slot) {
-                invoke(source, before, after);
+                invoke(args...);
             }
         }
     }
@@ -44,6 +44,9 @@ public:
 private:
     std::vector<std::shared_ptr<Callback>> slots_;
 };
+
+template<class Source>
+using StateChanged = Signal<const Source*, State, State>;
 
 struct ModifierObject {
     std::int32_t instance_id;

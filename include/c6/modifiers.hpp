@@ -48,8 +48,9 @@ struct ModifierObject : requirements::ModifierObject,
     void GetModifiersAffecting(std::vector<Id>& out) const;
 
     bool temporary = false;
-    std::function<Unsubscribe(std::function<void()>)> on_destroyed;
+    requirements::Signal<const Object&>& GetOnDestroyed();
 private:
+    requirements::Signal<const Object&> destroyed_;
     std::vector<Id> owned_;
     std::vector<std::pair<std::string, Id>> affected_;
 };
@@ -62,11 +63,35 @@ struct ModifierSystem {
     static Id GetModifierAffectedByCount(const std::string& name, const Object& subject);
 };
 
-// Bound virtual calls. The caller supplies live collection and effect implementations.
-struct Collection {
-    bool streaming = false;
-    std::function<bool(Objects&)> items;
+class SimpleCollection : public std::enable_shared_from_this<SimpleCollection> {
+public:
+    SimpleCollection();
+    virtual ~SimpleCollection() = default;
+    bool Initialize(Object owner);
+    const Object& GetOwner() const;
+    virtual bool OnInitialize();
+    virtual bool IsStreamingCollection() const;
+    virtual bool GetItems(Objects& out) = 0;
+    bool Items(Objects& out);
+    bool References(const Object& object) const;
+    void ObjectDestroyed(const Object& object);
+    requirements::Signal<>& GetOnChanged();
+    requirements::Signal<const Object&, bool>& GetOnItemsAddedOrRemoved();
+    void AddItem(Object object);
+    void RemoveItem(Object object);
+    void Invalidate();
+private:
+    Object owner_;
+    requirements::Signal<> changed_;
+    requirements::Signal<const Object&, bool> item_;
 };
+
+struct Owner final : SimpleCollection {
+    bool GetItems(Objects& out) override;
+};
+
+// Virtual calls into the concrete gameplay effect.
+
 struct Effect {
     std::function<void(Id)> activate, deactivate, before_update, after_update;
     std::function<bool(const Object&, Id)> apply, remove;
@@ -74,8 +99,9 @@ struct Effect {
 using Resolve = std::function<Set(const Object&, const Object&, const std::string&)>;
 using Definition = std::shared_ptr<const SimpleModifierDefinition>;
 
+class DynamicModifier;
 struct TrackedSubject {
-    explicit TrackedSubject(Object object) : subject(std::move(object)) {}
+    TrackedSubject(DynamicModifier* modifier, Object object);
     TrackedSubject(const TrackedSubject&) = delete;
     ~TrackedSubject();
     Object subject;
@@ -88,7 +114,8 @@ struct TrackedSubject {
 class DynamicModifier {
 public:
     DynamicModifier(Object owner, Definition definition, Effect effect, Set owner_set = {},
-                    Resolve resolve = {}, std::shared_ptr<Collection> collection = {});
+                    Resolve resolve = {}, std::shared_ptr<SimpleCollection> collection = {},
+                    std::function<void(Id)> clear_modifier = {});
     ~DynamicModifier();
     DynamicModifier(const DynamicModifier&) = delete;
     DynamicModifier& operator=(const DynamicModifier&) = delete;
@@ -127,15 +154,15 @@ private:
     void Refresh();
     TrackedSubject& Track(const Object& object, bool ignore);
     void DrainSubjects();
-    Id id_ = -1;
+    Id id_ = 0;
     bool active_ = false, was_active_ = false, disabled_ = false;
     Object owner_;
     Definition definition_;
     Effect effect_;
     Set owner_set_;
-    Unsubscribe owner_changed_;
+    Unsubscribe owner_changed_, collection_changed_, item_changed_, owner_destroyed_;
     Resolve resolve_;
-    std::shared_ptr<Collection> collection_;
+    std::shared_ptr<SimpleCollection> collection_;
     Id pending_ = 0;
     std::map<Object, TrackedSubject, DynamicModifierComparator> tracked_;
     Objects subjects_;

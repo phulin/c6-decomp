@@ -47,8 +47,16 @@ the real city science yield adjustment documented in
 `c6-re/docs/linux-governor-base-effects.md`. The stack limit in that
 test is synthetic. The stock Librarian bonuses have no limit.
 
+SimpleCollection clears the output before enumeration and clears it again
+on failure. The Owner collection appends its owner. AddItem and RemoveItem
+emit events. Run-once modifiers do not subscribe to either collection
+signal. Tracked objects subscribe to destruction, and the owner can ask
+the host to clear the modifier by ID. The destructor disconnects signals,
+deactivates, clears tracked subjects and releases a nonzero ID from the
+owner. Keep effect targets alive through that cleanup.
+
 The caller supplies registered definitions, initialized effect callbacks,
-object lifetime notifications, collection events and requirement lookup.
-Use Deactivate before detaching active nonpermanent effects. Archive metadata,
+object lifetime notifications, collection producers, modifier removal
+by ID and requirement lookup. Archive metadata,
 desync tracking, logging and arbitrary reentrancy during removal are outside
 the tested behavior. No original engine comparison ran for this component.

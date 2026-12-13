@@ -106,6 +106,13 @@ void city_stack() {
     check(owner->GetOwnedModifiers().empty(), "clear owner on detach");
 }
 
+struct Collection final : SimpleCollection {
+    bool streaming = false;
+    std::function<bool(Objects&)> items;
+    bool IsStreamingCollection() const override { return streaming; }
+    bool GetItems(Objects& out) override { return items(out); }
+};
+
 struct Fixture {
     Object owner = object(1), a = object(2), b = object(3);
     std::shared_ptr<SimpleModifierDefinition> d = definition();
@@ -116,8 +123,11 @@ struct Fixture {
         [&](const Object& obj,Id){log.push_back(obj->instance_id); return false;},
         [&](const Object& obj,Id){log.push_back(-obj->instance_id); return false;}};
     Objects items{b,a};
-    std::shared_ptr<Collection> collection = std::make_shared<Collection>(
-        Collection{false,[&](Objects& out){out = items; return true;}});
+    std::shared_ptr<Collection> collection = std::make_shared<Collection>();
+    Fixture() {
+        collection->Initialize(owner);
+        collection->items = [&](Objects& out){out = items; return true;};
+    }
 };
 
 void lifecycle() {
@@ -193,7 +203,7 @@ void subjects() {
     m.ObjectDestroyed(f.a);
     m.ObjectDestroyed({});
     check(!m.References(f.a) && f.log.back() == -2, "destruction");
-    TrackedSubject entry(f.a);
+    TrackedSubject entry(&m, f.a);
     check(m.CheckApplyEffects(entry) && !m.CheckApplyEffects(entry), "single application");
     m.RemoveEffects(entry);
     check(!entry.applied && m.GetSubjects().empty(), "individual reversal");
@@ -243,6 +253,69 @@ void policies() {
           ModifierSystem::GetModifierAffectedByCount("bonus",f.owner) == 1, "disabled bookkeeping");
 }
 
+void collections() {
+    Fixture f;
+    auto single = std::make_shared<Owner>();
+    check(single->Initialize(f.owner) && single->OnInitialize() && !single->IsStreamingCollection() &&
+          single->GetOwner() == f.owner && single->References(object(1)) && !single->References(f.b),
+          "collection owner and identity");
+    Objects out{f.a};
+    check(single->GetItems(out) && out == Objects{f.a, f.owner}, "owner appends");
+    single->ObjectDestroyed(f.owner);
+    check(single->Items(out) && out == Objects{f.owner}, "wrapper resets output");
+    f.collection->items = [&](Objects& items) { items.push_back(f.a); return false; };
+    check(!f.collection->Items(out) && out.empty(), "failed collection drops partial items");
+    auto stop = single->GetOnChanged().Subscribe([&] { f.log.push_back(30); });
+    auto stop_item = single->GetOnItemsAddedOrRemoved().Subscribe([&](const Object& obj, bool add) {
+        f.log.push_back(add ? obj->instance_id : -obj->instance_id);
+    });
+    single->AddItem(f.a);
+    single->RemoveItem(f.b);
+    single->Invalidate();
+    check(f.log == std::vector<Id>{2,-3,30}, "collection signals");
+    stop();
+    stop_item();
+    f.log.clear();
+    auto gate = make_set(f.owner, f.owner);
+    f.d->owner_set = "live";
+    auto resolve = [&](const Object& context, const Object& subject, const auto& key) {
+        check(context == f.owner && subject == f.owner && key == "live", "owner requirement context");
+        return gate;
+    };
+    Id cleared = 0;
+    {
+        DynamicModifier m(f.owner, f.d, f.effect, {}, resolve, single, [&](Id id) { cleared = id; });
+        check(m.GetInstanceId() == 0 && m.GetOwnerRequirementSet() == gate, "initial modifier state");
+        m.SetInstanceId(22);
+        m.Activate();
+        f.log.clear();
+        single->AddItem(f.a);
+        f.a->GetOnDestroyed().Emit(f.a);
+        single->AddItem(f.b);
+        single->RemoveItem(f.b);
+        single->Invalidate();
+        check(f.log == std::vector<Id>{20,2,-20,-2,20,3,-20,20,-3,-20,20,-20}, "live delivery");
+        f.owner->GetOnDestroyed().Emit(f.owner);
+        check(cleared == 22 && m.GetSubjects().empty(), "owner removal request and tracked destruction");
+        single->Invalidate();
+        f.log.clear();
+    }
+    single->Invalidate();
+    single->AddItem(f.a);
+    gate->SetState(req::NotMet, true);
+    f.owner->GetOnDestroyed().Emit(f.owner);
+    check(f.log == std::vector<Id>{-1,-10} && f.owner->GetOwnedModifiers().empty() &&
+          ModifierSystem::GetModifierAffectedByCount("bonus",f.owner) == 0, "detach reverses and unsubscribes");
+    f.d->run_once = true;
+    DynamicModifier once(f.owner, f.d, f.effect, {}, {}, single);
+    once.Activate();
+    f.log.clear();
+    single->Invalidate();
+    single->AddItem(f.a);
+    single->RemoveItem(f.owner);
+    check(f.log.empty() && once.GetSubjects() == Objects{f.owner}, "run once skips subscriptions");
+}
+
 void nested_refresh() {
     Fixture f;
     int passes = 0;
@@ -276,6 +349,7 @@ int main() {
         subjects();
         policies();
         nested_refresh();
+        collections();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
