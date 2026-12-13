@@ -1,4 +1,5 @@
 #include "c6/player_stream.hpp"
+#include "c6/player_names.hpp"
 #include "c6/district_stream.hpp"
 
 #include "c6/message_stream.hpp"
@@ -442,6 +443,9 @@ constexpr PlayerPart participant_parts[]{
 };
 
 void check_bindings(const Player& player, const PlayerRecords& records) {
+    if (records.name_manager && (records.name_manager->owner != player.id ||
+        &records.name_manager->grants.game.players.at(player.id) != &player))
+        throw std::invalid_argument("name manager belongs to another player");
     if (records.cities) {
         const auto& bindings = records.cities->overrides;
         if (bindings.owner != player.id || &bindings.world.cities.grants.game.players.at(player.id) != &player)
@@ -471,6 +475,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
         if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->WriteDistricts(out);
+        else if (part == PlayerPart::names && records.name_manager) out << *records.name_manager;
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -527,6 +532,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->ReadDistricts(in);
+        else if (part == PlayerPart::names && records.name_manager) in >> *records.name_manager;
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };

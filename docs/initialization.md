@@ -61,6 +61,9 @@ replacing the roster. Loading a player as a whole is incremental. Failure
 can leave earlier state changes in place.
 
 The player operators include village counters, bonuses and both era fields.
+Optional `PlayerRecords` bindings restore [cities](player_cities_stream.md),
+[districts](district_stream.md), [citizen names](player_names.md) and
+[units](unit_stream.md) in native order.
 For each remaining `PlayerPart`, supply a callback that handles exactly that
 substream and returns true. Missing handlers and false returns throw. The
 caller owns the component codecs, including the properties map and external

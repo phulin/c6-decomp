@@ -128,6 +128,7 @@ cpp_checks!(congress);
 cpp_checks!(eras);
 cpp_checks!(history);
 cpp_checks!(history_stream);
+cpp_checks!(player_names);
 cpp_checks!(history_cities);
 cpp_checks!(history_construction);
 cpp_checks!(history_religion);
