@@ -128,3 +128,25 @@ object caching at `0x2335d50` through `0x233610f`, system methods at
 and `0x241dd50`. These tests use synthetic registrations and objects.
 No live game comparison ran. Factory-specific failure diagnostics, loaded
 rule data and the wider game event bus remain external.
+
+## Collection requirements
+
+`CollectionRules` registers two constant leaves and five collection tests
+with the requirement system. The caller supplies the available collection
+factories, object bindings and resolved arguments. Each factory receives
+the subject. The subject then becomes the context for a child set on
+each returned object. Shared ownership keeps the callbacks linked.
+
+At `0x2339bc0`, an unsuccessful enumeration retains the previous list.
+Successful enumeration consumes one matching object pointer for each old
+entry, retains those entries in order, and appends new ones in enumeration
+order. An unresolved named set omits the item. An empty set name keeps
+the item without a child. These items qualify for any and count tests.
+The all test skips them when checking its unsigned minimum.
+
+For progress, all accumulates into the supplied total and resets current.
+Any selects the first highest fraction with a positive denominator. Both
+report 1/1 for an empty list. XP2 dereferences a child set in the any
+progress loop. The adapter skips missing sets there. The [function
+records](functions/collection_requirements.tsv) link the disassembly to
+direct tests with synthetic lists and the live requirement cache.

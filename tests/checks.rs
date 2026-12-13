@@ -62,6 +62,7 @@ cpp_checks!(trade_collections);
 cpp_checks!(combat_collections);
 cpp_checks!(modifier_system);
 cpp_checks!(requirement_system);
+cpp_checks!(collection_requirements);
 cpp_checks!(relations);
 cpp_checks!(monopolies);
 cpp_checks!(plot_yield);
