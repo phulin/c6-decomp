@@ -32,6 +32,8 @@ struct Types {
     // Turns column in the same collection order as the operation registry.
     std::vector<Id> turns;
     std::map<Hash, DistrictMission> missions{}; // By operation hash.
+    std::vector<Id> district_travel{}; // TravelTime by district collection index.
+    [[nodiscard]] Id GetTravelTime(Id district) const;
     [[nodiscard]] Id GetTypeIndex(Hash) const;
     [[nodiscard]] Id GetIndex(Hash) const;
     [[nodiscard]] Id GetTurns(Hash index) const;
@@ -56,6 +58,13 @@ struct UnitEspionage {
     std::vector<Bonus> bonuses{};
     Id boost_all = 0, nerf_all_enemies = 0, adjacent_level_boost = 0;
     bool counterspy_entire_city = false;
+    Id establish_reduction = 0;
+    void ChangeEstablishInCityTimeReduction(Id);
+    [[nodiscard]] Id GetEstablishInCityTimeReduction() const;
+    void ChangeCounterSpyAdjacentLevelBoost(Id);
+    [[nodiscard]] Id GetCounterSpyAdjacentLevelBoost() const;
+    void SetCounterSpyEntireCity(bool);
+    [[nodiscard]] bool IsCounterspyEntireCity() const;
     [[nodiscard]] Id GetEspionageBonus(Hash, bool offensive) const;
     void SetOperation(Hash);
     void AddEspionageTimeReduction(Hash, Id);
@@ -75,6 +84,28 @@ struct UnitEspionage {
     [[nodiscard]] Id GetStolenBoost() const;
     void SetStolenGreatWork(Id);
     [[nodiscard]] Id GetStolenGreatWork() const;
+};
+
+// Supply resolved modifier arguments. Numeric arguments use signed Q8.
+struct AdjustSpyEstablishTime {
+    Id reduction = 0;
+    bool Initialize(Id reduction_percent_q8 = 0);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
+};
+
+struct AdjustSpyCounterspyAdjacentLevelBoost {
+    Id amount = 0;
+    bool Initialize(Id amount_q8 = 0);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
+};
+
+struct AdjustSpyCounterspyEntireCity {
+    bool enabled = true;
+    bool Initialize(bool entire_city = true);
+    bool Apply(UnitEspionage&) const;
+    bool Remove(UnitEspionage&) const;
 };
 
 struct World {
@@ -112,6 +143,8 @@ struct World {
     [[nodiscard]] bool DoesPlayerHaveMissionUnderwayAt(Id player, Id operation, PlotCoord) const;
     [[nodiscard]] bool IsCityCenterContaminated(const found_city::Record*) const;
     [[nodiscard]] Id GetTimeToComplete(Hash, const ops::Manager&) const;
+    [[nodiscard]] Id GetTravelTime(const ops::Manager*, const found_city::Record*) const;
+    [[nodiscard]] Id GetEstablishInCityTime(const ops::Manager*, const found_city::Record*) const;
     void JumpToDistrict(ops::Manager&, Id district);
     [[nodiscard]] bool IsRequiredDistrictContaminated(const found_city::Record*, Id) const;
     [[nodiscard]] UnitEspionage* GetCounterSpy(PlotCoord);
@@ -145,7 +178,6 @@ struct SpyBaseHandler : ops::BaseHandler {
     // Only Gain Sources and Listening Post accept null actors in a query.
     bool CanStart(const ops::Manager*, const ops::Operation&, std::optional<PlotCoord>, bool) const;
     virtual bool TurnStartCheck(ops::Manager*) const = 0;
-    virtual void ResolveOperation(ops::Manager&) const = 0;
 };
 
 struct SpyGainSources : SpyBaseHandler {
@@ -161,7 +193,7 @@ struct SpyGainSources : SpyBaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool TurnStartCheck(ops::Manager*) const override;
     Id GetTimeToComplete(const ops::Manager&) const override;
-    void ResolveOperation(ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 };
 
@@ -178,7 +210,7 @@ struct SpyListeningPost : SpyBaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool TurnStartCheck(ops::Manager*) const override;
     Id GetTimeToComplete(const ops::Manager&) const override;
-    void ResolveOperation(ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 };
 
@@ -195,7 +227,7 @@ struct SpySabotageProduction : SpyBaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool TurnStartCheck(ops::Manager*) const override;
     Id GetTimeToComplete(const ops::Manager&) const override;
-    void ResolveOperation(ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
     [[nodiscard]] bool HasBuildingToPillage(const found_city::Record*) const;
     void PillageAllBuildingsInTile(ops::Manager&) const;
@@ -214,7 +246,7 @@ struct SpySiphonFunds : SpyBaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool TurnStartCheck(ops::Manager*) const override;
     Id GetTimeToComplete(const ops::Manager&) const override;
-    void ResolveOperation(ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 };
 
@@ -231,11 +263,57 @@ struct SpyStealTechBoost : SpyBaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool TurnStartCheck(ops::Manager*) const override;
     Id GetTimeToComplete(const ops::Manager&) const override;
-    void ResolveOperation(ops::Manager&) const override;
+    virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
     [[nodiscard]] static Id FindBestBoostToSteal(const Registry&, Id owner, Id target);
     [[nodiscard]] virtual Id BestBoostToSteal(Id owner, Id target) const;
     Id StealBoosts(ops::Manager&) const;
+};
+
+struct SpyTravelNewCity : SpyBaseHandler {
+    explicit SpyTravelNewCity(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyTravelNewCity> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    unit_operations::SingleLocation* EditParameters(ops::Parameters*) const;
+    const unit_operations::SingleLocation* GetParameters(const ops::Parameters*) const;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
+    [[nodiscard]] bool CanUnitEverTeleport(const ops::Manager*) const;
+    [[nodiscard]] virtual bool IsValidTeleportDestination(const ops::Manager*, PlotCoord) const;
+
+protected:
+    bool CheckTargets(const ops::Manager&, const ops::Operation&) const;
+};
+
+struct SpyCounterspy : SpyBaseHandler {
+    explicit SpyCounterspy(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyCounterspy> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    std::shared_ptr<ops::Parameters> MakeParameters() const override;
+    unit_operations::SingleLocation* EditParameters(ops::Parameters*) const;
+    const unit_operations::SingleLocation* GetParameters(const ops::Parameters*) const;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    bool TurnStartCheck(ops::Manager*) const override;
+    Id GetTimeToComplete(const ops::Manager&) const override;
+    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+    bool Deactivate(ops::Manager&, const ops::Node&) const override;
+    virtual void ResolveOperation(ops::Manager*) const;
+    [[nodiscard]] bool IsValidTeleportDestination(const ops::Manager*, PlotCoord) const;
+
+protected:
+    bool CheckTargets(const ops::Manager&, const ops::Operation&, PlotCoord origin, bool expansion) const;
 };
 
 namespace xp1 {
@@ -287,6 +365,27 @@ struct SpyStealTechBoost final : spy_operations::SpyStealTechBoost {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     Id BestBoostToSteal(Id owner, Id target) const override;
+};
+
+struct SpyTravelNewCity final : spy_operations::SpyTravelNewCity {
+    explicit SpyTravelNewCity(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyTravelNewCity> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    bool IsValidTeleportDestination(const ops::Manager*, PlotCoord) const override;
+};
+
+struct SpyCounterspy final : spy_operations::SpyCounterspy {
+    explicit SpyCounterspy(World&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const Registry&);
+    static std::unique_ptr<SpyCounterspy> Create(World&);
+    static bool Register(Registry&, World&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 };
 
 } // namespace xp1

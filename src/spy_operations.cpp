@@ -767,19 +767,21 @@ xp1::SpyStealTechBoost::SpyStealTechBoost(World& state) : spy_operations::SpySte
 Hash xp1::SpyStealTechBoost::GetOperationHash() { return 0xd8687469; }
 
 namespace {
-constexpr Hash counterspy = 0x886ffcd1;
-
 const DistrictProduction& district_manager(const found_city::Record& city) {
     if (const auto* districts = city.queue.effects.districts) return *districts;
     throw std::invalid_argument("missing spy target districts");
 }
 
-bool has_district(const found_city::Record& city, Id type) {
-    const auto& manager = district_manager(city);
+plot_yield::CityState district_view(const found_city::Record& city, const DistrictProduction& manager) {
     plot_yield::CityState view{city.key};
     for (const auto* district : manager.districts)
         view.districts.push_back(district ? &district->state : nullptr);
-    return view.HasDistrict(manager.world.defs, type, true, true);
+    return view;
+}
+
+bool has_district(const found_city::Record& city, Id type) {
+    const auto& manager = district_manager(city);
+    return district_view(city, manager).HasDistrict(manager.world.defs, type, true, true);
 }
 
 const found_city::Record* current_city(const World& world, const ops::Manager& actor) {
@@ -846,10 +848,10 @@ UnitEspionage* World::GetCounterSpy(PlotCoord where) {
         if (queue.IsDelayedDeath() || !IsSpy(roster.types.at(unit.type))) continue;
         const auto* origin = tile(*this, queue.location);
         if (!origin || !queue.HasPendingOperations() ||
-            queue.queue.front().runtime_id != registry.GetHandlerIDFromHash(counterspy)) continue;
+            queue.queue.front().runtime_id != SpyCounterspy::GetOperationType(registry)) continue;
         auto& state = units.at(plot->owner).at(id);
         if (distance(*this, where, queue.location) < 2 ||
-            (state.counterspy_entire_city && teleport_operations::GetOwningCity(*origin) ==
+            (state.IsCounterspyEntireCity() && teleport_operations::GetOwningCity(*origin) ==
                                              teleport_operations::GetOwningCity(*plot))) return &state;
     }
     return nullptr;
@@ -879,8 +881,8 @@ Id World::ComputeNeededDieRoll(Hash operation, const ops::Manager& actor,
     if (counter) {
         const auto& xp = counter->spy.experience;
         Hash level = xp.GetLevel();
-        if (counter->adjacent_level_boost > 0 && distance(*this, where, xp.unit.operations.location) < 2)
-            level += counter->adjacent_level_boost;
+        const auto boost = counter->GetCounterSpyAdjacentLevelBoost();
+        if (boost > 0 && distance(*this, where, xp.unit.operations.location) < 2) level += boost;
         bonus -= def.enemy_change;
         bonus -= counter->GetEspionageBonus(operation, false);
         bonus -= (level - 1) * def.enemy_level_change;
@@ -1030,7 +1032,7 @@ void World::RewardCounterSpy(Hash /*operation*/, Id /*result*/, ops::Manager& ac
     actor.SetActivityType(ops::awake);
     const auto& xp = unit(actor).spy.experience;
     players.at(actor.context.owner).AddSpyMission(types, actor.context.turn, xp.unit.citizen_name,
-        registry.GetHandlerIDFromHash(counterspy), city->key, plot->index, 5, xp.GetLevel(), -1);
+        SpyCounterspy::GetOperationType(registry), city->key, plot->index, 5, xp.GetLevel(), -1);
     actor.Send({ops::EventType(0xfa75d2aa)});
     notify(*this, actor, 0xdd8850e6, true);
 }
@@ -1479,6 +1481,512 @@ Id SpyStealTechBoost::GetTimeToComplete(const ops::Manager& actor) const {
 // Linux XP2 RVA 0x2db5840
 bool SpyStealTechBoost::Deactivate(ops::Manager& actor, const ops::Node& node) const {
     deactivate_district(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+// Linux XP2 RVA 0x2704970
+Id Types::GetTravelTime(Id district) const { return district_travel.at(district); }
+
+// Linux XP2 RVA 0x24223c0
+void UnitEspionage::ChangeEstablishInCityTimeReduction(Id delta) {
+    establish_reduction = Id(Hash(establish_reduction) + delta);
+}
+
+// Linux XP2 RVA 0x2bea440
+Id UnitEspionage::GetEstablishInCityTimeReduction() const { return establish_reduction; }
+
+// Linux XP2 RVA 0x242cc80
+void UnitEspionage::ChangeCounterSpyAdjacentLevelBoost(Id delta) {
+    adjacent_level_boost = Id(Hash(adjacent_level_boost) + delta);
+}
+
+// Linux XP2 RVA 0x2bea390
+Id UnitEspionage::GetCounterSpyAdjacentLevelBoost() const { return adjacent_level_boost; }
+
+// Linux XP2 RVA 0x242cca0
+void UnitEspionage::SetCounterSpyEntireCity(bool value) { counterspy_entire_city = value; }
+
+// Linux XP2 RVA 0x2bea160
+bool UnitEspionage::IsCounterspyEntireCity() const { return counterspy_entire_city; }
+
+// Linux XP2 RVA 0x2354270
+bool AdjustSpyEstablishTime::Initialize(Id reduction_percent_q8) {
+    reduction = reduction_percent_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2354310
+bool AdjustSpyEstablishTime::Apply(UnitEspionage& unit) const {
+    unit.ChangeEstablishInCityTimeReduction(reduction);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354330
+bool AdjustSpyEstablishTime::Remove(UnitEspionage& unit) const {
+    unit.ChangeEstablishInCityTimeReduction(Id(0u - reduction));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6c40
+bool AdjustSpyCounterspyAdjacentLevelBoost::Initialize(Id amount_q8) {
+    amount = amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6ce0
+bool AdjustSpyCounterspyAdjacentLevelBoost::Apply(UnitEspionage& unit) const {
+    unit.ChangeCounterSpyAdjacentLevelBoost(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6d00
+bool AdjustSpyCounterspyAdjacentLevelBoost::Remove(UnitEspionage& unit) const {
+    unit.ChangeCounterSpyAdjacentLevelBoost(Id(0u - amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6d40
+bool AdjustSpyCounterspyEntireCity::Initialize(bool entire_city) {
+    enabled = entire_city;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6dc0
+bool AdjustSpyCounterspyEntireCity::Apply(UnitEspionage& unit) const {
+    unit.SetCounterSpyEntireCity(enabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6de0
+bool AdjustSpyCounterspyEntireCity::Remove(UnitEspionage& unit) const {
+    unit.SetCounterSpyEntireCity(!enabled);
+    return true;
+}
+
+// Linux XP2 RVA 0x2be99f0
+Id World::GetTravelTime(const ops::Manager*, const found_city::Record* city) const {
+    Id turns = 100;
+    if (city) {
+        const auto& manager = district_manager(*city);
+        const auto view = district_view(*city, manager);
+        const auto& defs = manager.world.defs;
+        for (Hash i = 0; i < defs.districts.size(); ++i) {
+            if (!view.HasDistrict(defs, i, true, true)) continue;
+            const auto time = types.GetTravelTime(i);
+            if (time >= 0) turns = std::min(turns, time);
+        }
+    }
+    return AdjustWholeForGameSpeed(grants(*this).economic, turns);
+}
+
+// Linux XP2 RVA 0x2be9ab0
+Id World::GetEstablishInCityTime(const ops::Manager* actor, const found_city::Record* city) const {
+    if (!actor || !city || actor->context.owner == city->key.owner) return 0;
+    const auto* def = types.definitions.Find(SpyTravelNewCity::GetOperationHash());
+    if (!def) return 0;
+    auto turns = types.GetTurns(def->GetCollectionIndex());
+    const auto& state = units.at(actor->context.owner).at(actor->context.unit_id);
+    const auto reduction = std::min(100, state.GetEstablishInCityTimeReduction());
+    if (reduction > 0) turns = Id((100u - reduction) * Hash(turns)) / 100;
+    return AdjustWholeForGameSpeed(grants(*this).economic, turns);
+}
+
+// Linux XP2 RVA 0x2db58f0
+bool SpyTravelNewCity::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2db5920
+std::unique_ptr<SpyTravelNewCity> SpyTravelNewCity::Create(World& world) {
+    return std::make_unique<SpyTravelNewCity>(world);
+}
+
+// Linux XP2 RVA 0x2db5990
+Id SpyTravelNewCity::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2db59c0
+SpyTravelNewCity::SpyTravelNewCity(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2db6360
+Hash SpyTravelNewCity::GetOperationHash() { return 0xb2cca377; }
+
+// Linux XP2 RVA 0x2dc15e0
+bool xp1::SpyTravelNewCity::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dc1610
+std::unique_ptr<xp1::SpyTravelNewCity> xp1::SpyTravelNewCity::Create(World& world) {
+    return std::make_unique<SpyTravelNewCity>(world);
+}
+
+// Linux XP2 RVA 0x2dc1680
+Id xp1::SpyTravelNewCity::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc16b0
+xp1::SpyTravelNewCity::SpyTravelNewCity(World& state) : spy_operations::SpyTravelNewCity(state) {}
+
+// Linux XP2 RVA 0x2dc1be0
+Hash xp1::SpyTravelNewCity::GetOperationHash() { return 0xb2cca377; }
+
+// Linux XP2 RVA 0x2db5ff0
+std::shared_ptr<ops::Parameters> SpyTravelNewCity::MakeParameters() const {
+    return std::make_shared<unit_operations::SingleLocation>();
+}
+
+// Linux XP2 RVA 0x2db6390
+unit_operations::SingleLocation* SpyTravelNewCity::EditParameters(ops::Parameters* params) const {
+    return dynamic_cast<unit_operations::SingleLocation*>(params);
+}
+
+// Linux XP2 RVA 0x2db63a0
+const unit_operations::SingleLocation* SpyTravelNewCity::GetParameters(const ops::Parameters* params) const {
+    return dynamic_cast<const unit_operations::SingleLocation*>(params);
+}
+
+// Linux XP2 RVA 0x2dadb30
+bool SpyCounterspy::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dadb60
+std::unique_ptr<SpyCounterspy> SpyCounterspy::Create(World& world) {
+    return std::make_unique<SpyCounterspy>(world);
+}
+
+// Linux XP2 RVA 0x2dadbd0
+Id SpyCounterspy::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dadc00
+SpyCounterspy::SpyCounterspy(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2dae570
+Hash SpyCounterspy::GetOperationHash() { return 0x886ffcd1; }
+
+// Linux XP2 RVA 0x2dba570
+bool xp1::SpyCounterspy::Register(Registry& registry, World& world) {
+    return registry.Register(Create(world));
+}
+
+// Linux XP2 RVA 0x2dba5a0
+std::unique_ptr<xp1::SpyCounterspy> xp1::SpyCounterspy::Create(World& world) {
+    return std::make_unique<SpyCounterspy>(world);
+}
+
+// Linux XP2 RVA 0x2dba610
+Id xp1::SpyCounterspy::GetOperationType(const Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dba640
+xp1::SpyCounterspy::SpyCounterspy(World& state) : spy_operations::SpyCounterspy(state) {}
+
+// Linux XP2 RVA 0x2dbaa20
+Hash xp1::SpyCounterspy::GetOperationHash() { return 0x886ffcd1; }
+
+// Linux XP2 RVA 0x2dae0e0
+std::shared_ptr<ops::Parameters> SpyCounterspy::MakeParameters() const {
+    return std::make_shared<unit_operations::SingleLocation>();
+}
+
+// Linux XP2 RVA 0x2dae5c0
+unit_operations::SingleLocation* SpyCounterspy::EditParameters(ops::Parameters* params) const {
+    return dynamic_cast<unit_operations::SingleLocation*>(params);
+}
+
+// Linux XP2 RVA 0x2dae5d0
+const unit_operations::SingleLocation* SpyCounterspy::GetParameters(const ops::Parameters* params) const {
+    return dynamic_cast<const unit_operations::SingleLocation*>(params);
+}
+
+namespace {
+bool valid_placement(const World& world, const ops::Manager& actor, PlotCoord target) {
+    if (actor.moves && actor.moves->validate)
+        return actor.moves->validate(actor.unit, target, 1, nullptr, INT32_MAX, {}) == 1;
+    return world.placement.placement(actor).IsValidLocation(actor.unit, target, 1) == 1;
+}
+
+bool travel_destination(const SpyTravelNewCity& handler, const ops::Manager* actor,
+                        PlotCoord target, bool allow_minor) {
+    if (!actor || !target.IsValid() || !handler.CanUnitEverTeleport(actor)) return false;
+    const auto& world = handler.world;
+    const auto* city = world.placement.GetCityAt(target);
+    if (!city) return false;
+    const auto& slots = world.contacts.game.config.slots;
+    const auto& other = slots.at(city->key.owner);
+    const bool eligible = other.IsMajor() || (allow_minor && other.level == contact::minor);
+    // These branches return immediately, before comparing locations or validating placement.
+    if (city->key.owner == actor->context.owner || other.team == -1) return true;
+    const auto team = slots.at(actor->context.owner).team;
+    if (team == -1) return true;
+    return other.team != team && eligible && city->identity.location != actor->operations.location &&
+           valid_placement(world, *actor, target);
+}
+
+bool travel_origin(const World& world, const ops::Manager& actor, std::optional<PlotCoord> origin) {
+    if (!actor.unit.CanMove() || !origin) return false;
+    const auto* plot = tile(world, *origin);
+    return plot && teleport_operations::IsCity(*plot, plots(world).defs);
+}
+
+bool counter_origin(const World& world, const ops::Manager& actor,
+                    std::optional<PlotCoord> origin, bool expansion) {
+    const auto& types = grants(world).types;
+    if (Hash(actor.unit.type) < types.size() && !IsSpy(types[actor.unit.type])) return false;
+    if (!origin || !origin->IsValid()) return false;
+    const auto* plot = tile(world, *origin);
+    if (!plot || !teleport_operations::IsCity(*plot, plots(world).defs) ||
+        (expansion && GetOperation(actor.operations) != -1) || plot->owner != actor.context.owner)
+        return false;
+    const auto* current = tile(world, actor.operations.location);
+    return current && teleport_operations::IsCity(*current, plots(world).defs);
+}
+
+bool publish_targets(World& world, std::vector<Hash> targets) {
+    if (targets.empty()) return false;
+    *world.target_plots = std::move(targets);
+    return true;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2db62a0
+bool SpyTravelNewCity::MakeRequest(const Registry& registry, PlotCoord location, ops::Request& out) {
+    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
+    if (!handler) return false;
+    out.runtime_id = handler->GetType();
+    out.parameters = handler->MakeParameters();
+    dynamic_cast<unit_operations::SingleLocation&>(*out.parameters).SetAsLocation(location.x, location.y);
+    return true;
+}
+
+// Linux XP2 RVA 0x2db6080
+bool SpyTravelNewCity::CanUnitEverTeleport(const ops::Manager* actor) const {
+    const auto& types = grants(world).types;
+    return actor && Hash(actor->unit.type) < types.size() && IsSpy(types[actor->unit.type]);
+}
+
+// Linux XP2 RVA 0x2db60d0
+bool SpyTravelNewCity::IsValidTeleportDestination(const ops::Manager* actor, PlotCoord target) const {
+    return travel_destination(*this, actor, target, false);
+}
+
+// Linux XP2 RVA 0x2dc1a00
+bool xp1::SpyTravelNewCity::IsValidTeleportDestination(const ops::Manager* actor, PlotCoord target) const {
+    return travel_destination(*this, actor, target, true);
+}
+
+bool SpyTravelNewCity::CheckTargets(const ops::Manager& actor, const ops::Operation& order) const {
+    const auto* params = GetParameters(order.parameters.get());
+    const auto dest = params ? params->AsLocation() : initialization::invalid;
+    if (dest.IsValid()) {
+        const auto* plot = tile(world, dest);
+        return plot && plot->owner != -1 && !allied(world, plot->owner, actor.context.owner) &&
+               IsValidTeleportDestination(&actor, dest);
+    }
+    if (!world.target_plots) return false;
+    const auto& game = grants(world).game;
+    std::vector<Hash> targets;
+    for (const auto owner : game.lists.alive) {
+        for (const auto id : game.players.at(owner).city_order) {
+            const auto* city = world.placement.GetCity(owner, id);
+            if (!city) continue;
+            const auto* plot = plots(world).map.GetPlot(city->identity.location);
+            if (plot && IsValidTeleportDestination(&actor, plot->location)) targets.push_back(plot->index);
+        }
+    }
+    return publish_targets(world, std::move(targets));
+}
+
+// Linux XP2 RVA 0x2db59f0
+bool SpyTravelNewCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
+        std::optional<PlotCoord> origin, bool visible_only) const {
+    if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
+    return visible_only || (travel_origin(world, actor, origin) && CheckTargets(actor, order));
+}
+
+// Linux XP2 RVA 0x2dc16e0
+bool xp1::SpyTravelNewCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
+        std::optional<PlotCoord> origin, bool visible_only) const {
+    if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
+    return visible_only || (travel_origin(world, actor, origin) && GetOperation(actor.operations) == -1 &&
+                            CheckTargets(actor, order));
+}
+
+// Linux XP2 RVA 0x2db5d00
+void SpyTravelNewCity::Start(ops::Manager& actor, const ops::Node& node, ops::StartData&) const {
+    const auto* params = GetParameters(node.parameters.get());
+    if (!params) return;
+    const auto dest = params->AsLocation();
+    if (!dest.IsValid()) return;
+    const auto* city = world.placement.GetCityAt(dest);
+    if (!city) return;
+    const auto previous = plot_owner(world, actor);
+    const auto travel = world.GetTravelTime(&actor, city);
+    const auto establish = world.GetEstablishInCityTime(&actor, city);
+    auto& spy = world.unit(actor).spy;
+    const auto type = grants(world).types.at(spy.experience.unit.type).hash;
+    const auto arrival = Id(Hash(actor.context.turn) + travel + establish);
+    world.players.at(actor.context.owner).MoveSpyOffMap(spy, type, arrival, dest);
+    visibility(world, actor, previous);
+    actor.Send({ops::EventType::started, GetHash()});
+}
+
+// Linux XP2 RVA 0x2db5e50
+bool SpyTravelNewCity::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    const auto* city = current_city(world, *actor);
+    if (!city) return false;
+    if (allied(world, actor->context.owner, city->key.owner)) {
+        world.AbortMission(GetHash(), *actor);
+        return true;
+    }
+    auto& state = world.unit(*actor);
+    if (state.GetOperationEndTurn() > actor->context.turn) return false;
+    world.placement.SetUnit(*actor, state.GetOperationEndDestination(), 0, 0);
+    end_mission(state);
+    state.SetOperationEndDestination(initialization::invalid);
+    finish_moves(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2db5fc0
+Id SpyTravelNewCity::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2dae3f0
+bool SpyCounterspy::IsValidTeleportDestination(const ops::Manager* actor, PlotCoord target) const {
+    if (!actor || !target.IsValid()) return false;
+    const auto& districts = world.placement.districts;
+    const auto* location = districts.map.GetPlot(target);
+    if (!location || Hash(location->index) >= districts.plots.size()) return false;
+    const auto* district = districts.GetDistrictAt(target);
+    if (!district) return false;
+    const auto* origin = tile(world, actor->operations.location);
+    const auto& rules = plots(world);
+    const auto& site = rules.plots.at(district->plot);
+    // The district's owning city ID is mirrored by its plot in the placement view.
+    if (!origin || site.city_id != teleport_operations::GetOwningCity(*origin).id ||
+        site.wonder != -1 || !site.district || rules.defs.districts.at(site.GetDistrictType()).internal_only)
+        return false;
+    return valid_placement(world, *actor, target);
+}
+
+bool SpyCounterspy::CheckTargets(const ops::Manager& actor, const ops::Operation& order,
+                                 PlotCoord origin, bool expansion) const {
+    const auto* params = GetParameters(order.parameters.get());
+    const auto dest = params ? params->AsLocation() : initialization::invalid;
+    if (dest.IsValid()) return IsValidTeleportDestination(&actor, dest);
+    if (!world.target_plots) return false;
+    const auto* city = world.placement.GetCityAt(origin);
+    if (!city) return false;
+    const auto& manager = district_manager(*city);
+    const auto& rules = manager.world;
+    std::vector<Hash> targets;
+    for (const auto* district : manager.districts) {
+        if (!district || rules.plots.at(district->plot).wonder != -1 || !district->state.complete ||
+            manager.IsContaminated(district->GetType())) continue;
+        if (expansion && world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner,
+                xp1::SpyCounterspy::GetOperationType(world.registry), district->GetLocation(rules.map)))
+            continue;
+        if (!rules.defs.districts.at(district->GetType()).internal_only) targets.push_back(district->plot);
+    }
+    return publish_targets(world, std::move(targets));
+}
+
+// Linux XP2 RVA 0x2dadc30
+bool SpyCounterspy::CanStart(const ops::Manager& actor, const ops::Operation& order,
+        std::optional<PlotCoord> origin, bool visible_only) const {
+    if (!counter_origin(world, actor, origin, false)) return false;
+    return visible_only || CheckTargets(actor, order, *origin, false);
+}
+
+// Linux XP2 RVA 0x2dba670
+bool xp1::SpyCounterspy::CanStart(const ops::Manager& actor, const ops::Operation& order,
+        std::optional<PlotCoord> origin, bool visible_only) const {
+    if (!counter_origin(world, actor, origin, true) ||
+        world.contacts.game.config.slots.at(actor.context.owner).level == contact::minor) return false;
+    return visible_only || CheckTargets(actor, order, *origin, true);
+}
+
+// Linux XP2 RVA 0x2dadf30
+void SpyCounterspy::Start(ops::Manager& actor, const ops::Node& node, ops::StartData& data) const {
+    const auto* params = GetParameters(node.parameters.get());
+    if (!params) return;
+    const auto dest = params->AsLocation();
+    if (!dest.IsValid()) return;
+    actor.Send({ops::EventType::started, GetHash()});
+    world.placement.SetUnit(actor, dest, 0, 0);
+    finish_moves(actor);
+    const auto* def = world.types.definitions.Find(GetHash());
+    if (!def) {
+        data.remove = true;
+        return;
+    }
+    const auto turns = AdjustWholeForGameSpeed(grants(world).economic,
+                                                world.types.GetTurns(def->GetCollectionIndex()));
+    auto& state = world.unit(actor);
+    state.SetOperation(GetHash());
+    state.SetOperationEndTurn(Id(Hash(actor.context.turn) + turns));
+    visibility(world, actor, plot_owner(world, actor));
+    data.action = true;
+    actor.Send({ops::EventType::started, GetHash()});
+}
+
+// Linux XP2 RVA 0x2dae170
+bool SpyCounterspy::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2dae190
+bool SpyCounterspy::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2dae1a0
+void SpyCounterspy::ResolveOperation(ops::Manager* actor) const {
+    if (!actor) return;
+    const auto* plot = plots(world).map.GetPlot(actor->operations.location);
+    if (!plot) return;
+    const auto* city = current_city(world, *actor);
+    if (city) world.JumpToCityCenter(*actor, UINT32_MAX);
+    actor->SetActivityType(ops::awake);
+    if (city) world.ResetSpyData(*actor);
+    auto& state = world.unit(*actor);
+    end_mission(state);
+    if (city) {
+        const auto& xp = state.spy.experience;
+        world.players.at(actor->context.owner).AddSpyMission(world.types, actor->context.turn,
+            xp.unit.citizen_name, GetHash(), city->key, plot->index, 5, xp.GetLevel(), -1);
+    }
+}
+
+// Linux XP2 RVA 0x2dae370
+bool SpyCounterspy::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor || world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2dae3c0
+Id SpyCounterspy::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2dae510
+bool SpyCounterspy::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    world.JumpToCityCenter(actor, UINT32_MAX);
+    actor.SetActivityType(ops::awake);
+    world.ResetSpyData(actor);
     return BaseHandler::Deactivate(actor, node);
 }
 

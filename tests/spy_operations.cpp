@@ -19,6 +19,7 @@ using namespace c6::spy_operations;
 namespace init = initialization;
 constexpr Hash gain = 0xed72b77d, listen = 0xc70c4768, unit_id = 0x10001;
 constexpr Hash sabotage = 0x09c1ecc1, siphon = 0x223eea54, steal = 0xd8687469, counter = 0x886ffcd1;
+constexpr Hash travel = 0xb2cca377;
 constexpr PlotCoord away{5, 6};
 constexpr PlotCoord here{6, 6}, invalid{-9999, -9999};
 constexpr NotificationTarget target{1, 1, unit_id};
@@ -46,8 +47,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     SpyUnit spy{xp};
     PlayerEspionage spies{1};
     unit_operations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen},
-                                             {sabotage}, {siphon}, {steal}, {counter}}};
-    Types types{definitions, {0, 9, 3, 3, 3, 3, 0}};
+                                             {sabotage}, {siphon}, {steal}, {counter}, {travel}}};
+    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7}};
     Registry registry{definitions};
     TrainingDistricts training{map, {}};
     teleport_operations::World placement{world, training};
@@ -136,6 +137,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         effects.aftermath = [](auto&, auto, auto) {};
         registry.Initialize();
         registry.RegisterAvailable({.spies = &missions});
+        xp1::SpyTravelNewCity::Register(registry, missions);
+        xp1::SpyCounterspy::Register(registry, missions);
         registry.Bind(ctx);
     }
 
@@ -149,7 +152,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     void UpdateEndTurnBlockingState(Id) override {}
     ops::Request order(Hash hash) {
         ops::Request request;
-        check(registry.MakeRequest(hash, {}, request) && !request.parameters, "parameterless request");
+        check(registry.MakeRequest(hash, {}, request) &&
+              bool(request.parameters) == (hash == counter || hash == travel),
+              "mission request parameters");
         return request;
     }
 };
@@ -195,6 +200,8 @@ void archived_registry() {
     Fixture f;
     std::vector<unit_operations::Definition> slots;
     for (Hash i = 0; i < 63; ++i) slots.push_back({0x10000000 + i});
+    slots[39].hash = counter;
+    slots[48].hash = travel;
     slots[41].hash = gain;
     slots[43].hash = listen;
     slots[45].hash = sabotage;
@@ -205,6 +212,8 @@ void archived_registry() {
     Registry registry{rows};
     registry.Initialize();
     World world{f.placement, f.contacts, types, registry, 10, 3};
+    xp1::SpyCounterspy::Register(registry, world);
+    xp1::SpyTravelNewCity::Register(registry, world);
     xp1::SpyGainSources::Register(registry, world);
     xp1::SpyListeningPost::Register(registry, world);
     xp1::SpySabotageProduction::Register(registry, world);
@@ -212,10 +221,14 @@ void archived_registry() {
     xp1::SpyStealTechBoost::Register(registry, world);
     check(registry.SlotCount() == 63 && dynamic_cast<xp1::SpyGainSources*>(registry.GetHandler(41)) &&
           dynamic_cast<xp1::SpyListeningPost*>(registry.GetHandler(43)), "archive slot and vtable identities");
-    for (auto [index, hash] : std::map<Id, Hash>{{41, gain}, {43, listen}, {45, sabotage},
+    check(dynamic_cast<xp1::SpyCounterspy*>(registry.GetHandler(39)) &&
+          dynamic_cast<xp1::SpyTravelNewCity*>(registry.GetHandler(48)), "archive assignment identities");
+    for (auto [index, hash] : std::map<Id, Hash>{{39, counter}, {48, travel}, {41, gain}, {43, listen}, {45, sabotage},
                                                {46, siphon}, {47, steal}}) {
         const auto* handler = registry.GetHandler(index);
-        check(handler->GetType() == index && handler->GetHash() == hash && !handler->MakeParameters() &&
+        const auto params = handler->MakeParameters();
+        check(handler->GetType() == index && handler->GetHash() == hash &&
+              bool(params) == (hash == counter || hash == travel) &&
               registry.GetHandlerFromHash(hash) == handler && registry.GetHandlerIDFromHash(hash) == index,
               "archive handler mapping and parameter factory");
     }
@@ -673,7 +686,6 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
               dynamic_cast<xp1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
               dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)),
               "shared registry installs district mission handlers");
-        registry.Register(std::make_unique<ops::BaseHandler>(counter));
         registry.Bind(ctx);
     }
 
@@ -1032,7 +1044,8 @@ void counterspies() {
     SpyUnit spy{xp};
     auto& state = w.units[0].try_emplace(id, spy, f.types).first->second;
     state.bonuses = {{5, false, 2}};
-    state.adjacent_level_boost = 1;
+    AdjustSpyCounterspyAdjacentLevelBoost nearby;
+    check(nearby.Initialize(256) && nearby.Apply(state), "apply adjacent promotion");
     state.nerf_all_enemies = 2;
     state.boost_all = 5;
     check(w.GetPromotionGlobalOffenseBonus(0) == 5 && w.GetPromotionGlobalDefenseBonus(0) == 2 &&
@@ -1043,7 +1056,8 @@ void counterspies() {
     remote.owner = 0;
     remote.city_id = 42;
     check(!w.GetCounterSpy(away), "remote guard inactive");
-    state.counterspy_entire_city = true;
+    AdjustSpyCounterspyEntireCity coverage;
+    check(coverage.Initialize() && coverage.Apply(state), "apply whole-city promotion");
     check(w.GetCounterSpy(away) == &state && w.ComputeNeededDieRoll(steal, f.actor, &state, away) == 19,
           "citywide guard loses adjacency bonus");
     guard.operations.delayed_death = true;
@@ -1081,6 +1095,440 @@ void counterspies() {
           f.defender.history[1].turn == 13 && guard.operations.queue.empty(),
           "queued failure resolves both spies in order");
 }
+
+constexpr PlotCoord guard_site{4, 6};
+
+struct Assignment : Fixture {
+    found_city::Record& home = cities.players[1].cities.try_emplace(8, WorkerCityID{1, 8},
+        player.religion).first->second;
+    plot_yield::DistrictState capital{0, true}, zone{1, true};
+    Id center_index = map.GetPlotIndex(away), site_index = map.GetPlotIndex(guard_site);
+    DistrictWork capital_work{capital, center_index}, site_work{zone, site_index};
+    DistrictProduction domestic{district_owner, yields, {&capital_work, &site_work}};
+    plot_yield::Plot& site = yields.plots.at(site_index);
+    std::vector<NotificationTarget> keys = std::vector<NotificationTarget>(map.GetPlotCount(),
+                                                                         ObjectPairing::invalid);
+    CaptureDistrict instances[2]{{{1, 3, 9}, center_index, 0}, {{1, 3, 10}, site_index, 0}};
+    std::vector<Hash> targets;
+
+    Assignment() {
+        config.slots[0].team = 3;
+        config.slots[1].team = 4;
+        game.lists.alive = {1, 0};
+        game.players[1].city_order = {8};
+        game.players[0].city_order = {42};
+        home.identity.location = away;
+        home.queue.effects.districts = &domestic;
+        domestic.fallout_turns = [&](Id index) { return index == site_index ? fallout : 0; };
+        auto& origin = yields.plots.at(center_index);
+        origin.owner = site.owner = 1;
+        origin.city_id = site.city_id = 8;
+        origin.district = &capital;
+        site.district = &zone;
+        for (auto& row : instances) keys.at(row.plot) = row.key;
+        training.plots = keys;
+        training.players.emplace(1, instances);
+        types.district_travel = {3, 1, 5, -1};
+        grants.types[0].hash = 0xa0bc1234;
+        rules.players[1] = {};
+        rules.definitions[0].spy = true;
+        rules.occupants = [](auto, auto) { return movement::Occupants{}; };
+        land.district_type = 0;
+        spies.city_at = [&](PlotCoord coord) -> std::optional<WorkerCityID> {
+            if (const auto* target = placement.GetCityAt(coord)) return target->key;
+            return {};
+        };
+        spies.destroy = [&](SpyUnit& unit, bool delayed, Id killer) {
+            check(&unit == &spy && delayed && killer == -1 && spies.off_map.size() == 1,
+                  "travel saves state before delayed removal");
+            cities.DelayedDestroy(&unit.experience.unit);
+        };
+    }
+
+    void relocate() {
+        placement.SetUnit(actor, away, 0, 0);
+        jumps = 0;
+        events.clear();
+        log.clear();
+    }
+
+    ops::Request request(Hash hash, PlotCoord where) {
+        ops::Request out;
+        check(registry.MakeRequest(hash, {{unit_operations::key::x, Hash(where.x)},
+            {unit_operations::key::y, Hash(where.y)}}, out) && out.parameters->target == where,
+            "assignment accepts coordinate arguments");
+        return out;
+    }
+};
+
+template<class Shared, class Active>
+void assignment_registration(Hash expected, Id index) {
+    Fixture f;
+    Registry registry{f.definitions};
+    World world{f.placement, f.contacts, f.types, registry, 10, 3};
+    Shared shared(world);
+    Active active(world);
+    check(shared.hash == expected && active.hash == expected && &active.world == &world &&
+          Shared::GetOperationHash() == expected && Active::GetOperationHash() == expected &&
+          Shared::Create(world)->GetHash() == expected && Active::Create(world)->GetHash() == expected,
+          "assignment constructors and factories");
+    check(Shared::GetOperationType(registry) == -1 && Active::GetOperationType(registry) == -1 &&
+          Shared::Register(registry, world) && Shared::GetOperationType(registry) == index &&
+          dynamic_cast<Shared*>(registry.GetHandler(index)) && Active::Register(registry, world) &&
+          Active::GetOperationType(registry) == index && dynamic_cast<Active*>(registry.GetHandler(index)),
+          "assignment registration and replacement");
+    auto params = shared.MakeParameters();
+    auto* location = dynamic_cast<unit_operations::SingleLocation*>(params.get());
+    check(location && shared.EditParameters(params.get()) == location &&
+          shared.GetParameters(params.get()) == location && location->AsLocation() == invalid &&
+          !shared.EditParameters(nullptr) && !shared.GetParameters(nullptr), "single location identity");
+}
+
+void assignment_modifiers() {
+    Fixture f;
+    auto& unit = f.state;
+    unit.ChangeEstablishInCityTimeReduction(-5);
+    unit.ChangeCounterSpyAdjacentLevelBoost(1);
+    unit.SetCounterSpyEntireCity(true);
+    check(unit.GetEstablishInCityTimeReduction() == -5 && unit.GetCounterSpyAdjacentLevelBoost() == 1 &&
+          unit.IsCounterspyEntireCity(), "independent espionage fields");
+    AdjustSpyEstablishTime timing;
+    AdjustSpyCounterspyAdjacentLevelBoost levels;
+    AdjustSpyCounterspyEntireCity area;
+    check(timing.Initialize() && !timing.reduction && levels.Initialize() && !levels.amount &&
+          area.Initialize() && area.enabled, "default modifier arguments");
+    check(timing.Initialize(30 * 256 + 255) && timing.Apply(unit) &&
+          unit.GetEstablishInCityTimeReduction() == 25 && timing.Remove(unit) &&
+          unit.GetEstablishInCityTimeReduction() == -5, "establishment modifier Q8");
+    check(levels.Initialize(-257) && levels.Apply(unit) && unit.GetCounterSpyAdjacentLevelBoost() == -1 &&
+          levels.Remove(unit) && unit.GetCounterSpyAdjacentLevelBoost() == 1, "negative level Q8");
+    check(area.Initialize(false) && area.Apply(unit) && !unit.IsCounterspyEntireCity() &&
+          area.Remove(unit) && unit.IsCounterspyEntireCity(), "remove writes inverse");
+    unit.ChangeEstablishInCityTimeReduction(INT32_MIN);
+    unit.ChangeCounterSpyAdjacentLevelBoost(INT32_MAX);
+    check(unit.GetEstablishInCityTimeReduction() == INT32_MAX - 4 &&
+          unit.GetCounterSpyAdjacentLevelBoost() == INT32_MIN, "modifier addition wraps");
+}
+
+void travel_time() {
+    Assignment f;
+    auto& w = f.missions;
+    f.grants.economic = Economic{150};
+    check(f.types.GetTravelTime(1) == 1 && w.GetTravelTime(nullptr, nullptr) == 150 &&
+          w.GetTravelTime(nullptr, &f.home) == 1 && w.GetTravelTime(&f.actor, &f.city) == 4,
+          "shortest completed travel district and default ceiling");
+    f.zone.complete = false;
+    check(w.GetTravelTime(&f.actor, &f.home) == 4, "unfinished district");
+    f.zone.complete = true;
+    f.zone.pillaged = true;
+    f.defs.districts[2].replaced_by.push_back(1);
+    f.types.district_travel = {110, -1, 0, -1};
+    check(!w.GetTravelTime(&f.actor, &f.home) && w.GetTravelTime(&f.actor, &f.city) == 150,
+          "completed replacement accepted, negatives ignored, zero allowed");
+    check(!w.GetEstablishInCityTime(nullptr, &f.city) && !w.GetEstablishInCityTime(&f.actor, nullptr) &&
+          !w.GetEstablishInCityTime(&f.actor, &f.home), "no establishment at home or missing endpoints");
+    f.state.ChangeEstablishInCityTimeReduction(-10);
+    check(w.GetEstablishInCityTime(&f.actor, &f.city) == 10, "negative reduction ignored");
+    f.state.ChangeEstablishInCityTimeReduction(35);
+    f.state.AddEspionageTimeReduction(gain, 50);
+    SpyTravelNewCity travel_handler(w);
+    SpyCounterspy guard(w);
+    check(w.GetEstablishInCityTime(&f.actor, &f.city) == 7 && travel_handler.GetTimeToComplete(f.actor) == 4 &&
+          guard.GetTimeToComplete(f.actor) == 3, "separate preview duration and establishment");
+    f.state.ChangeEstablishInCityTimeReduction(80);
+    check(!w.GetEstablishInCityTime(&f.actor, &f.city), "establishment capped at 100 percent");
+    unit_operations::Definitions empty{{}};
+    Registry registry{empty};
+    Types types{empty, {}};
+    World missing{f.placement, f.contacts, types, registry, 10, 3};
+    check(!missing.GetEstablishInCityTime(&f.actor, &f.city), "missing travel definition");
+}
+
+void travel_targets() {
+    Assignment f;
+    SpyTravelNewCity base(f.missions);
+    xp1::SpyTravelNewCity active(f.missions);
+    Registry absent{f.definitions};
+    ops::Request order;
+    order.runtime_id = 99;
+    check(!base.MakeRequest(absent, here, order) && order.runtime_id == 99 &&
+          base.MakeRequest(f.registry, here, order) && order.runtime_id == 7 &&
+          order.parameters->target == here, "travel request needs a handler");
+    check(!base.CanUnitEverTeleport(nullptr) && base.CanUnitEverTeleport(&f.actor) &&
+          !base.IsValidTeleportDestination(nullptr, here) && !active.IsValidTeleportDestination(&f.actor, invalid)
+          && !active.IsValidTeleportDestination(&f.actor, guard_site) &&
+          !active.IsValidTeleportDestination(&f.actor, here), "city and location checks");
+    f.mover.type = 1;
+    check(!base.CanUnitEverTeleport(&f.actor) && !active.CanStart(f.actor, order, here, true),
+          "non-spy travel");
+    f.mover.type = -1;
+    check(!base.CanUnitEverTeleport(&f.actor), "missing spy type");
+    f.mover.type = 0;
+    f.relocate();
+    check(base.CanStart(f.actor, order, away, false) && active.CanStart(f.actor, order, away, false) &&
+          !base.CanStart(f.actor, order, guard_site, false), "travel from a city");
+    f.land.impassable = true;
+    check(!active.IsValidTeleportDestination(&f.actor, here) &&
+          active.IsValidTeleportDestination(&f.actor, away), "home bypasses placement and distance");
+    f.config.slots[0].team = -1;
+    check(base.IsValidTeleportDestination(&f.actor, here), "unassigned team bypass");
+    f.config.slots[0].team = 4;
+    f.land.impassable = false;
+    check(!active.CanStart(f.actor, order, away, false), "same team foreign city");
+    f.config.slots[0].team = 3;
+    f.config.slots[0].level = contact::minor;
+    check(!base.IsValidTeleportDestination(&f.actor, here) &&
+          active.IsValidTeleportDestination(&f.actor, here), "XP1 permits minor destinations");
+    f.config.slots[0].level = init::barbarian;
+    check(!active.IsValidTeleportDestination(&f.actor, here), "unrecognized civilization level");
+    f.config.slots[0].level = init::major;
+    f.relations.SetIsAllied(1, 0, 0, 10);
+    check(!active.CanStart(f.actor, order, away, false) && !base.CanStart(f.actor, order, away, false) &&
+          !active.CanStart(f.actor, {}, away, false), "alliance and missing result map");
+    f.missions.target_plots = &f.targets;
+    check(active.CanStart(f.actor, {}, away, false) &&
+          f.targets == std::vector<Hash>{Hash(f.center_index), Hash(f.p->index)},
+          "travel list follows alive order and does not check alliance");
+    f.game.lists.alive.clear();
+    check(!base.CanStart(f.actor, {}, away, false) && f.targets.size() == 2, "empty preserves outputs");
+    f.relations.SetIsAllied(1, 0, -1, -1);
+    f.state.SetOperation(gain);
+    check(!active.CanStart(f.actor, order, away, false) && base.CanStart(f.actor, order, away, false),
+          "only XP1 requires idle spy");
+    f.state.SetOperation(UINT32_MAX);
+    f.mover.remaining_q8 = 0;
+    check(!base.CanStart(f.actor, order, away, false) && active.CanStart(f.actor, order, {}, true),
+          "preview bypasses movement and origin");
+    f.operations.location = invalid;
+    check(!active.CanStart(f.actor, order, away, true) && !f.gameplay.GetCallCount(), "off-map rejected");
+}
+
+void travel_assignment() {
+    Assignment f;
+    SpyTravelNewCity handler(f.missions);
+    ops::StartData data;
+    handler.Start(f.actor, {f.request(travel, invalid)}, data);
+    handler.Start(f.actor, {f.request(travel, guard_site)}, data);
+    check(!data.action && !data.remove && f.events.empty() && f.spies.off_map.empty(),
+          "invalid or missing city leaves travel unchanged");
+    f.diplomacy[1].SetVisibilityOn(0, 2, f.relations);
+    f.log.clear();
+    handler.Start(f.actor, {f.request(travel, away)}, data);
+    check(!data.action && !data.remove && f.spies.off_map.at(0).return_turn == 11 &&
+          f.spies.off_map[0].destination_owner == 1 && f.operations.location == invalid &&
+          f.operations.IsDelayedDeath() && f.grants.layer_zero_counts[f.p->index] == 0 &&
+          f.log == std::vector<Hash>{0x3b09d4be, Hash(ops::EventType::started)} &&
+          f.events.back() == ops::Event{ops::EventType::started, travel},
+          "home travel saves only travel time then removes, refreshes visibility and reports");
+
+    Assignment route;
+    route.relocate();
+    route.grants.economic = Economic{150};
+    route.state.ChangeEstablishInCityTimeReduction(25);
+    route.xp.points = 9;
+    route.spy.controller = 23;
+    check(route.actor.Execute(route.request(travel, here)) == ops::Result::started &&
+          route.operations.IsDelayedDeath() && route.operations.espionage_operation == -1 &&
+          route.spies.off_map.size() == 1 && !route.state.end_turn, "queued travel leaves the map");
+    const auto& saved = route.spies.off_map.front();
+    check(saved.type_hash == 0xa0bc1234 && saved.name == 38 && saved.experience == 9 && saved.level == 2 &&
+          saved.controller == 23 && saved.previous_id == unit_id && saved.destination == here &&
+          saved.destination_owner == 0 && saved.return_turn == 21, "travel and establishment scaled separately");
+    auto& replacement = route.player.units.try_emplace(37, 1, 0, 37).first->second;
+    bool ready = false, notify = false;
+    UnitExperience xp{replacement, replacement.health, route.promotions, ready, notify};
+    SpyUnit returned{xp};
+    int arrivals = 0;
+    route.spies.init_unit = [&](Id owner, PlotCoord where, Hash type, bool flag) {
+        check(owner == 1 && where == here && type == 0xa0bc1234 && flag, "return placement inputs");
+        ++arrivals;
+        return &returned;
+    };
+    route.spies.TurnStartReturnSpies(20);
+    check(!arrivals && route.spies.off_map.size() == 1, "return waits until scheduled turn");
+    route.spies.TurnStartReturnSpies(21);
+    check(arrivals == 1 && route.spies.off_map.empty() && replacement.citizen_name == 38 &&
+          xp.GetLevel() == 2 && xp.GetExperiencePoints() == 9 && !route.gameplay.GetCallCount() &&
+          route.gameplay.GetSeed() == 917, "return restores experience without a random draw");
+}
+
+void travel_turn_start() {
+    Assignment f;
+    SpyTravelNewCity handler(f.missions);
+    f.state.SetOperation(travel);
+    f.state.SetOperationEndTurn(11);
+    f.state.SetOperationEndDestination(away);
+    f.state.SetEscapeRoute(8);
+    check(!handler.TurnStartCheck(nullptr) && !handler.TurnStartCheck(&f.actor), "travel before deadline");
+    f.ctx.turn = 11;
+    f.plot.city_id = 99;
+    check(!handler.TurnStartCheck(&f.actor) && !f.jumps, "missing origin city waits");
+    f.plot.city_id = 42;
+    check(handler.TurnStartCheck(&f.actor) && f.jumps == 1 && f.operations.location == away &&
+          f.group.location == away && !f.mover.CanMove() && f.operations.espionage_operation == -1 &&
+          f.state.destination == invalid && !f.state.end_turn && f.state.escape_route == 8,
+          "deployed travel completes in place and only clears its own fields");
+    Assignment interrupted;
+    SpyTravelNewCity other(interrupted.missions);
+    interrupted.relations.SetIsAllied(1, 0, 0, 10);
+    interrupted.state.SetOperationEndTurn(20);
+    check(other.TurnStartCheck(&interrupted.actor) && interrupted.notices.size() == 1 &&
+          interrupted.notices[0].type == PlayerEspionage::mission_aborted &&
+          !interrupted.state.end_turn, "alliance abort precedes deadline");
+}
+
+void counter_targets() {
+    Assignment f;
+    SpyCounterspy base(f.missions);
+    xp1::SpyCounterspy active(f.missions);
+    const auto order = f.request(counter, guard_site);
+    check(!active.CanStart(nullptr, order, away, true) && !base.CanStart(f.actor, order, here, true) &&
+          !base.IsValidTeleportDestination(nullptr, guard_site) &&
+          !base.IsValidTeleportDestination(&f.actor, invalid) &&
+          !base.IsValidTeleportDestination(&f.actor, guard_site), "foreign origin and wrong city ID");
+    f.relocate();
+    check(active.CanStart(f.actor, order, away, false) && base.CanStart(f.actor, order, away, false) &&
+          !active.CanStart(f.actor, {}, away, false) && active.CanStart(f.actor, {}, away, true),
+          "own city, explicit district or preview");
+    f.mover.remaining_q8 = 0;
+    check(active.CanStart(f.actor, order, away, false), "counterspy has no movement check");
+    f.mover.type = 1;
+    check(!active.CanStart(f.actor, order, away, true), "non-spy rejected");
+    f.mover.type = 0;
+    f.operations.location = guard_site;
+    check(!base.CanStart(f.actor, order, away, true), "unit itself must occupy a city");
+    f.operations.location = away;
+    f.state.SetOperation(steal);
+    check(!active.CanStart(f.actor, order, away, true) && base.CanStart(f.actor, order, away, true),
+          "XP1 idle check precedes preview");
+    f.state.SetOperation(UINT32_MAX);
+    f.config.slots[1].level = contact::minor;
+    check(!active.CanStart(f.actor, order, away, true) && base.CanStart(f.actor, order, away, true),
+          "XP1 minor owner check");
+    f.config.slots[1].level = init::major;
+    f.missions.target_plots = &f.targets;
+    auto listed = [&] {
+        check(active.CanStart(f.actor, {}, away, false), "city center available");
+        return f.targets.size() == 2;
+    };
+    check(listed() && f.targets == std::vector<Hash>{Hash(f.center_index), Hash(f.site_index)},
+          "ordered district targets");
+    f.zone.complete = false;
+    check(!listed() && active.CanStart(f.actor, order, away, false), "completion only checked for list");
+    f.zone.complete = true;
+    f.fallout = 2;
+    check(!listed() && active.CanStart(f.actor, order, away, false), "fallout only checked for list");
+    f.fallout = 0;
+    f.site.wonder = 1;
+    check(!listed() && !base.IsValidTeleportDestination(&f.actor, guard_site), "wonder excluded");
+    f.site.wonder = -1;
+    f.defs.districts[1].internal_only = true;
+    check(!listed() && !active.CanStart(f.actor, order, away, false), "internal district excluded");
+    f.defs.districts[1].internal_only = false;
+    f.land.impassable = true;
+    check(listed() && !base.CanStart(f.actor, order, away, false), "placement only checked for explicit order");
+    f.land.impassable = false;
+    auto& peer = f.player.units.try_emplace(11, 1, 0, 11).first->second;
+    peer.operations.location = guard_site;
+    peer.operations.espionage_operation = 6;
+    check(!listed() && active.CanStart(f.actor, order, away, false) &&
+          base.CanStart(f.actor, {}, away, false) && f.targets.size() == 2,
+          "XP1 filters duplicates only when enumerating");
+    f.capital.complete = false;
+    check(!active.CanStart(f.actor, {}, away, false) && f.targets.size() == 2, "empty output left untouched");
+    f.site.city_id = 77;
+    check(f.actor.Execute(order) == ops::Result::rejected_retained && f.operations.queue.size() == 1 &&
+          !f.jumps && f.spies.history.empty() && !f.state.end_turn, "moved unit keeps a rejected order");
+    f.mover.remaining_q8 = f.formation.remaining_q8 = 512;
+    check(f.actor.Activate() == ops::Result::rejected_removed && f.operations.queue.empty() &&
+          f.operations.location == away && f.jumps == 1 && f.state.end_turn == 0 && !f.gameplay.GetCallCount(),
+          "bad district rejected through queue");
+}
+
+void counter_assignment() {
+    Assignment f;
+    f.relocate();
+    f.grants.economic = Economic{150};
+    f.state.AddEspionageTimeReduction(gain, 50);
+    SpyCounterspy guard(f.missions);
+    ops::StartData start;
+    guard.Start(f.actor, {f.request(counter, invalid)}, start);
+    check(!start.action && !start.remove && !f.jumps && f.events.empty(), "invalid assignment no-op");
+    const ops::Node node{f.request(counter, guard_site)};
+    f.operations.queue.push_back(node);
+    f.moves.ordinary.report_move = [&](auto&, auto) {
+        if (!f.jumps) check(f.events == std::vector<ops::Event>{{ops::EventType::started, counter}} &&
+                           f.mover.CanMove(), "first report precedes placement and movement charge");
+        ++f.jumps;
+    };
+    guard.Start(f.actor, node, start);
+    check(start.action && !start.remove && f.operations.location == guard_site &&
+          !f.mover.CanMove() && f.operations.espionage_operation == 6 && f.state.end_turn == 17 &&
+          f.events.size() == 2 && f.events.front() == f.events.back() &&
+          f.missions.GetCounterSpy(away) == &f.state, "counterspy actual deadline ignores reductions");
+    f.mover.remaining_q8 = f.formation.remaining_q8 = 512;
+    ops::ProcessingData data{.done = true, .action = true};
+    check(!guard.Update(f.actor, node, data) && !data.done && data.action && !f.mover.CanMove(),
+          "counterspy update consumes movement");
+    data.done = true;
+    check(guard.CheckComplete(f.actor, node, data) && !data.done && !guard.TurnStartCheck(&f.actor),
+          "assignment remains pending");
+    f.state.ChangeSiphonedGold(4);
+    f.ctx.turn = 17;
+    f.live.can_promote = true;
+    guard.ResolveOperation(&f.actor);
+    const auto& history = f.spies.history.at(0);
+    check(f.operations.location == away && f.mover.activity == ops::awake && f.state.gold == 0 &&
+          f.operations.espionage_operation == -1 && !f.state.end_turn && history.name == 38 &&
+          history.operation == 6 && history.target == 1 && history.city == 8 && history.turn == 17 &&
+          history.plot == f.site_index && history.level == 2 && history.result == 5 && history.extra == -1,
+          "resolve stores original plot and current level after reset");
+    check(!guard.Deactivate(f.actor, node) && f.jumps == 3 &&
+          f.events.back().type == ops::EventType::deactivated, "deactivation repeats center jump");
+
+    Assignment missing;
+    missing.relocate();
+    unit_operations::Definitions empty{{}};
+    Types types{empty, {}};
+    Registry registry{empty};
+    World world{missing.placement, missing.contacts, types, registry, 10, 3};
+    SpyCounterspy absent(world);
+    ops::StartData failure;
+    absent.Start(missing.actor, node, failure);
+    check(failure.remove && !failure.action && missing.events.size() == 1 && !missing.mover.CanMove() &&
+          missing.operations.location == guard_site && !missing.state.end_turn,
+          "missing definition removes after placement");
+    SpyCounterspy handler(missing.missions);
+    missing.state.SetOperation(counter);
+    missing.state.SetOperationEndTurn(30);
+    missing.state.SetEscapeRoute(2);
+    missing.site.city_id = 99;
+    handler.ResolveOperation(nullptr);
+    handler.ResolveOperation(&missing.actor);
+    check(missing.mover.activity == ops::awake && missing.operations.espionage_operation == -1 &&
+          !missing.state.end_turn && missing.state.escape_route == 2 && missing.spies.history.empty(),
+          "missing city clears only operation and deadline");
+    handler.Deactivate(missing.actor, node);
+    check(missing.kills == std::vector<Hash>{UINT32_MAX} && missing.state.escape_route == -1,
+          "deactivation delegates lost-city kill with sentinel");
+}
+
+void queued_counterspy() {
+    Assignment f;
+    f.relocate();
+    check(f.actor.Execute(f.request(counter, guard_site)) == ops::Result::continued &&
+          f.operations.queue.size() == 1 && f.state.end_turn == 15 && f.operations.location == guard_site,
+          "queued counterspy places the guard");
+    f.ctx.turn = 14;
+    f.start.TurnStartCheck(unit_id);
+    check(f.operations.queue.size() == 1 && f.spies.history.empty(), "early activation");
+    f.ctx.turn = 15;
+    f.start.TurnStartCheck(unit_id);
+    check(f.operations.queue.empty() && f.operations.location == away && f.jumps == 3 &&
+          f.spies.history.size() == 1 && !f.missions.GetCounterSpy(guard_site) &&
+          f.gameplay.GetSeed() == 917 && !f.gameplay.GetCallCount(),
+          "due activation resolves, deactivates and removes the order");
+}
 } // namespace
 
 int main() {
@@ -1107,6 +1555,16 @@ int main() {
         failures();
         casualties();
         counterspies();
+        assignment_registration<SpyTravelNewCity, xp1::SpyTravelNewCity>(travel, 7);
+        assignment_registration<SpyCounterspy, xp1::SpyCounterspy>(counter, 6);
+        assignment_modifiers();
+        travel_time();
+        travel_targets();
+        travel_assignment();
+        travel_turn_start();
+        counter_targets();
+        counter_assignment();
+        queued_counterspy();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

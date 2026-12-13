@@ -4,15 +4,17 @@
 
 ## Evidence
 
-The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations.py` identifies the Gain Sources, Sabotage Production and Siphon Funds hashes in serialized orders. The recorded `c6-re/artifacts/linux-operation-registry/native-1.json` gives these entries in a 63-slot registry. The archive test checks these five identities, forward and reverse lookups, slot count and absence of parameters. Its other definition rows are synthetic.
+The supplied Linux research in `c6-re/tools/linux/unit_wire_contracts_operations.py` identifies the Gain Sources, Sabotage Production and Siphon Funds hashes in serialized orders. The recorded `c6-re/artifacts/linux-operation-registry/native-1.json` gives these entries in a 63-slot registry. The archive test checks seven identities, forward and reverse lookups, slot count and parameter presence. Its other definition rows are synthetic. The supplied `c6-re/evidence/linux/unit-wire-contracts-operations.json` identifies single-location parameters for Counterspy and Travel to a New City.
 
 | Operation | Index | Hash | Vtable address point | Active CanStart |
 |---|---:|---|---|---|
+| Counterspy | 39 | `0x886ffcd1` | `0x3b02480` | `0x2dba670` |
 | Gain Sources | 41 | `0xed72b77d` | `0x3b028c0` | `0x2dbdf90` |
 | Listening Post | 43 | `0xc70c4768` | `0x3b02ad0` | `0x2dbe700` |
 | Sabotage Production | 45 | `0x09c1ecc1` | `0x3b02e00` | `0x2dc09d0` |
 | Siphon Funds | 46 | `0x223eea54` | `0x3b02f10` | `0x2dc0de0` |
 | Steal Tech Boost | 47 | `0xd8687469` | `0x3b03010` | `0x2dc11f0` |
+| Travel to a New City | 48 | `0xb2cca377` | `0x3b03120` | `0x2dc16e0` |
 
 The pinned Linux XP2 module's relocations place XP1 admission and shared start, update, completion, turn-start, resolution and deactivation functions in these tables. The [inventory](inventory.md) confirms dispatch through the operation manager. The remaining evidence is static disassembly and direct C++ tests with synthetic game state. There is no native gameplay trace comparison for these missions.
 
@@ -21,6 +23,26 @@ The pinned Linux XP2 module's relocations place XP1 admission and shared start, 
 Create `spy_operations::Types` from the registry's definition collection and the turns column in that same order. Supply the two global parameters for cultural dominance and source duration. The world borrows [placement](teleport_operations.md) and [contact](contact.md) managers. Use the owner's [PlayerEspionage](espionage.md) for sources, notifications and mission history. Each entry in `World::units` binds a spy to its experience and starting unit. Its operation index is the same field read by Skip Turn and teleport checks.
 
 Register `xp1::SpyGainSources` and `xp1::SpyListeningPost` with the [operation registry](unit_operations.md) before binding its contexts. Call `World::BindVisibility` to supply the contact manager's spy level, then `BindTurnStart` on each participating [UnitStart](unit_activation.md). The latter preserves an earlier fallback for other handlers. Keep the borrowed objects live, the unit and formation views synchronized, and the operation context's turn current. The `queued` and `interrupted` tests exercise this path from externally supplied orders.
+
+## Travel to a new city
+
+Register `xp1::SpyTravelNewCity` and load `Types::district_travel` in district definition order. Use `SpyTravelNewCity::MakeRequest` or the registry's coordinate arguments. Travel uses the [espionage manager](espionage.md) for destination ownership, delayed destruction and the later return. Bind its city lookup, capital, destruction and creation services to the same world.
+
+* A visibility preview requires a deployed spy. Execution also requires movement and a city origin. XP1 checks that the spy has no active mission. An explicit destination checks alliances first. Without coordinates, `World::target_plots` receives a nonempty list in living player and city order. This path omits the alliance check.
+* Both destination tests accept the spy's own cities immediately, even the current city. A missing team on either side also succeeds immediately. Other foreign cities must be on a different team, at a different location and pass placement with option 1. The base operation accepts major civilizations. XP1 adds minor civilizations.
+* At `0x2be99f0`, travel time starts at 100 and takes the smallest nonnegative travel time among completed districts, including replacements. At `0x2be9ab0`, establishment in a foreign city takes the operation's base turns reduced by a positive establishment percentage capped at 100. Truncate the percentage calculation before scaling. Scale each duration separately, then add both to the current turn. The handler's generic duration preview uses the usual espionage reductions instead.
+* Start saves the spy for return, requests delayed destruction, refreshes visibility on the previous plot owner and reports once. The unit deadline and start flags are untouched. A separate turn-start path for an already deployed spy waits for an owning city, aborts on alliance and otherwise places the spy at the stored destination when due. It clears the mission, deadline and destination and finishes moves.
+
+## Counterspy
+
+Register `xp1::SpyCounterspy` and supply the [district map](training.md) and live city district lists. Keep each district's plot, owning city ID and type synchronized. The district placement record uses the plot's city ID and district state. Supply ordinary placement services or a validation callback. Both location orders use the same optional target output as district missions.
+
+* Counterspy requires a friendly origin city and a spy on a city plot. A missing unit definition bypasses the spy flag. XP1 rejects minor owners and busy spies before a visibility preview. Neither handler checks remaining movement here.
+* An explicit order checks the target district's numeric city ID against the spy's current plot, excludes wonders and internal districts and checks placement with option 1. The target list instead scans city districts in order, excluding wonders, incomplete or contaminated districts and internal districts. XP1 also skips districts with another Counterspy mission underway. Completion, fallout and duplicate checks belong to the list path.
+* Start reports before placement and finishes moves. A missing operation definition requests removal at that point. Otherwise it sets the operation and deadline using speed-scaled base turns, refreshes visibility on the new plot owner, marks the action and reports a second time. The preview can show a shorter duration. Update spends movement and CheckComplete keeps the order queued.
+* At the deadline a guard returns to the city center, wakes, resets and records result 5 with the original plot and current level. A missing city only wakes the unit and clears operation and deadline. Deactivation repeats the jump, wake and reset and delegates to the base handler. Losing the city on that path invokes the kill boundary with the invalid operation sentinel.
+
+The three modifier effects take resolved arguments. `ReductionPercent` and `Amount` default to zero and use signed Q8 arithmetic shifts. Removal subtracts the stored integer. `EntireCity` defaults to true and removal writes the opposite flag. Modifier argument resolution and delivery remain external. The tests use the existing placement and off-map managers and verify no gameplay RNG draws for ordinary travel or guard assignment. Exceptional placement and return creation still require host services.
 
 ## Gain Sources and Listening Post
 
@@ -50,7 +72,7 @@ Start stores the operation index and deadline, jumps to the district, finishes m
 
 ### Outcomes and evidence
 
-`ComputeNeededDieRoll` at `0x2be9530` adjusts the operation's base roll for levels, mission bonuses, sources, global modifiers, spies on home territory, a counterspy, nearby intact completed districts and city defense. Supply the active defense modifiers. The first deployed defender with Counterspy at the front of its queue qualifies within one hex, or farther away with whole-city coverage in the same city. Supply that operation's registry entry and queue, with `World::manager` resolving the defender when rewarded. Counterspy order issuance is separate.
+`ComputeNeededDieRoll` at `0x2be9530` adjusts the operation's base roll for levels, mission bonuses, sources, global modifiers, spies on home territory, a counterspy, nearby intact completed districts and city defense. Supply the active defense modifiers. The first deployed defender with Counterspy at the front of its queue qualifies within one hex, or farther away with whole-city coverage in the same city. Supply that operation's registry entry and queue, with `World::manager` resolving the defender when rewarded. The [Counterspy](#counterspy) handler can populate that queue from a coordinate order.
 
 XP2 builds six weights from the 216 possible totals of three six-sided dice. For a required roll of 12, the weights are 4, 16, 36, 25, 54 and 81. One gameplay RNG call selects a weighted result in ascending order. Additional draws can occur during promotion selection or inside subscribers. The tests exercise all six outcomes and check exact seeds and call counts. The branch assignments follow the pinned XP2 jump tables at `0x2f981e0`, `0x2f983a0` and `0x2f98550`.
 

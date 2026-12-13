@@ -3,10 +3,23 @@ rva	implementation	test	status	limits
 0x20b3de0	c6::spy_operations::SpySabotageProduction::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
 0x20b3df0	c6::spy_operations::SpySiphonFunds::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
 0x20b3e00	c6::spy_operations::Types::GetTurns	tests/spy_operations.cpp registration	implemented	-
+0x2354270	c6::spy_operations::AdjustSpyEstablishTime::Initialize	tests/spy_operations.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x2354310	c6::spy_operations::AdjustSpyEstablishTime::Apply	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x2354330	c6::spy_operations::AdjustSpyEstablishTime::Remove	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x23d6c40	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Initialize	tests/spy_operations.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6ce0	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Apply	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x23d6d00	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Remove	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x23d6d40	c6::spy_operations::AdjustSpyCounterspyEntireCity::Initialize	tests/spy_operations.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6dc0	c6::spy_operations::AdjustSpyCounterspyEntireCity::Apply	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x23d6de0	c6::spy_operations::AdjustSpyCounterspyEntireCity::Remove	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x24223c0	c6::spy_operations::UnitEspionage::ChangeEstablishInCityTimeReduction	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x242cc80	c6::spy_operations::UnitEspionage::ChangeCounterSpyAdjacentLevelBoost	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x242cca0	c6::spy_operations::UnitEspionage::SetCounterSpyEntireCity	tests/spy_operations.cpp assignment_modifiers	implemented	-
 0x26ae240	c6::spy_operations::World::AwardCounterYield	tests/spy_operations.cpp casualties	implemented	Loaded yield definitions and gameplay speed. Observer text events excluded.
 0x27048d0	c6::spy_operations::UnitEspionage::GetOperationEndDestination	tests/spy_operations.cpp unit_state	implemented	-
 0x27048f0	c6::spy_operations::UnitEspionage::GetOperationEndTurn	tests/spy_operations.cpp unit_state	implemented	-
 0x2704940	c6::spy_operations::UnitEspionage::IsEscapingSpy	tests/spy_operations.cpp unit_state	implemented	-
+0x2704970	c6::spy_operations::Types::GetTravelTime	tests/spy_operations.cpp travel_time	implemented	-
 0x27cf250	c6::PlayerEspionage::GetMissionHistories	tests/spy_operations.cpp history	implemented	-
 0x2952c30	c6::spy_operations::Types::GetIndex	tests/spy_operations.cpp registration	implemented	-
 0x29588b0	c6::spy_operations::Types::GetTypeIndex	tests/spy_operations.cpp registration	implemented	-
@@ -38,7 +51,10 @@ rva	implementation	test	status	limits
 0x2be8b40	c6::spy_operations::World::LevelUpSpy	tests/spy_operations.cpp counterspies	implemented	Requires maximum level and initialized promotion definitions.
 0x2be9530	c6::spy_operations::World::ComputeNeededDieRoll	tests/spy_operations.cpp result_weights	implemented	Initialized operation and modifier data. Live spy roster, districts, plot and city ownership.
 0x2be98f0	c6::spy_operations::World::GetNumRollsForResult	tests/spy_operations.cpp result_weights	implemented	-
+0x2be99f0	c6::spy_operations::World::GetTravelTime	tests/spy_operations.cpp travel_time	implemented	TravelTime in district definition order and live district list.
+0x2be9ab0	c6::spy_operations::World::GetEstablishInCityTime	tests/spy_operations.cpp travel_time	implemented	-
 0x2be9ff0	c6::spy_operations::World::DoesPlayerHaveMissionUnderwayAt	tests/spy_operations.cpp eligibility	implemented	Deployed unit records in slot order.
+0x2bea160	c6::spy_operations::UnitEspionage::IsCounterspyEntireCity	tests/spy_operations.cpp assignment_modifiers	implemented	-
 0x2bea220	c6::spy_operations::PopFront	tests/spy_operations.cpp registration	implemented	-
 0x2bea2a0	c6::spy_operations::UnitEspionage::SetIsEscaping	tests/spy_operations.cpp unit_state	implemented	-
 0x2bea2b0	c6::spy_operations::UnitEspionage::GetEscapeRoute	tests/spy_operations.cpp unit_state	implemented	-
@@ -50,12 +66,31 @@ rva	implementation	test	status	limits
 0x2bea310	c6::spy_operations::UnitEspionage::SetStolenGreatWork	tests/spy_operations.cpp unit_state	implemented	-
 0x2bea320	c6::spy_operations::UnitEspionage::SetOperationEndTurn	tests/spy_operations.cpp unit_state	implemented	-
 0x2bea330	c6::spy_operations::UnitEspionage::SetOperationEndDestination	tests/spy_operations.cpp unit_state	implemented	-
+0x2bea390	c6::spy_operations::UnitEspionage::GetCounterSpyAdjacentLevelBoost	tests/spy_operations.cpp assignment_modifiers	implemented	-
+0x2bea440	c6::spy_operations::UnitEspionage::GetEstablishInCityTimeReduction	tests/spy_operations.cpp assignment_modifiers	implemented	-
 0x2c160b0	c6::spy_operations::UnitEspionage::SetOperation	tests/spy_operations.cpp unit_state	implemented	-
 0x2c16240	c6::spy_operations::UnitEspionage::GetEspionageBonus	tests/spy_operations.cpp result_weights	implemented	Initialized bonus rows with operation indices.
 0x2c162c0	c6::spy_operations::UnitEspionage::AddEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	-
 0x2c16340	c6::spy_operations::UnitEspionage::RemoveEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	-
 0x2c16420	c6::spy_operations::UnitEspionage::GetEspionageTimeReduction	tests/spy_operations.cpp timing	implemented	First nonmatching index as observed in XP2.
 0x2dadb00	c6::spy_operations::SpyBaseHandler::SpyBaseHandler	tests/spy_operations.cpp registration	implemented	-
+0x2dadb30	c6::spy_operations::SpyCounterspy::Register	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dadb60	c6::spy_operations::SpyCounterspy::Create	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dadbd0	c6::spy_operations::SpyCounterspy::GetOperationType	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dadc00	c6::spy_operations::SpyCounterspy::SpyCounterspy	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dadc30	c6::spy_operations::SpyCounterspy::CanStart	tests/spy_operations.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
+0x2dadf30	c6::spy_operations::SpyCounterspy::Start	tests/spy_operations.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
+0x2dae0e0	c6::spy_operations::SpyCounterspy::MakeParameters	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dae170	c6::spy_operations::SpyCounterspy::Update	tests/spy_operations.cpp counter_assignment	implemented	-
+0x2dae190	c6::spy_operations::SpyCounterspy::CheckComplete	tests/spy_operations.cpp counter_assignment	implemented	-
+0x2dae1a0	c6::spy_operations::SpyCounterspy::ResolveOperation	tests/spy_operations.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
+0x2dae370	c6::spy_operations::SpyCounterspy::TurnStartCheck	tests/spy_operations.cpp counter_assignment	implemented	Also tested through UnitStart in queued_counterspy.
+0x2dae3c0	c6::spy_operations::SpyCounterspy::GetTimeToComplete	tests/spy_operations.cpp travel_time	implemented	Preview duration. Start computes the deadline separately.
+0x2dae3f0	c6::spy_operations::SpyCounterspy::IsValidTeleportDestination	tests/spy_operations.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
+0x2dae510	c6::spy_operations::SpyCounterspy::Deactivate	tests/spy_operations.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
+0x2dae570	c6::spy_operations::SpyCounterspy::GetOperationHash	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dae5c0	c6::spy_operations::SpyCounterspy::EditParameters	tests/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2dae5d0	c6::spy_operations::SpyCounterspy::GetParameters	tests/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
 0x2daf710	c6::spy_operations::SpyGainSources::Register	tests/spy_operations.cpp registration	implemented	-
 0x2daf740	c6::spy_operations::SpyGainSources::Create	tests/spy_operations.cpp registration	implemented	-
 0x2daf7b0	c6::spy_operations::SpyGainSources::GetOperationType	tests/spy_operations.cpp registration	implemented	-
@@ -124,6 +159,27 @@ rva	implementation	test	status	limits
 0x2db5500	c6::spy_operations::SpyStealTechBoost::StealBoosts	tests/spy_operations.cpp stealing	implemented	Live technology graph and research effects. Localized text excluded.
 0x2db5840	c6::spy_operations::SpyStealTechBoost::Deactivate	tests/spy_operations.cpp district_handler, stealing	implemented	Ordinary placement. Escaping spies retain loot and operation.
 0x2db58c0	c6::PlayerEspionage::GetExtraStealTechBoosts	tests/spy_operations.cpp stealing	implemented	-
+0x2db58f0	c6::spy_operations::SpyTravelNewCity::Register	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2db5920	c6::spy_operations::SpyTravelNewCity::Create	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2db5990	c6::spy_operations::SpyTravelNewCity::GetOperationType	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2db59c0	c6::spy_operations::SpyTravelNewCity::SpyTravelNewCity	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2db59f0	c6::spy_operations::SpyTravelNewCity::CanStart	tests/spy_operations.cpp travel_targets	implemented	Alive and city order supplied. Missing destination data fails closed.
+0x2db5d00	c6::spy_operations::SpyTravelNewCity::Start	tests/spy_operations.cpp travel_assignment	implemented	PlayerEspionage supplies city lookup and delayed removal. Subscribers external.
+0x2db5e50	c6::spy_operations::SpyTravelNewCity::TurnStartCheck	tests/spy_operations.cpp travel_turn_start	implemented	Deployed unit with saved destination. Ordinary teleport placement.
+0x2db5fc0	c6::spy_operations::SpyTravelNewCity::GetTimeToComplete	tests/spy_operations.cpp travel_time	implemented	Preview duration. Start computes the deadline separately.
+0x2db5ff0	c6::spy_operations::SpyTravelNewCity::MakeParameters	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2db6080	c6::spy_operations::SpyTravelNewCity::CanUnitEverTeleport	tests/spy_operations.cpp travel_targets	implemented	-
+0x2db60d0	c6::spy_operations::SpyTravelNewCity::IsValidTeleportDestination	tests/spy_operations.cpp travel_targets	implemented	Live configuration and placement validation.
+0x2db62a0	c6::spy_operations::SpyTravelNewCity::MakeRequest	tests/spy_operations.cpp travel_targets	implemented	-
+0x2db6360	c6::spy_operations::SpyTravelNewCity::GetOperationHash	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2db6390	c6::spy_operations::SpyTravelNewCity::EditParameters	tests/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2db63a0	c6::spy_operations::SpyTravelNewCity::GetParameters	tests/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2dba570	c6::spy_operations::xp1::SpyCounterspy::Register	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dba5a0	c6::spy_operations::xp1::SpyCounterspy::Create	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dba610	c6::spy_operations::xp1::SpyCounterspy::GetOperationType	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dba640	c6::spy_operations::xp1::SpyCounterspy::SpyCounterspy	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dba670	c6::spy_operations::xp1::SpyCounterspy::CanStart	tests/spy_operations.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
+0x2dbaa20	c6::spy_operations::xp1::SpyCounterspy::GetOperationHash	tests/spy_operations.cpp assignment_registration	implemented	-
 0x2dbde90	c6::spy_operations::xp1::SpyGainSources::Register	tests/spy_operations.cpp registration, archived_registry	implemented	-
 0x2dbdec0	c6::spy_operations::xp1::SpyGainSources::Create	tests/spy_operations.cpp registration	implemented	-
 0x2dbdf30	c6::spy_operations::xp1::SpyGainSources::GetOperationType	tests/spy_operations.cpp registration	implemented	-
@@ -155,3 +211,10 @@ rva	implementation	test	status	limits
 0x2dc11f0	c6::spy_operations::xp1::SpyStealTechBoost::CanStart	tests/spy_operations.cpp district_handler, stealing	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
 0x2dc1580	c6::spy_operations::xp1::SpyStealTechBoost::BestBoostToSteal	tests/spy_operations.cpp stealing	implemented	Critical flags supplied. XP1 uses initialized graph iteration through the relations manager.
 0x2dc15b0	c6::spy_operations::xp1::SpyStealTechBoost::GetOperationHash	tests/spy_operations.cpp district_handler	implemented	-
+0x2dc15e0	c6::spy_operations::xp1::SpyTravelNewCity::Register	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dc1610	c6::spy_operations::xp1::SpyTravelNewCity::Create	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dc1680	c6::spy_operations::xp1::SpyTravelNewCity::GetOperationType	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dc16b0	c6::spy_operations::xp1::SpyTravelNewCity::SpyTravelNewCity	tests/spy_operations.cpp assignment_registration	implemented	-
+0x2dc16e0	c6::spy_operations::xp1::SpyTravelNewCity::CanStart	tests/spy_operations.cpp travel_targets	implemented	Alive and city order supplied. Missing destination data fails closed.
+0x2dc1a00	c6::spy_operations::xp1::SpyTravelNewCity::IsValidTeleportDestination	tests/spy_operations.cpp travel_targets	implemented	Live configuration and placement validation.
+0x2dc1be0	c6::spy_operations::xp1::SpyTravelNewCity::GetOperationHash	tests/spy_operations.cpp assignment_registration	implemented	-
